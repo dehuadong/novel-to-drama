@@ -104,7 +104,7 @@ Python 不负责判断以下事项的实质正确性：
 
 `project-manifest.json` 的 `phases` 是以 `P0`—`P6` 为键的对象。每阶段至少包含 `status`、`auto_validation_status`、`content_review_status`；阶段标记为 `accepted` 时还必须包含 `review_conclusion`、`reviewer` 和 `accepted_at`；`blocked` 和 `waived` 状态的附加字段见 3.4。`workflow-state.md` 必须有对应的阶段表格行，且状态与 JSON 清单一致。
 
-工具不接受绝对路径、目录穿越或解析后越出项目根目录的符号链接。Markdown/TXT 产物必须包含与登记路径一致的 `N2D-PHASE` 注释标记。
+工具不接受绝对路径、目录穿越或解析后越出项目根目录的符号链接。Markdown研究产物必须包含与登记路径一致的 `N2D-PHASE` 注释标记。原著正文原样 TXT（artifact_type 为 `original_text_chapter`）不得插入标记或研究说明；其阶段归属、来源与状态由 artifact manifest 登记。
 
 ### 4.1.2 阶段核验检查点
 
@@ -156,7 +156,18 @@ Python 不负责判断以下事项的实质正确性：
 
 一个文件可以承载多个主题，但必须有明确的主要阶段和稳定 ID。不得仅依赖文件名推断产物身份。
 
-### 4.4 原文来源与证据登记
+#
+### 4.3.1 P1 原著正文文本包登记
+
+P1 的原著正文不是单纯的链接或研究笔记，而是可被后续阶段直接读取的项目内文本文件。
+
+- `original_text_bundle`：一个文本包索引产物，path 指向该版本文本包的 README.md。除通用产物字段外，必须登记 `coverage_status`（`complete` 或 `partial`）、`expected_units`、`transcribed_units`、`missing_units`。complete 要求预期数等于实际数且缺失清单为空；partial 要求实际数小于预期数并列出缺失单元。
+- `original_text_chapter`：每个正文 TXT 各登记一条，path 指向实际 TXT 文件，source_refs 至少包含一个来源 ID，depends_on 可记录其所依据的版本/来源档案。
+- 文本包 README 必须列出全部 TXT 相对路径、版本、卷回/篇目、来源 ID、文本状态、原文定位和缺失范围。
+- TXT 必须非空、按原著结构拆分、版本隔离。OCR待校、缺页、补配和无法辨认处必须显式标记；不得静默修补或拼接版本。
+- 自动核验检查文本包目录中的 TXT 均非空、均出现在 README、均登记为 original_text_chapter，且没有指向不存在文件的陈旧登记。
+
+## 4.4 原文来源与证据登记
 
 来源应有稳定的 `source_id`，至少记录来源名称、版本/底本、卷回/篇名、页码或段落定位、来源类型（一手文本/整理本/二手研究）、访问或核查日期、可核验范围和限制。
 
