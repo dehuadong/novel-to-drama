@@ -19,7 +19,9 @@
       "status": "completed",
       "evidence": [
         "artifact:A-P0-BRIEF"
-      ]
+      ],
+      "updated_at": "2026-12-01",
+      "latest_progress": "U013嘉会堂本第三册PDF第4文件页已完成第一轮原叶转录，个别字组留□，末尾“失”待第5页核接。"
     },
     {
       "task_anchor": "N2D-P0-T04",
