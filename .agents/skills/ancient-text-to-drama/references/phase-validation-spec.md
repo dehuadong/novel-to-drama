@@ -104,7 +104,7 @@ Python 不负责判断以下事项的实质正确性：
 
 `project-manifest.json` 的 `phases` 是以 `P0`—`P6` 为键的对象。每阶段至少包含 `status`、`auto_validation_status`、`content_review_status`；阶段标记为 `accepted` 时还必须包含 `review_conclusion`、`reviewer` 和 `accepted_at`；`blocked` 和 `waived` 状态的附加字段见 3.4。`workflow-state.md` 必须有对应的阶段表格行，且状态与 JSON 清单一致。
 
-工具不接受绝对路径、目录穿越或解析后越出项目根目录的符号链接。Markdown研究产物必须包含与登记路径一致的 `N2D-PHASE` 注释标记。原著正文原样 TXT（artifact_type 为 `original_text_chapter`）不得插入标记或研究说明；其阶段归属、来源与状态由 artifact manifest 登记。
+工具不接受绝对路径、目录穿越或解析后越出项目根目录的符号链接。Markdown研究产物必须包含与登记路径一致的 `N2D-PHASE` 注释标记。原著来源转录层 TXT（`original_text_chapter`）及派生文本 TXT（`text_derivative`）均不得插入阶段标记或研究说明；其阶段归属、来源、派生关系与状态由 artifact manifest 登记。
 
 ### 4.1.2 阶段核验检查点
 
