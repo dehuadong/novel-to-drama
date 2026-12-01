@@ -205,7 +205,7 @@ class Validator:
                 self.check(f"{p}.ARTIFACT.MARKER", "passed" if ok else "failed", "产物阶段标记与登记路径一致" if ok else "缺少阶段标记或标记路径不一致", p, aid, a.get("path"), f"N2D-{p}")
                 if p == "P4":
                     required_sections = ("起因", "人物行动", "冲突升级", "转折", "高潮", "结局")
-                    missing_sections = [h for h in required_sections if not re.search(rf"(?m)^#+\\s*.*{h}", text)]
+                    missing_sections = [h for h in required_sections if not re.search(rf"(?m)^#+\s*.*{h}", text)]
                     self.check("P4.STORY_DOSSIER.SECTIONS", "passed" if not missing_sections else "failed",
                                "故事档案包含完整事件链栏目" if not missing_sections else f"故事档案缺少栏目：{', '.join(missing_sections)}",
                                p, aid, a.get("path"), "N2D-P4")
