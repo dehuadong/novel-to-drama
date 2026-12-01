@@ -168,7 +168,7 @@ class Validator:
         if not has_register:
             self.check("P1.SOURCE_REGISTER.REQUIRED", "failed", "P1 必须登记有效 source_register 产物", "P1", "source_register", anchor="N2D-P1-T03")
 
-    def validate_edited_text_bundle(self):
+    def validate_edited_text_bundle(self, require_ready=True):
         """P1 final-edition gate: validate chapter set, index, and assembled full text."""
         entries = self.artifacts.get("artifacts", []) if isinstance(self.artifacts, dict) else []
         if not isinstance(entries, list): entries = []
@@ -205,8 +205,9 @@ class Validator:
             self.check("P1.EDITED_TEXT.FULL_MATCH", "passed" if assembled == actual else "failed", "全本.txt与按回次拼接的分回TXT逐字一致" if assembled == actual else "全本.txt与分回TXT拼接结果不一致", "P1", full_rel, anchor="N2D-P1-T07")
         metadata_ok = bool(bundle.get("edition_id")) and bool(bundle.get("version")) and bool(bundle.get("base_source_refs"))
         self.check("P1.EDITED_TEXT.METADATA", "passed" if metadata_ok else "failed", "edition_id、版本号和底稿来源登记齐全" if metadata_ok else "edited_text_bundle 缺少 edition_id、version 或 base_source_refs", "P1", "artifact-manifest.json", anchor="N2D-P1-T06")
-        ready = bundle.get("status") in {"ready_for_review", "accepted"}
-        self.check("P1.EDITED_TEXT.READY", "passed" if ready else "failed", "编辑定本已达到内容验收候选状态" if ready else f"编辑定本尚未达到验收候选状态：{bundle.get('status')!r}", "P1", bundle.get("artifact_id", "edited_text_bundle"), anchor="N2D-P1-T07")
+        if require_ready:
+            ready = bundle.get("status") in {"ready_for_review", "accepted"}
+            self.check("P1.EDITED_TEXT.READY", "passed" if ready else "failed", "编辑定本已达到内容验收候选状态" if ready else f"编辑定本尚未达到验收候选状态：{bundle.get('status')!r}", "P1", bundle.get("artifact_id", "edited_text_bundle"), anchor="N2D-P1-T07")
     def validate_phases(self):
         phases = self.manifest.get("phases", {})
         if not isinstance(phases, dict): self.check("PHASES.OBJECT", "failed", "phases 必须是对象"); return
@@ -332,6 +333,7 @@ class Validator:
         if self.manifest:
             self.validate_phases()
             if self.checkpoint == "entry": self.validate_phase_inputs()
+            if self.checkpoint == "candidate" and self.phase == "P1": self.validate_edited_text_bundle(require_ready=False)
             if self.checkpoint == "delivery":
                 self.validate_tasks()
                 if self.phase == "P1":
@@ -352,7 +354,7 @@ def save_report(report, directory):
 def cli(mode, argv=None):
     ap = argparse.ArgumentParser(description="N2D 项目阶段核验")
     ap.add_argument("--project", required=True); ap.add_argument("--phase", choices=PHASES)
-    ap.add_argument("--checkpoint", choices=["entry", "delivery"], default="delivery")
+    ap.add_argument("--checkpoint", choices=["entry", "candidate", "delivery"], default="delivery")
     ap.add_argument("--report-dir")
     args = ap.parse_args(argv); root = Path(args.project).expanduser().resolve()
     v = Validator(root, args.phase, mode, args.checkpoint); report = v.run()
