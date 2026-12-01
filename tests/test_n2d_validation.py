@@ -421,6 +421,29 @@ class ProjectValidationTests(unittest.TestCase):
         report = Validator(self.root, "P2", "project", "entry").run()
         self.assertTrue(any(c.check_id == "P2.INPUT.P1.edited_text_bundle" and c.status == "failed" for c in report.checks))
 
+    def test_p1_review_requires_edition_apparatus_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = root / "edition"
+            chapters = package / "chapters"
+            chapters.mkdir(parents=True)
+            (chapters / "第一回.txt").write_text("正文", encoding="utf-8")
+            (package / "全本.txt").write_text("正文", encoding="utf-8")
+            (package / "README.md").write_text(
+                "edition/chapters/第一回.txt\\nedition/全本.txt\\n",
+                encoding="utf-8")
+            v = Validator(root, "P1", "all", "delivery")
+            v.artifacts = {"artifacts": [
+                {"artifact_id": "A-BUNDLE", "artifact_type": "edited_text_bundle", "phase_anchor": "N2D-P1",
+                 "path": "edition/README.md", "status": "ready_for_review", "edition_id": "TEST", "version": "1.0",
+                 "expected_units": 1, "chapters_dir": "chapters", "full_text_path": "edition/全本.txt", "base_source_refs": ["SRC-001"],
+                 "chapter_order": ["第一回.txt"]},
+                {"artifact_id": "A-CH1", "artifact_type": "edited_text_chapter", "phase_anchor": "N2D-P1", "path": "edition/chapters/第一回.txt"},
+                {"artifact_id": "A-FULL", "artifact_type": "edited_text_full_text", "phase_anchor": "N2D-P1", "path": "edition/全本.txt"}
+            ]}
+            v.validate_edited_text_bundle(require_ready=True)
+            self.assertTrue(any(c.check_id == "P1.EDITED_TEXT.APPARATUS_FILES" and c.status == "failed" for c in v.report.checks))
+
     def test_skill_anchor_references_do_not_count_as_duplicate_definitions(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
