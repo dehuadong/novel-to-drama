@@ -29,6 +29,7 @@ P1 的 artifact-manifest.json 中登记一个 original_text_bundle，path 指向
 - expected_units：所选工作底本目录/回目/篇目应有的正文单元数。
 - transcribed_units：实际交付的 TXT 文件数。
 - missing_units：未取得或未完成的回目/篇目清单；complete 时为空数组。
+- coverage_approval：仅 partial 时填写，包含 approved_by、approved_at、scope，记录用户明确批准的限定研究范围；未获批准不得验收 P1。
 
 每份 TXT 另登记为 original_text_chapter，记录来源 ID、版本、章节定位和文件路径。TXT 文件保持原文，不添加阶段标记或研究说明；校订状态、OCR问题和定位信息写入本 README 或独立核验报告。
 
