@@ -664,3 +664,17 @@
 - NA11015目录题名、责任者、四十回结构及第一回读法与嘉会堂目标相符，因此成为当前最优的数字文本获取候选；可能对应《古本小说集成》第349册或其他嘉会堂影印本，但题名页/刊记/版权页未核，不能确认具体影印版本。
 - 这比普通底本未明网页更接近目标主文本，但仍按扫描OCR候选/派生文本分层保存，不冒充嘉会堂原藏PDF人工转录。
 - N2D-P1仍需取得四十回连续正文，并确认NA11015物理底本/影印载体；P2—P6保持pending。
+
+
+
+## 项目阶段核验记录（2026-12-01，GitHub Actions run #378）
+
+- 最新提交：3c8c5464a12a69165948368741cb64cf0a1aa864。
+- 技能包验证：21 checks，0 errors。
+- P0 delivery：29 checks，0 errors，0 warnings。
+- P0 artifact integrity：61 checks，0 errors，0 warnings。
+- P1 entry：26 checks，0 errors，0 warnings。
+- P1 artifact integrity：124 checks，0 errors，0 warnings。
+- 本轮**没有运行P1 delivery验收**：四十回嘉会堂本连续source_transcription正文包仍未完成，因此不能把P1标为accepted，也不能开放P2。
+- 项目验证已接入GitHub Actions：当项目manifest存在时，自动运行P0 delivery、P0 artifacts、P1 entry、P1 artifacts四项检查。
+- P0项目范围按用户已明确确认的四十回本/嘉会堂本主底本边界登记为accepted；P1保持in_progress；P2—P6保持pending。
