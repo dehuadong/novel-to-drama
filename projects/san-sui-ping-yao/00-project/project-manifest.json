@@ -27,9 +27,12 @@
         "checkpoint": "candidate_and_artifacts",
         "result": "passed",
         "checked_at": "2026-12-01",
-        "head_sha": "31ea50aab651011390f97d5ccdc0dcb3306fd360",
-        "run_id": "46628002843",
-        "evidence": "GitHub Actions run 46628002843：unit tests、skill package validation、San Sui Ping Yao project state/artifact validation全部通过。此检查不代表逐字校勘、内容审查、用户验收或正式定本冻结通过。"
+        "head_sha": "50d3d75becc2f1e262d12406d578a5fe39b1f53f",
+        "run_ids": [
+          "46628112304",
+          "46628099399"
+        ],
+        "evidence": "两次GitHub Actions验证均成功：Python单元测试、技能包结构核验、San Sui Ping Yao项目状态与产物核验全部通过。该检查不代表逐字校勘、内容审查、用户验收或正式定本冻结通过。"
       },
       "review_conclusion": "已建立研究基线与正式定本双层验收规则；研究基线尚待正式签核，正式定本尚未完成。V0.1.0仍为WUGUO来源忠实转移候选本，不得冻结或作为P2唯一输入。",
       "acceptance_gates": {
