@@ -100,6 +100,25 @@ class Validator:
         self.artifacts = self.read_json(self.manifest.get("artifact_manifest", ""), "artifact_manifest")
         self.sources = self.read_json(self.manifest.get("source_manifest", ""), "source_manifest")
         self.tasks = self.read_json(self.manifest.get("task_log", ""), "task_log")
+    def validate_phase_inputs(self):
+        entries = self.artifacts.get("artifacts", []) if isinstance(self.artifacts, dict) else []
+        if not isinstance(entries, list): entries = []
+        requirements = {
+            "P1": [("P0", "project_brief")],
+            "P2": [("P1", "source_register")],
+            "P3": [("P1", "source_register"), ("P2", "original_research")],
+            "P4": [("P3", "story_index")],
+            "P5": [("P1", "source_register"), ("P2", "original_research"), ("P4", "story_dossier")],
+            "P6": [("P2", "original_research"), ("P4", "story_dossier"), ("P5", "adaptation_dossier")],
+        }
+        for phase, required in requirements.items():
+            if self.phase != phase or self.checkpoint != "entry": continue
+            for upstream, artifact_type in required:
+                matches = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == f"N2D-{upstream}" and a.get("artifact_type") == artifact_type and a.get("status") == "accepted"]
+                self.check(f"{phase}.INPUT.{upstream}.{artifact_type}", "passed" if matches else "failed",
+                           f"找到已验收输入产物 {artifact_type}" if matches else f"缺少已验收的 {upstream} 输入产物：{artifact_type}",
+                           phase, f"{upstream}/{artifact_type}", anchor=f"N2D-{upstream}")
+
     def validate_phases(self):
         phases = self.manifest.get("phases", {})
         if not isinstance(phases, dict): self.check("PHASES.OBJECT", "failed", "phases 必须是对象"); return
@@ -215,6 +234,7 @@ class Validator:
         self.load()
         if self.manifest:
             self.validate_phases()
+            if self.checkpoint == "entry": self.validate_phase_inputs()
             if self.checkpoint == "delivery": self.validate_tasks()
             if self.mode in {"all", "artifacts"}: self.validate_artifacts()
         return self.report
