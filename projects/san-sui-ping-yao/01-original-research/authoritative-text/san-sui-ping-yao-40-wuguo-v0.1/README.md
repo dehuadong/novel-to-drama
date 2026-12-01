@@ -1,6 +1,6 @@
 # 《三遂平妖传》四十回项目编辑工作本（候选稿）
 
-<!-- N2D-PHASE: N2D-P1 | artifact: projects/san-sui-ping-yao/01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/README.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/README.md | status: in_progress -->
 
 - edition_id：`SAN-SUI-PING-YAO-40-WUGUO-EDITED`
 - 版本：`0.1.0`
