@@ -325,8 +325,60 @@ class ProjectValidationTests(unittest.TestCase):
             (root / "00-project/task-log.json").write_text(json.dumps({"tasks": []}), encoding="utf-8")
             (root / "source-register.md").write_text("sources", encoding="utf-8")
             report = Validator(root, "P2", "project", "entry").run()
-            self.assertTrue(any(x.check_id == "P2.INPUT.P1.primary_working_text_bundle" and x.status == "failed" for x in report.checks))
+            self.assertTrue(any(x.check_id == "P2.INPUT.P1.edited_text_bundle" and x.status == "failed" for x in report.checks))
 
 
+    def test_p1_edited_text_candidate_validates_full_text_and_chapters(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = root / "01-original-research/authoritative-text/test-edition"
+            chapters = package / "chapters"
+            chapters.mkdir(parents=True)
+            texts = ["## 第一回\n正文甲", "## 第二回\n正文乙"]
+            rels = []
+            for i, body in enumerate(texts, 1):
+                path = chapters / f"第{i}回.txt"
+                path.write_text(body, encoding="utf-8")
+                rels.append(path.relative_to(root).as_posix())
+            full = package / "全本.txt"
+            full.write_text("\n\n".join(texts), encoding="utf-8")
+            full_rel = full.relative_to(root).as_posix()
+            readme = package / "README.md"
+            readme.write_text("\n".join(rels + [full_rel]), encoding="utf-8")
+            v = Validator(root, "P1", "all", "candidate")
+            v.artifacts = {"artifacts": [
+                {"artifact_id": "A-BUNDLE", "artifact_type": "edited_text_bundle", "phase_anchor": "N2D-P1",
+                 "path": readme.relative_to(root).as_posix(), "status": "in_progress", "edition_id": "TEST-EDITION",
+                 "version": "0.1.0", "expected_units": 2, "chapters_dir": "chapters", "full_text_path": full_rel,
+                 "base_source_refs": ["SRC-001"]},
+                *[{"artifact_id": f"A-CH{i}", "artifact_type": "edited_text_chapter", "phase_anchor": "N2D-P1", "path": rel} for i, rel in enumerate(rels, 1)],
+                {"artifact_id": "A-FULL", "artifact_type": "edited_text_full_text", "phase_anchor": "N2D-P1", "path": full_rel}
+            ]}
+            v.validate_edited_text_bundle(require_ready=False)
+            failed = [x for x in v.report.checks if x.status == "failed"]
+            self.assertEqual([], failed, [x.message for x in failed])
+
+    def test_p1_edited_text_candidate_detects_full_text_mismatch(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = root / "edition"
+            chapters = package / "chapters"
+            chapters.mkdir(parents=True)
+            chapter = chapters / "第一回.txt"
+            chapter.write_text("正文", encoding="utf-8")
+            full = package / "全本.txt"
+            full.write_text("不一致", encoding="utf-8")
+            readme = package / "README.md"
+            readme.write_text("edition/chapters/第一回.txt\nedition/全本.txt", encoding="utf-8")
+            v = Validator(root, "P1", "all", "candidate")
+            v.artifacts = {"artifacts": [
+                {"artifact_id": "A-BUNDLE", "artifact_type": "edited_text_bundle", "phase_anchor": "N2D-P1",
+                 "path": "edition/README.md", "status": "in_progress", "edition_id": "TEST", "version": "0.1",
+                 "expected_units": 1, "chapters_dir": "chapters", "full_text_path": "edition/全本.txt", "base_source_refs": ["SRC-001"]},
+                {"artifact_id": "A-CH1", "artifact_type": "edited_text_chapter", "phase_anchor": "N2D-P1", "path": "edition/chapters/第一回.txt"},
+                {"artifact_id": "A-FULL", "artifact_type": "edited_text_full_text", "phase_anchor": "N2D-P1", "path": "edition/全本.txt"}
+            ]}
+            v.validate_edited_text_bundle(require_ready=False)
+            self.assertTrue(any(x.check_id == "P1.EDITED_TEXT.FULL_MATCH" and x.status == "failed" for x in v.report.checks))
 if __name__ == "__main__":
     unittest.main()
