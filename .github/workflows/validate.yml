@@ -24,3 +24,5 @@ jobs:
           python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P0 --checkpoint delivery
           python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P1 --checkpoint entry
           python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P1 --checkpoint entry
+          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P1 --checkpoint candidate
+          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P1 --checkpoint candidate
