@@ -9,7 +9,7 @@ description: 对用户已经指定的中国古代作品开展原著与版本研�
 
 只负责总控流程中的 N2D-A1 和 N2D-A2。研究对象必须已经由用户指定。不得推荐或另选作品，不负责故事改编策划。
 
-总控规则见 `ancient-text-to-drama`；阶段锚点见其 `references/workflow-anchors.md`；文档契约见其 `references/artifact-contracts.md`。
+执行时遵循总控技能 `ancient-text-to-drama` 的范围和阶段状态协议。锚点 ID、状态迁移和验收条件以总控技能中的 N2D-A1、N2D-A2 定义为准。
 
 ## 执行步骤
 
