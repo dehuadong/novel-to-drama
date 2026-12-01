@@ -248,13 +248,14 @@ class Validator:
             path = self.path(a.get("path"), f"artifact:{aid}", p)
             if path and path.suffix.lower() in {".md", ".txt"}:
                 text = path.read_text(encoding="utf-8", errors="replace")
-                if a.get("artifact_type") == "original_text_chapter":
+                if a.get("artifact_type") in {"original_text_chapter", "text_derivative"}:
                     ok = bool(text.strip())
+                    label = "原著派生文本 TXT" if a.get("artifact_type") == "text_derivative" else "原著来源转录 TXT"
                     self.check(f"{p}.ORIGINAL_TEXT.NONEMPTY", "passed" if ok else "failed",
-                               "原著正文 TXT 非空" if ok else "原著正文 TXT 为空",
+                               f"{label} 非空" if ok else f"{label} 为空",
                                p, aid, a.get("path"), "N2D-P1-T05")
                 else:
-                    m = re.search(r"<!--\s*N2D-PHASE:\s*(N2D-P\d)\s*\|\s*artifact:\s*([^|]+)\|\s*status:\s*([^ ]+)\s*-->", text)
+                    m = re.search(r"<!--\\s*N2D-PHASE:\\s*(N2D-P\\d)\\s*\\|\\s*artifact:\\s*([^|]+)\\|\\s*status:\\s*([^ ]+)\\s*-->", text)
                     ok = bool(m and m.group(1) == a.get("phase_anchor") and m.group(2).strip() == a.get("path") and m.group(3) == a.get("status"))
                     self.check(f"{p}.ARTIFACT.MARKER", "passed" if ok else "failed", "产物阶段标记与登记路径一致" if ok else "缺少阶段标记或标记路径不一致", p, aid, a.get("path"), f"N2D-{p}")
                 if p == "P4":
