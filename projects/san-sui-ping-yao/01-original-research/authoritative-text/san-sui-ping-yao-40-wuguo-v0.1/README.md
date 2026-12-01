@@ -31,8 +31,8 @@
 | 6 | [chapters/第六回.txt](chapters/第六回.txt) | 待逐回校读 |
 | 7 | [chapters/第七回.txt](chapters/第七回.txt) | 待逐回校读 |
 | 8 | [chapters/第八回.txt](chapters/第八回.txt) | 待逐回校读 |
-| 9 | [chapters/第九回.txt](chapters/第九回.txt) | 已做局部数字文本对读，逐字校读未完成 |
-| 10 | [chapters/第十回.txt](chapters/第十回.txt) | 参校文本不完整，局部对读已做，逐字校读未完成 |
+| 9 | [chapters/第九回.txt](chapters/第九回.txt) | 已发现第一次入洞叙事覆盖差异及回诗异文；逐字校读未完成 |
+| 10 | [chapters/第十回.txt](chapters/第十回.txt) | 已发现第二次入洞叙事详略差异及孕月/姓名OCR疑点；逐字校读未完成 |
 | 11 | [chapters/第十一回.txt](chapters/第十一回.txt) | 已做局部数字文本对读，逐字校读未完成 |
 | 12 | [chapters/第十二回.txt](chapters/第十二回.txt) | 已做局部数字文本对读，逐字校读未完成 |
 | 13 | [chapters/第十三回.txt](chapters/第十三回.txt) | 待逐回校读 |
