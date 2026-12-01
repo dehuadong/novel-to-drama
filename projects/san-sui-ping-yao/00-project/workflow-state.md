@@ -787,3 +787,13 @@
 - 嘉会堂本source_transcription四十回正文包尚未完成；P1保持in_progress，P2—P6保持pending。
 
 后续继续按WUGUO章节ID递增采集第十一至第四十回，回目去重第十三回重复项；每批保存完成文本后即登记，不把底本身份待核查变成停止获取的理由。
+
+
+
+## WUGUO第二至第十回文本产物核验（2026-12-01，run #561）
+
+- 已将SRC-045正式登记进source-manifest：WUGUO《三遂平妖传》连续阅读数字文本，底本/版本待核查。
+- 已将WUGUO第二至第十回九份TXT登记为text_derivative，状态in_progress（当前生命周期枚举有效）；task-log同步记录。
+- 修复了首次核验暴露的清单问题：source-manifest缺少SRC-045，且artifact状态值使用了验证器不接受的captured_candidate；改为有效状态in_progress。
+- 最新验证提交a85bfbc606e074f2e0fbb2bc77b0b4083b921770，run #561：技能包21 checks；P0 delivery 29；P0 artifacts 90；P1 entry 26；P1 artifacts 220；全部通过，0 errors、0 warnings。
+- 本轮未运行P1 delivery验收。WUGUO连续工作文本目前覆盖第二至第十回，仍属于底本身份未明的独立阅读层，不计嘉会堂本source_transcription覆盖量。P1保持in_progress，P2—P6保持pending。
