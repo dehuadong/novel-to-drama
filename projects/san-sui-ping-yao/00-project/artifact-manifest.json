@@ -984,7 +984,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/digital-witnesses/wuguo/README.md",
       "version": "1.0",
-      "status": "accepted",
+      "status": "in_progress",
       "source_refs": [
         "SRC-045"
       ],
@@ -1011,6 +1011,28 @@
           "version": "1.0"
         }
       ],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-WUGUO-BUNDLE",
+      "artifact_type": "primary_working_text_bundle",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/wuguo/README.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-SOURCE-REGISTER",
+          "version": "1.0"
+        }
+      ],
+      "coverage_status": "complete",
+      "expected_units": 40,
+      "working_text_units": 40,
+      "missing_units": [],
       "updated_at": "2026-12-01"
     }
   ]
