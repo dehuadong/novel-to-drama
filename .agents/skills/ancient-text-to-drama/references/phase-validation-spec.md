@@ -99,10 +99,10 @@ Python 不负责判断以下事项的实质正确性：
 
 - `project-manifest.json`：除上列基本字段外，必须包含 `source_manifest`、`task_log`、`phases`、`created_at`、`updated_at`。其中 `project_root` 当前固定为 `.`。
 - `artifact-manifest.json`：顶层对象包含 `artifacts` 数组。每项至少包含本规范 4.3 所列字段。
-- `source-manifest.json`：顶层对象包含 `sources` 数组。每项包含 `source_id`、`name`、`version`、`source_type`、`checked_at)，以及 `locator` 或 `locator_limitation)。
-- `task-log.json`：顶层对象包含 `tasks` 数组。每项包含 `task_anchor`、`status`、`evidence)。状态为 `completed` 时必须登记至少一项证据；`not_applicable` 必须填写 `reason`。证据使用 `artifact:<artifact_id>` 或项目根目录内的相对文件路径。
+- `source-manifest.json`：顶层对象包含 `sources` 数组。每项包含 `source_id`、`name`、`version`、`source_type`、`checked_at`，以及 `locator` 或 `locator_limitation`。
+- `task-log.json`：顶层对象包含 `tasks` 数组。每项包含 `task_anchor`、`status`、`evidence`。状态为 `completed` 时必须登记至少一项证据；`not_applicable` 必须填写 `reason`。证据使用 `artifact:<artifact_id>` 或项目根目录内的相对文件路径。
 
-`project-manifest.json` 的 `phases` 是以 `P0`—`P6` 为键的对象。每阶段至少包含 `status`、`auto_validation_status)、`content_review_status`；阶段标记为 `accepted` 时还必须包含 `reviewer` 和 `accepted_at)。`workflow-state.md` 必须有对应的阶段表格行，且状态与 JSON 清单一致。
+`project-manifest.json` 的 `phases` 是以 `P0`—`P6` 为键的对象。每阶段至少包含 `status`、`auto_validation_status)、`content_review_status`；阶段标记为 `accepted` 时还必须包含 `reviewer` 和 `accepted_at`。`workflow-state.md` 必须有对应的阶段表格行，且状态与 JSON 清单一致。
 
 工具不接受绝对路径、目录穿越或解析后越出项目根目录的符号链接。Markdown/TXT 产物必须包含与登记路径一致的 `N2D-PHASE` 注释标记。
 
@@ -110,7 +110,7 @@ Python 不负责判断以下事项的实质正确性：
 
 - **entry**：阶段开始前运行。检查项目清单、阶段状态、上游阶段 `accepted` 门禁；不要求本阶段任务已经完成。
 - **delivery**：阶段交付时运行（默认）。除阶段状态与门禁外，还检查本阶段任务锚点覆盖、完成状态和证据登记。
-- 产物深度核验另运行 `validate_artifacts.py)，检查产物文件、来源、依赖和版本引用。
+- 产物深度核验另运行 `validate_artifacts.py`，检查产物文件、来源、依赖和版本引用。
 
 项目模板位于仓库 `project-template/`。字段和示例以模板文件为准；升级契约版本时必须同步更新工具和模板。
 
