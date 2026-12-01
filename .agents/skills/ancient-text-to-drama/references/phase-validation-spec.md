@@ -74,9 +74,9 @@ Python 不负责判断以下事项的实质正确性：
 1. 自动核验失败时，不得进入 `ready_for_review`。
 2. 常规阶段迁移必须满足上游阶段的 `accepted` 门禁；仅自动核验通过、等待内容审查的 `ready_for_review` 不视为已验收输入。P4 可按已验收的 P3 故事索引分批处理单个故事，但不得绕过 P3 阶段验收。
 3. 自动核验通过，只能将阶段推进到 `ready_for_review`，不能自动设为 `accepted`。
-4. `accepted` 必须有审查结论、审查者和验收日期；需要用户决定的事项还必须有明确的用户决策记录。
-5. `blocked` 必须记录阻塞原因、所需输入、责任阶段/任务锚点和可继续的工作。
-6. 豁免不得删除失败记录；报告必须同时保留原始失败和豁免依据。
+4. `accepted` 必须有 `review_conclusion`、`reviewer` 和 `accepted_at`；需要用户决定的事项还必须有明确的用户决策记录。
+5. `blocked` 必须提供 `blocked_reason`、`required_input`、`responsible_anchor` 和 `resumable_work`。
+6. 自动核验状态为 `waived` 时必须提供 `waiver_reason`、`waiver_approved_by` 和 `waived_at`。豁免不得删除失败记录；报告必须同时保留原始失败和豁免依据。
 7. 上游变更可能影响已验收的下游成果时，应将受影响成果标记为 `needs_revalidation` 或在变更记录中明确列出；不得静默保留旧的有效状态。
 
 ## 4. 项目文件与登记契约
@@ -109,6 +109,18 @@ Python 不负责判断以下事项的实质正确性：
 ### 4.1.2 阶段核验检查点
 
 - **entry**：阶段开始前运行。检查项目清单、阶段状态、上游阶段 `accepted` 门禁；不要求本阶段任务已经完成。
+
+阶段入口还必须核对上游机器登记产物（产物状态为 `accepted`）：
+
+| 进入阶段 | 必需上游产物 |
+|---|---|
+| P1 | P0 `project_brief` |
+| P2 | P1 `source_register` |
+| P3 | P1 `source_register`、P2 `original_research` |
+| P4 | P3 `story_index` |
+| P5 | P1 `source_register`、P2 `original_research`、P4 `story_dossier` |
+| P6 | P2 `original_research`、P4 `story_dossier`、P5 `adaptation_dossier` |
+
 - **delivery**：阶段交付时运行（默认）。除阶段状态与门禁外，还检查本阶段任务锚点覆盖、完成状态和证据登记。
 - 产物深度核验另运行 `validate_artifacts.py`，检查产物文件、来源、依赖和版本引用。
 
