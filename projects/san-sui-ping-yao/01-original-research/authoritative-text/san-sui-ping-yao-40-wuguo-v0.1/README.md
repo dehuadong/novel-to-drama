@@ -33,8 +33,8 @@
 | 8 | [chapters/第八回.txt](chapters/第八回.txt) | 待逐回校读 |
 | 9 | [chapters/第九回.txt](chapters/第九回.txt) | 已发现第一次入洞叙事覆盖差异及回诗异文；逐字校读未完成 |
 | 10 | [chapters/第十回.txt](chapters/第十回.txt) | 已发现第二次入洞叙事详略差异及孕月/姓名OCR疑点；逐字校读未完成 |
-| 11 | [chapters/第十一回.txt](chapters/第十一回.txt) | 已做局部数字文本对读，逐字校读未完成 |
-| 12 | [chapters/第十二回.txt](chapters/第十二回.txt) | 已做局部数字文本对读，逐字校读未完成 |
+| 11 | [chapters/第十一回.txt](chapters/第十一回.txt) | 9处问号已有CADAL OCR候选，另有戍/戌/戊疑点；逐字校读未完成 |
+| 12 | [chapters/第十二回.txt](chapters/第十二回.txt) | 两处问号已有参校候选，5个私用区字符未恢复；逐字校读未完成 |
 | 13 | [chapters/第十三回.txt](chapters/第十三回.txt) | 待逐回校读 |
 | 14 | [chapters/第十四回.txt](chapters/第十四回.txt) | 待逐回校读 |
 | 15 | [chapters/第十五回.txt](chapters/第十五回.txt) | 待逐回校读 |
