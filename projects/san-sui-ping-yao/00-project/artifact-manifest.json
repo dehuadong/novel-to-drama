@@ -2145,7 +2145,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/校勘总表.md",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2161,7 +2161,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/未决疑点清单.md",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
