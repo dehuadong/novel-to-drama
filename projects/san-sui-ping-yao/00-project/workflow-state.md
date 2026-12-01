@@ -807,3 +807,11 @@
 - 第十三回平台重复列为第13与第14章；两个页面ID11003/11004的标题和正文相同，采集时去重。
 - 当前完整WUGUO回文：第二至第十回；第一回另有多源参照未整理成同一套；第十一至第十三回目前为首段摘录，待补齐回末；第十四至第四十回待获取。
 - 这条路线直接使用数字阅读文本，不等待影像核验。WUGUO仍标注底本身份待核查，只作为连续阅读工作文本，不冒充嘉会堂本source_transcription。P1继续in_progress，P2—P6 pending。
+
+
+
+## 最新项目核验（2026-12-01，GitHub Actions run #581）
+
+- 验证提交：5898746c79b5b2fda622700af50d2c63f3b53734。
+- 技能包：21 checks；P0 delivery：29；P0 artifact integrity：93；P1 entry：26；P1 artifact integrity：232。全部通过，0 errors，0 warnings。
+- P1 delivery验收未运行；嘉会堂本四十回source_transcription包尚未完成。P1保持in_progress，P2—P6保持pending。
