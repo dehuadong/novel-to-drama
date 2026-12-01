@@ -41,7 +41,8 @@
       "evidence": [
         "artifact:A-P1-SOURCE-REGISTER",
         "artifact:A-P1-BASELINE-PLAN",
-        "artifact:A-P1-WUGUO-INDEX"
+        "artifact:A-P1-WUGUO-INDEX",
+        "artifact:A-P1-PREACCEPTANCE-AUDIT"
       ]
     },
     {
@@ -49,7 +50,8 @@
       "status": "in_progress",
       "evidence": [
         "artifact:A-P1-CH1-COLLATION",
-        "artifact:A-P1-WUGUO-INDEX"
+        "artifact:A-P1-WUGUO-INDEX",
+        "artifact:A-P1-PREACCEPTANCE-AUDIT"
       ]
     },
     {
@@ -82,7 +84,8 @@
         "artifact:A-P1-CH34-36-COLLATION",
         "artifact:A-P1-CH37-40-CTEXT-COLLATION",
         "artifact:A-P1-CH03-15-COLLATION",
-        "artifact:A-P1-CTEXT-COVERAGE-INDEX"
+        "artifact:A-P1-CTEXT-COVERAGE-INDEX",
+        "artifact:A-P1-PREACCEPTANCE-AUDIT"
       ]
     },
     {
@@ -176,7 +179,8 @@
         "artifact:A-P1-CH34-36-COLLATION",
         "artifact:A-P1-CH37-40-CTEXT-COLLATION",
         "artifact:A-P1-CH03-15-COLLATION",
-        "artifact:A-P1-CTEXT-COVERAGE-INDEX"
+        "artifact:A-P1-CTEXT-COVERAGE-INDEX",
+        "artifact:A-P1-PREACCEPTANCE-AUDIT"
       ]
     },
     {
@@ -188,7 +192,8 @@
         "00-project/artifact-manifest.json",
         "00-project/source-manifest.json",
         "00-project/task-log.json",
-        "00-project/workflow-state.md"
+        "00-project/workflow-state.md",
+        "artifact:A-P1-PREACCEPTANCE-AUDIT"
       ]
     }
   ]
