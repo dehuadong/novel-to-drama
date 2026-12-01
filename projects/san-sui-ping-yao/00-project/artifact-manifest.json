@@ -243,6 +243,25 @@
         }
       ],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-BOOK-INDEX",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/NA11015全书OCR获取索引.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052",
+        "SRC-055"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-SOURCE-REGISTER",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-01"
     }
   ]
 }
