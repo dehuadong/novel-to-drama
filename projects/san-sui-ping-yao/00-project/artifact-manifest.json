@@ -1587,7 +1587,11 @@
         "第三十八回.txt",
         "第三十九回.txt",
         "第四十回.txt"
-      ]
+      ],
+      "frozen": false,
+      "edition_status": "candidate",
+      "frozen_at": null,
+      "freeze_sha256": null
     },
     {
       "artifact_id": "A-P1-EDITED-FULLTEXT",
@@ -2291,6 +2295,28 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/P1正式定本验收清单.md",
       "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045",
+        "SRC-007",
+        "SRC-012",
+        "SRC-054",
+        "SRC-056"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.0"
+        }
+      ],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-EDITION-VERSION-NOTE",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/版本说明.md",
+      "version": "0.1.0",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
