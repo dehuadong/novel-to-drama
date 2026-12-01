@@ -26,9 +26,9 @@
       "last_validation": {
         "checkpoint": "entry_and_artifact_integrity",
         "result": "passed",
-        "workflow_run_id": 46593551105,
-        "workflow_run_number": 609,
-        "commit": "a3d5078db451c14bde686c33ac299eef76df3ca3",
+        "workflow_run_id": 46593800344,
+        "workflow_run_number": 625,
+        "commit": "aed6da64317f199a348cb27a396200f12792a83e",
         "checked_at": "2026-12-01"
       }
     },
