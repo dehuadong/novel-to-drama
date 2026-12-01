@@ -14,48 +14,6 @@ def write_json(path: Path, value):
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-    def test_p1_cannot_be_accepted_without_both_acceptance_gates(self):
-        p = self.root / "00-project/project-manifest.json"
-        data = json.loads(p.read_text(encoding="utf-8"))
-        data["phases"]["P1"] = {
-            "status": "accepted", "auto_validation_status": "passed", "content_review_status": "accepted",
-            "review_conclusion": "通过", "reviewer": "author", "accepted_at": "2026-12-01",
-            "acceptance_gates": {
-                "research_baseline": {"status": "accepted"},
-                "formal_edition": {"status": "pending"}
-            }
-        }
-        p.write_text(json.dumps(data), encoding="utf-8")
-        report = Validator(self.root, "P1", "project").run()
-        self.assertTrue(any(c.check_id == "P1.ACCEPTED.TWO_GATES" and c.status == "failed" for c in report.checks))
-
-    def test_p2_entry_rejects_accepted_but_unfrozen_edited_text(self):
-        p = self.root / "00-project/project-manifest.json"
-        data = json.loads(p.read_text(encoding="utf-8"))
-        data["phases"]["P1"] = {
-            "status": "accepted", "auto_validation_status": "passed", "content_review_status": "accepted",
-            "review_conclusion": "通过", "reviewer": "author", "accepted_at": "2026-12-01",
-            "acceptance_gates": {
-                "research_baseline": {"status": "accepted"},
-                "formal_edition": {"status": "accepted"}
-            }
-        }
-        data["phases"]["P2"] = {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"}
-        p.write_text(json.dumps(data), encoding="utf-8")
-        a = self.root / "00-project/artifact-manifest.json"
-        artifacts = [
-            {"artifact_id": "A-P1-SOURCE", "artifact_type": "source_register", "phase_anchor": "N2D-P1",
-             "path": "00-project/project-brief.md", "version": "1.0", "status": "accepted",
-             "source_refs": [], "depends_on": [], "updated_at": "2026-12-01"},
-            {"artifact_id": "A-P1-EDITION", "artifact_type": "edited_text_bundle", "phase_anchor": "N2D-P1",
-             "path": "00-project/project-brief.md", "version": "1.0", "edition_id": "EDITION-1", "frozen": False,
-             "source_refs": [], "depends_on": [], "updated_at": "2026-12-01"}
-        ]
-        write_json(a, {"artifacts": artifacts})
-        report = Validator(self.root, "P2", "project", "entry").run()
-        self.assertTrue(any(c.check_id == "P2.INPUT.P1.edited_text_bundle" and c.status == "failed" for c in report.checks))
-
-
 class ProjectValidationTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -422,5 +380,46 @@ class ProjectValidationTests(unittest.TestCase):
             ]}
             v.validate_edited_text_bundle(require_ready=False)
             self.assertTrue(any(x.check_id == "P1.EDITED_TEXT.FULL_MATCH" and x.status == "failed" for x in v.report.checks))
+    def test_p1_cannot_be_accepted_without_both_acceptance_gates(self):
+        p = self.root / "00-project/project-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["phases"]["P1"] = {
+            "status": "accepted", "auto_validation_status": "passed", "content_review_status": "accepted",
+            "review_conclusion": "通过", "reviewer": "author", "accepted_at": "2026-12-01",
+            "acceptance_gates": {
+                "research_baseline": {"status": "accepted"},
+                "formal_edition": {"status": "pending"}
+            }
+        }
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P1", "project").run()
+        self.assertTrue(any(c.check_id == "P1.ACCEPTED.TWO_GATES" and c.status == "failed" for c in report.checks))
+
+    def test_p2_entry_rejects_accepted_but_unfrozen_edited_text(self):
+        p = self.root / "00-project/project-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["phases"]["P1"] = {
+            "status": "accepted", "auto_validation_status": "passed", "content_review_status": "accepted",
+            "review_conclusion": "通过", "reviewer": "author", "accepted_at": "2026-12-01",
+            "acceptance_gates": {
+                "research_baseline": {"status": "accepted"},
+                "formal_edition": {"status": "accepted"}
+            }
+        }
+        data["phases"]["P2"] = {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"}
+        p.write_text(json.dumps(data), encoding="utf-8")
+        a = self.root / "00-project/artifact-manifest.json"
+        artifacts = [
+            {"artifact_id": "A-P1-SOURCE", "artifact_type": "source_register", "phase_anchor": "N2D-P1",
+             "path": "00-project/project-brief.md", "version": "1.0", "status": "accepted",
+             "source_refs": [], "depends_on": [], "updated_at": "2026-12-01"},
+            {"artifact_id": "A-P1-EDITION", "artifact_type": "edited_text_bundle", "phase_anchor": "N2D-P1",
+             "path": "00-project/project-brief.md", "version": "1.0", "edition_id": "EDITION-1", "frozen": False,
+             "source_refs": [], "depends_on": [], "updated_at": "2026-12-01"}
+        ]
+        write_json(a, {"artifacts": artifacts})
+        report = Validator(self.root, "P2", "project", "entry").run()
+        self.assertTrue(any(c.check_id == "P2.INPUT.P1.edited_text_bundle" and c.status == "failed" for c in report.checks))
+
 if __name__ == "__main__":
     unittest.main()
