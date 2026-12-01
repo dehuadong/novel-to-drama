@@ -58,11 +58,11 @@
     },
     {
       "source_id": "SRC-052",
-      "name": "识典古籍NA11015《墨憨斋批点北宋三遂平妖传》OCR与错配页面",
-      "version": "目录及第一回片段OCR；章节标签存在错配",
-      "source_type": "platform_ocr_text",
+      "name": "识典古籍NA11015《墨憨斋批点北宋三遂平妖传》第一回扫描OCR候选",
+      "version": "目录题名/责任者系统与嘉会堂目标相符；四段第一回OCR；具体物理底本/影印载体待核",
+      "source_type": "scan_backed_ocr_candidate",
       "checked_at": "2026-12-01",
-      "locator": "https://www.shidianguji.com/book/NA11015/chapter/1ld8kpgbcn1o2"
+      "locator": "https://www.shidianguji.com/book/NA11015/chapter/1ld8kpg1chamz"
     },
     {
       "source_id": "SRC-053",
