@@ -200,7 +200,7 @@ class Validator:
         registration_ok = chapter_paths == chapter_records and full_rel in full_records
         self.check("P1.EDITED_TEXT.REGISTERED", "passed" if registration_ok else "failed", "分回定本与合订本均有独立产物登记" if registration_ok else "分回定本/合订本的artifact登记与实际文件不一致", "P1", "artifact-manifest.json", anchor="N2D-P1-T07")
         if full_path and chapters:
-            assembled = "\\n\\n".join(p.read_text(encoding="utf-8", errors="replace").rstrip("\\n") for p in chapters)
+            assembled = "\n\n".join(p.read_text(encoding="utf-8", errors="replace").rstrip("\n") for p in chapters)
             actual = full_path.read_text(encoding="utf-8", errors="replace").rstrip("\\n")
             self.check("P1.EDITED_TEXT.FULL_MATCH", "passed" if assembled == actual else "failed", "全本.txt与按回次拼接的分回TXT逐字一致" if assembled == actual else "全本.txt与分回TXT拼接结果不一致", "P1", full_rel, anchor="N2D-P1-T07")
         metadata_ok = bool(bundle.get("edition_id")) and bool(bundle.get("version")) and bool(bundle.get("base_source_refs"))
