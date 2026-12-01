@@ -1,6 +1,6 @@
 # 《新平妖传》四十回本研究项目说明
 
-<!-- N2D-PHASE: N2D-P0 | artifact: 00-project/project-brief.md | status: ready_for_review -->
+<!-- N2D-PHASE: N2D-P0 | artifact: 00-project/project-brief.md | status: accepted -->
 
 ## 研究对象与范围
 
