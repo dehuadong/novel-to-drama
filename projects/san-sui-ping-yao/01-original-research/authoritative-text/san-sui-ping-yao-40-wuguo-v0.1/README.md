@@ -1,0 +1,82 @@
+# 《三遂平妖传》四十回项目编辑工作本（候选稿）
+
+<!-- N2D-PHASE: N2D-P1 | artifact: projects/san-sui-ping-yao/01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/README.md | status: in_progress -->
+
+- edition_id：`SAN-SUI-PING-YAO-40-WUGUO-EDITED`
+- 版本：`0.1.0`
+- 状态：`in_progress`（候选整理本，尚未定稿、未冻结）
+- 底稿：WUGUO四十回数字阅读文本，来源ID `SRC-045`，版本身份未详。
+- 覆盖：40/40回；章节文件与合订本均已生成。
+- 版本边界：本文件不是嘉会堂本原刊转录，也不宣称恢复任何历史刊本原貌。
+
+## 本版处理说明
+
+本版从 `digital-witnesses/wuguo/` 的40份独立来源文本生成。为便于连续阅读，仅移除来源元数据行及文件末尾的网页抽取疑字说明；保留正文可见文字、缺字符号、异体字和原有诗词/段落。来源文件有明确回目标题时予以保留；缺少标题时仅补入回次标题作为导航标识。除上述版面整理外，本版没有进行实质性改字、补字、删字或版本异文裁定。
+
+来源文件仍完整保存在 `digital-witnesses/wuguo/`，本版不能替代来源快照。各来源文件末尾的疑字说明仍以原始来源文件为准，后续须逐项登记进校勘总表或未决疑点清单。
+
+## 文件清单
+
+| 回次 | 文件 | 校读状态 |
+|---:|---|---|
+| 1 | [chapters/第一回.txt](chapters/第一回.txt) | 已有局部对读，未完成逐字校勘 |
+| 2 | [chapters/第二回.txt](chapters/第二回.txt) | 已有局部对读，未完成逐字校勘 |
+| 3 | [chapters/第三回.txt](chapters/第三回.txt) | 待逐回校读 |
+| 4 | [chapters/第四回.txt](chapters/第四回.txt) | 待逐回校读 |
+| 5 | [chapters/第五回.txt](chapters/第五回.txt) | 待逐回校读 |
+| 6 | [chapters/第六回.txt](chapters/第六回.txt) | 待逐回校读 |
+| 7 | [chapters/第七回.txt](chapters/第七回.txt) | 待逐回校读 |
+| 8 | [chapters/第八回.txt](chapters/第八回.txt) | 待逐回校读 |
+| 9 | [chapters/第九回.txt](chapters/第九回.txt) | 待逐回校读 |
+| 10 | [chapters/第十回.txt](chapters/第十回.txt) | 待逐回校读 |
+| 11 | [chapters/第十一回.txt](chapters/第十一回.txt) | 待逐回校读 |
+| 12 | [chapters/第十二回.txt](chapters/第十二回.txt) | 待逐回校读 |
+| 13 | [chapters/第十三回.txt](chapters/第十三回.txt) | 待逐回校读 |
+| 14 | [chapters/第十四回.txt](chapters/第十四回.txt) | 待逐回校读 |
+| 15 | [chapters/第十五回.txt](chapters/第十五回.txt) | 待逐回校读 |
+| 16 | [chapters/第十六回.txt](chapters/第十六回.txt) | 待逐回校读 |
+| 17 | [chapters/第十七回.txt](chapters/第十七回.txt) | 待逐回校读 |
+| 18 | [chapters/第十八回.txt](chapters/第十八回.txt) | 待逐回校读 |
+| 19 | [chapters/第十九回.txt](chapters/第十九回.txt) | 待逐回校读 |
+| 20 | [chapters/第二十回.txt](chapters/第二十回.txt) | 待逐回校读 |
+| 21 | [chapters/第二十一回.txt](chapters/第二十一回.txt) | 待逐回校读 |
+| 22 | [chapters/第二十二回.txt](chapters/第二十二回.txt) | 已有局部对读，未完成逐字校勘 |
+| 23 | [chapters/第二十三回.txt](chapters/第二十三回.txt) | 已有局部对读，未完成逐字校勘 |
+| 24 | [chapters/第二十四回.txt](chapters/第二十四回.txt) | 待逐回校读 |
+| 25 | [chapters/第二十五回.txt](chapters/第二十五回.txt) | 待逐回校读 |
+| 26 | [chapters/第二十六回.txt](chapters/第二十六回.txt) | 待逐回校读 |
+| 27 | [chapters/第二十七回.txt](chapters/第二十七回.txt) | 待逐回校读 |
+| 28 | [chapters/第二十八回.txt](chapters/第二十八回.txt) | 待逐回校读 |
+| 29 | [chapters/第二十九回.txt](chapters/第二十九回.txt) | 待逐回校读 |
+| 30 | [chapters/第三十回.txt](chapters/第三十回.txt) | 待逐回校读 |
+| 31 | [chapters/第三十一回.txt](chapters/第三十一回.txt) | 待逐回校读 |
+| 32 | [chapters/第三十二回.txt](chapters/第三十二回.txt) | 待逐回校读 |
+| 33 | [chapters/第三十三回.txt](chapters/第三十三回.txt) | 待逐回校读 |
+| 34 | [chapters/第三十四回.txt](chapters/第三十四回.txt) | 待逐回校读 |
+| 35 | [chapters/第三十五回.txt](chapters/第三十五回.txt) | 待逐回校读 |
+| 36 | [chapters/第三十六回.txt](chapters/第三十六回.txt) | 待逐回校读 |
+| 37 | [chapters/第三十七回.txt](chapters/第三十七回.txt) | 已有局部对读，未完成逐字校勘 |
+| 38 | [chapters/第三十八回.txt](chapters/第三十八回.txt) | 已有局部对读，未完成逐字校勘 |
+| 39 | [chapters/第三十九回.txt](chapters/第三十九回.txt) | 已有局部对读，未完成逐字校勘 |
+| 40 | [chapters/第四十回.txt](chapters/第四十回.txt) | 已有局部对读，未完成逐字校勘 |
+
+- 合订本：[全本.txt](全本.txt)
+- [校勘凡例.md](校勘凡例.md)
+- [校勘总表.md](校勘总表.md)
+- [未决疑点清单.md](未决疑点清单.md)
+- [逐回校读状态表.md](逐回校读状态表.md)
+- [定稿记录.md](定稿记录.md)
+
+## 合订本生成规则
+
+`全本.txt`按第一回至第四十回顺序，将 `chapters/` 对应文件以两个换行符连接生成。自动核验要求合订本与分回TXT逐字一致。
+
+## 下游使用规则
+
+本版目前是候选整理本，不是冻结定本。P1逐回校读、异文裁定、内容审查和用户验收完成前，P2不得将本版作为唯一正式输入。当前可用于内部检查和校勘工作；正式下游引用必须等待本README状态更新为 `accepted/frozen`，并注明edition_id与版本号。
+
+## 来源与证据
+
+- 主工作文本：WUGUO数字见证 `SRC-045`，原始文件位于 `digital-witnesses/wuguo/`。
+- 嘉会堂本、天许斋本、二十回本和其他数字见证均作为独立参校材料，不能拼接。
+- 已有局部对读报告及其证据边界见本项目 `01-original-research/` 下对应文件。
