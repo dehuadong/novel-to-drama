@@ -17,13 +17,15 @@
 
 ## 阶段调用关系
 
-阶段锚点与技能调用不是同一件事：`N2D-Px` 表示项目阶段，调用时必须同时指定技能名和该技能内的入口锚点 `N2D-ENTRY-Px`。具体映射及调用协议以总控技能的阶段调用路由和 `references/workflow-anchors.md` 为准。
+阶段锚点与技能调用不是同一件事：`N2D-Px` 表示项目阶段，调用时必须同时指定技能名和该技能内的入口锚点 `N2D-ENTRY-Px`。具体映射及调用协议以总控技能的阶段调用路由和 `.agents/skills/ancient-text-to-drama/references/workflow-anchors.md` 为准。
 
 例如：
 - 执行 P3：调用 `story-mining`，定位 `N2D-ENTRY-P3`，只做故事单元识别。
 - 执行 P4：再次调用 `story-mining`，定位 `N2D-ENTRY-P4`，依据 P3 故事索引逐个建档。
 - 执行 P5：调用 `drama-adaptation-development`，定位 `N2D-ENTRY-P5`，只对已具备依据的故事做影视改编开发。
 
+
+## 三类独立成果
 
 1. **原著研究档案**：回答作品是什么、原著写了什么、版本和文本依据是什么。
 2. **独立故事素材档案**：回答原著有哪些具体故事、每个故事如何发生和结束。
@@ -67,8 +69,8 @@ N2D-P6 用户决策与后续剧本开发交接
 ## 使用方式
 
 - 研究指定作品整体：调用 `ancient-text-to-drama`，由总控调度 `original-work-research`。
-- 挖掘该作品的具体故事：调用 `story-mining`。
-- 对已核实故事研究影视改编：调用 `drama-adaptation-development`。
+- 挖掘该作品的具体故事：由总控进入 P3/P4，分别调用 `story-mining` 的 `N2D-ENTRY-P3` 或 `N2D-ENTRY-P4`。
+- 对已核实故事研究影视改编：由总控进入 P5，调用 `drama-adaptation-development` 的 `N2D-ENTRY-P5`。
 - 贯穿项目全程：优先由 `ancient-text-to-drama` 管理锚点、阶段交付和用户决策。
 
 ## 基本约束
