@@ -95,6 +95,24 @@ P4 的调用方式相同，但入口改为 `N2D-ENTRY-P4`，目标改为按 P3 �
 7. **状态迁移**：自动核验无阻断错误后进入 `ready_for_review`，等待内容审查；内容审查通过且完成必要的用户确认后，才可标记 `accepted`。
 8. **返工与回退**：将失败项定位到对应任务锚点；上游版本或内容变更时，按依赖关系识别并重新核验受影响的下游产物。
 
+项目核验工具按阶段检查点运行：
+
+```bash
+# 阶段开始前：检查项目状态和上游 accepted 门禁，不检查本阶段任务是否完成
+python scripts/validate_project.py --project <项目目录> --phase P4 --checkpoint entry
+
+# 阶段交付：检查本阶段任务锚点覆盖、任务状态和证据登记
+python scripts/validate_project.py --project <项目目录> --phase P4 --checkpoint delivery
+
+# 产物深度核验：检查文件、阶段标记、来源引用、依赖和版本
+python scripts/validate_artifacts.py --project <项目目录> --phase P4
+
+# 技能开发侧核验
+python scripts/validate_skills.py --repo .
+```
+
+将示例中的 P4 和项目目录替换为当前阶段及真实项目路径。保留工具生成的 JSON/Markdown 报告，并把核验状态登记到项目清单与状态文件。工具退出码 0 表示无错误级失败，1 表示存在阻断错误，2 表示无法执行核验。
+
 自动核验、内容审查和用户验收是三个不同环节。自动核验只检查结构、登记、引用、状态和可确定的规则；不能证明原文解读、故事还原或改编判断正确。阶段退出条件及 P0—P6 核验项以 [phase-validation-spec.md](references/phase-validation-spec.md) 为准。
 
 <!-- N2D-ENTRY-P1/P2 are dispatched to original-work-research; P3/P4 to story-mining; P5 to drama-adaptation-development. -->
