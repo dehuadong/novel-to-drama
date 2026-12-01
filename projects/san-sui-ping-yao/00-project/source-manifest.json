@@ -59,7 +59,7 @@
     {
       "source_id": "SRC-052",
       "name": "识典古籍NA11015《墨憨斋批点北宋三遂平妖传》第一回扫描OCR候选",
-      "version": "目录题名/责任者系统与嘉会堂目标相符；四段第一回OCR；具体物理底本/影印载体待核",
+      "version": "目录列四十回；第一回四段OCR、第二回首段OCR；题名/责任者系统与嘉会堂目标相符，具体物理底本/影印载体待核",
       "source_type": "scan_backed_ocr_candidate",
       "checked_at": "2026-12-01",
       "locator": "https://www.shidianguji.com/book/NA11015/chapter/1ld8kpg1chamz"
