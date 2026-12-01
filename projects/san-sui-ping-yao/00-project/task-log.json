@@ -88,7 +88,10 @@
         "artifact:A-P1-CTEXT-COVERAGE-INDEX",
         "artifact:A-P1-PREACCEPTANCE-AUDIT",
         "artifact:A-P1-CADAL-CH22-26-COVERAGE",
-        "artifact:A-P1-NA11015-CH22-26-COLLATION"
+        "artifact:A-P1-NA11015-CH22-26-COLLATION",
+        "artifact:A-P1-NA11015-CH24-OCR",
+        "artifact:A-P1-NA11015-CH25-OCR",
+        "artifact:A-P1-NA11015-CH26-OCR"
       ]
     },
     {
@@ -192,7 +195,10 @@
         "artifact:A-P1-CADAL-CH17-21-COVERAGE",
         "artifact:A-P1-CADAL-CH22-26-COVERAGE",
         "artifact:A-P1-NA11015-CH24-26-EXTRACT",
-        "artifact:A-P1-NA11015-CH22-26-COLLATION"
+        "artifact:A-P1-NA11015-CH22-26-COLLATION",
+        "artifact:A-P1-NA11015-CH24-OCR",
+        "artifact:A-P1-NA11015-CH25-OCR",
+        "artifact:A-P1-NA11015-CH26-OCR"
       ]
     },
     {
@@ -228,7 +234,10 @@
         "artifact:A-P1-CADAL-CH13-16-COVERAGE",
         "artifact:A-P1-CADAL-CH15-COLLATION",
         "artifact:A-P1-CADAL-CH17-21-COVERAGE",
-        "artifact:A-P1-CADAL-CH22-26-COVERAGE"
+        "artifact:A-P1-CADAL-CH22-26-COVERAGE",
+        "artifact:A-P1-NA11015-CH24-OCR",
+        "artifact:A-P1-NA11015-CH25-OCR",
+        "artifact:A-P1-NA11015-CH26-OCR"
       ]
     },
     {
