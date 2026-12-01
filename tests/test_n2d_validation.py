@@ -421,5 +421,20 @@ class ProjectValidationTests(unittest.TestCase):
         report = Validator(self.root, "P2", "project", "entry").run()
         self.assertTrue(any(c.check_id == "P2.INPUT.P1.edited_text_bundle" and c.status == "failed" for c in report.checks))
 
+    def test_skill_anchor_references_do_not_count_as_duplicate_definitions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            skill = root / ".agents/skills/original-work-research"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text(
+                "---\\nname: original-work-research\\ndescription: demo\\n---\\n"
+                "### N2D-P1-T06：校勘\\n"
+                "T07 depends on N2D-P1-T06 and routes to N2D-P1-T07.\\n",
+                encoding="utf-8")
+            report = validate_skills(root)
+            duplicate_checks = [c for c in report.checks if c.check_id == "SKILLS.TASK_ANCHOR.UNIQUE"]
+            self.assertEqual(1, len(duplicate_checks))
+            self.assertEqual("passed", duplicate_checks[0].status)
+
 if __name__ == "__main__":
     unittest.main()
