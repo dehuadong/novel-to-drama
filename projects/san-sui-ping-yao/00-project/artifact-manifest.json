@@ -2572,7 +2572,7 @@
       "artifact_type": "source_transcription",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/digital-witnesses/guanghuitang/第三册第九回原叶转录稿.md",
-      "version": "0.11.4",
+      "version": "0.11.5",
       "status": "in_progress",
       "source_refs": [
         "SRC-012"
@@ -2585,7 +2585,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/U013嘉会堂原叶与CADAL、WUGUO逐句对齐表.md",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "status": "in_progress",
       "source_refs": [
         "SRC-012",
@@ -2595,7 +2595,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-GHT-CH09-TRANSCRIPTION",
-          "version": "0.11.4"
+          "version": "0.11.5"
         },
         {
           "artifact_id": "A-P1-CH09-10-CADAL-COLLATION",
