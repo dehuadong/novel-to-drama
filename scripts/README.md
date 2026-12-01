@@ -37,7 +37,8 @@ python scripts/validate_artifacts.py --project /path/to/project
 - 项目清单必需字段、契约版本和相对路径安全（拒绝绝对路径、目录穿越及越出项目根目录的符号链接）。
 - `workflow-state.md` 与 `project-manifest.json` 阶段状态同步。
 - 阶段状态、自动核验状态、内容审查状态及 accepted 验收凭据。
-- 阶段入口所需的上游产物类型和 accepted 状态门禁。
+- 阶段入口所需的上游产物类型和 accepted 状态门禁；P2 必须同时具备 P1 source_register 与 original_text_bundle。
+- P1 交付必须包含真实、非空、逐章拆分的 TXT 正文；校验 README 索引、TXT 文件登记、覆盖状态（complete/partial）和缺失单元清单。
 - 上游阶段 accepted 门禁；P5 不得依赖未验收的 P4 故事档案。
 - 阶段任务锚点覆盖、唯一性、完成状态和证据登记。
 - 产物 ID、必需字段、文件存在、阶段标记路径一致。

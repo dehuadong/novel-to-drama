@@ -104,7 +104,7 @@ Python 不负责判断以下事项的实质正确性：
 
 `project-manifest.json` 的 `phases` 是以 `P0`—`P6` 为键的对象。每阶段至少包含 `status`、`auto_validation_status`、`content_review_status`；阶段标记为 `accepted` 时还必须包含 `review_conclusion`、`reviewer` 和 `accepted_at`；`blocked` 和 `waived` 状态的附加字段见 3.4。`workflow-state.md` 必须有对应的阶段表格行，且状态与 JSON 清单一致。
 
-工具不接受绝对路径、目录穿越或解析后越出项目根目录的符号链接。Markdown/TXT 产物必须包含与登记路径一致的 `N2D-PHASE` 注释标记。
+工具不接受绝对路径、目录穿越或解析后越出项目根目录的符号链接。Markdown研究产物必须包含与登记路径一致的 `N2D-PHASE` 注释标记。原著正文原样 TXT（artifact_type 为 `original_text_chapter`）不得插入标记或研究说明；其阶段归属、来源与状态由 artifact manifest 登记。
 
 ### 4.1.2 阶段核验检查点
 
@@ -115,7 +115,7 @@ Python 不负责判断以下事项的实质正确性：
 | 进入阶段 | 必需上游产物 |
 |---|---|
 | P1 | P0 `project_brief` |
-| P2 | P1 `source_register` |
+| P2 | P1 `source_register`、P1 `original_text_bundle` |
 | P3 | P1 `source_register`、P2 `original_research` |
 | P4 | P3 `story_index` |
 | P5 | P1 `source_register`、P2 `original_research`、P4 `story_dossier` |
@@ -156,7 +156,18 @@ Python 不负责判断以下事项的实质正确性：
 
 一个文件可以承载多个主题，但必须有明确的主要阶段和稳定 ID。不得仅依赖文件名推断产物身份。
 
-### 4.4 原文来源与证据登记
+#
+### 4.3.1 P1 原著正文文本包登记
+
+P1 的原著正文不是单纯的链接或研究笔记，而是可被后续阶段直接读取的项目内文本文件。
+
+- `original_text_bundle`：一个文本包索引产物，path 指向该版本文本包的 README.md。除通用产物字段外，必须登记 `coverage_status`（`complete` 或 `partial`）、`expected_units`、`transcribed_units`、`missing_units`。complete 要求预期数等于实际数且缺失清单为空；partial 要求实际数小于预期数、列出缺失单元，并提供 coverage_approval（approved_by、approved_at、scope）；未经用户批准不得以部分覆盖通过 P1。
+- `original_text_chapter`：每个正文 TXT 各登记一条，path 指向实际 TXT 文件，source_refs 至少包含一个来源 ID，depends_on 可记录其所依据的版本/来源档案。
+- 文本包 README 必须列出全部 TXT 相对路径、版本、卷回/篇目、来源 ID、文本状态、原文定位和缺失范围。
+- TXT 必须非空、按原著结构拆分、版本隔离。OCR待校、缺页、补配和无法辨认处必须显式标记；不得静默修补或拼接版本。
+- 自动核验检查文本包目录中的 TXT 均非空、均出现在 README、均登记为 original_text_chapter，且没有指向不存在文件的陈旧登记。
+
+## 4.4 原文来源与证据登记
 
 来源应有稳定的 `source_id`，至少记录来源名称、版本/底本、卷回/篇名、页码或段落定位、来源类型（一手文本/整理本/二手研究）、访问或核查日期、可核验范围和限制。
 
@@ -207,34 +218,41 @@ Python 不负责判断以下事项的实质正确性：
 - P1-T01 盘点资料与原文可得性。
 - P1-T02 核查作品版本、底本和文本基线。
 - P1-T03 建立原文来源登记。
+- P1-T04 获取并整理原著正文，按版本及卷/回/篇拆分为 TXT。
+- P1-T05 核验正文覆盖、章节边界、文件完整性和来源映射。
 
 **最低产物**
 - 作品基本信息。
 - 版本与文本核查。
 - 原文来源登记。
-- 原文覆盖范围/缺失范围说明。
+- `01-original-research/original-text/<版本标识>/` 下的正文 TXT 文件及 README 索引；长篇一回一份，篇目体一篇一份。
+- 原文完整性核验报告，记录预期/实际覆盖、缺失范围、缺叶、OCR校订状态和抽检结果。
 
 **自动核验**
-- 来源 ID 唯一；来源字段完整。
-- 产物中引用的来源 ID 均已登记。
+- 来源 ID 唯一；来源字段完整，产物引用的来源 ID 均已登记。
+- 正文文本包索引存在，索引列出的 TXT 文件均存在且非空。
+- 文本包目录中的 TXT 均列入索引并登记为 `original_text_chapter`；不得存在未登记的正文文件。
+- 正文包登记为 `original_text_bundle`，并明确 `coverage_status`（complete/partial）及预期/实际单元数；partial 必须列出缺失范围，并在 coverage_approval 中记录用户批准人、日期和限定研究范围。
 - 卷回/篇名/页码等定位字段按来源类型提供；无法提供时必须写明原因和定位限制。
-- 一手文本、整理本、二手研究的来源类型有区分。
+- 一手文本、整理本、二手研究的来源类型有区分；OCR状态和待校范围有显式记录。
 - 版本未知、争议或文本缺失有显式状态，不以空字段表示已确认。
 
 **内容审查与退出条件**
 - 研究底本和版本边界明确，或明确标记无法确定。
 - 作者、年代、卷数、异文和续作关系等争议如实呈现。
-- 原文覆盖范围可说明；不能获取的部分未被二手简介代替。
-- 关键版本判断有可追溯依据。
+- 已形成可供 P2 直接读取的实际正文 TXT，不以网页链接、馆藏目录、论文或来源登记替代。
+- TXT 按原著章节拆分，目录与正文覆盖关系已核查；缺失、缺叶、OCR错误和版本补配均明确标记。
+- 每份正文可追溯到版本、来源 ID 和章节定位；不同版本没有静默拼接。
+- 关键版本判断有可追溯依据；若客观上无法获取足够正文，P1 保持 blocked/in_progress，不得通过降低标准退出。
 
 ### P2 — 原著整体研究
 
 **输入**
-- 已验收的 P1 文本基线和来源登记（P1 阶段状态为 `accepted`）。
-- 实际可阅读的原文范围。
+- 已验收的 P1 文本基线、来源登记和原著正文 TXT 文本包（P1 阶段状态为 `accepted`）。
+- P1 `original_text_bundle` 索引及其登记的 TXT 文件；P2 的常规输入必须是项目内文本，不得重新搜索/下载原文。
 
 **执行任务**
-- P2-T01 阅读并梳理全书/篇目结构。
+- P2-T01 从 P1 已验收的 TXT 文本包读取正文，阅读并梳理全书/篇目结构。
 - P2-T02 梳理人物与关系。
 - P2-T03 梳理世界观与奇幻设定。
 - P2-T04 分析原著特色、价值和文本问题。

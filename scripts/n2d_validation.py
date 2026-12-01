@@ -9,7 +9,7 @@ from typing import Any
 
 VERSION = "1.0.0"
 PHASES = [f"P{i}" for i in range(7)]
-TASKS = {p: [f"N2D-{p}-T{i:02d}" for i in (range(0, 8) if p == "P5" else range(1, {"P0": 5, "P1": 3, "P2": 4, "P3": 4, "P4": 5, "P6": 4}[p] + 1))] for p in PHASES}
+TASKS = {p: [f"N2D-{p}-T{i:02d}" for i in (range(0, 8) if p == "P5" else range(1, {"P0": 5, "P1": 5, "P2": 4, "P3": 4, "P4": 5, "P6": 4}[p] + 1))] for p in PHASES}
 UPSTREAM = {"P0": [], "P1": ["P0"], "P2": ["P1"], "P3": ["P1", "P2"], "P4": ["P3"], "P5": ["P1", "P2", "P4"], "P6": ["P1", "P2", "P4", "P5"]}
 PHASE_STATES = {"pending", "in_progress", "blocked", "ready_for_review", "accepted", "needs_revalidation"}
 AUTO_STATES = {"not_run", "passed", "failed", "passed_with_warnings", "waived"}
@@ -105,7 +105,7 @@ class Validator:
         if not isinstance(entries, list): entries = []
         requirements = {
             "P1": [("P0", "project_brief")],
-            "P2": [("P1", "source_register")],
+            "P2": [("P1", "source_register"), ("P1", "original_text_bundle")],
             "P3": [("P1", "source_register"), ("P2", "original_research")],
             "P4": [("P3", "story_index")],
             "P5": [("P1", "source_register"), ("P2", "original_research"), ("P4", "story_dossier")],
@@ -119,6 +119,43 @@ class Validator:
                 self.check(f"{phase}.INPUT.{upstream}.{artifact_type}", "passed" if existing else "failed",
                            f"找到已验收且文件存在的输入产物 {artifact_type}" if existing else f"缺少已验收或文件缺失的 {upstream} 输入产物：{artifact_type}",
                            phase, f"{upstream}/{artifact_type}", anchor=f"N2D-{upstream}")
+
+    def validate_original_text_bundle(self):
+        """P1 delivery gate: require a real, indexed, non-empty TXT corpus."""
+        entries = self.artifacts.get("artifacts", []) if isinstance(self.artifacts, dict) else []
+        if not isinstance(entries, list): entries = []
+        bundles = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "original_text_bundle" and a.get("status") in {"ready_for_review", "accepted"}]
+        if len(bundles) != 1:
+            self.check("P1.ORIGINAL_TEXT_BUNDLE.UNIQUE", "failed", f"P1 必须登记且仅登记一个有效 original_text_bundle，实际 {len(bundles)} 个", "P1", "original_text_bundle", anchor="N2D-P1-T04")
+            return
+        bundle = bundles[0]
+        index_path = self.path(bundle.get("path"), "original_text_bundle", "P1")
+        if not index_path: return
+        if index_path.name.lower() != "readme.md":
+            self.check("P1.ORIGINAL_TEXT_BUNDLE.INDEX", "failed", "original_text_bundle 的 path 必须指向文本包 README.md 索引", "P1", bundle.get("path"), bundle.get("path"), "N2D-P1-T05")
+            return
+        text_root = index_path.parent
+        txt_files = sorted(p for p in text_root.rglob("*.txt") if p.is_file())
+        nonempty = [p for p in txt_files if p.stat().st_size > 0]
+        self.check("P1.ORIGINAL_TEXT_FILES.NONEMPTY", "passed" if txt_files and len(nonempty) == len(txt_files) else "failed", f"找到 {len(txt_files)} 个 TXT，非空 {len(nonempty)} 个" if txt_files and len(nonempty) == len(txt_files) else "文本包必须至少有一个非空 TXT，且不得包含空文件", "P1", text_root.relative_to(self.root).as_posix(), anchor="N2D-P1-T04")
+        index_text = index_path.read_text(encoding="utf-8", errors="replace")
+        unindexed = [p.relative_to(self.root).as_posix() for p in txt_files if p.relative_to(self.root).as_posix() not in index_text]
+        self.check("P1.ORIGINAL_TEXT_FILES.INDEXED", "passed" if not unindexed else "failed", "所有 TXT 均列入 README 索引" if not unindexed else f"README 未列出 TXT：{', '.join(unindexed)}", "P1", bundle.get("path"), bundle.get("path"), "N2D-P1-T05")
+        registered = {a.get("path") for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "original_text_chapter"}
+        actual = {p.relative_to(self.root).as_posix() for p in txt_files}
+        missing_records, stale_records = sorted(actual - registered), sorted(registered - actual)
+        self.check("P1.ORIGINAL_TEXT_FILES.REGISTERED", "passed" if not missing_records and not stale_records else "failed", "TXT 文件与 original_text_chapter 产物登记一致" if not missing_records and not stale_records else f"未登记文件：{missing_records}；登记但不存在：{stale_records}", "P1", "artifact-manifest.json", anchor="N2D-P1-T05")
+        coverage = bundle.get("coverage_status")
+        expected, transcribed, missing_units = bundle.get("expected_units"), bundle.get("transcribed_units"), bundle.get("missing_units")
+        coverage_ok = coverage in {"complete", "partial"} and isinstance(expected, int) and isinstance(transcribed, int) and expected > 0 and transcribed == len(txt_files) and expected >= transcribed and isinstance(missing_units, list)
+        if coverage_ok and coverage == "complete": coverage_ok = expected == transcribed and len(missing_units) == 0
+        elif coverage_ok and coverage == "partial":
+            approval = bundle.get("coverage_approval")
+            coverage_ok = expected > transcribed and len(missing_units) > 0 and isinstance(approval, dict) and bool(approval.get("approved_by")) and bool(approval.get("approved_at")) and bool(approval.get("scope"))
+        self.check("P1.ORIGINAL_TEXT_COVERAGE", "passed" if coverage_ok else "failed", "正文覆盖状态及预期/实际单元数记录完整" if coverage_ok else "正文包必须记录 coverage_status、expected_units、transcribed_units、missing_units；complete 必须数量相等且无缺项，partial 必须列出缺项", "P1", "original_text_bundle", anchor="N2D-P1-T05")
+        has_register = any(isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "source_register" and a.get("status") in {"ready_for_review", "accepted"} for a in entries)
+        if not has_register:
+            self.check("P1.SOURCE_REGISTER.REQUIRED", "failed", "P1 必须登记有效 source_register 产物", "P1", "source_register", anchor="N2D-P1-T03")
 
     def validate_phases(self):
         phases = self.manifest.get("phases", {})
@@ -200,9 +237,15 @@ class Validator:
             path = self.path(a.get("path"), f"artifact:{aid}", p)
             if path and path.suffix.lower() in {".md", ".txt"}:
                 text = path.read_text(encoding="utf-8", errors="replace")
-                m = re.search(r"<!--\s*N2D-PHASE:\s*(N2D-P\d)\s*\|\s*artifact:\s*([^|]+)\|\s*status:\s*([^ ]+)\s*-->", text)
-                ok = bool(m and m.group(1) == a.get("phase_anchor") and m.group(2).strip() == a.get("path") and m.group(3) == a.get("status"))
-                self.check(f"{p}.ARTIFACT.MARKER", "passed" if ok else "failed", "产物阶段标记与登记路径一致" if ok else "缺少阶段标记或标记路径不一致", p, aid, a.get("path"), f"N2D-{p}")
+                if a.get("artifact_type") == "original_text_chapter":
+                    ok = bool(text.strip())
+                    self.check(f"{p}.ORIGINAL_TEXT.NONEMPTY", "passed" if ok else "failed",
+                               "原著正文 TXT 非空" if ok else "原著正文 TXT 为空",
+                               p, aid, a.get("path"), "N2D-P1-T05")
+                else:
+                    m = re.search(r"<!--\s*N2D-PHASE:\s*(N2D-P\d)\s*\|\s*artifact:\s*([^|]+)\|\s*status:\s*([^ ]+)\s*-->", text)
+                    ok = bool(m and m.group(1) == a.get("phase_anchor") and m.group(2).strip() == a.get("path") and m.group(3) == a.get("status"))
+                    self.check(f"{p}.ARTIFACT.MARKER", "passed" if ok else "failed", "产物阶段标记与登记路径一致" if ok else "缺少阶段标记或标记路径不一致", p, aid, a.get("path"), f"N2D-{p}")
                 if p == "P4":
                     required_sections = ("起因", "人物行动", "冲突升级", "转折", "高潮", "结局")
                     missing_sections = [h for h in required_sections if not re.search(rf"(?m)^#+\s*.*{h}", text)]
@@ -238,7 +281,9 @@ class Validator:
         if self.manifest:
             self.validate_phases()
             if self.checkpoint == "entry": self.validate_phase_inputs()
-            if self.checkpoint == "delivery": self.validate_tasks()
+            if self.checkpoint == "delivery":
+                self.validate_tasks()
+                if self.phase == "P1": self.validate_original_text_bundle()
             if self.mode in {"all", "artifacts"}: self.validate_artifacts()
         return self.report
 
