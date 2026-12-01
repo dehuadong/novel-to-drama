@@ -1066,7 +1066,8 @@
       "source_refs": [
         "SRC-045",
         "SRC-012",
-        "SRC-043"
+        "SRC-043",
+        "SRC-056"
       ],
       "depends_on": [
         {
@@ -1085,7 +1086,8 @@
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
-        "SRC-012"
+        "SRC-012",
+        "SRC-056"
       ],
       "depends_on": [
         {
@@ -1203,7 +1205,8 @@
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
-        "SRC-052"
+        "SRC-052",
+        "SRC-056"
       ],
       "depends_on": [
         {
@@ -1456,6 +1459,24 @@
         },
         {
           "artifact_id": "A-P1-VARIANT-REGISTER",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-CTEXT-COVERAGE-INDEX",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/CText新平妖传四十回页面覆盖与缺页索引.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-056"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-SOURCE-REGISTER",
           "version": "1.0"
         }
       ],
