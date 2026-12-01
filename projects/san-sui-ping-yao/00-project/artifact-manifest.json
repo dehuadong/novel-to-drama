@@ -1481,6 +1481,46 @@
         }
       ],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-PREACCEPTANCE-AUDIT",
+      "artifact_type": "research_audit",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/P1内容验收前审查报告.md",
+      "version": "1.0",
+      "status": "ready_for_review",
+      "source_refs": [
+        "SRC-007",
+        "SRC-012",
+        "SRC-022",
+        "SRC-026",
+        "SRC-032",
+        "SRC-043",
+        "SRC-045",
+        "SRC-052",
+        "SRC-053",
+        "SRC-054",
+        "SRC-056"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-WUGUO-BUNDLE",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-SOURCE-REGISTER",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-VARIANT-REGISTER",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-CHAPTER-MAP",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-01"
     }
   ]
 }
