@@ -17,3 +17,10 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Validate skill package structure
         run: python scripts/validate_skills.py --repo . --report-dir "$RUNNER_TEMP/n2d-skill-report"
+      - name: Validate San Sui Ping Yao project state and artifacts
+        if: hashFiles('projects/san-sui-ping-yao/00-project/project-manifest.json') != ''
+        run: |
+          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P0 --checkpoint delivery
+          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P0 --checkpoint entry
+          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P1 --checkpoint entry
+          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P1 --checkpoint entry
