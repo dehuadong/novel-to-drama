@@ -541,3 +541,8 @@
 - OCR抽取混合多个版面片段、页眉/页边文字和严重错识，不能将其整体映射到PDF第31、32或33页；特别不能据此宣称已取得PDF第33页页级OCR。
 - 新OCR未能可靠确认“一百單八/一百零八”“無私/私書”“一款/一次”及回末句读法；相关校勘仍保持未裁定。
 - 未新增嘉会堂本source_transcription覆盖单元；P1保持in_progress，P2—P6保持pending。
+
+### 第十九轮第十八次续补验证结果
+- 最新提交：`752e63876765ec7da05aee62f79220db4a361380`。
+- GitHub Actions run #245（run ID `46582684441`）已完成，`validate` job success；`Run validator unit tests` 与 `Validate skill package structure` 两步均 success。
+- 本次验证覆盖仓库CI中的单元测试与技能包结构检查；未在本执行环境运行完整仓库本地阶段核验脚本，因此不将其表述为本地阶段核验通过。
