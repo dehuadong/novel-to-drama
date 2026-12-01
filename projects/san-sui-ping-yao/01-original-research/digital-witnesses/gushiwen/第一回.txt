@@ -1,6 +1,6 @@
 # 第一回数字文本见证：古文岛
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/digital-witnesses/gushiwen/第一回.txt | artifact_type: text_derivative | status: captured_unverified -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/digital-witnesses/gushiwen/第一回.txt | artifact_type: original_text_chapter | status: captured_unverified -->
 
 ## 来源信息
 
