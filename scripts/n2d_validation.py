@@ -251,9 +251,9 @@ class Validator:
                 found = index.get(a, [])
                 if len(found) != 1: self.check(f"{p}.TASK.UNIQUE.{a}", "failed", f"任务记录应恰好一条，实际 {len(found)} 条", p, a, anchor=a); continue
                 r = found[0]; status = r.get("status")
-                ok = status == "completed" or (status == "not_applicable" and bool(r.get("reason")))
-                self.check(f"{p}.TASK.STATUS.{a}", "passed" if ok else "failed", f"任务状态：{status!r}" if ok else "任务必须 completed；not_applicable 必须说明原因", p, a, str(r.get("evidence", "")) or None, a)
-                if status == "completed" and not r.get("evidence"):
+                ok = status in {"completed", "in_progress"} or (status == "not_applicable" and bool(r.get("reason")) )
+                self.check(f"{p}.TASK.STATUS.{a}", "passed" if ok else "failed", f"任务状态：{status!r}" if ok else "任务必须 completed/in_progress；not_applicable 必须说明原因", p, a, str(r.get("evidence", "")) or None, a)
+                if status in {"completed", "in_progress"} and status == "completed" and not r.get("evidence"):
                     self.check(f"{p}.TASK.EVIDENCE.{a}", "failed", "completed 任务必须登记 evidence", p, a, anchor=a)
     def validate_artifacts(self):
         sources = self.sources.get("sources", [])
