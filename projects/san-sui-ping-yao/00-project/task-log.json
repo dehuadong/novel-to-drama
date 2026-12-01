@@ -42,7 +42,8 @@
         "artifact:A-P1-SOURCE-REGISTER",
         "artifact:A-P1-BASELINE-PLAN",
         "artifact:A-P1-WUGUO-INDEX",
-        "artifact:A-P1-PREACCEPTANCE-AUDIT"
+        "artifact:A-P1-PREACCEPTANCE-AUDIT",
+        "artifact:A-P1-CADAL-IDENTITY-CHECK"
       ]
     },
     {
@@ -182,7 +183,8 @@
         "artifact:A-P1-CTEXT-COVERAGE-INDEX",
         "artifact:A-P1-PREACCEPTANCE-AUDIT",
         "artifact:A-P1-CH09-10-CADAL-COLLATION",
-        "artifact:A-P1-CH11-12-CADAL-COLLATION"
+        "artifact:A-P1-CH11-12-CADAL-COLLATION",
+        "artifact:A-P1-CADAL-IDENTITY-CHECK"
       ]
     },
     {
