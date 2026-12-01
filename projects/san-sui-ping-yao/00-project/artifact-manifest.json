@@ -2421,6 +2421,20 @@
       ],
       "depends_on": [],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-CADAL-CH15-COLLATION",
+      "artifact_type": "chapter_collation",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/第十五回CADAL与WUGUO初步对读记录.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045",
+        "SRC-054"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
     }
   ]
 }
