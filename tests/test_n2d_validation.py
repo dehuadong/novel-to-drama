@@ -205,6 +205,47 @@ class ProjectValidationTests(unittest.TestCase):
             failed = [x for x in v.report.checks if x.status == "failed"]
             self.assertEqual([], failed, [x.message for x in failed])
 
+    def test_p1_text_derivatives_do_not_inflate_chapter_coverage(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            text_dir = root / "01-original-research/original-text/edition-a"
+            source_dir = text_dir / "source-text"
+            normalized_dir = text_dir / "normalized"
+            translation_dir = text_dir / "modern-translation"
+            for directory in (source_dir, normalized_dir, translation_dir):
+                directory.mkdir(parents=True)
+            source = source_dir / "chapter-01.txt"
+            normalized = normalized_dir / "chapter-01.txt"
+            translation = translation_dir / "chapter-01.txt"
+            source.write_text("原始来源转录：繁體古文", encoding="utf-8")
+            normalized.write_text("规范阅读文本：简体古文。", encoding="utf-8")
+            translation.write_text("现代汉语译文。", encoding="utf-8")
+            readme = text_dir / "README.md"
+            paths = [p.relative_to(root).as_posix() for p in (source, normalized, translation)]
+            readme_rel = readme.relative_to(root).as_posix()
+            source_register = root / "source-register.md"
+            readme.write_text(
+                f"<!-- N2D-PHASE: N2D-P1 | artifact: {readme_rel} | status: ready_for_review -->\n"
+                "# 原著正文索引\n\n" + "\n".join(paths) + "\n", encoding="utf-8")
+            source_register.write_text(
+                f"<!-- N2D-PHASE: N2D-P1 | artifact: source-register.md | status: ready_for_review -->\n来源登记", encoding="utf-8")
+            v = Validator(root, "P1", "all")
+            v.sources = {"sources": []}
+            common = {"phase_anchor": "N2D-P1", "status": "ready_for_review",
+                      "version": "v1", "source_refs": [], "depends_on": [], "updated_at": "2026-12-01"}
+            v.artifacts = {"artifacts": [
+                dict(common, artifact_id="A-BUNDLE", artifact_type="original_text_bundle", path=readme_rel,
+                     coverage_status="complete", expected_units=1, transcribed_units=1, missing_units=[]),
+                dict(common, artifact_id="A-CH01", artifact_type="original_text_chapter", path=paths[0]),
+                dict(common, artifact_id="A-NORMALIZED", artifact_type="text_derivative", derivative_kind="normalized", path=paths[1]),
+                dict(common, artifact_id="A-TRANSLATION", artifact_type="text_derivative", derivative_kind="modern_translation", path=paths[2]),
+                dict(common, artifact_id="A-SOURCES", artifact_type="source_register", path="source-register.md")
+            ]}
+            v.validate_original_text_bundle()
+            v.validate_artifacts()
+            failed = [x for x in v.report.checks if x.status == "failed"]
+            self.assertEqual([], failed, [x.message for x in failed])
+
     def test_p1_original_text_bundle_rejects_empty_or_unindexed_text(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
