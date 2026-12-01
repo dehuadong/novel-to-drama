@@ -51,7 +51,7 @@
     {
       "source_id": "SRC-050",
       "name": "CText《新平妖传》第一回数字文本",
-      "version": "底本未明；已保存第一回全文及第四、五回全文阅读层；用于连续阅读和异文对读，不作嘉会堂source_transcription",
+      "version": "底本未明；已保存第一回及第四、五、八回全文阅读层；用于连续阅读和异文对读，不作嘉会堂source_transcription",
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-01",
       "locator": "https://ctext.org/wiki.pl?chapter=336018&if=gb"
