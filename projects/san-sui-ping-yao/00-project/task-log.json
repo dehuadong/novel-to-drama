@@ -40,14 +40,16 @@
       "status": "in_progress",
       "evidence": [
         "artifact:A-P1-SOURCE-REGISTER",
-        "artifact:A-P1-BASELINE-PLAN"
+        "artifact:A-P1-BASELINE-PLAN",
+        "artifact:A-P1-WUGUO-INDEX"
       ]
     },
     {
       "task_anchor": "N2D-P1-T02",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P1-CH1-COLLATION"
+        "artifact:A-P1-CH1-COLLATION",
+        "artifact:A-P1-WUGUO-INDEX"
       ]
     },
     {
@@ -56,7 +58,8 @@
       "evidence": [
         "artifact:A-P1-SOURCE-REGISTER",
         "artifact:A-P1-REPRINT-RESEARCH",
-        "artifact:A-P1-NA11015-FACSIMILE-RESEARCH"
+        "artifact:A-P1-NA11015-FACSIMILE-RESEARCH",
+        "artifact:A-P1-VARIANT-REGISTER"
       ]
     },
     {
@@ -126,7 +129,8 @@
         "artifact:A-P1-WUGUO-CH38",
         "artifact:A-P1-WUGUO-CH39",
         "artifact:A-P1-WUGUO-CH40",
-        "artifact:A-P1-WUGUO-INDEX"
+        "artifact:A-P1-WUGUO-INDEX",
+        "artifact:A-P1-VARIANT-REGISTER"
       ]
     },
     {
