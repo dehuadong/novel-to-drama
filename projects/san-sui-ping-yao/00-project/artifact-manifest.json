@@ -2145,7 +2145,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/校勘总表.md",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2161,7 +2161,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/未决疑点清单.md",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2177,7 +2177,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/逐回校读状态表.md",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -2484,7 +2484,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第二十二至二十六回NA11015参校补记.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
