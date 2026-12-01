@@ -832,3 +832,11 @@
 - 验证提交：edadc4f89b05fc9bc9a77bed9ea1947374bfb5b8。
 - 技能包21 checks；P0 delivery 29；P0 artifacts 96；P1 entry 26；P1 artifacts 244。全部通过，0 errors，0 warnings。
 - P1 delivery验收仍未运行：嘉会堂本四十回source_transcription正文包未完成。P1保持in_progress，P2—P6保持pending。
+
+
+
+## 最新核验记录（2026-12-01，GitHub Actions run #609）
+
+- 验证提交：a3d5078db451c14bde686c33ac299eef76df3ca3。
+- 技能包21 checks；P0 delivery 29；P0 artifacts 96；P1 entry 26；P1 artifacts 244。全部通过，0 errors，0 warnings。
+- 本轮只扩展数字阅读文本和页面索引；未运行P1 delivery验收。P1仍in_progress，P2—P6 pending。
