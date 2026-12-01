@@ -203,7 +203,8 @@
         "artifact:A-P1-EDITED-TEXT-BUNDLE",
         "artifact:A-P1-COLLATION-MASTER",
         "artifact:A-P1-OPEN-QUESTIONS",
-        "artifact:A-P1-PROOFREAD-STATUS"
+        "artifact:A-P1-PROOFREAD-STATUS",
+        "artifact:A-P1-EDITED-TEXT-BUILD-REPORT"
       ]
     },
     {
