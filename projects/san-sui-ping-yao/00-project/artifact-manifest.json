@@ -1,0 +1,92 @@
+{
+  "artifacts": [
+    {
+      "artifact_id": "A-P0-BRIEF",
+      "artifact_type": "project_brief",
+      "phase_anchor": "N2D-P0",
+      "path": "00-project/project-brief.md",
+      "version": "1.0",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-SOURCE-REGISTER",
+      "artifact_type": "source_register",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/原文来源登记.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": ["SRC-007", "SRC-012", "SRC-022", "SRC-043", "SRC-050", "SRC-052", "SRC-053", "SRC-054", "SRC-055"],
+      "depends_on": [{"artifact_id": "A-P0-BRIEF", "version": "1.0"}],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-BASELINE-PLAN",
+      "artifact_type": "baseline_plan",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/底本选择与工作文本方案.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": ["SRC-007", "SRC-012", "SRC-022", "SRC-026", "SRC-027"],
+      "depends_on": [{"artifact_id": "A-P0-BRIEF", "version": "1.0"}],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-CH1-COLLATION",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/第一回数字文本对读.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": ["SRC-012", "SRC-027", "SRC-043", "SRC-050", "SRC-052", "SRC-054"],
+      "depends_on": [{"artifact_id": "A-P1-SOURCE-REGISTER", "version": "1.0"}],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-CH1-AUDIT",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/第一回逐段校勘底稿.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": ["SRC-012", "SRC-043", "SRC-052", "SRC-054"],
+      "depends_on": [{"artifact_id": "A-P1-CH1-COLLATION", "version": "1.0"}],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-CH1-INDEX",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/第一回段落结构与页锚索引.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": ["SRC-027", "SRC-043", "SRC-052"],
+      "depends_on": [{"artifact_id": "A-P1-CH1-COLLATION", "version": "1.0"}],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-REPRINT-RESEARCH",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/清代翻刻本追索线索.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": ["SRC-053", "SRC-055"],
+      "depends_on": [{"artifact_id": "A-P1-SOURCE-REGISTER", "version": "1.0"}],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-OCR-01",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/shidian-ocr/第一回前段错标第三回OCR.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": ["SRC-052"],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
+    }
+  ]
+}
