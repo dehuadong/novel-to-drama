@@ -91,7 +91,7 @@
     {
       "source_id": "SRC-032",
       "name": "古文岛《三遂平妖传》数字文本",
-      "version": "底本未披露；已保存第一回及第六、七、九回全文阅读层，持续按回次扩展；不作嘉会堂source_transcription",
+      "version": "底本未披露；已保存第一回及第六、七、九、十一回全文阅读层，第十回已保存连续长段但回末待补；持续按回次扩展，不作嘉会堂source_transcription",
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-01",
       "locator": "https://www.gushiwen.cn/guwen/bookv_fff2c0dac431.aspx"
