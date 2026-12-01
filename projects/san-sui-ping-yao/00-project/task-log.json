@@ -96,10 +96,11 @@
         "artifact:A-P1-NA11015-CH26-OCR",
         "artifact:A-P1-SRC012-MIRROR-REVIEW",
         "artifact:A-P1-GHT-CH09-TRANSCRIPTION",
-        "artifact:A-P1-CH09-10-CADAL-COLLATION"
+        "artifact:A-P1-CH09-10-CADAL-COLLATION",
+        "artifact:A-P1-U013-WITNESS-ALIGNMENT"
       ],
-      "latest_progress": "已通过Commons文件页内逐页导航重新取得第三册PDF第2—5文件页1920px原图，并完成四页第二轮整页图像核读。第4页重录并修正多处第一轮误读；第2页回目、回诗及正文起首与原图相合（“在半信半疑”附近仍有局部疑字）；第3页全文主要字组及第2—3页接缝相合；第5页接缝和U013终点相合。转录稿0.11.2，校勘记录1.9，manifest、workflow-state、task-log同步。四页印刷叶码仍未可靠辨读；U013尚非正式冻结来源转录，WUGUO正文和候选定本未修改。；已将第3文件页历史影像链接统一修正为可访问的Commons page导航地址。",
-      "updated_at": "2026-12-01"
+      "latest_progress": "重新取得嘉会堂第三册PDF第4文件页1920px原图，按右起栏序复核洞内景物韵文及回望段。原叶支持“奇花異卉”“珍果名蔬繁夥非我自足”“司馬詞章形容不到”；“馳驟/馳騁”仍待局部高倍辨字。原叶未见CADAL、WUGUO均载的回棚坐定整句，继续列为见证间正文覆盖差异，不推断增删方向。已更新原叶转录稿、U013对齐表与第九、十回校勘记录。",
+      "updated_at": "2026-12-02"
     },
     {
       "task_anchor": "N2D-P1-T04",
@@ -255,7 +256,8 @@
         "artifact:A-P1-U013-WITNESS-ALIGNMENT",
         "artifact:A-P1-GHT-CH09-TRANSCRIPTION"
       ],
-      "latest_progress": "重新核对WUGUO第九回现行正文（https://wuguo.org/novel/200/chapter/10999），确认第226—233行完整保存U013第一次入洞叙事，包括四月试雾、端午入洞、洞内景物、逃出、回棚坐定及次年再入。此前对齐表称WUGUO删略该全过程的判断错误，已在U013对齐表0.1.7纠正，并新增WUGUO逐项异文表；同步说明CADAL与WUGUO均有回棚坐定句，而嘉会堂第4页当前原图未见，成因仍未定。未修改任何来源正文或候选编辑正文。下一步按完整三方见证逐栏逐句核验，优先查回棚句的文本覆盖关系及第4页景物韵文。"
+      "latest_progress": "U013第4页景物韵文和回望洞门段已重新对照嘉会堂原叶1920px图像、CADAL及WUGUO文字层。确认原叶“異卉”“繁夥非我自足”“詞章形容不到”，数字见证“異草”“終歲非栽/不栽”另列异文；“馳驟/馳騁”保留未决。回棚坐定句在CADAL、WUGUO均见而嘉会堂第4页原图未见，暂不判定增删方向。未修改来源正文或候选编辑本。",
+      "updated_at": "2026-12-02"
     },
     {
       "task_anchor": "N2D-P1-T07",
