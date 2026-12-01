@@ -213,8 +213,10 @@
     },
     {
       "task_anchor": "N2D-P1-T07",
-      "status": "not_started",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P1-EDITION-ACCEPTANCE-CHECKLIST"
+      ]
     }
   ]
 }
