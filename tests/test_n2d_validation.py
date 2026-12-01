@@ -120,6 +120,10 @@ class ProjectValidationTests(unittest.TestCase):
         report = Validator(self.root, "P1", "project", "entry").run()
         self.assertEqual(report.errors, 0, report.markdown())
 
+    def test_phase_entry_requires_registered_upstream_artifact(self):
+        report = Validator(self.root, "P4", "project", "entry").run()
+        self.assertTrue(any(c.check_id == "P4.INPUT.P3.story_index" and c.status == "failed" for c in report.checks))
+
     def test_blocked_phase_requires_blocker_record(self):
         p = self.root / "00-project/project-manifest.json"
         data = json.loads(p.read_text(encoding="utf-8"))
