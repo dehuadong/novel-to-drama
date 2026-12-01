@@ -5,6 +5,8 @@ URL：https://www.shidianguji.com/book/NA11015/chapter/1ko0epaenloun
 获取日期：2026-12-01
 保存说明：按网页全文返回的文字层保存，保留可见OCR错识、乱码及标点，不据上下文校字。为适应纯文本存档，网页段落按顺序换行整理；不复原原页面视觉换行或版面。此文件是网页OCR/文字层摘存，不是原叶影像转录或校订正文。
 
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/digital-witnesses/shidian-ocr/第二十四回完整页面OCR.txt | status: in_progress -->
+
 墨憨斋批点北宋三遂平妖传
 [明] 罗本 选 · [明] 冯梦龙 补订
 
