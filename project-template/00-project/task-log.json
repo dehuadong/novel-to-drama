@@ -1,0 +1,9 @@
+{
+  "tasks": [
+    {"task_anchor": "N2D-P0-T01", "status": "not_started", "evidence": []},
+    {"task_anchor": "N2D-P0-T02", "status": "not_started", "evidence": []},
+    {"task_anchor": "N2D-P0-T03", "status": "not_started", "evidence": []},
+    {"task_anchor": "N2D-P0-T04", "status": "not_started", "evidence": []},
+    {"task_anchor": "N2D-P0-T05", "status": "not_started", "evidence": []}
+  ]
+}
