@@ -1,3 +1,5 @@
+> **项目定位更新（2026-12-01）：** 本目录WUGUO第1—40回独立数字文本已确立为《新平妖传》项目的主工作文本。平台未披露其底本身份；本目录不声称其为嘉会堂本原刊转录，也不预设其与嘉会堂本逐字一致。版本差异须通过独立参校材料实际对读确认。
+
 <!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/digital-witnesses/wuguo/README.md | status: in_progress -->
 
 # WUGUO《三遂平妖传》四十回连续阅读文本包
