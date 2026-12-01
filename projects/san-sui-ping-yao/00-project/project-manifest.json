@@ -29,7 +29,19 @@
         "checked_at": "2026-12-01",
         "evidence": "GitHub Actions run 46624680209（head 481179a6beedd53ef84ba42b2e66846b72867ecc）：unit tests、skill validation、P0 delivery、P1 entry、P1 candidate、WUGUO 40回来源转移一致性核验、疑似异常字符扫描全部通过。40/40正文转移一致；307处疑似异常字符已登记为待人工判定。未执行P1 delivery checkpoint；逐字校勘、内容审查、用户验收未完成。"
       },
-      "review_conclusion": "P1已交付WUGUO四十回来源文本和版本比较基线，并生成编辑工作本候选稿V0.1.0。已核实候选本40/40回忠实转移WUGUO来源正文；发现307处疑似异常字符，并对第4—7回开展局部数字参校。候选稿尚未完成全书逐字校勘、内容审查和用户验收，不能冻结或开放P2。"
+      "review_conclusion": "已建立研究基线与正式定本双层验收规则；研究基线尚待正式签核，正式定本尚未完成。V0.1.0仍为WUGUO来源忠实转移候选本，不得冻结或作为P2唯一输入。",
+      "acceptance_gates": {
+        "research_baseline": {
+          "status": "in_progress",
+          "auto_validation_status": "passed",
+          "content_review_status": "not_started"
+        },
+        "formal_edition": {
+          "status": "pending",
+          "auto_validation_status": "not_run",
+          "content_review_status": "not_started"
+        }
+      }
     },
     "P2": {
       "status": "pending",
