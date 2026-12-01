@@ -71,7 +71,10 @@ N2D-P6 用户决策与后续剧本开发交接
 
 - 阶段核验契约：`.agents/skills/ancient-text-to-drama/references/phase-validation-spec.md`
 - 核验分为自动结构/引用检查、专项内容审查和阶段验收；三者不能互相替代。
-- Python 项目核验工具尚待按该规范实现。工具未实现或未运行时，必须如实标记，不得声称自动核验通过。
+- Python 核验工具已提供：`scripts/validate_project.py`、`scripts/validate_artifacts.py`、`scripts/validate_skills.py`。
+- 项目模板位于 `project-template/`；命令、检查范围和退出码见 `scripts/README.md`。
+- 阶段开始前使用 `--checkpoint entry`；阶段交付使用默认的 `--checkpoint delivery`；产物深度检查单独运行 `validate_artifacts.py`。
+- 自动核验只覆盖结构、登记、引用、路径和状态门禁，不替代原文与故事内容审查。
 
 ## 使用方式
 
