@@ -14,10 +14,18 @@
     {
       "source_id": "SRC-012",
       "name": "国立公文书馆嘉会堂本八册数字影像公开镜像",
-      "version": "附002-0001馆藏影像；八册PDF合计614文件页",
+      "version": "国立公文书馆附002-0001嘉会堂本馆藏影像；Wikimedia Commons公开镜像列出八册PDF，共614文件页；各册文件页标注清初嘉会堂刊本及档案号附002-0001。已抽查第五册第2文件页（第十七回起页）及第六册第2—7文件页（第二十一回连续正文）；第二十二至二十六回目标叶仍待定位与核读。",
       "source_type": "archive_image_mirror",
       "checked_at": "2026-12-01",
-      "locator": "https://commons.wikimedia.org/wiki/Category:墨憨齋批點北宋三遂平妖傳"
+      "locator": "https://commons.wikimedia.org/wiki/Category:墨憨齋批點北宋三遂平妖傳",
+      "additional_locators": [
+        "https://commons.wikimedia.org/wiki/Category:墨憨齋批點北宋三遂平妖傳",
+        "https://commons.wikimedia.org/wiki/File:NAJDA-附002-0001_墨憨斎批点北宋三遂平妖伝5.pdf",
+        "https://commons.wikimedia.org/wiki/File:NAJDA-附002-0001_墨憨斎批点北宋三遂平妖伝6.pdf",
+        "https://www.digital.archives.go.jp/item/4246512",
+        "https://www.digital.archives.go.jp/item/4246513",
+        "https://www.digital.archives.go.jp/img/1083263"
+      ]
     },
     {
       "source_id": "SRC-022",
