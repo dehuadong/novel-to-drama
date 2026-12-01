@@ -21,14 +21,14 @@
     },
     "P1": {
       "status": "in_progress",
-      "auto_validation_status": "not_run",
+      "auto_validation_status": "passed",
       "content_review_status": "not_started",
       "last_validation": {
         "checkpoint": "entry_and_artifact_integrity",
         "result": "passed",
-        "workflow_run_id": 46593800344,
-        "workflow_run_number": 625,
-        "commit": "aed6da64317f199a348cb27a396200f12792a83e",
+        "workflow_run_id": 46599612150,
+        "workflow_run_number": 787,
+        "commit": "0ca6a3b86ca0e122f9790e9994d5feb81e718b8c",
         "checked_at": "2026-12-01"
       }
     },
