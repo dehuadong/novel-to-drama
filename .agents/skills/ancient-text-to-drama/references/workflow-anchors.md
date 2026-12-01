@@ -16,15 +16,15 @@
 
 | 阶段 | 负责技能 | 专项入口锚点 | 阶段内任务锚点范围 |
 |---|---|---|---|
-| P0 | ancient-text-to-drama | N2D-ENTRY-P0 | N2D-P0-T01… |
-| P1 | original-work-research | N2D-ENTRY-P1 | N2D-P1-T01… |
-| P2 | original-work-research | N2D-ENTRY-P2 | N2D-P2-T01… |
-| P3 | story-mining | N2D-ENTRY-P3 | N2D-P3-T01… |
-| P4 | story-mining | N2D-ENTRY-P4 | N2D-P4-T01… |
-| P5 | drama-adaptation-development | N2D-ENTRY-P5 | N2D-P5-T01… |
-| P6 | ancient-text-to-drama | N2D-ENTRY-P6 | N2D-P6-T01… |
+| P0 | ancient-text-to-drama | N2D-ENTRY-P0 | N2D-P0-T01—T05 |
+| P1 | original-work-research | N2D-ENTRY-P1 | N2D-P1-T01—T03 |
+| P2 | original-work-research | N2D-ENTRY-P2 | N2D-P2-T01—T04 |
+| P3 | story-mining | N2D-ENTRY-P3 | N2D-P3-T01—T04 |
+| P4 | story-mining | N2D-ENTRY-P4 | N2D-P4-T01—T05 |
+| P5 | drama-adaptation-development | N2D-ENTRY-P5 | N2D-P5-T01—T07 |
+| P6 | ancient-text-to-drama | N2D-ENTRY-P6 | N2D-P6-T01—T04 |
 
-调用规则：总控先依据阶段映射选择技能，再要求该技能从对应入口锚点执行。一次调用只执行指定阶段；同一技能承载多个阶段时，不得自动连做后续阶段。
+调用规则：总控先依据阶段映射选择技能，再要求该技能从对应入口锚点执行。一次调用只执行指定阶段；同一技能承载多个阶段时，不得自动连做后续阶段。专项入口锚点必须位于该阶段全部必需操作之前；阶段所需的资料盘点、输入检查等前置步骤不得放在入口锚点之前，否则从入口定位执行会漏项。任务锚点必须标记实际执行内容所在的小节，不得只在独立清单中罗列一遍。
 
 ## 锚点标记格式
 
