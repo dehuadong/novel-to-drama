@@ -1,0 +1,16 @@
+{
+  "schema_version": "1.0",
+  "edition_id": "SAN-SUI-PING-YAO-40-WUGUO-EDITED",
+  "description": "仅登记作者明确批准、且已同步到候选工作文本的精确文字改动；来源转录层不变。",
+  "approved_edits": [
+    {
+      "decision_id": "AUTHOR-2026-12-01-CH26-001",
+      "decision_type": "author_ruling",
+      "chapter": "第二十六",
+      "source_text": "误落入井",
+      "edited_text": "误足入井",
+      "occurrences": 1,
+      "note": "作者明确指定第二十六回判词采用“误足入井”；不表示已核验嘉会堂本原叶。"
+    }
+  ]
+}
