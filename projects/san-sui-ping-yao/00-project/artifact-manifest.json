@@ -1034,6 +1034,26 @@
       "working_text_units": 40,
       "missing_units": [],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-CHAPTER-MAP",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/四十回回目结构对照.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045",
+        "SRC-007",
+        "SRC-012"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-WUGUO-BUNDLE",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-01"
     }
   ]
 }
