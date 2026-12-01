@@ -105,7 +105,7 @@ class Validator:
         if not isinstance(entries, list): entries = []
         requirements = {
             "P1": [("P0", "project_brief")],
-            "P2": [("P1", "source_register"), ("P1", "original_text_bundle")],
+            "P2": [("P1", "source_register"), ("P1", "primary_working_text_bundle")],
             "P3": [("P1", "source_register"), ("P2", "original_research")],
             "P4": [("P3", "story_index")],
             "P5": [("P1", "source_register"), ("P2", "original_research"), ("P4", "story_dossier")],
@@ -124,7 +124,7 @@ class Validator:
         """P1 delivery gate: require a real, indexed, non-empty TXT corpus."""
         entries = self.artifacts.get("artifacts", []) if isinstance(self.artifacts, dict) else []
         if not isinstance(entries, list): entries = []
-        bundles = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "original_text_bundle" and a.get("status") in {"ready_for_review", "accepted"}]
+        bundles = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") in {"original_text_bundle", "primary_working_text_bundle"} and a.get("status") in {"ready_for_review", "accepted"}]
         if len(bundles) != 1:
             self.check("P1.ORIGINAL_TEXT_BUNDLE.UNIQUE", "failed", f"P1 必须登记且仅登记一个有效 original_text_bundle，实际 {len(bundles)} 个", "P1", "original_text_bundle", anchor="N2D-P1-T04")
             return
@@ -141,7 +141,7 @@ class Validator:
         index_text = index_path.read_text(encoding="utf-8", errors="replace")
         unindexed = [p.relative_to(self.root).as_posix() for p in txt_files if p.relative_to(self.root).as_posix() not in index_text]
         self.check("P1.ORIGINAL_TEXT_FILES.INDEXED", "passed" if not unindexed else "failed", "所有 TXT（含派生文本）均列入 README 索引" if not unindexed else f"README 未列出 TXT：{', '.join(unindexed)}", "P1", bundle.get("path"), bundle.get("path"), "N2D-P1-T05")
-        chapter_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "original_text_chapter"]
+        chapter_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") in {"original_text_chapter", "working_text_chapter"}]
         derivative_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "text_derivative"]
         chapter_paths = {a.get("path") for a in chapter_entries if isinstance(a.get("path"), str)}
         derivative_paths = {a.get("path") for a in derivative_entries if isinstance(a.get("path"), str)}
@@ -157,7 +157,7 @@ class Validator:
                    f"来源转录层正文 {len(chapter_files)} 份" if chapter_files and not missing_chapters else f"来源转录层正文缺失或为空：{missing_chapters}",
                    "P1", "artifact-manifest.json", anchor="N2D-P1-T04")
         coverage = bundle.get("coverage_status")
-        expected, transcribed, missing_units = bundle.get("expected_units"), bundle.get("transcribed_units"), bundle.get("missing_units")
+        expected, transcribed, missing_units = bundle.get("expected_units"), bundle.get("working_text_units", bundle.get("transcribed_units")), bundle.get("missing_units")
         coverage_ok = coverage in {"complete", "partial"} and isinstance(expected, int) and isinstance(transcribed, int) and expected > 0 and transcribed == len(chapter_paths) and expected >= transcribed and isinstance(missing_units, list)
         if coverage_ok and coverage == "complete": coverage_ok = expected == transcribed and len(missing_units) == 0
         elif coverage_ok and coverage == "partial":
@@ -248,7 +248,7 @@ class Validator:
             path = self.path(a.get("path"), f"artifact:{aid}", p)
             if path and path.suffix.lower() in {".md", ".txt"}:
                 text = path.read_text(encoding="utf-8", errors="replace")
-                if a.get("artifact_type") in {"original_text_chapter", "text_derivative"}:
+                if a.get("artifact_type") in {"original_text_chapter", "working_text_chapter", "text_derivative"}:
                     ok = bool(text.strip())
                     label = "原著派生文本 TXT" if a.get("artifact_type") == "text_derivative" else "原著来源转录 TXT"
                     self.check(f"{p}.ORIGINAL_TEXT.NONEMPTY", "passed" if ok else "failed",

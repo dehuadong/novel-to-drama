@@ -1,0 +1,65 @@
+# CText《新平妖传》四十回页面覆盖与缺页索引
+
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/CText新平妖传四十回页面覆盖与缺页索引.md | status: in_progress -->
+
+## 一、来源身份
+
+- 来源编号：SRC-056
+- 平台：中国哲学书电子化计划（Chinese Text Project / CText）
+- 书目页：https://ctext.org/wiki.pl?if=gb&remap=gb&res=7964364
+- 书目题名：《新平妖传》
+- 书目页作者、成书年代、版本底本字段均未明确；平台说明文本经OCR并与对应底本匹配。
+- 因底本身份未明，本项目将其作为独立数字文本参校，不认定为嘉会堂原刊转录，也不与WUGUO、NA11015、CADAL天许斋系统混拼。
+
+## 二、四十回页面定位表
+
+| 回次 | CText页面编号 | 页面URL | 当前证据等级 |
+|---|---:|---|---|
+| 1 | 336018 | https://ctext.org/wiki.pl?chapter=336018&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 2 | 256590 | https://ctext.org/wiki.pl?chapter=256590&if=en&remap=gb | 页面已定位；正文段落可见 |
+| 3 | 2233644 | https://ctext.org/wiki.pl?chapter=2233644&if=gb&remap=gb | 页面已定位；较丰富段落可见 |
+| 4 | 363708 | https://ctext.org/wiki.pl?chapter=363708&if=en&remap=gb | 页面已定位；正文段落可见 |
+| 5 | 110679 | https://ctext.org/wiki.pl?chapter=110679&if=en&remap=gb | 页面已定位；正文段落可见 |
+| 6 | 129198 | https://ctext.org/wiki.pl?chapter=129198&if=en&remap=gb | 页面已定位；正文段落可见 |
+| 7 | 457086 | https://ctext.org/wiki.pl?chapter=457086&if=en&remap=gb | 页面已定位；正文段落可见 |
+| 8 | 467769 | https://ctext.org/wiki.pl?chapter=467769&if=gb&remap=gb | 页面已定位；正文段落可见 |
+| 9 | 480795 | https://ctext.org/wiki.pl?chapter=480795&if=gb&remap=gb | 页面已定位；正文段落可见 |
+| 10 | 477948 | https://ctext.org/wiki.pl?chapter=477948&if=gb&remap=gb | 页面已定位；正文段落可见 |
+| 11 | 389520 | https://ctext.org/wiki.pl?chapter=389520&if=gb&remap=gb | 页面已定位；正文段落可见 |
+| 12 | 190491 | https://ctext.org/wiki.pl?chapter=190491&if=gb&remap=gb | 页面已定位；正文段落可见 |
+| 13 | 445719 | https://ctext.org/wiki.pl?chapter=445719&if=en&remap=gb | 页面已定位；正文段落可见 |
+| 14 | 220716 | https://ctext.org/wiki.pl?chapter=220716&if=en&remap=gb | 页面已定位；正文段落可见 |
+| 15 | — | 仅见四十回书目页回目；未定位正文页面 | **正文缺页/未定位** |
+| 16 | 454602 | https://ctext.org/wiki.pl?chapter=454602&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 17 | 180903 | https://ctext.org/wiki.pl?chapter=180903&if=en&remap=gb | 页面已定位；关键段落索引可见 |
+| 18 | 170961 | https://ctext.org/wiki.pl?chapter=170961&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 19 | 65241 | https://ctext.org/wiki.pl?chapter=65241&if=en&remap=gb | 页面已定位；关键段落索引可见 |
+| 20 | 298047 | https://ctext.org/wiki.pl?chapter=298047&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 21 | 491835 | https://ctext.org/wiki.pl?chapter=491835&if=gb | 页面已定位；关键段落索引可见 |
+| 22 | 169719 | https://ctext.org/wiki.pl?chapter=169719&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 23 | 306576 | https://ctext.org/wiki.pl?chapter=306576&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 24 | 1607772 | https://ctext.org/wiki.pl?chapter=1607772&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 25 | 321348 | https://ctext.org/wiki.pl?chapter=321348&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 26 | 160251 | https://ctext.org/wiki.pl?chapter=160251&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 27 | 77001 | https://ctext.org/wiki.pl?chapter=77001&if=en&remap=gb | 页面已定位；关键段落索引可见 |
+| 28 | 58644 | https://ctext.org/wiki.pl?chapter=58644&if=en&remap=gb | 页面已定位；关键段落索引可见 |
+| 29 | 407757 | https://ctext.org/wiki.pl?chapter=407757&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 30 | 6380010 | https://ctext.org/wiki.pl?chapter=6380010&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 31 | 219066 | https://ctext.org/wiki.pl?chapter=219066&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 32 | 282141 | https://ctext.org/wiki.pl?chapter=282141&if=en&remap=gb | 页面已定位；关键段落索引可见 |
+| 33 | 8027115 | https://ctext.org/wiki.pl?chapter=8027115&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 34 | 462306 | https://ctext.org/wiki.pl?chapter=462306&if=gb&remap=gb | 页面已定位；较丰富段落可见 |
+| 35 | 194964 | https://ctext.org/wiki.pl?chapter=194964&if=gb&remap=gb | 页面已定位；较丰富段落可见 |
+| 36 | 281793 | https://ctext.org/wiki.pl?chapter=281793&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 37 | 414354 | https://ctext.org/wiki.pl?chapter=414354&if=gb&remap=gb | 页面已定位；较丰富段落可见 |
+| 38 | 198909 | https://ctext.org/wiki.pl?chapter=198909&if=gb&remap=gb | 页面已定位；较丰富段落可见 |
+| 39 | 363444 | https://ctext.org/wiki.pl?chapter=363444&if=en&remap=gb | 页面已定位；较丰富段落可见 |
+| 40 | 142863 | https://ctext.org/wiki.pl?chapter=142863&if=gb&remap=gb | 页面已定位；较丰富段落可见 |
+
+## 三、覆盖结论
+
+- 40回中，**39回已定位独立CText正文页面**（第1—14回、第16—40回）。
+- 第15回仅在CText四十回目录中出现回目，尚未定位独立正文页面。
+- “页面已定位”不等于正文已下载为本地完整文件；“关键段落索引可见”不等于整回逐字校勘完成。
+- 现有研究笔记仅对影响故事结构、人物因果或重要读法的段落作定向参校，不以CText搜索索引代替完整原文保存。
+- 第15回若后续仍无法定位正文，不影响WUGUO四十回主工作文本包的完整性；在版本研究中明确保留此缺口即可，不作无期限追索。

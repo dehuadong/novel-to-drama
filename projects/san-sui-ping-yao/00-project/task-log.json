@@ -1,0 +1,200 @@
+{
+  "tasks": [
+    {
+      "task_anchor": "N2D-P0-T01",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P0-BRIEF"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P0-T02",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P0-BRIEF"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P0-T03",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P0-BRIEF"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P0-T04",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P0-BRIEF"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P0-T05",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P0-BRIEF"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P1-T01",
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P1-SOURCE-REGISTER",
+        "artifact:A-P1-BASELINE-PLAN",
+        "artifact:A-P1-WUGUO-INDEX",
+        "artifact:A-P1-PREACCEPTANCE-AUDIT"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P1-T02",
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P1-CH1-COLLATION",
+        "artifact:A-P1-WUGUO-INDEX",
+        "artifact:A-P1-PREACCEPTANCE-AUDIT"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P1-T03",
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P1-SOURCE-REGISTER",
+        "artifact:A-P1-REPRINT-RESEARCH",
+        "artifact:A-P1-NA11015-FACSIMILE-RESEARCH",
+        "artifact:A-P1-VARIANT-REGISTER",
+        "artifact:A-P1-CHAPTER-MAP",
+        "artifact:A-P1-CH01-COLLATION",
+        "artifact:A-P1-CH02-COLLATION",
+        "artifact:A-P1-KEY-ARC-COLLATION",
+        "artifact:A-P1-NA11015-CH37-OCR",
+        "artifact:A-P1-CH37-COLLATION",
+        "artifact:A-P1-NA11015-CH40-OCR",
+        "artifact:A-P1-CH40-COLLATION",
+        "artifact:A-P1-NA11015-CH22-OCR",
+        "artifact:A-P1-CH22-COLLATION",
+        "artifact:A-P1-NA11015-CH23-OCR",
+        "artifact:A-P1-CH23-COLLATION",
+        "artifact:A-P1-NA11015-CH38-OCR",
+        "artifact:A-P1-CH38-COLLATION",
+        "artifact:A-P1-NA11015-CH39-OCR",
+        "artifact:A-P1-CH39-COLLATION",
+        "artifact:A-P1-CH16-21-ARC-COLLATION",
+        "artifact:A-P1-CH24-27-COLLATION",
+        "artifact:A-P1-CH28-33-COLLATION",
+        "artifact:A-P1-CH34-36-COLLATION",
+        "artifact:A-P1-CH37-40-CTEXT-COLLATION",
+        "artifact:A-P1-CH03-15-COLLATION",
+        "artifact:A-P1-CTEXT-COVERAGE-INDEX",
+        "artifact:A-P1-PREACCEPTANCE-AUDIT"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P1-T04",
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P1-NA11015-OCR-01",
+        "artifact:A-P1-NA11015-OCR-02",
+        "artifact:A-P1-NA11015-OCR-03",
+        "artifact:A-P1-NA11015-OCR-04",
+        "artifact:A-P1-NA11015-INDEX",
+        "artifact:A-P1-CADAL-OCR-01",
+        "artifact:A-P1-NA11015-FACSIMILE-RESEARCH",
+        "artifact:A-P1-NA11015-BOOK-INDEX",
+        "artifact:A-P1-NA11015-CH2-OCR-01",
+        "artifact:A-P1-NA11015-CH3-OCR",
+        "artifact:A-P1-NA11015-CH4-OCR-01",
+        "artifact:A-P1-CTEXT-CH4-FULL",
+        "artifact:A-P1-CTEXT-CH5-FULL",
+        "artifact:A-P1-GW-CH6-FULL",
+        "artifact:A-P1-GW-CH7-FULL",
+        "artifact:A-P1-CTEXT-CH8-FULL",
+        "artifact:A-P1-GW-CH9-FULL",
+        "artifact:A-P1-GW-CH10-PART",
+        "artifact:A-P1-GW-CH11-FULL",
+        "artifact:A-P1-GW-CH12-FULL",
+        "artifact:A-P1-WUGUO-CH02",
+        "artifact:A-P1-WUGUO-CH03",
+        "artifact:A-P1-WUGUO-CH04",
+        "artifact:A-P1-WUGUO-CH05",
+        "artifact:A-P1-WUGUO-CH06",
+        "artifact:A-P1-WUGUO-CH07",
+        "artifact:A-P1-WUGUO-CH08",
+        "artifact:A-P1-WUGUO-CH09",
+        "artifact:A-P1-WUGUO-CH10",
+        "artifact:A-P1-WUGUO-CH11-PART1",
+        "artifact:A-P1-WUGUO-CH12-PART1",
+        "artifact:A-P1-WUGUO-CH13-PART1",
+        "artifact:A-P1-WUGUO-CH11",
+        "artifact:A-P1-WUGUO-CH12",
+        "artifact:A-P1-WUGUO-CH13",
+        "artifact:A-P1-WUGUO-CH01",
+        "artifact:A-P1-WUGUO-CH14",
+        "artifact:A-P1-WUGUO-CH15",
+        "artifact:A-P1-WUGUO-CH16",
+        "artifact:A-P1-WUGUO-CH17",
+        "artifact:A-P1-WUGUO-CH18",
+        "artifact:A-P1-WUGUO-CH19",
+        "artifact:A-P1-WUGUO-CH20",
+        "artifact:A-P1-WUGUO-CH21",
+        "artifact:A-P1-WUGUO-CH22",
+        "artifact:A-P1-WUGUO-CH23",
+        "artifact:A-P1-WUGUO-CH24",
+        "artifact:A-P1-WUGUO-CH25",
+        "artifact:A-P1-WUGUO-CH26",
+        "artifact:A-P1-WUGUO-CH27",
+        "artifact:A-P1-WUGUO-CH28",
+        "artifact:A-P1-WUGUO-CH29",
+        "artifact:A-P1-WUGUO-CH30",
+        "artifact:A-P1-WUGUO-CH31",
+        "artifact:A-P1-WUGUO-CH32",
+        "artifact:A-P1-WUGUO-CH33",
+        "artifact:A-P1-WUGUO-CH34",
+        "artifact:A-P1-WUGUO-CH35",
+        "artifact:A-P1-WUGUO-CH36",
+        "artifact:A-P1-WUGUO-CH37",
+        "artifact:A-P1-WUGUO-CH38",
+        "artifact:A-P1-WUGUO-CH39",
+        "artifact:A-P1-WUGUO-CH40",
+        "artifact:A-P1-WUGUO-INDEX",
+        "artifact:A-P1-VARIANT-REGISTER",
+        "artifact:A-P1-CHAPTER-MAP",
+        "artifact:A-P1-CH01-COLLATION",
+        "artifact:A-P1-CH02-COLLATION",
+        "artifact:A-P1-KEY-ARC-COLLATION",
+        "artifact:A-P1-NA11015-CH37-OCR",
+        "artifact:A-P1-CH37-COLLATION",
+        "artifact:A-P1-NA11015-CH40-OCR",
+        "artifact:A-P1-CH40-COLLATION",
+        "artifact:A-P1-NA11015-CH22-OCR",
+        "artifact:A-P1-CH22-COLLATION",
+        "artifact:A-P1-NA11015-CH23-OCR",
+        "artifact:A-P1-CH23-COLLATION",
+        "artifact:A-P1-NA11015-CH38-OCR",
+        "artifact:A-P1-CH38-COLLATION",
+        "artifact:A-P1-NA11015-CH39-OCR",
+        "artifact:A-P1-CH39-COLLATION",
+        "artifact:A-P1-CH16-21-ARC-COLLATION",
+        "artifact:A-P1-CH24-27-COLLATION",
+        "artifact:A-P1-CH28-33-COLLATION",
+        "artifact:A-P1-CH34-36-COLLATION",
+        "artifact:A-P1-CH37-40-CTEXT-COLLATION",
+        "artifact:A-P1-CH03-15-COLLATION",
+        "artifact:A-P1-CTEXT-COVERAGE-INDEX",
+        "artifact:A-P1-PREACCEPTANCE-AUDIT"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P1-T05",
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P1-SOURCE-REGISTER",
+        "00-project/project-manifest.json",
+        "00-project/artifact-manifest.json",
+        "00-project/source-manifest.json",
+        "00-project/task-log.json",
+        "00-project/workflow-state.md",
+        "artifact:A-P1-PREACCEPTANCE-AUDIT"
+      ]
+    }
+  ]
+}

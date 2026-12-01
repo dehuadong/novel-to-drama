@@ -179,6 +179,34 @@ class ProjectValidationTests(unittest.TestCase):
             report = validate_skills(root)
             self.assertEqual(report.errors, 0, report.markdown())
 
+
+    def test_p1_primary_working_text_bundle_accepts_unidentified_witness(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            text_dir = root / "01-original-research/digital-witnesses/wuguo"
+            text_dir.mkdir(parents=True)
+            txt = text_dir / "第一回全文WUGUO.txt"
+            txt.write_text("第一回 正文内容", encoding="utf-8")
+            readme = text_dir / "README.md"
+            readme_rel = readme.relative_to(root).as_posix()
+            txt_rel = txt.relative_to(root).as_posix()
+            readme.write_text(f"# 主工作文本索引\\n\\n{txt_rel}\\n", encoding="utf-8")
+            v = Validator(root, "P1", "all")
+            v.artifacts = {"artifacts": [
+                {"artifact_id": "A-BUNDLE", "artifact_type": "primary_working_text_bundle", "phase_anchor": "N2D-P1",
+                 "path": readme_rel, "status": "ready_for_review", "coverage_status": "partial",
+                 "expected_units": 40, "working_text_units": 1, "missing_units": ["第02—40回"],
+                 "coverage_approval": {"approved_by": "author", "approved_at": "2026-12-01", "scope": "单回文本包验收测试"}},
+                {"artifact_id": "A-CH01", "artifact_type": "working_text_chapter", "phase_anchor": "N2D-P1",
+                 "path": txt_rel, "status": "ready_for_review"},
+                {"artifact_id": "A-SOURCES", "artifact_type": "source_register", "phase_anchor": "N2D-P1",
+                 "path": "source-register.md", "status": "ready_for_review"}
+            ]}
+            (root / "source-register.md").write_text("来源身份：unidentified digital witness", encoding="utf-8")
+            v.validate_original_text_bundle()
+            failed = [x for x in v.report.checks if x.status == "failed"]
+            self.assertEqual([], failed, [x.message for x in failed])
+
     def test_p1_original_text_bundle_requires_real_indexed_txt(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -297,7 +325,7 @@ class ProjectValidationTests(unittest.TestCase):
             (root / "00-project/task-log.json").write_text(json.dumps({"tasks": []}), encoding="utf-8")
             (root / "source-register.md").write_text("sources", encoding="utf-8")
             report = Validator(root, "P2", "project", "entry").run()
-            self.assertTrue(any(x.check_id == "P2.INPUT.P1.original_text_bundle" and x.status == "failed" for x in report.checks))
+            self.assertTrue(any(x.check_id == "P2.INPUT.P1.primary_working_text_bundle" and x.status == "failed" for x in report.checks))
 
 
 if __name__ == "__main__":

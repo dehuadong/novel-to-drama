@@ -1,0 +1,119 @@
+{
+  "sources": [
+    {
+      "source_id": "SRC-007",
+      "name": "日本国立公文书馆《墨憨斋批点北宋三遂平妖传》馆藏档案",
+      "version": "请藏号附002-0001；清初嘉会堂刊本；八册四十回",
+      "source_type": "archive_catalog_record",
+      "checked_at": "2026-12-01",
+      "locator": "https://www.digital.archives.go.jp/file/1083263"
+    },
+    {
+      "source_id": "SRC-012",
+      "name": "国立公文书馆嘉会堂本八册数字影像公开镜像",
+      "version": "附002-0001馆藏影像；八册PDF合计614文件页",
+      "source_type": "archive_image_mirror",
+      "checked_at": "2026-12-01",
+      "locator": "https://commons.wikimedia.org/wiki/Category:墨憨齋批點北宋三遂平妖傳"
+    },
+    {
+      "source_id": "SRC-022",
+      "name": "钟夫点校《平妖传》",
+      "version": "上海古籍出版社2022年版；ISBN 9787573203465",
+      "source_type": "modern_critical_edition",
+      "checked_at": "2026-12-01",
+      "locator": "https://read.douban.com/ebook/442048482/"
+    },
+    {
+      "source_id": "SRC-026",
+      "name": "钟夫点校《平妖传》四十回目录电子书页面",
+      "version": "上海古籍出版社2022年版目录预览",
+      "source_type": "modern_edition_contents",
+      "checked_at": "2026-12-01",
+      "locator": "https://read.douban.com/ebook/442048482/"
+    },
+    {
+      "source_id": "SRC-027",
+      "name": "嘉会堂本第一册PDF及网页OCR文本层",
+      "version": "国立公文书馆附002-0001第一册；PDF 71页",
+      "source_type": "archive_image_ocr",
+      "checked_at": "2026-12-01",
+      "locator": "https://commons.wikimedia.org/wiki/File:NAJDA-附002-0001_墨憨斎批点北宋三遂平妖伝1.pdf"
+    },
+    {
+      "source_id": "SRC-043",
+      "name": "三民书局2016年《三遂平妖傳》校注本TAAZE试读",
+      "version": "2016年校注本；引言声明以嘉会堂本影印为底本",
+      "source_type": "modern_critical_edition_preview",
+      "checked_at": "2026-12-01",
+      "locator": "https://ebook.taaze.tw/do/preview/viewer2.aspx?oid=11100788971"
+    },
+    {
+      "source_id": "SRC-050",
+      "name": "CText《新平妖传》第一回数字文本",
+      "version": "早期登记的CText第一回数字页面；现由SRC-056四十回目录/页面覆盖索引统一管理。与SRC-056属于同一平台数字文本体系的页面级/书目级登记，不是独立版本见证，不得与SRC-056重复计作一份独立证据",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-01",
+      "locator": "https://ctext.org/wiki.pl?chapter=336018&if=gb"
+    },
+    {
+      "source_id": "SRC-052",
+      "name": "识典古籍NA11015《墨憨斋批点北宋三遂平妖传》扫描OCR候选",
+      "version": "NA11015目录列四十回；已保存第一回分段OCR、第二回首段、第三回连续分页、第二十二回完整页面、第二十三回完整分页、第三十七至四十回完整页面OCR；其他回次按索引区分命中与完整覆盖；物理载体与嘉会堂原藏本对应关系未证，OCR仅作参校",
+      "source_type": "scan_backed_ocr_candidate",
+      "checked_at": "2026-12-01",
+      "locator": "https://www.shidianguji.com/book/NA11015/chapter/1ld8kpg1chamz",
+      "role": "collation_witness"
+    },
+    {
+      "source_id": "SRC-053",
+      "name": "林嵩《平妖传版本考》",
+      "version": "2005年学术论文",
+      "source_type": "scholarly_article",
+      "checked_at": "2026-12-01",
+      "locator": "https://fh.pku.edu.cn/docs/2018-11/20181108193212309368.pdf"
+    },
+    {
+      "source_id": "SRC-054",
+      "name": "CADAL02000633《新平妖传》第一回扫描OCR",
+      "version": "目录题署天许斋批点；具体扫描载体待核",
+      "source_type": "Tianxuzhai_system_scan_ocr",
+      "checked_at": "2026-12-01",
+      "locator": "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtnyatni2n"
+    },
+    {
+      "source_id": "SRC-055",
+      "name": "中国古籍总目及馆藏机构公开目录翻刻本线索",
+      "version": "讲德斋、绿荫堂、得月楼、怀德堂等清刻本馆藏目录线索",
+      "source_type": "catalog_cross_reference",
+      "checked_at": "2026-12-01",
+      "locator": "projects/san-sui-ping-yao/01-original-research/清代翻刻本追索线索.md"
+    },
+    {
+      "source_id": "SRC-032",
+      "name": "古文岛《三遂平妖传》数字文本",
+      "version": "底本未披露；已保存第一回及第六、七、九、十一回全文阅读层，第十回已保存连续长段但回末待补；持续按回次扩展，不作嘉会堂source_transcription",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-01",
+      "locator": "https://www.gushiwen.cn/guwen/bookv_fff2c0dac431.aspx"
+    },
+    {
+      "source_id": "SRC-045",
+      "name": "WUGUO《三遂平妖传》连续阅读数字文本",
+      "version": "底本/版本身份未披露；第1—40回40个独立阅读文本文件已采集；项目主工作文本；不认定为嘉会堂原刊转录，版本关系待对读",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-01",
+      "locator": "https://wuguo.org/ja/novel/200/catalog",
+      "role": "primary_working_text"
+    },
+    {
+      "source_id": "SRC-056",
+      "name": "中国哲学书电子化计划《新平妖传》数字文本",
+      "version": "CText所列四十回《新平妖传》数字文本；作者、成书年代、底本身份未明确；已定位第1—14、16—40回页面，第15回仅见目录回目未定位正文；各回多为页面/搜索索引段落级参校，第23、37—40回另有关键读法交叉核验；仅作独立数字参校，不认定嘉会堂原刊转录；SRC-050为同一CText文本体系早期第一回页面级登记，不构成独立见证",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-01",
+      "locator": "https://ctext.org/wiki.pl?if=gb&remap=gb&res=5114991",
+      "role": "independent_digital_witness"
+    }
+  ]
+}
