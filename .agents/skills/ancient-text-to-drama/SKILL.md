@@ -24,7 +24,7 @@ description: 对用户已经选定的中国古代志怪、神魔、传奇、神�
 | 阶段锚点 | 阶段 | 必须调用的技能 | 专项入口锚点 | 主要任务 |
 |---|---|---|---|---|
 | N2D-P0 | 接手与范围确认 | `ancient-text-to-drama`（本技能） | `N2D-ENTRY-P0` | 初始化项目、确认范围和状态 |
-| N2D-P1 | 原文与版本基线 | `original-work-research` | `N2D-ENTRY-P1` | 核实版本并交付按卷/回/篇拆分的原著正文 TXT 文本包 |
+| N2D-P1 | 原文与版本基线 | `original-work-research` | `N2D-ENTRY-P1` | 核实版本，交付来源转录文本包、校勘记录及冻结的编辑工作定本 |
 | N2D-P2 | 原著整体研究 | `original-work-research` | `N2D-ENTRY-P2` | 直接读取 P1 TXT 文本包，梳理全书、人物、世界观和特色 |
 | N2D-P3 | 故事单元识别 | `story-mining` | `N2D-ENTRY-P3` | 识别候选故事、边界和关联 |
 | N2D-P4 | 独立故事建档 | `story-mining` | `N2D-ENTRY-P4` | 逐个还原完整事件链并建档 |
