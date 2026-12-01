@@ -422,7 +422,7 @@ def validate_skills(root):
             p = (f.parent / target.split("#", 1)[0]).resolve()
             ok = p.is_file() and (p == root or root in p.parents)
             r.add("SKILLS.REFERENCE", "passed" if ok else "failed", f"引用 {'存在' if ok else '缺失/越界'}：{target}", subject=rel, evidence=target)
-        anchors = re.findall(r"(?m)^###\\s+(N2D-P[0-6]-T\\d{2})(?:：|\\s)", text); dup = sorted({a for a in anchors if anchors.count(a) > 1})
+        anchors = re.findall(r"(?m)^###\s+(N2D-P[0-6]-T\d{2})(?:：|\s)", text); dup = sorted({a for a in anchors if anchors.count(a) > 1})
         r.add("SKILLS.TASK_ANCHOR.UNIQUE", "failed" if dup else "passed", f"重复任务锚点：{', '.join(dup)}" if dup else "任务锚点无重复", subject=rel)
     return r
 
