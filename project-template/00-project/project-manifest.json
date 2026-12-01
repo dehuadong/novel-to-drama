@@ -1,0 +1,22 @@
+{
+  "schema_version": "1.0.0",
+  "project_id": "REPLACE-WITH-STABLE-ID",
+  "work_title": "替换为已选定作品名称",
+  "work_version": "unknown",
+  "project_root": ".",
+  "workflow_state": "00-project/workflow-state.md",
+  "artifact_manifest": "00-project/artifact-manifest.json",
+  "source_manifest": "00-project/source-manifest.json",
+  "task_log": "00-project/task-log.json",
+  "created_at": "YYYY-MM-DD",
+  "updated_at": "YYYY-MM-DD",
+  "phases": {
+    "P0": {"status": "in_progress", "auto_validation_status": "not_run", "content_review_status": "not_started"},
+    "P1": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"},
+    "P2": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"},
+    "P3": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"},
+    "P4": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"},
+    "P5": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"},
+    "P6": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"}
+  }
+}

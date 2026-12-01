@@ -24,7 +24,6 @@
 - 执行 P4：再次调用 `story-mining`，定位 `N2D-ENTRY-P4`，依据 P3 故事索引逐个建档。
 - 执行 P5：调用 `drama-adaptation-development`，定位 `N2D-ENTRY-P5`，只对已具备依据的故事做影视改编开发。
 
-
 ## 三类独立成果
 
 1. **原著研究档案**：回答作品是什么、原著写了什么、版本和文本依据是什么。
@@ -65,6 +64,17 @@ N2D-P6 用户决策与后续剧本开发交接
 `<!-- N2D-PHASE: N2D-P4 | artifact: 02-story-dossiers/S001-故事名.md | status: ready_for_review -->`
 
 每个项目在自己的工作目录中维护 `00-project/workflow-state.md`。不满足退出条件不得推进；上游资料变更时必须检查下游产物。
+
+## 项目阶段核验
+
+项目执行不只检查技能格式，还要检查每个阶段的输入、实际任务覆盖、产物登记、来源证据、跨文件引用、状态迁移和下游变更影响。
+
+- 阶段核验契约：`.agents/skills/ancient-text-to-drama/references/phase-validation-spec.md`
+- 核验分为自动结构/引用检查、专项内容审查和阶段验收；三者不能互相替代。
+- Python 核验工具已提供：`scripts/validate_project.py`、`scripts/validate_artifacts.py`、`scripts/validate_skills.py`。
+- 项目模板位于 `project-template/`；命令、检查范围和退出码见 `scripts/README.md`。
+- 阶段开始前使用 `--checkpoint entry`，检查上游阶段和必需输入产物是否已验收；阶段交付使用默认的 `--checkpoint delivery`；产物深度检查单独运行 `validate_artifacts.py`。
+- 自动核验只覆盖结构、登记、引用、路径和状态门禁，不替代原文与故事内容审查。
 
 ## 使用方式
 

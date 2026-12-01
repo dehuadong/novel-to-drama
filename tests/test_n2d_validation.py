@@ -1,0 +1,184 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from n2d_validation import Validator, validate_skills
+
+
+def write_json(path: Path, value):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(value, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+class ProjectValidationTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        (self.root / "00-project").mkdir()
+        table = "# workflow state\n\n| Phase | 状态 | 输入 | 产物 |\n|---|---|---|---|\n"
+        table += "".join(f"| N2D-P{i} | {('accepted' if i == 0 else 'pending')} | — | — |\n" for i in range(7))
+        (self.root / "00-project/workflow-state.md").write_text(table, encoding="utf-8")
+        phases = {f"P{i}": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"} for i in range(7)}
+        phases["P0"] = {"status": "accepted", "auto_validation_status": "passed", "content_review_status": "accepted", "review_conclusion": "通过", "reviewer": "author", "accepted_at": "2026-12-01"}
+        write_json(self.root / "00-project/project-manifest.json", {
+            "schema_version": "1.0.0", "project_id": "TEST-001", "work_title": "测试作品",
+            "work_version": "unknown", "project_root": ".", "workflow_state": "00-project/workflow-state.md",
+            "artifact_manifest": "00-project/artifact-manifest.json", "source_manifest": "00-project/source-manifest.json",
+            "task_log": "00-project/task-log.json", "created_at": "2026-12-01", "updated_at": "2026-12-01", "phases": phases
+        })
+        write_json(self.root / "00-project/artifact-manifest.json", {"artifacts": [{
+            "artifact_id": "A-P0-001", "artifact_type": "project_brief", "phase_anchor": "N2D-P0",
+            "path": "00-project/project-brief.md", "version": "1.0", "status": "accepted",
+            "source_refs": [], "depends_on": [], "updated_at": "2026-12-01"
+        }]})
+        write_json(self.root / "00-project/source-manifest.json", {"sources": []})
+        write_json(self.root / "00-project/task-log.json", {"tasks": [
+            {"task_anchor": f"N2D-P0-T{i:02d}", "status": "completed", "evidence": ["artifact:A-P0-001"]}
+            for i in range(1, 6)
+        ]})
+        (self.root / "00-project/project-brief.md").write_text(
+            "<!-- N2D-PHASE: N2D-P0 | artifact: 00-project/project-brief.md | status: accepted -->\n# Brief\n", encoding="utf-8")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_valid_p0_passes(self):
+        report = Validator(self.root, "P0", "all").run()
+        self.assertEqual(report.errors, 0, report.markdown())
+
+    def test_unaccepted_upstream_blocks_phase(self):
+        p = self.root / "00-project/project-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["phases"]["P1"] = {"status": "in_progress", "auto_validation_status": "not_run", "content_review_status": "not_started"}
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P1", "project").run()
+        self.assertTrue(any(c.check_id == "P1.GATE.P0" and c.status == "passed" for c in report.checks))
+
+    def test_missing_task_is_error(self):
+        p = self.root / "00-project/task-log.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["tasks"].pop()
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P0", "project").run()
+        self.assertTrue(any("TASK.UNIQUE.N2D-P0-T05" in c.check_id and c.status == "failed" for c in report.checks))
+
+    def test_artifact_path_traversal_rejected(self):
+        p = self.root / "00-project/artifact-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["artifacts"][0]["path"] = "../../outside.md"
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P0", "artifacts").run()
+        self.assertTrue(any(c.check_id == "PATH.OUTSIDE_ROOT" for c in report.checks))
+
+    def test_artifact_marker_status_must_match_manifest(self):
+        p = self.root / "00-project/artifact-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["artifacts"][0]["status"] = "ready_for_review"
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P0", "artifacts").run()
+        self.assertTrue(any(c.check_id == "P0.ARTIFACT.MARKER" and c.status == "failed" for c in report.checks))
+
+    def test_unregistered_source_reference_rejected(self):
+        p = self.root / "00-project/artifact-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["artifacts"][0]["source_refs"] = ["SRC-MISSING"]
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P0", "artifacts").run()
+        self.assertTrue(any(c.check_id == "P0.SOURCE_REF" and c.status == "failed" for c in report.checks))
+
+    def test_accepted_requires_review_evidence(self):
+        p = self.root / "00-project/project-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["phases"]["P0"].pop("reviewer")
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P0", "project").run()
+        self.assertTrue(any(c.check_id == "P0.ACCEPTED.EVIDENCE" and c.status == "failed" for c in report.checks))
+
+    def test_missing_dependency_rejected(self):
+        p = self.root / "00-project/artifact-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["artifacts"][0]["depends_on"] = [{"artifact_id": "NO-SUCH", "version": "1"}]
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P0", "artifacts").run()
+        self.assertTrue(any(c.check_id == "P0.DEPENDENCY" and c.status == "failed" for c in report.checks))
+
+    def test_workflow_state_manifest_mismatch_rejected(self):
+        p = self.root / "00-project/workflow-state.md"
+        p.write_text("| Phase | 状态 |\n|---|---|\n| N2D-P0 | in_progress |\n", encoding="utf-8")
+        report = Validator(self.root, "P0", "project").run()
+        self.assertTrue(any(c.check_id == "P0.WORKFLOW_SYNC" and c.status == "failed" for c in report.checks))
+
+    def test_p5_requires_accepted_p4_artifact(self):
+        p = self.root / "00-project/artifact-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        p4 = dict(data["artifacts"][0])
+        p4.update({"artifact_id": "A-P4-001", "artifact_type": "story_dossier", "phase_anchor": "N2D-P4", "status": "ready_for_review", "path": "00-project/project-brief.md"})
+        p5 = dict(data["artifacts"][0])
+        p5.update({"artifact_id": "A-P5-001", "artifact_type": "adaptation_dossier", "phase_anchor": "N2D-P5", "path": "00-project/project-brief.md", "depends_on": [{"artifact_id": "A-P4-001", "version": "1.0"}]})
+        data["artifacts"] = [p4, p5]
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P5", "artifacts").run()
+        self.assertTrue(any(c.check_id == "P5.P4.ACCEPTED_GATE" and c.status == "failed" for c in report.checks))
+
+    def test_entry_checkpoint_does_not_require_future_task_completion(self):
+        report = Validator(self.root, "P1", "project", "entry").run()
+        self.assertEqual(report.errors, 0, report.markdown())
+
+    def test_p4_story_dossier_requires_event_chain_sections(self):
+        p = self.root / "00-project/artifact-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        item = dict(data["artifacts"][0])
+        item.update({"artifact_id": "A-P4-001", "artifact_type": "story_dossier", "phase_anchor": "N2D-P4", "status": "ready_for_review"})
+        data["artifacts"] = [item]
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P4", "artifacts").run()
+        self.assertTrue(any(c.check_id == "P4.STORY_DOSSIER.SECTIONS" and c.status == "failed" for c in report.checks))
+
+    def test_phase_entry_requires_registered_upstream_artifact(self):
+        report = Validator(self.root, "P4", "project", "entry").run()
+        self.assertTrue(any(c.check_id == "P4.INPUT.P3.story_index" and c.status == "failed" for c in report.checks))
+
+    def test_blocked_phase_requires_blocker_record(self):
+        p = self.root / "00-project/project-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["phases"]["P1"] = {"status": "blocked", "auto_validation_status": "not_run", "content_review_status": "not_started"}
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P1", "project", "entry").run()
+        self.assertTrue(any(c.check_id == "P1.BLOCKED.EVIDENCE" and c.status == "failed" for c in report.checks))
+
+    def test_waiver_requires_approval_record(self):
+        p = self.root / "00-project/project-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["phases"]["P1"] = {"status": "in_progress", "auto_validation_status": "waived", "content_review_status": "not_started"}
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P1", "project", "entry").run()
+        self.assertTrue(any(c.check_id == "P1.WAIVER.EVIDENCE" and c.status == "failed" for c in report.checks))
+
+    def test_skills_validator_detects_wrong_skill_name_and_missing_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            skill = root / ".agents/skills/ancient-text-to-drama"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text("---\nname: wrong-name\ndescription: demo skill\n---\n", encoding="utf-8")
+            report = validate_skills(root)
+            failed = {c.check_id for c in report.checks if c.status == "failed"}
+            self.assertIn("SKILLS.NAME.MATCH", failed)
+            self.assertIn("SKILLS.PHASE_ENTRY", failed)
+
+    def test_skills_validator_checks_frontmatter_and_links(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            skill = root / ".agents/skills/demo"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text("---\nname: demo\ndescription: demo skill\n---\n[ref](references.md)\n", encoding="utf-8")
+            (skill / "references.md").write_text("# ref\n", encoding="utf-8")
+            report = validate_skills(root)
+            self.assertEqual(report.errors, 0, report.markdown())
+
+
+if __name__ == "__main__":
+    unittest.main()

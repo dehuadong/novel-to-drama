@@ -1,0 +1,19 @@
+name: Validate Novel to Drama skills and project tooling
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run validator unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Validate skill package structure
+        run: python scripts/validate_skills.py --repo . --report-dir "$RUNNER_TEMP/n2d-skill-report"
