@@ -241,7 +241,7 @@ class Validator:
                                "原著正文 TXT 非空" if ok else "原著正文 TXT 为空",
                                p, aid, a.get("path"), "N2D-P1-T05")
                 else:
-                    m = re.search(r"<!--\\s*N2D-PHASE:\\s*(N2D-P\\d)\\s*\\|\\s*artifact:\\s*([^|]+)\\|\\s*status:\\s*([^ ]+)\\s*-->", text)
+                    m = re.search(r"<!--\s*N2D-PHASE:\s*(N2D-P\d)\s*\|\s*artifact:\s*([^|]+)\|\s*status:\s*([^ ]+)\s*-->", text)
                     ok = bool(m and m.group(1) == a.get("phase_anchor") and m.group(2).strip() == a.get("path") and m.group(3) == a.get("status"))
                     self.check(f"{p}.ARTIFACT.MARKER", "passed" if ok else "failed", "产物阶段标记与登记路径一致" if ok else "缺少阶段标记或标记路径不一致", p, aid, a.get("path"), f"N2D-{p}")
                 if p == "P4":
