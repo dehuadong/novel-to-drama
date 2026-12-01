@@ -5,8 +5,8 @@
 ## 来源
 
 - 馆藏：日本国立公文书馆藏《墨憨斎批点北宋三遂平妖伝》，嘉会堂刊本系统。
-- 公开PDF： https://upload.wikimedia.org/wikipedia/commons/2/22/NAJDA-%E9%99%84002-0001_%E5%A2%A8%E6%86%A8%E6%96%8E%E6%89%B9%E7%82%B9%E5%8C%97%E5%AE%8B%E4%B8%89%E9%81%82%E5%B9%B3%E妖傳1.pdf#page=24
-- 可检索OCR结果：https://upload.wikimedia.org/wikipedia/commons/2/22/NAJDA-%E9%99%84002-0001_%E5%A2%A8%E6%86%A8%E6%96%8E%E6%89%B9%E7%82%B9%E5%8C%97%E5%AE%8B%E4%B8%89%E9%81%82%E5%B9%B3%E妖傳1.pdf#page=24
+- 公开PDF： https://upload.wikimedia.org/wikipedia/commons/2/22/NAJDA-%E9%99%84002-0001_%E5%A2%A8%E6%86%A8%E6%96%8E%E6%89%B9%E7%82%B9%E5%8C%97%E5%AE%8B%E4%B8%89%E9%81%82%E5%B9%B3%E5%A6%96%E4%BC%9D1.pdf#page=24
+- 可检索OCR结果：https://upload.wikimedia.org/wikipedia/commons/2/22/NAJDA-%E9%99%84002-0001_%E5%A2%A8%E6%86%A8%E6%96%8E%E6%89%B9%E7%82%B9%E5%8C%97%E5%AE%8B%E4%B8%89%E9%81%82%E5%B9%B3%E5%A6%96%E4%BC%9D1.pdf#page=24
 - 本次核读：2026-12-01
 - 定位：PDF文件第24页（页锚），不是原书叶码。
 - 文本性质：搜索索引所呈现的该页OCR片段，不是完整页面转录，也未直接辨读原叶图像。
