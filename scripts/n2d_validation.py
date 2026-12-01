@@ -271,8 +271,21 @@ def validate_skills(root):
     for f in files:
         rel, text = f.relative_to(root).as_posix(), f.read_text(encoding="utf-8")
         fm = re.match(r"\A---\s*\n(.*?)\n---\s*\n", text, re.S)
-        ok = bool(fm and re.search(r"(?m)^name:\s*\S+\s*$", fm.group(1)) and re.search(r"(?m)^description:\s*.+$", fm.group(1)))
+        name_match = re.search(r"(?m)^name:\s*(\S+)\s*$", fm.group(1)) if fm else None
+        ok = bool(name_match and re.search(r"(?m)^description:\s*.+$", fm.group(1)))
         r.add("SKILLS.FRONTMATTER", "passed" if ok else "failed", "Frontmatter 有效" if ok else "Frontmatter 缺少 name/description", subject=rel)
+        name_ok = bool(name_match and name_match.group(1) == f.parent.name)
+        r.add("SKILLS.NAME.MATCH", "passed" if name_ok else "failed", "技能 name 与目录名一致" if name_ok else "技能 name 与目录名不一致", subject=rel)
+        expected_entries = {
+            "ancient-text-to-drama": ("N2D-ENTRY-P0", "N2D-ENTRY-P6"),
+            "original-work-research": ("N2D-ENTRY-P1", "N2D-ENTRY-P2"),
+            "story-mining": ("N2D-ENTRY-P3", "N2D-ENTRY-P4"),
+            "drama-adaptation-development": ("N2D-ENTRY-P5",),
+        }
+        if f.parent.name in expected_entries:
+            missing_entries = [a for a in expected_entries[f.parent.name] if a not in text]
+            r.add("SKILLS.PHASE_ENTRY", "passed" if not missing_entries else "failed",
+                  "专项阶段入口锚点齐全" if not missing_entries else f"缺少入口锚点：{', '.join(missing_entries)}", subject=rel)
         for target in re.findall(r"\[[^\]]*\]\(([^)]+\.md)(?:#[^)]*)?\)", text):
             if target.startswith(("http://", "https://")): continue
             p = (f.parent / target.split("#", 1)[0]).resolve()
