@@ -22,12 +22,39 @@
     "P1": {
       "status": "in_progress",
       "auto_validation_status": "not_run",
+      "content_review_status": "not_started",
+      "last_validation": {
+        "checkpoint": "entry_and_artifact_integrity",
+        "result": "passed",
+        "workflow_run_id": 46586815740,
+        "workflow_run_number": 378,
+        "checked_at": "2026-12-01"
+      }
+    },
+    "P2": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
       "content_review_status": "not_started"
     },
-    "P2": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"},
-    "P3": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"},
-    "P4": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"},
-    "P5": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"},
-    "P6": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"}
+    "P3": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P4": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P5": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P6": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    }
   }
 }
