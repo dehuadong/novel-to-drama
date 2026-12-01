@@ -3,7 +3,7 @@
 <!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/README.md | status: in_progress -->
 
 - edition_id：`SAN-SUI-PING-YAO-40-WUGUO-EDITED`
-- 版本：`0.1.0`
+- 版本：`0.1.1`
 - 状态：`in_progress`（候选整理本，尚未定稿、未冻结）
 - 底稿：WUGUO四十回数字阅读文本，来源ID `SRC-045`，版本身份未详。
 - 覆盖：40/40回；章节文件与合订本均已生成。
@@ -84,7 +84,7 @@
 
 ## 下游使用规则
 
-本版目前是候选整理本，不是冻结定本。P1必须分别通过研究基线验收和正式定本验收；只有两门均通过、manifest标记`accepted`且`frozen: true`后，P1才可accepted。当前V0.1.0只可用于内部校勘与检查，P2不得将本版作为唯一正式输入。正式下游引用必须注明edition_id、版本号、回次和段落锚点，并引用相关校勘ID。
+本版目前是候选整理本，不是冻结定本。P1必须分别通过研究基线验收和正式定本验收；只有两门均通过、manifest标记`accepted`且`frozen: true`后，P1才可accepted。当前V0.1.1只可用于内部校勘与检查，P2不得将本版作为唯一正式输入。正式下游引用必须注明edition_id、版本号、回次和段落锚点，并引用相关校勘ID。
 
 ## 来源与证据
 
