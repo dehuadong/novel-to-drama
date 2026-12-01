@@ -52,8 +52,8 @@ class Report:
                  f"- 检查 {s['total']}；通过 {s['passed']}；失败 {s['failed']}；错误 {s['errors']}；警告 {s['warnings']}", "",
                  "| Check ID | 级别 | 状态 | 对象 | 结果 | 整改锚点 |", "|---|---|---|---|---|---|"]
         for c in self.checks:
-            lines.append(f"| \`{c.check_id}\` | {c.severity} | {c.status} | \`{c.subject}\` | {c.message.replace('|', '/')} | \`{c.remediation_anchor or ''}\` |")
-            if c.evidence: lines.append(f"\n证据：\`{c.evidence}\`\n")
+            lines.append(f"| `{c.check_id}` | {c.severity} | {c.status} | `{c.subject}` | {c.message.replace('|', '/')} | `{c.remediation_anchor or ''}` |")
+            if c.evidence: lines.append(f"\n证据：`{c.evidence}`\n")
         lines += ["", "> 自动核验不代表原文解释、故事因果或改编质量已通过内容审查。", ""]
         return "\n".join(lines)
 
