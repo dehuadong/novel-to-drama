@@ -115,9 +115,11 @@ class Validator:
             if self.phase != phase or self.checkpoint != "entry": continue
             for upstream, artifact_type in required:
                 matches = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == f"N2D-{upstream}" and a.get("artifact_type") == artifact_type and a.get("status") == "accepted"]
+                if phase == "P2" and artifact_type == "edited_text_bundle":
+                    matches = [a for a in matches if a.get("frozen") is True and bool(a.get("edition_id")) and bool(a.get("version"))]
                 existing = [a for a in matches if self.path(a.get("path"), f"phase-input:{a.get('artifact_id', artifact_type)}", phase)]
                 self.check(f"{phase}.INPUT.{upstream}.{artifact_type}", "passed" if existing else "failed",
-                           f"找到已验收且文件存在的输入产物 {artifact_type}" if existing else f"缺少已验收或文件缺失的 {upstream} 输入产物：{artifact_type}",
+                           f"找到已验收且文件存在的输入产物 {artifact_type}" if existing else f"缺少已验收、冻结且文件存在的 {upstream} 输入产物：{artifact_type}",
                            phase, f"{upstream}/{artifact_type}", anchor=f"N2D-{upstream}")
 
     def validate_original_text_bundle(self):
@@ -216,6 +218,11 @@ class Validator:
         if require_ready:
             ready = bundle.get("status") in {"ready_for_review", "accepted"}
             self.check("P1.EDITED_TEXT.READY", "passed" if ready else "failed", "编辑定本已达到内容验收候选状态" if ready else f"编辑定本尚未达到验收候选状态：{bundle.get('status')!r}", "P1", bundle.get("artifact_id", "edited_text_bundle"), anchor="N2D-P1-T07")
+            if bundle.get("status") == "accepted":
+                frozen_ok = bundle.get("frozen") is True and bool(bundle.get("frozen_at")) and bool(bundle.get("freeze_sha256"))
+                self.check("P1.EDITED_TEXT.FROZEN", "passed" if frozen_ok else "failed",
+                           "正式编辑定本已记录冻结标记、日期和SHA-256摘要" if frozen_ok else "accepted编辑定本必须同时记录 frozen=true、frozen_at 和 freeze_sha256",
+                           "P1", bundle.get("artifact_id", "edited_text_bundle"), anchor="N2D-P1-T07")
     def validate_phases(self):
         phases = self.manifest.get("phases", {})
         if not isinstance(phases, dict): self.check("PHASES.OBJECT", "failed", "phases 必须是对象"); return
@@ -232,6 +239,19 @@ class Validator:
             if state == "accepted":
                 valid = review == "accepted" and bool(r.get("review_conclusion")) and bool(r.get("reviewer")) and bool(r.get("accepted_at")) and auto in {"passed", "passed_with_warnings", "waived"}
                 self.check(f"{p}.ACCEPTED.EVIDENCE", "passed" if valid else "failed", "验收记录完整" if valid else "accepted 要求自动核验有效、内容审查 accepted、review_conclusion、reviewer 和 accepted_at", p, f"phases.{p}", anchor=f"N2D-{p}")
+                if p == "P1":
+                    gates = r.get("acceptance_gates", {})
+                    baseline = gates.get("research_baseline", {}) if isinstance(gates, dict) else {}
+                    edition = gates.get("formal_edition", {}) if isinstance(gates, dict) else {}
+                    gates_ok = baseline.get("status") == "accepted" and edition.get("status") == "accepted"
+                    self.check("P1.ACCEPTED.TWO_GATES", "passed" if gates_ok else "failed",
+                               "研究基线与正式定本两道验收门均已通过" if gates_ok else "P1 accepted必须同时通过research_baseline与formal_edition两道验收门",
+                               "P1", "phases.P1.acceptance_gates", anchor="N2D-P1-T07")
+                    bundles = [a for a in self.artifacts.get("artifacts", []) if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_bundle"]
+                    frozen = len(bundles) == 1 and bundles[0].get("status") == "accepted" and bundles[0].get("frozen") is True
+                    self.check("P1.ACCEPTED.FROZEN_EDITION", "passed" if frozen else "failed",
+                               "唯一正式工作定本已accepted/frozen" if frozen else "P1 accepted必须有且仅有一个accepted且frozen=true的正式工作定本",
+                               "P1", "edited_text_bundle", anchor="N2D-P1-T07")
             if state == "blocked":
                 fields = ("blocked_reason", "required_input", "responsible_anchor", "resumable_work")
                 missing = [k for k in fields if not r.get(k)]
