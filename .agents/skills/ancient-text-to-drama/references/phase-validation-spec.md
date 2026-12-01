@@ -161,11 +161,12 @@ Python 不负责判断以下事项的实质正确性：
 
 P1 的原著正文不是单纯的链接或研究笔记，而是可被后续阶段直接读取的项目内文本文件。
 
-- `original_text_bundle`：一个文本包索引产物，path 指向该版本文本包的 README.md。除通用产物字段外，必须登记 `coverage_status`（`complete` 或 `partial`）、`expected_units`、`transcribed_units`、`missing_units`。complete 要求预期数等于实际数且缺失清单为空；partial 要求实际数小于预期数、列出缺失单元，并提供 coverage_approval（approved_by、approved_at、scope）；未经用户批准不得以部分覆盖通过 P1。
-- `original_text_chapter`：每个正文 TXT 各登记一条，path 指向实际 TXT 文件，source_refs 至少包含一个来源 ID，depends_on 可记录其所依据的版本/来源档案。
-- 文本包 README 必须列出全部 TXT 相对路径、版本、卷回/篇目、来源 ID、文本状态、原文定位和缺失范围。
-- TXT 必须非空、按原著结构拆分、版本隔离。OCR待校、缺页、补配和无法辨认处必须显式标记；不得静默修补或拼接版本。
-- 自动核验检查文本包目录中的 TXT 均非空、均出现在 README、均登记为 original_text_chapter，且没有指向不存在文件的陈旧登记。
+- `original_text_bundle`：一个总文本包索引产物，path 指向总 README.md；可在索引中收录多个彼此隔离的版本目录。除通用产物字段外，必须登记 `coverage_status`（`complete` 或 `partial`）、`expected_units`、`transcribed_units`、`missing_units`。覆盖数量只统计来源转录层的正文单元，不得把规范阅读文本或现代译文重复计数。complete 要求预期数等于实际数且缺失清单为空；partial 要求实际数小于预期数、列出缺失单元，并提供 coverage_approval（approved_by、approved_at、scope）；未经用户批准不得以部分覆盖通过 P1。
+- `original_text_chapter`：每个来源转录层正文 TXT 各登记一条，path 指向实际 TXT 文件，source_refs 至少包含一个来源 ID，depends_on 可记录其所依据的版本/来源档案。数字文本可以作为来源转录层，不强制要求先取得影印文件。
+- `text_derivative`：规范阅读文本、繁简转换文本、现代标点文本和现代汉语译文等派生 TXT 各登记一条；必须注明 `derivative_kind`、源正文路径/产物 ID及处理方法，不计入正文回目覆盖数。
+- 文本包 README 必须列出全部 TXT（来源转录层和派生层）的相对路径、版本、卷回/篇目、来源 ID、文本层类型、处理状态、原文定位和缺失范围。
+- TXT 必须非空、按原著结构拆分、版本隔离。OCR待校、缺页、补配和无法辨认处必须显式标记；繁简转换、标点整理和现代汉语翻译必须分层保存，不得覆盖来源转录层。
+- 自动核验检查文本包目录中的所有 TXT 均非空、均出现在 README；每份 TXT 必须登记为 `original_text_chapter` 或 `text_derivative`，且没有指向不存在文件的陈旧登记。回目覆盖数仅由 `original_text_chapter` 登记数量计算。
 
 ## 4.4 原文来源与证据登记
 
@@ -231,17 +232,18 @@ P1 的原著正文不是单纯的链接或研究笔记，而是可被后续阶�
 **自动核验**
 - 来源 ID 唯一；来源字段完整，产物引用的来源 ID 均已登记。
 - 正文文本包索引存在，索引列出的 TXT 文件均存在且非空。
-- 文本包目录中的 TXT 均列入索引并登记为 `original_text_chapter`；不得存在未登记的正文文件。
+- 文本包目录中的 TXT 均列入索引并登记为 `original_text_chapter` 或 `text_derivative`；只有来源转录层计入正文覆盖，不得将规范阅读文本或现代译文重复计算为新回目。
 - 正文包登记为 `original_text_bundle`，并明确 `coverage_status`（complete/partial）及预期/实际单元数；partial 必须列出缺失范围，并在 coverage_approval 中记录用户批准人、日期和限定研究范围。
 - 卷回/篇名/页码等定位字段按来源类型提供；无法提供时必须写明原因和定位限制。
-- 一手文本、整理本、二手研究的来源类型有区分；OCR状态和待校范围有显式记录。
+- 数字文本、影印件、OCR转录、现代整理本、现代汉语译文和二手研究的来源类型有区分；OCR状态和待校范围有显式记录。
+- 不强制以数字影印件作为唯一原文入口；来源可追溯的数字文本可先形成独立工作文本。繁简转换、标点整理与现代汉语翻译必须分层保存，并可追溯到来源转录层。
 - 版本未知、争议或文本缺失有显式状态，不以空字段表示已确认。
 
 **内容审查与退出条件**
 - 研究底本和版本边界明确，或明确标记无法确定。
 - 作者、年代、卷数、异文和续作关系等争议如实呈现。
 - 已形成可供 P2 直接读取的实际正文 TXT，不以网页链接、馆藏目录、论文或来源登记替代。
-- TXT 按原著章节拆分，目录与正文覆盖关系已核查；缺失、缺叶、OCR错误和版本补配均明确标记。
+- 来源转录层 TXT 按原著章节拆分，目录与正文覆盖关系已核查；规范阅读文本和现代汉语译文作为独立派生层保存；缺失、缺叶、OCR错误和版本补配均明确标记。
 - 每份正文可追溯到版本、来源 ID 和章节定位；不同版本没有静默拼接。
 - 关键版本判断有可追溯依据；若客观上无法获取足够正文，P1 保持 blocked/in_progress，不得通过降低标准退出。
 
