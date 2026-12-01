@@ -186,13 +186,21 @@ class Validator:
         chapters_dir = root / bundle.get("chapters_dir", "chapters")
         full_rel = bundle.get("full_text_path") or (root.relative_to(self.root).as_posix() + "/全本.txt")
         full_path = self.path(full_rel, "edited_full_text", "P1")
-        chapters = sorted(p for p in chapters_dir.glob("*.txt") if p.is_file()) if chapters_dir.is_dir() else []
+        actual_chapters = sorted(p for p in chapters_dir.glob("*.txt") if p.is_file()) if chapters_dir.is_dir() else []
+        chapter_order = bundle.get("chapter_order")
+        if isinstance(chapter_order, list) and all(isinstance(x, str) for x in chapter_order):
+            chapters = [chapters_dir / name for name in chapter_order]
+            order_ok = len(chapters) == len(actual_chapters) and all(p.is_file() for p in chapters) and {p.resolve() for p in chapters} == {p.resolve() for p in actual_chapters}
+        else:
+            chapters = actual_chapters
+            order_ok = True
         expected = bundle.get("expected_units")
-        count_ok = isinstance(expected, int) and expected > 0 and len(chapters) == expected and all(p.stat().st_size > 0 for p in chapters)
+        count_ok = isinstance(expected, int) and expected > 0 and len(chapters) == expected and all(p.is_file() and p.stat().st_size > 0 for p in chapters)
+        self.check("P1.EDITED_TEXT_CHAPTERS.ORDER", "passed" if order_ok else "failed", "章节顺序清单与实际章节文件一致" if order_ok else "chapter_order与实际章节文件不一致", "P1", chapters_dir.relative_to(self.root).as_posix() if chapters_dir.exists() else str(chapters_dir), anchor="N2D-P1-T07")
         self.check("P1.EDITED_TEXT_CHAPTERS.COVERAGE", "passed" if count_ok else "failed", f"编辑定本章节 {len(chapters)}/{expected} 回且均非空" if count_ok else f"编辑定本章节覆盖不完整或存在空文件：{len(chapters)}/{expected}", "P1", chapters_dir.relative_to(self.root).as_posix() if chapters_dir.exists() else str(chapters_dir), anchor="N2D-P1-T06")
         readme_text = readme.read_text(encoding="utf-8", errors="replace")
-        missing_index = [p.relative_to(self.root).as_posix() for p in chapters if p.relative_to(self.root).as_posix() not in readme_text]
-        full_indexed = full_rel in readme_text
+        missing_index = [p.relative_to(root).as_posix() for p in chapters if p.relative_to(root).as_posix() not in readme_text]
+        full_indexed = bool(full_path and (full_path.relative_to(root).as_posix() in readme_text or full_path.name in readme_text))
         self.check("P1.EDITED_TEXT.INDEXED", "passed" if not missing_index and full_indexed else "failed", "README列出全部分回TXT及合订本" if not missing_index and full_indexed else f"README索引缺失章节：{missing_index}；合订本已列出：{full_indexed}", "P1", bundle.get("path"), anchor="N2D-P1-T07")
         chapter_paths = {p.relative_to(self.root).as_posix() for p in chapters}
         chapter_records = {a.get("path") for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_chapter"}
