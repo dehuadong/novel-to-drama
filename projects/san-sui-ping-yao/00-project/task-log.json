@@ -55,7 +55,8 @@
       "status": "in_progress",
       "evidence": [
         "artifact:A-P1-SOURCE-REGISTER",
-        "artifact:A-P1-REPRINT-RESEARCH"
+        "artifact:A-P1-REPRINT-RESEARCH",
+        "artifact:A-P1-NA11015-FACSIMILE-RESEARCH"
       ]
     },
     {
@@ -67,7 +68,8 @@
         "artifact:A-P1-NA11015-OCR-03",
         "artifact:A-P1-NA11015-OCR-04",
         "artifact:A-P1-NA11015-INDEX",
-        "artifact:A-P1-CADAL-OCR-01"
+        "artifact:A-P1-CADAL-OCR-01",
+        "artifact:A-P1-NA11015-FACSIMILE-RESEARCH"
       ]
     },
     {
