@@ -120,6 +120,16 @@ class ProjectValidationTests(unittest.TestCase):
         report = Validator(self.root, "P1", "project", "entry").run()
         self.assertEqual(report.errors, 0, report.markdown())
 
+    def test_p4_story_dossier_requires_event_chain_sections(self):
+        p = self.root / "00-project/artifact-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        item = dict(data["artifacts"][0])
+        item.update({"artifact_id": "A-P4-001", "artifact_type": "story_dossier", "phase_anchor": "N2D-P4", "status": "ready_for_review"})
+        data["artifacts"] = [item]
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P4", "artifacts").run()
+        self.assertTrue(any(c.check_id == "P4.STORY_DOSSIER.SECTIONS" and c.status == "failed" for c in report.checks))
+
     def test_phase_entry_requires_registered_upstream_artifact(self):
         report = Validator(self.root, "P4", "project", "entry").run()
         self.assertTrue(any(c.check_id == "P4.INPUT.P3.story_index" and c.status == "failed" for c in report.checks))
