@@ -180,7 +180,8 @@
         "artifact:A-P1-CH37-40-CTEXT-COLLATION",
         "artifact:A-P1-CH03-15-COLLATION",
         "artifact:A-P1-CTEXT-COVERAGE-INDEX",
-        "artifact:A-P1-PREACCEPTANCE-AUDIT"
+        "artifact:A-P1-PREACCEPTANCE-AUDIT",
+        "artifact:A-P1-CH09-10-CADAL-COLLATION"
       ]
     },
     {
@@ -210,7 +211,8 @@
         "artifact:A-P1-CH04-05-COLLATION",
         "artifact:A-P1-CH06-07-COLLATION",
         "artifact:A-P1-EDITION-VERSION-NOTE",
-        "artifact:A-P1-CH09-12-COLLATION"
+        "artifact:A-P1-CH09-12-COLLATION",
+        "artifact:A-P1-CH09-10-CADAL-COLLATION"
       ]
     },
     {
