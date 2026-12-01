@@ -97,7 +97,9 @@
         "artifact:A-P1-SRC012-MIRROR-REVIEW",
         "artifact:A-P1-GHT-CH09-TRANSCRIPTION",
         "artifact:A-P1-CH09-10-CADAL-COLLATION"
-      ]
+      ],
+      "latest_progress": "U013第三册第4文件页第三轮数字见证对读发现整句级疑似误读、漏录风险，已将该页由五处疑字待核升级为整页逐栏重核；校勘记录v1.8、嘉会堂原叶转录稿v0.9.1、workflow-state均已更新。数字见证只作复核定位，不替代原叶。下一步需恢复高清原叶图像获取链路，再按右起栏序重新转录；未修改WUGUO来源正文或正式工作定本。",
+      "updated_at": "2026-12-01"
     },
     {
       "task_anchor": "N2D-P1-T04",
