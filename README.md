@@ -10,10 +10,10 @@
 
 | 技能 | 职责 | 工作锚点 |
 |---|---|---|
-| `ancient-text-to-drama` | 总控、阶段编排、锚点状态、成果验收与回退 | N2D-A0 ～ N2D-A6 |
-| `original-work-research` | 原著版本、文本、整体结构、人物、世界观研究 | N2D-A1 ～ N2D-A2 |
-| `story-mining` | 故事单元识别、故事边界、独立故事档案 | N2D-A3 ～ N2D-A4 |
-| `drama-adaptation-development` | 改编边界、人物影视化、戏剧结构和形式开发 | N2D-A5 ～ N2D-A6 |
+| `ancient-text-to-drama` | 总控、阶段编排、锚点状态、成果验收与回退 | N2D-P0 ～ N2D-P6 |
+| `original-work-research` | 原著版本、文本、整体结构、人物、世界观研究 | N2D-P1 ～ N2D-P2 |
+| `story-mining` | 故事单元识别、故事边界、独立故事档案 | N2D-P3 ～ N2D-P4 |
+| `drama-adaptation-development` | 改编边界、人物影视化、戏剧结构和形式开发 | N2D-P5 ～ N2D-P6 |
 
 ## 三类独立成果
 
@@ -29,30 +29,30 @@
 用户已选定作品
     |
     v
-N2D-A0 接手与范围确认
+N2D-P0 接手与范围确认
     |
     v
-N2D-A1 原文与版本基线
+N2D-P1 原文与版本基线
     |
     v
-N2D-A2 原著整体研究
+N2D-P2 原著整体研究
     |
     v
-N2D-A3 故事单元识别
+N2D-P3 故事单元识别
     |
     v
-N2D-A4 独立故事建档
+N2D-P4 独立故事建档
     |
     v
-N2D-A5 影视改编开发
+N2D-P5 影视改编开发
     |
     v
-N2D-A6 用户决策与后续剧本开发交接
+N2D-P6 用户决策与后续剧本开发交接
 ```
 
-阶段状态和迁移规则由总控技能的 `references/workflow-anchors.md` 定义。核心产物应使用稳定锚点注释，例如：
+阶段锚点（`N2D-P0` 至 `N2D-P6`）状态和迁移规则由总控技能的 `references/workflow-anchors.md` 定义。核心产物应使用稳定锚点注释，例如：
 
-`<!-- N2D-ANCHOR: N2D-A4 | artifact: 02-story-dossiers/S001-故事名.md | status: ready_for_review -->`
+`<!-- N2D-PNCHOR: N2D-P4 | artifact: 02-story-dossiers/S001-故事名.md | status: ready_for_review -->`
 
 每个项目在自己的工作目录中维护 `00-project/workflow-state.md`。不满足退出条件不得推进；上游资料变更时必须检查下游产物。
 
