@@ -60,7 +60,8 @@
         "artifact:A-P1-REPRINT-RESEARCH",
         "artifact:A-P1-NA11015-FACSIMILE-RESEARCH",
         "artifact:A-P1-VARIANT-REGISTER",
-        "artifact:A-P1-CHAPTER-MAP"
+        "artifact:A-P1-CHAPTER-MAP",
+        "artifact:A-P1-CH01-COLLATION"
       ]
     },
     {
@@ -132,7 +133,8 @@
         "artifact:A-P1-WUGUO-CH40",
         "artifact:A-P1-WUGUO-INDEX",
         "artifact:A-P1-VARIANT-REGISTER",
-        "artifact:A-P1-CHAPTER-MAP"
+        "artifact:A-P1-CHAPTER-MAP",
+        "artifact:A-P1-CH01-COLLATION"
       ]
     },
     {
