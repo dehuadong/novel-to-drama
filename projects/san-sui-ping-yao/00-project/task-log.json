@@ -77,11 +77,11 @@
       "status": "in_progress",
       "evidence": [
         "artifact:A-P1-SOURCE-REGISTER",
-        "file:00-project/project-manifest.json",
-        "file:00-project/artifact-manifest.json",
-        "file:00-project/source-manifest.json",
-        "file:00-project/task-log.json",
-        "file:00-project/workflow-state.md"
+        "00-project/project-manifest.json",
+        "00-project/artifact-manifest.json",
+        "00-project/source-manifest.json",
+        "00-project/task-log.json",
+        "00-project/workflow-state.md"
       ]
     }
   ]
