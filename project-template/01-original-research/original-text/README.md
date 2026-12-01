@@ -12,10 +12,15 @@
 original-text/
 ├── README.md
 ├── edition-a/
-│   ├── 卷一/
-│   │   ├── 第01回.txt
-│   │   └── 第02回.txt
-│   └── 卷二/
+│   ├── source-text/
+│   │   ├── 卷一/
+│   │   │   ├── 第01回.txt
+│   │   │   └── 第02回.txt
+│   │   └── 卷二/
+│   │       └── ...
+│   ├── normalized/
+│   │   └── ...
+│   └── modern-translation/
 │       └── ...
 └── edition-b/
     └── ...
@@ -27,22 +32,23 @@ P1 的 artifact-manifest.json 中登记一个 original_text_bundle，path 指向
 
 - coverage_status：complete 或 partial。
 - expected_units：所选工作底本目录/回目/篇目应有的正文单元数。
-- transcribed_units：实际交付的 TXT 文件数。
+- transcribed_units：实际交付的**来源转录层正文单元**数，不包括规范阅读文本或现代汉语译文。
 - missing_units：未取得或未完成的回目/篇目清单；complete 时为空数组。
 - coverage_approval：仅 partial 时填写，包含 approved_by、approved_at、scope，记录用户明确批准的限定研究范围；未获批准不得验收 P1。
 
-每份 TXT 另登记为 original_text_chapter，记录来源 ID、版本、章节定位和文件路径。TXT 文件保持原文，不添加阶段标记或研究说明；校订状态、OCR问题和定位信息写入本 README 或独立核验报告。
+来源转录层 TXT 登记为 original_text_chapter，记录来源 ID、版本、章节定位和文件路径。繁简转换、规范阅读文本、标点整理文本、现代汉语译文等派生 TXT 登记为 text_derivative，填写 derivative_kind、源文件路径/产物 ID和处理方法。所有 TXT 都列入本 README，但派生文本不重复计入 transcribed_units。来源转录层不得添加阶段标记或研究说明；校订状态、OCR问题和定位信息写入本 README 或独立核验报告。
 
 ## 文件清单
 
-| 版本 | 卷/回/篇 | TXT路径 | 来源ID | 文本状态 | 原文定位 | 备注 |
+| 版本 | 文本层 | 卷/回/篇 | TXT路径 | 来源ID/源文件 | 文本状态 | 原文定位 | 备注 |
 |---|---|---|---|---|---|---|
-| 待填写 | 待填写 | 待填写 | 待填写 | OCR待校/已校/整理本 | 待填写 | 待填写 |
+| 待填写 | 来源转录/规范阅读/现代译文 | 待填写 | 待填写 | 待填写 | OCR待校/已校/整理本/译文待审 | 待填写 | 待填写 |
 
 ## 覆盖与缺失说明
 
 - 预期正文单元数：
-- 实际 TXT 文件数：
+- 来源转录层实际正文单元数：
+- 派生文本 TXT 数（不计入正文覆盖）：
 - 已核实范围：
 - 缺失/缺叶范围：
 - OCR与校订状态：
