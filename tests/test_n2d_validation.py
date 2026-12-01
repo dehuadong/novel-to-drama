@@ -23,7 +23,7 @@ class ProjectValidationTests(unittest.TestCase):
         table += "".join(f"| N2D-P{i} | {('accepted' if i == 0 else 'pending')} | — | — |\n" for i in range(7))
         (self.root / "00-project/workflow-state.md").write_text(table, encoding="utf-8")
         phases = {f"P{i}": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"} for i in range(7)}
-        phases["P0"] = {"status": "accepted", "auto_validation_status": "passed", "content_review_status": "accepted", "reviewer": "author", "accepted_at": "2026-12-01"}
+        phases["P0"] = {"status": "accepted", "auto_validation_status": "passed", "content_review_status": "accepted", "review_conclusion": "通过", "reviewer": "author", "accepted_at": "2026-12-01"}
         write_json(self.root / "00-project/project-manifest.json", {
             "schema_version": "1.0.0", "project_id": "TEST-001", "work_title": "测试作品",
             "work_version": "unknown", "project_root": ".", "workflow_state": "00-project/workflow-state.md",
@@ -119,6 +119,22 @@ class ProjectValidationTests(unittest.TestCase):
     def test_entry_checkpoint_does_not_require_future_task_completion(self):
         report = Validator(self.root, "P1", "project", "entry").run()
         self.assertEqual(report.errors, 0, report.markdown())
+
+    def test_blocked_phase_requires_blocker_record(self):
+        p = self.root / "00-project/project-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["phases"]["P1"] = {"status": "blocked", "auto_validation_status": "not_run", "content_review_status": "not_started"}
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P1", "project", "entry").run()
+        self.assertTrue(any(c.check_id == "P1.BLOCKED.EVIDENCE" and c.status == "failed" for c in report.checks))
+
+    def test_waiver_requires_approval_record(self):
+        p = self.root / "00-project/project-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["phases"]["P1"] = {"status": "in_progress", "auto_validation_status": "waived", "content_review_status": "not_started"}
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P1", "project", "entry").run()
+        self.assertTrue(any(c.check_id == "P1.WAIVER.EVIDENCE" and c.status == "failed" for c in report.checks))
 
     def test_skills_validator_checks_frontmatter_and_links(self):
         with tempfile.TemporaryDirectory() as tmp:
