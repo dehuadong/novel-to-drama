@@ -150,6 +150,17 @@ class ProjectValidationTests(unittest.TestCase):
         report = Validator(self.root, "P1", "project", "entry").run()
         self.assertTrue(any(c.check_id == "P1.WAIVER.EVIDENCE" and c.status == "failed" for c in report.checks))
 
+    def test_skills_validator_detects_wrong_skill_name_and_missing_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            skill = root / ".agents/skills/ancient-text-to-drama"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text("---\nname: wrong-name\ndescription: demo skill\n---\n", encoding="utf-8")
+            report = validate_skills(root)
+            failed = {c.check_id for c in report.checks if c.status == "failed"}
+            self.assertIn("SKILLS.NAME.MATCH", failed)
+            self.assertIn("SKILLS.PHASE_ENTRY", failed)
+
     def test_skills_validator_checks_frontmatter_and_links(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
