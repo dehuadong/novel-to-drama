@@ -2211,7 +2211,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.0"
+          "version": "0.1.1"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2229,7 +2229,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.0"
+          "version": "0.1.1"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2247,7 +2247,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.0"
+          "version": "0.1.1"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2266,7 +2266,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.0"
+          "version": "0.1.1"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2285,7 +2285,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.0"
+          "version": "0.1.1"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2307,7 +2307,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.0"
+          "version": "0.1.1"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2348,7 +2348,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.0"
+          "version": "0.1.1"
         }
       ],
       "updated_at": "2026-12-01"
