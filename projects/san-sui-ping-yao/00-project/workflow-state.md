@@ -1,6 +1,6 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P0 | artifact: 00-project/workflow-state.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P0 | artifact: 00-project/workflow-state.md | status: ready_for_review -->
 
 ## 项目
 - 作品：《三遂平妖传》/《新平妖传》
