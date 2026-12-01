@@ -334,7 +334,9 @@ class Validator:
             if self.checkpoint == "entry": self.validate_phase_inputs()
             if self.checkpoint == "delivery":
                 self.validate_tasks()
-                if self.phase == "P1":\n                    self.validate_original_text_bundle()\n                    self.validate_edited_text_bundle()
+                if self.phase == "P1":
+                    self.validate_original_text_bundle()
+                    self.validate_edited_text_bundle()
             if self.mode in {"all", "artifacts"}: self.validate_artifacts()
         return self.report
 
