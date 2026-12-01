@@ -2358,7 +2358,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第九、十回CADAL与数字文本校勘记录.md",
-      "version": "2.1",
+      "version": "2.2",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2372,7 +2372,7 @@
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-01"
+      "updated_at": "2026-12-02"
     },
     {
       "artifact_id": "A-P1-CH11-12-CADAL-COLLATION",
@@ -2572,20 +2572,20 @@
       "artifact_type": "source_transcription",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/digital-witnesses/guanghuitang/第三册第九回原叶转录稿.md",
-      "version": "0.11.7",
+      "version": "0.11.8",
       "status": "in_progress",
       "source_refs": [
         "SRC-012"
       ],
       "depends_on": [],
-      "updated_at": "2026-12-01"
+      "updated_at": "2026-12-02"
     },
     {
       "artifact_id": "A-P1-U013-WITNESS-ALIGNMENT",
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/U013嘉会堂原叶与CADAL、WUGUO逐句对齐表.md",
-      "version": "0.1.7",
+      "version": "0.1.8",
       "status": "in_progress",
       "source_refs": [
         "SRC-012",
@@ -2595,14 +2595,14 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-GHT-CH09-TRANSCRIPTION",
-          "version": "0.11.7"
+          "version": "0.11.8"
         },
         {
           "artifact_id": "A-P1-CH09-10-CADAL-COLLATION",
-          "version": "2.1"
+          "version": "2.2"
         }
       ],
-      "updated_at": "2026-12-01"
+      "updated_at": "2026-12-02"
     }
   ]
 }
