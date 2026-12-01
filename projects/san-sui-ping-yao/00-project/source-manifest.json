@@ -51,7 +51,7 @@
     {
       "source_id": "SRC-050",
       "name": "CText《新平妖传》第一回数字文本",
-      "version": "底本未明；已保存第一回及第四、五、八回全文阅读层；用于连续阅读和异文对读，不作嘉会堂source_transcription",
+      "version": "早期登记的CText第一回数字页面；现由SRC-056四十回目录/页面覆盖索引统一管理。与SRC-056属于同一平台数字文本体系的页面级/书目级登记，不是独立版本见证，不得与SRC-056重复计作一份独立证据",
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-01",
       "locator": "https://ctext.org/wiki.pl?chapter=336018&if=gb"
@@ -109,7 +109,7 @@
     {
       "source_id": "SRC-056",
       "name": "中国哲学书电子化计划《新平妖传》数字文本",
-      "version": "CText所列四十回《新平妖传》数字文本；作者、成书年代、底本身份未明确；已定位第1—14、16—40回页面，第15回仅见目录回目未定位正文；各回多为页面/搜索索引段落级参校，第23、37—40回另有关键读法交叉核验；仅作独立数字参校，不认定嘉会堂原刊转录",
+      "version": "CText所列四十回《新平妖传》数字文本；作者、成书年代、底本身份未明确；已定位第1—14、16—40回页面，第15回仅见目录回目未定位正文；各回多为页面/搜索索引段落级参校，第23、37—40回另有关键读法交叉核验；仅作独立数字参校，不认定嘉会堂原刊转录；SRC-050为同一CText文本体系早期第一回页面级登记，不构成独立见证",
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-01",
       "locator": "https://ctext.org/wiki.pl?if=gb&remap=gb&res=5114991",
