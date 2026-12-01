@@ -218,6 +218,12 @@ class Validator:
         if require_ready:
             ready = bundle.get("status") in {"ready_for_review", "accepted"}
             self.check("P1.EDITED_TEXT.READY", "passed" if ready else "failed", "编辑定本已达到内容验收候选状态" if ready else f"编辑定本尚未达到验收候选状态：{bundle.get('status')!r}", "P1", bundle.get("artifact_id", "edited_text_bundle"), anchor="N2D-P1-T07")
+            if ready:
+                required_docs = ("版本说明.md", "校勘凡例.md", "校勘总表.md", "未决疑点清单.md", "逐回校读状态表.md", "定稿记录.md")
+                missing_docs = [name for name in required_docs if not (root / name).is_file()]
+                self.check("P1.EDITED_TEXT.APPARATUS_FILES", "passed" if not missing_docs else "failed",
+                           "正式定本说明、凡例、校勘记录、未决项、逐回状态和定稿记录齐备" if not missing_docs else f"正式定本缺少必要文档：{', '.join(missing_docs)}",
+                           "P1", root.relative_to(self.root).as_posix(), anchor="N2D-P1-T06")
             if bundle.get("status") == "accepted":
                 frozen_ok = bundle.get("frozen") is True and bool(bundle.get("frozen_at")) and bool(bundle.get("freeze_sha256"))
                 self.check("P1.EDITED_TEXT.FROZEN", "passed" if frozen_ok else "failed",
