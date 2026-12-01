@@ -5,7 +5,7 @@
 ## 来源
 
 - 日本国立公文书馆藏嘉会堂本第一册公开PDF。
-- PDF页锚：https://upload.wikimedia.org/wikipedia/commons/2/22/NAJDA-%E9%99%84002-0001_%E5%A2%A8%E6%86%A8%E6%96%8E%E6%89%B9%E7%82%B9%E5%8C%97%E5%AE%8B%E4%B8%89%E9%81%82%E5%B9%B3%E妖傳1.pdf#page=27
+- PDF页锚：https://upload.wikimedia.org/wikipedia/commons/2/22/NAJDA-%E9%99%84002-0001_%E5%A2%A8%E6%86%A8%E6%96%8E%E6%89%B9%E7%82%B9%E5%8C%97%E5%AE%8B%E4%B8%89%E9%81%82%E5%B9%B3%E5%A6%96%E4%BC%9D1.pdf#page=27
 - 本次读取：2026-12-01
 - 定位为PDF文件第27页，不是原书叶码。
 - 文本性质：搜索索引返回的双页OCR片段，非完整页面人工转录。
