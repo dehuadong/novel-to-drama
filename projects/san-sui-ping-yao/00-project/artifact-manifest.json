@@ -1064,10 +1064,7 @@
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
-        "SRC-033",
-        "SRC-036",
-        "SRC-037",
-        "SRC-038",
+        "SRC-012",
         "SRC-043"
       ],
       "depends_on": [
@@ -1087,7 +1084,7 @@
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
-        "SRC-038"
+        "SRC-012"
       ],
       "depends_on": [
         {
