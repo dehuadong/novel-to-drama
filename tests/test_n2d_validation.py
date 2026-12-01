@@ -74,6 +74,14 @@ class ProjectValidationTests(unittest.TestCase):
         report = Validator(self.root, "P0", "artifacts").run()
         self.assertTrue(any(c.check_id == "PATH.OUTSIDE_ROOT" for c in report.checks))
 
+    def test_artifact_marker_status_must_match_manifest(self):
+        p = self.root / "00-project/artifact-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["artifacts"][0]["status"] = "ready_for_review"
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P0", "artifacts").run()
+        self.assertTrue(any(c.check_id == "P0.ARTIFACT.MARKER" and c.status == "failed" for c in report.checks))
+
     def test_unregistered_source_reference_rejected(self):
         p = self.root / "00-project/artifact-manifest.json"
         data = json.loads(p.read_text(encoding="utf-8"))
