@@ -254,7 +254,8 @@
         "artifact:A-P1-APPROVED-TEXT-EDITS",
         "artifact:A-P1-U013-WITNESS-ALIGNMENT",
         "artifact:A-P1-GHT-CH09-TRANSCRIPTION"
-      ]
+      ],
+      "latest_progress": "已将U013对齐表更新至0.1.3：直接读取CADAL第九回网页OCR第13—15行，与嘉会堂第三册PDF第2—5文件页原叶工作转录逐段对齐，新增10组定位项，区分原叶已核字、OCR疑误、成组词句异读及回棚坐定整句的正文覆盖差异。第2页“未必知/未知”仍未定；第2页印刷叶码未辨，第3—5页已定位为叶二至叶四。未修改WUGUO来源正文或候选编辑正文，未作U013正式底本裁定。"
     },
     {
       "task_anchor": "N2D-P1-T07",
