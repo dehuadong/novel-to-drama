@@ -161,6 +161,10 @@ Python 不负责判断以下事项的实质正确性：
 
 P1 的原著正文不是单纯的链接或研究笔记，而是可被后续阶段直接读取的项目内文本文件。
 
+- `edited_text_bundle`：P1正式编辑工作定本总索引，path指向该版本README.md；必须登记 `edition_id`、`version`、`base_source_refs`、`expected_units`、`chapters_dir`、`chapter_order`、`full_text_path`。状态在校读期间为in_progress，完成校勘及自动核验后可为ready_for_review，用户验收后为accepted/frozen。
+- `edited_text_chapter`：编辑工作定本的逐回/逐篇TXT，每个单元独立登记，路径必须与README及chapter_order一致。
+- `edited_text_full_text`：由分回文件按chapter_order顺序拼接的全本合订TXT；自动核验必须逐字比对合订本与分回文件拼接结果。
+- `edited_text_bundle`与其分回/合订产物必须与来源转录层分开存放；不得将OCR片段、来源元数据或多个版本拼接后冒充编辑定本。
 - `original_text_bundle`：一个总文本包索引产物，path 指向总 README.md；可在索引中收录多个彼此隔离的版本目录。除通用产物字段外，必须登记 `coverage_status`（`complete` 或 `partial`）、`expected_units`、`transcribed_units`、`missing_units`。覆盖数量只统计来源转录层的正文单元，不得把规范阅读文本或现代译文重复计数。complete 要求预期数等于实际数且缺失清单为空；partial 要求实际数小于预期数、列出缺失单元，并提供 coverage_approval（approved_by、approved_at、scope）；未经用户批准不得以部分覆盖通过 P1。
 - `original_text_chapter`：每个来源转录层正文 TXT 各登记一条，path 指向实际 TXT 文件，source_refs 至少包含一个来源 ID，depends_on 可记录其所依据的版本/来源档案。数字文本可以作为来源转录层，不强制要求先取得影印文件。
 - `text_derivative`：规范阅读文本、繁简转换文本、现代标点文本和现代汉语译文等派生 TXT 各登记一条；必须注明 `derivative_kind`、源正文路径/产物 ID及处理方法，不计入正文回目覆盖数。
