@@ -221,6 +221,28 @@
       ],
       "depends_on": [],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-FACSIMILE-RESEARCH",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/现代影印本与NA11015来源对应线索.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-007",
+        "SRC-012",
+        "SRC-043",
+        "SRC-052",
+        "SRC-055"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-SOURCE-REGISTER",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-01"
     }
   ]
 }
