@@ -27,7 +27,7 @@
         "checkpoint": "candidate",
         "result": "passed",
         "checked_at": "2026-12-01",
-        "evidence": "GitHub Actions run 46618280562：P1 candidate checkpoint；693项检查全部通过，包含40/40分回文件、索引、manifest和合订本一致性。未执行P1 delivery checkpoint，未完成内容审查/用户验收。"
+        "evidence": "GitHub Actions run 46618899709：unit tests、skill validation、P0 delivery、P1 entry与P1 candidate检查全部通过；P1 candidate artifact检查693项全部通过。未执行P1 delivery checkpoint，未完成逐字校勘、内容审查或用户验收。"
       },
       "review_conclusion": "P1已交付WUGUO四十回主工作文本和版本比较基线，并生成编辑工作本候选稿V0.1.0；候选稿尚未完成逐字校勘、内容审查和用户验收，不能冻结或开放P2。"
     },
