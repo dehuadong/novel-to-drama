@@ -82,7 +82,7 @@
 
 ## P1候选编辑文本自动核验结果（2026-12-01）
 
-- GitHub Actions run `46618280562` 成功；P1 candidate checkpoint的693项检查全部通过（0错误、0警告）。
+- GitHub Actions run `46618899709` 成功；P1 candidate checkpoint的693项检查全部通过（0错误、0警告）。
 - 检查确认40回分回文件全部存在且非空，章节顺序清单、README索引、artifact manifest登记一致；`全本.txt`与按回次拼接的分回TXT逐字一致。
 - 本次通过的是候选编辑文本的结构与一致性检查，不是逐字校勘、内容审查或P1 delivery验收。候选本仍为 `0.1.0 / in_progress`，P1不变为accepted，P2不开放。
 - 详见 `01-original-research/P1编辑工作本候选稿构建报告.md`。
