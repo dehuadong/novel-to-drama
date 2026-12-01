@@ -27,10 +27,10 @@
         "checkpoint": "candidate_and_artifacts",
         "result": "passed",
         "checked_at": "2026-12-01",
-        "head_sha": "dd0d3410d9b76da436a8c50ad6b055fa4b31ea14",
+        "head_sha": "be22075c43ece8f6ae71e7e4ed3a1b2c04e0d0d0",
         "run_ids": [
-          "46632422421",
-          "46632432482"
+          "46632941167",
+          "46632947755"
         ],
         "evidence": "最新push与pull_request两组GitHub Actions均通过：Python单元测试、技能包结构核验、P0/P1项目状态及产物核验、WUGUO来源一致性核验、疑似异常字符扫描全部成功。该自动核验不代表逐字校勘、原叶核读、内容审查、用户验收或正式定本冻结通过。"
       },
