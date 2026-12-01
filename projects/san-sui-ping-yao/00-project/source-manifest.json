@@ -51,7 +51,7 @@
     {
       "source_id": "SRC-050",
       "name": "CText《新平妖传》第一回数字文本",
-      "version": "底本未明；已取得第一回全文数字页面及第四回全文（页面分段1—21），用于连续阅读层和读法对读；不作为嘉会堂source_transcription",
+      "version": "底本未明；已保存第一回全文及第四、五回全文阅读层；用于连续阅读和异文对读，不作嘉会堂source_transcription",
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-01",
       "locator": "https://ctext.org/wiki.pl?chapter=336018&if=gb"
@@ -87,6 +87,14 @@
       "source_type": "catalog_cross_reference",
       "checked_at": "2026-12-01",
       "locator": "projects/san-sui-ping-yao/01-original-research/清代翻刻本追索线索.md"
+    },
+    {
+      "source_id": "SRC-032",
+      "name": "古文岛《三遂平妖传》数字文本",
+      "version": "底本未披露；已保存第一回及第六回全文阅读层，持续按回次扩展；不作嘉会堂source_transcription",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-01",
+      "locator": "https://www.gushiwen.cn/guwen/bookv_fff2c0dac431.aspx"
     }
   ]
 }
