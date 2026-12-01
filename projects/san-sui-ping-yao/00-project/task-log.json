@@ -198,7 +198,10 @@
         "artifact:A-P1-NA11015-CH22-26-COLLATION",
         "artifact:A-P1-NA11015-CH24-OCR",
         "artifact:A-P1-NA11015-CH25-OCR",
-        "artifact:A-P1-NA11015-CH26-OCR"
+        "artifact:A-P1-NA11015-CH26-OCR",
+        "artifact:A-P1-OPEN-QUESTIONS",
+        "artifact:A-P1-COLLATION-MASTER",
+        "artifact:A-P1-PROOFREAD-STATUS"
       ]
     },
     {
@@ -237,7 +240,8 @@
         "artifact:A-P1-CADAL-CH22-26-COVERAGE",
         "artifact:A-P1-NA11015-CH24-OCR",
         "artifact:A-P1-NA11015-CH25-OCR",
-        "artifact:A-P1-NA11015-CH26-OCR"
+        "artifact:A-P1-NA11015-CH26-OCR",
+        "artifact:A-P1-NA11015-CH22-26-COLLATION"
       ]
     },
     {
