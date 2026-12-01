@@ -1,3 +1,5 @@
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/digital-witnesses/wuguo/README.md | status: in_progress -->
+
 # WUGUO《三遂平妖传》四十回连续阅读文本包
 
 ## 来源与使用边界
