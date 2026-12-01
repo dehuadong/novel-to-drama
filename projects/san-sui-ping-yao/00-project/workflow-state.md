@@ -667,14 +667,14 @@
 
 
 
-## 项目阶段核验记录（2026-12-01，GitHub Actions run #385）
+## 项目阶段核验记录（2026-12-01，GitHub Actions run #398）
 
-- 已验证提交：987dea2fd792f7e93cfeaea9ed7ba08e9876db5d。
+- 已验证提交：b62b240c5f066ea9c6960fea329c0070a3bc238b。
 - 技能包验证：21 checks，0 errors。
 - P0 delivery：29 checks，0 errors，0 warnings。
-- P0 artifact integrity：66 checks，0 errors，0 warnings。
+- P0 artifact integrity：67 checks，0 errors，0 warnings。
 - P1 entry：26 checks，0 errors，0 warnings。
-- P1 artifact integrity：129 checks，0 errors，0 warnings。
+- P1 artifact integrity：134 checks，0 errors，0 warnings。
 - 本轮**没有运行P1 delivery验收**：四十回嘉会堂本连续source_transcription正文包仍未完成，因此不能把P1标为accepted，也不能开放P2。
 - 项目验证已接入GitHub Actions：项目manifest存在时，自动运行P0 delivery、P0 artifacts、P1 entry、P1 artifacts四项检查。
 - P0项目范围按用户已明确确认的四十回本/嘉会堂本主底本边界登记为accepted；P1保持in_progress；P2—P6保持pending。
