@@ -250,10 +250,11 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/NA11015全书OCR获取索引.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-052",
+        "SRC-007",
         "SRC-055"
       ],
       "depends_on": [
@@ -2455,13 +2456,48 @@
       "artifact_type": "chapter_collation",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第二十二至二十六回CADAL页面覆盖与异文初查.md",
-      "version": "1.3",
+      "version": "1.4",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
+        "SRC-052",
         "SRC-054"
       ],
       "depends_on": [],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-CH24-26-EXTRACT",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/shidian-ocr/第二十四至二十六回关键段OCR摘录.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-CH22-26-COLLATION",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/第二十二至二十六回NA11015参校补记.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045",
+        "SRC-052",
+        "SRC-054",
+        "SRC-007"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-NA11015-BOOK-INDEX",
+          "version": "1.1"
+        }
+      ],
       "updated_at": "2026-12-01"
     }
   ]
