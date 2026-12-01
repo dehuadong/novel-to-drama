@@ -695,3 +695,14 @@
 - 已保存NA11015第二回页面首段OCR：digital-witnesses/shidian-ocr/第二回首段OCR.txt，页面回目“修文院斗主断狱／白云洞猿神布雾”。
 - 页面正文覆盖玉帝命雷部擒袁公、修文院审讯及袁公陈述盗册经过，末句停在“只为看孙”；页面有Next链接，后续页未取得，因此只标记为第二回首段，不宣称完整第二回。
 - 已将该文本登记为text_derivative，并更新NA11015全书OCR获取索引和P1-T04证据。
+
+
+
+## 正文获取方式调整及第三、四回连续文本进展（2026-12-01）
+
+- 根据用户明确要求，不再把影像文件、原藏本题名页或物理影印版本身份核验作为正文获取前置条件。当前优先任务是取得四十回可连续阅读的数字文本工作底本。
+- 已通过NA11015“Next”分页链实际取得第三回连续四页：页面ID依次为1ko0enwfx3pcz、1ld8kphzh8vua、1ld8kphzh98he、1ld8kphzhaaeq；其后一个空/短OCR页1ld8kphzhan1u，再进入第四回。第三回最后正文页含“且听下回分解”，下一回页面明确显示第四回回目，第三回分页边界已确认。
+- 第三回OCR已保存为digital-witnesses/shidian-ocr/第三回连续分页OCR.txt。原样保留OCR污染，不校字、不补写。
+- 已取得并保存第四回首段：digital-witnesses/shidian-ocr/第四回首段OCR.txt。其Next页ID为1ld8kpirfl9uu，当前网页缓存未命中，后续改走检索索引和其他数字文本补取，不等待影像。
+- 更新NA11015全书OCR获取索引、artifact-manifest、task-log。
+- 目前已保存：第一回四段、第二回首段、第三回连续分页、第四回首段。第四回及第二回尚不完整，P1仍in_progress；P2—P6保持pending。
