@@ -184,7 +184,8 @@
         "artifact:A-P1-PREACCEPTANCE-AUDIT",
         "artifact:A-P1-CH09-10-CADAL-COLLATION",
         "artifact:A-P1-CH11-12-CADAL-COLLATION",
-        "artifact:A-P1-CADAL-IDENTITY-CHECK"
+        "artifact:A-P1-CADAL-IDENTITY-CHECK",
+        "artifact:A-P1-CADAL-CH13-16-COVERAGE"
       ]
     },
     {
@@ -216,7 +217,8 @@
         "artifact:A-P1-EDITION-VERSION-NOTE",
         "artifact:A-P1-CH09-12-COLLATION",
         "artifact:A-P1-CH09-10-CADAL-COLLATION",
-        "artifact:A-P1-CH11-12-CADAL-COLLATION"
+        "artifact:A-P1-CH11-12-CADAL-COLLATION",
+        "artifact:A-P1-CADAL-CH13-16-COVERAGE"
       ]
     },
     {
