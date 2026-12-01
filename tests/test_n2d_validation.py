@@ -427,9 +427,9 @@ class ProjectValidationTests(unittest.TestCase):
             skill = root / ".agents/skills/original-work-research"
             skill.mkdir(parents=True)
             (skill / "SKILL.md").write_text(
-                "---\\nname: original-work-research\\ndescription: demo\\n---\\n"
-                "### N2D-P1-T06：校勘\\n"
-                "T07 depends on N2D-P1-T06 and routes to N2D-P1-T07.\\n",
+                "---\nname: original-work-research\ndescription: demo\n---\n"
+                "### N2D-P1-T06：校勘\n"
+                "T07 depends on N2D-P1-T06 and routes to N2D-P1-T07.\n",
                 encoding="utf-8")
             report = validate_skills(root)
             duplicate_checks = [c for c in report.checks if c.check_id == "SKILLS.TASK_ANCHOR.UNIQUE"]
