@@ -149,7 +149,9 @@ class Validator:
         expected, transcribed, missing_units = bundle.get("expected_units"), bundle.get("transcribed_units"), bundle.get("missing_units")
         coverage_ok = coverage in {"complete", "partial"} and isinstance(expected, int) and isinstance(transcribed, int) and expected > 0 and transcribed == len(txt_files) and expected >= transcribed and isinstance(missing_units, list)
         if coverage_ok and coverage == "complete": coverage_ok = expected == transcribed and len(missing_units) == 0
-        elif coverage_ok and coverage == "partial": coverage_ok = expected > transcribed and len(missing_units) > 0
+        elif coverage_ok and coverage == "partial":
+            approval = bundle.get("coverage_approval")
+            coverage_ok = expected > transcribed and len(missing_units) > 0 and isinstance(approval, dict) and bool(approval.get("approved_by")) and bool(approval.get("approved_at")) and bool(approval.get("scope"))
         self.check("P1.ORIGINAL_TEXT_COVERAGE", "passed" if coverage_ok else "failed", "正文覆盖状态及预期/实际单元数记录完整" if coverage_ok else "正文包必须记录 coverage_status、expected_units、transcribed_units、missing_units；complete 必须数量相等且无缺项，partial 必须列出缺项", "P1", "original_text_bundle", anchor="N2D-P1-T05")
         has_register = any(isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "source_register" and a.get("status") in {"ready_for_review", "accepted"} for a in entries)
         if not has_register:
