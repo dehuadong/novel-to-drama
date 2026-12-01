@@ -200,8 +200,8 @@ class Validator:
             path = self.path(a.get("path"), f"artifact:{aid}", p)
             if path and path.suffix.lower() in {".md", ".txt"}:
                 text = path.read_text(encoding="utf-8", errors="replace")
-                m = re.search(r"<!--\s*N2D-PHASE:\s*N2D-P\d\s*\|\s*artifact:\s*([^|]+)\|\s*status:\s*([^ ]+)\s*-->", text)
-                ok = bool(m and m.group(1).strip() == a.get("path"))
+                m = re.search(r"<!--\s*N2D-PHASE:\s*(N2D-P\d)\s*\|\s*artifact:\s*([^|]+)\|\s*status:\s*([^ ]+)\s*-->", text)
+                ok = bool(m and m.group(1) == a.get("phase_anchor") and m.group(2).strip() == a.get("path") and m.group(3) == a.get("status"))
                 self.check(f"{p}.ARTIFACT.MARKER", "passed" if ok else "failed", "产物阶段标记与登记路径一致" if ok else "缺少阶段标记或标记路径不一致", p, aid, a.get("path"), f"N2D-{p}")
                 if p == "P4":
                     required_sections = ("起因", "人物行动", "冲突升级", "转折", "高潮", "结局")
