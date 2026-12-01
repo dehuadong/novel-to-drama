@@ -2192,6 +2192,24 @@
       ],
       "depends_on": [],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-EDITED-TEXT-BUILD-REPORT",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/P1编辑工作本候选稿构建报告.md",
+      "version": "0.1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.0"
+        }
+      ],
+      "updated_at": "2026-12-01"
     }
   ]
 }
