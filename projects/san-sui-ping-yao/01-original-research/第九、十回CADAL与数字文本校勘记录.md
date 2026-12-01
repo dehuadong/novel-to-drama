@@ -167,11 +167,8 @@ U013-A的“嘉会堂本是否有此段、属于哪一回”已解决：原叶�
 | 5 | 继续写逃回草棚、懊恼未得天书、决定再等一年；随后出现“整整月的四处去闲游募化”，转入永州石燕山、浯溪 | 直接确认U013段落终点与永州故事衔接 |
 
 图像入口：
-- [第三册Commons文件页（封面及89页PDF）](https://commons.wikimedia.org/wiki/File:NAJDA-附002-0001_墨憨斎批点北宋三遂平妖伝3.pdf)
-- [第三册PDF第2文件页：第九回起页](https://commons.wikimedia.org/w/index.php?page=2&title=File%3ANAJDA-%E9%99%84002-0001_%E5%A2%A8%E6%86%A8%E6%96%8E%E6%89%B9%E7%82%B9%E5%8C%97%E5%AE%8B%E4%B8%89%E9%81%82%E5%B9%B3%E妖伝3.pdf)
-- [第三册PDF第3文件页](https://commons.wikimedia.org/w/index.php?page=3&title=File%3ANAJDA-%E9%99%84002-0001_%E5%A2%A8%E憨斎批点北宋三遂平妖伝3.pdf)
-- [第三册PDF第4文件页](https://commons.wikimedia.org/w/index.php?page=4&title=File%3ANAJDA-%E9%99%84002-0001_%E5%A2%A8憨斎批点北宋三遂平妖伝3.pdf)
-- [第三册PDF第5文件页（1920px图像）](https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/NAJDA-%E9%99%84002-0001_%E5%A2%A8%E憨斎批点北宋三遂平妖伝3.pdf/page5-1920px-NAJDA-%E9%99%84002-0001_%E5%A2%A8憨斎批点北宋三遂平妖伝3.pdf.jpg)
+- [嘉会堂本第三册PDF文件页（89页，可用页面导航查看PDF第1—5页）](https://commons.wikimedia.org/wiki/File:NAJDA-附002-0001_墨憨斎批点北宋三遂平妖伝3.pdf)
+- [嘉会堂本八册公开镜像分类页](https://commons.wikimedia.org/wiki/Category:墨憨齋批點北宋三遂平妖傳)
 
 ### 证据结论及限制
 
