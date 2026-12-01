@@ -115,8 +115,9 @@ class Validator:
             if self.phase != phase or self.checkpoint != "entry": continue
             for upstream, artifact_type in required:
                 matches = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == f"N2D-{upstream}" and a.get("artifact_type") == artifact_type and a.get("status") == "accepted"]
-                self.check(f"{phase}.INPUT.{upstream}.{artifact_type}", "passed" if matches else "failed",
-                           f"找到已验收输入产物 {artifact_type}" if matches else f"缺少已验收的 {upstream} 输入产物：{artifact_type}",
+                existing = [a for a in matches if self.path(a.get("path"), f"phase-input:{a.get('artifact_id', artifact_type)}", phase)]
+                self.check(f"{phase}.INPUT.{upstream}.{artifact_type}", "passed" if existing else "failed",
+                           f"找到已验收且文件存在的输入产物 {artifact_type}" if existing else f"缺少已验收或文件缺失的 {upstream} 输入产物：{artifact_type}",
                            phase, f"{upstream}/{artifact_type}", anchor=f"N2D-{upstream}")
 
     def validate_phases(self):
@@ -217,8 +218,10 @@ class Validator:
             for dep in deps:
                 did = dep.get("artifact_id") if isinstance(dep, dict) else dep
                 if did not in index: self.check(f"{p}.DEPENDENCY", "failed", f"依赖产物不存在：{did}", p, aid)
-                elif isinstance(dep, dict) and dep.get("version") and index[did].get("version") != dep["version"]: self.check(f"{p}.DEPENDENCY.VERSION", "failed", f"依赖 {did} 版本不匹配", p, aid)
-                elif p == "P5" and str(index[did].get("phase_anchor", "")).endswith("P4") and index[did].get("status") != "accepted": self.check("P5.P4.ACCEPTED_GATE", "failed", f"P5 依赖未验收的 P4 产物：{did}", p, aid, anchor="N2D-P4")
+                else:
+                    self.path(index[did].get("path"), f"dependency:{did}", p)
+                    if isinstance(dep, dict) and dep.get("version") and index[did].get("version") != dep["version"]: self.check(f"{p}.DEPENDENCY.VERSION", "failed", f"依赖 {did} 版本不匹配", p, aid)
+                    if p == "P5" and str(index[did].get("phase_anchor", "")).endswith("P4") and index[did].get("status") != "accepted": self.check("P5.P4.ACCEPTED_GATE", "failed", f"P5 依赖未验收的 P4 产物：{did}", p, aid, anchor="N2D-P4")
         for r in self.tasks.get("tasks", []) if isinstance(self.tasks.get("tasks", []), list) else []:
             if not isinstance(r, dict): continue
             refs = r.get("evidence", []) or []
