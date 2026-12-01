@@ -179,6 +179,85 @@ class ProjectValidationTests(unittest.TestCase):
             report = validate_skills(root)
             self.assertEqual(report.errors, 0, report.markdown())
 
+    def test_p1_original_text_bundle_requires_real_indexed_txt(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            text_dir = root / "01-original-research/original-text/edition-a"
+            text_dir.mkdir(parents=True)
+            txt = text_dir / "chapter-01.txt"
+            txt.write_text("第一回 正文内容", encoding="utf-8")
+            readme = text_dir / "README.md"
+            rel = txt.relative_to(root).as_posix()
+            readme.write_text(f"# 原著正文索引\\n\\n{rel}\\n", encoding="utf-8")
+            v = Validator(root, "P1", "all")
+            v.artifacts = {"artifacts": [
+                {"artifact_id": "A-P1-TEXT", "artifact_type": "original_text_bundle", "phase_anchor": "N2D-P1",
+                 "path": readme.relative_to(root).as_posix(), "status": "ready_for_review",
+                 "coverage_status": "partial", "expected_units": 2, "transcribed_units": 1,
+                 "missing_units": ["第02回"]},
+                {"artifact_id": "A-P1-CH01", "artifact_type": "original_text_chapter", "phase_anchor": "N2D-P1",
+                 "path": rel, "status": "ready_for_review"},
+                {"artifact_id": "A-P1-SOURCES", "artifact_type": "source_register", "phase_anchor": "N2D-P1",
+                 "path": "source-register.md", "status": "ready_for_review"}
+            ]}
+            (root / "source-register.md").write_text("sources", encoding="utf-8")
+            v.validate_original_text_bundle()
+            failed = [x for x in v.report.checks if x.status == "failed"]
+            self.assertEqual([], failed, [x.message for x in failed])
+
+    def test_p1_original_text_bundle_rejects_empty_or_unindexed_text(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            text_dir = root / "original-text"
+            text_dir.mkdir()
+            txt = text_dir / "chapter-01.txt"
+            txt.write_text("", encoding="utf-8")
+            readme = text_dir / "README.md"
+            readme.write_text("# Index\\n", encoding="utf-8")
+            v = Validator(root, "P1", "all")
+            v.artifacts = {"artifacts": [
+                {"artifact_id": "A-BUNDLE", "artifact_type": "original_text_bundle", "phase_anchor": "N2D-P1",
+                 "path": "original-text/README.md", "status": "ready_for_review",
+                 "coverage_status": "partial", "expected_units": 2, "transcribed_units": 1,
+                 "missing_units": ["第02回"]},
+                {"artifact_id": "A-CH01", "artifact_type": "original_text_chapter", "phase_anchor": "N2D-P1",
+                 "path": "original-text/chapter-01.txt", "status": "ready_for_review"},
+                {"artifact_id": "A-SRC", "artifact_type": "source_register", "phase_anchor": "N2D-P1",
+                 "path": "source-register.md", "status": "ready_for_review"}
+            ]}
+            (root / "source-register.md").write_text("sources", encoding="utf-8")
+            v.validate_original_text_bundle()
+            failed = {x.check_id for x in v.report.checks if x.status == "failed"}
+            self.assertIn("P1.ORIGINAL_TEXT_FILES.NONEMPTY", failed)
+            self.assertIn("P1.ORIGINAL_TEXT_FILES.INDEXED", failed)
+
+    def test_p2_entry_requires_p1_original_text_bundle(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "00-project").mkdir()
+            (root / "00-project/workflow-state.md").write_text(
+                "| Phase | 状态 |\\n|---|---|\\n| N2D-P1 | accepted |\\n| N2D-P2 | pending |\\n", encoding="utf-8")
+            (root / "00-project/project-manifest.json").write_text(json.dumps({
+                "schema_version": "1.0.0", "project_id": "TEST-P2", "work_title": "测试",
+                "work_version": "v1", "project_root": ".", "workflow_state": "00-project/workflow-state.md",
+                "artifact_manifest": "00-project/artifact-manifest.json", "source_manifest": "00-project/source-manifest.json",
+                "task_log": "00-project/task-log.json", "created_at": "2026-12-01", "updated_at": "2026-12-01",
+                "phases": {
+                    "P1": {"status": "accepted", "auto_validation_status": "passed", "content_review_status": "accepted",
+                           "review_conclusion": "正文包已验收", "reviewer": "author", "accepted_at": "2026-12-01"},
+                    "P2": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"}
+                }
+            }), encoding="utf-8")
+            (root / "00-project/artifact-manifest.json").write_text(json.dumps({"artifacts": [
+                {"artifact_id": "A-SOURCE", "artifact_type": "source_register", "phase_anchor": "N2D-P1",
+                 "path": "source-register.md", "status": "accepted"},
+            ]}), encoding="utf-8")
+            (root / "00-project/source-manifest.json").write_text(json.dumps({"sources": []}), encoding="utf-8")
+            (root / "00-project/task-log.json").write_text(json.dumps({"tasks": []}), encoding="utf-8")
+            (root / "source-register.md").write_text("sources", encoding="utf-8")
+            report = Validator(root, "P2", "project", "entry").run()
+            self.assertTrue(any(x.check_id == "P2.INPUT.P1.original_text_bundle" and x.status == "failed" for x in report.checks))
+
 
 if __name__ == "__main__":
     unittest.main()
