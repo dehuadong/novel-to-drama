@@ -76,7 +76,7 @@
     {
       "source_id": "SRC-054",
       "name": "CADAL02000633《新平妖传》数字影像OCR候选",
-      "version": "识典古籍网页目录/题署显示“天许斋批点北宋三遂平妖传”，但题名不能确认扫描载体身份；NII BB12918366显示嘉会堂本的引首题名亦为“天许斋批点北宋三遂平妖传”。与NII BB12861768所著录内阁文库浅草文库本私家复制品、历史天许斋原刊或嘉会堂本的具体对应关系均未证。已定位第一、九、十、十一、十二回OCR页面；网页OCR文字层尚未逐字核看对应原叶图像。不得据此称为已确认天许斋原刊或嘉会堂原刊转录。 新增定位第十三、十四、十六回OCR页面；第十五回尚未定位。",
+      "version": "识典古籍网页目录/题署显示“天许斋批点北宋三遂平妖传”，但题名不能确认扫描载体身份；NII BB12918366显示嘉会堂本的引首题名亦为“天许斋批点北宋三遂平妖传”。与NII BB12861768所著录内阁文库浅草文库本私家复制品、历史天许斋原刊或嘉会堂本的具体对应关系均未证。已定位第一、九、十、十一、十二回OCR页面；网页OCR文字层尚未逐字核看对应原叶图像。不得据此称为已确认天许斋原刊或嘉会堂原刊转录。 新增定位第十三至十六回OCR页面；第十五回页面已于2026-12-01补定位。",
       "source_type": "unidentified_scan_ocr",
       "checked_at": "2026-12-01",
       "locator": "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtnyatni2n",
@@ -87,7 +87,8 @@
         "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtoq3acisr",
         "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtos1re88a",
         "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtotwu62in",
-        "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtowelk4dn"
+        "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtowelk4dn",
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtoueyhxxi"
       ]
     },
     {
