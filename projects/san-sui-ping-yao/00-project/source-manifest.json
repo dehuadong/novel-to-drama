@@ -167,6 +167,21 @@
         "https://www.digital.archives.go.jp/file/1083263",
         "https://www.digital.archives.go.jp/img/1083263"
       ]
+    },
+    {
+      "source_id": "SRC-058",
+      "name": "东京大学东洋文化研究所汉籍微缩胶片目录中的《墨憨斎批点北宋三遂平妖伝》记录",
+      "version": "目录列Xhd-1966-0003与Xhd-1966-0012两条同名微缩胶片记录；未标明所摄原件、版本、册次范围或可访问影像，尚不能确认与国立公文书馆附002-0001嘉会堂本的关系",
+      "source_type": "bibliographic_catalog_records",
+      "checked_at": "2026-12-02",
+      "locator": "https://www.ioc.u-tokyo.ac.jp/~library/microfilm/Xhd_kanseki.html",
+      "additional_locators": [
+        "https://www.digital.archives.go.jp/file/1083263",
+        "https://www.digital.archives.go.jp/img/1083263",
+        "https://ci.nii.ac.jp/ncid/BB16511622",
+        "https://ci.nii.ac.jp/ncid/BB12918366"
+      ],
+      "role": "catalog_lead_only"
     }
   ]
 }
