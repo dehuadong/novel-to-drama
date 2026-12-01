@@ -457,6 +457,84 @@
       ],
       "depends_on": [],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-WUGUO-CH05",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/wuguo/第五回全文WUGUO.txt",
+      "version": "1.0",
+      "status": "captured_candidate",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-WUGUO-CH06",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/wuguo/第六回全文WUGUO.txt",
+      "version": "1.0",
+      "status": "captured_candidate",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-WUGUO-CH07",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/wuguo/第七回全文WUGUO.txt",
+      "version": "1.0",
+      "status": "captured_candidate",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-WUGUO-CH08",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/wuguo/第八回全文WUGUO.txt",
+      "version": "1.0",
+      "status": "captured_candidate",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-WUGUO-CH09",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/wuguo/第九回全文WUGUO.txt",
+      "version": "1.0",
+      "status": "captured_candidate",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-WUGUO-CH10",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/wuguo/第十回全文WUGUO.txt",
+      "version": "1.0",
+      "status": "captured_candidate",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
     }
   ]
 }
