@@ -76,13 +76,15 @@
     {
       "source_id": "SRC-054",
       "name": "CADAL02000633《新平妖传》数字影像OCR候选",
-      "version": "识典古籍书目题署“天许斋批点北宋三遂平妖传”；已定位第一、九、十回OCR页面。第九、十回为本轮新增页面；网页提供OCR文字层，尚未核看对应原叶图像，具体扫描载体身份及与历史天许斋本的对应关系仍待核。不得据此称为嘉会堂本或已完成原叶校读。",
+      "version": "识典古籍书目题署“天许斋批点北宋三遂平妖传”；已定位第一、九、十、十一、十二回OCR页面。第九至十二回为本轮新增页面；网页提供OCR文字层，尚未逐字核看对应原叶图像，具体扫描载体身份及与历史天许斋本的对应关系仍待核。不得据此称为嘉会堂本或已完成原叶校读。",
       "source_type": "Tianxuzhai_system_scan_ocr",
       "checked_at": "2026-12-01",
       "locator": "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtnyatni2n",
       "additional_locators": [
         "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtodhi4vu1",
-        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtofp7fay3"
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtofp7fay3",
+        "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtoi96anms",
+        "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtoq3acisr"
       ]
     },
     {
