@@ -1,6 +1,6 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P0 | artifact: 00-project/workflow-state.md | status: ready_for_review -->
+<!-- N2D-PHASE: N2D-P0 | artifact: 00-project/workflow-state.md | status: accepted -->
 
 ## 项目
 - 作品：《新平妖传》四十回本（冯梦龙增补改订系统）
@@ -13,7 +13,7 @@
 ## 阶段状态
 | 阶段 | 状态 | 输入 | 产物 | 验收/阻塞说明 |
 |---|---|---|---|---|
-| N2D-P0 | ready_for_review | 用户指定作品及范围 | project-brief.md | 范围明确 |
+| N2D-P0 | accepted | 用户指定作品及范围 | project-brief.md | 范围明确 |
 | N2D-P1 | in_progress | 嘉会堂本四十回主文本及版本核查 | 01-original-research/ | 已定位嘉会堂本原藏数字影像公开副本；需完成四十回目录核验、全文工作文本获取及抽样原叶校核 |
 | N2D-P2 | pending | P1文本基线 | 全书目录、整体情节、人物、关系、奇幻设定、历史背景 | 未启动 |
 | N2D-P3 | pending | P2档案与原文 | 故事索引、边界关联图 | 未启动 |
