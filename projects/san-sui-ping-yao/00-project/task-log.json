@@ -195,6 +195,22 @@
         "00-project/workflow-state.md",
         "artifact:A-P1-PREACCEPTANCE-AUDIT"
       ]
+    },
+    {
+      "task_anchor": "N2D-P1-T06",
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P1-EDITED-TEXT-BUNDLE",
+        "artifact:A-P1-COLLATION-MASTER",
+        "artifact:A-P1-OPEN-QUESTIONS",
+        "artifact:A-P1-PROOFREAD-STATUS",
+        "artifact:A-P1-EDITED-TEXT-BUILD-REPORT"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P1-T07",
+      "status": "not_started",
+      "evidence": []
     }
   ]
 }

@@ -24,3 +24,13 @@ jobs:
           python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P0 --checkpoint delivery
           python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P1 --checkpoint entry
           python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P1 --checkpoint entry
+          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P1 --checkpoint candidate
+          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P1 --checkpoint candidate
+
+      - name: Upload project validation reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: n2d-project-validation-reports
+          path: projects/san-sui-ping-yao/.n2d/reports
+          if-no-files-found: ignore

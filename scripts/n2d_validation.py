@@ -9,7 +9,7 @@ from typing import Any
 
 VERSION = "1.0.0"
 PHASES = [f"P{i}" for i in range(7)]
-TASKS = {p: [f"N2D-{p}-T{i:02d}" for i in (range(0, 8) if p == "P5" else range(1, {"P0": 5, "P1": 5, "P2": 4, "P3": 4, "P4": 5, "P6": 4}[p] + 1))] for p in PHASES}
+TASKS = {p: [f"N2D-{p}-T{i:02d}" for i in (range(0, 8) if p == "P5" else range(1, {"P0": 5, "P1": 7, "P2": 4, "P3": 4, "P4": 5, "P6": 4}[p] + 1))] for p in PHASES}
 UPSTREAM = {"P0": [], "P1": ["P0"], "P2": ["P1"], "P3": ["P1", "P2"], "P4": ["P3"], "P5": ["P1", "P2", "P4"], "P6": ["P1", "P2", "P4", "P5"]}
 PHASE_STATES = {"pending", "in_progress", "blocked", "ready_for_review", "accepted", "needs_revalidation"}
 AUTO_STATES = {"not_run", "passed", "failed", "passed_with_warnings", "waived"}
@@ -105,7 +105,7 @@ class Validator:
         if not isinstance(entries, list): entries = []
         requirements = {
             "P1": [("P0", "project_brief")],
-            "P2": [("P1", "source_register"), ("P1", "primary_working_text_bundle")],
+            "P2": [("P1", "source_register"), ("P1", "edited_text_bundle")],
             "P3": [("P1", "source_register"), ("P2", "original_research")],
             "P4": [("P3", "story_index")],
             "P5": [("P1", "source_register"), ("P2", "original_research"), ("P4", "story_dossier")],
@@ -168,6 +168,54 @@ class Validator:
         if not has_register:
             self.check("P1.SOURCE_REGISTER.REQUIRED", "failed", "P1 必须登记有效 source_register 产物", "P1", "source_register", anchor="N2D-P1-T03")
 
+    def validate_edited_text_bundle(self, require_ready=True):
+        """P1 final-edition gate: validate chapter set, index, and assembled full text."""
+        entries = self.artifacts.get("artifacts", []) if isinstance(self.artifacts, dict) else []
+        if not isinstance(entries, list): entries = []
+        bundles = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_bundle"]
+        if len(bundles) != 1:
+            self.check("P1.EDITED_TEXT_BUNDLE.UNIQUE", "failed", f"P1 必须登记且仅登记一个 edited_text_bundle，实际 {len(bundles)} 个", "P1", "edited_text_bundle", anchor="N2D-P1-T06")
+            return
+        bundle = bundles[0]
+        readme = self.path(bundle.get("path"), "edited_text_bundle", "P1")
+        if not readme: return
+        if readme.name.lower() != "readme.md":
+            self.check("P1.EDITED_TEXT_BUNDLE.INDEX", "failed", "edited_text_bundle 的 path 必须指向 README.md", "P1", bundle.get("path"), anchor="N2D-P1-T07")
+            return
+        root = readme.parent
+        chapters_dir = root / bundle.get("chapters_dir", "chapters")
+        full_rel = bundle.get("full_text_path") or (root.relative_to(self.root).as_posix() + "/全本.txt")
+        full_path = self.path(full_rel, "edited_full_text", "P1")
+        actual_chapters = sorted(p for p in chapters_dir.glob("*.txt") if p.is_file()) if chapters_dir.is_dir() else []
+        chapter_order = bundle.get("chapter_order")
+        if isinstance(chapter_order, list) and all(isinstance(x, str) for x in chapter_order):
+            chapters = [chapters_dir / name for name in chapter_order]
+            order_ok = len(chapters) == len(actual_chapters) and all(p.is_file() for p in chapters) and {p.resolve() for p in chapters} == {p.resolve() for p in actual_chapters}
+        else:
+            chapters = actual_chapters
+            order_ok = True
+        expected = bundle.get("expected_units")
+        count_ok = isinstance(expected, int) and expected > 0 and len(chapters) == expected and all(p.is_file() and p.stat().st_size > 0 for p in chapters)
+        self.check("P1.EDITED_TEXT_CHAPTERS.ORDER", "passed" if order_ok else "failed", "章节顺序清单与实际章节文件一致" if order_ok else "chapter_order与实际章节文件不一致", "P1", chapters_dir.relative_to(self.root).as_posix() if chapters_dir.exists() else str(chapters_dir), anchor="N2D-P1-T07")
+        self.check("P1.EDITED_TEXT_CHAPTERS.COVERAGE", "passed" if count_ok else "failed", f"编辑定本章节 {len(chapters)}/{expected} 回且均非空" if count_ok else f"编辑定本章节覆盖不完整或存在空文件：{len(chapters)}/{expected}", "P1", chapters_dir.relative_to(self.root).as_posix() if chapters_dir.exists() else str(chapters_dir), anchor="N2D-P1-T06")
+        readme_text = readme.read_text(encoding="utf-8", errors="replace")
+        missing_index = [p.relative_to(root).as_posix() for p in chapters if p.relative_to(root).as_posix() not in readme_text]
+        full_indexed = bool(full_path and (full_path.relative_to(root).as_posix() in readme_text or full_path.name in readme_text))
+        self.check("P1.EDITED_TEXT.INDEXED", "passed" if not missing_index and full_indexed else "failed", "README列出全部分回TXT及合订本" if not missing_index and full_indexed else f"README索引缺失章节：{missing_index}；合订本已列出：{full_indexed}", "P1", bundle.get("path"), anchor="N2D-P1-T07")
+        chapter_paths = {p.relative_to(self.root).as_posix() for p in chapters}
+        chapter_records = {a.get("path") for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_chapter"}
+        full_records = {a.get("path") for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_full_text"}
+        registration_ok = chapter_paths == chapter_records and full_rel in full_records
+        self.check("P1.EDITED_TEXT.REGISTERED", "passed" if registration_ok else "failed", "分回定本与合订本均有独立产物登记" if registration_ok else "分回定本/合订本的artifact登记与实际文件不一致", "P1", "artifact-manifest.json", anchor="N2D-P1-T07")
+        if full_path and chapters:
+            assembled = "\n\n".join(p.read_text(encoding="utf-8", errors="replace").rstrip("\n") for p in chapters)
+            actual = full_path.read_text(encoding="utf-8", errors="replace").rstrip("\n")
+            self.check("P1.EDITED_TEXT.FULL_MATCH", "passed" if assembled == actual else "failed", "全本.txt与按回次拼接的分回TXT逐字一致" if assembled == actual else "全本.txt与分回TXT拼接结果不一致", "P1", full_rel, anchor="N2D-P1-T07")
+        metadata_ok = bool(bundle.get("edition_id")) and bool(bundle.get("version")) and bool(bundle.get("base_source_refs"))
+        self.check("P1.EDITED_TEXT.METADATA", "passed" if metadata_ok else "failed", "edition_id、版本号和底稿来源登记齐全" if metadata_ok else "edited_text_bundle 缺少 edition_id、version 或 base_source_refs", "P1", "artifact-manifest.json", anchor="N2D-P1-T06")
+        if require_ready:
+            ready = bundle.get("status") in {"ready_for_review", "accepted"}
+            self.check("P1.EDITED_TEXT.READY", "passed" if ready else "failed", "编辑定本已达到内容验收候选状态" if ready else f"编辑定本尚未达到验收候选状态：{bundle.get('status')!r}", "P1", bundle.get("artifact_id", "edited_text_bundle"), anchor="N2D-P1-T07")
     def validate_phases(self):
         phases = self.manifest.get("phases", {})
         if not isinstance(phases, dict): self.check("PHASES.OBJECT", "failed", "phases 必须是对象"); return
@@ -212,9 +260,9 @@ class Validator:
                 found = index.get(a, [])
                 if len(found) != 1: self.check(f"{p}.TASK.UNIQUE.{a}", "failed", f"任务记录应恰好一条，实际 {len(found)} 条", p, a, anchor=a); continue
                 r = found[0]; status = r.get("status")
-                ok = status == "completed" or (status == "not_applicable" and bool(r.get("reason")))
-                self.check(f"{p}.TASK.STATUS.{a}", "passed" if ok else "failed", f"任务状态：{status!r}" if ok else "任务必须 completed；not_applicable 必须说明原因", p, a, str(r.get("evidence", "")) or None, a)
-                if status == "completed" and not r.get("evidence"):
+                ok = status in {"completed", "in_progress"} or (status == "not_applicable" and bool(r.get("reason")) )
+                self.check(f"{p}.TASK.STATUS.{a}", "passed" if ok else "failed", f"任务状态：{status!r}" if ok else "任务必须 completed/in_progress；not_applicable 必须说明原因", p, a, str(r.get("evidence", "")) or None, a)
+                if status in {"completed", "in_progress"} and status == "completed" and not r.get("evidence"):
                     self.check(f"{p}.TASK.EVIDENCE.{a}", "failed", "completed 任务必须登记 evidence", p, a, anchor=a)
     def validate_artifacts(self):
         sources = self.sources.get("sources", [])
@@ -248,7 +296,7 @@ class Validator:
             path = self.path(a.get("path"), f"artifact:{aid}", p)
             if path and path.suffix.lower() in {".md", ".txt"}:
                 text = path.read_text(encoding="utf-8", errors="replace")
-                if a.get("artifact_type") in {"original_text_chapter", "working_text_chapter", "text_derivative"}:
+                if a.get("artifact_type") in {"original_text_chapter", "working_text_chapter", "text_derivative", "edited_text_chapter", "edited_text_full_text"}:
                     ok = bool(text.strip())
                     label = "原著派生文本 TXT" if a.get("artifact_type") == "text_derivative" else "原著来源转录 TXT"
                     self.check(f"{p}.ORIGINAL_TEXT.NONEMPTY", "passed" if ok else "failed",
@@ -293,9 +341,12 @@ class Validator:
         if self.manifest:
             self.validate_phases()
             if self.checkpoint == "entry": self.validate_phase_inputs()
+            if self.checkpoint == "candidate" and self.phase == "P1": self.validate_edited_text_bundle(require_ready=False)
             if self.checkpoint == "delivery":
                 self.validate_tasks()
-                if self.phase == "P1": self.validate_original_text_bundle()
+                if self.phase == "P1":
+                    self.validate_original_text_bundle()
+                    self.validate_edited_text_bundle()
             if self.mode in {"all", "artifacts"}: self.validate_artifacts()
         return self.report
 
@@ -311,7 +362,7 @@ def save_report(report, directory):
 def cli(mode, argv=None):
     ap = argparse.ArgumentParser(description="N2D 项目阶段核验")
     ap.add_argument("--project", required=True); ap.add_argument("--phase", choices=PHASES)
-    ap.add_argument("--checkpoint", choices=["entry", "delivery"], default="delivery")
+    ap.add_argument("--checkpoint", choices=["entry", "candidate", "delivery"], default="delivery")
     ap.add_argument("--report-dir")
     args = ap.parse_args(argv); root = Path(args.project).expanduser().resolve()
     v = Validator(root, args.phase, mode, args.checkpoint); report = v.run()

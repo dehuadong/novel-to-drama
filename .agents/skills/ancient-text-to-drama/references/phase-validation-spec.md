@@ -100,7 +100,7 @@ Python 不负责判断以下事项的实质正确性：
 - `project-manifest.json`：除上列基本字段外，必须包含 `source_manifest`、`task_log`、`phases`、`created_at`、`updated_at`。其中 `project_root` 当前固定为 `.`。
 - `artifact-manifest.json`：顶层对象包含 `artifacts` 数组。每项至少包含本规范 4.3 所列字段。
 - `source-manifest.json`：顶层对象包含 `sources` 数组。每项包含 `source_id`、`name`、`version`、`source_type`、`checked_at`，以及 `locator` 或 `locator_limitation`。
-- `task-log.json`：顶层对象包含 `tasks` 数组。每项包含 `task_anchor`、`status`、`evidence`。状态可为 `not_started`、`completed`、`blocked` 或 `not_applicable`；状态为 `completed` 时必须登记至少一项证据，`not_applicable` 必须填写 `reason`。证据使用 `artifact:<artifact_id>` 或项目根目录内的相对文件路径。
+- `task-log.json`：顶层对象包含 `tasks` 数组。每项包含 `task_anchor`、`status`、`evidence`。状态可为 `not_started`、`in_progress`、`completed`、`blocked` 或 `not_applicable`；状态为 `completed` 时必须登记至少一项证据，`not_applicable` 必须填写 `reason`。证据使用 `artifact:<artifact_id>` 或项目根目录内的相对文件路径。
 
 `project-manifest.json` 的 `phases` 是以 `P0`—`P6` 为键的对象。每阶段至少包含 `status`、`auto_validation_status`、`content_review_status`；阶段标记为 `accepted` 时还必须包含 `review_conclusion`、`reviewer` 和 `accepted_at`；`blocked` 和 `waived` 状态的附加字段见 3.4。`workflow-state.md` 必须有对应的阶段表格行，且状态与 JSON 清单一致。
 
@@ -115,7 +115,7 @@ Python 不负责判断以下事项的实质正确性：
 | 进入阶段 | 必需上游产物 |
 |---|---|
 | P1 | P0 `project_brief` |
-| P2 | P1 `source_register`、P1 `original_text_bundle` |
+| P2 | P1 `source_register`、P1 `edited_text_bundle`（accepted/frozen） |
 | P3 | P1 `source_register`、P2 `original_research` |
 | P4 | P3 `story_index` |
 | P5 | P1 `source_register`、P2 `original_research`、P4 `story_dossier` |
@@ -161,6 +161,10 @@ Python 不负责判断以下事项的实质正确性：
 
 P1 的原著正文不是单纯的链接或研究笔记，而是可被后续阶段直接读取的项目内文本文件。
 
+- `edited_text_bundle`：P1正式编辑工作定本总索引，path指向该版本README.md；必须登记 `edition_id`、`version`、`base_source_refs`、`expected_units`、`chapters_dir`、`chapter_order`、`full_text_path`。状态在校读期间为in_progress，完成校勘及自动核验后可为ready_for_review，用户验收后为accepted/frozen。
+- `edited_text_chapter`：编辑工作定本的逐回/逐篇TXT，每个单元独立登记，路径必须与README及chapter_order一致。
+- `edited_text_full_text`：由分回文件按chapter_order顺序拼接的全本合订TXT；自动核验必须逐字比对合订本与分回文件拼接结果。
+- `edited_text_bundle`与其分回/合订产物必须与来源转录层分开存放；不得将OCR片段、来源元数据或多个版本拼接后冒充编辑定本。
 - `original_text_bundle`：一个总文本包索引产物，path 指向总 README.md；可在索引中收录多个彼此隔离的版本目录。除通用产物字段外，必须登记 `coverage_status`（`complete` 或 `partial`）、`expected_units`、`transcribed_units`、`missing_units`。覆盖数量只统计来源转录层的正文单元，不得把规范阅读文本或现代译文重复计数。complete 要求预期数等于实际数且缺失清单为空；partial 要求实际数小于预期数、列出缺失单元，并提供 coverage_approval（approved_by、approved_at、scope）；未经用户批准不得以部分覆盖通过 P1。
 - `original_text_chapter`：每个来源转录层正文 TXT 各登记一条，path 指向实际 TXT 文件，source_refs 至少包含一个来源 ID，depends_on 可记录其所依据的版本/来源档案。数字文本可以作为来源转录层，不强制要求先取得影印文件。
 - `text_derivative`：规范阅读文本、繁简转换文本、现代标点文本和现代汉语译文等派生 TXT 各登记一条；必须注明 `derivative_kind`、源正文路径/产物 ID及处理方法，不计入正文回目覆盖数。
@@ -221,6 +225,8 @@ P1 的原著正文不是单纯的链接或研究笔记，而是可被后续阶�
 - P1-T03 建立原文来源登记。
 - P1-T04 获取并整理原著正文，按版本及卷/回/篇拆分为 TXT。
 - P1-T05 核验正文覆盖、章节边界、文件完整性和来源映射。
+- P1-T06 逐回校勘，记录异文裁定、文本规范和未决问题，形成编辑工作定本。
+- P1-T07 生成合订本与分回文本，核验一致性，完成内容审查、用户验收和版本冻结。
 
 **最低产物**
 - 作品基本信息。
@@ -228,6 +234,7 @@ P1 的原著正文不是单纯的链接或研究笔记，而是可被后续阶�
 - 原文来源登记。
 - `01-original-research/original-text/<版本标识>/` 下的正文 TXT 文件及 README 索引；长篇一回一份，篇目体一篇一份。
 - 原文完整性核验报告，记录预期/实际覆盖、缺失范围、缺叶、OCR校订状态和抽检结果。
+- 独立的编辑工作定本包：README、逐回TXT、全本合订TXT、校勘凡例、校勘总表、未决疑点清单和定稿记录；定本必须说明底稿身份与编辑边界。
 
 **自动核验**
 - 来源 ID 唯一；来源字段完整，产物引用的来源 ID 均已登记。
@@ -238,23 +245,28 @@ P1 的原著正文不是单纯的链接或研究笔记，而是可被后续阶�
 - 数字文本、影印件、OCR转录、现代整理本、现代汉语译文和二手研究的来源类型有区分；OCR状态和待校范围有显式记录。
 - 不强制以数字影印件作为唯一原文入口；来源可追溯的数字文本可先形成独立工作文本。繁简转换、标点整理与现代汉语翻译必须分层保存，并可追溯到来源转录层。
 - 版本未知、争议或文本缺失有显式状态，不以空字段表示已确认。
+- 编辑工作定本的章节TXT均非空、数量与预期回目一致、README逐项列出且manifest有对应登记；合订本与逐回文件按既定分隔规则逐字一致。
+- 编辑工作定本登记edition_id、版本号、底稿来源、校勘状态和未决问题；只有状态ready_for_review/accepted才可进入P1内容验收。
 
 **内容审查与退出条件**
 - 研究底本和版本边界明确，或明确标记无法确定。
 - 作者、年代、卷数、异文和续作关系等争议如实呈现。
-- 已形成可供 P2 直接读取的实际正文 TXT，不以网页链接、馆藏目录、论文或来源登记替代。
+- 已形成可供 P2 直接读取的冻结编辑工作定本（分回TXT及合订本），不以网页链接、馆藏目录、论文、来源登记或未经校勘的来源转录层替代。
 - 来源转录层 TXT 按原著章节拆分，目录与正文覆盖关系已核查；规范阅读文本和现代汉语译文作为独立派生层保存；缺失、缺叶、OCR错误和版本补配均明确标记。
 - 每份正文可追溯到版本、来源 ID 和章节定位；不同版本没有静默拼接。
+- 编辑工作定本经过逐回校读；每处实质性改动有校勘记录和证据，OCR/转录错误与版本异文区分；未决项透明保留。
+- 全本合订文本与分回文件一致，具有稳定edition_id和版本号；定稿记录说明校勘范围、审查结论、未决项和校验摘要。
+- 下游阶段默认读取已冻结的编辑工作定本，而非自行选择数字见证、OCR片段或不同版本拼接。
 - 关键版本判断有可追溯依据；若客观上无法获取足够正文，P1 保持 blocked/in_progress，不得通过降低标准退出。
 
 ### P2 — 原著整体研究
 
 **输入**
 - 已验收的 P1 文本基线、来源登记和原著正文 TXT 文本包（P1 阶段状态为 `accepted`）。
-- P1 `original_text_bundle` 索引及其登记的 TXT 文件；P2 的常规输入必须是项目内文本，不得重新搜索/下载原文。
+- P1 已验收的 `edited_text_bundle` 及其登记的分回TXT/合订本；来源转录层和校勘记录作为追溯证据。P2 的常规输入必须是项目内 `authoritative-text/<edition-id>/` 冻结定本，不得重新搜索/下载原文或自行拼接版本。
 
 **执行任务**
-- P2-T01 从 P1 已验收的 TXT 文本包读取正文，阅读并梳理全书/篇目结构。
+- P2-T01 从 P1 已冻结的编辑工作定本读取正文，阅读并梳理全书/篇目结构；所有引用注明edition_id和版本号。
 - P2-T02 梳理人物与关系。
 - P2-T03 梳理世界观与奇幻设定。
 - P2-T04 分析原著特色、价值和文本问题。
