@@ -2372,6 +2372,27 @@
         }
       ],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-CH11-12-CADAL-COLLATION",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/第十一、十二回CADAL疑字对读记录.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045",
+        "SRC-032",
+        "SRC-054",
+        "SRC-056"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-CH09-12-COLLATION",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-01"
     }
   ]
 }
