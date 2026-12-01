@@ -140,14 +140,25 @@ class Validator:
         self.check("P1.ORIGINAL_TEXT_FILES.NONEMPTY", "passed" if txt_files and len(nonempty) == len(txt_files) else "failed", f"找到 {len(txt_files)} 个 TXT，非空 {len(nonempty)} 个" if txt_files and len(nonempty) == len(txt_files) else "文本包必须至少有一个非空 TXT，且不得包含空文件", "P1", text_root.relative_to(self.root).as_posix(), anchor="N2D-P1-T04")
         index_text = index_path.read_text(encoding="utf-8", errors="replace")
         unindexed = [p.relative_to(self.root).as_posix() for p in txt_files if p.relative_to(self.root).as_posix() not in index_text]
-        self.check("P1.ORIGINAL_TEXT_FILES.INDEXED", "passed" if not unindexed else "failed", "所有 TXT 均列入 README 索引" if not unindexed else f"README 未列出 TXT：{', '.join(unindexed)}", "P1", bundle.get("path"), bundle.get("path"), "N2D-P1-T05")
-        registered = {a.get("path") for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "original_text_chapter"}
+        self.check("P1.ORIGINAL_TEXT_FILES.INDEXED", "passed" if not unindexed else "failed", "所有 TXT（含派生文本）均列入 README 索引" if not unindexed else f"README 未列出 TXT：{', '.join(unindexed)}", "P1", bundle.get("path"), bundle.get("path"), "N2D-P1-T05")
+        chapter_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "original_text_chapter"]
+        derivative_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "text_derivative"]
+        chapter_paths = {a.get("path") for a in chapter_entries if isinstance(a.get("path"), str)}
+        derivative_paths = {a.get("path") for a in derivative_entries if isinstance(a.get("path"), str)}
         actual = {p.relative_to(self.root).as_posix() for p in txt_files}
-        missing_records, stale_records = sorted(actual - registered), sorted(registered - actual)
-        self.check("P1.ORIGINAL_TEXT_FILES.REGISTERED", "passed" if not missing_records and not stale_records else "failed", "TXT 文件与 original_text_chapter 产物登记一致" if not missing_records and not stale_records else f"未登记文件：{missing_records}；登记但不存在：{stale_records}", "P1", "artifact-manifest.json", anchor="N2D-P1-T05")
+        missing_records = sorted(actual - chapter_paths - derivative_paths)
+        stale_records = sorted((chapter_paths | derivative_paths) - actual)
+        self.check("P1.ORIGINAL_TEXT_FILES.REGISTERED", "passed" if not missing_records and not stale_records else "failed",
+                   "来源转录层与派生文本均有对应产物登记" if not missing_records and not stale_records else f"未登记 TXT：{missing_records}；登记但不存在：{stale_records}",
+                   "P1", "artifact-manifest.json", anchor="N2D-P1-T05")
+        chapter_files = {p.relative_to(self.root).as_posix() for p in txt_files if p.relative_to(self.root).as_posix() in chapter_paths}
+        missing_chapters = sorted(chapter_paths - actual)
+        self.check("P1.ORIGINAL_TEXT_CHAPTERS.PRESENT", "passed" if chapter_files and not missing_chapters else "failed",
+                   f"来源转录层正文 {len(chapter_files)} 份" if chapter_files and not missing_chapters else f"来源转录层正文缺失或为空：{missing_chapters}",
+                   "P1", "artifact-manifest.json", anchor="N2D-P1-T04")
         coverage = bundle.get("coverage_status")
         expected, transcribed, missing_units = bundle.get("expected_units"), bundle.get("transcribed_units"), bundle.get("missing_units")
-        coverage_ok = coverage in {"complete", "partial"} and isinstance(expected, int) and isinstance(transcribed, int) and expected > 0 and transcribed == len(txt_files) and expected >= transcribed and isinstance(missing_units, list)
+        coverage_ok = coverage in {"complete", "partial"} and isinstance(expected, int) and isinstance(transcribed, int) and expected > 0 and transcribed == len(chapter_paths) and expected >= transcribed and isinstance(missing_units, list)
         if coverage_ok and coverage == "complete": coverage_ok = expected == transcribed and len(missing_units) == 0
         elif coverage_ok and coverage == "partial":
             approval = bundle.get("coverage_approval")
