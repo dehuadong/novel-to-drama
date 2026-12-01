@@ -2221,7 +2221,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/WUGUO来源文本与候选编辑工作本一致性核验报告.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -2549,6 +2549,20 @@
       "source_refs": [
         "SRC-007",
         "SRC-012"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-APPROVED-TEXT-EDITS",
+      "artifact_type": "approved_text_edits",
+      "phase_anchor": "N2D-P1",
+      "path": "00-project/approved-text-edits.json",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045",
+        "SRC-052"
       ],
       "depends_on": [],
       "updated_at": "2026-12-01"
