@@ -2393,6 +2393,20 @@
         }
       ],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-CADAL-IDENTITY-CHECK",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/CADAL02000633书目身份与图像证据核查.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-054",
+        "SRC-057"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
     }
   ]
 }
