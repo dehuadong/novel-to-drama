@@ -1,14 +1,81 @@
 {
   "tasks": [
-    {"task_anchor": "N2D-P0-T01", "status": "completed", "evidence": ["artifact:A-P0-BRIEF"]},
-    {"task_anchor": "N2D-P0-T02", "status": "completed", "evidence": ["artifact:A-P0-BRIEF"]},
-    {"task_anchor": "N2D-P0-T03", "status": "completed", "evidence": ["artifact:A-P0-BRIEF"]},
-    {"task_anchor": "N2D-P0-T04", "status": "completed", "evidence": ["artifact:A-P0-BRIEF"]},
-    {"task_anchor": "N2D-P0-T05", "status": "completed", "evidence": ["artifact:A-P0-BRIEF"]},
-    {"task_anchor": "N2D-P1-T01", "status": "in_progress", "evidence": ["artifact:A-P1-SOURCE-REGISTER", "artifact:A-P1-BASELINE-PLAN"]},
-    {"task_anchor": "N2D-P1-T02", "status": "in_progress", "evidence": ["artifact:A-P1-CH1-COLLATION"]},
-    {"task_anchor": "N2D-P1-T03", "status": "in_progress", "evidence": ["artifact:A-P1-SOURCE-REGISTER", "artifact:A-P1-REPRINT-RESEARCH"]},
-    {"task_anchor": "N2D-P1-T04", "status": "in_progress", "evidence": ["artifact:A-P1-NA11015-OCR-01"]},
-    {"task_anchor": "N2D-P1-T05", "status": "in_progress", "evidence": ["artifact:A-P1-SOURCE-REGISTER"]}
+    {
+      "task_anchor": "N2D-P0-T01",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P0-BRIEF"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P0-T02",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P0-BRIEF"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P0-T03",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P0-BRIEF"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P0-T04",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P0-BRIEF"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P0-T05",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P0-BRIEF"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P1-T01",
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P1-SOURCE-REGISTER",
+        "artifact:A-P1-BASELINE-PLAN"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P1-T02",
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P1-CH1-COLLATION"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P1-T03",
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P1-SOURCE-REGISTER",
+        "artifact:A-P1-REPRINT-RESEARCH"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P1-T04",
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P1-NA11015-OCR-01",
+        "artifact:A-P1-NA11015-OCR-02",
+        "artifact:A-P1-NA11015-OCR-03",
+        "artifact:A-P1-NA11015-OCR-04",
+        "artifact:A-P1-NA11015-INDEX",
+        "artifact:A-P1-CADAL-OCR-01"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P1-T05",
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P1-SOURCE-REGISTER"
+      ]
+    }
   ]
 }
