@@ -188,7 +188,7 @@ class ProjectValidationTests(unittest.TestCase):
             txt.write_text("第一回 正文内容", encoding="utf-8")
             readme = text_dir / "README.md"
             rel = txt.relative_to(root).as_posix()
-            readme.write_text(f"# 原著正文索引\\n\\n{rel}\\n", encoding="utf-8")
+            readme.write_text(f"# 原著正文索引\n\n{rel}\n", encoding="utf-8")
             v = Validator(root, "P1", "all")
             v.artifacts = {"artifacts": [
                 {"artifact_id": "A-P1-TEXT", "artifact_type": "original_text_bundle", "phase_anchor": "N2D-P1",
@@ -213,7 +213,7 @@ class ProjectValidationTests(unittest.TestCase):
             txt = text_dir / "chapter-01.txt"
             txt.write_text("", encoding="utf-8")
             readme = text_dir / "README.md"
-            readme.write_text("# Index\\n", encoding="utf-8")
+            readme.write_text("# Index\n", encoding="utf-8")
             v = Validator(root, "P1", "all")
             v.artifacts = {"artifacts": [
                 {"artifact_id": "A-BUNDLE", "artifact_type": "original_text_bundle", "phase_anchor": "N2D-P1",
@@ -236,7 +236,7 @@ class ProjectValidationTests(unittest.TestCase):
             root = Path(tmp)
             (root / "00-project").mkdir()
             (root / "00-project/workflow-state.md").write_text(
-                "| Phase | 状态 |\\n|---|---|\\n| N2D-P1 | accepted |\\n| N2D-P2 | pending |\\n", encoding="utf-8")
+                "| Phase | 状态 |\n|---|---|\n| N2D-P1 | accepted |\n| N2D-P2 | pending |\n", encoding="utf-8")
             (root / "00-project/project-manifest.json").write_text(json.dumps({
                 "schema_version": "1.0.0", "project_id": "TEST-P2", "work_title": "测试",
                 "work_version": "v1", "project_root": ".", "workflow_state": "00-project/workflow-state.md",
