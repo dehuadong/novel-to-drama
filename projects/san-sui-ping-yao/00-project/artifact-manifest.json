@@ -1331,6 +1331,29 @@
         }
       ],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-CH24-27-COLLATION",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/第二十四至二十七回关键情节与版本参校.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045",
+        "SRC-056"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-CH16-21-ARC-COLLATION",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-VARIANT-REGISTER",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-01"
     }
   ]
 }
