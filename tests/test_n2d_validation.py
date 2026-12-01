@@ -222,23 +222,27 @@ class ProjectValidationTests(unittest.TestCase):
             translation.write_text("现代汉语译文。", encoding="utf-8")
             readme = text_dir / "README.md"
             paths = [p.relative_to(root).as_posix() for p in (source, normalized, translation)]
-            readme.write_text("# 原著正文索引\n\n" + "\n".join(paths) + "\n", encoding="utf-8")
+            readme_rel = readme.relative_to(root).as_posix()
+            source_register = root / "source-register.md"
+            readme.write_text(
+                f"<!-- N2D-PHASE: N2D-P1 | artifact: {readme_rel} | status: ready_for_review -->\n"
+                "# 原著正文索引\n\n" + "\n".join(paths) + "\n", encoding="utf-8")
+            source_register.write_text(
+                f"<!-- N2D-PHASE: N2D-P1 | artifact: source-register.md | status: ready_for_review -->\n来源登记", encoding="utf-8")
             v = Validator(root, "P1", "all")
+            v.sources = {"sources": []}
+            common = {"phase_anchor": "N2D-P1", "status": "ready_for_review",
+                      "version": "v1", "source_refs": [], "depends_on": [], "updated_at": "2026-12-01"}
             v.artifacts = {"artifacts": [
-                {"artifact_id": "A-BUNDLE", "artifact_type": "original_text_bundle", "phase_anchor": "N2D-P1",
-                 "path": readme.relative_to(root).as_posix(), "status": "ready_for_review",
-                 "coverage_status": "complete", "expected_units": 1, "transcribed_units": 1, "missing_units": []},
-                {"artifact_id": "A-CH01", "artifact_type": "original_text_chapter", "phase_anchor": "N2D-P1",
-                 "path": paths[0], "status": "ready_for_review"},
-                {"artifact_id": "A-NORMALIZED", "artifact_type": "text_derivative", "derivative_kind": "normalized",
-                 "phase_anchor": "N2D-P1", "path": paths[1], "status": "ready_for_review"},
-                {"artifact_id": "A-TRANSLATION", "artifact_type": "text_derivative", "derivative_kind": "modern_translation",
-                 "phase_anchor": "N2D-P1", "path": paths[2], "status": "ready_for_review"},
-                {"artifact_id": "A-SOURCES", "artifact_type": "source_register", "phase_anchor": "N2D-P1",
-                 "path": "source-register.md", "status": "ready_for_review"}
+                dict(common, artifact_id="A-BUNDLE", artifact_type="original_text_bundle", path=readme_rel,
+                     coverage_status="complete", expected_units=1, transcribed_units=1, missing_units=[]),
+                dict(common, artifact_id="A-CH01", artifact_type="original_text_chapter", path=paths[0]),
+                dict(common, artifact_id="A-NORMALIZED", artifact_type="text_derivative", derivative_kind="normalized", path=paths[1]),
+                dict(common, artifact_id="A-TRANSLATION", artifact_type="text_derivative", derivative_kind="modern_translation", path=paths[2]),
+                dict(common, artifact_id="A-SOURCES", artifact_type="source_register", path="source-register.md")
             ]}
-            (root / "source-register.md").write_text("sources", encoding="utf-8")
             v.validate_original_text_bundle()
+            v.validate_artifacts()
             failed = [x for x in v.report.checks if x.status == "failed"]
             self.assertEqual([], failed, [x.message for x in failed])
 
