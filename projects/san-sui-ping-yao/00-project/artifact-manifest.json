@@ -2449,6 +2449,20 @@
       ],
       "depends_on": [],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-CADAL-CH22-26-COVERAGE",
+      "artifact_type": "chapter_collation",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/第二十二至二十六回CADAL页面覆盖与异文初查.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045",
+        "SRC-054"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
     }
   ]
 }
