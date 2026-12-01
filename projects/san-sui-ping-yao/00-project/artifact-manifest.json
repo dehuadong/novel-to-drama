@@ -405,6 +405,19 @@
       ],
       "depends_on": [],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-GW-CH12-FULL",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/guwendao/第十二回全文.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-032"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
     }
   ]
 }
