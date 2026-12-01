@@ -168,7 +168,7 @@ https://wuguo.org/novel/200/chapter/10999
 
 ### 景物韵文：原叶读法与数字见证分列
 
-本轮重新从Commons第三册PDF文件页导航打开第4文件页1920px双叶图像（PDF文件页4，原书版心叶码“三”）。影像：[第4文件页1920px原叶图](https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/NAJDA-%E9%99%84002-0001_%E5%A2%A8%E憨%E齋%E批%E點%E5%8C%97%E5%AE%8B%E4%B8%89%E9%81%82%E5%B9%B3%E妖%E傳3.pdf/page4-1920px-NAJDA-%E9%99%84002-0001_%E5%A2%A8%E憨%E斎%E批点北宋三遂平妖伝3.pdf.jpg)。
+本轮重新从Commons第三册PDF文件页导航打开第4文件页1920px双叶图像（PDF文件页4，原书版心叶码“三”）。影像：[第4文件页1920px原叶图](https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/NAJDA-%E9%99%84002-0001_%E5%A2%A8%E6%86%A8%E6%96%8E%E6%89%B9%E7%82%B9%E5%8C%97%E5%AE%8B%E4%B8%89%E9%81%82%E5%B9%B3%E5%A6%96%E4%BC%9D3.pdf/page4-1920px-NAJDA-%E9%99%84002-0001_%E5%A2%A8%E6%86%A8%E6%96%8E%E6%89%B9%E7%82%B9%E5%8C%97%E5%AE%8B%E4%B8%89%E9%81%82%E5%B9%B3%E5%A6%96%E4%BC%9D3.pdf.jpg)。
 
 | 对读位置 | 嘉会堂本原叶当前读法 | CADAL文字层 | WUGUO现行文字层 | 本轮处理 |
 |---|---|---|---|---|
