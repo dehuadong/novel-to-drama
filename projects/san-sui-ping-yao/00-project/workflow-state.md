@@ -501,3 +501,5 @@
 - 转录稿升至0.11.1，校勘记录1.9，artifact-manifest、task-log已同步；影像链接统一使用Commons page导航，避免不稳定的直连缩略图。
 - 四页印刷叶码均未可靠辨读；第2页“在半信半疑”局部疑字未定。第二轮整页图像核读不等于所有字组已定读，也不等于正式来源转录冻结。
 - 未修改WUGUO来源正文、候选编辑正文或正式工作定本；P1继续in_progress，P2—P6 pending；PR #10保持OPEN，不合并。
+
+- 后续将转录稿中第3文件页历史失效链接统一改为Commons page=3导航地址；转录稿版本升至0.11.2，artifact-manifest与task-log同步。
