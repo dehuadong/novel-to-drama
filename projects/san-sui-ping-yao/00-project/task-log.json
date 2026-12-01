@@ -76,7 +76,12 @@
       "task_anchor": "N2D-P1-T05",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P1-SOURCE-REGISTER"
+        "artifact:A-P1-SOURCE-REGISTER",
+        "file:00-project/project-manifest.json",
+        "file:00-project/artifact-manifest.json",
+        "file:00-project/source-manifest.json",
+        "file:00-project/task-log.json",
+        "file:00-project/workflow-state.md"
       ]
     }
   ]
