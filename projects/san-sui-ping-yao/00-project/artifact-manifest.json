@@ -1308,6 +1308,29 @@
         }
       ],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-CH16-21-ARC-COLLATION",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/第十六至二十一回胡永儿线事件链与版本参校.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045",
+        "SRC-056"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-KEY-ARC-COLLATION",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-VARIANT-REGISTER",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-01"
     }
   ]
 }
