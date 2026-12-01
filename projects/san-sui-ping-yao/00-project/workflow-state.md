@@ -95,3 +95,12 @@
 - 新增 `scripts/validate_witness_fidelity.py` 及 `tests/test_witness_fidelity.py`，并接入GitHub Actions；脚本只检查WUGUO来源转移一致性，不校勘、不裁定版本异文，也不认证WUGUO底本身份。
 - 新增报告 `01-original-research/WUGUO来源文本与候选编辑工作本一致性核验报告.md`，已登记至artifact manifest并关联N2D-P1-T06。
 - 当前仅完成候选本来源一致性审计。40回逐字校勘、独立版本对读和内容审查仍未完成；P1保持in_progress，P2—P6保持pending。新分支CI尚待运行，不更新自动核验状态。
+
+
+## P1-T06执行补充：疑似异常字符扫描（2026-12-01）
+
+- 对候选编辑本40回扫描ASCII问号、Unicode替换字符和Unicode私用区字符，发现疑似异常字符307处：ASCII问号238处、私用区字符69处、U+FFFD替换字符0处。
+- 这些字符仅列为待人工判定对象，不能直接认定为错字；不得依据语义猜字、批量替换或删除私用区字符。
+- 新增 `scripts/scan_suspect_glyphs.py` 和单元测试；CI生成逐字符位置与上下文JSON报告。
+- 新增《P1候选全本疑似异常字符清单.md》，已登记artifact manifest并关联N2D-P1-T06。
+- 该扫描显示候选本仍存在大量未决文字问题；逐回核对与处理完成前，不得冻结正式全本。
