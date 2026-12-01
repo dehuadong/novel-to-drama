@@ -353,6 +353,19 @@
       ],
       "depends_on": [],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-CTEXT-CH8-FULL",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/ctext/第八回全文.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-050"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
     }
   ]
 }
