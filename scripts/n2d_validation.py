@@ -114,8 +114,16 @@ class Validator:
             self.check(f"{p}.AUTO", "passed" if auto in AUTO_STATES else "failed", f"自动核验状态：{auto!r}", p, f"phases.{p}", anchor=f"N2D-{p}")
             self.check(f"{p}.REVIEW", "passed" if review in REVIEW_STATES else "failed", f"内容审查状态：{review!r}", p, f"phases.{p}", anchor=f"N2D-{p}")
             if state == "accepted":
-                valid = review == "accepted" and bool(r.get("reviewer")) and bool(r.get("accepted_at")) and auto in {"passed", "passed_with_warnings", "waived"}
-                self.check(f"{p}.ACCEPTED.EVIDENCE", "passed" if valid else "failed", "验收记录完整" if valid else "accepted 要求自动核验有效、内容审查 accepted、reviewer 和 accepted_at", p, f"phases.{p}", anchor=f"N2D-{p}")
+                valid = review == "accepted" and bool(r.get("review_conclusion")) and bool(r.get("reviewer")) and bool(r.get("accepted_at")) and auto in {"passed", "passed_with_warnings", "waived"}
+                self.check(f"{p}.ACCEPTED.EVIDENCE", "passed" if valid else "failed", "验收记录完整" if valid else "accepted 要求自动核验有效、内容审查 accepted、review_conclusion、reviewer 和 accepted_at", p, f"phases.{p}", anchor=f"N2D-{p}")
+            if state == "blocked":
+                fields = ("blocked_reason", "required_input", "responsible_anchor", "resumable_work")
+                missing = [k for k in fields if not r.get(k)]
+                self.check(f"{p}.BLOCKED.EVIDENCE", "passed" if not missing else "failed", "阻塞记录完整" if not missing else f"blocked 缺少：{', '.join(missing)}", p, f"phases.{p}", anchor=f"N2D-{p}")
+            if auto == "waived":
+                fields = ("waiver_reason", "waiver_approved_by", "waived_at")
+                missing = [k for k in fields if not r.get(k)]
+                self.check(f"{p}.WAIVER.EVIDENCE", "passed" if not missing else "failed", "核验豁免记录完整" if not missing else f"waived 缺少：{', '.join(missing)}", p, f"phases.{p}", anchor=f"N2D-{p}")
             if state == "ready_for_review" and auto not in {"passed", "passed_with_warnings", "waived"}:
                 self.check(f"{p}.READY.GATE", "failed", "ready_for_review 要求自动核验通过或经授权豁免", p, f"phases.{p}")
             if self.phase == p and self.checkpoint == "entry":
@@ -144,7 +152,7 @@ class Validator:
         sources = self.sources.get("sources", [])
         if not isinstance(sources, list): self.check("SOURCES.ARRAY", "failed", "sources 必须是数组"); sources = []
         for s in sources:
-            if not isinstance(s, dict): continue
+            if not isinstance(s, dict): self.check("SOURCE.OBJECT", "failed", "来源记录必须是对象"); continue
             sid = s.get("source_id")
             if not sid: self.check("SOURCE.ID", "failed", "来源缺少 source_id"); continue
             if sid in self.source_ids: self.check("SOURCE.ID.UNIQUE", "failed", f"来源 ID 重复：{sid}")
@@ -175,6 +183,12 @@ class Validator:
                 m = re.search(r"<!--\s*N2D-PHASE:\s*N2D-P\d\s*\|\s*artifact:\s*([^|]+)\|\s*status:\s*([^ ]+)\s*-->", text)
                 ok = bool(m and m.group(1).strip() == a.get("path"))
                 self.check(f"{p}.ARTIFACT.MARKER", "passed" if ok else "failed", "产物阶段标记与登记路径一致" if ok else "缺少阶段标记或标记路径不一致", p, aid, a.get("path"), f"N2D-{p}")
+                if p == "P4":
+                    required_sections = ("起因", "人物行动", "冲突升级", "转折", "高潮", "结局")
+                    missing_sections = [h for h in required_sections if not re.search(rf"(?m)^#+\\s*.*{h}", text)]
+                    self.check("P4.STORY_DOSSIER.SECTIONS", "passed" if not missing_sections else "failed",
+                               "故事档案包含完整事件链栏目" if not missing_sections else f"故事档案缺少栏目：{', '.join(missing_sections)}",
+                               p, aid, a.get("path"), "N2D-P4")
             refs = a.get("source_refs", []) or []
             if not isinstance(refs, list): self.check(f"{p}.SOURCE_REFS.ARRAY", "failed", "source_refs 必须是数组", p, aid); refs = []
             for sid in refs:
