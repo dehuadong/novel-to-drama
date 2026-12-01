@@ -52,7 +52,7 @@ N2D-P6 用户决策与后续剧本开发交接
 
 阶段锚点（`N2D-P0` 至 `N2D-P6`）状态和迁移规则由总控技能的 `references/workflow-anchors.md` 定义。核心产物应使用稳定锚点注释，例如：
 
-`<!-- N2D-PNCHOR: N2D-P4 | artifact: 02-story-dossiers/S001-故事名.md | status: ready_for_review -->`
+`<!-- N2D-PHASE: N2D-P4 | artifact: 02-story-dossiers/S001-故事名.md | status: ready_for_review -->`
 
 每个项目在自己的工作目录中维护 `00-project/workflow-state.md`。不满足退出条件不得推进；上游资料变更时必须检查下游产物。
 
