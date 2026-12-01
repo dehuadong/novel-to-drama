@@ -62,7 +62,8 @@
         "artifact:A-P1-VARIANT-REGISTER",
         "artifact:A-P1-CHAPTER-MAP",
         "artifact:A-P1-CH01-COLLATION",
-        "artifact:A-P1-CH02-COLLATION"
+        "artifact:A-P1-CH02-COLLATION",
+        "artifact:A-P1-KEY-ARC-COLLATION"
       ]
     },
     {
@@ -136,7 +137,8 @@
         "artifact:A-P1-VARIANT-REGISTER",
         "artifact:A-P1-CHAPTER-MAP",
         "artifact:A-P1-CH01-COLLATION",
-        "artifact:A-P1-CH02-COLLATION"
+        "artifact:A-P1-CH02-COLLATION",
+        "artifact:A-P1-KEY-ARC-COLLATION"
       ]
     },
     {
