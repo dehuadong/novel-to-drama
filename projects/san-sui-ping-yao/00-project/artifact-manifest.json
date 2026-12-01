@@ -795,6 +795,58 @@
       ],
       "depends_on": [],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-WUGUO-CH27",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/wuguo/第二十七回全文WUGUO.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-WUGUO-CH28",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/wuguo/第二十八回全文WUGUO.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-WUGUO-CH29",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/wuguo/第二十九回全文WUGUO.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-WUGUO-CH30",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/wuguo/第三十回全文WUGUO.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
     }
   ]
 }
