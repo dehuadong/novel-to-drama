@@ -2538,6 +2538,20 @@
       ],
       "depends_on": [],
       "updated_at": "2026-12-01"
+    },
+    {
+      "artifact_id": "A-P1-SRC012-MIRROR-REVIEW",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/SRC-012嘉会堂本八册公开镜像与原叶定位复核.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-007",
+        "SRC-012"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-01"
     }
   ]
 }
