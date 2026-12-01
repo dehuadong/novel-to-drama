@@ -2572,7 +2572,7 @@
       "artifact_type": "source_transcription",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/digital-witnesses/guanghuitang/第三册第九回原叶转录稿.md",
-      "version": "0.7.0",
+      "version": "0.8.0",
       "status": "in_progress",
       "source_refs": [
         "SRC-012"
