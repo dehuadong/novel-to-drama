@@ -1528,7 +1528,7 @@
       "artifact_type": "edited_text_bundle",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/README.md",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -1599,7 +1599,7 @@
       "artifact_type": "edited_text_full_text",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/全本.txt",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -1937,7 +1937,7 @@
       "artifact_type": "edited_text_chapter",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第二十六回.txt",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -2132,7 +2132,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/校勘凡例.md",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -2145,7 +2145,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/校勘总表.md",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2161,7 +2161,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/未决疑点清单.md",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2177,7 +2177,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/逐回校读状态表.md",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -2190,7 +2190,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/定稿记录.md",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -2317,7 +2317,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/版本说明.md",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2329,7 +2329,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.0"
+          "version": "0.1.1"
         }
       ],
       "updated_at": "2026-12-01"
