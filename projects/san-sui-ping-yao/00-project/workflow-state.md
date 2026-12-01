@@ -815,3 +815,12 @@
 - 验证提交：5898746c79b5b2fda622700af50d2c63f3b53734。
 - 技能包：21 checks；P0 delivery：29；P0 artifact integrity：93；P1 entry：26；P1 artifact integrity：232。全部通过，0 errors，0 warnings。
 - P1 delivery验收未运行；嘉会堂本四十回source_transcription包尚未完成。P1保持in_progress，P2—P6保持pending。
+
+
+
+## WUGUO连续阅读工作文本补齐至第十三回（2026-12-01）
+
+- 已将第十一、十二、十三回首段摘录补齐为完整回文，分别保存《第十一回全文WUGUO.txt》《第十二回全文WUGUO.txt》《第十三回全文WUGUO.txt》。
+- 第十一回回末包括蛋子和尚与圣姑相遇前的丹鱼试法、圣姑以无遮大会招集僧道；第十二回回末包括左黜被杨兴接走及贾清风梦中与媚儿重逢；第十三回回末包括三人七十二地煞法修成、留下金山纸虎塑像后分离。
+- 当前WUGUO完整连续回文覆盖第二至第十三回，共12回；第十一至十三回的首段摘录另保留作采集记录。第十四至第四十回待采集，第一回需另行整合。
+- 仍不等待任何影像或页码核验；WUGUO底本身份待核查，独立作为连续阅读工作文本，后续与嘉会堂/天许斋/校注本分层对读。P1仍in_progress，P2—P6 pending。
