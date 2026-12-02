@@ -33,7 +33,7 @@
         ],
         "evidence": "PR #12最新head的validate工作流：单元测试、技能结构检查通过；项目状态与产物核验失败。合并仅按作者明确授权执行，不代表自动核验通过或P1验收。"
       },
-      "review_conclusion": "作者已撤销WUGUO主工作文本地位。P1须以CText与NA11015两项主要参考依据重新建立逐回文本覆盖、故事内容核查和异文处理基线；旧WUGUO候选编辑本仅作历史待核稿，不得作为正式定本或P2唯一输入。研究基线与正式定本均未验收。",
+      "review_conclusion": "作者已撤销WUGUO主工作文本地位。当前以作者指定CText SRC-056（res=5114991）与NA11015 SRC-052为两项主要参考依据；同题名CText SRC-090（res=7964364）仅作补充见证。旧WUGUO候选编辑本仅作历史待核稿。文本覆盖和故事链正在重建，P1研究基线与正式定本均未验收。",
       "acceptance_gates": {
         "research_baseline": {
           "status": "in_progress",
