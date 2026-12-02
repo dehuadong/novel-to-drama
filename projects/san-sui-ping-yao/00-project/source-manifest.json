@@ -242,6 +242,24 @@
         "https://upload.wikimedia.org/wikipedia/commons/8/80/NLC511-03011378-60859_%E5%AE%8B%E6%9C%9D%E4%BA%8B%E5%AF%A6.pdf#page=33"
       ],
       "role": "chronology_reference"
+    },
+    {
+      "source_id": "SRC-064",
+      "name": "识典古籍《新平妖传》第十五回数字网页文本",
+      "version": "页面标注《新平妖传》、作者冯梦龙；第十五回页面覆盖雷允恭求娶媚儿、锁身咒、画仙画像、媚儿潜入资善堂、关圣斩狐及魂魄转生胡员外家等主要情节；页面存在OCR异常。具体见证记录见projects/san-sui-ping-yao/01-original-research/digital-witnesses/shidianguji/第十五回网页见证记录-2026-12-02.md。底本身份及与其他数字文本关系未明。",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-02",
+      "locator": "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtotwu62in",
+      "role": "collation_witness"
+    },
+    {
+      "source_id": "SRC-065",
+      "name": "国学梦《三遂平妖传》第十五回数字网页文本",
+      "version": "页面标注作者罗贯中、来源网络；第十五回可访问全文，覆盖雷允恭求娶媚儿、锁身咒、张鸾画像、妲己故事、媚儿潜入皇宫、关圣斩狐、魂魄转生及张鸾携画赴胡员外家等情节。底本身份及来源关系未明，具体见证记录见projects/san-sui-ping-yao/01-original-research/digital-witnesses/guoxuemeng/第十五回网页见证记录-2026-12-02.md。",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-02",
+      "locator": "https://www.guoxuemeng.com/guoxue/554651.html",
+      "role": "collation_witness"
     }
   ]
 }
