@@ -2642,6 +2642,29 @@
         }
       ],
       "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-CH08-10-STORY-CHAIN",
+      "artifact_type": "story_completeness_audit",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/第八至十回蛋子和尚盗法故事链核对.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045",
+        "SRC-007",
+        "SRC-012",
+        "SRC-032",
+        "SRC-050",
+        "SRC-054"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-STORY-COMPLETENESS",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-02"
     }
   ]
 }
