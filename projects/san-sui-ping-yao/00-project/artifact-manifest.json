@@ -3364,7 +3364,7 @@
       "artifact_type": "primary_source_text_snapshot_set",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/edition-build/source-text/NA11015/README.md",
-      "version": "1.1",
+      "version": "1.2",
       "status": "in_progress",
       "source_refs": [
         "SRC-052"
