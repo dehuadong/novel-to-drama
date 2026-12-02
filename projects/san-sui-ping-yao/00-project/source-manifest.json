@@ -149,13 +149,14 @@
     {
       "source_id": "SRC-056",
       "name": "中国哲学书电子化计划《新平妖传》数字文本",
-      "version": "CText所列四十回《新平妖传》数字文本；作者、成书年代、底本身份未明确。已定位第1—14、16—40回页面，第15回仅见目录回目未定位正文；各回多为页面/搜索索引段落级参校。2026-12-02复核第十三回页面（chapter=445719）：可见编号段落完整列出本回内容，并载有WUGUO未见的“杨巡检拜瘸师、赠衣被、安排东庄看屋及托蛋子和尚采购药料、左瘸儿欲食荤酒而被告知修炼禁荤”段落。详细差异见digital-witnesses/ctext/第十三回辅助见证与WUGUO差异记录-2026-12-02.md。SRC-050为同一CText文本体系早期第一回页面级登记，不构成独立见证。与SRC-061读书网所载同段来源关系未明，不重复计票。",
+      "version": "CText所列四十回《新平妖传》数字文本；作者、成书年代、底本身份未明确。已定位第1—14、16—40回页面，第15回仅见目录回目未定位正文；各回多为页面/搜索索引段落级参校。2026-12-02复核第十三回页面（chapter=445719）：可见编号段落完整列出本回内容，并载有WUGUO未见的“杨巡检拜瘸师、赠衣被、安排东庄看屋及托蛋子和尚采购药料、左瘸儿欲食荤酒而被告知修炼禁荤”段落。详细差异见digital-witnesses/ctext/第十三回辅助见证与WUGUO差异记录-2026-12-02.md。SRC-050为同一CText文本体系早期第一回页面级登记，不构成独立见证。与SRC-061读书网所载同段来源关系未明，不重复计票。 2026-12-02复核第十四回页面（chapter=220716）：CText编号段落覆盖金山纸虎后续、圣姑堂处置、张大鹏与朱能伪造天书、张大鹏改名张鸾、媚儿坠落东京等本回故事链。",
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-01",
       "locator": "https://ctext.org/wiki.pl?if=gb&remap=gb&res=5114991",
       "role": "independent_digital_witness",
       "additional_locators": [
-        "https://ctext.org/wiki.pl?chapter=445719&if=en&remap=gb"
+        "https://ctext.org/wiki.pl?chapter=445719&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=220716&if=en&remap=gb"
       ]
     },
     {
@@ -220,6 +221,27 @@
       "checked_at": "2026-12-02",
       "locator": "https://doosho.com/cn/713/13",
       "role": "collation_witness"
+    },
+    {
+      "source_id": "SRC-062",
+      "name": "古文岛（原古诗文网）《三遂平妖传》第十四回页面",
+      "version": "第十四回单回数字网页文本；页面底本身份未披露；正文覆盖金山纸虎后续、张大鹏与朱能伪造天书、张鸾改名、媚儿坠落东京及引见雷允恭等情节。与SRC-032、SRC-060同属相关网站页面体系，来源关系未明，不重复计票。",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-02",
+      "locator": "https://m.gushiwen.cn/guwen/bookv_c186a6dcf89b.aspx",
+      "role": "collation_witness"
+    },
+    {
+      "source_id": "SRC-063",
+      "name": "《宋朝事实》卷二天书降临与改元纪年",
+      "version": "记景德四年十一月二十七日真宗梦见神人、景德五年正月三日乙丑天书降、随后议改元大中祥符。作为历史纪年参校，不属于小说数字文本见证。",
+      "source_type": "historical_text_reference",
+      "checked_at": "2026-12-02",
+      "locator": "https://zh.wikisource.org/zh-hans/宋朝事实/卷02",
+      "additional_locators": [
+        "https://upload.wikimedia.org/wikipedia/commons/8/80/NLC511-03011378-60859_%E5%AE%8B%E6%9C%9D%E4%BA%8B%E5%AF%A6.pdf#page=33"
+      ],
+      "role": "chronology_reference"
     }
   ]
 }
