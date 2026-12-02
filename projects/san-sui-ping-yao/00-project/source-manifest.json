@@ -161,7 +161,7 @@
     {
       "source_id": "SRC-056",
       "name": "作者指定CText《新平妖传》数字文本（res=5114991）",
-      "version": "作者2026-12-02明确提供的CText书目入口；目录列四十回，已发现第一回正文页面候选chapter=2047074。其余章节页面与其他同题名CText数字记录的对应关系尚待确认；底本身份未明确。",
+      "version": "作者2026-12-02明确提供的CText书目入口；目录列四十回，已发现第一回正文页面候选chapter=2047074。其余章节页面与其他同题名CText数字记录的对应关系尚待确认；底本身份未明确。；2026-12-02定位第一回正文页chapter=2047074，搜索索引可见第1—20段及回末分解语，确认覆盖第一回；未保存本地连续全文",
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-01",
       "locator": "https://ctext.org/wiki.pl?if=gb&res=5114991&remap=gb",
