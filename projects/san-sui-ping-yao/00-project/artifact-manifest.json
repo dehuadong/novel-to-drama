@@ -2358,7 +2358,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第九、十回CADAL与数字文本校勘记录.md",
-      "version": "2.6",
+      "version": "2.7",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2599,7 +2599,7 @@
         },
         {
           "artifact_id": "A-P1-CH09-10-CADAL-COLLATION",
-          "version": "2.6"
+          "version": "2.7"
         }
       ],
       "updated_at": "2026-12-02"
@@ -2609,7 +2609,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/东京大学东洋文化研究所嘉会堂本微缩胶片线索核查.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-058",
