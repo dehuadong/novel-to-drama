@@ -3137,7 +3137,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/P1主要参考文本基线重建方案-2026-12-02.md",
       "version": "1.0",
-      "status": "in_progress",
+      "status": "superseded",
       "source_refs": [
         "SRC-052",
         "SRC-056",
@@ -3153,7 +3153,7 @@
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-CTEXT-DESIGNATED-ENTRY",
@@ -3298,7 +3298,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/edition-build/README.md",
       "version": "1.1",
-      "status": "in_progress",
+      "status": "superseded",
       "source_refs": [
         "SRC-052",
         "SRC-056",
@@ -3306,7 +3306,7 @@
         "SRC-045"
       ],
       "depends_on": [],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-BUILD-RULES",
