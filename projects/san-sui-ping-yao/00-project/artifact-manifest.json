@@ -3586,14 +3586,14 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/README.md",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052",
         "SRC-056",
         "SRC-045"
       ],
       "depends_on": [],
-      "updated_at": "2026-12-02",
+      "updated_at": "2026-12-03",
       "edition_id": "SAN-SUI-PING-YAO-40-WORKING-EDITION",
       "expected_units": 40,
       "chapters_dir": "chapters",
@@ -3644,9 +3644,10 @@
         "SRC-052",
         "SRC-045"
       ],
-      "frozen": true,
-      "frozen_at": "2026-12-02",
-      "freeze_sha256": "43d96c7e10840079f8f0954db8e818bf192316732026058b1706ba211f11aa6a"
+      "frozen": false,
+      "frozen_at": null,
+      "freeze_sha256": null,
+      "edition_status": "superseded"
     },
     {
       "artifact_id": "A-P2-CHAPTER-INDEX",
@@ -3736,7 +3737,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/README.md",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [],
       "depends_on": [
         {
@@ -3744,7 +3745,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITED-TEXT-FULL-100",
@@ -3752,7 +3753,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/全本.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052",
         "SRC-045"
@@ -3763,7 +3764,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-01",
@@ -3771,7 +3772,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第一回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -3781,7 +3782,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-02",
@@ -3789,7 +3790,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -3799,7 +3800,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-03",
@@ -3807,7 +3808,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -3817,7 +3818,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-04",
@@ -3825,7 +3826,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第四回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -3835,7 +3836,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-05",
@@ -3843,7 +3844,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第五回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -3853,7 +3854,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-06",
@@ -3861,7 +3862,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第六回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -3871,7 +3872,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-07",
@@ -3879,7 +3880,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第七回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -3889,7 +3890,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-08",
@@ -3897,7 +3898,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第八回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -3907,7 +3908,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-09",
@@ -3915,7 +3916,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第九回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -3925,7 +3926,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-10",
@@ -3933,7 +3934,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -3943,7 +3944,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-11",
@@ -3951,7 +3952,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十一回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -3961,7 +3962,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-12",
@@ -3969,7 +3970,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十二回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -3979,7 +3980,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-13",
@@ -3987,7 +3988,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十三回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -3997,7 +3998,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-14",
@@ -4005,7 +4006,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十四回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -4015,7 +4016,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-15",
@@ -4023,7 +4024,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十五回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -4033,7 +4034,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-16",
@@ -4041,7 +4042,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十六回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -4051,7 +4052,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-17",
@@ -4059,7 +4060,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十七回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -4069,7 +4070,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-18",
@@ -4077,7 +4078,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十八回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -4087,7 +4088,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-19",
@@ -4095,7 +4096,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十九回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -4105,7 +4106,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-20",
@@ -4113,7 +4114,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -4123,7 +4124,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-21",
@@ -4131,7 +4132,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十一回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -4141,7 +4142,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-22",
@@ -4149,7 +4150,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十二回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -4159,7 +4160,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-23",
@@ -4167,7 +4168,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十三回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -4177,7 +4178,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-24",
@@ -4185,7 +4186,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十四回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -4195,7 +4196,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-25",
@@ -4203,7 +4204,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十五回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -4213,7 +4214,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-26",
@@ -4221,7 +4222,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十六回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -4231,7 +4232,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-27",
@@ -4239,7 +4240,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十七回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -4249,7 +4250,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-28",
@@ -4257,7 +4258,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十八回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -4267,7 +4268,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-29",
@@ -4275,7 +4276,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十九回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -4285,7 +4286,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-30",
@@ -4293,7 +4294,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -4303,7 +4304,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-31",
@@ -4311,7 +4312,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十一回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -4321,7 +4322,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-32",
@@ -4329,7 +4330,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十二回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -4339,7 +4340,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-33",
@@ -4347,7 +4348,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十三回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -4357,7 +4358,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-34",
@@ -4365,7 +4366,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十四回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -4375,7 +4376,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-35",
@@ -4383,7 +4384,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十五回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -4393,7 +4394,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-36",
@@ -4401,7 +4402,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十六回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -4411,7 +4412,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-37",
@@ -4419,7 +4420,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十七回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -4429,7 +4430,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-38",
@@ -4437,7 +4438,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十八回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -4447,7 +4448,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-39",
@@ -4455,7 +4456,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十九回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -4465,7 +4466,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-CH-40",
@@ -4473,7 +4474,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第四十回.txt",
       "version": "1.0.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-052"
       ],
@@ -4483,7 +4484,7 @@
           "version": "1.0.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     }
   ],
   "updated_at": "2026-12-02"
