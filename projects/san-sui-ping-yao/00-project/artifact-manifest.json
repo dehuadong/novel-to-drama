@@ -2706,7 +2706,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第十一至十四回圣姑炼法与媚儿再现故事链核对.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2727,7 +2727,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第十四至十六回媚儿入东京与永儿投生故事链核对.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2747,7 +2747,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第十六至十八回张鸾祈雨与圣姑母女重逢故事链核对.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2767,7 +2767,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第十八至二十回永儿受法与胡家复起故事链核对.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2949,7 +2949,7 @@
       "artifact_type": "story_completeness_master_review",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/全书四十回故事链总复核.md",
-      "version": "1.6",
+      "version": "1.7",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
