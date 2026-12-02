@@ -1,10 +1,10 @@
 {
   "edition_id": "SAN-SUI-PING-YAO-40-WORKING-EDITION",
   "version": "1.0.0",
-  "status": "accepted",
-  "frozen": true,
-  "frozen_at": "2026-12-02",
-  "approved_by": "author",
+  "status": "superseded",
+  "frozen": false,
+  "frozen_at": null,
+  "approved_by": null,
   "phase_anchor": "N2D-P1",
   "chapter_count": 40,
   "chapters_path": "chapters/",
@@ -28,5 +28,5 @@
     "逐回校读状态表.md",
     "定稿记录.md"
   ],
-  "notes": "作者批准的项目正式工作定本；来源边界及未决事项透明披露，不宣称全书逐字双源校勘或某历史刊本原刊复原。"
+  "notes": "此前错误生成的混合派生工作稿，用户已指出正文质量不合格；不得作为当前正文工作底稿或P2输入。当前工作底稿为authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/。"
 }
