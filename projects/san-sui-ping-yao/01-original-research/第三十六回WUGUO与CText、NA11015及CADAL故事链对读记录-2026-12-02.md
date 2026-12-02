@@ -6,11 +6,11 @@
 
 - 主工作文本：SRC-045，WUGUO《三遂平妖传》第三十六回。
 - 候选正文：候选本第三十六回。
-- 辅助见证一：SRC-056，CText（https://ctext.org/wiki.pl?chapter=281793&if=gb）。
+- 补充见证一：SRC-090，CText（https://ctext.org/wiki.pl?chapter=281793&if=gb）；该页面不属于作者指定SRC-056（res=5114991）。
 - 辅助见证二：SRC-052，NA11015（https://www.shidianguji.com/book/NA11015/chapter/1ko0epxiwrsbm）。
 - 辅助见证三：CADAL02000633第三十六回（https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtq7z9c9hv）。
 - 辅助见证四：古文岛（原古诗文网）第三十六回（https://m.gushiwen.cn/guwen/bookv_2144edeee1fe.aspx）。
-- 多个辅助页面覆盖本回主要故事链，与WUGUO相互印证；不按站点数量投票。
+- NA11015 SRC-052与WUGUO覆盖本回主要故事链；SRC-090 CText、CADAL02000633及古文岛仅作补充交叉见证，不按站点数量投票。
 
 ## 故事链核查
 
@@ -65,7 +65,7 @@
 ## WUGUO与候选正文核查
 
 - 候选正文逐行覆盖WUGUO第三十六回正文，未发现实质性漏抄。
-- CText、NA11015、CADAL02000633及古文岛页面覆盖本回主要故事链，与WUGUO相互印证。
+- NA11015 SRC-052页面覆盖本回主要故事链，与WUGUO相互印证；CText chapter=281793属SRC-090，CADAL02000633及古文岛为其他补充见证。
 - 本轮不改正文。
 
 ## 后续审查提醒
