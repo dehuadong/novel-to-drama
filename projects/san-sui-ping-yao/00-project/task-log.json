@@ -49,7 +49,7 @@
         "artifact:A-P1-PRIMARY-BASELINE-RESET",
         "artifact:A-P1-CTEXT-DESIGNATED-ENTRY"
       ],
-      "latest_progress": "2026-12-02作者撤销WUGUO主工作文本规则，改以CText（SRC-056）与NA11015（SRC-052）并列为主要参考依据；WUGUO降为补充数字见证。新增P1主要参考文本基线重建方案，明确两项来源的实际覆盖缺口。"
+      "latest_progress": "2026-12-02：CText SRC-056与NA11015 SRC-052为主要参考来源；WUGUO SRC-045保留为此前已完成B01—B04内容核验的基线及补充数字见证。调整来源不触发既有故事核验重做。"
     },
     {
       "task_anchor": "N2D-P1-T02",
@@ -62,7 +62,7 @@
         "artifact:A-P1-CTEXT-DESIGNATED-ENTRY",
         "artifact:A-P1-CH02-PRIMARY-COLLATION"
       ],
-      "latest_progress": "2026-12-02继续核查第二回：NA11015第二回页面1ko0enuk2s65w已打开并确认覆盖玉帝发现袁公失踪、雷部擒拿、袁公取回《如意册》、修文院受审及弥衡动容等前段；页面Next后续尚未取得。CText chapter=256590明确属于SRC-090，不能计入作者指定SRC-056；SRC-056第二回正文页ID仍未确认。 2026-12-02追加：识典古籍NA11015第二回Next目标已解析为1ld8kphntjm7i，但正文缓存未命中；CText第二回新发现候选chapter=7294887，搜索索引可见对应回目及袁公被擒前段，暂未由res=5114991目录直链确认归属。SRC-090 chapter=256590继续严格隔离。",
+      "latest_progress": "2026-12-02：来源覆盖工作只补齐CText/NA11015可用页面、OCR与连续回文缺口；不把页面命中等同完整文本，也不要求对已核实故事回次重复制作故事链报告。",
       "updated_at": "2026-12-02"
     },
     {
@@ -127,7 +127,7 @@
         "artifact:A-P1-CH01-PRIMARY-COLLATION",
         "artifact:A-P1-CH02-PRIMARY-COLLATION"
       ],
-      "latest_progress": "2026-12-02：第一回故事链初核完成；第二回已建立NA11015与补充CText见证的故事链核对记录。NA11015当前页面只覆盖袁公受审前段；受赦、改封、猿众被逐、雾母布雾及石壁告诫仅由SRC-090补充页面提示，尚未由NA11015后续页或SRC-056核实。旧WUGUO故事链报告继续仅作线索。 2026-12-02追加：识典古籍NA11015第二回Next目标已解析为1ld8kphntjm7i，但正文缓存未命中；CText第二回新发现候选chapter=7294887，搜索索引可见对应回目及袁公被擒前段，暂未由res=5114991目录直链确认归属。SRC-090 chapter=256590继续严格隔离。",
+      "latest_progress": "2026-12-02作者明确：此前基于WUGUO完成的B01—B04故事情节核验作为既有基线保留，不再逐回重复核查。后续只用CText SRC-056与NA11015 SRC-052补足来源覆盖，并定向处理可能影响人物、事件、动机、因果、关键转折及原著忠实性的实质冲突；无实质差异处沿用既有核验结论。",
       "updated_at": "2026-12-02"
     },
     {
