@@ -2603,6 +2603,21 @@
         }
       ],
       "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-UTOKYO-MICROFILM-LEAD",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/东京大学东洋文化研究所嘉会堂本微缩胶片线索核查.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-058",
+        "SRC-012",
+        "SRC-007"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-02"
     }
   ]
 }
