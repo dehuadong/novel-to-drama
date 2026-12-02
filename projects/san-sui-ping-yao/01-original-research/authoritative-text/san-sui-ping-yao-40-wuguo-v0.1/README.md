@@ -47,7 +47,7 @@ WUGUO四十回数字文本一直是本项目主工作文本/正文工作底稿�
 | 22 | [chapters/第二十二回.txt](chapters/第二十二回.txt) | 已有局部对读，未完成逐字校勘 |
 | 23 | [chapters/第二十三回.txt](chapters/第二十三回.txt) | 已有局部对读，未完成逐字校勘 |
 | 24 | [chapters/第二十四回.txt](chapters/第二十四回.txt) | 待逐回校读 |
-| 25 | [chapters/第二十五回.txt](chapters/第二十五回.txt) | 待逐回校读 |
+| 25 | [chapters/第二十五回.txt](chapters/第二十五回.txt) | 已保留井底圣姑、永儿接见卜吉及“急难呼唤圣姑姑”前因，与第二十六回呼救衔接完整 |
 | 26 | [chapters/第二十六回.txt](chapters/第二十六回.txt) | 待逐回校读 |
 | 27 | [chapters/第二十七回.txt](chapters/第二十七回.txt) | 待逐回校读 |
 | 28 | [chapters/第二十八回.txt](chapters/第二十八回.txt) | 待逐回校读 |
