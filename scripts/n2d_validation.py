@@ -403,6 +403,10 @@ def cli(mode, argv=None):
     except OSError as e: print(f"报告写入失败：{e}", file=sys.stderr); return 2
     s = report.data()["summary"]
     print(f"N2D validation: {s['status']} | checks={s['total']} errors={s['errors']} warnings={s['warnings']}\nJSON: {jp}\nMarkdown: {mp}")
+    if report.errors or report.warnings:
+        for check in report.checks:
+            if check.status == "failed":
+                print(f"[{check.severity}] {check.check_id} | {check.subject} | {check.message}")
     return 2 if not root.is_dir() or not v.manifest else (1 if report.errors else 0)
 
 def validate_skills(root):
