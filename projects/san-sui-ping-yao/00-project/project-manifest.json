@@ -2,20 +2,20 @@
   "schema_version": "1.0.0",
   "project_id": "SAN-SUI-PING-YAO-40",
   "work_title": "新平妖传",
-  "work_version": "四十回本《新平妖传》；以CText（SRC-056）与NA11015（SRC-052）为两项主要参考依据并行整理；WUGUO（SRC-045）降为补充数字见证",
+  "work_version": "四十回本《新平妖传》；以WUGUO（SRC-045）现有四十回工作本为正文底稿，使用CText（SRC-056）、NA11015（SRC-052）及其他已取得数字文本按需比对；不预设任何单一来源为绝对权威",
   "project_root": ".",
   "workflow_state": "00-project/workflow-state.md",
   "artifact_manifest": "00-project/artifact-manifest.json",
   "source_manifest": "00-project/source-manifest.json",
   "task_log": "00-project/task-log.json",
   "created_at": "2026-12-01",
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-03",
   "phases": {
     "P0": {
       "status": "accepted",
       "auto_validation_status": "passed",
       "content_review_status": "accepted",
-      "review_conclusion": "用户已明确选择冯梦龙增补改订系统四十回本作为研究对象，以嘉会堂本系统为主工作底本；二十回本仅作比较材料，天许斋本独立处理。",
+      "review_conclusion": "用户已明确选择冯梦龙增补改订系统四十回本《新平妖传》作为研究对象；WUGUO现有四十回数字文本作为正文工作底稿，CText、NA11015及其他可获取材料用于比对；嘉会堂原叶只作补充材料，不作为全书强制标准。",
       "reviewer": "user",
       "accepted_at": "2026-12-01"
     },
@@ -23,12 +23,12 @@
       "status": "in_progress",
       "auto_validation_status": "not_run",
       "content_review_status": "changes_requested",
-      "review_conclusion": "历史版本1.0.0保留，但正文质量验收未通过。此前将作者批准冻结误解为正文质量已验收；现按作者反馈重新进入P1正文修订。既有故事核验和用户裁定直接继承。",
+      "review_conclusion": "当前以WUGUO 0.1.3为正文工作底稿，既有故事核验和用户裁定直接继承；CText、NA11015等现有数字文本用于必要比对。此前生成的1.0.0及0.2.0派生稿质量不合格，已撤销下游资格。P1仍待正文质量验收和用户最终确认。",
       "last_validation": {
         "checkpoint": "workflow_correction",
         "result": "not_run",
-        "checked_at": "2026-12-02",
-        "evidence": "已重写P1技能流程并纠正任务状态；待正文排版、完整性与情节连贯性审查。"
+        "checked_at": "2026-12-03",
+        "evidence": "已恢复WUGUO 0.1.3为当前正文工作底稿；第十、十七、三十二回实质性修订已完成并同步全本；当前CI结构/阶段入口检查通过，但P1正式交付验收尚未执行。"
       }
     },
     "P2": {
