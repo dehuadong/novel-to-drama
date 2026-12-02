@@ -20,51 +20,22 @@
       "accepted_at": "2026-12-01"
     },
     "P1": {
-      "status": "accepted",
-      "auto_validation_status": "waived",
-      "content_review_status": "accepted",
-      "last_validation": {
-        "checkpoint": "author_approved_scope_freeze",
-        "result": "waived",
-        "checked_at": "2026-12-02",
-        "evidence": "作者明确指示定本并进入P2；四十回分回、合订本及附属定本文件已建立并冻结。SHA-256见edited_text_bundle.freeze_sha256。"
-      },
-      "review_conclusion": "作者于2026-12-02明确批准将SAN-SUI-PING-YAO-40-WORKING-EDITION v1.0.0冻结并进入P2。此为范围明确的项目正式工作定本；来源组成与未决边界已披露，不宣称全书逐字双源校勘或历史刊本原刊复原。",
-      "acceptance_gates": {
-        "research_baseline": {
-          "status": "accepted",
-          "auto_validation_status": "waived",
-          "content_review_status": "accepted",
-          "review_conclusion": "来源身份、覆盖限制与参校边界已登记；按作者批准范围接受为P2研究基线。",
-          "reviewer": "author (explicit instruction)",
-          "accepted_at": "2026-12-02",
-          "waiver_reason": "作者明确要求按现有四十回工作文本直接定本并进入P2，停止以全书逐字双源校勘、来源直链补齐或影像核验作为阻塞条件。冻结版本已明确披露来源组成及未决项，不冒称历史原刊复原或全书逐字双源校勘。",
-          "waiver_approved_by": "author",
-          "waived_at": "2026-12-02"
-        },
-        "formal_edition": {
-          "status": "accepted",
-          "auto_validation_status": "waived",
-          "content_review_status": "accepted",
-          "review_conclusion": "四十回分回正文、合订本、凡例、校勘总表、未决项、逐回状态及冻结记录齐备；作者批准当前版本作为项目正式工作定本。",
-          "reviewer": "author (explicit instruction)",
-          "accepted_at": "2026-12-02",
-          "waiver_reason": "作者明确要求按现有四十回工作文本直接定本并进入P2，停止以全书逐字双源校勘、来源直链补齐或影像核验作为阻塞条件。冻结版本已明确披露来源组成及未决项，不冒称历史原刊复原或全书逐字双源校勘。",
-          "waiver_approved_by": "author",
-          "waived_at": "2026-12-02"
-        }
-      },
-      "reviewer": "author (explicit instruction)",
-      "accepted_at": "2026-12-02",
-      "waiver_reason": "作者明确要求按现有四十回工作文本直接定本并进入P2，停止以全书逐字双源校勘、来源直链补齐或影像核验作为阻塞条件。冻结版本已明确披露来源组成及未决项，不冒称历史原刊复原或全书逐字双源校勘。",
-      "waiver_approved_by": "author",
-      "waived_at": "2026-12-02"
-    },
-    "P2": {
       "status": "in_progress",
       "auto_validation_status": "not_run",
+      "content_review_status": "changes_requested",
+      "review_conclusion": "历史版本1.0.0保留，但正文质量验收未通过。此前将作者批准冻结误解为正文质量已验收；现按作者反馈重新进入P1正文修订。既有故事核验和用户裁定直接继承。",
+      "last_validation": {
+        "checkpoint": "workflow_correction",
+        "result": "not_run",
+        "checked_at": "2026-12-02",
+        "evidence": "已重写P1技能流程并纠正任务状态；待正文排版、完整性与情节连贯性审查。"
+      }
+    },
+    "P2": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
       "content_review_status": "not_started",
-      "review_conclusion": "已建立P2首轮目录、整体情节、人物、关系、世界观及特色工作稿；继续按冻结正文实际阅读并补足证据定位。"
+      "review_conclusion": "暂停，待P1正文质量验收和用户确认后启动。已有工作稿保留。"
     },
     "P3": {
       "status": "pending",
