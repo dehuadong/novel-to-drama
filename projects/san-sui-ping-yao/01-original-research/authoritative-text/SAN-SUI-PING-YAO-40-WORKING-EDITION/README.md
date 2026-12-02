@@ -28,3 +28,46 @@
 ## 冻结效力
 
 本版本经作者明确指示冻结，作为P2唯一指定输入。P2必须直接使用本目录正文，不得从其他来源自行拼接、替换或静默校改。遇到影响理解的具体疑点，引用本版未决项并回报，不在P2梗概中暗改原文。冻结后正文若需修改，另建1.0.1或后续版本并保留本版。
+
+## 分回文件清单
+
+- `chapters/第一回.txt`
+- `chapters/第二回.txt`
+- `chapters/第三回.txt`
+- `chapters/第四回.txt`
+- `chapters/第五回.txt`
+- `chapters/第六回.txt`
+- `chapters/第七回.txt`
+- `chapters/第八回.txt`
+- `chapters/第九回.txt`
+- `chapters/第十回.txt`
+- `chapters/第十一回.txt`
+- `chapters/第十二回.txt`
+- `chapters/第十三回.txt`
+- `chapters/第十四回.txt`
+- `chapters/第十五回.txt`
+- `chapters/第十六回.txt`
+- `chapters/第十七回.txt`
+- `chapters/第十八回.txt`
+- `chapters/第十九回.txt`
+- `chapters/第二十回.txt`
+- `chapters/第二十一回.txt`
+- `chapters/第二十二回.txt`
+- `chapters/第二十三回.txt`
+- `chapters/第二十四回.txt`
+- `chapters/第二十五回.txt`
+- `chapters/第二十六回.txt`
+- `chapters/第二十七回.txt`
+- `chapters/第二十八回.txt`
+- `chapters/第二十九回.txt`
+- `chapters/第三十回.txt`
+- `chapters/第三十一回.txt`
+- `chapters/第三十二回.txt`
+- `chapters/第三十三回.txt`
+- `chapters/第三十四回.txt`
+- `chapters/第三十五回.txt`
+- `chapters/第三十六回.txt`
+- `chapters/第三十七回.txt`
+- `chapters/第三十八回.txt`
+- `chapters/第三十九回.txt`
+- `chapters/第四十回.txt`
