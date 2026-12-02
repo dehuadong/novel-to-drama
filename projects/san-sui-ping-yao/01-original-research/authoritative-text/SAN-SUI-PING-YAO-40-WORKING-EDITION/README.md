@@ -1,6 +1,6 @@
 # 《新平妖传》四十回派生工作稿（已撤销正式定本资格）
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/README.md | status: historical -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/README.md | status: superseded -->
 
 - edition_id：`SAN-SUI-PING-YAO-40-WORKING-EDITION`
 - version：`1.0.0`
