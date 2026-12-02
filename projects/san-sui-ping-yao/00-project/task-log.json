@@ -45,7 +45,9 @@
         "artifact:A-P1-BASELINE-PLAN",
         "artifact:A-P1-WUGUO-INDEX",
         "artifact:A-P1-PREACCEPTANCE-AUDIT",
-        "artifact:A-P1-CADAL-IDENTITY-CHECK"
+        "artifact:A-P1-CADAL-IDENTITY-CHECK",
+        "artifact:A-P1-PRIMARY-BASELINE-RESET",
+        "artifact:A-P1-CTEXT-DESIGNATED-ENTRY"
       ],
       "latest_progress": "2026-12-02作者撤销WUGUO主工作文本规则，改以CText（SRC-056）与NA11015（SRC-052）并列为主要参考依据；WUGUO降为补充数字见证。新增P1主要参考文本基线重建方案，明确两项来源的实际覆盖缺口。"
     },
@@ -55,7 +57,9 @@
       "evidence": [
         "artifact:A-P1-CH1-COLLATION",
         "artifact:A-P1-WUGUO-INDEX",
-        "artifact:A-P1-PREACCEPTANCE-AUDIT"
+        "artifact:A-P1-PREACCEPTANCE-AUDIT",
+        "artifact:A-P1-PRIMARY-BASELINE-RESET",
+        "artifact:A-P1-CTEXT-DESIGNATED-ENTRY"
       ],
       "latest_progress": "来源对象重新拆分：作者指定CText SRC-056（res=5114991）目录列40回，目前只定位第一回正文页候选；同题名另一CText记录SRC-090（res=7964364）已定位39回页面、本地保存第4、5、8回全文，暂作补充见证，不计入SRC-056覆盖。NA11015本地已有第3、22—26、37—40回连续/完整OCR共10回，其余多为片段或页面命中。"
     },
@@ -117,7 +121,8 @@
         "artifact:A-P1-CH01-03-ORIGIN-STORY-CHAIN",
         "artifact:A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
         "artifact:A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-        "artifact:A-P1-CH23-40-DETAILED-REVIEWS"
+        "artifact:A-P1-CH23-40-DETAILED-REVIEWS",
+        "artifact:A-P1-CH01-PRIMARY-COLLATION"
       ],
       "latest_progress": "2026-12-02：以作者指定CText SRC-056第一回页面候选与NA11015第一回分段OCR，完成第一回故事事件链初核：灯花猕猴、吴越处女、玄女授剑、袁公盗册刻壁、天门报鼓。NA11015“二百单八”与36+72结构及CText“一百零八”冲突，暂判OCR疑误；CText连续全文及NA11015完整分页仍待补。旧WUGUO故事链报告仍只作线索。",
       "updated_at": "2026-12-02"
@@ -292,7 +297,8 @@
         "artifact:A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
         "artifact:A-P1-CH01-03-ORIGIN-STORY-CHAIN",
         "artifact:A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
-        "artifact:A-P1-40CH-STORY-CHAIN-MASTER-REVIEW"
+        "artifact:A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
+        "artifact:A-P1-PRIMARY-BASELINE-RESET"
       ],
       "latest_progress": "原WUGUO候选本0.1.2已降为历史待核稿，不再作为当前整理正文。新整理本须待CText与NA11015实际文本覆盖及主要异文核查完成后另建edition_id，不覆盖旧稿。",
       "updated_at": "2026-12-02"
@@ -305,7 +311,8 @@
         "artifact:A-P1-EDITION-VERSION-NOTE",
         "artifact:A-P1-STORY-COMPLETENESS",
         "artifact:A-P1-FORMAL-EDITION-ACCEPTANCE-REVIEW",
-        "artifact:A-P1-CH23-40-DETAILED-REVIEWS"
+        "artifact:A-P1-CH23-40-DETAILED-REVIEWS",
+        "artifact:A-P1-PRIMARY-BASELINE-RESET"
       ],
       "latest_progress": "P1正式定本验收基线已重置。WUGUO候选本不能作为新依据下的验收对象；研究基线、40回主要文本覆盖、故事链复核、新整理本及作者验收均待完成。",
       "updated_at": "2026-12-02"
