@@ -3486,6 +3486,28 @@
         }
       ],
       "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-CH37-40-WORKING-CANDIDATES",
+      "artifact_type": "working_text_candidates",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/chapters/working-candidates/",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-NA11015-STAGED-SNAPSHOTS",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-02"
     }
   ],
   "updated_at": "2026-12-02"
