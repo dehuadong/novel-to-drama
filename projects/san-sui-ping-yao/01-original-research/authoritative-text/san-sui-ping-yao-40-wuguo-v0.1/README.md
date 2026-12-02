@@ -54,7 +54,7 @@ WUGUO四十回数字文本一直是本项目主工作文本/正文工作底稿�
 | 29 | [chapters/第二十九回.txt](chapters/第二十九回.txt) | 待逐回校读 |
 | 30 | [chapters/第三十回.txt](chapters/第三十回.txt) | 待逐回校读 |
 | 31 | [chapters/第三十一回.txt](chapters/第三十一回.txt) | 待逐回校读 |
-| 32 | [chapters/第三十二回.txt](chapters/第三十二回.txt) | 待逐回校读 |
+| 32 | [chapters/第三十二回.txt](chapters/第三十二回.txt) | 故事链已核；已补入左黜之米、卜吉之钱来自本州仓库的来源说明 |
 | 33 | [chapters/第三十三回.txt](chapters/第三十三回.txt) | 待逐回校读 |
 | 34 | [chapters/第三十四回.txt](chapters/第三十四回.txt) | 待逐回校读 |
 | 35 | [chapters/第三十五回.txt](chapters/第三十五回.txt) | 待逐回校读 |
