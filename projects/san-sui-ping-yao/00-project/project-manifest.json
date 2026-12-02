@@ -20,9 +20,9 @@
       "accepted_at": "2026-12-01"
     },
     "P1": {
-      "status": "in_progress",
-      "auto_validation_status": "passed",
-      "content_review_status": "not_started",
+      "status": "accepted",
+      "auto_validation_status": "waived",
+      "content_review_status": "accepted",
       "last_validation": {
         "checkpoint": "primary_source_baseline_entry",
         "result": "passed",
@@ -33,24 +33,33 @@
         ],
         "evidence": "最新提交的GitHub Actions通过：36项Python单元测试、21项技能结构检查、P0项目/产物交付核验、P1阶段入口项目核验（26 checks）及P1来源/产物登记核验（1187 checks，0 errors/0 warnings）。该结果仅验证阶段入口与来源/产物登记，不代表P1研究基线内容验收或正式定本验收；P1 candidate/delivery门禁仍待主要来源文本包与逐回工作读法建立后执行。"
       },
-      "review_conclusion": "作者已撤销WUGUO主工作文本地位。当前以作者指定CText SRC-056（res=5114991）与NA11015 SRC-052为两项主要参考依据；同题名CText SRC-090（res=7964364）仅作补充见证。旧WUGUO候选编辑本仅作历史待核稿。文本覆盖和故事链正在重建，P1研究基线与正式定本均未验收。",
+      "review_conclusion": "作者于2026-12-02明确批准将SAN-SUI-PING-YAO-40-WORKING-EDITION v1.0.0冻结并进入P2。此为范围明确的项目正式工作定本；来源组成与未决边界已披露，不宣称全书逐字双源校勘或历史刊本原刊复原。",
       "acceptance_gates": {
         "research_baseline": {
-          "status": "in_progress",
-          "auto_validation_status": "passed",
-          "content_review_status": "not_started"
+          "status": "accepted",
+          "auto_validation_status": "waived",
+          "content_review_status": "accepted",
+          "review_conclusion": "来源身份、覆盖限制与参校边界已登记；按作者批准范围接受为P2研究基线。",
+          "reviewer": "author (explicit instruction)",
+          "accepted_at": "2026-12-02"
         },
         "formal_edition": {
-          "status": "pending",
-          "auto_validation_status": "not_run",
-          "content_review_status": "not_started"
+          "status": "accepted",
+          "auto_validation_status": "waived",
+          "content_review_status": "accepted",
+          "review_conclusion": "四十回分回正文、合订本、凡例、校勘总表、未决项、逐回状态及冻结记录齐备；作者批准当前版本作为项目正式工作定本。",
+          "reviewer": "author (explicit instruction)",
+          "accepted_at": "2026-12-02"
         }
-      }
+      },
+      "reviewer": "author (explicit instruction)",
+      "accepted_at": "2026-12-02"
     },
     "P2": {
-      "status": "pending",
+      "status": "in_progress",
       "auto_validation_status": "not_run",
-      "content_review_status": "not_started"
+      "content_review_status": "not_started",
+      "review_conclusion": "已建立P2首轮目录、整体情节、人物、关系、世界观及特色工作稿；继续按冻结正文实际阅读并补足证据定位。"
     },
     "P3": {
       "status": "pending",
