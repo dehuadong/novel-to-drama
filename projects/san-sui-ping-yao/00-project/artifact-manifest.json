@@ -2311,7 +2311,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/P1正式定本验收清单.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2326,7 +2326,7 @@
           "version": "0.1.2"
         }
       ],
-      "updated_at": "2026-12-01"
+      "updated_at": "2026-12-02"
     },
     {
       "artifact_id": "A-P1-EDITION-VERSION-NOTE",
