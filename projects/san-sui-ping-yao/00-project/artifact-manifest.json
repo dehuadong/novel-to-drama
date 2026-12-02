@@ -2986,7 +2986,7 @@
       "artifact_type": "story_completeness_master_review",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/全书四十回故事链总复核.md",
-      "version": "1.9",
+      "version": "2.0",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -3258,6 +3258,39 @@
         "SRC-052"
       ],
       "depends_on": [],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
+      "artifact_type": "story_continuity_matrix",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/P1全书人物身份与伏笔闭环矩阵-2026-12-02.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045",
+        "SRC-052",
+        "SRC-056",
+        "SRC-090"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
+          "version": "2.0"
+        },
+        {
+          "artifact_id": "A-P1-CH01-03-ORIGIN-STORY-CHAIN",
+          "version": "1.1"
+        },
+        {
+          "artifact_id": "A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
+          "version": "1.1"
+        }
+      ],
       "updated_at": "2026-12-02"
     }
   ],
