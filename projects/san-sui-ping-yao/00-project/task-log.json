@@ -264,7 +264,6 @@
         "00-project/workflow-state.md",
         "artifact:A-P1-PREACCEPTANCE-AUDIT",
         "artifact:A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-        "artifact:A-P1-EDITION-BUILD-README",
         "artifact:A-P1-EDITION-BUILD-RULES",
         "artifact:A-P1-EDITION-SOURCE-COVERAGE",
         "artifact:A-P1-NA11015-STAGED-SNAPSHOTS",
@@ -273,7 +272,7 @@
         "artifact:A-P1-NA11015-CH17-21-RECHECK",
         "artifact:A-P1-CH03-26-WORKING-CANDIDATES"
       ],
-      "latest_progress": "2026-12-02流程纠偏：此前状态误标completed。正文完整性/情节审查、实质疑点处理、排版清理及用户验收尚未完成；按精简后的P1正文流程继续。历史成果和已核实故事链直接继承，不重复核查。",
+      "latest_progress": "2026-12-03：继续以WUGUO 0.1.3为正文工作底稿，继承此前全部已完成故事链与校对成果；已依据现有CText/NA11015资料补回第十回第二次入洞段，修正第十七回五龙颜色，补入第三十二回官仓钱米来源说明，分回正文与全本同步。第九回第一次入洞恢复成果继承，不重复核对。其余未决问题已区分为原著连续性留白和不影响情节的普通文字/OCR差异；P1仍待四十回正文质量验收及用户确认。",
       "updated_at": "2026-12-03"
     },
     {
@@ -329,7 +328,7 @@
         "artifact:A-P1-NA11015-CH17-21-RECHECK",
         "artifact:A-P1-CH03-26-WORKING-CANDIDATES"
       ],
-      "latest_progress": "2026-12-02流程纠偏：此前状态误标completed。正文完整性/情节审查、实质疑点处理、排版清理及用户验收尚未完成；按精简后的P1正文流程继续。历史成果和已核实故事链直接继承，不重复核查。",
+      "latest_progress": "2026-12-03：继续以WUGUO 0.1.3为正文工作底稿，继承此前全部已完成故事链与校对成果；已依据现有CText/NA11015资料补回第十回第二次入洞段，修正第十七回五龙颜色，补入第三十二回官仓钱米来源说明，分回正文与全本同步。第九回第一次入洞恢复成果继承，不重复核对。其余未决问题已区分为原著连续性留白和不影响情节的普通文字/OCR差异；P1仍待四十回正文质量验收及用户确认。",
       "updated_at": "2026-12-03"
     },
     {
@@ -342,14 +341,13 @@
         "artifact:A-P1-FORMAL-EDITION-ACCEPTANCE-REVIEW",
         "artifact:A-P1-CH23-40-DETAILED-REVIEWS",
         "artifact:A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-        "artifact:A-P1-EDITION-BUILD-README",
         "artifact:A-P1-EDITION-BUILD-RULES",
         "artifact:A-P1-EDITION-SOURCE-COVERAGE",
         "artifact:A-P1-NA11015-STAGED-SNAPSHOTS",
         "artifact:A-P1-CH37-40-WORKING-CANDIDATES",
         "artifact:A-P1-CH03-26-WORKING-CANDIDATES"
       ],
-      "latest_progress": "2026-12-02流程纠偏：此前状态误标completed。正文完整性/情节审查、实质疑点处理、排版清理及用户验收尚未完成；按精简后的P1正文流程继续。历史成果和已核实故事链直接继承，不重复核查。",
+      "latest_progress": "2026-12-03：继续以WUGUO 0.1.3为正文工作底稿，继承此前全部已完成故事链与校对成果；已依据现有CText/NA11015资料补回第十回第二次入洞段，修正第十七回五龙颜色，补入第三十二回官仓钱米来源说明，分回正文与全本同步。第九回第一次入洞恢复成果继承，不重复核对。其余未决问题已区分为原著连续性留白和不影响情节的普通文字/OCR差异；P1仍待四十回正文质量验收及用户确认。",
       "updated_at": "2026-12-03"
     },
     {
