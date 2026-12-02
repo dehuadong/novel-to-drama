@@ -59,9 +59,10 @@
         "artifact:A-P1-WUGUO-INDEX",
         "artifact:A-P1-PREACCEPTANCE-AUDIT",
         "artifact:A-P1-PRIMARY-BASELINE-RESET",
-        "artifact:A-P1-CTEXT-DESIGNATED-ENTRY"
+        "artifact:A-P1-CTEXT-DESIGNATED-ENTRY",
+        "artifact:A-P1-CH02-PRIMARY-COLLATION"
       ],
-      "latest_progress": "来源对象重新拆分：作者指定CText SRC-056（res=5114991）目录列40回，已确认第一回正文页chapter=2047074覆盖第1—20段并以回末分解语收束，但尚未保存本地连续全文；其余章节页归属待确认。同题名SRC-090（res=7964364）已定位39回页面、本地保存第4、5、8回全文，暂作补充见证，不计入SRC-056覆盖。NA11015本地已有第3、22—26、37—40回连续/完整OCR共10回，其余多为片段或页面命中。"
+      "latest_progress": "2026-12-02继续核查第二回：NA11015第二回页面1ko0enuk2s65w已打开并确认覆盖玉帝发现袁公失踪、雷部擒拿、袁公取回《如意册》、修文院受审及弥衡动容等前段；页面Next后续尚未取得。CText chapter=256590明确属于SRC-090，不能计入作者指定SRC-056；SRC-056第二回正文页ID仍未确认。"
     },
     {
       "task_anchor": "N2D-P1-T03",
@@ -122,9 +123,10 @@
         "artifact:A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
         "artifact:A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
         "artifact:A-P1-CH23-40-DETAILED-REVIEWS",
-        "artifact:A-P1-CH01-PRIMARY-COLLATION"
+        "artifact:A-P1-CH01-PRIMARY-COLLATION",
+        "artifact:A-P1-CH02-PRIMARY-COLLATION"
       ],
-      "latest_progress": "2026-12-02：以作者指定CText SRC-056第一回页面候选与NA11015第一回分段OCR，完成第一回故事事件链初核：灯花猕猴、吴越处女、玄女授剑、袁公盗册刻壁、天门报鼓。NA11015“二百单八”与36+72结构及CText“一百零八”冲突，暂判OCR疑误；CText连续全文及NA11015完整分页仍待补。旧WUGUO故事链报告仍只作线索。",
+      "latest_progress": "2026-12-02：第一回故事链初核完成；第二回已建立NA11015与补充CText见证的故事链核对记录。NA11015当前页面只覆盖袁公受审前段；受赦、改封、猿众被逐、雾母布雾及石壁告诫仅由SRC-090补充页面提示，尚未由NA11015后续页或SRC-056核实。旧WUGUO故事链报告继续仅作线索。",
       "updated_at": "2026-12-02"
     },
     {
@@ -234,8 +236,11 @@
         "artifact:A-P1-NA11015-CH26-OCR",
         "artifact:A-P1-OPEN-QUESTIONS",
         "artifact:A-P1-COLLATION-MASTER",
-        "artifact:A-P1-PROOFREAD-STATUS"
-      ]
+        "artifact:A-P1-PROOFREAD-STATUS",
+        "artifact:A-P1-CH02-PRIMARY-COLLATION"
+      ],
+      "latest_progress": "2026-12-02：第二回NA11015页面1ko0enuk2s65w已登记为SRC-052补充定位；当前OCR止于弥衡听袁公陈情，Next后续页待取得。不得将网页后续导航未成功打开误记为回末。",
+      "updated_at": "2026-12-02"
     },
     {
       "task_anchor": "N2D-P1-T05",
