@@ -3292,6 +3292,72 @@
         }
       ],
       "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-EDITION-BUILD-README",
+      "artifact_type": "edition_build_workspace",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/README.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052",
+        "SRC-056",
+        "SRC-090",
+        "SRC-045"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-EDITION-BUILD-RULES",
+      "artifact_type": "edition_assembly_rules",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/assembly-rules.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052",
+        "SRC-056",
+        "SRC-090",
+        "SRC-045"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITION-BUILD-README",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
+      "artifact_type": "primary_source_coverage_matrix",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/source-coverage.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052",
+        "SRC-056",
+        "SRC-090",
+        "SRC-045"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITION-BUILD-README",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-NA11015-INDEX",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-CTEXT-COVERAGE-INDEX",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-02"
     }
   ],
   "updated_at": "2026-12-02"
