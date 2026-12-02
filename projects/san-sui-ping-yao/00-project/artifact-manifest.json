@@ -288,7 +288,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/NA11015全书OCR获取索引.md",
-      "version": "1.1",
+      "version": "1.2",
       "status": "in_progress",
       "source_refs": [
         "SRC-052",
@@ -350,7 +350,7 @@
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
-        "SRC-050"
+        "SRC-090"
       ],
       "depends_on": [],
       "updated_at": "2026-12-01"
@@ -363,7 +363,7 @@
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
-        "SRC-050"
+        "SRC-090"
       ],
       "depends_on": [],
       "updated_at": "2026-12-01"
@@ -402,7 +402,7 @@
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
-        "SRC-050"
+        "SRC-090"
       ],
       "depends_on": [],
       "updated_at": "2026-12-01"
@@ -1511,7 +1511,7 @@
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
-        "SRC-056"
+        "SRC-090"
       ],
       "depends_on": [
         {
@@ -2548,7 +2548,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-NA11015-BOOK-INDEX",
-          "version": "1.1"
+          "version": "1.2"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2986,7 +2986,7 @@
       "artifact_type": "story_completeness_master_review",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/全书四十回故事链总复核.md",
-      "version": "1.9",
+      "version": "2.0",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -3031,7 +3031,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "1.9"
+          "version": "2.0"
         },
         {
           "artifact_id": "A-P1-U013-WITNESS-ALIGNMENT",
@@ -3131,6 +3131,451 @@
         }
       ],
       "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-PRIMARY-BASELINE-RESET",
+      "artifact_type": "baseline_reconstruction_plan",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/P1主要参考文本基线重建方案-2026-12-02.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052",
+        "SRC-056",
+        "SRC-045"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-SOURCE-REGISTER",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-CTEXT-COVERAGE-INDEX",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-CTEXT-DESIGNATED-ENTRY",
+      "artifact_type": "source_identity_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/ctext/作者指定CText书目入口SRC-056来源说明.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-056"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-CH01-PRIMARY-COLLATION",
+      "artifact_type": "chapter_collation_record",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/第一回SRC-056与NA11015故事链对读记录-2026-12-02.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-056",
+        "SRC-052"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-PRIMARY-BASELINE-RESET",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-CH02-PRIMARY-COLLATION",
+      "artifact_type": "chapter_collation_record",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/第二回NA11015与CText补充见证故事链核对-2026-12-02.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052",
+        "SRC-090",
+        "SRC-056"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-PRIMARY-BASELINE-RESET",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-CH13-OCR",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/shidian-ocr/第十三回完整页面OCR.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-CH14-OCR",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/shidian-ocr/第十四回连续分页OCR.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-CH15-OCR",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/shidian-ocr/第十五回连续分页OCR.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-CH16-OCR",
+      "artifact_type": "text_derivative",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/shidian-ocr/第十六回完整页面OCR.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
+      "artifact_type": "story_continuity_matrix",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/P1全书人物身份与伏笔闭环矩阵-2026-12-02.md",
+      "version": "1.2",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045",
+        "SRC-052",
+        "SRC-056",
+        "SRC-090"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
+          "version": "2.0"
+        },
+        {
+          "artifact_id": "A-P1-CH01-03-ORIGIN-STORY-CHAIN",
+          "version": "1.1"
+        },
+        {
+          "artifact_id": "A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
+          "version": "1.1"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-EDITION-BUILD-README",
+      "artifact_type": "edition_build_workspace",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/README.md",
+      "version": "1.1",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052",
+        "SRC-056",
+        "SRC-090",
+        "SRC-045"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-EDITION-BUILD-RULES",
+      "artifact_type": "edition_assembly_rules",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/assembly-rules.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052",
+        "SRC-056",
+        "SRC-090",
+        "SRC-045"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITION-BUILD-README",
+          "version": "1.1"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
+      "artifact_type": "primary_source_coverage_matrix",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/source-coverage.md",
+      "version": "1.1",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052",
+        "SRC-056",
+        "SRC-090",
+        "SRC-045"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITION-BUILD-README",
+          "version": "1.1"
+        },
+        {
+          "artifact_id": "A-P1-NA11015-INDEX",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-CTEXT-COVERAGE-INDEX",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-STAGED-SNAPSHOTS",
+      "artifact_type": "primary_source_text_snapshot_set",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/source-text/NA11015/README.md",
+      "version": "1.2",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
+          "version": "1.1"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-BOUNDARY-REVIEW",
+      "artifact_type": "source_snapshot_boundary_review",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/NA11015暂存快照边界核查-2026-12-02.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-NA11015-STAGED-SNAPSHOTS",
+          "version": "1.2"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-CH19-20-SNAPSHOTS",
+      "artifact_type": "source_text_snapshots",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/source-text/NA11015/README.md",
+      "version": "1.2",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
+          "version": "1.1"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-CH17-21-RECHECK",
+      "artifact_type": "source_access_recheck",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/第十七至二十一回NA11015页面复开状态更新-2026-12-02.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
+          "version": "1.1"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-CH10-EXCERPTS",
+      "artifact_type": "source_text_excerpt",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/source-text/NA11015/第十回数字正文片段-前三页.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
+          "version": "1.1"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-SRC056-CATALOG-ATTRIBUTION-REVIEW",
+      "artifact_type": "source_identity_review",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/SRC-056目录对象与正文链接归属复核-2026-12-02.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-056",
+        "SRC-090"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
+          "version": "1.1"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-SRC056-PUBLIC-INDEX-RECHECK",
+      "artifact_type": "source_identity_review",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/SRC-056目录对象与正文链接归属复核-2026-12-02.md",
+      "version": "1.1",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-056",
+        "SRC-090"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-SRC056-CATALOG-ATTRIBUTION-REVIEW",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-CH37-40-WORKING-CANDIDATES",
+      "artifact_type": "working_text_candidates",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/chapters/working-candidates/",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-NA11015-STAGED-SNAPSHOTS",
+          "version": "1.2"
+        },
+        {
+          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
+          "version": "1.2"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-CH03-26-WORKING-CANDIDATES",
+      "artifact_type": "working_text_candidates",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/chapters/working-candidates/",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-NA11015-STAGED-SNAPSHOTS",
+          "version": "1.2"
+        },
+        {
+          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
+          "version": "1.2"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-CH10-12-PAGE-REOPEN",
+      "artifact_type": "source_coverage_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/第十至十二回NA11015网页数字正文逐页复开记录-2026-12-02.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-PRIMARY-BASELINE-RESET",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-PROVISIONAL-EDITION-020",
+      "artifact_type": "provisional_edited_text",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/",
+      "version": "0.2.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052",
+        "SRC-045"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-CH37-40-WORKING-CANDIDATES",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-CH03-26-WORKING-CANDIDATES",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
+          "version": "1.2"
+        }
+      ],
+      "updated_at": "2026-12-02"
     }
-  ]
+  ],
+  "updated_at": "2026-12-02"
 }

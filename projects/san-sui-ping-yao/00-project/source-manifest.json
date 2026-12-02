@@ -62,19 +62,20 @@
     {
       "source_id": "SRC-050",
       "name": "CText《新平妖传》第一回数字文本",
-      "version": "早期登记的CText第一回数字页面；现由SRC-056四十回目录/页面覆盖索引统一管理。与SRC-056属于同一平台数字文本体系的页面级/书目级登记，不是独立版本见证，不得与SRC-056重复计作一份独立证据",
+      "version": "早期登记的CText第一回数字页面（chapter=336018），现归入同题名另一数字文本记录SRC-090（res=7964364）；不与作者指定SRC-056重复计票",
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-01",
-      "locator": "https://ctext.org/wiki.pl?chapter=336018&if=gb"
+      "locator": "https://ctext.org/wiki.pl?chapter=336018&if=gb",
+      "role": "supplementary_page_alias"
     },
     {
       "source_id": "SRC-052",
-      "name": "识典古籍NA11015《墨憨斋批点北宋三遂平妖传》扫描OCR候选",
-      "version": "NA11015目录列四十回；已保存第一回分段OCR、第二回首段、第三回连续分页、第二十二回完整页面、第二十三回完整分页、第二十四至二十六回完整页面OCR、第三十七至四十回完整页面OCR；部分回次仍为片段或未保存；物理载体与嘉会堂原藏本对应关系未证，OCR仅作参校 2026-12-02补核第十七回页面（1ko0eovdjjpr7）：页面OCR可见榜文二千贯、奚道姑索三千贯、五龙颜色“青黄赤白黑”、旱情自去年十二月起；WUGUO/CText/古文岛读法分别为一千贯/一千贯/“青红赤白黑”/十一月起。黄龙读法与后文左瘸师击黄龙、土克水的斗法衔接较好，但OCR未核原叶，不据此直接改主文本。详见digital-witnesses/na11015/第十七回NA11015网页OCR见证记录-2026-12-02.md。 2026-12-02补定位第十八回OCR页面（1ko0eoy1qnd34），可见本回开头乘舟离博平及县令受牵连段落；该页OCR严重缺损，本次只作开篇辅助参校，不据此判断整回覆盖或改写正文。 2026-12-02补定位第十九回OCR页面（1ko0ep0kbpnuo）：可见留义招待胡员外、陈善与留义分别赠钱等本回开头内容；OCR候选只作补充参校，不据其片段判断整回覆盖。 2026-12-02补核第二十一回页面（1llwtpam4hxk4）：覆盖永儿变钱、胡家重兴、豆人纸马斗阵、胡员外斩杀后又见活永儿等故事链；OCR存在错字，作为辅助见证。 2026-12-02补核第二十二回OCR页面（1ko0ep5j39b8o）：覆盖胡员外确认扫帚替身、设计嫁女、媒婆议亲等开篇故事链；页面OCR存在缺损，作为辅助见证。 2026-12-02补核第二十三回页面（1ko0ep8csbiug）：覆盖圣姑解释宿债、城楼夜游、憨哥被射下、开封府疑案、永儿携游仙枕离家等情节；OCR文字层作为辅助参校。 2026-12-02补核第二十六回OCR页面（1llwtpnpv1h6e）：覆盖知州判卜吉刺配、野猪林张鸾救卜吉、双月术及金鼎飞入公堂等故事链；OCR异常只作辅助参校。 2026-12-02补核第二十七回OCR页面（1llwtpoxagyei）：覆盖包拯整治开封府、任迁与张屠相识、左瘸师法环惹事等情节；OCR异常只作辅助参校。 2026-12-02补核第二十八回OCR页面（1llwtq1z4n3o9）：覆盖任吴张入佛腹、圣姑传授法术、张鸾救卜吉、善王太尉到寺等事件；OCR异常只作辅助参校。 2026-12-02补核第三十一回OCR页面（1ko0epnh1gwzk）：覆盖弹子和尚再被捕、受刑逃脱、朝廷下令缉妖、永儿卖泥蜡烛引王则入圣姑庄院等事件。 2026-12-02补核第三十二回OCR页面（1ko0eppl9sjs8）：覆盖张鸾、卜吉、左黜到场、王则与永儿成婚、知州张德压榨商铺与军士、六千军士获钱米及王则被捕等事件；该NA11015页面读张鸾。 2026-12-02补核第三十三回OCR页面（1ko0eprhng3du）：覆盖王则被捕后左瘸师动员两营军士、张鸾与卜吉杀知州、王则分配财物等故事链。 2026-12-02补核第三十六回OCR页面（1ko0epxiwrsbm）：覆盖文彦博三路兴师、张鸾与卜吉退出、左黜法术、曹伟唧筒破法、张琪/吴旺/任迁各自败阵、赵无瑕显灵预警等事件。 作者2026-12-02说明：NA11015所关联原本影像来自日本内阁文库，平台文字为OCR，机器译文经人工校对并另有人工作白话处理；参校须区分OCR原文、校对译文、白话处理三层，后两者仅辅助理解，不替代原文。列为主要参校来源，与CText并行使用；OCR仍需防误识。 2026-12-02经第十五回“下一篇”导航定位第十六回页面（1ko0eosz8onbj），OCR作“景德元年”，与WUGUO/CText一致；另确认第十五回后续分段页面（1ld8kpzgal3q3、1ld8kpzgamiaj、1ld8kpzgamuxn），用于衔接第十六回起页。 2026-12-02补核第三十二回页面（1ko0eppl9sjs8）：保留张鸾取回城隍处一千贯、弹子和尚三千贯、六千军士每人一贯、现有四千尚缺二千、张鸾包足三千、卜吉安排五人驮钱等叙事；回末明言“瘸师的米，卜吉的钱，都是本州仓库中运来的”，WUGUO候选未见该句。与CText第三十二回互证。",
-      "source_type": "cabinet_library_scan_backed_ocr_and_reviewed_translation",
+      "name": "识典古籍NA11015《墨憨斋批点北宋三遂平妖传》PDF基础数字正文",
+      "version": "NA11015目录列四十回；已保存第一回分段OCR、第二回首段、第三回连续分页、第二十二回完整页面、第二十三回完整分页、第二十四至二十六回完整页面OCR、第三十七至四十回完整页面OCR；部分回次仍为片段或未保存；物理载体与嘉会堂原藏本对应关系未证，OCR仅作参校 2026-12-02补核第十七回页面（1ko0eovdjjpr7）：页面OCR可见榜文二千贯、奚道姑索三千贯、五龙颜色“青黄赤白黑”、旱情自去年十二月起；WUGUO/CText/古文岛读法分别为一千贯/一千贯/“青红赤白黑”/十一月起。黄龙读法与后文左瘸师击黄龙、土克水的斗法衔接较好，但OCR未核原叶，不据此直接改主文本。详见digital-witnesses/na11015/第十七回NA11015网页OCR见证记录-2026-12-02.md。 2026-12-02补定位第十八回OCR页面（1ko0eoy1qnd34），可见本回开头乘舟离博平及县令受牵连段落；该页OCR严重缺损，本次只作开篇辅助参校，不据此判断整回覆盖或改写正文。 2026-12-02补定位第十九回OCR页面（1ko0ep0kbpnuo）：可见留义招待胡员外、陈善与留义分别赠钱等本回开头内容；OCR候选只作补充参校，不据其片段判断整回覆盖。 2026-12-02补核第二十一回页面（1llwtpam4hxk4）：覆盖永儿变钱、胡家重兴、豆人纸马斗阵、胡员外斩杀后又见活永儿等故事链；OCR存在错字，作为辅助见证。 2026-12-02补核第二十二回OCR页面（1ko0ep5j39b8o）：覆盖胡员外确认扫帚替身、设计嫁女、媒婆议亲等开篇故事链；页面OCR存在缺损，作为辅助见证。 2026-12-02补核第二十三回页面（1ko0ep8csbiug）：覆盖圣姑解释宿债、城楼夜游、憨哥被射下、开封府疑案、永儿携游仙枕离家等情节；OCR文字层作为辅助参校。 2026-12-02补核第二十六回OCR页面（1llwtpnpv1h6e）：覆盖知州判卜吉刺配、野猪林张鸾救卜吉、双月术及金鼎飞入公堂等故事链；OCR异常只作辅助参校。 2026-12-02补核第二十七回OCR页面（1llwtpoxagyei）：覆盖包拯整治开封府、任迁与张屠相识、左瘸师法环惹事等情节；OCR异常只作辅助参校。 2026-12-02补核第二十八回OCR页面（1llwtq1z4n3o9）：覆盖任吴张入佛腹、圣姑传授法术、张鸾救卜吉、善王太尉到寺等事件；OCR异常只作辅助参校。 2026-12-02补核第三十一回OCR页面（1ko0epnh1gwzk）：覆盖弹子和尚再被捕、受刑逃脱、朝廷下令缉妖、永儿卖泥蜡烛引王则入圣姑庄院等事件。 2026-12-02补核第三十二回OCR页面（1ko0eppl9sjs8）：覆盖张鸾、卜吉、左黜到场、王则与永儿成婚、知州张德压榨商铺与军士、六千军士获钱米及王则被捕等事件；该NA11015页面读张鸾。 2026-12-02补核第三十三回OCR页面（1ko0eprhng3du）：覆盖王则被捕后左瘸师动员两营军士、张鸾与卜吉杀知州、王则分配财物等故事链。 2026-12-02补核第三十六回OCR页面（1ko0epxiwrsbm）：覆盖文彦博三路兴师、张鸾与卜吉退出、左黜法术、曹伟唧筒破法、张琪/吴旺/任迁各自败阵、赵无瑕显灵预警等事件。 作者2026-12-02说明：NA11015所关联原本影像来自日本内阁文库，平台文字为OCR，机器译文经人工校对并另有人工作白话处理；参校须区分OCR原文、校对译文、白话处理三层，后两者仅辅助理解，不替代原文。列为主要参校来源，与CText并行使用；OCR仍需防误识。 2026-12-02经第十五回“下一篇”导航定位第十六回页面（1ko0eosz8onbj），OCR作“景德元年”，与WUGUO/CText一致；另确认第十五回后续分段页面（1ld8kpzgal3q3、1ld8kpzgamiaj、1ld8kpzgamuxn），用于衔接第十六回起页。 2026-12-02补核第三十二回页面（1ko0eppl9sjs8）：保留张鸾取回城隍处一千贯、弹子和尚三千贯、六千军士每人一贯、现有四千尚缺二千、张鸾包足三千、卜吉安排五人驮钱等叙事；回末明言“瘸师的米，卜吉的钱，都是本州仓库中运来的”，WUGUO候选未见该句。与CText第三十二回互证。；作者2026-12-02明确指定为主要参考依据，与SRC-056并列使用；NA11015原文OCR、人工校对译文、人工白话处理分层使用 作者最新工作规则：NA11015为基于PDF形成的数字文档，P1直接使用其数字正文作为主要阅读与核校对象；不把重新OCR或全书逐页读取影像设为前置条件。PDF/影像仅在正文缺失、乱码或关键情节疑点无法判断时定向辅助。既有文件名及早期记录中的“OCR”仅保留历史档案名称，不代表继续OCR要求。 2026-12-02补核第三十四回页面（1ko0eptbpaf5g）、第三十五回页面（1ko0epvkpfho4）：两页均可直接读取数字正文并覆盖整回；第三十四回交代刘彦威奉命征讨及弹子和尚仅出资未参与杀州官，第三十五回覆盖王俊、永儿私情、赵无瑕殉节和朝廷换将。第三十六回页面（1ko0epxiwrsbm）已核读，覆盖三路兴师、张鸾卜吉退出、永儿劝王则拒降及曹伟破法等全回故事链。页面核读不等于本地连续正文快照已保存或逐字校勘完成。",
+      "source_type": "pdf_derived_digital_text_with_auxiliary_translation_layers",
       "checked_at": "2026-12-01",
       "locator": "https://www.shidianguji.com/book/NA11015/chapter/1ld8kpg1chamz",
-      "role": "primary_scan_backed_collation_reference",
+      "role": "primary_digital_text_reference",
       "additional_locators": [
         "https://www.shidianguji.com/book/NA11015/chapter/1ko0ep5j39b8o",
         "https://www.shidianguji.com/zh/book/NA11015/chapter/1ko0ep8csbiug",
@@ -87,15 +88,15 @@
         "https://www.shidianguji.com/book/NA11015/chapter/1ko0ep0kbpnuo",
         "https://www.shidianguji.com/zh/book/NA11015/chapter/1llwtpam4hxk4",
         "https://www.shidianguji.com/zh/book/NA11015/chapter/1ko0ep5j39b8o",
-        "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtpnpv1h6e",
-        "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtpoxagyei",
-        "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtq1z4n3o9",
         "https://www.shidianguji.com/book/NA11015/chapter/1ko0epnh1gwzk",
         "https://www.shidianguji.com/book/NA11015/chapter/1ko0eppl9sjs8",
         "https://www.shidianguji.com/book/NA11015/chapter/1ko0eprhng3du",
         "https://www.shidianguji.com/book/NA11015/chapter/1ko0epxiwrsbm",
         "https://www.shidianguji.com/book/NA11015/chapter/1ko0eosz8onbj",
-        "https://www.shidianguji.com/book/NA11015/chapter/1ko0eoqy9asjk"
+        "https://www.shidianguji.com/book/NA11015/chapter/1ko0eoqy9asjk",
+        "https://www.shidianguji.com/book/NA11015/chapter/1ko0enuk2s65w",
+        "https://www.shidianguji.com/zh/book/NA11015/chapter/1ko0eptbpaf5g",
+        "https://www.shidianguji.com/book/NA11015/chapter/1ko0epvkpfho4"
       ]
     },
     {
@@ -154,42 +155,22 @@
     {
       "source_id": "SRC-045",
       "name": "WUGUO《三遂平妖传》连续阅读数字文本",
-      "version": "底本/版本身份未披露；第1—40回40个独立阅读文本文件已采集；项目主工作文本；不认定为嘉会堂原刊转录，版本关系待对读",
+      "version": "底本/版本身份未披露；第1—40回40个独立阅读文本文件已采集；项目主工作文本；不认定为嘉会堂原刊转录，版本关系待对读；作者2026-12-02认定该转载文本不可靠，降为补充数字见证，不得作为正文主依据或自动定本来源",
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-01",
       "locator": "https://wuguo.org/ja/novel/200/catalog",
-      "role": "primary_working_text"
+      "role": "supplementary_digital_witness_only"
     },
     {
       "source_id": "SRC-056",
-      "name": "中国哲学书电子化计划《新平妖传》数字文本",
-      "version": "CText所列四十回《新平妖传》数字文本；作者、成书年代、底本身份未明确。已定位第1—14、16—40回页面，第15回仅见目录回目未定位正文；各回多为页面/搜索索引段落级参校。2026-12-02复核第十三回页面（chapter=445719）：可见编号段落完整列出本回内容，并载有WUGUO未见的“杨巡检拜瘸师、赠衣被、安排东庄看屋及托蛋子和尚采购药料、左瘸儿欲食荤酒而被告知修炼禁荤”段落。详细差异见digital-witnesses/ctext/第十三回辅助见证与WUGUO差异记录-2026-12-02.md。SRC-050为同一CText文本体系早期第一回页面级登记，不构成独立见证。与SRC-061读书网所载同段来源关系未明，不重复计票。 2026-12-02复核第十四回页面（chapter=220716）：CText编号段落覆盖金山纸虎后续、圣姑堂处置、张大鹏与朱能伪造天书、张大鹏改名张鸾、媚儿坠落东京等本回故事链。 2026-12-02复核第十六回页面（chapter=454602）：覆盖胡家求子、张鸾典当画像、院君焚画怀孕、永儿出生与成长、张鸾离京赴博平；页面亦写“景德元年”真宗驾崩、仁宗即位，与史实乾兴元年不符，详见SRC-068纪年参校记录。 2026-12-02补核第十七回页面（chapter=180903）：与WUGUO、古文岛相同，作五色龙“青红赤白黑”，榜文酬谢一千贯，旱情自去年十一月起；后文却出现黄龙与黑龙相斗，构成前文龙色列表与后文斗法的内部衔接疑点。 2026-12-02补核第十八回页面（chapter=170961）：完整覆盖乘舟离博平、圣姑现身与张鸾相见、十三年前媚儿身世回叙、十五年后真人计划、圣姑故意降天火使胡家破产、胡员外冒雪讨债及留义相助等故事链，与WUGUO相互印证。 2026-12-02补核第十九回页面（chapter=65241）：覆盖陈善与留义分别赠钱、永儿雪中买饼遇乞婆、圣姑试探并授《如意宝册》、永儿夜间开册等故事链；回首另载四句诗，WUGUO未见，作为辅助页面附加诗句记录。 2026-12-02补核第二十回页面（chapter=298047）：完整覆盖永儿变钱、变米、胡员外打女烧册、圣姑取回宝册、夜赴相国寺学法、圣姑暗中辅助解释及胡员外升空等事件。 2026-12-02补核第二十一回页面（chapter=8379486）：覆盖胡家变钱、重开彩帛铺、豆人纸马斗阵、胡员外杀“永儿”后又见活永儿等故事链。 2026-12-02补核第二十二回页面（chapter=169719）：覆盖胡员外因永儿法术欲将其嫁出、先后拒绝张家/唐家聪明青年、最终选择焦家憨哥、婚礼揭露憨哥真实状况、永儿新婚夜不与憨哥合被等故事链。 2026-12-02补核第二十三回页面（chapter=306576）：覆盖圣姑解释永儿与贾清风前世宿债、婚后三年夜游城楼、巡军射中憨哥、开封府疑案及三千贯悬赏、永儿离家赴郑州、游仙枕转交陈善并由费将仕打碎等故事链。 2026-12-02补核第二十四回页面（chapter=1607772）：覆盖游仙枕释放二十余名宫人、费将仕得知永儿被通缉、永儿变幻戏弄轻薄男子、变虎惊人、搭载郑州客长、进入刁通判空宅并跳井、客长被误抓等事件。 2026-12-02复核第二十五回页面（chapter=321348）：CText在卜吉进入井底宫殿后增载青衣女童迎接、圣姑与胡永儿现身、永儿说明因卜吉纯善而有意度他、圣姑嘱其日后呼唤圣姑姑、并安排金鼎交付的段落；WUGUO本回直接写卜吉见本州之神授鼎，不载该段。此增补也见于SRC-076二卷本卷二第七回，来源关系未明，不重复计票。 2026-12-02补核第二十六回页面（chapter=8824611）：覆盖知州判卜吉刺配、吴孔目传密令、董超薛霸野猪林欲杀卜吉、卜吉呼唤圣姑姑、张鸾以双月术救人、金鼎飞入公堂及卜吉斩知州后乘鼎离去。与WUGUO主要故事链相合。 2026-12-02补核第二十七回页面（chapter=77001）：覆盖郑州知州被杀后仁宗任包拯整治开封府、任迁与张屠相识、左瘸师法环使猪头咬人、吴三郎灶火不着、三人追赶左瘸师至莫坡寺等故事链。 2026-12-02补核第二十八回页面（chapter=522103）：覆盖任吴张追入莫坡寺、进入佛腹庄院、圣姑以婆婆身份款待并授三人法术、张屠得水火葫芦、吴三郎得纸马、任迁得变虎法、张鸾救下并收卜吉为徒、善王太尉到寺及和尚欲戏弄太尉等事件。 2026-12-02补核第二十九回页面（chapter=407757）：覆盖弹子和尚向善王太尉募缘三千贯、金桥运钱、包拯命捕、杜七圣续头法被弹子和尚摄魂破法后还魂等故事链；并明确京师称其“弹子和尚”，旧名蛋子。 2026-12-02补核第三十回页面（chapter=400299）：覆盖温殿直追捕、李二夫妻告发、弹子和尚化扫帚脱身、李二领赏开店、和尚伪装道人施法、李二坠幡竿而死等故事链。 2026-12-02补核第三十一回页面（chapter=3807813）：覆盖弹子和尚被猪羊血、马尿、大蒜破法后跌入尿池、受刑、临刑喷酒逃脱、朝廷下令河北缉妖、永儿卖泥蜡烛引王则入圣姑庄院等故事链；页面作“五百年姻眷”。 2026-12-02补核第三十二回页面（chapter=282141）：覆盖张鸾、卜吉、左黜相继到场、王则与永儿成婚、三日后返贝州、知州张德剪短彩帛推责、两营军士欠饷、六千军士领钱米及王则被捕等故事链；读张鸾。 2026-12-02补核第三十四回页面（chapter=462306）：覆盖仁宗派刘彦威讨伐贝州、左黜/张鸾/卜吉三次击退官军、胡永儿追击并攻取十余县、王则称东平郡王及叛军扩张等故事链。 2026-12-02补核第三十六回页面（chapter=281793）：覆盖文彦博与曹伟三路进兵、张鸾/卜吉退出叛军、曹伟以唧筒喷射秽物破法、张琪/吴旺/任迁三人法术被破及赵无瑕显灵预警等故事链。 作者2026-12-02明确列为主要参校来源，与NA11015并行使用；WUGUO仍为主工作文本。",
+      "name": "作者指定CText《新平妖传》数字文本（res=5114991）",
+      "version": "作者2026-12-02明确提供的CText书目入口；目录列四十回，已发现第一回正文页面候选chapter=2047074。其余章节页面与其他同题名CText数字记录的对应关系尚待确认；底本身份未明确。；2026-12-02定位第一回正文页chapter=2047074，搜索索引可见第1—20段及回末分解语，确认覆盖第一回；未保存本地连续全文",
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-01",
-      "locator": "https://ctext.org/wiki.pl?if=gb&remap=gb&res=5114991",
+      "locator": "https://ctext.org/wiki.pl?if=gb&res=5114991&remap=gb",
       "role": "primary_collation_reference",
       "additional_locators": [
-        "https://ctext.org/wiki.pl?chapter=445719&if=en&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=220716&if=en&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=454602&if=en&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=180903&if=en&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=170961&if=en&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=65241&if=en&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=298047&if=en",
-        "https://ctext.org/wiki.pl?chapter=8379486&if=gb&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=169719&if=gb&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=306576&if=en&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=1607772&if=gb&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=321348&if=gb&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=8824611&if=gb&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=77001&if=en&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=522103&if=gb&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=407757&if=gb&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=400299&if=gb",
-        "https://ctext.org/wiki.pl?chapter=3807813&if=gb&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=282141&if=en&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=462306&if=gb&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=281793&if=gb"
+        "https://ctext.org/wiki.pl?chapter=2047074&if=en&remap=gb"
       ]
     },
     {
@@ -390,7 +371,7 @@
     {
       "source_id": "SRC-076",
       "name": "识典古籍《三遂平妖传二卷》卷二第七回数字文本",
-      "version": "页面书名《三遂平妖传二卷》，正文署东原罗贯中编次、钱塘王慎修校梓；卷二第七回“八角井卜吉遇圣姑姑，献金鼎刺配卜密州”与WUGUO四十回本第二十五回对应同一故事单元。载有CText四十回本同样的增补：圣姑、胡永儿在井下宫殿接见卜吉，永儿解释因其纯善而有意度他，圣姑嘱其遇急难呼唤圣姑姑，并安排其带金鼎上井。该版本分回结构不同，不直接按回次等同；底本与CText来源关系未明，不重复计票。详见projects/san-sui-ping-yao/01-original-research/digital-witnesses/cadal-two-volume/卷二第七回卜吉遇圣姑网页见证记录-2026-12-02.md。",
+      "version": "页面书名《三遂平妖传二卷》，正文署东原罗贯中编次、钱塘王慎修校梓；卷二第七回“八角井卜吉遇圣姑姑，献金鼎刺配卜密州”与WUGUO四十回本第二十五回对应同一故事单元。载有CText四十回本同样的增补：圣姑、胡永儿在井下宫殿接见卜吉，永儿解释因其纯善而有意度他，圣姑嘱其遇急难呼唤圣姑姑，并安排其带金鼎上井。该版本分回结构不同，不直接按回次等同；底本与CText来源关系未明，不重复计票。详见projects/san-sui-ping-yao/01-original-research/digital-witnesses/cadal-two-volume/卷二第七回卜吉遇圣姑网页见证记录-2026-12-02.md。 2026-12-02补核：该卷二第七回的井底相见、永儿度卜吉、圣姑解禁及交付金鼎段落，与NA11015第二十五回数字正文相合；该相合只作文本对应记录，不据此推定底本独立性。",
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-02",
       "locator": "https://www.shidianguji.com/book/CADAL02016268/chapter/1lj8alyrs10dl",
@@ -515,6 +496,77 @@
       "checked_at": "2026-12-02",
       "locator": "https://m.gushiwen.cn/guwen/bookv_2144edeee1fe.aspx",
       "role": "collation_witness"
+    },
+    {
+      "source_id": "SRC-090",
+      "name": "CText《新平妖传》同题名另一数字文本记录（res=7964364）",
+      "version": "与作者指定SRC-056（res=5114991）目录回目相同；已定位第1—14回及第16—40回页面，第15回正文页面未定位；本地保存第4、5、8回全文；与SRC-056的数字对象/底本关系未证，暂作补充见证。",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-02",
+      "locator": "https://ctext.org/wiki.pl?if=gb&remap=gb&res=7964364",
+      "role": "supplementary_collation_reference_pending_identity_check",
+      "additional_locators": [
+        "https://ctext.org/wiki.pl?chapter=336018&if=gb",
+        "https://ctext.org/wiki.pl?chapter=336018&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=256590&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=2233644&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=363708&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=110679&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=129198&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=457086&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=467769&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=480795&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=477948&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=389520&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=190491&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=445719&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=220716&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=454602&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=180903&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=170961&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=65241&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=298047&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=491835&if=gb",
+        "https://ctext.org/wiki.pl?chapter=169719&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=306576&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=1607772&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=321348&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=160251&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=77001&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=58644&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=407757&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=6380010&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=219066&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=282141&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=8027115&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=462306&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=194964&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=281793&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=414354&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=198909&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=363444&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=142863&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=298047&if=en",
+        "https://ctext.org/wiki.pl?chapter=8379486&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=306576&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=8824611&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=522103&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=400299&if=gb",
+        "https://ctext.org/wiki.pl?chapter=3807813&if=gb&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=281793&if=gb"
+      ]
+    },
+    {
+      "source_id": "SRC-091",
+      "name": "识典古籍《新平妖传》第二十七、二十八回数字文本（CADAL02000633）",
+      "version": "页面分别为第二十七回1llwtpoxagyei、第二十八回1llwtq1z4n3o9，属于CADAL02000633数字对象；该对象与NA11015（SRC-052）不是同一对象，不得混同。页面覆盖包拯整治开封府、左瘸师引任吴张入莫坡寺、圣姑授法、蛋子和尚及张鸾卜吉出场等故事链。底本身份及其与其他见证的关系未明。",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-02",
+      "locator": "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtpoxagyei",
+      "role": "collation_witness",
+      "additional_locators": [
+        "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtq1z4n3o9"
+      ]
     }
   ]
 }

@@ -2,14 +2,14 @@
   "schema_version": "1.0.0",
   "project_id": "SAN-SUI-PING-YAO-40",
   "work_title": "新平妖传",
-  "work_version": "四十回本《新平妖传》；WUGUO为主工作文本，嘉会堂/二十回/天许斋分立参校",
+  "work_version": "四十回本《新平妖传》；以CText（SRC-056）与NA11015（SRC-052）为两项主要参考依据并行整理；WUGUO（SRC-045）降为补充数字见证",
   "project_root": ".",
   "workflow_state": "00-project/workflow-state.md",
   "artifact_manifest": "00-project/artifact-manifest.json",
   "source_manifest": "00-project/source-manifest.json",
   "task_log": "00-project/task-log.json",
   "created_at": "2026-12-01",
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-02",
   "phases": {
     "P0": {
       "status": "accepted",
@@ -24,17 +24,16 @@
       "auto_validation_status": "passed",
       "content_review_status": "not_started",
       "last_validation": {
-        "checkpoint": "candidate_and_artifacts",
+        "checkpoint": "primary_source_baseline_entry",
         "result": "passed",
-        "checked_at": "2026-12-01",
-        "head_sha": "be22075c43ece8f6ae71e7e4ed3a1b2c04e0d0d0",
+        "checked_at": "2026-12-02",
+        "head_sha": "9ca351eb8a3b8078035e70e34ff851a461da0f35",
         "run_ids": [
-          "46632941167",
-          "46632947755"
+          "46884117158"
         ],
-        "evidence": "最新push与pull_request两组GitHub Actions均通过：Python单元测试、技能包结构核验、P0/P1项目状态及产物核验、WUGUO来源一致性核验、疑似异常字符扫描全部成功。该自动核验不代表逐字校勘、原叶核读、内容审查、用户验收或正式定本冻结通过。"
+        "evidence": "最新提交的GitHub Actions通过：36项Python单元测试、21项技能结构检查、P0项目/产物交付核验、P1阶段入口项目核验（26 checks）及P1来源/产物登记核验（1187 checks，0 errors/0 warnings）。该结果仅验证阶段入口与来源/产物登记，不代表P1研究基线内容验收或正式定本验收；P1 candidate/delivery门禁仍待主要来源文本包与逐回工作读法建立后执行。"
       },
-      "review_conclusion": "已建立研究基线与正式定本双层验收规则；研究基线尚待正式签核，正式定本尚未完成。V0.1.0仍为WUGUO来源忠实转移候选本，不得冻结或作为P2唯一输入。",
+      "review_conclusion": "作者已撤销WUGUO主工作文本地位。当前以作者指定CText SRC-056（res=5114991）与NA11015 SRC-052为两项主要参考依据；同题名CText SRC-090（res=7964364）仅作补充见证。旧WUGUO候选编辑本仅作历史待核稿。文本覆盖和故事链正在重建，P1研究基线与正式定本均未验收。",
       "acceptance_gates": {
         "research_baseline": {
           "status": "in_progress",
