@@ -32,7 +32,7 @@
 | 15 | — | 仅见四十回书目页回目；未定位正文页面 | **正文缺页/未定位** |
 | 16 | 454602 | https://ctext.org/wiki.pl?chapter=454602&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
 | 17 | 180903 | https://ctext.org/wiki.pl?chapter=180903&if=en&remap=gb | 页面已定位；关键段落索引可见 |
-| 18 | 170961 | https://ctext.org/wiki.pl?chapter=170961&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
+| 18 | 170961 | https://ctext.org/wiki.pl?chapter=170961&if=gb&remap=gb | SRC-090补充见证；故事链可见，不计SRC-056正文覆盖 |
 | 19 | 65241 | https://ctext.org/wiki.pl?chapter=65241&if=en&remap=gb | 页面已定位；关键段落索引可见 |
 | 20 | 298047 | https://ctext.org/wiki.pl?chapter=298047&if=gb&remap=gb | 页面已定位；关键段落索引可见 |
 | 21 | 491835 | https://ctext.org/wiki.pl?chapter=491835&if=gb | 页面已定位；关键段落索引可见 |
@@ -407,3 +407,9 @@
 - **全书结局：**三遂谶语由诸葛遂智、马遂、李遂三人合应；白猿神复任白云洞君并掌修文院，圣姑姑被禁守天书而洞门封闭。
 
 **证据边界：**NA11015本回网页OCR覆盖已确认；SRC-090作补充见证；SRC-056仍只有目录回目，未确认正文页面。
+
+## 第十八回SRC-090补充见证摘要（2026-12-02）
+
+- CText chapter=170961属于SRC-090（res=7964364），不是作者指定SRC-056正文页。页面可见三人乘舟离博平、朝廷张榜查异僧道、张鸾与圣姑姑重逢、永儿十三岁、圣姑姑故意摄去胡家万贯家财、天火焚宅、胡员外冒雪向糜必达追讨三百两旧债而遭赖账、老家人留义施助等情节。
+- NA11015第十八回九页Next链中，`1ld8kq3gu56vd`网页OCR为空；CText可帮助核对该回故事链，但不得把CText文字补入NA11015 OCR副本。
+- SRC-056目录列第十八回回目，但chapter=170961尚未由SRC-056目录直链确认，不计入SRC-056正文覆盖。
