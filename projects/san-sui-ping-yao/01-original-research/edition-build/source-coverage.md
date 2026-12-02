@@ -32,7 +32,7 @@
 | 15 | 六页连续分页覆盖整回 | 已保存连续分页文字 | source_snapshot_available |
 | 16 | 单页覆盖整回 | 已保存完整页面文字 | source_snapshot_available |
 | 17 | 五页Next链；本轮第1—3页可读，第4页仅页题及Next、无正文；第5页此前有可读记录 | 未保存连续本地正文，存在分页文字层缺口 | online_read_with_blank_page |
-| 18 | 九页Next链；八页有可读文字层证据，第6页仅页题及Next、无正文 | 未保存完整连续本地正文 | online_read_with_blank_page |
+| 18 | 八页页面链；其中一页仅页题及Next、无正文 | 未保存完整连续本地正文 | online_read_with_blank_page |
 | 19 | 单页从回目至回末分解语覆盖整回 | 已保存完整页面数字正文快照 | source_snapshot_available |
 | 20 | 单页完整正文可见，页面末以“且听下回分解”收束 | 已保存完整页面数字正文快照 | source_snapshot_available |
 | 21 | 此前经第二十回Next核读回目、正文及回末；本轮复开未命中 | 未保存连续本地正文 | online_read_not_saved |
