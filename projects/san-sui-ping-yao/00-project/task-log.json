@@ -62,7 +62,8 @@
         "artifact:A-P1-CTEXT-DESIGNATED-ENTRY",
         "artifact:A-P1-CH02-PRIMARY-COLLATION"
       ],
-      "latest_progress": "2026-12-02继续核查第二回：NA11015第二回页面1ko0enuk2s65w已打开并确认覆盖玉帝发现袁公失踪、雷部擒拿、袁公取回《如意册》、修文院受审及弥衡动容等前段；页面Next后续尚未取得。CText chapter=256590明确属于SRC-090，不能计入作者指定SRC-056；SRC-056第二回正文页ID仍未确认。"
+      "latest_progress": "2026-12-02继续核查第二回：NA11015第二回页面1ko0enuk2s65w已打开并确认覆盖玉帝发现袁公失踪、雷部擒拿、袁公取回《如意册》、修文院受审及弥衡动容等前段；页面Next后续尚未取得。CText chapter=256590明确属于SRC-090，不能计入作者指定SRC-056；SRC-056第二回正文页ID仍未确认。 2026-12-02追加：识典古籍NA11015第二回Next目标已解析为1ld8kphntjm7i，但正文缓存未命中；CText第二回新发现候选chapter=7294887，搜索索引可见对应回目及袁公被擒前段，暂未由res=5114991目录直链确认归属。SRC-090 chapter=256590继续严格隔离。",
+      "updated_at": "2026-12-02"
     },
     {
       "task_anchor": "N2D-P1-T03",
@@ -126,7 +127,7 @@
         "artifact:A-P1-CH01-PRIMARY-COLLATION",
         "artifact:A-P1-CH02-PRIMARY-COLLATION"
       ],
-      "latest_progress": "2026-12-02：第一回故事链初核完成；第二回已建立NA11015与补充CText见证的故事链核对记录。NA11015当前页面只覆盖袁公受审前段；受赦、改封、猿众被逐、雾母布雾及石壁告诫仅由SRC-090补充页面提示，尚未由NA11015后续页或SRC-056核实。旧WUGUO故事链报告继续仅作线索。",
+      "latest_progress": "2026-12-02：第一回故事链初核完成；第二回已建立NA11015与补充CText见证的故事链核对记录。NA11015当前页面只覆盖袁公受审前段；受赦、改封、猿众被逐、雾母布雾及石壁告诫仅由SRC-090补充页面提示，尚未由NA11015后续页或SRC-056核实。旧WUGUO故事链报告继续仅作线索。 2026-12-02追加：识典古籍NA11015第二回Next目标已解析为1ld8kphntjm7i，但正文缓存未命中；CText第二回新发现候选chapter=7294887，搜索索引可见对应回目及袁公被擒前段，暂未由res=5114991目录直链确认归属。SRC-090 chapter=256590继续严格隔离。",
       "updated_at": "2026-12-02"
     },
     {
@@ -239,7 +240,7 @@
         "artifact:A-P1-PROOFREAD-STATUS",
         "artifact:A-P1-CH02-PRIMARY-COLLATION"
       ],
-      "latest_progress": "2026-12-02：第二回NA11015页面1ko0enuk2s65w已登记为SRC-052补充定位；当前OCR止于弥衡听袁公陈情，Next后续页待取得。不得将网页后续导航未成功打开误记为回末。",
+      "latest_progress": "2026-12-02：第二回NA11015页面1ko0enuk2s65w已登记为SRC-052补充定位；当前OCR止于弥衡听袁公陈情，Next后续页待取得。不得将网页后续导航未成功打开误记为回末。 2026-12-02追加：识典古籍NA11015第二回Next目标已解析为1ld8kphntjm7i，但正文缓存未命中；CText第二回新发现候选chapter=7294887，搜索索引可见对应回目及袁公被擒前段，暂未由res=5114991目录直链确认归属。SRC-090 chapter=256590继续严格隔离。",
       "updated_at": "2026-12-02"
     },
     {
