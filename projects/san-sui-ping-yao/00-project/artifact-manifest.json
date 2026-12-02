@@ -1029,8 +1029,8 @@
         "SRC-045"
       ],
       "depends_on": [],
-      "updated_at": "2026-12-02",
-      "role": "supplementary_source_witness",
+      "updated_at": "2026-12-03",
+      "role": "primary_working_text_source",
       "coverage_status": "complete",
       "expected_units": 40,
       "working_text_units": 40,
