@@ -1529,7 +1529,7 @@
       "artifact_type": "edited_text_bundle",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/README.md",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -1540,7 +1540,7 @@
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-01",
+      "updated_at": "2026-12-02",
       "edition_id": "SAN-SUI-PING-YAO-40-WUGUO-EDITED",
       "expected_units": 40,
       "chapters_dir": "chapters",
@@ -1600,13 +1600,13 @@
       "artifact_type": "edited_text_full_text",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/全本.txt",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
       ],
       "depends_on": [],
-      "updated_at": "2026-12-01"
+      "updated_at": "2026-12-02"
     },
     {
       "artifact_id": "A-P1-EDITED-CH01",
@@ -1717,13 +1717,13 @@
       "artifact_type": "edited_text_chapter",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第九回.txt",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
       ],
       "depends_on": [],
-      "updated_at": "2026-12-01"
+      "updated_at": "2026-12-02"
     },
     {
       "artifact_id": "A-P1-EDITED-CH10",
