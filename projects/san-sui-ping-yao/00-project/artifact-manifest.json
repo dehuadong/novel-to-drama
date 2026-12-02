@@ -112,12 +112,7 @@
         "SRC-052",
         "SRC-054"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-SOURCE-REGISTER",
-          "version": "1.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-01"
     },
     {
@@ -172,12 +167,7 @@
         "SRC-053",
         "SRC-055"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-SOURCE-REGISTER",
-          "version": "1.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-01"
     },
     {
@@ -275,12 +265,7 @@
         "SRC-055",
         "SRC-059"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-SOURCE-REGISTER",
-          "version": "1.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-02"
     },
     {
@@ -295,12 +280,7 @@
         "SRC-007",
         "SRC-055"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-SOURCE-REGISTER",
-          "version": "1.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-01"
     },
     {
@@ -1049,12 +1029,7 @@
         "SRC-012",
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-SOURCE-REGISTER",
-          "version": "1.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-01"
     },
     {
@@ -1512,12 +1487,7 @@
       "source_refs": [
         "SRC-090"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-SOURCE-REGISTER",
-          "version": "1.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-01"
     },
     {
@@ -1543,10 +1513,6 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-WUGUO-BUNDLE",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-SOURCE-REGISTER",
           "version": "1.0"
         },
         {
@@ -3079,10 +3045,6 @@
       ],
       "depends_on": [
         {
-          "artifact_id": "A-P1-SOURCE-REGISTER",
-          "version": "1.0"
-        },
-        {
           "artifact_id": "A-P1-FORMAL-EDITION-ACCEPTANCE-REVIEW",
           "version": "1.0"
         }
@@ -3103,12 +3065,7 @@
         "SRC-063",
         "SRC-068"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-SOURCE-REGISTER",
-          "version": "1.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-02"
     },
     {
@@ -3123,12 +3080,7 @@
         "SRC-052",
         "SRC-056"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-SOURCE-REGISTER",
-          "version": "1.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-02"
     },
     {
@@ -3144,10 +3096,6 @@
         "SRC-045"
       ],
       "depends_on": [
-        {
-          "artifact_id": "A-P1-SOURCE-REGISTER",
-          "version": "1.0"
-        },
         {
           "artifact_id": "A-P1-CTEXT-COVERAGE-INDEX",
           "version": "1.0"
@@ -3179,12 +3127,7 @@
         "SRC-056",
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-PRIMARY-BASELINE-RESET",
-          "version": "1.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-02"
     },
     {
@@ -3199,12 +3142,7 @@
         "SRC-090",
         "SRC-056"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-PRIMARY-BASELINE-RESET",
-          "version": "1.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-02"
     },
     {
@@ -3314,20 +3252,15 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/edition-build/assembly-rules.md",
       "version": "1.0",
-      "status": "in_progress",
+      "status": "superseded",
       "source_refs": [
         "SRC-052",
         "SRC-056",
         "SRC-090",
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITION-BUILD-README",
-          "version": "1.1"
-        }
-      ],
-      "updated_at": "2026-12-02"
+      "depends_on": [],
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
@@ -3335,7 +3268,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/edition-build/source-coverage.md",
       "version": "1.1",
-      "status": "in_progress",
+      "status": "superseded",
       "source_refs": [
         "SRC-052",
         "SRC-056",
@@ -3343,10 +3276,6 @@
         "SRC-045"
       ],
       "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITION-BUILD-README",
-          "version": "1.1"
-        },
         {
           "artifact_id": "A-P1-NA11015-INDEX",
           "version": "1.0"
@@ -3356,7 +3285,7 @@
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-NA11015-STAGED-SNAPSHOTS",
@@ -3540,12 +3469,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-PRIMARY-BASELINE-RESET",
-          "version": "1.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-02"
     },
     {
@@ -3716,15 +3640,10 @@
       "phase_anchor": "N2D-P2",
       "path": "01-original-research/P2阶段执行记录.md",
       "version": "0.1.0",
-      "status": "in_progress",
+      "status": "pending",
       "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
-      "updated_at": "2026-12-02"
+      "depends_on": [],
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-FROZEN-CHAPTER-INDEX",
@@ -3734,12 +3653,7 @@
       "version": "1.0.0",
       "status": "superseded",
       "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -3753,12 +3667,7 @@
         "SRC-052",
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -3771,12 +3680,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -3789,12 +3693,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -3807,12 +3706,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -3825,12 +3719,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -3843,12 +3732,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -3861,12 +3745,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -3879,12 +3758,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -3897,12 +3771,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -3915,12 +3784,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -3933,12 +3797,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -3951,12 +3810,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -3969,12 +3823,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -3987,12 +3836,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4005,12 +3849,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4023,12 +3862,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4041,12 +3875,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4059,12 +3888,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4077,12 +3901,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4095,12 +3914,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4113,12 +3927,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4131,12 +3940,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4149,12 +3953,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4167,12 +3966,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4185,12 +3979,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4203,12 +3992,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4221,12 +4005,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4239,12 +4018,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4257,12 +4031,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4275,12 +4044,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4293,12 +4057,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4311,12 +4070,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4329,12 +4083,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4347,12 +4096,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4365,12 +4109,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4383,12 +4122,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4401,12 +4135,7 @@
       "source_refs": [
         "SRC-045"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4419,12 +4148,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4437,12 +4161,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4455,12 +4174,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4473,12 +4187,7 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FROZEN-EDITION-100",
-          "version": "1.0.0"
-        }
-      ],
+      "depends_on": [],
       "updated_at": "2026-12-03"
     }
   ],
