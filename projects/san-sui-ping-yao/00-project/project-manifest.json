@@ -27,9 +27,9 @@
         "checkpoint": "primary_source_baseline_entry",
         "result": "passed",
         "checked_at": "2026-12-02",
-        "head_sha": "aec83c63510af8473264393b5b2a85003d00e393",
+        "head_sha": "9ca351eb8a3b8078035e70e34ff851a461da0f35",
         "run_ids": [
-          "46884046453"
+          "46884117158"
         ],
         "evidence": "最新提交的GitHub Actions通过：36项Python单元测试、21项技能结构检查、P0项目/产物交付核验、P1阶段入口项目核验（26 checks）及P1来源/产物登记核验（1187 checks，0 errors/0 warnings）。该结果仅验证阶段入口与来源/产物登记，不代表P1研究基线内容验收或正式定本验收；P1 candidate/delivery门禁仍待主要来源文本包与逐回工作读法建立后执行。"
       },
