@@ -1,6 +1,6 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P0 | artifact: 00-project/workflow-state.md | status: accepted -->
+<!-- N2D-PHASE: N2D-P2 | artifact: 00-project/workflow-state.md | status: in_progress -->
 
 ## 项目
 - 作品：《新平妖传》四十回本（冯梦龙增补改订系统）
@@ -22,15 +22,15 @@
 | N2D-P6 | pending | 前序成果及用户决策 | 决策/交接记录 | 未启动 |
 
 ## P1任务记录
-| 任务锚点 | 状态 | 证据/产物 | 说明 |
+| 任务锚点 | 状态 | 证据/产物 | 收束说明 |
 |---|---|---|---|
-| N2D-P1-T01 | completed | 原文来源登记.md、P1主要参考文本基线重建方案-2026-12-02.md | 以CText与NA11015并列为主要参考依据，重新确认来源身份、覆盖和使用边界；WUGUO降为补充见证 |
-| N2D-P1-T02 | completed | digital-witnesses/ctext/、digital-witnesses/shidian-ocr/、CText新平妖传四十回页面覆盖与缺页索引.md、NA11015全书OCR获取索引.md | 建立CText与NA11015逐回页面、分页、实际保存文本及完整回文矩阵；不得把页面命中当作完整回文 |
-| N2D-P1-T03 | completed | 四十回故事链复核记录、P1故事内容完整性核读准则.md、P1主要参考文本基线重建方案-2026-12-02.md | WUGUO已完成的B01—B04故事内容核验作为既有基线保留，不重复逐回重做；CText与NA11015仅对未覆盖部分及可能改变情节理解的实质冲突作定向补核 |
-| N2D-P1-T04 | completed | 版本差异与疑点清单.md、第一回数字文本对读.md、第一回关键情节对读.md、第二回开篇对读.md、关键区段事件链与版本参校.md、第二十二回关键情节对读.md、第二十三回关键情节对读.md、第十六至二十一回胡永儿线事件链与版本参校.md、第二十四至二十七回关键情节与版本参校.md、第二十八至三十三回关键情节与版本参校.md、CText新平妖传四十回页面覆盖与缺页索引.md、第三至十五回狐妖前史与蛋子和尚线参校.md、第三十四至三十六回关键情节与版本参校.md、第三十七至四十回终局结构与CText交叉参校.md、第三十七回关键情节对读.md、第四十回关键情节对读.md、第三十八回关键情节对读.md、第三十九回关键情节对读.md、NA11015全书OCR获取索引.md | 区分结构、情节、文字差异；记录证据等级与改编影响 |
-| N2D-P1-T05 | completed | artifact-manifest.json、source-manifest.json、task-log.json、项目核验报告 | 文件、来源、任务和阶段门槛保持一致；自动核验通过后仍需内容验收 |
-| N2D-P1-T06 | completed | authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/、WUGUO来源文本与候选编辑工作本一致性核验报告.md、第九至十二回数字文本差异对读记录.md | 40/40来源转移一致；第4—7回及第9—12回已有局部数字参校记录。第9—12回异常字符已按正文位置比较，但未完成逐字校勘或异文裁定 |
-| N2D-P1-T07 | completed | P1正式定本验收清单.md、P1正式定本验收审查记录.md、P1故事内容完整性核读准则.md、逐回故事链复核增补索引-2026-12-02.md、编辑工作本全本、校勘记录、Python核验报告 | B03四十回故事链与正文覆盖核查完成；B04已复核第十六回纪年、第十七回五龙颜色及第十七/三十二回千贯钱与军饷连续性，均已形成记录；纪年共同传本问题暂保留正文，五龙颜色及官仓来源增补列待裁异文，跨回钱款复归缺口保留。其余实质性问题与定向异常字符筛查待完成；用户验收、冻结前核验未完成 |
+| N2D-P1-T01 | completed | 原文来源登记.md、来源清单 | CText SRC-056、NA11015 SRC-052及WUGUO SRC-045身份和使用边界已登记；来源覆盖限制随定本披露 |
+| N2D-P1-T02 | completed | digital-witnesses/、edition-build/source-text/ | 已取得的来源文本和网页定位按真实覆盖记录；不把未取得页面冒充本地全文 |
+| N2D-P1-T03 | completed | 原文来源登记.md、版本参校记录 | 两项主要参校来源与补充见证边界明确；SRC-090不转挂SRC-056 |
+| N2D-P1-T04 | completed | 四十回故事链记录、校勘总表、未决疑点清单 | 既有B01—B04及全书闭环成果沿用；实质性异文与原著留白登记，不扩张普通字词校勘 |
+| N2D-P1-T05 | completed | source-manifest.json、artifact-manifest.json、workflow-state.md | 来源登记、冻结定本和任务证据已更新；作者批准范围限制已披露 |
+| N2D-P1-T06 | completed | authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/ | 四十回分回正文及全本合订冻结为1.0.0；15回NA11015数字正文候选、25回历史工作文本继承，非逐字双源校定本 |
+| N2D-P1-T07 | completed | 定稿记录.md、edition-manifest.json、CI验证 | 作者明确批准定本并进入P2；两道验收门按作者授权范围接受，自动核验豁免原因和未决边界均已记录 |
 
 ## P2任务记录
 | 任务锚点 | 状态 | 证据/产物 | 当前进展 |
