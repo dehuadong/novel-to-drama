@@ -1,5 +1,7 @@
 # 第十回NA11015网页数字正文摘录（前三页，非连续快照）
 
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/edition-build/source-text/NA11015/第十回数字正文片段-前三页.txt | status: in_progress -->
+
 来源：识典古籍 NA11015，SRC-052
 获取日期：2026-12-02
 页面顺序：
