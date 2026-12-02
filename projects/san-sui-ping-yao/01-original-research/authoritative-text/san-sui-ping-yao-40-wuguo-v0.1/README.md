@@ -32,14 +32,14 @@ WUGUO四十回数字文本一直是本项目主工作文本/正文工作底稿�
 | 7 | [chapters/第七回.txt](chapters/第七回.txt) | 待逐回校读 |
 | 8 | [chapters/第八回.txt](chapters/第八回.txt) | 待逐回校读 |
 | 9 | [chapters/第九回.txt](chapters/第九回.txt) | 已按作者提供的WUGUO阅读页全文恢复主工作文本；嘉会堂原叶仅作补充参校 |
-| 10 | [chapters/第十回.txt](chapters/第十回.txt) | 已发现第二次入洞叙事详略差异及孕月/姓名OCR疑点；逐字校读未完成 |
+| 10 | [chapters/第十回.txt](chapters/第十回.txt) | 已依据CText与NA11015补回第二次入洞及三日痛哭段；孕月/姓名OCR疑点仍待核 |
 | 11 | [chapters/第十一回.txt](chapters/第十一回.txt) | 9处问号已有CADAL OCR候选，另有戍/戌/戊疑点；逐字校读未完成 |
 | 12 | [chapters/第十二回.txt](chapters/第十二回.txt) | 两处问号已有参校候选，5个私用区字符未恢复；逐字校读未完成 |
 | 13 | [chapters/第十三回.txt](chapters/第十三回.txt) | 待逐回校读 |
 | 14 | [chapters/第十四回.txt](chapters/第十四回.txt) | 待逐回校读 |
 | 15 | [chapters/第十五回.txt](chapters/第十五回.txt) | 待逐回校读 |
 | 16 | [chapters/第十六回.txt](chapters/第十六回.txt) | 待逐回校读 |
-| 17 | [chapters/第十七回.txt](chapters/第十七回.txt) | 待逐回校读 |
+| 17 | [chapters/第十七回.txt](chapters/第十七回.txt) | 故事链已核；五龙颜色据NA11015与五行语境由“红”修为“黄” |
 | 18 | [chapters/第十八回.txt](chapters/第十八回.txt) | 待逐回校读 |
 | 19 | [chapters/第十九回.txt](chapters/第十九回.txt) | 待逐回校读 |
 | 20 | [chapters/第二十回.txt](chapters/第二十回.txt) | 待逐回校读 |
