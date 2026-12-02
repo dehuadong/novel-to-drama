@@ -1,0 +1,32 @@
+{
+  "edition_id": "SAN-SUI-PING-YAO-40-WORKING-EDITION",
+  "version": "1.0.0",
+  "status": "accepted",
+  "frozen": true,
+  "frozen_at": "2026-12-02",
+  "approved_by": "author",
+  "phase_anchor": "N2D-P1",
+  "chapter_count": 40,
+  "chapters_path": "chapters/",
+  "combined_text": "全本.txt",
+  "chapter_source_counts": {
+    "NA11015_SRC_052": 15,
+    "historical_work_text_inherited": 25
+  },
+  "source_refs": [
+    "SRC-052",
+    "SRC-056",
+    "SRC-045"
+  ],
+  "files": [
+    "README.md",
+    "全本.txt",
+    "版本说明.md",
+    "校勘凡例.md",
+    "校勘总表.md",
+    "未决疑点清单.md",
+    "逐回校读状态表.md",
+    "定稿记录.md"
+  ],
+  "notes": "作者批准的项目正式工作定本；来源边界及未决事项透明披露，不宣称全书逐字双源校勘或某历史刊本原刊复原。"
+}
