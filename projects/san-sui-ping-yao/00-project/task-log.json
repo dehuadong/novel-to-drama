@@ -258,7 +258,8 @@
         "00-project/source-manifest.json",
         "00-project/task-log.json",
         "00-project/workflow-state.md",
-        "artifact:A-P1-PREACCEPTANCE-AUDIT"
+        "artifact:A-P1-PREACCEPTANCE-AUDIT",
+        "artifact:A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE"
       ],
       "latest_progress": " 2026-12-02登记全书闭环矩阵并更新故事链总复核版本，待后续自动引用/文件关系检查；P1仍未验收。",
       "updated_at": "2026-12-02"
