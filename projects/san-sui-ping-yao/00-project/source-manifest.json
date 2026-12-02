@@ -553,6 +553,18 @@
         "https://ctext.org/wiki.pl?chapter=3807813&if=gb&remap=gb",
         "https://ctext.org/wiki.pl?chapter=281793&if=gb"
       ]
+    },
+    {
+      "source_id": "SRC-091",
+      "name": "识典古籍《新平妖传》第二十七、二十八回数字文本（CADAL02000633）",
+      "version": "页面分别为第二十七回1llwtpoxagyei、第二十八回1llwtq1z4n3o9，属于CADAL02000633数字对象；该对象与NA11015（SRC-052）不是同一对象，不得混同。页面覆盖包拯整治开封府、左瘸师引任吴张入莫坡寺、圣姑授法、蛋子和尚及张鸾卜吉出场等故事链。底本身份及其与其他见证的关系未明。",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-02",
+      "locator": "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtpoxagyei",
+      "role": "collation_witness",
+      "additional_locators": [
+        "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtq1z4n3o9"
+      ]
     }
   ]
 }
