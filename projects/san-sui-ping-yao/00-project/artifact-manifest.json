@@ -3733,7 +3733,7 @@
     {
       "artifact_id": "A-P1-FROZEN-CHAPTER-INDEX",
       "artifact_type": "chapter_index",
-      "phase_anchor": "N2D-P2",
+      "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/README.md",
       "version": "1.0.0",
       "status": "accepted",
