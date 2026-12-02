@@ -1565,7 +1565,7 @@
       "artifact_type": "edited_text_bundle",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/README.md",
-      "version": "0.1.2",
+      "version": "0.1.3",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2263,7 +2263,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.2"
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2281,7 +2281,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.2"
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2299,7 +2299,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.2"
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2318,7 +2318,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.2"
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2337,7 +2337,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.2"
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2359,7 +2359,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.2"
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-02"
@@ -2381,7 +2381,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.2"
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2400,7 +2400,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.2"
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-01"
