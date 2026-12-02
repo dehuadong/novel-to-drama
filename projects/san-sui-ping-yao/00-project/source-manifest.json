@@ -186,6 +186,19 @@
         "https://www.ioc.u-tokyo.ac.jp/~library/guide/guide_ill_request.html"
       ],
       "role": "catalog_lead_only"
+    },
+    {
+      "source_id": "SRC-059",
+      "name": "上海古籍出版社1993年《冯梦龙全集》第29册《新平妖传》墨憨斋本影印",
+      "version": "Google Books著录上海古籍出版社1993年、ISBN 753251384X/9787532513840、1136页，并说明“据明墨憨斋本影印”；CiNii将《新平妖传》列为《冯梦龙全集》第29册，显示48家馆藏。二级版本资料称该影印本据嘉会堂刊本；目前尚未取得实物或数字页图，待以版权页、封面及影印原叶确认",
+      "source_type": "modern_facsimile_catalog",
+      "checked_at": "2026-12-02",
+      "locator": "https://ci.nii.ac.jp/ncid/BN09928231",
+      "additional_locators": [
+        "https://books.google.com/books?id=MFULQgAACAAJ",
+        "https://www.toppk.net/agqh/mjjt/202411/t20241108_75681.html"
+      ],
+      "role": "facsimile_image_candidate"
     }
   ]
 }
