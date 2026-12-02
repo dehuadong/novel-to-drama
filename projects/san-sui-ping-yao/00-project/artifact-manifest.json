@@ -2895,7 +2895,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第三十五至四十回三遂平妖与天书因果收束故事链核对.md",
-      "version": "1.2",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -2949,7 +2949,7 @@
       "artifact_type": "story_completeness_master_review",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/全书四十回故事链总复核.md",
-      "version": "1.8",
+      "version": "1.9",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2971,11 +2971,11 @@
         },
         {
           "artifact_id": "A-P1-CH08-10-STORY-CHAIN",
-          "version": "1.0"
+          "version": "1.1"
         },
         {
           "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
-          "version": "1.0"
+          "version": "1.1"
         }
       ],
       "updated_at": "2026-12-02"
