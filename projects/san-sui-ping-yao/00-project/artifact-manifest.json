@@ -17,7 +17,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/原文来源登记.md",
       "version": "1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [
         "SRC-007",
         "SRC-012",
@@ -73,7 +73,7 @@
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-01"
+      "updated_at": "2026-12-02"
     },
     {
       "artifact_id": "A-P1-BASELINE-PLAN",
@@ -1565,9 +1565,9 @@
       "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
       "artifact_type": "edited_text_bundle",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/README.md",
-      "version": "0.1.2",
-      "status": "in_progress",
+      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/README.md",
+      "version": "1.0.0",
+      "status": "accepted",
       "source_refs": [
         "SRC-045",
         "SRC-012",
@@ -3555,7 +3555,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/edition-build/",
       "version": "0.2.0",
-      "status": "in_progress",
+      "status": "superseded",
       "source_refs": [
         "SRC-052",
         "SRC-045"
@@ -3574,6 +3574,87 @@
           "version": "1.2"
         }
       ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-FROZEN-EDITION-100",
+      "artifact_type": "edited_text_bundle",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/README.md",
+      "version": "1.0.0",
+      "status": "accepted",
+      "source_refs": [
+        "SRC-052",
+        "SRC-056",
+        "SRC-045"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P2-CHAPTER-INDEX",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P2",
+      "path": "01-original-research/全书目录与篇目索引.md",
+      "version": "0.1.0",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P2-OVERALL-PLOT",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P2",
+      "path": "01-original-research/整体情节梳理.md",
+      "version": "0.1.0",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P2-CHARACTER-DOSSIERS",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P2",
+      "path": "01-original-research/人物资料.md",
+      "version": "0.1.0",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P2-RELATIONSHIPS",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P2",
+      "path": "01-original-research/人物关系.md",
+      "version": "0.1.0",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P2-WORLDVIEW",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P2",
+      "path": "01-original-research/世界观与奇幻设定.md",
+      "version": "0.1.0",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P2-LITERARY-FEATURES",
+      "artifact_type": "research_note",
+      "phase_anchor": "N2D-P2",
+      "path": "01-original-research/原著特色与文本问题.md",
+      "version": "0.1.0",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [],
       "updated_at": "2026-12-02"
     }
   ],
