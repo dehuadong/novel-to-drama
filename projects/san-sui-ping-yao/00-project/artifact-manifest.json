@@ -3297,13 +3297,8 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
-          "version": "1.1"
-        }
-      ],
-      "updated_at": "2026-12-02"
+      "depends_on": [],
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-NA11015-BOUNDARY-REVIEW",
@@ -3333,13 +3328,8 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
-          "version": "1.1"
-        }
-      ],
-      "updated_at": "2026-12-02"
+      "depends_on": [],
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-NA11015-CH17-21-RECHECK",
@@ -3351,13 +3341,8 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
-          "version": "1.1"
-        }
-      ],
-      "updated_at": "2026-12-02"
+      "depends_on": [],
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-NA11015-CH10-EXCERPTS",
@@ -3369,13 +3354,8 @@
       "source_refs": [
         "SRC-052"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
-          "version": "1.1"
-        }
-      ],
-      "updated_at": "2026-12-02"
+      "depends_on": [],
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-SRC056-CATALOG-ATTRIBUTION-REVIEW",
@@ -3388,13 +3368,8 @@
         "SRC-056",
         "SRC-090"
       ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
-          "version": "1.1"
-        }
-      ],
-      "updated_at": "2026-12-02"
+      "depends_on": [],
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-SRC056-PUBLIC-INDEX-RECHECK",
