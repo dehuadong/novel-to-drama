@@ -27,12 +27,12 @@
         "checkpoint": "primary_source_baseline_entry",
         "result": "passed",
         "checked_at": "2026-12-02",
-        "head_sha": "d16b71aed32de495bef74847f55a1c3f13879ff2",
+        "head_sha": "6c105bc0692544a1b3a508dc62c2a49be41e317d",
         "run_ids": [
-          "46819266033",
-          "46819263574"
+          "46883130191",
+          "46883135989"
         ],
-        "evidence": "当前重建分支最新head的GitHub Actions均通过：36项Python单元测试、21项技能结构检查、P0项目/产物交付核验、P1阶段入口项目核验（26 checks）及P1来源/产物登记核验（1102 checks，0 errors/0 warnings）。P1 candidate/delivery与WUGUO transfer-fidelity门禁暂缓，待CText与NA11015主要参考文本包建立后恢复；本次通过不代表P1验收。"
+        "evidence": "最新提交的GitHub Actions通过：36项Python单元测试、21项技能结构检查、P0项目/产物交付核验、P1阶段入口项目核验（26 checks）及P1来源/产物登记核验（1184 checks，0 errors/0 warnings）。本次仅验证阶段入口与来源/产物登记，不代表P1研究基线内容验收或正式定本验收；P1 candidate/delivery门禁仍待新主要来源文本包建立后执行。"
       },
       "review_conclusion": "作者已撤销WUGUO主工作文本地位。当前以作者指定CText SRC-056（res=5114991）与NA11015 SRC-052为两项主要参考依据；同题名CText SRC-090（res=7964364）仅作补充见证。旧WUGUO候选编辑本仅作历史待核稿。文本覆盖和故事链正在重建，P1研究基线与正式定本均未验收。",
       "acceptance_gates": {
