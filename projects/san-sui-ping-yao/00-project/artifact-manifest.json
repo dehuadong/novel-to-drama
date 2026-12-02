@@ -2787,7 +2787,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第二十一至二十三回永儿婚事与游仙枕故事链核对.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -2823,7 +2823,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第二十六至二十八回卜吉脱难与莫坡寺入妖窟故事链核对.md",
-      "version": "1.1",
+      "version": "1.2",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -2841,7 +2841,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第二十九至三十回弹子和尚募缘与李二遭报故事链核对.md",
-      "version": "1.1",
+      "version": "1.2",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -2949,7 +2949,7 @@
       "artifact_type": "story_completeness_master_review",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/全书四十回故事链总复核.md",
-      "version": "1.3",
+      "version": "1.4",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
