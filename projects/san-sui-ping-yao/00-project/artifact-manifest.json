@@ -2913,7 +2913,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第一至三回白猿盗书与狐妖入世故事链核对.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -2963,7 +2963,7 @@
         },
         {
           "artifact_id": "A-P1-CH01-03-ORIGIN-STORY-CHAIN",
-          "version": "1.0"
+          "version": "1.1"
         },
         {
           "artifact_id": "A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
