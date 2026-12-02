@@ -1,4 +1,4 @@
-# 《三遂平妖传》四十回项目编辑工作本（历史待核稿）
+# 《三遂平妖传》四十回正文工作本
 
 <!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/README.md | status: in_progress -->
 
