@@ -1,6 +1,6 @@
 # 分回正文索引
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/README.md | status: accepted -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/README.md | status: superseded -->
 
 版本：SAN-SUI-PING-YAO-40-WORKING-EDITION 1.0.0
 
