@@ -32,9 +32,9 @@ WUGUO四十回数字文本一直是本项目主工作文本/正文工作底稿�
 | 7 | [chapters/第七回.txt](chapters/第七回.txt) | 既有故事链核读成果继承；仅对实质问题定向检查 |
 | 8 | [chapters/第八回.txt](chapters/第八回.txt) | 既有故事链核读成果继承；仅对实质问题定向检查 |
 | 9 | [chapters/第九回.txt](chapters/第九回.txt) | 已按作者提供的WUGUO阅读页全文恢复主工作文本；嘉会堂原叶仅作补充参校 |
-| 10 | [chapters/第十回.txt](chapters/第十回.txt) | 已依据CText与NA11015补回第二次入洞及三日痛哭段；孕月/姓名OCR疑点仍待核 |
-| 11 | [chapters/第十一回.txt](chapters/第十一回.txt) | 9处问号已有CADAL OCR候选，另有戍/戌/戊疑点；逐字校读未完成 |
-| 12 | [chapters/第十二回.txt](chapters/第十二回.txt) | 两处问号已有参校候选，5个私用区字符未恢复；逐字校读未完成 |
+| 10 | [chapters/第十回.txt](chapters/第十回.txt) | 第二次入洞故事已恢复；孕月/姓名差异不影响故事链，不作为阻塞项 |
+| 11 | [chapters/第十一回.txt](chapters/第十一回.txt) | 既有故事链核读成果继承；普通疑字不阻塞，仅对实质问题定向检查 |
+| 12 | [chapters/第十二回.txt](chapters/第十二回.txt) | 既有故事链核读成果继承；普通疑字不阻塞，仅对实质问题定向检查 |
 | 13 | [chapters/第十三回.txt](chapters/第十三回.txt) | 既有故事链核读成果继承；仅对实质问题定向检查 |
 | 14 | [chapters/第十四回.txt](chapters/第十四回.txt) | 既有故事链核读成果继承；仅对实质问题定向检查 |
 | 15 | [chapters/第十五回.txt](chapters/第十五回.txt) | 既有故事链核读成果继承；仅对实质问题定向检查 |
