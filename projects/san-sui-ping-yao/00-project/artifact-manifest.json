@@ -1735,7 +1735,7 @@
         },
         {
           "artifact_id": "A-P1-CH08-10-STORY-CHAIN",
-          "version": "1.0"
+          "version": "1.1"
         }
       ],
       "updated_at": "2026-12-02"
@@ -2227,7 +2227,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.1"
+          "version": "0.1.2"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2245,7 +2245,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.1"
+          "version": "0.1.2"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2263,7 +2263,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.1"
+          "version": "0.1.2"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2282,7 +2282,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.1"
+          "version": "0.1.2"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2301,7 +2301,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.1"
+          "version": "0.1.2"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2311,7 +2311,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/P1正式定本验收清单.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2323,10 +2323,10 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.1"
+          "version": "0.1.2"
         }
       ],
-      "updated_at": "2026-12-01"
+      "updated_at": "2026-12-02"
     },
     {
       "artifact_id": "A-P1-EDITION-VERSION-NOTE",
@@ -2345,7 +2345,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.1"
+          "version": "0.1.2"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2364,7 +2364,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.1"
+          "version": "0.1.2"
         }
       ],
       "updated_at": "2026-12-01"
@@ -2663,7 +2663,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第八至十回蛋子和尚盗法故事链核对.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2706,7 +2706,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第十一至十四回圣姑炼法与媚儿再现故事链核对.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2727,7 +2727,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第十四至十六回媚儿入东京与永儿投生故事链核对.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2747,7 +2747,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第十六至十八回张鸾祈雨与圣姑母女重逢故事链核对.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2767,7 +2767,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第十八至二十回永儿受法与胡家复起故事链核对.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2895,7 +2895,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第三十五至四十回三遂平妖与天书因果收束故事链核对.md",
-      "version": "1.2",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -2913,7 +2913,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第一至三回白猿盗书与狐妖入世故事链核对.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -2949,7 +2949,7 @@
       "artifact_type": "story_completeness_master_review",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/全书四十回故事链总复核.md",
-      "version": "1.6",
+      "version": "1.9",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2963,7 +2963,7 @@
         },
         {
           "artifact_id": "A-P1-CH01-03-ORIGIN-STORY-CHAIN",
-          "version": "1.0"
+          "version": "1.1"
         },
         {
           "artifact_id": "A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
@@ -2971,11 +2971,11 @@
         },
         {
           "artifact_id": "A-P1-CH08-10-STORY-CHAIN",
-          "version": "1.0"
+          "version": "1.1"
         },
         {
           "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
-          "version": "1.0"
+          "version": "1.1"
         }
       ],
       "updated_at": "2026-12-02"
