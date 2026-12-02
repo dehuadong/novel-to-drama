@@ -3530,6 +3530,24 @@
         }
       ],
       "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-CH10-12-PAGE-REOPEN",
+      "artifact_type": "source_coverage_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/第十至十二回NA11015网页数字正文逐页复开记录-2026-12-02.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-PRIMARY-BASELINE-RESET",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-02"
     }
   ],
   "updated_at": "2026-12-02"
