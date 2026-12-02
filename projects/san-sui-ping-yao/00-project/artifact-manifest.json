@@ -3463,7 +3463,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
-          "version": "1.0"
+          "version": "1.1"
         }
       ],
       "updated_at": "2026-12-02"
@@ -3500,11 +3500,11 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-NA11015-STAGED-SNAPSHOTS",
-          "version": "1.0"
+          "version": "1.2"
         },
         {
           "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "1.0"
+          "version": "1.2"
         }
       ],
       "updated_at": "2026-12-02"
@@ -3522,11 +3522,11 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-NA11015-STAGED-SNAPSHOTS",
-          "version": "1.0"
+          "version": "1.2"
         },
         {
           "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "1.0"
+          "version": "1.2"
         }
       ],
       "updated_at": "2026-12-02"
@@ -3571,7 +3571,7 @@
         },
         {
           "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "1.0"
+          "version": "1.2"
         }
       ],
       "updated_at": "2026-12-02"
