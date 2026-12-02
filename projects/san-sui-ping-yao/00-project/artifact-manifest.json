@@ -3394,6 +3394,24 @@
         }
       ],
       "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-CH19-20-SNAPSHOTS",
+      "artifact_type": "source_text_snapshots",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/source-text/NA11015/第十九回、第二十回完整页面数字正文.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-02"
     }
   ],
   "updated_at": "2026-12-02"
