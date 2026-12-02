@@ -1,11 +1,11 @@
 # 《新平妖传》四十回正式工作定本
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/README.md | status: accepted -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/README.md | status: historical -->
 
 - edition_id：`SAN-SUI-PING-YAO-40-WORKING-EDITION`
 - version：`1.0.0`
-- status：`accepted`
-- frozen：`true`
+- status：`historical`（历史工作版本，正文质量验收未通过）
+- frozen：`true`（保留历史快照，不代表当前验收合格）
 - frozen_at：`2026-12-02`
 - 审定方式：作者明确指示“定本，然后进入P2”，据此冻结当前四十回连续工作文本。
 
