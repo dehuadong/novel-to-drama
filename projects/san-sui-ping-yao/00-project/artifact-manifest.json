@@ -17,7 +17,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/原文来源登记.md",
       "version": "1.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-007",
         "SRC-012",
@@ -73,7 +73,7 @@
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-BASELINE-PLAN",
@@ -1570,7 +1570,7 @@
       "artifact_type": "edited_text_bundle",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/README.md",
-      "version": "1.0.0",
+      "version": "0.1.2",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
