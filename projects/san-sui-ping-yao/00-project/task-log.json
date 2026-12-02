@@ -300,8 +300,10 @@
       "evidence": [
         "artifact:A-P1-EDITION-ACCEPTANCE-CHECKLIST",
         "artifact:A-P1-EDITION-VERSION-NOTE",
-        "artifact:A-P1-STORY-COMPLETENESS"
-      ]
+        "artifact:A-P1-STORY-COMPLETENESS",
+        "artifact:A-P1-FORMAL-EDITION-ACCEPTANCE-REVIEW"
+      ],
+      "latest_progress": "2026-12-02：合并PR #11后开始正式定本验收。首轮B03—B08审查发现第九回U013跨见证处理存在WUGUO来源快照与现行网页记录不一致：候选本采用嘉会堂本工作转录替换仓库快照中的简略过渡句，但U013对齐表称WUGUO现行网页保存完整叙事及回棚坐定句。已新增《P1正式定本验收审查记录.md》，将该项标记为待裁；统一候选包版本号为0.1.2，修订README、版本说明、定稿记录、校勘凡例及approved-text-edits登记。未改第九回正文，未将候选本标记accepted/frozen。下一步先保存并核对WUGUO现行页面快照，再裁定第九回叙事细节和正文工作读法。"
     }
   ],
   "updated_at": "2026-12-02"
