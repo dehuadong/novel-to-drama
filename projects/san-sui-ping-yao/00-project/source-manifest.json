@@ -149,11 +149,14 @@
     {
       "source_id": "SRC-056",
       "name": "中国哲学书电子化计划《新平妖传》数字文本",
-      "version": "CText所列四十回《新平妖传》数字文本；作者、成书年代、底本身份未明确；已定位第1—14、16—40回页面，第15回仅见目录回目未定位正文；各回多为页面/搜索索引段落级参校，第23、37—40回另有关键读法交叉核验；仅作独立数字参校，不认定嘉会堂原刊转录；SRC-050为同一CText文本体系早期第一回页面级登记，不构成独立见证",
+      "version": "CText所列四十回《新平妖传》数字文本；作者、成书年代、底本身份未明确。已定位第1—14、16—40回页面，第15回仅见目录回目未定位正文；各回多为页面/搜索索引段落级参校。2026-12-02复核第十三回页面（chapter=445719）：可见编号段落完整列出本回内容，并载有WUGUO未见的“杨巡检拜瘸师、赠衣被、安排东庄看屋及托蛋子和尚采购药料、左瘸儿欲食荤酒而被告知修炼禁荤”段落。详细差异见digital-witnesses/ctext/第十三回辅助见证与WUGUO差异记录-2026-12-02.md。SRC-050为同一CText文本体系早期第一回页面级登记，不构成独立见证。与SRC-061读书网所载同段来源关系未明，不重复计票。",
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-01",
       "locator": "https://ctext.org/wiki.pl?if=gb&remap=gb&res=5114991",
-      "role": "independent_digital_witness"
+      "role": "independent_digital_witness",
+      "additional_locators": [
+        "https://ctext.org/wiki.pl?chapter=445719&if=en&remap=gb"
+      ]
     },
     {
       "source_id": "SRC-057",
@@ -207,6 +210,15 @@
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-02",
       "locator": "https://www.gushiwen.cn/guwen/bookv_d9d6e21b11ab.aspx",
+      "role": "collation_witness"
+    },
+    {
+      "source_id": "SRC-061",
+      "name": "读书网（Doosho）《新平妖传》第十三回数字网页文本",
+      "version": "网页书名标注《新平妖传（墨憨斋批点北宋三遂平妖传）》、作者标注（明）冯梦龙；网页本回字数6133；具体底本/影印对应关系未核。第十三回可访问全文；含WUGUO未见的杨巡检拜瘸师、赠衣被、安排东庄看屋、托蛋子和尚采购药料及禁荤酒对话。详细见证记录见projects/san-sui-ping-yao/01-original-research/digital-witnesses/doosho/第十三回读书网网页见证记录-2026-12-02.md。与SRC-056 CText页面出现相同增补段落，来源关系未明，不重复计票。",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-02",
+      "locator": "https://doosho.com/cn/713/13",
       "role": "collation_witness"
     }
   ]
