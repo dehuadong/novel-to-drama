@@ -2943,6 +2943,42 @@
         }
       ],
       "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
+      "artifact_type": "story_completeness_master_review",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/全书四十回故事链总复核.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045",
+        "SRC-012",
+        "SRC-007"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-STORY-COMPLETENESS",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-CH01-03-ORIGIN-STORY-CHAIN",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-CH08-10-STORY-CHAIN",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-02"
     }
   ]
 }
