@@ -2,14 +2,14 @@
   "schema_version": "1.0.0",
   "project_id": "SAN-SUI-PING-YAO-40",
   "work_title": "新平妖传",
-  "work_version": "四十回本《新平妖传》；WUGUO为主工作文本，嘉会堂/二十回/天许斋分立参校",
+  "work_version": "四十回本《新平妖传》；以CText（SRC-056）与NA11015（SRC-052）为两项主要参考依据并行整理；WUGUO（SRC-045）降为补充数字见证",
   "project_root": ".",
   "workflow_state": "00-project/workflow-state.md",
   "artifact_manifest": "00-project/artifact-manifest.json",
   "source_manifest": "00-project/source-manifest.json",
   "task_log": "00-project/task-log.json",
   "created_at": "2026-12-01",
-  "updated_at": "2026-12-01",
+  "updated_at": "2026-12-02",
   "phases": {
     "P0": {
       "status": "accepted",
@@ -24,17 +24,16 @@
       "auto_validation_status": "passed",
       "content_review_status": "not_started",
       "last_validation": {
-        "checkpoint": "candidate_and_artifacts",
-        "result": "passed",
-        "checked_at": "2026-12-01",
-        "head_sha": "be22075c43ece8f6ae71e7e4ed3a1b2c04e0d0d0",
+        "checkpoint": "pre_rebaseline_merge",
+        "result": "failed",
+        "checked_at": "2026-12-02",
+        "head_sha": "3e08c4a677c81b43ab18d85f1ed3df5525b82373",
         "run_ids": [
-          "46632941167",
-          "46632947755"
+          "46816965410"
         ],
-        "evidence": "最新push与pull_request两组GitHub Actions均通过：Python单元测试、技能包结构核验、P0/P1项目状态及产物核验、WUGUO来源一致性核验、疑似异常字符扫描全部成功。该自动核验不代表逐字校勘、原叶核读、内容审查、用户验收或正式定本冻结通过。"
+        "evidence": "PR #12最新head的validate工作流：单元测试、技能结构检查通过；项目状态与产物核验失败。合并仅按作者明确授权执行，不代表自动核验通过或P1验收。"
       },
-      "review_conclusion": "已建立研究基线与正式定本双层验收规则；研究基线尚待正式签核，正式定本尚未完成。V0.1.0仍为WUGUO来源忠实转移候选本，不得冻结或作为P2唯一输入。",
+      "review_conclusion": "作者已撤销WUGUO主工作文本地位。P1须以CText与NA11015两项主要参考依据重新建立逐回文本覆盖、故事内容核查和异文处理基线；旧WUGUO候选编辑本仅作历史待核稿，不得作为正式定本或P2唯一输入。研究基线与正式定本均未验收。",
       "acceptance_gates": {
         "research_baseline": {
           "status": "in_progress",
