@@ -149,14 +149,15 @@
     {
       "source_id": "SRC-056",
       "name": "中国哲学书电子化计划《新平妖传》数字文本",
-      "version": "CText所列四十回《新平妖传》数字文本；作者、成书年代、底本身份未明确。已定位第1—14、16—40回页面，第15回仅见目录回目未定位正文；各回多为页面/搜索索引段落级参校。2026-12-02复核第十三回页面（chapter=445719）：可见编号段落完整列出本回内容，并载有WUGUO未见的“杨巡检拜瘸师、赠衣被、安排东庄看屋及托蛋子和尚采购药料、左瘸儿欲食荤酒而被告知修炼禁荤”段落。详细差异见digital-witnesses/ctext/第十三回辅助见证与WUGUO差异记录-2026-12-02.md。SRC-050为同一CText文本体系早期第一回页面级登记，不构成独立见证。与SRC-061读书网所载同段来源关系未明，不重复计票。 2026-12-02复核第十四回页面（chapter=220716）：CText编号段落覆盖金山纸虎后续、圣姑堂处置、张大鹏与朱能伪造天书、张大鹏改名张鸾、媚儿坠落东京等本回故事链。",
+      "version": "CText所列四十回《新平妖传》数字文本；作者、成书年代、底本身份未明确。已定位第1—14、16—40回页面，第15回仅见目录回目未定位正文；各回多为页面/搜索索引段落级参校。2026-12-02复核第十三回页面（chapter=445719）：可见编号段落完整列出本回内容，并载有WUGUO未见的“杨巡检拜瘸师、赠衣被、安排东庄看屋及托蛋子和尚采购药料、左瘸儿欲食荤酒而被告知修炼禁荤”段落。详细差异见digital-witnesses/ctext/第十三回辅助见证与WUGUO差异记录-2026-12-02.md。SRC-050为同一CText文本体系早期第一回页面级登记，不构成独立见证。与SRC-061读书网所载同段来源关系未明，不重复计票。 2026-12-02复核第十四回页面（chapter=220716）：CText编号段落覆盖金山纸虎后续、圣姑堂处置、张大鹏与朱能伪造天书、张大鹏改名张鸾、媚儿坠落东京等本回故事链。 2026-12-02复核第十六回页面（chapter=454602）：覆盖胡家求子、张鸾典当画像、院君焚画怀孕、永儿出生与成长、张鸾离京赴博平；页面亦写“景德元年”真宗驾崩、仁宗即位，与史实乾兴元年不符，详见SRC-068纪年参校记录。",
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-01",
       "locator": "https://ctext.org/wiki.pl?if=gb&remap=gb&res=5114991",
       "role": "independent_digital_witness",
       "additional_locators": [
         "https://ctext.org/wiki.pl?chapter=445719&if=en&remap=gb",
-        "https://ctext.org/wiki.pl?chapter=220716&if=en&remap=gb"
+        "https://ctext.org/wiki.pl?chapter=220716&if=en&remap=gb",
+        "https://ctext.org/wiki.pl?chapter=454602&if=en&remap=gb"
       ]
     },
     {
@@ -260,6 +261,36 @@
       "checked_at": "2026-12-02",
       "locator": "https://www.guoxuemeng.com/guoxue/554651.html",
       "role": "collation_witness"
+    },
+    {
+      "source_id": "SRC-066",
+      "name": "识典古籍《新平妖传》第十六回数字网页文本",
+      "version": "页面标注《新平妖传》、作者冯梦龙；覆盖胡家求子、画像典当、院君焚画怀孕、永儿出生与成长、张鸾离京赴博平等故事；存在OCR异常。页面同样记“景德元年”真宗驾崩，底本关系未明。",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-02",
+      "locator": "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtowelk4dn",
+      "role": "collation_witness"
+    },
+    {
+      "source_id": "SRC-067",
+      "name": "国学梦《三遂平妖传》第十六回数字网页文本",
+      "version": "页面标注作者罗贯中、来源网络；可访问全文，覆盖胡家求子、仙画典当与焚画、永儿出生及七岁、张鸾离京赴博平；同样记“景德元年”真宗驾崩，底本关系未明。",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-02",
+      "locator": "https://www.guoxuemeng.com/guoxue/554652.html",
+      "role": "collation_witness"
+    },
+    {
+      "source_id": "SRC-068",
+      "name": "《宋史》卷九《仁宗本纪》真宗驾崩纪年",
+      "version": "记乾兴元年二月戊午真宗崩，遗诏太子即皇帝位；CText《宋真宗》人物资料据《宋史·本纪第九》标注乾兴元年（1022）。历史纪年参校，不属于小说数字见证。",
+      "source_type": "historical_text_reference",
+      "checked_at": "2026-12-02",
+      "locator": "https://zh.wikisource.org/zh-hans/宋史/卷009",
+      "additional_locators": [
+        "https://ctext.org/datawiki.pl?if=gb&res=983419"
+      ],
+      "role": "chronology_reference"
     }
   ]
 }
