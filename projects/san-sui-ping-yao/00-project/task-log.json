@@ -62,7 +62,7 @@
         "artifact:A-P1-CTEXT-DESIGNATED-ENTRY",
         "artifact:A-P1-CH02-PRIMARY-COLLATION"
       ],
-      "latest_progress": "2026-12-02：来源覆盖工作只补齐CText/NA11015可用页面、OCR与连续回文缺口；不把页面命中等同完整文本，也不要求对已核实故事回次重复制作故事链报告。",
+      "latest_progress": "2026-12-02：第三回CText chapter=2233644正文索引可见第1—18段及回末；但该页面在既有SRC-056与SRC-090覆盖记录中均出现，目录归属冲突未解决，暂不计入任何一方确定覆盖。NA11015第三回现存OCR第3页至第4页回末之间缺少圣姑姑救治胡黜儿并赴益州求医的因果段，登记为OCR采集缺口，不推断为底本删文。",
       "updated_at": "2026-12-02"
     },
     {
