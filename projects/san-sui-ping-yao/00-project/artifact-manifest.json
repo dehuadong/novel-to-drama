@@ -288,7 +288,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/NA11015全书OCR获取索引.md",
-      "version": "1.1",
+      "version": "1.2",
       "status": "in_progress",
       "source_refs": [
         "SRC-052",
@@ -3298,7 +3298,7 @@
       "artifact_type": "edition_build_workspace",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/edition-build/README.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-052",
@@ -3335,7 +3335,7 @@
       "artifact_type": "primary_source_coverage_matrix",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/edition-build/source-coverage.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-052",
@@ -3364,7 +3364,7 @@
       "artifact_type": "primary_source_text_snapshot_set",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/edition-build/source-text/NA11015/README.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-052"
@@ -3372,7 +3372,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
-          "version": "1.0"
+          "version": "1.1"
         }
       ],
       "updated_at": "2026-12-02"
@@ -3408,7 +3408,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
-          "version": "1.0"
+          "version": "1.1"
         }
       ],
       "updated_at": "2026-12-02"
@@ -3426,7 +3426,25 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
-          "version": "1.0"
+          "version": "1.1"
+        }
+      ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-NA11015-CH10-EXCERPTS",
+      "artifact_type": "source_text_excerpt",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/edition-build/source-text/NA11015/第十回数字正文片段-前三页.txt",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-052"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
+          "version": "1.1"
         }
       ],
       "updated_at": "2026-12-02"
