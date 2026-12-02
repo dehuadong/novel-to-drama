@@ -57,7 +57,7 @@
         "artifact:A-P1-WUGUO-INDEX",
         "artifact:A-P1-PREACCEPTANCE-AUDIT"
       ],
-      "latest_progress": "重新建立CText与NA11015逐回覆盖矩阵。当前CText已定位39回页面但本地完整全文仅第4、5、8回；第15回正文页未定位。NA11015本地已有第3、22—26、37—40回连续/完整OCR共10回，其余多为片段或页面命中。"
+      "latest_progress": "来源对象重新拆分：作者指定CText SRC-056（res=5114991）目录列40回，目前只定位第一回正文页候选；同题名另一CText记录SRC-090（res=7964364）已定位39回页面、本地保存第4、5、8回全文，暂作补充见证，不计入SRC-056覆盖。NA11015本地已有第3、22—26、37—40回连续/完整OCR共10回，其余多为片段或页面命中。"
     },
     {
       "task_anchor": "N2D-P1-T03",
