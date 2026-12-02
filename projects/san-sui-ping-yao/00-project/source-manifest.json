@@ -3,18 +3,29 @@
     {
       "source_id": "SRC-007",
       "name": "日本国立公文书馆《墨憨斋批点北宋三遂平妖传》馆藏档案",
-      "version": "请藏号附002-0001；清初嘉会堂刊本；八册四十回",
+      "version": "国立公文书馆附002-0001；红叶山文库旧藏；目录著录清初嘉会堂刊本、八册四十回；目录元数据公开，图像阅览页标示馆内限定阅览，远程原叶核读受限",
       "source_type": "archive_catalog_record",
       "checked_at": "2026-12-01",
-      "locator": "https://www.digital.archives.go.jp/file/1083263"
+      "locator": "https://www.digital.archives.go.jp/file/1083263",
+      "additional_locators": [
+        "https://www.digital.archives.go.jp/img/1083263"
+      ]
     },
     {
       "source_id": "SRC-012",
       "name": "国立公文书馆嘉会堂本八册数字影像公开镜像",
-      "version": "附002-0001馆藏影像；八册PDF合计614文件页",
+      "version": "国立公文书馆附002-0001嘉会堂本馆藏影像；Wikimedia Commons公开镜像列出八册PDF，共614文件页；本轮已核第五册第2文件页（第十七回起页）及第六册第2—11文件页的部分回次标记。第六册第7文件页高清复核为第二十一回标记，第8及第11文件页可辨第二十二回标记；第9—10页尚未逐叶完成辨认。第二十五回器具段及第二十六回判词目标叶仍待定位与核读。",
       "source_type": "archive_image_mirror",
       "checked_at": "2026-12-01",
-      "locator": "https://commons.wikimedia.org/wiki/Category:墨憨齋批點北宋三遂平妖傳"
+      "locator": "https://commons.wikimedia.org/wiki/Category:墨憨齋批點北宋三遂平妖傳",
+      "additional_locators": [
+        "https://commons.wikimedia.org/wiki/Category:墨憨齋批點北宋三遂平妖傳",
+        "https://commons.wikimedia.org/wiki/File:NAJDA-附002-0001_墨憨斎批点北宋三遂平妖伝5.pdf",
+        "https://commons.wikimedia.org/wiki/File:NAJDA-附002-0001_墨憨斎批点北宋三遂平妖伝6.pdf",
+        "https://www.digital.archives.go.jp/item/4246512",
+        "https://www.digital.archives.go.jp/item/4246513",
+        "https://www.digital.archives.go.jp/img/1083263"
+      ]
     },
     {
       "source_id": "SRC-022",
@@ -59,11 +70,19 @@
     {
       "source_id": "SRC-052",
       "name": "识典古籍NA11015《墨憨斋批点北宋三遂平妖传》扫描OCR候选",
-      "version": "NA11015目录列四十回；已保存第一回分段OCR、第二回首段、第三回连续分页、第二十二回完整页面、第二十三回完整分页、第三十七至四十回完整页面OCR；其他回次按索引区分命中与完整覆盖；物理载体与嘉会堂原藏本对应关系未证，OCR仅作参校",
+      "version": "NA11015目录列四十回；已保存第一回分段OCR、第二回首段、第三回连续分页、第二十二回完整页面、第二十三回完整分页、第二十四至二十六回完整页面OCR、第三十七至四十回完整页面OCR；部分回次仍为片段或未保存；物理载体与嘉会堂原藏本对应关系未证，OCR仅作参校",
       "source_type": "scan_backed_ocr_candidate",
       "checked_at": "2026-12-01",
       "locator": "https://www.shidianguji.com/book/NA11015/chapter/1ld8kpg1chamz",
-      "role": "collation_witness"
+      "role": "collation_witness",
+      "additional_locators": [
+        "https://www.shidianguji.com/book/NA11015/chapter/1ko0ep5j39b8o",
+        "https://www.shidianguji.com/zh/book/NA11015/chapter/1ko0ep8csbiug",
+        "https://www.shidianguji.com/book/NA11015/chapter/1ld8kq6uxurkr",
+        "https://www.shidianguji.com/book/NA11015/chapter/1ko0epaenloun",
+        "https://www.shidianguji.com/book/NA11015/chapter/1ko0epcapkjec",
+        "https://www.shidianguji.com/book/NA11015/chapter/1ko0epdvirehu"
+      ]
     },
     {
       "source_id": "SRC-053",
@@ -75,11 +94,32 @@
     },
     {
       "source_id": "SRC-054",
-      "name": "CADAL02000633《新平妖传》第一回扫描OCR",
-      "version": "目录题署天许斋批点；具体扫描载体待核",
-      "source_type": "Tianxuzhai_system_scan_ocr",
+      "name": "CADAL02000633《新平妖传》数字影像OCR候选",
+      "version": "识典古籍网页目录/题署显示“天许斋批点北宋三遂平妖传”，但题名不能确认扫描载体身份；NII BB12918366显示嘉会堂本的引首题名亦为“天许斋批点北宋三遂平妖传”。与NII BB12861768所著录内阁文库浅草文库本私家复制品、历史天许斋原刊或嘉会堂本的具体对应关系均未证。已定位第一、九、十、十一、十二回OCR页面；网页OCR文字层尚未逐字核看对应原叶图像。不得据此称为已确认天许斋原刊或嘉会堂原刊转录。 新增定位第十三至二十一回OCR页面（第十七至二十一回于2026-12-01沿“下一篇”导航补定位）；网页OCR文字层未完成逐字原叶核读。 新增定位第二十二至二十六回连续OCR章节页面；第二十六回页面图像资源本轮未能成功读取，文字层仍未完成逐字原叶核读。 新增同一对象目录OCR页面定位，用于与章节OCR交叉检查回目文字层差异；目录与章节页不作为独立版本见证。 2026-12-01第三轮复核：第二十四回章节OCR页已通过第二十三回“下一篇”导航取得；第二十六回章节OCR页已直接打开。第二十六回页面列出的图像资源中，成功取得者为故事插图，正文图像请求多次超时或403，仍未取得可辨正文书叶。",
+      "source_type": "unidentified_scan_ocr",
       "checked_at": "2026-12-01",
-      "locator": "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtnyatni2n"
+      "locator": "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtnyatni2n",
+      "additional_locators": [
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtodhi4vu1",
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtofp7fay3",
+        "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtoi96anms",
+        "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtoq3acisr",
+        "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtos1re88a",
+        "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtotwu62in",
+        "https://www.shidianguji.com/book/CADAL02000633/chapter/1llwtowelk4dn",
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtoueyhxxi",
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtoxyx9cff",
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtp6g3iy37",
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtp85oknjd",
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtp9gcey3o",
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtpam4hxk4",
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtpbs33hvj",
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtpdcours9",
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtpetlw2zu",
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtpg347406",
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtpnpv1h6e",
+        "https://www.shidianguji.com/zh/book/CADAL02000633/chapter/1llwtnruqlesp"
+      ]
     },
     {
       "source_id": "SRC-055",
@@ -114,6 +154,51 @@
       "checked_at": "2026-12-01",
       "locator": "https://ctext.org/wiki.pl?if=gb&remap=gb&res=5114991",
       "role": "independent_digital_witness"
+    },
+    {
+      "source_id": "SRC-057",
+      "name": "NII书目：天许斋题名复制本与内阁文库嘉会堂本题名关系",
+      "version": "BB12861768著录据内阁文库浅草文库所藏本制作的三册私家复制品，题名为《天许斋批点北宋三遂平妖传》；BB12918366著录嘉会堂原刊《墨憨斋批点北宋三遂平妖传》，其引首题名亦为《天许斋批点北宋三遂平妖传》。两条目录用于厘清题名层级，不能据此直接认定CADAL02000633的具体载体身份。 2026-12-01复核：BB12918366明确嘉会堂本八册四十回，原本卷首题名“墨憨斋手授新平妖传”、引首题名“天许斋批点北宋三遂平妖传”、目录题名“墨憨斋批点北宋三遂平妖传”；BB12861768为另一个据内阁文库浅草文库藏本制作的三册私家复制品。",
+      "source_type": "bibliographic_catalog_records",
+      "checked_at": "2026-12-01",
+      "locator": "https://ci.nii.ac.jp/ncid/BB12861768",
+      "additional_locators": [
+        "https://ci.nii.ac.jp/ncid/BB12918366",
+        "https://www.digital.archives.go.jp/file/1083263",
+        "https://www.digital.archives.go.jp/img/1083263"
+      ]
+    },
+    {
+      "source_id": "SRC-058",
+      "name": "东京大学东洋文化研究所汉籍微缩胶片目录中的《墨憨斎批点北宋三遂平妖伝》记录",
+      "version": "目录记录Xhd-1966-0003、0012（墨憨斎题名）与Xhd-1966-0002、0011（天许斋题名）分列；未注明所摄原件及版本关系。Xhd微缩资料须事先联系。图书室联系邮箱ioclibrary@ioc.u-tokyo.ac.jp、电话+81-3-5841-5893；所外文献取寄说明仅适用于东文研所属人员，外部研究者需向本人所属图书馆咨询。",
+      "source_type": "bibliographic_catalog_records",
+      "checked_at": "2026-12-02",
+      "locator": "https://www.ioc.u-tokyo.ac.jp/~library/microfilm/Xhd_kanseki.html",
+      "additional_locators": [
+        "https://www.digital.archives.go.jp/file/1083263",
+        "https://www.digital.archives.go.jp/img/1083263",
+        "https://ci.nii.ac.jp/ncid/BB16511622",
+        "https://ci.nii.ac.jp/ncid/BB12918366",
+        "https://www.ioc.u-tokyo.ac.jp/~library/guide/search.html",
+        "https://www.ioc.u-tokyo.ac.jp/~library/index.html",
+        "https://www.ioc.u-tokyo.ac.jp/access/contact.html",
+        "https://www.ioc.u-tokyo.ac.jp/~library/guide/guide_ill_request.html"
+      ],
+      "role": "catalog_lead_only"
+    },
+    {
+      "source_id": "SRC-059",
+      "name": "上海古籍出版社1993年《冯梦龙全集》第29册《新平妖传》墨憨斋本影印",
+      "version": "Google Books著录上海古籍出版社1993年、ISBN 753251384X/9787532513840、1136页，并说明“据明墨憨斋本影印”；CiNii将《新平妖传》列为《冯梦龙全集》第29册，显示48家馆藏。二级版本资料称该影印本据嘉会堂刊本；目前尚未取得实物或数字页图，待以版权页、封面及影印原叶确认",
+      "source_type": "modern_facsimile_catalog",
+      "checked_at": "2026-12-02",
+      "locator": "https://ci.nii.ac.jp/ncid/BN09928231",
+      "additional_locators": [
+        "https://books.google.com/books?id=MFULQgAACAAJ",
+        "https://www.toppk.net/agqh/mjjt/202411/t20241108_75681.html"
+      ],
+      "role": "facsimile_image_candidate"
     }
   ]
 }

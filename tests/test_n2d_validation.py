@@ -380,5 +380,84 @@ class ProjectValidationTests(unittest.TestCase):
             ]}
             v.validate_edited_text_bundle(require_ready=False)
             self.assertTrue(any(x.check_id == "P1.EDITED_TEXT.FULL_MATCH" and x.status == "failed" for x in v.report.checks))
+    def test_p1_cannot_be_accepted_without_both_acceptance_gates(self):
+        p = self.root / "00-project/project-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["phases"]["P1"] = {
+            "status": "accepted", "auto_validation_status": "passed", "content_review_status": "accepted",
+            "review_conclusion": "通过", "reviewer": "author", "accepted_at": "2026-12-01",
+            "acceptance_gates": {
+                "research_baseline": {"status": "accepted"},
+                "formal_edition": {"status": "pending"}
+            }
+        }
+        p.write_text(json.dumps(data), encoding="utf-8")
+        report = Validator(self.root, "P1", "project").run()
+        self.assertTrue(any(c.check_id == "P1.ACCEPTED.TWO_GATES" and c.status == "failed" for c in report.checks))
+
+    def test_p2_entry_rejects_accepted_but_unfrozen_edited_text(self):
+        p = self.root / "00-project/project-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["phases"]["P1"] = {
+            "status": "accepted", "auto_validation_status": "passed", "content_review_status": "accepted",
+            "review_conclusion": "通过", "reviewer": "author", "accepted_at": "2026-12-01",
+            "acceptance_gates": {
+                "research_baseline": {"status": "accepted"},
+                "formal_edition": {"status": "accepted"}
+            }
+        }
+        data["phases"]["P2"] = {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"}
+        p.write_text(json.dumps(data), encoding="utf-8")
+        a = self.root / "00-project/artifact-manifest.json"
+        artifacts = [
+            {"artifact_id": "A-P1-SOURCE", "artifact_type": "source_register", "phase_anchor": "N2D-P1",
+             "path": "00-project/project-brief.md", "version": "1.0", "status": "accepted",
+             "source_refs": [], "depends_on": [], "updated_at": "2026-12-01"},
+            {"artifact_id": "A-P1-EDITION", "artifact_type": "edited_text_bundle", "phase_anchor": "N2D-P1",
+             "path": "00-project/project-brief.md", "version": "1.0", "edition_id": "EDITION-1", "frozen": False,
+             "source_refs": [], "depends_on": [], "updated_at": "2026-12-01"}
+        ]
+        write_json(a, {"artifacts": artifacts})
+        report = Validator(self.root, "P2", "project", "entry").run()
+        self.assertTrue(any(c.check_id == "P2.INPUT.P1.edited_text_bundle" and c.status == "failed" for c in report.checks))
+
+    def test_p1_review_requires_edition_apparatus_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            package = root / "edition"
+            chapters = package / "chapters"
+            chapters.mkdir(parents=True)
+            (chapters / "第一回.txt").write_text("正文", encoding="utf-8")
+            (package / "全本.txt").write_text("正文", encoding="utf-8")
+            (package / "README.md").write_text(
+                "edition/chapters/第一回.txt\\nedition/全本.txt\\n",
+                encoding="utf-8")
+            v = Validator(root, "P1", "all", "delivery")
+            v.artifacts = {"artifacts": [
+                {"artifact_id": "A-BUNDLE", "artifact_type": "edited_text_bundle", "phase_anchor": "N2D-P1",
+                 "path": "edition/README.md", "status": "ready_for_review", "edition_id": "TEST", "version": "1.0",
+                 "expected_units": 1, "chapters_dir": "chapters", "full_text_path": "edition/全本.txt", "base_source_refs": ["SRC-001"],
+                 "chapter_order": ["第一回.txt"]},
+                {"artifact_id": "A-CH1", "artifact_type": "edited_text_chapter", "phase_anchor": "N2D-P1", "path": "edition/chapters/第一回.txt"},
+                {"artifact_id": "A-FULL", "artifact_type": "edited_text_full_text", "phase_anchor": "N2D-P1", "path": "edition/全本.txt"}
+            ]}
+            v.validate_edited_text_bundle(require_ready=True)
+            self.assertTrue(any(c.check_id == "P1.EDITED_TEXT.APPARATUS_FILES" and c.status == "failed" for c in v.report.checks))
+
+    def test_skill_anchor_references_do_not_count_as_duplicate_definitions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            skill = root / ".agents/skills/original-work-research"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text(
+                "---\nname: original-work-research\ndescription: demo\n---\n"
+                "### N2D-P1-T06：校勘\n"
+                "T07 depends on N2D-P1-T06 and routes to N2D-P1-T07.\n",
+                encoding="utf-8")
+            report = validate_skills(root)
+            duplicate_checks = [c for c in report.checks if c.check_id == "SKILLS.TASK_ANCHOR.UNIQUE"]
+            self.assertEqual(1, len(duplicate_checks))
+            self.assertEqual("passed", duplicate_checks[0].status)
+
 if __name__ == "__main__":
     unittest.main()

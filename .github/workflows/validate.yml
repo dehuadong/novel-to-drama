@@ -26,6 +26,8 @@ jobs:
           python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P1 --checkpoint entry
           python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P1 --checkpoint candidate
           python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P1 --checkpoint candidate
+          python scripts/validate_witness_fidelity.py --project projects/san-sui-ping-yao --report projects/san-sui-ping-yao/.n2d/reports/p1-witness-fidelity.json
+          python scripts/scan_suspect_glyphs.py --project projects/san-sui-ping-yao --report projects/san-sui-ping-yao/.n2d/reports/p1-suspect-glyphs.json
 
       - name: Upload project validation reports
         if: always()

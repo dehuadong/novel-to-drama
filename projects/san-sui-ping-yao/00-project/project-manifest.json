@@ -24,12 +24,29 @@
       "auto_validation_status": "passed",
       "content_review_status": "not_started",
       "last_validation": {
-        "checkpoint": "candidate",
+        "checkpoint": "candidate_and_artifacts",
         "result": "passed",
         "checked_at": "2026-12-01",
-        "evidence": "GitHub Actions run 46618899709：unit tests、skill validation、P0 delivery、P1 entry与P1 candidate检查全部通过；P1 candidate artifact检查693项全部通过。未执行P1 delivery checkpoint，未完成逐字校勘、内容审查或用户验收。"
+        "head_sha": "be22075c43ece8f6ae71e7e4ed3a1b2c04e0d0d0",
+        "run_ids": [
+          "46632941167",
+          "46632947755"
+        ],
+        "evidence": "最新push与pull_request两组GitHub Actions均通过：Python单元测试、技能包结构核验、P0/P1项目状态及产物核验、WUGUO来源一致性核验、疑似异常字符扫描全部成功。该自动核验不代表逐字校勘、原叶核读、内容审查、用户验收或正式定本冻结通过。"
       },
-      "review_conclusion": "P1已交付WUGUO四十回主工作文本和版本比较基线，并生成编辑工作本候选稿V0.1.0；候选稿尚未完成逐字校勘、内容审查和用户验收，不能冻结或开放P2。"
+      "review_conclusion": "已建立研究基线与正式定本双层验收规则；研究基线尚待正式签核，正式定本尚未完成。V0.1.0仍为WUGUO来源忠实转移候选本，不得冻结或作为P2唯一输入。",
+      "acceptance_gates": {
+        "research_baseline": {
+          "status": "in_progress",
+          "auto_validation_status": "passed",
+          "content_review_status": "not_started"
+        },
+        "formal_edition": {
+          "status": "pending",
+          "auto_validation_status": "not_run",
+          "content_review_status": "not_started"
+        }
+      }
     },
     "P2": {
       "status": "pending",
