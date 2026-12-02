@@ -199,6 +199,19 @@
         "https://www.toppk.net/agqh/mjjt/202411/t20241108_75681.html"
       ],
       "role": "facsimile_image_candidate"
+    },
+    {
+      "source_id": "SRC-060",
+      "name": "古文岛（原古诗文网）《三遂平妖传》第九回页面",
+      "version": "第九回单回数字网页文本；页面底本身份未披露；页面正文覆盖第一次入白云洞、回棚坐定、冷家庄及次年第二次入洞等叙事；其他回次覆盖未在本次核实",
+      "source_type": "unidentified_digital_text",
+      "checked_at": "2026-12-02",
+      "locator": "https://www.gushiwen.cn/guwen/bookv_d9d6e21b11ab.aspx",
+      "role": "collation_witness",
+      "additional_locators": [
+        "projects/san-sui-ping-yao/01-original-research/digital-witnesses/guwendao/第九回古文岛原古诗文网页面见证记录-2026-12-02.md"
+      ],
+      "relationship_note": "与SRC-032古文岛数字文本同属相关网站页面体系；是否同一底本、同一文本源或不同页面版本尚未确认。来源关系确认前不得与SRC-032重复计作独立版本证据。"
     }
   ]
 }
