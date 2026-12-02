@@ -65,7 +65,8 @@
       "version": "早期登记的CText第一回数字页面（chapter=336018），现归入同题名另一数字文本记录SRC-090（res=7964364）；不与作者指定SRC-056重复计票",
       "source_type": "unidentified_digital_text",
       "checked_at": "2026-12-01",
-      "locator": "https://ctext.org/wiki.pl?chapter=336018&if=gb"
+      "locator": "https://ctext.org/wiki.pl?chapter=336018&if=gb",
+      "role": "supplementary_page_alias"
     },
     {
       "source_id": "SRC-052",
