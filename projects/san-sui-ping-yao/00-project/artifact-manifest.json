@@ -1532,7 +1532,9 @@
       "version": "0.1.2",
       "status": "in_progress",
       "source_refs": [
-        "SRC-045"
+        "SRC-045",
+        "SRC-012",
+        "SRC-007"
       ],
       "depends_on": [
         {
@@ -1603,7 +1605,9 @@
       "version": "0.1.2",
       "status": "in_progress",
       "source_refs": [
-        "SRC-045"
+        "SRC-045",
+        "SRC-012",
+        "SRC-007"
       ],
       "depends_on": [],
       "updated_at": "2026-12-02"
@@ -1720,9 +1724,20 @@
       "version": "0.1.1",
       "status": "in_progress",
       "source_refs": [
-        "SRC-045"
+        "SRC-045",
+        "SRC-012",
+        "SRC-007"
       ],
-      "depends_on": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-GHT-CH09-TRANSCRIPTION",
+          "version": "0.12.0"
+        },
+        {
+          "artifact_id": "A-P1-CH08-10-STORY-CHAIN",
+          "version": "1.0"
+        }
+      ],
       "updated_at": "2026-12-02"
     },
     {
