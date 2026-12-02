@@ -22,12 +22,11 @@ jobs:
         run: |
           python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P0 --checkpoint delivery
           python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P0 --checkpoint delivery
-          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P1 --checkpoint entry
-          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P1 --checkpoint entry
-          # During the CText/NA11015 baseline rebuild, validate phase entry and
-          # source/artifact registration only. Candidate/delivery checks are
-          # intentionally deferred until a new primary-source text bundle exists.
-          # The historical WUGUO transfer-fidelity script is not a current P1 gate.
+          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P1 --checkpoint delivery
+          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P1 --checkpoint delivery
+          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P2 --checkpoint entry
+          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P2 --checkpoint entry
+          # P1 is author-accepted and frozen; CI now checks the P1 delivery and P2 entry gates.
 
 
       - name: Upload project validation reports
