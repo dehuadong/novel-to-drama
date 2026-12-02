@@ -1,6 +1,6 @@
-> **项目定位更新（2026-12-02）：** 本目录WUGUO第1—40回独立数字文本现作为历史数字见证及补充材料保留，不再是项目主工作文本。平台未披露其底本身份；不得称为嘉会堂本原刊转录。项目当前唯一主输入为冻结定本 `SAN-SUI-PING-YAO-40-WORKING-EDITION` v1.0.0。
+ > **项目定位纠正（2026-12-03）：** 本目录保存WUGUO第1—40回独立数字文本，是当前正文工作底稿的来源快照（SRC-045）。用户从未撤销WUGUO作为主工作文本/正文工作底稿的规则。平台未披露其底本身份，不因此认定为嘉会堂本原刊转录。当前正文核验校对底稿为`authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`；CText、NA11015及其他资料用于必要比对。
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/digital-witnesses/wuguo/README.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/digital-witnesses/wuguo/README.md | status: accepted -->
 
 # WUGUO《三遂平妖传》四十回连续阅读文本包
 
