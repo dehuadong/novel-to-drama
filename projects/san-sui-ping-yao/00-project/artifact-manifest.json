@@ -1511,7 +1511,7 @@
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
-        "SRC-056"
+        "SRC-090"
       ],
       "depends_on": [
         {
@@ -3154,6 +3154,19 @@
           "version": "1.0"
         }
       ],
+      "updated_at": "2026-12-02"
+    },
+    {
+      "artifact_id": "A-P1-CTEXT-DESIGNATED-ENTRY",
+      "artifact_type": "source_identity_note",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/digital-witnesses/ctext/作者指定CText书目入口SRC-056来源说明.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-056"
+      ],
+      "depends_on": [],
       "updated_at": "2026-12-02"
     }
   ]
