@@ -366,7 +366,8 @@
       "status": "in_progress",
       "evidence": [
         "artifact:A-P2-CHAPTER-INDEX",
-        "artifact:A-P2-OVERALL-PLOT"
+        "artifact:A-P2-OVERALL-PLOT",
+        "artifact:A-P2-EXECUTION-RECORD"
       ],
       "updated_at": "2026-12-02",
       "latest_progress": "已建立四十回目录索引和整体情节梳理工作稿；基于冻结版1.0.0及既有故事链记录。逐回直接阅读覆盖继续推进，当前不得标记全书阅读完成。"
@@ -376,7 +377,8 @@
       "status": "in_progress",
       "evidence": [
         "artifact:A-P2-CHARACTER-DOSSIERS",
-        "artifact:A-P2-RELATIONSHIPS"
+        "artifact:A-P2-RELATIONSHIPS",
+        "artifact:A-P2-EXECUTION-RECORD"
       ],
       "updated_at": "2026-12-02",
       "latest_progress": "已建立主要人物资料及关系阵营工作稿，明确转世、别名、师徒、婚姻、联盟和原著留白；逐人原文定位继续补齐。"
@@ -385,7 +387,8 @@
       "task_anchor": "N2D-P2-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P2-WORLDVIEW"
+        "artifact:A-P2-WORLDVIEW",
+        "artifact:A-P2-EXECUTION-RECORD"
       ],
       "updated_at": "2026-12-02",
       "latest_progress": "已建立天庭秩序、《如意册》、三十六天罡/七十二地煞、法宝、破法和空间结构工作稿；继续补充具体施法条件与回次定位。"
@@ -394,7 +397,8 @@
       "task_anchor": "N2D-P2-T04",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P2-LITERARY-FEATURES"
+        "artifact:A-P2-LITERARY-FEATURES",
+        "artifact:A-P2-EXECUTION-RECORD"
       ],
       "updated_at": "2026-12-02",
       "latest_progress": "已建立叙事结构、转世叙事、政治异化、忠烈伦理及文本问题工作稿；继续结合全书阅读补充分析。"
