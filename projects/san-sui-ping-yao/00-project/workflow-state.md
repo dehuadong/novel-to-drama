@@ -1,6 +1,6 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P4 | artifact: 00-project/workflow-state.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P4 | artifact: 00-project/workflow-state.md | status: ready_for_review -->
 
 ## 当前基线（2026-12-03）
 
@@ -21,7 +21,7 @@
 | N2D-P1 | accepted | 用户已验收WUGUO 0.1.3；正式定本冻结且全量自动核验通过 |
 | N2D-P2 | accepted | T01—T04及深化成果已由用户于2026-12-03验收通过；自动核验passed |
 | N2D-P3 | accepted | 用户于2026-12-03验收通过并授权合并PR #19（merge commit `3afbef18717b9a340c86186e56680d209a9e48a3`）；22项有效候选、40/40回次覆盖，S012为司法框架、S019并入S008、S024为S017嵌套单元 |
-| N2D-P4 | in_progress | 二十一份独立故事档案（S001—S011、S013—S018、S020—S023）已形成初稿并标记ready_for_review；整体内容审查、交叉一致性核验和用户验收未完成；S024仍作为S017嵌套单元，不另建同级档案 |\n| N2D-P5—P6 | pending | 按既定阶段顺序等待前序阶段 |
+| N2D-P4 | ready_for_review | 二十一份独立故事档案（S001—S011、S013—S018、S020—S023）已形成初稿并通过自动核验；跨档案内容审查进行中，尚未完成内容验收和用户验收；S024仍作为S017嵌套单元，不另建同级档案 |\n| N2D-P5—P6 | pending | 按既定阶段顺序等待前序阶段 |
 
 ## P3任务状态（2026-12-03）
 
@@ -264,3 +264,11 @@ N2D-P2-T01—T04均已完成任务层工作，均提交阶段内内容审查；P
 - Push Run 47138591526 与 Pull Request Run 47138603358 均 success。
 - validator unit tests、skill package structure、项目状态与产物核验全部通过。
 - 此结果仅为自动核验通过；P4内容审查和用户验收仍未完成。
+
+
+## P4状态迁移（2026-12-03）
+
+- 自动核验通过后，P4阶段状态由`in_progress`调整为`ready_for_review`。
+- 内容审查状态为`in_review`；跨档案事实一致性检查正在进行，尚未完成用户内容验收。
+- T01—T03已完成初稿层任务；T04继续进行整体审查；T05继续同步状态与产物登记。
+- `ready_for_review`不等于`accepted`；不得启动P5。
