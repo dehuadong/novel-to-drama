@@ -2,7 +2,7 @@
 
 > **状态：作废。** 本规则建立在“WUGUO不再作为工作底稿”的错误前提上，不再执行。当前正文工作底稿为`authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`；本文件仅保留历史记录。
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/edition-build/assembly-rules.md | status: superseded -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/archive/p1-supporting-records/edition-build/assembly-rules.md | status: superseded -->
 
 ## 1. 来源层级
 
