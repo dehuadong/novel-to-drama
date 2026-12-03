@@ -1034,11 +1034,11 @@
     },
     {
       "artifact_id": "A-P1-WUGUO-BUNDLE",
-      "artifact_type": "primary_working_text_bundle",
+      "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/digital-witnesses/wuguo/README.md",
       "version": "1.0",
-      "status": "superseded",
+      "status": "accepted",
       "source_refs": [
         "SRC-045"
       ],
@@ -1048,7 +1048,9 @@
       "working_text_units": 40,
       "missing_units": [],
       "updated_at": "2026-12-03",
-      "superseded_reason": "与A-P1-WUGUO-INDEX登记同一WUGUO来源目录；保留历史记录，唯一来源转录包登记为A-P1-WUGUO-INDEX。"
+      "superseded_reason": "与A-P1-WUGUO-INDEX登记同一WUGUO来源目录；保留历史记录，唯一来源转录包登记为A-P1-WUGUO-INDEX。",
+      "role": "duplicate_metadata_alias_of_A-P1-WUGUO-INDEX",
+      "note": "与A-P1-WUGUO-INDEX指向同一WUGUO来源目录；仅保留为历史元数据别名，不作为第二个来源转录文本包计数。"
     },
     {
       "artifact_id": "A-P1-CHAPTER-MAP",
