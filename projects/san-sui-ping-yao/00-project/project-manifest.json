@@ -71,9 +71,20 @@
       }
     },
     "P3": {
-      "status": "pending",
+      "status": "in_progress",
       "auto_validation_status": "not_run",
-      "content_review_status": "not_started"
+      "content_review_status": "not_started",
+      "started_at": "2026-12-03",
+      "started_by": "user",
+      "specialist_skill": "story-mining",
+      "entry_anchor": "N2D-ENTRY-P3",
+      "current_branch": "research/p3-story-unit-identification",
+      "initial_candidate_count": 18,
+      "deliverables": [
+        "02-story-dossiers/故事索引.md",
+        "02-story-dossiers/故事边界与关联图.md"
+      ],
+      "note": "P3已由用户明确启动；首轮候选故事索引与边界关联图已建立工作稿，尚未完成边界复核、自动核验或内容审查。P4保持pending。"
     },
     "P4": {
       "status": "pending",
