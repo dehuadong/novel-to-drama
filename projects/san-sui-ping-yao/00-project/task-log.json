@@ -495,7 +495,7 @@
         "artifact:A-P3-STORY-INDEX"
       ],
       "updated_at": "2026-12-04",
-      "latest_progress": "已将S014—S018本轮实质纠错同步至故事索引；任务日志与P4执行记录待同步。PR #20仍需重新运行自动核验，P4内容审查及用户验收未完成。"
+      "latest_progress": "S014—S018本轮实质纠错已同步至故事索引、task-log及P4阶段执行记录；artifact-manifest中的档案路径和版本登记未变，无需改动。最新提交已触发PR自动核验，等待结果；P4内容审查和用户验收仍未完成。"
     }
   ],
   "updated_at": "2026-12-03"
