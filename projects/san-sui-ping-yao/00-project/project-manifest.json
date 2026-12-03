@@ -168,9 +168,9 @@
         "checkpoint": "delivery",
         "result": "passed",
         "checked_at": "2026-12-03",
-        "run_id": 47091877551,
-        "pr_run_id": 47091893227,
-        "evidence": "P3交付版本最终提交 4f0e04bdad1623b36846ef62b9bfb1f38c0f70fb 后将重新运行CI；此前 296477a7d77b73a37460997dc7690243eac3d64d 的 push Run 47091950921 和 PR Run 47091962381 均成功。"
+        "run_id": 47092186883,
+        "pr_run_id": 47092197465,
+        "evidence": "Ready-for-review synchronization commit c3ea6a06c398c8fdd03c3ee4377c9a923d44afc5: push Run 47092186883 and PR Run 47092197465 both succeeded; validator unit tests, skill package structure checks, and San Sui Ping Yao project state/artifact validation passed. P3 content review remains not_started."
       }
     },
     "P4": {
