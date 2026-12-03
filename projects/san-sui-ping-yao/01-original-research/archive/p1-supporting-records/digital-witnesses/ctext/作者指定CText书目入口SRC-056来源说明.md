@@ -1,6 +1,6 @@
 # 作者指定CText书目入口SRC-056来源说明
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/digital-witnesses/ctext/作者指定CText书目入口SRC-056来源说明.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/archive/p1-supporting-records/digital-witnesses/ctext/作者指定CText书目入口SRC-056来源说明.md | status: in_progress -->
 
 ## 作者指定入口
 
