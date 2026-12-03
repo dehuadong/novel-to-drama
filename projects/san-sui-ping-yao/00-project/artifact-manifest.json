@@ -3622,8 +3622,8 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P2",
       "path": "01-original-research/全书目录与篇目索引.md",
-      "version": "0.2.0",
-      "status": "in_progress",
+      "version": "0.3.0",
+      "status": "in_review",
       "source_refs": [
         "SRC-045"
       ],
@@ -3648,8 +3648,8 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P2",
       "path": "01-original-research/整体情节梳理.md",
-      "version": "0.2.0",
-      "status": "in_progress",
+      "version": "0.3.0",
+      "status": "in_review",
       "source_refs": [
         "SRC-045"
       ],
