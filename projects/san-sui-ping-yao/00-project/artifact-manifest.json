@@ -1562,7 +1562,7 @@
       "updated_at": "2026-12-03",
       "edition_id": "SAN-SUI-PING-YAO-40-WUGUO-EDITED",
       "expected_units": 40,
-      "chapters_dir": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters",
+      "chapters_dir": "chapters",
       "full_text_path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/全本.txt",
       "base_source_refs": [
         "SRC-045"
