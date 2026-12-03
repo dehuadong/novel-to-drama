@@ -84,7 +84,7 @@
         "02-story-dossiers/故事索引.md",
         "02-story-dossiers/故事边界与关联图.md"
       ],
-      "note": "P3已由用户明确启动；完成四十回第一轮故事边界扫描，形成23项有效候选（S001—S018、S020—S024），S019已合并入S008。现进行全书交叉关系、重复候选和遗漏故事复核；自动核验与内容审查尚未完成。P4保持pending。",
+      "note": "P3已由用户明确启动；完成四十回第一轮故事边界扫描，已按正确基线WUGUO 0.1.3重新核验，形成23项有效候选（S001—S018、S020—S024），S019已合并入S008。现进行全书交叉关系、重复候选和遗漏故事复核；自动核验与内容审查尚未完成。P4保持pending。",
       "latest_review": {
         "date": "2026-12-03",
         "chapters_reviewed": "3—40",
@@ -120,7 +120,16 @@
           "核查候选故事是否遗漏回内独立事件或把未闭合人物线误判为完整故事",
           "统一故事类型、层级、起讫事件和状态定义，完成P3内容审查前检查"
         ],
-        "current_focus": "full-book cross-link, duplicate, omission, and hierarchy review"
+        "current_focus": "full-book cross-link, duplicate, omission, and hierarchy review",
+        "baseline_verified": {
+          "edition_id": "SAN-SUI-PING-YAO-40-WUGUO-EDITED",
+          "version": "0.1.3",
+          "status": "accepted / frozen",
+          "path": "projects/san-sui-ping-yao/01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/",
+          "verified_at": "2026-12-03"
+        },
+        "invalidated_input": "SAN-SUI-PING-YAO-40-WORKING-EDITION derived text; excluded from P3 baseline",
+        "revalidated_against": "WUGUO 0.1.3 frozen chapter files and accepted P2 research"
       }
     },
     "P4": {
