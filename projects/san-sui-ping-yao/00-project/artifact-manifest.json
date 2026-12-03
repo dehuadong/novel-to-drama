@@ -1038,7 +1038,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/digital-witnesses/wuguo/README.md",
       "version": "1.0",
-      "status": "accepted",
+      "status": "superseded",
       "source_refs": [
         "SRC-045"
       ],
@@ -1047,7 +1047,8 @@
       "expected_units": 40,
       "working_text_units": 40,
       "missing_units": [],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-03",
+      "superseded_reason": "与A-P1-WUGUO-INDEX登记同一WUGUO来源目录；保留历史记录，唯一来源转录包登记为A-P1-WUGUO-INDEX。"
     },
     {
       "artifact_id": "A-P1-CHAPTER-MAP",
@@ -1609,7 +1610,8 @@
       "frozen": true,
       "edition_status": "accepted",
       "frozen_at": "2026-12-03",
-      "freeze_sha256": null
+      "freeze_sha256": "90ab8cd0d7f7e876d73c469efcdffa90f7f8f22d302880373228f0bae022b9cf",
+      "freeze_digest_scope": "全本.txt UTF-8 bytes"
     },
     {
       "artifact_id": "A-P1-EDITED-FULLTEXT",
