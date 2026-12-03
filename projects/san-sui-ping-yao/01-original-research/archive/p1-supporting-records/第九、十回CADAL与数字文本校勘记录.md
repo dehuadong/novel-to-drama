@@ -1,6 +1,6 @@
 # 第九、十回CADAL扫描OCR与数字文本对读记录
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/第九、十回CADAL与数字文本校勘记录.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/archive/p1-supporting-records/第九、十回CADAL与数字文本校勘记录.md | status: in_progress -->
 
 ## 一、范围与证据身份
 
