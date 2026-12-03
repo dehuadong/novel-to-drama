@@ -72,7 +72,7 @@
     },
     "P3": {
       "status": "in_progress",
-      "auto_validation_status": "not_run",
+      "auto_validation_status": "passed",
       "content_review_status": "not_started",
       "started_at": "2026-12-03",
       "started_by": "user",
@@ -84,7 +84,7 @@
         "02-story-dossiers/故事索引.md",
         "02-story-dossiers/故事边界与关联图.md"
       ],
-      "note": "P3已由用户明确启动；完成四十回第一轮故事边界扫描，已按正确基线WUGUO 0.1.3重新核验，形成23项有效候选（S001—S018、S020—S024），S019已合并入S008。现进行全书交叉关系、重复候选和遗漏故事复核；自动核验与内容审查尚未完成。P4保持pending。",
+      "note": "P3已由用户明确启动；完成四十回第一轮故事边界扫描，已按正确基线WUGUO 0.1.3重新核验，形成23项有效候选（S001—S018、S020—S024），S019已合并入S008。仓库自动验证已通过；全书交叉关系、重复候选和遗漏故事仍待最终内容复核。P4保持pending。",
       "latest_review": {
         "date": "2026-12-03",
         "chapters_reviewed": "3—40",
@@ -110,8 +110,8 @@
           "S013明确为弹子和尚募缘、破杜七圣续头法及遭官府追捕（29—30回）",
           "新增S023第27—28回三商人追赶瘸师、入莫坡寺受法并受命贝州相助",
           "S014调整为第31—35回：王则起事、扩张与暴政",
-          "S015确认为第35—37回赵无瑕拒婚殉节及鬼魂预警的独立人物线",
-          "S016明确为第35—40回人间官军反攻、破法与贝州城破",
+          "S015确认为第35—37、40回赵无瑕拒婚殉节、鬼魂预警及关疑篇末祭奠的独立人物线",
+          "S016明确为第34—40回人间官军反攻、破法与贝州城破",
           "S017明确为第37—40回天庭追责、白猿赎罪与神魔终局",
           "新增S024第39—40回圣姑取神刀谋斩官军、遭玄女伏魔擒获",
           "S011依WUGUO第26回校正为张鸾救卜吉并召出金鼎、卜吉从鼎中现身杀知州，二人携鼎离去；金鼎后续去向留白",
@@ -152,6 +152,14 @@
           ],
           "status": "first_pass_complete_pending_final_review"
         }
+      },
+      "last_validation": {
+        "checkpoint": "delivery",
+        "result": "passed",
+        "checked_at": "2026-12-03",
+        "run_id": 47089886230,
+        "pr_run_id": 47089892042,
+        "evidence": "GitHub Actions push Run 47089886230 success and PR Run 47089892042 success; project/skill tooling validation passed. This validates repository structure and manifests only; P3 content review remains not_started."
       }
     },
     "P4": {
