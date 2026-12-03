@@ -19,7 +19,7 @@
 |---|---|---|
 | N2D-P0 | accepted | 作品及范围已明确 |
 | N2D-P1 | accepted | 用户已验收WUGUO 0.1.3；正式定本冻结且全量自动核验通过 |
-| N2D-P2 | ready_for_review | T01—T04完成；七份产物ready_for_review；P2 entry/delivery自动核验通过，等待用户内容审查 |
+| N2D-P2 | ready_for_review | T01—T04完成；八项产物ready_for_review；P2 entry/delivery自动核验通过，等待用户内容审查 |
 | N2D-P3—P6 | pending | 按既定阶段顺序等待前序阶段 |
 
 ## 历史状态记录说明
