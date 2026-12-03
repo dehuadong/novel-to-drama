@@ -1,6 +1,6 @@
 # 第十七至二十一回CADAL页面覆盖与异文初查
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/第十七至二十一回CADAL页面覆盖与异文初查.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/archive/p1-supporting-records/第十七至二十一回CADAL页面覆盖与异文初查.md | status: in_progress -->
 
 ## 一、页面定位
 
