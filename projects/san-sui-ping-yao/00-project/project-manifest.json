@@ -55,10 +55,12 @@
       }
     },
     "P2": {
-      "status": "ready_for_review",
+      "status": "accepted",
       "auto_validation_status": "passed",
-      "content_review_status": "in_review",
-      "review_conclusion": "P2-T01—T04均已完成；六份核心研究文件已完成首轮实质性内容审查。根据用户同意，进一步深化T02人物关系动力机制及T04具体情节叙事分析，相关产物已更新至0.3.2，第二轮结构化审阅已记录。P2仍提交用户最终审阅，尚未由用户验收；P1 WUGUO 0.1.3保持冻结，P3—P6 pending。",
+      "content_review_status": "accepted",
+      "review_conclusion": "用户于2026-12-03明确验收通过P2原著整体研究阶段。验收范围包括T01—T04及其深化成果：全书结构与情节、人物资料与关系、世界观与奇幻设定、原著特色与文本问题。P1 WUGUO 0.1.3保持冻结；P3仍pending，等待明确启动指令。",
+      "reviewer": "user",
+      "accepted_at": "2026-12-03",
       "updated_at": "2026-12-03",
       "last_validation": {
         "checkpoint": "delivery",
