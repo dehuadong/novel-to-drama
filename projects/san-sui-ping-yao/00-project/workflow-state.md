@@ -1,12 +1,12 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P2 | artifact: 00-project/workflow-state.md | status: accepted -->
+<!-- N2D-PHASE: N2D-P3 | artifact: 00-project/workflow-state.md | status: in_progress -->
 
 ## 当前基线（2026-12-03）
 
 - 作品：《新平妖传》四十回本（冯梦龙增补改订系统）。
-- 当前阶段：N2D-P2 原著整体研究；专项技能：`original-work-research`；入口：`N2D-ENTRY-P2`。
-- P2唯一正文输入：`01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`，edition_id `SAN-SUI-PING-YAO-40-WUGUO-EDITED`，版本 **0.1.3**，2026-12-03用户验收并冻结。
+- 当前阶段：N2D-P3 故事单元识别；专项技能：`story-mining`；入口：`N2D-ENTRY-P3`。
+- P3唯一正文输入：`01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`，edition_id `SAN-SUI-PING-YAO-40-WUGUO-EDITED`，版本 **0.1.3**，2026-12-03用户验收并冻结。
 - 当前正文工作底稿：`01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`，版本 **0.1.3**，edition_id `SAN-SUI-PING-YAO-40-WUGUO-EDITED`。
 - WUGUO（SRC-045）是本项目现有正文工作底稿。用户从未撤销WUGUO主工作文本规则；不得再把它标记为历史稿或仅供参考。
 - CText（SRC-056）、NA11015（SRC-052）及其他已取得数字文本，按具体问题参校；不要求任何来源先被证明为绝对权威，也不要求穷尽版本。
@@ -20,7 +20,26 @@
 | N2D-P0 | accepted | 作品及范围已明确 |
 | N2D-P1 | accepted | 用户已验收WUGUO 0.1.3；正式定本冻结且全量自动核验通过 |
 | N2D-P2 | accepted | T01—T04及深化成果已由用户于2026-12-03验收通过；自动核验passed |
-| N2D-P3 | pending | P2已验收；等待启动P3的明确阶段指令 |\n| N2D-P4—P6 | pending | 按既定阶段顺序等待前序阶段 |
+| N2D-P3 | ready_for_review | 已完成40回候选发现、边界与关联复核及最后一轮层级审查；22项有效候选，S012降为司法框架、S019并入S008、S024为S017嵌套单元；自动验证通过，提交内容审查 |
+| N2D-P4—P6 | pending | 按既定阶段顺序等待前序阶段 |
+
+## P3任务状态（2026-12-03）
+
+| 任务锚点 | 状态 | 当前说明 |
+|---|---|---|
+| N2D-P3-T01 | completed | 22项有效候选（S001—S011、S013—S018、S020—S024）；S012为非独立司法框架，S019并入S008；已完成候选完整性复核，待交付核验 |
+| N2D-P3-T02 | completed | 已完成候选起讫事件及全书边界复核；S012降为框架，S024明确为S017嵌套冲突，待交付核验 |
+| N2D-P3-T03 | completed | 已建立关联矩阵并完成最终层级审查：主线、人物支线、嵌套冲突、叙事框架分别标注；待交付核验 |
+| N2D-P3-T04 | completed | 已创建并核对故事索引、故事边界与关联图及阶段执行记录；当前提交内容审查，尚未用户验收 |
+
+## P3输入、输出与执行边界
+
+- 输入：P1冻结正文WUGUO 0.1.3；P2已验收的六项原著整体研究成果及既有跨回故事链、人物身份闭环和用户裁定。
+- 输出：`02-story-dossiers/故事索引.md`、`02-story-dossiers/故事边界与关联图.md`、`02-story-dossiers/P3阶段执行记录.md`。
+- 当前分支：`research/p3-story-unit-identification`。
+- 经WUGUO 0.1.3复核及最终层级审查，当前有效候选22项（S001—S011、S013—S018、S020—S024）；S012为`not_selected`（司法叙事框架，不是独立故事），S019为`not_selected`（merged_into:S008）；S024为S017内部嵌套冲突。候选不代表已获准P4建档。
+- 明确不做：不修改P1正文，不重做P2，不制作独立来源登记/版本审计/完整性审计，不开展OCR或影像全覆盖，不提前执行P4/P5。
+- 待核重点：第3—8回多人物前史；第22—30回一回多焦点；第31—40回贝州主线、赵无瑕支线、人间军事与天庭清算之间的边界。
 
 ## 历史状态记录说明
 
@@ -169,3 +188,22 @@ N2D-P2-T01—T04均已完成任务层工作，均提交阶段内内容审查；P
 ## 2026-12-03：P2用户验收通过
 
 用户明确回复“通过”，正式验收N2D-P2原著整体研究阶段。验收范围为T01—T04及其深化成果：全书结构与情节、人物资料与关系、世界观与奇幻设定、原著特色与文本问题。P2状态更新为`accepted`，内容审查状态更新为`accepted`，验收者为`user`，验收日期为`2026-12-03`。P1 WUGUO 0.1.3继续冻结，不作修改。P3仍为`pending`，本次验收本身不自动启动P3；待用户明确进入下一阶段后再执行P3入口流程。
+
+
+## 2026-12-03：P3最后一轮层级复核
+
+- 有效候选调整为22项；S012降为非独立司法叙事框架，S019并入S008。
+- S013保留为弹子和尚具体事件故事；S023保留为三商人入局/结盟故事；S021、S022保留为有独立冲突及阶段性结果的短篇候选。
+- S024保留为S017内部嵌套冲突，不与S017并列重复计算。
+- 第1—40回均有候选映射；未发现需要新增的独立故事ID。
+- P3仍为in_progress，正在进行交付一致性核对；自动验证和用户内容验收尚未完成。P4仍pending。
+
+
+## 2026-12-03：P3进入内容审查
+
+- P3 T01—T04任务层工作已完成，阶段状态调整为`ready_for_review`。
+- 当前22项有效候选；S012为非独立司法框架，S019并入S008；S024为S017内部嵌套冲突单元。
+- 故事索引、故事边界与关联图、P3执行记录及项目/产物manifest已同步。
+- 自动验证：ready_for_review状态同步提交已通过push Run 47092186883与PR Run 47092197465；validator、技能结构及项目/产物状态检查均通过。
+- 内容审查状态：`not_started`，等待用户审阅；不得将自动验证通过解释为内容验收通过。
+- P1 WUGUO 0.1.3继续冻结；P2保持accepted；P4—P6继续pending。
