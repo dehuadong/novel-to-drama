@@ -376,14 +376,14 @@
     },
     {
       "task_anchor": "N2D-P2-T02",
-      "status": "pending",
+      "status": "completed",
       "evidence": [
         "artifact:A-P2-CHARACTER-DOSSIERS",
         "artifact:A-P2-RELATIONSHIPS",
         "artifact:A-P2-EXECUTION-RECORD"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "等待N2D-P2-T01结构基线校正后执行；继承P1已核定人物身份、关系和结局，不重复推翻，不以旧工作稿结论直接验收。"
+      "latest_progress": "已完成主要人物身份、别名、动机、关键行动、关系变化及结局整理；新增天庭秘法责任链、狐妖家族与转世、张鸾卜吉与王则集团、官军及忠烈人物四组人物档案，并补足动态关系与阵营分化。继承P1人物矩阵3.7及专项核对，不将推断冒充明文，区分张琪/任迁/吴旺、马遂/李鱼羹/李遂、胡永儿/左黜等不同结局。憨哥及乜道、小鬎鬁留白保留。T02提交阶段内内容审查；T03—T04 pending。"
     },
     {
       "task_anchor": "N2D-P2-T03",
