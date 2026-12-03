@@ -411,10 +411,13 @@
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
         "artifact:A-P3-STORY-BOUNDARY-MAP",
-        "artifact:A-P4-S020"
+        "artifact:A-P4-S020",
+        "artifact:A-P4-S021",
+        "artifact:A-P4-S022",
+        "artifact:A-P4-S023"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "已完成S001—S011、S013—S018、S020边界核对；S020覆盖第6—14回圣姑建立杨家落脚点、接见蛋子、召回左黜、东庄三年修炼及圣姑堂余波；与S006共享事件但焦点不同。"
+      "latest_progress": "已完成S001—S011、S013—S018、S020—S023边界核对；S021—S023已依据冻结正文第17—18、23—24、27—28回建档。P4候选档案已全部形成初稿，进入整体审查前置阶段。"
     },
     {
       "task_anchor": "N2D-P4-T02",
@@ -437,10 +440,13 @@
         "artifact:A-P4-S016",
         "artifact:A-P4-S017",
         "artifact:A-P4-S018",
-        "artifact:A-P4-S020"
+        "artifact:A-P4-S020",
+        "artifact:A-P4-S021",
+        "artifact:A-P4-S022",
+        "artifact:A-P4-S023"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S001—S011、S013—S018、S020共十八份独立故事档案已完成初档；S020完整覆盖天后梦示、杨家落脚、辨识秘本、资源筹措、召回左黜、东庄修炼、漏摹警戒及圣姑堂余波。"
+      "latest_progress": "S001—S011、S013—S018、S020—S023共二十一份独立故事档案已完成初稿；S012、S019、S024按P3既定边界不另建同级档案。"
     },
     {
       "task_anchor": "N2D-P4-T03",
@@ -448,10 +454,13 @@
       "evidence": [
         "artifact:A-P4-S020",
         "01-original-research/archive/p1-supporting-records/第十一至十四回圣姑炼法与媚儿再现故事链核对.md",
-        "01-original-research/archive/p1-supporting-records/第四至八回老狐入世与蛋子和尚出世故事链核对.md"
+        "01-original-research/archive/p1-supporting-records/第四至八回老狐入世与蛋子和尚出世故事链核对.md",
+        "artifact:A-P4-S021",
+        "artifact:A-P4-S022",
+        "artifact:A-P4-S023"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S020交叉核对P1《第十一至十四回圣姑炼法与媚儿再现故事链核对》《第四至八回老狐入世与蛋子和尚出世故事链核对》；明确西园闭关承诺一年有余后出关与东庄实际修炼三年不同，二百两私房银原封归还、千金余额未明，普贤佛院为筹资掩护而非实际建设。"
+      "latest_progress": "S021—S023分别核对冻结正文第17—18、23—24、27—28回；已登记祈雨与五龙斗法、游仙枕碎裂释放宫人、莫坡寺佛肚授法及次日复验等关键情节，并明确与相邻故事边界。"
     },
     {
       "task_anchor": "N2D-P4-T04",
@@ -465,10 +474,13 @@
       "status": "in_progress",
       "evidence": [
         "artifact:A-P4-S020",
-        "artifact:A-P4-EXECUTION-LOG"
+        "artifact:A-P4-EXECUTION-LOG",
+        "artifact:A-P4-S021",
+        "artifact:A-P4-S022",
+        "artifact:A-P4-S023"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "故事索引已同步S001—S011、S013—S018、S020为ready_for_review；S020与S006共享事件但分列焦点，登记S020档案产物。"
+      "latest_progress": "故事索引已同步S001—S011、S013—S018、S020—S023为ready_for_review；manifest已登记新增档案。P4整体验收、档案交叉审查及状态最终核定尚未完成。"
     }
   ],
   "updated_at": "2026-12-03"
