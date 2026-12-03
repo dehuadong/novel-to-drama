@@ -411,32 +411,32 @@
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
         "artifact:A-P3-STORY-BOUNDARY-MAP",
-        "artifact:A-P4-S002"
+        "artifact:A-P4-S003"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "已完成S001、S002建档边界及版本核对；S002回次范围按P3确认，第三至三十六回只作因果接口，不纳入袁公连续行动。"
+      "latest_progress": "已完成S001—S003边界与正文版本核对；S003确认仅覆盖第三回赵壹射狐及第四回圣姑求医救子，第四回末复仇念头为S004接口。"
     },
     {
       "task_anchor": "N2D-P4-T02",
       "status": "in_progress",
       "evidence": [
         "artifact:A-P4-S001",
-        "artifact:A-P4-S002"
+        "artifact:A-P4-S002",
+        "artifact:A-P4-S003"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S001、S002两份独立故事档案已完成初档；S002覆盖盗册、刻壁、天庭审判、守洞、七十六字誓约、法术外泄、失察追责、平妖赎罪及复职。"
+      "latest_progress": "S001—S003三份独立故事档案已完成初档；S003完整覆盖狐精诱惑、赵壹识破射伤、证据受雨冲失、圣姑求医、严半仙诊治及胡黜儿致残结果。"
     },
     {
       "task_anchor": "N2D-P4-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S002",
+        "artifact:A-P4-S003",
         "01-original-research/archive/p1-supporting-records/第一至三回白猿盗书与狐妖入世故事链核对.md",
-        "01-original-research/archive/p1-supporting-records/第三十五至四十回三遂平妖与天书因果收束故事链核对.md",
-        "01-original-research/archive/p1-supporting-records/全书四十回故事链总复核.md"
+        "01-original-research/archive/p1-supporting-records/第四至八回老狐入世与蛋子和尚出世故事链核对.md"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S002关键情节已定位至第一、二、三十七至四十回，并交叉核对P1白猿盗书故事链、三遂终局因果记录和全书故事链总复核；法术与器物层级、原著留白已区分。"
+      "latest_progress": "S003关键情节定位第三、四回，并对照P1《第一至三回白猿盗书与狐妖入世故事链核对》《第四至八回老狐入世与蛋子和尚出世故事链核对》；确认赵壹即赵大郎、左腿短二寸及第五回S004起点。"
     },
     {
       "task_anchor": "N2D-P4-T04",
@@ -449,11 +449,11 @@
       "task_anchor": "N2D-P4-T05",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S002",
+        "artifact:A-P4-S003",
         "artifact:A-P4-EXECUTION-LOG"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "已同步故事索引：S001、S002均标记ready_for_review；新增S002档案登记，P4执行日志与任务状态已更新。"
+      "latest_progress": "故事索引已同步S001—S003为ready_for_review；新增S003档案产物登记及P4执行记录。"
     }
   ],
   "updated_at": "2026-12-03"
