@@ -79,12 +79,29 @@
       "specialist_skill": "story-mining",
       "entry_anchor": "N2D-ENTRY-P3",
       "current_branch": "research/p3-story-unit-identification",
-      "initial_candidate_count": 18,
+      "initial_candidate_count": 20,
       "deliverables": [
         "02-story-dossiers/故事索引.md",
         "02-story-dossiers/故事边界与关联图.md"
       ],
-      "note": "P3已由用户明确启动；首轮候选故事索引与边界关联图已建立工作稿，尚未完成边界复核、自动核验或内容审查。P4保持pending。"
+      "note": "P3已由用户明确启动；首轮候选故事索引与边界关联图已建立工作稿，尚未完成边界复核、自动核验或内容审查。P4保持pending。",
+      "latest_review": {
+        "date": "2026-12-03",
+        "chapters_reviewed": "3—8",
+        "candidate_count": 20,
+        "changes": [
+          "S003收窄至第3—4回",
+          "S004收窄至第5—6回",
+          "S005收窄至第7—8回",
+          "新增S019媚儿失踪、天后梦会及转世前命运线",
+          "新增S020圣姑落脚杨家及修炼组织建立线"
+        ],
+        "remaining_boundary_questions": [
+          "第7—8回S005与S020汇合点",
+          "S020与S006求法故事交界",
+          "第9—40回其他候选边界"
+        ]
+      }
     },
     "P4": {
       "status": "pending",
