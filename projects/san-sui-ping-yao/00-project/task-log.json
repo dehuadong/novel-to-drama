@@ -411,10 +411,10 @@
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
         "artifact:A-P3-STORY-BOUNDARY-MAP",
-        "artifact:A-P4-S005"
+        "artifact:A-P4-S006"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "已完成S001—S005边界及正文版本核对；S005核心范围为第七、八回，第三十七回优婆女产蛋奏报作为补充出身叙述并列保留；第八回末白云洞候端午转入S006。"
+      "latest_progress": "已完成S001—S006边界及正文版本核对；S006按第八至十一回建立连续求法档案，第十二回圣姑辨法归S020，第三十七回责任回收归S017。"
     },
     {
       "task_anchor": "N2D-P4-T02",
@@ -424,20 +424,21 @@
         "artifact:A-P4-S002",
         "artifact:A-P4-S003",
         "artifact:A-P4-S004",
-        "artifact:A-P4-S005"
+        "artifact:A-P4-S005",
+        "artifact:A-P4-S006"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S001—S005五份独立故事档案已完成初档；S005覆盖异蛋、孵化、埋而复生、求签收养、成长、养父去世、受排挤及离寺求法。"
+      "latest_progress": "S001—S006六份独立故事档案已完成初档；S006完整还原三次入洞、冷家庄魇术、黔阳石头陀插曲、摹纸显字及访圣姑过程。"
     },
     {
       "task_anchor": "N2D-P4-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S005",
-        "01-original-research/archive/p1-supporting-records/第四至八回老狐入世与蛋子和尚出世故事链核对.md"
+        "artifact:A-P4-S006",
+        "01-original-research/archive/p1-supporting-records/第八至十回蛋子和尚盗法故事链核对.md"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S005关键情节定位第七、八回及第三十七回补充奏报，并参照P1《第四至八回老狐入世与蛋子和尚出世故事链核对》；并列保留两处出身叙述，不把后文追述替换开篇故事。"
+      "latest_progress": "S006关键情节定位第八至十一、十二及三十七回，并交叉核对P1《第八至十回蛋子和尚盗法故事链核对》及P1第十至十一回补核；左右壁类别与摹取结果的原文张力明确保留。"
     },
     {
       "task_anchor": "N2D-P4-T04",
@@ -450,11 +451,11 @@
       "task_anchor": "N2D-P4-T05",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S005",
+        "artifact:A-P4-S006",
         "artifact:A-P4-EXECUTION-LOG"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "故事索引已同步S001—S005为ready_for_review；新增S005档案产物登记及P4执行记录。"
+      "latest_progress": "故事索引已同步S001—S006为ready_for_review；新增S006档案产物登记及P4执行记录。"
     }
   ],
   "updated_at": "2026-12-03"
