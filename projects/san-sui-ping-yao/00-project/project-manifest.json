@@ -113,14 +113,17 @@
           "S015确认为第35—37回赵无瑕拒婚殉节及鬼魂预警的独立人物线",
           "S016明确为第35—40回人间官军反攻、破法与贝州城破",
           "S017明确为第37—40回天庭追责、白猿赎罪与神魔终局",
-          "新增S024第39—40回圣姑取神刀谋斩官军、遭玄女伏魔擒获"
+          "新增S024第39—40回圣姑取神刀谋斩官军、遭玄女伏魔擒获",
+          "S011依WUGUO第26回校正为张鸾救卜吉并召出金鼎、卜吉从鼎中现身杀知州，二人携鼎离去；金鼎后续去向留白",
+          "S015延长至第35—37、40回，纳入关疑返乡祭奠、营建烈妇祠堂及终身不娶的篇末闭环",
+          "S016起点前移至第34回，纳入刘彦威三败贝州及后续官军反攻"
         ],
         "remaining_boundary_questions": [
           "全书S001—S024交叉关系、共享回次、嵌套支线与重复候选复核",
           "核查候选故事是否遗漏回内独立事件或把未闭合人物线误判为完整故事",
           "统一故事类型、层级、起讫事件和状态定义，完成P3内容审查前检查"
         ],
-        "current_focus": "final completeness and boundary consistency review across all 23 active candidates",
+        "current_focus": "final candidate completeness, overlap and hierarchy review after terminal-story closure corrections",
         "baseline_verified": {
           "edition_id": "SAN-SUI-PING-YAO-40-WUGUO-EDITED",
           "version": "0.1.3",
