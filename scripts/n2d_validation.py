@@ -212,8 +212,8 @@ class Validator:
         full_indexed = bool(full_path and (full_path.relative_to(root).as_posix() in readme_text or full_path.name in readme_text))
         self.check("P1.EDITED_TEXT.INDEXED", "passed" if not missing_index and full_indexed else "failed", "README列出全部分回TXT及合订本" if not missing_index and full_indexed else f"README索引缺失章节：{missing_index}；合订本已列出：{full_indexed}", "P1", bundle.get("path"), anchor="N2D-P1-T07")
         chapter_paths = {p.relative_to(self.root).as_posix() for p in chapters}
-        chapter_records = {a.get("path") for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_chapter"}
-        full_records = {a.get("path") for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_full_text"}
+        chapter_records = {a.get("path") for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_chapter" and a.get("status") != "superseded"}
+        full_records = {a.get("path") for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_full_text" and a.get("status") != "superseded"}
         registration_ok = chapter_paths == chapter_records and full_rel in full_records
         self.check("P1.EDITED_TEXT.REGISTERED", "passed" if registration_ok else "failed", "分回定本与合订本均有独立产物登记" if registration_ok else "分回定本/合订本的artifact登记与实际文件不一致", "P1", "artifact-manifest.json", anchor="N2D-P1-T07")
         if full_path and chapters:
