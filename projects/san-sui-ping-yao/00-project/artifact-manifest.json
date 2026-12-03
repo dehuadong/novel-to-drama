@@ -3752,8 +3752,8 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P2",
       "path": "01-original-research/原著特色与文本问题.md",
-      "version": "0.2.0",
-      "status": "in_progress",
+      "version": "0.3.0",
+      "status": "in_review",
       "source_refs": [
         "SRC-045"
       ],
