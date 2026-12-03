@@ -227,9 +227,29 @@
         "02-story-dossiers/故事索引.md",
         "02-story-dossiers/故事边界与关联图.md",
         "02-story-dossiers/P4阶段执行记录.md",
-        "02-story-dossiers/S001-灯花化猕猴扰刘家.md"
+        "02-story-dossiers/S001-灯花化猕猴扰刘家.md",
+        "02-story-dossiers/S002-袁公盗册、刻壁与白猿守洞.md",
+        "02-story-dossiers/S003-狐精诱惑赵钱氏与老狐求医救子.md",
+        "02-story-dossiers/S004-左瘸儿复仇心起、剑门留师与母子分途.md",
+        "02-story-dossiers/S005-异蛋出世、埋而复生及蛋子和尚被收养.md",
+        "02-story-dossiers/S006-蛋子和尚三次入洞摹取秘法.md",
+        "02-story-dossiers/S007-张大鹏伪造祥符天书、朱能败亡与改名张鸾.md",
+        "02-story-dossiers/S008-媚儿被摄东京、入宫被诛与转生胡永儿.md",
+        "02-story-dossiers/S009-胡永儿得法、胡家复起与父女冲突.md",
+        "02-story-dossiers/S010-永儿与憨哥的宿债婚姻及逃离焦家.md",
+        "02-story-dossiers/S011-永儿变相跳井、卜吉误足入井得鼎与张鸾救援.md",
+        "02-story-dossiers/S013-弹子和尚募缘、破杜七圣续头法及遭官府追捕.md",
+        "02-story-dossiers/S014-永儿引王则起事、贝州兵变及叛军政权扩张与暴政.md",
+        "02-story-dossiers/S015-赵无瑕拒婚殉节、鬼魂预警与关疑祭奠.md",
+        "02-story-dossiers/S016-官军反攻、破法与贝州城破.md",
+        "02-story-dossiers/S017-天庭追责、白猿赎罪与神魔终局清算.md",
+        "02-story-dossiers/S018-张鸾、卜吉离开贝州及人物后续交代.md",
+        "02-story-dossiers/S020-圣姑依天后指点寻杨家落脚、建立修炼共同体并留下圣姑堂.md",
+        "02-story-dossiers/S021-张鸾祈雨、左黜与蛋子和尚斗法相认并会见圣姑.md",
+        "02-story-dossiers/S022-九天游仙枕的转交、试梦与毁坏.md",
+        "02-story-dossiers/S023-瘸师引任迁、张琪、吴三郎入莫坡寺受法.md"
       ],
-      "note": "P4已由用户明确启动。逐个核对22项有效候选并建立独立故事档案；S024纳入S017内部嵌套单元说明，不重复建立同级档案。P1正文保持冻结，P2/P3成果继承。"
+      "note": "P4已由用户明确启动。二十一份同级独立故事档案（S001—S011、S013—S018、S020—S023）已形成初稿并标记ready_for_review；S012为司法叙事框架、S019并入S008、S024嵌套于S017，不另建同级档案。当前进入整体审查与一致性核验，尚未通过用户验收。P1正文保持冻结，P2/P3成果继承。"
     },
     "P5": {
       "status": "pending",
