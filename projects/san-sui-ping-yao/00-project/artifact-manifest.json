@@ -4545,8 +4545,8 @@
       "artifact_type": "independent_story_dossier",
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S001-灯花化猕猴扰刘家.md",
-      "version": "0.1.0",
-      "status": "in_progress",
+      "version": "0.1.1",
+      "status": "ready_for_review",
       "source_refs": [],
       "depends_on": [
         {
