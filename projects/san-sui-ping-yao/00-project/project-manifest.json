@@ -82,13 +82,14 @@
       "initial_candidate_count": 20,
       "deliverables": [
         "02-story-dossiers/故事索引.md",
-        "02-story-dossiers/故事边界与关联图.md"
+        "02-story-dossiers/故事边界与关联图.md",
+        "02-story-dossiers/P3阶段执行记录.md"
       ],
-      "note": "P3已由用户明确启动；完成四十回第一轮故事边界扫描，已按正确基线WUGUO 0.1.3重新核验，形成23项有效候选（S001—S018、S020—S024），S019已合并入S008。仓库自动验证已通过；全书交叉关系、重复候选和遗漏故事仍待最终内容复核。P4保持pending。",
+      "note": "P3已完成四十回故事候选发现、边界复核、关联矩阵及最后一轮候选层级审查；S012已降为非独立司法叙事框架，S019并入S008，S024保留为S017嵌套冲突单元。当前22项有效候选，40/40回次覆盖。现进入交付一致性核对，尚未提交用户内容验收；P4保持pending。",
       "latest_review": {
         "date": "2026-12-03",
         "chapters_reviewed": "1—40",
-        "active_candidate_count": 23,
+        "active_candidate_count": 22,
         "merged_candidate_ids": [
           "S019"
         ],
@@ -116,14 +117,18 @@
           "新增S024第39—40回圣姑取神刀谋斩官军、遭玄女伏魔擒获",
           "S011依WUGUO第26回校正为张鸾救卜吉并召出金鼎、卜吉从鼎中现身杀知州，二人携鼎离去；金鼎后续去向留白",
           "S015延长至第35—37、40回，纳入关疑返乡祭奠、营建烈妇祠堂及终身不娶的篇末闭环",
-          "S016起点前移至第34回，纳入刘彦威三败贝州及后续官军反攻"
+          "S016起点前移至第34回，纳入刘彦威三败贝州及后续官军反攻",
+          "S012降为司法叙事框架并标记not_selected，不再作为独立故事候选计数；包拯治理与缉妖背景仍保留在关联图和逐回覆盖矩阵",
+          "S013确认为具体事件故事，不与S012框架混同",
+          "S023确认为完整的入局/结盟阶段故事，未来贝州战事作为后续兑现",
+          "S021、S022保留为具备独立冲突和阶段性结果的短篇候选",
+          "S024保留为S017内部嵌套冲突单元，不与S017并列重复计算"
         ],
         "remaining_boundary_questions": [
-          "全书S001—S024交叉关系、共享回次、嵌套支线与重复候选复核",
-          "核查候选故事是否遗漏回内独立事件或把未闭合人物线误判为完整故事",
-          "统一故事类型、层级、起讫事件和状态定义，完成P3内容审查前检查"
+          "完成故事索引、边界关联图、执行记录及项目/产物manifest之间的交付一致性核对",
+          "完成P3交付自动验证后提交用户内容验收；自动验证通过不等于内容验收通过"
         ],
-        "current_focus": "final candidate completeness, overlap and hierarchy review after terminal-story closure corrections",
+        "current_focus": "P3 deliverable consistency check and validation before user content review",
         "baseline_verified": {
           "edition_id": "SAN-SUI-PING-YAO-40-WUGUO-EDITED",
           "version": "0.1.3",
@@ -150,16 +155,22 @@
             "主线—支线",
             "共享场景不同焦点"
           ],
-          "status": "first_pass_complete_pending_final_review"
+          "status": "final_hierarchy_review_complete_pending_delivery_check"
+        },
+        "excluded_non_story_ids": [
+          "S012"
+        ],
+        "nested_units": {
+          "S024": "nested_under:S017"
         }
       },
       "last_validation": {
         "checkpoint": "delivery",
-        "result": "passed",
+        "result": "pending",
         "checked_at": "2026-12-03",
         "run_id": 47090033783,
         "pr_run_id": 47090040067,
-        "evidence": "Latest GitHub Actions push Run 47090033783 and PR Run 47090040067 both succeeded; project/skill tooling validation passed. This validates repository structure and manifests only; P3 content review remains not_started."
+        "evidence": "上一轮自动验证通过仅覆盖当时版本；本轮更新候选层级与manifest后，需重新运行P3交付验证。"
       }
     },
     "P4": {
