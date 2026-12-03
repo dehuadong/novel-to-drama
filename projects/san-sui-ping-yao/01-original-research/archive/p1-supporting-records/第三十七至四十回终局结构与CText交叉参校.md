@@ -1,6 +1,6 @@
 # 第三十七至四十回终局结构：CText独立数字文本交叉参校
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/第三十七至四十回终局结构与CText交叉参校.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/archive/p1-supporting-records/第三十七至四十回终局结构与CText交叉参校.md | status: in_progress -->
 
 ## 一、参校材料
 
