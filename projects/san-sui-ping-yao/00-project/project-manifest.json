@@ -55,11 +55,18 @@
       }
     },
     "P2": {
-      "status": "in_progress",
-      "auto_validation_status": "not_run",
+      "status": "ready_for_review",
+      "auto_validation_status": "passed",
       "content_review_status": "in_review",
-      "review_conclusion": "P2-T01至T04任务层工作已完成，六份研究产物进入内容审查；等待P2入口/交付自动核验与用户审查。",
-      "updated_at": "2026-12-03"
+      "review_conclusion": "N2D-P2-T01至T04任务层工作全部完成；七份P2研究/执行产物均ready_for_review。GitHub Actions Run 47062083915通过P2 entry（27 checks）、P2 project delivery（28 checks）及P2 artifact delivery（383 checks），0 errors/0 warnings；37项单元测试和20项技能结构检查通过。内容审查in_review，等待用户验收；P1 WUGUO 0.1.3保持冻结，P3—P6 pending。",
+      "updated_at": "2026-12-03",
+      "last_validation": {
+        "checkpoint": "delivery",
+        "result": "passed",
+        "checked_at": "2026-12-03",
+        "run_id": 47062083915,
+        "evidence": "P2 entry 27 checks；P2 project delivery 28 checks；P2 artifact delivery 383 checks；0 errors/0 warnings；37 unit tests passed；20 skill checks passed。"
+      }
     },
     "P3": {
       "status": "pending",
