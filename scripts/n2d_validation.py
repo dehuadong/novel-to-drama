@@ -115,6 +115,21 @@ class Validator:
             if self.phase != phase or self.checkpoint != "entry": continue
             for upstream, artifact_type in required:
                 matches = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == f"N2D-{upstream}" and a.get("artifact_type") == artifact_type and a.get("status") == "accepted"]
+                if phase == "P2" and artifact_type == "source_register":
+                    p1 = self.manifest.get("phases", {}).get("P1", {})
+                    gate = p1.get("acceptance_gates", {}).get("research_baseline", {}).get("source_register_waiver", {})
+                    approved_waiver = (
+                        gate.get("status") == "waived"
+                        and gate.get("waiver_approved_by") == "user"
+                        and bool(gate.get("waived_at"))
+                        and bool(gate.get("waiver_reason"))
+                    )
+                    if approved_waiver:
+                        self.check("P2.INPUT.P1.source_register", "passed",
+                                   "用户已批准免除独立来源登记；按P1验收记录继承该豁免",
+                                   phase, "P1/source_register", evidence="project-manifest.json:phases.P1.acceptance_gates.research_baseline.source_register_waiver",
+                                   anchor="N2D-P1")
+                        continue
                 if phase == "P2" and artifact_type == "edited_text_bundle":
                     matches = [a for a in matches if a.get("frozen") is True and bool(a.get("frozen_at")) and bool(a.get("freeze_sha256")) and bool(a.get("edition_id")) and bool(a.get("version"))]
                 existing = [a for a in matches if self.path(a.get("path"), f"phase-input:{a.get('artifact_id', artifact_type)}", phase)]
