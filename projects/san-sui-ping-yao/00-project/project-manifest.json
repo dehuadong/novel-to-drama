@@ -55,10 +55,10 @@
       }
     },
     "P2": {
-      "status": "pending",
+      "status": "in_progress",
       "auto_validation_status": "not_run",
       "content_review_status": "not_started",
-      "review_conclusion": "P1已于2026-12-03验收并冻结；P2保持pending，等待按项目阶段流程启动。"
+      "review_conclusion": "2026-12-03用户指令启动P2。以P1正式冻结WUGUO 0.1.3为唯一正文基线；通过独立PR执行原著整体研究。旧P2工作稿存在过时底本路径和人物结局错误，已开始校正；阶段尚未验收。"
     },
     "P3": {
       "status": "pending",
