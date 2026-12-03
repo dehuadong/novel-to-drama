@@ -411,10 +411,10 @@
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
         "artifact:A-P3-STORY-BOUNDARY-MAP",
-        "artifact:A-P4-S003"
+        "artifact:A-P4-S004"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "已完成S001—S003边界与正文版本核对；S003确认仅覆盖第三回赵壹射狐及第四回圣姑求医救子，第四回末复仇念头为S004接口。"
+      "latest_progress": "已完成S001—S004建档边界与正文版本核对；S004核心范围为第五至六回，第十二至十三回只作后续回收，媚儿失踪线归入S008。"
     },
     {
       "task_anchor": "N2D-P4-T02",
@@ -422,21 +422,21 @@
       "evidence": [
         "artifact:A-P4-S001",
         "artifact:A-P4-S002",
-        "artifact:A-P4-S003"
+        "artifact:A-P4-S003",
+        "artifact:A-P4-S004"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S001—S003三份独立故事档案已完成初档；S003完整覆盖狐精诱惑、赵壹识破射伤、证据受雨冲失、圣姑求医、严半仙诊治及胡黜儿致残结果。"
+      "latest_progress": "S001—S004四份独立故事档案已完成初档；S004还原左瘸儿复仇、母子求道、剑门留师、贾清风欲念、媚儿反制及母子分途。"
     },
     {
       "task_anchor": "N2D-P4-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S003",
-        "01-original-research/archive/p1-supporting-records/第一至三回白猿盗书与狐妖入世故事链核对.md",
+        "artifact:A-P4-S004",
         "01-original-research/archive/p1-supporting-records/第四至八回老狐入世与蛋子和尚出世故事链核对.md"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S003关键情节定位第三、四回，并对照P1《第一至三回白猿盗书与狐妖入世故事链核对》《第四至八回老狐入世与蛋子和尚出世故事链核对》；确认赵壹即赵大郎、左腿短二寸及第五回S004起点。"
+      "latest_progress": "S004关键情节定位第五、六回，并对照P1《第四至八回老狐入世与蛋子和尚出世故事链核对》及其第十二、十三回补核；确认左黜被接走、贾清风转生憨哥为后续回收，不扩展核心边界。"
     },
     {
       "task_anchor": "N2D-P4-T04",
@@ -449,11 +449,11 @@
       "task_anchor": "N2D-P4-T05",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S003",
+        "artifact:A-P4-S004",
         "artifact:A-P4-EXECUTION-LOG"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "故事索引已同步S001—S003为ready_for_review；新增S003档案产物登记及P4执行记录。"
+      "latest_progress": "故事索引已同步S001—S004为ready_for_review；新增S004档案产物登记及P4执行记录。"
     }
   ],
   "updated_at": "2026-12-03"
