@@ -411,10 +411,10 @@
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
         "artifact:A-P3-STORY-BOUNDARY-MAP",
-        "artifact:A-P4-S008"
+        "artifact:A-P4-S009"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "已完成S001—S008边界及正文版本核对；S008整合原S019，覆盖第5—6、14—18回媚儿/永儿完整转世链，第31—40回仅作永儿后续命运回收。"
+      "latest_progress": "已完成S001—S009边界及正文版本核对；S009核心范围为第18—21回，S008止于媚儿转生与圣姑确认，S010从第22回婚姻线另起。"
     },
     {
       "task_anchor": "N2D-P4-T02",
@@ -427,23 +427,21 @@
         "artifact:A-P4-S005",
         "artifact:A-P4-S006",
         "artifact:A-P4-S007",
-        "artifact:A-P4-S008"
+        "artifact:A-P4-S008",
+        "artifact:A-P4-S009"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S001—S008八份独立故事档案已完成初档；S008还原母女失散、东京收留、雷家婚姻、摄魂绘像、关圣斩狐、画灰投生、圣姑确认及永儿终局命运。"
+      "latest_progress": "S001—S009九份独立故事档案已完成初档；S009还原圣姑毁家引导、试心传册、变钱米、夜间传法、胡家复起、豆人纸马及父女冲突。"
     },
     {
       "task_anchor": "N2D-P4-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S008",
-        "01-original-research/archive/p1-supporting-records/第十一至十四回圣姑炼法与媚儿再现故事链核对.md",
-        "01-original-research/archive/p1-supporting-records/第十四至十六回媚儿入东京与永儿投生故事链核对.md",
-        "01-original-research/archive/p1-supporting-records/第十六至二十一回胡永儿线事件链与版本参校.md",
-        "01-original-research/archive/p1-supporting-records/第三十五至四十回三遂平妖与天书因果收束故事链核对.md"
+        "artifact:A-P4-S009",
+        "01-original-research/archive/p1-supporting-records/第十八至二十回永儿受法与胡家复起故事链核对.md"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S008交叉核对P1《第十一至十四回圣姑炼法与媚儿再现故事链核对》《第十四至十六回媚儿入东京与永儿投生故事链核对》《第十六至二十一回胡永儿线事件链与版本参校》及第三十一至四十回终局记录；确认媚儿/永儿同一身份及后续天雷结局。"
+      "latest_progress": "S009交叉核对P1《第十八至二十回永儿受法与胡家复起故事链核对》及WUGUO第十八至二十一回正文；保留第二十回叙述者对永儿速成的明示解释，未把胡员外砍杀后的活身复现擅自解释为替身术。"
     },
     {
       "task_anchor": "N2D-P4-T04",
@@ -456,11 +454,11 @@
       "task_anchor": "N2D-P4-T05",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S008",
+        "artifact:A-P4-S009",
         "artifact:A-P4-EXECUTION-LOG"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "故事索引已同步S001—S008为ready_for_review；S008整合原S019历史ID，新增S008档案产物登记及P4执行记录。"
+      "latest_progress": "故事索引已同步S001—S009为ready_for_review；新增S009档案产物登记及P4执行记录。"
     }
   ],
   "updated_at": "2026-12-03"
