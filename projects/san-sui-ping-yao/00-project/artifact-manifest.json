@@ -1495,7 +1495,7 @@
       "artifact_type": "research_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/P1内容验收前审查报告.md",
-      "version": "4.4",
+      "version": "4.5",
       "status": "in_progress",
       "source_refs": [
         "SRC-007",
@@ -2655,7 +2655,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-PREACCEPTANCE-AUDIT",
-          "version": "4.4"
+          "version": "4.5"
         }
       ],
       "updated_at": "2026-12-02"
@@ -2897,7 +2897,7 @@
       "artifact_type": "story_completeness_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/第三十五至四十回三遂平妖与天书因果收束故事链核对.md",
-      "version": "2.2",
+      "version": "2.3",
       "status": "in_progress",
       "source_refs": [
         "SRC-045"
@@ -2951,7 +2951,7 @@
       "artifact_type": "story_completeness_master_review",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/全书四十回故事链总复核.md",
-      "version": "4.5",
+      "version": "4.6",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2977,7 +2977,7 @@
         },
         {
           "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
-          "version": "2.2"
+          "version": "2.3"
         },
         {
           "artifact_id": "A-P1-CH01-LAMP-MONKEY-EPISODE",
@@ -3004,7 +3004,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "4.5"
+          "version": "4.6"
         },
         {
           "artifact_id": "A-P1-U013-WITNESS-ALIGNMENT",
@@ -3210,7 +3210,7 @@
       "artifact_type": "story_continuity_matrix",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/P1全书人物身份与伏笔闭环矩阵-2026-12-02.md",
-      "version": "3.6",
+      "version": "3.7",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -3221,7 +3221,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "4.5"
+          "version": "4.6"
         },
         {
           "artifact_id": "A-P1-CH01-03-ORIGIN-STORY-CHAIN",
@@ -3233,7 +3233,7 @@
         },
         {
           "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
-          "version": "2.2"
+          "version": "2.3"
         },
         {
           "artifact_id": "A-P1-CH01-LAMP-MONKEY-EPISODE",
@@ -3419,7 +3419,7 @@
         },
         {
           "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.6"
+          "version": "3.7"
         }
       ],
       "updated_at": "2026-12-02"
@@ -3441,7 +3441,7 @@
         },
         {
           "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.6"
+          "version": "3.7"
         }
       ],
       "updated_at": "2026-12-02"
@@ -3481,7 +3481,7 @@
         },
         {
           "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.6"
+          "version": "3.7"
         }
       ],
       "updated_at": "2026-12-02"
