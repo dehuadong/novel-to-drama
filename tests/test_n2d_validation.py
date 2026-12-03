@@ -395,6 +395,40 @@ class ProjectValidationTests(unittest.TestCase):
         report = Validator(self.root, "P1", "project").run()
         self.assertTrue(any(c.check_id == "P1.ACCEPTED.TWO_GATES" and c.status == "failed" for c in report.checks))
 
+    def test_p1_accepts_user_approved_source_register_waiver(self):
+        p = self.root / "00-project/project-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        data["phases"]["P1"] = {
+            "status": "accepted", "auto_validation_status": "passed", "content_review_status": "accepted",
+            "review_conclusion": "通过", "reviewer": "user", "accepted_at": "2026-12-03",
+            "acceptance_gates": {
+                "research_baseline": {
+                    "status": "accepted",
+                    "source_register_waiver": {
+                        "status": "waived", "waiver_reason": "用户明确要求不制作独立来源登记交付物；实际使用来源按需在正文研究记录中引用。",
+                        "waiver_approved_by": "user", "waived_at": "2026-12-03"
+                    }
+                },
+                "formal_edition": {"status": "accepted"}
+            }
+        }
+        p.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        wf = self.root / "00-project/workflow-state.md"
+        wf.write_text(wf.read_text(encoding="utf-8").replace("| N2D-P1 | pending |", "| N2D-P1 | accepted |"), encoding="utf-8")
+        write_json(self.root / "00-project/artifact-manifest.json", {"artifacts": [
+            {"artifact_id": "A-P1-WUGUO", "artifact_type": "original_text_bundle", "phase_anchor": "N2D-P1",
+             "path": "00-project/project-brief.md", "version": "1.0", "status": "accepted",
+             "source_refs": [], "depends_on": [], "updated_at": "2026-12-03"},
+            {"artifact_id": "A-P1-EDITION", "artifact_type": "edited_text_bundle", "phase_anchor": "N2D-P1",
+             "path": "00-project/project-brief.md", "version": "0.1.3", "status": "accepted",
+             "edition_id": "TEST-EDITION", "frozen": True, "frozen_at": "2026-12-03", "freeze_sha256": "a" * 64,
+             "source_refs": [], "depends_on": [], "updated_at": "2026-12-03"}
+        ]})
+        v = Validator(self.root, "P1", "project")
+        v.validate_phases()
+        check = next(c for c in v.report.checks if c.check_id == "P1.ACCEPTED.RESEARCH_BASELINE_ARTIFACTS")
+        self.assertEqual("passed", check.status, check.message)
+
     def test_p2_entry_rejects_accepted_but_unfrozen_edited_text(self):
         p = self.root / "00-project/project-manifest.json"
         data = json.loads(p.read_text(encoding="utf-8"))
