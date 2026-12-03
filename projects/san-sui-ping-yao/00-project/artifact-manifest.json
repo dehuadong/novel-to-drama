@@ -1495,7 +1495,7 @@
       "artifact_type": "research_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/P1内容验收前审查报告.md",
-      "version": "2.8",
+      "version": "2.9",
       "status": "in_progress",
       "source_refs": [
         "SRC-007",
@@ -2951,7 +2951,7 @@
       "artifact_type": "story_completeness_master_review",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/全书四十回故事链总复核.md",
-      "version": "2.8",
+      "version": "2.9",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -2978,6 +2978,10 @@
         {
           "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
           "version": "1.4"
+        },
+        {
+          "artifact_id": "A-P1-CH01-LAMP-MONKEY-EPISODE",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-03"
@@ -3202,7 +3206,7 @@
       "artifact_type": "story_continuity_matrix",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/P1全书人物身份与伏笔闭环矩阵-2026-12-02.md",
-      "version": "2.0",
+      "version": "2.1",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -3213,7 +3217,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "2.8"
+          "version": "2.9"
         },
         {
           "artifact_id": "A-P1-CH01-03-ORIGIN-STORY-CHAIN",
@@ -3226,6 +3230,10 @@
         {
           "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
           "version": "1.4"
+        },
+        {
+          "artifact_id": "A-P1-CH01-LAMP-MONKEY-EPISODE",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-03"
@@ -4161,6 +4169,19 @@
       "status": "superseded",
       "source_refs": [
         "SRC-052"
+      ],
+      "depends_on": [],
+      "updated_at": "2026-12-03"
+    },
+    {
+      "artifact_id": "A-P1-CH01-LAMP-MONKEY-EPISODE",
+      "artifact_type": "story_chain_review",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/第一回灯花猕猴独立插曲核对.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045"
       ],
       "depends_on": [],
       "updated_at": "2026-12-03"
