@@ -1,6 +1,6 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P2 | artifact: 00-project/workflow-state.md | status: ready_for_review -->
+<!-- N2D-PHASE: N2D-P2 | artifact: 00-project/workflow-state.md | status: accepted -->
 
 ## 当前基线（2026-12-03）
 
@@ -19,8 +19,8 @@
 |---|---|---|
 | N2D-P0 | accepted | 作品及范围已明确 |
 | N2D-P1 | accepted | 用户已验收WUGUO 0.1.3；正式定本冻结且全量自动核验通过 |
-| N2D-P2 | ready_for_review | T01—T04完成；八项产物ready_for_review；P2 entry/delivery自动核验通过，等待用户内容审查 |
-| N2D-P3—P6 | pending | 按既定阶段顺序等待前序阶段 |
+| N2D-P2 | accepted | T01—T04及深化成果已由用户于2026-12-03验收通过；自动核验passed |
+| N2D-P3 | pending | P2已验收；等待启动P3的明确阶段指令 |\n| N2D-P4—P6 | pending | 按既定阶段顺序等待前序阶段 |
 
 ## 历史状态记录说明
 
@@ -164,3 +164,8 @@ N2D-P2-T01—T04均已完成任务层工作，均提交阶段内内容审查；P
 
 
 - P2内容审查修订后的最新完整CI：Run [47065704866](https://github.com/dehuadong/novel-to-drama/actions/runs/47065704866) success；37项单元测试、20项技能检查以及P0/P1/P2项目和产物检查均通过。
+
+
+## 2026-12-03：P2用户验收通过
+
+用户明确回复“通过”，正式验收N2D-P2原著整体研究阶段。验收范围为T01—T04及其深化成果：全书结构与情节、人物资料与关系、世界观与奇幻设定、原著特色与文本问题。P2状态更新为`accepted`，内容审查状态更新为`accepted`，验收者为`user`，验收日期为`2026-12-03`。P1 WUGUO 0.1.3继续冻结，不作修改。P3仍为`pending`，本次验收本身不自动启动P3；待用户明确进入下一阶段后再执行P3入口流程。
