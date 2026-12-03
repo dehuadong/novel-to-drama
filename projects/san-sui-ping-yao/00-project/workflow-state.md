@@ -1,6 +1,6 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P2 | artifact: 00-project/workflow-state.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P2 | artifact: 00-project/workflow-state.md | status: ready_for_review -->
 
 ## 当前基线（2026-12-03）
 
@@ -19,7 +19,7 @@
 |---|---|---|
 | N2D-P0 | accepted | 作品及范围已明确 |
 | N2D-P1 | accepted | 用户已验收WUGUO 0.1.3；正式定本冻结且全量自动核验通过 |
-| N2D-P2 | in_progress | 2026-12-03用户指令启动；独立PR开展原著整体研究，唯一正文基线为WUGUO 0.1.3 |
+| N2D-P2 | ready_for_review | T01—T04完成；七份产物ready_for_review；P2 entry/delivery自动核验通过，等待用户内容审查 |
 | N2D-P3—P6 | pending | 按既定阶段顺序等待前序阶段 |
 
 ## P1任务状态
@@ -130,3 +130,19 @@ P1已于2026-12-03经用户确认转为 **accepted**，WUGUO 0.1.3正式冻结�
 - P2观察不提出影视方案，不预设主角、集数、删改或新增情节。
 
 N2D-P2-T01—T04均已完成任务层工作，均提交阶段内内容审查；P2仍为in_progress，等待综合审查、自动核验和用户验收。
+
+
+## N2D-P2综合交付状态（2026-12-03）
+
+| 任务锚点 | 状态 | 产物 |
+|---|---|---|
+| N2D-P2-T01 | completed | 全书目录与篇目索引0.3.0；整体情节梳理0.3.0 |
+| N2D-P2-T02 | completed | 人物资料0.3.0；人物关系0.3.0 |
+| N2D-P2-T03 | completed | 世界观与奇幻设定0.3.0 |
+| N2D-P2-T04 | completed | 原著特色与文本问题0.3.0 |
+
+- P2阶段状态：ready_for_review。
+- 自动核验：passed，GitHub Actions Run 47062083915。P2 entry 27 checks、delivery 28 checks、artifact delivery 383 checks，均0 errors/0 warnings；37项单元测试通过，技能检查20项通过。
+- 内容审查：in_review，尚待用户验收；自动核验通过不等于P2内容已被用户接受。
+- 本PR另修复P2入口核验与P1来源登记豁免之间的规则冲突：用户批准免除独立来源登记后，P2 entry直接继承该豁免，不再要求已撤销的来源登记文件。
+- P1正文WUGUO 0.1.3未改；P3—P6保持pending。
