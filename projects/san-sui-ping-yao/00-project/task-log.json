@@ -411,10 +411,10 @@
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
         "artifact:A-P3-STORY-BOUNDARY-MAP",
-        "artifact:A-P4-S006"
+        "artifact:A-P4-S007"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "已完成S001—S006边界及正文版本核对；S006按第八至十一回建立连续求法档案，第十二回圣姑辨法归S020，第三十七回责任回收归S017。"
+      "latest_progress": "已完成S001—S007边界与正文版本核对；S007仅覆盖第十四回后半张大鹏伪天书事件，前半圣姑堂余波归S020；张鸾遇媚儿仅作S008接口。"
     },
     {
       "task_anchor": "N2D-P4-T02",
@@ -425,20 +425,22 @@
         "artifact:A-P4-S003",
         "artifact:A-P4-S004",
         "artifact:A-P4-S005",
-        "artifact:A-P4-S006"
+        "artifact:A-P4-S006",
+        "artifact:A-P4-S007"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S001—S006六份独立故事档案已完成初档；S006完整还原三次入洞、冷家庄魇术、黔阳石头陀插曲、摹纸显字及访圣姑过程。"
+      "latest_progress": "S001—S007七份独立故事档案已完成初档；S007完整覆盖张大鹏得法、朱能合谋、嫁梦伪书、真宗受骗、封赏、骗局败露、朱能处死及张大鹏改名。"
     },
     {
       "task_anchor": "N2D-P4-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S006",
-        "01-original-research/archive/p1-supporting-records/第八至十回蛋子和尚盗法故事链核对.md"
+        "artifact:A-P4-S007",
+        "01-original-research/archive/p1-supporting-records/第十四回WUGUO与CText及古文岛故事链对读记录-2026-12-02.md",
+        "01-original-research/archive/p1-supporting-records/第十四至十六回媚儿入东京与永儿投生故事链核对.md"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S006关键情节定位第八至十一、十二及三十七回，并交叉核对P1《第八至十回蛋子和尚盗法故事链核对》及P1第十至十一回补核；左右壁类别与摹取结果的原文张力明确保留。"
+      "latest_progress": "S007对照P1《第十四回WUGUO与CText及古文岛故事链对读记录（2026-12-02）》及《第十四至十六回媚儿入东京与永儿投生故事链核对》；确认伪书性质、朱能结局、张鸾改名及媚儿交接边界。"
     },
     {
       "task_anchor": "N2D-P4-T04",
@@ -451,11 +453,11 @@
       "task_anchor": "N2D-P4-T05",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S006",
+        "artifact:A-P4-S007",
         "artifact:A-P4-EXECUTION-LOG"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "故事索引已同步S001—S006为ready_for_review；新增S006档案产物登记及P4执行记录。"
+      "latest_progress": "故事索引已同步S001—S007为ready_for_review；新增S007档案产物登记及P4执行记录。"
     }
   ],
   "updated_at": "2026-12-03"
