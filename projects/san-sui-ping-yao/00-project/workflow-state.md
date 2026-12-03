@@ -22,6 +22,10 @@
 | N2D-P2 | ready_for_review | T01—T04完成；七份产物ready_for_review；P2 entry/delivery自动核验通过，等待用户内容审查 |
 | N2D-P3—P6 | pending | 按既定阶段顺序等待前序阶段 |
 
+## 历史状态记录说明
+
+本文件后续各日期条目保留其形成时的过程快照。P2启动早期记录中的`pending`、`in_progress`等状态只描述当时，不代表现行状态；现行阶段状态以本文件顶部“阶段状态”表及`project-manifest.json`为准。
+
 ## P1任务状态
 
 | 任务锚点 | 状态 | 当前说明 |
@@ -149,3 +153,11 @@ N2D-P2-T01—T04均已完成任务层工作，均提交阶段内内容审查；P
 
 
 - 最新P2交付核验：GitHub Actions Run 47062697384 success；P2 project delivery与P2 artifact delivery通过。P2 entry在启动时Run 47062083915通过，后续阶段状态进入ready_for_review后不再重复运行entry checkpoint。
+
+
+## P2内容审查记录（2026-12-03）
+
+- P2-T01—T04任务层工作全部完成；六份研究文件已完成一轮实质性内容审查。
+- 已修正蛋子和尚出身叙述差异被拼接、多目神与千里眼未经证实地合并、左黜变化过程表述过度确定、玄女取镜时间点、袁公与《如意册》关系表述及人物档案章节编号等问题。
+- 原著内部出身叙述差异和身份未决继续保留，不修改P1冻结正文。
+- P2内容审查通过本轮审查，提交用户最终审阅；P2阶段仍为ready_for_review，P3—P6 pending。
