@@ -1,6 +1,6 @@
 # NA11015来源数字正文暂存层
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/edition-build/source-text/NA11015/README.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/archive/p1-supporting-records/edition-build/source-text/NA11015/README.md | status: in_progress -->
 
 本目录是新定本组装区的来源层副本。文件内容由既有 `digital-witnesses/shidian-ocr/` 对应记录直接复制，未重新OCR、未读取影像、未作字词修订或情节改写。原始历史文件仍保留在原目录；本目录副本用于新定本后续组装，不能当作已校订正文。
 
