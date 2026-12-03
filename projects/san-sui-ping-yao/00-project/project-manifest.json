@@ -71,9 +71,9 @@
       }
     },
     "P3": {
-      "status": "ready_for_review",
+      "status": "accepted",
       "auto_validation_status": "passed",
-      "content_review_status": "not_started",
+      "content_review_status": "accepted",
       "started_at": "2026-12-03",
       "started_by": "user",
       "specialist_skill": "story-mining",
@@ -85,7 +85,7 @@
         "02-story-dossiers/故事边界与关联图.md",
         "02-story-dossiers/P3阶段执行记录.md"
       ],
-      "note": "P3已完成候选发现、故事边界、关联矩阵、40回覆盖及最终层级审查；22项有效候选。S012为非独立司法框架，S019并入S008，S024为S017嵌套冲突单元。自动交付验证通过，现提交内容审查；P4保持pending。",
+      "note": "P3已由用户验收通过并合并PR #19；P1 WUGUO 0.1.3继续冻结，P2保持accepted。P4尚未启动，保持pending，等待明确启动。",
       "latest_review": {
         "date": "2026-12-03",
         "chapters_reviewed": "1—40",
@@ -124,11 +124,8 @@
           "S021、S022保留为具备独立冲突和阶段性结果的短篇候选",
           "S024保留为S017内部嵌套冲突单元，不与S017并列重复计算"
         ],
-        "remaining_boundary_questions": [
-          "完成故事索引、边界关联图、执行记录及项目/产物manifest之间的交付一致性核对",
-          "完成P3交付自动验证后提交用户内容验收；自动验证通过不等于内容验收通过"
-        ],
-        "current_focus": "P3 deliverable consistency check and validation before user content review",
+        "remaining_boundary_questions": [],
+        "current_focus": "P3 accepted; await explicit P4 start instruction",
         "baseline_verified": {
           "edition_id": "SAN-SUI-PING-YAO-40-WUGUO-EDITED",
           "version": "0.1.3",
@@ -155,7 +152,7 @@
             "主线—支线",
             "共享场景不同焦点"
           ],
-          "status": "final_hierarchy_review_complete_pending_delivery_check"
+          "status": "accepted"
         },
         "excluded_non_story_ids": [
           "S012"
@@ -165,13 +162,18 @@
         }
       },
       "last_validation": {
-        "checkpoint": "delivery",
+        "checkpoint": "post_merge",
         "result": "passed",
         "checked_at": "2026-12-03",
-        "run_id": 47092186883,
-        "pr_run_id": 47092197465,
-        "evidence": "Ready-for-review synchronization commit c3ea6a06c398c8fdd03c3ee4377c9a923d44afc5: push Run 47092186883 and PR Run 47092197465 both succeeded; validator unit tests, skill package structure checks, and San Sui Ping Yao project state/artifact validation passed. P3 content review remains not_started."
-      }
+        "run_id": 47092351463,
+        "pr_run_id": 47092363050,
+        "evidence": "PR #19 squash-merged as 3afbef18717b9a340c86186e56680d209a9e48a3. Latest pre-merge push and PR workflow runs both succeeded; validator unit tests, skill package structure checks, and project state/artifact validation passed."
+      },
+      "reviewer": "user",
+      "accepted_at": "2026-12-03",
+      "review_conclusion": "用户于2026-12-03明确验收通过P3故事单元识别阶段并授权合并PR #19。验收范围为22项有效故事候选、40/40回次覆盖、17组主要关联判断及最终层级处理；S012为非独立司法叙事框架，S019并入S008，S024为S017嵌套冲突。",
+      "merged_pr": 19,
+      "merge_commit": "3afbef18717b9a340c86186e56680d209a9e48a3"
     },
     "P4": {
       "status": "pending",
