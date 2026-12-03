@@ -251,12 +251,13 @@
       ],
       "note": "P4已由用户明确启动。二十一份同级独立故事档案（S001—S011、S013—S018、S020—S023）已形成初稿并标记ready_for_review；S012为司法叙事框架、S019并入S008、S024嵌套于S017，不另建同级档案。当前进入整体审查与一致性核验，尚未通过用户验收。P1正文保持冻结，P2/P3成果继承。",
       "last_validation": {
-        "checkpoint": "p4_first_pass",
+        "checkpoint": "p4_first_pass_and_cross_dossier_review",
         "result": "passed",
         "checked_at": "2026-12-03",
-        "push_run_id": 47138591526,
-        "pr_run_id": 47138603358,
-        "evidence": "PR #20 head ef00165844f41dcb5e816b37078a4d64f8184d21；validator unit tests、skill package structure、San Sui Ping Yao project state and artifacts checks均通过。此为自动核验，不等于P4内容审查或用户验收。"
+        "validated_head": "51a0f1d0bb7b7fd8426af6493f6b4b4d2fd42b98",
+        "push_run_id": 47139146941,
+        "pr_run_id": 47139156926,
+        "evidence": "PR #20 push Run 47139146941 与 Pull Request Run 47139156926 均success；validator unit tests、skill package structure、San Sui Ping Yao project state and artifacts checks均通过。自动核验不等于P4内容审查或用户验收。"
       }
     },
     "P5": {
