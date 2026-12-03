@@ -1522,6 +1522,18 @@
         {
           "artifact_id": "A-P1-CHAPTER-MAP",
           "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
+          "version": "4.6"
+        },
+        {
+          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
+          "version": "3.7"
+        },
+        {
+          "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
+          "version": "2.3"
         }
       ],
       "updated_at": "2026-12-03"
@@ -4188,6 +4200,43 @@
         "SRC-045"
       ],
       "depends_on": [],
+      "updated_at": "2026-12-03"
+    },
+    {
+      "artifact_id": "A-P1-WHOLE-BOOK-PREACCEPTANCE-SYNTHESIS",
+      "artifact_type": "whole_book_preacceptance_synthesis",
+      "phase_anchor": "N2D-P1",
+      "path": "01-original-research/P1全书综合审查与验收问题清单.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045",
+        "SRC-052",
+        "SRC-012",
+        "SRC-007"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-WUGUO-BUNDLE",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
+          "version": "4.6"
+        },
+        {
+          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
+          "version": "3.7"
+        },
+        {
+          "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
+          "version": "2.3"
+        },
+        {
+          "artifact_id": "A-P1-PREACCEPTANCE-AUDIT",
+          "version": "4.5"
+        }
+      ],
       "updated_at": "2026-12-03"
     }
   ],
