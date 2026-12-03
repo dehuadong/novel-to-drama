@@ -3674,8 +3674,8 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P2",
       "path": "01-original-research/人物资料.md",
-      "version": "0.2.0",
-      "status": "in_progress",
+      "version": "0.3.0",
+      "status": "in_review",
       "source_refs": [
         "SRC-045"
       ],
@@ -3700,8 +3700,8 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P2",
       "path": "01-original-research/人物关系.md",
-      "version": "0.2.0",
-      "status": "in_progress",
+      "version": "0.3.0",
+      "status": "in_review",
       "source_refs": [
         "SRC-045"
       ],
