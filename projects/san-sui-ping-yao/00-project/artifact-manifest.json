@@ -3700,7 +3700,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P2",
       "path": "01-original-research/人物关系.md",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "status": "ready_for_review",
       "source_refs": [
         "SRC-045"
@@ -3752,7 +3752,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P2",
       "path": "01-original-research/原著特色与文本问题.md",
-      "version": "0.3.1",
+      "version": "0.3.2",
       "status": "ready_for_review",
       "source_refs": [
         "SRC-045"
@@ -3778,7 +3778,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P2",
       "path": "01-original-research/P2阶段执行记录.md",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "status": "ready_for_review",
       "source_refs": [
         "SRC-045"
@@ -4399,7 +4399,7 @@
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P2",
       "path": "01-original-research/P2内容审查报告.md",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "status": "ready_for_review",
       "source_refs": [
         "SRC-045"
@@ -4419,7 +4419,7 @@
         },
         {
           "artifact_id": "A-P2-RELATIONSHIPS",
-          "version": "0.3.1"
+          "version": "0.3.2"
         },
         {
           "artifact_id": "A-P2-WORLDVIEW",
@@ -4427,7 +4427,7 @@
         },
         {
           "artifact_id": "A-P2-LITERARY-FEATURES",
-          "version": "0.3.1"
+          "version": "0.3.2"
         }
       ],
       "updated_at": "2026-12-03"
