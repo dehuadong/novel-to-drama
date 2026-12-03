@@ -166,11 +166,11 @@
       },
       "last_validation": {
         "checkpoint": "delivery",
-        "result": "pending",
+        "result": "passed",
         "checked_at": "2026-12-03",
-        "run_id": 47090033783,
-        "pr_run_id": 47090040067,
-        "evidence": "上一轮自动验证通过仅覆盖当时版本；本轮更新候选层级与manifest后，需重新运行P3交付验证。"
+        "run_id": 47091877551,
+        "pr_run_id": 47091893227,
+        "evidence": "Final hierarchy review commit 253edfb422acca4b9f8b5bcb2cc47f79704c6c06: push Run 47091877551 and PR Run 47091893227 both succeeded; validator unit tests, skill package structure checks, and San Sui Ping Yao project state/artifact validation passed. P3 content review remains not_started."
       }
     },
     "P4": {
