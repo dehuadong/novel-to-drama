@@ -71,7 +71,7 @@
       }
     },
     "P3": {
-      "status": "in_progress",
+      "status": "ready_for_review",
       "auto_validation_status": "passed",
       "content_review_status": "not_started",
       "started_at": "2026-12-03",
@@ -85,7 +85,7 @@
         "02-story-dossiers/故事边界与关联图.md",
         "02-story-dossiers/P3阶段执行记录.md"
       ],
-      "note": "P3已完成四十回故事候选发现、边界复核、关联矩阵及最后一轮候选层级审查；S012已降为非独立司法叙事框架，S019并入S008，S024保留为S017嵌套冲突单元。当前22项有效候选，40/40回次覆盖。现进入交付一致性核对，尚未提交用户内容验收；P4保持pending。",
+      "note": "P3已完成候选发现、故事边界、关联矩阵、40回覆盖及最终层级审查；22项有效候选。S012为非独立司法框架，S019并入S008，S024为S017嵌套冲突单元。自动交付验证通过，现提交内容审查；P4保持pending。",
       "latest_review": {
         "date": "2026-12-03",
         "chapters_reviewed": "1—40",
@@ -170,7 +170,7 @@
         "checked_at": "2026-12-03",
         "run_id": 47091877551,
         "pr_run_id": 47091893227,
-        "evidence": "Final hierarchy review commit 253edfb422acca4b9f8b5bcb2cc47f79704c6c06: push Run 47091877551 and PR Run 47091893227 both succeeded; validator unit tests, skill package structure checks, and San Sui Ping Yao project state/artifact validation passed. P3 content review remains not_started."
+        "evidence": "P3交付版本最终提交 4f0e04bdad1623b36846ef62b9bfb1f38c0f70fb 后将重新运行CI；此前 296477a7d77b73a37460997dc7690243eac3d64d 的 push Run 47091950921 和 PR Run 47091962381 均成功。"
       }
     },
     "P4": {
