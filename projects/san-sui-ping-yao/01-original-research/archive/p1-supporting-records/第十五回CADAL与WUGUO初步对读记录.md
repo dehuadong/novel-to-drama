@@ -1,6 +1,6 @@
 # 第十五回CADAL与WUGUO初步对读记录
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/第十五回CADAL与WUGUO初步对读记录.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/archive/p1-supporting-records/第十五回CADAL与WUGUO初步对读记录.md | status: in_progress -->
 
 ## 一、来源与范围
 
