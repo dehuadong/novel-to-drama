@@ -1,6 +1,6 @@
 # WUGUO来源文本与候选编辑工作本一致性核验报告
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/WUGUO来源文本与候选编辑工作本一致性核验报告.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/archive/p1-supporting-records/WUGUO来源文本与候选编辑工作本一致性核验报告.md | status: in_progress -->
 
 ## 一、核验对象
 
