@@ -2655,7 +2655,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-PREACCEPTANCE-AUDIT",
-          "version": "3.9"
+          "version": "4.0"
         }
       ],
       "updated_at": "2026-12-02"
@@ -3004,7 +3004,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "3.9"
+          "version": "4.0"
         },
         {
           "artifact_id": "A-P1-U013-WITNESS-ALIGNMENT",
@@ -3419,7 +3419,7 @@
         },
         {
           "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.1"
+          "version": "3.2"
         }
       ],
       "updated_at": "2026-12-02"
@@ -3441,7 +3441,7 @@
         },
         {
           "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.1"
+          "version": "3.2"
         }
       ],
       "updated_at": "2026-12-02"
@@ -3481,7 +3481,7 @@
         },
         {
           "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.1"
+          "version": "3.2"
         }
       ],
       "updated_at": "2026-12-02"
