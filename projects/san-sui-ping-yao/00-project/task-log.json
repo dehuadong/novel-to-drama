@@ -387,13 +387,13 @@
     },
     {
       "task_anchor": "N2D-P2-T03",
-      "status": "pending",
+      "status": "completed",
       "evidence": [
         "artifact:A-P2-WORLDVIEW",
         "artifact:A-P2-EXECUTION-RECORD"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "等待N2D-P2-T01结构基线校正后执行；继承P1已核定人物身份、关系和结局，不重复推翻，不以旧工作稿结论直接验收。"
+      "latest_progress": "已完成天庭秩序、秘册与法术谱系、法术获取/传授/使用、破法机制、关键法器流转、空间系统及奇幻规则边界整理。明确区分《如意册》、洞壁刻文、七十二地煞摹本、七十六字戒条、玄女另授天罡破邪正法及宋真宗朝政治性伪天书；补足白玉炉/雾幕、金鼎、紫金山纸虎、水火葫芦、乌龙斩将神刀等状态。T03提交阶段内内容审查；T04 pending。"
     },
     {
       "task_anchor": "N2D-P2-T04",
