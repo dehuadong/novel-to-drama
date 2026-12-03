@@ -251,13 +251,13 @@
       ],
       "note": "二十一份独立故事档案初稿已完成并通过自动核验，阶段进入ready_for_review；跨档案内容审查正在进行，S016/S017等后续去向表述已按S018证据边界修正。尚未通过内容审查及用户验收。P1冻结正文保持不变，P5未启动。",
       "last_validation": {
-        "checkpoint": "p4_first_pass_and_cross_dossier_review",
+        "checkpoint": "p4_ready_for_review",
         "result": "passed",
         "checked_at": "2026-12-03",
-        "validated_head": "51a0f1d0bb7b7fd8426af6493f6b4b4d2fd42b98",
-        "push_run_id": 47139146941,
-        "pr_run_id": 47139156926,
-        "evidence": "PR #20 push Run 47139146941 与 Pull Request Run 47139156926 均success；validator unit tests、skill package structure、San Sui Ping Yao project state and artifacts checks均通过。自动核验不等于P4内容审查或用户验收。"
+        "validated_head": "73c7f52e8f27c74efb6088f94a940e3a09b79031",
+        "push_run_id": 47139536736,
+        "pr_run_id": 47139548353,
+        "evidence": "当前PR #20提交的push Run 47139536736 与 Pull Request Run 47139548353均success；validator unit tests、skill package structure、San Sui Ping Yao project state and artifacts checks均通过。自动核验不等于P4内容审查或用户验收。"
       }
     },
     "P5": {
