@@ -4971,6 +4971,78 @@
         }
       ],
       "updated_at": "2026-12-03"
+    },
+    {
+      "artifact_id": "A-P4-S021",
+      "artifact_type": "independent_story_dossier",
+      "phase_anchor": "N2D-P4",
+      "path": "02-story-dossiers/S021-张鸾祈雨、左黜与蛋子和尚斗法相认并会见圣姑.md",
+      "version": "0.1.0",
+      "status": "ready_for_review",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P3-STORY-INDEX",
+          "version": "0.7.1"
+        },
+        {
+          "artifact_id": "A-P3-STORY-BOUNDARY-MAP",
+          "version": "0.7.1"
+        }
+      ],
+      "updated_at": "2026-12-03"
+    },
+    {
+      "artifact_id": "A-P4-S022",
+      "artifact_type": "independent_story_dossier",
+      "phase_anchor": "N2D-P4",
+      "path": "02-story-dossiers/S022-九天游仙枕的转交、试梦与毁坏.md",
+      "version": "0.1.0",
+      "status": "ready_for_review",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P3-STORY-INDEX",
+          "version": "0.7.1"
+        },
+        {
+          "artifact_id": "A-P3-STORY-BOUNDARY-MAP",
+          "version": "0.7.1"
+        }
+      ],
+      "updated_at": "2026-12-03"
+    },
+    {
+      "artifact_id": "A-P4-S023",
+      "artifact_type": "independent_story_dossier",
+      "phase_anchor": "N2D-P4",
+      "path": "02-story-dossiers/S023-瘸师引任迁、张琪、吴三郎入莫坡寺受法.md",
+      "version": "0.1.0",
+      "status": "ready_for_review",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P3-STORY-INDEX",
+          "version": "0.7.1"
+        },
+        {
+          "artifact_id": "A-P3-STORY-BOUNDARY-MAP",
+          "version": "0.7.1"
+        }
+      ],
+      "updated_at": "2026-12-03"
     }
   ],
   "updated_at": "2026-12-03"
