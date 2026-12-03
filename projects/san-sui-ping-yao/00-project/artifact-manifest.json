@@ -174,7 +174,7 @@
       "artifact_id": "A-P1-NA11015-OCR-01",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第一回前段错标第三回OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第一回前段错标第三回OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -187,7 +187,7 @@
       "artifact_id": "A-P1-CADAL-OCR-01",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/cadal/第一回完整OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/cadal/第一回完整OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -200,7 +200,7 @@
       "artifact_id": "A-P1-NA11015-OCR-02",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第一回中段处女袁公试剑OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第一回中段处女袁公试剑OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -213,7 +213,7 @@
       "artifact_id": "A-P1-NA11015-OCR-03",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第一回后段献果授剑OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第一回后段献果授剑OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -226,7 +226,7 @@
       "artifact_id": "A-P1-NA11015-OCR-04",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第一回末段白云洞与回末OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第一回末段白云洞与回末OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -287,7 +287,7 @@
       "artifact_id": "A-P1-NA11015-CH2-OCR-01",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第二回首段OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第二回首段OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -300,7 +300,7 @@
       "artifact_id": "A-P1-NA11015-CH3-OCR",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第三回连续分页OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第三回连续分页OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -313,7 +313,7 @@
       "artifact_id": "A-P1-NA11015-CH4-OCR-01",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第四回首段OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第四回首段OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -326,7 +326,7 @@
       "artifact_id": "A-P1-CTEXT-CH4-FULL",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/ctext/第四回全文.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/ctext/第四回全文.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -339,7 +339,7 @@
       "artifact_id": "A-P1-CTEXT-CH5-FULL",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/ctext/第五回全文.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/ctext/第五回全文.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -352,7 +352,7 @@
       "artifact_id": "A-P1-GW-CH6-FULL",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/guwendao/第六回全文.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/guwendao/第六回全文.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -365,7 +365,7 @@
       "artifact_id": "A-P1-GW-CH7-FULL",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/guwendao/第七回全文.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/guwendao/第七回全文.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -378,7 +378,7 @@
       "artifact_id": "A-P1-CTEXT-CH8-FULL",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/ctext/第八回全文.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/ctext/第八回全文.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -391,7 +391,7 @@
       "artifact_id": "A-P1-GW-CH9-FULL",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/guwendao/第九回全文.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/guwendao/第九回全文.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -404,7 +404,7 @@
       "artifact_id": "A-P1-GW-CH10-PART",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/guwendao/第十回全文.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/guwendao/第十回全文.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -417,7 +417,7 @@
       "artifact_id": "A-P1-GW-CH11-FULL",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/guwendao/第十一回全文.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/guwendao/第十一回全文.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -430,7 +430,7 @@
       "artifact_id": "A-P1-GW-CH12-FULL",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/guwendao/第十二回全文.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/guwendao/第十二回全文.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -443,7 +443,7 @@
       "artifact_id": "A-P1-WUGUO-CH02",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第二回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -456,7 +456,7 @@
       "artifact_id": "A-P1-WUGUO-CH03",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第三回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -469,7 +469,7 @@
       "artifact_id": "A-P1-WUGUO-CH04",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第四回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第四回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -482,7 +482,7 @@
       "artifact_id": "A-P1-WUGUO-CH05",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第五回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第五回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -495,7 +495,7 @@
       "artifact_id": "A-P1-WUGUO-CH06",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第六回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第六回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -508,7 +508,7 @@
       "artifact_id": "A-P1-WUGUO-CH07",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第七回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第七回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -521,7 +521,7 @@
       "artifact_id": "A-P1-WUGUO-CH08",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第八回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第八回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -534,7 +534,7 @@
       "artifact_id": "A-P1-WUGUO-CH09",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第九回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第九回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -547,7 +547,7 @@
       "artifact_id": "A-P1-WUGUO-CH10",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第十回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -560,7 +560,7 @@
       "artifact_id": "A-P1-WUGUO-CH11-PART1",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第十一回首段WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十一回首段WUGUO.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -573,7 +573,7 @@
       "artifact_id": "A-P1-WUGUO-CH12-PART1",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第十二回首段WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十二回首段WUGUO.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -586,7 +586,7 @@
       "artifact_id": "A-P1-WUGUO-CH13-PART1",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第十三回首段WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十三回首段WUGUO.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -599,7 +599,7 @@
       "artifact_id": "A-P1-WUGUO-CH11",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第十一回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十一回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -612,7 +612,7 @@
       "artifact_id": "A-P1-WUGUO-CH12",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第十二回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十二回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -625,7 +625,7 @@
       "artifact_id": "A-P1-WUGUO-CH13",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第十三回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十三回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -638,7 +638,7 @@
       "artifact_id": "A-P1-WUGUO-CH01",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第一回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第一回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -651,7 +651,7 @@
       "artifact_id": "A-P1-WUGUO-CH14",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第十四回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十四回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -664,7 +664,7 @@
       "artifact_id": "A-P1-WUGUO-CH15",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第十五回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十五回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -677,7 +677,7 @@
       "artifact_id": "A-P1-WUGUO-CH16",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第十六回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十六回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -690,7 +690,7 @@
       "artifact_id": "A-P1-WUGUO-CH18",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第十八回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十八回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -703,7 +703,7 @@
       "artifact_id": "A-P1-WUGUO-CH19",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第十九回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十九回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -716,7 +716,7 @@
       "artifact_id": "A-P1-WUGUO-CH17",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第十七回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十七回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -729,7 +729,7 @@
       "artifact_id": "A-P1-WUGUO-CH20",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第二十回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -742,7 +742,7 @@
       "artifact_id": "A-P1-WUGUO-CH21",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第二十一回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十一回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -755,7 +755,7 @@
       "artifact_id": "A-P1-WUGUO-CH22",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第二十二回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十二回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -768,7 +768,7 @@
       "artifact_id": "A-P1-WUGUO-CH23",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第二十三回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十三回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -781,7 +781,7 @@
       "artifact_id": "A-P1-WUGUO-CH24",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第二十四回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十四回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -794,7 +794,7 @@
       "artifact_id": "A-P1-WUGUO-CH25",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第二十五回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十五回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -807,7 +807,7 @@
       "artifact_id": "A-P1-WUGUO-CH26",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第二十六回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十六回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -820,7 +820,7 @@
       "artifact_id": "A-P1-WUGUO-CH27",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第二十七回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十七回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -833,7 +833,7 @@
       "artifact_id": "A-P1-WUGUO-CH28",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第二十八回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十八回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -846,7 +846,7 @@
       "artifact_id": "A-P1-WUGUO-CH29",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第二十九回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十九回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -859,7 +859,7 @@
       "artifact_id": "A-P1-WUGUO-CH30",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第三十回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -872,7 +872,7 @@
       "artifact_id": "A-P1-WUGUO-CH31",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第三十一回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十一回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -885,7 +885,7 @@
       "artifact_id": "A-P1-WUGUO-CH32",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第三十二回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十二回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -898,7 +898,7 @@
       "artifact_id": "A-P1-WUGUO-CH33",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第三十三回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十三回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -911,7 +911,7 @@
       "artifact_id": "A-P1-WUGUO-CH34",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第三十四回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十四回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -924,7 +924,7 @@
       "artifact_id": "A-P1-WUGUO-CH35",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第三十五回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十五回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -937,7 +937,7 @@
       "artifact_id": "A-P1-WUGUO-CH36",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第三十六回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十六回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -950,7 +950,7 @@
       "artifact_id": "A-P1-WUGUO-CH37",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第三十七回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十七回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -963,7 +963,7 @@
       "artifact_id": "A-P1-WUGUO-CH38",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第三十八回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十八回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -976,7 +976,7 @@
       "artifact_id": "A-P1-WUGUO-CH39",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第三十九回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十九回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -989,7 +989,7 @@
       "artifact_id": "A-P1-WUGUO-CH40",
       "artifact_type": "original_text_chapter",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/第四十回全文WUGUO.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第四十回全文WUGUO.txt",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -1002,7 +1002,7 @@
       "artifact_id": "A-P1-WUGUO-INDEX",
       "artifact_type": "original_text_bundle",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/README.md",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/README.md",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -1036,7 +1036,7 @@
       "artifact_id": "A-P1-WUGUO-BUNDLE",
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/wuguo/README.md",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/README.md",
       "version": "1.0",
       "status": "accepted",
       "source_refs": [
@@ -1137,7 +1137,7 @@
       "artifact_id": "A-P1-NA11015-CH37-OCR",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第三十七回完整页面OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第三十七回完整页面OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -1170,7 +1170,7 @@
       "artifact_id": "A-P1-NA11015-CH40-OCR",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第四十回完整页面OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第四十回完整页面OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -1203,7 +1203,7 @@
       "artifact_id": "A-P1-NA11015-CH22-OCR",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第二十二回完整页面OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第二十二回完整页面OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -1236,7 +1236,7 @@
       "artifact_id": "A-P1-NA11015-CH23-OCR",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第二十三回连续分页OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第二十三回连续分页OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -1269,7 +1269,7 @@
       "artifact_id": "A-P1-NA11015-CH38-OCR",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第三十八回完整页面OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第三十八回完整页面OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -1303,7 +1303,7 @@
       "artifact_id": "A-P1-NA11015-CH39-OCR",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第三十九回完整页面OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第三十九回完整页面OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -2550,7 +2550,7 @@
       "artifact_id": "A-P1-NA11015-CH24-26-EXTRACT",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第二十四至二十六回关键段OCR摘录.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第二十四至二十六回关键段OCR摘录.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -2584,7 +2584,7 @@
       "artifact_id": "A-P1-NA11015-CH24-OCR",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第二十四回完整页面OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第二十四回完整页面OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -2597,7 +2597,7 @@
       "artifact_id": "A-P1-NA11015-CH25-OCR",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第二十五回完整页面OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第二十五回完整页面OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -2610,7 +2610,7 @@
       "artifact_id": "A-P1-NA11015-CH26-OCR",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第二十六回完整页面OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第二十六回完整页面OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -2651,7 +2651,7 @@
       "artifact_id": "A-P1-GHT-CH09-TRANSCRIPTION",
       "artifact_type": "source_transcription",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/guanghuitang/第三册第九回原叶转录稿.md",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/guanghuitang/第三册第九回原叶转录稿.md",
       "version": "0.12.0",
       "status": "in_progress",
       "source_refs": [
@@ -3177,7 +3177,7 @@
       "artifact_id": "A-P1-CTEXT-DESIGNATED-ENTRY",
       "artifact_type": "source_identity_note",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/ctext/作者指定CText书目入口SRC-056来源说明.md",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/ctext/作者指定CText书目入口SRC-056来源说明.md",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -3219,7 +3219,7 @@
       "artifact_id": "A-P1-NA11015-CH13-OCR",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第十三回完整页面OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第十三回完整页面OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -3232,7 +3232,7 @@
       "artifact_id": "A-P1-NA11015-CH14-OCR",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第十四回连续分页OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第十四回连续分页OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -3245,7 +3245,7 @@
       "artifact_id": "A-P1-NA11015-CH15-OCR",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第十五回连续分页OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第十五回连续分页OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -3258,7 +3258,7 @@
       "artifact_id": "A-P1-NA11015-CH16-OCR",
       "artifact_type": "text_derivative",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/digital-witnesses/shidian-ocr/第十六回完整页面OCR.txt",
+      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第十六回完整页面OCR.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -3308,7 +3308,7 @@
       "artifact_id": "A-P1-EDITION-BUILD-README",
       "artifact_type": "edition_build_workspace",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/edition-build/README.md",
+      "path": "01-original-research/archive/p1-supporting-records/edition-build/README.md",
       "version": "1.1",
       "status": "superseded",
       "source_refs": [
@@ -3324,7 +3324,7 @@
       "artifact_id": "A-P1-EDITION-BUILD-RULES",
       "artifact_type": "edition_assembly_rules",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/edition-build/assembly-rules.md",
+      "path": "01-original-research/archive/p1-supporting-records/edition-build/assembly-rules.md",
       "version": "1.0",
       "status": "superseded",
       "source_refs": [
@@ -3340,7 +3340,7 @@
       "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
       "artifact_type": "primary_source_coverage_matrix",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/edition-build/source-coverage.md",
+      "path": "01-original-research/archive/p1-supporting-records/edition-build/source-coverage.md",
       "version": "1.1",
       "status": "superseded",
       "source_refs": [
@@ -3365,7 +3365,7 @@
       "artifact_id": "A-P1-NA11015-STAGED-SNAPSHOTS",
       "artifact_type": "primary_source_text_snapshot_set",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/edition-build/source-text/NA11015/README.md",
+      "path": "01-original-research/archive/p1-supporting-records/edition-build/source-text/NA11015/README.md",
       "version": "1.2",
       "status": "in_progress",
       "source_refs": [
@@ -3378,7 +3378,7 @@
       "artifact_id": "A-P1-NA11015-BOUNDARY-REVIEW",
       "artifact_type": "source_snapshot_boundary_review",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/edition-build/NA11015暂存快照边界核查-2026-12-02.md",
+      "path": "01-original-research/archive/p1-supporting-records/edition-build/NA11015暂存快照边界核查-2026-12-02.md",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -3396,7 +3396,7 @@
       "artifact_id": "A-P1-NA11015-CH19-20-SNAPSHOTS",
       "artifact_type": "source_text_snapshots",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/edition-build/source-text/NA11015/README.md",
+      "path": "01-original-research/archive/p1-supporting-records/edition-build/source-text/NA11015/README.md",
       "version": "1.2",
       "status": "in_progress",
       "source_refs": [
@@ -3409,7 +3409,7 @@
       "artifact_id": "A-P1-NA11015-CH17-21-RECHECK",
       "artifact_type": "source_access_recheck",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/edition-build/第十七至二十一回NA11015页面复开状态更新-2026-12-02.md",
+      "path": "01-original-research/archive/p1-supporting-records/edition-build/第十七至二十一回NA11015页面复开状态更新-2026-12-02.md",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -3422,7 +3422,7 @@
       "artifact_id": "A-P1-NA11015-CH10-EXCERPTS",
       "artifact_type": "source_text_excerpt",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/edition-build/source-text/NA11015/第十回数字正文片段-前三页.txt",
+      "path": "01-original-research/archive/p1-supporting-records/edition-build/source-text/NA11015/第十回数字正文片段-前三页.txt",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -3435,7 +3435,7 @@
       "artifact_id": "A-P1-SRC056-CATALOG-ATTRIBUTION-REVIEW",
       "artifact_type": "source_identity_review",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/edition-build/SRC-056目录对象与正文链接归属复核-2026-12-02.md",
+      "path": "01-original-research/archive/p1-supporting-records/edition-build/SRC-056目录对象与正文链接归属复核-2026-12-02.md",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -3449,7 +3449,7 @@
       "artifact_id": "A-P1-SRC056-PUBLIC-INDEX-RECHECK",
       "artifact_type": "source_identity_review",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/edition-build/SRC-056目录对象与正文链接归属复核-2026-12-02.md",
+      "path": "01-original-research/archive/p1-supporting-records/edition-build/SRC-056目录对象与正文链接归属复核-2026-12-02.md",
       "version": "1.1",
       "status": "in_progress",
       "source_refs": [
@@ -3468,7 +3468,7 @@
       "artifact_id": "A-P1-CH37-40-WORKING-CANDIDATES",
       "artifact_type": "working_text_candidates",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/edition-build/chapters/working-candidates/",
+      "path": "01-original-research/archive/p1-supporting-records/edition-build/chapters/working-candidates/",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -3490,7 +3490,7 @@
       "artifact_id": "A-P1-CH03-26-WORKING-CANDIDATES",
       "artifact_type": "working_text_candidates",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/edition-build/chapters/working-candidates/",
+      "path": "01-original-research/archive/p1-supporting-records/edition-build/chapters/working-candidates/",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -3512,7 +3512,7 @@
       "artifact_id": "A-P1-CH10-12-PAGE-REOPEN",
       "artifact_type": "source_coverage_note",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/edition-build/第十至十二回NA11015网页数字正文逐页复开记录-2026-12-02.md",
+      "path": "01-original-research/archive/p1-supporting-records/edition-build/第十至十二回NA11015网页数字正文逐页复开记录-2026-12-02.md",
       "version": "1.0",
       "status": "in_progress",
       "source_refs": [
@@ -3525,7 +3525,7 @@
       "artifact_id": "A-P1-PROVISIONAL-EDITION-020",
       "artifact_type": "provisional_edited_text",
       "phase_anchor": "N2D-P1",
-      "path": "01-original-research/edition-build/",
+      "path": "01-original-research/archive/p1-supporting-records/edition-build/",
       "version": "0.2.0",
       "status": "superseded",
       "source_refs": [
