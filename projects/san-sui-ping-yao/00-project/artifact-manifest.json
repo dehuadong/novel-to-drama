@@ -4635,6 +4635,30 @@
         }
       ],
       "updated_at": "2026-12-03"
+    },
+    {
+      "artifact_id": "A-P4-S005",
+      "artifact_type": "independent_story_dossier",
+      "phase_anchor": "N2D-P4",
+      "path": "02-story-dossiers/S005-异蛋出世、埋而复生及蛋子和尚被收养.md",
+      "version": "0.1.0",
+      "status": "ready_for_review",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P3-STORY-INDEX",
+          "version": "0.7.1"
+        },
+        {
+          "artifact_id": "A-P3-STORY-BOUNDARY-MAP",
+          "version": "0.7.1"
+        }
+      ],
+      "updated_at": "2026-12-03"
     }
   ],
   "updated_at": "2026-12-03"
