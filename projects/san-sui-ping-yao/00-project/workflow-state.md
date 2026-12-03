@@ -1,6 +1,6 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P3 | artifact: 00-project/workflow-state.md | status: accepted -->
+<!-- N2D-PHASE: N2D-P4 | artifact: 00-project/workflow-state.md | status: in_progress -->
 
 ## 当前基线（2026-12-03）
 
