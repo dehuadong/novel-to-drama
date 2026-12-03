@@ -1544,7 +1544,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/README.md",
       "version": "0.1.3",
-      "status": "in_progress",
+      "status": "accepted",
       "source_refs": [
         "SRC-045",
         "SRC-012",
@@ -1606,9 +1606,9 @@
         "第三十九回.txt",
         "第四十回.txt"
       ],
-      "frozen": false,
-      "edition_status": "candidate",
-      "frozen_at": null,
+      "frozen": true,
+      "edition_status": "accepted",
+      "frozen_at": "2026-12-03",
       "freeze_sha256": null
     },
     {
@@ -2372,7 +2372,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/P1正式定本验收清单.md",
       "version": "1.2",
-      "status": "in_progress",
+      "status": "accepted",
       "source_refs": [
         "SRC-045",
         "SRC-007",
@@ -3054,7 +3054,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/P1正式定本验收审查记录.md",
       "version": "1.0",
-      "status": "in_progress",
+      "status": "accepted",
       "source_refs": [
         "SRC-045",
         "SRC-012"
@@ -3069,7 +3069,7 @@
           "version": "0.2.0"
         }
       ],
-      "updated_at": "2026-12-02"
+      "updated_at": "2026-12-03"
     },
     {
       "artifact_id": "A-P1-CH23-40-DETAILED-REVIEWS",
@@ -4254,7 +4254,7 @@
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/P1全书综合审查与验收问题清单.md",
       "version": "1.0",
-      "status": "in_progress",
+      "status": "accepted",
       "source_refs": [
         "SRC-045",
         "SRC-052",
