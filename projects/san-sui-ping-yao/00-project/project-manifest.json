@@ -58,7 +58,7 @@
       "status": "ready_for_review",
       "auto_validation_status": "passed",
       "content_review_status": "in_review",
-      "review_conclusion": "N2D-P2-T01至T04任务层工作全部完成；七份P2研究/执行产物均ready_for_review。P2 entry在阶段启动时Run 47062083915通过（27 checks）；最新Run 47062697384通过P2 project delivery与P2 artifact delivery，0 errors/0 warnings；37项单元测试和20项技能结构检查通过。内容审查in_review，等待用户验收；P1 WUGUO 0.1.3保持冻结，P3—P6 pending。",
+      "review_conclusion": "P2-T01—T04均已完成；六份核心研究文件已完成一轮实质性内容审查。审查发现的蛋子和尚出身叙述差异、多目神/千里眼身份合并、左黜变化过程、玄女取镜时间点、袁公与《如意册》关系及文档状态表述等问题均已修正或明确保留为原著未决。P2内容审查报告A-P2-CONTENT-REVIEW已登记，审查结论为通过本轮内容审查，提交用户最终审阅；不代表用户已验收P2。P1 WUGUO 0.1.3保持冻结，P3—P6 pending。",
       "updated_at": "2026-12-03",
       "last_validation": {
         "checkpoint": "delivery",
