@@ -480,7 +480,7 @@
         "artifact:A-P4-S023"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "故事索引已同步S001—S011、S013—S018、S020—S023为ready_for_review；manifest已登记新增档案。P4整体验收、档案交叉审查及状态最终核定尚未完成。"
+      "latest_progress": "故事索引、artifact-manifest、task-log、P4执行记录及工作状态已同步至S021—S023；PR #20 push/PR自动核验Run 47138591526、47138603358均通过。P4内容审查、跨档案一致性复核及用户验收仍未完成。"
     }
   ],
   "updated_at": "2026-12-03"
