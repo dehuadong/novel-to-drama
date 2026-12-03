@@ -87,7 +87,7 @@
       "note": "P3已由用户明确启动；完成四十回第一轮故事边界扫描，已按正确基线WUGUO 0.1.3重新核验，形成23项有效候选（S001—S018、S020—S024），S019已合并入S008。仓库自动验证已通过；全书交叉关系、重复候选和遗漏故事仍待最终内容复核。P4保持pending。",
       "latest_review": {
         "date": "2026-12-03",
-        "chapters_reviewed": "3—40",
+        "chapters_reviewed": "1—40",
         "active_candidate_count": 23,
         "merged_candidate_ids": [
           "S019"
