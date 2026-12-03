@@ -425,6 +425,7 @@ class ProjectValidationTests(unittest.TestCase):
              "source_refs": [], "depends_on": [], "updated_at": "2026-12-03"}
         ]})
         v = Validator(self.root, "P1", "project")
+        v.load()
         v.validate_phases()
         check = next(c for c in v.report.checks if c.check_id == "P1.ACCEPTED.RESEARCH_BASELINE_ARTIFACTS")
         self.assertEqual("passed", check.status, check.message)
