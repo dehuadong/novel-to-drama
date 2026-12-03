@@ -365,14 +365,14 @@
     },
     {
       "task_anchor": "N2D-P2-T01",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
         "artifact:A-P2-CHAPTER-INDEX",
         "artifact:A-P2-OVERALL-PLOT",
         "artifact:A-P2-EXECUTION-RECORD"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "2026-12-03启动P2。确认P1正式冻结基线为WUGUO 0.1.3；旧P2工作稿引用已撤销的SAN-SUI-PING-YAO-40-WORKING-EDITION v1.0.0，现已开始纠正路径与版本。先核对全书结构、继承四十回故事链复核成果，并检查旧整体情节梳理中的关键事实错误；本任务尚未完成全书结构研究与逐回定位。"
+      "latest_progress": "已完成第一至四十回整体结构整合：以七段目录分区与八阶段叙事动力结构双层定位，明确秘法因果、狐妖转世与人物网络、贝州政治军事线三层嵌套；梳理主支线汇流、关键转折、六条主要因果链及人间/天庭双重结局。结论继承P1四十回故事链总复核4.6及专项核对，不将回次等同故事单元，不重复校勘。原著留白、未决关系和本轮未逐字复读范围均明确列出。T01提交阶段内内容审查；P2-T02—T04继续pending。"
     },
     {
       "task_anchor": "N2D-P2-T02",
