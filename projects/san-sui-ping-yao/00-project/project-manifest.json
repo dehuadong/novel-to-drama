@@ -157,9 +157,9 @@
         "checkpoint": "delivery",
         "result": "passed",
         "checked_at": "2026-12-03",
-        "run_id": 47089886230,
-        "pr_run_id": 47089892042,
-        "evidence": "GitHub Actions push Run 47089886230 success and PR Run 47089892042 success; project/skill tooling validation passed. This validates repository structure and manifests only; P3 content review remains not_started."
+        "run_id": 47090033783,
+        "pr_run_id": 47090040067,
+        "evidence": "Latest GitHub Actions push Run 47090033783 and PR Run 47090040067 both succeeded; project/skill tooling validation passed. This validates repository structure and manifests only; P3 content review remains not_started."
       }
     },
     "P4": {
