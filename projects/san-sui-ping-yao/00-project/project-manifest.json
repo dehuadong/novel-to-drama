@@ -120,7 +120,7 @@
           "核查候选故事是否遗漏回内独立事件或把未闭合人物线误判为完整故事",
           "统一故事类型、层级、起讫事件和状态定义，完成P3内容审查前检查"
         ],
-        "current_focus": "candidate overlap, duplicate counting, nested-story hierarchy, omitted story scan, and final boundary/type consistency",
+        "current_focus": "final completeness and boundary consistency review across all 23 active candidates",
         "baseline_verified": {
           "edition_id": "SAN-SUI-PING-YAO-40-WUGUO-EDITED",
           "version": "0.1.3",
@@ -135,6 +135,19 @@
           "chapters_covered": "1—40",
           "unmapped_chapters": [],
           "note": "逐回覆盖矩阵已加入故事边界与关联图；共享回次按人物行动与冲突焦点区分，不强制一回只归一个故事。"
+        },
+        "relationship_matrix": {
+          "date": "2026-12-03",
+          "pairs_reviewed": 17,
+          "decision_types": [
+            "不合并",
+            "前因/后果",
+            "身份连续",
+            "框架—事件嵌套",
+            "主线—支线",
+            "共享场景不同焦点"
+          ],
+          "status": "first_pass_complete_pending_final_review"
         }
       }
     },
