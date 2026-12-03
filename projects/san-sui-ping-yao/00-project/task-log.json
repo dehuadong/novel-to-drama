@@ -431,9 +431,9 @@
       "status": "in_progress",
       "evidence": [
         "artifact:A-P4-S002",
-        "projects/san-sui-ping-yao/01-original-research/archive/p1-supporting-records/第一至三回白猿盗书与狐妖入世故事链核对.md",
-        "projects/san-sui-ping-yao/01-original-research/archive/p1-supporting-records/第三十五至四十回三遂平妖与天书因果收束故事链核对.md",
-        "projects/san-sui-ping-yao/01-original-research/archive/p1-supporting-records/全书四十回故事链总复核.md"
+        "01-original-research/archive/p1-supporting-records/第一至三回白猿盗书与狐妖入世故事链核对.md",
+        "01-original-research/archive/p1-supporting-records/第三十五至四十回三遂平妖与天书因果收束故事链核对.md",
+        "01-original-research/archive/p1-supporting-records/全书四十回故事链总复核.md"
       ],
       "updated_at": "2026-12-03",
       "latest_progress": "S002关键情节已定位至第一、二、三十七至四十回，并交叉核对P1白猿盗书故事链、三遂终局因果记录和全书故事链总复核；法术与器物层级、原著留白已区分。"
