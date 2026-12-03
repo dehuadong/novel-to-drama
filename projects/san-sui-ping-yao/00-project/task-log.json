@@ -411,10 +411,10 @@
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
         "artifact:A-P3-STORY-BOUNDARY-MAP",
-        "artifact:A-P4-S015"
+        "artifact:A-P4-S016"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "已完成S001—S011、S013—S015边界核对；S015覆盖第三十五回赵无瑕殉节、三十六回鬼魂预警、三十七回迁葬立碑及四十回关疑祭奠，独立于S014战争主线。"
+      "latest_progress": "已完成S001—S011、S013—S016边界核对；S016覆盖第三十四至四十回官军反攻、破法与贝州城破，S014止于政权扩张暴政，S015、S017、S018分别承接人物、天庭与退出支线。"
     },
     {
       "task_anchor": "N2D-P4-T02",
@@ -433,22 +433,22 @@
         "artifact:A-P4-S011",
         "artifact:A-P4-S013",
         "artifact:A-P4-S014",
-        "artifact:A-P4-S015"
+        "artifact:A-P4-S015",
+        "artifact:A-P4-S016"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S001—S011、S013—S015共十四份独立故事档案已完成初档；S015还原赵无瑕拒婚、安排家人逃亡、自缢、鬼魂预警、迁葬立碑、关疑祭奠及终身不娶。"
+      "latest_progress": "S001—S011、S013—S016共十五份独立故事档案已完成初档；S016还原官军三路部署、秽物破法、旧部出战、张鸾卜吉退出、天庭助战、马遂潜入、李鱼羹情报、李遂地道及城破。"
     },
     {
       "task_anchor": "N2D-P4-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S015",
-        "01-original-research/archive/p1-supporting-records/第三十五回WUGUO与NA11015及CADAL故事链对读记录-2026-12-02.md",
+        "artifact:A-P4-S016",
         "01-original-research/archive/p1-supporting-records/第三十四至三十六回关键情节与版本参校.md",
         "01-original-research/archive/p1-supporting-records/第三十五至四十回三遂平妖与天书因果收束故事链核对.md"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S015交叉核对P1《第三十五回WUGUO与NA11015及CADAL故事链对读记录（2026-12-02）》《第三十四至三十六回关键情节与版本参校》及第三十五至四十回终局链；确认赵氏自缢、两枚戒指、婆婆另寄信、鬼魂预警、迁葬立碑、聘财建祠和关疑终身不娶。"
+      "latest_progress": "S016交叉核对P1《第三十四至三十六回关键情节与版本参校》《第三十五至四十回三遂平妖与天书因果收束故事链核对》及WUGUO第三十四至四十回；区分张琪、吴旺、任迁、马遂、李鱼羹等人物行动及结局，明确假诸葛遂智实为蛋子和尚。"
     },
     {
       "task_anchor": "N2D-P4-T04",
@@ -461,11 +461,11 @@
       "task_anchor": "N2D-P4-T05",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S015",
+        "artifact:A-P4-S016",
         "artifact:A-P4-EXECUTION-LOG"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "故事索引已同步S001—S011、S013—S015为ready_for_review；新增S015档案产物登记及P4执行记录。"
+      "latest_progress": "故事索引已同步S001—S011、S013—S016为ready_for_review；新增S016档案产物登记及P4执行记录。"
     }
   ],
   "updated_at": "2026-12-03"
