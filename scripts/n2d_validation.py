@@ -141,7 +141,7 @@ class Validator:
         nonempty = [p for p in txt_files if p.stat().st_size > 0]
         self.check("P1.ORIGINAL_TEXT_FILES.NONEMPTY", "passed" if txt_files and len(nonempty) == len(txt_files) else "failed", f"找到 {len(txt_files)} 个 TXT，非空 {len(nonempty)} 个" if txt_files and len(nonempty) == len(txt_files) else "文本包必须至少有一个非空 TXT，且不得包含空文件", "P1", text_root.relative_to(self.root).as_posix(), anchor="N2D-P1-T04")
         index_text = index_path.read_text(encoding="utf-8", errors="replace")
-        unindexed = [p.relative_to(self.root).as_posix() for p in txt_files if p.relative_to(self.root).as_posix() not in index_text]
+        unindexed = [p.relative_to(text_root).as_posix() for p in txt_files if p.relative_to(text_root).as_posix() not in index_text]
         self.check("P1.ORIGINAL_TEXT_FILES.INDEXED", "passed" if not unindexed else "failed", "所有 TXT（含派生文本）均列入 README 索引" if not unindexed else f"README 未列出 TXT：{', '.join(unindexed)}", "P1", bundle.get("path"), bundle.get("path"), "N2D-P1-T05")
         text_root_rel = text_root.relative_to(self.root).as_posix().rstrip("/") + "/"
         chapter_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") in {"original_text_chapter", "working_text_chapter"} and a.get("status") != "superseded" and isinstance(a.get("path"), str) and a.get("path").startswith(text_root_rel)]
