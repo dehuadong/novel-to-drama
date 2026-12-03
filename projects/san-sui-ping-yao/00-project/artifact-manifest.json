@@ -1495,7 +1495,7 @@
       "artifact_type": "research_audit",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/P1内容验收前审查报告.md",
-      "version": "4.2",
+      "version": "4.3",
       "status": "in_progress",
       "source_refs": [
         "SRC-007",
@@ -2655,7 +2655,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P1-PREACCEPTANCE-AUDIT",
-          "version": "4.2"
+          "version": "4.3"
         }
       ],
       "updated_at": "2026-12-02"
@@ -3210,7 +3210,7 @@
       "artifact_type": "story_continuity_matrix",
       "phase_anchor": "N2D-P1",
       "path": "01-original-research/P1全书人物身份与伏笔闭环矩阵-2026-12-02.md",
-      "version": "3.4",
+      "version": "3.5",
       "status": "in_progress",
       "source_refs": [
         "SRC-045",
@@ -3419,7 +3419,7 @@
         },
         {
           "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.4"
+          "version": "3.5"
         }
       ],
       "updated_at": "2026-12-02"
@@ -3441,7 +3441,7 @@
         },
         {
           "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.4"
+          "version": "3.5"
         }
       ],
       "updated_at": "2026-12-02"
@@ -3481,7 +3481,7 @@
         },
         {
           "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.4"
+          "version": "3.5"
         }
       ],
       "updated_at": "2026-12-02"
