@@ -411,10 +411,10 @@
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
         "artifact:A-P3-STORY-BOUNDARY-MAP",
-        "artifact:A-P4-S010"
+        "artifact:A-P4-S011"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "已完成S001—S010边界及正文版本核对；S010核心止于永儿离焦家赴郑州，游仙枕后续归S022，永儿遇卜吉入井及得鼎归S011。"
+      "latest_progress": "已完成S001—S011边界及正文版本核对；S011覆盖第24—26回永儿跳井、卜吉得鼎、知州灭口及张鸾救援；与S010、S022边界已区分。"
     },
     {
       "task_anchor": "N2D-P4-T02",
@@ -429,21 +429,23 @@
         "artifact:A-P4-S007",
         "artifact:A-P4-S008",
         "artifact:A-P4-S009",
-        "artifact:A-P4-S010"
+        "artifact:A-P4-S010",
+        "artifact:A-P4-S011"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S001—S010十份独立故事档案已完成初档；S010完整覆盖胡员外故意择憨哥、圣姑揭示宿债、三年夫妻、骑虎乘凉、憨哥中箭及永儿离焦家赴郑州。"
+      "latest_progress": "S001—S011十一份独立故事档案已完成初档；S011完整覆盖永儿跳井、卜吉被捕下井、圣姑交鼎、知州枉判灭口、张鸾救援及卜吉杀知州。"
     },
     {
       "task_anchor": "N2D-P4-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S010",
-        "01-original-research/archive/p1-supporting-records/第二十一至二十三回永儿婚事与游仙枕故事链核对.md",
-        "01-original-research/archive/p1-supporting-records/第二十三至二十五回游仙枕与永儿赴郑州故事链核对.md"
+        "artifact:A-P4-S011",
+        "01-original-research/archive/p1-supporting-records/第二十五回WUGUO与CText及二卷本故事链对读记录-2026-12-02.md",
+        "01-original-research/archive/p1-supporting-records/第二十六回WUGUO与CText及NA11015故事链对读记录-2026-12-02.md",
+        "01-original-research/archive/p1-supporting-records/第二十六至二十八回卜吉脱难与莫坡寺入妖窟故事链核对.md"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S010交叉核对P1《第二十一至二十三回永儿婚事与游仙枕故事链核对》《第二十三至二十五回游仙枕与永儿赴郑州故事链核对》及WUGUO第二十二至二十四回；确认第二十一回被砍断的是笤帚、憨哥前世贾清风、永儿主动离焦家及游仙枕/S011边界。"
+      "latest_progress": "S011交叉核对P1《第二十五回WUGUO与CText及二卷本故事链对读记录》《第二十六回WUGUO与CText及NA11015故事链对读记录》《第二十六至二十八回卜吉脱难与莫坡寺入妖窟故事链核对》；确认当前WUGUO 0.1.3第二十五回已包含圣姑、永儿接见卜吉及幕后交鼎，不再误报缺段。"
     },
     {
       "task_anchor": "N2D-P4-T04",
@@ -456,12 +458,11 @@
       "task_anchor": "N2D-P4-T05",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S009",
-        "artifact:A-P4-S010",
+        "artifact:A-P4-S011",
         "artifact:A-P4-EXECUTION-LOG"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "故事索引已同步S001—S010为ready_for_review；新增S010档案产物登记，并同步修正S009第二十一回替身事实。"
+      "latest_progress": "故事索引已同步S001—S011为ready_for_review；新增S011档案产物登记及P4执行记录。"
     }
   ],
   "updated_at": "2026-12-03"
