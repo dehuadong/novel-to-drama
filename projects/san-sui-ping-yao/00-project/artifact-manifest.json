@@ -4572,9 +4572,15 @@
       "version": "0.1.0",
       "status": "ready_for_review",
       "source_refs": [
-        "P1:第一至三回白猿盗书与狐妖入世故事链核对",
-        "P1:第三十五至四十回三遂平妖与天书因果收束故事链核对",
-        "P1:全书四十回故事链总复核"
+        "projects/san-sui-ping-yao/01-original-research/archive/p1-supporting-records/第一至三回白猿盗书与狐妖入世故事链核对.md",
+        "projects/san-sui-ping-yao/01-original-research/archive/p1-supporting-records/第三十五至四十回三遂平妖与天书因果收束故事链核对.md",
+        "projects/san-sui-ping-yao/01-original-research/archive/p1-supporting-records/全书四十回故事链总复核.md",
+        "projects/san-sui-ping-yao/01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第一回.txt",
+        "projects/san-sui-ping-yao/01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第二回.txt",
+        "projects/san-sui-ping-yao/01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三十七回.txt",
+        "projects/san-sui-ping-yao/01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三十八回.txt",
+        "projects/san-sui-ping-yao/01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三十九回.txt",
+        "projects/san-sui-ping-yao/01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第四十回.txt"
       ],
       "depends_on": [
         {
