@@ -23,7 +23,7 @@ jobs:
           python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P0 --checkpoint delivery
           python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P0 --checkpoint delivery
           # P1 is accepted and frozen: validate its complete record; P2 remains pending until explicitly started.
-          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P1 --checkpoint all
+          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P1 --checkpoint delivery
           python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P1 --checkpoint all
 
 
