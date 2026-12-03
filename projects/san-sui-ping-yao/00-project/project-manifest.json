@@ -64,8 +64,8 @@
         "checkpoint": "delivery",
         "result": "passed",
         "checked_at": "2026-12-03",
-        "run_id": 47062697384,
-        "evidence": "GitHub Actions Run 47062697384 success；P2 project delivery及P2 artifact delivery通过；37项单元测试、20项技能检查、P0/P1/P2全部自动检查均0 errors/0 warnings。P2 entry checkpoint已于阶段启动时Run 47062083915通过（27 checks）。"
+        "run_id": 47065704866,
+        "evidence": "GitHub Actions Run 47065704866 success；37项单元测试通过、20项技能检查通过；P0/P1/P2项目和产物检查通过；P2内容审查报告已登记，八项P2研究/执行/审查产物全部通过校验。"
       }
     },
     "P3": {
