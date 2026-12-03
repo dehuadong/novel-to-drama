@@ -1,11 +1,12 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 00-project/workflow-state.md | status: accepted -->
+<!-- N2D-PHASE: N2D-P2 | artifact: 00-project/workflow-state.md | status: in_progress -->
 
 ## 当前基线（2026-12-03）
 
 - 作品：《新平妖传》四十回本（冯梦龙增补改订系统）。
-- 当前阶段：N2D-P1 原文整理与工作定本；专项技能：original-work-research；入口：N2D-ENTRY-P1。
+- 当前阶段：N2D-P2 原著整体研究；专项技能：`original-work-research`；入口：`N2D-ENTRY-P2`。
+- P2唯一正文输入：`01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`，edition_id `SAN-SUI-PING-YAO-40-WUGUO-EDITED`，版本 **0.1.3**，2026-12-03用户验收并冻结。
 - 当前正文工作底稿：`01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`，版本 **0.1.3**，edition_id `SAN-SUI-PING-YAO-40-WUGUO-EDITED`。
 - WUGUO（SRC-045）是本项目现有正文工作底稿。用户从未撤销WUGUO主工作文本规则；不得再把它标记为历史稿或仅供参考。
 - CText（SRC-056）、NA11015（SRC-052）及其他已取得数字文本，按具体问题参校；不要求任何来源先被证明为绝对权威，也不要求穷尽版本。
@@ -18,7 +19,7 @@
 |---|---|---|
 | N2D-P0 | accepted | 作品及范围已明确 |
 | N2D-P1 | accepted | 用户已验收WUGUO 0.1.3；正式定本冻结且全量自动核验通过 |
-| N2D-P2 | pending | P1已验收并冻结；等待按既定阶段流程启动P2 |
+| N2D-P2 | in_progress | 2026-12-03用户指令启动；独立PR开展原著整体研究，唯一正文基线为WUGUO 0.1.3 |
 | N2D-P3—P6 | pending | 按既定阶段顺序等待前序阶段 |
 
 ## P1任务状态
@@ -73,3 +74,14 @@ P1已于2026-12-03经用户确认转为 **accepted**，WUGUO 0.1.3正式冻结�
 ## 2026-12-03 P1用户验收与冻结
 
 用户明确确认接受WUGUO 0.1.3作为《三遂平妖传》四十回P1正式工作定本，并接受综合审查清单所列原著留白及处理边界。P1状态更新为`accepted`；冻结版本为`SAN-SUI-PING-YAO-40-WUGUO-EDITED` 0.1.3。正文不因冻结而额外改写。P2继续`pending`，按既定阶段顺序等待启动。
+
+
+## N2D-P2启动记录（2026-12-03）
+
+- 用户明确指令：进入P2，使用新PR。
+- 专项技能：`original-work-research`；入口锚点：`N2D-ENTRY-P2`；当前阶段锚点：`N2D-P2`。
+- 唯一正文输入：`01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`，edition_id=`SAN-SUI-PING-YAO-40-WUGUO-EDITED`，version=`0.1.3`，状态`accepted/frozen`。
+- P1正文冻结后不得直接修改；P2研究文档引用该定本，若发现原文疑点另行登记，不静默修订。
+- 旧P2草稿曾错误引用`SAN-SUI-PING-YAO-40-WORKING-EDITION` v1.0.0，并存在张鸾/卜吉后续去向、胡永儿与左黜终局等已被P1专项核实纠正的过时结论。本PR先校正研究基线与明显事实冲突，再继续逐回结构研究。
+- 当前任务：N2D-P2-T01 `in_progress`；T02—T04 `pending`。自动核验`not_run`，内容审查`not_started`；不把既有工作稿视为阶段验收成果。
+- 本PR范围仅限P2研究档案、阶段状态、任务与产物登记；不改动P1冻结正文，不提前执行P3故事单元拆分或P5影视改编开发。
