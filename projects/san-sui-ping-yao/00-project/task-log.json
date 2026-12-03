@@ -465,9 +465,18 @@
     {
       "task_anchor": "N2D-P4-T04",
       "status": "in_progress",
-      "evidence": [],
-      "updated_at": "2026-12-03",
-      "latest_progress": "二十一份档案均含故事价值判断和自检栏目；跨档案复核已发现并清理S007、S014、S016、S017中对张鸾、卜吉离开贝州后修道结局的过度确定表述，统一以S018证据边界为准。仍需继续核对人物身份、结局、法术规则及故事交界。"
+      "evidence": [
+        "artifact:A-P4-S014",
+        "artifact:A-P4-S015",
+        "artifact:A-P4-S016",
+        "artifact:A-P4-S017",
+        "artifact:A-P4-S018",
+        "P1冻结正文:第三十六回",
+        "P1冻结正文:第三十九回",
+        "P1冻结正文:第四十回"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "跨档案复核继续推进，已核对S014—S018关键人物结局与接口，发现并修正S016将张琪坠濠溺死误写为马遂、马遂结局重复矛盾；重新直接核对冻结正文第三十六回篇末，恢复张鸾、卜吉赴天台寻师及后世身份补叙，明确卜吉得仙仅为“疑其得仙矣”的推测。已同步修订S014、S016、S017、S018及故事索引；S015、S016、S017、S018的正文版本标注统一为WUGUO 0.1.3。仍需继续审查其余档案和全部跨档案人物/法器/边界关系。"
     },
     {
       "task_anchor": "N2D-P4-T05",
@@ -477,10 +486,16 @@
         "artifact:A-P4-EXECUTION-LOG",
         "artifact:A-P4-S021",
         "artifact:A-P4-S022",
-        "artifact:A-P4-S023"
+        "artifact:A-P4-S023",
+        "artifact:A-P4-S014",
+        "artifact:A-P4-S015",
+        "artifact:A-P4-S016",
+        "artifact:A-P4-S017",
+        "artifact:A-P4-S018",
+        "artifact:A-P3-STORY-INDEX"
       ],
-      "updated_at": "2026-12-03",
-      "latest_progress": "故事索引、artifact-manifest、task-log、P4执行记录及工作状态已同步至S021—S023；PR #20 push/PR自动核验Run 47138591526、47138603358均通过。P4内容审查、跨档案一致性复核及用户验收仍未完成。"
+      "updated_at": "2026-12-04",
+      "latest_progress": "已将S014—S018本轮实质纠错同步至故事索引；任务日志与P4执行记录待同步。PR #20仍需重新运行自动核验，P4内容审查及用户验收未完成。"
     }
   ],
   "updated_at": "2026-12-03"
