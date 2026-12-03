@@ -146,3 +146,6 @@ N2D-P2-T01—T04均已完成任务层工作，均提交阶段内内容审查；P
 - 内容审查：in_review，尚待用户验收；自动核验通过不等于P2内容已被用户接受。
 - 本PR另修复P2入口核验与P1来源登记豁免之间的规则冲突：用户批准免除独立来源登记后，P2 entry直接继承该豁免，不再要求已撤销的来源登记文件。
 - P1正文WUGUO 0.1.3未改；P3—P6保持pending。
+
+
+- 最新P2交付核验：GitHub Actions Run 47062697384 success；P2 project delivery与P2 artifact delivery通过。P2 entry在启动时Run 47062083915通过，后续阶段状态进入ready_for_review后不再重复运行entry checkpoint。
