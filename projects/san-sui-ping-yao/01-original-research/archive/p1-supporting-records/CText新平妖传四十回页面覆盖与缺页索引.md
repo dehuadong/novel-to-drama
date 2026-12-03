@@ -1,6 +1,6 @@
 # CText《新平妖传》四十回页面覆盖与缺页索引
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/CText新平妖传四十回页面覆盖与缺页索引.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/archive/p1-supporting-records/CText新平妖传四十回页面覆盖与缺页索引.md | status: in_progress -->
 
 ## 一、来源身份
 
