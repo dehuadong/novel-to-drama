@@ -407,7 +407,7 @@
     },
     {
       "task_anchor": "N2D-P4-T01",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
         "artifact:A-P3-STORY-BOUNDARY-MAP",
@@ -421,7 +421,7 @@
     },
     {
       "task_anchor": "N2D-P4-T02",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
         "artifact:A-P4-S001",
         "artifact:A-P4-S002",
@@ -450,7 +450,7 @@
     },
     {
       "task_anchor": "N2D-P4-T03",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
         "artifact:A-P4-S020",
         "01-original-research/archive/p1-supporting-records/第十一至十四回圣姑炼法与媚儿再现故事链核对.md",
@@ -464,7 +464,7 @@
     },
     {
       "task_anchor": "N2D-P4-T04",
-      "status": "pending",
+      "status": "in_progress",
       "evidence": [],
       "updated_at": "2026-12-03",
       "latest_progress": "待各故事档案完成后进行价值判断和自检。"
