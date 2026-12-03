@@ -365,14 +365,14 @@
     },
     {
       "task_anchor": "N2D-P2-T01",
-      "status": "pending",
+      "status": "in_progress",
       "evidence": [
         "artifact:A-P2-CHAPTER-INDEX",
         "artifact:A-P2-OVERALL-PLOT",
         "artifact:A-P2-EXECUTION-RECORD"
       ],
-      "updated_at": "2026-12-02",
-      "latest_progress": "暂停：P1正文质量验收完成前不启动P2；已有研究工作稿保留，不视为本阶段已验收成果。"
+      "updated_at": "2026-12-03",
+      "latest_progress": "2026-12-03启动P2。确认P1正式冻结基线为WUGUO 0.1.3；旧P2工作稿引用已撤销的SAN-SUI-PING-YAO-40-WORKING-EDITION v1.0.0，现已开始纠正路径与版本。先核对全书结构、继承四十回故事链复核成果，并检查旧整体情节梳理中的关键事实错误；本任务尚未完成全书结构研究与逐回定位。"
     },
     {
       "task_anchor": "N2D-P2-T02",
@@ -382,8 +382,8 @@
         "artifact:A-P2-RELATIONSHIPS",
         "artifact:A-P2-EXECUTION-RECORD"
       ],
-      "updated_at": "2026-12-02",
-      "latest_progress": "暂停：P1正文质量验收完成前不启动P2；已有研究工作稿保留，不视为本阶段已验收成果。"
+      "updated_at": "2026-12-03",
+      "latest_progress": "等待N2D-P2-T01结构基线校正后执行；继承P1已核定人物身份、关系和结局，不重复推翻，不以旧工作稿结论直接验收。"
     },
     {
       "task_anchor": "N2D-P2-T03",
@@ -392,8 +392,8 @@
         "artifact:A-P2-WORLDVIEW",
         "artifact:A-P2-EXECUTION-RECORD"
       ],
-      "updated_at": "2026-12-02",
-      "latest_progress": "暂停：P1正文质量验收完成前不启动P2；已有研究工作稿保留，不视为本阶段已验收成果。"
+      "updated_at": "2026-12-03",
+      "latest_progress": "等待N2D-P2-T01结构基线校正后执行；继承P1已核定人物身份、关系和结局，不重复推翻，不以旧工作稿结论直接验收。"
     },
     {
       "task_anchor": "N2D-P2-T04",
@@ -402,8 +402,8 @@
         "artifact:A-P2-LITERARY-FEATURES",
         "artifact:A-P2-EXECUTION-RECORD"
       ],
-      "updated_at": "2026-12-02",
-      "latest_progress": "暂停：P1正文质量验收完成前不启动P2；已有研究工作稿保留，不视为本阶段已验收成果。"
+      "updated_at": "2026-12-03",
+      "latest_progress": "等待N2D-P2-T01结构基线校正后执行；继承P1已核定人物身份、关系和结局，不重复推翻，不以旧工作稿结论直接验收。"
     }
   ],
   "updated_at": "2026-12-03"
