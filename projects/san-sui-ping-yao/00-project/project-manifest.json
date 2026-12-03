@@ -20,15 +20,16 @@
       "accepted_at": "2026-12-01"
     },
     "P1": {
-      "status": "in_progress",
-      "auto_validation_status": "not_run",
+      "status": "accepted",
+      "auto_validation_status": "passed",
       "content_review_status": "accepted",
       "review_conclusion": "用户于2026-12-03明确确认接受WUGUO 0.1.3作为《三遂平妖传》四十回P1正式工作定本，并接受《P1全书综合审查与验收问题清单》所列原著留白及处理边界。正文冻结为0.1.3；原著未决项按原文保留，不擅自补写。",
       "last_validation": {
-        "checkpoint": "acceptance_and_freeze",
-        "result": "pending",
+        "checkpoint": "delivery",
+        "result": "passed",
         "checked_at": "2026-12-03",
-        "evidence": "用户已验收并冻结WUGUO 0.1.3；当前先执行全量项目/产物自动核验，核验通过后登记P1 accepted。"
+        "run_id": 47055599102,
+        "evidence": "GitHub Actions Run 47055599102 success；P1全量项目与产物交付核验通过。用户验收、正式定本冻结、研究基线批准豁免均有记录。"
       },
       "reviewer": "user",
       "accepted_at": "2026-12-03",
