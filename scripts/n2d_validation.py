@@ -260,9 +260,13 @@ class Validator:
                                "P1", "edited_text_bundle", anchor="N2D-P1-T07")
                     source_registers = [a for a in self.artifacts.get("artifacts", []) if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "source_register" and a.get("status") == "accepted"]
                     original_bundles = [a for a in self.artifacts.get("artifacts", []) if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") in {"original_text_bundle", "primary_working_text_bundle"} and a.get("status") == "accepted"]
-                    baseline_artifacts_ok = len(source_registers) == 1 and len(original_bundles) == 1
+                    register_waiver = baseline.get("source_register_waiver", {}) if isinstance(baseline, dict) else {}
+                    waiver_ok = (register_waiver.get("status") == "waived" and bool(register_waiver.get("waiver_reason"))
+                                 and bool(register_waiver.get("waiver_approved_by")) and bool(register_waiver.get("waived_at")))
+                    register_ok = len(source_registers) == 1 or (len(source_registers) == 0 and waiver_ok)
+                    baseline_artifacts_ok = register_ok and len(original_bundles) == 1
                     self.check("P1.ACCEPTED.RESEARCH_BASELINE_ARTIFACTS", "passed" if baseline_artifacts_ok else "failed",
-                               "来源登记与来源转录文本包均已accepted" if baseline_artifacts_ok else "P1 accepted必须有且仅有一个accepted source_register和一个accepted来源转录文本包",
+                               "来源登记已验收或有完整批准豁免，且来源转录文本包唯一accepted" if baseline_artifacts_ok else "P1 research_baseline须有唯一accepted来源转录包；来源登记须唯一accepted，或具备批准人、理由和日期的明确豁免",
                                "P1", "source_register/original_text_bundle", anchor="N2D-P1-T05")
             if state == "blocked":
                 fields = ("blocked_reason", "required_input", "responsible_anchor", "resumable_work")
