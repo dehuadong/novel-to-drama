@@ -411,10 +411,10 @@
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
         "artifact:A-P3-STORY-BOUNDARY-MAP",
-        "artifact:A-P4-S018"
+        "artifact:A-P4-S020"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "已完成S001—S011、S013—S018边界核对；S018确认张鸾、卜吉在第三十六回主动离贝州，第四十回李鱼羹说明因王则不仁而去。P3所称篇末修道补叙未在当前WUGUO 0.1.3定位，档案暂不补写。"
+      "latest_progress": "已完成S001—S011、S013—S018、S020边界核对；S020覆盖第6—14回圣姑建立杨家落脚点、接见蛋子、召回左黜、东庄三年修炼及圣姑堂余波；与S006共享事件但焦点不同。"
     },
     {
       "task_anchor": "N2D-P4-T02",
@@ -436,21 +436,22 @@
         "artifact:A-P4-S015",
         "artifact:A-P4-S016",
         "artifact:A-P4-S017",
-        "artifact:A-P4-S018"
+        "artifact:A-P4-S018",
+        "artifact:A-P4-S020"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S001—S011、S013—S018共十七份独立故事档案已完成初档；S018保留张鸾、卜吉主动退出及第四十回后文确认，不把二人写成战后被捕或逃亡。"
+      "latest_progress": "S001—S011、S013—S018、S020共十八份独立故事档案已完成初档；S020完整覆盖天后梦示、杨家落脚、辨识秘本、资源筹措、召回左黜、东庄修炼、漏摹警戒及圣姑堂余波。"
     },
     {
       "task_anchor": "N2D-P4-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S018",
-        "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三十六回.txt",
-        "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第四十回.txt"
+        "artifact:A-P4-S020",
+        "01-original-research/archive/p1-supporting-records/第十一至十四回圣姑炼法与媚儿再现故事链核对.md",
+        "01-original-research/archive/p1-supporting-records/第四至八回老狐入世与蛋子和尚出世故事链核对.md"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S018直接对照P1冻结WUGUO 0.1.0第三十六、四十回及P3边界图；发现P3“篇末修道补叙”在当前第四十回正文未见具体文字，已作为证据差异登记，不臆造二人修道地点、师承和寿数。"
+      "latest_progress": "S020交叉核对P1《第十一至十四回圣姑炼法与媚儿再现故事链核对》《第四至八回老狐入世与蛋子和尚出世故事链核对》；明确西园闭关承诺一年有余后出关与东庄实际修炼三年不同，二百两私房银原封归还、千金余额未明，普贤佛院为筹资掩护而非实际建设。"
     },
     {
       "task_anchor": "N2D-P4-T04",
@@ -463,11 +464,11 @@
       "task_anchor": "N2D-P4-T05",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S018",
+        "artifact:A-P4-S020",
         "artifact:A-P4-EXECUTION-LOG"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "故事索引已同步S001—S011、S013—S018为ready_for_review；S018备注P3后世修道补叙待原文定位，未补造内容。"
+      "latest_progress": "故事索引已同步S001—S011、S013—S018、S020为ready_for_review；S020与S006共享事件但分列焦点，登记S020档案产物。"
     }
   ],
   "updated_at": "2026-12-03"
