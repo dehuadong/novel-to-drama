@@ -411,10 +411,10 @@
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
         "artifact:A-P3-STORY-BOUNDARY-MAP",
-        "artifact:A-P4-S016"
+        "artifact:A-P4-S017"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "已完成S001—S011、S013—S016边界核对；S016覆盖第三十四至四十回官军反攻、破法与贝州城破，S014止于政权扩张暴政，S015、S017、S018分别承接人物、天庭与退出支线。"
+      "latest_progress": "已完成S001—S011、S013—S017边界核对；S017覆盖第三十七至四十回天庭追责、白猿赎罪、玄女授法、蛋子证果、圣姑终局处分及白云洞封闭；S024作为内部嵌套单元。"
     },
     {
       "task_anchor": "N2D-P4-T02",
@@ -434,21 +434,21 @@
         "artifact:A-P4-S013",
         "artifact:A-P4-S014",
         "artifact:A-P4-S015",
-        "artifact:A-P4-S016"
+        "artifact:A-P4-S016",
+        "artifact:A-P4-S017"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S001—S011、S013—S016共十五份独立故事档案已完成初档；S016还原官军三路部署、秽物破法、旧部出战、张鸾卜吉退出、天庭助战、马遂潜入、李鱼羹情报、李遂地道及城破。"
+      "latest_progress": "S001—S011、S013—S017共十六份独立故事档案已完成初档；S017完整还原天书泄漏责任、白猿神指点、蛋子和尚求法、玄女授法、圣姑被擒及三人终局处分。"
     },
     {
       "task_anchor": "N2D-P4-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S016",
-        "01-original-research/archive/p1-supporting-records/第三十四至三十六回关键情节与版本参校.md",
+        "artifact:A-P4-S017",
         "01-original-research/archive/p1-supporting-records/第三十五至四十回三遂平妖与天书因果收束故事链核对.md"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S016交叉核对P1《第三十四至三十六回关键情节与版本参校》《第三十五至四十回三遂平妖与天书因果收束故事链核对》及WUGUO第三十四至四十回；区分张琪、吴旺、任迁、马遂、李鱼羹等人物行动及结局，明确假诸葛遂智实为蛋子和尚。"
+      "latest_progress": "S017交叉核对P1《第三十五至四十回三遂平妖与天书因果收束故事链核对》及WUGUO第三十七至四十回；确认白猿神无私授之罪但守洞失察、蛋子和尚假托诸葛遂智、玄女授破邪法、圣姑暂发天狱后改罚及白云洞封闭。"
     },
     {
       "task_anchor": "N2D-P4-T04",
@@ -461,11 +461,11 @@
       "task_anchor": "N2D-P4-T05",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S016",
+        "artifact:A-P4-S017",
         "artifact:A-P4-EXECUTION-LOG"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "故事索引已同步S001—S011、S013—S016为ready_for_review；新增S016档案产物登记及P4执行记录。"
+      "latest_progress": "故事索引已同步S001—S011、S013—S017为ready_for_review；S024作为S017嵌套单元说明，未建立同级档案。"
     }
   ],
   "updated_at": "2026-12-03"
