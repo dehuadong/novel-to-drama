@@ -1,6 +1,6 @@
 # U013嘉会堂原叶与CADAL、WUGUO逐句对齐表
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/U013嘉会堂原叶与CADAL、WUGUO逐句对齐表.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/archive/p1-supporting-records/U013嘉会堂原叶与CADAL、WUGUO逐句对齐表.md | status: in_progress -->
 
 版本：0.2.0（第6页“本處”“掛搭”原叶初读）
 
