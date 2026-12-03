@@ -1,6 +1,6 @@
 # 《三遂平妖传》P1派生组装稿（非当前工作底稿）
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/edition-build/README.md | status: superseded -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/archive/p1-supporting-records/edition-build/README.md | status: superseded -->
 
 本目录保存此前错误启动的v0.2.0派生组装稿。它混合NA11015若干回次与WUGUO其余回次，未经过完整内容校订，质量不作为当前正文依据。用户从未撤销WUGUO主工作文本规则；本目录不得替代`authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`，也不得覆盖其正文或既有校对成果。
 
