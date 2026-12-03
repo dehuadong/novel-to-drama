@@ -411,10 +411,10 @@
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
         "artifact:A-P3-STORY-BOUNDARY-MAP",
-        "artifact:A-P4-S013"
+        "artifact:A-P4-S014"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "已完成S001—S011及S013边界核对；S012仍为司法背景框架不建档，S013仅承载第二十九至三十回弹子和尚具体行动。"
+      "latest_progress": "已完成S001—S011、S013—S014边界核对；S014核心为第31—35回起事、扩张及暴政；第36回反攻准备归S016/S018，赵无瑕个人故事归S015。"
     },
     {
       "task_anchor": "N2D-P4-T02",
@@ -431,22 +431,23 @@
         "artifact:A-P4-S009",
         "artifact:A-P4-S010",
         "artifact:A-P4-S011",
-        "artifact:A-P4-S013"
+        "artifact:A-P4-S013",
+        "artifact:A-P4-S014"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S001—S011、S013共十二份独立故事档案已完成初档；S013覆盖弹丸化形、募缘三千贯、杜七圣续头斗法、孩童复生、官府追捕、李二首告及遭报。"
+      "latest_progress": "S001—S011、S013—S014共十三份独立故事档案已完成初档；S014覆盖永儿引王则、散钱米、兵变夺州、三路法术退敌、扩张称王及暴政异化。"
     },
     {
       "task_anchor": "N2D-P4-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S013",
-        "01-original-research/archive/p1-supporting-records/第二十九至三十回弹子和尚募缘与李二遭报故事链核对.md",
-        "01-original-research/archive/p1-supporting-records/第二十九回WUGUO与CText、东里书斋及国学梦故事链对读记录-2026-12-02.md",
-        "01-original-research/archive/p1-supporting-records/第三十回WUGUO与CText、东里书斋及国学梦故事链对读记录-2026-12-02.md"
+        "artifact:A-P4-S014",
+        "01-original-research/archive/p1-supporting-records/第三十一至三十二回王则起事与永儿再结姻缘故事链核对.md",
+        "01-original-research/archive/p1-supporting-records/第三十一至三十四回王则起事与贝州战事故事链核对.md",
+        "01-original-research/archive/p1-supporting-records/第三十四至三十六回关键情节与版本参校.md"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S013交叉核对P1《第二十九至三十回弹子和尚募缘与李二遭报故事链核对》《第二十九回WUGUO与CText、东里书斋及国学梦故事链对读记录》《第三十回WUGUO与CText、东里书斋及国学梦故事链对读记录》及WUGUO冻结正文；明确孩童复生、李二暂留使臣房、和尚化扫帚脱枷、跳汴河假死及幡竿报复完整链。"
+      "latest_progress": "S014交叉核对P1《第三十一至三十二回王则起事与永儿再结姻缘故事链核对》《第三十一至三十四回王则起事与贝州战事故事链核对》《第三十四至三十六回关键情节与版本参校》；保留永儿统兵、弹子和尚只资助不杀官、两组前世关系并存及赵无瑕支线边界。"
     },
     {
       "task_anchor": "N2D-P4-T04",
@@ -459,11 +460,11 @@
       "task_anchor": "N2D-P4-T05",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S013",
+        "artifact:A-P4-S014",
         "artifact:A-P4-EXECUTION-LOG"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "故事索引已同步S001—S011、S013为ready_for_review；S012继续保留not_selected司法框架，新增S013档案产物登记及P4执行记录。"
+      "latest_progress": "故事索引已同步S001—S011、S013—S014为ready_for_review；S012继续not_selected司法框架，新增S014档案产物登记及P4执行记录。"
     }
   ],
   "updated_at": "2026-12-03"
