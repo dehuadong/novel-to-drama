@@ -4563,6 +4563,34 @@
         }
       ],
       "updated_at": "2026-12-03"
+    },
+    {
+      "artifact_id": "A-P4-S002",
+      "artifact_type": "independent_story_dossier",
+      "phase_anchor": "N2D-P4",
+      "path": "02-story-dossiers/S002-袁公盗册、刻壁与白猿守洞.md",
+      "version": "0.1.0",
+      "status": "ready_for_review",
+      "source_refs": [
+        "P1:第一至三回白猿盗书与狐妖入世故事链核对",
+        "P1:第三十五至四十回三遂平妖与天书因果收束故事链核对",
+        "P1:全书四十回故事链总复核"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P3-STORY-INDEX",
+          "version": "0.7.1"
+        },
+        {
+          "artifact_id": "A-P3-STORY-BOUNDARY-MAP",
+          "version": "0.7.1"
+        }
+      ],
+      "updated_at": "2026-12-03"
     }
   ],
   "updated_at": "2026-12-03"
