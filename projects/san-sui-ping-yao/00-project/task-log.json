@@ -411,10 +411,10 @@
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
         "artifact:A-P3-STORY-BOUNDARY-MAP",
-        "artifact:A-P4-S004"
+        "artifact:A-P4-S005"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "已完成S001—S004建档边界与正文版本核对；S004核心范围为第五至六回，第十二至十三回只作后续回收，媚儿失踪线归入S008。"
+      "latest_progress": "已完成S001—S005边界及正文版本核对；S005核心范围为第七、八回，第三十七回优婆女产蛋奏报作为补充出身叙述并列保留；第八回末白云洞候端午转入S006。"
     },
     {
       "task_anchor": "N2D-P4-T02",
@@ -423,20 +423,21 @@
         "artifact:A-P4-S001",
         "artifact:A-P4-S002",
         "artifact:A-P4-S003",
-        "artifact:A-P4-S004"
+        "artifact:A-P4-S004",
+        "artifact:A-P4-S005"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S001—S004四份独立故事档案已完成初档；S004还原左瘸儿复仇、母子求道、剑门留师、贾清风欲念、媚儿反制及母子分途。"
+      "latest_progress": "S001—S005五份独立故事档案已完成初档；S005覆盖异蛋、孵化、埋而复生、求签收养、成长、养父去世、受排挤及离寺求法。"
     },
     {
       "task_anchor": "N2D-P4-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S004",
+        "artifact:A-P4-S005",
         "01-original-research/archive/p1-supporting-records/第四至八回老狐入世与蛋子和尚出世故事链核对.md"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S004关键情节定位第五、六回，并对照P1《第四至八回老狐入世与蛋子和尚出世故事链核对》及其第十二、十三回补核；确认左黜被接走、贾清风转生憨哥为后续回收，不扩展核心边界。"
+      "latest_progress": "S005关键情节定位第七、八回及第三十七回补充奏报，并参照P1《第四至八回老狐入世与蛋子和尚出世故事链核对》；并列保留两处出身叙述，不把后文追述替换开篇故事。"
     },
     {
       "task_anchor": "N2D-P4-T04",
@@ -449,11 +450,11 @@
       "task_anchor": "N2D-P4-T05",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S004",
+        "artifact:A-P4-S005",
         "artifact:A-P4-EXECUTION-LOG"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "故事索引已同步S001—S004为ready_for_review；新增S004档案产物登记及P4执行记录。"
+      "latest_progress": "故事索引已同步S001—S005为ready_for_review；新增S005档案产物登记及P4执行记录。"
     }
   ],
   "updated_at": "2026-12-03"
