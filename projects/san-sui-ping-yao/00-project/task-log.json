@@ -495,7 +495,7 @@
         "artifact:A-P3-STORY-INDEX"
       ],
       "updated_at": "2026-12-04",
-      "latest_progress": "S014—S018、S021—S023及本轮S009、S016、S018纠错已同步P4执行记录；S009故事档案和故事索引统一为第二十二回查明被砍断者是笤帚、永儿本人未死。artifact-manifest已核对，21份同级档案均登记。最新提交后需确认PR自动核验；P4内容审查和用户验收仍未完成。"
+      "latest_progress": "S009档案与故事索引已统一为笤帚形体结局；S016/S018残留旧“待核”表述已清理。artifact-manifest确认登记二十一份同级故事档案。最新PR核验Run 47220367605及push Run 47220360965均success；此前Run 47220353646亦success。T05最终登记核验尚待全体跨档案内容审查完成后收束；P4用户验收仍未完成。"
     }
   ],
   "updated_at": "2026-12-04"
