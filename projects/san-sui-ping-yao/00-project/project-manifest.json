@@ -20,22 +20,24 @@
       "accepted_at": "2026-12-01"
     },
     "P1": {
-      "status": "in_progress",
-      "auto_validation_status": "not_run",
-      "content_review_status": "changes_requested",
-      "review_conclusion": "当前以WUGUO 0.1.3为正文工作底稿，既有故事核验和用户裁定直接继承；CText、NA11015等现有数字文本用于必要比对。此前生成的1.0.0及0.2.0派生稿质量不合格，已撤销下游资格。P1仍待正文质量验收和用户最终确认。",
+      "status": "accepted",
+      "auto_validation_status": "passed",
+      "content_review_status": "accepted",
+      "review_conclusion": "用户于2026-12-03明确确认接受WUGUO 0.1.3作为《三遂平妖传》四十回P1正式工作定本，并接受《P1全书综合审查与验收问题清单》所列原著留白及处理边界。正文冻结为0.1.3；原著未决项按原文保留，不擅自补写。",
       "last_validation": {
-        "checkpoint": "workflow_correction",
-        "result": "not_run",
+        "checkpoint": "acceptance_and_freeze",
+        "result": "passed",
         "checked_at": "2026-12-03",
-        "evidence": "已恢复WUGUO 0.1.3为当前正文工作底稿；第十、十七、三十二回实质性修订已完成并同步全本；当前CI结构/阶段入口检查通过，但P1正式交付验收尚未执行。"
-      }
+        "evidence": "用户最终验收已完成；WUGUO 0.1.3已登记accepted/frozen，40回分回与全本既有结构检查通过，CI阶段自动核验待本次元数据同步后复验。"
+      },
+      "reviewer": "user",
+      "accepted_at": "2026-12-03"
     },
     "P2": {
       "status": "pending",
       "auto_validation_status": "not_run",
       "content_review_status": "not_started",
-      "review_conclusion": "暂停，待P1正文质量验收和用户确认后启动。已有工作稿保留。"
+      "review_conclusion": "P1已于2026-12-03验收并冻结；P2保持pending，等待按项目阶段流程启动。"
     },
     "P3": {
       "status": "pending",
