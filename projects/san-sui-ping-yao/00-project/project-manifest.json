@@ -55,10 +55,18 @@
       }
     },
     "P2": {
-      "status": "pending",
-      "auto_validation_status": "not_run",
-      "content_review_status": "not_started",
-      "review_conclusion": "P1已于2026-12-03验收并冻结；P2保持pending，等待按项目阶段流程启动。"
+      "status": "ready_for_review",
+      "auto_validation_status": "passed",
+      "content_review_status": "in_review",
+      "review_conclusion": "P2-T01—T04均已完成；六份核心研究文件已完成一轮实质性内容审查。审查发现的蛋子和尚出身叙述差异、多目神/千里眼身份合并、左黜变化过程、玄女取镜时间点、袁公与《如意册》关系及文档状态表述等问题均已修正或明确保留为原著未决。P2内容审查报告A-P2-CONTENT-REVIEW已登记，审查结论为通过本轮内容审查，提交用户最终审阅；不代表用户已验收P2。P1 WUGUO 0.1.3保持冻结，P3—P6 pending。",
+      "updated_at": "2026-12-03",
+      "last_validation": {
+        "checkpoint": "delivery",
+        "result": "passed",
+        "checked_at": "2026-12-03",
+        "run_id": 47065704866,
+        "evidence": "GitHub Actions Run 47065704866 success；37项单元测试通过、20项技能检查通过；P0/P1/P2项目和产物检查通过；P2内容审查报告已登记，八项P2研究/执行/审查产物全部通过校验。"
+      }
     },
     "P3": {
       "status": "pending",

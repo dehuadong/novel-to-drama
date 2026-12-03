@@ -22,9 +22,12 @@ jobs:
         run: |
           python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P0 --checkpoint delivery
           python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P0 --checkpoint delivery
-          # P1 is accepted and frozen: validate its complete record; P2 remains pending until explicitly started.
+          # P1 is accepted and frozen: validate its complete record.
           python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P1 --checkpoint delivery
           python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P1 --checkpoint delivery
+          # P2 entry was checked when the phase was in_progress; keep delivery checks active once it is ready_for_review.
+          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P2 --checkpoint delivery
+          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P2 --checkpoint delivery
 
 
       - name: Upload project validation reports

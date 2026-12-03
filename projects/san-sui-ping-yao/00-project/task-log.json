@@ -365,45 +365,45 @@
     },
     {
       "task_anchor": "N2D-P2-T01",
-      "status": "pending",
+      "status": "completed",
       "evidence": [
         "artifact:A-P2-CHAPTER-INDEX",
         "artifact:A-P2-OVERALL-PLOT",
         "artifact:A-P2-EXECUTION-RECORD"
       ],
-      "updated_at": "2026-12-02",
-      "latest_progress": "暂停：P1正文质量验收完成前不启动P2；已有研究工作稿保留，不视为本阶段已验收成果。"
+      "updated_at": "2026-12-03",
+      "latest_progress": "已完成第一至四十回整体结构整合：以七段目录分区与八阶段叙事动力结构双层定位，明确秘法因果、狐妖转世与人物网络、贝州政治军事线三层嵌套；梳理主支线汇流、关键转折、六条主要因果链及人间/天庭双重结局。结论继承P1四十回故事链总复核4.6及专项核对，不将回次等同故事单元，不重复校勘。原著留白、未决关系和本轮未逐字复读范围均明确列出。T01提交阶段内内容审查；P2-T02—T04继续pending。"
     },
     {
       "task_anchor": "N2D-P2-T02",
-      "status": "pending",
+      "status": "completed",
       "evidence": [
         "artifact:A-P2-CHARACTER-DOSSIERS",
         "artifact:A-P2-RELATIONSHIPS",
         "artifact:A-P2-EXECUTION-RECORD"
       ],
-      "updated_at": "2026-12-02",
-      "latest_progress": "暂停：P1正文质量验收完成前不启动P2；已有研究工作稿保留，不视为本阶段已验收成果。"
+      "updated_at": "2026-12-03",
+      "latest_progress": "已完成主要人物身份、别名、动机、关键行动、关系变化及结局整理；新增天庭秘法责任链、狐妖家族与转世、张鸾卜吉与王则集团、官军及忠烈人物四组人物档案，并补足动态关系与阵营分化。继承P1人物矩阵3.7及专项核对，不将推断冒充明文，区分张琪/任迁/吴旺、马遂/李鱼羹/李遂、胡永儿/左黜等不同结局。憨哥及乜道、小鬎鬁留白保留。T02提交阶段内内容审查；T03—T04 pending。"
     },
     {
       "task_anchor": "N2D-P2-T03",
-      "status": "pending",
+      "status": "completed",
       "evidence": [
         "artifact:A-P2-WORLDVIEW",
         "artifact:A-P2-EXECUTION-RECORD"
       ],
-      "updated_at": "2026-12-02",
-      "latest_progress": "暂停：P1正文质量验收完成前不启动P2；已有研究工作稿保留，不视为本阶段已验收成果。"
+      "updated_at": "2026-12-03",
+      "latest_progress": "已完成天庭秩序、秘册与法术谱系、法术获取/传授/使用、破法机制、关键法器流转、空间系统及奇幻规则边界整理。明确区分《如意册》、洞壁刻文、七十二地煞摹本、七十六字戒条、玄女另授天罡破邪正法及宋真宗朝政治性伪天书；补足白玉炉/雾幕、金鼎、紫金山纸虎、水火葫芦、乌龙斩将神刀等状态。T03提交阶段内内容审查；T04 pending。"
     },
     {
       "task_anchor": "N2D-P2-T04",
-      "status": "pending",
+      "status": "completed",
       "evidence": [
         "artifact:A-P2-LITERARY-FEATURES",
         "artifact:A-P2-EXECUTION-RECORD"
       ],
-      "updated_at": "2026-12-02",
-      "latest_progress": "暂停：P1正文质量验收完成前不启动P2；已有研究工作稿保留，不视为本阶段已验收成果。"
+      "updated_at": "2026-12-03",
+      "latest_progress": "已完成叙事组织、叙述方式、人物塑造、冲突类型、文化语境、文学优势、结构局限及文本问题分层分析；明确传统章回说书人口吻、诗词/叙述者介入、多线汇流、转世与身份回收、法术与政治行动结合等特色；对前中段主角中心不稳、转场简略、人物留白、关系张力、纪年与账目疑点、终局过程简略作客观说明。未提出影视改编提案，P2观察与P3/P5边界明确。T04提交阶段内内容审查。"
     }
   ],
   "updated_at": "2026-12-03"

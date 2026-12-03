@@ -313,7 +313,10 @@ class ProjectValidationTests(unittest.TestCase):
                 "task_log": "00-project/task-log.json", "created_at": "2026-12-01", "updated_at": "2026-12-01",
                 "phases": {
                     "P1": {"status": "accepted", "auto_validation_status": "passed", "content_review_status": "accepted",
-                           "review_conclusion": "正文包已验收", "reviewer": "author", "accepted_at": "2026-12-01"},
+                           "review_conclusion": "正文包已验收", "reviewer": "author", "accepted_at": "2026-12-01",
+                           "acceptance_gates": {"research_baseline": {"source_register_waiver": {
+                               "status": "waived", "waiver_reason": "用户明确不制作独立来源登记",
+                               "waiver_approved_by": "user", "waived_at": "2026-12-01"}}}},
                     "P2": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"}
                 }
             }), encoding="utf-8")
@@ -325,6 +328,7 @@ class ProjectValidationTests(unittest.TestCase):
             (root / "00-project/task-log.json").write_text(json.dumps({"tasks": []}), encoding="utf-8")
             (root / "source-register.md").write_text("sources", encoding="utf-8")
             report = Validator(root, "P2", "project", "entry").run()
+            self.assertTrue(any(x.check_id == "P2.INPUT.P1.source_register" and x.status == "passed" for x in report.checks))
             self.assertTrue(any(x.check_id == "P2.INPUT.P1.edited_text_bundle" and x.status == "failed" for x in report.checks))
 
 
