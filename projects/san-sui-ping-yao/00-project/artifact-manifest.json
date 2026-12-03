@@ -4438,7 +4438,7 @@
       "phase_anchor": "N2D-P3",
       "path": "02-story-dossiers/故事索引.md",
       "version": "0.7.1",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4466,7 +4466,7 @@
       "phase_anchor": "N2D-P3",
       "path": "02-story-dossiers/故事边界与关联图.md",
       "version": "0.7.1",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4494,7 +4494,7 @@
       "phase_anchor": "N2D-P3",
       "path": "02-story-dossiers/P3阶段执行记录.md",
       "version": "0.7.1",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
