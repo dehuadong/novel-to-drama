@@ -143,8 +143,9 @@ class Validator:
         index_text = index_path.read_text(encoding="utf-8", errors="replace")
         unindexed = [p.relative_to(self.root).as_posix() for p in txt_files if p.relative_to(self.root).as_posix() not in index_text]
         self.check("P1.ORIGINAL_TEXT_FILES.INDEXED", "passed" if not unindexed else "failed", "所有 TXT（含派生文本）均列入 README 索引" if not unindexed else f"README 未列出 TXT：{', '.join(unindexed)}", "P1", bundle.get("path"), bundle.get("path"), "N2D-P1-T05")
-        chapter_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") in {"original_text_chapter", "working_text_chapter"} and a.get("status") != "superseded"]
-        derivative_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "text_derivative" and a.get("status") != "superseded"]
+        text_root_rel = text_root.relative_to(self.root).as_posix().rstrip("/") + "/"
+        chapter_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") in {"original_text_chapter", "working_text_chapter"} and a.get("status") != "superseded" and isinstance(a.get("path"), str) and a.get("path").startswith(text_root_rel)]
+        derivative_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "text_derivative" and a.get("status") != "superseded" and isinstance(a.get("path"), str) and a.get("path").startswith(text_root_rel)]
         chapter_paths = {a.get("path") for a in chapter_entries if isinstance(a.get("path"), str)}
         derivative_paths = {a.get("path") for a in derivative_entries if isinstance(a.get("path"), str)}
         actual = {p.relative_to(self.root).as_posix() for p in txt_files}
