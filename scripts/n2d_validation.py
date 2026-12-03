@@ -143,8 +143,8 @@ class Validator:
         index_text = index_path.read_text(encoding="utf-8", errors="replace")
         unindexed = [p.relative_to(self.root).as_posix() for p in txt_files if p.relative_to(self.root).as_posix() not in index_text]
         self.check("P1.ORIGINAL_TEXT_FILES.INDEXED", "passed" if not unindexed else "failed", "所有 TXT（含派生文本）均列入 README 索引" if not unindexed else f"README 未列出 TXT：{', '.join(unindexed)}", "P1", bundle.get("path"), bundle.get("path"), "N2D-P1-T05")
-        chapter_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") in {"original_text_chapter", "working_text_chapter"}]
-        derivative_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "text_derivative"]
+        chapter_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") in {"original_text_chapter", "working_text_chapter"} and a.get("status") != "superseded"]
+        derivative_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "text_derivative" and a.get("status") != "superseded"]
         chapter_paths = {a.get("path") for a in chapter_entries if isinstance(a.get("path"), str)}
         derivative_paths = {a.get("path") for a in derivative_entries if isinstance(a.get("path"), str)}
         actual = {p.relative_to(self.root).as_posix() for p in txt_files}
@@ -167,14 +167,20 @@ class Validator:
             coverage_ok = expected > transcribed and len(missing_units) > 0 and isinstance(approval, dict) and bool(approval.get("approved_by")) and bool(approval.get("approved_at")) and bool(approval.get("scope"))
         self.check("P1.ORIGINAL_TEXT_COVERAGE", "passed" if coverage_ok else "failed", "正文覆盖状态及预期/实际单元数记录完整" if coverage_ok else "正文包必须记录 coverage_status、expected_units、transcribed_units、missing_units；complete 必须数量相等且无缺项，partial 必须列出缺项", "P1", "original_text_bundle", anchor="N2D-P1-T05")
         has_register = any(isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "source_register" and a.get("status") in {"ready_for_review", "accepted"} for a in entries)
-        if not has_register:
-            self.check("P1.SOURCE_REGISTER.REQUIRED", "failed", "P1 必须登记有效 source_register 产物", "P1", "source_register", anchor="N2D-P1-T03")
+        phase_record = self.manifest.get("phases", {}).get("P1", {})
+        gates = phase_record.get("acceptance_gates", {}) if isinstance(phase_record, dict) else {}
+        baseline_gate = gates.get("research_baseline", {}) if isinstance(gates, dict) else {}
+        waiver = baseline_gate.get("source_register_waiver", {}) if isinstance(baseline_gate, dict) else {}
+        register_waived = (waiver.get("status") == "waived" and bool(waiver.get("waiver_reason"))
+                           and bool(waiver.get("waiver_approved_by")) and bool(waiver.get("waived_at")))
+        if not has_register and not register_waived:
+            self.check("P1.SOURCE_REGISTER.REQUIRED", "failed", "P1 必须登记有效 source_register，或提供批准人、理由、日期齐全的用户豁免", "P1", "source_register", anchor="N2D-P1-T03")
 
     def validate_edited_text_bundle(self, require_ready=True):
         """P1 final-edition gate: validate chapter set, index, and assembled full text."""
         entries = self.artifacts.get("artifacts", []) if isinstance(self.artifacts, dict) else []
         if not isinstance(entries, list): entries = []
-        bundles = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_bundle"]
+        bundles = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_bundle" and a.get("status") != "superseded"]
         if len(bundles) != 1:
             self.check("P1.EDITED_TEXT_BUNDLE.UNIQUE", "failed", f"P1 必须登记且仅登记一个 edited_text_bundle，实际 {len(bundles)} 个", "P1", "edited_text_bundle", anchor="N2D-P1-T06")
             return
@@ -253,7 +259,7 @@ class Validator:
                     self.check("P1.ACCEPTED.TWO_GATES", "passed" if gates_ok else "failed",
                                "研究基线与正式定本两道验收门均已通过" if gates_ok else "P1 accepted必须同时通过research_baseline与formal_edition两道验收门",
                                "P1", "phases.P1.acceptance_gates", anchor="N2D-P1-T07")
-                    bundles = [a for a in self.artifacts.get("artifacts", []) if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_bundle"]
+                    bundles = [a for a in self.artifacts.get("artifacts", []) if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_bundle" and a.get("status") != "superseded"]
                     frozen = len(bundles) == 1 and bundles[0].get("status") == "accepted" and bundles[0].get("frozen") is True and bool(bundles[0].get("frozen_at")) and bool(bundles[0].get("freeze_sha256"))
                     self.check("P1.ACCEPTED.FROZEN_EDITION", "passed" if frozen else "failed",
                                "唯一正式工作定本已accepted/frozen" if frozen else "P1 accepted必须有且仅有一个accepted且frozen=true的正式工作定本",
