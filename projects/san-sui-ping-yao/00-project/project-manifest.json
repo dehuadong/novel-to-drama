@@ -176,9 +176,9 @@
       "merge_commit": "3afbef18717b9a340c86186e56680d209a9e48a3"
     },
     "P4": {
-      "status": "in_progress",
+      "status": "ready_for_review",
       "auto_validation_status": "passed",
-      "content_review_status": "not_started",
+      "content_review_status": "in_review",
       "started_at": "2026-12-03",
       "started_by": "user",
       "specialist_skill": "story-mining",
@@ -249,7 +249,7 @@
         "02-story-dossiers/S022-九天游仙枕的转交、试梦与毁坏.md",
         "02-story-dossiers/S023-瘸师引任迁、张琪、吴三郎入莫坡寺受法.md"
       ],
-      "note": "P4已由用户明确启动。二十一份同级独立故事档案（S001—S011、S013—S018、S020—S023）已形成初稿并标记ready_for_review；S012为司法叙事框架、S019并入S008、S024嵌套于S017，不另建同级档案。当前进入整体审查与一致性核验，尚未通过用户验收。P1正文保持冻结，P2/P3成果继承。",
+      "note": "二十一份独立故事档案初稿已完成并通过自动核验，阶段进入ready_for_review；跨档案内容审查正在进行，S016/S017等后续去向表述已按S018证据边界修正。尚未通过内容审查及用户验收。P1冻结正文保持不变，P5未启动。",
       "last_validation": {
         "checkpoint": "p4_first_pass_and_cross_dossier_review",
         "result": "passed",
