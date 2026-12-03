@@ -1,6 +1,6 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P3 | artifact: 00-project/workflow-state.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P3 | artifact: 00-project/workflow-state.md | status: accepted -->
 
 ## 当前基线（2026-12-03）
 
@@ -20,8 +20,8 @@
 | N2D-P0 | accepted | 作品及范围已明确 |
 | N2D-P1 | accepted | 用户已验收WUGUO 0.1.3；正式定本冻结且全量自动核验通过 |
 | N2D-P2 | accepted | T01—T04及深化成果已由用户于2026-12-03验收通过；自动核验passed |
-| N2D-P3 | ready_for_review | 已完成40回候选发现、边界与关联复核及最后一轮层级审查；22项有效候选，S012降为司法框架、S019并入S008、S024为S017嵌套单元；自动验证通过，提交内容审查 |
-| N2D-P4—P6 | pending | 按既定阶段顺序等待前序阶段 |
+| N2D-P3 | accepted | 用户于2026-12-03验收通过并授权合并PR #19（merge commit `3afbef18717b9a340c86186e56680d209a9e48a3`）；22项有效候选、40/40回次覆盖，S012为司法框架、S019并入S008、S024为S017嵌套单元 |
+| N2D-P4 | pending | P3已验收；等待用户明确启动P4后建立独立故事档案 |\n| N2D-P5—P6 | pending | 按既定阶段顺序等待前序阶段 |
 
 ## P3任务状态（2026-12-03）
 
@@ -207,3 +207,12 @@ N2D-P2-T01—T04均已完成任务层工作，均提交阶段内内容审查；P
 - 自动验证：ready_for_review状态同步提交已通过push Run 47092186883与PR Run 47092197465；validator、技能结构及项目/产物状态检查均通过。
 - 内容审查状态：`not_started`，等待用户审阅；不得将自动验证通过解释为内容验收通过。
 - P1 WUGUO 0.1.3继续冻结；P2保持accepted；P4—P6继续pending。
+
+
+## 2026-12-03：P3用户验收与PR合并
+
+- 用户明确回复“通过，可以合并”，P3故事单元识别阶段正式验收通过。
+- PR #19 已由 squash merge 合并至main：`3afbef18717b9a340c86186e56680d209a9e48a3`。
+- 验收范围：22项有效候选、40/40回次覆盖、17组主要关联判断及故事层级；S012为非独立司法框架，S019并入S008，S024为S017嵌套冲突。
+- P3状态：`accepted`；P1 WUGUO 0.1.3继续冻结；P2保持accepted。
+- P4保持`pending`，本次验收和合并不自动启动P4。
