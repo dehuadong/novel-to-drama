@@ -495,7 +495,7 @@
         "artifact:A-P3-STORY-INDEX"
       ],
       "updated_at": "2026-12-04",
-      "latest_progress": "S009档案与索引已统一为笤帚形体结局；S016/S018残留旧“待核”表述已清理；S015预警结论已按正文证据收紧。artifact-manifest确认登记二十一份同级档案。上一轮PR核验Run 47220367605及push Run 47220360965均success；本轮S015修订后需确认最新CI。T05最终登记核验及P4用户验收尚未完成。"
+      "latest_progress": "S009档案与索引统一为笤帚形体结局；S016/S018旧“待核”表述清理；S015预警表述已按正文证据收紧。artifact-manifest确认登记二十一份同级档案。S015修订后的PR Run 47220629138及push Run 47220609725均success。T05最终登记核验仍需待全体跨档案内容审查完成后收束；P4用户验收尚未完成。"
     }
   ],
   "updated_at": "2026-12-04"
