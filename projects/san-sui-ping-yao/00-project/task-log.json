@@ -411,10 +411,10 @@
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
         "artifact:A-P3-STORY-BOUNDARY-MAP",
-        "artifact:A-P4-S007"
+        "artifact:A-P4-S008"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "已完成S001—S007边界与正文版本核对；S007仅覆盖第十四回后半张大鹏伪天书事件，前半圣姑堂余波归S020；张鸾遇媚儿仅作S008接口。"
+      "latest_progress": "已完成S001—S008边界及正文版本核对；S008整合原S019，覆盖第5—6、14—18回媚儿/永儿完整转世链，第31—40回仅作永儿后续命运回收。"
     },
     {
       "task_anchor": "N2D-P4-T02",
@@ -426,21 +426,24 @@
         "artifact:A-P4-S004",
         "artifact:A-P4-S005",
         "artifact:A-P4-S006",
-        "artifact:A-P4-S007"
+        "artifact:A-P4-S007",
+        "artifact:A-P4-S008"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S001—S007七份独立故事档案已完成初档；S007完整覆盖张大鹏得法、朱能合谋、嫁梦伪书、真宗受骗、封赏、骗局败露、朱能处死及张大鹏改名。"
+      "latest_progress": "S001—S008八份独立故事档案已完成初档；S008还原母女失散、东京收留、雷家婚姻、摄魂绘像、关圣斩狐、画灰投生、圣姑确认及永儿终局命运。"
     },
     {
       "task_anchor": "N2D-P4-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S007",
-        "01-original-research/archive/p1-supporting-records/第十四回WUGUO与CText及古文岛故事链对读记录-2026-12-02.md",
-        "01-original-research/archive/p1-supporting-records/第十四至十六回媚儿入东京与永儿投生故事链核对.md"
+        "artifact:A-P4-S008",
+        "01-original-research/archive/p1-supporting-records/第十一至十四回圣姑炼法与媚儿再现故事链核对.md",
+        "01-original-research/archive/p1-supporting-records/第十四至十六回媚儿入东京与永儿投生故事链核对.md",
+        "01-original-research/archive/p1-supporting-records/第十六至二十一回胡永儿线事件链与版本参校.md",
+        "01-original-research/archive/p1-supporting-records/第三十五至四十回三遂平妖与天书因果收束故事链核对.md"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "S007对照P1《第十四回WUGUO与CText及古文岛故事链对读记录（2026-12-02）》及《第十四至十六回媚儿入东京与永儿投生故事链核对》；确认伪书性质、朱能结局、张鸾改名及媚儿交接边界。"
+      "latest_progress": "S008交叉核对P1《第十一至十四回圣姑炼法与媚儿再现故事链核对》《第十四至十六回媚儿入东京与永儿投生故事链核对》《第十六至二十一回胡永儿线事件链与版本参校》及第三十一至四十回终局记录；确认媚儿/永儿同一身份及后续天雷结局。"
     },
     {
       "task_anchor": "N2D-P4-T04",
@@ -453,11 +456,11 @@
       "task_anchor": "N2D-P4-T05",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P4-S007",
+        "artifact:A-P4-S008",
         "artifact:A-P4-EXECUTION-LOG"
       ],
       "updated_at": "2026-12-03",
-      "latest_progress": "故事索引已同步S001—S007为ready_for_review；新增S007档案产物登记及P4执行记录。"
+      "latest_progress": "故事索引已同步S001—S008为ready_for_review；S008整合原S019历史ID，新增S008档案产物登记及P4执行记录。"
     }
   ],
   "updated_at": "2026-12-03"
