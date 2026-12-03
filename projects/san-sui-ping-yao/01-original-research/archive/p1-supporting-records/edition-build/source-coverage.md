@@ -2,7 +2,7 @@
 
 > **状态：作废。** 本覆盖表服务于已撤销的混合正文重建分支，不作为当前正文工作基线或验收前置条件。当前正文工作底稿为`authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`；CText、NA11015等现有资料按需比对。
 
-<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/edition-build/source-coverage.md | status: superseded -->
+<!-- N2D-PHASE: N2D-P1 | artifact: 01-original-research/archive/p1-supporting-records/edition-build/source-coverage.md | status: superseded -->
 
 更新：2026-12-02。此表区分“页面定位/在线核读”“本地连续正文快照”“来源书目归属确认”和“正式正文组装”，不互相替代。
 
