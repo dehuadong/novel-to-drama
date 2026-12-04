@@ -680,8 +680,12 @@
     },
     {
       "task_anchor": "N2D-P5-T07",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P5-T07-FINAL-DOSSIER-INDEX"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "已建立T07最终改编开发档案目录与用户决策清单，列明21份独立故事档案、T03人物研究与交叉复核、T04结构总审查、T05奇幻视听总审查、T06形式判断与风险总审查。完成21份档案核心栏目及视听章节完整性检查，修正S016章节编号、S020重复边界复核标题。汇总最终形式、故事组合、受众尺度、制作条件、主角视角及是否进入P6等待用户决策事项。下一步完成最终manifest、task-log、PR和CI核验。"
     }
   ],
   "updated_at": "2026-12-04"
