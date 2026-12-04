@@ -365,10 +365,10 @@ class Validator:
                     ok = bool(m and m.group(1) == a.get("phase_anchor") and m.group(2).strip() == a.get("path") and m.group(3) == a.get("status"))
                     self.check(f"{p}.ARTIFACT.MARKER", "passed" if ok else "failed", "产物阶段标记与登记路径一致" if ok else "缺少阶段标记或标记路径不一致", p, aid, a.get("path"), f"N2D-{p}")
                 if p == "P4" and a.get("artifact_type") in {"story_dossier", "independent_story_dossier"}:
-                    required_sections = ("起因", "人物行动", "冲突升级", "转折", "高潮", "结局")
+                    required_sections = ("故事背景", "人物及关系", "完整故事梗概", "关键情节", "奇幻元素", "关联故事")
                     missing_sections = [h for h in required_sections if not re.search(rf"(?m)^#+\s*.*{h}", text)]
                     self.check("P4.STORY_DOSSIER.SECTIONS", "passed" if not missing_sections else "failed",
-                               "故事档案包含完整事件链栏目" if not missing_sections else f"故事档案缺少栏目：{', '.join(missing_sections)}",
+                               "故事档案包含背景、人物、完整因果梗概、关键情节、奇幻规则及关联栏目" if not missing_sections else f"故事档案缺少栏目：{', '.join(missing_sections)}",
                                p, aid, a.get("path"), "N2D-P4")
             refs = a.get("source_refs", []) or []
             if not isinstance(refs, list): self.check(f"{p}.SOURCE_REFS.ARRAY", "failed", "source_refs 必须是数组", p, aid); refs = []
