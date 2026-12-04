@@ -361,13 +361,13 @@
       ],
       "note": "P5已启动。T00完成；T01首轮21项初筛完成，逐故事深度档案已完成S001—S007、S008—S011、S013—S018、S020—S022共20项。S022依据P4 accepted档案及P1冻结WUGUO 0.1.3第二十三、二十四回，完整分析永儿离开焦家时托九天游仙枕给父母、陈善暂寄费家、书童试枕梦游仙境、费将仕误会摔碎、二十余名受九天玄女符令拘禁的前朝宫人脱出、陈善说明来源并得知永儿被悬赏、费将仕封口及枕头未送到胡家；明确梦境不等于肉身入仙界，枕头来源和宫人后续留白。其余1项待深度分析；T02—T07仍待执行。",
       "last_validation": {
-        "checkpoint": "S021 dossier and registration delivery",
+        "checkpoint": "S022 dossier and registration delivery",
         "result": "passed",
         "checked_at": "2026-12-04",
-        "validated_commit": "a1397405bdb5592d6d57ca7f93f39be4f3f8e6e0",
-        "push_run_id": 47260934367,
-        "pull_request_run_id": 47260940342,
-        "evidence": "S021 dossier, source/artifact registration, project manifest, task log, portfolio, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. Content review remains not_started."
+        "validated_commit": "a61976619e154f956af9aac5199cdf26714e9ffd",
+        "push_run_id": 47261350872,
+        "pull_request_run_id": 47261354704,
+        "evidence": "S022 dossier, source/artifact registration, project manifest, task log, portfolio, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. Content review remains not_started."
       }
     },
     "P6": {
