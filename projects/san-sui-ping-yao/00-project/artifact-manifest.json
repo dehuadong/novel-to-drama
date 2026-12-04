@@ -6135,7 +6135,7 @@
       "phase_anchor": "N2D-P8",
       "path": "05-screenplay-development/狐女永儿/分集大纲.md",
       "version": "0.2",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [
         "A-P6-T04-SCREENPLAY-HANDOFF"
       ],
@@ -6153,7 +6153,9 @@
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-04"
+      "updated_at": "2026-12-04",
+      "reviewer": "user",
+      "accepted_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P8-BEIZHOU-SCENES",
@@ -6161,7 +6163,7 @@
       "phase_anchor": "N2D-P8",
       "path": "05-screenplay-development/贝州风云/分场大纲.md",
       "version": "0.2",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [
         "A-P6-T04-SCREENPLAY-HANDOFF"
       ],
@@ -6179,7 +6181,9 @@
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-04"
+      "updated_at": "2026-12-04",
+      "reviewer": "user",
+      "accepted_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P8-T03-REVIEW",
@@ -6187,7 +6191,7 @@
       "phase_anchor": "N2D-P8",
       "path": "05-screenplay-development/P8-T03-结构审查.md",
       "version": "0.1",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [
         "A-P8-T01-SPECS"
       ],
@@ -6201,7 +6205,9 @@
           "version": "0.2"
         }
       ],
-      "updated_at": "2026-12-04"
+      "updated_at": "2026-12-04",
+      "reviewer": "user",
+      "accepted_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
