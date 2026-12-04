@@ -5659,6 +5659,21 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T03-CHARACTER-RESEARCH",
+      "artifact_type": "character_adaptation_research",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T03-人物影视化总研究.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        "A-P5-T01-PORTFOLIO",
+        "A-P5-T02-BOUNDARY-REVIEW",
+        "A-P4-FINAL-CONTENT-REVIEW"
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
