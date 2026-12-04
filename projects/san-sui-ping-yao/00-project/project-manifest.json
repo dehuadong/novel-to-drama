@@ -359,13 +359,13 @@
       ],
       "note": "P5已启动。T00完成；T01首轮21项初筛完成，逐故事深度档案已完成S001—S007、S008—S011、S013—S018、S020共18项。S020依据P4 accepted档案及P1冻结WUGUO 0.1.3第六、七、十一至十四回，完整分析圣姑依梦示到杨家落脚、显相识经取信、蛋子和尚来访并辨识二十四纸、召回左黜、借杨家资源建立东庄修炼共同体、三年修成七十二地煞、漏摹七十六字警戒、离庄留物、杨家建立圣姑堂及搜妖毁像；明确西园闭关承诺一年有余后出关与东庄实际修炼三年是两段不同时间，二百两私房银与杨巡检千金去向不同。其余3项待深度分析；T02—T07仍待执行。",
       "last_validation": {
-        "checkpoint": "S018 dossier and registration delivery",
+        "checkpoint": "S020 dossier and registration delivery",
         "result": "passed",
         "checked_at": "2026-12-04",
-        "validated_commit": "5f3d7a396121f3d246f7d7ae8d4460811ced48e8",
-        "push_run_id": 47259992720,
-        "pull_request_run_id": 47259996422,
-        "evidence": "S018 dossier, source/artifact registration, project manifest, task log, portfolio, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. Content review remains not_started."
+        "validated_commit": "0337f388875fd9b8f123121d8eecf9f7119574f2",
+        "push_run_id": 47260489459,
+        "pull_request_run_id": 47260492234,
+        "evidence": "S020 dossier, source/artifact registration, project manifest, task log, portfolio, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. Content review remains not_started."
       }
     },
     "P6": {
