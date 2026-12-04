@@ -715,11 +715,12 @@
     },
     {
       "task_anchor": "N2D-P7-T04",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
         "artifact:A-P7-T04-REVIEW"
       ],
-      "updated_at": "2026-12-04"
+      "updated_at": "2026-12-04",
+      "latest_progress": "故事层审查完成，候选已提交；P7正式自动核验未实现，阶段未验收。"
     }
   ],
   "updated_at": "2026-12-04"
