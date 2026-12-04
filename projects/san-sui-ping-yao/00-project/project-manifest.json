@@ -354,13 +354,13 @@
       ],
       "note": "P5已启动。T00完成；T01首轮21项初筛完成，逐故事深度档案已完成S001—S006及S008—S011、S014、S016、S017共13项。S005厘清异蛋、埋而复生、慈长老发现与刘狗儿实际养育的角色差异，并保留第三十七回补充出身叙述；S006厘清三次端午入洞的不同失败与所得、冷家庄魇术、黔阳石头陀案件、月照显字及寻圣姑的完整行动链，左右壁法术分类张力继续并列留白。其余8项待深度分析；T02—T07仍待执行。",
       "last_validation": {
-        "checkpoint": "current_head_before_validation_record",
+        "checkpoint": "S005-S006 dossier and registration snapshot",
         "result": "passed",
         "checked_at": "2026-12-04",
-        "validated_commit": "f5f933d3993772e4514c0bb35e71bc00b77b01cb",
-        "push_run_id": 47253777112,
-        "pull_request_run_id": 47253780213,
-        "evidence": "Commit f5f933d3993772e4514c0bb35e71bc00b77b01cb: Push Run 47253777112 and Pull Request Run 47253780213 both success; project/artifact validation and skill/tooling checks passed. P5 content review remains not_started."
+        "validated_commit": "abd900c9c3cc118c25e09444392d1e4fd01d9dad",
+        "push_run_id": 47255598223,
+        "pull_request_run_id": 47255601052,
+        "evidence": "Commit abd900c9c3cc118c25e09444392d1e4fd01d9dad: Push Run 47255598223 and Pull Request Run 47255601052 both success. S005/S006 dossiers, artifact registrations, task log, portfolio and workflow records passed automated checks. Content review remains not_started."
       }
     },
     "P6": {
