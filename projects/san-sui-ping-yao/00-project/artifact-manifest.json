@@ -5889,6 +5889,33 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T07-FINAL-DOSSIER-INDEX",
+      "artifact_type": "final_adaptation_dossier_index",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T07-最终改编开发档案目录与用户决策清单.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P5-T01-STORY-DEVELOPMENT-VALUE",
+        "A-P5-T02-BOUNDARY-REVIEW",
+        "A-P5-T03-FULL-CAST-CROSS-REVIEW",
+        "A-P5-T04-STRUCTURE-CROSS-REVIEW",
+        "A-P5-T05-FANTASY-AUDIOVISUAL-REVIEW",
+        "A-P5-T06-FORMAT-RISK-REVIEW"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "accepted"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        }
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
