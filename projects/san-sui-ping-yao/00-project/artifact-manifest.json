@@ -5640,6 +5640,25 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T02-BOUNDARY-REVIEW",
+      "artifact_type": "adaptation_boundary_review",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T02-原著改编边界总审查与跨故事因果接口.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P5-T01-PORTFOLIO",
+        "A-P4-FINAL-CONTENT-REVIEW"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P5-T01-PORTFOLIO",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
