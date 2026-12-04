@@ -176,8 +176,8 @@
       "merge_commit": "3afbef18717b9a340c86186e56680d209a9e48a3"
     },
     "P4": {
-      "status": "in_progress",
-      "auto_validation_status": "not_run",
+      "status": "accepted",
+      "auto_validation_status": "passed",
       "content_review_status": "accepted",
       "started_at": "2026-12-03",
       "started_by": "user",
@@ -249,19 +249,19 @@
         "02-story-dossiers/S023-瘸师引任迁、张琪、吴三郎入莫坡寺受法.md",
         "02-story-dossiers/P4-最终内容审查与改编价值评估.md"
       ],
-      "note": "用户已于2026-12-04验收通过P4内容。21份档案、执行记录和最终审查报告均按用户验收登记；当前自动交付核验待补齐P3历史任务日志记录并重新运行，故阶段状态暂保留in_progress，CI通过后转为accepted。P1冻结正文、P3边界不变；P5尚未启动。",
+      "note": "P4已于2026-12-04经用户验收通过，21份同级档案及两项阶段交付记录全部accepted；P3/P4最新自动交付核验通过。PR #20仍open/draft，尚未合并；P5等待P4交付合并及既定流程启动。P1冻结正文与P3边界不变。",
       "last_validation": {
-        "checkpoint": "p4_ready_for_review",
+        "checkpoint": "delivery",
         "result": "passed",
-        "checked_at": "2026-12-03",
-        "validated_head": "73c7f52e8f27c74efb6088f94a940e3a09b79031",
-        "push_run_id": 47139536736,
-        "pr_run_id": 47139548353,
-        "evidence": "当前PR #20提交的push Run 47139536736 与 Pull Request Run 47139548353均success；validator unit tests、skill package structure、San Sui Ping Yao project state and artifacts checks均通过。自动核验不等于P4内容审查或用户验收。"
+        "checked_at": "2026-12-04",
+        "validated_head": "fbf28b01a3818e83840fbee469ca1a9ea6180729",
+        "push_run_id": 47244099089,
+        "pr_run_id": 47244107212,
+        "evidence": "GitHub Actions Push Run 47244099089 与 Pull Request Run 47244107212 均success；validator unit tests、skill package structure、P0—P4项目状态与产物交付核验通过。P4用户内容验收另由reviewer=user、accepted_at=2026-12-04记录。"
       },
       "reviewer": "user",
       "accepted_at": "2026-12-04",
-      "review_conclusion": "用户于2026-12-04明确确认P4验收通过。验收范围为21份同级独立故事档案、逐份完整性审查、跨档案人物/法术/资金/物件/结局连续性核查、改编研究价值评估、S012/S019/S024特殊层级处理及索引/manifest/路径闭环。P1 WUGUO 0.1.3保持冻结，P3边界保持不变。P4内容验收已通过；当前分支自动交付核验待修复P3任务日志缺项后重新运行，CI通过后将阶段状态正式更新为accepted。"
+      "review_conclusion": "用户于2026-12-04明确确认P4验收通过。验收范围为21份同级独立故事档案、逐份完整性审查、跨档案人物/法术/资金/物件/结局连续性核查、改编研究价值评估、S012/S019/S024特殊层级处理及索引/manifest/路径闭环。GitHub Actions在最新验收候选提交fbf28b01a3818e83840fbee469ca1a9ea6180729上，Push Run 47244099089与Pull Request Run 47244107212均success，P3/P4项目及产物交付核验通过。P1 WUGUO 0.1.3保持冻结，P3边界保持不变。"
     },
     "P5": {
       "status": "pending",
