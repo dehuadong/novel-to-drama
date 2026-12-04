@@ -352,12 +352,13 @@
       ],
       "note": "P5已启动。T00完成；T01首轮21项初筛完成，逐故事深度档案已完成S001、S002、S003、S004、S008、S009、S010、S011、S014、S016、S017十一项。S003保留钱氏拒诱、赵壹识狐射伤、雨冲证据、圣姑求医及胡黜儿救命留跛；S004明确左瘸儿本人愿意留师、圣姑旅途考量、贾清风借收徒接近媚儿及媚儿假约反制，并将贾清风转生憨哥、媚儿转生永儿留作第十三回后续回收。其余10项待深度分析；T02—T07仍待执行。",
       "last_validation": {
-        "checkpoint": "current_head",
+        "checkpoint": "current_head_before_validation_record",
         "result": "passed",
         "checked_at": "2026-12-04",
-        "push_run_id": 47253697176,
-        "pull_request_run_id": 47253700594,
-        "evidence": "PR #21 HEAD 79e81f7b9e4d566e8ff489b92c279ec4747a93cb: Push Run 47253697176 and Pull Request Run 47253700594 both success; project/artifact validation and skill/tooling checks passed. Content review remains not_started; P5 remains in_progress."
+        "validated_commit": "f5f933d3993772e4514c0bb35e71bc00b77b01cb",
+        "push_run_id": 47253777112,
+        "pull_request_run_id": 47253780213,
+        "evidence": "Commit f5f933d3993772e4514c0bb35e71bc00b77b01cb: Push Run 47253777112 and Pull Request Run 47253780213 both success; project/artifact validation and skill/tooling checks passed. P5 content review remains not_started."
       }
     },
     "P6": {
