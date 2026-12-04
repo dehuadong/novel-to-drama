@@ -5243,6 +5243,22 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S008-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S008-媚儿被摄东京、入宫被诛与转生胡永儿-改编开发档案.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S008",
+          "version": "0.1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
