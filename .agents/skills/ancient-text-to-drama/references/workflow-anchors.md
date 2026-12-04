@@ -24,6 +24,9 @@
 | P5 | drama-adaptation-development | N2D-ENTRY-P5 | N2D-P5-T00—T07 |
 | P6 | ancient-text-to-drama | N2D-ENTRY-P6 | N2D-P6-T01—T04 |
 
+| P7 | ai-screenplay-development | N2D-ENTRY-P7 | N2D-P7-T01—T04 |
+| P8 | ai-screenplay-development | N2D-ENTRY-P8 | N2D-P8-T01—T03 |
+| P9 | ai-screenplay-development | N2D-ENTRY-P9 | N2D-P9-T01—T03 |
 | P10 | visual-asset-prompt-design | N2D-ENTRY-P10 | N2D-P10-T01—T05 |
 | P11 | storyboard-development | N2D-ENTRY-P11 | N2D-P11-T01—T04 |
 | P12 | shot-prompt-design | N2D-ENTRY-P12 | N2D-P12-T01—T04 |
@@ -121,6 +124,18 @@
 
 退出条件：用户明确选择或暂缓；记录开发范围和后续边界；未经授权不自动创作剧本。
 
+### N2D-P7 — 故事与人物开发
+
+输入：P6已确认开发方向；输出：大纲及人物开发。退出条件：内容审查及用户确认。
+
+### N2D-P8 — 场景结构
+
+输入：P7已验收成果；输出：分集或分场结构。退出条件：用户确认结构。
+
+### N2D-P9 — 剧本创作与定稿
+
+输入：P8已验收成果；输出：正式剧本。退出条件：内容审查及用户验收。
+
 ### N2D-P10 — 视觉设计与资产提示词
 
 输入：P9已验收成果及P9正式剧本；输出：视觉风格及资产提示词库。退出条件：覆盖剧本且资产一致，经内容审查及用户验收。具体任务见 visual-asset-prompt-design/SKILL.md。
@@ -139,7 +154,7 @@
 
 ### N2D-P14 — 全量提示词审查与定稿
 
-输入：P13已验收成果及P9正式剧本；输出：完整制作提示词包。退出条件：内容审查与用户验收，经内容审查及用户验收。具体任务见 ai-production-prompt-development/SKILL.md。
+输入：P13已验收成果及P9正式剧本；输出：完整制作提示词包。退出条件：全量提示词完整、可执行且一致，经内容审查及用户验收。具体任务见 ai-production-prompt-development/SKILL.md。
 
 ## 阶段锚点迁移规则
 
