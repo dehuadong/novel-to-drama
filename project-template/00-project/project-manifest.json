@@ -11,12 +11,55 @@
   "created_at": "YYYY-MM-DD",
   "updated_at": "YYYY-MM-DD",
   "phases": {
-    "P0": {"status": "in_progress", "auto_validation_status": "not_run", "content_review_status": "not_started"},
-    "P1": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"},
-    "P2": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"},
-    "P3": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"},
-    "P4": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"},
-    "P5": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"},
-    "P6": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"}
+    "P0": {
+      "status": "in_progress",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P1": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P2": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P3": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P4": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P5": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P6": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P7": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P8": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P9": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    }
   }
 }

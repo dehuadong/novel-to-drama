@@ -12,993 +12,6 @@
       "updated_at": "2026-12-01"
     },
     {
-      "artifact_id": "A-P1-SOURCE-REGISTER",
-      "artifact_type": "source_register",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/原文来源登记.md",
-      "version": "1.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-007",
-        "SRC-012",
-        "SRC-022",
-        "SRC-026",
-        "SRC-027",
-        "SRC-043",
-        "SRC-050",
-        "SRC-052",
-        "SRC-053",
-        "SRC-054",
-        "SRC-055",
-        "SRC-032",
-        "SRC-045",
-        "SRC-056",
-        "SRC-057",
-        "SRC-058",
-        "SRC-059",
-        "SRC-060",
-        "SRC-061",
-        "SRC-062",
-        "SRC-063",
-        "SRC-064",
-        "SRC-065",
-        "SRC-066",
-        "SRC-067",
-        "SRC-068",
-        "SRC-069",
-        "SRC-070",
-        "SRC-071",
-        "SRC-072",
-        "SRC-073",
-        "SRC-074",
-        "SRC-075",
-        "SRC-076",
-        "SRC-077",
-        "SRC-078",
-        "SRC-079",
-        "SRC-080",
-        "SRC-081",
-        "SRC-082",
-        "SRC-083",
-        "SRC-084",
-        "SRC-085",
-        "SRC-086",
-        "SRC-087",
-        "SRC-088",
-        "SRC-089"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P0-BRIEF",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-BASELINE-PLAN",
-      "artifact_type": "baseline_plan",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/底本选择与工作文本方案.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-007",
-        "SRC-012",
-        "SRC-022",
-        "SRC-026",
-        "SRC-027"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P0-BRIEF",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH1-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第一回数字文本对读.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-012",
-        "SRC-027",
-        "SRC-043",
-        "SRC-050",
-        "SRC-052",
-        "SRC-054"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH1-AUDIT",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第一回逐段校勘底稿.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-012",
-        "SRC-043",
-        "SRC-052",
-        "SRC-054"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CH1-COLLATION",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH1-INDEX",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第一回段落结构与页锚索引.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-027",
-        "SRC-043",
-        "SRC-052"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CH1-COLLATION",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-REPRINT-RESEARCH",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/清代翻刻本追索线索.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-053",
-        "SRC-055"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-OCR-01",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第一回前段错标第三回OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CADAL-OCR-01",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/cadal/第一回完整OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-054"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-OCR-02",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第一回中段处女袁公试剑OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-OCR-03",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第一回后段献果授剑OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-OCR-04",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第一回末段白云洞与回末OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-INDEX",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第一回NA11015 OCR分段索引.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052",
-        "SRC-007",
-        "SRC-027"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-FACSIMILE-RESEARCH",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/现代影印本与NA11015来源对应线索.md",
-      "version": "1.1",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-007",
-        "SRC-012",
-        "SRC-043",
-        "SRC-052",
-        "SRC-055",
-        "SRC-059"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-BOOK-INDEX",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/NA11015全书OCR获取索引.md",
-      "version": "1.2",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052",
-        "SRC-007",
-        "SRC-055"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH2-OCR-01",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第二回首段OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH3-OCR",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第三回连续分页OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH4-OCR-01",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第四回首段OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CTEXT-CH4-FULL",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/ctext/第四回全文.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-090"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CTEXT-CH5-FULL",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/ctext/第五回全文.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-090"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-GW-CH6-FULL",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/guwendao/第六回全文.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-032"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-GW-CH7-FULL",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/guwendao/第七回全文.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-032"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CTEXT-CH8-FULL",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/ctext/第八回全文.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-090"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-GW-CH9-FULL",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/guwendao/第九回全文.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-032"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-GW-CH10-PART",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/guwendao/第十回全文.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-032"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-GW-CH11-FULL",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/guwendao/第十一回全文.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-032"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-GW-CH12-FULL",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/guwendao/第十二回全文.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-032"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH02",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH03",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH04",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第四回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH05",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第五回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH06",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第六回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH07",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第七回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH08",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第八回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH09",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第九回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH10",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH11-PART1",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十一回首段WUGUO.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH12-PART1",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十二回首段WUGUO.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH13-PART1",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十三回首段WUGUO.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH11",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十一回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH12",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十二回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH13",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十三回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH01",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第一回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH14",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十四回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH15",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十五回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH16",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十六回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH18",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十八回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH19",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十九回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH17",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第十七回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH20",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH21",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十一回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH22",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十二回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH23",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十三回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH24",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十四回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH25",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十五回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH26",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十六回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH27",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十七回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH28",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十八回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH29",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第二十九回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH30",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH31",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十一回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH32",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十二回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH33",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十三回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH34",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十四回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH35",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十五回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH36",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十六回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH37",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十七回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH38",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十八回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH39",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第三十九回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-CH40",
-      "artifact_type": "original_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/第四十回全文WUGUO.txt",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
       "artifact_id": "A-P1-WUGUO-INDEX",
       "artifact_type": "original_text_bundle",
       "phase_anchor": "N2D-P1",
@@ -1014,532 +27,8 @@
       "coverage_status": "complete",
       "expected_units": 40,
       "working_text_units": 40,
-      "missing_units": []
-    },
-    {
-      "artifact_id": "A-P1-VARIANT-REGISTER",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/版本差异与疑点清单.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-007",
-        "SRC-012",
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-BUNDLE",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/wuguo/README.md",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "coverage_status": "complete",
-      "expected_units": 40,
-      "working_text_units": 40,
       "missing_units": [],
-      "updated_at": "2026-12-03",
-      "superseded_reason": "与A-P1-WUGUO-INDEX登记同一WUGUO来源目录；保留历史记录，唯一来源转录包登记为A-P1-WUGUO-INDEX。",
-      "role": "duplicate_metadata_alias_of_A-P1-WUGUO-INDEX",
-      "note": "与A-P1-WUGUO-INDEX指向同一WUGUO来源目录；仅保留为历史元数据别名，不作为第二个来源转录文本包计数。"
-    },
-    {
-      "artifact_id": "A-P1-CHAPTER-MAP",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/四十回回目结构对照.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-007",
-        "SRC-012"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-WUGUO-BUNDLE",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH01-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第一回关键情节对读.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-012",
-        "SRC-043",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CHAPTER-MAP",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH02-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第二回开篇对读.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-012",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CHAPTER-MAP",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-KEY-ARC-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/关键区段事件链与版本参校.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-053"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CHAPTER-MAP",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH37-OCR",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第三十七回完整页面OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH37-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第三十七回关键情节对读.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-KEY-ARC-COLLATION",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH40-OCR",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第四十回完整页面OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH40-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第四十回关键情节对读.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-KEY-ARC-COLLATION",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH22-OCR",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第二十二回完整页面OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH22-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第二十二回关键情节对读.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-KEY-ARC-COLLATION",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH23-OCR",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第二十三回连续分页OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH23-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第二十三回关键情节对读.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-KEY-ARC-COLLATION",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH38-OCR",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第三十八回完整页面OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH38-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第三十八回关键情节对读.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-054",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-KEY-ARC-COLLATION",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH39-OCR",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第三十九回完整页面OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH39-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第三十九回关键情节对读.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-KEY-ARC-COLLATION",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH16-21-ARC-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第十六至二十一回胡永儿线事件链与版本参校.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-KEY-ARC-COLLATION",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-VARIANT-REGISTER",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH24-27-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第二十四至二十七回关键情节与版本参校.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CH16-21-ARC-COLLATION",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-VARIANT-REGISTER",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH28-33-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第二十八至三十三回关键情节与版本参校.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CH24-27-COLLATION",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-VARIANT-REGISTER",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH34-36-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第三十四至三十六回关键情节与版本参校.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CH28-33-COLLATION",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-VARIANT-REGISTER",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH37-40-CTEXT-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第三十七至四十回终局结构与CText交叉参校.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-054",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CH37-COLLATION",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-CH38-COLLATION",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-CH39-COLLATION",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-CH40-COLLATION",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH03-15-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第三至十五回狐妖前史与蛋子和尚线参校.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CH16-21-ARC-COLLATION",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-VARIANT-REGISTER",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CTEXT-COVERAGE-INDEX",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/CText新平妖传四十回页面覆盖与缺页索引.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-090"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-PREACCEPTANCE-AUDIT",
-      "artifact_type": "research_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/P1内容验收前审查报告.md",
-      "version": "4.5",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-007",
-        "SRC-012",
-        "SRC-022",
-        "SRC-026",
-        "SRC-032",
-        "SRC-043",
-        "SRC-045",
-        "SRC-052",
-        "SRC-053",
-        "SRC-054",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-WUGUO-BUNDLE",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-VARIANT-REGISTER",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-CHAPTER-MAP",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "4.6"
-        },
-        {
-          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.7"
-        },
-        {
-          "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
-          "version": "2.3"
-        }
-      ],
-      "updated_at": "2026-12-03"
+      "chapter_glob": "第*回全文WUGUO.txt"
     },
     {
       "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -1616,651 +105,6 @@
       "freeze_digest_scope": "全本.txt UTF-8 bytes"
     },
     {
-      "artifact_id": "A-P1-EDITED-FULLTEXT",
-      "artifact_type": "edited_text_full_text",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/全本.txt",
-      "version": "0.1.3",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-012",
-        "SRC-007"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH01",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第一回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH02",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第二回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH03",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH04",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第四回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH05",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第五回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH06",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第六回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH07",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第七回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH08",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第八回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH09",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第九回.txt",
-      "version": "0.1.2",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-012",
-        "SRC-007"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH10",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第十回.txt",
-      "version": "0.1.1",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH11",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第十一回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH12",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第十二回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH13",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第十三回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH14",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第十四回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH15",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第十五回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH16",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第十六回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH17",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第十七回.txt",
-      "version": "0.1.1",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH18",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第十八回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH19",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第十九回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH20",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第二十回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH21",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第二十一回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH22",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第二十二回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH23",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第二十三回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH24",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第二十四回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH25",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第二十五回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH26",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第二十六回.txt",
-      "version": "0.1.2",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH27",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第二十七回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH28",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第二十八回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH29",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第二十九回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH30",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三十回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH31",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三十一回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH32",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三十二回.txt",
-      "version": "0.1.1",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH33",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三十三回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH34",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三十四回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH35",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三十五回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH36",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三十六回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH37",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三十七回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH38",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三十八回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH39",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第三十九回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-CH40",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/chapters/第四十回.txt",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-RULES",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/校勘凡例.md",
-      "version": "0.1.2",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-COLLATION-MASTER",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/校勘总表.md",
-      "version": "0.1.4",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-043",
-        "SRC-052",
-        "SRC-050"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-OPEN-QUESTIONS",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/未决疑点清单.md",
-      "version": "1.8",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-043",
-        "SRC-052",
-        "SRC-050"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-PROOFREAD-STATUS",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/逐回校读状态表.md",
-      "version": "0.1.3",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
       "artifact_id": "A-P1-EDITION-RECORD",
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P1",
@@ -2279,1345 +123,6 @@
       "updated_at": "2026-12-03"
     },
     {
-      "artifact_id": "A-P1-EDITED-TEXT-BUILD-REPORT",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/P1编辑工作本候选稿构建报告.md",
-      "version": "0.1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-WUGUO-FIDELITY-AUDIT",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/WUGUO来源文本与候选编辑工作本一致性核验报告.md",
-      "version": "1.1",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-SUSPECT-GLYPH-INVENTORY",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/P1候选全本疑似异常字符清单.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH04-05-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第四、五回数字参校记录.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-050"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH06-07-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第六、七回数字文本对读记录.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-032"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-ACCEPTANCE-CHECKLIST",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/P1正式定本验收清单.md",
-      "version": "1.2",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045",
-        "SRC-007",
-        "SRC-012",
-        "SRC-054",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-VERSION-NOTE",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/版本说明.md",
-      "version": "0.1.2",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-007",
-        "SRC-012",
-        "SRC-054",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH09-12-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第九至十二回数字文本差异对读记录.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-032"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH09-10-CADAL-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第九、十回CADAL与数字文本校勘记录.md",
-      "version": "2.7",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-032",
-        "SRC-054",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CH09-12-COLLATION",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-CH11-12-CADAL-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第十一、十二回CADAL疑字对读记录.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-032",
-        "SRC-054",
-        "SRC-056"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CH09-12-COLLATION",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CADAL-IDENTITY-CHECK",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/CADAL02000633书目身份与图像证据核查.md",
-      "version": "1.1",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-054",
-        "SRC-057"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CADAL-CH13-16-COVERAGE",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第十三、十四、十六回CADAL页面覆盖核查.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-054"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CADAL-CH15-COLLATION",
-      "artifact_type": "chapter_collation",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第十五回CADAL与WUGUO初步对读记录.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-054"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CADAL-CH17-21-COVERAGE",
-      "artifact_type": "chapter_collation",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第十七至二十一回CADAL页面覆盖与异文初查.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-054"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CADAL-CH22-26-COVERAGE",
-      "artifact_type": "chapter_collation",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第二十二至二十六回CADAL页面覆盖与异文初查.md",
-      "version": "1.4",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-054"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH24-26-EXTRACT",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第二十四至二十六回关键段OCR摘录.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH22-26-COLLATION",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第二十二至二十六回NA11015参校补记.md",
-      "version": "1.1",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-054",
-        "SRC-007"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-NA11015-BOOK-INDEX",
-          "version": "1.2"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH24-OCR",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第二十四回完整页面OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH25-OCR",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第二十五回完整页面OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH26-OCR",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第二十六回完整页面OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-SRC012-MIRROR-REVIEW",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/SRC-012嘉会堂本八册公开镜像与原叶定位复核.md",
-      "version": "1.9",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-007",
-        "SRC-012"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-APPROVED-TEXT-EDITS",
-      "artifact_type": "approved_text_edits",
-      "phase_anchor": "N2D-P1",
-      "path": "00-project/approved-text-edits.json",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-GHT-CH09-TRANSCRIPTION",
-      "artifact_type": "source_transcription",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/guanghuitang/第三册第九回原叶转录稿.md",
-      "version": "0.12.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-012"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-U013-WITNESS-ALIGNMENT",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/U013嘉会堂原叶与CADAL、WUGUO逐句对齐表.md",
-      "version": "0.2.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-012",
-        "SRC-045",
-        "SRC-054"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-GHT-CH09-TRANSCRIPTION",
-          "version": "0.12.0"
-        },
-        {
-          "artifact_id": "A-P1-CH09-10-CADAL-COLLATION",
-          "version": "2.7"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-UTOKYO-MICROFILM-LEAD",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/东京大学东洋文化研究所嘉会堂本微缩胶片线索核查.md",
-      "version": "1.2",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-058",
-        "SRC-012",
-        "SRC-007"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-STORY-COMPLETENESS",
-      "artifact_type": "acceptance_criteria",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/P1故事内容完整性核读准则.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-007",
-        "SRC-012",
-        "SRC-050",
-        "SRC-052",
-        "SRC-054"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-PREACCEPTANCE-AUDIT",
-          "version": "4.5"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-CH08-10-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第八至十回蛋子和尚盗法故事链核对.md",
-      "version": "1.1",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-007",
-        "SRC-012",
-        "SRC-032",
-        "SRC-050",
-        "SRC-054"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-CH10-11-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第十至十一回第三次盗法与访师故事链核对.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-054",
-        "SRC-050"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-CH11-14-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第十一至十四回圣姑炼法与媚儿再现故事链核对.md",
-      "version": "1.3",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-054",
-        "SRC-050",
-        "SRC-032"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-CH14-16-MEIYER-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第十四至十六回媚儿入东京与永儿投生故事链核对.md",
-      "version": "1.2",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-054",
-        "SRC-050"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-CH16-18-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第十六至十八回张鸾祈雨与圣姑母女重逢故事链核对.md",
-      "version": "1.2",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-054",
-        "SRC-050"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-CH18-20-YONGER-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第十八至二十回永儿受法与胡家复起故事链核对.md",
-      "version": "1.2",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-054",
-        "SRC-050"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-CH21-23-YONGER-MARRIAGE-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第二十一至二十三回永儿婚事与游仙枕故事链核对.md",
-      "version": "1.1",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-CH23-25-YOUXIANZHEN-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第二十三至二十五回游仙枕与永儿赴郑州故事链核对.md",
-      "version": "1.4",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-CH26-28-BAOZHENG-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第二十六至二十八回卜吉脱难与莫坡寺入妖窟故事链核对.md",
-      "version": "1.5",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-CH29-30-DANZI-LIER-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第二十九至三十回弹子和尚募缘与李二遭报故事链核对.md",
-      "version": "1.5",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-CH31-32-WANGZE-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第三十一至三十二回王则起事与永儿再结姻缘故事链核对.md",
-      "version": "1.2",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-CH31-34-BEIZHOU-REBELLION-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第三十一至三十四回王则起事与贝州战事故事链核对.md",
-      "version": "1.4",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第三十五至四十回三遂平妖与天书因果收束故事链核对.md",
-      "version": "2.3",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-CH01-03-ORIGIN-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第一至三回白猿盗书与狐妖入世故事链核对.md",
-      "version": "1.1",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
-      "artifact_type": "story_completeness_audit",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第四至八回老狐入世与蛋子和尚出世故事链核对.md",
-      "version": "1.2",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-      "artifact_type": "story_completeness_master_review",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/全书四十回故事链总复核.md",
-      "version": "4.6",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-012",
-        "SRC-007"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-STORY-COMPLETENESS",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-CH01-03-ORIGIN-STORY-CHAIN",
-          "version": "1.1"
-        },
-        {
-          "artifact_id": "A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
-          "version": "1.2"
-        },
-        {
-          "artifact_id": "A-P1-CH08-10-STORY-CHAIN",
-          "version": "1.1"
-        },
-        {
-          "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
-          "version": "2.3"
-        },
-        {
-          "artifact_id": "A-P1-CH01-LAMP-MONKEY-EPISODE",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-CH31-34-BEIZHOU-REBELLION-STORY-CHAIN",
-          "version": "1.4"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-FORMAL-EDITION-ACCEPTANCE-REVIEW",
-      "artifact_type": "acceptance_review",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/P1正式定本验收审查记录.md",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045",
-        "SRC-012"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "4.6"
-        },
-        {
-          "artifact_id": "A-P1-U013-WITNESS-ALIGNMENT",
-          "version": "0.2.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-CH23-40-DETAILED-REVIEWS",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/逐回故事链复核增补索引-2026-12-02.md",
-      "version": "1.0",
-      "status": "ready_for_review",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-056",
-        "SRC-060",
-        "SRC-061",
-        "SRC-062",
-        "SRC-063",
-        "SRC-068",
-        "SRC-069",
-        "SRC-070",
-        "SRC-071",
-        "SRC-072",
-        "SRC-073",
-        "SRC-074",
-        "SRC-075",
-        "SRC-076",
-        "SRC-077",
-        "SRC-078",
-        "SRC-079",
-        "SRC-080",
-        "SRC-081",
-        "SRC-082",
-        "SRC-083",
-        "SRC-084",
-        "SRC-085",
-        "SRC-086",
-        "SRC-087",
-        "SRC-088",
-        "SRC-089"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-FORMAL-EDITION-ACCEPTANCE-REVIEW",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-B04-CH16-17",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/B04第十六至十七回纪年与五龙颜色复核-2026-12-02.md",
-      "version": "1.0",
-      "status": "ready_for_review",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-056",
-        "SRC-063",
-        "SRC-068"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-B04-CH17-32-MONEY",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/B04第十七与三十二回千贯钱及军饷连续性复核-2026-12-02.md",
-      "version": "1.0",
-      "status": "ready_for_review",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-056"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-PRIMARY-BASELINE-RESET",
-      "artifact_type": "baseline_reconstruction_plan",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/P1主要参考文本基线重建方案-2026-12-02.md",
-      "version": "1.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052",
-        "SRC-056",
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CTEXT-COVERAGE-INDEX",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-CTEXT-DESIGNATED-ENTRY",
-      "artifact_type": "source_identity_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/ctext/作者指定CText书目入口SRC-056来源说明.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-056"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-CH01-PRIMARY-COLLATION",
-      "artifact_type": "chapter_collation_record",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第一回SRC-056与NA11015故事链对读记录-2026-12-02.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-056",
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-CH02-PRIMARY-COLLATION",
-      "artifact_type": "chapter_collation_record",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第二回NA11015与CText补充见证故事链核对-2026-12-02.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052",
-        "SRC-090",
-        "SRC-056"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH13-OCR",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第十三回完整页面OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH14-OCR",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第十四回连续分页OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH15-OCR",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第十五回连续分页OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH16-OCR",
-      "artifact_type": "text_derivative",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/digital-witnesses/shidian-ocr/第十六回完整页面OCR.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-      "artifact_type": "story_continuity_matrix",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/P1全书人物身份与伏笔闭环矩阵-2026-12-02.md",
-      "version": "3.7",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-056",
-        "SRC-090"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "4.6"
-        },
-        {
-          "artifact_id": "A-P1-CH01-03-ORIGIN-STORY-CHAIN",
-          "version": "1.1"
-        },
-        {
-          "artifact_id": "A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
-          "version": "1.2"
-        },
-        {
-          "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
-          "version": "2.3"
-        },
-        {
-          "artifact_id": "A-P1-CH01-LAMP-MONKEY-EPISODE",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-BUILD-README",
-      "artifact_type": "edition_build_workspace",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/README.md",
-      "version": "1.1",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052",
-        "SRC-056",
-        "SRC-090",
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-BUILD-RULES",
-      "artifact_type": "edition_assembly_rules",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/assembly-rules.md",
-      "version": "1.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052",
-        "SRC-056",
-        "SRC-090",
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-SOURCE-COVERAGE",
-      "artifact_type": "primary_source_coverage_matrix",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/source-coverage.md",
-      "version": "1.1",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052",
-        "SRC-056",
-        "SRC-090",
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-NA11015-INDEX",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-CTEXT-COVERAGE-INDEX",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-STAGED-SNAPSHOTS",
-      "artifact_type": "primary_source_text_snapshot_set",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/source-text/NA11015/README.md",
-      "version": "1.2",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-BOUNDARY-REVIEW",
-      "artifact_type": "source_snapshot_boundary_review",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/NA11015暂存快照边界核查-2026-12-02.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-NA11015-STAGED-SNAPSHOTS",
-          "version": "1.2"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH19-20-SNAPSHOTS",
-      "artifact_type": "source_text_snapshots",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/source-text/NA11015/README.md",
-      "version": "1.2",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH17-21-RECHECK",
-      "artifact_type": "source_access_recheck",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/第十七至二十一回NA11015页面复开状态更新-2026-12-02.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-NA11015-CH10-EXCERPTS",
-      "artifact_type": "source_text_excerpt",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/source-text/NA11015/第十回数字正文片段-前三页.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-SRC056-CATALOG-ATTRIBUTION-REVIEW",
-      "artifact_type": "source_identity_review",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/SRC-056目录对象与正文链接归属复核-2026-12-02.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-056",
-        "SRC-090"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-SRC056-PUBLIC-INDEX-RECHECK",
-      "artifact_type": "source_identity_review",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/SRC-056目录对象与正文链接归属复核-2026-12-02.md",
-      "version": "1.1",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-056",
-        "SRC-090"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-SRC056-CATALOG-ATTRIBUTION-REVIEW",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-CH37-40-WORKING-CANDIDATES",
-      "artifact_type": "working_text_candidates",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/chapters/working-candidates/",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-NA11015-STAGED-SNAPSHOTS",
-          "version": "1.2"
-        },
-        {
-          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.7"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-CH03-26-WORKING-CANDIDATES",
-      "artifact_type": "working_text_candidates",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/chapters/working-candidates/",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-NA11015-STAGED-SNAPSHOTS",
-          "version": "1.2"
-        },
-        {
-          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.7"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-CH10-12-PAGE-REOPEN",
-      "artifact_type": "source_coverage_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/第十至十二回NA11015网页数字正文逐页复开记录-2026-12-02.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-PROVISIONAL-EDITION-020",
-      "artifact_type": "provisional_edited_text",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/",
-      "version": "0.2.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052",
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CH37-40-WORKING-CANDIDATES",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-CH03-26-WORKING-CANDIDATES",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.7"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-FROZEN-EDITION-100",
-      "artifact_type": "edited_text_bundle",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/README.md",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052",
-        "SRC-056",
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03",
-      "edition_id": "SAN-SUI-PING-YAO-40-WORKING-EDITION",
-      "expected_units": 40,
-      "chapters_dir": "chapters",
-      "full_text_path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/全本.txt",
-      "chapter_order": [
-        "第一回.txt",
-        "第二回.txt",
-        "第三回.txt",
-        "第四回.txt",
-        "第五回.txt",
-        "第六回.txt",
-        "第七回.txt",
-        "第八回.txt",
-        "第九回.txt",
-        "第十回.txt",
-        "第十一回.txt",
-        "第十二回.txt",
-        "第十三回.txt",
-        "第十四回.txt",
-        "第十五回.txt",
-        "第十六回.txt",
-        "第十七回.txt",
-        "第十八回.txt",
-        "第十九回.txt",
-        "第二十回.txt",
-        "第二十一回.txt",
-        "第二十二回.txt",
-        "第二十三回.txt",
-        "第二十四回.txt",
-        "第二十五回.txt",
-        "第二十六回.txt",
-        "第二十七回.txt",
-        "第二十八回.txt",
-        "第二十九回.txt",
-        "第三十回.txt",
-        "第三十一回.txt",
-        "第三十二回.txt",
-        "第三十三回.txt",
-        "第三十四回.txt",
-        "第三十五回.txt",
-        "第三十六回.txt",
-        "第三十七回.txt",
-        "第三十八回.txt",
-        "第三十九回.txt",
-        "第四十回.txt"
-      ],
-      "base_source_refs": [
-        "SRC-052",
-        "SRC-045"
-      ],
-      "frozen": false,
-      "frozen_at": null,
-      "freeze_sha256": null,
-      "edition_status": "superseded"
-    },
-    {
       "artifact_id": "A-P2-CHAPTER-INDEX",
       "artifact_type": "research_note",
       "phase_anchor": "N2D-P2",
@@ -3631,14 +136,6 @@
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
-        },
-        {
-          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "4.6"
-        },
-        {
-          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.7"
         }
       ],
       "updated_at": "2026-12-03"
@@ -3657,14 +154,6 @@
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
-        },
-        {
-          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "4.6"
-        },
-        {
-          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.7"
         }
       ],
       "updated_at": "2026-12-03"
@@ -3683,14 +172,6 @@
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
-        },
-        {
-          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "4.6"
-        },
-        {
-          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.7"
         }
       ],
       "updated_at": "2026-12-03"
@@ -3709,14 +190,6 @@
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
-        },
-        {
-          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "4.6"
-        },
-        {
-          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.7"
         }
       ],
       "updated_at": "2026-12-03"
@@ -3735,14 +208,6 @@
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
-        },
-        {
-          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "4.6"
-        },
-        {
-          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.7"
         }
       ],
       "updated_at": "2026-12-03"
@@ -3761,600 +226,8 @@
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
-        },
-        {
-          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "4.6"
-        },
-        {
-          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.7"
         }
       ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P2-EXECUTION-RECORD",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P2",
-      "path": "01-original-research/P2阶段执行记录.md",
-      "version": "0.2.2",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        },
-        {
-          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "4.6"
-        },
-        {
-          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.7"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-FROZEN-CHAPTER-INDEX",
-      "artifact_type": "chapter_index",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/README.md",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITED-TEXT-FULL-100",
-      "artifact_type": "edited_text_full_text",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/全本.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052",
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-01",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第一回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-02",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-03",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-04",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第四回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-05",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第五回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-06",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第六回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-07",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第七回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-08",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第八回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-09",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第九回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-10",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-11",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十一回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-12",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十二回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-13",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十三回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-14",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十四回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-15",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十五回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-16",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十六回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-17",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十七回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-18",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十八回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-19",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第十九回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-20",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-21",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十一回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-22",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十二回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-23",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十三回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-24",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十四回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-25",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十五回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-26",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十六回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-27",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十七回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-28",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十八回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-29",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第二十九回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-30",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-31",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十一回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-32",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十二回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-33",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十三回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-34",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十四回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-35",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十五回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-36",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十六回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-37",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十七回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-38",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十八回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-39",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第三十九回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-EDITION-CH-40",
-      "artifact_type": "edited_text_chapter",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/authoritative-text/SAN-SUI-PING-YAO-40-WORKING-EDITION/chapters/第四十回.txt",
-      "version": "1.0.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-CH01-LAMP-MONKEY-EPISODE",
-      "artifact_type": "story_chain_review",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第一回灯花猕猴独立插曲核对.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [],
       "updated_at": "2026-12-03"
     },
     {
@@ -4372,24 +245,8 @@
       ],
       "depends_on": [
         {
-          "artifact_id": "A-P1-WUGUO-BUNDLE",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-40CH-STORY-CHAIN-MASTER-REVIEW",
-          "version": "4.6"
-        },
-        {
-          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.7"
-        },
-        {
-          "artifact_id": "A-P1-CH35-40-THREE-SUIS-FINAL-STORY-CHAIN",
-          "version": "2.3"
-        },
-        {
-          "artifact_id": "A-P1-PREACCEPTANCE-AUDIT",
-          "version": "4.5"
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-03"
@@ -4487,58 +344,6 @@
         }
       ],
       "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P3-EXECUTION-LOG",
-      "artifact_type": "phase_execution_log",
-      "phase_anchor": "N2D-P3",
-      "path": "02-story-dossiers/P3阶段执行记录.md",
-      "version": "0.7.1",
-      "status": "accepted",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        },
-        {
-          "artifact_id": "A-P2-CHAPTER-INDEX",
-          "version": "0.3.0"
-        },
-        {
-          "artifact_id": "A-P2-OVERALL-PLOT",
-          "version": "0.3.1"
-        },
-        {
-          "artifact_id": "A-P2-RELATIONSHIPS",
-          "version": "0.3.2"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P4-EXECUTION-LOG",
-      "artifact_type": "phase_execution_log",
-      "phase_anchor": "N2D-P4",
-      "path": "02-story-dossiers/P4阶段执行记录.md",
-      "version": "0.1.0",
-      "status": "accepted",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        },
-        {
-          "artifact_id": "A-P3-STORY-INDEX",
-          "version": "0.7.1"
-        },
-        {
-          "artifact_id": "A-P3-STORY-BOUNDARY-MAP",
-          "version": "0.7.1"
-        }
-      ],
-      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S001",
@@ -5069,130 +874,35 @@
       "updated_at": "2026-12-04"
     },
     {
-      "artifact_id": "A-P5-INPUT-REGISTER",
-      "artifact_type": "phase_input_register",
-      "phase_anchor": "N2D-P5",
-      "path": "03-adaptation-development/P5输入资格与开发范围登记.md",
-      "version": "1.0",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-04"
-    },
-    {
-      "artifact_id": "A-P5-EXECUTION-LOG",
-      "artifact_type": "phase_execution_log",
-      "phase_anchor": "N2D-P5",
-      "path": "03-adaptation-development/P5阶段执行记录.md",
-      "version": "1.0",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P5-INPUT-REGISTER",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-04"
-    },
-    {
       "artifact_id": "A-P5-T01-PORTFOLIO",
       "artifact_type": "adaptation_value_screen",
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5故事开发价值与核心观众体验初筛.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
-        {
-          "artifact_id": "A-P4-S001",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S002",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S003",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S004",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S005",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S006",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S007",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S008",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S009",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S010",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S011",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S013",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S014",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S015",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S016",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S017",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S018",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S020",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S021",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S022",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P4-S023",
-          "version": "1.0"
-        }
+        "A-P4-S001",
+        "A-P4-S002",
+        "A-P4-S003",
+        "A-P4-S004",
+        "A-P4-S005",
+        "A-P4-S006",
+        "A-P4-S007",
+        "A-P4-S008",
+        "A-P4-S009",
+        "A-P4-S010",
+        "A-P4-S011",
+        "A-P4-S013",
+        "A-P4-S014",
+        "A-P4-S015",
+        "A-P4-S016",
+        "A-P4-S017",
+        "A-P4-S018",
+        "A-P4-S020",
+        "A-P4-S021",
+        "A-P4-S022",
+        "A-P4-S023"
       ],
       "updated_at": "2026-12-04"
     },
@@ -5202,13 +912,10 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S014-永儿引王则起事与叛军政权异化-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
-        {
-          "artifact_id": "A-P4-S014",
-          "version": "1.0"
-        }
+        "A-P4-S014"
       ],
       "updated_at": "2026-12-04"
     },
@@ -5218,13 +925,10 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S016-官军反攻与贝州城破-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
-        {
-          "artifact_id": "A-P4-S016",
-          "version": "1.0"
-        }
+        "A-P4-S016"
       ],
       "updated_at": "2026-12-04"
     },
@@ -5234,13 +938,10 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S017-天庭追责与白猿赎罪-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
-        {
-          "artifact_id": "A-P4-S017",
-          "version": "1.0"
-        }
+        "A-P4-S017"
       ],
       "updated_at": "2026-12-04"
     },
@@ -5250,7 +951,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S008-媚儿被摄东京、入宫被诛与转生胡永儿-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -5266,7 +967,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S009-胡永儿得法、胡家复起与父女冲突-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -5282,7 +983,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S010-永儿与憨哥宿债婚姻及逃离焦家-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -5298,7 +999,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S011-永儿变相跳井与卜吉得鼎及张鸾救援-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -5314,15 +1015,12 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S001-灯花化猕猴扰刘家-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "SRC-045"
       ],
       "depends_on": [
-        {
-          "artifact_id": "A-P4-S001",
-          "version": "0.1.0"
-        }
+        "A-P4-S001"
       ],
       "updated_at": "2026-12-04"
     },
@@ -5332,7 +1030,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S002-袁公盗册刻壁与白猿守洞-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "SRC-045"
       ],
@@ -5350,15 +1048,8 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S003-狐精诱惑赵钱氏与老狐求医救子-改编开发档案.md",
       "version": "1.0",
-      "status": "completed",
-      "source_refs": [
-        "A-P1-WUGUO-CH03",
-        "A-P1-WUGUO-CH04",
-        "A-P1-WUGUO-CH05",
-        "A-P1-WUGUO-CH06",
-        "A-P4-S003",
-        "A-P4-S004"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -5366,11 +1057,11 @@
         },
         {
           "artifact_id": "A-P4-S003",
-          "version": "accepted"
+          "version": "0.1.0"
         },
         {
           "artifact_id": "A-P4-S004",
-          "version": "accepted"
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5381,15 +1072,8 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S004-左瘸儿复仇心起剑门留师与母子分途-改编开发档案.md",
       "version": "1.0",
-      "status": "completed",
-      "source_refs": [
-        "A-P1-WUGUO-CH03",
-        "A-P1-WUGUO-CH04",
-        "A-P1-WUGUO-CH05",
-        "A-P1-WUGUO-CH06",
-        "A-P4-S003",
-        "A-P4-S004"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -5397,11 +1081,11 @@
         },
         {
           "artifact_id": "A-P4-S003",
-          "version": "accepted"
+          "version": "0.1.0"
         },
         {
           "artifact_id": "A-P4-S004",
-          "version": "accepted"
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5412,14 +1096,8 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S005-异蛋出世埋而复生及蛋子和尚被收养-改编开发档案.md",
       "version": "1.0",
-      "status": "completed",
-      "source_refs": [
-        "A-P1-WUGUO-CH07",
-        "A-P1-WUGUO-CH08",
-        "A-P1-WUGUO-CH37",
-        "A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
-        "A-P4-S005"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -5427,7 +1105,7 @@
         },
         {
           "artifact_id": "A-P4-S005",
-          "version": "accepted"
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5438,19 +1116,8 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S006-蛋子和尚三次入洞摹取秘法-改编开发档案.md",
       "version": "1.0",
-      "status": "completed",
-      "source_refs": [
-        "A-P1-WUGUO-CH08",
-        "A-P1-WUGUO-CH09",
-        "A-P1-WUGUO-CH10",
-        "A-P1-WUGUO-CH11",
-        "A-P1-WUGUO-CH12",
-        "A-P1-WUGUO-CH37",
-        "A-P1-CH08-10-STORY-CHAIN",
-        "A-P1-CH10-11-STORY-CHAIN",
-        "A-P4-S006",
-        "A-P4-S002"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -5458,11 +1125,11 @@
         },
         {
           "artifact_id": "A-P4-S006",
-          "version": "accepted"
+          "version": "0.1.0"
         },
         {
           "artifact_id": "A-P4-S002",
-          "version": "accepted"
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5473,12 +1140,8 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S007-张大鹏伪造祥符天书朱能败亡与改名张鸾-改编开发档案.md",
       "version": "1.0",
-      "status": "completed",
-      "source_refs": [
-        "A-P1-EDITED-TEXT-BUNDLE",
-        "A-P1-WUGUO-CH14",
-        "A-P4-S007"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -5486,7 +1149,7 @@
         },
         {
           "artifact_id": "A-P4-S007",
-          "version": "accepted"
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5497,12 +1160,8 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S013-弹子和尚募缘破杜七圣续头法及遭官府追捕-改编开发档案.md",
       "version": "1.0",
-      "status": "completed",
-      "source_refs": [
-        "A-P1-WUGUO-CH29",
-        "A-P1-WUGUO-CH30",
-        "A-P4-S013"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -5510,7 +1169,7 @@
         },
         {
           "artifact_id": "A-P4-S013",
-          "version": "accepted"
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5521,18 +1180,16 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S015-赵无瑕拒婚殉节鬼魂预警与关疑祭奠-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P4-S015",
-        "A-P1-WUGUO-CH35",
-        "A-P1-WUGUO-CH36",
-        "A-P1-WUGUO-CH37",
-        "A-P1-WUGUO-CH40"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-S015",
           "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5543,16 +1200,16 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S018-张鸾卜吉退出王则集团及后世补叙-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P4-S018",
-        "A-P1-WUGUO-CH36",
-        "A-P1-WUGUO-CH40"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-S018",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5563,20 +1220,16 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S020-圣姑依杨家资源建立修炼共同体并留下圣姑堂-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P4-S020",
-        "A-P1-WUGUO-CH06",
-        "A-P1-WUGUO-CH07",
-        "A-P1-WUGUO-CH11",
-        "A-P1-WUGUO-CH12",
-        "A-P1-WUGUO-CH13",
-        "A-P1-WUGUO-CH14"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-S020",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5587,16 +1240,16 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S021-张鸾祈雨五龙斗法与三人会见圣姑-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P4-S021",
-        "A-P1-WUGUO-CH17",
-        "A-P1-WUGUO-CH18"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-S021",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5607,16 +1260,16 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S022-九天游仙枕转交试梦与误毁释放宫人-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P4-S022",
-        "A-P1-WUGUO-CH23",
-        "A-P1-WUGUO-CH24"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-S022",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5627,16 +1280,16 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S023-瘸师引任迁张琪吴旺入莫坡寺受法与贝州结盟-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P4-S023",
-        "A-P1-WUGUO-CH27",
-        "A-P1-WUGUO-CH28"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-S023",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5647,15 +1300,16 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T02-原著改编边界总审查与跨故事因果接口.md",
       "version": "0.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P5-T01-PORTFOLIO",
-        "A-P4-FINAL-CONTENT-REVIEW"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P5-T01-PORTFOLIO",
           "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5666,7 +1320,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T03-人物影视化总研究.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         "A-P5-T01-PORTFOLIO",
@@ -5681,17 +1335,8 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T03-人物影视化研究-S001-S007单元人物群.md",
       "version": "0.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P4-S001",
-        "A-P4-S002",
-        "A-P4-S003",
-        "A-P4-S004",
-        "A-P4-S005",
-        "A-P4-S006",
-        "A-P4-S007",
-        "A-P1-EDITED-TEXT-BUNDLE"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -5699,7 +1344,35 @@
         },
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S001",
+          "version": "0.1.1"
+        },
+        {
+          "artifact_id": "A-P4-S002",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S003",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S004",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S005",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S006",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S007",
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5710,14 +1383,8 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T03-人物影视化研究-S008-S011永儿前史与宿债人物群.md",
       "version": "0.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P4-S008",
-        "A-P4-S009",
-        "A-P4-S010",
-        "A-P4-S011",
-        "A-P1-EDITED-TEXT-BUNDLE"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -5725,7 +1392,23 @@
         },
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S008",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S009",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S010",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S011",
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5736,16 +1419,8 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T03-人物影视化研究-S013-S018贝州政战与天庭人物群.md",
       "version": "0.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P4-S013",
-        "A-P4-S014",
-        "A-P4-S015",
-        "A-P4-S016",
-        "A-P4-S017",
-        "A-P4-S018",
-        "A-P1-EDITED-TEXT-BUNDLE"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -5753,7 +1428,31 @@
         },
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S013",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S014",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S015",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S016",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S017",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S018",
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5764,14 +1463,8 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T03-人物影视化研究-S020-S023修炼共同体与招募网络.md",
       "version": "0.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P4-S020",
-        "A-P4-S021",
-        "A-P4-S022",
-        "A-P4-S023",
-        "A-P1-EDITED-TEXT-BUNDLE"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -5779,7 +1472,23 @@
         },
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S020",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S021",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S022",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S023",
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5790,17 +1499,8 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T03-全书人物连续性与弧线交叉复核.md",
       "version": "0.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P5-T03-CHARACTER-RESEARCH",
-        "A-P5-T03-CHARACTER-RESEARCH-S001-S007",
-        "A-P5-T03-CHARACTER-RESEARCH-S008-S011",
-        "A-P5-T03-CHARACTER-RESEARCH-S013-S018",
-        "A-P5-T03-CHARACTER-RESEARCH-S020-S023",
-        "A-P1-EDITED-TEXT-BUNDLE",
-        "A-P3-STORY-BOUNDARIES",
-        "A-P4-FINAL-CONTENT-REVIEW"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -5808,7 +1508,31 @@
         },
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P5-T03-CHARACTER-RESEARCH",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-CHARACTER-RESEARCH-S001-S007",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-CHARACTER-RESEARCH-S008-S011",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-CHARACTER-RESEARCH-S013-S018",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-CHARACTER-RESEARCH-S020-S023",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P3-STORY-BOUNDARY-MAP",
+          "version": "0.7.1"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5819,13 +1543,8 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T04-全书戏剧结构开发与跨故事衔接总审查.md",
       "version": "0.2",
-      "status": "completed",
-      "source_refs": [
-        "A-P5-T01-STORY-DEVELOPMENT-VALUE",
-        "A-P5-T02-BOUNDARY-REVIEW",
-        "A-P5-T03-FULL-CAST-CROSS-REVIEW",
-        "A-P4-FINAL-CONTENT-REVIEW"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -5833,7 +1552,19 @@
         },
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P5-T01-PORTFOLIO",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T02-BOUNDARY-REVIEW",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-FULL-CAST-CROSS-REVIEW",
+          "version": "0.1"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5844,14 +1575,8 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T05-奇幻内容视听化与法术规则总审查.md",
       "version": "0.2",
-      "status": "completed",
-      "source_refs": [
-        "A-P5-T01-STORY-DEVELOPMENT-VALUE",
-        "A-P5-T02-BOUNDARY-REVIEW",
-        "A-P5-T03-FULL-CAST-CROSS-REVIEW",
-        "A-P5-T04-STRUCTURE-CROSS-REVIEW",
-        "A-P4-FINAL-CONTENT-REVIEW"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -5859,7 +1584,23 @@
         },
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P5-T01-PORTFOLIO",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T02-BOUNDARY-REVIEW",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-FULL-CAST-CROSS-REVIEW",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T04-STRUCTURE-CROSS-REVIEW",
+          "version": "0.2"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5870,22 +1611,36 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T06-影视形式判断与组合开发风险总审查.md",
       "version": "0.2",
-      "status": "completed",
-      "source_refs": [
-        "A-P5-T01-STORY-DEVELOPMENT-VALUE",
-        "A-P5-T02-BOUNDARY-REVIEW",
-        "A-P5-T03-FULL-CAST-CROSS-REVIEW",
-        "A-P5-T04-STRUCTURE-CROSS-REVIEW",
-        "A-P5-T05-FANTASY-AUDIOVISUAL-REVIEW"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
         },
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P5-T01-PORTFOLIO",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T02-BOUNDARY-REVIEW",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-FULL-CAST-CROSS-REVIEW",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T04-STRUCTURE-CROSS-REVIEW",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P5-T05-FANTASY-AUDIOVISUAL-REVIEW",
+          "version": "0.2"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5896,23 +1651,40 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T07-最终改编开发档案目录与用户决策清单.md",
       "version": "0.2",
-      "status": "completed",
-      "source_refs": [
-        "A-P5-T01-STORY-DEVELOPMENT-VALUE",
-        "A-P5-T02-BOUNDARY-REVIEW",
-        "A-P5-T03-FULL-CAST-CROSS-REVIEW",
-        "A-P5-T04-STRUCTURE-CROSS-REVIEW",
-        "A-P5-T05-FANTASY-AUDIOVISUAL-REVIEW",
-        "A-P5-T06-FORMAT-RISK-REVIEW"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
         },
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P5-T01-PORTFOLIO",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T02-BOUNDARY-REVIEW",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-FULL-CAST-CROSS-REVIEW",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T04-STRUCTURE-CROSS-REVIEW",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P5-T05-FANTASY-AUDIOVISUAL-REVIEW",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P5-T06-FORMAT-RISK-REVIEW",
+          "version": "0.2"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5923,14 +1695,16 @@
       "phase_anchor": "N2D-P6",
       "path": "04-development-decision/P6-A-狐女永儿-概念研究.md",
       "version": "0.2",
-      "status": "completed",
-      "source_refs": [
-        "A-P5-T07-FINAL-DOSSIER-INDEX"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P5-T07-FINAL-DOSSIER-INDEX",
+          "version": "0.2"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5941,14 +1715,16 @@
       "phase_anchor": "N2D-P6",
       "path": "04-development-decision/P6-B-贝州风云-概念研究.md",
       "version": "0.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P5-T07-FINAL-DOSSIER-INDEX"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P5-T07-FINAL-DOSSIER-INDEX",
+          "version": "0.2"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5959,14 +1735,16 @@
       "phase_anchor": "N2D-P6",
       "path": "04-development-decision/P6-C-双路线综合比较.md",
       "version": "0.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P5-T07-FINAL-DOSSIER-INDEX"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P5-T07-FINAL-DOSSIER-INDEX",
+          "version": "0.2"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5977,14 +1755,16 @@
       "phase_anchor": "N2D-P6",
       "path": "04-development-decision/P6-D-双路线开发决策方案.md",
       "version": "1.1",
-      "status": "completed",
-      "source_refs": [
-        "A-P5-T07-FINAL-DOSSIER-INDEX"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P5-T07-FINAL-DOSSIER-INDEX",
+          "version": "0.2"
         }
       ],
       "updated_at": "2026-12-04"
@@ -5995,10 +1775,8 @@
       "phase_anchor": "N2D-P6",
       "path": "04-development-decision/P6-T04-剧本开发交接.md",
       "version": "1.0",
-      "status": "completed",
-      "source_refs": [
-        "A-P6-D-DECISION-PROPOSAL"
-      ],
+      "status": "accepted",
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P6-D-DECISION-PROPOSAL",
@@ -6006,7 +1784,681 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P7-YONGER-OUTLINE",
+      "artifact_type": "story_outline",
+      "phase_anchor": "N2D-P7",
+      "path": "05-screenplay-development/狐女永儿/故事大纲.md",
+      "version": "0.6",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04",
+      "accepted_at": "2026-12-04",
+      "reviewer": "user"
+    },
+    {
+      "artifact_id": "A-P7-BEIZHOU-OUTLINE",
+      "artifact_type": "story_outline",
+      "phase_anchor": "N2D-P7",
+      "path": "05-screenplay-development/贝州风云/故事大纲.md",
+      "version": "0.7",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "accepted_at": "2026-12-05",
+      "reviewer": "user"
+    },
+    {
+      "artifact_id": "A-P7-YONGER-CAST",
+      "artifact_type": "character_development",
+      "phase_anchor": "N2D-P7",
+      "path": "05-screenplay-development/狐女永儿/人物开发.md",
+      "version": "0.3",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04",
+      "accepted_at": "2026-12-04",
+      "reviewer": "user"
+    },
+    {
+      "artifact_id": "A-P7-BEIZHOU-CAST",
+      "artifact_type": "character_development",
+      "phase_anchor": "N2D-P7",
+      "path": "05-screenplay-development/贝州风云/人物开发.md",
+      "version": "0.4",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "accepted_at": "2026-12-05",
+      "reviewer": "user"
+    },
+    {
+      "artifact_id": "A-P7-T04-REVIEW",
+      "artifact_type": "content_review",
+      "phase_anchor": "N2D-P7",
+      "path": "05-screenplay-development/P7-T04-综合审查.md",
+      "version": "0.2",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04",
+      "accepted_at": "2026-12-04",
+      "reviewer": "user"
+    },
+    {
+      "artifact_id": "A-P8-T01-SPECS",
+      "artifact_type": "development_spec",
+      "phase_anchor": "N2D-P8",
+      "path": "05-screenplay-development/P8-T01-开发规格.md",
+      "version": "1.0",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P7-YONGER-OUTLINE",
+          "version": "0.6"
+        },
+        {
+          "artifact_id": "A-P7-BEIZHOU-OUTLINE",
+          "version": "0.4"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P8-YONGER-EPISODES",
+      "artifact_type": "episode_outline",
+      "phase_anchor": "N2D-P8",
+      "path": "05-screenplay-development/狐女永儿/分集大纲.md",
+      "version": "1.0",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P7-YONGER-OUTLINE",
+          "version": "0.6"
+        },
+        {
+          "artifact_id": "A-P7-YONGER-CAST",
+          "version": "0.3"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04",
+      "reviewer": "user",
+      "accepted_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P8-BEIZHOU-SCENES",
+      "artifact_type": "scene_outline",
+      "phase_anchor": "N2D-P8",
+      "path": "05-screenplay-development/贝州风云/分场大纲.md",
+      "version": "0.9",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P7-BEIZHOU-OUTLINE",
+          "version": "0.7"
+        },
+        {
+          "artifact_id": "A-P7-BEIZHOU-CAST",
+          "version": "0.4"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "reviewer": "user",
+      "accepted_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P8-T03-REVIEW",
+      "artifact_type": "structure_review",
+      "phase_anchor": "N2D-P8",
+      "path": "05-screenplay-development/P8-T03-结构审查.md",
+      "version": "0.1",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-YONGER-EPISODES",
+          "version": "0.2",
+          "historical": true
+        },
+        {
+          "artifact_id": "A-P8-BEIZHOU-SCENES",
+          "version": "0.2",
+          "historical": true
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04",
+      "reviewer": "user",
+      "accepted_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-YONGER-01-03",
+      "artifact_type": "screenplay_batch",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/狐女永儿/剧本/01-03集.md",
+      "version": "0.14",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-YONGER-EPISODES",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-BEIZHOU-01-06",
+      "artifact_type": "screenplay_batch",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/贝州风云/剧本/第一幕-01-06场.md",
+      "version": "0.3",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-BEIZHOU-SCENES",
+          "version": "0.9"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "accepted_at": "2026-12-05",
+      "reviewer": "user"
+    },
+    {
+      "artifact_id": "A-P9-YONGER-04-12",
+      "artifact_type": "screenplay_batch",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/狐女永儿/剧本/04-12集.md",
+      "version": "0.13",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-YONGER-EPISODES",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-BEIZHOU-07-22",
+      "artifact_type": "screenplay_batch",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/贝州风云/剧本/第一幕-07-22场.md",
+      "version": "0.8",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-BEIZHOU-SCENES",
+          "version": "0.9"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "accepted_at": "2026-12-05",
+      "reviewer": "user"
+    },
+    {
+      "artifact_id": "A-P9-YONGER-13-24",
+      "artifact_type": "screenplay_batch",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/狐女永儿/剧本/13-24集.md",
+      "version": "0.19",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-YONGER-EPISODES",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-BEIZHOU-23-36",
+      "artifact_type": "screenplay_batch",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/贝州风云/剧本/第二幕-23-36场.md",
+      "version": "0.5",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-BEIZHOU-SCENES",
+          "version": "0.9"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "accepted_at": "2026-12-05",
+      "reviewer": "user"
+    },
+    {
+      "artifact_id": "A-P9-YONGER-25-36",
+      "artifact_type": "screenplay_batch",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/狐女永儿/剧本/25-36集.md",
+      "version": "0.21",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-YONGER-EPISODES",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-BEIZHOU-37-50",
+      "artifact_type": "screenplay_batch",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/贝州风云/剧本/第二幕-37-50场.md",
+      "version": "0.7",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-BEIZHOU-SCENES",
+          "version": "0.9"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "accepted_at": "2026-12-05",
+      "reviewer": "user"
+    },
+    {
+      "artifact_id": "A-P9-YONGER-37-50",
+      "artifact_type": "screenplay_batch",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/狐女永儿/剧本/37-50集.md",
+      "version": "0.16",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-YONGER-EPISODES",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-BEIZHOU-51-65",
+      "artifact_type": "screenplay_batch",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/贝州风云/剧本/51-65场.md",
+      "version": "0.7",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-BEIZHOU-SCENES",
+          "version": "0.9"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "accepted_at": "2026-12-05",
+      "reviewer": "user"
+    },
+    {
+      "artifact_id": "A-P9-YONGER-51-60",
+      "artifact_type": "screenplay_batch",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/狐女永儿/剧本/51-60集.md",
+      "version": "0.17",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-YONGER-EPISODES",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-BEIZHOU-66-75",
+      "artifact_type": "screenplay_batch",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/贝州风云/剧本/66-75场.md",
+      "version": "0.9",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-BEIZHOU-SCENES",
+          "version": "0.9"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "accepted_at": "2026-12-05",
+      "reviewer": "user"
+    },
+    {
+      "artifact_id": "A-P9-T02-REVIEW",
+      "artifact_type": "screenplay_review",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/P9-T02-全量剧本审查.md",
+      "version": "0.10",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-01-03",
+          "version": "0.1",
+          "historical": true
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-01-06",
+          "version": "0.1",
+          "historical": true
+        },
+        {
+          "artifact_id": "A-P9-YONGER-04-12",
+          "version": "0.1",
+          "historical": true
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-07-22",
+          "version": "0.1",
+          "historical": true
+        },
+        {
+          "artifact_id": "A-P9-YONGER-13-24",
+          "version": "0.1",
+          "historical": true
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-23-36",
+          "version": "0.1",
+          "historical": true
+        },
+        {
+          "artifact_id": "A-P9-YONGER-25-36",
+          "version": "0.1",
+          "historical": true
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-37-50",
+          "version": "0.1",
+          "historical": true
+        },
+        {
+          "artifact_id": "A-P9-YONGER-37-50",
+          "version": "0.1",
+          "historical": true
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-51-65",
+          "version": "0.1",
+          "historical": true
+        },
+        {
+          "artifact_id": "A-P9-YONGER-51-60",
+          "version": "0.1",
+          "historical": true
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-66-75",
+          "version": "0.1",
+          "historical": true
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "accepted_at": "2026-12-05",
+      "reviewer": "user"
+    },
+    {
+      "artifact_id": "A-P9-YONGER-COMPLETE",
+      "artifact_type": "screenplay",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/狐女永儿/完整剧本.md",
+      "version": "0.29",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-01-03",
+          "version": "0.14"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-04-12",
+          "version": "0.13"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-13-24",
+          "version": "0.19"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-25-36",
+          "version": "0.21"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-37-50",
+          "version": "0.16"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-51-60",
+          "version": "0.17"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-YONGER-RECHECK",
+      "artifact_type": "screenplay_review",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/狐女永儿/全剧复验报告.md",
+      "version": "0.33",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-01-03",
+          "version": "0.14"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-04-12",
+          "version": "0.13"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-13-24",
+          "version": "0.19"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-25-36",
+          "version": "0.21"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-37-50",
+          "version": "0.16"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-51-60",
+          "version": "0.17"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-BEIZHOU-COMPLETE",
+      "artifact_type": "complete_screenplay",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/贝州风云/完整剧本.md",
+      "version": "0.7",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-BEIZHOU-SCENES",
+          "version": "0.9"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-01-06",
+          "version": "0.3"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-07-22",
+          "version": "0.8"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-23-36",
+          "version": "0.5"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-37-50",
+          "version": "0.7"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-51-65",
+          "version": "0.7"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-66-75",
+          "version": "0.9"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "accepted_at": "2026-12-05",
+      "reviewer": "user"
     }
   ],
-  "updated_at": "2026-12-04"
+  "updated_at": "2026-12-05"
 }

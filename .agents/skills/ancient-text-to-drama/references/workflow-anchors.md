@@ -36,7 +36,7 @@
 
 ## 项目状态文件
 
-项目根目录下建立 `00-project/workflow-state.md`，至少记录作品名称、用户指定版本/底本、用户要求与边界、当前锚点、每个锚点的输入/输出/验收条件/证据/阻塞项、用户验收记录，以及上游变更影响的下游文件。
+项目根目录下建立 `00-project/workflow-state.md`，只记录当前执行锚点、下一步及未决事项；阶段状态表由项目清单同步，不重复记录任务证据、验收历史或产物列表。每次覆盖旧状态，禁止追加工作日志。
 
 推荐状态表：
 
@@ -135,7 +135,7 @@
 - P4 故事内容修正：复核对应 P5。
 - P5 改编方向调整：不自动改写 P1/P2/P4 的原著事实。
 
-所有回退都在 workflow-state.md 记录原因、影响文件和复核结果。详细依赖核验规则见 [phase-validation-spec.md](phase-validation-spec.md)。
+当前未解决回退事项在 workflow-state.md 简述；解决后移除，历史由Git保存。详细依赖核验规则见 [phase-validation-spec.md](phase-validation-spec.md)。
 
 ## 阶段锚点交付消息格式
 

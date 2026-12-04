@@ -9,7 +9,7 @@
   "source_manifest": "00-project/source-manifest.json",
   "task_log": "00-project/task-log.json",
   "created_at": "2026-12-01",
-  "updated_at": "2026-12-04",
+  "updated_at": "2026-12-05",
   "phases": {
     "P0": {
       "status": "accepted",
@@ -75,92 +75,8 @@
       "auto_validation_status": "passed",
       "content_review_status": "accepted",
       "started_at": "2026-12-03",
-      "started_by": "user",
       "specialist_skill": "story-mining",
       "entry_anchor": "N2D-ENTRY-P3",
-      "current_branch": "research/p3-story-unit-identification",
-      "initial_candidate_count": 20,
-      "deliverables": [
-        "02-story-dossiers/故事索引.md",
-        "02-story-dossiers/故事边界与关联图.md",
-        "02-story-dossiers/P3阶段执行记录.md"
-      ],
-      "note": "P3已由用户验收通过并合并PR #19；P1 WUGUO 0.1.3继续冻结，P2保持accepted。P4尚未启动，保持pending，等待明确启动。",
-      "latest_review": {
-        "date": "2026-12-03",
-        "chapters_reviewed": "1—40",
-        "active_candidate_count": 22,
-        "merged_candidate_ids": [
-          "S019"
-        ],
-        "changes": [
-          "S003收窄至第3—4回",
-          "S004收窄至第5—6回",
-          "S005收窄至第7—8回",
-          "S006收窄至第8—11回",
-          "S007收窄至第14回：张大鹏伪造祥符天书",
-          "S008整合第5—6、14—18回媚儿失踪、东京入宫、被诛及转生永儿的完整命运链",
-          "S009调整为第18—21回：永儿得法、胡家复起与父女冲突",
-          "S019标记merged_into:S008，不再独立计数",
-          "S020扩展至第6—14回：圣姑建立修炼共同体及圣姑堂余波",
-          "新增S021第17—18回张鸾祈雨、左黜与蛋子斗法及会见圣姑",
-          "S010明确为第22—24回永儿与憨哥宿债婚姻及逃离焦家",
-          "S011扩展为第24—26回永儿跳井、卜吉受难得鼎及张鸾救援的完整因果链",
-          "新增S022第23—24回九天游仙枕转交、试梦与毁坏",
-          "S012明确为包拯接掌开封府、整顿京城与部署缉妖的司法框架（27—30回，后续文书见31回）",
-          "S013明确为弹子和尚募缘、破杜七圣续头法及遭官府追捕（29—30回）",
-          "新增S023第27—28回三商人追赶瘸师、入莫坡寺受法并受命贝州相助",
-          "S014调整为第31—35回：王则起事、扩张与暴政",
-          "S015确认为第35—37、40回赵无瑕拒婚殉节、鬼魂预警及关疑篇末祭奠的独立人物线",
-          "S016明确为第34—40回人间官军反攻、破法与贝州城破",
-          "S017明确为第37—40回天庭追责、白猿赎罪与神魔终局",
-          "新增S024第39—40回圣姑取神刀谋斩官军、遭玄女伏魔擒获",
-          "S011依WUGUO第26回校正为张鸾救卜吉并召出金鼎、卜吉从鼎中现身杀知州，二人携鼎离去；金鼎后续去向留白",
-          "S015延长至第35—37、40回，纳入关疑返乡祭奠、营建烈妇祠堂及终身不娶的篇末闭环",
-          "S016起点前移至第34回，纳入刘彦威三败贝州及后续官军反攻",
-          "S012降为司法叙事框架并标记not_selected，不再作为独立故事候选计数；包拯治理与缉妖背景仍保留在关联图和逐回覆盖矩阵",
-          "S013确认为具体事件故事，不与S012框架混同",
-          "S023确认为完整的入局/结盟阶段故事，未来贝州战事作为后续兑现",
-          "S021、S022保留为具备独立冲突和阶段性结果的短篇候选",
-          "S024保留为S017内部嵌套冲突单元，不与S017并列重复计算"
-        ],
-        "remaining_boundary_questions": [],
-        "current_focus": "P3 accepted; await explicit P4 start instruction",
-        "baseline_verified": {
-          "edition_id": "SAN-SUI-PING-YAO-40-WUGUO-EDITED",
-          "version": "0.1.3",
-          "status": "accepted / frozen",
-          "path": "projects/san-sui-ping-yao/01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/",
-          "verified_at": "2026-12-03"
-        },
-        "invalidated_input": "SAN-SUI-PING-YAO-40-WORKING-EDITION derived text; excluded from P3 baseline",
-        "revalidated_against": "WUGUO 0.1.3 frozen chapter files and accepted P2 research",
-        "coverage_check": {
-          "date": "2026-12-03",
-          "chapters_covered": "1—40",
-          "unmapped_chapters": [],
-          "note": "逐回覆盖矩阵已加入故事边界与关联图；共享回次按人物行动与冲突焦点区分，不强制一回只归一个故事。"
-        },
-        "relationship_matrix": {
-          "date": "2026-12-03",
-          "pairs_reviewed": 17,
-          "decision_types": [
-            "不合并",
-            "前因/后果",
-            "身份连续",
-            "框架—事件嵌套",
-            "主线—支线",
-            "共享场景不同焦点"
-          ],
-          "status": "accepted"
-        },
-        "excluded_non_story_ids": [
-          "S012"
-        ],
-        "nested_units": {
-          "S024": "nested_under:S017"
-        }
-      },
       "last_validation": {
         "checkpoint": "post_merge",
         "result": "passed",
@@ -171,19 +87,15 @@
       },
       "reviewer": "user",
       "accepted_at": "2026-12-03",
-      "review_conclusion": "用户于2026-12-03明确验收通过P3故事单元识别阶段并授权合并PR #19。验收范围为22项有效故事候选、40/40回次覆盖、17组主要关联判断及最终层级处理；S012为非独立司法叙事框架，S019并入S008，S024为S017嵌套冲突。",
-      "merged_pr": 19,
-      "merge_commit": "3afbef18717b9a340c86186e56680d209a9e48a3"
+      "review_conclusion": "用户于2026-12-03明确验收通过P3故事单元识别阶段并授权合并PR #19。验收范围为22项有效故事候选、40/40回次覆盖、17组主要关联判断及最终层级处理；S012为非独立司法叙事框架，S019并入S008，S024为S017嵌套冲突。"
     },
     "P4": {
       "status": "accepted",
       "auto_validation_status": "passed",
       "content_review_status": "accepted",
       "started_at": "2026-12-03",
-      "started_by": "user",
       "specialist_skill": "story-mining",
       "entry_anchor": "N2D-ENTRY-P4",
-      "current_branch": "research/p4-independent-story-dossiers",
       "upstream": {
         "p1_edition_id": "SAN-SUI-PING-YAO-40-WUGUO-EDITED",
         "p1_version": "0.1.3",
@@ -222,34 +134,6 @@
       "nested_story_ids": {
         "S024": "nested_under:S017"
       },
-      "deliverables": [
-        "02-story-dossiers/故事索引.md",
-        "02-story-dossiers/故事边界与关联图.md",
-        "02-story-dossiers/P4阶段执行记录.md",
-        "02-story-dossiers/S001-灯花化猕猴扰刘家.md",
-        "02-story-dossiers/S002-袁公盗册、刻壁与白猿守洞.md",
-        "02-story-dossiers/S003-狐精诱惑赵钱氏与老狐求医救子.md",
-        "02-story-dossiers/S004-左瘸儿复仇心起、剑门留师与母子分途.md",
-        "02-story-dossiers/S005-异蛋出世、埋而复生及蛋子和尚被收养.md",
-        "02-story-dossiers/S006-蛋子和尚三次入洞摹取秘法.md",
-        "02-story-dossiers/S007-张大鹏伪造祥符天书、朱能败亡与改名张鸾.md",
-        "02-story-dossiers/S008-媚儿被摄东京、入宫被诛与转生胡永儿.md",
-        "02-story-dossiers/S009-胡永儿得法、胡家复起与父女冲突.md",
-        "02-story-dossiers/S010-永儿与憨哥的宿债婚姻及逃离焦家.md",
-        "02-story-dossiers/S011-永儿变相跳井、卜吉误足入井得鼎与张鸾救援.md",
-        "02-story-dossiers/S013-弹子和尚募缘、破杜七圣续头法及遭官府追捕.md",
-        "02-story-dossiers/S014-永儿引王则起事、贝州兵变及叛军政权扩张与暴政.md",
-        "02-story-dossiers/S015-赵无瑕拒婚殉节、鬼魂预警与关疑祭奠.md",
-        "02-story-dossiers/S016-官军反攻、破法与贝州城破.md",
-        "02-story-dossiers/S017-天庭追责、白猿赎罪与神魔终局清算.md",
-        "02-story-dossiers/S018-张鸾、卜吉离开贝州及人物后续交代.md",
-        "02-story-dossiers/S020-圣姑依天后指点寻杨家落脚、建立修炼共同体并留下圣姑堂.md",
-        "02-story-dossiers/S021-张鸾祈雨、左黜与蛋子和尚斗法相认并会见圣姑.md",
-        "02-story-dossiers/S022-九天游仙枕的转交、试梦与毁坏.md",
-        "02-story-dossiers/S023-瘸师引任迁、张琪、吴三郎入莫坡寺受法.md",
-        "02-story-dossiers/P4-最终内容审查与改编价值评估.md"
-      ],
-      "note": "P4已验收并合并PR #20；P5继承其成果。",
       "last_validation": {
         "checkpoint": "delivery",
         "result": "passed",
@@ -264,14 +148,12 @@
       "review_conclusion": "用户于2026-12-04明确确认P4验收通过。验收范围为21份同级独立故事档案、逐份完整性审查、跨档案人物/法术/资金/物件/结局连续性核查、改编研究价值评估、S012/S019/S024特殊层级处理及索引/manifest/路径闭环。GitHub Actions在最新验收候选提交fbf28b01a3818e83840fbee469ca1a9ea6180729上，Push Run 47244099089与Pull Request Run 47244107212均success，P3/P4项目及产物交付核验通过。P1 WUGUO 0.1.3保持冻结，P3边界保持不变。"
     },
     "P5": {
-      "status": "completed_pending_user_decision",
+      "status": "accepted",
       "auto_validation_status": "not_run",
-      "content_review_status": "not_started",
+      "content_review_status": "accepted",
       "started_at": "2026-12-04",
-      "started_by": "user",
       "specialist_skill": "drama-adaptation-development",
       "entry_anchor": "N2D-ENTRY-P5",
-      "current_branch": "development/p5-adaptation-development",
       "upstream": {
         "p1_edition_id": "SAN-SUI-PING-YAO-40-WUGUO-EDITED",
         "p1_version": "0.1.3",
@@ -334,68 +216,78 @@
         "A-P4-S022",
         "A-P4-S023"
       ],
-      "deliverables": [
-        "03-adaptation-development/P5输入资格与开发范围登记.md",
-        "03-adaptation-development/P5阶段执行记录.md",
-        "03-adaptation-development/P5故事开发价值与核心观众体验初筛.md",
-        "03-adaptation-development/S014-永儿引王则起事与叛军政权异化-改编开发档案.md",
-        "03-adaptation-development/S016-官军反攻与贝州城破-改编开发档案.md",
-        "03-adaptation-development/S017-天庭追责与白猿赎罪-改编开发档案.md",
-        "03-adaptation-development/S008-媚儿被摄东京、入宫被诛与转生胡永儿-改编开发档案.md",
-        "03-adaptation-development/S009-胡永儿得法、胡家复起与父女冲突-改编开发档案.md",
-        "03-adaptation-development/S010-永儿与憨哥宿债婚姻及逃离焦家-改编开发档案.md",
-        "03-adaptation-development/S011-永儿变相跳井与卜吉得鼎及张鸾救援-改编开发档案.md",
-        "03-adaptation-development/S001-灯花化猕猴扰刘家-改编开发档案.md",
-        "03-adaptation-development/S002-袁公盗册刻壁与白猿守洞-改编开发档案.md",
-        "03-adaptation-development/S003-狐精诱惑赵钱氏与老狐求医救子-改编开发档案.md",
-        "03-adaptation-development/S004-左瘸儿复仇心起剑门留师与母子分途-改编开发档案.md",
-        "03-adaptation-development/S005-异蛋出世埋而复生及蛋子和尚被收养-改编开发档案.md",
-        "03-adaptation-development/S006-蛋子和尚三次入洞摹取秘法-改编开发档案.md",
-        "03-adaptation-development/S007-张大鹏伪造祥符天书朱能败亡与改名张鸾-改编开发档案.md",
-        "03-adaptation-development/S013-弹子和尚募缘破杜七圣续头法及遭官府追捕-改编开发档案.md",
-        "03-adaptation-development/S015-赵无瑕拒婚殉节鬼魂预警与关疑祭奠-改编开发档案.md",
-        "03-adaptation-development/S018-张鸾卜吉退出王则集团及后世补叙-改编开发档案.md",
-        "03-adaptation-development/S020-圣姑依杨家资源建立修炼共同体并留下圣姑堂-改编开发档案.md",
-        "03-adaptation-development/S021-张鸾祈雨五龙斗法与三人会见圣姑-改编开发档案.md",
-        "03-adaptation-development/S022-九天游仙枕转交试梦与误毁释放宫人-改编开发档案.md",
-        "03-adaptation-development/S023-瘸师引任迁张琪吴旺入莫坡寺受法与贝州结盟-改编开发档案.md",
-        "03-adaptation-development/P5-T02-原著改编边界总审查与跨故事因果接口.md",
-        "03-adaptation-development/P5-T03-人物影视化总研究.md",
-        "03-adaptation-development/P5-T03-人物影视化研究-S001-S007单元人物群.md",
-        "03-adaptation-development/P5-T03-人物影视化研究-S008-S011永儿前史与宿债人物群.md",
-        "03-adaptation-development/P5-T03-人物影视化研究-S013-S018贝州政战与天庭人物群.md",
-        "03-adaptation-development/P5-T03-人物影视化研究-S020-S023修炼共同体与招募网络.md",
-        "03-adaptation-development/P5-T03-全书人物连续性与弧线交叉复核.md",
-        "03-adaptation-development/P5-T04-全书戏剧结构开发与跨故事衔接总审查.md",
-        "03-adaptation-development/P5-T05-奇幻内容视听化与法术规则总审查.md",
-        "03-adaptation-development/P5-T06-影视形式判断与组合开发风险总审查.md",
-        "03-adaptation-development/P5-T07-最终改编开发档案目录与用户决策清单.md"
-      ],
-      "note": "T00—T07全部completed；34项登记产物完成，PR #21已合并。用户已授权双路线概念研究，未单独确认P5内容验收；本次状态同步后的交付核验待运行。",
-      "last_validation": {
-        "checkpoint": "T01 completion and T02 initial cross-story boundary review",
-        "result": "passed",
-        "checked_at": "2026-12-04",
-        "validated_commit": "afae2f02f13abb82b4f3e5804099fa7c04b7615e",
-        "push_run_id": 47262355095,
-        "pull_request_run_id": 47262360134,
-        "evidence": "21/21 T01 dossiers and portfolio, T01 completed status, T02 boundary review registration, task log, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. T02 remains in_progress; T03-T07 pending. Content review remains not_started."
-      },
-      "merged_pr": 21,
-      "merge_commit": "7b9b42751780deb666a124b2e7a42bb651d4944c"
+      "reviewer": "user",
+      "accepted_at": "2026-12-04",
+      "review_conclusion": "用户确认改编研究后的开发路线并授权后续开发。"
     },
     "P6": {
-      "status": "in_progress",
+      "status": "accepted",
       "auto_validation_status": "not_run",
       "content_review_status": "accepted",
-      "deliverables": [
-        "04-development-decision/P6-A-狐女永儿-概念研究.md",
-        "04-development-decision/P6-B-贝州风云-概念研究.md",
-        "04-development-decision/P6-C-双路线综合比较.md",
-        "04-development-decision/P6-D-双路线开发决策方案.md",
-        "04-development-decision/P6-T04-剧本开发交接.md"
-      ],
-      "note": "用户定稿并授权合并；独立内容与登记检查执行，CI不作为合并门禁；P5独立验收未单独确认。"
+      "reviewer": "user",
+      "accepted_at": "2026-12-04",
+      "review_conclusion": "用户确认双路线开发交接及AI制作要求。"
+    },
+    "P7": {
+      "status": "accepted",
+      "auto_validation_status": "not_run",
+      "content_review_status": "accepted",
+      "specialist_skill": "ai-screenplay-development",
+      "entry_anchor": "N2D-ENTRY-P7",
+      "reviewer": "user",
+      "accepted_at": "2026-12-04",
+      "review_conclusion": "用户明确回复验收确认通过；五项P7内容产物验收通过，作为P8输入基线。"
+    },
+    "P8": {
+      "status": "accepted",
+      "auto_validation_status": "not_run",
+      "content_review_status": "accepted",
+      "specialist_skill": "ai-screenplay-development",
+      "entry_anchor": "N2D-ENTRY-P8",
+      "specifications": {
+        "yonger": {
+          "episodes": 60,
+          "episode_seconds": [
+            90,
+            120
+          ],
+          "aspect_ratio": "9:16"
+        },
+        "beizhou": {
+          "runtime_minutes": 120,
+          "aspect_ratio": "16:9"
+        }
+      },
+      "reviewer": "user",
+      "accepted_at": "2026-12-04",
+      "review_conclusion": "用户明确回复验收通过；锁定60集6300秒与75场120分钟结构及审查，作为P9输入。"
+    },
+    "P9": {
+      "status": "accepted",
+      "auto_validation_status": "not_run",
+      "content_review_status": "accepted",
+      "specialist_skill": "ai-screenplay-development",
+      "entry_anchor": "N2D-ENTRY-P9",
+      "progress": {
+        "yonger": {
+          "written": 60,
+          "total": 60,
+          "content_review_status": "accepted",
+          "p9_t03": "completed",
+          "version": "0.29"
+        },
+        "beizhou": {
+          "written": 75,
+          "total": 75,
+          "p9_t03": "completed",
+          "revised": 75,
+          "version": "0.7",
+          "content_review_status": "accepted"
+        }
+      },
+      "reviewer": "user",
+      "accepted_at": "2026-12-05",
+      "review_conclusion": "用户确认验收通过；短剧v0.29及电影v0.7正式定稿，实际朗读、配音计时及镜头级制作转AI制作。"
     }
   }
 }
