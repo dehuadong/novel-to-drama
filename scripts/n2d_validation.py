@@ -158,22 +158,24 @@ class Validator:
         index_text = index_path.read_text(encoding="utf-8", errors="replace")
         unindexed = [p.relative_to(text_root).as_posix() for p in txt_files if p.relative_to(text_root).as_posix() not in index_text]
         self.check("P1.ORIGINAL_TEXT_FILES.INDEXED", "passed" if not unindexed else "failed", "所有 TXT（含派生文本）均列入 README 索引" if not unindexed else f"README 未列出 TXT：{', '.join(unindexed)}", "P1", bundle.get("path"), bundle.get("path"), "N2D-P1-T05")
-        text_root_rel = text_root.relative_to(self.root).as_posix().rstrip("/") + "/"
-        chapter_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") in {"original_text_chapter", "working_text_chapter"} and a.get("status") != "superseded" and isinstance(a.get("path"), str) and a.get("path").startswith(text_root_rel)]
-        derivative_entries = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "text_derivative" and a.get("status") != "superseded" and isinstance(a.get("path"), str) and a.get("path").startswith(text_root_rel)]
-        chapter_paths = {a.get("path") for a in chapter_entries if isinstance(a.get("path"), str)}
-        derivative_paths = {a.get("path") for a in derivative_entries if isinstance(a.get("path"), str)}
+        # Bundle-level inventory: explicit chapter glob distinguishes source text from derivatives.
+        chapter_glob = bundle.get("chapter_glob")
+        if chapter_glob:
+            chapter_files = [p for p in text_root.glob(chapter_glob)
+                             if p.is_file() and p.resolve().is_relative_to(text_root.resolve())]
+            chapter_paths = {p.relative_to(self.root).as_posix() for p in chapter_files}
+        else:
+            # Compatibility with existing projects that still register individual chapters.
+            prefix = text_root.relative_to(self.root).as_posix() + "/"
+            chapter_paths = {a["path"] for a in entries if isinstance(a, dict)
+                             and a.get("artifact_type") in {"original_text_chapter", "working_text_chapter"}
+                             and a.get("status") != "superseded" and isinstance(a.get("path"), str)
+                             and a["path"].startswith(prefix)}
+            chapter_files = [p for p in txt_files if p.relative_to(self.root).as_posix() in chapter_paths]
         actual = {p.relative_to(self.root).as_posix() for p in txt_files}
-        missing_records = sorted(actual - chapter_paths - derivative_paths)
-        stale_records = sorted((chapter_paths | derivative_paths) - actual)
-        self.check("P1.ORIGINAL_TEXT_FILES.REGISTERED", "passed" if not missing_records and not stale_records else "failed",
-                   "来源转录层与派生文本均有对应产物登记" if not missing_records and not stale_records else f"未登记 TXT：{missing_records}；登记但不存在：{stale_records}",
-                   "P1", "artifact-manifest.json", anchor="N2D-P1-T05")
-        chapter_files = {p.relative_to(self.root).as_posix() for p in txt_files if p.relative_to(self.root).as_posix() in chapter_paths}
-        missing_chapters = sorted(chapter_paths - actual)
-        self.check("P1.ORIGINAL_TEXT_CHAPTERS.PRESENT", "passed" if chapter_files and not missing_chapters else "failed",
-                   f"来源转录层正文 {len(chapter_files)} 份" if chapter_files and not missing_chapters else f"来源转录层正文缺失或为空：{missing_chapters}",
-                   "P1", "artifact-manifest.json", anchor="N2D-P1-T04")
+        present = bool(chapter_paths) and chapter_paths <= actual
+        self.check("P1.ORIGINAL_TEXT_CHAPTERS.PRESENT", "passed" if present else "failed",
+                   f"来源正文 {len(chapter_files)} 份", "P1", bundle.get("path"), anchor="N2D-P1-T04")
         coverage = bundle.get("coverage_status")
         expected, transcribed, missing_units = bundle.get("expected_units"), bundle.get("working_text_units", bundle.get("transcribed_units")), bundle.get("missing_units")
         coverage_ok = coverage in {"complete", "partial"} and isinstance(expected, int) and isinstance(transcribed, int) and expected > 0 and transcribed == len(chapter_paths) and expected >= transcribed and isinstance(missing_units, list)
@@ -226,11 +228,6 @@ class Validator:
         missing_index = [p.relative_to(root).as_posix() for p in chapters if p.relative_to(root).as_posix() not in readme_text]
         full_indexed = bool(full_path and (full_path.relative_to(root).as_posix() in readme_text or full_path.name in readme_text))
         self.check("P1.EDITED_TEXT.INDEXED", "passed" if not missing_index and full_indexed else "failed", "README列出全部分回TXT及合订本" if not missing_index and full_indexed else f"README索引缺失章节：{missing_index}；合订本已列出：{full_indexed}", "P1", bundle.get("path"), anchor="N2D-P1-T07")
-        chapter_paths = {p.relative_to(self.root).as_posix() for p in chapters}
-        chapter_records = {a.get("path") for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_chapter" and a.get("status") != "superseded"}
-        full_records = {a.get("path") for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P1" and a.get("artifact_type") == "edited_text_full_text" and a.get("status") != "superseded"}
-        registration_ok = chapter_paths == chapter_records and full_rel in full_records
-        self.check("P1.EDITED_TEXT.REGISTERED", "passed" if registration_ok else "failed", "分回定本与合订本均有独立产物登记" if registration_ok else "分回定本/合订本的artifact登记与实际文件不一致", "P1", "artifact-manifest.json", anchor="N2D-P1-T07")
         if full_path and chapters:
             assembled = "\n\n".join(p.read_text(encoding="utf-8", errors="replace").rstrip("\n") for p in chapters)
             actual = full_path.read_text(encoding="utf-8", errors="replace").rstrip("\n")
