@@ -1,6 +1,6 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P9 | artifact: 00-project/workflow-state.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P9 | artifact: 00-project/workflow-state.md | status: accepted -->
 
 ## 阶段状态
 
@@ -15,13 +15,13 @@
 | N2D-P6 | accepted |
 | N2D-P7 | accepted |
 | N2D-P8 | accepted |
-| N2D-P9 | in_progress |
+| N2D-P9 | accepted |
 
 ## 当前执行点
 
-- N2D-P9-T03：电影《贝州风云》v0.7候选定稿文本复验完成，75场120分钟；等待用户最终确认。
-- 短剧《狐女永儿》已验收；实际朗读与配音计时归AI制作。
+- N2D-P0—P9全部验收通过；剧本开发完成。
+- 短剧《狐女永儿》v0.29（60集）、电影《贝州风云》v0.7（75场、120分钟预算）正式定稿。
+- 实际朗读、配音计时及镜头级制作归AI制作阶段，未在剧本阶段实测。
 - 正文输入：WUGUO 0.1.3冻结定本。
-- 当前PR #23；不运行CI、不自动合并。
 
 本文件只保留当前执行点与未决事项；阶段状态以project-manifest为准，任务与产物详见各自清单。更新时覆盖旧状态，历史由Git保存。
