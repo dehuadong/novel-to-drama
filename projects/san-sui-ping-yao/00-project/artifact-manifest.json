@@ -949,7 +949,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5输入资格与开发范围登记.md",
       "version": "1.0",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -965,7 +965,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5阶段执行记录.md",
       "version": "1.0",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -981,7 +981,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5故事开发价值与核心观众体验初筛.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -1077,7 +1077,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S014-永儿引王则起事与叛军政权异化-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -1093,7 +1093,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S016-官军反攻与贝州城破-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -1109,7 +1109,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S017-天庭追责与白猿赎罪-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -1125,7 +1125,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S008-媚儿被摄东京、入宫被诛与转生胡永儿-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -1141,7 +1141,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S009-胡永儿得法、胡家复起与父女冲突-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -1157,7 +1157,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S010-永儿与憨哥宿债婚姻及逃离焦家-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -1173,7 +1173,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S011-永儿变相跳井与卜吉得鼎及张鸾救援-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -1189,7 +1189,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S001-灯花化猕猴扰刘家-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "SRC-045"
       ],
@@ -1207,7 +1207,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S002-袁公盗册刻壁与白猿守洞-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "SRC-045"
       ],
@@ -1225,7 +1225,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S003-狐精诱惑赵钱氏与老狐求医救子-改编开发档案.md",
       "version": "1.0",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P1-WUGUO-CH03",
         "A-P1-WUGUO-CH04",
@@ -1256,7 +1256,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S004-左瘸儿复仇心起剑门留师与母子分途-改编开发档案.md",
       "version": "1.0",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P1-WUGUO-CH03",
         "A-P1-WUGUO-CH04",
@@ -1287,7 +1287,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S005-异蛋出世埋而复生及蛋子和尚被收养-改编开发档案.md",
       "version": "1.0",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P1-WUGUO-CH07",
         "A-P1-WUGUO-CH08",
@@ -1313,7 +1313,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S006-蛋子和尚三次入洞摹取秘法-改编开发档案.md",
       "version": "1.0",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P1-WUGUO-CH08",
         "A-P1-WUGUO-CH09",
@@ -1348,7 +1348,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S007-张大鹏伪造祥符天书朱能败亡与改名张鸾-改编开发档案.md",
       "version": "1.0",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P1-EDITED-TEXT-BUNDLE",
         "A-P1-WUGUO-CH14",
@@ -1372,7 +1372,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S013-弹子和尚募缘破杜七圣续头法及遭官府追捕-改编开发档案.md",
       "version": "1.0",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P1-WUGUO-CH29",
         "A-P1-WUGUO-CH30",
@@ -1396,7 +1396,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S015-赵无瑕拒婚殉节鬼魂预警与关疑祭奠-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P4-S015",
         "A-P1-WUGUO-CH35",
@@ -1418,7 +1418,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S018-张鸾卜吉退出王则集团及后世补叙-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P4-S018",
         "A-P1-WUGUO-CH36",
@@ -1438,7 +1438,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S020-圣姑依杨家资源建立修炼共同体并留下圣姑堂-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P4-S020",
         "A-P1-WUGUO-CH06",
@@ -1462,7 +1462,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S021-张鸾祈雨五龙斗法与三人会见圣姑-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P4-S021",
         "A-P1-WUGUO-CH17",
@@ -1482,7 +1482,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S022-九天游仙枕转交试梦与误毁释放宫人-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P4-S022",
         "A-P1-WUGUO-CH23",
@@ -1502,7 +1502,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/S023-瘸师引任迁张琪吴旺入莫坡寺受法与贝州结盟-改编开发档案.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P4-S023",
         "A-P1-WUGUO-CH27",
@@ -1522,7 +1522,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T02-原著改编边界总审查与跨故事因果接口.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P5-T01-PORTFOLIO",
         "A-P4-FINAL-CONTENT-REVIEW"
@@ -1541,7 +1541,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T03-人物影视化总研究.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         "A-P5-T01-PORTFOLIO",
@@ -1556,7 +1556,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T03-人物影视化研究-S001-S007单元人物群.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P4-S001",
         "A-P4-S002",
@@ -1585,7 +1585,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T03-人物影视化研究-S008-S011永儿前史与宿债人物群.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P4-S008",
         "A-P4-S009",
@@ -1611,7 +1611,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T03-人物影视化研究-S013-S018贝州政战与天庭人物群.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P4-S013",
         "A-P4-S014",
@@ -1639,7 +1639,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T03-人物影视化研究-S020-S023修炼共同体与招募网络.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P4-S020",
         "A-P4-S021",
@@ -1665,7 +1665,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T03-全书人物连续性与弧线交叉复核.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P5-T03-CHARACTER-RESEARCH",
         "A-P5-T03-CHARACTER-RESEARCH-S001-S007",
@@ -1694,7 +1694,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T04-全书戏剧结构开发与跨故事衔接总审查.md",
       "version": "0.2",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P5-T01-STORY-DEVELOPMENT-VALUE",
         "A-P5-T02-BOUNDARY-REVIEW",
@@ -1719,7 +1719,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T05-奇幻内容视听化与法术规则总审查.md",
       "version": "0.2",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P5-T01-STORY-DEVELOPMENT-VALUE",
         "A-P5-T02-BOUNDARY-REVIEW",
@@ -1745,7 +1745,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T06-影视形式判断与组合开发风险总审查.md",
       "version": "0.2",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P5-T01-STORY-DEVELOPMENT-VALUE",
         "A-P5-T02-BOUNDARY-REVIEW",
@@ -1771,7 +1771,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T07-最终改编开发档案目录与用户决策清单.md",
       "version": "0.2",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P5-T01-STORY-DEVELOPMENT-VALUE",
         "A-P5-T02-BOUNDARY-REVIEW",
@@ -1798,7 +1798,7 @@
       "phase_anchor": "N2D-P6",
       "path": "04-development-decision/P6-A-狐女永儿-概念研究.md",
       "version": "0.2",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P5-T07-FINAL-DOSSIER-INDEX"
       ],
@@ -1816,7 +1816,7 @@
       "phase_anchor": "N2D-P6",
       "path": "04-development-decision/P6-B-贝州风云-概念研究.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P5-T07-FINAL-DOSSIER-INDEX"
       ],
@@ -1834,7 +1834,7 @@
       "phase_anchor": "N2D-P6",
       "path": "04-development-decision/P6-C-双路线综合比较.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P5-T07-FINAL-DOSSIER-INDEX"
       ],
@@ -1852,7 +1852,7 @@
       "phase_anchor": "N2D-P6",
       "path": "04-development-decision/P6-D-双路线开发决策方案.md",
       "version": "1.1",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P5-T07-FINAL-DOSSIER-INDEX"
       ],
@@ -1870,7 +1870,7 @@
       "phase_anchor": "N2D-P6",
       "path": "04-development-decision/P6-T04-剧本开发交接.md",
       "version": "1.0",
-      "status": "completed",
+      "status": "accepted",
       "source_refs": [
         "A-P6-D-DECISION-PROPOSAL"
       ],
