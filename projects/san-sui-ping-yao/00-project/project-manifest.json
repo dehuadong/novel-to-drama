@@ -264,9 +264,81 @@
       "review_conclusion": "用户于2026-12-04明确确认P4验收通过。验收范围为21份同级独立故事档案、逐份完整性审查、跨档案人物/法术/资金/物件/结局连续性核查、改编研究价值评估、S012/S019/S024特殊层级处理及索引/manifest/路径闭环。GitHub Actions在最新验收候选提交fbf28b01a3818e83840fbee469ca1a9ea6180729上，Push Run 47244099089与Pull Request Run 47244107212均success，P3/P4项目及产物交付核验通过。P1 WUGUO 0.1.3保持冻结，P3边界保持不变。"
     },
     "P5": {
-      "status": "pending",
+      "status": "in_progress",
       "auto_validation_status": "not_run",
-      "content_review_status": "not_started"
+      "content_review_status": "not_started",
+      "started_at": "2026-12-04",
+      "started_by": "user",
+      "specialist_skill": "drama-adaptation-development",
+      "entry_anchor": "N2D-ENTRY-P5",
+      "current_branch": "development/p5-adaptation-development",
+      "upstream": {
+        "p1_edition_id": "SAN-SUI-PING-YAO-40-WUGUO-EDITED",
+        "p1_version": "0.1.3",
+        "p1_status": "accepted/frozen",
+        "p2_status": "accepted",
+        "p3_status": "accepted",
+        "p3_merge_commit": "3afbef18717b9a340c86186e56680d209a9e48a3",
+        "p4_status": "accepted",
+        "p4_merge_commit": "92868478482393a072a3d4af137a2cfb88df8747"
+      },
+      "accepted_story_ids": [
+        "S001",
+        "S002",
+        "S003",
+        "S004",
+        "S005",
+        "S006",
+        "S007",
+        "S008",
+        "S009",
+        "S010",
+        "S011",
+        "S013",
+        "S014",
+        "S015",
+        "S016",
+        "S017",
+        "S018",
+        "S020",
+        "S021",
+        "S022",
+        "S023"
+      ],
+      "excluded_story_ids": {
+        "S012": "司法叙事框架，不作为独立故事开发单元",
+        "S019": "已并入S008，不重复开发",
+        "S024": "S017内部嵌套冲突单元，不作为同级独立开发项目"
+      },
+      "input_artifacts": [
+        "A-P4-FINAL-CONTENT-REVIEW",
+        "A-P4-S001",
+        "A-P4-S002",
+        "A-P4-S003",
+        "A-P4-S004",
+        "A-P4-S005",
+        "A-P4-S006",
+        "A-P4-S007",
+        "A-P4-S008",
+        "A-P4-S009",
+        "A-P4-S010",
+        "A-P4-S011",
+        "A-P4-S013",
+        "A-P4-S014",
+        "A-P4-S015",
+        "A-P4-S016",
+        "A-P4-S017",
+        "A-P4-S018",
+        "A-P4-S020",
+        "A-P4-S021",
+        "A-P4-S022",
+        "A-P4-S023"
+      ],
+      "deliverables": [
+        "03-adaptation-development/P5输入资格与开发范围登记.md",
+        "03-adaptation-development/P5阶段执行记录.md"
+      ],
+      "note": "P5已由用户于2026-12-04明确启动。入口检查确认P4的21份同级故事档案均accepted，P4最终审查报告accepted；P1 WUGUO 0.1.3继续冻结，P3边界不变。未收到具体影视形式、受众或制作条件，故不预设电影/剧集/集数/平台规格。"
     },
     "P6": {
       "status": "pending",
