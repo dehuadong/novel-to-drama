@@ -60,6 +60,31 @@
       "status": "pending",
       "auto_validation_status": "not_run",
       "content_review_status": "not_started"
+    },
+    "P10": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P11": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P12": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P13": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
+    },
+    "P14": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started"
     }
   }
 }
