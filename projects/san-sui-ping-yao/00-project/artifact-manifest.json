@@ -5490,6 +5490,30 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S013-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S013-弹子和尚募缘破杜七圣续头法及遭官府追捕-改编开发档案.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P1-WUGUO-CH29",
+        "A-P1-WUGUO-CH30",
+        "A-P4-S013"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-S013",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
