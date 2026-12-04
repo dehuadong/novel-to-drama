@@ -372,7 +372,7 @@ class Validator:
                         "关联故事": r"(关联故事|边界接口)",
                     }
                     missing_sections = [label for label, pattern in required_sections.items()
-                                        if not re.search(rf"(?m)^#+\\s*.*(?:{pattern})", text)]
+                                        if not re.search(rf"(?m)^#+\s*.*(?:{pattern})", text)]
                     self.check("P4.STORY_DOSSIER.SECTIONS", "passed" if not missing_sections else "failed",
                                "故事档案包含背景人物、完整因果梗概、事件展开及关联边界栏目" if not missing_sections else f"故事档案缺少栏目：{', '.join(missing_sections)}",
                                p, aid, a.get("path"), "N2D-P4")
