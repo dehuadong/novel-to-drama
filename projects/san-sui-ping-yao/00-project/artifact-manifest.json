@@ -6012,8 +6012,8 @@
       "artifact_type": "story_outline",
       "phase_anchor": "N2D-P7",
       "path": "05-screenplay-development/狐女永儿/故事大纲.md",
-      "version": "0.5",
-      "status": "in_progress",
+      "version": "0.6",
+      "status": "ready_for_review",
       "source_refs": [
         "A-P6-T04-SCREENPLAY-HANDOFF"
       ],
@@ -6030,8 +6030,8 @@
       "artifact_type": "story_outline",
       "phase_anchor": "N2D-P7",
       "path": "05-screenplay-development/贝州风云/故事大纲.md",
-      "version": "0.3",
-      "status": "in_progress",
+      "version": "0.4",
+      "status": "ready_for_review",
       "source_refs": [
         "A-P6-T04-SCREENPLAY-HANDOFF"
       ],
@@ -6048,8 +6048,8 @@
       "artifact_type": "character_development",
       "phase_anchor": "N2D-P7",
       "path": "05-screenplay-development/狐女永儿/人物开发.md",
-      "version": "0.2",
-      "status": "in_progress",
+      "version": "0.3",
+      "status": "ready_for_review",
       "source_refs": [
         "A-P6-T04-SCREENPLAY-HANDOFF"
       ],
@@ -6066,8 +6066,8 @@
       "artifact_type": "character_development",
       "phase_anchor": "N2D-P7",
       "path": "05-screenplay-development/贝州风云/人物开发.md",
-      "version": "0.2",
-      "status": "in_progress",
+      "version": "0.3",
+      "status": "ready_for_review",
       "source_refs": [
         "A-P6-T04-SCREENPLAY-HANDOFF"
       ],
@@ -6084,8 +6084,8 @@
       "artifact_type": "content_review",
       "phase_anchor": "N2D-P7",
       "path": "05-screenplay-development/P7-T04-综合审查.md",
-      "version": "0.1",
-      "status": "in_progress",
+      "version": "0.2",
+      "status": "ready_for_review",
       "source_refs": [
         "A-P6-T04-SCREENPLAY-HANDOFF"
       ],
