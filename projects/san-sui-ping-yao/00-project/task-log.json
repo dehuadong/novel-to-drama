@@ -483,7 +483,7 @@
     },
     {
       "task_anchor": "N2D-P9-T03",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
         "artifact:A-P9-YONGER-COMPLETE",
         "artifact:A-P9-YONGER-RECHECK",
@@ -499,7 +499,7 @@
         "artifact:A-P9-T02-REVIEW"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "短剧已验收；电影v0.7候选定稿文本复验完成，75场120分钟，等待用户最终确认。"
+      "latest_progress": "两部剧本用户验收通过；短剧v0.29、电影v0.7正式定稿，实际朗读及配音计时移交AI制作。"
     },
     {
       "task_anchor": "N2D-P6-T01",
