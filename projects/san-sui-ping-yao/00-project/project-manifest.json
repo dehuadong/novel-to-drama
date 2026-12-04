@@ -265,7 +265,7 @@
     },
     "P5": {
       "status": "in_progress",
-      "auto_validation_status": "not_run",
+      "auto_validation_status": "passed",
       "content_review_status": "not_started",
       "started_at": "2026-12-04",
       "started_by": "user",
@@ -346,7 +346,15 @@
         "03-adaptation-development/S010-永儿与憨哥宿债婚姻及逃离焦家-改编开发档案.md",
         "03-adaptation-development/S011-永儿变相跳井与卜吉得鼎及张鸾救援-改编开发档案.md"
       ],
-      "note": "P5已启动。T00完成；T01首轮21项初筛完成，逐故事深度改编开发档案已完成S008、S009、S010、S011、S014、S016、S017七项。S008—S011构成永儿人物线连续但独立的四个故事单元；S014+S016构成人间贝州政权兴亡主线，S017承担天庭责任与神魔终局。其余14项待深度分析；T02—T07仍待执行。"
+      "note": "P5已启动。T00完成；T01首轮21项初筛完成，逐故事深度改编开发档案已完成S008、S009、S010、S011、S014、S016、S017七项。S008—S011构成永儿人物线连续但独立的四个故事单元；S014+S016构成人间贝州政权兴亡主线，S017承担天庭责任与神魔终局。其余14项待深度分析；T02—T07仍待执行。",
+      "last_validation": {
+        "checkpoint": "current_head",
+        "result": "passed",
+        "checked_at": "2026-12-04",
+        "push_run_id": 47250974893,
+        "pull_request_run_id": 47250982111,
+        "evidence": "PR #21 current HEAD 62cc262b940c39bf1b379787a9238f1768d2102e: Push Run 47250974893 and Pull Request Run 47250982111 both success; P5 project/artifact validation and skill/tooling checks passed. Content review remains not_started; P5 remains in_progress."
+      }
     },
     "P6": {
       "status": "pending",
