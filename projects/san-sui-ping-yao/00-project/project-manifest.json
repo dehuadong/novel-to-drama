@@ -356,13 +356,13 @@
       ],
       "note": "P5已启动。T00完成；T01首轮21项初筛完成，逐故事深度档案已完成S001—S007、S008—S011、S013、S014、S016、S017共15项。S013厘清弹丸化形、三千贯募缘、杜七圣续头法与寿寿复生、官府追捕、包拯悬赏、李二首告、脱枷遁身、李二领赏开店及弹子和尚报复致死的完整因果；区分三千贯募缘与一千贯悬赏，S012仅为司法背景。其余6项待深度分析；T02—T07仍待执行。",
       "last_validation": {
-        "checkpoint": "S007 dossier and registration snapshot",
+        "checkpoint": "S013 dossier and registration snapshot",
         "result": "passed",
         "checked_at": "2026-12-04",
-        "validated_commit": "25f0b9779f6484ac8d5e00c9a5e5ff0c862ab8c1",
-        "push_run_id": 47257493111,
-        "pull_request_run_id": 47257499273,
-        "evidence": "Commit 25f0b9779f6484ac8d5e00c9a5e5ff0c862ab8c1: Push Run 47257493111 and Pull Request Run 47257499273 both success. S007 dossier, artifact registration, task log, portfolio, workflow records and PR metadata passed automated validation. Content review remains not_started."
+        "validated_commit": "51b987aac01d0ac15822a5a9885f1bf8bf9e2f76",
+        "push_run_id": 47258623128,
+        "pull_request_run_id": 47258628490,
+        "evidence": "S013 dossier, artifact registration, project manifest, task log, portfolio, workflow records and PR metadata passed automated validation. Content review remains not_started."
       }
     },
     "P6": {
