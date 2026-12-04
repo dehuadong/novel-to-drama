@@ -577,3 +577,11 @@ N2D-P2-T01—T04均已完成任务层工作，均提交阶段内内容审查；P
 - 核对各故事必须保留因果、谨慎调整、法术/法器来源、人物身份、称谓、时间线、共享事件职责与政治/司法/天庭责任分层。
 - 首轮未发现需要回退P1/P3/P4成果的问题；不修改冻结正文和已验收故事边界。
 - T02仍in_progress，待逐项核验谨慎调整与拟新增内容；T03—T07 pending。T01已completed（21/21）；P5整体in_progress，内容审查not_started。
+
+
+### T01完成与T02首轮审查自动核验（2026-12-04）
+
+- 验证提交：`afae2f02f13abb82b4f3e5804099fa7c04b7615e`。
+- Push Run 47262355095与Pull Request Run 47262360134的validate job均success。
+- 自动核验仅代表文件结构、登记与验证器检查通过；T02仍in_progress，T03—T07 pending，P5内容审查not_started。
+- PR #21保持open/draft/unmerged。
