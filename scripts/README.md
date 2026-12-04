@@ -19,12 +19,12 @@ python scripts/validate_project.py --project /path/to/project --phase P4 --check
 # 产物深度检查：文件、阶段标记、来源引用、依赖及版本
 python scripts/validate_artifacts.py --project /path/to/project --phase P4
 
-# P0—P6 全阶段核验
+# P0—P9 全阶段核验
 python scripts/validate_project.py --project /path/to/project
 python scripts/validate_artifacts.py --project /path/to/project
 ```
 
-`--phase` 可指定 `P0` 至 `P6`。省略时检查全部阶段。项目报告默认写入 `<project>/.n2d/reports/`；技能核验报告默认写入 `<repo>/.n2d-skill-reports/`。可用 `--report-dir` 覆盖。
+`--phase` 可指定 `P0` 至 `P9`。省略时检查全部阶段。项目报告默认写入 `<project>/.n2d/reports/`；技能核验报告默认写入 `<repo>/.n2d-skill-reports/`。可用 `--report-dir` 覆盖。
 
 ## 退出码
 
@@ -35,10 +35,10 @@ python scripts/validate_artifacts.py --project /path/to/project
 ## 当前检查范围
 
 - 项目清单必需字段、契约版本和相对路径安全（拒绝绝对路径、目录穿越及越出项目根目录的符号链接）。
-- `workflow-state.md` 与 `project-manifest.json` 阶段状态同步。
+- `workflow-state.md` 与 `project-manifest.json` 阶段状态同步（若保留状态镜像）。
 - 阶段状态、自动核验状态、内容审查状态及 accepted 验收凭据。
-- 阶段入口所需的上游产物类型和 accepted 状态门禁；P2 必须同时具备 P1 source_register 与 original_text_bundle。
-- P1 交付必须包含真实、非空、逐章拆分的来源转录 TXT；规范阅读文本与现代汉语译文以 text_derivative 独立登记。校验所有 TXT 的 README 索引、产物登记、来源转录层覆盖状态（complete/partial）和缺失单元清单，派生文本不重复计入回目数。
+- 阶段入口所需的上游产物类型和 accepted 状态门禁；P2 使用已冻结的正式定本。
+- P1 按文本包核验正文覆盖、非空、索引、章节顺序及合订本一致性；不要求逐文件重复登记或独立来源登记。
 - 上游阶段 accepted 门禁；P5 不得依赖未验收的 P4 故事档案。
 - 阶段任务锚点覆盖、唯一性、完成状态和证据登记。
 - 产物 ID、必需字段、文件存在、阶段标记路径一致。
