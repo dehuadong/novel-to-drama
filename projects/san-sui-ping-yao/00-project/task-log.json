@@ -525,6 +525,47 @@
       ],
       "updated_at": "2026-12-04",
       "latest_progress": "完成索引、P3边界图、artifact-manifest、project-manifest、21份档案路径及状态最终闭环；发现project-manifest.active_story_ids曾错误包含S024，已纠正为仅21份同级档案，并将S024单列nested_story_ids。A-P4-FINAL-CONTENT-REVIEW已登记；S012/S019/S024特殊层级一致。P4仍ready_for_review，待用户验收。"
+    },
+    {
+      "task_anchor": "N2D-P3-T01",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P3-STORY-INDEX",
+        "artifact:A-P3-STORY-BOUNDARY-MAP"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "确认22项有效候选及S012/S019/S024特殊层级，完成候选范围和ID核对。"
+    },
+    {
+      "task_anchor": "N2D-P3-T02",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P3-STORY-BOUNDARY-MAP",
+        "artifact:A-P3-STORY-INDEX"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "完成起讫事件、40/40回次覆盖及共享回次边界复核。"
+    },
+    {
+      "task_anchor": "N2D-P3-T03",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P3-STORY-BOUNDARY-MAP",
+        "artifact:A-P3-STORY-INDEX"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "完成17组主要关联判断及主线、支线、嵌套、框架层级关系审查。"
+    },
+    {
+      "task_anchor": "N2D-P3-T04",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P3-STORY-INDEX",
+        "artifact:A-P3-STORY-BOUNDARY-MAP",
+        "artifact:A-P3-EXECUTION-LOG"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "完成索引、边界图和执行记录交付；用户于2026-12-03验收通过并授权合并PR #19，已合并至main。"
     }
   ],
   "updated_at": "2026-12-04"
