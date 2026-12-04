@@ -385,9 +385,16 @@
       "merge_commit": "7b9b42751780deb666a124b2e7a42bb651d4944c"
     },
     "P6": {
-      "status": "pending",
+      "status": "in_progress",
       "auto_validation_status": "not_run",
-      "content_review_status": "not_started"
+      "content_review_status": "not_started",
+      "deliverables": [
+        "04-development-decision/P6-A-狐女永儿-概念研究.md",
+        "04-development-decision/P6-B-贝州风云-概念研究.md",
+        "04-development-decision/P6-C-双路线综合比较.md",
+        "04-development-decision/P6-D-双路线开发决策方案.md"
+      ],
+      "note": "用户授权双路线候选研究；A—D已登记，待最终方案确认及正式交接授权。P5独立内容验收未确认。"
     }
   }
 }
