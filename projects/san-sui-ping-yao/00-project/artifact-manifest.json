@@ -231,24 +231,6 @@
       "updated_at": "2026-12-03"
     },
     {
-      "artifact_id": "A-P2-EXECUTION-RECORD",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P2",
-      "path": "01-original-research/P2阶段执行记录.md",
-      "version": "0.2.2",
-      "status": "accepted",
-      "source_refs": [
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
       "artifact_id": "A-P1-WHOLE-BOOK-PREACCEPTANCE-SYNTHESIS",
       "artifact_type": "whole_book_preacceptance_synthesis",
       "phase_anchor": "N2D-P1",
@@ -362,58 +344,6 @@
         }
       ],
       "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P3-EXECUTION-LOG",
-      "artifact_type": "phase_execution_log",
-      "phase_anchor": "N2D-P3",
-      "path": "02-story-dossiers/P3阶段执行记录.md",
-      "version": "0.7.1",
-      "status": "accepted",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        },
-        {
-          "artifact_id": "A-P2-CHAPTER-INDEX",
-          "version": "0.3.0"
-        },
-        {
-          "artifact_id": "A-P2-OVERALL-PLOT",
-          "version": "0.3.1"
-        },
-        {
-          "artifact_id": "A-P2-RELATIONSHIPS",
-          "version": "0.3.2"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P4-EXECUTION-LOG",
-      "artifact_type": "phase_execution_log",
-      "phase_anchor": "N2D-P4",
-      "path": "02-story-dossiers/P4阶段执行记录.md",
-      "version": "0.1.0",
-      "status": "accepted",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
-          "version": "0.1.3"
-        },
-        {
-          "artifact_id": "A-P3-STORY-INDEX",
-          "version": "0.7.1"
-        },
-        {
-          "artifact_id": "A-P3-STORY-BOUNDARY-MAP",
-          "version": "0.7.1"
-        }
-      ],
-      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S001",
@@ -939,38 +869,6 @@
         {
           "artifact_id": "A-P3-STORY-BOUNDARY-MAP",
           "version": "0.7.1"
-        }
-      ],
-      "updated_at": "2026-12-04"
-    },
-    {
-      "artifact_id": "A-P5-INPUT-REGISTER",
-      "artifact_type": "phase_input_register",
-      "phase_anchor": "N2D-P5",
-      "path": "03-adaptation-development/P5输入资格与开发范围登记.md",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-04"
-    },
-    {
-      "artifact_id": "A-P5-EXECUTION-LOG",
-      "artifact_type": "phase_execution_log",
-      "phase_anchor": "N2D-P5",
-      "path": "03-adaptation-development/P5阶段执行记录.md",
-      "version": "1.0",
-      "status": "accepted",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P5-INPUT-REGISTER",
-          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -2407,44 +2305,6 @@
       "path": "05-screenplay-development/狐女永儿/全剧复验报告.md",
       "version": "0.33",
       "status": "accepted",
-      "source_refs": [
-        "A-P1-EDITED-TEXT-BUNDLE"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-01-03",
-          "version": "0.14"
-        },
-        {
-          "artifact_id": "A-P9-YONGER-04-12",
-          "version": "0.13"
-        },
-        {
-          "artifact_id": "A-P9-YONGER-13-24",
-          "version": "0.19"
-        },
-        {
-          "artifact_id": "A-P9-YONGER-25-36",
-          "version": "0.21"
-        },
-        {
-          "artifact_id": "A-P9-YONGER-37-50",
-          "version": "0.16"
-        },
-        {
-          "artifact_id": "A-P9-YONGER-51-60",
-          "version": "0.17"
-        }
-      ],
-      "updated_at": "2026-12-04"
-    },
-    {
-      "artifact_id": "A-P9-YONGER-P8-SYNC",
-      "artifact_type": "episode_outline",
-      "phase_anchor": "N2D-P9",
-      "path": "05-screenplay-development/狐女永儿/分集大纲-P9同步候选.md",
-      "version": "0.9",
-      "status": "superseded",
       "source_refs": [
         "A-P1-EDITED-TEXT-BUNDLE"
       ],
