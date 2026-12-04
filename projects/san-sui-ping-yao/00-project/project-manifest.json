@@ -362,13 +362,13 @@
       ],
       "note": "P5已启动。T00完成；T01首轮21项初筛及21项逐故事深度开发档案全部完成。S023依据P4 accepted档案及P1冻结WUGUO 0.1.3第二十七、二十八回，保留瘸师分别戏弄任迁、张屠、吴三郎，三人追入莫坡寺、被摄入佛肚异境、圣姑安排授法、左黜传张琪水火葫芦和吴旺纸马、胡永儿传任迁板凳变虎、三人答应未来贝州有事相助、梦醒法器留存及次日复验；明确张屠/张琪、吴三郎/吴旺称谓对应，三种法术授受者不同，约定不等于已经参与起事。T02—T07尚待执行；P5内容审查not_started。",
       "last_validation": {
-        "checkpoint": "S022 dossier and registration delivery",
+        "checkpoint": "S023 dossier and T01 completion delivery",
         "result": "passed",
         "checked_at": "2026-12-04",
-        "validated_commit": "a61976619e154f956af9aac5199cdf26714e9ffd",
-        "push_run_id": 47261350872,
-        "pull_request_run_id": 47261354704,
-        "evidence": "S022 dossier, source/artifact registration, project manifest, task log, portfolio, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. Content review remains not_started."
+        "validated_commit": "db057406d50ff94b31ea83e004c3d0642692abb1",
+        "push_run_id": 47261828380,
+        "pull_request_run_id": 47261834048,
+        "evidence": "S023 dossier, source/artifact registration, project manifest, task log, 21/21 portfolio, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. T01 completed; T02-T07 pending. Content review remains not_started."
       }
     },
     "P6": {
