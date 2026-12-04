@@ -254,10 +254,10 @@
         "checkpoint": "delivery",
         "result": "passed",
         "checked_at": "2026-12-04",
-        "validated_head": "fbf28b01a3818e83840fbee469ca1a9ea6180729",
-        "push_run_id": 47244099089,
-        "pr_run_id": 47244107212,
-        "evidence": "GitHub Actions Push Run 47244099089 与 Pull Request Run 47244107212 均success；validator unit tests、skill package structure、P0—P4项目状态与产物交付核验通过。P4用户内容验收另由reviewer=user、accepted_at=2026-12-04记录。"
+        "validated_head": "f358addf16403e53863ede7363caac8f804359af",
+        "push_run_id": 47244250950,
+        "pr_run_id": 47244257182,
+        "evidence": "GitHub Actions Push Run 47244250950 与 Pull Request Run 47244257182 均success；最新验收提交P0—P4项目状态与产物交付核验、validator单元测试及技能结构检查通过。"
       },
       "reviewer": "user",
       "accepted_at": "2026-12-04",
