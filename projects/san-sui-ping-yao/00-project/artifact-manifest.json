@@ -1812,7 +1812,7 @@
       "artifact_type": "story_outline",
       "phase_anchor": "N2D-P7",
       "path": "05-screenplay-development/贝州风云/故事大纲.md",
-      "version": "0.4",
+      "version": "0.7",
       "status": "accepted",
       "source_refs": [],
       "depends_on": [
@@ -1825,7 +1825,7 @@
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-04",
+      "updated_at": "2026-12-05",
       "accepted_at": "2026-12-04",
       "reviewer": "user"
     },
@@ -1856,7 +1856,7 @@
       "artifact_type": "character_development",
       "phase_anchor": "N2D-P7",
       "path": "05-screenplay-development/贝州风云/人物开发.md",
-      "version": "0.3",
+      "version": "0.4",
       "status": "accepted",
       "source_refs": [],
       "depends_on": [
@@ -1869,7 +1869,7 @@
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-04",
+      "updated_at": "2026-12-05",
       "accepted_at": "2026-12-04",
       "reviewer": "user"
     },
@@ -1954,17 +1954,17 @@
       "artifact_type": "scene_outline",
       "phase_anchor": "N2D-P8",
       "path": "05-screenplay-development/贝州风云/分场大纲.md",
-      "version": "0.6",
+      "version": "0.9",
       "status": "in_progress",
       "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P7-BEIZHOU-OUTLINE",
-          "version": "0.4"
+          "version": "0.7"
         },
         {
           "artifact_id": "A-P7-BEIZHOU-CAST",
-          "version": "0.3"
+          "version": "0.4"
         },
         {
           "artifact_id": "A-P8-T01-SPECS",
@@ -1975,7 +1975,7 @@
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-04",
+      "updated_at": "2026-12-05",
       "reviewer": "user",
       "accepted_at": "2026-12-04"
     },
@@ -2032,20 +2032,20 @@
       "artifact_type": "screenplay_batch",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/贝州风云/剧本/第一幕-01-06场.md",
-      "version": "0.2",
+      "version": "0.3",
       "status": "in_progress",
       "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
-          "version": "0.6"
+          "version": "0.9"
         },
         {
           "artifact_id": "A-P8-T01-SPECS",
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-04"
+      "updated_at": "2026-12-05"
     },
     {
       "artifact_id": "A-P9-YONGER-04-12",
@@ -2072,20 +2072,20 @@
       "artifact_type": "screenplay_batch",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/贝州风云/剧本/第一幕-07-22场.md",
-      "version": "0.3",
+      "version": "0.8",
       "status": "in_progress",
       "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
-          "version": "0.6"
+          "version": "0.9"
         },
         {
           "artifact_id": "A-P8-T01-SPECS",
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-04"
+      "updated_at": "2026-12-05"
     },
     {
       "artifact_id": "A-P9-YONGER-13-24",
@@ -2112,20 +2112,20 @@
       "artifact_type": "screenplay_batch",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/贝州风云/剧本/第二幕-23-36场.md",
-      "version": "0.3",
+      "version": "0.5",
       "status": "in_progress",
       "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
-          "version": "0.6"
+          "version": "0.9"
         },
         {
           "artifact_id": "A-P8-T01-SPECS",
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-04"
+      "updated_at": "2026-12-05"
     },
     {
       "artifact_id": "A-P9-YONGER-25-36",
@@ -2152,20 +2152,20 @@
       "artifact_type": "screenplay_batch",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/贝州风云/剧本/第二幕-37-50场.md",
-      "version": "0.4",
+      "version": "0.7",
       "status": "in_progress",
       "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
-          "version": "0.6"
+          "version": "0.9"
         },
         {
           "artifact_id": "A-P8-T01-SPECS",
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-04"
+      "updated_at": "2026-12-05"
     },
     {
       "artifact_id": "A-P9-YONGER-37-50",
@@ -2192,20 +2192,20 @@
       "artifact_type": "screenplay_batch",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/贝州风云/剧本/51-65场.md",
-      "version": "0.3",
+      "version": "0.7",
       "status": "in_progress",
       "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
-          "version": "0.6"
+          "version": "0.9"
         },
         {
           "artifact_id": "A-P8-T01-SPECS",
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-04"
+      "updated_at": "2026-12-05"
     },
     {
       "artifact_id": "A-P9-YONGER-51-60",
@@ -2232,28 +2232,28 @@
       "artifact_type": "screenplay_batch",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/贝州风云/剧本/66-75场.md",
-      "version": "0.2",
+      "version": "0.9",
       "status": "in_progress",
       "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
-          "version": "0.6"
+          "version": "0.9"
         },
         {
           "artifact_id": "A-P8-T01-SPECS",
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-04"
+      "updated_at": "2026-12-05"
     },
     {
       "artifact_id": "A-P9-T02-REVIEW",
       "artifact_type": "screenplay_review",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/P9-T02-全量剧本审查.md",
-      "version": "0.8",
-      "status": "in_progress",
+      "version": "0.10",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -2321,7 +2321,7 @@
           "version": "0.1.3"
         }
       ],
-      "updated_at": "2026-12-04"
+      "updated_at": "2026-12-05"
     },
     {
       "artifact_id": "A-P9-YONGER-COMPLETE",
@@ -2402,7 +2402,47 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-BEIZHOU-COMPLETE",
+      "artifact_type": "complete_screenplay",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/贝州风云/完整剧本.md",
+      "version": "0.7",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-BEIZHOU-SCENES",
+          "version": "0.9"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-01-06",
+          "version": "0.3"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-07-22",
+          "version": "0.8"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-23-36",
+          "version": "0.5"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-37-50",
+          "version": "0.7"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-51-65",
+          "version": "0.7"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-66-75",
+          "version": "0.9"
+        }
+      ],
+      "updated_at": "2026-12-05"
     }
   ],
-  "updated_at": "2026-12-04"
+  "updated_at": "2026-12-05"
 }
