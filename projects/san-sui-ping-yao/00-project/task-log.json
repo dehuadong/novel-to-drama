@@ -581,10 +581,12 @@
       "task_anchor": "N2D-P5-T01",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P5-T01-PORTFOLIO"
+        "artifact:A-P5-T01-PORTFOLIO",
+        "artifact:A-P5-S014-DEVELOPMENT",
+        "artifact:A-P5-S016-DEVELOPMENT"
       ],
       "updated_at": "2026-12-04",
-      "latest_progress": "已完成21项故事的首轮开发价值与核心观众体验初筛，识别出人间战争链、神魔因果链、永儿人物链、法术招募链及独立奇幻单元；逐故事深度分析尚未完成。"
+      "latest_progress": "完成21项首轮开发价值初筛；已完成S014与S016逐故事深度改编开发档案，覆盖核心观众体验、人物目标与弧光、戏剧结构、原著边界、奇幻视听化、形式判断及风险。两故事构成贝州政权兴亡连续主线；其余19项待深度分析。"
     },
     {
       "task_anchor": "N2D-P5-T02",
