@@ -5703,6 +5703,32 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T03-CHARACTER-RESEARCH-S008-S011",
+      "artifact_type": "character_adaptation_research",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T03-人物影视化研究-S008-S011永儿前史与宿债人物群.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P4-S008",
+        "A-P4-S009",
+        "A-P4-S010",
+        "A-P4-S011",
+        "A-P1-EDITED-TEXT-BUNDLE"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
