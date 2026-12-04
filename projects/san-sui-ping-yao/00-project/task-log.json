@@ -641,10 +641,11 @@
       "task_anchor": "N2D-P5-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P5-T03-CHARACTER-RESEARCH"
+        "artifact:A-P5-T03-CHARACTER-RESEARCH",
+        "artifact:A-P5-T03-CHARACTER-RESEARCH-S001-S007"
       ],
       "updated_at": "2026-12-04",
-      "latest_progress": "已建立《P5-T03人物影视化总研究》第一轮核心人物群研究，覆盖圣姑、胡媚儿/胡永儿、蛋子和尚、左黜、张鸾、卜吉、王则；明确人物欲望、行动策略、关键选择、关系变化、人物弧线及跨故事身份连续性。T03整体仍in_progress，后续按故事群补齐阶段性人物研究；未预设主角或影视形式，未修改P1—P4。"
+      "latest_progress": "已完成第一轮核心人物群研究，并新增S001—S007单元人物群研究，覆盖刘家灯花猕猴、袁公盗册与天庭责任、胡黜儿求医、左瘸儿留师、蛋子和尚出生收养与三次入洞、张大鹏伪天书改名张鸾。逐人梳理行动功能、欲望、关键选择、人物弧线及改编边界；明确身份连续性、原著留白和跨单元接口。T03仍in_progress，后续继续S008—S011、S013—S018、S020—S023人物群及全书交叉复核。"
     },
     {
       "task_anchor": "N2D-P5-T04",
