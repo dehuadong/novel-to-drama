@@ -4522,7 +4522,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/P4阶段执行记录.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4546,7 +4546,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S001-灯花化猕猴扰刘家.md",
       "version": "0.1.1",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4562,7 +4562,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S002",
@@ -4570,7 +4570,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S002-袁公盗册、刻壁与白猿守洞.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4586,7 +4586,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S003",
@@ -4594,7 +4594,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S003-狐精诱惑赵钱氏与老狐求医救子.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4610,7 +4610,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S004",
@@ -4618,7 +4618,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S004-左瘸儿复仇心起、剑门留师与母子分途.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4634,7 +4634,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S005",
@@ -4642,7 +4642,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S005-异蛋出世、埋而复生及蛋子和尚被收养.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4658,7 +4658,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S006",
@@ -4666,7 +4666,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S006-蛋子和尚三次入洞摹取秘法.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4682,7 +4682,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S007",
@@ -4690,7 +4690,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S007-张大鹏伪造祥符天书、朱能败亡与改名张鸾.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4706,7 +4706,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S008",
@@ -4714,7 +4714,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S008-媚儿被摄东京、入宫被诛与转生胡永儿.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4730,7 +4730,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S009",
@@ -4738,7 +4738,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S009-胡永儿得法、胡家复起与父女冲突.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4754,7 +4754,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S010",
@@ -4762,7 +4762,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S010-永儿与憨哥的宿债婚姻及逃离焦家.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4778,7 +4778,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S011",
@@ -4786,7 +4786,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S011-永儿变相跳井、卜吉误足入井得鼎与张鸾救援.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4802,7 +4802,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S013",
@@ -4810,7 +4810,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S013-弹子和尚募缘、破杜七圣续头法及遭官府追捕.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4826,7 +4826,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S014",
@@ -4834,7 +4834,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S014-永儿引王则起事、贝州兵变及叛军政权扩张与暴政.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4850,7 +4850,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S015",
@@ -4858,7 +4858,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S015-赵无瑕拒婚殉节、鬼魂预警与关疑祭奠.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4874,7 +4874,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S016",
@@ -4882,7 +4882,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S016-官军反攻、破法与贝州城破.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4898,7 +4898,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S017",
@@ -4906,7 +4906,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S017-天庭追责、白猿赎罪与神魔终局清算.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4922,7 +4922,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S018",
@@ -4930,7 +4930,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S018-张鸾、卜吉离开贝州及人物后续交代.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4946,7 +4946,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S020",
@@ -4954,7 +4954,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S020-圣姑依天后指点寻杨家落脚、建立修炼共同体并留下圣姑堂.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4970,7 +4970,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S021",
@@ -4978,7 +4978,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S021-张鸾祈雨、左黜与蛋子和尚斗法相认并会见圣姑.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -4994,7 +4994,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S022",
@@ -5002,7 +5002,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S022-九天游仙枕的转交、试梦与毁坏.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -5018,7 +5018,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-S023",
@@ -5026,7 +5026,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/S023-瘸师引任迁、张琪、吴三郎入莫坡寺受法.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -5042,7 +5042,7 @@
           "version": "0.7.1"
         }
       ],
-      "updated_at": "2026-12-03"
+      "updated_at": "2026-12-04"
     },
     {
       "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
@@ -5050,7 +5050,7 @@
       "phase_anchor": "N2D-P4",
       "path": "02-story-dossiers/P4-最终内容审查与改编价值评估.md",
       "version": "0.1.0",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
