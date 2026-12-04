@@ -400,7 +400,7 @@
     "P7": {
       "status": "in_progress",
       "auto_validation_status": "not_run",
-      "content_review_status": "in_review",
+      "content_review_status": "accepted",
       "specialist_skill": "ai-screenplay-development",
       "entry_anchor": "N2D-ENTRY-P7",
       "current_branch": "development/ai-screenplay-development",
@@ -411,7 +411,10 @@
         "05-screenplay-development/贝州风云/人物开发.md",
         "05-screenplay-development/P7-T04-综合审查.md"
       ],
-      "note": "T01—T04内容任务完成，五项候选ready_for_review；阶段仍in_progress，现有核验器不支持P7，用户未验收。"
+      "note": "内容已验收；正式核验器尚不支持P7，auto_validation_status=not_run，阶段工程状态保留in_progress；未授权合并或启动P8。",
+      "reviewer": "user",
+      "accepted_at": "2026-12-04",
+      "review_conclusion": "用户明确回复验收确认通过；五项P7内容产物验收通过，作为P8输入基线。"
     }
   }
 }
