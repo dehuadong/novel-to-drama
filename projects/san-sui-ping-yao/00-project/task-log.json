@@ -104,8 +104,7 @@
       "status": "completed",
       "evidence": [
         "artifact:A-P2-CHAPTER-INDEX",
-        "artifact:A-P2-OVERALL-PLOT",
-        "artifact:A-P2-EXECUTION-RECORD"
+        "artifact:A-P2-OVERALL-PLOT"
       ],
       "updated_at": "2026-12-03"
     },
@@ -114,8 +113,7 @@
       "status": "completed",
       "evidence": [
         "artifact:A-P2-CHARACTER-DOSSIERS",
-        "artifact:A-P2-RELATIONSHIPS",
-        "artifact:A-P2-EXECUTION-RECORD"
+        "artifact:A-P2-RELATIONSHIPS"
       ],
       "updated_at": "2026-12-03"
     },
@@ -123,8 +121,7 @@
       "task_anchor": "N2D-P2-T03",
       "status": "completed",
       "evidence": [
-        "artifact:A-P2-WORLDVIEW",
-        "artifact:A-P2-EXECUTION-RECORD"
+        "artifact:A-P2-WORLDVIEW"
       ],
       "updated_at": "2026-12-03"
     },
@@ -132,8 +129,7 @@
       "task_anchor": "N2D-P2-T04",
       "status": "completed",
       "evidence": [
-        "artifact:A-P2-LITERARY-FEATURES",
-        "artifact:A-P2-EXECUTION-RECORD"
+        "artifact:A-P2-LITERARY-FEATURES"
       ],
       "updated_at": "2026-12-03"
     },
@@ -203,7 +199,6 @@
         "artifact:A-P4-S021",
         "artifact:A-P4-S022",
         "artifact:A-P4-S023",
-        "artifact:A-P4-EXECUTION-LOG",
         "artifact:A-P4-S003",
         "artifact:A-P4-S004",
         "artifact:A-P4-S005",
@@ -226,7 +221,6 @@
       "status": "completed",
       "evidence": [
         "artifact:A-P4-S020",
-        "artifact:A-P4-EXECUTION-LOG",
         "artifact:A-P4-S021",
         "artifact:A-P4-S022",
         "artifact:A-P4-S023",
@@ -285,8 +279,7 @@
       "status": "completed",
       "evidence": [
         "artifact:A-P3-STORY-INDEX",
-        "artifact:A-P3-STORY-BOUNDARY-MAP",
-        "artifact:A-P3-EXECUTION-LOG"
+        "artifact:A-P3-STORY-BOUNDARY-MAP"
       ],
       "updated_at": "2026-12-04"
     },
@@ -294,8 +287,8 @@
       "task_anchor": "N2D-P5-T00",
       "status": "completed",
       "evidence": [
-        "artifact:A-P5-INPUT-REGISTER",
-        "artifact:A-P5-EXECUTION-LOG"
+        "artifact:A-P4-FINAL-CONTENT-REVIEW",
+        "artifact:A-P5-T07-FINAL-DOSSIER-INDEX"
       ],
       "updated_at": "2026-12-04"
     },
