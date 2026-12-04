@@ -12,70 +12,6 @@
       "updated_at": "2026-12-01"
     },
     {
-      "artifact_id": "A-P1-SOURCE-REGISTER",
-      "artifact_type": "source_register",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/原文来源登记.md",
-      "version": "1.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-007",
-        "SRC-012",
-        "SRC-022",
-        "SRC-026",
-        "SRC-027",
-        "SRC-043",
-        "SRC-050",
-        "SRC-052",
-        "SRC-053",
-        "SRC-054",
-        "SRC-055",
-        "SRC-032",
-        "SRC-045",
-        "SRC-056",
-        "SRC-057",
-        "SRC-058",
-        "SRC-059",
-        "SRC-060",
-        "SRC-061",
-        "SRC-062",
-        "SRC-063",
-        "SRC-064",
-        "SRC-065",
-        "SRC-066",
-        "SRC-067",
-        "SRC-068",
-        "SRC-069",
-        "SRC-070",
-        "SRC-071",
-        "SRC-072",
-        "SRC-073",
-        "SRC-074",
-        "SRC-075",
-        "SRC-076",
-        "SRC-077",
-        "SRC-078",
-        "SRC-079",
-        "SRC-080",
-        "SRC-081",
-        "SRC-082",
-        "SRC-083",
-        "SRC-084",
-        "SRC-085",
-        "SRC-086",
-        "SRC-087",
-        "SRC-088",
-        "SRC-089"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P0-BRIEF",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
       "artifact_id": "A-P1-BASELINE-PLAN",
       "artifact_type": "baseline_plan",
       "phase_anchor": "N2D-P1",
@@ -113,47 +49,6 @@
         "SRC-054"
       ],
       "depends_on": [],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH1-AUDIT",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第一回逐段校勘底稿.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-012",
-        "SRC-043",
-        "SRC-052",
-        "SRC-054"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CH1-COLLATION",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-01"
-    },
-    {
-      "artifact_id": "A-P1-CH1-INDEX",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/第一回段落结构与页锚索引.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-027",
-        "SRC-043",
-        "SRC-052"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CH1-COLLATION",
-          "version": "1.0"
-        }
-      ],
       "updated_at": "2026-12-01"
     },
     {
@@ -3122,58 +3017,6 @@
       "updated_at": "2026-12-02"
     },
     {
-      "artifact_id": "A-P1-B04-CH16-17",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/B04第十六至十七回纪年与五龙颜色复核-2026-12-02.md",
-      "version": "1.0",
-      "status": "ready_for_review",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-056",
-        "SRC-063",
-        "SRC-068"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-B04-CH17-32-MONEY",
-      "artifact_type": "research_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/B04第十七与三十二回千贯钱及军饷连续性复核-2026-12-02.md",
-      "version": "1.0",
-      "status": "ready_for_review",
-      "source_refs": [
-        "SRC-045",
-        "SRC-052",
-        "SRC-056"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-PRIMARY-BASELINE-RESET",
-      "artifact_type": "baseline_reconstruction_plan",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/P1主要参考文本基线重建方案-2026-12-02.md",
-      "version": "1.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052",
-        "SRC-056",
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CTEXT-COVERAGE-INDEX",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-03"
-    },
-    {
       "artifact_id": "A-P1-CTEXT-DESIGNATED-ENTRY",
       "artifact_type": "source_identity_note",
       "phase_anchor": "N2D-P1",
@@ -3305,22 +3148,6 @@
       "updated_at": "2026-12-03"
     },
     {
-      "artifact_id": "A-P1-EDITION-BUILD-README",
-      "artifact_type": "edition_build_workspace",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/README.md",
-      "version": "1.1",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052",
-        "SRC-056",
-        "SRC-090",
-        "SRC-045"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
       "artifact_id": "A-P1-EDITION-BUILD-RULES",
       "artifact_type": "edition_assembly_rules",
       "phase_anchor": "N2D-P1",
@@ -3419,19 +3246,6 @@
       "updated_at": "2026-12-03"
     },
     {
-      "artifact_id": "A-P1-NA11015-CH10-EXCERPTS",
-      "artifact_type": "source_text_excerpt",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/source-text/NA11015/第十回数字正文片段-前三页.txt",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-03"
-    },
-    {
       "artifact_id": "A-P1-SRC056-CATALOG-ATTRIBUTION-REVIEW",
       "artifact_type": "source_identity_review",
       "phase_anchor": "N2D-P1",
@@ -3444,25 +3258,6 @@
       ],
       "depends_on": [],
       "updated_at": "2026-12-03"
-    },
-    {
-      "artifact_id": "A-P1-SRC056-PUBLIC-INDEX-RECHECK",
-      "artifact_type": "source_identity_review",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/SRC-056目录对象与正文链接归属复核-2026-12-02.md",
-      "version": "1.1",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-056",
-        "SRC-090"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-SRC056-CATALOG-ATTRIBUTION-REVIEW",
-          "version": "1.0"
-        }
-      ],
-      "updated_at": "2026-12-02"
     },
     {
       "artifact_id": "A-P1-CH37-40-WORKING-CANDIDATES",
@@ -3500,46 +3295,6 @@
         {
           "artifact_id": "A-P1-NA11015-STAGED-SNAPSHOTS",
           "version": "1.2"
-        },
-        {
-          "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
-          "version": "3.7"
-        }
-      ],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-CH10-12-PAGE-REOPEN",
-      "artifact_type": "source_coverage_note",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/第十至十二回NA11015网页数字正文逐页复开记录-2026-12-02.md",
-      "version": "1.0",
-      "status": "in_progress",
-      "source_refs": [
-        "SRC-052"
-      ],
-      "depends_on": [],
-      "updated_at": "2026-12-02"
-    },
-    {
-      "artifact_id": "A-P1-PROVISIONAL-EDITION-020",
-      "artifact_type": "provisional_edited_text",
-      "phase_anchor": "N2D-P1",
-      "path": "01-original-research/archive/p1-supporting-records/edition-build/",
-      "version": "0.2.0",
-      "status": "superseded",
-      "source_refs": [
-        "SRC-052",
-        "SRC-045"
-      ],
-      "depends_on": [
-        {
-          "artifact_id": "A-P1-CH37-40-WORKING-CANDIDATES",
-          "version": "1.0"
-        },
-        {
-          "artifact_id": "A-P1-CH03-26-WORKING-CANDIDATES",
-          "version": "1.0"
         },
         {
           "artifact_id": "A-P1-WHOLE-BOOK-CONTINUITY-CLOSURE",
@@ -6162,8 +5917,8 @@
       "artifact_type": "scene_outline",
       "phase_anchor": "N2D-P8",
       "path": "05-screenplay-development/贝州风云/分场大纲.md",
-      "version": "0.2",
-      "status": "accepted",
+      "version": "0.6",
+      "status": "in_progress",
       "source_refs": [
         "A-P6-T04-SCREENPLAY-HANDOFF"
       ],
@@ -6232,7 +5987,7 @@
       "artifact_type": "screenplay_batch",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/贝州风云/剧本/第一幕-01-06场.md",
-      "version": "0.1",
+      "version": "0.2",
       "status": "in_progress",
       "source_refs": [
         "A-P8-T01-SPECS"
@@ -6240,7 +5995,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
-          "version": "0.2"
+          "version": "0.6"
         }
       ],
       "updated_at": "2026-12-04"
@@ -6268,7 +6023,7 @@
       "artifact_type": "screenplay_batch",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/贝州风云/剧本/第一幕-07-22场.md",
-      "version": "0.1",
+      "version": "0.3",
       "status": "in_progress",
       "source_refs": [
         "A-P8-T01-SPECS"
@@ -6276,7 +6031,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
-          "version": "0.2"
+          "version": "0.6"
         }
       ],
       "updated_at": "2026-12-04"
@@ -6304,7 +6059,7 @@
       "artifact_type": "screenplay_batch",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/贝州风云/剧本/第二幕-23-36场.md",
-      "version": "0.1",
+      "version": "0.3",
       "status": "in_progress",
       "source_refs": [
         "A-P8-T01-SPECS"
@@ -6312,7 +6067,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
-          "version": "0.2"
+          "version": "0.6"
         }
       ],
       "updated_at": "2026-12-04"
@@ -6340,7 +6095,7 @@
       "artifact_type": "screenplay_batch",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/贝州风云/剧本/第二幕-37-50场.md",
-      "version": "0.1",
+      "version": "0.4",
       "status": "in_progress",
       "source_refs": [
         "A-P8-T01-SPECS"
@@ -6348,7 +6103,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
-          "version": "0.2"
+          "version": "0.6"
         }
       ],
       "updated_at": "2026-12-04"
@@ -6376,7 +6131,7 @@
       "artifact_type": "screenplay_batch",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/贝州风云/剧本/51-65场.md",
-      "version": "0.1",
+      "version": "0.3",
       "status": "in_progress",
       "source_refs": [
         "A-P8-T01-SPECS"
@@ -6384,7 +6139,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
-          "version": "0.2"
+          "version": "0.6"
         }
       ],
       "updated_at": "2026-12-04"
@@ -6412,7 +6167,7 @@
       "artifact_type": "screenplay_batch",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/贝州风云/剧本/66-75场.md",
-      "version": "0.1",
+      "version": "0.2",
       "status": "in_progress",
       "source_refs": [
         "A-P8-T01-SPECS"
@@ -6420,7 +6175,7 @@
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
-          "version": "0.2"
+          "version": "0.6"
         }
       ],
       "updated_at": "2026-12-04"
