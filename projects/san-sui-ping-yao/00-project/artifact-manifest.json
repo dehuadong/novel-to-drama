@@ -6486,6 +6486,120 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-YONGER-COMPLETE",
+      "artifact_type": "screenplay",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/狐女永儿/完整剧本.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P1-EDITED-TEXT-BUNDLE"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-01-03",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-04-12",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-13-24",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-25-36",
+          "version": "0.3"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-37-50",
+          "version": "0.3"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-51-60",
+          "version": "0.2"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-YONGER-RECHECK",
+      "artifact_type": "screenplay_review",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/狐女永儿/全剧复验报告.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P1-EDITED-TEXT-BUNDLE"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-01-03",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-04-12",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-13-24",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-25-36",
+          "version": "0.3"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-37-50",
+          "version": "0.3"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-51-60",
+          "version": "0.2"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-YONGER-P8-SYNC",
+      "artifact_type": "episode_outline",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/狐女永儿/分集大纲-P9同步候选.md",
+      "version": "0.4",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P1-EDITED-TEXT-BUNDLE"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-01-03",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-04-12",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-13-24",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-25-36",
+          "version": "0.3"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-37-50",
+          "version": "0.3"
+        },
+        {
+          "artifact_id": "A-P9-YONGER-51-60",
+          "version": "0.2"
+        }
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
