@@ -19,12 +19,12 @@ python scripts/validate_project.py --project /path/to/project --phase P4 --check
 # 产物深度检查：文件、阶段标记、来源引用、依赖及版本
 python scripts/validate_artifacts.py --project /path/to/project --phase P4
 
-# P0—P9 全阶段核验
+# P0—P14 全阶段核验
 python scripts/validate_project.py --project /path/to/project
 python scripts/validate_artifacts.py --project /path/to/project
 ```
 
-`--phase` 可指定 `P0` 至 `P9`。省略时检查全部阶段。项目报告默认写入 `<project>/.n2d/reports/`；技能核验报告默认写入 `<repo>/.n2d-skill-reports/`。可用 `--report-dir` 覆盖。
+`--phase` 可指定 `P0` 至 `P14`。省略时检查全部阶段。未指定阶段时检查项目全局状态，正式交付仍应显式指定阶段。项目报告默认写入 `<project>/.n2d/reports/`；技能核验报告默认写入 `<repo>/.n2d-skill-reports/`。可用 `--report-dir` 覆盖。
 
 ## 退出码
 
@@ -49,6 +49,8 @@ python scripts/validate_artifacts.py --project /path/to/project
 
 - `entry`：开始阶段前运行，检查上游阶段和对应登记产物是否 accepted，不要求本阶段任务已完成。
 - `delivery`：阶段交付时运行（默认），要求本阶段任务完成或逐项说明不适用。
+
+P10—P14 增加已验收输入、核心交付类型、非空文件、上游版本依赖及任务完成检查；不检查生成效果。核心产物类型依次为 `visual_asset_prompt_library`、`storyboard`、`shot_prompt_library`、`audio_editing_plan`、`production_prompt_package`。同一检查点及模式报告原位覆盖。
 
 ## 边界
 

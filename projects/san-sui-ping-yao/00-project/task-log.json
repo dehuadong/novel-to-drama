@@ -541,6 +541,132 @@
         "artifact:A-P6-T04-SCREENPLAY-HANDOFF"
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "task_anchor": "N2D-P10-T01",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P10-T02",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P10-T03",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P10-T04",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P10-T05",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P11-T01",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P11-T02",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P11-T03",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P11-T04",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P12-T01",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P12-T02",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P12-T03",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P12-T04",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P13-T01",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P13-T02",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P13-T03",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P13-T04",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P14-T01",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P14-T02",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P14-T03",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P14-T04",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-05"
     }
   ],
   "updated_at": "2026-12-04"

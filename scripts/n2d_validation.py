@@ -8,9 +8,10 @@ from pathlib import Path
 from typing import Any
 
 VERSION = "1.0.0"
-PHASES = [f"P{i}" for i in range(10)]
-TASKS = {p: [f"N2D-{p}-T{i:02d}" for i in (range(0, 8) if p == "P5" else range(1, {"P0": 5, "P1": 7, "P2": 4, "P3": 4, "P4": 5, "P6": 4, "P7": 4, "P8": 3, "P9": 3}[p] + 1))] for p in PHASES}
-UPSTREAM = {"P0": [], "P1": ["P0"], "P2": ["P1"], "P3": ["P1", "P2"], "P4": ["P3"], "P5": ["P1", "P2", "P4"], "P6": ["P1", "P2", "P4", "P5"], "P7": ["P6"], "P8": ["P7"], "P9": ["P8"]}
+PHASES = [f"P{i}" for i in range(15)]
+TASKS = {p: [f"N2D-{p}-T{i:02d}" for i in (range(0, 8) if p == "P5" else range(1, {"P0": 5, "P1": 7, "P2": 4, "P3": 4, "P4": 5, "P6": 4, "P7": 4, "P8": 3, "P9": 3, "P10": 5, "P11": 4, "P12": 4, "P13": 4, "P14": 4}[p] + 1))] for p in PHASES}
+UPSTREAM = {"P0": [], "P1": ["P0"], "P2": ["P1"], "P3": ["P1", "P2"], "P4": ["P3"], "P5": ["P1", "P2", "P4"], "P6": ["P1", "P2", "P4", "P5"], "P7": ["P6"], "P8": ["P7"], "P9": ["P8"], **{f"P{i}": [f"P{i-1}"] for i in range(10, 15)}}
+PROMPT_OUTPUTS = {"P10": "visual_asset_prompt_library", "P11": "storyboard", "P12": "shot_prompt_library", "P13": "audio_editing_plan", "P14": "production_prompt_package"}
 PHASE_STATES = {"pending", "in_progress", "blocked", "ready_for_review", "accepted", "needs_revalidation"}
 AUTO_STATES = {"not_run", "passed", "failed", "passed_with_warnings", "waived"}
 REVIEW_STATES = {"not_started", "in_review", "changes_requested", "accepted"}
@@ -61,6 +62,7 @@ class Validator:
     def __init__(self, root: Path, phase=None, mode="all", checkpoint="delivery"):
         self.root, self.phase, self.mode, self.checkpoint = root.resolve(), phase, mode, checkpoint
         self.report = Report(phase=phase or "all")
+        self.report.checkpoint, self.report.mode = checkpoint, mode
         self.manifest, self.artifacts, self.sources, self.tasks, self.workflow = {}, {}, {}, {}, ""
         self.source_ids = {}
     def check(self, *a, **kw): self.report.add(*a, **kw)
@@ -126,6 +128,43 @@ class Validator:
                 self.check(f"{phase}.INPUT.{upstream}.{artifact_type}", "passed" if existing else "failed",
                            f"找到已验收且文件存在的输入产物 {artifact_type}" if existing else f"缺少已验收、冻结且文件存在的 {upstream} 输入产物：{artifact_type}",
                            phase, f"{upstream}/{artifact_type}", anchor=f"N2D-{upstream}")
+
+        if self.phase in PROMPT_OUTPUTS and self.checkpoint == "entry":
+            p = self.phase
+            required = [("P9", {"screenplay", "complete_screenplay"})]
+            required += [(f"P{i}", {PROMPT_OUTPUTS[f"P{i}"]}) for i in range(10, int(p[1:]))]
+            for upstream, types in required:
+                matches = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == f"N2D-{upstream}" and a.get("artifact_type") in types and a.get("status") == "accepted"]
+                ok = bool(matches)
+                for a in matches:
+                    path = self.path(a.get("path"), "prompt-input", p)
+                    ok = bool(path and path.is_file() and path.stat().st_size and a.get("version")) and ok
+                self.check(f"{p}.INPUT.{upstream}", "passed" if ok else "failed", "已验收输入存在" if ok else "缺少已验收的非空版本化输入", p, upstream)
+            if p == "P10":
+                record = self.manifest.get("phases", {}).get(p, {})
+                ids = record.get("input_artifacts", [])
+                expected = {a.get("artifact_id") for a in entries if isinstance(a, dict) and a.get("phase_anchor") == "N2D-P9" and a.get("artifact_type") in {"screenplay", "complete_screenplay"} and a.get("status") == "accepted"}
+                ok = bool(expected) and isinstance(ids, list) and set(ids) == expected and bool(record.get("authorization"))
+                self.check("P10.AUTHORIZED_INPUTS", "passed" if ok else "failed", "正式剧本与授权已确认" if ok else "缺少授权或正式剧本输入范围不一致", p)
+
+    def validate_prompt_delivery(self):
+        entries = self.artifacts.get("artifacts", [])
+        if not isinstance(entries, list): return
+        for p in PROMPT_OUTPUTS:
+            if self.phase and self.phase != p: continue
+            state = self.manifest.get("phases", {}).get(p, {}).get("status")
+            if not self.phase and state not in {"ready_for_review", "accepted"}: continue
+            matches = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == f"N2D-{p}" and a.get("artifact_type") == PROMPT_OUTPUTS[p] and a.get("status") in ({"accepted"} if state == "accepted" else {"ready_for_review", "accepted"})]
+            self.check(f"{p}.OUTPUT.REQUIRED", "passed" if matches else "failed", "核心交付已登记" if matches else "缺少核心交付", p)
+            for a in matches:
+                path = self.path(a.get("path"), "prompt-output", p)
+                ok = bool(path and path.is_file() and path.stat().st_size)
+                self.check(f"{p}.OUTPUT.NONEMPTY", "passed" if ok else "failed", "交付非空" if ok else "交付缺失或为空", p, a.get("artifact_id"))
+                upstream = f"N2D-P{int(p[1:])-1}"
+                deps = a.get("depends_on", [])
+                ids = {d.get("artifact_id") for d in deps if isinstance(d, dict) and d.get("version") and not d.get("historical")}
+                ok = any(b.get("artifact_id") in ids and b.get("phase_anchor") == upstream and b.get("status") == "accepted" for b in entries if isinstance(b, dict))
+                self.check(f"{p}.OUTPUT.DEPENDENCY", "passed" if ok else "failed", "上游版本依赖已登记" if ok else "缺少已验收上游版本依赖", p, a.get("artifact_id"))
 
     def validate_original_text_bundle(self):
         """P1 delivery gate: require a real, indexed, non-empty TXT corpus."""
@@ -264,7 +303,7 @@ class Validator:
             if self.phase == p and self.checkpoint == "entry":
                 ok = state in {"pending", "in_progress"}
                 self.check(f"{p}.ENTRY.STATUS", "passed" if ok else "failed", "阶段允许进入" if ok else f"当前状态 {state!r} 不允许进入", p, f"phases.{p}", anchor=f"N2D-{p}")
-            if state != "pending":
+            if state != "pending" or (self.phase == p and self.checkpoint == "entry"):
                 for up in UPSTREAM[p]:
                     ok = isinstance(phases.get(up), dict) and phases[up].get("status") == "accepted"
                     self.check(f"{p}.GATE.{up}", "passed" if ok else "failed", f"上游 {up} {'已验收' if ok else '尚未验收'}", p, f"phases.{p}", anchor=f"N2D-{up}")
@@ -280,7 +319,7 @@ class Validator:
                 if len(found) != 1: self.check(f"{p}.TASK.UNIQUE.{a}", "failed", f"任务记录应恰好一条，实际 {len(found)} 条", p, a, anchor=a); continue
                 r = found[0]; status = r.get("status")
                 phase_state = self.manifest.get("phases", {}).get(p, {}).get("status")
-                allowed = {"completed"} if phase_state == "accepted" else {"completed", "in_progress", "not_started", "pending"}
+                allowed = {"completed"} if phase_state in {"accepted", "ready_for_review"} or (p in PROMPT_OUTPUTS and self.phase == p and self.checkpoint == "delivery") else {"completed", "in_progress", "not_started", "pending"}
                 ok = status in allowed or (status == "not_applicable" and bool(r.get("reason")))
                 self.check(f"{p}.TASK.STATUS.{a}", "passed" if ok else "failed", f"任务状态：{status!r}" if ok else "任务状态与阶段不一致；not_applicable 必须说明原因", p, a, str(r.get("evidence", "")) or None, a)
                 if status in {"completed", "in_progress"} and status == "completed" and not r.get("evidence"):
@@ -324,7 +363,7 @@ class Validator:
                                f"{label} 非空" if ok else f"{label} 为空",
                                p, aid, a.get("path"), "N2D-P1-T05")
                 else:
-                    m = re.search(r"<!--\s*N2D-PHASE:\s*(N2D-P\d)\s*\|\s*artifact:\s*([^|]+)\|\s*status:\s*([^ ]+)\s*-->", text)
+                    m = re.search(r"<!--\s*N2D-PHASE:\s*(N2D-P\d+)\s*\|\s*artifact:\s*([^|]+)\|\s*status:\s*([^ ]+)\s*-->", text)
                     ok = bool(m and m.group(1) == a.get("phase_anchor") and m.group(2).strip() == a.get("path") )
                     self.check(f"{p}.ARTIFACT.MARKER", "passed" if ok else "failed", "产物阶段标记与登记路径一致" if ok else "缺少阶段标记或标记路径不一致", p, aid, a.get("path"), f"N2D-{p}")
                 if p == "P4" and a.get("artifact_type") in {"story_dossier", "independent_story_dossier"}:
@@ -371,6 +410,7 @@ class Validator:
             if self.checkpoint == "candidate" and self.phase == "P1": self.validate_edited_text_bundle(require_ready=False)
             if self.checkpoint == "delivery":
                 self.validate_tasks()
+                self.validate_prompt_delivery()
                 if self.phase == "P1" or (self.phase is None and self.manifest.get("phases", {}).get("P1", {}).get("status") == "accepted"):
                     self.validate_original_text_bundle()
                     self.validate_edited_text_bundle()
@@ -380,7 +420,7 @@ class Validator:
 def save_report(report, directory):
     directory.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    stem = f"{report.project_id}-{report.phase}-{stamp}"
+    stem = f"{report.project_id}-{report.phase}-{getattr(report, 'checkpoint', 'skills')}-{getattr(report, 'mode', 'skills')}"
     jp, mp = directory / f"{stem}.json", directory / f"{stem}.md"
     jp.write_text(json.dumps(report.data(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     mp.write_text(report.markdown(), encoding="utf-8")
@@ -423,6 +463,12 @@ def validate_skills(root):
             "original-work-research": ("N2D-ENTRY-P1", "N2D-ENTRY-P2"),
             "story-mining": ("N2D-ENTRY-P3", "N2D-ENTRY-P4"),
             "drama-adaptation-development": ("N2D-ENTRY-P5",),
+            "ai-screenplay-development": ("N2D-ENTRY-P7", "N2D-ENTRY-P8", "N2D-ENTRY-P9"),
+            "visual-asset-prompt-design": ("N2D-ENTRY-P10",),
+            "storyboard-development": ("N2D-ENTRY-P11",),
+            "shot-prompt-design": ("N2D-ENTRY-P12",),
+            "audio-editing-design": ("N2D-ENTRY-P13",),
+            "ai-production-prompt-development": ("N2D-ENTRY-P14",),
         }
         if f.parent.name in expected_entries:
             missing_entries = [a for a in expected_entries[f.parent.name] if a not in text]
@@ -433,7 +479,7 @@ def validate_skills(root):
             p = (f.parent / target.split("#", 1)[0]).resolve()
             ok = p.is_file() and (p == root or root in p.parents)
             r.add("SKILLS.REFERENCE", "passed" if ok else "failed", f"引用 {'存在' if ok else '缺失/越界'}：{target}", subject=rel, evidence=target)
-        anchors = re.findall(r"(?m)^###\s+(N2D-P[0-6]-T\d{2})(?:：|\s)", text); dup = sorted({a for a in anchors if anchors.count(a) > 1})
+        anchors = re.findall(r"(?m)^###\s+(N2D-P\d+-T\d{2})(?:：|\s)", text); dup = sorted({a for a in anchors if anchors.count(a) > 1})
         r.add("SKILLS.TASK_ANCHOR.UNIQUE", "failed" if dup else "passed", f"重复任务锚点：{', '.join(dup)}" if dup else "任务锚点无重复", subject=rel)
     return r
 

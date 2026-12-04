@@ -288,6 +288,47 @@
       "reviewer": "user",
       "accepted_at": "2026-12-05",
       "review_conclusion": "用户确认验收通过；短剧v0.29及电影v0.7正式定稿，实际朗读、配音计时及镜头级制作转AI制作。"
+    },
+    "P10": {
+      "status": "in_progress",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started",
+      "specialist_skill": "visual-asset-prompt-design",
+      "entry_anchor": "N2D-ENTRY-P10",
+      "started_at": "2026-12-05",
+      "input_artifacts": [
+        "A-P9-YONGER-COMPLETE",
+        "A-P9-BEIZHOU-COMPLETE"
+      ],
+      "authorization": "用户明确确认进入AI影视制作提示词开发阶段，新分支及PR。"
+    },
+    "P11": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started",
+      "specialist_skill": "storyboard-development",
+      "entry_anchor": "N2D-ENTRY-P11"
+    },
+    "P12": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started",
+      "specialist_skill": "shot-prompt-design",
+      "entry_anchor": "N2D-ENTRY-P12"
+    },
+    "P13": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started",
+      "specialist_skill": "audio-editing-design",
+      "entry_anchor": "N2D-ENTRY-P13"
+    },
+    "P14": {
+      "status": "pending",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started",
+      "specialist_skill": "ai-production-prompt-development",
+      "entry_anchor": "N2D-ENTRY-P14"
     }
   }
 }
