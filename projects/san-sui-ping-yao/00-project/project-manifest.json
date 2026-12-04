@@ -419,7 +419,7 @@
     "P8": {
       "status": "in_progress",
       "auto_validation_status": "not_run",
-      "content_review_status": "in_review",
+      "content_review_status": "accepted",
       "specialist_skill": "ai-screenplay-development",
       "entry_anchor": "N2D-ENTRY-P8",
       "deliverables": [
@@ -442,7 +442,10 @@
           "aspect_ratio": "16:9"
         }
       },
-      "note": "T01—T03内容完成，60集6300秒及75场120分钟结构候选待验收；正式核验未支持。"
+      "note": "内容验收通过；正式核验器尚不支持P8，工程状态保留in_progress，auto_validation_status=not_run；P9待启动。",
+      "reviewer": "user",
+      "accepted_at": "2026-12-04",
+      "review_conclusion": "用户明确回复验收通过；锁定60集6300秒与75场120分钟结构及审查，作为P9输入。"
     }
   }
 }
