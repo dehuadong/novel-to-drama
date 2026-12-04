@@ -1,17 +1,26 @@
 # 项目工作状态
 
-> 保持本表阶段状态与 `project-manifest.json` 一致。
+> 阶段状态以 project-manifest.json 为准；本表仅供兼容核验。
 
-| Phase Anchor | 状态 | 输入 | 产物 | 验收/阻塞说明 | 最近更新 |
-|---|---|---|---|---|---|
-| N2D-P0 | in_progress | 用户指定作品与任务 | — | 初始化中 | YYYY-MM-DD |
-| N2D-P1 | pending | — | — | — | — |
-| N2D-P2 | pending | — | — | — | — |
-| N2D-P3 | pending | — | — | — | — |
-| N2D-P4 | pending | — | — | — | — |
-| N2D-P5 | pending | — | — | — | — |
-| N2D-P6 | pending | — | — | — | — |
+| 阶段 | 状态 |
+|---|---|
+| N2D-P0 | in_progress |
+| N2D-P1 | pending |
+| N2D-P2 | pending |
+| N2D-P3 | pending |
+| N2D-P4 | pending |
+| N2D-P5 | pending |
+| N2D-P6 | pending |
+| N2D-P7 | pending |
+| N2D-P8 | pending |
+| N2D-P9 | pending |
 
-## 变更与验收记录
+## 当前执行点
 
-- 初始化项目后，记录用户确认、阶段验收和上游变更。
+- N2D-P0：初始化项目。
+
+## 未决事项
+
+- 无。
+
+每次更新覆盖旧状态；历史由Git保存，不追加工作日志。
