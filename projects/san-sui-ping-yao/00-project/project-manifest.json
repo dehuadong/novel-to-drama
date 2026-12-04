@@ -336,9 +336,10 @@
       ],
       "deliverables": [
         "03-adaptation-development/P5输入资格与开发范围登记.md",
-        "03-adaptation-development/P5阶段执行记录.md"
+        "03-adaptation-development/P5阶段执行记录.md",
+        "03-adaptation-development/P5故事开发价值与核心观众体验初筛.md"
       ],
-      "note": "P5已由用户于2026-12-04明确启动。入口检查确认P4的21份同级故事档案均accepted，P4最终审查报告accepted；P1 WUGUO 0.1.3继续冻结，P3边界不变。未收到具体影视形式、受众或制作条件，故不预设电影/剧集/集数/平台规格。"
+      "note": "P5已由用户于2026-12-04明确启动。入口检查确认P4的21份同级故事档案均accepted，P4最终审查报告accepted；P1 WUGUO 0.1.3继续冻结，P3边界不变。未收到具体影视形式、受众或制作条件，故不预设电影/剧集/集数/平台规格。 已完成T01首轮21项故事开发价值与观众体验初筛；尚未完成逐故事深度分析。"
     },
     "P6": {
       "status": "pending",
