@@ -138,6 +138,18 @@ class ProjectValidationTests(unittest.TestCase):
         report = Validator(self.root, "P4", "artifacts").run()
         self.assertTrue(any(c.check_id == "P4.STORY_DOSSIER.SECTIONS" and c.status == "failed" for c in report.checks))
 
+    def test_p4_execution_log_is_not_required_to_have_story_sections(self):
+        p = self.root / "00-project/artifact-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        item = dict(data["artifacts"][0])
+        item.update({"artifact_id": "A-P4-LOG", "artifact_type": "phase_execution_log", "phase_anchor": "N2D-P4", "status": "in_progress", "path": "00-project/p4-log.md"})
+        data["artifacts"] = [item]
+        p.write_text(json.dumps(data), encoding="utf-8")
+        (self.root / "00-project/p4-log.md").write_text(
+            "<!-- N2D-PHASE: N2D-P4 | artifact: 00-project/p4-log.md | status: in_progress -->\\n# P4 execution log\\n", encoding="utf-8")
+        report = Validator(self.root, "P4", "artifacts").run()
+        self.assertFalse(any(c.check_id == "P4.STORY_DOSSIER.SECTIONS" for c in report.checks))
+
     def test_phase_entry_requires_registered_upstream_artifact(self):
         report = Validator(self.root, "P4", "project", "entry").run()
         self.assertTrue(any(c.check_id == "P4.INPUT.P3.story_index" and c.status == "failed" for c in report.checks))
