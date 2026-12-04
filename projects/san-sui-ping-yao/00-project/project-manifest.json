@@ -353,9 +353,9 @@
         "checkpoint": "current_head",
         "result": "passed",
         "checked_at": "2026-12-04",
-        "push_run_id": 47250974893,
-        "pull_request_run_id": 47250982111,
-        "evidence": "PR #21 current HEAD 62cc262b940c39bf1b379787a9238f1768d2102e: Push Run 47250974893 and Pull Request Run 47250982111 both success; P5 project/artifact validation and skill/tooling checks passed. Content review remains not_started; P5 remains in_progress."
+        "push_run_id": 47252642012,
+        "pull_request_run_id": 47252650269,
+        "evidence": "Latest PR #21 HEAD 3c3513e0b10d2963798919e080b07b32626081be: Push Run 47252642012 and Pull Request Run 47252650269 both success; project/artifact validation and skill/tooling checks passed. Content review remains not_started; P5 remains in_progress."
       }
     },
     "P6": {
