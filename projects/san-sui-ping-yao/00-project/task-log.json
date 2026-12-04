@@ -583,10 +583,11 @@
       "evidence": [
         "artifact:A-P5-T01-PORTFOLIO",
         "artifact:A-P5-S014-DEVELOPMENT",
-        "artifact:A-P5-S016-DEVELOPMENT"
+        "artifact:A-P5-S016-DEVELOPMENT",
+        "artifact:A-P5-S017-DEVELOPMENT"
       ],
       "updated_at": "2026-12-04",
-      "latest_progress": "完成21项首轮开发价值初筛；已完成S014与S016逐故事深度改编开发档案，覆盖核心观众体验、人物目标与弧光、戏剧结构、原著边界、奇幻视听化、形式判断及风险。两故事构成贝州政权兴亡连续主线；其余19项待深度分析。"
+      "latest_progress": "完成21项首轮开发价值初筛；已完成S014、S016、S017三份逐故事深度改编开发档案，分别覆盖人间政权兴亡前后段与天庭责任终局。深度档案3/21，其余18项待分析。"
     },
     {
       "task_anchor": "N2D-P5-T02",
