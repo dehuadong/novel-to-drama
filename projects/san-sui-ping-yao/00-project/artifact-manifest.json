@@ -5307,6 +5307,24 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S001-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S001-灯花化猕猴扰刘家-改编开发档案.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S001",
+          "version": "0.1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
