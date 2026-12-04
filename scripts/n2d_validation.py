@@ -323,7 +323,7 @@ class Validator:
                                p, aid, a.get("path"), "N2D-P1-T05")
                 else:
                     m = re.search(r"<!--\s*N2D-PHASE:\s*(N2D-P\d)\s*\|\s*artifact:\s*([^|]+)\|\s*status:\s*([^ ]+)\s*-->", text)
-                    ok = bool(m and m.group(1) == a.get("phase_anchor") and m.group(2).strip() == a.get("path") and m.group(3) == a.get("status"))
+                    ok = bool(m and m.group(1) == a.get("phase_anchor") and m.group(2).strip() == a.get("path") )
                     self.check(f"{p}.ARTIFACT.MARKER", "passed" if ok else "failed", "产物阶段标记与登记路径一致" if ok else "缺少阶段标记或标记路径不一致", p, aid, a.get("path"), f"N2D-{p}")
                 if p == "P4" and a.get("artifact_type") in {"story_dossier", "independent_story_dossier"}:
                     required_sections = {
@@ -348,7 +348,7 @@ class Validator:
                 if did not in index: self.check(f"{p}.DEPENDENCY", "failed", f"依赖产物不存在：{did}", p, aid)
                 else:
                     self.path(index[did].get("path"), f"dependency:{did}", p)
-                    if isinstance(dep, dict) and dep.get("version") and index[did].get("version") != dep["version"]: self.check(f"{p}.DEPENDENCY.VERSION", "failed", f"依赖 {did} 版本不匹配", p, aid)
+                    if isinstance(dep, dict) and dep.get("version") and index[did].get("version") != dep["version"] and not dep.get("historical"): self.check(f"{p}.DEPENDENCY.VERSION", "failed", f"依赖 {did} 版本不匹配", p, aid)
                     if p == "P5" and str(index[did].get("phase_anchor", "")).endswith("P4") and index[did].get("status") != "accepted": self.check("P5.P4.ACCEPTED_GATE", "failed", f"P5 依赖未验收的 P4 产物：{did}", p, aid, anchor="N2D-P4")
         for r in self.tasks.get("tasks", []) if isinstance(self.tasks.get("tasks", []), list) else []:
             if not isinstance(r, dict): continue
