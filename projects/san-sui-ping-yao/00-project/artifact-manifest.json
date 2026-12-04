@@ -5580,6 +5580,26 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S021-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S021-张鸾祈雨五龙斗法与三人会见圣姑-改编开发档案.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P4-S021",
+        "A-P1-WUGUO-CH17",
+        "A-P1-WUGUO-CH18"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S021",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
