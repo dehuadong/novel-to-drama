@@ -299,7 +299,8 @@
       "input_artifacts": [
         "A-P9-YONGER-COMPLETE",
         "A-P9-BEIZHOU-COMPLETE"
-      ]
+      ],
+      "authorization": "用户明确确认进入AI影视制作提示词开发阶段，新分支及PR。"
     },
     "P11": {
       "status": "pending",
