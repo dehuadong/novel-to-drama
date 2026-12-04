@@ -21,7 +21,7 @@
 | N2D-P1 | accepted | 用户已验收WUGUO 0.1.3；正式定本冻结且全量自动核验通过 |
 | N2D-P2 | accepted | T01—T04及深化成果已由用户于2026-12-03验收通过；自动核验passed |
 | N2D-P3 | accepted | 用户于2026-12-03验收通过并授权合并PR #19（merge commit `3afbef18717b9a340c86186e56680d209a9e48a3`）；22项有效候选、40/40回次覆盖，S012为司法框架、S019并入S008、S024为S017嵌套单元 |
-| N2D-P4 | in_progress | 用户已于2026-12-04验收通过P4内容；21份档案及最终报告均已按验收登记。正在修复P3历史任务日志缺项并重新运行P3/P4自动交付核验，核验通过后转为accepted；S024仅为S017内部嵌套单元 |\n| N2D-P5—P6 | pending | 按既定阶段顺序等待前序阶段 |
+| N2D-P4 | accepted | 用户于2026-12-04验收通过P4；21份同级档案、阶段执行记录及最终审查报告均accepted。最新P3/P4 Push与Pull Request Actions均通过；S024仅为S017内部嵌套单元 |\n| N2D-P5—P6 | pending | 按既定阶段顺序等待前序阶段 |
 
 ## P4当前任务状态（2026-12-04）
 
@@ -33,7 +33,7 @@
 | N2D-P4-T04 | completed | 21份档案逐份整体质量审查、跨档案事实一致性核查及改编研究价值评估完成；报告为P4-最终内容审查与改编价值评估.md |
 | N2D-P4-T05 | completed | 故事索引、P3边界图、artifact-manifest、project-manifest、task-log、21份档案路径与状态闭环完成；project-manifest.active_story_ids已纠正为仅21份同级故事，S024单列nested_story_ids |
 
-- 用户已于2026-12-04明确验收通过P4内容，content_review_status=accepted；自动交付核验修复和复跑完成前，阶段状态暂为in_progress，核验通过后转为accepted。
+- 用户已于2026-12-04明确验收通过P4内容，content_review_status=accepted；最新P3/P4自动交付核验通过，阶段状态正式为accepted。
 - 21份档案、P4阶段执行记录及最终审查报告均按用户验收登记为accepted；T01—T05任务层工作全部completed。
 - PR #20保持open/draft/unmerged；P1 WUGUO 0.1.3冻结正文和P3已验收边界均未修改；P5未启动。最新提交的GitHub Actions结果须以对应HEAD实际运行记录为准。
 ## P3任务状态（2026-12-03）
@@ -308,3 +308,11 @@ N2D-P2-T01—T04均已完成任务层工作，均提交阶段内内容审查；P
 - P4全部23项产物（21份故事档案、执行记录、最终审查报告）在artifact-manifest中登记为accepted；P4 content_review_status登记为accepted，reviewer=user，accepted_at=2026-12-04。
 - 最新CI暴露P3持续验证缺少N2D-P3-T01—T04任务日志记录。已补登记这些历史任务及其P3交付物证据；不改变P3已验收结论。
 - 当前P4阶段状态暂为in_progress，自动核验not_run；待修复后的P3/P4交付核验通过，再将阶段status及auto_validation_status正式更新为accepted/passed。PR #20不自动合并，P5暂不启动。
+
+
+## P4阶段验收完成（2026-12-04）
+
+- 用户明确确认P4验收通过；project-manifest记录status=accepted、auto_validation_status=passed、content_review_status=accepted，reviewer=user，accepted_at=2026-12-04。
+- 最新验收候选提交 `fbf28b01a3818e83840fbee469ca1a9ea6180729` 的GitHub Actions Push Run 47244099089与Pull Request Run 47244107212均success；P0—P4项目与产物交付核验、验证器单元测试和技能结构检查通过。
+- P4的21份同级故事档案、P4阶段执行记录、最终内容审查与改编价值评估报告均登记accepted。S012为司法框架、S019并入S008、S024为S017内部嵌套冲突。
+- PR #20仍open/draft，尚未合并；P5尚未启动，待P4交付按既定流程合并后进入下一阶段。P1 WUGUO 0.1.3冻结正文与P3已验收边界不变。
