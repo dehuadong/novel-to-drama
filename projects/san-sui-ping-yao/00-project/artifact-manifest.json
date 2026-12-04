@@ -5067,6 +5067,38 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-INPUT-REGISTER",
+      "artifact_type": "phase_input_register",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5输入资格与开发范围登记.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-EXECUTION-LOG",
+      "artifact_type": "phase_execution_log",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5阶段执行记录.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P5-INPUT-REGISTER",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
