@@ -662,8 +662,12 @@
     },
     {
       "task_anchor": "N2D-P5-T05",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P5-T05-FANTASY-AUDIOVISUAL-REVIEW"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "已启动T05奇幻内容视听化。新增全书法术规则总审查，区分《如意册》、洞壁天书、七十二地煞、三十六天罡、二十四纸雷文云篆、七十六字警戒、玄女授天罡破邪法、五雷天心正法、破邪神咒及伪祥符天书；建立变形、天书显字、白玉炉、召将、风雨五行、法器、摄魂转生、破法和天庭神将等视听规则矩阵，并对21项故事作相对制作复杂度定位。下一步逐故事复核已有视听章节并定点修订。"
     },
     {
       "task_anchor": "N2D-P5-T06",
