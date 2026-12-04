@@ -146,7 +146,7 @@ class ProjectValidationTests(unittest.TestCase):
         data["artifacts"] = [item]
         p.write_text(json.dumps(data), encoding="utf-8")
         (self.root / "00-project/p4-log.md").write_text(
-            "<!-- N2D-PHASE: N2D-P4 | artifact: 00-project/p4-log.md | status: in_progress -->\\n# P4 execution log\\n", encoding="utf-8")
+            "<!-- N2D-PHASE: N2D-P4 | artifact: 00-project/p4-log.md | status: in_progress -->\n# P4 execution log\n", encoding="utf-8")
         report = Validator(self.root, "P4", "artifacts").run()
         self.assertFalse(any(c.check_id == "P4.STORY_DOSSIER.SECTIONS" for c in report.checks))
 
