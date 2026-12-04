@@ -279,8 +279,10 @@ class Validator:
                 found = index.get(a, [])
                 if len(found) != 1: self.check(f"{p}.TASK.UNIQUE.{a}", "failed", f"任务记录应恰好一条，实际 {len(found)} 条", p, a, anchor=a); continue
                 r = found[0]; status = r.get("status")
-                ok = status in {"completed", "in_progress"} or (status == "not_applicable" and bool(r.get("reason")) )
-                self.check(f"{p}.TASK.STATUS.{a}", "passed" if ok else "failed", f"任务状态：{status!r}" if ok else "任务必须 completed/in_progress；not_applicable 必须说明原因", p, a, str(r.get("evidence", "")) or None, a)
+                phase_state = self.manifest.get("phases", {}).get(p, {}).get("status")
+                allowed = {"completed"} if phase_state == "accepted" else {"completed", "in_progress", "not_started", "pending"}
+                ok = status in allowed or (status == "not_applicable" and bool(r.get("reason")))
+                self.check(f"{p}.TASK.STATUS.{a}", "passed" if ok else "failed", f"任务状态：{status!r}" if ok else "任务状态与阶段不一致；not_applicable 必须说明原因", p, a, str(r.get("evidence", "")) or None, a)
                 if status in {"completed", "in_progress"} and status == "completed" and not r.get("evidence"):
                     self.check(f"{p}.TASK.EVIDENCE.{a}", "failed", "completed 任务必须登记 evidence", p, a, anchor=a)
     def validate_artifacts(self):
@@ -369,7 +371,7 @@ class Validator:
             if self.checkpoint == "candidate" and self.phase == "P1": self.validate_edited_text_bundle(require_ready=False)
             if self.checkpoint == "delivery":
                 self.validate_tasks()
-                if self.phase == "P1":
+                if self.phase == "P1" or (self.phase is None and self.manifest.get("phases", {}).get("P1", {}).get("status") == "accepted"):
                     self.validate_original_text_bundle()
                     self.validate_edited_text_bundle()
             if self.mode in {"all", "artifacts"}: self.validate_artifacts()
