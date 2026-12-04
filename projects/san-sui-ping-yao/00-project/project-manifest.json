@@ -9,7 +9,7 @@
   "source_manifest": "00-project/source-manifest.json",
   "task_log": "00-project/task-log.json",
   "created_at": "2026-12-01",
-  "updated_at": "2026-12-04",
+  "updated_at": "2026-12-05",
   "phases": {
     "P0": {
       "status": "accepted",
@@ -280,7 +280,9 @@
           "written": 75,
           "total": 75,
           "p9_t03": "in_progress",
-          "revised": 75
+          "revised": 75,
+          "version": "0.7",
+          "content_review_status": "pending_user_acceptance"
         }
       }
     }
