@@ -9,7 +9,7 @@
   "source_manifest": "00-project/source-manifest.json",
   "task_log": "00-project/task-log.json",
   "created_at": "2026-12-01",
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-04",
   "phases": {
     "P0": {
       "status": "accepted",
@@ -213,8 +213,7 @@
         "S020",
         "S021",
         "S022",
-        "S023",
-        "S024"
+        "S023"
       ],
       "excluded_story_ids": {
         "S012": "not_selected:司法叙事框架",
@@ -247,9 +246,10 @@
         "02-story-dossiers/S020-圣姑依天后指点寻杨家落脚、建立修炼共同体并留下圣姑堂.md",
         "02-story-dossiers/S021-张鸾祈雨、左黜与蛋子和尚斗法相认并会见圣姑.md",
         "02-story-dossiers/S022-九天游仙枕的转交、试梦与毁坏.md",
-        "02-story-dossiers/S023-瘸师引任迁、张琪、吴三郎入莫坡寺受法.md"
+        "02-story-dossiers/S023-瘸师引任迁、张琪、吴三郎入莫坡寺受法.md",
+        "02-story-dossiers/P4-最终内容审查与改编价值评估.md"
       ],
-      "note": "二十一份独立故事档案初稿已完成并通过自动核验，阶段进入ready_for_review；跨档案内容审查正在进行，S016/S017等后续去向表述已按S018证据边界修正。尚未通过内容审查及用户验收。P1冻结正文保持不变，P5未启动。",
+      "note": "21份同级故事档案逐份整体审查、跨档案一致性核对、改编研究价值评估及索引/manifest/路径闭环已形成报告并提交审阅。S012为司法框架、S019并入S008、S024为S017嵌套单元；active_story_ids仅列21份同级档案。阶段保持ready_for_review，待用户验收；P1冻结正文与P3边界不变，P5未启动。",
       "last_validation": {
         "checkpoint": "p4_ready_for_review",
         "result": "passed",
