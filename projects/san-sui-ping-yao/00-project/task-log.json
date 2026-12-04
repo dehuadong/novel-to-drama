@@ -653,8 +653,12 @@
     },
     {
       "task_anchor": "N2D-P5-T04",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P5-T04-STRUCTURE-CROSS-REVIEW"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "已启动T04戏剧结构开发。确认21项故事均已有逐故事戏剧结构建议，新增全书结构总审查，统一开场/目标/阻碍/升级/揭示/转折/高潮/结局模板，按原著回次校准S020、S021、S022、S023先于S013的实际顺序，并标记S007/S008、S006/S020、S010/S022、S014/S015、S015/S016/S017、S018/S016等跨故事重复与交接接口。下一步定点修订各故事档案结构段，完成接口复核后再验收T04。"
     },
     {
       "task_anchor": "N2D-P5-T05",
