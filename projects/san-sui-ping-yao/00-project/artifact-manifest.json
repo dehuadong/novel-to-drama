@@ -5620,6 +5620,26 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S023-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S023-瘸师引任迁张琪吴旺入莫坡寺受法与贝州结盟-改编开发档案.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P4-S023",
+        "A-P1-WUGUO-CH27",
+        "A-P1-WUGUO-CH28"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S023",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
