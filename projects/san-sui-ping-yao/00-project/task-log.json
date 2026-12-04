@@ -749,7 +749,7 @@
     },
     {
       "task_anchor": "N2D-P9-T01",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
         "artifact:A-P9-YONGER-01-03",
         "artifact:A-P9-BEIZHOU-01-06",
@@ -760,7 +760,9 @@
         "artifact:A-P9-YONGER-25-36",
         "artifact:A-P9-BEIZHOU-37-50",
         "artifact:A-P9-YONGER-37-50",
-        "artifact:A-P9-BEIZHOU-51-65"
+        "artifact:A-P9-BEIZHOU-51-65",
+        "artifact:A-P9-YONGER-51-60",
+        "artifact:A-P9-BEIZHOU-66-75"
       ],
       "updated_at": "2026-12-04"
     },
