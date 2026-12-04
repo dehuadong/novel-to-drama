@@ -363,13 +363,13 @@
       ],
       "note": "P5-T00已完成；T01首轮21项初筛及21份逐故事深度档案全部完成（21/21）。T02已启动：新增《P5-T02原著改编边界总审查与跨故事因果接口》，完成21项故事的核心保留因果、人物/法术/时间线、共享事件主体职责和高风险混并首轮横向审查；确认不需回退P1/P3/P4。T02仍in_progress，待对各档案谨慎调整条目和拟新增内容逐项复核；T03—T07待执行。",
       "last_validation": {
-        "checkpoint": "S023 dossier and T01 completion delivery",
+        "checkpoint": "T01 completion and T02 initial cross-story boundary review",
         "result": "passed",
         "checked_at": "2026-12-04",
-        "validated_commit": "db057406d50ff94b31ea83e004c3d0642692abb1",
-        "push_run_id": 47261828380,
-        "pull_request_run_id": 47261834048,
-        "evidence": "S023 dossier, source/artifact registration, project manifest, task log, 21/21 portfolio, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. T01 completed; T02-T07 pending. Content review remains not_started."
+        "validated_commit": "afae2f02f13abb82b4f3e5804099fa7c04b7615e",
+        "push_run_id": 47262355095,
+        "pull_request_run_id": 47262360134,
+        "evidence": "21/21 T01 dossiers and portfolio, T01 completed status, T02 boundary review registration, task log, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. T02 remains in_progress; T03-T07 pending. Content review remains not_started."
       }
     },
     "P6": {
