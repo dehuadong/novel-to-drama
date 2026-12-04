@@ -459,19 +459,21 @@
         "05-screenplay-development/狐女永儿/剧本/04-12集.md",
         "05-screenplay-development/贝州风云/剧本/第一幕-07-22场.md",
         "05-screenplay-development/狐女永儿/剧本/13-24集.md",
-        "05-screenplay-development/贝州风云/剧本/第二幕-23-36场.md"
+        "05-screenplay-development/贝州风云/剧本/第二幕-23-36场.md",
+        "05-screenplay-development/狐女永儿/剧本/25-36集.md",
+        "05-screenplay-development/贝州风云/剧本/第二幕-37-50场.md"
       ],
       "progress": {
         "yonger": {
-          "written": 24,
+          "written": 36,
           "total": 60
         },
         "beizhou": {
-          "written": 36,
+          "written": 50,
           "total": 75
         }
       },
-      "note": "第三批初稿完成；短剧父女决裂，电影拒降。T01进行中，正式核验未支持。"
+      "note": "第四批初稿完成；短剧卜吉入井，电影多目神救援。T01进行中，正式核验未支持。"
     }
   }
 }
