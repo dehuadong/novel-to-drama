@@ -639,16 +639,17 @@
     },
     {
       "task_anchor": "N2D-P5-T03",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
         "artifact:A-P5-T03-CHARACTER-RESEARCH",
         "artifact:A-P5-T03-CHARACTER-RESEARCH-S001-S007",
         "artifact:A-P5-T03-CHARACTER-RESEARCH-S008-S011",
         "artifact:A-P5-T03-CHARACTER-RESEARCH-S013-S018",
-        "artifact:A-P5-T03-CHARACTER-RESEARCH-S020-S023"
+        "artifact:A-P5-T03-CHARACTER-RESEARCH-S020-S023",
+        "artifact:A-P5-T03-FULL-CAST-CROSS-REVIEW"
       ],
       "updated_at": "2026-12-04",
-      "latest_progress": "已完成核心人物群及S001—S007、S008—S011、S013—S018、S020—S023全部故事群人物研究。S020—S023覆盖圣姑借杨家建立修炼共同体、杨家资源与信任关系、蛋子和尚及左黜修炼分工、张鸾祈雨斗法会见圣姑、九天游仙枕转交试梦毁坏、任迁张琪吴旺受法及法器分配。全部分组研究已交付，T03进入全书人物连续性、出场顺序、行动主体、人物弧线和责任归属交叉复核阶段；交叉复核完成前仍保持in_progress。"
+      "latest_progress": "T03人物影视化研究及全书交叉复核完成。已覆盖核心人物群、S001—S007、S008—S011、S013—S018、S020—S023；完成身份连续性、原著出场顺序、跨单元行动主体、人物弧线、关系变化、责任归属、结局与留白交叉校验。明确S编号不等于原著时间顺序；S012为司法框架、S019并入S008、S024为S017内部嵌套。P1冻结正文、P3故事边界、P4 accepted档案未修改。T03 completed，下一步进入T04；未写剧本，未预设影视形式、集数、平台、受众或预算。"
     },
     {
       "task_anchor": "N2D-P5-T04",
