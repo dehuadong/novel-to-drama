@@ -5074,7 +5074,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5输入资格与开发范围登记.md",
       "version": "1.0",
-      "status": "in_progress",
+      "status": "completed",
       "source_refs": [],
       "depends_on": [
         {
@@ -5090,7 +5090,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5阶段执行记录.md",
       "version": "1.0",
-      "status": "in_progress",
+      "status": "completed",
       "source_refs": [],
       "depends_on": [
         {
@@ -5106,7 +5106,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5故事开发价值与核心观众体验初筛.md",
       "version": "0.1",
-      "status": "in_progress",
+      "status": "completed",
       "source_refs": [],
       "depends_on": [
         {
@@ -5647,7 +5647,7 @@
       "phase_anchor": "N2D-P5",
       "path": "03-adaptation-development/P5-T02-原著改编边界总审查与跨故事因果接口.md",
       "version": "0.1",
-      "status": "in_progress",
+      "status": "completed",
       "source_refs": [
         "A-P5-T01-PORTFOLIO",
         "A-P4-FINAL-CONTENT-REVIEW"
