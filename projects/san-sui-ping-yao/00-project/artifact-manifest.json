@@ -1124,14 +1124,7 @@
       "path": "03-adaptation-development/S003-狐精诱惑赵钱氏与老狐求医救子-改编开发档案.md",
       "version": "1.0",
       "status": "accepted",
-      "source_refs": [
-        "A-P1-WUGUO-CH03",
-        "A-P1-WUGUO-CH04",
-        "A-P1-WUGUO-CH05",
-        "A-P1-WUGUO-CH06",
-        "A-P4-S003",
-        "A-P4-S004"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -1139,11 +1132,11 @@
         },
         {
           "artifact_id": "A-P4-S003",
-          "version": "accepted"
+          "version": "0.1.0"
         },
         {
           "artifact_id": "A-P4-S004",
-          "version": "accepted"
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1155,14 +1148,7 @@
       "path": "03-adaptation-development/S004-左瘸儿复仇心起剑门留师与母子分途-改编开发档案.md",
       "version": "1.0",
       "status": "accepted",
-      "source_refs": [
-        "A-P1-WUGUO-CH03",
-        "A-P1-WUGUO-CH04",
-        "A-P1-WUGUO-CH05",
-        "A-P1-WUGUO-CH06",
-        "A-P4-S003",
-        "A-P4-S004"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -1170,11 +1156,11 @@
         },
         {
           "artifact_id": "A-P4-S003",
-          "version": "accepted"
+          "version": "0.1.0"
         },
         {
           "artifact_id": "A-P4-S004",
-          "version": "accepted"
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1186,13 +1172,7 @@
       "path": "03-adaptation-development/S005-异蛋出世埋而复生及蛋子和尚被收养-改编开发档案.md",
       "version": "1.0",
       "status": "accepted",
-      "source_refs": [
-        "A-P1-WUGUO-CH07",
-        "A-P1-WUGUO-CH08",
-        "A-P1-WUGUO-CH37",
-        "A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
-        "A-P4-S005"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -1200,7 +1180,7 @@
         },
         {
           "artifact_id": "A-P4-S005",
-          "version": "accepted"
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1212,18 +1192,7 @@
       "path": "03-adaptation-development/S006-蛋子和尚三次入洞摹取秘法-改编开发档案.md",
       "version": "1.0",
       "status": "accepted",
-      "source_refs": [
-        "A-P1-WUGUO-CH08",
-        "A-P1-WUGUO-CH09",
-        "A-P1-WUGUO-CH10",
-        "A-P1-WUGUO-CH11",
-        "A-P1-WUGUO-CH12",
-        "A-P1-WUGUO-CH37",
-        "A-P1-CH08-10-STORY-CHAIN",
-        "A-P1-CH10-11-STORY-CHAIN",
-        "A-P4-S006",
-        "A-P4-S002"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -1231,11 +1200,11 @@
         },
         {
           "artifact_id": "A-P4-S006",
-          "version": "accepted"
+          "version": "0.1.0"
         },
         {
           "artifact_id": "A-P4-S002",
-          "version": "accepted"
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1247,11 +1216,7 @@
       "path": "03-adaptation-development/S007-张大鹏伪造祥符天书朱能败亡与改名张鸾-改编开发档案.md",
       "version": "1.0",
       "status": "accepted",
-      "source_refs": [
-        "A-P1-EDITED-TEXT-BUNDLE",
-        "A-P1-WUGUO-CH14",
-        "A-P4-S007"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -1259,7 +1224,7 @@
         },
         {
           "artifact_id": "A-P4-S007",
-          "version": "accepted"
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1271,11 +1236,7 @@
       "path": "03-adaptation-development/S013-弹子和尚募缘破杜七圣续头法及遭官府追捕-改编开发档案.md",
       "version": "1.0",
       "status": "accepted",
-      "source_refs": [
-        "A-P1-WUGUO-CH29",
-        "A-P1-WUGUO-CH30",
-        "A-P4-S013"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -1283,7 +1244,7 @@
         },
         {
           "artifact_id": "A-P4-S013",
-          "version": "accepted"
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1295,17 +1256,15 @@
       "path": "03-adaptation-development/S015-赵无瑕拒婚殉节鬼魂预警与关疑祭奠-改编开发档案.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P4-S015",
-        "A-P1-WUGUO-CH35",
-        "A-P1-WUGUO-CH36",
-        "A-P1-WUGUO-CH37",
-        "A-P1-WUGUO-CH40"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-S015",
           "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1317,15 +1276,15 @@
       "path": "03-adaptation-development/S018-张鸾卜吉退出王则集团及后世补叙-改编开发档案.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P4-S018",
-        "A-P1-WUGUO-CH36",
-        "A-P1-WUGUO-CH40"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-S018",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1337,19 +1296,15 @@
       "path": "03-adaptation-development/S020-圣姑依杨家资源建立修炼共同体并留下圣姑堂-改编开发档案.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P4-S020",
-        "A-P1-WUGUO-CH06",
-        "A-P1-WUGUO-CH07",
-        "A-P1-WUGUO-CH11",
-        "A-P1-WUGUO-CH12",
-        "A-P1-WUGUO-CH13",
-        "A-P1-WUGUO-CH14"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-S020",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1361,15 +1316,15 @@
       "path": "03-adaptation-development/S021-张鸾祈雨五龙斗法与三人会见圣姑-改编开发档案.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P4-S021",
-        "A-P1-WUGUO-CH17",
-        "A-P1-WUGUO-CH18"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-S021",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1381,15 +1336,15 @@
       "path": "03-adaptation-development/S022-九天游仙枕转交试梦与误毁释放宫人-改编开发档案.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P4-S022",
-        "A-P1-WUGUO-CH23",
-        "A-P1-WUGUO-CH24"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-S022",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1401,15 +1356,15 @@
       "path": "03-adaptation-development/S023-瘸师引任迁张琪吴旺入莫坡寺受法与贝州结盟-改编开发档案.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P4-S023",
-        "A-P1-WUGUO-CH27",
-        "A-P1-WUGUO-CH28"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-S023",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1421,14 +1376,15 @@
       "path": "03-adaptation-development/P5-T02-原著改编边界总审查与跨故事因果接口.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P5-T01-PORTFOLIO",
-        "A-P4-FINAL-CONTENT-REVIEW"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P5-T01-PORTFOLIO",
           "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1455,16 +1411,7 @@
       "path": "03-adaptation-development/P5-T03-人物影视化研究-S001-S007单元人物群.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P4-S001",
-        "A-P4-S002",
-        "A-P4-S003",
-        "A-P4-S004",
-        "A-P4-S005",
-        "A-P4-S006",
-        "A-P4-S007",
-        "A-P1-EDITED-TEXT-BUNDLE"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -1472,7 +1419,35 @@
         },
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S001",
+          "version": "0.1.1"
+        },
+        {
+          "artifact_id": "A-P4-S002",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S003",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S004",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S005",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S006",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S007",
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1484,13 +1459,7 @@
       "path": "03-adaptation-development/P5-T03-人物影视化研究-S008-S011永儿前史与宿债人物群.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P4-S008",
-        "A-P4-S009",
-        "A-P4-S010",
-        "A-P4-S011",
-        "A-P1-EDITED-TEXT-BUNDLE"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -1498,7 +1467,23 @@
         },
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S008",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S009",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S010",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S011",
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1510,15 +1495,7 @@
       "path": "03-adaptation-development/P5-T03-人物影视化研究-S013-S018贝州政战与天庭人物群.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P4-S013",
-        "A-P4-S014",
-        "A-P4-S015",
-        "A-P4-S016",
-        "A-P4-S017",
-        "A-P4-S018",
-        "A-P1-EDITED-TEXT-BUNDLE"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -1526,7 +1503,31 @@
         },
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S013",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S014",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S015",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S016",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S017",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S018",
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1538,13 +1539,7 @@
       "path": "03-adaptation-development/P5-T03-人物影视化研究-S020-S023修炼共同体与招募网络.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P4-S020",
-        "A-P4-S021",
-        "A-P4-S022",
-        "A-P4-S023",
-        "A-P1-EDITED-TEXT-BUNDLE"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -1552,7 +1547,23 @@
         },
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S020",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S021",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S022",
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P4-S023",
+          "version": "0.1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1564,16 +1575,7 @@
       "path": "03-adaptation-development/P5-T03-全书人物连续性与弧线交叉复核.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P5-T03-CHARACTER-RESEARCH",
-        "A-P5-T03-CHARACTER-RESEARCH-S001-S007",
-        "A-P5-T03-CHARACTER-RESEARCH-S008-S011",
-        "A-P5-T03-CHARACTER-RESEARCH-S013-S018",
-        "A-P5-T03-CHARACTER-RESEARCH-S020-S023",
-        "A-P1-EDITED-TEXT-BUNDLE",
-        "A-P3-STORY-BOUNDARIES",
-        "A-P4-FINAL-CONTENT-REVIEW"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -1581,7 +1583,31 @@
         },
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P5-T03-CHARACTER-RESEARCH",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-CHARACTER-RESEARCH-S001-S007",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-CHARACTER-RESEARCH-S008-S011",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-CHARACTER-RESEARCH-S013-S018",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-CHARACTER-RESEARCH-S020-S023",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P3-STORY-BOUNDARY-MAP",
+          "version": "0.7.1"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1593,12 +1619,7 @@
       "path": "03-adaptation-development/P5-T04-全书戏剧结构开发与跨故事衔接总审查.md",
       "version": "0.2",
       "status": "accepted",
-      "source_refs": [
-        "A-P5-T01-STORY-DEVELOPMENT-VALUE",
-        "A-P5-T02-BOUNDARY-REVIEW",
-        "A-P5-T03-FULL-CAST-CROSS-REVIEW",
-        "A-P4-FINAL-CONTENT-REVIEW"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -1606,7 +1627,19 @@
         },
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P5-T01-PORTFOLIO",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T02-BOUNDARY-REVIEW",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-FULL-CAST-CROSS-REVIEW",
+          "version": "0.1"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1618,13 +1651,7 @@
       "path": "03-adaptation-development/P5-T05-奇幻内容视听化与法术规则总审查.md",
       "version": "0.2",
       "status": "accepted",
-      "source_refs": [
-        "A-P5-T01-STORY-DEVELOPMENT-VALUE",
-        "A-P5-T02-BOUNDARY-REVIEW",
-        "A-P5-T03-FULL-CAST-CROSS-REVIEW",
-        "A-P5-T04-STRUCTURE-CROSS-REVIEW",
-        "A-P4-FINAL-CONTENT-REVIEW"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
@@ -1632,7 +1659,23 @@
         },
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
+        },
+        {
+          "artifact_id": "A-P5-T01-PORTFOLIO",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T02-BOUNDARY-REVIEW",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-FULL-CAST-CROSS-REVIEW",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T04-STRUCTURE-CROSS-REVIEW",
+          "version": "0.2"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1644,21 +1687,35 @@
       "path": "03-adaptation-development/P5-T06-影视形式判断与组合开发风险总审查.md",
       "version": "0.2",
       "status": "accepted",
-      "source_refs": [
-        "A-P5-T01-STORY-DEVELOPMENT-VALUE",
-        "A-P5-T02-BOUNDARY-REVIEW",
-        "A-P5-T03-FULL-CAST-CROSS-REVIEW",
-        "A-P5-T04-STRUCTURE-CROSS-REVIEW",
-        "A-P5-T05-FANTASY-AUDIOVISUAL-REVIEW"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
         },
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P5-T01-PORTFOLIO",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T02-BOUNDARY-REVIEW",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-FULL-CAST-CROSS-REVIEW",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T04-STRUCTURE-CROSS-REVIEW",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P5-T05-FANTASY-AUDIOVISUAL-REVIEW",
+          "version": "0.2"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1670,22 +1727,39 @@
       "path": "03-adaptation-development/P5-T07-最终改编开发档案目录与用户决策清单.md",
       "version": "0.2",
       "status": "accepted",
-      "source_refs": [
-        "A-P5-T01-STORY-DEVELOPMENT-VALUE",
-        "A-P5-T02-BOUNDARY-REVIEW",
-        "A-P5-T03-FULL-CAST-CROSS-REVIEW",
-        "A-P5-T04-STRUCTURE-CROSS-REVIEW",
-        "A-P5-T05-FANTASY-AUDIOVISUAL-REVIEW",
-        "A-P5-T06-FORMAT-RISK-REVIEW"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
-          "version": "accepted"
+          "version": "0.1.0"
         },
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P5-T01-PORTFOLIO",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T02-BOUNDARY-REVIEW",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T03-FULL-CAST-CROSS-REVIEW",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P5-T04-STRUCTURE-CROSS-REVIEW",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P5-T05-FANTASY-AUDIOVISUAL-REVIEW",
+          "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P5-T06-FORMAT-RISK-REVIEW",
+          "version": "0.2"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1697,13 +1771,15 @@
       "path": "04-development-decision/P6-A-狐女永儿-概念研究.md",
       "version": "0.2",
       "status": "accepted",
-      "source_refs": [
-        "A-P5-T07-FINAL-DOSSIER-INDEX"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P5-T07-FINAL-DOSSIER-INDEX",
+          "version": "0.2"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1715,13 +1791,15 @@
       "path": "04-development-decision/P6-B-贝州风云-概念研究.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P5-T07-FINAL-DOSSIER-INDEX"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P5-T07-FINAL-DOSSIER-INDEX",
+          "version": "0.2"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1733,13 +1811,15 @@
       "path": "04-development-decision/P6-C-双路线综合比较.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P5-T07-FINAL-DOSSIER-INDEX"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P5-T07-FINAL-DOSSIER-INDEX",
+          "version": "0.2"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1751,13 +1831,15 @@
       "path": "04-development-decision/P6-D-双路线开发决策方案.md",
       "version": "1.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P5-T07-FINAL-DOSSIER-INDEX"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P5-T07-FINAL-DOSSIER-INDEX",
+          "version": "0.2"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1769,9 +1851,7 @@
       "path": "04-development-decision/P6-T04-剧本开发交接.md",
       "version": "1.0",
       "status": "accepted",
-      "source_refs": [
-        "A-P6-D-DECISION-PROPOSAL"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P6-D-DECISION-PROPOSAL",
@@ -1787,13 +1867,15 @@
       "path": "05-screenplay-development/狐女永儿/故事大纲.md",
       "version": "0.6",
       "status": "accepted",
-      "source_refs": [
-        "A-P6-T04-SCREENPLAY-HANDOFF"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-04",
@@ -1807,13 +1889,15 @@
       "path": "05-screenplay-development/贝州风云/故事大纲.md",
       "version": "0.4",
       "status": "accepted",
-      "source_refs": [
-        "A-P6-T04-SCREENPLAY-HANDOFF"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-04",
@@ -1827,13 +1911,15 @@
       "path": "05-screenplay-development/狐女永儿/人物开发.md",
       "version": "0.3",
       "status": "accepted",
-      "source_refs": [
-        "A-P6-T04-SCREENPLAY-HANDOFF"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-04",
@@ -1847,13 +1933,15 @@
       "path": "05-screenplay-development/贝州风云/人物开发.md",
       "version": "0.3",
       "status": "accepted",
-      "source_refs": [
-        "A-P6-T04-SCREENPLAY-HANDOFF"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-04",
@@ -1867,13 +1955,15 @@
       "path": "05-screenplay-development/P7-T04-综合审查.md",
       "version": "0.2",
       "status": "accepted",
-      "source_refs": [
-        "A-P6-T04-SCREENPLAY-HANDOFF"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-04",
@@ -1887,9 +1977,7 @@
       "path": "05-screenplay-development/P8-T01-开发规格.md",
       "version": "1.0",
       "status": "accepted",
-      "source_refs": [
-        "A-P6-T04-SCREENPLAY-HANDOFF"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P7-YONGER-OUTLINE",
@@ -1898,6 +1986,10 @@
         {
           "artifact_id": "A-P7-BEIZHOU-OUTLINE",
           "version": "0.4"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -1909,9 +2001,7 @@
       "path": "05-screenplay-development/狐女永儿/分集大纲.md",
       "version": "1.0",
       "status": "accepted",
-      "source_refs": [
-        "A-P6-T04-SCREENPLAY-HANDOFF"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P7-YONGER-OUTLINE",
@@ -1923,6 +2013,10 @@
         },
         {
           "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
           "version": "1.0"
         }
       ],
@@ -1937,9 +2031,7 @@
       "path": "05-screenplay-development/贝州风云/分场大纲.md",
       "version": "0.6",
       "status": "in_progress",
-      "source_refs": [
-        "A-P6-T04-SCREENPLAY-HANDOFF"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P7-BEIZHOU-OUTLINE",
@@ -1951,6 +2043,10 @@
         },
         {
           "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
           "version": "1.0"
         }
       ],
@@ -1965,9 +2061,7 @@
       "path": "05-screenplay-development/P8-T03-结构审查.md",
       "version": "0.1",
       "status": "accepted",
-      "source_refs": [
-        "A-P8-T01-SPECS"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-YONGER-EPISODES",
@@ -1976,6 +2070,10 @@
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
           "version": "0.2"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-04",
@@ -1989,12 +2087,14 @@
       "path": "05-screenplay-development/狐女永儿/剧本/01-03集.md",
       "version": "0.14",
       "status": "accepted",
-      "source_refs": [
-        "A-P8-T01-SPECS"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-YONGER-EPISODES",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
           "version": "1.0"
         }
       ],
@@ -2007,13 +2107,15 @@
       "path": "05-screenplay-development/贝州风云/剧本/第一幕-01-06场.md",
       "version": "0.2",
       "status": "in_progress",
-      "source_refs": [
-        "A-P8-T01-SPECS"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
           "version": "0.6"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -2025,12 +2127,14 @@
       "path": "05-screenplay-development/狐女永儿/剧本/04-12集.md",
       "version": "0.13",
       "status": "accepted",
-      "source_refs": [
-        "A-P8-T01-SPECS"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-YONGER-EPISODES",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
           "version": "1.0"
         }
       ],
@@ -2043,13 +2147,15 @@
       "path": "05-screenplay-development/贝州风云/剧本/第一幕-07-22场.md",
       "version": "0.3",
       "status": "in_progress",
-      "source_refs": [
-        "A-P8-T01-SPECS"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
           "version": "0.6"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -2061,12 +2167,14 @@
       "path": "05-screenplay-development/狐女永儿/剧本/13-24集.md",
       "version": "0.19",
       "status": "accepted",
-      "source_refs": [
-        "A-P8-T01-SPECS"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-YONGER-EPISODES",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
           "version": "1.0"
         }
       ],
@@ -2079,13 +2187,15 @@
       "path": "05-screenplay-development/贝州风云/剧本/第二幕-23-36场.md",
       "version": "0.3",
       "status": "in_progress",
-      "source_refs": [
-        "A-P8-T01-SPECS"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
           "version": "0.6"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -2097,12 +2207,14 @@
       "path": "05-screenplay-development/狐女永儿/剧本/25-36集.md",
       "version": "0.21",
       "status": "accepted",
-      "source_refs": [
-        "A-P8-T01-SPECS"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-YONGER-EPISODES",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
           "version": "1.0"
         }
       ],
@@ -2115,13 +2227,15 @@
       "path": "05-screenplay-development/贝州风云/剧本/第二幕-37-50场.md",
       "version": "0.4",
       "status": "in_progress",
-      "source_refs": [
-        "A-P8-T01-SPECS"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
           "version": "0.6"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -2133,12 +2247,14 @@
       "path": "05-screenplay-development/狐女永儿/剧本/37-50集.md",
       "version": "0.16",
       "status": "accepted",
-      "source_refs": [
-        "A-P8-T01-SPECS"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-YONGER-EPISODES",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
           "version": "1.0"
         }
       ],
@@ -2151,13 +2267,15 @@
       "path": "05-screenplay-development/贝州风云/剧本/51-65场.md",
       "version": "0.3",
       "status": "in_progress",
-      "source_refs": [
-        "A-P8-T01-SPECS"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
           "version": "0.6"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -2169,12 +2287,14 @@
       "path": "05-screenplay-development/狐女永儿/剧本/51-60集.md",
       "version": "0.17",
       "status": "accepted",
-      "source_refs": [
-        "A-P8-T01-SPECS"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-YONGER-EPISODES",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
           "version": "1.0"
         }
       ],
@@ -2187,13 +2307,15 @@
       "path": "05-screenplay-development/贝州风云/剧本/66-75场.md",
       "version": "0.2",
       "status": "in_progress",
-      "source_refs": [
-        "A-P8-T01-SPECS"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P8-BEIZHOU-SCENES",
           "version": "0.6"
+        },
+        {
+          "artifact_id": "A-P8-T01-SPECS",
+          "version": "1.0"
         }
       ],
       "updated_at": "2026-12-04"
@@ -2205,9 +2327,7 @@
       "path": "05-screenplay-development/P9-T02-全量剧本审查.md",
       "version": "0.8",
       "status": "in_progress",
-      "source_refs": [
-        "A-P1-EDITED-TEXT-BUNDLE"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P9-YONGER-01-03",
@@ -2256,6 +2376,10 @@
         {
           "artifact_id": "A-P9-BEIZHOU-66-75",
           "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
@@ -2267,9 +2391,7 @@
       "path": "05-screenplay-development/狐女永儿/完整剧本.md",
       "version": "0.29",
       "status": "accepted",
-      "source_refs": [
-        "A-P1-EDITED-TEXT-BUNDLE"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P9-YONGER-01-03",
@@ -2294,6 +2416,10 @@
         {
           "artifact_id": "A-P9-YONGER-51-60",
           "version": "0.17"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
@@ -2305,9 +2431,7 @@
       "path": "05-screenplay-development/狐女永儿/全剧复验报告.md",
       "version": "0.33",
       "status": "accepted",
-      "source_refs": [
-        "A-P1-EDITED-TEXT-BUNDLE"
-      ],
+      "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P9-YONGER-01-03",
@@ -2332,6 +2456,10 @@
         {
           "artifact_id": "A-P9-YONGER-51-60",
           "version": "0.17"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
         }
       ],
       "updated_at": "2026-12-04"
