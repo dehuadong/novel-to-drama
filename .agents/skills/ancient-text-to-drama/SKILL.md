@@ -36,7 +36,6 @@ description: 对用户已经选定的中国古代志怪、神魔、传奇、神�
 | N2D-P7 | 故事与人物开发 | `ai-screenplay-development` | `N2D-ENTRY-P7` | 大纲、人物及内容审查 |
 | N2D-P8 | 场景结构 | `ai-screenplay-development` | `N2D-ENTRY-P8` | 短剧分集、电影分场 |
 | N2D-P9 | 剧本创作与定稿 | `ai-screenplay-development` | `N2D-ENTRY-P9` | 完整剧本及验收 |
-
 | N2D-P10 | 视觉设计与资产提示词 | `visual-asset-prompt-design` | `N2D-ENTRY-P10` | 视觉风格及资产提示词库 |
 | N2D-P11 | 影视分镜设计 | `storyboard-development` | `N2D-ENTRY-P11` | 完整文字分镜 |
 | N2D-P12 | 镜头生成提示词 | `shot-prompt-design` | `N2D-ENTRY-P12` | 逐镜图像及视频提示词 |
@@ -94,7 +93,6 @@ P4 的调用方式相同，但入口改为 `N2D-ENTRY-P4`，目标改为按 P3 �
 | N2D-P7 | 故事与人物开发 | 大纲、人物开发 | 用户确认故事与人物 |
 | N2D-P8 | 场景结构 | 分集或分场结构 | 用户确认结构 |
 | N2D-P9 | 剧本创作与定稿 | 完整剧本 | 用户验收 |
-
 | N2D-P10 | 视觉设计与资产提示词 | 视觉风格及资产提示词库 | 覆盖剧本且资产一致 |
 | N2D-P11 | 影视分镜设计 | 完整文字分镜 | 逐镜覆盖、连续性及时长估算 |
 | N2D-P12 | 镜头生成提示词 | 逐镜图像及视频提示词 | 引用可解析、动态可执行 |
