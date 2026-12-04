@@ -446,6 +446,28 @@
       "reviewer": "user",
       "accepted_at": "2026-12-04",
       "review_conclusion": "用户明确回复验收通过；锁定60集6300秒与75场120分钟结构及审查，作为P9输入。"
+    },
+    "P9": {
+      "status": "in_progress",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started",
+      "specialist_skill": "ai-screenplay-development",
+      "entry_anchor": "N2D-ENTRY-P9",
+      "deliverables": [
+        "05-screenplay-development/狐女永儿/剧本/01-03集.md",
+        "05-screenplay-development/贝州风云/剧本/第一幕-01-06场.md"
+      ],
+      "progress": {
+        "yonger": {
+          "written": 3,
+          "total": 60
+        },
+        "beizhou": {
+          "written": 6,
+          "total": 75
+        }
+      },
+      "note": "用户授权执行下一阶段，首批剧本已写入，尚未完成T01；P8内容已验收，正式核验未支持。"
     }
   }
 }
