@@ -249,7 +249,7 @@
         "02-story-dossiers/S023-瘸师引任迁、张琪、吴三郎入莫坡寺受法.md",
         "02-story-dossiers/P4-最终内容审查与改编价值评估.md"
       ],
-      "note": "P4已于2026-12-04经用户验收通过，21份同级档案及两项阶段交付记录全部accepted；P3/P4最新自动交付核验通过。PR #20仍open/draft，尚未合并；P5等待P4交付合并及既定流程启动。P1冻结正文与P3边界不变。",
+      "note": "P4已验收并合并PR #20；P5继承其成果。",
       "last_validation": {
         "checkpoint": "delivery",
         "result": "passed",
@@ -264,8 +264,8 @@
       "review_conclusion": "用户于2026-12-04明确确认P4验收通过。验收范围为21份同级独立故事档案、逐份完整性审查、跨档案人物/法术/资金/物件/结局连续性核查、改编研究价值评估、S012/S019/S024特殊层级处理及索引/manifest/路径闭环。GitHub Actions在最新验收候选提交fbf28b01a3818e83840fbee469ca1a9ea6180729上，Push Run 47244099089与Pull Request Run 47244107212均success，P3/P4项目及产物交付核验通过。P1 WUGUO 0.1.3保持冻结，P3边界保持不变。"
     },
     "P5": {
-      "status": "in_progress",
-      "auto_validation_status": "passed",
+      "status": "completed_pending_user_decision",
+      "auto_validation_status": "not_run",
       "content_review_status": "not_started",
       "started_at": "2026-12-04",
       "started_by": "user",
@@ -359,9 +359,19 @@
         "03-adaptation-development/S021-张鸾祈雨五龙斗法与三人会见圣姑-改编开发档案.md",
         "03-adaptation-development/S022-九天游仙枕转交试梦与误毁释放宫人-改编开发档案.md",
         "03-adaptation-development/S023-瘸师引任迁张琪吴旺入莫坡寺受法与贝州结盟-改编开发档案.md",
-        "03-adaptation-development/P5-T02-原著改编边界总审查与跨故事因果接口.md"
+        "03-adaptation-development/P5-T02-原著改编边界总审查与跨故事因果接口.md",
+        "03-adaptation-development/P5-T03-人物影视化总研究.md",
+        "03-adaptation-development/P5-T03-人物影视化研究-S001-S007单元人物群.md",
+        "03-adaptation-development/P5-T03-人物影视化研究-S008-S011永儿前史与宿债人物群.md",
+        "03-adaptation-development/P5-T03-人物影视化研究-S013-S018贝州政战与天庭人物群.md",
+        "03-adaptation-development/P5-T03-人物影视化研究-S020-S023修炼共同体与招募网络.md",
+        "03-adaptation-development/P5-T03-全书人物连续性与弧线交叉复核.md",
+        "03-adaptation-development/P5-T04-全书戏剧结构开发与跨故事衔接总审查.md",
+        "03-adaptation-development/P5-T05-奇幻内容视听化与法术规则总审查.md",
+        "03-adaptation-development/P5-T06-影视形式判断与组合开发风险总审查.md",
+        "03-adaptation-development/P5-T07-最终改编开发档案目录与用户决策清单.md"
       ],
-      "note": "P5-T00已完成；T01首轮21项初筛及21份逐故事深度档案全部完成（21/21）；T02原著改编边界判定及跨故事因果接口审查已完成（21/21正式故事开发对象）。S012为司法叙事框架，S019并入S008，S024为S017内部嵌套冲突，按既定层级处理。P5整体仍in_progress；T03—T07待执行；内容审查not_started。",
+      "note": "T00—T07全部completed；34项登记产物完成，PR #21已合并。用户已授权双路线概念研究，未单独确认P5内容验收；本次状态同步后的交付核验待运行。",
       "last_validation": {
         "checkpoint": "T01 completion and T02 initial cross-story boundary review",
         "result": "passed",
@@ -370,7 +380,9 @@
         "push_run_id": 47262355095,
         "pull_request_run_id": 47262360134,
         "evidence": "21/21 T01 dossiers and portfolio, T01 completed status, T02 boundary review registration, task log, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. T02 remains in_progress; T03-T07 pending. Content review remains not_started."
-      }
+      },
+      "merged_pr": 21,
+      "merge_commit": "7b9b42751780deb666a124b2e7a42bb651d4944c"
     },
     "P6": {
       "status": "pending",
