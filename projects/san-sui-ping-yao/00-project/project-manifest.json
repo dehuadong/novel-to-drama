@@ -450,7 +450,7 @@
     "P9": {
       "status": "in_progress",
       "auto_validation_status": "not_run",
-      "content_review_status": "not_started",
+      "content_review_status": "changes_requested",
       "specialist_skill": "ai-screenplay-development",
       "entry_anchor": "N2D-ENTRY-P9",
       "deliverables": [
@@ -465,7 +465,8 @@
         "05-screenplay-development/狐女永儿/剧本/37-50集.md",
         "05-screenplay-development/贝州风云/剧本/51-65场.md",
         "05-screenplay-development/狐女永儿/剧本/51-60集.md",
-        "05-screenplay-development/贝州风云/剧本/66-75场.md"
+        "05-screenplay-development/贝州风云/剧本/66-75场.md",
+        "05-screenplay-development/P9-T02-全量剧本审查.md"
       ],
       "progress": {
         "yonger": {
@@ -477,7 +478,7 @@
           "total": 75
         }
       },
-      "note": "全量初稿已写入；T01完成，T02待审查，T03未启动。正式核验未支持，时长未实测。"
+      "note": "T02第一轮审查发现R01—R21，逐回核对未完成；T03未启动。"
     }
   }
 }
