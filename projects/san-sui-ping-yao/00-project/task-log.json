@@ -746,6 +746,27 @@
         "artifact:A-P8-T03-REVIEW"
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "task_anchor": "N2D-P9-T01",
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P9-YONGER-01-03",
+        "artifact:A-P9-BEIZHOU-01-06"
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "task_anchor": "N2D-P9-T02",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "task_anchor": "N2D-P9-T03",
+      "status": "pending",
+      "evidence": [],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
