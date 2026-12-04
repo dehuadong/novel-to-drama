@@ -1,6 +1,6 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P5 | artifact: 00-project/workflow-state.md | status: completed_pending_user_decision -->
+<!-- N2D-PHASE: N2D-P7 | artifact: 00-project/workflow-state.md | status: in_progress -->
 
 ## 当前基线（2026-12-04）
 
@@ -24,6 +24,7 @@
 | N2D-P4 | accepted | 用户于2026-12-04验收通过P4；21份同级档案、阶段执行记录及最终审查报告均accepted。最新P3/P4 Push与Pull Request Actions均通过；S024仅为S017内部嵌套单元 |
 | N2D-P5 | completed_pending_user_decision | PR #21；T00—T07全部completed；21份独立故事改编开发档案及全书人物、结构、奇幻视听、形式风险总审查完成；PR #21已合并；用户已授权双路线研究，正式入口核验待完成 |
 | N2D-P6 | in_progress | 用户已确认短剧A、电影双轴群像并授权剧本开发；交接已建立，正式核验待完成 |
+| N2D-P7 | in_progress | 两部大纲及人物开发已登记，T04内容审查进行中；未验收 |
 
 ## P4当前任务状态（2026-12-04）
 
