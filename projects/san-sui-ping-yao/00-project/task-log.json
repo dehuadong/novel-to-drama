@@ -493,10 +493,13 @@
         "artifact:A-P9-BEIZHOU-23-36",
         "artifact:A-P9-BEIZHOU-37-50",
         "artifact:A-P9-BEIZHOU-51-65",
-        "artifact:A-P9-BEIZHOU-66-75"
+        "artifact:A-P9-BEIZHOU-66-75",
+        "artifact:A-P9-BEIZHOU-COMPLETE",
+        "artifact:A-P8-BEIZHOU-SCENES",
+        "artifact:A-P9-T02-REVIEW"
       ],
-      "updated_at": "2026-12-04",
-      "latest_progress": "短剧已验收；电影75场首轮整改完成，待W10结构同步、汇编与综合复验。"
+      "updated_at": "2026-12-05",
+      "latest_progress": "短剧已验收；电影v0.7候选定稿文本复验完成，75场120分钟，等待用户最终确认。"
     },
     {
       "task_anchor": "N2D-P6-T01",
