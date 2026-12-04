@@ -1,11 +1,11 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P5 | artifact: 00-project/workflow-state.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P5 | artifact: 00-project/workflow-state.md | status: completed_pending_user_decision -->
 
 ## 当前基线（2026-12-04）
 
 - 作品：《新平妖传》四十回本（冯梦龙增补改订系统）。
-- 最近完成阶段：N2D-P4 独立故事建档（已验收并合并）；当前阶段：N2D-P5 影视改编开发（进行中）。P5专项技能：`drama-adaptation-development`；入口：`N2D-ENTRY-P5`。
+- 最近完成阶段：N2D-P4 独立故事建档（已验收并合并）；P5影视改编开发任务已完成并合并，P6双路线候选研究已获用户授权。P5专项技能：`drama-adaptation-development`；入口：`N2D-ENTRY-P5`。
 - P3唯一正文输入：`01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`，edition_id `SAN-SUI-PING-YAO-40-WUGUO-EDITED`，版本 **0.1.3**，2026-12-03用户验收并冻结。
 - 当前正文工作底稿：`01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`，版本 **0.1.3**，edition_id `SAN-SUI-PING-YAO-40-WUGUO-EDITED`。
 - WUGUO（SRC-045）是本项目现有正文工作底稿。用户从未撤销WUGUO主工作文本规则；不得再把它标记为历史稿或仅供参考。
@@ -22,8 +22,8 @@
 | N2D-P2 | accepted | T01—T04及深化成果已由用户于2026-12-03验收通过；自动核验passed |
 | N2D-P3 | accepted | 用户于2026-12-03验收通过并授权合并PR #19（merge commit `3afbef18717b9a340c86186e56680d209a9e48a3`）；22项有效候选、40/40回次覆盖，S012为司法框架、S019并入S008、S024为S017嵌套单元 |
 | N2D-P4 | accepted | 用户于2026-12-04验收通过P4；21份同级档案、阶段执行记录及最终审查报告均accepted。最新P3/P4 Push与Pull Request Actions均通过；S024仅为S017内部嵌套单元 |
-| N2D-P5 | completed_pending_user_decision | PR #21；T00—T07全部completed；21份独立故事改编开发档案及全书人物、结构、奇幻视听、形式风险总审查完成；P6等待用户明确选择开发方向并授权进入 |
-| N2D-P6 | pending | 等待P5完成及用户明确选择开发方向 |
+| N2D-P5 | completed_pending_user_decision | PR #21；T00—T07全部completed；21份独立故事改编开发档案及全书人物、结构、奇幻视听、形式风险总审查完成；PR #21已合并；用户已授权双路线研究，正式入口核验待完成 |
+| N2D-P6 | pending | 用户已授权双路线候选研究；正式入口核验待完成 |
 
 ## P4当前任务状态（2026-12-04）
 
@@ -37,7 +37,7 @@
 
 - 用户已于2026-12-04明确验收通过P4内容，content_review_status=accepted；最新P3/P4自动交付核验通过，阶段状态正式为accepted。
 - 21份档案、P4阶段执行记录及最终审查报告均按用户验收登记为accepted；T01—T05任务层工作全部completed。
-- PR #20保持open/draft/unmerged；P1 WUGUO 0.1.3冻结正文和P3已验收边界均未修改；P5未启动。最新提交的GitHub Actions结果须以对应HEAD实际运行记录为准。
+- PR #20已合并；P1 WUGUO 0.1.3冻结正文和P3已验收边界均未修改。最新提交的GitHub Actions结果须以对应HEAD实际运行记录为准。
 ## P3任务状态（2026-12-03）
 
 | 任务锚点 | 状态 | 当前说明 |
