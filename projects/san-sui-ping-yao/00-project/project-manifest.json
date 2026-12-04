@@ -387,7 +387,7 @@
     "P6": {
       "status": "in_progress",
       "auto_validation_status": "not_run",
-      "content_review_status": "not_started",
+      "content_review_status": "accepted",
       "deliverables": [
         "04-development-decision/P6-A-狐女永儿-概念研究.md",
         "04-development-decision/P6-B-贝州风云-概念研究.md",
@@ -395,7 +395,7 @@
         "04-development-decision/P6-D-双路线开发决策方案.md",
         "04-development-decision/P6-T04-剧本开发交接.md"
       ],
-      "note": "用户已确认短剧A、电影双轴群像并授权剧本开发；T04交接已建立，阶段核验与P5独立内容验收待确认。"
+      "note": "用户定稿并授权合并；独立内容与登记检查执行，CI不作为合并门禁；P5独立验收未单独确认。"
     }
   }
 }
