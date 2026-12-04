@@ -5405,6 +5405,67 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S005-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S005-异蛋出世埋而复生及蛋子和尚被收养-改编开发档案.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P1-WUGUO-CH07",
+        "A-P1-WUGUO-CH08",
+        "A-P1-WUGUO-CH37",
+        "A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
+        "A-P4-S005"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-S005",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S006-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S006-蛋子和尚三次入洞摹取秘法-改编开发档案.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P1-WUGUO-CH08",
+        "A-P1-WUGUO-CH09",
+        "A-P1-WUGUO-CH10",
+        "A-P1-WUGUO-CH11",
+        "A-P1-WUGUO-CH12",
+        "A-P1-WUGUO-CH37",
+        "A-P1-CH08-10-STORY-CHAIN",
+        "A-P1-CH10-11-STORY-CHAIN",
+        "A-P4-S006",
+        "A-P4-S002"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-S006",
+          "version": "accepted"
+        },
+        {
+          "artifact_id": "A-P4-S002",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
