@@ -721,6 +721,29 @@
       ],
       "updated_at": "2026-12-04",
       "latest_progress": "故事层审查完成，候选已提交；P7正式自动核验未实现，阶段未验收。"
+    },
+    {
+      "task_anchor": "N2D-P8-T01",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P8-T01-SPECS"
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "task_anchor": "N2D-P8-T02",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P8-YONGER-EPISODES",
+        "artifact:A-P8-BEIZHOU-SCENES"
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "task_anchor": "N2D-P8-T03",
+      "status": "in_progress",
+      "evidence": [],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
