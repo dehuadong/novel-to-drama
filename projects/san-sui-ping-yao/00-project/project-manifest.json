@@ -355,13 +355,13 @@
       ],
       "note": "P5已启动。T00完成；T01首轮21项初筛完成，逐故事深度档案已完成S001—S007及S008—S011、S014、S016、S017共14项。S007厘清祥瑞政治压力、朱能献计、张大鹏嫁梦与伪造三篇、官方认证、盟友疏远、丁谓揭发、朱能起兵败亡、张大鹏改名张鸾及回东京收留胡媚儿的完整因果；明确伪《大中祥符》三篇与袁公《如意册》、白云洞雷文云篆不同。其余7项待深度分析；T02—T07仍待执行。",
       "last_validation": {
-        "checkpoint": "S005-S006 dossier and registration snapshot",
+        "checkpoint": "S007 dossier and registration snapshot",
         "result": "passed",
         "checked_at": "2026-12-04",
-        "validated_commit": "abd900c9c3cc118c25e09444392d1e4fd01d9dad",
-        "push_run_id": 47255598223,
-        "pull_request_run_id": 47255601052,
-        "evidence": "Commit abd900c9c3cc118c25e09444392d1e4fd01d9dad: Push Run 47255598223 and Pull Request Run 47255601052 both success. S005/S006 dossiers, artifact registrations, task log, portfolio and workflow records passed automated checks. Content review remains not_started."
+        "validated_commit": "25f0b9779f6484ac8d5e00c9a5e5ff0c862ab8c1",
+        "push_run_id": 47257493111,
+        "pull_request_run_id": 47257499273,
+        "evidence": "Commit 25f0b9779f6484ac8d5e00c9a5e5ff0c862ab8c1: Push Run 47257493111 and Pull Request Run 47257499273 both success. S007 dossier, artifact registration, task log, portfolio, workflow records and PR metadata passed automated validation. Content review remains not_started."
       }
     },
     "P6": {
