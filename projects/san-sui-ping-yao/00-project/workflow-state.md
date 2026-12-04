@@ -21,7 +21,9 @@
 | N2D-P1 | accepted | 用户已验收WUGUO 0.1.3；正式定本冻结且全量自动核验通过 |
 | N2D-P2 | accepted | T01—T04及深化成果已由用户于2026-12-03验收通过；自动核验passed |
 | N2D-P3 | accepted | 用户于2026-12-03验收通过并授权合并PR #19（merge commit `3afbef18717b9a340c86186e56680d209a9e48a3`）；22项有效候选、40/40回次覆盖，S012为司法框架、S019并入S008、S024为S017嵌套单元 |
-| N2D-P4 | accepted | 用户于2026-12-04验收通过P4；21份同级档案、阶段执行记录及最终审查报告均accepted。最新P3/P4 Push与Pull Request Actions均通过；S024仅为S017内部嵌套单元 |\n| N2D-P5—P6 | pending | 按既定阶段顺序等待前序阶段 |
+| N2D-P4 | accepted | 用户于2026-12-04验收通过P4；21份同级档案、阶段执行记录及最终审查报告均accepted。最新P3/P4 Push与Pull Request Actions均通过；S024仅为S017内部嵌套单元 |
+| N2D-P5 | in_progress | PR #21；T00完成，T01首轮初筛完成、深度档案7/21；T02—T07待执行 |
+| N2D-P6 | pending | 等待P5完成及用户明确选择开发方向 |
 
 ## P4当前任务状态（2026-12-04）
 
