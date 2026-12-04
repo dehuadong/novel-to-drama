@@ -135,7 +135,10 @@ class ProjectValidationTests(unittest.TestCase):
         item.update({"artifact_id": "A-P4-001", "artifact_type": "story_dossier", "phase_anchor": "N2D-P4", "status": "ready_for_review", "path": "00-project/p4-story.md"})
         data["artifacts"] = [item]
         p.write_text(json.dumps(data), encoding="utf-8")
-        (self.root / "00-project/p4-story.md").write_text("<!-- N2D-PHASE: N2D-P4 | artifact: 00-project/p4-story.md | status: ready_for_review -->\n# Story\n## 故事背景\n## 人物及关系\n## 完整故事梗概（按事件因果）\n", encoding="utf-8")
+        (self.root / "00-project/p4-story.md").write_text(
+            "<!-- N2D-PHASE: N2D-P4 | artifact: 00-project/p4-story.md | status: ready_for_review -->\\n"
+            "# Story\\n## 故事背景\\n## 人物及关系\\n## 完整故事梗概（按事件因果）\\n",
+            encoding="utf-8")
         report = Validator(self.root, "P4", "artifacts").run()
         self.assertTrue(any(c.check_id == "P4.STORY_DOSSIER.SECTIONS" and c.status == "failed" for c in report.checks))
 
@@ -146,7 +149,11 @@ class ProjectValidationTests(unittest.TestCase):
         item.update({"artifact_id": "A-P4-002", "artifact_type": "independent_story_dossier", "phase_anchor": "N2D-P4", "status": "ready_for_review", "path": "00-project/p4-story.md"})
         data["artifacts"] = [item]
         p.write_text(json.dumps(data), encoding="utf-8")
-        (self.root / "00-project/p4-story.md").write_text("<!-- N2D-PHASE: N2D-P4 | artifact: 00-project/p4-story.md | status: ready_for_review -->\n# Story\n## 故事背景\n## 人物及关系\n## 完整故事梗概（按事件因果）\n## 关键情节与原文定位\n## 奇幻元素与规则边界\n## 关联故事\n", encoding="utf-8")
+        (self.root / "00-project/p4-story.md").write_text(
+            "<!-- N2D-PHASE: N2D-P4 | artifact: 00-project/p4-story.md | status: ready_for_review -->\\n"
+            "# Story\\n## 故事背景\\n## 人物及关系\\n## 完整故事梗概（按事件因果）\\n"
+            "## 关键情节与原文定位\\n## 奇幻元素与规则边界\\n## 关联故事\\n",
+            encoding="utf-8")
         report = Validator(self.root, "P4", "artifacts").run()
         self.assertFalse(any(c.check_id == "P4.STORY_DOSSIER.SECTIONS" and c.status == "failed" for c in report.checks))
 
