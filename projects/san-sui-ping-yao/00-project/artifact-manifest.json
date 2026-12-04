@@ -6244,6 +6244,42 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-YONGER-04-12",
+      "artifact_type": "screenplay_batch",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/狐女永儿/剧本/04-12集.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P8-T01-SPECS"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-YONGER-EPISODES",
+          "version": "0.2"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P9-BEIZHOU-07-22",
+      "artifact_type": "screenplay_batch",
+      "phase_anchor": "N2D-P9",
+      "path": "05-screenplay-development/贝州风云/剧本/第一幕-07-22场.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P8-T01-SPECS"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P8-BEIZHOU-SCENES",
+          "version": "0.2"
+        }
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
