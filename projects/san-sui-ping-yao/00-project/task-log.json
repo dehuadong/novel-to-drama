@@ -504,6 +504,47 @@
       ],
       "updated_at": "2026-12-04",
       "latest_progress": "短剧已验收；电影75场首轮整改完成，待W10结构同步、汇编与综合复验。"
+    },
+    {
+      "task_anchor": "N2D-P6-T01",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P6-A-YONGER-CONCEPT",
+        "artifact:A-P6-B-BEIZHOU-CONCEPT",
+        "artifact:A-P6-C-DUAL-TRACK-COMPARISON",
+        "artifact:A-P6-D-DECISION-PROPOSAL"
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "task_anchor": "N2D-P6-T02",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P6-A-YONGER-CONCEPT",
+        "artifact:A-P6-B-BEIZHOU-CONCEPT",
+        "artifact:A-P6-C-DUAL-TRACK-COMPARISON",
+        "artifact:A-P6-D-DECISION-PROPOSAL"
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "task_anchor": "N2D-P6-T03",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P6-A-YONGER-CONCEPT",
+        "artifact:A-P6-B-BEIZHOU-CONCEPT",
+        "artifact:A-P6-C-DUAL-TRACK-COMPARISON",
+        "artifact:A-P6-D-DECISION-PROPOSAL"
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "task_anchor": "N2D-P6-T04",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P6-T04-SCREENPLAY-HANDOFF"
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
