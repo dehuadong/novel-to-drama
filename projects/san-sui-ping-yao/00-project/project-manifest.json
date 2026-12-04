@@ -415,6 +415,33 @@
       "reviewer": "user",
       "accepted_at": "2026-12-04",
       "review_conclusion": "用户明确回复验收确认通过；五项P7内容产物验收通过，作为P8输入基线。"
+    },
+    "P8": {
+      "status": "in_progress",
+      "auto_validation_status": "not_run",
+      "content_review_status": "not_started",
+      "specialist_skill": "ai-screenplay-development",
+      "entry_anchor": "N2D-ENTRY-P8",
+      "deliverables": [
+        "05-screenplay-development/P8-T01-开发规格.md",
+        "05-screenplay-development/狐女永儿/分集大纲.md",
+        "05-screenplay-development/贝州风云/分场大纲.md"
+      ],
+      "specifications": {
+        "yonger": {
+          "episodes": 60,
+          "episode_seconds": [
+            90,
+            120
+          ],
+          "aspect_ratio": "9:16"
+        },
+        "beizhou": {
+          "runtime_minutes": 120,
+          "aspect_ratio": "16:9"
+        }
+      },
+      "note": "用户确认规格并授权T02；两部初稿完成，电影130分钟待T03压缩，P7内容验收已完成，正式工程核验未支持。"
     }
   }
 }
