@@ -741,8 +741,10 @@
     },
     {
       "task_anchor": "N2D-P8-T03",
-      "status": "in_progress",
-      "evidence": [],
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P8-T03-REVIEW"
+      ],
       "updated_at": "2026-12-04"
     }
   ],
