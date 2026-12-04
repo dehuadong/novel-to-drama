@@ -404,7 +404,169 @@
       ],
       "updated_at": "2026-12-03",
       "latest_progress": "已完成叙事组织、叙述方式、人物塑造、冲突类型、文化语境、文学优势、结构局限及文本问题分层分析；明确传统章回说书人口吻、诗词/叙述者介入、多线汇流、转世与身份回收、法术与政治行动结合等特色；对前中段主角中心不稳、转场简略、人物留白、关系张力、纪年与账目疑点、终局过程简略作客观说明。未提出影视改编提案，P2观察与P3/P5边界明确。T04提交阶段内内容审查。；深化复核新增六组关键情节叙事机制细读、优势/局限对应分析及文化主题张力，文学分析产物升至0.3.2。"
+    },
+    {
+      "task_anchor": "N2D-P4-T01",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P3-STORY-INDEX",
+        "artifact:A-P3-STORY-BOUNDARY-MAP",
+        "artifact:A-P4-S020",
+        "artifact:A-P4-S021",
+        "artifact:A-P4-S022",
+        "artifact:A-P4-S023"
+      ],
+      "updated_at": "2026-12-03",
+      "latest_progress": "已完成S001—S011、S013—S018、S020—S023边界核对；S021—S023已依据冻结正文第17—18、23—24、27—28回建档。P4候选档案已全部形成初稿，进入整体审查前置阶段。"
+    },
+    {
+      "task_anchor": "N2D-P4-T02",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P4-S001",
+        "artifact:A-P4-S002",
+        "artifact:A-P4-S003",
+        "artifact:A-P4-S004",
+        "artifact:A-P4-S005",
+        "artifact:A-P4-S006",
+        "artifact:A-P4-S007",
+        "artifact:A-P4-S008",
+        "artifact:A-P4-S009",
+        "artifact:A-P4-S010",
+        "artifact:A-P4-S011",
+        "artifact:A-P4-S013",
+        "artifact:A-P4-S014",
+        "artifact:A-P4-S015",
+        "artifact:A-P4-S016",
+        "artifact:A-P4-S017",
+        "artifact:A-P4-S018",
+        "artifact:A-P4-S020",
+        "artifact:A-P4-S021",
+        "artifact:A-P4-S022",
+        "artifact:A-P4-S023"
+      ],
+      "updated_at": "2026-12-03",
+      "latest_progress": "S001—S011、S013—S018、S020—S023共二十一份独立故事档案已完成初稿；S012、S019、S024按P3既定边界不另建同级档案。"
+    },
+    {
+      "task_anchor": "N2D-P4-T03",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P4-S020",
+        "01-original-research/archive/p1-supporting-records/第十一至十四回圣姑炼法与媚儿再现故事链核对.md",
+        "01-original-research/archive/p1-supporting-records/第四至八回老狐入世与蛋子和尚出世故事链核对.md",
+        "artifact:A-P4-S021",
+        "artifact:A-P4-S022",
+        "artifact:A-P4-S023"
+      ],
+      "updated_at": "2026-12-03",
+      "latest_progress": "S021—S023分别核对冻结正文第17—18、23—24、27—28回；已登记祈雨与五龙斗法、游仙枕碎裂释放宫人、莫坡寺佛肚授法及次日复验等关键情节，并明确与相邻故事边界。"
+    },
+    {
+      "task_anchor": "N2D-P4-T04",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P4-S014",
+        "artifact:A-P4-S015",
+        "artifact:A-P4-S016",
+        "artifact:A-P4-S017",
+        "artifact:A-P4-S018",
+        "artifact:A-P4-S021",
+        "artifact:A-P4-S022",
+        "artifact:A-P4-S023",
+        "artifact:A-P4-EXECUTION-LOG",
+        "artifact:A-P4-S003",
+        "artifact:A-P4-S004",
+        "artifact:A-P4-S005",
+        "artifact:A-P4-S007",
+        "artifact:A-P4-S008",
+        "artifact:A-P4-S009",
+        "artifact:A-P4-S010",
+        "artifact:A-P4-S011",
+        "artifact:A-P4-S013",
+        "artifact:A-P4-S020",
+        "artifact:A-P4-S001",
+        "artifact:A-P4-S002",
+        "artifact:A-P4-S006",
+        "artifact:A-P4-FINAL-CONTENT-REVIEW"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "完成21份同级档案逐份整体质量审查、跨档案人物/法术/资金/物件/结局连续性核查及改编研究价值分级；最终结论、原著不确定性和改编适配提醒已汇总于A-P4-FINAL-CONTENT-REVIEW。未发现需要新增同级档案或调整P3边界的实质缺口。任务完成不等于P4用户验收。"
+    },
+    {
+      "task_anchor": "N2D-P4-T05",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P4-S020",
+        "artifact:A-P4-EXECUTION-LOG",
+        "artifact:A-P4-S021",
+        "artifact:A-P4-S022",
+        "artifact:A-P4-S023",
+        "artifact:A-P4-S014",
+        "artifact:A-P4-S015",
+        "artifact:A-P4-S016",
+        "artifact:A-P4-S017",
+        "artifact:A-P4-S018",
+        "artifact:A-P3-STORY-INDEX",
+        "artifact:A-P4-S001",
+        "artifact:A-P4-S002",
+        "artifact:A-P4-S003",
+        "artifact:A-P4-S004",
+        "artifact:A-P4-S005",
+        "artifact:A-P4-S006",
+        "artifact:A-P4-S007",
+        "artifact:A-P4-S008",
+        "artifact:A-P4-S009",
+        "artifact:A-P4-S010",
+        "artifact:A-P4-S011",
+        "artifact:A-P4-S013",
+        "artifact:A-P3-STORY-BOUNDARY-MAP",
+        "artifact:A-P4-FINAL-CONTENT-REVIEW"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "完成索引、P3边界图、artifact-manifest、project-manifest、21份档案路径及状态最终闭环；发现project-manifest.active_story_ids曾错误包含S024，已纠正为仅21份同级档案，并将S024单列nested_story_ids。A-P4-FINAL-CONTENT-REVIEW已登记；S012/S019/S024特殊层级一致。P4仍ready_for_review，待用户验收。"
+    },
+    {
+      "task_anchor": "N2D-P3-T01",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P3-STORY-INDEX",
+        "artifact:A-P3-STORY-BOUNDARY-MAP"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "确认22项有效候选及S012/S019/S024特殊层级，完成候选范围和ID核对。"
+    },
+    {
+      "task_anchor": "N2D-P3-T02",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P3-STORY-BOUNDARY-MAP",
+        "artifact:A-P3-STORY-INDEX"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "完成起讫事件、40/40回次覆盖及共享回次边界复核。"
+    },
+    {
+      "task_anchor": "N2D-P3-T03",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P3-STORY-BOUNDARY-MAP",
+        "artifact:A-P3-STORY-INDEX"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "完成17组主要关联判断及主线、支线、嵌套、框架层级关系审查。"
+    },
+    {
+      "task_anchor": "N2D-P3-T04",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P3-STORY-INDEX",
+        "artifact:A-P3-STORY-BOUNDARY-MAP",
+        "artifact:A-P3-EXECUTION-LOG"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "完成索引、边界图和执行记录交付；用户于2026-12-03验收通过并授权合并PR #19，已合并至main。"
     }
   ],
-  "updated_at": "2026-12-03"
+  "updated_at": "2026-12-04"
 }

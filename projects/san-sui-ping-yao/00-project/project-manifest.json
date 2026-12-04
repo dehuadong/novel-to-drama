@@ -9,7 +9,7 @@
   "source_manifest": "00-project/source-manifest.json",
   "task_log": "00-project/task-log.json",
   "created_at": "2026-12-01",
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-04",
   "phases": {
     "P0": {
       "status": "accepted",
@@ -176,9 +176,92 @@
       "merge_commit": "3afbef18717b9a340c86186e56680d209a9e48a3"
     },
     "P4": {
-      "status": "pending",
-      "auto_validation_status": "not_run",
-      "content_review_status": "not_started"
+      "status": "accepted",
+      "auto_validation_status": "passed",
+      "content_review_status": "accepted",
+      "started_at": "2026-12-03",
+      "started_by": "user",
+      "specialist_skill": "story-mining",
+      "entry_anchor": "N2D-ENTRY-P4",
+      "current_branch": "research/p4-independent-story-dossiers",
+      "upstream": {
+        "p1_edition_id": "SAN-SUI-PING-YAO-40-WUGUO-EDITED",
+        "p1_version": "0.1.3",
+        "p1_status": "accepted/frozen",
+        "p2_status": "accepted",
+        "p3_status": "accepted",
+        "p3_merge_commit": "3afbef18717b9a340c86186e56680d209a9e48a3"
+      },
+      "active_story_ids": [
+        "S001",
+        "S002",
+        "S003",
+        "S004",
+        "S005",
+        "S006",
+        "S007",
+        "S008",
+        "S009",
+        "S010",
+        "S011",
+        "S013",
+        "S014",
+        "S015",
+        "S016",
+        "S017",
+        "S018",
+        "S020",
+        "S021",
+        "S022",
+        "S023"
+      ],
+      "excluded_story_ids": {
+        "S012": "not_selected:司法叙事框架",
+        "S019": "not_selected:merged_into:S008"
+      },
+      "nested_story_ids": {
+        "S024": "nested_under:S017"
+      },
+      "deliverables": [
+        "02-story-dossiers/故事索引.md",
+        "02-story-dossiers/故事边界与关联图.md",
+        "02-story-dossiers/P4阶段执行记录.md",
+        "02-story-dossiers/S001-灯花化猕猴扰刘家.md",
+        "02-story-dossiers/S002-袁公盗册、刻壁与白猿守洞.md",
+        "02-story-dossiers/S003-狐精诱惑赵钱氏与老狐求医救子.md",
+        "02-story-dossiers/S004-左瘸儿复仇心起、剑门留师与母子分途.md",
+        "02-story-dossiers/S005-异蛋出世、埋而复生及蛋子和尚被收养.md",
+        "02-story-dossiers/S006-蛋子和尚三次入洞摹取秘法.md",
+        "02-story-dossiers/S007-张大鹏伪造祥符天书、朱能败亡与改名张鸾.md",
+        "02-story-dossiers/S008-媚儿被摄东京、入宫被诛与转生胡永儿.md",
+        "02-story-dossiers/S009-胡永儿得法、胡家复起与父女冲突.md",
+        "02-story-dossiers/S010-永儿与憨哥的宿债婚姻及逃离焦家.md",
+        "02-story-dossiers/S011-永儿变相跳井、卜吉误足入井得鼎与张鸾救援.md",
+        "02-story-dossiers/S013-弹子和尚募缘、破杜七圣续头法及遭官府追捕.md",
+        "02-story-dossiers/S014-永儿引王则起事、贝州兵变及叛军政权扩张与暴政.md",
+        "02-story-dossiers/S015-赵无瑕拒婚殉节、鬼魂预警与关疑祭奠.md",
+        "02-story-dossiers/S016-官军反攻、破法与贝州城破.md",
+        "02-story-dossiers/S017-天庭追责、白猿赎罪与神魔终局清算.md",
+        "02-story-dossiers/S018-张鸾、卜吉离开贝州及人物后续交代.md",
+        "02-story-dossiers/S020-圣姑依天后指点寻杨家落脚、建立修炼共同体并留下圣姑堂.md",
+        "02-story-dossiers/S021-张鸾祈雨、左黜与蛋子和尚斗法相认并会见圣姑.md",
+        "02-story-dossiers/S022-九天游仙枕的转交、试梦与毁坏.md",
+        "02-story-dossiers/S023-瘸师引任迁、张琪、吴三郎入莫坡寺受法.md",
+        "02-story-dossiers/P4-最终内容审查与改编价值评估.md"
+      ],
+      "note": "P4已于2026-12-04经用户验收通过，21份同级档案及两项阶段交付记录全部accepted；P3/P4最新自动交付核验通过。PR #20仍open/draft，尚未合并；P5等待P4交付合并及既定流程启动。P1冻结正文与P3边界不变。",
+      "last_validation": {
+        "checkpoint": "delivery",
+        "result": "passed",
+        "checked_at": "2026-12-04",
+        "validated_head": "f358addf16403e53863ede7363caac8f804359af",
+        "push_run_id": 47244250950,
+        "pr_run_id": 47244257182,
+        "evidence": "GitHub Actions Push Run 47244250950 与 Pull Request Run 47244257182 均success；最新验收提交P0—P4项目状态与产物交付核验、validator单元测试及技能结构检查通过。"
+      },
+      "reviewer": "user",
+      "accepted_at": "2026-12-04",
+      "review_conclusion": "用户于2026-12-04明确确认P4验收通过。验收范围为21份同级独立故事档案、逐份完整性审查、跨档案人物/法术/资金/物件/结局连续性核查、改编研究价值评估、S012/S019/S024特殊层级处理及索引/manifest/路径闭环。GitHub Actions在最新验收候选提交fbf28b01a3818e83840fbee469ca1a9ea6180729上，Push Run 47244099089与Pull Request Run 47244107212均success，P3/P4项目及产物交付核验通过。P1 WUGUO 0.1.3保持冻结，P3边界保持不变。"
     },
     "P5": {
       "status": "pending",

@@ -128,15 +128,56 @@ class ProjectValidationTests(unittest.TestCase):
         report = Validator(self.root, "P1", "project", "entry").run()
         self.assertEqual(report.errors, 0, report.markdown())
 
-    def test_p4_story_dossier_requires_event_chain_sections(self):
+    def test_p4_story_dossier_requires_core_story_sections(self):
         p = self.root / "00-project/artifact-manifest.json"
         data = json.loads(p.read_text(encoding="utf-8"))
         item = dict(data["artifacts"][0])
-        item.update({"artifact_id": "A-P4-001", "artifact_type": "story_dossier", "phase_anchor": "N2D-P4", "status": "ready_for_review"})
+        item.update({"artifact_id": "A-P4-001", "artifact_type": "story_dossier", "phase_anchor": "N2D-P4", "status": "ready_for_review", "path": "00-project/p4-story.md"})
         data["artifacts"] = [item]
         p.write_text(json.dumps(data), encoding="utf-8")
+        (self.root / "00-project/p4-story.md").write_text(
+            """<!-- N2D-PHASE: N2D-P4 | artifact: 00-project/p4-story.md | status: ready_for_review -->
+# Story
+## 故事背景
+## 人物及关系
+## 完整故事梗概（按事件因果）
+""",
+            encoding="utf-8")
         report = Validator(self.root, "P4", "artifacts").run()
         self.assertTrue(any(c.check_id == "P4.STORY_DOSSIER.SECTIONS" and c.status == "failed" for c in report.checks))
+
+    def test_p4_story_dossier_accepts_existing_dossier_section_layout(self):
+        p = self.root / "00-project/artifact-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        item = dict(data["artifacts"][0])
+        item.update({"artifact_id": "A-P4-002", "artifact_type": "independent_story_dossier", "phase_anchor": "N2D-P4", "status": "ready_for_review", "path": "00-project/p4-story.md"})
+        data["artifacts"] = [item]
+        p.write_text(json.dumps(data), encoding="utf-8")
+        (self.root / "00-project/p4-story.md").write_text(
+            """<!-- N2D-PHASE: N2D-P4 | artifact: 00-project/p4-story.md | status: ready_for_review -->
+# Story
+## 故事背景
+## 人物及关系
+## 完整故事梗概（按事件因果）
+## 关键情节与原文定位
+## 奇幻元素与规则边界
+## 关联故事
+""",
+            encoding="utf-8")
+        report = Validator(self.root, "P4", "artifacts").run()
+        self.assertFalse(any(c.check_id == "P4.STORY_DOSSIER.SECTIONS" and c.status == "failed" for c in report.checks))
+
+    def test_p4_execution_log_is_not_required_to_have_story_sections(self):
+        p = self.root / "00-project/artifact-manifest.json"
+        data = json.loads(p.read_text(encoding="utf-8"))
+        item = dict(data["artifacts"][0])
+        item.update({"artifact_id": "A-P4-LOG", "artifact_type": "phase_execution_log", "phase_anchor": "N2D-P4", "status": "in_progress", "path": "00-project/p4-log.md"})
+        data["artifacts"] = [item]
+        p.write_text(json.dumps(data), encoding="utf-8")
+        (self.root / "00-project/p4-log.md").write_text(
+            "<!-- N2D-PHASE: N2D-P4 | artifact: 00-project/p4-log.md | status: in_progress -->\n# P4 execution log\n", encoding="utf-8")
+        report = Validator(self.root, "P4", "artifacts").run()
+        self.assertFalse(any(c.check_id == "P4.STORY_DOSSIER.SECTIONS" for c in report.checks))
 
     def test_phase_entry_requires_registered_upstream_artifact(self):
         report = Validator(self.root, "P4", "project", "entry").run()
@@ -190,7 +231,7 @@ class ProjectValidationTests(unittest.TestCase):
             readme = text_dir / "README.md"
             readme_rel = readme.relative_to(root).as_posix()
             txt_rel = txt.relative_to(root).as_posix()
-            readme.write_text(f"# 主工作文本索引\\n\\n{txt_rel}\\n", encoding="utf-8")
+            readme.write_text(f"# 主工作文本索引\n\n{txt_rel}\n", encoding="utf-8")
             v = Validator(root, "P1", "all")
             v.artifacts = {"artifacts": [
                 {"artifact_id": "A-BUNDLE", "artifact_type": "primary_working_text_bundle", "phase_anchor": "N2D-P1",
@@ -469,7 +510,7 @@ class ProjectValidationTests(unittest.TestCase):
             (chapters / "第一回.txt").write_text("正文", encoding="utf-8")
             (package / "全本.txt").write_text("正文", encoding="utf-8")
             (package / "README.md").write_text(
-                "edition/chapters/第一回.txt\\nedition/全本.txt\\n",
+                "edition/chapters/第一回.txt\nedition/全本.txt\n",
                 encoding="utf-8")
             v = Validator(root, "P1", "all", "delivery")
             v.artifacts = {"artifacts": [

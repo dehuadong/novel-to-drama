@@ -1,11 +1,11 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P3 | artifact: 00-project/workflow-state.md | status: accepted -->
+<!-- N2D-PHASE: N2D-P4 | artifact: 00-project/workflow-state.md | status: ready_for_review -->
 
-## 当前基线（2026-12-03）
+## 当前基线（2026-12-04）
 
 - 作品：《新平妖传》四十回本（冯梦龙增补改订系统）。
-- 最近完成阶段：N2D-P3 故事单元识别（已验收）；下一阶段：N2D-P4 独立故事建档（尚未启动）。P3专项技能：`story-mining`；入口：`N2D-ENTRY-P3`。
+- 最近完成阶段：N2D-P3 故事单元识别（已验收）；当前阶段：N2D-P4 独立故事建档（进行中）。P4专项技能：`story-mining`；入口：`N2D-ENTRY-P4`。
 - P3唯一正文输入：`01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`，edition_id `SAN-SUI-PING-YAO-40-WUGUO-EDITED`，版本 **0.1.3**，2026-12-03用户验收并冻结。
 - 当前正文工作底稿：`01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`，版本 **0.1.3**，edition_id `SAN-SUI-PING-YAO-40-WUGUO-EDITED`。
 - WUGUO（SRC-045）是本项目现有正文工作底稿。用户从未撤销WUGUO主工作文本规则；不得再把它标记为历史稿或仅供参考。
@@ -21,8 +21,21 @@
 | N2D-P1 | accepted | 用户已验收WUGUO 0.1.3；正式定本冻结且全量自动核验通过 |
 | N2D-P2 | accepted | T01—T04及深化成果已由用户于2026-12-03验收通过；自动核验passed |
 | N2D-P3 | accepted | 用户于2026-12-03验收通过并授权合并PR #19（merge commit `3afbef18717b9a340c86186e56680d209a9e48a3`）；22项有效候选、40/40回次覆盖，S012为司法框架、S019并入S008、S024为S017嵌套单元 |
-| N2D-P4 | pending | P3已验收；等待用户明确启动P4后建立独立故事档案 |\n| N2D-P5—P6 | pending | 按既定阶段顺序等待前序阶段 |
+| N2D-P4 | accepted | 用户于2026-12-04验收通过P4；21份同级档案、阶段执行记录及最终审查报告均accepted。最新P3/P4 Push与Pull Request Actions均通过；S024仅为S017内部嵌套单元 |\n| N2D-P5—P6 | pending | 按既定阶段顺序等待前序阶段 |
 
+## P4当前任务状态（2026-12-04）
+
+| 任务锚点 | 状态 | 当前说明 |
+|---|---|---|
+| N2D-P4-T01 | completed | 21份同级故事档案资格、ID及范围核对完成；S012为司法框架、S019并入S008、S024嵌套于S017 |
+| N2D-P4-T02 | completed | 21份独立故事档案初稿完成，均为ready_for_review |
+| N2D-P4-T03 | completed | 关键情节、法术规则、版本事实及原著留白已登记 |
+| N2D-P4-T04 | completed | 21份档案逐份整体质量审查、跨档案事实一致性核查及改编研究价值评估完成；报告为P4-最终内容审查与改编价值评估.md |
+| N2D-P4-T05 | completed | 故事索引、P3边界图、artifact-manifest、project-manifest、task-log、21份档案路径与状态闭环完成；project-manifest.active_story_ids已纠正为仅21份同级故事，S024单列nested_story_ids |
+
+- 用户已于2026-12-04明确验收通过P4内容，content_review_status=accepted；最新P3/P4自动交付核验通过，阶段状态正式为accepted。
+- 21份档案、P4阶段执行记录及最终审查报告均按用户验收登记为accepted；T01—T05任务层工作全部completed。
+- PR #20保持open/draft/unmerged；P1 WUGUO 0.1.3冻结正文和P3已验收边界均未修改；P5未启动。最新提交的GitHub Actions结果须以对应HEAD实际运行记录为准。
 ## P3任务状态（2026-12-03）
 
 | 任务锚点 | 状态 | 当前说明 |
@@ -224,3 +237,82 @@ N2D-P2-T01—T04均已完成任务层工作，均提交阶段内内容审查；P
 - PR #19已squash merge至main，merge commit：`3afbef18717b9a340c86186e56680d209a9e48a3`。
 - P3状态为`accepted`；P3三个交付物状态均为`accepted`。
 - P4继续`pending`，本次验收和合并不自动启动P4。
+
+
+## N2D-P4启动记录（2026-12-03）
+
+- 用户明确指令：进入P4；阶段已启动。
+- 专项技能：`story-mining`；入口锚点：`N2D-ENTRY-P4`。
+- 独立工作分支：`research/p4-independent-story-dossiers`；基线为P3验收合并后的main。
+- 唯一正文输入：P1验收冻结的WUGUO 0.1.3（`SAN-SUI-PING-YAO-40-WUGUO-EDITED`）；P2六项整体研究成果及P3已验收索引/边界图作为辅助输入。
+- P4范围：22项有效候选（S001—S011、S013—S018、S020—S024）；S012为司法框架、S019并入S008，均不单独建档；S024是S017内部嵌套冲突，作为S017档案内的子单元说明，不与S017并列重复建档。
+- P4任务：T01逐个核对候选状态、ID、原文范围及版本；T02还原完整事件链并创建独立档案；T03补足关键情节、奇幻元素、版本差异和原文依据；T04完成故事价值判断与档案自检；T05同步故事索引、任务日志、产物登记及阶段状态。
+- 执行纪律：不改P1冻结正文；不重做P2/P3；不把故事候选简介当作完整档案；不将原著留白补写成事实；不提前执行P5影视改编。
+- 首个建档对象：S001《灯花化猕猴扰刘家》，原文范围第一回。先以第一回冻结正文完整核对其起因、异变、危害、查访、降伏及身份揭示。
+
+## P4任务状态（2026-12-03）
+
+| 任务锚点 | 状态 | 当前说明 |
+|---|---|---|
+| N2D-P4-T01 | completed | 已核对22项有效候选的ID、原文范围、正文版本与建档资格；S012、S019排除，S024作为S017嵌套单元 |
+| N2D-P4-T02 | completed | 二十一份独立故事档案初稿已完成，均覆盖完整事件链、人物、关键情节、奇幻规则、原文依据、关联边界及价值判断；状态均为ready_for_review，待阶段审查 |
+| N2D-P4-T03 | completed | 二十一份档案均已登记关键情节、法术/奇幻规则、版本事实与原著留白；S021—S023本轮补齐 |
+| N2D-P4-T04 | in_progress | 二十一份档案均含故事价值判断和自检栏目；仍需进行跨档案事实一致性、边界与质量复核，不得视为整体验收完成 |
+| N2D-P4-T05 | in_progress | 故事索引、artifact-manifest、task-log、P4执行记录及本工作状态已同步至S021—S023；待最终核验和阶段验收 |
+
+
+
+## 2026-12-03：P4候选故事档案初稿覆盖完成
+
+- 已确认有效候选共22项，其中S012为司法叙事框架、S019并入S008、S024嵌套于S017；因此应建立的同级独立档案为21份。
+- 当前分支已存在S001—S011、S013—S018、S020—S023共21份档案，状态均为\`ready_for_review\`。
+- N2D-P4-T01—T03任务层工作完成；T04进入整体审查阶段，T05继续维护状态与登记。
+- 本轮新增S021—S023；索引、产物manifest、任务日志及P4执行记录已同步。
+- PR #20保持draft/open；最新已知PR工作流Run 47137807362 success。P4内容审查尚未开始，整体验收尚未完成；P1冻结正文未修改，P5未启动。
+
+
+## P4首轮自动核验（2026-12-03）
+
+- PR #20当前已验证提交：`ef00165844f41dcb5e816b37078a4d64f8184d21`。
+- Push Run 47138591526 与 Pull Request Run 47138603358 均 success。
+- validator unit tests、skill package structure、项目状态与产物核验全部通过。
+- 此结果仅为自动核验通过；P4内容审查和用户验收仍未完成。
+
+
+## P4状态迁移（2026-12-03）
+
+- 自动核验通过后，P4阶段状态由`in_progress`调整为`ready_for_review`。
+- 内容审查状态为`in_review`；跨档案事实一致性检查正在进行，尚未完成用户内容验收。
+- T01—T03已完成初稿层任务；T04继续进行整体审查；T05继续同步状态与产物登记。
+- `ready_for_review`不等于`accepted`；不得启动P5。
+
+
+## 2026-12-04：P4 S024同级建档资格一致性修订
+
+- 反向核对P3已验收的故事边界与关联图，确认S024为S017内部嵌套冲突，不与S017并列计数。
+- 已将P4故事索引S024状态统一为not_selected（并入S017档案的嵌套冲突说明），同步《故事边界与关联图》B07；保留S024稳定ID和逐回覆盖，不创建第二十二份同级档案。
+- P4同级档案仍为21份；T04、T05继续in_progress；阶段仍为ready_for_review，未验收、未启动P5。
+
+
+## 2026-12-04：P4跨档案因果链复核续记
+
+- 当前P4阶段仍为`ready_for_review`，内容审查`in_review`；N2D-P4-T04、T05均为`in_progress`。本条为阶段过程更新，不改变阶段状态。
+- 已复核S002、S006、S017、S020白猿—蛋子和尚—圣姑法术来源链，并修正S017信息栏中S024嵌套单元定义残留的错置描述。S024仍属于S017内部嵌套冲突，不另建同级档案。
+- 本轮抽查S008、S009、S014、S020的人物身份、转生、替身结局、天雷/枭首处置及修炼时间边界，未发现需改变既定故事边界的新实质冲突。
+- 21份同级故事档案、P1 WUGUO 0.1.3冻结正文及P3已验收边界保持不变；P5未启动，PR #20不合并。
+
+
+## P4用户验收记录（2026-12-04）
+
+- 用户明确回复“确认通过”，P4内容审查正式验收通过。验收范围包括21份同级故事档案、最终内容审查与改编价值评估报告、跨档案一致性核查及S012/S019/S024层级处理。
+- P4全部23项产物（21份故事档案、执行记录、最终审查报告）在artifact-manifest中登记为accepted；P4 content_review_status登记为accepted，reviewer=user，accepted_at=2026-12-04。
+- 最新CI暴露P3持续验证缺少N2D-P3-T01—T04任务日志记录。已补登记这些历史任务及其P3交付物证据；不改变P3已验收结论。
+- 当前P4阶段状态暂为in_progress，自动核验not_run；待修复后的P3/P4交付核验通过，再将阶段status及auto_validation_status正式更新为accepted/passed。PR #20不自动合并，P5暂不启动。
+
+
+## P4阶段验收完成（2026-12-04）
+
+- 用户明确确认P4验收通过；project-manifest记录status=accepted、auto_validation_status=passed、content_review_status=accepted，reviewer=user，accepted_at=2026-12-04。
+- 最新验收候选提交 `fbf28b01a3818e83840fbee469ca1a9ea6180729` 的GitHub Actions Push Run 47244099089与Pull Request Run 47244107212均success；P0—P4项目与产物交付核验、验证器单元测试和技能结构检查通过。
+- P4的21份同级故事档案、P4阶段执行记录、最终内容审查与改编价值评估报告均登记accepted。S012为司法框架、S019并入S008、S024为S017内部嵌套冲突。
+- PR #20仍open/draft，尚未合并；P5尚未启动，待P4交付按既定流程合并后进入下一阶段。P1 WUGUO 0.1.3冻结正文与P3已验收边界不变。
