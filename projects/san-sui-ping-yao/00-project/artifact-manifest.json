@@ -5067,6 +5067,855 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-INPUT-REGISTER",
+      "artifact_type": "phase_input_register",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5输入资格与开发范围登记.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-EXECUTION-LOG",
+      "artifact_type": "phase_execution_log",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5阶段执行记录.md",
+      "version": "1.0",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P5-INPUT-REGISTER",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T01-PORTFOLIO",
+      "artifact_type": "adaptation_value_screen",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5故事开发价值与核心观众体验初筛.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S001",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S002",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S003",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S004",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S005",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S006",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S007",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S008",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S009",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S010",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S011",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S013",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S014",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S015",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S016",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S017",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S018",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S020",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S021",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S022",
+          "version": "1.0"
+        },
+        {
+          "artifact_id": "A-P4-S023",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S014-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S014-永儿引王则起事与叛军政权异化-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S014",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S016-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S016-官军反攻与贝州城破-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S016",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S017-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S017-天庭追责与白猿赎罪-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S017",
+          "version": "1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S008-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S008-媚儿被摄东京、入宫被诛与转生胡永儿-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S008",
+          "version": "0.1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S009-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S009-胡永儿得法、胡家复起与父女冲突-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S009",
+          "version": "0.1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S010-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S010-永儿与憨哥宿债婚姻及逃离焦家-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S010",
+          "version": "0.1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S011-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S011-永儿变相跳井与卜吉得鼎及张鸾救援-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S011",
+          "version": "0.1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S001-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S001-灯花化猕猴扰刘家-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S001",
+          "version": "0.1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S002-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S002-袁公盗册刻壁与白猿守洞-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [
+        "SRC-045"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S002",
+          "version": "0.1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S003-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S003-狐精诱惑赵钱氏与老狐求医救子-改编开发档案.md",
+      "version": "1.0",
+      "status": "completed",
+      "source_refs": [
+        "A-P1-WUGUO-CH03",
+        "A-P1-WUGUO-CH04",
+        "A-P1-WUGUO-CH05",
+        "A-P1-WUGUO-CH06",
+        "A-P4-S003",
+        "A-P4-S004"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-S003",
+          "version": "accepted"
+        },
+        {
+          "artifact_id": "A-P4-S004",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S004-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S004-左瘸儿复仇心起剑门留师与母子分途-改编开发档案.md",
+      "version": "1.0",
+      "status": "completed",
+      "source_refs": [
+        "A-P1-WUGUO-CH03",
+        "A-P1-WUGUO-CH04",
+        "A-P1-WUGUO-CH05",
+        "A-P1-WUGUO-CH06",
+        "A-P4-S003",
+        "A-P4-S004"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-S003",
+          "version": "accepted"
+        },
+        {
+          "artifact_id": "A-P4-S004",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S005-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S005-异蛋出世埋而复生及蛋子和尚被收养-改编开发档案.md",
+      "version": "1.0",
+      "status": "completed",
+      "source_refs": [
+        "A-P1-WUGUO-CH07",
+        "A-P1-WUGUO-CH08",
+        "A-P1-WUGUO-CH37",
+        "A-P1-CH04-08-FOX-AND-EGG-STORY-CHAIN",
+        "A-P4-S005"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-S005",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S006-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S006-蛋子和尚三次入洞摹取秘法-改编开发档案.md",
+      "version": "1.0",
+      "status": "completed",
+      "source_refs": [
+        "A-P1-WUGUO-CH08",
+        "A-P1-WUGUO-CH09",
+        "A-P1-WUGUO-CH10",
+        "A-P1-WUGUO-CH11",
+        "A-P1-WUGUO-CH12",
+        "A-P1-WUGUO-CH37",
+        "A-P1-CH08-10-STORY-CHAIN",
+        "A-P1-CH10-11-STORY-CHAIN",
+        "A-P4-S006",
+        "A-P4-S002"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-S006",
+          "version": "accepted"
+        },
+        {
+          "artifact_id": "A-P4-S002",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S007-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S007-张大鹏伪造祥符天书朱能败亡与改名张鸾-改编开发档案.md",
+      "version": "1.0",
+      "status": "completed",
+      "source_refs": [
+        "A-P1-EDITED-TEXT-BUNDLE",
+        "A-P1-WUGUO-CH14",
+        "A-P4-S007"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-S007",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S013-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S013-弹子和尚募缘破杜七圣续头法及遭官府追捕-改编开发档案.md",
+      "version": "1.0",
+      "status": "completed",
+      "source_refs": [
+        "A-P1-WUGUO-CH29",
+        "A-P1-WUGUO-CH30",
+        "A-P4-S013"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-S013",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S015-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S015-赵无瑕拒婚殉节鬼魂预警与关疑祭奠-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [
+        "A-P4-S015",
+        "A-P1-WUGUO-CH35",
+        "A-P1-WUGUO-CH36",
+        "A-P1-WUGUO-CH37",
+        "A-P1-WUGUO-CH40"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S015",
+          "version": "0.1.0"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S018-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S018-张鸾卜吉退出王则集团及后世补叙-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [
+        "A-P4-S018",
+        "A-P1-WUGUO-CH36",
+        "A-P1-WUGUO-CH40"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S018",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S020-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S020-圣姑依杨家资源建立修炼共同体并留下圣姑堂-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [
+        "A-P4-S020",
+        "A-P1-WUGUO-CH06",
+        "A-P1-WUGUO-CH07",
+        "A-P1-WUGUO-CH11",
+        "A-P1-WUGUO-CH12",
+        "A-P1-WUGUO-CH13",
+        "A-P1-WUGUO-CH14"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S020",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S021-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S021-张鸾祈雨五龙斗法与三人会见圣姑-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [
+        "A-P4-S021",
+        "A-P1-WUGUO-CH17",
+        "A-P1-WUGUO-CH18"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S021",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S022-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S022-九天游仙枕转交试梦与误毁释放宫人-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [
+        "A-P4-S022",
+        "A-P1-WUGUO-CH23",
+        "A-P1-WUGUO-CH24"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S022",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-S023-DEVELOPMENT",
+      "artifact_type": "adaptation_development_dossier",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/S023-瘸师引任迁张琪吴旺入莫坡寺受法与贝州结盟-改编开发档案.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [
+        "A-P4-S023",
+        "A-P1-WUGUO-CH27",
+        "A-P1-WUGUO-CH28"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-S023",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T02-BOUNDARY-REVIEW",
+      "artifact_type": "adaptation_boundary_review",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T02-原著改编边界总审查与跨故事因果接口.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P5-T01-PORTFOLIO",
+        "A-P4-FINAL-CONTENT-REVIEW"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P5-T01-PORTFOLIO",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T03-CHARACTER-RESEARCH",
+      "artifact_type": "character_adaptation_research",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T03-人物影视化总研究.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        "A-P5-T01-PORTFOLIO",
+        "A-P5-T02-BOUNDARY-REVIEW",
+        "A-P4-FINAL-CONTENT-REVIEW"
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T03-CHARACTER-RESEARCH-S001-S007",
+      "artifact_type": "character_adaptation_research",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T03-人物影视化研究-S001-S007单元人物群.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [
+        "A-P4-S001",
+        "A-P4-S002",
+        "A-P4-S003",
+        "A-P4-S004",
+        "A-P4-S005",
+        "A-P4-S006",
+        "A-P4-S007",
+        "A-P1-EDITED-TEXT-BUNDLE"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T03-CHARACTER-RESEARCH-S008-S011",
+      "artifact_type": "character_adaptation_research",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T03-人物影视化研究-S008-S011永儿前史与宿债人物群.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [
+        "A-P4-S008",
+        "A-P4-S009",
+        "A-P4-S010",
+        "A-P4-S011",
+        "A-P1-EDITED-TEXT-BUNDLE"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T03-CHARACTER-RESEARCH-S013-S018",
+      "artifact_type": "character_adaptation_research",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T03-人物影视化研究-S013-S018贝州政战与天庭人物群.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [
+        "A-P4-S013",
+        "A-P4-S014",
+        "A-P4-S015",
+        "A-P4-S016",
+        "A-P4-S017",
+        "A-P4-S018",
+        "A-P1-EDITED-TEXT-BUNDLE"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T03-CHARACTER-RESEARCH-S020-S023",
+      "artifact_type": "character_adaptation_research",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T03-人物影视化研究-S020-S023修炼共同体与招募网络.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [
+        "A-P4-S020",
+        "A-P4-S021",
+        "A-P4-S022",
+        "A-P4-S023",
+        "A-P1-EDITED-TEXT-BUNDLE"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T03-FULL-CAST-CROSS-REVIEW",
+      "artifact_type": "character_continuity_cross_review",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T03-全书人物连续性与弧线交叉复核.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [
+        "A-P5-T03-CHARACTER-RESEARCH",
+        "A-P5-T03-CHARACTER-RESEARCH-S001-S007",
+        "A-P5-T03-CHARACTER-RESEARCH-S008-S011",
+        "A-P5-T03-CHARACTER-RESEARCH-S013-S018",
+        "A-P5-T03-CHARACTER-RESEARCH-S020-S023",
+        "A-P1-EDITED-TEXT-BUNDLE",
+        "A-P3-STORY-BOUNDARIES",
+        "A-P4-FINAL-CONTENT-REVIEW"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T04-STRUCTURE-CROSS-REVIEW",
+      "artifact_type": "dramatic_structure_cross_review",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T04-全书戏剧结构开发与跨故事衔接总审查.md",
+      "version": "0.2",
+      "status": "completed",
+      "source_refs": [
+        "A-P5-T01-STORY-DEVELOPMENT-VALUE",
+        "A-P5-T02-BOUNDARY-REVIEW",
+        "A-P5-T03-FULL-CAST-CROSS-REVIEW",
+        "A-P4-FINAL-CONTENT-REVIEW"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T05-FANTASY-AUDIOVISUAL-REVIEW",
+      "artifact_type": "fantasy_audiovisual_cross_review",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T05-奇幻内容视听化与法术规则总审查.md",
+      "version": "0.2",
+      "status": "completed",
+      "source_refs": [
+        "A-P5-T01-STORY-DEVELOPMENT-VALUE",
+        "A-P5-T02-BOUNDARY-REVIEW",
+        "A-P5-T03-FULL-CAST-CROSS-REVIEW",
+        "A-P5-T04-STRUCTURE-CROSS-REVIEW",
+        "A-P4-FINAL-CONTENT-REVIEW"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T06-FORMAT-RISK-REVIEW",
+      "artifact_type": "format_suitability_and_risk_review",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T06-影视形式判断与组合开发风险总审查.md",
+      "version": "0.2",
+      "status": "completed",
+      "source_refs": [
+        "A-P5-T01-STORY-DEVELOPMENT-VALUE",
+        "A-P5-T02-BOUNDARY-REVIEW",
+        "A-P5-T03-FULL-CAST-CROSS-REVIEW",
+        "A-P5-T04-STRUCTURE-CROSS-REVIEW",
+        "A-P5-T05-FANTASY-AUDIOVISUAL-REVIEW"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "accepted"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T07-FINAL-DOSSIER-INDEX",
+      "artifact_type": "final_adaptation_dossier_index",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T07-最终改编开发档案目录与用户决策清单.md",
+      "version": "0.2",
+      "status": "completed",
+      "source_refs": [
+        "A-P5-T01-STORY-DEVELOPMENT-VALUE",
+        "A-P5-T02-BOUNDARY-REVIEW",
+        "A-P5-T03-FULL-CAST-CROSS-REVIEW",
+        "A-P5-T04-STRUCTURE-CROSS-REVIEW",
+        "A-P5-T05-FANTASY-AUDIOVISUAL-REVIEW",
+        "A-P5-T06-FORMAT-RISK-REVIEW"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "accepted"
+        },
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        }
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
