@@ -1,11 +1,11 @@
 # 项目工作状态
 
-<!-- N2D-PHASE: N2D-P5 | artifact: 00-project/workflow-state.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P5 | artifact: 00-project/workflow-state.md | status: completed_pending_user_decision -->
 
 ## 当前基线（2026-12-04）
 
 - 作品：《新平妖传》四十回本（冯梦龙增补改订系统）。
-- 最近完成阶段：N2D-P4 独立故事建档（已验收并合并）；当前阶段：N2D-P5 影视改编开发（进行中）。P5专项技能：`drama-adaptation-development`；入口：`N2D-ENTRY-P5`。
+- 最近完成阶段：N2D-P4 独立故事建档（已验收并合并）；P5影视改编开发任务已完成并合并，P6双路线候选研究已获用户授权。P5专项技能：`drama-adaptation-development`；入口：`N2D-ENTRY-P5`。
 - P3唯一正文输入：`01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`，edition_id `SAN-SUI-PING-YAO-40-WUGUO-EDITED`，版本 **0.1.3**，2026-12-03用户验收并冻结。
 - 当前正文工作底稿：`01-original-research/authoritative-text/san-sui-ping-yao-40-wuguo-v0.1/`，版本 **0.1.3**，edition_id `SAN-SUI-PING-YAO-40-WUGUO-EDITED`。
 - WUGUO（SRC-045）是本项目现有正文工作底稿。用户从未撤销WUGUO主工作文本规则；不得再把它标记为历史稿或仅供参考。
@@ -22,8 +22,8 @@
 | N2D-P2 | accepted | T01—T04及深化成果已由用户于2026-12-03验收通过；自动核验passed |
 | N2D-P3 | accepted | 用户于2026-12-03验收通过并授权合并PR #19（merge commit `3afbef18717b9a340c86186e56680d209a9e48a3`）；22项有效候选、40/40回次覆盖，S012为司法框架、S019并入S008、S024为S017嵌套单元 |
 | N2D-P4 | accepted | 用户于2026-12-04验收通过P4；21份同级档案、阶段执行记录及最终审查报告均accepted。最新P3/P4 Push与Pull Request Actions均通过；S024仅为S017内部嵌套单元 |
-| N2D-P5 | completed_pending_user_decision | PR #21；T00—T07全部completed；21份独立故事改编开发档案及全书人物、结构、奇幻视听、形式风险总审查完成；P6等待用户明确选择开发方向并授权进入 |
-| N2D-P6 | pending | 等待P5完成及用户明确选择开发方向 |
+| N2D-P5 | completed_pending_user_decision | PR #21；T00—T07全部completed；21份独立故事改编开发档案及全书人物、结构、奇幻视听、形式风险总审查完成；PR #21已合并；用户已授权双路线研究，正式入口核验待完成 |
+| N2D-P6 | in_progress | 用户已确认短剧A、电影双轴群像并授权剧本开发；交接已建立，正式核验待完成 |
 
 ## P4当前任务状态（2026-12-04）
 
@@ -37,7 +37,7 @@
 
 - 用户已于2026-12-04明确验收通过P4内容，content_review_status=accepted；最新P3/P4自动交付核验通过，阶段状态正式为accepted。
 - 21份档案、P4阶段执行记录及最终审查报告均按用户验收登记为accepted；T01—T05任务层工作全部completed。
-- PR #20保持open/draft/unmerged；P1 WUGUO 0.1.3冻结正文和P3已验收边界均未修改；P5未启动。最新提交的GitHub Actions结果须以对应HEAD实际运行记录为准。
+- PR #20已合并；P1 WUGUO 0.1.3冻结正文和P3已验收边界均未修改。最新提交的GitHub Actions结果须以对应HEAD实际运行记录为准。
 ## P3任务状态（2026-12-03）
 
 | 任务锚点 | 状态 | 当前说明 |
@@ -801,3 +801,18 @@ N2D-P2-T01—T04均已完成任务层工作，均提交阶段内内容审查；P
 - S023完成后核定三名市井人物受损与追逐、佛肚异境进入顺序、三项法术的授受主体、梦醒后葫芦/纸马留存与任迁仅记咒语、次日另取板凳复验，以及贝州约定仅为未来条件性相助；和尚身份在本段未被原文点名，按P4人物对应保留为谨慎判断。
 - 本轮仅定点修订P5 S023及T02登记；P1冻结正文、P3边界、P4 accepted档案未修改。
 - T02任务状态completed；P5整体仍in_progress，内容审查not_started；T03—T07 pending；PR #21保持open/draft/unmerged。
+
+
+## N2D-P6 用户决策与交接（2026-12-04）
+T01/T02候选研究已交付；T03用户明确确认短剧止于贝州起事、电影王则文彦博双轴群像；T04交接说明已建立。正式阶段核验尚未完成，P5独立内容验收未确认。不新增未经定义的阶段锚点。
+
+
+## 用户补充确认：制作方式与投放平台（2026-12-04）
+《狐女永儿》与《贝州风云》均采用AI生成影视制作，目标投放平台均为红果。此前制作媒介及平台未定的描述为历史状态，以本条为准。后续大纲、人物、场景、分镜及剧本考虑AI角色一致性、场景复用、动作连续性、声音与视听生成可行性；不按传统真人拍摄资源设定。电影仍为电影叙事结构，红果实际准入、发行类别、画幅、片长、集数及AI内容标识要求尚待核实，不预设平台已接受电影形态。
+
+
+## 用户最终补充约束（2026-12-04）
+两部作品均采用AI生成真人写实风格，目标红果平台。电影以片段方式投放，但剧本仍按完整电影结构开发。平台是否支持独立电影、准入及实际发布操作、投放策略均不属于本项目工作范围，不再核查，不作为开发门禁。本条覆盖此前视觉风格未定及平台准入待核实的描述。通用技能不固定具体平台；本项目继承上述约束。
+
+## 定稿授权
+用户确认P6开发决定及交接定稿并授权合并；CI不作为合并门禁，独立核对产物与约束。P5独立验收状态不冒记。
