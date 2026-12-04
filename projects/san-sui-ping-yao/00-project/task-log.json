@@ -777,8 +777,13 @@
     {
       "task_anchor": "N2D-P9-T03",
       "status": "in_progress",
-      "evidence": [],
-      "updated_at": "2026-12-04"
+      "evidence": [
+        "artifact:A-P9-YONGER-COMPLETE",
+        "artifact:A-P9-YONGER-RECHECK",
+        "artifact:A-P8-YONGER-EPISODES"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "短剧用户验收通过，文本整改结束；实际朗读、配音计时移至AI制作。电影W06（01—22场）启动，整体T03仍in_progress。"
     }
   ],
   "updated_at": "2026-12-04"
