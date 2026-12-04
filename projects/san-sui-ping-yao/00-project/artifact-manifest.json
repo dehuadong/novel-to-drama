@@ -5757,6 +5757,32 @@
         }
       ],
       "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P5-T03-CHARACTER-RESEARCH-S020-S023",
+      "artifact_type": "character_adaptation_research",
+      "phase_anchor": "N2D-P5",
+      "path": "03-adaptation-development/P5-T03-人物影视化研究-S020-S023修炼共同体与招募网络.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [
+        "A-P4-S020",
+        "A-P4-S021",
+        "A-P4-S022",
+        "A-P4-S023",
+        "A-P1-EDITED-TEXT-BUNDLE"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
+          "version": "0.1.3"
+        },
+        {
+          "artifact_id": "A-P4-FINAL-CONTENT-REVIEW",
+          "version": "accepted"
+        }
+      ],
+      "updated_at": "2026-12-04"
     }
   ],
   "updated_at": "2026-12-04"
