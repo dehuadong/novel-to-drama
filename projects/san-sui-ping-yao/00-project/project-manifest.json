@@ -463,19 +463,21 @@
         "05-screenplay-development/狐女永儿/剧本/25-36集.md",
         "05-screenplay-development/贝州风云/剧本/第二幕-37-50场.md",
         "05-screenplay-development/狐女永儿/剧本/37-50集.md",
-        "05-screenplay-development/贝州风云/剧本/51-65场.md"
+        "05-screenplay-development/贝州风云/剧本/51-65场.md",
+        "05-screenplay-development/狐女永儿/剧本/51-60集.md",
+        "05-screenplay-development/贝州风云/剧本/66-75场.md"
       ],
       "progress": {
         "yonger": {
-          "written": 50,
+          "written": 60,
           "total": 60
         },
         "beizhou": {
-          "written": 65,
+          "written": 75,
           "total": 75
         }
       },
-      "note": "第五批初稿完成；短剧术士结盟，电影圣姑被擒、地道推进。T01进行中，正式核验未支持。"
+      "note": "全量初稿已写入；T01完成，T02待审查，T03未启动。正式核验未支持，时长未实测。"
     }
   }
 }
