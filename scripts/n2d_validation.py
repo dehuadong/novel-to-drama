@@ -8,13 +8,13 @@ from pathlib import Path
 from typing import Any
 
 VERSION = "1.0.0"
-PHASES = [f"P{i}" for i in range(7)]
-TASKS = {p: [f"N2D-{p}-T{i:02d}" for i in (range(0, 8) if p == "P5" else range(1, {"P0": 5, "P1": 7, "P2": 4, "P3": 4, "P4": 5, "P6": 4}[p] + 1))] for p in PHASES}
-UPSTREAM = {"P0": [], "P1": ["P0"], "P2": ["P1"], "P3": ["P1", "P2"], "P4": ["P3"], "P5": ["P1", "P2", "P4"], "P6": ["P1", "P2", "P4", "P5"]}
+PHASES = [f"P{i}" for i in range(10)]
+TASKS = {p: [f"N2D-{p}-T{i:02d}" for i in (range(0, 8) if p == "P5" else range(1, {"P0": 5, "P1": 6, "P2": 4, "P3": 4, "P4": 5, "P6": 4, "P7": 4, "P8": 3, "P9": 3}[p] + 1))] for p in PHASES}
+UPSTREAM = {"P0": [], "P1": ["P0"], "P2": ["P1"], "P3": ["P1", "P2"], "P4": ["P3"], "P5": ["P1", "P2", "P4"], "P6": ["P1", "P2", "P4", "P5"], "P7": ["P6"], "P8": ["P7"], "P9": ["P8"]}
 PHASE_STATES = {"pending", "in_progress", "blocked", "ready_for_review", "accepted", "needs_revalidation"}
 AUTO_STATES = {"not_run", "passed", "failed", "passed_with_warnings", "waived"}
 REVIEW_STATES = {"not_started", "in_review", "changes_requested", "accepted"}
-ARTIFACT_STATES = {"draft", "in_progress", "ready_for_review", "accepted", "needs_revalidation", "blocked", "superseded"}
+ARTIFACT_STATES = {"draft", "in_progress", "ready_for_review", "accepted", "needs_revalidation", "blocked", "superseded", "completed"}
 
 @dataclass
 class Check:
@@ -105,32 +105,22 @@ class Validator:
         if not isinstance(entries, list): entries = []
         requirements = {
             "P1": [("P0", "project_brief")],
-            "P2": [("P1", "source_register"), ("P1", "edited_text_bundle")],
-            "P3": [("P1", "source_register"), ("P2", "original_research")],
+            "P2": [("P1", "edited_text_bundle")],
+            "P3": [("P1", "edited_text_bundle"), ("P2", "research_note")],
             "P4": [("P3", "story_index")],
-            "P5": [("P1", "source_register"), ("P2", "original_research"), ("P4", "story_dossier")],
-            "P6": [("P2", "original_research"), ("P4", "story_dossier"), ("P5", "adaptation_dossier")],
+            "P5": [("P1", "edited_text_bundle"), ("P4", "independent_story_dossier")],
+            "P6": [("P5", "adaptation_development_dossier")],
+            "P7": [("P6", "screenplay_development_handoff")],
+            "P8": [("P7", "story_outline"), ("P7", "character_development")],
+            "P9": [("P8", "episode_outline"), ("P8", "scene_outline")],
         }
         for phase, required in requirements.items():
             if self.phase != phase or self.checkpoint != "entry": continue
             for upstream, artifact_type in required:
-                matches = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == f"N2D-{upstream}" and a.get("artifact_type") == artifact_type and a.get("status") == "accepted"]
-                if phase == "P2" and artifact_type == "source_register":
-                    p1 = self.manifest.get("phases", {}).get("P1", {})
-                    gate = p1.get("acceptance_gates", {}).get("research_baseline", {}).get("source_register_waiver", {})
-                    approved_waiver = (
-                        gate.get("status") == "waived"
-                        and gate.get("waiver_approved_by") == "user"
-                        and bool(gate.get("waived_at"))
-                        and bool(gate.get("waiver_reason"))
-                    )
-                    if approved_waiver:
-                        self.check("P2.INPUT.P1.source_register", "passed",
-                                   "用户已批准免除独立来源登记；按P1验收记录继承该豁免",
-                                   phase, "P1/source_register", evidence="project-manifest.json:phases.P1.acceptance_gates.research_baseline.source_register_waiver",
-                                   anchor="N2D-P1")
-                        continue
-                if phase == "P2" and artifact_type == "edited_text_bundle":
+                # A project may develop only one medium.
+                if phase == "P9" and artifact_type == "scene_outline": continue
+                matches = [a for a in entries if isinstance(a, dict) and a.get("phase_anchor") == f"N2D-{upstream}" and (a.get("artifact_type") == artifact_type or (phase == "P9" and a.get("artifact_type") == "scene_outline")) and a.get("status") == "accepted"]
+                if artifact_type == "edited_text_bundle":
                     matches = [a for a in matches if a.get("frozen") is True and bool(a.get("frozen_at")) and bool(a.get("freeze_sha256")) and bool(a.get("edition_id")) and bool(a.get("version"))]
                 existing = [a for a in matches if self.path(a.get("path"), f"phase-input:{a.get('artifact_id', artifact_type)}", phase)]
                 self.check(f"{phase}.INPUT.{upstream}.{artifact_type}", "passed" if existing else "failed",
