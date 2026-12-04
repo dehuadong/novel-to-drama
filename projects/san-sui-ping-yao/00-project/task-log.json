@@ -768,8 +768,10 @@
     },
     {
       "task_anchor": "N2D-P9-T02",
-      "status": "pending",
-      "evidence": [],
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P9-T02-REVIEW"
+      ],
       "updated_at": "2026-12-04"
     },
     {
