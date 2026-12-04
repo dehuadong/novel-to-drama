@@ -561,3 +561,11 @@ N2D-P2-T01—T04均已完成任务层工作，均提交阶段内内容审查；P
 - S012为司法叙事框架、S019并入S008、S024为S017内部嵌套冲突，沿用既定层级，不作为同级独立开发档案。
 - T01状态completed；T02—T07仍pending。P5阶段仍in_progress，内容审查not_started。T01完成不代表P5整体完成或用户已选择具体影视项目。
 - P1 WUGUO 0.1.3冻结正文、P3边界及P4已验收档案保持不变；PR #21仍open/draft/unmerged。
+
+
+### S023及T01完成自动核验（2026-12-04）
+
+- 验证提交：`db057406d50ff94b31ea83e004c3d0642692abb1`。
+- Push Run 47261828380与Pull Request Run 47261834048的validate job均success。
+- 自动核验仅代表本轮文件结构、登记与验证器检查通过；T01已completed，T02—T07仍pending；P5内容审查not_started。
+- PR #21保持open/draft/unmerged。
