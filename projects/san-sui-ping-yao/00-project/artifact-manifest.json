@@ -5544,7 +5544,11 @@
       "path": "03-adaptation-development/S018-张鸾卜吉退出王则集团及后世补叙-改编开发档案.md",
       "version": "0.1",
       "status": "in_progress",
-      "source_refs": [],
+      "source_refs": [
+        "A-P4-S018",
+        "A-P1-WUGUO-CH36",
+        "A-P1-WUGUO-CH40"
+      ],
       "depends_on": [
         {
           "artifact_id": "A-P4-S018",
