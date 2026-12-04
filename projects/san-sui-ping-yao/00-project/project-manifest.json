@@ -148,9 +148,9 @@
       "review_conclusion": "用户于2026-12-04明确确认P4验收通过。验收范围为21份同级独立故事档案、逐份完整性审查、跨档案人物/法术/资金/物件/结局连续性核查、改编研究价值评估、S012/S019/S024特殊层级处理及索引/manifest/路径闭环。GitHub Actions在最新验收候选提交fbf28b01a3818e83840fbee469ca1a9ea6180729上，Push Run 47244099089与Pull Request Run 47244107212均success，P3/P4项目及产物交付核验通过。P1 WUGUO 0.1.3保持冻结，P3边界保持不变。"
     },
     "P5": {
-      "status": "completed_pending_user_decision",
+      "status": "accepted",
       "auto_validation_status": "not_run",
-      "content_review_status": "not_started",
+      "content_review_status": "accepted",
       "started_at": "2026-12-04",
       "specialist_skill": "drama-adaptation-development",
       "entry_anchor": "N2D-ENTRY-P5",
@@ -216,23 +216,20 @@
         "A-P4-S022",
         "A-P4-S023"
       ],
-      "last_validation": {
-        "checkpoint": "T01 completion and T02 initial cross-story boundary review",
-        "result": "passed",
-        "checked_at": "2026-12-04",
-        "validated_commit": "afae2f02f13abb82b4f3e5804099fa7c04b7615e",
-        "push_run_id": 47262355095,
-        "pull_request_run_id": 47262360134,
-        "evidence": "21/21 T01 dossiers and portfolio, T01 completed status, T02 boundary review registration, task log, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. T02 remains in_progress; T03-T07 pending. Content review remains not_started."
-      }
+      "reviewer": "user",
+      "accepted_at": "2026-12-04",
+      "review_conclusion": "用户确认改编研究后的开发路线并授权后续开发。"
     },
     "P6": {
-      "status": "in_progress",
+      "status": "accepted",
       "auto_validation_status": "not_run",
-      "content_review_status": "accepted"
+      "content_review_status": "accepted",
+      "reviewer": "user",
+      "accepted_at": "2026-12-04",
+      "review_conclusion": "用户确认双路线开发交接及AI制作要求。"
     },
     "P7": {
-      "status": "in_progress",
+      "status": "accepted",
       "auto_validation_status": "not_run",
       "content_review_status": "accepted",
       "specialist_skill": "ai-screenplay-development",
@@ -242,7 +239,7 @@
       "review_conclusion": "用户明确回复验收确认通过；五项P7内容产物验收通过，作为P8输入基线。"
     },
     "P8": {
-      "status": "in_progress",
+      "status": "accepted",
       "auto_validation_status": "not_run",
       "content_review_status": "accepted",
       "specialist_skill": "ai-screenplay-development",
