@@ -364,7 +364,7 @@ class Validator:
                     m = re.search(r"<!--\s*N2D-PHASE:\s*(N2D-P\d)\s*\|\s*artifact:\s*([^|]+)\|\s*status:\s*([^ ]+)\s*-->", text)
                     ok = bool(m and m.group(1) == a.get("phase_anchor") and m.group(2).strip() == a.get("path") and m.group(3) == a.get("status"))
                     self.check(f"{p}.ARTIFACT.MARKER", "passed" if ok else "failed", "产物阶段标记与登记路径一致" if ok else "缺少阶段标记或标记路径不一致", p, aid, a.get("path"), f"N2D-{p}")
-                if p == "P4":
+                if p == "P4" and a.get("artifact_type") in {"story_dossier", "independent_story_dossier"}:
                     required_sections = ("起因", "人物行动", "冲突升级", "转折", "高潮", "结局")
                     missing_sections = [h for h in required_sections if not re.search(rf"(?m)^#+\s*.*{h}", text)]
                     self.check("P4.STORY_DOSSIER.SECTIONS", "passed" if not missing_sections else "failed",
