@@ -360,13 +360,13 @@
       ],
       "note": "P5已启动。T00完成；T01首轮21项初筛完成，逐故事深度档案已完成S001—S007、S008—S011、S013—S018、S020—S021共19项。S021依据P4 accepted档案及P1冻结WUGUO 0.1.3第十七、十八回，完整分析博平久旱与张鸾揭榜祈雨、青绢伞化云/葫芦放雨云/黑龙行雨、左黜挑战及五龙五行斗法、蛋子和尚以真假水晶盂调停、法舟离开、三人会见圣姑、媚儿前缘确认和十五年后贝州约期；明确十五年约期只是未来预告，不等于起事已经开始。其余2项待深度分析；T02—T07仍待执行。",
       "last_validation": {
-        "checkpoint": "S020 dossier and registration delivery",
+        "checkpoint": "S021 dossier and registration delivery",
         "result": "passed",
         "checked_at": "2026-12-04",
-        "validated_commit": "0337f388875fd9b8f123121d8eecf9f7119574f2",
-        "push_run_id": 47260489459,
-        "pull_request_run_id": 47260492234,
-        "evidence": "S020 dossier, source/artifact registration, project manifest, task log, portfolio, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. Content review remains not_started."
+        "validated_commit": "a1397405bdb5592d6d57ca7f93f39be4f3f8e6e0",
+        "push_run_id": 47260934367,
+        "pull_request_run_id": 47260940342,
+        "evidence": "S021 dossier, source/artifact registration, project manifest, task log, portfolio, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. Content review remains not_started."
       }
     },
     "P6": {
