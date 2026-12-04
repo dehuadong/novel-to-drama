@@ -263,9 +263,9 @@
       "review_conclusion": "用户明确回复验收通过；锁定60集6300秒与75场120分钟结构及审查，作为P9输入。"
     },
     "P9": {
-      "status": "in_progress",
+      "status": "accepted",
       "auto_validation_status": "not_run",
-      "content_review_status": "changes_requested",
+      "content_review_status": "accepted",
       "specialist_skill": "ai-screenplay-development",
       "entry_anchor": "N2D-ENTRY-P9",
       "progress": {
@@ -279,12 +279,15 @@
         "beizhou": {
           "written": 75,
           "total": 75,
-          "p9_t03": "in_progress",
+          "p9_t03": "completed",
           "revised": 75,
           "version": "0.7",
-          "content_review_status": "pending_user_acceptance"
+          "content_review_status": "accepted"
         }
-      }
+      },
+      "reviewer": "user",
+      "accepted_at": "2026-12-05",
+      "review_conclusion": "用户确认验收通过；短剧v0.29及电影v0.7正式定稿，实际朗读、配音计时及镜头级制作转AI制作。"
     }
   }
 }
