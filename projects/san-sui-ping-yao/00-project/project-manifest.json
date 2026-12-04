@@ -455,19 +455,21 @@
       "entry_anchor": "N2D-ENTRY-P9",
       "deliverables": [
         "05-screenplay-development/狐女永儿/剧本/01-03集.md",
-        "05-screenplay-development/贝州风云/剧本/第一幕-01-06场.md"
+        "05-screenplay-development/贝州风云/剧本/第一幕-01-06场.md",
+        "05-screenplay-development/狐女永儿/剧本/04-12集.md",
+        "05-screenplay-development/贝州风云/剧本/第一幕-07-22场.md"
       ],
       "progress": {
         "yonger": {
-          "written": 3,
+          "written": 12,
           "total": 60
         },
         "beizhou": {
-          "written": 6,
+          "written": 22,
           "total": 75
         }
       },
-      "note": "用户授权执行下一阶段，首批剧本已写入，尚未完成T01；P8内容已验收，正式核验未支持。"
+      "note": "第二批初稿完成；短剧前世篇结束，电影第一幕完成。T01进行中，正式核验未支持。"
     }
   }
 }
