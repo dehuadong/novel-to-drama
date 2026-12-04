@@ -20,9 +20,9 @@ class ProjectValidationTests(unittest.TestCase):
         self.root = Path(self.tmp.name)
         (self.root / "00-project").mkdir()
         table = "# workflow state\n\n| Phase | 状态 | 输入 | 产物 |\n|---|---|---|---|\n"
-        table += "".join(f"| N2D-P{i} | {('accepted' if i == 0 else 'pending')} | — | — |\n" for i in range(7))
+        table += "".join(f"| N2D-P{i} | {('accepted' if i == 0 else 'pending')} | — | — |\n" for i in range(15))
         (self.root / "00-project/workflow-state.md").write_text(table, encoding="utf-8")
-        phases = {f"P{i}": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"} for i in range(7)}
+        phases = {f"P{i}": {"status": "pending", "auto_validation_status": "not_run", "content_review_status": "not_started"} for i in range(15)}
         phases["P0"] = {"status": "accepted", "auto_validation_status": "passed", "content_review_status": "accepted", "review_conclusion": "通过", "reviewer": "author", "accepted_at": "2026-12-01"}
         write_json(self.root / "00-project/project-manifest.json", {
             "schema_version": "1.0.0", "project_id": "TEST-001", "work_title": "测试作品",
@@ -538,6 +538,60 @@ class ProjectValidationTests(unittest.TestCase):
             duplicate_checks = [c for c in report.checks if c.check_id == "SKILLS.TASK_ANCHOR.UNIQUE"]
             self.assertEqual(1, len(duplicate_checks))
             self.assertEqual("passed", duplicate_checks[0].status)
+
+class PromptPhaseTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.v = Validator(self.root, "P10", "all", "entry")
+        self.v.manifest = {"phases": {"P9": {"status": "accepted"}, "P10": {"status": "pending", "authorization": "user", "input_artifacts": ["A-P9"]}}}
+        (self.root / "script.md").write_text("正式剧本", encoding="utf-8")
+        self.v.artifacts = {"artifacts": [{"artifact_id": "A-P9", "artifact_type": "screenplay", "phase_anchor": "N2D-P9", "path": "script.md", "status": "accepted", "version": "1"}]}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_p10_entry_valid(self):
+        self.v.validate_phase_inputs()
+        self.assertEqual(self.v.report.errors, 0)
+
+    def test_p10_missing_authorization(self):
+        self.v.manifest["phases"]["P10"].pop("authorization")
+        self.v.validate_phase_inputs()
+        self.assertTrue(any(c.check_id == "P10.AUTHORIZED_INPUTS" and c.status == "failed" for c in self.v.report.checks))
+
+    def test_p10_missing_script(self):
+        (self.root / "script.md").unlink()
+        self.v.validate_phase_inputs()
+        self.assertGreater(self.v.report.errors, 0)
+
+    def test_p11_missing_accepted_asset_library(self):
+        self.v.phase = "P11"
+        self.v.validate_phase_inputs()
+        self.assertTrue(any(c.check_id == "P11.INPUT.P10" and c.status == "failed" for c in self.v.report.checks))
+
+    def test_p10_delivery_requires_core_output(self):
+        self.v.checkpoint = "delivery"
+        self.v.validate_prompt_delivery()
+        self.assertTrue(any(c.check_id == "P10.OUTPUT.REQUIRED" and c.status == "failed" for c in self.v.report.checks))
+
+    def test_p10_delivery_requires_completed_tasks(self):
+        self.v.checkpoint = "delivery"
+        self.v.tasks = {"tasks": [{"task_anchor": f"N2D-P10-T{i:02d}", "status": "pending"} for i in range(1, 6)]}
+        self.v.validate_tasks()
+        self.assertEqual(5, self.v.report.errors)
+
+    def test_p10_marker_and_dependency(self):
+        a = {"artifact_id": "A-P10", "artifact_type": "visual_asset_prompt_library", "phase_anchor": "N2D-P10", "path": "assets.md", "status": "ready_for_review", "version": "1", "source_refs": [], "depends_on": [{"artifact_id": "A-P9", "version": "1"}], "updated_at": "2026-12-05"}
+        self.v.artifacts["artifacts"].append(a)
+        (self.root / "assets.md").write_text("<!-- N2D-PHASE: N2D-P10 | artifact: assets.md | status: ready_for_review -->\n# Assets", encoding="utf-8")
+        self.v.validate_prompt_delivery()
+        self.v.validate_artifacts()
+        self.assertEqual(0, self.v.report.errors, self.v.report.markdown())
+        a["depends_on"][0]["version"] = "old"
+        self.v.validate_artifacts()
+        self.assertTrue(any(c.check_id == "P10.DEPENDENCY.VERSION" and c.status == "failed" for c in self.v.report.checks))
+
 
 if __name__ == "__main__":
     unittest.main()
