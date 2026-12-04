@@ -16,7 +16,6 @@
 | N2D-P7 | accepted |
 | N2D-P8 | accepted |
 | N2D-P9 | accepted |
-
 | N2D-P10 | in_progress |
 | N2D-P11 | pending |
 | N2D-P12 | pending |
