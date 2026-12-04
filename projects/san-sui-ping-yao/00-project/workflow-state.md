@@ -2,7 +2,7 @@
 
 <!-- N2D-PHASE: N2D-P4 | artifact: 00-project/workflow-state.md | status: ready_for_review -->
 
-## 当前基线（2026-12-03）
+## 当前基线（2026-12-04）
 
 - 作品：《新平妖传》四十回本（冯梦龙增补改订系统）。
 - 最近完成阶段：N2D-P3 故事单元识别（已验收）；当前阶段：N2D-P4 独立故事建档（进行中）。P4专项技能：`story-mining`；入口：`N2D-ENTRY-P4`。
@@ -21,8 +21,21 @@
 | N2D-P1 | accepted | 用户已验收WUGUO 0.1.3；正式定本冻结且全量自动核验通过 |
 | N2D-P2 | accepted | T01—T04及深化成果已由用户于2026-12-03验收通过；自动核验passed |
 | N2D-P3 | accepted | 用户于2026-12-03验收通过并授权合并PR #19（merge commit `3afbef18717b9a340c86186e56680d209a9e48a3`）；22项有效候选、40/40回次覆盖，S012为司法框架、S019并入S008、S024为S017嵌套单元 |
-| N2D-P4 | ready_for_review | 二十一份独立故事档案（S001—S011、S013—S018、S020—S023）已形成初稿并通过自动核验；跨档案内容审查进行中，尚未完成内容验收和用户验收；S024仍作为S017嵌套单元，不另建同级档案 |\n| N2D-P5—P6 | pending | 按既定阶段顺序等待前序阶段 |
+| N2D-P4 | ready_for_review | 21份同级故事档案逐份整体审查、跨档案一致性核对、改编研究价值评估及索引/manifest/路径闭环已完成；最终审查报告已提交用户审阅，阶段尚未验收；S024仅为S017内部嵌套单元 |\n| N2D-P5—P6 | pending | 按既定阶段顺序等待前序阶段 |
 
+## P4当前任务状态（2026-12-04）
+
+| 任务锚点 | 状态 | 当前说明 |
+|---|---|---|
+| N2D-P4-T01 | completed | 21份同级故事档案资格、ID及范围核对完成；S012为司法框架、S019并入S008、S024嵌套于S017 |
+| N2D-P4-T02 | completed | 21份独立故事档案初稿完成，均为ready_for_review |
+| N2D-P4-T03 | completed | 关键情节、法术规则、版本事实及原著留白已登记 |
+| N2D-P4-T04 | completed | 21份档案逐份整体质量审查、跨档案事实一致性核查及改编研究价值评估完成；报告为P4-最终内容审查与改编价值评估.md |
+| N2D-P4-T05 | completed | 故事索引、P3边界图、artifact-manifest、project-manifest、task-log、21份档案路径与状态闭环完成；project-manifest.active_story_ids已纠正为仅21份同级故事，S024单列nested_story_ids |
+
+- P4阶段状态仍为ready_for_review，内容审查结果已提交用户最终验收，不能提前标记accepted。
+- 21份档案、P4阶段执行记录及最终审查报告均为ready_for_review；T01—T05任务层工作完成不等于阶段验收完成。
+- PR #20保持open/draft/unmerged；P1 WUGUO 0.1.3冻结正文和P3已验收边界均未修改；P5未启动。最新提交的GitHub Actions结果须以对应HEAD实际运行记录为准。
 ## P3任务状态（2026-12-03）
 
 | 任务锚点 | 状态 | 当前说明 |
