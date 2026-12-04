@@ -11,10 +11,10 @@
 | N2D-P2 | accepted |
 | N2D-P3 | accepted |
 | N2D-P4 | accepted |
-| N2D-P5 | completed_pending_user_decision |
-| N2D-P6 | in_progress |
-| N2D-P7 | in_progress |
-| N2D-P8 | in_progress |
+| N2D-P5 | accepted |
+| N2D-P6 | accepted |
+| N2D-P7 | accepted |
+| N2D-P8 | accepted |
 | N2D-P9 | in_progress |
 
 ## 当前执行点
