@@ -28,6 +28,12 @@ jobs:
           # P2 entry was checked when the phase was in_progress; keep delivery checks active once it is ready_for_review.
           python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P2 --checkpoint delivery
           python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P2 --checkpoint delivery
+          # P3 is accepted: keep its phase and artifact records under continuous validation.
+          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P3 --checkpoint delivery
+          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P3 --checkpoint delivery
+          # P4 dossiers are ready_for_review: validate dossier structure, links, sources and task evidence.
+          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P4 --checkpoint delivery
+          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P4 --checkpoint delivery
 
 
       - name: Upload project validation reports
