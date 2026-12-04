@@ -609,8 +609,11 @@
     },
     {
       "task_anchor": "N2D-P5-T02",
-      "status": "pending",
-      "evidence": []
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P5-T02-BOUNDARY-REVIEW"
+      ],
+      "latest_progress": "已完成21项逐故事档案的首轮横向边界审查，形成P5-T02总审查文件，锁定故事主体职责、人物身份与称谓、法术/法器来源、时间线、政治司法与天庭责任分层，以及共享事件的主档案归属。确认未发现需要回退P1/P3/P4的理由。T02仍in_progress，后续逐项复核各档案的谨慎调整与拟新增内容，核验原著依据、改编目的及对人物/因果/主题/结局的影响；T03—T07 pending。"
     },
     {
       "task_anchor": "N2D-P5-T03",
