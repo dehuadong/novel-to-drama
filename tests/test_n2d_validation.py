@@ -74,10 +74,11 @@ class ProjectValidationTests(unittest.TestCase):
         report = Validator(self.root, "P0", "artifacts").run()
         self.assertTrue(any(c.check_id == "PATH.OUTSIDE_ROOT" for c in report.checks))
 
-    def test_artifact_marker_status_must_match_manifest(self):
+    def test_artifact_marker_phase_must_match_manifest(self):
         p = self.root / "00-project/artifact-manifest.json"
         data = json.loads(p.read_text(encoding="utf-8"))
-        data["artifacts"][0]["status"] = "ready_for_review"
+        data["artifacts"][0]["phase_anchor"] = "N2D-P0"
+        (self.root / "00-project/project-brief.md").write_text("<!-- N2D-PHASE: N2D-P1 | artifact: 00-project/project-brief.md | status: accepted -->", encoding="utf-8")
         p.write_text(json.dumps(data), encoding="utf-8")
         report = Validator(self.root, "P0", "artifacts").run()
         self.assertTrue(any(c.check_id == "P0.ARTIFACT.MARKER" and c.status == "failed" for c in report.checks))
@@ -369,7 +370,7 @@ class ProjectValidationTests(unittest.TestCase):
             (root / "00-project/task-log.json").write_text(json.dumps({"tasks": []}), encoding="utf-8")
             (root / "source-register.md").write_text("sources", encoding="utf-8")
             report = Validator(root, "P2", "project", "entry").run()
-            self.assertTrue(any(x.check_id == "P2.INPUT.P1.source_register" and x.status == "passed" for x in report.checks))
+            self.assertFalse(any(x.check_id == "P2.INPUT.P1.source_register" for x in report.checks))
             self.assertTrue(any(x.check_id == "P2.INPUT.P1.edited_text_bundle" and x.status == "failed" for x in report.checks))
 
 
@@ -425,7 +426,7 @@ class ProjectValidationTests(unittest.TestCase):
             ]}
             v.validate_edited_text_bundle(require_ready=False)
             self.assertTrue(any(x.check_id == "P1.EDITED_TEXT.FULL_MATCH" and x.status == "failed" for x in v.report.checks))
-    def test_p1_cannot_be_accepted_without_both_acceptance_gates(self):
+    def test_p1_cannot_be_accepted_without_frozen_edition(self):
         p = self.root / "00-project/project-manifest.json"
         data = json.loads(p.read_text(encoding="utf-8"))
         data["phases"]["P1"] = {
@@ -438,7 +439,7 @@ class ProjectValidationTests(unittest.TestCase):
         }
         p.write_text(json.dumps(data), encoding="utf-8")
         report = Validator(self.root, "P1", "project").run()
-        self.assertTrue(any(c.check_id == "P1.ACCEPTED.TWO_GATES" and c.status == "failed" for c in report.checks))
+        self.assertTrue(any(c.check_id == "P1.ACCEPTED.FROZEN_EDITION" and c.status == "failed" for c in report.checks))
 
     def test_p1_accepts_user_approved_source_register_waiver(self):
         p = self.root / "00-project/project-manifest.json"
@@ -472,7 +473,7 @@ class ProjectValidationTests(unittest.TestCase):
         v = Validator(self.root, "P1", "project")
         v.load()
         v.validate_phases()
-        check = next(c for c in v.report.checks if c.check_id == "P1.ACCEPTED.RESEARCH_BASELINE_ARTIFACTS")
+        check = next(c for c in v.report.checks if c.check_id == "P1.ACCEPTED.FROZEN_EDITION")
         self.assertEqual("passed", check.status, check.message)
 
     def test_p2_entry_rejects_accepted_but_unfrozen_edited_text(self):
