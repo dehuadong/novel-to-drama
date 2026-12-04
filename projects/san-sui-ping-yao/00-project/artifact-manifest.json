@@ -5976,7 +5976,7 @@
       "artifact_type": "development_decision_research",
       "phase_anchor": "N2D-P6",
       "path": "04-development-decision/P6-D-双路线开发决策方案.md",
-      "version": "1.0",
+      "version": "1.1",
       "status": "completed",
       "source_refs": [
         "A-P5-T07-FINAL-DOSSIER-INDEX"
@@ -5985,6 +5985,24 @@
         {
           "artifact_id": "A-P1-EDITED-TEXT-BUNDLE",
           "version": "0.1.3"
+        }
+      ],
+      "updated_at": "2026-12-04"
+    },
+    {
+      "artifact_id": "A-P6-T04-SCREENPLAY-HANDOFF",
+      "artifact_type": "screenplay_development_handoff",
+      "phase_anchor": "N2D-P6",
+      "path": "04-development-decision/P6-T04-剧本开发交接.md",
+      "version": "1.0",
+      "status": "completed",
+      "source_refs": [
+        "A-P6-D-DECISION-PROPOSAL"
+      ],
+      "depends_on": [
+        {
+          "artifact_id": "A-P6-D-DECISION-PROPOSAL",
+          "version": "1.1"
         }
       ],
       "updated_at": "2026-12-04"
