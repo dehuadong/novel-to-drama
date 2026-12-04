@@ -566,6 +566,51 @@
       ],
       "updated_at": "2026-12-04",
       "latest_progress": "完成索引、边界图和执行记录交付；用户于2026-12-03验收通过并授权合并PR #19，已合并至main。"
+    },
+    {
+      "task_anchor": "N2D-P5-T00",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P5-INPUT-REGISTER",
+        "artifact:A-P5-EXECUTION-LOG"
+      ],
+      "updated_at": "2026-12-04",
+      "latest_progress": "入口核验完成：P1—P4均accepted；P4 21份同级故事档案及最终审查报告均accepted；S012/S019/S024按既定层级排除同级独立开发。"
+    },
+    {
+      "task_anchor": "N2D-P5-T01",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "task_anchor": "N2D-P5-T02",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "task_anchor": "N2D-P5-T03",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "task_anchor": "N2D-P5-T04",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "task_anchor": "N2D-P5-T05",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "task_anchor": "N2D-P5-T06",
+      "status": "pending",
+      "evidence": []
+    },
+    {
+      "task_anchor": "N2D-P5-T07",
+      "status": "pending",
+      "evidence": []
     }
   ],
   "updated_at": "2026-12-04"
