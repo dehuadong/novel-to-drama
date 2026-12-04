@@ -358,13 +358,13 @@
       ],
       "note": "P5已启动。T00完成；T01首轮21项初筛完成，逐故事深度档案已完成S001—S007、S008—S011、S013—S018共17项。S018依据P4 accepted档案及P1冻结WUGUO 0.1.3第三十六、四十回，保留招降榜文引发的内部路线分歧、张鸾主张归顺、左黜反对、王则采纳永儿继续抵抗、卜吉沉默后独立判断王则不仁、二人城破前连夜主动离开、李鱼羹后文确认及天台金松后世补叙；“疑其得仙矣”保留推测语气。其余4项待深度分析；T02—T07仍待执行。",
       "last_validation": {
-        "checkpoint": "S015 dossier and registration delivery",
+        "checkpoint": "S018 dossier and registration delivery",
         "result": "passed",
         "checked_at": "2026-12-04",
-        "validated_commit": "798e9c47dcdf827e7a9e2a32635f7ea6913142e4",
-        "push_run_id": 47259359295,
-        "pull_request_run_id": 47259367856,
-        "evidence": "S015 dossier, artifact registration, project manifest, task log, portfolio, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. Content review remains not_started."
+        "validated_commit": "5f3d7a396121f3d246f7d7ae8d4460811ced48e8",
+        "push_run_id": 47259992720,
+        "pull_request_run_id": 47259996422,
+        "evidence": "S018 dossier, source/artifact registration, project manifest, task log, portfolio, workflow records and PR #21 passed automated validation; push and pull_request validate jobs both success. Content review remains not_started."
       }
     },
     "P6": {
