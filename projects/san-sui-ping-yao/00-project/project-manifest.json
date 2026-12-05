@@ -481,7 +481,7 @@
         "A-P11-BEIZHOU-T02-01-40"
       ],
       "current_workstream": "yonger_only",
-      "current_task": "N2D-P12-T03：继续《狐女永儿》第11—12集逐镜Seedance提示词",
+      "current_task": "N2D-P12-T03：继续《狐女永儿》第13—14集逐镜Seedance提示词",
       "workstreams": {
         "yonger": {
           "status": "in_progress",
@@ -492,12 +492,13 @@
             "03-04",
             "05-06",
             "07-08",
-            "09-10"
+            "09-10",
+            "11-12"
           ],
-          "episodes_with_prompts": 10,
-          "shot_count": 157,
-          "next_batch": "11-12",
-          "execution_note": "当前唯一活动工作线。T01、T02已完成；T03第01—10集157镜提示词已合并（PR #54、#56、#58、#59、#60），下一批第11—12集。"
+          "episodes_with_prompts": 12,
+          "shot_count": 193,
+          "next_batch": "13-14",
+          "execution_note": "当前唯一活动工作线。T01、T02已完成；T03第01—12集193镜提示词已合并（PR #54、#56、#58、#59、#60、#61），下一批第13—14集。"
         },
         "beizhou": {
           "status": "paused_by_user",
@@ -537,14 +538,15 @@
         "A-P12-BEIZHOU-T03-07-09",
         "A-P12-YONGER-T03-05-06",
         "A-P12-YONGER-T03-07-08",
-        "A-P12-YONGER-T03-09-10"
+        "A-P12-YONGER-T03-09-10",
+        "A-P12-YONGER-T03-11-12"
       ],
-      "review_conclusion": "截至2026-12-05，P12-T01、T02已完成；T03当前仅推进《狐女永儿》，第01—10集共157镜提示词已合并（PR #54、#56、#58、#59、#60）。下一批第11—12集。《贝州风云》按用户决定暂停，已完成至第09场（57镜）的成果保留。PR #50—#60均已合并；PR #58—#60的交付文件已从main读取确认存在。未生成实际媒体，未运行CI或自动核验。",
+      "review_conclusion": "截至2026-12-05，P12-T01、T02已完成；T03当前仅推进《狐女永儿》，第01—12集共193镜提示词已合并（PR #54、#56、#58、#59、#60、#61）。下一批第13—14集。《贝州风云》按用户决定暂停，已完成至第09场（57镜）的成果保留。PR #50—#61均已合并；PR #58—#61的交付文件已从main读取确认存在。未生成实际媒体，未运行CI或自动核验。",
       "last_merge_check": {
         "checkpoint": "post_merge_file_presence_check",
         "result": "passed",
         "checked_at": "2026-12-05",
-        "evidence": "PR #50—#60 all closed and merged; all eleven deliverable files fetched successfully from main."
+        "evidence": "PR #50—#61 all closed and merged; all twelve deliverable files fetched successfully from main."
       }
     },
     "P13": {
