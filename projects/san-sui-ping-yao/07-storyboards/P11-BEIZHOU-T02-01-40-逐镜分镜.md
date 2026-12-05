@@ -2,7 +2,6 @@
 
 <!-- N2D-PHASE: N2D-P11 | artifact: 07-storyboards/P11-BEIZHOU-T02-01-40-逐镜分镜.md | status: in_progress -->
 
-# P11-T02B《贝州风云》第01—40场逐镜文字分镜 v0.1
 ## 1. 本批范围与统一规则
 
 - 输入：P9《贝州风云》v0.7第01—06场；P10资产提示词库与16:9真人写实基准。
