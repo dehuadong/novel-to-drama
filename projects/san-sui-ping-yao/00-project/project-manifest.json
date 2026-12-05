@@ -334,21 +334,22 @@
       ],
       "authorization": "用户验收通过P10并明确启动P11；随后明确要求《狐女永儿》《贝州风云》分开、分批执行。本分支仅推进《狐女永儿》工作线。",
       "current_workstream": "yonger",
-      "current_task": "N2D-P11-YONGER-REVIEW-29-32",
+      "current_task": "N2D-P11-YONGER-REVIEW-33-36",
       "workstreams": {
         "yonger": {
           "status": "in_progress",
           "aspect_ratio": "9:16",
           "episodes_total": 60,
-          "episodes_mapped": 8,
-          "episodes_storyboarded": 8,
+          "episodes_mapped": 12,
+          "episodes_storyboarded": 12,
           "completed_batches": [
             "25-28",
-            "29-32"
+            "29-32",
+            "33-36"
           ],
-          "current_batch": "33-36",
-          "shot_count": 177,
-          "scene_count": 30
+          "current_batch": "37-40",
+          "shot_count": 256,
+          "scene_count": 43
         },
         "beizhou": {
           "status": "pending",
@@ -362,8 +363,8 @@
       "progress": {
         "yonger": {
           "episodes_total": 60,
-          "episodes_mapped": 8,
-          "storyboarded": 8,
+          "episodes_mapped": 12,
+          "storyboarded": 12,
           "aspect_ratio": "9:16"
         },
         "beizhou": {
@@ -379,7 +380,10 @@
         "N2D-P11-YONGER-T02",
         "N2D-P11-YONGER-T01-29-32",
         "N2D-P11-YONGER-T02-29-32",
-        "N2D-P11-YONGER-T03-29-32"
+        "N2D-P11-YONGER-T03-29-32",
+        "N2D-P11-YONGER-T01-33-36",
+        "N2D-P11-YONGER-T02-33-36",
+        "N2D-P11-YONGER-T03-33-36"
       ],
       "output_artifacts": [
         "A-P11-YONGER-T01-25-28",
@@ -387,9 +391,12 @@
         "A-P11-YONGER-T03-25-28",
         "A-P11-YONGER-T01-29-32",
         "A-P11-YONGER-T02-29-32",
-        "A-P11-YONGER-T03-29-32"
+        "A-P11-YONGER-T03-29-32",
+        "A-P11-YONGER-T01-33-36",
+        "A-P11-YONGER-T02-33-36",
+        "A-P11-YONGER-T03-33-36"
       ],
-      "review_conclusion": "《狐女永儿》独立工作线：第25—32集8集完成节拍映射与逐镜分镜，累计30个子场景、177个镜头；各子场景时长与P9预算一致，具名对白已逐条核对，所有镜头资产ID均可解析。第28—29集板凳/白额虎跨集媒介已统一为同一P-WOODEN-STOOL。电影《贝州风云》保持pending，另行分支、另行分批。"
+      "review_conclusion": "《狐女永儿》独立工作线：第25—36集12集完成节拍映射与逐镜分镜，累计43个子场景、256个镜头；各子场景时长与P9预算一致，27条具名对白逐条核对无遗漏，镜头资产ID全部解析。第33—36集复用C-BUJI、C-YUANLAO、G-WELL-STAFF、G-LOCAL-OFFICIALS及P10郑州空宅/井下异境资产；仅补充空手推车、饮水容器、旧铁锁与锁落特效。第36集末保留伏卧虎形悬念，不提前揭示第37集石虎。电影《贝州风云》保持pending，另行分支、另行分批。"
     },
     "P12": {
       "status": "pending",
