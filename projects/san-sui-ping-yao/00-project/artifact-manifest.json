@@ -2828,6 +2828,34 @@
         }
       ],
       "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-T03C-BATTLE-ESTATE-BLOCKING",
+      "artifact_type": "battle_and_estate_spatial_blocking",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-T03C-战场与关家庄调度说明.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P11-T01B-BEIZHOU-BEATMAP",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-T02B-BEIZHOU-01-30",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-T02A-YONGER-01-18",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-T03B-SUPPLEMENTAL-ASSETS",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
     }
   ],
   "updated_at": "2026-12-05"
