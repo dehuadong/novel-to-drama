@@ -2458,6 +2458,26 @@
       "updated_at": "2026-12-05",
       "accepted_at": "2026-12-05",
       "reviewer": "user"
+    },
+    {
+      "artifact_id": "A-P10-T01-ASSET-INVENTORY",
+      "artifact_type": "visual_asset_inventory",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/P10-T01-视觉资产总盘点.md",
+      "version": "0.1",
+      "status": "ready_for_review",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-COMPLETE",
+          "version": "0.29"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
+          "version": "0.7"
+        }
+      ],
+      "updated_at": "2026-12-05"
     }
   ],
   "updated_at": "2026-12-05"
