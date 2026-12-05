@@ -3141,10 +3141,6 @@
         {
           "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
           "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T03-37-40",
-          "version": "0.1"
         }
       ],
       "updated_at": "2026-12-05",
@@ -3192,10 +3188,6 @@
         },
         {
           "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-BEIZHOU-T03-41-50",
           "version": "0.1"
         }
       ],
