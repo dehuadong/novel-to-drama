@@ -606,16 +606,17 @@
         "artifact:A-P11-T02B-BEIZHOU-01-25"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "已完成短剧第01—15集（约45个剧本场次）及电影第01—25场的逐镜文字分镜；各场镜头时长逐项核对与P9预算一致，剩余45集与50场继续分批展开。"
+      "latest_progress": "已完成短剧第01—15集（45个分场）及电影第01—25场逐镜文字分镜；镜头时长逐场核对与P9预算一致，剩余45集与50场继续分批展开。"
     },
     {
       "task_anchor": "N2D-P11-T03",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P11-T03A-INITIAL-BLOCKING"
+        "artifact:A-P11-T03A-INITIAL-BLOCKING",
+        "artifact:A-P11-T03B-SUPPLEMENTAL-ASSETS"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "已完成山道分离、淑景园书房、雷府新房、画像召魂、贝州泥烛摊、庄院厅堂/厅前、三生池与婚礼等首批关键场景站位、路径、轴线和道具连续性说明。"
+      "latest_progress": "已完成首批关键场景空间调度，并新增9项P11专用补充视觉提示词：婴幼儿/七岁永儿、博平茅庵、三生池、土地堂、天台金松、圣姑现身、画灰涌动、火灾后器物消失；不修改已验收P10。"
     },
     {
       "task_anchor": "N2D-P11-T04",
