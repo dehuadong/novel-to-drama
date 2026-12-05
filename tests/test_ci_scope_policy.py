@@ -32,7 +32,7 @@ class CIScopePolicyTests(unittest.TestCase):
         workflow = self.read(".agents/skills/ancient-text-to-drama/references/workflow-anchors.md")
         skill = self.read(".agents/skills/ancient-text-to-drama/SKILL.md")
         self.assertIn("项目辅助核验结果不决定阶段是否", workflow)
-        self.assertIn("不作为CI或阶段门禁", workflow)
+        self.assertIn("不作为阶段门禁", workflow)
         self.assertIn("内容审查通过", skill)
         self.assertIn("不作为CI或阶段门禁", skill)
 
