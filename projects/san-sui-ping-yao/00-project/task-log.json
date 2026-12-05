@@ -580,9 +580,12 @@
     },
     {
       "task_anchor": "N2D-P10-T05",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P10-T05-FULL-REVIEW"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "已人工对照两份P9定稿及T01-T04资产提示词，163个资产ID全覆盖；核对人物身份、跨剧连续性、道具交接、法术实体/幻象边界、画幅与制作边界。P10整体待用户验收。"
     },
     {
       "task_anchor": "N2D-P11-T01",
