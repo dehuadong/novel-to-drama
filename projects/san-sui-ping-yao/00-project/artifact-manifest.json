@@ -3116,6 +3116,78 @@
         }
       ],
       "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-YONGER-T02-37-40",
+      "artifact_type": "storyboard",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-YONGER-T02-37-40-逐镜分镜.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-COMPLETE",
+          "version": "0.16"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "review_status": "user_accepted",
+      "pull_request": 37
+    },
+    {
+      "artifact_id": "A-P11-YONGER-T03-37-40",
+      "artifact_type": "storyboard",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-YONGER-T03-37-40-重点场景空间调度.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-COMPLETE",
+          "version": "0.16"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "review_status": "user_accepted",
+      "pull_request": 37
+    },
+    {
+      "artifact_id": "A-P11-BEIZHOU-T02-41-50",
+      "artifact_type": "storyboard",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-BEIZHOU-T02-41-50-逐镜分镜.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-COMPLETE",
+          "version": "0.16"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "review_status": "user_accepted",
+      "pull_request": 38
+    },
+    {
+      "artifact_id": "A-P11-BEIZHOU-T03-41-50",
+      "artifact_type": "storyboard",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-BEIZHOU-T03-41-50-重点场景空间调度.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-COMPLETE",
+          "version": "0.16"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "review_status": "user_accepted",
+      "pull_request": 38
     }
   ],
   "updated_at": "2026-12-05"
