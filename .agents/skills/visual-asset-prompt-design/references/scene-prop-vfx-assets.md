@@ -1,4 +1,6 @@
 # 场景、道具与视觉特效图像资产
+> **模板适配锁（现行）**：场景母版、五视图场景图、道具单体图的固定画幅/背景/格数/标注/纯净要求，以 `sd-asset-engine-template-lock.md` 及 `sd-asset-engine` 对应模板为准。本文的场景拆分、项目资产事实和静态/动态分层继续有效；与固定模板冲突的旧示例不再作为格式依据。
+
 
 <!-- N2D-SKILL-REF: P10 | topic: scene-prop-vfx-assets -->
 

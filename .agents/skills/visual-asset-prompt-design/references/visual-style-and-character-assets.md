@@ -1,5 +1,8 @@
 # 视觉风格基准与人物视觉资产
 
+> **模板适配锁（现行）**：本文件保留项目角色身份事实与风格原则；人物图的画幅、四格布局、唯一面部锚点、白底、无脸全身、图底声纹/音色标签等图面规则，以 `sd-asset-engine-template-lock.md` 及 `sd-asset-engine/references/character-portrait-templates.md` 为准。本文中与该模板冲突的旧版灰底、全身格清晰面孔或自由版式示例不再作为出图格式依据。
+
+
 <!-- N2D-SKILL-REF: P10 | topic: visual-style-and-character-assets -->
 
 ## 1. 目标与边界

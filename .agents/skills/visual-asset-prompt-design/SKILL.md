@@ -16,6 +16,7 @@ P10交付的是可直接复制到图像生成模型的完整提示词，不是�
 - N2D-P10-T05 按 `references/image-prompt-delivery.md` 和 `references/asset-sheets-and-isometric-blocking.md` 检查每条提示词能否独立复制执行；按另外两份参考文件审查人物、场景和风格。用户验收后进入P11。
 
 必须遵守：
+- `references/sd-asset-engine-template-lock.md`（最高优先级：固定资产图版式、背景与纯净纪律）
 - `references/visual-style-and-character-assets.md`
 - `references/scene-prop-vfx-assets.md`
 - `references/image-prompt-delivery.md`
