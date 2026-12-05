@@ -42,7 +42,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         guide = self.read(".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md")
         self.assertNotIn("纯文字提示词，不使用首尾帧图片", skill)
         self.assertNotIn("不使用首帧图片或尾帧图片作为视频生成输入", guide)
-        self.assertIn("只有用户或导演设计确实要求严格控制起止画面时", guide)
+        self.assertIn("只有用户明确要求严格控制起止画面并确认改用该模式时", guide)
 
     def test_p13_audio_reference_is_wired(self):
         skill = self.read(".agents/skills/audio-editing-design/SKILL.md")
