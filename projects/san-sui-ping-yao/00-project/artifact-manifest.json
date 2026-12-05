@@ -2465,7 +2465,7 @@
       "phase_anchor": "N2D-P10",
       "path": "06-production-prompts/P10-T01-视觉资产总盘点.md",
       "version": "0.1",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -2477,7 +2477,9 @@
           "version": "0.7"
         }
       ],
-      "updated_at": "2026-12-05"
+      "updated_at": "2026-12-05",
+      "reviewer": "user",
+      "accepted_at": "2026-12-05"
     },
     {
       "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
@@ -2485,7 +2487,7 @@
       "phase_anchor": "N2D-P10",
       "path": "06-production-prompts/P10-T02-双项目视觉风格基准.md",
       "version": "0.1",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -2501,7 +2503,9 @@
           "version": "0.1"
         }
       ],
-      "updated_at": "2026-12-05"
+      "updated_at": "2026-12-05",
+      "reviewer": "user",
+      "accepted_at": "2026-12-05"
     },
     {
       "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
@@ -2509,7 +2513,7 @@
       "phase_anchor": "N2D-P10",
       "path": "06-production-prompts/P10-T03-人物资产提示词库.md",
       "version": "0.1",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -2529,7 +2533,9 @@
           "version": "0.1"
         }
       ],
-      "updated_at": "2026-12-05"
+      "updated_at": "2026-12-05",
+      "reviewer": "user",
+      "accepted_at": "2026-12-05"
     },
     {
       "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
@@ -2537,7 +2543,7 @@
       "phase_anchor": "N2D-P10",
       "path": "06-production-prompts/P10-T04-场景道具特效提示词库.md",
       "version": "0.1",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -2561,7 +2567,9 @@
           "version": "0.1"
         }
       ],
-      "updated_at": "2026-12-05"
+      "updated_at": "2026-12-05",
+      "reviewer": "user",
+      "accepted_at": "2026-12-05"
     },
     {
       "artifact_id": "A-P10-T05-FULL-REVIEW",
@@ -2569,7 +2577,7 @@
       "phase_anchor": "N2D-P10",
       "path": "06-production-prompts/P10-T05-资产提示词全量审查.md",
       "version": "0.1",
-      "status": "ready_for_review",
+      "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
@@ -2597,7 +2605,9 @@
           "version": "0.1"
         }
       ],
-      "updated_at": "2026-12-05"
+      "updated_at": "2026-12-05",
+      "reviewer": "user",
+      "accepted_at": "2026-12-05"
     }
   ],
   "updated_at": "2026-12-05"
