@@ -600,7 +600,7 @@
     },
     {
       "task_anchor": "N2D-P11-T02",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
         "artifact:A-P11-YONGER-T02-01-24",
         "artifact:A-P11-BEIZHOU-T02-01-40",
@@ -612,7 +612,7 @@
     },
     {
       "task_anchor": "N2D-P11-T03",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
         "artifact:A-P11-SHARED-T03-BLOCKING-TEMPLATE",
         "artifact:A-P11-YONGER-T03A-01-06",
@@ -629,8 +629,13 @@
     },
     {
       "task_anchor": "N2D-P11-T04",
-      "status": "pending",
-      "evidence": [],
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
+        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
+        "PR:#47",
+        "PR:#48"
+      ],
       "updated_at": "2026-12-05",
       "latest_progress": "待逐镜与场景调度稳定后，开展面向Seedance 2.5全能参考的文字驱动视频提示词组织；不依赖首尾帧图片。"
     },
