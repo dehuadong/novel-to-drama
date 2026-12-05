@@ -1,7 +1,7 @@
 name: Validate Novel to Drama skill package and development tooling
 
 # CI is exclusively for skill-package and developer-tool changes.
-# Creative phase work under projects/** is reviewed in the project workflow,
+# Creative phase work is reviewed in the project workflow,
 # not by GitHub Actions. Project validators remain available for deliberate
 # local/manual checks when useful; they are not run as CI jobs.
 on:
