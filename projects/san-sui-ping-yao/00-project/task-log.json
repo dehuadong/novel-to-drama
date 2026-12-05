@@ -694,12 +694,12 @@
     },
     {
       "task_anchor": "N2D-P11-YONGER-T02",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
         "artifact:A-P11-YONGER-T02-25-28"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "第25—28集共12场、80镜完成逐镜分镜；各场时长与P9预算一致。后续按每批3—5集继续。"
+      "latest_progress": "第25—28集共12场、80镜逐镜分镜完成；镜头时长与P9预算一致。"
     },
     {
       "task_anchor": "N2D-P11-YONGER-T03-25-28",
@@ -709,6 +709,33 @@
       ],
       "updated_at": "2026-12-05",
       "latest_progress": "为第25—28集补充6项人物/年龄提示词及3项道具/特效提示词；所有引用均已解析到P10资产或本批补充资产。"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-T01-29-32",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-YONGER-T01-29-32"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "第29—32集18个子场景节拍映射完成，作为本批资产提示词与逐镜分镜的结构依据。"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-T03-29-32",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-YONGER-T03-29-32"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "补充4项具名人物、1项易容状态、2项群体角色、4项场景、3项道具和4项特效提示词；跨集板凳/白额虎与游仙枕状态已明确。"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-T02-29-32",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-YONGER-T02-29-32"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "第29—32集18个子场景完成97镜逐镜分镜；29个具名对白逐条核对，18场镜头时长均与P9预算一致，镜头编号无重复，资产引用全部解析。"
     }
   ],
   "updated_at": "2026-12-05"
