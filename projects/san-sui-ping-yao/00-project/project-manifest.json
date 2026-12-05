@@ -463,11 +463,81 @@
       }
     },
     "P12": {
-      "status": "pending",
+      "status": "in_progress",
       "auto_validation_status": "not_run",
-      "content_review_status": "not_started",
+      "content_review_status": "in_progress",
       "specialist_skill": "shot-prompt-design",
-      "entry_anchor": "N2D-ENTRY-P12"
+      "entry_anchor": "N2D-ENTRY-P12",
+      "started_at": "2026-12-05",
+      "authorization": "用户已授权合并P12-T01至T03当前八个PR；两部作品分开、分批开发。Seedance 2.5全能参考（R2V）逐镜提示词为主要交付，不生成实际图像、视频或音频。",
+      "input_artifacts": [
+        "A-P9-YONGER-COMPLETE",
+        "A-P9-BEIZHOU-COMPLETE",
+        "A-P10-T01-ASSET-INVENTORY",
+        "A-P10-T02-VISUAL-STYLE-BASELINE",
+        "A-P10-T03-CHARACTER-PROMPTS",
+        "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
+        "A-P11-YONGER-T02-01-24",
+        "A-P11-BEIZHOU-T02-01-40"
+      ],
+      "current_workstream": "shot_prompt_development",
+      "current_task": "N2D-P12-T03 in progress; continue next batches from latest main",
+      "workstreams": {
+        "yonger": {
+          "status": "in_progress",
+          "aspect_ratio": "9:16",
+          "episodes_total": 60,
+          "completed_batches": [
+            "01-02",
+            "03-04"
+          ],
+          "episodes_with_prompts": 4,
+          "shot_count": 70,
+          "next_batch": "05-06",
+          "execution_note": "T01逐镜资产引用映射、T02七组高风险故事板预演提示词已合并；T03第01—02集与第03—04集共70镜Seedance 2.5 R2V文字提示词已合并（PR #54、#56）。"
+        },
+        "beizhou": {
+          "status": "in_progress",
+          "aspect_ratio": "16:9",
+          "scenes_total": 75,
+          "completed_batches": [
+            "04-06",
+            "07-09"
+          ],
+          "scenes_with_prompts": [
+            4,
+            5,
+            6,
+            7,
+            8,
+            9
+          ],
+          "shot_count": 57,
+          "next_batch": "10-12",
+          "execution_note": "T01逐镜资产引用映射、T02七组高风险故事板预演提示词已合并；T03第04—06场与第07—09场共57镜Seedance 2.5 R2V文字提示词已合并（PR #55、#57）。"
+        }
+      },
+      "completed_tasks": [
+        "N2D-P12-T01",
+        "N2D-P12-T02"
+      ],
+      "output_artifacts": [
+        "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
+        "A-P12-BEIZHOU-T01-SHOT-ASSET-MAPPING",
+        "A-P12-YONGER-T02-STORYBOARD-PREVISUALIZATION",
+        "A-P12-BEIZHOU-T02-STORYBOARD-PREVISUALIZATION",
+        "A-P12-YONGER-T03-01-02",
+        "A-P12-YONGER-T03-03-04",
+        "A-P12-BEIZHOU-T03-04-06",
+        "A-P12-BEIZHOU-T03-07-09"
+      ],
+      "review_conclusion": "截至2026-12-05，P12-T01、T02及T03当前两批共八个PR（#50—#57）均已合并至main，并逐一确认八份交付文件存在于main。T03仍在进行中；永儿已完成第01—04集70镜，贝州已完成第04—09场57镜。未生成实际媒体产物，未运行CI或自动核验。",
+      "last_merge_check": {
+        "checkpoint": "post_merge_file_presence_check",
+        "result": "passed",
+        "checked_at": "2026-12-05",
+        "evidence": "PR #50—#57 all closed and merged; all eight deliverable files fetched successfully from main."
+      }
     },
     "P13": {
       "status": "pending",
