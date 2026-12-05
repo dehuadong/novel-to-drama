@@ -649,21 +649,43 @@
     },
     {
       "task_anchor": "N2D-P12-T01",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
+        "artifact:A-P12-BEIZHOU-T01-SHOT-ASSET-MAPPING",
+        "PR:#50",
+        "PR:#51"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "两部作品逐镜资产引用映射均已完成并合并至main（PR #50、#51）；核对的32项补充资产均有既有定义或引用依据，无需重复创建。"
     },
     {
       "task_anchor": "N2D-P12-T02",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P12-YONGER-T02-STORYBOARD-PREVISUALIZATION",
+        "artifact:A-P12-BEIZHOU-T02-STORYBOARD-PREVISUALIZATION",
+        "PR:#52",
+        "PR:#53"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "两部作品各完成7组高风险场景故事板预演文字提示词，分别为9:16与16:9；不生成实际图像，PR #52、#53已合并至main。"
     },
     {
       "task_anchor": "N2D-P12-T03",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P12-YONGER-T03-01-02",
+        "artifact:A-P12-YONGER-T03-03-04",
+        "artifact:A-P12-BEIZHOU-T03-04-06",
+        "artifact:A-P12-BEIZHOU-T03-07-09",
+        "PR:#54",
+        "PR:#55",
+        "PR:#56",
+        "PR:#57"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "Seedance 2.5全能参考（R2V）逐镜文字提示词已合并四批：永儿第01—02集33镜、第03—04集37镜；贝州第04—06场26镜、第07—09场31镜。累计127镜。只交付文字提示词与参考素材规划，不生成图片、视频或音频。下一批：永儿第05—06集、贝州第10—12场。"
     },
     {
       "task_anchor": "N2D-P12-T04",
