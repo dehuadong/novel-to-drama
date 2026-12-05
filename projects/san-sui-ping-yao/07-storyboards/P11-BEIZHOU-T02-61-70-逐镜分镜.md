@@ -46,7 +46,7 @@
 | B-S061-006 | 10s | 玄女近景，目光平静，微微颔首；反打蛋子听命。 | 玄女：「王则数尽，你放心前去。」 | C-XUANNU；不增加法旨或其他神将。 |
 | B-S061-007 | 12s | 营帐外中景，假诸葛回到军营，仍是老僧形貌；李遂与李鱼羹迎上，三人并肩。 | 营火噼啪，军士忙碌；不出现蛋子真身。 | C-DANZI-ZHUGE-DISGUISE、C-LISUI-COMMANDER、C-LIYUGENG-MILITARY-AIDE。 |
 | B-S061-008 | 26s | 多日推进蒙太奇：营火从夜到晨，军士运土、休息、再出发，帐外日影变化；不拍具体挖掘手法。 | 铲土与脚步环境声、军士疲惫喘息，时间经过数日。 | G-MILITARY、L-CENTRAL-CAMP、L-MILL-UNDERGROUND。 |
-| B-S061-009 | 12s | 地下入口中远景，李遂、李鱼羹、假诸葛并肩进入，后方掘子军在入口外待命；镜头停在三人背影消失。 | 灯火摇曳，脚步声逐渐深入。 | C-LISUI-COMMANDER、C-LIYUGENG-MILITARY-AIDE、C-DANZI-ZHUGE-DISGUISE、L-MILL-UNDERGROUND。 |
+| B-S061-009 | 12s | 地下入口中远景，李遂、李鱼羹、假诸葛并肩进入，掘子军队伍沿通道方向跟进；镜头停在队伍进入地下的方向。 | 灯火摇曳，脚步声逐渐深入。 | C-LISUI-COMMANDER、C-LIYUGENG-MILITARY-AIDE、C-DANZI-ZHUGE-DISGUISE、L-MILL-UNDERGROUND。 |
 
 ## 4. 第62场｜外景·天柱山顶／山路·日｜120秒
 
@@ -81,7 +81,7 @@
 | B-S063-006 | 12s | 玄女取出照妖镜，镜面金光照向纸象；摄影机从镜面方向跟金光到目标。 | 镜光声、雷云前的低鸣。 | C-XUANNU、P-DEMON-MIRROR、V-DIVINE-MIRROR。 |
 | B-S063-007 | 12s | 纸象被金光照落，圣姑跌落后闭紧双眼、掩面求饶；镜头保持中远景，不展示狐形。 | 雷声与落地声，圣姑呼吸急促。 | C-SHENGGU、V-DIVINE-MIRROR；明确未现狐形。 |
 | B-S063-008 | 10s | 玄女转向袁公下令，袁公上前押送圣姑；镜头从三人侧面跟随离开山岩。 | 玄女命袁公押她上天庭赎罪；不添加锁链细节。 | C-XUANNU、C-YUANGONG、C-SHENGGU。 |
-| B-S063-009 | 12s | 天庭大全景，玉帝居主位，袁公押圣姑入殿，众天狐跪在殿侧。 | 众天狐跪求宽宥，圣姑听见声音后稍稍抬头。 | C-YUDI、C-YUANGONG、C-SHENGGU、L-HEAVEN-COURT、G-CELESTIAL。 |
+| B-S063-009 | 12s | 天庭大全景，玉帝居主位，袁公押圣姑入殿，众天狐跪在殿侧。 | 众天狐跪求宽宥，圣姑闻声后才敢睁眼。 | C-YUDI、C-YUANGONG、C-SHENGGU、L-HEAVEN-COURT、G-CELESTIAL。 |
 | B-S063-010 | 10s | 玉帝中近景，略低机位，宣示裁决；反打圣姑仍低头。 | 玉帝：「暂免死罪，收于天狱，待妖党平定再行发落。」 | C-YUDI、C-SHENGGU。 |
 | B-S063-011 | 6s | 袁公离开殿内返回玄女身边，镜头停在天庭殿门方向。 | 衣袍声渐远。 | C-YUANGONG、C-XUANNU、L-HEAVEN-COURT。 |
 | B-S063-012 | 10s | 天狱内景，圣姑独坐，低头不语；镜头缓慢拉远，空间空旷克制。 | 环境寂静，不加哀嚎或刑罚。 | C-SHENGGU-HEAVEN-PRISON；未现狐形，收于天狱。 |
@@ -97,7 +97,7 @@
 | B-S064-003 | 12s | 左黜在城内摄粮位置施法，手势完成后器皿仍为空；摄影机由空器推至左黜困惑表情。 | 左黜施法声停止，器皿无动静。 | C-ZUOCHU-LAME、L-BEIZHOU-MARKET。 |
 | B-S064-004 | 10s | 左黜再次尝试，镜头固定在空器和他手部；结果仍无粮食出现。 | 空器轻响，左黜停手。 | C-ZUOCHU-LAME；摄粮失效不是神刀造成。 |
 | B-S064-005 | 12s | 军士从街道跑入向王则禀报，王则在寝处/府内接报；镜头以门框建立室内外。 | 军士报仓粮告罄；王则抬手命征粮。 | C-WANGZE-MOUTH-INJURY、G-MILITARY、L-BEIZHOU-ROYAL。 |
-| B-S064-006 | 12s | 市集横向大全景，百姓抱紧仅余粮袋，铺户空柜敞开；军士在街边催征，百姓后退。 | 市井声稀疏，粮袋摩擦与铺门声。 | G-SONG-CIVILIANS、L-BEIZHOU-MARKET、C-WANGZE-MOUTH-INJURY。 |
+| B-S064-006 | 12s | 市集横向大全景，百姓抱紧仅余粮袋，铺户空柜敞开；街市人群显出戒惧与困顿。 | 市井声稀疏，粮袋摩擦与铺门声。 | G-SONG-CIVILIANS、L-BEIZHOU-MARKET、C-WANGZE-MOUTH-INJURY。 |
 | B-S064-007 | 10s | 街市空柜特写，叠化到第一幕曾经发粮的同一街巷；如今行人稀少。 | 环境声由人声热闹转为稀疏风声。 | L-BEIZHOU-MARKET、G-SONG-CIVILIANS；不补写新的饥荒人物故事。 |
 | B-S064-008 | 12s | 王府内景，永儿望向门外，左黜站在旁边；两人保持同一室内轴线。 | 永儿：「母亲去了多日，怎么还未回来？」 | C-YONGER-QUEEN、C-ZUOCHU-LAME、L-BEIZHOU-ROYAL。 |
 | B-S064-009 | 10s | 左黜中近景，转向永儿，语气笃定；王则在后景捂口坐着。 | 左黜：「等神刀到了，围城自然可解。」 | C-ZUOCHU-LAME、C-YONGER-QUEEN、C-WANGZE-MOUTH-INJURY。 |
