@@ -45,7 +45,7 @@
 | B-S061-005 | 12s | 云中远景，假诸葛在云气间向玄女行礼；玄女居高处，画面留出云层纵深。 | 蛋子：「李遂将入贝州，弟子愿同去破法，求师父空中相助。」 | C-DANZI-ZHUGE-DISGUISE、C-XUANNU、V-HEAVENLY-NET。 |
 | B-S061-006 | 10s | 玄女近景，目光平静，微微颔首；反打蛋子听命。 | 玄女：「王则数尽，你放心前去。」 | C-XUANNU；不增加法旨或其他神将。 |
 | B-S061-007 | 12s | 营帐外中景，假诸葛回到军营，仍是老僧形貌；李遂与李鱼羹迎上，三人并肩。 | 营火噼啪，军士忙碌；不出现蛋子真身。 | C-DANZI-ZHUGE-DISGUISE、C-LISUI-COMMANDER、C-LIYUGENG-MILITARY-AIDE。 |
-| B-S061-008 | 16s | 多日推进蒙太奇：营火从夜到晨，军士运土、休息、再出发，帐外日影变化；不拍具体挖掘手法。 | 铲土与脚步环境声、军士疲惫喘息，时间经过数日。 | G-MILITARY、L-CENTRAL-CAMP、L-MILL-UNDERGROUND。 |
+| B-S061-008 | 26s | 多日推进蒙太奇：营火从夜到晨，军士运土、休息、再出发，帐外日影变化；不拍具体挖掘手法。 | 铲土与脚步环境声、军士疲惫喘息，时间经过数日。 | G-MILITARY、L-CENTRAL-CAMP、L-MILL-UNDERGROUND。 |
 | B-S061-009 | 12s | 地下入口中远景，李遂、李鱼羹、假诸葛并肩进入，后方掘子军在入口外待命；镜头停在三人背影消失。 | 灯火摇曳，脚步声逐渐深入。 | C-LISUI-COMMANDER、C-LIYUGENG-MILITARY-AIDE、C-DANZI-ZHUGE-DISGUISE、L-MILL-UNDERGROUND。 |
 
 ## 4. 第62场｜外景·天柱山顶／山路·日｜120秒
@@ -54,11 +54,11 @@
 
 | 镜头ID | 时长 | 景别、机位、构图与运镜 | 可见表演、对白与声音 | 资产 / 连续性 |
 |---|---:|---|---|---|
-| B-S062-001 | 12s | 天柱山顶大全景，山顶池与山石建立空间，圣姑走到池边；镜头从山势俯落至池面。 | 山风、池水轻响。 | C-SHENGGU、L-TIANZHU-POOL。 |
-| B-S062-002 | 12s | 池边中近景，圣姑从池中取出石匣，双手托稳；镜头跟随石匣离水。 | 水滴落回池面，石匣沉重碰掌声。 | C-SHENGGU、P-HEAVENLY-SWORD、L-TIANZHU-POOL。 |
-| B-S062-003 | 10s | 云间远景，多目神望向山顶，转身向玄女禀报；不增加第三方天兵。 | 云风声，多目神禀报取刀之事，无新增对白。 | C-DUOMUSHEN、C-XUANNU。 |
-| B-S062-004 | 12s | 山路中远景，圣姑携匣前行，年轻女子从前方拦住；摄影机沿路轴线后退。 | 山风，女子询问道术。 | C-SHENGGU、C-XUANNU-YOUNG-DISGUISE、L-TIANZHU-POOL。 |
-| B-S062-005 | 12s | 双人中景，圣姑与年轻女子隔数步相对；先拍圣姑，再反打女子。 | 圣姑称会地煞七十二变；女子自称略通天罡三十六变。 | C-SHENGGU、C-XUANNU-YOUNG-DISGUISE。 |
+| B-S062-001 | 10s | 天柱山顶大全景，山顶池与山石建立空间，圣姑走到池边；镜头从山势俯落至池面。 | 山风、池水轻响。 | C-SHENGGU、L-TIANZHU-POOL。 |
+| B-S062-002 | 10s | 池边中近景，圣姑从池中取出石匣，双手托稳；镜头跟随石匣离水。 | 水滴落回池面，石匣沉重碰掌声。 | C-SHENGGU、P-HEAVENLY-SWORD、L-TIANZHU-POOL。 |
+| B-S062-003 | 8s | 云间远景，多目神望向山顶，转身向玄女禀报；不增加第三方天兵。 | 云风声，多目神禀报取刀之事，无新增对白。 | C-DUOMUSHEN、C-XUANNU。 |
+| B-S062-004 | 10s | 山路中远景，圣姑携匣前行，年轻女子从前方拦住；摄影机沿路轴线后退。 | 山风，女子询问道术。 | C-SHENGGU、C-XUANNU-YOUNG-DISGUISE、L-TIANZHU-POOL。 |
+| B-S062-005 | 10s | 双人中景，圣姑与年轻女子隔数步相对；先拍圣姑，再反打女子。 | 圣姑称会地煞七十二变；女子自称略通天罡三十六变。 | C-SHENGGU、C-XUANNU-YOUNG-DISGUISE。 |
 | B-S062-006 | 10s | 圣姑手部与石匣近景，拍鞘后神刀鸣跃复归；镜头轻推刀身。 | 女子：「婆婆怀中何物？」刀鸣声清楚。 | P-HEAVENLY-SWORD、C-SHENGGU。 |
 | B-S062-007 | 12s | 女子手部特写，取出一枚弹丸，弹丸化为光剑又复为弹丸；镜头跟随剑形短暂划过画面。 | 光剑轻鸣，弹丸落回掌中。 | C-XUANNU-YOUNG-DISGUISE、P-PELLET-SWORD、V-FLYING-SWORD。 |
 | B-S062-008 | 12s | 双人中景，圣姑看向光剑后主动提出交换；女子接过神刀察看，动作保持在双方之间。 | 无新增对白；衣袖与金属轻响。 | C-SHENGGU、C-XUANNU-YOUNG-DISGUISE、P-HEAVENLY-SWORD、P-PELLET-SWORD。 |
@@ -73,11 +73,11 @@
 
 | 镜头ID | 时长 | 景别、机位、构图与运镜 | 可见表演、对白与声音 | 资产 / 连续性 |
 |---|---:|---|---|---|
-| B-S063-001 | 12s | 山岩大全景，白须老者坐在岩上把玩双丸，圣姑从山路入画；摄影机由双丸摇至两人。 | 山风，弹丸轻碰掌心声。 | C-SHENGGU、C-YUANGONG、P-PELLET-SWORD。 |
-| B-S063-002 | 12s | 老者起身舞动雌雄双剑，双剑分别沿不同弧线旋转；摄影机横向跟拍，不混成一把剑。 | 剑风与金属鸣声。 | C-YUANGONG、P-DOUBLE-SWORDS、V-FLYING-SWORD。 |
-| B-S063-003 | 12s | 圣姑中景施避兵法，身体侧转避开剑势；老者收剑并转向云间呼请师父。 | 剑势掠过衣袍，老者收势。 | C-SHENGGU、C-YUANGONG、P-DOUBLE-SWORDS。 |
-| B-S063-004 | 10s | 年轻女子再次出现，站在山岩另一侧；圣姑转身面对她。 | 云风声，女子现身，不增加新对白。 | C-XUANNU-YOUNG-DISGUISE、C-SHENGGU。 |
-| B-S063-005 | 12s | 圣姑化作骑白象的圣像向玄女扑来，镜头低机位仰拍其形态变化与前冲方向。 | 变形声与象步声，动作有重量。 | C-SHENGGU、M-WHITE-CRANE?、V-CELESTIAL-TRANSFORMATION。 |
+| B-S063-001 | 10s | 山岩大全景，白须老者坐在岩上把玩双丸，圣姑从山路入画；摄影机由双丸摇至两人。 | 山风，弹丸轻碰掌心声。 | C-SHENGGU、C-YUANGONG、P-PELLET-SWORD。 |
+| B-S063-002 | 10s | 老者起身舞动雌雄双剑，双剑分别沿不同弧线旋转；摄影机横向跟拍，不混成一把剑。 | 剑风与金属鸣声。 | C-YUANGONG、P-DOUBLE-SWORDS、V-FLYING-SWORD。 |
+| B-S063-003 | 10s | 圣姑中景施避兵法，身体侧转避开剑势；老者收剑并转向云间呼请师父。 | 剑势掠过衣袍，老者收势。 | C-SHENGGU、C-YUANGONG、P-DOUBLE-SWORDS。 |
+| B-S063-004 | 8s | 年轻女子再次出现，站在山岩另一侧；圣姑转身面对她。 | 云风声，女子现身，不增加新对白。 | C-XUANNU-YOUNG-DISGUISE、C-SHENGGU。 |
+| B-S063-005 | 10s | 圣姑化作骑白象的圣像向玄女扑来，镜头低机位仰拍其形态变化与前冲方向。 | 变形声与象步声，动作有重量。 | C-SHENGGU、V-CELESTIAL-TRANSFORMATION；圣姑化作骑白象的纸象，不额外调用未登记的白象资产。 |
 | B-S063-006 | 12s | 玄女取出照妖镜，镜面金光照向纸象；摄影机从镜面方向跟金光到目标。 | 镜光声、雷云前的低鸣。 | C-XUANNU、P-DEMON-MIRROR、V-DIVINE-MIRROR。 |
 | B-S063-007 | 12s | 纸象被金光照落，圣姑跌落后闭紧双眼、掩面求饶；镜头保持中远景，不展示狐形。 | 雷声与落地声，圣姑呼吸急促。 | C-SHENGGU、V-DIVINE-MIRROR；明确未现狐形。 |
 | B-S063-008 | 10s | 玄女转向袁公下令，袁公上前押送圣姑；镜头从三人侧面跟随离开山岩。 | 玄女命袁公押她上天庭赎罪；不添加锁链细节。 | C-XUANNU、C-YUANGONG、C-SHENGGU。 |
@@ -124,26 +124,26 @@
 
 | 镜头ID | 时长 | 景别、机位、构图与运镜 | 可见表演、对白与声音 | 资产 / 连续性 |
 |---|---:|---|---|---|
-| B-S066-001 | 12s | 王府后堂中远景，李鱼羹指向寝处，李遂率军由后堂入口进入；镜头沿队伍推进方向后退。 | 四更鼓声承上，军士脚步压低。 | C-LIYUGENG-MILITARY-AIDE、C-LISUI-COMMANDER、L-BEIZHOU-ROYAL、G-MILITARY。 |
-| B-S066-002 | 12s | 寝处中景，王则从床边起身，侍从惊散；李遂在门口停住，军士形成控制线。 | 王则欲念咒，口伤发痛，咒声中断。 | C-WANGZE-MOUTH-INJURY、C-LISUI-COMMANDER。 |
-| B-S066-003 | 12s | 李遂近景，站在寝处门口正对王则。 | 李遂：「王则，束手就擒！」 | C-LISUI-COMMANDER。 |
-| B-S066-004 | 12s | 王则扶床站起，手指向门外；镜头从其手势摇到空荡门口。 | 王则：「国舅呢？来人！」侍从四散，无人应答。 | C-WANGZE-MOUTH-INJURY、L-BEIZHOU-ROYAL。 |
-| B-S066-005 | 12s | 军士上前控制王则双臂并押起；镜头侧面拍动作，不展示伤害。 | 衣甲摩擦、王则喘息；押解动作完成。 | C-WANGZE-MOUTH-INJURY、C-LISUI-COMMANDER、G-MILITARY。 |
-| B-S066-006 | 12s | 李鱼羹听见内宫惊呼，转身带李遂与军士沿内廊前行；摄影机跟随队伍。 | 内宫传来惊呼，脚步声由近至远。 | C-LIYUGENG-MILITARY-AIDE、C-LISUI-COMMANDER、L-BEIZHOU-ROYAL。 |
-| B-S066-007 | 12s | 内宫走廊大全景，汪洋水影横亘通路，前队军士停步；镜头从水影横移至李遂。 | 水声翻涌，前队军士停步。 | V-ILLUSION-ARMY、L-BEIZHOU-ROYAL、G-MILITARY。 |
-| B-S066-008 | 12s | 李遂回望假诸葛，老僧向前一步，手中铃杵抬起。 | 李遂回望；老僧：「将军莫慌。」 | C-LISUI-COMMANDER、C-DANZI-ZHUGE-DISGUISE、P-BELL-MALLET。 |
-| B-S066-009 | 12s | 铃杵特写，假诸葛摇动铃杵；水影逐渐退去，地面显出银钗。 | 铃声清晰，水声减弱，幻象消散。 | C-DANZI-ZHUGE-DISGUISE、P-BELL-MALLET、V-ILLUSION-ARMY。 |
-| B-S066-010 | 12s | 李遂弯身拾起银钗，抬眼望见宫门，手势示意军士继续前行。 | 金属轻响，队伍重新移动。 | C-LISUI-COMMANDER；银钗是现场显露的实体物件，不新增法器ID。 |
-| B-S066-011 | 12s | 内宫门前，永儿护住王俊，身体挡在他前面；老僧从队伍前侧施法破除其术。 | 衣袍急动，法术效果克制；不增加新招式。 | C-YONGER-QUEEN、C-WANGJUN、C-DANZI-ZHUGE-DISGUISE、V-CELESTIAL-TRANSFORMATION。 |
-| B-S066-012 | 12s | 永儿与王俊被军士控制并押离；镜头保持中远景，避免肢体伤害特写。 | 军士脚步与衣甲声，无新增对白。 | C-YONGER-QUEEN、C-WANGJUN、G-MILITARY。 |
-| B-S066-013 | 12s | 宫中另一侧火起，烟气上升；吴旺带石庆等亲军从救火方向入画。 | 火焰与呼喊声，水桶声由远及近。 | C-WUWANG、C-ZHANGSHI、G-MILITARY、L-BEIZHOU-ROYAL。 |
-| B-S066-014 | 12s | 李鱼羹在走廊迎面认出二人，抬手指向吴旺与石庆；吴旺停步。 | 李鱼羹：「李将军，这便是吴旺、石庆！」 | C-LIYUGENG-MILITARY-AIDE、C-WUWANG、C-ZHANGSHI。 |
-| B-S066-015 | 12s | 吴旺环顾四周，看见王则已被押，神情一怔；李遂在画外下令。 | 李遂命军士拘捕二人；吴旺没有反抗动作。 | C-WUWANG、C-ZHANGSHI、C-LISUI-COMMANDER。 |
-| B-S066-016 | 12s | 城外官军营地，文彦博看见城内火光，转身命诸军接应；镜头横移到开启的城门。 | 文彦博命接应，城门开启声与军阵脚步声。 | C-WENYANBO-CAMP、L-CENTRAL-CAMP、L-BEIZHOU-GATES、G-MILITARY。 |
-| B-S066-017 | 12s | 官军从城门进入，队伍保持秩序，向王府方向推进；摄影机侧面平移。 | 城门开合、军士行进，避免冲入民居。 | C-WENYANBO-CAMP、G-MILITARY、L-BEIZHOU-GATES。 |
-| B-S066-018 | 12s | 王府偏厅大全景，文彦博在主位附近，李遂上前复命；被押王则位于一侧。 | 偏厅人声渐静，李遂复命。 | C-WENYANBO-CAMP、C-LISUI-COMMANDER、C-WANGZE-MOUTH-INJURY、L-BEIZHOU-ROYAL。 |
-| B-S066-019 | 12s | 文彦博中近景，先看被押王则，再望向窗外烟火。 | 文彦博：「孙辅，王则等人交你看守，任迁一并监候。其余将士先救火，莫扰百姓。」 | C-WENYANBO-CAMP、C-SUNFU。 |
-| B-S066-020 | 12s | 孙辅领命，李遂带军士退出；镜头留在窗外救火人影与王府匾额被取下的空位。 | 孙辅应命，灭火呼声持续；王则望着被取下的王府匾额，默然。 | C-SUNFU、C-LISUI-COMMANDER、C-WANGZE-MOUTH-INJURY、L-BEIZHOU-ROYAL。 |
+| B-S066-001 | 10s | 王府后堂中远景，李鱼羹指向寝处，李遂率军由后堂入口进入；镜头沿队伍推进方向后退。 | 四更鼓声承上，军士脚步压低。 | C-LIYUGENG-MILITARY-AIDE、C-LISUI-COMMANDER、L-BEIZHOU-ROYAL、G-MILITARY。 |
+| B-S066-002 | 10s | 寝处中景，王则从床边起身，侍从惊散；李遂在门口停住，军士形成控制线。 | 王则欲念咒，口伤发痛，咒声中断。 | C-WANGZE-MOUTH-INJURY、C-LISUI-COMMANDER。 |
+| B-S066-003 | 8s | 李遂近景，站在寝处门口正对王则。 | 李遂：「王则，束手就擒！」 | C-LISUI-COMMANDER。 |
+| B-S066-004 | 8s | 王则扶床站起，手指向门外；镜头从其手势摇到空荡门口。 | 王则：「国舅呢？来人！」侍从四散，无人应答。 | C-WANGZE-MOUTH-INJURY、L-BEIZHOU-ROYAL。 |
+| B-S066-005 | 8s | 军士上前控制王则双臂并押起；镜头侧面拍动作，不展示伤害。 | 衣甲摩擦、王则喘息；押解动作完成。 | C-WANGZE-MOUTH-INJURY、C-LISUI-COMMANDER、G-MILITARY。 |
+| B-S066-006 | 8s | 李鱼羹听见内宫惊呼，转身带李遂与军士沿内廊前行；摄影机跟随队伍。 | 内宫传来惊呼，脚步声由近至远。 | C-LIYUGENG-MILITARY-AIDE、C-LISUI-COMMANDER、L-BEIZHOU-ROYAL。 |
+| B-S066-007 | 10s | 内宫走廊大全景，汪洋水影横亘通路，前队军士停步；镜头从水影横移至李遂。 | 水声翻涌，前队军士停步。 | V-ILLUSION-ARMY、L-BEIZHOU-ROYAL、G-MILITARY。 |
+| B-S066-008 | 8s | 李遂回望假诸葛，老僧向前一步，手中铃杵抬起。 | 李遂回望；老僧：「将军莫慌。」 | C-LISUI-COMMANDER、C-DANZI-ZHUGE-DISGUISE、P-BELL-MALLET。 |
+| B-S066-009 | 8s | 铃杵特写，假诸葛摇动铃杵；水影逐渐退去，地面显出银钗。 | 铃声清晰，水声减弱，幻象消散。 | C-DANZI-ZHUGE-DISGUISE、P-BELL-MALLET、V-ILLUSION-ARMY。 |
+| B-S066-010 | 8s | 李遂弯身拾起银钗，抬眼望见宫门，手势示意军士继续前行。 | 金属轻响，队伍重新移动。 | C-LISUI-COMMANDER；银钗是现场显露的实体物件，不新增法器ID。 |
+| B-S066-011 | 10s | 内宫门前，永儿护住王俊，身体挡在他前面；老僧从队伍前侧施法破除其术。 | 衣袍急动，法术效果克制；不增加新招式。 | C-YONGER-QUEEN、C-WANGJUN、C-DANZI-ZHUGE-DISGUISE、V-CELESTIAL-TRANSFORMATION。 |
+| B-S066-012 | 8s | 永儿与王俊被军士控制并押离；镜头保持中远景，避免肢体伤害特写。 | 军士脚步与衣甲声，无新增对白。 | C-YONGER-QUEEN、C-WANGJUN、G-MILITARY。 |
+| B-S066-013 | 10s | 宫中另一侧火起，烟气上升；吴旺带石庆等亲军从救火方向入画。 | 火焰与呼喊声，水桶声由远及近。 | C-WUWANG、G-MILITARY；石庆按普通亲军身份呈现，未单独登记角色资产、L-BEIZHOU-ROYAL。 |
+| B-S066-014 | 8s | 李鱼羹在走廊迎面认出二人，抬手指向吴旺与石庆；吴旺停步。 | 李鱼羹：「李将军，这便是吴旺、石庆！」 | C-LIYUGENG-MILITARY-AIDE、C-WUWANG；石庆按普通亲军身份呈现，未单独登记角色资产。 |
+| B-S066-015 | 8s | 吴旺环顾四周，看见王则已被押，神情一怔；李遂在画外下令。 | 李遂命军士拘捕二人；吴旺没有反抗动作。 | C-WUWANG、C-LISUI-COMMANDER；石庆按普通亲军身份呈现，未单独登记角色资产。 |
+| B-S066-016 | 10s | 城外官军营地，文彦博看见城内火光，转身命诸军接应；镜头横移到开启的城门。 | 文彦博命接应，城门开启声与军阵脚步声。 | C-WENYANBO-CAMP、L-CENTRAL-CAMP、L-BEIZHOU-GATES、G-MILITARY。 |
+| B-S066-017 | 10s | 官军从城门进入，队伍保持秩序，向王府方向推进；摄影机侧面平移。 | 城门开合、军士行进，避免冲入民居。 | C-WENYANBO-CAMP、G-MILITARY、L-BEIZHOU-GATES。 |
+| B-S066-018 | 10s | 王府偏厅大全景，文彦博在主位附近，李遂上前复命；被押王则位于一侧。 | 偏厅人声渐静，李遂复命。 | C-WENYANBO-CAMP、C-LISUI-COMMANDER、C-WANGZE-MOUTH-INJURY、L-BEIZHOU-ROYAL。 |
+| B-S066-019 | 10s | 文彦博中近景，先看被押王则，再望向窗外烟火。 | 文彦博：「孙辅，王则等人交你看守，任迁一并监候。其余将士先救火，莫扰百姓。」 | C-WENYANBO-CAMP、C-SUNFU。 |
+| B-S066-020 | 10s | 孙辅领命，李遂带军士退出；镜头留在窗外救火人影与王府匾额被取下的空位。 | 孙辅应命，灭火呼声持续；王则望着被取下的王府匾额，默然。 | C-SUNFU、C-LISUI-COMMANDER、C-WANGZE-MOUTH-INJURY、L-BEIZHOU-ROYAL。 |
 
 ## 9. 第67场｜内景·军师府／碓坊·晨｜60秒
 
@@ -174,7 +174,7 @@
 | B-S068-007 | 12s | 假诸葛走近辨认结果，抬手命军士处理；摄影机保持中远景。 | 老僧确认其身份，无新增台词。 | C-DANZI-ZHUGE-DISGUISE、M-FOX-FORM。 |
 | B-S068-008 | 12s | 军士以担架/抬运姿态将狐形结果移向王府门前；镜头侧面跟随，不拍伤口。 | 脚步与担架轻响。 | G-MILITARY、M-FOX-FORM、L-BEIZHOU-ROYAL。 |
 | B-S068-009 | 12s | 王府门前中景，文彦博查看结果，假诸葛站在旁侧；军士停下抬运。 | 文彦博见验后向老僧致谢。 | C-WENYANBO-CAMP、C-DANZI-ZHUGE-DISGUISE、C-WANGXIN、L-BEIZHOU-ROYAL。 |
-| B-S068-010 | 12s | 老僧近景，压低声音向文彦博解释；文彦博抬眼望向天际。 | 老僧：「朝廷去奸用贤，玄女娘娘空中相助，非老僧一人之功。」 | C-DANZI-ZHUGE-DISGUISE、C-WENYANBO-CAMP。 |
+| B-S068-010 | 14s | 老僧近景，压低声音向文彦博解释；文彦博抬眼望向天际。 | 老僧：「朝廷去奸用贤，玄女娘娘空中相助，非老僧一人之功。」 | C-DANZI-ZHUGE-DISGUISE、C-WENYANBO-CAMP。 |
 
 ## 11. 第69场｜内外景·王府／街市·日｜60秒
 
@@ -195,10 +195,10 @@
 
 | 镜头ID | 时长 | 景别、机位、构图与运镜 | 可见表演、对白与声音 | 资产 / 连续性 |
 |---|---:|---|---|---|
-| B-S070-001 | 8s | 甘泉寺山门大全景，真诸葛遂智独自归寺，寺僧迎上；镜头缓慢推进。 | 寺钟声，僧人向他说明征战近况。 | C-ZHUGE-REAL、L-GANQUAN、G-MONASTIC。 |
-| B-S070-002 | 8s | 真诸葛中近景，听寺僧讲述后茫然；镜头停在他疑惑的面部。 | 真诸葛没有认出假诸葛，保持沉默。 | C-ZHUGE-REAL。 |
-| B-S070-003 | 8s | 假诸葛带三名行者由寺门入殿，真诸葛转身面对；两人同框建立真假身份关系。 | 行者脚步声，殿内众僧安静。 | C-DANZI-ZHUGE-DISGUISE、C-ZHUGE-REAL、G-MONASTIC、L-GANQUAN。 |
-| B-S070-004 | 8s | 真诸葛近景，面向假诸葛质问；假诸葛站在其对面。 | 真诸葛斥其冒名；不补写额外争辩。 | C-ZHUGE-REAL、C-DANZI-ZHUGE-DISGUISE。 |
+| B-S070-001 | 6s | 甘泉寺山门大全景，真诸葛遂智独自归寺，寺僧迎上；镜头缓慢推进。 | 寺钟声，僧人向他说明征战近况。 | C-ZHUGE-REAL、L-GANQUAN、G-MONASTIC。 |
+| B-S070-002 | 6s | 真诸葛中近景，听寺僧讲述后茫然；镜头停在他疑惑的面部。 | 真诸葛没有认出假诸葛，保持沉默。 | C-ZHUGE-REAL。 |
+| B-S070-003 | 6s | 假诸葛带三名行者由寺门入殿，真诸葛转身面对；两人同框建立真假身份关系。 | 行者脚步声，殿内众僧安静。 | C-DANZI-ZHUGE-DISGUISE、C-ZHUGE-REAL、G-MONASTIC、L-GANQUAN。 |
+| B-S070-004 | 6s | 真诸葛近景，面向假诸葛质问；假诸葛站在其对面。 | 真诸葛斥其冒名；不补写额外争辩。 | C-ZHUGE-REAL、C-DANZI-ZHUGE-DISGUISE。 |
 | B-S070-005 | 8s | 假诸葛走到案前提笔写偈，镜头俯拍纸面，最后停在末句。 | 假诸葛：「老菩萨莫急，贫僧还你个明白。」纸笔声；偈末句「蛋子如今不出丑」。 | C-DANZI-ZHUGE-DISGUISE、P-WRITING-SET。 |
 | B-S070-006 | 8s | 假诸葛投笔坐化，身体安静坐定，外貌恢复蛋子和尚本相；镜头克制地由手部落笔转到面部。 | 笔落案声，殿内寂静；不出现爆炸或灵魂升天。 | C-DANZI、V-CELESTIAL-TRANSFORMATION。 |
 | B-S070-007 | 8s | 随员从寺门方向来报，文彦博、曹伟、王信赶到；三人停在殿前查看。 | 随员报讯，众人脚步声。 | C-WENYANBO-CAMP、C-CAOWEI、C-WANGXIN、L-GANQUAN。 |
