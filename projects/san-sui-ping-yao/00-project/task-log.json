@@ -589,27 +589,46 @@
     },
     {
       "task_anchor": "N2D-P11-T01",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-SHARED-T01-FULL-BEAT-REVIEW",
+        "artifact:A-P11-YONGER-T01-01-60",
+        "artifact:A-P11-BEIZHOU-T01-01-75"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "公共审查已覆盖短剧60集与电影75场；两条工作线均已建立稳定场次映射。"
     },
     {
       "task_anchor": "N2D-P11-T02",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P11-YONGER-T02-01-24",
+        "artifact:A-P11-BEIZHOU-T02-01-40"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "已合并永儿第01—36集及贝州电影第01—40场逐镜分镜；后续分别按短剧37—40集、电影41—50场继续。"
     },
     {
       "task_anchor": "N2D-P11-T03",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P11-SHARED-T03-BLOCKING-TEMPLATE",
+        "artifact:A-P11-YONGER-T03A-01-06",
+        "artifact:A-P11-YONGER-T03C-16-18",
+        "artifact:A-P11-YONGER-T03D-19-21",
+        "artifact:A-P11-BEIZHOU-T03A-01-10",
+        "artifact:A-P11-BEIZHOU-T03C-16-20-26-30",
+        "artifact:A-P11-BEIZHOU-T03D-31-35"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "通用调度模板已合并；两条作品线的关键场景调度已分开迁移，仍需按后续分镜批次持续补齐。"
     },
     {
       "task_anchor": "N2D-P11-T04",
       "status": "pending",
       "evidence": [],
-      "updated_at": "2026-12-05"
+      "updated_at": "2026-12-05",
+      "latest_progress": "待逐镜与场景调度稳定后，开展面向Seedance 2.5全能参考的文字驱动视频提示词组织；不依赖首尾帧图片。"
     },
     {
       "task_anchor": "N2D-P12-T01",
@@ -785,6 +804,93 @@
       ],
       "updated_at": "2026-12-05",
       "latest_progress": "第33—36集分镜批次完成，待PR审查与用户验收；PR以第29—32集分支为基底，需按PR #29→#30→#31顺序合并。"
+    },
+    {
+      "task_anchor": "N2D-P11-SHARED-T01",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-SHARED-T01-FULL-BEAT-REVIEW"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "完成两部作品全量节拍映射审查。"
+    },
+    {
+      "task_anchor": "N2D-P11-SHARED-T03-TEMPLATE",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-SHARED-T03-BLOCKING-TEMPLATE"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "完成通用站位、动作和连续性设计模板。"
+    },
+    {
+      "task_anchor": "N2D-P11-SHARED-MIGRATION",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-BRANCH-SPLIT-MIGRATION"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "公共、永儿、贝州三条成果迁移PR均已合并，原单体分支保留为历史来源。"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-T01-01-60",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-YONGER-T01-01-60"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "完成短剧60集节拍映射。"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-T02-01-24",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-YONGER-T02-01-24"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "完成短剧第01—24集逐镜分镜，共370个唯一镜头编号。"
+    },
+    {
+      "task_anchor": "N2D-P11-BEIZHOU-T01-01-75",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-BEIZHOU-T01-01-75"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "完成电影75场节拍映射。"
+    },
+    {
+      "task_anchor": "N2D-P11-BEIZHOU-T02-01-40",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-BEIZHOU-T02-01-40"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "完成电影第01—40场逐镜分镜，共298个唯一镜头编号。"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-REVIEW-25-36",
+      "status": "pending_user_review",
+      "evidence": [
+        "artifact:A-P11-YONGER-T01-25-28",
+        "artifact:A-P11-YONGER-T02-25-28",
+        "artifact:A-P11-YONGER-T01-29-32",
+        "artifact:A-P11-YONGER-T02-29-32",
+        "artifact:A-P11-YONGER-T01-33-36",
+        "artifact:A-P11-YONGER-T02-33-36"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "PR #29—31已按依赖顺序合并；批次内容已完成技术整合，仍待用户内容验收。"
+    },
+    {
+      "task_anchor": "N2D-P11-BEIZHOU-REVIEW-01-40",
+      "status": "pending_user_review",
+      "evidence": [
+        "artifact:A-P11-BEIZHOU-T01-01-75",
+        "artifact:A-P11-BEIZHOU-T02-01-40"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "PR #34已合并；电影第01—40场基础分镜已进入main，仍待用户内容验收。"
     }
   ],
   "updated_at": "2026-12-05"
