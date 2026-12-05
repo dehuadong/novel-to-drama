@@ -469,7 +469,7 @@
       "specialist_skill": "shot-prompt-design",
       "entry_anchor": "N2D-ENTRY-P12",
       "started_at": "2026-12-05",
-      "authorization": "用户已授权合并P12-T01至T03当前八个PR；两部作品分开、分批开发。Seedance 2.5全能参考（R2V）逐镜提示词为主要交付，不生成实际图像、视频或音频。",
+      "authorization": "用户决定P12当前仅推进《狐女永儿》，《贝州风云》暂停，待永儿提示词阶段完成后再决定是否恢复。已合并的贝州资产映射、预演提示词和第04—09场逐镜提示词全部保留，不撤销、不返工。",
       "input_artifacts": [
         "A-P9-YONGER-COMPLETE",
         "A-P9-BEIZHOU-COMPLETE",
@@ -480,8 +480,8 @@
         "A-P11-YONGER-T02-01-24",
         "A-P11-BEIZHOU-T02-01-40"
       ],
-      "current_workstream": "shot_prompt_development",
-      "current_task": "N2D-P12-T03 in progress; continue next batches from latest main",
+      "current_workstream": "yonger_only",
+      "current_task": "N2D-P12-T03：继续《狐女永儿》第05—06集；贝州工作线暂停",
       "workstreams": {
         "yonger": {
           "status": "in_progress",
@@ -494,10 +494,10 @@
           "episodes_with_prompts": 4,
           "shot_count": 70,
           "next_batch": "05-06",
-          "execution_note": "T01逐镜资产引用映射、T02七组高风险故事板预演提示词已合并；T03第01—02集与第03—04集共70镜Seedance 2.5 R2V文字提示词已合并（PR #54、#56）。"
+          "execution_note": "当前唯一活动工作线。T01、T02已完成；T03第01—04集70镜提示词已合并（PR #54、#56），下一批第05—06集。"
         },
         "beizhou": {
-          "status": "in_progress",
+          "status": "paused_by_user",
           "aspect_ratio": "16:9",
           "scenes_total": 75,
           "completed_batches": [
@@ -513,8 +513,10 @@
             9
           ],
           "shot_count": 57,
-          "next_batch": "10-12",
-          "execution_note": "T01逐镜资产引用映射、T02七组高风险故事板预演提示词已合并；T03第04—06场与第07—09场共57镜Seedance 2.5 R2V文字提示词已合并（PR #55、#57）。"
+          "next_batch": null,
+          "execution_note": "用户决定暂时暂停《贝州风云》，以集中资源加快《狐女永儿》提示词开发。已完成的T01资产映射、T02预演提示词及T03第04—09场57镜全部保留；不新建批次、不创建新PR、不返工。待永儿阶段推进完成后再决定恢复。",
+          "paused_at": "2026-12-05",
+          "paused_after": "07-09"
         }
       },
       "completed_tasks": [
@@ -531,7 +533,7 @@
         "A-P12-BEIZHOU-T03-04-06",
         "A-P12-BEIZHOU-T03-07-09"
       ],
-      "review_conclusion": "截至2026-12-05，P12-T01、T02及T03当前两批共八个PR（#50—#57）均已合并至main，并逐一确认八份交付文件存在于main。T03仍在进行中；永儿已完成第01—04集70镜，贝州已完成第04—09场57镜。未生成实际媒体产物，未运行CI或自动核验。",
+      "review_conclusion": "截至2026-12-05，P12-T01、T02已完成；T03当前仅推进《狐女永儿》，已完成第01—04集70镜，下一批第05—06集。《贝州风云》按用户决定暂停，已完成至第09场（57镜）的成果保留。八个PR（#50—#57）均已合并并确认交付文件存在。未生成实际媒体，未运行CI或自动核验。",
       "last_merge_check": {
         "checkpoint": "post_merge_file_presence_check",
         "result": "passed",
