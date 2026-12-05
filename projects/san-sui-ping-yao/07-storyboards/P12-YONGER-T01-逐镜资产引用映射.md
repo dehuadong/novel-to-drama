@@ -1,6 +1,6 @@
 # P12-T01《狐女永儿》逐镜资产引用映射 v0.1
 
-<!-- N2D-PHASE: N2D-P12 | artifact: 07-storyboards/P12-YONGER-T01-逐镜资产引用映射.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P12 | artifact: 07-storyboards/P12-YONGER-T01-逐镜资产引用映射.md | status: completed -->
 
 ## 1. 用途与输入边界
 
