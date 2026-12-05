@@ -25,7 +25,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")
         previs = self.read(".agents/skills/shot-prompt-design/references/storyboard-previsualization.md")
         guide = self.read(".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md")
-        self.assertIn("按需全能参考", skill)
+        self.assertIn("指定生成模式", skill)
         for mode in ("文生视频", "全能参考", "首帧/首尾帧", "视频编辑", "视频延长"):
             self.assertIn(mode, guide)
         for modality in ("图片参考", "视频参考", "音频参考", "白模参考", "故事板参考"):
@@ -59,7 +59,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
     def test_project_brief_records_seedance_profile(self):
         brief = self.read("projects/san-sui-ping-yao/00-project/project-brief.md")
         self.assertIn("Seedance 2.5", brief)
-        self.assertIn("按需全能参考", brief)
+        self.assertIn("指定使用全能参考（R2V）模式", brief)
         self.assertIn("首帧/首尾帧", brief)
 
 
