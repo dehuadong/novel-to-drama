@@ -2562,6 +2562,42 @@
         }
       ],
       "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P10-T05-FULL-REVIEW",
+      "artifact_type": "visual_asset_prompt_review",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/P10-T05-资产提示词全量审查.md",
+      "version": "0.1",
+      "status": "ready_for_review",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-COMPLETE",
+          "version": "0.29"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
+          "version": "0.7"
+        },
+        {
+          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
     }
   ],
   "updated_at": "2026-12-05"
