@@ -2600,10 +2600,10 @@
       "updated_at": "2026-12-05"
     },
     {
-      "artifact_id": "A-P11-YONGER-T01-BEATMAP",
+      "artifact_id": "A-P11-YONGER-T01-25-28",
       "artifact_type": "short_series_storyboard_beat_map",
       "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T01-60集分镜节拍图.md",
+      "path": "07-storyboards/P11-YONGER-T01-25-28-节拍映射.md",
       "version": "0.1",
       "status": "completed",
       "source_refs": [],
@@ -2657,7 +2657,7 @@
           "version": "0.1"
         },
         {
-          "artifact_id": "A-P11-YONGER-T01-BEATMAP",
+          "artifact_id": "A-P11-YONGER-T01-25-28",
           "version": "0.1"
         }
       ],
