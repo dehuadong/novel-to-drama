@@ -338,14 +338,14 @@
         "yonger": {
           "episodes_total": 60,
           "episodes_mapped": 60,
-          "storyboarded": 3,
+          "storyboarded": 9,
           "aspect_ratio": "9:16",
           "budget": "每集约95—115秒，按P9定稿"
         },
         "beizhou": {
           "scenes_total": 75,
           "scenes_mapped": 75,
-          "storyboarded": 6,
+          "storyboarded": 14,
           "aspect_ratio": "16:9",
           "runtime_budget_minutes": 120
         }
@@ -355,13 +355,14 @@
         "A-P11-T01B-BEIZHOU-BEATMAP",
         "A-P11-T01-REVIEW",
         "A-P11-T02A-YONGER-01-03",
-        "A-P11-T02B-BEIZHOU-01-06"
+        "A-P11-T02B-BEIZHOU-01-06",
+        "A-P11-T03A-INITIAL-BLOCKING"
       ],
       "completed_tasks": [
         "N2D-P11-T01"
       ],
       "current_task": "N2D-P11-T02",
-      "review_conclusion": "T01已完成；T02逐镜设计已启动，当前覆盖短剧3集、电影6场，剩余内容继续分批设计。"
+      "review_conclusion": "T01完成；T02逐镜设计覆盖短剧9集、电影14场，逐场时长与P9预算相符；T03首批关键场景空间调度已建立。T02/T03继续分批推进。"
     },
     "P12": {
       "status": "pending",
