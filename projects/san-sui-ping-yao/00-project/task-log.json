@@ -602,21 +602,22 @@
       "task_anchor": "N2D-P11-T02",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P11-T02A-YONGER-01-15",
-        "artifact:A-P11-T02B-BEIZHOU-01-25"
+        "artifact:A-P11-T02A-YONGER-01-18",
+        "artifact:A-P11-T02B-BEIZHOU-01-30"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "已完成短剧第01—15集（45个分场）及电影第01—25场逐镜文字分镜；镜头时长逐场核对与P9预算一致，剩余45集与50场继续分批展开。"
+      "latest_progress": "已完成短剧第01—18集（约54个剧本场次）及电影第01—30场逐镜文字分镜；镜头时长逐场核对与P9预算一致，剩余42集与45场继续分批展开。"
     },
     {
       "task_anchor": "N2D-P11-T03",
       "status": "in_progress",
       "evidence": [
         "artifact:A-P11-T03A-INITIAL-BLOCKING",
-        "artifact:A-P11-T03B-SUPPLEMENTAL-ASSETS"
+        "artifact:A-P11-T03B-SUPPLEMENTAL-ASSETS",
+        "artifact:A-P11-T03C-BATTLE-ESTATE-BLOCKING"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "已完成首批关键场景空间调度，并新增9项P11专用补充视觉提示词：婴幼儿/七岁永儿、博平茅庵、三生池、土地堂、天台金松、圣姑现身、画灰涌动、火灾后器物消失；不修改已验收P10。"
+      "latest_progress": "已完成首批场景站位调度，补充11项专用视觉提示词，并完成雪巷、钱米显现、贝州战场、黄沙幻术、夜袭营地和关家庄迎亲等复杂空间调度。"
     },
     {
       "task_anchor": "N2D-P11-T04",
