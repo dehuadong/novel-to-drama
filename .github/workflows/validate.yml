@@ -1,9 +1,25 @@
-name: Validate Novel to Drama skills and project tooling
+name: Validate Novel to Drama skill package and development tooling
 
+# CI is exclusively for skill-package and developer-tool changes.
+# Creative phase work under projects/** is reviewed in the project workflow,
+# not by GitHub Actions. Project validators remain available for deliberate
+# local/manual checks when useful; they are not run as CI jobs.
 on:
   push:
     branches: ["**"]
+    paths:
+      - ".agents/skills/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/**"
+      - "README.md"
   pull_request:
+    paths:
+      - ".agents/skills/**"
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/**"
+      - "README.md"
 
 jobs:
   validate:
@@ -13,33 +29,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run validator unit tests
+      - name: Run developer-tool and skill contract tests
         run: python -m unittest discover -s tests -v
       - name: Validate skill package structure
         run: python scripts/validate_skills.py --repo . --report-dir "$RUNNER_TEMP/n2d-skill-report"
-      - name: Validate San Sui Ping Yao project state and artifacts
-        if: hashFiles('projects/san-sui-ping-yao/00-project/project-manifest.json') != ''
-        run: |
-          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P0 --checkpoint delivery
-          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P0 --checkpoint delivery
-          # P1 is accepted and frozen: validate its complete record.
-          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P1 --checkpoint delivery
-          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P1 --checkpoint delivery
-          # P2 entry was checked when the phase was in_progress; keep delivery checks active once it is ready_for_review.
-          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P2 --checkpoint delivery
-          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P2 --checkpoint delivery
-          # P3 is accepted: keep its phase and artifact records under continuous validation.
-          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P3 --checkpoint delivery
-          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P3 --checkpoint delivery
-          # P4 dossiers are ready_for_review: validate dossier structure, links, sources and task evidence.
-          python scripts/validate_project.py --project projects/san-sui-ping-yao --phase P4 --checkpoint delivery
-          python scripts/validate_artifacts.py --project projects/san-sui-ping-yao --phase P4 --checkpoint delivery
-
-
-      - name: Upload project validation reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: n2d-project-validation-reports
-          path: projects/san-sui-ping-yao/.n2d/reports
-          if-no-files-found: ignore
