@@ -585,7 +585,7 @@
         "artifact:A-P10-T05-FULL-REVIEW"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "已人工对照两份P9定稿及T01-T04资产提示词，163个资产ID全覆盖；核对人物身份、跨剧连续性、道具交接、法术实体/幻象边界、画幅与制作边界。P10整体待用户验收。"
+      "latest_progress": "已人工对照两份P9定稿及T01-T04资产提示词，163个资产ID全覆盖；核对人物身份、跨剧连续性、道具交接、法术实体/幻象边界、画幅与制作边界。P10已由用户验收通过并合并。"
     },
     {
       "task_anchor": "N2D-P11-T01",
@@ -682,7 +682,34 @@
       "status": "pending",
       "evidence": [],
       "updated_at": "2026-12-05"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-T01-25-28",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-YONGER-T01-25-28"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "第25—28集12个剧本场景节拍映射完成，作为本批逐镜分镜的直接结构依据。"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-T02",
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P11-YONGER-T02-25-28"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "第25—28集共12场、80镜完成逐镜分镜；各场时长与P9预算一致。后续按每批3—5集继续。"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-T03-25-28",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-YONGER-T03-25-28"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "为第25—28集补充6项人物/年龄提示词及3项道具/特效提示词；所有引用均已解析到P10资产或本批补充资产。"
     }
   ],
-  "updated_at": "2026-12-04"
+  "updated_at": "2026-12-05"
 }
