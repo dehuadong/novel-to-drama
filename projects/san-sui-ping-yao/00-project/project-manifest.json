@@ -332,45 +332,53 @@
         "A-P10-T03-CHARACTER-PROMPTS",
         "A-P10-T04-SCENE-PROP-VFX-PROMPTS"
       ],
-      "authorization": "用户验收通过P10并明确启动P11；随后明确要求《狐女永儿》《贝州风云》分开、分批执行。本分支仅推进《狐女永儿》工作线。",
-      "current_workstream": "yonger",
-      "current_task": "N2D-P11-YONGER-REVIEW-33-36",
+      "authorization": "用户确认《狐女永儿》与《贝州风云》分开、分批执行；公共基础、两条作品基础成果及永儿第25—36集批次已分别迁移并合并，后续保持独立分支、独立PR和独立批次。",
+      "current_workstream": "parallel",
+      "current_task": "N2D-P11-NEXT-BATCH-PLANNING",
       "workstreams": {
         "yonger": {
           "status": "in_progress",
           "aspect_ratio": "9:16",
           "episodes_total": 60,
-          "episodes_mapped": 12,
-          "episodes_storyboarded": 12,
+          "episodes_mapped": 60,
+          "episodes_storyboarded": 36,
           "completed_batches": [
+            "01-24",
             "25-28",
             "29-32",
             "33-36"
           ],
           "current_batch": "37-40",
-          "shot_count": 256,
-          "scene_count": 43
+          "shot_count": 626,
+          "scene_count": 126,
+          "execution_note": "独立短剧工作线；第01—24集分镜与第25—36集分批成果已合并，下一批从第37—40集继续。"
         },
         "beizhou": {
-          "status": "pending",
+          "status": "in_progress",
           "aspect_ratio": "16:9",
           "scenes_total": 75,
-          "scenes_mapped": 0,
-          "scenes_storyboarded": 0,
-          "execution_note": "独立工作线，后续另建分支和PR；不与本批混合。"
+          "scenes_mapped": 75,
+          "scenes_storyboarded": 40,
+          "completed_batches": [
+            "01-40"
+          ],
+          "current_batch": "41-50",
+          "shot_count": 298,
+          "scene_count": 40,
+          "execution_note": "独立电影工作线；第01—40场分镜基础成果已合并，下一批从第41—50场继续。"
         }
       },
       "progress": {
         "yonger": {
           "episodes_total": 60,
-          "episodes_mapped": 12,
-          "storyboarded": 12,
+          "episodes_mapped": 60,
+          "storyboarded": 36,
           "aspect_ratio": "9:16"
         },
         "beizhou": {
           "scenes_total": 75,
-          "scenes_mapped": 0,
-          "storyboarded": 0,
+          "scenes_mapped": 75,
+          "storyboarded": 40,
           "aspect_ratio": "16:9"
         }
       },
@@ -383,7 +391,14 @@
         "N2D-P11-YONGER-T03-29-32",
         "N2D-P11-YONGER-T01-33-36",
         "N2D-P11-YONGER-T02-33-36",
-        "N2D-P11-YONGER-T03-33-36"
+        "N2D-P11-YONGER-T03-33-36",
+        "N2D-P11-SHARED-T01",
+        "N2D-P11-SHARED-T03-TEMPLATE",
+        "N2D-P11-SHARED-MIGRATION",
+        "N2D-P11-YONGER-T01-01-60",
+        "N2D-P11-YONGER-T02-01-24",
+        "N2D-P11-BEIZHOU-T01-01-75",
+        "N2D-P11-BEIZHOU-T02-01-40"
       ],
       "output_artifacts": [
         "A-P11-YONGER-T01-25-28",
@@ -394,9 +409,23 @@
         "A-P11-YONGER-T03-29-32",
         "A-P11-YONGER-T01-33-36",
         "A-P11-YONGER-T02-33-36",
-        "A-P11-YONGER-T03-33-36"
+        "A-P11-YONGER-T03-33-36",
+        "A-P11-SHARED-T01-FULL-BEAT-REVIEW",
+        "A-P11-SHARED-T03-BLOCKING-TEMPLATE",
+        "A-P11-SHARED-T03B-SUPPLEMENTAL-ASSETS",
+        "A-P11-BRANCH-SPLIT-MIGRATION",
+        "A-P11-YONGER-T01-01-60",
+        "A-P11-YONGER-T02-01-24",
+        "A-P11-YONGER-T03A-01-06",
+        "A-P11-YONGER-T03C-16-18",
+        "A-P11-YONGER-T03D-19-21",
+        "A-P11-BEIZHOU-T01-01-75",
+        "A-P11-BEIZHOU-T02-01-40",
+        "A-P11-BEIZHOU-T03A-01-10",
+        "A-P11-BEIZHOU-T03C-16-20-26-30",
+        "A-P11-BEIZHOU-T03D-31-35"
       ],
-      "review_conclusion": "《狐女永儿》独立工作线：第25—36集12集完成节拍映射与逐镜分镜，累计43个子场景、256个镜头；各子场景时长与P9预算一致，27条具名对白逐条核对无遗漏，镜头资产ID全部解析。第33—36集复用C-BUJI、C-YUANLAO、G-WELL-STAFF、G-LOCAL-OFFICIALS及P10郑州空宅/井下异境资产；仅补充空手推车、饮水容器、旧铁锁与锁落特效。第36集末保留伏卧虎形悬念，不提前揭示第37集石虎。电影《贝州风云》保持pending，另行分支、另行分批。"
+      "review_conclusion": "P11已形成公共制作基础、《狐女永儿》短剧、《贝州风云》电影三层结构。公共基础PR #32、永儿基础PR #33、贝州基础PR #34及永儿第25—36集批次PR #29—31均已合并。永儿目前完成60集节拍映射、前36集逐镜分镜；贝州完成75场节拍映射、前40场逐镜分镜。两条工作线仍在推进，未宣称P11整体完成；场景调度与后续逐镜批次继续补齐。"
     },
     "P12": {
       "status": "pending",
