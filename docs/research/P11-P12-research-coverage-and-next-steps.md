@@ -1,0 +1,23 @@
+# P11/P12 研究覆盖复核与续接计划
+
+以 PR #72 两份研究正文为已有成果，不重复研究，不进入正式技能整改，直至补全以下缺口。
+
+## 原计划31份资源复核
+按逐项复核口径：完整17、部分4、遗漏8、迁移2。此为当前记录口径，后续以正文核读证据更新，不把入口定位算完成。
+- P11遗漏：emotion-anchor-table.md、forbidden-zone-whitelist.md、vfx-rendering-mandate.md；部分：short-drama-camera-system.md、shot-economy-and-acting.md。
+- P12遗漏：prompt-feeding-checklist.md、style-prefix-blocks.md、director-to-prompt-protocol.md、continuity-ledger.md、quality-gate-review.md；部分：feed-mode-and-gates.md、segment-splicing.md。segment-linkage.md、segment-continuity-strategy.md 已迁移，不重复研究。
+- 已有动作、空间、故事板、接线、剪辑声音成果继续继承。
+
+## 新增导演风格专项（不得遗漏）
+参考库 short-drama-director/references/style-bible/：director-style-catalog-74.md（完整74组目录待逐组核读）、director-param-library.md（14组完整11槽参数，余60组扩展模板）、director-to-prompt-protocol.md、style-prefix-blocks.md（14组成品块）、style-lock-protocol.md、style-bible-spec.md；另研究总控 scripts/style-lock-ladder.py。已初查参数库、协议、成品块、交付规范，尚未完整核读。14组编号01/06/07/09/10/12/33/39/52/64/65/66/71/72。不能将74目录误称74成品。研究完整目录、14组参数和成品、余60组扩展机制、11槽转译、推荐选型、题材承载、冲突验收、P10接口及共享资源锚点。独立研究文档拟为 director-style-library-research.md；不擅自承诺60组均已参数化或已测试。
+
+## 执行顺序
+1. 导演决策与摄影补全（四份）。
+2. 完整74组导演风格专项（上述七项资源）。
+3. VFX特效表现。
+4. 投喂与连续性补全（checklist、ledger、两份剩余正文）。
+5. quality-gate-review 与成果整理：合并P11重复第10节、P12重复第7节，统一版本及过时待办，汇总完整模板和覆盖矩阵；核实各条研究证据。
+6. 对照现有技能，设计模块锚点、调用关系及整改范围，形成v1.0研究和实施交接；验收合并研究PR后再独立技能整改。
+
+## 已确认边界
+P10 main 已支持四格16:9与八格3:2，用户选择、互斥使用；撤销重复整改建议，不重制资产。继承P10风格、白模和参考职责。Seedance 2.5 全能参考、无首尾帧强制依赖；仅提示词交付。古装仿古对白按场景和用户文风允许，不默认强制或禁止。正式技能不写第三方库名称，不移植审批门禁、固定镜头/动作配额或未经核验平台限制。研究不修改正式技能和作品，不恢复批量创作。每批先落盘再继续。当前新增计划不是已完成正文研究。
