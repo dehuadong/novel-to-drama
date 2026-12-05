@@ -2694,10 +2694,10 @@
       "updated_at": "2026-12-05"
     },
     {
-      "artifact_id": "A-P11-T02A-YONGER-01-09",
+      "artifact_id": "A-P11-T02A-YONGER-01-15",
       "artifact_type": "shot_by_shot_storyboard",
       "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-T02A-狐女永儿01-09集逐镜分镜.md",
+      "path": "07-storyboards/P11-T02A-狐女永儿01-15集逐镜分镜.md",
       "version": "0.1",
       "status": "in_progress",
       "source_refs": [],
@@ -2730,10 +2730,10 @@
       "updated_at": "2026-12-05"
     },
     {
-      "artifact_id": "A-P11-T02B-BEIZHOU-01-14",
+      "artifact_id": "A-P11-T02B-BEIZHOU-01-25",
       "artifact_type": "shot_by_shot_storyboard",
       "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-T02B-贝州风云01-14场逐镜分镜.md",
+      "path": "07-storyboards/P11-T02B-贝州风云01-25场逐镜分镜.md",
       "version": "0.1",
       "status": "in_progress",
       "source_refs": [],
@@ -2783,11 +2783,11 @@
           "version": "0.1"
         },
         {
-          "artifact_id": "A-P11-T02A-YONGER-01-09",
+          "artifact_id": "A-P11-T02A-YONGER-01-15",
           "version": "0.1"
         },
         {
-          "artifact_id": "A-P11-T02B-BEIZHOU-01-14",
+          "artifact_id": "A-P11-T02B-BEIZHOU-01-25",
           "version": "0.1"
         },
         {
