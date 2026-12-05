@@ -1,16 +1,25 @@
 ---
 name: visual-asset-prompt-design
-description: 视觉资产提示词设计。仅用于已定稿剧本的AI影视制作文本提示词开发。
+description: 为已定稿剧本设计可直接用于图像生成的真人写实视觉资产提示词及参考素材规格。
 ---
 
-# 视觉资产提示词设计
+# 视觉资产与图像生成提示词设计
 
 <!-- N2D-ENTRY-P10 | skill: visual-asset-prompt-design | phase: N2D-P10 -->
 
-- N2D-P10-T01 读取已验收剧本及人物设定、规格，逐集/场盘点角色及年龄身份状态、地点、服装妆容、道具与特效，标明剧本定位。
-- N2D-P10-T02 设计整体视觉风格基准（时代依据、写实基线、色彩、光影、材质、摄影观感及负向约束）；详见 `references/visual-style-and-character-assets.md`。明确设计选择与剧本事实的区别。
-- N2D-P10-T03 编写角色资产：稳定身份、年龄/时期、造型和情境状态变体；必要时提供多视图提示词，并标明该资产未来可作为Seedance 2.5主体/外观参考的用途与限制。详见 `references/visual-style-and-character-assets.md`。
-- N2D-P10-T04 编写场景空间基准、道具及特效资产，明确固定结构、位置、材质、持有状态、特效过程及剧本限制；标明适合作为图片风格/场景/道具参考或视频动态参考的资产类型，但不要求实际制作素材。详见 `references/scene-prop-vfx-assets.md`。
-- N2D-P10-T05 核对覆盖、资产引用、变体和一致性，交付实际提示词库而非名单；用户验收后进入P11。
+P10交付的是可直接复制到图像生成模型的完整提示词，不是资产名单、剧情说明或仅供内部识别的状态标签。只编写文本，不实际生成图片。
 
-创作时遵守 `references/visual-style-and-character-assets.md` 与 `references/scene-prop-vfx-assets.md`。资产库提供可选的Seedance 2.5参考素材规划，不代表必须生成图片或视频。仅登记核心交付及依赖；原位更新，历史由Git保存。禁止实际生成图像、视频、音频或声称成片验证；发现剧本问题须提交用户裁定。
+- N2D-P10-T01 依据已验收剧本盘点角色、造型、场景、道具和特效；将剧情身份事实与可见视觉事实分开。
+- N2D-P10-T02 为每部作品建立视觉风格基准，写明真人写实基线、时代与地域依据、色彩、光线、材质、摄影观感和负向约束。
+- N2D-P10-T03 为角色建立稳定视觉身份，并为每个确需单独生成的年龄、服装或特殊形态分别编写完整提示词；按需要提供单张肖像、四视图/多视图角色设定板等图像方案。
+- N2D-P10-T04 为核心场景编写无人环境母版提示词；按空间复杂度提供场景多视图宫格、空间白模参考的提示词方案。道具按复杂度提供单体图或多视图宫格；人物站位和剧情调度另归P11/P12。
+- N2D-P10-T05 按 `references/image-prompt-delivery.md` 和 `references/asset-sheets-and-isometric-blocking.md` 检查每条提示词能否独立复制执行；按另外两份参考文件审查人物、场景和风格。用户验收后进入P11。
+
+必须遵守：
+- `references/asset-image-layout-and-purity.md`（最高优先级：固定资产图版式、背景与纯净纪律）
+- `references/visual-style-and-character-assets.md`
+- `references/scene-prop-vfx-assets.md`
+- `references/image-prompt-delivery.md`
+- `references/asset-sheets-and-isometric-blocking.md`
+
+提示词正文只写模型需要看见和生成的内容。人物关系、前世今生、剧情因果、资产ID、镜头编号、制作说明等内部信息放在提示词块之外。每条提示词只对应一个明确图像交付目标；状态变体必须各自完整。场景母版默认无人。宫格图是按资产类型选择的正式交付形式，不得遗漏其设计选项，也不得无差别强制所有资产使用同一种宫格。禁止实际生成图像、视频、音频或声称已经验证生成效果；发现剧本问题须提交用户裁定。
