@@ -36,3 +36,6 @@ P10 main 已支持四格16:9与八格3:2，用户选择、互斥使用；撤销�
 
 ## v0.7 风格专项研究收尾
 新增 style-cards/style-translation-tests-and-handoff.md（60a7e7d及初态修正），六类代表性人工文本案例及交接。回读修正茶盏初态重复、动作输入与输出不一致。研究设计覆盖完成，未执行自动推荐、媒体生成或正式技能实施；14源卡统一迁移、60候选按需成品转译、名称待核及实现测试保留实施任务。下一轮回原计划 vfx-rendering-mandate.md，之后投喂检查、连续性台账、两份部分正文及质量门。不得重复扩展风格研究。
+
+## VFX专项续接
+0785caf 已完整核读 vfx-rendering-mandate.md，P11研究补入概念/结构/渲染三层、五手法媒介适用、可选分层、色彩可辨、冲击帧限制、P10/P11/P12接口及三媒介文本对照。原31资源现完整24、部分2、遗漏3、迁移2；P11原16项覆盖完成（尚待整合验收）。下一轮 prompt-feeding-checklist.md，随后 continuity-ledger.md、feed-mode-and-gates.md及segment-splicing.md剩余正文、quality-gate-review.md。未改正式技能或作品，未生成媒体。
