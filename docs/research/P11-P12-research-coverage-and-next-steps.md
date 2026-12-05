@@ -3,8 +3,8 @@
 以 PR #72 两份研究正文为已有成果，不重复研究，不进入正式技能整改，直至补全以下缺口。
 
 ## 原计划31份资源复核
-按逐项复核口径：完整17、部分4、遗漏8、迁移2。此为当前记录口径，后续以正文核读证据更新，不把入口定位算完成。
-- P11遗漏：emotion-anchor-table.md、forbidden-zone-whitelist.md、vfx-rendering-mandate.md；部分：short-drama-camera-system.md、shot-economy-and-acting.md。
+按逐项复核口径：完整21、部分2、遗漏6、迁移2。此为当前记录口径，后续以正文核读证据更新，不把入口定位算完成。
+- P11遗漏：vfx-rendering-mandate.md；第一批四份导演摄影资源已补全，详见P11研究正文专项补全。
 - P12遗漏：prompt-feeding-checklist.md、style-prefix-blocks.md、director-to-prompt-protocol.md、continuity-ledger.md、quality-gate-review.md；部分：feed-mode-and-gates.md、segment-splicing.md。segment-linkage.md、segment-continuity-strategy.md 已迁移，不重复研究。
 - 已有动作、空间、故事板、接线、剪辑声音成果继续继承。
 
@@ -12,8 +12,8 @@
 参考库 short-drama-director/references/style-bible/：director-style-catalog-74.md（完整74组目录待逐组核读）、director-param-library.md（14组完整11槽参数，余60组扩展模板）、director-to-prompt-protocol.md、style-prefix-blocks.md（14组成品块）、style-lock-protocol.md、style-bible-spec.md；另研究总控 scripts/style-lock-ladder.py。已初查参数库、协议、成品块、交付规范，尚未完整核读。14组编号01/06/07/09/10/12/33/39/52/64/65/66/71/72。不能将74目录误称74成品。研究完整目录、14组参数和成品、余60组扩展机制、11槽转译、推荐选型、题材承载、冲突验收、P10接口及共享资源锚点。独立研究文档拟为 director-style-library-research.md；不擅自承诺60组均已参数化或已测试。
 
 ## 执行顺序
-1. 导演决策与摄影补全（四份）。
-2. 完整74组导演风格专项（上述七项资源）。
+1. 导演决策与摄影补全（四份）：完成，提交459625fda3cae7edb676a4c4fc5767c77999d0c5。
+2. 完整74组导演风格专项（上述七项资源）：下一批。
 3. VFX特效表现。
 4. 投喂与连续性补全（checklist、ledger、两份剩余正文）。
 5. quality-gate-review 与成果整理：合并P11重复第10节、P12重复第7节，统一版本及过时待办，汇总完整模板和覆盖矩阵；核实各条研究证据。
