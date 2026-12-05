@@ -602,11 +602,11 @@
       "task_anchor": "N2D-P11-T02",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P11-T02A-YONGER-01-18",
-        "artifact:A-P11-T02B-BEIZHOU-01-30"
+        "artifact:A-P11-T02A-YONGER-01-21",
+        "artifact:A-P11-T02B-BEIZHOU-01-35"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "已完成短剧第01—18集（约54个剧本场次）及电影第01—30场逐镜文字分镜；镜头时长逐场核对与P9预算一致，剩余42集与45场继续分批展开。"
+      "latest_progress": "已完成短剧第01—21集（63个剧本分场）及电影第01—35场逐镜文字分镜；所有已覆盖场次镜头时长逐场核对与P9预算一致，剩余39集与40场继续分批展开。"
     },
     {
       "task_anchor": "N2D-P11-T03",
@@ -614,10 +614,11 @@
       "evidence": [
         "artifact:A-P11-T03A-INITIAL-BLOCKING",
         "artifact:A-P11-T03B-SUPPLEMENTAL-ASSETS",
-        "artifact:A-P11-T03C-BATTLE-ESTATE-BLOCKING"
+        "artifact:A-P11-T03C-BATTLE-ESTATE-BLOCKING",
+        "artifact:A-P11-T03D-PALACE-NIGHT-HOUSEHOLD"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "已完成首批场景站位调度，补充11项专用视觉提示词，并完成雪巷、钱米显现、贝州战场、黄沙幻术、夜袭营地和关家庄迎亲等复杂空间调度。"
+      "latest_progress": "已建立首批关键场景空间调度；P11专用补充视觉提示词增至19项，覆盖年龄、场景、道具和特效；完成雪巷、钱米显现、战场、关家庄、宫廷、夜行替身与浮图训练等复杂空间调度。"
     },
     {
       "task_anchor": "N2D-P11-T04",
