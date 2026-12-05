@@ -553,9 +553,12 @@
     },
     {
       "task_anchor": "N2D-P10-T02",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P10-T02-VISUAL-STYLE-BASELINE"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "已建立共享真人写实基线及北宋人间、武后幽宫、天庭/白云洞、日常、宫廷、军政、战场、法术的色彩/光影/材质规则；区分短剧9:16与电影16:9呈现侧重。"
     },
     {
       "task_anchor": "N2D-P10-T03",
