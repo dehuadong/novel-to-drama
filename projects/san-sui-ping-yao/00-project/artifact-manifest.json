@@ -2530,6 +2530,38 @@
         }
       ],
       "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
+      "artifact_type": "scene_prop_vfx_prompt_library",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/P10-T04-场景道具特效提示词库.md",
+      "version": "0.1",
+      "status": "ready_for_review",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-COMPLETE",
+          "version": "0.29"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
+          "version": "0.7"
+        },
+        {
+          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
     }
   ],
   "updated_at": "2026-12-05"
