@@ -21,16 +21,28 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
             self.assertIn(ref, skill)
             self.assertTrue((ROOT / ".agents/skills/storyboard-development/references" / ref).is_file())
 
-    def test_p12_previs_is_not_video_start_or_end_frame_input(self):
+    def test_p12_seedance_omni_reference_modes_and_asset_roles(self):
         skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")
         previs = self.read(".agents/skills/shot-prompt-design/references/storyboard-previsualization.md")
-        video = self.read(".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md")
-        self.assertIn("Seedance 2.5", skill)
-        self.assertIn("不使用首帧/尾帧图片", skill)
-        self.assertIn("不是Seedance 2.5视频生成的首帧/尾帧输入", previs)
-        self.assertIn("不使用首帧图片或尾帧图片", video)
-        self.assertIn("连续动作", video)
-        self.assertNotIn("参考首帧/尾帧图", skill)
+        guide = self.read(".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md")
+        self.assertIn("按需全能参考", skill)
+        for mode in ("文生视频", "全能参考", "首帧/首尾帧", "视频编辑", "视频延长"):
+            self.assertIn(mode, guide)
+        for modality in ("图片参考", "视频参考", "音频参考", "白模参考", "故事板参考"):
+            self.assertIn(modality, guide)
+        for field in ("继承范围", "排除项", "@图片1", "@视频1", "@音频1"):
+            self.assertIn(field, guide)
+        self.assertIn("不是天然的首帧/尾帧输入", previs)
+        self.assertIn("全能参考", previs)
+        self.assertIn("30张图片、10段视频和10段音频", guide)
+        self.assertIn("不要求在本阶段实际生成", guide)
+
+    def test_p12_does_not_force_text_only_or_ban_supported_frame_modes(self):
+        skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")
+        guide = self.read(".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md")
+        self.assertNotIn("纯文字提示词，不使用首尾帧图片", skill)
+        self.assertNotIn("不使用首帧图片或尾帧图片作为视频生成输入", guide)
+        self.assertIn("只有用户或导演设计确实要求严格控制起止画面时", guide)
 
     def test_p13_audio_reference_is_wired(self):
         skill = self.read(".agents/skills/audio-editing-design/SKILL.md")
@@ -47,7 +59,8 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
     def test_project_brief_records_seedance_profile(self):
         brief = self.read("projects/san-sui-ping-yao/00-project/project-brief.md")
         self.assertIn("Seedance 2.5", brief)
-        self.assertIn("不使用首帧/尾帧图片", brief)
+        self.assertIn("按需全能参考", brief)
+        self.assertIn("首帧/首尾帧", brief)
 
 
 if __name__ == "__main__":
