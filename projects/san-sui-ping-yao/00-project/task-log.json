@@ -606,13 +606,16 @@
         "artifact:A-P11-T02B-BEIZHOU-01-06"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "已完成短剧第01—03集、电影第01—06场逐镜文字分镜试批，包含景别、机位、构图、运镜、表演、对白、资产ID、轴线和估算时长；其余剧集/场次继续分批展开。"
+      "latest_progress": "已扩展完成短剧第01—09集（27个剧本场次）及电影第01—14场（14场）的逐镜文字分镜；各场镜头时长已逐场核对与P9预算一致，后续继续覆盖余下33?集与61场。"
     },
     {
       "task_anchor": "N2D-P11-T03",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "in_progress",
+      "evidence": [
+        "artifact:A-P11-T03A-INITIAL-BLOCKING"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "已完成山道分离、淑景园书房、雷府新房、画像召魂、贝州泥烛摊、庄院厅堂/厅前、三生池与婚礼等首批关键场景站位、路径、轴线和道具连续性说明。"
     },
     {
       "task_anchor": "N2D-P11-T04",
