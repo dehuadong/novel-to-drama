@@ -2697,7 +2697,7 @@
       "artifact_id": "A-P11-T02A-YONGER-01-03",
       "artifact_type": "shot_by_shot_storyboard",
       "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-T02A-狐女永儿01-03集逐镜分镜.md",
+      "path": "07-storyboards/P11-T02A-狐女永儿01-09集逐镜分镜.md",
       "version": "0.1",
       "status": "in_progress",
       "source_refs": [],
@@ -2733,7 +2733,7 @@
       "artifact_id": "A-P11-T02B-BEIZHOU-01-06",
       "artifact_type": "shot_by_shot_storyboard",
       "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-T02B-贝州风云01-06场逐镜分镜.md",
+      "path": "07-storyboards/P11-T02B-贝州风云01-14场逐镜分镜.md",
       "version": "0.1",
       "status": "in_progress",
       "source_refs": [],
@@ -2760,6 +2760,42 @@
         },
         {
           "artifact_id": "A-P11-T01B-BEIZHOU-BEATMAP",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-T03A-INITIAL-BLOCKING",
+      "artifact_type": "scene_blocking_and_spatial_design",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-T03A-首批关键场景调度说明.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P11-T01A-YONGER-BEATMAP",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-T01B-BEIZHOU-BEATMAP",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-T02A-YONGER-01-03",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-T02B-BEIZHOU-01-06",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
           "version": "0.1"
         }
       ],
