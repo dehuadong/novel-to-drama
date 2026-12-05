@@ -571,9 +571,12 @@
     },
     {
       "task_anchor": "N2D-P10-T04",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P10-T04-SCENE-PROP-VFX-PROMPTS"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "已将高复用场景、关键道具、法术/幻术/异象及环境反馈转化为可复用提示词；明确道具状态连续、实体变化与幻象区别、场景空间基准不替代P11调度。"
     },
     {
       "task_anchor": "N2D-P10-T05",
