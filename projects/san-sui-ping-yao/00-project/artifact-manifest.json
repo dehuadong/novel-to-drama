@@ -3262,6 +3262,198 @@
       ],
       "updated_at": "2026-12-05",
       "acceptance_pr": 48
+    },
+    {
+      "artifact_id": "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
+      "artifact_type": "shot_asset_reference_mapping",
+      "phase_anchor": "N2D-P12",
+      "path": "07-storyboards/P12-YONGER-T01-逐镜资产引用映射.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-YONGER-T02-01-24",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "review_status": "merged",
+      "pull_request": 50
+    },
+    {
+      "artifact_id": "A-P12-BEIZHOU-T01-SHOT-ASSET-MAPPING",
+      "artifact_type": "shot_asset_reference_mapping",
+      "phase_anchor": "N2D-P12",
+      "path": "07-storyboards/P12-BEIZHOU-T01-逐镜资产引用映射.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-BEIZHOU-T02-01-40",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "review_status": "merged",
+      "pull_request": 51
+    },
+    {
+      "artifact_id": "A-P12-YONGER-T02-STORYBOARD-PREVISUALIZATION",
+      "artifact_type": "storyboard_previsualization_prompt",
+      "phase_anchor": "N2D-P12",
+      "path": "07-storyboards/P12-YONGER-T02-故事板预演提示词.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-YONGER-T04-CONTINUITY-REVIEW",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "review_status": "merged",
+      "pull_request": 52
+    },
+    {
+      "artifact_id": "A-P12-BEIZHOU-T02-STORYBOARD-PREVISUALIZATION",
+      "artifact_type": "storyboard_previsualization_prompt",
+      "phase_anchor": "N2D-P12",
+      "path": "07-storyboards/P12-BEIZHOU-T02-故事板预演提示词.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P12-BEIZHOU-T01-SHOT-ASSET-MAPPING",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "review_status": "merged",
+      "pull_request": 53
+    },
+    {
+      "artifact_id": "A-P12-YONGER-T03-01-02",
+      "artifact_type": "seedance_25_r2v_shot_prompt_batch",
+      "phase_anchor": "N2D-P12",
+      "path": "07-storyboards/P12-YONGER-T03-01-02集-逐镜Seedance提示词.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P12-YONGER-T02-STORYBOARD-PREVISUALIZATION",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-YONGER-T02-01-24",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "review_status": "merged",
+      "pull_request": 54
+    },
+    {
+      "artifact_id": "A-P12-BEIZHOU-T03-04-06",
+      "artifact_type": "seedance_25_r2v_shot_prompt_batch",
+      "phase_anchor": "N2D-P12",
+      "path": "07-storyboards/P12-BEIZHOU-T03-04-06场-逐镜Seedance提示词.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P12-BEIZHOU-T01-SHOT-ASSET-MAPPING",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P12-BEIZHOU-T02-STORYBOARD-PREVISUALIZATION",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-BEIZHOU-T02-01-40",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "review_status": "merged",
+      "pull_request": 55
+    },
+    {
+      "artifact_id": "A-P12-YONGER-T03-03-04",
+      "artifact_type": "seedance_25_r2v_shot_prompt_batch",
+      "phase_anchor": "N2D-P12",
+      "path": "07-storyboards/P12-YONGER-T03-03-04集-逐镜Seedance提示词.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P12-YONGER-T03-01-02",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-YONGER-T02-01-24",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "review_status": "merged",
+      "pull_request": 56
+    },
+    {
+      "artifact_id": "A-P12-BEIZHOU-T03-07-09",
+      "artifact_type": "seedance_25_r2v_shot_prompt_batch",
+      "phase_anchor": "N2D-P12",
+      "path": "07-storyboards/P12-BEIZHOU-T03-07-09场-逐镜Seedance提示词.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P12-BEIZHOU-T03-04-06",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P12-BEIZHOU-T01-SHOT-ASSET-MAPPING",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-BEIZHOU-T02-01-40",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "review_status": "merged",
+      "pull_request": 57
     }
   ],
   "updated_at": "2026-12-05"
