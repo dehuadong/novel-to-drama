@@ -290,8 +290,8 @@
       "review_conclusion": "用户确认验收通过；短剧v0.29及电影v0.7正式定稿，实际朗读、配音计时及镜头级制作转AI制作。"
     },
     "P10": {
-      "status": "ready_for_review",
-      "content_review_status": "in_review",
+      "status": "accepted",
+      "content_review_status": "accepted",
       "specialist_skill": "visual-asset-prompt-design",
       "entry_anchor": "N2D-ENTRY-P10",
       "started_at": "2026-12-05",
@@ -314,14 +314,43 @@
         "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
         "A-P10-T05-FULL-REVIEW"
       ],
-      "review_conclusion": "P10-T01至T05均已完成；人工内容审查通过，等待用户验收。未运行CI或项目自动核验脚本；不以自动核验作为创作阶段门禁。"
+      "review_conclusion": "用户于2026-12-05明确验收通过P10五项交付，PR #28 已 squash 合并至 main（70e72616a26eb989492f99e4443f26367be58530）。",
+      "reviewer": "user",
+      "accepted_at": "2026-12-05"
     },
     "P11": {
-      "status": "pending",
+      "status": "in_progress",
       "auto_validation_status": "not_run",
-      "content_review_status": "not_started",
+      "content_review_status": "in_progress",
       "specialist_skill": "storyboard-development",
-      "entry_anchor": "N2D-ENTRY-P11"
+      "entry_anchor": "N2D-ENTRY-P11",
+      "started_at": "2026-12-05",
+      "input_artifacts": [
+        "A-P9-YONGER-COMPLETE",
+        "A-P9-BEIZHOU-COMPLETE",
+        "A-P10-T01-ASSET-INVENTORY",
+        "A-P10-T02-VISUAL-STYLE-BASELINE",
+        "A-P10-T03-CHARACTER-PROMPTS",
+        "A-P10-T04-SCENE-PROP-VFX-PROMPTS"
+      ],
+      "authorization": "用户验收通过P10并明确要求继续，正式启动P11文字分镜设计。",
+      "progress": {
+        "yonger": {
+          "episodes_total": 60,
+          "episodes_mapped": 0,
+          "storyboarded": 0,
+          "aspect_ratio": "9:16",
+          "budget": "每集约95—115秒，按P9定稿"
+        },
+        "beizhou": {
+          "scenes_total": 75,
+          "scenes_mapped": 0,
+          "storyboarded": 0,
+          "aspect_ratio": "16:9",
+          "runtime_budget_minutes": 120
+        }
+      },
+      "output_artifacts": []
     },
     "P12": {
       "status": "pending",
