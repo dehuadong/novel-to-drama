@@ -337,20 +337,29 @@
       "progress": {
         "yonger": {
           "episodes_total": 60,
-          "episodes_mapped": 0,
+          "episodes_mapped": 60,
           "storyboarded": 0,
           "aspect_ratio": "9:16",
           "budget": "每集约95—115秒，按P9定稿"
         },
         "beizhou": {
           "scenes_total": 75,
-          "scenes_mapped": 0,
+          "scenes_mapped": 75,
           "storyboarded": 0,
           "aspect_ratio": "16:9",
           "runtime_budget_minutes": 120
         }
       },
-      "output_artifacts": []
+      "output_artifacts": [
+        "A-P11-T01A-YONGER-BEATMAP",
+        "A-P11-T01B-BEIZHOU-BEATMAP",
+        "A-P11-T01-REVIEW"
+      ],
+      "completed_tasks": [
+        "N2D-P11-T01"
+      ],
+      "current_task": "N2D-P11-T02",
+      "review_conclusion": "T01完成：60集短剧与75场电影全部完成节拍映射；已标记七岁永儿与天台金松两个待补视觉资产。进入T02逐镜设计。"
     },
     "P12": {
       "status": "pending",
