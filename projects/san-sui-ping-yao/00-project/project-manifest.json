@@ -463,7 +463,7 @@
       }
     },
     "P12": {
-      "status": "in_progress",
+      "status": "paused_by_user",
       "auto_validation_status": "not_run",
       "content_review_status": "in_progress",
       "specialist_skill": "shot-prompt-design",
@@ -480,11 +480,11 @@
         "A-P11-YONGER-T02-01-24",
         "A-P11-BEIZHOU-T02-01-40"
       ],
-      "current_workstream": "yonger_only",
-      "current_task": "N2D-P12-T03：继续《狐女永儿》第13—14集逐镜Seedance提示词",
+      "current_workstream": "yonger_only_paused",
+      "current_task": "暂停。恢复后继续N2D-P12-T03《狐女永儿》第13—14集逐镜Seedance提示词",
       "workstreams": {
         "yonger": {
-          "status": "in_progress",
+          "status": "paused_by_user",
           "aspect_ratio": "9:16",
           "episodes_total": 60,
           "completed_batches": [
@@ -498,7 +498,7 @@
           "episodes_with_prompts": 12,
           "shot_count": 193,
           "next_batch": "13-14",
-          "execution_note": "当前唯一活动工作线。T01、T02已完成；T03第01—12集193镜提示词已合并（PR #54、#56、#58、#59、#60、#61），下一批第13—14集。"
+          "execution_note": "用户于2026-12-05要求先暂停。第01—12集193镜提示词全部已合并至main（PR #54、#56、#58、#59、#60、#61）；第13—14集尚未开始编写。恢复后从该批继续。"
         },
         "beizhou": {
           "status": "paused_by_user",
@@ -541,12 +541,12 @@
         "A-P12-YONGER-T03-09-10",
         "A-P12-YONGER-T03-11-12"
       ],
-      "review_conclusion": "截至2026-12-05，P12-T01、T02已完成；T03当前仅推进《狐女永儿》，第01—12集共193镜提示词已合并（PR #54、#56、#58、#59、#60、#61）。下一批第13—14集。《贝州风云》按用户决定暂停，已完成至第09场（57镜）的成果保留。PR #50—#61均已合并；PR #58—#61的交付文件已从main读取确认存在。未生成实际媒体，未运行CI或自动核验。",
+      "review_conclusion": "截至2026-12-05，P12-T01、T02已完成；T03《狐女永儿》第01—12集193镜提示词已合并（PR #54、#56、#58、#59、#60、#61）。用户要求暂停P12后续工作；恢复后从第13—14集继续。《贝州风云》此前按用户决定暂停，已完成至第09场（57镜）的成果保留。PR #50—#61全部合并，开放PR为0。未生成实际媒体，未运行CI或自动核验。",
       "last_merge_check": {
-        "checkpoint": "post_merge_file_presence_check",
+        "checkpoint": "pause_and_merge_status_check",
         "result": "passed",
         "checked_at": "2026-12-05",
-        "evidence": "PR #50—#61 all closed and merged; all twelve deliverable files fetched successfully from main."
+        "evidence": "PR #50—#61 all closed and merged; repository open PR count is zero; latest delivered batch 11-12 fetched from main."
       }
     },
     "P13": {
