@@ -3532,6 +3532,32 @@
       "updated_at": "2026-12-05",
       "review_status": "merged",
       "pull_request": 60
+    },
+    {
+      "artifact_id": "A-P12-YONGER-T03-11-12",
+      "artifact_type": "seedance_25_r2v_shot_prompt_batch",
+      "phase_anchor": "N2D-P12",
+      "path": "07-storyboards/P12-YONGER-T03-11-12集-逐镜Seedance提示词.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P12-YONGER-T03-09-10",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-YONGER-T02-01-24",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "review_status": "merged",
+      "pull_request": 61
     }
   ],
   "updated_at": "2026-12-05"
