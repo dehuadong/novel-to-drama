@@ -42,3 +42,6 @@ P10 main 已支持四格16:9与八格3:2，用户选择、互斥使用；撤销�
 
 ## 投喂检查专项续接
 859c37b 完整核读 short-drama-director/references/prompt-feeding-checklist.md（原sd-qc-engine路径404），六步与1–37项及契约已分析，新增六个候选检查锚点、记录模板、8反例设计；未运行源脚本。原31资源完整25、部分2、遗漏2、迁移2。下一轮 continuity-ledger.md（先核实实际路径），随后两份部分正文及quality-gate-review.md。研究成果已落盘，未改正式技能/作品。
+
+## 连续性台账专项续接
+ a1c118f 完整核读 sd-qc-engine/references/continuity-ledger.md，P12研究新增最小状态模型、四候选锚点、三账分离、责任路由、证据及文本对照。P11既有动态台账为事实源，P12不重复建库；未改正式技能或作品。原31资源完整26、部分2、遗漏1、迁移2。下一轮补全 feed-mode-and-gates.md 末尾及 segment-splicing.md D2至§8未读区间，随后 quality-gate-review.md，最后整合及实施交接。
