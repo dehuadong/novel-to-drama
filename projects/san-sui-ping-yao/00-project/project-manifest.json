@@ -334,20 +334,21 @@
       ],
       "authorization": "用户验收通过P10并明确启动P11；随后明确要求《狐女永儿》《贝州风云》分开、分批执行。本分支仅推进《狐女永儿》工作线。",
       "current_workstream": "yonger",
-      "current_task": "N2D-P11-YONGER-T02",
+      "current_task": "N2D-P11-YONGER-REVIEW-29-32",
       "workstreams": {
         "yonger": {
           "status": "in_progress",
           "aspect_ratio": "9:16",
           "episodes_total": 60,
-          "episodes_mapped": 4,
-          "episodes_storyboarded": 4,
+          "episodes_mapped": 8,
+          "episodes_storyboarded": 8,
           "completed_batches": [
-            "25-28"
+            "25-28",
+            "29-32"
           ],
-          "current_batch": "25-28",
-          "shot_count": 80,
-          "scene_count": 12
+          "current_batch": "33-36",
+          "shot_count": 177,
+          "scene_count": 30
         },
         "beizhou": {
           "status": "pending",
@@ -361,8 +362,8 @@
       "progress": {
         "yonger": {
           "episodes_total": 60,
-          "episodes_mapped": 4,
-          "storyboarded": 4,
+          "episodes_mapped": 8,
+          "storyboarded": 8,
           "aspect_ratio": "9:16"
         },
         "beizhou": {
@@ -374,14 +375,21 @@
       },
       "completed_tasks": [
         "N2D-P11-YONGER-T01-25-28",
-        "N2D-P11-YONGER-T03-25-28"
+        "N2D-P11-YONGER-T03-25-28",
+        "N2D-P11-YONGER-T02",
+        "N2D-P11-YONGER-T01-29-32",
+        "N2D-P11-YONGER-T02-29-32",
+        "N2D-P11-YONGER-T03-29-32"
       ],
       "output_artifacts": [
         "A-P11-YONGER-T01-25-28",
         "A-P11-YONGER-T02-25-28",
-        "A-P11-YONGER-T03-25-28"
+        "A-P11-YONGER-T03-25-28",
+        "A-P11-YONGER-T01-29-32",
+        "A-P11-YONGER-T02-29-32",
+        "A-P11-YONGER-T03-29-32"
       ],
-      "review_conclusion": "《狐女永儿》独立工作线：第25—28集节拍映射完成；第25—28集12个剧本场景已完成80镜逐镜分镜，镜头时长与P9场景预算逐场一致；补充6项人物/年龄提示词及3项道具/特效提示词。电影《贝州风云》保持pending，另行分支、另行分批。"
+      "review_conclusion": "《狐女永儿》独立工作线：第25—32集8集完成节拍映射与逐镜分镜，累计30个子场景、177个镜头；各子场景时长与P9预算一致，具名对白已逐条核对，所有镜头资产ID均可解析。第28—29集板凳/白额虎跨集媒介已统一为同一P-WOODEN-STOOL。电影《贝州风云》保持pending，另行分支、另行分批。"
     },
     "P12": {
       "status": "pending",
