@@ -27,7 +27,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         video = self.read(".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md")
         self.assertIn("Seedance 2.5", skill)
         self.assertIn("不使用首帧/尾帧图片", skill)
-        self.assertIn("不是视频首帧/尾帧输入", previs)
+        self.assertIn("不是Seedance 2.5视频生成的首帧/尾帧输入", previs)
         self.assertIn("不使用首帧图片或尾帧图片", video)
         self.assertIn("连续动作", video)
         self.assertNotIn("参考首帧/尾帧图", skill)
