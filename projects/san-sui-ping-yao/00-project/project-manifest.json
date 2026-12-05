@@ -290,9 +290,8 @@
       "review_conclusion": "用户确认验收通过；短剧v0.29及电影v0.7正式定稿，实际朗读、配音计时及镜头级制作转AI制作。"
     },
     "P10": {
-      "status": "in_progress",
-      "auto_validation_status": "not_run",
-      "content_review_status": "not_started",
+      "status": "ready_for_review",
+      "content_review_status": "in_review",
       "specialist_skill": "visual-asset-prompt-design",
       "entry_anchor": "N2D-ENTRY-P10",
       "started_at": "2026-12-05",
@@ -300,7 +299,22 @@
         "A-P9-YONGER-COMPLETE",
         "A-P9-BEIZHOU-COMPLETE"
       ],
-      "authorization": "用户明确确认进入AI影视制作提示词开发阶段，新分支及PR。"
+      "authorization": "用户明确确认进入AI影视制作提示词开发阶段，新分支及PR。",
+      "completed_tasks": [
+        "N2D-P10-T01",
+        "N2D-P10-T02",
+        "N2D-P10-T03",
+        "N2D-P10-T04",
+        "N2D-P10-T05"
+      ],
+      "output_artifacts": [
+        "A-P10-T01-ASSET-INVENTORY",
+        "A-P10-T02-VISUAL-STYLE-BASELINE",
+        "A-P10-T03-CHARACTER-PROMPTS",
+        "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
+        "A-P10-T05-FULL-REVIEW"
+      ],
+      "review_conclusion": "P10-T01至T05均已完成；人工内容审查通过，等待用户验收。未运行CI或项目自动核验脚本；不以自动核验作为创作阶段门禁。"
     },
     "P11": {
       "status": "pending",

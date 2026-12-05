@@ -544,33 +544,48 @@
     },
     {
       "task_anchor": "N2D-P10-T01",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P10-T01-ASSET-INVENTORY"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "已读取短剧v0.29与电影v0.7两份P9定稿，完成共享/专属人物、年龄与伪装变体、群体、场景、道具及特效资产总盘点；明确两部作品衔接与身份连续性。"
     },
     {
       "task_anchor": "N2D-P10-T02",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P10-T02-VISUAL-STYLE-BASELINE"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "已建立共享真人写实基线及北宋人间、武后幽宫、天庭/白云洞、日常、宫廷、军政、战场、法术的色彩/光影/材质规则；区分短剧9:16与电影16:9呈现侧重。"
     },
     {
       "task_anchor": "N2D-P10-T03",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P10-T03-CHARACTER-PROMPTS"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "已建立共用主角、年龄/时期/伪装/伤势变体、电影朝廷军事人物、短剧家庭与郑州/东京配角、群体角色提示词；明确媚儿与永儿肉身、真/假诸葛等身份边界。"
     },
     {
       "task_anchor": "N2D-P10-T04",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P10-T04-SCENE-PROP-VFX-PROMPTS"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "已将高复用场景、关键道具、法术/幻术/异象及环境反馈转化为可复用提示词；明确道具状态连续、实体变化与幻象区别、场景空间基准不替代P11调度。"
     },
     {
       "task_anchor": "N2D-P10-T05",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P10-T05-FULL-REVIEW"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "已人工对照两份P9定稿及T01-T04资产提示词，163个资产ID全覆盖；核对人物身份、跨剧连续性、道具交接、法术实体/幻象边界、画幅与制作边界。P10整体待用户验收。"
     },
     {
       "task_anchor": "N2D-P11-T01",
