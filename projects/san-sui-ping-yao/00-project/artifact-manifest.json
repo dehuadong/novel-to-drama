@@ -2874,6 +2874,248 @@
         }
       ],
       "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-SHARED-T01-FULL-BEAT-REVIEW",
+      "artifact_type": "cross_project_storyboard_beat_mapping_review",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-T01-全量剧本节拍映射审查.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-COMPLETE",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-SHARED-T03-BLOCKING-TEMPLATE",
+      "artifact_type": "shared_storyboard_blocking_and_continuity_template",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-T03-通用站位与连续性设计模板.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-SHARED-T03B-SUPPLEMENTAL-ASSETS",
+      "artifact_type": "storyboard_supplemental_visual_asset_prompts",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-T03B-分镜专用补充视觉资产提示词.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-BRANCH-SPLIT-MIGRATION",
+      "artifact_type": "p11_workstream_split_and_migration_record",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-分支分流与成果迁移说明.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-YONGER-T01-01-60",
+      "artifact_type": "short_series_storyboard_beat_map",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-YONGER-T01-01-60-节拍映射.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-COMPLETE",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-YONGER-T02-01-24",
+      "artifact_type": "short_series_shot_by_shot_storyboard_batch",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-YONGER-T02-01-24-逐镜分镜.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-COMPLETE",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-YONGER-T01-01-60",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-YONGER-T03A-01-06",
+      "artifact_type": "short_series_scene_blocking_design",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-YONGER-T03A-首批关键场景调度.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P11-YONGER-T02-01-24",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-YONGER-T03C-16-18",
+      "artifact_type": "short_series_scene_blocking_design",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-YONGER-T03C-雪巷与钱米显现场景调度.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P11-YONGER-T02-01-24",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-YONGER-T03D-19-21",
+      "artifact_type": "short_series_scene_blocking_design",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-YONGER-T03D-家宅夜行与法术训练调度.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P11-YONGER-T02-01-24",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-BEIZHOU-T01-01-75",
+      "artifact_type": "feature_film_storyboard_beat_map",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-BEIZHOU-T01-01-75-节拍映射.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-BEIZHOU-T02-01-40",
+      "artifact_type": "feature_film_shot_by_shot_storyboard_batch",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-BEIZHOU-T02-01-40-逐镜分镜.md",
+      "version": "0.1",
+      "status": "completed",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-BEIZHOU-T01-01-75",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-BEIZHOU-T03A-01-10",
+      "artifact_type": "feature_film_scene_blocking_design",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-BEIZHOU-T03A-首批关键场景调度.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P11-BEIZHOU-T02-01-40",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-BEIZHOU-T03C-16-20-26-30",
+      "artifact_type": "feature_film_scene_blocking_design",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-BEIZHOU-T03C-战场与关家庄调度.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P11-BEIZHOU-T02-01-40",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-BEIZHOU-T03D-31-35",
+      "artifact_type": "feature_film_scene_blocking_design",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-BEIZHOU-T03D-宫廷与军议场景调度.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P11-BEIZHOU-T02-01-40",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
     }
   ],
   "updated_at": "2026-12-05"
