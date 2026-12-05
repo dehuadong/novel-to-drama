@@ -338,35 +338,36 @@
         "yonger": {
           "episodes_total": 60,
           "episodes_mapped": 60,
-          "storyboarded": 18,
+          "storyboarded": 21,
           "aspect_ratio": "9:16",
           "budget": "每集约95—115秒，按P9定稿",
-          "episodes_storyboarded": 18
+          "episodes_storyboarded": 21
         },
         "beizhou": {
           "scenes_total": 75,
           "scenes_mapped": 75,
-          "storyboarded": 30,
+          "storyboarded": 35,
           "aspect_ratio": "16:9",
           "runtime_budget_minutes": 120,
-          "scenes_storyboarded": 30
+          "scenes_storyboarded": 35
         }
       },
       "output_artifacts": [
         "A-P11-T01A-YONGER-BEATMAP",
         "A-P11-T01B-BEIZHOU-BEATMAP",
         "A-P11-T01-REVIEW",
-        "A-P11-T02A-YONGER-01-18",
-        "A-P11-T02B-BEIZHOU-01-30",
+        "A-P11-T02A-YONGER-01-21",
+        "A-P11-T02B-BEIZHOU-01-35",
         "A-P11-T03A-INITIAL-BLOCKING",
         "A-P11-T03B-SUPPLEMENTAL-ASSETS",
-        "A-P11-T03C-BATTLE-ESTATE-BLOCKING"
+        "A-P11-T03C-BATTLE-ESTATE-BLOCKING",
+        "A-P11-T03D-PALACE-NIGHT-HOUSEHOLD"
       ],
       "completed_tasks": [
         "N2D-P11-T01"
       ],
       "current_task": "N2D-P11-T02",
-      "review_conclusion": "T01完成；T02逐镜设计覆盖短剧18/60集、电影30/75场，镜头时长逐场核对P9预算；T03完成首批关键场景调度、11项补充视觉提示词及战场/关家庄复杂空间调度。继续推进剩余镜头与场景调度。"
+      "review_conclusion": "T01全量节拍映射完成；T02逐镜设计覆盖短剧21/60集、电影35/75场，所有已覆盖场次镜头时长逐场核对P9预算；T03建立首批空间调度，P11补充视觉提示词19项，并覆盖战场、关家庄、宫廷、夜行替身及浮图训练等关键场景。继续推进剩余分镜与调度。"
     },
     "P12": {
       "status": "pending",
