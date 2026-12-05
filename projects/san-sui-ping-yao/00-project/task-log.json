@@ -600,19 +600,23 @@
     },
     {
       "task_anchor": "N2D-P11-T02",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
         "artifact:A-P11-YONGER-T02-01-24",
         "artifact:A-P11-BEIZHOU-T02-01-40",
         "artifact:A-P11-YONGER-T02-37-40",
-        "artifact:A-P11-BEIZHOU-T02-41-50"
+        "artifact:A-P11-BEIZHOU-T02-41-50",
+        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
+        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
+        "PR:#47",
+        "PR:#48"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "已合并并经用户验收：永儿第01—40集、贝州电影第01—50场逐镜分镜；下一批分别为永儿41—44集、贝州51—60场。"
+      "latest_progress": "两部作品全量逐镜分镜均已完成：永儿60集/235场/1,048镜，贝州75场/634镜；全量连续性审查通过并经用户验收。"
     },
     {
       "task_anchor": "N2D-P11-T03",
-      "status": "in_progress",
+      "status": "completed",
       "evidence": [
         "artifact:A-P11-SHARED-T03-BLOCKING-TEMPLATE",
         "artifact:A-P11-YONGER-T03A-01-06",
@@ -622,17 +626,26 @@
         "artifact:A-P11-BEIZHOU-T03C-16-20-26-30",
         "artifact:A-P11-BEIZHOU-T03D-31-35",
         "artifact:A-P11-YONGER-T03-37-40",
-        "artifact:A-P11-BEIZHOU-T03-41-50"
+        "artifact:A-P11-BEIZHOU-T03-41-50",
+        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
+        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
+        "PR:#47",
+        "PR:#48"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "通用模板与两部作品第37—50批次的重点场景调度已进入main并经用户验收；后续随新批次继续补齐。"
+      "latest_progress": "公共站位与连续性模板、两部作品关键场景空间调度及分镜专用补充资产均已完成；按高风险场景配置，不要求普通文戏逐场另建调度文件。"
     },
     {
       "task_anchor": "N2D-P11-T04",
-      "status": "pending",
-      "evidence": [],
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
+        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
+        "PR:#47",
+        "PR:#48"
+      ],
       "updated_at": "2026-12-05",
-      "latest_progress": "待逐镜与场景调度稳定后，开展面向Seedance 2.5全能参考的文字驱动视频提示词组织；不依赖首尾帧图片。"
+      "latest_progress": "《狐女永儿》与《贝州风云》全量连续性审查报告分别随PR #47、#48合并，用户已验收；逐场预算、镜头编号及资产引用核查通过。"
     },
     {
       "task_anchor": "N2D-P12-T01",
@@ -762,14 +775,18 @@
     },
     {
       "task_anchor": "N2D-P11-YONGER-REVIEW-29-32",
-      "status": "pending_user_review",
+      "status": "completed",
       "evidence": [
         "artifact:A-P11-YONGER-T01-29-32",
         "artifact:A-P11-YONGER-T02-29-32",
-        "artifact:A-P11-YONGER-T03-29-32"
+        "artifact:A-P11-YONGER-T03-29-32",
+        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
+        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
+        "PR:#47",
+        "PR:#48"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "本批PR #30已创建，基于PR #29分支堆叠；须先合并PR #29，再将PR #30目标分支调整为main后合并。"
+      "latest_progress": "本项目P11全量连续性审查已由用户验收，PR #47与#48合并；本批成果纳入P11整体验收。"
     },
     {
       "task_anchor": "N2D-P11-YONGER-T01-33-36",
@@ -800,14 +817,18 @@
     },
     {
       "task_anchor": "N2D-P11-YONGER-REVIEW-33-36",
-      "status": "pending_user_review",
+      "status": "completed",
       "evidence": [
         "artifact:A-P11-YONGER-T01-33-36",
         "artifact:A-P11-YONGER-T02-33-36",
-        "artifact:A-P11-YONGER-T03-33-36"
+        "artifact:A-P11-YONGER-T03-33-36",
+        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
+        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
+        "PR:#47",
+        "PR:#48"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "第33—36集分镜批次完成，待PR审查与用户验收；PR以第29—32集分支为基底，需按PR #29→#30→#31顺序合并。"
+      "latest_progress": "本项目P11全量连续性审查已由用户验收，PR #47与#48合并；本批成果纳入P11整体验收。"
     },
     {
       "task_anchor": "N2D-P11-SHARED-T01",
@@ -874,27 +895,35 @@
     },
     {
       "task_anchor": "N2D-P11-YONGER-REVIEW-25-36",
-      "status": "pending_user_review",
+      "status": "completed",
       "evidence": [
         "artifact:A-P11-YONGER-T01-25-28",
         "artifact:A-P11-YONGER-T02-25-28",
         "artifact:A-P11-YONGER-T01-29-32",
         "artifact:A-P11-YONGER-T02-29-32",
         "artifact:A-P11-YONGER-T01-33-36",
-        "artifact:A-P11-YONGER-T02-33-36"
+        "artifact:A-P11-YONGER-T02-33-36",
+        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
+        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
+        "PR:#47",
+        "PR:#48"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "PR #29—31已按依赖顺序合并；批次内容已完成技术整合，仍待用户内容验收。"
+      "latest_progress": "本项目P11全量连续性审查已由用户验收，PR #47与#48合并；本批成果纳入P11整体验收。"
     },
     {
       "task_anchor": "N2D-P11-BEIZHOU-REVIEW-01-40",
-      "status": "pending_user_review",
+      "status": "completed",
       "evidence": [
         "artifact:A-P11-BEIZHOU-T01-01-75",
-        "artifact:A-P11-BEIZHOU-T02-01-40"
+        "artifact:A-P11-BEIZHOU-T02-01-40",
+        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
+        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
+        "PR:#47",
+        "PR:#48"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "PR #34已合并；电影第01—40场基础分镜已进入main，仍待用户内容验收。"
+      "latest_progress": "本项目P11全量连续性审查已由用户验收，PR #47与#48合并；本批成果纳入P11整体验收。"
     },
     {
       "task_anchor": "N2D-P11-YONGER-T02-37-40",

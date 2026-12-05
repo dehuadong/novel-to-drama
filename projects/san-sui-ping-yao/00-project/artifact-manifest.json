@@ -2916,7 +2916,7 @@
       "phase_anchor": "N2D-P11",
       "path": "07-storyboards/P11-T03B-分镜专用补充视觉资产提示词.md",
       "version": "0.1",
-      "status": "in_progress",
+      "status": "completed",
       "source_refs": [],
       "depends_on": [
         {
@@ -2987,7 +2987,7 @@
       "phase_anchor": "N2D-P11",
       "path": "07-storyboards/P11-YONGER-T03A-首批关键场景调度.md",
       "version": "0.1",
-      "status": "in_progress",
+      "status": "completed",
       "source_refs": [],
       "depends_on": [
         {
@@ -3003,7 +3003,7 @@
       "phase_anchor": "N2D-P11",
       "path": "07-storyboards/P11-YONGER-T03C-雪巷与钱米显现场景调度.md",
       "version": "0.1",
-      "status": "in_progress",
+      "status": "completed",
       "source_refs": [],
       "depends_on": [
         {
@@ -3019,7 +3019,7 @@
       "phase_anchor": "N2D-P11",
       "path": "07-storyboards/P11-YONGER-T03D-家宅夜行与法术训练调度.md",
       "version": "0.1",
-      "status": "in_progress",
+      "status": "completed",
       "source_refs": [],
       "depends_on": [
         {
@@ -3075,7 +3075,7 @@
       "phase_anchor": "N2D-P11",
       "path": "07-storyboards/P11-BEIZHOU-T03A-首批关键场景调度.md",
       "version": "0.1",
-      "status": "in_progress",
+      "status": "completed",
       "source_refs": [],
       "depends_on": [
         {
@@ -3091,7 +3091,7 @@
       "phase_anchor": "N2D-P11",
       "path": "07-storyboards/P11-BEIZHOU-T03C-战场与关家庄调度.md",
       "version": "0.1",
-      "status": "in_progress",
+      "status": "completed",
       "source_refs": [],
       "depends_on": [
         {
@@ -3107,7 +3107,7 @@
       "phase_anchor": "N2D-P11",
       "path": "07-storyboards/P11-BEIZHOU-T03D-宫廷与军议场景调度.md",
       "version": "0.1",
-      "status": "in_progress",
+      "status": "completed",
       "source_refs": [],
       "depends_on": [
         {
@@ -3212,6 +3212,56 @@
       "updated_at": "2026-12-05",
       "review_status": "user_accepted",
       "pull_request": 38
+    },
+    {
+      "artifact_id": "A-P11-YONGER-T04-CONTINUITY-REVIEW",
+      "artifact_type": "continuity_review",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-YONGER-T04-全量连续性审查.md",
+      "version": "0.1",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-YONGER-COMPLETE"
+        },
+        {
+          "artifact_id": "A-P10-T01-ASSET-INVENTORY"
+        },
+        {
+          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS"
+        },
+        {
+          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "acceptance_pr": 47
+    },
+    {
+      "artifact_id": "A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
+      "artifact_type": "continuity_review",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-BEIZHOU-T04-全量连续性审查.md",
+      "version": "0.1",
+      "status": "accepted",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P9-BEIZHOU-COMPLETE"
+        },
+        {
+          "artifact_id": "A-P10-T01-ASSET-INVENTORY"
+        },
+        {
+          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS"
+        },
+        {
+          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS"
+        }
+      ],
+      "updated_at": "2026-12-05",
+      "acceptance_pr": 48
     }
   ],
   "updated_at": "2026-12-05"

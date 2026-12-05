@@ -319,9 +319,9 @@
       "reviewer": "user"
     },
     "P11": {
-      "status": "in_progress",
+      "status": "accepted",
       "auto_validation_status": "not_run",
-      "content_review_status": "in_progress",
+      "content_review_status": "accepted",
       "specialist_skill": "storyboard-development",
       "entry_anchor": "N2D-ENTRY-P11",
       "started_at": "2026-12-05",
@@ -334,54 +334,65 @@
         "A-P9-BEIZHOU-COMPLETE"
       ],
       "authorization": "用户确认《狐女永儿》与《贝州风云》分开、分批执行；公共基础、两条作品基础成果及永儿第25—36集批次已分别迁移并合并，后续保持独立分支、独立PR和独立批次。",
-      "current_workstream": "parallel",
-      "current_task": "N2D-P11-NEXT-BATCH-41-44-51-60",
+      "current_workstream": "completed",
+      "current_task": "N2D-P11-T04 accepted; next phase P12 pending",
       "workstreams": {
         "yonger": {
-          "status": "in_progress",
+          "status": "completed",
           "aspect_ratio": "9:16",
           "episodes_total": 60,
           "episodes_mapped": 60,
-          "episodes_storyboarded": 40,
+          "episodes_storyboarded": 60,
           "completed_batches": [
             "01-24",
             "25-28",
             "29-32",
             "33-36",
-            "37-40"
+            "37-40",
+            "41-44",
+            "45-48",
+            "49-52",
+            "53-56",
+            "57-60"
           ],
-          "current_batch": "41-44",
-          "shot_count": 696,
-          "scene_count": 142,
-          "execution_note": "独立短剧工作线；第01—40集逐镜分镜已进入main，下一批从第41—44集继续。"
+          "shot_count": 1048,
+          "scene_count": 235,
+          "execution_note": "60集节拍映射、60集逐镜分镜与全量连续性审查已完成；PR #47合并。"
         },
         "beizhou": {
-          "status": "in_progress",
+          "status": "completed",
           "aspect_ratio": "16:9",
           "scenes_total": 75,
           "scenes_mapped": 75,
-          "scenes_storyboarded": 50,
+          "scenes_storyboarded": 75,
           "completed_batches": [
             "01-40",
-            "41-50"
+            "41-50",
+            "51-60",
+            "61-70",
+            "71-75"
           ],
-          "current_batch": "51-60",
-          "shot_count": 404,
-          "scene_count": 50,
-          "execution_note": "独立电影工作线；第01—50场逐镜分镜已进入main，下一批从第51—60场继续。"
+          "shot_count": 634,
+          "scene_count": 75,
+          "execution_note": "75场节拍映射、75场逐镜分镜与全量连续性审查已完成；PR #48合并。"
         }
       },
       "progress": {
         "yonger": {
           "episodes_total": 60,
           "episodes_mapped": 60,
-          "storyboarded": 40,
+          "storyboarded": 60,
+          "scenes": 235,
+          "shots": 1048,
+          "text_budget_seconds": 6300,
           "aspect_ratio": "9:16"
         },
         "beizhou": {
           "scenes_total": 75,
           "scenes_mapped": 75,
-          "storyboarded": 50,
+          "storyboarded": 75,
+          "shots": 634,
+          "text_budget_seconds": 7200,
           "aspect_ratio": "16:9"
         }
       },
@@ -405,7 +416,10 @@
         "N2D-P11-YONGER-T02-37-40",
         "N2D-P11-YONGER-T03-37-40",
         "N2D-P11-BEIZHOU-T02-41-50",
-        "N2D-P11-BEIZHOU-T03-41-50"
+        "N2D-P11-BEIZHOU-T03-41-50",
+        "N2D-P11-T02",
+        "N2D-P11-T03",
+        "N2D-P11-T04"
       ],
       "output_artifacts": [
         "A-P11-YONGER-T01-25-28",
@@ -434,9 +448,19 @@
         "A-P11-YONGER-T02-37-40",
         "A-P11-YONGER-T03-37-40",
         "A-P11-BEIZHOU-T02-41-50",
-        "A-P11-BEIZHOU-T03-41-50"
+        "A-P11-BEIZHOU-T03-41-50",
+        "A-P11-YONGER-T04-CONTINUITY-REVIEW",
+        "A-P11-BEIZHOU-T04-CONTINUITY-REVIEW"
       ],
-      "review_conclusion": "P11已形成公共制作基础及两条独立作品线。永儿短剧第01—40集逐镜分镜已合并并经用户验收；贝州电影第01—50场逐镜分镜已合并并经用户验收。短剧下一批为第41—44集，电影下一批为第51—60场；场景调度按各作品批次继续完善。"
+      "review_conclusion": "用户于2026-12-05验收通过P11全量连续性审查，并授权分别合并PR #47（《狐女永儿》）与PR #48（《贝州风云》）。两条作品线均完成全量节拍映射、逐镜分镜、重点场景调度及连续性审查；镜头预算逐场与P9剧本一致，资产引用全部解析。P11正式验收完成，P12保持pending，等待进入提示词开发。",
+      "reviewer": "user",
+      "accepted_at": "2026-12-05",
+      "last_validation": {
+        "checkpoint": "post_merge_content_review",
+        "result": "passed",
+        "checked_at": "2026-12-05",
+        "evidence": "PR #47 squash-merged as ab02e398bf8f7e6e7e2204875947dc52a84caa94; PR #48 squash-merged as f66dc9b44c12383413198953fea2de6002f366c1. User acceptance confirmed. CI and automated project validators were intentionally not run."
+      }
     },
     "P12": {
       "status": "pending",
