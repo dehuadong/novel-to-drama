@@ -340,7 +340,7 @@
           "status": "in_progress",
           "aspect_ratio": "9:16",
           "episodes_total": 60,
-          "episodes_mapped": 60,
+          "episodes_mapped": 4,
           "episodes_storyboarded": 4,
           "completed_batches": [
             "25-28"
@@ -361,7 +361,7 @@
       "progress": {
         "yonger": {
           "episodes_total": 60,
-          "episodes_mapped": 60,
+          "episodes_mapped": 4,
           "storyboarded": 4,
           "aspect_ratio": "9:16"
         },
@@ -373,15 +373,15 @@
         }
       },
       "completed_tasks": [
-        "N2D-P11-YONGER-T01",
+        "N2D-P11-YONGER-T01-25-28",
         "N2D-P11-YONGER-T03-25-28"
       ],
       "output_artifacts": [
-        "A-P11-YONGER-T01-BEATMAP",
+        "A-P11-YONGER-T01-25-28",
         "A-P11-YONGER-T02-25-28",
         "A-P11-YONGER-T03-25-28"
       ],
-      "review_conclusion": "《狐女永儿》独立工作线：60集节拍图完成；第25—28集12个剧本场景已完成79镜逐镜分镜，镜头时长与P9场景预算逐场一致；补充6项人物/年龄提示词及3项道具/特效提示词。电影《贝州风云》保持pending，另行分支、另行分批。"
+      "review_conclusion": "《狐女永儿》独立工作线：第25—28集节拍映射完成；第25—28集12个剧本场景已完成79镜逐镜分镜，镜头时长与P9场景预算逐场一致；补充6项人物/年龄提示词及3项道具/特效提示词。电影《贝州风云》保持pending，另行分支、另行分批。"
     },
     "P12": {
       "status": "pending",
