@@ -2,7 +2,6 @@
 
 <!-- N2D-PHASE: N2D-P11 | artifact: 07-storyboards/P11-BEIZHOU-T01-01-75-节拍映射.md | status: completed -->
 
-# P11-T01B《贝州风云》75场分镜叙事节拍图 v0.1
 ## 1. 输入与边界
 
 - 输入剧本：P9正式定稿《贝州风云》完整剧本 v0.7，75场，16:9横屏，120分钟为剧本预算。
