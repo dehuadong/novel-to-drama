@@ -338,16 +338,18 @@
         "yonger": {
           "episodes_total": 60,
           "episodes_mapped": 60,
-          "storyboarded": 9,
+          "storyboarded": 15,
           "aspect_ratio": "9:16",
-          "budget": "每集约95—115秒，按P9定稿"
+          "budget": "每集约95—115秒，按P9定稿",
+          "episodes_storyboarded": 15
         },
         "beizhou": {
           "scenes_total": 75,
           "scenes_mapped": 75,
-          "storyboarded": 14,
+          "storyboarded": 25,
           "aspect_ratio": "16:9",
-          "runtime_budget_minutes": 120
+          "runtime_budget_minutes": 120,
+          "scenes_storyboarded": 25
         }
       },
       "output_artifacts": [
@@ -356,13 +358,14 @@
         "A-P11-T01-REVIEW",
         "A-P11-T02A-YONGER-01-15",
         "A-P11-T02B-BEIZHOU-01-25",
-        "A-P11-T03A-INITIAL-BLOCKING"
+        "A-P11-T03A-INITIAL-BLOCKING",
+        "A-P11-T03B-SUPPLEMENTAL-ASSETS"
       ],
       "completed_tasks": [
         "N2D-P11-T01"
       ],
       "current_task": "N2D-P11-T02",
-      "review_conclusion": "T01完成；T02逐镜设计覆盖短剧9集、电影14场，逐场时长与P9预算相符；T03首批关键场景空间调度已建立。T02/T03继续分批推进。"
+      "review_conclusion": "T01全量节拍映射完成；T02逐镜设计覆盖短剧15/60集、电影25/75场，镜头时长逐场核对P9预算；T03首批关键场景调度完成，并补充9项P11专用视觉提示词。继续推进剩余镜头与场景调度。"
     },
     "P12": {
       "status": "pending",
