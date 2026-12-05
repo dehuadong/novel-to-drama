@@ -562,9 +562,12 @@
     },
     {
       "task_anchor": "N2D-P10-T03",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P10-T03-CHARACTER-PROMPTS"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "已建立共用主角、年龄/时期/伪装/伤势变体、电影朝廷军事人物、短剧家庭与郑州/东京配角、群体角色提示词；明确媚儿与永儿肉身、真/假诸葛等身份边界。"
     },
     {
       "task_anchor": "N2D-P10-T04",
