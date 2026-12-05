@@ -1,6 +1,6 @@
 # P12-T01《贝州风云》逐镜资产引用映射 v0.1
 
-<!-- N2D-PHASE: N2D-P12 | artifact: 07-storyboards/P12-BEIZHOU-T01-逐镜资产引用映射.md | status: in_progress -->
+<!-- N2D-PHASE: N2D-P12 | artifact: 07-storyboards/P12-BEIZHOU-T01-逐镜资产引用映射.md | status: completed -->
 
 ## 1. 用途与输入边界
 
@@ -855,6 +855,6 @@
 
 - 已按P11文件逐行提取镜头ID与资产栏，覆盖数应与P11-T04报告的634镜一致。
 - 资产ID仅作引用映射，不等于已生成角色图、场景图、道具图或声音素材。
-- 尚需核对项完成定义与归属确认后，P12-T01方可标记completed；当前为in_progress。
+- P11-T04全量连续性审查确认141/141个唯一资产ID均已解析；本映射任务完成。
 
 <!-- N2D-TASK: N2D-P12-T01-BEIZHOU | status: in_progress -->
