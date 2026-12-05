@@ -39,3 +39,6 @@ P10 main 已支持四格16:9与八格3:2，用户选择、互斥使用；撤销�
 
 ## VFX专项续接
 0785caf 已完整核读 vfx-rendering-mandate.md，P11研究补入概念/结构/渲染三层、五手法媒介适用、可选分层、色彩可辨、冲击帧限制、P10/P11/P12接口及三媒介文本对照。原31资源现完整24、部分2、遗漏3、迁移2；P11原16项覆盖完成（尚待整合验收）。下一轮 prompt-feeding-checklist.md，随后 continuity-ledger.md、feed-mode-and-gates.md及segment-splicing.md剩余正文、quality-gate-review.md。未改正式技能或作品，未生成媒体。
+
+## 投喂检查专项续接
+859c37b 完整核读 short-drama-director/references/prompt-feeding-checklist.md（原sd-qc-engine路径404），六步与1–37项及契约已分析，新增六个候选检查锚点、记录模板、8反例设计；未运行源脚本。原31资源完整25、部分2、遗漏2、迁移2。下一轮 continuity-ledger.md（先核实实际路径），随后两份部分正文及quality-gate-review.md。研究成果已落盘，未改正式技能/作品。
