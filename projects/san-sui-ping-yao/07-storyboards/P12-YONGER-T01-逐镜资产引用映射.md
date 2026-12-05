@@ -9,7 +9,7 @@
 - 作品：短剧《狐女永儿》，9:16。
 - P11输入：第01—60集全部10份逐镜分镜文件；P11全量连续性审查报告。
 - P10输入：视觉资产总盘点、人物资产提示词库、场景/道具/特效提示词库。
-- 补充输入：P11-T03B分镜专用补充视觉资产提示词。
+- 补充输入：P11-T03B分镜专用补充视觉资产提示词；P11-YONGER-T03A/T03C/T03D及第25—60集分批T03补充人物、道具、场景、特效提示词文件。
 - 镜头ID与分镜来源文件保持原样；本索引只提取原镜头资产栏中的ID。
 
 ## 2. 汇总
@@ -22,7 +22,10 @@
 | 不重复资产ID | 161 |
 | 可在P10三份主资产文档检索到 | 116 |
 | 可在P11-T03B补充资产文档检索到 | 18 |
-| 尚需核对的ID | 32 |
+| 可在其他P11-YONGER-T03补充文件检索到 | 32 |
+| 尚未找到定义的ID | 0 |
+
+以上分类为各来源文档的命中数，允许同一资产ID在不同来源中重复出现，不应将各行简单相加作为唯一资产数。
 
 “未显式列出”不代表镜头缺少人物或场景；部分镜头沿用本场空间/角色设定，原分镜资产栏没有重复填写。P12展开提示词时必须回看该镜头所在场次及上下镜，不得把空栏自动解释为无资产需求。
 
@@ -41,24 +44,24 @@
 | `C-DANZI-MONEY-APPEARANCE` | P10资产库已检索到 |
 | `C-DANZI-MONK` | P10资产库已检索到 |
 | `C-DOUWENYU` | P10资产库已检索到 |
-| `C-FEI-JIANGSHI` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `C-FEI-JIANGSHI` | P11分批T03补充资产已检索到 |
 | `C-GUANSHENG` | P10资产库已检索到 |
 | `C-HANGE` | P10资产库已检索到 |
 | `C-HUHAO` | P10资产库已检索到 |
-| `C-JIAO-MOTHER` | 需补充核对：未在P10主库/P11-T03B检索到 |
-| `C-JIAO-NURSE` | 需补充核对：未在P10主库/P11-T03B检索到 |
-| `C-JIAOYU` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `C-JIAO-MOTHER` | P11分批T03补充资产已检索到 |
+| `C-JIAO-NURSE` | P11分批T03补充资产已检索到 |
+| `C-JIAOYU` | P11分批T03补充资产已检索到 |
 | `C-JIAQINGFENG-PAST` | P10资产库已检索到 |
-| `C-KAIFENG-MAGISTRATE` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `C-KAIFENG-MAGISTRATE` | P11分批T03补充资产已检索到 |
 | `C-LEADER-WANGJIANG` | P10资产库已检索到 |
 | `C-LEIYUNGONG` | P10资产库已检索到 |
-| `C-LISISSAO` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `C-LISISSAO` | P11分批T03补充资产已检索到 |
 | `C-LIUYI` | P10资产库已检索到 |
-| `C-LIWAN` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `C-LIWAN` | P11分批T03补充资产已检索到 |
 | `C-MEI` | P10资产库已检索到 |
 | `C-MEI-SOUL` | P10资产库已检索到 |
 | `C-MIBIDA` | P10资产库已检索到 |
-| `C-PALACE-ATTENDANT-SOUL` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `C-PALACE-ATTENDANT-SOUL` | P11分批T03补充资产已检索到 |
 | `C-RENQIAN` | P10资产库已检索到 |
 | `C-SHENGGU` | P10资产库已检索到 |
 | `C-SHENGGU-BEGGAR` | P10资产库已检索到 |
@@ -71,12 +74,12 @@
 | `C-WUWANG` | P10资产库已检索到 |
 | `C-YONGER-13-14` | P10资产库已检索到 |
 | `C-YONGER-19` | P10资产库已检索到 |
-| `C-YONGER-22` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `C-YONGER-22` | P11分批T03补充资产已检索到 |
 | `C-YONGER-7` | P11补充资产已检索到 |
 | `C-YONGER-ADULT` | P10资产库已检索到 |
 | `C-YONGER-INFANT` | P11补充资产已检索到 |
 | `C-YONGER-TRAVEL` | P10资产库已检索到 |
-| `C-YONGER-TRAVEL-DISGUISED` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `C-YONGER-TRAVEL-DISGUISED` | P11分批T03补充资产已检索到 |
 | `C-YUANLAO` | P10资产库已检索到 |
 | `C-ZHANGCHENG` | P10资产库已检索到 |
 | `C-ZHANGDE` | P10资产库已检索到 |
@@ -85,8 +88,8 @@
 | `C-ZHANGLUAN-MOUNTED` | P10资产库已检索到 |
 | `C-ZHANGLUAN-TAOIST` | P10资产库已检索到 |
 | `C-ZHANGQI` | P10资产库已检索到 |
-| `C-ZHANGQIAN` | 需补充核对：未在P10主库/P11-T03B检索到 |
-| `C-ZHANGSANSAO` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `C-ZHANGQIAN` | P11分批T03补充资产已检索到 |
+| `C-ZHANGSANSAO` | P11分批T03补充资产已检索到 |
 | `C-ZHANGSHI` | P10资产库已检索到 |
 | `C-ZUOCHU` | P10资产库已检索到 |
 | `C-ZUOCHU-GIANT` | P10资产库已检索到 |
@@ -98,8 +101,8 @@
 |---|---|
 | `G-CELESTIAL` | P10资产库已检索到 |
 | `G-COURT` | P10资产库已检索到 |
-| `G-FEI-SCHOOLCHILDREN` | 需补充核对：未在P10主库/P11-T03B检索到 |
-| `G-FEMALE-MUSICIANS` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `G-FEI-SCHOOLCHILDREN` | P11分批T03补充资产已检索到 |
+| `G-FEMALE-MUSICIANS` | P11分批T03补充资产已检索到 |
 | `G-HOUSEHOLD` | P10资产库已检索到 |
 | `G-JIAO-HOUSEHOLD` | P10资产库已检索到 |
 | `G-LOCAL-OFFICIALS` | P10资产库已检索到 |
@@ -121,18 +124,18 @@
 | `L-BO-PING-HERMITAGE` | P11补充资产已检索到 |
 | `L-DA-XIANGGUO-PAGODA` | P11补充资产已检索到 |
 | `L-EARTH-GOD-SHRINE` | P11补充资产已检索到 |
-| `L-FEI-HOUSE-SIDE-ROOM` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `L-FEI-HOUSE-SIDE-ROOM` | P11分批T03补充资产已检索到 |
 | `L-HERMITAGE` | P10资产库已检索到 |
 | `L-HU-ESTATE` | P10资产库已检索到 |
 | `L-JIAO-HOUSE` | P10资产库已检索到 |
-| `L-KAIFENG-YAMEN` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `L-KAIFENG-YAMEN` | P11分批T03补充资产已检索到 |
 | `L-LEI-MANSION` | P10资产库已检索到 |
 | `L-MOPO-TEMPLE` | P10资产库已检索到 |
-| `L-OUTSKIRTS-ROAD` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `L-OUTSKIRTS-ROAD` | P11分批T03补充资产已检索到 |
 | `L-PALACE` | P10资产库已检索到 |
 | `L-SHUJING-GARDEN` | P10资产库已检索到 |
 | `L-TOKYO-MARKET` | P10资产库已检索到 |
-| `L-TOKYO-STREET-CORNER` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `L-TOKYO-STREET-CORNER` | P11分批T03补充资产已检索到 |
 | `L-TOKYO-TAVERN` | P11补充资产已检索到 |
 | `L-WELL-OTHERWORLD` | P10资产库已检索到 |
 | `L-YONGXING-ROAD` | P10资产库已检索到 |
@@ -152,52 +155,52 @@
 | `P-GOLDEN-TRIPOD` | P10资产库已检索到 |
 | `P-GOLDEN-TRIPOD-WRAP` | P10资产库已检索到 |
 | `P-GOURD` | P10资产库已检索到 |
-| `P-HANDCART` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `P-HANDCART` | P11分批T03补充资产已检索到 |
 | `P-LOCK-CLOTHES` | P10资产库已检索到 |
 | `P-MAGIC-RING` | P10资产库已检索到 |
 | `P-MILITARY-MAP` | P10资产库已检索到 |
 | `P-MONEY-RICE` | P10资产库已检索到 |
 | `P-MUD-CANDLE` | P10资产库已检索到 |
-| `P-OLD-IRON-LOCK` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `P-OLD-IRON-LOCK` | P11分批T03补充资产已检索到 |
 | `P-PAINTING` | P10资产库已检索到 |
 | `P-PAPER-CRANE` | P11补充资产已检索到 |
 | `P-PAPER-HORSE` | P10资产库已检索到 |
 | `P-PAPER-MOON` | P10资产库已检索到 |
-| `P-PATROL-BOW-ARROW` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `P-PATROL-BOW-ARROW` | P11分批T03补充资产已检索到 |
 | `P-PURPLE-BAG` | P10资产库已检索到 |
 | `P-RED-WHITE-BEANS` | P10资产库已检索到 |
 | `P-ROYAL-DECREE` | P10资产库已检索到 |
 | `P-ROYAL-ROBE` | P10资产库已检索到 |
 | `P-RUYI-BOOK` | P10资产库已检索到 |
-| `P-TEACUP` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `P-TEACUP` | P11分批T03补充资产已检索到 |
 | `P-THIRTEEN-SILKS` | P10资产库已检索到 |
-| `P-TRAVEL-WATER-VESSEL` | 需补充核对：未在P10主库/P11-T03B检索到 |
-| `P-TRAVELER-DREAM-PILLOW` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `P-TRAVEL-WATER-VESSEL` | P11分批T03补充资产已检索到 |
+| `P-TRAVELER-DREAM-PILLOW` | P11分批T03补充资产已检索到 |
 | `P-WELL-BASKET` | P10资产库已检索到 |
-| `P-WOODEN-CANGUE` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `P-WOODEN-CANGUE` | P11分批T03补充资产已检索到 |
 | `P-WOODEN-STOOL` | P10资产库已检索到 |
 | `P-WRITING-SET` | P10资产库已检索到 |
-| `P-YONGER-ARREST-POSTER` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `P-YONGER-ARREST-POSTER` | P11分批T03补充资产已检索到 |
 
 ### 视觉特效
 
 | 资产ID | 检索状态 |
 |---|---|
 | `V-BEAN-ARMY` | P10资产库已检索到 |
-| `V-BENCH-FLIGHT` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `V-BENCH-FLIGHT` | P11分批T03补充资产已检索到 |
 | `V-BENCH-TIGER` | P10资产库已检索到 |
 | `V-CELESTIAL-TRANSFORMATION` | P10资产库已检索到 |
 | `V-COIN-RESTORATION` | P11补充资产已检索到 |
 | `V-COIN-RICE-MANIFEST` | P10资产库已检索到 |
 | `V-CONCEALMENT` | P11补充资产已检索到 |
-| `V-CUP-LEVITATION` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `V-CUP-LEVITATION` | P11分批T03补充资产已检索到 |
 | `V-DARK-WIND` | P10资产库已检索到 |
 | `V-DOUBLE-TRANSFORM` | P10资产库已检索到 |
-| `V-DREAM-PILLOW-RELEASE` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `V-DREAM-PILLOW-RELEASE` | P11分批T03补充资产已检索到 |
 | `V-GIANT-APPARITION` | P10资产库已检索到 |
 | `V-GOLDEN-LIGHT` | P10资产库已检索到 |
 | `V-GOURD-WATER-FIRE` | P10资产库已检索到 |
-| `V-LOCK-RELEASE` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `V-LOCK-RELEASE` | P11分批T03补充资产已检索到 |
 | `V-LOCK-SPELL` | P10资产库已检索到 |
 | `V-OTHERWORLD` | P10资产库已检索到 |
 | `V-PAPER-ASH-SWIRL` | P11补充资产已检索到 |
@@ -208,8 +211,8 @@
 | `V-SHENGGU-MANIFEST` | P11补充资产已检索到 |
 | `V-SOUL-SEPARATION` | P10资产库已检索到 |
 | `V-STOOL-LEVITATION` | P11补充资产已检索到 |
-| `V-YONGER-APPEARANCE-DISGUISE` | 需补充核对：未在P10主库/P11-T03B检索到 |
-| `V-YONGER-INVISIBILITY` | 需补充核对：未在P10主库/P11-T03B检索到 |
+| `V-YONGER-APPEARANCE-DISGUISE` | P11分批T03补充资产已检索到 |
+| `V-YONGER-INVISIBILITY` | P11分批T03补充资产已检索到 |
 
 ### 坐骑/变形实体
 
@@ -1272,46 +1275,50 @@
 | `Y60-S03-004` | P11-YONGER-T02-57-60-逐镜分镜.md | `C-YONGER-ADULT` |
 | `Y60-S03-005` | P11-YONGER-T02-57-60-逐镜分镜.md | `C-YONGER-ADULT`、`L-BEIZHOU-YAMEN` |
 
-## 5. 待核对项与使用规则
+## 5. P11分批补充资产来源对照与使用规则
 
-以下ID在本轮读取的P10-T01/T03/T04及P11-T03B中未检索到完全一致的字符串。它们可能属于后续批次补充资产、分镜中的状态变体或未登记ID；本轮不擅自判定为错误或自行新建资产。进入T03逐镜提示词前，应逐项确认其实际定义、版本与归属：
+此前标记为“未在P10主库/P11-T03B检索到”的32个ID，已逐项在既有P11分批T03补充资产文件中找到定义或引用依据。它们不是需要新建的资产，也不应据此重复制作一套资产提示词。
 
-- `C-FEI-JIANGSHI`
-- `C-JIAO-MOTHER`
-- `C-JIAO-NURSE`
-- `C-JIAOYU`
-- `C-KAIFENG-MAGISTRATE`
-- `C-LISISSAO`
-- `C-LIWAN`
-- `C-PALACE-ATTENDANT-SOUL`
-- `C-YONGER-22`
-- `C-YONGER-TRAVEL-DISGUISED`
-- `C-ZHANGQIAN`
-- `C-ZHANGSANSAO`
-- `G-FEI-SCHOOLCHILDREN`
-- `G-FEMALE-MUSICIANS`
-- `L-FEI-HOUSE-SIDE-ROOM`
-- `L-KAIFENG-YAMEN`
-- `L-OUTSKIRTS-ROAD`
-- `L-TOKYO-STREET-CORNER`
-- `P-HANDCART`
-- `P-OLD-IRON-LOCK`
-- `P-PATROL-BOW-ARROW`
-- `P-TEACUP`
-- `P-TRAVEL-WATER-VESSEL`
-- `P-TRAVELER-DREAM-PILLOW`
-- `P-WOODEN-CANGUE`
-- `P-YONGER-ARREST-POSTER`
-- `V-BENCH-FLIGHT`
-- `V-CUP-LEVITATION`
-- `V-DREAM-PILLOW-RELEASE`
-- `V-LOCK-RELEASE`
-- `V-YONGER-APPEARANCE-DISGUISE`
-- `V-YONGER-INVISIBILITY`
+| 资产ID | 已有来源文件 |
+|---|---|
+| `C-FEI-JIANGSHI` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `C-JIAO-MOTHER` | P11-YONGER-T03-25-28-补充人物资产提示词.md |
+| `C-JIAO-NURSE` | P11-YONGER-T03-25-28-补充人物资产提示词.md |
+| `C-JIAOYU` | P11-YONGER-T03-25-28-补充人物资产提示词.md |
+| `C-KAIFENG-MAGISTRATE` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md；P11-YONGER-T03-33-36-补充人物道具场景特效提示词.md |
+| `C-LISISSAO` | P11-YONGER-T03-25-28-补充人物资产提示词.md |
+| `C-LIWAN` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `C-PALACE-ATTENDANT-SOUL` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `C-YONGER-22` | P11-YONGER-T03-25-28-补充人物资产提示词.md；P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `C-YONGER-TRAVEL-DISGUISED` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md；P11-YONGER-T03-33-36-补充人物道具场景特效提示词.md |
+| `C-ZHANGQIAN` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `C-ZHANGSANSAO` | P11-YONGER-T03-25-28-补充人物资产提示词.md |
+| `G-FEI-SCHOOLCHILDREN` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `G-FEMALE-MUSICIANS` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `L-FEI-HOUSE-SIDE-ROOM` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `L-KAIFENG-YAMEN` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `L-OUTSKIRTS-ROAD` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md；P11-YONGER-T03-33-36-补充人物道具场景特效提示词.md |
+| `L-TOKYO-STREET-CORNER` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `P-HANDCART` | P11-YONGER-T03-33-36-补充人物道具场景特效提示词.md |
+| `P-OLD-IRON-LOCK` | P11-YONGER-T03-33-36-补充人物道具场景特效提示词.md |
+| `P-PATROL-BOW-ARROW` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `P-TEACUP` | P11-YONGER-T03-25-28-补充人物资产提示词.md |
+| `P-TRAVEL-WATER-VESSEL` | P11-YONGER-T03-33-36-补充人物道具场景特效提示词.md |
+| `P-TRAVELER-DREAM-PILLOW` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `P-WOODEN-CANGUE` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `P-YONGER-ARREST-POSTER` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `V-BENCH-FLIGHT` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `V-CUP-LEVITATION` | P11-YONGER-T03-25-28-补充人物资产提示词.md |
+| `V-DREAM-PILLOW-RELEASE` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `V-LOCK-RELEASE` | P11-YONGER-T03-33-36-补充人物道具场景特效提示词.md |
+| `V-YONGER-APPEARANCE-DISGUISE` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+| `V-YONGER-INVISIBILITY` | P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md |
+
+**复核结论：32/32均找到已有P11来源，未发现需要新建资产定义的项目。** P11-YONGER-T03-37-40至57-60以及T03A/T03C/T03D也已纳入本轮交叉检索范围；上述32项的明确来源主要集中在25—36集补充资产文件。
 
 后续提示词使用规则：
 1. 优先引用已有P10完整资产提示词；有状态变体时使用准确变体，不以基础身份覆盖年龄、伪装、伤势或法术状态。
-2. P11-T03B补充资产按其明确用途调用；不能把补充资产自动视为人物主身份资产。
+2. P11-T03B及各分批T03补充资产按其明确用途调用；不能把补充资产自动视为人物主身份资产。
 3. 每个镜头需补全人物、场景、道具/法术的实际参考需求；原分镜未显式列ID的镜头，根据同场调度与连续性补全，但必须有P11依据。
 4. 图片/视频/音频素材状态统一标注“已有 / 待用户提供 / 待制作 / 仅规划”。目前本映射不声称存在任何媒体文件。
 5. 共享人物在电影线使用同一主身份时，应遵守P10跨剧身份规则；但本文件只管理《狐女永儿》镜头，不将电影镜头混入本表。
@@ -1320,6 +1327,7 @@
 
 - 已按P11文件逐行提取镜头ID与资产栏，覆盖数应与P11-T04报告的1,048镜一致。
 - 资产ID仅作引用映射，不等于已生成角色图、场景图、道具图或声音素材。
-- 尚需核对项完成定义与归属确认后，P12-T01方可标记completed；当前为in_progress。
+- 32项历史待核对ID已全部在既有P11补充资产文件中找到来源；未发现需要新建定义的ID。
+- 当前仍需按镜头层面复核未显式列出资产ID的144个镜头，并确认每项资产在具体镜头中的参考职责；因此本任务暂保持in_progress。
 
 <!-- N2D-TASK: N2D-P12-T01-YONGER | status: in_progress -->
