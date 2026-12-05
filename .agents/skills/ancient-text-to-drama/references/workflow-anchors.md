@@ -1,6 +1,6 @@
 # 工作阶段锚点规范
 
-本文件是总控技能的阶段状态协议。所有阶段专项技能都必须遵守。各阶段输入、产物、自动核验和内容审查的详细契约见 [phase-validation-spec.md](phase-validation-spec.md)。
+本文件是总控技能的阶段状态协议。所有阶段专项技能都必须遵守。各阶段输入、产物、可选项目辅助核验和内容审查的详细契约见 [phase-validation-spec.md](phase-validation-spec.md)。
 
 ## 锚点层级与调用含义
 
@@ -55,7 +55,7 @@
 
 阶段生命周期状态：`pending`、`in_progress`、`blocked`、`ready_for_review`、`accepted`。
 
-项目辅助核验状态（`not_run`、`passed`、`failed`、`passed_with_warnings`、`waived`）和内容审查状态（`not_started`、`in_review`、`changes_requested`、`accepted`）必须独立记录。具体状态约束以 [phase-validation-spec.md](phase-validation-spec.md) 为准。自动核验通过不能自动将阶段标记为 `accepted`。
+内容审查状态（`not_started`、`in_review`、`changes_requested`、`accepted`）必须记录。只有实际执行项目辅助核验时，才单独记录其结果（`passed`、`failed`、`passed_with_warnings`）；未执行无需为每个阶段补记状态。项目辅助核验结果不决定阶段是否 `accepted`。具体规则以 [phase-validation-spec.md](phase-validation-spec.md) 为准。
 
 ## 阶段锚点定义与退出条件
 
@@ -179,7 +179,7 @@
 
 ## 阶段锚点交付消息格式
 
-每次阶段交付至少包含：当前锚点与状态、本轮完成内容、新建/修改文件、关键证据及定位、项目辅助核验状态、内容审查结论、未解决问题、是否满足退出条件、下一步建议及是否需要用户决策。
+每次阶段交付至少包含：当前锚点与状态、本轮完成内容、新建/修改文件、关键证据及定位、内容审查结论、未解决问题、是否满足退出条件、下一步建议及是否需要用户决策。只有本轮确实运行项目辅助核验时，才补充其结果。
 
 
 ## P1执行边界
