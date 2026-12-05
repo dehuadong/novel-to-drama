@@ -92,9 +92,9 @@
 | B-S055-002 | 15s | 文彦博从帐内侧帘观察巡更者，示意心腹将人悄悄召入；镜头停在帐门。 | 文彦博命心腹召见；不增加军士对白。 | C-WENYANBO-CAMP、C-MASUI-PATROL。 |
 | B-S055-003 | 15s | 帐内双人中景，马遂站在文彦博案前，先说明自己身份。 | 文彦博：「你说有三分主意，不妨说来。」军士：「小人与王则同乡，自幼同窗，结为兄弟。小人姓马名遂。」 | C-WENYANBO-CAMP、C-MASUI-PATROL。 |
 | B-S055-004 | 15s | 文彦博近景，听到“马遂”后目光移向银盆；马遂靠近低声陈说，声音渐隐。 | 文彦博：「若能成事，必为你举荐。」其余献策不另编对白。 | C-WENYANBO、C-MASUI、P-WHITE-BASIN；银盆不出现新字。 |
-| B-S055-005 | 15s | 次晨升帐大全景，文彦博当众斥责马遂唱怨词，马遂站在帐前受命；众将列于两侧。 | 文彦博佯作治罪；马遂请往招降，文彦博交付封书。 | C-WENYANBO-CAMP、C-MASUI-TRUSTED-OFFICER、L-CENTRAL-CAMP、P-ROYAL-DECREE。 |
-| B-S055-006 | 15s | 贝州城门前，守军验书并搜身，马遂被带入城内；镜头沿城门纵深跟随。 | 守军验书搜身，无新增审问对白。 | C-MASUI-TRUSTED-OFFICER、G-MILITARY、L-BEIZHOU-GATES。 |
-| B-S055-007 | 15s | 王府厅堂，王则认出马遂，撕毁招降书，赐衣设宴；双人镜头强调旧友相认。 | 王则举杯：「当年散钱米起事，今日富贵，岂能忘了旧交？」 | C-WANGZE-KING、C-MASUI-TRUSTED-OFFICER、L-BEIZHOU-ROYAL。 |
+| B-S055-005 | 15s | 次晨升帐大全景，文彦博当众斥责马遂唱怨词，马遂站在帐前受命；众将列于两侧。 | 文彦博佯作治罪；马遂请往招降，文彦博交付封书。 | C-WENYANBO-CAMP、C-MASUI、L-CENTRAL-CAMP、P-ROYAL-DECREE。 |
+| B-S055-006 | 15s | 贝州城门前，守军验书并搜身，马遂被带入城内；镜头沿城门纵深跟随。 | 守军验书搜身，无新增审问对白。 | C-MASUI、G-MILITARY、L-BEIZHOU-GATES。 |
+| B-S055-007 | 15s | 王府厅堂，王则认出马遂，撕毁招降书，赐衣设宴；双人镜头强调旧友相认。 | 王则举杯：「当年散钱米起事，今日富贵，岂能忘了旧交？」 | C-WANGZE-KING、C-MASUI、L-BEIZHOU-ROYAL。 |
 | B-S055-008 | 15s | 宴席上王则提笔赋诗，马遂和诗；墨迹叠化为亲军指挥使任命。夜间切值宿，张琪酒后向马遂炫示葫芦，睡去后葫芦光泽渐退。 | 诗句不补写；夜间只表现葫芦失去光泽，不展示具体施法操作。 | C-WANGZE-KING、C-MASUI-TRUSTED-OFFICER、C-ZHANGQI、P-GOURD；马遂为独立人物。 |
 
 ## 8. 第56场｜外景·贝州西门城头／城下·日｜60秒
