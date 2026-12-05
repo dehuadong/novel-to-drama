@@ -2694,10 +2694,10 @@
       "updated_at": "2026-12-05"
     },
     {
-      "artifact_id": "A-P11-T02A-YONGER-01-18",
+      "artifact_id": "A-P11-T02A-YONGER-01-21",
       "artifact_type": "shot_by_shot_storyboard",
       "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-T02A-狐女永儿01-18集逐镜分镜.md",
+      "path": "07-storyboards/P11-T02A-狐女永儿01-21集逐镜分镜.md",
       "version": "0.1",
       "status": "in_progress",
       "source_refs": [],
@@ -2730,10 +2730,10 @@
       "updated_at": "2026-12-05"
     },
     {
-      "artifact_id": "A-P11-T02B-BEIZHOU-01-30",
+      "artifact_id": "A-P11-T02B-BEIZHOU-01-35",
       "artifact_type": "shot_by_shot_storyboard",
       "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-T02B-贝州风云01-30场逐镜分镜.md",
+      "path": "07-storyboards/P11-T02B-贝州风云01-35场逐镜分镜.md",
       "version": "0.1",
       "status": "in_progress",
       "source_refs": [],
@@ -2848,6 +2848,38 @@
         },
         {
           "artifact_id": "A-P11-T02A-YONGER-01-18",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-T03B-SUPPLEMENTAL-ASSETS",
+          "version": "0.1"
+        }
+      ],
+      "updated_at": "2026-12-05"
+    },
+    {
+      "artifact_id": "A-P11-T03D-PALACE-NIGHT-HOUSEHOLD",
+      "artifact_type": "palace_night_travel_and_household_spatial_blocking",
+      "phase_anchor": "N2D-P11",
+      "path": "07-storyboards/P11-T03D-宫廷夜行与家宅调度说明.md",
+      "version": "0.1",
+      "status": "in_progress",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P11-T01A-YONGER-BEATMAP",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-T01B-BEIZHOU-BEATMAP",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-T02A-YONGER-01-21",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P11-T02B-BEIZHOU-01-35",
           "version": "0.1"
         },
         {
