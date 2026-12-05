@@ -1,25 +1,28 @@
 ---
 name: visual-asset-prompt-design
-description: 为已定稿剧本设计可直接用于图像生成的真人写实视觉资产提示词及参考素材规格。
+description: 为已验收剧本设计符合选定视觉风格、可直接投喂图像模型的完整视觉资产提示词及参考素材规格。
 ---
 
 # 视觉资产与图像生成提示词设计
 
 <!-- N2D-ENTRY-P10 | skill: visual-asset-prompt-design | phase: N2D-P10 -->
 
-P10交付的是可直接复制到图像生成模型的完整提示词，不是资产名单、剧情说明或仅供内部识别的状态标签。只编写文本，不实际生成图片。
+P10只交付提示词文本及必要资产记录、参考职责，不实际生成图像、视频或音频。继承用户已确认风格和模板选型，不默认真人写实。发现剧本问题提交用户裁定，不自行修订剧本。
 
-- N2D-P10-T01 依据已验收剧本盘点角色、造型、场景、道具和特效；将剧情身份事实与可见视觉事实分开。
-- N2D-P10-T02 为每部作品建立视觉风格基准，写明真人写实基线、时代与地域依据、色彩、光线、材质、摄影观感和负向约束。
-- N2D-P10-T03 为角色建立稳定视觉身份，并为每个确需单独生成的年龄、服装或特殊形态分别编写完整提示词；按需要提供单张肖像、四视图/多视图角色设定板等图像方案。
-- N2D-P10-T04 为核心场景编写无人环境母版提示词；按空间复杂度提供场景多视图宫格、空间白模参考的提示词方案。道具按复杂度提供单体图或多视图宫格；人物站位和剧情调度另归P11/P12。
-- N2D-P10-T05 按 `references/image-prompt-delivery.md` 和 `references/asset-sheets-and-isometric-blocking.md` 检查每条提示词能否独立复制执行；按另外两份参考文件审查人物、场景和风格。用户验收后进入P11。
+## 执行入口与按需调用
 
-必须遵守：
-- `references/asset-image-layout-and-purity.md`（最高优先级：固定资产图版式、背景与纯净纪律）
-- `references/visual-style-and-character-assets.md`
-- `references/scene-prop-vfx-assets.md`
-- `references/image-prompt-delivery.md`
-- `references/asset-sheets-and-isometric-blocking.md`
+以下路径相对本技能目录。执行对应任务时读取指定文件并定位标记锚点；锚点用于技能导航，不进入提示词正文。不要仅凭模块名称推测模板内容。
 
-提示词正文只写模型需要看见和生成的内容。人物关系、前世今生、剧情因果、资产ID、镜头编号、制作说明等内部信息放在提示词块之外。每条提示词只对应一个明确图像交付目标；状态变体必须各自完整。场景母版默认无人。宫格图是按资产类型选择的正式交付形式，不得遗漏其设计选项，也不得无差别强制所有资产使用同一种宫格。禁止实际生成图像、视频、音频或声称已经验证生成效果；发现剧本问题须提交用户裁定。
+- N2D-P10-T01：读取当前获准剧本、本批范围及已有资产。调用 `references/image-prompt-delivery.md` N2D-P10-M01 完成六类资产提取、匹配及变体判断；按需调用 `references/scene-prop-vfx-assets.md` N2D-P10-M06 核对实体、数量及状态连续性。
+- N2D-P10-T02：调用 `references/visual-style-and-character-assets.md` N2D-P10-M09 建立或继承八维风格基准；调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 确定适用模板及固定版式、背景和纯净纪律。已确认选型不重复询问；未决参数不冒充冻结规则。
+- N2D-P10-T03：调用 `references/visual-style-and-character-assets.md` N2D-P10-M02、N2D-P10-M09 完成人物辨识、身份与造型继承；调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及 N2D-P10-TPL-CHAR-8 或 N2D-P10-TPL-CHAR-4（互斥选型），群像按需调用 N2D-P10-TPL-GROUP-3 与 `references/scene-prop-vfx-assets.md` N2D-P10-M06；最后调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付独立完整提示词。
+- N2D-P10-T04：调用 `references/scene-prop-vfx-assets.md` N2D-P10-M04、N2D-P10-M05、N2D-P10-M06 完成场景、道具、静态特效及连续性设计；复杂空间按需调用 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08。调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及适用 N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4、N2D-P10-TPL-WHITE-EMPTY；静态特效遵守M03专属纪律。调用 `references/visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，再调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付。
+- N2D-P10-T05：调用 `references/image-prompt-delivery.md` N2D-P10-M07 对实际成品逐条复制测试；读取 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及本条选定模板，按问题回查 `references/visual-style-and-character-assets.md` N2D-P10-M02/M09、`references/scene-prop-vfx-assets.md` N2D-P10-M04/M05/M06、`references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08 或 `references/image-prompt-delivery.md` N2D-P10-M01。修正实际提示词并复测，用户验收后进入P11。
+
+## 固定纪律
+
+唯一完整模板库为 `references/asset-image-layout-and-purity.md`。先继承确认的风格与模板选型，再锁定版式、背景及纯净纪律，填入资产事实和适用风格。模板变量必须展开，内部ID、剧情解释、流程注释及管理文字外置。每条仅一个图像目标；不混合互斥状态。场景母版及五格无人，不写人物站位。复杂资产按需选型，不强制齐套。无真实素材仍完成文字设计，明确依赖，不假称图像生成或验收。
+
+## 下游接线
+
+P11按需读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08 及 `references/asset-image-layout-and-purity.md` N2D-P10-TPL-WHITE-BLOCK，处理具体时刻站位及动态调度，不能把初始位置强加后续镜头。P12读取 `references/image-prompt-delivery.md` N2D-P10-M07，按实际生成段映射真实素材、参考职责及就绪状态；不在P10预占平台槽位或强制首尾帧。
