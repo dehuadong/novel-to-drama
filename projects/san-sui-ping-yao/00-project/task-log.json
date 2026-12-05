@@ -747,6 +747,44 @@
       ],
       "updated_at": "2026-12-05",
       "latest_progress": "本批PR #30已创建，基于PR #29分支堆叠；须先合并PR #29，再将PR #30目标分支调整为main后合并。"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-T01-33-36",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-YONGER-T01-33-36"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "第33—36集13个子场景节拍映射完成，P9四集预算合计430秒，作为本批资产提示词和逐镜分镜依据。"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-T03-33-36",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-YONGER-T03-33-36"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "复用P10既有人物、旧宅、郑州公堂、井下异境与井箩工具；仅补充P-HANDCART、P-TRAVEL-WATER-VESSEL、P-OLD-IRON-LOCK及V-LOCK-RELEASE。"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-T02-33-36",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-YONGER-T02-33-36"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "第33—36集13个子场景完成79镜逐镜分镜；27条具名对白逐条核对无遗漏，13场时长均与P9预算一致，镜头编号无重复，资产引用全部解析。"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-REVIEW-33-36",
+      "status": "pending_user_review",
+      "evidence": [
+        "artifact:A-P11-YONGER-T01-33-36",
+        "artifact:A-P11-YONGER-T02-33-36",
+        "artifact:A-P11-YONGER-T03-33-36"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "第33—36集分镜批次完成，待PR审查与用户验收；PR以第29—32集分支为基底，需按PR #29→#30→#31顺序合并。"
     }
   ],
   "updated_at": "2026-12-05"
