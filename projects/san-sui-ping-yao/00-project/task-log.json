@@ -603,10 +603,12 @@
       "status": "in_progress",
       "evidence": [
         "artifact:A-P11-YONGER-T02-01-24",
-        "artifact:A-P11-BEIZHOU-T02-01-40"
+        "artifact:A-P11-BEIZHOU-T02-01-40",
+        "artifact:A-P11-YONGER-T02-37-40",
+        "artifact:A-P11-BEIZHOU-T02-41-50"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "已合并永儿第01—36集及贝州电影第01—40场逐镜分镜；后续分别按短剧37—40集、电影41—50场继续。"
+      "latest_progress": "已合并并经用户验收：永儿第01—40集、贝州电影第01—50场逐镜分镜；下一批分别为永儿41—44集、贝州51—60场。"
     },
     {
       "task_anchor": "N2D-P11-T03",
@@ -618,10 +620,12 @@
         "artifact:A-P11-YONGER-T03D-19-21",
         "artifact:A-P11-BEIZHOU-T03A-01-10",
         "artifact:A-P11-BEIZHOU-T03C-16-20-26-30",
-        "artifact:A-P11-BEIZHOU-T03D-31-35"
+        "artifact:A-P11-BEIZHOU-T03D-31-35",
+        "artifact:A-P11-YONGER-T03-37-40",
+        "artifact:A-P11-BEIZHOU-T03-41-50"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "通用调度模板已合并；两条作品线的关键场景调度已分开迁移，仍需按后续分镜批次持续补齐。"
+      "latest_progress": "通用模板与两部作品第37—50批次的重点场景调度已进入main并经用户验收；后续随新批次继续补齐。"
     },
     {
       "task_anchor": "N2D-P11-T04",
@@ -927,6 +931,26 @@
       ],
       "updated_at": "2026-12-05",
       "latest_progress": "第41—50场重点场景文字空间调度完成并经用户验收；随PR #38合并。"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-REVIEW-37-40",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-YONGER-T02-37-40",
+        "artifact:A-P11-YONGER-T03-37-40"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "用户已验收；PR #37合并至main。"
+    },
+    {
+      "task_anchor": "N2D-P11-BEIZHOU-REVIEW-41-50",
+      "status": "completed",
+      "evidence": [
+        "artifact:A-P11-BEIZHOU-T02-41-50",
+        "artifact:A-P11-BEIZHOU-T03-41-50"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "用户已验收；PR #38合并至main。"
     }
   ],
   "updated_at": "2026-12-05"
