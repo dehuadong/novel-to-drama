@@ -1,4 +1,4 @@
-# P12 视频提示词技能研究设计 v0.1
+# P12 视频提示词技能研究设计 v0.2
 
 状态：研究中。仅提示词文本交付；不生成视频、图片、音频，不修改作品。继承P10资产职责及P11分镜研究。
 
@@ -24,3 +24,9 @@ P10提供场景几何和资产状态；P11提供镜级前后态及站位路径�
 ## 6. 待研究资源（入口索引，路径待核实）
 model-adapters.md、prompt-feeding-checklist.md、feed-mode-and-gates.md、asset-mapping-and-rules.md、segment-continuity-strategy.md、segment-linkage.md、segment-splicing.md、engineering-language-cleanup.md、style-prefix-blocks.md、director-to-prompt-protocol.md、sound-design-template.md、post-music-sound-design.md、continuity-ledger.md、editing-transition-gate.md、quality-gate-review.md。
 后续逐份核读，形成完整可投喂模板、接线单、分段连续性与声音模板、候选模块和锚点；对照现有P12技能后再确定整改范围。尚未完成设计验收或提示词测试。
+
+## 7. 空间与群像投喂接线（v0.2）
+已核读总控 blocking-direction.md、crowd-behavior-direction.md 与分镜 scene-space-adaptation.md。P11决定群像策略及空间路径，P12不重决策。
+段首站位候选五要素：位置、固定参照物、朝向、姿态、当前事务；必要时补持物与手位。只写净初始态。画面左右基于实际机位；反打重新描述可见朝向与背景，不改真实位置。背影需要时明确只见后脑衣背、面向实际地标。动作时间轴写起势、路径、接触、落点及反应；递物、放物有承重交接。
+群像三个槽位候选：人物栏（身份与当前事务）、站位栏（初始位置与行为）、时间轴（事件触发的反应和恢复）。远景密度只写分布/流向；不入画不等于离场，不能因打戏或特写强制清空背景。无需重复同一事务三次，按各栏职责去重。例：掌柜在柜后拨算盘；听见告示时停手抬头，近桌客人稍后放下茶盏。无群像时明确实际入画范围。保持合法军阵、仪式同步与群战。
+光源与风格继承P10，镜内只写必要变化；真实光源、介质、遮挡和尺度支持纵深。禁止虚构参考素材、固定字数/时长及擅改台词。完整七段式及模型适配仍待核读。
