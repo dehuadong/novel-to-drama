@@ -56,6 +56,19 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn(ref, skill)
         self.assertTrue((ROOT / ".agents/skills/ai-production-prompt-development/references" / ref).is_file())
 
+    def test_ci_is_limited_to_skill_and_tooling_development(self):
+        workflow = self.read(".github/workflows/validate.yml")
+        policy = self.read(".agents/skills/ancient-text-to-drama/references/phase-validation-spec.md")
+        self.assertIn(".agents/skills/**", workflow)
+        self.assertIn("scripts/**", workflow)
+        self.assertIn("tests/**", workflow)
+        self.assertNotIn("projects/**", workflow)
+        self.assertNotIn("validate_project.py", workflow)
+        self.assertNotIn("validate_artifacts.py", workflow)
+        self.assertIn("P0—P14", policy)
+        self.assertIn("不接入CI", policy)
+        self.assertIn("手动运行", policy)
+
     def test_project_brief_records_seedance_profile(self):
         brief = self.read("projects/san-sui-ping-yao/00-project/project-brief.md")
         self.assertIn("Seedance 2.5", brief)
