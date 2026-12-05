@@ -726,7 +726,7 @@
         "artifact:A-P11-YONGER-T03-29-32"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "补充4项具名人物、1项易容状态、2项群体角色、4项场景、3项道具和4项特效提示词；跨集板凳/白额虎与游仙枕状态已明确。"
+      "latest_progress": "补充4项具名人物、1项易容状态、1项前朝宫人异象人物、2项群体角色、4项场景、4项道具和4项特效提示词；跨集板凳/白额虎与游仙枕状态已明确。"
     },
     {
       "task_anchor": "N2D-P11-YONGER-T02-29-32",
@@ -736,6 +736,17 @@
       ],
       "updated_at": "2026-12-05",
       "latest_progress": "第29—32集18个子场景完成97镜逐镜分镜；29个具名对白逐条核对，18场镜头时长均与P9预算一致，镜头编号无重复，资产引用全部解析。"
+    },
+    {
+      "task_anchor": "N2D-P11-YONGER-REVIEW-29-32",
+      "status": "pending_user_review",
+      "evidence": [
+        "artifact:A-P11-YONGER-T01-29-32",
+        "artifact:A-P11-YONGER-T02-29-32",
+        "artifact:A-P11-YONGER-T03-29-32"
+      ],
+      "updated_at": "2026-12-05",
+      "latest_progress": "本批PR #30已创建，基于PR #29分支堆叠；须先合并PR #29，再将PR #30目标分支调整为main后合并。"
     }
   ],
   "updated_at": "2026-12-05"
