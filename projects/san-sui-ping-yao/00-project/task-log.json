@@ -602,11 +602,11 @@
       "task_anchor": "N2D-P11-T02",
       "status": "in_progress",
       "evidence": [
-        "artifact:A-P11-T02A-YONGER-01-09",
-        "artifact:A-P11-T02B-BEIZHOU-01-14"
+        "artifact:A-P11-T02A-YONGER-01-15",
+        "artifact:A-P11-T02B-BEIZHOU-01-25"
       ],
       "updated_at": "2026-12-05",
-      "latest_progress": "已扩展完成短剧第01—09集（27个剧本场次）及电影第01—14场（14场）的逐镜文字分镜；各场镜头时长已逐场核对与P9预算一致，剩余51集与61场继续分批展开。"
+      "latest_progress": "已完成短剧第01—15集（约45个剧本场次）及电影第01—25场的逐镜文字分镜；各场镜头时长逐项核对与P9预算一致，剩余45集与50场继续分批展开。"
     },
     {
       "task_anchor": "N2D-P11-T03",
