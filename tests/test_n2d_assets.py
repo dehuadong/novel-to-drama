@@ -59,6 +59,15 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertEqual([r["id"] for r in result["result"]["records"]], ["V-3"])
             self.assertIn("SELECTOR_SCOPE_DECLARED", [d["code"] for d in result["diagnostics"]])
+            with (root / "asset3.md").open("a", encoding="utf-8") as stream:
+                payload = {"id": "V-4", "kind": "variant", "uses": [
+                    {"workline": "A", "id": "P-1", "revision": "0", "sha256": "0" * 64},
+                    {"workline": "B", "id": "P-2"}]}
+                stream.write("\n<!-- N2D-RECORD: V-4 -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
+            code, result = call("query", "--kind", "variant")
+            self.assertEqual(code, 2)
+            self.assertIn("STALE_REFERENCE", [d["code"] for d in result["diagnostics"]])
+            self.assertIn("UNRESOLVED_REFERENCE", [d["code"] for d in result["diagnostics"]])
             (root / "asset1.md").write_text("# legacy combined heading", encoding="utf-8")
             code, result = call("query", "--kind", "asset")
             self.assertEqual(code, 2)
@@ -102,7 +111,7 @@ class ProjectAssetTests(unittest.TestCase):
                 return json.loads(proc.stdout)["result"]
             plan = subprocess.run([sys.executable, str(CLI), "task", "N2D-P10-T01"], capture_output=True, text=True)
             self.assertEqual(plan.returncode, 0, plan.stdout + plan.stderr)
-            self.assertIn("N2D-P10-M01", [r["id"] for r in json.loads(plan.stdout)["result"]["resources"]])
+            self.assertIn("n2d-p10-m01", [r["id"] for r in json.loads(plan.stdout)["result"]["resources"]])
             context = call("context")
             self.assertEqual(context["script"]["content"], script)
             self.assertEqual(context["script"]["revision"], "demo-v1")
