@@ -72,3 +72,26 @@ class InitializationTests(unittest.TestCase):
                 initialize(self.config, self.data, apply=True)
         self.assertFalse(self.root.exists())
         self.assertFalse(self.config.exists())
+
+    def test_concurrent_writer_lock(self):
+        import hashlib
+        import os
+        lock = Path(tempfile.gettempdir()) / ("n2d-init-" + hashlib.sha256(os.fsencode(self.config.resolve())).hexdigest() + ".lock")
+        lock.write_text("simulated active or interrupted writer")
+        self.addCleanup(lock.unlink, missing_ok=True)
+        self.assertFalse(initialize(self.config, self.data)["applied"])
+        with self.assertRaises(ConfigError) as error:
+            initialize(self.config, self.data, apply=True)
+        self.assertEqual(error.exception.code, "INITIALIZATION_LOCKED")
+        self.assertFalse(self.root.exists())
+        self.assertTrue(lock.exists())
+
+    def test_extension_missing_existing_state(self):
+        initialize(self.config, self.data, apply=True)
+        (self.root / "前部/状态.json").unlink()
+        before = self.config.read_bytes()
+        self.production()
+        with self.assertRaises(ConfigError):
+            initialize(self.config, self.data, apply=True, extend=True)
+        self.assertEqual(self.config.read_bytes(), before)
+        self.assertFalse((self.root / "后部").exists())

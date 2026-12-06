@@ -89,6 +89,32 @@ def script_path(root, data):
 
 
 def initialize(config_path, data, *, apply=False, extend=False):
+    """Serialize cooperating writers; leave interrupted locks for explicit inspection."""
+    import os
+    config_path = Path(config_path).resolve()
+    if not apply:
+        return _initialize(config_path, data, apply=False, extend=extend)
+    import hashlib
+    # Use the same lock location even if the configuration parent is created later.
+    # A stable system temporary directory avoids moving the lock during initialization.
+    import tempfile
+    digest = hashlib.sha256(os.fsencode(config_path)).hexdigest()
+    lock = Path(tempfile.gettempdir()) / ("n2d-init-" + digest + ".lock")
+    try:
+        stream = lock.open("x", encoding="utf-8")
+    except FileExistsError as exc:
+        raise ConfigError("INITIALIZATION_LOCKED", str(lock)) from exc
+    try:
+        with stream:
+            stream.write(json.dumps({"pid": os.getpid(), "config": str(config_path)}))
+            stream.flush()
+            os.fsync(stream.fileno())
+        return _initialize(config_path, data, apply=True, extend=extend)
+    finally:
+        lock.unlink(missing_ok=True)
+
+
+def _initialize(config_path, data, *, apply=False, extend=False):
     """Plan or create selected states; existing configuration changes only on extension."""
     import os
     import tempfile
@@ -105,6 +131,10 @@ def initialize(config_path, data, *, apply=False, extend=False):
             raise ConfigError("EXISTING_PART_CHANGED", str(config_path))
         if any(data["inputs"].get(k) != v for k, v in old["inputs"].items()):
             raise ConfigError("EXISTING_INPUT_CHANGED", str(config_path))
+        for name, part in old["parts"].items():
+            state = read_json(inside(root, part["state_path"]))
+            if state.get("project_id") != old["project_id"] or state.get("part") != name:
+                raise ConfigError("STATE_SCOPE_MISMATCH", name)
     elif extend:
         raise ConfigError("CONFIG_NOT_FOUND", str(config_path))
     added = set(data["parts"]) - set(old["parts"] if old else {})
