@@ -77,9 +77,7 @@
     "reference_roles": {
       "baseline_candidate": "身份图锁线条，场景图锁透视。",
       "optional_techniques": [],
-      "conditions": [
-        "参考职责以M07实际映射为准，不虚构已提供素材。"
-      ]
+      "conditions": []
     },
     "negative_constraints": {
       "baseline_candidate": "避免人物背景渲染割裂。",
