@@ -1,0 +1,85 @@
+{
+  "id": "15",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-15",
+  "display_name": "李少红",
+  "aliases": [],
+  "author_group": null,
+  "medium": "真人",
+  "medium_detail": "真人。",
+  "branches": [],
+  "technique_tags": [
+    "柔光/肖像"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "柔光/肖像",
+      "guidance": "五官细节丢失、光晕遮脸、肖像构图压倒动作；保留可辨轮廓与必要全景。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "古典柔焦摄影。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "自然骨相。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "烛火暖侧光。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "color": {
+      "baseline_candidate": "绸缎浓色与暗背景。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "帘幕间空气清晰。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "中近景对称框景。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "丝绸细纹与柔反光。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "克制缓慢转身。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "柔和局部幻光仅按剧情。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "服装图锁纹样，场景图锁帘幕。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "避免柔焦吞没五官。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}
