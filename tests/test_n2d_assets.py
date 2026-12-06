@@ -79,6 +79,50 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertIn("MALFORMED_RECORD", [d["code"] for d in result["diagnostics"]])
 
 
+    def test_unified_reference_identity(self):
+        import hashlib
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "config.json"
+            config.write_text(json.dumps({"schema_version": 1, "project_id": "demo", "title": "Demo", "root": ".",
+                "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "1"}}}), encoding="utf-8")
+            (root / "script.md").write_text("甲持玉佩。", encoding="utf-8")
+            def write(name, entries):
+                (root / name).write_text("\n".join("<!-- N2D-RECORD: " + r["id"] + " -->\n\n```json\n" +
+                    json.dumps(r) + "\n```\n" for r in entries), encoding="utf-8")
+            write("base.md", [{"id": "P-1", "kind": "asset"}, {"id": "P-2", "kind": "asset"}])
+            digest = hashlib.sha256((root / "base.md").read_bytes()).hexdigest()
+            ref = {"scope": {"project": "demo"}, "artifact_id": "base", "revision": "1", "sha256": digest}
+            entries = [
+                {"id": "V-all", "kind": "variant", "uses": [ref]},
+                {"id": "V-one", "kind": "variant", "uses": [{**ref, "record_id": "P-1", "scope": {"project": "demo", "workline": "A"}}]},
+                {"id": "V-wrong", "kind": "variant", "uses": [{**ref, "artifact_id": "wrong", "record_id": "P-1"}]},
+                {"id": "V-foreign", "kind": "variant", "uses": [{**ref, "scope": {"project": "other"}, "record_id": "P-1"}]},
+                {"id": "V-legacy", "kind": "variant", "uses": [{"workline": "A", "id": "P-1"}]},
+                {"id": "V-selector", "kind": "variant", "uses": [{**ref, "record_id": "P-1", "selector": "material"}]},
+                {"id": "V-other", "kind": "variant", "uses": [{**ref, "record_id": "P-2"}]},
+            ]
+            write("derived.md", entries)
+            (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production", "artifacts": [
+                {"artifact_id": name, "path": name + ".md", "revision": "1", "kind": "asset_inventory", "workline": "A"}
+                for name in ("base", "derived")]}), encoding="utf-8")
+            def call(action, *args):
+                proc = subprocess.run([sys.executable, str(CLI), "project", action, "--config", str(config),
+                    "--workline", "A", *args], capture_output=True, text=True)
+                self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                return json.loads(proc.stdout)["result"]
+            result = call("query", "--kind", "variant")
+            self.assertEqual({(d["id"], d["code"]) for d in result["diagnostics"]}, {
+                ("V-wrong", "REFERENCE_ARTIFACT_MISMATCH"), ("V-foreign", "UNRESOLVED_REFERENCE"),
+                ("V-selector", "SELECTOR_COVERAGE_UNVERIFIED")})
+            change = root / "change.json"
+            change.write_text(json.dumps({"artifact_id": "base", "revision": "0", "sha256": "0" * 64,
+                "record_id": "P-1"}), encoding="utf-8")
+            result = call("affected", "--input", str(change))
+            self.assertEqual({r["id"] for r in result["records"]},
+                {"P-1", "V-all", "V-one", "V-legacy", "V-selector"})
+
     def test_integrated_professional_input(self):
         fixture = CLI.parents[1] / "tests/fixtures/p10_t01_execution.md"
         source = fixture.read_text(encoding="utf-8")
