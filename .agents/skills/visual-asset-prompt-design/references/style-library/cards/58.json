@@ -19,7 +19,8 @@
     }
   ],
   "conditions": [
-    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。"
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。",
+    "肖像构图仅用于适用镜头或特写格；四格八格人物板的画幅、全身视图及均匀中性照明优先。"
   ],
   "alternatives": [],
   "source_type": "original_candidate",
@@ -38,7 +39,9 @@
     "tone": {
       "baseline_candidate": "有动机的塑形光。",
       "optional_techniques": [],
-      "conditions": []
+      "conditions": [
+        "人物与道具资产板固定均匀中性照明优先。"
+      ]
     },
     "color": {
       "baseline_candidate": "协调服装与背景色。",
@@ -66,14 +69,16 @@
       "conditions": []
     },
     "vfx": {
-      "baseline_candidate": "无必要不加。",
+      "baseline_candidate": "无必要不加特效。",
       "optional_techniques": [],
       "conditions": []
     },
     "reference_roles": {
       "baseline_candidate": "身份图锁五官服装图锁造型。",
       "optional_techniques": [],
-      "conditions": []
+      "conditions": [
+        "参考职责以M07实际映射为准，不虚构已提供素材。"
+      ]
     },
     "negative_constraints": {
       "baseline_candidate": "不强制竖幅或明星脸。",

@@ -19,7 +19,8 @@
     }
   ],
   "conditions": [
-    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。"
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。",
+    "保持二维水墨成像，与71号三维骨骼及三渲二水墨区别；不因相似色彩自动改变媒介。"
   ],
   "alternatives": [],
   "source_type": "original_candidate",
@@ -38,7 +39,9 @@
     "tone": {
       "baseline_candidate": "柔和分区光。",
       "optional_techniques": [],
-      "conditions": []
+      "conditions": [
+        "人物与道具资产板固定均匀中性照明优先。"
+      ]
     },
     "color": {
       "baseline_candidate": "淡雅自然色。",
@@ -66,14 +69,16 @@
       "conditions": []
     },
     "vfx": {
-      "baseline_candidate": "局部墨迹或自然奇幻。",
+      "baseline_candidate": "局部墨迹或奇幻效果仅在剧情需要时采用。",
       "optional_techniques": [],
       "conditions": []
     },
     "reference_roles": {
       "baseline_candidate": "角色锁轮廓场景锁留白。",
       "optional_techniques": [],
-      "conditions": []
+      "conditions": [
+        "参考职责以M07实际映射为准，不虚构已提供素材。"
+      ]
     },
     "negative_constraints": {
       "baseline_candidate": "不转成三维塑料质感。",

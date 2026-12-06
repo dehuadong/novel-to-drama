@@ -19,7 +19,8 @@
     }
   ],
   "conditions": [
-    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。"
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。",
+    "名称为可见技法描述，不推断作者身份；漫画线条与网点不等于漫画分格，资产板遵守选定模板。"
   ],
   "alternatives": [],
   "source_type": "original_candidate",
@@ -38,7 +39,9 @@
     "tone": {
       "baseline_candidate": "高反差色块。",
       "optional_techniques": [],
-      "conditions": []
+      "conditions": [
+        "人物与道具资产板固定均匀中性照明优先。"
+      ]
     },
     "color": {
       "baseline_candidate": "有限强调色。",
@@ -66,14 +69,16 @@
       "conditions": []
     },
     "vfx": {
-      "baseline_candidate": "局部速度线按需。",
+      "baseline_candidate": "速度线仅用于适用动态任务。",
       "optional_techniques": [],
       "conditions": []
     },
     "reference_roles": {
       "baseline_candidate": "角色锁线条场景锁构图。",
       "optional_techniques": [],
-      "conditions": []
+      "conditions": [
+        "参考职责以M07实际映射为准，不虚构已提供素材。"
+      ]
     },
     "negative_constraints": {
       "baseline_candidate": "不自动生成分格气泡或字幕。",

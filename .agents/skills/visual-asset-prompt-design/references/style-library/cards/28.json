@@ -20,7 +20,8 @@
   ],
   "conditions": [
     "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。",
-    "明确角色与背景渲染职责。"
+    "明确角色与背景渲染职责。",
+    "角色与背景分别确认渲染媒介、线条、透视及光照职责；不能仅凭混合标签推定具体组合。"
   ],
   "alternatives": [],
   "source_type": "original_candidate",
@@ -39,7 +40,9 @@
     "tone": {
       "baseline_candidate": "有源冷光与反射。",
       "optional_techniques": [],
-      "conditions": []
+      "conditions": [
+        "人物与道具资产板固定均匀中性照明优先。"
+      ]
     },
     "color": {
       "baseline_candidate": "冷青灰。",
@@ -67,14 +70,16 @@
       "conditions": []
     },
     "vfx": {
-      "baseline_candidate": "局部机械效果。",
+      "baseline_candidate": "局部机械效果仅在剧情需要时采用。",
       "optional_techniques": [],
       "conditions": []
     },
     "reference_roles": {
       "baseline_candidate": "角色锁线条场景锁透视。",
       "optional_techniques": [],
-      "conditions": []
+      "conditions": [
+        "参考职责以M07实际映射为准，不虚构已提供素材。"
+      ]
     },
     "negative_constraints": {
       "baseline_candidate": "避免二维人物与三维背景的透视、光照及线条质感割裂。",

@@ -23,7 +23,8 @@
   ],
   "conditions": [
     "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。",
-    "必须先确认真人或三维分支。"
+    "必须先确认真人或三维分支。",
+    "真人分支使用自然人体与实拍观感；三维分支使用已确认的三维建模与材质观感。不得跨分支混用形体与成像要求。"
   ],
   "alternatives": [],
   "source_type": "original_candidate",
@@ -42,7 +43,9 @@
     "tone": {
       "baseline_candidate": "冷暖轮廓与可辨暗部。",
       "optional_techniques": [],
-      "conditions": []
+      "conditions": [
+        "人物与道具资产板固定均匀中性照明优先。"
+      ]
     },
     "color": {
       "baseline_candidate": "冷蓝与局部暖色。",
@@ -70,14 +73,16 @@
       "conditions": []
     },
     "vfx": {
-      "baseline_candidate": "大型奇观分层呈现。",
+      "baseline_candidate": "大型奇观仅在实际剧情存在时分层设计。",
       "optional_techniques": [],
       "conditions": []
     },
     "reference_roles": {
       "baseline_candidate": "场景图锁尺度，特效图锁形态。",
       "optional_techniques": [],
-      "conditions": []
+      "conditions": [
+        "参考职责以M07实际映射为准，不虚构已提供素材。"
+      ]
     },
     "negative_constraints": {
       "baseline_candidate": "避免技术奇观压倒人物。",

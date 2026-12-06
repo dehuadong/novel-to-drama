@@ -19,7 +19,8 @@
     }
   ],
   "conditions": [
-    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。"
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。",
+    "名称为可见技法描述，不推断作者身份；平面色块不等于编辑版面，资产板遵守选定模板。"
   ],
   "alternatives": [],
   "source_type": "original_candidate",
@@ -38,7 +39,9 @@
     "tone": {
       "baseline_candidate": "平面明暗分区。",
       "optional_techniques": [],
-      "conditions": []
+      "conditions": [
+        "人物与道具资产板固定均匀中性照明优先。"
+      ]
     },
     "color": {
       "baseline_candidate": "有限色板。",
@@ -66,14 +69,16 @@
       "conditions": []
     },
     "vfx": {
-      "baseline_candidate": "图形化局部变化。",
+      "baseline_candidate": "图形化局部变化按实际任务选用。",
       "optional_techniques": [],
       "conditions": []
     },
     "reference_roles": {
       "baseline_candidate": "角色锁轮廓场景锁色块。",
       "optional_techniques": [],
-      "conditions": []
+      "conditions": [
+        "参考职责以M07实际映射为准，不虚构已提供素材。"
+      ]
     },
     "negative_constraints": {
       "baseline_candidate": "不自动添加文字或版面标记。",
