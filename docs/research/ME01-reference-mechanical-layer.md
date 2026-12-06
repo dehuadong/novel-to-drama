@@ -1,4 +1,4 @@
-# ME01 参考仓库机械层源码研究 v0.5
+# ME01 参考仓库机械层源码研究 v0.6
 <!-- N2D-ME01-B01 -->
 基准：dehuadong/manju-laoli-skill commit 5b7befe9d5ecde9ee4e624adf4456d4fe89aca2f，实际 commit tree 82d59868bcc3900e09274e3ad28b8d595fee2a46；HEAD递归接口返回未截断。静态核读，未执行脚本。继承R01–R05及十点初研，不修改正式技能。
 ## 覆盖清单
@@ -18,7 +18,7 @@ STAGE_FILES P0–P5，COMBAT_FILES R1–R3；resolve_files按阶段、来源3/4�
 吸收原文按锚点/完整章节提取、真实coverage、未加载提示、条件路由；本项目优先复用现有技能锚点，不另维护重复路径表；模型/媒介条件须实际参与筛选，缺必需资源明确错误；不引入固定token配额或虚假已读回执。ME03/ME06深化。
 ### compile_feed.py（blob f62b94b4342a7f50aa7fa5b74efbf6c2ed917118）
 CLI --state JSON、--out Markdown（省略stdout）、--self-test；标准库及同目录sd_core；compile_project_to_feed读取locks、world_anchor、receipt、characters、scenes、props、segments。显式校验model 2.0/2.5、正整数画幅、seam 1–4；逐段输出七段式代码块，段外管理信息和桥接，M1全局接线表按图号去重。镜行含start/end/no/spec/action/sound/dialogue，整数秒转换；_orientation_word按比例输出方向，_ensure_focal缺焦段时按景别补默认，_is_crowd_class_c关键词/特写/双人启发式判群像。第二段起缺bridge抛ValueError（实际代码已不同于旧注释所述自动桥接）。self_test构造双段并调用validate_prompt与gate_check，验证返回码及部分WARN；未运行。build_g7_mount_table独立函数硬写就绪态，main未调用。调用证据：总控SKILL L509明确sd_core --init-state及compile_feed；sd-feed-engine/SKILL未发现直接脚本名。
-限制：每段遍历全部characters/props，未按实际段筛选；图号存在即生成引用，未证明挂载；去重可能掩盖图号冲突；默认现代/写实、默认插件和已读回执、固定空间锚、声效及焦段会制造未确认信息；时间int截断小数，缺end默认+4；seam1自动末秒定格不适合本项目默认无首尾帧；人物状态遍历未见按段事件过滤；资产另册声明默认文件名不证明文件存在；异常未统一机器可读格式。以上为静态推断，非运行故障复现。
+限制：每段遍历全部characters/props，未按实际段筛选；图号存在即生成引用，未证明挂载；去重可能掩盖图号冲突；默认现代/写实、默认插件和已读回执、固定空间锚、声效及焦段会制造未确认信息；时间int截断小数，缺end默认+4；seam1自动末秒定格不应作为所有生成段的默认动作；是否定格由镜头接续需要决定，与生成模式无必然关系；人物状态遍历未见按段事件过滤；资产另册声明默认文件名不证明文件存在；异常未统一机器可读格式。以上为静态推断，非运行故障复现。
 吸收七段式机械装配、画幅一致性、真实上游bridge必填、管理信息隔离、编译产物与验证器联测；不复制默认剧情/摄影/群像/回执/挂载或C码。P11事实源→实际段资产与状态→模型完成专业正文→机械展开及校验；小数时码保留，缺字段诊断，实际挂载独立确认。ME05深化。
 ## 下一批
 B02核读sd_core、check_locks、validate_prompt及调用证据；随后投喂/项目包/剧本/分镜/测试。当前4个脚本核读，2个继承，20个待核读；ME01未完成。未运行、未实施、未修改作品。
@@ -79,6 +79,11 @@ ME03/05/06/07候选：混合事实源、模板版本化字段契约、真实资�
 ### short-drama-director/scripts/generate_emotion_curve.py（62c31cc131c18233e17900145dd2b082fba071ef）
 215行，_load_beats接受name/value对象或数组，plot_emotion_curve默认12节拍示例值，matplotlib可选，--input/--out/--self-test；缺绘图依赖自测明确SKIP，解析仍测试。总控SKILL L307列工具，未见强制调用。风险：无实际输入仍生成示例曲线，未检查有限数/0~10范围/时间与节拍ID，等距横轴非实际时长，固定高潮区不通用。只吸收专业节拍数据的可选派生视图、依赖缺失区分；不自动给故事打分、不强制12节拍/PNG，真实节拍来源与专业评估保留，数值范围与时间轴明确。
 ### sd-qc-engine/scripts/validate_seedance_segment_map.py（4d7287922260e7dec65cd5ca84519e13370969cd）
-310行，schema3.0 EDITING_PLAN stage16，validate检查段ID、时长、镜/故事单元、边界类型、cut directive/hidden seam、候选切点及理由、handoff、台词切片及后续ID/角色/声线；首SCENE_ENTRY末SCENE_END，CLI plan/--self-test。QC SKILL L73/L91引用。重要缺陷：profile.max_segment_seconds虽校验但段长实际比较硬编码max_allowed（15/30），不是配置值；数值接受bool、NaN可能绕过比较；安全布尔全true不证明真实安全；entry/exit_state仅要求字段存在未比较，镜ID/故事单元未对账；续接只找任意目标匹配，未检查相邻/顺序/环/完整文本重组；后续段一律要求approved_tail_ref，与本项目全能参考且无首尾帧依赖冲突；可选FIRST_LAST_FRAME不继承。吸收生成边界与可见剪辑切点区分、切点候选及理由、台词ID切片完整性、状态交接；使用已确认模型适配参数（未知UNVERIFIED），实际配置上限，有限数/类型、源ID覆盖、连续状态事件、切片重组及链检查；不强制尾帧或假核验，不移植stage16/schema3.0。三类时间维度独立。
+310行，schema3.0 EDITING_PLAN stage16，validate检查段ID、时长、镜/故事单元、边界类型、cut directive/hidden seam、候选切点及理由、handoff、台词切片及后续ID/角色/声线；首SCENE_ENTRY末SCENE_END，CLI plan/--self-test。QC SKILL L73/L91引用。重要缺陷：profile.max_segment_seconds虽校验但段长实际比较硬编码max_allowed（15/30），不是配置值；数值接受bool、NaN可能绕过比较；安全布尔全true不证明真实安全；entry/exit_state仅要求字段存在未比较，镜ID/故事单元未对账；续接只找任意目标匹配，未检查相邻/顺序/环/完整文本重组；后续段一律要求approved_tail_ref过于绝对；全能参考可按需使用上一段实际尾帧截图，专用FIRST_LAST_FRAME模式不是默认模式。吸收生成边界与可见剪辑切点区分、切点候选及理由、台词ID切片完整性、状态交接；使用已确认模型适配参数（未知UNVERIFIED），实际配置上限，有限数/类型、源ID覆盖、连续状态事件、切片重组及链检查；按需声明尾帧参考及其真实就绪状态，不强制所有段使用或假核验，不移植stage16/schema3.0。三类时间维度独立。
 ### B05综合
 新增多来源入口约束贯穿ME02/04/06/07/R06。滚动状态应为任务范围派生上下文，不是追加日志；剧本机械统计不替代创作；节拍图可选；生成边界独立剪辑。按实际逐文件清单下一批核读check_package及四个测试脚本；此前累计计数有偏差，B06以26文件清单重新核定，不以计数替代覆盖。未实施、未运行。
+
+## 用户纠正：生成模式与参考素材分离（2026-12-06）
+<!-- N2D-ME01-REFERENCE-MODE-CORRECTION -->
+Seedance 2.5默认全能参考模式，不默认使用工具的专用首尾帧模式；允许按跨段连续性需要将上一段实际视频尾帧截图（或其他关键帧）作为全能参考素材，并在提示词中要求当前段起始画面承接。是否需要、参考职责及实际挂载状态分别记录；未生成的截图仅列为待提供素材，不虚构已挂载或核验，不强制每段使用尾帧。
+ME05/ME06/ME07/R06须覆盖无需尾帧、需要但待提供、实际挂载三类；可见切点可仅继承状态，连续动作可要求画面承接。具体参考选择由专业判断，不将截图需求等同切换生成模式。
