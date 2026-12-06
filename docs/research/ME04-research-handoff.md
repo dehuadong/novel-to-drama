@@ -1,15 +1,15 @@
 # ME04及后续机械执行层研究交接（2026-12-06）
 <!-- N2D-HANDOFF-ME04 -->
 ## 当前入口
-仓库 dehuadong/novel-to-drama，研究分支 research/p11-p12-skill-design，PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md并核实实际PR/head；不凭交接覆盖更新。R01–R05、ME01–ME03、ME04-B01已完成研究；ME04-B01A研究设计已完成，下一任务为B02；ME04-B02–B04、ME05–ME07、R06/R07待完成。 用户同意先B01A再B02。当前只研究，不实施正式技能，不推进作品，不自动合并。
+仓库 dehuadong/novel-to-drama，研究分支 research/p11-p12-skill-design，PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md并核实实际PR/head；不凭交接覆盖更新。R01–R05、ME01–ME03、ME04-B01已完成研究；ME04-B01A研究设计已完成，B02-1已完成，下一任务为B02-2；ME04-B02–B04、ME05–ME07、R06/R07待完成。 用户同意先B01A再B02。当前只研究，不实施正式技能，不推进作品，不自动合并。
 ## 已完成成果及读取顺序
 - [机械层总交接](mechanical-execution-layer-handoff.md)、[P11/P12总交接](P11-P12-implementation-handoff.md)：总体边界。
-- [ME04 v0.5](ME04-creative-route-and-mechanical-design.md)：必读全文，N2D-ME04-GENRE-ROUTING / N2D-ME04-B01A-PLAN；提交 d133967532477c291fc4e4b1d9b36bc6c48ff061。
+- [ME04 v0.6](ME04-creative-route-and-mechanical-design.md)：必读全文，N2D-ME04-GENRE-ROUTING / N2D-ME04-B01A-PLAN；提交 d133967532477c291fc4e4b1d9b36bc6c48ff061。
 - [ME03 v0.4](ME03-structured-resource-design.md)：资源单源、锚点提取、条件装配、模板契约、派生索引；素材占位纠正提交 21513186a49c16bdef86c533376c6bcd84b65c00。
 - [ME02 v0.3](ME02-existing-mechanical-layer.md)：G01–19现有脚本/技能/状态/门禁问题；提交 e151132556c8b29098509447961e26b3bab9cfc7。
 - [ME01 v0.8](ME01-reference-mechanical-layer.md)：B01–B07，27脚本覆盖清单、参考仓库机械层；提交 d56a0cfa17eb6670e642cbb150a88dd4679f4360。静态研究，不是运行验证；不重复研究。
 - [R05](shared-style-library-implementation-design.md)、[R03](P11-module-implementation-design.md)、[R04](P12-module-implementation-design.md)、[R02](P11-P12-existing-skill-gap-matrix.md)：ME05按需读。
-## 下一任务 ME04-B01A
+## 已完成任务 ME04-B01A
 1. 实际核读总控及P1–4 SKILL、workflow-anchors、phase-validation-spec、项目模板与必要现有成果，定位来源/题材耦合、任务和产物契约；继承ME02/ME04-B01已有核查，不重复无关全文。
 2. 公共核心、题材专项、时代背景、共享叙事机制的边界；古代志怪、宋代案件悬疑推理、现代都市灵异为示例，非封闭列表；支持混合题材，不凭关键词硬选。
 3. 重新研究P1–4职责及P7分工，保留完整原著研究能力；不冻结B01原著专用NA矩阵，不伪造原著，不强制所有原创项目完成基础研究。候选P1材料整理、P2整体/题材研究、P3叙事单元、P4事件链及专项档案，未确认改名。
@@ -23,8 +23,5 @@ B02 P1–4正文、人物、事件、专项素材机械索引；B03 P5–8开发
 - Seedance 2.5全能参考默认，不默认专用首尾帧模式；按需规划上一段尾帧或关键帧，不强制每段。P12生成段七段式，非一镜一提示词。P10四/八格用户选，固定模板；古装适当仿古对白允许。模型能力未知不猜。
 - R05 74 JSON卡、11槽、14原卡+60候选、派生索引已确认；题材库独立。脚本确定性，模型专业判断；不全量JSON化、不重复台账、不膨胀日志。创作期不依赖CI，技能开发可测试；结构不代替语义验收。
 - 正式技能不含第三方库名/项目污染；研究可溯源。按AGENTS，分批提交读回，不直接main/强推/删除分支/自动合并。狐女永儿优先、贝州风云暂停，当前均不推进。
-## 边界
-已完成研究不等于实施；未运行机械脚本/测试或生成媒体。B01A-1已提交并读回（79b8146b2feea5133557c74fa0ff092c5c1b6f06），锚点 N2D-ME04-B01A-01。下一批B01A-2：定位项目模板，完善三类题材及共享机制专业方法、模板、条件装配、组合推演和测试矩阵；B01A未整体完成，不启动B02。
-
-## 最新续接状态（2026-12-06）
-ME04-B01A研究设计已完成，ME04 v0.5，提交 80d73db140c77d46dd26dea8ee1dc44aba0cfa1e，锚点 N2D-ME04-B01A-01/02。已定位项目模板并记录公共核心、三类题材专业模板、时代背景、共享机制、条件装配及11项纸面测试候选。此前B01A待办/旧NA矩阵/旧版本说明以此为准。下一任务 ME04-B02：正文、人物、事件及专项素材机械索引，继承B01A设计；不重复研究。仅研究，具体实施字段/目录未冻结，未运行测试，不修改正式技能或作品，不自动合并。
+## 当前续接状态（2026-12-06）
+B01A研究设计已完成（80d73db140c77d46dd26dea8ee1dc44aba0cfa1e）。B02-1已完成，ME04 v0.6，提交 a8a3198fc3902cb8f8f0726a7640bb738fcc238b，锚点 N2D-ME04-B02-01。实际样本核查、正文定位、身份/关系、故事边界、事件、专项索引及生命周期初步设计已记录。下一任务B02-2：实际样本字段映射、最小索引样例、增量失效、测试矩阵。B02尚未整体完成，不启动B03。未实现脚本或运行测试，不修改正式技能或作品，不自动合并。
