@@ -1,6 +1,8 @@
 import importlib.util
 import json
 import shutil
+import subprocess
+import sys
 import tempfile
 import unittest
 from collections import Counter
@@ -39,3 +41,22 @@ class StyleLibraryTests(unittest.TestCase):
             path.write_text("{", encoding="utf-8")
             with self.assertRaises(json.JSONDecodeError):
                 style.load_cards(lib)
+
+    def test_catalog_drift_and_rebuild(self):
+        self.assertEqual(style.read(style.LIB / "catalog.json"), style.derive(style.load_cards()))
+        with tempfile.TemporaryDirectory() as d:
+            lib = Path(d) / "lib"
+            shutil.copytree(style.LIB, lib)
+            path = lib / "catalog.json"
+            original = path.read_bytes()
+            path.write_text("{}", encoding="utf-8")
+            def invoke(op):
+                return subprocess.run([sys.executable, str(SCRIPT), op, "--lib", str(lib)],
+                                      capture_output=True, text=True)
+            result = invoke("validate")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("catalog drift", result.stdout)
+            self.assertEqual(path.read_text(encoding="utf-8"), "{}")
+            self.assertEqual(invoke("build-index").returncode, 0)
+            self.assertEqual(path.read_bytes(), original)
+            self.assertEqual(invoke("validate").returncode, 0)
