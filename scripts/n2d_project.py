@@ -18,15 +18,28 @@ def reject_constant(value):
     raise ConfigError("INVALID_JSON", value)
 
 
-def reference_key(ref, project):
+def reference_targets(ref, project, rows):
+    """Resolve identity independently of revision; stale dependencies still matter."""
     if not isinstance(ref, dict):
         raise ConfigError("INVALID_REFERENCE", str(ref))
     if "scope" in ref:
         scope = ref["scope"]
-        if scope.get("project") != project:
-            return None
-        return (scope["workline"], ref["record_id"])
-    return (ref["workline"], ref["id"])
+        if not isinstance(scope, dict) or not scope.get("project") or not ref.get("artifact_id") or not ref.get("revision"):
+            raise ConfigError("INVALID_REFERENCE", str(ref))
+        if scope["project"] != project:
+            return [], "UNRESOLVED_REFERENCE"
+        candidates = [r for r in rows if
+                      ("workline" not in scope or r["scope"]["workline"] == scope["workline"])
+                      and ("record_id" not in ref or r["id"] == ref["record_id"])]
+    else:
+        candidates = [r for r in rows if r["scope"]["workline"] == ref["workline"] and r["id"] == ref["id"]]
+    targets = [r for r in candidates if
+               ref.get("artifact_id", r["source_locator"]["artifact_id"]) == r["source_locator"]["artifact_id"]]
+    if not targets:
+        return [], "REFERENCE_ARTIFACT_MISMATCH" if candidates and "record_id" in ref else "UNRESOLVED_REFERENCE"
+    if len({r["scope"]["workline"] for r in targets}) > 1:
+        return [], "AMBIGUOUS_REFERENCE"
+    return targets, None
 
 
 def records(config, workline):
@@ -82,17 +95,17 @@ def records(config, workline):
                 "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
                                    "line": source.count("\n", 0, match.start()) + 1},
                 "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
-    lookup = {(row["scope"]["workline"], row["id"]): row for row in result}
     for row in result:
         for ref in row["payload"].get("uses", []):
-            target = lookup.get(reference_key(ref, data["project_id"]))
-            if target is None:
-                diagnostics.append({"code": "UNRESOLVED_REFERENCE", "id": row["id"], "ref": ref})
-            elif ref.get("artifact_id", target["source_locator"]["artifact_id"]) != target["source_locator"]["artifact_id"]:
-                diagnostics.append({"code": "REFERENCE_ARTIFACT_MISMATCH", "id": row["id"], "ref": ref})
-            elif "revision" in ref or "sha256" in ref:
-                if ref.get("revision") != target["version"]["revision"] or ref.get("sha256") != target["version"]["sha256"]:
-                    diagnostics.append({"code": "STALE_REFERENCE", "id": row["id"], "ref": ref})
+            targets, error = reference_targets(ref, data["project_id"], result)
+            if error:
+                diagnostics.append({"code": error, "id": row["id"], "ref": ref})
+                continue
+            if any(any(ref[k] != target["version"][k] for k in ("revision", "sha256") if k in ref)
+                   for target in targets):
+                diagnostics.append({"code": "STALE_REFERENCE", "id": row["id"], "ref": ref})
+            if "selector" in ref:
+                diagnostics.append({"code": "SELECTOR_COVERAGE_UNVERIFIED", "id": row["id"], "ref": ref})
     if not result:
         diagnostics.append({"code": "NO_INDEXED_RECORDS"})
     return data, root, result, diagnostics
@@ -151,7 +164,8 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None):
             if key in keys:
                 continue
             refs = row["payload"].get("uses", [])
-            if any(reference_key(ref, data["project_id"]) in keys for ref in refs):
+            if any((target["scope"]["workline"], target["id"]) in keys
+                   for ref in refs for target in reference_targets(ref, data["project_id"], rows)[0]):
                 keys.add(key)
                 changed.append(row)
                 pending = True
