@@ -28,6 +28,13 @@ def main(argv=None):
         command.add_argument("id")
         if name == "task":
             command.add_argument("--context")
+    style = sub.add_parser("style")
+    style.add_argument("action", choices=["list", "search", "filter", "get", "recommend", "extract"])
+    for flag in ("id", "query", "media", "tag", "selected-id", "phase", "branch", "hybrid-roles", "version"):
+        style.add_argument("--" + flag)
+    style.add_argument("--prefer-tag", action="append", default=[])
+    style.add_argument("--task", action="append", default=[])
+    style.add_argument("--limit", type=int, default=5)
     legacy = sub.add_parser("legacy")
     legacy.add_argument("--project", required=True)
     legacy.add_argument("--part", choices=["screenplay", "production"], required=True)
@@ -98,6 +105,32 @@ def main(argv=None):
                 envelope["status"], code = "ERROR", 1
             elif "UNVERIFIED" in statuses:
                 envelope["status"], code = "PARTIAL", 2
+        elif args.operation == "style":
+            import importlib.util
+            path = Path(__file__).resolve().parents[1] / ".agents/skills/visual-asset-prompt-design/scripts/style_library.py"
+            spec = importlib.util.spec_from_file_location("n2d_style_library", path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            envelope["scope"] = {"action": args.action, "phase": args.phase}
+            if args.action == "recommend":
+                result = module.recommend(module.LIB, media=args.media, tags=args.prefer_tag,
+                    tasks=args.task, selected_id=args.selected_id, limit=args.limit)
+            elif args.action == "extract":
+                result = module.extract(module.LIB, key=args.id, phase=args.phase, branch=args.branch,
+                    hybrid_roles=json.loads(args.hybrid_roles) if args.hybrid_roles else None, version=args.version)
+            else:
+                result = module.query(module.LIB, args.action, key=args.id, term=args.query,
+                    media=args.media, tag=args.tag)
+            envelope["result"] = result
+            cards = result.get("cards", [result.get("card", result)] if "id" in result or "card" in result else [])
+            envelope["input_versions"] = {"cards": {card["id"]: card["version"] for card in cards}}
+            envelope["coverage"] = {"cards": len(cards)}
+            if result.get("decision_required"):
+                envelope["status"], code = "NEEDS_DECISION", 2
+                envelope["diagnostics"].append({"code": result.get("reason") or "STYLE_SELECTION_REQUIRED"})
+            elif not cards:
+                envelope["status"], code = "PARTIAL", 2
+                envelope["diagnostics"].append({"code": "NO_MATCH"})
         elif args.operation == "task":
             envelope["result"] = task(args.id, context=read_json(args.context) if args.context else {})
             result = envelope["result"]

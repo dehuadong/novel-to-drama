@@ -124,6 +124,14 @@ def task(task_id, root=ROOT, context=None):
     if task_id not in entries:
         raise ConfigError("TASK_NOT_FOUND", task_id)
     entry = entries[task_id]
+    context = {} if context is None else context
+    if not isinstance(context, dict):
+        raise ConfigError("INVALID_CONTEXT", "expected object")
+    for key, choices in entry.get("context_choices", {}).items():
+        if key not in context:
+            raise ConfigError("NEEDS_DECISION", key)
+        if not any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
+            raise ConfigError("INVALID_CONTEXT", key)
     selected = list(entry["required_resources"])
     for item in entry.get("conditional_resources", []):
         if condition(item["condition"], context or {}):

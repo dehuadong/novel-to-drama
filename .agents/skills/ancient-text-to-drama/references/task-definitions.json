@@ -128,11 +128,30 @@
             "key": "character_board",
             "value": "char-8"
           }
+        },
+        {
+          "resource_id": "n2d-p10-tpl-group-3",
+          "condition": {
+            "op": "eq",
+            "key": "group_board",
+            "value": true
+          }
         }
       ],
       "dependencies": [
         "N2D-P10-T02"
-      ]
+      ],
+      "context_choices": {
+        "character_board": [
+          "char-4",
+          "char-8",
+          "none"
+        ],
+        "group_board": [
+          true,
+          false
+        ]
+      }
     },
     {
       "id": "N2D-P10-T04",
@@ -150,10 +169,89 @@
         "style-fit",
         "style-translation"
       ],
-      "conditional_resources": [],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p10-tpl-scene-master",
+          "condition": {
+            "op": "eq",
+            "key": "scene_master",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-tpl-scene-5",
+          "condition": {
+            "op": "eq",
+            "key": "scene_five",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-tpl-prop-1",
+          "condition": {
+            "op": "eq",
+            "key": "prop_single",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-tpl-prop-4",
+          "condition": {
+            "op": "eq",
+            "key": "prop_four",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-tpl-white-empty",
+          "condition": {
+            "op": "eq",
+            "key": "empty_white",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m08",
+          "condition": {
+            "op": "eq",
+            "key": "empty_white",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m08",
+          "condition": {
+            "op": "eq",
+            "key": "scene_five",
+            "value": true
+          }
+        }
+      ],
       "dependencies": [
         "N2D-P10-T03"
-      ]
+      ],
+      "context_choices": {
+        "scene_master": [
+          true,
+          false
+        ],
+        "scene_five": [
+          true,
+          false
+        ],
+        "prop_single": [
+          true,
+          false
+        ],
+        "prop_four": [
+          true,
+          false
+        ],
+        "empty_white": [
+          true,
+          false
+        ]
+      }
     },
     {
       "id": "N2D-P10-T05",
