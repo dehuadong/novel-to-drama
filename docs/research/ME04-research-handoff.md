@@ -1,10 +1,10 @@
 # ME04及后续机械执行层研究交接（2026-12-06）
 <!-- N2D-HANDOFF-ME04 -->
 ## 当前入口
-仓库 dehuadong/novel-to-drama，研究分支 research/p11-p12-skill-design，PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md并核实实际PR/head；不凭交接覆盖更新。R01–R05、ME01–ME03、ME04-B01已完成研究；ME04-B01A研究设计已完成，B02-1已完成，下一任务为B02-2；ME04-B02–B04、ME05–ME07、R06/R07待完成。 用户同意先B01A再B02。当前只研究，不实施正式技能，不推进作品，不自动合并。
+仓库 dehuadong/novel-to-drama，研究分支 research/p11-p12-skill-design，PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md并核实实际PR/head；不凭交接覆盖更新。R01–R05、ME01–ME03、ME04-B01已完成研究；ME04-B01A研究设计已完成，B02已完成，下一任务为B03；ME04-B03–B04、ME05–ME07、R06/R07待完成。 用户同意先B01A再B02。当前只研究，不实施正式技能，不推进作品，不自动合并。
 ## 已完成成果及读取顺序
 - [机械层总交接](mechanical-execution-layer-handoff.md)、[P11/P12总交接](P11-P12-implementation-handoff.md)：总体边界。
-- [ME04 v0.6](ME04-creative-route-and-mechanical-design.md)：必读全文，N2D-ME04-GENRE-ROUTING / N2D-ME04-B01A-PLAN；提交 d133967532477c291fc4e4b1d9b36bc6c48ff061。
+- [ME04 v0.7](ME04-creative-route-and-mechanical-design.md)：必读全文，N2D-ME04-GENRE-ROUTING / N2D-ME04-B01A-PLAN；提交 eaf0176aff309bea337664019b3aba1db7028f14。
 - [ME03 v0.4](ME03-structured-resource-design.md)：资源单源、锚点提取、条件装配、模板契约、派生索引；素材占位纠正提交 21513186a49c16bdef86c533376c6bcd84b65c00。
 - [ME02 v0.3](ME02-existing-mechanical-layer.md)：G01–19现有脚本/技能/状态/门禁问题；提交 e151132556c8b29098509447961e26b3bab9cfc7。
 - [ME01 v0.8](ME01-reference-mechanical-layer.md)：B01–B07，27脚本覆盖清单、参考仓库机械层；提交 d56a0cfa17eb6670e642cbb150a88dd4679f4360。静态研究，不是运行验证；不重复研究。
@@ -24,4 +24,4 @@ B02 P1–4正文、人物、事件、专项素材机械索引；B03 P5–8开发
 - R05 74 JSON卡、11槽、14原卡+60候选、派生索引已确认；题材库独立。脚本确定性，模型专业判断；不全量JSON化、不重复台账、不膨胀日志。创作期不依赖CI，技能开发可测试；结构不代替语义验收。
 - 正式技能不含第三方库名/项目污染；研究可溯源。按AGENTS，分批提交读回，不直接main/强推/删除分支/自动合并。狐女永儿优先、贝州风云暂停，当前均不推进。
 ## 当前续接状态（2026-12-06）
-B01A研究设计已完成（80d73db140c77d46dd26dea8ee1dc44aba0cfa1e）。B02-1已完成，ME04 v0.6，提交 a8a3198fc3902cb8f8f0726a7640bb738fcc238b，锚点 N2D-ME04-B02-01。实际样本核查、正文定位、身份/关系、故事边界、事件、专项索引及生命周期初步设计已记录。下一任务B02-2：实际样本字段映射、最小索引样例、增量失效、测试矩阵。B02尚未整体完成，不启动B03。未实现脚本或运行测试，不修改正式技能或作品，不自动合并。
+ME04-B02整体研究完成，ME04 v0.7，提交 eaf0176aff309bea337664019b3aba1db7028f14，锚点 N2D-ME04-B02-01/02。已记录实际字段映射、最小索引样例、查询隔离、增量失效及16项候选测试。下一任务 ME04-B03：P5–8开发价值、授权、大纲结构及多工作线机械执行。继承B01A/B02，不重复研究。仅研究，未实现脚本或运行测试，不修改正式技能或作品，不自动合并。
