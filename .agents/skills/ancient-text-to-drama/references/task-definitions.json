@@ -65,6 +65,110 @@
       "dependencies": [
         "N2D-P0-T04"
       ]
+    },
+    {
+      "id": "N2D-P10-T01",
+      "phase": "P10",
+      "entry": "N2D-ENTRY-P10",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p10-t01",
+        "n2d-p10-m01",
+        "n2d-p10-m06"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P0-T05"
+      ]
+    },
+    {
+      "id": "N2D-P10-T02",
+      "phase": "P10",
+      "entry": "N2D-ENTRY-P10",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p10-t02",
+        "n2d-p10-m09",
+        "n2d-p10-m03",
+        "style-fit",
+        "style-translation"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P10-T01"
+      ]
+    },
+    {
+      "id": "N2D-P10-T03",
+      "phase": "P10",
+      "entry": "N2D-ENTRY-P10",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p10-t03",
+        "n2d-p10-m02",
+        "n2d-p10-m09",
+        "n2d-p10-m03",
+        "n2d-p10-m07",
+        "style-fit",
+        "style-translation"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p10-tpl-char-4",
+          "condition": {
+            "op": "eq",
+            "key": "character_board",
+            "value": "char-4"
+          }
+        },
+        {
+          "resource_id": "n2d-p10-tpl-char-8",
+          "condition": {
+            "op": "eq",
+            "key": "character_board",
+            "value": "char-8"
+          }
+        }
+      ],
+      "dependencies": [
+        "N2D-P10-T02"
+      ]
+    },
+    {
+      "id": "N2D-P10-T04",
+      "phase": "P10",
+      "entry": "N2D-ENTRY-P10",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p10-t04",
+        "n2d-p10-m04",
+        "n2d-p10-m05",
+        "n2d-p10-m06",
+        "n2d-p10-m03",
+        "n2d-p10-m09",
+        "n2d-p10-m07",
+        "style-fit",
+        "style-translation"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P10-T03"
+      ]
+    },
+    {
+      "id": "N2D-P10-T05",
+      "phase": "P10",
+      "entry": "N2D-ENTRY-P10",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p10-t05",
+        "n2d-p10-m07",
+        "n2d-p10-m03"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P10-T04"
+      ]
     }
   ]
 }
