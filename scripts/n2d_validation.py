@@ -605,3 +605,34 @@ def dependency_checks(records, workline, ownership):
             checks.append({"id": "ARTIFACT_DEPENDENCY", "status": status,
                            "artifact_id": record["artifact_id"], "dependency": key})
     return checks
+
+
+def check_prompt_references(prompt, references):
+    """Text-stage structural checks only; never require media existence."""
+    from n2d_core import ConfigError
+    if not isinstance(prompt, str) or not prompt.strip() or not isinstance(references, list):
+        raise ConfigError("INVALID_PROMPT_RECORD", "expected prompt and reference list")
+    checks = []
+    def check(key, ok):
+        checks.append({"id": key, "status": "PASS" if ok else "FAIL"})
+    ids = set()
+    for ref in references:
+        if not isinstance(ref, dict):
+            check("REFERENCE_RECORD", False)
+            continue
+        asset, role, status = ref.get("asset"), ref.get("role"), ref.get("status")
+        valid = all(isinstance(x, str) and x.strip() for x in (asset, role))
+        valid = valid and status in ("planned", "available", "bound")
+        check("REFERENCE_RECORD", valid)
+        if not valid:
+            continue
+        ids.add(asset)
+        if status == "planned":
+            check("PLANNED_NOT_BOUND", not ref.get("slot") and not ref.get("file"))
+        elif status == "bound":
+            check("BOUND_METADATA", bool(ref.get("slot") and ref.get("file")))
+    tokens = re.findall(r"\[REF:([^\[\]]+)\]", prompt)
+    check("REFERENCE_MAPPING", all(token in ids for token in tokens))
+    remainder = re.sub(r"\[REF:[^\[\]]+\]", "", prompt)
+    check("TEMPLATE_VARIABLES", not re.search(r"〔|〕|\[REF:|\{\{.*?\}\}", remainder))
+    return checks

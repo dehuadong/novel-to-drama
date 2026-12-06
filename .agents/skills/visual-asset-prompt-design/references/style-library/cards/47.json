@@ -1,0 +1,92 @@
+{
+  "id": "47",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-47",
+  "display_name": "卡梅隆",
+  "aliases": [],
+  "author_group": null,
+  "medium": "分支",
+  "medium_detail": "真人或三维（分别选型）。",
+  "branches": [
+    "真人",
+    "三维"
+  ],
+  "technique_tags": [
+    "史诗尺度"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "史诗尺度",
+      "guidance": "主体过小、群体复制、巨物无参照；以人物与建筑相对尺度及必要反应镜替代。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。",
+    "必须先确认真人或三维分支。",
+    "真人分支使用自然人体与实拍观感；三维分支使用已确认的三维建模与材质观感。不得跨分支混用形体与成像要求。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "清晰高动态范围成像。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "媒介一致的可信形体。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "冷暖轮廓与可辨暗部。",
+      "optional_techniques": [],
+      "conditions": [
+        "人物与道具资产板固定均匀中性照明优先。"
+      ]
+    },
+    "color": {
+      "baseline_candidate": "冷蓝与局部暖色。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "水雾尘埃有源。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "广景尺度与动作中景。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "金属水体可信响应。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "连续动作与明确反馈。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "大型奇观仅在实际剧情存在时分层设计。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "场景图锁尺度，特效图锁形态。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "避免技术奇观压倒人物。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}

@@ -32,3 +32,5 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Validate skill package structure
         run: python scripts/validate_skills.py --repo . --report-dir "$RUNNER_TEMP/n2d-skill-report"
+      - name: Validate committed style index without rewriting
+        run: python .agents/skills/visual-asset-prompt-design/scripts/style_library.py validate

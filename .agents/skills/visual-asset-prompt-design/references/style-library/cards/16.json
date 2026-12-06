@@ -1,0 +1,85 @@
+{
+  "id": "16",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-16",
+  "display_name": "刘镇伟",
+  "aliases": [],
+  "author_group": null,
+  "medium": "真人",
+  "medium_detail": "真人。",
+  "branches": [],
+  "technique_tags": [
+    "类型/装饰/色彩"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "类型/装饰/色彩",
+      "guidance": "风格漂移、无源色光、时代错置；固有色与实际光源优先。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "港式奇幻摄影。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "自然形体可有喜剧表情。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "柔和主光配有源彩光。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "color": {
+      "baseline_candidate": "蓝紫与暖色对照。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "局部幻光介质。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "中广角与反应近景。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "真实布料与发丝。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "明快反应与节奏反差。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "局部星芒或幻光有起落。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "身份图锁形体，特效图锁形态。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "避免满屏彩光遮脸。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}

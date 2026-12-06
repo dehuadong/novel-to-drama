@@ -1,0 +1,88 @@
+{
+  "id": "69",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-69",
+  "display_name": "罗小黑",
+  "aliases": [],
+  "author_group": null,
+  "medium": "二维",
+  "medium_detail": "二维动画。",
+  "branches": [],
+  "technique_tags": [
+    "动画/混合"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "动画/混合",
+      "guidance": "线条/材质/透视不一致、自动文字分格；保持媒介基线及连续动作。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。",
+    "保持二维水墨成像，与71号三维骨骼及三渲二水墨区别；不因相似色彩自动改变媒介。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "清洁线条与水墨氛围。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "统一简化比例。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "柔和分区光。",
+      "optional_techniques": [],
+      "conditions": [
+        "人物与道具资产板固定均匀中性照明优先。"
+      ]
+    },
+    "color": {
+      "baseline_candidate": "淡雅自然色。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "留白与薄墨。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "平视关系镜与环境留白。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "简化木石墨纹。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "轻盈动作与明确姿态。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "局部墨迹或奇幻效果仅在剧情需要时采用。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "角色锁轮廓场景锁留白。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "不转成三维塑料质感。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}

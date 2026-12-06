@@ -54,6 +54,188 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P0-T05"
+    },
+    {
+      "id": "p10-entry",
+      "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P10"
+    },
+    {
+      "id": "n2d-p10-m01",
+      "path": ".agents/skills/visual-asset-prompt-design/references/image-prompt-delivery.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M01"
+    },
+    {
+      "id": "n2d-p10-m02",
+      "path": ".agents/skills/visual-asset-prompt-design/references/visual-style-and-character-assets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M02"
+    },
+    {
+      "id": "n2d-p10-m03",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M03"
+    },
+    {
+      "id": "n2d-p10-m04",
+      "path": ".agents/skills/visual-asset-prompt-design/references/scene-prop-vfx-assets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M04"
+    },
+    {
+      "id": "n2d-p10-m05",
+      "path": ".agents/skills/visual-asset-prompt-design/references/scene-prop-vfx-assets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M05"
+    },
+    {
+      "id": "n2d-p10-m06",
+      "path": ".agents/skills/visual-asset-prompt-design/references/scene-prop-vfx-assets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M06"
+    },
+    {
+      "id": "n2d-p10-m07",
+      "path": ".agents/skills/visual-asset-prompt-design/references/image-prompt-delivery.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M07"
+    },
+    {
+      "id": "n2d-p10-m08",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M08"
+    },
+    {
+      "id": "n2d-p10-m09",
+      "path": ".agents/skills/visual-asset-prompt-design/references/visual-style-and-character-assets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M09"
+    },
+    {
+      "id": "n2d-p10-tpl-char-8",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-CHAR-8"
+    },
+    {
+      "id": "n2d-p10-tpl-char-4",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-CHAR-4"
+    },
+    {
+      "id": "n2d-p10-tpl-group-3",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-GROUP-3"
+    },
+    {
+      "id": "n2d-p10-tpl-scene-master",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-SCENE-MASTER"
+    },
+    {
+      "id": "n2d-p10-tpl-scene-5",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-SCENE-5"
+    },
+    {
+      "id": "n2d-p10-tpl-prop-1",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-PROP-1"
+    },
+    {
+      "id": "n2d-p10-tpl-prop-4",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-PROP-4"
+    },
+    {
+      "id": "n2d-p10-tpl-white-empty",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-WHITE-EMPTY"
+    },
+    {
+      "id": "n2d-p10-tpl-white-block",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-WHITE-BLOCK"
+    },
+    {
+      "id": "style-fit",
+      "path": ".agents/skills/visual-asset-prompt-design/references/style-library/fit-and-selection.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-STYLE-FIT"
+    },
+    {
+      "id": "style-translation",
+      "path": ".agents/skills/visual-asset-prompt-design/references/style-library/translation.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-STYLE-TRANSLATE"
+    },
+    {
+      "id": "n2d-p10-t01",
+      "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-T01"
+    },
+    {
+      "id": "n2d-p10-t02",
+      "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-T02"
+    },
+    {
+      "id": "n2d-p10-t03",
+      "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-T03"
+    },
+    {
+      "id": "n2d-p10-t04",
+      "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-T04"
+    },
+    {
+      "id": "n2d-p10-t05",
+      "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-T05"
     }
   ]
 }

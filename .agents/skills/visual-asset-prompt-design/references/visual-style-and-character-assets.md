@@ -104,7 +104,7 @@ P10不生成图片。交付的每条提示词必须可以独立复制给GPT Imag
 
 ## 6. 模板调用
 
-人物板调用 `asset-image-layout-and-purity.md` 的 N2D-P10-M03 与 N2D-P10-TPL-CHAR-8 或 N2D-P10-TPL-CHAR-4；固定群体调用 N2D-P10-TPL-GROUP-3。不得混用。特殊形态按单一视觉目标独立设计，不将不同年龄、肉身或造型混在同一板。交付调用 `image-prompt-delivery.md` N2D-P10-M07。
+人物板调用 `asset-image-layout-and-purity.md` 的 N2D-P10-M03 与 N2D-P10-TPL-CHAR-8 或 N2D-P10-TPL-CHAR-4；固定群体调用 N2D-P10-TPL-GROUP-3。不得混用。人物板背景及照明由 `asset-image-layout-and-purity.md` N2D-P10-M03 的固定项决定；共享风格按 [专业转译协议](style-library/translation.md) 取适用静态槽，不能覆盖固定项。换装、年龄及状态变化分别展开完整可见事实，计划参考占位仅在交付接线层记录，不冒充已有图。特殊形态按单一视觉目标独立设计，不将不同年龄、肉身或造型混在同一板。交付调用 `image-prompt-delivery.md` N2D-P10-M07。
 
 ## 7. 人物资产验收
 

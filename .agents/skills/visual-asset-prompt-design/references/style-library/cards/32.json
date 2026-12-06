@@ -1,0 +1,85 @@
+{
+  "id": "32",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-32",
+  "display_name": "奉俊昊",
+  "aliases": [],
+  "author_group": null,
+  "medium": "真人",
+  "medium_detail": "真人。",
+  "branches": [],
+  "technique_tags": [
+    "类型/装饰/色彩"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "类型/装饰/色彩",
+      "guidance": "风格漂移、无源色光、时代错置；固有色与实际光源优先。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "统一阶调类型摄影。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "自然形体。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "按空间分区照明。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "color": {
+      "baseline_candidate": "冷中性色与局部强调。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "实景空气。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "多层空间关系构图。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "生活材质。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "群体调度与节奏转折。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "剧情必要效果。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "场景锁层级与出入口。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "不因类型混搭改变资产。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}

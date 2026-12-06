@@ -1,4 +1,8 @@
 # I01 正式实施交接
+
+## 最新实施续接（2026-12-06）
+PR74已合并；PR75在 implementation/i02-shared-style-p10 开放draft，I02 A–E2已实施，工程基线8f6f7a9dd3f63778ab1ae4488b851b338a15bd65、CI 47664035349通过。当前唯一执行入口为 [I02正式实施交接](I02-implementation-handoff.md)，从E3最终验收开始。以下旧启动语、待合并或未实施状态为历史记录，不再作为执行入口。I02未最终验收，不提前启动I03或作品创作。
+
 <!-- N2D-HANDOFF-I01 -->
 PR73已获用户确认并合并，main研究基线11e637684387f3ce3f3704e27864753cc82ff641。研究结束，当前实施分支 implementation/p0-p10-p14-shared-foundation；先核实实际PR/head及AGENTS.md，不重复研究。当前仅交接，尚未实现或测试。
 ## 必读

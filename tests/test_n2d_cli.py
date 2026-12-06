@@ -30,16 +30,22 @@ class CLITests(unittest.TestCase):
             self.assertFalse(self.invoke(*args)["result"]["applied"])
             self.assertFalse(config.exists())
             self.assertTrue(self.invoke(*args, "--apply")["result"]["applied"])
-            self.assertEqual(self.invoke(*args, "--apply", code=2)["diagnostics"][0]["code"], "CONFIG_EXISTS")
+            self.assertEqual(self.invoke(*args, "--apply", code=1)["diagnostics"][0]["code"], "CONFIG_EXISTS")
             check = ("check", "--config", config, "--part", "production", "--phase")
             self.assertEqual(self.invoke(*check, "P10")["status"], "OK")
             self.assertEqual(self.invoke(*check, "P11", code=2)["status"], "PARTIAL")
             self.assertEqual(self.invoke(*check, "P11", "--workline", "x", code=1)["status"], "ERROR")
+            context = root / "context.json"
+            context.write_text(json.dumps({"character_board": "char-8", "group_board": False}), encoding="utf-8")
+            result = self.invoke("task", "N2D-P10-T03", "--context", context)
+            self.assertEqual(result["status"], "OK")
+            self.assertIn("n2d-p10-tpl-char-8", {r["id"] for r in result["result"]["resources"]})
+            self.assertFalse(any("P9" in x for x in result["result"]["dependency_order"]))
             self.assertFalse((root / "00-project").exists())
 
     def test_task_and_missing_resource(self):
         self.assertEqual(self.invoke("task", "N2D-P0-T03")["status"], "OK")
-        self.assertEqual(self.invoke("resource", "missing", code=2)["diagnostics"][0]["code"], "RESOURCE_NOT_FOUND")
+        self.assertEqual(self.invoke("resource", "missing", code=1)["diagnostics"][0]["code"], "RESOURCE_NOT_FOUND")
 
     def test_legacy_read_only(self):
         root = ROOT / "projects/san-sui-ping-yao"
@@ -49,7 +55,7 @@ class CLITests(unittest.TestCase):
 
     def test_json_argument_errors(self):
         for args in ((), ("check",), ("config", "--part", "invalid"), ("unknown",)):
-            result = self.invoke(*args, code=2)
+            result = self.invoke(*args, code=1)
             self.assertEqual(result["diagnostics"][0]["code"], "INVALID_ARGUMENTS")
             self.assertEqual(result["status"], "ERROR")
 

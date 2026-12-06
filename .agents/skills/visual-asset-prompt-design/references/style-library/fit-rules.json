@@ -1,0 +1,66 @@
+{
+  "schema_version": 1,
+  "anchor": "N2D-STYLE-FIT",
+  "media": {
+    "live_action": "真人",
+    "animation_2d": "二维",
+    "animation_3d": "三维",
+    "hybrid": "混合"
+  },
+  "branch_medium": "分支",
+  "require_explicit_branch": true,
+  "require_hybrid_roles": true,
+  "phase_slots": {
+    "P10": [
+      "imaging",
+      "form",
+      "tone",
+      "color",
+      "atmosphere",
+      "optics",
+      "materials",
+      "vfx",
+      "reference_roles",
+      "negative_constraints"
+    ],
+    "P11": [
+      "imaging",
+      "form",
+      "tone",
+      "color",
+      "atmosphere",
+      "optics",
+      "materials",
+      "performance",
+      "vfx",
+      "reference_roles",
+      "negative_constraints"
+    ],
+    "P12": [
+      "imaging",
+      "form",
+      "tone",
+      "color",
+      "atmosphere",
+      "optics",
+      "materials",
+      "performance",
+      "vfx",
+      "reference_roles",
+      "negative_constraints"
+    ],
+    "P14": [
+      "imaging",
+      "form",
+      "tone",
+      "color",
+      "atmosphere",
+      "optics",
+      "materials",
+      "performance",
+      "vfx",
+      "reference_roles",
+      "negative_constraints"
+    ]
+  }
+}

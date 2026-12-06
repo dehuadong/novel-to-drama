@@ -1,0 +1,88 @@
+{
+  "id": "76",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-76",
+  "display_name": "高反差粗线漫画",
+  "aliases": [],
+  "author_group": null,
+  "medium": "二维",
+  "medium_detail": "二维漫画。",
+  "branches": [],
+  "technique_tags": [
+    "动画/混合"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "动画/混合",
+      "guidance": "线条/材质/透视不一致、自动文字分格；保持媒介基线及连续动作。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。",
+    "名称为可见技法描述，不推断作者身份；漫画线条与网点不等于漫画分格，资产板遵守选定模板。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "粗黑线与网点。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "一致漫画比例。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "高反差色块。",
+      "optional_techniques": [],
+      "conditions": [
+        "人物与道具资产板固定均匀中性照明优先。"
+      ]
+    },
+    "color": {
+      "baseline_candidate": "有限强调色。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "图形化空气。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "剪影与动作构图。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "网点线纹区分材质。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "明确姿态与连续动作。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "速度线仅用于适用动态任务。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "角色锁线条场景锁构图。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "不自动生成分格气泡或字幕。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}

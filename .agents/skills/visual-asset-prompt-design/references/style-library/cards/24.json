@@ -1,0 +1,85 @@
+{
+  "id": "24",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-24",
+  "display_name": "今村昌平",
+  "aliases": [],
+  "author_group": null,
+  "medium": "真人",
+  "medium_detail": "真人。",
+  "branches": [],
+  "technique_tags": [
+    "动作/主观"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "动作/主观",
+      "guidance": "晃动、残影、夸张或拥挤遮挡动作因果；明确路径、接触、结果，必要时稳定镜头。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "粗粝现实摄影。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "自然群体差异。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "自然光与遮挡阴影。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "color": {
+      "baseline_candidate": "土色与固有色。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "实际尘土天气。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "群像中远景与关系镜。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "粗布泥土木石。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "拥挤中可辨行动。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "真实环境反馈。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "群像锁身份场景锁通道。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "不新增伤害或混乱。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}

@@ -1,0 +1,85 @@
+{
+  "id": "30",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-30",
+  "display_name": "铃木敏郎",
+  "aliases": [],
+  "author_group": null,
+  "medium": "二维",
+  "medium_detail": "二维水彩。",
+  "branches": [],
+  "technique_tags": [
+    "柔光/肖像"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "柔光/肖像",
+      "guidance": "五官细节丢失、光晕遮脸、肖像构图压倒动作；保留可辨轮廓与必要全景。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "手绘水彩纸感。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "自然简化比例。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "柔和日光。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "color": {
+      "baseline_candidate": "淡雅透明色。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "轻薄空气透视。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "平视中景生活构图。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "水彩木石织物笔触。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "轻缓生活动作。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "自然风水变化。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "身份图锁轮廓，场景图锁笔触。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "避免三维塑料反光。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}
