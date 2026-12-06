@@ -46,6 +46,16 @@ def compile_template(template_id, values=None):
         if v is None:
             return ""
         return v.strip().rstrip("。") + match[2] if match[2] else v.strip()
-    result["prompt"] = pattern.sub(replace, body).strip()
+    prompt = pattern.sub(replace, body).strip()
+    if template_id == "PROP-4":
+        key = next(iter(optional))
+        target = values.get(key)
+        if target is not None:
+            views = {"右上": "右上：45度侧向完整视图", "左下": "左下：顶部俯视"}
+            if target not in views:
+                raise ConfigError("INVALID_BACK_VIEW_SLOT", target)
+            prompt = prompt.replace(views[target], target + "：背面完整视图", 1)
+            prompt = prompt.replace(target + "。", "", 1)
+    result["prompt"] = prompt
     result["semantic_status"] = "NEEDS_REVIEW"
     return result
