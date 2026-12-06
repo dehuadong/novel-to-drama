@@ -40,22 +40,23 @@ def compile_template(template_id, values=None):
             continue
         if not isinstance(v, str) or not v.strip() or "〔" in v or "〕" in v:
             raise ConfigError("INVALID_OR_MISSING_SLOT", s)
-    pattern = re.compile(r"〔([^〕]+)〕(。?)")
-    def replace(match):
-        v = values.get(match[1])
-        if v is None:
-            return ""
-        return v.strip().rstrip("。") + match[2] if match[2] else v.strip()
-    prompt = pattern.sub(replace, body).strip()
+    control_slot = None
     if template_id == "PROP-4":
-        key = next(iter(optional))
-        target = values.get(key)
+        control_slot = next(iter(optional))
+        target = values.get(control_slot)
         if target is not None:
             views = {"右上": "右上：45度侧向完整视图", "左下": "左下：顶部俯视"}
             if target not in views:
                 raise ConfigError("INVALID_BACK_VIEW_SLOT", target)
-            prompt = prompt.replace(views[target], target + "：背面完整视图", 1)
-            prompt = prompt.replace(target + "。", "", 1)
-    result["prompt"] = prompt
+            if body.count(views[target]) != 1:
+                raise ConfigError("TEMPLATE_CONTRACT_DRIFT", target)
+            body = body.replace(views[target], target + "：背面完整视图", 1)
+    pattern = re.compile(r"〔([^〕]+)〕(。?)")
+    def replace(match):
+        v = values.get(match[1])
+        if v is None or match[1] == control_slot:
+            return ""
+        return v.strip().rstrip("。") + match[2] if match[2] else v.strip()
+    result["prompt"] = pattern.sub(replace, body).strip()
     result["semantic_status"] = "NEEDS_REVIEW"
     return result
