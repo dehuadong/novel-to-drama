@@ -1,4 +1,4 @@
-# ME01 参考仓库机械层源码研究 v0.3
+# ME01 参考仓库机械层源码研究 v0.4
 <!-- N2D-ME01-B01 -->
 基准：dehuadong/manju-laoli-skill commit 5b7befe9d5ecde9ee4e624adf4456d4fe89aca2f，实际 commit tree 82d59868bcc3900e09274e3ad28b8d595fee2a46；HEAD递归接口返回未截断。静态核读，未执行脚本。继承R01–R05及十点初研，不修改正式技能。
 ## 覆盖清单
@@ -52,3 +52,17 @@ parse_script依赖--names（默认示例人物），按剧本/分镜格式正则
 528行；CONTRACT_ITEMS_FULL与print_init_checklist生成清单，audit_markdown返回issues/warns/passed，--mode auto/full/board-lite、--delivery full-project/agent-bundle/feed-only、--director、--init、--self-test；CLI 0/1/2。_audit_p0a_locks调用check_locks，允许相对路径引用唯一锁台账，realpath/commonpath限制目录；读取异常可能吞掉，依赖失败归warn。按关键词识别交付范围、模板指纹、风格词、站位/故事板/接线/连续性；feed-only过滤契约码，资产另册仅声明即可豁免部分检查；CT5-P4F仅两栏存在，不等于七段齐全；CT1-P1B在清单声明但未见对应实现；P45跨段长镜触发未实际实现（pass空分支），文字宣称三条件；风格硬编码14卡、两词命中即过，未知卡可能静默跳过。总控SKILL L95/L97明确开工及交付调用；validate_prompt finalize亦调用。吸收按任务交付范围生成检查、引用现有事实源、路径边界；不新增人工重复清单，以现有任务锚点/manifest派生，检查真实文件版本、ID覆盖和模板字段，规则声明与实现覆盖测试，未适用与未执行分离，结构指纹不代替语义验收。R05风格卡单源生成验证索引，不硬编码第二份词库。
 ### B03综合
 ME03/05/06/07候选：单源派生、规则注册及作用域、统一诊断、可选无损修复、内容ID对账、交付契约覆盖。当前11个脚本完成本轮专项核读，2个继承风格研究，1个验证器架构专项（规则细目待补），12个其余脚本待核读。下一批project_bundle、check_asset_blocks、build_board_lite、check_p45，继续实际源码与调用处核读。未实施、未运行。
+
+## B04 项目包、资产及预演故事板
+<!-- N2D-ME01-B04 -->
+同一参考commit，静态核读，未运行。看板HTML表现层未逐行审计。
+### short-drama-director/scripts/project_bundle.py（29cdae65e0fffd456a90483bf1c8478fbd0d8a06）
+273行，load_project拒绝重复JSON键及非有限常量；validate严格字段/类型、全局ID、引用存在性、段镜时长无缝覆盖、总时长、对白估时，输出结构状态与semantic_status恒needs_review；render同源导出assets-prompts.md与P3CLEAN_GRID.md，明确未生图；export_bundle先校验再暂存整目录发布，拒绝覆盖；CLI validate/export -o、--self-test。总控SKILL L623引用project-bundle-contract.md。吸收结构与语义分离、稳定ID/类型引用、确定性时间检查、原子发布；不照搬全项目单JSON、固定16:9（与八格3:2冲突）、固定语速、入口出口字符串相等或任意非空transition即豁免、sqrt格数及一镜一格默认；状态应基于事件及类型字段，面板由专业预演目标决定。现有manifest/分册优先，按数据性质选择唯一事实源。
+### short-drama-director/scripts/check_asset_blocks.py（f423e4540a9d24ab0cf0d67212d98148c123474b）
+314行，split_blocks按图N标题及同级/上级边界，classify关键词识别道具/五宫格/白模/九宫格/角色/母版，check_block A1跨条引用、A2画幅（八格3:2例外）、A3宫格、A4角色、A6道具、A7未知、A8白模底图；CLI --min-blocks/--json/--self-test，零块A0失败，0/1/2。资产SKILL L104、总控L571/L574调用。风险：A3声称八字段但仅直接检查三标题及若干关键词；A5声明未见实现；A8编号复用；八格仅查面部标记及声线；母版无专属完整检查；图号重复/真实资产覆盖未查，围栏内标题可能误切，跨条引用正则可能误伤合法参考图。吸收每资产独立可复制、按模板ID/版本/用户选择4或8格验证完整字段、画幅及格数，明确真实参考图与文档省略区别，预期资产ID集合覆盖，模板完整正文仍由专业技能生成；不以关键词命中证明生图效果。
+### short-drama-director/scripts/build_board_lite.py（2da9053636a4ce46c8b9c6c10e8329d65e13629e）
+1167行，核读parse_md主要分支、CLI、导出及旁册接口，HTML样式/交互及全部自测未逐行核读。MD唯一事实源，parse_md按标题/围栏/表格/时间行拆出meta/assets/asset_prompts/segments/warnings等，原文与拆解并存，缺字段warn仍输出；段镜按解析顺序重新编号，offset按各段末镜最大end累计；build_html离线单文件；export_srt_text按镜头全时段抽首个台词标记，export_timeline_csv_text段内及累计时间；--export-json/--export-srt/--export-csv/--assets-from/--model/--aspect/--out/--self-test。旁册相对路径限制，按code去重合并但冲突不显式报错；默认直接写输出。总控SKILL L506 /看板触发。吸收只读派生视图、原文复制、按需旁册及诊断；不把看板变固定产物，不以解析顺序代替稳定ID，不把生成段累计时长等同剪辑时间或镜长等同字幕真实时长；缺失解析显示未核验，派生视图不可作为正式验收，冲突报告而非静默覆盖。
+### sd-storyboard-engine/scripts/check_p45.py（e1c2cfc81121e2471973c11cc6ac38a640796f63）
+335行，split_segments段N、prompt_block、check_text检查段结构/格数编号/六问关键词/术语与占位/图片核验声明/预期段覆盖/镜号映射；空镜豁免人物四问；--feed解析text围栏顺序与固定整数时码镜行，P45A核首镜景别/存在性，P45B格数多于镜数warn；--segments/--m2/--json/--self-test。总控SKILL L200默认必出并叠加条件门、故事板SKILL L279明确交付前运行。与B03 audit_contract条件描述不一致，不能直接迁移。风险：任意豁免文字可降级全部缺段，重复段号未明确检查，合并第二镜仅计覆盖不验证存在/景别，缺镜warn，格数大于镜数可能是合法动作相位拆分；六问关键词不证明语义，m2参数不证明实际看图。吸收预演目标、段/镜/格稳定映射、明确豁免范围、空镜条件字段、图片状态真实凭证；预演触发与专业选择由R03/P11-P12既定设计及ME05综合确定，不强制参考仓库默认必出，不把格数等同镜数，支持一镜多相位及多镜合格且有依据。
+### B04综合
+ME03/05/06/07候选：混合事实源、模板版本化字段契约、真实资产覆盖、派生视图按需、预演映射及明确豁免、原子输出。累计14个脚本专项核读、1个看板核心部分核读、1个验证器架构部分核读、2个继承风格研究、8个其余脚本待核读（沿用B03统计口径，最终以逐文件清单复核）。下一批rolling_checkpoint、validate_episode、generate_emotion_curve、validate_seedance_segment_map，随后四个测试与check_package（按实际剩余清单校正计数）。未实施、未运行。
