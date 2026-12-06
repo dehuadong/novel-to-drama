@@ -1,0 +1,156 @@
+{
+  "id": "52",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-52",
+  "display_name": "罗杰·狄金斯",
+  "aliases": [],
+  "author_group": null,
+  "medium": "真人",
+  "medium_detail": "按已确认媒介",
+  "branches": [],
+  "technique_tags": [
+    "动机光"
+  ],
+  "narrative_tasks": [
+    "古装宫斗权谋",
+    "严肃历史正剧",
+    "高级电影感文戏对峙",
+    "荒野/冷宫绝境反制（本集《锁深宫》同源美学标杆）"
+  ],
+  "risks": [
+    {
+      "category": "动机光",
+      "guidance": "按实际动作、特效与空间任务核对可读性及连续性，不按源评级硬禁题材。"
+    }
+  ],
+  "conditions": [
+    "人物身份、体态、服装、时代、剧情、资产模板和实际光源优先。",
+    "卡中数值、天气、道具、动作、特效及禁项均按实际任务选用；不强制新增事件或删除剧情需要的效果。",
+    "参考职责服从P10 M07；不把示例当作已提供素材。",
+    "阴影侧取景按实际光源选择；不固定推拉距离、冻结时长或光圈。"
+  ],
+  "alternatives": [],
+  "source_type": "researched_full_card",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "大画幅数字电影摄影机无损质感，高光滚降极其柔顺自然，暗部纯净深邃，微细颗粒",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "form": {
+      "baseline_candidate": "7.0 头身真实立体骨相，鼻梁、眉弓与下颌折角在单侧光下立体如雕塑，真实皮肤肌理",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "tone": {
+      "baseline_candidate": "光比区间：[1:5, 1:10]，强制阴影侧取景（Camera from Shadow Side），禁正面平光",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "color": {
+      "baseline_candidate": "主调冷青灰与烛火暖琥珀分离（色温区间：[2800K, 5600K]）；饱和度区间：[低, 中]",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "atmosphere": {
+      "baseline_candidate": "真实风雪、薄雾或烽烟（≤2 层），完全由画面内真实门窗或火把照亮，禁无源蓝光色溢",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "optics": {
+      "baseline_candidate": "镜头区间：[32mm, 85mm]，35mm 建立笔直几何空间，85mm F1.4 浅景深死锁眼部焦点",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "materials": {
+      "baseline_candidate": "粗砺木石风化肌理、烛火映照下的丝绸微光、冷铁甲胄与真实毛孔汗毛细节纤毫毕现",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "performance": {
+      "baseline_candidate": "帧率区间：[24fps, 60fps]，固定机位呼吸微动为主，推拉严格限位 10~15 厘米极慢物理位移",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "vfx": {
+      "baseline_candidate": "零虚拟发光特效，以熊熊火把、风雪光影、强逆光剪影构成极致电影视觉奇观",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "reference_roles": {
+      "baseline_candidate": "只参考空间几何结构、人物骨相与服饰材质；不参考均匀高亮度的棚拍光线",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "negative_constraints": {
+      "baseline_candidate": "禁无源夜戏蓝光满铺 · 禁正面平光 · 禁大跨度变焦推拉 · 禁塑料磨皮脸 · 禁背景焦点漂移",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    }
+  },
+  "candidate_ranges": {
+    "tone": [
+      [
+        "1:5",
+        "1:10"
+      ]
+    ],
+    "color": [
+      [
+        "2800K",
+        "5600K"
+      ],
+      [
+        "低",
+        "中"
+      ]
+    ],
+    "optics": [
+      [
+        "32mm",
+        "85mm"
+      ]
+    ],
+    "performance": [
+      [
+        "24fps",
+        "60fps"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "kind": "visual",
+      "text": "成像底层：大画幅数字电影摄影无损质感，高光滚降柔顺，暗部纯净深邃\n形体骨相：7.0 头身真实立体骨相，鼻梁眉弓与下颌折角在单侧光下如雕塑\n影调区间：光比 [1:5, 1:10]，强制阴影侧取景（阴面朝向镜头），禁正面平光\n色彩区间：主调冷青灰与烛火暖琥珀分离，色温 [2800K, 5600K]，饱和度 [低, 中]\n空气介质：真实风雪、薄雾或烽烟（≤2 层），仅由门窗或火把照亮，禁无源蓝光\n光学区间：镜头 [32mm, 85mm]，35mm建笔直几何空间，85mm F1.4浅景深锁焦眼部\n材质响应：粗砺木石风化肌理、烛火下丝绸微光、冷铁甲胄与真实毛孔纤毫毕现\n特效语言：零虚拟发光粒子，以火把群光、风雪光影与强逆光剪影构成电影奇观",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    },
+    {
+      "kind": "performance",
+      "text": "帧率区间：[24fps, 60fps]，固定机位极细微呼吸微动为主，推拉限位 10~15 厘米\n情绪转折镜先保持 0.5 秒完全静止冻结，再以极慢速度物理推入锁死解剖级微表情",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    }
+  ]
+}

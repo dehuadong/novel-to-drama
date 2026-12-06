@@ -1,0 +1,150 @@
+{
+  "id": "66",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-66",
+  "display_name": "暗黑神话游戏CG",
+  "aliases": [],
+  "author_group": null,
+  "medium": "三维",
+  "medium_detail": "按已确认媒介",
+  "branches": [],
+  "technique_tags": [
+    "史诗尺度"
+  ],
+  "narrative_tasks": [
+    "暗黑东方神话史诗",
+    "主机游戏 CG 质感动作大片",
+    "妖魔古刹重武器肉搏与法相大战"
+  ],
+  "risks": [
+    {
+      "category": "史诗尺度",
+      "guidance": "按实际动作、特效与空间任务核对可读性及连续性，不按源评级硬禁题材。"
+    }
+  ],
+  "conditions": [
+    "人物身份、体态、服装、时代、剧情、资产模板和实际光源优先。",
+    "卡中数值、天气、道具、动作、特效及禁项均按实际任务选用；不强制新增事件或删除剧情需要的效果。",
+    "参考职责服从P10 M07；不把示例当作已提供素材。"
+  ],
+  "alternatives": [],
+  "source_type": "researched_full_card",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "虚幻 5（UE5）影视级主机游戏 CG 渲染，路径追踪全局光照，8K 微距级粗粝表面肌理，胶片级暗部滚降",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "form": {
+      "baseline_candidate": "7.5 头身写实偏硬朗东方暗黑神话骨相，肌肉发力紧绷感与神魔巨物压迫感兼备，重心极度扎实沉稳",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "tone": {
+      "baseline_candidate": "光比区间：[1:6, 1:10]，重度暗调高反差（Chiaroscuro），古刹/残殿破洞射入强烈丁达尔体积光束",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "color": {
+      "baseline_candidate": "主调玄铁黑、古铜褐与苍苔灰暗黑底色，点缀炽烈熔金火光或幽冥暗红；饱和度区间：[低, 中]",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "atmosphere": {
+      "baseline_candidate": "浓重古战场尘雾、飞舞香灰余烬与兵器交击迸射的金红火星（≤2 层）",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "optics": {
+      "baseline_candidate": "镜头区间：[21mm, 75mm]，低角度广角仰拍巨物神魔压迫与中近景贴身重武器肉搏手持微震交替",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "materials": {
+      "baseline_candidate": "锻打玄铁鱼鳞甲划痕、风化青石佛像苔藓、浓密毛发皮革与泥雪血污的 PBR 物理反射纤毫毕现",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "performance": {
+      "baseline_candidate": "帧率区间：[24fps, 96fps]，重兵器挥砸的沉重惯性、硬碰硬瞬间强烈震屏顿挫与烟尘炸开慢镜",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "vfx": {
+      "baseline_candidate": "写实物理粒子特效（金红火星迸射、炽热熔岩裂纹、狂暴气浪卷起碎石枯叶、实质化金光法相）",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "reference_roles": {
+      "baseline_candidate": "只参考 3D 游戏 CG 高精建模骨相与重甲古建质感；不采用 2D 扁平卡通或高饱和糖果色",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "negative_constraints": {
+      "baseline_candidate": "禁2D卡通描边 · 禁高饱和糖果塑料色 · 禁轻飘无重力动作 · 禁均匀平光网游感 · 禁现代建筑元素",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    }
+  },
+  "candidate_ranges": {
+    "tone": [
+      [
+        "1:6",
+        "1:10"
+      ]
+    ],
+    "color": [
+      [
+        "低",
+        "中"
+      ]
+    ],
+    "optics": [
+      [
+        "21mm",
+        "75mm"
+      ]
+    ],
+    "performance": [
+      [
+        "24fps",
+        "96fps"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "kind": "visual",
+      "text": "成像底层：虚幻5影视级主机游戏CG渲染，路径追踪全局光照，8K微距级粗粝表面肌理，胶片级暗部滚降\n形体骨相：7.5 头身写实偏硬朗东方暗黑神话骨相，肌肉发力紧绷感与神魔巨物压迫感兼备，重心极度扎实\n影调区间：光比 [1:6, 1:10]，重度暗调高反差，古刹/残殿破洞射入强烈丁达尔体积光束\n色彩区间：主调玄铁黑、古铜褐与苍苔灰暗黑底色，点缀炽烈熔金火光或幽冥暗红，饱和度 [低, 中]\n空气介质：浓重古战场尘雾、飞舞香灰余烬与兵器交击迸射的金红火星（≤2 层）\n光学区间：镜头 [21mm, 75mm]，低角度广角仰拍巨物神魔压迫与中近景贴身重武器肉搏手持微震交替\n材质响应：锻打玄铁鱼鳞甲划痕、风化青石佛像苔藓、浓密毛发皮革与泥雪血污的PBR物理反射纤毫毕现\n特效语言：写实物理粒子特效（金红火星迸射、炽热熔岩裂纹、狂暴气浪卷起碎石枯叶、实质化金光法相）",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    },
+    {
+      "kind": "performance",
+      "text": "帧率区间：[24fps, 96fps]，重兵器挥砸的沉重物理惯性、硬碰硬瞬间强烈震屏顿挫与烟尘炸开慢镜交替\n每招必现蹬地拧腰送肩的真实发力重量感与受击护甲凹陷/滑退反馈",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    }
+  ]
+}

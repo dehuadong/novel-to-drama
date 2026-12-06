@@ -1,0 +1,151 @@
+{
+  "id": "06",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-06",
+  "display_name": "乌尔善",
+  "aliases": [],
+  "author_group": null,
+  "medium": "真人",
+  "medium_detail": "按已确认媒介",
+  "branches": [],
+  "technique_tags": [
+    "史诗尺度"
+  ],
+  "narrative_tasks": [
+    "上古神话史诗",
+    "玄幻宗门大战",
+    "沙场千军攻伐",
+    "巨兽法相降临"
+  ],
+  "risks": [
+    {
+      "category": "史诗尺度",
+      "guidance": "按实际动作、特效与空间任务核对可读性及连续性，不按源评级硬禁题材。"
+    }
+  ],
+  "conditions": [
+    "人物身份、体态、服装、时代、剧情、资产模板和实际光源优先。",
+    "卡中数值、天气、道具、动作、特效及禁项均按实际任务选用；不强制新增事件或删除剧情需要的效果。",
+    "参考职责服从P10 M07；不把示例当作已提供素材。"
+  ],
+  "alternatives": [],
+  "source_type": "researched_full_card",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "IMAX 级大画幅厚重油画质感，高动态范围保留烈火高光与深邃暗部，极细胶片颗粒",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "form": {
+      "baseline_candidate": "7.5 头身雄浑古典体魄，骨相深邃立体，披挂厚重青铜兽纹重甲或粗犷图腾战袍",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "tone": {
+      "baseline_candidate": "光比区间：[1:5, 1:9]，宏大顶逆天光或低位篝火暖光，明暗体块如雕塑般分明",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "color": {
+      "baseline_candidate": "主调土红、骨白与青铜金，冷青夜色作反衬；饱和度区间：[中, 高]，浓烈厚重",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "atmosphere": {
+      "baseline_candidate": "战场漫天黄沙、篝火火星与浓重黑烟（≤2 层），逆光下形成壮阔体积光幕",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "optics": {
+      "baseline_candidate": "镜头区间：[21mm, 50mm]，低机位仰拍强化巨物与战阵压迫感，对称庄严构图",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "materials": {
+      "baseline_candidate": "铸造青铜绿锈与金芒、兽骨粗砺纹理、厚重皮革战损裂口、石雕图腾风化斑驳",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "performance": {
+      "baseline_candidate": "帧率区间：[24fps, 96fps]，庄严沉稳轨道推进与雷霆重击升格交替，大开大合",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "vfx": {
+      "baseline_candidate": "具象化图腾巨兽法相、熔岩烈焰与雷霆阵列，带真实物理风压、地面震裂与尺度参照",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "reference_roles": {
+      "baseline_candidate": "只参考上古青铜器纹样、盔甲形制与人物骨相；不参考西式魔幻精灵铠甲",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "negative_constraints": {
+      "baseline_candidate": "禁西式哥特魔幻铠甲 · 禁廉价荧光塑料特效 · 禁现代平整建材 · 禁轻浮小碎步 · 禁网红脸",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    }
+  },
+  "candidate_ranges": {
+    "tone": [
+      [
+        "1:5",
+        "1:9"
+      ]
+    ],
+    "color": [
+      [
+        "中",
+        "高"
+      ]
+    ],
+    "optics": [
+      [
+        "21mm",
+        "50mm"
+      ]
+    ],
+    "performance": [
+      [
+        "24fps",
+        "96fps"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "kind": "visual",
+      "text": "成像底层：大画幅厚重油画质感，高动态范围保留烈火与暗部，细微颗粒\n形体骨相：7.5 头身雄浑古典体魄，骨相深邃立体，披挂青铜兽纹重甲\n影调区间：光比 [1:5, 1:9]，宏大顶逆天光或低位篝火暖光，体块分明\n色彩区间：主调土红、骨白与青铜金，冷青夜色反衬，饱和度 [中, 高]\n空气介质：漫天黄沙、篝火火星与浓烟（≤2 层），逆光形成壮阔体积光幕\n光学区间：镜头 [21mm, 50mm]，低机位仰拍强化巨物压迫感，对称构图\n材质响应：铸造青铜绿锈与金芒、兽骨粗砺纹理、厚皮革战损、石雕风化\n特效语言：具象化图腾巨兽与熔岩雷霆阵列，带真实风压、震裂与尺度参照",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    },
+    {
+      "kind": "performance",
+      "text": "帧率区间：[24fps, 96fps]，庄严沉稳轨道推进与雷霆重击升格交替\n动作大开大合具千钧重量感，重兵器挥击必带地面震裂与气浪扬尘反馈\n巨物与法相入画必带熟悉尺度参照物（人物/战马/旌旗）",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "id": "64",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-64",
+  "display_name": "MAPPA",
+  "aliases": [],
+  "author_group": null,
+  "medium": "二维",
+  "medium_detail": "二维厚涂动画",
+  "branches": [],
+  "technique_tags": [
+    "动作/主观"
+  ],
+  "narrative_tasks": [
+    "都市异能战斗",
+    "高燃奇幻热血漫剧",
+    "2D/三渲二神魔对决",
+    "严禁用于真人实拍基底项目"
+  ],
+  "risks": [
+    {
+      "category": "动作/主观",
+      "guidance": "按实际动作、特效与空间任务核对可读性及连续性，不按源评级硬禁题材。"
+    }
+  ],
+  "conditions": [
+    "人物身份、体态、服装、时代、剧情、资产模板和实际光源优先。",
+    "卡中数值、天气、道具、动作、特效及禁项均按实际任务选用；不强制新增事件或删除剧情需要的效果。",
+    "参考职责服从P10 M07；不把示例当作已提供素材。",
+    "二维厚涂基底；不强制每镜肉搏或电弧。"
+  ],
+  "alternatives": [],
+  "source_type": "researched_full_card",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "次世代 2D 厚涂动画结合 3D 摄影机运镜，重黑线手绘描边，明暗交界线带锋利排线质感",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "form": {
+      "baseline_candidate": "7.5~8 头身修长精悍动漫骨相，瞳孔高光锐利有层次，高速运动时肢体允许张力拉伸变形",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "tone": {
+      "baseline_candidate": "光比区间：[1:5, 1:9]，高对比度硬边二分阴影，逆光边缘镀强烈高光色带",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "color": {
+      "baseline_candidate": "主调冷灰都市底色配高饱和异能撞色（幽蓝/赤红/暗紫）；饱和度区间：[中, 高]",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "atmosphere": {
+      "baseline_candidate": "飞溅碎石、气浪烟尘与能量残影粒子（≤2 层），随高速冲刺呈放射状向四周排开",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "optics": {
+      "baseline_candidate": "镜头区间：[18mm, 50mm]，超广角贴脸透视畸变与中景全身高速跟拍交替",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "materials": {
+      "baseline_candidate": "手绘布料硬朗折角、崩碎混凝土块、刀刃高对比金属色块与半透明能量流体分层清晰",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "performance": {
+      "baseline_candidate": "帧率区间：[24fps, 120fps]，极速冲刺跟拍与命中瞬间 3 帧黑白冲击闪帧（Impact Frame）",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "vfx": {
+      "baseline_candidate": "手绘粗笔触三层复合特效（黑红电弧外层 + 流体能量中层 + 亮白核心），带强烈震屏顿挫",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "reference_roles": {
+      "baseline_candidate": "只参考动漫人设五官发色与服装款式；不参考真人实拍皮肤毛孔材质",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "negative_constraints": {
+      "baseline_candidate": "禁真人写实毛孔 · 禁柔和模糊水彩风 · 禁站桩发光不动 · 禁平庸慢速镜头 · 禁廉价塑料3D",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    }
+  },
+  "candidate_ranges": {
+    "tone": [
+      [
+        "1:5",
+        "1:9"
+      ]
+    ],
+    "color": [
+      [
+        "中",
+        "高"
+      ]
+    ],
+    "optics": [
+      [
+        "18mm",
+        "50mm"
+      ]
+    ],
+    "performance": [
+      [
+        "24fps",
+        "120fps"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "kind": "visual",
+      "text": "成像底层：次世代2D厚涂动画结合3D运镜，重黑线手绘描边，明暗交界带排线\n形体骨相：7.5~8 头身修长精悍动漫骨相，瞳孔高光锐利，高速运动允许张力变形\n影调区间：光比 [1:5, 1:9]，高对比硬边二分阴影，逆光边缘镀强烈高光色带\n色彩区间：主调冷灰都市底色配高饱和异能撞色（幽蓝/赤红），饱和度 [中, 高]\n空气介质：飞溅碎石、气浪烟尘与能量残影粒子（≤2 层），随冲刺呈放射状排开\n光学区间：镜头 [18mm, 50mm]，超广角贴脸透视畸变与中景全身高速跟拍交替\n材质响应：手绘布料硬朗折角、崩碎混凝土块、刀刃高对比色块与流体分层清晰\n特效语言：手绘粗笔触三层复合特效（黑红电弧+流体中层+亮白核心），震屏顿挫",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    },
+    {
+      "kind": "performance",
+      "text": "帧率区间：[24fps, 120fps]，极速冲刺跟拍与命中瞬间 3 帧黑白冲击闪帧交替\n打斗全程保持高密度位移与贴身肉搏，每镜必有重心转移与受击形变",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    }
+  ]
+}

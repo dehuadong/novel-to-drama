@@ -1,0 +1,152 @@
+{
+  "id": "09",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-09",
+  "display_name": "徐克",
+  "aliases": [],
+  "author_group": null,
+  "medium": "真人",
+  "medium_detail": "按已确认媒介",
+  "branches": [],
+  "technique_tags": [
+    "动作/主观"
+  ],
+  "narrative_tasks": [
+    "玄幻仙侠",
+    "武侠",
+    "都市异能",
+    "高燃打戏"
+  ],
+  "risks": [
+    {
+      "category": "动作/主观",
+      "guidance": "按实际动作、特效与空间任务核对可读性及连续性，不按源评级硬禁题材。"
+    }
+  ],
+  "conditions": [
+    "人物身份、体态、服装、时代、剧情、资产模板和实际光源优先。",
+    "卡中数值、天气、道具、动作、特效及禁项均按实际任务选用；不强制新增事件或删除剧情需要的效果。",
+    "参考职责服从P10 M07；不把示例当作已提供素材。",
+    "实体化法术是否可阻挡由剧本决定。"
+  ],
+  "alternatives": [],
+  "source_type": "researched_full_card",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "数字高动态范围采集，硬边高光滚降，无胶片颗粒，全片无塑胶感",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "form": {
+      "baseline_candidate": "真人分支保留已确认的真实骨相、自然比例及身份；可选锐利眉眼、清晰面部轮廓与服装垂坠质感，不采用非写实真人五官。",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "tone": {
+      "baseline_candidate": "光比区间：[1:6, 1:10]，暗部保留细节，禁止均匀柔光",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "color": {
+      "baseline_candidate": "主调冷蓝，暖金仅作锋口/边缘点缀；饱和度区间：[中, 高]；肤色不得被冷调洗白",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "atmosphere": {
+      "baseline_candidate": "体积雾弥漫（≤2 层），断层尘埃可见光柱，远景有大气透视衰减",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "optics": {
+      "baseline_candidate": "广角区间：[21mm, 28mm] 为主，轻微桶形畸变，浅景深仅在特写允许",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "materials": {
+      "baseline_candidate": "金属冷硬高光、绸缎垂坠、皮革磨损毛边；兵器交锋后有受损毛刺",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "performance": {
+      "baseline_candidate": "升格区间：[60fps, 120fps] 慢镜与快切交替；动势连贯不切碎；打斗顿帧 2~3 帧",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "vfx": {
+      "baseline_candidate": "实体化法术（可被兵器阻挡），粒子密度高且有重量感，笔触拖尾",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "reference_roles": {
+      "baseline_candidate": "只参考脸型特征、发型轮廓、服装形制；不参考原镜头构图与二维笔触",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "negative_constraints": {
+      "baseline_candidate": "禁塑料感三渲二 · 禁游戏 CG 均匀打光 · 禁柔光美颜 · 禁 Q 版变形 · 禁西式奇幻铠甲",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    }
+  },
+  "candidate_ranges": {
+    "tone": [
+      [
+        "1:6",
+        "1:10"
+      ]
+    ],
+    "color": [
+      [
+        "中",
+        "高"
+      ]
+    ],
+    "optics": [
+      [
+        "21mm",
+        "28mm"
+      ]
+    ],
+    "performance": [
+      [
+        "60fps",
+        "120fps"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "kind": "visual",
+      "text": "成像底层：数字高动态范围采集，硬边高光滚降，无胶片颗粒\n形体骨相：7~8 头身，面部棱角分明，非写实真人五官，衣袍宽大垂坠\n影调区间：光比 [1:6, 1:10]，暗部保留细节\n色彩区间：主调冷蓝，暖金仅落锋口与镀边；饱和度 [中, 高]\n空气介质：体积雾中等密度（≤2 层），断层尘埃可见光柱\n光学区间：广角 [21mm, 28mm]，轻微桶形畸变，浅景深仅特写\n材质响应：金属冷硬高光、绸缎垂坠、皮革磨损毛边，兵刃有毛刺\n特效语言：实体化法术可被兵器阻挡，粒子密度高有重量感",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    },
+    {
+      "kind": "performance",
+      "text": "升格区间：[60fps, 120fps]，慢镜快切交替\n动作减缓须写\"升格拍摄\"，不写\"慢动作\"\n动势连贯不切碎，力量有传导过程，接触有实体反馈，高速动作后顿帧 2~3 帧\n每镜至少一个全身或中全景",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    }
+  ]
+}

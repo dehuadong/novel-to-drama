@@ -1,0 +1,150 @@
+{
+  "id": "72",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-72",
+  "display_name": "东方神话3D奇幻",
+  "aliases": [],
+  "author_group": null,
+  "medium": "三维",
+  "medium_detail": "按已确认媒介",
+  "branches": [],
+  "technique_tags": [
+    "史诗尺度"
+  ],
+  "narrative_tasks": [
+    "东方仙神神话大片",
+    "元神法相与法宝对决",
+    "国风瑰丽奇幻剧集"
+  ],
+  "risks": [
+    {
+      "category": "史诗尺度",
+      "guidance": "按实际动作、特效与空间任务核对可读性及连续性，不按源评级硬禁题材。"
+    }
+  ],
+  "conditions": [
+    "人物身份、体态、服装、时代、剧情、资产模板和实际光源优先。",
+    "卡中数值、天气、道具、动作、特效及禁项均按实际任务选用；不强制新增事件或删除剧情需要的效果。",
+    "参考职责服从P10 M07；不把示例当作已提供素材。"
+  ],
+  "alternatives": [],
+  "source_type": "researched_full_card",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "院线级东方神话 3D 动画电影渲染，高动态范围全局光照，丝绸、美玉与柔肤次表面散射（SSS）细腻华美",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "form": {
+      "baseline_candidate": "7.5~8 头身俊美修长东方仙神 3D 骨相，面部雕琢温润精致，披帛与长发具流体般丝滑物理动态",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "tone": {
+      "baseline_candidate": "光比区间：[1:4, 1:8]，冷暖双色温戏剧光对冲（天青云海冷光与赤金法宝暖光交织），体积感丰满",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "color": {
+      "baseline_candidate": "主调千里江山青绿、月白与玄青，撞色赤金、琉璃紫与丹砂红；饱和度区间：[中, 高]",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "atmosphere": {
+      "baseline_candidate": "流光云海、金色灵气粒子与飘浮星屑（≤2 层），营造仙家太虚奇观氛围",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "optics": {
+      "baseline_candidate": "镜头区间：[18mm, 85mm]，18mm 巨物法相仰拍（展现人与十丈法相尺度差）与 85mm 浅景深唯美特写交替",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "materials": {
+      "baseline_candidate": "苏绣织金衣纹、温润白玉簪环、流光飞剑金属与云海流体的材质区分极其鲜明",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "performance": {
+      "baseline_candidate": "帧率区间：[24fps, 96fps]，大开大合的空中立体轴线穿梭、太虚法相轰击升格慢镜与丝滑落定",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "vfx": {
+      "baseline_candidate": "半透明琉璃灵光法相、金色符文阵列与水墨太极幻境交织的宏大奇观特效（遵循尺度四件套与三层复合元素）",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "reference_roles": {
+      "baseline_candidate": "只参考 3D 动画电影级精致人物建模与华美仙侠服饰；不采用 2D 粗黑线描边",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "negative_constraints": {
+      "baseline_candidate": "禁2D粗黑边平涂 · 禁阴暗脏乱废土风 · 禁僵硬塑料假人 · 禁五官崩坏 · 禁特效糊满全脸",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    }
+  },
+  "candidate_ranges": {
+    "tone": [
+      [
+        "1:4",
+        "1:8"
+      ]
+    ],
+    "color": [
+      [
+        "中",
+        "高"
+      ]
+    ],
+    "optics": [
+      [
+        "18mm",
+        "85mm"
+      ]
+    ],
+    "performance": [
+      [
+        "24fps",
+        "96fps"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "kind": "visual",
+      "text": "成像底层：院线级东方神话3D动画电影渲染，高动态范围全局光照，丝绸、美玉与柔肤次表面散射细腻华美\n形体骨相：7.5~8 头身俊美修长东方仙神3D骨相，面部雕琢温润精致，披帛与长发具流体般丝滑物理动态\n影调区间：光比 [1:4, 1:8]，冷暖双色温戏剧光对冲（天青云海冷光与赤金法宝暖光交织），体积感丰满\n色彩区间：主调千里江山青绿、月白与玄青，撞色赤金、琉璃紫与丹砂红，饱和度 [中, 高]\n空气介质：流光云海、金色灵气粒子与飘浮星屑（≤2 层），营造仙家太虚奇观氛围\n光学区间：镜头 [18mm, 85mm]，18mm 巨物法相仰拍（展现人与十丈法相尺度差）与 85mm 浅景深唯美特写交替\n材质响应：苏绣织金衣纹、温润白玉簪环、流光飞剑金属与云海流体的材质区分极其鲜明\n特效语言：半透明琉璃灵光法相、金色符文阵列与水墨太极幻境交织的宏大奇观特效（遵循尺度四件套与三层复合）",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    },
+    {
+      "kind": "performance",
+      "text": "帧率区间：[24fps, 96fps]，大开大合的空中立体轴线穿梭、太虚法相轰击升格慢镜与丝滑落定交替\n仙神仪态飘逸威严，法宝对轰与近身格斗兼具韵律美感与空间尺度冲击",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    }
+  ]
+}

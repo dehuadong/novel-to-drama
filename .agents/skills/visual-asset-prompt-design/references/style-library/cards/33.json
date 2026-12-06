@@ -1,0 +1,151 @@
+{
+  "id": "33",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-33",
+  "display_name": "朴赞郁",
+  "aliases": [],
+  "author_group": null,
+  "medium": "真人",
+  "medium_detail": "按已确认媒介",
+  "branches": [],
+  "technique_tags": [
+    "类型/装饰/色彩"
+  ],
+  "narrative_tasks": [
+    "暗黑复仇爽剧",
+    "豪门/宫廷心理悬疑",
+    "密室审判对峙",
+    "走廊近身搏杀"
+  ],
+  "risks": [
+    {
+      "category": "类型/装饰/色彩",
+      "guidance": "按实际动作、特效与空间任务核对可读性及连续性，不按源评级硬禁题材。"
+    }
+  ],
+  "conditions": [
+    "人物身份、体态、服装、时代、剧情、资产模板和实际光源优先。",
+    "卡中数值、天气、道具、动作、特效及禁项均按实际任务选用；不强制新增事件或删除剧情需要的效果。",
+    "参考职责服从P10 M07；不把示例当作已提供素材。"
+  ],
+  "alternatives": [],
+  "source_type": "researched_full_card",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "高锐度数字电影成像，暗部深邃干净，高光金属与液体反光锐利，细腻胶片阶调",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "form": {
+      "baseline_candidate": "7.0 头身冷艳锐利骨相，面部肌肉控制极度克制，剪裁考究的深色礼服或古典暗纹长袍",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "tone": {
+      "baseline_candidate": "光比区间：[1:5, 1:9]，冷硬顶侧光与深邃暗角切割空间，明暗边界如刀锋般锐利",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "color": {
+      "baseline_candidate": "主调幽暗墨绿与深海冷蓝，点缀浓烈暗红与古铜金；饱和度区间：[中, 高]",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "atmosphere": {
+      "baseline_candidate": "室内洁净幽冷空气或细微烟尘水雾（≤1 层），空间透视感极度通透锐利",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "optics": {
+      "baseline_candidate": "镜头区间：[24mm, 85mm]，垂直 90° 上帝俯拍、正对中轴对称与横移长镜头跟拍",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "materials": {
+      "baseline_candidate": "暗花丝绒壁纸、冰冷金属器械、漆皮鞋履、温润瓷器与暗色液体的微距触感极强",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "performance": {
+      "baseline_candidate": "帧率区间：[24fps, 60fps]，精密机械式横移/甩镜与突然爆发的残酷近身搏杀反差",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "vfx": {
+      "baseline_candidate": "零超自然粒子，依靠极端机位角度、器物微距、光影切割与干脆利落的物理动作造势",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "reference_roles": {
+      "baseline_candidate": "只参考对称空间几何、暗黑华丽服制与人物冷冽骨相；不参考日常随意街景",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "negative_constraints": {
+      "baseline_candidate": "禁暖白平光 · 禁松散随意的构图 · 禁仙侠发光粒子 · 禁廉价甜宠滤镜 · 禁浮夸喜剧鬼脸",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    }
+  },
+  "candidate_ranges": {
+    "tone": [
+      [
+        "1:5",
+        "1:9"
+      ]
+    ],
+    "color": [
+      [
+        "中",
+        "高"
+      ]
+    ],
+    "optics": [
+      [
+        "24mm",
+        "85mm"
+      ]
+    ],
+    "performance": [
+      [
+        "24fps",
+        "60fps"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "kind": "visual",
+      "text": "成像底层：高锐度数字电影成像，暗部深邃干净，金属与液体高光反光锐利\n形体骨相：7.0 头身冷艳锐利骨相，面部肌肉极度克制，深色华服剪裁考究\n影调区间：光比 [1:5, 1:9]，冷硬顶侧光与深邃暗角切割空间，明暗如刀\n色彩区间：主调幽暗墨绿与深海冷蓝，点缀浓烈暗红与古铜金，饱和度 [中, 高]\n空气介质：室内洁净幽冷空气或细微水雾（≤1 层），空间透视极度通透锐利\n光学区间：镜头 [24mm, 85mm]，垂直90度俯拍、正对中轴对称与横移跟拍\n材质响应：暗花丝绒壁纸、冰冷金属器械、漆皮鞋履、温润瓷器微距触感极强\n特效语言：零超自然粒子，靠极端机位、器物微距、光影切割与干脆物理动作造势",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    },
+    {
+      "kind": "performance",
+      "text": "帧率区间：[24fps, 60fps]，精密机械式横移跟拍与突然爆发的近身反制交替\n角色情绪极度冷酷内敛，台词前必有微表情停顿，爆发时动作干脆狠绝毫不拖泥带水",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    }
+  ]
+}

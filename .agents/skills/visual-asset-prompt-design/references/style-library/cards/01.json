@@ -1,0 +1,151 @@
+{
+  "id": "01",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-01",
+  "display_name": "张艺谋",
+  "aliases": [],
+  "author_group": null,
+  "medium": "真人",
+  "medium_detail": "按已确认媒介",
+  "branches": [],
+  "technique_tags": [
+    "史诗尺度"
+  ],
+  "narrative_tasks": [
+    "宫廷权谋大戏",
+    "东方古典武侠意境",
+    "历史朝堂对峙",
+    "仪式感复仇爽剧"
+  ],
+  "risks": [
+    {
+      "category": "史诗尺度",
+      "guidance": "按实际动作、特效与空间任务核对可读性及连续性，不按源评级硬禁题材。"
+    }
+  ],
+  "conditions": [
+    "人物身份、体态、服装、时代、剧情、资产模板和实际光源优先。",
+    "卡中数值、天气、道具、动作、特效及禁项均按实际任务选用；不强制新增事件或删除剧情需要的效果。",
+    "参考职责服从P10 M07；不把示例当作已提供素材。"
+  ],
+  "alternatives": [],
+  "source_type": "researched_full_card",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "高锐度大画幅胶片色彩还原，黑位极正，色彩纯度极高且层次分明，无杂乱噪点",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "form": {
+      "baseline_candidate": "7.0~7.5 头身东方古典骨相，仪态端庄肃穆，宽袍大袖或统一制式玄甲极具形式感",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "tone": {
+      "baseline_candidate": "光比区间：[1:4, 1:8]，高方向性天光或夹道宫灯阵列光，阴影线条工整对称",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "color": {
+      "baseline_candidate": "主调单色统御（玄黑/正红/靛青/明黄一幕一主色）；饱和度区间：[中, 高]",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "atmosphere": {
+      "baseline_candidate": "漫天鹅毛大雪、金黄落叶、暴雨珠帘或箭雨（≤2 层），与衣袖剑锋发生物理激荡",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "optics": {
+      "baseline_candidate": "镜头区间：[24mm, 85mm]，大全景对称俯仰建立仪式阵势，85mm 浅景深凝视眉眼",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "materials": {
+      "baseline_candidate": "重磅真丝长袍迎风翻卷波浪、青砖水面镜面反光、黑漆盾牌与长戟矩阵冷硬齐整",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "performance": {
+      "baseline_candidate": "帧率区间：[24fps, 120fps]，极静对峙与 120fps 升格水滴/衣袂飞掠交替，鼓点卡拍",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "vfx": {
+      "baseline_candidate": "以自然元素（水幕、风雪、竹海、漫天飞箭）的极致物理美学替代虚拟发光粒子",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "reference_roles": {
+      "baseline_candidate": "只参考东方古典建筑规制、服章色彩与人物骨相；不参考杂乱生活化背景",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    },
+    "negative_constraints": {
+      "baseline_candidate": "禁杂乱五彩撞色 · 禁歪斜随意构图 · 禁现代工业制品 · 禁赛博霓虹光效 · 禁塑料感布料",
+      "optional_techniques": [],
+      "conditions": [
+        "候选技法，按实际场景选取；不作为固定要求或平台能力保证。"
+      ]
+    }
+  },
+  "candidate_ranges": {
+    "tone": [
+      [
+        "1:4",
+        "1:8"
+      ]
+    ],
+    "color": [
+      [
+        "中",
+        "高"
+      ]
+    ],
+    "optics": [
+      [
+        "24mm",
+        "85mm"
+      ]
+    ],
+    "performance": [
+      [
+        "24fps",
+        "120fps"
+      ]
+    ]
+  },
+  "examples": [
+    {
+      "kind": "visual",
+      "text": "成像底层：高锐度大画幅胶片色彩还原，黑位极正，色彩纯度极高无杂乱噪点\n形体骨相：7.0~7.5 头身东方古典骨相，仪态肃穆，宽袍大袖极具形式感\n影调区间：光比 [1:4, 1:8]，高方向性天光或宫灯阵列光，阴影线条工整对称\n色彩区间：主调单色统御（玄黑/正红/靛青/明黄），饱和度 [中, 高]\n空气介质：漫天大雪、金黄落叶或暴雨珠帘（≤2 层），与衣袖剑锋物理激荡\n光学区间：镜头 [24mm, 85mm]，大全景对称俯仰建阵势，85mm浅景深锁眉眼\n材质响应：重磅真丝迎风翻卷波浪、青砖水面镜面反光、黑漆长戟矩阵冷硬齐整\n特效语言：以水幕、风雪、竹海、飞箭的极致物理流体美学替代虚拟发光粒子",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    },
+    {
+      "kind": "performance",
+      "text": "帧率区间：[24fps, 120fps]，极静对峙与 120fps 升格水滴衣袂飞掠交替\n身段兼具古典仪式感与爆发力，群像队列动作错落有致，卡准鼓点重音节拍",
+      "usage": "专业描述参考，须按本卡条件转译；不直接投喂，不继承固定剧情或旧段号。"
+    }
+  ]
+}
