@@ -211,6 +211,49 @@ class TemplateTests(unittest.TestCase):
             self.assertIn("右上：背面完整视图", prompt)
             self.assertEqual(prompt.count("右上：45度侧向完整视图"), 1)
 
+    def test_shared_style_to_independent_prompt(self):
+        def cli(*args):
+            p = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), *args],
+                               capture_output=True, text=True, encoding="utf-8")
+            return p.returncode, json.loads(p.stdout)
+        code, listing = cli("style", "list")
+        self.assertEqual(code, 0, listing)
+        self.assertEqual(len(listing["result"]["cards"]), 74)
+        code, selected = cli("style", "recommend", "--media", "live_action", "--selected-id", "01")
+        self.assertEqual(code, 0, selected)
+        self.assertEqual(selected["result"]["selected_id"], "01")
+        code, extracted = cli("style", "extract", "--id", "01", "--phase", "P10", "--version", "1")
+        self.assertEqual(code, 0, extracted)
+        params = extracted["result"]["parameters"]
+        self.assertEqual(len(params), 10)
+        self.assertNotIn("performance", params)
+        self.assertIn("胶片", params["imaging"]["baseline_candidate"])
+        # Explicit professional translation: retain imaging, not dramatic lighting,
+        # costume substitutions, weather, or motion from the candidate card.
+        values = {
+            "已选视觉风格": "真人写实，大画幅胶片色彩观感，纯净黑位与清晰色块",
+            "项目选定的固定纯净无接缝背景": "纯灰无接缝背景",
+            "适用媒介的静态材质表现": "自然皮肤肌理与棉布纤维",
+            "年龄、性别、身份可见特征、体态及头身比例": "成年男性驿卒，瘦长体态，七头身",
+            "完整面部结构及识别点": "长方脸、细眉、左眉尾小痣",
+            "发型发质": "黑发束髻",
+            "服装层次、材质、颜色、鞋袜及穿戴配饰": "灰蓝交领棉布衣、布鞋",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "input.json"
+            path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
+            code, compiled = cli("template", "CHAR-4", "--input", str(path))
+            self.assertEqual(code, 0, compiled)
+            prompt = compiled["result"]["prompt"]
+            for fact in values.values():
+                self.assertIn(fact, prompt)
+            self.assertIn("柔和均匀中性照明", prompt)
+            self.assertNotRegex(prompt, r"张艺谋|N2D-|M07|1:8|暴雨|120fps|玄甲|〔|〕")
+            path.write_text(json.dumps({"prompt": prompt, "references": []}, ensure_ascii=False), encoding="utf-8")
+            code, checked = cli("prompt-check", "--input", str(path))
+            self.assertEqual(code, 0, checked)
+            self.assertEqual(checked["result"]["media_readiness"], "NOT_APPLICABLE")
+
     def test_unknown_template(self):
         self.assertEqual(self.call("NOT-A-TEMPLATE")[0], 1)
 
