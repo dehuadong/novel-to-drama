@@ -2,7 +2,28 @@
 
 仅使用 Python 标准库，要求 Python 3.10+，无需安装第三方依赖。
 
-## 命令
+## 新布局：统一入口
+
+以下命令从技能仓库根目录运行，FILE、ROOT、INPUT均替换为实际路径，不规定配置文件名或目录名。
+
+```bash
+python scripts/n2d.py init --config FILE --root ROOT --input INPUT
+python scripts/n2d.py init --config FILE --root ROOT --input INPUT --apply
+python scripts/n2d.py config --config FILE --part production
+python scripts/n2d.py task N2D-P0-T01
+python scripts/n2d.py resource p0-entry
+python scripts/n2d.py check --config FILE --part production --phase P10
+python scripts/n2d.py check --config FILE --part production --phase P11 --workline LINE
+python scripts/n2d.py legacy --project ROOT --part production
+```
+
+init默认预演，明确授权后使用 --apply；增量启用使用 --extend --apply。输入为公共配置JSON，包含 schema_version、project_id、title、root（相对配置文件）、parts（已启用部分及state_path）、inputs。production需要script_ref（path、revision；外部只读路径须明确external_read_only）、scope、production_requirements及authorization。P10不依赖P9或前端JSON。P11–14检查指定工作线的已登记上游产物及版本依赖。screenplay专业检查暂未实现，返回UNVERIFIED。legacy为只读视图，支持 --manifest、--workline、--ownership（显式ID到工作线映射）；未确认归属不自动迁移。
+
+统一入口输出JSON；0表示本次机械操作成功，1表示检查失败，2表示未决或无法完成。PARTIAL/UNVERIFIED不是通过；参数解析错误输出INVALID_ARGUMENTS JSON诊断；--help仍输出帮助文本。scope、input_versions及coverage按实际操作返回任务、资源、配置契约版本、剧本版本及检查覆盖计数；未登记版本不推测。当前任务注册仅P0五项，后续专业资源分批注册。不得把机械结果当内容验收或自动推进依据。
+
+## 旧布局兼容命令
+
+以下命令及后续旧接口说明仅适用于历史项目清单结构，不作为新布局入口要求。
 
 在技能仓库根目录执行：
 
@@ -55,3 +76,6 @@ P10—P14 增加已验收输入、核心交付类型、非空文件、上游版�
 ## 边界
 
 脚本不判断原文解释、故事边界是否合理、人物动机是否准确、事件链是否完整或改编是否优秀。任务日志和阶段状态是执行记录，不是内容真实性证明。阶段必须另行完成专项内容审查及必要的用户验收。
+
+### 初始化异常保护
+同一实际配置路径的写入使用系统临时目录中的独占锁；预演不加锁、不写文件。INITIALIZATION_LOCKED 返回锁路径，可能为正在执行或异常中断的初始化。确认无活动写入者后，人工核对配置及状态文件是否完整，再清理残留锁；不得自动删除已有产物或强行覆盖。普通异常回滚本次创建文件；进程强制终止、断电及不同主机并发不保证自动恢复。增量启用先核对既有状态身份及可读性。

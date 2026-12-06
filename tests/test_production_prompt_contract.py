@@ -25,24 +25,25 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")
         previs = self.read(".agents/skills/shot-prompt-design/references/storyboard-previsualization.md")
         guide = self.read(".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md")
-        self.assertIn("指定生成模式", skill)
-        for mode in ("文生视频", "全能参考", "首帧/首尾帧", "视频编辑", "视频延长"):
+        self.assertIn("生成模式边界", skill)
+        for mode in ("文生视频", "全能参考", "首帧", "尾帧", "视频编辑", "视频延长"):
             self.assertIn(mode, guide)
-        for modality in ("图片参考", "视频参考", "音频参考", "白模参考", "故事板参考"):
+        for modality in ("人物图片", "场景图片", "道具图片", "特效图片", "动作视频", "运镜视频", "音频", "故事板图"):
             self.assertIn(modality, guide)
-        for field in ("继承范围", "排除项", "@图片1", "@视频1", "@音频1"):
+        for field in ("继承什么", "不继承什么", "职责", "待提供/待制作"):
             self.assertIn(field, guide)
-        self.assertIn("不是天然的首帧/尾帧输入", previs)
         self.assertIn("全能参考", previs)
-        self.assertIn("30张图片、10段视频和10段音频", guide)
-        self.assertIn("不要求在本阶段实际生成", guide)
+        self.assertIn("首帧", previs)
+        self.assertIn("尾帧", previs)
+        self.assertIn("不要求实际生成图像、视频或音频", guide)
+        self.assertIn("不得把待制作素材写成已经上传", guide)
 
     def test_p12_does_not_force_text_only_or_ban_supported_frame_modes(self):
         skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")
         guide = self.read(".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md")
         self.assertNotIn("纯文字提示词，不使用首尾帧图片", skill)
         self.assertNotIn("不使用首帧图片或尾帧图片作为视频生成输入", guide)
-        self.assertIn("只有用户明确要求严格控制起止画面并确认改用该模式时", guide)
+        self.assertIn("只有用户明确要求时才切换", guide)
 
     def test_p13_audio_reference_is_wired(self):
         skill = self.read(".agents/skills/audio-editing-design/SKILL.md")

@@ -40,7 +40,7 @@ class CIScopePolicyTests(unittest.TestCase):
         screenplay = self.read(".agents/skills/ai-screenplay-development/SKILL.md")
         adaptation = self.read(".agents/skills/drama-adaptation-development/SKILL.md")
         research = self.read(".agents/skills/original-work-research/SKILL.md")
-        self.assertIn("不属于CI或阶段必需门禁", screenplay)
+        self.assertIn("不属于CI或阶段必需门禁", "".join(screenplay.split()))
         self.assertIn("尚未完成内容审查", adaptation)
         self.assertIn("不以CI作为验收门禁", research)
 

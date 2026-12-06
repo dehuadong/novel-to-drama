@@ -1,0 +1,59 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from n2d_core import ConfigError, inside, load_config, script_path, select_part
+
+
+class CoreTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.base = Path(self.temp.name)
+        self.root = self.base / "作品"
+        self.root.mkdir()
+        self.config = self.base / "任意配置.json"
+        self.data = {"schema_version": 1, "project_id": "stable", "title": "作品",
+                     "root": "作品", "parts": {"production": {"state_path": "状态.json",
+                     "output_paths": {"assets": "资产"}}}, "inputs": {}}
+
+    def load(self):
+        self.config.write_text(json.dumps(self.data), encoding="utf-8")
+        return load_config(self.config)
+
+    def test_explicit_chinese_path_and_part(self):
+        data, root = self.load()
+        self.assertEqual(root, self.root)
+        self.assertEqual(data["project_id"], "stable")
+        self.assertEqual(select_part(data, "production")["state_path"], "状态.json")
+        with self.assertRaises(ConfigError):
+            select_part(data, "screenplay")
+
+    def test_escape(self):
+        with self.assertRaises(ConfigError):
+            inside(self.root, "../outside")
+        (self.root / "link").symlink_to(self.base, target_is_directory=True)
+        with self.assertRaises(ConfigError):
+            inside(self.root, "link/outside")
+
+    def test_external_script(self):
+        script = self.base / "剧本.txt"
+        script.write_text("原稿", encoding="utf-8")
+        self.data["inputs"]["script_ref"] = {"path": str(script), "revision": "v1"}
+        with self.assertRaises(ConfigError):
+            script_path(self.root, self.data)
+        self.data["inputs"]["script_ref"]["external_read_only"] = True
+        self.assertEqual(script_path(self.root, self.data), script)
+        self.assertEqual(script.read_text(encoding="utf-8"), "原稿")
+
+    def test_state_collision(self):
+        self.data["parts"]["screenplay"] = {"state_path": "状态.json"}
+        with self.assertRaises(ConfigError):
+            self.load()
+
+    def test_missing_config(self):
+        with self.assertRaises(ConfigError):
+            load_config(self.config)
