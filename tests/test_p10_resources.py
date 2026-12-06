@@ -65,3 +65,28 @@ class P10Resources(unittest.TestCase):
                     self.assertEqual(result["diagnostics"][0]["code"], diagnostic)
                 self.assertEqual(set(result), {"schema_version", "operation", "scope",
                     "input_versions", "status", "result", "diagnostics", "coverage"})
+
+
+    def test_group_module_and_task_boundaries(self):
+        result = task("N2D-P10-T03", context={"character_board": "none", "group_board": True})
+        ids = {r["id"] for r in result["resources"]}
+        self.assertIn("n2d-p10-m06", ids)
+        self.assertIn("n2d-p10-tpl-group-3", ids)
+        for i in range(1, 6):
+            key = f"n2d-p10-t0{i}"
+            content = resource(key)["content"]
+            self.assertIn(f"<!-- {key.upper()} -->", content)
+            for other in range(1, 6):
+                if other != i:
+                    self.assertNotIn(f"<!-- N2D-P10-T0{other} -->", content)
+            self.assertIn("输出：", content)
+
+    def test_style_public_query_operations(self):
+        for args in (["search", "--query", "张艺谋"], ["filter", "--media", "live_action"],
+                     ["get", "--id", "09"], ["recommend", "--media", "live_action"]):
+            with self.subTest(args=args):
+                run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "style", *args],
+                    capture_output=True, text=True)
+                result = json.loads(run.stdout)
+                self.assertIn(result["status"], ("OK", "NEEDS_DECISION"), run.stdout)
+                self.assertGreater(result["coverage"]["cards"], 0)

@@ -136,6 +136,14 @@
             "key": "group_board",
             "value": true
           }
+        },
+        {
+          "resource_id": "n2d-p10-m06",
+          "condition": {
+            "op": "eq",
+            "key": "group_board",
+            "value": true
+          }
         }
       ],
       "dependencies": [
