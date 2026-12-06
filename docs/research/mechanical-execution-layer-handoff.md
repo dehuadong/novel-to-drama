@@ -1,7 +1,7 @@
 # 机械执行层专项深化研究交接
 <!-- N2D-HANDOFF-ME-START -->
 ## 当前状态与接手
-仓库 dehuadong/novel-to-drama；分支 research/p11-p12-skill-design；草稿PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md、核实PR及分支最新状态。R01–R05已完成研究设计；R05结构化风格库已确认；ME十点初步研究已落盘；R01–R05、ME01–ME03、ME04-B01已完成研究；ME04-B01A已立项未开展，下一任务为B01A；ME04-B02–B04、ME05–ME07、R06/R07待完成。建议先ME01–ME07，再R06综合实施方案及测试矩阵、R07研究验收；不重做R01–R05，不自动合并。用户要求交接供新会话执行，尚未授权正式技能实施。
+仓库 dehuadong/novel-to-drama；分支 research/p11-p12-skill-design；草稿PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md、核实PR及分支最新状态。R01–R05已完成研究设计；R05结构化风格库已确认；ME十点初步研究已落盘；R01–R05、ME01–ME03、ME04-B01已完成研究；ME04-B01A研究设计已完成，下一任务为B02；ME04-B02–B04、ME05–ME07、R06/R07待完成。建议先ME01–ME07，再R06综合实施方案及测试矩阵、R07研究验收；不重做R01–R05，不自动合并。用户要求交接供新会话执行，尚未授权正式技能实施。
 ## 必读入口
 - [总交接](P11-P12-implementation-handoff.md)：完整原研究约束、任务及阶段背景。
 - [机械层十点研究](mechanical-execution-layer-preliminary-research.md)：v0.2，N2D-RESEARCH-ME及ME01–ME07，完整研究基线。
@@ -10,7 +10,7 @@
 - 参考仓库 https://github.com/dehuadong/manju-laoli-skill ：只研究机械层，不重复既有影视专业研究。
 ## 下一任务 ME04-B01A
 <!-- N2D-HANDOFF-ME01 -->
-ME01已完成，旧锚点保留供兼容。当前从[ME04专项交接](ME04-research-handoff.md)及[ME04 v0.3](ME04-creative-route-and-mechanical-design.md)开始题材模块体系及P1–4职责研究。ME01–03详细成果见各专项文档，不重复执行。
+ME01已完成，旧锚点保留供兼容。当前从[ME04专项交接](ME04-research-handoff.md)及[ME04 v0.5](ME04-creative-route-and-mechanical-design.md)开始题材模块体系及P1–4职责研究。ME01–03详细成果见各专项文档，不重复执行。
 ## 后续任务
 |任务|研究成果|
 |---|---|
@@ -37,3 +37,6 @@ P0–P14最终交付为提示词及必要设计记录，不要求实际图像、
 
 ## 当前续接索引（2026-12-06）
 [ME04专项交接](ME04-research-handoff.md)为当前执行入口；[ME01](ME01-reference-mechanical-layer.md)、[ME02](ME02-existing-mechanical-layer.md)、[ME03](ME03-structured-resource-design.md)已完成；[ME04](ME04-creative-route-and-mechanical-design.md) v0.3，B01完成、B01A立项。用户确认多来源与题材模块化研究，P1–4职责待重新研究。当前提示词交付允许计划素材占位，不检查真实媒体、不因无图降级或阻塞；未来实际制作才绑定。旧研究冲突规则以此为准。未实施或运行测试。
+
+## 最新续接状态（2026-12-06）
+ME04-B01A研究设计已完成，ME04 v0.5，提交 80d73db140c77d46dd26dea8ee1dc44aba0cfa1e，锚点 N2D-ME04-B01A-01/02。已定位项目模板并记录公共核心、三类题材专业模板、时代背景、共享机制、条件装配及11项纸面测试候选。此前B01A待办/旧NA矩阵/旧版本说明以此为准。下一任务 ME04-B02：正文、人物、事件及专项素材机械索引，继承B01A设计；不重复研究。仅研究，具体实施字段/目录未冻结，未运行测试，不修改正式技能或作品，不自动合并。
