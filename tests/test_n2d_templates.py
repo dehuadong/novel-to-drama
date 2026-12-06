@@ -82,7 +82,8 @@ class TemplateTests(unittest.TestCase):
             "无图面文字，格位图外说明",
         ]
         self.assertEqual(len(slots), len(facts))
-        values = dict(zip((s["name"] for s in slots), facts))
+        values = dict(zip(["完整视觉风格","时代、地域、空间类型、完整空间事实：尺度、固定方向、边界、入口、层级、地标与固定陈设数量位置、材质及当前状态","按空间类型填写真实高角全景的机位、朝向、可见范围与地标关系","正向机位位置、观察方向、前中后景地标及遮挡关系","反向实际机位、回望方向、前中后景地标及遮挡关系","依据固定主轴的左侧观察机位、方向、可见地标及遮挡关系","依据固定主轴的右侧观察机位、方向、可见地标及遮挡关系","时段、世界坐标主光源、色彩、阴影及空气介质","有真实参考或明确计划参考时写入：继承指定母版的布局、材质和状态，仅改变观察机位；无需参考时删除本句；始终保留完整空间事实","选定图面标注规则"], facts))
+        self.assertEqual(set(values), {s["name"] for s in slots})
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "values.json"
             path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
@@ -109,7 +110,8 @@ class TemplateTests(unittest.TestCase):
             "北侧桌案上一个闭合长方木匣，长30厘米、宽20厘米、高12厘米",
         ]
         self.assertEqual(len(slots), len(facts))
-        values = dict(zip((s["name"] for s in slots), facts))
+        values = dict(zip(["有实际场景参考或明确计划参考时写：继承其空间布局、固定陈设与比例，不继承摄影机透视和材质；无需参考时删除此句","完整空间事实：边界形状、层级、入口、门窗、柱梁、家具数量与方位、通道及关键尺度","室内按实际需要确定移除屋顶及哪一侧近端墙局部剖切，保留门洞和其余高墙；室外按地形确定观察方向","必要独立道具的明确轮廓、状态、数量及固定落点；按实际或明确计划参考写继承指令"], facts))
+        self.assertEqual(set(values), {s["name"] for s in slots})
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "values.json"
             for planned in (True, False):
@@ -147,7 +149,8 @@ class TemplateTests(unittest.TestCase):
                     self.assertEqual(code, 0, data)
                     slots = data["result"]["slots"]
                     self.assertEqual(len(slots), len(facts))
-                    values = dict(zip((s["name"] for s in slots), facts))
+                    values = dict(zip({"CHAR-4":["已选视觉风格","项目选定的固定纯净无接缝背景","适用媒介的静态材质表现","年龄、性别、身份可见特征、体态及头身比例","完整面部结构及识别点","发型发质","服装层次、材质、颜色、鞋袜及穿戴配饰"],"CHAR-8":["已选视觉风格的完整成像描述","项目选定的纯白或中性纯灰无接缝背景，出稿时只保留一种","适用媒介的静态材质表现","年龄阶段、性别、身份可见特征","身高体态及合理头身比例","骨相、眉眼、鼻唇、肤色、自然肌理、可辨识特征","发型轮廓、发质、束发及发饰","服装廓形、层次、主辅色、材质、穿法、使用痕迹、鞋袜、穿戴配饰","已确认的右侧五格内部布局，如尚未确认则采用明确临时布局并在图外标记"],"GROUP-3":["完整视觉风格","选定纯净背景及光影","群体身份、时代地域、统一服装制式、材质、发式、配饰","年龄性别构成、体态范围及自然个体差异","群体状态","实际需要的群体规模"]}[key], facts))
+                    self.assertEqual(set(values), {s["name"] for s in slots})
                     path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
                     code, out = self.call(key, "--input", str(path))
                     self.assertEqual(code, 0, out)
