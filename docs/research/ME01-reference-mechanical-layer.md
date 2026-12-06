@@ -1,4 +1,4 @@
-# ME01 参考仓库机械层源码研究 v0.2
+# ME01 参考仓库机械层源码研究 v0.3
 <!-- N2D-ME01-B01 -->
 基准：dehuadong/manju-laoli-skill commit 5b7befe9d5ecde9ee4e624adf4456d4fe89aca2f，实际 commit tree 82d59868bcc3900e09274e3ad28b8d595fee2a46；HEAD递归接口返回未截断。静态核读，未执行脚本。继承R01–R05及十点初研，不修改正式技能。
 ## 覆盖清单
@@ -36,3 +36,19 @@ audit_text(text,multi_segment)返回passed/fails/warns；LOCK-LEDGER BEGIN/END�
 建议：解析一次得到有类型结构，按段/相邻边界/全篇分别路由；结构诊断字段rule_id,severity,scope,artifact_id,segment_id,location,evidence,status独立，展示不影响严重度；stdout纯JSON、日志stderr；缺必需输入或解析失败标不可核验，不假PASS；预期段ID覆盖核对，不能静默跳过损坏段；语义启发式仅提示人工复核，禁止将固定焦段、镜数、时长配额或源包C码直接迁移。平台契约须独立核实。ME05–07深化。
 ### 覆盖状态
 B01四个脚本；B02两个完整核心脚本及validate_prompt架构专项（专业规则与测试尚待补读）；两风格脚本继承R05。其余17个脚本待核读。下一批投喂四脚本与audit_contract，重点数据转换、修复边界、交付契约及真实调用。未运行、未实施。
+
+## B03 投喂转换、修复、对账及交付契约
+<!-- N2D-ME01-B03 -->
+同一参考commit，静态核读，未运行。
+### sd-feed-engine/scripts/autofix_feed.py（07252f83b05592f9103045cce3c26b2efee3cdb3）
+158行，标准库，autofix_text返回文本及计数；全篇提取STYLE/PERFORMANCE块，归拢部分禁项，EARLY_NEG_RE直接删除部分否定短语，插入首个画幅/人物字段之后；缺目标则前置；默认覆盖原稿，-o另存，--self-test单段样例。总控SKILL L39调用建议。风险：跨段混合、局部否定语义丢失、围栏与元数据未隔离、计数非真实差异清单。只吸收无损格式修复，默认诊断+diff，明确授权后写入，逐段作用域、幂等及复验；不自动改剧情、对白、镜头、资产或禁止项语义。
+### sd-feed-engine/scripts/export_feed_bundle.py（d3e4c79a1e9f8b3ca8777f05e6a537ddfba87470）
+112行，parse_feed_md输出schema/segment_count/segments（segment/header/fields/shots/refs）；write_csv逐镜行附段级refs/style；-o JSON、--csv、默认stdout、--self-test。只认第N段标题及特定镜行，B01编译器段N标题、列表镜行可能不匹配；多行字段丢失，同名字段覆盖，图号非资产ID，零段仍exit0。总控SKILL L57列为导出器，未见必跑调用。吸收单源派生JSON/Markdown/可选CSV；统一解析或直接从规范数据渲染，覆盖及无损性检查，不新增固定交付物。
+### sd-feed-engine/scripts/gate_check.py（912e9c89afc270de4b1b9230014ddb3e727d57c5）
+557行；parse_units标题/围栏启发式，parse_shots重复时间解析，parse_lines提取角色/语气/台词，speech_seconds按字符数、语速档、标点停顿估计快慢区间。main检查括号/镜号、节奏、累计台词时长、段字符、交接话术、图数、图号范围、M0/M1/M2及G7/G8空间交接。--model/--assets/--img-limit/--mode/--tol/--syntax/--aspect/--self-test；默认assets=9、model=2.5。check_asset_mode仅查正文图号是否在接线单，未真正双向逐段核对；图号越库仅大于总数，不验证真实ID存在；G8为关键词检查。run_syntax_engine定位总控validate_prompt并subprocess调用，仅传model/aspect；auto缺依赖或off返回零失败并提示未执行，on缺依赖失败；exit3非稿件阻断，exit1按stdout FAIL行计数（若无匹配可能漏报）。总控SKILL L97/L662、投喂SKILL L83/L117明确入口；投喂SKILL称括号/镜号归C系而源码仍本层执行，文档与实现不一致。另validate_prompt finalize已调用audit_contract，总控又要求单独执行，存在重复核销风险。吸收一规则一实现、一次调度、按段检查、语速估算及素材状态检查；语速仅估计不代替实际朗读，模型能力不继承未经核实数值；缺依赖标UNVERIFIED，真实资产ID集合及逐段挂载职责，统一解析和结构化结果，不靠stdout计数判成功。
+### sd-feed-engine/scripts/script_feed_diff.py
+parse_script依赖--names（默认示例人物），按剧本/分镜格式正则抽台词；parse_feed复用gate_check.parse_lines；norm去标点，ngram_cov以4-gram在全文拼接台词中的覆盖率，低于0.5缺失、低于0.85弱匹配；best_match最长公共连续子串，短句包含判断，--thr默认0.55用于反向匹配；--script/--feed/--names/--thr/--self-test；缺失exit2、弱匹配1、否则0，新增仅提示。投喂SKILL L30/L75/L105/L118明确以上游分镜为基线。风险：忽略说话者、顺序、重复次数、跨场边界，全文拼接假匹配，未解析任何上游台词也可能通过；名字正则未转义。吸收上下游台词覆盖检查，优先稳定台词ID+角色ID+场/段+顺序+拆分映射，文本相似度仅辅助，明确授权改写与缺失分开；扩展动作/事件覆盖需专业复核，不机械判剧情正确。
+### short-drama-director/scripts/audit_contract.py（6c21caeb9383fc88f336b503f2da48d631557a3e）
+528行；CONTRACT_ITEMS_FULL与print_init_checklist生成清单，audit_markdown返回issues/warns/passed，--mode auto/full/board-lite、--delivery full-project/agent-bundle/feed-only、--director、--init、--self-test；CLI 0/1/2。_audit_p0a_locks调用check_locks，允许相对路径引用唯一锁台账，realpath/commonpath限制目录；读取异常可能吞掉，依赖失败归warn。按关键词识别交付范围、模板指纹、风格词、站位/故事板/接线/连续性；feed-only过滤契约码，资产另册仅声明即可豁免部分检查；CT5-P4F仅两栏存在，不等于七段齐全；CT1-P1B在清单声明但未见对应实现；P45跨段长镜触发未实际实现（pass空分支），文字宣称三条件；风格硬编码14卡、两词命中即过，未知卡可能静默跳过。总控SKILL L95/L97明确开工及交付调用；validate_prompt finalize亦调用。吸收按任务交付范围生成检查、引用现有事实源、路径边界；不新增人工重复清单，以现有任务锚点/manifest派生，检查真实文件版本、ID覆盖和模板字段，规则声明与实现覆盖测试，未适用与未执行分离，结构指纹不代替语义验收。R05风格卡单源生成验证索引，不硬编码第二份词库。
+### B03综合
+ME03/05/06/07候选：单源派生、规则注册及作用域、统一诊断、可选无损修复、内容ID对账、交付契约覆盖。当前11个脚本完成本轮专项核读，2个继承风格研究，1个验证器架构专项（规则细目待补），12个其余脚本待核读。下一批project_bundle、check_asset_blocks、build_board_lite、check_p45，继续实际源码与调用处核读。未实施、未运行。
