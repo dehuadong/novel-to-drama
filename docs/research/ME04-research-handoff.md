@@ -1,10 +1,10 @@
 # ME04及后续机械执行层研究交接（2026-12-06）
 <!-- N2D-HANDOFF-ME04 -->
 ## 当前入口
-仓库 dehuadong/novel-to-drama，研究分支 research/p11-p12-skill-design，PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md并核实实际PR/head；不凭交接覆盖更新。R01–R05、ME01–ME03、ME04-B01已完成研究；ME04-B01A已立项未开展，下一任务为B01A；ME04-B02–B04、ME05–ME07、R06/R07待完成。 用户同意先B01A再B02。当前只研究，不实施正式技能，不推进作品，不自动合并。
+仓库 dehuadong/novel-to-drama，研究分支 research/p11-p12-skill-design，PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md并核实实际PR/head；不凭交接覆盖更新。R01–R05、ME01–ME03、ME04-B01已完成研究；ME04-B01A第一批已完成，下一任务为B01A-2；ME04-B02–B04、ME05–ME07、R06/R07待完成。 用户同意先B01A再B02。当前只研究，不实施正式技能，不推进作品，不自动合并。
 ## 已完成成果及读取顺序
 - [机械层总交接](mechanical-execution-layer-handoff.md)、[P11/P12总交接](P11-P12-implementation-handoff.md)：总体边界。
-- [ME04 v0.3](ME04-creative-route-and-mechanical-design.md)：必读全文，N2D-ME04-GENRE-ROUTING / N2D-ME04-B01A-PLAN；提交 d133967532477c291fc4e4b1d9b36bc6c48ff061。
+- [ME04 v0.4](ME04-creative-route-and-mechanical-design.md)：必读全文，N2D-ME04-GENRE-ROUTING / N2D-ME04-B01A-PLAN；提交 d133967532477c291fc4e4b1d9b36bc6c48ff061。
 - [ME03 v0.4](ME03-structured-resource-design.md)：资源单源、锚点提取、条件装配、模板契约、派生索引；素材占位纠正提交 21513186a49c16bdef86c533376c6bcd84b65c00。
 - [ME02 v0.3](ME02-existing-mechanical-layer.md)：G01–19现有脚本/技能/状态/门禁问题；提交 e151132556c8b29098509447961e26b3bab9cfc7。
 - [ME01 v0.8](ME01-reference-mechanical-layer.md)：B01–B07，27脚本覆盖清单、参考仓库机械层；提交 d56a0cfa17eb6670e642cbb150a88dd4679f4360。静态研究，不是运行验证；不重复研究。
@@ -24,4 +24,4 @@ B02 P1–4正文、人物、事件、专项素材机械索引；B03 P5–8开发
 - R05 74 JSON卡、11槽、14原卡+60候选、派生索引已确认；题材库独立。脚本确定性，模型专业判断；不全量JSON化、不重复台账、不膨胀日志。创作期不依赖CI，技能开发可测试；结构不代替语义验收。
 - 正式技能不含第三方库名/项目污染；研究可溯源。按AGENTS，分批提交读回，不直接main/强推/删除分支/自动合并。狐女永儿优先、贝州风云暂停，当前均不推进。
 ## 边界
-已完成研究不等于实施；未运行机械脚本/测试或生成媒体。B01A尚未开展，具体模块、目录、字段、阶段职责待研究。新会话从B01A实际研究开始。
+已完成研究不等于实施；未运行机械脚本/测试或生成媒体。B01A-1已提交并读回（79b8146b2feea5133557c74fa0ff092c5c1b6f06），锚点 N2D-ME04-B01A-01。下一批B01A-2：定位项目模板，完善三类题材及共享机制专业方法、模板、条件装配、组合推演和测试矩阵；B01A未整体完成，不启动B02。
