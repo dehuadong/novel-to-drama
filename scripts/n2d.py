@@ -23,6 +23,14 @@ def main(argv=None):
         command.add_argument("id")
         if name == "task":
             command.add_argument("--context")
+    legacy = sub.add_parser("legacy")
+    legacy.add_argument("--project", required=True)
+    legacy.add_argument("--part", choices=["screenplay", "production"], required=True)
+    legacy.add_argument("--manifest", default="00-project/project-manifest.json")
+    check = sub.add_parser("check")
+    check.add_argument("--config", required=True)
+    check.add_argument("--part", choices=["screenplay", "production"], required=True)
+    check.add_argument("--phase", required=True)
     args = parser.parse_args(argv)
     envelope = {"schema_version": 1, "operation": args.operation,
                 "scope": {}, "input_versions": {}, "status": "OK",
@@ -42,6 +50,22 @@ def main(argv=None):
             data, root = load_config(args.config)
             envelope["scope"] = {"project_id": data["project_id"], "part": args.part}
             envelope["result"] = {"root": str(root), "part": select_part(data, args.part)}
+        elif args.operation == "legacy":
+            from n2d_validation import legacy_view
+            envelope["result"] = legacy_view(args.project, args.part, args.manifest)
+            envelope["coverage"] = envelope["result"]["coverage"]
+            envelope["status"] = "PARTIAL"
+            envelope["diagnostics"].append({"code": "WORKLINE_OWNERSHIP_UNRESOLVED",
+                                             "message": "Phase view is not a workline assignment"})
+            code = 2
+        elif args.operation == "check":
+            from n2d_validation import validate_configured
+            envelope["result"] = validate_configured(args.config, args.part, args.phase)
+            statuses = {item["status"] for item in envelope["result"]["checks"]}
+            if "FAIL" in statuses:
+                envelope["status"], code = "ERROR", 1
+            elif "UNVERIFIED" in statuses:
+                envelope["status"], code = "PARTIAL", 2
         elif args.operation == "task":
             envelope["result"] = task(args.id, context=read_json(args.context) if args.context else {})
         else:

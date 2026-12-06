@@ -492,3 +492,49 @@ def skills_cli(argv=None):
     except OSError as e: print(e, file=sys.stderr); return 2
     print(f"Skill validation: {r.status} | checks={len(r.checks)} errors={r.errors}\nJSON: {jp}\nMarkdown: {mp}")
     return 2 if not root.is_dir() else (1 if r.errors else 0)
+
+
+# Explicit new-layout validation and read-only legacy views.
+# The historical CLI above retains its original contract.
+def legacy_view(root, part, manifest_path="00-project/project-manifest.json"):
+    from n2d_core import ConfigError, inside, read_json
+    root = Path(root).resolve()
+    if part not in {"screenplay", "production"}:
+        raise ConfigError("INVALID_PART", str(part))
+    manifest = read_json(inside(root, manifest_path))
+    artifacts = read_json(inside(root, manifest["artifact_manifest"]))["artifacts"]
+    tasks = read_json(inside(root, manifest["task_log"]))["tasks"]
+    phases = {f"P{i}" for i in (range(1, 10) if part == "screenplay" else range(10, 15))}
+    selected = [a for a in artifacts if a.get("phase_anchor") in {"N2D-" + p for p in phases}]
+    selected_tasks = [t for t in tasks if any(t.get("task_anchor", "").startswith("N2D-" + p + "-") for p in phases)]
+    # Preserve full records and dependencies; phase membership is not workline ownership.
+    return {"project_id": manifest["project_id"], "part": part,
+            "phases": {p: value for p, value in manifest["phases"].items() if p in phases},
+            "artifacts": selected, "tasks": selected_tasks,
+            "shared_or_other_artifacts": [a for a in artifacts if a not in selected],
+            "ownership": "unresolved", "read_only": True,
+            "coverage": {"artifacts": len(selected), "tasks": len(selected_tasks),
+                         "total_artifacts": len(artifacts), "total_tasks": len(tasks)}}
+
+
+def validate_configured(config_path, part, phase):
+    from n2d_core import ConfigError, inside, load_config, read_json, script_path, select_part
+    data, root = load_config(config_path)
+    selected = select_part(data, part)
+    allowed = range(1, 10) if part == "screenplay" else range(10, 15)
+    if phase not in {f"P{i}" for i in allowed}:
+        raise ConfigError("PHASE_OUTSIDE_PART", phase)
+    state = read_json(inside(root, selected["state_path"]))
+    if state.get("project_id") != data["project_id"] or state.get("part") != part:
+        raise ConfigError("STATE_SCOPE_MISMATCH", part)
+    checks = [{"id": "STATE_SCOPE", "status": "PASS"}]
+    if part == "production":
+        script = script_path(root, data)
+        checks.append({"id": "SCRIPT_INPUT", "status": "PASS" if script.stat().st_size else "FAIL",
+                       "path": str(script)})
+        # Authorization and scope are user decisions, not inferred from file existence.
+        for key in ("scope", "production_requirements", "authorization"):
+            checks.append({"id": key.upper(), "status": "PASS" if data["inputs"].get(key) else "UNVERIFIED"})
+    if phase != ("P1" if part == "screenplay" else "P10"):
+        checks.append({"id": "UPSTREAM_WORKLINE", "status": "UNVERIFIED"})
+    return {"project_id": data["project_id"], "part": part, "phase": phase, "checks": checks}
