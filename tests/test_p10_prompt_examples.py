@@ -33,6 +33,20 @@ class P10PromptExamples(unittest.TestCase):
 
     def test_scene_shared_facts(self):
         cases = {c["template"]: c["prompt"] for c in json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]}
-        for fact in ("南门至北侧桌案为主轴", "东墙一扇木格窗", "西墙一座木架", "午后东窗自然光"):
+        for fact in ("南门至北侧桌案为主轴", "东墙一扇木格窗", "西墙一座木架", "午后东窗漫射自然光"):
             for suffix in ("SCENE-MASTER", "SCENE-5"):
                 self.assertIn(fact, cases["N2D-P10-TPL-" + suffix])
+
+    def test_shared_geometry_and_prop_dimensions(self):
+        cases = {c["template"]: c["prompt"] for c in json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]}
+        for suffix in ("SCENE-MASTER", "SCENE-5", "WHITE-EMPTY", "WHITE-BLOCK"):
+            prompt = cases["N2D-P10-TPL-" + suffix]
+            for fact in ("东西宽6米", "南北深8米", "净高3.6米", "中央通道畅通"):
+                self.assertIn(fact, prompt)
+        for suffix in ("PROP-1", "PROP-4"):
+            self.assertIn("长30厘米、宽20厘米、高12厘米", cases["N2D-P10-TPL-" + suffix])
+        block = cases["N2D-P10-TPL-WHITE-BLOCK"]
+        self.assertIn("距南门3米，身体及头部朝北", block)
+        self.assertIn("距南门4.5米，身体及头部朝南", block)
+        self.assertIn("相隔1.5米", block)
+        self.assertIn("约2.8米高机位", cases["N2D-P10-TPL-SCENE-5"])
