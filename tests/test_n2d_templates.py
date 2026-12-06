@@ -99,6 +99,33 @@ class TemplateTests(unittest.TestCase):
             self.assertNotIn("继承计划母版", out["result"]["prompt"])
             self.assertIn(facts[1], out["result"]["prompt"])
 
+    def test_white_model_planned_reference(self):
+        _, data = self.call("WHITE-EMPTY")
+        slots = data["result"]["slots"]
+        facts = [
+            "继承计划场景母版的空间布局、固定陈设与比例，不继承摄影机透视和材质",
+            "东西宽6米、南北深8米、净高3.6米，南门、北侧一张桌案、东墙一扇窗、西墙一座木架，中央通道畅通",
+            "从东南方向观察，移除屋顶及南侧近墙上部，保留门洞及其余墙体",
+            "北侧桌案上一个闭合长方木匣，长30厘米、宽20厘米、高12厘米",
+        ]
+        self.assertEqual(len(slots), len(facts))
+        values = dict(zip((s["name"] for s in slots), facts))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "values.json"
+            for planned in (True, False):
+                if not planned:
+                    del values[slots[0]["name"]]
+                path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
+                code, out = self.call("WHITE-EMPTY", "--input", str(path))
+                self.assertEqual(code, 0, out)
+                prompt = out["result"]["prompt"]
+                for fact in facts[1:]:
+                    self.assertIn(fact, prompt)
+                self.assertEqual(facts[0] in prompt, planned)
+                for fixed in ("正交轴测", "平行投影", "无纹理哑光浅灰白", "无人偶"):
+                    self.assertIn(fixed, prompt)
+                self.assertNotRegex(prompt, r"已提供|已上传|N2D-|〔|〕")
+
     def test_unknown_template(self):
         self.assertEqual(self.call("NOT-A-TEMPLATE")[0], 1)
 
