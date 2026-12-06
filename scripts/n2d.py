@@ -37,6 +37,14 @@ def main(argv=None):
     style.add_argument("--limit", type=int, default=5)
     prompt = sub.add_parser("prompt-check")
     prompt.add_argument("--input", required=True)
+    project = sub.add_parser("project")
+    project.add_argument("action", choices=["query", "context", "affected"])
+    project.add_argument("--config", required=True)
+    project.add_argument("--workline", required=True)
+    project.add_argument("--kind")
+    project.add_argument("--id")
+    project.add_argument("--at")
+    project.add_argument("--input")
     legacy = sub.add_parser("legacy")
     legacy.add_argument("--project", required=True)
     legacy.add_argument("--part", choices=["screenplay", "production"], required=True)
@@ -72,6 +80,27 @@ def main(argv=None):
             envelope["result"] = {"root": str(root), "part": select_part(data, args.part)}
             envelope["input_versions"] = {"config_schema": data["schema_version"]}
             envelope["coverage"] = {"enabled_parts": len(data["parts"])}
+        elif args.operation == "project":
+            from n2d_project import query, context, affected
+            if args.action == "query":
+                result = query(args.config, args.workline, args.kind, args.id, args.at)
+            elif args.action == "context":
+                result = context(args.config, args.workline)
+            else:
+                change = read_json(args.input)
+                result = affected(args.config, args.workline, change["artifact_id"],
+                                  change["revision"], change["sha256"])
+            envelope["result"] = result
+            envelope["scope"] = result["scope"]
+            envelope["coverage"] = result["coverage"]
+            envelope["diagnostics"] = result["diagnostics"]
+            envelope["input_versions"] = {"records": [
+                {"id": row["id"], "scope": row["scope"], "version": row["version"]}
+                for row in result["records"]]}
+            if "script" in result:
+                envelope["input_versions"]["script"] = {k: result["script"][k] for k in ("revision", "sha256")}
+            if result["diagnostics"]:
+                envelope["status"], code = "PARTIAL", 2
         elif args.operation == "legacy":
             from n2d_validation import legacy_view, scoped_artifacts, dependency_checks
             envelope["result"] = legacy_view(args.project, args.part, args.manifest)
