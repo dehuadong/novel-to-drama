@@ -99,3 +99,20 @@ class StyleLibraryTests(unittest.TestCase):
         self.assertEqual(no_preference["preference_matches"], 0)
         with self.assertRaises(ValueError):
             style.recommend(style.LIB, media=None)
+
+    def test_phase_extract(self):
+        static = style.extract(style.LIB, key="09", phase="P10", version="1")
+        self.assertNotIn("performance", static["parameters"])
+        self.assertEqual(static["omitted_slots"], ["performance"])
+        for phase in ("P11", "P12", "P14"):
+            result = style.extract(style.LIB, key="09", phase=phase)
+            self.assertEqual(len(result["parameters"]), 11)
+            self.assertEqual(result["conditions"], static["conditions"])
+        self.assertEqual(style.extract(style.LIB, key="47", phase="P11")["decision_required"], "MEDIA_BRANCH_REQUIRED")
+        self.assertEqual(style.extract(style.LIB, key="47", phase="P11", branch="live_action")["branch"], "live_action")
+        self.assertEqual(style.extract(style.LIB, key="28", phase="P10")["decision_required"], "HYBRID_ROLES_REQUIRED")
+        roles = {"character": "真人", "background": "绘制背景"}
+        self.assertEqual(style.extract(style.LIB, key="28", phase="P10", hybrid_roles=roles)["hybrid_roles"], roles)
+        for kwargs in ({"phase": "P9"}, {"phase": "P10", "version": "99"}, {"phase": "P10", "branch": "animation_2d"}):
+            with self.assertRaises(ValueError):
+                style.extract(style.LIB, key="09", **kwargs)

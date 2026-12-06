@@ -176,9 +176,44 @@ def recommend(lib, *, media, tags=(), tasks=(), selected_id=None, limit=5):
             "remaining": max(0, len(unique) - limit)}
 
 
+def extract(lib, *, key, phase, branch=None, hybrid_roles=None, version=None):
+    rules = read(lib / "fit-rules.json")
+    if phase not in rules["phase_slots"]:
+        raise ValueError("unsupported phase: " + str(phase))
+    card = query(lib, "get", key=key)["card"]
+    if version is not None and version != card["version"]:
+        raise ValueError("style version mismatch: " + key)
+    result = {k: card[k] for k in ("id", "version", "anchor", "display_name", "medium",
+              "medium_detail", "conditions", "alternatives", "risks", "source_type", "verification_status")}
+    result["phase"] = phase
+    if card["medium"] == rules["branch_medium"]:
+        if branch is None:
+            return {**result, "decision_required": "MEDIA_BRANCH_REQUIRED", "branches": card["branches"]}
+        if rules["media"].get(branch) not in card["branches"]:
+            raise ValueError("incompatible branch")
+    elif branch is not None:
+        raise ValueError("branch only applies to branch cards")
+    if card["medium"] == rules["media"]["hybrid"]:
+        if not hybrid_roles:
+            return {**result, "decision_required": "HYBRID_ROLES_REQUIRED"}
+        if not isinstance(hybrid_roles, dict) or set(hybrid_roles) != {"character", "background"} or any(
+                not isinstance(v, str) or not v.strip() for v in hybrid_roles.values()):
+            raise ValueError("hybrid roles require character and background descriptions")
+    elif hybrid_roles is not None:
+        raise ValueError("hybrid roles only apply to hybrid cards")
+    slots = rules["phase_slots"][phase]
+    result.update(branch=branch, hybrid_roles=hybrid_roles,
+                  parameters={k: card["parameters"][k] for k in slots},
+                  candidate_ranges={k: v for k, v in card.get("candidate_ranges", {}).items() if k in slots},
+                  omitted_slots=[k for k in card["parameters"] if k not in slots],
+                  usage="candidate parameters only; apply professional translation protocol",
+                  decision_required=None)
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("operation", choices=["validate", "build-index", "list", "search", "filter", "get", "recommend"])
+    parser.add_argument("operation", choices=["validate", "build-index", "list", "search", "filter", "get", "recommend", "extract"])
     parser.add_argument("--lib", type=Path, default=LIB)
     parser.add_argument("--id")
     parser.add_argument("--query")
@@ -188,8 +223,20 @@ def main():
     parser.add_argument("--task", action="append", default=[])
     parser.add_argument("--selected-id")
     parser.add_argument("--limit", type=int, default=5)
+    parser.add_argument("--phase")
+    parser.add_argument("--branch")
+    parser.add_argument("--hybrid-roles", help="JSON object with character and background descriptions")
+    parser.add_argument("--version")
     args = parser.parse_args()
     try:
+        if args.operation == "extract":
+            result = extract(args.lib, key=args.id, phase=args.phase, branch=args.branch,
+                             hybrid_roles=json.loads(args.hybrid_roles) if args.hybrid_roles else None,
+                             version=args.version)
+            decision = result["decision_required"]
+            print(encode({"status": "NEEDS_DECISION" if decision else "OK", "operation": args.operation,
+                          "result": result, "diagnostics": [{"code": decision}] if decision else []}), end="")
+            return 2 if decision else 0
         if args.operation == "recommend":
             result = recommend(args.lib, media=args.media, tags=args.prefer_tag, tasks=args.task,
                                selected_id=args.selected_id, limit=args.limit)
