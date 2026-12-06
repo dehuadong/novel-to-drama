@@ -254,6 +254,40 @@ class TemplateTests(unittest.TestCase):
             self.assertEqual(code, 0, checked)
             self.assertEqual(checked["result"]["media_readiness"], "NOT_APPLICABLE")
 
+    def test_shared_style_cross_phase_and_media_decisions(self):
+        def cli(*args):
+            p = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "style", *args],
+                               capture_output=True, text=True, encoding="utf-8")
+            return p.returncode, json.loads(p.stdout)
+        code, listing = cli("list")
+        self.assertEqual(code, 0, listing)
+        cards = listing["result"]["cards"]
+        self.assertEqual(len(cards), 74)
+        for medium in ("二维", "三维", "分支", "混合"):
+            card = next(c for c in cards if c["medium"] == medium)
+            args = ["extract", "--id", card["id"], "--version", card["version"]]
+            extra = []
+            if medium == "分支":
+                self.assertEqual(cli(*args, "--phase", "P10")[0], 2)
+                branch = {"真人": "live_action", "二维": "animation_2d", "三维": "animation_3d", "混合": "hybrid"}[card["branches"][0]]
+                extra = ["--branch", branch]
+            elif medium == "混合":
+                self.assertEqual(cli(*args, "--phase", "P10")[0], 2)
+                extra = ["--hybrid-roles", json.dumps({"character": "二维线描", "background": "三维空间"})]
+            results = {}
+            for phase in ("P10", "P11", "P12", "P14"):
+                code, out = cli(*args, "--phase", phase, *extra)
+                self.assertEqual(code, 0, out)
+                results[phase] = out["result"]
+                self.assertEqual(out["result"]["version"], card["version"])
+            base = results["P10"]["parameters"]
+            self.assertEqual(len(base), 10)
+            for phase in ("P11", "P12", "P14"):
+                params = results[phase]["parameters"]
+                self.assertEqual(len(params), 11)
+                self.assertEqual({k: params[k] for k in base}, base)
+            self.assertEqual(cli("extract", "--id", card["id"], "--version", "invalid", "--phase", "P10", *extra)[0], 1)
+
     def test_unknown_template(self):
         self.assertEqual(self.call("NOT-A-TEMPLATE")[0], 1)
 
