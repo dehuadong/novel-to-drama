@@ -25,6 +25,8 @@ def records(config, workline):
     if state.get("project_id") != data["project_id"] or state.get("part") != "production":
         raise ConfigError("STATE_SCOPE_MISMATCH", workline)
     result, diagnostics, seen = [], [], set()
+    if not workline.strip():
+        raise ConfigError("MISSING_FIELD", "workline")
     for artifact in state.get("artifacts", []):
         if artifact.get("workline") != workline and workline not in artifact.get("shared_with", []):
             continue
@@ -52,6 +54,8 @@ def records(config, workline):
                 "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
                                    "line": source.count("\n", 0, match.start()) + 1},
                 "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
+    if not result:
+        diagnostics.append({"code": "NO_INDEXED_RECORDS"})
     return data, root, result, diagnostics
 
 
@@ -95,6 +99,6 @@ def affected(config, workline, artifact_id, revision, sha256):
     changed = [r for r in candidates if r["version"] != {"revision": revision, "sha256": sha256}]
     if not candidates:
         diagnostics.append({"code": "NO_INDEXED_MATCH"})
-    diagnostics.append({"code": "DEPENDENCY_COVERAGE_UNVERIFIED", "detail": "Source changes require professional impact review; no automatic invalidation"})
+    # Follow only explicit scoped dependencies, never infer semantic impact.\n    keys = {(r["scope"]["workline"], r["id"]) for r in changed}\n    pending = True\n    while pending:\n        pending = False\n        for row in rows:\n            key = (row["scope"]["workline"], row["id"])\n            if key in keys:\n                continue\n            refs = row["payload"].get("uses", [])\n            if any((ref["workline"], ref["id"]) in keys for ref in refs):\n                keys.add(key)\n                changed.append(row)\n                pending = True\n    diagnostics.append({"code": "DEPENDENCY_COVERAGE_UNVERIFIED", "detail": "Explicit dependencies only; no automatic invalidation"})
     return {"scope": {"project": data["project_id"], "workline": workline},
             "records": changed, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows), "matched": len(changed)}}
