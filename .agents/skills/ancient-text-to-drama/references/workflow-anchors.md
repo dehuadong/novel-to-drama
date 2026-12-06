@@ -50,7 +50,7 @@ P0确认实际配置路径及项目根，公共配置登记已启用部分、实
 
 | Phase Anchor | 状态 | 输入 | 产物 | 验收/阻塞说明 | 最近更新 |
 |---|---|---|---|---|---|
-| N2D-P0 | accepted | 用户指定作品 | project-brief.md | 范围确认 | YYYY-MM-DD |
+| N2D-P0 | accepted | 已确认项目输入 | 实际配置路径 | 初始化验收 | YYYY-MM-DD |
 | N2D-P1 | in_progress | 现有正文与研究成果 | 逐回正文、全本合订正文 | 正文内容待审查 | YYYY-MM-DD |
 
 阶段生命周期状态：`pending`、`in_progress`、`blocked`、`ready_for_review`、`accepted`。
@@ -59,7 +59,7 @@ P0确认实际配置路径及项目根，公共配置登记已启用部分、实
 
 ## 阶段锚点定义与退出条件
 
-### N2D-P0 — 接手与范围确认
+### N2D-P0 — 公共项目初始化
 
 输入：项目身份、已有输入、用户要求及授权。
 
