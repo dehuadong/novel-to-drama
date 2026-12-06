@@ -28,7 +28,10 @@ def records(config, workline):
     if not workline.strip():
         raise ConfigError("MISSING_FIELD", "workline")
     for artifact in state.get("artifacts", []):
-        if artifact.get("workline") != workline and workline not in artifact.get("shared_with", []):
+        shared = artifact.get("shared_with", [])
+        if not isinstance(shared, list) or any(not isinstance(v, str) for v in shared):
+            raise ConfigError("INVALID_SHARED_SCOPE", str(artifact.get("artifact_id")))
+        if artifact.get("workline") != workline and workline not in shared:
             continue
         if artifact.get("kind") not in ("asset_inventory", "asset_supplement"):
             continue
@@ -39,6 +42,20 @@ def records(config, workline):
         # Only explicit record anchors followed by a JSON fence are indexed.
         pattern = r"(?m)^<!-- N2D-RECORD: ([A-Za-z0-9_.-]+) -->[ \t]*\n[ \t]*\n?\x60\x60\x60json[ \t]*\n([\s\S]*?)^\x60\x60\x60[ \t]*$"
         matches = list(re.finditer(pattern, source))
+        # Ignore examples nested inside other fenced blocks.
+        visible, fence = set(), None
+        for i, line in enumerate(source.splitlines(), 1):
+            token = re.match(r"^\s*(`{3,}|~{3,})(.*)$", line)
+            if fence is None:
+                visible.add(i)
+                if token:
+                    fence = token[1]
+            elif token and token[1][0] == fence[0] and len(token[1]) >= len(fence) and not token[2].strip():
+                fence = None
+        matches = [m for m in matches if source.count("\n", 0, m.start()) + 1 in visible]
+        anchors = [i for i, line in enumerate(source.splitlines(), 1) if i in visible and line.startswith("<!-- N2D-RECORD:")]
+        if len(anchors) != len(matches):
+            diagnostics.append({"code": "MALFORMED_RECORD", "path": artifact["path"]})
         if not matches:
             diagnostics.append({"code": "UNINDEXED_SOURCE", "path": artifact["path"]})
         for match in matches:
