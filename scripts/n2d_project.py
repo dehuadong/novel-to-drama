@@ -71,6 +71,15 @@ def records(config, workline):
                 "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
                                    "line": source.count("\n", 0, match.start()) + 1},
                 "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
+    lookup = {(row["scope"]["workline"], row["id"]): row for row in result}
+    for row in result:
+        for ref in row["payload"].get("uses", []):
+            target = lookup.get((ref["workline"], ref["id"]))
+            if target is None:
+                diagnostics.append({"code": "UNRESOLVED_REFERENCE", "id": row["id"], "ref": ref})
+            elif "revision" in ref or "sha256" in ref:
+                if ref.get("revision") != target["version"]["revision"] or ref.get("sha256") != target["version"]["sha256"]:
+                    diagnostics.append({"code": "STALE_REFERENCE", "id": row["id"], "ref": ref})
     if not result:
         diagnostics.append({"code": "NO_INDEXED_RECORDS"})
     return data, root, result, diagnostics
