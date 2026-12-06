@@ -1,7 +1,7 @@
 # 机械执行层专项深化研究交接
 <!-- N2D-HANDOFF-ME-START -->
 ## 当前状态与接手
-仓库 dehuadong/novel-to-drama；分支 research/p11-p12-skill-design；草稿PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md、核实PR及分支最新状态。R01–R05已完成研究设计；R05结构化风格库已确认；ME十点初步研究已落盘；R01–R05、ME01–ME03、ME04-B01已完成研究；ME04-B01A研究设计已完成，下一任务为B02；ME04-B02–B04、ME05–ME07、R06/R07待完成。建议先ME01–ME07，再R06综合实施方案及测试矩阵、R07研究验收；不重做R01–R05，不自动合并。用户要求交接供新会话执行，尚未授权正式技能实施。
+仓库 dehuadong/novel-to-drama；分支 research/p11-p12-skill-design；草稿PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md、核实PR及分支最新状态。R01–R05已完成研究设计；R05结构化风格库已确认；ME十点初步研究已落盘；R01–R05、ME01–ME03、ME04-B01已完成研究；ME04整体研究完成；下一任务ME05，ME06–ME07、R06/R07待完成。建议先ME01–ME07，再R06综合实施方案及测试矩阵、R07研究验收；不重做R01–R05，不自动合并。用户要求交接供新会话执行，尚未授权正式技能实施。
 ## 必读入口
 - [总交接](P11-P12-implementation-handoff.md)：完整原研究约束、任务及阶段背景。
 - [机械层十点研究](mechanical-execution-layer-preliminary-research.md)：v0.2，N2D-RESEARCH-ME及ME01–ME07，完整研究基线。
@@ -39,4 +39,4 @@ P0–P14最终交付为提示词及必要设计记录，不要求实际图像、
 [ME04专项交接](ME04-research-handoff.md)为当前执行入口；[ME01](ME01-reference-mechanical-layer.md)、[ME02](ME02-existing-mechanical-layer.md)、[ME03](ME03-structured-resource-design.md)已完成；[ME04](ME04-creative-route-and-mechanical-design.md) v0.3，B01完成、B01A立项。用户确认多来源与题材模块化研究，P1–4职责待重新研究。当前提示词交付允许计划素材占位，不检查真实媒体、不因无图降级或阻塞；未来实际制作才绑定。旧研究冲突规则以此为准。未实施或运行测试。
 
 ## 最新续接状态（2026-12-06）
-ME04-B03整体完成，ME04 v0.9，提交 194a9ec8fdfe86ac19b351ef7c8add9237dcbd05，锚点 N2D-ME04-B03-01/02。完成有效授权、创作事实、结构契约、实际60集/75场统计、P9回写、工作线隔离及20项候选测试。下一任务 ME04-B04：P9剧本、对白、连续性、独立审稿及修订机械层。继承B01A/B02/B03，不重复索引。临时统计已执行，未实现正式脚本或运行正式测试套件，不修改正式技能或作品，不自动合并。
+ME04整体完成，v0.11，提交 0488637bbf58d05e25d238456cf7c7a28e99764d，锚点 N2D-ME04-B04-01/02。B04完成P9创作资源、汇编、连续性、节拍、审稿复审、下游交接及22项候选测试。实际读取12批及2完整稿，60集191主场131子场6300秒、电影75单元120分钟；电影22/54比较差异为幕标题；永儿01–03及完整稿登记版本冲突待核，不改作品。下一任务ME05：P10–14资产模板、空间、分镜、生成段、编译及交付机械层；继承R03–05、ME01–04，素材计划占位正常，不检查真实媒体。先读AGENTS及实际PR状态。临时统计已执行，未实现正式脚本或运行正式测试套件，不修改技能或作品，不自动合并。旧续接段落为历史，以本段为准。
