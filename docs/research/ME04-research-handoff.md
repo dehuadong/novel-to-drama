@@ -1,10 +1,10 @@
 # ME04及后续机械执行层研究交接（2026-12-06）
 <!-- N2D-HANDOFF-ME04 -->
 ## 当前入口
-仓库 dehuadong/novel-to-drama，研究分支 research/p11-p12-skill-design，PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md并核实实际PR/head；不凭交接覆盖更新。R01–R05、ME01–ME03、ME04-B01已完成研究；ME04-B04-3补充设计已记录，待用户核查；暂缓ME05，ME06–ME07、R06/R07待完成。 用户同意先B01A再B02。当前只研究，不实施正式技能，不推进作品，不自动合并。
+仓库 dehuadong/novel-to-drama，研究分支 research/p11-p12-skill-design，PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md并核实实际PR/head；不凭交接覆盖更新。R01–R05、ME01–ME03、ME04-B01已完成研究；ME04前端扩展研究保留并暂停；当前进入ME05-A，ME06–ME07、R06/R07待完成。 用户同意先B01A再B02。当前只研究，不实施正式技能，不推进作品，不自动合并。
 ## 已完成成果及读取顺序
 - [机械层总交接](mechanical-execution-layer-handoff.md)、[P11/P12总交接](P11-P12-implementation-handoff.md)：总体边界。
-- [ME04 v0.12](ME04-creative-route-and-mechanical-design.md)：必读全文，N2D-ME04-GENRE-ROUTING / N2D-ME04-B01A-PLAN；提交 96f0d6eca44c6cdb2ea28cffd5a74cb258c2d6e2。
+- [ME04 v0.13](ME04-creative-route-and-mechanical-design.md)：必读全文，N2D-ME04-GENRE-ROUTING / N2D-ME04-B01A-PLAN；提交 96f0d6eca44c6cdb2ea28cffd5a74cb258c2d6e2。
 - [ME03 v0.4](ME03-structured-resource-design.md)：资源单源、锚点提取、条件装配、模板契约、派生索引；素材占位纠正提交 21513186a49c16bdef86c533376c6bcd84b65c00。
 - [ME02 v0.3](ME02-existing-mechanical-layer.md)：G01–19现有脚本/技能/状态/门禁问题；提交 e151132556c8b29098509447961e26b3bab9cfc7。
 - [ME01 v0.8](ME01-reference-mechanical-layer.md)：B01–B07，27脚本覆盖清单、参考仓库机械层；提交 d56a0cfa17eb6670e642cbb150a88dd4679f4360。静态研究，不是运行验证；不重复研究。
@@ -29,3 +29,7 @@ ME04整体完成，v0.11，提交 0488637bbf58d05e25d238456cf7c7a28e99764d，锚
 
 ## B04-3纠偏续接（2026-12-06）
 用户指出P9研究遗漏其他输入来源。ME04 v0.12，提交 96f0d6eca44c6cdb2ea28cffd5a74cb258c2d6e2，锚点 N2D-ME04-B04-03。补充来源/成熟度/操作独立维度、10类入口任务适用性、原创/纪实/外部虚构/混合/续写/编辑/审稿/适配资源与边界、5个合成推演及16项候选测试；无其他真实作品验证，不修改正式技能。旧B04完成结论仅适用已研究范围；待用户核查补充设计，再进入ME05。本段优先于旧续接状态。
+
+## 当前范围调整（2026-12-06，用户确认）
+<!-- N2D-SCOPE-P10-ONWARD -->
+暂停P0–P9多来源、多题材、多创作模式扩展及其正式实施规划；保留ME04全部研究，B04-3不再作为进入ME05的待验收阻断，未来另行规划，不宣称已实施。当前以实际可供影视制作的剧本为入口，包括已有成稿及完成必要适配的剧本；P10只核对本阶段实际需要的剧本内容、范围、必要制作规格和授权，不追溯强制补做P0–P9，不虚构上游验收或原著。来源及题材不构成默认入口门禁；按实际剧本及用户要求调用已有专业资源，不在本轮扩展前端题材/来源/创作模式库。ME05仅研究P10–14机械执行，继承已完成P9/P10专业整改、R03–05及ME01–03，不重复专业仓库探索。候选批次：A P10资产索引与固定模板装配；B P11空间/状态/分镜及预演装配；C P12生成段、逻辑素材映射、时间轴及七段式编译；D P13–14检查、汇编与交付；E 跨阶段最小数据契约（不重新扩大前端通用化）。ME06共享执行入口、ME07验证边界、R06实施方案、R07验收均限当前P10–14及其必要共享机械基础；前端扩展独立延期。下一任务ME05-A。提示词为最终成果，计划素材占位正常，不要求真实媒体；不推进作品，不修改正式技能，不自动合并。此段覆盖旧续接及范围冲突。
