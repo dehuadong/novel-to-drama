@@ -48,5 +48,44 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertIn("UNINDEXED_SOURCE", [d["code"] for d in result["diagnostics"]])
 
 
+    def test_integrated_professional_input(self):
+        fixture = CLI.parents[1] / "tests/fixtures/p10_t01_execution.md"
+        source = fixture.read_text(encoding="utf-8")
+        script = source.split("## 输入：连续场景\n", 1)[1].split("## 输出：", 1)[0]
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "项目配置.json"
+            config.write_text(json.dumps({"schema_version": 1, "project_id": "demo", "title": "Demo", "root": ".",
+                "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "demo-v1"}}}), encoding="utf-8")
+            (root / "script.md").write_text(script, encoding="utf-8")
+            artifacts = []
+            for name, kind, workline, entries in [
+                ("base", "asset_inventory", "A", [("C-01", ["阿青"]), ("C-02", ["真僧"]), ("C-03", ["管事"]),
+                    ("L-01", ["东宅"]), ("P-01", ["玉佩"]), ("P-02", ["木杖"])]),
+                ("supplement", "asset_supplement", "A", [("P-03", ["经书", "法册"])]),
+                ("other", "asset_inventory", "B", [("P-99", ["玉佩"])])]:
+                path = name + ".md"
+                blocks = []
+                for key, aliases in entries:
+                    payload = {"id": key, "kind": "asset", "aliases": aliases}
+                    blocks.append("<!-- N2D-RECORD: " + key + " -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
+                (root / path).write_text("\n".join(blocks), encoding="utf-8")
+                artifacts.append({"artifact_id": name, "path": path, "revision": "1", "kind": kind, "workline": workline})
+            (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production", "artifacts": artifacts}), encoding="utf-8")
+            def call(action, *args):
+                proc = subprocess.run([sys.executable, str(CLI), "project", action, "--config", str(config),
+                                       "--workline", "A", *args], capture_output=True, text=True)
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                return json.loads(proc.stdout)["result"]
+            context = call("context")
+            self.assertEqual(context["script"]["content"], script)
+            self.assertEqual(context["script"]["revision"], "demo-v1")
+            self.assertEqual(len(context["records"]), 7)
+            for alias, key in [("阿青", "C-01"), ("真僧", "C-02"), ("管事", "C-03"), ("东宅", "L-01"),
+                               ("玉佩", "P-01"), ("木杖", "P-02"), ("法册", "P-03"), ("经书", "P-03")]:
+                self.assertEqual([r["id"] for r in call("query", "--kind", "alias", "--id", alias)["records"]], [key])
+
+
 if __name__ == "__main__":
     unittest.main()
