@@ -1,5 +1,8 @@
 # ME04及后续机械执行层研究交接（2026-12-06）
 <!-- N2D-HANDOFF-ME04 -->
+
+## 当前唯一续接入口（研究已合并）
+PR73已合并，基线11e637684387f3ce3f3704e27864753cc82ff641。当前从[I01正式实施交接](I01-implementation-handoff.md)继续，R06 v0.3及R06-A已获用户确认。P0公共初始化纳入I01；P1–9专业扩展延期，P10–14独立业务状态。以下旧研究续接及待批准表述均为历史，不再执行。当前仅交接，未实现或测试。
 ## 当前入口
 仓库 dehuadong/novel-to-drama，研究分支 research/p11-p12-skill-design，PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md并核实实际PR/head；不凭交接覆盖更新。R01–R05、ME01–ME03、ME04-B01已完成研究；ME04前端扩展研究保留并暂停；当前进入ME05-A，ME06–ME07、R06/R07待完成。 用户同意先B01A再B02。当前只研究，不实施正式技能，不推进作品，不自动合并。
 ## 已完成成果及读取顺序
