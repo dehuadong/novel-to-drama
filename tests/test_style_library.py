@@ -100,6 +100,19 @@ class StyleLibraryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             style.recommend(style.LIB, media=None)
 
+    def test_full_card_specific_reference_roles(self):
+        expected = {"01": "建筑规制", "06": "青铜器纹样", "07": "胡茬伤痕",
+                    "09": "发型轮廓", "10": "配色倾向", "12": "兵器尺寸",
+                    "33": "对称空间几何", "39": "场景结构", "52": "服饰材质",
+                    "64": "动漫人设", "65": "发冠", "66": "重甲古建",
+                    "71": "水墨衣冠", "72": "华美仙侠服饰"}
+        cards = style.load_cards()
+        for key, phrase in expected.items():
+            role = cards[key]["parameters"]["reference_roles"]
+            self.assertIn(phrase, role["baseline_candidate"])
+            for phase in ("P10", "P11", "P12"):
+                self.assertEqual(style.extract(style.LIB, key=key, phase=phase)["parameters"]["reference_roles"], role)
+
     def test_phase_extract(self):
         static = style.extract(style.LIB, key="09", phase="P10", version="1")
         self.assertNotIn("performance", static["parameters"])
