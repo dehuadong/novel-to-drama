@@ -46,6 +46,11 @@ class ProjectAssetTests(unittest.TestCase):
             code, result = call("query", "--kind", "asset")
             self.assertEqual(code, 2)
             self.assertIn("UNINDEXED_SOURCE", [d["code"] for d in result["diagnostics"]])
+            (root / "asset1.md").write_text("~~~~markdown\n<!-- N2D-RECORD: P-FAKE -->\n\n```json\n{\"id\":\"P-FAKE\",\"kind\":\"asset\"}\n```\n~~~~\n<!-- N2D-RECORD: BROKEN -->\n", encoding="utf-8")
+            code, result = call("query", "--kind", "asset")
+            self.assertEqual(code, 2)
+            self.assertEqual([r["id"] for r in result["result"]["records"]], ["P-3"])
+            self.assertIn("MALFORMED_RECORD", [d["code"] for d in result["diagnostics"]])
 
 
     def test_integrated_professional_input(self):
