@@ -1,8 +1,8 @@
-# ME01 参考仓库机械层源码研究 v0.6
+# ME01 参考仓库机械层源码研究 v0.7
 <!-- N2D-ME01-B01 -->
 基准：dehuadong/manju-laoli-skill commit 5b7befe9d5ecde9ee4e624adf4456d4fe89aca2f，实际 commit tree 82d59868bcc3900e09274e3ad28b8d595fee2a46；HEAD递归接口返回未截断。静态核读，未执行脚本。继承R01–R05及十点初研，不修改正式技能。
 ## 覆盖清单
-实际26个Python脚本，无独立JSON文件；Markdown资源、内置Python数据、运行时JSON并存。路径以下按目录分组。
+实际27个Python脚本，无独立JSON文件；Markdown资源、内置Python数据、运行时JSON并存。路径以下按目录分组。
 - 根目录：run_stage.py、run_all_checks.py（本批核读）。
 - short-drama-director/scripts/：compile_feed.py、slice_context.py（本批核读）；sd_core.py、audit_contract.py、build_board_lite.py、check_asset_blocks.py、check_locks.py、check_package.py、generate_emotion_curve.py、project_bundle.py、validate_prompt.py（部分已核读，见B02）；style-lock-ladder.py、style-lock-recommend.py（继承R05静态研究，待补接口）；test_p12_regression.py、test_project_bundle.py、test_slice_stability.py、test_validator_stability.py（待核读）。
 - sd-feed-engine/scripts/：autofix_feed.py、export_feed_bundle.py、gate_check.py、script_feed_diff.py（待核读）。
@@ -51,7 +51,7 @@ parse_script依赖--names（默认示例人物），按剧本/分镜格式正则
 ### short-drama-director/scripts/audit_contract.py（6c21caeb9383fc88f336b503f2da48d631557a3e）
 528行；CONTRACT_ITEMS_FULL与print_init_checklist生成清单，audit_markdown返回issues/warns/passed，--mode auto/full/board-lite、--delivery full-project/agent-bundle/feed-only、--director、--init、--self-test；CLI 0/1/2。_audit_p0a_locks调用check_locks，允许相对路径引用唯一锁台账，realpath/commonpath限制目录；读取异常可能吞掉，依赖失败归warn。按关键词识别交付范围、模板指纹、风格词、站位/故事板/接线/连续性；feed-only过滤契约码，资产另册仅声明即可豁免部分检查；CT5-P4F仅两栏存在，不等于七段齐全；CT1-P1B在清单声明但未见对应实现；P45跨段长镜触发未实际实现（pass空分支），文字宣称三条件；风格硬编码14卡、两词命中即过，未知卡可能静默跳过。总控SKILL L95/L97明确开工及交付调用；validate_prompt finalize亦调用。吸收按任务交付范围生成检查、引用现有事实源、路径边界；不新增人工重复清单，以现有任务锚点/manifest派生，检查真实文件版本、ID覆盖和模板字段，规则声明与实现覆盖测试，未适用与未执行分离，结构指纹不代替语义验收。R05风格卡单源生成验证索引，不硬编码第二份词库。
 ### B03综合
-ME03/05/06/07候选：单源派生、规则注册及作用域、统一诊断、可选无损修复、内容ID对账、交付契约覆盖。当前11个脚本完成本轮专项核读，2个继承风格研究，1个验证器架构专项（规则细目待补），12个其余脚本待核读。下一批project_bundle、check_asset_blocks、build_board_lite、check_p45，继续实际源码与调用处核读。未实施、未运行。
+ME03/05/06/07候选：单源派生、规则注册及作用域、统一诊断、可选无损修复、内容ID对账、交付契约覆盖。当前11个脚本完成本轮专项核读，2个继承风格研究，1个验证器架构专项（规则细目待补），13个其余脚本待核读。下一批project_bundle、check_asset_blocks、build_board_lite、check_p45，继续实际源码与调用处核读。未实施、未运行。
 
 ## B04 项目包、资产及预演故事板
 <!-- N2D-ME01-B04 -->
@@ -65,7 +65,7 @@ ME03/05/06/07候选：单源派生、规则注册及作用域、统一诊断、�
 ### sd-storyboard-engine/scripts/check_p45.py（e1c2cfc81121e2471973c11cc6ac38a640796f63）
 335行，split_segments段N、prompt_block、check_text检查段结构/格数编号/六问关键词/术语与占位/图片核验声明/预期段覆盖/镜号映射；空镜豁免人物四问；--feed解析text围栏顺序与固定整数时码镜行，P45A核首镜景别/存在性，P45B格数多于镜数warn；--segments/--m2/--json/--self-test。总控SKILL L200默认必出并叠加条件门、故事板SKILL L279明确交付前运行。与B03 audit_contract条件描述不一致，不能直接迁移。风险：任意豁免文字可降级全部缺段，重复段号未明确检查，合并第二镜仅计覆盖不验证存在/景别，缺镜warn，格数大于镜数可能是合法动作相位拆分；六问关键词不证明语义，m2参数不证明实际看图。吸收预演目标、段/镜/格稳定映射、明确豁免范围、空镜条件字段、图片状态真实凭证；预演触发与专业选择由R03/P11-P12既定设计及ME05综合确定，不强制参考仓库默认必出，不把格数等同镜数，支持一镜多相位及多镜合格且有依据。
 ### B04综合
-ME03/05/06/07候选：混合事实源、模板版本化字段契约、真实资产覆盖、派生视图按需、预演映射及明确豁免、原子输出。累计14个脚本专项核读、1个看板核心部分核读、1个验证器架构部分核读、2个继承风格研究、8个其余脚本待核读（沿用B03统计口径，最终以逐文件清单复核）。下一批rolling_checkpoint、validate_episode、generate_emotion_curve、validate_seedance_segment_map，随后四个测试与check_package（按实际剩余清单校正计数）。未实施、未运行。
+ME03/05/06/07候选：混合事实源、模板版本化字段契约、真实资产覆盖、派生视图按需、预演映射及明确豁免、原子输出。累计14个脚本专项核读、1个看板核心部分核读、1个验证器架构部分核读、2个继承风格研究、9个其余脚本待核读（B06复核修正）。下一批rolling_checkpoint、validate_episode、generate_emotion_curve、validate_seedance_segment_map，随后四个测试与check_package（按实际剩余清单校正计数）。未实施、未运行。
 
 ## B05 剧本、滚动状态、节拍及生成段映射
 <!-- N2D-ME01-B05 -->
@@ -81,9 +81,22 @@ ME03/05/06/07候选：混合事实源、模板版本化字段契约、真实资�
 ### sd-qc-engine/scripts/validate_seedance_segment_map.py（4d7287922260e7dec65cd5ca84519e13370969cd）
 310行，schema3.0 EDITING_PLAN stage16，validate检查段ID、时长、镜/故事单元、边界类型、cut directive/hidden seam、候选切点及理由、handoff、台词切片及后续ID/角色/声线；首SCENE_ENTRY末SCENE_END，CLI plan/--self-test。QC SKILL L73/L91引用。重要缺陷：profile.max_segment_seconds虽校验但段长实际比较硬编码max_allowed（15/30），不是配置值；数值接受bool、NaN可能绕过比较；安全布尔全true不证明真实安全；entry/exit_state仅要求字段存在未比较，镜ID/故事单元未对账；续接只找任意目标匹配，未检查相邻/顺序/环/完整文本重组；后续段一律要求approved_tail_ref过于绝对；全能参考可按需使用上一段实际尾帧截图，专用FIRST_LAST_FRAME模式不是默认模式。吸收生成边界与可见剪辑切点区分、切点候选及理由、台词ID切片完整性、状态交接；使用已确认模型适配参数（未知UNVERIFIED），实际配置上限，有限数/类型、源ID覆盖、连续状态事件、切片重组及链检查；按需声明尾帧参考及其真实就绪状态，不强制所有段使用或假核验，不移植stage16/schema3.0。三类时间维度独立。
 ### B05综合
-新增多来源入口约束贯穿ME02/04/06/07/R06。滚动状态应为任务范围派生上下文，不是追加日志；剧本机械统计不替代创作；节拍图可选；生成边界独立剪辑。按实际逐文件清单下一批核读check_package及四个测试脚本；此前累计计数有偏差，B06以26文件清单重新核定，不以计数替代覆盖。未实施、未运行。
+新增多来源入口约束贯穿ME02/04/06/07/R06。滚动状态应为任务范围派生上下文，不是追加日志；剧本机械统计不替代创作；节拍图可选；生成边界独立剪辑。按实际逐文件清单下一批核读check_package及四个测试脚本；此前累计计数有偏差，B06以实际文件清单重新核定，不以计数替代覆盖。未实施、未运行。
 
 ## 用户纠正：生成模式与参考素材分离（2026-12-06）
 <!-- N2D-ME01-REFERENCE-MODE-CORRECTION -->
 Seedance 2.5默认全能参考模式，不默认使用工具的专用首尾帧模式；允许按跨段连续性需要将上一段实际视频尾帧截图（或其他关键帧）作为全能参考素材，并在提示词中要求当前段起始画面承接。是否需要、参考职责及实际挂载状态分别记录；未生成的截图仅列为待提供素材，不虚构已挂载或核验，不强制每段使用尾帧。
 ME05/ME06/ME07/R06须覆盖无需尾帧、需要但待提供、实际挂载三类；可见切点可仅继承状态，连续动作可要求画面承接。具体参考选择由专业判断，不将截图需求等同切换生成模式。
+
+## B06 技能工程测试与执行保障
+<!-- N2D-ME01-B06 -->
+固定commit树复核实际27个.py。以下静态研究，未执行。
+- check_package.py（fe716de0074075f766b7f512ea672578951e98c2，2750行）：核读函数/断言索引及L2606末尾实际执行路径，未逐行核读所有断言。suite_roots/scan_md_files限定13目录；版本/模板/资源触发/调用/规则一致性，check聚合FAILED；◑25实际子进程15个--self-test，timeout300，退出码+PASS/FAIL文本，SKIP可选绘图仍允许总通过；◑27真实编译两段并注入两处C20c，断言两阻断及exit1；◑28执行test_p12_regression。历史注释说明曾因展示前缀使高危码降级。固定数量、关键词、源码字符串及输出文案耦合脆弱；◑26注释称文件数不虚报但实际精确相等；自测名单不覆盖27文件，不能宣称全覆盖。吸收资源→触发→路由→执行→结果的契约检查，真实子进程、多段回归、依赖缺失与跳过独立报告；不复制巨型脚本、固定数量和文案断言。
+- test_p12_regression.py（039b90e90bf6da8c5d99981c90c700ec2cf351c7，181行）：六个test，标签码解析、全局_BY_SEG正常/异常恢复、缺bridge/locks、C40作用域、真实中文路径编译及四格式负例、五跨段码真实CLI。后者AST+eval提取自测变量及表达式，依赖内部变量名，易碎；测试部分依赖编译器默认示例状态，不能证明真实生产数据。吸收真实CLI、格式等价、异常恢复、跨段多错误；独立显式夹具、结构化rule_id/severity/位置断言，避免AST挖样例和全局状态。
+- test_project_bundle.py（52ac003cfc1bd0beb9a8151046d438d3ad3dc7a3，294行）：内联最小两段夹具、临时目录、输入不变、重复ID/悬空类型引用、bool/NaN/Inf、时长覆盖、状态转换、累积对白估时、确定性导出、已有输出保护、第二文件故障注入无残留、坏JSON及CLI。结构valid仍semantic needs_review。固定资产16:9、固定格布局不继承；按用户模板验证。吸收无副作用、原子发布、类型及负例、语义未验状态。
+- test_slice_stability.py（22fd6f00676d5140a0bc809ea8e5ac3486fe5f5e，113行）：章节无损分页、围栏/frontmatter、空/无标题、真实覆盖缺项、非累计页、来源3/4及previs路由、所有真实资源拼接等价、CLI参数及续页、自测兼容。按行splitlines不等于字节无损；资源页覆盖不证明模型已读；来源编号非本项目分类。吸收完整章节/模板装配、缺失诊断、范围覆盖、路由正反例、真实文件与CLI；多来源创作及混合来源单独测试。
+- test_validator_stability.py（39d7a1149ad7030f30c09b38887e50437573c70f，158行）：共享对白解析一致、定格与对白预算、镜号模式、交付范围、mock文本/JSON一致、依赖缺失/异常fail closed、台词diff CLI、真实单段CLI及已有自测。真实多段JSON未由该测试证明；feed-only资产另册仅声明的夹具不代表真实资产；允许局部镜号需明确ID作用域。吸收输出协议、错误注入、共享解析、作用域及依赖失败；补真实多段纯JSON、未解析输入、资产真实存在、跨段状态及尾帧三态。
+### B06候选工程测试矩阵
+资源索引：ID唯一、路径存在、完整模板、触发/入口/实现一致、未适用与缺失区分；路由：四类及混合创作来源、已有成果继承、P10四/八格、P12七段、按需预演；数据：版本/类型/引用/覆盖/状态事件、时间维度独立；编译：确定性、无损、无假挂载、全能参考尾帧无需/待提供/已挂载；诊断：单/多段同严重度、JSON纯净、缺依赖fail closed或UNVERIFIED、SKIP非PASS；输出：原子写入、失败无残留、已有成果保护；专业：人工复核，不把创作经验硬门化。技能开发期运行，不作为作品创作CI。
+### 覆盖复核与遗留
+27文件分组：根2、feed4、qc1、script2、storyboard1、director17（含2风格、4测试）。B01四、B02三、B03五、B04四、B05四、B06五、R05继承二，共27。已全部定位并有专项研究或继承记录；不等于逐行完成或运行通过。validate_prompt、build_board_lite、validate_episode、check_package为部分核读，风格两脚本需补接口/调用；ME01收尾补资源树及入口证据、校正旧覆盖表、针对遗留关键规则核读，不重复全部源码；然后ME02。正式技能及作品不变。
