@@ -517,7 +517,7 @@ def legacy_view(root, part, manifest_path="00-project/project-manifest.json"):
                          "total_artifacts": len(artifacts), "total_tasks": len(tasks)}}
 
 
-def validate_configured(config_path, part, phase):
+def validate_configured(config_path, part, phase, workline=None):
     from n2d_core import ConfigError, inside, load_config, read_json, script_path, select_part
     data, root = load_config(config_path)
     selected = select_part(data, part)
@@ -535,8 +535,25 @@ def validate_configured(config_path, part, phase):
         # Authorization and scope are user decisions, not inferred from file existence.
         for key in ("scope", "production_requirements", "authorization"):
             checks.append({"id": key.upper(), "status": "PASS" if data["inputs"].get(key) else "UNVERIFIED"})
-    if phase != ("P1" if part == "screenplay" else "P10"):
-        checks.append({"id": "UPSTREAM_WORKLINE", "status": "UNVERIFIED"})
+    if part == "production" and phase != "P10":
+        if not workline:
+            checks.append({"id": "UPSTREAM_WORKLINE", "status": "UNVERIFIED"})
+        else:
+            records = state.get("artifacts", [])
+            view = scoped_artifacts(records, workline, {})
+            for number in range(10, int(phase[1:])):
+                upstream = f"P{number}"
+                candidates = [a for a in view["artifacts"]
+                              if a.get("phase_anchor") == "N2D-" + upstream
+                              and a.get("artifact_type") == PROMPT_OUTPUTS[upstream]
+                              and a.get("status") == "accepted" and a.get("version")]
+                valid = any(inside(root, a.get("path")).is_file() and
+                            inside(root, a.get("path")).stat().st_size for a in candidates)
+                checks.append({"id": "INPUT_" + upstream,
+                               "status": "PASS" if valid else "UNVERIFIED" if view["unresolved"] else "FAIL"})
+            checks.extend(dependency_checks(records, workline, {}))
+    elif part == "screenplay":
+        checks.append({"id": "SCREENPLAY_PROFESSIONAL_CHECKS", "status": "UNVERIFIED"})
     return {"project_id": data["project_id"], "part": part, "phase": phase, "checks": checks}
 
 
