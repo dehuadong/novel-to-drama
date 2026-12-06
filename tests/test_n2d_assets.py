@@ -42,6 +42,17 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertEqual(result["result"]["records"], [])
             self.assertEqual(before, {p.name: p.read_bytes() for p in root.iterdir()})
+            # Explicit downstream dependency on A/P-1; B/P-2 remains isolated.
+            payload = {"id": "V-3", "kind": "variant", "asset_ref": "P-3",
+                       "uses": [{"workline": "A", "id": "P-1"}]}
+            with (root / "asset3.md").open("a", encoding="utf-8") as stream:
+                stream.write("\n<!-- N2D-RECORD: V-3 -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
+            change = root / "change.json"
+            change.write_text(json.dumps({"artifact_id": "A1", "revision": "0", "sha256": "0" * 64}), encoding="utf-8")
+            code, result = call("affected", "--input", str(change))
+            self.assertEqual(code, 2)
+            self.assertEqual({r["id"] for r in result["result"]["records"]}, {"P-1", "V-3"})
+            self.assertIn("DEPENDENCY_COVERAGE_UNVERIFIED", [d["code"] for d in result["diagnostics"]])
             (root / "asset1.md").write_text("# legacy combined heading", encoding="utf-8")
             code, result = call("query", "--kind", "asset")
             self.assertEqual(code, 2)
