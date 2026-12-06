@@ -35,6 +35,9 @@ def main(argv=None):
     style.add_argument("--prefer-tag", action="append", default=[])
     style.add_argument("--task", action="append", default=[])
     style.add_argument("--limit", type=int, default=5)
+    template = sub.add_parser("template")
+    template.add_argument("id")
+    template.add_argument("--input")
     prompt = sub.add_parser("prompt-check")
     prompt.add_argument("--input", required=True)
     project = sub.add_parser("project")
@@ -142,6 +145,13 @@ def main(argv=None):
                 envelope["status"], code = "ERROR", 1
             elif "UNVERIFIED" in statuses:
                 envelope["status"], code = "PARTIAL", 2
+        elif args.operation == "template":
+            from n2d_templates import compile_template
+            result = compile_template(args.id, read_json(args.input) if args.input else None)
+            envelope["result"] = result
+            envelope["scope"] = {"template": args.id, "stage": "text"}
+            envelope["input_versions"] = {"template_sha256": result["sha256"]}
+            envelope["coverage"] = {"slots": len(result["slots"])}
         elif args.operation == "prompt-check":
             from n2d_validation import check_prompt_references
             record = read_json(args.input)
