@@ -1,4 +1,4 @@
-# ME01 参考仓库机械层源码研究 v0.7
+# ME01 参考仓库机械层源码研究 v0.8
 <!-- N2D-ME01-B01 -->
 基准：dehuadong/manju-laoli-skill commit 5b7befe9d5ecde9ee4e624adf4456d4fe89aca2f，实际 commit tree 82d59868bcc3900e09274e3ad28b8d595fee2a46；HEAD递归接口返回未截断。静态核读，未执行脚本。继承R01–R05及十点初研，不修改正式技能。
 ## 覆盖清单
@@ -100,3 +100,43 @@ ME05/ME06/ME07/R06须覆盖无需尾帧、需要但待提供、实际挂载三�
 资源索引：ID唯一、路径存在、完整模板、触发/入口/实现一致、未适用与缺失区分；路由：四类及混合创作来源、已有成果继承、P10四/八格、P12七段、按需预演；数据：版本/类型/引用/覆盖/状态事件、时间维度独立；编译：确定性、无损、无假挂载、全能参考尾帧无需/待提供/已挂载；诊断：单/多段同严重度、JSON纯净、缺依赖fail closed或UNVERIFIED、SKIP非PASS；输出：原子写入、失败无残留、已有成果保护；专业：人工复核，不把创作经验硬门化。技能开发期运行，不作为作品创作CI。
 ### 覆盖复核与遗留
 27文件分组：根2、feed4、qc1、script2、storyboard1、director17（含2风格、4测试）。B01四、B02三、B03五、B04四、B05四、B06五、R05继承二，共27。已全部定位并有专项研究或继承记录；不等于逐行完成或运行通过。validate_prompt、build_board_lite、validate_episode、check_package为部分核读，风格两脚本需补接口/调用；ME01收尾补资源树及入口证据、校正旧覆盖表、针对遗留关键规则核读，不重复全部源码；然后ME02。正式技能及作品不变。
+
+## B07 综合收尾：入口、资源与后续传递
+<!-- N2D-ME01-B07 -->
+固定参考commit 5b7befe9d5ecde9ee4e624adf4456d4fe89aca2f，27 Python、11 SKILL.md、references目录125文件（总控53含风格8；asset6、combat15、decision3、feed4、qc7、real10、recon3、script8、storyboard7、xuanhuan9）。树定位不等于125正文全读；专业研究继承R01–R05。以下路径D=short-drama-director/scripts，F=sd-feed-engine/scripts，S=sd-script-engine/scripts，B=sd-storyboard-engine/scripts，Q=sd-qc-engine/scripts；总控T=short-drama-director/SKILL.md，其他入口为对应子技能SKILL.md。行号固定版本。
+|脚本|调用证据/性质|主要资源或输入|传递|
+|---|---|---|---|
+|run_stage.py|L75–90 P0/P2/P45/P4子进程|立项/资产/预演/投喂|ME06|
+|run_all_checks.py|L14–23十项开发自检|测试入口|ME07|
+|D/check_locks.py|T32/94/129；audit调用|锁凭证|ME04/06|
+|D/audit_contract.py|T95/97；validator调用|交付契约|ME06/07|
+|D/slice_context.py|T101/102|阶段及条件资源|ME03/06|
+|D/sd_core.py|T509；validator状态对账|project_state|ME03/05|
+|D/compile_feed.py|T509|七段式、接线|ME05|
+|D/validate_prompt.py|T503/574/659；gate调用|model-adapters、machine-check-manual|ME05/07|
+|D/check_asset_blocks.py|T571/574；asset104|角色/场景/道具模板|ME05|
+|D/build_board_lite.py|T506；run_stage可选|storyboard-board-lite|ME05/06|
+|D/project_bundle.py|T623条件触发|project-bundle-contract|ME03/05|
+|D/generate_emotion_curve.py|T307工具列举，非必跑|emotion-beat-curve、节拍输入|ME04|
+|D/style-lock-ladder.py|T96/279；asset87|style-bible|ME03/R05|
+|D/style-lock-recommend.py|T279|style-bible|ME03/R05|
+|D/check_package.py|T373打包；run_all_checks14|包资源、规则、测试|ME07|
+|D/test_validator_stability.py|check_package1319|校验器回归|ME07|
+|D/test_slice_stability.py|check_package1323|切片回归|ME07|
+|D/test_project_bundle.py|check_package1327|导出回归|ME07|
+|D/test_p12_regression.py|check_package2734|编译/多段回归|ME07|
+|F/autofix_feed.py|T39可选|投喂文本|ME05|
+|F/export_feed_bundle.py|T57列举；总检20|投喂文本|ME05|
+|F/gate_check.py|T97/662；feed83/117|feed-mode-and-gates|ME05/06|
+|F/script_feed_diff.py|feed30/75/118|上游分镜及投喂|ME05|
+|S/rolling_checkpoint.py|script209|分集稿|ME04|
+|S/validate_episode.py|总检19；T56规则关联，未见子技能明确生产命令|shootability-and-pacing-v51|ME04|
+|B/check_p45.py|T200；storyboard279|p45-previs-storyboard|ME05|
+|Q/validate_seedance_segment_map.py|qc73/91|editing-transition-gate|ME05|
+### 补核与纠偏
+T509确有sd_core初始化/compile调用，B02记录成立。run_all_checks直接十项不含四测试，但check_package L1319/1323/1327/2734间接调用全部四个；此前“未包含”仅指直接名单，不应理解为完全未执行。check_package另有15项自测及真实多段回归，存在重复运行。validator C38 L5604起及L5801–5809仅桥接声明检测，不证明动作/空间实际承接；硬切可显式声明，不能据此强制尾帧。validate_episode L370–374确认E23字段完全缺失不触发；不移植该创作硬门。board L837–845总毫秒一次取整避免1000ms进位错误，L857起CSV累计偏移仍非真实剪辑时长。大型脚本仍为关键逻辑核读，非穷尽。
+风格脚本：ladder blob 9291f153773580fb2be122a6263d2489580bbeed，recommend(text,top=4,base=None)、detect_base、detect_combat、route_family，内置STYLES/关键词/否定窗口，返回展示文本；L454起题材位置参数、--base、--demo。recommend blob 656700e416b21f2430e4ab92e81f687adee2c19b，route_genre/detect_combat/recommend返回combat,why,vfx_high,pool,excluded,route_key，render打印，L209起题材位置参数/--demo。两套内置表非74完整卡单源，关键词只能辅助；无参数演示不能作为真实项目结果。继承R05完整74卡、11槽、派生目录、style_library.py候选，不复制两套硬编码；用户已确认媒介/风格优先。
+### 采纳边界与传递
+直接采纳机制：稳定ID、类型引用、资源完整装配、确定性编译、真实状态、结构化诊断、原子输出、真实CLI回归。改进采纳：按需状态切片而非固定最近两集；资源索引而非散文目录重复；任务锚点路由而非固定源包P号；按生成段七段式、素材按需接续（尾帧无需/待提供/实际挂载）；模板字段完整而非关键词；台词ID对账而非仅相似度；专业判断与机械验证分离。不采纳：巨型全局JSON、固定创作配额、默认假素材/锁凭证、强制全部段尾帧、固定格数、默认所有作品CI、未经核实模型上限、源包编号及名称进入正式技能。
+ME02现状盘点以本矩阵为对照，不预设必须新增脚本；ME03资源单源及索引，关联R05；ME04多来源入口与P0–P9专业任务；ME05 P10–P14资产/预演/状态/七段式/参考接线；ME06入口/共享内核/锚点/路由；ME07边界及测试；R06综合实施矩阵。已有成果不重复，正式实施另PR。
+ME01研究收尾完成：27脚本均有定位、专项研究或继承及入口证据（列举与实际命令区分），资源树已登记。未运行源包测试、未全读125资源及大型脚本所有分支；不宣称运行验收。下一任务ME02-B01本项目总控、阶段锚点与现有机械入口盘点。
