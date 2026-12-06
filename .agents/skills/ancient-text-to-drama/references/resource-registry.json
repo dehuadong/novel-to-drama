@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "resources": [
+    {
+      "id": "p0-entry",
+      "path": ".agents/skills/ancient-text-to-drama/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P0"
+    },
+    {
+      "id": "workflow-anchors",
+      "path": ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md",
+      "kind": "markdown",
+      "version": "1"
+    },
+    {
+      "id": "phase-validation",
+      "path": ".agents/skills/ancient-text-to-drama/references/phase-validation-spec.md",
+      "kind": "markdown",
+      "version": "1"
+    }
+  ]
+}
