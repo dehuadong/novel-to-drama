@@ -18,6 +18,17 @@ def reject_constant(value):
     raise ConfigError("INVALID_JSON", value)
 
 
+def reference_key(ref, project):
+    if not isinstance(ref, dict):
+        raise ConfigError("INVALID_REFERENCE", str(ref))
+    if "scope" in ref:
+        scope = ref["scope"]
+        if scope.get("project") != project:
+            return None
+        return (scope["workline"], ref["record_id"])
+    return (ref["workline"], ref["id"])
+
+
 def records(config, workline):
     data, root = load_config(config)
     part = select_part(data, "production")
@@ -74,9 +85,11 @@ def records(config, workline):
     lookup = {(row["scope"]["workline"], row["id"]): row for row in result}
     for row in result:
         for ref in row["payload"].get("uses", []):
-            target = lookup.get((ref["workline"], ref["id"]))
+            target = lookup.get(reference_key(ref, data["project_id"]))
             if target is None:
                 diagnostics.append({"code": "UNRESOLVED_REFERENCE", "id": row["id"], "ref": ref})
+            elif ref.get("artifact_id", target["source_locator"]["artifact_id"]) != target["source_locator"]["artifact_id"]:
+                diagnostics.append({"code": "REFERENCE_ARTIFACT_MISMATCH", "id": row["id"], "ref": ref})
             elif "revision" in ref or "sha256" in ref:
                 if ref.get("revision") != target["version"]["revision"] or ref.get("sha256") != target["version"]["sha256"]:
                     diagnostics.append({"code": "STALE_REFERENCE", "id": row["id"], "ref": ref})
@@ -138,7 +151,7 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None):
             if key in keys:
                 continue
             refs = row["payload"].get("uses", [])
-            if any((ref["workline"], ref["id"]) in keys for ref in refs):
+            if any(reference_key(ref, data["project_id"]) in keys for ref in refs):
                 keys.add(key)
                 changed.append(row)
                 pending = True
