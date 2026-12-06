@@ -93,10 +93,9 @@ def main(argv=None):
                     scope = change["scope"]
                     if not isinstance(scope, dict) or scope.get("project") != data["project_id"]:
                         raise ConfigError("REFERENCE_SCOPE_MISMATCH", str(scope))
-                    if scope.get("workline", args.workline) != args.workline:
-                        raise ConfigError("REFERENCE_SCOPE_MISMATCH", str(scope))
                 result = affected(args.config, args.workline, change["artifact_id"],
-                                  change["revision"], change["sha256"], change.get("record_id"))
+                                  change["revision"], change["sha256"], change.get("record_id"),
+                                  change.get("scope", {}).get("workline"))
             envelope["result"] = result
             envelope["scope"] = result["scope"]
             envelope["coverage"] = result["coverage"]
