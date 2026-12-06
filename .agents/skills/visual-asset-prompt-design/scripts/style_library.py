@@ -85,12 +85,70 @@ def encode(value):
     return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
 
 
+def query(lib, operation, *, key=None, term=None, media=None, tag=None):
+    catalog = read(lib / "catalog.json")
+    entries = catalog["cards"]
+    rules = read(lib / "fit-rules.json")
+    if operation == "list":
+        return {"cards": entries}
+    if operation == "get":
+        entry = next((e for e in entries if e["id"] == key), None)
+        if entry is None:
+            raise ValueError("unknown style ID: " + str(key))
+        path = lib / "cards" / (key + ".json")
+        if entry["path"] != "cards/" + key + ".json" or not re.fullmatch(r"[0-9]{2,}", key) or path.is_symlink():
+            raise ValueError("invalid card path")
+        card = read(path)
+        validate_value(card, read(lib / "style-card.schema.json"), path.name)
+        if derive({key: card})["cards"][0] != entry:
+            raise ValueError("catalog drift: " + key)
+        return {"card": card}
+    if operation == "search":
+        if not term or not term.strip():
+            raise ValueError("search requires nonempty --query")
+        needle = term.strip().casefold()
+        selected = [e for e in entries if any(needle in v.casefold() for v in
+                    [e["id"], e["display_name"], *e["aliases"], *e["technique_tags"]])]
+        return {"cards": selected, "matched": len(selected)}
+    if media is None and tag is None:
+        raise ValueError("filter requires --media or --tag")
+    if media is not None and media not in rules["media"]:
+        raise ValueError("unknown media: " + media)
+    if tag is not None and not tag.strip():
+        raise ValueError("empty tag")
+    selected, excluded = [], []
+    target = rules["media"].get(media)
+    for entry in entries:
+        reasons = []
+        branch = entry["medium"] == rules["branch_medium"]
+        if target and entry["medium"] != target and not (branch and target in entry["branches"]):
+            reasons.append("MEDIA_MISMATCH")
+        if tag is not None and tag.casefold() not in [v.casefold() for v in entry["technique_tags"]]:
+            reasons.append("TAG_MISMATCH")
+        if reasons:
+            excluded.append({"id": entry["id"], "reasons": reasons})
+        else:
+            selected.append({**entry, "required_branch": target if branch else None,
+                             "needs_branch_confirmation": branch,
+                             "needs_hybrid_roles": entry["medium"] == rules["media"]["hybrid"]})
+    return {"cards": selected, "excluded": excluded, "matched": len(selected)}
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("operation", choices=["validate", "build-index"])
+    parser.add_argument("operation", choices=["validate", "build-index", "list", "search", "filter", "get"])
     parser.add_argument("--lib", type=Path, default=LIB)
+    parser.add_argument("--id")
+    parser.add_argument("--query")
+    parser.add_argument("--media")
+    parser.add_argument("--tag")
     args = parser.parse_args()
     try:
+        if args.operation in {"list", "search", "filter", "get"}:
+            result = query(args.lib, args.operation, key=args.id, term=args.query, media=args.media, tag=args.tag)
+            empty = "cards" in result and not result["cards"]
+            print(encode({"status": "PARTIAL" if empty else "OK", "operation": args.operation, "result": result, "diagnostics": [{"code": "NO_MATCH"}] if empty else []}), end="")
+            return 2 if empty else 0
         cards = load_cards(args.lib)
         catalog = derive(cards)
         path = args.lib / "catalog.json"

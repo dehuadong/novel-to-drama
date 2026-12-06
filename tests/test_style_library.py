@@ -60,3 +60,22 @@ class StyleLibraryTests(unittest.TestCase):
             self.assertEqual(invoke("build-index").returncode, 0)
             self.assertEqual(path.read_bytes(), original)
             self.assertEqual(invoke("validate").returncode, 0)
+
+    def test_query_interfaces(self):
+        self.assertEqual(len(style.query(style.LIB, "list")["cards"]), 74)
+        self.assertEqual(style.query(style.LIB, "get", key="09")["card"]["id"], "09")
+        self.assertEqual(style.query(style.LIB, "search", term="张艺谋")["cards"][0]["id"], "01")
+        self.assertEqual(style.query(style.LIB, "search", term="不存在的风格名称XYZ")["matched"], 0)
+        for media in ("live_action", "animation_3d"):
+            result = style.query(style.LIB, "filter", media=media)
+            branch = next(e for e in result["cards"] if e["id"] == "47")
+            self.assertTrue(branch["needs_branch_confirmation"])
+            self.assertEqual(len(result["cards"]) + len(result["excluded"]), 74)
+        self.assertTrue(all(e["needs_hybrid_roles"] for e in style.query(style.LIB, "filter", media="hybrid")["cards"]))
+        for key in ("67", "../01", "9"):
+            with self.assertRaises(ValueError):
+                style.query(style.LIB, "get", key=key)
+        with self.assertRaises(ValueError):
+            style.query(style.LIB, "filter", media="unknown")
+        with self.assertRaises(ValueError):
+            style.query(style.LIB, "search", term=" ")
