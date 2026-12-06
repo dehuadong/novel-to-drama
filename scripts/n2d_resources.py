@@ -71,14 +71,34 @@ def resource(resource_id, root=ROOT):
     return {**entry, "content": content}
 
 
-def task(task_id, root=ROOT):
+def condition(rule, context):
+    if not isinstance(rule, dict) or rule.get("op") not in {"exists", "eq", "in"}:
+        raise ConfigError("INVALID_CONDITION", str(rule))
+    key = rule.get("key")
+    if not isinstance(key, str):
+        raise ConfigError("INVALID_CONDITION", str(rule))
+    if rule["op"] == "exists":
+        return key in context
+    if key not in context:
+        raise ConfigError("NEEDS_DECISION", key)
+    if rule["op"] == "eq":
+        return context[key] == rule.get("value")
+    values = rule.get("values")
+    if not isinstance(values, list):
+        raise ConfigError("INVALID_CONDITION", key)
+    return context[key] in values
+
+
+def task(task_id, root=ROOT, context=None):
     entries = index(root, "task-definitions.json", "tasks")
     if task_id not in entries:
         raise ConfigError("TASK_NOT_FOUND", task_id)
     entry = entries[task_id]
-    if entry.get("conditional_resources"):
-        raise ConfigError("NEEDS_DECISION", "Conditional resources not yet supported")
+    selected = list(entry["required_resources"])
+    for item in entry.get("conditional_resources", []):
+        if condition(item["condition"], context or {}):
+            selected.append(item["resource_id"])
     for dependency in entry["dependencies"]:
         if dependency not in entries:
             raise ConfigError("TASK_DEPENDENCY_MISSING", dependency)
-    return {**entry, "resources": [resource(r, root) for r in entry["required_resources"]]}
+    return {**entry, "resources": [resource(r, root) for r in dict.fromkeys(selected)]}
