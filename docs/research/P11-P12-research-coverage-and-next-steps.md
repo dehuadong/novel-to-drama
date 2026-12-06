@@ -1,9 +1,9 @@
 # P11/P12 研究覆盖复核与续接计划
 
-以 PR #72 两份研究正文为已有成果，不重复研究，不进入正式技能整改，直至补全以下缺口。
+当前状态：外部研究覆盖完成；R01整合进行中。下列历轮记录仅供追溯，不再作为待办。
 
 ## 原计划31份资源复核
-按逐项复核口径：完整21、部分2、遗漏6、迁移2。此为当前记录口径，后续以正文核读证据更新，不把入口定位算完成。
+按逐项复核口径：完整21、部分2、遗漏6、迁移2。此为历史记录口径，后续以正文核读证据更新，不把入口定位算完成。
 - P11遗漏：vfx-rendering-mandate.md；第一批四份导演摄影资源已补全，详见P11研究正文专项补全。
 - P12遗漏：prompt-feeding-checklist.md、style-prefix-blocks.md、director-to-prompt-protocol.md、continuity-ledger.md、quality-gate-review.md；部分：feed-mode-and-gates.md、segment-splicing.md。segment-linkage.md、segment-continuity-strategy.md 已迁移，不重复研究。
 - 已有动作、空间、故事板、接线、剪辑声音成果继续继承。
@@ -51,3 +51,48 @@ b045294 补读 feed-mode-and-gates.md 7500至末尾、segment-splicing.md 6500�
 
 ## 质量门专项完成与整合入口
 6ab0b8f 完整核读 short-drama-director/references/quality-gate-review.md（原路径404），新增Q0/Q1/Q2候选等级、污染专检、声音优先关系、依赖复验、12类反馈诊改及证据分离。原31项最终覆盖29完整、2迁移指针（正文已并入segment-splicing），部分0、遗漏0。停止扩大外部研究。下一轮整合P11/P12重复章节、版本标题及过时状态，统一31项覆盖表及导演风格专项引用；再对照main现有技能，设计模块/标记锚点/模板归并及实施交接。PR72仍为研究范围，不改正式技能或作品，不执行源脚本或媒体生成。
+
+
+## R01 统一覆盖矩阵（最终口径）
+<!-- N2D-RESEARCH-COVERAGE-FINAL -->
+原31项重点资源：29完整、2迁移、0部分、0遗漏。以下P11名单为依据现存研究正文重建的16项索引，尚需与原始计划逐项核对；P12名单来自原第6节。其他已研究动作资源仍保留在P11正文，不计入本表。
+
+|阶段|资源（.md）|研究正文位置|状态|
+|---|---|---|---|
+|P11|context-mapping|§2|完整|
+|P11|emotion-anchor-table|导演决策补全|完整|
+|P11|forbidden-zone-whitelist|构图例外库|完整|
+|P11|shot-economy-and-acting|§3及表演补全|完整|
+|P11|wenxi-wuxi-storyboard-logic|§4|完整|
+|P11|camera-specs-15rules|§9|完整|
+|P11|short-drama-camera-system|§9及摄影补全|完整|
+|P11|blocking-direction|§10|完整|
+|P11|crowd-behavior-direction|§10|完整|
+|P11|scene-space-adaptation|§10|完整|
+|P11|storyboard-sheet-template|§11|完整|
+|P11|plot-deduction-grid|§11|完整|
+|P11|p45-previs-storyboard|§11|完整|
+|P11|combat-construction|§12|完整|
+|P11|xuanhuan-elements-vfx|§12–13|完整|
+|P11|vfx-rendering-mandate|VFX专项|完整|
+|P12|model-adapters|§7|完整|
+|P12|prompt-feeding-checklist|投喂检查专项|完整|
+|P12|feed-mode-and-gates|§7–8及投喂补全|完整|
+|P12|asset-mapping-and-rules|§8|完整|
+|P12|segment-continuity-strategy|§9及分段补全|迁移|
+|P12|segment-linkage|§9及分段补全|迁移|
+|P12|segment-splicing|§9及分段补全|完整|
+|P12|engineering-language-cleanup|§7|完整|
+|P12|style-prefix-blocks|导演风格研究|完整|
+|P12|director-to-prompt-protocol|导演风格研究|完整|
+|P12|sound-design-template|§10|完整|
+|P12|post-music-sound-design|§10|完整|
+|P12|continuity-ledger|连续性台账专项|完整|
+|P12|editing-transition-gate|§10|完整|
+|P12|quality-gate-review|质量门专项|完整|
+
+迁移指针正文归属：short-drama-director/references/segment-splicing.md；两指针分别位于 sd-storyboard-engine/references 与 sd-feed-engine/references。prompt-feeding-checklist.md、quality-gate-review.md 位于 short-drama-director/references；continuity-ledger.md 位于 sd-qc-engine/references。
+
+导演风格专项独立索引：director-style-library-research.md、style-cards/extension-A-34.md、extension-B-26.md、style-library-audit-and-translation.md、style-translation-tests-and-handoff.md。74编号覆盖（14源卡、60候选），非74实测；六组文本案例仅一组完整七段式。正式技能实施、名称核验及媒体实测不属于已完成研究。
+
+R01已提交P11/P12章节归并（86da784、5b206f3）；原计划P11名单核对及整合验收尚待完成。
