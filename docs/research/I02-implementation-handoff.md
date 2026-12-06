@@ -7,6 +7,9 @@ PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、dr
 ## 必读与边界
 根 AGENTS.md、R06-integrated-implementation-plan.md v0.3、R06-A-project-initialization-design.md、shared-style-library-implementation-design.md、P10-asset-design-research.md、I02-style-candidate-review.md。按具体问题读其他研究，不重复遍历参考仓库。P0公共初始化决定实际目录与文件名；P1–9与P10–14独立，后者接受实际剧本、范围、制作规格及授权，不强制P9或00-project。前端多来源、多题材、多模式扩展暂停。当前最终交付提示词，计划素材占位合法，不要求真实媒体，不修改projects/。技能开发测试可用CI，创作阶段不引入CI门禁。正式技能不写第三方参考仓库名。每批实际修改、测试、提交、读回；不直接main，不自动合并。
 
+## 研究成果驱动实施与验收（用户确认）
+遵守根 AGENTS.md §6.1。E3及I03–I06均先读取对应专项研究正文及已确认适配决定，以正文逐项落实和验收，不以综合方案或交接摘要替代。对照研究正文、正式技能及实际调用结果，检查具体方法、参数、完整模板、示例、条件和例外是否完整采纳；遗漏或不合理删减直接补齐并复验。共享规则须验证实际提取完整。原研究不足才针对性核对参考原资源；重复措辞本身不是缺陷。工程测试不能替代专业验收。此前分批初审不等于已完成逐项迁移验收；不重做已核实成果，不新增重复台账。
+
 ## 已实施成果
 - A：74张独立JSON卡（01–76排除67/70），11槽814项，14 researched_full_card、60 original_candidate；schema、派生catalog、fit-rules及校验/重建脚本。
 - B：list/search/filter/get/recommend/extract，媒介筛选、显式选择、同作者推荐去重、47分支及28/68混合职责、阶段槽位、版本与风险条件；不把推荐分数当专业质量。
@@ -30,4 +33,4 @@ PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、dr
 I03 P11分镜及故事板：继承R03、P11-storyboard-design-research.md、ME05及R06，落实空间/站位/状态/轴线/镜头语言/表演/动作/VFX、TPL-PANEL唯一事实源、机械索引与任务锚点、文字预演。复用P10 M07/M09及白模模板，不复制风格库，不强制真实图。I04 P12七段式、生成段、时间轴、素材接线、模型适配；Seedance 2.5研究能力基线须按实际官方平台接口复核，4–30秒及30图/10视频/10音频等不是当前已实测接口；不废弃研究方法，不把500字/3600/4000字工程建议当平台硬限。I05 P13/14声画、汇编验收；I06全量集成。各自独立PR，当前不启动作品。
 
 ## 新会话启动语
-继续 novel-to-drama 正式实施任务。读取 PR #75 及 implementation/i02-shared-style-p10 分支 docs/research/I02-implementation-handoff.md，从 I02-E3-01 实际执行。先核查 AGENTS.md、PR/head/CI及已有成果，继承R06 v0.3、R06-A、R05及全部研究成果，不重复研究、不扩大范围、不修改现有作品。按批实际整改、测试、提交及读回，完成E3验收与I03交接，等待用户确认合并。
+继续 novel-to-drama 正式实施任务。读取 PR #75 及 implementation/i02-shared-style-p10 分支 docs/research/I02-implementation-handoff.md，从 I02-E3-01 实际执行，遵守根 AGENTS.md §6.1，逐项对照专项研究正文、正式资源及实际调用结果。先核查 AGENTS.md、PR/head/CI及已有成果，继承R06 v0.3、R06-A、R05及全部研究成果，不重复研究、不扩大范围、不修改现有作品。按批实际整改、测试、提交及读回，完成E3验收与I03交接，等待用户确认合并。
