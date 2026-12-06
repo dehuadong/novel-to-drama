@@ -116,6 +116,20 @@ def affected(config, workline, artifact_id, revision, sha256):
     changed = [r for r in candidates if r["version"] != {"revision": revision, "sha256": sha256}]
     if not candidates:
         diagnostics.append({"code": "NO_INDEXED_MATCH"})
-    # Follow only explicit scoped dependencies, never infer semantic impact.\n    keys = {(r["scope"]["workline"], r["id"]) for r in changed}\n    pending = True\n    while pending:\n        pending = False\n        for row in rows:\n            key = (row["scope"]["workline"], row["id"])\n            if key in keys:\n                continue\n            refs = row["payload"].get("uses", [])\n            if any((ref["workline"], ref["id"]) in keys for ref in refs):\n                keys.add(key)\n                changed.append(row)\n                pending = True\n    diagnostics.append({"code": "DEPENDENCY_COVERAGE_UNVERIFIED", "detail": "Explicit dependencies only; no automatic invalidation"})
+    # Follow only explicit scoped dependencies, never infer semantic impact.
+    keys = {(r["scope"]["workline"], r["id"]) for r in changed}
+    pending = True
+    while pending:
+        pending = False
+        for row in rows:
+            key = (row["scope"]["workline"], row["id"])
+            if key in keys:
+                continue
+            refs = row["payload"].get("uses", [])
+            if any((ref["workline"], ref["id"]) in keys for ref in refs):
+                keys.add(key)
+                changed.append(row)
+                pending = True
+    diagnostics.append({"code": "DEPENDENCY_COVERAGE_UNVERIFIED", "detail": "Explicit dependencies only; no automatic invalidation"})
     return {"scope": {"project": data["project_id"], "workline": workline},
             "records": changed, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows), "matched": len(changed)}}
