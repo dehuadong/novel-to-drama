@@ -66,6 +66,39 @@ class TemplateTests(unittest.TestCase):
             path.write_text(json.dumps(values), encoding="utf-8")
             self.assertEqual(self.call("PROP-4", "--input", str(path))[0], 1)
 
+    def test_scene_planned_reference_and_geometry(self):
+        _, data = self.call("SCENE-5")
+        slots = data["result"]["slots"]
+        facts = [
+            "真人写实，木材与灰砖自然质感",
+            "古代木构驿站值房，东西宽6米、南北深8米、净高3.6米，南门至北侧桌案为主轴，东墙一扇木格窗，西墙一座木架，中央通道畅通",
+            "南侧约2.8米高机位朝北，俯看通道和桌案",
+            "南门朝北，通道在前、桌案在后",
+            "桌案南侧朝南回望南门，桌案不入镜",
+            "东侧朝西见木架，东窗在机位后方",
+            "西侧朝东见木格窗，木架在机位后方",
+            "午后东窗漫射自然光，空气清澈",
+            "继承计划母版的布局、材质和状态，仅改变观察机位",
+            "无图面文字，格位图外说明",
+        ]
+        self.assertEqual(len(slots), len(facts))
+        values = dict(zip((s["name"] for s in slots), facts))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "values.json"
+            path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
+            code, out = self.call("SCENE-5", "--input", str(path))
+            self.assertEqual(code, 0, out)
+            prompt = out["result"]["prompt"]
+            for fact in facts:
+                self.assertIn(fact, prompt)
+            self.assertNotRegex(prompt, r"已提供|已上传|N2D-|〔|〕")
+            del values[next(s["name"] for s in slots if not s["required"])]
+            path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
+            code, out = self.call("SCENE-5", "--input", str(path))
+            self.assertEqual(code, 0, out)
+            self.assertNotIn("继承计划母版", out["result"]["prompt"])
+            self.assertIn(facts[1], out["result"]["prompt"])
+
     def test_unknown_template(self):
         self.assertEqual(self.call("NOT-A-TEMPLATE")[0], 1)
 
