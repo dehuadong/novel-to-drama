@@ -86,3 +86,92 @@ def script_path(root, data):
     if not path.is_file():
         raise ConfigError("SCRIPT_NOT_FOUND", str(path))
     return path
+
+
+def initialize(config_path, data, *, apply=False, extend=False):
+    """Plan or create selected states; existing configuration changes only on extension."""
+    import os
+    import tempfile
+    config_path = Path(config_path).resolve()
+    data, root = validate_config(config_path, data)
+    old = None
+    if config_path.exists():
+        if not extend:
+            raise ConfigError("CONFIG_EXISTS", str(config_path))
+        old, old_root = load_config(config_path)
+        if old_root != root or any(old[k] != data[k] for k in ("project_id", "title", "schema_version")):
+            raise ConfigError("IDENTITY_CHANGED", str(config_path))
+        if any(data["parts"].get(k) != v for k, v in old["parts"].items()):
+            raise ConfigError("EXISTING_PART_CHANGED", str(config_path))
+        if any(data["inputs"].get(k) != v for k, v in old["inputs"].items()):
+            raise ConfigError("EXISTING_INPUT_CHANGED", str(config_path))
+    elif extend:
+        raise ConfigError("CONFIG_NOT_FOUND", str(config_path))
+    added = set(data["parts"]) - set(old["parts"] if old else {})
+    if not added:
+        raise ConfigError("NO_NEW_PART", str(config_path))
+    script = script_path(root, data) if "production" in data["parts"] else None
+    writes = {}
+    for name in sorted(added):
+        target = inside(root, data["parts"][name]["state_path"])
+        writes[target] = {"schema_version": 1, "project_id": data["project_id"],
+                          "part": name, "current_phase": PARTS[name],
+                          "status": "pending", "artifacts": [], "open_questions": []}
+    targets = set(writes) | {config_path}
+    for target in targets:
+        if target == script or any(other != target and other.is_relative_to(target) for other in targets):
+            raise ConfigError("PATH_COLLISION", str(target))
+        if target != config_path or old is None:
+            if target.exists():
+                raise ConfigError("TARGET_EXISTS", str(target))
+        for parent in target.parents:
+            if parent.exists() and not parent.is_dir():
+                raise ConfigError("INVALID_PARENT", str(parent))
+    result = {"config": str(config_path), "root": str(root), "added_parts": sorted(added),
+              "state_paths": [str(p) for p in writes], "applied": False}
+    if not apply:
+        return result
+    created, directories = [], []
+    temporary = None
+
+    def mkdir(path):
+        if not path.exists():
+            mkdir(path.parent)
+            path.mkdir()
+            directories.append(path)
+
+    def create(path, value):
+        mkdir(path.parent)
+        with path.open("x", encoding="utf-8") as stream:
+            created.append(path)
+            json.dump(value, stream, ensure_ascii=False, indent=2)
+            stream.write("\n")
+
+    try:
+        for target, value in writes.items():
+            create(target, value)
+        if old is None:
+            create(config_path, data)
+        else:
+            with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=config_path.parent,
+                                             delete=False) as stream:
+                temporary = Path(stream.name)
+                json.dump(data, stream, ensure_ascii=False, indent=2)
+                stream.write("\n")
+            if read_json(config_path) != old:
+                raise ConfigError("CONFIG_CHANGED", str(config_path))
+            os.replace(temporary, config_path)
+            temporary = None
+    except BaseException:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+        for target in reversed(created):
+            target.unlink(missing_ok=True)
+        for directory in reversed(directories):
+            try:
+                directory.rmdir()
+            except OSError:
+                pass
+        raise
+    result["applied"] = True
+    return result
