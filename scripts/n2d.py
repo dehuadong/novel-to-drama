@@ -35,6 +35,8 @@ def main(argv=None):
     style.add_argument("--prefer-tag", action="append", default=[])
     style.add_argument("--task", action="append", default=[])
     style.add_argument("--limit", type=int, default=5)
+    prompt = sub.add_parser("prompt-check")
+    prompt.add_argument("--input", required=True)
     legacy = sub.add_parser("legacy")
     legacy.add_argument("--project", required=True)
     legacy.add_argument("--part", choices=["screenplay", "production"], required=True)
@@ -105,6 +107,15 @@ def main(argv=None):
                 envelope["status"], code = "ERROR", 1
             elif "UNVERIFIED" in statuses:
                 envelope["status"], code = "PARTIAL", 2
+        elif args.operation == "prompt-check":
+            from n2d_validation import check_prompt_references
+            record = read_json(args.input)
+            checks = check_prompt_references(record["prompt"], record["references"])
+            envelope["scope"] = {"stage": "text"}
+            envelope["result"] = {"checks": checks, "media_readiness": "NOT_APPLICABLE"}
+            envelope["coverage"] = {"checks": len(checks)}
+            if any(c["status"] == "FAIL" for c in checks):
+                envelope["status"], code = "ERROR", 1
         elif args.operation == "style":
             import importlib.util
             path = Path(__file__).resolve().parents[1] / ".agents/skills/visual-asset-prompt-design/scripts/style_library.py"
