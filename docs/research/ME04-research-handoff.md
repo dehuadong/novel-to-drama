@@ -1,10 +1,10 @@
 # ME04及后续机械执行层研究交接（2026-12-06）
 <!-- N2D-HANDOFF-ME04 -->
 ## 当前入口
-仓库 dehuadong/novel-to-drama，研究分支 research/p11-p12-skill-design，PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md并核实实际PR/head；不凭交接覆盖更新。R01–R05、ME01–ME03、ME04-B01已完成研究；ME04整体研究完成；下一任务ME05，ME06–ME07、R06/R07待完成。 用户同意先B01A再B02。当前只研究，不实施正式技能，不推进作品，不自动合并。
+仓库 dehuadong/novel-to-drama，研究分支 research/p11-p12-skill-design，PR #72 https://github.com/dehuadong/novel-to-drama/pull/72。先读AGENTS.md并核实实际PR/head；不凭交接覆盖更新。R01–R05、ME01–ME03、ME04-B01已完成研究；ME04-B04-3补充设计已记录，待用户核查；暂缓ME05，ME06–ME07、R06/R07待完成。 用户同意先B01A再B02。当前只研究，不实施正式技能，不推进作品，不自动合并。
 ## 已完成成果及读取顺序
 - [机械层总交接](mechanical-execution-layer-handoff.md)、[P11/P12总交接](P11-P12-implementation-handoff.md)：总体边界。
-- [ME04 v0.11](ME04-creative-route-and-mechanical-design.md)：必读全文，N2D-ME04-GENRE-ROUTING / N2D-ME04-B01A-PLAN；提交 0488637bbf58d05e25d238456cf7c7a28e99764d。
+- [ME04 v0.12](ME04-creative-route-and-mechanical-design.md)：必读全文，N2D-ME04-GENRE-ROUTING / N2D-ME04-B01A-PLAN；提交 96f0d6eca44c6cdb2ea28cffd5a74cb258c2d6e2。
 - [ME03 v0.4](ME03-structured-resource-design.md)：资源单源、锚点提取、条件装配、模板契约、派生索引；素材占位纠正提交 21513186a49c16bdef86c533376c6bcd84b65c00。
 - [ME02 v0.3](ME02-existing-mechanical-layer.md)：G01–19现有脚本/技能/状态/门禁问题；提交 e151132556c8b29098509447961e26b3bab9cfc7。
 - [ME01 v0.8](ME01-reference-mechanical-layer.md)：B01–B07，27脚本覆盖清单、参考仓库机械层；提交 d56a0cfa17eb6670e642cbb150a88dd4679f4360。静态研究，不是运行验证；不重复研究。
@@ -26,3 +26,6 @@ B02 P1–4正文、人物、事件、专项素材机械索引；B03 P5–8开发
 
 ## 最新续接状态（2026-12-06）
 ME04整体完成，v0.11，提交 0488637bbf58d05e25d238456cf7c7a28e99764d，锚点 N2D-ME04-B04-01/02。B04完成P9创作资源、汇编、连续性、节拍、审稿复审、下游交接及22项候选测试。实际读取12批及2完整稿，60集191主场131子场6300秒、电影75单元120分钟；电影22/54比较差异为幕标题；永儿01–03及完整稿登记版本冲突待核，不改作品。下一任务ME05：P10–14资产模板、空间、分镜、生成段、编译及交付机械层；继承R03–05、ME01–04，素材计划占位正常，不检查真实媒体。先读AGENTS及实际PR状态。临时统计已执行，未实现正式脚本或运行正式测试套件，不修改技能或作品，不自动合并。旧续接段落为历史，以本段为准。
+
+## B04-3纠偏续接（2026-12-06）
+用户指出P9研究遗漏其他输入来源。ME04 v0.12，提交 96f0d6eca44c6cdb2ea28cffd5a74cb258c2d6e2，锚点 N2D-ME04-B04-03。补充来源/成熟度/操作独立维度、10类入口任务适用性、原创/纪实/外部虚构/混合/续写/编辑/审稿/适配资源与边界、5个合成推演及16项候选测试；无其他真实作品验证，不修改正式技能。旧B04完成结论仅适用已研究范围；待用户核查补充设计，再进入ME05。本段优先于旧续接状态。
