@@ -81,14 +81,15 @@
           "condition": {
             "op": "eq",
             "key": "continuity_review",
-            "value": true
+            "value": true,
+            "optional": true
           }
         }
       ],
       "dependencies": [
         "N2D-P0-T05"
       ],
-      "context_choices": {
+      "optional_context_choices": {
         "continuity_review": [
           true,
           false
@@ -291,7 +292,8 @@
           "condition": {
             "op": "eq",
             "key": "character_board",
-            "value": "char-4"
+            "value": "char-4",
+            "optional": true
           }
         },
         {
@@ -299,7 +301,8 @@
           "condition": {
             "op": "eq",
             "key": "character_board",
-            "value": "char-8"
+            "value": "char-8",
+            "optional": true
           }
         },
         {
@@ -307,7 +310,8 @@
           "condition": {
             "op": "eq",
             "key": "group_board",
-            "value": true
+            "value": true,
+            "optional": true
           }
         },
         {
@@ -315,7 +319,8 @@
           "condition": {
             "op": "eq",
             "key": "group_board",
-            "value": true
+            "value": true,
+            "optional": true
           }
         },
         {
@@ -323,7 +328,8 @@
           "condition": {
             "op": "eq",
             "key": "scene_master",
-            "value": true
+            "value": true,
+            "optional": true
           }
         },
         {
@@ -331,7 +337,8 @@
           "condition": {
             "op": "eq",
             "key": "scene_five",
-            "value": true
+            "value": true,
+            "optional": true
           }
         },
         {
@@ -339,7 +346,8 @@
           "condition": {
             "op": "eq",
             "key": "prop_single",
-            "value": true
+            "value": true,
+            "optional": true
           }
         },
         {
@@ -347,7 +355,8 @@
           "condition": {
             "op": "eq",
             "key": "prop_four",
-            "value": true
+            "value": true,
+            "optional": true
           }
         },
         {
@@ -355,7 +364,8 @@
           "condition": {
             "op": "eq",
             "key": "empty_white",
-            "value": true
+            "value": true,
+            "optional": true
           }
         },
         {
@@ -363,7 +373,8 @@
           "condition": {
             "op": "eq",
             "key": "empty_white",
-            "value": true
+            "value": true,
+            "optional": true
           }
         },
         {
@@ -371,14 +382,15 @@
           "condition": {
             "op": "eq",
             "key": "scene_five",
-            "value": true
+            "value": true,
+            "optional": true
           }
         }
       ],
       "dependencies": [
         "N2D-P10-T04"
       ],
-      "context_choices": {
+      "optional_context_choices": {
         "character_board": [
           "char-4",
           "char-8",
