@@ -134,16 +134,71 @@ def query(lib, operation, *, key=None, term=None, media=None, tag=None):
     return {"cards": selected, "excluded": excluded, "matched": len(selected)}
 
 
+def recommend(lib, *, media, tags=(), tasks=(), selected_id=None, limit=5):
+    if not 1 <= limit <= 100:
+        raise ValueError("limit must be 1..100")
+    if not media:
+        raise ValueError("recommend requires explicit --media")
+    filtered = query(lib, "filter", media=media)
+    candidates = filtered["cards"]
+    if selected_id:
+        chosen = query(lib, "get", key=selected_id)["card"]
+        match = next((e for e in candidates if e["id"] == chosen["id"]), None)
+        if match is None:
+            return {"cards": [], "selected_id": selected_id, "decision_required": True,
+                    "reason": "SELECTED_MEDIA_CONFLICT", "excluded": filtered["excluded"]}
+        return {"cards": [{**match, "reasons": ["USER_SELECTED"]}], "selected_id": selected_id,
+                "decision_required": match["needs_branch_confirmation"] or match["needs_hybrid_roles"],
+                "excluded": filtered["excluded"]}
+    wanted_tags = {v.strip().casefold() for v in tags if v.strip()}
+    wanted_tasks = {v.strip().casefold() for v in tasks if v.strip()}
+    ranked = []
+    for entry in candidates:
+        tag_hits = sorted(wanted_tags & {v.casefold() for v in entry["technique_tags"]})
+        task_hits = sorted(wanted_tasks & {v.casefold() for v in entry["narrative_tasks"]})
+        ranked.append({**entry, "score": len(tag_hits) + len(task_hits),
+                       "matched_tags": tag_hits, "matched_tasks": task_hits,
+                       "reasons": ["MEDIA_COMPATIBLE"] + (["EXPLICIT_PREFERENCE_MATCH"] if tag_hits or task_hits else [])})
+    ranked.sort(key=lambda e: (-e["score"], e["id"]))
+    groups, unique, duplicates = set(), [], []
+    for entry in ranked:
+        group = entry["author_group"]
+        if group and group in groups:
+            duplicates.append({"id": entry["id"], "reason": "AUTHOR_GROUP_DUPLICATE", "author_group": group})
+            continue
+        if group:
+            groups.add(group)
+        unique.append(entry)
+    return {"cards": unique[:limit], "decision_required": True,
+            "ranking_basis": "exact explicit tag/task matches; ties by ID, not quality",
+            "preference_matches": sum(e["score"] > 0 for e in ranked),
+            "excluded": filtered["excluded"], "deduplicated": duplicates,
+            "remaining": max(0, len(unique) - limit)}
+
+
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("operation", choices=["validate", "build-index", "list", "search", "filter", "get"])
+    parser.add_argument("operation", choices=["validate", "build-index", "list", "search", "filter", "get", "recommend"])
     parser.add_argument("--lib", type=Path, default=LIB)
     parser.add_argument("--id")
     parser.add_argument("--query")
     parser.add_argument("--media")
     parser.add_argument("--tag")
+    parser.add_argument("--prefer-tag", action="append", default=[])
+    parser.add_argument("--task", action="append", default=[])
+    parser.add_argument("--selected-id")
+    parser.add_argument("--limit", type=int, default=5)
     args = parser.parse_args()
     try:
+        if args.operation == "recommend":
+            result = recommend(args.lib, media=args.media, tags=args.prefer_tag, tasks=args.task,
+                               selected_id=args.selected_id, limit=args.limit)
+            conflict = result.get("reason") == "SELECTED_MEDIA_CONFLICT"
+            empty = not result["cards"]
+            status = "NEEDS_DECISION" if conflict else "PARTIAL" if empty else "OK"
+            print(encode({"status": status, "operation": args.operation, "result": result,
+                          "diagnostics": [{"code": result.get("reason", "NO_MATCH")}] if empty else []}), end="")
+            return 2 if empty else 0
         if args.operation in {"list", "search", "filter", "get"}:
             result = query(args.lib, args.operation, key=args.id, term=args.query, media=args.media, tag=args.tag)
             empty = "cards" in result and not result["cards"]

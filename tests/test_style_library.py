@@ -79,3 +79,23 @@ class StyleLibraryTests(unittest.TestCase):
             style.query(style.LIB, "filter", media="unknown")
         with self.assertRaises(ValueError):
             style.query(style.LIB, "search", term=" ")
+
+    def test_recommend(self):
+        result = style.recommend(style.LIB, media="live_action", tags=["动作/主观"], limit=100)
+        self.assertGreater(result["cards"][0]["score"], 0)
+        groups = [e["author_group"] for e in result["cards"] if e["author_group"]]
+        self.assertEqual(len(groups), len(set(groups)))
+        self.assertTrue(result["decision_required"])
+        selected = style.recommend(style.LIB, media="live_action", selected_id="44")
+        self.assertEqual([e["id"] for e in selected["cards"]], ["44"])
+        conflict = style.recommend(style.LIB, media="animation_2d", selected_id="09")
+        self.assertEqual(conflict["reason"], "SELECTED_MEDIA_CONFLICT")
+        self.assertEqual(conflict["cards"], [])
+        hybrid = style.recommend(style.LIB, media="hybrid", limit=100)
+        self.assertEqual(len(hybrid["cards"]), 1)
+        self.assertEqual(len(hybrid["deduplicated"]), 1)
+        no_preference = style.recommend(style.LIB, media="live_action", tasks=["无打斗仙侠文戏"])
+        self.assertTrue(no_preference["cards"])
+        self.assertEqual(no_preference["preference_matches"], 0)
+        with self.assertRaises(ValueError):
+            style.recommend(style.LIB, media=None)
