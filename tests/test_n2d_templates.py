@@ -193,6 +193,24 @@ class TemplateTests(unittest.TestCase):
                         self.assertIn("左下：背面完整视图", prompt)
                         self.assertNotIn("左下：顶部俯视", prompt)
 
+    def test_back_view_preserves_interpolated_facts(self):
+        _, data = self.call("PROP-4")
+        slots = data["result"]["slots"]
+        values = {s["name"]: "测试事实" for s in slots if s["required"]}
+        control = next(s["name"] for s in slots if not s["required"])
+        values[control] = "右上"
+        fact = "铭文原样为右上：45度侧向完整视图，另有刻字右上。"
+        values[next(s["name"] for s in slots if s["name"].startswith("道具名"))] = fact
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "values.json"
+            path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
+            code, out = self.call("PROP-4", "--input", str(path))
+            self.assertEqual(code, 0, out)
+            prompt = out["result"]["prompt"]
+            self.assertIn(fact, prompt)
+            self.assertIn("右上：背面完整视图", prompt)
+            self.assertEqual(prompt.count("右上：45度侧向完整视图"), 1)
+
     def test_unknown_template(self):
         self.assertEqual(self.call("NOT-A-TEMPLATE")[0], 1)
 
