@@ -89,7 +89,7 @@ def main(argv=None):
             else:
                 change = read_json(args.input)
                 result = affected(args.config, args.workline, change["artifact_id"],
-                                  change["revision"], change["sha256"])
+                                  change["revision"], change["sha256"], change.get("record_id"))
             envelope["result"] = result
             envelope["scope"] = result["scope"]
             envelope["coverage"] = result["coverage"]
