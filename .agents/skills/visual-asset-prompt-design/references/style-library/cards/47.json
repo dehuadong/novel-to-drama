@@ -80,9 +80,7 @@
     "reference_roles": {
       "baseline_candidate": "场景图锁尺度，特效图锁形态。",
       "optional_techniques": [],
-      "conditions": [
-        "参考职责以M07实际映射为准，不虚构已提供素材。"
-      ]
+      "conditions": []
     },
     "negative_constraints": {
       "baseline_candidate": "避免技术奇观压倒人物。",
