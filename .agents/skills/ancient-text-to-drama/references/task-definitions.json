@@ -280,7 +280,7 @@
       "id": "N2D-P10-T05",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p10-t05",
         "n2d-p10-m07",
@@ -385,6 +385,111 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p10-m02",
+          "condition": {
+            "op": "in",
+            "key": "character_board",
+            "values": [
+              "char-4",
+              "char-8"
+            ],
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m09",
+          "condition": {
+            "op": "in",
+            "key": "character_board",
+            "values": [
+              "char-4",
+              "char-8"
+            ],
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m02",
+          "condition": {
+            "op": "eq",
+            "key": "group_board",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m09",
+          "condition": {
+            "op": "eq",
+            "key": "group_board",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m04",
+          "condition": {
+            "op": "eq",
+            "key": "scene_master",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m04",
+          "condition": {
+            "op": "eq",
+            "key": "scene_five",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m04",
+          "condition": {
+            "op": "eq",
+            "key": "empty_white",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m05",
+          "condition": {
+            "op": "eq",
+            "key": "prop_single",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m05",
+          "condition": {
+            "op": "eq",
+            "key": "prop_four",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m05",
+          "condition": {
+            "op": "eq",
+            "key": "static_vfx",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m06",
+          "condition": {
+            "op": "eq",
+            "key": "static_vfx",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [
@@ -417,6 +522,10 @@
           false
         ],
         "empty_white": [
+          true,
+          false
+        ],
+        "static_vfx": [
           true,
           false
         ]
