@@ -1,9 +1,9 @@
-# P12 视频提示词技能研究设计 v0.2
+# P12 视频提示词技能研究设计 v0.7（R01整合）
 
-状态：研究中。仅提示词文本交付；不生成视频、图片、音频，不修改作品。继承P10资产职责及P11分镜研究。
+状态：外部研究覆盖完成，待正式技能实施设计。仅提示词文本交付；不生成视频、图片、音频，不修改作品。继承P10资产职责及P11分镜研究。
 
 ## 1. 已有研究依据
-参考仓库 dehuadong/manju-laoli-skill V8.2.0-SLIM：README、sd-feed-engine/SKILL.md、sd-qc-engine/SKILL.md 已读入口；short-drama-director/references/wenxi-wuxi-storyboard-logic.md 已完整核读；sd-storyboard-engine/references/shot-economy-and-acting.md 已读主要章节。尚未核读完整投喂模板与模型适配正文。
+参考仓库 dehuadong/manju-laoli-skill V8.2.0-SLIM：README、sd-feed-engine/SKILL.md、sd-qc-engine/SKILL.md 已读入口；short-drama-director/references/wenxi-wuxi-storyboard-logic.md 已完整核读；sd-storyboard-engine/references/shot-economy-and-acting.md 完整核读（含专项补全）。投喂模板与模型适配正文见第7节。
 
 ## 2. 七段式候选结构
 画幅风格→场景资产→核心人物→站位声明→时间轴分镜→音效→强制禁止项。该结构来自参考仓库入口，不是本项目已冻结模板。
@@ -14,25 +14,25 @@
 P10提供场景几何和资产状态；P11提供镜级前后态及站位路径；P12取段首状态、实现动作并继承段末状态。无首尾帧不等于无连续性。
 
 ## 4. 台词、表演及声音
-逐段保留获准剧本台词与说话人，不擅增删改。重音、停顿、呼吸、视线和表情峰值转为可执行行为，避免工程栏位直接进入正文。听者反应与口型正确区分；画外音、环境声、动作音、人声及音桥按时间组织。配乐是否进入生成段待声音专项研究，不先冻结。
+逐段保留获准剧本台词与说话人，不擅增删改。重音、停顿、呼吸、视线和表情峰值转为可执行行为，避免工程栏位直接进入正文。听者反应与口型正确区分；画外音、环境声、动作音、人声及音桥按时间组织。配乐职责见第10节，按获准设计处理。
 段级光影基准统一，逐镜只写实际变化；镜头景别应能容纳动作主体。一镜一个主要动作目标，时长按实际行为及对白容量设计。
 
 ## 5. 项目适配与边界
 当前项目选择 Seedance 2.5 全能参考、无首尾帧。平台实际支持的时长、素材数量、语法未独立核验，不把参考仓库25–30秒或其他参数当成官方能力。通用技能不锁死单一模型。
 不直接移植五道锁、固定镜数、强制跨段硬切、固定运镜比例、原仓库机检码；保留有叙事意义的画外声、音桥、连续动作衔接。P10 M07的参考职责和实际素材状态继续有效，缺图不阻断文本创作。
 
-## 6. 待研究资源（入口索引，路径待核实）
+## 6. 原计划资源覆盖（最终状态）
 model-adapters.md、prompt-feeding-checklist.md、feed-mode-and-gates.md、asset-mapping-and-rules.md、segment-continuity-strategy.md、segment-linkage.md、segment-splicing.md、engineering-language-cleanup.md、style-prefix-blocks.md、director-to-prompt-protocol.md、sound-design-template.md、post-music-sound-design.md、continuity-ledger.md、editing-transition-gate.md、quality-gate-review.md。
-后续逐份核读，形成完整可投喂模板、接线单、分段连续性与声音模板、候选模块和锚点；对照现有P12技能后再确定整改范围。尚未完成设计验收或提示词测试。
+15项均已覆盖：13份完整研究、2份迁移指针（segment-linkage.md、segment-continuity-strategy.md，正文并入segment-splicing.md研究）。prompt-feeding-checklist.md、quality-gate-review.md 实际位于 short-drama-director/references；continuity-ledger.md 位于 sd-qc-engine/references。风格专项见 director-style-library-research.md 及 style-cards/。尚未完成正式技能设计验收或媒体测试。
 
-## 7. 空间与群像投喂接线（v0.2）
+## 7. 投喂适配与空间群像接线
+### 7.0 空间与群像投喂接线
 已核读总控 blocking-direction.md、crowd-behavior-direction.md 与分镜 scene-space-adaptation.md。P11决定群像策略及空间路径，P12不重决策。
 段首站位候选五要素：位置、固定参照物、朝向、姿态、当前事务；必要时补持物与手位。只写净初始态。画面左右基于实际机位；反打重新描述可见朝向与背景，不改真实位置。背影需要时明确只见后脑衣背、面向实际地标。动作时间轴写起势、路径、接触、落点及反应；递物、放物有承重交接。
 群像三个槽位候选：人物栏（身份与当前事务）、站位栏（初始位置与行为）、时间轴（事件触发的反应和恢复）。远景密度只写分布/流向；不入画不等于离场，不能因打戏或特写强制清空背景。无需重复同一事务三次，按各栏职责去重。例：掌柜在柜后拨算盘；听见告示时停手抬头，近桌客人稍后放下茶盏。无群像时明确实际入画范围。保持合法军阵、仪式同步与群战。
-光源与风格继承P10，镜内只写必要变化；真实光源、介质、遮挡和尺度支持纵深。禁止虚构参考素材、固定字数/时长及擅改台词。完整七段式及模型适配仍待核读。
+光源与风格继承P10，镜内只写必要变化；真实光源、介质、遮挡和尺度支持纵深。禁止虚构参考素材、固定字数/时长及擅改台词。完整七段式及模型适配见下文。
 
-## 7. 投喂适配第一批（v0.2）
-完整核读 sd-feed-engine/SKILL.md、short-drama-director/references/model-adapters.md、sd-feed-engine/references/engineering-language-cleanup.md；feed-mode-and-gates.md 已取得部分正文，待独立补读。参考仓库的模型参数和官方性声明尚未独立验证。
+完整核读 sd-feed-engine/SKILL.md、short-drama-director/references/model-adapters.md、sd-feed-engine/references/engineering-language-cleanup.md；feed-mode-and-gates.md 已完整核读，补全见后文。参考仓库的模型参数和官方性声明尚未独立验证。
 ### 7.1 职责与单元
 P12消费P10资产/画风与P11获准分镜，规划生成单元、映射素材、转译、核验、交付。不静默删改台词、剧情、动作结果或资产。超预算优先删重复管理话术，压缩非关键描述，仍不足则按叙事边界拆段；需改分镜或台词回上游。每段本地时码从零开始，外部登记集/场/镜对应关系。既有项目选择直接继承，不反复询问。
 ### 7.2 七段式候选主模板
@@ -52,7 +52,7 @@ model-adapters称2.5 4–30秒、30图/10视频/10音频、中文500字；feed�
 下一批独立核读 feed-mode-and-gates、asset-delivery-modes、asset-mapping-and-rules，细化全能参考接线单及素材职责，再研究跨段声音。未修改正式技能及作品。
 
 ## 8. 全能参考与素材接线专项（v0.3）
-核读 asset-delivery-modes.md、asset-mapping-and-rules.md、feed-mode-and-gates.md（主要规则及门槛；末尾可选气口条款未完整复核）。继承P10 M07交付接口，不另建资产库。
+核读 asset-delivery-modes.md、asset-mapping-and-rules.md、feed-mode-and-gates.md（含后续补全的气口条款）。继承P10 M07交付接口，不另建资产库。
 ### 8.1 参考职责矩阵
 | 素材 | 控制 | 不控制 |
 |---|---|---|
@@ -77,7 +77,7 @@ model-adapters称2.5 4–30秒、30图/10视频/10音频、中文500字；feed�
 P10正式模板库已包含16:9四格与3:2八格完整模板，明确继承用户选型、两者互斥。无需另行整改P10或重制资产。P11/P12兼容两者；本条纠正此前误判。
 
 ## 9. 跨段连续性与空间交接（v0.4）
-核读总控 segment-splicing.md 主要正文（段内D2至§八部分因输出截断待补读）、cross-segment-spatial-handoff.md 完整正文；sd-storyboard-engine/references/segment-linkage.md 与 sd-feed-engine/references/segment-continuity-strategy.md 均已降为指针，不重复研究。声音及独立剪辑资源下一批。
+核读总控 segment-splicing.md 完整正文（含后续补读区间）、cross-segment-spatial-handoff.md 完整正文；sd-storyboard-engine/references/segment-linkage.md 与 sd-feed-engine/references/segment-continuity-strategy.md 均已降为指针，不重复研究。声音及独立剪辑资源下一批。
 ### 9.1 无首尾帧路线
 区分资产、世界状态、摄影投影、剪辑关系。生成边界优先落在叙事节拍或合理剪辑点，不机械满时长。常规同场切镜、动作匹配切、反应切、声音桥、时空省略、必要空镜、创意转场均按任务选择；同镜连续动作跨段风险高，优先在可完成动作处拆分或调整分组，不承诺独立生成像素级连续。无首尾帧不等于禁止用户另行选择已取得的普通全能参考素材，但不默认依赖截帧、延长或实际成片。无需强制末秒定格、0.5秒收束、同档景别、换机位、空镜数量及剪辑删帧配额。
 ### 9.2 内部交接快照（复用P11状态账）
@@ -99,7 +99,7 @@ P10正式模板库已包含16:9四格与3:2八格完整模板，明确继承用�
 ### 10.3 交付分层
 P12七段式时间轴写同步对白/动作音效，【音效】写全段环境与声学基准；不重复。后期声音计划按需独立交付，含剧情锚、暂定时码、音乐功能、音色/乐器、强弱曲线、进入退出、静默、对白避让、声桥。场内演奏不等于后期BGM；非叙事音乐默认独立后期候选，用户或模型路线可另定，不全片禁音乐。音乐搜索词/原创生成提示词仅按需输出，授权需实际核查，不承诺商用。未生成媒体不写已混音、已对齐或已验证。原创文本例：前段厅堂女子听见门外敲门声，后段切门外来客；生成内写各自可见声源与反应，后期计划将敲门声先入，避免两段重复敲击。此为文本例非实测。
 ### 10.4 范围与后续
-P10 main 已支持四格/八格用户选型，撤销独立整改建议。仍待补读 segment-splicing 局部、feed-mode-and-gates末尾；下一步现有P11/P12技能对照、模块锚点和模板归属设计，先研究后整改。不修改正式技能或作品，不生成媒体。
+P10 main 已支持四格/八格用户选型，撤销独立整改建议。segment-splicing 与 feed-mode-and-gates 已补读完成，见后文；下一步现有P11/P12技能对照、模块锚点和模板归属设计，先研究后整改。不修改正式技能或作品，不生成媒体。
 
 ## 专项补全：投喂检查执行序列
 <!-- N2D-RESEARCH-P12-FEED-CHECK -->
