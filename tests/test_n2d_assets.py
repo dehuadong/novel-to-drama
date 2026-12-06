@@ -68,6 +68,21 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertIn("STALE_REFERENCE", [d["code"] for d in result["diagnostics"]])
             self.assertIn("UNRESOLVED_REFERENCE", [d["code"] for d in result["diagnostics"]])
+            change.write_text(json.dumps({"scope": {"project": "demo", "workline": "B"},
+                "artifact_id": "A3", "revision": "0", "sha256": "0" * 64}), encoding="utf-8")
+            code, result = call("affected", "--input", str(change))
+            self.assertEqual(code, 2)
+            self.assertEqual({r["id"] for r in result["result"]["records"]}, {"P-3", "V-3", "V-4"})
+            change.write_text(json.dumps({"scope": {"project": "demo", "workline": "B"},
+                "artifact_id": "A2", "revision": "0", "sha256": "0" * 64}), encoding="utf-8")
+            code, result = call("affected", "--input", str(change))
+            self.assertEqual(code, 2)
+            self.assertEqual(result["result"]["records"], [])
+            change.write_text(json.dumps({"scope": {"project": "other"},
+                "artifact_id": "A1", "revision": "0", "sha256": "0" * 64}), encoding="utf-8")
+            code, result = call("affected", "--input", str(change))
+            self.assertEqual(code, 1)
+            self.assertEqual(result["diagnostics"][0]["code"], "REFERENCE_SCOPE_MISMATCH")
             (root / "asset1.md").write_text("# legacy combined heading", encoding="utf-8")
             code, result = call("query", "--kind", "asset")
             self.assertEqual(code, 2)
