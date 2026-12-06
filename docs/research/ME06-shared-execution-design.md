@@ -23,3 +23,9 @@ python scripts/n2d.py compile video --input SEGMENT.json --format text
 新CLI候选统一schema_version,operation,scope,input_versions,status,result,diagnostics,coverage；status区分OK/NEEDS_DECISION/PARTIAL/ERROR，诊断细码继承ME03/05；检查结果另区分PASS/FAIL/UNVERIFIED/NOT_APPLICABLE。JSON stdout仅一个合法对象，stderr日志；text模式输出完整正文，管理信息不污染投喂稿。候选退出码0操作成功（非验收）、1已执行且明确结构失败、2无法执行/未决必需输入；部分结果标覆盖，不将未验证当通过。旧CLI退出码0/1/2及参数保留，不静默改变旧报告消费者；旧默认报告写入与新只读默认区别明确。共享路径约束、严格JSON、版本校验、稳定诊断ID；无隐式网络/媒体生成/状态写入。实际写入显式授权，临时输出核验、源版本复核及失败保护。错误不自动修剧情或重试覆盖。无工具时按SKILL完整读取资源及人工装配，标manual/未机械验证；不是CI门禁，必要专业资源缺失仍报告，不假称已读取。计划素材占位正常，未知平台限制不硬门化。
 ## 6 实施与验证传递
 先共享读取/资源提取/任务路由及R05协作，再P10–14专业查询和编译，最后共享检查与交付；现有validator的P10–14硬P9门禁、全工作线门禁、旧任务计数及ready_for_review自动核验冲突在R06列整改，前端扩展不搭车。候选测试：ME06-T01五入口24任务真实扫描；T02导航漏项；T03旧编号语义兼容；T04精确资源提取；T05条件未决；T06作用域隔离；T07无P9入口；T08单阶段不越权；T09统一与旧CLI兼容；T10纯JSON/text；T11错误码与未验证；T12无副作用；T13显式写入失败保护；T14风格接口一致；T15缺共享工具手动降级；T16计划素材；T17真实CLI子进程；T18旧前端回归。仅临时锚点扫描已执行，未实现或运行正式CLI。下一任务ME07机械验证与专业验收边界、测试去重及优先级；R06综合实施矩阵，R07研究验收。正式技能及作品不改，不自动合并。
+
+
+## P0公共初始化纠正（用户确认）
+<!-- N2D-R06-A-LINK -->
+统一CLI增加P0 init，项目操作显式--config及--part；--project仅旧接口兼容或初始化根。P0共用，P1–9专业延期。参见R06-A，覆盖旧路径及无需P0表述。
+完整设计：[R06-A](R06-A-project-initialization-design.md)。此节优先于旧冲突表述。
