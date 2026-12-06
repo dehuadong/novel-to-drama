@@ -1,11 +1,11 @@
-# R06 P10–P14 整体实施方案及测试矩阵 v0.1
+# R06 P10–P14 整体实施方案及测试矩阵 v0.2
 <!-- N2D-RESEARCH-R06 -->
 基线0e31cd910cdfc00e30f6fb38e7070364d5b654e8；PR73研究分支。待R07用户验收冻结后另开实施PR。本方案不实施代码、不迁移作品。继承R03/R04/R05、ME01–03、ME05–07及用户范围/占位纠正；ME04前端延期。冲突优先级：用户确认>本综合方案>旧研究正文>旧技能。完整专业内容以关联研究正文为迁移清单，不以本摘要替代。
 ## 1 实施批次及文件清单
 路径S=.agents/skills，V=S/visual-asset-prompt-design，B=S/storyboard-development，P=S/shot-prompt-design，A=S/audio-editing-design，F=S/ai-production-prompt-development，C=S/ancient-text-to-drama。新增文件名为本方案拟冻结名称，实施时若已有同职责文件优先复用并在PR说明。
 |批次|新增/修改文件|验收出口|
 |---|---|---|
-|I01共享基础|scripts/n2d.py、scripts/n2d_core.py、scripts/n2d_resources.py；C/references/task-definitions.json、resource-registry.json；C/SKILL.md、references/workflow-anchors.md、phase-validation-spec.md；scripts/n2d_validation.py、scripts/README.md；tests/test_n2d_core.py、test_n2d_resources.py、现有test_n2d_validation.py/test_production_prompt_contract.py/test_ci_scope_policy.py|资源完整提取、作用域、旧CLI兼容、取消错误P9/自动核验门禁；任务注册按批增量，不注册尚不存在资源|
+|I01共享基础|scripts/n2d.py、scripts/n2d_core.py、scripts/n2d_resources.py；C/references/task-definitions.json、resource-registry.json；C/SKILL.md、references/workflow-anchors.md、phase-validation-spec.md；scripts/n2d_validation.py、scripts/README.md；tests/test_n2d_core.py、test_n2d_resources.py、现有test_n2d_validation.py/test_production_prompt_contract.py/test_ci_scope_policy.py|资源完整提取、作用域、旧CLI兼容、取消错误P9/自动核验门禁；任务注册按批增量，不注册尚不存在资源；I01仅验证当批注册覆盖，24任务全量验收在I06|
 |I02 P10与风格|V/SKILL.md及references/asset-image-layout-and-purity.md、asset-sheets-and-isometric-blocking.md、image-prompt-delivery.md、scene-prop-vfx-assets.md、visual-style-and-character-assets.md；V/references/style-library/{catalog.json,style-card.schema.json,fit-rules.json,fit-and-selection.md,translation.md,cards/01.json…76.json排除67/70}；V/scripts/style_library.py；scripts/n2d_project.py、scripts/n2d_compile.py；tests/test_n2d_style.py、test_n2d_assets.py|74卡完整迁移、九模板装配、可用剧本入口、计划素材正常|
 |I03 P11|B/SKILL.md；references/director-decision-and-beats.md、blocking-and-spatial-design.md、acting-and-action-design.md、cinematic-shot-design.md、action-and-combat-design.md、spell-and-vfx-design.md、storyboard-and-state-templates.md；共享project/compile扩展；tests/test_n2d_storyboard.py|M01–09完整迁移、节拍/镜头/相位/状态/预演、白模唯一模板|
 |I04 P12|P/SKILL.md；references/model-adapters.md、generation-segment-planning.md、reference-asset-mapping.md、storyboard-previsualization.md、video-prompt-template.md、segment-continuity-and-editing.md、audio-and-dialogue-sync.md、prompt-quality-review.md、seedance-25-text-video-prompts.md；共享project/compile扩展；tests/test_n2d_video.py|M01–08及适配完整、七段式唯一、生成段/局部接线、共享质量控制|
@@ -15,7 +15,7 @@ I01→I02→I03→I04→I05→I06。各批独立可审查提交，不预建空�
 ## 2 任务及专业资源迁移
 P10保留T01–05：T01 M01/M06实际剧本及资产；T02 M09/M03风格选型；T03 M02/M09/M03及M06/M07按需，CHAR4/8互斥；T04 M04/05/06、M08按需、M03/M09/M07；T05 M07及对应模板复核。保留M01–09、九固定模板及原版式，纠正SCENE5/WHITE-EMPTY/WHITE-BLOCK/M07真实图门禁；静态特效按专业资源不造固定模板。作品画幅与板式画幅分开。
 P11按R03 §1–3：T01 M01+P10 M01/M09；T02 M02/M03+P10 M04/M06、按需M08及WHITE-BLOCK；T03 M04、按需M05/M06；T04 M07/M08；T05 M09。M01–09文件映射见I03顺序（M07–09同文件独立锚点）；迁移15情境、三轨、权力几何、群像、表演、九景别、动作动力链、VFX机制、七模板BEAT/SPACE/SHOT/STATE/ACTION/VFX/PANEL及完整候选库。P11研究正文及R03为逐项迁移依据，不只搬索引。M06开放超常/VFX能力，不按题材路由。P11设计面板，P12编译。
-P12按R04 §1–8：T01 M01/02；T02 M03及按需M04；T03 M05/06/07；T04/T05 M08。M01–08按I04前八参考顺序；最后为ADAPTER-SEEDANCE25。完整迁移职责矩阵、七段式、五类运镜组合、三级转场、六步审查、三步复验、12类诊改及专业方法。实际素材状态旧条款由计划引用规则替换。通用模板只在M05，适配仅模型差异；不默认单镜、首尾帧或固定平台上限。
+P12按R04 §1–8：T01 M01/02；T02 M03及按需M04；T03 M05/06/07；T04/T05 M08。M01–08按I04前八参考顺序；最后为ADAPTER-SEEDANCE25。完整迁移职责矩阵、七段式、五类运镜组合、三级转场、六步审查、三步复验、12类诊改及专业方法。实际素材状态旧条款由计划引用规则替换；Seedance 2.5为当前作品已选模式，不是所有未来作品默认模型。通用模板只在M05，适配仅模型差异；不默认单镜、首尾帧或固定平台上限。
 P13 T01声音基准/T02配音/T03声音与音乐/T04剪辑；在现有参考按四职责设独立锚点N2D-P13-M01…04，不复制正文。P14 T01覆盖/T02连续性/T03展开/T04审查/T05交付，现有参考按五职责设N2D-P14-M01…05，调用P10/P11/P12/P13唯一资源，M04引用P12 M08，不另造质量规则。五阶段入口保留，24任务定义单源；旧编号语义差异建立显式兼容映射，不自动继承历史完成。
 R05：完整14卡01/06/07/09/10/12/33/39/52/64/65/66/71/72，60候选由extension-A-34/B-26逐槽迁移；来源类型不混淆，51/75/76不猜名，67/70不补，28/68与38/44作者组保留。每卡11槽及条件例外、完整有效示例；缺独有内容针对性补取，不重研全库。M09共享入口；P11 M01/M04/M06、P12 M05按需提取。fit规则JSON仅确定性条件，Markdown专业转译；N2D-STYLE-FIT真实Markdown锚点唯一，JSON用ID字段定位，不重复HTML锚点。
 ## 3 数据与命令契约（拟冻结）
@@ -50,14 +50,17 @@ ME07九族及165原条目映射为追踪主索引，不复制165条正文；以�
 ## 6 完整七段式合成验收用例
 非作品、非平台能力实测。合成输入：真人写实9:16，6秒，茶室、甲、杯，计划@图1人物、@图2空间；源对白“请坐。”；0–3秒中景放杯，3–6秒近景抬眼说话；环境声持续、杯声同步、无配乐。风格采用低饱和自然侧光候选，不假定具体卡号。预期正文：
 【画幅风格】9:16，真人写实，低饱和自然侧光，真实皮肤与木质纹理。
-【场景资产】@图2约束茶室固定布局及木桌位置，桌面有一只素瓷杯；窗光从桌左侧照入。
+【场景资产】@图2约束茶室固定布局及木桌位置，本段道具为一只素瓷杯，零秒由甲右手持有；窗光从桌左侧照入。
 【核心人物】@图1约束甲的外观与服装，保持身份一致；自然低声。
 【站位声明】甲坐在木桌后，身体朝桌前，右手持杯，视线落在桌面。
 【时间轴分镜】
 0–3秒：桌前中景固定机位，甲缓慢将杯放在桌面，手指松开；杯底接触木桌时发出轻响。
 3–6秒：切至同轴近景，甲抬眼望向桌前画外听者，平静说“请坐。”，说完保持自然呼吸。
 【音效】全段轻微室内环境声，无配乐。
-【强制禁止项】不改变人物身份、桌杯位置及既定光源方向；不增加额外对白或人物。
+【强制禁止项】不改变人物身份、木桌位置及既定光源方向，不复制瓷杯或使其在放下后无故移位；不增加额外对白或人物。
 检查：七节完整、源对白一次、两个区间覆盖6秒、同步杯声不在音效重复、计划图保留、无管理码；专业审查切镜/站位/表演合理性，非真实媒体验证。反例删必需段、图10未定义、重复对白、把杯声时长加到6秒、强制真实图，分别应拒绝结构或判专业/契约缺陷。
 ## 7 验收与交接
 I06最终检查：全部实际资源路径及锚点、R03/R04完整专业内容迁移证据、R05 74卡、ME07测试追踪、旧冲突清除、P10可用剧本、计划素材正常、开放题材、无第三方仓库名/项目污染、无重复台账、无作品改动、CI边界。Q0/Q1/Q2继承R04；用户确认才accepted。研究R07先核PR差异、文档互相引用及本方案完整性，用户批准后合并研究；实施独立分支/PR。此方案拟冻结文件/接口，未实际创建正式文件或运行测试；实施若需变更契约须说明原因并更新追踪，不擅自扩大范围。
+
+## R07纠偏
+合成杯子初态与禁止项已统一，避免场景栏提前写后态或禁止正常动作。I01不要求尚未迁移的24任务全量注册。实施时保留P14 T01–05原职责，P13 T01–04原职责；计划引用与未填专业变量分离。R05 74卡尚未正式迁移；ME07 165项为追踪而非通过率。R06文件名与契约仍待用户批准，不是现有工具。
