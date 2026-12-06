@@ -145,9 +145,10 @@ def context(config, workline):
             "records": rows, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows)}}
 
 
-def affected(config, workline, artifact_id, revision, sha256, record_id=None):
+def affected(config, workline, artifact_id, revision, sha256, record_id=None, source_workline=None):
     data, root, rows, diagnostics = records(config, workline)
-    candidates = [r for r in rows if r["source_locator"]["artifact_id"] == artifact_id]
+    candidates = [r for r in rows if r["source_locator"]["artifact_id"] == artifact_id
+                  and (source_workline is None or r["scope"]["workline"] == source_workline)]
     if record_id is not None:
         candidates = [r for r in candidates if r["id"] == record_id]
         diagnostics.append({"code": "SELECTOR_SCOPE_DECLARED", "detail": "Caller-selected record; other source changes not verified"})
