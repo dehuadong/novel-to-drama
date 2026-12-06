@@ -16,6 +16,27 @@ class P10Resources(unittest.TestCase):
             with self.subTest(key=key):
                 self.assertTrue(resource(key)["content"].strip())
 
+    def test_review_resource_routes(self):
+        def ids(task_id, context=None):
+            return {r["id"] for r in task(task_id, context=context)["resources"]}
+        self.assertNotIn("n2d-p10-m06", ids("N2D-P10-T01"))
+        self.assertIn("n2d-p10-m06", ids("N2D-P10-T01", {"continuity_review": True}))
+        base = ids("N2D-P10-T05")
+        self.assertIn("n2d-p10-m07", base)
+        self.assertFalse(any("-tpl-" in key for key in base))
+        for board in ("char-4", "char-8"):
+            selected = ids("N2D-P10-T05", {"character_board": board})
+            self.assertIn("n2d-p10-tpl-" + board, selected)
+            self.assertEqual(sum("-tpl-char-" in key for key in selected), 1)
+        selected = ids("N2D-P10-T05", {"scene_five": True})
+        self.assertIn("n2d-p10-tpl-scene-5", selected)
+        self.assertIn("n2d-p10-m08", selected)
+        self.assertNotIn("n2d-p10-tpl-white-block", selected)
+        with self.assertRaises(ConfigError):
+            ids("N2D-P10-T05", {"character_board": "both"})
+        with self.assertRaises(ConfigError):
+            ids("N2D-P10-T01", {"continuity_review": 1})
+
     def test_board_selection(self):
         for board in ("char-4", "char-8", "none"):
             result = task("N2D-P10-T03", context={"character_board": board, "group_board": False})
