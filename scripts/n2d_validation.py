@@ -538,3 +538,47 @@ def validate_configured(config_path, part, phase):
     if phase != ("P1" if part == "screenplay" else "P10"):
         checks.append({"id": "UPSTREAM_WORKLINE", "status": "UNVERIFIED"})
     return {"project_id": data["project_id"], "part": part, "phase": phase, "checks": checks}
+
+
+def scoped_artifacts(records, workline, ownership):
+    """Use explicit ownership only; shared records require explicit designation."""
+    from n2d_core import ConfigError
+    if not isinstance(workline, str) or not workline or workline == "shared":
+        raise ConfigError("INVALID_WORKLINE", str(workline))
+    by_id = {}
+    for record in records:
+        key = record.get("artifact_id")
+        if not key or key in by_id:
+            raise ConfigError("ARTIFACT_ID_INVALID", str(key))
+        by_id[key] = record
+    if set(ownership) - set(by_id):
+        raise ConfigError("UNKNOWN_OWNERSHIP_ID", str(sorted(set(ownership) - set(by_id))))
+    selected, unresolved, excluded = [], [], []
+    for key, record in by_id.items():
+        owner = ownership.get(key, record.get("workline"))
+        if owner in (workline, "shared"):
+            selected.append(record)
+        elif not owner:
+            unresolved.append(key)
+        else:
+            excluded.append(key)
+    return {"artifacts": selected, "unresolved": unresolved, "excluded": excluded}
+
+
+def dependency_checks(records, workline, ownership):
+    view = scoped_artifacts(records, workline, ownership)
+    allowed = {a["artifact_id"]: a for a in view["artifacts"]}
+    checks = []
+    for record in allowed.values():
+        for dep in record.get("depends_on", []):
+            if dep.get("historical"):
+                continue
+            key = dep.get("artifact_id")
+            target = allowed.get(key)
+            status = ("UNVERIFIED" if key in view["unresolved"] else
+                      "PASS" if target and dep.get("version") and
+                      target.get("version") == dep["version"] and
+                      target.get("status") == "accepted" else "FAIL")
+            checks.append({"id": "ARTIFACT_DEPENDENCY", "status": status,
+                           "artifact_id": record["artifact_id"], "dependency": key})
+    return checks
