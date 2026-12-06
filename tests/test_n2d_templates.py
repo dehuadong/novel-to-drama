@@ -45,6 +45,27 @@ class TemplateTests(unittest.TestCase):
                     path.write_text(json.dumps(values), encoding="utf-8")
                     self.assertEqual(self.call(key, "--input", str(path))[0], 1)
 
+    def test_back_view_replaces_existing_view(self):
+        _, data = self.call("PROP-4")
+        slots = data["result"]["slots"]
+        values = {s["name"]: "测试事实" for s in slots if s["required"]}
+        optional = next(s["name"] for s in slots if not s["required"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "values.json"
+            for target, removed in (("右上", "右上：45度侧向完整视图"), ("左下", "左下：顶部俯视")):
+                values[optional] = target
+                path.write_text(json.dumps(values), encoding="utf-8")
+                code, out = self.call("PROP-4", "--input", str(path))
+                self.assertEqual(code, 0, out)
+                prompt = out["result"]["prompt"]
+                self.assertNotIn(removed, prompt)
+                self.assertIn(target + "：背面完整视图", prompt)
+                for position in ("左上", "右上", "左下", "右下"):
+                    self.assertEqual(prompt.count(position + "："), 1)
+            values[optional] = "第五格"
+            path.write_text(json.dumps(values), encoding="utf-8")
+            self.assertEqual(self.call("PROP-4", "--input", str(path))[0], 1)
+
     def test_unknown_template(self):
         self.assertEqual(self.call("NOT-A-TEMPLATE")[0], 1)
 
