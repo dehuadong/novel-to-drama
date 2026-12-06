@@ -46,3 +46,18 @@ class CLITests(unittest.TestCase):
         result = self.invoke("legacy", "--project", root, "--part", "production", code=2)
         self.assertEqual(result["coverage"]["artifacts"], len(result["result"]["artifacts"]))
         self.assertTrue(result["result"]["read_only"])
+
+    def test_json_argument_errors(self):
+        for args in ((), ("check",), ("config", "--part", "invalid"), ("unknown",)):
+            result = self.invoke(*args, code=2)
+            self.assertEqual(result["diagnostics"][0]["code"], "INVALID_ARGUMENTS")
+            self.assertEqual(result["status"], "ERROR")
+
+    def test_resource_metadata(self):
+        result = self.invoke("task", "N2D-P0-T03")
+        self.assertEqual(result["scope"]["phase"], "P0")
+        self.assertEqual(result["input_versions"]["task"], "2")
+        self.assertEqual(result["coverage"]["resources"], len(result["result"]["resources"]))
+        self.assertEqual(result["coverage"]["task_dependencies"], 2)
+        result = self.invoke("resource", "p0-entry")
+        self.assertIn("p0-entry", result["input_versions"]["resources"])

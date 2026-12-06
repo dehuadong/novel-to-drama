@@ -19,7 +19,7 @@ python scripts/n2d.py legacy --project ROOT --part production
 
 init默认预演，明确授权后使用 --apply；增量启用使用 --extend --apply。输入为公共配置JSON，包含 schema_version、project_id、title、root（相对配置文件）、parts（已启用部分及state_path）、inputs。production需要script_ref（path、revision；外部只读路径须明确external_read_only）、scope、production_requirements及authorization。P10不依赖P9或前端JSON。P11–14检查指定工作线的已登记上游产物及版本依赖。screenplay专业检查暂未实现，返回UNVERIFIED。legacy为只读视图，支持 --manifest、--workline、--ownership（显式ID到工作线映射）；未确认归属不自动迁移。
 
-统一入口输出JSON；0表示本次机械操作成功，1表示检查失败，2表示未决或无法完成。PARTIAL/UNVERIFIED不是通过；参数解析错误仍使用argparse标准诊断。当前任务注册仅P0五项，后续专业资源分批注册。不得把机械结果当内容验收或自动推进依据。
+统一入口输出JSON；0表示本次机械操作成功，1表示检查失败，2表示未决或无法完成。PARTIAL/UNVERIFIED不是通过；参数解析错误输出INVALID_ARGUMENTS JSON诊断；--help仍输出帮助文本。scope、input_versions及coverage按实际操作返回任务、资源、配置契约版本、剧本版本及检查覆盖计数；未登记版本不推测。当前任务注册仅P0五项，后续专业资源分批注册。不得把机械结果当内容验收或自动推进依据。
 
 ## 旧布局兼容命令
 
