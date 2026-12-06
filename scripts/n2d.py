@@ -127,7 +127,7 @@ def main(argv=None):
             envelope["coverage"] = {"cards": len(cards)}
             if result.get("decision_required"):
                 envelope["status"], code = "NEEDS_DECISION", 2
-                envelope["diagnostics"].append({"code": result.get("reason") or "STYLE_SELECTION_REQUIRED"})
+                envelope["diagnostics"].append({"code": result.get("reason") or (result["decision_required"] if isinstance(result["decision_required"], str) else "STYLE_SELECTION_REQUIRED")})
             elif not cards:
                 envelope["status"], code = "PARTIAL", 2
                 envelope["diagnostics"].append({"code": "NO_MATCH"})
@@ -150,7 +150,7 @@ def main(argv=None):
         diagnostic = getattr(exc, "code", "EXECUTION_ERROR")
         envelope["status"] = "NEEDS_DECISION" if diagnostic == "NEEDS_DECISION" else "ERROR"
         envelope["diagnostics"].append({"code": diagnostic, "message": str(exc)})
-        code = 2
+        code = 2 if diagnostic == "NEEDS_DECISION" else 1
     print(json.dumps(envelope, ensure_ascii=False))
     return code
 

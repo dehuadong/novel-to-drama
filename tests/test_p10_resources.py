@@ -42,3 +42,26 @@ class P10Resources(unittest.TestCase):
         result = json.loads(run.stdout)
         self.assertEqual(result["status"], "OK")
         self.assertNotIn("performance", result["result"]["parameters"])
+
+
+    def test_style_cli_status_contract(self):
+        cases = [
+            (["list"], 0, "OK", None),
+            (["search", "--query", "无匹配测试词XYZ"], 2, "PARTIAL", "NO_MATCH"),
+            (["extract", "--id", "47", "--phase", "P10"], 2, "NEEDS_DECISION", "MEDIA_BRANCH_REQUIRED"),
+            (["extract", "--id", "28", "--phase", "P10"], 2, "NEEDS_DECISION", "HYBRID_ROLES_REQUIRED"),
+            (["extract", "--id", "47", "--phase", "P10", "--branch", "live_action"], 0, "OK", None),
+            (["extract", "--id", "09", "--phase", "P10", "--version", "999"], 1, "ERROR", "EXECUTION_ERROR"),
+            (["get", "--id", "999"], 1, "ERROR", "EXECUTION_ERROR"),
+        ]
+        for args, code, status, diagnostic in cases:
+            with self.subTest(args=args):
+                run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "style", *args],
+                    capture_output=True, text=True)
+                self.assertEqual(run.returncode, code, run.stdout + run.stderr)
+                result = json.loads(run.stdout)
+                self.assertEqual(result["status"], status)
+                if diagnostic:
+                    self.assertEqual(result["diagnostics"][0]["code"], diagnostic)
+                self.assertEqual(set(result), {"schema_version", "operation", "scope",
+                    "input_versions", "status", "result", "diagnostics", "coverage"})
