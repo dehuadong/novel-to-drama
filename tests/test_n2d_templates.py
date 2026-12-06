@@ -126,6 +126,45 @@ class TemplateTests(unittest.TestCase):
                     self.assertIn(fixed, prompt)
                 self.assertNotRegex(prompt, r"已提供|已上传|N2D-|〔|〕")
 
+    def test_character_medium_and_identity(self):
+        examples = {
+            "CHAR-4": ["二维水墨动画，细线勾勒与平涂", "纯灰无接缝背景",
+                       "均匀墨色层次与布料线条", "成年男性驿卒，瘦长体态，七头身",
+                       "长方脸、细眉、左眉尾小痣", "黑发束髻", "灰蓝交领布衣、布鞋"],
+            "CHAR-8": ["真人写实，自然皮肤与发丝", "纯灰无接缝背景",
+                       "自然皮肤肌理与织物纤维", "成年男性驿卒", "瘦长体态，七头身",
+                       "长方脸、细眉、左眉尾小痣", "黑发束髻", "灰蓝交领布衣、布鞋",
+                       "右侧五格上二中二下一"],
+            "GROUP-3": ["二维水墨动画，细线勾勒与平涂", "纯灰背景、均匀柔和明暗",
+                        "古代驿卒，灰蓝交领布衣、束髻、布鞋",
+                        "成年男性，体态高矮胖瘦自然不同", "整装待值状态", "十二名驿卒"],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "values.json"
+            for key, facts in examples.items():
+                with self.subTest(template=key):
+                    code, data = self.call(key)
+                    self.assertEqual(code, 0, data)
+                    slots = data["result"]["slots"]
+                    self.assertEqual(len(slots), len(facts))
+                    values = dict(zip((s["name"] for s in slots), facts))
+                    path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
+                    code, out = self.call(key, "--input", str(path))
+                    self.assertEqual(code, 0, out)
+                    prompt = out["result"]["prompt"]
+                    for fact in facts:
+                        self.assertIn(fact, prompt)
+                    self.assertNotRegex(prompt, r"N2D-|〔|〕|同上")
+                    if key == "CHAR-4":
+                        self.assertIn("严格90度侧面全身", prompt)
+                        self.assertIn("弱化五官细节", prompt)
+                        self.assertNotIn("八格", prompt)
+                    elif key == "CHAR-8":
+                        self.assertIn("五个局部特写", prompt)
+                        self.assertNotIn("四格", prompt)
+                    else:
+                        self.assertIn("不复制同一张脸", prompt)
+
     def test_unknown_template(self):
         self.assertEqual(self.call("NOT-A-TEMPLATE")[0], 1)
 
