@@ -1,6 +1,9 @@
-# 全阶段机械执行层初步研究 v0.1
+# 全阶段机械执行层初步研究 v0.2
 <!-- N2D-RESEARCH-ME -->
 状态：初步研究记录；用户要求完整保存十点成果，供后续专项深化。非正式实施授权。R05已确认JSON风格库方案继续有效；建议R06冻结前深化机械层研究，具体范围待确认。
+## 关联入口
+<!-- N2D-ME-RELATED -->
+[R05共享风格库设计](shared-style-library-implementation-design.md)（N2D-STYLE-MECHANICAL）为已确认基线；[R03](P11-module-implementation-design.md)、[R04](P12-module-implementation-design.md)为ME05接口依据；[总交接](P11-P12-implementation-handoff.md)为续接入口。
 ## 1. 四层职责架构
 L1 技能控制：SKILL.md、阶段入口、任务路由、标记锚点、用户决策。
 L2 机械执行：资源检索、结构化筛选、计算、状态推导、格式转换、完整性验证。
