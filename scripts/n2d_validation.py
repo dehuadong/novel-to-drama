@@ -587,15 +587,21 @@ def dependency_checks(records, workline, ownership):
     allowed = {a["artifact_id"]: a for a in view["artifacts"]}
     checks = []
     for record in allowed.values():
-        for dep in record.get("depends_on", []):
+        for dep in record.get("depends_on", []) or []:
+            if isinstance(dep, str):
+                dep = {"artifact_id": dep}
+            if not isinstance(dep, dict) or not isinstance(dep.get("artifact_id"), str):
+                checks.append({"id": "ARTIFACT_DEPENDENCY", "status": "FAIL",
+                               "artifact_id": record["artifact_id"], "dependency": None})
+                continue
             if dep.get("historical"):
                 continue
-            key = dep.get("artifact_id")
+            key = dep["artifact_id"]
             target = allowed.get(key)
             status = ("UNVERIFIED" if key in view["unresolved"] else
-                      "PASS" if target and dep.get("version") and
-                      target.get("version") == dep["version"] and
-                      target.get("status") == "accepted" else "FAIL")
+                      "FAIL" if not target or target.get("status") != "accepted" else
+                      "UNVERIFIED" if not dep.get("version") else
+                      "PASS" if target.get("version") == dep["version"] else "FAIL")
             checks.append({"id": "ARTIFACT_DEPENDENCY", "status": status,
                            "artifact_id": record["artifact_id"], "dependency": key})
     return checks
