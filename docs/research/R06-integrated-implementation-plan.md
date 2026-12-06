@@ -1,4 +1,4 @@
-# R06 P10–P14 整体实施方案及测试矩阵 v0.2
+# R06 P10–P14 整体实施方案及测试矩阵 v0.3
 <!-- N2D-RESEARCH-R06 -->
 基线0e31cd910cdfc00e30f6fb38e7070364d5b654e8；PR73研究分支。待R07用户验收冻结后另开实施PR。本方案不实施代码、不迁移作品。继承R03/R04/R05、ME01–03、ME05–07及用户范围/占位纠正；ME04前端延期。冲突优先级：用户确认>本综合方案>旧研究正文>旧技能。完整专业内容以关联研究正文为迁移清单，不以本摘要替代。
 ## 1 实施批次及文件清单
@@ -20,8 +20,8 @@ P13 T01声音基准/T02配音/T03声音与音乐/T04剪辑；在现有参考按�
 R05：完整14卡01/06/07/09/10/12/33/39/52/64/65/66/71/72，60候选由extension-A-34/B-26逐槽迁移；来源类型不混淆，51/75/76不猜名，67/70不补，28/68与38/44作者组保留。每卡11槽及条件例外、完整有效示例；缺独有内容针对性补取，不重研全库。M09共享入口；P11 M01/M04/M06、P12 M05按需提取。fit规则JSON仅确定性条件，Markdown专业转译；N2D-STYLE-FIT真实Markdown锚点唯一，JSON用ID字段定位，不重复HTML锚点。
 ## 3 数据与命令契约（拟冻结）
 任务定义JSON {schema_version,tasks:[{id,phase,entry,definition_version,required_resources,conditional_resources,dependencies}]}；条件由显式已确认参数及有限等值/存在/枚举判断，不执行任意表达式；未知条件NEEDS_DECISION。资源注册 {schema_version,resources:[{id,path,kind,version,anchor,ranges?,dependencies?}]}；ranges用稳定起止锚点及包含规则，不硬编码行号；模板槽定义归唯一模板资源。任务调用边只在任务定义，注册不反向手填；导航及索引派生。前端旧任务定义保持兼容，不重构P0–9。
-项目源保留Markdown及现有manifest；新增可跨引用记录采用Markdown明确锚点+必要JSON围栏，复杂时间轴可独立JSON主源（不得两份可编辑正文）；旧稿只读适配，未索引明确报告。Ref {scope:{project,workline?},artifact_id,revision,record_id?,selector?}；资源独立命名空间。revision绑定版本及实际内容摘要；RecordEnvelope {id,kind,scope,source_locator,version,payload}仅查询返回。Relation {from,to,role,selector?}，role区分uses/derived_from/represents/covers/continues；仅构建边无环。Interval {domain,start_ms,end_ms,status}，整数毫秒半开区间，未知不填假值，story/edit/segment/source域分离。Diagnostic {code,scope,ref,location,impact,detail}。专业payload按ME05 A–D原契约逐批实现，不要求每个字段持久化；资产/变体/目标/实例/表示分离，状态事件原子更新，P12生成段ordered_spans与reference_plan，P13 voice/utterance/sound/edit_link，P14交付视图。源事实归属ME05-E，不增平行台账。
-统一CLI：python scripts/n2d.py [--repo PATH] task plan --task ID [--project PATH --workline ID --range RANGE --context FILE]；resource get --id ID / assemble --task ID --context FILE；project query --project PATH --workline ID --kind KIND [--id ID --at VALUE] / context --input FILE / affected --input FILE；compile image|preview|video|audio|package --input FILE [--output PATH]；check --input FILE --rules V01,V02；index build --kind resource|style|project [--project PATH]。FILE支持-为stdin；--format json|text统一选项，默认JSON，编译text只正文。项目命令必须显式scope，不猜cwd。style代理R05完整list/search/filter/recommend/get/extract/validate/build-index，原V/scripts/style_library.py同接口；--id保留字符串前导零，--phase P10/P11/P12，--media、--tag、--branch按需。recommend只可解释排序，不锁定。
+项目源保留Markdown；现有manifest仅旧项目兼容读取；新增可跨引用记录采用Markdown明确锚点+必要JSON围栏，复杂时间轴可独立JSON主源（不得两份可编辑正文）；旧稿只读适配，未索引明确报告。Ref {scope:{project,workline?},artifact_id,revision,record_id?,selector?}；资源独立命名空间。revision绑定版本及实际内容摘要；RecordEnvelope {id,kind,scope,source_locator,version,payload}仅查询返回。Relation {from,to,role,selector?}，role区分uses/derived_from/represents/covers/continues；仅构建边无环。Interval {domain,start_ms,end_ms,status}，整数毫秒半开区间，未知不填假值，story/edit/segment/source域分离。Diagnostic {code,scope,ref,location,impact,detail}。专业payload按ME05 A–D原契约逐批实现，不要求每个字段持久化；资产/变体/目标/实例/表示分离，状态事件原子更新，P12生成段ordered_spans与reference_plan，P13 voice/utterance/sound/edit_link，P14交付视图。源事实归属ME05-E，不增平行台账。
+统一CLI：python scripts/n2d.py [--repo PATH] task plan --task ID [--project PATH --workline ID --range RANGE --context FILE]；resource get --id ID / assemble --task ID --context FILE；project query --project PATH --workline ID --kind KIND [--id ID --at VALUE] / context --input FILE / affected --input FILE；compile image|preview|video|audio|package --input FILE [--output PATH]；check --input FILE --rules V01,V02；index build --kind resource|style|project [--project PATH]。FILE支持-为stdin；--format json|text统一选项，默认JSON，编译text只正文。项目命令必须显式scope及P0配置路径，不猜cwd；具体参数以R06-A为准。style代理R05完整list/search/filter/recommend/get/extract/validate/build-index，原V/scripts/style_library.py同接口；--id保留字符串前导零，--phase P10/P11/P12，--media、--tag、--branch按需。recommend只可解释排序，不锁定。
 输出 {schema_version,operation,scope,input_versions,status,result,diagnostics,coverage}；OK/PARTIAL/NEEDS_DECISION/ERROR与PASS/FAIL/UNVERIFIED/NOT_APPLICABLE分离。退出0操作成功且请求完整，1已执行明确结构失败，2无法执行/必需未决/不完整请求；旧CLI保持原契约。JSON stdout单对象，stderr日志；默认只读，显式output/index build才写，临时文件验证+源版本复核+失败保护；多文件发布失败恢复原有效成果，不宣称文件系统天然多文件原子。无工具手动完整读取，未验证不假PASS。Python3.10+标准库。
 ## 4 ME02 G01–19处置矩阵
 |差距|本轮处置|
@@ -64,3 +64,9 @@ I06最终检查：全部实际资源路径及锚点、R03/R04完整专业内容�
 
 ## R07纠偏
 合成杯子初态与禁止项已统一，避免场景栏提前写后态或禁止正常动作。I01不要求尚未迁移的24任务全量注册。实施时保留P14 T01–05原职责，P13 T01–04原职责；计划引用与未填专业变量分离。R05 74卡尚未正式迁移；ME07 165项为追踪而非通过率。R06文件名与契约仍待用户批准，不是现有工具。
+
+
+## P0公共初始化纠正（用户确认）
+<!-- N2D-R06-A-LINK -->
+I01纳入R06-A公共P0初始化、配置解析、旧模板整改、test_n2d_initialization.py及16候选测试；I06全量端到端。项目源及CLI §3以R06-A为准，显式--config/--part，旧manifest仅兼容。P1–9专业扩展仍延期。
+完整设计：[R06-A](R06-A-project-initialization-design.md)。此节优先于旧冲突表述。
