@@ -76,9 +76,7 @@
     "reference_roles": {
       "baseline_candidate": "身份图锁年龄，场景图锁视点。",
       "optional_techniques": [],
-      "conditions": [
-        "参考职责以M07实际映射为准，不虚构已提供素材。"
-      ]
+      "conditions": []
     },
     "negative_constraints": {
       "baseline_candidate": "避免将低视点误作儿童身份。",
