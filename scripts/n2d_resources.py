@@ -110,6 +110,8 @@ def condition(rule, context):
     if rule["op"] == "exists":
         return key in context
     if key not in context:
+        if rule.get("optional") is True:
+            return False
         raise ConfigError("NEEDS_DECISION", key)
     if rule["op"] == "eq":
         return context[key] == rule.get("value")
@@ -131,6 +133,9 @@ def task(task_id, root=ROOT, context=None):
         if key not in context:
             raise ConfigError("NEEDS_DECISION", key)
         if not any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
+            raise ConfigError("INVALID_CONTEXT", key)
+    for key, choices in entry.get("optional_context_choices", {}).items():
+        if key in context and not any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
             raise ConfigError("INVALID_CONTEXT", key)
     selected = list(entry["required_resources"])
     for item in entry.get("conditional_resources", []):
