@@ -1,7 +1,10 @@
 # 机械执行层专项深化研究交接
 <!-- N2D-HANDOFF-ME-START -->
-## 当前状态与接手
-PR73待用户验收合并。R06-A公共P0初始化与双部分解耦已完成，详见[R06-A](R06-A-project-initialization-design.md)、[R06 v0.3](R06-integrated-implementation-plan.md)、[R07](R07-research-acceptance.md)。P0共用，P1–9专业扩展延期，P10–14独立业务状态；目录与初始文件由P0确定。下一步用户确认合并后I01实施，包含P0公共初始化。下方旧续接均为历史，以文首及R06-A为准。未实施或迁移。
+
+## 当前唯一续接入口（研究已合并）
+PR73已合并，基线11e637684387f3ce3f3704e27864753cc82ff641。当前从[I01正式实施交接](I01-implementation-handoff.md)继续，R06 v0.3及R06-A已获用户确认。P0公共初始化纳入I01；P1–9专业扩展延期，P10–14独立业务状态。以下旧研究续接及待批准表述均为历史，不再执行。当前仅交接，未实现或测试。
+## 历史状态
+R06-A研究已完成并合并，当前以文首I01入口为准。
 ## 必读入口
 - [总交接](P11-P12-implementation-handoff.md)：完整原研究约束、任务及阶段背景。
 - [机械层十点研究](mechanical-execution-layer-preliminary-research.md)：v0.2，N2D-RESEARCH-ME及ME01–ME07，完整研究基线。
