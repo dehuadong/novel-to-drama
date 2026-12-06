@@ -17,7 +17,7 @@ IDS = {"CHAR-8", "CHAR-4", "SCENE-MASTER", "SCENE-5", "PROP-1", "PROP-4", "GROUP
 def compile_template(template_id, values=None):
     if template_id not in IDS:
         raise ConfigError("UNKNOWN_TEMPLATE", template_id)
-    entry = resource("N2D-P10-TPL-" + template_id)
+    entry = resource("n2d-p10-tpl-" + template_id.lower())
     blocks = re.findall(r"^```text\s*\n(.*?)^```\s*$", entry["content"], re.M | re.S)
     if len(blocks) != 1:
         raise ConfigError("INVALID_TEMPLATE", template_id)
