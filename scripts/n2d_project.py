@@ -1,0 +1,100 @@
+"""Read-only project asset queries over explicitly registered Markdown sources."""
+import hashlib
+import json
+import re
+from n2d_core import ConfigError, inside, load_config, read_json, script_path, select_part
+
+
+def strict_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ConfigError("DUPLICATE_KEY", key)
+        result[key] = value
+    return result
+
+
+def reject_constant(value):
+    raise ConfigError("INVALID_JSON", value)
+
+
+def records(config, workline):
+    data, root = load_config(config)
+    part = select_part(data, "production")
+    state = read_json(inside(root, part["state_path"]))
+    if state.get("project_id") != data["project_id"] or state.get("part") != "production":
+        raise ConfigError("STATE_SCOPE_MISMATCH", workline)
+    result, diagnostics, seen = [], [], set()
+    for artifact in state.get("artifacts", []):
+        if artifact.get("workline") != workline and workline not in artifact.get("shared_with", []):
+            continue
+        if artifact.get("kind") not in ("asset_inventory", "asset_supplement"):
+            continue
+        path = inside(root, artifact["path"])
+        raw = path.read_bytes()
+        source = raw.decode("utf-8")
+        digest = hashlib.sha256(raw).hexdigest()
+        # Only explicit record anchors followed by a JSON fence are indexed.
+        pattern = r"(?m)^<!-- N2D-RECORD: ([A-Za-z0-9_.-]+) -->[ \t]*\n[ \t]*\n?\x60\x60\x60json[ \t]*\n([\s\S]*?)^\x60\x60\x60[ \t]*$"
+        matches = list(re.finditer(pattern, source))
+        if not matches:
+            diagnostics.append({"code": "UNINDEXED_SOURCE", "path": artifact["path"]})
+        for match in matches:
+            payload = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
+            if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in ("asset", "variant", "image_target"):
+                raise ConfigError("INVALID_RECORD", match[1])
+            key = (artifact["workline"], payload["id"])
+            if key in seen:
+                raise ConfigError("DUPLICATE_RECORD", str(key))
+            seen.add(key)
+            result.append({"id": payload["id"], "kind": payload["kind"],
+                "scope": {"project": data["project_id"], "workline": artifact["workline"]},
+                "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
+                                   "line": source.count("\n", 0, match.start()) + 1},
+                "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
+    return data, root, result, diagnostics
+
+
+def query(config, workline, kind, key=None, at=None):
+    data, root, rows, diagnostics = records(config, workline)
+    if kind not in ("asset", "alias", "variant", "image_target", "required_assets"):
+        raise ConfigError("INVALID_QUERY_KIND", kind)
+    if kind == "alias":
+        if not key:
+            raise ConfigError("MISSING_FIELD", "alias")
+        selected = [r for r in rows if r["kind"] == "asset" and key in r["payload"].get("aliases", [])]
+    elif kind == "required_assets":
+        if not at:
+            raise ConfigError("MISSING_FIELD", "scene reference")
+        selected = [r for r in rows if r["kind"] == "asset" and at in r["payload"].get("scene_refs", [])]
+        diagnostics.append({"code": "SCENE_COVERAGE_UNVERIFIED", "detail": "Only explicit scene mappings returned"})
+    else:
+        selected = [r for r in rows if r["kind"] == kind and (key is None or r["id"] == key or
+                    (kind == "variant" and r["payload"].get("asset_ref") == key))]
+    if not selected:
+        diagnostics.append({"code": "NO_INDEXED_MATCH"})
+    if kind in ("asset", "alias") and key and len(selected) > 1:
+        diagnostics.append({"code": "AMBIGUOUS_MATCH"})
+    return {"scope": {"project": data["project_id"], "workline": workline},
+            "records": selected, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows), "matched": len(selected)}}
+
+
+def context(config, workline):
+    data, root, rows, diagnostics = records(config, workline)
+    path = script_path(root, data)
+    raw = path.read_bytes()
+    return {"scope": {"project": data["project_id"], "workline": workline},
+            "script": {"path": str(path), "revision": data["inputs"]["script_ref"]["revision"],
+                       "sha256": hashlib.sha256(raw).hexdigest(), "content": raw.decode("utf-8")},
+            "records": rows, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows)}}
+
+
+def affected(config, workline, artifact_id, revision, sha256):
+    data, root, rows, diagnostics = records(config, workline)
+    candidates = [r for r in rows if r["source_locator"]["artifact_id"] == artifact_id]
+    changed = [r for r in candidates if r["version"] != {"revision": revision, "sha256": sha256}]
+    if not candidates:
+        diagnostics.append({"code": "NO_INDEXED_MATCH"})
+    diagnostics.append({"code": "DEPENDENCY_COVERAGE_UNVERIFIED", "detail": "Source changes require professional impact review; no automatic invalidation"})
+    return {"scope": {"project": data["project_id"], "workline": workline},
+            "records": changed, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows), "matched": len(changed)}}
