@@ -100,6 +100,10 @@ class StyleLibraryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             style.recommend(style.LIB, media=None)
 
+    def test_shared_cards_have_no_phase_research_shorthand(self):
+        for key, card in style.load_cards().items():
+            self.assertNotRegex(json.dumps(card, ensure_ascii=False), r"\bM0[1-9]\b", key)
+
     def test_full_card_specific_reference_roles(self):
         expected = {"01": "建筑规制", "06": "青铜器纹样", "07": "胡茬伤痕",
                     "09": "发型轮廓", "10": "配色倾向", "12": "兵器尺寸",
