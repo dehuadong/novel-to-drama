@@ -11,7 +11,7 @@
 |storyboard-development/references/cinematic-shot-design.md|景别机位构图焦点运镜光线、经济性|§6硬编码两作品；缺情境库、情绪锚、构图例外、摄影几何、焦段及运动组合|删除项目专名，继承项目画幅；增强摄影选择库，不设配额|
 |shot-prompt-design/SKILL.md|T01–05素材、预演、R2V、执行稿|T04强制镜头一一对应；缺生成段预算、段缝、检查路由|替换T04及相关逐镜表述，按生成段组织；保留默认模型并扩展适配|
 |shot-prompt-design/references/seedance-25-text-video-prompts.md|§4参考职责、§5–9摄影光线动作声画、§11负项|§2/10/12单镜限制；§10真人写实硬编码；缺七段式、实际接线、时间轴、段缝|替换单镜模板及验收；通用语义与模型适配分离，继承选定媒介；保留有效参考职责|
-|shot-prompt-design/references/storyboard-previsualization.md|高风险按需、多格、图外标签、非首尾帧|§6真人写实硬编码，通用模板仅列首末状态，缺逐格独立摄影及动作、空间检查|增强完整预演模板，继承项目媒介；P11负责设计，P12负责可复制提示词，避免双重维护|
+|shot-prompt-design/references/storyboard-previsualization.md|高风险按需、多格、图外标签；预演不等于专用首尾帧模式，允许按需参考实际视频尾帧|§6真人写实硬编码，通用模板仅列首末状态，缺逐格独立摄影及动作、空间检查|增强完整预演模板，继承项目媒介；P11负责设计，P12负责可复制提示词，避免双重维护|
 |ai-production-prompt-development/SKILL.md|P14覆盖、连续性、展开、终审|T04笼统禁止多机位剪辑|替换为生成段与分镜映射、时间容量、切点及空间一致性检查|
 |ai-production-prompt-development/references/prompt-assembly-and-review.md|源稿派生执行稿、事实、连续性、验收状态|§2单镜限制及重复无人条款；§5逐镜审查；P10人物四/八格选型表述待对齐|替换生成段审查；删除重复条款；继承P10模板选型；质量严重度与交付状态分离|
 ## 共用接口原则
