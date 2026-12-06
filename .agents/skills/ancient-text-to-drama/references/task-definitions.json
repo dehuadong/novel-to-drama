@@ -5,9 +5,9 @@
       "id": "N2D-P0-T01",
       "phase": "P0",
       "entry": "N2D-ENTRY-P0",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
-        "p0-entry"
+        "n2d-p0-t01"
       ],
       "conditional_resources": [],
       "dependencies": []
@@ -16,9 +16,9 @@
       "id": "N2D-P0-T02",
       "phase": "P0",
       "entry": "N2D-ENTRY-P0",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
-        "p0-entry"
+        "n2d-p0-t02"
       ],
       "conditional_resources": [],
       "dependencies": [
@@ -29,9 +29,9 @@
       "id": "N2D-P0-T03",
       "phase": "P0",
       "entry": "N2D-ENTRY-P0",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
-        "p0-entry",
+        "n2d-p0-t03",
         "workflow-anchors"
       ],
       "conditional_resources": [],
@@ -43,9 +43,9 @@
       "id": "N2D-P0-T04",
       "phase": "P0",
       "entry": "N2D-ENTRY-P0",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
-        "p0-entry",
+        "n2d-p0-t04",
         "phase-validation"
       ],
       "conditional_resources": [],
@@ -57,9 +57,9 @@
       "id": "N2D-P0-T05",
       "phase": "P0",
       "entry": "N2D-ENTRY-P0",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
-        "p0-entry"
+        "n2d-p0-t05"
       ],
       "conditional_resources": [],
       "dependencies": [

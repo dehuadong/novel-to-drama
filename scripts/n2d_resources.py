@@ -56,8 +56,7 @@ def extract(text, anchor):
     return "".join(lines[start:end])
 
 
-def resource(resource_id, root=ROOT):
-    entries = index(root, "resource-registry.json", "resources")
+def _read_resource(resource_id, root, entries):
     if resource_id not in entries:
         raise ConfigError("RESOURCE_NOT_FOUND", resource_id)
     entry = entries[resource_id]
@@ -69,6 +68,37 @@ def resource(resource_id, root=ROOT):
     if entry.get("anchor"):
         content = extract(content, entry["anchor"])
     return {**entry, "content": content}
+
+
+def dependency_order(ids, entries, missing, cycle):
+    ordered, active, done = [], set(), set()
+    def visit(key):
+        if key in active:
+            raise ConfigError(cycle, key)
+        if key in done:
+            return
+        if key not in entries:
+            raise ConfigError(missing, key)
+        active.add(key)
+        deps = entries[key].get("dependencies", [])
+        if not isinstance(deps, list) or any(not isinstance(d, str) for d in deps):
+            raise ConfigError("INVALID_DEPENDENCIES", key)
+        for dep in deps:
+            visit(dep)
+        active.remove(key)
+        done.add(key)
+        ordered.append(key)
+    for key in ids:
+        visit(key)
+    return ordered
+
+
+def resource(resource_id, root=ROOT):
+    entries = index(root, "resource-registry.json", "resources")
+    order = dependency_order([resource_id], entries, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
+    result = _read_resource(resource_id, root, entries)
+    result["resolved_dependencies"] = [_read_resource(key, root, entries) for key in order[:-1]]
+    return result
 
 
 def condition(rule, context):
@@ -98,7 +128,8 @@ def task(task_id, root=ROOT, context=None):
     for item in entry.get("conditional_resources", []):
         if condition(item["condition"], context or {}):
             selected.append(item["resource_id"])
-    for dependency in entry["dependencies"]:
-        if dependency not in entries:
-            raise ConfigError("TASK_DEPENDENCY_MISSING", dependency)
-    return {**entry, "resources": [resource(r, root) for r in dict.fromkeys(selected)]}
+    order = dependency_order([task_id], entries, "TASK_DEPENDENCY_MISSING", "TASK_DEPENDENCY_CYCLE")
+    registry = index(root, "resource-registry.json", "resources")
+    resources = dependency_order(selected, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
+    return {**entry, "dependency_order": order[:-1],
+            "resources": [_read_resource(r, root, registry) for r in resources]}

@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from n2d_core import ConfigError
-from n2d_resources import condition, extract, task
+from n2d_resources import condition, extract, task, dependency_order
 
 
 class ResourceTests(unittest.TestCase):
@@ -32,3 +32,21 @@ class ResourceTests(unittest.TestCase):
         for i in range(1, 6):
             result = task(f"N2D-P0-T{i:02d}")
             self.assertIn(f"N2D-P0-T{i:02d}", result["resources"][0]["content"])
+
+    def test_recursive_dependencies(self):
+        entries = {"a": {"dependencies": ["b", "c"]}, "b": {"dependencies": ["c"]}, "c": {}}
+        self.assertEqual(dependency_order(["a"], entries, "MISSING", "CYCLE"), ["c", "b", "a"])
+        entries["c"]["dependencies"] = ["a"]
+        with self.assertRaises(ConfigError):
+            dependency_order(["a"], entries, "MISSING", "CYCLE")
+        with self.assertRaises(ConfigError):
+            dependency_order(["unknown"], entries, "MISSING", "CYCLE")
+
+    def test_p0_exact_task_section(self):
+        for i in range(1, 6):
+            key = f"N2D-P0-T{i:02d}"
+            result = task(key)
+            content = result["resources"][0]["content"]
+            self.assertIn(key, content)
+            self.assertEqual(content.count("### N2D-P0-T"), 1)
+            self.assertEqual(len(result["dependency_order"]), i - 1)
