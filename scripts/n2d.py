@@ -88,6 +88,13 @@ def main(argv=None):
                 result = context(args.config, args.workline)
             else:
                 change = read_json(args.input)
+                if "scope" in change:
+                    data, _ = load_config(args.config)
+                    scope = change["scope"]
+                    if not isinstance(scope, dict) or scope.get("project") != data["project_id"]:
+                        raise ConfigError("REFERENCE_SCOPE_MISMATCH", str(scope))
+                    if scope.get("workline", args.workline) != args.workline:
+                        raise ConfigError("REFERENCE_SCOPE_MISMATCH", str(scope))
                 result = affected(args.config, args.workline, change["artifact_id"],
                                   change["revision"], change["sha256"], change.get("record_id"))
             envelope["result"] = result
