@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import sys
@@ -21,9 +22,11 @@ def package_input():
         "baseline_refs": {"script": "r1", "segments": "r2"},
         "source_catalog": [
             {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "script-source",
-             "revision": "r1", "record_id": "SCRIPT-1"},
+             "revision": "r1", "record_id": "SCRIPT-1", "access": {"shared": False},
+             "payload": {"script": {"scenes": ["scene-1"]}}},
             {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "p12-segments",
-             "revision": "r2", "record_id": "SEG-1"},
+             "revision": "r2", "record_id": "SEG-1", "access": {"shared": False},
+             "payload": {"segment": {"timeline": [{"start_ms": 0, "end_ms": 6000}]}}},
         ],
         "expected_targets": [
             {"id": "scene-1", "kind": "scene", "status": "planned"},
@@ -31,10 +34,10 @@ def package_input():
         ],
         "ordered_batches": [
             {"id": "batch-01", "target_ids": ["scene-1"],
-             "artifact_refs": [{"baseline_key": "script", "ref": ref1,
+             "artifact_refs": [{"baseline_key": "script", "covers_target_ids": ["scene-1"], "ref": ref1,
                                 "execution_text": "场景一：人物进入茶室。"}]},
             {"id": "batch-02", "target_ids": ["shot-1"],
-             "artifact_refs": [{"baseline_key": "segments", "ref": ref2,
+             "artifact_refs": [{"baseline_key": "segments", "covers_target_ids": ["shot-1"], "ref": ref2,
                                 "execution_text": "【画幅风格】真人写实。\n【时间轴分镜】0–6秒：人物入场。"}]},
         ],
     }
@@ -74,8 +77,52 @@ class PackageCoverageTests(unittest.TestCase):
     def test_cross_workline_reference_requires_explicit_shared_flag(self):
         data = package_input()
         data["ordered_batches"][0]["artifact_refs"][0]["ref"]["scope"]["workline"] = "other"
+        data["source_catalog"][0]["scope"]["workline"] = "other"
         result = validate_package(data)
         self.assertIn("CROSS_WORKLINE_REFERENCE", {d["code"] for d in result["diagnostics"]})
+
+    def test_target_requires_explicit_source_mapping(self):
+        data = package_input()
+        data["ordered_batches"][1]["artifact_refs"][0].pop("covers_target_ids")
+        result = validate_package(data)
+        self.assertIn("MISSING_TARGET_SOURCE_MAPPING", {d["code"] for d in result["diagnostics"]})
+        self.assertEqual(result["coverage"]["unmapped"], 1)
+
+    def test_not_applicable_target_is_not_a_missing_delivery_target(self):
+        data = package_input()
+        data["expected_targets"].append({"id": "optional-media", "status": "not_applicable"})
+        result = validate_package(data)
+        self.assertNotIn("MISSING_TARGET_COVERAGE", {d["code"] for d in result["diagnostics"]})
+        self.assertEqual(result["coverage"]["not_applicable"], 1)
+
+    def test_selector_must_resolve_inside_indexed_record(self):
+        data = package_input()
+        data["ordered_batches"][0]["artifact_refs"][0]["ref"]["selector"] = "/script/scenes/0"
+        self.assertNotIn("UNRESOLVED_SELECTOR",
+                         {d["code"] for d in validate_package(data)["diagnostics"]})
+        data["ordered_batches"][0]["artifact_refs"][0]["ref"]["selector"] = "/script/missing"
+        self.assertIn("UNRESOLVED_SELECTOR",
+                      {d["code"] for d in validate_package(data)["diagnostics"]})
+
+    def test_cross_workline_requires_indexed_shared_authorization(self):
+        data = package_input()
+        ref = data["ordered_batches"][0]["artifact_refs"][0]["ref"]
+        ref["scope"]["workline"] = "other"
+        data["ordered_batches"][0]["artifact_refs"][0]["shared"] = True
+        data["source_catalog"][0]["scope"]["workline"] = "other"
+        self.assertIn("CROSS_WORKLINE_REFERENCE",
+                      {d["code"] for d in validate_package(data)["diagnostics"]})
+        data["source_catalog"][0]["access"]["shared"] = True
+        self.assertNotIn("CROSS_WORKLINE_REFERENCE",
+                         {d["code"] for d in validate_package(data)["diagnostics"]})
+
+    def test_artifact_level_ambiguous_reference_requires_record_id(self):
+        data = package_input()
+        ref = data["ordered_batches"][0]["artifact_refs"][0]["ref"]
+        ref.pop("record_id")
+        data["source_catalog"].append(dict(data["source_catalog"][0], record_id="SCRIPT-2"))
+        self.assertIn("AMBIGUOUS_REFERENCE",
+                      {d["code"] for d in validate_package(data)["diagnostics"]})
 
     def test_plan_only_reference_does_not_require_real_media(self):
         data = package_input()
@@ -113,6 +160,60 @@ class PackageCoverageTests(unittest.TestCase):
             input=raw, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(result.stdout.startswith("## batch-01"))
+
+    def test_cli_resolves_script_and_asset_refs_from_project_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base / "project"
+            root.mkdir()
+            (root / "script.md").write_text("第一场：甲进入茶室。", encoding="utf-8")
+            (root / "assets.md").write_text(
+                '<!-- N2D-RECORD: A1 -->\n'
+                '```json\n'
+                '{"id":"A1","kind":"asset","uses":[]}\n'
+                '```\n', encoding="utf-8")
+            (root / "state.json").write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "part": "production",
+                "current_phase": "P10", "status": "pending", "open_questions": [],
+                "artifacts": [{"artifact_id": "P10-ASSETS", "kind": "asset_inventory",
+                               "path": "assets.md", "revision": "r1", "workline": "line-a"}]
+            }), encoding="utf-8")
+            config = base / "config.json"
+            config.write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "title": "Demo", "root": "project",
+                "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "script-v1"}}
+            }), encoding="utf-8")
+            data = {
+                "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
+                "expected_targets": [{"id": "scene-1"}, {"id": "asset-1"}],
+                "ordered_batches": [
+                    {"id": "batch-1", "target_ids": ["scene-1"], "artifact_refs": [{
+                        "covers_target_ids": ["scene-1"],
+                        "ref": {"scope": {"project": "demo"}, "artifact_id": "script-input",
+                                "revision": "script-v1", "record_id": "SCRIPT", "selector": "/text",
+                                "sha256": hashlib.sha256((root / "script.md").read_bytes()).hexdigest()},
+                        "execution_text": "第一场：甲进入茶室。"}]},
+                    {"id": "batch-2", "target_ids": ["asset-1"], "artifact_refs": [{
+                        "covers_target_ids": ["asset-1"],
+                        "ref": {"scope": {"project": "demo", "workline": "line-a"},
+                                "artifact_id": "P10-ASSETS", "revision": "r1",
+                                "record_id": "A1", "selector": "/id",
+                                "sha256": hashlib.sha256((root / "assets.md").read_bytes()).hexdigest()},
+                        "execution_text": "茶室资产引用。"}]}
+                ]
+            }
+            source = base / "package.json"
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package",
+                 "--input", str(source), "--config", str(config), "--workline", "line-a"],
+                capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            envelope = json.loads(result.stdout)
+            self.assertEqual(envelope["status"], "OK")
+            self.assertEqual(len(envelope["input_versions"]["resolved"]), 2)
+            self.assertEqual(envelope["coverage"]["covered"], 2)
 
     def test_failed_compile_preserves_existing_output(self):
         data = package_input()

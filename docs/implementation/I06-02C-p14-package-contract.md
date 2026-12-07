@@ -30,3 +30,13 @@
 每批按ordered_batches顺序生成独立标题与可复制正文；正文不包含artifact_id、record_id等管理映射。未提供执行正文的批次显示明确未汇编提示，不以“同上”代替。package是派生视图，不是可编辑事实源；修订须回到P10/P11/P12/P13对应源稿。不得从文本相同推断原对白或事件相同。不得自动更新旧依赖、撤销历史验收、推进阶段或标记accepted。
 
 本批不执行完整artifact-manifest迁移、不实现通用affected传播、不读取/生成真实媒体。实际项目接线及跨阶段CLI集成回归由I06后续批次验收。
+
+
+## I06-02D补充：项目索引引用解析
+使用 `--config` 与 `--workline` 时，CLI将读取production状态中已登记的P10资产、P11故事板、P12生成段/参考计划、P13声音记录，并把只读索引结果交给package验证器；同时登记项目配置明确指定的实际剧本输入（artifact_id缺省时使用`script-input`，record_id缺省时使用`SCRIPT`）。不创建新台账。
+Ref按project/workline/artifact_id/revision及可选record_id精确解析；索引记录提供sha256时，引用必须携带同一sha256才能冻结内容，缺少摘要报告UNPINNED_REFERENCE并降为PARTIAL，摘要不一致报告STALE_REFERENCE；若未提供record_id且匹配多条记录，报AMBIGUOUS_REFERENCE。selector采用记录payload内JSON Pointer（如`/id`、`/ordered_spans/0`）；不存在即报UNRESOLVED_SELECTOR。跨工作线引用必须同时满足调用项`shared=true`及索引记录`access.shared=true`。可选sha256不匹配报STALE_REFERENCE。CLI封套记录本次解析到的来源revision与sha256。
+注意：当前索引器只解析已经使用N2D-RECORD锚点登记的结构化记录；未索引的P10–P13内容仍报告项目索引诊断，不推断不存在。执行正文仍须由已确认来源及相应专业编译结果提供，package不把任意JSON payload自动改写成专业提示词。
+
+
+## I06-02D补充：交付目标—来源映射
+每条batch的artifact_ref必须显式提供`covers_target_ids`，且只能指向本批次`target_ids`中的适用目标。目标列入批次但没有任何来源引用映射时报告TARGET_WITHOUT_SOURCE_MAPPING，不计入covered；目标未列入批次报告MISSING_TARGET_COVERAGE。状态为`not_applicable`的目标不要求批次覆盖，也不能被来源映射为实际交付目标，单独计入`not_applicable`。该映射只表达来源覆盖关系，不自动判断专业语义完整性。

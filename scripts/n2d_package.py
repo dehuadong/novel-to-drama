@@ -14,6 +14,22 @@ def _diagnostic(code, location, detail="", severity="error"):
     return {"code": code, "location": location, "detail": detail, "severity": severity}
 
 
+def _selector_exists(payload, selector):
+    """Resolve a conservative JSON-pointer selector within a record payload."""
+    if not isinstance(selector, str) or not selector.startswith("/") or selector == "/":
+        return False
+    current = payload
+    for raw in selector[1:].split("/"):
+        token = raw.replace("~1", "/").replace("~0", "~")
+        if isinstance(current, dict) and token in current:
+            current = current[token]
+        elif isinstance(current, list) and token.isdigit() and int(token) < len(current):
+            current = current[int(token)]
+        else:
+            return False
+    return True
+
+
 def validate_package(data):
     diagnostics = []
     if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data.get("schema_version") != 1:
@@ -30,6 +46,7 @@ def validate_package(data):
                                        "Declare the approved delivery target range explicitly"))
         expected = []
     target_ids = []
+    target_status = {}
     for i, target in enumerate(expected):
         loc = f"expected_targets[{i}]"
         if not isinstance(target, dict) or not isinstance(target.get("id"), str) or not target["id"].strip():
@@ -38,25 +55,26 @@ def validate_package(data):
         if target["id"] in target_ids:
             diagnostics.append(_diagnostic("DUPLICATE_EXPECTED_TARGET", loc, target["id"]))
         target_ids.append(target["id"])
-        if target.get("status", "planned") not in STATUSES:
+        status = target.get("status", "planned")
+        if status not in STATUSES:
             diagnostics.append(_diagnostic("INVALID_TARGET_STATUS", loc))
+        target_status[target["id"]] = status
     catalog = data.get("source_catalog")
     if not isinstance(catalog, list):
         diagnostics.append(_diagnostic("SOURCE_CATALOG_UNAVAILABLE", "source_catalog",
                                        "Provide exact records from the shared project query index"))
         catalog = []
-    catalog_keys = set()
+    catalog_entries = []
     for i, source in enumerate(catalog):
         if not isinstance(source, dict) or not isinstance(source.get("scope"), dict):
             diagnostics.append(_diagnostic("INVALID_SOURCE_CATALOG_ENTRY", f"source_catalog[{i}]"))
             continue
-        catalog_keys.add((source["scope"].get("project"), source["scope"].get("workline"),
-                          source.get("artifact_id"), source.get("revision"), source.get("record_id")))
+        catalog_entries.append(source)
     batches = data.get("ordered_batches")
     if not isinstance(batches, list) or not batches:
         diagnostics.append(_diagnostic("MISSING_BATCHES", "ordered_batches"))
         batches = []
-    batch_ids, seen_targets, refs_seen = set(), [], set()
+    batch_ids, seen_targets, refs_seen, mapped_targets = set(), [], set(), set()
     rendered_batches = []
     for i, batch in enumerate(batches):
         loc = f"ordered_batches[{i}]"
@@ -88,6 +106,18 @@ def validate_package(data):
             if not isinstance(item, dict):
                 diagnostics.append(_diagnostic("INVALID_ARTIFACT_REF", rloc))
                 continue
+            covers = item.get("covers_target_ids")
+            if not isinstance(covers, list) or not covers:
+                diagnostics.append(_diagnostic("MISSING_TARGET_SOURCE_MAPPING", rloc,
+                                               "Each source reference must explicitly map to one or more batch targets"))
+                covers = []
+            for target_id in covers:
+                if target_id not in ids:
+                    diagnostics.append(_diagnostic("SOURCE_MAPPING_OUTSIDE_BATCH", rloc, str(target_id)))
+                elif target_status.get(target_id) == "not_applicable":
+                    diagnostics.append(_diagnostic("NOT_APPLICABLE_TARGET_MAPPED", rloc, target_id))
+                else:
+                    mapped_targets.add(target_id)
             ref = item.get("ref")
             if not isinstance(ref, dict) or not all(ref.get(k) for k in REQUIRED_REF) or not isinstance(ref.get("scope"), dict):
                 diagnostics.append(_diagnostic("INVALID_REFERENCE", rloc))
@@ -95,17 +125,37 @@ def validate_package(data):
             if ref["scope"].get("project") != scope.get("project"):
                 diagnostics.append(_diagnostic("CROSS_PROJECT_REFERENCE", rloc))
             ref_workline = ref["scope"].get("workline")
-            if ref_workline and ref_workline != scope.get("workline") and item.get("shared") is not True:
-                diagnostics.append(_diagnostic("CROSS_WORKLINE_REFERENCE", rloc, str(ref_workline)))
             identity = (ref["scope"].get("project"), ref_workline, ref["artifact_id"],
                         ref.get("record_id"), ref.get("selector"))
-            resolved = any(
-                key[:4] == (ref["scope"].get("project"), ref_workline, ref["artifact_id"], ref["revision"])
-                and (ref.get("record_id") is None or key[4] == ref.get("record_id"))
-                for key in catalog_keys)
-            if not resolved:
+            matches = [source for source in catalog_entries
+                       if source["scope"].get("project") == ref["scope"].get("project")
+                       and source["scope"].get("workline") == ref_workline
+                       and source.get("artifact_id") == ref["artifact_id"]
+                       and source.get("revision") == ref["revision"]
+                       and (ref.get("record_id") is None or source.get("record_id") == ref.get("record_id"))]
+            if not matches:
                 diagnostics.append(_diagnostic("UNRESOLVED_REFERENCE", rloc,
                                                "No source record matches scope, artifact, revision and optional record_id"))
+            elif len(matches) > 1 and ref.get("record_id") is None:
+                diagnostics.append(_diagnostic("AMBIGUOUS_REFERENCE", rloc,
+                                               "Specify record_id or a narrower stable selector"))
+            else:
+                source = matches[0]
+                if ref_workline and ref_workline != scope.get("workline"):
+                    if item.get("shared") is not True or source.get("access", {}).get("shared") is not True:
+                        diagnostics.append(_diagnostic("CROSS_WORKLINE_REFERENCE", rloc,
+                                                       "Cross-workline access is not authorized by the project index"))
+                if source.get("sha256") and not ref.get("sha256"):
+                    diagnostics.append(_diagnostic("UNPINNED_REFERENCE", rloc,
+                                                   "Indexed source has a content digest; pin sha256 to freeze the exact input",
+                                                   "warning"))
+                elif ref.get("sha256") and ref["sha256"] != source.get("sha256"):
+                    diagnostics.append(_diagnostic("STALE_REFERENCE", rloc,
+                                                   "Source content digest differs from the referenced revision"))
+                if ref.get("selector") is not None:
+                    if not _selector_exists(source.get("payload"), ref["selector"]):
+                        diagnostics.append(_diagnostic("UNRESOLVED_SELECTOR", rloc,
+                                                       f"Selector not found in indexed record: {ref['selector']}"))
             if identity in refs_seen:
                 diagnostics.append(_diagnostic("DUPLICATE_ARTIFACT_REFERENCE", rloc))
             refs_seen.add(identity)
@@ -125,17 +175,22 @@ def validate_package(data):
             else:
                 texts.append(content.strip())
         rendered_batches.append({"id": batch_id, "target_ids": ids, "texts": texts})
-    missing = [key for key in target_ids if key not in seen_targets]
+    applicable_targets = [key for key in target_ids if target_status.get(key) != "not_applicable"]
+    missing = [key for key in applicable_targets if key not in seen_targets]
     for key in missing:
         diagnostics.append(_diagnostic("MISSING_TARGET_COVERAGE", "expected_targets", key))
-    covered = [key for key in target_ids if key in seen_targets]
+    unmapped = [key for key in applicable_targets if key in seen_targets and key not in mapped_targets]
+    for key in unmapped:
+        diagnostics.append(_diagnostic("TARGET_WITHOUT_SOURCE_MAPPING", "expected_targets", key))
+    covered = [key for key in applicable_targets if key in seen_targets and key in mapped_targets]
+    not_applicable = [key for key in target_ids if target_status.get(key) == "not_applicable"]
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
     return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK",
             "diagnostics": diagnostics,
             "coverage": {"targets": len(target_ids), "covered": len(covered),
-                         "missing": len(missing), "batches": len(rendered_batches),
-                         "references": len(refs_seen)},
+                         "missing": len(missing), "unmapped": len(unmapped), "not_applicable": len(not_applicable),
+                         "batches": len(rendered_batches), "references": len(refs_seen)},
             "rendered_batches": rendered_batches}
 
 

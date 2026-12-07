@@ -176,14 +176,40 @@ def main(argv=None):
                 if not args.config or not args.workline:
                     raise ConfigError("MISSING_FIELD", "package project resolution requires both --config and --workline")
                 from n2d_project import records
-                project_data, _, indexed, project_diagnostics = records(args.config, args.workline)
+                from n2d_core import script_path
+                project_data, project_root, indexed, project_diagnostics = records(args.config, args.workline)
                 if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
                     raise ConfigError("PACKAGE_SCOPE_MISMATCH", "package scope must match --config and --workline")
                 data["source_catalog"] = [{
                     "scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
-                    "revision": row["version"]["revision"], "record_id": row["id"]
+                    "revision": row["version"]["revision"], "sha256": row["version"]["sha256"],
+                    "record_id": row["id"], "access": row["access"], "payload": row["payload"]
                 } for row in indexed]
+                script_ref = project_data.get("inputs", {}).get("script_ref")
+                if script_ref:
+                    script_file = script_path(project_root, project_data)
+                    script_bytes = script_file.read_bytes()
+                    data["source_catalog"].append({
+                        "scope": {"project": project_data["project_id"]},
+                        "artifact_id": script_ref.get("artifact_id", "script-input"),
+                        "revision": script_ref["revision"], "sha256": hashlib.sha256(script_bytes).hexdigest(),
+                        "record_id": script_ref.get("record_id", "SCRIPT"),
+                        "access": {"shared": True}, "payload": {"text": script_bytes.decode("utf-8")}
+                    })
                 data["project_index_diagnostics"] = project_diagnostics
+                data["resolved_source_versions"] = [{
+                    "scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                    "record_id": row["id"], "revision": row["version"]["revision"],
+                    "sha256": row["version"]["sha256"]
+                } for row in indexed]
+                if script_ref:
+                    data["resolved_source_versions"].append({
+                        "scope": {"project": project_data["project_id"]},
+                        "artifact_id": script_ref.get("artifact_id", "script-input"),
+                        "record_id": script_ref.get("record_id", "SCRIPT"),
+                        "revision": script_ref["revision"],
+                        "sha256": hashlib.sha256(script_bytes).hexdigest()
+                    })
             if args.compile_kind == "video":
                 if "segment" not in data:
                     raise ConfigError("MISSING_SEGMENT", "P12 compile requires a generation segment")
@@ -200,7 +226,7 @@ def main(argv=None):
                 from n2d_package import validate_package
                 validation = validate_package(data)
                 if validation["status"] == "ERROR":
-                    raise ConfigError("PACKAGE_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
+                    raise ConfigError("PACKAGE_STRUCTURE_INVALID", ", ".join(d["code"] + "@" + d.get("location", "") for d in validation["diagnostics"] if d["severity"] == "error"))
             if args.compile_kind == "package":
                 from n2d_package import compile_package
                 result = compile_package(data)
@@ -214,7 +240,8 @@ def main(argv=None):
             if validation["status"] == "PARTIAL":
                 envelope["status"], code = "PARTIAL", 2
             envelope["scope"] = data.get("scope", {})
-            envelope["input_versions"] = data.get("source_versions", {})
+            envelope["input_versions"] = {"declared": data.get("source_versions", {}),
+                                          "resolved": data.get("resolved_source_versions", [])}
             envelope["coverage"] = (result.get("coverage", {
                 "sections": len(result.get("section_order", [])),
                 "references": len(result.get("used_tokens", []))})
