@@ -57,7 +57,7 @@ def records(config, workline):
             raise ConfigError("INVALID_SHARED_SCOPE", str(artifact.get("artifact_id")))
         if artifact.get("workline") != workline and workline not in shared:
             continue
-        if artifact.get("kind") not in ("asset_inventory", "asset_supplement", "storyboard", "generation_segments", "reference_plan"):
+        if artifact.get("kind") not in ("asset_inventory", "asset_supplement", "storyboard", "generation_segments", "reference_plan", "audio_editing_plan"):
             continue
         path = inside(root, artifact["path"])
         raw = path.read_bytes()
@@ -84,7 +84,7 @@ def records(config, workline):
             diagnostics.append({"code": "UNINDEXED_SOURCE", "path": artifact["path"]})
         for match in matches:
             payload = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
-            if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in ("asset", "variant", "image_target", "storyboard", "generation_segment", "reference_plan"):
+            if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in ("asset", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link"):
                 raise ConfigError("INVALID_RECORD", match[1])
             key = (artifact["workline"], payload["id"])
             if key in seen:
@@ -96,8 +96,17 @@ def records(config, workline):
                 "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
                                    "line": source.count("\n", 0, match.start()) + 1},
                 "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
+    relation_roles = {"uses", "derived_from", "represents", "covers", "continues"}
     for row in result:
-        for ref in row["payload"].get("uses", []):
+        relations = row["payload"].get("relations", [])
+        if not isinstance(relations, list):
+            raise ConfigError("INVALID_RELATIONS", row["id"])
+        for relation in relations:
+            if not isinstance(relation, dict) or relation.get("role") not in relation_roles or not isinstance(relation.get("to"), dict):
+                raise ConfigError("INVALID_RELATION", row["id"])
+        refs = list(row["payload"].get("uses", []))
+        refs.extend(relation["to"] for relation in relations if relation.get("role") in {"uses", "derived_from"})
+        for ref in refs:
             targets, error = reference_targets(ref, data["project_id"], result)
             if error:
                 diagnostics.append({"code": error, "id": row["id"], "ref": ref})
@@ -114,7 +123,7 @@ def records(config, workline):
 
 def query(config, workline, kind, key=None, at=None):
     data, root, rows, diagnostics = records(config, workline)
-    if kind not in ("asset", "alias", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "required_assets"):
+    if kind not in ("asset", "alias", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link", "required_assets"):
         raise ConfigError("INVALID_QUERY_KIND", kind)
     if kind == "alias":
         if not key:
@@ -165,7 +174,9 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
             key = (row["scope"]["workline"], row["id"])
             if key in keys:
                 continue
-            refs = row["payload"].get("uses", [])
+            refs = list(row["payload"].get("uses", []))
+            refs.extend(relation["to"] for relation in row["payload"].get("relations", [])
+                        if relation.get("role") in {"uses", "derived_from"})
             if any((target["scope"]["workline"], target["id"]) in keys
                    for ref in refs for target in reference_targets(ref, data["project_id"], rows)[0]):
                 keys.add(key)
