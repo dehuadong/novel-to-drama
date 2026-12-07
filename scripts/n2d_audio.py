@@ -128,13 +128,15 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
                     and row.get("kind") == "generation_segment"
                     and row.get("scope", {}).get("project") == scope.get("project")
                     and row.get("scope", {}).get("workline") == scope.get("workline")]
-    linked, has_refs = [], False
+    linked, has_refs, p12_sources = [], False, []
     for segment_row in segment_rows:
         segment = segment_row.get("payload", {})
         refs = segment.get("sound_refs", []) if isinstance(segment, dict) else []
         if not isinstance(refs, list):
             diagnostics.append(_diag("INVALID_P12_SOUND_REFS", segment_row.get("id", "P12")))
             continue
+        if refs and segment_row not in p12_sources:
+            p12_sources.append(segment_row)
         for index, ref in enumerate(refs):
             has_refs = True
             label = f"P12.{segment_row.get('id')}.sound_refs[{index}]"
@@ -188,6 +190,6 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
     warnings = [item for item in diagnostics if item.get("severity") == "warning"]
     return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK",
             "diagnostics": diagnostics,
-            "records": selected,
+            "records": selected, "p12_sources": p12_sources,
             "coverage": {"records": len(selected), "p12_segments": len(segment_rows),
                          "linked_records": len(linked)}}
