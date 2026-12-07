@@ -183,19 +183,26 @@ def main(argv=None):
                 if not args.config or not args.workline:
                     raise ConfigError("MISSING_FIELD", "package project resolution requires both --config and --workline")
                 from n2d_project import records
-                from n2d_core import script_path
+                from n2d_core import load_config, select_part, inside, script_path
+                config_snapshot, config_root = load_config(args.config)
+                production_part = select_part(config_snapshot, "production")
+                state_path = inside(config_root, production_part["state_path"])
+                source_guards = [
+                    {"path": str(Path(args.config).resolve()),
+                     "sha256": hashlib.sha256(Path(args.config).read_bytes()).hexdigest()},
+                    {"path": str(state_path), "sha256": hashlib.sha256(state_path.read_bytes()).hexdigest()}
+                ]
                 project_data, project_root, indexed, project_diagnostics = records(args.config, args.workline)
-                from n2d_core import select_part, inside
-                production_part = select_part(project_data, "production")
-                guard_paths = {inside(project_root, production_part["state_path"]),
-                               Path(args.config).resolve()}
-                guard_paths.update(inside(project_root, row["source_locator"]["path"]) for row in indexed)
+                for row in indexed:
+                    source_guards.append({
+                        "path": str(inside(project_root, row["source_locator"]["path"])),
+                        "sha256": row["version"]["sha256"]
+                    })
                 script_ref_for_guard = project_data.get("inputs", {}).get("script_ref")
                 if script_ref_for_guard:
-                    from n2d_core import script_path
-                    guard_paths.add(script_path(project_root, project_data))
-                source_guards = [{"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
-                                 for path in sorted(guard_paths, key=str)]
+                    script_file = script_path(project_root, project_data)
+                    script_digest = hashlib.sha256(script_file.read_bytes()).hexdigest()
+                    source_guards.append({"path": str(script_file), "sha256": script_digest})
                 if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
                     raise ConfigError("PACKAGE_SCOPE_MISMATCH", "package scope must match --config and --workline")
                 data["source_catalog"] = [{
