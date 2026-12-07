@@ -3,6 +3,8 @@
 This module validates text/design contracts only. It never calls a media model.
 """
 import re
+import os
+import tempfile
 from n2d_core import ConfigError
 
 SECTIONS = (
@@ -238,3 +240,26 @@ def validate_evidence(record):
     if record["evidence_kind"] not in {"official_model", "official_platform", "creative_guidance", "unverified"}:
         raise ConfigError("INVALID_EVIDENCE_KIND", record["evidence_kind"])
     return {"status": "OK", "evidence": dict(record)}
+
+
+def write_text_atomic(path, text):
+    """Write a compiled prompt artifact atomically within an existing parent directory."""
+    from pathlib import Path
+    target = Path(path)
+    if not target.parent.is_dir():
+        raise ConfigError("OUTPUT_PARENT_MISSING", str(target.parent))
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent,
+                                         prefix="." + target.name + ".", suffix=".tmp",
+                                         delete=False) as stream:
+            temporary = Path(stream.name)
+            stream.write(text)
+            stream.flush()
+            os.fsync(stream.fileno())
+        os.replace(temporary, target)
+        temporary = None
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+    return str(target)
