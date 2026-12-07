@@ -1,0 +1,133 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from n2d_package import compile_package, validate_package
+
+
+def package_input():
+    ref1 = {"scope": {"project": "demo", "workline": "line-a"},
+            "artifact_id": "script-source", "revision": "r1", "record_id": "SCRIPT-1"}
+    ref2 = {"scope": {"project": "demo", "workline": "line-a"},
+            "artifact_id": "p12-segments", "revision": "r2", "record_id": "SEG-1"}
+    return {
+        "schema_version": 1,
+        "scope": {"project": "demo", "workline": "line-a"},
+        "baseline_refs": {"script": "r1", "segments": "r2"},
+        "source_catalog": [
+            {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "script-source",
+             "revision": "r1", "record_id": "SCRIPT-1"},
+            {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "p12-segments",
+             "revision": "r2", "record_id": "SEG-1"},
+        ],
+        "expected_targets": [
+            {"id": "scene-1", "kind": "scene", "status": "planned"},
+            {"id": "shot-1", "kind": "shot", "status": "planned"},
+        ],
+        "ordered_batches": [
+            {"id": "batch-01", "target_ids": ["scene-1"],
+             "artifact_refs": [{"baseline_key": "script", "ref": ref1,
+                                "execution_text": "场景一：人物进入茶室。"}]},
+            {"id": "batch-02", "target_ids": ["shot-1"],
+             "artifact_refs": [{"baseline_key": "segments", "ref": ref2,
+                                "execution_text": "【画幅风格】真人写实。\n【时间轴分镜】0–6秒：人物入场。"}]},
+        ],
+    }
+
+
+class PackageCoverageTests(unittest.TestCase):
+    def test_valid_multi_batch_package_and_order(self):
+        data = package_input()
+        result = compile_package(data)
+        self.assertIn("## batch-01", result["prompt"])
+        self.assertLess(result["prompt"].index("batch-01"), result["prompt"].index("batch-02"))
+        self.assertEqual(result["coverage"]["targets"], 2)
+        self.assertEqual(result["coverage"]["covered"], 2)
+        self.assertEqual(result["semantic_status"], "NEEDS_REVIEW")
+        self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
+        self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+
+    def test_missing_target_is_partial_not_silently_covered(self):
+        data = package_input()
+        data["ordered_batches"].pop()
+        result = validate_package(data)
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("MISSING_TARGET_COVERAGE", {d["code"] for d in result["diagnostics"]})
+
+    def test_duplicate_target_mapping_is_rejected(self):
+        data = package_input()
+        data["ordered_batches"][1]["target_ids"].append("scene-1")
+        result = validate_package(data)
+        self.assertIn("DUPLICATE_TARGET_COVERAGE", {d["code"] for d in result["diagnostics"]})
+
+    def test_stale_baseline_is_reported(self):
+        data = package_input()
+        data["ordered_batches"][0]["artifact_refs"][0]["ref"]["revision"] = "r0"
+        result = validate_package(data)
+        self.assertIn("STALE_REFERENCE", {d["code"] for d in result["diagnostics"]})
+
+    def test_cross_workline_reference_requires_explicit_shared_flag(self):
+        data = package_input()
+        data["ordered_batches"][0]["artifact_refs"][0]["ref"]["scope"]["workline"] = "other"
+        result = validate_package(data)
+        self.assertIn("CROSS_WORKLINE_REFERENCE", {d["code"] for d in result["diagnostics"]})
+
+    def test_plan_only_reference_does_not_require_real_media(self):
+        data = package_input()
+        data["ordered_batches"][0]["artifact_refs"][0].pop("execution_text")
+        result = validate_package(data)
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertEqual(result["coverage"]["covered"], 2)
+        self.assertIn("EXECUTION_TEXT_UNAVAILABLE", {d["code"] for d in result["diagnostics"]})
+
+    def test_empty_expected_targets_are_rejected(self):
+        data = package_input()
+        data["expected_targets"] = []
+        self.assertEqual(validate_package(data)["status"], "ERROR")
+
+    def test_duplicate_json_keys_rejected_by_cli(self):
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package", "--input", "-"],
+            input='{"schema_version":1,"schema_version":1}', capture_output=True,
+            text=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout)["diagnostics"][0]["code"], "DUPLICATE_JSON_KEY")
+
+    def test_cli_json_envelope_and_text_output(self):
+        raw = json.dumps(package_input(), ensure_ascii=False)
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package", "--input", "-"],
+            input=raw, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        envelope = json.loads(result.stdout)
+        self.assertEqual(envelope["operation"], "compile.package")
+        self.assertEqual(envelope["result"]["semantic_status"], "NEEDS_REVIEW")
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package",
+             "--input", "-", "--format", "text"],
+            input=raw, capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(result.stdout.startswith("## batch-01"))
+
+    def test_failed_compile_preserves_existing_output(self):
+        data = package_input()
+        data["ordered_batches"].pop()
+        with tempfile.TemporaryDirectory() as tmp:
+            source, output = Path(tmp) / "in.json", Path(tmp) / "out.txt"
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            output.write_text("previous valid package", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package",
+                 "--input", str(source), "--output", str(output), "--format", "text"],
+                capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(output.read_text(encoding="utf-8"), "previous valid package")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -54,11 +54,14 @@ def main(argv=None):
     project.add_argument("--input")
     compile_command = sub.add_parser("compile")
     compile_sub = compile_command.add_subparsers(dest="compile_kind", required=True)
-    for compile_kind in ("video", "audio"):
+    for compile_kind in ("video", "audio", "package"):
         command = compile_sub.add_parser(compile_kind)
         command.add_argument("--input", required=True)
         command.add_argument("--output")
         command.add_argument("--format", choices=["json", "text"], default="json")
+        if compile_kind == "package":
+            command.add_argument("--config")
+            command.add_argument("--workline")
     video_check = sub.add_parser("video-check")
     video_check.add_argument("--input", required=True)
     video_check.add_argument("--config", "--project", dest="config")
@@ -169,6 +172,18 @@ def main(argv=None):
                 raise ConfigError("INVALID_JSON", str(exc)) from exc
             if not isinstance(data, dict):
                 raise ConfigError("INVALID_JSON", "Expected an object")
+            if args.compile_kind == "package" and (getattr(args, "config", None) or getattr(args, "workline", None)):
+                if not args.config or not args.workline:
+                    raise ConfigError("MISSING_FIELD", "package project resolution requires both --config and --workline")
+                from n2d_project import records
+                project_data, _, indexed, project_diagnostics = records(args.config, args.workline)
+                if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
+                    raise ConfigError("PACKAGE_SCOPE_MISMATCH", "package scope must match --config and --workline")
+                data["source_catalog"] = [{
+                    "scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                    "revision": row["version"]["revision"], "record_id": row["id"]
+                } for row in indexed]
+                data["project_index_diagnostics"] = project_diagnostics
             if args.compile_kind == "video":
                 if "segment" not in data:
                     raise ConfigError("MISSING_SEGMENT", "P12 compile requires a generation segment")
@@ -176,12 +191,24 @@ def main(argv=None):
                 validation = validate_segment(data)
                 if validation["status"] == "ERROR":
                     raise ConfigError("VIDEO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
-            else:
+            elif args.compile_kind == "audio":
                 from n2d_audio import validate_audio
                 validation = validate_audio(data)
                 if validation["status"] == "ERROR":
                     raise ConfigError("AUDIO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
-            result = compile_prompt(args.compile_kind, data)
+            else:
+                from n2d_package import validate_package
+                validation = validate_package(data)
+                if validation["status"] == "ERROR":
+                    raise ConfigError("PACKAGE_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
+            if args.compile_kind == "package":
+                from n2d_package import compile_package
+                result = compile_package(data)
+                validation["diagnostics"].extend(data.get("project_index_diagnostics", []))
+                if data.get("project_index_diagnostics"):
+                    validation["status"] = "PARTIAL"
+            else:
+                result = compile_prompt(args.compile_kind, data)
             envelope["result"] = result
             envelope["diagnostics"] = validation["diagnostics"]
             if validation["status"] == "PARTIAL":
@@ -192,6 +219,8 @@ def main(argv=None):
                 "sections": len(result.get("section_order", [])),
                 "references": len(result.get("used_tokens", []))})
                 if args.compile_kind == "video" else result["coverage"])
+            if validation["status"] == "PARTIAL":
+                envelope["status"], code = "PARTIAL", 2
             if envelope["status"] != "PARTIAL":
                 envelope["status"] = "OK"
             if args.format == "text":
