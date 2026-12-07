@@ -298,6 +298,8 @@ def render_section(value, name, segment=None, diagnostics=None):
         text = node.get("text")
         if not isinstance(text, str) or not text.strip():
             raise ConfigError("INVALID_SECTION_NODE_TEXT", name)
+        if node.get("unresolved_slots"):
+            raise ConfigError("UNRESOLVED_TEMPLATE_SLOT", name)
         refs = node.get("source_refs", [])
         if not isinstance(refs, list) or any(not isinstance(ref, dict) or ref not in allowed_refs for ref in refs):
             raise ConfigError("UNRESOLVED_SECTION_SOURCE", name)
@@ -305,9 +307,12 @@ def render_section(value, name, segment=None, diagnostics=None):
         if interval is not None or (name == "时间轴分镜" and "key" in value):
             issues = []
             bounds = _interval(interval, "segment", name, issues)
-            if name != "时间轴分镜" or issues or bounds is None or not any(
-                span["local_interval"]["start_ms"] <= bounds[0] and bounds[1] <= span["local_interval"]["end_ms"]
-                for span in spans):
+            cursor = bounds[0] if bounds else 0
+            for span in spans:
+                local = span["local_interval"]
+                if local["start_ms"] <= cursor < local["end_ms"]:
+                    cursor = local["end_ms"]
+            if name != "时间轴分镜" or issues or bounds is None or cursor < bounds[1]:
                 raise ConfigError("INVALID_SECTION_INTERVAL", name)
         if status == "exclude" and (TOKEN.search(text) or refs and any(
                 ref == item.get("ref") and item.get("status", "planned") == "planned"
@@ -345,7 +350,7 @@ def compile_video(payload):
         value = render_section(sections[name], name, payload.get("segment"), node_diagnostics)
         if not isinstance(value, str) or not value.strip():
             raise ConfigError("EMPTY_SECTION", name)
-        if UNRESOLVED.search(value):
+        if isinstance(sections[name], str) and UNRESOLVED.search(value):
             raise ConfigError("UNRESOLVED_TEMPLATE_SLOT", name)
         chunks.append(f"【{name}】\n{value.strip()}")
     prompt = "\n\n".join(chunks)
@@ -382,6 +387,7 @@ def validate_video(payload):
     if "sections" in payload and segment_result["status"] != "ERROR":
         try:
             compiled = compile_video(payload)
+            diagnostics.extend(compiled.get("node_diagnostics", []))
             result["compiled"] = {"sha256": compiled["sha256"], "section_order": compiled["section_order"],
                                   "semantic_status": compiled["semantic_status"]}
         except ConfigError as exc:
