@@ -4,7 +4,7 @@
 
 ## 命令
 
-`python scripts/n2d.py compile package --input FILE [--output PATH] [--format json|text]`
+`python scripts/n2d.py compile package --input FILE [--config FILE --workline LINE] [--output PATH] [--format json|text]`
 
 - 默认只读；仅显式 `--output` 写入。
 - `FILE=-` 从stdin读取。
@@ -16,7 +16,7 @@
 
 - `scope`: 显式 `project`、`workline`。
 - `baseline_refs`: 可选的基线键到冻结revision映射。
-- `source_catalog`: 从共享项目查询索引取得的来源目录，每项含 `scope`、`artifact_id`、`revision`、可选 `record_id`。它是解析目录，不复制专业正文。
+- `source_catalog`: 从共享项目查询索引取得的来源目录，每项含 `scope`、`artifact_id`、`revision`、可选 `record_id`。它是解析目录，不复制专业正文。提供 `--config` 与 `--workline` 时由CLI实时读取项目索引并覆盖输入中的目录；两参数必须同时提供，且输入scope必须匹配。
 - `expected_targets`: 用户/项目已批准的实际交付目标范围；每项至少含唯一 `id`，可选 `kind`、`status`。状态支持planned/reviewed/accepted/not_applicable；计划素材合法，不构成媒体门禁。
 - `ordered_batches`: 按交付顺序排列的批次。每批含唯一 `id`、`target_ids`及可选 `artifact_refs`。
 - `artifact_refs`: 每项含 `ref`（scope/artifact_id/revision及可选record_id/selector）、可选 `baseline_key`、可选 `shared=true`及派生的 `execution_text`。引用须在source_catalog中按项目/工作线/产物/revision/record_id解析；跨工作线引用须显式shared。revision与baseline不一致报告STALE_REFERENCE。
