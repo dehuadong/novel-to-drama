@@ -172,7 +172,7 @@ def build_refs(row):
     return refs
 
 
-def build_graph(rows, project, diagnostics):
+def build_graph(rows, project, diagnostics, edge_selectors=None):
     """Only explicit build dependencies participate in cycle detection."""
     def key(row):
         return row["scope"]["workline"], row["id"]
@@ -198,6 +198,8 @@ def build_graph(rows, project, diagnostics):
                     diagnostics.append({"code": "CROSS_WORKLINE_REFERENCE", "id": row["id"], "ref": ref})
                     continue
                 graph[key(row)].add(key(target))
+                if edge_selectors is not None:
+                    edge_selectors.setdefault((key(row), key(target)), []).append(ref.get("selector"))
     # Kahn elimination: remaining nodes include cycles and their consumers.
     remaining = {k: set(v) for k, v in graph.items()}
     ready = [k for k, v in remaining.items() if not v]
@@ -214,8 +216,27 @@ def build_graph(rows, project, diagnostics):
     return graph
 
 
+def selector_overlap(change, selectors):
+    """Only explicit field paths can prove disjointness; unknown forms stay conservative."""
+    def field(value):
+        if not isinstance(value, dict) or value.get("kind") != "field":
+            return None
+        path = value.get("path")
+        if not isinstance(path, list) or not path or any(not isinstance(p, str) or not p for p in path):
+            return None
+        return tuple(path)
+    changed = field(change)
+    if changed is None or not selectors:
+        return True
+    for selector in selectors:
+        used = field(selector)
+        if used is None or changed[:len(used)] == used or used[:len(changed)] == changed:
+            return True
+    return False
+
+
 def affected(config, workline, artifact_id, revision, sha256, record_id=None, source_workline=None,
-             package=None):
+             package=None, selector=None):
     data, root, rows, diagnostics = records(config, workline)
     candidates = [r for r in rows if r["source_locator"]["artifact_id"] == artifact_id
                   and (source_workline is None or r["scope"]["workline"] == source_workline)]
@@ -225,7 +246,11 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
     changed = [r for r in candidates if r["version"] != {"revision": revision, "sha256": sha256}]
     if not candidates:
         diagnostics.append({"code": "NO_INDEXED_MATCH"})
-    graph = build_graph(rows, data["project_id"], diagnostics)
+    edge_selectors = {}
+    graph = build_graph(rows, data["project_id"], diagnostics, edge_selectors)
+    direct_keys = {(r["scope"]["workline"], r["id"]) for r in changed}
+    if selector is not None:
+        diagnostics.append({"code": "SELECTOR_SCOPE_DECLARED", "detail": "Caller-declared field change; not a verified source diff"})
     # Follow only explicit scoped dependencies, never infer semantic impact.
     keys = {(r["scope"]["workline"], r["id"]) for r in changed}
     pending = True
@@ -235,7 +260,8 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
             key = (row["scope"]["workline"], row["id"])
             if key in keys:
                 continue
-            if graph[key] & keys:
+            if any(target not in direct_keys or selector_overlap(selector, edge_selectors.get((key, target), []))
+                   for target in graph[key] & keys):
                 keys.add(key)
                 changed.append(row)
                 pending = True
