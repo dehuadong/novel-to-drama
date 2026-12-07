@@ -321,6 +321,31 @@ def main(argv=None):
                     raise ConfigError("PACKAGE_SOURCE_INDEX_INVALID", ", ".join(
                         d["code"] + "@" + d.get("location", "") for d in validation["diagnostics"]
                         if d["severity"] == "error"))
+                # The project index is a lookup catalogue; the package envelope records
+                # only versions actually referenced by delivery batches.
+                used_versions, seen_versions = [], set()
+                catalog = data.get("source_catalog", [])
+                for batch in data.get("ordered_batches", []):
+                    for item in batch.get("artifact_refs", []):
+                        ref = item.get("ref", {})
+                        identity = (tuple(sorted(ref.get("scope", {}).items())),
+                                    ref.get("artifact_id"), ref.get("record_id"), ref.get("revision"))
+                        if identity in seen_versions:
+                            continue
+                        seen_versions.add(identity)
+                        matches = [row for row in catalog
+                                   if row.get("scope") == ref.get("scope")
+                                   and row.get("artifact_id") == ref.get("artifact_id")
+                                   and row.get("revision") == ref.get("revision")
+                                   and (ref.get("record_id") is None or row.get("record_id") == ref.get("record_id"))]
+                        if len(matches) == 1:
+                            row = matches[0]
+                            used_versions.append({
+                                "scope": row["scope"], "artifact_id": row["artifact_id"],
+                                "record_id": row.get("record_id"), "revision": row["revision"],
+                                "sha256": row.get("sha256")
+                            })
+                data["resolved_source_versions"] = used_versions
             if args.compile_kind == "package":
                 from n2d_package import compile_package
                 result = compile_package(data)
