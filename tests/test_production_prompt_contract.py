@@ -39,6 +39,28 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn("不要求实际生成图像、视频或音频", skill)
         self.assertIn("不得虚构真实文件", wiring)
 
+    def test_p12_professional_modules_cover_research_complements(self):
+        root = ".agents/skills/shot-prompt-design/references/"
+        model = self.read(root + "seedance-25-text-video-prompts.md")
+        audio = self.read(root + "audio-and-dialogue-sync.md")
+        qc = self.read(root + "prompt-quality-review.md")
+        for term in ("纯音频参考", "白模", "运动参考", "2026-12-06"):
+            self.assertIn(term, model)
+        self.assertIn("三层候选优先关系", audio)
+        for term in ("其他作品名称", "示例人物/道具", "旧模型", "后台管理码", "单场临时状态"):
+            self.assertIn(term, qc)
+
+    def test_p12_skill_entry_routes_all_eight_full_module_anchors(self):
+        skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")
+        for n in range(1, 9):
+            self.assertIn(f"N2D-P12-M{n:02d}", skill)
+        self.assertIn("N2D-P12-ADAPTER-SEEDANCE25", skill)
+        for name in ("model-adapters.md", "generation-segment-planning.md", "reference-asset-mapping.md",
+                     "storyboard-previsualization.md", "video-prompt-template.md",
+                     "segment-continuity-and-editing.md", "audio-and-dialogue-sync.md",
+                     "prompt-quality-review.md", "seedance-25-text-video-prompts.md"):
+            self.assertTrue((ROOT / ".agents/skills/shot-prompt-design/references" / name).is_file())
+
     def test_p12_does_not_force_text_only_or_ban_supported_frame_modes(self):
         skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")
         guide = self.read(".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md")
