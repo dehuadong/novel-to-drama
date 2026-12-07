@@ -41,9 +41,9 @@ def compile_preview(payload):
             raise ConfigError("MISSING_PANEL_PROMPT", panel_id)
         lines.extend(["", f"【预演面板 {panel_id}】",
                       f"用途：{panel['selection_kind']}",
-                      f"来源映射：{', '.join(f'{x['kind']}:{x['id']}' for x in sources)}",
+                      "来源映射：" + ", ".join("{}:{}".format(x["kind"], x["id"]) for x in sources),
                       prompt.strip()])
         refs.append({"panel_id": panel_id, "source_refs": sources})
-    return {"scope": scope, "prompt": "\\n".join(lines), "panels": refs,
+    return {"scope": scope, "prompt": "\n".join(lines), "panels": refs,
             "coverage": {"panels": len(panels), "source_mappings": sum(len(x["source_refs"]) for x in refs)},
             "semantic_status": "NEEDS_REVIEW", "media_readiness": "NOT_APPLICABLE"}
