@@ -16,21 +16,21 @@
 
 | 阶段 | 负责技能 | 专项入口锚点 | 阶段内任务锚点范围 |
 |---|---|---|---|
-| P0 | ancient-text-to-drama | N2D-ENTRY-P0 | N2D-P0-T01—T05 |
+| P0 | ancient-text-to-drama | N2D-ENTRY-P0 | N2D-P0-T01—N2D-P0-T05 |
 | P1 | original-work-research | N2D-ENTRY-P1 | N2D-P1-T01—N2D-P1-T06 |
-| P2 | original-work-research | N2D-ENTRY-P2 | N2D-P2-T01—T04 |
-| P3 | story-mining | N2D-ENTRY-P3 | N2D-P3-T01—T04 |
-| P4 | story-mining | N2D-ENTRY-P4 | N2D-P4-T01—T05 |
+| P2 | original-work-research | N2D-ENTRY-P2 | N2D-P2-T01—N2D-P2-T04 |
+| P3 | story-mining | N2D-ENTRY-P3 | N2D-P3-T01—N2D-P3-T04 |
+| P4 | story-mining | N2D-ENTRY-P4 | N2D-P4-T01—N2D-P4-T05 |
 | P5 | drama-adaptation-development | N2D-ENTRY-P5 | N2D-P5-T00—N2D-P5-T07 |
-| P6 | ancient-text-to-drama | N2D-ENTRY-P6 | N2D-P6-T01—T04 |
-| P7 | ai-screenplay-development | N2D-ENTRY-P7 | N2D-P7-T01—T04 |
-| P8 | ai-screenplay-development | N2D-ENTRY-P8 | N2D-P8-T01—T03 |
-| P9 | ai-screenplay-development | N2D-ENTRY-P9 | N2D-P9-T01—T03 |
-| P10 | visual-asset-prompt-design | N2D-ENTRY-P10 | N2D-P10-T01—T05 |
-| P11 | storyboard-development | N2D-ENTRY-P11 | N2D-P11-T01—T04 |
-| P12 | shot-prompt-design | N2D-ENTRY-P12 | N2D-P12-T01—T04 |
-| P13 | audio-editing-design | N2D-ENTRY-P13 | N2D-P13-T01—T04 |
-| P14 | ai-production-prompt-development | N2D-ENTRY-P14 | N2D-P14-T01—T04 |
+| P6 | ancient-text-to-drama | N2D-ENTRY-P6 | N2D-P6-T01—N2D-P6-T04 |
+| P7 | ai-screenplay-development | N2D-ENTRY-P7 | N2D-P7-T01—N2D-P7-T04 |
+| P8 | ai-screenplay-development | N2D-ENTRY-P8 | N2D-P8-T01—N2D-P8-T03 |
+| P9 | ai-screenplay-development | N2D-ENTRY-P9 | N2D-P9-T01—N2D-P9-T08 |
+| P10 | visual-asset-prompt-design | N2D-ENTRY-P10 | N2D-P10-T01—N2D-P10-T05 |
+| P11 | storyboard-development | N2D-ENTRY-P11 | N2D-P11-T01—N2D-P11-T04 |
+| P12 | shot-prompt-design | N2D-ENTRY-P12 | N2D-P12-T01—N2D-P12-T04 |
+| P13 | audio-editing-design | N2D-ENTRY-P13 | N2D-P13-T01—N2D-P13-T04 |
+| P14 | ai-production-prompt-development | N2D-ENTRY-P14 | N2D-P14-T01—N2D-P14-T04 |
 
 调用规则：总控先依据阶段映射选择技能，再要求该技能从对应入口锚点执行。一次调用只执行指定阶段；同一技能承载多个阶段时，不得自动连做后续阶段。专项入口锚点必须位于该阶段全部必需操作之前；阶段所需的资料盘点、输入检查等前置步骤不得放在入口锚点之前，否则从入口定位执行会漏项。任务锚点必须标记实际执行内容所在的小节，不得只在独立清单中罗列一遍。
 
@@ -74,11 +74,11 @@ P0确认实际配置路径及项目根，公共配置登记已启用部分、实
 输出：按原著篇章组织的正文文件及全本合订文本；确有必要时附简短疑点说明。
 
 任务锚点：
-- T01 盘点并继承已有正文、故事核验、用户裁定和研究成果。
-- T02 确认现有正文基础及已核实内容的继承边界。
-- T03 利用已有成果及可读数字文本整理完整正文，不重复抓取、OCR或无差别查看影像。
-- T04 检查回目、顺序、缺段、重复、截断、乱码及故事连贯性。
-- T05 处理影响理解、人物行动、因果和关键情节的实质疑点，继承既有核验成果。
+- N2D-P1-T01 盘点并继承已有正文、故事核验、用户裁定和研究成果。
+- N2D-P1-T02 确认现有正文基础及已核实内容的继承边界。
+- N2D-P1-T03 利用已有成果及可读数字文本整理完整正文，不重复抓取、OCR或无差别查看影像。
+- N2D-P1-T04 检查回目、顺序、缺段、重复、截断、乱码及故事连贯性。
+- N2D-P1-T05 处理影响理解、人物行动、因果和关键情节的实质疑点，继承既有核验成果。
 - N2D-P1-T06 清理排版、核对分章/分回正文与全本合订文本、完成正文审查和用户验收。
 
 退出条件：正文覆盖完整、故事内容忠实连贯、文字可读且排版统一；重要疑点已解决或明确标注；分章/分回正文与合订文本一致；经实际内容审查和用户验收后冻结。无需来源登记、来源索引、影像页码或版本谱系。P1未验收不得进入P2。
