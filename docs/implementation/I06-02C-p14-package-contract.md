@@ -47,4 +47,4 @@ Ref按project/workline/artifact_id/revision及可选record_id精确解析；索�
 
 
 ## I06-02D-3：P13声音编译的项目索引接线
-`compile audio --input AUDIO_REQUEST.json --config PROJECT.json --workline LINE`从共享项目索引读取P13 `voice_profile`、`utterance`、`sound_event`、`edit_link`记录，作为P13唯一声音事实源；不从请求文件复制或重建专业声音正文。按当前项目/工作线核对scope，并检查P12 `generation_segment.sound_refs`对P13 `audio_editing_plan`记录的显式引用、revision及可选sha256；跨工作线仅接受索引明确授权的共享记录。若P12有声音引用，则只编译被引用的P13记录；无P12声音引用时允许编译当前工作线全部P13声音记录。编译封套记录实际使用的来源版本。此接线只做结构/引用完整性检查，不进行试听、配音、混音或版权法律验收。未提供项目参数时保留原独立音频编译行为。
+`compile audio --input AUDIO_REQUEST.json --config PROJECT.json --workline LINE`从共享项目索引读取P13 `voice_profile`、`utterance`、`sound_event`、`edit_link`记录，作为P13唯一声音事实源；不从请求文件复制或重建专业声音正文。按当前项目/工作线核对scope，并检查P12 `generation_segment.sound_refs`对P13 `audio_editing_plan`记录的显式引用、revision及可选sha256；跨工作线仅接受索引明确授权的共享记录。若P12有声音引用，则只编译被引用的P13记录；无P12声音引用时允许编译当前工作线全部P13声音记录。编译封套记录实际使用的来源版本，包括产生该声音引用的P12生成段记录及被消费的P13声音记录。此接线只做结构/引用完整性检查，不进行试听、配音、混音或版权法律验收。未提供项目参数时保留原独立音频编译行为。
