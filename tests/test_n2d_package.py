@@ -19,6 +19,12 @@ def package_input():
         "schema_version": 1,
         "scope": {"project": "demo", "workline": "line-a"},
         "baseline_refs": {"script": "r1", "segments": "r2"},
+        "source_catalog": [
+            {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "script-source",
+             "revision": "r1", "record_id": "SCRIPT-1"},
+            {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "p12-segments",
+             "revision": "r2", "record_id": "SEG-1"},
+        ],
         "expected_targets": [
             {"id": "scene-1", "kind": "scene", "status": "planned"},
             {"id": "shot-1", "kind": "shot", "status": "planned"},
