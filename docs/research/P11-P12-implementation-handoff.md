@@ -1,7 +1,7 @@
 # P11/P12 研究整合与实施交接
 
 ## 最新实施状态（2026-12-07）
-I02 PR #75 已合并，main 基线为 `e8ed970ae7b1f8639106965d7bd8fc4dc3915dbd`。I03 P11 已进入实际实施：Issue #80、分支 `implementation/i03-p11-storyboard`、PR #81（draft）。当前执行入口是 [I03实施交接](I03-implementation-handoff.md)、[Issue #80](https://github.com/dehuadong/novel-to-drama/issues/80) 与 [PR #81](https://github.com/dehuadong/novel-to-drama/pull/81)。本文件以下旧状态、旧启动语及I01/I02未合并表述均为研究历史，不再覆盖最新实施状态。
+I02 PR #75 已合并，main 基线为 `e8ed970ae7b1f8639106965d7bd8fc4dc3915dbd`。I03 P11 已进入实际实施：Issue #80、分支 `implementation/i03-p11-storyboard`、PR #81（ready for review）。当前执行入口是 [I03实施交接](I03-implementation-handoff.md)、[Issue #80](https://github.com/dehuadong/novel-to-drama/issues/80) 与 [PR #81](https://github.com/dehuadong/novel-to-drama/pull/81)。本文件以下旧状态、旧启动语及I01/I02未合并表述均为研究历史，不再覆盖最新实施状态。
 
 
 ## 最新实施续接（2026-12-06）
