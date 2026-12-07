@@ -179,6 +179,68 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         first["segment"]["reference_plan"][0]["ref"]["revision"] = "asset-r2"
         self.assertEqual(validate_segment_sources(first, rows, diagnostics)["status"], "OK")
 
+    def test_affected_traces_segment_to_delivery_batch(self):
+        import hashlib
+        source = self.root / "assets.md"
+        before = hashlib.sha256(source.read_bytes()).hexdigest()
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        for artifact in state["artifacts"]:
+            if artifact["artifact_id"] == "p10-assets":
+                artifact["revision"] = "asset-r2"
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        package = {"scope": {"project": "demo", "workline": "line-a"},
+                   "ordered_batches": [
+                       {"id": "video", "artifact_refs": [{
+                           "ref": ref("p12-segments", "segment-r1", "SEGMENT-001"),
+                           "covers_target_ids": ["video-target"]}]},
+                       {"id": "independent", "artifact_refs": [{
+                           "ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
+                           "covers_target_ids": ["board-target"]}]}]}
+        change = self.root / "change.json"
+        change.write_text(json.dumps({"artifact_id": "p10-assets", "revision": "asset-r1",
+                                      "sha256": before, "record_id": "CHAR-001",
+                                      "package": package}), encoding="utf-8")
+        snapshots = {p: p.read_bytes() for p in self.root.iterdir() if p.is_file()}
+        proc = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"),
+                               "project", "affected", "--config", str(self.config),
+                               "--workline", "line-a", "--input", str(change)],
+                              capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        result = json.loads(proc.stdout)["result"]
+        self.assertEqual({row["id"] for row in result["records"]}, {"CHAR-001", "SEGMENT-001"})
+        self.assertEqual(result["affected_batches"], [
+            {"id": "video", "target_ids": ["video-target"]}])
+        self.assertEqual(snapshots, {p: p.read_bytes() for p in snapshots})
+
+    def test_affected_package_rejects_invalid_mapping_and_requires_shared_access(self):
+        from n2d_project import affected
+        from n2d_core import ConfigError
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["artifacts"][-1]["shared_with"] = ["line-a"]
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        item = {"ref": ref("other-line-assets", "other-r1", "CHAR-001", "line-b"),
+                "covers_target_ids": ["target"]}
+        batch = {"id": "shared", "artifact_refs": [item]}
+        package = {"scope": {"project": "demo", "workline": "line-a"},
+                   "ordered_batches": [batch]}
+        def run():
+            return affected(self.config, "line-a", "other-line-assets", "old",
+                            "0" * 64, source_workline="line-b", package=package)
+        result = run()
+        self.assertEqual(result["affected_batches"], [])
+        self.assertIn("CROSS_WORKLINE_REFERENCE", {d["code"] for d in result["diagnostics"]})
+        item["shared"] = True
+        self.assertEqual(run()["affected_batches"], [{"id": "shared", "target_ids": ["target"]}])
+        item["covers_target_ids"] = "target"
+        with self.assertRaises(ConfigError):
+            run()
+        item["covers_target_ids"] = ["target"]
+        package["ordered_batches"].append(batch)
+        with self.assertRaises(ConfigError):
+            run()
+
     def test_unknown_p11_shot_is_rejected(self):
         data = json.loads(json.dumps(self.segment))
         data["segment"]["ordered_spans"][0]["shot_ref"] = "SHOT-MISSING"

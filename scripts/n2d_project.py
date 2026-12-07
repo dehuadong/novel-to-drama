@@ -158,7 +158,22 @@ def context(config, workline):
             "records": rows, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows)}}
 
 
-def affected(config, workline, artifact_id, revision, sha256, record_id=None, source_workline=None):
+def build_refs(row):
+    """Read existing explicit references; sound links are not implicit build edges."""
+    payload = row["payload"]
+    refs = list(payload.get("uses", []))
+    if row["kind"] == "generation_segment":
+        segment = payload.get("segment", payload)
+        if isinstance(segment, dict):
+            refs.extend(segment[k] for k in ("entry_state_ref", "exit_state_ref", "reference_plan_ref")
+                        if isinstance(segment.get(k), dict))
+            refs.extend(item["ref"] for item in segment.get("reference_plan", [])
+                        if isinstance(item, dict) and isinstance(item.get("ref"), dict))
+    return refs
+
+
+def affected(config, workline, artifact_id, revision, sha256, record_id=None, source_workline=None,
+             package=None):
     data, root, rows, diagnostics = records(config, workline)
     candidates = [r for r in rows if r["source_locator"]["artifact_id"] == artifact_id
                   and (source_workline is None or r["scope"]["workline"] == source_workline)]
@@ -177,12 +192,52 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
             key = (row["scope"]["workline"], row["id"])
             if key in keys:
                 continue
-            refs = row["payload"].get("uses", [])
+            refs = build_refs(row)
             if any((target["scope"]["workline"], target["id"]) in keys
                    for ref in refs for target in reference_targets(ref, data["project_id"], rows)[0]):
                 keys.add(key)
                 changed.append(row)
                 pending = True
     diagnostics.append({"code": "DEPENDENCY_COVERAGE_UNVERIFIED", "detail": "Explicit dependencies only; no automatic invalidation"})
-    return {"scope": {"project": data["project_id"], "workline": workline},
-            "records": changed, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows), "matched": len(changed)}}
+    result = {"scope": {"project": data["project_id"], "workline": workline},
+              "records": changed, "diagnostics": diagnostics,
+              "coverage": {"indexed_records": len(rows), "matched": len(changed)}}
+    if package is not None:
+        if not isinstance(package, dict) or package.get("scope") != result["scope"]:
+            raise ConfigError("REFERENCE_SCOPE_MISMATCH", "package scope")
+        batches = package.get("ordered_batches")
+        if not isinstance(batches, list):
+            raise ConfigError("INVALID_PACKAGE_BATCHES", "ordered_batches")
+        affected_batches = []
+        seen_batches = set()
+        for batch in batches:
+            if not isinstance(batch, dict) or not isinstance(batch.get("id"), str):
+                raise ConfigError("INVALID_PACKAGE_BATCHES", "batch identity")
+            if not batch["id"].strip() or batch["id"] in seen_batches:
+                raise ConfigError("INVALID_PACKAGE_BATCHES", "empty or duplicate batch identity")
+            seen_batches.add(batch["id"])
+            items = batch.get("artifact_refs", [])
+            if not isinstance(items, list):
+                raise ConfigError("INVALID_ARTIFACT_REFS", batch["id"])
+            targets = set()
+            matched = False
+            for item in items:
+                if not isinstance(item, dict) or not isinstance(item.get("ref"), dict):
+                    raise ConfigError("INVALID_REFERENCE", batch["id"])
+                resolved, error = reference_targets(item["ref"], data["project_id"], rows)
+                if error:
+                    diagnostics.append({"code": error, "batch_id": batch["id"], "ref": item["ref"]})
+                covers = item.get("covers_target_ids", [])
+                if not isinstance(covers, list) or any(not isinstance(t, str) or not t.strip() for t in covers):
+                    raise ConfigError("INVALID_TARGET_SOURCE_MAPPING", batch["id"])
+                if any(row["access"]["shared"] for row in resolved) and item.get("shared") is not True:
+                    diagnostics.append({"code": "CROSS_WORKLINE_REFERENCE", "batch_id": batch["id"]})
+                    continue
+                if any((row["scope"]["workline"], row["id"]) in keys for row in resolved):
+                    matched = True
+                    targets.update(covers)
+            if matched:
+                affected_batches.append({"id": batch["id"], "target_ids": sorted(targets)})
+        result["affected_batches"] = affected_batches
+        result["coverage"]["affected_batches"] = len(affected_batches)
+    return result

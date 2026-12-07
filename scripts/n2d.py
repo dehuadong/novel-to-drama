@@ -424,7 +424,7 @@ def main(argv=None):
                         raise ConfigError("REFERENCE_SCOPE_MISMATCH", str(scope))
                 result = affected(args.config, args.workline, change["artifact_id"],
                                   change["revision"], change["sha256"], change.get("record_id"),
-                                  change.get("scope", {}).get("workline"))
+                                  change.get("scope", {}).get("workline"), change.get("package"))
             envelope["result"] = result
             envelope["scope"] = result["scope"]
             envelope["coverage"] = result["coverage"]
