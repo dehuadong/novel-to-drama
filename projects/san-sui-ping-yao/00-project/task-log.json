@@ -602,11 +602,20 @@
     },
     {
       "task_anchor": "N2D-P10-T02",
-      "status": "in_progress",
+      "status": "completed",
       "workline": "yonger",
       "range": "01",
       "evidence": [
         "artifact:A-P10-YONGER-E01-STYLE"
+      ]
+    },
+    {
+      "task_anchor": "N2D-P10-T03",
+      "status": "completed",
+      "workline": "yonger",
+      "range": "01",
+      "evidence": [
+        "artifact:A-P10-YONGER-E01-CHARACTERS"
       ]
     }
   ],
