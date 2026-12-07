@@ -264,6 +264,15 @@ class VideoPromptContractTests(unittest.TestCase):
             self.assertEqual([row["id"] for row in result["result"]["records"]], ["video-line-a"])
             self.assertEqual(result["scope"], {"project": "demo", "workline": "line-a"})
 
+    def test_p13_p14_interfaces_consume_generation_segments_not_old_one_shot_contract(self):
+        p13 = (ROOT / ".agents/skills/audio-editing-design/SKILL.md").read_text(encoding="utf-8")
+        p14 = (ROOT / ".agents/skills/ai-production-prompt-development/SKILL.md").read_text(encoding="utf-8")
+        p14_review = (ROOT / ".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md").read_text(encoding="utf-8")
+        self.assertIn("P12生成段提示词", p13)
+        self.assertIn("生成段视频提示词", p14)
+        self.assertIn("按生成段检查", p14_review)
+        self.assertNotIn("逐镜视频提示词", p14)
+
     def test_parse_failure_is_not_reported_as_pass(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "bad.json"
