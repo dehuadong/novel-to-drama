@@ -121,6 +121,7 @@ class DeliveryCompilerTests(unittest.TestCase):
         self.assertIn("第二段独立执行提示词。", result["prompt"])
         self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
         self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
+        self.assertEqual(result["review_evidence"], "NOT_PROVIDED")
 
     def test_package_rejects_missing_batch(self):
         data = package_input()
@@ -142,6 +143,13 @@ class DeliveryCompilerTests(unittest.TestCase):
         with self.assertRaises(ConfigError) as raised:
             compile_package(data)
         self.assertEqual(raised.exception.code, "STALE_REFERENCE")
+
+    def test_package_draft_must_match_declared_batch(self):
+        data = package_input()
+        data["execution_drafts"][0]["batch_id"] = "batch-02"
+        with self.assertRaises(ConfigError) as raised:
+            compile_package(data)
+        self.assertEqual(raised.exception.code, "DRAFT_BATCH_MISMATCH")
 
     def test_package_rejects_cross_workline_reference(self):
         data = package_input()
