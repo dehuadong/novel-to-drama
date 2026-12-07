@@ -86,14 +86,22 @@ def validate_segment(payload):
         segment = {}
     if not isinstance(segment.get("id"), str) or not segment["id"].strip():
         diagnostics.append(_diag("MISSING_SEGMENT_ID", "segment.id is required"))
-    for key in ("entry_state_ref", "exit_state_ref"):
+    for key in ("entry_state_ref", "exit_state_ref", "reference_plan_ref"):
         _ref(segment.get(key), "segment." + key, diagnostics, scope)
+    if segment.get("adapter_ref") is not None:
+        _ref(segment.get("adapter_ref"), "segment.adapter_ref", diagnostics, scope)
+    if segment.get("planned_edit_interval") is not None:
+        _interval(segment.get("planned_edit_interval"), "edit", "segment.planned_edit_interval", diagnostics)
     duration = segment.get("planned_generation_duration_ms")
-    try:
-        _integer(duration, "planned_generation_duration_ms", 1)
-    except ConfigError:
-        diagnostics.append(_diag("INVALID_GENERATION_DURATION", "positive integer milliseconds required"))
-        duration = None
+    if duration is None:
+        diagnostics.append(_diag("GENERATION_DURATION_UNSPECIFIED",
+                                 "planned duration is unknown; no duration is inferred", "warning"))
+    else:
+        try:
+            _integer(duration, "planned_generation_duration_ms", 1)
+        except ConfigError:
+            diagnostics.append(_diag("INVALID_GENERATION_DURATION", "positive integer milliseconds required"))
+            duration = None
     spans = segment.get("ordered_spans")
     if not isinstance(spans, list) or not spans:
         diagnostics.append(_diag("MISSING_ORDERED_SPANS", "at least one explicitly mapped span is required"))
@@ -128,6 +136,8 @@ def validate_segment(payload):
         phases = span.get("phase_refs", [])
         if not isinstance(phases, list) or any(not isinstance(x, str) or not x.strip() for x in phases):
             diagnostics.append(_diag("INVALID_PHASE_REFS", label))
+        if "transition" in span and not isinstance(span["transition"], str):
+            diagnostics.append(_diag("INVALID_SPAN_TRANSITION", label))
     for previous, current in zip(local_ranges, local_ranges[1:]):
         if current[0] < previous[0]:
             diagnostics.append(_diag("SPAN_ORDER_MISMATCH", current[2], ref=previous[2]))
@@ -180,6 +190,8 @@ def validate_segment(payload):
         _ref(item.get("ref"), label + ".ref", diagnostics, scope)
         if not isinstance(item.get("representation"), str) or not item["representation"].strip():
             diagnostics.append(_diag("MISSING_REPRESENTATION", label))
+        if item.get("necessity") not in ("required", "optional"):
+            diagnostics.append(_diag("INVALID_REFERENCE_NECESSITY", label))
         if item.get("media_type") not in ("image", "video", "audio", "text"):
             diagnostics.append(_diag("INVALID_MEDIA_TYPE", label))
         roles = item.get("roles", [])
@@ -222,6 +234,12 @@ def validate_segment(payload):
             diagnostics.append(_diag("DUPLICATE_LOCAL_TOKEN", label, ref=token))
         else:
             tokens.add(token)
+        if binding.get("segment_id") != segment.get("id"):
+            diagnostics.append(_diag("BINDING_SEGMENT_MISMATCH", label))
+        try:
+            _integer(binding.get("order"), label + ".order")
+        except ConfigError:
+            diagnostics.append(_diag("INVALID_BINDING_ORDER", label))
     sound_refs = segment.get("sound_refs", [])
     if not isinstance(sound_refs, list):
         diagnostics.append(_diag("INVALID_SOUND_REF_LIST", "sound_refs must be a list"))
