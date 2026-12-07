@@ -142,4 +142,4 @@ def compile_audio(payload):
             "coverage": {"voice_profiles": len(profiles), "utterances": len(utterances),
                          "sound_events": len(events), "edit_links": len(links), "source_records": len(rows)},
             "semantic_status": "NEEDS_REVIEW", "media_readiness": "NOT_APPLICABLE",
-            "recording_status": "NOT_CLAIMED", "acceptance_status": "NOT_ACCEPTED"}
+            "recording_status": "NOT_CLAIMED", "source_text_verification": "NOT_PERFORMED", "acceptance_status": "NOT_ACCEPTED"}
