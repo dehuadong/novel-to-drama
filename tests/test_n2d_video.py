@@ -351,6 +351,27 @@ class VideoCLITests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertEqual(output.read_text(encoding="utf-8"), "existing valid output")
 
+    def test_boolean_schema_version_is_not_accepted(self):
+        data = payload()
+        data["schema_version"] = True
+        self.assertEqual(validate_segment(data)["status"], "ERROR")
+
+    def test_compile_preserves_partial_status_for_unestimated_duration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "input.json"
+            data = payload()
+            del data["segment"]["planned_generation_duration_ms"]
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            result = self.run_cli("compile", "video", "--input", source)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(json.loads(result.stdout)["status"], "PARTIAL")
+
+    def test_compile_reports_duplicate_json_key(self):
+        result = self.run_cli("compile", "video", "--input", "-",
+                              stdin='{"schema_version":1,"schema_version":1}')
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout)["diagnostics"][0]["code"], "DUPLICATE_JSON_KEY")
+
 
 if __name__ == "__main__":
     unittest.main()
