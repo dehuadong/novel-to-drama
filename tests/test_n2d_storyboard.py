@@ -72,7 +72,9 @@ class StoryboardStructureTests(unittest.TestCase):
                 "scenes": scenes, "beats": beats, "shots": shots, "phases": phases,
                 "instances": instances, "state_events": events, "panels": panels}
 
-    def test_97_shots_18_scenes_and_many_to_many_phase_mapping(self):
+    def test_synthetic_97_shots_18_scenes_and_many_to_many_phase_mapping(self):
+        # Synthetic structural fixture mirrors the historical 97-shot/18-scene count;
+        # it deliberately contains no production-project story content.
         result = validate(self.build_payload())
         self.assertEqual(result["status"], "OK", result["diagnostics"])
         self.assertEqual(result["coverage"]["scenes"], 18)
