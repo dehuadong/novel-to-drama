@@ -118,6 +118,7 @@ def compile_package(payload):
     uncovered = [target for target in expected if target not in coverage_by_target]
     if uncovered:
         raise ConfigError("UNCOVERED_TARGET", ", ".join(uncovered))
+    batch_for = {target: batch for batch, target in ordered}
     drafts = payload.get("execution_drafts")
     if not isinstance(drafts, list):
         raise ConfigError("INVALID_EXECUTION_DRAFTS", "execution_drafts must be a list")
@@ -130,11 +131,19 @@ def compile_package(payload):
             raise ConfigError("DUPLICATE_EXECUTION_DRAFT", target)
         if not isinstance(draft.get("prompt"), str) or not draft["prompt"].strip():
             raise ConfigError("EMPTY_EXECUTION_DRAFT", target)
+        if draft.get("batch_id") != batch_for[target]:
+            raise ConfigError("DRAFT_BATCH_MISMATCH", target)
         refs = draft.get("source_refs", [])
         if not isinstance(refs, list) or not refs:
             raise ConfigError("MISSING_DRAFT_SOURCE", target)
+        resolved_refs = []
         for i, ref in enumerate(refs):
-            _resolve(ref, scope, index, f"execution_drafts.{target}.source_refs[{i}]")
+            resolved_refs.append(_resolve(ref, scope, index, f"execution_drafts.{target}.source_refs[{i}]"))
+        coverage_ref = coverage_by_target[target]
+        if not any(ref.get("artifact_id") == coverage_ref.get("artifact_id")
+                   and ref.get("record_id") == coverage_ref.get("record_id")
+                   and ref.get("revision") == coverage_ref.get("revision") for ref in refs):
+            raise ConfigError("DRAFT_COVERAGE_SOURCE_MISMATCH", target)
         draft_by_target[target] = draft
     missing_drafts = [target for target in expected if target not in draft_by_target]
     if missing_drafts:
@@ -142,7 +151,6 @@ def compile_package(payload):
     compiler_version = payload.get("compiler_version")
     if not isinstance(compiler_version, str) or not compiler_version.strip():
         raise ConfigError("MISSING_COMPILER_VERSION", "compiler_version")
-    batch_for = {target: batch for batch, target in ordered}
     lines = ["P14派生交付包（由上游源稿编译；本包不是第二份可编辑事实源）",
              f"项目：{scope['project']}｜工作线：{scope['workline']}",
              f"编译器版本：{compiler_version}", "", "【交付覆盖】"]
@@ -153,9 +161,9 @@ def compile_package(payload):
     for batch_id, target in ordered:
         draft = draft_by_target[target]
         lines.extend([f"\n### {batch_id}｜{target}", draft["prompt"].strip()])
-    review_state = "PROVIDED" if payload.get("review_refs") else "NOT_PROVIDED"
+    review_state = "REFERENCED_UNVERIFIED" if payload.get("review_refs") else "NOT_PROVIDED"
     lines.extend(["", "【审查与验收状态】",
-                  f"- 审查证据引用：{review_state}",
+                  f"- 审查证据引用：{review_state}（引用存在不等于证据内容已核验）",
                   "- 专业语义审查：仍需按责任阶段完成；结构汇编通过不等于内容验收。",
                   "- 用户验收：NOT_ACCEPTED；不得由编译器自动登记accepted。",
                   "- 实际图像/视频/音频就绪：NOT_APPLICABLE；本包仅汇编文字提示词。"])
