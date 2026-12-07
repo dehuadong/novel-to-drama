@@ -59,6 +59,9 @@ def main(argv=None):
         command.add_argument("--input", required=True)
         command.add_argument("--output")
         command.add_argument("--format", choices=["json", "text"], default="json")
+        if compile_kind == "package":
+            command.add_argument("--config")
+            command.add_argument("--workline")
     video_check = sub.add_parser("video-check")
     video_check.add_argument("--input", required=True)
     video_check.add_argument("--config", "--project", dest="config")
@@ -169,6 +172,18 @@ def main(argv=None):
                 raise ConfigError("INVALID_JSON", str(exc)) from exc
             if not isinstance(data, dict):
                 raise ConfigError("INVALID_JSON", "Expected an object")
+            if args.compile_kind == "package" and (getattr(args, "config", None) or getattr(args, "workline", None)):
+                if not args.config or not args.workline:
+                    raise ConfigError("MISSING_FIELD", "package project resolution requires both --config and --workline")
+                from n2d_project import records
+                project_data, _, indexed, project_diagnostics = records(args.config, args.workline)
+                if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
+                    raise ConfigError("PACKAGE_SCOPE_MISMATCH", "package scope must match --config and --workline")
+                data["source_catalog"] = [{
+                    "scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                    "revision": row["version"]["revision"], "record_id": row["id"]
+                } for row in indexed]
+                data["project_index_diagnostics"] = project_diagnostics
             if args.compile_kind == "video":
                 if "segment" not in data:
                     raise ConfigError("MISSING_SEGMENT", "P12 compile requires a generation segment")
