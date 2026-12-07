@@ -130,7 +130,11 @@ def validate_package(data):
                     if item.get("shared") is not True or source.get("access", {}).get("shared") is not True:
                         diagnostics.append(_diagnostic("CROSS_WORKLINE_REFERENCE", rloc,
                                                        "Cross-workline access is not authorized by the project index"))
-                if ref.get("sha256") and ref["sha256"] != source.get("sha256"):
+                if source.get("sha256") and not ref.get("sha256"):
+                    diagnostics.append(_diagnostic("UNPINNED_REFERENCE", rloc,
+                                                   "Indexed source has a content digest; pin sha256 to freeze the exact input",
+                                                   "warning"))
+                elif ref.get("sha256") and ref["sha256"] != source.get("sha256"):
                     diagnostics.append(_diagnostic("STALE_REFERENCE", rloc,
                                                    "Source content digest differs from the referenced revision"))
                 if ref.get("selector") is not None:
