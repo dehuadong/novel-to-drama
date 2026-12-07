@@ -200,7 +200,7 @@ def main(argv=None):
                 output_text = result.get("prompt", "")
             if args.output:
                 rendered = result.get("prompt", "") if args.format == "text" else json.dumps(
-                    envelope, ensure_ascii=False, indent=2) + "\\n"
+                    envelope, ensure_ascii=False, indent=2) + "\n"
                 atomic_write(args.output, rendered, args.input, input_digest)
                 envelope["result"]["output_path"] = str(Path(args.output).absolute())
         elif args.operation == "video-check":
