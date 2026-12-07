@@ -102,3 +102,6 @@ P14项目索引汇编：`input_versions.resolved`只列交付批次实际引用�
 
 
 统一编译示例：`python scripts/n2d.py compile image --input FILE`；`python scripts/n2d.py compile preview --input FILE`。项目模式显式传入 `--config CONFIG --workline LINE`；预演非规则布局可按正式模板人工装配。文字编译成功不代表专业验收。
+
+### project affected 局部影响（ME05-E-T14/T15）
+变化输入可附加 `selector: {"kind":"field","path":["appearance","face"]}`；构建引用的 Ref.selector 使用同一结构。仅明确不相交的字段路径可排除直接构建边；父子路径、缺失或未知选择器保守纳入。选择器由调用者声明，不代表已核实实际差异；传递构建边仍保守传播，不自动重编或撤销验收。旧输入不变。

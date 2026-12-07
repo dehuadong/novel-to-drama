@@ -35,3 +35,67 @@ class BuildRelationTests(unittest.TestCase):
         graph = build_graph([row("A", [relation("B", "build_dependency")])], "demo", diagnostics)
         self.assertEqual(graph[("a", "A")], set())
         self.assertEqual(diagnostics[0]["code"], "UNRESOLVED_REFERENCE")
+
+    def test_selector_overlap_conservative(self):
+        from n2d_project import selector_overlap
+        def field(*path):
+            return {"kind": "field", "path": list(path)}
+        change = field("appearance", "face")
+        self.assertTrue(selector_overlap(change, [field("appearance")]))
+        self.assertTrue(selector_overlap(change, [field("appearance", "face", "shape")]))
+        self.assertFalse(selector_overlap(change, [field("costume")]))
+        self.assertTrue(selector_overlap(change, [field("costume"), None]))
+        self.assertTrue(selector_overlap(None, [field("costume")]))
+        self.assertTrue(selector_overlap({"kind": "anchor", "id": "A"}, [field("costume")]))
+
+    def test_build_edge_selector_collection(self):
+        rel = relation("A", "build_dependency")
+        rel["to"]["selector"] = {"kind": "field", "path": ["appearance"]}
+        edges = {}
+        graph = build_graph([row("A"), row("B", [rel])], "demo", [], edges)
+        self.assertEqual(graph[("a", "B")], {("a", "A")})
+        self.assertEqual(edges[(("a", "B"), ("a", "A"))], [rel["to"]["selector"]])
+
+    def test_cli_selector_propagation(self):
+        import json
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "config.json"
+            config.write_text(json.dumps({"schema_version": 1, "project_id": "demo", "title": "Demo",
+                "root": ".", "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "r1"}}}), encoding="utf-8")
+            (root / "script.md").write_text("Synthetic.", encoding="utf-8")
+            artifacts = []
+            for ident, target, field in [("A", None, None), ("S1", "A", "appearance"),
+                                         ("S2", "A", "costume"), ("S3", "A", None),
+                                         ("D", "S1", "other")]:
+                payload = {"id": ident, "kind": "asset", "scope": {"project": "demo", "workline": "a"}}
+                if target:
+                    rel = relation(target, "build_dependency")
+                    if field:
+                        rel["to"]["selector"] = {"kind": "field", "path": [field]}
+                    payload["relations"] = [rel]
+                name = ident + ".md"
+                (root / name).write_text("<!-- N2D-RECORD: " + ident + " -->\n\n" +
+                    "```json\n" + json.dumps(payload) + "\n```\n", encoding="utf-8")
+                artifacts.append({"artifact_id": ident, "path": name, "revision": "r1",
+                                  "kind": "asset_inventory", "workline": "a"})
+            (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production",
+                                                         "artifacts": artifacts}), encoding="utf-8")
+            change = root / "change.json"
+            def run(selector):
+                payload = {"artifact_id": "A", "revision": "r0", "sha256": "0" * 64}
+                if selector is not None:
+                    payload["selector"] = selector
+                change.write_text(json.dumps(payload), encoding="utf-8")
+                proc = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/n2d.py"),
+                    "project", "affected", "--config", str(config), "--workline", "a", "--input", str(change)],
+                    capture_output=True, text=True)
+                self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+                return {r["id"] for r in json.loads(proc.stdout)["result"]["records"]}
+            self.assertEqual(run({"kind": "field", "path": ["appearance"]}), {"A", "S1", "S3", "D"})
+            self.assertEqual(run(None), {"A", "S1", "S2", "S3", "D"})
