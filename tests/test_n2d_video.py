@@ -73,10 +73,12 @@ class VideoPromptContractTests(unittest.TestCase):
         second = data["segments"][0].copy()
         first.update({"id": "SEG-A", "shot_refs": ["SH001"], "phase_refs": ["PH001"],
                       "local_end_ms": 3000,
-                      "timeline": [{"start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH001"]}]})
+                      "timeline": [{"start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH001"]}],
+                      "audio_events": [{"start_ms": 0, "end_ms": 3000, "kind": "ambience"}]})
         second.update({"id": "SEG-B", "shot_refs": ["SH001"], "phase_refs": ["PH002"],
                        "local_end_ms": 3000,
-                       "timeline": [{"start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH002"]}]})
+                       "timeline": [{"start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH002"]}],
+                       "audio_events": [{"start_ms": 0, "end_ms": 3000, "kind": "ambience"}]})
         data["segments"] = [first, second]
         self.assertEqual(validate(data)["status"], "OK")
 
