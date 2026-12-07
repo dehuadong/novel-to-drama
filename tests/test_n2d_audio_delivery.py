@@ -123,6 +123,20 @@ class DeliveryCompilerTests(unittest.TestCase):
         self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
         self.assertEqual(result["review_evidence"], "NOT_PROVIDED")
 
+    def test_package_review_refs_are_not_treated_as_verified_evidence(self):
+        data = package_input()
+        data["review_refs"] = [data["artifact_refs"][0]]
+        result = compile_package(data)
+        self.assertEqual(result["review_evidence"], "REFERENCED_UNVERIFIED")
+        self.assertIn("引用存在不等于证据内容已核验", result["prompt"])
+
+    def test_package_rejects_stale_source_diagnostics(self):
+        data = package_input()
+        data["source_diagnostics"] = [{"code": "STALE_REFERENCE"}]
+        with self.assertRaises(ConfigError) as raised:
+            compile_package(data)
+        self.assertEqual(raised.exception.code, "SOURCE_RECORDS_NOT_CLEAN")
+
     def test_package_rejects_missing_batch(self):
         data = package_input()
         data["ordered_batches"][1]["target_ids"] = []
