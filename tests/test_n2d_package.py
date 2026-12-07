@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from n2d_package import compile_package, validate_package
+from n2d_package import apply_project_index_diagnostics, compile_package, validate_package
 
 
 def package_input():
@@ -94,6 +94,38 @@ class PackageCoverageTests(unittest.TestCase):
         result = validate_package(data)
         self.assertNotIn("MISSING_TARGET_COVERAGE", {d["code"] for d in result["diagnostics"]})
         self.assertEqual(result["coverage"]["not_applicable"], 1)
+
+    def test_not_provided_target_is_distinct_from_not_applicable_and_missing(self):
+        data = package_input()
+        data["expected_targets"].extend([
+            {"id": "awaiting-source", "status": "not_provided"},
+            {"id": "excluded", "status": "not_applicable"}
+        ])
+        result = validate_package(data)
+        self.assertEqual(result["status"], "OK")
+        self.assertEqual(result["coverage"]["not_provided"], 1)
+        self.assertEqual(result["coverage"]["not_applicable"], 1)
+        self.assertEqual(result["coverage"]["missing"], 0)
+
+    def test_not_provided_target_cannot_be_marked_as_source_covered(self):
+        data = package_input()
+        data["expected_targets"].append({"id": "awaiting-source", "status": "not_provided"})
+        data["ordered_batches"][0]["target_ids"].append("awaiting-source")
+        data["ordered_batches"][0]["artifact_refs"][0]["covers_target_ids"].append("awaiting-source")
+        result = validate_package(data)
+        self.assertIn("NOT_PROVIDED_TARGET_MAPPED", {d["code"] for d in result["diagnostics"]})
+
+    def test_project_index_diagnostics_keep_unindexed_distinct_from_missing_and_invalid(self):
+        validation = validate_package(package_input())
+        result = apply_project_index_diagnostics(validation, [
+            {"code": "UNINDEXED_SOURCE", "path": "unindexed.md"},
+            {"code": "MALFORMED_RECORD", "path": "broken.md"}
+        ])
+        codes = {d["code"] for d in result["diagnostics"]}
+        self.assertIn("UNINDEXED_SOURCE", codes)
+        self.assertIn("MALFORMED_INDEX_RECORD", codes)
+        self.assertEqual(result["coverage"]["unindexed_sources"], 1)
+        self.assertEqual(result["status"], "ERROR")
 
     def test_selector_must_resolve_inside_indexed_record(self):
         data = package_input()
@@ -215,6 +247,37 @@ class PackageCoverageTests(unittest.TestCase):
             self.assertEqual(len(envelope["input_versions"]["resolved"]), 2)
             self.assertEqual(envelope["coverage"]["covered"], 2)
 
+    def test_project_source_cannot_be_used_as_package_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base / "project"
+            root.mkdir()
+            source_text = '<!-- N2D-RECORD: A1 -->\\n```json\\n{"id":"A1","kind":"asset","uses":[]}\\n```\\n'
+            (root / "assets.md").write_text(source_text, encoding="utf-8")
+            (root / "state.json").write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "part": "production",
+                "current_phase": "P10", "status": "pending", "open_questions": [],
+                "artifacts": [{"artifact_id": "P10-ASSETS", "kind": "asset_inventory",
+                               "path": "assets.md", "revision": "r1", "workline": "line-a"}]
+            }), encoding="utf-8")
+            config = base / "config.json"
+            config.write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "title": "Demo", "root": "project",
+                "parts": {"production": {"state_path": "state.json"}}
+            }), encoding="utf-8")
+            data = package_input()
+            data["source_catalog"] = []
+            source = base / "package.json"
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package",
+                 "--input", str(source), "--config", str(config), "--workline", "line-a",
+                 "--output", str(root / "assets.md")],
+                capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("OUTPUT_OVERWRITES_PROJECT_SOURCE", result.stdout)
+            self.assertEqual((root / "assets.md").read_text(encoding="utf-8"), source_text)
+
     def test_failed_compile_preserves_existing_output(self):
         data = package_input()
         data["ordered_batches"].pop()
@@ -228,6 +291,7 @@ class PackageCoverageTests(unittest.TestCase):
                 capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(result.returncode, 1)
             self.assertEqual(output.read_text(encoding="utf-8"), "previous valid package")
+            self.assertEqual({p.name for p in Path(tmp).iterdir()}, {"in.json", "out.txt"})
 
 
 if __name__ == "__main__":
