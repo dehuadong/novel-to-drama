@@ -178,7 +178,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data = json.loads(json.dumps(self.segment))
         data["segment"]["reference_plan"][0]["ref"]["scope"]["workline"] = "line-b"
         result = validate_segment_sources(data, self.rows)
-        self.assertIn("PROJECT_REFERENCE_NOT_SHARED", {x["code"] for x in result["diagnostics"]})
+        self.assertIn("PROJECT_REFERENCE_NOT_FOUND", {x["code"] for x in result["diagnostics"]})
 
 
     def test_explicitly_shared_p10_asset_can_be_resolved_across_worklines(self):
