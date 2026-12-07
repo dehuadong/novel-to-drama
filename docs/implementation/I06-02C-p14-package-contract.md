@@ -53,3 +53,7 @@ Ref按project/workline/artifact_id/revision及可选record_id精确解析；索�
 ## I06-02D-4：P14状态区分与来源安全保护
 P14目标状态新增`not_provided`，与`not_applicable`分开统计：not_provided表示目标仍在批准范围但当前尚无可交付来源/正文，不计为covered，也不误报为缺失或不适用；not_applicable表示经确认不适用。二者均不得映射为已有来源覆盖。未登记结构化记录的项目源报告`UNINDEXED_SOURCE`（PARTIAL），结构化记录损坏/重复/非法则ERROR；未提供执行正文仍报告`EXECUTION_TEXT_UNAVAILABLE`，不与源未索引混淆。P14 coverage分别统计`not_provided`、`not_applicable`及`unindexed_sources`。
 项目配置模式下，汇编前固定生产状态文件、所有被索引来源文件及剧本输入的SHA256；临时文件写入前和替换目标前再次校验。任一源文件在编译期间变化/删除即失败，保留原输出；项目源文件本身不得作为输出目标。临时文件无论成功或失败均清理。该保护是写入前快照校验，不宣称能锁住外部进程在最后校验瞬间之后的文件变更。
+
+
+## I06-02D-5：实际消费来源版本清单
+项目配置模式下，`source_catalog`是只读查询目录，可能包含当前包未引用的项目记录；`input_versions.resolved`只列出`ordered_batches[].artifact_refs[]`实际引用且唯一解析的来源版本，不把目录中未消费的记录误报为本次交付输入。项目配置、生产状态及索引源仍可纳入写入保护快照；保护范围不等于实际消费清单。P14仍是派生交付视图，不复制或重建P10–P13事实源。
