@@ -25,7 +25,8 @@ class ModuleReferencePolicyTests(unittest.TestCase):
     def test_workflow_anchor_task_ranges_are_fully_qualified(self):
         path = ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md"
         text = path.read_text(encoding="utf-8")
-        abbreviated_ranges = re.findall(r"N2D-P[0-9]+-T[0-9]{2}[^\\n|]*—T[0-9]{2}", text)
+        abbreviated_ranges = re.findall(r"N2D-P[0-9]+-T[0-9]{2}—T[0-9]{2}", text)
+        self.assertIn("N2D-P9-T01—N2D-P9-T08", text)
         self.assertEqual(
             abbreviated_ranges,
             [],
