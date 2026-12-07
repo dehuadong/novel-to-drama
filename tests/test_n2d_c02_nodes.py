@@ -30,3 +30,18 @@ class C02NodeTests(unittest.TestCase):
         self.assertEqual(render_section({"ordered_nodes": [node, node]}, "核心人物", diagnostics=diagnostics),
                          "甲说话。甲说话。")
         self.assertEqual(diagnostics[0]["code"], "DUPLICATE_SECTION_NODE")
+
+    def test_contiguous_spans_and_literal_text(self):
+        interval = {"domain": "segment", "start_ms": 0, "end_ms": 6000}
+        segment = {"ordered_spans": [
+            {"local_interval": {**interval, "end_ms": 3000}},
+            {"local_interval": {**interval, "start_ms": 3000}}]}
+        node = {"kind": "text", "text": "甲说：〔原文〕与{{字面}}。", "local_interval": interval}
+        section = {"key": "时间轴分镜", "ordered_nodes": [node]}
+        self.assertEqual(render_section(section, "时间轴分镜", segment), node["text"])
+        segment["ordered_spans"][1]["local_interval"]["start_ms"] = 3100
+        with self.assertRaises(ConfigError):
+            render_section(section, "时间轴分镜", segment)
+        node["unresolved_slots"] = ["动作"]
+        with self.assertRaises(ConfigError):
+            render_section(section, "时间轴分镜", segment)
