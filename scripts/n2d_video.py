@@ -132,7 +132,7 @@ def validate(payload):
             diagnostics.append(_diag("UNCONFIRMED_MODEL_MODE", "non-R2V Seedance mode needs explicit user selection"))
     platform = str(model.get("platform", "")).lower()
     byteplus = "byteplus" in platform or "modelark" in platform
-    seed_official = "seed" in platform or "seed.bytedance.com" in platform
+    seed_official = platform in {"seed", "seed official", "seed official web", "seed.bytedance.com"}
     runway = "runway" in platform
     for segment_id, segment in segments.items():
         _validate_prompt(segment.get("prompt"), segment_id, diagnostics)
