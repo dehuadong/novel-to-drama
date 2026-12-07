@@ -35,3 +35,23 @@ class BuildRelationTests(unittest.TestCase):
         graph = build_graph([row("A", [relation("B", "build_dependency")])], "demo", diagnostics)
         self.assertEqual(graph[("a", "A")], set())
         self.assertEqual(diagnostics[0]["code"], "UNRESOLVED_REFERENCE")
+
+    def test_selector_overlap_conservative(self):
+        from n2d_project import selector_overlap
+        def field(*path):
+            return {"kind": "field", "path": list(path)}
+        change = field("appearance", "face")
+        self.assertTrue(selector_overlap(change, [field("appearance")]))
+        self.assertTrue(selector_overlap(change, [field("appearance", "face", "shape")]))
+        self.assertFalse(selector_overlap(change, [field("costume")]))
+        self.assertTrue(selector_overlap(change, [field("costume"), None]))
+        self.assertTrue(selector_overlap(None, [field("costume")]))
+        self.assertTrue(selector_overlap({"kind": "anchor", "id": "A"}, [field("costume")]))
+
+    def test_build_edge_selector_collection(self):
+        rel = relation("A", "build_dependency")
+        rel["to"]["selector"] = {"kind": "field", "path": ["appearance"]}
+        edges = {}
+        graph = build_graph([row("A"), row("B", [rel])], "demo", [], edges)
+        self.assertEqual(graph[("a", "B")], {("a", "A")})
+        self.assertEqual(edges[(("a", "B"), ("a", "A"))], [rel["to"]["selector"]])
