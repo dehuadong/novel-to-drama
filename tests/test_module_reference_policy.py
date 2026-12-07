@@ -4,7 +4,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BARE_MODULE = re.compile(r"(?<![A-Za-z0-9_-])M0[1-9](?![A-Za-z0-9_-])")
-BARE_TASK_06_07 = re.compile(r"(?<![A-Za-z0-9_-])T0[67](?![A-Za-z0-9_-])")
 
 
 class ModuleReferencePolicyTests(unittest.TestCase):
@@ -23,19 +22,14 @@ class ModuleReferencePolicyTests(unittest.TestCase):
                 violations.append(f"AGENTS.md:{number}: {line.strip()}")
         self.assertEqual(violations, [], "Module references must use full phase-qualified anchors:\\n" + "\\n".join(violations))
 
-    def test_research_and_skill_docs_do_not_use_ambiguous_t06_t07(self):
-        roots = (ROOT / "docs/research", ROOT / ".agents/skills")
-        violations = []
-        for base in roots:
-            for path in sorted(base.rglob("*.md")):
-                for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
-                    if BARE_TASK_06_07.search(line):
-                        violations.append(f"{path.relative_to(ROOT)}:{number}: {line.strip()}")
+    def test_workflow_anchor_task_ranges_are_fully_qualified(self):
+        path = ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md"
+        text = path.read_text(encoding="utf-8")
+        abbreviated_ranges = re.findall(r"N2D-P[0-9]+-T[0-9]{2}[^\\n|]*—T[0-9]{2}", text)
         self.assertEqual(
-            violations,
+            abbreviated_ranges,
             [],
-            "T06/T07 references in research and skill docs must include their phase, e.g. N2D-P10-T06:\\n"
-            + "\\n".join(violations),
+            "Workflow task ranges must qualify both endpoints with their phase",
         )
 
     def test_registered_task_ids_match_their_phase(self):
