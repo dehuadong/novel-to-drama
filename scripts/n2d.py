@@ -84,7 +84,7 @@ def main(argv=None):
     output_text = None
     try:
         args = parser.parse_args(argv)
-        envelope["operation"] = "compile.video" if args.operation == "compile" else args.operation
+        envelope["operation"] = f"compile.{args.compile_kind}" if args.operation == "compile" else args.operation
         def load_input(path):
             raw = sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8")
             def unique(pairs):
