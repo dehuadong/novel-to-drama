@@ -34,10 +34,10 @@ def package_input():
         ],
         "ordered_batches": [
             {"id": "batch-01", "target_ids": ["scene-1"],
-             "artifact_refs": [{"baseline_key": "script", "ref": ref1,
+             "artifact_refs": [{"baseline_key": "script", "covers_target_ids": ["scene-1"], "ref": ref1,
                                 "execution_text": "场景一：人物进入茶室。"}]},
             {"id": "batch-02", "target_ids": ["shot-1"],
-             "artifact_refs": [{"baseline_key": "segments", "ref": ref2,
+             "artifact_refs": [{"baseline_key": "segments", "covers_target_ids": ["shot-1"], "ref": ref2,
                                 "execution_text": "【画幅风格】真人写实。\n【时间轴分镜】0–6秒：人物入场。"}]},
         ],
     }
@@ -80,6 +80,22 @@ class PackageCoverageTests(unittest.TestCase):
         data["source_catalog"][0]["scope"]["workline"] = "other"
         result = validate_package(data)
         self.assertIn("CROSS_WORKLINE_REFERENCE", {d["code"] for d in result["diagnostics"]})
+
+    def test_target_requires_explicit_source_mapping(self):
+        data = package_input()
+        data["ordered_batches"][1]["artifact_refs"][0].pop("covers_target_ids")
+        result = validate_package(data)
+        self.assertIn("MISSING_TARGET_SOURCE_MAPPING", {d["code"] for d in result["diagnostics"]})
+        self.assertEqual(result["coverage"]["unmapped"], 1)
+
+    def test_not_applicable_target_is_not_a_missing_delivery_target(self):
+        data = package_input()
+        data["expected_targets"][1]["status"] = "not_applicable"
+        data["ordered_batches"][1]["target_ids"] = []
+        data["ordered_batches"][1]["artifact_refs"] = []
+        result = validate_package(data)
+        self.assertNotIn("MISSING_TARGET_COVERAGE", {d["code"] for d in result["diagnostics"]})
+        self.assertEqual(result["coverage"]["not_applicable"], 1)
 
     def test_selector_must_resolve_inside_indexed_record(self):
         data = package_input()
@@ -175,11 +191,13 @@ class PackageCoverageTests(unittest.TestCase):
                 "expected_targets": [{"id": "scene-1"}, {"id": "asset-1"}],
                 "ordered_batches": [
                     {"id": "batch-1", "target_ids": ["scene-1"], "artifact_refs": [{
+                        "covers_target_ids": ["scene-1"],
                         "ref": {"scope": {"project": "demo"}, "artifact_id": "script-input",
                                 "revision": "script-v1", "record_id": "SCRIPT", "selector": "/text",
                                 "sha256": hashlib.sha256((root / "script.md").read_bytes()).hexdigest()},
                         "execution_text": "第一场：甲进入茶室。"}]},
                     {"id": "batch-2", "target_ids": ["asset-1"], "artifact_refs": [{
+                        "covers_target_ids": ["asset-1"],
                         "ref": {"scope": {"project": "demo", "workline": "line-a"},
                                 "artifact_id": "P10-ASSETS", "revision": "r1",
                                 "record_id": "A1", "selector": "/id",
