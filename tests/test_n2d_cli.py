@@ -51,6 +51,10 @@ class CLITests(unittest.TestCase):
         root = ROOT / "projects/san-sui-ping-yao"
         result = self.invoke("legacy", "--project", root, "--part", "production", code=2)
         self.assertEqual(result["coverage"]["artifacts"], len(result["result"]["artifacts"]))
+        self.assertEqual(result["coverage"]["total_artifacts"], 145)
+        self.assertEqual(result["coverage"]["artifacts"], 46)
+        self.assertEqual({a["phase_anchor"] for a in result["result"]["artifacts"]},
+                         {f"N2D-P{i}" for i in range(10, 13)})
         self.assertTrue(result["result"]["read_only"])
 
     def test_json_argument_errors(self):
