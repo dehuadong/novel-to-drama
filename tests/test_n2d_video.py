@@ -181,7 +181,23 @@ class VideoPromptContractTests(unittest.TestCase):
             {"logical_id": f"IMG-{i}", "kind": "image", "status": "planned"} for i in range(31)]
         codes = {d["code"] for d in validate(data)["diagnostics"]}
         self.assertIn("BYTEPLUS_DURATION_OUT_OF_RANGE", codes)
-        self.assertIn("BYTEPLUS_REFERENCE_COUNT_EXCEEDED", codes)
+        self.assertIn("SEEDANCE_REFERENCE_COUNT_EXCEEDED", codes)
+
+    def test_seed_official_reference_count_limit_and_runway_character_limit_are_scoped(self):
+        data = payload()
+        data["model_contract"]["platform"] = "Seed official"
+        data["segments"][0]["reference_plan"] = [
+            {"logical_id": f"IMG-{i}", "kind": "image", "status": "planned", "responsibilities": ["身份参考"]}
+            for i in range(31)]
+        self.assertIn("SEEDANCE_REFERENCE_COUNT_EXCEEDED", {d["code"] for d in validate(data)["diagnostics"]})
+        data = payload()
+        data["model_contract"]["platform"] = "Runway"
+        data["segments"][0]["prompt"] += "x" * 15001
+        self.assertIn("RUNWAY_PROMPT_LENGTH_EXCEEDED", {d["code"] for d in validate(data)["diagnostics"]})
+        data = payload()
+        data["model_contract"]["platform"] = "other-platform"
+        data["segments"][0]["prompt"] += "x" * 16000
+        self.assertNotIn("RUNWAY_PROMPT_LENGTH_EXCEEDED", {d["code"] for d in validate(data)["diagnostics"]})
 
     def test_other_platform_does_not_inherit_byteplus_limits(self):
         data = payload()
