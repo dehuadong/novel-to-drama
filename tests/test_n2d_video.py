@@ -276,6 +276,11 @@ class VideoPromptContractTests(unittest.TestCase):
             self.assertEqual([row["id"] for row in result["result"]["records"]], ["video-line-a"])
             self.assertEqual(result["scope"], {"project": "demo", "workline": "line-a"})
 
+    def test_previsualization_compiler_supports_all_five_p11_panel_purposes(self):
+        previs = (ROOT / ".agents/skills/shot-prompt-design/references/storyboard-previsualization.md").read_text(encoding="utf-8")
+        for purpose in ("production", "story_deduction", "manual_previs", "line_art", "action_previs"):
+            self.assertIn(purpose, previs)
+
     def test_p13_p14_interfaces_consume_generation_segments_not_old_one_shot_contract(self):
         p13 = (ROOT / ".agents/skills/audio-editing-design/SKILL.md").read_text(encoding="utf-8")
         p14 = (ROOT / ".agents/skills/ai-production-prompt-development/SKILL.md").read_text(encoding="utf-8")
