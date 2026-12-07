@@ -21,9 +21,11 @@ def package_input():
         "baseline_refs": {"script": "r1", "segments": "r2"},
         "source_catalog": [
             {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "script-source",
-             "revision": "r1", "record_id": "SCRIPT-1"},
+             "revision": "r1", "record_id": "SCRIPT-1", "access": {"shared": False},
+             "payload": {"script": {"scenes": ["scene-1"]}}},
             {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "p12-segments",
-             "revision": "r2", "record_id": "SEG-1"},
+             "revision": "r2", "record_id": "SEG-1", "access": {"shared": False},
+             "payload": {"segment": {"timeline": [{"start_ms": 0, "end_ms": 6000}]}}},
         ],
         "expected_targets": [
             {"id": "scene-1", "kind": "scene", "status": "planned"},
@@ -76,6 +78,35 @@ class PackageCoverageTests(unittest.TestCase):
         data["ordered_batches"][0]["artifact_refs"][0]["ref"]["scope"]["workline"] = "other"
         result = validate_package(data)
         self.assertIn("CROSS_WORKLINE_REFERENCE", {d["code"] for d in result["diagnostics"]})
+
+    def test_selector_must_resolve_inside_indexed_record(self):
+        data = package_input()
+        data["ordered_batches"][0]["artifact_refs"][0]["ref"]["selector"] = "/script/scenes/0"
+        self.assertNotIn("UNRESOLVED_SELECTOR",
+                         {d["code"] for d in validate_package(data)["diagnostics"]})
+        data["ordered_batches"][0]["artifact_refs"][0]["ref"]["selector"] = "/script/missing"
+        self.assertIn("UNRESOLVED_SELECTOR",
+                      {d["code"] for d in validate_package(data)["diagnostics"]})
+
+    def test_cross_workline_requires_indexed_shared_authorization(self):
+        data = package_input()
+        ref = data["ordered_batches"][0]["artifact_refs"][0]["ref"]
+        ref["scope"]["workline"] = "other"
+        data["ordered_batches"][0]["artifact_refs"][0]["shared"] = True
+        data["source_catalog"][0]["scope"]["workline"] = "other"
+        self.assertIn("CROSS_WORKLINE_REFERENCE",
+                      {d["code"] for d in validate_package(data)["diagnostics"]})
+        data["source_catalog"][0]["access"]["shared"] = True
+        self.assertNotIn("CROSS_WORKLINE_REFERENCE",
+                         {d["code"] for d in validate_package(data)["diagnostics"]})
+
+    def test_artifact_level_ambiguous_reference_requires_record_id(self):
+        data = package_input()
+        ref = data["ordered_batches"][0]["artifact_refs"][0]["ref"]
+        ref.pop("record_id")
+        data["source_catalog"].append(dict(data["source_catalog"][0], record_id="SCRIPT-2"))
+        self.assertIn("AMBIGUOUS_REFERENCE",
+                      {d["code"] for d in validate_package(data)["diagnostics"]})
 
     def test_plan_only_reference_does_not_require_real_media(self):
         data = package_input()
