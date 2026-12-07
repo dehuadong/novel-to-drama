@@ -1,14 +1,25 @@
 # P11/P12 研究整合与实施交接
 
+## 当前实施状态覆盖说明（2026-12-07，I04-D已验收并合并）
+
+本节覆盖本文更早的I04-C“等待验收”、PR #89 Draft及“I04-C合并前不启动I04-D”等历史状态记录；那些内容保留为当时记录，不再作为当前指令。
+
+- I04-A PR #85、I04-B PR #87、I04-C PR #89、I04-D PR #92均已合并。
+- I04-D PR #92 merge commit：`173ea1ceaaddbc5995f3b7debcd44eba8ab016b4`。
+- I04-D Actions run `47752545513`：229 tests OK；53 skill checks / 0 errors；74 style cards / 814 slots。
+- I04-D验收矩阵：`docs/research/I04-D-validation-matrix.md`。
+- P12跨阶段项目感知检查入口：`n2d.py video-check --config FILE --workline LINE`。
+- I04-D Issue #90已关闭。I04-A/B/C/D当前批次均已结束。
+- 后续不得把P13声音编译、P14交付汇编或R06 I06全阶段集成写成已完成；它们仍须按R06顺序独立立项/实施。
+- 本文件早期ME01–ME07研究续接内容属于历史研究记录；当前实施状态及唯一交接入口以`I04-implementation-handoff.md`和I04-D验收矩阵为准。
+
 ## 最新实施状态（2026-12-07更新）
 
 I04-A P12完整专业技能包已合并：PR [#85](https://github.com/dehuadong/novel-to-drama/pull/85)，merge commit `ac53602ab046a458626e5f0308b9674d5843d0855`。P12五任务、八模块及Seedance官方适配进入main。
 
 I04-B共享注册与跨阶段接口已验收并合并：PR [#87](https://github.com/dehuadong/novel-to-drama/pull/87)，merge commit `02c34ce61c2144c18a22cea69ebe887dfa1e0e5c`；P12/P13/P14任务与模块注册、单源接口已进入main。
 
-当前I04-C P12机械执行层已完成实现及工程验证，等待用户验收：Issue [#88](https://github.com/dehuadong/novel-to-drama/issues/88)、PR [#89](https://github.com/dehuadong/novel-to-drama/pull/89)、分支 `implementation/i04-c-p12-mechanical-execution`。最新HEAD `ed2cb9ca5a9c3f28a50d7186b0f5e622e9dbba5b`；Actions run `47748825569`：205 tests OK、53 skill checks/0 errors、74 style cards/814 slots；PR变更7项，`projects/`为0。当前PR仍为Draft，最终Ready状态以PR最新状态为准。
-
-详细执行入口及I04-D后续路线见 [I04实施交接](I04-implementation-handoff.md)。I04-C合并前不启动I04-D，不重做P12专业研究。
+I04-C已验收并合并：PR [#89](https://github.com/dehuadong/novel-to-drama/pull/89)，merge commit `91d8ba9f46ca2780a5f0de955fec35d3dda6fb63`。I04-D已验收并合并：PR [#92](https://github.com/dehuadong/novel-to-drama/pull/92)，merge commit `173ea1ceaaddbc5995f3b7debcd44eba8ab016b4`。详细实施状态及后续入口见 [I04实施交接](I04-implementation-handoff.md) 和 [I04-D验收矩阵](I04-D-validation-matrix.md)。
 
 <!-- N2D-HANDOFF-P11-P12 -->
 
