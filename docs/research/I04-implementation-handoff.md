@@ -3,14 +3,16 @@
 
 ## 当前实施状态（2026-12-07）
 
-- I04-A 已合并：PR [#85](https://github.com/dehuadong/novel-to-drama/pull/85)，合并提交 `ac53602ab046a458626e5f0308b9674d5843d0855`。P12专业技能五任务、八模块及Seedance官方适配已进入main。
-- 当前批次：I04-B 共享注册与跨阶段接口。
-- Issue：[ #86 — I04-B：共享注册与P10–P14跨阶段接口](https://github.com/dehuadong/novel-to-drama/issues/86)。
-- 分支：`implementation/i04-b-shared-registry-interfaces`。
-- 本批基线：`ac53602ab046a458626e5f0308b9674d5843d0855`。
-- PR：[ #87 — I04-B：共享注册与P10–P14跨阶段接口](https://github.com/dehuadong/novel-to-drama/pull/87)，当前待用户验收合并。
-- 最新HEAD：`66bbb62617885af1e73ed35d0108e75f59d2189e`。
-- `projects/`不得修改；不生成真实媒体；工程CI只验证技能/注册/接口。
+- I04-A 已合并：PR [#85](https://github.com/dehuadong/novel-to-drama/pull/85)，合并提交 `ac53602ab046a458626e5f0308b9674d5843d0855`。
+- I04-B 已验收并合并：PR [#87](https://github.com/dehuadong/novel-to-drama/pull/87)，合并提交 `02c34ce61c2144c18a22cea69ebe887dfa1e0e5c`；Issue #86 已关闭。
+- 当前批次：I04-C P12机械执行层。
+- Issue：[ #88 — I04-C：P12生成段校验、七段式文字编译与查询接口](https://github.com/dehuadong/novel-to-drama/issues/88)。
+- 分支：`implementation/i04-c-p12-mechanical-execution`。
+- PR：[ #89 — I04-C：P12生成段校验与七段式文字编译](https://github.com/dehuadong/novel-to-drama/pull/89)，Ready for review，等待用户验收合并。
+- PR基线：`02c34ce61c2144c18a22cea69ebe887dfa1e0e5c`；最新HEAD：`ed2cb9ca5a9c3f28a50d7186b0f5e622e9dbba5b`。
+- 代码提交Actions run：`47748825569` success；205 tests OK；53 skill checks/0 errors；74 style cards/814 slots。交接同步后的PR run `47748988601`正在验证，最终状态以PR最新检查为准。
+- PR changed files 9项（含两份交接文档），`projects/`为0；未生成真实媒体。
+- I04-C合并后进入I04-D：完整测试矩阵、跨阶段集成、专业复核与最终验收。不得提前启动I05/P13/P14机械实施。
 
 ## 必读依据
 
@@ -65,18 +67,37 @@
 
 所有跨阶段引用必须使用完整 `N2D-Pxx-Txx` / `N2D-Pxx-Mxx` 标识；机械资源ID（如 `n2d-p12-m08`）与专业锚点（如 `N2D-P12-M08`）不可互换。
 
-## I04-B 变更文件（实际执行后更新）
+## I04-C 当前实现范围与验收记录
 
-预期变更仅限：
-- 总控注册：`task-definitions.json`、`resource-registry.json`。
-- 导航与验收：`workflow-anchors.md`、`phase-validation-spec.md`、总控 `SKILL.md`。
-- P13/P14任务与模块锚点：两份现有SKILL及各自唯一reference。
-- 测试：`tests/test_n2d_resources.py`。
-- 交接：本文件、`P11-P12-implementation-handoff.md`。
+### 已实现
 
-不得提前增加I04-C编译器、项目查询器、P12校验器或作品级数据结构。
+- `scripts/n2d_video.py`：P12生成段结构校验，覆盖显式shot/phase映射、source/segment/edit时间域、半开毫秒区间、段顺序、时间缺口/重叠、入口/出口状态引用、参考计划、角色职责、局部token及计划/实际挂载边界。
+- `scripts/n2d_compile.py`：共享文字编译分发入口；当前仅启用P12 video，其他媒体类型明确返回UNSUPPORTED_COMPILE_KIND，留待后续批次。
+- 七段式正文编译：严格按N2D-P12-M05七节顺序；管理头不进入正文；原对白/括号气口保留；局部token与reference_bindings精确对应；输出semantic_status=NEEDS_REVIEW、media_readiness=NOT_APPLICABLE。
+- `scripts/n2d_project.py`：复用P0显式配置、workline scope及Markdown锚点+JSON围栏，只读查询generation_segment/reference_plan，不新建项目总账。
+- `scripts/n2d.py`：新增`compile video`及`video-check`；支持stdin、JSON/纯正文输出、显式输出路径、源版本复核及临时文件替换；project查询支持`--project`配置路径别名。
+- `scripts/n2d_core.py`：严格JSON拒绝重复键、NaN/Inf及布尔schema_version伪装整数。
+- 测试：`tests/test_n2d_video.py`、`tests/test_n2d_core.py`。
+- 交接：`docs/research/I04-implementation-handoff.md`、`docs/research/P11-P12-implementation-handoff.md`。
 
-## 验收证据（本批已完成，等待用户验收）
+### 明确边界
+
+- 只验证明确结构与引用，不替代模型专业判断，不自动改写剧本、镜头或对白。
+- 不按固定时长切镜、不设视频时长硬上限、不强制首尾帧；未知时长保留为UNVERIFIED/PARTIAL，不伪造数值。
+- 计划素材占位合法，不检查真实媒体文件、上传、挂载或生成效果。
+- P12唯一质量规则仍为N2D-P12-M08；本批不复制质量门。
+- P13声音编译、P14交付汇编及多媒体包编译留待后续批次。
+
+### 工程验收
+
+- 最新PR Actions run `47748825569`：205 tests OK。
+- 技能结构检查：53 checks / 0 errors。
+- 风格库只读核验：74 cards / 814 slots。
+- PR变更9项：`scripts/n2d.py`、`scripts/n2d_compile.py`、`scripts/n2d_core.py`、`scripts/n2d_project.py`、`scripts/n2d_video.py`、`tests/test_n2d_core.py`、`tests/test_n2d_video.py`、`docs/research/I04-implementation-handoff.md`、`docs/research/P11-P12-implementation-handoff.md`。
+- `projects/`变更0项；不读取真实作品作为CI输入；不生成真实媒体。
+- 人工代码审查已检查七段式顺序、任务边界、项目查询scope、诊断状态、计划素材和Seedance唯一模型依据；工程测试不代表专业语义验收或真实生成验收。
+
+## I04-A/I04-B验收证据（已完成）
 
 - 任务定义与资源注册JSON解析、ID唯一、依赖闭合。
 - P12五任务、八模块、独立Seedance适配资源均可提取。
@@ -91,4 +112,4 @@
 
 ## 后续入口
 
-I04-B经用户验收并合并后，才从最新main启动I04-C机械执行层：P12校验器、文字编译、项目查询、错误处理及必要共享接口。I04-D负责测试矩阵、专业复核、跨阶段集成和最终验收。不得跳过批次，不重做P12研究或技能迁移。
+I04-C经用户验收并合并后，从最新main启动I04-D：按R06 §5及ME07完成全测试矩阵追踪、端到端集成、跨阶段接口复核、P12专业迁移人工审查及最终验收。I04-D不重做P12专业研究，不扩展真实媒体生成。

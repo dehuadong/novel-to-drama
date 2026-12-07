@@ -66,3 +66,20 @@ class CoreTests(unittest.TestCase):
     def test_missing_config(self):
         with self.assertRaises(ConfigError):
             load_config(self.config)
+
+    def test_read_json_rejects_duplicate_keys(self):
+        self.config.write_text('{"schema_version":1,"schema_version":1}', encoding="utf-8")
+        with self.assertRaises(ConfigError) as caught:
+            load_config(self.config)
+        self.assertEqual(caught.exception.code, "DUPLICATE_JSON_KEY")
+
+    def test_read_json_rejects_non_finite_constants(self):
+        self.config.write_text('{"schema_version":NaN}', encoding="utf-8")
+        with self.assertRaises(ConfigError) as caught:
+            load_config(self.config)
+        self.assertEqual(caught.exception.code, "INVALID_JSON_CONSTANT")
+
+    def test_boolean_schema_version_is_not_integer_one(self):
+        self.data["schema_version"] = True
+        with self.assertRaises(ConfigError):
+            self.load()

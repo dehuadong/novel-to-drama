@@ -11,9 +11,25 @@ class ConfigError(ValueError):
         self.code = code
 
 
+def _strict_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ConfigError("DUPLICATE_JSON_KEY", key)
+        result[key] = value
+    return result
+
+
+def _reject_constant(value):
+    raise ConfigError("INVALID_JSON_CONSTANT", value)
+
+
 def read_json(path):
     try:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        data = json.loads(Path(path).read_text(encoding="utf-8"),
+                          object_pairs_hook=_strict_object, parse_constant=_reject_constant)
+    except ConfigError:
+        raise
     except (OSError, ValueError) as exc:
         raise ConfigError("INVALID_JSON", str(exc)) from exc
     if not isinstance(data, dict):
@@ -39,7 +55,7 @@ def load_config(path):
 
 
 def validate_config(path, data):
-    if data.get("schema_version") != 1:
+    if isinstance(data.get("schema_version"), bool) or data.get("schema_version") != 1:
         raise ConfigError("SCHEMA_VERSION", "Expected schema_version 1")
     for key in ("project_id", "title", "root"):
         if not isinstance(data.get(key), str) or not data[key].strip():

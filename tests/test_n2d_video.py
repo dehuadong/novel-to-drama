@@ -1,0 +1,377 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from n2d_video import SECTIONS, compile_video, validate_segment, validate_video
+from n2d_compile import compile_prompt
+from n2d_project import query
+
+
+def ref(workline="line-a", artifact="asset-source", revision="1"):
+    return {"scope": {"project": "demo", "workline": workline},
+            "artifact_id": artifact, "revision": revision}
+
+
+def payload():
+    return {
+        "schema_version": 1,
+        "scope": {"project": "demo", "workline": "line-a"},
+        "source_versions": {"script": "r1", "storyboard": "r2"},
+        "segment": {
+            "id": "SEG-001",
+            "planned_generation_duration_ms": 6000,
+            "entry_state_ref": ref("line-a", "storyboard", "r2"),
+            "exit_state_ref": ref("line-a", "storyboard", "r2"),
+            "reference_plan_ref": ref("line-a", "p12-reference-plan", "r1"),
+            "ordered_spans": [
+                {"shot_ref": "SHOT-001", "source_domain": "shot:SHOT-001",
+                 "source_interval": {"domain": "shot:SHOT-001", "start_ms": 0, "end_ms": 3000},
+                 "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 3000},
+                 "phase_refs": ["PHASE-001"]},
+                {"shot_ref": "SHOT-002", "source_domain": "shot:SHOT-002",
+                 "source_interval": {"domain": "shot:SHOT-002", "start_ms": 0, "end_ms": 3000},
+                 "local_interval": {"domain": "segment", "start_ms": 3000, "end_ms": 6000},
+                 "phase_refs": []}
+            ],
+            "reference_plan": [
+                {"logical_id": "CHAR-A", "ref": ref(), "representation": "portrait-front",
+                 "media_type": "image", "necessity": "required", "roles": [{"target": "identity", "controls": ["face"],
+                 "excludes": ["pose"]}], "status": "planned"}
+            ],
+            "reference_bindings": [{"segment_id": "SEG-001", "logical_id": "CHAR-A", "local_token": "@图1", "order": 0}],
+            "sound_refs": [ref("line-a", "sound-plan", "r1")]
+        },
+        "sections": {
+            "画幅风格": "9:16真人写实，低饱和自然光。",
+            "场景资产": "计划引用CHAR-A，仅控制人物身份。",
+            "核心人物": "甲，沿用已确认造型。",
+            "站位声明": "00:00甲坐在桌旁，右手持杯。",
+            "时间轴分镜": "00:00–00:03甲放下杯；00:03–00:06甲抬眼说：“请坐（停顿）。”",
+            "音效": "室内环境声，无配乐。",
+            "强制禁止项": "不增加额外人物或对白。"
+        },
+        "declared_tokens": ["@图1"]
+    }
+
+
+class SegmentValidationTests(unittest.TestCase):
+    def test_valid_multishot_segment_and_planned_media(self):
+        result = validate_segment(payload())
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
+        self.assertEqual(result["coverage"]["spans"], 2)
+        self.assertEqual(result["coverage"]["references"], 1)
+
+    def test_bool_is_not_integer_duration(self):
+        data = payload()
+        data["segment"]["planned_generation_duration_ms"] = True
+        result = validate_segment(data)
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("INVALID_GENERATION_DURATION", {d["code"] for d in result["diagnostics"]})
+
+    def test_time_domains_must_be_explicit(self):
+        data = payload()
+        data["segment"]["ordered_spans"][0]["local_interval"]["domain"] = "edit"
+        result = validate_segment(data)
+        self.assertIn("TIME_DOMAIN_MISMATCH", {d["code"] for d in result["diagnostics"]})
+
+    def test_overlapping_local_intervals_fail(self):
+        data = payload()
+        data["segment"]["ordered_spans"][1]["local_interval"]["start_ms"] = 2500
+        result = validate_segment(data)
+        self.assertIn("LOCAL_INTERVAL_OVERLAP", {d["code"] for d in result["diagnostics"]})
+
+    def test_undeclared_gap_is_partial_not_pass(self):
+        data = payload()
+        data["segment"]["ordered_spans"][1]["local_interval"]["start_ms"] = 3500
+        result = validate_segment(data)
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertIn("UNDECLARED_TIMELINE_GAP", {d["code"] for d in result["diagnostics"]})
+
+    def test_intentional_gap_is_allowed(self):
+        data = payload()
+        data["segment"]["ordered_spans"][1]["local_interval"]["start_ms"] = 3500
+        data["segment"]["intentional_gaps"] = [{"domain": "segment", "start_ms": 3000, "end_ms": 3500}]
+        result = validate_segment(data)
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
+
+    def test_unmounted_plan_does_not_require_media_file(self):
+        data = payload()
+        result = validate_segment(data)
+        self.assertEqual(result["status"], "OK")
+        self.assertNotIn("actual_slot", data["segment"]["reference_plan"][0])
+
+    def test_unverified_mount_claim_is_rejected(self):
+        data = payload()
+        data["segment"]["reference_plan"][0]["actual_slot"] = "@图1"
+        result = validate_segment(data)
+        self.assertIn("UNVERIFIED_MOUNT_CLAIM", {d["code"] for d in result["diagnostics"]})
+
+    def test_role_controls_and_excludes_cannot_conflict(self):
+        data = payload()
+        data["segment"]["reference_plan"][0]["roles"][0]["excludes"] = ["face"]
+        result = validate_segment(data)
+        self.assertIn("CONFLICTING_REFERENCE_ROLE", {d["code"] for d in result["diagnostics"]})
+
+    def test_unknown_platform_limits_are_not_hardcoded(self):
+        data = payload()
+        data["segment"]["planned_generation_duration_ms"] = 45000
+        data["segment"]["ordered_spans"][-1]["local_interval"]["end_ms"] = 45000
+        self.assertEqual(validate_segment(data)["status"], "OK")
+
+    def test_span_list_order_is_not_inferred_from_sorted_time(self):
+        data = payload()
+        data["segment"]["ordered_spans"].reverse()
+        result = validate_segment(data)
+        self.assertIn("SPAN_ORDER_MISMATCH", {d["code"] for d in result["diagnostics"]})
+
+    def test_trailing_unmapped_time_is_reported(self):
+        data = payload()
+        data["segment"]["planned_generation_duration_ms"] = 7000
+        result = validate_segment(data)
+        self.assertIn("UNDECLARED_TRAILING_GAP", {d["code"] for d in result["diagnostics"]})
+
+    def test_repeated_shot_ref_is_allowed_for_distinct_spans(self):
+        data = payload()
+        data["segment"]["ordered_spans"][1]["shot_ref"] = "SHOT-001"
+        data["segment"]["ordered_spans"][1]["phase_refs"] = ["PHASE-002"]
+        result = validate_segment(data)
+        self.assertNotIn("DUPLICATE_SPAN_REF", {d["code"] for d in result["diagnostics"]})
+
+    def test_mounted_reference_requires_evidence(self):
+        data = payload()
+        data["segment"]["reference_plan"][0]["status"] = "mounted"
+        result = validate_segment(data)
+        self.assertIn("MOUNT_EVIDENCE_REQUIRED", {d["code"] for d in result["diagnostics"]})
+
+    def test_invalid_role_fields_are_reported_not_crash(self):
+        data = payload()
+        data["segment"]["reference_plan"][0]["roles"][0]["controls"] = None
+        result = validate_segment(data)
+        self.assertIn("INVALID_REFERENCE_ROLE_FIELDS", {d["code"] for d in result["diagnostics"]})
+
+    def test_cross_project_reference_is_rejected(self):
+        data = payload()
+        data["segment"]["reference_plan"][0]["ref"]["scope"]["project"] = "another-project"
+        result = validate_segment(data)
+        self.assertIn("REFERENCE_PROJECT_MISMATCH", {d["code"] for d in result["diagnostics"]})
+
+    def test_declared_prompt_tokens_must_match_segment_bindings(self):
+        data = payload()
+        data["declared_tokens"] = ["@图10"]
+        with self.assertRaises(Exception) as caught:
+            compile_video(data)
+        self.assertEqual(caught.exception.code, "REFERENCE_BINDING_TOKEN_MISMATCH")
+
+    def test_unknown_generation_duration_is_unverified_not_fabricated(self):
+        data = payload()
+        del data["segment"]["planned_generation_duration_ms"]
+        result = validate_segment(data)
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertIn("GENERATION_DURATION_UNSPECIFIED", {d["code"] for d in result["diagnostics"]})
+
+    def test_binding_order_must_be_contiguous(self):
+        data = payload()
+        data["segment"]["reference_bindings"][0]["order"] = 2
+        result = validate_segment(data)
+        self.assertIn("NONCONTIGUOUS_BINDING_ORDER", {d["code"] for d in result["diagnostics"]})
+
+    def test_direct_compiler_rejects_invalid_segment(self):
+        data = payload()
+        data["segment"]["ordered_spans"][0]["local_interval"]["domain"] = "edit"
+        with self.assertRaises(Exception) as caught:
+            compile_video(data)
+        self.assertEqual(caught.exception.code, "VIDEO_STRUCTURE_INVALID")
+
+    def test_source_intervals_for_same_domain_cannot_overlap(self):
+        data = payload()
+        data["segment"]["ordered_spans"][1]["source_domain"] = "shot:SHOT-001"
+        data["segment"]["ordered_spans"][1]["source_interval"] = {
+            "domain": "shot:SHOT-001", "start_ms": 2000, "end_ms": 4000}
+        result = validate_segment(data)
+        self.assertIn("SOURCE_INTERVAL_OVERLAP", {d["code"] for d in result["diagnostics"]})
+
+    def test_leading_gap_is_allowed_when_explicit(self):
+        data = payload()
+        data["segment"]["ordered_spans"][0]["local_interval"]["start_ms"] = 500
+        data["segment"]["intentional_gaps"] = [{"domain": "segment", "start_ms": 0, "end_ms": 500}]
+        result = validate_segment(data)
+        self.assertNotIn("UNDECLARED_LEADING_GAP", {d["code"] for d in result["diagnostics"]})
+
+    def test_intentional_gap_cannot_overlap_a_span(self):
+        data = payload()
+        data["segment"]["intentional_gaps"] = [{"domain": "segment", "start_ms": 1000, "end_ms": 1500}]
+        result = validate_segment(data)
+        self.assertIn("INTENTIONAL_GAP_OVERLAPS_SPAN", {d["code"] for d in result["diagnostics"]})
+
+
+class VideoCompilationTests(unittest.TestCase):
+    def test_exact_seven_sections_and_order(self):
+        result = compile_video(payload())
+        self.assertEqual(result["section_order"], list(SECTIONS))
+        self.assertEqual([line[1:-1] for line in result["prompt"].splitlines() if line.startswith("【")],
+                         list(SECTIONS))
+        self.assertEqual(result["semantic_status"], "NEEDS_REVIEW")
+        self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
+
+    def test_original_dialogue_and_parenthetical_pauses_are_preserved(self):
+        result = compile_video(payload())
+        self.assertIn("“请坐（停顿）。”", result["prompt"])
+
+    def test_missing_section_is_rejected(self):
+        data = payload()
+        del data["sections"]["音效"]
+        with self.assertRaises(Exception) as caught:
+            compile_video(data)
+        self.assertEqual(caught.exception.code, "MISSING_SECTION")
+
+    def test_unknown_section_is_rejected(self):
+        data = payload()
+        data["sections"]["第八节"] = "不允许"
+        with self.assertRaises(Exception) as caught:
+            compile_video(data)
+        self.assertEqual(caught.exception.code, "UNKNOWN_SECTION")
+
+    def test_unresolved_template_slot_is_rejected(self):
+        data = payload()
+        data["sections"]["核心人物"] = "人物〔待确认〕"
+        with self.assertRaises(Exception) as caught:
+            compile_video(data)
+        self.assertEqual(caught.exception.code, "UNRESOLVED_TEMPLATE_SLOT")
+
+    def test_local_tokens_are_matched_exactly(self):
+        data = payload()
+        data["sections"]["场景资产"] = "使用@图10作为参考。"
+        with self.assertRaises(Exception) as caught:
+            compile_video(data)
+        self.assertEqual(caught.exception.code, "UNDECLARED_REFERENCE_TOKEN")
+
+    def test_video_validation_does_not_claim_semantic_acceptance(self):
+        result = validate_video(payload())
+        self.assertEqual(result["status"], "OK")
+        self.assertEqual(result["result"]["compiled"]["semantic_status"], "NEEDS_REVIEW")
+
+    def test_shared_compiler_dispatches_p12_video(self):
+        result = compile_prompt("video", payload())
+        self.assertEqual(result["section_order"], list(SECTIONS))
+
+    def test_shared_compiler_rejects_unimplemented_kind(self):
+        with self.assertRaises(Exception) as caught:
+            compile_prompt("audio", payload())
+        self.assertEqual(caught.exception.code, "UNSUPPORTED_COMPILE_KIND")
+
+
+class ProjectQueryTests(unittest.TestCase):
+    def test_query_reads_explicit_p12_record_types(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "script.txt").write_text("剧本", encoding="utf-8")
+            source = root / "segments.md"
+            source.write_text(
+                '<!-- N2D-RECORD: SEG-001 -->\n\n```json\n'
+                + json.dumps({"id": "SEG-001", "kind": "generation_segment"}, ensure_ascii=False)
+                + "\n```\n\n<!-- N2D-RECORD: REF-001 -->\n\n```json\n"
+                + json.dumps({"id": "REF-001", "kind": "reference_plan"}, ensure_ascii=False)
+                + "\n```\n", encoding="utf-8")
+            config = root / "project.json"
+            config.write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "title": "测试", "root": ".",
+                "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.txt", "revision": "r1"}}
+            }, ensure_ascii=False), encoding="utf-8")
+            (root / "state.json").write_text(json.dumps({
+                "project_id": "demo", "part": "production",
+                "artifacts": [{"artifact_id": "p12-segments", "kind": "generation_segments",
+                               "path": "segments.md", "revision": "r1", "workline": "line-a"}]
+            }), encoding="utf-8")
+            result = query(config, "line-a", "generation_segment", "SEG-001")
+            self.assertEqual([row["id"] for row in result["records"]], ["SEG-001"])
+            refs = query(config, "line-a", "reference_plan", "REF-001")
+            self.assertEqual([row["id"] for row in refs["records"]], ["REF-001"])
+
+
+class VideoCLITests(unittest.TestCase):
+    def run_cli(self, *args, stdin=None):
+        return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), *map(str, args)],
+                              input=stdin, capture_output=True, text=True, encoding="utf-8")
+
+    def test_compile_video_json_envelope(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "提示词.json"
+            source.write_text(json.dumps(payload(), ensure_ascii=False), encoding="utf-8")
+            result = self.run_cli("compile", "video", "--input", source)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            envelope = json.loads(result.stdout)
+            self.assertEqual(envelope["operation"], "compile.video")
+            self.assertEqual(envelope["result"]["semantic_status"], "NEEDS_REVIEW")
+
+    def test_compile_video_stdin_text_output(self):
+        result = self.run_cli("compile", "video", "--input", "-", "--format", "text",
+                              stdin=json.dumps(payload(), ensure_ascii=False))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(result.stdout.startswith("【画幅风格】"))
+
+    def test_compile_refuses_to_overwrite_input(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "input.json"
+            source.write_text(json.dumps(payload(), ensure_ascii=False), encoding="utf-8")
+            result = self.run_cli("compile", "video", "--input", source, "--output", source)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(json.loads(result.stdout)["diagnostics"][0]["code"], "OUTPUT_OVERWRITES_INPUT")
+
+    def test_video_check_rejects_duplicate_json_keys(self):
+        result = self.run_cli("video-check", "--input", "-", stdin='{"schema_version":1,"schema_version":1}')
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout)["diagnostics"][0]["code"], "DUPLICATE_JSON_KEY")
+
+    def test_explicit_output_is_written_and_default_is_read_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "input.json"
+            output = Path(tmp) / "compiled.txt"
+            source.write_text(json.dumps(payload(), ensure_ascii=False), encoding="utf-8")
+            result = self.run_cli("compile", "video", "--input", source, "--output", output, "--format", "text")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertTrue(output.is_file())
+            self.assertTrue(output.read_text(encoding="utf-8").startswith("【画幅风格】"))
+            self.assertFalse((Path(tmp) / "input.compiled").exists())
+
+    def test_failed_compile_preserves_existing_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "input.json"
+            output = Path(tmp) / "compiled.txt"
+            data = payload()
+            del data["sections"]["音效"]
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            output.write_text("existing valid output", encoding="utf-8")
+            result = self.run_cli("compile", "video", "--input", source, "--output", output, "--format", "text")
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(output.read_text(encoding="utf-8"), "existing valid output")
+
+    def test_boolean_schema_version_is_not_accepted(self):
+        data = payload()
+        data["schema_version"] = True
+        self.assertEqual(validate_segment(data)["status"], "ERROR")
+
+    def test_compile_preserves_partial_status_for_unestimated_duration(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "input.json"
+            data = payload()
+            del data["segment"]["planned_generation_duration_ms"]
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            result = self.run_cli("compile", "video", "--input", source)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(json.loads(result.stdout)["status"], "PARTIAL")
+
+    def test_compile_reports_duplicate_json_key(self):
+        result = self.run_cli("compile", "video", "--input", "-",
+                              stdin='{"schema_version":1,"schema_version":1}')
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout)["diagnostics"][0]["code"], "DUPLICATE_JSON_KEY")
+
+
+if __name__ == "__main__":
+    unittest.main()
