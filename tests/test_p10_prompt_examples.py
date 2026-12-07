@@ -31,6 +31,26 @@ class P10PromptExamples(unittest.TestCase):
                     self.assertIn("纯灰无接缝背景", prompt)
                     self.assertIn("柔和均匀中性照明", prompt)
 
+    def test_static_vfx_and_same_category_character_examples(self):
+        data = json.loads((ROOT / "tests/fixtures/p10_asset_matching_examples.json").read_text(encoding="utf-8"))
+        effect = data["static_vfx_example"]["prompt"]
+        for phrase in ("单幅静态特效", "淡蓝色半透明球形光团", "亮度", "透明度",
+                       "边缘", "空间范围", "木杖", "局部照亮"):
+            self.assertIn(phrase, effect)
+        for forbidden in ("运动轨迹", "消散过程", "持续时间", "施法动作"):
+            self.assertIn(forbidden, effect)
+        pair = data["character_pair_example"]["characters"]
+        self.assertEqual(len(pair), 2)
+        self.assertEqual({item["id"] for item in pair}, {"C-A", "C-B"})
+        self.assertNotEqual(pair[0]["prompt"], pair[1]["prompt"])
+        for prompt in (item["prompt"] for item in pair):
+            self.assertIn("成年男性驿卒", prompt)
+            self.assertIn("青灰交领粗布短衣", prompt)
+        self.assertIn("长方脸", pair[0]["prompt"])
+        self.assertIn("圆方脸", pair[1]["prompt"])
+        self.assertIn("左眉尾", pair[0]["prompt"])
+        self.assertIn("右颊", pair[1]["prompt"])
+
     def test_scene_shared_facts(self):
         cases = {c["template"]: c["prompt"] for c in json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]}
         for fact in ("南门至北侧桌案为主轴", "东墙一扇木格窗", "西墙一座木架", "午后东窗漫射自然光"):
