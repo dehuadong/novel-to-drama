@@ -92,8 +92,7 @@ class VideoPromptContractTests(unittest.TestCase):
                     "【时间轴分镜】", "【音效】", "【强制禁止项】")
         chunks = [source[starts[n]:starts[n + 1] if n + 1 < len(starts) else len(source)]
                   for n in range(len(starts))]
-        data["segments"][0]["prompt"] = "\\n".join(reversed(chunks))
-        data["segments"][0]["prompt"] = bad_prompt
+        data["segments"][0]["prompt"] = "\n\n".join(reversed(chunks))
         result = validate(data)
         codes = {d["code"] for d in result["diagnostics"]}
         self.assertIn("SEVEN_SECTION_COUNT", codes)
