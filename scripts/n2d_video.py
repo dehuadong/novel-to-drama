@@ -352,28 +352,30 @@ def validate(payload):
                 diagnostics.append(_diag("INVALID_DIALOGUE_SOURCE", "dialogue text is required", segment_id))
                 continue
             dialogue_text_counts[dialogue["text"]] = dialogue_text_counts.get(dialogue["text"], 0) + 1
-            if dialogue["text"] not in segment.get("prompt", ""):
+            safe_prompt = prompt_text if isinstance(prompt_text, str) else ""
+            if dialogue["text"] not in safe_prompt:
                 diagnostics.append(_diag("DIALOGUE_NOT_PRESERVED", "original dialogue missing from prompt", segment_id))
             if dialogue.get("speaker") is None or dialogue.get("source_locator") is None:
                 diagnostics.append(_diag("DIALOGUE_SOURCE_UNLOCATED", "speaker and source_locator required", segment_id))
             delivery_note = dialogue.get("delivery_note")
             if delivery_note is not None:
-                prompt_text = segment.get("prompt", "")
-                if not isinstance(delivery_note, str) or delivery_note not in prompt_text:
+                safe_prompt = prompt_text if isinstance(prompt_text, str) else ""
+                if not isinstance(delivery_note, str) or delivery_note not in safe_prompt:
                     diagnostics.append(_diag("DIALOGUE_DELIVERY_NOTE_MISSING", "parenthetical breath/pause/performance note must be outside the preserved dialogue text", segment_id))
                 else:
-                    note_at = prompt_text.find(delivery_note)
+                    note_at = safe_prompt.find(delivery_note)
                     inside_quote = False
                     for opening, closing in (("“", "”"), ("「", "」"), ("『", "』"), ('"', '"')):
-                        open_at = prompt_text.rfind(opening, 0, note_at)
-                        close_at = prompt_text.find(closing, note_at + len(delivery_note))
+                        open_at = safe_prompt.rfind(opening, 0, note_at)
+                        close_at = safe_prompt.find(closing, note_at + len(delivery_note))
                         if open_at >= 0 and close_at >= 0 and open_at < note_at < close_at:
                             inside_quote = True
                             break
                     if inside_quote:
                         diagnostics.append(_diag("DIALOGUE_DELIVERY_NOTE_INSIDE_TEXT", "delivery note cannot be embedded in quoted dialogue", segment_id))
         for text, expected_count in dialogue_text_counts.items():
-            if segment.get("prompt", "").count(text) != expected_count:
+            safe_prompt = prompt_text if isinstance(prompt_text, str) else ""
+            if safe_prompt.count(text) != expected_count:
                 diagnostics.append(_diag("DIALOGUE_OCCURRENCE_MISMATCH", "dialogue occurrences must match source occurrences", segment_id))
     missing = sorted(set(required_shots) - covered)
     if missing:
