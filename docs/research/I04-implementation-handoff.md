@@ -7,7 +7,8 @@ I04已按Issue驱动启动。原实施内容曾集中在一个长期分支及PR�
 - 分支：`implementation/i04-p12-video-prompts`
 - I03合并基线：`80b6197922f1fc46e3d4897c53bef184d27b64ea`
 - 当前已核实main HEAD：`4bf2bfdbc55a4299138f1e56a9f44fb0335e4bfa`（仅含纠正误落main的三份草稿文件的删除提交；I03合并提交仍为其功能基线）。
-- 原综合分支当前已核实HEAD：`93753f59988a992b1360a284fd2002a07ece1383`；PR #83仍为Draft、base=main、28个变更文件、mergeable=true。最新Actions run `47734691838` 对该HEAD通过：191 tests OK，技能结构53 checks/0 errors，P10风格库74 cards/814 slots。该结果只代表工程验证，不代表专业内容验收。
+- 原综合分支当前HEAD：`f71acfdd3410de3923eb0e0f02f2907e87601f4a`；PR #83仍为Draft、base=main、28个变更文件，作为快照不合并。该分支Actions历史通过不替代批次验收。
+- 当前实施批次I04-A：Issue #84、PR #85（Draft），分支`implementation/i04-a-p12-professional-skill`，HEAD `9a1be5958fc9a192a86f9d431c8b2593eb0c0172`。最新Actions run `47739203424`通过：149 tests OK；技能结构53 checks/0 errors；P10风格库74 cards/814 slots。PR仅含10份P12专业技能文件及1份必要兼容性测试文件；`projects/`为0。该结果只代表工程验证，不代表用户最终验收。
 - `projects/`未修改；没有生成真实图像、视频或音频。
 - 纠偏记录：首批三份新增文件创建时曾遗漏branch参数，短暂落到main；已立即将内容补入I04分支，并从main删除这些未审查草稿。Issue #82有完整说明。后续所有文件写入均显式指定I04分支。
 
@@ -54,17 +55,17 @@ I04已按Issue驱动启动。原实施内容曾集中在一个长期分支及PR�
 
 |批次|实施范围|主要文件/产物|完成条件|
 |---|---|---|---|
-|I04-A 专业技能主体|P12入口、五任务、八模块及Seedance适配；七段式唯一模板、生成段规划和专业职责边界|shot-prompt-design/SKILL.md；model-adapters.md、generation-segment-planning.md、video-prompt-template.md、seedance-25-text-video-prompts.md，以及使技能入口引用完整所必需的其他P12专业参考文件|专业技能正文完整、模块锚点完整、七段式与R02/R04/R06一致；无旧一镜一提示词强制规则；不含机械脚本|
-|I04-B 专业配套资源|参考素材职责、P11预演编译、跨段连续性/剪辑、声音对白、质量审查与诊改|reference-asset-mapping.md、storyboard-previsualization.md、segment-continuity-and-editing.md、audio-and-dialogue-sync.md、prompt-quality-review.md|完整迁移研究正文适用内容；P10/P11职责不重复建设；合法计划素材占位；完成专业内容逐项验收|
-|I04-C 机械执行层|P12结构校验、文字编译、时间/引用/版本/状态检查、项目查询接口及错误处理|scripts/n2d_video.py、必要的n2d.py/n2d_project.py变更、脚本使用说明|机械契约与ME05/ME07一致；真实子进程验证；不生成媒体、不修改作品|
-|I04-D 集成与最终验收|总控注册、跨阶段接口、回归测试、交接及PR证据整理|任务/资源注册表、workflow/phase验收规范、P13/P14必要接口、测试、I03/P11-P12/I04交接|研究符合性、专业资源、机械能力、兼容性、项目隔离逐项验收；最新HEAD CI通过；PR逐批读回核实|
+|I04-A P12完整专业技能包|P12入口、五任务、八模块、Seedance适配及全部强引用专业参考资源；七段式、生成段、素材、预演、连续性、声音、质量审查|shot-prompt-design/SKILL.md及其9份references；tests/test_production_prompt_contract.py中P12兼容性/专业资源断言|技能入口引用完整；R02/R04/R06专业内容逐项迁移；七段式唯一；计划素材占位合法；研究适用方法完整；专业人工验收通过|
+|I04-B 共享注册与跨阶段接口|总控任务/资源注册、workflow/phase验收导航、P13/P14必要接口同步及P11/P12交接边界|task-definitions.json、resource-registry.json、workflow-anchors.md、phase-validation-spec.md；P13/P14相关SKILL与reference；必要的I03/P11-P12交接同步|完整任务/资源锚点注册；不把P13/P14完整实施提前纳入；P13/P14调用P12生成段与唯一质量路由；跨阶段完整ID无歧义|
+|I04-C 机械执行层|P12结构校验、文字编译、时间/引用/版本/状态检查、项目查询接口及错误处理|scripts/n2d_video.py、必要的n2d.py/n2d_project.py变更、scripts/README.md|机械契约与ME05/ME07一致；CLI真实子进程验证；读写安全、错误状态及项目隔离明确；不生成媒体、不修改作品|
+|I04-D 测试、集成与最终验收|ME07矩阵测试、跨阶段回归、研究符合性证据、PR/Issue及交接收尾|tests/test_n2d_video.py、必要回归测试、docs/research/I04-implementation-handoff.md及必要交接更新|正反例与专业审查矩阵闭合；研究符合性、专业资源、机械能力、兼容性、项目隔离逐项验收；最新HEAD CI通过；用户验收后才合并|
 
 批次边界说明：
-- I04-A与I04-B均属于P12专业成果；为避免技能入口引用不存在的模块文件，若文件间存在强引用，A/B可调整文件归属，但不得把不完整技能包合并到main。
+- I04-A一次性迁移完整P12专业技能包，避免入口引用尚不存在的模块；I04-B不再拆分P12专业文件，而负责共享注册与跨阶段接口。
 - I04-C依赖A/B冻结的数据与专业契约；不得先实现机械结构再反向简化研究规则。
 - I04-D最后进行，CI和测试只验证工程契约，不代替专业验收。
 - 既有综合分支/PR #83保留为比对来源，不再直接合并；新批次从main按已验收内容逐步重建，避免重复提交和整批合并。
-- 当前只启动I04-A；I04-B/C/D不并行开工。
+- 当前只启动I04-A；I04-B/C/D不并行开工。I04-A最新HEAD工程检查通过，专业人工验收仍在进行，尚未请求用户验收或合并。
 
 ## 当前机械实现
 `n2d_video.py`提供：
