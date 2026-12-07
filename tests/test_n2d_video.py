@@ -34,6 +34,11 @@ def payload():
         "schema_version": 1,
         "scope": {"project": "demo", "workline": "line-a"},
         "input_versions": {"p10": "assets-v1", "p11": "storyboard-v1", "script": "script-v1"},
+        "source_refs": {
+            "p10_assets": {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "p10-assets", "revision": "assets-v1"},
+            "p11_storyboard": {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "p11-storyboard", "revision": "storyboard-v1"},
+            "script": {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "script", "revision": "script-v1"}
+        },
         "model_contract": {"model_id": "seedance-2.5", "platform": "other-platform", "mode": "r2v",
             "evidence": [{"claim": "Seedance 2.5 multimodal reference capability",
                           "scope": "Seed official Seedance 2.5 release",
@@ -42,7 +47,10 @@ def payload():
         "source_shots": [{"id": "SH001"}, {"id": "SH002"}],
         "source_phases": [{"id": "PH001"}, {"id": "PH002"}],
         "source_states": [{"id": "STATE-IN"}, {"id": "STATE-OUT"}],
-        "known_assets": [{"id": "SCENE-1", "version": "v1", "scope": {"project": "demo", "workline": "line-a"}}, {"id": "CHAR-A", "version": "v2", "scope": {"project": "demo", "workline": "line-a"}}],
+        "known_assets": [
+            {"id": "SCENE-1", "ref": {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "p10-assets", "revision": "assets-v1", "record_id": "SCENE-1"}},
+            {"id": "CHAR-A", "ref": {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "p10-assets", "revision": "assets-v1", "record_id": "CHAR-A"}}
+        ],
         "required_shot_refs": ["SH001", "SH002"],
         "segments": [{
             "id": "SEG001", "shot_refs": ["SH001", "SH002"], "phase_refs": ["PH001", "PH002"],
@@ -54,9 +62,9 @@ def payload():
             ],
             "prompt": prompt(),
             "reference_plan": [
-                {"logical_id": "PLAN-SCENE-1", "asset_ref": "SCENE-1", "asset_version": "v1", "kind": "image", "status": "planned",
+                {"logical_id": "PLAN-SCENE-1", "ref": {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "p10-assets", "revision": "assets-v1", "record_id": "SCENE-1"}, "kind": "image", "status": "planned",
                  "responsibilities": ["场景布局"], "excludes": ["人物动作"]},
-                {"logical_id": "PLAN-CHAR-A", "asset_ref": "CHAR-A", "asset_version": "v2", "kind": "image", "status": "planned",
+                {"logical_id": "PLAN-CHAR-A", "ref": {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "p10-assets", "revision": "assets-v1", "record_id": "CHAR-A"}, "kind": "image", "status": "planned",
                  "responsibilities": ["人物身份"], "excludes": ["姿态"]}
             ],
             "audio_events": [{"domain": "segment", "start_ms": 0, "end_ms": 6000, "kind": "ambience"}],
@@ -223,11 +231,11 @@ class VideoPromptContractTests(unittest.TestCase):
 
     def test_asset_plan_rejects_cross_workline_and_stale_version(self):
         data = payload()
-        data["known_assets"][0]["scope"]["workline"] = "line-b"
-        data["segments"][0]["reference_plan"][1]["asset_version"] = "old-version"
+        data["known_assets"][0]["ref"]["scope"]["workline"] = "line-b"
+        data["segments"][0]["reference_plan"][1]["ref"]["revision"] = "old-version"
         codes = {d["code"] for d in validate(data)["diagnostics"]}
-        self.assertIn("CROSS_SCOPE_ASSET_REFERENCE", codes)
-        self.assertIn("STALE_ASSET_VERSION", codes)
+        self.assertIn("CROSS_SCOPE_REF", codes)
+        self.assertIn("ASSET_REF_MISMATCH", codes)
 
     def test_compile_returns_text_only_prompt_and_does_not_generate_media(self):
         result = compile_prompts(payload())
@@ -332,8 +340,8 @@ class VideoPromptContractTests(unittest.TestCase):
     def test_same_asset_can_have_multiple_representations_and_responsibilities(self):
         data = payload()
         second = data["segments"][0]["reference_plan"][1]
-        second["asset_ref"] = "SCENE-1"
-        second["asset_version"] = "v1"
+        second["ref"] = {"scope": {"project": "demo", "workline": "line-a"}, "artifact_id": "p10-assets",
+                         "revision": "assets-v1", "record_id": "SCENE-1", "selector": "reverse-angle"}
         second["representation"] = "reverse-angle"
         second["responsibilities"] = ["空间反打角度"]
         self.assertEqual(validate(data)["status"], "OK")
