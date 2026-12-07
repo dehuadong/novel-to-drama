@@ -193,7 +193,8 @@ def build_graph(rows, project, diagnostics):
             if error:
                 diagnostics.append({"code": error, "id": row["id"], "ref": ref})
             for target in targets:
-                if target["scope"]["workline"] != row["scope"]["workline"] and not (shared or target.get("access", {}).get("shared") is True):
+                if target["scope"]["workline"] != row["scope"]["workline"] and not (shared or target.get("access", {}).get("shared") is True or
+                        row.get("access", {}).get("shared") is True and "scope" not in ref):
                     diagnostics.append({"code": "CROSS_WORKLINE_REFERENCE", "id": row["id"], "ref": ref})
                     continue
                 graph[key(row)].add(key(target))
