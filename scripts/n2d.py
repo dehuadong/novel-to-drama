@@ -187,7 +187,8 @@ def main(argv=None):
                 project_data, project_root, indexed, project_diagnostics = records(args.config, args.workline)
                 from n2d_core import select_part, inside
                 production_part = select_part(project_data, "production")
-                guard_paths = {inside(project_root, production_part["state_path"])}
+                guard_paths = {inside(project_root, production_part["state_path"]),
+                               Path(args.config).resolve()}
                 guard_paths.update(inside(project_root, row["source_locator"]["path"]) for row in indexed)
                 script_ref_for_guard = project_data.get("inputs", {}).get("script_ref")
                 if script_ref_for_guard:
