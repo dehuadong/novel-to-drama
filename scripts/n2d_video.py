@@ -105,11 +105,29 @@ def validate(payload):
         if isinstance(shot_refs, list):
             covered.update(x for x in shot_refs if isinstance(x, str) and x in shots)
         _refs(segment, "phase_refs", set(phases), segment_id, diagnostics)
-        start, end = segment.get("local_start_ms"), segment.get("local_end_ms")
-        if isinstance(start, bool) or not isinstance(start, int) or start != 0:
-            diagnostics.append(_diag("SEGMENT_LOCAL_TIME_MUST_START_AT_ZERO", "local_start_ms must be integer 0", segment_id))
-        if isinstance(end, bool) or not isinstance(end, int) or end <= 0:
-            diagnostics.append(_diag("INVALID_SEGMENT_DURATION", "local_end_ms must be positive integer milliseconds", segment_id))
+        local_interval = segment.get("local_interval")
+        if not isinstance(local_interval, dict) or local_interval.get("domain") != "segment":
+            diagnostics.append(_diag("MISSING_LOCAL_INTERVAL_DOMAIN", "local_interval must use domain=segment", segment_id))
+            start, end = None, None
+        else:
+            start, end = local_interval.get("start_ms"), local_interval.get("end_ms")
+            if local_interval.get("status") not in {"planned", "estimated", "verified"}:
+                diagnostics.append(_diag("INVALID_LOCAL_INTERVAL_STATUS", "status must be planned, estimated or verified", segment_id))
+            if isinstance(start, bool) or not isinstance(start, int) or start != 0:
+                diagnostics.append(_diag("SEGMENT_LOCAL_TIME_MUST_START_AT_ZERO", "local_interval.start_ms must be integer 0", segment_id))
+            if isinstance(end, bool) or not isinstance(end, int) or end <= 0:
+                diagnostics.append(_diag("INVALID_SEGMENT_DURATION", "local_interval.end_ms must be positive integer milliseconds", segment_id))
+        for field, expected_domain in (("story_interval", "story"), ("edit_interval", "edit"), ("source_interval", "source")):
+            interval = segment.get(field)
+            if interval is not None:
+                if not isinstance(interval, dict) or interval.get("domain") != expected_domain:
+                    diagnostics.append(_diag("INVALID_TIME_DOMAIN", field + " must use domain=" + expected_domain, segment_id))
+                else:
+                    a, b = interval.get("start_ms"), interval.get("end_ms")
+                    if any(isinstance(v, bool) or not isinstance(v, int) for v in (a, b)) or a < 0 or b <= a:
+                        diagnostics.append(_diag("INVALID_TIME_INTERVAL", field + " requires positive integer milliseconds", segment_id))
+                    if interval.get("status") not in {"planned", "estimated", "verified"}:
+                        diagnostics.append(_diag("INVALID_TIME_INTERVAL_STATUS", field, segment_id))
         if byteplus and model.get("model_id") == "seedance-2.5" and isinstance(end, int) and not isinstance(end, bool):
             if end < 4000 or end > 30000:
                 diagnostics.append(_diag("BYTEPLUS_DURATION_OUT_OF_RANGE", "BytePlus Seedance 2.5 duration must be 4000–30000ms", segment_id))
@@ -123,6 +141,8 @@ def validate(payload):
                 diagnostics.append(_diag("INVALID_TIMELINE_ITEM", "timeline item must be object", segment_id))
                 continue
             a, b = item.get("start_ms"), item.get("end_ms")
+            if item.get("domain") != "segment":
+                diagnostics.append(_diag("INVALID_TIMELINE_DOMAIN", "timeline intervals must use segment-local time", segment_id))
             if any(isinstance(v, bool) or not isinstance(v, int) for v in (a, b)) or a < 0 or b <= a:
                 diagnostics.append(_diag("INVALID_TIMELINE_INTERVAL", "interval must be positive integer milliseconds", segment_id))
                 continue
@@ -175,6 +195,8 @@ def validate(payload):
                 diagnostics.append(_diag("INVALID_AUDIO_EVENT", "audio event must be object", segment_id))
                 continue
             a, b = event.get("start_ms"), event.get("end_ms")
+            if event.get("domain", "segment") != "segment":
+                diagnostics.append(_diag("INVALID_AUDIO_DOMAIN", "audio event interval must use segment-local time", segment_id))
             if any(isinstance(v, bool) or not isinstance(v, int) for v in (a, b)) or a < 0 or b <= a:
                 diagnostics.append(_diag("INVALID_AUDIO_INTERVAL", "audio interval must be positive integer milliseconds", segment_id))
             elif isinstance(end, int) and not isinstance(end, bool) and b > end:
