@@ -54,7 +54,7 @@ def main(argv=None):
     project.add_argument("--input")
     compile_command = sub.add_parser("compile")
     compile_sub = compile_command.add_subparsers(dest="compile_kind", required=True)
-    for compile_kind in ("video", "audio"):
+    for compile_kind in ("video", "audio", "package"):
         command = compile_sub.add_parser(compile_kind)
         command.add_argument("--input", required=True)
         command.add_argument("--output")
