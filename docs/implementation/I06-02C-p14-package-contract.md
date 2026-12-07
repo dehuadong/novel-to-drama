@@ -40,3 +40,7 @@ Ref按project/workline/artifact_id/revision及可选record_id精确解析；索�
 
 ## I06-02D补充：交付目标—来源映射
 每条batch的artifact_ref必须显式提供`covers_target_ids`，且只能指向本批次`target_ids`中的适用目标。目标列入批次但没有任何来源引用映射时报告TARGET_WITHOUT_SOURCE_MAPPING，不计入covered；目标未列入批次报告MISSING_TARGET_COVERAGE。状态为`not_applicable`的目标不要求批次覆盖，也不能被来源映射为实际交付目标，单独计入`not_applicable`。该映射只表达来源覆盖关系，不自动判断专业语义完整性。
+
+
+## I06-02D-2：P12生成段专业编译的项目索引接线
+`compile video --input SEGMENT.json --config PROJECT.json --workline LINE`在原有七段式结构验证与编译基础上，调用既有`validate_segment_sources`，从共享项目索引解析P11故事板边界、P12参考计划及P10资产引用。项目/工作线必须与配置一致；跨工作线资产仅在项目索引明确`shared_with`授权时允许。将跨阶段诊断和引用版本写入编译封套；不重写P11/P10事实，不生成实际媒体，不改变七段式正文规则。未传`--config/--workline`时保持既有独立编译行为。
