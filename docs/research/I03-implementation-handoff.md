@@ -19,7 +19,7 @@ I03 已在独立分支实施，尚未合并。
 4. `docs/research/P11-P12-existing-skill-gap-matrix.md`（R02）：现有技能缺口、冲突和保留/替换决定。
 5. `docs/research/R06-integrated-implementation-plan.md`：I03文件清单、任务调用、接口和 `test_n2d_storyboard.py` 测试矩阵。
 6. `docs/research/ME05-*` 与 `docs/research/ME07-validation-and-acceptance-design.md` 中P11相关数据契约和验证边界。
-7. P10现行技能：`N2D-P10-M01/M04/M06/M07/M08/M09`、唯一白模模板、style-fit及style-translation；P11复用，不复制模板、风格卡或静态资产事实。
+7. P10现行技能：`N2D-P10-M01`、`N2D-P10-M04`、`N2D-P10-M06`、`N2D-P10-M07`、`N2D-P10-M08`、`N2D-P10-M09`、唯一白模模板、style-fit及style-translation；P11复用，不复制模板、风格卡或静态资产事实。
 8. `docs/research/I02-implementation-handoff.md` 最新状态段及本文件。
 
 ## 实施文件
