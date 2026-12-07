@@ -1,3 +1,4 @@
+import hashlib
 import json
 import sys
 import tempfile
@@ -5,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from n2d_core import ConfigError, inside, load_config, script_path, select_part
+from n2d_core import ConfigError, inside, load_config, script_path, select_part, verify_source_guards
 
 
 class CoreTests(unittest.TestCase):
