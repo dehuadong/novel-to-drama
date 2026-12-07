@@ -16,7 +16,7 @@ AGENTS L112–150规定四状态文件职责、Git历史、并行批次后同步
 |scripts/validate_witness_fidelity.py|183行，normalize/compare/load_approved_edits/validate/main；L167–168默认WUGUO及特定作品|ME02-B02核读，限定适用原著路径|
 CI .github/workflows/validate.yml L9–18路径过滤，L32 unittest、L34 validate_skills；5测试文件定位，下一批读实际测试与过滤边界。
 ## 已确认差距（静态源码）
-G01 P1任务漂移：original-work-research L22 N2D-P1-T06已合并排版复核定稿，workflow-anchors L20 N2D-P1-T01—N2D-P1-T06；task-log模板仍旧 N2D-P1-T07 语义，n2d_validation L12 TASKS P1=7，L229/245/250/254/259/270/292诊断仍T07。旧锚点兼容映射/迁移需设计，不删除历史记录；新契约应单源。
+G01 P1任务漂移：original-work-research L22 N2D-P1-T06已合并排版复核定稿，workflow-anchors L20 N2D-P1-T01—N2D-P1-T06；task-log模板仍保留 legacy-P1-T07 语义，n2d_validation L12 TASKS P1=7，L229/245/250/254/259/270/292诊断仍T07。旧锚点兼容映射/迁移需设计，不删除历史记录；新契约应单源。
 G02 CI与手动核验边界：总控L102/113/116/138允许不运行；Validator L299附近 ready_for_review 要求auto passed/passed_with_warnings/waived，not_run失败，而accepted允许not_run。实际规则冲突；应按用户决定修复，非必要核验不强制豁免。保留真实内容审查。
 G03 原著硬依赖：L12–14 TASKS/UPSTREAM/PROMPT_OUTPUTS固定，L105–149入口要求原著定本及P6交接；load L88–104要求work_title/work_version/source_manifest。需来源适用性及实际输入成熟度路由，不能简单删除所有依赖。
 G04 P9电影入口：L115–125注释允许一种媒介，实际跳过scene_outline要求，却仍要求episode_outline，OR条件写在scene_outline分支且不可达。电影单线可能误阻断。按已授权工作线选择对应输入。
