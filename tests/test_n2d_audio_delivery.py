@@ -194,6 +194,41 @@ class UnifiedCompileTests(unittest.TestCase):
         self.assertEqual(result["template_id"], "CHAR-4")
         self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
 
+    def test_cli_compile_image_preview_and_package(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            cli = SCRIPTS / "n2d.py"
+            from n2d_templates import compile_template
+            template = compile_template("CHAR-4")
+            image_input = root / "image.json"
+            image_input.write_text(json.dumps({"template_id": "CHAR-4",
+                "values": {slot["name"]: "合成测试内容" for slot in template["slots"] if slot["required"]}},
+                ensure_ascii=False), encoding="utf-8")
+            image_run = subprocess.run([sys.executable, str(cli), "compile", "image", "--input", str(image_input)],
+                                       capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(image_run.returncode, 0, image_run.stdout + image_run.stderr)
+            self.assertEqual(json.loads(image_run.stdout)["operation"], "compile.image")
+
+            preview_input = root / "preview.json"
+            preview_input.write_text(json.dumps({
+                "schema_version": 1, "scope": {"project": "demo", "workline": "A"},
+                "panels": [{"id": "PN-1", "selection_kind": "manual_previs",
+                    "source_refs": [{"kind": "shot", "id": "SH-1"}],
+                    "previs_prompt": "检查门内人物站位、视线和空间遮挡。"}]}, ensure_ascii=False), encoding="utf-8")
+            preview_run = subprocess.run([sys.executable, str(cli), "compile", "preview", "--input", str(preview_input)],
+                                         capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(preview_run.returncode, 0, preview_run.stdout + preview_run.stderr)
+            self.assertEqual(json.loads(preview_run.stdout)["operation"], "compile.preview")
+
+            package_file = root / "package.json"
+            package_file.write_text(json.dumps(package_input(), ensure_ascii=False), encoding="utf-8")
+            package_run = subprocess.run([sys.executable, str(cli), "compile", "package", "--input", str(package_file)],
+                                         capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(package_run.returncode, 0, package_run.stdout + package_run.stderr)
+            package_result = json.loads(package_run.stdout)
+            self.assertEqual(package_result["operation"], "compile.package")
+            self.assertEqual(package_result["result"]["acceptance_status"], "NOT_ACCEPTED")
+
     def test_cli_compile_audio_json_and_text(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
