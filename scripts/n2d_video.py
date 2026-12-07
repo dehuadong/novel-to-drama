@@ -270,6 +270,33 @@ def validate_segment(payload):
                          "references": len(references), "bindings": len(bindings)}}
 
 
+def render_section(value, name):
+    """Render explicitly decided whole-text nodes; never evaluate conditions."""
+    if isinstance(value, str):
+        return value
+    if not isinstance(value, dict) or set(value) != {"ordered_nodes"}:
+        raise ConfigError("INVALID_SECTION_NODES", name)
+    nodes = value["ordered_nodes"]
+    if not isinstance(nodes, list):
+        raise ConfigError("INVALID_SECTION_NODES", name)
+    chunks = []
+    for node in nodes:
+        if not isinstance(node, dict) or node.get("kind") not in ("text", "conditional"):
+            raise ConfigError("INVALID_SECTION_NODE", name)
+        status = node.get("condition_status")
+        if node["kind"] == "conditional":
+            if status not in ("include", "exclude"):
+                raise ConfigError("UNDECIDED_SECTION_CONDITION", name)
+        elif status is not None:
+            raise ConfigError("INVALID_SECTION_CONDITION", name)
+        text = node.get("text")
+        if not isinstance(text, str) or not text.strip():
+            raise ConfigError("INVALID_SECTION_NODE_TEXT", name)
+        if status != "exclude":
+            chunks.append(text)
+    return "".join(chunks)
+
+
 def compile_video(payload):
     """Assemble the one approved seven-section body without semantic rewriting."""
     if not isinstance(payload, dict) or payload.get("schema_version") != 1:
@@ -290,7 +317,7 @@ def compile_video(payload):
         raise ConfigError("MISSING_SECTION", ", ".join(missing))
     chunks = []
     for name in SECTIONS:
-        value = sections[name]
+        value = render_section(sections[name], name)
         if not isinstance(value, str) or not value.strip():
             raise ConfigError("EMPTY_SECTION", name)
         if UNRESOLVED.search(value):

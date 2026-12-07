@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from n2d_video import SECTIONS, compile_video, validate_segment, validate_video
 from n2d_compile import compile_prompt
+from n2d_core import ConfigError
 from n2d_project import query
 
 
@@ -250,6 +251,22 @@ class VideoCompilationTests(unittest.TestCase):
         second["sections"]["核心人物"] = "乙，使用@图1保持身份，神情平静。"
         self.assertNotEqual(b["sha256"], compile_video(second)["sha256"])
         self.assertEqual(a, compile_video(first))
+
+    def test_explicit_conditional_sentence_preserves_punctuation_and_planned_reference(self):
+        data = payload()
+        data["sections"]["场景资产"] = {"ordered_nodes": [
+            {"kind": "text", "text": "室内木桌。"},
+            {"kind": "conditional", "condition_status": "exclude", "text": "\n另有窗外人群。"},
+            {"kind": "conditional", "condition_status": "include", "text": "\n@图1为计划参考。"},
+        ]}
+        result = compile_video(data)
+        self.assertIn("室内木桌。\n@图1为计划参考。", result["prompt"])
+        self.assertNotIn("窗外人群", result["prompt"])
+        self.assertEqual(result["section_order"], list(SECTIONS))
+        data["sections"]["场景资产"]["ordered_nodes"][1]["condition_status"] = "unknown"
+        with self.assertRaises(ConfigError) as error:
+            compile_video(data)
+        self.assertEqual(error.exception.code, "UNDECIDED_SECTION_CONDITION")
 
     def test_missing_section_is_rejected(self):
         data = payload()
