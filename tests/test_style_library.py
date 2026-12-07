@@ -89,6 +89,17 @@ class StyleLibraryTests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertIn("catalog drift", result.stdout)
             self.assertEqual(path.read_text(encoding="utf-8"), "{}")
+            for operation in ("list", "search", "filter"):
+                with self.subTest(operation=operation):
+                    args = [sys.executable, str(SCRIPT), operation, "--lib", str(lib)]
+                    if operation == "search":
+                        args += ["--query", "张艺谋"]
+                    elif operation == "filter":
+                        args += ["--media", "live_action"]
+                    queried = subprocess.run(args, capture_output=True, text=True)
+                    self.assertEqual(queried.returncode, 1, queried.stdout + queried.stderr)
+                    self.assertIn("catalog drift", queried.stdout)
+                    self.assertEqual(path.read_text(encoding="utf-8"), "{}")
             self.assertEqual(invoke("build-index").returncode, 0)
             self.assertEqual(path.read_bytes(), original)
             self.assertEqual(invoke("validate").returncode, 0)
