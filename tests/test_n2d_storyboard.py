@@ -61,7 +61,8 @@ class StoryboardStructureTests(unittest.TestCase):
                   {"id": "PH-2", "shot_refs": ["SH001"], "interval": {"start_ms": 900, "end_ms": 1800}}]
         instances = [{"id": "BOX-1", "asset_ref": "P-BOX-1", "presence": "present", "visibility": "offscreen"}]
         events = [{"id": "EV-1", "instance_ref": "BOX-1", "changes": {"holder": {"from": "A", "to": "B"}},
-                   "source_locator": {"script_ref": "script:scene:1"}}]
+                   "source_locator": {"script_ref": "script:scene:1"}, "story_order": 1,
+                   "shot_or_phase_ref": {"kind": "shot", "id": "SH001"}}]
         panels = [{"id": "PN-1", "source_refs": [{"kind": "shot", "id": "SH001"}],
                    "selection_kind": "production", "instant_or_phase": "PH-1", "creates_cut": False}]
         return {"schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
