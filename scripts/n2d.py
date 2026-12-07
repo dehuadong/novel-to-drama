@@ -58,6 +58,7 @@ def main(argv=None):
     compile_cmd.add_argument("kind", choices=["video"])
     compile_cmd.add_argument("--input", required=True)
     compile_cmd.add_argument("--output")
+    compile_cmd.add_argument("--format", choices=["json", "text"], default="json")
     legacy = sub.add_parser("legacy")
     legacy.add_argument("--project", required=True)
     legacy.add_argument("--part", choices=["screenplay", "production"], required=True)
@@ -269,7 +270,10 @@ def main(argv=None):
         envelope["status"] = "NEEDS_DECISION" if diagnostic == "NEEDS_DECISION" else "ERROR"
         envelope["diagnostics"].append({"code": diagnostic, "message": str(exc)})
         code = 2 if diagnostic == "NEEDS_DECISION" else 1
-    print(json.dumps(envelope, ensure_ascii=False))
+    if args.operation == "compile" and args.format == "text" and envelope["status"] in ("OK", "PARTIAL"):
+        print("\\n\\n".join(item["prompt"] for item in envelope["result"]["segments"]))
+    else:
+        print(json.dumps(envelope, ensure_ascii=False))
     return code
 
 
