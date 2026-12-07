@@ -151,7 +151,7 @@ def main(argv=None):
             if result["status"] != "OK":
                 envelope["status"], code = "ERROR", 1
         elif args.operation == "compile":
-            from n2d_video import compile_prompts
+            from n2d_video import compile_prompts, write_text_atomic
             data = read_json(args.input)
             prompts = compile_prompts(data)
             envelope["result"] = {"segments": prompts}
@@ -159,10 +159,12 @@ def main(argv=None):
             envelope["input_versions"] = {"model_contract": data.get("model_contract", {})}
             envelope["coverage"] = {"segments": len(prompts)}
             if args.output:
-                output = Path(args.output)
-                output.parent.mkdir(parents=True, exist_ok=True)
-                output.write_text("\\n\\n".join(item["prompt"] for item in prompts) + "\\n", encoding="utf-8")
-                envelope["result"]["output_path"] = str(output)
+                output = Path(args.output).resolve()
+                source = Path(args.input).resolve()
+                if output == source:
+                    raise ConfigError("OUTPUT_OVERWRITES_INPUT", str(output))
+                envelope["result"]["output_path"] = write_text_atomic(
+                    output, "\\n\\n".join(item["prompt"] for item in prompts) + "\\n")
         elif args.operation == "legacy":
             from n2d_validation import legacy_view, scoped_artifacts, dependency_checks
             envelope["result"] = legacy_view(args.project, args.part, args.manifest)
