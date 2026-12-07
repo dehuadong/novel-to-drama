@@ -33,7 +33,12 @@ def payload():
     return {
         "schema_version": 1,
         "scope": {"project": "demo", "workline": "line-a"},
-        "model_contract": {"model_id": "seedance-2.5", "platform": "other-platform", "mode": "r2v"},
+        "input_versions": {"p10": "assets-v1", "p11": "storyboard-v1", "script": "script-v1"},
+        "model_contract": {"model_id": "seedance-2.5", "platform": "other-platform", "mode": "r2v",
+            "evidence": [{"claim": "Seedance 2.5 multimodal reference capability",
+                          "scope": "Seed official Seedance 2.5 release",
+                          "source_url": "https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
+                          "verified_on": "2026-12-06", "evidence_kind": "official_model"}]},
         "source_shots": [{"id": "SH001"}, {"id": "SH002"}],
         "source_phases": [{"id": "PH001"}, {"id": "PH002"}],
         "known_assets": [{"id": "SCENE-1", "version": "v1", "scope": {"project": "demo", "workline": "line-a"}}, {"id": "CHAR-A", "version": "v2", "scope": {"project": "demo", "workline": "line-a"}}],
@@ -157,6 +162,14 @@ class VideoPromptContractTests(unittest.TestCase):
         data["segments"][0]["local_end_ms"] = 31000
         data["segments"][0]["timeline"][1]["end_ms"] = 31000
         self.assertNotIn("BYTEPLUS_DURATION_OUT_OF_RANGE", {d["code"] for d in validate(data)["diagnostics"]})
+
+    def test_p10_p11_script_versions_and_model_evidence_are_required(self):
+        data = payload()
+        del data["input_versions"]["p11"]
+        data["model_contract"]["evidence"] = []
+        codes = {d["code"] for d in validate(data)["diagnostics"]}
+        self.assertIn("MISSING_INPUT_VERSION", codes)
+        self.assertIn("MISSING_MODEL_EVIDENCE", codes)
 
     def test_non_r2v_mode_requires_explicit_selection(self):
         data = payload()
