@@ -307,17 +307,22 @@ def main(argv=None):
                             d["code"] for d in integrated["diagnostics"]
                             if d.get("severity", "error") == "error"))
             else:
-                from n2d_package import validate_package
+                from n2d_package import apply_project_index_diagnostics, validate_package
                 validation = validate_package(data)
                 if validation["status"] == "ERROR":
                     raise ConfigError("PACKAGE_STRUCTURE_INVALID", ", ".join(d["code"] + "@" + d.get("location", "") for d in validation["diagnostics"] if d["severity"] == "error"))
+                if data.get("project_index_diagnostics"):
+                    validation = apply_project_index_diagnostics(
+                        validation, data.get("project_index_diagnostics"))
+                if validation["status"] == "ERROR":
+                    raise ConfigError("PACKAGE_SOURCE_INDEX_INVALID", ", ".join(
+                        d["code"] + "@" + d.get("location", "") for d in validation["diagnostics"]
+                        if d["severity"] == "error"))
             if args.compile_kind == "package":
                 from n2d_package import compile_package
                 result = compile_package(data)
-                if data.get("project_index_diagnostics"):
-                    from n2d_package import apply_project_index_diagnostics
-                    validation = apply_project_index_diagnostics(
-                        validation, data.get("project_index_diagnostics"))
+                result["diagnostics"] = validation["diagnostics"]
+                result["coverage"] = validation["coverage"]
             else:
                 result = compile_prompt(args.compile_kind, data)
             envelope["result"] = result
