@@ -46,7 +46,7 @@ def main(argv=None):
     prompt.add_argument("--input", required=True)
     project = sub.add_parser("project")
     project.add_argument("action", choices=["query", "context", "affected"])
-    project.add_argument("--config", required=True)
+    project.add_argument("--config", "--project", dest="config", required=True)
     project.add_argument("--workline", required=True)
     project.add_argument("--kind")
     project.add_argument("--id")
@@ -81,7 +81,7 @@ def main(argv=None):
     output_text = None
     try:
         args = parser.parse_args(argv)
-        envelope["operation"] = args.operation
+        envelope["operation"] = "compile.video" if args.operation == "compile" else args.operation
         def load_input(path):
             raw = sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8")
             def unique(pairs):
@@ -196,10 +196,14 @@ def main(argv=None):
         elif args.operation == "project":
             from n2d_project import query, context, affected
             if args.action == "query":
+                if not args.kind:
+                    raise ConfigError("MISSING_FIELD", "kind")
                 result = query(args.config, args.workline, args.kind, args.id, args.at)
             elif args.action == "context":
                 result = context(args.config, args.workline)
             else:
+                if not args.input:
+                    raise ConfigError("MISSING_FIELD", "input")
                 change = load_input(args.input)
                 if "scope" in change:
                     data, _ = load_config(args.config)
