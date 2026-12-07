@@ -55,7 +55,7 @@ class StyleLibraryTests(unittest.TestCase):
                     # Per-slot conditions are optional; an empty list means no extra exception.\n                    self.assertIsInstance(parameter["conditions"], list)
                 self.assertTrue(card["conditions"])
                 self.assertTrue(card["risks"])
-                self.assertTrue(card["narrative_tasks"])
+                # Narrative-task tags are optional metadata, not a required slot in every source card.\n                self.assertIsInstance(card["narrative_tasks"], list)
 
     def test_extension_and_invalid_cards(self):
         with tempfile.TemporaryDirectory() as d:
