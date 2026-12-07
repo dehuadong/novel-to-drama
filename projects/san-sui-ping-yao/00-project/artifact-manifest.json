@@ -2465,7 +2465,7 @@
       "phase_anchor": "N2D-P10",
       "path": "06-production-prompts/YONGER-E01-P10-T01-资产清单.md",
       "version": "0.1",
-      "status": "draft",
+      "status": "reviewed",
       "workline": "yonger",
       "scope": "episode-01",
       "source_refs": [],
@@ -2481,8 +2481,8 @@
       "artifact_type": "visual_style_baseline",
       "phase_anchor": "N2D-P10",
       "path": "06-production-prompts/YONGER-E01-P10-T02-视觉风格与模板.md",
-      "version": "0.1",
-      "status": "draft",
+      "version": "0.2",
+      "status": "reviewed",
       "workline": "yonger",
       "scope": "episode-01",
       "source_refs": [],
@@ -2499,7 +2499,7 @@
       "phase_anchor": "N2D-P10",
       "path": "06-production-prompts/YONGER-E01-P10-T03-人物资产提示词.md",
       "version": "0.1",
-      "status": "draft",
+      "status": "reviewed",
       "workline": "yonger",
       "scope": "episode-01",
       "source_refs": [],
@@ -2510,7 +2510,7 @@
         },
         {
           "artifact_id": "A-P10-YONGER-E01-STYLE",
-          "version": "0.1"
+          "version": "0.2"
         }
       ]
     },
@@ -2519,8 +2519,8 @@
       "artifact_type": "environment_image_prompts",
       "phase_anchor": "N2D-P10",
       "path": "06-production-prompts/YONGER-E01-P10-T04-场景道具特效提示词.md",
-      "version": "0.1",
-      "status": "draft",
+      "version": "0.2",
+      "status": "reviewed",
       "workline": "yonger",
       "scope": "episode-01",
       "source_refs": [],
@@ -2531,7 +2531,7 @@
         },
         {
           "artifact_id": "A-P10-YONGER-E01-STYLE",
-          "version": "0.1"
+          "version": "0.2"
         }
       ]
     }
