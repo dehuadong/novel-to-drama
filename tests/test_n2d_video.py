@@ -132,6 +132,21 @@ class VideoPromptContractTests(unittest.TestCase):
         data["segments"][0]["prompt"] = data["segments"][0]["prompt"].replace("请坐。", "坐下。")
         self.assertIn("DIALOGUE_NOT_PRESERVED", {d["code"] for d in validate(data)["diagnostics"]})
 
+    def test_visual_timeline_must_begin_at_local_zero(self):
+        data = payload()
+        data["segments"][0]["timeline"][0]["start_ms"] = 500
+        self.assertIn("TIMELINE_MUST_START_AT_ZERO", {d["code"] for d in validate(data)["diagnostics"]})
+
+    def test_dialogue_occurrence_and_parenthetical_must_not_modify_quoted_words(self):
+        data = payload()
+        data["segments"][0]["prompt"] += "\\n重复对白：“请坐。”"
+        self.assertIn("DIALOGUE_OCCURRENCE_MISMATCH", {d["code"] for d in validate(data)["diagnostics"]})
+        data = payload()
+        data["segments"][0]["dialogue_sources"][0]["delivery_note"] = "（短暂停顿后轻声）"
+        data["segments"][0]["prompt"] = data["segments"][0]["prompt"].replace(
+            "请坐。", "（短暂停顿后轻声）请坐。")
+        self.assertIn("DIALOGUE_DELIVERY_NOTE_INSIDE_TEXT", {d["code"] for d in validate(data)["diagnostics"]})
+
     def test_visual_timeline_must_be_ordered_but_audio_can_overlap(self):
         data = payload()
         data["segments"][0]["timeline"][1]["start_ms"] = 2000
