@@ -198,6 +198,19 @@ def main(argv=None):
                         "access": {"shared": True}, "payload": {"text": script_bytes.decode("utf-8")}
                     })
                 data["project_index_diagnostics"] = project_diagnostics
+                data["resolved_source_versions"] = [{
+                    "scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                    "record_id": row["id"], "revision": row["version"]["revision"],
+                    "sha256": row["version"]["sha256"]
+                } for row in indexed]
+                if script_ref:
+                    data["resolved_source_versions"].append({
+                        "scope": {"project": project_data["project_id"]},
+                        "artifact_id": script_ref.get("artifact_id", "script-input"),
+                        "record_id": script_ref.get("record_id", "SCRIPT"),
+                        "revision": script_ref["revision"],
+                        "sha256": hashlib.sha256(script_bytes).hexdigest()
+                    })
             if args.compile_kind == "video":
                 if "segment" not in data:
                     raise ConfigError("MISSING_SEGMENT", "P12 compile requires a generation segment")
@@ -228,7 +241,8 @@ def main(argv=None):
             if validation["status"] == "PARTIAL":
                 envelope["status"], code = "PARTIAL", 2
             envelope["scope"] = data.get("scope", {})
-            envelope["input_versions"] = data.get("source_versions", {})
+            envelope["input_versions"] = {"declared": data.get("source_versions", {}),
+                                          "resolved": data.get("resolved_source_versions", [])}
             envelope["coverage"] = (result.get("coverage", {
                 "sections": len(result.get("section_order", [])),
                 "references": len(result.get("used_tokens", []))})
