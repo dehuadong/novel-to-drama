@@ -442,7 +442,9 @@ class VideoPromptContractTests(unittest.TestCase):
     def test_legacy_internal_cut_notes_do_not_auto_split_a_generation_segment(self):
         data = payload()
         data["segments"][0]["legacy_cut_notes"] = ["旧稿同一段落含有内部切镜描述，仅作为复核提示"]
-        self.assertEqual(validate(data)["status"], "OK")
+        result = validate(data)
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertIn("LEGACY_INTERNAL_CUT_REVIEW", {d["code"] for d in result["warnings"]})
         self.assertEqual(len(compile_prompts(data)), 1)
 
     def test_unverified_model_capability_is_partial_in_cli(self):
