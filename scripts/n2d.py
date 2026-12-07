@@ -181,7 +181,8 @@ def main(argv=None):
                     raise ConfigError("PACKAGE_SCOPE_MISMATCH", "package scope must match --config and --workline")
                 data["source_catalog"] = [{
                     "scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
-                    "revision": row["version"]["revision"], "record_id": row["id"]
+                    "revision": row["version"]["revision"], "record_id": row["id"],
+                    "access": row["access"], "payload": row["payload"]
                 } for row in indexed]
                 data["project_index_diagnostics"] = project_diagnostics
             if args.compile_kind == "video":
