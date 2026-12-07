@@ -259,10 +259,10 @@ class VideoCompilationTests(unittest.TestCase):
         result = compile_prompt("video", payload())
         self.assertEqual(result["section_order"], list(SECTIONS))
 
-    def test_shared_compiler_rejects_unimplemented_kind(self):
+    def test_audio_dispatch_requires_p13_records_not_video_payload(self):
         with self.assertRaises(Exception) as caught:
             compile_prompt("audio", payload())
-        self.assertEqual(caught.exception.code, "UNSUPPORTED_COMPILE_KIND")
+        self.assertEqual(caught.exception.code, "AUDIO_STRUCTURE_INVALID")
 
 
 class ProjectQueryTests(unittest.TestCase):

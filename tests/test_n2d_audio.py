@@ -1,0 +1,144 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from n2d_audio import compile_audio, validate_audio
+from n2d_compile import compile_prompt
+
+
+def record(kind, ident, payload):
+    return {"id": ident, "kind": kind, "scope": {"project": "demo", "workline": "line-a"},
+            "source_locator": {"artifact_id": "p13-source", "path": "audio.md", "line": 1},
+            "version": {"revision": "r1", "sha256": "abc"},
+            "payload": {"id": ident, "kind": kind, **payload}}
+
+
+def audio_input():
+    return {"schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
+            "source_versions": {"p13": "r1"},
+            "records": [
+                record("voice_profile", "VOICE-A", {"character_ref": "CHAR-A", "timbre": "温厚"}),
+                record("utterance", "UTT-1", {"script_locator": {"scene": "S1", "line": 1},
+                    "speaker_ref": "CHAR-A", "original_text": "请坐。", "delivery": "平静"}),
+                record("utterance", "UTT-2", {"script_locator": {"scene": "S2", "line": 3},
+                    "speaker_ref": "CHAR-A", "original_text": "请坐。", "delivery": "迟疑"}),
+                record("sound_event", "SOUND-1", {"source_ref": "SHOT-1",
+                    "interval": {"domain": "shot:SHOT-1", "start_ms": 0, "end_ms": 6000, "status": "planned"},
+                    "event_kind": "environment", "description": "室内底噪"}),
+                record("sound_event", "SOUND-2", {"source_ref": "SHOT-2",
+                    "interval": {"domain": "shot:SHOT-2", "start_ms": 0, "end_ms": 6000, "status": "planned"},
+                    "event_kind": "music", "description": "原创低弦铺底"}),
+                record("edit_link", "EDIT-1", {"from_span": "SEG-1", "to_span": "SEG-2",
+                    "cut_kind": "match_cut", "sound_bridge": "环境声跨切点延续"})
+            ]}
+
+
+class AudioCompilerTests(unittest.TestCase):
+    def test_compiles_all_explicit_record_types_and_keeps_sources(self):
+        result = compile_audio(audio_input())
+        self.assertEqual(result["section_order"], ["声音基准", "逐句配音", "声音事件", "剪辑关系"])
+        self.assertEqual(result["semantic_status"], "NEEDS_REVIEW")
+        self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
+        self.assertEqual(len(result["source_records"]), 6)
+        self.assertIn("环境声跨切点延续", result["prompt"])
+
+    def test_duplicate_dialogue_text_is_not_deduplicated(self):
+        result = compile_audio(audio_input())
+        self.assertEqual(result["prompt"].count("原对白：请坐。"), 2)
+        self.assertIn("S2", result["prompt"])
+
+    def test_parallel_sound_events_are_not_summed_into_duration(self):
+        result = compile_audio(audio_input())
+        self.assertNotIn("总时长", result["prompt"])
+        self.assertIn("shot:SHOT-1", result["prompt"])
+        self.assertIn("shot:SHOT-2", result["prompt"])
+
+    def test_empty_sound_plan_is_valid_and_does_not_claim_silence(self):
+        data = audio_input()
+        data["records"] = []
+        result = compile_audio(data)
+        self.assertEqual(result["section_order"], [])
+        self.assertIn("不据此推断无声", result["prompt"])
+
+    def test_missing_required_utterance_field_fails(self):
+        data = audio_input()
+        del data["records"][1]["payload"]["original_text"]
+        with self.assertRaises(Exception) as caught:
+            compile_audio(data)
+        self.assertEqual(caught.exception.code, "AUDIO_STRUCTURE_INVALID")
+
+    def test_invalid_boolean_interval_fails(self):
+        data = audio_input()
+        data["records"][3]["payload"]["interval"]["start_ms"] = False
+        self.assertEqual(validate_audio(data)["status"], "ERROR")
+
+    def test_duplicate_record_id_in_same_workline_fails(self):
+        data = audio_input()
+        data["records"].append(data["records"][0])
+        self.assertEqual(validate_audio(data)["status"], "ERROR")
+
+    def test_unknown_schema_scope_and_record_shapes_are_rejected(self):
+        data = audio_input()
+        data["scope"]["workline"] = ""
+        self.assertEqual(validate_audio(data)["status"], "ERROR")
+        data = audio_input()
+        data["records"][0]["payload"]["kind"] = "utterance"
+        self.assertEqual(validate_audio(data)["status"], "ERROR")
+
+    def test_shared_compiler_dispatches_audio(self):
+        self.assertEqual(compile_prompt("audio", audio_input())["semantic_status"], "NEEDS_REVIEW")
+
+
+class AudioCLITests(unittest.TestCase):
+    def run_cli(self, *args, stdin=None):
+        return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), *map(str, args)],
+                              input=stdin, capture_output=True, text=True, encoding="utf-8")
+
+    def test_audio_stdin_json_envelope(self):
+        result = self.run_cli("compile", "audio", "--input", "-", stdin=json.dumps(audio_input(), ensure_ascii=False))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        envelope = json.loads(result.stdout)
+        self.assertEqual(envelope["operation"], "compile.audio")
+        self.assertEqual(envelope["result"]["semantic_status"], "NEEDS_REVIEW")
+        self.assertEqual(envelope["coverage"]["utterance"], 2)
+
+    def test_audio_text_output_and_atomic_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, output = Path(tmp) / "in.json", Path(tmp) / "out.txt"
+            source.write_text(json.dumps(audio_input(), ensure_ascii=False), encoding="utf-8")
+            result = self.run_cli("compile", "audio", "--input", source, "--output", output, "--format", "text")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("【逐句配音】", output.read_text(encoding="utf-8"))
+
+    def test_audio_refuses_input_overwrite(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "in.json"
+            source.write_text(json.dumps(audio_input(), ensure_ascii=False), encoding="utf-8")
+            result = self.run_cli("compile", "audio", "--input", source, "--output", source)
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(json.loads(result.stdout)["diagnostics"][0]["code"], "OUTPUT_OVERWRITES_INPUT")
+
+    def test_audio_rejects_duplicate_json_keys(self):
+        result = self.run_cli("compile", "audio", "--input", "-", stdin='{"schema_version":1,"schema_version":1}')
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout)["diagnostics"][0]["code"], "DUPLICATE_JSON_KEY")
+
+    def test_audio_failed_compile_preserves_existing_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, output = Path(tmp) / "in.json", Path(tmp) / "out.txt"
+            data = audio_input()
+            del data["records"][1]["payload"]["original_text"]
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            output.write_text("previous valid output", encoding="utf-8")
+            result = self.run_cli("compile", "audio", "--input", source, "--output", output, "--format", "text")
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(output.read_text(encoding="utf-8"), "previous valid output")
+
+
+if __name__ == "__main__":
+    unittest.main()
