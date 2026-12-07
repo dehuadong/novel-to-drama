@@ -48,14 +48,36 @@ class CLITests(unittest.TestCase):
         self.assertEqual(self.invoke("resource", "missing", code=1)["diagnostics"][0]["code"], "RESOURCE_NOT_FOUND")
 
     def test_legacy_read_only(self):
-        root = ROOT / "projects/san-sui-ping-yao"
-        result = self.invoke("legacy", "--project", root, "--part", "production", code=2)
-        self.assertEqual(result["coverage"]["artifacts"], len(result["result"]["artifacts"]))
-        self.assertEqual(result["coverage"]["total_artifacts"], 145)
-        self.assertEqual(result["coverage"]["artifacts"], 46)
-        self.assertEqual({a["phase_anchor"] for a in result["result"]["artifacts"]},
-                         {f"N2D-P{i}" for i in range(10, 13)})
-        self.assertTrue(result["result"]["read_only"])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            project = root / "00-project"
+            project.mkdir()
+            manifest = {
+                "project_id": "synthetic-legacy",
+                "artifact_manifest": "00-project/artifact-manifest.json",
+                "task_log": "00-project/task-log.json",
+                "phases": {f"P{i}": {"status": "pending"} for i in range(1, 15)}
+            }
+            artifacts = [
+                {"artifact_id": f"artifact-p{i}", "phase_anchor": f"N2D-P{i}",
+                 "version": "v1", "path": f"outputs/p{i}.md"}
+                for i in range(9, 15)
+            ]
+            tasks = [{"task_anchor": f"N2D-P{i}-T01", "status": "pending"}
+                     for i in range(9, 15)]
+            (project / "project-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            (project / "artifact-manifest.json").write_text(
+                json.dumps({"artifacts": artifacts}), encoding="utf-8")
+            (project / "task-log.json").write_text(json.dumps({"tasks": tasks}), encoding="utf-8")
+            before = {path.name: path.read_bytes() for path in project.iterdir()}
+            result = self.invoke("legacy", "--project", root, "--part", "production", code=2)
+            self.assertEqual(result["coverage"]["artifacts"], 5)
+            self.assertEqual(result["coverage"]["total_artifacts"], 6)
+            self.assertEqual(result["coverage"]["tasks"], 5)
+            self.assertEqual({a["phase_anchor"] for a in result["result"]["artifacts"]},
+                             {f"N2D-P{i}" for i in range(10, 15)})
+            self.assertTrue(result["result"]["read_only"])
+            self.assertEqual(before, {path.name: path.read_bytes() for path in project.iterdir()})
 
     def test_legacy_cli_entrypoints_remain_available(self):
         for script in ("validate_project.py", "validate_artifacts.py", "validate_skills.py"):
