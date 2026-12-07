@@ -8,6 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from n2d_video import SECTIONS, compile_video, validate_segment, validate_video
+from n2d_compile import compile_prompt
 from n2d_project import query
 
 
@@ -253,6 +254,15 @@ class VideoCompilationTests(unittest.TestCase):
         result = validate_video(payload())
         self.assertEqual(result["status"], "OK")
         self.assertEqual(result["result"]["compiled"]["semantic_status"], "NEEDS_REVIEW")
+
+    def test_shared_compiler_dispatches_p12_video(self):
+        result = compile_prompt("video", payload())
+        self.assertEqual(result["section_order"], list(SECTIONS))
+
+    def test_shared_compiler_rejects_unimplemented_kind(self):
+        with self.assertRaises(Exception) as caught:
+            compile_prompt("audio", payload())
+        self.assertEqual(caught.exception.code, "UNSUPPORTED_COMPILE_KIND")
 
 
 class ProjectQueryTests(unittest.TestCase):
