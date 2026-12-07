@@ -219,7 +219,7 @@ def validate_segment(payload):
     if not isinstance(bindings, list):
         diagnostics.append(_diag("INVALID_REFERENCE_BINDINGS", "reference_bindings must be a list"))
         bindings = []
-    tokens = set()
+    tokens, binding_orders = set(), []
     for index, binding in enumerate(bindings):
         label = f"reference_bindings[{index}]"
         if not isinstance(binding, dict):
@@ -237,9 +237,11 @@ def validate_segment(payload):
         if binding.get("segment_id") != segment.get("id"):
             diagnostics.append(_diag("BINDING_SEGMENT_MISMATCH", label))
         try:
-            _integer(binding.get("order"), label + ".order")
+            binding_orders.append(_integer(binding.get("order"), label + ".order"))
         except ConfigError:
             diagnostics.append(_diag("INVALID_BINDING_ORDER", label))
+    if binding_orders and sorted(binding_orders) != list(range(len(binding_orders))):
+        diagnostics.append(_diag("NONCONTIGUOUS_BINDING_ORDER", "binding order must be unique and start at zero"))
     sound_refs = segment.get("sound_refs", [])
     if not isinstance(sound_refs, list):
         diagnostics.append(_diag("INVALID_SOUND_REF_LIST", "sound_refs must be a list"))
@@ -258,6 +260,11 @@ def compile_video(payload):
     """Assemble the one approved seven-section body without semantic rewriting."""
     if not isinstance(payload, dict) or payload.get("schema_version") != 1:
         raise ConfigError("INVALID_SCHEMA", "schema_version must be 1")
+    if "segment" in payload:
+        structure = validate_segment(payload)
+        if structure["status"] == "ERROR":
+            codes = ", ".join(d["code"] for d in structure["diagnostics"] if d["severity"] == "error")
+            raise ConfigError("VIDEO_STRUCTURE_INVALID", codes)
     sections = payload.get("sections")
     if not isinstance(sections, dict):
         raise ConfigError("MISSING_SECTIONS", "sections object is required")
@@ -306,7 +313,7 @@ def validate_video(payload):
     segment_result = validate_segment(payload)
     diagnostics = list(segment_result["diagnostics"])
     result = {"segment": segment_result}
-    if "sections" in payload:
+    if "sections" in payload and segment_result["status"] != "ERROR":
         try:
             compiled = compile_video(payload)
             result["compiled"] = {"sha256": compiled["sha256"], "section_order": compiled["section_order"],
