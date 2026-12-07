@@ -19,7 +19,8 @@ python scripts/n2d.py storyboard apply-events --input STATE_EVENTS_JSON
 python scripts/n2d.py project query --config FILE --workline LINE --kind storyboard --id STORYBOARD_ID
 python scripts/n2d.py check --config FILE --part production --phase P10
 python scripts/n2d.py check --config FILE --part production --phase P11 --workline LINE
-python scripts/n2d.py legacy --project ROOT --part production\npython scripts/n2d.py compile image --input IMAGE_PROMPT_JSON
+python scripts/n2d.py legacy --project ROOT --part production
+python scripts/n2d.py compile image --input IMAGE_PROMPT_JSON
 python scripts/n2d.py compile preview --input PREVIS_PANELS_JSON
 python scripts/n2d.py compile video --input GENERATION_SEGMENT_JSON
 python scripts/n2d.py compile audio --input AUDIO_PLAN_JSON
