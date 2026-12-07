@@ -25,18 +25,19 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")
         previs = self.read(".agents/skills/shot-prompt-design/references/storyboard-previsualization.md")
         guide = self.read(".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md")
+        wiring = self.read(".agents/skills/shot-prompt-design/references/reference-asset-mapping.md")
         self.assertIn("生成模式边界", skill)
         for mode in ("文生视频", "全能参考", "首帧", "尾帧", "视频编辑", "视频延长"):
             self.assertIn(mode, guide)
         for modality in ("人物图片", "场景图片", "道具图片", "特效图片", "动作视频", "运镜视频", "音频", "故事板图"):
-            self.assertIn(modality, guide)
-        for field in ("继承什么", "不继承什么", "职责", "待提供/待制作"):
-            self.assertIn(field, guide)
+            self.assertIn(modality, wiring)
+        for field in ("控制范围", "不自动控制", "职责", "待生成", "待核验"):
+            self.assertIn(field, wiring)
         self.assertIn("全能参考", previs)
         self.assertIn("首帧", previs)
         self.assertIn("尾帧", previs)
-        self.assertIn("不要求实际生成图像、视频或音频", guide)
-        self.assertIn("不得把待制作素材写成已经上传", guide)
+        self.assertIn("不要求实际生成图像、视频或音频", skill)
+        self.assertIn("不得虚构真实文件", wiring)
 
     def test_p12_does_not_force_text_only_or_ban_supported_frame_modes(self):
         skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")
