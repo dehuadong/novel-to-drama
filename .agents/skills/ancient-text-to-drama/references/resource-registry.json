@@ -383,6 +383,251 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-TPL-PANEL"
+    },
+    {
+      "id": "p12-entry",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P12"
+    },
+    {
+      "id": "n2d-p12-t01",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T01"
+    },
+    {
+      "id": "n2d-p12-t02",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T02"
+    },
+    {
+      "id": "n2d-p12-t03",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T03"
+    },
+    {
+      "id": "n2d-p12-t04",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T04"
+    },
+    {
+      "id": "n2d-p12-t05",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T05"
+    },
+    {
+      "id": "n2d-p12-m01",
+      "path": ".agents/skills/shot-prompt-design/references/model-adapters.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M01"
+    },
+    {
+      "id": "n2d-p12-m02",
+      "path": ".agents/skills/shot-prompt-design/references/generation-segment-planning.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M02"
+    },
+    {
+      "id": "n2d-p12-m03",
+      "path": ".agents/skills/shot-prompt-design/references/reference-asset-mapping.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M03"
+    },
+    {
+      "id": "n2d-p12-m04",
+      "path": ".agents/skills/shot-prompt-design/references/storyboard-previsualization.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M04"
+    },
+    {
+      "id": "n2d-p12-m05",
+      "path": ".agents/skills/shot-prompt-design/references/video-prompt-template.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M05"
+    },
+    {
+      "id": "n2d-p12-m06",
+      "path": ".agents/skills/shot-prompt-design/references/segment-continuity-and-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M06"
+    },
+    {
+      "id": "n2d-p12-m07",
+      "path": ".agents/skills/shot-prompt-design/references/audio-and-dialogue-sync.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M07"
+    },
+    {
+      "id": "n2d-p12-m08",
+      "path": ".agents/skills/shot-prompt-design/references/prompt-quality-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M08"
+    },
+    {
+      "id": "n2d-p12-adapter-seedance25",
+      "path": ".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-ADAPTER-SEEDANCE25"
+    },
+    {
+      "id": "p13-entry",
+      "path": ".agents/skills/audio-editing-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P13"
+    },
+    {
+      "id": "n2d-p13-t01",
+      "path": ".agents/skills/audio-editing-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-T01"
+    },
+    {
+      "id": "n2d-p13-t02",
+      "path": ".agents/skills/audio-editing-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-T02"
+    },
+    {
+      "id": "n2d-p13-t03",
+      "path": ".agents/skills/audio-editing-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-T03"
+    },
+    {
+      "id": "n2d-p13-t04",
+      "path": ".agents/skills/audio-editing-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-T04"
+    },
+    {
+      "id": "n2d-p13-m01",
+      "path": ".agents/skills/audio-editing-design/references/voice-sound-music-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-M01"
+    },
+    {
+      "id": "n2d-p13-m02",
+      "path": ".agents/skills/audio-editing-design/references/voice-sound-music-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-M02"
+    },
+    {
+      "id": "n2d-p13-m03",
+      "path": ".agents/skills/audio-editing-design/references/voice-sound-music-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-M03"
+    },
+    {
+      "id": "n2d-p13-m04",
+      "path": ".agents/skills/audio-editing-design/references/voice-sound-music-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-M04"
+    },
+    {
+      "id": "p14-entry",
+      "path": ".agents/skills/ai-production-prompt-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P14"
+    },
+    {
+      "id": "n2d-p14-t01",
+      "path": ".agents/skills/ai-production-prompt-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-T01"
+    },
+    {
+      "id": "n2d-p14-t02",
+      "path": ".agents/skills/ai-production-prompt-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-T02"
+    },
+    {
+      "id": "n2d-p14-t03",
+      "path": ".agents/skills/ai-production-prompt-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-T03"
+    },
+    {
+      "id": "n2d-p14-t04",
+      "path": ".agents/skills/ai-production-prompt-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-T04"
+    },
+    {
+      "id": "n2d-p14-t05",
+      "path": ".agents/skills/ai-production-prompt-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-T05"
+    },
+    {
+      "id": "n2d-p14-m01",
+      "path": ".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-M01"
+    },
+    {
+      "id": "n2d-p14-m02",
+      "path": ".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-M02"
+    },
+    {
+      "id": "n2d-p14-m03",
+      "path": ".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-M03"
+    },
+    {
+      "id": "n2d-p14-m04",
+      "path": ".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-M04"
+    },
+    {
+      "id": "n2d-p14-m05",
+      "path": ".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-M05"
     }
   ]
 }
