@@ -295,11 +295,12 @@
       "range": "01",
       "specialist_skill": "visual-asset-prompt-design",
       "entry_anchor": "N2D-ENTRY-P10",
-      "current_task": "N2D-P10-T04",
+      "current_task": "N2D-P10-T05",
       "output_artifacts": [
         "A-P10-YONGER-E01-INVENTORY",
         "A-P10-YONGER-E01-STYLE",
-        "A-P10-YONGER-E01-CHARACTERS"
+        "A-P10-YONGER-E01-CHARACTERS",
+        "A-P10-YONGER-E01-ENVIRONMENT"
       ],
       "script_ref": {
         "path": "05-screenplay-development/狐女永儿/完整剧本.md",
