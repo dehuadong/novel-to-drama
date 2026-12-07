@@ -1,0 +1,80 @@
+# I04 P12 视频提示词专业技能实施交接
+<!-- N2D-HANDOFF-I04 -->
+
+## 当前状态（2026-12-07）
+I04已按Issue驱动启动，当前在独立实施分支；尚未建立PR、尚未验收或合并。
+- Issue：[ #82 — I04：P12 视频提示词专业技能实施](https://github.com/dehuadong/novel-to-drama/issues/82)
+- 分支：`implementation/i04-p12-video-prompts`
+- I03合并基线：`80b6197922f1fc46e3d4897c53bef184d27b64ea`
+- 当前已核实main HEAD：`4bf2bfdbc55a4299138f1e56a9f44fb0335e4bfa`（仅含纠正误落main的三份草稿文件的删除提交；I03合并提交仍为其功能基线）。
+- 当前已核实I04分支HEAD：`d68577fb358d08155b1eaafd1d5da6160dff2946`；后续以实时分支HEAD为准。
+- `projects/`未修改；没有生成真实图像、视频或音频。
+- 纠偏记录：首批三份新增文件创建时曾遗漏branch参数，短暂落到main；已立即将内容补入I04分支，并从main删除这些未审查草稿。Issue #82有完整说明。后续所有文件写入均显式指定I04分支。
+
+## 必读依据（正文优先）
+1. 根目录 `AGENTS.md`，尤其§2、§4、§6、§7。
+2. `docs/research/R06-integrated-implementation-plan.md`：I04文件清单、P12五任务路由、八模块、数据/CLI契约、ME07测试矩阵。
+3. `docs/research/P12-video-prompt-design-research.md` 全文：七段式、净初始态、段内时间轴、参考职责、素材接线、跨段状态、三级转场、五类运镜组合、声音/对白、六步检查、三步复验、十二类诊改、官方能力复核及用户计划素材占位纠正。
+4. `docs/research/P12-module-implementation-design.md`（R04）：八模块、五任务、模型适配器、七段式唯一模板、生成段/接线/声音/质量检查契约。
+5. `docs/research/P11-P12-existing-skill-gap-matrix.md`（R02）：旧单镜规则、重复白模/模板、P11/P12/P13/P14接口冲突的处置决定。
+6. `docs/research/ME05-p10-p14-mechanical-design.md`、`docs/research/ME07-validation-and-acceptance-design.md`：P12记录/Ref/时间域/诊断/工程及专业验收边界。
+7. P10现行技能及资源：复用人物、场景、道具、VFX、风格与N2D-P10-M07素材登记，不另建资产库。
+8. P11已合并技能、`docs/research/I03-implementation-handoff.md`：复用P11镜/相位/状态/面板，不重复设计。
+
+## 已实施文件
+- `.agents/skills/shot-prompt-design/SKILL.md`：重组N2D-ENTRY-P12及N2D-P12-T01至T05；取消一镜一提示词强制要求。
+- 新增/重组参考资源：
+  - `references/model-adapters.md`（N2D-P12-M01）
+  - `references/generation-segment-planning.md`（N2D-P12-M02）
+  - `references/reference-asset-mapping.md`（N2D-P12-M03）
+  - `references/storyboard-previsualization.md`（N2D-P12-M04，增强）
+  - `references/video-prompt-template.md`（N2D-P12-M05，唯一七段式）
+  - `references/segment-continuity-and-editing.md`（N2D-P12-M06）
+  - `references/audio-and-dialogue-sync.md`（N2D-P12-M07）
+  - `references/prompt-quality-review.md`（N2D-P12-M08）
+  - `references/seedance-25-text-video-prompts.md`（N2D-P12-ADAPTER-SEEDANCE25，旧逐镜模板改为专用适配）
+- 总控注册：`task-definitions.json`、`resource-registry.json`、`workflow-anchors.md`、`phase-validation-spec.md`。
+- CLI/文档：`scripts/n2d_video.py`、`scripts/n2d.py`、`scripts/README.md`。
+- 测试：`tests/test_n2d_video.py`。
+
+## 研究迁移及验收矩阵
+|模块|必须迁移并专业验收的研究内容|实施边界|
+|---|---|---|
+|N2D-P12-M01 模型/平台适配|模型契约、平台/入口/版本、证据与日期、能力/建议/项目选型/待确认分层|Seedance能力证据按入口适用；Runway字符限制不推广；未知不猜|
+|N2D-P12-M02 生成段规划|单镜/多镜/镜内拆分、段ID、镜/相位映射、本地/全片/剪辑时间域、动作对白并行预算、净初态|不强制一镜一提示词；不删剧情或改对白；生成段边界不是剪辑点|
+|N2D-P12-M03 参考接线|人物四/八格、场景母版/五格、白模、道具、VFX、群像、故事板、视频/音频参考职责；逻辑槽/平台槽/状态分离|P10事实单源；计划素材占位合法；未生成不虚构已挂载|
+|N2D-P12-M04 预演编译|复用P11面板、镜/相位映射，按风险编译独立面板提示词|P11设计面板，P12编译；面板不等于镜头或切点；不复制P10白模|
+|N2D-P12-M05 视频正文|唯一七段式、正向可见行为、风格继承、原对白、净初态、可选详略、合法空镜/固定镜/多镜|七段完整且唯一；模板变量必须展开；管理头在正文外；不建互斥模板|
+|N2D-P12-M06 连续性/剪辑|三账分离、跨段快照、换场/省略/回切、五类运镜组合、三级转场库、剪辑余量|复用P11状态；不承诺像素级连续；不强制首尾帧/截图/定格|
+|N2D-P12-M07 声音/对白|原对白、说话人/画内外、内心/旁白、气口、同步动作声、环境声、声音桥、P12/P13分工|声音和动作可并行；不固定字速/dB/配额；P13负责独立后期|
+|N2D-P12-M08 质量审查|六步检查、Q0/Q1/Q2、三步复验、污染专检、十二类反馈诊改及责任路由|P12唯一质量路由，P14复用；结构测试不替代专业审查；用户描述不等于媒体实证|
+
+## 当前机械实现
+`n2d_video.py`提供：
+- `validate(payload)`：校验项目/工作线scope、生成段/源镜覆盖、镜/相位引用、七段式唯一顺序、净初态时间起点、视觉时间轴、计划素材身份/状态、对白原文及声音区间。
+- 只对明确标注BytePlus/ModelArk的Seedance 2.5适用平台执行4–30秒、30图/10视频/10音频/50总数及30秒参考音视频时长检查；不将其推广至其他平台。
+- `compile_prompts(payload)`：只输出完整文字提示词，不调用模型、不生成媒体。
+- CLI：`python scripts/n2d.py video validate --input FILE`；`python scripts/n2d.py compile video --input FILE [--output FILE]`。
+- 七段式唯一模板在N2D-P12-M05；Seedance专用参数只在适配器资源维护。
+
+## 工程测试状态
+`tests/test_n2d_video.py`已新增，覆盖：
+- 两镜一段、单镜多相位拆段、七段顺序/唯一性、合法无资产段、未填变量拒绝与计划占位接受；
+- 原对白保留、视觉时间轴顺序、声音并行、覆盖缺口；
+- BytePlus平台专属时长/参考数量限制与其他平台不继承限制；
+- 非默认模型模式需明确选择、文字编译不生成媒体、官方证据记录字段；
+- 五任务及条件资源、八模块与七段式模板资源提取；
+- CLI真实子进程、JSON错误不假PASS。
+最近Actions仍在运行；最终测试数量/结果必须以I04最新HEAD对应run的日志为准，不能把旧失败或排队run当成最终通过。
+
+## 尚待完成
+1. 运行并修复I04最新Actions；确认P12任务资源路由、模块锚点完整提取、技能检查及风格库回归。
+2. 对照P12研究正文§7–10及专项补全逐项核对已实施模块，补齐尚未迁移的专业细节/候选库，不能仅凭模块文件存在验收。
+3. 完成R06 test_n2d_video.py矩阵全部明确用例；目前测试是首轮覆盖，不代表矩阵已全部关闭。
+4. 检查旧技能、总控及P12/P13/P14是否仍残留“一镜一提示词”、真实素材阻断、实际挂载门禁、重复七段式、错误模型上限等冲突；只在I04范围内同步必要接口。
+5. 增加完整七段式合成专业验收用例、段缝/状态/素材冲突/声音并行等正反例，注明非作品、非平台生成实测。
+6. 更新PR说明、Issue #82、I03及P11/P12交接；检查PR changed files及`projects/`为0。
+7. 全部工程和专业验收通过后标记ready for review，等待用户确认合并；不自动合并。合并后再按R06启动I05，不提前实施P13/P14。
+
+## 不得越界
+不修改作品目录，不生成真实媒体，不启动P13/P14或I05/I06，不重新研究或设计整体架构，不改写P10/P11已验收成果，不把外部参考库名写入正式技能，不把CI写入作品创作流程，不把平台能力上限当创作目标，不擅自修改已确认剧本事实。
