@@ -62,7 +62,7 @@ R06 §3列出的统一编译命令为`compile image|preview|video|audio|package`
 | project query/context/affected | 已实现 | 验证scope、workline、revision、record_id及来源变化影响 |
 | init/config/legacy | 已实现 | 验证R06-A 16项初始化边界与旧项目只读兼容 |
 
-这属于R06明示接口与现状之间的真实差异，不能仅通过修改README将其标记为完成。反过来，也不能在未核对P10/P11/P13/P14专业交付源前直接新增并行编译器。
+这属于R06明示接口与现状之间的真实差异，不能仅通过修改README将其标记为完成。反过来，也不能在未核对P10/P11/P13/P14专业交付源前直接新增并行编译器。I06-02必须先把ME05-D1的声音对象、ME05-D2的派生交付视图及ME05-E的Ref/Relation/时间域/单源规则映射到当前共享记录模型，再决定最小字段和编译器边界。
 
 ### 3.2 P13/P14项目记录模型尚未接线
 
@@ -70,6 +70,7 @@ R06 §3列出的统一编译命令为`compile image|preview|video|audio|package`
 - P13候选对象明确为`voice_profile`、`utterance`、`sound_event`、`edit_link`；P12已生成声音事件由P12维护，P13只引用并补充独立后期事实。
 - P14交付视图应由获准范围、P10—P13必要产物、覆盖映射、批次、审查证据及源版本派生；优先扩展现有artifact-manifest必要字段或形成只读派生视图，不另建重复delivery ledger。
 - 当前`n2d_project.records()`只解析`asset`、`variant`、`image_target`、`storyboard`、`generation_segment`、`reference_plan`；`project query`也只允许这些记录类型及少量资产视图。P13声音对象没有进入共享项目记录查询，P14交付覆盖/汇编视图也没有现成实现。
+- 当前`records()`仅对通用`uses`引用做身份/版本解析；ME05-E要求的`source_locator`、`source_spans`、声音区间、生成内/后期职责、跨镜同句不重复、edit_link及P14覆盖/批次/审查证据还没有形成端到端检查链。不能仅把四个kind加入白名单就宣称ME05-D已完成。
 
 因此I06-02必须先按ME05-D/E和现有P13/P14唯一源稿核准最小记录/汇编契约，再扩展共享解析与查询；不能把Cue Sheet直接复制成独立台账，也不能把P14交付清单变成第二份可编辑manifest。
 
