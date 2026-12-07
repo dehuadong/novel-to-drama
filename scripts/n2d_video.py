@@ -22,11 +22,6 @@ def _diag(code, detail, severity="error", ref=None):
     return item
 
 
-def _object(value, name):
-    if not isinstance(value, dict):
-        raise ConfigError("INVALID_OBJECT", name)
-    return value
-
 
 def _integer(value, name, minimum=0):
     if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
@@ -73,7 +68,7 @@ def _ref(value, name, diagnostics, expected_scope=None):
 def validate_segment(payload):
     """Validate explicit P12 segment, reference-plan, timeline and boundary structure."""
     diagnostics = []
-    if not isinstance(payload, dict) or payload.get("schema_version") != 1:
+    if not isinstance(payload, dict) or isinstance(payload.get("schema_version"), bool) or payload.get("schema_version") != 1:
         return {"status": "ERROR", "diagnostics": [_diag("INVALID_SCHEMA", "schema_version must be 1")],
                 "coverage": {"segments": 0, "spans": 0, "references": 0}}
     scope = payload.get("scope")
