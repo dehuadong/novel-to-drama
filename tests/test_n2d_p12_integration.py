@@ -212,7 +212,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data["segment"]["exit_state_ref"]["record_id"] = "OTHER-BOARD"
         result = validate_segment_sources(data, self.rows)
         self.assertIn("PROJECT_REFERENCE_NOT_FOUND", {x["code"] for x in result["diagnostics"]})
-\n    def test_project_query_does_not_leak_other_workline_records(self):
+
+    def test_project_query_does_not_leak_other_workline_records(self):
         other = [row for row in self.rows if row["scope"]["workline"] == "line-b"]
         self.assertEqual(other, [])
 
