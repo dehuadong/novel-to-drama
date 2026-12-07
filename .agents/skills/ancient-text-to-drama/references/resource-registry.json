@@ -383,6 +383,209 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-TPL-PANEL"
+    },
+    {
+      "id": "n2d-p12-t01",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T01"
+    },
+    {
+      "id": "n2d-p12-t02",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T02"
+    },
+    {
+      "id": "n2d-p12-t03",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T03"
+    },
+    {
+      "id": "n2d-p12-t04",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T04"
+    },
+    {
+      "id": "n2d-p12-t05",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T05"
+    },
+    {
+      "id": "n2d-p12-m01",
+      "path": ".agents/skills/shot-prompt-design/references/model-adapters.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M01"
+    },
+    {
+      "id": "n2d-p12-m02",
+      "path": ".agents/skills/shot-prompt-design/references/generation-segment-planning.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M02"
+    },
+    {
+      "id": "n2d-p12-m03",
+      "path": ".agents/skills/shot-prompt-design/references/reference-asset-mapping.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M03"
+    },
+    {
+      "id": "n2d-p12-m04",
+      "path": ".agents/skills/shot-prompt-design/references/storyboard-previsualization.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M04"
+    },
+    {
+      "id": "n2d-p12-m05",
+      "path": ".agents/skills/shot-prompt-design/references/video-prompt-template.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M05"
+    },
+    {
+      "id": "n2d-p12-m06",
+      "path": ".agents/skills/shot-prompt-design/references/segment-continuity-and-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M06"
+    },
+    {
+      "id": "n2d-p12-m07",
+      "path": ".agents/skills/shot-prompt-design/references/audio-and-dialogue-sync.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M07"
+    },
+    {
+      "id": "n2d-p12-m08",
+      "path": ".agents/skills/shot-prompt-design/references/prompt-quality-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M08"
+    },
+    {
+      "id": "n2d-p12-adapter-seedance25",
+      "path": ".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-ADAPTER-SEEDANCE25"
+    },
+    {
+      "id": "n2d-p12-tpl-model",
+      "path": ".agents/skills/shot-prompt-design/references/model-adapters.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-TPL-MODEL"
+    },
+    {
+      "id": "n2d-p12-tpl-segment",
+      "path": ".agents/skills/shot-prompt-design/references/generation-segment-planning.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-TPL-SEGMENT"
+    },
+    {
+      "id": "n2d-p12-tpl-wiring",
+      "path": ".agents/skills/shot-prompt-design/references/reference-asset-mapping.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-TPL-WIRING"
+    },
+    {
+      "id": "n2d-p12-tpl-video-7",
+      "path": ".agents/skills/shot-prompt-design/references/video-prompt-template.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-TPL-VIDEO-7"
+    },
+    {
+      "id": "n2d-p12-tpl-boundary",
+      "path": ".agents/skills/shot-prompt-design/references/segment-continuity-and-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-TPL-BOUNDARY"
+    },
+    {
+      "id": "n2d-p12-tpl-sound",
+      "path": ".agents/skills/shot-prompt-design/references/audio-and-dialogue-sync.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-TPL-SOUND"
+    },
+    {
+      "id": "n2d-p12-check-input",
+      "path": ".agents/skills/shot-prompt-design/references/prompt-quality-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-CHECK-INPUT"
+    },
+    {
+      "id": "n2d-p12-check-segment",
+      "path": ".agents/skills/shot-prompt-design/references/prompt-quality-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-CHECK-SEGMENT"
+    },
+    {
+      "id": "n2d-p12-check-visual",
+      "path": ".agents/skills/shot-prompt-design/references/prompt-quality-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-CHECK-VISUAL"
+    },
+    {
+      "id": "n2d-p12-check-audio",
+      "path": ".agents/skills/shot-prompt-design/references/prompt-quality-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-CHECK-AUDIO"
+    },
+    {
+      "id": "n2d-p12-check-action",
+      "path": ".agents/skills/shot-prompt-design/references/prompt-quality-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-CHECK-ACTION"
+    },
+    {
+      "id": "n2d-p12-check-delivery",
+      "path": ".agents/skills/shot-prompt-design/references/prompt-quality-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-CHECK-DELIVERY"
+    },
+    {
+      "id": "n2d-p12-qc-gate",
+      "path": ".agents/skills/shot-prompt-design/references/prompt-quality-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-QC-GATE"
+    },
+    {
+      "id": "n2d-p12-qc-recheck",
+      "path": ".agents/skills/shot-prompt-design/references/prompt-quality-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-QC-RECHECK"
+    },
+    {
+      "id": "n2d-p12-qc-diagnose",
+      "path": ".agents/skills/shot-prompt-design/references/prompt-quality-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-QC-DIAGNOSE"
     }
   ]
 }
