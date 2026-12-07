@@ -89,6 +89,8 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             ]
             p12_segment = indexed_row(
                 "SEG1", "generation_segment",
+                uses=[{"scope": {"project": "demo", "workline": "line-a"},
+                       "artifact_id": "p10-assets", "revision": "r1", "record_id": "CHAR-A"}],
                 sound_refs=[{"scope": {"project": "demo", "workline": "line-a"},
                              "artifact_id": "p13-audio", "revision": "r5"}]
             )
@@ -248,6 +250,45 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             self.assertIn("P13声音事件", package_envelope["result"]["prompt"])
             self.assertEqual(package_envelope["result"]["semantic_status"], "NEEDS_REVIEW")
             self.assertEqual(package_envelope["result"]["acceptance_status"], "NOT_ACCEPTED")
+            # A changed asset invalidates its explicit consumer; a regenerated segment
+            # then invalidates the frozen delivery reference, not the unrelated audio.
+            old_asset_digest = digest(root / "assets.md")
+            old_segment_digest = digest(root / "segments.md")
+            for artifact in state["artifacts"]:
+                if artifact["artifact_id"] == "p10-assets":
+                    artifact["revision"] = "r6"
+            state_path.write_text(json.dumps(state), encoding="utf-8")
+            change = root / "change.json"
+            change.write_text(json.dumps({"artifact_id": "p10-assets", "revision": "r1",
+                                          "sha256": old_asset_digest, "record_id": "CHAR-A"}))
+            before = {p.name: p.read_bytes() for p in root.iterdir() if p.is_file()}
+            impact = self.run_cli("project", "affected", "--input", change,
+                                  "--config", config, "--workline", "line-a")
+            self.assertEqual(impact.returncode, 2, impact.stdout + impact.stderr)
+            self.assertEqual({r["id"] for r in json.loads(impact.stdout)["result"]["records"]},
+                             {"CHAR-A", "SEG1"})
+            self.assertEqual(before, {p.name: p.read_bytes() for p in root.iterdir() if p.is_file()})
+            # Explicitly refresh the affected segment after professional review.
+            p12_segment["uses"][0]["revision"] = "r6"
+            write_record(root, "segments.md", "p12-segments", "generation_segments", "r7", [p12_segment])
+            for artifact in state["artifacts"]:
+                if artifact["artifact_id"] == "p12-segments":
+                    artifact["revision"] = "r7"
+            state_path.write_text(json.dumps(state), encoding="utf-8")
+            self.assertNotEqual(old_segment_digest, digest(root / "segments.md"))
+            # Refresh only the direct asset ref; the old segment pin must still fail.
+            for batch in batches:
+                for item in batch["artifact_refs"]:
+                    if item["ref"]["artifact_id"] == "p10-assets":
+                        item["ref"]["revision"] = "r6"
+            request = json.loads(package_request.read_text(encoding="utf-8"))
+            request["ordered_batches"] = batches
+            package_request.write_text(json.dumps(request, ensure_ascii=False), encoding="utf-8")
+            rejected = self.run_cli("compile", "package", "--input", package_request,
+                                    "--config", config, "--workline", "line-a")
+            self.assertEqual(rejected.returncode, 1, rejected.stdout + rejected.stderr)
+            self.assertIn("STALE_REFERENCE", {d["code"] for d in json.loads(rejected.stdout)["diagnostics"]})
+
 
 
 if __name__ == "__main__":
