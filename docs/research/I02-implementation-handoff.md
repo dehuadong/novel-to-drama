@@ -32,9 +32,10 @@ PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、dr
 - 已逐项对照 R06-A：A01 screenplay-only、A02 production-only、A03双部分、A04增量启用、A05任意中文配置路径、A07外部只读剧本、A08路径穿越/符号链接、A09 dry-run/不覆盖、A10失败回滚、A12部分与工作线隔离、A13缺配置/歧义诊断、A14未选部分不创建状态、A16外部剧本入口等价已有对应测试覆盖。
 - 补充A06：配置文件改名后 project_id、root及state_path保持稳定的回归测试（test_n2d_core.py）。
 - 补充A11：对现有只读legacy适配断言总计145条产物中完整保留46条P10–P14后端产物，并限定读取视图为P10/P11/P12现有登记范围；没有迁移或改写作品。
-- A15旧CLI兼容仍需最后核对旧入口/历史脚本是否保留原有行为，不能仅凭新CLI测试代替。
-- 上述新增测试提交 eae968377dd8b70c2ff5c2d32321a8b8ec5d3e0d；push run 47721013189 与 PR run 47721018942 均 success，125 tests OK，技能结构及74卡/814槽校验通过。
-- E3-03尚未最终关闭；下一步完成A15旧接口核查及P0边界回归，再进入E3-04。
+- A15：新增旧 validate_project.py、validate_artifacts.py、validate_skills.py 的真实Python子进程 --help 冒烟测试，并确认validate_project保留--project/--phase入口。旧CLI源文件未被本PR改写。
+- 上述新增测试提交 eae968377dd8b70c2ff5c2d32321a8b8ec5d3e0d及2c148a2672d48198edb155a400ecce892b294ebd；push run 47721013189、47721143695均success，最新126 tests OK，技能结构及74卡/814槽校验通过。
+- E3-03的16项候选逐项均有对应测试或只读兼容证据，现关闭。旧CLI目前完成入口级兼容核对，不声称对全部历史项目内容执行深度验收。
+- E3-04开始：全量PR差异、无作品目录修改、正式技能第三方来源名称隔离、研究与技能要求对应及残余未决项复核。
 
 ## E3执行顺序
 | 批次 | 实际工作与验收 |
