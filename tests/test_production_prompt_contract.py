@@ -54,8 +54,10 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn("音色的稳定继承不等于每场语气恒定", audio)
         self.assertIn("状态事件的生效区间", continuity)
         self.assertIn("事实冲突与责任路由", continuity)
-        for term in ("真长镜", "隐藏缝长镜", "常规剪辑", "混合策略", "反应前切"):
+        for term in ("真长镜", "隐藏缝长镜", "常规剪辑", "混合策略", "反应前切", "状态事件的生效区间", "事实冲突与责任路由"):
             self.assertIn(term, continuity)
+        for text in (model, audio, qc, continuity):
+            self.assertNotIn(r"\\n", text)
         for term in ("其他作品名称", "示例人物/道具", "旧模型", "后台管理码", "单场临时状态", "不采用固定6字/秒", "不得强制R1/R2/R3互斥"):
             self.assertIn(term, qc)
 
