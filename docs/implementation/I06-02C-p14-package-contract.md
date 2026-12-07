@@ -57,3 +57,11 @@ P14目标状态新增`not_provided`，与`not_applicable`分开统计：not_prov
 
 ## I06-02D-5：实际消费来源版本清单
 项目配置模式下，`source_catalog`是只读查询目录，可能包含当前包未引用的项目记录；`input_versions.resolved`只列出`ordered_batches[].artifact_refs[]`实际引用且唯一解析的来源版本，不把目录中未消费的记录误报为本次交付输入。项目配置、生产状态及索引源仍可纳入写入保护快照；保护范围不等于实际消费清单。P14仍是派生交付视图，不复制或重建P10–P13事实源。
+
+## I06 后续：显式依赖影响分析（PR #134）
+
+`project affected` 的变更输入可附已有P14 package请求对象（`package`），scope须一致。既有uses及P12入口/出口/参考计划和资产引用用于追踪，返回`affected_batches`及对应target_ids。CI #7256通过286项测试，合并提交`054a65ed`。只读，不自动发现所有包、不自动重编、不撤销历史验收；未登记依赖及选择器精确影响仍需专业复核。
+
+## I06 后续：P12条件整句输入（PR #135候选）
+
+`compile video` 的七节仍支持原字符串，或每节使用`{"ordered_nodes":[{"kind":"text","text":"固定正文。"},{"kind":"conditional","condition_status":"include","text":"\n已确认适用整句。"}]}`（JSON中换行须转义）。条件状态仅include/exclude；未决拒绝。整句自身包含标点及换行，不解析表达式；最终正文仍执行原七节、素材token和未解析槽检查。专业条件由调用者确认，不因计划媒体未生成而排除引用。此处为接口候选说明，测试通过及技能入口接线须另有证据。
