@@ -248,6 +248,13 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         result = validate_segment_sources(data, self.rows)
         self.assertIn("P11_SHOT_SOURCE_DOMAIN_MISMATCH", {x["code"] for x in result["diagnostics"]})
 
+
+    def test_p10_asset_content_digest_must_match_resolved_source(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["reference_plan"][0]["ref"]["sha256"] = "0" * 64
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("PROJECT_REFERENCE_STALE", {x["code"] for x in result["diagnostics"]})
+
     def test_project_query_does_not_leak_other_workline_records(self):
         other = [row for row in self.rows if row["scope"]["workline"] == "line-b"]
         self.assertEqual(other, [])
