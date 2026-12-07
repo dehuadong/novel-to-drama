@@ -45,3 +45,22 @@ class C02NodeTests(unittest.TestCase):
         node["unresolved_slots"] = ["动作"]
         with self.assertRaises(ConfigError):
             render_section(section, "时间轴分镜", segment)
+
+    def test_cli_duplicate_warning_envelope(self):
+        import json
+        import subprocess
+        import sys
+        from pathlib import Path
+        from n2d_video import SECTIONS
+        sections = {name: "明确正文。" for name in SECTIONS}
+        node = {"kind": "text", "text": "甲说话。"}
+        sections["核心人物"] = {"ordered_nodes": [node, node]}
+        run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/n2d.py"),
+                              "compile", "video", "--input", "-"],
+                             input=json.dumps({"schema_version": 1, "sections": sections}, ensure_ascii=False),
+                             capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        envelope = json.loads(run.stdout)
+        self.assertEqual(envelope["status"], "PARTIAL")
+        self.assertIn("DUPLICATE_SECTION_NODE", [d["code"] for d in envelope["diagnostics"]])
+        self.assertIn("甲说话。甲说话。", envelope["result"]["prompt"])
