@@ -209,9 +209,13 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
         if not isinstance(batches, list):
             raise ConfigError("INVALID_PACKAGE_BATCHES", "ordered_batches")
         affected_batches = []
+        seen_batches = set()
         for batch in batches:
             if not isinstance(batch, dict) or not isinstance(batch.get("id"), str):
                 raise ConfigError("INVALID_PACKAGE_BATCHES", "batch identity")
+            if not batch["id"].strip() or batch["id"] in seen_batches:
+                raise ConfigError("INVALID_PACKAGE_BATCHES", "empty or duplicate batch identity")
+            seen_batches.add(batch["id"])
             items = batch.get("artifact_refs", [])
             if not isinstance(items, list):
                 raise ConfigError("INVALID_ARTIFACT_REFS", batch["id"])
@@ -223,9 +227,15 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
                 resolved, error = reference_targets(item["ref"], data["project_id"], rows)
                 if error:
                     diagnostics.append({"code": error, "batch_id": batch["id"], "ref": item["ref"]})
+                covers = item.get("covers_target_ids", [])
+                if not isinstance(covers, list) or any(not isinstance(t, str) or not t.strip() for t in covers):
+                    raise ConfigError("INVALID_TARGET_SOURCE_MAPPING", batch["id"])
+                if any(row["access"]["shared"] for row in resolved) and item.get("shared") is not True:
+                    diagnostics.append({"code": "CROSS_WORKLINE_REFERENCE", "batch_id": batch["id"]})
+                    continue
                 if any((row["scope"]["workline"], row["id"]) in keys for row in resolved):
                     matched = True
-                    targets.update(item.get("covers_target_ids", []))
+                    targets.update(covers)
             if matched:
                 affected_batches.append({"id": batch["id"], "target_ids": sorted(targets)})
         result["affected_batches"] = affected_batches
