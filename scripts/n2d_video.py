@@ -132,8 +132,13 @@ def validate(payload):
             diagnostics.append(_diag("UNCONFIRMED_MODEL_MODE", "non-R2V Seedance mode needs explicit user selection"))
     platform = str(model.get("platform", "")).lower()
     byteplus = "byteplus" in platform or "modelark" in platform
+    seed_official = "seed" in platform or "seed.bytedance.com" in platform
+    runway = "runway" in platform
     for segment_id, segment in segments.items():
         _validate_prompt(segment.get("prompt"), segment_id, diagnostics)
+        prompt_text = segment.get("prompt", "")
+        if runway and isinstance(prompt_text, str) and len(prompt_text) > 15000:
+            diagnostics.append(_diag("RUNWAY_PROMPT_LENGTH_EXCEEDED", "Runway entry prompt limit is 15000 characters", segment_id))
         shot_refs = segment.get("shot_refs")
         _refs(segment, "shot_refs", set(shots), segment_id, diagnostics, required=True)
         if isinstance(shot_refs, list):
@@ -259,11 +264,11 @@ def validate(payload):
                 duration = ref.get("duration_ms", 0)
                 if isinstance(duration, int) and not isinstance(duration, bool) and duration >= 0:
                     ref_av_ms += duration
-        if byteplus and model.get("model_id") == "seedance-2.5":
+        if (byteplus or seed_official) and model.get("model_id") == "seedance-2.5":
             if image_count > 30 or video_count > 10 or audio_count > 10 or image_count + video_count + audio_count > 50:
-                diagnostics.append(_diag("BYTEPLUS_REFERENCE_COUNT_EXCEEDED", "30 images, 10 videos, 10 audios, 50 total", segment_id))
-            if ref_av_ms > 30000:
-                diagnostics.append(_diag("BYTEPLUS_REFERENCE_DURATION_EXCEEDED", "video/audio reference duration exceeds 30000ms", segment_id))
+                diagnostics.append(_diag("SEEDANCE_REFERENCE_COUNT_EXCEEDED", "30 images, 10 videos, 10 audios, 50 total", segment_id))
+        if byteplus and model.get("model_id") == "seedance-2.5" and ref_av_ms > 30000:
+            diagnostics.append(_diag("BYTEPLUS_REFERENCE_DURATION_EXCEEDED", "video/audio reference duration exceeds 30000ms", segment_id))
         audio_events = segment.get("audio_events", [])
         if not isinstance(audio_events, list):
             diagnostics.append(_diag("INVALID_AUDIO_EVENTS", "audio_events must be a list", segment_id))
