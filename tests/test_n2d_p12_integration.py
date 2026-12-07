@@ -193,7 +193,26 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertNotIn("actual_slot", item)
         self.assertNotIn("mount_evidence", item)
 
-    def test_project_query_does_not_leak_other_workline_records(self):
+
+    def test_unknown_generation_duration_remains_partial_across_integration(self):
+        data = json.loads(json.dumps(self.segment))
+        del data["segment"]["planned_generation_duration_ms"]
+        result = validate_segment_sources(data, self.rows)
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertIn("GENERATION_DURATION_UNSPECIFIED", {x["code"] for x in result["diagnostics"]})
+
+    def test_reference_plan_ref_must_resolve_to_registered_plan(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["reference_plan_ref"]["artifact_id"] = "missing-plan"
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("PROJECT_REFERENCE_NOT_FOUND", {x["code"] for x in result["diagnostics"]})
+
+    def test_entry_and_exit_state_refs_must_resolve_to_same_p11_record(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["exit_state_ref"]["record_id"] = "OTHER-BOARD"
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("PROJECT_REFERENCE_NOT_FOUND", {x["code"] for x in result["diagnostics"]})
+\n    def test_project_query_does_not_leak_other_workline_records(self):
         ids = {row["id"] for row in self.rows}
         other = [row for row in self.rows if row["scope"]["workline"] == "line-b"]
         self.assertEqual(other, [])
