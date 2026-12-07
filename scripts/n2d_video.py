@@ -383,7 +383,7 @@ def validate(payload):
         item["scope"] = payload.get("scope")
         item["ref"] = item.get("ref")
         item["location"] = {"segment_id": item.get("segment_id")} if item.get("segment_id") else {"record": "video_prompt"}
-        item["impact"] = "blocking" if item in diagnostics else "unverified"
+        item["impact"] = "blocking" if item in diagnostics else ("unverified" if item["code"] in {"UNVERIFIED_MODEL_CAPABILITY", "MISSING_MODEL_EVIDENCE"} else "review")
     return {"status": status, "diagnostics": diagnostics, "warnings": warnings,
             "coverage": {"segments": len(segments), "source_shots": len(shots),
                          "required_shots": len(required_shots), "covered_shots": len(set(required_shots) & covered),
