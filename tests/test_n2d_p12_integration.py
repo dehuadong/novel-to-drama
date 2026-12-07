@@ -144,6 +144,41 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertIn("@图1", compiled["prompt"])
         self.assertEqual(compiled["semantic_status"], "NEEDS_REVIEW")
 
+    def test_revision_change_only_invalidates_segments_using_changed_artifact(self):
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["artifacts"].append({
+            "artifact_id": "p10-independent", "path": "independent.md",
+            "revision": "independent-r1", "kind": "asset_inventory", "workline": "line-a"})
+        (self.root / "independent.md").write_text(
+            '<!-- N2D-RECORD: CHAR-002 -->\n\n```json\n'
+            + json.dumps({"id": "CHAR-002", "kind": "asset", "aliases": ["乙"]})
+            + "\n```\n", encoding="utf-8")
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        first = self.segment
+        second = segment_payload()
+        second["segment"]["id"] = "SEGMENT-002"
+        second["segment"]["reference_bindings"][0]["segment_id"] = "SEGMENT-002"
+        second["segment"]["reference_plan"][0]["ref"] = ref(
+            "p10-independent", "independent-r1", "CHAR-002")
+        second["sections"]["核心人物"] = "乙，沿用已确认造型。"
+        _, _, rows, diagnostics = records(self.config, "line-a")
+        for data in (first, second):
+            self.assertEqual(validate_segment_sources(data, rows, diagnostics)["status"], "OK")
+        unchanged = compile_video(second)
+        for artifact in state["artifacts"]:
+            if artifact["artifact_id"] == "p10-assets":
+                artifact["revision"] = "asset-r2"
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        _, _, rows, diagnostics = records(self.config, "line-a")
+        stale = validate_segment_sources(first, rows, diagnostics)
+        self.assertEqual(stale["status"], "ERROR")
+        self.assertIn("PROJECT_REFERENCE_STALE", {d["code"] for d in stale["diagnostics"]})
+        self.assertEqual(validate_segment_sources(second, rows, diagnostics)["status"], "OK")
+        self.assertEqual(unchanged, compile_video(second))
+        first["segment"]["reference_plan"][0]["ref"]["revision"] = "asset-r2"
+        self.assertEqual(validate_segment_sources(first, rows, diagnostics)["status"], "OK")
+
     def test_unknown_p11_shot_is_rejected(self):
         data = json.loads(json.dumps(self.segment))
         data["segment"]["ordered_spans"][0]["shot_ref"] = "SHOT-MISSING"
