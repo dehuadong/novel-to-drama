@@ -95,3 +95,5 @@ P14 package的每条artifact_ref须填写`covers_target_ids`，逐项映射到�
 P12跨阶段编译：`python scripts/n2d.py compile video --input SEGMENT.json --config PROJECT.json --workline LINE`会复用项目索引及既有P12来源验证器，核对P11故事板边界、P10资产引用和P12参考计划。未提供项目参数时保留原独立编译行为；该检查不等同于语义审查或实际媒体验收。
 
 P13项目索引编译：`python scripts/n2d.py compile audio --input AUDIO_REQUEST.json --config PROJECT.json --workline LINE`读取已登记的P13声音记录，并校验P12生成段对P13声音方案的显式引用；不修改声音事实源，不执行实际音频制作。
+
+P14安全汇编：项目配置模式的package编译在输出前复核项目状态、已索引源及剧本SHA256；不得覆盖项目源。not_provided、not_applicable、unindexed source与execution text unavailable分别报告，不混为同一种缺失。
