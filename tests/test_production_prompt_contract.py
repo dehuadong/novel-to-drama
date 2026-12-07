@@ -47,7 +47,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         audio = self.read(root + "audio-and-dialogue-sync.md")
         qc = self.read(root + "prompt-quality-review.md")
         continuity = self.read(root + "segment-continuity-and-editing.md")
-        for term in ("纯音频参考", "白模", "运动参考", "2026-12-06"):
+        for term in ("图片、视频、音频多模态参考", "白模", "运动参考", "2026-12-06"):
             self.assertIn(term, model)
         self.assertIn("三层候选优先关系", audio)
         self.assertIn("自然语义分句", audio)
@@ -98,7 +98,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         guide = self.read(".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md")
         self.assertNotIn("纯文字提示词，不使用首尾帧图片", skill)
         self.assertNotIn("不使用首帧图片或尾帧图片作为视频生成输入", guide)
-        self.assertIn("只有用户明确要求时才切换", guide)
+        self.assertIn("只有用户明确提出切换任务模式时", guide)
 
     def test_p13_audio_reference_is_wired(self):
         skill = self.read(".agents/skills/audio-editing-design/SKILL.md")
