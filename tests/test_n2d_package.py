@@ -90,9 +90,7 @@ class PackageCoverageTests(unittest.TestCase):
 
     def test_not_applicable_target_is_not_a_missing_delivery_target(self):
         data = package_input()
-        data["expected_targets"][1]["status"] = "not_applicable"
-        data["ordered_batches"][1]["target_ids"] = []
-        data["ordered_batches"][1]["artifact_refs"] = []
+        data["expected_targets"].append({"id": "optional-media", "status": "not_applicable"})
         result = validate_package(data)
         self.assertNotIn("MISSING_TARGET_COVERAGE", {d["code"] for d in result["diagnostics"]})
         self.assertEqual(result["coverage"]["not_applicable"], 1)
