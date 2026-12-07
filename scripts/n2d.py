@@ -54,10 +54,11 @@ def main(argv=None):
     project.add_argument("--input")
     compile_command = sub.add_parser("compile")
     compile_sub = compile_command.add_subparsers(dest="compile_kind", required=True)
-    video = compile_sub.add_parser("video")
-    video.add_argument("--input", required=True)
-    video.add_argument("--output")
-    video.add_argument("--format", choices=["json", "text"], default="json")
+    for compile_kind in ("image", "preview", "video", "audio", "package"):
+        compiler = compile_sub.add_parser(compile_kind)
+        compiler.add_argument("--input", required=True)
+        compiler.add_argument("--output")
+        compiler.add_argument("--format", choices=["json", "text"], default="json")
     video_check = sub.add_parser("video-check")
     video_check.add_argument("--input", required=True)
     video_check.add_argument("--config", "--project", dest="config")
@@ -148,8 +149,6 @@ def main(argv=None):
             envelope["input_versions"] = {"config_schema": data["schema_version"]}
             envelope["coverage"] = {"enabled_parts": len(data["parts"])}
         elif args.operation == "compile":
-            if args.compile_kind != "video":
-                raise ConfigError("UNSUPPORTED_COMPILE_KIND", args.compile_kind)
             from n2d_compile import compile_prompt
             raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
             input_digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
@@ -170,27 +169,38 @@ def main(argv=None):
                 raise ConfigError("INVALID_JSON", str(exc)) from exc
             if not isinstance(data, dict):
                 raise ConfigError("INVALID_JSON", "Expected an object")
-            if "segment" not in data:
-                raise ConfigError("MISSING_SEGMENT", "P12 compile requires a generation segment")
-            from n2d_video import validate_segment
-            validation = validate_segment(data)
-            if validation["status"] == "ERROR":
-                raise ConfigError("VIDEO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
+            validation = None
+            if args.compile_kind == "video":
+                if "segment" not in data:
+                    raise ConfigError("MISSING_SEGMENT", "P12 compile requires a generation segment")
+                from n2d_video import validate_segment
+                validation = validate_segment(data)
+                if validation["status"] == "ERROR":
+                    raise ConfigError("VIDEO_STRUCTURE_INVALID", ", ".join(
+                        d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
             result = compile_prompt(args.compile_kind, data)
             envelope["result"] = result
-            envelope["diagnostics"] = validation["diagnostics"]
-            if validation["status"] == "PARTIAL":
+            envelope["diagnostics"] = validation["diagnostics"] if validation else result.get("diagnostics", [])
+            if validation and validation["status"] == "PARTIAL":
                 envelope["status"], code = "PARTIAL", 2
-            envelope["scope"] = data.get("scope", {})
+            envelope["scope"] = result.get("scope", data.get("scope", {}))
             envelope["input_versions"] = data.get("source_versions", {})
-            envelope["coverage"] = {"sections": len(result["section_order"]),
-                                    "references": len(result["used_tokens"])}
+            if result.get("template_sha256"):
+                envelope["input_versions"]["template_sha256"] = result["template_sha256"]
+            envelope["coverage"] = result.get("coverage", {})
+            if not envelope["coverage"]:
+                if args.compile_kind == "video":
+                    envelope["coverage"] = {"sections": len(result.get("section_order", [])),
+                                            "references": len(result.get("used_tokens", []))}
+                else:
+                    envelope["coverage"] = {"compiled_characters": len(result.get("prompt", ""))}
             if envelope["status"] != "PARTIAL":
                 envelope["status"] = "OK"
             if args.format == "text":
-                output_text = result["prompt"]
+                output_text = result.get("prompt", "")
             if args.output:
-                rendered = result["prompt"] if args.format == "text" else json.dumps(envelope, ensure_ascii=False, indent=2) + "\n"
+                rendered = result.get("prompt", "") if args.format == "text" else json.dumps(
+                    envelope, ensure_ascii=False, indent=2) + "\\n"
                 atomic_write(args.output, rendered, args.input, input_digest)
                 envelope["result"]["output_path"] = str(Path(args.output).absolute())
         elif args.operation == "video-check":
