@@ -120,5 +120,9 @@ I05交付分为：①四份资源完整来源/方法/调用关系研究；②P10
 此裁定优先于§3中将全部image/preview/video/audio/package并列为必须实现的旧式接口表述；不改变P10/P11专业任务与提示词交付。
 
 
-## I06-04最终回归审查（独立PR待验收）
-详见 [I06-04-final-integration-acceptance-audit.md](I06-04-final-integration-acceptance-audit.md)。本轮核对29任务、90资源、33个资源文件路径、88个唯一锚点；发现并修复旧legacy CLI测试直接读取真实`projects/san-sui-ping-yao`的CI隔离违规，改为临时合成manifest并增加防回归策略测试。另修复README中P14 package已实现/未实现的自相矛盾，明确P10 image媒体编译及P11 preview媒体编译在当前提示词交付范围内为NOT_APPLICABLE，保留P10 template/style-library与P11 storyboard/task/resource入口；并将P0 CLI init纳入P10–P14真实CLI合成链。GitHub Actions #7237已通过：281项测试、技能结构53 checks/0 errors、风格索引74 cards/814 slots只读验证通过。此批PR及用户验收仍未完成，不宣称I06最终通过。
+## I06-04最终回归审查（PR #128已合并）
+详见 [I06-04-final-integration-acceptance-audit.md](I06-04-final-integration-acceptance-audit.md)。本轮核对29任务、90资源、33个资源文件路径、88个唯一锚点；发现并修复旧legacy CLI测试直接读取真实`projects/san-sui-ping-yao`的CI隔离违规，改为临时合成manifest并增加防回归策略测试。另修复README中P14 package已实现/未实现的自相矛盾，明确P10 image媒体编译及P11 preview媒体编译在当前提示词交付范围内为NOT_APPLICABLE，保留P10 template/style-library与P11 storyboard/task/resource入口；并将P0 CLI init纳入P10–P14真实CLI合成链。GitHub Actions #7237已通过：281项测试、技能结构53 checks/0 errors、风格索引74 cards/814 slots只读验证通过。PR #128已合并，主分支CI #7239通过；I06整体验收仍未完成。
+
+
+## I06最终验收追踪
+PR #129已合并（e5d21d2a），CI #7241通过281项测试，恢复§6完整合成提示词。见 [I06-final-acceptance-record.md](I06-final-acceptance-record.md) 的七项基线差距处置及剩余验收证据；未核销条目不得自动通过，Issue #121保持开放。
