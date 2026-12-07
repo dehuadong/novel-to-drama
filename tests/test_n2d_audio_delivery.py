@@ -1,0 +1,208 @@
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = ROOT / "scripts"
+sys.path.insert(0, str(SCRIPTS))
+
+from n2d_audio import compile_audio
+from n2d_core import ConfigError
+from n2d_delivery import compile_package
+from n2d_preview import compile_preview
+from n2d_compile import compile_prompt
+
+
+def envelope(record_id, kind, payload, artifact_id="audio", workline="A", revision="1", digest="a" * 64):
+    return {
+        "id": record_id, "kind": kind,
+        "scope": {"project": "demo", "workline": workline},
+        "source_locator": {"artifact_id": artifact_id, "path": artifact_id + ".md", "line": 1},
+        "version": {"revision": revision, "sha256": digest},
+        "payload": {"id": record_id, "kind": kind, **payload},
+    }
+
+
+def audio_input():
+    scope = {"project": "demo", "workline": "A"}
+    return {
+        "schema_version": 1, "scope": scope,
+        "records": [
+            envelope("VP-1", "voice_profile", {
+                "character_ref": "CHAR-A", "timbre": "清晰、温和", "range": "中音",
+                "articulation": "自然", "breath": "平稳", "pace": "依语义调整",
+            }),
+            envelope("U-1", "utterance", {
+                "script_locator": {"artifact_id": "script", "revision": "script-v1", "selector": "scene-1/line-1"},
+                "speaker_ref": "CHAR-A", "original_text": "请坐。", "addressee": "乙",
+                "delivery": "克制、自然", "voice_ref": "VP-1", "mode": "independent_post",
+                "source_spans": [{"selector": "scene-1/line-1"}],
+                "planned_intervals": [{"domain": "edit", "start_ms": 1000, "end_ms": 2500, "status": "planned"}],
+            }),
+            envelope("SE-1", "sound_event", {
+                "kind": "foley", "source_ref": "cup/table", "space": "桌边",
+                "listener_perspective": "室内近距离", "material_or_timbre": "瓷杯轻触木桌",
+                "mode": "independent_post",
+                "interval": {"domain": "edit", "start_ms": 2800, "end_ms": 3100, "status": "planned"},
+            }),
+            envelope("EL-1", "edit_link", {
+                "from_span": "U-1", "to_span": "SE-1", "cut_kind": "同镜动作衔接",
+                "sound_bridge": "无额外声桥", "rationale": "保留动作与接触声同步",
+            }),
+        ],
+    }
+
+
+def package_input():
+    scope = {"project": "demo", "workline": "A"}
+    source = envelope("AS-1", "asset", {"aliases": ["人物"]}, artifact_id="asset", digest="b" * 64)
+    ref = {"scope": scope, "artifact_id": "asset", "revision": "1", "sha256": "b" * 64, "record_id": "AS-1"}
+    return {
+        "schema_version": 1, "scope": scope, "compiler_version": "i06-02-test",
+        "baseline_refs": [ref], "artifact_refs": [ref], "review_refs": [],
+        "source_records": [source],
+        "expected_targets": ["segment-01", "segment-02"],
+        "ordered_batches": [
+            {"id": "batch-01", "target_ids": ["segment-01"]},
+            {"id": "batch-02", "target_ids": ["segment-02"]},
+        ],
+        "coverage": [
+            {"target_id": "segment-01", "artifact_ref": ref},
+            {"target_id": "segment-02", "artifact_ref": ref},
+        ],
+        "execution_drafts": [
+            {"target_id": "segment-01", "source_refs": [ref], "prompt": "第一段独立执行提示词。"},
+            {"target_id": "segment-02", "source_refs": [ref], "prompt": "第二段独立执行提示词。"},
+        ],
+    }
+
+
+class AudioCompilerTests(unittest.TestCase):
+    def test_audio_compiles_original_dialogue_and_parallel_plan(self):
+        result = compile_audio(audio_input())
+        self.assertIn("请坐。", result["prompt"])
+        self.assertIn("不是音频生成结果", result["prompt"])
+        self.assertEqual(result["coverage"]["utterances"], 1)
+        self.assertEqual(result["coverage"]["sound_events"], 1)
+        self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
+        self.assertEqual(result["recording_status"], "NOT_CLAIMED")
+        self.assertEqual(result["semantic_status"], "NEEDS_REVIEW")
+
+    def test_audio_rejects_p12_generated_internal_duplicate(self):
+        data = audio_input()
+        data["records"][-2]["payload"]["mode"] = "generated_internal"
+        with self.assertRaises(ConfigError) as raised:
+            compile_audio(data)
+        self.assertEqual(raised.exception.code, "P12_SOUND_FACT_DUPLICATED")
+
+    def test_audio_unknown_interval_does_not_invent_time(self):
+        data = audio_input()
+        data["records"][2]["payload"]["interval"] = {"domain": "edit", "status": "unknown"}
+        result = compile_audio(data)
+        self.assertIn("unknown", result["prompt"])
+
+    def test_audio_requires_exact_script_source_locator(self):
+        data = audio_input()
+        data["records"][1]["payload"]["script_locator"] = "somewhere"
+        with self.assertRaises(ConfigError) as raised:
+            compile_audio(data)
+        self.assertEqual(raised.exception.code, "INVALID_SCRIPT_LOCATOR")
+
+
+class DeliveryCompilerTests(unittest.TestCase):
+    def test_package_compiles_ordered_batches_and_separate_acceptance(self):
+        result = compile_package(package_input())
+        self.assertEqual(result["batch_order"], ["batch-01", "batch-02"])
+        self.assertIn("第一段独立执行提示词。", result["prompt"])
+        self.assertIn("第二段独立执行提示词。", result["prompt"])
+        self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+        self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
+
+    def test_package_rejects_missing_batch(self):
+        data = package_input()
+        data["ordered_batches"][1]["target_ids"] = []
+        with self.assertRaises(ConfigError) as raised:
+            compile_package(data)
+        self.assertEqual(raised.exception.code, "EMPTY_BATCH")
+
+    def test_package_rejects_duplicate_target(self):
+        data = package_input()
+        data["ordered_batches"][1]["target_ids"] = ["segment-01"]
+        with self.assertRaises(ConfigError) as raised:
+            compile_package(data)
+        self.assertEqual(raised.exception.code, "DUPLICATE_BATCH_TARGET")
+
+    def test_package_rejects_stale_reference(self):
+        data = package_input()
+        data["coverage"][0]["artifact_ref"]["revision"] = "old"
+        with self.assertRaises(ConfigError) as raised:
+            compile_package(data)
+        self.assertEqual(raised.exception.code, "STALE_REFERENCE")
+
+    def test_package_rejects_cross_workline_reference(self):
+        data = package_input()
+        data["coverage"][0]["artifact_ref"]["scope"]["workline"] = "B"
+        with self.assertRaises(ConfigError) as raised:
+            compile_package(data)
+        self.assertEqual(raised.exception.code, "REFERENCE_SCOPE_MISMATCH")
+
+
+class PreviewCompilerTests(unittest.TestCase):
+    def test_preview_preserves_panel_mapping_without_creating_cut(self):
+        result = compile_preview({
+            "schema_version": 1, "scope": {"project": "demo", "workline": "A"},
+            "panels": [{
+                "id": "PN-1", "selection_kind": "manual_previs",
+                "source_refs": [{"kind": "shot", "id": "SH-1"}, {"kind": "phase", "id": "PH-1"}],
+                "previs_prompt": "人物位于门内，视线朝向门外，检查遮挡与站位。", "creates_cut": False,
+            }],
+        })
+        self.assertIn("不代表切镜", result["prompt"])
+        self.assertIn("人物位于门内", result["prompt"])
+        self.assertEqual(result["coverage"]["source_mappings"], 2)
+
+    def test_preview_rejects_panel_boundary_as_cut(self):
+        with self.assertRaises(ConfigError) as raised:
+            compile_preview({
+                "schema_version": 1, "scope": {"project": "demo", "workline": "A"},
+                "panels": [{"id": "PN-1", "selection_kind": "production",
+                            "source_refs": [{"kind": "shot", "id": "SH-1"}],
+                            "previs_prompt": "单格画面", "creates_cut": True}],
+            })
+        self.assertEqual(raised.exception.code, "PANEL_BOUNDARY_IS_NOT_CUT")
+
+
+class UnifiedCompileTests(unittest.TestCase):
+    def test_image_adapter_uses_existing_p10_template_compiler(self):
+        from n2d_templates import compile_template
+        template = compile_template("CHAR-4")
+        values = {slot["name"]: "合成测试内容" for slot in template["slots"] if slot["required"]}
+        result = compile_prompt("image", {"template_id": "CHAR-4", "values": values})
+        self.assertIn("prompt", result)
+        self.assertEqual(result["template_id"], "CHAR-4")
+        self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
+
+    def test_cli_compile_audio_json_and_text(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "audio.json"
+            source.write_text(json.dumps(audio_input(), ensure_ascii=False), encoding="utf-8")
+            cli = SCRIPTS / "n2d.py"
+            run = subprocess.run([sys.executable, str(cli), "compile", "audio", "--input", str(source)],
+                                 capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            result = json.loads(run.stdout)
+            self.assertEqual(result["operation"], "compile.audio")
+            self.assertEqual(result["result"]["recording_status"], "NOT_CLAIMED")
+            text_run = subprocess.run([sys.executable, str(cli), "compile", "audio", "--input", str(source), "--format", "text"],
+                                      capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(text_run.returncode, 0, text_run.stdout + text_run.stderr)
+            self.assertIn("请坐。", text_run.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
