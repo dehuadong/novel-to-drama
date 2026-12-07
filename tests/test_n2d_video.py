@@ -118,6 +118,7 @@ class SegmentValidationTests(unittest.TestCase):
     def test_unknown_platform_limits_are_not_hardcoded(self):
         data = payload()
         data["segment"]["planned_generation_duration_ms"] = 45000
+        data["segment"]["ordered_spans"][-1]["local_interval"]["end_ms"] = 45000
         self.assertEqual(validate_segment(data)["status"], "OK")
 
     def test_span_list_order_is_not_inferred_from_sorted_time(self):
