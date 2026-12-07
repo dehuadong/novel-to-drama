@@ -38,6 +38,8 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn("尾帧", previs)
         self.assertIn("不要求实际生成图像、视频或音频", skill)
         self.assertIn("不得虚构真实文件", wiring)
+        self.assertIn("record_id?（可选）", wiring)
+        self.assertIn("selector?（可选）", wiring)
 
     def test_p12_professional_modules_cover_research_complements(self):
         root = ".agents/skills/shot-prompt-design/references/"
