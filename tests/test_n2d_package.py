@@ -77,6 +77,7 @@ class PackageCoverageTests(unittest.TestCase):
     def test_cross_workline_reference_requires_explicit_shared_flag(self):
         data = package_input()
         data["ordered_batches"][0]["artifact_refs"][0]["ref"]["scope"]["workline"] = "other"
+        data["source_catalog"][0]["scope"]["workline"] = "other"
         result = validate_package(data)
         self.assertIn("CROSS_WORKLINE_REFERENCE", {d["code"] for d in result["diagnostics"]})
 
