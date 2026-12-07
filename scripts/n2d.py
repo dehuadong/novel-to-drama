@@ -426,6 +426,8 @@ def main(argv=None):
             envelope["scope"] = data.get("scope", {})
             envelope["input_versions"] = {"declared": data.get("source_versions", {}),
                                           "resolved": data.get("resolved_source_versions", [])}
+            if "resource_versions" in result:
+                envelope["input_versions"]["resources"] = result["resource_versions"]
             if args.compile_kind in ("video", "audio") and "cross_stage" in validation:
                 envelope["result"]["cross_stage"] = validation["cross_stage"]
             envelope["coverage"] = (result.get("coverage", {
