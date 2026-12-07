@@ -14,16 +14,16 @@ PR74已合并；PR75在 implementation/i02-shared-style-p10 开放draft，I02 A�
 
 ## 3. 实施范围与顺序
 目录 .agents/skills/visual-asset-prompt-design/。保留 T01–T05、一个 SKILL.md 和五份现有 references，不增加流程或长期报告。
-1. asset-image-layout-and-purity.md：M03，唯一模板库，落实九套完整骨架；先消除强制四格、纯白及声纹的全局冲突。
-2. visual-style-and-character-assets.md：M02/M09，人物差异化、造型继承、八维风格及按资产目标展开；删除重复版式。
-3. scene-prop-vfx-assets.md：M04/M05/M06，空间事实、道具结构、静态特效、群像与状态连续性。
-4. asset-sheets-and-isometric-blocking.md：M08，机位矩阵、双地标、正交白模、初态与动态分离；删除重复模板。
-5. image-prompt-delivery.md：M01/M07，提取匹配、六类资产复用、独立正文、素材状态与职责。
+1. asset-image-layout-and-purity.md：N2D-P10-M03，唯一模板库，落实九套完整骨架；先消除强制四格、纯白及声纹的全局冲突。
+2. visual-style-and-character-assets.md：N2D-P10-M02/N2D-P10-M09，人物差异化、造型继承、八维风格及按资产目标展开；删除重复版式。
+3. scene-prop-vfx-assets.md：N2D-P10-M04/N2D-P10-M05/N2D-P10-M06，空间事实、道具结构、静态特效、群像与状态连续性。
+4. asset-sheets-and-isometric-blocking.md：N2D-P10-M08，机位矩阵、双地标、正交白模、初态与动态分离；删除重复模板。
+5. image-prompt-delivery.md：N2D-P10-M01/N2D-P10-M07，提取匹配、六类资产复用、独立正文、素材状态与职责。
 6. SKILL.md：保留 N2D-ENTRY-P10，按研究 §17 精确调用各模块与模板，取消通用真人限定。
 检查其他技能及项目规范中的旧规则引用，只修实际冲突；不批量改作品文件。
 
 ## 4. 模板与调用
-研究 §10–12、15 提供完整候选骨架；§17 提供精确调用矩阵。模块定义用 HTML 注释 N2D-P10-M01 至 M09，唯一模板定义用 N2D-P10-TPL- 前缀加 CHAR-8、CHAR-4、SCENE-MASTER、SCENE-5、PROP-1、PROP-4、GROUP-3、WHITE-EMPTY、WHITE-BLOCK。主入口写完整相对路径和锚点；引用可重复，定义唯一，标记不得进入投喂正文。T01 调 M01/M06；T02 调 M09/M03；T03 调 M02/M09、选定人物/群像模板及 M07；T04 调 M04/M05/M06、按需 M08、对应模板及 M09/M07；T05 修复实际正文并核对模板及交付。
+研究 §10–12、15 提供完整候选骨架；§17 提供精确调用矩阵。模块定义用 HTML 注释 N2D-P10-M01 至 N2D-P10-M09，唯一模板定义用 N2D-P10-TPL- 前缀加 CHAR-8、CHAR-4、SCENE-MASTER、SCENE-5、PROP-1、PROP-4、GROUP-3、WHITE-EMPTY、WHITE-BLOCK。主入口写完整相对路径和锚点；引用可重复，定义唯一，标记不得进入投喂正文。T01 调用 N2D-P10-M01/N2D-P10-M06；T02 调用 N2D-P10-M09/N2D-P10-M03；T03 调用 N2D-P10-M02/N2D-P10-M09、选定人物/群像模板及 N2D-P10-M07；T04 调用 N2D-P10-M04/N2D-P10-M05/N2D-P10-M06、按需调用 N2D-P10-M08、对应模板及 N2D-P10-M09/N2D-P10-M07；T05 修复实际正文并核对模板及交付。
 
 ## 5. 既定边界与待确认事项
 当前作品已选真人写实、人物八格、场景五宫格；通用技能仍支持其他影像基底。八格 3:2 左三全身右五细节、五格 16:9 左2/3高角度右四方向；四格为独立备选，不能混用。固定背景、版式、格位不随剧情漂移；风格按资产目标继承。具体纯白或中性灰背景、八格右侧细节内部排版、声纹/音色标签是否保留、道具图管理文字等仍属候选，先对照用户提供的合格样例（若可取得），必要时集中请用户确认，不自行声称已定案。研究阶段没有实际生图验证，参考长文件部分仅核读重点章节。
