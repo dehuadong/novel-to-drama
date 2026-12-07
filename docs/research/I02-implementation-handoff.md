@@ -2,7 +2,7 @@
 <!-- N2D-HANDOFF-I02 -->
 
 ## 当前唯一实施入口（2026-12-06）
-PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、draft，分支 implementation/i02-shared-style-p10。最新工程基线 40a6980058ee799a57ad6a6255e9995ad94cfa18，PR run 47721421826 completed/success。127 tests OK；技能结构44 checks/0 errors；风格库74 cards/814 slots OK。PR #75 open/draft，未合并。下一任务仅在用户确认后合并，不重做A–E2，不扩大研究。
+PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、draft，分支 implementation/i02-shared-style-p10。最新工程基线 e7d319c24009e00084bcc44ef621b59131587843，PR run 47723894992 completed/success。129 tests OK；技能结构44 checks/0 errors；风格库74 cards/814 slots OK。PR #75 open/draft，未合并。下一任务仅在用户确认后合并，不重做A–E2，不扩大研究。
 
 ## 必读与边界
 根 AGENTS.md、R06-integrated-implementation-plan.md v0.3、R06-A-project-initialization-design.md、shared-style-library-implementation-design.md、P10-asset-design-research.md、I02-style-candidate-review.md。按具体问题读其他研究，不重复遍历参考仓库。P0公共初始化决定实际目录与文件名；P1–9与P10–14独立，后者接受实际剧本、范围、制作规格及授权，不强制P9或00-project。前端多来源、多题材、多模式扩展暂停。当前最终交付提示词，计划素材占位合法，不要求真实媒体，不修改projects/。技能开发测试可用CI，创作阶段不引入CI门禁。正式技能不写第三方参考仓库名。每批实际修改、测试、提交、读回；不直接main，不自动合并。
@@ -51,7 +51,7 @@ PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、dr
 - 已修改 R06 综合实施方案、P10专项研究、导演风格库研究、共享风格库实施设计、ME02/03/04/05/07、P10技能交接、P11/P12模块实施设计及研究、P11-P12差异矩阵、P12视频提示词研究、I02交接，以及相关正式技能引用。
 - 对P9尚无本轮确认的阶段化模块锚点，改用“人物声音、行动表演、节拍衔接”等完整专业职责名称，不臆造N2D-P9-Mxx。对P11/P12已在研究设计中明确的模块锚点，分别使用N2D-P11-Mxx、N2D-P12-Mxx；P10复用项仍保留N2D-P10-Mxx。
 - 新增 tests/test_module_reference_policy.py：扫描全部 docs/research 与 .agents/skills Markdown，以及根 AGENTS.md，禁止裸模块代号；同时检查P10九个模块定义锚点各自唯一。
-- 首轮CI发现3处遗漏（I02交接两处、风格转译交接一处），已依据失败日志全部修正；最新提交 c42fb0b4ce813bbd1eba353206d5dbc768302515 正在重新运行CI，待结果确认。
+- 首轮CI发现3处遗漏（I02交接两处、风格转译交接一处），已依据失败日志全部修正；最终提交 e7d319c24009e00084bcc44ef621b59131587843 的CI run 47723894992 completed/success：129 tests OK、技能结构44 checks/0 errors、风格库74 cards/814 slots验证通过。新增测试覆盖全部 docs/research 与 .agents/skills Markdown的裸模块简称扫描，以及P10九个定义锚点唯一性。
 - 此项属于I02最终验收整改；未修改作品目录，未改变模块专业职责或研究结论，不提前启动I03。
 
 ### E3-05最终验收记录（2026-12-07）
