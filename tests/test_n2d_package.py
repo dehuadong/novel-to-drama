@@ -154,10 +154,10 @@ class PackageCoverageTests(unittest.TestCase):
             root.mkdir()
             (root / "script.md").write_text("第一场：甲进入茶室。", encoding="utf-8")
             (root / "assets.md").write_text(
-                '<!-- N2D-RECORD: A1 -->\\n'
-                '```json\\n'
-                '{"id":"A1","kind":"asset","uses":[]}\\n'
-                '```\\n', encoding="utf-8")
+                '<!-- N2D-RECORD: A1 -->\n'
+                '```json\n'
+                '{"id":"A1","kind":"asset","uses":[]}\n'
+                '```\n', encoding="utf-8")
             (root / "state.json").write_text(json.dumps({
                 "schema_version": 1, "project_id": "demo", "part": "production",
                 "current_phase": "P10", "status": "pending", "open_questions": [],
