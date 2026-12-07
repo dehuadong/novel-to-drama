@@ -54,6 +54,8 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             self.assertFalse((root / "00-project").exists())
 
             asset = indexed_row("A1", "asset", aliases=["瓷杯"], scene_refs=["S1"])
+            character = indexed_row("CHAR-A", "asset", aliases=["甲"], scene_refs=["S1"])
+            space = indexed_row("SPACE-A", "asset", aliases=["茶室"], scene_refs=["S1"])
             storyboard = indexed_row(
                 "SB1", "storyboard", schema_version=1,
                 scope={"project": "demo", "workline": "line-a"},
@@ -79,9 +81,9 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 indexed_row("UTT1", "utterance", script_locator={"scene": "S1", "line": 1},
                             speaker_ref="CHAR-A", original_text="请坐。", delivery="平静"),
                 indexed_row("SOUND1", "sound_event", source_ref="SHOT1",
-                            interval={"domain": "shot:SHOT1", "start_ms": 0, "end_ms": 6000,
+                            interval={"domain": "segment", "start_ms": 0, "end_ms": 6000,
                                       "status": "planned"},
-                            event_kind="environment", description="室内环境底噪及杯底轻响"),
+                            event_kind="environment", description="室内环境底噪"),
                 indexed_row("EDIT1", "edit_link", from_span="SHOT1", to_span="SHOT2",
                             sound_bridge="室内环境声连续")
             ]
@@ -91,7 +93,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                              "artifact_id": "p13-audio", "revision": "r5"}]
             )
             artifacts = [
-                write_record(root, "assets.md", "p10-assets", "asset_inventory", "r1", [asset]),
+                write_record(root, "assets.md", "p10-assets", "asset_inventory", "r1", [asset, character, space]),
                 write_record(root, "storyboard.md", "p11-board", "storyboard", "r2", [storyboard]),
                 write_record(root, "reference-plan.md", "p12-reference", "reference_plan", "r3", [reference_plan]),
                 write_record(root, "segments.md", "p12-segments", "generation_segments", "r4", [p12_segment]),
@@ -125,26 +127,33 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                          "phase_refs": []}
                     ],
                     "reference_plan": [{
-                        "logical_id": "CUP", "ref": {"scope": {"project": "demo", "workline": "line-a"},
-                        "artifact_id": "p10-assets", "revision": "r1", "record_id": "A1"},
-                        "representation": "prop", "media_type": "image", "necessity": "required",
-                        "roles": [{"target": "identity", "controls": ["object"]}], "status": "planned"
+                        "logical_id": "CHAR", "ref": {"scope": {"project": "demo", "workline": "line-a"},
+                        "artifact_id": "p10-assets", "revision": "r1", "record_id": "CHAR-A"},
+                        "representation": "character", "media_type": "image", "necessity": "required",
+                        "roles": [{"target": "identity", "controls": ["appearance"]}], "status": "planned"
+                    }, {
+                        "logical_id": "SPACE", "ref": {"scope": {"project": "demo", "workline": "line-a"},
+                        "artifact_id": "p10-assets", "revision": "r1", "record_id": "SPACE-A"},
+                        "representation": "scene", "media_type": "image", "necessity": "required",
+                        "roles": [{"target": "layout", "controls": ["geometry"]}], "status": "planned"
                     }],
-                    "reference_bindings": [{"segment_id": "SEG1", "logical_id": "CUP",
-                                            "local_token": "@图1", "order": 0}],
+                    "reference_bindings": [{"segment_id": "SEG1", "logical_id": "CHAR",
+                                            "local_token": "@图1", "order": 0},
+                                           {"segment_id": "SEG1", "logical_id": "SPACE",
+                                            "local_token": "@图2", "order": 1}],
                     "sound_refs": [{"scope": {"project": "demo", "workline": "line-a"},
                                     "artifact_id": "p13-audio", "revision": "r5"}]
                 },
                 "sections": {
-                    "画幅风格": "9:16，真人写实，自然光。",
-                    "场景资产": "茶室与瓷杯按已登记资产规划。",
-                    "核心人物": "甲，保持既定人物身份。",
-                    "站位声明": "甲坐在桌旁，右手持杯。",
-                    "时间轴分镜": "0–3秒：甲放下杯。3–6秒：甲抬眼说：请坐。",
-                    "音效": "室内环境声与杯底轻响。",
-                    "强制禁止项": "不增加人物或对白。"
+                    "画幅风格": "9:16，真人写实，低饱和自然侧光，真实皮肤与木质纹理。",
+                    "场景资产": "@图2约束茶室固定布局及木桌位置，本段道具为一只素瓷杯，零秒由甲右手持有；窗光从桌左侧照入。",
+                    "核心人物": "@图1约束甲的外观与服装，保持身份一致；自然低声。",
+                    "站位声明": "甲坐在木桌后，身体朝桌前，右手持杯，视线落在桌面。",
+                    "时间轴分镜": "0–3秒：桌前中景固定机位，甲缓慢将杯放在桌面，手指松开；杯底接触木桌时发出轻响。\n3–6秒：切至同轴近景，甲抬眼望向桌前画外听者，平静说“请坐。”，说完保持自然呼吸。",
+                    "音效": "全段轻微室内环境声，无配乐。",
+                    "强制禁止项": "不改变人物身份、木桌位置及既定光源方向，不复制瓷杯或使其在放下后无故移位；不增加额外对白或人物。"
                 },
-                "declared_tokens": ["@图1"]
+                "declared_tokens": ["@图1", "@图2"]
             }
             p12_file = root / "p12-request.json"
             p12_file.write_text(json.dumps(p12, ensure_ascii=False), encoding="utf-8")
@@ -154,10 +163,17 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             video_envelope = json.loads(video.stdout)
             self.assertEqual(video_envelope["status"], "OK")
             self.assertEqual(video_envelope["result"]["cross_stage"]["coverage"]["shots"], 2)
-            self.assertEqual(video_envelope["result"]["cross_stage"]["coverage"]["assets"], 1)
+            self.assertEqual(video_envelope["result"]["cross_stage"]["coverage"]["assets"], 2)
             self.assertEqual(video_envelope["result"]["section_order"],
                              ["画幅风格", "场景资产", "核心人物", "站位声明",
                               "时间轴分镜", "音效", "强制禁止项"])
+
+            video_prompt = video_envelope["result"]["prompt"]
+            self.assertEqual(video_prompt.count("请坐。"), 1)
+            self.assertEqual(video_prompt.count("轻响"), 1)
+            self.assertIn("无配乐", video_prompt)
+            self.assertIn("@图1", video_prompt)
+            self.assertIn("@图2", video_prompt)
 
             # P13 consumes the indexed P12 sound_refs; audio facts remain P13-owned.
             audio_request = root / "audio-request.json"
@@ -173,7 +189,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             self.assertEqual(audio_envelope["result"]["cross_stage"]["coverage"]["records"], 4)
             self.assertEqual(audio_envelope["result"]["cross_stage"]["coverage"]["p12_segments"], 1)
             self.assertIn("请坐。", audio_envelope["result"]["prompt"])
-            self.assertIn("室内环境底噪及杯底轻响", audio_envelope["result"]["prompt"])
+            self.assertIn("室内环境底噪", audio_envelope["result"]["prompt"])
 
             # P14 is a read-only delivery view over the same indexed facts, not another manifest.
             script_ref = {"scope": {"project": "demo"}, "artifact_id": "script-input",
@@ -189,7 +205,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                  "selector": "/shots/0/id", "sha256": digest(root / "storyboard.md")}, "P11分镜：SHOT1、SHOT2。"),
                 ("segment", "segment-target", {"scope": {"project": "demo", "workline": "line-a"},
                  "artifact_id": "p12-segments", "revision": "r4", "record_id": "SEG1",
-                 "selector": "/id", "sha256": digest(root / "segments.md")}, "P12生成段：SEG1。"),
+                 "selector": "/id", "sha256": digest(root / "segments.md")}, "P12生成段：\n" + video_prompt),
                 ("voice", "voice-target", {"scope": {"project": "demo", "workline": "line-a"},
                  "artifact_id": "p13-audio", "revision": "r5", "record_id": "VOICE1",
                  "selector": "/character_ref", "sha256": digest(root / "audio.md")}, "P13角色声音基准。"),
@@ -228,7 +244,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 row["artifact_id"] for row in package_envelope["input_versions"]["resolved"]
             })
             self.assertIn("第一场甲在茶室", package_envelope["result"]["prompt"])
-            self.assertIn("P12生成段", package_envelope["result"]["prompt"])
+            self.assertIn(video_prompt, package_envelope["result"]["prompt"])
             self.assertIn("P13声音事件", package_envelope["result"]["prompt"])
             self.assertEqual(package_envelope["result"]["semantic_status"], "NEEDS_REVIEW")
             self.assertEqual(package_envelope["result"]["acceptance_status"], "NOT_ACCEPTED")
