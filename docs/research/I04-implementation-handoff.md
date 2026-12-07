@@ -10,8 +10,8 @@
 - 分支：`implementation/i04-c-p12-mechanical-execution`。
 - PR：[ #89 — I04-C：P12生成段校验与七段式文字编译](https://github.com/dehuadong/novel-to-drama/pull/89)，Ready for review，等待用户验收合并。
 - PR基线：`02c34ce61c2144c18a22cea69ebe887dfa1e0e5c`；最新HEAD：`ed2cb9ca5a9c3f28a50d7186b0f5e622e9dbba5b`。
-- 最新Actions run：`47748825569` success；205 tests OK；53 skill checks/0 errors；74 style cards/814 slots。
-- PR changed files 7项，`projects/`为0；未生成真实媒体。
+- 代码提交Actions run：`47748825569` success；205 tests OK；53 skill checks/0 errors；74 style cards/814 slots。交接同步后的PR run `47748988601`正在验证，最终状态以PR最新检查为准。
+- PR changed files 9项（含两份交接文档），`projects/`为0；未生成真实媒体。
 - I04-C合并后进入I04-D：完整测试矩阵、跨阶段集成、专业复核与最终验收。不得提前启动I05/P13/P14机械实施。
 
 ## 必读依据
@@ -78,6 +78,7 @@
 - `scripts/n2d.py`：新增`compile video`及`video-check`；支持stdin、JSON/纯正文输出、显式输出路径、源版本复核及临时文件替换；project查询支持`--project`配置路径别名。
 - `scripts/n2d_core.py`：严格JSON拒绝重复键、NaN/Inf及布尔schema_version伪装整数。
 - 测试：`tests/test_n2d_video.py`、`tests/test_n2d_core.py`。
+- 交接：`docs/research/I04-implementation-handoff.md`、`docs/research/P11-P12-implementation-handoff.md`。
 
 ### 明确边界
 
@@ -92,7 +93,7 @@
 - 最新PR Actions run `47748825569`：205 tests OK。
 - 技能结构检查：53 checks / 0 errors。
 - 风格库只读核验：74 cards / 814 slots。
-- PR变更7项：`scripts/n2d.py`、`scripts/n2d_compile.py`、`scripts/n2d_core.py`、`scripts/n2d_project.py`、`scripts/n2d_video.py`、`tests/test_n2d_core.py`、`tests/test_n2d_video.py`。
+- PR变更9项：`scripts/n2d.py`、`scripts/n2d_compile.py`、`scripts/n2d_core.py`、`scripts/n2d_project.py`、`scripts/n2d_video.py`、`tests/test_n2d_core.py`、`tests/test_n2d_video.py`、`docs/research/I04-implementation-handoff.md`、`docs/research/P11-P12-implementation-handoff.md`。
 - `projects/`变更0项；不读取真实作品作为CI输入；不生成真实媒体。
 - 人工代码审查已检查七段式顺序、任务边界、项目查询scope、诊断状态、计划素材和Seedance唯一模型依据；工程测试不代表专业语义验收或真实生成验收。
 
