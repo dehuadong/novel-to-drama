@@ -313,7 +313,7 @@ class VideoPromptContractTests(unittest.TestCase):
     def test_parenthetical_breath_note_is_separate_from_original_dialogue(self):
         data = payload()
         data["segments"][0]["dialogue_sources"][0]["delivery_note"] = "（短暂停顿后轻声）"
-        data["segments"][0]["prompt"] = data["segments"][0]["prompt"].replace("甲抬眼说：“请坐。”", "甲抬眼（短暂停顿后轻声）说：“请坐。”")
+        data["segments"][0]["prompt"] = data["segments"][0]["prompt"].replace("平静说：“请坐。”", "（短暂停顿后轻声）平静说：“请坐。”")
         self.assertEqual(validate(data)["status"], "OK")
         data["segments"][0]["dialogue_sources"][0]["delivery_note"] = "（未写入提示词）"
         self.assertIn("DIALOGUE_DELIVERY_NOTE_MISSING", {d["code"] for d in validate(data)["diagnostics"]})
