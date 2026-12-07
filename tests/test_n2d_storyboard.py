@@ -117,9 +117,9 @@ class StoryboardStructureTests(unittest.TestCase):
     def test_atomic_state_event_preconditions(self):
         initial = {"BOX-1": {"holder": "A", "location": "table", "condition": "intact"}}
         events = [
-            {"id": "E1", "instance_ref": "BOX-1", "changes": {
+            {"id": "E1", "story_order": 1, "instance_ref": "BOX-1", "changes": {
                 "holder": {"from": "A", "to": "B"}, "location": {"from": "table", "to": "B-hand"}}},
-            {"id": "E2", "instance_ref": "BOX-1", "changes": {
+            {"id": "E2", "story_order": 2, "instance_ref": "BOX-1", "changes": {
                 "holder": {"from": "A", "to": "C"}, "condition": {"from": "intact", "to": "damaged"}}},
         ]
         result = apply_events(initial, events)
@@ -127,16 +127,23 @@ class StoryboardStructureTests(unittest.TestCase):
         self.assertEqual(result["diagnostics"][0]["code"], "STATE_PRECONDITION_CONFLICT")
         self.assertEqual(initial["BOX-1"]["holder"], "A")
 
+    def test_state_events_are_not_reordered_by_the_validator(self):
+        result = apply_events({"BOX-1": {"holder": "A", "location": "table"}}, [
+            {"id": "E2", "story_order": 2, "instance_ref": "BOX-1", "changes": {"location": {"from": "table", "to": "hand"}}},
+            {"id": "E1", "story_order": 1, "instance_ref": "BOX-1", "changes": {"holder": {"from": "A", "to": "B"}}}])
+        self.assertEqual(result["states"]["BOX-1"], {"holder": "A", "location": "hand"})
+        self.assertEqual(result["diagnostics"][0]["code"], "EVENT_ORDER_MISMATCH")
+
     def test_unknown_precondition_is_not_fabricated(self):
         result = apply_events({"BOX-1": {"holder": None}}, [
-            {"id": "E1", "instance_ref": "BOX-1", "changes": {"holder": {"to": "B"}}}])
+            {"id": "E1", "story_order": 1, "instance_ref": "BOX-1", "changes": {"holder": {"to": "B"}}}])
         self.assertIsNone(result["states"]["BOX-1"]["holder"])
         self.assertEqual(result["diagnostics"][0]["code"], "STATE_PRECONDITION_UNVERIFIED")
 
     def test_unresolved_instance_does_not_partially_update(self):
         result = apply_events({"BOX-1": {"holder": "A"}}, [
-            {"id": "E1", "instance_ref": "BOX-1", "changes": {"holder": {"from": "A", "to": "B"}}},
-            {"id": "BOX-2", "instance_ref": "BOX-2", "changes": {"holder": {"from": "A", "to": "C"}}}])
+            {"id": "E1", "story_order": 1, "instance_ref": "BOX-1", "changes": {"holder": {"from": "A", "to": "B"}}},
+            {"id": "BOX-2", "story_order": 2, "instance_ref": "BOX-2", "changes": {"holder": {"from": "A", "to": "C"}}}])
         self.assertEqual(result["states"]["BOX-1"]["holder"], "B")
         self.assertEqual(result["diagnostics"][0]["code"], "UNRESOLVED_INSTANCE")
 
