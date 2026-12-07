@@ -337,3 +337,129 @@ def validate_video(payload):
             "coverage": {"segments": segment_result["coverage"].get("segments", 0),
                          "spans": segment_result["coverage"].get("spans", 0),
                          "references": segment_result["coverage"].get("references", 0)}}
+
+def validate_segment_sources(payload, records):
+    """Resolve P12's explicit P10/P11 project references against the scoped project index.
+
+    This is a cross-stage integrity check, not a semantic review or media-readiness check.
+    Records must come from n2d_project.records(config, workline), which applies project
+    configuration, workline filtering and explicit shared-with authorization.
+    """
+    from n2d_storyboard import validate as validate_storyboard
+
+    diagnostics = []
+    if not isinstance(payload, dict) or not isinstance(payload.get("scope"), dict):
+        return {"status": "ERROR", "diagnostics": [_diag("MISSING_SCOPE", "P12 scope is required")],
+                "coverage": {"shots": 0, "phases": 0, "assets": 0}}
+    scope = payload["scope"]
+    if not isinstance(records, list):
+        return {"status": "ERROR", "diagnostics": [_diag("INVALID_PROJECT_RECORDS", "records must be a list")],
+                "coverage": {"shots": 0, "phases": 0, "assets": 0}}
+
+    def resolve(ref, label, kinds):
+        if not isinstance(ref, dict):
+            diagnostics.append(_diag("INVALID_PROJECT_REFERENCE", label))
+            return None
+        ref_scope = ref.get("scope")
+        if (not isinstance(ref_scope, dict)
+                or ref_scope.get("project") != scope.get("project")
+                or ref_scope.get("workline") != scope.get("workline")):
+            diagnostics.append(_diag("PROJECT_REFERENCE_SCOPE_MISMATCH", label, ref=ref))
+            return None
+        artifact_id, revision = ref.get("artifact_id"), ref.get("revision")
+        if not isinstance(artifact_id, str) or not artifact_id.strip() or not isinstance(revision, str) or not revision.strip():
+            diagnostics.append(_diag("INVALID_PROJECT_REFERENCE", label, ref=ref))
+            return None
+        candidates = [row for row in records if isinstance(row, dict)
+                      and row.get("kind") in kinds
+                      and row.get("scope") == scope
+                      and row.get("source_locator", {}).get("artifact_id") == artifact_id
+                      and (ref.get("record_id") is None or row.get("id") == ref.get("record_id"))]
+        if not candidates:
+            diagnostics.append(_diag("PROJECT_REFERENCE_NOT_FOUND", label, ref=ref))
+            return None
+        if len(candidates) != 1:
+            diagnostics.append(_diag("PROJECT_REFERENCE_AMBIGUOUS", label, ref=ref))
+            return None
+        row = candidates[0]
+        version = row.get("version", {})
+        if version.get("revision") != revision:
+            diagnostics.append(_diag("PROJECT_REFERENCE_STALE", label, ref={
+                "expected": revision, "actual": version.get("revision"), "record_id": row.get("id")}))
+            return None
+        if ref.get("sha256") is not None and version.get("sha256") != ref["sha256"]:
+            diagnostics.append(_diag("PROJECT_REFERENCE_STALE", label, ref={
+                "expected_sha256": ref["sha256"], "actual_sha256": version.get("sha256"),
+                "record_id": row.get("id")}))
+            return None
+        return row
+
+    segment = payload.get("segment", {})
+    storyboard_refs = []
+    for key in ("entry_state_ref", "exit_state_ref"):
+        row = resolve(segment.get(key), "segment." + key, {"storyboard"})
+        if row is not None:
+            storyboard_refs.append(row)
+    if storyboard_refs:
+        unique = {(r["id"], r["source_locator"]["artifact_id"], r["version"]["revision"]) for r in storyboard_refs}
+        if len(unique) != 1:
+            diagnostics.append(_diag("STORYBOARD_BOUNDARY_SOURCE_MISMATCH",
+                                     "entry and exit state references must resolve to one P11 source"))
+    storyboard = storyboard_refs[0] if storyboard_refs else None
+    if storyboard is not None:
+        if storyboard.get("scope") != scope:
+            diagnostics.append(_diag("STORYBOARD_SCOPE_MISMATCH", "P11 and P12 project/workline must match"))
+        source_revision = payload.get("source_versions", {}).get("storyboard")
+        if source_revision != storyboard.get("version", {}).get("revision"):
+            diagnostics.append(_diag("STORYBOARD_SOURCE_VERSION_MISMATCH",
+                                     "source_versions.storyboard must match the resolved P11 revision"))
+        p11 = storyboard.get("payload", {})
+        p11_result = validate_storyboard(p11)
+        if p11_result["status"] != "OK":
+            for item in p11_result["diagnostics"]:
+                diagnostics.append(_diag("UPSTREAM_STORYBOARD_" + item["code"],
+                                         item.get("detail", "P11 structure invalid"), ref=item.get("ref")))
+        shots = {item.get("id"): item for item in p11.get("shots", []) if isinstance(item, dict)}
+        phases = {item.get("id"): item for item in p11.get("phases", []) if isinstance(item, dict)}
+        for index, span in enumerate(segment.get("ordered_spans", []) if isinstance(segment, dict) else []):
+            if not isinstance(span, dict):
+                continue
+            shot_id = span.get("shot_ref")
+            label = f"ordered_spans[{index}]"
+            if shot_id not in shots:
+                diagnostics.append(_diag("P11_SHOT_NOT_FOUND", label, ref=shot_id))
+                continue
+            if span.get("source_domain") != "shot:" + shot_id:
+                diagnostics.append(_diag("P11_SHOT_SOURCE_DOMAIN_MISMATCH", label, ref=shot_id))
+            phase_refs = span.get("phase_refs", [])
+            if isinstance(phase_refs, list):
+                for phase_id in phase_refs:
+                    phase = phases.get(phase_id)
+                    if phase is None:
+                        diagnostics.append(_diag("P11_PHASE_NOT_FOUND", label, ref=phase_id))
+                    elif shot_id not in phase.get("shot_refs", []):
+                        diagnostics.append(_diag("P11_PHASE_SHOT_MAPPING_MISMATCH", label, ref=phase_id))
+
+    plan_row = resolve(segment.get("reference_plan_ref"), "segment.reference_plan_ref", {"reference_plan"})
+    if plan_row is not None and plan_row.get("scope") != scope:
+        diagnostics.append(_diag("REFERENCE_PLAN_SCOPE_MISMATCH", "P12 reference plan scope mismatch"))
+
+    asset_count = 0
+    references = segment.get("reference_plan", [])
+    if not isinstance(references, list):
+        diagnostics.append(_diag("INVALID_REFERENCE_PLAN", "segment.reference_plan must be a list"))
+        references = []
+    for index, item in enumerate(references):
+        if not isinstance(item, dict):
+            continue
+        row = resolve(item.get("ref"), f"reference_plan[{index}].ref", {"asset", "variant", "image_target"})
+        if row is not None:
+            asset_count += 1
+
+    errors = [item for item in diagnostics if item["severity"] == "error"]
+    return {"status": "ERROR" if errors else "OK", "diagnostics": diagnostics,
+            "coverage": {"shots": len(segment.get("ordered_spans", [])) if isinstance(segment, dict) else 0,
+                         "phases": sum(len(x.get("phase_refs", [])) for x in segment.get("ordered_spans", [])
+                                       if isinstance(x, dict)) if isinstance(segment, dict) else 0,
+                         "assets": asset_count}}
+
