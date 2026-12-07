@@ -78,4 +78,6 @@ def compile_preview(payload):
         refs.append({"panel_id": panel_id, "source_refs": sources})
     return {"scope": scope, "prompt": "\n".join(lines), "panels": refs,
             "coverage": {"panels": len(panels), "source_mappings": sum(len(x["source_refs"]) for x in refs)},
+            "mapping_status": mapping_status, "diagnostics": diagnostics,
+            "status": "OK" if mapping_status == "VERIFIED" else "PARTIAL",
             "semantic_status": "NEEDS_REVIEW", "media_readiness": "NOT_APPLICABLE"}
