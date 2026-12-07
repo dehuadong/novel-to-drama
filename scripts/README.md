@@ -97,3 +97,5 @@ P12跨阶段编译：`python scripts/n2d.py compile video --input SEGMENT.json -
 P13项目索引编译：`python scripts/n2d.py compile audio --input AUDIO_REQUEST.json --config PROJECT.json --workline LINE`读取已登记的P13声音记录，并校验P12生成段对P13声音方案的显式引用；不修改声音事实源，不执行实际音频制作。
 
 P14安全汇编：项目配置模式的package编译在输出前复核项目状态、已索引源及剧本SHA256；不得覆盖项目源。not_provided、not_applicable、unindexed source与execution text unavailable分别报告，不混为同一种缺失。
+
+P14项目索引汇编：`input_versions.resolved`只列交付批次实际引用并唯一解析的来源，不把未消费的索引目录记录记为实际输入。I06端到端验收使用合成项目和真实CLI子进程，不读取或修改真实作品。
