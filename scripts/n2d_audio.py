@@ -102,7 +102,8 @@ def compile_audio(payload):
             if not isinstance(spans, list) or not spans:
                 raise ConfigError("MISSING_SOURCE_SPANS", row["id"])
             for index, span in enumerate(spans):
-                if not isinstance(span, dict) or not (span.get("selector") or span.get("start") is not None or span.get("source_ref")):
+                if not isinstance(span, dict) or not (span.get("selector") or span.get("source_ref") or
+                        (isinstance(span.get("start"), int) and isinstance(span.get("end"), int) and span["end"] > span["start"])):
                     raise ConfigError("INVALID_SOURCE_SPAN", f"{row['id']}[{index}]")
             voice_ref = item.get("voice_ref")
             if isinstance(voice_ref, str) and voice_ref not in profiles:
