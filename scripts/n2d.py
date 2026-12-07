@@ -48,6 +48,9 @@ def main(argv=None):
     project.add_argument("--id")
     project.add_argument("--at")
     project.add_argument("--input")
+    storyboard = sub.add_parser("storyboard")
+    storyboard.add_argument("action", choices=["validate", "apply-events"])
+    storyboard.add_argument("--input", required=True)
     legacy = sub.add_parser("legacy")
     legacy.add_argument("--project", required=True)
     legacy.add_argument("--part", choices=["screenplay", "production"], required=True)
@@ -110,6 +113,26 @@ def main(argv=None):
                 envelope["input_versions"]["script"] = {k: result["script"][k] for k in ("revision", "sha256")}
             if result["diagnostics"]:
                 envelope["status"], code = "PARTIAL", 2
+        elif args.operation == "storyboard":
+            from n2d_storyboard import validate, apply_events
+            data = read_json(args.input)
+            if args.action == "validate":
+                result = validate(data)
+                envelope["result"] = result
+                envelope["scope"] = data.get("scope", {})
+                envelope["coverage"] = result["coverage"]
+                envelope["diagnostics"] = result["diagnostics"]
+                if result["status"] != "OK":
+                    envelope["status"], code = "ERROR", 1
+            else:
+                result = apply_events(data.get("initial_states"), data.get("events"))
+                envelope["result"] = result
+                envelope["scope"] = data.get("scope", {})
+                envelope["coverage"] = {"instances": len(result["states"]) if isinstance(result["states"], dict) else 0,
+                                        "events": len(data.get("events", []))}
+                envelope["diagnostics"] = result["diagnostics"]
+                if result["diagnostics"]:
+                    envelope["status"], code = "PARTIAL", 2
         elif args.operation == "legacy":
             from n2d_validation import legacy_view, scoped_artifacts, dependency_checks
             envelope["result"] = legacy_view(args.project, args.part, args.manifest)
