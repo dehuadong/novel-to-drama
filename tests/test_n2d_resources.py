@@ -141,3 +141,40 @@ class ResourceTests(unittest.TestCase):
                 self.assertIn(resource_id, resource_registry, task_id)
             for item in definition.get("conditional_resources", []):
                 self.assertIn(item["resource_id"], resource_registry, task_id)
+
+    def test_p12_p13_p14_task_routes_match_module_responsibilities(self):
+        routes = {
+            "N2D-P12-T01": {"n2d-p12-m01", "n2d-p12-m02"},
+            "N2D-P12-T02": {"n2d-p12-m03"},
+            "N2D-P12-T03": {"n2d-p12-m05", "n2d-p12-m06", "n2d-p12-m07"},
+            "N2D-P12-T04": {"n2d-p12-m08"},
+            "N2D-P12-T05": {"n2d-p12-m08"},
+            "N2D-P13-T01": {"n2d-p13-m01"},
+            "N2D-P13-T02": {"n2d-p13-m02"},
+            "N2D-P13-T03": {"n2d-p13-m03"},
+            "N2D-P13-T04": {"n2d-p13-m04"},
+            "N2D-P14-T01": {"n2d-p14-m01"},
+            "N2D-P14-T02": {"n2d-p14-m02"},
+            "N2D-P14-T03": {"n2d-p14-m03"},
+            "N2D-P14-T04": {"n2d-p14-m04", "n2d-p12-m08"},
+            "N2D-P14-T05": {"n2d-p14-m05"},
+        }
+        for task_id, expected in routes.items():
+            actual = {item["id"] for item in task(task_id)["resources"]}
+            self.assertTrue(expected <= actual, task_id)
+
+    def test_p14_delivery_module_contains_source_and_execution_contract(self):
+        delivery = resource("n2d-p14-m05")["content"]
+        self.assertIn("可维护源稿", delivery)
+        self.assertIn("独立执行稿", delivery)
+        self.assertIn("临时输出", delivery)
+        self.assertIn("不部分覆盖", delivery)
+        review = resource("n2d-p14-m04")["content"]
+        self.assertIn("视频提示词审查", review)
+        self.assertIn("声音与剪辑审查", review)
+
+    def test_workflow_navigation_lists_complete_task_ranges(self):
+        root = Path(__file__).resolve().parents[1]
+        anchors = (root / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
+        for phase, last in (("P12", 5), ("P13", 4), ("P14", 5)):
+            self.assertIn(f"N2D-{phase}-T01—N2D-{phase}-T{last:02d}", anchors)
