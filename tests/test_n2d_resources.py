@@ -87,3 +87,57 @@ class ResourceTests(unittest.TestCase):
                                  {"n2d-p10-" + x for x in expected if x.startswith("tpl-")})
         with self.assertRaises(ConfigError):
             selected(5, {"static_vfx": "true"})
+
+    def test_p12_p13_p14_task_and_module_registration(self):
+        expected = {"P12": (5, 8), "P13": (4, 4), "P14": (5, 5)}
+        root = Path(__file__).resolve().parents[1]
+        task_registry = index(root, "task-definitions.json", "tasks")
+        resource_registry = index(root, "resource-registry.json", "resources")
+        for phase, (task_count, module_count) in expected.items():
+            task_ids = [f"N2D-{phase}-T{i:02d}" for i in range(1, task_count + 1)]
+            module_ids = [f"n2d-{phase.lower()}-m{i:02d}" for i in range(1, module_count + 1)]
+            for task_id in task_ids:
+                self.assertIn(task_id, task_registry)
+                result = task(task_id)
+                self.assertEqual(result["phase"], phase)
+                task_resource = f"n2d-{phase.lower()}-t{int(task_id[-2:]):02d}"
+                loaded = next(item for item in result["resources"] if item["id"] == task_resource)
+                self.assertIn(task_id, loaded["content"])
+            for resource_id in module_ids:
+                self.assertIn(resource_id, resource_registry)
+                loaded = resource(resource_id)
+                self.assertIn(resource_registry[resource_id]["anchor"], loaded["content"])
+
+    def test_p12_seedance_adapter_registered_separately(self):
+        entry = resource("n2d-p12-adapter-seedance25")
+        self.assertEqual(entry["anchor"], "N2D-P12-ADAPTER-SEEDANCE25")
+        self.assertIn("Seedance 2.5", entry["content"])
+        self.assertNotIn("Runway", entry["content"])
+
+    def test_p12_optional_previsualization_is_not_forced(self):
+        base = {item["id"] for item in task("N2D-P12-T02")["resources"]}
+        enabled = {item["id"] for item in task(
+            "N2D-P12-T02", context={"storyboard_previsualization": True})["resources"]}
+        disabled = {item["id"] for item in task(
+            "N2D-P12-T02", context={"storyboard_previsualization": False})["resources"]}
+        self.assertNotIn("n2d-p12-m04", base)
+        self.assertIn("n2d-p12-m04", enabled)
+        self.assertNotIn("n2d-p12-m04", disabled)
+
+    def test_p14_quality_review_reuses_p12_single_source(self):
+        result = task("N2D-P14-T04")
+        ids = {item["id"] for item in result["resources"]}
+        self.assertIn("n2d-p14-m04", ids)
+        self.assertIn("n2d-p12-m08", ids)
+        self.assertEqual(task("N2D-P13-T01")["dependencies"], ["N2D-P12-T05"])
+        self.assertEqual(task("N2D-P14-T01")["dependencies"], ["N2D-P13-T04"])
+
+    def test_all_registered_task_resource_references_resolve(self):
+        root = Path(__file__).resolve().parents[1]
+        task_registry = index(root, "task-definitions.json", "tasks")
+        resource_registry = index(root, "resource-registry.json", "resources")
+        for task_id, definition in task_registry.items():
+            for resource_id in definition.get("required_resources", []):
+                self.assertIn(resource_id, resource_registry, task_id)
+            for item in definition.get("conditional_resources", []):
+                self.assertIn(item["resource_id"], resource_registry, task_id)
