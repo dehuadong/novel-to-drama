@@ -328,6 +328,53 @@ class VideoPromptContractTests(unittest.TestCase):
         self.assertIn("UNVERIFIED_MODEL_CAPABILITY", {d["code"] for d in result["warnings"]})
         self.assertEqual(len(compile_prompts(data)), 1)
 
+    def test_planned_previous_segment_tail_frame_is_valid_without_actual_file(self):
+        data = payload()
+        data["segments"][0]["reference_plan"].append({
+            "logical_id": "PLAN-PREVIOUS-TAIL", "kind": "image", "status": "planned",
+            "responsibilities": ["作为当前段起始连续性的可选全能参考关键帧"], "excludes": ["专用首帧模式"],
+            "origin": "previous-segment-tail", "actual_slot": None
+        })
+        self.assertEqual(validate(data)["status"], "OK")
+
+    def test_explicit_no_reference_assets_is_not_a_missing_asset_error(self):
+        data = payload()
+        data["segments"][0]["reference_plan"] = []
+        data["segments"][0]["prompt"] = data["segments"][0]["prompt"].replace(
+            "计划引用SCENE-1，控制茶室布局。", "本段无额外参考素材。").replace(
+            "计划引用CHAR-A，控制人物身份。", "人物身份沿用已确认文本设定，本段无额外参考素材。")
+        self.assertEqual(validate(data)["status"], "OK")
+
+    def test_edit_margin_zero_is_valid_and_negative_margin_is_rejected(self):
+        data = payload()
+        data["segments"][0]["edit_margin_ms"] = 0
+        self.assertEqual(validate(data)["status"], "OK")
+        data["segments"][0]["edit_margin_ms"] = -1
+        self.assertIn("INVALID_EDIT_MARGIN", {d["code"] for d in validate(data)["diagnostics"]})
+
+    def test_legacy_internal_cut_notes_do_not_auto_split_a_generation_segment(self):
+        data = payload()
+        data["segments"][0]["legacy_cut_notes"] = ["旧稿同一段落含有内部切镜描述，仅作为复核提示"]
+        self.assertEqual(validate(data)["status"], "OK")
+        self.assertEqual(len(compile_prompts(data)), 1)
+
+    def test_unverified_model_capability_is_partial_in_cli(self):
+        data = payload()
+        data["model_contract"]["evidence"].append({"claim": "unconfirmed feature",
+            "scope": "unconfirmed platform entry", "source_url": "https://example.com/unknown",
+            "verified_on": "2026-12-07", "evidence_kind": "unverified"})
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "partial.json"
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "video", "validate", "--input", str(source)],
+                                 capture_output=True, text=True)
+            self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+            self.assertEqual(json.loads(run.stdout)["status"], "PARTIAL")
+            compile_run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "video", "--input", str(source)],
+                                         capture_output=True, text=True)
+            self.assertEqual(compile_run.returncode, 2, compile_run.stdout + compile_run.stderr)
+            self.assertEqual(len(json.loads(compile_run.stdout)["result"]["segments"]), 1)
+
     def test_parse_failure_is_not_reported_as_pass(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "bad.json"
