@@ -2,7 +2,7 @@
 <!-- N2D-HANDOFF-I02 -->
 
 ## 当前唯一实施入口（2026-12-06）
-PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、draft，分支 implementation/i02-shared-style-p10。最新工程基线 f747220c70c0fa2a67ce07c3756827ebc31e366f，PR run 47723981030 completed/success。129 tests OK；技能结构44 checks/0 errors；风格库索引验证通过。随后新增任务编号规范与回归测试，最新状态以PR head为准。PR #75 open/draft，未合并。下一任务仅在用户确认后合并，不重做A–E2，不扩大研究。
+PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、draft，分支 implementation/i02-shared-style-p10。最新工程基线 cb2a4acf6111641d8c20a4b42a345ebcf91b450e，PR run 47725067356 completed/success。131 tests OK；技能结构44 checks/0 errors；风格库索引验证步骤通过。PR #75 open/draft，未合并。下一任务仅在用户确认后合并，不重做A–E2，不扩大研究。
 
 ## 必读与边界
 根 AGENTS.md、R06-integrated-implementation-plan.md v0.3、R06-A-project-initialization-design.md、shared-style-library-implementation-design.md、P10-asset-design-research.md、I02-style-candidate-review.md。按具体问题读其他研究，不重复遍历参考仓库。P0公共初始化决定实际目录与文件名；P1–9与P10–14独立，后者接受实际剧本、范围、制作规格及授权，不强制P9或00-project。前端多来源、多题材、多模式扩展暂停。当前最终交付提示词，计划素材占位合法，不要求真实媒体，不修改projects/。技能开发测试可用CI，创作阶段不引入CI门禁。正式技能不写第三方参考仓库名。每批实际修改、测试、提交、读回；不直接main，不自动合并。
@@ -50,7 +50,8 @@ PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、dr
 - 正式任务 ID 必须使用 `N2D-Pxx-Txx`，例如 `N2D-P10-T06` 与 `N2D-P11-T06` 是两个不同任务；任务定义、依赖、注册表、验收记录及跨阶段引用不得使用裸任务编号。
 - 根 AGENTS.md §6.0 已增加任务标识规则：任务 ID 的阶段必须与 phase 字段一致，dependencies 必须引用完整任务 ID；未冻结的阶段不臆造任务编号，改用完整职责名称及研究状态。
 - 当前 task-definitions.json 实际登记10项：P0的 N2D-P0-T01 至 N2D-P0-T05，以及P10的 N2D-P10-T01 至 N2D-P10-T05；当前注册表尚无序号06/07的正式任务。P11/P12后续任务注册按各自阶段正式实施时建立，不提前伪造注册项。
-- 新增自动回归：研究及技能Markdown禁止裸任务编号；任务注册表校验ID格式、phase一致性、唯一性及依赖引用完整性。与既有专业模块锚点检查共用 tests/test_module_reference_policy.py。
+- 新增自动回归：任务注册表校验ID格式、phase一致性、唯一性及依赖引用完整性；workflow-anchors.md校验任务范围两端均包含阶段前缀，并确认P9正式任务范围为N2D-P9-T01至N2D-P9-T08。与既有专业模块锚点检查共用 tests/test_module_reference_policy.py。
+- 复核区分正式任务锚点、历史兼容别名与研究测试用例：P1旧T07标记为legacy-P1-T07，不冒充现行正式任务；P1现行T06、P5 T00–T07、P9 T01–T08使用各自阶段前缀；ME05/ME06中的A01-T06、ME06-T06等属于测试用例编号，不误判为阶段任务。
 
 ### 专业模块完整锚点统一整改（2026-12-07）
 - 用户确认：探索研究文档同样不得使用裸模块简称；所有阶段专业模块引用必须写完整阶段限定锚点。
@@ -58,7 +59,7 @@ PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、dr
 - 已修改 R06 综合实施方案、P10专项研究、导演风格库研究、共享风格库实施设计、ME02/03/04/05/07、P10技能交接、P11/P12模块实施设计及研究、P11-P12差异矩阵、P12视频提示词研究、I02交接，以及相关正式技能引用。
 - 对P9尚无本轮确认的阶段化模块锚点，改用“人物声音、行动表演、节拍衔接”等完整专业职责名称，不臆造N2D-P9-Mxx。对P11/P12已在研究设计中明确的模块锚点，分别使用N2D-P11-Mxx、N2D-P12-Mxx；P10复用项仍保留N2D-P10-Mxx。
 - 新增 tests/test_module_reference_policy.py：扫描全部 docs/research 与 .agents/skills Markdown，以及根 AGENTS.md，禁止裸模块代号；同时检查P10九个模块定义锚点各自唯一。
-- 首轮CI发现3处遗漏（I02交接两处、风格转译交接一处），已依据失败日志全部修正；最终提交 e7d319c24009e00084bcc44ef621b59131587843 的CI run 47723894992 completed/success：129 tests OK、技能结构44 checks/0 errors、风格库74 cards/814 slots验证通过。新增测试覆盖全部 docs/research 与 .agents/skills Markdown的裸模块简称扫描，以及P10九个定义锚点唯一性。
+- 首轮模块引用CI发现3处遗漏，已修正；后续任务编号检查曾因将工程测试编号误判为阶段任务而失败，已收窄为正式任务注册表与阶段任务范围检查，并修正真实的P1/P5/P9任务引用。最新CI run 47725067356 completed/success：131 tests OK、技能结构44 checks/0 errors、风格库索引验证通过。模块引用测试仍覆盖全部 docs/research 与 .agents/skills Markdown，并校验P10九个定义锚点唯一。
 - 此项属于I02最终验收整改；未修改作品目录，未改变模块专业职责或研究结论，不提前启动I03。
 
 ### E3-05最终验收记录（2026-12-07）
