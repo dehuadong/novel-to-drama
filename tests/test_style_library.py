@@ -25,6 +25,38 @@ class StyleLibraryTests(unittest.TestCase):
         self.assertEqual(sum(len(c["parameters"]) for c in cards.values()), 814)
         self.assertEqual(style.derive(cards), style.derive(dict(reversed(list(cards.items())))))
 
+    def test_complete_eleven_slot_contract_and_media_index(self):
+        expected_slots = {"imaging", "form", "tone", "color", "atmosphere", "optics",
+                          "materials", "performance", "vfx", "reference_roles", "negative_constraints"}
+        expected_media = {
+            "真人": {"01","02","03","04","05","06","07","08","09","10","11","12","13","14","15","16","17","18","19","20","21","22","23","24","25","26","27","32","33","34","35","36","37","38","39","40","41","42","43","44","45","46","48","49","50","51","52","53","54","55","56","57","58","59","60","61"},
+            "二维": {"29","30","31","62","63","64","69","74","75","76"},
+            "三维": {"65","66","71","72","73"},
+            "混合": {"28","68"},
+            "分支": {"47"},
+        }
+        cards = style.load_cards()
+        self.assertEqual({k for k,v in cards.items() if v["medium"] == "真人"}, expected_media["真人"])
+        for medium, ids in expected_media.items():
+            self.assertEqual({k for k,v in cards.items() if v["medium"] == medium}, ids)
+        for key, card in cards.items():
+            with self.subTest(card=key):
+                self.assertEqual(set(card["parameters"]), expected_slots)
+                self.assertTrue(card["display_name"])
+                self.assertTrue(card["version"])
+                self.assertTrue(card["anchor"])
+                self.assertTrue(card["source_type"])
+                self.assertTrue(card["verification_status"])
+                for slot, parameter in card["parameters"].items():
+                    self.assertIsInstance(parameter["baseline_candidate"], str)
+                    self.assertTrue(parameter["baseline_candidate"].strip(), (key, slot))
+                    self.assertIsInstance(parameter["optional_techniques"], list)
+                    self.assertIsInstance(parameter["conditions"], list)
+                    self.assertTrue(parameter["conditions"], (key, slot))
+                self.assertTrue(card["conditions"])
+                self.assertTrue(card["risks"])
+                self.assertTrue(card["narrative_tasks"])
+
     def test_extension_and_invalid_cards(self):
         with tempfile.TemporaryDirectory() as d:
             lib = Path(d) / "lib"
