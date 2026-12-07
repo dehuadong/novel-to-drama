@@ -1,0 +1,145 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from n2d_resources import task, resource
+from n2d_storyboard import apply_events, validate
+
+
+class StoryboardResourceTests(unittest.TestCase):
+    def test_five_phase_tasks_and_conditional_modules(self):
+        expected = {
+            1: {"n2d-p11-t01", "n2d-p11-m01", "n2d-p10-m01", "n2d-p10-m09"},
+            2: {"n2d-p11-t02", "n2d-p11-m02", "n2d-p11-m03", "n2d-p10-m04", "n2d-p10-m06"},
+            3: {"n2d-p11-t03", "n2d-p11-m04"},
+            4: {"n2d-p11-t04", "n2d-p11-m07", "n2d-p11-m08"},
+            5: {"n2d-p11-t05", "n2d-p11-m09"},
+        }
+        for number, required in expected.items():
+            result = task(f"N2D-P11-T{number:02d}")
+            self.assertTrue(required <= {item["id"] for item in result["resources"]})
+            self.assertEqual(result["phase"], "P11")
+        t2 = {r["id"] for r in task("N2D-P11-T02", context={"complex_space": True})["resources"]}
+        self.assertTrue({"n2d-p10-m08", "n2d-p10-tpl-white-block"} <= t2)
+        t2_simple = {r["id"] for r in task("N2D-P11-T02", context={"complex_space": False})["resources"]}
+        self.assertNotIn("n2d-p10-m08", t2_simple)
+        t3 = {r["id"] for r in task("N2D-P11-T03", context={"action_complexity": True, "spell_vfx": False})["resources"]}
+        self.assertIn("n2d-p11-m05", t3)
+        self.assertNotIn("n2d-p11-m06", t3)
+        t3_vfx = {r["id"] for r in task("N2D-P11-T03", context={"action_complexity": False, "spell_vfx": True})["resources"]}
+        self.assertNotIn("n2d-p11-m05", t3_vfx)
+        self.assertIn("n2d-p11-m06", t3_vfx)
+
+    def test_all_nine_modules_and_seven_templates_are_extractable(self):
+        for i in range(1, 10):
+            result = resource(f"n2d-p11-m{i:02d}")
+            self.assertIn(f"N2D-P11-M{i:02d}", result["content"])
+        for key in ("beat", "space", "shot", "state", "action", "vfx", "panel"):
+            result = resource("n2d-p11-tpl-" + key)
+            self.assertIn("N2D-P11-TPL-" + key.upper(), result["content"])
+
+
+class StoryboardStructureTests(unittest.TestCase):
+    def build_payload(self):
+        scenes = [{"id": f"S{i:02d}"} for i in range(1, 19)]
+        beats = [{"id": f"B{i:02d}", "scene_ref": f"S{i:02d}", "script_refs": ["script:scene:" + str(i)],
+                  "narrative_function": "advance", "decision": "hold"} for i in range(1, 19)]
+        shots = []
+        for i in range(97):
+            scene = (i % 18) + 1
+            shots.append({"id": f"SH{i+1:03d}", "scene_ref": f"S{scene:02d}",
+                          "beat_refs": [f"B{scene:02d}"], "edit_order": i + 1,
+                          "planned_duration": 2.0, "camera": {
+                              "world_direction": "toward-door", "screen_left_right": "subject-on-screen-left",
+                              "distance": None}, "state_event_refs": []})
+        phases = [{"id": "PH-1", "shot_refs": ["SH001"], "interval": {"start_ms": 0, "end_ms": 1200}},
+                  {"id": "PH-2", "shot_refs": ["SH001"], "interval": {"start_ms": 900, "end_ms": 1800}}]
+        instances = [{"id": "BOX-1", "asset_ref": "P-BOX-1", "presence": "present", "visibility": "offscreen"}]
+        events = [{"id": "EV-1", "instance_ref": "BOX-1", "changes": {"holder": {"from": "A", "to": "B"}},
+                   "source_locator": {"script_ref": "script:scene:1"}}]
+        panels = [{"id": "PN-1", "source_refs": [{"kind": "shot", "id": "SH001"}],
+                   "selection_kind": "production", "instant_or_phase": "PH-1", "creates_cut": False}]
+        return {"schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
+                "scenes": scenes, "beats": beats, "shots": shots, "phases": phases,
+                "instances": instances, "state_events": events, "panels": panels}
+
+    def test_97_shots_18_scenes_and_many_to_many_phase_mapping(self):
+        result = validate(self.build_payload())
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
+        self.assertEqual(result["coverage"]["scenes"], 18)
+        self.assertEqual(result["coverage"]["shots"], 97)
+        self.assertEqual(result["coverage"]["phases"], 2)
+        # Multiple phases may map to one shot; overlapping intervals are not rejected.
+        self.assertEqual(result["coverage"]["panels"], 1)
+
+    def test_unknown_distance_offscreen_presence_and_projection_frames_are_preserved(self):
+        payload = self.build_payload()
+        result = validate(payload)
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
+        shot = payload["shots"][0]
+        self.assertIsNone(shot["camera"]["distance"])
+        self.assertEqual(shot["camera"]["world_direction"], "toward-door")
+        self.assertEqual(shot["camera"]["screen_left_right"], "subject-on-screen-left")
+        self.assertEqual(payload["instances"][0]["presence"], "present")
+        self.assertEqual(payload["instances"][0]["visibility"], "offscreen")
+
+    def test_unmapped_legacy_panel_range_is_not_guessed(self):
+        payload = self.build_payload()
+        payload["panels"][0]["source_refs"] = [{"kind": "shot", "id": "SH001-SH005"}]
+        result = validate(payload)
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("UNRESOLVED_PANEL_SOURCE", {d["code"] for d in result["diagnostics"]})
+
+    def test_panel_boundary_cannot_create_edit_cut(self):
+        payload = self.build_payload()
+        payload["panels"][0]["creates_cut"] = True
+        result = validate(payload)
+        self.assertIn("PANEL_IMPLICIT_CUT", {d["code"] for d in result["diagnostics"]})
+
+    def test_atomic_state_event_preconditions(self):
+        initial = {"BOX-1": {"holder": "A", "location": "table", "condition": "intact"}}
+        events = [
+            {"id": "E1", "instance_ref": "BOX-1", "changes": {
+                "holder": {"from": "A", "to": "B"}, "location": {"from": "table", "to": "B-hand"}}},
+            {"id": "E2", "instance_ref": "BOX-1", "changes": {
+                "holder": {"from": "A", "to": "C"}, "condition": {"from": "intact", "to": "damaged"}}},
+        ]
+        result = apply_events(initial, events)
+        self.assertEqual(result["states"]["BOX-1"], {"holder": "B", "location": "B-hand", "condition": "intact"})
+        self.assertEqual(result["diagnostics"][0]["code"], "STATE_PRECONDITION_CONFLICT")
+        self.assertEqual(initial["BOX-1"]["holder"], "A")
+
+    def test_unknown_precondition_is_not_fabricated(self):
+        result = apply_events({"BOX-1": {"holder": None}}, [
+            {"id": "E1", "instance_ref": "BOX-1", "changes": {"holder": {"to": "B"}}}])
+        self.assertIsNone(result["states"]["BOX-1"]["holder"])
+        self.assertEqual(result["diagnostics"][0]["code"], "STATE_PRECONDITION_UNVERIFIED")
+
+    def test_unresolved_instance_does_not_partially_update(self):
+        result = apply_events({"BOX-1": {"holder": "A"}}, [
+            {"id": "E1", "instance_ref": "BOX-1", "changes": {"holder": {"from": "A", "to": "B"}}},
+            {"id": "BOX-2", "instance_ref": "BOX-2", "changes": {"holder": {"from": "A", "to": "C"}}}])
+        self.assertEqual(result["states"]["BOX-1"]["holder"], "B")
+        self.assertEqual(result["diagnostics"][0]["code"], "UNRESOLVED_INSTANCE")
+
+    def test_cli_validate_returns_machine_envelope(self):
+        payload = self.build_payload()
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "storyboard.json"
+            source.write_text(json.dumps(payload), encoding="utf-8")
+            proc = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"),
+                                   "storyboard", "validate", "--input", str(source)],
+                                  capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            result = json.loads(proc.stdout)
+            self.assertEqual(result["status"], "OK")
+            self.assertEqual(result["coverage"]["shots"], 97)
+
+
+if __name__ == "__main__":
+    unittest.main()
