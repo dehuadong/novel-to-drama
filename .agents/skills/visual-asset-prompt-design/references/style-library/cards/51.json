@@ -1,0 +1,88 @@
+{
+  "id": "51",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-51",
+  "display_name": "低机位暖光静观",
+  "aliases": [],
+  "author_group": null,
+  "medium": "真人",
+  "medium_detail": "真人。",
+  "branches": [],
+  "technique_tags": [
+    "柔光/肖像"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "柔光/肖像",
+      "guidance": "五官细节丢失、光晕遮脸、肖像构图压倒动作；保留可辨轮廓与必要全景。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。",
+    "名称为可见技法描述，不推断作者身份；低视点仅为镜头候选，不改变人物年龄或资产板机位。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "温暖自然摄影。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "自然年龄比例。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "暖自然光。",
+      "optional_techniques": [],
+      "conditions": [
+        "人物与道具资产板固定均匀中性照明优先。"
+      ]
+    },
+    "color": {
+      "baseline_candidate": "柔和暖色。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "清晰空气。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "低视点与浅景深。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "生活器物质感。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "安静观察与自然反应。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "日常效果按实际任务选用。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "身份图锁年龄，场景图锁视点。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "避免将低视点误作儿童身份。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}

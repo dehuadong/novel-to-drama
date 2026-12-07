@@ -1,0 +1,1333 @@
+{
+  "schema_version": 1,
+  "anchor": "N2D-STYLE-CATALOG",
+  "cards": [
+    {
+      "id": "01",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-01",
+      "display_name": "张艺谋",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "史诗尺度"
+      ],
+      "narrative_tasks": [
+        "宫廷权谋大戏",
+        "东方古典武侠意境",
+        "历史朝堂对峙",
+        "仪式感复仇爽剧"
+      ],
+      "source_type": "researched_full_card",
+      "verification_status": "research_text_only",
+      "path": "cards/01.json"
+    },
+    {
+      "id": "02",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-02",
+      "display_name": "陈凯歌",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "史诗尺度"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/02.json"
+    },
+    {
+      "id": "03",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-03",
+      "display_name": "冯小刚",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "类型/装饰/色彩"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/03.json"
+    },
+    {
+      "id": "04",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-04",
+      "display_name": "周星驰",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "动作/主观"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/04.json"
+    },
+    {
+      "id": "05",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-05",
+      "display_name": "宁浩",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "类型/装饰/色彩"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/05.json"
+    },
+    {
+      "id": "06",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-06",
+      "display_name": "乌尔善",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "史诗尺度"
+      ],
+      "narrative_tasks": [
+        "上古神话史诗",
+        "玄幻宗门大战",
+        "沙场千军攻伐",
+        "巨兽法相降临"
+      ],
+      "source_type": "researched_full_card",
+      "verification_status": "research_text_only",
+      "path": "cards/06.json"
+    },
+    {
+      "id": "07",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-07",
+      "display_name": "路阳",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "动作/主观"
+      ],
+      "narrative_tasks": [
+        "武侠械斗",
+        "朝堂锦衣卫暗杀",
+        "古装悬疑权谋",
+        "冷兵器生死搏杀"
+      ],
+      "source_type": "researched_full_card",
+      "verification_status": "research_text_only",
+      "path": "cards/07.json"
+    },
+    {
+      "id": "08",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-08",
+      "display_name": "毕赣",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "静观/长镜"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/08.json"
+    },
+    {
+      "id": "09",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-09",
+      "display_name": "徐克",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "动作/主观"
+      ],
+      "narrative_tasks": [
+        "玄幻仙侠",
+        "武侠",
+        "都市异能",
+        "高燃打戏"
+      ],
+      "source_type": "researched_full_card",
+      "verification_status": "research_text_only",
+      "path": "cards/09.json"
+    },
+    {
+      "id": "10",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-10",
+      "display_name": "王家卫",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "类型/装饰/色彩"
+      ],
+      "narrative_tasks": [
+        "都市情感",
+        "悬疑文艺",
+        "年代怀旧",
+        "夜戏为主"
+      ],
+      "source_type": "researched_full_card",
+      "verification_status": "research_text_only",
+      "path": "cards/10.json"
+    },
+    {
+      "id": "11",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-11",
+      "display_name": "杜琪峰",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "静观/长镜"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/11.json"
+    },
+    {
+      "id": "12",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-12",
+      "display_name": "袁和平",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "动作/主观"
+      ],
+      "narrative_tasks": [
+        "传统武侠",
+        "现代格斗",
+        "冷兵器械斗",
+        "擂台生死战"
+      ],
+      "source_type": "researched_full_card",
+      "verification_status": "research_text_only",
+      "path": "cards/12.json"
+    },
+    {
+      "id": "13",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-13",
+      "display_name": "彭顺",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "惊悚/梦境"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/13.json"
+    },
+    {
+      "id": "14",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-14",
+      "display_name": "陈可辛",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "柔光/肖像"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/14.json"
+    },
+    {
+      "id": "15",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-15",
+      "display_name": "李少红",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "柔光/肖像"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/15.json"
+    },
+    {
+      "id": "16",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-16",
+      "display_name": "刘镇伟",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "类型/装饰/色彩"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/16.json"
+    },
+    {
+      "id": "17",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-17",
+      "display_name": "李安",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "静观/长镜"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/17.json"
+    },
+    {
+      "id": "18",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-18",
+      "display_name": "侯孝贤",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "静观/长镜"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/18.json"
+    },
+    {
+      "id": "19",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-19",
+      "display_name": "杨德昌",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "类型/装饰/色彩"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/19.json"
+    },
+    {
+      "id": "20",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-20",
+      "display_name": "蔡明亮",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "静观/长镜"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/20.json"
+    },
+    {
+      "id": "21",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-21",
+      "display_name": "王童",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "类型/装饰/色彩"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/21.json"
+    },
+    {
+      "id": "22",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-22",
+      "display_name": "黑泽明",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "史诗尺度"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/22.json"
+    },
+    {
+      "id": "23",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-23",
+      "display_name": "北野武",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "静观/长镜"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/23.json"
+    },
+    {
+      "id": "24",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-24",
+      "display_name": "今村昌平",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "动作/主观"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/24.json"
+    },
+    {
+      "id": "25",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-25",
+      "display_name": "是枝裕和",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "静观/长镜"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/25.json"
+    },
+    {
+      "id": "26",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-26",
+      "display_name": "河濑直美",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "柔光/肖像"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/26.json"
+    },
+    {
+      "id": "27",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-27",
+      "display_name": "岩井俊二",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "柔光/肖像"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/27.json"
+    },
+    {
+      "id": "28",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-28",
+      "display_name": "押井守",
+      "aliases": [],
+      "author_group": "group-28-68",
+      "medium": "混合",
+      "branches": [],
+      "technique_tags": [
+        "动画/混合"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/28.json"
+    },
+    {
+      "id": "29",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-29",
+      "display_name": "大友克洋",
+      "aliases": [],
+      "author_group": null,
+      "medium": "二维",
+      "branches": [],
+      "technique_tags": [
+        "动画/混合"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/29.json"
+    },
+    {
+      "id": "30",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-30",
+      "display_name": "铃木敏郎",
+      "aliases": [],
+      "author_group": null,
+      "medium": "二维",
+      "branches": [],
+      "technique_tags": [
+        "柔光/肖像"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/30.json"
+    },
+    {
+      "id": "31",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-31",
+      "display_name": "高畑勋",
+      "aliases": [],
+      "author_group": null,
+      "medium": "二维",
+      "branches": [],
+      "technique_tags": [
+        "柔光/肖像"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/31.json"
+    },
+    {
+      "id": "32",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-32",
+      "display_name": "奉俊昊",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "类型/装饰/色彩"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/32.json"
+    },
+    {
+      "id": "33",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-33",
+      "display_name": "朴赞郁",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "类型/装饰/色彩"
+      ],
+      "narrative_tasks": [
+        "暗黑复仇爽剧",
+        "豪门/宫廷心理悬疑",
+        "密室审判对峙",
+        "走廊近身搏杀"
+      ],
+      "source_type": "researched_full_card",
+      "verification_status": "research_text_only",
+      "path": "cards/33.json"
+    },
+    {
+      "id": "34",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-34",
+      "display_name": "李沧东",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "动作/主观"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/34.json"
+    },
+    {
+      "id": "35",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-35",
+      "display_name": "金炯柱",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "类型/装饰/色彩"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/35.json"
+    },
+    {
+      "id": "36",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-36",
+      "display_name": "诺兰",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "史诗尺度"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/36.json"
+    },
+    {
+      "id": "37",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-37",
+      "display_name": "维伦纽瓦",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "史诗尺度"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/37.json"
+    },
+    {
+      "id": "38",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-38",
+      "display_name": "塔伦蒂诺",
+      "aliases": [],
+      "author_group": "group-38-44",
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "动作/主观"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/38.json"
+    },
+    {
+      "id": "39",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-39",
+      "display_name": "大卫·芬奇",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "类型/装饰/色彩"
+      ],
+      "narrative_tasks": [
+        "现代都市悬疑",
+        "犯罪刑侦",
+        "心理博弈对峙",
+        "暗夜追踪暗杀"
+      ],
+      "source_type": "researched_full_card",
+      "verification_status": "research_text_only",
+      "path": "cards/39.json"
+    },
+    {
+      "id": "40",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-40",
+      "display_name": "韦斯·安德森",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "类型/装饰/色彩"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/40.json"
+    },
+    {
+      "id": "41",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-41",
+      "display_name": "大卫·林奇",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "惊悚/梦境"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/41.json"
+    },
+    {
+      "id": "42",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-42",
+      "display_name": "库布里克",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "静观/长镜"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/42.json"
+    },
+    {
+      "id": "43",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-43",
+      "display_name": "泰伦斯·马利克",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "静观/长镜"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/43.json"
+    },
+    {
+      "id": "44",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-44",
+      "display_name": "昆汀",
+      "aliases": [],
+      "author_group": "group-38-44",
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "动作/主观"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/44.json"
+    },
+    {
+      "id": "45",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-45",
+      "display_name": "索德伯格",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "动作/主观"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/45.json"
+    },
+    {
+      "id": "46",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-46",
+      "display_name": "雷德利·斯科特",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "史诗尺度"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/46.json"
+    },
+    {
+      "id": "47",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-47",
+      "display_name": "卡梅隆",
+      "aliases": [],
+      "author_group": null,
+      "medium": "分支",
+      "branches": [
+        "真人",
+        "三维"
+      ],
+      "technique_tags": [
+        "史诗尺度"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/47.json"
+    },
+    {
+      "id": "48",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-48",
+      "display_name": "温子仁",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "惊悚/梦境"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/48.json"
+    },
+    {
+      "id": "49",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-49",
+      "display_name": "塔可夫斯基",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "静观/长镜"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/49.json"
+    },
+    {
+      "id": "50",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-50",
+      "display_name": "帕索里尼",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "静观/长镜"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/50.json"
+    },
+    {
+      "id": "51",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-51",
+      "display_name": "低机位暖光静观",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "柔光/肖像"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/51.json"
+    },
+    {
+      "id": "52",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-52",
+      "display_name": "罗杰·狄金斯",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "动机光"
+      ],
+      "narrative_tasks": [
+        "古装宫斗权谋",
+        "严肃历史正剧",
+        "高级电影感文戏对峙",
+        "荒野/冷宫绝境反制"
+      ],
+      "source_type": "researched_full_card",
+      "verification_status": "research_text_only",
+      "path": "cards/52.json"
+    },
+    {
+      "id": "53",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-53",
+      "display_name": "霍伊特·范·霍特",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "动作/主观"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/53.json"
+    },
+    {
+      "id": "54",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-54",
+      "display_name": "牛顿·托马斯·西格尔",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "柔光/肖像"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/54.json"
+    },
+    {
+      "id": "55",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-55",
+      "display_name": "维托里奥·斯托拉罗",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "类型/装饰/色彩"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/55.json"
+    },
+    {
+      "id": "56",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-56",
+      "display_name": "大流士·孔吉",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "类型/装饰/色彩"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/56.json"
+    },
+    {
+      "id": "57",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-57",
+      "display_name": "荒木经惟",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "惊悚/梦境"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/57.json"
+    },
+    {
+      "id": "58",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-58",
+      "display_name": "安妮·莱博维茨",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "柔光/肖像"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/58.json"
+    },
+    {
+      "id": "59",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-59",
+      "display_name": "艾曼努尔·卢贝兹基",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "动作/主观"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/59.json"
+    },
+    {
+      "id": "60",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-60",
+      "display_name": "罗伯特·理查德森",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "动作/主观"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/60.json"
+    },
+    {
+      "id": "61",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-61",
+      "display_name": "斯文·尼奎斯特",
+      "aliases": [],
+      "author_group": null,
+      "medium": "真人",
+      "branches": [],
+      "technique_tags": [
+        "静观/长镜"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/61.json"
+    },
+    {
+      "id": "62",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-62",
+      "display_name": "吉卜力",
+      "aliases": [],
+      "author_group": null,
+      "medium": "二维",
+      "branches": [],
+      "technique_tags": [
+        "柔光/肖像"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/62.json"
+    },
+    {
+      "id": "63",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-63",
+      "display_name": "新海诚",
+      "aliases": [],
+      "author_group": null,
+      "medium": "二维",
+      "branches": [],
+      "technique_tags": [
+        "类型/装饰/色彩"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/63.json"
+    },
+    {
+      "id": "64",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-64",
+      "display_name": "MAPPA",
+      "aliases": [],
+      "author_group": null,
+      "medium": "二维",
+      "branches": [],
+      "technique_tags": [
+        "动作/主观"
+      ],
+      "narrative_tasks": [
+        "都市异能战斗",
+        "高燃奇幻热血漫剧",
+        "2D/三渲二神魔对决",
+        "严禁用于真人实拍基底项目"
+      ],
+      "source_type": "researched_full_card",
+      "verification_status": "research_text_only",
+      "path": "cards/64.json"
+    },
+    {
+      "id": "65",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-65",
+      "display_name": "国漫3D仙侠",
+      "aliases": [],
+      "author_group": null,
+      "medium": "三维",
+      "branches": [],
+      "technique_tags": [
+        "动画/混合"
+      ],
+      "narrative_tasks": [
+        "国漫 3D 修仙玄幻",
+        "宗门问剑与秘境夺宝",
+        "高燃御剑斗法漫剧（国漫 3D 玄幻修仙默认首选卡）"
+      ],
+      "source_type": "researched_full_card",
+      "verification_status": "research_text_only",
+      "path": "cards/65.json"
+    },
+    {
+      "id": "66",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-66",
+      "display_name": "暗黑神话游戏CG",
+      "aliases": [],
+      "author_group": null,
+      "medium": "三维",
+      "branches": [],
+      "technique_tags": [
+        "史诗尺度"
+      ],
+      "narrative_tasks": [
+        "暗黑东方神话史诗",
+        "主机游戏 CG 质感动作大片",
+        "妖魔古刹重武器肉搏与法相大战"
+      ],
+      "source_type": "researched_full_card",
+      "verification_status": "research_text_only",
+      "path": "cards/66.json"
+    },
+    {
+      "id": "68",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-68",
+      "display_name": "押井守（动画向）",
+      "aliases": [],
+      "author_group": "group-28-68",
+      "medium": "混合",
+      "branches": [],
+      "technique_tags": [
+        "动画/混合"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/68.json"
+    },
+    {
+      "id": "69",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-69",
+      "display_name": "罗小黑",
+      "aliases": [],
+      "author_group": null,
+      "medium": "二维",
+      "branches": [],
+      "technique_tags": [
+        "动画/混合"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/69.json"
+    },
+    {
+      "id": "71",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-71",
+      "display_name": "国漫3D进阶水墨",
+      "aliases": [],
+      "author_group": null,
+      "medium": "三维",
+      "branches": [],
+      "technique_tags": [
+        "动画/混合"
+      ],
+      "narrative_tasks": [
+        "国风武侠/仙侠进阶水墨漫剧",
+        "东方意境快意恩仇",
+        "水墨剑道/五行大招高燃短片"
+      ],
+      "source_type": "researched_full_card",
+      "verification_status": "research_text_only",
+      "path": "cards/71.json"
+    },
+    {
+      "id": "72",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-72",
+      "display_name": "东方神话3D奇幻",
+      "aliases": [],
+      "author_group": null,
+      "medium": "三维",
+      "branches": [],
+      "technique_tags": [
+        "史诗尺度"
+      ],
+      "narrative_tasks": [
+        "东方仙神神话大片",
+        "元神法相与法宝对决",
+        "国风瑰丽奇幻剧集"
+      ],
+      "source_type": "researched_full_card",
+      "verification_status": "research_text_only",
+      "path": "cards/72.json"
+    },
+    {
+      "id": "73",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-73",
+      "display_name": "皮克斯",
+      "aliases": [],
+      "author_group": null,
+      "medium": "三维",
+      "branches": [],
+      "technique_tags": [
+        "动画/混合"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/73.json"
+    },
+    {
+      "id": "74",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-74",
+      "display_name": "迪士尼经典",
+      "aliases": [],
+      "author_group": null,
+      "medium": "二维",
+      "branches": [],
+      "technique_tags": [
+        "动画/混合"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/74.json"
+    },
+    {
+      "id": "75",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-75",
+      "display_name": "平面色块插画",
+      "aliases": [],
+      "author_group": null,
+      "medium": "二维",
+      "branches": [],
+      "technique_tags": [
+        "动画/混合"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/75.json"
+    },
+    {
+      "id": "76",
+      "version": "1",
+      "anchor": "N2D-STYLE-CARD-76",
+      "display_name": "高反差粗线漫画",
+      "aliases": [],
+      "author_group": null,
+      "medium": "二维",
+      "branches": [],
+      "technique_tags": [
+        "动画/混合"
+      ],
+      "narrative_tasks": [],
+      "source_type": "original_candidate",
+      "verification_status": "research_text_only",
+      "path": "cards/76.json"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+{
+  "id": "29",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-29",
+  "display_name": "大友克洋",
+  "aliases": [],
+  "author_group": null,
+  "medium": "二维",
+  "medium_detail": "二维动画。",
+  "branches": [],
+  "technique_tags": [
+    "动画/混合"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "动画/混合",
+      "guidance": "线条/材质/透视不一致、自动文字分格；保持媒介基线及连续动作。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "精密机械线描与分层色。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "可信人体比例。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "硬表面明暗分区。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "color": {
+      "baseline_candidate": "冷金属与警示强调色。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "机械烟尘有源。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "微距结构与广景尺度。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "金属接缝磨损。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "机械运动与人体反馈。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "局部火花蒸汽。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "道具图锁结构，场景图锁尺度。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "避免机械细节吞没主体。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}

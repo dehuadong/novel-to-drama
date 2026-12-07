@@ -1,0 +1,89 @@
+{
+  "id": "68",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-68",
+  "display_name": "押井守（动画向）",
+  "aliases": [],
+  "author_group": "group-28-68",
+  "medium": "混合",
+  "medium_detail": "二维人物与三维背景混合。",
+  "branches": [],
+  "technique_tags": [
+    "动画/混合"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "动画/混合",
+      "guidance": "线条/材质/透视不一致、自动文字分格；保持媒介基线及连续动作。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。",
+    "明确角色与背景渲染职责。",
+    "角色与背景分别确认渲染媒介及职责；冷灰蓝、湿气和反射服从实际环境，不强加都市题材。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "统一色彩的混合成像。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "自然动画比例。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "冷调有源光。",
+      "optional_techniques": [],
+      "conditions": [
+        "人物与道具资产板固定均匀中性照明优先。"
+      ]
+    },
+    "color": {
+      "baseline_candidate": "冷灰蓝。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "都市湿气有源。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "空间纵深与静观。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "玻璃金属反射。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "克制动作与环境运动。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "局部机械光效仅在剧情需要时采用。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "身份图锁线条，场景图锁透视。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "避免人物背景渲染割裂。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}

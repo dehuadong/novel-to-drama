@@ -1,0 +1,85 @@
+{
+  "id": "35",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-35",
+  "display_name": "金炯柱",
+  "aliases": [],
+  "author_group": null,
+  "medium": "真人",
+  "medium_detail": "真人。",
+  "branches": [],
+  "technique_tags": [
+    "类型/装饰/色彩"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "类型/装饰/色彩",
+      "guidance": "风格漂移、无源色光、时代错置；固有色与实际光源优先。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "装饰性时尚摄影。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "自然比例与明确造型。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "清晰主体光。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "color": {
+      "baseline_candidate": "高饱和撞色分区。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "清洁空气。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "几何构图中近景。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "服装面料与饰品。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "明确姿态与节奏变化。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "局部有源色光。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "服装图锁造型，场景图锁色区。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "避免现代时尚侵入古代题材。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}

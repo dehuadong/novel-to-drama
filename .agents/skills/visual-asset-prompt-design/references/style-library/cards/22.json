@@ -1,0 +1,85 @@
+{
+  "id": "22",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-22",
+  "display_name": "黑泽明",
+  "aliases": [],
+  "author_group": null,
+  "medium": "真人",
+  "medium_detail": "真人。",
+  "branches": [],
+  "technique_tags": [
+    "史诗尺度"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "史诗尺度",
+      "guidance": "主体过小、群体复制、巨物无参照；以人物与建筑相对尺度及必要反应镜替代。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "实景史诗摄影。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "自然群像差异。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "日光硬边与剪影。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "color": {
+      "baseline_candidate": "清晰固有色。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "风雨尘土有源。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "远景群像与中景动作。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "粗布木石金属。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "群体方向清楚，动作有反馈。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "实景风雨尘土。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "场景图锁地形，群像图锁身份。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "避免群体复制与无因扬尘。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}

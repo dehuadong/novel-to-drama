@@ -23,11 +23,11 @@ P11世界状态为事实源；镜头投影与生成/剪辑时间分离。P12不�
 |ancient-text-to-drama/references/workflow-anchors.md|P11/P12/P14任务范围登记T01–04而入口已有T05；P12逐镜输出|按最终任务定义同步，不改变稳定阶段ID；明确P10资产依赖及生成段映射|
 |ancient-text-to-drama/references/phase-validation-spec.md|P12逐镜预演及R2V验收|按需预演、生成段覆盖、模型适配、时间轴及状态交接；保留文本验收|
 |visual-asset-prompt-design/SKILL.md|已有P11/P12下游接线|继承，不重写；共享风格接口按R05决定最小改动|
-|visual-asset-prompt-design/references/asset-image-layout-and-purity.md|唯一M03模板库，四/八格互斥、五格、白模|冻结已确认版式；P11调用TPL-WHITE-BLOCK，不复制|
-|visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md|M08正交白模、双地标、静态时刻、降级|直接复用；动态路径归P11，白模不控制真实成像|
-|visual-asset-prompt-design/references/image-prompt-delivery.md|M01资产匹配、M07已明确生成段实际槽位|直接复用；P12接线不另造资产登记|
-|visual-asset-prompt-design/references/visual-style-and-character-assets.md|M09八维及按目标展开，M02身份|共享风格库映射M09，不覆盖既有项目风格及模板；具体路径R05决定|
-|visual-asset-prompt-design/references/scene-prop-vfx-assets.md|M04空间、M05静态VFX、M06实体群像|复用事实源，P11动态状态增量，P12转译|
+|visual-asset-prompt-design/references/asset-image-layout-and-purity.md|唯一 N2D-P10-M03 模板库，四/八格互斥、五格、白模|冻结已确认版式；P11调用TPL-WHITE-BLOCK，不复制|
+|visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md|N2D-P10-M08正交白模、双地标、静态时刻、降级|直接复用；动态路径归P11，白模不控制真实成像|
+|visual-asset-prompt-design/references/image-prompt-delivery.md|N2D-P10-M01资产匹配、N2D-P10-M07已明确生成段实际槽位|直接复用；P12接线不另造资产登记|
+|visual-asset-prompt-design/references/visual-style-and-character-assets.md|N2D-P10-M09八维及按目标展开，N2D-P10-M02身份|共享风格库映射 N2D-P10-M09，不覆盖既有项目风格及模板；具体路径R05决定|
+|visual-asset-prompt-design/references/scene-prop-vfx-assets.md|N2D-P10-M04空间、N2D-P10-M05静态VFX、N2D-P10-M06实体群像|复用事实源，P11动态状态增量，P12转译|
 |audio-editing-design/SKILL.md|角色声音、逐句配音、音效配乐、剪辑|T01改读生成段映射；P13负责独立音频提示词和整体剪辑方案|
 |audio-editing-design/references/voice-sound-music-editing.md|声线、语义气口、声桥、时间预算；§6按镜头绑定音频|按生成段实际接线；P12段内声画及切点，P13跨段整体混音/剪辑设计，避免重复|
 ## R02结论

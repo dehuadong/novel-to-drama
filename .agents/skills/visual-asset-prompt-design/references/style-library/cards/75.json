@@ -1,0 +1,88 @@
+{
+  "id": "75",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-75",
+  "display_name": "平面色块插画",
+  "aliases": [],
+  "author_group": null,
+  "medium": "二维",
+  "medium_detail": "二维平面。",
+  "branches": [],
+  "technique_tags": [
+    "动画/混合"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "动画/混合",
+      "guidance": "线条/材质/透视不一致、自动文字分格；保持媒介基线及连续动作。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。",
+    "名称为可见技法描述，不推断作者身份；平面色块不等于编辑版面，资产板遵守选定模板。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "编辑插画大色块。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "统一简化形体。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "平面明暗分区。",
+      "optional_techniques": [],
+      "conditions": [
+        "人物与道具资产板固定均匀中性照明优先。"
+      ]
+    },
+    "color": {
+      "baseline_candidate": "有限色板。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "图形留白。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "平面构成与层次遮挡。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "图形化材质。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "分层位移与清楚姿态。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "图形化局部变化按实际任务选用。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "角色锁轮廓场景锁色块。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "不自动添加文字或版面标记。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}

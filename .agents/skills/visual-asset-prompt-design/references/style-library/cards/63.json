@@ -1,0 +1,85 @@
+{
+  "id": "63",
+  "version": "1",
+  "anchor": "N2D-STYLE-CARD-63",
+  "display_name": "新海诚",
+  "aliases": [],
+  "author_group": null,
+  "medium": "二维",
+  "medium_detail": "二维动画。",
+  "branches": [],
+  "technique_tags": [
+    "类型/装饰/色彩"
+  ],
+  "narrative_tasks": [],
+  "risks": [
+    {
+      "category": "类型/装饰/色彩",
+      "guidance": "风格漂移、无源色光、时代错置；固有色与实际光源优先。"
+    }
+  ],
+  "conditions": [
+    "以已确认媒介、时代、身份、剧情和资产模板为先；按实际场景选择适用槽。"
+  ],
+  "alternatives": [],
+  "source_type": "original_candidate",
+  "verification_status": "research_text_only",
+  "parameters": {
+    "imaging": {
+      "baseline_candidate": "清晰线条与精细光影。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "form": {
+      "baseline_candidate": "自然简化比例。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "tone": {
+      "baseline_candidate": "有源逆光与反射。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "color": {
+      "baseline_candidate": "高饱和天空与克制人物色。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "atmosphere": {
+      "baseline_candidate": "云层雨雾有源。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "optics": {
+      "baseline_candidate": "广景天空与人物近景。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "materials": {
+      "baseline_candidate": "玻璃水面反射。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "performance": {
+      "baseline_candidate": "细微表演与环境运动。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "vfx": {
+      "baseline_candidate": "局部光斑与天气。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "reference_roles": {
+      "baseline_candidate": "场景图锁光源，身份图锁线条。",
+      "optional_techniques": [],
+      "conditions": []
+    },
+    "negative_constraints": {
+      "baseline_candidate": "避免光斑遮脸及现代物件误入。",
+      "optional_techniques": [],
+      "conditions": []
+    }
+  },
+  "examples": []
+}

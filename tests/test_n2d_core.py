@@ -39,6 +39,15 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(ConfigError):
             inside(self.root, "link/outside")
 
+    def test_config_filename_change_preserves_project_identity(self):
+        self.load()
+        renamed = self.base / "任意新名称.json"
+        self.config.rename(renamed)
+        data, root = load_config(renamed)
+        self.assertEqual(data["project_id"], "stable")
+        self.assertEqual(root, self.root)
+        self.assertEqual(data["parts"]["production"]["state_path"], "状态.json")
+
     def test_external_script(self):
         script = self.base / "剧本.txt"
         script.write_text("原稿", encoding="utf-8")

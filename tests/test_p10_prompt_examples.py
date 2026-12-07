@@ -1,0 +1,81 @@
+import json
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / "tests/fixtures/p10_prompt_examples.json"
+TEMPLATES = ROOT / ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md"
+
+
+class P10PromptExamples(unittest.TestCase):
+    def test_all_nine_templates_have_independent_examples(self):
+        cases = json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]
+        anchors = set(re.findall(r"<!-- (N2D-P10-TPL-[A-Z0-9-]+) -->", TEMPLATES.read_text(encoding="utf-8")))
+        self.assertEqual(len(cases), 9)
+        self.assertEqual({c["template"] for c in cases}, anchors)
+        for case in cases:
+            with self.subTest(template=case["template"]):
+                prompt = case["prompt"]
+                self.assertNotRegex(prompt, r"〔|〕|同上|N2D-|已提供|已上传")
+                self.assertIn("生成", prompt)
+                self.assertIn("3:2" if case["template"].endswith("CHAR-8") else "16:9", prompt)
+                self.assertEqual(case["reference_status"], "planned")
+                for ref in case["references"]:
+                    self.assertEqual(ref["status"], "planned")
+                    self.assertTrue(ref["role"])
+                if "WHITE-" in case["template"]:
+                    for phrase in ("正交轴测", "平行投影", "浅灰白", "无纹理"):
+                        self.assertIn(phrase, prompt)
+                if "CHAR-" in case["template"] or "PROP-" in case["template"]:
+                    self.assertIn("纯灰无接缝背景", prompt)
+                    self.assertIn("柔和均匀中性照明", prompt)
+
+    def test_static_vfx_and_same_category_character_examples(self):
+        data = json.loads((ROOT / "tests/fixtures/p10_asset_matching_examples.json").read_text(encoding="utf-8"))
+        effect = data["static_vfx_example"]["prompt"]
+        for phrase in ("单幅静态特效", "淡蓝色半透明球形光团", "亮度", "透明度",
+                       "边缘", "空间范围", "木杖", "局部照亮"):
+            self.assertIn(phrase, effect)
+        for forbidden in ("运动轨迹", "消散过程", "持续时间", "施法动作"):
+            self.assertIn(forbidden, effect)
+        pair = data["character_pair_example"]["characters"]
+        self.assertEqual(len(pair), 2)
+        self.assertEqual({item["id"] for item in pair}, {"C-A", "C-B"})
+        self.assertNotEqual(pair[0]["prompt"], pair[1]["prompt"])
+        for prompt in (item["prompt"] for item in pair):
+            self.assertIn("成年男性驿卒", prompt)
+            self.assertIn("青灰交领粗布短衣", prompt)
+        self.assertIn("长方脸", pair[0]["prompt"])
+        self.assertIn("圆方脸", pair[1]["prompt"])
+        self.assertIn("左眉尾", pair[0]["prompt"])
+        self.assertIn("右颊", pair[1]["prompt"])
+
+    def test_scene_shared_facts(self):
+        cases = {c["template"]: c["prompt"] for c in json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]}
+        for fact in ("南门至北侧桌案为主轴", "东墙一扇木格窗", "西墙一座木架", "午后东窗漫射自然光"):
+            for suffix in ("SCENE-MASTER", "SCENE-5"):
+                self.assertIn(fact, cases["N2D-P10-TPL-" + suffix])
+
+    def test_shared_geometry_and_prop_dimensions(self):
+        cases = {c["template"]: c["prompt"] for c in json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]}
+        for suffix in ("SCENE-MASTER", "SCENE-5", "WHITE-EMPTY", "WHITE-BLOCK"):
+            prompt = cases["N2D-P10-TPL-" + suffix]
+            for fact in ("东西宽6米", "南北深8米", "净高3.6米", "中央通道畅通"):
+                self.assertIn(fact, prompt)
+        for suffix in ("PROP-1", "PROP-4"):
+            self.assertIn("长30厘米、宽20厘米、高12厘米", cases["N2D-P10-TPL-" + suffix])
+        block = cases["N2D-P10-TPL-WHITE-BLOCK"]
+        self.assertIn("距南门3米，身体及头部朝北", block)
+        self.assertIn("距南门4.5米，身体及头部朝南", block)
+        self.assertIn("相隔1.5米", block)
+        self.assertIn("约2.8米高机位", cases["N2D-P10-TPL-SCENE-5"])
+
+    def test_template_specific_details(self):
+        cases = {c["template"]: c["prompt"] for c in json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]}
+        required = {"CHAR-4": ("弱化五官细节", "完整头型"), "CHAR-8": ("前襟以上正面面部", "不裁头裁鞋"),
+                    "SCENE-5": ("无黑边", "无额外留白"), "GROUP-3": ("不复制同一张脸", "整装待值状态"),
+                    "WHITE-EMPTY": ("从东南方向",), "WHITE-BLOCK": ("从东南方向", "双臂垂放", "不强制消除真实遮挡")}
+        for suffix, phrases in required.items():
+            for phrase in phrases:
+                self.assertIn(phrase, cases["N2D-P10-TPL-" + suffix])

@@ -28,6 +28,26 @@ def main(argv=None):
         command.add_argument("id")
         if name == "task":
             command.add_argument("--context")
+    style = sub.add_parser("style")
+    style.add_argument("action", choices=["list", "search", "filter", "get", "recommend", "extract"])
+    for flag in ("id", "query", "media", "tag", "selected-id", "phase", "branch", "hybrid-roles", "version"):
+        style.add_argument("--" + flag)
+    style.add_argument("--prefer-tag", action="append", default=[])
+    style.add_argument("--task", action="append", default=[])
+    style.add_argument("--limit", type=int, default=5)
+    template = sub.add_parser("template")
+    template.add_argument("id")
+    template.add_argument("--input")
+    prompt = sub.add_parser("prompt-check")
+    prompt.add_argument("--input", required=True)
+    project = sub.add_parser("project")
+    project.add_argument("action", choices=["query", "context", "affected"])
+    project.add_argument("--config", required=True)
+    project.add_argument("--workline", required=True)
+    project.add_argument("--kind")
+    project.add_argument("--id")
+    project.add_argument("--at")
+    project.add_argument("--input")
     legacy = sub.add_parser("legacy")
     legacy.add_argument("--project", required=True)
     legacy.add_argument("--part", choices=["screenplay", "production"], required=True)
@@ -63,6 +83,33 @@ def main(argv=None):
             envelope["result"] = {"root": str(root), "part": select_part(data, args.part)}
             envelope["input_versions"] = {"config_schema": data["schema_version"]}
             envelope["coverage"] = {"enabled_parts": len(data["parts"])}
+        elif args.operation == "project":
+            from n2d_project import query, context, affected
+            if args.action == "query":
+                result = query(args.config, args.workline, args.kind, args.id, args.at)
+            elif args.action == "context":
+                result = context(args.config, args.workline)
+            else:
+                change = read_json(args.input)
+                if "scope" in change:
+                    data, _ = load_config(args.config)
+                    scope = change["scope"]
+                    if not isinstance(scope, dict) or scope.get("project") != data["project_id"]:
+                        raise ConfigError("REFERENCE_SCOPE_MISMATCH", str(scope))
+                result = affected(args.config, args.workline, change["artifact_id"],
+                                  change["revision"], change["sha256"], change.get("record_id"),
+                                  change.get("scope", {}).get("workline"))
+            envelope["result"] = result
+            envelope["scope"] = result["scope"]
+            envelope["coverage"] = result["coverage"]
+            envelope["diagnostics"] = result["diagnostics"]
+            envelope["input_versions"] = {"records": [
+                {"id": row["id"], "scope": row["scope"], "version": row["version"]}
+                for row in result["records"]]}
+            if "script" in result:
+                envelope["input_versions"]["script"] = {k: result["script"][k] for k in ("revision", "sha256")}
+            if result["diagnostics"]:
+                envelope["status"], code = "PARTIAL", 2
         elif args.operation == "legacy":
             from n2d_validation import legacy_view, scoped_artifacts, dependency_checks
             envelope["result"] = legacy_view(args.project, args.part, args.manifest)
@@ -98,6 +145,48 @@ def main(argv=None):
                 envelope["status"], code = "ERROR", 1
             elif "UNVERIFIED" in statuses:
                 envelope["status"], code = "PARTIAL", 2
+        elif args.operation == "template":
+            from n2d_templates import compile_template
+            result = compile_template(args.id, read_json(args.input) if args.input else None)
+            envelope["result"] = result
+            envelope["scope"] = {"template": args.id, "stage": "text"}
+            envelope["input_versions"] = {"template_sha256": result["sha256"]}
+            envelope["coverage"] = {"slots": len(result["slots"])}
+        elif args.operation == "prompt-check":
+            from n2d_validation import check_prompt_references
+            record = read_json(args.input)
+            checks = check_prompt_references(record["prompt"], record["references"])
+            envelope["scope"] = {"stage": "text"}
+            envelope["result"] = {"checks": checks, "media_readiness": "NOT_APPLICABLE"}
+            envelope["coverage"] = {"checks": len(checks)}
+            if any(c["status"] == "FAIL" for c in checks):
+                envelope["status"], code = "ERROR", 1
+        elif args.operation == "style":
+            import importlib.util
+            path = Path(__file__).resolve().parents[1] / ".agents/skills/visual-asset-prompt-design/scripts/style_library.py"
+            spec = importlib.util.spec_from_file_location("n2d_style_library", path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            envelope["scope"] = {"action": args.action, "phase": args.phase}
+            if args.action == "recommend":
+                result = module.recommend(module.LIB, media=args.media, tags=args.prefer_tag,
+                    tasks=args.task, selected_id=args.selected_id, limit=args.limit)
+            elif args.action == "extract":
+                result = module.extract(module.LIB, key=args.id, phase=args.phase, branch=args.branch,
+                    hybrid_roles=json.loads(args.hybrid_roles) if args.hybrid_roles else None, version=args.version)
+            else:
+                result = module.query(module.LIB, args.action, key=args.id, term=args.query,
+                    media=args.media, tag=args.tag)
+            envelope["result"] = result
+            cards = result.get("cards", [result.get("card", result)] if "id" in result or "card" in result else [])
+            envelope["input_versions"] = {"cards": {card["id"]: card["version"] for card in cards}}
+            envelope["coverage"] = {"cards": len(cards)}
+            if result.get("decision_required"):
+                envelope["status"], code = "NEEDS_DECISION", 2
+                envelope["diagnostics"].append({"code": result.get("reason") or (result["decision_required"] if isinstance(result["decision_required"], str) else "STYLE_SELECTION_REQUIRED")})
+            elif not cards:
+                envelope["status"], code = "PARTIAL", 2
+                envelope["diagnostics"].append({"code": "NO_MATCH"})
         elif args.operation == "task":
             envelope["result"] = task(args.id, context=read_json(args.context) if args.context else {})
             result = envelope["result"]
@@ -117,7 +206,7 @@ def main(argv=None):
         diagnostic = getattr(exc, "code", "EXECUTION_ERROR")
         envelope["status"] = "NEEDS_DECISION" if diagnostic == "NEEDS_DECISION" else "ERROR"
         envelope["diagnostics"].append({"code": diagnostic, "message": str(exc)})
-        code = 2
+        code = 2 if diagnostic == "NEEDS_DECISION" else 1
     print(json.dumps(envelope, ensure_ascii=False))
     return code
 

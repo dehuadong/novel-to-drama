@@ -1,0 +1,113 @@
+import json
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from n2d_resources import index, resource, task
+from n2d_core import ConfigError
+
+
+class P10Resources(unittest.TestCase):
+    def test_registered_resources(self):
+        for key in index(ROOT, "resource-registry.json", "resources"):
+            with self.subTest(key=key):
+                self.assertTrue(resource(key)["content"].strip())
+
+    def test_review_resource_routes(self):
+        def ids(task_id, context=None):
+            return {r["id"] for r in task(task_id, context=context)["resources"]}
+        self.assertNotIn("n2d-p10-m06", ids("N2D-P10-T01"))
+        self.assertIn("n2d-p10-m06", ids("N2D-P10-T01", {"continuity_review": True}))
+        base = ids("N2D-P10-T05")
+        self.assertIn("n2d-p10-m07", base)
+        self.assertFalse(any("-tpl-" in key for key in base))
+        for board in ("char-4", "char-8"):
+            selected = ids("N2D-P10-T05", {"character_board": board})
+            self.assertIn("n2d-p10-tpl-" + board, selected)
+            self.assertEqual(sum("-tpl-char-" in key for key in selected), 1)
+        selected = ids("N2D-P10-T05", {"scene_five": True})
+        self.assertIn("n2d-p10-tpl-scene-5", selected)
+        self.assertIn("n2d-p10-m08", selected)
+        self.assertNotIn("n2d-p10-tpl-white-block", selected)
+        with self.assertRaises(ConfigError):
+            ids("N2D-P10-T05", {"character_board": "both"})
+        with self.assertRaises(ConfigError):
+            ids("N2D-P10-T01", {"continuity_review": 1})
+
+    def test_board_selection(self):
+        for board in ("char-4", "char-8", "none"):
+            result = task("N2D-P10-T03", context={"character_board": board, "group_board": False})
+            ids = {r["id"] for r in result["resources"]}
+            self.assertEqual("n2d-p10-tpl-char-4" in ids, board == "char-4")
+            self.assertEqual("n2d-p10-tpl-char-8" in ids, board == "char-8")
+            self.assertFalse(any("P9" in x for x in result["dependency_order"]))
+        for context in ({}, {"character_board": "both", "group_board": False}):
+            with self.assertRaises(ConfigError):
+                task("N2D-P10-T03", context=context)
+
+    def test_scene_selection(self):
+        result = task("N2D-P10-T04", context={"scene_master": True, "scene_five": True,
+            "prop_single": False, "prop_four": False, "empty_white": False})
+        ids = {r["id"] for r in result["resources"]}
+        self.assertIn("n2d-p10-tpl-scene-5", ids)
+        self.assertIn("n2d-p10-m08", ids)
+        self.assertNotIn("n2d-p10-tpl-prop-4", ids)
+
+    def test_style_cli(self):
+        run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "style",
+            "extract", "--id", "09", "--phase", "P10"], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        result = json.loads(run.stdout)
+        self.assertEqual(result["status"], "OK")
+        self.assertNotIn("performance", result["result"]["parameters"])
+
+
+    def test_style_cli_status_contract(self):
+        cases = [
+            (["list"], 0, "OK", None),
+            (["search", "--query", "无匹配测试词XYZ"], 2, "PARTIAL", "NO_MATCH"),
+            (["extract", "--id", "47", "--phase", "P10"], 2, "NEEDS_DECISION", "MEDIA_BRANCH_REQUIRED"),
+            (["extract", "--id", "28", "--phase", "P10"], 2, "NEEDS_DECISION", "HYBRID_ROLES_REQUIRED"),
+            (["extract", "--id", "47", "--phase", "P10", "--branch", "live_action"], 0, "OK", None),
+            (["extract", "--id", "09", "--phase", "P10", "--version", "999"], 1, "ERROR", "EXECUTION_ERROR"),
+            (["get", "--id", "999"], 1, "ERROR", "EXECUTION_ERROR"),
+        ]
+        for args, code, status, diagnostic in cases:
+            with self.subTest(args=args):
+                run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "style", *args],
+                    capture_output=True, text=True)
+                self.assertEqual(run.returncode, code, run.stdout + run.stderr)
+                result = json.loads(run.stdout)
+                self.assertEqual(result["status"], status)
+                if diagnostic:
+                    self.assertEqual(result["diagnostics"][0]["code"], diagnostic)
+                self.assertEqual(set(result), {"schema_version", "operation", "scope",
+                    "input_versions", "status", "result", "diagnostics", "coverage"})
+
+
+    def test_group_module_and_task_boundaries(self):
+        result = task("N2D-P10-T03", context={"character_board": "none", "group_board": True})
+        ids = {r["id"] for r in result["resources"]}
+        self.assertIn("n2d-p10-m06", ids)
+        self.assertIn("n2d-p10-tpl-group-3", ids)
+        for i in range(1, 6):
+            key = f"n2d-p10-t0{i}"
+            content = resource(key)["content"]
+            self.assertIn(f"<!-- {key.upper()} -->", content)
+            for other in range(1, 6):
+                if other != i:
+                    self.assertNotIn(f"<!-- N2D-P10-T0{other} -->", content)
+            self.assertIn("输出：", content)
+
+    def test_style_public_query_operations(self):
+        for args in (["search", "--query", "张艺谋"], ["filter", "--media", "live_action"],
+                     ["get", "--id", "09"], ["recommend", "--media", "live_action"]):
+            with self.subTest(args=args):
+                run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "style", *args],
+                    capture_output=True, text=True)
+                result = json.loads(run.stdout)
+                self.assertIn(result["status"], ("OK", "NEEDS_DECISION"), run.stdout)
+                self.assertGreater(result["coverage"]["cards"], 0)

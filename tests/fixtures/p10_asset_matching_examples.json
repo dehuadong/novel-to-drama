@@ -1,0 +1,76 @@
+{
+  "note": "合成剧本与既有资产输入的专业推演；非实际作品，不是自动语义判定。",
+  "cases": [
+    {
+      "input": "同一魂魄先为成年女子，后转生为幼女。既有成年女子资产C-A。",
+      "result": "保留身份关联，幼女独立肉身视觉资产C-B；不复用成年面貌及体态。",
+      "decision": "visual_variant"
+    },
+    {
+      "input": "甲假扮乙僧，乙已有C-B，甲已有C-A。",
+      "result": "保留甲乙独立身份；甲的伪装造型关联C-A及乙外观参考，不合并身份。",
+      "decision": "visual_variant"
+    },
+    {
+      "input": "管事见孩子后神情柔和，服饰年龄不变。",
+      "result": "复用人物板，柔和表情交分镜表演。",
+      "decision": "temporary_state"
+    },
+    {
+      "input": "府邸已有父级L-A，本批出现独立书房及庭院。",
+      "result": "分别设计书房与庭院子空间，记录入口及相邻关系，不混为一图。",
+      "decision": "child_space"
+    },
+    {
+      "input": "旧宅失火后迁至另一处宅院。",
+      "result": "旧宅损毁为原址状态；新宅独立场景，不沿用旧宅空间几何。",
+      "decision": "new_entity"
+    },
+    {
+      "input": "女子佩戴玉佩，后交给另一人作为信物。",
+      "result": "玉佩独立道具并关联穿戴，交接后原持有者不再佩戴。",
+      "decision": "new_entity"
+    },
+    {
+      "input": "桌上十枝泥烛组成一组，旁边另有一本书及布袋。",
+      "result": "十枝泥烛为组合资产，保留十枝；书和布袋为独立实体，按需要分别出图。",
+      "decision": "new_entity"
+    }
+  ],
+  "static_vfx_example": {
+    "note": "合成静态特效提示词样例；只描述一个可见瞬间，不表示真实作品或已生成素材。",
+    "prompt": "生成16:9横版单幅静态特效参考图，不分格。真人写实成像。一团淡蓝色半透明球形光团，直径约12厘米，静止悬浮在木杖顶端上方约10厘米；光团边缘清楚、内部亮度均匀，杖身只在靠近光团的顶端一小段受到淡蓝色局部照亮，背景保持中性灰，不产生远距离光束或环境整体变色。画面只呈现光团当前形态、颜色、亮度、透明度、边缘、空间范围、木杖这一作用参照及局部受光结果；无人物、手臂、施法动作、运动轨迹、持续时间、消散过程、符文或额外法术。",
+    "checks": [
+      "single_visible_state",
+      "shape",
+      "color",
+      "brightness",
+      "transparency",
+      "edge",
+      "spatial_extent",
+      "target",
+      "environment_feedback",
+      "no_motion_process"
+    ]
+  },
+  "character_pair_example": {
+    "note": "合成同类别不同人物的独立视觉描述；两人均为成年男性古代驿卒，不共享身份特征。",
+    "characters": [
+      {
+        "id": "C-A",
+        "prompt": "成年男性驿卒，身形高瘦、肩窄，长方脸，细直眉，鼻梁偏长，左眉尾有一颗浅痣，黑发束成偏高发髻；穿青灰交领粗布短衣、深褐布带与黑布鞋。"
+      },
+      {
+        "id": "C-B",
+        "prompt": "成年男性驿卒，身形敦实、肩宽，圆方脸，浓眉、鼻头宽厚，右颊有浅浅旧痘痕，黑发低束短髻；穿同制式青灰交领粗布短衣、深褐布带与黑布鞋。"
+      }
+    ],
+    "checks": [
+      "same_category",
+      "different_face",
+      "different_body",
+      "different_identifying_marks",
+      "shared_uniform_not_identity_merge"
+    ]
+  }
+}

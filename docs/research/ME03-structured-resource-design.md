@@ -13,13 +13,13 @@
 |项目状态|现有manifest/artifact/task-log/workflow-state职责|范围化查询，workflow-state派生导航，不建平行总账|
 任务定义与资源元数据分别维护各自事实：任务→资源调用关系只在任务定义维护，资源→适用任务反向索引自动生成；资源固有能力/类型在registry，任务特定required/conditional/互斥/顺序在调用边。若已有Markdown调用声明暂保留，实施时迁移为引用或生成导航，不能长期双维护。目录位置、schema及入口由R06冻结。
 ## 2 候选契约
-任务定义字段：id, phase_id, skill_id, entry_anchor, title, applicability, dependencies, resource_calls, outputs, legacy_aliases。任务实例另由现有task-log记录scope/状态/证据，不复制定义。T00前置检查不自动变正式任务。P1 T07历史兼容映射需区分旧T06/T07语义，不静默合并历史状态。
+任务定义字段：id, phase_id, skill_id, entry_anchor, title, applicability, dependencies, resource_calls, outputs, legacy_aliases。任务实例另由现有task-log记录scope/状态/证据，不复制定义。T00前置检查不自动变正式任务。P1的 legacy-P1-T07 历史兼容映射需区分现行 N2D-P1-T06 与历史 legacy-P1-T07 语义，不静默合并历史状态。
 资源字段：id, kind(module/template/style/adapter/protocol), path(仓库相对), anchor(精确), revision或内容摘要（派生，不手填hash）, extent(whole_file/section/explicit_range), requires(资源自身不可分依赖), parameter_contract_ref(适用时)。调用边：resource_id, requirement(required/conditional), condition(可确定谓词或professional_decision), selection_group, order/dependencies, purpose。互斥组选型未决返回NEEDS_DECISION，不默认四/八；不以关键词猜专业条件。条件未知区别false。
-示例（研究示意，非正式schema）：P10-T03调用M02/M09/M03、CHAR-4或CHAR-8（已确认选型）、按需GROUP-3/M06、M07；P9-T04调用EXEC-P9-T04及ENTRY-P9-T04、M01–03完整内容，专业无需改动不等于未加载；P13参考覆盖T01–04可按节提取但共同声线/时间约束保留。
+示例（研究示意，非正式schema）：P10-T03调用 N2D-P10-M02/N2D-P10-M09/N2D-P10-M03、CHAR-4或CHAR-8（已确认选型）、按需GROUP-3、N2D-P10-M06、N2D-P10-M07；P9-T04调用EXEC-P9-T04及ENTRY-P9-T04，并完整读取人物声音、行动表演、节拍衔接三个专业模块，专业无需改动不等于未加载；P13参考覆盖T01–04可按节提取但共同声线/时间约束保留。
 ## 3 单源与索引生命周期
 权威源→严格解析→校验ID/路径/锚点/依赖→确定性派生索引→查询/装配。派生索引包含schema版本、源路径及内容摘要、稳定排序；无时间戳导致无意义diff。新增资源不修改检索算法；索引缺失可从源只读重建内存，过期明确STALE，不返回旧内容当最新。显式build-index才写文件，原子写入；索引是否入库按可移植/审查价值R06决定，避免每次创作提交缓存。Markdown正文改动使相关索引失效；资源索引不包含全部正文，不用向量库/数据库作为必要依赖。
 ## 4 提取与完整性边界
-现有P10锚点位于标题之后（M03、CHAR-8/4、SCENE-MASTER/5、PROP-1/4、GROUP-3、WHITE-EMPTY/BLOCK），静态特效标题无独立锚点；P9 M01–03锚点亦位于标题后。不能简单从锚点截到下一锚点（会吞下下一标题/遗漏无锚点节）；按明确section heading边界或显式范围，保留标题、正文、子标题、代码围栏、条件例外、共享前置。重复/缺失锚点、围栏内伪锚点、越界路径、循环依赖、空模块必须诊断。完整加载仅证明提取，不证明模型阅读理解。资源未结构化时可按文件完整读取，不能假称机械已验证。
+现有P10锚点位于标题之后（N2D-P10-M03、N2D-P10-TPL-CHAR-8/N2D-P10-TPL-CHAR-4、SCENE-MASTER/5、PROP-1/4、GROUP-3、WHITE-EMPTY/BLOCK），静态特效标题无独立锚点；P9人物声音、行动表演、节拍衔接三个专业模块的锚点亦位于标题后。不能简单从锚点截到下一锚点（会吞下下一标题/遗漏无锚点节）；按明确section heading边界或显式范围，保留标题、正文、子标题、代码围栏、条件例外、共享前置。重复/缺失锚点、围栏内伪锚点、越界路径、循环依赖、空模块必须诊断。完整加载仅证明提取，不证明模型阅读理解。资源未结构化时可按文件完整读取，不能假称机械已验证。
 ## 5 风格与项目索引边界
 R05 74卡、11槽、14源+60候选、媒介分支、作者组去重、未知身份、67/70缺席均保留；不再创建第二风格目录。通用资源索引仅登记风格库入口，卡级检索委托style_library；共享底层待ME06。项目索引只从实际正式文本/已确认结构化事实派生，标记原著/改编/推断及版本；不能用人名出现次数推断关系或情节完整。无必要不持久化索引，不新增强制档案。
 ## 6 后续批次
@@ -33,13 +33,13 @@ resolve-task(task_id, scope, confirmed_context) -> 调用计划；get(resource_i
 ### 2 真实边界案例
 |文件/资源|实际边界|装配结论|
 |---|---|---|
-|P10 visual-style-and-character-assets M09|L16–58，含2.1/2.2|保留子节|
-|同文件 M02|L59–77为标题树；L78–112另有年龄服装、提示词结构、模板调用、验收|仅按同级标题截取会漏专业内容；候选显式连续范围L59至文件尾，或登记独立附属节并声明依赖；正式迁移前核正文|
-|P10 scene-prop-vfx-assets M04/M05/M06|L7–28/29–43/44–60，L61–66共同交付|共同尾节需显式装配，不能按最后锚点自动归属|
-|P10 image-prompt-delivery M07|L27–63含四个子节|完整保留|
-|P10 模板库 M03/CHAR-8/CHAR-4|锚点在标题后，模板在text围栏|M03共同纪律+唯一选中完整模板+出稿核对；不加载互斥模板|
+|P10 visual-style-and-character-assets N2D-P10-M09|L16–58，含2.1/2.2|保留子节|
+|同文件 N2D-P10-M02|L59–77为标题树；L78–112另有年龄服装、提示词结构、模板调用、验收|仅按同级标题截取会漏专业内容；候选显式连续范围L59至文件尾，或登记独立附属节并声明依赖；正式迁移前核正文|
+|P10 scene-prop-vfx-assets N2D-P10-M04/N2D-P10-M05/N2D-P10-M06|L7–28/29–43/44–60，L61–66共同交付|共同尾节需显式装配，不能按最后锚点自动归属|
+|P10 image-prompt-delivery N2D-P10-M07|L27–63含四个子节|完整保留|
+|P10 模板库 N2D-P10-M03/N2D-P10-TPL-CHAR-8/N2D-P10-TPL-CHAR-4|锚点在标题后，模板在text围栏|N2D-P10-M03共同纪律+唯一选中完整模板+出稿核对；不加载互斥模板|
 |同模板库静态特效|无独立锚点，位于WHITE-BLOCK后|正式实施补稳定定位，不把特效误归白模；T04按需调用；共同核对独立定位|
-|P9 screenplay-writing ENTRY-P9-T04/M01–03|父级##包含三个###模块；前置文风/场景写作、后续编辑/连续性/验收另有章节|父范围已包含子模块，不重复拼三份；保持两参考必读要求，定向修订仍回查整场|
+|P9 screenplay-writing ENTRY-P9-T04及人物声音、行动表演、节拍衔接三个专业模块|父级##包含三个###模块；前置文风/场景写作、后续编辑/连续性/验收另有章节|父范围已包含子模块，不重复拼三份；保持两参考必读要求，定向修订仍回查整场|
 |P9 editorial-pipeline EXEC-P9-T04|L48–54，另有输入、审稿、复审等章节|执行入口不能替代P9全流程必读|
 ### 3 提取协议
 UTF-8严格解码、保留原始文本及换行（若规范化须明确）；识别围栏开闭（反引号/波浪线、长度、缩进）、ATX标题及合法独立HTML锚点；围栏内标题/锚点不计。仅支持已声明Markdown子集，未知Setext/HTML嵌套等不猜边界，使用whole_file或显式定位。section从所属标题至下一个同级/更高级标题前；anchor-before/after heading必须明确绑定，歧义报错；显式范围优先稳定起止锚点而非易漂移行号，行号仅诊断。whole_file保留全文。跨节资源用有序片段及共同依赖；不默认从锚点截到下一锚点。检查重复/缺失/空/未闭合围栏/路径逃逸/版本不一致；源摘要和行区间可复查。提取完整不等于专业应用。
@@ -50,7 +50,7 @@ UTF-8严格解码、保留原始文本及换行（若规范化须明确）；识
 ### 6 输出及失败语义
 机器输出候选：schema_version, task_id, scope, input_versions, resources[{id,path,revision,digest,spans,requirement,condition_result,content_status}], unresolved, diagnostics, assembly_status。正文可独立文本输出，JSON纯净，日志stderr；只读默认。READY仅结构装配就绪；PARTIAL/NEEDS_DECISION/ERROR/UNVERIFIED不等于专业失败或验收通过。脚本不可用按现有SKILL路径/锚点完整读取，标记manual/unverified，创作不强制CI；确实缺必需专业内容不得假称已应用。无实际参考素材时可完成规划，素材就绪另记。Seedance全能参考可按需使用上一段实际尾帧或其他关键帧，不强制。
 ### 7 验收候选
-真实P10 M09子节/M02跨节/共同尾节、P9父子去重、四八互斥/未决/群像、静态特效不混白模、围栏伪锚点/未闭合、重复锚点、路径逃逸、缺依赖/循环、同ID异版本、过期索引、未知条件、预算不足不截断、纯JSON及手动降级。B03深化模板变量与派生索引更新，R06冻结接口；本批未实现或运行解析器、未修改正式技能，M02范围为候选需正式迁移核正文。
+真实 N2D-P10-M09 子节/N2D-P10-M02 跨节/共同尾节、P9父子去重、四八互斥/未决/群像、静态特效不混白模、围栏伪锚点/未闭合、重复锚点、路径逃逸、缺依赖/循环、同ID异版本、过期索引、未知条件、预算不足不截断、纯JSON及手动降级。B03深化模板变量与派生索引更新，R06冻结接口；本批未实现或运行解析器、未修改正式技能，N2D-P10-M02范围为候选需正式迁移核正文。
 
 ## B03 模板变量、确定性编译及索引更新
 <!-- N2D-ME03-B03 -->
