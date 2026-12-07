@@ -287,6 +287,29 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 1)
         self.assertEqual(json.loads(proc.stdout)["diagnostics"][0]["code"], "MISSING_FIELD")
 
+
+    def test_stale_dependency_inside_p11_source_is_not_discarded(self):
+        board = storyboard_payload()
+        board["uses"] = [ref("p10-assets", "asset-old", "CHAR-001")]
+        source = "<!-- N2D-RECORD: BOARD-001 -->\\n\\n```json\\n" + json.dumps(board) + "\\n```\\n"
+        (self.root / "storyboard.md").write_text(source, encoding="utf-8")
+        _, _, rows, diagnostics = records(self.config, "line-a")
+        result = validate_segment_sources(self.segment, rows, diagnostics)
+        self.assertIn("PROJECT_INDEX_STALE_REFERENCE", {x["code"] for x in result["diagnostics"]})
+        self.assertEqual(result["status"], "ERROR")
+
+    def test_unverified_selector_dependency_remains_partial(self):
+        board = storyboard_payload()
+        selected = ref("p10-assets", "asset-r1", "CHAR-001")
+        selected["selector"] = "portrait-front"
+        board["uses"] = [selected]
+        source = "<!-- N2D-RECORD: BOARD-001 -->\\n\\n```json\\n" + json.dumps(board) + "\\n```\\n"
+        (self.root / "storyboard.md").write_text(source, encoding="utf-8")
+        _, _, rows, diagnostics = records(self.config, "line-a")
+        result = validate_segment_sources(self.segment, rows, diagnostics)
+        self.assertIn("PROJECT_INDEX_SELECTOR_COVERAGE_UNVERIFIED", {x["code"] for x in result["diagnostics"]})
+        self.assertEqual(result["status"], "PARTIAL")
+
     def test_project_query_does_not_leak_other_workline_records(self):
         other = [row for row in self.rows if row["scope"]["workline"] == "line-b"]
         self.assertEqual(other, [])
