@@ -2,7 +2,7 @@
 <!-- N2D-HANDOFF-I02 -->
 
 ## 最新实施状态（2026-12-07）
-PR #75 已于 2026-12-07 合并，合并提交 `e8ed970ae7b1f8639106965d7bd8fc4dc3915dbd`，`main` HEAD 已核实与该提交一致。I02 A–E3 实施及验收结束；旧文中“PR75仍开放/draft”“等待合并”的表述均为历史记录，不再作为当前状态。下一阶段 I03 已建立 Issue #80，独立分支 `implementation/i03-p11-storyboard`，PR #81 当前为 draft，实施及专业验收继续在该分支完成。当前执行入口为 [I03实施交接](I03-implementation-handoff.md)、[PR #81](https://github.com/dehuadong/novel-to-drama/pull/81) 与 [Issue #80](https://github.com/dehuadong/novel-to-drama/issues/80)。
+PR #75 已于 2026-12-07 合并，合并提交 `e8ed970ae7b1f8639106965d7bd8fc4dc3915dbd`，`main` HEAD 已核实与该提交一致。I02 A–E3 实施及验收结束；旧文中“PR75仍开放/draft”“等待合并”的表述均为历史记录，不再作为当前状态。下一阶段 I03 已建立 Issue #80，独立分支 `implementation/i03-p11-storyboard`，PR #81 已标记 ready for review，实施及专业验收继续在该分支完成。当前执行入口为 [I03实施交接](I03-implementation-handoff.md)、[PR #81](https://github.com/dehuadong/novel-to-drama/pull/81) 与 [Issue #80](https://github.com/dehuadong/novel-to-drama/issues/80)。
 
 ## I02历史验收状态（2026-12-07更新）
 PR #75 merged；工程与专业文本验收完成。合并提交：`e8ed970ae7b1f8639106965d7bd8fc4dc3915dbd`。I02已结束，不在I03分支重做A–E3。
