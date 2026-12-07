@@ -18,6 +18,19 @@ def compile_preview(payload):
     panels = payload.get("panels")
     if not isinstance(panels, list) or not panels:
         raise ConfigError("MISSING_PANELS", "at least one P11 panel is required")
+    mapping_status, diagnostics = "UNVERIFIED", [{"code": "PANEL_SOURCE_MAPPING_UNVERIFIED"}]
+    source = payload.get("storyboard")
+    if source is not None:
+        from n2d_storyboard import validate
+        checked = validate(source)
+        if checked["status"] != "OK":
+            raise ConfigError("INVALID_SOURCE_STORYBOARD", ", ".join(item["code"] for item in checked["diagnostics"]))
+        if source.get("scope") != scope:
+            raise ConfigError("REFERENCE_SCOPE_MISMATCH", "storyboard.scope")
+        source_panels = {row["id"]: row for row in source.get("panels", [])}
+        mapping_status, diagnostics = "VERIFIED", []
+    else:
+        source_panels = {}
     seen, lines, refs = set(), ["故事板文字预演提示词（不生成图片；面板边界不代表切镜）"], []
     for panel in panels:
         if not isinstance(panel, dict) or not isinstance(panel.get("id"), str) or not panel["id"].strip():
@@ -36,6 +49,10 @@ def compile_preview(payload):
                 raise ConfigError("INVALID_PANEL_SOURCE", panel_id)
         if panel.get("creates_cut") is True:
             raise ConfigError("PANEL_BOUNDARY_IS_NOT_CUT", panel_id)
+        if source is not None:
+            registered = source_panels.get(panel_id)
+            if registered is None or registered.get("source_refs") != sources:
+                raise ConfigError("PANEL_SOURCE_MAPPING_MISMATCH", panel_id)
         prompt = panel.get("previs_prompt", panel.get("prompt"))
         if prompt is None:
             fields = ("composition", "subject_action", "space", "lighting", "must_preserve", "must_not_add")
