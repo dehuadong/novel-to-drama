@@ -121,4 +121,4 @@ I05交付分为：①四份资源完整来源/方法/调用关系研究；②P10
 
 
 ## I06-04最终回归审查（独立PR待验收）
-详见 [I06-04-final-integration-acceptance-audit.md](I06-04-final-integration-acceptance-audit.md)。本轮核对29任务、90资源、33个资源文件路径、88个唯一锚点；发现并修复旧legacy CLI测试直接读取真实`projects/san-sui-ping-yao`的CI隔离违规，改为临时合成manifest并增加防回归策略测试。另修复README中P14 package已实现/未实现的自相矛盾，明确P10 image媒体编译及P11 preview媒体编译在当前提示词交付范围内为NOT_APPLICABLE，保留P10 template/style-library与P11 storyboard/task/resource入口；并将P0 CLI init纳入P10–P14真实CLI合成链。此批最新CI及用户验收未完成前，不宣称I06最终通过。
+详见 [I06-04-final-integration-acceptance-audit.md](I06-04-final-integration-acceptance-audit.md)。本轮核对29任务、90资源、33个资源文件路径、88个唯一锚点；发现并修复旧legacy CLI测试直接读取真实`projects/san-sui-ping-yao`的CI隔离违规，改为临时合成manifest并增加防回归策略测试。另修复README中P14 package已实现/未实现的自相矛盾，明确P10 image媒体编译及P11 preview媒体编译在当前提示词交付范围内为NOT_APPLICABLE，保留P10 template/style-library与P11 storyboard/task/resource入口；并将P0 CLI init纳入P10–P14真实CLI合成链。GitHub Actions #7237已通过：281项测试、技能结构53 checks/0 errors、风格索引74 cards/814 slots只读验证通过。此批PR及用户验收仍未完成，不宣称I06最终通过。
