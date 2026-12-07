@@ -41,7 +41,7 @@
 | 阶段/锚点 | 唯一职责与事实源 | 下游可引用内容 | 不得重复维护 |
 |---|---|---|---|
 | P10：N2D-P10-M07 | `visual-asset-prompt-design/references/image-prompt-delivery.md`：资产身份、版本、逻辑素材槽、图格/表示、素材计划与实际挂载状态 | P11/P12/P14按资产ID、版本、表示和引用职责消费 | 不在P11/P12/P14另建资产库或重复素材状态表 |
-| P11：N2D-P11-M07—N2D-P11-M09 | `storyboard-development/references/storyboard-and-state-templates.md`：M07分镜与世界状态、M08面板与生产故事板、M09内容审查与局部返工（同文件三个独立锚点） | P12生成段引用镜头/相位及入口/出口状态；P14核对连续性 | P12/P14不另建世界状态事实源 |
+| P11：N2D-P11-M07—N2D-P11-M09 | `storyboard-development/references/storyboard-and-state-templates.md`：N2D-P11-M07分镜与世界状态、N2D-P11-M08面板与生产故事板、N2D-P11-M09内容审查与局部返工（同文件三个独立锚点） | P12生成段引用镜头/相位及入口/出口状态；P14核对连续性 | P12/P14不另建世界状态事实源 |
 | P12：N2D-P12-M02、N2D-P12-M03、N2D-P12-M05、N2D-P12-M06、N2D-P12-M07 | 生成段规划、参考素材接线、唯一七段式视频正文、跨段剪辑状态及段内声画同步 | P13消费已验收视频段与必要声音接口；P14消费完整段提示词及映射 | 不在模型适配文件复制模板；P13不重写P12原对白/生成内声画事实 |
 | P12：N2D-P12-M08 | `shot-prompt-design/references/prompt-quality-review.md`：唯一质量分级、审查、诊改与复验规则 | P14终审复用同一规则 | P14不得复制第二套Q0/Q1/Q2控制器 |
 | P13：N2D-P13-M01—N2D-P13-M04 | `audio-editing-design/references/voice-sound-music-editing.md`：声音基准、逐句后期配音、环境/动作声与音乐、跨段剪辑/声桥 | P14核对声音与剪辑交付 | 不重复维护剧本原对白、P12段内声音事实或P11镜头状态 |

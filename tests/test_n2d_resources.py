@@ -171,7 +171,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("不部分覆盖", delivery)
         review = resource("n2d-p14-m04")["content"]
         self.assertIn("视频提示词审查", review)
-        self.assertIn("声音与剪辑审查", review)
+        self.assertIn("跨阶段声音与剪辑终审", review)
 
     def test_workflow_navigation_lists_complete_task_ranges(self):
         root = Path(__file__).resolve().parents[1]

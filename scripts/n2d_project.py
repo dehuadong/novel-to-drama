@@ -57,7 +57,7 @@ def records(config, workline):
             raise ConfigError("INVALID_SHARED_SCOPE", str(artifact.get("artifact_id")))
         if artifact.get("workline") != workline and workline not in shared:
             continue
-        if artifact.get("kind") not in ("asset_inventory", "asset_supplement", "storyboard", "generation_segments", "reference_plan"):
+        if artifact.get("kind") not in ("asset_inventory", "asset_supplement", "storyboard", "generation_segments", "reference_plan", "audio_editing_plan"):
             continue
         path = inside(root, artifact["path"])
         raw = path.read_bytes()
@@ -84,8 +84,20 @@ def records(config, workline):
             diagnostics.append({"code": "UNINDEXED_SOURCE", "path": artifact["path"]})
         for match in matches:
             payload = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
-            if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in ("asset", "variant", "image_target", "storyboard", "generation_segment", "reference_plan"):
+            if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in ("asset", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link"):
                 raise ConfigError("INVALID_RECORD", match[1])
+            # Validate only the minimum identity/source fields established by ME05-D1.
+            # Optional creative details remain open and are not inferred here.
+            required = {
+                "voice_profile": {"character_ref": str},
+                "utterance": {"script_locator": dict, "speaker_ref": str, "original_text": str},
+                "sound_event": {"source_ref": str, "interval": dict},
+                "edit_link": {"from_span": str, "to_span": str},
+            }.get(payload["kind"], {})
+            for field, expected_type in required.items():
+                value = payload.get(field)
+                if not isinstance(value, expected_type) or (expected_type is str and not value.strip()):
+                    raise ConfigError("INVALID_RECORD", f"{match[1]}: missing or invalid {field}")
             key = (artifact["workline"], payload["id"])
             if key in seen:
                 raise ConfigError("DUPLICATE_RECORD", str(key))
@@ -114,7 +126,7 @@ def records(config, workline):
 
 def query(config, workline, kind, key=None, at=None):
     data, root, rows, diagnostics = records(config, workline)
-    if kind not in ("asset", "alias", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "required_assets"):
+    if kind not in ("asset", "alias", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link", "required_assets"):
         raise ConfigError("INVALID_QUERY_KIND", kind)
     if kind == "alias":
         if not key:
