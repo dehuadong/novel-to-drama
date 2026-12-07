@@ -169,7 +169,7 @@ def compile_package(payload):
              f"编译器版本：{compiler_version}", "", "【版本基线】"]
     for ref in payload.get("baseline_refs", []):
         lines.append(f"- {ref['artifact_id']}@{ref['revision']}#{ref.get('record_id', '')}")
-    lines.append("\\n【交付覆盖】")
+    lines.append("\n【交付覆盖】")
     for target in expected:
         ref = coverage_by_target[target]
         lines.append(f"- {target}｜批次：{batch_for[target]}｜来源：{ref['artifact_id']}@{ref['revision']}#{ref.get('record_id', '')}")
