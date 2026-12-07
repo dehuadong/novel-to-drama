@@ -416,6 +416,11 @@ def main(argv=None):
                 result = compile_prompt(args.compile_kind, data)
             envelope["result"] = result
             envelope["diagnostics"] = validation["diagnostics"]
+            for item in result.get("node_diagnostics", []):
+                if item not in envelope["diagnostics"]:
+                    envelope["diagnostics"].append(item)
+            if result.get("node_diagnostics") and validation["status"] == "OK":
+                validation["status"] = "PARTIAL"
             if validation["status"] == "PARTIAL":
                 envelope["status"], code = "PARTIAL", 2
             envelope["scope"] = data.get("scope", {})
