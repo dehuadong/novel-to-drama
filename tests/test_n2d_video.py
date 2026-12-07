@@ -152,6 +152,19 @@ class SegmentValidationTests(unittest.TestCase):
         result = validate_segment(data)
         self.assertIn("INVALID_REFERENCE_ROLE_FIELDS", {d["code"] for d in result["diagnostics"]})
 
+    def test_cross_project_reference_is_rejected(self):
+        data = payload()
+        data["segment"]["reference_plan"][0]["ref"]["scope"]["project"] = "another-project"
+        result = validate_segment(data)
+        self.assertIn("REFERENCE_PROJECT_MISMATCH", {d["code"] for d in result["diagnostics"]})
+
+    def test_declared_prompt_tokens_must_match_segment_bindings(self):
+        data = payload()
+        data["declared_tokens"] = ["@图10"]
+        with self.assertRaises(Exception) as caught:
+            compile_video(data)
+        self.assertEqual(caught.exception.code, "REFERENCE_BINDING_TOKEN_MISMATCH")
+
 
 class VideoCompilationTests(unittest.TestCase):
     def test_exact_seven_sections_and_order(self):
