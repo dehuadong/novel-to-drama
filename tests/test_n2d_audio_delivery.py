@@ -37,7 +37,7 @@ def audio_input():
                 "articulation": "自然", "breath": "平稳", "pace": "依语义调整",
             }),
             envelope("U-1", "utterance", {
-                "script_locator": {"artifact_id": "script", "revision": "script-v1", "selector": "scene-1/line-1"},
+                "script_locator": {"scope": {"project": "demo", "workline": "A"}, "artifact_id": "script", "revision": "script-v1", "selector": "scene-1/line-1"},
                 "speaker_ref": "CHAR-A", "original_text": "请坐。", "addressee": "乙",
                 "delivery": "克制、自然", "voice_ref": "VP-1", "mode": "independent_post",
                 "source_spans": [{"selector": "scene-1/line-1"}],
@@ -75,8 +75,8 @@ def package_input():
             {"target_id": "segment-02", "artifact_ref": ref},
         ],
         "execution_drafts": [
-            {"target_id": "segment-01", "source_refs": [ref], "prompt": "第一段独立执行提示词。"},
-            {"target_id": "segment-02", "source_refs": [ref], "prompt": "第二段独立执行提示词。"},
+            {"target_id": "segment-01", "batch_id": "batch-01", "source_refs": [ref], "prompt": "第一段独立执行提示词。"},
+            {"target_id": "segment-02", "batch_id": "batch-02", "source_refs": [ref], "prompt": "第二段独立执行提示词。"},
         ],
     }
 
@@ -204,5 +204,59 @@ class UnifiedCompileTests(unittest.TestCase):
             self.assertIn("请坐。", text_run.stdout)
 
 
-if __name__ == "__main__":
+
+class ProjectAudioRecordTests(unittest.TestCase):
+    def test_project_query_indexes_p13_records_and_affected_follows_source_ref(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "项目配置.json"
+            (root / "script.md").write_text("甲说：请坐。", encoding="utf-8")
+            p12_path = root / "p12.md"
+            p12_payload = {"id": "P12-SE-1", "kind": "sound_event", "event_type": "cup_contact"}
+            p12_path.write_text("<!-- N2D-RECORD: P12-SE-1 -->\\n\\n\\x60\\x60\\x60json\\n" +
+                                json.dumps(p12_payload, ensure_ascii=False) + "\\n\\x60\\x60\\x60\\n", encoding="utf-8")
+            digest = hashlib.sha256(p12_path.read_bytes()).hexdigest()
+            p13_records = [
+                {"id": "VP-1", "kind": "voice_profile", "character_ref": "CHAR-A", "timbre": "温和"},
+                {"id": "U-1", "kind": "utterance", "script_locator": {
+                    "scope": {"project": "demo", "workline": "A"}, "artifact_id": "script",
+                    "revision": "script-v1", "selector": "scene-1/line-1"},
+                 "speaker_ref": "CHAR-A", "original_text": "请坐。", "source_spans": [{"selector": "scene-1/line-1"}]},
+                {"id": "SE-1", "kind": "sound_event", "mode": "independent_post", "uses": [{
+                    "scope": {"project": "demo", "workline": "A"}, "artifact_id": "p12", "revision": "1",
+                    "sha256": digest, "record_id": "P12-SE-1"}]},
+                {"id": "EL-1", "kind": "edit_link", "from_span": "U-1", "to_span": "SE-1"},
+            ]
+            blocks = []
+            for record in p13_records:
+                blocks.append("<!-- N2D-RECORD: " + record["id"] + " -->\\n\\n\\x60\\x60\\x60json\\n" +
+                              json.dumps(record, ensure_ascii=False) + "\\n\\x60\\x60\\x60\\n")
+            (root / "audio.md").write_text("\\n".join(blocks), encoding="utf-8")
+            (root / "state.json").write_text(json.dumps({
+                "project_id": "demo", "part": "production", "artifacts": [
+                    {"artifact_id": "p12", "path": "p12.md", "revision": "1", "kind": "generation_segments", "workline": "A"},
+                    {"artifact_id": "p13", "path": "audio.md", "revision": "1", "kind": "audio_editing_plan", "workline": "A"},
+                ]}), encoding="utf-8")
+            config.write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "title": "Demo", "root": ".",
+                "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "script-v1"}},
+            }), encoding="utf-8")
+            cli = SCRIPTS / "n2d.py"
+            query = subprocess.run([sys.executable, str(cli), "project", "query", "--config", str(config),
+                                    "--workline", "A", "--kind", "utterance"],
+                                   capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(query.returncode, 0, query.stdout + query.stderr)
+            self.assertEqual([r["id"] for r in json.loads(query.stdout)["result"]["records"]], ["U-1"])
+            change = root / "change.json"
+            change.write_text(json.dumps({"artifact_id": "p12", "revision": "0", "sha256": "0" * 64,
+                                           "record_id": "P12-SE-1", "scope": {"project": "demo", "workline": "A"}}),
+                              encoding="utf-8")
+            affected = subprocess.run([sys.executable, str(cli), "project", "affected", "--config", str(config),
+                                       "--workline", "A", "--input", str(change)],
+                                      capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(affected.returncode, 2, affected.stdout + affected.stderr)
+            ids = {r["id"] for r in json.loads(affected.stdout)["result"]["records"]}
+            self.assertEqual(ids, {"P12-SE-1", "SE-1"})
+\n\nif __name__ == "__main__":
     unittest.main()
