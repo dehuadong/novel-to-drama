@@ -1,6 +1,10 @@
 """Unified N2D entry point. No automatic workflow advancement."""
 import argparse
 import json
+import os
+import sys
+import tempfile
+import hashlib
 from pathlib import Path
 from n2d_core import ConfigError, initialize, load_config, read_json, select_part
 from n2d_resources import resource, task
@@ -48,6 +52,14 @@ def main(argv=None):
     project.add_argument("--id")
     project.add_argument("--at")
     project.add_argument("--input")
+    compile_command = sub.add_parser("compile")
+    compile_sub = compile_command.add_subparsers(dest="compile_kind", required=True)
+    video = compile_sub.add_parser("video")
+    video.add_argument("--input", required=True)
+    video.add_argument("--output")
+    video.add_argument("--format", choices=["json", "text"], default="json")
+    video_check = sub.add_parser("video-check")
+    video_check.add_argument("--input", required=True)
     storyboard = sub.add_parser("storyboard")
     storyboard.add_argument("action", choices=["validate", "apply-events"])
     storyboard.add_argument("--input", required=True)
@@ -66,9 +78,52 @@ def main(argv=None):
                 "scope": {}, "input_versions": {}, "status": "OK",
                 "result": None, "diagnostics": [], "coverage": {}}
     code = 0
+    output_text = None
     try:
         args = parser.parse_args(argv)
         envelope["operation"] = args.operation
+        def load_input(path):
+            if path != "-":
+                return read_json(path)
+            def unique(pairs):
+                value = {}
+                for key, item in pairs:
+                    if key in value:
+                        raise ValueError("DUPLICATE_JSON_KEY:" + key)
+                    value[key] = item
+                return value
+            def reject_constant(value):
+                raise ValueError("INVALID_JSON_CONSTANT:" + value)
+            data = json.loads(sys.stdin.read(), object_pairs_hook=unique, parse_constant=reject_constant)
+            if not isinstance(data, dict):
+                raise ConfigError("INVALID_JSON", "Expected a JSON object")
+            return data
+        def atomic_write(target, content, input_path, input_digest):
+            target = Path(target)
+            if target.is_symlink():
+                raise ConfigError("SYMLINK_OUTPUT", str(target))
+            target = target.absolute()
+            if input_path and input_path != "-" and Path(input_path).resolve() == target.resolve():
+                raise ConfigError("OUTPUT_OVERWRITES_INPUT", str(target))
+            if not target.parent.is_dir():
+                raise ConfigError("OUTPUT_PARENT_NOT_FOUND", str(target.parent))
+            if input_path and input_path != "-" and hashlib.sha256(Path(input_path).read_bytes()).hexdigest() != input_digest:
+                raise ConfigError("SOURCE_CHANGED_DURING_COMPILE", str(input_path))
+            temp = None
+            try:
+                with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent,
+                                                 delete=False) as stream:
+                    temp = Path(stream.name)
+                    stream.write(content)
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                if input_path and input_path != "-" and hashlib.sha256(Path(input_path).read_bytes()).hexdigest() != input_digest:
+                    raise ConfigError("SOURCE_CHANGED_DURING_COMPILE", str(input_path))
+                os.replace(temp, target)
+                temp = None
+            finally:
+                if temp is not None:
+                    temp.unlink(missing_ok=True)
         if args.operation == "init":
             data = read_json(args.input)
             root = Path(args.root).resolve()
@@ -86,6 +141,50 @@ def main(argv=None):
             envelope["result"] = {"root": str(root), "part": select_part(data, args.part)}
             envelope["input_versions"] = {"config_schema": data["schema_version"]}
             envelope["coverage"] = {"enabled_parts": len(data["parts"])}
+        elif args.operation == "compile":
+            if args.compile_kind != "video":
+                raise ConfigError("UNSUPPORTED_COMPILE_KIND", args.compile_kind)
+            from n2d_video import compile_video
+            raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
+            input_digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+            def unique_compile(pairs):
+                value = {}
+                for key, item in pairs:
+                    if key in value:
+                        raise ValueError("DUPLICATE_JSON_KEY:" + key)
+                    value[key] = item
+                return value
+            def reject_compile_constant(value):
+                raise ValueError("INVALID_JSON_CONSTANT:" + value)
+            data = json.loads(raw, object_pairs_hook=unique_compile, parse_constant=reject_compile_constant)
+            if not isinstance(data, dict):
+                raise ConfigError("INVALID_JSON", "Expected an object")
+            result = compile_video(data)
+            envelope["result"] = result
+            envelope["scope"] = data.get("scope", {})
+            envelope["input_versions"] = data.get("source_versions", {})
+            envelope["coverage"] = {"sections": len(result["section_order"]),
+                                    "references": len(result["used_tokens"])}
+            envelope["status"] = "OK"
+            if args.format == "text":
+                output_text = result["prompt"]
+            if args.output:
+                rendered = result["prompt"] if args.format == "text" else json.dumps(envelope, ensure_ascii=False, indent=2) + "\n"
+                atomic_write(args.output, rendered, args.input, input_digest)
+                envelope["result"]["output_path"] = str(Path(args.output).absolute())
+        elif args.operation == "video-check":
+            from n2d_video import validate_video
+            data = load_input(args.input)
+            result = validate_video(data)
+            envelope["result"] = result.get("result", {})
+            envelope["scope"] = data.get("scope", {})
+            envelope["diagnostics"] = result["diagnostics"]
+            envelope["coverage"] = result["coverage"]
+            envelope["status"] = result["status"]
+            if result["status"] == "ERROR":
+                code = 1
+            elif result["status"] == "PARTIAL":
+                code = 2
         elif args.operation == "project":
             from n2d_project import query, context, affected
             if args.action == "query":
@@ -230,7 +329,7 @@ def main(argv=None):
         envelope["status"] = "NEEDS_DECISION" if diagnostic == "NEEDS_DECISION" else "ERROR"
         envelope["diagnostics"].append({"code": diagnostic, "message": str(exc)})
         code = 2 if diagnostic == "NEEDS_DECISION" else 1
-    print(json.dumps(envelope, ensure_ascii=False))
+    print(output_text if output_text is not None else json.dumps(envelope, ensure_ascii=False))
     return code
 
 
