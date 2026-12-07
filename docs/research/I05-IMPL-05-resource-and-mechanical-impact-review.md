@@ -51,6 +51,7 @@
 | 模块 | 注册资源ID | 实际路径 | 锚点核对 |
 |---|---|---|---|
 | P11-M07 | `n2d-p11-m07` | `storyboard-development/references/storyboard-and-state-templates.md` | 唯一存在 |
+| P11-M08 | `n2d-p11-m08` | 同上 | 唯一存在 |
 | P11-M09 | `n2d-p11-m09` | 同上 | 唯一存在 |
 | P13-M01—M04 | `n2d-p13-m01`—`n2d-p13-m04` | `audio-editing-design/references/voice-sound-music-editing.md` | 四个锚点均唯一存在 |
 | P14-M01—M05 | `n2d-p14-m01`—`n2d-p14-m05` | `ai-production-prompt-development/references/prompt-assembly-and-review.md` | 五个锚点均唯一存在 |
@@ -156,7 +157,7 @@ P12的N2D-P12-M05（唯一七段式）、N2D-P12-M06（段缝连续性）、N2D-
 
 | 核查项 | 结果 | 处置 |
 |---|---|---|
-| P11-M07/M09注册与锚点 | 通过 | 不改 |
+| P11-M07—M09注册与锚点 | 通过 | 不改 |
 | P13-M01—M04注册与锚点 | 通过 | 不改 |
 | P14-M01—M05注册与锚点 | 通过 | 不改 |
 | P11任务路由 | 通过 | 不改 |
