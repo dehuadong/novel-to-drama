@@ -290,6 +290,10 @@ class VideoPromptContractTests(unittest.TestCase):
             compile_run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "video", "--input", str(source)], capture_output=True, text=True)
             self.assertEqual(compile_run.returncode, 0, compile_run.stdout + compile_run.stderr)
             self.assertEqual(len(json.loads(compile_run.stdout)["result"]["segments"]), 1)
+            text_run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "video",
+                "--input", str(source), "--format", "text"], capture_output=True, text=True)
+            self.assertEqual(text_run.returncode, 0, text_run.stderr)
+            self.assertTrue(text_run.stdout.startswith("【画幅风格】"))
             output = Path(directory) / "compiled.md"
             write_run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "video",
                 "--input", str(source), "--output", str(output)], capture_output=True, text=True)
