@@ -7,7 +7,7 @@ I04已按Issue驱动启动，当前在独立实施分支；尚未建立PR、尚�
 - 分支：`implementation/i04-p12-video-prompts`
 - I03合并基线：`80b6197922f1fc46e3d4897c53bef184d27b64ea`
 - 当前已核实main HEAD：`4bf2bfdbc55a4299138f1e56a9f44fb0335e4bfa`（仅含纠正误落main的三份草稿文件的删除提交；I03合并提交仍为其功能基线）。
-- 当前已核实I04分支HEAD：`fa73652a9e23cd0dfe3cc704af6b17a276d3095f`；后续以实时分支HEAD为准。
+- 当前已核实I04分支HEAD：`ae08334214ac8a9ab63271103e8278ef82c5bb2f`；后续以实时分支HEAD为准。
 - `projects/`未修改；没有生成真实图像、视频或音频。
 - 纠偏记录：首批三份新增文件创建时曾遗漏branch参数，短暂落到main；已立即将内容补入I04分支，并从main删除这些未审查草稿。Issue #82有完整说明。后续所有文件写入均显式指定I04分支。
 
@@ -66,7 +66,7 @@ I04已按Issue驱动启动，当前在独立实施分支；尚未建立PR、尚�
 - 非默认模型模式需明确选择、文字编译不生成媒体、官方证据记录字段；
 - 五任务及条件资源、八模块与七段式模板资源提取；
 - CLI真实子进程、JSON错误不假PASS。
-最新已完成Actions run `47732407197`（提交`09f8edaf`）通过：169 tests OK；技能结构检查53 checks/0 errors；P10风格库74 cards/814 slots OK。该run早于最近handoff-only提交`fa73652`，需以新HEAD对应Actions复核。历史失败均已按实际日志逐项修复，不得将旧失败或排队run当作当前通过。
+最近已完成Actions run `47733063868`（提交`25556c6f`）通过：181 tests OK；技能结构检查53 checks/0 errors；P10风格库74 cards/814 slots OK。P12专项测试为35项。最新增加五类P11预演用途路由及对应测试后，head `ae083342` 的Actions正在运行；最终以该head对应run为准。历史失败均已按实际日志逐项修复，不得将旧失败或排队run当作当前通过。
 
 ## 尚待完成
 1. 复核handoff-only提交`fa73652`对应的最新Actions；确认P12任务资源路由、模块锚点完整提取、技能检查及风格库回归。
