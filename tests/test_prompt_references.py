@@ -61,3 +61,22 @@ class PromptReferences(unittest.TestCase):
                 self.assertEqual(result["result"]["prompt"], compile_template(template, values)["prompt"])
                 self.assertEqual(result["result"]["media_readiness"], "NOT_APPLICABLE")
                 self.assertEqual(result["result"]["semantic_status"], "NEEDS_REVIEW")
+
+    def test_unified_image_planned_reference_contract(self):
+        from n2d_compile import compile_prompt
+        from n2d_templates import compile_template
+        from n2d_core import ConfigError
+        slots = compile_template("CHAR-4")["slots"]
+        values = {slot["name"]: "已确认描述" for slot in slots if slot["required"]}
+        first = next(iter(values))
+        values[first] = "参考[REF:character]"
+        data = {"schema_version": 1, "template_id": "CHAR-4", "values": values,
+                "references": [{"asset": "character", "role": "identity", "status": "planned"}]}
+        self.assertIn("[REF:character]", compile_prompt("image", data)["prompt"])
+        data["references"][0]["slot"] = "@image1"
+        with self.assertRaises(ConfigError) as error:
+            compile_prompt("image", data)
+        self.assertEqual(error.exception.code, "IMAGE_REFERENCE_INVALID")
+        data["references"] = []
+        with self.assertRaises(ConfigError):
+            compile_prompt("image", data)
