@@ -254,6 +254,7 @@ class PackageCoverageTests(unittest.TestCase):
             root.mkdir()
             source_text = '<!-- N2D-RECORD: A1 -->\\n```json\\n{"id":"A1","kind":"asset","uses":[]}\\n```\\n'
             (root / "assets.md").write_text(source_text, encoding="utf-8")
+            (root / "script.md").write_text("剧本输入", encoding="utf-8")
             (root / "state.json").write_text(json.dumps({
                 "schema_version": 1, "project_id": "demo", "part": "production",
                 "current_phase": "P10", "status": "pending", "open_questions": [],
@@ -263,7 +264,8 @@ class PackageCoverageTests(unittest.TestCase):
             config = base / "config.json"
             config.write_text(json.dumps({
                 "schema_version": 1, "project_id": "demo", "title": "Demo", "root": "project",
-                "parts": {"production": {"state_path": "state.json"}}
+                "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "script-v1"}}
             }), encoding="utf-8")
             data = package_input()
             data["source_catalog"] = []
