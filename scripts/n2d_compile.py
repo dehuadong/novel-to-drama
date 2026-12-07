@@ -4,6 +4,33 @@ from n2d_video import compile_video
 
 
 def compile_prompt(kind, payload):
+    result = _compile_prompt(kind, payload)
+    if kind == "image":
+        result["resource_versions"] = [{"kind": "template", "id": result["template_id"], "sha256": result["sha256"]}]
+    if isinstance(payload, dict) and "style_ref" in payload:
+        import hashlib
+        import json
+        import importlib.util
+        from pathlib import Path
+        ref = payload["style_ref"]
+        if not isinstance(ref, dict) or not isinstance(ref.get("id"), str) or not isinstance(ref.get("version"), str):
+            raise ConfigError("INVALID_STYLE_REF", str(ref))
+        path = Path(__file__).resolve().parents[1] / ".agents/skills/visual-asset-prompt-design/scripts/style_library.py"
+        spec = importlib.util.spec_from_file_location("n2d_style_library", path)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        try:
+            card = module.query(module.LIB, "get", key=ref["id"])["card"]
+        except (ValueError, OSError, KeyError, TypeError) as exc:
+            raise ConfigError("INVALID_STYLE_REF", str(exc)) from exc
+        digest = hashlib.sha256(json.dumps(card, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+        if ref["version"] != card["version"] or ("sha256" in ref and ref["sha256"] != digest):
+            raise ConfigError("STALE_STYLE_VERSION", ref["id"])
+        result.setdefault("resource_versions", []).append({"kind": "style", "id": ref["id"], "version": card["version"], "sha256": digest})
+    return result
+
+
+def _compile_prompt(kind, payload):
     if kind == "preview":
         from n2d_preview import compile_preview
         return compile_preview(payload)
@@ -14,6 +41,9 @@ def compile_prompt(kind, payload):
         if not isinstance(payload.get("template_id"), str) or not isinstance(payload.get("values"), dict):
             raise ConfigError("INVALID_TEMPLATE_VALUES", "template_id and values required")
         result = compile_template(payload["template_id"], payload["values"])
+        expected = payload.get("template_sha256")
+        if expected is not None and expected != result["sha256"]:
+            raise ConfigError("STALE_TEMPLATE_VERSION", payload["template_id"])
         from n2d_validation import check_prompt_references
         references = payload.get("references", [])
         checks = check_prompt_references(result["prompt"], references)
