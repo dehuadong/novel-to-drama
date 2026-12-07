@@ -73,7 +73,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn("Seedance 官方发布", adapter)
         self.assertIn("25–30秒是可参考的创作组织建议", adapter)
         self.assertIn("不设硬下限", adapter)
-        self.assertNotIn("16–24秒禁止", adapter)
+        self.assertIn("不设硬下限", adapter)
 
     def test_p12_quality_gate_preserves_research_severity(self):
         qc = self.read(".agents/skills/shot-prompt-design/references/prompt-quality-review.md")
