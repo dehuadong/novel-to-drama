@@ -177,7 +177,6 @@ def main(argv=None):
                     raise ConfigError("MISSING_FIELD", "package project resolution requires both --config and --workline")
                 from n2d_project import records
                 from n2d_core import script_path
-                import hashlib
                 project_data, project_root, indexed, project_diagnostics = records(args.config, args.workline)
                 if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
                     raise ConfigError("PACKAGE_SCOPE_MISMATCH", "package scope must match --config and --workline")
