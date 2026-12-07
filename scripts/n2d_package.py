@@ -14,6 +14,22 @@ def _diagnostic(code, location, detail="", severity="error"):
     return {"code": code, "location": location, "detail": detail, "severity": severity}
 
 
+def _selector_exists(payload, selector):
+    """Resolve a conservative JSON-pointer selector within a record payload."""
+    if not isinstance(selector, str) or not selector.startswith("/") or selector == "/":
+        return False
+    current = payload
+    for raw in selector[1:].split("/"):
+        token = raw.replace("~1", "/").replace("~0", "~")
+        if isinstance(current, dict) and token in current:
+            current = current[token]
+        elif isinstance(current, list) and token.isdigit() and int(token) < len(current):
+            current = current[int(token)]
+        else:
+            return False
+    return True
+
+
 def validate_package(data):
     diagnostics = []
     if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data.get("schema_version") != 1:
@@ -45,13 +61,12 @@ def validate_package(data):
         diagnostics.append(_diagnostic("SOURCE_CATALOG_UNAVAILABLE", "source_catalog",
                                        "Provide exact records from the shared project query index"))
         catalog = []
-    catalog_keys = set()
+    catalog_entries = []
     for i, source in enumerate(catalog):
         if not isinstance(source, dict) or not isinstance(source.get("scope"), dict):
             diagnostics.append(_diagnostic("INVALID_SOURCE_CATALOG_ENTRY", f"source_catalog[{i}]"))
             continue
-        catalog_keys.add((source["scope"].get("project"), source["scope"].get("workline"),
-                          source.get("artifact_id"), source.get("revision"), source.get("record_id")))
+        catalog_entries.append(source)
     batches = data.get("ordered_batches")
     if not isinstance(batches, list) or not batches:
         diagnostics.append(_diagnostic("MISSING_BATCHES", "ordered_batches"))
@@ -95,17 +110,30 @@ def validate_package(data):
             if ref["scope"].get("project") != scope.get("project"):
                 diagnostics.append(_diagnostic("CROSS_PROJECT_REFERENCE", rloc))
             ref_workline = ref["scope"].get("workline")
-            if ref_workline and ref_workline != scope.get("workline") and item.get("shared") is not True:
-                diagnostics.append(_diagnostic("CROSS_WORKLINE_REFERENCE", rloc, str(ref_workline)))
             identity = (ref["scope"].get("project"), ref_workline, ref["artifact_id"],
                         ref.get("record_id"), ref.get("selector"))
-            resolved = any(
-                key[:4] == (ref["scope"].get("project"), ref_workline, ref["artifact_id"], ref["revision"])
-                and (ref.get("record_id") is None or key[4] == ref.get("record_id"))
-                for key in catalog_keys)
-            if not resolved:
+            matches = [source for source in catalog_entries
+                       if source["scope"].get("project") == ref["scope"].get("project")
+                       and source["scope"].get("workline") == ref_workline
+                       and source.get("artifact_id") == ref["artifact_id"]
+                       and source.get("revision") == ref["revision"]
+                       and (ref.get("record_id") is None or source.get("record_id") == ref.get("record_id"))]
+            if not matches:
                 diagnostics.append(_diagnostic("UNRESOLVED_REFERENCE", rloc,
                                                "No source record matches scope, artifact, revision and optional record_id"))
+            elif len(matches) > 1 and ref.get("record_id") is None:
+                diagnostics.append(_diagnostic("AMBIGUOUS_REFERENCE", rloc,
+                                               "Specify record_id or a narrower stable selector"))
+            else:
+                source = matches[0]
+                if ref_workline and ref_workline != scope.get("workline"):
+                    if item.get("shared") is not True or source.get("access", {}).get("shared") is not True:
+                        diagnostics.append(_diagnostic("CROSS_WORKLINE_REFERENCE", rloc,
+                                                       "Cross-workline access is not authorized by the project index"))
+                if ref.get("selector") is not None:
+                    if not _selector_exists(source.get("payload"), ref["selector"]):
+                        diagnostics.append(_diagnostic("UNRESOLVED_SELECTOR", rloc,
+                                                       f"Selector not found in indexed record: {ref['selector']}"))
             if identity in refs_seen:
                 diagnostics.append(_diagnostic("DUPLICATE_ARTIFACT_REFERENCE", rloc))
             refs_seen.add(identity)
