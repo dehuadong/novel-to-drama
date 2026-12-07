@@ -59,7 +59,7 @@ def compile_preview(payload):
             missing = [field for field in fields if not isinstance(panel.get(field), str) or not panel[field].strip()]
             if missing:
                 raise ConfigError("MISSING_PANEL_PROMPT_FIELDS", panel_id + ":" + ",".join(missing))
-            prompt = "\\n".join([
+            prompt = "\n".join([
                 "构图/机位：" + panel["composition"],
                 "主体与动作相位：" + panel["subject_action"],
                 "空间/遮挡：" + panel["space"],
