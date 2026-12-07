@@ -54,12 +54,12 @@ def main(argv=None):
     project.add_argument("--input")
     compile_command = sub.add_parser("compile")
     compile_sub = compile_command.add_subparsers(dest="compile_kind", required=True)
-    for compile_kind in ("image", "video", "audio", "package"):
+    for compile_kind in ("image", "preview", "video", "audio", "package"):
         command = compile_sub.add_parser(compile_kind)
         command.add_argument("--input", required=True)
         command.add_argument("--output")
         command.add_argument("--format", choices=["json", "text"], default="json")
-        if compile_kind in ("image", "video", "audio", "package"):
+        if compile_kind in ("image", "preview", "video", "audio", "package"):
             command.add_argument("--config")
             command.add_argument("--workline")
     video_check = sub.add_parser("video-check")
@@ -235,7 +235,7 @@ def main(argv=None):
                         "revision": script_ref["revision"],
                         "sha256": hashlib.sha256(script_bytes).hexdigest()
                     })
-            if args.compile_kind == "image":
+            if args.compile_kind in ("image", "preview"):
                 validation = {"status": "OK", "diagnostics": []}
                 if args.config or args.workline:
                     if not args.config or not args.workline:
@@ -253,6 +253,27 @@ def main(argv=None):
                     if data.get("scope") != {"project": project_data["project_id"], "workline": args.workline}:
                         raise ConfigError("IMAGE_SCOPE_MISMATCH", "image scope must match project/workline")
                     resolved = []
+                    if args.compile_kind == "preview":
+                        ref = data.get("storyboard_ref")
+                        if not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict) or not ref.get("record_id"):
+                            raise ConfigError("INVALID_REFERENCE", "preview requires canonical storyboard_ref")
+                        rows, error = reference_targets(ref, project_data["project_id"], indexed)
+                        if error or len(rows) != 1:
+                            raise ConfigError(error or "AMBIGUOUS_REFERENCE", str(ref))
+                        row = rows[0]
+                        if row["kind"] != "storyboard" or row["access"]["shared"]:
+                            raise ConfigError("INVALID_STORYBOARD_SOURCE", str(ref))
+                        if ref["revision"] != row["version"]["revision"] or (ref.get("sha256") and ref["sha256"] != row["version"]["sha256"]):
+                            raise ConfigError("STALE_REFERENCE", str(ref))
+                        if "selector" in ref:
+                            raise ConfigError("UNVERIFIED_SELECTOR", str(ref))
+                        if data.get("source_versions", {}).get("storyboard") != ref["revision"]:
+                            raise ConfigError("STALE_REFERENCE", "declared storyboard version")
+                        if "storyboard" in data and data["storyboard"] != row["payload"]:
+                            raise ConfigError("STORYBOARD_SOURCE_MISMATCH", str(ref))
+                        data["storyboard"] = row["payload"]
+                        resolved.append({"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                                         "record_id": row["id"], **row["version"]})
                     references = data.get("references", [])
                     if not isinstance(references, list):
                         raise ConfigError("INVALID_REFERENCE", "references must be a list")

@@ -68,6 +68,12 @@ P11在此记录镜头/场景需要观众听见什么、声源关系及其叙事�
 逐格写：镜头景别与观察角度；人物位置、可见朝向、视线、姿态、动作相位、持物手位；前中后景、遮挡和光影；发声时口型状态。第2格至第N格逐格独立描述，不写“同上”，不增加剧情。统一约束身份、空间、道具实例、风格及时序一致；轴线和视线依真实镜头关系保持。无额外人物仅在确实无其他入画人物时注明；不加入字幕、编号、水印、箭头、对白框。
 布局按内容选择4格2×2、6格2×3、8格2×4、9格3×3、12格3×4；5格可单行或明确不等行布局，保证单格可读。整图与单格画幅分别设计，不统一强制16:9。图外批注可选；不得要求干净画面同时渲染文字。
 
+### 预演文字机械装配
+
+按 N2D-P11-TPL-PANEL 完成专业选择后，可使用 `python scripts/n2d.py compile preview --input FILE`。请求包含 schema_version=1、storyboard、source_versions.storyboard、page_header（rows、columns、reading_order、page_aspect、panel_aspect、可选cell_order）、shared_constraints、ordered_panels（panel_id、cell、text）、continuity_constraints、negative_constraints及按需references。默认按连续格位顺序，其他顺序须显式提供cell_order。每页独立编译，多页按专业确认顺序组织，不自动补格或推断镜头。非规则布局使用本模板人工完整装配，不强制转换矩形。
+
+项目模式另传 --config 与 --workline，提供scope及canonical storyboard_ref，直接解析登记源稿；references中的项目资产引用沿用统一canonical ref契约。管理映射不进入prompt正文，计划素材不要求实际生成。机械成功不代替专业审查。生产故事板最终由P12按生成段编译，P11不重复制作同一正文。
+
 ### 剧情推演格
 管理头：场ID、剧情版本、节拍覆盖、人物与空间引用。正文按阅读顺序生成N个连续叙事瞬间，逐格写节拍、景别、机位、可见动作、关系与状态。四格可表达建立→推进→转折→落点；六格可用建立、推进、结果/细节；九格可用空间触发、关系行动、细节后果。仅按剧情选择，不强制景别/机位配额或禁止连续同景别；每格独立成立，跨格因果可读。
 

@@ -4,6 +4,9 @@ from n2d_video import compile_video
 
 
 def compile_prompt(kind, payload):
+    if kind == "preview":
+        from n2d_preview import compile_preview
+        return compile_preview(payload)
     if kind == "image":
         from n2d_templates import compile_template
         if not isinstance(payload, dict) or payload.get("schema_version") != 1:
