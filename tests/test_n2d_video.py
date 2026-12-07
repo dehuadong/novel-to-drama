@@ -334,8 +334,8 @@ class VideoCLITests(unittest.TestCase):
             artifacts = []
             for filename, ident, payload_data, artifact_id, kind, revision in sources:
                 (root / filename).write_text(
-                    f"<!-- N2D-RECORD: {ident} -->\\n\\n```json\\n"
-                    + json.dumps(payload_data, ensure_ascii=False) + "\\n```\\n",
+                    f"<!-- N2D-RECORD: {ident} -->\n\n```json\n"
+                    + json.dumps(payload_data, ensure_ascii=False) + "\n```\n",
                     encoding="utf-8")
                 artifacts.append({"artifact_id": artifact_id, "kind": kind, "path": filename,
                                   "revision": revision, "workline": "line-a"})
