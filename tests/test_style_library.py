@@ -146,6 +146,11 @@ class StyleLibraryTests(unittest.TestCase):
         for key, phrase in expected.items():
             role = cards[key]["parameters"]["reference_roles"]
             self.assertIn(phrase, role["baseline_candidate"])
+            examples = cards[key]["examples"]
+            self.assertEqual({item["kind"] for item in examples}, {"visual", "performance"})
+            for item in examples:
+                self.assertTrue(item["text"].strip(), key)
+                self.assertTrue(item["usage"].strip(), key)
             for phase in ("P10", "P11", "P12"):
                 self.assertEqual(style.extract(style.LIB, key=key, phase=phase)["parameters"]["reference_roles"], role)
 
