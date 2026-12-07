@@ -81,6 +81,21 @@ def package_input():
     }
 
 
+def storyboard_source():
+    scope = {"project": "demo", "workline": "A"}
+    panel = {"id": "PN-1", "source_refs": [{"kind": "shot", "id": "SH-1"}],
+             "selection_kind": "manual_previs", "projection_ref": {"kind": "shot", "id": "SH-1"},
+             "creates_cut": False}
+    return {
+        "schema_version": 1, "scope": scope,
+        "scenes": [{"id": "SC-1"}],
+        "beats": [{"id": "BT-1", "scene_ref": "SC-1", "script_refs": ["SCRIPT-1"],
+                   "narrative_function": "人物入座"}],
+        "shots": [{"id": "SH-1", "scene_ref": "SC-1", "beat_refs": ["BT-1"], "camera": {}}],
+        "phases": [], "instances": [], "state_events": [], "actions": [], "panels": [panel],
+    }
+
+
 class AudioCompilerTests(unittest.TestCase):
     def test_audio_compiles_original_dialogue_and_parallel_plan(self):
         result = compile_audio(audio_input())
@@ -177,15 +192,28 @@ class PreviewCompilerTests(unittest.TestCase):
     def test_preview_preserves_panel_mapping_without_creating_cut(self):
         result = compile_preview({
             "schema_version": 1, "scope": {"project": "demo", "workline": "A"},
+            "storyboard": storyboard_source(),
             "panels": [{
                 "id": "PN-1", "selection_kind": "manual_previs",
-                "source_refs": [{"kind": "shot", "id": "SH-1"}, {"kind": "phase", "id": "PH-1"}],
+                "source_refs": [{"kind": "shot", "id": "SH-1"}],
                 "previs_prompt": "人物位于门内，视线朝向门外，检查遮挡与站位。", "creates_cut": False,
             }],
         })
         self.assertIn("不代表切镜", result["prompt"])
         self.assertIn("人物位于门内", result["prompt"])
-        self.assertEqual(result["coverage"]["source_mappings"], 2)
+        self.assertEqual(result["coverage"]["source_mappings"], 1)
+        self.assertEqual(result["mapping_status"], "VERIFIED")
+        self.assertEqual(result["status"], "OK")
+
+    def test_preview_without_source_storyboard_is_partial(self):
+        result = compile_preview({
+            "schema_version": 1, "scope": {"project": "demo", "workline": "A"},
+            "panels": [{"id": "PN-1", "selection_kind": "manual_previs",
+                        "source_refs": [{"kind": "shot", "id": "SH-1"}],
+                        "previs_prompt": "人物位于门内。"}],
+        })
+        self.assertEqual(result["mapping_status"], "UNVERIFIED")
+        self.assertEqual(result["status"], "PARTIAL")
 
     def test_preview_rejects_panel_boundary_as_cut(self):
         with self.assertRaises(ConfigError) as raised:
@@ -226,6 +254,7 @@ class UnifiedCompileTests(unittest.TestCase):
             preview_input = root / "preview.json"
             preview_input.write_text(json.dumps({
                 "schema_version": 1, "scope": {"project": "demo", "workline": "A"},
+                "storyboard": storyboard_source(),
                 "panels": [{"id": "PN-1", "selection_kind": "manual_previs",
                     "source_refs": [{"kind": "shot", "id": "SH-1"}],
                     "previs_prompt": "检查门内人物站位、视线和空间遮挡。"}]}, ensure_ascii=False), encoding="utf-8")
