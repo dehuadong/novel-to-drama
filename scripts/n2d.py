@@ -88,11 +88,11 @@ def main(argv=None):
                 value = {}
                 for key, item in pairs:
                     if key in value:
-                        raise ValueError("DUPLICATE_JSON_KEY:" + key)
+                        raise ConfigError("DUPLICATE_JSON_KEY", key)
                     value[key] = item
                 return value
             def reject_constant(value):
-                raise ValueError("INVALID_JSON_CONSTANT:" + value)
+                raise ConfigError("INVALID_JSON_CONSTANT", value)
             data = json.loads(raw, object_pairs_hook=unique, parse_constant=reject_constant)
             if not isinstance(data, dict):
                 raise ConfigError("INVALID_JSON", "Expected a JSON object")
@@ -200,7 +200,7 @@ def main(argv=None):
             elif args.action == "context":
                 result = context(args.config, args.workline)
             else:
-                change = read_json(args.input)
+                change = load_input(args.input)
                 if "scope" in change:
                     data, _ = load_config(args.config)
                     scope = change["scope"]
