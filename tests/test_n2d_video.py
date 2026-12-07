@@ -345,6 +345,8 @@ class VideoPromptContractTests(unittest.TestCase):
         self.assertIn("P12生成段提示词", p13)
         self.assertIn("生成段视频提示词", p14)
         self.assertIn("按生成段检查", p14_review)
+        self.assertIn("N2D-P12-M08", p14)
+        self.assertIn("计划素材占位合法", p14)
         self.assertNotIn("逐镜视频提示词", p14)
 
     def test_missing_required_state_and_model_fields_are_rejected(self):
