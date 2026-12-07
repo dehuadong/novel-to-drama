@@ -215,6 +215,9 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             self.assertEqual(package_envelope["coverage"]["missing"], 0)
             self.assertEqual(package_envelope["coverage"]["unmapped"], 0)
             self.assertEqual(len(package_envelope["input_versions"]["resolved"]), 8)
+            self.assertNotIn("p12-reference", {
+                row["artifact_id"] for row in package_envelope["input_versions"]["resolved"]
+            })
             self.assertIn("第一场甲在茶室", package_envelope["result"]["prompt"])
             self.assertIn("P12生成段", package_envelope["result"]["prompt"])
             self.assertIn("P13声音事件", package_envelope["result"]["prompt"])
