@@ -11,6 +11,13 @@ def compile_prompt(kind, payload):
         if not isinstance(payload.get("template_id"), str) or not isinstance(payload.get("values"), dict):
             raise ConfigError("INVALID_TEMPLATE_VALUES", "template_id and values required")
         result = compile_template(payload["template_id"], payload["values"])
+        from n2d_validation import check_prompt_references
+        references = payload.get("references", [])
+        checks = check_prompt_references(result["prompt"], references)
+        failed = [c["id"] for c in checks if c["status"] == "FAIL"]
+        if failed:
+            raise ConfigError("IMAGE_REFERENCE_INVALID", ", ".join(failed))
+        result["reference_checks"] = checks
         result["coverage"] = {"slots": len(result["slots"]),
                               "provided_slots": len([v for v in payload["values"].values() if v is not None])}
         result["media_readiness"] = "NOT_APPLICABLE"
