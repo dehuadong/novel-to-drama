@@ -126,6 +126,14 @@ class VideoPromptContractTests(unittest.TestCase):
             {"domain": "segment", "start_ms": 2000, "end_ms": 6000, "kind": "ambience"}]
         self.assertEqual(validate(data)["status"], "OK")
 
+    def test_story_and_edit_time_domains_remain_separate(self):
+        data = payload()
+        data["segments"][0]["story_interval"] = {"domain": "story", "start_ms": 12000, "end_ms": 18000, "status": "planned"}
+        data["segments"][0]["edit_interval"] = {"domain": "edit", "start_ms": 45000, "end_ms": 51000, "status": "estimated"}
+        self.assertEqual(validate(data)["status"], "OK")
+        data["segments"][0]["edit_interval"]["domain"] = "segment"
+        self.assertIn("INVALID_TIME_DOMAIN", {d["code"] for d in validate(data)["diagnostics"]})
+
     def test_coverage_gap_is_not_passed(self):
         data = payload()
         data["segments"][0]["shot_refs"] = ["SH001"]
