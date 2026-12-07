@@ -158,10 +158,19 @@ def apply_events(initial_states, events):
     diagnostics = []
     if not isinstance(states, dict) or not isinstance(events, list):
         return {"states": states, "diagnostics": [_diag("INVALID_STATE_INPUT", "expected state map and event list")]}
+    last_order = None
     for event in events:
-        if not isinstance(event, dict) or not isinstance(event.get("instance_ref"), str) or not isinstance(event.get("changes"), dict):
+        if not isinstance(event, dict) or not isinstance(event.get("instance_ref"), str) or not isinstance(event.get("changes"), dict) or not event.get("changes"):
             diagnostics.append(_diag("INVALID_STATE_EVENT", "event shape"))
             continue
+        order = event.get("story_order")
+        if isinstance(order, bool) or not isinstance(order, int) or order < 0:
+            diagnostics.append(_diag("INVALID_STORY_ORDER", "event requires nonnegative integer story_order", event.get("id")))
+            continue
+        if last_order is not None and order < last_order:
+            diagnostics.append(_diag("EVENT_ORDER_MISMATCH", "events must be supplied in story order", event.get("id")))
+            continue
+        last_order = order
         instance = event["instance_ref"]
         current = states.get(instance)
         if not isinstance(current, dict):
