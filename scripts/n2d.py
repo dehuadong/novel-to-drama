@@ -148,7 +148,7 @@ def main(argv=None):
         elif args.operation == "compile":
             if args.compile_kind != "video":
                 raise ConfigError("UNSUPPORTED_COMPILE_KIND", args.compile_kind)
-            from n2d_video import compile_video
+            from n2d_compile import compile_prompt
             raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
             input_digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
             def unique_compile(pairs):
@@ -174,7 +174,7 @@ def main(argv=None):
             validation = validate_segment(data)
             if validation["status"] == "ERROR":
                 raise ConfigError("VIDEO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
-            result = compile_video(data)
+            result = compile_prompt(args.compile_kind, data)
             envelope["result"] = result
             envelope["diagnostics"] = validation["diagnostics"]
             if validation["status"] == "PARTIAL":
