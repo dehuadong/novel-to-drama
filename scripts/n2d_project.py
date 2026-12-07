@@ -178,7 +178,7 @@ def build_graph(rows, project, diagnostics):
         return row["scope"]["workline"], row["id"]
     graph = {key(row): set() for row in rows}
     for row in rows:
-        refs = [(ref, False) for ref in build_refs(row)]
+        refs = [(ref, ref.get("shared") is True) for ref in build_refs(row)]
         relations = row["payload"].get("relations", [])
         if not isinstance(relations, list):
             raise ConfigError("INVALID_RELATIONS", row["id"])
@@ -193,7 +193,7 @@ def build_graph(rows, project, diagnostics):
             if error:
                 diagnostics.append({"code": error, "id": row["id"], "ref": ref})
             for target in targets:
-                if target["scope"]["workline"] != row["scope"]["workline"] and not shared:
+                if target["scope"]["workline"] != row["scope"]["workline"] and not (shared or target.get("access", {}).get("shared") is True):
                     diagnostics.append({"code": "CROSS_WORKLINE_REFERENCE", "id": row["id"], "ref": ref})
                     continue
                 graph[key(row)].add(key(target))
