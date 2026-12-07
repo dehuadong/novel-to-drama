@@ -177,6 +177,7 @@ def validate(payload):
             diagnostics.append(_diag("MISSING_TIMELINE", "timeline must contain visible intervals", segment_id))
             timeline = []
         previous_end = 0
+        first_visual_start = None
         for item in timeline:
             if not isinstance(item, dict):
                 diagnostics.append(_diag("INVALID_TIMELINE_ITEM", "timeline item must be object", segment_id))
@@ -187,6 +188,8 @@ def validate(payload):
             if any(isinstance(v, bool) or not isinstance(v, int) for v in (a, b)) or a < 0 or b <= a:
                 diagnostics.append(_diag("INVALID_TIMELINE_INTERVAL", "interval must be positive integer milliseconds", segment_id))
                 continue
+            if first_visual_start is None:
+                first_visual_start = a
             if a < previous_end:
                 diagnostics.append(_diag("TIMELINE_OVERLAP_OR_REORDER", "visual timeline must be ordered and non-overlapping", segment_id))
             previous_end = max(previous_end, b)
@@ -194,6 +197,8 @@ def validate(payload):
                 diagnostics.append(_diag("TIMELINE_EXCEEDS_SEGMENT", "timeline interval exceeds local segment duration", segment_id))
             _refs(item, "shot_refs", set(shots), segment_id, diagnostics, required=True)
             _refs(item, "phase_refs", set(phases), segment_id, diagnostics)
+        if first_visual_start is not None and first_visual_start != 0:
+            diagnostics.append(_diag("TIMELINE_MUST_START_AT_ZERO", "first visible timeline interval must begin at local 00:00", segment_id))
         refs = segment.get("reference_plan", [])
         if not isinstance(refs, list):
             diagnostics.append(_diag("INVALID_REFERENCE_PLAN", "reference_plan must be a list", segment_id))
@@ -278,17 +283,28 @@ def validate(payload):
         if not isinstance(dialogue_sources, list):
             diagnostics.append(_diag("INVALID_DIALOGUE_SOURCES", "dialogue_sources must be a list", segment_id))
             dialogue_sources = []
+        dialogue_text_counts = {}
         for dialogue in dialogue_sources:
             if not isinstance(dialogue, dict) or not isinstance(dialogue.get("text"), str) or not dialogue["text"]:
                 diagnostics.append(_diag("INVALID_DIALOGUE_SOURCE", "dialogue text is required", segment_id))
                 continue
+            dialogue_text_counts[dialogue["text"]] = dialogue_text_counts.get(dialogue["text"], 0) + 1
             if dialogue["text"] not in segment.get("prompt", ""):
                 diagnostics.append(_diag("DIALOGUE_NOT_PRESERVED", "original dialogue missing from prompt", segment_id))
             if dialogue.get("speaker") is None or dialogue.get("source_locator") is None:
                 diagnostics.append(_diag("DIALOGUE_SOURCE_UNLOCATED", "speaker and source_locator required", segment_id))
             delivery_note = dialogue.get("delivery_note")
-            if delivery_note is not None and (not isinstance(delivery_note, str) or delivery_note not in segment.get("prompt", "")):
-                diagnostics.append(_diag("DIALOGUE_DELIVERY_NOTE_MISSING", "parenthetical breath/pause/performance note must be outside the preserved dialogue text", segment_id))
+            if delivery_note is not None:
+                prompt_text = segment.get("prompt", "")
+                if not isinstance(delivery_note, str) or delivery_note not in prompt_text:
+                    diagnostics.append(_diag("DIALOGUE_DELIVERY_NOTE_MISSING", "parenthetical breath/pause/performance note must be outside the preserved dialogue text", segment_id))
+                else:
+                    note_at, dialogue_at = prompt_text.find(delivery_note), prompt_text.find(dialogue["text"])
+                    if dialogue_at >= 0 and dialogue_at <= note_at < dialogue_at + len(dialogue["text"]):
+                        diagnostics.append(_diag("DIALOGUE_DELIVERY_NOTE_INSIDE_TEXT", "delivery note cannot alter quoted dialogue", segment_id))
+        for text, expected_count in dialogue_text_counts.items():
+            if segment.get("prompt", "").count(text) != expected_count:
+                diagnostics.append(_diag("DIALOGUE_OCCURRENCE_MISMATCH", "dialogue occurrences must match source occurrences", segment_id))
     missing = sorted(set(required_shots) - covered)
     if missing:
         diagnostics.append(_diag("SHOT_COVERAGE_GAP", "uncovered source shots: " + ", ".join(missing)))
