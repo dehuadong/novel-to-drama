@@ -729,7 +729,13 @@
       ],
       "dependencies": [
         "N2D-P12-T01"
-      ]
+      ],
+      "optional_context_choices": {
+        "storyboard_previsualization": [
+          true,
+          false
+        ]
+      }
     },
     {
       "id": "N2D-P12-T03",
