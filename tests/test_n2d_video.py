@@ -166,6 +166,26 @@ class SegmentValidationTests(unittest.TestCase):
             compile_video(data)
         self.assertEqual(caught.exception.code, "REFERENCE_BINDING_TOKEN_MISMATCH")
 
+    def test_unknown_generation_duration_is_unverified_not_fabricated(self):
+        data = payload()
+        del data["segment"]["planned_generation_duration_ms"]
+        result = validate_segment(data)
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertIn("GENERATION_DURATION_UNSPECIFIED", {d["code"] for d in result["diagnostics"]})
+
+    def test_binding_order_must_be_contiguous(self):
+        data = payload()
+        data["segment"]["reference_bindings"][0]["order"] = 2
+        result = validate_segment(data)
+        self.assertIn("NONCONTIGUOUS_BINDING_ORDER", {d["code"] for d in result["diagnostics"]})
+
+    def test_direct_compiler_rejects_invalid_segment(self):
+        data = payload()
+        data["segment"]["ordered_spans"][0]["local_interval"]["domain"] = "edit"
+        with self.assertRaises(Exception) as caught:
+            compile_video(data)
+        self.assertEqual(caught.exception.code, "VIDEO_STRUCTURE_INVALID")
+
 
 class VideoCompilationTests(unittest.TestCase):
     def test_exact_seven_sections_and_order(self):
