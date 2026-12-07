@@ -65,6 +65,7 @@ class StoryboardStructureTests(unittest.TestCase):
                           "planned_duration": 2.0, "camera": {
                               "world_direction": "toward-door", "screen_left_right": "subject-on-screen-left",
                               "distance": None}, "state_event_refs": []})
+        shots[0]["state_event_refs"] = ["EV-1"]
         phases = [{"id": "PH-1", "shot_refs": ["SH001"], "interval": {"start_ms": 0, "end_ms": 1200}},
                   {"id": "PH-2", "shot_refs": ["SH001"], "interval": {"start_ms": 900, "end_ms": 1800}}]
         instances = [{"id": "BOX-1", "asset_ref": "P-BOX-1", "presence": "present", "visibility": "offscreen"}]
@@ -72,7 +73,8 @@ class StoryboardStructureTests(unittest.TestCase):
                    "source_locator": {"script_ref": "script:scene:1"}, "story_order": 1,
                    "shot_or_phase_ref": {"kind": "shot", "id": "SH001"}}]
         panels = [{"id": "PN-1", "source_refs": [{"kind": "shot", "id": "SH001"}],
-                   "selection_kind": "production", "instant_or_phase": "PH-1", "creates_cut": False}]
+                   "selection_kind": "production", "instant_or_phase": "PH-1",
+                   "projection_ref": {"kind": "shot", "id": "SH001"}, "creates_cut": False}]
         return {"schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
                 "scenes": scenes, "beats": beats, "shots": shots, "phases": phases,
                 "instances": instances, "state_events": events, "panels": panels}
@@ -137,6 +139,17 @@ class StoryboardStructureTests(unittest.TestCase):
             {"id": "BOX-2", "instance_ref": "BOX-2", "changes": {"holder": {"from": "A", "to": "C"}}}])
         self.assertEqual(result["states"]["BOX-1"]["holder"], "B")
         self.assertEqual(result["diagnostics"][0]["code"], "UNRESOLVED_INSTANCE")
+
+    def test_empty_storyboard_does_not_pass(self):
+        result = validate({"schema_version": 1, "scope": {"project": "demo", "workline": "line-a"}})
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("EMPTY_STORYBOARD_COVERAGE", {d["code"] for d in result["diagnostics"]})
+
+    def test_state_event_requires_bidirectional_shot_mapping(self):
+        payload = self.build_payload()
+        payload["shots"][0]["state_event_refs"] = []
+        result = validate(payload)
+        self.assertIn("EVENT_VIEW_BACKREF_MISSING", {d["code"] for d in result["diagnostics"]})
 
     def test_cli_validate_returns_machine_envelope(self):
         payload = self.build_payload()
