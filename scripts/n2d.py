@@ -270,6 +270,7 @@ def main(argv=None):
                     integrated = validate_audio_sources(data, indexed, index_diagnostics)
                     validation["diagnostics"] = integrated["diagnostics"]
                     validation["status"] = integrated["status"]
+                    data["records"] = integrated.get("records", p13_rows)
                     data["resolved_source_versions"] = [
                         {"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
                          "record_id": row["id"], "revision": row["version"]["revision"],
