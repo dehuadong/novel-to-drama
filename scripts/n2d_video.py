@@ -338,7 +338,7 @@ def validate_video(payload):
                          "spans": segment_result["coverage"].get("spans", 0),
                          "references": segment_result["coverage"].get("references", 0)}}
 
-def validate_segment_sources(payload, records):
+def validate_segment_sources(payload, records, index_diagnostics=None):
     """Resolve P12's explicit P10/P11 project references against the scoped project index.
 
     This is a cross-stage integrity check, not a semantic review or media-readiness check.
@@ -403,6 +403,20 @@ def validate_segment_sources(payload, records):
             return None
         return row
 
+    def propagate_index_diagnostics(row, label):
+        if not isinstance(index_diagnostics, list) or row is None:
+            return
+        locator = row.get("source_locator", {})
+        for item in index_diagnostics:
+            if not isinstance(item, dict):
+                continue
+            if item.get("id") != row.get("id") and item.get("path") != locator.get("path"):
+                continue
+            severity = "warning" if item.get("code") == "SELECTOR_COVERAGE_UNVERIFIED" else "error"
+            diagnostics.append(_diag("PROJECT_INDEX_" + str(item.get("code", "UNKNOWN")),
+                                     label + ": " + str(item.get("detail", item.get("path", "indexed source issue"))),
+                                     severity, ref=item.get("ref", item.get("id"))))
+
     storyboard_refs = []
     for key in ("entry_state_ref", "exit_state_ref"):
         row = resolve(segment.get(key), "segment." + key, {"storyboard"})
@@ -415,6 +429,7 @@ def validate_segment_sources(payload, records):
                                      "entry and exit state references must resolve to one P11 source"))
     storyboard = storyboard_refs[0] if storyboard_refs else None
     if storyboard is not None:
+        propagate_index_diagnostics(storyboard, "P11 storyboard")
         if storyboard.get("scope") != scope:
             diagnostics.append(_diag("STORYBOARD_SCOPE_MISMATCH", "P11 and P12 project/workline must match"))
         source_versions = payload.get("source_versions")
@@ -462,6 +477,8 @@ def validate_segment_sources(payload, records):
                         diagnostics.append(_diag("P11_PHASE_SHOT_MAPPING_MISMATCH", label, ref=phase_id))
 
     plan_row = resolve(segment.get("reference_plan_ref"), "segment.reference_plan_ref", {"reference_plan"})
+    if plan_row is not None:
+        propagate_index_diagnostics(plan_row, "P12 reference plan")
     if plan_row is not None and plan_row.get("scope") != scope:
         diagnostics.append(_diag("REFERENCE_PLAN_SCOPE_MISMATCH", "P12 reference plan scope mismatch"))
 
@@ -476,6 +493,7 @@ def validate_segment_sources(payload, records):
         row = resolve(item.get("ref"), f"reference_plan[{index}].ref", {"asset", "variant", "image_target"})
         if row is not None:
             asset_count += 1
+            propagate_index_diagnostics(row, "P10 referenced asset")
 
     errors = [item for item in diagnostics if item["severity"] == "error"]
     warnings = [item for item in diagnostics if item["severity"] == "warning"]
