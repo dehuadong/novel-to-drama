@@ -26,6 +26,7 @@ def payload():
             "planned_generation_duration_ms": 6000,
             "entry_state_ref": ref("line-a", "storyboard", "r2"),
             "exit_state_ref": ref("line-a", "storyboard", "r2"),
+            "reference_plan_ref": ref("line-a", "p12-reference-plan", "r1"),
             "ordered_spans": [
                 {"shot_ref": "SHOT-001", "source_domain": "shot:SHOT-001",
                  "source_interval": {"domain": "shot:SHOT-001", "start_ms": 0, "end_ms": 3000},
@@ -38,10 +39,10 @@ def payload():
             ],
             "reference_plan": [
                 {"logical_id": "CHAR-A", "ref": ref(), "representation": "portrait-front",
-                 "media_type": "image", "roles": [{"target": "identity", "controls": ["face"],
+                 "media_type": "image", "necessity": "required", "roles": [{"target": "identity", "controls": ["face"],
                  "excludes": ["pose"]}], "status": "planned"}
             ],
-            "reference_bindings": [{"logical_id": "CHAR-A", "local_token": "@图1"}],
+            "reference_bindings": [{"segment_id": "SEG-001", "logical_id": "CHAR-A", "local_token": "@图1", "order": 0}],
             "sound_refs": [ref("line-a", "sound-plan", "r1")]
         },
         "sections": {
