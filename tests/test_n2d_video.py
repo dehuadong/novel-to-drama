@@ -212,8 +212,8 @@ class VideoPromptContractTests(unittest.TestCase):
                            "scope": {"project": "demo", "workline": line},
                            "segments": [], "source_refs": []}
                 path_name = rid + ".md"
-                (root / path_name).write_text("<!-- N2D-RECORD: " + rid + " -->\\n\\n\\x60\\x60\\x60json\\n" +
-                    json.dumps(payload, ensure_ascii=False) + "\\n\\x60\\x60\\x60\\n", encoding="utf-8")
+                (root / path_name).write_text("<!-- N2D-RECORD: " + rid + " -->\n\n\x60\x60\x60json\n" +
+                    json.dumps(payload, ensure_ascii=False) + "\n\x60\x60\x60\n", encoding="utf-8")
                 records.append({"artifact_id": rid, "path": path_name, "revision": "1",
                                 "kind": "video_prompt", "workline": line})
             (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production",
