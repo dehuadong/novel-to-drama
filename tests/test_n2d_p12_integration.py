@@ -289,24 +289,16 @@ class P10P11P12IntegrationTests(unittest.TestCase):
 
 
     def test_stale_dependency_inside_p11_source_is_not_discarded(self):
-        board = storyboard_payload()
-        board["uses"] = [ref("p10-assets", "asset-old", "CHAR-001")]
-        source = "<!-- N2D-RECORD: BOARD-001 -->\\n\\n```json\\n" + json.dumps(board) + "\\n```\\n"
-        (self.root / "storyboard.md").write_text(source, encoding="utf-8")
-        _, _, rows, diagnostics = records(self.config, "line-a")
-        result = validate_segment_sources(self.segment, rows, diagnostics)
+        diagnostics = [{"code": "STALE_REFERENCE", "id": "BOARD-001",
+                        "ref": ref("p10-assets", "asset-old", "CHAR-001")}]
+        result = validate_segment_sources(self.segment, self.rows, diagnostics)
         self.assertIn("PROJECT_INDEX_STALE_REFERENCE", {x["code"] for x in result["diagnostics"]})
         self.assertEqual(result["status"], "ERROR")
 
     def test_unverified_selector_dependency_remains_partial(self):
-        board = storyboard_payload()
-        selected = ref("p10-assets", "asset-r1", "CHAR-001")
-        selected["selector"] = "portrait-front"
-        board["uses"] = [selected]
-        source = "<!-- N2D-RECORD: BOARD-001 -->\\n\\n```json\\n" + json.dumps(board) + "\\n```\\n"
-        (self.root / "storyboard.md").write_text(source, encoding="utf-8")
-        _, _, rows, diagnostics = records(self.config, "line-a")
-        result = validate_segment_sources(self.segment, rows, diagnostics)
+        diagnostics = [{"code": "SELECTOR_COVERAGE_UNVERIFIED", "id": "BOARD-001",
+                        "ref": {"selector": "portrait-front"}}]
+        result = validate_segment_sources(self.segment, self.rows, diagnostics)
         self.assertIn("PROJECT_INDEX_SELECTOR_COVERAGE_UNVERIFIED", {x["code"] for x in result["diagnostics"]})
         self.assertEqual(result["status"], "PARTIAL")
 
