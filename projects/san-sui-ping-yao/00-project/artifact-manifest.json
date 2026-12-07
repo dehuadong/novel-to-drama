@@ -2513,6 +2513,27 @@
           "version": "0.1"
         }
       ]
+    },
+    {
+      "artifact_id": "A-P10-YONGER-E01-ENVIRONMENT",
+      "artifact_type": "environment_image_prompts",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/YONGER-E01-P10-T04-场景道具特效提示词.md",
+      "version": "0.1",
+      "status": "draft",
+      "workline": "yonger",
+      "scope": "episode-01",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P10-YONGER-E01-INVENTORY",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-YONGER-E01-STYLE",
+          "version": "0.1"
+        }
+      ]
     }
   ],
   "updated_at": "2026-12-08"
