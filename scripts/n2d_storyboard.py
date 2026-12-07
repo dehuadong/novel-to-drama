@@ -76,10 +76,8 @@ def validate(payload):
                 diagnostics.append(_diag("INVALID_DURATION", "planned_duration must be a nonnegative number", shot["id"]))
         _refs(shot, "state_event_refs", set(events), "state_event", diagnostics)
         camera = shot.get("camera")
-        if isinstance(camera, dict):
-            # Screen-space and world-space direction are separate; never infer one from the other.
-            if "screen_left_right" in camera and "world_direction" in camera and camera["screen_left_right"] == camera["world_direction"]:
-                diagnostics.append(_diag("SPACE_FRAME_COLLAPSED", "screen relation and world direction must remain distinct", shot["id"]))
+        if camera is not None and not isinstance(camera, dict):
+            diagnostics.append(_diag("INVALID_CAMERA", "camera must be an object", shot["id"]))
 
     for phase in phases.values():
         _refs(phase, "shot_refs", set(shots), "shot", diagnostics)
@@ -97,6 +95,14 @@ def validate(payload):
         locator = event.get("source_locator")
         if not isinstance(locator, dict) or not locator:
             diagnostics.append(_diag("MISSING_SOURCE_LOCATOR", "state event needs source locator", event["id"]))
+        order = event.get("story_order")
+        if isinstance(order, bool) or not isinstance(order, int) or order < 0:
+            diagnostics.append(_diag("INVALID_STORY_ORDER", "state event requires a nonnegative integer story_order", event["id"]))
+        view = event.get("shot_or_phase_ref")
+        if not isinstance(view, dict) or view.get("kind") not in {"shot", "phase"} or not isinstance(view.get("id"), str):
+            diagnostics.append(_diag("INVALID_EVENT_VIEW_REF", "state event requires an explicit shot or phase reference", event["id"]))
+        elif view["id"] not in (shots if view["kind"] == "shot" else phases):
+            diagnostics.append(_diag("UNRESOLVED_EVENT_VIEW_REF", "state event view reference", event["id"]))
 
     for panel in panels.values():
         refs = panel.get("source_refs", [])
