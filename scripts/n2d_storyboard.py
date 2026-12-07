@@ -55,14 +55,18 @@ def validate(payload):
     instances = _index(payload.get("instances", []), "instances", diagnostics)
     events = _index(payload.get("state_events", []), "state_events", diagnostics)
     panels = _index(payload.get("panels", []), "panels", diagnostics)
+    if not scenes or not beats or not shots:
+        diagnostics.append(_diag("EMPTY_STORYBOARD_COVERAGE", "at least one scene, beat and shot are required"))
 
     for beat in beats.values():
         scene = beat.get("scene_ref")
         if scene not in scenes:
             diagnostics.append(_diag("UNRESOLVED_SCENE", "beat scene_ref", beat["id"]))
         refs = beat.get("script_refs", [])
-        if not isinstance(refs, list):
-            diagnostics.append(_diag("INVALID_REFERENCE_LIST", "script_refs", beat["id"]))
+        if not isinstance(refs, list) or not refs:
+            diagnostics.append(_diag("MISSING_SCRIPT_MAPPING", "beat requires explicit script_refs", beat["id"]))
+        if not isinstance(beat.get("narrative_function"), str) or not beat["narrative_function"].strip():
+            diagnostics.append(_diag("MISSING_NARRATIVE_FUNCTION", "beat requires a narrative task", beat["id"]))
         _refs(beat, "action_refs", set(payload.get("actions", [])) if isinstance(payload.get("actions", []), list) else set(),
               "action", diagnostics)
 
@@ -70,6 +74,10 @@ def validate(payload):
         if shot.get("scene_ref") not in scenes:
             diagnostics.append(_diag("UNRESOLVED_SCENE", "shot scene_ref", shot["id"]))
         _refs(shot, "beat_refs", set(beats), "beat", diagnostics)
+        if not shot.get("beat_refs"):
+            diagnostics.append(_diag("MISSING_BEAT_MAPPING", "shot requires explicit beat mapping", shot["id"]))
+        if not isinstance(shot.get("camera"), dict):
+            diagnostics.append(_diag("MISSING_CAMERA_PROJECTION", "shot requires an explicit camera projection", shot["id"]))
         if "planned_duration" in shot:
             value = shot["planned_duration"]
             if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
@@ -81,6 +89,7 @@ def validate(payload):
 
     for phase in phases.values():
         _refs(phase, "shot_refs", set(shots), "shot", diagnostics)
+        _refs(phase, "state_event_refs", set(events), "state_event", diagnostics)
         if phase.get("action_ref") is not None and phase["action_ref"] not in set(payload.get("actions", [])):
             diagnostics.append(_diag("UNRESOLVED_ACTION", "phase action_ref", phase["id"]))
         # Overlapping phase intervals are legal; no exclusivity assumption is made.
@@ -103,6 +112,10 @@ def validate(payload):
             diagnostics.append(_diag("INVALID_EVENT_VIEW_REF", "state event requires an explicit shot or phase reference", event["id"]))
         elif view["id"] not in (shots if view["kind"] == "shot" else phases):
             diagnostics.append(_diag("UNRESOLVED_EVENT_VIEW_REF", "state event view reference", event["id"]))
+        else:
+            owner = shots[view["id"]] if view["kind"] == "shot" else phases[view["id"]]
+            if event["id"] not in owner.get("state_event_refs", []):
+                diagnostics.append(_diag("EVENT_VIEW_BACKREF_MISSING", "shot/phase must reference the state event", event["id"]))
 
     for panel in panels.values():
         refs = panel.get("source_refs", [])
@@ -116,6 +129,12 @@ def validate(payload):
             target = {"shot": shots, "phase": phases, "beat": beats}[ref["kind"]]
             if ref["id"] not in target:
                 diagnostics.append(_diag("UNRESOLVED_PANEL_SOURCE", "exact source ID required; no range inference", panel["id"]))
+        projection = panel.get("projection_ref")
+        if projection is not None:
+            if not isinstance(projection, dict) or projection.get("kind") not in {"shot", "phase"} or not isinstance(projection.get("id"), str):
+                diagnostics.append(_diag("INVALID_PROJECTION_REF", "projection_ref requires kind and id", panel["id"]))
+            elif projection["id"] not in (shots if projection["kind"] == "shot" else phases):
+                diagnostics.append(_diag("UNRESOLVED_PROJECTION_REF", "projection_ref", panel["id"]))
         if panel.get("selection_kind") not in {"production", "story_deduction", "manual_previs", "line_art", "action_previs"}:
             diagnostics.append(_diag("INVALID_PANEL_KIND", "unknown selection_kind", panel["id"]))
         # A panel is a visual view, not an edit point.
