@@ -57,6 +57,18 @@ class CLITests(unittest.TestCase):
                          {f"N2D-P{i}" for i in range(10, 13)})
         self.assertTrue(result["result"]["read_only"])
 
+    def test_legacy_cli_entrypoints_remain_available(self):
+        for script in ("validate_project.py", "validate_artifacts.py", "validate_skills.py"):
+            with self.subTest(script=script):
+                run = subprocess.run([sys.executable, str(ROOT / "scripts" / script), "--help"],
+                                     capture_output=True, text=True, encoding="utf-8")
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                self.assertIn("usage:", run.stdout.lower())
+        project = subprocess.run([sys.executable, str(ROOT / "scripts/validate_project.py"), "--help"],
+                                 capture_output=True, text=True, encoding="utf-8")
+        self.assertIn("--project", project.stdout)
+        self.assertIn("--phase", project.stdout)
+
     def test_json_argument_errors(self):
         for args in ((), ("check",), ("config", "--part", "invalid"), ("unknown",)):
             result = self.invoke(*args, code=1)
