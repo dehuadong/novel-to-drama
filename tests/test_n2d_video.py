@@ -84,7 +84,15 @@ class VideoPromptContractTests(unittest.TestCase):
 
     def test_seven_sections_required_once_and_in_order(self):
         data = payload()
-        bad_prompt = prompt().replace("【场景资产】", "§§TEMP§§").replace("【核心人物】", "【场景资产】").replace("§§TEMP§§", "【核心人物】")
+        source = prompt()
+        starts = [source.index(heading) for heading in (
+            "【画幅风格】", "【场景资产】", "【核心人物】", "【站位声明】",
+            "【时间轴分镜】", "【音效】", "【强制禁止项】")]
+        headings = ("【画幅风格】", "【场景资产】", "【核心人物】", "【站位声明】",
+                    "【时间轴分镜】", "【音效】", "【强制禁止项】")
+        chunks = [source[starts[n]:starts[n + 1] if n + 1 < len(starts) else len(source)]
+                  for n in range(len(starts))]
+        data["segments"][0]["prompt"] = "\\n".join(reversed(chunks))
         data["segments"][0]["prompt"] = bad_prompt
         result = validate(data)
         codes = {d["code"] for d in result["diagnostics"]}
