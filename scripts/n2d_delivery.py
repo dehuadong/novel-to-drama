@@ -72,12 +72,12 @@ def compile_package(payload):
     if len(expected) != len(set(expected)):
         raise ConfigError("DUPLICATE_EXPECTED_TARGET", "expected_targets")
     index = _source_index(payload.get("source_records", []), scope)
-    source_diagnostics = payload.get("source_diagnostics", [])
-    if not isinstance(source_diagnostics, list):
+    source_diagnostics = payload.get("source_diagnostics")
+    if source_diagnostics is not None and not isinstance(source_diagnostics, list):
         raise ConfigError("INVALID_SOURCE_DIAGNOSTICS", "source_diagnostics")
     blocking = {"MALFORMED_RECORD", "INVALID_RECORD", "STALE_REFERENCE", "UNRESOLVED_REFERENCE",
                 "REFERENCE_ARTIFACT_MISMATCH", "AMBIGUOUS_REFERENCE", "DEPENDENCY_CYCLE"}
-    blocked = [item for item in source_diagnostics if isinstance(item, dict) and item.get("code") in blocking]
+    blocked = [item for item in (source_diagnostics or []) if isinstance(item, dict) and item.get("code") in blocking]
     if blocked:
         raise ConfigError("SOURCE_RECORDS_NOT_CLEAN", ", ".join(item["code"] for item in blocked))
     for field in ("baseline_refs", "artifact_refs", "review_refs"):
@@ -178,7 +178,13 @@ def compile_package(payload):
         draft = draft_by_target[target]
         lines.extend([f"\n### {batch_id}｜{target}", draft["prompt"].strip()])
     review_state = "REFERENCED_UNVERIFIED" if payload.get("review_refs") else "NOT_PROVIDED"
+    if source_diagnostics is None:
+        source_index_status = "UNVERIFIED"
+        source_diagnostics = [{"code": "SOURCE_DIAGNOSTICS_NOT_PROVIDED"}]
+    else:
+        source_index_status = "CLEAN" if not source_diagnostics else "HAS_DIAGNOSTICS"
     lines.extend(["", "【审查与验收状态】",
+                  f"- 项目源索引状态：{source_index_status}",
                   f"- 审查证据引用：{review_state}（引用存在不等于证据内容已核验）",
                   "- 专业语义审查：仍需按责任阶段完成；结构汇编通过不等于内容验收。",
                   "- 用户验收：NOT_ACCEPTED；不得由编译器自动登记accepted。",
@@ -188,5 +194,8 @@ def compile_package(payload):
                          "batches": len(batches), "execution_drafts": len(draft_by_target),
                          "source_records": len(index)},
             "batch_order": [batch for batch, _ in ordered],
+            "diagnostics": source_diagnostics,
+            "source_index_status": source_index_status,
+            "status": "OK" if source_index_status == "CLEAN" else "PARTIAL",
             "review_evidence": review_state, "semantic_status": "NEEDS_REVIEW",
             "acceptance_status": "NOT_ACCEPTED", "media_readiness": "NOT_APPLICABLE"}
