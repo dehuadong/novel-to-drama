@@ -275,7 +275,7 @@ class VideoCLITests(unittest.TestCase):
             result = self.run_cli("compile", "video", "--input", source)
             self.assertEqual(result.returncode, 0, result.stderr)
             envelope = json.loads(result.stdout)
-            self.assertEqual(envelope["operation"], "compile")
+            self.assertEqual(envelope["operation"], "compile.video")
             self.assertEqual(envelope["result"]["semantic_status"], "NEEDS_REVIEW")
 
     def test_compile_video_stdin_text_output(self):
