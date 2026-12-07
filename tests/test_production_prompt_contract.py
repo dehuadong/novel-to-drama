@@ -61,6 +61,20 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         for term in ("其他作品名称", "示例人物/道具", "旧模型", "后台管理码", "单场临时状态", "不采用固定6字/秒", "不得强制R1/R2/R3互斥"):
             self.assertIn(term, qc)
 
+    def test_p12_uses_seedance_official_sources_only_and_keeps_duration_advisory(self):
+        root = ".agents/skills/shot-prompt-design/references/"
+        model = self.read(root + "model-adapters.md")
+        adapter = self.read(root + "seedance-25-text-video-prompts.md")
+        planning = self.read(root + "generation-segment-planning.md")
+        research = self.read("docs/research/P12-video-prompt-design-research.md")
+        for text in (model, adapter, planning, research):
+            self.assertNotIn("Runway", text)
+            self.assertNotIn("BytePlus", text)
+        self.assertIn("Seedance 官方发布", adapter)
+        self.assertIn("25–30秒是可参考的创作组织建议", adapter)
+        self.assertIn("不设硬下限", adapter)
+        self.assertNotIn("16–24秒禁止", adapter)
+
     def test_p12_quality_gate_preserves_research_severity(self):
         qc = self.read(".agents/skills/shot-prompt-design/references/prompt-quality-review.md")
         for term in ("缺少任务必需的对应资产引用", "虚构实际槽位", "图像核验"):
