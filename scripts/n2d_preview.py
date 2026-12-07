@@ -37,6 +37,21 @@ def compile_preview(payload):
         if panel.get("creates_cut") is True:
             raise ConfigError("PANEL_BOUNDARY_IS_NOT_CUT", panel_id)
         prompt = panel.get("previs_prompt", panel.get("prompt"))
+        if prompt is None:
+            fields = ("composition", "subject_action", "space", "lighting", "must_preserve", "must_not_add")
+            missing = [field for field in fields if not isinstance(panel.get(field), str) or not panel[field].strip()]
+            if missing:
+                raise ConfigError("MISSING_PANEL_PROMPT_FIELDS", panel_id + ":" + ",".join(missing))
+            prompt = "\\n".join([
+                "构图/机位：" + panel["composition"],
+                "主体与动作相位：" + panel["subject_action"],
+                "空间/遮挡：" + panel["space"],
+                "道具实例与状态：" + str(panel.get("props_state", "无额外道具状态说明")),
+                "光源及环境：" + panel["lighting"],
+                "风格继承：" + str(panel.get("style", "继承已确认风格")),
+                "必须保留：" + panel["must_preserve"],
+                "不得新增：" + panel["must_not_add"],
+            ])
         if not isinstance(prompt, str) or not prompt.strip():
             raise ConfigError("MISSING_PANEL_PROMPT", panel_id)
         lines.extend(["", f"【预演面板 {panel_id}】",
