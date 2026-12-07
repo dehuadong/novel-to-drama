@@ -54,10 +54,11 @@ def main(argv=None):
     project.add_argument("--input")
     compile_command = sub.add_parser("compile")
     compile_sub = compile_command.add_subparsers(dest="compile_kind", required=True)
-    video = compile_sub.add_parser("video")
-    video.add_argument("--input", required=True)
-    video.add_argument("--output")
-    video.add_argument("--format", choices=["json", "text"], default="json")
+    for compile_kind in ("video", "audio"):
+        command = compile_sub.add_parser(compile_kind)
+        command.add_argument("--input", required=True)
+        command.add_argument("--output")
+        command.add_argument("--format", choices=["json", "text"], default="json")
     video_check = sub.add_parser("video-check")
     video_check.add_argument("--input", required=True)
     video_check.add_argument("--config", "--project", dest="config")
@@ -83,7 +84,7 @@ def main(argv=None):
     output_text = None
     try:
         args = parser.parse_args(argv)
-        envelope["operation"] = "compile.video" if args.operation == "compile" else args.operation
+        envelope["operation"] = f"compile.{args.compile_kind}" if args.operation == "compile" else args.operation
         def load_input(path):
             raw = sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8")
             def unique(pairs):
@@ -148,8 +149,6 @@ def main(argv=None):
             envelope["input_versions"] = {"config_schema": data["schema_version"]}
             envelope["coverage"] = {"enabled_parts": len(data["parts"])}
         elif args.operation == "compile":
-            if args.compile_kind != "video":
-                raise ConfigError("UNSUPPORTED_COMPILE_KIND", args.compile_kind)
             from n2d_compile import compile_prompt
             raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
             input_digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
@@ -170,12 +169,18 @@ def main(argv=None):
                 raise ConfigError("INVALID_JSON", str(exc)) from exc
             if not isinstance(data, dict):
                 raise ConfigError("INVALID_JSON", "Expected an object")
-            if "segment" not in data:
-                raise ConfigError("MISSING_SEGMENT", "P12 compile requires a generation segment")
-            from n2d_video import validate_segment
-            validation = validate_segment(data)
-            if validation["status"] == "ERROR":
-                raise ConfigError("VIDEO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
+            if args.compile_kind == "video":
+                if "segment" not in data:
+                    raise ConfigError("MISSING_SEGMENT", "P12 compile requires a generation segment")
+                from n2d_video import validate_segment
+                validation = validate_segment(data)
+                if validation["status"] == "ERROR":
+                    raise ConfigError("VIDEO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
+            else:
+                from n2d_audio import validate_audio
+                validation = validate_audio(data)
+                if validation["status"] == "ERROR":
+                    raise ConfigError("AUDIO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
             result = compile_prompt(args.compile_kind, data)
             envelope["result"] = result
             envelope["diagnostics"] = validation["diagnostics"]
@@ -183,8 +188,10 @@ def main(argv=None):
                 envelope["status"], code = "PARTIAL", 2
             envelope["scope"] = data.get("scope", {})
             envelope["input_versions"] = data.get("source_versions", {})
-            envelope["coverage"] = {"sections": len(result["section_order"]),
-                                    "references": len(result["used_tokens"])}
+            envelope["coverage"] = (result.get("coverage", {
+                "sections": len(result.get("section_order", [])),
+                "references": len(result.get("used_tokens", []))})
+                if args.compile_kind == "video" else result["coverage"])
             if envelope["status"] != "PARTIAL":
                 envelope["status"] = "OK"
             if args.format == "text":
