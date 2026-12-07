@@ -252,7 +252,7 @@ class PackageCoverageTests(unittest.TestCase):
             base = Path(tmp)
             root = base / "project"
             root.mkdir()
-            source_text = '<!-- N2D-RECORD: A1 -->\\n```json\\n{"id":"A1","kind":"asset","uses":[]}\\n```\\n'
+            source_text = "\n".join(["<!-- N2D-RECORD: A1 -->", "```json", '{"id":"A1","kind":"asset","uses":[]}', "```", ""]) + "\n"
             (root / "assets.md").write_text(source_text, encoding="utf-8")
             (root / "script.md").write_text("剧本输入", encoding="utf-8")
             (root / "state.json").write_text(json.dumps({
