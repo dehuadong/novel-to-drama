@@ -1,4 +1,4 @@
-"""Read-only project asset queries over explicitly registered Markdown sources."""
+"""Read-only project record queries over explicitly registered Markdown sources."""
 import hashlib
 import json
 import re
@@ -57,7 +57,7 @@ def records(config, workline):
             raise ConfigError("INVALID_SHARED_SCOPE", str(artifact.get("artifact_id")))
         if artifact.get("workline") != workline and workline not in shared:
             continue
-        if artifact.get("kind") not in ("asset_inventory", "asset_supplement"):
+        if artifact.get("kind") not in ("asset_inventory", "asset_supplement", "storyboard"):
             continue
         path = inside(root, artifact["path"])
         raw = path.read_bytes()
@@ -84,7 +84,7 @@ def records(config, workline):
             diagnostics.append({"code": "UNINDEXED_SOURCE", "path": artifact["path"]})
         for match in matches:
             payload = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
-            if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in ("asset", "variant", "image_target"):
+            if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in ("asset", "variant", "image_target", "storyboard"):
                 raise ConfigError("INVALID_RECORD", match[1])
             key = (artifact["workline"], payload["id"])
             if key in seen:
@@ -113,7 +113,7 @@ def records(config, workline):
 
 def query(config, workline, kind, key=None, at=None):
     data, root, rows, diagnostics = records(config, workline)
-    if kind not in ("asset", "alias", "variant", "image_target", "required_assets"):
+    if kind not in ("asset", "alias", "variant", "image_target", "storyboard", "required_assets"):
         raise ConfigError("INVALID_QUERY_KIND", kind)
     if kind == "alias":
         if not key:
