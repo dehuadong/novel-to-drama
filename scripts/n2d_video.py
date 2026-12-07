@@ -71,9 +71,10 @@ def _validate_prompt(prompt, segment_id, diagnostics):
 
 def validate(payload):
     diagnostics = []
+    warnings = []
     if not isinstance(payload, dict):
         return {"status": "ERROR", "diagnostics": [_diag("INVALID_PAYLOAD", "root must be object")],
-                "coverage": {"segments": 0, "shots": 0}}
+                "warnings": [], "coverage": {"segments": 0, "shots": 0}}
     if payload.get("schema_version") != 1:
         diagnostics.append(_diag("UNSUPPORTED_SCHEMA", "schema_version must be 1"))
     scope = payload.get("scope")
@@ -88,6 +89,7 @@ def validate(payload):
                 diagnostics.append(_diag("MISSING_INPUT_VERSION", key))
     shots = _index(payload.get("source_shots", []), "source_shots", diagnostics)
     phases = _index(payload.get("source_phases", []), "source_phases", diagnostics)
+    states = _index(payload.get("source_states", []), "source_states", diagnostics)
     assets = _index(payload.get("known_assets", []), "known_assets", diagnostics)
     segments = _index(payload.get("segments", []), "segments", diagnostics)
     if not segments:
@@ -113,6 +115,8 @@ def validate(payload):
     for record in evidence:
         try:
             validate_evidence(record)
+            if record.get("evidence_kind") == "unverified":
+                warnings.append(_diag("UNVERIFIED_MODEL_CAPABILITY", record.get("claim", "unknown capability")))
         except ConfigError as exc:
             diagnostics.append(_diag("INVALID_MODEL_EVIDENCE_RECORD", str(exc)))
     if model.get("model_id") == "seedance-2.5" and model.get("mode") not in (None, "r2v"):
@@ -128,6 +132,10 @@ def validate(payload):
         if isinstance(shot_refs, list):
             covered.update(x for x in shot_refs if isinstance(x, str) and x in shots)
         _refs(segment, "phase_refs", set(phases), segment_id, diagnostics)
+        for field in ("initial_state_ref", "exit_state_ref"):
+            state_ref = segment.get(field)
+            if not isinstance(state_ref, str) or state_ref not in states:
+                diagnostics.append(_diag("UNRESOLVED_" + field.upper(), str(state_ref), segment_id))
         local_interval = segment.get("local_interval")
         if not isinstance(local_interval, dict) or local_interval.get("domain") != "segment":
             diagnostics.append(_diag("MISSING_LOCAL_INTERVAL_DOMAIN", "local_interval must use domain=segment", segment_id))
@@ -140,6 +148,9 @@ def validate(payload):
                 diagnostics.append(_diag("SEGMENT_LOCAL_TIME_MUST_START_AT_ZERO", "local_interval.start_ms must be integer 0", segment_id))
             if isinstance(end, bool) or not isinstance(end, int) or end <= 0:
                 diagnostics.append(_diag("INVALID_SEGMENT_DURATION", "local_interval.end_ms must be positive integer milliseconds", segment_id))
+        margin = segment.get("edit_margin_ms", 0)
+        if isinstance(margin, bool) or not isinstance(margin, int) or margin < 0:
+            diagnostics.append(_diag("INVALID_EDIT_MARGIN", "edit_margin_ms must be a nonnegative integer; zero is valid for hard cuts", segment_id))
         for field, expected_domain in (("story_interval", "story"), ("edit_interval", "edit"), ("source_interval", "source")):
             interval = segment.get(field)
             if interval is not None:
@@ -181,6 +192,7 @@ def validate(payload):
             diagnostics.append(_diag("INVALID_REFERENCE_PLAN", "reference_plan must be a list", segment_id))
             refs = []
         seen = set()
+        segment_slots = set()
         image_count = video_count = audio_count = 0
         ref_av_ms = 0
         for ref in refs:
@@ -190,8 +202,22 @@ def validate(payload):
             if ref["logical_id"] in seen:
                 diagnostics.append(_diag("DUPLICATE_LOGICAL_REFERENCE", ref["logical_id"], segment_id))
             seen.add(ref["logical_id"])
-            if ref.get("status") not in STATUSES:
+            status = ref.get("status")
+            if status not in STATUSES:
                 diagnostics.append(_diag("INVALID_REFERENCE_STATUS", ref["logical_id"], segment_id))
+            slot = ref.get("segment_slot")
+            if slot is not None:
+                if isinstance(slot, bool) or not isinstance(slot, int) or slot < 1 or slot in segment_slots:
+                    diagnostics.append(_diag("INVALID_OR_DUPLICATE_SEGMENT_SLOT", ref["logical_id"], segment_id))
+                else:
+                    segment_slots.add(slot)
+            if not isinstance(ref.get("responsibilities"), list) or not ref["responsibilities"] or any(not isinstance(x, str) or not x.strip() for x in ref["responsibilities"]):
+                diagnostics.append(_diag("MISSING_REFERENCE_RESPONSIBILITY", ref["logical_id"], segment_id))
+            if status == "mounted":
+                if not isinstance(ref.get("actual_slot"), str) or not ref["actual_slot"] or not isinstance(ref.get("mount_evidence"), str) or not ref["mount_evidence"]:
+                    diagnostics.append(_diag("MISSING_ACTUAL_MOUNT_EVIDENCE", ref["logical_id"], segment_id))
+            elif ref.get("actual_slot") is not None:
+                diagnostics.append(_diag("FABRICATED_ACTUAL_SLOT", ref["logical_id"], segment_id))
             if ref.get("kind") not in ("image", "video", "audio"):
                 diagnostics.append(_diag("INVALID_REFERENCE_KIND", ref["logical_id"], segment_id))
             if ref.get("asset_ref") is not None:
@@ -200,7 +226,9 @@ def validate(payload):
                     diagnostics.append(_diag("UNRESOLVED_ASSET_REFERENCE", str(ref["asset_ref"]), segment_id))
                 else:
                     asset_scope = asset.get("scope")
-                    if asset_scope is not None and asset_scope != payload.get("scope"):
+                    if not isinstance(asset_scope, dict):
+                        diagnostics.append(_diag("UNSCOPED_ASSET_REFERENCE", str(ref["asset_ref"]), segment_id))
+                    elif asset_scope != payload.get("scope"):
                         diagnostics.append(_diag("CROSS_SCOPE_ASSET_REFERENCE", str(ref["asset_ref"]), segment_id))
                     asset_version = asset.get("version")
                     if not isinstance(ref.get("asset_version"), str) or not ref["asset_version"]:
@@ -224,7 +252,11 @@ def validate(payload):
                 diagnostics.append(_diag("BYTEPLUS_REFERENCE_COUNT_EXCEEDED", "30 images, 10 videos, 10 audios, 50 total", segment_id))
             if ref_av_ms > 30000:
                 diagnostics.append(_diag("BYTEPLUS_REFERENCE_DURATION_EXCEEDED", "video/audio reference duration exceeds 30000ms", segment_id))
-        for event in segment.get("audio_events", []):
+        audio_events = segment.get("audio_events", [])
+        if not isinstance(audio_events, list):
+            diagnostics.append(_diag("INVALID_AUDIO_EVENTS", "audio_events must be a list", segment_id))
+            audio_events = []
+        for event in audio_events:
             if not isinstance(event, dict):
                 diagnostics.append(_diag("INVALID_AUDIO_EVENT", "audio event must be object", segment_id))
                 continue
@@ -235,7 +267,11 @@ def validate(payload):
                 diagnostics.append(_diag("INVALID_AUDIO_INTERVAL", "audio interval must be positive integer milliseconds", segment_id))
             elif isinstance(end, int) and not isinstance(end, bool) and b > end:
                 diagnostics.append(_diag("AUDIO_EXCEEDS_SEGMENT", "audio interval exceeds local segment duration", segment_id))
-        for dialogue in segment.get("dialogue_sources", []):
+        dialogue_sources = segment.get("dialogue_sources", [])
+        if not isinstance(dialogue_sources, list):
+            diagnostics.append(_diag("INVALID_DIALOGUE_SOURCES", "dialogue_sources must be a list", segment_id))
+            dialogue_sources = []
+        for dialogue in dialogue_sources:
             if not isinstance(dialogue, dict) or not isinstance(dialogue.get("text"), str) or not dialogue["text"]:
                 diagnostics.append(_diag("INVALID_DIALOGUE_SOURCE", "dialogue text is required", segment_id))
                 continue
@@ -243,10 +279,14 @@ def validate(payload):
                 diagnostics.append(_diag("DIALOGUE_NOT_PRESERVED", "original dialogue missing from prompt", segment_id))
             if dialogue.get("speaker") is None or dialogue.get("source_locator") is None:
                 diagnostics.append(_diag("DIALOGUE_SOURCE_UNLOCATED", "speaker and source_locator required", segment_id))
+            delivery_note = dialogue.get("delivery_note")
+            if delivery_note is not None and (not isinstance(delivery_note, str) or delivery_note not in segment.get("prompt", "")):
+                diagnostics.append(_diag("DIALOGUE_DELIVERY_NOTE_MISSING", "parenthetical breath/pause/performance note must be outside the preserved dialogue text", segment_id))
     missing = sorted(set(required_shots) - covered)
     if missing:
         diagnostics.append(_diag("SHOT_COVERAGE_GAP", "uncovered source shots: " + ", ".join(missing)))
-    return {"status": "ERROR" if diagnostics else "OK", "diagnostics": diagnostics,
+    status = "ERROR" if diagnostics else ("PARTIAL" if warnings else "OK")
+    return {"status": status, "diagnostics": diagnostics, "warnings": warnings,
             "coverage": {"segments": len(segments), "source_shots": len(shots),
                          "required_shots": len(required_shots), "covered_shots": len(set(required_shots) & covered),
                          "timeline_intervals": sum(len(s.get("timeline", [])) for s in segments.values()),
@@ -255,7 +295,7 @@ def validate(payload):
 
 def compile_prompts(payload):
     result = validate(payload)
-    if result["status"] != "OK":
+    if result["status"] == "ERROR":
         raise ConfigError("VIDEO_PROMPT_VALIDATION_FAILED", str(result["diagnostics"]))
     return [{"segment_id": segment["id"], "prompt": segment["prompt"]}
             for segment in payload["segments"]]
