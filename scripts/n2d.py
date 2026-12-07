@@ -60,6 +60,8 @@ def main(argv=None):
     video.add_argument("--format", choices=["json", "text"], default="json")
     video_check = sub.add_parser("video-check")
     video_check.add_argument("--input", required=True)
+    video_check.add_argument("--config", "--project", dest="config")
+    video_check.add_argument("--workline")
     storyboard = sub.add_parser("storyboard")
     storyboard.add_argument("action", choices=["validate", "apply-events"])
     storyboard.add_argument("--input", required=True)
@@ -195,7 +197,23 @@ def main(argv=None):
             from n2d_video import validate_video
             data = load_input(args.input)
             result = validate_video(data)
+            if args.config or args.workline:
+                if not args.config or not args.workline:
+                    raise ConfigError("MISSING_FIELD", "cross-stage video-check requires both --config and --workline")
+                from n2d_project import records
+                from n2d_video import validate_segment_sources
+                _, _, project_records, project_diagnostics = records(args.config, args.workline)
+                integrated = validate_segment_sources(data, project_records, project_diagnostics)
+                for item in integrated["diagnostics"]:
+                    if item not in result["diagnostics"]:
+                        result["diagnostics"].append(item)
+                errors = [item for item in result["diagnostics"] if item.get("severity") == "error"]
+                warnings = [item for item in result["diagnostics"] if item.get("severity") == "warning"]
+                result["status"] = "ERROR" if errors else "PARTIAL" if warnings else "OK"
+                result["cross_stage"] = {"status": integrated["status"], "coverage": integrated["coverage"]}
             envelope["result"] = result.get("result", {})
+            if "cross_stage" in result:
+                envelope["result"]["cross_stage"] = result["cross_stage"]
             envelope["scope"] = data.get("scope", {})
             envelope["diagnostics"] = result["diagnostics"]
             envelope["coverage"] = result["coverage"]

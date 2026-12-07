@@ -1,0 +1,328 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from n2d_project import records
+from n2d_video import compile_video, validate_segment, validate_segment_sources
+
+
+def ref(artifact_id, revision, record_id, workline="line-a", project="demo"):
+    return {"scope": {"project": project, "workline": workline},
+            "artifact_id": artifact_id, "revision": revision, "record_id": record_id}
+
+
+def storyboard_payload():
+    return {
+        "id": "BOARD-001", "kind": "storyboard", "schema_version": 1,
+        "scope": {"project": "demo", "workline": "line-a"},
+        "scenes": [{"id": "SCENE-001"}],
+        "beats": [{"id": "BEAT-001", "scene_ref": "SCENE-001",
+                   "script_refs": ["script:scene:001"], "narrative_function": "advance"}],
+        "actions": [],
+        "shots": [{"id": "SHOT-001", "scene_ref": "SCENE-001", "beat_refs": ["BEAT-001"],
+                   "edit_order": 1, "camera": {"world_direction": "toward-door",
+                   "screen_left_right": "subject-on-screen-left", "distance": None},
+                   "state_event_refs": []}],
+        "phases": [{"id": "PHASE-001", "shot_refs": ["SHOT-001"]}],
+        "instances": [], "state_events": [], "panels": []
+    }
+
+
+def segment_payload():
+    return {
+        "id": "SEGMENT-001", "kind": "generation_segment", "schema_version": 1,
+        "scope": {"project": "demo", "workline": "line-a"},
+        "source_versions": {"storyboard": "story-r2"},
+        "segment": {
+            "id": "SEGMENT-001",
+            "planned_generation_duration_ms": 6000,
+            "entry_state_ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
+            "exit_state_ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
+            "reference_plan_ref": ref("p12-reference-plan", "plan-r1", "REFPLAN-001"),
+            "ordered_spans": [{
+                "shot_ref": "SHOT-001", "source_domain": "shot:SHOT-001",
+                "source_interval": {"domain": "shot:SHOT-001", "start_ms": 0, "end_ms": 6000},
+                "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 6000},
+                "phase_refs": ["PHASE-001"]
+            }],
+            "reference_plan": [{
+                "logical_id": "CHAR-A", "ref": ref("p10-assets", "asset-r1", "CHAR-001"),
+                "representation": "portrait-front", "media_type": "image",
+                "necessity": "required",
+                "roles": [{"target": "identity", "controls": ["face"], "excludes": ["pose"]}],
+                "status": "planned"
+            }],
+            "reference_bindings": [{
+                "segment_id": "SEGMENT-001", "logical_id": "CHAR-A", "local_token": "@图1", "order": 0
+            }],
+            "sound_refs": []
+        },
+        "sections": {
+            "画幅风格": "9:16真人写实，低饱和自然光。",
+            "场景资产": "@图1仅约束甲的人物身份，不约束姿态。",
+            "核心人物": "甲，沿用已确认造型。",
+            "站位声明": "甲坐在桌旁，右手持杯。",
+            "时间轴分镜": "00:00–00:06甲放下杯。",
+            "音效": "室内环境声，无配乐。",
+            "强制禁止项": "不增加额外人物或对白。"
+        },
+        "declared_tokens": ["@图1"]
+    }
+
+
+class P10P11P12IntegrationTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / "script.md").write_text("合成场景：甲在桌旁放下杯。", encoding="utf-8")
+        config = {
+            "schema_version": 1, "project_id": "demo", "title": "Synthetic integration",
+            "root": ".", "parts": {"production": {"state_path": "state.json"}},
+            "inputs": {"script_ref": {"path": "script.md", "revision": "script-r1"}}
+        }
+        self.config = self.root / "项目配置.json"
+        self.config.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
+
+        assets = [
+            {"id": "CHAR-001", "kind": "asset", "aliases": ["甲"]},
+            {"id": "PROP-001", "kind": "asset", "aliases": ["杯"]}
+        ]
+        board = storyboard_payload()
+        plan = {"id": "REFPLAN-001", "kind": "reference_plan",
+                "scope": {"project": "demo", "workline": "line-a"}}
+        segment = segment_payload()
+        other_asset = {"id": "CHAR-001", "kind": "asset", "aliases": ["other-line"]}
+
+        def write_records(filename, rows):
+            blocks = []
+            for row in rows:
+                blocks.append("<!-- N2D-RECORD: " + row["id"] + " -->\n\n"
+                              + "```json\n" + json.dumps(row, ensure_ascii=False) + "\n```\n")
+            (self.root / filename).write_text("\n".join(blocks), encoding="utf-8")
+
+        write_records("assets.md", assets)
+        write_records("storyboard.md", [board])
+        write_records("reference-plan.md", [plan])
+        write_records("segments.md", [segment])
+        write_records("other-assets.md", [other_asset])
+        state = {
+            "project_id": "demo", "part": "production",
+            "artifacts": [
+                {"artifact_id": "p10-assets", "path": "assets.md", "revision": "asset-r1",
+                 "kind": "asset_inventory", "workline": "line-a"},
+                {"artifact_id": "p11-storyboard", "path": "storyboard.md", "revision": "story-r2",
+                 "kind": "storyboard", "workline": "line-a"},
+                {"artifact_id": "p12-reference-plan", "path": "reference-plan.md", "revision": "plan-r1",
+                 "kind": "reference_plan", "workline": "line-a"},
+                {"artifact_id": "p12-segments", "path": "segments.md", "revision": "segment-r1",
+                 "kind": "generation_segments", "workline": "line-a"},
+                {"artifact_id": "other-line-assets", "path": "other-assets.md", "revision": "other-r1",
+                 "kind": "asset_inventory", "workline": "line-b"}
+            ]
+        }
+        (self.root / "state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        self.data, self.project_root, self.rows, self.project_diagnostics = records(self.config, "line-a")
+        self.segment = segment
+
+    def test_p10_p11_p12_records_validate_and_compile_end_to_end(self):
+        result = validate_segment(self.segment)
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
+        integrated = validate_segment_sources(self.segment, self.rows)
+        self.assertEqual(integrated["status"], "OK", integrated["diagnostics"])
+        self.assertEqual(integrated["coverage"], {"shots": 1, "phases": 1, "assets": 1})
+        compiled = compile_video(self.segment)
+        self.assertEqual(compiled["section_order"], [
+            "画幅风格", "场景资产", "核心人物", "站位声明", "时间轴分镜", "音效", "强制禁止项"
+        ])
+        self.assertIn("@图1", compiled["prompt"])
+        self.assertEqual(compiled["semantic_status"], "NEEDS_REVIEW")
+
+    def test_unknown_p11_shot_is_rejected(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["ordered_spans"][0]["shot_ref"] = "SHOT-MISSING"
+        data["segment"]["ordered_spans"][0]["source_domain"] = "shot:SHOT-MISSING"
+        data["segment"]["ordered_spans"][0]["source_interval"]["domain"] = "shot:SHOT-MISSING"
+        result = validate_segment_sources(data, self.rows)
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("P11_SHOT_NOT_FOUND", {x["code"] for x in result["diagnostics"]})
+
+    def test_phase_must_map_to_the_referenced_shot(self):
+        data = json.loads(json.dumps(self.segment))
+        board = next(x for x in self.rows if x["kind"] == "storyboard")
+        board["payload"]["phases"][0]["shot_refs"] = []
+        result = validate_segment_sources(data, self.rows)
+        self.assertEqual(result["status"], "ERROR")
+        self.assertTrue({"UPSTREAM_STORYBOARD_MISSING_PHASE_SHOT_MAPPING",
+                         "P11_PHASE_SHOT_MAPPING_MISMATCH"} & {x["code"] for x in result["diagnostics"]})
+
+    def test_stale_storyboard_revision_is_rejected(self):
+        data = json.loads(json.dumps(self.segment))
+        data["source_versions"]["storyboard"] = "story-old"
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("STORYBOARD_SOURCE_VERSION_MISMATCH", {x["code"] for x in result["diagnostics"]})
+
+    def test_stale_p10_asset_revision_is_rejected(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["reference_plan"][0]["ref"]["revision"] = "asset-old"
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("PROJECT_REFERENCE_STALE", {x["code"] for x in result["diagnostics"]})
+
+    def test_p10_reference_must_not_cross_workline_without_explicit_shared_resolution(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["reference_plan"][0]["ref"]["scope"]["workline"] = "line-b"
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("PROJECT_REFERENCE_NOT_FOUND", {x["code"] for x in result["diagnostics"]})
+
+
+    def test_explicitly_shared_p10_asset_can_be_resolved_across_worklines(self):
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        for artifact in state["artifacts"]:
+            if artifact["artifact_id"] == "other-line-assets":
+                artifact["shared_with"] = ["line-a"]
+        state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        _, _, rows, diagnostics = records(self.config, "line-a")
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["reference_plan"][0]["ref"] = ref(
+            "other-line-assets", "other-r1", "CHAR-001", workline="line-b")
+        result = validate_segment_sources(data, rows, diagnostics)
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
+        shared = next(row for row in rows if row["id"] == "CHAR-001" and row["scope"]["workline"] == "line-b")
+        self.assertEqual(shared["access"], {"requested_workline": "line-a", "shared": True})
+
+    def test_asset_reference_without_record_id_is_rejected_when_ambiguous(self):
+        data = json.loads(json.dumps(self.segment))
+        del data["segment"]["reference_plan"][0]["ref"]["record_id"]
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("PROJECT_REFERENCE_AMBIGUOUS", {x["code"] for x in result["diagnostics"]})
+
+    def test_plan_placeholder_is_valid_without_media_file(self):
+        result = validate_segment_sources(self.segment, self.rows)
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
+        item = self.segment["segment"]["reference_plan"][0]
+        self.assertEqual(item["status"], "planned")
+        self.assertNotIn("actual_slot", item)
+        self.assertNotIn("mount_evidence", item)
+
+
+    def test_unknown_generation_duration_remains_partial_across_integration(self):
+        data = json.loads(json.dumps(self.segment))
+        del data["segment"]["planned_generation_duration_ms"]
+        result = validate_segment_sources(data, self.rows)
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertIn("GENERATION_DURATION_UNSPECIFIED", {x["code"] for x in result["diagnostics"]})
+
+    def test_reference_plan_ref_must_resolve_to_registered_plan(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["reference_plan_ref"]["artifact_id"] = "missing-plan"
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("PROJECT_REFERENCE_NOT_FOUND", {x["code"] for x in result["diagnostics"]})
+
+    def test_entry_and_exit_state_refs_must_resolve_to_same_p11_record(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["exit_state_ref"]["record_id"] = "OTHER-BOARD"
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("PROJECT_REFERENCE_NOT_FOUND", {x["code"] for x in result["diagnostics"]})
+
+
+    def test_malformed_source_version_map_is_diagnostic_not_exception(self):
+        data = json.loads(json.dumps(self.segment))
+        data["source_versions"] = None
+        result = validate_segment_sources(data, self.rows)
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("STORYBOARD_SOURCE_VERSION_MISMATCH", {x["code"] for x in result["diagnostics"]})
+
+    def test_malformed_upstream_shot_collection_is_diagnostic_not_exception(self):
+        board = next(x for x in self.rows if x["kind"] == "storyboard")
+        board["payload"]["shots"] = None
+        result = validate_segment_sources(self.segment, self.rows)
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("UPSTREAM_STORYBOARD_INVALID_COLLECTION", {x["code"] for x in result["diagnostics"]})
+
+
+    def test_p10_reference_from_another_project_is_rejected(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["reference_plan"][0]["ref"]["scope"]["project"] = "another-project"
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("REFERENCE_PROJECT_MISMATCH", {x["code"] for x in result["diagnostics"]})
+
+    def test_p11_payload_scope_must_match_indexed_scope(self):
+        board = next(x for x in self.rows if x["kind"] == "storyboard")
+        board["payload"]["scope"]["workline"] = "another-line"
+        result = validate_segment_sources(self.segment, self.rows)
+        self.assertIn("P11_RECORD_SCOPE_MISMATCH", {x["code"] for x in result["diagnostics"]})
+
+    def test_shot_source_domain_must_match_exact_p11_shot(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["ordered_spans"][0]["source_domain"] = "shot:SHOT-OTHER"
+        data["segment"]["ordered_spans"][0]["source_interval"]["domain"] = "shot:SHOT-OTHER"
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("P11_SHOT_SOURCE_DOMAIN_MISMATCH", {x["code"] for x in result["diagnostics"]})
+
+
+    def test_p10_asset_content_digest_must_match_resolved_source(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["reference_plan"][0]["ref"]["sha256"] = "0" * 64
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("PROJECT_REFERENCE_STALE", {x["code"] for x in result["diagnostics"]})
+
+
+    def run_video_check(self, payload, *args):
+        source = self.root / "segment-input.json"
+        source.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        return subprocess.run([
+            sys.executable, str(ROOT / "scripts/n2d.py"), "video-check",
+            "--input", str(source), *map(str, args)
+        ], capture_output=True, text=True, encoding="utf-8")
+
+    def test_video_check_cli_resolves_p10_p11_sources_when_project_is_supplied(self):
+        proc = self.run_video_check(self.segment, "--config", self.config, "--workline", "line-a")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        result = json.loads(proc.stdout)
+        self.assertEqual(result["status"], "OK")
+        self.assertEqual(result["result"]["cross_stage"]["status"], "OK")
+        self.assertEqual(result["result"]["cross_stage"]["coverage"]["shots"], 1)
+
+    def test_video_check_cli_rejects_unresolved_p11_shot(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["ordered_spans"][0]["shot_ref"] = "SHOT-MISSING"
+        data["segment"]["ordered_spans"][0]["source_domain"] = "shot:SHOT-MISSING"
+        data["segment"]["ordered_spans"][0]["source_interval"]["domain"] = "shot:SHOT-MISSING"
+        proc = self.run_video_check(data, "--config", self.config, "--workline", "line-a")
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("P11_SHOT_NOT_FOUND", {x["code"] for x in json.loads(proc.stdout)["diagnostics"]})
+
+    def test_video_check_cli_requires_config_and_workline_together(self):
+        proc = self.run_video_check(self.segment, "--config", self.config)
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(json.loads(proc.stdout)["diagnostics"][0]["code"], "MISSING_FIELD")
+
+
+    def test_stale_dependency_inside_p11_source_is_not_discarded(self):
+        diagnostics = [{"code": "STALE_REFERENCE", "id": "BOARD-001",
+                        "ref": ref("p10-assets", "asset-old", "CHAR-001")}]
+        result = validate_segment_sources(self.segment, self.rows, diagnostics)
+        self.assertIn("PROJECT_INDEX_STALE_REFERENCE", {x["code"] for x in result["diagnostics"]})
+        self.assertEqual(result["status"], "ERROR")
+
+    def test_unverified_selector_dependency_remains_partial(self):
+        diagnostics = [{"code": "SELECTOR_COVERAGE_UNVERIFIED", "id": "BOARD-001",
+                        "ref": {"selector": "portrait-front"}}]
+        result = validate_segment_sources(self.segment, self.rows, diagnostics)
+        self.assertIn("PROJECT_INDEX_SELECTOR_COVERAGE_UNVERIFIED", {x["code"] for x in result["diagnostics"]})
+        self.assertEqual(result["status"], "PARTIAL")
+
+    def test_project_query_does_not_leak_other_workline_records(self):
+        other = [row for row in self.rows if row["scope"]["workline"] == "line-b"]
+        self.assertEqual(other, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
