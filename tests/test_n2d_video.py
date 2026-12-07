@@ -1,0 +1,200 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from n2d_video import validate, compile_prompts, validate_evidence
+from n2d_resources import task, resource
+
+
+def prompt():
+    return """【画幅风格】
+沿用项目已选风格。
+【场景资产】
+计划引用SCENE-1，控制茶室布局。
+【核心人物】
+计划引用CHAR-A，控制人物身份。
+【站位声明】
+00:00甲坐在桌后，右手持杯。
+【时间轴分镜】
+00:00–00:03：甲将杯放在桌面。
+00:03–00:06：甲抬眼说：“请坐。”
+【音效】
+杯底接触桌面时一声轻响；无配乐。
+【强制禁止项】
+不复制杯子，不增加对白。"""
+
+
+def payload():
+    return {
+        "schema_version": 1,
+        "scope": {"project": "demo", "workline": "line-a"},
+        "model_contract": {"model_id": "seedance-2.5", "platform": "other-platform", "mode": "r2v"},
+        "source_shots": [{"id": "SH001"}, {"id": "SH002"}],
+        "source_phases": [{"id": "PH001"}, {"id": "PH002"}],
+        "known_assets": [{"id": "SCENE-1"}, {"id": "CHAR-A"}],
+        "required_shot_refs": ["SH001", "SH002"],
+        "segments": [{
+            "id": "SEG001", "shot_refs": ["SH001", "SH002"], "phase_refs": ["PH001", "PH002"],
+            "local_start_ms": 0, "local_end_ms": 6000,
+            "timeline": [
+                {"start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH001"]},
+                {"start_ms": 3000, "end_ms": 6000, "shot_refs": ["SH002"], "phase_refs": ["PH002"]}
+            ],
+            "prompt": prompt(),
+            "reference_plan": [
+                {"logical_id": "PLAN-SCENE-1", "asset_ref": "SCENE-1", "kind": "image", "status": "planned",
+                 "responsibilities": ["场景布局"], "excludes": ["人物动作"]},
+                {"logical_id": "PLAN-CHAR-A", "asset_ref": "CHAR-A", "kind": "image", "status": "planned",
+                 "responsibilities": ["人物身份"], "excludes": ["姿态"]}
+            ],
+            "audio_events": [{"start_ms": 0, "end_ms": 6000, "kind": "ambience"}],
+            "dialogue_sources": [{"text": "请坐。", "speaker": "甲", "source_locator": "script:scene-1:line-2"}]
+        }]
+    }
+
+
+class VideoPromptContractTests(unittest.TestCase):
+    def test_valid_two_shots_in_one_generation_segment(self):
+        result = validate(payload())
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
+        self.assertEqual(result["coverage"]["covered_shots"], 2)
+
+    def test_single_shot_can_be_split_across_segments_by_phase(self):
+        data = payload()
+        data["source_shots"] = [{"id": "SH001"}]
+        data["source_phases"] = [{"id": "PH001"}, {"id": "PH002"}]
+        data["required_shot_refs"] = ["SH001"]
+        first = data["segments"][0].copy()
+        second = data["segments"][0].copy()
+        first.update({"id": "SEG-A", "shot_refs": ["SH001"], "phase_refs": ["PH001"],
+                      "local_end_ms": 3000,
+                      "timeline": [{"start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH001"]}]})
+        second.update({"id": "SEG-B", "shot_refs": ["SH001"], "phase_refs": ["PH002"],
+                       "local_end_ms": 3000,
+                       "timeline": [{"start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH002"]}]})
+        data["segments"] = [first, second]
+        self.assertEqual(validate(data)["status"], "OK")
+
+    def test_seven_sections_required_once_and_in_order(self):
+        data = payload()
+        data["segments"][0]["prompt"] = prompt().replace("【音效】", "【音效】\n无").replace("【站位声明】", "【时间轴分镜】")
+        result = validate(data)
+        codes = {d["code"] for d in result["diagnostics"]}
+        self.assertIn("SEVEN_SECTION_COUNT", codes)
+        self.assertIn("SEVEN_SECTION_ORDER", codes)
+
+    def test_empty_scene_assets_section_is_valid_if_explicit(self):
+        data = payload()
+        data["segments"][0]["prompt"] = prompt().replace("计划引用SCENE-1，控制茶室布局。", "本段无额外场景资产引用。")
+        data["segments"][0]["reference_plan"] = data["segments"][0]["reference_plan"][1:]
+        self.assertEqual(validate(data)["status"], "OK")
+
+    def test_unfilled_template_slot_is_rejected_but_planned_reference_is_valid(self):
+        data = payload()
+        data["segments"][0]["prompt"] = prompt().replace("沿用项目已选风格。", "〔待填写风格〕")
+        self.assertIn("UNRESOLVED_TEMPLATE_SLOT", {d["code"] for d in validate(data)["diagnostics"]})
+        self.assertEqual(payload()["segments"][0]["reference_plan"][0]["status"], "planned")
+
+    def test_dialogue_source_must_be_preserved(self):
+        data = payload()
+        data["segments"][0]["prompt"] = data["segments"][0]["prompt"].replace("请坐。", "坐下。")
+        self.assertIn("DIALOGUE_NOT_PRESERVED", {d["code"] for d in validate(data)["diagnostics"]})
+
+    def test_visual_timeline_must_be_ordered_but_audio_can_overlap(self):
+        data = payload()
+        data["segments"][0]["timeline"][1]["start_ms"] = 2000
+        codes = {d["code"] for d in validate(data)["diagnostics"]}
+        self.assertIn("TIMELINE_OVERLAP_OR_REORDER", codes)
+        data = payload()
+        data["segments"][0]["audio_events"] = [
+            {"start_ms": 0, "end_ms": 4000, "kind": "dialogue"},
+            {"start_ms": 2000, "end_ms": 6000, "kind": "ambience"}]
+        self.assertEqual(validate(data)["status"], "OK")
+
+    def test_coverage_gap_is_not_passed(self):
+        data = payload()
+        data["segments"][0]["shot_refs"] = ["SH001"]
+        result = validate(data)
+        self.assertIn("SHOT_COVERAGE_GAP", {d["code"] for d in result["diagnostics"]})
+
+    def test_seedance_platform_specific_duration_and_reference_limits(self):
+        data = payload()
+        data["model_contract"]["platform"] = "BytePlus ModelArk"
+        data["segments"][0]["local_end_ms"] = 31000
+        data["segments"][0]["timeline"][1]["end_ms"] = 31000
+        data["segments"][0]["reference_plan"] = [
+            {"logical_id": f"IMG-{i}", "kind": "image", "status": "planned"} for i in range(31)]
+        codes = {d["code"] for d in validate(data)["diagnostics"]}
+        self.assertIn("BYTEPLUS_DURATION_OUT_OF_RANGE", codes)
+        self.assertIn("BYTEPLUS_REFERENCE_COUNT_EXCEEDED", codes)
+
+    def test_other_platform_does_not_inherit_byteplus_limits(self):
+        data = payload()
+        data["model_contract"]["platform"] = "unknown-platform"
+        data["segments"][0]["local_end_ms"] = 31000
+        data["segments"][0]["timeline"][1]["end_ms"] = 31000
+        self.assertNotIn("BYTEPLUS_DURATION_OUT_OF_RANGE", {d["code"] for d in validate(data)["diagnostics"]})
+
+    def test_non_r2v_mode_requires_explicit_selection(self):
+        data = payload()
+        data["model_contract"]["mode"] = "first_last_frame"
+        self.assertIn("UNCONFIRMED_MODEL_MODE", {d["code"] for d in validate(data)["diagnostics"]})
+        data["model_contract"]["mode_selection"] = "user_confirmed"
+        self.assertNotIn("UNCONFIRMED_MODEL_MODE", {d["code"] for d in validate(data)["diagnostics"]})
+
+    def test_compile_returns_text_only_prompt_and_does_not_generate_media(self):
+        result = compile_prompts(payload())
+        self.assertEqual(len(result), 1)
+        self.assertIn("【画幅风格】", result[0]["prompt"])
+
+    def test_evidence_record_requires_scope_and_source(self):
+        evidence = {"claim": "4–30秒", "scope": "BytePlus ModelArk Seedance 2.5", "source_url": "https://docs.byteplus.com/zh-CN/docs/modelark/seedance-2-5", "verified_on": "2026-12-06", "evidence_kind": "official_platform"}
+        self.assertEqual(validate_evidence(evidence)["status"], "OK")
+        del evidence["scope"]
+        with self.assertRaises(Exception):
+            validate_evidence(evidence)
+
+    def test_five_task_routing_and_conditional_resources(self):
+        t1 = task("N2D-P12-T01", context={"model": "seedance-2.5"})
+        ids = {r["id"] for r in t1["resources"]}
+        self.assertTrue({"n2d-p12-m01", "n2d-p12-m02", "n2d-p12-adapter-seedance25"} <= ids)
+        t2 = task("N2D-P12-T02", context={"previsualization": True})
+        self.assertIn("n2d-p12-m04", {r["id"] for r in t2["resources"]})
+        self.assertEqual(len([task_id for task_id in ("N2D-P12-T01","N2D-P12-T02","N2D-P12-T03","N2D-P12-T04","N2D-P12-T05") if task(task_id)["phase"]=="P12"]), 5)
+
+    def test_all_eight_modules_and_unique_seven_section_template_extract(self):
+        for i in range(1, 9):
+            result = resource(f"n2d-p12-m{i:02d}")
+            self.assertIn(f"N2D-P12-M{i:02d}", result["content"])
+            self.assertGreater(len(result["content"]), 200)
+        template = resource("n2d-p12-tpl-video-7")
+        self.assertEqual(template["content"].count("【画幅风格】"), 1)
+        self.assertEqual(template["content"].count("【强制禁止项】"), 1)
+
+    def test_cli_validate_and_compile(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "video.json"
+            source.write_text(json.dumps(payload(), ensure_ascii=False), encoding="utf-8")
+            validate_run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "video", "validate", "--input", str(source)], capture_output=True, text=True)
+            self.assertEqual(validate_run.returncode, 0, validate_run.stdout + validate_run.stderr)
+            self.assertEqual(json.loads(validate_run.stdout)["status"], "OK")
+            compile_run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "video", "--input", str(source)], capture_output=True, text=True)
+            self.assertEqual(compile_run.returncode, 0, compile_run.stdout + compile_run.stderr)
+            self.assertEqual(len(json.loads(compile_run.stdout)["result"]["segments"]), 1)
+
+    def test_parse_failure_is_not_reported_as_pass(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "bad.json"
+            source.write_text("{broken", encoding="utf-8")
+            run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "video", "validate", "--input", str(source)], capture_output=True, text=True)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertEqual(json.loads(run.stdout)["status"], "ERROR")
+
+
+if __name__ == "__main__":
+    unittest.main()
