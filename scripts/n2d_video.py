@@ -49,6 +49,31 @@ def _refs(owner, field, known, label, diagnostics, required=False):
             diagnostics.append(_diag("UNRESOLVED_" + field.upper(), str(ref)))
 
 
+
+def _valid_ref(ref, expected_scope, label, diagnostics, require_record=False):
+    if not isinstance(ref, dict):
+        diagnostics.append(_diag("INVALID_REF", label + " must be a Ref object"))
+        return False
+    scope = ref.get("scope")
+    if not isinstance(scope, dict) or not isinstance(scope.get("project"), str) or not scope["project"]:
+        diagnostics.append(_diag("INVALID_REF_SCOPE", label))
+        return False
+    if scope.get("project") != expected_scope.get("project") or (
+        "workline" in scope and scope.get("workline") != expected_scope.get("workline")
+    ):
+        diagnostics.append(_diag("CROSS_SCOPE_REF", label))
+    if not isinstance(ref.get("artifact_id"), str) or not ref["artifact_id"]:
+        diagnostics.append(_diag("MISSING_REF_ARTIFACT_ID", label))
+    if not isinstance(ref.get("revision"), str) or not ref["revision"]:
+        diagnostics.append(_diag("MISSING_REF_REVISION", label))
+    if require_record and (not isinstance(ref.get("record_id"), str) or not ref["record_id"]):
+        diagnostics.append(_diag("MISSING_REF_RECORD_ID", label))
+    selector = ref.get("selector")
+    if selector is not None and not isinstance(selector, (str, dict, list)):
+        diagnostics.append(_diag("INVALID_REF_SELECTOR", label))
+    return True
+
+
 def _validate_prompt(prompt, segment_id, diagnostics):
     if not isinstance(prompt, str) or not prompt.strip():
         diagnostics.append(_diag("MISSING_PROMPT", "prompt must be nonempty", segment_id))
@@ -94,10 +119,30 @@ def validate(payload):
         for key in ("p10", "p11", "script"):
             if not isinstance(input_versions.get(key), str) or not input_versions[key].strip():
                 diagnostics.append(_diag("MISSING_INPUT_VERSION", key))
+    source_refs = payload.get("source_refs")
+    source_role_refs = {}
+    if not isinstance(source_refs, dict):
+        diagnostics.append(_diag("MISSING_SOURCE_REFS", "source_refs must contain P10, P11 and script Ref objects"))
+        source_refs = {}
+    for role in ("p10_assets", "p11_storyboard", "script"):
+        source_role_refs[role] = source_refs.get(role)
+        _valid_ref(source_role_refs[role], scope if isinstance(scope, dict) else {}, role, diagnostics)
+        version_key = {"p10_assets": "p10", "p11_storyboard": "p11", "script": "script"}[role]
+        if isinstance(source_role_refs[role], dict) and source_role_refs[role].get("revision") != (input_versions.get(version_key) if isinstance(input_versions, dict) else None):
+            diagnostics.append(_diag("SOURCE_REF_VERSION_MISMATCH", role))
     shots = _index(payload.get("source_shots", []), "source_shots", diagnostics)
     phases = _index(payload.get("source_phases", []), "source_phases", diagnostics)
     states = _index(payload.get("source_states", []), "source_states", diagnostics)
     assets = _index(payload.get("known_assets", []), "known_assets", diagnostics)
+    for asset_id, asset in assets.items():
+        asset_ref = asset.get("ref")
+        _valid_ref(asset_ref, scope if isinstance(scope, dict) else {}, "known_asset:" + asset_id, diagnostics, require_record=True)
+        if isinstance(asset_ref, dict):
+            if asset_ref.get("record_id") != asset_id:
+                diagnostics.append(_diag("ASSET_REF_RECORD_ID_MISMATCH", asset_id))
+            p10_ref = source_role_refs.get("p10_assets")
+            if isinstance(p10_ref, dict) and (asset_ref.get("artifact_id") != p10_ref.get("artifact_id") or asset_ref.get("revision") != p10_ref.get("revision")):
+                diagnostics.append(_diag("ASSET_REF_SOURCE_MISMATCH", asset_id))
     segments = _index(payload.get("segments", []), "segments", diagnostics)
     if not segments:
         diagnostics.append(_diag("EMPTY_GENERATION_SEGMENTS", "at least one generation segment is required"))
@@ -237,21 +282,22 @@ def validate(payload):
                 diagnostics.append(_diag("FABRICATED_ACTUAL_SLOT", ref["logical_id"], segment_id))
             if ref.get("kind") not in ("image", "video", "audio"):
                 diagnostics.append(_diag("INVALID_REFERENCE_KIND", ref["logical_id"], segment_id))
-            if ref.get("asset_ref") is not None:
-                asset = assets.get(ref["asset_ref"])
+            if ref.get("asset_ref") is not None or ref.get("asset_version") is not None:
+                diagnostics.append(_diag("LEGACY_ASSET_REF_SHAPE", ref["logical_id"], segment_id))
+            source_ref = ref.get("ref")
+            if source_ref is not None:
+                _valid_ref(source_ref, payload.get("scope", {}), ref["logical_id"], diagnostics, require_record=True)
+                asset_id = source_ref.get("record_id") if isinstance(source_ref, dict) else None
+                asset = assets.get(asset_id) if isinstance(asset_id, str) else None
                 if asset is None:
-                    diagnostics.append(_diag("UNRESOLVED_ASSET_REFERENCE", str(ref["asset_ref"]), segment_id))
-                else:
-                    asset_scope = asset.get("scope")
-                    if not isinstance(asset_scope, dict):
-                        diagnostics.append(_diag("UNSCOPED_ASSET_REFERENCE", str(ref["asset_ref"]), segment_id))
-                    elif asset_scope != payload.get("scope"):
-                        diagnostics.append(_diag("CROSS_SCOPE_ASSET_REFERENCE", str(ref["asset_ref"]), segment_id))
-                    asset_version = asset.get("version")
-                    if not isinstance(ref.get("asset_version"), str) or not ref["asset_version"]:
-                        diagnostics.append(_diag("MISSING_ASSET_VERSION", str(ref["asset_ref"]), segment_id))
-                    elif asset_version is not None and ref["asset_version"] != asset_version:
-                        diagnostics.append(_diag("STALE_ASSET_VERSION", str(ref["asset_ref"]), segment_id))
+                    diagnostics.append(_diag("UNRESOLVED_ASSET_REF", str(asset_id), segment_id))
+                elif isinstance(asset.get("ref"), dict):
+                    registered = asset["ref"]
+                    for field in ("scope", "artifact_id", "revision", "record_id"):
+                        if source_ref.get(field) != registered.get(field):
+                            diagnostics.append(_diag("ASSET_REF_MISMATCH", ref["logical_id"] + ":" + field, segment_id))
+            elif not ref.get("origin") and ref.get("planned_placeholder") is not True:
+                diagnostics.append(_diag("UNRESOLVED_REFERENCE_PLAN_SOURCE", ref["logical_id"], segment_id))
             if ref.get("kind") == "image":
                 image_count += 1
             elif ref.get("kind") == "video":
