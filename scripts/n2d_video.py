@@ -352,6 +352,14 @@ def validate_segment_sources(payload, records):
         return {"status": "ERROR", "diagnostics": [_diag("MISSING_SCOPE", "P12 scope is required")],
                 "coverage": {"shots": 0, "phases": 0, "assets": 0}}
     scope = payload["scope"]
+    segment = payload.get("segment")
+    if not isinstance(segment, dict):
+        return {"status": "ERROR", "diagnostics": [_diag("MISSING_SEGMENT", "P12 segment object is required")],
+                "coverage": {"shots": 0, "phases": 0, "assets": 0}}
+    base_result = validate_segment(payload)
+    if base_result["status"] == "ERROR":
+        return {"status": "ERROR", "diagnostics": base_result["diagnostics"],
+                "coverage": {"shots": 0, "phases": 0, "assets": 0}}
     if not isinstance(records, list):
         return {"status": "ERROR", "diagnostics": [_diag("INVALID_PROJECT_RECORDS", "records must be a list")],
                 "coverage": {"shots": 0, "phases": 0, "assets": 0}}
@@ -394,7 +402,6 @@ def validate_segment_sources(payload, records):
             return None
         return row
 
-    segment = payload.get("segment", {})
     storyboard_refs = []
     for key in ("entry_state_ref", "exit_state_ref"):
         row = resolve(segment.get(key), "segment." + key, {"storyboard"})
@@ -414,6 +421,9 @@ def validate_segment_sources(payload, records):
             diagnostics.append(_diag("STORYBOARD_SOURCE_VERSION_MISMATCH",
                                      "source_versions.storyboard must match the resolved P11 revision"))
         p11 = storyboard.get("payload", {})
+        if p11.get("scope") != storyboard.get("scope"):
+            diagnostics.append(_diag("P11_RECORD_SCOPE_MISMATCH",
+                                     "P11 payload scope must match its indexed record scope"))
         p11_result = validate_storyboard(p11)
         if p11_result["status"] != "OK":
             for item in p11_result["diagnostics"]:
