@@ -1,0 +1,53 @@
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from n2d_templates import compile_template
+
+
+class ResourceVersionTests(unittest.TestCase):
+    def test_image_resource_pins(self):
+        meta = compile_template("PROP-1")
+        payload = {"schema_version": 1, "template_id": "PROP-1",
+                   "values": {s["name"]: "素瓷杯" for s in meta["slots"] if s["required"]},
+                   "template_sha256": meta["sha256"]}
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.json"
+            output = Path(directory) / "output.json"
+            def run():
+                source.write_text(json.dumps(payload), encoding="utf-8")
+                return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"),
+                    "compile", "image", "--input", str(source), "--output", str(output)],
+                    capture_output=True, text=True)
+            proc = run()
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            saved = output.read_bytes()
+            self.assertEqual(json.loads(saved)["input_versions"]["resources"][0]["sha256"], meta["sha256"])
+            payload["template_sha256"] = "0" * 64
+            proc = run()
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("STALE_TEMPLATE_VERSION", proc.stdout)
+            self.assertEqual(output.read_bytes(), saved)
+            payload["template_sha256"] = meta["sha256"]
+            card_path = next(iter(sorted((ROOT / ".agents/skills/visual-asset-prompt-design/references/style-library/cards").glob("*.json"))))
+            card = json.loads(card_path.read_text(encoding="utf-8"))
+            payload["style_ref"] = {"id": card["id"], "version": card["version"]}
+            proc = run()
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            saved = output.read_bytes()
+            style = json.loads(saved)["input_versions"]["resources"][1]
+            self.assertEqual(style["version"], card["version"])
+            payload["style_ref"]["sha256"] = "0" * 64
+            proc = run()
+            self.assertNotEqual(proc.returncode, 0)
+            self.assertIn("STALE_STYLE_VERSION", proc.stdout)
+            self.assertEqual(output.read_bytes(), saved)
+            payload["style_ref"] = {"id": card["id"], "version": "nonexistent-version"}
+            proc = run()
+            self.assertIn("STALE_STYLE_VERSION", proc.stdout)
+            self.assertEqual(output.read_bytes(), saved)
