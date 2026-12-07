@@ -56,7 +56,8 @@ class StoryboardStructureTests(unittest.TestCase):
     def build_payload(self):
         scenes = [{"id": f"S{i:02d}"} for i in range(1, 19)]
         beats = [{"id": f"B{i:02d}", "scene_ref": f"S{i:02d}", "script_refs": ["script:scene:" + str(i)],
-                  "narrative_function": "advance", "decision": "hold"} for i in range(1, 19)]
+                  "narrative_function": "advance", "decision": "hold",
+                  "action_refs": ["ACT-1"] if i == 1 else []} for i in range(1, 19)]
         shots = []
         for i in range(97):
             scene = (i % 18) + 1
@@ -66,7 +67,7 @@ class StoryboardStructureTests(unittest.TestCase):
                               "world_direction": "toward-door", "screen_left_right": "subject-on-screen-left",
                               "distance": None}, "state_event_refs": []})
         shots[0]["state_event_refs"] = ["EV-1"]
-        phases = [{"id": "PH-1", "shot_refs": ["SH001"], "interval": {"start_ms": 0, "end_ms": 1200}},
+        phases = [{"id": "PH-1", "action_ref": "ACT-1", "shot_refs": ["SH001"], "interval": {"start_ms": 0, "end_ms": 1200}},
                   {"id": "PH-2", "shot_refs": ["SH001"], "interval": {"start_ms": 900, "end_ms": 1800}}]
         instances = [{"id": "BOX-1", "asset_ref": "P-BOX-1", "presence": "present", "visibility": "offscreen"}]
         events = [{"id": "EV-1", "instance_ref": "BOX-1", "changes": {"holder": {"from": "A", "to": "B"}},
@@ -76,7 +77,7 @@ class StoryboardStructureTests(unittest.TestCase):
                    "selection_kind": "production", "instant_or_phase": "PH-1",
                    "projection_ref": {"kind": "shot", "id": "SH001"}, "creates_cut": False}]
         return {"schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
-                "scenes": scenes, "beats": beats, "shots": shots, "phases": phases,
+                "scenes": scenes, "beats": beats, "actions": [{"id": "ACT-1"}], "shots": shots, "phases": phases,
                 "instances": instances, "state_events": events, "panels": panels}
 
     def test_synthetic_97_shots_18_scenes_and_many_to_many_phase_mapping(self):
