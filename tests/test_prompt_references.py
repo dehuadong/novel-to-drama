@@ -41,3 +41,23 @@ class PromptReferences(unittest.TestCase):
             invoke({"prompt": "参考[REF:missing]", "references": []}, 1, "ERROR")
             invoke({"prompt": "〔未填变量〕", "references": []}, 1, "ERROR")
             invoke({"prompt": "空间参考[REF:room]", "references": [{"asset": "room", "role": "geometry", "status": "planned", "slot": "@image1"}]}, 1, "ERROR")
+
+    def test_unified_image_cli_reuses_all_locked_templates(self):
+        import json
+        import subprocess
+        from n2d_templates import IDS, compile_template
+        root = Path(__file__).resolve().parents[1]
+        for template in sorted(IDS):
+            with self.subTest(template=template):
+                slots = compile_template(template)["slots"]
+                values = {slot["name"]: "已确认专业描述" for slot in slots if slot["required"]}
+                request = {"schema_version": 1, "template_id": template, "values": values}
+                run = subprocess.run([sys.executable, str(root / "scripts/n2d.py"),
+                                      "compile", "image", "--input", "-"],
+                                     input=json.dumps(request, ensure_ascii=False),
+                                     capture_output=True, text=True, encoding="utf-8")
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                result = json.loads(run.stdout)
+                self.assertEqual(result["result"]["prompt"], compile_template(template, values)["prompt"])
+                self.assertEqual(result["result"]["media_readiness"], "NOT_APPLICABLE")
+                self.assertEqual(result["result"]["semantic_status"], "NEEDS_REVIEW")
