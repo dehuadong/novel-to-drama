@@ -2,7 +2,7 @@
 <!-- N2D-HANDOFF-I02 -->
 
 ## 当前唯一实施入口（2026-12-06）
-PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、draft，分支 implementation/i02-shared-style-p10。最新工程基线 e7d319c24009e00084bcc44ef621b59131587843，PR run 47723894992 completed/success。129 tests OK；技能结构44 checks/0 errors；风格库74 cards/814 slots OK。PR #75 open/draft，未合并。下一任务仅在用户确认后合并，不重做A–E2，不扩大研究。
+PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、draft，分支 implementation/i02-shared-style-p10。最新工程基线 f747220c70c0fa2a67ce07c3756827ebc31e366f，PR run 47723981030 completed/success。129 tests OK；技能结构44 checks/0 errors；风格库索引验证通过。随后新增任务编号规范与回归测试，最新状态以PR head为准。PR #75 open/draft，未合并。下一任务仅在用户确认后合并，不重做A–E2，不扩大研究。
 
 ## 必读与边界
 根 AGENTS.md、R06-integrated-implementation-plan.md v0.3、R06-A-project-initialization-design.md、shared-style-library-implementation-design.md、P10-asset-design-research.md、I02-style-candidate-review.md。按具体问题读其他研究，不重复遍历参考仓库。P0公共初始化决定实际目录与文件名；P1–9与P10–14独立，后者接受实际剧本、范围、制作规格及授权，不强制P9或00-project。前端多来源、多题材、多模式扩展暂停。当前最终交付提示词，计划素材占位合法，不要求真实媒体，不修改projects/。技能开发测试可用CI，创作阶段不引入CI门禁。正式技能不写第三方参考仓库名。每批实际修改、测试、提交、读回；不直接main，不自动合并。
@@ -44,6 +44,13 @@ PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、dr
 - E3发现原样例缺少独立静态特效文字示例；已补充静态特效单一可见状态样例（形态、颜色、亮度、透明度、边缘、空间范围、作用参照、环境响应；明确排除运动过程），并补充同类别不同人物的骨相/体态/识别点差异样例。原有资产匹配推演覆盖转生、伪装、临时状态、父子空间、迁址、交接、组合数量、同名异物/异名同物及补充资产。
 - 最新提交 287d7eb33d3c3642d72bc6bd856549bbb2c17151；push run 47721314513、PR run 47721319659均success，127 tests OK，技能结构44 checks/0 errors，风格库74 cards/814 slots OK。
 - E3-04已完成。下一步E3-05：最终验收记录、PR说明及I03交接；E3-06仍需用户确认后才可合并。
+
+### 阶段任务编号完整化（2026-12-07）
+- 用户指出任务编号与专业模块编号存在相同歧义风险；已将规则扩展到任务标识。
+- 正式任务 ID 必须使用 `N2D-Pxx-Txx`，例如 `N2D-P10-T06` 与 `N2D-P11-T06` 是两个不同任务；任务定义、依赖、注册表、验收记录及跨阶段引用不得使用裸任务编号。
+- 根 AGENTS.md §6.0 已增加任务标识规则：任务 ID 的阶段必须与 phase 字段一致，dependencies 必须引用完整任务 ID；未冻结的阶段不臆造任务编号，改用完整职责名称及研究状态。
+- 当前 task-definitions.json 实际登记10项：P0的 N2D-P0-T01 至 N2D-P0-T05，以及P10的 N2D-P10-T01 至 N2D-P10-T05；当前注册表没有T06/T07任务。P11/P12后续任务注册按各自阶段正式实施时建立，不提前伪造注册项。
+- 新增自动回归：研究及技能Markdown禁止裸T06/T07；任务注册表校验ID格式、phase一致性、唯一性及依赖引用完整性。与既有专业模块锚点检查共用 tests/test_module_reference_policy.py。
 
 ### 专业模块完整锚点统一整改（2026-12-07）
 - 用户确认：探索研究文档同样不得使用裸模块简称；所有阶段专业模块引用必须写完整阶段限定锚点。
