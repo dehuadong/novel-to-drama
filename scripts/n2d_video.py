@@ -60,8 +60,15 @@ def _validate_prompt(prompt, segment_id, diagnostics):
             diagnostics.append(_diag("SEVEN_SECTION_COUNT", heading + " occurs " + str(count) + " times", segment_id))
         else:
             positions.append((prompt.index(heading), heading))
-    if len(positions) == len(SECTIONS) and [h for _, h in sorted(positions)] != list(SECTIONS):
+    ordered = sorted(positions)
+    if len(positions) == len(SECTIONS) and [h for _, h in ordered] != list(SECTIONS):
         diagnostics.append(_diag("SEVEN_SECTION_ORDER", "sections must follow the single canonical order", segment_id))
+    elif len(positions) == len(SECTIONS):
+        for index, (position, heading) in enumerate(ordered):
+            body_start = position + len(heading)
+            body_end = ordered[index + 1][0] if index + 1 < len(ordered) else len(prompt)
+            if not prompt[body_start:body_end].strip():
+                diagnostics.append(_diag("EMPTY_REQUIRED_SECTION", heading, segment_id))
     for marker in ("〔", "〕"):
         if marker in prompt:
             diagnostics.append(_diag("UNRESOLVED_TEMPLATE_SLOT", marker, segment_id))
