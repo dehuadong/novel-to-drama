@@ -117,7 +117,8 @@ def records(config, workline):
             for target in targets:
                 if ref.get("revision") != target["version"]["revision"] or ("sha256" in ref and ref["sha256"] != target["version"]["sha256"]):
                     diagnostics.append({"code": "STALE_REFERENCE", "id": row["id"], "ref": ref})
-                dependency_edges[owner].add((target["scope"]["workline"], target["id"]))
+                if any(relation.get("role") == "derived_from" and relation.get("to") is ref for relation in relations):
+                    dependency_edges[owner].add((target["scope"]["workline"], target["id"]))
             if "selector" in ref:
                 diagnostics.append({"code": "SELECTOR_COVERAGE_UNVERIFIED", "id": row["id"], "ref": ref})
     active, complete = set(), set()
