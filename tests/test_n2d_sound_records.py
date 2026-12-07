@@ -137,14 +137,16 @@ class P13SoundRecordIndexTests(unittest.TestCase):
         bad = dict(self.records[0])
         bad["kind"] = "unregistered_sound_object"
         write_records(self.root / "p13-sound.md", [bad])
-        with self.assertRaisesRegex(ConfigError, "INVALID_RECORD"):
+        with self.assertRaises(ConfigError) as caught:
             records(self.config, "line-a")
+        self.assertEqual(caught.exception.code, "INVALID_RECORD")
 
     def test_duplicate_record_id_in_one_workline_is_rejected(self):
         duplicate = sound_record("VOICE-001", "utterance")
         write_records(self.root / "p13-sound.md", [self.records[0], duplicate])
-        with self.assertRaisesRegex(ConfigError, "DUPLICATE_RECORD"):
+        with self.assertRaises(ConfigError) as caught:
             records(self.config, "line-a")
+        self.assertEqual(caught.exception.code, "DUPLICATE_RECORD")
 
     def test_unindexed_p13_source_is_reported_not_treated_as_covered(self):
         write_records(self.root / "p13-sound.md", [])
