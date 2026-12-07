@@ -369,7 +369,7 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
         return {"status": "ERROR", "diagnostics": [_diag("INVALID_PROJECT_RECORDS", "records must be a list")],
                 "coverage": {"shots": 0, "phases": 0, "assets": 0}}
 
-    def resolve(ref, label, kinds):
+    def resolve(ref, label, kinds, allow_shared=False):
         if not isinstance(ref, dict):
             diagnostics.append(_diag("INVALID_PROJECT_REFERENCE", label))
             return None
