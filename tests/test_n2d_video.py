@@ -222,6 +222,20 @@ class VideoPromptContractTests(unittest.TestCase):
         self.assertIn("MISSING_INPUT_VERSION", codes)
         self.assertIn("MISSING_MODEL_EVIDENCE", codes)
 
+    def test_reference_plan_must_be_explicit_even_when_no_assets_are_needed(self):
+        data = payload()
+        del data["segments"][0]["reference_plan"]
+        self.assertIn("MISSING_REFERENCE_PLAN", {d["code"] for d in validate(data)["diagnostics"]})
+        data["segments"][0]["reference_plan"] = []
+        self.assertEqual(validate(data)["status"], "OK")
+
+    def test_unregistered_non_seedance_model_is_partial_not_assumed_supported(self):
+        data = payload()
+        data["model_contract"] = {"model_id": "other-model", "platform": "unknown-entry", "mode": "text-to-video"}
+        result = validate(data)
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertIn("MISSING_MODEL_EVIDENCE", {d["code"] for d in result["warnings"]})
+
     def test_non_r2v_mode_requires_explicit_selection(self):
         data = payload()
         data["model_contract"]["mode"] = "first_last_frame"
