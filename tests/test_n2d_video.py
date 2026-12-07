@@ -197,6 +197,35 @@ class VideoPromptContractTests(unittest.TestCase):
             self.assertEqual(compile_run.returncode, 0, compile_run.stdout + compile_run.stderr)
             self.assertEqual(len(json.loads(compile_run.stdout)["result"]["segments"]), 1)
 
+    def test_project_query_isolates_registered_video_prompt_worklines(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "项目配置.json"
+            config.write_text(json.dumps({"schema_version": 1, "project_id": "demo", "title": "Demo", "root": ".",
+                "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "script-v1"}}}), encoding="utf-8")
+            (root / "script.md").write_text("剧本输入", encoding="utf-8")
+            records = []
+            for line in ("line-a", "line-b"):
+                rid = "video-" + line
+                payload = {"id": rid, "kind": "video_prompt", "schema_version": 1,
+                           "scope": {"project": "demo", "workline": line},
+                           "segments": [], "source_refs": []}
+                path_name = rid + ".md"
+                (root / path_name).write_text("<!-- N2D-RECORD: " + rid + " -->\\n\\n\\x60\\x60\\x60json\\n" +
+                    json.dumps(payload, ensure_ascii=False) + "\\n\\x60\\x60\\x60\\n", encoding="utf-8")
+                records.append({"artifact_id": rid, "path": path_name, "revision": "1",
+                                "kind": "video_prompt", "workline": line})
+            (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production",
+                "artifacts": records}), encoding="utf-8")
+            proc = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "project", "query",
+                "--config", str(config), "--workline", "line-a", "--kind", "video_prompt", "--id", "video-line-a"],
+                capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            result = json.loads(proc.stdout)
+            self.assertEqual([row["id"] for row in result["result"]["records"]], ["video-line-a"])
+            self.assertEqual(result["scope"], {"project": "demo", "workline": "line-a"})
+
     def test_parse_failure_is_not_reported_as_pass(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "bad.json"
