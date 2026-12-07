@@ -83,8 +83,7 @@ def main(argv=None):
         args = parser.parse_args(argv)
         envelope["operation"] = args.operation
         def load_input(path):
-            if path != "-":
-                return read_json(path)
+            raw = sys.stdin.read() if path == "-" else Path(path).read_text(encoding="utf-8")
             def unique(pairs):
                 value = {}
                 for key, item in pairs:
@@ -94,7 +93,7 @@ def main(argv=None):
                 return value
             def reject_constant(value):
                 raise ValueError("INVALID_JSON_CONSTANT:" + value)
-            data = json.loads(sys.stdin.read(), object_pairs_hook=unique, parse_constant=reject_constant)
+            data = json.loads(raw, object_pairs_hook=unique, parse_constant=reject_constant)
             if not isinstance(data, dict):
                 raise ConfigError("INVALID_JSON", "Expected a JSON object")
             return data
@@ -159,8 +158,17 @@ def main(argv=None):
             data = json.loads(raw, object_pairs_hook=unique_compile, parse_constant=reject_compile_constant)
             if not isinstance(data, dict):
                 raise ConfigError("INVALID_JSON", "Expected an object")
+            if "segment" not in data:
+                raise ConfigError("MISSING_SEGMENT", "P12 compile requires a generation segment")
+            from n2d_video import validate_segment
+            validation = validate_segment(data)
+            if validation["status"] == "ERROR":
+                raise ConfigError("VIDEO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
             result = compile_video(data)
             envelope["result"] = result
+            envelope["diagnostics"] = validation["diagnostics"]
+            if validation["status"] == "PARTIAL":
+                envelope["status"], code = "PARTIAL", 2
             envelope["scope"] = data.get("scope", {})
             envelope["input_versions"] = data.get("source_versions", {})
             envelope["coverage"] = {"sections": len(result["section_order"]),
