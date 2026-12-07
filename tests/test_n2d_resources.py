@@ -178,3 +178,10 @@ class ResourceTests(unittest.TestCase):
         anchors = (root / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
         for phase, last in (("P12", 5), ("P13", 4), ("P14", 5)):
             self.assertIn(f"N2D-{phase}-T01—N2D-{phase}-T{last:02d}", anchors)
+
+    def test_p14_entry_does_not_require_p9_phase_acceptance(self):
+        root = Path(__file__).resolve().parents[1]
+        skill = (root / ".agents/skills/ai-production-prompt-development/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("P0确认的可用剧本", skill)
+        self.assertIn("不要求P9阶段已启用、accepted或其管理文件", skill)
+        self.assertNotIn("P10以P9正式剧本为输入", skill)
