@@ -487,8 +487,6 @@ def skills_cli(argv=None):
     ap = argparse.ArgumentParser(description="N2D 技能开发侧核验")
     ap.add_argument("--repo", default="."); ap.add_argument("--report-dir")
     a = ap.parse_args(argv); root = Path(a.repo).expanduser().resolve(); r = validate_skills(root)
-    for check in r.checks:
-        if check.status == "failed": print(f"FAILED {check.check_id} {check.subject}: {check.message} [{check.evidence}]", file=sys.stderr)
     out = Path(a.report_dir).expanduser().resolve() if a.report_dir else root / ".n2d-skill-reports"
     try: jp, mp = save_report(r, out)
     except OSError as e: print(e, file=sys.stderr); return 2
