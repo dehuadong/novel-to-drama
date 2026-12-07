@@ -59,7 +59,7 @@ def main(argv=None):
         command.add_argument("--input", required=True)
         command.add_argument("--output")
         command.add_argument("--format", choices=["json", "text"], default="json")
-        if compile_kind == "package":
+        if compile_kind in ("video", "package"):
             command.add_argument("--config")
             command.add_argument("--workline")
     video_check = sub.add_parser("video-check")
@@ -217,6 +217,41 @@ def main(argv=None):
                 validation = validate_segment(data)
                 if validation["status"] == "ERROR":
                     raise ConfigError("VIDEO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
+                if getattr(args, "config", None) or getattr(args, "workline", None):
+                    if not args.config or not args.workline:
+                        raise ConfigError("MISSING_FIELD", "video project resolution requires both --config and --workline")
+                    from n2d_project import records
+                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
+                    if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
+                        raise ConfigError("PACKAGE_SCOPE_MISMATCH", "video scope must match --config and --workline")
+                    from n2d_video import validate_segment_sources
+                    integrated = validate_segment_sources(data, indexed, index_diagnostics)
+                    validation["diagnostics"].extend(integrated["diagnostics"])
+                    errors = [d for d in validation["diagnostics"] if d.get("severity") == "error"]
+                    warnings = [d for d in validation["diagnostics"] if d.get("severity") == "warning"]
+                    validation["status"] = "ERROR" if errors else "PARTIAL" if warnings else "OK"
+                    validation["cross_stage"] = {"status": integrated["status"], "coverage": integrated["coverage"]}
+                    used_refs = [data["segment"].get(key) for key in
+                                 ("entry_state_ref", "exit_state_ref", "reference_plan_ref")]
+                    used_refs.extend(item.get("ref") for item in data["segment"].get("reference_plan", [])
+                                     if isinstance(item, dict))
+                    resolved_rows = []
+                    for ref in used_refs:
+                        if not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict):
+                            continue
+                        matches = [row for row in indexed
+                                   if row["scope"].get("project") == ref["scope"].get("project")
+                                   and row["scope"].get("workline") == ref["scope"].get("workline")
+                                   and row["source_locator"].get("artifact_id") == ref.get("artifact_id")
+                                   and (ref.get("record_id") is None or row["id"] == ref.get("record_id"))]
+                        if len(matches) == 1 and matches[0] not in resolved_rows:
+                            resolved_rows.append(matches[0])
+                    data["resolved_source_versions"] = [
+                        {"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                         "record_id": row["id"], "revision": row["version"]["revision"],
+                         "sha256": row["version"]["sha256"]}
+                        for row in resolved_rows
+                    ]
             elif args.compile_kind == "audio":
                 from n2d_audio import validate_audio
                 validation = validate_audio(data)
@@ -242,6 +277,8 @@ def main(argv=None):
             envelope["scope"] = data.get("scope", {})
             envelope["input_versions"] = {"declared": data.get("source_versions", {}),
                                           "resolved": data.get("resolved_source_versions", [])}
+            if args.compile_kind == "video" and "cross_stage" in validation:
+                envelope["result"]["cross_stage"] = validation["cross_stage"]
             envelope["coverage"] = (result.get("coverage", {
                 "sections": len(result.get("section_order", [])),
                 "references": len(result.get("used_tokens", []))})

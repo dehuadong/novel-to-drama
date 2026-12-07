@@ -299,6 +299,75 @@ class VideoCLITests(unittest.TestCase):
         return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), *map(str, args)],
                               input=stdin, capture_output=True, text=True, encoding="utf-8")
 
+    def test_compile_video_resolves_p10_p11_sources_from_project_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "script.md").write_text("场景一：甲进入茶室。", encoding="utf-8")
+            storyboard = {
+                "schema_version": 1, "id": "SB-1", "kind": "storyboard",
+                "scope": {"project": "demo", "workline": "line-a"},
+                "scenes": [{"id": "S1"}],
+                "beats": [{"id": "B1", "scene_ref": "S1", "script_refs": ["script:scene:1"],
+                           "narrative_function": "advance", "decision": "hold", "action_refs": ["ACT-1"]}],
+                "actions": [{"id": "ACT-1"}],
+                "shots": [{"id": "SHOT-001", "scene_ref": "S1", "beat_refs": ["B1"],
+                           "edit_order": 1, "planned_duration": 3.0,
+                           "camera": {"world_direction": "toward-door",
+                                      "screen_left_right": "subject-on-screen-left", "distance": None},
+                           "state_event_refs": []},
+                          {"id": "SHOT-002", "scene_ref": "S1", "beat_refs": ["B1"],
+                           "edit_order": 2, "planned_duration": 3.0,
+                           "camera": {"world_direction": "toward-door",
+                                      "screen_left_right": "subject-on-screen-left", "distance": None},
+                           "state_event_refs": []}],
+                "phases": [{"id": "PHASE-001", "action_ref": "ACT-1", "shot_refs": ["SHOT-001"],
+                            "interval": {"start_ms": 0, "end_ms": 1200}}],
+                "instances": [], "state_events": [], "panels": []
+            }
+            asset = {"id": "A1", "kind": "asset", "aliases": [], "scene_refs": []}
+            ref_plan = {"id": "RP1", "kind": "reference_plan", "uses": []}
+            sources = [
+                ("storyboard.md", "SB-1", storyboard, "p11-board", "storyboard", "r2"),
+                ("asset.md", "A1", asset, "p10-assets", "asset_inventory", "r1"),
+                ("reference-plan.md", "RP1", ref_plan, "p12-reference-plan", "reference_plan", "r3")
+            ]
+            artifacts = []
+            for filename, ident, payload_data, artifact_id, kind, revision in sources:
+                (root / filename).write_text(
+                    f"<!-- N2D-RECORD: {ident} -->\n\n```json\n"
+                    + json.dumps(payload_data, ensure_ascii=False) + "\n```\n",
+                    encoding="utf-8")
+                artifacts.append({"artifact_id": artifact_id, "kind": kind, "path": filename,
+                                  "revision": revision, "workline": "line-a"})
+            (root / "state.json").write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "part": "production",
+                "current_phase": "P12", "status": "pending", "open_questions": [],
+                "artifacts": artifacts
+            }), encoding="utf-8")
+            config = root / "config.json"
+            config.write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "title": "Demo", "root": ".",
+                "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "script-r1"}}
+            }), encoding="utf-8")
+            data = payload()
+            data["segment"]["entry_state_ref"].update({"artifact_id": "p11-board", "record_id": "SB-1"})
+            data["segment"]["exit_state_ref"].update({"artifact_id": "p11-board", "record_id": "SB-1"})
+            data["segment"]["reference_plan_ref"].update({"revision": "r3", "record_id": "RP1"})
+            data["segment"]["reference_plan"][0]["ref"].update({
+                "artifact_id": "p10-assets", "revision": "r1", "record_id": "A1"})
+            source = root / "segment.json"
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            result = self.run_cli("compile", "video", "--input", source,
+                                  "--config", config, "--workline", "line-a")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            envelope = json.loads(result.stdout)
+            self.assertEqual(envelope["status"], "OK")
+            self.assertEqual(envelope["result"]["cross_stage"]["status"], "OK", envelope["diagnostics"])
+            self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["shots"], 2)
+            self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["assets"], 1)
+            self.assertEqual(len(envelope["input_versions"]["resolved"]), 3)
+
     def test_compile_video_json_envelope(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "提示词.json"
