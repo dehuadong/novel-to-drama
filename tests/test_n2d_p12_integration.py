@@ -213,6 +213,21 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         result = validate_segment_sources(data, self.rows)
         self.assertIn("PROJECT_REFERENCE_NOT_FOUND", {x["code"] for x in result["diagnostics"]})
 
+
+    def test_malformed_source_version_map_is_diagnostic_not_exception(self):
+        data = json.loads(json.dumps(self.segment))
+        data["source_versions"] = None
+        result = validate_segment_sources(data, self.rows)
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("STORYBOARD_SOURCE_VERSION_MISMATCH", {x["code"] for x in result["diagnostics"]})
+
+    def test_malformed_upstream_shot_collection_is_diagnostic_not_exception(self):
+        board = next(x for x in self.rows if x["kind"] == "storyboard")
+        board["payload"]["shots"] = None
+        result = validate_segment_sources(self.segment, self.rows)
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("UPSTREAM_STORYBOARD_INVALID_COLLECTION", {x["code"] for x in result["diagnostics"]})
+
     def test_project_query_does_not_leak_other_workline_records(self):
         other = [row for row in self.rows if row["scope"]["workline"] == "line-b"]
         self.assertEqual(other, [])
