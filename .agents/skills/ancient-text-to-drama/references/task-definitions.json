@@ -616,6 +616,33 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p10-m09",
+          "condition": {
+            "op": "eq",
+            "key": "style_translation",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "style-fit",
+          "condition": {
+            "op": "eq",
+            "key": "style_translation",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "style-translation",
+          "condition": {
+            "op": "eq",
+            "key": "style_translation",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [
@@ -627,6 +654,10 @@
           false
         ],
         "spell_vfx": [
+          true,
+          false
+        ],
+        "style_translation": [
           true,
           false
         ]
