@@ -74,8 +74,10 @@ def main(argv=None):
                 "scope": {}, "input_versions": {}, "status": "OK",
                 "result": None, "diagnostics": [], "coverage": {}}
     code = 0
+    output_format = "json"
     try:
         args = parser.parse_args(argv)
+        output_format = getattr(args, "format", "json")
         envelope["operation"] = args.operation
         if args.operation == "init":
             data = read_json(args.input)
@@ -270,7 +272,7 @@ def main(argv=None):
         envelope["status"] = "NEEDS_DECISION" if diagnostic == "NEEDS_DECISION" else "ERROR"
         envelope["diagnostics"].append({"code": diagnostic, "message": str(exc)})
         code = 2 if diagnostic == "NEEDS_DECISION" else 1
-    if args.operation == "compile" and args.format == "text" and envelope["status"] in ("OK", "PARTIAL"):
+    if envelope["operation"] == "compile" and output_format == "text" and envelope["status"] in ("OK", "PARTIAL"):
         print("\\n\\n".join(item["prompt"] for item in envelope["result"]["segments"]))
     else:
         print(json.dumps(envelope, ensure_ascii=False))
