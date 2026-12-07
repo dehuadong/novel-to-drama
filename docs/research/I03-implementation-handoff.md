@@ -1,8 +1,11 @@
 # I03 P11 正式实施交接
 <!-- N2D-HANDOFF-I03 -->
 
-## 当前状态（2026-12-07）
-I03 已在独立分支实施，尚未合并。
+## 最新状态（2026-12-07）
+I03已合并，PR #81 closed/merged；合并提交及当时main HEAD：`80b6197922f1fc46e3d4897c53bef184d27b64ea`。I03验收结果147 tests OK、技能44 checks/0 errors、P10风格库74卡/814槽通过。后续I04已启动，当前入口为 [I04实施交接](I04-implementation-handoff.md)、[Issue #82](https://github.com/dehuadong/novel-to-drama/issues/82)，分支`implementation/i04-p12-video-prompts`。本文件下方I03内容为已完成历史交接，不再表示尚未合并。
+
+## I03历史实施状态（2026-12-07）
+I03已在独立分支实施并合并。
 - Issue：[ #80 — I03：P11 分镜与故事板专业技能实施](https://github.com/dehuadong/novel-to-drama/issues/80)
 - PR：[ #81 — I03 P11 分镜与故事板专业技能实施](https://github.com/dehuadong/novel-to-drama/pull/81)，当前 draft
 - 分支：`implementation/i03-p11-storyboard`
