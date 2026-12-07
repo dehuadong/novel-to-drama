@@ -251,6 +251,21 @@ class VideoCompilationTests(unittest.TestCase):
         self.assertNotEqual(b["sha256"], compile_video(second)["sha256"])
         self.assertEqual(a, compile_video(first))
 
+    def test_explicit_conditional_sentence_preserves_punctuation_and_planned_reference(self):
+        data = payload()
+        data["sections"]["场景资产"] = {"ordered_nodes": [
+            {"kind": "text", "text": "室内木桌。"},
+            {"kind": "conditional", "condition_status": "exclude", "text": "\n另有窗外人群。"},
+            {"kind": "conditional", "condition_status": "include", "text": "\n@图1为计划参考。"},
+        ]}
+        result = compile_video(data)
+        self.assertIn("室内木桌。\n@图1为计划参考。", result["prompt"])
+        self.assertNotIn("窗外人群", result["prompt"])
+        self.assertEqual(result["section_order"], list(SECTIONS))
+        data["sections"]["场景资产"]["ordered_nodes"][1]["condition_status"] = "unknown"
+        with self.assertRaisesRegex(ConfigError, "UNDECIDED_SECTION_CONDITION"):
+            compile_video(data)
+
     def test_missing_section_is_rejected(self):
         data = payload()
         del data["sections"]["音效"]
