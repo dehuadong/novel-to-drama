@@ -178,7 +178,24 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data = json.loads(json.dumps(self.segment))
         data["segment"]["reference_plan"][0]["ref"]["scope"]["workline"] = "line-b"
         result = validate_segment_sources(data, self.rows)
-        self.assertIn("REFERENCE_WORKLINE_MISMATCH", {x["code"] for x in result["diagnostics"]})
+        self.assertIn("PROJECT_REFERENCE_SCOPE_MISMATCH", {x["code"] for x in result["diagnostics"]})
+
+
+    def test_explicitly_shared_p10_asset_can_be_resolved_across_worklines(self):
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        for artifact in state["artifacts"]:
+            if artifact["artifact_id"] == "other-line-assets":
+                artifact["shared_with"] = ["line-a"]
+        state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        _, _, rows, diagnostics = records(self.config, "line-a")
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["reference_plan"][0]["ref"] = ref(
+            "other-line-assets", "other-r1", "CHAR-001", workline="line-b")
+        result = validate_segment_sources(data, rows, diagnostics)
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
+        shared = next(row for row in rows if row["id"] == "CHAR-001" and row["scope"]["workline"] == "line-b")
+        self.assertEqual(shared["access"], {"requested_workline": "line-a", "shared": True})
 
     def test_asset_reference_without_record_id_is_rejected_when_ambiguous(self):
         data = json.loads(json.dumps(self.segment))
