@@ -17,11 +17,11 @@
 | 阶段 | 负责技能 | 专项入口锚点 | 阶段内任务锚点范围 |
 |---|---|---|---|
 | P0 | ancient-text-to-drama | N2D-ENTRY-P0 | N2D-P0-T01—T05 |
-| P1 | original-work-research | N2D-ENTRY-P1 | N2D-P1-T01—T06 |
+| P1 | original-work-research | N2D-ENTRY-P1 | N2D-P1-T01—N2D-P1-T06 |
 | P2 | original-work-research | N2D-ENTRY-P2 | N2D-P2-T01—T04 |
 | P3 | story-mining | N2D-ENTRY-P3 | N2D-P3-T01—T04 |
 | P4 | story-mining | N2D-ENTRY-P4 | N2D-P4-T01—T05 |
-| P5 | drama-adaptation-development | N2D-ENTRY-P5 | N2D-P5-T00—T07 |
+| P5 | drama-adaptation-development | N2D-ENTRY-P5 | N2D-P5-T00—N2D-P5-T07 |
 | P6 | ancient-text-to-drama | N2D-ENTRY-P6 | N2D-P6-T01—T04 |
 | P7 | ai-screenplay-development | N2D-ENTRY-P7 | N2D-P7-T01—T04 |
 | P8 | ai-screenplay-development | N2D-ENTRY-P8 | N2D-P8-T01—T03 |
@@ -79,7 +79,7 @@ P0确认实际配置路径及项目根，公共配置登记已启用部分、实
 - T03 利用已有成果及可读数字文本整理完整正文，不重复抓取、OCR或无差别查看影像。
 - T04 检查回目、顺序、缺段、重复、截断、乱码及故事连贯性。
 - T05 处理影响理解、人物行动、因果和关键情节的实质疑点，继承既有核验成果。
-- T06 清理排版、核对分章/分回正文与全本合订文本、完成正文审查和用户验收。
+- N2D-P1-T06 清理排版、核对分章/分回正文与全本合订文本、完成正文审查和用户验收。
 
 退出条件：正文覆盖完整、故事内容忠实连贯、文字可读且排版统一；重要疑点已解决或明确标注；分章/分回正文与合订文本一致；经实际内容审查和用户验收后冻结。无需来源登记、来源索引、影像页码或版本谱系。P1未验收不得进入P2。
 
