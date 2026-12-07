@@ -1,18 +1,19 @@
 # I04 P12–P14共享注册与跨阶段接口实施交接
 <!-- N2D-HANDOFF-I04 -->
 
-## 当前实施状态（2026-12-07）
+## 当前实施状态（2026-12-07，I04-D已验收并合并）
 
-- I04-A 已合并：PR [#85](https://github.com/dehuadong/novel-to-drama/pull/85)，合并提交 `ac53602ab046a458626e5f0308b9674d5843d0855`。
-- I04-B 已验收并合并：PR [#87](https://github.com/dehuadong/novel-to-drama/pull/87)，合并提交 `02c34ce61c2144c18a22cea69ebe887dfa1e0e5c`；Issue #86 已关闭。
-- 当前批次：I04-C P12机械执行层。
-- Issue：[ #88 — I04-C：P12生成段校验、七段式文字编译与查询接口](https://github.com/dehuadong/novel-to-drama/issues/88)。
-- 分支：`implementation/i04-c-p12-mechanical-execution`。
-- PR：[ #89 — I04-C：P12生成段校验与七段式文字编译](https://github.com/dehuadong/novel-to-drama/pull/89)，Ready for review，等待用户验收合并。
-- PR基线：`02c34ce61c2144c18a22cea69ebe887dfa1e0e5c`；最新HEAD：`ed2cb9ca5a9c3f28a50d7186b0f5e622e9dbba5b`。
-- 代码提交Actions run：`47748825569` success；205 tests OK；53 skill checks/0 errors；74 style cards/814 slots。交接同步后的PR run `47748988601`正在验证，最终状态以PR最新检查为准。
-- PR changed files 9项（含两份交接文档），`projects/`为0；未生成真实媒体。
-- I04-C合并后进入I04-D：完整测试矩阵、跨阶段集成、专业复核与最终验收。不得提前启动I05/P13/P14机械实施。
+- I04-A：PR [#85](https://github.com/dehuadong/novel-to-drama/pull/85) 已合并，merge commit `ac53602ab046a458626e5f0308b9674d5843d0855`。
+- I04-B：PR [#87](https://github.com/dehuadong/novel-to-drama/pull/87) 已合并，merge commit `02c34ce61c2144c18a22cea69ebe887dfa1e0e5c`；Issue #86 已关闭。
+- I04-C：PR [#89](https://github.com/dehuadong/novel-to-drama/pull/89) 已经用户验收并合并，merge commit `91d8ba9f46ca2780a5f0de955fec35d3dda6fb63`；Issue #88 已关闭。
+- I04-C验证：Actions run `47749050229` success；205 tests OK；53 skill checks / 0 errors；74 style cards / 814 slots。
+- I04-C PR变更9项，`projects/`为0；没有生成真实媒体。
+- I04-D：PR [#92](https://github.com/dehuadong/novel-to-drama/pull/92) 已由用户验收并合并，merge commit `173ea1ceaaddbc5995f3b7debcd44eba8ab016b4`；Issue #90 已完成并关闭。
+- I04-D验证：Actions run `47752545513` success；229 tests OK；53 skill checks / 0 errors；74 style cards / 814 slots。
+- I04-D跨阶段入口：`n2d.py video-check --config FILE --workline LINE`；校验P10资产与P11分镜/状态到P12生成段的来源、版本、scope、镜/相位映射；跨工作线共享必须有显式`shared_with`授权。
+- I04-D验收矩阵：`docs/research/I04-D-validation-matrix.md`，追踪ME07 V01–V09及C01/C02候选，并记录P12 M01–M08专业复核与未实施边界。
+- 当前I04阶段：I04-A/B/C/D均已合并；P13声音编译、P14交付汇编和R06 I06全阶段集成仍为后续工作，不得误报为已实施。
+- 不重做P12专业研究，不扩展真实媒体生成。
 
 ## 必读依据
 
@@ -67,7 +68,7 @@
 
 所有跨阶段引用必须使用完整 `N2D-Pxx-Txx` / `N2D-Pxx-Mxx` 标识；机械资源ID（如 `n2d-p12-m08`）与专业锚点（如 `N2D-P12-M08`）不可互换。
 
-## I04-C 当前实现范围与验收记录
+## I04-C 已合并实现范围与验收记录
 
 ### 已实现
 
@@ -90,7 +91,7 @@
 
 ### 工程验收
 
-- 最新PR Actions run `47748825569`：205 tests OK。
+- PR Actions run `47749050229`：205 tests OK。
 - 技能结构检查：53 checks / 0 errors。
 - 风格库只读核验：74 cards / 814 slots。
 - PR变更9项：`scripts/n2d.py`、`scripts/n2d_compile.py`、`scripts/n2d_core.py`、`scripts/n2d_project.py`、`scripts/n2d_video.py`、`tests/test_n2d_core.py`、`tests/test_n2d_video.py`、`docs/research/I04-implementation-handoff.md`、`docs/research/P11-P12-implementation-handoff.md`。
@@ -112,4 +113,4 @@
 
 ## 后续入口
 
-I04-C经用户验收并合并后，从最新main启动I04-D：按R06 §5及ME07完成全测试矩阵追踪、端到端集成、跨阶段接口复核、P12专业迁移人工审查及最终验收。I04-D不重做P12专业研究，不扩展真实媒体生成。
+从最新main启动Issue #90（I04-D）：按R06 §5及ME07完成全测试矩阵逐项追踪、P10/P11→P12端到端集成、跨阶段单源接口复核、P12专业迁移人工审查及最终验收。先读取AGENTS.md、R06、ME05、ME07及本文件列出的研究原文，再核对当前main实现；不得把测试数量当成矩阵覆盖证明。I04-D不重做P12专业研究，不实施P13/P14机械编译，不扩展真实媒体生成。

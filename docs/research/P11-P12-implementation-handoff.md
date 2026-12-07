@@ -1,14 +1,25 @@
 # P11/P12 研究整合与实施交接
 
+## 当前实施状态覆盖说明（2026-12-07，I04-D已验收并合并）
+
+本节覆盖本文更早的I04-C“等待验收”、PR #89 Draft及“I04-C合并前不启动I04-D”等历史状态记录；那些内容保留为当时记录，不再作为当前指令。
+
+- I04-A PR #85、I04-B PR #87、I04-C PR #89、I04-D PR #92均已合并。
+- I04-D PR #92 merge commit：`173ea1ceaaddbc5995f3b7debcd44eba8ab016b4`。
+- I04-D Actions run `47752545513`：229 tests OK；53 skill checks / 0 errors；74 style cards / 814 slots。
+- I04-D验收矩阵：`docs/research/I04-D-validation-matrix.md`。
+- P12跨阶段项目感知检查入口：`n2d.py video-check --config FILE --workline LINE`。
+- I04-D Issue #90已关闭。I04-A/B/C/D当前批次均已结束。
+- 后续不得把P13声音编译、P14交付汇编或R06 I06全阶段集成写成已完成；它们仍须按R06顺序独立立项/实施。
+- 本文件早期ME01–ME07研究续接内容属于历史研究记录；当前实施状态及唯一交接入口以`I04-implementation-handoff.md`和I04-D验收矩阵为准。
+
 ## 最新实施状态（2026-12-07更新）
 
 I04-A P12完整专业技能包已合并：PR [#85](https://github.com/dehuadong/novel-to-drama/pull/85)，merge commit `ac53602ab046a458626e5f0308b9674d5843d0855`。P12五任务、八模块及Seedance官方适配进入main。
 
 I04-B共享注册与跨阶段接口已验收并合并：PR [#87](https://github.com/dehuadong/novel-to-drama/pull/87)，merge commit `02c34ce61c2144c18a22cea69ebe887dfa1e0e5c`；P12/P13/P14任务与模块注册、单源接口已进入main。
 
-当前I04-C P12机械执行层已完成实现及工程验证，等待用户验收：Issue [#88](https://github.com/dehuadong/novel-to-drama/issues/88)、PR [#89](https://github.com/dehuadong/novel-to-drama/pull/89)、分支 `implementation/i04-c-p12-mechanical-execution`。最新HEAD `ed2cb9ca5a9c3f28a50d7186b0f5e622e9dbba5b`；Actions run `47748825569`：205 tests OK、53 skill checks/0 errors、74 style cards/814 slots；PR变更7项，`projects/`为0。当前PR仍为Draft，最终Ready状态以PR最新状态为准。
-
-详细执行入口及I04-D后续路线见 [I04实施交接](I04-implementation-handoff.md)。I04-C合并前不启动I04-D，不重做P12专业研究。
+I04-C已验收并合并：PR [#89](https://github.com/dehuadong/novel-to-drama/pull/89)，merge commit `91d8ba9f46ca2780a5f0de955fec35d3dda6fb63`。I04-D已验收并合并：PR [#92](https://github.com/dehuadong/novel-to-drama/pull/92)，merge commit `173ea1ceaaddbc5995f3b7debcd44eba8ab016b4`。详细实施状态及后续入口见 [I04实施交接](I04-implementation-handoff.md) 和 [I04-D验收矩阵](I04-D-validation-matrix.md)。
 
 <!-- N2D-HANDOFF-P11-P12 -->
 
@@ -84,3 +95,14 @@ ME04整体完成，v0.11，提交 0488637bbf58d05e25d238456cf7c7a28e99764d，锚
 
 ## 模型能力研究结论修订（2026-12-06，优先于旧结论）
 此前对参考仓库模型能力的疑问不得直接转化为不采纳结论。依据 P12-video-prompt-design-research.md 第7.4节及末尾官方能力复核记录，Seedance 2.5 的4–30秒、30图/10视频/10音频及多镜头能力作为当前适配设计基线；正式实施时按实际平台接口核对证据及适用范围，保留参考库专业方法，不能以旧技能或旧测试为设计上限。官方证据记录须可追溯，若入口或版本不同则明确差异，不将参考经验误作通用硬限制。500字、3600/4000字及25–30秒建议保留原研究及适用性分析，不直接废弃。计划素材占位合法，当前不要求真实媒体。此次修订影响P10资产规划、P11导演镜头与生成段交接、P12时间轴/素材接线/模型适配、P13声画预算及P14汇编验收；各阶段继承同一能力配置，不重复硬编码。不得将30秒或最大素材数当成每段必须达到的创作指标。I04落实正式能力资源和边界校验，I02/I03先继承能力基线，I05/I06验证跨阶段一致性。未进行实际生成测试。
+
+## I04实施最新状态（2026-12-07，优先于本文件此前ME05/ME06研究续接状态）
+
+本文件前述ME05研究续接段属于历史记录，不再是当前执行入口。当前P12专业技能及机械执行已按独立批次完成：
+- I04-A PR #85：P12完整专业技能包已合并。
+- I04-B PR #87：P12/P13/P14共享注册与跨阶段接口已合并。
+- I04-C PR #89：P12生成段校验、七段式文字编译、只读项目查询与CLI已由用户验收并合并，merge commit `91d8ba9f46ca2780a5f0de955fec35d3dda6fb63`。
+- I04-C工程证据：205 tests OK；53 skill checks / 0 errors；74 style cards / 814 slots；未修改`projects/`，未生成真实媒体。
+- 当前后续入口为 [I04实施交接](I04-implementation-handoff.md) 及 [Issue #90](https://github.com/dehuadong/novel-to-drama/issues/90)：I04-D完整测试矩阵、跨阶段集成、专业复核和最终验收。
+- 不重新研究P12专业方法；不提前实施P13/P14机械编译；不把ME05历史研究任务误认为当前未完成事项。
+
