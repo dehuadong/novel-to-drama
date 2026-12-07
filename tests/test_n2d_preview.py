@@ -3,7 +3,7 @@ import json
 import subprocess
 import sys
 import unittest
-from test_n2d_p12_integration import ROOT, storyboard_payload
+from test_n2d_p12_integration import ROOT, storyboard_payload, ref
 from n2d_preview import compile_preview
 from n2d_core import ConfigError
 
@@ -54,3 +54,45 @@ class PreviewTests(unittest.TestCase):
                 data["source_versions"] = {}
             with self.subTest(mutation=mutation), self.assertRaises(ConfigError):
                 compile_preview(data)
+
+    def test_explicit_reading_order(self):
+        data = payload()
+        data["ordered_panels"].reverse()
+        with self.assertRaises(ConfigError):
+            compile_preview(data)
+        data["page_header"]["cell_order"] = [3, 2, 1]
+        data["page_header"]["reading_order"] = "从右到左"
+        result = compile_preview(data)
+        self.assertEqual([p["cell"] for p in result["panel_mapping"]], [3, 2, 1])
+
+    def test_project_preview_cli(self):
+        from test_n2d_p12_integration import P10P11P12IntegrationTests
+        fixture = P10P11P12IntegrationTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        data = payload()
+        board = data.pop("storyboard")
+        source = fixture.root / "storyboard.md"
+        source.write_text("<!-- N2D-RECORD: BOARD-001 -->\n\n```json\n" +
+                          json.dumps(board) + "\n```\n", encoding="utf-8")
+        data["scope"] = {"project": "demo", "workline": "line-a"}
+        data["storyboard_ref"] = ref("p11-storyboard", "story-r2", "BOARD-001")
+        data["references"][0].update({"asset": "CHAR-001", "role": "identity",
+                                      "ref": ref("p10-assets", "asset-r1", "CHAR-001")})
+        data["shared_constraints"] = "参考[REF:CHAR-001]保持身份。"
+        def invoke(*extra):
+            return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "preview",
+                                   "--input", "-", "--config", str(fixture.config), "--workline", "line-a", *extra],
+                                  input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
+        original = source.read_bytes()
+        run = invoke()
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertEqual(len(json.loads(run.stdout)["input_versions"]["resolved"]), 2)
+        self.assertNotEqual(invoke("--output", str(source)).returncode, 0)
+        self.assertEqual(source.read_bytes(), original)
+        data["storyboard"] = copy.deepcopy(board)
+        data["storyboard"]["panels"].reverse()
+        self.assertNotEqual(invoke().returncode, 0)
+        del data["storyboard"]
+        data["storyboard_ref"]["revision"] = "old"
+        self.assertNotEqual(invoke().returncode, 0)
