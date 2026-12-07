@@ -37,6 +37,21 @@ class ProductionPipelineE2ETests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "script.md").write_text("第一场：甲在茶室放下瓷杯，说：请坐。", encoding="utf-8")
+            config = root / "任意名称-config.json"
+            init_input = root / "p0-init.json"
+            init_input.write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "title": "Synthetic pipeline",
+                "root": ".", "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "script-r1"},
+                           "scope": "all", "production_requirements": {"format": "prompt"},
+                           "authorization": True}
+            }, ensure_ascii=False), encoding="utf-8")
+            initialized = self.run_cli("init", "--config", config, "--root", root,
+                                       "--input", init_input, "--apply")
+            self.assertEqual(initialized.returncode, 0, initialized.stdout + initialized.stderr)
+            self.assertTrue((root / "state.json").is_file())
+            self.assertTrue(config.is_file())
+            self.assertFalse((root / "00-project").exists())
 
             asset = indexed_row("A1", "asset", aliases=["瓷杯"], scene_refs=["S1"])
             storyboard = indexed_row(
@@ -82,17 +97,11 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 write_record(root, "segments.md", "p12-segments", "generation_segments", "r4", [p12_segment]),
                 write_record(root, "audio.md", "p13-audio", "audio_editing_plan", "r5", p13)
             ]
-            (root / "state.json").write_text(json.dumps({
-                "schema_version": 1, "project_id": "demo", "part": "production",
-                "current_phase": "P14", "status": "pending", "open_questions": [],
-                "artifacts": artifacts
-            }, ensure_ascii=False), encoding="utf-8")
-            config = root / "config.json"
-            config.write_text(json.dumps({
-                "schema_version": 1, "project_id": "demo", "title": "Synthetic pipeline",
-                "root": ".", "parts": {"production": {"state_path": "state.json"}},
-                "inputs": {"script_ref": {"path": "script.md", "revision": "script-r1"}}
-            }, ensure_ascii=False), encoding="utf-8")
+            state_path = root / "state.json"
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            state.update({"current_phase": "P14", "status": "pending",
+                          "open_questions": [], "artifacts": artifacts})
+            state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
 
             # P12 consumes the registered P10/P11 records and preserves seven-section prompt order.
             p12 = {

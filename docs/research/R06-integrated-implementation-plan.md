@@ -109,3 +109,16 @@ I05交付分为：①四份资源完整来源/方法/调用关系研究；②P10
 **I06-02D-5 / PR #127：已验收合并（提交 `b54940c8`）。** 新增`tests/test_n2d_integration.py`，通过真实Python CLI子进程及合成项目目录串联剧本输入、P10资产、P11故事板、P12七段式生成段、P13角色声音基准/逐句配音/声音事件/剪辑关系、P14八个交付目标及最终汇编。验证P12解析P10/P11索引来源，P13仅消费P12显式`sound_refs`，P14逐项解析Ref/selector/revision/sha256，实际消费版本清单排除未引用目录记录。最终交付仍标记`NEEDS_REVIEW`/`NOT_ACCEPTED`，不自动验收或推进阶段。最新main基线CI #7231通过：280项测试、技能包结构及风格索引只读验证通过。原堆叠PR #126因PR #125 squash合并后基线历史分叉而关闭，由基于main的PR #127替代并已合并。
 
 **I06-02D当前批次完成，不等于I06整体验收完成。** 尚需按§5矩阵核对ME07九族/165项映射、各阶段专业资源迁移证据、P10–P14跨阶段接口及剩余旧接口/兼容性边界；尤其不得将280项工程测试通过误写为真实媒体生成、专业语义审查或成片验收。下一批应以R06 §7的最终检查清单为依据，先做差距盘点，再逐项补齐并形成独立验收证据。
+
+
+## I06-04命令边界裁定：image/preview（2026-12-07）
+对照R06 §3、P10/P11正式入口及项目已确认的提示词交付边界：
+- `compile image`不作为当前机械编译命令：P10交付是图像生成提示词、资产模板与计划素材引用；使用既有`template`、style-library及任务/资源提取入口。当前不生成/编译实际图像文件。
+- `compile preview`不作为当前机械编译命令：P11交付是文字分镜、状态结构及按需故事板/预演提示词；使用既有`storyboard validate`、task/resource入口。当前不生成/编译实际故事板图或预演视频。
+- 这两项是当前项目提示词生产范围内的明确`NOT_APPLICABLE`，不是遗漏的伪实现；计划素材占位合法，未来若新增实际媒体生成阶段，须另行研究授权和工具接口。
+- 当前统一编译实际支持：P12 `compile video`（文字视频提示词）、P13 `compile audio`（文字声音提示词）、P14 `compile package`（文字交付汇编）。screenplay专业检查仍返回UNVERIFIED，属于独立未实现能力，不与P10–P14混淆。
+此裁定优先于§3中将全部image/preview/video/audio/package并列为必须实现的旧式接口表述；不改变P10/P11专业任务与提示词交付。
+
+
+## I06-04最终回归审查（独立PR待验收）
+详见 [I06-04-final-integration-acceptance-audit.md](I06-04-final-integration-acceptance-audit.md)。本轮核对29任务、90资源、33个资源文件路径、88个唯一锚点；发现并修复旧legacy CLI测试直接读取真实`projects/san-sui-ping-yao`的CI隔离违规，改为临时合成manifest并增加防回归策略测试。另修复README中P14 package已实现/未实现的自相矛盾，明确P10 image媒体编译及P11 preview媒体编译在当前提示词交付范围内为NOT_APPLICABLE，保留P10 template/style-library与P11 storyboard/task/resource入口；并将P0 CLI init纳入P10–P14真实CLI合成链。GitHub Actions #7237已通过：281项测试、技能结构53 checks/0 errors、风格索引74 cards/814 slots只读验证通过。此批PR及用户验收仍未完成，不宣称I06最终通过。
