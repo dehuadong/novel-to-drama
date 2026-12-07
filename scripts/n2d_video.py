@@ -394,13 +394,18 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
                       and row.get("scope", {}).get("project") == scope.get("project")
                       and row.get("scope", {}).get("workline") == ref_workline
                       and row.get("source_locator", {}).get("artifact_id") == artifact_id
-                      and (ref.get("record_id") is None or row.get("id") == ref.get("record_id"))
-                      and (not cross_workline or (
-                          row.get("access", {}).get("requested_workline") == scope.get("workline")
-                          and row.get("access", {}).get("shared") is True))]
+                      and (ref.get("record_id") is None or row.get("id") == ref.get("record_id"))]
         if not candidates:
             diagnostics.append(_diag("PROJECT_REFERENCE_NOT_FOUND", label, ref=ref))
             return None
+        if cross_workline:
+            candidates = [row for row in candidates if (
+                row.get("access", {}).get("requested_workline") == scope.get("workline")
+                and row.get("access", {}).get("shared") is True)]
+            if not candidates:
+                diagnostics.append(_diag("PROJECT_REFERENCE_NOT_SHARED", label,
+                                         "cross-workline reference lacks explicit shared_with authorization", ref=ref))
+                return None
         if len(candidates) != 1:
             diagnostics.append(_diag("PROJECT_REFERENCE_AMBIGUOUS", label, ref=ref))
             return None
