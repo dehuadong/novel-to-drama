@@ -39,9 +39,14 @@ class StoryboardResourceTests(unittest.TestCase):
         self.assertTrue({"n2d-p10-m09", "style-fit", "style-translation"} <= t3_style)
 
     def test_all_nine_modules_and_seven_templates_are_extractable(self):
+        module_evidence = {
+            1: "情境选择库", 2: "摄影几何", 3: "表演三通道", 4: "九档景别",
+            5: "动作因果链", 6: "三层分离", 7: "镜级状态", 8: "面板提示词模板", 9: "内容审查",
+        }
         for i in range(1, 10):
             result = resource(f"n2d-p11-m{i:02d}")
             self.assertIn(f"N2D-P11-M{i:02d}", result["content"])
+            self.assertIn(module_evidence[i], result["content"])
         for key in ("beat", "space", "shot", "state", "action", "vfx", "panel"):
             result = resource("n2d-p11-tpl-" + key)
             self.assertIn("N2D-P11-TPL-" + key.upper(), result["content"])
