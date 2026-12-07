@@ -13,7 +13,7 @@
 |项目状态|现有manifest/artifact/task-log/workflow-state职责|范围化查询，workflow-state派生导航，不建平行总账|
 任务定义与资源元数据分别维护各自事实：任务→资源调用关系只在任务定义维护，资源→适用任务反向索引自动生成；资源固有能力/类型在registry，任务特定required/conditional/互斥/顺序在调用边。若已有Markdown调用声明暂保留，实施时迁移为引用或生成导航，不能长期双维护。目录位置、schema及入口由R06冻结。
 ## 2 候选契约
-任务定义字段：id, phase_id, skill_id, entry_anchor, title, applicability, dependencies, resource_calls, outputs, legacy_aliases。任务实例另由现有task-log记录scope/状态/证据，不复制定义。T00前置检查不自动变正式任务。P1 T07历史兼容映射需区分旧T06/T07语义，不静默合并历史状态。
+任务定义字段：id, phase_id, skill_id, entry_anchor, title, applicability, dependencies, resource_calls, outputs, legacy_aliases。任务实例另由现有task-log记录scope/状态/证据，不复制定义。T00前置检查不自动变正式任务。P1的 N2D-P1-T07 历史兼容映射需区分旧 N2D-P1-T06/N2D-P1-T07 语义，不静默合并历史状态。
 资源字段：id, kind(module/template/style/adapter/protocol), path(仓库相对), anchor(精确), revision或内容摘要（派生，不手填hash）, extent(whole_file/section/explicit_range), requires(资源自身不可分依赖), parameter_contract_ref(适用时)。调用边：resource_id, requirement(required/conditional), condition(可确定谓词或professional_decision), selection_group, order/dependencies, purpose。互斥组选型未决返回NEEDS_DECISION，不默认四/八；不以关键词猜专业条件。条件未知区别false。
 示例（研究示意，非正式schema）：P10-T03调用 N2D-P10-M02/N2D-P10-M09/N2D-P10-M03、CHAR-4或CHAR-8（已确认选型）、按需GROUP-3、N2D-P10-M06、N2D-P10-M07；P9-T04调用EXEC-P9-T04及ENTRY-P9-T04，并完整读取人物声音、行动表演、节拍衔接三个专业模块，专业无需改动不等于未加载；P13参考覆盖T01–04可按节提取但共同声线/时间约束保留。
 ## 3 单源与索引生命周期
