@@ -1,3 +1,4 @@
+import hashlib
 import json
 import sys
 import tempfile
@@ -5,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from n2d_core import ConfigError, inside, load_config, script_path, select_part
+from n2d_core import ConfigError, inside, load_config, script_path, select_part, verify_source_guards
 
 
 class CoreTests(unittest.TestCase):
@@ -78,6 +79,29 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(ConfigError) as caught:
             load_config(self.config)
         self.assertEqual(caught.exception.code, "INVALID_JSON_CONSTANT")
+
+    def test_project_source_snapshot_detects_concurrent_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "source.md"
+            path.write_text("version one", encoding="utf-8")
+            guard = [{"path": str(path),
+                      "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}]
+            verify_source_guards(guard)
+            path.write_text("version two", encoding="utf-8")
+            with self.assertRaises(ConfigError) as caught:
+                verify_source_guards(guard)
+            self.assertEqual(caught.exception.code, "PROJECT_SOURCE_CHANGED_DURING_COMPILE")
+
+    def test_project_source_snapshot_detects_deleted_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "source.md"
+            path.write_text("source", encoding="utf-8")
+            guard = [{"path": str(path),
+                      "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}]
+            path.unlink()
+            with self.assertRaises(ConfigError) as caught:
+                verify_source_guards(guard)
+            self.assertEqual(caught.exception.code, "PROJECT_SOURCE_CHANGED_DURING_COMPILE")
 
     def test_boolean_schema_version_is_not_integer_one(self):
         self.data["schema_version"] = True

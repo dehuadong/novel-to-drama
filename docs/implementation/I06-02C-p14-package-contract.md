@@ -48,3 +48,8 @@ Ref按project/workline/artifact_id/revision及可选record_id精确解析；索�
 
 ## I06-02D-3：P13声音编译的项目索引接线
 `compile audio --input AUDIO_REQUEST.json --config PROJECT.json --workline LINE`从共享项目索引读取P13 `voice_profile`、`utterance`、`sound_event`、`edit_link`记录，作为P13唯一声音事实源；不从请求文件复制或重建专业声音正文。按当前项目/工作线核对scope，并检查P12 `generation_segment.sound_refs`对P13 `audio_editing_plan`记录的显式引用、revision及可选sha256；跨工作线仅接受索引明确授权的共享记录。若P12有声音引用，则只编译被引用的P13记录；无P12声音引用时允许编译当前工作线全部P13声音记录。编译封套记录实际使用的来源版本，包括产生该声音引用的P12生成段记录及被消费的P13声音记录。此接线只做结构/引用完整性检查，不进行试听、配音、混音或版权法律验收。未提供项目参数时保留原独立音频编译行为。
+
+
+## I06-02D-4：P14状态区分与来源安全保护
+P14目标状态新增`not_provided`，与`not_applicable`分开统计：not_provided表示目标仍在批准范围但当前尚无可交付来源/正文，不计为covered，也不误报为缺失或不适用；not_applicable表示经确认不适用。二者均不得映射为已有来源覆盖。未登记结构化记录的项目源报告`UNINDEXED_SOURCE`（PARTIAL），结构化记录损坏/重复/非法则ERROR；未提供执行正文仍报告`EXECUTION_TEXT_UNAVAILABLE`，不与源未索引混淆。P14 coverage分别统计`not_provided`、`not_applicable`及`unindexed_sources`。
+项目配置模式下，汇编前固定生产状态文件、所有被索引来源文件及剧本输入的SHA256；临时文件写入前和替换目标前再次校验。任一源文件在编译期间变化/删除即失败，保留原输出；项目源文件本身不得作为输出目标。临时文件无论成功或失败均清理。该保护是写入前快照校验，不宣称能锁住外部进程在最后校验瞬间之后的文件变更。

@@ -6,7 +6,7 @@ creative completeness or media readiness.
 """
 from n2d_core import ConfigError
 
-STATUSES = ("planned", "reviewed", "accepted", "not_applicable")
+STATUSES = ("planned", "reviewed", "accepted", "not_provided", "not_applicable")
 REQUIRED_REF = ("scope", "artifact_id", "revision")
 
 
@@ -114,8 +114,10 @@ def validate_package(data):
             for target_id in covers:
                 if target_id not in ids:
                     diagnostics.append(_diagnostic("SOURCE_MAPPING_OUTSIDE_BATCH", rloc, str(target_id)))
-                elif target_status.get(target_id) == "not_applicable":
-                    diagnostics.append(_diagnostic("NOT_APPLICABLE_TARGET_MAPPED", rloc, target_id))
+                elif target_status.get(target_id) in ("not_applicable", "not_provided"):
+                    diagnostics.append(_diagnostic(
+                        "NOT_APPLICABLE_TARGET_MAPPED" if target_status.get(target_id) == "not_applicable"
+                        else "NOT_PROVIDED_TARGET_MAPPED", rloc, target_id))
                 else:
                     mapped_targets.add(target_id)
             ref = item.get("ref")
@@ -175,7 +177,7 @@ def validate_package(data):
             else:
                 texts.append(content.strip())
         rendered_batches.append({"id": batch_id, "target_ids": ids, "texts": texts})
-    applicable_targets = [key for key in target_ids if target_status.get(key) != "not_applicable"]
+    applicable_targets = [key for key in target_ids if target_status.get(key) not in ("not_applicable", "not_provided")]
     missing = [key for key in applicable_targets if key not in seen_targets]
     for key in missing:
         diagnostics.append(_diagnostic("MISSING_TARGET_COVERAGE", "expected_targets", key))
@@ -184,13 +186,14 @@ def validate_package(data):
         diagnostics.append(_diagnostic("TARGET_WITHOUT_SOURCE_MAPPING", "expected_targets", key))
     covered = [key for key in applicable_targets if key in seen_targets and key in mapped_targets]
     not_applicable = [key for key in target_ids if target_status.get(key) == "not_applicable"]
+    not_provided = [key for key in target_ids if target_status.get(key) == "not_provided"]
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
     return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK",
             "diagnostics": diagnostics,
             "coverage": {"targets": len(target_ids), "covered": len(covered),
                          "missing": len(missing), "unmapped": len(unmapped), "not_applicable": len(not_applicable),
-                         "batches": len(rendered_batches), "references": len(refs_seen)},
+                         "not_provided": len(not_provided), "unindexed_sources": 0, "batches": len(rendered_batches), "references": len(refs_seen)},
             "rendered_batches": rendered_batches}
 
 
@@ -212,3 +215,31 @@ def compile_package(data):
             "coverage": validation["coverage"], "diagnostics": validation["diagnostics"],
             "semantic_status": "NEEDS_REVIEW", "media_readiness": "NOT_APPLICABLE",
             "acceptance_status": "NOT_ACCEPTED"}
+
+
+def apply_project_index_diagnostics(validation, index_diagnostics):
+    """Preserve the difference between absent source, unindexed source and malformed index."""
+    if not isinstance(index_diagnostics, list):
+        return validation
+    mapped = {
+        "UNINDEXED_SOURCE": ("UNINDEXED_SOURCE", "warning"),
+        "NO_INDEXED_RECORDS": ("NO_INDEXED_RECORDS", "warning"),
+        "SELECTOR_COVERAGE_UNVERIFIED": ("SELECTOR_COVERAGE_UNVERIFIED", "warning"),
+        "SCENE_COVERAGE_UNVERIFIED": ("SCENE_COVERAGE_UNVERIFIED", "warning"),
+        "MALFORMED_RECORD": ("MALFORMED_INDEX_RECORD", "error"),
+        "DUPLICATE_RECORD": ("DUPLICATE_INDEX_RECORD", "error"),
+        "INVALID_RECORD": ("INVALID_INDEX_RECORD", "error"),
+    }
+    for item in index_diagnostics:
+        if not isinstance(item, dict):
+            continue
+        code, severity = mapped.get(item.get("code"), ("PROJECT_INDEX_" + str(item.get("code", "UNKNOWN")), "error"))
+        validation["diagnostics"].append(_diagnostic(
+            code, item.get("path", item.get("id", "project_index")),
+            item.get("detail", ""), severity))
+        if code in ("UNINDEXED_SOURCE", "NO_INDEXED_RECORDS"):
+            validation["coverage"]["unindexed_sources"] += 1
+    errors = [d for d in validation["diagnostics"] if d["severity"] == "error"]
+    warnings = [d for d in validation["diagnostics"] if d["severity"] == "warning"]
+    validation["status"] = "ERROR" if errors else "PARTIAL" if warnings else "OK"
+    return validation

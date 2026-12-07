@@ -108,17 +108,22 @@ def main(argv=None):
             if not isinstance(data, dict):
                 raise ConfigError("INVALID_JSON", "Expected a JSON object")
             return data
-        def atomic_write(target, content, input_path, input_digest):
+        def atomic_write(target, content, input_path, input_digest, source_guards=None):
             target = Path(target)
             if target.is_symlink():
                 raise ConfigError("SYMLINK_OUTPUT", str(target))
             target = target.absolute()
             if input_path and input_path != "-" and Path(input_path).resolve() == target.resolve():
                 raise ConfigError("OUTPUT_OVERWRITES_INPUT", str(target))
+            source_guards = source_guards or []
+            if any(Path(item["path"]).resolve() == target.resolve() for item in source_guards):
+                raise ConfigError("OUTPUT_OVERWRITES_PROJECT_SOURCE", str(target))
             if not target.parent.is_dir():
                 raise ConfigError("OUTPUT_PARENT_NOT_FOUND", str(target.parent))
             if input_path and input_path != "-" and hashlib.sha256(Path(input_path).read_bytes()).hexdigest() != input_digest:
                 raise ConfigError("SOURCE_CHANGED_DURING_COMPILE", str(input_path))
+            from n2d_core import verify_source_guards
+            verify_source_guards(source_guards)
             temp = None
             try:
                 with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent,
@@ -129,6 +134,7 @@ def main(argv=None):
                     os.fsync(stream.fileno())
                 if input_path and input_path != "-" and hashlib.sha256(Path(input_path).read_bytes()).hexdigest() != input_digest:
                     raise ConfigError("SOURCE_CHANGED_DURING_COMPILE", str(input_path))
+                verify_source_guards(source_guards)
                 os.replace(temp, target)
                 temp = None
             finally:
@@ -152,6 +158,7 @@ def main(argv=None):
             envelope["input_versions"] = {"config_schema": data["schema_version"]}
             envelope["coverage"] = {"enabled_parts": len(data["parts"])}
         elif args.operation == "compile":
+            source_guards = []
             from n2d_compile import compile_prompt
             raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
             input_digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
@@ -176,8 +183,26 @@ def main(argv=None):
                 if not args.config or not args.workline:
                     raise ConfigError("MISSING_FIELD", "package project resolution requires both --config and --workline")
                 from n2d_project import records
-                from n2d_core import script_path
+                from n2d_core import select_part, inside, script_path
+                config_snapshot, config_root = load_config(args.config)
+                production_part = select_part(config_snapshot, "production")
+                state_path = inside(config_root, production_part["state_path"])
+                source_guards = [
+                    {"path": str(Path(args.config).resolve()),
+                     "sha256": hashlib.sha256(Path(args.config).read_bytes()).hexdigest()},
+                    {"path": str(state_path), "sha256": hashlib.sha256(state_path.read_bytes()).hexdigest()}
+                ]
                 project_data, project_root, indexed, project_diagnostics = records(args.config, args.workline)
+                for row in indexed:
+                    source_guards.append({
+                        "path": str(inside(project_root, row["source_locator"]["path"])),
+                        "sha256": row["version"]["sha256"]
+                    })
+                script_ref_for_guard = project_data.get("inputs", {}).get("script_ref")
+                if script_ref_for_guard:
+                    script_file = script_path(project_root, project_data)
+                    script_digest = hashlib.sha256(script_file.read_bytes()).hexdigest()
+                    source_guards.append({"path": str(script_file), "sha256": script_digest})
                 if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
                     raise ConfigError("PACKAGE_SCOPE_MISMATCH", "package scope must match --config and --workline")
                 data["source_catalog"] = [{
@@ -285,16 +310,22 @@ def main(argv=None):
                             d["code"] for d in integrated["diagnostics"]
                             if d.get("severity", "error") == "error"))
             else:
-                from n2d_package import validate_package
+                from n2d_package import apply_project_index_diagnostics, validate_package
                 validation = validate_package(data)
                 if validation["status"] == "ERROR":
                     raise ConfigError("PACKAGE_STRUCTURE_INVALID", ", ".join(d["code"] + "@" + d.get("location", "") for d in validation["diagnostics"] if d["severity"] == "error"))
+                if data.get("project_index_diagnostics"):
+                    validation = apply_project_index_diagnostics(
+                        validation, data.get("project_index_diagnostics"))
+                if validation["status"] == "ERROR":
+                    raise ConfigError("PACKAGE_SOURCE_INDEX_INVALID", ", ".join(
+                        d["code"] + "@" + d.get("location", "") for d in validation["diagnostics"]
+                        if d["severity"] == "error"))
             if args.compile_kind == "package":
                 from n2d_package import compile_package
                 result = compile_package(data)
-                validation["diagnostics"].extend(data.get("project_index_diagnostics", []))
-                if data.get("project_index_diagnostics"):
-                    validation["status"] = "PARTIAL"
+                result["diagnostics"] = validation["diagnostics"]
+                result["coverage"] = validation["coverage"]
             else:
                 result = compile_prompt(args.compile_kind, data)
             envelope["result"] = result
@@ -318,7 +349,7 @@ def main(argv=None):
                 output_text = result["prompt"]
             if args.output:
                 rendered = result["prompt"] if args.format == "text" else json.dumps(envelope, ensure_ascii=False, indent=2) + "\n"
-                atomic_write(args.output, rendered, args.input, input_digest)
+                atomic_write(args.output, rendered, args.input, input_digest, source_guards)
                 envelope["result"]["output_path"] = str(Path(args.output).absolute())
         elif args.operation == "video-check":
             from n2d_video import validate_video
