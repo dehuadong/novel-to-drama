@@ -228,6 +228,26 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(result["status"], "ERROR")
         self.assertIn("UPSTREAM_STORYBOARD_INVALID_COLLECTION", {x["code"] for x in result["diagnostics"]})
 
+
+    def test_p10_reference_from_another_project_is_rejected(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["reference_plan"][0]["ref"]["scope"]["project"] = "another-project"
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("REFERENCE_PROJECT_MISMATCH", {x["code"] for x in result["diagnostics"]})
+
+    def test_p11_payload_scope_must_match_indexed_scope(self):
+        board = next(x for x in self.rows if x["kind"] == "storyboard")
+        board["payload"]["scope"]["workline"] = "another-line"
+        result = validate_segment_sources(self.segment, self.rows)
+        self.assertIn("P11_RECORD_SCOPE_MISMATCH", {x["code"] for x in result["diagnostics"]})
+
+    def test_shot_source_domain_must_match_exact_p11_shot(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["ordered_spans"][0]["source_domain"] = "shot:SHOT-OTHER"
+        data["segment"]["ordered_spans"][0]["source_interval"]["domain"] = "shot:SHOT-OTHER"
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("P11_SHOT_SOURCE_DOMAIN_MISMATCH", {x["code"] for x in result["diagnostics"]})
+
     def test_project_query_does_not_leak_other_workline_records(self):
         other = [row for row in self.rows if row["scope"]["workline"] == "line-b"]
         self.assertEqual(other, [])
