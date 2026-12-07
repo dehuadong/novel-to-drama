@@ -30,7 +30,7 @@ def _source_index(rows, scope):
         raise ConfigError("INVALID_SOURCE_RECORDS", "source_records must be a list")
     index = {}
     for row in rows:
-        if not isinstance(row, dict) or not isinstance(row.get("payload"), dict):
+        if not isinstance(row, dict) or not isinstance(row.get("payload"), dict) or row.get("payload", {}).get("id") != row.get("id"):
             raise ConfigError("INVALID_SOURCE_RECORD", str(row))
         if row.get("scope", {}).get("project") != scope["project"] or row.get("scope", {}).get("workline") != scope["workline"]:
             raise ConfigError("REFERENCE_SCOPE_MISMATCH", str(row.get("id")))
@@ -72,6 +72,14 @@ def compile_package(payload):
     if len(expected) != len(set(expected)):
         raise ConfigError("DUPLICATE_EXPECTED_TARGET", "expected_targets")
     index = _source_index(payload.get("source_records", []), scope)
+    source_diagnostics = payload.get("source_diagnostics", [])
+    if not isinstance(source_diagnostics, list):
+        raise ConfigError("INVALID_SOURCE_DIAGNOSTICS", "source_diagnostics")
+    blocking = {"MALFORMED_RECORD", "INVALID_RECORD", "STALE_REFERENCE", "UNRESOLVED_REFERENCE",
+                "REFERENCE_ARTIFACT_MISMATCH", "AMBIGUOUS_REFERENCE", "DEPENDENCY_CYCLE"}
+    blocked = [item for item in source_diagnostics if isinstance(item, dict) and item.get("code") in blocking]
+    if blocked:
+        raise ConfigError("SOURCE_RECORDS_NOT_CLEAN", ", ".join(item["code"] for item in blocked))
     for field in ("baseline_refs", "artifact_refs", "review_refs"):
         refs = payload.get(field, [])
         if not isinstance(refs, list):
@@ -80,6 +88,8 @@ def compile_package(payload):
             row = _resolve(ref, scope, index, f"{field}[{i}]")
             if field == "artifact_refs" and row is None:
                 raise ConfigError("RECORD_ID_REQUIRED", f"{field}[{i}]")
+    artifact_ref_keys = {(ref.get("artifact_id"), ref.get("record_id"), ref.get("revision"))
+                         for ref in payload.get("artifact_refs", []) if isinstance(ref, dict)}
     batches = payload.get("ordered_batches")
     if not isinstance(batches, list) or not batches:
         raise ConfigError("MISSING_BATCHES", "ordered_batches")
@@ -114,7 +124,10 @@ def compile_package(payload):
         if target in coverage_by_target:
             raise ConfigError("DUPLICATE_COVERAGE_TARGET", target)
         _resolve(row.get("artifact_ref"), scope, index, f"coverage.{target}")
-        coverage_by_target[target] = row["artifact_ref"]
+        ref = row["artifact_ref"]
+        if (ref.get("artifact_id"), ref.get("record_id"), ref.get("revision")) not in artifact_ref_keys:
+            raise ConfigError("COVERAGE_REF_NOT_REGISTERED", target)
+        coverage_by_target[target] = ref
     uncovered = [target for target in expected if target not in coverage_by_target]
     if uncovered:
         raise ConfigError("UNCOVERED_TARGET", ", ".join(uncovered))
@@ -153,7 +166,10 @@ def compile_package(payload):
         raise ConfigError("MISSING_COMPILER_VERSION", "compiler_version")
     lines = ["P14派生交付包（由上游源稿编译；本包不是第二份可编辑事实源）",
              f"项目：{scope['project']}｜工作线：{scope['workline']}",
-             f"编译器版本：{compiler_version}", "", "【交付覆盖】"]
+             f"编译器版本：{compiler_version}", "", "【版本基线】"]
+    for ref in payload.get("baseline_refs", []):
+        lines.append(f"- {ref['artifact_id']}@{ref['revision']}#{ref.get('record_id', '')}")
+    lines.append("\\n【交付覆盖】")
     for target in expected:
         ref = coverage_by_target[target]
         lines.append(f"- {target}｜批次：{batch_for[target]}｜来源：{ref['artifact_id']}@{ref['revision']}#{ref.get('record_id', '')}")
