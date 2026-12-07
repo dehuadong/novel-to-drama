@@ -363,7 +363,7 @@ class VideoCLITests(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             envelope = json.loads(result.stdout)
             self.assertEqual(envelope["status"], "OK")
-            self.assertEqual(envelope["result"]["cross_stage"]["status"], "OK")
+            self.assertEqual(envelope["result"]["cross_stage"]["status"], "OK", envelope["diagnostics"])
             self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["shots"], 2)
             self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["assets"], 1)
             self.assertEqual(len(envelope["input_versions"]["resolved"]), 3)
