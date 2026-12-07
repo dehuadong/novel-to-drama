@@ -86,7 +86,11 @@ def encode(value):
 
 
 def query(lib, operation, *, key=None, term=None, media=None, tag=None):
-    catalog = read(lib / "catalog.json")
+    # Never serve recommendations from a stale derived index.
+    cards = load_cards(lib)
+    catalog = derive(cards)
+    if read(lib / "catalog.json") != catalog:
+        raise ValueError("catalog drift")
     entries = catalog["cards"]
     rules = read(lib / "fit-rules.json")
     if operation == "list":
