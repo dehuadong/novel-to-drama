@@ -179,6 +179,12 @@ def main(argv=None):
                     raise ConfigError("VIDEO_STRUCTURE_INVALID", ", ".join(
                         d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
             result = compile_prompt(args.compile_kind, data)
+            result_status = result.get("status")
+            if result_status == "ERROR":
+                raise ConfigError("COMPILE_VALIDATION_FAILED", ", ".join(
+                    item.get("code", "UNKNOWN") for item in result.get("diagnostics", [])))
+            if result_status in ("PARTIAL", "NEEDS_DECISION"):
+                envelope["status"], code = result_status, 2
             envelope["result"] = result
             envelope["diagnostics"] = validation["diagnostics"] if validation else result.get("diagnostics", [])
             if validation and validation["status"] == "PARTIAL":
