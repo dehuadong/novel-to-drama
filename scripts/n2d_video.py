@@ -270,16 +270,22 @@ def validate_segment(payload):
                          "references": len(references), "bindings": len(bindings)}}
 
 
-def render_section(value, name):
+def render_section(value, name, segment=None, diagnostics=None):
     """Render explicitly decided whole-text nodes; never evaluate conditions."""
     if isinstance(value, str):
         return value
-    if not isinstance(value, dict) or set(value) != {"ordered_nodes"}:
+    if not isinstance(value, dict) or set(value) - {"key", "ordered_nodes"} or "ordered_nodes" not in value or value.get("key", name) != name:
         raise ConfigError("INVALID_SECTION_NODES", name)
     nodes = value["ordered_nodes"]
     if not isinstance(nodes, list):
         raise ConfigError("INVALID_SECTION_NODES", name)
     chunks = []
+    seen = set()
+    segment = segment or {}
+    spans = segment.get("ordered_spans", [])
+    allowed_refs = [segment.get(k) for k in ("entry_state_ref", "exit_state_ref", "reference_plan_ref", "adapter_ref")]
+    allowed_refs += [item.get("ref") for item in segment.get("reference_plan", [])]
+    allowed_refs += segment.get("sound_refs", [])
     for node in nodes:
         if not isinstance(node, dict) or node.get("kind") not in ("text", "conditional"):
             raise ConfigError("INVALID_SECTION_NODE", name)
@@ -292,7 +298,30 @@ def render_section(value, name):
         text = node.get("text")
         if not isinstance(text, str) or not text.strip():
             raise ConfigError("INVALID_SECTION_NODE_TEXT", name)
+        if node.get("unresolved_slots"):
+            raise ConfigError("UNRESOLVED_TEMPLATE_SLOT", name)
+        refs = node.get("source_refs", [])
+        if not isinstance(refs, list) or any(not isinstance(ref, dict) or ref not in allowed_refs for ref in refs):
+            raise ConfigError("UNRESOLVED_SECTION_SOURCE", name)
+        interval = node.get("local_interval")
+        if interval is not None or (name == "时间轴分镜" and "key" in value):
+            issues = []
+            bounds = _interval(interval, "segment", name, issues)
+            cursor = bounds[0] if bounds else 0
+            for span in spans:
+                local = span["local_interval"]
+                if local["start_ms"] <= cursor < local["end_ms"]:
+                    cursor = local["end_ms"]
+            if name != "时间轴分镜" or issues or bounds is None or cursor < bounds[1]:
+                raise ConfigError("INVALID_SECTION_INTERVAL", name)
+        if status == "exclude" and (TOKEN.search(text) or refs and any(
+                ref == item.get("ref") and item.get("status", "planned") == "planned"
+                for ref in refs for item in segment.get("reference_plan", []))):
+            raise ConfigError("EXCLUDED_PLANNED_REFERENCE", name)
         if status != "exclude":
+            if text in seen and diagnostics is not None:
+                diagnostics.append(_diag("DUPLICATE_SECTION_NODE", name, "warning"))
+            seen.add(text)
             chunks.append(text)
     return "".join(chunks)
 
@@ -316,11 +345,12 @@ def compile_video(payload):
     if missing:
         raise ConfigError("MISSING_SECTION", ", ".join(missing))
     chunks = []
+    node_diagnostics = []
     for name in SECTIONS:
-        value = render_section(sections[name], name)
+        value = render_section(sections[name], name, payload.get("segment"), node_diagnostics)
         if not isinstance(value, str) or not value.strip():
             raise ConfigError("EMPTY_SECTION", name)
-        if UNRESOLVED.search(value):
+        if isinstance(sections[name], str) and UNRESOLVED.search(value):
             raise ConfigError("UNRESOLVED_TEMPLATE_SLOT", name)
         chunks.append(f"【{name}】\n{value.strip()}")
     prompt = "\n\n".join(chunks)
@@ -343,7 +373,7 @@ def compile_video(payload):
     return {"prompt": prompt, "sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
             "section_order": list(SECTIONS), "semantic_status": "NEEDS_REVIEW",
             "media_readiness": "NOT_APPLICABLE", "declared_tokens": sorted(declared_set),
-            "used_tokens": sorted(used)}
+            "used_tokens": sorted(used), "node_diagnostics": node_diagnostics}
 
 
 def validate_video(payload):
@@ -357,6 +387,7 @@ def validate_video(payload):
     if "sections" in payload and segment_result["status"] != "ERROR":
         try:
             compiled = compile_video(payload)
+            diagnostics.extend(compiled.get("node_diagnostics", []))
             result["compiled"] = {"sha256": compiled["sha256"], "section_order": compiled["section_order"],
                                   "semantic_status": compiled["semantic_status"]}
         except ConfigError as exc:
