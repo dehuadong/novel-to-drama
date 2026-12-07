@@ -149,17 +149,17 @@ def compile_package(payload):
     for target in expected:
         ref = coverage_by_target[target]
         lines.append(f"- {target}｜批次：{batch_for[target]}｜来源：{ref['artifact_id']}@{ref['revision']}#{ref.get('record_id', '')}")
-    lines.append("\\n【独立执行稿】")
+    lines.append("\n【独立执行稿】")
     for batch_id, target in ordered:
         draft = draft_by_target[target]
-        lines.extend([f"\\n### {batch_id}｜{target}", draft["prompt"].strip()])
+        lines.extend([f"\n### {batch_id}｜{target}", draft["prompt"].strip()])
     review_state = "PROVIDED" if payload.get("review_refs") else "NOT_PROVIDED"
     lines.extend(["", "【审查与验收状态】",
                   f"- 审查证据引用：{review_state}",
                   "- 专业语义审查：仍需按责任阶段完成；结构汇编通过不等于内容验收。",
                   "- 用户验收：NOT_ACCEPTED；不得由编译器自动登记accepted。",
                   "- 实际图像/视频/音频就绪：NOT_APPLICABLE；本包仅汇编文字提示词。"])
-    return {"scope": scope, "prompt": "\\n".join(lines),
+    return {"scope": scope, "prompt": "\n".join(lines),
             "coverage": {"expected_targets": len(expected), "covered_targets": len(coverage_by_target),
                          "batches": len(batches), "execution_drafts": len(draft_by_target),
                          "source_records": len(index)},
