@@ -172,6 +172,48 @@ def build_refs(row):
     return refs
 
 
+def build_graph(rows, project, diagnostics):
+    """Only explicit build dependencies participate in cycle detection."""
+    def key(row):
+        return row["scope"]["workline"], row["id"]
+    graph = {key(row): set() for row in rows}
+    for row in rows:
+        refs = [(ref, ref.get("shared") is True) for ref in build_refs(row)]
+        relations = row["payload"].get("relations", [])
+        if not isinstance(relations, list):
+            raise ConfigError("INVALID_RELATIONS", row["id"])
+        for relation in relations:
+            if not isinstance(relation, dict) or relation.get("role") not in (
+                    "fact_reference", "build_dependency", "review_baseline", "narrative_continuity"):
+                raise ConfigError("INVALID_RELATION_ROLE", row["id"])
+            if relation["role"] == "build_dependency":
+                refs.append((relation.get("to"), relation.get("shared") is True))
+        for ref, shared in refs:
+            targets, error = reference_targets(ref, project, rows)
+            if error:
+                diagnostics.append({"code": error, "id": row["id"], "ref": ref})
+            for target in targets:
+                if target["scope"]["workline"] != row["scope"]["workline"] and not (shared or target.get("access", {}).get("shared") is True or
+                        row.get("access", {}).get("shared") is True and "scope" not in ref):
+                    diagnostics.append({"code": "CROSS_WORKLINE_REFERENCE", "id": row["id"], "ref": ref})
+                    continue
+                graph[key(row)].add(key(target))
+    # Kahn elimination: remaining nodes include cycles and their consumers.
+    remaining = {k: set(v) for k, v in graph.items()}
+    ready = [k for k, v in remaining.items() if not v]
+    while ready:
+        node = ready.pop()
+        del remaining[node]
+        for k, deps in remaining.items():
+            if node in deps:
+                deps.remove(node)
+                if not deps:
+                    ready.append(k)
+    if remaining:
+        raise ConfigError("BUILD_DEPENDENCY_CYCLE", str(sorted(remaining)))
+    return graph
+
+
 def affected(config, workline, artifact_id, revision, sha256, record_id=None, source_workline=None,
              package=None):
     data, root, rows, diagnostics = records(config, workline)
@@ -183,6 +225,7 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
     changed = [r for r in candidates if r["version"] != {"revision": revision, "sha256": sha256}]
     if not candidates:
         diagnostics.append({"code": "NO_INDEXED_MATCH"})
+    graph = build_graph(rows, data["project_id"], diagnostics)
     # Follow only explicit scoped dependencies, never infer semantic impact.
     keys = {(r["scope"]["workline"], r["id"]) for r in changed}
     pending = True
@@ -192,9 +235,7 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
             key = (row["scope"]["workline"], row["id"])
             if key in keys:
                 continue
-            refs = build_refs(row)
-            if any((target["scope"]["workline"], target["id"]) in keys
-                   for ref in refs for target in reference_targets(ref, data["project_id"], rows)[0]):
+            if graph[key] & keys:
                 keys.add(key)
                 changed.append(row)
                 pending = True
