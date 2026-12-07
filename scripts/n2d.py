@@ -59,7 +59,7 @@ def main(argv=None):
         command.add_argument("--input", required=True)
         command.add_argument("--output")
         command.add_argument("--format", choices=["json", "text"], default="json")
-        if compile_kind in ("video", "audio", "package"):
+        if compile_kind in ("image", "video", "audio", "package"):
             command.add_argument("--config")
             command.add_argument("--workline")
     video_check = sub.add_parser("video-check")
@@ -237,6 +237,36 @@ def main(argv=None):
                     })
             if args.compile_kind == "image":
                 validation = {"status": "OK", "diagnostics": []}
+                if args.config or args.workline:
+                    if not args.config or not args.workline:
+                        raise ConfigError("MISSING_FIELD", "image project resolution requires both --config and --workline")
+                    from n2d_project import records, reference_targets
+                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
+                    if data.get("scope") != {"project": project_data["project_id"], "workline": args.workline}:
+                        raise ConfigError("IMAGE_SCOPE_MISMATCH", "image scope must match project/workline")
+                    resolved = []
+                    references = data.get("references", [])
+                    if not isinstance(references, list):
+                        raise ConfigError("INVALID_REFERENCE", "references must be a list")
+                    for item in references:
+                        ref = item.get("ref") if isinstance(item, dict) else None
+                        if not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict) or not ref.get("record_id"):
+                            raise ConfigError("INVALID_REFERENCE", "image project reference requires canonical record identity")
+                        rows, error = reference_targets(ref, project_data["project_id"], indexed)
+                        if error or len(rows) != 1:
+                            raise ConfigError(error or "AMBIGUOUS_REFERENCE", str(ref))
+                        row = rows[0]
+                        if row["kind"] not in ("asset", "variant", "image_target") or item.get("asset") != row["id"]:
+                            raise ConfigError("IMAGE_REFERENCE_IDENTITY_MISMATCH", str(ref))
+                        if row["access"]["shared"] and item.get("shared") is not True:
+                            raise ConfigError("CROSS_WORKLINE_REFERENCE", str(ref))
+                        if ref["revision"] != row["version"]["revision"] or (ref.get("sha256") and ref["sha256"] != row["version"]["sha256"]):
+                            raise ConfigError("STALE_REFERENCE", str(ref))
+                        if "selector" in ref:
+                            raise ConfigError("UNVERIFIED_SELECTOR", str(ref))
+                        resolved.append({"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                                         "record_id": row["id"], **row["version"]})
+                    data["resolved_source_versions"] = resolved
             elif args.compile_kind == "video":
                 if "segment" not in data:
                     raise ConfigError("MISSING_SEGMENT", "P12 compile requires a generation segment")
