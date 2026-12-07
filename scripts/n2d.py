@@ -271,11 +271,12 @@ def main(argv=None):
                     validation["diagnostics"] = integrated["diagnostics"]
                     validation["status"] = integrated["status"]
                     data["records"] = integrated.get("records", p13_rows)
+                    consumed_rows = integrated.get("records", []) + integrated.get("p12_sources", [])
                     data["resolved_source_versions"] = [
                         {"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
                          "record_id": row["id"], "revision": row["version"]["revision"],
                          "sha256": row["version"]["sha256"]}
-                        for row in integrated.get("records", [])
+                        for row in consumed_rows
                     ]
                     validation["cross_stage"] = {"status": integrated["status"],
                                                  "coverage": integrated["coverage"]}
