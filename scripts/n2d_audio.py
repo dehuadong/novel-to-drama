@@ -94,7 +94,9 @@ def compile_audio(payload):
             item = row["payload"]
             _required_text(item.get("original_text"), f"{row['id']}.original_text")
             locator = item.get("script_locator")
-            if not isinstance(locator, dict) or not locator.get("artifact_id") or not locator.get("revision"):
+            if not isinstance(locator, dict) or not locator.get("artifact_id") or not locator.get("revision") \
+                    or not isinstance(locator.get("scope"), dict) or locator["scope"].get("project") != scope["project"] \
+                    or locator["scope"].get("workline", scope["workline"]) != scope["workline"]:
                 raise ConfigError("INVALID_SCRIPT_LOCATOR", row["id"])
             spans = item.get("source_spans")
             if not isinstance(spans, list) or not spans:
@@ -128,8 +130,11 @@ def compile_audio(payload):
         lines.append("\n【剪辑、声桥与轨道衔接】")
         for row in links:
             item = row["payload"]
-            _required_text(item.get("from_span"), f"{row['id']}.from_span")
-            _required_text(item.get("to_span"), f"{row['id']}.to_span")
+            for field in ("from_span", "to_span"):
+                value = item.get(field)
+                if not ((isinstance(value, str) and value.strip()) or
+                        (isinstance(value, dict) and (value.get("id") or value.get("selector") or value.get("ref")))):
+                    raise ConfigError("INVALID_EDIT_SPAN", f"{row['id']}.{field}")
             lines.append(f"- {row['id']}｜从：{item['from_span']}｜至：{item['to_span']}｜切点：{item.get('cut_kind', '未指定')}｜视觉匹配：{item.get('visual_match', '未指定')}｜声桥：{item.get('sound_bridge', '无额外声桥')}｜计划重叠：{_interval(item['planned_overlap'], row['id'] + '.planned_overlap') if item.get('planned_overlap') else '未指定'}｜理由：{item.get('rationale', '未指定')}")
     lines.extend(["", "【交付状态】", "- 本输出仅为文字声音/配音/剪辑计划，不生成音频文件。", "- 计划时间不等于实测时长；实际录音、混音、听审及版权证据均须独立记录。", "- P12生成内声音仍以P12事件为事实源；此处只表达独立后期职责及明确引用。"])
     refs = [{"id": r["id"], "kind": r["kind"], "source_locator": r["source_locator"], "version": r["version"]} for r in rows]
