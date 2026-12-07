@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from n2d_core import ConfigError
-from n2d_resources import condition, extract, task, dependency_order
+from n2d_resources import condition, extract, task, dependency_order, resource, index
 
 
 class ResourceTests(unittest.TestCase):
