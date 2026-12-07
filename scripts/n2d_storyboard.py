@@ -1,0 +1,214 @@
+"""Deterministic P11 storyboard structure and atomic state-event checks.
+
+This module validates explicit references and state transitions only. It does not
+infer story facts, camera geometry, blocking quality, or creative correctness.
+"""
+from copy import deepcopy
+
+
+def _diag(code, detail, ref=None):
+    item = {"code": code, "detail": detail}
+    if ref is not None:
+        item["ref"] = ref
+    return item
+
+
+def _index(rows, kind, diagnostics):
+    result = {}
+    if not isinstance(rows, list):
+        diagnostics.append(_diag("INVALID_COLLECTION", kind))
+        return result
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("id"), str) or not row["id"].strip():
+            diagnostics.append(_diag("INVALID_ID", kind))
+            continue
+        if row["id"] in result:
+            diagnostics.append(_diag("DUPLICATE_ID", kind, row["id"]))
+            continue
+        result[row["id"]] = row
+    return result
+
+
+def _refs(row, field, known, kind, diagnostics):
+    values = row.get(field, [])
+    if not isinstance(values, list):
+        diagnostics.append(_diag("INVALID_REFERENCE_LIST", field, row.get("id")))
+        return
+    for value in values:
+        if not isinstance(value, str) or value not in known:
+            diagnostics.append(_diag("UNRESOLVED_REFERENCE", kind, {"owner": row.get("id"), "value": value}))
+
+
+def validate(payload):
+    """Return deterministic structure diagnostics without mutating payload."""
+    diagnostics = []
+    if not isinstance(payload, dict) or payload.get("schema_version") != 1:
+        return {"status": "ERROR", "diagnostics": [_diag("INVALID_SCHEMA", "schema_version must be 1")],
+                "coverage": {}}
+    scope = payload.get("scope")
+    if not isinstance(scope, dict) or not isinstance(scope.get("project"), str) or not isinstance(scope.get("workline"), str):
+        diagnostics.append(_diag("MISSING_SCOPE", "project and workline are required"))
+    scenes = _index(payload.get("scenes", []), "scenes", diagnostics)
+    beats = _index(payload.get("beats", []), "beats", diagnostics)
+    shots = _index(payload.get("shots", []), "shots", diagnostics)
+    phases = _index(payload.get("phases", []), "phases", diagnostics)
+    instances = _index(payload.get("instances", []), "instances", diagnostics)
+    events = _index(payload.get("state_events", []), "state_events", diagnostics)
+    panels = _index(payload.get("panels", []), "panels", diagnostics)
+    action_ids = set()
+    actions = payload.get("actions", [])
+    if not isinstance(actions, list):
+        diagnostics.append(_diag("INVALID_COLLECTION", "actions"))
+    else:
+        for action in actions:
+            if isinstance(action, str) and action.strip():
+                action_ids.add(action)
+            elif isinstance(action, dict) and isinstance(action.get("id"), str) and action["id"].strip():
+                action_ids.add(action["id"])
+            else:
+                diagnostics.append(_diag("INVALID_ACTION_ID", "actions entry"))
+    if not scenes or not beats or not shots:
+        diagnostics.append(_diag("EMPTY_STORYBOARD_COVERAGE", "at least one scene, beat and shot are required"))
+
+    for beat in beats.values():
+        scene = beat.get("scene_ref")
+        if scene not in scenes:
+            diagnostics.append(_diag("UNRESOLVED_SCENE", "beat scene_ref", beat["id"]))
+        refs = beat.get("script_refs", [])
+        if not isinstance(refs, list) or not refs:
+            diagnostics.append(_diag("MISSING_SCRIPT_MAPPING", "beat requires explicit script_refs", beat["id"]))
+        if not isinstance(beat.get("narrative_function"), str) or not beat["narrative_function"].strip():
+            diagnostics.append(_diag("MISSING_NARRATIVE_FUNCTION", "beat requires a narrative task", beat["id"]))
+        _refs(beat, "action_refs", action_ids, "action", diagnostics)
+
+    for shot in shots.values():
+        if shot.get("scene_ref") not in scenes:
+            diagnostics.append(_diag("UNRESOLVED_SCENE", "shot scene_ref", shot["id"]))
+        _refs(shot, "beat_refs", set(beats), "beat", diagnostics)
+        if not shot.get("beat_refs"):
+            diagnostics.append(_diag("MISSING_BEAT_MAPPING", "shot requires explicit beat mapping", shot["id"]))
+        if not isinstance(shot.get("camera"), dict):
+            diagnostics.append(_diag("MISSING_CAMERA_PROJECTION", "shot requires an explicit camera projection", shot["id"]))
+        if "planned_duration" in shot:
+            value = shot["planned_duration"]
+            if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
+                diagnostics.append(_diag("INVALID_DURATION", "planned_duration must be a nonnegative number", shot["id"]))
+        _refs(shot, "state_event_refs", set(events), "state_event", diagnostics)
+        camera = shot.get("camera")
+        if camera is not None and not isinstance(camera, dict):
+            diagnostics.append(_diag("INVALID_CAMERA", "camera must be an object", shot["id"]))
+
+    for phase in phases.values():
+        _refs(phase, "shot_refs", set(shots), "shot", diagnostics)
+        if not phase.get("shot_refs"):
+            diagnostics.append(_diag("MISSING_PHASE_SHOT_MAPPING", "phase requires explicit shot mapping", phase["id"]))
+        _refs(phase, "state_event_refs", set(events), "state_event", diagnostics)
+        if phase.get("action_ref") is not None and phase["action_ref"] not in action_ids:
+            diagnostics.append(_diag("UNRESOLVED_ACTION", "phase action_ref", phase["id"]))
+        # Overlapping phase intervals are legal; no exclusivity assumption is made.
+        if "interval" in phase and not isinstance(phase["interval"], dict):
+            diagnostics.append(_diag("INVALID_INTERVAL", "interval must be an object", phase["id"]))
+
+    for event in events.values():
+        if event.get("instance_ref") not in instances:
+            diagnostics.append(_diag("UNRESOLVED_INSTANCE", "state event instance_ref", event["id"]))
+        if not isinstance(event.get("changes"), dict) or not event["changes"]:
+            diagnostics.append(_diag("INVALID_STATE_EVENT", "changes must be a nonempty object", event["id"]))
+        locator = event.get("source_locator")
+        if not isinstance(locator, dict) or not locator:
+            diagnostics.append(_diag("MISSING_SOURCE_LOCATOR", "state event needs source locator", event["id"]))
+        order = event.get("story_order")
+        if isinstance(order, bool) or not isinstance(order, int) or order < 0:
+            diagnostics.append(_diag("INVALID_STORY_ORDER", "state event requires a nonnegative integer story_order", event["id"]))
+        view = event.get("shot_or_phase_ref")
+        if not isinstance(view, dict) or view.get("kind") not in {"shot", "phase"} or not isinstance(view.get("id"), str):
+            diagnostics.append(_diag("INVALID_EVENT_VIEW_REF", "state event requires an explicit shot or phase reference", event["id"]))
+        elif view["id"] not in (shots if view["kind"] == "shot" else phases):
+            diagnostics.append(_diag("UNRESOLVED_EVENT_VIEW_REF", "state event view reference", event["id"]))
+        else:
+            owner = shots[view["id"]] if view["kind"] == "shot" else phases[view["id"]]
+            if event["id"] not in owner.get("state_event_refs", []):
+                diagnostics.append(_diag("EVENT_VIEW_BACKREF_MISSING", "shot/phase must reference the state event", event["id"]))
+
+    for panel in panels.values():
+        refs = panel.get("source_refs", [])
+        if not isinstance(refs, list) or not refs:
+            diagnostics.append(_diag("MISSING_PANEL_SOURCE", "panel requires explicit source_refs", panel["id"]))
+            continue
+        for ref in refs:
+            if not isinstance(ref, dict) or ref.get("kind") not in {"shot", "phase", "beat"} or not isinstance(ref.get("id"), str):
+                diagnostics.append(_diag("INVALID_PANEL_SOURCE", "source ref requires kind and id", panel["id"]))
+                continue
+            target = {"shot": shots, "phase": phases, "beat": beats}[ref["kind"]]
+            if ref["id"] not in target:
+                diagnostics.append(_diag("UNRESOLVED_PANEL_SOURCE", "exact source ID required; no range inference", panel["id"]))
+        projection = panel.get("projection_ref")
+        if projection is not None:
+            if not isinstance(projection, dict) or projection.get("kind") not in {"shot", "phase"} or not isinstance(projection.get("id"), str):
+                diagnostics.append(_diag("INVALID_PROJECTION_REF", "projection_ref requires kind and id", panel["id"]))
+            elif projection["id"] not in (shots if projection["kind"] == "shot" else phases):
+                diagnostics.append(_diag("UNRESOLVED_PROJECTION_REF", "projection_ref", panel["id"]))
+        if panel.get("selection_kind") not in {"production", "story_deduction", "manual_previs", "line_art", "action_previs"}:
+            diagnostics.append(_diag("INVALID_PANEL_KIND", "unknown selection_kind", panel["id"]))
+        # A panel is a visual view, not an edit point.
+        if panel.get("creates_cut") is True:
+            diagnostics.append(_diag("PANEL_IMPLICIT_CUT", "panel boundary cannot create a cut", panel["id"]))
+
+    status = "ERROR" if diagnostics else "OK"
+    return {"status": status, "diagnostics": diagnostics,
+            "coverage": {"scenes": len(scenes), "beats": len(beats), "shots": len(shots),
+                         "phases": len(phases), "instances": len(instances),
+                         "state_events": len(events), "panels": len(panels)}}
+
+
+def apply_events(initial_states, events):
+    """Apply ordered events atomically per event; return new state and diagnostics.
+
+    Each event uses {instance_ref, changes:{field:{from: old, to: new}}}.
+    A missing/unknown current value is not guessed and yields UNVERIFIED.
+    """
+    states = deepcopy(initial_states)
+    diagnostics = []
+    if not isinstance(states, dict) or not isinstance(events, list):
+        return {"states": states, "diagnostics": [_diag("INVALID_STATE_INPUT", "expected state map and event list")]}
+    last_order = None
+    for event in events:
+        if not isinstance(event, dict) or not isinstance(event.get("instance_ref"), str) or not isinstance(event.get("changes"), dict) or not event.get("changes"):
+            diagnostics.append(_diag("INVALID_STATE_EVENT", "event shape"))
+            continue
+        order = event.get("story_order")
+        if isinstance(order, bool) or not isinstance(order, int) or order < 0:
+            diagnostics.append(_diag("INVALID_STORY_ORDER", "event requires nonnegative integer story_order", event.get("id")))
+            continue
+        if last_order is not None and order < last_order:
+            diagnostics.append(_diag("EVENT_ORDER_MISMATCH", "events must be supplied in story order", event.get("id")))
+            continue
+        last_order = order
+        instance = event["instance_ref"]
+        current = states.get(instance)
+        if not isinstance(current, dict):
+            diagnostics.append(_diag("UNRESOLVED_INSTANCE", "initial state missing", instance))
+            continue
+        conflicts, unknown = [], []
+        for field, transition in event["changes"].items():
+            if not isinstance(transition, dict) or "to" not in transition:
+                conflicts.append(field)
+                continue
+            if field not in current or current[field] is None:
+                unknown.append(field)
+            elif "from" in transition and current[field] != transition["from"]:
+                conflicts.append(field)
+        if conflicts:
+            diagnostics.append(_diag("STATE_PRECONDITION_CONFLICT", "event not applied; pre-state mismatch", {
+                "event": event.get("id"), "instance": instance, "fields": conflicts}))
+            continue
+        if unknown:
+            diagnostics.append(_diag("STATE_PRECONDITION_UNVERIFIED", "event not applied; current state unknown", {
+                "event": event.get("id"), "instance": instance, "fields": unknown}))
+            continue
+        # Commit all field updates only after every precondition passed.
+        updated = dict(current)
+        for field, transition in event["changes"].items():
+            updated[field] = transition["to"]
+        states[instance] = updated
+    return {"states": states, "diagnostics": diagnostics}

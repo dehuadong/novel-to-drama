@@ -27,7 +27,7 @@
 | P8 | ai-screenplay-development | N2D-ENTRY-P8 | N2D-P8-T01—N2D-P8-T03 |
 | P9 | ai-screenplay-development | N2D-ENTRY-P9 | N2D-P9-T01—N2D-P9-T08 |
 | P10 | visual-asset-prompt-design | N2D-ENTRY-P10 | N2D-P10-T01—N2D-P10-T05 |
-| P11 | storyboard-development | N2D-ENTRY-P11 | N2D-P11-T01—N2D-P11-T04 |
+| P11 | storyboard-development | N2D-ENTRY-P11 | N2D-P11-T01—N2D-P11-T05 |
 | P12 | shot-prompt-design | N2D-ENTRY-P12 | N2D-P12-T01—N2D-P12-T04 |
 | P13 | audio-editing-design | N2D-ENTRY-P13 | N2D-P13-T01—N2D-P13-T04 |
 | P14 | ai-production-prompt-development | N2D-ENTRY-P14 | N2D-P14-T01—N2D-P14-T04 |
@@ -141,7 +141,7 @@ P0确认实际配置路径及项目根，公共配置登记已启用部分、实
 
 ### N2D-P11 — 影视分镜设计
 
-输入：P10已验收成果及已登记的实际剧本；输出：完整文字分镜。退出条件：逐镜覆盖、连续性及时长估算，经内容审查及用户验收。具体任务见 storyboard-development/SKILL.md。
+输入：P10已验收成果及已登记的实际剧本；输出：完整文字分镜、状态增量及按需故事板/预演设计。退出条件：剧本忠实、逐镜覆盖、空间/摄影/动作可行、状态连续、面板映射明确、时长仅预算估算；经专业内容审查及用户验收。五任务及模块路由见 storyboard-development/SKILL.md。
 
 ### N2D-P12 — 镜头生成提示词
 
