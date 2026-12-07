@@ -107,6 +107,17 @@ class PackageCoverageTests(unittest.TestCase):
         self.assertEqual(result["coverage"]["not_applicable"], 1)
         self.assertEqual(result["coverage"]["missing"], 0)
 
+    def test_unindexed_source_is_partial_not_missing_or_not_applicable(self):
+        validation = validate_package(package_input())
+        result = apply_project_index_diagnostics(validation, [
+            {"code": "UNINDEXED_SOURCE", "path": "unindexed.md"}
+        ])
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertEqual(result["coverage"]["unindexed_sources"], 1)
+        self.assertEqual(result["coverage"]["missing"], 0)
+        self.assertEqual(result["coverage"]["not_applicable"], 0)
+        self.assertEqual(result["coverage"]["not_provided"], 0)
+
     def test_not_provided_target_cannot_be_marked_as_source_covered(self):
         data = package_input()
         data["expected_targets"].append({"id": "awaiting-source", "status": "not_provided"})
