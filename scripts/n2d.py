@@ -241,6 +241,14 @@ def main(argv=None):
                     if not args.config or not args.workline:
                         raise ConfigError("MISSING_FIELD", "image project resolution requires both --config and --workline")
                     from n2d_project import records, reference_targets
+                    from n2d_core import select_part, inside, script_path
+                    snapshot, root = load_config(args.config)
+                    state_path = inside(root, select_part(snapshot, "production")["state_path"])
+                    protected = [Path(args.config).resolve(), state_path, script_path(root, snapshot)]
+                    state = json.loads(state_path.read_text(encoding="utf-8"))
+                    protected.extend(inside(root, a["path"]) for a in state.get("artifacts", []))
+                    source_guards = [{"path": str(p), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
+                                     for p in protected if p.is_file()]
                     project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
                     if data.get("scope") != {"project": project_data["project_id"], "workline": args.workline}:
                         raise ConfigError("IMAGE_SCOPE_MISMATCH", "image scope must match project/workline")
