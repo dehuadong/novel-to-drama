@@ -131,6 +131,32 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.data, self.project_root, self.rows, self.project_diagnostics = records(self.config, "line-a")
         self.segment = segment
 
+    def test_image_cli_project_reference_and_output_protection(self):
+        from n2d_templates import compile_template
+        slots = compile_template("CHAR-4")["slots"]
+        values = {slot["name"]: "已确认描述" for slot in slots if slot["required"]}
+        values[next(iter(values))] = "参考[REF:CHAR-001]"
+        data = {"schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
+                "template_id": "CHAR-4", "values": values,
+                "references": [{"asset": "CHAR-001", "role": "identity", "status": "planned",
+                                "ref": ref("p10-assets", "asset-r1", "CHAR-001")}]}
+        def invoke(*extra):
+            return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"),
+                                   "compile", "image", "--input", "-", "--config", str(self.config),
+                                   "--workline", "line-a", *extra], input=json.dumps(data),
+                                  capture_output=True, text=True, encoding="utf-8")
+        original = (self.root / "assets.md").read_bytes()
+        run = invoke()
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        result = json.loads(run.stdout)
+        self.assertEqual(result["input_versions"]["resolved"][0]["record_id"], "CHAR-001")
+        self.assertNotEqual(invoke("--output", str(self.root / "assets.md")).returncode, 0)
+        self.assertEqual((self.root / "assets.md").read_bytes(), original)
+        data["references"][0]["ref"]["revision"] = "old"
+        self.assertNotEqual(invoke().returncode, 0)
+        data["references"][0]["ref"] = ref("other-line-assets", "other-r1", "CHAR-001", "line-b")
+        self.assertNotEqual(invoke().returncode, 0)
+
     def test_p10_p11_p12_records_validate_and_compile_end_to_end(self):
         result = validate_segment(self.segment)
         self.assertEqual(result["status"], "OK", result["diagnostics"])
