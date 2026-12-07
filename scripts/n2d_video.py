@@ -173,8 +173,19 @@ def validate(payload):
                 diagnostics.append(_diag("INVALID_REFERENCE_STATUS", ref["logical_id"], segment_id))
             if ref.get("kind") not in ("image", "video", "audio"):
                 diagnostics.append(_diag("INVALID_REFERENCE_KIND", ref["logical_id"], segment_id))
-            if ref.get("asset_ref") is not None and ref["asset_ref"] not in assets:
-                diagnostics.append(_diag("UNRESOLVED_ASSET_REFERENCE", str(ref["asset_ref"]), segment_id))
+            if ref.get("asset_ref") is not None:
+                asset = assets.get(ref["asset_ref"])
+                if asset is None:
+                    diagnostics.append(_diag("UNRESOLVED_ASSET_REFERENCE", str(ref["asset_ref"]), segment_id))
+                else:
+                    asset_scope = asset.get("scope")
+                    if asset_scope is not None and asset_scope != payload.get("scope"):
+                        diagnostics.append(_diag("CROSS_SCOPE_ASSET_REFERENCE", str(ref["asset_ref"]), segment_id))
+                    asset_version = asset.get("version")
+                    if not isinstance(ref.get("asset_version"), str) or not ref["asset_version"]:
+                        diagnostics.append(_diag("MISSING_ASSET_VERSION", str(ref["asset_ref"]), segment_id))
+                    elif asset_version is not None and ref["asset_version"] != asset_version:
+                        diagnostics.append(_diag("STALE_ASSET_VERSION", str(ref["asset_ref"]), segment_id))
             if ref.get("kind") == "image":
                 image_count += 1
             elif ref.get("kind") == "video":
