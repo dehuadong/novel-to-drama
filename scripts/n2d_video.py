@@ -52,7 +52,7 @@ def _interval(value, domain, name, diagnostics):
     return start, end
 
 
-def _ref(value, name, diagnostics):
+def _ref(value, name, diagnostics, expected_scope=None):
     if not isinstance(value, dict):
         diagnostics.append(_diag("INVALID_REFERENCE", name))
         return
@@ -63,6 +63,11 @@ def _ref(value, name, diagnostics):
         diagnostics.append(_diag("INVALID_REFERENCE_ARTIFACT", name))
     if not isinstance(value.get("revision"), str) or not value["revision"].strip():
         diagnostics.append(_diag("INVALID_REFERENCE_REVISION", name))
+    if isinstance(scope, dict) and isinstance(expected_scope, dict):
+        if scope.get("project") != expected_scope.get("project"):
+            diagnostics.append(_diag("REFERENCE_PROJECT_MISMATCH", name))
+        if scope.get("workline") and scope.get("workline") != expected_scope.get("workline"):
+            diagnostics.append(_diag("REFERENCE_WORKLINE_MISMATCH", name))
 
 
 def validate_segment(payload):
@@ -82,7 +87,7 @@ def validate_segment(payload):
     if not isinstance(segment.get("id"), str) or not segment["id"].strip():
         diagnostics.append(_diag("MISSING_SEGMENT_ID", "segment.id is required"))
     for key in ("entry_state_ref", "exit_state_ref"):
-        _ref(segment.get(key), "segment." + key, diagnostics)
+        _ref(segment.get(key), "segment." + key, diagnostics, scope)
     duration = segment.get("planned_generation_duration_ms")
     try:
         _integer(duration, "planned_generation_duration_ms", 1)
@@ -172,7 +177,7 @@ def validate_segment(payload):
             diagnostics.append(_diag("DUPLICATE_LOGICAL_ID", label, ref=logical_id))
             continue
         logical[logical_id] = item
-        _ref(item.get("ref"), label + ".ref", diagnostics)
+        _ref(item.get("ref"), label + ".ref", diagnostics, scope)
         if not isinstance(item.get("representation"), str) or not item["representation"].strip():
             diagnostics.append(_diag("MISSING_REPRESENTATION", label))
         if item.get("media_type") not in ("image", "video", "audio", "text"):
@@ -217,11 +222,12 @@ def validate_segment(payload):
             diagnostics.append(_diag("DUPLICATE_LOCAL_TOKEN", label, ref=token))
         else:
             tokens.add(token)
-    for sound in segment.get("sound_refs", []):
-        if not isinstance(sound, dict):
-            diagnostics.append(_diag("INVALID_SOUND_REF", "sound_refs"))
-        else:
-            _ref(sound, "sound_refs", diagnostics)
+    sound_refs = segment.get("sound_refs", [])
+    if not isinstance(sound_refs, list):
+        diagnostics.append(_diag("INVALID_SOUND_REF_LIST", "sound_refs must be a list"))
+        sound_refs = []
+    for sound in sound_refs:
+        _ref(sound, "sound_refs", diagnostics, scope)
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
     status = "ERROR" if errors else "PARTIAL" if warnings else "OK"
@@ -253,10 +259,17 @@ def compile_video(payload):
         chunks.append(f"【{name}】\n{value.strip()}")
     prompt = "\n\n".join(chunks)
     # Exact token lookup: @图1 does not match @图10.
-    declared = payload.get("declared_tokens", [])
+    segment = payload.get("segment", {})
+    bindings = segment.get("reference_bindings", []) if isinstance(segment, dict) else []
+    if not isinstance(bindings, list):
+        raise ConfigError("INVALID_REFERENCE_BINDINGS", "segment.reference_bindings must be a list")
+    binding_tokens = [item.get("local_token") for item in bindings if isinstance(item, dict)]
+    declared = payload.get("declared_tokens", binding_tokens)
     if not isinstance(declared, list) or any(not isinstance(x, str) for x in declared):
         raise ConfigError("INVALID_DECLARED_TOKENS", "declared_tokens must be strings")
     declared_set = set(declared)
+    if declared_set != set(binding_tokens):
+        raise ConfigError("REFERENCE_BINDING_TOKEN_MISMATCH", "declared_tokens must match segment.reference_bindings")
     used = set(TOKEN.findall(prompt))
     undeclared = sorted(used - declared_set)
     if undeclared:
