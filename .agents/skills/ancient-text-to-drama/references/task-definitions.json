@@ -530,6 +530,136 @@
           false
         ]
       }
+    },
+    {
+      "id": "N2D-P11-T01",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-t01",
+        "n2d-p11-m01",
+        "n2d-p10-m01",
+        "n2d-p10-m09"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P10-T05"
+      ]
+    },
+    {
+      "id": "N2D-P11-T02",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-t02",
+        "n2d-p11-m02",
+        "n2d-p11-m03",
+        "n2d-p10-m04",
+        "n2d-p10-m06"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p10-m08",
+          "condition": {
+            "op": "eq",
+            "key": "complex_space",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-tpl-white-block",
+          "condition": {
+            "op": "eq",
+            "key": "complex_space",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [
+        "N2D-P11-T01"
+      ],
+      "optional_context_choices": {
+        "complex_space": [
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "id": "N2D-P11-T03",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-t03",
+        "n2d-p11-m04"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-m05",
+          "condition": {
+            "op": "eq",
+            "key": "action_complexity",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m06",
+          "condition": {
+            "op": "eq",
+            "key": "spell_vfx",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [
+        "N2D-P11-T02"
+      ],
+      "optional_context_choices": {
+        "action_complexity": [
+          true,
+          false
+        ],
+        "spell_vfx": [
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "id": "N2D-P11-T04",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-t04",
+        "n2d-p11-m07",
+        "n2d-p11-m08"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P11-T03"
+      ]
+    },
+    {
+      "id": "N2D-P11-T05",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-t05",
+        "n2d-p11-m09"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P11-T04"
+      ]
     }
   ]
 }
