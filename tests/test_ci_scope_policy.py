@@ -20,6 +20,14 @@ class CIScopePolicyTests(unittest.TestCase):
         self.assertNotIn("validate_artifacts.py", workflow)
         self.assertNotIn("n2d-project-validation-reports", workflow)
 
+    def test_developer_tests_do_not_read_real_project_directories(self):
+        forbidden_root_join = 'ROOT / "' + "projects/"
+        forbidden_path_join = 'ROOT / Path("' + "projects/"
+        for path in (ROOT / "tests").rglob("*.py"):
+            source = path.read_text(encoding="utf-8")
+            self.assertNotIn(forbidden_root_join, source, str(path))
+            self.assertNotIn(forbidden_path_join, source, str(path))
+
     def test_project_phase_policy_explicitly_excludes_ci(self):
         policy = self.read(".agents/skills/ancient-text-to-drama/references/phase-validation-spec.md")
         self.assertIn("CI与创作阶段核验的边界", policy)
