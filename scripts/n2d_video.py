@@ -47,7 +47,7 @@ def _interval(value, domain, name, diagnostics):
     return start, end
 
 
-def _ref(value, name, diagnostics, expected_scope=None):
+def _ref(value, name, diagnostics, expected_scope=None, allow_shared_workline=False):
     if not isinstance(value, dict):
         diagnostics.append(_diag("INVALID_REFERENCE", name))
         return
@@ -62,7 +62,11 @@ def _ref(value, name, diagnostics, expected_scope=None):
         if scope.get("project") != expected_scope.get("project"):
             diagnostics.append(_diag("REFERENCE_PROJECT_MISMATCH", name))
         if scope.get("workline") and scope.get("workline") != expected_scope.get("workline"):
-            diagnostics.append(_diag("REFERENCE_WORKLINE_MISMATCH", name))
+            if allow_shared_workline:
+                diagnostics.append(_diag("REFERENCE_WORKLINE_REQUIRES_RESOLUTION", name, "warning",
+                                         {"workline": scope.get("workline")}))
+            else:
+                diagnostics.append(_diag("REFERENCE_WORKLINE_MISMATCH", name))
 
 
 def validate_segment(payload):
@@ -197,7 +201,7 @@ def validate_segment(payload):
             diagnostics.append(_diag("DUPLICATE_LOGICAL_ID", label, ref=logical_id))
             continue
         logical[logical_id] = item
-        _ref(item.get("ref"), label + ".ref", diagnostics, scope)
+        _ref(item.get("ref"), label + ".ref", diagnostics, scope, allow_shared_workline=True)
         if not isinstance(item.get("representation"), str) or not item["representation"].strip():
             diagnostics.append(_diag("MISSING_REPRESENTATION", label))
         if item.get("necessity") not in ("required", "optional"):
