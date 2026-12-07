@@ -105,6 +105,16 @@ class VideoPromptContractTests(unittest.TestCase):
         codes = {d["code"] for d in result["diagnostics"]}
         self.assertIn("SEVEN_SECTION_ORDER", codes)
 
+    def test_empty_required_section_is_rejected_but_explicit_none_is_valid(self):
+        data = payload()
+        data["segments"][0]["prompt"] = data["segments"][0]["prompt"].replace(
+            "【核心人物】\\n计划引用CHAR-A，控制人物身份。", "【核心人物】\\n")
+        self.assertIn("EMPTY_REQUIRED_SECTION", {d["code"] for d in validate(data)["diagnostics"]})
+        data = payload()
+        data["segments"][0]["prompt"] = data["segments"][0]["prompt"].replace(
+            "计划引用CHAR-A，控制人物身份。", "本段无额外人物参考素材，人物身份沿用已确认文本设定。")
+        self.assertEqual(validate(data)["status"], "OK")
+
     def test_empty_scene_assets_section_is_valid_if_explicit(self):
         data = payload()
         data["segments"][0]["prompt"] = prompt().replace("计划引用SCENE-1，控制茶室布局。", "本段无额外场景资产引用。")
