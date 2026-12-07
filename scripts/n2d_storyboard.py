@@ -55,6 +55,18 @@ def validate(payload):
     instances = _index(payload.get("instances", []), "instances", diagnostics)
     events = _index(payload.get("state_events", []), "state_events", diagnostics)
     panels = _index(payload.get("panels", []), "panels", diagnostics)
+    action_ids = set()
+    actions = payload.get("actions", [])
+    if not isinstance(actions, list):
+        diagnostics.append(_diag("INVALID_COLLECTION", "actions"))
+    else:
+        for action in actions:
+            if isinstance(action, str) and action.strip():
+                action_ids.add(action)
+            elif isinstance(action, dict) and isinstance(action.get("id"), str) and action["id"].strip():
+                action_ids.add(action["id"])
+            else:
+                diagnostics.append(_diag("INVALID_ACTION_ID", "actions entry"))
     if not scenes or not beats or not shots:
         diagnostics.append(_diag("EMPTY_STORYBOARD_COVERAGE", "at least one scene, beat and shot are required"))
 
@@ -67,8 +79,7 @@ def validate(payload):
             diagnostics.append(_diag("MISSING_SCRIPT_MAPPING", "beat requires explicit script_refs", beat["id"]))
         if not isinstance(beat.get("narrative_function"), str) or not beat["narrative_function"].strip():
             diagnostics.append(_diag("MISSING_NARRATIVE_FUNCTION", "beat requires a narrative task", beat["id"]))
-        _refs(beat, "action_refs", set(payload.get("actions", [])) if isinstance(payload.get("actions", []), list) else set(),
-              "action", diagnostics)
+        _refs(beat, "action_refs", action_ids, "action", diagnostics)
 
     for shot in shots.values():
         if shot.get("scene_ref") not in scenes:
@@ -89,8 +100,10 @@ def validate(payload):
 
     for phase in phases.values():
         _refs(phase, "shot_refs", set(shots), "shot", diagnostics)
+        if not phase.get("shot_refs"):
+            diagnostics.append(_diag("MISSING_PHASE_SHOT_MAPPING", "phase requires explicit shot mapping", phase["id"]))
         _refs(phase, "state_event_refs", set(events), "state_event", diagnostics)
-        if phase.get("action_ref") is not None and phase["action_ref"] not in set(payload.get("actions", [])):
+        if phase.get("action_ref") is not None and phase["action_ref"] not in action_ids:
             diagnostics.append(_diag("UNRESOLVED_ACTION", "phase action_ref", phase["id"]))
         # Overlapping phase intervals are legal; no exclusivity assumption is made.
         if "interval" in phase and not isinstance(phase["interval"], dict):
