@@ -93,3 +93,5 @@ P14项目索引解析（I06-02D）：`compile package --input PACKAGE_JSON --con
 P14 package的每条artifact_ref须填写`covers_target_ids`，逐项映射到所属batch的目标；未映射目标不计入覆盖。明确`not_applicable`的目标独立统计，不强制创建媒体或提示词。
 
 P12跨阶段编译：`python scripts/n2d.py compile video --input SEGMENT.json --config PROJECT.json --workline LINE`会复用项目索引及既有P12来源验证器，核对P11故事板边界、P10资产引用和P12参考计划。未提供项目参数时保留原独立编译行为；该检查不等同于语义审查或实际媒体验收。
+
+P13项目索引编译：`python scripts/n2d.py compile audio --input AUDIO_REQUEST.json --config PROJECT.json --workline LINE`读取已登记的P13声音记录，并校验P12生成段对P13声音方案的显式引用；不修改声音事实源，不执行实际音频制作。
