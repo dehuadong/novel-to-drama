@@ -79,6 +79,29 @@ class CoreTests(unittest.TestCase):
             load_config(self.config)
         self.assertEqual(caught.exception.code, "INVALID_JSON_CONSTANT")
 
+    def test_project_source_snapshot_detects_concurrent_change(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "source.md"
+            path.write_text("version one", encoding="utf-8")
+            guard = [{"path": str(path),
+                      "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}]
+            verify_source_guards(guard)
+            path.write_text("version two", encoding="utf-8")
+            with self.assertRaises(ConfigError) as caught:
+                verify_source_guards(guard)
+            self.assertEqual(caught.exception.code, "PROJECT_SOURCE_CHANGED_DURING_COMPILE")
+
+    def test_project_source_snapshot_detects_deleted_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "source.md"
+            path.write_text("source", encoding="utf-8")
+            guard = [{"path": str(path),
+                      "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}]
+            path.unlink()
+            with self.assertRaises(ConfigError) as caught:
+                verify_source_guards(guard)
+            self.assertEqual(caught.exception.code, "PROJECT_SOURCE_CHANGED_DURING_COMPILE")
+
     def test_boolean_schema_version_is_not_integer_one(self):
         self.data["schema_version"] = True
         with self.assertRaises(ConfigError):
