@@ -40,6 +40,18 @@ def validate_package(data):
         target_ids.append(target["id"])
         if target.get("status", "planned") not in STATUSES:
             diagnostics.append(_diagnostic("INVALID_TARGET_STATUS", loc))
+    catalog = data.get("source_catalog")
+    if not isinstance(catalog, list):
+        diagnostics.append(_diagnostic("SOURCE_CATALOG_UNAVAILABLE", "source_catalog",
+                                       "Provide exact records from the shared project query index"))
+        catalog = []
+    catalog_keys = set()
+    for i, source in enumerate(catalog):
+        if not isinstance(source, dict) or not isinstance(source.get("scope"), dict):
+            diagnostics.append(_diagnostic("INVALID_SOURCE_CATALOG_ENTRY", f"source_catalog[{i}]"))
+            continue
+        catalog_keys.add((source["scope"].get("project"), source["scope"].get("workline"),
+                          source.get("artifact_id"), source.get("revision"), source.get("record_id")))
     batches = data.get("ordered_batches")
     if not isinstance(batches, list) or not batches:
         diagnostics.append(_diagnostic("MISSING_BATCHES", "ordered_batches"))
