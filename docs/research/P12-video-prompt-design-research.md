@@ -19,7 +19,7 @@ P10提供场景几何和资产状态；P11提供镜级前后态及站位路径�
 
 ## 5. 项目适配与边界
 当前项目选择 Seedance 2.5 全能参考、无首尾帧。时长及素材数量见末尾官方复核更新；25–30秒是参考创作建议，语法按实际入口核对。通用技能不锁死单一模型。
-不直接移植五道锁、固定镜数、强制跨段硬切、固定运镜比例、原仓库机检码；保留有叙事意义的画外声、音桥、连续动作衔接。P10 M07的参考职责和实际素材状态继续有效，缺图不阻断文本创作。
+不直接移植五道锁、固定镜数、强制跨段硬切、固定运镜比例、原仓库机检码；保留有叙事意义的画外声、音桥、连续动作衔接。N2D-P10-M07的参考职责和实际素材状态继续有效，缺图不阻断文本创作。
 
 ## 6. 原计划资源覆盖（最终状态）
 model-adapters.md、prompt-feeding-checklist.md、feed-mode-and-gates.md、asset-mapping-and-rules.md、segment-continuity-strategy.md、segment-linkage.md、segment-splicing.md、engineering-language-cleanup.md、style-prefix-blocks.md、director-to-prompt-protocol.md、sound-design-template.md、post-music-sound-design.md、continuity-ledger.md、editing-transition-gate.md、quality-gate-review.md。
@@ -52,7 +52,7 @@ model-adapters称2.5 4–30秒、30图/10视频/10音频、中文500字；feed�
 相关接线与声音研究已完成，见第8–10节。
 
 ## 8. 全能参考与素材接线专项（v0.3）
-核读 asset-delivery-modes.md、asset-mapping-and-rules.md、feed-mode-and-gates.md（含后续补全的气口条款）。继承P10 M07交付接口，不另建资产库。
+核读 asset-delivery-modes.md、asset-mapping-and-rules.md、feed-mode-and-gates.md（含后续补全的气口条款）。继承N2D-P10-M07交付接口，不另建资产库。
 ### 8.1 参考职责矩阵
 | 素材 | 控制 | 不控制 |
 |---|---|---|
