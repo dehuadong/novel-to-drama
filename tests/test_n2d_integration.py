@@ -1,0 +1,226 @@
+"""Synthetic end-to-end acceptance for the shared P10-P14 production index."""
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def write_record(root, filename, artifact_id, artifact_kind, revision, rows):
+    lines = []
+    for row in rows:
+        lines.extend([f"<!-- N2D-RECORD: {row['id']} -->", "", "```json",
+                      json.dumps(row, ensure_ascii=False), "```", ""])
+    (root / filename).write_text("\n".join(lines), encoding="utf-8")
+    return {"artifact_id": artifact_id, "kind": artifact_kind, "path": filename,
+            "revision": revision, "workline": "line-a"}
+
+
+def indexed_row(ident, kind, **payload):
+    return {"id": ident, "kind": kind, **payload}
+
+
+class ProductionPipelineE2ETests(unittest.TestCase):
+    def run_cli(self, *args):
+        return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), *map(str, args)],
+                              capture_output=True, text=True, encoding="utf-8")
+
+    def test_script_to_p14_package_through_shared_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "script.md").write_text("第一场：甲在茶室放下瓷杯，说：请坐。", encoding="utf-8")
+
+            asset = indexed_row("A1", "asset", aliases=["瓷杯"], scene_refs=["S1"])
+            storyboard = indexed_row(
+                "SB1", "storyboard", schema_version=1,
+                scope={"project": "demo", "workline": "line-a"},
+                scenes=[{"id": "S1"}],
+                beats=[{"id": "B1", "scene_ref": "S1", "script_refs": ["script:scene:1"],
+                        "narrative_function": "推动人物接待", "decision": "hold", "action_refs": ["ACT1"]}],
+                actions=[{"id": "ACT1"}],
+                shots=[
+                    {"id": "SHOT1", "scene_ref": "S1", "beat_refs": ["B1"], "edit_order": 1,
+                     "planned_duration": 3.0, "camera": {"world_direction": "toward-door",
+                     "screen_left_right": "subject-on-screen-left", "distance": None}, "state_event_refs": []},
+                    {"id": "SHOT2", "scene_ref": "S1", "beat_refs": ["B1"], "edit_order": 2,
+                     "planned_duration": 3.0, "camera": {"world_direction": "toward-door",
+                     "screen_left_right": "subject-on-screen-left", "distance": None}, "state_event_refs": []}
+                ],
+                phases=[{"id": "PH1", "action_ref": "ACT1", "shot_refs": ["SHOT1"],
+                         "interval": {"start_ms": 0, "end_ms": 1200}}],
+                instances=[], state_events=[], panels=[]
+            )
+            reference_plan = indexed_row("RP1", "reference_plan", uses=[])
+            p13 = [
+                indexed_row("VOICE1", "voice_profile", character_ref="CHAR-A", timbre="温厚"),
+                indexed_row("UTT1", "utterance", script_locator={"scene": "S1", "line": 1},
+                            speaker_ref="CHAR-A", original_text="请坐。", delivery="平静"),
+                indexed_row("SOUND1", "sound_event", source_ref="SHOT1",
+                            interval={"domain": "shot:SHOT1", "start_ms": 0, "end_ms": 6000,
+                                      "status": "planned"},
+                            event_kind="environment", description="室内环境底噪及杯底轻响"),
+                indexed_row("EDIT1", "edit_link", from_span="SHOT1", to_span="SHOT2",
+                            sound_bridge="室内环境声连续")
+            ]
+            p12_segment = indexed_row(
+                "SEG1", "generation_segment",
+                sound_refs=[{"scope": {"project": "demo", "workline": "line-a"},
+                             "artifact_id": "p13-audio", "revision": "r5"}]
+            )
+            artifacts = [
+                write_record(root, "assets.md", "p10-assets", "asset_inventory", "r1", [asset]),
+                write_record(root, "storyboard.md", "p11-board", "storyboard", "r2", [storyboard]),
+                write_record(root, "reference-plan.md", "p12-reference", "reference_plan", "r3", [reference_plan]),
+                write_record(root, "segments.md", "p12-segments", "generation_segments", "r4", [p12_segment]),
+                write_record(root, "audio.md", "p13-audio", "audio_editing_plan", "r5", p13)
+            ]
+            (root / "state.json").write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "part": "production",
+                "current_phase": "P14", "status": "pending", "open_questions": [],
+                "artifacts": artifacts
+            }, ensure_ascii=False), encoding="utf-8")
+            config = root / "config.json"
+            config.write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "title": "Synthetic pipeline",
+                "root": ".", "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "script-r1"}}
+            }, ensure_ascii=False), encoding="utf-8")
+
+            # P12 consumes the registered P10/P11 records and preserves seven-section prompt order.
+            p12 = {
+                "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
+                "segment": {
+                    "id": "SEG1", "planned_generation_duration_ms": 6000,
+                    "entry_state_ref": {"scope": {"project": "demo", "workline": "line-a"},
+                                        "artifact_id": "p11-board", "revision": "r2", "record_id": "SB1"},
+                    "exit_state_ref": {"scope": {"project": "demo", "workline": "line-a"},
+                                       "artifact_id": "p11-board", "revision": "r2", "record_id": "SB1"},
+                    "reference_plan_ref": {"scope": {"project": "demo", "workline": "line-a"},
+                                           "artifact_id": "p12-reference", "revision": "r3", "record_id": "RP1"},
+                    "ordered_spans": [
+                        {"shot_ref": "SHOT1", "source_domain": "shot:SHOT1",
+                         "source_interval": {"domain": "shot:SHOT1", "start_ms": 0, "end_ms": 3000},
+                         "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 3000},
+                         "phase_refs": ["PH1"]},
+                        {"shot_ref": "SHOT2", "source_domain": "shot:SHOT2",
+                         "source_interval": {"domain": "shot:SHOT2", "start_ms": 0, "end_ms": 3000},
+                         "local_interval": {"domain": "segment", "start_ms": 3000, "end_ms": 6000},
+                         "phase_refs": []}
+                    ],
+                    "reference_plan": [{
+                        "logical_id": "CUP", "ref": {"scope": {"project": "demo", "workline": "line-a"},
+                        "artifact_id": "p10-assets", "revision": "r1", "record_id": "A1"},
+                        "representation": "prop", "media_type": "image", "necessity": "required",
+                        "roles": [{"target": "identity", "controls": ["object"]}], "status": "planned"
+                    }],
+                    "reference_bindings": [{"segment_id": "SEG1", "logical_id": "CUP",
+                                            "local_token": "@图1", "order": 0}],
+                    "sound_refs": [{"scope": {"project": "demo", "workline": "line-a"},
+                                    "artifact_id": "p13-audio", "revision": "r5"}]
+                },
+                "sections": {
+                    "画幅风格": "9:16，真人写实，自然光。",
+                    "场景资产": "茶室与瓷杯按已登记资产规划。",
+                    "核心人物": "甲，保持既定人物身份。",
+                    "站位声明": "甲坐在桌旁，右手持杯。",
+                    "时间轴分镜": "0–3秒：甲放下杯。3–6秒：甲抬眼说：请坐。",
+                    "音效": "室内环境声与杯底轻响。",
+                    "强制禁止项": "不增加人物或对白。"
+                },
+                "declared_tokens": ["@图1"]
+            }
+            p12_file = root / "p12-request.json"
+            p12_file.write_text(json.dumps(p12, ensure_ascii=False), encoding="utf-8")
+            video = self.run_cli("compile", "video", "--input", p12_file,
+                                 "--config", config, "--workline", "line-a")
+            self.assertEqual(video.returncode, 0, video.stdout + video.stderr)
+            video_envelope = json.loads(video.stdout)
+            self.assertEqual(video_envelope["status"], "OK")
+            self.assertEqual(video_envelope["result"]["cross_stage"]["coverage"]["shots"], 2)
+            self.assertEqual(video_envelope["result"]["cross_stage"]["coverage"]["assets"], 1)
+            self.assertEqual(video_envelope["result"]["section_order"],
+                             ["画幅风格", "场景资产", "核心人物", "站位声明",
+                              "时间轴分镜", "音效", "强制禁止项"])
+
+            # P13 consumes the indexed P12 sound_refs; audio facts remain P13-owned.
+            audio_request = root / "audio-request.json"
+            audio_request.write_text(json.dumps({
+                "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
+                "records": []
+            }, ensure_ascii=False), encoding="utf-8")
+            audio = self.run_cli("compile", "audio", "--input", audio_request,
+                                 "--config", config, "--workline", "line-a")
+            self.assertEqual(audio.returncode, 0, audio.stdout + audio.stderr)
+            audio_envelope = json.loads(audio.stdout)
+            self.assertEqual(audio_envelope["status"], "OK")
+            self.assertEqual(audio_envelope["result"]["cross_stage"]["coverage"]["records"], 4)
+            self.assertEqual(audio_envelope["result"]["cross_stage"]["coverage"]["p12_segments"], 1)
+            self.assertIn("请坐。", audio_envelope["result"]["prompt"])
+            self.assertIn("室内环境底噪及杯底轻响", audio_envelope["result"]["prompt"])
+
+            # P14 is a read-only delivery view over the same indexed facts, not another manifest.
+            script_ref = {"scope": {"project": "demo"}, "artifact_id": "script-input",
+                          "revision": "script-r1", "record_id": "SCRIPT", "selector": "/text",
+                          "sha256": digest(root / "script.md")}
+            catalog_refs = [
+                ("script", "scene-target", script_ref, "剧本：第一场甲在茶室放下瓷杯，说请坐。"),
+                ("asset", "asset-target", {"scope": {"project": "demo", "workline": "line-a"},
+                 "artifact_id": "p10-assets", "revision": "r1", "record_id": "A1",
+                 "selector": "/id", "sha256": digest(root / "assets.md")}, "P10资产：瓷杯。"),
+                ("storyboard", "shot-target", {"scope": {"project": "demo", "workline": "line-a"},
+                 "artifact_id": "p11-board", "revision": "r2", "record_id": "SB1",
+                 "selector": "/shots/0/id", "sha256": digest(root / "storyboard.md")}, "P11分镜：SHOT1、SHOT2。"),
+                ("segment", "segment-target", {"scope": {"project": "demo", "workline": "line-a"},
+                 "artifact_id": "p12-segments", "revision": "r4", "record_id": "SEG1",
+                 "selector": "/id", "sha256": digest(root / "segments.md")}, "P12生成段：SEG1。"),
+                ("voice", "voice-target", {"scope": {"project": "demo", "workline": "line-a"},
+                 "artifact_id": "p13-audio", "revision": "r5", "record_id": "VOICE1",
+                 "selector": "/character_ref", "sha256": digest(root / "audio.md")}, "P13角色声音基准。"),
+                ("dialogue", "dialogue-target", {"scope": {"project": "demo", "workline": "line-a"},
+                 "artifact_id": "p13-audio", "revision": "r5", "record_id": "UTT1",
+                 "selector": "/original_text", "sha256": digest(root / "audio.md")}, "P13逐句配音：请坐。"),
+                ("sound", "sound-target", {"scope": {"project": "demo", "workline": "line-a"},
+                 "artifact_id": "p13-audio", "revision": "r5", "record_id": "SOUND1",
+                 "selector": "/description", "sha256": digest(root / "audio.md")}, "P13声音事件。"),
+                ("edit", "edit-target", {"scope": {"project": "demo", "workline": "line-a"},
+                 "artifact_id": "p13-audio", "revision": "r5", "record_id": "EDIT1",
+                 "selector": "/sound_bridge", "sha256": digest(root / "audio.md")}, "P13剪辑关系。")
+            ]
+            expected_targets, batches = [], []
+            for kind, target, ref_value, text in catalog_refs:
+                expected_targets.append({"id": target, "kind": kind, "status": "planned"})
+                batches.append({"id": "batch-" + kind, "target_ids": [target],
+                                "artifact_refs": [{"covers_target_ids": [target], "ref": ref_value,
+                                                   "execution_text": text}]})
+            package_request = root / "package-request.json"
+            package_request.write_text(json.dumps({
+                "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
+                "expected_targets": expected_targets, "ordered_batches": batches
+            }, ensure_ascii=False), encoding="utf-8")
+            package = self.run_cli("compile", "package", "--input", package_request,
+                                   "--config", config, "--workline", "line-a")
+            self.assertEqual(package.returncode, 0, package.stdout + package.stderr)
+            package_envelope = json.loads(package.stdout)
+            self.assertEqual(package_envelope["status"], "OK")
+            self.assertEqual(package_envelope["coverage"]["targets"], 8)
+            self.assertEqual(package_envelope["coverage"]["covered"], 8)
+            self.assertEqual(package_envelope["coverage"]["missing"], 0)
+            self.assertEqual(package_envelope["coverage"]["unmapped"], 0)
+            self.assertEqual(len(package_envelope["input_versions"]["resolved"]), 8)
+            self.assertIn("第一场甲在茶室", package_envelope["result"]["prompt"])
+            self.assertIn("P12生成段", package_envelope["result"]["prompt"])
+            self.assertIn("P13声音事件", package_envelope["result"]["prompt"])
+            self.assertEqual(package_envelope["result"]["semantic_status"], "NEEDS_REVIEW")
+            self.assertEqual(package_envelope["result"]["acceptance_status"], "NOT_ACCEPTED")
+
+
+if __name__ == "__main__":
+    unittest.main()
