@@ -6,7 +6,7 @@
 本矩阵只验收I04已实施范围：P12专业技能/共享注册/机械执行，以及P10资产、P11分镜/状态到P12生成段的明确接口。依据：
 
 - `AGENTS.md` §1–6：分支、PR、Issue、项目隔离、工程测试与创作分离。
-- `docs/research/R06-integrated-implementation-plan.md` §1–5、§7：I04 P12文件范围、N2D-P12-T01—T05与N2D-P12-M01—M08迁移、ME07检查族及I06后续完整集成出口。
+- `docs/research/R06-integrated-implementation-plan.md` §1–5、§7：I04 P12文件范围、N2D-P12-T01—N2D-P12-T05与N2D-P12-M01—N2D-P12-M08迁移、ME07检查族及I06后续完整集成出口。
 - `docs/research/ME05-p10-p14-mechanical-design.md` C01/C02/E：生成段、镜/相位映射、参考素材逻辑接线、时间域、七段式正文、Ref及单源事实归属。
 - `docs/research/ME07-validation-and-acceptance-design.md` §1–6：V01–V09、165项候选追踪、Q0/Q1/Q2、状态分层及专业验收边界。
 - `docs/research/P12-module-implementation-design.md`（R04）及P12研究全文：七段式、P12专业审查与计划素材规则。
