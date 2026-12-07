@@ -236,6 +236,153 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P10-T05"
+    },
+    {
+      "id": "n2d-p11-t01",
+      "path": ".agents/skills/storyboard-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-T01"
+    },
+    {
+      "id": "n2d-p11-t02",
+      "path": ".agents/skills/storyboard-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-T02"
+    },
+    {
+      "id": "n2d-p11-t03",
+      "path": ".agents/skills/storyboard-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-T03"
+    },
+    {
+      "id": "n2d-p11-t04",
+      "path": ".agents/skills/storyboard-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-T04"
+    },
+    {
+      "id": "n2d-p11-t05",
+      "path": ".agents/skills/storyboard-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-T05"
+    },
+    {
+      "id": "n2d-p11-m01",
+      "path": ".agents/skills/storyboard-development/references/director-decision-and-beats.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M01"
+    },
+    {
+      "id": "n2d-p11-m02",
+      "path": ".agents/skills/storyboard-development/references/blocking-and-spatial-design.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M02"
+    },
+    {
+      "id": "n2d-p11-m03",
+      "path": ".agents/skills/storyboard-development/references/acting-and-action-design.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M03"
+    },
+    {
+      "id": "n2d-p11-m04",
+      "path": ".agents/skills/storyboard-development/references/cinematic-shot-design.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M04"
+    },
+    {
+      "id": "n2d-p11-m05",
+      "path": ".agents/skills/storyboard-development/references/action-and-combat-design.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M05"
+    },
+    {
+      "id": "n2d-p11-m06",
+      "path": ".agents/skills/storyboard-development/references/spell-and-vfx-design.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M06"
+    },
+    {
+      "id": "n2d-p11-m07",
+      "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M07"
+    },
+    {
+      "id": "n2d-p11-m08",
+      "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M08"
+    },
+    {
+      "id": "n2d-p11-m09",
+      "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M09"
+    },
+    {
+      "id": "n2d-p11-tpl-beat",
+      "path": ".agents/skills/storyboard-development/references/director-decision-and-beats.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-TPL-BEAT"
+    },
+    {
+      "id": "n2d-p11-tpl-space",
+      "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-TPL-SPACE"
+    },
+    {
+      "id": "n2d-p11-tpl-shot",
+      "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-TPL-SHOT"
+    },
+    {
+      "id": "n2d-p11-tpl-state",
+      "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-TPL-STATE"
+    },
+    {
+      "id": "n2d-p11-tpl-action",
+      "path": ".agents/skills/storyboard-development/references/action-and-combat-design.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-TPL-ACTION"
+    },
+    {
+      "id": "n2d-p11-tpl-vfx",
+      "path": ".agents/skills/storyboard-development/references/spell-and-vfx-design.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-TPL-VFX"
+    },
+    {
+      "id": "n2d-p11-tpl-panel",
+      "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-TPL-PANEL"
     }
   ]
 }
