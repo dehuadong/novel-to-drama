@@ -77,7 +77,7 @@ class VideoPromptContractTests(unittest.TestCase):
                       "audio_events": [{"domain": "segment", "start_ms": 0, "end_ms": 3000, "kind": "ambience"}]})
         second.update({"id": "SEG-B", "shot_refs": ["SH001"], "phase_refs": ["PH002"],
                        "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 3000, "status": "planned"},
-                       "timeline": [{"start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH002"]}],
+                       "timeline": [{"domain": "segment", "start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH002"]}],
                        "audio_events": [{"domain": "segment", "start_ms": 0, "end_ms": 3000, "kind": "ambience"}]})
         data["segments"] = [first, second]
         result = validate(data)
