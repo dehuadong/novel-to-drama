@@ -176,12 +176,21 @@ def main(argv=None):
                 validation = validate_segment(data)
                 if validation["status"] == "ERROR":
                     raise ConfigError("VIDEO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
-            else:
+            elif args.compile_kind == "audio":
                 from n2d_audio import validate_audio
                 validation = validate_audio(data)
                 if validation["status"] == "ERROR":
                     raise ConfigError("AUDIO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
-            result = compile_prompt(args.compile_kind, data)
+            else:
+                from n2d_package import validate_package
+                validation = validate_package(data)
+                if validation["status"] == "ERROR":
+                    raise ConfigError("PACKAGE_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
+            if args.compile_kind == "package":
+                from n2d_package import compile_package
+                result = compile_package(data)
+            else:
+                result = compile_prompt(args.compile_kind, data)
             envelope["result"] = result
             envelope["diagnostics"] = validation["diagnostics"]
             if validation["status"] == "PARTIAL":
@@ -192,6 +201,8 @@ def main(argv=None):
                 "sections": len(result.get("section_order", [])),
                 "references": len(result.get("used_tokens", []))})
                 if args.compile_kind == "video" else result["coverage"])
+            if validation["status"] == "PARTIAL":
+                envelope["status"], code = "PARTIAL", 2
             if envelope["status"] != "PARTIAL":
                 envelope["status"] = "OK"
             if args.format == "text":
