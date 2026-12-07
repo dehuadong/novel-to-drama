@@ -1,0 +1,272 @@
+"""Deterministic P12 generation-segment checks and seven-section text assembly.
+
+This module checks explicit structure only. It does not infer creative choices,
+platform capability, media readiness, or semantic quality.
+"""
+import hashlib
+import re
+from n2d_core import ConfigError
+
+SECTIONS = (
+    "画幅风格", "场景资产", "核心人物", "站位声明",
+    "时间轴分镜", "音效", "强制禁止项",
+)
+TOKEN = re.compile(r"@(?:图|视频|音频)[0-9]+")
+UNRESOLVED = re.compile(r"\{\{[^{}]+\}\}|〔[^〕]+〕")
+
+
+def _diag(code, detail, severity="error", ref=None):
+    item = {"code": code, "detail": detail, "severity": severity}
+    if ref is not None:
+        item["ref"] = ref
+    return item
+
+
+def _object(value, name):
+    if not isinstance(value, dict):
+        raise ConfigError("INVALID_OBJECT", name)
+    return value
+
+
+def _integer(value, name, minimum=0):
+    if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+        raise ConfigError("INVALID_INTEGER", name)
+    return value
+
+
+def _interval(value, domain, name, diagnostics):
+    if not isinstance(value, dict):
+        diagnostics.append(_diag("INVALID_INTERVAL", name))
+        return None
+    if value.get("domain") != domain:
+        diagnostics.append(_diag("TIME_DOMAIN_MISMATCH", name, ref=value.get("domain")))
+    try:
+        start = _integer(value.get("start_ms"), name + ".start_ms")
+        end = _integer(value.get("end_ms"), name + ".end_ms", 1)
+    except ConfigError as exc:
+        diagnostics.append(_diag(exc.code, name))
+        return None
+    if end <= start:
+        diagnostics.append(_diag("INVALID_INTERVAL_ORDER", name))
+        return None
+    return start, end
+
+
+def _ref(value, name, diagnostics):
+    if not isinstance(value, dict):
+        diagnostics.append(_diag("INVALID_REFERENCE", name))
+        return
+    scope = value.get("scope")
+    if not isinstance(scope, dict) or not isinstance(scope.get("project"), str) or not scope["project"].strip():
+        diagnostics.append(_diag("INVALID_REFERENCE_SCOPE", name))
+    if not isinstance(value.get("artifact_id"), str) or not value["artifact_id"].strip():
+        diagnostics.append(_diag("INVALID_REFERENCE_ARTIFACT", name))
+    if not isinstance(value.get("revision"), str) or not value["revision"].strip():
+        diagnostics.append(_diag("INVALID_REFERENCE_REVISION", name))
+
+
+def validate_segment(payload):
+    """Validate explicit P12 segment, reference-plan, timeline and boundary structure."""
+    diagnostics = []
+    if not isinstance(payload, dict) or payload.get("schema_version") != 1:
+        return {"status": "ERROR", "diagnostics": [_diag("INVALID_SCHEMA", "schema_version must be 1")],
+                "coverage": {"segments": 0, "spans": 0, "references": 0}}
+    scope = payload.get("scope")
+    if not isinstance(scope, dict) or not all(isinstance(scope.get(k), str) and scope[k].strip()
+                                              for k in ("project", "workline")):
+        diagnostics.append(_diag("MISSING_SCOPE", "scope.project and scope.workline are required"))
+    segment = payload.get("segment")
+    if not isinstance(segment, dict):
+        diagnostics.append(_diag("MISSING_SEGMENT", "segment object is required"))
+        segment = {}
+    if not isinstance(segment.get("id"), str) or not segment["id"].strip():
+        diagnostics.append(_diag("MISSING_SEGMENT_ID", "segment.id is required"))
+    for key in ("entry_state_ref", "exit_state_ref"):
+        _ref(segment.get(key), "segment." + key, diagnostics)
+    duration = segment.get("planned_generation_duration_ms")
+    try:
+        _integer(duration, "planned_generation_duration_ms", 1)
+    except ConfigError:
+        diagnostics.append(_diag("INVALID_GENERATION_DURATION", "positive integer milliseconds required"))
+        duration = None
+    spans = segment.get("ordered_spans")
+    if not isinstance(spans, list) or not spans:
+        diagnostics.append(_diag("MISSING_ORDERED_SPANS", "at least one explicitly mapped span is required"))
+        spans = []
+    span_ids, local_ranges = set(), []
+    for index, span in enumerate(spans):
+        label = f"ordered_spans[{index}]"
+        if not isinstance(span, dict):
+            diagnostics.append(_diag("INVALID_SPAN", label))
+            continue
+        shot_ref = span.get("shot_ref")
+        if not isinstance(shot_ref, str) or not shot_ref.strip():
+            diagnostics.append(_diag("MISSING_SHOT_REF", label))
+        elif shot_ref in span_ids:
+            diagnostics.append(_diag("DUPLICATE_SPAN_REF", label, ref=shot_ref))
+        else:
+            span_ids.add(shot_ref)
+        source_domain = span.get("source_domain")
+        if not isinstance(source_domain, str) or not source_domain.strip():
+            diagnostics.append(_diag("MISSING_SOURCE_DOMAIN", label))
+        else:
+            _interval(span.get("source_interval"), source_domain, label + ".source_interval", diagnostics)
+        local = _interval(span.get("local_interval"), "segment", label + ".local_interval", diagnostics)
+        if local:
+            local_ranges.append((local[0], local[1], label))
+        if "edit_interval" in span and span["edit_interval"] is not None:
+            _interval(span["edit_interval"], "edit", label + ".edit_interval", diagnostics)
+        phases = span.get("phase_refs", [])
+        if not isinstance(phases, list) or any(not isinstance(x, str) or not x.strip() for x in phases):
+            diagnostics.append(_diag("INVALID_PHASE_REFS", label))
+    local_ranges.sort(key=lambda x: (x[0], x[1]))
+    for previous, current in zip(local_ranges, local_ranges[1:]):
+        if current[0] < previous[1]:
+            diagnostics.append(_diag("LOCAL_INTERVAL_OVERLAP", current[2], ref=previous[2]))
+    if duration is not None and local_ranges:
+        if local_ranges[0][0] != 0:
+            diagnostics.append(_diag("SEGMENT_NOT_ZERO_BASED", local_ranges[0][2]))
+        if local_ranges[-1][1] > duration:
+            diagnostics.append(_diag("SPAN_EXCEEDS_SEGMENT_DURATION", local_ranges[-1][2]))
+    intentional = segment.get("intentional_gaps", [])
+    if not isinstance(intentional, list):
+        diagnostics.append(_diag("INVALID_INTENTIONAL_GAPS", "intentional_gaps must be a list"))
+        intentional = []
+    intentional_ranges = []
+    for index, gap in enumerate(intentional):
+        interval = _interval(gap, "segment", f"intentional_gaps[{index}]", diagnostics)
+        if interval:
+            intentional_ranges.append(interval)
+    for previous, current in zip(local_ranges, local_ranges[1:]):
+        if current[0] > previous[1]:
+            covered = any(a <= previous[1] and b >= current[0] for a, b in intentional_ranges)
+            if not covered:
+                diagnostics.append(_diag("UNDECLARED_TIMELINE_GAP", current[2], "warning",
+                                         {"from_ms": previous[1], "to_ms": current[0]}))
+    references = segment.get("reference_plan", [])
+    if not isinstance(references, list):
+        diagnostics.append(_diag("INVALID_REFERENCE_PLAN", "reference_plan must be a list"))
+        references = []
+    logical = {}
+    for index, item in enumerate(references):
+        label = f"reference_plan[{index}]"
+        if not isinstance(item, dict):
+            diagnostics.append(_diag("INVALID_REFERENCE_ITEM", label))
+            continue
+        logical_id = item.get("logical_id")
+        if not isinstance(logical_id, str) or not logical_id.strip():
+            diagnostics.append(_diag("MISSING_LOGICAL_ID", label))
+            continue
+        if logical_id in logical:
+            diagnostics.append(_diag("DUPLICATE_LOGICAL_ID", label, ref=logical_id))
+            continue
+        logical[logical_id] = item
+        _ref(item.get("ref"), label + ".ref", diagnostics)
+        if not isinstance(item.get("representation"), str) or not item["representation"].strip():
+            diagnostics.append(_diag("MISSING_REPRESENTATION", label))
+        if item.get("media_type") not in ("image", "video", "audio", "text"):
+            diagnostics.append(_diag("INVALID_MEDIA_TYPE", label))
+        roles = item.get("roles", [])
+        if not isinstance(roles, list) or not roles:
+            diagnostics.append(_diag("MISSING_REFERENCE_ROLES", label))
+            continue
+        for role in roles:
+            if not isinstance(role, dict) or not isinstance(role.get("target"), str) or not role["target"].strip():
+                diagnostics.append(_diag("INVALID_REFERENCE_ROLE", label))
+            elif set(role.get("controls", [])) & set(role.get("excludes", [])):
+                diagnostics.append(_diag("CONFLICTING_REFERENCE_ROLE", label, ref=logical_id))
+        if item.get("status", "planned") not in ("planned", "provided_unverified", "verified", "mounted"):
+            diagnostics.append(_diag("INVALID_MEDIA_STATUS", label))
+        if item.get("status", "planned") != "mounted" and ("actual_slot" in item or "mount_evidence" in item):
+            diagnostics.append(_diag("UNVERIFIED_MOUNT_CLAIM", label, ref=logical_id))
+    bindings = segment.get("reference_bindings", [])
+    if not isinstance(bindings, list):
+        diagnostics.append(_diag("INVALID_REFERENCE_BINDINGS", "reference_bindings must be a list"))
+        bindings = []
+    tokens = set()
+    for index, binding in enumerate(bindings):
+        label = f"reference_bindings[{index}]"
+        if not isinstance(binding, dict):
+            diagnostics.append(_diag("INVALID_REFERENCE_BINDING", label))
+            continue
+        logical_id, token = binding.get("logical_id"), binding.get("local_token")
+        if logical_id not in logical:
+            diagnostics.append(_diag("UNRESOLVED_LOGICAL_REFERENCE", label, ref=logical_id))
+        if not isinstance(token, str) or not token.strip():
+            diagnostics.append(_diag("MISSING_LOCAL_TOKEN", label))
+        elif token in tokens:
+            diagnostics.append(_diag("DUPLICATE_LOCAL_TOKEN", label, ref=token))
+        else:
+            tokens.add(token)
+    for sound in segment.get("sound_refs", []):
+        if not isinstance(sound, dict):
+            diagnostics.append(_diag("INVALID_SOUND_REF", "sound_refs"))
+        else:
+            _ref(sound, "sound_refs", diagnostics)
+    errors = [d for d in diagnostics if d["severity"] == "error"]
+    warnings = [d for d in diagnostics if d["severity"] == "warning"]
+    status = "ERROR" if errors else "PARTIAL" if warnings else "OK"
+    return {"status": status, "diagnostics": diagnostics,
+            "coverage": {"segments": 1 if segment.get("id") else 0, "spans": len(spans),
+                         "references": len(references), "bindings": len(bindings)}}
+
+
+def compile_video(payload):
+    """Assemble the one approved seven-section body without semantic rewriting."""
+    if not isinstance(payload, dict) or payload.get("schema_version") != 1:
+        raise ConfigError("INVALID_SCHEMA", "schema_version must be 1")
+    sections = payload.get("sections")
+    if not isinstance(sections, dict):
+        raise ConfigError("MISSING_SECTIONS", "sections object is required")
+    unknown = set(sections) - set(SECTIONS)
+    if unknown:
+        raise ConfigError("UNKNOWN_SECTION", ", ".join(sorted(unknown)))
+    missing = [name for name in SECTIONS if name not in sections]
+    if missing:
+        raise ConfigError("MISSING_SECTION", ", ".join(missing))
+    chunks = []
+    for name in SECTIONS:
+        value = sections[name]
+        if not isinstance(value, str) or not value.strip():
+            raise ConfigError("EMPTY_SECTION", name)
+        if UNRESOLVED.search(value):
+            raise ConfigError("UNRESOLVED_TEMPLATE_SLOT", name)
+        chunks.append(f"【{name}】\n{value.strip()}")
+    prompt = "\n\n".join(chunks)
+    # Exact token lookup: @图1 does not match @图10.
+    declared = payload.get("declared_tokens", [])
+    if not isinstance(declared, list) or any(not isinstance(x, str) for x in declared):
+        raise ConfigError("INVALID_DECLARED_TOKENS", "declared_tokens must be strings")
+    declared_set = set(declared)
+    used = set(TOKEN.findall(prompt))
+    undeclared = sorted(used - declared_set)
+    if undeclared:
+        raise ConfigError("UNDECLARED_REFERENCE_TOKEN", ", ".join(undeclared))
+    return {"prompt": prompt, "sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
+            "section_order": list(SECTIONS), "semantic_status": "NEEDS_REVIEW",
+            "media_readiness": "NOT_APPLICABLE", "declared_tokens": sorted(declared_set),
+            "used_tokens": sorted(used)}
+
+
+def validate_video(payload):
+    """Validate segment structure and, when present, the compiled seven-section body."""
+    if not isinstance(payload, dict):
+        return {"status": "ERROR", "diagnostics": [_diag("INVALID_INPUT", "object required")],
+                "coverage": {}}
+    segment_result = validate_segment(payload)
+    diagnostics = list(segment_result["diagnostics"])
+    result = {"segment": segment_result}
+    if "sections" in payload:
+        try:
+            compiled = compile_video(payload)
+            result["compiled"] = {"sha256": compiled["sha256"], "section_order": compiled["section_order"],
+                                  "semantic_status": compiled["semantic_status"]}
+        except ConfigError as exc:
+            diagnostics.append(_diag(exc.code, str(exc)))
+    errors = [d for d in diagnostics if d["severity"] == "error"]
+    warnings = [d for d in diagnostics if d["severity"] == "warning"]
+    return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK",
+            "result": result, "diagnostics": diagnostics,
+            "coverage": {"segments": segment_result["coverage"].get("segments", 0),
+                         "spans": segment_result["coverage"].get("spans", 0),
+                         "references": segment_result["coverage"].get("references", 0)}}
