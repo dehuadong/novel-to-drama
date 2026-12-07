@@ -2,7 +2,7 @@
 <!-- N2D-HANDOFF-I02 -->
 
 ## 当前唯一实施入口（2026-12-06）
-PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、draft，分支 implementation/i02-shared-style-p10。最新工程基线 cb2a4acf6111641d8c20a4b42a345ebcf91b450e，PR run 47725067356 completed/success。131 tests OK；技能结构44 checks/0 errors；风格库索引验证步骤通过。PR #75 open/draft，未合并。下一任务仅在用户确认后合并，不重做A–E2，不扩大研究。
+PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、draft，分支 implementation/i02-shared-style-p10。最新工程基线 1b9a45b15cb403b0d504acb5b87b15fa2127e45c，PR run 47725153280 completed/success。131 tests OK；技能结构44 checks/0 errors；风格库索引验证通过。PR #75 open/draft，未合并。下一任务仅在用户确认后合并，不重做A–E2，不扩大研究。
 
 ## 必读与边界
 根 AGENTS.md、R06-integrated-implementation-plan.md v0.3、R06-A-project-initialization-design.md、shared-style-library-implementation-design.md、P10-asset-design-research.md、I02-style-candidate-review.md。按具体问题读其他研究，不重复遍历参考仓库。P0公共初始化决定实际目录与文件名；P1–9与P10–14独立，后者接受实际剧本、范围、制作规格及授权，不强制P9或00-project。前端多来源、多题材、多模式扩展暂停。当前最终交付提示词，计划素材占位合法，不要求真实媒体，不修改projects/。技能开发测试可用CI，创作阶段不引入CI门禁。正式技能不写第三方参考仓库名。每批实际修改、测试、提交、读回；不直接main，不自动合并。
