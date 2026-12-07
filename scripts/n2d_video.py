@@ -367,6 +367,11 @@ def validate(payload):
     if missing:
         diagnostics.append(_diag("SHOT_COVERAGE_GAP", "uncovered source shots: " + ", ".join(missing)))
     status = "ERROR" if diagnostics else ("PARTIAL" if warnings else "OK")
+    for item in diagnostics + warnings:
+        item["scope"] = payload.get("scope")
+        item["ref"] = item.get("ref")
+        item["location"] = {"segment_id": item.get("segment_id")} if item.get("segment_id") else {"record": "video_prompt"}
+        item["impact"] = "blocking" if item in diagnostics else "unverified"
     return {"status": status, "diagnostics": diagnostics, "warnings": warnings,
             "coverage": {"segments": len(segments), "source_shots": len(shots),
                          "required_shots": len(required_shots), "covered_shots": len(set(required_shots) & covered),
