@@ -44,3 +44,7 @@ Ref按project/workline/artifact_id/revision及可选record_id精确解析；索�
 
 ## I06-02D-2：P12生成段专业编译的项目索引接线
 `compile video --input SEGMENT.json --config PROJECT.json --workline LINE`在原有七段式结构验证与编译基础上，调用既有`validate_segment_sources`，从共享项目索引解析P11故事板边界、P12参考计划及P10资产引用。项目/工作线必须与配置一致；跨工作线资产仅在项目索引明确`shared_with`授权时允许。将跨阶段诊断和引用版本写入编译封套；不重写P11/P10事实，不生成实际媒体，不改变七段式正文规则。未传`--config/--workline`时保持既有独立编译行为。
+
+
+## I06-02D-3：P13声音编译的项目索引接线
+`compile audio --input AUDIO_REQUEST.json --config PROJECT.json --workline LINE`从共享项目索引读取P13 `voice_profile`、`utterance`、`sound_event`、`edit_link`记录，作为P13唯一声音事实源；不从请求文件复制或重建专业声音正文。按当前项目/工作线核对scope，并检查P12 `generation_segment.sound_refs`对P13 `audio_editing_plan`记录的显式引用、revision及可选sha256；跨工作线仅接受索引明确授权的共享记录。若P12有声音引用，则只编译被引用的P13记录；无P12声音引用时允许编译当前工作线全部P13声音记录。编译封套记录实际使用的来源版本。此接线只做结构/引用完整性检查，不进行试听、配音、混音或版权法律验收。未提供项目参数时保留原独立音频编译行为。
