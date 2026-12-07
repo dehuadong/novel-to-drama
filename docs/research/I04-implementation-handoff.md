@@ -8,7 +8,7 @@ I04已按Issue驱动启动。原实施内容曾集中在一个长期分支及PR�
 - I03合并基线：`80b6197922f1fc46e3d4897c53bef184d27b64ea`
 - 当前已核实main HEAD：`4bf2bfdbc55a4299138f1e56a9f44fb0335e4bfa`（仅含纠正误落main的三份草稿文件的删除提交；I03合并提交仍为其功能基线）。
 - 原综合分支当前HEAD：`f71acfdd3410de3923eb0e0f02f2907e87601f4a`；PR #83仍为Draft、base=main、28个变更文件，作为快照不合并。该分支Actions历史通过不替代批次验收。
-- 当前实施批次I04-A：Issue #84、PR #85（Draft），分支`implementation/i04-a-p12-professional-skill`，HEAD `9a1be5958fc9a192a86f9d431c8b2593eb0c0172`。最新Actions run `47739203424`通过：149 tests OK；技能结构53 checks/0 errors；P10风格库74 cards/814 slots。PR仅含10份P12专业技能文件及1份必要兼容性测试文件；`projects/`为0。该结果只代表工程验证，不代表用户最终验收。
+- 当前实施批次I04-A：Issue #84、PR #85（已标记Ready for review，未合并），分支`implementation/i04-a-p12-professional-skill`，HEAD `d0b458cb7ce75441914659621146a1346dd9e61b`。最新Actions run `47739597861`通过：149 tests OK；技能结构53 checks/0 errors；P10风格库74 cards/814 slots。PR仅含10份P12专业技能文件及1份必要兼容性测试文件；`projects/`为0。已完成人工研究符合性审查，未进行真实媒体生成/平台挂载测试；等待用户验收及合并。
 - `projects/`未修改；没有生成真实图像、视频或音频。
 - 纠偏记录：首批三份新增文件创建时曾遗漏branch参数，短暂落到main；已立即将内容补入I04分支，并从main删除这些未审查草稿。Issue #82有完整说明。后续所有文件写入均显式指定I04分支。
 
@@ -65,7 +65,7 @@ I04已按Issue驱动启动。原实施内容曾集中在一个长期分支及PR�
 - I04-C依赖A/B冻结的数据与专业契约；不得先实现机械结构再反向简化研究规则。
 - I04-D最后进行，CI和测试只验证工程契约，不代替专业验收。
 - 既有综合分支/PR #83保留为比对来源，不再直接合并；新批次从main按已验收内容逐步重建，避免重复提交和整批合并。
-- 当前只启动I04-A；I04-B/C/D不并行开工。I04-A最新HEAD工程检查通过，专业人工验收仍在进行，尚未请求用户验收或合并。
+- 当前只启动I04-A；I04-B/C/D不并行开工。I04-A内部研究符合性及工程检查已完成，PR #85已Ready for review；等待用户验收及合并后再启动I04-B。
 
 ## 当前机械实现
 `n2d_video.py`提供：
