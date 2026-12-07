@@ -1,16 +1,19 @@
 # I04 P12–P14共享注册与跨阶段接口实施交接
 <!-- N2D-HANDOFF-I04 -->
 
-## 当前实施状态（2026-12-07，I04-C已合并）
+## 当前实施状态（2026-12-07，I04-D已验收并合并）
 
 - I04-A：PR [#85](https://github.com/dehuadong/novel-to-drama/pull/85) 已合并，merge commit `ac53602ab046a458626e5f0308b9674d5843d0855`。
 - I04-B：PR [#87](https://github.com/dehuadong/novel-to-drama/pull/87) 已合并，merge commit `02c34ce61c2144c18a22cea69ebe887dfa1e0e5c`；Issue #86 已关闭。
 - I04-C：PR [#89](https://github.com/dehuadong/novel-to-drama/pull/89) 已经用户验收并合并，merge commit `91d8ba9f46ca2780a5f0de955fec35d3dda6fb63`；Issue #88 已关闭。
 - I04-C验证：Actions run `47749050229` success；205 tests OK；53 skill checks / 0 errors；74 style cards / 814 slots。
 - I04-C PR变更9项，`projects/`为0；没有生成真实媒体。
-- 当前下一批：I04-D，Issue [#90](https://github.com/dehuadong/novel-to-drama/issues/90) 已建立。
-- I04-D唯一执行入口：本文件“后续入口”及Issue #90；从最新main开始，逐项执行R06/ME07完整测试矩阵、跨阶段端到端集成、专业规则人工复核和最终验收。
-- 不重做P12专业研究，不提前实施P13/P14机械编译，不扩展真实媒体生成。
+- I04-D：PR [#92](https://github.com/dehuadong/novel-to-drama/pull/92) 已由用户验收并合并，merge commit `173ea1ceaaddbc5995f3b7debcd44eba8ab016b4`；Issue #90 已完成并关闭。
+- I04-D验证：Actions run `47752545513` success；229 tests OK；53 skill checks / 0 errors；74 style cards / 814 slots。
+- I04-D跨阶段入口：`n2d.py video-check --config FILE --workline LINE`；校验P10资产与P11分镜/状态到P12生成段的来源、版本、scope、镜/相位映射；跨工作线共享必须有显式`shared_with`授权。
+- I04-D验收矩阵：`docs/research/I04-D-validation-matrix.md`，追踪ME07 V01–V09及C01/C02候选，并记录P12 M01–M08专业复核与未实施边界。
+- 当前I04阶段：I04-A/B/C/D均已合并；P13声音编译、P14交付汇编和R06 I06全阶段集成仍为后续工作，不得误报为已实施。
+- 不重做P12专业研究，不扩展真实媒体生成。
 
 ## 必读依据
 
