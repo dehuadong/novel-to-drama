@@ -147,17 +147,23 @@ def main(argv=None):
             envelope["result"] = result
             envelope["scope"] = data.get("scope", {})
             envelope["coverage"] = result["coverage"]
-            envelope["diagnostics"] = result["diagnostics"]
-            if result["status"] != "OK":
+            envelope["diagnostics"] = result["diagnostics"] + result.get("warnings", [])
+            if result["status"] == "ERROR":
                 envelope["status"], code = "ERROR", 1
+            elif result["status"] == "PARTIAL":
+                envelope["status"], code = "PARTIAL", 2
         elif args.operation == "compile":
-            from n2d_video import compile_prompts, write_text_atomic
+            from n2d_video import compile_prompts, validate, write_text_atomic
             data = read_json(args.input)
+            validation = validate(data)
             prompts = compile_prompts(data)
-            envelope["result"] = {"segments": prompts}
+            envelope["result"] = {"segments": prompts, "validation": validation}
             envelope["scope"] = data.get("scope", {})
             envelope["input_versions"] = {"model_contract": data.get("model_contract", {})}
             envelope["coverage"] = {"segments": len(prompts)}
+            if validation["status"] == "PARTIAL":
+                envelope["status"], code = "PARTIAL", 2
+                envelope["diagnostics"] = validation.get("warnings", [])
             if args.output:
                 output = Path(args.output).resolve()
                 source = Path(args.input).resolve()
