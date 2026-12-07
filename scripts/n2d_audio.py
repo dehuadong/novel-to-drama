@@ -32,8 +32,11 @@ def _interval(value, field):
     domain = value.get("domain")
     start, end = value.get("start_ms"), value.get("end_ms")
     status = value.get("status", "planned")
-    if domain not in INTERVAL_DOMAINS or isinstance(start, bool) or not isinstance(start, int) \
-            or isinstance(end, bool) or not isinstance(end, int) or start < 0 or end <= start:
+    if domain not in INTERVAL_DOMAINS:
+        raise ConfigError("INVALID_INTERVAL", field)
+    if status == "unknown":
+        return {"domain": domain, "status": "unknown"}
+    if isinstance(start, bool) or not isinstance(start, int) or isinstance(end, bool) or not isinstance(end, int) or start < 0 or end <= start:
         raise ConfigError("INVALID_INTERVAL", field)
     if status not in {"planned", "actual", "unknown"}:
         raise ConfigError("INVALID_INTERVAL_STATUS", field)
@@ -81,21 +84,23 @@ def compile_audio(payload):
 
     lines = ["声音与后期执行提示词（文字计划；不是音频生成结果）"]
     if profiles:
-        lines.append("\\n【角色声音基准】")
+        lines.append("\n【角色声音基准】")
         for record_id, item in profiles.items():
             character = item.get("character_ref", "未指定角色引用")
             lines.append(f"- {record_id}｜角色：{character}｜音色：{item.get('timbre', '未指定')}｜音域：{item.get('range', '未指定')}｜咬字：{item.get('articulation', '未指定')}｜呼吸：{item.get('breath', '未指定')}｜节奏：{item.get('pace', '按具体表演决定')}｜适用状态：{item.get('applicable_state', '未限定')}｜例外：{item.get('exceptions', '无额外声明')}")
     if utterances:
-        lines.append("\\n【逐句配音与原对白】")
+        lines.append("\n【逐句配音与原对白】")
         for row in utterances:
             item = row["payload"]
             _required_text(item.get("original_text"), f"{row['id']}.original_text")
-            _required_text(item.get("script_locator"), f"{row['id']}.script_locator")
+            locator = item.get("script_locator")
+            if not isinstance(locator, dict) or not locator.get("artifact_id") or not locator.get("revision"):
+                raise ConfigError("INVALID_SCRIPT_LOCATOR", row["id"])
             spans = item.get("source_spans")
             if not isinstance(spans, list) or not spans:
                 raise ConfigError("MISSING_SOURCE_SPANS", row["id"])
             for index, span in enumerate(spans):
-                if not isinstance(span, dict) or not (span.get("selector") or span.get("start") is not None):
+                if not isinstance(span, dict) or not (span.get("selector") or span.get("start") is not None or span.get("source_ref")):
                     raise ConfigError("INVALID_SOURCE_SPAN", f"{row['id']}[{index}]")
             voice_ref = item.get("voice_ref")
             if isinstance(voice_ref, str) and voice_ref not in profiles:
@@ -110,7 +115,7 @@ def compile_audio(payload):
             checked = [_interval(v, f"{row['id']}.planned_intervals") for v in intervals]
             lines.append(f"- {row['id']}｜原对白（逐字保留）：{item['original_text']}｜说话者：{item.get('speaker_ref', '未指定')}｜对象：{item.get('addressee', '未指定')}｜表演：{item.get('delivery', '待专业设计')}｜声音模式：{item.get('mode', 'unknown')}｜声线引用：{voice_ref or '未指定'}｜源定位：{item['script_locator']}｜源区间：{spans}｜计划时间：{checked or '未知/待定'}")
     if events:
-        lines.append("\\n【独立后期声音事件】")
+        lines.append("\n【独立后期声音事件】")
         for row in events:
             item = row["payload"]
             if item.get("production_role") == "generated_internal" or item.get("mode") == "generated_internal":
@@ -120,7 +125,7 @@ def compile_audio(payload):
             interval = _interval(item["interval"], f"{row['id']}.interval") if item.get("interval") else None
             lines.append(f"- {row['id']}｜类型：{item.get('kind', '未指定')}｜声源：{item.get('source_ref', '未指定')}｜空间/听者视角：{item.get('space', '未指定')} / {item.get('listener_perspective', '未指定')}｜音色/材质：{item.get('material_or_timbre', '按场景设计')}｜动态/优先级：{item.get('dynamics', '未指定')} / {item.get('priority', '未指定')}｜避让：{item.get('ducking', '未指定')}｜职责：{item.get('mode', 'unknown')}｜时间：{interval or '未知/待定'}｜参考计划：{item.get('reference_plan', '无')}")
     if links:
-        lines.append("\\n【剪辑、声桥与轨道衔接】")
+        lines.append("\n【剪辑、声桥与轨道衔接】")
         for row in links:
             item = row["payload"]
             _required_text(item.get("from_span"), f"{row['id']}.from_span")
@@ -128,7 +133,7 @@ def compile_audio(payload):
             lines.append(f"- {row['id']}｜从：{item['from_span']}｜至：{item['to_span']}｜切点：{item.get('cut_kind', '未指定')}｜视觉匹配：{item.get('visual_match', '未指定')}｜声桥：{item.get('sound_bridge', '无额外声桥')}｜计划重叠：{_interval(item['planned_overlap'], row['id'] + '.planned_overlap') if item.get('planned_overlap') else '未指定'}｜理由：{item.get('rationale', '未指定')}")
     lines.extend(["", "【交付状态】", "- 本输出仅为文字声音/配音/剪辑计划，不生成音频文件。", "- 计划时间不等于实测时长；实际录音、混音、听审及版权证据均须独立记录。", "- P12生成内声音仍以P12事件为事实源；此处只表达独立后期职责及明确引用。"])
     refs = [{"id": r["id"], "kind": r["kind"], "source_locator": r["source_locator"], "version": r["version"]} for r in rows]
-    return {"scope": scope, "prompt": "\\n".join(lines), "source_refs": refs,
+    return {"scope": scope, "prompt": "\n".join(lines), "source_refs": refs,
             "coverage": {"voice_profiles": len(profiles), "utterances": len(utterances),
                          "sound_events": len(events), "edit_links": len(links), "source_records": len(rows)},
             "semantic_status": "NEEDS_REVIEW", "media_readiness": "NOT_APPLICABLE",
