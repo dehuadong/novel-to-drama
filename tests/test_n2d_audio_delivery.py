@@ -120,6 +120,27 @@ class AudioCompilerTests(unittest.TestCase):
         result = compile_audio(data)
         self.assertIn("unknown", result["prompt"])
 
+    def test_repeated_original_dialogue_with_distinct_source_spans_is_not_deduplicated(self):
+        data = audio_input()
+        duplicate = envelope("U-2", "utterance", {
+            "script_locator": {"scope": {"project": "demo", "workline": "A"},
+                "artifact_id": "script", "revision": "script-v1", "selector": "scene-2/line-4"},
+            "speaker_ref": "CHAR-A", "original_text": "请坐。",
+            "source_spans": [{"selector": "scene-2/line-4"}],
+        })
+        data["records"].append(duplicate)
+        result = compile_audio(data)
+        self.assertEqual(result["coverage"]["utterances"], 2)
+        self.assertEqual(result["prompt"].count("原对白（逐字保留）：请坐。"), 2)
+
+    def test_actual_interval_requires_evidence(self):
+        data = audio_input()
+        data["records"][2]["payload"]["interval"] = {
+            "domain": "edit", "start_ms": 2800, "end_ms": 3100, "status": "actual"}
+        with self.assertRaises(ConfigError) as raised:
+            compile_audio(data)
+        self.assertEqual(raised.exception.code, "ACTUAL_INTERVAL_REQUIRES_EVIDENCE")
+
     def test_audio_requires_exact_script_source_locator(self):
         data = audio_input()
         data["records"][1]["payload"]["script_locator"] = "somewhere"
@@ -144,6 +165,13 @@ class DeliveryCompilerTests(unittest.TestCase):
         result = compile_package(data)
         self.assertEqual(result["review_evidence"], "REFERENCED_UNVERIFIED")
         self.assertIn("引用存在不等于证据内容已核验", result["prompt"])
+
+    def test_package_without_source_diagnostics_is_partial(self):
+        data = package_input()
+        del data["source_diagnostics"]
+        result = compile_package(data)
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertEqual(result["source_index_status"], "UNVERIFIED")
 
     def test_package_rejects_stale_source_diagnostics(self):
         data = package_input()
@@ -235,6 +263,21 @@ class UnifiedCompileTests(unittest.TestCase):
         self.assertIn("prompt", result)
         self.assertEqual(result["template_id"], "CHAR-4")
         self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
+
+    def test_compile_failure_does_not_overwrite_existing_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "package.json"
+            output = root / "published.txt"
+            data = package_input()
+            data["coverage"][0]["artifact_ref"]["revision"] = "stale"
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            output.write_text("previous-valid-output", encoding="utf-8")
+            run = subprocess.run([sys.executable, str(SCRIPTS / "n2d.py"), "compile", "package",
+                                  "--input", str(source), "--output", str(output)],
+                                 capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(run.returncode, 1, run.stdout + run.stderr)
+            self.assertEqual(output.read_text(encoding="utf-8"), "previous-valid-output")
 
     def test_cli_compile_image_preview_and_package(self):
         with tempfile.TemporaryDirectory() as directory:
