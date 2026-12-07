@@ -122,10 +122,8 @@ def main(argv=None):
                 raise ConfigError("OUTPUT_PARENT_NOT_FOUND", str(target.parent))
             if input_path and input_path != "-" and hashlib.sha256(Path(input_path).read_bytes()).hexdigest() != input_digest:
                 raise ConfigError("SOURCE_CHANGED_DURING_COMPILE", str(input_path))
-            for guard in source_guards:
-                path = Path(guard["path"])
-                if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != guard["sha256"]:
-                    raise ConfigError("PROJECT_SOURCE_CHANGED_DURING_COMPILE", str(path))
+            from n2d_core import verify_source_guards
+            verify_source_guards(source_guards)
             temp = None
             try:
                 with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent,
@@ -136,10 +134,7 @@ def main(argv=None):
                     os.fsync(stream.fileno())
                 if input_path and input_path != "-" and hashlib.sha256(Path(input_path).read_bytes()).hexdigest() != input_digest:
                     raise ConfigError("SOURCE_CHANGED_DURING_COMPILE", str(input_path))
-                for guard in source_guards:
-                    path = Path(guard["path"])
-                    if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != guard["sha256"]:
-                        raise ConfigError("PROJECT_SOURCE_CHANGED_DURING_COMPILE", str(path))
+                verify_source_guards(source_guards)
                 os.replace(temp, target)
                 temp = None
             finally:
