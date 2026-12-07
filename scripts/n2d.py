@@ -155,11 +155,11 @@ def main(argv=None):
                 value = {}
                 for key, item in pairs:
                     if key in value:
-                        raise ValueError("DUPLICATE_JSON_KEY:" + key)
+                        raise ConfigError("DUPLICATE_JSON_KEY", key)
                     value[key] = item
                 return value
             def reject_compile_constant(value):
-                raise ValueError("INVALID_JSON_CONSTANT:" + value)
+                raise ConfigError("INVALID_JSON_CONSTANT", value)
             try:
                 data = json.loads(raw, object_pairs_hook=unique_compile, parse_constant=reject_compile_constant)
             except ConfigError:
@@ -183,7 +183,8 @@ def main(argv=None):
             envelope["input_versions"] = data.get("source_versions", {})
             envelope["coverage"] = {"sections": len(result["section_order"]),
                                     "references": len(result["used_tokens"])}
-            envelope["status"] = "OK"
+            if envelope["status"] != "PARTIAL":
+                envelope["status"] = "OK"
             if args.format == "text":
                 output_text = result["prompt"]
             if args.output:
