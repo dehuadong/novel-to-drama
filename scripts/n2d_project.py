@@ -92,6 +92,7 @@ def records(config, workline):
             seen.add(key)
             result.append({"id": payload["id"], "kind": payload["kind"],
                 "scope": {"project": data["project_id"], "workline": artifact["workline"]},
+                "access": {"requested_workline": workline, "shared": artifact["workline"] != workline},
                 "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
                                    "line": source.count("\n", 0, match.start()) + 1},
                 "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
