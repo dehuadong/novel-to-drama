@@ -141,6 +141,22 @@ class P13SoundRecordIndexTests(unittest.TestCase):
             records(self.config, "line-a")
         self.assertEqual(caught.exception.code, "INVALID_RECORD")
 
+    def test_p13_records_require_minimum_kind_specific_fields(self):
+        invalid = sound_record("VOICE-BAD", "voice_profile")
+        invalid.pop("character_ref")
+        write_records(self.root / "p13-sound.md", [invalid])
+        with self.assertRaises(ConfigError) as caught:
+            records(self.config, "line-a")
+        self.assertEqual(caught.exception.code, "INVALID_RECORD")
+
+    def test_p13_required_string_fields_must_have_basic_types(self):
+        invalid = sound_record("UTTERANCE-BAD", "utterance")
+        invalid["speaker_ref"] = []
+        write_records(self.root / "p13-sound.md", [invalid])
+        with self.assertRaises(ConfigError) as caught:
+            records(self.config, "line-a")
+        self.assertEqual(caught.exception.code, "INVALID_RECORD")
+
     def test_duplicate_record_id_in_one_workline_is_rejected(self):
         duplicate = sound_record("VOICE-001", "utterance")
         write_records(self.root / "p13-sound.md", [self.records[0], duplicate])
