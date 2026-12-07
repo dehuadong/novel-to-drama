@@ -249,6 +249,31 @@ class UnifiedCompileTests(unittest.TestCase):
 
 
 class ProjectAudioRecordTests(unittest.TestCase):
+    def test_project_records_detect_only_explicit_derived_from_cycles(self):
+        from n2d_project import records
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            scope = {"project": "demo", "workline": "A"}
+            def ref(record_id):
+                return {"scope": scope, "artifact_id": "p13", "revision": "1", "record_id": record_id}
+            entries = [
+                {"id": "VP-A", "kind": "voice_profile", "relations": [{"role": "derived_from", "to": ref("VP-B")}]},
+                {"id": "VP-B", "kind": "voice_profile", "relations": [{"role": "derived_from", "to": ref("VP-A")}]},
+            ]
+            blocks = ["<!-- N2D-RECORD: " + row["id"] + " -->\\n\\n\\x60\\x60\\x60json\\n" +
+                      json.dumps(row) + "\\n\\x60\\x60\\x60" for row in entries]
+            (root / "audio.md").write_text("\\n".join(blocks), encoding="utf-8")
+            (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production",
+                "artifacts": [{"artifact_id": "p13", "path": "audio.md", "revision": "1",
+                               "kind": "audio_editing_plan", "workline": "A"}]}), encoding="utf-8")
+            config = root / "config.json"
+            config.write_text(json.dumps({"schema_version": 1, "project_id": "demo", "title": "Demo", "root": ".",
+                "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "1"}}}), encoding="utf-8")
+            _, _, indexed, diagnostics = records(config, "A")
+            self.assertEqual(len(indexed), 2)
+            self.assertIn("DEPENDENCY_CYCLE", [item["code"] for item in diagnostics])
+
     def test_project_query_indexes_p13_records_and_affected_follows_source_ref(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
