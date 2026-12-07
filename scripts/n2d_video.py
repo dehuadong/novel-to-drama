@@ -177,7 +177,7 @@ def validate(payload):
         if byteplus and model.get("model_id") == "seedance-2.5" and isinstance(end, int) and not isinstance(end, bool):
             if end < 4000 or end > 30000:
                 diagnostics.append(_diag("BYTEPLUS_DURATION_OUT_OF_RANGE", "BytePlus Seedance 2.5 duration must be 4000–30000ms", segment_id))
-        timeline = segment.get("timeline", [])
+        timeline = segment.get("ordered_spans", [])
         if not isinstance(timeline, list) or not timeline:
             diagnostics.append(_diag("MISSING_TIMELINE", "timeline must contain visible intervals", segment_id))
             timeline = []
@@ -324,7 +324,7 @@ def validate(payload):
     return {"status": status, "diagnostics": diagnostics, "warnings": warnings,
             "coverage": {"segments": len(segments), "source_shots": len(shots),
                          "required_shots": len(required_shots), "covered_shots": len(set(required_shots) & covered),
-                         "timeline_intervals": sum(len(s.get("timeline", [])) for s in segments.values()),
+                         "ordered_spans": sum(len(s.get("ordered_spans", [])) for s in segments.values()),
                          "planned_references": sum(len(s.get("reference_plan", [])) for s in segments.values())}}
 
 
