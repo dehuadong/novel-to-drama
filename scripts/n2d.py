@@ -176,14 +176,27 @@ def main(argv=None):
                 if not args.config or not args.workline:
                     raise ConfigError("MISSING_FIELD", "package project resolution requires both --config and --workline")
                 from n2d_project import records
-                project_data, _, indexed, project_diagnostics = records(args.config, args.workline)
+                from n2d_core import script_path
+                import hashlib
+                project_data, project_root, indexed, project_diagnostics = records(args.config, args.workline)
                 if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
                     raise ConfigError("PACKAGE_SCOPE_MISMATCH", "package scope must match --config and --workline")
                 data["source_catalog"] = [{
                     "scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
-                    "revision": row["version"]["revision"], "record_id": row["id"],
-                    "access": row["access"], "payload": row["payload"]
+                    "revision": row["version"]["revision"], "sha256": row["version"]["sha256"],
+                    "record_id": row["id"], "access": row["access"], "payload": row["payload"]
                 } for row in indexed]
+                script_ref = project_data.get("inputs", {}).get("script_ref")
+                if script_ref:
+                    script_file = script_path(project_root, project_data)
+                    script_bytes = script_file.read_bytes()
+                    data["source_catalog"].append({
+                        "scope": {"project": project_data["project_id"]},
+                        "artifact_id": script_ref.get("artifact_id", "script-input"),
+                        "revision": script_ref["revision"], "sha256": hashlib.sha256(script_bytes).hexdigest(),
+                        "record_id": script_ref.get("record_id", "SCRIPT"),
+                        "access": {"shared": True}, "payload": {"text": script_bytes.decode("utf-8")}
+                    })
                 data["project_index_diagnostics"] = project_diagnostics
             if args.compile_kind == "video":
                 if "segment" not in data:
