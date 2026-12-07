@@ -19,7 +19,7 @@ source_items（原著/用户构思/外部素材，可多项）；creative_intent
 |P9|剧本及专业审稿|同左|同左|按授权修订/验收，不强制重写|
 P1–4保持原著专用能力，不为通用化删减。仅取原著局部灵感不自动要求全书研究；若用户目标为完整原著研究则完整执行原有质量门槛。外部素材的非原著事实核查候选由P0/P5适用任务或独立专业资源承担，ME04后续确定，不强塞P1。P5通用开发分析与原著专用边界分开，T05奇幻按题材需要；不重编号。P6是决策/授权门槛而非必建报告，已有明确授权可继承。P7–9公共能力不要求虚构原著依据。已有成稿直入下游须实际验收或确认等效成果，不自动accepted。
 ## 4 路由与状态契约
-候选输入：scope（项目/工作线/批次）、source_items[{id,kind,input_ref,purpose,boundary}]、intent、maturity、target、decisions（引用已有真实用户决定）、available_artifacts（实际版本及验收状态）。不新建平行总账，现有manifest/artifact/task-log扩展候选，workflow-state派生。路由输出 task_id/scope/applicability(required/conditional/not_applicable)/disposition(execute/inherit/needs_decision/blocked)/reason/input_refs。适用性与执行状态、验收状态分离；NA不伪造通过，inherit需实际可用版本/范围/质量依据；缺失不等于NA。暂停工作线不被其他工作线门禁阻断，不自动恢复。未知条件只询问实质阻塞决定，已授权主动创作不逐项请示。现有固定UPSTREAM替换为按适用任务及产物依赖图候选；电影不要求episode_outline。历史 N2D-P1-T07 映射另处理，不改旧记录。
+候选输入：scope（项目/工作线/批次）、source_items[{id,kind,input_ref,purpose,boundary}]、intent、maturity、target、decisions（引用已有真实用户决定）、available_artifacts（实际版本及验收状态）。不新建平行总账，现有manifest/artifact/task-log扩展候选，workflow-state派生。路由输出 task_id/scope/applicability(required/conditional/not_applicable)/disposition(execute/inherit/needs_decision/blocked)/reason/input_refs。适用性与执行状态、验收状态分离；NA不伪造通过，inherit需实际可用版本/范围/质量依据；缺失不等于NA。暂停工作线不被其他工作线门禁阻断，不自动恢复。未知条件只询问实质阻塞决定，已授权主动创作不逐项请示。现有固定UPSTREAM替换为按适用任务及产物依赖图候选；电影不要求episode_outline。历史 legacy-P1-T07 映射另处理，不改旧记录。
 ## 5 示例（设计推演）
 A 完整古代小说研究→P1–4完整原著链→P5/6→P7–9；继承冻结正文，不重复校对。B 用户原创一句构思→P0→按需P5→P6→P7–9，P1–4 NA，无虚构原著。C 外部历史资料+虚构人物→P0识别事实边界→按需素材核查及P5→P6→P7–9，历史事实与虚构区分，不强制原著档案。D 原著+用户原创支线→按原著实际范围执行/继承P1–4，新增支线归创作，不冒充原著。E 已有电影剧本（候选）→P0识别成熟度与授权→核查可用结构/剧本及必要验收→P9修订或经确认进入P10，不重写，不要求短剧大纲。以上非已执行测试。
 ## 6 交付边界与后续
@@ -86,7 +86,7 @@ P0识别来源、题材、时代、机制、成熟度及授权；P1只解决输�
 
 ## B01A-2 题材专业方法、资源装配及流程推演（2026-12-06）
 <!-- N2D-ME04-B01A-02 -->
-基线693d3d0。实际核读 project-template/00-project/project-manifest.json、task-log.json 的P0–4段及ME02/ME03相关契约。模板仍要求work_title/work_version、固定15阶段pending、固定任务含旧P1 T07，缺来源/题材/背景/机制/适用性维度；证实G01及固定路由问题。建议初始化按任务定义与实际适用范围派生实例，不以空任务冒充完成；旧项目保持原ID与状态。新增维度可在现有manifest表达，不新增题材台账。以下是专业资源设计样稿，不是正式技能或历史事实研究成果。
+基线693d3d0。实际核读 project-template/00-project/project-manifest.json、task-log.json 的P0–4段及ME02/ME03相关契约。模板仍要求work_title/work_version、固定15阶段pending、固定任务含 legacy-P1-T07，缺来源/题材/背景/机制/适用性维度；证实G01及固定路由问题。建议初始化按任务定义与实际适用范围派生实例，不以空任务冒充完成；旧项目保持原ID与状态。新增维度可在现有manifest表达，不新增题材台账。以下是专业资源设计样稿，不是正式技能或历史事实研究成果。
 
 ### 公共核心与专业模板
 <!-- N2D-ME04-COMMON -->
