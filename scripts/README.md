@@ -17,7 +17,7 @@ python scripts/n2d.py resource p0-entry
 python scripts/n2d.py storyboard validate --input STORYBOARD_JSON
 python scripts/n2d.py storyboard apply-events --input STATE_EVENTS_JSON
 python scripts/n2d.py video validate --input VIDEO_PROMPT_PLAN_JSON
-python scripts/n2d.py compile video --input VIDEO_PROMPT_PLAN_JSON
+python scripts/n2d.py compile video --input VIDEO_PROMPT_PLAN_JSON\npython scripts/n2d.py compile video --input VIDEO_PROMPT_PLAN_JSON --format text
 python scripts/n2d.py compile video --input VIDEO_PROMPT_PLAN_JSON --output EXECUTION_PROMPTS.md
 python scripts/n2d.py project query --config FILE --workline LINE --kind storyboard --id STORYBOARD_ID
 python scripts/n2d.py project query --config FILE --workline LINE --kind video_prompt --id VIDEO_PROMPT_ID
