@@ -213,6 +213,34 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             {"id": "video", "target_ids": ["video-target"]}])
         self.assertEqual(snapshots, {p: p.read_bytes() for p in snapshots})
 
+    def test_affected_package_rejects_invalid_mapping_and_requires_shared_access(self):
+        from n2d_project import affected
+        from n2d_core import ConfigError
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["artifacts"][-1]["shared_with"] = ["line-a"]
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        item = {"ref": ref("other-line-assets", "other-r1", "CHAR-001", "line-b"),
+                "covers_target_ids": ["target"]}
+        batch = {"id": "shared", "artifact_refs": [item]}
+        package = {"scope": {"project": "demo", "workline": "line-a"},
+                   "ordered_batches": [batch]}
+        def run():
+            return affected(self.config, "line-a", "other-line-assets", "old",
+                            "0" * 64, source_workline="line-b", package=package)
+        result = run()
+        self.assertEqual(result["affected_batches"], [])
+        self.assertIn("CROSS_WORKLINE_REFERENCE", {d["code"] for d in result["diagnostics"]})
+        item["shared"] = True
+        self.assertEqual(run()["affected_batches"], [{"id": "shared", "target_ids": ["target"]}])
+        item["covers_target_ids"] = "target"
+        with self.assertRaises(ConfigError):
+            run()
+        item["covers_target_ids"] = ["target"]
+        package["ordered_batches"].append(batch)
+        with self.assertRaises(ConfigError):
+            run()
+
     def test_unknown_p11_shot_is_rejected(self):
         data = json.loads(json.dumps(self.segment))
         data["segment"]["ordered_spans"][0]["shot_ref"] = "SHOT-MISSING"
