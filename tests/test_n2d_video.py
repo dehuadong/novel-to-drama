@@ -186,6 +186,27 @@ class SegmentValidationTests(unittest.TestCase):
             compile_video(data)
         self.assertEqual(caught.exception.code, "VIDEO_STRUCTURE_INVALID")
 
+    def test_source_intervals_for_same_domain_cannot_overlap(self):
+        data = payload()
+        data["segment"]["ordered_spans"][1]["source_domain"] = "shot:SHOT-001"
+        data["segment"]["ordered_spans"][1]["source_interval"] = {
+            "domain": "shot:SHOT-001", "start_ms": 2000, "end_ms": 4000}
+        result = validate_segment(data)
+        self.assertIn("SOURCE_INTERVAL_OVERLAP", {d["code"] for d in result["diagnostics"]})
+
+    def test_leading_gap_is_allowed_when_explicit(self):
+        data = payload()
+        data["segment"]["ordered_spans"][0]["local_interval"]["start_ms"] = 500
+        data["segment"]["intentional_gaps"] = [{"domain": "segment", "start_ms": 0, "end_ms": 500}]
+        result = validate_segment(data)
+        self.assertNotIn("UNDECLARED_LEADING_GAP", {d["code"] for d in result["diagnostics"]})
+
+    def test_intentional_gap_cannot_overlap_a_span(self):
+        data = payload()
+        data["segment"]["intentional_gaps"] = [{"domain": "segment", "start_ms": 1000, "end_ms": 1500}]
+        result = validate_segment(data)
+        self.assertIn("INTENTIONAL_GAP_OVERLAPS_SPAN", {d["code"] for d in result["diagnostics"]})
+
 
 class VideoCompilationTests(unittest.TestCase):
     def test_exact_seven_sections_and_order(self):
@@ -296,6 +317,29 @@ class VideoCLITests(unittest.TestCase):
         result = self.run_cli("video-check", "--input", "-", stdin='{"schema_version":1,"schema_version":1}')
         self.assertEqual(result.returncode, 1)
         self.assertEqual(json.loads(result.stdout)["diagnostics"][0]["code"], "DUPLICATE_JSON_KEY")
+
+    def test_explicit_output_is_written_and_default_is_read_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "input.json"
+            output = Path(tmp) / "compiled.txt"
+            source.write_text(json.dumps(payload(), ensure_ascii=False), encoding="utf-8")
+            result = self.run_cli("compile", "video", "--input", source, "--output", output, "--format", "text")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertTrue(output.is_file())
+            self.assertTrue(output.read_text(encoding="utf-8").startswith("【画幅风格】"))
+            self.assertFalse((Path(tmp) / "input.compiled").exists())
+
+    def test_failed_compile_preserves_existing_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "input.json"
+            output = Path(tmp) / "compiled.txt"
+            data = payload()
+            del data["sections"]["音效"]
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            output.write_text("existing valid output", encoding="utf-8")
+            result = self.run_cli("compile", "video", "--input", source, "--output", output, "--format", "text")
+            self.assertEqual(result.returncode, 1)
+            self.assertEqual(output.read_text(encoding="utf-8"), "existing valid output")
 
 
 if __name__ == "__main__":
