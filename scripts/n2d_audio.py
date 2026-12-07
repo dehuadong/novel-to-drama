@@ -147,8 +147,15 @@ def compile_audio(payload):
             lines.append(f"- {row['id']}｜从：{item['from_span']}｜至：{item['to_span']}｜切点：{item.get('cut_kind', '未指定')}｜视觉匹配：{item.get('visual_match', '未指定')}｜声桥：{item.get('sound_bridge', '无额外声桥')}｜计划重叠：{_interval(item['planned_overlap'], row['id'] + '.planned_overlap') if item.get('planned_overlap') else '未指定'}｜理由：{item.get('rationale', '未指定')}")
     lines.extend(["", "【交付状态】", "- 本输出仅为文字声音/配音/剪辑计划，不生成音频文件。", "- 计划时间不等于实测时长；实际录音、混音、听审及版权证据均须独立记录。", "- P12生成内声音仍以P12事件为事实源；此处只表达独立后期职责及明确引用。"])
     refs = [{"id": r["id"], "kind": r["kind"], "source_locator": r["source_locator"], "version": r["version"]} for r in rows]
+    diagnostics = list(source_diagnostics or [])
+    if source_diagnostics is None:
+        diagnostics.append({"code": "SOURCE_DIAGNOSTICS_NOT_PROVIDED"})
+    source_index_status = "CLEAN" if source_diagnostics == [] else "UNVERIFIED"
     return {"scope": scope, "prompt": "\n".join(lines), "source_refs": refs,
             "coverage": {"voice_profiles": len(profiles), "utterances": len(utterances),
                          "sound_events": len(events), "edit_links": len(links), "source_records": len(rows)},
+            "diagnostics": diagnostics, "status": "OK" if source_index_status == "CLEAN" else "PARTIAL",
+            "source_index_status": source_index_status,
             "semantic_status": "NEEDS_REVIEW", "media_readiness": "NOT_APPLICABLE",
-            "recording_status": "NOT_CLAIMED", "source_text_verification": "NOT_PERFORMED", "acceptance_status": "NOT_ACCEPTED"}
+            "recording_status": "NOT_CLAIMED", "source_text_verification": "NOT_PERFORMED",
+            "acceptance_status": "NOT_ACCEPTED"}
