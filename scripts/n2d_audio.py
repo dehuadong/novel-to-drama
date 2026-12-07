@@ -104,3 +104,90 @@ def compile_audio(data):
             "coverage": validation["coverage"],
             "source_records": [{"id": r["id"], "kind": r["kind"],
                 "source_locator": r.get("source_locator"), "version": r.get("version")} for r in rows]}
+
+
+def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
+    """Validate P13 audio records against explicit P12 sound_refs in the scoped project index.
+
+    P13 remains the sole source of post-production voice/audio facts. P12 contributes
+    only explicit references to those records; no audio facts are copied back into P12.
+    """
+    base = validate_audio(payload)
+    diagnostics = list(base["diagnostics"])
+    if base["status"] == "ERROR":
+        return {"status": "ERROR", "diagnostics": diagnostics,
+                "coverage": {"records": 0, "p12_segments": 0, "linked_records": 0}}
+    if not isinstance(indexed_records, list):
+        return {"status": "ERROR", "diagnostics": diagnostics + [
+            _diag("INVALID_PROJECT_RECORDS", "project_index")],
+            "coverage": {"records": 0, "p12_segments": 0, "linked_records": 0}}
+    scope = payload.get("scope", {})
+    audio_rows = [row for row in indexed_records if isinstance(row, dict)
+                  and row.get("kind") in KINDS]
+    segment_rows = [row for row in indexed_records if isinstance(row, dict)
+                    and row.get("kind") == "generation_segment"
+                    and row.get("scope", {}).get("project") == scope.get("project")
+                    and row.get("scope", {}).get("workline") == scope.get("workline")]
+    linked, has_refs = [], False
+    for segment_row in segment_rows:
+        segment = segment_row.get("payload", {})
+        refs = segment.get("sound_refs", []) if isinstance(segment, dict) else []
+        if not isinstance(refs, list):
+            diagnostics.append(_diag("INVALID_P12_SOUND_REFS", segment_row.get("id", "P12")))
+            continue
+        for index, ref in enumerate(refs):
+            has_refs = True
+            label = f"P12.{segment_row.get('id')}.sound_refs[{index}]"
+            if not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict):
+                diagnostics.append(_diag("INVALID_P12_SOUND_REFERENCE", label))
+                continue
+            ref_scope = ref["scope"]
+            if ref_scope.get("project") != scope.get("project"):
+                diagnostics.append(_diag("P12_SOUND_REFERENCE_PROJECT_MISMATCH", label))
+                continue
+            candidates = [row for row in audio_rows
+                          if row.get("source_locator", {}).get("artifact_id") == ref.get("artifact_id")
+                          and row.get("scope", {}).get("project") == ref_scope.get("project")
+                          and row.get("scope", {}).get("workline") == ref_scope.get("workline")
+                          and (ref.get("record_id") is None or row.get("id") == ref.get("record_id"))]
+            if ref_scope.get("workline") != scope.get("workline"):
+                candidates = [row for row in candidates
+                              if row.get("access", {}).get("requested_workline") == scope.get("workline")
+                              and row.get("access", {}).get("shared") is True]
+            if not candidates:
+                diagnostics.append(_diag("P12_SOUND_REFERENCE_NOT_FOUND", label))
+                continue
+            for row in candidates:
+                version = row.get("version", {})
+                if version.get("revision") != ref.get("revision"):
+                    diagnostics.append(_diag("P12_SOUND_REFERENCE_STALE", label,
+                                              f"expected {ref.get('revision')}, actual {version.get('revision')}"))
+                    continue
+                if ref.get("sha256") is not None and version.get("sha256") != ref["sha256"]:
+                    diagnostics.append(_diag("P12_SOUND_REFERENCE_STALE", label, "sha256 mismatch"))
+                    continue
+                if row not in linked:
+                    linked.append(row)
+    selected = linked if has_refs else audio_rows
+    if has_refs and not linked:
+        diagnostics.append(_diag("P13_AUDIO_NOT_LINKED", "records",
+                                  "P12 sound_refs did not resolve to indexed P13 audio records"))
+    relevant = {row.get("id") for row in selected + segment_rows}
+    relevant_paths = {row.get("source_locator", {}).get("path") for row in selected + segment_rows}
+    if isinstance(index_diagnostics, list):
+        for item in index_diagnostics:
+            if not isinstance(item, dict):
+                continue
+            if item.get("id") not in relevant and item.get("path") not in relevant_paths:
+                continue
+            severity = "warning" if item.get("code") == "SELECTOR_COVERAGE_UNVERIFIED" else "error"
+            diagnostics.append(_diag("PROJECT_INDEX_" + str(item.get("code", "UNKNOWN")),
+                                     str(item.get("detail", item.get("path", "indexed source issue")))))
+            diagnostics[-1]["severity"] = severity
+    errors = [item for item in diagnostics if item.get("severity", "error") == "error"]
+    warnings = [item for item in diagnostics if item.get("severity") == "warning"]
+    return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK",
+            "diagnostics": diagnostics,
+            "records": selected,
+            "coverage": {"records": len(selected), "p12_segments": len(segment_rows),
+                         "linked_records": len(linked)}}
