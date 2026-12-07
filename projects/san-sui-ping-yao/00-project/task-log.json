@@ -599,6 +599,15 @@
         "artifact:A-P10-YONGER-E01-INVENTORY"
       ],
       "updated_at": "2026-12-08"
+    },
+    {
+      "task_anchor": "N2D-P10-T02",
+      "status": "in_progress",
+      "workline": "yonger",
+      "range": "01",
+      "evidence": [
+        "artifact:A-P10-YONGER-E01-STYLE"
+      ]
     }
   ],
   "updated_at": "2026-12-08"
