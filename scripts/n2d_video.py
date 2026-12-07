@@ -299,9 +299,16 @@ def validate(payload):
                 if not isinstance(delivery_note, str) or delivery_note not in prompt_text:
                     diagnostics.append(_diag("DIALOGUE_DELIVERY_NOTE_MISSING", "parenthetical breath/pause/performance note must be outside the preserved dialogue text", segment_id))
                 else:
-                    note_at, dialogue_at = prompt_text.find(delivery_note), prompt_text.find(dialogue["text"])
-                    if dialogue_at >= 0 and dialogue_at <= note_at < dialogue_at + len(dialogue["text"]):
-                        diagnostics.append(_diag("DIALOGUE_DELIVERY_NOTE_INSIDE_TEXT", "delivery note cannot alter quoted dialogue", segment_id))
+                    note_at = prompt_text.find(delivery_note)
+                    inside_quote = False
+                    for opening, closing in (("“", "”"), ("「", "」"), ("『", "』"), ('"', '"')):
+                        open_at = prompt_text.rfind(opening, 0, note_at)
+                        close_at = prompt_text.find(closing, note_at + len(delivery_note))
+                        if open_at >= 0 and close_at >= 0 and open_at < note_at < close_at:
+                            inside_quote = True
+                            break
+                    if inside_quote:
+                        diagnostics.append(_diag("DIALOGUE_DELIVERY_NOTE_INSIDE_TEXT", "delivery note cannot be embedded in quoted dialogue", segment_id))
         for text, expected_count in dialogue_text_counts.items():
             if segment.get("prompt", "").count(text) != expected_count:
                 diagnostics.append(_diag("DIALOGUE_OCCURRENCE_MISMATCH", "dialogue occurrences must match source occurrences", segment_id))
