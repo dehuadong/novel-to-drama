@@ -75,6 +75,14 @@ def compile_audio(payload):
     if not isinstance(payload, dict) or payload.get("schema_version") != 1:
         raise ConfigError("INVALID_SCHEMA", "schema_version must be 1")
     scope, rows = _envelopes(payload)
+    source_diagnostics = payload.get("source_diagnostics")
+    if source_diagnostics is not None and not isinstance(source_diagnostics, list):
+        raise ConfigError("INVALID_SOURCE_DIAGNOSTICS", "source_diagnostics")
+    blocking = {"MALFORMED_RECORD", "INVALID_RECORD", "STALE_REFERENCE", "UNRESOLVED_REFERENCE",
+                "REFERENCE_ARTIFACT_MISMATCH", "AMBIGUOUS_REFERENCE", "DEPENDENCY_CYCLE"}
+    blocked = [item for item in (source_diagnostics or []) if isinstance(item, dict) and item.get("code") in blocking]
+    if blocked:
+        raise ConfigError("SOURCE_RECORDS_NOT_CLEAN", ", ".join(item["code"] for item in blocked))
     profiles = {r["id"]: r["payload"] for r in rows if r["kind"] == "voice_profile"}
     utterances = [r for r in rows if r["kind"] == "utterance"]
     events = [r for r in rows if r["kind"] == "sound_event"]
