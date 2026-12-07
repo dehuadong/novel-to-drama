@@ -102,10 +102,14 @@ def validate_segment(payload):
         shot_ref = span.get("shot_ref")
         if not isinstance(shot_ref, str) or not shot_ref.strip():
             diagnostics.append(_diag("MISSING_SHOT_REF", label))
-        elif shot_ref in span_ids:
-            diagnostics.append(_diag("DUPLICATE_SPAN_REF", label, ref=shot_ref))
-        else:
-            span_ids.add(shot_ref)
+        span_id = span.get("span_id")
+        if span_id is not None:
+            if not isinstance(span_id, str) or not span_id.strip():
+                diagnostics.append(_diag("INVALID_SPAN_ID", label))
+            elif span_id in span_ids:
+                diagnostics.append(_diag("DUPLICATE_SPAN_ID", label, ref=span_id))
+            else:
+                span_ids.add(span_id)
         source_domain = span.get("source_domain")
         if not isinstance(source_domain, str) or not source_domain.strip():
             diagnostics.append(_diag("MISSING_SOURCE_DOMAIN", label))
@@ -119,8 +123,9 @@ def validate_segment(payload):
         phases = span.get("phase_refs", [])
         if not isinstance(phases, list) or any(not isinstance(x, str) or not x.strip() for x in phases):
             diagnostics.append(_diag("INVALID_PHASE_REFS", label))
-    local_ranges.sort(key=lambda x: (x[0], x[1]))
     for previous, current in zip(local_ranges, local_ranges[1:]):
+        if current[0] < previous[0]:
+            diagnostics.append(_diag("SPAN_ORDER_MISMATCH", current[2], ref=previous[2]))
         if current[0] < previous[1]:
             diagnostics.append(_diag("LOCAL_INTERVAL_OVERLAP", current[2], ref=previous[2]))
     if duration is not None and local_ranges:
@@ -143,6 +148,12 @@ def validate_segment(payload):
             if not covered:
                 diagnostics.append(_diag("UNDECLARED_TIMELINE_GAP", current[2], "warning",
                                          {"from_ms": previous[1], "to_ms": current[0]}))
+    if duration is not None and local_ranges and local_ranges[-1][1] < duration:
+        start, end = local_ranges[-1][1], duration
+        covered = any(a <= start and b >= end for a, b in intentional_ranges)
+        if not covered:
+            diagnostics.append(_diag("UNDECLARED_TRAILING_GAP", "segment duration extends beyond mapped spans",
+                                     "warning", {"from_ms": start, "to_ms": end}))
     references = segment.get("reference_plan", [])
     if not isinstance(references, list):
         diagnostics.append(_diag("INVALID_REFERENCE_PLAN", "reference_plan must be a list"))
@@ -173,12 +184,20 @@ def validate_segment(payload):
         for role in roles:
             if not isinstance(role, dict) or not isinstance(role.get("target"), str) or not role["target"].strip():
                 diagnostics.append(_diag("INVALID_REFERENCE_ROLE", label))
-            elif set(role.get("controls", [])) & set(role.get("excludes", [])):
+                continue
+            controls, excludes = role.get("controls", []), role.get("excludes", [])
+            if (not isinstance(controls, list) or not isinstance(excludes, list)
+                    or any(not isinstance(x, str) for x in controls + excludes)):
+                diagnostics.append(_diag("INVALID_REFERENCE_ROLE_FIELDS", label))
+            elif set(controls) & set(excludes):
                 diagnostics.append(_diag("CONFLICTING_REFERENCE_ROLE", label, ref=logical_id))
-        if item.get("status", "planned") not in ("planned", "provided_unverified", "verified", "mounted"):
+        status = item.get("status", "planned")
+        if status not in ("planned", "provided_unverified", "verified", "mounted"):
             diagnostics.append(_diag("INVALID_MEDIA_STATUS", label))
-        if item.get("status", "planned") != "mounted" and ("actual_slot" in item or "mount_evidence" in item):
+        if status != "mounted" and ("actual_slot" in item or "mount_evidence" in item):
             diagnostics.append(_diag("UNVERIFIED_MOUNT_CLAIM", label, ref=logical_id))
+        if status == "mounted" and (not item.get("actual_slot") or not item.get("mount_evidence")):
+            diagnostics.append(_diag("MOUNT_EVIDENCE_REQUIRED", label, ref=logical_id))
     bindings = segment.get("reference_bindings", [])
     if not isinstance(bindings, list):
         diagnostics.append(_diag("INVALID_REFERENCE_BINDINGS", "reference_bindings must be a list"))
