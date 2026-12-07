@@ -376,7 +376,13 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
         ref_scope = ref.get("scope")
         if (not isinstance(ref_scope, dict)
                 or ref_scope.get("project") != scope.get("project")
-                or ref_scope.get("workline") != scope.get("workline")):
+                or not isinstance(ref_scope.get("workline"), str)
+                or not ref_scope.get("workline").strip()):
+            diagnostics.append(_diag("PROJECT_REFERENCE_SCOPE_MISMATCH", label, ref=ref))
+            return None
+        ref_workline = ref_scope["workline"]
+        cross_workline = ref_workline != scope.get("workline")
+        if cross_workline and not allow_shared:
             diagnostics.append(_diag("PROJECT_REFERENCE_SCOPE_MISMATCH", label, ref=ref))
             return None
         artifact_id, revision = ref.get("artifact_id"), ref.get("revision")
@@ -385,9 +391,13 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
             return None
         candidates = [row for row in records if isinstance(row, dict)
                       and row.get("kind") in kinds
-                      and row.get("scope") == scope
+                      and row.get("scope", {}).get("project") == scope.get("project")
+                      and row.get("scope", {}).get("workline") == ref_workline
                       and row.get("source_locator", {}).get("artifact_id") == artifact_id
-                      and (ref.get("record_id") is None or row.get("id") == ref.get("record_id"))]
+                      and (ref.get("record_id") is None or row.get("id") == ref.get("record_id"))
+                      and (not cross_workline or (
+                          row.get("access", {}).get("requested_workline") == scope.get("workline")
+                          and row.get("access", {}).get("shared") is True))]
         if not candidates:
             diagnostics.append(_diag("PROJECT_REFERENCE_NOT_FOUND", label, ref=ref))
             return None
@@ -395,6 +405,9 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
             diagnostics.append(_diag("PROJECT_REFERENCE_AMBIGUOUS", label, ref=ref))
             return None
         row = candidates[0]
+        if cross_workline:
+            diagnostics[:] = [item for item in diagnostics if not (
+                item["code"] == "REFERENCE_WORKLINE_REQUIRES_RESOLUTION" and item["detail"] == label)]
         version = row.get("version", {})
         if version.get("revision") != revision:
             diagnostics.append(_diag("PROJECT_REFERENCE_STALE", label, ref={
@@ -494,7 +507,7 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
     for index, item in enumerate(references):
         if not isinstance(item, dict):
             continue
-        row = resolve(item.get("ref"), f"reference_plan[{index}].ref", {"asset", "variant", "image_target"})
+        row = resolve(item.get("ref"), f"reference_plan[{index}].ref", {"asset", "variant", "image_target"}, allow_shared=True)
         if row is not None:
             asset_count += 1
             propagate_index_diagnostics(row, "P10 referenced asset")
