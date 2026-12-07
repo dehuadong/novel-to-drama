@@ -24,7 +24,7 @@ python scripts/n2d.py check --config FILE --part production --phase P11 --workli
 python scripts/n2d.py legacy --project ROOT --part production
 ```
 
-init默认预演，明确授权后使用 --apply；增量启用使用 --extend --apply。输入为公共配置JSON，包含 schema_version、project_id、title、root（相对配置文件）、parts（已启用部分及state_path）、inputs。production需要script_ref（path、revision；外部只读路径须明确external_read_only）、scope、production_requirements及authorization。P10不依赖P9或前端JSON。P11–14检查指定工作线的已登记上游产物及版本依赖。P11可用 storyboard validate 检查显式场/节拍/镜/相位/实例/状态事件/面板引用结构，apply-events按事件顺序执行逐事件原子前态检查；未知状态不会被猜测，结构检查不替代专业审查。项目Markdown可登记为kind=storyboard并通过project query按工作线读取。P13声音源稿可登记为artifact kind=audio_editing_plan；其中voice_profile、utterance、sound_event、edit_link四类显式N2D-RECORD可通过project query按kind及可选ID读取，查询返回来源路径、artifact_id、revision和内容摘要；该查询仅提供记录索引，不代表声音专业审查或音频已生成。P12可用 video-check 检查生成段/时间轴/素材计划结构；附加 --config FILE --workline LINE 时，还会从项目索引解析P10资产与P11分镜/状态来源，核对项目/工作线、record_id、revision、镜/相位映射。compile video按N2D-P12-M05唯一七段式编译文字正文；编译结构通过仍标记semantic_status=NEEDS_REVIEW，不代表专业审查或真实媒体就绪。P12–P14任务与模块已登记；当前机械编译入口支持P12 video、P13 audio及P14 package文字汇编。P14 package消费显式source_catalog、baseline_refs、expected_targets与ordered_batches；每条artifact_ref须按scope/artifact_id/revision及可选record_id解析，跨工作线必须显式标记shared。执行正文仅从已核对来源派生传入，不构成第二事实源；缺正文或缺源解析会报告PARTIAL/ERROR，不推断媒体缺失。package仅生成独立文字执行稿及覆盖视图，semantic_status=NEEDS_REVIEW、acceptance_status=NOT_ACCEPTED，不代表专业审查或用户验收。P10图像提示词继续使用既有template/style-library入口；P11文字故事板及按需预演提示词继续使用storyboard/task/resource入口。当前项目以文字提示词和素材规划为交付目标，`compile image`（实际图像编译/生成）与`compile preview`（实际预演媒体编译/生成）明确不适用，不新增伪媒体编译器；这不影响P10/P11文字提示词设计及计划素材占位。screenplay专业检查暂未实现，返回UNVERIFIED。legacy为只读视图，支持 --manifest、--workline、--ownership（显式ID到工作线映射）；未确认归属不自动迁移。
+当前统一文字编译入口支持 `compile image|preview|video|audio|package`。image复用九个锁定资产模板；preview按已确认面板映射逐页装配。既有template、storyboard及style-library入口保留。实际媒体生成不适用。
 
 统一入口输出JSON；0表示本次机械操作成功，1表示检查失败，2表示未决或无法完成。PARTIAL/UNVERIFIED不是通过；参数解析错误输出INVALID_ARGUMENTS JSON诊断；--help仍输出帮助文本。scope、input_versions及coverage按实际操作返回任务、资源、配置契约版本、剧本版本及检查覆盖计数；未登记版本不推测。当前任务定义已登记P0、P10、P11、P12、P13、P14任务；P11条件资源按复杂空间、动作复杂度和术法/VFX实际需求调用。P13声音记录可通过共享项目查询索引；compile audio已支持基于显式P12/P13引用生成文字声音提示词；compile package已支持基于P10–P13显式来源与目标映射生成P14文字交付视图。不得把机械结果当内容验收或自动推进依据。
 
@@ -99,3 +99,6 @@ P13项目索引编译：`python scripts/n2d.py compile audio --input AUDIO_REQUE
 P14安全汇编：项目配置模式的package编译在输出前复核项目状态、已索引源及剧本SHA256；不得覆盖项目源。not_provided、not_applicable、unindexed source与execution text unavailable分别报告，不混为同一种缺失。
 
 P14项目索引汇编：`input_versions.resolved`只列交付批次实际引用并唯一解析的来源，不把未消费的索引目录记录记为实际输入。I06端到端验收使用合成项目和真实CLI子进程，不读取或修改真实作品。
+
+
+统一编译示例：`python scripts/n2d.py compile image --input FILE`；`python scripts/n2d.py compile preview --input FILE`。项目模式显式传入 `--config CONFIG --workline LINE`；预演非规则布局可按正式模板人工装配。文字编译成功不代表专业验收。
