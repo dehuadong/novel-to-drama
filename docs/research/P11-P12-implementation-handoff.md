@@ -2,14 +2,13 @@
 
 ## 最新实施状态（2026-12-07更新）
 
-I04-A P12完整专业技能包已合并：PR [#85](https://github.com/dehuadong/novel-to-drama/pull/85)，合并提交 `ac53602ab046a458626e5f0308b9674d5843d0855`。P12五任务、八模块、Seedance官方适配已进入main；最终Actions为151 tests OK、53 skill checks/0 errors、74 style cards/814 slots。
+I04-A P12完整专业技能包已合并：PR [#85](https://github.com/dehuadong/novel-to-drama/pull/85)，merge commit `ac53602ab046a458626e5f0308b9674d5843d0855`。P12五任务、八模块及Seedance官方适配进入main。
 
-I04-B共享注册与跨阶段接口已完成本批实施和工程验证，当前等待用户验收：Issue [#86](https://github.com/dehuadong/novel-to-drama/issues/86)、PR [#87](https://github.com/dehuadong/novel-to-drama/pull/87)、分支 `implementation/i04-b-shared-registry-interfaces`。新增P12五任务/P13四任务/P14五任务及对应模块/资源注册；总计29项任务、90项资源。最终Actions PR run `47744040746`：160 tests OK、53 skill checks/0 errors、74 style cards/814 slots；PR changed files 12项，`projects/`为0。
+I04-B共享注册与跨阶段接口已验收并合并：PR [#87](https://github.com/dehuadong/novel-to-drama/pull/87)，merge commit `02c34ce61c2144c18a22cea69ebe887dfa1e0e5c`；P12/P13/P14任务与模块注册、单源接口已进入main。
 
-详细执行及后续I04-C入口见 [I04实施交接](I04-implementation-handoff.md)。本批不提前实施I04-C，不重做P12专业研究。
+当前I04-C P12机械执行层已完成实现及工程验证，等待用户验收：Issue [#88](https://github.com/dehuadong/novel-to-drama/issues/88)、PR [#89](https://github.com/dehuadong/novel-to-drama/pull/89)、分支 `implementation/i04-c-p12-mechanical-execution`。最新HEAD `ed2cb9ca5a9c3f28a50d7186b0f5e622e9dbba5b`；Actions run `47748825569`：205 tests OK、53 skill checks/0 errors、74 style cards/814 slots；PR变更7项，`projects/`为0。当前PR仍为Draft，最终Ready状态以PR最新状态为准。
 
-## 最新实施续接（2026-12-06）
-PR74已合并；PR75在 implementation/i02-shared-style-p10 开放draft，I02 A–E2已实施，工程基线8f6f7a9dd3f63778ab1ae4488b851b338a15bd65、CI 47664035349通过。当前唯一执行入口为 [I02正式实施交接](I02-implementation-handoff.md)，从E3最终验收开始。以下旧启动语、待合并或未实施状态为历史记录，不再作为执行入口。I02未最终验收，不提前启动I03或作品创作。
+详细执行入口及I04-D后续路线见 [I04实施交接](I04-implementation-handoff.md)。I04-C合并前不启动I04-D，不重做P12专业研究。
 
 <!-- N2D-HANDOFF-P11-P12 -->
 
