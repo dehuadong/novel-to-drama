@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "project_id": "SAN-SUI-PING-YAO-40",
+  "part": "production",
+  "current_phase": "P10",
+  "status": "in_review",
+  "workline": "yonger",
+  "range": "01",
+  "artifacts": [
+    {
+      "artifact_id": "A-P10-YONGER-E01-INVENTORY",
+      "path": "06-production-prompts/YONGER-E01-P10-T01-资产清单.md",
+      "revision": "0.1",
+      "kind": "asset_inventory",
+      "workline": "yonger"
+    },
+    {
+      "artifact_id": "A-P10-YONGER-E01-STYLE",
+      "path": "06-production-prompts/YONGER-E01-P10-T02-视觉风格与模板.md",
+      "revision": "0.2",
+      "kind": "visual_style_baseline",
+      "workline": "yonger"
+    },
+    {
+      "artifact_id": "A-P10-YONGER-E01-CHARACTERS",
+      "path": "06-production-prompts/YONGER-E01-P10-T03-人物资产提示词.md",
+      "revision": "0.1",
+      "kind": "asset_supplement",
+      "workline": "yonger"
+    },
+    {
+      "artifact_id": "A-P10-YONGER-E01-ENVIRONMENT",
+      "path": "06-production-prompts/YONGER-E01-P10-T04-场景道具特效提示词.md",
+      "revision": "0.2",
+      "kind": "asset_supplement",
+      "workline": "yonger"
+    }
+  ],
+  "open_questions": []
+}
