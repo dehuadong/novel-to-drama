@@ -120,6 +120,37 @@ class SegmentValidationTests(unittest.TestCase):
         data["segment"]["planned_generation_duration_ms"] = 45000
         self.assertEqual(validate_segment(data)["status"], "OK")
 
+    def test_span_list_order_is_not_inferred_from_sorted_time(self):
+        data = payload()
+        data["segment"]["ordered_spans"].reverse()
+        result = validate_segment(data)
+        self.assertIn("SPAN_ORDER_MISMATCH", {d["code"] for d in result["diagnostics"]})
+
+    def test_trailing_unmapped_time_is_reported(self):
+        data = payload()
+        data["segment"]["planned_generation_duration_ms"] = 7000
+        result = validate_segment(data)
+        self.assertIn("UNDECLARED_TRAILING_GAP", {d["code"] for d in result["diagnostics"]})
+
+    def test_repeated_shot_ref_is_allowed_for_distinct_spans(self):
+        data = payload()
+        data["segment"]["ordered_spans"][1]["shot_ref"] = "SHOT-001"
+        data["segment"]["ordered_spans"][1]["phase_refs"] = ["PHASE-002"]
+        result = validate_segment(data)
+        self.assertNotIn("DUPLICATE_SPAN_REF", {d["code"] for d in result["diagnostics"]})
+
+    def test_mounted_reference_requires_evidence(self):
+        data = payload()
+        data["segment"]["reference_plan"][0]["status"] = "mounted"
+        result = validate_segment(data)
+        self.assertIn("MOUNT_EVIDENCE_REQUIRED", {d["code"] for d in result["diagnostics"]})
+
+    def test_invalid_role_fields_are_reported_not_crash(self):
+        data = payload()
+        data["segment"]["reference_plan"][0]["roles"][0]["controls"] = None
+        result = validate_segment(data)
+        self.assertIn("INVALID_REFERENCE_ROLE_FIELDS", {d["code"] for d in result["diagnostics"]})
+
 
 class VideoCompilationTests(unittest.TestCase):
     def test_exact_seven_sections_and_order(self):
@@ -229,6 +260,7 @@ class VideoCLITests(unittest.TestCase):
     def test_video_check_rejects_duplicate_json_keys(self):
         result = self.run_cli("video-check", "--input", "-", stdin='{"schema_version":1,"schema_version":1}')
         self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout)["diagnostics"][0]["code"], "DUPLICATE_JSON_KEY")
 
 
 if __name__ == "__main__":
