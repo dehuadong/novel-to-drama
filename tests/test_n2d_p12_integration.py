@@ -1,4 +1,5 @@
 import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -254,6 +255,37 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data["segment"]["reference_plan"][0]["ref"]["sha256"] = "0" * 64
         result = validate_segment_sources(data, self.rows)
         self.assertIn("PROJECT_REFERENCE_STALE", {x["code"] for x in result["diagnostics"]})
+
+
+    def run_video_check(self, payload, *args):
+        source = self.root / "segment-input.json"
+        source.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+        return subprocess.run([
+            sys.executable, str(ROOT / "scripts/n2d.py"), "video-check",
+            "--input", str(source), *map(str, args)
+        ], capture_output=True, text=True, encoding="utf-8")
+
+    def test_video_check_cli_resolves_p10_p11_sources_when_project_is_supplied(self):
+        proc = self.run_video_check(self.segment, "--config", self.config, "--workline", "line-a")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        result = json.loads(proc.stdout)
+        self.assertEqual(result["status"], "OK")
+        self.assertEqual(result["result"]["cross_stage"]["status"], "OK")
+        self.assertEqual(result["result"]["cross_stage"]["coverage"]["shots"], 1)
+
+    def test_video_check_cli_rejects_unresolved_p11_shot(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["ordered_spans"][0]["shot_ref"] = "SHOT-MISSING"
+        data["segment"]["ordered_spans"][0]["source_domain"] = "shot:SHOT-MISSING"
+        data["segment"]["ordered_spans"][0]["source_interval"]["domain"] = "shot:SHOT-MISSING"
+        proc = self.run_video_check(data, "--config", self.config, "--workline", "line-a")
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("P11_SHOT_NOT_FOUND", {x["code"] for x in json.loads(proc.stdout)["diagnostics"]})
+
+    def test_video_check_cli_requires_config_and_workline_together(self):
+        proc = self.run_video_check(self.segment, "--config", self.config)
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(json.loads(proc.stdout)["diagnostics"][0]["code"], "MISSING_FIELD")
 
     def test_project_query_does_not_leak_other_workline_records(self):
         other = [row for row in self.rows if row["scope"]["workline"] == "line-b"]
