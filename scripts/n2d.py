@@ -146,6 +146,7 @@ def main(argv=None):
             result = validate(data)
             envelope["result"] = result
             envelope["scope"] = data.get("scope", {})
+            envelope["input_versions"] = data.get("input_versions", {})
             envelope["coverage"] = result["coverage"]
             envelope["diagnostics"] = result["diagnostics"] + result.get("warnings", [])
             if result["status"] == "ERROR":
@@ -159,7 +160,7 @@ def main(argv=None):
             prompts = compile_prompts(data)
             envelope["result"] = {"segments": prompts, "validation": validation}
             envelope["scope"] = data.get("scope", {})
-            envelope["input_versions"] = {"model_contract": data.get("model_contract", {})}
+            envelope["input_versions"] = data.get("input_versions", {})
             envelope["coverage"] = {"segments": len(prompts)}
             if validation["status"] == "PARTIAL":
                 envelope["status"], code = "PARTIAL", 2
