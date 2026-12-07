@@ -164,6 +164,8 @@ def validate(payload):
         evidence = []
     if model.get("model_id") == "seedance-2.5" and not evidence:
         diagnostics.append(_diag("MISSING_MODEL_EVIDENCE", "Seedance 2.5 adapter requires official evidence records"))
+    elif not evidence:
+        warnings.append(_diag("MISSING_MODEL_EVIDENCE", "model capability evidence is not yet registered"))
     for record in evidence:
         try:
             validate_evidence(record)
@@ -249,10 +251,14 @@ def validate(payload):
             _refs(item, "phase_refs", set(phases), segment_id, diagnostics)
         if first_visual_start is not None and first_visual_start != 0:
             diagnostics.append(_diag("TIMELINE_MUST_START_AT_ZERO", "first visible timeline interval must begin at local 00:00", segment_id))
-        refs = segment.get("reference_plan", [])
-        if not isinstance(refs, list):
-            diagnostics.append(_diag("INVALID_REFERENCE_PLAN", "reference_plan must be a list", segment_id))
+        if "reference_plan" not in segment:
+            diagnostics.append(_diag("MISSING_REFERENCE_PLAN", "reference_plan must be explicit; use [] when no references are needed", segment_id))
             refs = []
+        else:
+            refs = segment.get("reference_plan")
+            if not isinstance(refs, list):
+                diagnostics.append(_diag("INVALID_REFERENCE_PLAN", "reference_plan must be a list", segment_id))
+                refs = []
         seen = set()
         segment_slots = set()
         image_count = video_count = audio_count = 0
