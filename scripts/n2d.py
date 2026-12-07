@@ -183,7 +183,7 @@ def main(argv=None):
                 if not args.config or not args.workline:
                     raise ConfigError("MISSING_FIELD", "package project resolution requires both --config and --workline")
                 from n2d_project import records
-                from n2d_core import load_config, select_part, inside, script_path
+                from n2d_core import select_part, inside, script_path
                 config_snapshot, config_root = load_config(args.config)
                 production_part = select_part(config_snapshot, "production")
                 state_path = inside(config_root, production_part["state_path"])
