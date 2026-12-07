@@ -34,6 +34,9 @@ class StoryboardResourceTests(unittest.TestCase):
         t3_vfx = {r["id"] for r in task("N2D-P11-T03", context={"action_complexity": False, "spell_vfx": True})["resources"]}
         self.assertNotIn("n2d-p11-m05", t3_vfx)
         self.assertIn("n2d-p11-m06", t3_vfx)
+        t3_style = {r["id"] for r in task("N2D-P11-T03", context={"action_complexity": False,
+            "spell_vfx": False, "style_translation": True})["resources"]}
+        self.assertTrue({"n2d-p10-m09", "style-fit", "style-translation"} <= t3_style)
 
     def test_all_nine_modules_and_seven_templates_are_extractable(self):
         for i in range(1, 10):
