@@ -195,7 +195,6 @@ class P10P11P12IntegrationTests(unittest.TestCase):
 
     def test_project_query_does_not_leak_other_workline_records(self):
         ids = {row["id"] for row in self.rows}
-        self.assertNotIn("CHAR-001", ids - {"CHAR-001"}) if False else None
         other = [row for row in self.rows if row["scope"]["workline"] == "line-b"]
         self.assertEqual(other, [])
 
