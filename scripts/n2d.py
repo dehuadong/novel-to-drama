@@ -202,8 +202,8 @@ def main(argv=None):
                     raise ConfigError("MISSING_FIELD", "cross-stage video-check requires both --config and --workline")
                 from n2d_project import records
                 from n2d_video import validate_segment_sources
-                _, _, project_records, _ = records(args.config, args.workline)
-                integrated = validate_segment_sources(data, project_records)
+                _, _, project_records, project_diagnostics = records(args.config, args.workline)
+                integrated = validate_segment_sources(data, project_records, project_diagnostics)
                 for item in integrated["diagnostics"]:
                     if item not in result["diagnostics"]:
                         result["diagnostics"].append(item)
