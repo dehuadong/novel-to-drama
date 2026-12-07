@@ -475,6 +475,13 @@ class VideoPromptContractTests(unittest.TestCase):
             self.assertIn(field, diagnostic)
         self.assertEqual(diagnostic["scope"], data["scope"])
 
+    def test_malformed_prompt_value_returns_structured_error_without_exception(self):
+        data = payload()
+        data["segments"][0]["prompt"] = None
+        result = validate(data)
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("MISSING_PROMPT", {d["code"] for d in result["diagnostics"]})
+
     def test_parse_failure_is_not_reported_as_pass(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "bad.json"
