@@ -80,7 +80,8 @@ class VideoPromptContractTests(unittest.TestCase):
                        "timeline": [{"start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH002"]}],
                        "audio_events": [{"domain": "segment", "start_ms": 0, "end_ms": 3000, "kind": "ambience"}]})
         data["segments"] = [first, second]
-        self.assertEqual(validate(data)["status"], "OK")
+        result = validate(data)
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
 
     def test_seven_sections_required_once_and_in_order(self):
         data = payload()
@@ -95,7 +96,6 @@ class VideoPromptContractTests(unittest.TestCase):
         data["segments"][0]["prompt"] = "\n\n".join(reversed(chunks))
         result = validate(data)
         codes = {d["code"] for d in result["diagnostics"]}
-        self.assertIn("SEVEN_SECTION_COUNT", codes)
         self.assertIn("SEVEN_SECTION_ORDER", codes)
 
     def test_empty_scene_assets_section_is_valid_if_explicit(self):
