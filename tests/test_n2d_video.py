@@ -40,10 +40,10 @@ def payload():
         "required_shot_refs": ["SH001", "SH002"],
         "segments": [{
             "id": "SEG001", "shot_refs": ["SH001", "SH002"], "phase_refs": ["PH001", "PH002"],
-            "local_start_ms": 0, "local_end_ms": 6000,
+            "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 6000, "status": "planned"},
             "timeline": [
-                {"start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH001"]},
-                {"start_ms": 3000, "end_ms": 6000, "shot_refs": ["SH002"], "phase_refs": ["PH002"]}
+                {"domain": "segment", "start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH001"]},
+                {"domain": "segment", "start_ms": 3000, "end_ms": 6000, "shot_refs": ["SH002"], "phase_refs": ["PH002"]}
             ],
             "prompt": prompt(),
             "reference_plan": [
@@ -52,7 +52,7 @@ def payload():
                 {"logical_id": "PLAN-CHAR-A", "asset_ref": "CHAR-A", "kind": "image", "status": "planned",
                  "responsibilities": ["人物身份"], "excludes": ["姿态"]}
             ],
-            "audio_events": [{"start_ms": 0, "end_ms": 6000, "kind": "ambience"}],
+            "audio_events": [{"domain": "segment", "start_ms": 0, "end_ms": 6000, "kind": "ambience"}],
             "dialogue_sources": [{"text": "请坐。", "speaker": "甲", "source_locator": "script:scene-1:line-2"}]
         }]
     }
@@ -72,9 +72,9 @@ class VideoPromptContractTests(unittest.TestCase):
         first = data["segments"][0].copy()
         second = data["segments"][0].copy()
         first.update({"id": "SEG-A", "shot_refs": ["SH001"], "phase_refs": ["PH001"],
-                      "local_end_ms": 3000,
+                      "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 3000, "status": "planned"},
                       "timeline": [{"start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH001"]}],
-                      "audio_events": [{"start_ms": 0, "end_ms": 3000, "kind": "ambience"}]})
+                      "audio_events": [{"domain": "segment", "start_ms": 0, "end_ms": 3000, "kind": "ambience"}]})
         second.update({"id": "SEG-B", "shot_refs": ["SH001"], "phase_refs": ["PH002"],
                        "local_end_ms": 3000,
                        "timeline": [{"start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH002"]}],
@@ -122,8 +122,8 @@ class VideoPromptContractTests(unittest.TestCase):
         self.assertIn("TIMELINE_OVERLAP_OR_REORDER", codes)
         data = payload()
         data["segments"][0]["audio_events"] = [
-            {"start_ms": 0, "end_ms": 4000, "kind": "dialogue"},
-            {"start_ms": 2000, "end_ms": 6000, "kind": "ambience"}]
+            {"domain": "segment", "start_ms": 0, "end_ms": 4000, "kind": "dialogue"},
+            {"domain": "segment", "start_ms": 2000, "end_ms": 6000, "kind": "ambience"}]
         self.assertEqual(validate(data)["status"], "OK")
 
     def test_coverage_gap_is_not_passed(self):
@@ -135,7 +135,7 @@ class VideoPromptContractTests(unittest.TestCase):
     def test_seedance_platform_specific_duration_and_reference_limits(self):
         data = payload()
         data["model_contract"]["platform"] = "BytePlus ModelArk"
-        data["segments"][0]["local_end_ms"] = 31000
+        data["segments"][0]["local_interval"]["end_ms"] = 31000
         data["segments"][0]["timeline"][1]["end_ms"] = 31000
         data["segments"][0]["reference_plan"] = [
             {"logical_id": f"IMG-{i}", "kind": "image", "status": "planned"} for i in range(31)]
