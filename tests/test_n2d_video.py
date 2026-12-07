@@ -337,6 +337,21 @@ class VideoPromptContractTests(unittest.TestCase):
         self.assertIn("UNRESOLVED_INITIAL_STATE_REF", codes)
         self.assertIn("MISSING_MODEL_CONTRACT_FIELD", codes)
 
+    def test_legacy_string_asset_reference_is_not_accepted_as_r06_ref(self):
+        data = payload()
+        ref = data["segments"][0]["reference_plan"][0]
+        del ref["ref"]
+        ref["asset_ref"] = "SCENE-1"
+        ref["asset_version"] = "assets-v1"
+        codes = {d["code"] for d in validate(data)["diagnostics"]}
+        self.assertIn("LEGACY_ASSET_REF_SHAPE", codes)
+        self.assertIn("UNRESOLVED_REFERENCE_PLAN_SOURCE", codes)
+
+    def test_source_artifact_ref_revision_must_match_input_version(self):
+        data = payload()
+        data["source_refs"]["p11_storyboard"]["revision"] = "old-storyboard"
+        self.assertIn("SOURCE_REF_VERSION_MISMATCH", {d["code"] for d in validate(data)["diagnostics"]})
+
     def test_same_asset_can_have_multiple_representations_and_responsibilities(self):
         data = payload()
         second = data["segments"][0]["reference_plan"][1]
