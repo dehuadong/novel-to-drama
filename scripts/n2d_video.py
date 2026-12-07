@@ -106,7 +106,7 @@ def validate_segment(payload):
     if not isinstance(spans, list) or not spans:
         diagnostics.append(_diag("MISSING_ORDERED_SPANS", "at least one explicitly mapped span is required"))
         spans = []
-    span_ids, local_ranges = set(), []
+    span_ids, local_ranges, source_ranges = set(), [], {}
     for index, span in enumerate(spans):
         label = f"ordered_spans[{index}]"
         if not isinstance(span, dict):
@@ -127,7 +127,15 @@ def validate_segment(payload):
         if not isinstance(source_domain, str) or not source_domain.strip():
             diagnostics.append(_diag("MISSING_SOURCE_DOMAIN", label))
         else:
-            _interval(span.get("source_interval"), source_domain, label + ".source_interval", diagnostics)
+            source_interval = _interval(span.get("source_interval"), source_domain, label + ".source_interval", diagnostics)
+            if source_interval:
+                prior = source_ranges.setdefault(source_domain, [])
+                for start, end, prior_label in prior:
+                    if source_interval[0] < end and source_interval[1] > start:
+                        diagnostics.append(_diag("SOURCE_INTERVAL_OVERLAP", label, ref=prior_label))
+                    if source_interval[0] < start:
+                        diagnostics.append(_diag("SOURCE_INTERVAL_ORDER_MISMATCH", label, ref=prior_label))
+                prior.append((source_interval[0], source_interval[1], label))
         local = _interval(span.get("local_interval"), "segment", label + ".local_interval", diagnostics)
         if local:
             local_ranges.append((local[0], local[1], label))
@@ -143,11 +151,8 @@ def validate_segment(payload):
             diagnostics.append(_diag("SPAN_ORDER_MISMATCH", current[2], ref=previous[2]))
         if current[0] < previous[1]:
             diagnostics.append(_diag("LOCAL_INTERVAL_OVERLAP", current[2], ref=previous[2]))
-    if duration is not None and local_ranges:
-        if local_ranges[0][0] != 0:
-            diagnostics.append(_diag("SEGMENT_NOT_ZERO_BASED", local_ranges[0][2]))
-        if local_ranges[-1][1] > duration:
-            diagnostics.append(_diag("SPAN_EXCEEDS_SEGMENT_DURATION", local_ranges[-1][2]))
+    if duration is not None and local_ranges and local_ranges[-1][1] > duration:
+        diagnostics.append(_diag("SPAN_EXCEEDS_SEGMENT_DURATION", local_ranges[-1][2]))
     intentional = segment.get("intentional_gaps", [])
     if not isinstance(intentional, list):
         diagnostics.append(_diag("INVALID_INTENTIONAL_GAPS", "intentional_gaps must be a list"))
@@ -157,6 +162,16 @@ def validate_segment(payload):
         interval = _interval(gap, "segment", f"intentional_gaps[{index}]", diagnostics)
         if interval:
             intentional_ranges.append(interval)
+    if local_ranges and local_ranges[0][0] > 0:
+        start, end = 0, local_ranges[0][0]
+        covered = any(a <= start and b >= end for a, b in intentional_ranges)
+        if not covered:
+            diagnostics.append(_diag("UNDECLARED_LEADING_GAP", local_ranges[0][2], "warning",
+                                     {"from_ms": start, "to_ms": end}))
+    for gap_start, gap_end in intentional_ranges:
+        if any(gap_start < span_end and gap_end > span_start
+               for span_start, span_end, _ in local_ranges):
+            diagnostics.append(_diag("INTENTIONAL_GAP_OVERLAPS_SPAN", "intentional_gaps"))
     for previous, current in zip(local_ranges, local_ranges[1:]):
         if current[0] > previous[1]:
             covered = any(a <= previous[1] and b >= current[0] for a, b in intentional_ranges)
@@ -240,7 +255,7 @@ def validate_segment(payload):
             binding_orders.append(_integer(binding.get("order"), label + ".order"))
         except ConfigError:
             diagnostics.append(_diag("INVALID_BINDING_ORDER", label))
-    if binding_orders and sorted(binding_orders) != list(range(len(binding_orders))):
+    if binding_orders and binding_orders != list(range(len(binding_orders))):
         diagnostics.append(_diag("NONCONTIGUOUS_BINDING_ORDER", "binding order must be unique and start at zero"))
     sound_refs = segment.get("sound_refs", [])
     if not isinstance(sound_refs, list):
