@@ -222,6 +222,35 @@ class VideoCompilationTests(unittest.TestCase):
         result = compile_video(payload())
         self.assertIn("“请坐（停顿）。”", result["prompt"])
 
+    def test_section_body_is_not_recursively_rendered(self):
+        data = payload()
+        literal = "正文引用【音效】与字面 {sections}，不得替换为另一节。"
+        data["sections"]["核心人物"] = literal
+        result = compile_video(data)
+        self.assertIn(literal, result["prompt"])
+        self.assertEqual(result["prompt"].count(data["sections"]["音效"]), 1)
+        self.assertEqual(result["section_order"], list(SECTIONS))
+
+    def test_independent_segments_keep_local_bindings_and_stable_output(self):
+        first = payload()
+        second = payload()
+        second["segment"]["id"] = "SEG-002"
+        second["segment"]["reference_plan"][0]["logical_id"] = "CHAR-B"
+        second["segment"]["reference_bindings"][0].update(
+            segment_id="SEG-002", logical_id="CHAR-B")
+        second["sections"]["核心人物"] = "乙，使用@图1保持身份。"
+        second["sections"]["场景资产"] = "计划引用CHAR-B。"
+        first["sections"]["核心人物"] = "甲，使用@图1保持身份。"
+        a = compile_video(first)
+        b = compile_video(second)
+        self.assertNotEqual(a["sha256"], b["sha256"])
+        self.assertNotIn("CHAR-A", b["prompt"])
+        self.assertNotIn("CHAR-B", a["prompt"])
+        self.assertEqual(a, compile_video(first))
+        second["sections"]["核心人物"] = "乙，使用@图1保持身份，神情平静。"
+        self.assertNotEqual(b["sha256"], compile_video(second)["sha256"])
+        self.assertEqual(a, compile_video(first))
+
     def test_missing_section_is_rejected(self):
         data = payload()
         del data["sections"]["音效"]
