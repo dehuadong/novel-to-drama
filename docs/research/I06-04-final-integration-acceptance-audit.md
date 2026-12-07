@@ -77,7 +77,7 @@ main核对结果：
 
 旧README一处已说明`compile package`支持，后文却仍称“P14 package编译未实现”。现已统一为当前main事实：P12 video、P13 audio、P14 package文字编译均已接入；README不再保留过时结论。
 
-### 4.3 image/preview命令边界
+### 4.3 image/preview历史命令边界（文字入口误判已纠正）
 
 R06 §3旧表将image、preview、video、audio、package并列，但项目当前目标以提示词及计划素材为主，不生成实际媒体。经对照P10/P11现有入口，明确：
 - image媒体编译/生成：NOT_APPLICABLE；P10继续用template/style-library。
@@ -117,3 +117,7 @@ ME07已将165项原候选映射到V01–V09九个检查族，缺失主归属0、
 - 实际媒体生产：不适用。
 
 **I06-04工程与机械收尾状态：最新CI已通过，待本批PR及用户验收。** GitHub Actions #7237：281项测试通过（unittest OK）；技能结构53 checks/0 errors；风格索引74 cards/814 slots只读验证通过。#7237用例包含P0 init至P10–P14的合成CLI链、legacy合成只读视图及禁止测试读取真实projects目录的策略检查。此结果确认本轮修复未破坏工程回归，但不等于165项专业候选全部机械通过，也不等于真实媒体生成/成片验收。
+
+
+## 后续纠正
+#136/#137已实现R06 §3的image/preview文字编译入口，撤销将文字入口等同媒体生成的历史判断。实际媒体生成仍不适用。CI #7294实际294项测试通过；未决边界见I06-final-acceptance-record.md。
