@@ -46,6 +46,7 @@ def validate_package(data):
                                        "Declare the approved delivery target range explicitly"))
         expected = []
     target_ids = []
+    target_status = {}
     for i, target in enumerate(expected):
         loc = f"expected_targets[{i}]"
         if not isinstance(target, dict) or not isinstance(target.get("id"), str) or not target["id"].strip():
@@ -54,8 +55,10 @@ def validate_package(data):
         if target["id"] in target_ids:
             diagnostics.append(_diagnostic("DUPLICATE_EXPECTED_TARGET", loc, target["id"]))
         target_ids.append(target["id"])
-        if target.get("status", "planned") not in STATUSES:
+        status = target.get("status", "planned")
+        if status not in STATUSES:
             diagnostics.append(_diagnostic("INVALID_TARGET_STATUS", loc))
+        target_status[target["id"]] = status
     catalog = data.get("source_catalog")
     if not isinstance(catalog, list):
         diagnostics.append(_diagnostic("SOURCE_CATALOG_UNAVAILABLE", "source_catalog",
@@ -71,7 +74,7 @@ def validate_package(data):
     if not isinstance(batches, list) or not batches:
         diagnostics.append(_diagnostic("MISSING_BATCHES", "ordered_batches"))
         batches = []
-    batch_ids, seen_targets, refs_seen = set(), [], set()
+    batch_ids, seen_targets, refs_seen, mapped_targets = set(), [], set(), set()
     rendered_batches = []
     for i, batch in enumerate(batches):
         loc = f"ordered_batches[{i}]"
@@ -103,6 +106,18 @@ def validate_package(data):
             if not isinstance(item, dict):
                 diagnostics.append(_diagnostic("INVALID_ARTIFACT_REF", rloc))
                 continue
+            covers = item.get("covers_target_ids")
+            if not isinstance(covers, list) or not covers:
+                diagnostics.append(_diagnostic("MISSING_TARGET_SOURCE_MAPPING", rloc,
+                                               "Each source reference must explicitly map to one or more batch targets"))
+                covers = []
+            for target_id in covers:
+                if target_id not in ids:
+                    diagnostics.append(_diagnostic("SOURCE_MAPPING_OUTSIDE_BATCH", rloc, str(target_id)))
+                elif target_status.get(target_id) == "not_applicable":
+                    diagnostics.append(_diagnostic("NOT_APPLICABLE_TARGET_MAPPED", rloc, target_id))
+                else:
+                    mapped_targets.add(target_id)
             ref = item.get("ref")
             if not isinstance(ref, dict) or not all(ref.get(k) for k in REQUIRED_REF) or not isinstance(ref.get("scope"), dict):
                 diagnostics.append(_diagnostic("INVALID_REFERENCE", rloc))
@@ -160,17 +175,22 @@ def validate_package(data):
             else:
                 texts.append(content.strip())
         rendered_batches.append({"id": batch_id, "target_ids": ids, "texts": texts})
-    missing = [key for key in target_ids if key not in seen_targets]
+    applicable_targets = [key for key in target_ids if target_status.get(key) != "not_applicable"]
+    missing = [key for key in applicable_targets if key not in seen_targets]
     for key in missing:
         diagnostics.append(_diagnostic("MISSING_TARGET_COVERAGE", "expected_targets", key))
-    covered = [key for key in target_ids if key in seen_targets]
+    unmapped = [key for key in applicable_targets if key in seen_targets and key not in mapped_targets]
+    for key in unmapped:
+        diagnostics.append(_diagnostic("TARGET_WITHOUT_SOURCE_MAPPING", "expected_targets", key))
+    covered = [key for key in applicable_targets if key in seen_targets and key in mapped_targets]
+    not_applicable = [key for key in target_ids if target_status.get(key) == "not_applicable"]
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
     return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK",
             "diagnostics": diagnostics,
             "coverage": {"targets": len(target_ids), "covered": len(covered),
-                         "missing": len(missing), "batches": len(rendered_batches),
-                         "references": len(refs_seen)},
+                         "missing": len(missing), "unmapped": len(unmapped), "not_applicable": len(not_applicable),
+                         "batches": len(rendered_batches), "references": len(refs_seen)},
             "rendered_batches": rendered_batches}
 
 
