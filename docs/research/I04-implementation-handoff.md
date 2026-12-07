@@ -51,7 +51,7 @@ I04已按Issue驱动启动，当前在独立实施分支；尚未建立PR、尚�
 
 ## 当前机械实现
 `n2d_video.py`提供：
-- `validate(payload)`：校验项目/工作线scope、P10/P11/剧本输入版本、模型适配证据、生成段/源镜覆盖、镜/相位引用、七段式唯一顺序、净初态时间起点、segment/story/source/edit时间域、视觉时间轴、计划素材身份/状态、P10资产引用scope/版本、对白原文及声音区间。
+- `validate(payload)`：校验项目/工作线scope、P10/P11/剧本输入版本、模型适配证据、生成段/源镜覆盖、镜/相位引用、七段式唯一顺序、净初态时间起点、segment/story/source/edit时间域、ordered_spans视觉区间、计划素材身份/状态、P10/P11/剧本完整Ref（scope/artifact_id/revision/record_id/selector）及版本、对白原文及声音区间。
 - 只对明确标注BytePlus/ModelArk的Seedance 2.5适用平台执行4–30秒、30图/10视频/10音频/50总数及30秒参考音视频时长检查；不将其推广至其他平台。
 - `compile_prompts(payload)`：只输出完整文字提示词，不调用模型、不生成媒体。
 - CLI：`python scripts/n2d.py video validate --input FILE`；`python scripts/n2d.py compile video --input FILE [--output FILE]`（仅编译文本，显式输出采用临时文件替换并保护输入源）。
