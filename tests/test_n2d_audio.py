@@ -200,6 +200,17 @@ class AudioProjectIntegrationTests(unittest.TestCase):
             self.assertIn("室内底噪", envelope["result"]["prompt"])
             self.assertIn("环境声延续", envelope["result"]["prompt"])
 
+    def test_p12_record_reference_selects_only_the_referenced_p13_record(self):
+        data = audio_input()
+        indexed = data["records"]
+        segment = {"id": "SEG-1", "kind": "generation_segment",
+                   "scope": data["scope"], "payload": {"sound_refs": [{
+                       "scope": data["scope"], "artifact_id": "p13-source",
+                       "revision": "r1", "record_id": "SOUND-1"}]}}
+        result = validate_audio_sources(data, indexed + [segment])
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
+        self.assertEqual([row["id"] for row in result["records"]], ["SOUND-1"])
+
     def test_audio_source_reference_revision_mismatch_is_rejected(self):
         data = audio_input()
         indexed = data["records"]
