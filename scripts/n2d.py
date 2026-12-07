@@ -54,7 +54,7 @@ def main(argv=None):
     project.add_argument("--input")
     compile_command = sub.add_parser("compile")
     compile_sub = compile_command.add_subparsers(dest="compile_kind", required=True)
-    for compile_kind in ("image", "video", "audio", "package"):
+    for compile_kind in ("image", "preview", "video", "audio", "package"):
         command = compile_sub.add_parser(compile_kind)
         command.add_argument("--input", required=True)
         command.add_argument("--output")
@@ -235,7 +235,9 @@ def main(argv=None):
                         "revision": script_ref["revision"],
                         "sha256": hashlib.sha256(script_bytes).hexdigest()
                     })
-            if args.compile_kind == "image":
+            if args.compile_kind == "preview":
+                validation = {"status": "OK", "diagnostics": []}
+            elif args.compile_kind == "image":
                 validation = {"status": "OK", "diagnostics": []}
                 if args.config or args.workline:
                     if not args.config or not args.workline:
