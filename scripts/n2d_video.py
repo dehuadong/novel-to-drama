@@ -417,11 +417,15 @@ def validate_segment_sources(payload, records):
     if storyboard is not None:
         if storyboard.get("scope") != scope:
             diagnostics.append(_diag("STORYBOARD_SCOPE_MISMATCH", "P11 and P12 project/workline must match"))
-        source_revision = payload.get("source_versions", {}).get("storyboard")
+        source_versions = payload.get("source_versions")
+        source_revision = source_versions.get("storyboard") if isinstance(source_versions, dict) else None
         if source_revision != storyboard.get("version", {}).get("revision"):
             diagnostics.append(_diag("STORYBOARD_SOURCE_VERSION_MISMATCH",
                                      "source_versions.storyboard must match the resolved P11 revision"))
         p11 = storyboard.get("payload", {})
+        if not isinstance(p11, dict):
+            diagnostics.append(_diag("INVALID_P11_PAYLOAD", "indexed storyboard payload must be an object"))
+            p11 = {}
         if p11.get("scope") != storyboard.get("scope"):
             diagnostics.append(_diag("P11_RECORD_SCOPE_MISMATCH",
                                      "P11 payload scope must match its indexed record scope"))
@@ -430,8 +434,14 @@ def validate_segment_sources(payload, records):
             for item in p11_result["diagnostics"]:
                 diagnostics.append(_diag("UPSTREAM_STORYBOARD_" + item["code"],
                                          item.get("detail", "P11 structure invalid"), ref=item.get("ref")))
-        shots = {item.get("id"): item for item in p11.get("shots", []) if isinstance(item, dict)}
-        phases = {item.get("id"): item for item in p11.get("phases", []) if isinstance(item, dict)}
+        shot_rows = p11.get("shots", [])
+        phase_rows = p11.get("phases", [])
+        if not isinstance(shot_rows, list):
+            shot_rows = []
+        if not isinstance(phase_rows, list):
+            phase_rows = []
+        shots = {item.get("id"): item for item in shot_rows if isinstance(item, dict)}
+        phases = {item.get("id"): item for item in phase_rows if isinstance(item, dict)}
         for index, span in enumerate(segment.get("ordered_spans", []) if isinstance(segment, dict) else []):
             if not isinstance(span, dict):
                 continue
