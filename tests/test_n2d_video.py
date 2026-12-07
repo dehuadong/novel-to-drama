@@ -84,7 +84,8 @@ class VideoPromptContractTests(unittest.TestCase):
 
     def test_seven_sections_required_once_and_in_order(self):
         data = payload()
-        data["segments"][0]["prompt"] = prompt().replace("【音效】", "【音效】\n无").replace("【站位声明】", "【时间轴分镜】")
+        bad_prompt = prompt().replace("【场景资产】", "§§TEMP§§").replace("【核心人物】", "【场景资产】").replace("§§TEMP§§", "【核心人物】")
+        data["segments"][0]["prompt"] = bad_prompt
         result = validate(data)
         codes = {d["code"] for d in result["diagnostics"]}
         self.assertIn("SEVEN_SECTION_COUNT", codes)
