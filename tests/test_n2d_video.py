@@ -137,26 +137,30 @@ class VideoCompilationTests(unittest.TestCase):
     def test_missing_section_is_rejected(self):
         data = payload()
         del data["sections"]["音效"]
-        with self.assertRaisesRegex(Exception, "MISSING_SECTION"):
+        with self.assertRaises(Exception) as caught:
             compile_video(data)
+        self.assertEqual(caught.exception.code, "MISSING_SECTION")
 
     def test_unknown_section_is_rejected(self):
         data = payload()
         data["sections"]["第八节"] = "不允许"
-        with self.assertRaisesRegex(Exception, "UNKNOWN_SECTION"):
+        with self.assertRaises(Exception) as caught:
             compile_video(data)
+        self.assertEqual(caught.exception.code, "UNKNOWN_SECTION")
 
     def test_unresolved_template_slot_is_rejected(self):
         data = payload()
         data["sections"]["核心人物"] = "人物〔待确认〕"
-        with self.assertRaisesRegex(Exception, "UNRESOLVED_TEMPLATE_SLOT"):
+        with self.assertRaises(Exception) as caught:
             compile_video(data)
+        self.assertEqual(caught.exception.code, "UNRESOLVED_TEMPLATE_SLOT")
 
     def test_local_tokens_are_matched_exactly(self):
         data = payload()
         data["sections"]["场景资产"] = "使用@图10作为参考。"
-        with self.assertRaisesRegex(Exception, "UNDECLARED_REFERENCE_TOKEN"):
+        with self.assertRaises(Exception) as caught:
             compile_video(data)
+        self.assertEqual(caught.exception.code, "UNDECLARED_REFERENCE_TOKEN")
 
     def test_video_validation_does_not_claim_semantic_acceptance(self):
         result = validate_video(payload())
