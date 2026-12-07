@@ -3,7 +3,7 @@
   "project_id": "SAN-SUI-PING-YAO-40",
   "part": "production",
   "current_phase": "P10",
-  "status": "in_review",
+  "status": "awaiting_user_acceptance",
   "workline": "yonger",
   "range": "01",
   "artifacts": [
@@ -34,7 +34,24 @@
       "revision": "0.2",
       "kind": "asset_supplement",
       "workline": "yonger"
+    },
+    {
+      "artifact_id": "A-P10-YONGER-E01-REVIEW",
+      "path": "06-production-prompts/YONGER-E01-P10-T05-验收报告.md",
+      "revision": "0.1",
+      "kind": "acceptance_report",
+      "workline": "yonger"
     }
   ],
-  "open_questions": []
+  "open_questions": [
+    "用户最终验收"
+  ],
+  "current_task": "N2D-P10-T05",
+  "next_phase": "P11",
+  "validation": {
+    "text_review": "passed",
+    "record_parse": "passed",
+    "python_execution": "not_run",
+    "media": "not_generated"
+  }
 }
