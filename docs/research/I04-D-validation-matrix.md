@@ -82,7 +82,7 @@ ME07 §2所列165项是候选追踪基线，不等于165项测试执行通过。
 
 ## 5. 新增跨阶段集成验证
 
-新增 `scripts/n2d_video.py::validate_segment_sources`，输入必须来自 `n2d_project.records(config, workline)` 的显式工作线查询结果；它不替代段内结构校验，而是解析P12引用到实际P10/P11项目记录：
+新增 `scripts/n2d_video.py::validate_segment_sources`，并由 `n2d.py video-check --config FILE --workline LINE` 提供实际执行入口。输入来自 `n2d_project.records(config, workline)` 的显式工作线查询结果；不替代段内结构校验，而是解析P12引用到实际P10/P11项目记录：
 
 - P12入口/出口状态引用解析到同一P11 storyboard记录、artifact与revision。
 - `source_versions.storyboard`与P11实际登记revision一致。
@@ -93,7 +93,7 @@ ME07 §2所列165项是候选追踪基线，不等于165项测试执行通过。
 - 继承P12基础校验的PARTIAL/UNVERIFIED状态，不将未知时长或未确认能力升级成OK。
 - 不检查实际媒体文件，不把planned标记升级为mounted，不替代动作、空间、风格或剧情语义判断。
 
-新增 `tests/test_n2d_p12_integration.py` 使用临时目录和合成记录，覆盖端到端编译、未知镜头、相位错配、P11版本过期、P10资产版本过期、跨工作线引用、record_id歧义、计划素材无媒体、未知时长PARTIAL、参考计划缺失、入口/出口源不一致及工作线查询隔离。没有读取或修改任何`projects/`作品数据。
+新增 `tests/test_n2d_p12_integration.py` 使用临时目录和合成记录，覆盖端到端编译、项目感知CLI正反例、未知镜头、相位错配、P11版本过期、P10资产版本/摘要过期、跨项目/工作线引用、record_id歧义、计划素材无媒体、未知时长PARTIAL、参考计划缺失、入口/出口源不一致、畸形上游数据及工作线查询隔离。没有读取或修改任何`projects/`作品数据。
 
 ## 6. 验收分层及未决边界
 
