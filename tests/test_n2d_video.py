@@ -41,10 +41,12 @@ def payload():
                           "verified_on": "2026-12-06", "evidence_kind": "official_model"}]},
         "source_shots": [{"id": "SH001"}, {"id": "SH002"}],
         "source_phases": [{"id": "PH001"}, {"id": "PH002"}],
+        "source_states": [{"id": "STATE-IN"}, {"id": "STATE-OUT"}],
         "known_assets": [{"id": "SCENE-1", "version": "v1", "scope": {"project": "demo", "workline": "line-a"}}, {"id": "CHAR-A", "version": "v2", "scope": {"project": "demo", "workline": "line-a"}}],
         "required_shot_refs": ["SH001", "SH002"],
         "segments": [{
             "id": "SEG001", "shot_refs": ["SH001", "SH002"], "phase_refs": ["PH001", "PH002"],
+            "initial_state_ref": "STATE-IN", "exit_state_ref": "STATE-OUT", "edit_margin_ms": 0,
             "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 6000, "status": "planned"},
             "timeline": [
                 {"domain": "segment", "start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH001"]},
@@ -272,6 +274,59 @@ class VideoPromptContractTests(unittest.TestCase):
         self.assertIn("生成段视频提示词", p14)
         self.assertIn("按生成段检查", p14_review)
         self.assertNotIn("逐镜视频提示词", p14)
+
+    def test_missing_required_state_and_model_fields_are_rejected(self):
+        data = payload()
+        del data["segments"][0]["initial_state_ref"]
+        del data["model_contract"]["platform"]
+        codes = {d["code"] for d in validate(data)["diagnostics"]}
+        self.assertIn("UNRESOLVED_INITIAL_STATE_REF", codes)
+        self.assertIn("MISSING_MODEL_CONTRACT_FIELD", codes)
+
+    def test_same_asset_can_have_multiple_representations_and_responsibilities(self):
+        data = payload()
+        second = data["segments"][0]["reference_plan"][1]
+        second["asset_ref"] = "SCENE-1"
+        second["asset_version"] = "v1"
+        second["representation"] = "reverse-angle"
+        second["responsibilities"] = ["空间反打角度"]
+        self.assertEqual(validate(data)["status"], "OK")
+
+    def test_local_segment_slot_is_independent_of_global_asset_number(self):
+        data = payload()
+        data["segments"][0]["reference_plan"][0]["global_asset_number"] = 10
+        data["segments"][0]["reference_plan"][0]["segment_slot"] = 1
+        data["segments"][0]["reference_plan"][1]["global_asset_number"] = 1
+        data["segments"][0]["reference_plan"][1]["segment_slot"] = 10
+        self.assertEqual(validate(data)["status"], "OK")
+        data["segments"][0]["reference_plan"][1]["segment_slot"] = 1
+        self.assertIn("INVALID_OR_DUPLICATE_SEGMENT_SLOT", {d["code"] for d in validate(data)["diagnostics"]})
+
+    def test_planned_reference_never_claims_actual_platform_slot(self):
+        data = payload()
+        data["segments"][0]["reference_plan"][0]["actual_slot"] = "@image1"
+        self.assertIn("FABRICATED_ACTUAL_SLOT", {d["code"] for d in validate(data)["diagnostics"]})
+        data["segments"][0]["reference_plan"][0]["status"] = "mounted"
+        data["segments"][0]["reference_plan"][0]["mount_evidence"] = "user confirmed platform upload"
+        self.assertNotIn("FABRICATED_ACTUAL_SLOT", {d["code"] for d in validate(data)["diagnostics"]})
+
+    def test_parenthetical_breath_note_is_separate_from_original_dialogue(self):
+        data = payload()
+        data["segments"][0]["dialogue_sources"][0]["delivery_note"] = "（短暂停顿后轻声）"
+        data["segments"][0]["prompt"] = data["segments"][0]["prompt"].replace("平静说：", "（短暂停顿后轻声）平静说：")
+        self.assertEqual(validate(data)["status"], "OK")
+        data["segments"][0]["dialogue_sources"][0]["delivery_note"] = "（未写入提示词）"
+        self.assertIn("DIALOGUE_DELIVERY_NOTE_MISSING", {d["code"] for d in validate(data)["diagnostics"]})
+
+    def test_unknown_capability_is_partial_not_pass_and_does_not_block_text_compilation(self):
+        data = payload()
+        data["model_contract"]["evidence"].append({"claim": "某第三方入口的可选参数",
+            "scope": "unconfirmed platform entry", "source_url": "https://example.com/unknown",
+            "verified_on": "2026-12-07", "evidence_kind": "unverified"})
+        result = validate(data)
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertIn("UNVERIFIED_MODEL_CAPABILITY", {d["code"] for d in result["warnings"]})
+        self.assertEqual(len(compile_prompts(data)), 1)
 
     def test_parse_failure_is_not_reported_as_pass(self):
         with tempfile.TemporaryDirectory() as directory:
