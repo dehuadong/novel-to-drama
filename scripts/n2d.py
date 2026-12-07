@@ -59,7 +59,7 @@ def main(argv=None):
         command.add_argument("--input", required=True)
         command.add_argument("--output")
         command.add_argument("--format", choices=["json", "text"], default="json")
-        if compile_kind in ("video", "package"):
+        if compile_kind in ("video", "audio", "package"):
             command.add_argument("--config")
             command.add_argument("--workline")
     video_check = sub.add_parser("video-check")
@@ -253,10 +253,35 @@ def main(argv=None):
                         for row in resolved_rows
                     ]
             elif args.compile_kind == "audio":
-                from n2d_audio import validate_audio
+                from n2d_audio import validate_audio, validate_audio_sources
                 validation = validate_audio(data)
                 if validation["status"] == "ERROR":
-                    raise ConfigError("AUDIO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
+                    raise ConfigError("AUDIO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d.get("severity", "error") == "error"))
+                if getattr(args, "config", None) or getattr(args, "workline", None):
+                    if not args.config or not args.workline:
+                        raise ConfigError("MISSING_FIELD", "audio project resolution requires both --config and --workline")
+                    from n2d_project import records
+                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
+                    if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
+                        raise ConfigError("PACKAGE_SCOPE_MISMATCH", "audio scope must match --config and --workline")
+                    p13_rows = [row for row in indexed if row.get("kind") in
+                                ("voice_profile", "utterance", "sound_event", "edit_link")]
+                    data["records"] = p13_rows
+                    integrated = validate_audio_sources(data, indexed, index_diagnostics)
+                    validation["diagnostics"] = integrated["diagnostics"]
+                    validation["status"] = integrated["status"]
+                    data["resolved_source_versions"] = [
+                        {"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                         "record_id": row["id"], "revision": row["version"]["revision"],
+                         "sha256": row["version"]["sha256"]}
+                        for row in integrated.get("records", [])
+                    ]
+                    validation["cross_stage"] = {"status": integrated["status"],
+                                                 "coverage": integrated["coverage"]}
+                    if integrated["status"] == "ERROR":
+                        raise ConfigError("AUDIO_SOURCE_INVALID", ", ".join(
+                            d["code"] for d in integrated["diagnostics"]
+                            if d.get("severity", "error") == "error"))
             else:
                 from n2d_package import validate_package
                 validation = validate_package(data)
@@ -277,7 +302,7 @@ def main(argv=None):
             envelope["scope"] = data.get("scope", {})
             envelope["input_versions"] = {"declared": data.get("source_versions", {}),
                                           "resolved": data.get("resolved_source_versions", [])}
-            if args.compile_kind == "video" and "cross_stage" in validation:
+            if args.compile_kind in ("video", "audio") and "cross_stage" in validation:
                 envelope["result"]["cross_stage"] = validation["cross_stage"]
             envelope["coverage"] = (result.get("coverage", {
                 "sections": len(result.get("section_order", [])),
