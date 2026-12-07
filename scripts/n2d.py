@@ -204,6 +204,10 @@ def main(argv=None):
             if args.compile_kind == "package":
                 from n2d_package import compile_package
                 result = compile_package(data)
+                for item in data.get("project_index_diagnostics", []):
+                    envelope["diagnostics"].append(item)
+                if data.get("project_index_diagnostics"):
+                    envelope["status"], code = "PARTIAL", 2
             else:
                 result = compile_prompt(args.compile_kind, data)
             envelope["result"] = result
