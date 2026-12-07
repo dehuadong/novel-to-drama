@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from n2d_audio import compile_audio, validate_audio
+from n2d_audio import compile_audio, validate_audio, validate_audio_sources
 from n2d_compile import compile_prompt
 
 
@@ -138,6 +138,77 @@ class AudioCLITests(unittest.TestCase):
             result = self.run_cli("compile", "audio", "--input", source, "--output", output, "--format", "text")
             self.assertEqual(result.returncode, 1)
             self.assertEqual(output.read_text(encoding="utf-8"), "previous valid output")
+
+
+class AudioProjectIntegrationTests(unittest.TestCase):
+    def test_compile_audio_resolves_p13_records_and_p12_sound_refs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            p13_rows = [
+                record("voice_profile", "VOICE-A", {"character_ref": "CHAR-A", "timbre": "温厚"}),
+                record("utterance", "UTT-1", {"script_locator": {"scene": "S1", "line": 1},
+                       "speaker_ref": "CHAR-A", "original_text": "请坐。", "delivery": "平静"}),
+                record("sound_event", "SOUND-1", {"source_ref": "SHOT-1",
+                       "interval": {"domain": "shot:SHOT-1", "start_ms": 0, "end_ms": 6000,
+                                    "status": "planned"},
+                       "event_kind": "environment", "description": "室内底噪"}),
+                record("edit_link", "EDIT-1", {"from_span": "SEG-1", "to_span": "SEG-2",
+                       "sound_bridge": "环境声延续"})
+            ]
+            audio_lines = []
+            for row in p13_rows:
+                audio_lines.extend([f"<!-- N2D-RECORD: {row['id']} -->", "", "```json",
+                                    json.dumps(row["payload"], ensure_ascii=False), "```", ""])
+            (root / "audio.md").write_text("\\n".join(audio_lines), encoding="utf-8")
+            segment = {"id": "SEG-1", "kind": "generation_segment",
+                       "sound_refs": [{"scope": {"project": "demo", "workline": "line-a"},
+                                       "artifact_id": "p13-audio", "revision": "r3"}]}
+            (root / "segments.md").write_text(
+                "<!-- N2D-RECORD: SEG-1 -->\\n\\n```json\\n"
+                + json.dumps(segment, ensure_ascii=False) + "\\n```\\n",
+                encoding="utf-8")
+            (root / "state.json").write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "part": "production",
+                "current_phase": "P13", "status": "pending", "open_questions": [],
+                "artifacts": [
+                    {"artifact_id": "p13-audio", "kind": "audio_editing_plan", "path": "audio.md",
+                     "revision": "r3", "workline": "line-a"},
+                    {"artifact_id": "p12-segments", "kind": "generation_segments", "path": "segments.md",
+                     "revision": "r2", "workline": "line-a"}
+                ]}), encoding="utf-8")
+            config = root / "config.json"
+            config.write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "title": "Demo", "root": ".",
+                "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "script-r1"}}
+            }), encoding="utf-8")
+            request = {"schema_version": 1,
+                       "scope": {"project": "demo", "workline": "line-a"},
+                       "records": []}
+            source = root / "audio-request.json"
+            source.write_text(json.dumps(request, ensure_ascii=False), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "audio",
+                 "--input", str(source), "--config", str(config), "--workline", "line-a"],
+                capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            envelope = json.loads(result.stdout)
+            self.assertEqual(envelope["status"], "OK")
+            self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["records"], 4)
+            self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["p12_segments"], 1)
+            self.assertEqual(len(envelope["input_versions"]["resolved"]), 4)
+            self.assertIn("室内底噪", envelope["result"]["prompt"])
+            self.assertIn("环境声延续", envelope["result"]["prompt"])
+
+    def test_audio_source_reference_revision_mismatch_is_rejected(self):
+        data = audio_input()
+        indexed = data["records"]
+        segment = {"id": "SEG-1", "kind": "generation_segment",
+                   "scope": data["scope"], "payload": {"sound_refs": [
+                       {"scope": data["scope"], "artifact_id": "p13-source", "revision": "stale"}]}}
+        result = validate_audio_sources(data, indexed + [segment])
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("P12_SOUND_REFERENCE_STALE", {d["code"] for d in result["diagnostics"]})
 
 
 if __name__ == "__main__":
