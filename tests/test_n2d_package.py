@@ -267,8 +267,19 @@ class PackageCoverageTests(unittest.TestCase):
                 "parts": {"production": {"state_path": "state.json"}},
                 "inputs": {"script_ref": {"path": "script.md", "revision": "script-v1"}}
             }), encoding="utf-8")
-            data = package_input()
-            data["source_catalog"] = []
+            data = {
+                "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
+                "expected_targets": [{"id": "scene-1"}],
+                "ordered_batches": [{
+                    "id": "batch-1", "target_ids": ["scene-1"],
+                    "artifact_refs": [{
+                        "covers_target_ids": ["scene-1"],
+                        "ref": {"scope": {"project": "demo"}, "artifact_id": "script-input",
+                                "revision": "script-v1", "record_id": "SCRIPT", "selector": "/text",
+                                "sha256": hashlib.sha256((root / "script.md").read_bytes()).hexdigest()},
+                        "execution_text": "剧本输入。"}]
+                }]
+            }
             source = base / "package.json"
             source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             result = subprocess.run(
