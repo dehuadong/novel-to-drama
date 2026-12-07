@@ -17,6 +17,10 @@ python scripts/n2d.py resource p0-entry
 python scripts/n2d.py storyboard validate --input STORYBOARD_JSON
 python scripts/n2d.py storyboard apply-events --input STATE_EVENTS_JSON
 python scripts/n2d.py project query --config FILE --workline LINE --kind storyboard --id STORYBOARD_ID
+python scripts/n2d.py project query --config FILE --workline LINE --kind voice_profile
+python scripts/n2d.py project query --config FILE --workline LINE --kind utterance
+python scripts/n2d.py project query --config FILE --workline LINE --kind sound_event
+python scripts/n2d.py project query --config FILE --workline LINE --kind edit_link
 python scripts/n2d.py check --config FILE --part production --phase P10
 python scripts/n2d.py check --config FILE --part production --phase P11 --workline LINE
 python scripts/n2d.py legacy --project ROOT --part production
