@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import sys
@@ -174,12 +175,14 @@ class PackageCoverageTests(unittest.TestCase):
                 "ordered_batches": [
                     {"id": "batch-1", "target_ids": ["scene-1"], "artifact_refs": [{
                         "ref": {"scope": {"project": "demo"}, "artifact_id": "script-input",
-                                "revision": "script-v1", "record_id": "SCRIPT", "selector": "/text"},
+                                "revision": "script-v1", "record_id": "SCRIPT", "selector": "/text",
+                                "sha256": hashlib.sha256((root / "script.md").read_bytes()).hexdigest()},
                         "execution_text": "第一场：甲进入茶室。"}]},
                     {"id": "batch-2", "target_ids": ["asset-1"], "artifact_refs": [{
                         "ref": {"scope": {"project": "demo", "workline": "line-a"},
                                 "artifact_id": "P10-ASSETS", "revision": "r1",
-                                "record_id": "A1", "selector": "/id"},
+                                "record_id": "A1", "selector": "/id",
+                                "sha256": hashlib.sha256((root / "assets.md").read_bytes()).hexdigest()},
                         "execution_text": "茶室资产引用。"}]}
                 ]
             }
