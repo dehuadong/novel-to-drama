@@ -93,7 +93,12 @@ def main(argv=None):
                 return value
             def reject_constant(value):
                 raise ConfigError("INVALID_JSON_CONSTANT", value)
-            data = json.loads(raw, object_pairs_hook=unique, parse_constant=reject_constant)
+            try:
+                data = json.loads(raw, object_pairs_hook=unique, parse_constant=reject_constant)
+            except ConfigError:
+                raise
+            except ValueError as exc:
+                raise ConfigError("INVALID_JSON", str(exc)) from exc
             if not isinstance(data, dict):
                 raise ConfigError("INVALID_JSON", "Expected a JSON object")
             return data
@@ -155,7 +160,12 @@ def main(argv=None):
                 return value
             def reject_compile_constant(value):
                 raise ValueError("INVALID_JSON_CONSTANT:" + value)
-            data = json.loads(raw, object_pairs_hook=unique_compile, parse_constant=reject_compile_constant)
+            try:
+                data = json.loads(raw, object_pairs_hook=unique_compile, parse_constant=reject_compile_constant)
+            except ConfigError:
+                raise
+            except ValueError as exc:
+                raise ConfigError("INVALID_JSON", str(exc)) from exc
             if not isinstance(data, dict):
                 raise ConfigError("INVALID_JSON", "Expected an object")
             if "segment" not in data:
