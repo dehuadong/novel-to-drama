@@ -1,8 +1,11 @@
 # I02 正式实施交接
 <!-- N2D-HANDOFF-I02 -->
 
-## 当前唯一实施入口（2026-12-06）
-PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、draft，分支 implementation/i02-shared-style-p10。最新工程基线 1b9a45b15cb403b0d504acb5b87b15fa2127e45c，PR run 47725153280 completed/success。131 tests OK；技能结构44 checks/0 errors；风格库索引验证通过。PR #75 open/draft，未合并。下一任务仅在用户确认后合并，不重做A–E2，不扩大研究。
+## 最新实施状态（2026-12-07）
+PR #75 已于 2026-12-07 合并，合并提交 `e8ed970ae7b1f8639106965d7bd8fc4dc3915dbd`，`main` HEAD 已核实与该提交一致。I02 A–E3 实施及验收结束；旧文中“PR75仍开放/draft”“等待合并”的表述均为历史记录，不再作为当前状态。下一阶段 I03 已建立 Issue #80，独立分支 `implementation/i03-p11-storyboard`，PR #81 当前为 draft，实施及专业验收继续在该分支完成。当前执行入口为 [PR #81](https://github.com/dehuadong/novel-to-drama/pull/81) 与 [Issue #80](https://github.com/dehuadong/novel-to-drama/issues/80)。
+
+## I02历史验收状态（2026-12-07更新）
+PR #75 merged；工程与专业文本验收完成。合并提交：`e8ed970ae7b1f8639106965d7bd8fc4dc3915dbd`。I02已结束，不在I03分支重做A–E3。
 
 ## 必读与边界
 根 AGENTS.md、R06-integrated-implementation-plan.md v0.3、R06-A-project-initialization-design.md、shared-style-library-implementation-design.md、P10-asset-design-research.md、I02-style-candidate-review.md。按具体问题读其他研究，不重复遍历参考仓库。P0公共初始化决定实际目录与文件名；P1–9与P10–14独立，后者接受实际剧本、范围、制作规格及授权，不强制P9或00-project。前端多来源、多题材、多模式扩展暂停。当前最终交付提示词，计划素材占位合法，不要求真实媒体，不修改projects/。技能开发测试可用CI，创作阶段不引入CI门禁。正式技能不写第三方参考仓库名。每批实际修改、测试、提交、读回；不直接main，不自动合并。
@@ -73,9 +76,9 @@ PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、dr
 | 旧项目保护 | 通过 | PR changed files 112项，projects/为0；旧项目145条产物、46条P10–P14产物只读覆盖测试 |
 | 工程验证 | 通过 | PR run 47721421826：127 tests OK、44 skill checks/0 errors、74 cards/814 slots |
 | 真实媒体验证 | 不适用 | 本阶段交付提示词及文字设计；未生成图像/视频，不虚构媒体实测 |
-| 用户验收与合并 | 待用户 | PR #75保持open/draft，不自动合并；用户确认前不启动I03 |
+| 用户验收与合并 | 完成 | 用户明确要求合并；PR #75已合并，main HEAD与合并提交一致 |
 
-结论：I02-E3-01至E3-05完成，工程与专业文本验收范围内无未决Q0；不代表真实媒体生成质量已验证。I03研究依据与入口已在本交接“后续I03–I06”列明。下一步是用户对PR #75验收及合并决策；合并后再从main新建I03独立分支/PR，不在当前分支提前启动I03。
+结论：I02-E3-01至E3-05完成，工程与专业文本验收范围内无未决Q0；不代表真实媒体生成质量已验证。PR #75已合并。I03已从最新main建立独立分支及PR #81，后续只在I03工作线推进。
 
 ## E3执行顺序
 | 批次 | 实际工作与验收 |
@@ -85,10 +88,10 @@ PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、dr
 | E3-03 | 公共P0独立后端入口、任意配置文件名、无P9/00-project依赖、历史只读兼容及工作线归属；实际执行回归，不迁移作品。 |
 | E3-04 | 全量工程测试、实际CI日志测试数与技能检查、PR changed files及projects/零变更；静态特效、身份变体、同类不同人物等研究要求核对是否有文字样例，缺失则最小补齐；不将字符串测试当专业验收。 |
 | E3-05 | 写最终验收记录、更新本交接及PR说明；记录实际提交、测试、覆盖、未决项和I03入口。 |
-| E3-06 | 等待用户确认验收及合并；合并后从main新建I03独立分支/PR。 |
+| E3-06 | 已完成：用户确认合并，PR #75进入main；I03已从最新main独立建立Issue #80、分支及PR #81。 |
 
 ## 后续 I03–I06
 I03 P11分镜及故事板：继承R03、P11-storyboard-design-research.md、ME05及R06，落实空间/站位/状态/轴线/镜头语言/表演/动作/VFX、TPL-PANEL唯一事实源、机械索引与任务锚点、文字预演。复用 N2D-P10-M07/N2D-P10-M09 及白模模板，不复制风格库，不强制真实图。I04 P12七段式、生成段、时间轴、素材接线、模型适配；Seedance 2.5研究能力基线须按实际官方平台接口复核，4–30秒及30图/10视频/10音频等不是当前已实测接口；不废弃研究方法，不把500字/3600/4000字工程建议当平台硬限。I05 P13/14声画、汇编验收；I06全量集成。各自独立PR，当前不启动作品。
 
 ## 新会话启动语
-继续 novel-to-drama 正式实施任务。读取 PR #75 及 implementation/i02-shared-style-p10 分支 docs/research/I02-implementation-handoff.md，从 I02-E3-01 实际执行，遵守根 AGENTS.md §6.1，逐项对照专项研究正文、正式资源及实际调用结果。先核查 AGENTS.md、PR/head/CI及已有成果，继承R06 v0.3、R06-A、R05及全部研究成果，不重复研究、不扩大范围、不修改现有作品。按批实际整改、测试、提交及读回，完成E3验收与I03交接，等待用户确认合并。
+继续 novel-to-drama 正式实施任务。读取PR #81及Issue #80，继续 implementation/i03-p11-storyboard 分支的P11专业实施。I02已完成并合并，合并提交e8ed970。遵守AGENTS.md §6.1，以P11研究正文和R03逐项迁移验收，不重复I02研究、不扩大范围、不修改作品。
