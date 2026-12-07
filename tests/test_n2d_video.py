@@ -351,11 +351,11 @@ class VideoCLITests(unittest.TestCase):
                 "inputs": {"script_ref": {"path": "script.md", "revision": "script-r1"}}
             }), encoding="utf-8")
             data = payload()
-            data["segment"]["entry_state_ref"].update({"record_id": "SB-1"})
-            data["segment"]["exit_state_ref"].update({"record_id": "SB-1"})
-            data["segment"]["reference_plan_ref"].update({"record_id": "RP1"})
+            data["segment"]["entry_state_ref"].update({"artifact_id": "p11-board", "record_id": "SB-1"})
+            data["segment"]["exit_state_ref"].update({"artifact_id": "p11-board", "record_id": "SB-1"})
+            data["segment"]["reference_plan_ref"].update({"revision": "r3", "record_id": "RP1"})
             data["segment"]["reference_plan"][0]["ref"].update({
-                "artifact_id": "p10-assets", "record_id": "A1"})
+                "artifact_id": "p10-assets", "revision": "r1", "record_id": "A1"})
             source = root / "segment.json"
             source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             result = self.run_cli("compile", "video", "--input", source,
