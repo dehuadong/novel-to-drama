@@ -183,6 +183,12 @@ def validate(payload):
     runway = "runway" in platform
     for segment_id, segment in segments.items():
         _validate_prompt(segment.get("prompt"), segment_id, diagnostics)
+        legacy_cuts = segment.get("legacy_cut_notes", [])
+        if legacy_cuts:
+            if isinstance(legacy_cuts, list):
+                warnings.append(_diag("LEGACY_INTERNAL_CUT_REVIEW", "legacy internal cuts are review notes only; generation segments are not auto-split", segment_id))
+            else:
+                diagnostics.append(_diag("INVALID_LEGACY_CUT_NOTES", "legacy_cut_notes must be a list", segment_id))
         prompt_text = segment.get("prompt", "")
         if runway and isinstance(prompt_text, str) and len(prompt_text) > 15000:
             diagnostics.append(_diag("RUNWAY_PROMPT_LENGTH_EXCEEDED", "Runway entry prompt limit is 15000 characters", segment_id))
