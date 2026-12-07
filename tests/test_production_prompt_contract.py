@@ -44,10 +44,14 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         model = self.read(root + "seedance-25-text-video-prompts.md")
         audio = self.read(root + "audio-and-dialogue-sync.md")
         qc = self.read(root + "prompt-quality-review.md")
+        continuity = self.read(root + "segment-continuity-and-editing.md")
         for term in ("纯音频参考", "白模", "运动参考", "2026-12-06"):
             self.assertIn(term, model)
         self.assertIn("三层候选优先关系", audio)
-        for term in ("其他作品名称", "示例人物/道具", "旧模型", "后台管理码", "单场临时状态"):
+        self.assertIn("自然语义分句", audio)
+        for term in ("真长镜", "隐藏缝长镜", "常规剪辑", "混合策略", "反应前切"):
+            self.assertIn(term, continuity)
+        for term in ("其他作品名称", "示例人物/道具", "旧模型", "后台管理码", "单场临时状态", "不采用固定6字/秒", "不强制R1/R2/R3"):
             self.assertIn(term, qc)
 
     def test_p12_skill_entry_routes_all_eight_full_module_anchors(self):
