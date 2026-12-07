@@ -108,17 +108,24 @@ def main(argv=None):
             if not isinstance(data, dict):
                 raise ConfigError("INVALID_JSON", "Expected a JSON object")
             return data
-        def atomic_write(target, content, input_path, input_digest):
+        def atomic_write(target, content, input_path, input_digest, source_guards=None):
             target = Path(target)
             if target.is_symlink():
                 raise ConfigError("SYMLINK_OUTPUT", str(target))
             target = target.absolute()
             if input_path and input_path != "-" and Path(input_path).resolve() == target.resolve():
                 raise ConfigError("OUTPUT_OVERWRITES_INPUT", str(target))
+            source_guards = source_guards or []
+            if any(Path(item["path"]).resolve() == target.resolve() for item in source_guards):
+                raise ConfigError("OUTPUT_OVERWRITES_PROJECT_SOURCE", str(target))
             if not target.parent.is_dir():
                 raise ConfigError("OUTPUT_PARENT_NOT_FOUND", str(target.parent))
             if input_path and input_path != "-" and hashlib.sha256(Path(input_path).read_bytes()).hexdigest() != input_digest:
                 raise ConfigError("SOURCE_CHANGED_DURING_COMPILE", str(input_path))
+            for guard in source_guards:
+                path = Path(guard["path"])
+                if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != guard["sha256"]:
+                    raise ConfigError("PROJECT_SOURCE_CHANGED_DURING_COMPILE", str(path))
             temp = None
             try:
                 with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent,
@@ -129,6 +136,10 @@ def main(argv=None):
                     os.fsync(stream.fileno())
                 if input_path and input_path != "-" and hashlib.sha256(Path(input_path).read_bytes()).hexdigest() != input_digest:
                     raise ConfigError("SOURCE_CHANGED_DURING_COMPILE", str(input_path))
+                for guard in source_guards:
+                    path = Path(guard["path"])
+                    if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != guard["sha256"]:
+                        raise ConfigError("PROJECT_SOURCE_CHANGED_DURING_COMPILE", str(path))
                 os.replace(temp, target)
                 temp = None
             finally:
@@ -152,6 +163,7 @@ def main(argv=None):
             envelope["input_versions"] = {"config_schema": data["schema_version"]}
             envelope["coverage"] = {"enabled_parts": len(data["parts"])}
         elif args.operation == "compile":
+            source_guards = []
             from n2d_compile import compile_prompt
             raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
             input_digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
@@ -178,6 +190,16 @@ def main(argv=None):
                 from n2d_project import records
                 from n2d_core import script_path
                 project_data, project_root, indexed, project_diagnostics = records(args.config, args.workline)
+                from n2d_core import select_part, inside
+                production_part = select_part(project_data, "production")
+                guard_paths = {inside(project_root, production_part["state_path"])}
+                guard_paths.update(inside(project_root, row["source_locator"]["path"]) for row in indexed)
+                script_ref_for_guard = project_data.get("inputs", {}).get("script_ref")
+                if script_ref_for_guard:
+                    from n2d_core import script_path
+                    guard_paths.add(script_path(project_root, project_data))
+                source_guards = [{"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
+                                 for path in sorted(guard_paths, key=str)]
                 if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
                     raise ConfigError("PACKAGE_SCOPE_MISMATCH", "package scope must match --config and --workline")
                 data["source_catalog"] = [{
@@ -292,9 +314,10 @@ def main(argv=None):
             if args.compile_kind == "package":
                 from n2d_package import compile_package
                 result = compile_package(data)
-                validation["diagnostics"].extend(data.get("project_index_diagnostics", []))
                 if data.get("project_index_diagnostics"):
-                    validation["status"] = "PARTIAL"
+                    from n2d_package import apply_project_index_diagnostics
+                    validation = apply_project_index_diagnostics(
+                        validation, data.get("project_index_diagnostics"))
             else:
                 result = compile_prompt(args.compile_kind, data)
             envelope["result"] = result
@@ -318,7 +341,7 @@ def main(argv=None):
                 output_text = result["prompt"]
             if args.output:
                 rendered = result["prompt"] if args.format == "text" else json.dumps(envelope, ensure_ascii=False, indent=2) + "\n"
-                atomic_write(args.output, rendered, args.input, input_digest)
+                atomic_write(args.output, rendered, args.input, input_digest, source_guards)
                 envelope["result"]["output_path"] = str(Path(args.output).absolute())
         elif args.operation == "video-check":
             from n2d_video import validate_video
