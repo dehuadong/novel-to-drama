@@ -1,4 +1,5 @@
 """Shared explicit configuration and safe path resolution."""
+import hashlib
 import json
 from pathlib import Path
 
@@ -221,3 +222,15 @@ def _initialize(config_path, data, *, apply=False, extend=False):
         raise
     result["applied"] = True
     return result
+
+
+def verify_source_guards(source_guards):
+    """Fail closed when any indexed project source changes during compilation."""
+    for guard in source_guards or []:
+        path = Path(guard["path"])
+        try:
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        except OSError as exc:
+            raise ConfigError("PROJECT_SOURCE_CHANGED_DURING_COMPILE", str(path)) from exc
+        if digest != guard["sha256"]:
+            raise ConfigError("PROJECT_SOURCE_CHANGED_DURING_COMPILE", str(path))
