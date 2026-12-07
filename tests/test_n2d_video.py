@@ -444,6 +444,15 @@ class VideoPromptContractTests(unittest.TestCase):
             self.assertEqual(compile_run.returncode, 2, compile_run.stdout + compile_run.stderr)
             self.assertEqual(len(json.loads(compile_run.stdout)["result"]["segments"]), 1)
 
+    def test_diagnostics_follow_r06_structured_shape_and_include_input_versions(self):
+        data = payload()
+        data["segments"][0]["shot_refs"] = ["UNKNOWN"]
+        result = validate(data)
+        diagnostic = result["diagnostics"][0]
+        for field in ("code", "scope", "ref", "location", "impact", "detail"):
+            self.assertIn(field, diagnostic)
+        self.assertEqual(diagnostic["scope"], data["scope"])
+
     def test_parse_failure_is_not_reported_as_pass(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "bad.json"
