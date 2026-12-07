@@ -360,6 +360,7 @@ def validate_segment_sources(payload, records):
     if base_result["status"] == "ERROR":
         return {"status": "ERROR", "diagnostics": base_result["diagnostics"],
                 "coverage": {"shots": 0, "phases": 0, "assets": 0}}
+    diagnostics.extend(base_result["diagnostics"])
     if not isinstance(records, list):
         return {"status": "ERROR", "diagnostics": [_diag("INVALID_PROJECT_RECORDS", "records must be a list")],
                 "coverage": {"shots": 0, "phases": 0, "assets": 0}}
@@ -467,7 +468,8 @@ def validate_segment_sources(payload, records):
             asset_count += 1
 
     errors = [item for item in diagnostics if item["severity"] == "error"]
-    return {"status": "ERROR" if errors else "OK", "diagnostics": diagnostics,
+    warnings = [item for item in diagnostics if item["severity"] == "warning"]
+    return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK", "diagnostics": diagnostics,
             "coverage": {"shots": len(segment.get("ordered_spans", [])) if isinstance(segment, dict) else 0,
                          "phases": sum(len(x.get("phase_refs", [])) for x in segment.get("ordered_spans", [])
                                        if isinstance(x, dict)) if isinstance(segment, dict) else 0,
