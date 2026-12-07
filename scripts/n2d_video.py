@@ -79,6 +79,13 @@ def validate(payload):
     scope = payload.get("scope")
     if not isinstance(scope, dict) or not isinstance(scope.get("project"), str) or not scope.get("project") or not isinstance(scope.get("workline"), str) or not scope.get("workline"):
         diagnostics.append(_diag("INVALID_SCOPE", "explicit project and workline are required"))
+    input_versions = payload.get("input_versions")
+    if not isinstance(input_versions, dict):
+        diagnostics.append(_diag("MISSING_INPUT_VERSIONS", "input_versions must identify P10, P11 and script versions"))
+    else:
+        for key in ("p10", "p11", "script"):
+            if not isinstance(input_versions.get(key), str) or not input_versions[key].strip():
+                diagnostics.append(_diag("MISSING_INPUT_VERSION", key))
     shots = _index(payload.get("source_shots", []), "source_shots", diagnostics)
     phases = _index(payload.get("source_phases", []), "source_phases", diagnostics)
     assets = _index(payload.get("known_assets", []), "known_assets", diagnostics)
@@ -94,6 +101,20 @@ def validate(payload):
     if not isinstance(model, dict):
         diagnostics.append(_diag("INVALID_MODEL_CONTRACT", "model_contract must be object"))
         model = {}
+    for key in ("model_id", "platform", "mode"):
+        if not isinstance(model.get(key), str) or not model[key].strip():
+            diagnostics.append(_diag("MISSING_MODEL_CONTRACT_FIELD", key))
+    evidence = model.get("evidence", [])
+    if not isinstance(evidence, list):
+        diagnostics.append(_diag("INVALID_MODEL_EVIDENCE", "evidence must be a list"))
+        evidence = []
+    if model.get("model_id") == "seedance-2.5" and not evidence:
+        diagnostics.append(_diag("MISSING_MODEL_EVIDENCE", "Seedance 2.5 adapter requires official evidence records"))
+    for record in evidence:
+        try:
+            validate_evidence(record)
+        except ConfigError as exc:
+            diagnostics.append(_diag("INVALID_MODEL_EVIDENCE_RECORD", str(exc)))
     if model.get("model_id") == "seedance-2.5" and model.get("mode") not in (None, "r2v"):
         # Other modes are supported capabilities; require explicit project/user selection.
         if model.get("mode_selection") != "user_confirmed":
