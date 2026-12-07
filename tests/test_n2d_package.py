@@ -145,6 +145,56 @@ class PackageCoverageTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(result.stdout.startswith("## batch-01"))
 
+    def test_cli_resolves_script_and_asset_refs_from_project_index(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base / "project"
+            root.mkdir()
+            (root / "script.md").write_text("第一场：甲进入茶室。", encoding="utf-8")
+            (root / "assets.md").write_text(
+                '<!-- N2D-RECORD: A1 -->\\n'
+                '```json\\n'
+                '{"id":"A1","kind":"asset","uses":[]}\\n'
+                '```\\n', encoding="utf-8")
+            (root / "state.json").write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "part": "production",
+                "current_phase": "P10", "status": "pending", "open_questions": [],
+                "artifacts": [{"artifact_id": "P10-ASSETS", "kind": "asset_inventory",
+                               "path": "assets.md", "revision": "r1", "workline": "line-a"}]
+            }), encoding="utf-8")
+            config = base / "config.json"
+            config.write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "title": "Demo", "root": "project",
+                "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "script-v1"}}
+            }), encoding="utf-8")
+            data = {
+                "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
+                "expected_targets": [{"id": "scene-1"}, {"id": "asset-1"}],
+                "ordered_batches": [
+                    {"id": "batch-1", "target_ids": ["scene-1"], "artifact_refs": [{
+                        "ref": {"scope": {"project": "demo"}, "artifact_id": "script-input",
+                                "revision": "script-v1", "record_id": "SCRIPT", "selector": "/text"},
+                        "execution_text": "第一场：甲进入茶室。"}]},
+                    {"id": "batch-2", "target_ids": ["asset-1"], "artifact_refs": [{
+                        "ref": {"scope": {"project": "demo", "workline": "line-a"},
+                                "artifact_id": "P10-ASSETS", "revision": "r1",
+                                "record_id": "A1", "selector": "/id"},
+                        "execution_text": "茶室资产引用。"}]}
+                ]
+            }
+            source = base / "package.json"
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package",
+                 "--input", str(source), "--config", str(config), "--workline", "line-a"],
+                capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            envelope = json.loads(result.stdout)
+            self.assertEqual(envelope["status"], "OK")
+            self.assertEqual(len(envelope["input_versions"]["resolved"]), 2)
+            self.assertEqual(envelope["coverage"]["covered"], 2)
+
     def test_failed_compile_preserves_existing_output(self):
         data = package_input()
         data["ordered_batches"].pop()
