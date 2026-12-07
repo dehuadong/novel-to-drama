@@ -9,12 +9,12 @@
 |I02 P10与风格|V/SKILL.md及references/asset-image-layout-and-purity.md、asset-sheets-and-isometric-blocking.md、image-prompt-delivery.md、scene-prop-vfx-assets.md、visual-style-and-character-assets.md；V/references/style-library/{catalog.json,style-card.schema.json,fit-rules.json,fit-and-selection.md,translation.md,cards/01.json…76.json排除67/70}；V/scripts/style_library.py；scripts/n2d_project.py、scripts/n2d_compile.py；tests/test_n2d_style.py、test_n2d_assets.py|74卡完整迁移、九模板装配、可用剧本入口、计划素材正常|
 |I03 P11|B/SKILL.md；references/director-decision-and-beats.md、blocking-and-spatial-design.md、acting-and-action-design.md、cinematic-shot-design.md、action-and-combat-design.md、spell-and-vfx-design.md、storyboard-and-state-templates.md；共享project/compile扩展；tests/test_n2d_storyboard.py|N2D-P11-M01 至 N2D-P11-M09完整迁移、节拍/镜头/相位/状态/预演、白模唯一模板|
 |I04 P12|P/SKILL.md；references/model-adapters.md、generation-segment-planning.md、reference-asset-mapping.md、storyboard-previsualization.md、video-prompt-template.md、segment-continuity-and-editing.md、audio-and-dialogue-sync.md、prompt-quality-review.md、seedance-25-text-video-prompts.md；共享project/compile扩展；tests/test_n2d_video.py|N2D-P12-M01 至 N2D-P12-M08及适配完整、七段式唯一、生成段/局部接线、共享质量控制|
-|I05 P13/14|A/SKILL.md、references/voice-sound-music-editing.md；F/SKILL.md、references/prompt-assembly-and-review.md；共享project/compile及scripts/n2d_checks.py；tests/test_n2d_delivery.py|声音单源、终审复用、独立执行稿及原子发布|
+|I05 跨阶段视听/声音研究与P13/14实施|先交付docs/research/I05-cross-stage-audiovisual-sound-research.md；后续实施涉及A/SKILL.md、references/voice-sound-music-editing.md；F/SKILL.md、references/prompt-assembly-and-review.md；共享project/compile及scripts/n2d_checks.py；tests/test_n2d_delivery.py|先完成四份资源在P10–P14的差距、接口及单源研究；研究验收后再分批实施P13声音与P14汇编，覆盖声音单源、终审复用、独立执行稿及原子发布|
 |I06集成|上述文件及README.md、tests/test_n2d_integration.py；必要共享注册/导航同步|端到端、全资源追踪、旧接口回归、用户验收|
 I01→I02→I03→I04→I05→I06。各批独立可审查提交，不预建空模块；注册与对应资源同批更新。每批开发测试实际运行并记录，不把研究推演当通过；实施PR按用户批准分批，不自动合并。CI仅开发路径，作品目录不触发；真实作品不作为CI必需输入，使用最小合成夹具及必要脱敏摘录。AGENTS分支纪律不变。
 ## 2 任务及专业资源迁移
 P10保留T01–05：T01调用 N2D-P10-M01、N2D-P10-M06 处理实际剧本及资产；T02调用 N2D-P10-M09、N2D-P10-M03 完成风格选型；T03调用 N2D-P10-M02、N2D-P10-M09、N2D-P10-M03，并按需调用 N2D-P10-M06、N2D-P10-M07，CHAR-4/CHAR-8互斥；T04调用 N2D-P10-M04、N2D-P10-M05、N2D-P10-M06，按需调用 N2D-P10-M08，并调用 N2D-P10-M03、N2D-P10-M09、N2D-P10-M07；T05调用 N2D-P10-M07及对应模板复核。保留 N2D-P10-M01 至 N2D-P10-M09、九固定模板及原版式，纠正SCENE5/WHITE-EMPTY/WHITE-BLOCK/N2D-P10-M07真实图门禁；静态特效按专业资源不造固定模板。作品画幅与板式画幅分开。
-P11按R03 §1–3：T01调用 N2D-P11-M01，并复用 N2D-P10-M01、N2D-P10-M09；T02调用 N2D-P11-M02、N2D-P11-M03，并复用 N2D-P10-M04、N2D-P10-M06，按需调用 N2D-P10-M08及WHITE-BLOCK；T03调用 N2D-P11-M04，按需调用 N2D-P11-M05、N2D-P11-M06；T04调用 N2D-P11-M07、N2D-P11-M08；T05调用 N2D-P11-M09。完整模块文件映射见I03顺序（N2D-P11-M07至N2D-P11-M09为同文件独立锚点）；迁移15情境、三轨、权力几何、群像、表演、九景别、动作动力链、VFX机制、七模板BEAT/SPACE/SHOT/STATE/ACTION/VFX/PANEL及完整候选库。P11研究正文及R03为逐项迁移依据，不只搬索引。N2D-P11-M06开放超常/VFX能力，不按题材路由。P11设计面板，P12编译。
+P11按R03 §1–3：T01调用 N2D-P11-M01，并复用 N2D-P10-M01、N2D-P10-M09；T02调用 N2D-P11-M02、N2D-P11-M03，并复用 N2D-P10-M04、N2D-P10-M06，按需调用 N2D-P10-M08及WHITE-BLOCK；T03调用 N2D-P11-M04，按需调用 N2D-P11-M05、N2D-P11-M06；T04调用 N2D-P11-M07、N2D-P11-M08；T05调用 N2D-P11-M09。完整模块文件映射见I03顺序（N2D-P11-M07、N2D-P11-M08、N2D-P11-M09为同文件独立锚点）；迁移15情境、三轨、权力几何、群像、表演、九景别、动作动力链、VFX机制、七模板BEAT/SPACE/SHOT/STATE/ACTION/VFX/PANEL及完整候选库。P11研究正文及R03为逐项迁移依据，不只搬索引。N2D-P11-M06开放超常/VFX能力，不按题材路由。P11设计面板，P12编译。
 P12按R04 §1–8：T01调用 N2D-P12-M01、N2D-P12-M02；T02调用 N2D-P12-M03并按需调用 N2D-P12-M04；T03调用 N2D-P12-M05、N2D-P12-M06、N2D-P12-M07；T04/T05调用 N2D-P12-M08。完整模块锚点按I04前八份参考文件顺序；模型适配器使用 N2D-P12-ADAPTER-SEEDANCE25。完整迁移职责矩阵、七段式、五类运镜组合、三级转场、六步审查、三步复验、12类诊改及专业方法。实际素材状态旧条款由计划引用规则替换；Seedance 2.5为当前作品已选模式，不是所有未来作品默认模型。通用模板只在 N2D-P12-M05，适配仅模型差异；不默认单镜、首尾帧或固定平台上限。
 P13 T01声音基准/T02配音/T03声音与音乐/T04剪辑；在现有参考按四职责设独立锚点N2D-P13-M01、N2D-P13-M02、N2D-P13-M03、N2D-P13-M04，不复制正文。P14 T01覆盖/T02连续性/T03展开/T04审查/T05交付，现有参考按五职责设N2D-P14-M01、N2D-P14-M02、N2D-P14-M03、N2D-P14-M04、N2D-P14-M05，调用P10/P11/P12/P13唯一资源，N2D-P14-M04引用 N2D-P12-M08，不另造质量规则。五阶段入口保留，24任务定义单源；旧编号语义差异建立显式兼容映射，不自动继承历史完成。
 R05：完整14卡01/06/07/09/10/12/33/39/52/64/65/66/71/72，60候选由extension-A-34/B-26逐槽迁移；来源类型不混淆，51/75/76不猜名，67/70不补，28/68与38/44作者组保留。每卡11槽及条件例外、完整有效示例；缺独有内容针对性补取，不重研全库。N2D-P10-M09共享入口；N2D-P11-M01/N2D-P11-M04/N2D-P11-M06、N2D-P12-M05按需提取。fit规则JSON仅确定性条件，Markdown专业转译；N2D-STYLE-FIT真实Markdown锚点唯一，JSON用ID字段定位，不重复HTML锚点。
@@ -74,3 +74,18 @@ I01纳入R06-A公共P0初始化、配置解析、旧模板整改、test_n2d_init
 
 ## 模型能力研究结论修订（2026-12-06，优先于旧结论）
 此前对参考仓库模型能力的疑问不得直接转化为不采纳结论。依据 P12-video-prompt-design-research.md 第7.4节及末尾官方能力复核记录，Seedance 2.5 的4–30秒、30图/10视频/10音频及多镜头能力作为当前适配设计基线；正式实施时按实际平台接口核对证据及适用范围，保留参考库专业方法，不能以旧技能或旧测试为设计上限。官方证据记录须可追溯，若入口或版本不同则明确差异，不将参考经验误作通用硬限制。500字、3600/4000字及25–30秒建议保留原研究及适用性分析，不直接废弃。计划素材占位合法，当前不要求真实媒体。此次修订影响P10资产规划、P11导演镜头与生成段交接、P12时间轴/素材接线/模型适配、P13声画预算及P14汇编验收；各阶段继承同一能力配置，不重复硬编码。不得将30秒或最大素材数当成每段必须达到的创作指标。I04落实正式能力资源和边界校验，I02/I03先继承能力基线，I05/I06验证跨阶段一致性。未进行实际生成测试。
+
+
+## I05范围修订：四份视听与声音资源跨阶段研究（用户确认）
+<!-- N2D-I05-CROSS-STAGE-AUDIOVISUAL-SOUND -->
+本节优先修订§1批次表中“I05 P13/14”的窄化表述。I05研究范围不是仅P13/P14，而是**P10–P14跨阶段视听/声音接口研究与后续分批实施**；方言词典可评估为P1/P2条件性上游参考，但不因此启动P0–P9实施或改变其暂停范围。
+
+四份研究来源及阶段映射见 [I05-cross-stage-audiovisual-sound-research.md](I05-cross-stage-audiovisual-sound-research.md)：
+- `sound-design-template.md`：P11镜头声音意图、P12生成内声音事件、P13独立后期声音设计、P14声音覆盖/冲突复核；P10仅可继承高层声景方向。
+- `post-music-sound-design.md`：主要归P13后期音乐Cue、原创音乐提示词、静默/混音/来源记录；P11/P12只传递叙事意图与生成内/后期边界，P14检查覆盖与状态。
+- `audiovisual-aesthetic-presets.md`：六维视听拆解方法与声景协同由P10风格基准研究吸收，P11/P12/P13按职责展开，P14检查跨阶段漂移；不得新建平行风格库或照搬六个预设。
+- `dialect-voice-control-dictionary.md`：作为条件性外挂参考；P1/P2未来可研究人物语言依据，P11/P12/P13按已确认人物设定调用，P14核对一致性；不得把现代方言当古代人物史实或默认口音。
+
+实施前必须逐项对照现有N2D-P10-M09、N2D-P11-M01、N2D-P11-M04及N2D-P11-M07、N2D-P11-M08、N2D-P11-M09、N2D-P12-M05、N2D-P12-M06、N2D-P12-M07、N2D-P13-M01、N2D-P13-M02、N2D-P13-M03、N2D-P13-M04、N2D-P14-M01、N2D-P14-M02、N2D-P14-M03、N2D-P14-M04、N2D-P14-M05，确认真实缺口后再决定吸收位置。P12七段式、对白/段内声画事实、P13后期声音事实、P10视觉风格和74组风格库均保持各自唯一事实源；不得复制规则或增加第二套台账。老李固定dB、声音层级数值、Seedance符号、平台限制及六种风格预设均不直接升级为本项目硬规则。未确认平台能力不硬编码；版权核对记录不等于法律保证；不声称实际听审、配音、混音或成片验证。
+
+I05交付分为：①四份资源完整来源/方法/调用关系研究；②P10–P14跨阶段差距与接口映射；③必要时对P1/P2上游条件调用的边界说明；④吸收方式（核心规则/专业模板/外挂参考）及唯一事实源；⑤实施批次与专业验收条件。研究先行，正式技能、任务注册、资源注册及机械代码待研究验收后按独立实施Issue/PR推进。本补充不表示I05实施已完成。
