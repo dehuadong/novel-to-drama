@@ -231,11 +231,26 @@ def main(argv=None):
                     warnings = [d for d in validation["diagnostics"] if d.get("severity") == "warning"]
                     validation["status"] = "ERROR" if errors else "PARTIAL" if warnings else "OK"
                     validation["cross_stage"] = {"status": integrated["status"], "coverage": integrated["coverage"]}
+                    used_refs = [data["segment"].get(key) for key in
+                                 ("entry_state_ref", "exit_state_ref", "reference_plan_ref")]
+                    used_refs.extend(item.get("ref") for item in data["segment"].get("reference_plan", [])
+                                     if isinstance(item, dict))
+                    resolved_rows = []
+                    for ref in used_refs:
+                        if not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict):
+                            continue
+                        matches = [row for row in indexed
+                                   if row["scope"].get("project") == ref["scope"].get("project")
+                                   and row["scope"].get("workline") == ref["scope"].get("workline")
+                                   and row["source_locator"].get("artifact_id") == ref.get("artifact_id")
+                                   and (ref.get("record_id") is None or row["id"] == ref.get("record_id"))]
+                        if len(matches) == 1 and matches[0] not in resolved_rows:
+                            resolved_rows.append(matches[0])
                     data["resolved_source_versions"] = [
                         {"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
                          "record_id": row["id"], "revision": row["version"]["revision"],
                          "sha256": row["version"]["sha256"]}
-                        for row in indexed
+                        for row in resolved_rows
                     ]
             elif args.compile_kind == "audio":
                 from n2d_audio import validate_audio
