@@ -91,3 +91,5 @@ P10—P14 增加已验收输入、核心交付类型、非空文件、上游版�
 P14项目索引解析（I06-02D）：`compile package --input PACKAGE_JSON --config PROJECT_CONFIG --workline WORKLINE`会读取已登记的生产阶段结构记录及配置指定剧本，校验Ref、JSON Pointer selector、版本摘要和跨工作线共享授权。未登记内容保持未索引诊断；不会自动从自由文本猜测资产或分镜关系。
 
 P14 package的每条artifact_ref须填写`covers_target_ids`，逐项映射到所属batch的目标；未映射目标不计入覆盖。明确`not_applicable`的目标独立统计，不强制创建媒体或提示词。
+
+P12跨阶段编译：`python scripts/n2d.py compile video --input SEGMENT.json --config PROJECT.json --workline LINE`会复用项目索引及既有P12来源验证器，核对P11故事板边界、P10资产引用和P12参考计划。未提供项目参数时保留原独立编译行为；该检查不等同于语义审查或实际媒体验收。
