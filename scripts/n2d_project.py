@@ -86,6 +86,18 @@ def records(config, workline):
             payload = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
             if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in ("asset", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link"):
                 raise ConfigError("INVALID_RECORD", match[1])
+            # Validate only the minimum identity/source fields established by ME05-D1.
+            # Optional creative details remain open and are not inferred here.
+            required = {
+                "voice_profile": {"character_ref": str},
+                "utterance": {"script_locator": dict, "speaker_ref": str, "original_text": str},
+                "sound_event": {"source_ref": str, "interval": dict},
+                "edit_link": {"from_span": str, "to_span": str},
+            }.get(payload["kind"], {})
+            for field, expected_type in required.items():
+                value = payload.get(field)
+                if not isinstance(value, expected_type) or (expected_type is str and not value.strip()):
+                    raise ConfigError("INVALID_RECORD", f"{match[1]}: missing or invalid {field}")
             key = (artifact["workline"], payload["id"])
             if key in seen:
                 raise ConfigError("DUPLICATE_RECORD", str(key))
