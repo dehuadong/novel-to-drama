@@ -30,6 +30,12 @@ def compile_preview(data):
     panels = data.get("ordered_panels")
     require(isinstance(panels, list) and bool(panels), "MISSING_PANELS", "ordered_panels")
     require(len(panels) <= header["rows"] * header["columns"], "PAGE_CAPACITY", "too many panels")
+    order = header.get("cell_order", list(range(1, len(panels) + 1)))
+    require(isinstance(order, list) and len(order) == len(panels)
+            and all(type(c) is int for c in order) and len(set(order)) == len(order),
+            "INVALID_CELL_ORDER", "explicit reading sequence")
+    require([p.get("cell") if isinstance(p, dict) else None for p in panels] == order,
+            "PANEL_ORDER_MISMATCH", "ordered_panels must follow cell_order")
     known = {p["id"]: p for p in board.get("panels", [])}
     seen, cells, mapping, descriptions = set(), set(), [], []
     for item in panels:
