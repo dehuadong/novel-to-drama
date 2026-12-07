@@ -19,6 +19,15 @@ PR74已合并（325589f8ece98152b0254142ed9a6b6decd7f7f5）。PR75仍开放、dr
 - E2：14完整卡详细视觉/表演示例，60候选660槽初审；E2d4共享转译边界及记录；E2e1–4九套合成样例、统一空间与道具尺寸、15次公共CLI调用检查、模板细节回归、14卡基准参数条件化。
 关键提交：90b2910候选复核，c50e0ee空间尺寸，9e8986f公共CLI，b30d91b完整卡基准，8f6f7a9模板细节。对应CI均已通过（47662391147、47662753329、47663342126、47663686032、47664035349）。尚未取得最终测试数量和PR全量差异统计，E3实际读取日志。文字样例不是实际媒体验证。
 
+## E3实际执行记录（2026-12-07）
+- E3-01风格库完整性：已核验74卡（01–76排除67/70）、814个参数槽、14 researched_full_card及60 original_candidate、媒介分布56/10/5/2/1、14张完整卡各含visual/performance两类示例及usage、具体reference_roles。P10提取10槽（不含performance），P11/P12/P14提取11槽；不把动态表演要求塞入P10静态资产。60张候选卡narrative_tasks可为空，属于可选索引元数据；每个参数槽conditions也可为空，不能误判为卡片缺陷。
+- E3-01新增回归：全库11槽及媒介分布、完整卡示例及参考职责、禁止风格卡混入M01–M09模块简称。
+- E3-02资源与模板调用：已核对SKILL任务正文、task-definitions、resource-registry、M01–M09职责及九模板。T01的M06仅连续性复核时调用；T03四格/八格互斥、群像按需；T04场景/道具/白模及M08按需；T05只复核实际适用模板，WHITE-BLOCK归P11，不在P10调用。实际路由测试覆盖上述正反条件。
+- E3发现并修复一项索引一致性缺陷：style list/search/filter/recommend此前可能从过期catalog.json返回旧数据；现 query 先校验卡库并与派生catalog比较，不一致时报catalog drift，不自动写索引。新增过期索引查询回归测试。
+- 最新验证提交 456272d3c7f286b3b6bc65ac5c6d93adf0d0a6d1；push与pull_request两次Actions均completed/success。push run 47720750373：124 tests OK、skill validation 44 checks/0 errors、style validation 74 cards/814 slots OK。pull_request run 47720755988亦success。
+- PR changed files 已核对，无 projects/ 作品目录变更。PR #75保持open/draft，不合并。
+- 下一步 E3-03：逐项核对R06-A公共P0独立初始化与旧接口兼容；再做E3-04全量差异、工程/专业边界审查，最后E3-05更新验收与交接。
+
 ## E3执行顺序
 | 批次 | 实际工作与验收 |
 |---|---|
