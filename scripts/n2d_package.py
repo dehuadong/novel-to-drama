@@ -224,6 +224,8 @@ def apply_project_index_diagnostics(validation, index_diagnostics):
     mapped = {
         "UNINDEXED_SOURCE": ("UNINDEXED_SOURCE", "warning"),
         "NO_INDEXED_RECORDS": ("NO_INDEXED_RECORDS", "warning"),
+        "SELECTOR_COVERAGE_UNVERIFIED": ("SELECTOR_COVERAGE_UNVERIFIED", "warning"),
+        "SCENE_COVERAGE_UNVERIFIED": ("SCENE_COVERAGE_UNVERIFIED", "warning"),
         "MALFORMED_RECORD": ("MALFORMED_INDEX_RECORD", "error"),
         "DUPLICATE_RECORD": ("DUPLICATE_INDEX_RECORD", "error"),
         "INVALID_RECORD": ("INVALID_INDEX_RECORD", "error"),
