@@ -108,7 +108,7 @@ class VideoPromptContractTests(unittest.TestCase):
     def test_empty_required_section_is_rejected_but_explicit_none_is_valid(self):
         data = payload()
         data["segments"][0]["prompt"] = data["segments"][0]["prompt"].replace(
-            "【核心人物】\\n计划引用CHAR-A，控制人物身份。", "【核心人物】\\n")
+            "【核心人物】\n计划引用CHAR-A，控制人物身份。", "【核心人物】\n")
         self.assertIn("EMPTY_REQUIRED_SECTION", {d["code"] for d in validate(data)["diagnostics"]})
         data = payload()
         data["segments"][0]["prompt"] = data["segments"][0]["prompt"].replace(
