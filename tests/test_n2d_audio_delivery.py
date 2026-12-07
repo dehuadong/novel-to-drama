@@ -30,7 +30,7 @@ def envelope(record_id, kind, payload, artifact_id="audio", workline="A", revisi
 def audio_input():
     scope = {"project": "demo", "workline": "A"}
     return {
-        "schema_version": 1, "scope": scope,
+        "schema_version": 1, "scope": scope, "source_diagnostics": [],
         "records": [
             envelope("VP-1", "voice_profile", {
                 "character_ref": "CHAR-A", "timbre": "清晰、温和", "range": "中音",
@@ -62,7 +62,7 @@ def package_input():
     source = envelope("AS-1", "asset", {"aliases": ["人物"]}, artifact_id="asset", digest="b" * 64)
     ref = {"scope": scope, "artifact_id": "asset", "revision": "1", "sha256": "b" * 64, "record_id": "AS-1"}
     return {
-        "schema_version": 1, "scope": scope, "compiler_version": "i06-02-test",
+        "schema_version": 1, "scope": scope, "compiler_version": "i06-02-test", "source_diagnostics": [],
         "baseline_refs": [ref], "artifact_refs": [ref], "review_refs": [],
         "source_records": [source],
         "expected_targets": ["segment-01", "segment-02"],
