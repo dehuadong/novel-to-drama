@@ -48,7 +48,7 @@ def payload():
             "id": "SEG001", "shot_refs": ["SH001", "SH002"], "phase_refs": ["PH001", "PH002"],
             "initial_state_ref": "STATE-IN", "exit_state_ref": "STATE-OUT", "edit_margin_ms": 0,
             "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 6000, "status": "planned"},
-            "timeline": [
+            "ordered_spans": [
                 {"domain": "segment", "start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH001"]},
                 {"domain": "segment", "start_ms": 3000, "end_ms": 6000, "shot_refs": ["SH002"], "phase_refs": ["PH002"]}
             ],
@@ -80,11 +80,11 @@ class VideoPromptContractTests(unittest.TestCase):
         second = data["segments"][0].copy()
         first.update({"id": "SEG-A", "shot_refs": ["SH001"], "phase_refs": ["PH001"],
                       "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 3000, "status": "planned"},
-                      "timeline": [{"domain": "segment", "start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH001"]}],
+                      "ordered_spans": [{"domain": "segment", "start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH001"]}],
                       "audio_events": [{"domain": "segment", "start_ms": 0, "end_ms": 3000, "kind": "ambience"}]})
         second.update({"id": "SEG-B", "shot_refs": ["SH001"], "phase_refs": ["PH002"],
                        "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 3000, "status": "planned"},
-                       "timeline": [{"domain": "segment", "start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH002"]}],
+                       "ordered_spans": [{"domain": "segment", "start_ms": 0, "end_ms": 3000, "shot_refs": ["SH001"], "phase_refs": ["PH002"]}],
                        "audio_events": [{"domain": "segment", "start_ms": 0, "end_ms": 3000, "kind": "ambience"}]})
         data["segments"] = [first, second]
         result = validate(data)
@@ -134,7 +134,7 @@ class VideoPromptContractTests(unittest.TestCase):
 
     def test_visual_timeline_must_begin_at_local_zero(self):
         data = payload()
-        data["segments"][0]["timeline"][0]["start_ms"] = 500
+        data["segments"][0]["ordered_spans"][0]["start_ms"] = 500
         self.assertIn("TIMELINE_MUST_START_AT_ZERO", {d["code"] for d in validate(data)["diagnostics"]})
 
     def test_dialogue_occurrence_and_parenthetical_must_not_modify_quoted_words(self):
@@ -149,7 +149,7 @@ class VideoPromptContractTests(unittest.TestCase):
 
     def test_visual_timeline_must_be_ordered_but_audio_can_overlap(self):
         data = payload()
-        data["segments"][0]["timeline"][1]["start_ms"] = 2000
+        data["segments"][0]["ordered_spans"][1]["start_ms"] = 2000
         codes = {d["code"] for d in validate(data)["diagnostics"]}
         self.assertIn("TIMELINE_OVERLAP_OR_REORDER", codes)
         data = payload()
@@ -176,7 +176,7 @@ class VideoPromptContractTests(unittest.TestCase):
         data = payload()
         data["model_contract"]["platform"] = "BytePlus ModelArk"
         data["segments"][0]["local_interval"]["end_ms"] = 31000
-        data["segments"][0]["timeline"][1]["end_ms"] = 31000
+        data["segments"][0]["ordered_spans"][1]["end_ms"] = 31000
         data["segments"][0]["reference_plan"] = [
             {"logical_id": f"IMG-{i}", "kind": "image", "status": "planned"} for i in range(31)]
         codes = {d["code"] for d in validate(data)["diagnostics"]}
@@ -203,7 +203,7 @@ class VideoPromptContractTests(unittest.TestCase):
         data = payload()
         data["model_contract"]["platform"] = "unknown-platform"
         data["segments"][0]["local_end_ms"] = 31000
-        data["segments"][0]["timeline"][1]["end_ms"] = 31000
+        data["segments"][0]["ordered_spans"][1]["end_ms"] = 31000
         self.assertNotIn("BYTEPLUS_DURATION_OUT_OF_RANGE", {d["code"] for d in validate(data)["diagnostics"]})
 
     def test_p10_p11_script_versions_and_model_evidence_are_required(self):
