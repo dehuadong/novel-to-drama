@@ -28,11 +28,26 @@
 | P9 | ai-screenplay-development | N2D-ENTRY-P9 | N2D-P9-T01—N2D-P9-T08 |
 | P10 | visual-asset-prompt-design | N2D-ENTRY-P10 | N2D-P10-T01—N2D-P10-T05 |
 | P11 | storyboard-development | N2D-ENTRY-P11 | N2D-P11-T01—N2D-P11-T05 |
-| P12 | shot-prompt-design | N2D-ENTRY-P12 | N2D-P12-T01—N2D-P12-T04 |
+| P12 | shot-prompt-design | N2D-ENTRY-P12 | N2D-P12-T01—N2D-P12-T05 |
 | P13 | audio-editing-design | N2D-ENTRY-P13 | N2D-P13-T01—N2D-P13-T04 |
-| P14 | ai-production-prompt-development | N2D-ENTRY-P14 | N2D-P14-T01—N2D-P14-T04 |
+| P14 | ai-production-prompt-development | N2D-ENTRY-P14 | N2D-P14-T01—N2D-P14-T05 |
 
 调用规则：总控先依据阶段映射选择技能，再要求该技能从对应入口锚点执行。一次调用只执行指定阶段；同一技能承载多个阶段时，不得自动连做后续阶段。专项入口锚点必须位于该阶段全部必需操作之前；阶段所需的资料盘点、输入检查等前置步骤不得放在入口锚点之前，否则从入口定位执行会漏项。任务锚点必须标记实际执行内容所在的小节，不得只在独立清单中罗列一遍。
+
+## P10–P14专业事实源与跨阶段接口
+
+任务定义与资源注册是正式调用入口；本节只明确专业职责归属和引用方向，不复制专业正文，也不建立第二份事实台账。
+
+| 阶段/锚点 | 唯一职责与事实源 | 下游可引用内容 | 不得重复维护 |
+|---|---|---|---|
+| P10：N2D-P10-M07 | `visual-asset-prompt-design/references/image-prompt-delivery.md`：资产身份、版本、逻辑素材槽、图格/表示、素材计划与实际挂载状态 | P11/P12/P14按资产ID、版本、表示和引用职责消费 | 不在P11/P12/P14另建资产库或重复素材状态表 |
+| P11：N2D-P11-M07 | `storyboard-development/references/storyboard-and-state-templates.md`：场景/世界状态、状态事件、镜头投影及镜/相位映射 | P12生成段引用镜头/相位及入口/出口状态；P14核对连续性 | P12/P14不另建世界状态事实源 |
+| P12：N2D-P12-M02、N2D-P12-M03、N2D-P12-M05、N2D-P12-M06、N2D-P12-M07 | 生成段规划、参考素材接线、唯一七段式视频正文、跨段剪辑状态及段内声画同步 | P13消费已验收视频段与必要声音接口；P14消费完整段提示词及映射 | 不在模型适配文件复制模板；P13不重写P12原对白/生成内声画事实 |
+| P12：N2D-P12-M08 | `shot-prompt-design/references/prompt-quality-review.md`：唯一质量分级、审查、诊改与复验规则 | P14终审复用同一规则 | P14不得复制第二套Q0/Q1/Q2控制器 |
+| P13：N2D-P13-M01—N2D-P13-M04 | `audio-editing-design/references/voice-sound-music-editing.md`：声音基准、逐句后期配音、环境/动作声与音乐、跨段剪辑/声桥 | P14核对声音与剪辑交付 | 不重复维护剧本原对白、P12段内声音事实或P11镜头状态 |
+| P14：N2D-P14-M01—N2D-P14-M05 | `ai-production-prompt-development/references/prompt-assembly-and-review.md`：覆盖视图、连续性审查、引用展开、全量终审、源稿/执行稿交付 | 最终用户验收及发布准备 | 不复制P10资产模板、P11状态账、P12视频模板/质量门、P13声音提示词 |
+
+任务依赖表示执行前置，不等同于事实引用、连续性关系或素材使用关系。只有实际构建顺序才进入 `task-definitions.json` 的 `dependencies`；普通引用不添加依赖边。各阶段正式任务和模块必须使用完整 `N2D-Pxx-Tnn`、`N2D-Pxx-Mnn` 标识，不得用裸模块/任务编号跨阶段引用。
 
 ## 锚点标记格式
 

@@ -691,6 +691,222 @@
       "dependencies": [
         "N2D-P11-T04"
       ]
+    },
+    {
+      "id": "N2D-P12-T01",
+      "phase": "P12",
+      "entry": "N2D-ENTRY-P12",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p12-t01",
+        "n2d-p12-m01",
+        "n2d-p12-m02"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P11-T05"
+      ]
+    },
+    {
+      "id": "N2D-P12-T02",
+      "phase": "P12",
+      "entry": "N2D-ENTRY-P12",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p12-t02",
+        "n2d-p12-m03"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p12-m04",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [
+        "N2D-P12-T01"
+      ],
+      "optional_context_choices": {
+        "storyboard_previsualization": [
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "id": "N2D-P12-T03",
+      "phase": "P12",
+      "entry": "N2D-ENTRY-P12",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p12-t03",
+        "n2d-p12-m05",
+        "n2d-p12-m06",
+        "n2d-p12-m07"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P12-T02"
+      ]
+    },
+    {
+      "id": "N2D-P12-T04",
+      "phase": "P12",
+      "entry": "N2D-ENTRY-P12",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p12-t04",
+        "n2d-p12-m08"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P12-T03"
+      ]
+    },
+    {
+      "id": "N2D-P12-T05",
+      "phase": "P12",
+      "entry": "N2D-ENTRY-P12",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p12-t05",
+        "n2d-p12-m08"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P12-T04"
+      ]
+    },
+    {
+      "id": "N2D-P13-T01",
+      "phase": "P13",
+      "entry": "N2D-ENTRY-P13",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p13-t01",
+        "n2d-p13-m01"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P12-T05"
+      ]
+    },
+    {
+      "id": "N2D-P13-T02",
+      "phase": "P13",
+      "entry": "N2D-ENTRY-P13",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p13-t02",
+        "n2d-p13-m02"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P13-T01"
+      ]
+    },
+    {
+      "id": "N2D-P13-T03",
+      "phase": "P13",
+      "entry": "N2D-ENTRY-P13",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p13-t03",
+        "n2d-p13-m03"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P13-T02"
+      ]
+    },
+    {
+      "id": "N2D-P13-T04",
+      "phase": "P13",
+      "entry": "N2D-ENTRY-P13",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p13-t04",
+        "n2d-p13-m04"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P13-T03"
+      ]
+    },
+    {
+      "id": "N2D-P14-T01",
+      "phase": "P14",
+      "entry": "N2D-ENTRY-P14",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p14-t01",
+        "n2d-p14-m01"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P13-T04"
+      ]
+    },
+    {
+      "id": "N2D-P14-T02",
+      "phase": "P14",
+      "entry": "N2D-ENTRY-P14",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p14-t02",
+        "n2d-p14-m02"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P14-T01"
+      ]
+    },
+    {
+      "id": "N2D-P14-T03",
+      "phase": "P14",
+      "entry": "N2D-ENTRY-P14",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p14-t03",
+        "n2d-p14-m03"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P14-T02"
+      ]
+    },
+    {
+      "id": "N2D-P14-T04",
+      "phase": "P14",
+      "entry": "N2D-ENTRY-P14",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p14-t04",
+        "n2d-p14-m04",
+        "n2d-p12-m08"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P14-T03"
+      ]
+    },
+    {
+      "id": "N2D-P14-T05",
+      "phase": "P14",
+      "entry": "N2D-ENTRY-P14",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p14-t05",
+        "n2d-p14-m05"
+      ],
+      "conditional_resources": [],
+      "dependencies": [
+        "N2D-P14-T04"
+      ]
     }
   ]
 }
