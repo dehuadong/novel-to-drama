@@ -226,7 +226,7 @@ def main(argv=None):
                 from n2d_package import validate_package
                 validation = validate_package(data)
                 if validation["status"] == "ERROR":
-                    raise ConfigError("PACKAGE_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
+                    raise ConfigError("PACKAGE_STRUCTURE_INVALID", ", ".join(d["code"] + "@" + d.get("location", "") for d in validation["diagnostics"] if d["severity"] == "error"))
             if args.compile_kind == "package":
                 from n2d_package import compile_package
                 result = compile_package(data)
