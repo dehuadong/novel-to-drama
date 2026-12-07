@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from n2d_video import SECTIONS, compile_video, validate_segment, validate_video
 from n2d_compile import compile_prompt
+from n2d_core import ConfigError
 from n2d_project import query
 
 
@@ -263,8 +264,9 @@ class VideoCompilationTests(unittest.TestCase):
         self.assertNotIn("窗外人群", result["prompt"])
         self.assertEqual(result["section_order"], list(SECTIONS))
         data["sections"]["场景资产"]["ordered_nodes"][1]["condition_status"] = "unknown"
-        with self.assertRaisesRegex(ConfigError, "UNDECIDED_SECTION_CONDITION"):
+        with self.assertRaises(ConfigError) as error:
             compile_video(data)
+        self.assertEqual(error.exception.code, "UNDECIDED_SECTION_CONDITION")
 
     def test_missing_section_is_rejected(self):
         data = payload()
