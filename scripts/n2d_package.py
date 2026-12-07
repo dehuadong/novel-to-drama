@@ -87,10 +87,17 @@ def validate_package(data):
                 diagnostics.append(_diagnostic("CROSS_WORKLINE_REFERENCE", rloc, str(ref_workline)))
             identity = (ref["scope"].get("project"), ref_workline, ref["artifact_id"],
                         ref.get("record_id"), ref.get("selector"))
+            resolved_key = (ref["scope"].get("project"), ref_workline, ref["artifact_id"], ref["revision"], ref.get("record_id"))
+            if resolved_key not in catalog_keys:
+                diagnostics.append(_diagnostic("UNRESOLVED_REFERENCE", rloc, "No exact source record matches scope, artifact, revision and record_id"))
             if identity in refs_seen:
                 diagnostics.append(_diagnostic("DUPLICATE_ARTIFACT_REFERENCE", rloc))
             refs_seen.add(identity)
-            expected_version = data.get("baseline_refs", {}).get(item.get("baseline_key", ""))
+            baselines = data.get("baseline_refs", {})
+            if not isinstance(baselines, dict):
+                diagnostics.append(_diagnostic("INVALID_BASELINE_REFS", "baseline_refs"))
+                baselines = {}
+            expected_version = baselines.get(item.get("baseline_key", ""))
             if expected_version and expected_version != ref["revision"]:
                 diagnostics.append(_diagnostic("STALE_REFERENCE", rloc,
                                                f"expected {expected_version}; found {ref['revision']}"))
