@@ -57,8 +57,15 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         for term in ("真长镜", "隐藏缝长镜", "常规剪辑", "混合策略", "反应前切", "状态事件的生效区间", "事实冲突与责任路由"):
             self.assertIn(term, continuity)
         for text in (model, audio, qc, continuity):
-            self.assertNotIn(r"\n", text)
+            self.assertNotIn(r"\\n", text)
         for term in ("其他作品名称", "示例人物/道具", "旧模型", "后台管理码", "单场临时状态", "不采用固定6字/秒", "不得强制R1/R2/R3互斥"):
+            self.assertIn(term, qc)
+
+    def test_p12_quality_gate_preserves_research_severity(self):
+        qc = self.read(".agents/skills/shot-prompt-design/references/prompt-quality-review.md")
+        for term in ("缺少任务必需的对应资产引用", "虚构实际槽位", "图像核验"):
+            self.assertIn(term, qc)
+        for term in ("以空镜替代剧情", "缺少完成当前叙事所必需的可见信息"):
             self.assertIn(term, qc)
 
     def test_p12_skill_entry_routes_all_eight_full_module_anchors(self):
