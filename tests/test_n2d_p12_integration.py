@@ -177,7 +177,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data = json.loads(json.dumps(self.segment))
         data["segment"]["reference_plan"][0]["ref"]["scope"]["workline"] = "line-b"
         result = validate_segment_sources(data, self.rows)
-        self.assertIn("PROJECT_REFERENCE_SCOPE_MISMATCH", {x["code"] for x in result["diagnostics"]})
+        self.assertIn("REFERENCE_WORKLINE_MISMATCH", {x["code"] for x in result["diagnostics"]})
 
     def test_asset_reference_without_record_id_is_rejected_when_ambiguous(self):
         data = json.loads(json.dumps(self.segment))
