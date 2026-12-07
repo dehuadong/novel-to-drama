@@ -159,13 +159,13 @@ class AudioProjectIntegrationTests(unittest.TestCase):
             for row in p13_rows:
                 audio_lines.extend([f"<!-- N2D-RECORD: {row['id']} -->", "", "```json",
                                     json.dumps(row["payload"], ensure_ascii=False), "```", ""])
-            (root / "audio.md").write_text("\\n".join(audio_lines), encoding="utf-8")
+            (root / "audio.md").write_text("\n".join(audio_lines), encoding="utf-8")
             segment = {"id": "SEG-1", "kind": "generation_segment",
                        "sound_refs": [{"scope": {"project": "demo", "workline": "line-a"},
                                        "artifact_id": "p13-audio", "revision": "r3"}]}
             (root / "segments.md").write_text(
-                "<!-- N2D-RECORD: SEG-1 -->\\n\\n```json\\n"
-                + json.dumps(segment, ensure_ascii=False) + "\\n```\\n",
+                "<!-- N2D-RECORD: SEG-1 -->\n\n```json\n"
+                + json.dumps(segment, ensure_ascii=False) + "\n```\n",
                 encoding="utf-8")
             (root / "state.json").write_text(json.dumps({
                 "schema_version": 1, "project_id": "demo", "part": "production",
