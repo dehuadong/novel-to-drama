@@ -51,13 +51,14 @@ class C02NodeTests(unittest.TestCase):
         import subprocess
         import sys
         from pathlib import Path
-        from n2d_video import SECTIONS
-        sections = {name: "明确正文。" for name in SECTIONS}
+        from test_n2d_p12_integration import segment_payload
+        payload = segment_payload()
+        sections = payload["sections"]
         node = {"kind": "text", "text": "甲说话。"}
         sections["核心人物"] = {"ordered_nodes": [node, node]}
         run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/n2d.py"),
                               "compile", "video", "--input", "-"],
-                             input=json.dumps({"schema_version": 1, "sections": sections}, ensure_ascii=False),
+                             input=json.dumps(payload, ensure_ascii=False),
                              capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
         envelope = json.loads(run.stdout)
