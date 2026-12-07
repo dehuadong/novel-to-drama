@@ -51,6 +51,24 @@ class StoryboardResourceTests(unittest.TestCase):
             result = resource("n2d-p11-tpl-" + key)
             self.assertIn("N2D-P11-TPL-" + key.upper(), result["content"])
 
+    def test_p11_reuses_p10_white_block_without_copying_template(self):
+        spatial = resource("n2d-p11-m02")["content"]
+        self.assertIn("N2D-P10-TPL-WHITE-BLOCK", spatial)
+        self.assertNotIn("空场景白模：", spatial)
+        self.assertNotIn("人物站位白模：", spatial)
+
+    def test_formal_p11_skill_has_no_project_or_external_library_names(self):
+        forbidden = ("dehuadong/manju-laoli-skill", "sd-asset-engine", "short-drama-director",
+                     "狐女永儿", "贝州风云", "新平妖传")
+        paths = [
+            ROOT / ".agents/skills/storyboard-development/SKILL.md",
+            *sorted((ROOT / ".agents/skills/storyboard-development/references").glob("*.md")),
+        ]
+        for path in paths:
+            text = path.read_text(encoding="utf-8")
+            for name in forbidden:
+                self.assertNotIn(name, text, f"{path.relative_to(ROOT)} contains {name}")
+
 
 class StoryboardStructureTests(unittest.TestCase):
     def build_payload(self):
