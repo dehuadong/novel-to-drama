@@ -73,7 +73,10 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 ],
                 phases=[{"id": "PH1", "action_ref": "ACT1", "shot_refs": ["SHOT1"],
                          "interval": {"start_ms": 0, "end_ms": 1200}}],
-                instances=[], state_events=[], panels=[]
+                instances=[], state_events=[], panels=[
+                    {"id": "PANEL1", "selection_kind": "production", "source_refs": [{"kind": "shot", "id": "SHOT1"}]},
+                    {"id": "PANEL2", "selection_kind": "production", "source_refs": [{"kind": "shot", "id": "SHOT2"}]}
+                ]
             )
             reference_plan = indexed_row("RP1", "reference_plan", uses=[])
             p13 = [
@@ -105,6 +108,35 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                           "open_questions": [], "artifacts": artifacts})
             state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
 
+            protected = {p: p.read_bytes() for p in [config, state_path, root / "script.md",
+                         *[root / a["path"] for a in artifacts]]}
+            def compile_request(kind, data):
+                request = root / (kind + "-request.json")
+                request.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+                run = self.run_cli("compile", kind, "--input", request,
+                                   "--config", config, "--workline", "line-a")
+                self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+                return json.loads(run.stdout)["result"]["prompt"]
+
+            sys.path.insert(0, str(ROOT / "scripts"))
+            from n2d_templates import compile_template
+            slots = compile_template("PROP-1")["slots"]
+            values = {slot["name"]: "素瓷杯，真实瓷质" for slot in slots if slot["required"]}
+            image_prompt = compile_request("image", {
+                "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
+                "template_id": "PROP-1", "values": values})
+            preview_prompt = compile_request("preview", {
+                "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
+                "storyboard_ref": {"scope": {"project": "demo", "workline": "line-a"},
+                                   "artifact_id": "p11-board", "revision": "r2", "record_id": "SB1"},
+                "source_versions": {"storyboard": "r2"},
+                "page_header": {"rows": 1, "columns": 2, "reading_order": "从左到右",
+                                "page_aspect": "2:1", "panel_aspect": "1:1"},
+                "shared_constraints": "真人写实，茶室木桌，甲与素瓷杯。",
+                "ordered_panels": [{"panel_id": "PANEL1", "cell": 1, "text": "中景，甲将杯放在木桌上。"},
+                                   {"panel_id": "PANEL2", "cell": 2, "text": "同轴近景，甲抬眼说话。"}],
+                "continuity_constraints": "保持人物身份与瓷杯落点。",
+                "negative_constraints": "不增加人物。"})
             # P12 consumes the registered P10/P11 records and preserves seven-section prompt order.
             p12 = {
                 "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
@@ -199,16 +231,16 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 ("script", "scene-target", script_ref, "剧本：第一场甲在茶室放下瓷杯，说请坐。"),
                 ("asset", "asset-target", {"scope": {"project": "demo", "workline": "line-a"},
                  "artifact_id": "p10-assets", "revision": "r1", "record_id": "A1",
-                 "selector": "/id", "sha256": digest(root / "assets.md")}, "P10资产：瓷杯。"),
+                 "selector": "/id", "sha256": digest(root / "assets.md")}, image_prompt),
                 ("storyboard", "shot-target", {"scope": {"project": "demo", "workline": "line-a"},
                  "artifact_id": "p11-board", "revision": "r2", "record_id": "SB1",
-                 "selector": "/shots/0/id", "sha256": digest(root / "storyboard.md")}, "P11分镜：SHOT1、SHOT2。"),
+                 "selector": "/panels", "sha256": digest(root / "storyboard.md")}, preview_prompt),
                 ("segment", "segment-target", {"scope": {"project": "demo", "workline": "line-a"},
                  "artifact_id": "p12-segments", "revision": "r4", "record_id": "SEG1",
                  "selector": "/id", "sha256": digest(root / "segments.md")}, "P12生成段：\n" + video_prompt),
                 ("voice", "voice-target", {"scope": {"project": "demo", "workline": "line-a"},
                  "artifact_id": "p13-audio", "revision": "r5", "record_id": "VOICE1",
-                 "selector": "/character_ref", "sha256": digest(root / "audio.md")}, "P13角色声音基准。"),
+                 "selector": "/character_ref", "sha256": digest(root / "audio.md")}, audio_envelope["result"]["prompt"]),
                 ("dialogue", "dialogue-target", {"scope": {"project": "demo", "workline": "line-a"},
                  "artifact_id": "p13-audio", "revision": "r5", "record_id": "UTT1",
                  "selector": "/original_text", "sha256": digest(root / "audio.md")}, "P13逐句配音：请坐。"),
@@ -246,6 +278,10 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             self.assertIn("第一场甲在茶室", package_envelope["result"]["prompt"])
             self.assertIn(video_prompt, package_envelope["result"]["prompt"])
             self.assertIn("P13声音事件", package_envelope["result"]["prompt"])
+            for prompt in (image_prompt, preview_prompt, audio_envelope["result"]["prompt"]):
+                self.assertIn(prompt, package_envelope["result"]["prompt"])
+            for path, original in protected.items():
+                self.assertEqual(path.read_bytes(), original, str(path))
             self.assertEqual(package_envelope["result"]["semantic_status"], "NEEDS_REVIEW")
             self.assertEqual(package_envelope["result"]["acceptance_status"], "NOT_ACCEPTED")
 
