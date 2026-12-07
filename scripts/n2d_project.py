@@ -97,7 +97,10 @@ def records(config, workline):
                                    "line": source.count("\n", 0, match.start()) + 1},
                 "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
     relation_roles = {"uses", "derived_from", "represents", "covers", "continues"}
+    dependency_edges = {}
     for row in result:
+        owner = (row["scope"]["workline"], row["id"])
+        dependency_edges.setdefault(owner, set())
         relations = row["payload"].get("relations", [])
         if not isinstance(relations, list):
             raise ConfigError("INVALID_RELATIONS", row["id"])
@@ -111,11 +114,25 @@ def records(config, workline):
             if error:
                 diagnostics.append({"code": error, "id": row["id"], "ref": ref})
                 continue
-            if any(any(ref[k] != target["version"][k] for k in ("revision", "sha256") if k in ref)
-                   for target in targets):
-                diagnostics.append({"code": "STALE_REFERENCE", "id": row["id"], "ref": ref})
+            for target in targets:
+                if ref.get("revision") != target["version"]["revision"] or ("sha256" in ref and ref["sha256"] != target["version"]["sha256"]):
+                    diagnostics.append({"code": "STALE_REFERENCE", "id": row["id"], "ref": ref})
+                dependency_edges[owner].add((target["scope"]["workline"], target["id"]))
             if "selector" in ref:
                 diagnostics.append({"code": "SELECTOR_COVERAGE_UNVERIFIED", "id": row["id"], "ref": ref})
+    active, complete = set(), set()
+    def visit(node):
+        if node in active:
+            return True
+        if node in complete:
+            return False
+        active.add(node)
+        cyclic = any(visit(target) for target in dependency_edges.get(node, set()))
+        active.remove(node)
+        complete.add(node)
+        return cyclic
+    if any(visit(node) for node in dependency_edges if node not in complete):
+        diagnostics.append({"code": "DEPENDENCY_CYCLE", "detail": "Build/reference dependency graph contains a cycle"})
     if not result:
         diagnostics.append({"code": "NO_INDEXED_RECORDS"})
     return data, root, result, diagnostics
