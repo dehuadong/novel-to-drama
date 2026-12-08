@@ -209,6 +209,9 @@
 | AUD-D6-001 | D6 | 总控、workflow-anchors及phase-validation-spec分别维护阶段映射、阶段流程摘要和阶段审查说明，存在职责重叠，需要进一步逐条区分摘要与重复事实源 | confirmed | S2 |
 | AUD-D6-002 | D6 | P9 screenplay-writing与p9-editorial-pipeline同时描述编辑、连续性和验收内容；需完成逐段事实源归属核对 | confirmed | S2 |
 | AUD-D4-002 | D4 | P9-T01—T08详细锚点存在，但主技能任务链到详细执行章节的定位闭环仍需逐项核验；不能把已有锚点误报为不存在 | probable | S2 |
+| AUD-D4-003 | D4 | P12-T01要求执行模型适配；任务定义只装配P12-T01、M01、M02，没有装配已登记的Seedance 2.5专用适配器资源；M01仅在正文中指向该适配器，需确认机械调用契约是否要求显式装配 | probable | S2 |
+| AUD-D4-004 | D4 | P11-T02所装配的M02明确要求状态事件记录引用P11-M07，但T02任务资源未装配M07；P11-T03所装配的M04又引用M01的镜头取舍职责，但T03资源未装配M01。需判断这些引用是仅供回查还是任务必读，不能直接认定为缺陷 | needs_research | S2 |
+| AUD-D4-005 | D4/D7 | `n2d_resources.task()` 返回依赖任务ID顺序，但只装配当前任务的required/conditional resources，不自动合并依赖任务的资源。需确认执行协议是否要求调用者显式执行/读取依赖任务，及局部任务路由是否能安全处理该约定 | confirmed | S1 |
 | AUD-D1-001 | D1 | 尚未对全部技能description与真实能力、总控路由进行系统性逐项比对 | needs_research | S1 |
 | AUD-D3-001 | D3 | 尚未建立P0—P14全阶段自然语言任务对象路由矩阵 | needs_research | S1 |
 | AUD-D5-002 | D5 | 尚未完成P11—P14专业规则、模板、任务定义及机械层之间的全量语义冲突对照 | needs_research | S1 |
@@ -222,6 +225,15 @@
 - 跨阶段路由覆盖：`tests/fixtures/cross_stage_skill_routing_cases.json`；`tests/test_cross_stage_skill_routing.py`。
 - 总控与阶段协议：`.agents/skills/ancient-text-to-drama/SKILL.md`、`references/workflow-anchors.md`、`references/phase-validation-spec.md`。
 - P9流程与专业方法：`.agents/skills/ai-screenplay-development/references/p9-editorial-pipeline.md`、`references/screenplay-writing.md`。
+
+
+### 7.2 后续抽样审查进展
+
+- 十个技能的frontmatter description已完成首轮逐项读取。当前抽样未发现明显的阶段范围错配：总控与P1—P14专项技能的描述总体能区分职责、任务对象及不负责事项。此结果仅为description首轮抽样，不等于D1全量通过；还需核对描述是否覆盖横向修订、混合任务和新会话续接等路由场景。
+- P11主技能已建立T01—T05入口，并将M01—M09、P10专业模块和模板分配到不同任务。初步发现部分模块之间存在跨模块引用，是否需要在当前任务资源装配时一并加载仍需按具体任务验证。
+- P12主技能已建立T01—T05任务链，P12-M01—M08及Seedance 2.5适配器均已登记。当前问题不是适配器不存在，而是P12-T01任务定义未把该适配器列入本任务装配资源。
+- 风格库目录当前有74个卡片JSON，catalog.json登记74项。结构校验脚本会检查卡片Schema、ID/文件名/锚点、媒介分支及catalog派生一致性；本轮尚未在仓库运行环境执行该脚本，因此不记录为校验通过。后续还需审查卡片语义、适用条件、示例是否被误当成硬规则，以及P10/P11/P12转译边界。
+- P1—P9采用专项技能Markdown锚点与流程，不在当前task-definitions.json中注册任务；P0及P10—P14采用结构化任务/资源装配。这是当前可观察到的架构分层，不能仅因两部分形式不同就判定为缺陷；需检查其路由、续接和验收是否达到等价的可追踪性。
 
 ## 8. 本轮明确不做的事
 
