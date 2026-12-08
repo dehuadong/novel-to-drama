@@ -1,6 +1,6 @@
 ---
 name: ai-production-prompt-development
-description: P10—P13阶段路由、提示词组装、可复制执行稿生成与全量质量审查。
+description: P14全量提示词覆盖审查、跨阶段连续性检查、提示词展开及最终交付验收。
 ---
 
 # AI影视制作提示词总控与验收
