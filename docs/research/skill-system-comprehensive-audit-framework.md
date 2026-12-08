@@ -225,6 +225,8 @@
 | AUD-D7-006 | D7 | 技能description测试仅检查十个description存在且非空；跨阶段测试虽检查部分description包含修订能力，但未检查自然语言任务识别的语义充分性、歧义及错误路由 | confirmed | S2 |
 | AUD-D7-007 | D7 | `tests/test_witness_fidelity.py` 持续测试WUGUO专用的40回逐章转录一致性工具；该工具未被当前P1技能或脚本README引用，自动测试通过不能证明它仍是通用技能体系的有效工具契约 | confirmed | S2 |
 | AUD-D7-008 | D7 | 当前阶段路由测试只验证P0—P14专项入口存在，没有逐项验证workflow-anchors中声明的全部任务锚点都能在对应技能中唯一定位，因此未发现P6-T01—T04缺少实际锚点 | confirmed | S2 |
+| AUD-D7-009 | D7 | `test_cross_stage_skill_routing.py` 只验证fixture列出的技能入口、任务标记及模块锚点存在，不验证这些模块能否通过task-definitions/resource-registry实际装配；因此fixture列出P10-M10仍可通过，尽管机械层无法按资源ID加载M10 | confirmed | S1 |
+| AUD-D4-008 | D4/D5 | RT-13“完整重做P11”路由fixture无条件列出M05动作设计和M06术法/VFX模块，但task-definitions将二者设为按action_complexity/spell_vfx条件加载；需确认完整重做是否应按剧本实际内容条件装配，而非无条件读取全部可选模块 | needs_research | S2 |
 
 ### 7.1 已取得的关键证据位置
 
@@ -258,6 +260,11 @@
 
 - P6在`workflow-anchors.md`中被正式定义为包含T01—T04四项任务，并且同一文件明确规定“任务锚点必须标记实际执行内容所在的小节，不得只在独立清单中罗列”。但当前总控SKILL.md只在P6入口后列出四个普通项目符号，没有对应HTML任务锚点或可单独定位的执行小节。这是已确认的锚点契约不一致。
 - 当前纵向路由测试逐阶段验证入口锚点存在，但没有校验阶段任务范围内每个正式任务ID是否对应唯一实际任务锚点，故P6缺口未被CI捕获。
+
+
+- `test_cross_stage_skill_routing.py` 的“route resolves”测试只确认fixture中写出的ID能在技能正文/参考文件找到锚点，不会调用 `n2d_resources.task()`，也不检查资源注册和实际装配。因而P10-M10虽然存在于参考文件、能通过锚点检查，却不能被当前机械资源ID解析；测试仍会通过。
+- 横向路由fixture应与任务资源装配形成双向契约：路由选择的任务必须能装配其必需模块；条件模块必须有明确上下文；装配结果不得缺少任务执行必读模块，也不得把可选模块无条件强制化。
+- RT-13全量P11重做场景将M05/M06列为必读模块，但机械任务定义把它们设为动作复杂度/术法VFX条件资源。需按场景实际内容决定是否加载，不能只为“全量”二字取消条件。
 
 ### 7.3 P1—P9与风格库的初步核对
 
