@@ -2,8 +2,9 @@
 
 <!-- N2D-SKILL-REF: P10 | topic: image-prompt-delivery -->
 
-## 1. 资产提取与匹配
 <!-- N2D-P10-M01 -->
+
+## 1. 资产提取与匹配
 
 ### 1.1 输入与查询
 
