@@ -126,7 +126,7 @@ P10不生成图片。交付的每条提示词必须可以独立复制给GPT Imag
 
 ## 6. 模板调用
 
-人物身份母版默认调用 `asset-image-layout-and-purity.md` 的 N2D-P10-M03 与 N2D-P10-TPL-CHAR-4；仅当有明确细节表现需求时，在四格身份母版之外追加 N2D-P10-TPL-CHAR-8 细节板。固定群体调用 N2D-P10-TPL-GROUP-3。不得混用。人物板背景及照明由 `asset-image-layout-and-purity.md` N2D-P10-M03 的固定项决定；共享风格按 [专业转译协议](style-library/translation.md) 取适用静态槽，不能覆盖固定项。换装、年龄及状态变化分别展开完整可见事实，计划参考占位仅在交付接线层记录，不冒充已有图。特殊形态按单一视觉目标独立设计，不将不同年龄、肉身或造型混在同一板。交付调用 `image-prompt-delivery.md` N2D-P10-M07。
+人物身份母版默认调用 `asset-image-layout-and-purity.md` 的 N2D-P10-M03 与 N2D-P10-TPL-CHAR-4；仅当有明确细节表现需求时，在四格身份母版之外追加 N2D-P10-TPL-CHAR-8 细节板。固定群体调用 N2D-P10-TPL-GROUP-3。不得混用。人物板背景及照明由 `asset-image-layout-and-purity.md` N2D-P10-M03 的固定项决定；共享风格按 [专业转译协议](style-library/translation.md) 取适用静态槽，不能覆盖固定项。换装、年龄及状态变化按需分别出稿；基于已有或已规划母版时只引用母版并写本次差异，计划引用在交付接线层登记为 planned，不冒充已有图；只有首次建立且无可引用母版时才完整展开可见事实。特殊形态按单一视觉目标独立设计，不将不同年龄、肉身或造型混在同一板。交付调用 `image-prompt-delivery.md` N2D-P10-M07。
 
 ## 7. 人物资产验收
 
