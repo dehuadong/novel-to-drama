@@ -187,7 +187,7 @@
       "id": "N2D-P10-T04",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p10-t04",
         "n2d-p10-m03",
@@ -334,6 +334,33 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p10-m04",
+          "condition": {
+            "op": "eq",
+            "key": "scene_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m05",
+          "condition": {
+            "op": "eq",
+            "key": "prop_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m04",
+          "condition": {
+            "op": "eq",
+            "key": "complex_space",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [
@@ -371,6 +398,14 @@
           false
         ],
         "continuity_review": [
+          true,
+          false
+        ],
+        "scene_design": [
+          true,
+          false
+        ],
+        "prop_design": [
           true,
           false
         ]
