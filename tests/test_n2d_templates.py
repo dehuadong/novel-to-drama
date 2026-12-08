@@ -146,7 +146,7 @@ class TemplateTests(unittest.TestCase):
                     self.assertEqual(code, 0, data)
                     slots = data["result"]["slots"]
                     self.assertEqual(len(slots), len(facts))
-                    values = dict(zip({"CHAR-4":["已选视觉风格","项目选定的固定纯净无接缝背景","适用媒介的静态材质表现","年龄、性别、身份可见特征、体态及头身比例","完整面部结构及识别点","发型发质","服装层次、材质、颜色、鞋袜及穿戴配饰"],"CHAR-8":["只写本次新增或变化的造型/细节目标及已选视觉风格中未被母版承载的部分","已确认的右侧五格内部布局，如尚未确认则采用明确临时布局并在图外标记"],"GROUP-3":["完整视觉风格","选定纯净背景及光影","群体身份、时代地域、统一服装制式、材质、发式、配饰","年龄性别构成、体态范围及自然个体差异","群体状态","实际需要的群体规模"]}[key], facts))
+                    values = dict(zip({"CHAR-4":["已选视觉风格","项目选定的固定纯净无接缝背景","适用媒介的静态材质表现","年龄、性别、身份可见特征、体态及头身比例","完整面部结构及识别点","发型发质","服装层次、材质、颜色、鞋袜及穿戴配饰"],"CHAR-8":["只写本次新增或变化的造型/细节目标及已选视觉风格中未被母版承载的部分","右侧五格内部布局"],"GROUP-3":["完整视觉风格","选定纯净背景及光影","群体身份、时代地域、统一服装制式、材质、发式、配饰","年龄性别构成、体态范围及自然个体差异","群体状态","实际需要的群体规模"]}[key], facts))
                     self.assertEqual(set(values), {s["name"] for s in slots})
                     path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
                     code, out = self.call(key, "--input", str(path))
