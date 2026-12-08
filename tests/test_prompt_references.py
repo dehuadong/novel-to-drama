@@ -69,14 +69,20 @@ class PromptReferences(unittest.TestCase):
         slots = compile_template("CHAR-4")["slots"]
         values = {slot["name"]: "已确认描述" for slot in slots if slot["required"]}
         first = next(iter(values))
-        values[first] = "参考[REF:character]"
+        values[first] = "保持所附人物的身份特征"
         data = {"schema_version": 1, "template_id": "CHAR-4", "values": values,
                 "references": [{"asset": "character", "role": "identity", "status": "planned"}]}
-        self.assertIn("[REF:character]", compile_prompt("image", data)["prompt"])
+        self.assertNotIn("[REF:", compile_prompt("image", data)["prompt"])
+        values[first] = "参考[REF:character]"
+        with self.assertRaises(ConfigError) as token_error:
+            compile_prompt("image", data)
+        self.assertEqual(token_error.exception.code, "IMAGE_REFERENCE_INVALID")
+        values[first] = "保持所附人物的身份特征"
         data["references"][0]["slot"] = "@image1"
         with self.assertRaises(ConfigError) as error:
             compile_prompt("image", data)
         self.assertEqual(error.exception.code, "IMAGE_REFERENCE_INVALID")
         data["references"] = []
+        values[first] = "参考[REF:character]"
         with self.assertRaises(ConfigError):
             compile_prompt("image", data)
