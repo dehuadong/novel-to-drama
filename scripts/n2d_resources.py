@@ -123,6 +123,11 @@ def resource(resource_id, root=ROOT):
 
 
 def condition(rule, context):
+    if isinstance(rule, dict) and rule.get("op") == "all":
+        rules = rule.get("rules")
+        if not isinstance(rules, list) or not rules:
+            raise ConfigError("INVALID_CONDITION", str(rule))
+        return all([condition(child, context) for child in rules])
     if not isinstance(rule, dict) or rule.get("op") not in {"exists", "eq", "in"}:
         raise ConfigError("INVALID_CONDITION", str(rule))
     key = rule.get("key")
