@@ -17,7 +17,7 @@
     {
       "artifact_id": "A-P10-YONGER-E01-STYLE",
       "path": "06-production-prompts/YONGER-E01-P10-T02-视觉风格与模板.md",
-      "revision": "0.3",
+      "revision": "0.4",
       "kind": "visual_style_baseline",
       "workline": "yonger"
     },
