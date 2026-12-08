@@ -235,6 +235,7 @@
 | AUD-D7-010 | D7 | `validate_skills()` 的任务唯一性检查通过匹配`### N2D-Px-Tnn`标题文本完成，而不是扫描正式HTML任务锚点；`test_n2d_resources.py`只验证“已存在的锚点”位置正确，不对照workflow-anchors声明的任务范围检查缺失锚点，导致P6任务缺失未被发现 | confirmed | S2 |
 | AUD-D7-011 | D7 | P1旧布局核验器测试仍把`base_source_refs`及六份校勘/定稿附属文件作为交付条件；测试没有对照当前P1技能和phase-validation-spec验证这些要求是否仍有效 | confirmed | S1 |
 | AUD-D7-012 | D7 | 旧布局任务状态测试依赖过时的`TASKS`范围，且没有与workflow-anchors/各专项SKILL的当前任务锚点范围做一致性回归；因此P9-T04—T08、P11/P12/P14-T05等新增任务未进入旧布局核验契约 | confirmed | S2 |
+| AUD-D7-013 | D7 | P10场景/道具任务测试只验证选中了对应图像模板及复杂空间M08，没有断言场景任务排除不相关道具模块、道具任务排除不相关场景模块；因此T04必需资源过度加载未被发现 | confirmed | S2 |
 | AUD-D4-008 | D4/D5 | RT-13“完整重做P11”路由fixture无条件列出M05动作设计和M06术法/VFX模块，但task-definitions将二者设为按action_complexity/spell_vfx条件加载；需确认完整重做是否应按剧本实际内容条件装配，而非无条件读取全部可选模块 | needs_research | S2 |
 
 ### 7.1 已取得的关键证据位置
@@ -292,6 +293,8 @@
 
 
 - P10-T04存在可复现的对象级装配差异：横向路由RT-03“调整场景母版”列M03/M04/M07/M09/M10，不列M05；RT-04“修改道具造型或状态图”列M03/M05/M06/M07/M10，不列M04/M09。但task-definitions将M04、M05、M06、M03、M09、M07全部设为required_resources，场景任务会额外装配道具方法，道具任务会额外装配场景方法/风格资源。需确认哪些是通用必读、哪些应按对象条件装配。
+
+- `tests/test_p10_resources.py::test_scene_selection` 对场景任务只断言场景五格模板和M08已加载、道具四格模板未加载；没有断言M05道具模块是否应排除。它验证的是模板选择，不是模块装配精度。
 ### 7.3 P1—P9与风格库的初步核对
 
 - P1/P2、P3/P4、P5专项技能均直接维护在各自SKILL.md中，使用完整阶段入口和任务锚点；P7/P8/P9也由专项技能Markdown维护。当前结构化task-definitions仅登记P0及P10—P14。该分层与阶段职责并不自动构成缺陷；需要继续验证P1—P9的路由和任务定位是否具备足够的可追踪性，而不是为了形式一致强制注册。
