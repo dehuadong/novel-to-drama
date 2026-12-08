@@ -26,6 +26,18 @@ def compile_prompt(kind, payload, *, resolved_records=None):
         digest = hashlib.sha256(json.dumps(card, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
         if ref["version"] != card["version"] or ("sha256" in ref and ref["sha256"] != digest):
             raise ConfigError("STALE_STYLE_VERSION", ref["id"])
+        phase = {"image": "P10", "preview": "P11", "video": "P12"}.get(kind)
+        if phase:
+            try:
+                extracted = module.extract(module.LIB, key=ref["id"], phase=phase,
+                                           branch=ref.get("branch"), hybrid_roles=ref.get("hybrid_roles"),
+                                           version=ref["version"])
+            except (ValueError, OSError, KeyError, TypeError) as exc:
+                raise ConfigError("INVALID_STYLE_SELECTION", str(exc)) from exc
+            if extracted["decision_required"]:
+                raise ConfigError("STYLE_DECISION_REQUIRED", extracted["decision_required"])
+            result["style_selection"] = {"phase": phase, "branch": extracted["branch"],
+                                         "hybrid_roles": extracted["hybrid_roles"]}
         result.setdefault("resource_versions", []).append({"kind": "style", "id": ref["id"], "version": card["version"], "sha256": digest})
     return result
 
