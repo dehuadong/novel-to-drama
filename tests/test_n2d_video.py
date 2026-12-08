@@ -25,6 +25,7 @@ def payload():
         "source_versions": {"script": "r1", "storyboard": "r2"},
         "segment": {
             "id": "SEG-001",
+            "model_key": "happywan",
             "planned_generation_duration_ms": 6000,
             "entry_state_ref": ref("line-a", "storyboard", "r2"),
             "exit_state_ref": ref("line-a", "storyboard", "r2"),
@@ -66,6 +67,30 @@ class SegmentValidationTests(unittest.TestCase):
         self.assertEqual(result["status"], "OK", result["diagnostics"])
         self.assertEqual(result["coverage"]["spans"], 2)
         self.assertEqual(result["coverage"]["references"], 1)
+
+    def test_model_text_character_boundary(self):
+        data = payload()
+        data["segment"]["model_key"] = "happywan"
+        base = len(compile_video(data)["prompt"])
+        data["sections"]["画幅风格"] += "字" * (25000 - base)
+        self.assertEqual(len(compile_video(data)["prompt"]), 25000)
+        data["sections"]["画幅风格"] += "字"
+        with self.assertRaises(ConfigError) as error:
+            compile_video(data)
+        self.assertEqual(error.exception.code, "MODEL_TEXT_LIMIT_EXCEEDED")
+        data["segment"]["model_key"] = "seedance25"
+        with self.assertRaises(ConfigError) as error:
+            compile_video(data)
+        self.assertEqual(error.exception.code, "MODEL_TEXT_LIMIT_EXCEEDED")
+        data = payload()
+        data["segment"]["model_key"] = "seedance25"
+        base = len(compile_video(data)["prompt"])
+        data["sections"]["画幅风格"] += "字" * (15000 - base)
+        self.assertEqual(len(compile_video(data)["prompt"]), 15000)
+        data["sections"]["画幅风格"] += "字"
+        with self.assertRaises(ConfigError) as error:
+            compile_video(data)
+        self.assertEqual(error.exception.code, "MODEL_TEXT_LIMIT_EXCEEDED")
 
     def test_bool_is_not_integer_duration(self):
         data = payload()
@@ -120,9 +145,12 @@ class SegmentValidationTests(unittest.TestCase):
 
     def test_unknown_platform_limits_are_not_hardcoded(self):
         data = payload()
+        del data["segment"]["model_key"]
         data["segment"]["planned_generation_duration_ms"] = 45000
         data["segment"]["ordered_spans"][-1]["local_interval"]["end_ms"] = 45000
-        self.assertEqual(validate_segment(data)["status"], "OK")
+        result = validate_segment(data)
+        self.assertEqual(result["status"], "PARTIAL")
+        self.assertIn("MODEL_CAPACITY_UNCONFIRMED", {d["code"] for d in result["diagnostics"]})
 
     def test_span_list_order_is_not_inferred_from_sorted_time(self):
         data = payload()

@@ -206,14 +206,12 @@
           "skill": "storyboard-development",
           "entry": "N2D-ENTRY-P11",
           "tasks": [
-            "N2D-P11-T01",
             "N2D-P11-T02",
             "N2D-P11-T03",
             "N2D-P11-T04",
             "N2D-P11-T05"
           ],
           "modules": [
-            "N2D-P11-M01",
             "N2D-P11-M02",
             "N2D-P11-M03",
             "N2D-P11-M04",
@@ -773,7 +771,7 @@
           "skill": "original-work-research",
           "entry": "N2D-ENTRY-P1",
           "tasks": [
-            "N2D-P1-T01",
+            "N2D-P1-T03",
             "N2D-P1-T04",
             "N2D-P1-T05",
             "N2D-P1-T06"
@@ -812,9 +810,7 @@
           "skill": "original-work-research",
           "entry": "N2D-ENTRY-P2",
           "tasks": [
-            "N2D-P2-T01",
-            "N2D-P2-T02",
-            "N2D-P2-T04"
+            "N2D-P2-T02"
           ],
           "modules": []
         }
@@ -849,7 +845,6 @@
           "skill": "story-mining",
           "entry": "N2D-ENTRY-P3",
           "tasks": [
-            "N2D-P3-T01",
             "N2D-P3-T02",
             "N2D-P3-T03",
             "N2D-P3-T04"
@@ -887,10 +882,8 @@
           "skill": "story-mining",
           "entry": "N2D-ENTRY-P4",
           "tasks": [
-            "N2D-P4-T01",
             "N2D-P4-T02",
             "N2D-P4-T03",
-            "N2D-P4-T04",
             "N2D-P4-T05"
           ],
           "modules": []
@@ -926,8 +919,6 @@
           "skill": "drama-adaptation-development",
           "entry": "N2D-ENTRY-P5",
           "tasks": [
-            "N2D-P5-T00",
-            "N2D-P5-T01",
             "N2D-P5-T02",
             "N2D-P5-T07"
           ],
@@ -965,8 +956,6 @@
           "skill": "ancient-text-to-drama",
           "entry": "N2D-ENTRY-P6",
           "tasks": [
-            "N2D-P6-T01",
-            "N2D-P6-T02",
             "N2D-P6-T03",
             "N2D-P6-T04"
           ],
@@ -1003,7 +992,6 @@
           "skill": "ai-screenplay-development",
           "entry": "N2D-ENTRY-P7",
           "tasks": [
-            "N2D-P7-T01",
             "N2D-P7-T03",
             "N2D-P7-T04"
           ],
@@ -1040,7 +1028,6 @@
           "skill": "ai-screenplay-development",
           "entry": "N2D-ENTRY-P8",
           "tasks": [
-            "N2D-P8-T01",
             "N2D-P8-T02",
             "N2D-P8-T03"
           ],
@@ -1097,8 +1084,8 @@
         "不得未经授权改变人物动机或剧情事实"
       ],
       "checks": [
-        "调用P9-T04完整润色方法",
-        "剧情实质变化另按P9-T03处理"
+        "调用N2D-P9-T04完整润色方法",
+        "剧情实质变化另按N2D-P9-T03处理"
       ]
     },
     {

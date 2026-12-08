@@ -483,13 +483,6 @@
       "anchor": "N2D-P12-M08"
     },
     {
-      "id": "n2d-p12-adapter-seedance25",
-      "path": ".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md",
-      "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P12-ADAPTER-SEEDANCE25"
-    },
-    {
       "id": "p13-entry",
       "path": ".agents/skills/audio-editing-design/SKILL.md",
       "kind": "markdown",
@@ -635,6 +628,48 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P10-M10"
+    }
+  ],
+  "model_capabilities": [
+    {
+      "model_key": "seedance25",
+      "model": "Seedance 2.5",
+      "reference_types": [
+        "image",
+        "video",
+        "audio"
+      ],
+      "max_reference_counts": {
+        "image": 30,
+        "video": 10,
+        "audio": 10
+      },
+      "max_duration_seconds": 30,
+      "evidence_url": "https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
+      "verified_on": "2026-12-06",
+      "max_total_references": 50,
+      "max_text_characters": 15000,
+      "source_note": "综合数量50为各类型上限之和；字符上限15000采用此前核查的 Runway API 参数作为当前设计预算，不代表所有平台统一限制。"
+    },
+    {
+      "model_key": "happywan",
+      "model": "HappyWan",
+      "reference_types": [
+        "image",
+        "video",
+        "audio"
+      ],
+      "max_reference_counts": {
+        "image": 50,
+        "video": 10,
+        "audio": 10
+      },
+      "max_duration_seconds": 45,
+      "max_total_references": 70,
+      "max_text_characters": 25000,
+      "evidence_url": null,
+      "verified_on": null,
+      "source_note": "用户提供的 HappyWan 模型参数速览（2026-12-09），尚未独立核验。"
     }
   ]
 }

@@ -41,6 +41,7 @@ def segment_payload():
         "source_versions": {"storyboard": "story-r2"},
         "segment": {
             "id": "SEGMENT-001",
+            "model_key": "happywan",
             "planned_generation_duration_ms": 6000,
             "entry_state_ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
             "exit_state_ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
