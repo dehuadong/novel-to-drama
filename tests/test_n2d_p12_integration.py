@@ -161,6 +161,33 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data["references"][0]["ref"] = ref("other-line-assets", "other-r1", "CHAR-001", "line-b")
         self.assertNotEqual(invoke().returncode, 0)
 
+    def test_project_style_source_resolution(self):
+        from n2d_compile import compile_prompt
+        baseline = compile_prompt("image", {"schema_version": 1, "asset_type": "static_vfx",
+            "prompt": "真人写实静态光团。", "style_ref": {"id": "09", "version": "1"}})["style_baseline"]
+        source = self.root / "assets.md"
+        content = source.read_text(encoding="utf-8")
+        source.write_text(content.replace('"aliases": ["甲"]', '"aliases": ["甲"], "style_baseline": ' +
+            json.dumps(baseline, ensure_ascii=False)), encoding="utf-8")
+        data = segment_payload()
+        data["style_ref"] = {"id": "09", "version": "1"}
+        data["inherited_style"] = baseline
+        data["style_source_ref"] = ref("p10-assets", "asset-r1", "CHAR-001")
+        def invoke():
+            return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "video",
+                "--input", "-", "--config", str(self.config), "--workline", "line-a"],
+                input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
+        run = invoke()
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        result = json.loads(run.stdout)["result"]
+        self.assertEqual(result["style_inheritance_status"], "RECORD_MATCHED")
+        self.assertEqual(result["style_source"]["record_id"], "CHAR-001")
+        for bad in (ref("p10-assets", "old", "CHAR-001"),
+                    ref("other-line-assets", "other-r1", "CHAR-001", "line-b"),
+                    ref("p10-assets", "asset-r1", "PROP-001")):
+            data["style_source_ref"] = bad
+            self.assertNotEqual(invoke().returncode, 0)
+
     def test_compiled_style_baseline_inheritance(self):
         from n2d_compile import compile_prompt
         from n2d_core import ConfigError
