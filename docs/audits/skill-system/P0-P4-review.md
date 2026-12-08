@@ -7,7 +7,7 @@
 - 总问题登记：[`issue-register.md`](issue-register.md)
 - 强制审查依据：[`七维审查框架`](../../standards/skill-system-comprehensive-audit-framework.md)
 
-### 7.4 第一批专项审查：P0—P4（已完成本轮静态核对）
+## 本批审查结果：P0—P4
 
 **审查范围**：总控P0入口与任务链、P1/P2原著研究、P3/P4故事挖掘；对应总控路由表、`workflow-anchors.md`、`phase-validation-spec.md`、任务/资源注册、机械验证及相关测试。
 
