@@ -170,22 +170,18 @@ def task(task_id, root=ROOT, context=None):
     adapter_selection = None
     if entry.get("resolve_model_adapter"):
         key = context.get("model_adapter")
-        adapters = {}
-        for rid, item in registry.items():
-            if "model_key" not in item:
-                continue
-            model_key = item["model_key"]
-            if not isinstance(model_key, str) or not model_key.strip() or model_key in adapters:
-                raise ConfigError("INVALID_ADAPTER_REGISTRY", str(model_key))
-            adapters[model_key] = rid
         if key is not None and (not isinstance(key, str) or not key.strip()):
             raise ConfigError("INVALID_CONTEXT", "model_adapter")
-        rid = adapters.get(key)
-        adapter_selection = {"key": key, "resource_id": rid,
-                             "capabilities": registry[rid]["model_capabilities"] if rid else None,
-                             "status": "registered" if rid else "unregistered" if key else "unspecified"}
-        if rid:
-            selected.append(rid)
+        data = read_json(inside(root, REGISTRY + "/resource-registry.json"))
+        models = {}
+        for item in data.get("model_capabilities", []):
+            model_key = item.get("model_key")
+            if not isinstance(model_key, str) or not model_key.strip() or model_key in models:
+                raise ConfigError("INVALID_MODEL_REGISTRY", str(model_key))
+            models[model_key] = item
+        caps = models.get(key)
+        adapter_selection = {"key": key, "capabilities": caps,
+                             "status": "registered" if caps else "unregistered" if key else "unspecified"}
     resources = dependency_order(selected, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
     return {**entry, **({"adapter_selection": adapter_selection} if adapter_selection is not None else {}),
             "dependency_order": order[:-1],
