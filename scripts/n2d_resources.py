@@ -161,6 +161,10 @@ def model_capability(key, root=ROOT):
                 or any(v is not None and (type(v) is not int or v < 0) for v in counts.values())
                 or (duration is not None and (type(duration) is not int or duration <= 0))):
             raise ConfigError("INVALID_MODEL_CAPABILITIES", model_key)
+        for field in ("max_total_references", "max_text_characters"):
+            value = item.get(field)
+            if value is not None and (type(value) is not int or value <= 0):
+                raise ConfigError("INVALID_MODEL_CAPABILITIES", model_key + "." + field)
         models[model_key] = item
     return models.get(key)
 
