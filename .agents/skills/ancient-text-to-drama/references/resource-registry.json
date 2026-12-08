@@ -647,8 +647,9 @@
       "max_duration_seconds": 30,
       "evidence_url": "https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
       "verified_on": "2026-12-06",
-      "max_total_references": null,
-      "max_text_characters": null
+      "max_total_references": 50,
+      "max_text_characters": null,
+      "source_note": "综合数量50为各类型已登记上限之和；提示词字符上限按具体平台核实，暂不设模型通用值。"
     },
     {
       "model_key": "happywan",
