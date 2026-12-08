@@ -1,3 +1,4 @@
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -12,6 +13,26 @@ class ResourceTests(unittest.TestCase):
         text = "## Title\n<!-- A -->\nbody\n### Child\nmore\n## Next\nend\n"
         self.assertEqual(extract(text, "A"), text.split("## Next")[0])
 
+    def test_anchor_before_heading(self):
+        text = "<!-- A -->\n## Title\nbody\n## Next\nend\n"
+        self.assertEqual(extract(text, "A"), "<!-- A -->\n## Title\nbody\n")
+
+    def test_anchor_before_child_heading_stops_at_next_anchor(self):
+        text = (
+            "## Task entry\n"
+            "<!-- N2D-P10-T01 -->\n"
+            "### N2D-P10-T01｜First task\n"
+            "first body\n"
+            "<!-- N2D-P10-T02 -->\n"
+            "### N2D-P10-T02｜Second task\n"
+            "second body\n"
+        )
+        result = extract(text, "N2D-P10-T01")
+        self.assertIn("### N2D-P10-T01", result)
+        self.assertIn("first body", result)
+        self.assertNotIn("N2D-P10-T02", result)
+        self.assertNotIn("Task entry", result)
+
     def test_fenced_anchor(self):
         text = "```md\n<!-- A -->\n```\n<!-- A -->\n## Real\nbody\n## Next\n"
         self.assertEqual(extract(text, "A"), "<!-- A -->\n## Real\nbody\n")
@@ -20,6 +41,29 @@ class ResourceTests(unittest.TestCase):
         for text in ("none", "<!-- A -->\n<!-- A -->"):
             with self.assertRaises(ConfigError):
                 extract(text, "A")
+
+    def test_skill_task_and_module_anchors_precede_headings(self):
+        root = Path(__file__).resolve().parents[1]
+        for path in (root / ".agents/skills").rglob("*.md"):
+            lines = path.read_text(encoding="utf-8").splitlines()
+            fence = None
+            visible = []
+            for line in lines:
+                match = re.match(r"^\s*(`{3,}|~{3,})", line)
+                if match:
+                    token = match.group(1)
+                    if fence is None:
+                        fence = token
+                    elif token[0] == fence[0] and len(token) >= len(fence):
+                        fence = None
+                    continue
+                if fence is None:
+                    visible.append(line)
+            for index, line in enumerate(visible):
+                if not re.search(r"<!--\s*N2D-(?:P\d+-(?:T|M)\d+|ENTRY-P\d+-T\d+)\b", line):
+                    continue
+                following = next((item for item in visible[index + 1:] if item.strip()), "")
+                self.assertRegex(following, r"^#{1,6}\s", str(path) + ": " + line)
 
     def test_conditions(self):
         self.assertTrue(condition({"op": "eq", "key": "mode", "value": "r2v"}, {"mode": "r2v"}))

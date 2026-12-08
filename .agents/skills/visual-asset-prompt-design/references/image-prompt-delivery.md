@@ -36,8 +36,9 @@
 
 仅输出实际新增、变更、引用及必要关系，不重复旧库。实体、变体、图像目标、实际实例和计划参考分别表达；动态实例状态归P11。新可查询记录使用现有资产Markdown内的明确锚点及必要JSON围栏，事实只维护一次。当前查询识别 `<!-- N2D-RECORD: ID -->` 后紧接的json围栏，记录含id、kind（asset/variant/image_target）及必要事实；asset可含aliases、scene_refs，variant可含asset_ref。生产状态现有artifacts登记实际path、artifact_id、revision、kind（asset_inventory/asset_supplement）、workline，明确共享才登记shared_with。不新建平行台账；旧稿只读，未索引时人工核对。剧本版本变化仅复核实际受影响的资产及关系。资产源版本变化可使用 `python scripts/n2d.py project affected --config CONFIG --workline LINE --input CHANGE`，输入包含旧 artifact_id、revision、sha256；记录使用 uses 数组声明实际依赖。新记录采用统一 Ref：scope（project 必填、workline 按实际归属填写）、artifact_id、revision、sha256，以及可选 record_id、selector。revision 与 sha256 对应实际源版本及内容摘要；record_id 缺省表示产物级依赖。selector 仅在有明确稳定定位依据时登记；当前资产查询尚未验证细粒度选择器覆盖，按记录或产物保守处理并报告未验证。旧 workline/id 引用仅作兼容读取。查询诊断过期、不可访问及产物身份不匹配的引用；错误身份不参与依赖传播。CHANGE 可选 record_id 限定明确记录，未选范围的变化仍未验证。查询沿已登记依赖传播，源文件摘要变化时保守返回该文件记录；未登记关系的影响仍需人工核查，不自动撤销历史验收。
 
-## 2. 独立提示词交付
 <!-- N2D-P10-M07 -->
+
+## 2. 独立提示词交付
 
 交付任务与素材实际状态分开：资产生图、故事板、视频提示词是任务；待生成、外部已生成未核验、已取得可核验素材是状态。文字完成不等于图片完成或验收通过。
 

@@ -2,8 +2,10 @@
 
 <!-- N2D-SKILL-REF: P10/P11 | topic: asset-sheets-and-isometric-blocking -->
 
-## 空间观察与站位方法
 <!-- N2D-P10-M08 -->
+
+## 空间观察与站位方法
+
 
 本模块适用于各类已选视觉风格。完整图像模板唯一来源为 `asset-image-layout-and-purity.md` N2D-P10-M03。空间事实继承 `scene-prop-vfx-assets.md` N2D-P10-M04、N2D-P10-M06；不另设人物、道具或场景宫格模板。
 
