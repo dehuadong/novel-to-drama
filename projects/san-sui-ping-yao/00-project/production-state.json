@@ -24,7 +24,7 @@
     {
       "artifact_id": "A-P10-YONGER-E01-CHARACTERS",
       "path": "06-production-prompts/YONGER-E01-P10-T03-人物资产提示词.md",
-      "revision": "0.2",
+      "revision": "0.3",
       "kind": "asset_supplement",
       "workline": "yonger"
     },
@@ -38,7 +38,7 @@
     {
       "artifact_id": "A-P10-YONGER-E01-REVIEW",
       "path": "06-production-prompts/YONGER-E01-P10-T05-验收报告.md",
-      "revision": "0.4",
+      "revision": "0.5",
       "kind": "acceptance_report",
       "workline": "yonger"
     },
@@ -72,8 +72,8 @@
     }
   ],
   "open_questions": [
-    "用户复核母版引用与差异提示词规则",
-    "用户复核人物分类、时代服饰及母版策略"
+    "用户复核通用技能人物分类与四格身份母版规则",
+    "用户复核本集人物母版规格调整"
   ],
   "current_task": "N2D-P10-T05",
   "next_phase": "P11",
