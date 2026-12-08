@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BARE_MODULE = re.compile(r"(?<![A-Za-z0-9_-])M0[1-9](?![A-Za-z0-9_-])")
+BARE_MODULE = re.compile(r"(?<![A-Za-z0-9_-])M[0-9]{2}(?![A-Za-z0-9_-])")
 
 
 class ModuleReferencePolicyTests(unittest.TestCase):
@@ -52,7 +52,7 @@ class ModuleReferencePolicyTests(unittest.TestCase):
                 )
 
     def test_p10_module_anchor_definitions_are_unique(self):
-        expected = {f"N2D-P10-M{i:02d}" for i in range(1, 10)}
+        expected = {f"N2D-P10-M{i:02d}" for i in range(1, 11)}
         found = {}
         for path in (ROOT / ".agents/skills/visual-asset-prompt-design/references").glob("*.md"):
             text = path.read_text(encoding="utf-8")
