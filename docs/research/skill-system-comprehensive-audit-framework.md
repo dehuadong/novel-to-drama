@@ -203,7 +203,7 @@
 
 | ID | 维度 | 初步发现 | 状态 | 严重度 |
 |---|---|---|---|---|
-| AUD-D5-001 | D5/D7 | 人物四格/八格规则出现三层冲突：`visual-style-and-character-assets.md` 与 `asset-image-layout-and-purity.md` 规定四格为身份母版、八格为补充且两者不互斥；`style-library/translation.md` 却写“四格/八格用户选型互斥”；`task-definitions.json` 将char-4、char-8、none设为互斥选项，`n2d_templates.py` 的模板接口也只接受单一CHAR-4或CHAR-8模板ID，任务上下文不能同时选择基础四格与补充八格；`test_p10_resources.py::test_board_selection` 进一步把该行为固化为测试预期 | confirmed | S1 |
+| AUD-D5-001 | D5/D7 | 人物四格/八格规则存在明确文本冲突及前置条件缺口：`visual-asset-prompt-design/SKILL.md`、`asset-image-layout-and-purity.md` 规定四格为身份母版、八格为额外细节板且不能替代四格；`style-library/translation.md` 却写“四格/八格用户选型互斥”。任务定义将char-4、char-8、none设为单值选项，模板编译器也按单个模板ID编译；这本身可以支持先有四格、再单独生成八格，但当前任务契约没有要求选择char-8时必须核实对应四格母版已存在或已规划，测试也没有验证这一前置条件 | confirmed | S1 |
 | AUD-D4-001 | D4 | P10技能正文要求人物、场景、道具衍生提示词编译及验收调用N2D-P10-M10（`master-reference-derivative-prompt-examples.md`），但当前资源注册表只有P10-M01—M09，任务定义也未装配M10 | confirmed | S1 |
 | AUD-D7-001 | D7 | 当前跨阶段路由fixture覆盖P10—P14常见请求，但未覆盖P7—P9同等粒度的任务对象路由 | confirmed | S2 |
 | AUD-D6-001 | D6 | 总控、workflow-anchors及phase-validation-spec分别维护阶段映射、阶段流程摘要和阶段审查说明，存在职责重叠，需要进一步逐条区分摘要与重复事实源 | confirmed | S2 |
@@ -219,6 +219,7 @@
 | AUD-D4-010 | D4/D3 | P10—P14任务定义采用线性前置依赖链；`task()`会返回当前任务所有前置任务的dependency_order，但不读取项目任务/产物状态判断哪些已完成，也不区分“验证既有前置成果”与“重新执行前置任务”。这与横向路由中局部修订只执行必要任务的要求存在执行契约空白 | confirmed | S1 |
 | AUD-D4-011 | D4/D7 | 旧布局核验器的`TASKS`常量仍把P9限定为T01—T03、P11/P12/P14限定为T01—T04，而当前正式任务链分别为P9 T01—T08、P11/P12/P14 T01—T05；旧布局delivery核验可能漏检新任务或错误要求旧任务范围 | confirmed | S2 |
 | AUD-D4-012 | D4/D5 | P10-T04在横向路由中按对象选择模块：场景母版RT-03不列M05道具模块，单独道具RT-04不列M04场景模块；但task-definitions将M04/M05/M06/M09全部设为T04必需资源，无法按对象缩小装配，存在过度加载与路由清单不一致 | confirmed | S2 |
+| AUD-D4-013 | D4 | P10-T03允许character_board=char-8并只装配八格模板，但八格模板明文要求图像输入侧引用对应四格身份母版；任务定义没有要求验证该四格母版已存在或已规划，可能产生缺少基础母版的孤立八格任务 | confirmed | S1 |
 | AUD-D1-001 | D1 | 尚未对全部技能description与真实能力、总控路由进行系统性逐项比对 | needs_research | S1 |
 | AUD-D3-001 | D3 | 尚未建立P0—P14全阶段自然语言任务对象路由矩阵 | needs_research | S1 |
 | AUD-D5-002 | D5 | 尚未完成P11—P14专业规则、模板、任务定义及机械层之间的全量语义冲突对照 | needs_research | S1 |
@@ -249,7 +250,7 @@
 
 
 
-- P10模板编译器`scripts/n2d_templates.py`的`IDS`分别登记`CHAR-4`与`CHAR-8`，但没有组合/补充式调用契约；`task-definitions.json`的`character_board`是单值枚举，无法表达“基础四格+按需追加八格”。因此冲突不仅存在于说明和测试，也进入实际模板装配接口。
+- P10模板编译器`scripts/n2d_templates.py`分别编译CHAR-4与CHAR-8是合理的独立出稿方式；真正需要审查的是CHAR-8调用前置条件。CHAR-8模板本身写明“必须在图像输入侧引用对应的四格人物身份母版”，但任务上下文没有`base_master_status`/`base_master_ref`等前置字段，也没有机械状态检查。若已有四格母版，单独编译八格是正确的；若尚无母版，任务链必须先建立或规划四格，而不能把八格当替代方案。
 
 ### 7.2 后续抽样审查进展
 
