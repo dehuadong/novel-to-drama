@@ -55,6 +55,7 @@
 | AUD-D7-020 | D7 | `test_n2d_resources.py::test_p14_quality_review_reuses_p12_single_source`只断言P14-M04与P12-M08已装配，没有断言P14-T04同时装配专项技能明确要求的P12-M05和Seedance adapter，导致P14视频终审资源漏载未被测试发现 | confirmed | S1 |
 | AUD-D5-004 | D2/D5/D6 | `workflow-anchors.md`第175行仍称`--project`用于旧接口兼容或显式初始化根；`phase-validation-spec.md`第46行则明确新项目必须使用`--config FILE`，旧布局命令不提供兼容回退。两份当前规范对旧参数是否仍受支持表述冲突；新版CLI的`project`、`video-check`子命令还保留`--project`别名。需按用户确认的新版唯一执行原则统一规范并明确参数退役边界 | confirmed | S1 |
 | AUD-D7-022 | D7 | `test_n2d_resources.py::test_p0_exact_task_section`只断言P0-T01—T05的`dependency_order`长度分别为0—4，没有断言具体前置任务ID顺序；若P0任务依赖对象错误但数量不变，该测试仍可能通过。`test_registered_p0`也只检查资源正文包含任务ID，未验证每个P0任务的实际资源ID集合与任务定义一致 | confirmed | S2 |
+| AUD-D7-023 | D7 | `test_shared_style_to_independent_prompt`只以风格卡01为例，先提取P10参数，再由测试代码人工填写CHAR-4模板变量；它没有覆盖多媒介、多资产类型，也未验证不同风格卡的reference_roles、materials、vfx、negative_constraints及conditions如何被专业选择并转译到人物/场景/道具/静态特效提示词。风格卡Schema/索引/阶段提取测试不能替代风格到资产提示词的跨层回归 | confirmed | S2 |
 | AUD-D4-017 | D4/D6 | 仓库根README仍将`validate_project.py`与`validate_artifacts.py`描述为可按需手动运行的项目辅助工具，并将其命令说明链接到`scripts/README.md`；这与用户确认的“旧体系退出当前受支持工作流、不提供兼容”的决定冲突。需修正当前用户入口文档，保留历史代码不等于继续推荐使用 | confirmed | S2 |
 | AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | confirmed | S2 |
 | AUD-D4-016 | D4/D7 | 旧项目核验器虽已从新版项目工作流退役，但`n2d.py`仍注册`legacy`子命令，旧项目验证脚本仍可调用，部分当前子命令还保留`--project`作为`--config`别名；`test_n2d_cli.py`断言旧入口必须存在，`test_n2d_configured_validation.py`保留对真实作品旧`00-project`清单的legacy读取测试。当前CI使用`unittest discover -s tests`，会继续执行这些旧体系测试。需将旧CLI/旧参数兼容入口及旧核验测试从当前受支持入口/CI测试集合中退出，旧源码可作为历史留档；不得修复旧规则以追赶新版 | confirmed | S1 |
@@ -238,3 +239,14 @@
 - fixture的`description`明确声明其验证确定性路由契约和锚点，不单独证明模型行为；测试也仅静态验证预设技能/任务/模块。故本批不把“未执行真实模型路由”重复登记为新问题，继续沿用`AUD-D3-001`与`AUD-D7-006`追踪自动化场景扩展及模型盲测。
 - P0初始化测试覆盖dry-run、screenplay-only、production-only、双部分、增量扩展、禁止覆盖、回滚、并发锁及缺失旧状态；本批静态抽查未发现测试将旧`00-project`结构强制作为新版初始化输出。
 - 本批未修改技能/脚本/测试，没有运行测试或CI；结论来自源文件、任务定义和测试断言的静态对照。
+
+
+## 第十批：P10资产模板、风格库与条件装配反向核验
+
+- 新增独立报告：[`D10-p10-asset-template-style-library-assembly-review.md`](D10-p10-asset-template-style-library-assembly-review.md)。
+- 核对P10九类模板、模板编译器、三个P10相关测试文件、提示词引用检查、74张风格卡的Schema/索引/适配规则及P10任务定义/资源注册。
+- 复核人物四格身份母版/八格补充板规则：T03仍将char-4、char-8、none作为互斥单值；CHAR-8 fixture的references为空，测试没有验证对应四格母版已存在或已规划。沿用AUD-D5-001、AUD-D4-013、AUD-D7-004。
+- 复核场景/道具/静态特效条件装配：T04仍将M04、M05、M06无条件列为required；测试只检查场景模板/M08加载，没有检查不相关专业模块是否被排除。沿用AUD-D4-012、AUD-D7-013。
+- 风格库结构测试覆盖74卡、媒介分类、参数槽、Schema、索引、查询推荐及阶段提取；但风格卡到P10提示词的集成样例仅用卡01，并由测试代码人工填写CHAR-4变量，未覆盖多媒介、多资产类型及卡片条件/负向约束转译。新增AUD-D7-023（S2）。
+- 明确模板编译器将语义状态标记为NEEDS_REVIEW是正确边界；机械插值成功不等于专业语义验收，不应通过自动化替代专业审稿。
+- 本批未运行测试/CLI/CI，未修改任何技能、任务、资源注册、模板、脚本、测试或fixture；不进入整改实施。
