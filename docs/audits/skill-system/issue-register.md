@@ -16,6 +16,7 @@
 | AUD-D6-001 | D6 | 总控SKILL、workflow-anchors和phase-validation-spec的职责边界未完整写清：总控维护阶段调用路由及摘要表，workflow-anchors维护阶段/技能/入口/任务范围映射、生命周期与阶段输入输出/退出条件，phase-validation-spec只维护状态/验收纪律及内容审查清单；三处重复阶段映射和摘要尚未声明唯一事实源，且总控与workflow-anchors均把详细阶段契约指向phase-validation-spec，而phase-validation-spec又明确把具体工作内容指回workflow-anchors，形成职责指引循环和错误定位 | confirmed | S2 |
 | AUD-D6-002 | D6 | P9 screenplay-writing与p9-editorial-pipeline同时描述编辑、连续性和验收内容；目前确认存在内容交叉，但是否形成多个权威定义需完成逐段事实源归属核对 | probable | S2 |
 | AUD-D6-003 | D6 | `scripts/validate_witness_fidelity.py` 是未被当前技能、脚本README或项目核验入口引用的WUGUO/40回专用转录一致性工具，默认路径仍使用`digital-witnesses/wuguo`及`authoritative-text/san-sui-ping-yao-40-wuguo-v0.1`；与当前通用P1边界及既有用户决定存在潜在冲突，需确定其归档/删除/隔离策略 | confirmed | S2 |
+| AUD-D6-004 | D6 | `docs/audits/skill-system/README.md`的批次报告索引只列到第九批，但仓库已存在第十至第十四批专项审查报告；审查成果已落盘却未进入目录索引，容易导致续接会话误判审查进度。需补齐第十至第十五批报告索引并建立后续批次同步规则 | confirmed | S2 |
 | AUD-D4-002 | D4 | P9-T01—T08详细锚点存在，但主技能任务链到详细执行章节的定位闭环仍需逐项核验；不能把已有锚点误报为不存在 | probable | S2 |
 | AUD-D4-003 | D4 | P12-T01要求执行模型适配，且当前项目已确认使用Seedance 2.5全能参考；任务定义只装配P12-T01、M01、M02，没有装配已登记的`n2d-p12-adapter-seedance25`。`test_p12_seedance_adapter_registered_separately`只验证可单独读取，任务资源测试也未把适配器纳入T01实际装配，故默认P12任务上下文缺少专用适配契约 | confirmed | S2 |
 | AUD-D4-004 | D4 | P11-T02负责空间/人物初态及道具交接；M02明确要求道具实例、持有者、手位及前后状态事件按M07模板记录，M03也要求交接后持有状态明确，但T02 required_resources未装配M07，已确认T02状态事件设计缺少其引用的专业事实源。T03-M04对M01镜头取舍职责的引用属于前置任务产物继承问题，结合AUD-D4-010判断，不据此要求无条件重复装配M01 | confirmed | S2 |
@@ -303,3 +304,14 @@
 - P14声音证据回退场景继续由AUD-D3-001追踪；P13 Cue Sheet结构化追踪继续由AUD-D7-017追踪。
 - 本批发现`scripts/n2d_validation.py`旧TASKS常量与新版任务数量不一致，但该旧布局验证器已按AUD-D4-011/AUD-D7-012退役，本批明确排除，不恢复双体系兼容。
 - 本批未运行测试/CLI/CI，未执行真实项目package编译，未生成媒体，未修改技能、任务定义、资源注册、编译器、测试或路由fixture。
+
+## 第十五批：P0—P14全体系集成增量复核
+
+- 新增独立报告：[`D15-p0-p14-integrated-seven-dimension-review.md`](D15-p0-p14-integrated-seven-dimension-review.md)。
+- 本批以第四批跨阶段集成审查、第五批路由与规则矩阵为基线，不重新设计P0—P14架构；增量复核D1—D7问题及第六至第十四批新证据。
+- 确认当前结构化任务29项（P0五项、P10—P14二十四项），资源注册90条；P1—P9继续采用Markdown任务锚点，不强制迁移到结构化任务JSON。
+- 确认资源装配缺口和局部修订依赖状态语义问题仍由既有AUD-D4-003/004/005/006/010/012/015等追踪；自然语言路由和测试闭环缺口仍由AUD-D3-001、AUD-D7-016/019/020/027等追踪。
+- 新增AUD-D6-004（S2 confirmed）：README批次报告索引停留在第九批，未登记已存在的D10—D14报告。本批同步补齐索引至第十五批。
+- 本批复核前问题登记55项；新增后56项：confirmed 42、probable 2、needs_research 3、not_an_issue 9；S1 18、S2 38。数量仅用于盘点，不代表独立整改工单数。
+- 建议按六组整改依赖推进：总控/阶段事实源与任务覆盖；横向路由与局部修订；专业模块资源装配；P10资产/风格跨层闭环；P11—P14机械契约与完整交付集成；测试可靠性与测试边界。
+- 本批仅静态审查和审查记录维护；未运行测试/CLI/CI，未修改技能、任务定义、资源注册、机械脚本或测试行为。
