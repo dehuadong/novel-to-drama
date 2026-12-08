@@ -62,7 +62,7 @@ class ResourceTests(unittest.TestCase):
             for index, line in enumerate(visible):
                 if not re.search(r"<!--\s*N2D-(?:P\d+-(?:T|M)\d+|ENTRY-P\d+-T\d+)\b", line):
                     continue
-                following = next((item for item in visible[index + 1:] if item.strip()), "")
+                following = next((item for item in visible[index + 1:] if item.strip() and not item.strip().startswith("<!--")), "")
                 self.assertRegex(following, r"^#{1,6}\s", str(path) + ": " + line)
 
     def test_conditions(self):
