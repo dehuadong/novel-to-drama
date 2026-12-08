@@ -140,6 +140,22 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             self.assertEqual(case["current_phase"], "P12")
             self.assertEqual(case["routes"][0]["skill"], skill)
 
+    def test_new_natural_language_cases_route_back_to_the_source_phase(self):
+        expected = {
+            "RT-16": "original-work-research",
+            "RT-17": "original-work-research",
+            "RT-18": "story-mining",
+            "RT-19": "story-mining",
+            "RT-20": "drama-adaptation-development",
+            "RT-22": "ai-screenplay-development",
+            "RT-23": "ai-screenplay-development",
+            "RT-24": "ai-screenplay-development",
+        }
+        for case_id, skill in expected.items():
+            case = self.by_id[case_id]
+            self.assertNotEqual(case["current_phase"], None)
+            self.assertEqual(case["routes"][0]["skill"], skill)
+
     def test_source_repairs_precede_affected_downstream_work(self):
         expected_orders = {
             "RT-10": [
