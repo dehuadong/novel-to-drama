@@ -130,7 +130,7 @@ P10不生成图片。交付的每条提示词必须可以独立复制给GPT Imag
 
 ## 6. 模板调用
 
-人物身份母版调用 `asset-image-layout-and-purity.md` N2D-P10-M03 与 N2D-P10-TPL-CHAR-4；有明确细节表现需求时，才在四格身份母版之外追加 N2D-P10-TPL-CHAR-8。固定群体调用 N2D-P10-TPL-GROUP-3，不与个人身份母版混用。人物板背景及照明遵守M03固定项；共享风格按 [专业转译协议](style-library/translation.md) 取适用静态槽，不覆盖模板固定项。特殊形态按单一视觉目标独立设计；母版引用与衍生提示词交付统一见 `image-prompt-delivery.md` N2D-P10-M07。
+人物身份母版调用 `asset-image-layout-and-purity.md` N2D-P10-M03 与 N2D-P10-TPL-CHAR-4；有明确细节表现需求时，才在四格身份母版之外追加 N2D-P10-TPL-CHAR-8。固定群体调用 N2D-P10-TPL-GROUP-3，不与个人身份母版混用。人物板背景及照明遵守 N2D-P10-M03 固定项；共享风格按 [专业转译协议](style-library/translation.md) 取适用静态槽，不覆盖模板固定项。特殊形态按单一视觉目标独立设计；母版引用与衍生提示词交付统一见 `image-prompt-delivery.md` N2D-P10-M07。
 
 ## 7. 人物资产验收
 
