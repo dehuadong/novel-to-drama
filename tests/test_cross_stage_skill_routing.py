@@ -124,11 +124,23 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             self.assertIn(phrase, self.controller)
 
     def test_local_revision_does_not_escalate_to_full_phase_rerun(self):
-        for case in self.cases:
-            if case["intent"] == "local_revision":
-                all_tasks = [task for route in case["routes"] for task in route["tasks"]]
-                self.assertTrue(all_tasks, case["id"])
-                self.assertFalse(any("完整阶段" in item or "完整重做" in item for item in case["forbidden_actions"]), case["id"])
+        expected = {
+            "RT-02": (10, [3]), "RT-03": (10, [4]), "RT-04": (10, [4]),
+            "RT-05": (11, [2, 3, 4, 5]), "RT-06": (12, [1, 3]),
+            "RT-07": (12, [2]), "RT-08": (13, [1, 2]),
+            "RT-09": (13, [3, 4]), "RT-14": (10, [3, 5]),
+            "RT-16": (1, [3, 4, 5, 6]), "RT-17": (2, [2]),
+            "RT-18": (3, [2, 3, 4]), "RT-19": (4, [2, 3, 5]),
+            "RT-20": (5, [2, 7]), "RT-21": (6, [3, 4]),
+            "RT-22": (7, [3, 4]), "RT-23": (8, [2, 3]),
+            "RT-24": (9, [4]),
+        }
+        local_ids = {c["id"] for c in self.cases if c["intent"] == "local_revision"}
+        self.assertTrue(local_ids.issubset(expected))
+        for case_id, (phase, numbers) in expected.items():
+            with self.subTest(case=case_id):
+                route = self.by_id[case_id]["routes"][0]
+                self.assertEqual(route["tasks"], [f"N2D-P{phase}-T{n:02d}" for n in numbers])
 
     def test_routes_follow_declared_stage_skill_mapping(self):
         workflow = (ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
@@ -245,7 +257,12 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
 
     def test_skill_descriptions_expose_revision_capabilities(self):
         required = {
-            "visual-asset-prompt-design": ("人物造型", "场景", "修订"),
+            "ancient-text-to-drama": ("配置局部调整", "具体任务"),
+            "original-work-research": ("正文缺段", "人物关系", "世界观"),
+            "story-mining": ("边界/关联调整", "事件链", "局部修订"),
+            "drama-adaptation-development": ("人物影视化", "奇幻视听", "局部修订"),
+            "ai-screenplay-development": ("人物弧线", "对白艺术润色", "内容修订"),
+            "visual-asset-prompt-design": ("人物造型", "场景", "修订", "空间白模", "风格转译"),
             "storyboard-development": ("镜头表现", "站位", "修订"),
             "shot-prompt-design": ("生成段", "时间轴", "诊改"),
             "audio-editing-design": ("配音", "音效", "剪辑"),
