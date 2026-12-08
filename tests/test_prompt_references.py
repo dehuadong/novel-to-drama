@@ -258,3 +258,48 @@ class PromptReferences(unittest.TestCase):
             with self.assertRaises(ConfigError) as error:
                 compile_prompt("image", data, resolved_records=records)
             self.assertEqual(error.exception.code, code)
+
+
+    def test_white_block_derivative_project_cli(self):
+        import json
+        import tempfile
+        import subprocess
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "config.json"
+            config.write_text(json.dumps({"schema_version": 1, "project_id": "demo", "title": "Demo", "root": ".", "parts": {"production": {"state_path": "state.json"}}, "inputs": {"script_ref": {"path": "script.md", "revision": "1"}}}), encoding="utf-8")
+            (root / "script.md").write_text("测试剧本", encoding="utf-8")
+            artifact = {"artifact_id": "A1", "path": "assets.md", "revision": "1", "kind": "asset_inventory", "workline": "A"}
+            (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production", "artifacts": [artifact]}), encoding="utf-8")
+            record = {"id": "room-master", "kind": "image_target", "asset_id": "room", "template_id": "SCENE-MASTER"}
+            def save():
+                (root / "assets.md").write_text("<!-- N2D-RECORD: room-master -->\n\n```json\n" + json.dumps(record) + "\n```\n", encoding="utf-8")
+            save()
+            data = {"schema_version": 1, "scope": {"project": "demo", "workline": "A"},
+                    "template_id": "WHITE-BLOCK", "creation_mode": "derivative", "asset_id": "room",
+                    "references": [{"asset": "room-master", "role": "geometry", "status": "planned",
+                                    "template_id": "SCENE-MASTER", "asset_id": "room",
+                                    "ref": {"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "room-master", "revision": "1"}}],
+                    "values": {"changes": "建筑与固定陈设改为灰白素模，增加两名站位人偶",
+                               "composition": "东南斜俯视，完整显示门至桌案的通道",
+                               "people_count": "恰好两名人偶",
+                               "blocking": "红色人偶站在南门内一米处，身体及头部朝北；蓝色人偶站在北侧桌案南缘，身体及头部朝南，两人相向站立",
+                               "prop_positions": "一卷文书平放于北侧桌案中央",
+                               "cutaway": "移除屋顶及南墙上部，保留门洞和其余墙体"}}
+            def invoke():
+                run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/n2d.py"), "compile", "image", "--input", "-", "--config", str(config), "--workline", "A"], input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
+                return run.returncode, json.loads(run.stdout)
+            code, envelope = invoke()
+            self.assertEqual(code, 0, envelope)
+            result = envelope["result"]
+            self.assertEqual(result["master_dependency_status"], "RECORD_MATCHED")
+            self.assertEqual(result["master_sources"][0]["source_locator"]["artifact_id"], "A1")
+            self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
+            for value in data["values"].values():
+                self.assertIn(value, result["prompt"])
+            self.assertNotRegex(result["prompt"], r"room-master|N2D-|\\[REF:|图像输入侧")
+            record["asset_id"] = "other-room"
+            save()
+            code, envelope = invoke()
+            self.assertNotEqual(code, 0)
+            self.assertIn("DERIVATIVE_MASTER_MISMATCH", [d["code"] for d in envelope["diagnostics"]])
