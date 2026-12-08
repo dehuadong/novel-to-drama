@@ -187,7 +187,7 @@
       "id": "N2D-P10-T04",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p10-t04",
         "n2d-p10-m03",
@@ -325,6 +325,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p10-m06",
+          "condition": {
+            "op": "eq",
+            "key": "continuity_review",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [
@@ -360,6 +369,10 @@
         "complex_space": [
           true,
           false
+        ],
+        "continuity_review": [
+          true,
+          false
         ]
       }
     },
@@ -367,7 +380,7 @@
       "id": "N2D-P10-T05",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "4",
+      "definition_version": "5",
       "required_resources": [
         "n2d-p10-t05",
         "n2d-p10-m07",
@@ -578,6 +591,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p10-m06",
+          "condition": {
+            "op": "eq",
+            "key": "continuity_review",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [
@@ -620,6 +642,10 @@
         "identity_master_state": [
           "existing",
           "planned"
+        ],
+        "continuity_review": [
+          true,
+          false
         ]
       }
     },
