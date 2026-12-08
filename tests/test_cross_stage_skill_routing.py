@@ -161,6 +161,37 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             content = (root / filename).read_text(encoding="utf-8")
             self.assertRegex(content, rf"<!-- {anchor}(?: -->| \|)")
 
+    def test_all_p9_professional_tasks_have_explicit_execution_routes(self):
+        skill = (ROOT / SKILLS["ai-screenplay-development"]).read_text(encoding="utf-8")
+        pipeline = (ROOT / ".agents/skills/ai-screenplay-development/references/p9-editorial-pipeline.md").read_text(encoding="utf-8")
+        expected = {
+            1: ("剧本初稿创作", "初稿创作"),
+            2: ("剧本独立诊断", "独立编辑诊断"),
+            3: ("剧本结构与内容修订", "结构与内容修订"),
+            4: ("对白及场景艺术润色", "场景与对白润色"),
+            5: ("连续性与制作适配审读", "连续性与制作适配审读"),
+            6: ("多视角独立审稿", "多视角独立审稿"),
+            7: ("按审稿意见定向修订及复审", "修订复审与关闭"),
+            8: ("剧本定稿验收", "P9 定稿验收"),
+        }
+        for n, (intent, method) in expected.items():
+            task = f"N2D-P9-T{n:02d}"
+            execution = f"N2D-EXEC-P9-T{n:02d}"
+            with self.subTest(task=task):
+                row = next(line for line in self.controller.splitlines() if line.startswith("| " + intent))
+                self.assertIn(task, row)
+                self.assertIn(execution, row)
+                section = skill.split(f"<!-- {task} -->", 1)[1].split("<!-- N2D-P9-T", 1)[0]
+                self.assertIn(execution, section)
+                marker = f"<!-- {execution} | skill: ai-screenplay-development | task: {task} -->"
+                self.assertEqual(pipeline.count(marker), 1)
+                body = pipeline.split(marker, 1)[1].split("<!-- N2D-P9-T", 1)[0]
+                self.assertIn(method, body)
+                self.assertGreater(len(body.strip()), 100)
+        self.assertIn("诊断请求只交付诊断", skill)
+        self.assertIn("局部审查不得冒充全剧验收", skill)
+        self.assertIn("不自动重跑初稿", skill)
+
     def test_routes_follow_declared_stage_skill_mapping(self):
         workflow = (ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
         mapping = {}
@@ -280,7 +311,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             "original-work-research": ("正文缺段", "人物关系", "世界观"),
             "story-mining": ("边界/关联调整", "事件链", "局部修订"),
             "drama-adaptation-development": ("人物影视化", "奇幻视听", "局部修订"),
-            "ai-screenplay-development": ("人物弧线", "对白艺术润色", "内容修订"),
+            "ai-screenplay-development": ("人物弧线", "对白艺术润色", "内容修订", "独立诊断", "连续性审读", "多视角独立审稿", "定向修订与复审"),
             "visual-asset-prompt-design": ("人物造型", "场景", "修订", "空间白模", "风格转译"),
             "storyboard-development": ("镜头表现", "站位", "修订"),
             "shot-prompt-design": ("生成段", "时间轴", "诊改"),
