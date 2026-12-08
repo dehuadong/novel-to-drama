@@ -103,7 +103,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p10-m06", selected(1, {"continuity_review": True}))
         self.assertTrue({"n2d-p10-m09", "n2d-p10-m03", "style-fit", "style-translation"} <= selected(2))
         for board in ("char-4", "char-8"):
-            ids = selected(3, {"character_board": board, "group_board": False})
+            ids = selected(3, {"character_board": board, "identity_master_state": "planned", "group_board": False})
             self.assertIn("n2d-p10-tpl-" + board, ids)
             self.assertNotIn("n2d-p10-tpl-" + ("char-8" if board == "char-4" else "char-4"), ids)
             self.assertNotIn("n2d-p10-tpl-group-3", ids)
