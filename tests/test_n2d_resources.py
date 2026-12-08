@@ -181,10 +181,34 @@ class ResourceTests(unittest.TestCase):
             context = dict(zip(keys, values))
             ids = {r["id"] for r in task("N2D-P10-T04", context=context)["resources"]}
             with self.subTest(context=context):
-                self.assertEqual("n2d-p10-m04" in ids, any(context[k] for k in ("scene_master", "scene_five", "empty_white")))
+                self.assertEqual("n2d-p10-m04" in ids, any(context[k] for k in ("scene_master", "scene_five", "empty_white", "complex_space")))
                 self.assertEqual("n2d-p10-m05" in ids, any(context[k] for k in ("prop_single", "prop_four", "static_vfx")))
                 self.assertEqual("n2d-p10-m06" in ids, context["static_vfx"] or context["continuity_review"])
                 self.assertEqual("n2d-p10-m08" in ids, any(context[k] for k in ("scene_five", "empty_white", "complex_space")))
+
+    def test_design_objects_without_fixed_templates(self):
+        base = dict(scene_master=False, scene_five=False, prop_single=False,
+                    prop_four=False, empty_white=False)
+        cases = [
+            ({}, set()),
+            ({"scene_design": True}, {"n2d-p10-m04"}),
+            ({"prop_design": True}, {"n2d-p10-m05"}),
+            ({"complex_space": True}, {"n2d-p10-m04", "n2d-p10-m08"}),
+            ({"scene_design": True, "prop_design": True},
+             {"n2d-p10-m04", "n2d-p10-m05"}),
+            ({"scene_design": False, "prop_design": False}, set()),
+        ]
+        methods = {"n2d-p10-m04", "n2d-p10-m05", "n2d-p10-m08"}
+        for choices, expected in cases:
+            with self.subTest(choices=choices):
+                loaded = {r["id"]: r["content"] for r in task(
+                    "N2D-P10-T04", context={**base, **choices})["resources"]}
+                self.assertEqual(methods & loaded.keys(), expected)
+                self.assertFalse(any(k.startswith("n2d-p10-tpl-") for k in loaded))
+                if "n2d-p10-m04" in expected:
+                    self.assertIn("唯一固定方向基准", loaded["n2d-p10-m04"])
+                if "n2d-p10-m05" in expected:
+                    self.assertIn("部件连接", loaded["n2d-p10-m05"])
 
     def test_p12_seedance_adapter_registered_separately(self):
         entry = resource("n2d-p12-adapter-seedance25")
