@@ -69,6 +69,21 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                         self.assertIn(module, skill_text)
                         self.assertIn(module, markers, f"{module} must resolve to a reference anchor")
 
+    def test_selected_routes_load_actual_professional_resources(self):
+        import sys
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_resources import task
+        cases = [
+            ("RT-02", "N2D-P10-T03", {"character_board": "char-4", "group_board": False}, "n2d-p10-m10"),
+            ("RT-05", "N2D-P11-T02", {}, "n2d-p11-m07"),
+            ("RT-25", "N2D-P14-T04", {"model_adapter": "seedance25"}, "n2d-p12-adapter-seedance25"),
+        ]
+        for case_id, task_id, context, expected in cases:
+            with self.subTest(case=case_id):
+                self.assertIn(task_id, [t for route in self.by_id[case_id]["routes"] for t in route["tasks"]])
+                resources = {r["id"]: r["content"] for r in task(task_id, context=context)["resources"]}
+                self.assertTrue(resources[expected].strip())
+
     def test_fixture_covers_natural_language_routing_for_every_phase_p0_to_p14(self):
         covered = set()
         for case in self.cases:
