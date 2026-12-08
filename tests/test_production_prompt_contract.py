@@ -112,11 +112,22 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn(ref, skill)
         self.assertTrue((ROOT / ".agents/skills/ai-production-prompt-development/references" / ref).is_file())
 
-    def test_project_brief_records_seedance_profile(self):
+    def test_project_model_selection_stays_out_of_generic_skills(self):
         brief = self.read("projects/san-sui-ping-yao/00-project/project-brief.md")
         self.assertIn("Seedance 2.5", brief)
         self.assertIn("指定使用全能参考（R2V）模式", brief)
         self.assertIn("首帧/首尾帧", brief)
+        generic_paths = (
+            ".agents/skills/shot-prompt-design/SKILL.md",
+            ".agents/skills/shot-prompt-design/references/model-adapters.md",
+            ".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md",
+            ".agents/skills/ai-production-prompt-development/SKILL.md",
+        )
+        for path in generic_paths:
+            text = self.read(path)
+            self.assertNotIn("当前项目已选 Seedance", text, path)
+            self.assertNotIn("本项目默认使用Seedance", text, path)
+        self.assertIn("只有项目明确选用 Seedance 2.5 时才调用本文件", self.read(generic_paths[2]))
 
 
 if __name__ == "__main__":
