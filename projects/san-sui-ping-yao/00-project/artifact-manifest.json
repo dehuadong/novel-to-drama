@@ -2498,6 +2498,49 @@
       "artifact_type": "character_image_prompts",
       "phase_anchor": "N2D-P10",
       "path": "06-production-prompts/YONGER-E01-P10-T03-人物资产提示词.md",
+      "version": "0.2",
+      "status": "reviewed",
+      "workline": "yonger",
+      "scope": "episode-01",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P10-YONGER-E01-INVENTORY",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-YONGER-E01-STYLE",
+          "version": "0.2"
+        }
+      ],
+      "description": "T03人物资产索引；分类规划、核心/常驻人物提示词、单集功能角色提示词、群像/群演规划拆分文档"
+    },
+    {
+      "artifact_id": "A-P10-YONGER-E01-ENVIRONMENT",
+      "artifact_type": "environment_image_prompts",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/YONGER-E01-P10-T04-场景道具特效提示词.md",
+      "version": "0.5",
+      "status": "reviewed",
+      "workline": "yonger",
+      "scope": "episode-01",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P10-YONGER-E01-INVENTORY",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-YONGER-E01-STYLE",
+          "version": "0.2"
+        }
+      ]
+    },
+    {
+      "artifact_id": "A-P10-YONGER-E01-CHARACTER-PLAN",
+      "artifact_type": "character_asset_plan",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/YONGER-E01-P10-T03-人物资产分类与母版规划.md",
       "version": "0.1",
       "status": "reviewed",
       "workline": "yonger",
@@ -2515,11 +2558,53 @@
       ]
     },
     {
-      "artifact_id": "A-P10-YONGER-E01-ENVIRONMENT",
-      "artifact_type": "environment_image_prompts",
+      "artifact_id": "A-P10-YONGER-E01-CHARACTER-CORE",
+      "artifact_type": "core_character_prompts",
       "phase_anchor": "N2D-P10",
-      "path": "06-production-prompts/YONGER-E01-P10-T04-场景道具特效提示词.md",
-      "version": "0.5",
+      "path": "06-production-prompts/YONGER-E01-P10-T03A-核心及常驻人物资产提示词.md",
+      "version": "0.2",
+      "status": "reviewed",
+      "workline": "yonger",
+      "scope": "episode-01",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P10-YONGER-E01-INVENTORY",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-YONGER-E01-STYLE",
+          "version": "0.2"
+        }
+      ]
+    },
+    {
+      "artifact_id": "A-P10-YONGER-E01-CHARACTER-EPISODIC",
+      "artifact_type": "episodic_character_prompts",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/YONGER-E01-P10-T03B-单集功能角色资产提示词.md",
+      "version": "0.1",
+      "status": "reviewed",
+      "workline": "yonger",
+      "scope": "episode-01",
+      "source_refs": [],
+      "depends_on": [
+        {
+          "artifact_id": "A-P10-YONGER-E01-INVENTORY",
+          "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-YONGER-E01-STYLE",
+          "version": "0.2"
+        }
+      ]
+    },
+    {
+      "artifact_id": "A-P10-YONGER-E01-CHARACTER-GROUP",
+      "artifact_type": "group_and_extra_asset_plan",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/YONGER-E01-P10-T03C-群像与群演资产规划.md",
+      "version": "0.1",
       "status": "reviewed",
       "workline": "yonger",
       "scope": "episode-01",
