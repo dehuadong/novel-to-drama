@@ -235,6 +235,7 @@ def main(argv=None):
                         "revision": script_ref["revision"],
                         "sha256": hashlib.sha256(script_bytes).hexdigest()
                     })
+            resolved_image_records = None
             if args.compile_kind in ("image", "preview"):
                 validation = {"status": "OK", "diagnostics": []}
                 if args.config or args.workline:
@@ -274,6 +275,7 @@ def main(argv=None):
                         data["storyboard"] = row["payload"]
                         resolved.append({"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
                                          "record_id": row["id"], **row["version"]})
+                    resolved_image_records = []
                     references = data.get("references", [])
                     if not isinstance(references, list):
                         raise ConfigError("INVALID_REFERENCE", "references must be a list")
@@ -293,6 +295,7 @@ def main(argv=None):
                             raise ConfigError("STALE_REFERENCE", str(ref))
                         if "selector" in ref:
                             raise ConfigError("UNVERIFIED_SELECTOR", str(ref))
+                        resolved_image_records.append((item, row))
                         resolved.append({"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
                                          "record_id": row["id"], **row["version"]})
                     data["resolved_source_versions"] = resolved
@@ -413,7 +416,7 @@ def main(argv=None):
                 result["diagnostics"] = validation["diagnostics"]
                 result["coverage"] = validation["coverage"]
             else:
-                result = compile_prompt(args.compile_kind, data)
+                result = compile_prompt(args.compile_kind, data, resolved_records=resolved_image_records)
             envelope["result"] = result
             envelope["diagnostics"] = validation["diagnostics"]
             for item in result.get("node_diagnostics", []):
