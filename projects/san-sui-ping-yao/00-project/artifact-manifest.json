@@ -2519,7 +2519,7 @@
       "artifact_type": "environment_image_prompts",
       "phase_anchor": "N2D-P10",
       "path": "06-production-prompts/YONGER-E01-P10-T04-场景道具特效提示词.md",
-      "version": "0.2",
+      "version": "0.3",
       "status": "reviewed",
       "workline": "yonger",
       "scope": "episode-01",
