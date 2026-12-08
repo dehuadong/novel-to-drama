@@ -488,7 +488,23 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P12-ADAPTER-SEEDANCE25",
-      "adapter_key": "seedance25/all-reference"
+      "model_key": "seedance25",
+      "model_capabilities": {
+        "model": "Seedance 2.5",
+        "reference_types": [
+          "image",
+          "video",
+          "audio"
+        ],
+        "max_reference_counts": {
+          "image": 30,
+          "video": 10,
+          "audio": 10
+        },
+        "max_duration_seconds": 30,
+        "evidence_url": "https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
+        "verified_on": "2026-12-06"
+      }
     },
     {
       "id": "p13-entry",
