@@ -44,6 +44,30 @@ def package_input():
 
 
 class PackageCoverageTests(unittest.TestCase):
+    def test_visual_style_baseline_coverage_and_groups(self):
+        data = package_input()
+        baseline = {"id": "09", "version": "1", "sha256": "a" * 64,
+                    "branch": None, "hybrid_roles": None}
+        first, second = data["source_catalog"]
+        item = data["ordered_batches"][1]["artifact_refs"][0]
+        item["style_required"] = True
+        def codes():
+            return {d["code"] for d in validate_package(data)["diagnostics"]}
+        self.assertIn("MISSING_STYLE_BASELINE", codes())
+        second["payload"]["style_baseline"] = dict(baseline)
+        self.assertEqual(validate_package(data)["status"], "OK")
+        first["payload"]["style_baseline"] = dict(baseline)
+        self.assertEqual(validate_package(data)["status"], "OK")
+        second["payload"]["style_baseline"]["id"] = "01"
+        self.assertIn("STYLE_INHERITANCE_MISMATCH", codes())
+        item["style_group"] = "dream"
+        self.assertIn("MISSING_STYLE_GROUP_REASON", codes())
+        item["style_group_reason"] = "梦境段落采用独立视觉媒介，需专业复核。"
+        self.assertEqual(validate_package(data)["status"], "OK")
+        self.assertEqual(compile_package(data)["acceptance_status"], "NOT_ACCEPTED")
+        second["payload"]["style_baseline"].pop("sha256")
+        self.assertIn("INVALID_STYLE_BASELINE", codes())
+
     def test_valid_multi_batch_package_and_order(self):
         data = package_input()
         result = compile_package(data)
