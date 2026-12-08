@@ -90,6 +90,37 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         failed = [c["id"] for c in checks if c["status"] == "FAIL"]
         if failed:
             raise ConfigError("IMAGE_REFERENCE_INVALID", ", ".join(failed))
+        if mode == "derivative" and payload["template_id"] != "CHAR-8":
+            allowed = {
+                "CHAR-4": {"CHAR-4"},
+                "SCENE-MASTER": {"SCENE-MASTER", "SCENE-5"},
+                "SCENE-5": {"SCENE-MASTER", "SCENE-5"},
+                "PROP-1": {"PROP-1", "PROP-4"},
+                "PROP-4": {"PROP-1", "PROP-4"},
+                "GROUP-3": {"GROUP-3"},
+                "WHITE-EMPTY": {"SCENE-MASTER", "SCENE-5", "WHITE-EMPTY"},
+                "WHITE-BLOCK": {"SCENE-MASTER", "SCENE-5", "WHITE-EMPTY", "WHITE-BLOCK"},
+            }[payload["template_id"]]
+            field = "identity_id" if payload["template_id"] == "CHAR-4" else "asset_id"
+            entity = payload.get(field)
+            masters = [ref for ref in references if ref.get("template_id") in allowed
+                       and ref.get(field) == entity]
+            if not isinstance(entity, str) or not entity.strip() or not masters:
+                raise ConfigError("DERIVATIVE_MASTER_REQUIRED", "matching master template and " + field + " required")
+            result["master_dependency_status"] = "DECLARED_ONLY"
+            if resolved_records is not None:
+                sources = []
+                for master in masters:
+                    rows = [row for item, row in resolved_records if item == master]
+                    if len(rows) != 1:
+                        raise ConfigError("DERIVATIVE_MASTER_UNRESOLVED", master["asset"])
+                    row = rows[0]
+                    record = row["payload"]
+                    if row["kind"] != "image_target" or record.get("template_id") != master["template_id"] or record.get(field) != entity:
+                        raise ConfigError("DERIVATIVE_MASTER_MISMATCH", master["asset"])
+                    sources.append({k: row[k] for k in ("scope", "source_locator", "version")})
+                result["master_dependency_status"] = "RECORD_MATCHED"
+                result["master_sources"] = sources
         if payload["template_id"] == "CHAR-8":
             identity = payload.get("identity_id")
             masters = [ref for ref in references if ref.get("template_id") == "CHAR-4"
