@@ -20,7 +20,7 @@
 | AUD-D4-003 | D4 | P12-T01要求执行模型适配，且当前项目已确认使用Seedance 2.5全能参考；任务定义只装配P12-T01、M01、M02，没有装配已登记的`n2d-p12-adapter-seedance25`。`test_p12_seedance_adapter_registered_separately`只验证可单独读取，任务资源测试也未把适配器纳入T01实际装配，故默认P12任务上下文缺少专用适配契约 | confirmed | S2 |
 | AUD-D4-004 | D4 | P11-T02负责空间/人物初态及道具交接；M02明确要求道具实例、持有者、手位及前后状态事件按M07模板记录，M03也要求交接后持有状态明确，但T02 required_resources未装配M07，已确认T02状态事件设计缺少其引用的专业事实源。T03-M04对M01镜头取舍职责的引用属于前置任务产物继承问题，结合AUD-D4-010判断，不据此要求无条件重复装配M01 | confirmed | S2 |
 | AUD-D4-005 | D4/D7 | `n2d_resources.task()` 返回依赖任务ID顺序，但只装配当前任务的required/conditional resources，不自动合并依赖任务的资源。需确认执行协议是否要求调用者显式执行/读取依赖任务，及局部任务路由是否能安全处理该约定 | confirmed | S1 |
-| AUD-D4-006 | D4 | P13-M04将P12-M07作为P12段内声音事实源，P14-M01/M04引用P11-M07、P12-M07及P13-M01—M04；对应P13/P14任务定义未显式装配这些跨阶段模块。需区分回查项目事实记录与必读专业模块的边界 | needs_research | S2 |
+| AUD-D4-006 | D4 | P13-M04将P12-M07作为P12段内声音事实源，并在需要统筹音乐时引用P13-M03的Cue；但P13-T04只装配T04/M04。P14-M01/M04也引用P11-M07、P12-M07及P13-M01—M04。需明确专业模块条件加载与项目源记录按需查询的边界，避免将全部跨阶段模块无条件塞入任务 | needs_research | S2 |
 | AUD-D4-007 | D4 | workflow-anchors.md正式列出P6-T01—T04，并规定任务锚点必须标记实际执行小节；但总控SKILL.md仅在N2D-ENTRY-P6之后以普通项目符号列出四个任务，没有对应任务锚点注释或独立可定位小节 | confirmed | S2 |
 | AUD-D4-009 | D4 | 旧项目核验器将部分P1检查定位到历史N2D-P1-T07；该核验器及旧任务契约已退役，不属于新版项目入口或验收流程，无需修复 | not_an_issue | S2 |
 | AUD-D4-010 | D4/D3 | P10—P14任务定义采用线性前置依赖链；`task()`会返回当前任务所有前置任务的dependency_order，但不读取项目任务/产物状态判断哪些已完成，也不区分“验证既有前置成果”与“重新执行前置任务”。实现只按当前任务的required/conditional资源装配，不自动合并前置任务资源；调用者必须理解dependency_order并另行判断前置成果/资源是否已满足。与局部修订只执行必要任务的要求之间仍缺少状态解析与资源继承契约 | confirmed | S1 |
@@ -48,7 +48,7 @@
 | AUD-D7-015 | D7 | P6在workflow-anchors中正式声明T01—T04，并明确要求任务锚点标记实际执行小节；总控SKILL仅以反引号任务清单列出四项，没有对应HTML任务锚点，现有测试只检查P6入口而未发现任务锚点缺失 | confirmed | S2 |
 | AUD-D4-014 | D4/D7 | 旧布局核验器`TASKS`常量只登记P9 T01—T03；该旧核验器已退役，不作为当前P9任务状态依据，无需修复 | not_an_issue | S2 |
 | AUD-D7-016 | D7 | 当前14个跨阶段路由fixture没有P5—P9任务对象场景；技能路由一致性测试验证P5/P7/P8/P9阶段入口存在，但没有验证用户提出局部改写对白、调整人物弧线、重构场景结构、重做独立审稿/连续性审查时能否准确路由到对应任务及专业细则 | confirmed | S2 |
-| AUD-D7-017 | D7 | P13已建立可选BGM Cue Sheet，含Cue版本、来源范围、P12引用、计划/实际时间、检索筛选、原创音乐提示词、素材/听审/版权等独立状态；现有`test_n2d_audio.py`与`test_n2d_sound_records.py`只覆盖通用声音记录编译/索引，`test_production_prompt_contract.py::test_p13_audio_reference_is_wired`只检查P13参考文件存在，未验证Cue Sheet字段契约、可选性、状态独立性及P12补充/替代关系；P14也缺少针对这些Cue证据边界的回归断言 | confirmed | S2 |
+| AUD-D7-017 | D7 | P13已建立可选BGM Cue Sheet，含Cue版本、来源范围、P12引用、计划/实际时间、检索筛选、原创音乐提示词、素材/听审/版权等独立状态；但项目索引与音频编译器仅支持voice_profile/utterance/sound_event/edit_link四类记录，没有Cue专属记录kind、按Cue ID查询/版本引用或字段校验。现有`test_n2d_audio.py`与`test_n2d_sound_records.py`只覆盖通用声音记录编译/索引，未验证Cue字段契约、可选性、状态独立性及P12补充/替代关系；P14也缺少Cue证据边界回归断言 | confirmed | S2 |
 | AUD-D7-018 | D7 | `tests/test_skill_routing_consistency.py::test_agents_remains_short_and_contains_only_the_generic_source_guard`断言AGENTS.md字符数小于1600；当前AGENTS.md实际为1696字符，静态对照即可确认该断言不成立，若执行该测试将失败。测试的固定长度门槛与当前已批准的仓库规范内容不一致 | confirmed | S2 |
 | AUD-D7-019 | D7 | `test_skill_routing_consistency.py`验证总控路由表与实际专项技能入口/模块锚点，但不对照`workflow-anchors.md`中的阶段—技能—入口—任务范围映射；`test_n2d_resources.py`仅检查部分P12—P14任务范围，未对全部P0—P14映射建立跨文件一致性断言，阶段路由表与状态协议可能漂移而测试仍通过 | confirmed | S2 |
 | AUD-D4-015 | D4 | P14-T04在P14专项技能中明确要求视频提示词按N2D-P12-M05唯一七段式模板及N2D-P12-ADAPTER-SEEDANCE25适配契约审查，但task-definitions实际只装配P14-T04、P14-M04、P12-M08，漏载P12-M05及Seedance adapter；P14-M04的部分模式审查规则不能替代七段式正文模板和完整适配契约 | confirmed | S1 |
@@ -58,6 +58,7 @@
 | AUD-D7-023 | D7 | `test_shared_style_to_independent_prompt`只以风格卡01为例，先提取P10参数，再由测试代码人工填写CHAR-4模板变量；它没有覆盖多媒介、多资产类型，也未验证不同风格卡的reference_roles、materials、vfx、negative_constraints及conditions如何被专业选择并转译到人物/场景/道具/静态特效提示词。风格卡Schema/索引/阶段提取测试不能替代风格到资产提示词的跨层回归 | confirmed | S2 |
 | AUD-D7-024 | D7 | `scripts/n2d_storyboard.py`只检查每个镜头的`camera`字段是否为dict；空对象`{}`也能通过MISSING_CAMERA_PROJECTION检查。`tests/test_n2d_storyboard.py`只使用含world_direction等字段的摄影机对象，没有空对象负例。当前规则允许未知距离等未知值，但不应把完全空的投影容器视为已提供摄影机投影 | confirmed | S2 |
 | AUD-D7-025 | D7 | `scripts/n2d_video.py::compile_video`仅在payload包含`segment`字段时调用`validate_segment`；缺少segment时仍可仅凭完整七段式`sections`编译成功，绕过P11镜头/相位映射、时间域、入口/出口状态、素材接线及声音引用结构校验。`tests/test_n2d_video.py`所有编译用例均提供segment，缺少segment负例；当前未定义可与正式生成段编译区分的standalone草拟模式 | confirmed | S2 |
+| AUD-D7-026 | D7 | `scripts/n2d_audio.py::validate_audio`对缺失的`schema_version`使用默认值1，测试没有缺失版本负例；记录的`scope`若显式为null或非对象，去重键读取`row.get("scope", {}).get("workline")`会抛出未处理异常，而非返回结构诊断。缺少严格输入信封校验及对应负例 | confirmed | S2 |
 | AUD-D4-017 | D4/D6 | 仓库根README仍将`validate_project.py`与`validate_artifacts.py`描述为可按需手动运行的项目辅助工具，并将其命令说明链接到`scripts/README.md`；这与用户确认的“旧体系退出当前受支持工作流、不提供兼容”的决定冲突。需修正当前用户入口文档，保留历史代码不等于继续推荐使用 | confirmed | S2 |
 | AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | confirmed | S2 |
 | AUD-D4-016 | D4/D7 | 旧项目核验器虽已从新版项目工作流退役，但`n2d.py`仍注册`legacy`子命令，旧项目验证脚本仍可调用，部分当前子命令还保留`--project`作为`--config`别名；`test_n2d_cli.py`断言旧入口必须存在，`test_n2d_configured_validation.py`保留对真实作品旧`00-project`清单的legacy读取测试。当前CI使用`unittest discover -s tests`，会继续执行这些旧体系测试。需将旧CLI/旧参数兼容入口及旧核验测试从当前受支持入口/CI测试集合中退出，旧源码可作为历史留档；不得修复旧规则以追赶新版 | confirmed | S1 |
@@ -275,3 +276,15 @@
 - P12七段式、多镜头生成段、镜内相位拆分、时间域分离、P11状态引用、计划素材与实际挂载分离、P12/P13声画职责边界已有明确正文及结构测试；真实模型输出的语义遵循、完整对白来源链及跨段声画效果仍不能由当前编译器证明。
 - P12自然语言fixture对多镜头合段、镜内相位拆段、跨段状态局部修订等意图覆盖不足，沿用AUD-D3-001。
 - 本批未运行测试/CLI/CI，未生成媒体，未修改技能、任务定义、资源注册、编译器、测试或路由fixture。
+
+
+## 第十三批：P13声音设计、配音与后期剪辑反向核验
+
+- 新增独立报告：[`D13-p13-audio-design-and-post-production-review.md`](D13-p13-audio-design-and-post-production-review.md)。
+- 核对P13专项技能、M01—M04、BGM Cue Sheet可选模板、`n2d_audio.py`、`n2d_project.py`项目索引/查询、`test_n2d_audio.py`、`test_n2d_sound_records.py`、P12→P13声音引用及P13→P14终审契约。
+- P13专业正文覆盖角色声音基准、逐句配音、环境声/动作音效、音乐、剪辑/声桥及P12/P13事实边界；四类声音记录已进入项目索引，编译器保留来源并明确NEEDS_REVIEW，不冒充真实音频生成/听审。
+- AUD-D7-017继续confirmed并补充：BGM Cue Sheet虽为可选模板，但当前索引/编译器只支持voice_profile、utterance、sound_event、edit_link，没有Cue专属记录类型、按Cue ID查询/版本引用和字段校验。
+- AUD-D4-006继续needs_research并细化：P13-T04只装配M04，但M04引用P13-M03 Cue及P12-M07声音事实源；需区分专业模块条件加载与项目源记录按需查询，不应无条件装配所有跨阶段模块。
+- 新增AUD-D7-026（S2）：P13音频记录校验器对缺失schema_version默认按1处理；record.scope显式为null/非对象时可能抛出未处理异常，缺少输入信封负例。
+- P13→P14的Cue字段/状态、补充替代、素材状态、听审状态及版权证据回归仍由AUD-D7-017追踪；P13自然语言路由仍由AUD-D3-001追踪。
+- 本批未运行测试/CLI/CI，未生成或听审音频，未修改技能、任务定义、资源注册、索引、编译器、测试或路由fixture。
