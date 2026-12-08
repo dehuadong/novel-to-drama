@@ -79,7 +79,18 @@ class SegmentValidationTests(unittest.TestCase):
             compile_video(data)
         self.assertEqual(error.exception.code, "MODEL_TEXT_LIMIT_EXCEEDED")
         data["segment"]["model_key"] = "seedance25"
-        self.assertEqual(len(compile_video(data)["prompt"]), 25001)
+        with self.assertRaises(ConfigError) as error:
+            compile_video(data)
+        self.assertEqual(error.exception.code, "MODEL_TEXT_LIMIT_EXCEEDED")
+        data = payload()
+        data["segment"]["model_key"] = "seedance25"
+        base = len(compile_video(data)["prompt"])
+        data["sections"]["画幅风格"] += "字" * (15000 - base)
+        self.assertEqual(len(compile_video(data)["prompt"]), 15000)
+        data["sections"]["画幅风格"] += "字"
+        with self.assertRaises(ConfigError) as error:
+            compile_video(data)
+        self.assertEqual(error.exception.code, "MODEL_TEXT_LIMIT_EXCEEDED")
 
     def test_bool_is_not_integer_duration(self):
         data = payload()
