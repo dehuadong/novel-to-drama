@@ -1,6 +1,6 @@
 ---
 name: ai-screenplay-development
-description: 将已确认的影视改编方向开发为故事大纲、场景结构及经过多轮创作、编辑、审稿和修订的可交付剧本。
+description: 将已确认的改编方向开发为故事大纲、人物弧线、场景结构和可交付剧本（P7—P9），并对既有成果进行编辑、审稿、修订与连续性回归。适用于剧本新建、续写、重构、局部修改及定稿；不负责重新开展原著研究或制作阶段资产/分镜/视频提示词。
 ---
 # AI影视剧本开发
 <!-- N2D-ENTRY-P7 | skill: ai-screenplay-development | phase: N2D-P7 -->
