@@ -63,7 +63,7 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 
 N2D-P10-T03、N2D-P10-T04 对已选固定模板先执行仓库根目录的 `python scripts/n2d.py template <模板短ID>` 查询变量契约，再依据实际调用的专业模块填写变量 JSON，执行 `python scripts/n2d.py template <模板短ID> --input <变量文件>`。短ID为模板锚点去掉 N2D-P10-TPL- 前缀后的部分。统一文字编译入口为 `python scripts/n2d.py compile image --input FILE`，请求包含 schema_version=1、template_id、values及按需提供的references（沿用prompt-check引用契约）；原template入口保持兼容。使用返回的 prompt 作为独立正文候选，模板摘要与变量记录留在正文外。可选参考句无参考时省略，有计划参考时不得声称实际素材已挂载。PROP-4 背面替换变量填写实际选定的右上或左下格位，不追加第五格；其他布局需求先按专业规范复核，不擅自扩大编译器支持范围。静态特效不强制使用固定模板。
 
-T05 对实际交付正文核对模板版本、固定项及专业事实，执行 N2D-P10-M07 的引用与独立复制检查；机械成功不代表专业验收。WHITE-BLOCK 仍属于 P11，不在 P10 提前执行。
+N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实，执行 N2D-P10-M07 的引用与独立复制检查；机械成功不代表专业验收。WHITE-BLOCK 仍属于 P11，不在 P10 提前执行。
 
 ## 固定纪律
 
