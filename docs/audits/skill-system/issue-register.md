@@ -60,6 +60,8 @@
 | AUD-D7-025 | D7 | `scripts/n2d_video.py::compile_video`仅在payload包含`segment`字段时调用`validate_segment`；缺少segment时仍可仅凭完整七段式`sections`编译成功，绕过P11镜头/相位映射、时间域、入口/出口状态、素材接线及声音引用结构校验。`tests/test_n2d_video.py`所有编译用例均提供segment，缺少segment负例；当前未定义可与正式生成段编译区分的standalone草拟模式 | confirmed | S2 |
 | AUD-D7-026 | D7 | `scripts/n2d_audio.py::validate_audio`对缺失的`schema_version`使用默认值1，测试没有缺失版本负例；记录的`scope`若显式为null或非对象，去重键读取`row.get("scope", {}).get("workline")`会抛出未处理异常，而非返回结构诊断。缺少严格输入信封校验及对应负例 | confirmed | S2 |
 | AUD-D4-017 | D4/D6 | 仓库根README仍将`validate_project.py`与`validate_artifacts.py`描述为可按需手动运行的项目辅助工具，并将其命令说明链接到`scripts/README.md`；这与用户确认的“旧体系退出当前受支持工作流、不提供兼容”的决定冲突。需修正当前用户入口文档，保留历史代码不等于继续推荐使用 | confirmed | S2 |
+| AUD-D7-027 | D7 | `tests/test_n2d_package.py::test_cli_resolves_script_and_asset_refs_from_project_index`只集成验证正式剧本输入与P10资产记录；没有在同一P14 package中组合消费P11 storyboard、P12 generation_segment/参考映射及P13声音记录，也未验证P12→P13声音引用与多阶段来源版本闭合。各阶段单测不能替代P10—P13来源族的P14端到端集成回归 | confirmed | S2 |
+| AUD-D4-018 | D4 | I06-02C的P14 package机械契约、CLI和测试已存在，但P14-T05技能任务未明确package编译的适用条件、输入JSON由何种源稿/交付清单派生，以及PARTIAL/ERROR结果如何回写任务/验收边界。需研究显式流程衔接，避免强制所有简单任务调用CLI | needs_research | S2 |
 | AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | confirmed | S2 |
 | AUD-D4-016 | D4/D7 | 旧项目核验器虽已从新版项目工作流退役，但`n2d.py`仍注册`legacy`子命令，旧项目验证脚本仍可调用，部分当前子命令还保留`--project`作为`--config`别名；`test_n2d_cli.py`断言旧入口必须存在，`test_n2d_configured_validation.py`保留对真实作品旧`00-project`清单的legacy读取测试。当前CI使用`unittest discover -s tests`，会继续执行这些旧体系测试。需将旧CLI/旧参数兼容入口及旧核验测试从当前受支持入口/CI测试集合中退出，旧源码可作为历史留档；不得修复旧规则以追赶新版 | confirmed | S1 |
 | AUD-D4-008 | D4/D5 | 经重新读取当前`tests/fixtures/cross_stage_skill_routing_cases.json`，RT-13完整重做P11只列M01—M04、M07—M09，并未把M05/M06列为必需模块；task-definitions将M05/M06按动作复杂度/术法VFX条件加载，fixture与任务条件一致。原登记依据与当前文件不符，撤销该问题 | not_an_issue | S2 |
@@ -288,3 +290,16 @@
 - 新增AUD-D7-026（S2）：P13音频记录校验器对缺失schema_version默认按1处理；record.scope显式为null/非对象时可能抛出未处理异常，缺少输入信封负例。
 - P13→P14的Cue字段/状态、补充替代、素材状态、听审状态及版权证据回归仍由AUD-D7-017追踪；P13自然语言路由仍由AUD-D3-001追踪。
 - 本批未运行测试/CLI/CI，未生成或听审音频，未修改技能、任务定义、资源注册、索引、编译器、测试或路由fixture。
+
+
+## 第十四批：P14提示词组装与最终验收反向核验
+
+- 新增独立报告：[`D14-p14-package-assembly-and-final-acceptance-review.md`](D14-p14-package-assembly-and-final-acceptance-review.md)。
+- 本批补充核实了I06-02C：P14并非只有Markdown流程，已有`scripts/n2d_package.py`、统一CLI的`compile package`入口和`tests/test_n2d_package.py`。其结构覆盖目标/批次、来源解析、revision/sha256、selector、工作线共享、目标—来源映射、未提供正文、计划媒体、临时输出及失败不覆盖。
+- P14技能职责、M01—M05、五项任务及五个模块注册总体一致；P14源稿/执行稿单一来源原则与package派生视图契约相符。结构编译成功仍固定为NEEDS_REVIEW/NOT_ACCEPTED，不等同专业审查或用户验收。
+- AUD-D4-015/AUD-D7-020继续confirmed：P14-T04漏载P12-M05和Seedance adapter，测试未断言该装配。
+- 新增AUD-D4-018（S2 needs_research）：P14-T05没有明确package CLI的适用条件、输入JSON派生来源及编译结果回写边界；不要求简单任务无条件调用CLI。
+- 新增AUD-D7-027（S2 confirmed）：package项目索引集成测试只覆盖正式剧本和P10资产，缺少P11故事板、P12生成段/参考映射、P13声音记录的同包组合消费回归。
+- P14声音证据回退场景继续由AUD-D3-001追踪；P13 Cue Sheet结构化追踪继续由AUD-D7-017追踪。
+- 本批发现`scripts/n2d_validation.py`旧TASKS常量与新版任务数量不一致，但该旧布局验证器已按AUD-D4-011/AUD-D7-012退役，本批明确排除，不恢复双体系兼容。
+- 本批未运行测试/CLI/CI，未执行真实项目package编译，未生成媒体，未修改技能、任务定义、资源注册、编译器、测试或路由fixture。
