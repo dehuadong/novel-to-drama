@@ -63,7 +63,7 @@
 
 执行 `python scripts/n2d.py compile image --input <实际记录路径>` 时，八格目标使用 template_id=CHAR-8，输入 identity_id 为当前可见个体的稳定身份标识。references 中必须有且仅有一条同 identity_id、template_id=CHAR-4 的身份母版引用；asset 指向该母版的实际或明确规划的图像目标ID，role 写明身份继承及排除职责。planned 允许尚无图像，不允许虚构 file 或 slot。身份标识不得以叙事人物名称替代不同肉身的可见个体标识。
 
-先使用项目实际资产查询或读取源稿核对母版记录的身份、模板和目标ID；计划母版须先登记目标记录。编译器只检查声明关系，不证明项目记录真实存在或身份语义正确。引用及身份字段留在图外，不进入正文。未完成项目记录核对时不得宣称母版依赖已验收。
+先使用项目实际资产查询或读取源稿核对母版记录的身份、模板和目标ID；计划母版须先登记目标记录。实际项目编译必须传入 project_context 对象，包含 config（实际项目配置路径）和 workline（当前工作线）。编译器复用项目查询核对 image_target 记录的 id、identity_id 和 template_id；返回 RECORD_MATCHED 时记录来源及版本，未传项目上下文时仅返回 DECLARED_ONLY，不得用于实际项目母版依赖验收。记录匹配不证明身份语义或图像质量正确。引用及身份字段留在图外，不进入正文。未完成项目记录核对时不得宣称母版依赖已验收。
 
 ### 参考职责
 
