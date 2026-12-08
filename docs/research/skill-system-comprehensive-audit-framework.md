@@ -215,9 +215,11 @@
 | AUD-D4-005 | D4/D7 | `n2d_resources.task()` 返回依赖任务ID顺序，但只装配当前任务的required/conditional resources，不自动合并依赖任务的资源。需确认执行协议是否要求调用者显式执行/读取依赖任务，及局部任务路由是否能安全处理该约定 | confirmed | S1 |
 | AUD-D4-006 | D4 | P13-M04将P12-M07作为P12段内声音事实源，P14-M01/M04引用P11-M07、P12-M07及P13-M01—M04；对应P13/P14任务定义未显式装配这些跨阶段模块。需区分回查项目事实记录与必读专业模块的边界 | needs_research | S2 |
 | AUD-D4-007 | D4 | workflow-anchors.md正式列出P6-T01—T04，并规定任务锚点必须标记实际执行小节；但总控SKILL.md仅在N2D-ENTRY-P6之后以普通项目符号列出四个任务，没有对应任务锚点注释或独立可定位小节 | confirmed | S2 |
+| AUD-D4-009 | D4 | 当前P1正式任务范围为T01—T06，但旧项目核验器`n2d_validation.py`仍把若干P1编辑定本检查定位到不存在的N2D-P1-T07；测试fixture也保留该旧任务编号引用 | confirmed | S2 |
 | AUD-D1-001 | D1 | 尚未对全部技能description与真实能力、总控路由进行系统性逐项比对 | needs_research | S1 |
 | AUD-D3-001 | D3 | 尚未建立P0—P14全阶段自然语言任务对象路由矩阵 | needs_research | S1 |
 | AUD-D5-002 | D5 | 尚未完成P11—P14专业规则、模板、任务定义及机械层之间的全量语义冲突对照 | needs_research | S1 |
+| AUD-D5-003 | D5/D6 | 当前P1技能与phase-validation-spec明确不要求独立来源登记、版本说明、校勘凡例/总表/逐回校读状态等附属档案；旧布局`n2d_validation.py`的edited_text_bundle交付核验仍强制`base_source_refs`及六份校勘/定稿附属文档，可能使手动运行旧核验器重新引入已取消的P1负担 | confirmed | S1 |
 | AUD-D7-002 | D7 | 尚未完成全部测试fixture与已确认用户规则的反向核查 | needs_research | S1 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | confirmed | S1 |
 | AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved` 只检查P10主技能中的四格/八格正确措辞；`test_p10_resources.py::test_board_selection` 与 `test_n2d_resources.py::test_p10_actual_resource_selection` 却把四格/八格互斥固化为通过条件，测试套件内部出现正向规则与机械行为相反 | confirmed | S1 |
@@ -227,6 +229,7 @@
 | AUD-D7-008 | D7 | 当前阶段路由测试只验证P0—P14专项入口存在，没有逐项验证workflow-anchors中声明的全部任务锚点都能在对应技能中唯一定位，因此未发现P6-T01—T04缺少实际锚点 | confirmed | S2 |
 | AUD-D7-009 | D7 | `test_cross_stage_skill_routing.py` 只验证fixture列出的技能入口、任务标记及模块锚点存在，不验证这些模块能否通过task-definitions/resource-registry实际装配；因此fixture列出P10-M10仍可通过，尽管机械层无法按资源ID加载M10 | confirmed | S1 |
 | AUD-D7-010 | D7 | `validate_skills()` 的任务唯一性检查通过匹配`### N2D-Px-Tnn`标题文本完成，而不是扫描正式HTML任务锚点；`test_n2d_resources.py`只验证“已存在的锚点”位置正确，不对照workflow-anchors声明的任务范围检查缺失锚点，导致P6任务缺失未被发现 | confirmed | S2 |
+| AUD-D7-011 | D7 | P1旧布局核验器测试仍把`base_source_refs`及六份校勘/定稿附属文件作为交付条件；测试没有对照当前P1技能和phase-validation-spec验证这些要求是否仍有效 | confirmed | S1 |
 | AUD-D4-008 | D4/D5 | RT-13“完整重做P11”路由fixture无条件列出M05动作设计和M06术法/VFX模块，但task-definitions将二者设为按action_complexity/spell_vfx条件加载；需确认完整重做是否应按剧本实际内容条件装配，而非无条件读取全部可选模块 | needs_research | S2 |
 
 ### 7.1 已取得的关键证据位置
@@ -269,6 +272,11 @@
 
 
 - `tests/test_n2d_resources.py::test_skill_task_and_module_anchors_precede_headings` 只遍历已存在的HTML任务/模块锚点，验证其后有标题；没有对照阶段任务清单检查缺失项。`scripts/n2d_validation.py::validate_skills()` 的任务唯一性检查则用标题文本正则`### N2D-Px-Tnn`，不等价于检查HTML锚点唯一性/覆盖率，且不能覆盖不同标题层级或任务锚点与标题分离的写法。
+
+- P1旧布局核验器仍有当前技能已取消的交付要求：`validate_edited_text_bundle()`要求`base_source_refs`非空，并在ready_for_review时强制六份附属文档（版本说明、校勘凡例、校勘总表、未决疑点清单、逐回校读状态表、定稿记录）。这与当前P1技能“唯一核心交付为完整、忠实、可读正文；不建立来源登记、版本档案或逐字校勘数据库”不一致。
+- 同一核验器的部分检查把P1索引、顺序、全本一致性和READY状态定位到`N2D-P1-T07`，而当前P1任务链及阶段协议明确只有T01—T06。旧测试fixture也出现T07引用。该问题属于遗留旧接口契约，不应未经研究直接扩展当前P1任务范围。
+- 这些旧布局检查不在GitHub Actions中运行，且新P1技能不要求执行旧布局核验器；但scripts/README仍保留兼容命令，故必须明确旧接口是否继续支持、如何降级或是否归档，避免用户手动核验时被过期要求阻塞。
+
 ### 7.3 P1—P9与风格库的初步核对
 
 - P1/P2、P3/P4、P5专项技能均直接维护在各自SKILL.md中，使用完整阶段入口和任务锚点；P7/P8/P9也由专项技能Markdown维护。当前结构化task-definitions仅登记P0及P10—P14。该分层与阶段职责并不自动构成缺陷；需要继续验证P1—P9的路由和任务定位是否具备足够的可追踪性，而不是为了形式一致强制注册。
