@@ -2481,7 +2481,7 @@
       "artifact_type": "visual_style_baseline",
       "phase_anchor": "N2D-P10",
       "path": "06-production-prompts/YONGER-E01-P10-T02-视觉风格与模板.md",
-      "version": "0.3",
+      "version": "0.4",
       "status": "reviewed",
       "workline": "yonger",
       "scope": "episode-01",
