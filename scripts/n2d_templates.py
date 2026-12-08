@@ -80,7 +80,7 @@ def derivative_constraints(template_id, back_view_slot=None):
     fixed = constraints[template_id]
     if back_view_slot is not None:
         views = {"右上": "右上45度侧向完整视图", "左下": "左下顶部俯视"}
-        if template_id != "PROP-4" or back_view_slot not in views:
+        if template_id != "PROP-4" or not isinstance(back_view_slot, str) or back_view_slot not in views:
             raise ConfigError("INVALID_BACK_VIEW_SLOT", str(back_view_slot))
         fixed = fixed.replace(views[back_view_slot], back_view_slot + "背面完整视图", 1)
     return fixed
