@@ -173,6 +173,19 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p10-m05", prop)
         self.assertNotIn("n2d-p10-m04", prop)
 
+    def test_scene_prop_resource_condition_combinations(self):
+        from itertools import product
+        keys = ("scene_master", "scene_five", "prop_single", "prop_four",
+                "empty_white", "static_vfx", "complex_space", "continuity_review")
+        for values in product((False, True), repeat=len(keys)):
+            context = dict(zip(keys, values))
+            ids = {r["id"] for r in task("N2D-P10-T04", context=context)["resources"]}
+            with self.subTest(context=context):
+                self.assertEqual("n2d-p10-m04" in ids, any(context[k] for k in ("scene_master", "scene_five", "empty_white")))
+                self.assertEqual("n2d-p10-m05" in ids, any(context[k] for k in ("prop_single", "prop_four", "static_vfx")))
+                self.assertEqual("n2d-p10-m06" in ids, context["static_vfx"] or context["continuity_review"])
+                self.assertEqual("n2d-p10-m08" in ids, any(context[k] for k in ("scene_five", "empty_white", "complex_space")))
+
     def test_p12_seedance_adapter_registered_separately(self):
         entry = resource("n2d-p12-adapter-seedance25")
         self.assertEqual(entry["anchor"], "N2D-P12-ADAPTER-SEEDANCE25")
