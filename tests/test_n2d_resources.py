@@ -1,3 +1,4 @@
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -40,6 +41,29 @@ class ResourceTests(unittest.TestCase):
         for text in ("none", "<!-- A -->\n<!-- A -->"):
             with self.assertRaises(ConfigError):
                 extract(text, "A")
+
+    def test_skill_task_and_module_anchors_precede_headings(self):
+        root = Path(__file__).resolve().parents[1]
+        for path in (root / ".agents/skills").rglob("*.md"):
+            lines = path.read_text(encoding="utf-8").splitlines()
+            fence = None
+            visible = []
+            for line in lines:
+                match = re.match(r"^\\s*(`{3,}|~{3,})", line)
+                if match:
+                    token = match.group(1)
+                    if fence is None:
+                        fence = token
+                    elif token[0] == fence[0] and len(token) >= len(fence):
+                        fence = None
+                    continue
+                if fence is None:
+                    visible.append(line)
+            for index, line in enumerate(visible):
+                if not re.search(r"<!--\\s*N2D-(?:P\\d+-(?:T|M)\\d+|ENTRY-P\\d+-T\\d+)\\b", line):
+                    continue
+                following = next((item for item in visible[index + 1:] if item.strip()), "")
+                self.assertRegex(following, r"^#{1,6}\\s", str(path) + ": " + line)
 
     def test_conditions(self):
         self.assertTrue(condition({"op": "eq", "key": "mode", "value": "r2v"}, {"mode": "r2v"}))
