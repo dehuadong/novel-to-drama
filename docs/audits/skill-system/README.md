@@ -25,6 +25,12 @@
 | 第七批 | D7测试/Fixture反向审查 | [测试与Fixture反向审查](D7-test-fixture-reverse-review.md) |
 | 第八批 | 旧体系退役与CI测试隔离 | [第八批复核报告](D8-legacy-retirement-and-ci-test-isolation-review.md) |
 | 第九批 | P0初始化、任务依赖与横向路由测试 | [第九批复核报告](D9-p0-initialization-and-routing-test-review.md) |
+| 第十批 | P10资产模板、风格库与条件装配 | [第十批审查报告](D10-p10-asset-template-style-library-assembly-review.md) |
+| 第十一批 | P11分镜设计与故事板预演 | [第十一批审查报告](D11-p11-storyboard-and-previsualization-review.md) |
+| 第十二批 | P12视频提示词、Seedance适配与时间轴 | [第十二批审查报告](D12-p12-video-prompt-and-seedance-review.md) |
+| 第十三批 | P13声音设计、配音与后期剪辑 | [第十三批审查报告](D13-p13-audio-design-and-post-production-review.md) |
+| 第十四批 | P14提示词组装与最终验收 | [第十四批审查报告](D14-p14-package-assembly-and-final-acceptance-review.md) |
+| 第十五批 | P0—P14全体系集成与七维问题归并 | [第十五批审查报告](D15-p0-p14-integrated-seven-dimension-review.md) |
 
 ## 维护规则
 
