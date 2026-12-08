@@ -67,6 +67,19 @@ class SegmentValidationTests(unittest.TestCase):
         self.assertEqual(result["coverage"]["spans"], 2)
         self.assertEqual(result["coverage"]["references"], 1)
 
+    def test_model_text_character_boundary(self):
+        data = payload()
+        data["segment"]["model_key"] = "happywan"
+        base = len(compile_video(data)["prompt"])
+        data["sections"]["画幅风格"] += "字" * (25000 - base)
+        self.assertEqual(len(compile_video(data)["prompt"]), 25000)
+        data["sections"]["画幅风格"] += "字"
+        with self.assertRaises(ConfigError) as error:
+            compile_video(data)
+        self.assertEqual(error.exception.code, "MODEL_TEXT_LIMIT_EXCEEDED")
+        data["segment"]["model_key"] = "seedance25"
+        self.assertEqual(len(compile_video(data)["prompt"]), 25001)
+
     def test_bool_is_not_integer_duration(self):
         data = payload()
         data["segment"]["planned_generation_duration_ms"] = True
