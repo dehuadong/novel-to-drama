@@ -76,6 +76,7 @@ def validate_package(data):
         batches = []
     batch_ids, seen_targets, refs_seen, mapped_targets = set(), [], set(), set()
     rendered_batches = []
+    style_baselines = []
     for i, batch in enumerate(batches):
         loc = f"ordered_batches[{i}]"
         if not isinstance(batch, dict) or not isinstance(batch.get("id"), str) or not batch["id"].strip():
@@ -143,6 +144,13 @@ def validate_package(data):
                                                "Specify record_id or a narrower stable selector"))
             else:
                 source = matches[0]
+                payload = source.get("payload")
+                if isinstance(payload, dict) and "style_baseline" in payload:
+                    baseline = payload["style_baseline"]
+                    if not isinstance(baseline, dict) or set(baseline) != {"id", "version", "sha256", "branch", "hybrid_roles"}:
+                        diagnostics.append(_diagnostic("INVALID_STYLE_BASELINE", rloc))
+                    else:
+                        style_baselines.append((rloc, baseline))
                 if ref_workline and ref_workline != scope.get("workline"):
                     if item.get("shared") is not True or source.get("access", {}).get("shared") is not True:
                         diagnostics.append(_diagnostic("CROSS_WORKLINE_REFERENCE", rloc,
@@ -187,6 +195,11 @@ def validate_package(data):
     covered = [key for key in applicable_targets if key in seen_targets and key in mapped_targets]
     not_applicable = [key for key in target_ids if target_status.get(key) == "not_applicable"]
     not_provided = [key for key in target_ids if target_status.get(key) == "not_provided"]
+    if style_baselines:
+        first = style_baselines[0][1]
+        for location, baseline in style_baselines[1:]:
+            if baseline != first:
+                diagnostics.append(_diagnostic("STYLE_INHERITANCE_MISMATCH", location, "Referenced visual style baselines differ"))
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
     return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK",
