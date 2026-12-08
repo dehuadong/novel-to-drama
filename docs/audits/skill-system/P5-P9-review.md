@@ -7,7 +7,7 @@
 - 总问题登记：[`issue-register.md`](issue-register.md)
 - 强制审查依据：[`七维审查框架`](../../standards/skill-system-comprehensive-audit-framework.md)
 
-### 7.5 第二批专项审查：P5—P9（已完成本轮静态核对）
+## 本批审查结果：P5—P9
 
 **审查范围**：P5改编开发、P6用户决策与交接、P7故事/人物开发、P8场景结构、P9剧本创作与定稿；对应总控阶段路由、横向路由、`workflow-anchors.md`、`phase-validation-spec.md`、P5/P7—P9专项技能、P9两个专业参考文件、旧布局核验器及现有测试。
 
