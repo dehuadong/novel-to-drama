@@ -161,6 +161,31 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data["references"][0]["ref"] = ref("other-line-assets", "other-r1", "CHAR-001", "line-b")
         self.assertNotEqual(invoke().returncode, 0)
 
+    def test_compiled_style_baseline_inheritance(self):
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        image = compile_prompt("image", {"schema_version": 1, "asset_type": "static_vfx",
+            "prompt": "真人写实，淡金色半透明球状光团，灰石表面微弱反光。",
+            "style_ref": {"id": "09", "version": "1"}})
+        baseline = image["style_baseline"]
+        data = segment_payload()
+        data["style_ref"] = {"id": baseline["id"], "version": baseline["version"]}
+        data["inherited_style"] = dict(baseline)
+        result = compile_prompt("video", data)
+        self.assertEqual(result["style_baseline"], baseline)
+        self.assertEqual(result["style_inheritance_status"], "DECLARED_MATCH")
+        self.assertIn("甲放下杯", result["prompt"])
+        self.assertNotIn("球状光团", result["prompt"])
+        for field, bad in (("id", "01"), ("version", "invalid"), ("sha256", "invalid"),
+                           ("branch", "animation_2d"), ("hybrid_roles", {"character": "二维", "background": "三维"})):
+            data["inherited_style"] = dict(baseline, **{field: bad})
+            with self.assertRaisesRegex(ConfigError, "confirmed style baseline differs"):
+                compile_prompt("video", data)
+        data["inherited_style"] = baseline
+        del data["style_ref"]
+        with self.assertRaises(ConfigError):
+            compile_prompt("video", data)
+
     def test_p10_p11_p12_records_validate_and_compile_end_to_end(self):
         result = validate_segment(self.segment)
         self.assertEqual(result["status"], "OK", result["diagnostics"])
