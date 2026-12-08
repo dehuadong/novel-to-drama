@@ -55,7 +55,6 @@ P12消费P10已验收的视觉资产/风格及P11已验收的文字分镜、状�
 - N2D-P12-M06：references/segment-continuity-and-editing.md；跨段状态、运镜组合、剪辑转场。
 - N2D-P12-M07：references/audio-and-dialogue-sync.md；对白、表演、声音与时间同步。
 - N2D-P12-M08：references/prompt-quality-review.md；唯一质量控制路由、诊改及复验。
-- N2D-P12-ADAPTER-SEEDANCE25：references/seedance-25-text-video-prompts.md；Seedance 2.5 全能参考适配。
 
 七段式只在 N2D-P12-M05 维护。模型适配不得复制模板；P11面板设计不得在P12重建；P10静态资产/风格不得复制。
 
@@ -69,7 +68,6 @@ P12消费P10已验收的视觉资产/风格及P11已验收的文字分镜、状�
 - [跨段连续性与剪辑](references/segment-continuity-and-editing.md)
 - [对白与声音同步](references/audio-and-dialogue-sync.md)
 - [质量审查](references/prompt-quality-review.md)
-- [Seedance 2.5适配](references/seedance-25-text-video-prompts.md)
 
 ## 交付原则
 
