@@ -38,6 +38,17 @@ def compile_prompt(kind, payload, *, resolved_records=None):
                 raise ConfigError("STYLE_DECISION_REQUIRED", extracted["decision_required"])
             result["style_selection"] = {"phase": phase, "branch": extracted["branch"],
                                          "hybrid_roles": extracted["hybrid_roles"]}
+        if "inherited_style" in payload:
+            inherited = payload["inherited_style"]
+            current = {"id": ref["id"], "version": card["version"], "sha256": digest,
+                       "branch": extracted["branch"] if phase else ref.get("branch"),
+                       "hybrid_roles": extracted["hybrid_roles"] if phase else ref.get("hybrid_roles")}
+            if not isinstance(inherited, dict) or inherited != current:
+                raise ConfigError("STYLE_INHERITANCE_MISMATCH", "confirmed style baseline differs")
+            result["style_inheritance_status"] = "DECLARED_MATCH"
+        result["style_baseline"] = {"id": ref["id"], "version": card["version"], "sha256": digest,
+                                    "branch": extracted["branch"] if phase else ref.get("branch"),
+                                    "hybrid_roles": extracted["hybrid_roles"] if phase else ref.get("hybrid_roles")}
         if phase and "style_translation" in payload:
             evidence = payload["style_translation"]
             if not isinstance(evidence, list) or not evidence:
@@ -62,6 +73,8 @@ def compile_prompt(kind, payload, *, resolved_records=None):
         elif phase:
             result["style_translation"] = {"status": "EVIDENCE_MISSING", "semantic_status": "NEEDS_REVIEW"}
         result.setdefault("resource_versions", []).append({"kind": "style", "id": ref["id"], "version": card["version"], "sha256": digest})
+    if isinstance(payload, dict) and "inherited_style" in payload and "style_ref" not in payload:
+        raise ConfigError("STYLE_INHERITANCE_MISMATCH", "style_ref required for inherited baseline")
     return result
 
 
