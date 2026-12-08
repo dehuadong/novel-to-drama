@@ -942,32 +942,17 @@
       "id": "N2D-P12-T01",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p12-t01",
         "n2d-p12-m01",
         "n2d-p12-m02"
       ],
-      "conditional_resources": [
-        {
-          "resource_id": "n2d-p12-adapter-seedance25",
-          "condition": {
-            "op": "eq",
-            "key": "model_adapter",
-            "value": "seedance25",
-            "optional": true
-          }
-        }
-      ],
+      "conditional_resources": [],
       "dependencies": [
         "N2D-P11-T05"
       ],
-      "optional_context_choices": {
-        "model_adapter": [
-          "seedance25",
-          "other"
-        ]
-      }
+      "resolve_model_adapter": true
     },
     {
       "id": "N2D-P12-T02",
@@ -1174,33 +1159,18 @@
       "id": "N2D-P14-T04",
       "phase": "P14",
       "entry": "N2D-ENTRY-P14",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p14-t04",
         "n2d-p14-m04",
         "n2d-p12-m08",
         "n2d-p12-m05"
       ],
-      "conditional_resources": [
-        {
-          "resource_id": "n2d-p12-adapter-seedance25",
-          "condition": {
-            "op": "eq",
-            "key": "model_adapter",
-            "value": "seedance25",
-            "optional": true
-          }
-        }
-      ],
+      "conditional_resources": [],
       "dependencies": [
         "N2D-P14-T03"
       ],
-      "optional_context_choices": {
-        "model_adapter": [
-          "seedance25",
-          "other"
-        ]
-      }
+      "resolve_model_adapter": true
     },
     {
       "id": "N2D-P14-T05",
