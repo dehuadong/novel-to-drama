@@ -161,8 +161,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p10-m10", ids("N2D-P10-T05"))
         self.assertIn("n2d-p11-m07", ids("N2D-P11-T02"))
         for key in ("N2D-P12-T01", "N2D-P14-T04"):
-            self.assertIn("n2d-p12-adapter-seedance25", ids(key, {"model_adapter": "seedance25"}))
-            self.assertNotIn("n2d-p12-adapter-seedance25", ids(key, {"model_adapter": "example-model"}))
+            self.assertEqual(task(key, context={"model_adapter": "seedance25"})["adapter_selection"]["status"], "registered")
         self.assertIn("n2d-p12-m05", ids("N2D-P14-T04"))
         self.assertIn("n2d-p12-m07", ids("N2D-P13-T04", {"segment_audio": True}))
         self.assertIn("n2d-p13-m03", ids("N2D-P13-T04", {"music_cue": True}))
@@ -242,15 +241,9 @@ class ResourceTests(unittest.TestCase):
                         self.assertEqual(caps["max_duration_seconds"], 30)
                         self.assertEqual(caps["max_reference_counts"], {"image": 30, "video": 10, "audio": 10})
                     bodies = {r["id"]: r["content"] for r in result["resources"]}
-                    self.assertEqual("n2d-p12-adapter-seedance25" in bodies, status == "registered")
+                    self.assertNotIn("n2d-p12-adapter-seedance25", bodies)
             with self.assertRaises(ConfigError):
                 task(task_id, context={"model_adapter": 42})
-
-    def test_p12_seedance_adapter_registered_separately(self):
-        entry = resource("n2d-p12-adapter-seedance25")
-        self.assertEqual(entry["anchor"], "N2D-P12-ADAPTER-SEEDANCE25")
-        self.assertIn("Seedance 2.5", entry["content"])
-        self.assertNotIn("Runway", entry["content"])
 
     def test_p12_optional_previsualization_is_not_forced(self):
         base = {item["id"] for item in task("N2D-P12-T02")["resources"]}
