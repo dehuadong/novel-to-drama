@@ -21,13 +21,13 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 建立场景空间基准、人物初态、站位、群像和道具交接，并设计可观察表演；调用 N2D-P11-M02、N2D-P11-M03，复用 N2D-P10-M04、N2D-P10-M06；复杂空间按需调用 N2D-P10-M08 及唯一白模模板 N2D-P10-TPL-WHITE-BLOCK。
 <!-- N2D-P11-T03 -->
 ### N2D-P11-T03｜摄影、动作与术法镜头
-按节拍设计景别、摄影几何、构图、运镜、光线和镜头；调用 N2D-P11-M04；复杂动作按需调用 N2D-P11-M05，术法/VFX按需调用 N2D-P11-M06。
+读取 `../visual-asset-prompt-design/references/style-library/translation.md`（N2D-STYLE-TRANSLATE），继承已确认风格基准，按实际镜头任务转译适用候选，不重新选型。按节拍设计景别、摄影几何、构图、运镜、光线和镜头；调用 N2D-P11-M04；复杂动作按需调用 N2D-P11-M05，术法/VFX按需调用 N2D-P11-M06。
 <!-- N2D-P11-T04 -->
 ### N2D-P11-T04｜分镜与按需预演
-完成逐镜文字分镜、状态增量及必要故事板/预演设计；调用 N2D-P11-M07、N2D-P11-M08。
+按 N2D-STYLE-TRANSLATE（`../visual-asset-prompt-design/references/style-library/translation.md`）核对面板风格与继承证据。完成逐镜文字分镜、状态增量及必要故事板/预演设计；调用 N2D-P11-M07、N2D-P11-M08。
 <!-- N2D-P11-T05 -->
 ### N2D-P11-T05｜专业审查与交接
-审查剧情忠实、空间可拍性、动作因果、连续性、台词、映射及交接；调用 N2D-P11-M09，局部修订后交付P12。
+读取 N2D-STYLE-TRANSLATE（`../visual-asset-prompt-design/references/style-library/translation.md`），审查风格基准及实际变化。审查剧情忠实、空间可拍性、动作因果、连续性、台词、映射及交接；调用 N2D-P11-M09，局部修订后交付P12。
 
 模块可按场景需要迭代，不是不可回退的机械瀑布。无复杂动作不加载 N2D-P11-M05；无术法/VFX不加载 N2D-P11-M06；无预演风险不制作附件。P12生成段规划后可回填映射并复核受影响镜头，但不得反向改变已验收剧情。
 
