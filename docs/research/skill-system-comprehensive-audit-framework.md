@@ -203,8 +203,8 @@
 
 | ID | 维度 | 初步发现 | 状态 | 严重度 |
 |---|---|---|---|---|
-| AUD-D5-001 | D5/D7 | P10专业方法将人物四格规定为基础、八格为补充；任务定义仍将char-4、char-8、none作为互斥选项，测试也验证互斥选择 | confirmed | S1 |
-| AUD-D4-001 | D4 | P10技能正文要求按变体任务调用N2D-P10-M10，但当前资源注册表缺少该模块，P10任务资源装配未纳入它 | confirmed | S1 |
+| AUD-D5-001 | D5/D7 | 人物四格/八格规则出现三层冲突：`visual-style-and-character-assets.md` 与 `asset-image-layout-and-purity.md` 规定四格为身份母版、八格为补充且两者不互斥；`style-library/translation.md` 却写“四格/八格用户选型互斥”；`task-definitions.json` 将char-4、char-8、none设为互斥选项，`test_p10_resources.py::test_board_selection` 进一步把该行为固化为测试预期 | confirmed | S1 |
+| AUD-D4-001 | D4 | P10技能正文要求人物、场景、道具衍生提示词编译及验收调用N2D-P10-M10（`master-reference-derivative-prompt-examples.md`），但当前资源注册表只有P10-M01—M09，任务定义也未装配M10 | confirmed | S1 |
 | AUD-D7-001 | D7 | 当前跨阶段路由fixture覆盖P10—P14常见请求，但未覆盖P7—P9同等粒度的任务对象路由 | confirmed | S2 |
 | AUD-D6-001 | D6 | 总控、workflow-anchors及phase-validation-spec分别维护阶段映射、阶段流程摘要和阶段审查说明，存在职责重叠，需要进一步逐条区分摘要与重复事实源 | confirmed | S2 |
 | AUD-D6-002 | D6 | P9 screenplay-writing与p9-editorial-pipeline同时描述编辑、连续性和验收内容；需完成逐段事实源归属核对 | confirmed | S2 |
