@@ -32,7 +32,7 @@
 | AUD-D5-002 | D5 | P11—P14全部正式模块（P11-M01—M09、P12-M01—M08、P13-M01—M04、P14-M01—M05）、对应模板、任务定义、资源注册和相关测试已完成静态交叉核对；未发现新的专业规则正文互相冲突。发现的调用漏载和测试覆盖缺口分别由AUD-D4-003、AUD-D4-015、AUD-D7-005、AUD-D7-017、AUD-D7-020追踪，不属于专业规则语义冲突 | not_an_issue | S1 |
 | AUD-D5-003 | D5/D6 | 当前P1技能与phase-validation-spec明确不要求独立来源登记、版本说明、校勘凡例/总表/逐回校读状态等附属档案；旧布局`n2d_validation.py`的edited_text_bundle交付核验仍强制`base_source_refs`及六份校勘/定稿附属文档，可能使手动运行旧核验器重新引入已取消的P1负担 | confirmed | S1 |
 | AUD-D2-001 | D2 | 旧布局核验器的`UPSTREAM`图仍将P10依赖P9 accepted；当前阶段协议与新配置验证明确允许P10—P14作为production部分独立启用，不要求P9 accepted。旧接口与当前阶段架构契约不一致 | confirmed | S2 |
-| AUD-D7-002 | D7 | 尚未完成全部测试fixture与已确认用户规则的反向核查 | needs_research | S1 |
+| AUD-D7-002 | D7 | 当前tests目录34个Python测试文件及3份JSON fixture已完成文件级盘点；3份fixture均已读取，并与P1、P10—P14高影响用户确认规则进行反向核对。发现的具体问题分别由AUD-D7-004、AUD-D7-009、AUD-D7-017、AUD-D7-020及P1旧布局测试问题追踪。本项“尚未盘点/反查全部fixture”的审查缺口已收口；不代表所有测试函数的每个断言均已逐行审核，也不代表测试/CI已运行 | not_an_issue | S1 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | confirmed | S1 |
 | AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。`test_p10_prompt_examples.py`也未检查CHAR-8示例的四格母版引用。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | confirmed | S1 |
 | AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | confirmed | S2 |
@@ -191,3 +191,6 @@
 - 确认P10 CHAR-8测试示例缺少四格母版引用；补充到`AUD-D4-013`和`AUD-D7-004`。
 - 确认CI触发范围与创作阶段不接入CI的用户决定一致；本批没有运行CI。
 - 全部测试函数/历史fixture的逐行语义审查仍未完成，`AUD-D7-002`继续needs_research。
+
+
+- `AUD-D7-002`收口说明：tests目录现有3份JSON fixture（跨阶段路由、P10资产匹配、P10提示词样例）均已读取并与已确认用户规则反向核对；具体缺陷继续由各自问题ID追踪。本项不再作为未盘点fixture的待办，但完整测试断言审查和实际运行仍未完成。
