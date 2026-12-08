@@ -142,6 +142,25 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 route = self.by_id[case_id]["routes"][0]
                 self.assertEqual(route["tasks"], [f"N2D-P{phase}-T{n:02d}" for n in numbers])
 
+    def test_p0_p9_local_index_resolves_real_task_and_editorial_resources(self):
+        import re
+        section = self.controller.split("### P0—P9局部任务定位", 1)[1].split("### P10—P14任务与模块定位", 1)[0]
+        task_ids = set(re.findall(r"`(N2D-P[0-9]-T\d{2})`", section))
+        self.assertTrue(task_ids)
+        skills = [(ROOT / path).read_text(encoding="utf-8") for path in SKILLS.values()]
+        for anchor in task_ids:
+            self.assertEqual(sum(t.count(f"<!-- {anchor} -->") for t in skills), 1, anchor)
+        root = ROOT / ".agents/skills/ai-screenplay-development/references"
+        editorial = {
+            "N2D-EXEC-P9-T04": "p9-editorial-pipeline.md",
+            "N2D-ENTRY-P9-T04": "screenplay-writing.md",
+            **{f"N2D-P9-T04-M{i:02d}": "screenplay-writing.md" for i in range(1, 4)},
+        }
+        for anchor, filename in editorial.items():
+            self.assertIn(f"`{anchor}`", section)
+            content = (root / filename).read_text(encoding="utf-8")
+            self.assertRegex(content, rf"<!-- {anchor}(?: -->| \|)")
+
     def test_routes_follow_declared_stage_skill_mapping(self):
         workflow = (ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
         mapping = {}
