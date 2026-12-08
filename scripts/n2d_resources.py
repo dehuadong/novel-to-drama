@@ -45,7 +45,17 @@ def extract(text, anchor):
                 for i in visible if re.match(r"^(#{1,6})\s", lines[i])]
     before = [(i, n) for i, n in headings if i < pos]
     after = [(i, n) for i, n in headings if i > pos]
-    if before and not any(line.strip() for line in lines[before[-1][0]+1:pos]):
+    # Prefer the heading after the anchor when it is a child of the preceding
+    # section heading. This supports anchor-before-heading task/module sections.
+    use_after = bool(after) and (
+        not before
+        or after[0][1] > before[-1][1]
+        or any(line.strip() for line in lines[before[-1][0]+1:pos])
+    )
+    if use_after:
+        start, level = pos, after[0][1]
+        end = next((i for i, n in after[1:] if n <= level), len(lines))
+    elif before:
         start, level = before[-1]
         end = next((i for i, n in after if n <= level), len(lines))
     elif after:
@@ -53,6 +63,15 @@ def extract(text, anchor):
         end = next((i for i, n in after[1:] if n <= level), len(lines))
     else:
         start, end = pos, len(lines)
+
+    # With anchors before headings, the next section's anchor appears before
+    # its heading. Stop at that anchor to avoid leaking the next task/module.
+    next_anchor = re.compile(
+        r"^\\s*<!--\\s*N2D-(?:ENTRY-)?P\\d+(?:-T\\d+|-M\\d+)?\\b"
+    )
+    later_anchors = [i for i in visible if i > pos and next_anchor.search(lines[i])]
+    if later_anchors:
+        end = min(end, later_anchors[0])
     return "".join(lines[start:end])
 
 
