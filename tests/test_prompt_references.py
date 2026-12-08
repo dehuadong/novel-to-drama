@@ -158,3 +158,48 @@ class PromptReferences(unittest.TestCase):
             code, envelope = invoke()
             self.assertEqual(code, 0, envelope)
             self.assertEqual(envelope["result"]["identity_dependency_status"], "RECORD_MATCHED")
+
+
+    def test_derivative_contract_fingerprint(self):
+        from unittest.mock import patch
+        from n2d_compile import compile_prompt
+        from n2d_templates import compile_template, derivative_constraints
+        from n2d_core import ConfigError
+        data = {"schema_version": 1, "template_id": "PROP-4",
+                "creation_mode": "derivative",
+                "values": {"changes": "铜扣改为银扣", "composition": "右下展示扣件连接"},
+                "references": [{"asset": "prop-master", "role": "identity", "status": "planned"}]}
+        first = compile_prompt("image", data)
+        self.assertEqual(first["base_template_sha256"], compile_template("PROP-4")["sha256"])
+        self.assertNotEqual(first["sha256"], first["base_template_sha256"])
+        self.assertEqual(first["resource_versions"][0]["sha256"], first["sha256"])
+        fixed = derivative_constraints("PROP-4")
+        with patch("n2d_templates.derivative_constraints", return_value=fixed + "新增确定性约束"):
+            changed = compile_prompt("image", data)
+            self.assertNotEqual(first["sha256"], changed["sha256"])
+            with self.assertRaises(ConfigError) as error:
+                compile_prompt("image", {**data, "template_sha256": first["sha256"]})
+            self.assertEqual(error.exception.code, "STALE_TEMPLATE_VERSION")
+
+    def test_derivative_prop_back_view_control(self):
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        data = {"schema_version": 1, "template_id": "PROP-4",
+                "creation_mode": "derivative",
+                "values": {"changes": "铜扣改为银扣", "composition": "右下展示扣件连接"},
+                "references": [{"asset": "prop-master", "role": "identity", "status": "planned"}]}
+        base = compile_prompt("image", data)
+        for slot, removed, retained in (("右上", "右上45度侧向完整视图", "左下顶部俯视"),
+                                        ("左下", "左下顶部俯视", "右上45度侧向完整视图")):
+            result = compile_prompt("image", {**data, "back_view_slot": slot})
+            self.assertIn(slot + "背面完整视图", result["prompt"])
+            self.assertNotIn(removed, result["prompt"])
+            self.assertIn(retained, result["prompt"])
+            self.assertIn("左上正面完整视图", result["prompt"])
+            self.assertIn("右下指定关键结构特写", result["prompt"])
+            self.assertEqual(result["sha256"], base["sha256"])
+        for request in ({**data, "back_view_slot": "左上"},
+                        {**data, "template_id": "PROP-1", "back_view_slot": "右上"}):
+            with self.assertRaises(ConfigError) as error:
+                compile_prompt("image", request)
+            self.assertEqual(error.exception.code, "INVALID_BACK_VIEW_SLOT")
