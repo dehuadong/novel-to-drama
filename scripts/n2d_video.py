@@ -69,6 +69,37 @@ def _ref(value, name, diagnostics, expected_scope=None, allow_shared_workline=Fa
                 diagnostics.append(_diag("REFERENCE_WORKLINE_MISMATCH", name))
 
 
+def validate_model_capacity(segment, capabilities):
+    """Check planned media inputs and duration against the selected model."""
+    diagnostics = []
+    if capabilities is None:
+        return [_diag("MODEL_CAPACITY_UNCONFIRMED", "model capacity not registered", "warning")]
+    limit = capabilities["max_duration_seconds"]
+    duration = segment.get("planned_generation_duration_ms")
+    if limit is None:
+        diagnostics.append(_diag("MODEL_DURATION_LIMIT_UNKNOWN", "duration limit unknown", "warning"))
+    elif type(duration) is int and duration > limit * 1000:
+        diagnostics.append(_diag("MODEL_DURATION_EXCEEDED", str(limit)))
+    counts = {}
+    for item in segment.get("reference_plan", []):
+        if not isinstance(item, dict):
+            continue
+        kind = item.get("media_type")
+        if kind not in ("image", "video", "audio"):
+            continue
+        counts[kind] = counts.get(kind, 0) + 1
+    for kind, count in counts.items():
+        if kind not in capabilities["reference_types"]:
+            diagnostics.append(_diag("MODEL_REFERENCE_TYPE_UNSUPPORTED", kind))
+            continue
+        maximum = capabilities["max_reference_counts"][kind]
+        if maximum is None:
+            diagnostics.append(_diag("MODEL_REFERENCE_LIMIT_UNKNOWN", kind, "warning"))
+        elif count > maximum:
+            diagnostics.append(_diag("MODEL_REFERENCE_COUNT_EXCEEDED", f"{kind}: {count}/{maximum}"))
+    return diagnostics
+
+
 def validate_segment(payload):
     """Validate explicit P12 segment, reference-plan, timeline and boundary structure."""
     diagnostics = []
@@ -229,6 +260,13 @@ def validate_segment(payload):
             diagnostics.append(_diag("UNVERIFIED_MOUNT_CLAIM", label, ref=logical_id))
         if status == "mounted" and (not item.get("actual_slot") or not item.get("mount_evidence")):
             diagnostics.append(_diag("MOUNT_EVIDENCE_REQUIRED", label, ref=logical_id))
+    if "model_key" in segment:
+        from n2d_resources import model_capability
+        key = segment["model_key"]
+        if not isinstance(key, str) or not key.strip():
+            diagnostics.append(_diag("INVALID_MODEL_KEY", "segment.model_key"))
+        else:
+            diagnostics.extend(validate_model_capacity({**segment, "reference_plan": references}, model_capability(key)))
     bindings = segment.get("reference_bindings", [])
     if not isinstance(bindings, list):
         diagnostics.append(_diag("INVALID_REFERENCE_BINDINGS", "reference_bindings must be a list"))
