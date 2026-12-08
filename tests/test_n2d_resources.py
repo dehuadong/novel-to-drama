@@ -13,18 +13,18 @@ class ResourceTests(unittest.TestCase):
         self.assertEqual(extract(text, "A"), text.split("## Next")[0])
 
     def test_anchor_before_heading(self):
-        text = "<!-- A -->\\n## Title\\nbody\\n## Next\\nend\\n"
-        self.assertEqual(extract(text, "A"), "<!-- A -->\\n## Title\\nbody\\n")
+        text = "<!-- A -->\n## Title\nbody\n## Next\nend\n"
+        self.assertEqual(extract(text, "A"), "<!-- A -->\n## Title\nbody\n")
 
     def test_anchor_before_child_heading_stops_at_next_anchor(self):
         text = (
-            "## Task entry\\n"
-            "<!-- N2D-P10-T01 -->\\n"
-            "### N2D-P10-T01｜First task\\n"
-            "first body\\n"
-            "<!-- N2D-P10-T02 -->\\n"
-            "### N2D-P10-T02｜Second task\\n"
-            "second body\\n"
+            "## Task entry\n"
+            "<!-- N2D-P10-T01 -->\n"
+            "### N2D-P10-T01｜First task\n"
+            "first body\n"
+            "<!-- N2D-P10-T02 -->\n"
+            "### N2D-P10-T02｜Second task\n"
+            "second body\n"
         )
         result = extract(text, "N2D-P10-T01")
         self.assertIn("### N2D-P10-T01", result)
