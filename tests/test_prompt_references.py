@@ -106,3 +106,47 @@ class PromptReferences(unittest.TestCase):
             self.assertEqual(result["references"], [ref])
             self.assertNotIn("master-1", result["prompt"])
             self.assertEqual(result["semantic_status"], "NEEDS_REVIEW")
+
+    def test_detail_board_resolves_project_master(self):
+        import json
+        import tempfile
+        from n2d_compile import compile_prompt
+        from n2d_templates import compile_template
+        from n2d_core import ConfigError
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "config.json"
+            config.write_text(json.dumps({"schema_version": 1, "project_id": "demo", "title": "Demo", "root": ".", "parts": {"production": {"state_path": "state.json"}}, "inputs": {"script_ref": {"path": "script.md", "revision": "1"}}}), encoding="utf-8")
+            (root / "script.md").write_text("测试剧本", encoding="utf-8")
+            artifact = {"artifact_id": "A1", "path": "assets.md", "revision": "1", "kind": "asset_inventory", "workline": "A"}
+            def state():
+                (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production", "artifacts": [artifact]}), encoding="utf-8")
+            record = {"id": "master-1", "kind": "image_target", "identity_id": "person-1", "template_id": "CHAR-4"}
+            def save():
+                (root / "assets.md").write_text("<!-- N2D-RECORD: master-1 -->\n\n```json\n" + json.dumps(record) + "\n```\n", encoding="utf-8")
+            state()
+            save()
+            values = {s["name"]: "明确细节" for s in compile_template("CHAR-8")["slots"] if s["required"]}
+            data = {"schema_version": 1, "template_id": "CHAR-8", "identity_id": "person-1", "values": values,
+                    "references": [{"asset": "master-1", "role": "identity", "status": "planned", "template_id": "CHAR-4", "identity_id": "person-1"}],
+                    "project_context": {"config": str(config), "workline": "A"}}
+            result = compile_prompt("image", data)
+            self.assertEqual(result["identity_dependency_status"], "RECORD_MATCHED")
+            self.assertEqual(result["identity_master_source"]["source_locator"]["artifact_id"], "A1")
+            for key, wrong in (("identity_id", "person-2"), ("template_id", "CHAR-8")):
+                original = record[key]
+                record[key] = wrong
+                save()
+                with self.assertRaises(ConfigError) as error:
+                    compile_prompt("image", data)
+                self.assertEqual(error.exception.code, "IDENTITY_MASTER_MISMATCH")
+                record[key] = original
+                save()
+            artifact["workline"] = "B"
+            state()
+            with self.assertRaises(ConfigError) as error:
+                compile_prompt("image", data)
+            self.assertEqual(error.exception.code, "IDENTITY_MASTER_UNRESOLVED")
+            artifact["shared_with"] = ["A"]
+            state()
+            self.assertEqual(compile_prompt("image", data)["identity_dependency_status"], "RECORD_MATCHED")
