@@ -50,12 +50,13 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
                 raise ConfigError("INVALID_DERIVATIVE_VALUES", "changes and composition required")
             result["slots"] = [{"name": key, "required": True} for key in ("changes", "composition")]
             from n2d_templates import derivative_constraints
-            fixed = derivative_constraints(payload["template_id"])
+            fixed = derivative_constraints(payload["template_id"], payload.get("back_view_slot"))
             import hashlib
             import json
             result["base_template_sha256"] = result["sha256"]
             contract = {"base_template_sha256": result["base_template_sha256"],
-                        "constraints": fixed, "slots": result["slots"]}
+                        "constraints": derivative_constraints(payload["template_id"]), "slots": result["slots"],
+                        "optional_controls": {"back_view_slot": ["右上", "左下"]} if payload["template_id"] == "PROP-4" else {}}
             result["sha256"] = hashlib.sha256(json.dumps(contract, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
             result["prompt"] = "\n".join((fixed, values["changes"].strip(), values["composition"].strip()))
             result["semantic_status"] = "NEEDS_REVIEW"
