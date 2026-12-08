@@ -96,7 +96,7 @@
 | PR-01 P1正文交付边界 | original-work-research/SKILL.md P1；phase-validation-spec P1 | 旧布局n2d_validation及相关测试 | 旧布局仍强制来源引用和六份附属校勘文件；见AUD-D5-003/D7-011 | 已确认旧接口规则残留；新配置入口不应继承 |
 | PR-02 P9对白风格可按人物/场景选择 | screenplay-writing.md 文风与改编原则 | P9润色、审稿 | 明确允许自然口语、古装白话、仿古、文言按场景使用；不能将仿古本身判错 | 本轮抽查一致；需保留正反例测试，防止重新简化成“古装不仿古” |
 | PR-03 P9时长并行估算 | p9-editorial-pipeline.md / screenplay-writing.md | P9剧本审读、P13实际声音制作 | P9明确桌读/估算不是实测；P13声音时长也是文本预算 | 规则清楚；测试对创作艺术判断覆盖有限 |
-| PR-04 P10四格/八格关系 | asset-image-layout-and-purity.md P10人物板规范 | visual-asset-prompt-design/SKILL.md、style-library/translation.md、task-definitions、测试 | 专业事实源规定四格身份母版基础、八格为按需补充；translation仍写互斥；测试仍断言另一板不加载 | 明确冲突，沿用AUD-D5-001、AUD-D7-004 |
+| PR-04 P10四格/八格关系 | asset-image-layout-and-purity.md P10人物板规范 | visual-asset-prompt-design/SKILL.md、style-library/translation.md、task-definitions、测试 | 专业事实源规定四格身份母版基础、八格为按需补充；translation仍写互斥。测试中的“单次只装配一种版式”不等于项目级互斥，但未检查八格调用前四格母版存在/规划 | 专业规则与translation冲突沿用AUD-D5-001；八格前置检查沿用AUD-D4-013；AUD-D7-004已修正为测试缺口而非错误互斥断言 |
 | PR-05 P10母版衍生提示词 | master-reference-derivative-prompt-examples.md M10；image-prompt-delivery.md M07 | P10-T03/T04/T05、总控模块路由 | P10正文要求M10，但resource registry/task装配缺M10 | 调用断链，沿用AUD-D4-001/D7-003/D7-009 |
 | PR-06 P10投喂提示词只写必要视觉要求 | asset-image-layout-and-purity.md、image-prompt-delivery.md | 模板、编译器、P14展开 | 模板骨架/ID/流程文字外置；母版衍生只写差异；模板测试检查输出不包含管理ID和模板词 | 抽查一致；需避免把母版固定事实重复塞入衍生提示词 |
 | PR-07 P10/P11/P12媒体生产边界 | P10/P11/P12专项SKILL与phase-validation-spec | 模板、编译器、P14交付 | 无真实图像/视频仍可完成文字提示词；计划素材状态与实际挂载分开；视频验证不宣称语义/媒体验收 | 机械测试覆盖较好，CI边界另见PR-12 |

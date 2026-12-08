@@ -34,7 +34,7 @@
 | AUD-D2-001 | D2 | 旧布局核验器的`UPSTREAM`图仍将P10依赖P9 accepted；当前阶段协议与新配置验证明确允许P10—P14作为production部分独立启用，不要求P9 accepted。旧接口与当前阶段架构契约不一致 | confirmed | S2 |
 | AUD-D7-002 | D7 | 尚未完成全部测试fixture与已确认用户规则的反向核查 | needs_research | S1 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | confirmed | S1 |
-| AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved` 只检查P10主技能中的四格/八格正确措辞；`test_p10_resources.py::test_board_selection` 与 `test_n2d_resources.py::test_p10_actual_resource_selection` 却把四格/八格互斥固化为通过条件，测试套件内部出现正向规则与机械行为相反 | confirmed | S1 |
+| AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | confirmed | S1 |
 | AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | confirmed | S2 |
 | AUD-D7-006 | D7 | 技能description测试仅检查十个description存在且非空；跨阶段测试虽检查部分description包含修订能力，但未检查自然语言任务识别的语义充分性、歧义及错误路由 | confirmed | S2 |
 | AUD-D7-007 | D7 | `tests/test_witness_fidelity.py` 持续测试WUGUO专用的40回逐章转录一致性工具；该工具未被当前P1技能或脚本README引用，自动测试通过不能证明它仍是通用技能体系的有效工具契约 | confirmed | S2 |
@@ -51,7 +51,7 @@
 | AUD-D7-017 | D7 | P13已建立可选BGM Cue Sheet，含Cue版本、来源范围、P12引用、计划/实际时间、检索筛选、原创音乐提示词、素材/听审/版权等独立状态；现有`test_n2d_audio.py`与`test_n2d_sound_records.py`只覆盖通用声音记录编译/索引，`test_production_prompt_contract.py::test_p13_audio_reference_is_wired`只检查P13参考文件存在，未验证Cue Sheet字段契约、可选性、状态独立性及P12补充/替代关系；P14也缺少针对这些Cue证据边界的回归断言 | confirmed | S2 |
 | AUD-D7-018 | D7 | `tests/test_skill_routing_consistency.py::test_agents_remains_short_and_contains_only_the_generic_source_guard`断言AGENTS.md字符数小于1600；当前AGENTS.md实际为1696字符，静态对照即可确认该断言不成立，若执行该测试将失败。测试的固定长度门槛与当前已批准的仓库规范内容不一致 | confirmed | S2 |
 | AUD-D7-019 | D7 | `test_skill_routing_consistency.py`验证总控路由表与实际专项技能入口/模块锚点，但不对照`workflow-anchors.md`中的阶段—技能—入口—任务范围映射；`test_n2d_resources.py`仅检查部分P12—P14任务范围，未对全部P0—P14映射建立跨文件一致性断言，阶段路由表与状态协议可能漂移而测试仍通过 | confirmed | S2 |
-| AUD-D4-008 | D4/D5 | RT-13“完整重做P11”路由fixture无条件列出M05动作设计和M06术法/VFX模块，但task-definitions将二者设为按action_complexity/spell_vfx条件加载；需确认完整重做是否应按剧本实际内容条件装配，而非无条件读取全部可选模块 | needs_research | S2 |
+| AUD-D4-008 | D4/D5 | 经重新读取当前`tests/fixtures/cross_stage_skill_routing_cases.json`，RT-13完整重做P11只列M01—M04、M07—M09，并未把M05/M06列为必需模块；task-definitions将M05/M06按动作复杂度/术法VFX条件加载，fixture与任务条件一致。原登记依据与当前文件不符，撤销该问题 | not_an_issue | S2 |
 
 
 ## 2. 首轮证据位置与跨阶段核查记录
@@ -95,7 +95,7 @@
 
 - `test_cross_stage_skill_routing.py` 的“route resolves”测试只确认fixture中写出的ID能在技能正文/参考文件找到锚点，不会调用 `n2d_resources.task()`，也不检查资源注册和实际装配。因而P10-M10虽然存在于参考文件、能通过锚点检查，却不能被当前机械资源ID解析；测试仍会通过。
 - 横向路由fixture应与任务资源装配形成双向契约：路由选择的任务必须能装配其必需模块；条件模块必须有明确上下文；装配结果不得缺少任务执行必读模块，也不得把可选模块无条件强制化。
-- RT-13全量P11重做场景将M05/M06列为必读模块，但机械任务定义把它们设为动作复杂度/术法VFX条件资源。需按场景实际内容决定是否加载，不能只为“全量”二字取消条件。
+- RT-13全量P11重做场景当前只列基础必需模块；M05/M06仍按动作复杂度/术法VFX条件加载。重新读取fixture后确认原先关于RT-13无条件列出M05/M06的证据不成立，AUD-D4-008已改为not_an_issue。
 
 
 - `tests/test_n2d_resources.py::test_skill_task_and_module_anchors_precede_headings` 只遍历已存在的HTML任务/模块锚点，验证其后有标题；没有对照阶段任务清单检查缺失项。`scripts/n2d_validation.py::validate_skills()` 的任务唯一性检查则用标题文本正则`### N2D-Px-Tnn`，不等价于检查HTML锚点唯一性/覆盖率，且不能覆盖不同标题层级或任务锚点与标题分离的写法。
@@ -162,3 +162,9 @@
 - D5：完成16项高影响用户确认规则的跨层抽查。四格/八格互斥残留、P10-M10调用断链、P12 Seedance adapter未进入T01默认装配、旧P1核验规则残留、P13 Cue Sheet测试不足等继续沿用既有问题ID。P11—P14全部模块/模板/任务/机械编译器的完整语义比对尚未完成，`AUD-D5-002`保持needs_research。
 - D7：完成主要用户规则到现有测试断言的反向抽查，发现测试反向固化和跨层覆盖盲区；尚未逐条反查全部历史fixture、全部测试和所有研究结论，`AUD-D7-002`保持needs_research。
 - 本批没有运行测试或CI，不把静态断言核对描述为测试实测结果。
+
+
+### 2.7 问题证据精度复核
+
+- 复核`AUD-D4-008`时重新读取当前RT-13 fixture，确认它没有把P11-M05/M06列为必需模块；task-definitions也将两者按动作复杂度/术法VFX条件加载。原问题基于错误的fixture解读，已改为`not_an_issue`，不得继续在整改方案中把它当作真实缺陷。
+- 复核`AUD-D7-004`时发现此前表述过度：测试断言的是一次单图像提示词编译只装配一个版式模板，并未禁止在项目中先建立四格身份母版、再单独编译八格补充细节板。真实缺口是char-8任务没有检查对应四格母版是否已存在或已规划，沿用`AUD-D4-013`；D7-004改为测试未覆盖此前置条件，而非测试直接固化互斥。
