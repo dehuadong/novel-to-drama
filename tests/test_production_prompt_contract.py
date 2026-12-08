@@ -122,11 +122,13 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
             ".agents/skills/shot-prompt-design/references/model-adapters.md",
             ".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md",
             ".agents/skills/ai-production-prompt-development/SKILL.md",
+            ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md",
         )
         for path in generic_paths:
             text = self.read(path)
             self.assertNotIn("当前项目已选 Seedance", text, path)
             self.assertNotIn("本项目默认使用Seedance", text, path)
+        self.assertNotIn("Seedance 2.5", self.read(generic_paths[4]))
         self.assertIn("只有项目明确选用 Seedance 2.5 时才调用本文件", self.read(generic_paths[2]))
 
 
