@@ -33,6 +33,8 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 输出：已确认或待决定的风格与模板选型。
 <!-- N2D-P10-T03 -->
 
+
+资源装配选择 character_board=char-8 时须提供 identity_master_state=existing 或 planned；不要求真实图像已生成。
 ### N2D-P10-T03 人物资产提示词
 
 
