@@ -4,43 +4,67 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTROLLER = ROOT / ".agents/skills/ancient-text-to-drama/SKILL.md"
+WORKFLOW = ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md"
+VALIDATION = ROOT / ".agents/skills/ancient-text-to-drama/references/phase-validation-spec.md"
 SKILL_ROOT = ROOT / ".agents/skills"
-
-VERTICAL_ROUTES = {
-    0: ("ancient-text-to-drama", "N2D-ENTRY-P0"),
-    1: ("original-work-research", "N2D-ENTRY-P1"),
-    2: ("original-work-research", "N2D-ENTRY-P2"),
-    3: ("story-mining", "N2D-ENTRY-P3"),
-    4: ("story-mining", "N2D-ENTRY-P4"),
-    5: ("drama-adaptation-development", "N2D-ENTRY-P5"),
-    6: ("ancient-text-to-drama", "N2D-ENTRY-P6"),
-    7: ("ai-screenplay-development", "N2D-ENTRY-P7"),
-    8: ("ai-screenplay-development", "N2D-ENTRY-P8"),
-    9: ("ai-screenplay-development", "N2D-ENTRY-P9"),
-    10: ("visual-asset-prompt-design", "N2D-ENTRY-P10"),
-    11: ("storyboard-development", "N2D-ENTRY-P11"),
-    12: ("shot-prompt-design", "N2D-ENTRY-P12"),
-    13: ("audio-editing-design", "N2D-ENTRY-P13"),
-    14: ("ai-production-prompt-development", "N2D-ENTRY-P14"),
-}
 
 
 class SkillRoutingConsistencyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.controller = CONTROLLER.read_text(encoding="utf-8")
-        cls.agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+        cls.workflow = WORKFLOW.read_text(encoding="utf-8")
+        cls.validation = VALIDATION.read_text(encoding="utf-8")
 
-    def test_vertical_p0_to_p14_routes_match_real_skill_entries(self):
-        for phase, (slug, entry) in VERTICAL_ROUTES.items():
+    def _phase_rows(self):
+        rows = []
+        for line in self.workflow.splitlines():
+            match = re.match(
+                r"^\| P(\d+) \| ([a-z0-9-]+) \| (N2D-ENTRY-P\d+) \| "
+                r"(N2D-P\d+-T\d+)—(N2D-P\d+-T\d+) \|$",
+                line,
+            )
+            if match:
+                rows.append(match.groups())
+        return rows
+
+    def test_workflow_anchors_is_the_single_p0_to_p14_mapping_source(self):
+        rows = self._phase_rows()
+        self.assertEqual([int(row[0]) for row in rows], list(range(15)))
+        self.assertEqual(len({row[0] for row in rows}), 15)
+        self.assertIn("workflow-anchors.md", self.controller)
+        self.assertNotIn("| 阶段锚点 | 阶段 | 必须调用的技能 |", self.controller)
+        self.assertNotIn("| 锚点 | 阶段 | 核心成果 | 通过条件 |", self.controller)
+        for phase, slug, entry, _, _ in rows:
             with self.subTest(phase=phase):
-                row = re.compile(
-                    rf"\| N2D-P{phase} \|[^\n]*\| `{re.escape(slug)}`(?:（本技能）)? \| "
-                    rf"`{re.escape(entry)}` \|"
-                )
-                self.assertRegex(self.controller, row)
-                skill = (SKILL_ROOT / slug / "SKILL.md").read_text(encoding="utf-8")
-                self.assertIn(f"<!-- {entry} ", skill)
+                skill = SKILL_ROOT / slug / "SKILL.md"
+                self.assertTrue(skill.is_file(), f"missing skill for P{phase}: {slug}")
+                content = skill.read_text(encoding="utf-8")
+                self.assertEqual(content.count(f"<!-- {entry} "), 1)
+
+    def test_every_declared_task_anchor_exists_once_in_its_skill(self):
+        rows = self._phase_rows()
+        for phase, slug, _, first, last in rows:
+            start = int(first.rsplit("T", 1)[1])
+            end = int(last.rsplit("T", 1)[1])
+            skill = SKILL_ROOT / slug / "SKILL.md"
+            content = skill.read_text(encoding="utf-8")
+            for number in range(start, end + 1):
+                anchor = f"N2D-P{phase}-T{number:02d}"
+                with self.subTest(anchor=anchor):
+                    self.assertEqual(
+                        content.count(f"<!-- {anchor} -->"),
+                        1,
+                        f"{anchor} must be a unique, real task anchor in {skill}",
+                    )
+
+    def test_controller_workflow_and_validation_have_one_way_responsibilities(self):
+        self.assertIn("唯一事实源", self.workflow)
+        self.assertIn("workflow-anchors.md", self.validation)
+        self.assertIn("不重复阶段映射", self.validation)
+        self.assertIn("不复制第二份纵向阶段映射表", self.controller)
+        self.assertNotIn("P10—P14由 ai-production-prompt-development 统筹", self.controller)
+        self.assertIn("P14只负责制作域全量审查", self.controller)
 
     def test_all_ten_skill_descriptions_are_single_line_and_nonempty(self):
         skill_files = sorted(SKILL_ROOT.glob("*/SKILL.md"))
@@ -72,19 +96,6 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
             ]
             with self.subTest(anchor=anchor):
                 self.assertEqual(len(found), 1, f"{anchor} must resolve to exactly one resource anchor")
-
-    def test_controller_and_p14_have_one_clear_routing_hierarchy(self):
-        p14 = (SKILL_ROOT / "ai-production-prompt-development/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("横向任务路由（任何阶段均适用）", self.controller)
-        self.assertIn("本技能不另建第二套路由表", p14)
-        self.assertIn("先修专业来源", p14)
-        self.assertNotIn("N2D-ENTRY-Px", self.controller)
-
-    def test_agents_remains_short_and_contains_only_the_generic_source_guard(self):
-        self.assertLess(len(self.agents), 1600)
-        self.assertIn("按任务对象定位专业事实源", self.agents)
-        self.assertIn("跨阶段修改先修事实源", self.agents)
-        self.assertNotIn("P10—P14任务与模块定位", self.agents)
 
     def test_confirmed_p10_motherboard_rules_are_preserved(self):
         p10 = (SKILL_ROOT / "visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
