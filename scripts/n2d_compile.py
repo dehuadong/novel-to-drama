@@ -51,6 +51,12 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
             result["slots"] = [{"name": key, "required": True} for key in ("changes", "composition")]
             from n2d_templates import derivative_constraints
             fixed = derivative_constraints(payload["template_id"])
+            import hashlib
+            import json
+            result["base_template_sha256"] = result["sha256"]
+            contract = {"base_template_sha256": result["base_template_sha256"],
+                        "constraints": fixed, "slots": result["slots"]}
+            result["sha256"] = hashlib.sha256(json.dumps(contract, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
             result["prompt"] = "\n".join((fixed, values["changes"].strip(), values["composition"].strip()))
             result["semantic_status"] = "NEEDS_REVIEW"
         else:
