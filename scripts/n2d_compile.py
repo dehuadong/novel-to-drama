@@ -54,6 +54,13 @@ def _compile_prompt(kind, payload):
         failed = [c["id"] for c in checks if c["status"] == "FAIL"]
         if failed:
             raise ConfigError("IMAGE_REFERENCE_INVALID", ", ".join(failed))
+        if payload["template_id"] == "CHAR-8":
+            identity = payload.get("identity_id")
+            masters = [ref for ref in references if ref.get("template_id") == "CHAR-4"
+                       and ref.get("identity_id") == identity]
+            if not isinstance(identity, str) or not identity.strip() or len(masters) != 1:
+                raise ConfigError("IDENTITY_MASTER_REQUIRED", "CHAR-8 requires one declared CHAR-4 reference for the same identity_id")
+        result["references"] = references
         result["reference_checks"] = checks
         result["coverage"] = {"slots": len(result["slots"]),
                               "provided_slots": len([v for v in payload["values"].values() if v is not None])}
