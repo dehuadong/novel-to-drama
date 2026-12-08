@@ -167,7 +167,7 @@ class PromptReferences(unittest.TestCase):
         from n2d_core import ConfigError
         data = {"schema_version": 1, "template_id": "PROP-4",
                 "creation_mode": "derivative",
-                "values": {"changes": "铜扣改为银扣", "composition": "右下展示扣件连接"},
+                "values": {"changes": "铜扣改为银扣", "composition": "完整四格", "detail_target": "右下展示扣件连接", "marking": "无管理文字"},
                 "references": [{"asset": "prop-master", "role": "identity", "status": "planned"}]}
         first = compile_prompt("image", data)
         self.assertEqual(first["base_template_sha256"], compile_template("PROP-4")["sha256"])
@@ -186,7 +186,7 @@ class PromptReferences(unittest.TestCase):
         from n2d_core import ConfigError
         data = {"schema_version": 1, "template_id": "PROP-4",
                 "creation_mode": "derivative",
-                "values": {"changes": "铜扣改为银扣", "composition": "右下展示扣件连接"},
+                "values": {"changes": "铜扣改为银扣", "composition": "完整四格", "detail_target": "右下展示扣件连接", "marking": "无管理文字"},
                 "references": [{"asset": "prop-master", "role": "identity", "status": "planned"}]}
         base = compile_prompt("image", data)
         for slot, removed, retained in (("右上", "右上45度侧向完整视图", "左下顶部俯视"),
@@ -199,7 +199,37 @@ class PromptReferences(unittest.TestCase):
             self.assertIn("右下指定关键结构特写", result["prompt"])
             self.assertEqual(result["sha256"], base["sha256"])
         for request in ({**data, "back_view_slot": "左上"},
-                        {**data, "template_id": "PROP-1", "back_view_slot": "右上"}):
+                        {**data, "template_id": "PROP-1", "back_view_slot": "右上",
+                         "values": {"changes": "铜扣改为银扣", "composition": "完整居中", "camera_position": "水平平拍", "marking": "无管理文字"}}):
             with self.assertRaises(ConfigError) as error:
                 compile_prompt("image", request)
             self.assertEqual(error.exception.code, "INVALID_BACK_VIEW_SLOT")
+
+
+    def test_derivative_specific_inputs(self):
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        cases = {
+            "CHAR-4": {},
+            "CHAR-8": {"detail_layout": "上二中二下一", "detail_targets": "发簪、袖口、腰带、鞋面、衣领"},
+            "SCENE-MASTER": {"camera_position": "南门内侧", "view_direction": "朝北厅"},
+            "SCENE-5": {"high_view": "南侧高角俯视", "front_view": "南门朝北", "rear_view": "北厅朝南", "left_view": "西廊朝东", "right_view": "东廊朝西", "physical_light": "东窗入光"},
+            "PROP-1": {"camera_position": "水平平拍", "marking": "保留固有铭文"},
+            "PROP-4": {"detail_target": "扣件连接", "marking": "无管理文字"},
+            "GROUP-3": {"group_size": "十二名成员"},
+            "WHITE-EMPTY": {"cutaway": "移除屋顶，保留四壁"},
+            "WHITE-BLOCK": {"people_count": "两名人偶", "blocking": "红色门内朝北，蓝色厅前朝南", "prop_positions": "一桌位于厅东", "cutaway": "移除屋顶"},
+        }
+        for template, extra in cases.items():
+            with self.subTest(template=template):
+                ref = {"asset": "master", "role": "identity", "status": "planned",
+                       "template_id": "CHAR-4", "identity_id": "person"}
+                values = {"changes": "保持参考主体，仅调整指定细节", "composition": "完整入画", **extra}
+                data = {"schema_version": 1, "template_id": template, "creation_mode": "derivative",
+                        "identity_id": "person", "references": [ref], "values": values}
+                result = compile_prompt("image", data)
+                for key, value in extra.items():
+                    self.assertIn(value, result["prompt"])
+                    with self.assertRaises(ConfigError) as error:
+                        compile_prompt("image", {**data, "values": {k: v for k, v in values.items() if k != key}})
+                    self.assertEqual(error.exception.code, "INVALID_DERIVATIVE_VALUES")
