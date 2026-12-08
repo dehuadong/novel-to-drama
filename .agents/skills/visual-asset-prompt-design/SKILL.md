@@ -44,7 +44,7 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 <!-- N2D-P10-T04 -->
 ### N2D-P10-T04 场景道具及静态特效提示词
 
-资源装配按实际场景、道具模板及 static_vfx、complex_space、continuity_review 条件选择专业模块。
+资源装配先判断实际设计对象，再独立选择输出模板：场景设计传入 scene_design=true，独立道具设计传入 prop_design=true；混合任务可同时启用。即使不使用固定模板，也须分别装配 N2D-P10-M04、N2D-P10-M05。复杂空间传入 complex_space=true，同时装配 N2D-P10-M04、N2D-P10-M08。模板布尔值仅按实际交付需要选择；static_vfx、continuity_review 按实际任务范围启用。
 
 
 按对象调用 `references/scene-prop-vfx-assets.md`：场景调用 N2D-P10-M04，道具或静态特效调用 N2D-P10-M05，静态特效或连续性复核调用 N2D-P10-M06（独立连续性复核传入 continuity_review=true）；昼夜/光照、天气/损毁、道具状态及多视角等衍生目标必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，按对应案例编译成可直接复制投喂的完整差异正文；图像输入侧接线、引用状态及三层交付按 `references/image-prompt-delivery.md` N2D-P10-M07 执行；复杂空间按需调用 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08。调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及适用 N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4、N2D-P10-TPL-WHITE-EMPTY；静态特效遵守 `references/asset-image-layout-and-purity.md` N2D-P10-M03 中的静态特效纪律。调用 `references/visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，再调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付。
