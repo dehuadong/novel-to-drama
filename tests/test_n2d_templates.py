@@ -78,11 +78,10 @@ class TemplateTests(unittest.TestCase):
             "东侧朝西见木架，东窗在机位后方",
             "西侧朝东见木格窗，木架在机位后方",
             "午后东窗漫射自然光，空气清澈",
-            "有真实参考或明确计划参考时：在图像输入侧引用指定母版，仅写本次机位、光照、天气或状态差异，不重复母版已承载的空间、材质和状态事实；无可引用母版时删除本句，并在正文完整写出首次建立所需的空间事实",
-            "无图面文字，格位图外说明",
+            "无图面文字",
         ]
         self.assertEqual(len(slots), len(facts))
-        values = dict(zip(["完整视觉风格","时代、地域、空间类型、完整空间事实：尺度、固定方向、边界、入口、层级、地标与固定陈设数量位置、材质及当前状态","按空间类型填写真实高角全景的机位、朝向、可见范围与地标关系","正向机位位置、观察方向、前中后景地标及遮挡关系","反向实际机位、回望方向、前中后景地标及遮挡关系","依据固定主轴的左侧观察机位、方向、可见地标及遮挡关系","依据固定主轴的右侧观察机位、方向、可见地标及遮挡关系","时段、世界坐标主光源、色彩、阴影及空气介质","有真实参考或明确计划参考时：在图像输入侧引用指定母版，仅写本次机位、光照、天气或状态差异，不重复母版已承载的空间、材质和状态事实；无可引用母版时删除本句，并在正文完整写出首次建立所需的空间事实","选定图面标注规则"], facts))
+        values = dict(zip(["完整视觉风格","时代、地域、空间类型、完整空间事实：尺度、固定方向、边界、入口、层级、地标与固定陈设数量位置、材质及当前状态","按空间类型填写真实高角全景的机位、朝向、可见范围与地标关系","正向机位位置、观察方向、前中后景地标及遮挡关系","反向实际机位、回望方向、前中后景地标及遮挡关系","依据固定主轴的左侧观察机位、方向、可见地标及遮挡关系","依据固定主轴的右侧观察机位、方向、可见地标及遮挡关系","时段、世界坐标主光源、色彩、阴影及空气介质","选定图面标注规则"], facts))
         self.assertEqual(set(values), {s["name"] for s in slots})
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "values.json"
@@ -93,39 +92,29 @@ class TemplateTests(unittest.TestCase):
             for fact in facts:
                 self.assertIn(fact, prompt)
             self.assertNotRegex(prompt, r"已提供|已上传|N2D-|〔|〕")
-            del values[next(s["name"] for s in slots if not s["required"])]
-            path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
-            code, out = self.call("SCENE-5", "--input", str(path))
-            self.assertEqual(code, 0, out)
-            self.assertNotIn("继承计划母版", out["result"]["prompt"])
-            self.assertIn(facts[1], out["result"]["prompt"])
+            self.assertNotRegex(prompt, r"计划参考|图像输入侧|无可引用母版")
 
-    def test_white_model_planned_reference(self):
-        _, data = self.call("WHITE-EMPTY")
-        slots = data["result"]["slots"]
-        facts = [
-            "有实际或明确计划场景母版/几何参考时：在图像输入侧引用该参考，只写本次白模所需的几何表达、剖切范围或新增/变化的道具落点，不重复参考已承载的空间布局、固定陈设与比例；不继承摄影机透视和真实材质。无可引用母版/参考时，才完整写出首次建立所需的空间事实",
-            "东西宽6米、南北深8米、净高3.6米，南门、北侧一张桌案、东墙一扇窗、西墙一座木架，中央通道畅通",
-            "从东南方向观察，移除屋顶及南侧近墙上部，保留门洞及其余墙体",
-        ]
-        self.assertEqual(len(slots), len(facts))
-        values = dict(zip(["有实际或明确计划场景母版/几何参考时：在图像输入侧引用该参考，只写本次白模所需的几何表达、剖切范围或新增/变化的道具落点，不重复参考已承载的空间布局、固定陈设与比例；不继承摄影机透视和真实材质。无可引用母版/参考时，才完整写出首次建立所需的空间事实","无可引用母版时填写完整空间事实：边界形状、层级、入口、门窗、柱梁、家具数量与方位、通道及关键尺度；有参考时仅填写本次差异","室内按实际需要确定移除屋顶及哪一侧近端墙局部剖切，保留门洞和其余高墙；室外按地形确定观察方向"], facts))
-        self.assertEqual(set(values), {s["name"] for s in slots})
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "values.json"
-            for planned in (True, False):
-                if not planned:
-                    del values[slots[0]["name"]]
-                path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
-                code, out = self.call("WHITE-EMPTY", "--input", str(path))
-                self.assertEqual(code, 0, out)
-                prompt = out["result"]["prompt"]
-                for fact in facts[1:]:
-                    self.assertIn(fact, prompt)
-                self.assertEqual(facts[0] in prompt, planned)
-                for fixed in ("正交轴测", "平行投影", "无纹理哑光浅灰白", "无人偶"):
-                    self.assertIn(fixed, prompt)
-                self.assertNotRegex(prompt, r"已提供|已上传|N2D-|〔|〕")
+    def test_white_model_base_geometry(self):
+        for template in ("WHITE-EMPTY", "WHITE-BLOCK"):
+            with self.subTest(template=template):
+                _, data = self.call(template)
+                slots = data["result"]["slots"]
+                geometry = "东西宽6米、南北深8米，南门、北侧桌案，中央通道畅通"
+                values = {s["name"]: "移除屋顶，保留门洞" for s in slots if s["required"]}
+                key = next(s["name"] for s in slots if s["name"].startswith("空间边界"))
+                values[key] = geometry
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "values.json"
+                    path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
+                    code, out = self.call(template, "--input", str(path))
+                    self.assertEqual(code, 0, out)
+                    prompt = out["result"]["prompt"]
+                    self.assertIn(geometry, prompt)
+                    self.assertIn("正交轴测", prompt)
+                    self.assertNotRegex(prompt, r"计划参考|图像输入侧|无可引用母版|N2D-|〔|〕")
+                    del values[key]
+                    path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
+                    self.assertEqual(self.call(template, "--input", str(path))[0], 1)
 
     def test_character_medium_and_identity(self):
         examples = {
