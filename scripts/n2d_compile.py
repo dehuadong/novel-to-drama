@@ -49,7 +49,9 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
             if set(values) != {"changes", "composition"} or any(not isinstance(v, str) or not v.strip() or "〔" in v or "〕" in v for v in values.values()):
                 raise ConfigError("INVALID_DERIVATIVE_VALUES", "changes and composition required")
             result["slots"] = [{"name": key, "required": True} for key in ("changes", "composition")]
-            result["prompt"] = "保持所附参考图中未指定改变的视觉事实。\n" + values["changes"].strip() + "\n" + values["composition"].strip()
+            from n2d_templates import derivative_constraints
+            fixed = derivative_constraints(payload["template_id"])
+            result["prompt"] = "\n".join((fixed, values["changes"].strip(), values["composition"].strip()))
             result["semantic_status"] = "NEEDS_REVIEW"
         else:
             result = compile_template(payload["template_id"], payload["values"])
