@@ -38,6 +38,27 @@ def compile_prompt(kind, payload, *, resolved_records=None):
                 raise ConfigError("STYLE_DECISION_REQUIRED", extracted["decision_required"])
             result["style_selection"] = {"phase": phase, "branch": extracted["branch"],
                                          "hybrid_roles": extracted["hybrid_roles"]}
+        if phase and "style_translation" in payload:
+            evidence = payload["style_translation"]
+            if not isinstance(evidence, list) or not evidence:
+                raise ConfigError("INVALID_STYLE_TRANSLATION", "nonempty evidence list required")
+            checked = []
+            for item in evidence:
+                if not isinstance(item, dict) or set(item) != {"candidate_slot", "candidate", "translated_text", "reason"}:
+                    raise ConfigError("INVALID_STYLE_TRANSLATION", "invalid evidence fields")
+                if any(not isinstance(v, str) or not v.strip() for v in item.values()):
+                    raise ConfigError("INVALID_STYLE_TRANSLATION", "empty evidence field")
+                parameter = extracted["parameters"].get(item["candidate_slot"])
+                if parameter is None:
+                    raise ConfigError("INVALID_STYLE_TRANSLATION", "candidate slot unavailable for phase")
+                if item["candidate"] != parameter["baseline_candidate"] and item["candidate"] not in parameter["optional_techniques"]:
+                    raise ConfigError("INVALID_STYLE_TRANSLATION", "candidate not in selected card")
+                if item["translated_text"] not in result.get("prompt", ""):
+                    raise ConfigError("STYLE_TRANSLATION_NOT_IN_PROMPT", item["candidate_slot"])
+                checked.append(dict(item))
+            result["style_translation"] = {"status": "EVIDENCE_MATCHED", "semantic_status": "NEEDS_REVIEW", "items": checked}
+        elif phase:
+            result["style_translation"] = {"status": "EVIDENCE_MISSING", "semantic_status": "NEEDS_REVIEW"}
         result.setdefault("resource_versions", []).append({"kind": "style", "id": ref["id"], "version": card["version"], "sha256": digest})
     return result
 
