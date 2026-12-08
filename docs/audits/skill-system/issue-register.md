@@ -26,7 +26,7 @@
 | AUD-D4-010 | D4/D3 | P10—P14任务定义采用线性前置依赖链；`task()`会返回当前任务所有前置任务的dependency_order，但不读取项目任务/产物状态判断哪些已完成，也不区分“验证既有前置成果”与“重新执行前置任务”。实现只按当前任务的required/conditional资源装配，不自动合并前置任务资源；调用者必须理解dependency_order并另行判断前置成果/资源是否已满足。与局部修订只执行必要任务的要求之间仍缺少状态解析与资源继承契约 | confirmed | S1 |
 | AUD-D4-011 | D4/D7 | 旧布局核验器的`TASKS`常量仍把P9限定为T01—T03、P11/P12/P14限定为T01—T04，而当前正式任务链分别为P9 T01—T08、P11/P12/P14 T01—T05；旧布局delivery核验可能漏检新任务或错误要求旧任务范围 | confirmed | S2 |
 | AUD-D4-012 | D4/D5 | P10-T04在横向路由中按对象选择模块：场景母版RT-03不列M05道具模块，单独道具RT-04不列M04场景模块；但task-definitions将M04/M05/M06/M09全部设为T04必需资源，无法按对象缩小装配，存在过度加载与路由清单不一致 | confirmed | S2 |
-| AUD-D4-013 | D4 | P10-T03允许character_board=char-8并只装配八格模板，但八格模板明文要求图像输入侧引用对应四格身份母版；任务定义没有要求验证该四格母版已存在或已规划，可能产生缺少基础母版的孤立八格任务 | confirmed | S1 |
+| AUD-D4-013 | D4 | P10-T03允许character_board=char-8并只装配八格模板，但八格模板明文要求图像输入侧引用对应四格身份母版；任务定义没有要求验证该四格母版已存在或已规划。`tests/fixtures/p10_prompt_examples.json`的CHAR-8示例也标记planned但references为空、正文未说明四格母版引用，可能把补充细节板示范成独立身份板 | confirmed | S1 |
 | AUD-D1-001 | D1 | 十个技能description逐项核对后，description本身的阶段范围/主要能力/边界总体准确；但总控SKILL第47行称“P10—P14由ai-production-prompt-development统筹”，与同一文件阶段路由表及P14技能正文不一致：P10—P13由各自专项技能执行，P14仅负责全量审查/交付，真正的全局统筹由ancient-text-to-drama承担。该措辞可能导致模型将P10—P13任务误路由至P14 | confirmed | S1 |
 | AUD-D3-001 | D3 | 已建立32项P0—P14人工自然语言任务对象路由矩阵（见P0-P14-routing-and-rule-matrix.md），但现有自动化fixture仍只有14项且集中于P10—P14；尚未将P0—P9场景及P14声音/跨阶段回退场景纳入机器回归，也未进行真实模型盲测。人工矩阵已建立，自动化与模型路由验证仍缺失 | confirmed | S1 |
 | AUD-D5-002 | D5 | P11—P14全部正式模块（P11-M01—M09、P12-M01—M08、P13-M01—M04、P14-M01—M05）、对应模板、任务定义、资源注册和相关测试已完成静态交叉核对；未发现新的专业规则正文互相冲突。发现的调用漏载和测试覆盖缺口分别由AUD-D4-003、AUD-D4-015、AUD-D7-005、AUD-D7-017、AUD-D7-020追踪，不属于专业规则语义冲突 | not_an_issue | S1 |
@@ -34,7 +34,7 @@
 | AUD-D2-001 | D2 | 旧布局核验器的`UPSTREAM`图仍将P10依赖P9 accepted；当前阶段协议与新配置验证明确允许P10—P14作为production部分独立启用，不要求P9 accepted。旧接口与当前阶段架构契约不一致 | confirmed | S2 |
 | AUD-D7-002 | D7 | 尚未完成全部测试fixture与已确认用户规则的反向核查 | needs_research | S1 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | confirmed | S1 |
-| AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | confirmed | S1 |
+| AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。`test_p10_prompt_examples.py`也未检查CHAR-8示例的四格母版引用。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | confirmed | S1 |
 | AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | confirmed | S2 |
 | AUD-D7-006 | D7 | 技能description测试仅检查十个description存在且非空；跨阶段测试虽检查部分description包含修订能力，但未检查自然语言任务识别的语义充分性、歧义及错误路由 | confirmed | S2 |
 | AUD-D7-007 | D7 | `tests/test_witness_fidelity.py` 持续测试WUGUO专用的40回逐章转录一致性工具；该工具未被当前P1技能或脚本README引用，自动测试通过不能证明它仍是通用技能体系的有效工具契约 | confirmed | S2 |
@@ -182,3 +182,12 @@
 
 
 - `AUD-D5-002`收口说明：P11—P14全部正式模块及任务/资源/测试映射已逐项复核。当前发现是资源装配与测试覆盖问题，不是P11—P14专业规则彼此矛盾；因此将原“审查尚未完成”事项关闭为not_an_issue，具体缺陷不随之关闭。
+
+
+### 2.9 D7测试与fixture反向审查补充
+
+- 新增`D7-test-fixture-reverse-review.md`，盘点当前34个Python测试文件和4份JSON fixture，并对已确认P1、P10—P14规则、CI边界及测试断言进行反向抽查。
+- 确认P1旧布局测试仍固化来源登记/附属档案要求；沿用`AUD-D5-003`、`AUD-D7-011`，不把它带入当前P1技能。
+- 确认P10 CHAR-8测试示例缺少四格母版引用；补充到`AUD-D4-013`和`AUD-D7-004`。
+- 确认CI触发范围与创作阶段不接入CI的用户决定一致；本批没有运行CI。
+- 全部测试函数/历史fixture的逐行语义审查仍未完成，`AUD-D7-002`继续needs_research。
