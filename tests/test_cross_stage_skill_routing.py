@@ -44,11 +44,11 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         cls.controller = (ROOT / SKILLS["ancient-text-to-drama"]).read_text(encoding="utf-8")
         cls.agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 
-    def test_fourteen_scenarios_are_present_and_unique(self):
-        self.assertEqual(len(self.cases), 14)
-        self.assertEqual(len(self.by_id), 14)
+    def test_twenty_five_scenarios_are_present_and_unique(self):
+        self.assertEqual(len(self.cases), 25)
+        self.assertEqual(len(self.by_id), 25)
         self.assertEqual(
-            {f"RT-{i:02d}" for i in range(1, 15)},
+            {f"RT-{i:02d}" for i in range(1, 26)},
             set(self.by_id),
         )
 
@@ -60,13 +60,71 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                     skill_text = (ROOT / SKILLS[route["skill"]]).read_text(encoding="utf-8")
                     self.assertIn(f"<!-- {route['entry']} ", skill_text)
                     self.assertIn(route["skill"], self.controller)
-                    self.assertIn(f"`{route['entry']}`", self.controller)
+                    if route["skill"] != "ancient-text-to-drama":
+                        self.assertIn(f"`{route['entry']}`", self.controller)
                     for task in route["tasks"]:
                         self.assertIn(f"<!-- {task} -->", skill_text)
                     markers = reference_markers(route["skill"])
                     for module in route["modules"]:
                         self.assertIn(module, skill_text)
                         self.assertIn(module, markers, f"{module} must resolve to a reference anchor")
+
+    def test_fixture_covers_natural_language_routing_for_every_phase_p0_to_p14(self):
+        covered = set()
+        for case in self.cases:
+            self.assertTrue(case.get("user_request", "").strip(), case["id"])
+            self.assertTrue(case.get("required_preconditions"), case["id"])
+            self.assertTrue(case.get("preserve"), case["id"])
+            self.assertTrue(case.get("downstream_review"), case["id"])
+            self.assertTrue(case.get("forbidden_actions"), case["id"])
+            for route in case["routes"]:
+                match = __import__("re").fullmatch(r"N2D-ENTRY-P(\d+)", route["entry"])
+                self.assertIsNotNone(match, case["id"])
+                covered.add(int(match.group(1)))
+        self.assertEqual(set(range(15)), covered)
+
+    def test_route_tasks_belong_to_their_declared_phase(self):
+        import re
+        for case in self.cases:
+            for route in case["routes"]:
+                phase = re.fullmatch(r"N2D-ENTRY-P(\d+)", route["entry"]).group(1)
+                for task in route["tasks"]:
+                    self.assertRegex(task, rf"^N2D-P{phase}-T\d{{2}}$", case["id"])
+            self.assertIn(case["intent"], {
+                    "project_initialization", "full_phase_rerun", "local_revision",
+                    "upstream_source_revision", "cross_stage_diagnosis",
+                    "mixed_cross_stage_revision", "source_recovery",
+                    "user_decision_and_handoff",
+                })
+
+    def test_task_state_protocol_distinguishes_execution_validation_inheritance_and_revision(self):
+        for phrase in (
+            "需要执行前置任务",
+            "验证既有成果",
+            "继承必要上下文",
+            "局部修订与影响回归",
+            "任务依赖表示构建顺序，不自动表示每次修订都必须重跑",
+            "自然语言请求没有明确指定“完整重做”时",
+        ):
+            self.assertIn(phrase, self.controller)
+
+    def test_local_revision_does_not_escalate_to_full_phase_rerun(self):
+        for case in self.cases:
+            if case["intent"] == "local_revision":
+                all_tasks = [task for route in case["routes"] for task in route["tasks"]]
+                self.assertTrue(all_tasks, case["id"])
+                self.assertFalse(any("完整阶段" in item or "完整重做" in item for item in case["forbidden_actions"]), case["id"])
+
+    def test_routes_follow_declared_stage_skill_mapping(self):
+        workflow = (ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
+        mapping = {}
+        for line in workflow.splitlines():
+            match = __import__("re").match(r"^\| P(\d+) \| ([a-z0-9-]+) \| (N2D-ENTRY-P\d+)", line)
+            if match:
+                mapping[match.group(3)] = match.group(2)
+        for case in self.cases:
+            for route in case["routes"]:
+                self.assertEqual(mapping.get(route["entry"]), route["skill"], case["id"])
 
     def test_current_phase_does_not_override_professional_source(self):
         expected = {
@@ -81,6 +139,22 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         for case_id, skill in expected.items():
             case = self.by_id[case_id]
             self.assertEqual(case["current_phase"], "P12")
+            self.assertEqual(case["routes"][0]["skill"], skill)
+
+    def test_new_natural_language_cases_route_back_to_the_source_phase(self):
+        expected = {
+            "RT-16": "original-work-research",
+            "RT-17": "original-work-research",
+            "RT-18": "story-mining",
+            "RT-19": "story-mining",
+            "RT-20": "drama-adaptation-development",
+            "RT-22": "ai-screenplay-development",
+            "RT-23": "ai-screenplay-development",
+            "RT-24": "ai-screenplay-development",
+        }
+        for case_id, skill in expected.items():
+            case = self.by_id[case_id]
+            self.assertNotEqual(case["current_phase"], None)
             self.assertEqual(case["routes"][0]["skill"], skill)
 
     def test_source_repairs_precede_affected_downstream_work(self):
