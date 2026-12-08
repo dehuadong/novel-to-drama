@@ -60,6 +60,22 @@ def _compile_prompt(kind, payload):
                        and ref.get("identity_id") == identity]
             if not isinstance(identity, str) or not identity.strip() or len(masters) != 1:
                 raise ConfigError("IDENTITY_MASTER_REQUIRED", "CHAR-8 requires one declared CHAR-4 reference for the same identity_id")
+            result["identity_dependency_status"] = "DECLARED_ONLY"
+            scope = payload.get("project_context")
+            if scope is not None:
+                if not isinstance(scope, dict) or any(not isinstance(scope.get(k), str) or not scope[k].strip() for k in ("config", "workline")):
+                    raise ConfigError("INVALID_PROJECT_CONTEXT", "config and workline required")
+                from n2d_project import query
+                from pathlib import Path
+                found = query(Path(scope["config"]), scope["workline"], "image_target", masters[0]["asset"])
+                rows = found["records"]
+                if len(rows) != 1:
+                    raise ConfigError("IDENTITY_MASTER_UNRESOLVED", masters[0]["asset"])
+                record = rows[0]["payload"]
+                if record.get("template_id") != "CHAR-4" or record.get("identity_id") != identity:
+                    raise ConfigError("IDENTITY_MASTER_MISMATCH", masters[0]["asset"])
+                result["identity_dependency_status"] = "RECORD_MATCHED"
+                result["identity_master_source"] = {k: rows[0][k] for k in ("scope", "source_locator", "version")}
         result["references"] = references
         result["reference_checks"] = checks
         result["coverage"] = {"slots": len(result["slots"]),
