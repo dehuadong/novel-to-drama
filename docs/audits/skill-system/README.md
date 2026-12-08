@@ -32,6 +32,10 @@
 | 第十四批 | P14提示词组装与最终验收 | [第十四批审查报告](D14-p14-package-assembly-and-final-acceptance-review.md) |
 | 第十五批 | P0—P14全体系集成与七维问题归并 | [第十五批审查报告](D15-p0-p14-integrated-seven-dimension-review.md) |
 
+## 整改设计
+
+- **全量整改方案**：[`comprehensive-remediation-design.md`](comprehensive-remediation-design.md)。依据D1—D15审查成果，将问题归并为六个有依赖关系的实施包；该方案仅供用户审阅，确认前不执行整改。
+
 ## 维护规则
 
 1. 不把批次结果追加到审查规范。
