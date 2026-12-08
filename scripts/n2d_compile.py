@@ -40,12 +40,27 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
             raise ConfigError("INVALID_SCHEMA", "schema_version must be 1")
         if not isinstance(payload.get("template_id"), str) or not isinstance(payload.get("values"), dict):
             raise ConfigError("INVALID_TEMPLATE_VALUES", "template_id and values required")
-        result = compile_template(payload["template_id"], payload["values"])
+        mode = payload.get("creation_mode", "base")
+        if mode not in ("base", "derivative"):
+            raise ConfigError("INVALID_CREATION_MODE", str(mode))
+        if mode == "derivative":
+            result = compile_template(payload["template_id"])
+            values = payload["values"]
+            if set(values) != {"changes", "composition"} or any(not isinstance(v, str) or not v.strip() or "〔" in v or "〕" in v for v in values.values()):
+                raise ConfigError("INVALID_DERIVATIVE_VALUES", "changes and composition required")
+            result["slots"] = [{"name": key, "required": True} for key in ("changes", "composition")]
+            result["prompt"] = "保持所附参考图中未指定改变的视觉事实。\n" + values["changes"].strip() + "\n" + values["composition"].strip()
+            result["semantic_status"] = "NEEDS_REVIEW"
+        else:
+            result = compile_template(payload["template_id"], payload["values"])
+        result["creation_mode"] = mode
         expected = payload.get("template_sha256")
         if expected is not None and expected != result["sha256"]:
             raise ConfigError("STALE_TEMPLATE_VERSION", payload["template_id"])
         from n2d_validation import check_prompt_references
         references = payload.get("references", [])
+        if mode == "derivative" and not references:
+            raise ConfigError("DERIVATIVE_REFERENCE_REQUIRED", "derivative requires an external reference")
         checks = check_prompt_references(result["prompt"], references)
         # Image references are external wiring, never model-facing tokens.
         import re
