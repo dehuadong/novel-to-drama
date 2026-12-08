@@ -21,14 +21,14 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
             self.assertIn(ref, skill)
             self.assertTrue((ROOT / ".agents/skills/storyboard-development/references" / ref).is_file())
 
-    def test_p12_seedance_omni_reference_modes_and_asset_roles(self):
+    def test_p12_shared_reference_method_and_asset_roles(self):
         skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")
         previs = self.read(".agents/skills/shot-prompt-design/references/storyboard-previsualization.md")
-        guide = self.read(".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md")
+        guide = self.read(".agents/skills/shot-prompt-design/references/model-adapters.md")
         wiring = self.read(".agents/skills/shot-prompt-design/references/reference-asset-mapping.md")
-        self.assertIn("生成模式边界", skill)
-        for mode in ("文生视频", "全能参考", "首帧", "尾帧", "视频编辑", "视频延长"):
-            self.assertIn(mode, guide)
+        self.assertIn("全能素材参考", skill)
+        for term in ("图片、视频、音频", "参考", "视频修改、延续"):
+            self.assertIn(term, guide)
         for modality in ("人物图片", "场景图片", "道具图片", "特效图片", "动作视频", "运镜视频", "音频", "故事板图"):
             self.assertIn(modality, wiring)
         for field in ("控制范围", "不自动控制", "职责", "待生成", "待核验"):
@@ -43,11 +43,11 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
 
     def test_p12_professional_modules_cover_research_complements(self):
         root = ".agents/skills/shot-prompt-design/references/"
-        model = self.read(root + "seedance-25-text-video-prompts.md")
+        model = self.read(root + "model-adapters.md")
         audio = self.read(root + "audio-and-dialogue-sync.md")
         qc = self.read(root + "prompt-quality-review.md")
         continuity = self.read(root + "segment-continuity-and-editing.md")
-        for term in ("图片、视频、音频多模态参考", "白模", "运动参考", "2026-12-06"):
+        for term in ("图片、视频、音频", "身份、空间、动作、运镜或声音", "max_duration_seconds"):
             self.assertIn(term, model)
         self.assertIn("三层候选优先关系", audio)
         self.assertIn("自然语义分句", audio)
@@ -61,19 +61,15 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         for term in ("其他作品名称", "示例人物/道具", "旧模型", "后台管理码", "单场临时状态", "不采用固定6字/秒", "不得强制R1/R2/R3互斥"):
             self.assertIn(term, qc)
 
-    def test_p12_uses_seedance_official_sources_only_and_keeps_duration_advisory(self):
+    def test_p12_uses_shared_capacity_without_fixed_duration_advice(self):
         root = ".agents/skills/shot-prompt-design/references/"
         model = self.read(root + "model-adapters.md")
-        adapter = self.read(root + "seedance-25-text-video-prompts.md")
         planning = self.read(root + "generation-segment-planning.md")
-        research = self.read("docs/research/P12-video-prompt-design-research.md")
-        for text in (model, adapter, planning, research):
-            self.assertNotIn("Runway", text)
-            self.assertNotIn("BytePlus", text)
-        self.assertIn("Seedance 官方发布", adapter)
-        self.assertIn("25–30秒是可参考的创作组织建议", adapter)
-        self.assertIn("不设硬下限", adapter)
-        self.assertIn("不设硬下限", adapter)
+        for field in ("reference_types", "max_reference_counts", "max_duration_seconds",
+                      "max_total_references", "max_text_characters"):
+            self.assertIn(field, model)
+        self.assertNotIn("25–30秒", planning)
+        self.assertIn("实际使用量由创作需求决定", model)
 
     def test_p12_segment_state_continuity_has_one_rule_owner(self):
         root = ".agents/skills/shot-prompt-design/references/"
@@ -98,19 +94,19 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")
         for n in range(1, 9):
             self.assertIn(f"N2D-P12-M{n:02d}", skill)
-        self.assertIn("N2D-P12-ADAPTER-SEEDANCE25", skill)
+        self.assertIn("model_adapter", skill)
         for name in ("model-adapters.md", "generation-segment-planning.md", "reference-asset-mapping.md",
                      "storyboard-previsualization.md", "video-prompt-template.md",
                      "segment-continuity-and-editing.md", "audio-and-dialogue-sync.md",
-                     "prompt-quality-review.md", "seedance-25-text-video-prompts.md"):
+                     "prompt-quality-review.md"):
             self.assertTrue((ROOT / ".agents/skills/shot-prompt-design/references" / name).is_file())
 
-    def test_p12_does_not_force_text_only_or_ban_supported_frame_modes(self):
+    def test_p12_reference_method_supports_planned_media(self):
         skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")
-        guide = self.read(".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md")
+        guide = self.read(".agents/skills/shot-prompt-design/references/model-adapters.md")
         self.assertNotIn("纯文字提示词，不使用首尾帧图片", skill)
         self.assertNotIn("不使用首帧图片或尾帧图片作为视频生成输入", guide)
-        self.assertIn("只有用户明确提出切换任务模式时", guide)
+        self.assertIn("每份素材承担明确的", guide)
 
     def test_p13_audio_reference_is_wired(self):
         skill = self.read(".agents/skills/audio-editing-design/SKILL.md")

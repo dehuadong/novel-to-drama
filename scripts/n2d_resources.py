@@ -123,6 +123,11 @@ def resource(resource_id, root=ROOT):
 
 
 def condition(rule, context):
+    if isinstance(rule, dict) and rule.get("op") == "all":
+        rules = rule.get("rules")
+        if not isinstance(rules, list) or not rules:
+            raise ConfigError("INVALID_CONDITION", str(rule))
+        return all([condition(child, context) for child in rules])
     if not isinstance(rule, dict) or rule.get("op") not in {"exists", "eq", "in"}:
         raise ConfigError("INVALID_CONDITION", str(rule))
     key = rule.get("key")
@@ -140,6 +145,33 @@ def condition(rule, context):
     if not isinstance(values, list):
         raise ConfigError("INVALID_CONDITION", key)
     return context[key] in values
+
+
+def model_capability(key, root=ROOT):
+    """Read one model's capacity without loading professional documents."""
+    data = read_json(inside(root, REGISTRY + "/resource-registry.json"))
+    models = {}
+    for item in data.get("model_capabilities", []):
+        if not isinstance(item, dict):
+            raise ConfigError("INVALID_MODEL_REGISTRY", "expected object")
+        model_key = item.get("model_key")
+        if not isinstance(model_key, str) or not model_key.strip() or model_key in models:
+            raise ConfigError("INVALID_MODEL_REGISTRY", str(model_key))
+        types = item.get("reference_types")
+        counts = item.get("max_reference_counts")
+        duration = item.get("max_duration_seconds")
+        if (not isinstance(types, list) or any(t not in ("image", "video", "audio") for t in types)
+                or len(set(types)) != len(types) or not isinstance(counts, dict)
+                or set(counts) != set(types)
+                or any(v is not None and (type(v) is not int or v < 0) for v in counts.values())
+                or (duration is not None and (type(duration) is not int or duration <= 0))):
+            raise ConfigError("INVALID_MODEL_CAPABILITIES", model_key)
+        for field in ("max_total_references", "max_text_characters"):
+            value = item.get(field)
+            if value is not None and (type(value) is not int or value <= 0):
+                raise ConfigError("INVALID_MODEL_CAPABILITIES", model_key + "." + field)
+        models[model_key] = item
+    return models.get(key)
 
 
 def task(task_id, root=ROOT, context=None):
@@ -167,6 +199,15 @@ def task(task_id, root=ROOT, context=None):
             selected.append(item["resource_id"])
     order = dependency_order([task_id], entries, "TASK_DEPENDENCY_MISSING", "TASK_DEPENDENCY_CYCLE")
     registry = index(root, "resource-registry.json", "resources")
+    adapter_selection = None
+    if entry.get("resolve_model_adapter"):
+        key = context.get("model_adapter")
+        if key is not None and (not isinstance(key, str) or not key.strip()):
+            raise ConfigError("INVALID_CONTEXT", "model_adapter")
+        caps = model_capability(key, root)
+        adapter_selection = {"key": key, "capabilities": caps,
+                             "status": "registered" if caps else "unregistered" if key else "unspecified"}
     resources = dependency_order(selected, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
-    return {**entry, "dependency_order": order[:-1],
+    return {**entry, **({"adapter_selection": adapter_selection} if adapter_selection is not None else {}),
+            "dependency_order": order[:-1],
             "resources": [_read_resource(r, root, registry) for r in resources]}

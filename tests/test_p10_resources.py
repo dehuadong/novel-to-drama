@@ -27,7 +27,11 @@ class P10Resources(unittest.TestCase):
         for board in ("char-4", "char-8"):
             selected = ids("N2D-P10-T05", {"character_board": board, "identity_master_state": "planned"})
             self.assertIn("n2d-p10-tpl-" + board, selected)
-            self.assertEqual(sum("-tpl-char-" in key for key in selected), 1)
+            self.assertIn("n2d-p10-tpl-char-4", selected)
+            self.assertEqual(sum("-tpl-char-" in key for key in selected), 2 if board == "char-8" else 1)
+        for context in ({"scene_five": True}, {"prop_single": True}, {"character_board": "none"}):
+            selected = ids("N2D-P10-T05", {**context, "identity_master_state": "planned"})
+            self.assertNotIn("n2d-p10-tpl-char-4", selected)
         selected = ids("N2D-P10-T05", {"scene_five": True})
         self.assertIn("n2d-p10-tpl-scene-5", selected)
         self.assertIn("n2d-p10-m08", selected)
@@ -41,7 +45,7 @@ class P10Resources(unittest.TestCase):
         for board in ("char-4", "char-8", "none"):
             result = task("N2D-P10-T03", context={"character_board": board, "identity_master_state": "planned", "group_board": False})
             ids = {r["id"] for r in result["resources"]}
-            self.assertEqual("n2d-p10-tpl-char-4" in ids, board == "char-4")
+            self.assertEqual("n2d-p10-tpl-char-4" in ids, board != "none")
             self.assertEqual("n2d-p10-tpl-char-8" in ids, board == "char-8")
             self.assertFalse(any("P9" in x for x in result["dependency_order"]))
         for context in ({}, {"character_board": "both", "group_board": False}):

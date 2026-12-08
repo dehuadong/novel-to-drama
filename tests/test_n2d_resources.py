@@ -105,7 +105,9 @@ class ResourceTests(unittest.TestCase):
         for board in ("char-4", "char-8"):
             ids = selected(3, {"character_board": board, "identity_master_state": "planned", "group_board": False})
             self.assertIn("n2d-p10-tpl-" + board, ids)
-            self.assertNotIn("n2d-p10-tpl-" + ("char-8" if board == "char-4" else "char-4"), ids)
+            self.assertIn("n2d-p10-tpl-char-4", ids)
+            if board == "char-4":
+                self.assertNotIn("n2d-p10-tpl-char-8", ids)
             self.assertNotIn("n2d-p10-tpl-group-3", ids)
         base = dict(scene_master=False, scene_five=False, prop_single=False, prop_four=False, empty_white=False)
         ids = selected(4, base)
@@ -159,8 +161,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p10-m10", ids("N2D-P10-T05"))
         self.assertIn("n2d-p11-m07", ids("N2D-P11-T02"))
         for key in ("N2D-P12-T01", "N2D-P14-T04"):
-            self.assertIn("n2d-p12-adapter-seedance25", ids(key, {"model_adapter": "seedance25"}))
-            self.assertNotIn("n2d-p12-adapter-seedance25", ids(key, {"model_adapter": "other"}))
+            self.assertEqual(task(key, context={"model_adapter": "seedance25"})["adapter_selection"]["status"], "registered")
         self.assertIn("n2d-p12-m05", ids("N2D-P14-T04"))
         self.assertIn("n2d-p12-m07", ids("N2D-P13-T04", {"segment_audio": True}))
         self.assertIn("n2d-p13-m03", ids("N2D-P13-T04", {"music_cue": True}))
@@ -181,16 +182,100 @@ class ResourceTests(unittest.TestCase):
             context = dict(zip(keys, values))
             ids = {r["id"] for r in task("N2D-P10-T04", context=context)["resources"]}
             with self.subTest(context=context):
-                self.assertEqual("n2d-p10-m04" in ids, any(context[k] for k in ("scene_master", "scene_five", "empty_white")))
+                self.assertEqual("n2d-p10-m04" in ids, any(context[k] for k in ("scene_master", "scene_five", "empty_white", "complex_space")))
                 self.assertEqual("n2d-p10-m05" in ids, any(context[k] for k in ("prop_single", "prop_four", "static_vfx")))
                 self.assertEqual("n2d-p10-m06" in ids, context["static_vfx"] or context["continuity_review"])
                 self.assertEqual("n2d-p10-m08" in ids, any(context[k] for k in ("scene_five", "empty_white", "complex_space")))
 
-    def test_p12_seedance_adapter_registered_separately(self):
-        entry = resource("n2d-p12-adapter-seedance25")
-        self.assertEqual(entry["anchor"], "N2D-P12-ADAPTER-SEEDANCE25")
-        self.assertIn("Seedance 2.5", entry["content"])
-        self.assertNotIn("Runway", entry["content"])
+    def test_design_objects_without_fixed_templates(self):
+        base = dict(scene_master=False, scene_five=False, prop_single=False,
+                    prop_four=False, empty_white=False)
+        cases = [
+            ({}, set()),
+            ({"scene_design": True}, {"n2d-p10-m04"}),
+            ({"prop_design": True}, {"n2d-p10-m05"}),
+            ({"complex_space": True}, {"n2d-p10-m04", "n2d-p10-m08"}),
+            ({"scene_design": True, "prop_design": True},
+             {"n2d-p10-m04", "n2d-p10-m05"}),
+            ({"scene_design": False, "prop_design": False}, set()),
+        ]
+        methods = {"n2d-p10-m04", "n2d-p10-m05", "n2d-p10-m08"}
+        for choices, expected in cases:
+            with self.subTest(choices=choices):
+                loaded = {r["id"]: r["content"] for r in task(
+                    "N2D-P10-T04", context={**base, **choices})["resources"]}
+                self.assertEqual(methods & loaded.keys(), expected)
+                self.assertFalse(any(k.startswith("n2d-p10-tpl-") for k in loaded))
+                if "n2d-p10-m04" in expected:
+                    self.assertIn("唯一固定方向基准", loaded["n2d-p10-m04"])
+                if "n2d-p10-m05" in expected:
+                    self.assertIn("部件连接", loaded["n2d-p10-m05"])
+
+    def test_state_variant_and_identity_master_assembly(self):
+        base = dict(scene_master=False, scene_five=False, prop_single=False,
+                    prop_four=False, empty_white=False)
+        for task_id, context in (("N2D-P10-T04", base), ("N2D-P10-T05", {})):
+            for enabled in (False, True):
+                loaded = {r["id"] for r in task(task_id, context={
+                    **context, "state_variant": enabled})["resources"]}
+                self.assertEqual("n2d-p10-m06" in loaded, enabled)
+        for task_id, context in (("N2D-P10-T03", {"group_board": False}),
+                                 ("N2D-P10-T05", {})):
+            for state in ("planned", "existing"):
+                loaded = {r["id"] for r in task(task_id, context={
+                    **context, "character_board": "char-8",
+                    "identity_master_state": state})["resources"]}
+                self.assertIn("n2d-p10-tpl-char-8", loaded)
+                self.assertEqual("n2d-p10-tpl-char-4" in loaded, state == "planned")
+
+    def test_model_capability_resolution(self):
+        for task_id in ("N2D-P12-T01", "N2D-P12-T02", "N2D-P12-T03",
+                        "N2D-P12-T04", "N2D-P12-T05", "N2D-P14-T04"):
+            for key, status in (("seedance25", "registered"),
+                                ("example-model", "unregistered"),
+                                (None, "unspecified")):
+                with self.subTest(task=task_id, key=key):
+                    result = task(task_id, context={"model_adapter": key} if key else {})
+                    self.assertEqual(result["adapter_selection"]["status"], status)
+                    if status == "registered":
+                        caps = result["adapter_selection"]["capabilities"]
+                        self.assertEqual(caps["max_duration_seconds"], 30)
+                        self.assertEqual(caps["max_reference_counts"], {"image": 30, "video": 10, "audio": 10})
+                    bodies = {r["id"]: r["content"] for r in result["resources"]}
+                    self.assertNotIn("n2d-p12-adapter-seedance25", bodies)
+            with self.assertRaises(ConfigError):
+                task(task_id, context={"model_adapter": 42})
+
+    def test_registered_models_share_methods_and_differ_in_capacity(self):
+        from n2d_resources import model_capability
+        from n2d_video import validate_model_capacity
+        seed = model_capability("seedance25")
+        happy = model_capability("happywan")
+        for task_id in ("N2D-P12-T01", "N2D-P12-T02", "N2D-P12-T03",
+                        "N2D-P12-T04", "N2D-P12-T05", "N2D-P14-T04"):
+            a = task(task_id, context={"model_adapter": "seedance25"})
+            b = task(task_id, context={"model_adapter": "happywan"})
+            self.assertEqual(a["resources"], b["resources"])
+            self.assertIn("n2d-p12-m01", {r["id"] for r in b["resources"]})
+            self.assertEqual(b["adapter_selection"]["capabilities"], happy)
+        for caps, duration, images, expected in (
+            (seed, 30000, 30, set()),
+            (seed, 35000, 40, {"MODEL_DURATION_EXCEEDED", "MODEL_REFERENCE_COUNT_EXCEEDED"}),
+            (happy, 35000, 40, set()),
+            (happy, 45000, 50, set()),
+            (happy, 45001, 51, {"MODEL_DURATION_EXCEEDED", "MODEL_REFERENCE_COUNT_EXCEEDED"}),
+        ):
+            segment = {"planned_generation_duration_ms": duration,
+                       "reference_plan": [{"media_type": "image"} for _ in range(images)]}
+            self.assertEqual({d["code"] for d in validate_model_capacity(segment, caps)}, expected)
+        segment = {"planned_generation_duration_ms": 45000,
+                   "reference_plan": [{"media_type": kind} for kind, count in
+                                      (("image", 50), ("video", 10), ("audio", 10))
+                                      for _ in range(count)]}
+        self.assertEqual(validate_model_capacity(segment, happy), [])
+        segment["reference_plan"].append({"media_type": "audio"})
+        self.assertEqual({d["code"] for d in validate_model_capacity(segment, happy)},
+                         {"MODEL_TOTAL_REFERENCES_EXCEEDED", "MODEL_REFERENCE_COUNT_EXCEEDED"})
 
     def test_p12_optional_previsualization_is_not_forced(self):
         base = {item["id"] for item in task("N2D-P12-T02")["resources"]}

@@ -76,13 +76,20 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         cases = [
             ("RT-02", "N2D-P10-T03", {"character_board": "char-4", "group_board": False}, "n2d-p10-m10"),
             ("RT-05", "N2D-P11-T02", {}, "n2d-p11-m07"),
-            ("RT-25", "N2D-P14-T04", {"model_adapter": "seedance25"}, "n2d-p12-adapter-seedance25"),
+            ("RT-25", "N2D-P14-T04", {"model_adapter": "seedance25"}, "n2d-p12-m01"),
+            ("RT-25", "N2D-P14-T04", {"model_adapter": "happywan"}, "n2d-p12-m01"),
         ]
         for case_id, task_id, context, expected in cases:
             with self.subTest(case=case_id):
                 self.assertIn(task_id, [t for route in self.by_id[case_id]["routes"] for t in route["tasks"]])
-                resources = {r["id"]: r["content"] for r in task(task_id, context=context)["resources"]}
+                result = task(task_id, context=context)
+                resources = {r["id"]: r["content"] for r in result["resources"]}
                 self.assertTrue(resources[expected].strip())
+                if case_id == "RT-25":
+                    self.assertIn("max_duration_seconds", resources[expected])
+                    self.assertEqual(result["adapter_selection"]["status"], "registered")
+                    self.assertEqual(result["adapter_selection"]["capabilities"]["max_duration_seconds"],
+                                     {"seedance25": 30, "happywan": 45}[context["model_adapter"]])
 
     def test_fixture_covers_natural_language_routing_for_every_phase_p0_to_p14(self):
         covered = set()

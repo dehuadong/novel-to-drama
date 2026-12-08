@@ -117,7 +117,7 @@
       "id": "N2D-P10-T03",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "2",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p10-t03",
         "n2d-p10-m02",
@@ -160,6 +160,26 @@
             "key": "group_board",
             "value": true
           }
+        },
+        {
+          "resource_id": "n2d-p10-tpl-char-4",
+          "condition": {
+            "op": "all",
+            "rules": [
+              {
+                "op": "eq",
+                "key": "character_board",
+                "value": "char-8",
+                "optional": true
+              },
+              {
+                "op": "eq",
+                "key": "identity_master_state",
+                "value": "planned",
+                "optional": true
+              }
+            ]
+          }
         }
       ],
       "dependencies": [
@@ -187,7 +207,7 @@
       "id": "N2D-P10-T04",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "3",
+      "definition_version": "5",
       "required_resources": [
         "n2d-p10-t04",
         "n2d-p10-m03",
@@ -334,6 +354,42 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p10-m04",
+          "condition": {
+            "op": "eq",
+            "key": "scene_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m05",
+          "condition": {
+            "op": "eq",
+            "key": "prop_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m04",
+          "condition": {
+            "op": "eq",
+            "key": "complex_space",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m06",
+          "condition": {
+            "op": "eq",
+            "key": "state_variant",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [
@@ -373,6 +429,18 @@
         "continuity_review": [
           true,
           false
+        ],
+        "scene_design": [
+          true,
+          false
+        ],
+        "prop_design": [
+          true,
+          false
+        ],
+        "state_variant": [
+          true,
+          false
         ]
       }
     },
@@ -380,7 +448,7 @@
       "id": "N2D-P10-T05",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "5",
+      "definition_version": "7",
       "required_resources": [
         "n2d-p10-t05",
         "n2d-p10-m07",
@@ -600,6 +668,71 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p10-tpl-char-4",
+          "condition": {
+            "op": "all",
+            "rules": [
+              {
+                "op": "eq",
+                "key": "character_board",
+                "value": "char-8",
+                "optional": true
+              },
+              {
+                "op": "eq",
+                "key": "identity_master_state",
+                "value": "planned",
+                "optional": true
+              }
+            ]
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m06",
+          "condition": {
+            "op": "eq",
+            "key": "state_variant",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m04",
+          "condition": {
+            "op": "eq",
+            "key": "scene_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m05",
+          "condition": {
+            "op": "eq",
+            "key": "prop_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m04",
+          "condition": {
+            "op": "eq",
+            "key": "complex_space",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m08",
+          "condition": {
+            "op": "eq",
+            "key": "complex_space",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [
@@ -644,6 +777,22 @@
           "planned"
         ],
         "continuity_review": [
+          true,
+          false
+        ],
+        "state_variant": [
+          true,
+          false
+        ],
+        "scene_design": [
+          true,
+          false
+        ],
+        "prop_design": [
+          true,
+          false
+        ],
+        "complex_space": [
           true,
           false
         ]
@@ -815,41 +964,27 @@
       "id": "N2D-P12-T01",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p12-t01",
         "n2d-p12-m01",
         "n2d-p12-m02"
       ],
-      "conditional_resources": [
-        {
-          "resource_id": "n2d-p12-adapter-seedance25",
-          "condition": {
-            "op": "eq",
-            "key": "model_adapter",
-            "value": "seedance25",
-            "optional": true
-          }
-        }
-      ],
+      "conditional_resources": [],
       "dependencies": [
         "N2D-P11-T05"
       ],
-      "optional_context_choices": {
-        "model_adapter": [
-          "seedance25",
-          "other"
-        ]
-      }
+      "resolve_model_adapter": true
     },
     {
       "id": "N2D-P12-T02",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p12-t02",
-        "n2d-p12-m03"
+        "n2d-p12-m03",
+        "n2d-p12-m01"
       ],
       "conditional_resources": [
         {
@@ -870,51 +1005,58 @@
           true,
           false
         ]
-      }
+      },
+      "resolve_model_adapter": true
     },
     {
       "id": "N2D-P12-T03",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p12-t03",
         "n2d-p12-m05",
         "n2d-p12-m06",
-        "n2d-p12-m07"
+        "n2d-p12-m07",
+        "n2d-p12-m01"
       ],
       "conditional_resources": [],
       "dependencies": [
         "N2D-P12-T02"
-      ]
+      ],
+      "resolve_model_adapter": true
     },
     {
       "id": "N2D-P12-T04",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p12-t04",
-        "n2d-p12-m08"
+        "n2d-p12-m08",
+        "n2d-p12-m01"
       ],
       "conditional_resources": [],
       "dependencies": [
         "N2D-P12-T03"
-      ]
+      ],
+      "resolve_model_adapter": true
     },
     {
       "id": "N2D-P12-T05",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p12-t05",
-        "n2d-p12-m08"
+        "n2d-p12-m08",
+        "n2d-p12-m01"
       ],
       "conditional_resources": [],
       "dependencies": [
         "N2D-P12-T04"
-      ]
+      ],
+      "resolve_model_adapter": true
     },
     {
       "id": "N2D-P13-T01",
@@ -1047,33 +1189,19 @@
       "id": "N2D-P14-T04",
       "phase": "P14",
       "entry": "N2D-ENTRY-P14",
-      "definition_version": "2",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p14-t04",
         "n2d-p14-m04",
         "n2d-p12-m08",
-        "n2d-p12-m05"
+        "n2d-p12-m05",
+        "n2d-p12-m01"
       ],
-      "conditional_resources": [
-        {
-          "resource_id": "n2d-p12-adapter-seedance25",
-          "condition": {
-            "op": "eq",
-            "key": "model_adapter",
-            "value": "seedance25",
-            "optional": true
-          }
-        }
-      ],
+      "conditional_resources": [],
       "dependencies": [
         "N2D-P14-T03"
       ],
-      "optional_context_choices": {
-        "model_adapter": [
-          "seedance25",
-          "other"
-        ]
-      }
+      "resolve_model_adapter": true
     },
     {
       "id": "N2D-P14-T05",
