@@ -105,7 +105,9 @@ class ResourceTests(unittest.TestCase):
         for board in ("char-4", "char-8"):
             ids = selected(3, {"character_board": board, "identity_master_state": "planned", "group_board": False})
             self.assertIn("n2d-p10-tpl-" + board, ids)
-            self.assertNotIn("n2d-p10-tpl-" + ("char-8" if board == "char-4" else "char-4"), ids)
+            self.assertIn("n2d-p10-tpl-char-4", ids)
+            if board == "char-4":
+                self.assertNotIn("n2d-p10-tpl-char-8", ids)
             self.assertNotIn("n2d-p10-tpl-group-3", ids)
         base = dict(scene_master=False, scene_five=False, prop_single=False, prop_four=False, empty_white=False)
         ids = selected(4, base)
@@ -209,6 +211,23 @@ class ResourceTests(unittest.TestCase):
                     self.assertIn("唯一固定方向基准", loaded["n2d-p10-m04"])
                 if "n2d-p10-m05" in expected:
                     self.assertIn("部件连接", loaded["n2d-p10-m05"])
+
+    def test_state_variant_and_identity_master_assembly(self):
+        base = dict(scene_master=False, scene_five=False, prop_single=False,
+                    prop_four=False, empty_white=False)
+        for task_id, context in (("N2D-P10-T04", base), ("N2D-P10-T05", {})):
+            for enabled in (False, True):
+                loaded = {r["id"] for r in task(task_id, context={
+                    **context, "state_variant": enabled})["resources"]}
+                self.assertEqual("n2d-p10-m06" in loaded, enabled)
+        for task_id, context in (("N2D-P10-T03", {"group_board": False}),
+                                 ("N2D-P10-T05", {})):
+            for state in ("planned", "existing"):
+                loaded = {r["id"] for r in task(task_id, context={
+                    **context, "character_board": "char-8",
+                    "identity_master_state": state})["resources"]}
+                self.assertIn("n2d-p10-tpl-char-8", loaded)
+                self.assertEqual("n2d-p10-tpl-char-4" in loaded, state == "planned")
 
     def test_p12_seedance_adapter_registered_separately(self):
         entry = resource("n2d-p12-adapter-seedance25")
