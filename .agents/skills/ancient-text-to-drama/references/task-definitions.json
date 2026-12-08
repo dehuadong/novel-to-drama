@@ -958,10 +958,11 @@
       "id": "N2D-P12-T02",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p12-t02",
-        "n2d-p12-m03"
+        "n2d-p12-m03",
+        "n2d-p12-m01"
       ],
       "conditional_resources": [
         {
@@ -982,51 +983,58 @@
           true,
           false
         ]
-      }
+      },
+      "resolve_model_adapter": true
     },
     {
       "id": "N2D-P12-T03",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p12-t03",
         "n2d-p12-m05",
         "n2d-p12-m06",
-        "n2d-p12-m07"
+        "n2d-p12-m07",
+        "n2d-p12-m01"
       ],
       "conditional_resources": [],
       "dependencies": [
         "N2D-P12-T02"
-      ]
+      ],
+      "resolve_model_adapter": true
     },
     {
       "id": "N2D-P12-T04",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p12-t04",
-        "n2d-p12-m08"
+        "n2d-p12-m08",
+        "n2d-p12-m01"
       ],
       "conditional_resources": [],
       "dependencies": [
         "N2D-P12-T03"
-      ]
+      ],
+      "resolve_model_adapter": true
     },
     {
       "id": "N2D-P12-T05",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p12-t05",
-        "n2d-p12-m08"
+        "n2d-p12-m08",
+        "n2d-p12-m01"
       ],
       "conditional_resources": [],
       "dependencies": [
         "N2D-P12-T04"
-      ]
+      ],
+      "resolve_model_adapter": true
     },
     {
       "id": "N2D-P13-T01",
@@ -1159,12 +1167,13 @@
       "id": "N2D-P14-T04",
       "phase": "P14",
       "entry": "N2D-ENTRY-P14",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p14-t04",
         "n2d-p14-m04",
         "n2d-p12-m08",
-        "n2d-p12-m05"
+        "n2d-p12-m05",
+        "n2d-p12-m01"
       ],
       "conditional_resources": [],
       "dependencies": [
