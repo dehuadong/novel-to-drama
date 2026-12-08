@@ -245,6 +245,35 @@ class ResourceTests(unittest.TestCase):
             with self.assertRaises(ConfigError):
                 task(task_id, context={"model_adapter": 42})
 
+    def test_registered_models_share_methods_and_differ_in_capacity(self):
+        from n2d_resources import model_capability
+        from n2d_video import validate_model_capacity
+        seed = model_capability("seedance25")
+        happy = model_capability("happywan")
+        for task_id in ("N2D-P12-T01", "N2D-P14-T04"):
+            a = task(task_id, context={"model_adapter": "seedance25"})
+            b = task(task_id, context={"model_adapter": "happywan"})
+            self.assertEqual(a["resources"], b["resources"])
+            self.assertEqual(b["adapter_selection"]["capabilities"], happy)
+        for caps, duration, images, expected in (
+            (seed, 30000, 30, set()),
+            (seed, 35000, 40, {"MODEL_DURATION_EXCEEDED", "MODEL_REFERENCE_COUNT_EXCEEDED"}),
+            (happy, 35000, 40, set()),
+            (happy, 45000, 50, set()),
+            (happy, 45001, 51, {"MODEL_DURATION_EXCEEDED", "MODEL_REFERENCE_COUNT_EXCEEDED"}),
+        ):
+            segment = {"planned_generation_duration_ms": duration,
+                       "reference_plan": [{"media_type": "image"} for _ in range(images)]}
+            self.assertEqual({d["code"] for d in validate_model_capacity(segment, caps)}, expected)
+        segment = {"planned_generation_duration_ms": 45000,
+                   "reference_plan": [{"media_type": kind} for kind, count in
+                                      (("image", 50), ("video", 10), ("audio", 10))
+                                      for _ in range(count)]}
+        self.assertEqual(validate_model_capacity(segment, happy), [])
+        segment["reference_plan"].append({"media_type": "audio"})
+        self.assertEqual({d["code"] for d in validate_model_capacity(segment, happy)},
+                         {"MODEL_TOTAL_REFERENCES_EXCEEDED", "MODEL_REFERENCE_COUNT_EXCEEDED"})
+
     def test_p12_optional_previsualization_is_not_forced(self):
         base = {item["id"] for item in task("N2D-P12-T02")["resources"]}
         enabled = {item["id"] for item in task(
