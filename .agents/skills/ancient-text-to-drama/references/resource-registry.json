@@ -487,7 +487,8 @@
       "path": ".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md",
       "kind": "markdown",
       "version": "1",
-      "anchor": "N2D-P12-ADAPTER-SEEDANCE25"
+      "anchor": "N2D-P12-ADAPTER-SEEDANCE25",
+      "adapter_key": "seedance25/all-reference"
     },
     {
       "id": "p13-entry",
