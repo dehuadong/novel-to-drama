@@ -1,0 +1,172 @@
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+FIXTURE = ROOT / "tests/fixtures/cross_stage_skill_routing_cases.json"
+
+SKILLS = {
+    "ancient-text-to-drama": ".agents/skills/ancient-text-to-drama/SKILL.md",
+    "original-work-research": ".agents/skills/original-work-research/SKILL.md",
+    "story-mining": ".agents/skills/story-mining/SKILL.md",
+    "drama-adaptation-development": ".agents/skills/drama-adaptation-development/SKILL.md",
+    "ai-screenplay-development": ".agents/skills/ai-screenplay-development/SKILL.md",
+    "visual-asset-prompt-design": ".agents/skills/visual-asset-prompt-design/SKILL.md",
+    "storyboard-development": ".agents/skills/storyboard-development/SKILL.md",
+    "shot-prompt-design": ".agents/skills/shot-prompt-design/SKILL.md",
+    "audio-editing-design": ".agents/skills/audio-editing-design/SKILL.md",
+    "ai-production-prompt-development": ".agents/skills/ai-production-prompt-development/SKILL.md",
+}
+
+
+def load_cases():
+    return json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]
+
+
+def reference_markers(skill_slug):
+    root = ROOT / ".agents/skills" / skill_slug / "references"
+    markers = set()
+    for path in root.rglob("*.md"):
+        text = path.read_text(encoding="utf-8")
+        markers.update(
+            line.strip()[5:-4].strip()
+            for line in text.splitlines()
+            if line.strip().startswith("<!-- N2D-") and line.strip().endswith("-->")
+        )
+    return markers
+
+
+class CrossStageSkillRoutingTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.cases = load_cases()
+        cls.by_id = {case["id"]: case for case in cls.cases}
+        cls.controller = (ROOT / SKILLS["ancient-text-to-drama"]).read_text(encoding="utf-8")
+        cls.agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
+
+    def test_fourteen_scenarios_are_present_and_unique(self):
+        self.assertEqual(len(self.cases), 14)
+        self.assertEqual(len(self.by_id), 14)
+        self.assertEqual(
+            {f"RT-{i:02d}" for i in range(1, 15)},
+            set(self.by_id),
+        )
+
+    def test_each_route_resolves_to_a_real_skill_entry_task_and_module(self):
+        for case in self.cases:
+            for route in case["routes"]:
+                with self.subTest(case=case["id"], skill=route["skill"]):
+                    self.assertIn(route["skill"], SKILLS)
+                    skill_text = (ROOT / SKILLS[route["skill"]]).read_text(encoding="utf-8")
+                    self.assertIn(f"<!-- {route['entry']} ", skill_text)
+                    self.assertIn(route["skill"], self.controller)
+                    self.assertIn(f"`{route['entry']}`", self.controller)
+                    for task in route["tasks"]:
+                        self.assertIn(f"<!-- {task} -->", skill_text)
+                    markers = reference_markers(route["skill"])
+                    for module in route["modules"]:
+                        self.assertIn(module, skill_text)
+                        self.assertIn(module, markers, f"{module} must resolve to a reference anchor")
+
+    def test_current_phase_does_not_override_professional_source(self):
+        expected = {
+            "RT-02": "visual-asset-prompt-design",
+            "RT-03": "visual-asset-prompt-design",
+            "RT-04": "visual-asset-prompt-design",
+            "RT-05": "storyboard-development",
+            "RT-08": "audio-editing-design",
+            "RT-09": "audio-editing-design",
+            "RT-14": "visual-asset-prompt-design",
+        }
+        for case_id, skill in expected.items():
+            case = self.by_id[case_id]
+            self.assertEqual(case["current_phase"], "P12")
+            self.assertEqual(case["routes"][0]["skill"], skill)
+
+    def test_source_repairs_precede_affected_downstream_work(self):
+        expected_orders = {
+            "RT-10": [
+                "visual-asset-prompt-design",
+                "storyboard-development",
+                "shot-prompt-design",
+                "ai-production-prompt-development",
+            ],
+            "RT-11": [
+                "visual-asset-prompt-design",
+                "storyboard-development",
+                "shot-prompt-design",
+            ],
+        }
+        for case_id, expected in expected_orders.items():
+            self.assertEqual(
+                [route["skill"] for route in self.by_id[case_id]["routes"]],
+                expected,
+            )
+
+    def test_full_rerun_and_local_revision_are_distinguished(self):
+        rerun = self.by_id["RT-01"]
+        self.assertEqual(rerun["intent"], "full_phase_rerun")
+        self.assertEqual(
+            rerun["routes"][0]["tasks"],
+            [f"N2D-P10-T{i:02d}" for i in range(1, 6)],
+        )
+        self.assertEqual(self.by_id["RT-13"]["intent"], "full_phase_rerun")
+        self.assertEqual(
+            self.by_id["RT-13"]["routes"][0]["tasks"],
+            [f"N2D-P11-T{i:02d}" for i in range(1, 6)],
+        )
+        local = self.by_id["RT-14"]
+        self.assertEqual(local["intent"], "local_revision")
+        self.assertNotIn("N2D-P10-T01", local["routes"][0]["tasks"])
+        self.assertTrue(any("不机械重跑" in item for item in local["checks"]))
+
+    def test_source_recovery_does_not_guess_from_filename_or_create_ledgers(self):
+        case = self.by_id["RT-12"]
+        self.assertEqual(case["intent"], "source_recovery")
+        checks = " ".join(case["checks"])
+        self.assertIn("资产ID", checks)
+        self.assertIn("不得凭文件名", checks)
+        self.assertIn("不新建重复台账", checks)
+        self.assertIn("不凭文件名或当前阶段猜测", self.controller)
+
+    def test_controller_and_agents_enforce_professional_source_routing(self):
+        for phrase in (
+            "横向任务路由（任何阶段均适用）",
+            "当前阶段只提供上下文",
+            "完整重做",
+            "局部修订",
+            "先修事实源",
+            "读取其完整正文",
+            "新会话与既有产物恢复",
+        ):
+            self.assertIn(phrase, self.controller)
+        self.assertIn("按任务对象定位专业事实源", self.agents)
+        self.assertIn("先修事实源", self.agents)
+
+    def test_p14_returns_upstream_design_errors_to_source_skills(self):
+        p14 = (ROOT / SKILLS["ai-production-prompt-development"]).read_text(encoding="utf-8")
+        for skill in (
+            "visual-asset-prompt-design",
+            "storyboard-development",
+            "shot-prompt-design",
+            "audio-editing-design",
+        ):
+            self.assertIn(skill, p14)
+        self.assertIn("不另建第二套路由表", p14)
+
+    def test_skill_descriptions_expose_revision_capabilities(self):
+        required = {
+            "visual-asset-prompt-design": ("人物造型", "场景", "修订"),
+            "storyboard-development": ("镜头表现", "站位", "修订"),
+            "shot-prompt-design": ("生成段", "时间轴", "诊改"),
+            "audio-editing-design": ("配音", "音效", "剪辑"),
+            "ai-production-prompt-development": ("跨阶段", "连续性", "交付验收"),
+        }
+        for slug, phrases in required.items():
+            text = (ROOT / SKILLS[slug]).read_text(encoding="utf-8").split("---", 2)[1]
+            for phrase in phrases:
+                self.assertIn(phrase, text)
+
+
+if __name__ == "__main__":
+    unittest.main()
