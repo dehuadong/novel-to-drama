@@ -14,6 +14,8 @@ description: 基于已经核实的古代原著研究档案和独立故事档案�
 <!-- N2D-ENTRY-P5 | skill: drama-adaptation-development | phase: N2D-P5 -->
 ## N2D-P5：影视改编开发
 
+<!-- N2D-P5-T00 -->
+
 ### N2D-P5-T00：输入前置检查
 
 开始前确认：
