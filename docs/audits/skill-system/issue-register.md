@@ -57,6 +57,7 @@
 | AUD-D7-022 | D7 | `test_n2d_resources.py::test_p0_exact_task_section`只断言P0-T01—T05的`dependency_order`长度分别为0—4，没有断言具体前置任务ID顺序；若P0任务依赖对象错误但数量不变，该测试仍可能通过。`test_registered_p0`也只检查资源正文包含任务ID，未验证每个P0任务的实际资源ID集合与任务定义一致 | confirmed | S2 |
 | AUD-D7-023 | D7 | `test_shared_style_to_independent_prompt`只以风格卡01为例，先提取P10参数，再由测试代码人工填写CHAR-4模板变量；它没有覆盖多媒介、多资产类型，也未验证不同风格卡的reference_roles、materials、vfx、negative_constraints及conditions如何被专业选择并转译到人物/场景/道具/静态特效提示词。风格卡Schema/索引/阶段提取测试不能替代风格到资产提示词的跨层回归 | confirmed | S2 |
 | AUD-D7-024 | D7 | `scripts/n2d_storyboard.py`只检查每个镜头的`camera`字段是否为dict；空对象`{}`也能通过MISSING_CAMERA_PROJECTION检查。`tests/test_n2d_storyboard.py`只使用含world_direction等字段的摄影机对象，没有空对象负例。当前规则允许未知距离等未知值，但不应把完全空的投影容器视为已提供摄影机投影 | confirmed | S2 |
+| AUD-D7-025 | D7 | `scripts/n2d_video.py::compile_video`仅在payload包含`segment`字段时调用`validate_segment`；缺少segment时仍可仅凭完整七段式`sections`编译成功，绕过P11镜头/相位映射、时间域、入口/出口状态、素材接线及声音引用结构校验。`tests/test_n2d_video.py`所有编译用例均提供segment，缺少segment负例；当前未定义可与正式生成段编译区分的standalone草拟模式 | confirmed | S2 |
 | AUD-D4-017 | D4/D6 | 仓库根README仍将`validate_project.py`与`validate_artifacts.py`描述为可按需手动运行的项目辅助工具，并将其命令说明链接到`scripts/README.md`；这与用户确认的“旧体系退出当前受支持工作流、不提供兼容”的决定冲突。需修正当前用户入口文档，保留历史代码不等于继续推荐使用 | confirmed | S2 |
 | AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | confirmed | S2 |
 | AUD-D4-016 | D4/D7 | 旧项目核验器虽已从新版项目工作流退役，但`n2d.py`仍注册`legacy`子命令，旧项目验证脚本仍可调用，部分当前子命令还保留`--project`作为`--config`别名；`test_n2d_cli.py`断言旧入口必须存在，`test_n2d_configured_validation.py`保留对真实作品旧`00-project`清单的legacy读取测试。当前CI使用`unittest discover -s tests`，会继续执行这些旧体系测试。需将旧CLI/旧参数兼容入口及旧核验测试从当前受支持入口/CI测试集合中退出，旧源码可作为历史留档；不得修复旧规则以追赶新版 | confirmed | S1 |
@@ -262,3 +263,15 @@
 - P11专业规则测试仍以资源锚点、结构引用、状态事件和面板映射为主；空间轴线、无依据换位、动作接触因果及信息可达性尚无可重复的受控专业审查样例。本批将其作为最终整改设计方向记录，不另造重复问题ID。
 - P11自然语言路由矩阵已有R17—R19等案例，但自动化fixture中P11独立自然语言请求仍有限；沿用AUD-D3-001。
 - 本批未运行测试/CLI/CI，未修改技能、任务定义、资源注册、校验器或测试代码。
+
+
+## 第十二批：P12视频提示词、Seedance适配与时间轴反向核验
+
+- 新增独立报告：[`D12-p12-video-prompt-and-seedance-review.md`](D12-p12-video-prompt-and-seedance-review.md)。
+- 核对P12专项技能、M01—M08、Seedance 2.5专用适配、七段式唯一模板、生成段规划、跨段连续性、对白/声音同步、质量审查、`n2d_video.py`、`n2d_compile.py`、`test_n2d_video.py`、`test_production_prompt_contract.py`及P12自然语言路由fixture。
+- 未发现正式P12技能仍强制“一镜一提示词”；“一镜一个主要动作目标”属于单镜内部动作组织原则，不等同于一镜一生成段。
+- AUD-D4-003/AUD-D7-005继续confirmed：P12-T01未装配Seedance 2.5适配器，现有测试只验证适配器可单独读取，未验证实际任务装配。
+- 新增AUD-D7-025（S2）：`compile_video`在缺少`segment`字段时跳过生成段结构验证，仍可仅凭七段式正文编译；测试没有缺失segment负例，且当前没有明确区分正式生成段编译与standalone草拟模式。
+- P12七段式、多镜头生成段、镜内相位拆分、时间域分离、P11状态引用、计划素材与实际挂载分离、P12/P13声画职责边界已有明确正文及结构测试；真实模型输出的语义遵循、完整对白来源链及跨段声画效果仍不能由当前编译器证明。
+- P12自然语言fixture对多镜头合段、镜内相位拆段、跨段状态局部修订等意图覆盖不足，沿用AUD-D3-001。
+- 本批未运行测试/CLI/CI，未生成媒体，未修改技能、任务定义、资源注册、编译器、测试或路由fixture。
