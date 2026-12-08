@@ -88,6 +88,9 @@ def validate_model_capacity(segment, capabilities):
         if kind not in ("image", "video", "audio"):
             continue
         counts[kind] = counts.get(kind, 0) + 1
+    total_limit = capabilities.get("max_total_references")
+    if total_limit is not None and sum(counts.values()) > total_limit:
+        diagnostics.append(_diag("MODEL_TOTAL_REFERENCES_EXCEEDED", str(total_limit)))
     for kind, count in counts.items():
         if kind not in capabilities["reference_types"]:
             diagnostics.append(_diag("MODEL_REFERENCE_TYPE_UNSUPPORTED", kind))
@@ -392,6 +395,13 @@ def compile_video(payload):
             raise ConfigError("UNRESOLVED_TEMPLATE_SLOT", name)
         chunks.append(f"【{name}】\n{value.strip()}")
     prompt = "\n\n".join(chunks)
+    model_key = payload.get("segment", {}).get("model_key")
+    if model_key:
+        from n2d_resources import model_capability
+        caps = model_capability(model_key)
+        text_limit = caps.get("max_text_characters") if caps else None
+        if text_limit is not None and len(prompt) > text_limit:
+            raise ConfigError("MODEL_TEXT_LIMIT_EXCEEDED", f"{len(prompt)}/{text_limit}")
     # Exact token lookup: @图1 does not match @图10.
     segment = payload.get("segment", {})
     bindings = segment.get("reference_bindings", []) if isinstance(segment, dict) else []
