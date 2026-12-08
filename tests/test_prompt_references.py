@@ -168,7 +168,7 @@ class PromptReferences(unittest.TestCase):
         data = {"schema_version": 1, "template_id": "PROP-4",
                 "creation_mode": "derivative",
                 "values": {"changes": "铜扣改为银扣", "composition": "完整四格", "detail_target": "右下展示扣件连接", "marking": "无管理文字"},
-                "references": [{"asset": "prop-master", "role": "identity", "status": "planned"}]}
+                "asset_id": "prop", "references": [{"asset": "prop-master", "role": "structure", "status": "planned", "template_id": "PROP-4", "asset_id": "prop"}]}
         first = compile_prompt("image", data)
         self.assertEqual(first["base_template_sha256"], compile_template("PROP-4")["sha256"])
         self.assertNotEqual(first["sha256"], first["base_template_sha256"])
@@ -187,7 +187,7 @@ class PromptReferences(unittest.TestCase):
         data = {"schema_version": 1, "template_id": "PROP-4",
                 "creation_mode": "derivative",
                 "values": {"changes": "铜扣改为银扣", "composition": "完整四格", "detail_target": "右下展示扣件连接", "marking": "无管理文字"},
-                "references": [{"asset": "prop-master", "role": "identity", "status": "planned"}]}
+                "asset_id": "prop", "references": [{"asset": "prop-master", "role": "structure", "status": "planned", "template_id": "PROP-4", "asset_id": "prop"}]}
         base = compile_prompt("image", data)
         for slot, removed, retained in (("右上", "右上45度侧向完整视图", "左下顶部俯视"),
                                         ("左下", "左下顶部俯视", "右上45度侧向完整视图")):
@@ -222,14 +222,39 @@ class PromptReferences(unittest.TestCase):
         }
         for template, extra in cases.items():
             with self.subTest(template=template):
-                ref = {"asset": "master", "role": "identity", "status": "planned",
-                       "template_id": "CHAR-4", "identity_id": "person"}
+                master_type = {"CHAR-8": "CHAR-4", "SCENE-5": "SCENE-MASTER",
+                               "WHITE-EMPTY": "SCENE-MASTER", "WHITE-BLOCK": "WHITE-EMPTY"}.get(template, template)
+                ref = {"asset": "master", "role": "identity" if template.startswith("CHAR") else "structure",
+                       "status": "planned", "template_id": master_type, "identity_id": "person", "asset_id": "entity"}
                 values = {"changes": "保持参考主体，仅调整指定细节", "composition": "完整入画", **extra}
                 data = {"schema_version": 1, "template_id": template, "creation_mode": "derivative",
-                        "identity_id": "person", "references": [ref], "values": values}
+                        "identity_id": "person", "asset_id": "entity", "references": [ref], "values": values}
                 result = compile_prompt("image", data)
                 for key, value in extra.items():
                     self.assertIn(value, result["prompt"])
                     with self.assertRaises(ConfigError) as error:
                         compile_prompt("image", {**data, "values": {k: v for k, v in values.items() if k != key}})
                     self.assertEqual(error.exception.code, "INVALID_DERIVATIVE_VALUES")
+
+
+    def test_derivative_master_record_contract(self):
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        ref = {"asset": "room-master", "role": "geometry", "status": "planned",
+               "template_id": "SCENE-MASTER", "asset_id": "room"}
+        data = {"schema_version": 1, "template_id": "WHITE-EMPTY", "creation_mode": "derivative",
+                "asset_id": "room", "references": [ref],
+                "values": {"changes": "改为灰白素模", "composition": "完整空间", "cutaway": "移除屋顶"}}
+        self.assertEqual(compile_prompt("image", data)["master_dependency_status"], "DECLARED_ONLY")
+        for wrong in ({**ref, "asset_id": "other"}, {**ref, "template_id": "PROP-1"}):
+            with self.assertRaises(ConfigError) as error:
+                compile_prompt("image", {**data, "references": [wrong]})
+            self.assertEqual(error.exception.code, "DERIVATIVE_MASTER_REQUIRED")
+        row = {"kind": "image_target", "payload": {"template_id": "SCENE-MASTER", "asset_id": "room"},
+               "scope": {"project": "test"}, "source_locator": "assets.md", "version": {"revision": "1"}}
+        self.assertEqual(compile_prompt("image", data, resolved_records=[(ref, row)])["master_dependency_status"], "RECORD_MATCHED")
+        for records, code in (([], "DERIVATIVE_MASTER_UNRESOLVED"),
+                              ([(ref, {**row, "payload": {**row["payload"], "asset_id": "other"}})], "DERIVATIVE_MASTER_MISMATCH")):
+            with self.assertRaises(ConfigError) as error:
+                compile_prompt("image", data, resolved_records=records)
+            self.assertEqual(error.exception.code, code)
