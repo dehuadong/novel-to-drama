@@ -47,9 +47,11 @@ def extract(text, anchor):
     after = [(i, n) for i, n in headings if i > pos]
     # Prefer the heading after the anchor when it is a child of the preceding
     # section heading. This supports anchor-before-heading task/module sections.
+    anchor_id = re.search(r"<!--\\s*([^\\s|]+)", lines[pos]).group(1)
+    heading_matches_anchor = bool(after) and anchor_id in lines[after[0][0]]
     use_after = bool(after) and (
         not before
-        or after[0][1] > before[-1][1]
+        or heading_matches_anchor
         or any(line.strip() for line in lines[before[-1][0]+1:pos])
     )
     if use_after:
