@@ -77,7 +77,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             self.assertTrue(case.get("downstream_review"), case["id"])
             self.assertTrue(case.get("forbidden_actions"), case["id"])
             for route in case["routes"]:
-                match = __import__("re").fullmatch(r"N2D-ENTRY-P(\\d+)", route["entry"])
+                match = __import__("re").fullmatch(r"N2D-ENTRY-P(\d+)", route["entry"])
                 self.assertIsNotNone(match, case["id"])
                 covered.add(int(match.group(1)))
         self.assertEqual(set(range(15)), covered)
@@ -104,7 +104,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         workflow = (ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
         mapping = {}
         for line in workflow.splitlines():
-            match = __import__("re").match(r"^\\| P(\\d+) \\| ([a-z0-9-]+) \\| (N2D-ENTRY-P\\d+)", line)
+            match = __import__("re").match(r"^\| P(\d+) \| ([a-z0-9-]+) \| (N2D-ENTRY-P\d+)", line)
             if match:
                 mapping[match.group(3)] = match.group(2)
         for case in self.cases:
