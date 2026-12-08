@@ -117,7 +117,7 @@
       "id": "N2D-P10-T03",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p10-t03",
         "n2d-p10-m02",
@@ -164,10 +164,21 @@
         {
           "resource_id": "n2d-p10-tpl-char-4",
           "condition": {
-            "op": "eq",
-            "key": "identity_master_state",
-            "value": "planned",
-            "optional": true
+            "op": "all",
+            "rules": [
+              {
+                "op": "eq",
+                "key": "character_board",
+                "value": "char-8",
+                "optional": true
+              },
+              {
+                "op": "eq",
+                "key": "identity_master_state",
+                "value": "planned",
+                "optional": true
+              }
+            ]
           }
         }
       ],
@@ -437,7 +448,7 @@
       "id": "N2D-P10-T05",
       "phase": "P10",
       "entry": "N2D-ENTRY-P10",
-      "definition_version": "6",
+      "definition_version": "7",
       "required_resources": [
         "n2d-p10-t05",
         "n2d-p10-m07",
@@ -661,10 +672,21 @@
         {
           "resource_id": "n2d-p10-tpl-char-4",
           "condition": {
-            "op": "eq",
-            "key": "identity_master_state",
-            "value": "planned",
-            "optional": true
+            "op": "all",
+            "rules": [
+              {
+                "op": "eq",
+                "key": "character_board",
+                "value": "char-8",
+                "optional": true
+              },
+              {
+                "op": "eq",
+                "key": "identity_master_state",
+                "value": "planned",
+                "optional": true
+              }
+            ]
           }
         },
         {
