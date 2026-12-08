@@ -9,7 +9,7 @@
   "source_manifest": "00-project/source-manifest.json",
   "task_log": "00-project/task-log.json",
   "created_at": "2026-12-01",
-  "updated_at": "2026-12-05",
+  "updated_at": "2026-12-08",
   "phases": {
     "P0": {
       "status": "accepted",
@@ -290,278 +290,35 @@
       "review_conclusion": "用户确认验收通过；短剧v0.29及电影v0.7正式定稿，实际朗读、配音计时及镜头级制作转AI制作。"
     },
     "P10": {
-      "status": "accepted",
-      "content_review_status": "accepted",
+      "status": "in_progress",
+      "workline": "yonger",
+      "range": "01",
       "specialist_skill": "visual-asset-prompt-design",
       "entry_anchor": "N2D-ENTRY-P10",
-      "started_at": "2026-12-05",
-      "input_artifacts": [
-        "A-P9-YONGER-COMPLETE",
-        "A-P9-BEIZHOU-COMPLETE"
-      ],
-      "authorization": "用户明确确认进入AI影视制作提示词开发阶段，新分支及PR。",
-      "completed_tasks": [
-        "N2D-P10-T01",
-        "N2D-P10-T02",
-        "N2D-P10-T03",
-        "N2D-P10-T04",
-        "N2D-P10-T05"
-      ],
+      "current_task": "N2D-P10-T05",
       "output_artifacts": [
-        "A-P10-T01-ASSET-INVENTORY",
-        "A-P10-T02-VISUAL-STYLE-BASELINE",
-        "A-P10-T03-CHARACTER-PROMPTS",
-        "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-        "A-P10-T05-FULL-REVIEW"
+        "A-P10-YONGER-E01-INVENTORY",
+        "A-P10-YONGER-E01-STYLE",
+        "A-P10-YONGER-E01-CHARACTERS",
+        "A-P10-YONGER-E01-ENVIRONMENT"
       ],
-      "review_conclusion": "用户已验收通过P10，PR #28已合并至main；P10资产提示词包作为P11正式输入。",
-      "accepted_at": "2026-12-05",
-      "reviewer": "user"
+      "script_ref": {
+        "path": "05-screenplay-development/狐女永儿/完整剧本.md",
+        "revision": "0.31"
+      },
+      "authorization": "用户指定狐女永儿第一集进入P10；历史产物已由PR #146删除。"
     },
     "P11": {
-      "status": "accepted",
-      "auto_validation_status": "not_run",
-      "content_review_status": "accepted",
-      "specialist_skill": "storyboard-development",
-      "entry_anchor": "N2D-ENTRY-P11",
-      "started_at": "2026-12-05",
-      "input_artifacts": [
-        "A-P9-YONGER-COMPLETE",
-        "A-P10-T01-ASSET-INVENTORY",
-        "A-P10-T02-VISUAL-STYLE-BASELINE",
-        "A-P10-T03-CHARACTER-PROMPTS",
-        "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-        "A-P9-BEIZHOU-COMPLETE"
-      ],
-      "authorization": "用户确认《狐女永儿》与《贝州风云》分开、分批执行；公共基础、两条作品基础成果及永儿第25—36集批次已分别迁移并合并，后续保持独立分支、独立PR和独立批次。",
-      "current_workstream": "completed",
-      "current_task": "N2D-P11-T04 accepted; next phase P12 pending",
-      "workstreams": {
-        "yonger": {
-          "status": "completed",
-          "aspect_ratio": "9:16",
-          "episodes_total": 60,
-          "episodes_mapped": 60,
-          "episodes_storyboarded": 60,
-          "completed_batches": [
-            "01-24",
-            "25-28",
-            "29-32",
-            "33-36",
-            "37-40",
-            "41-44",
-            "45-48",
-            "49-52",
-            "53-56",
-            "57-60"
-          ],
-          "shot_count": 1048,
-          "scene_count": 235,
-          "execution_note": "60集节拍映射、60集逐镜分镜与全量连续性审查已完成；PR #47合并。"
-        },
-        "beizhou": {
-          "status": "completed",
-          "aspect_ratio": "16:9",
-          "scenes_total": 75,
-          "scenes_mapped": 75,
-          "scenes_storyboarded": 75,
-          "completed_batches": [
-            "01-40",
-            "41-50",
-            "51-60",
-            "61-70",
-            "71-75"
-          ],
-          "shot_count": 634,
-          "scene_count": 75,
-          "execution_note": "75场节拍映射、75场逐镜分镜与全量连续性审查已完成；PR #48合并。"
-        }
-      },
-      "progress": {
-        "yonger": {
-          "episodes_total": 60,
-          "episodes_mapped": 60,
-          "storyboarded": 60,
-          "scenes": 235,
-          "shots": 1048,
-          "text_budget_seconds": 6300,
-          "aspect_ratio": "9:16"
-        },
-        "beizhou": {
-          "scenes_total": 75,
-          "scenes_mapped": 75,
-          "storyboarded": 75,
-          "shots": 634,
-          "text_budget_seconds": 7200,
-          "aspect_ratio": "16:9"
-        }
-      },
-      "completed_tasks": [
-        "N2D-P11-YONGER-T01-25-28",
-        "N2D-P11-YONGER-T03-25-28",
-        "N2D-P11-YONGER-T02",
-        "N2D-P11-YONGER-T01-29-32",
-        "N2D-P11-YONGER-T02-29-32",
-        "N2D-P11-YONGER-T03-29-32",
-        "N2D-P11-YONGER-T01-33-36",
-        "N2D-P11-YONGER-T02-33-36",
-        "N2D-P11-YONGER-T03-33-36",
-        "N2D-P11-SHARED-T01",
-        "N2D-P11-SHARED-T03-TEMPLATE",
-        "N2D-P11-SHARED-MIGRATION",
-        "N2D-P11-YONGER-T01-01-60",
-        "N2D-P11-YONGER-T02-01-24",
-        "N2D-P11-BEIZHOU-T01-01-75",
-        "N2D-P11-BEIZHOU-T02-01-40",
-        "N2D-P11-YONGER-T02-37-40",
-        "N2D-P11-YONGER-T03-37-40",
-        "N2D-P11-BEIZHOU-T02-41-50",
-        "N2D-P11-BEIZHOU-T03-41-50",
-        "N2D-P11-T02",
-        "N2D-P11-T03",
-        "N2D-P11-T04"
-      ],
-      "output_artifacts": [
-        "A-P11-YONGER-T01-25-28",
-        "A-P11-YONGER-T02-25-28",
-        "A-P11-YONGER-T03-25-28",
-        "A-P11-YONGER-T01-29-32",
-        "A-P11-YONGER-T02-29-32",
-        "A-P11-YONGER-T03-29-32",
-        "A-P11-YONGER-T01-33-36",
-        "A-P11-YONGER-T02-33-36",
-        "A-P11-YONGER-T03-33-36",
-        "A-P11-SHARED-T01-FULL-BEAT-REVIEW",
-        "A-P11-SHARED-T03-BLOCKING-TEMPLATE",
-        "A-P11-SHARED-T03B-SUPPLEMENTAL-ASSETS",
-        "A-P11-BRANCH-SPLIT-MIGRATION",
-        "A-P11-YONGER-T01-01-60",
-        "A-P11-YONGER-T02-01-24",
-        "A-P11-YONGER-T03A-01-06",
-        "A-P11-YONGER-T03C-16-18",
-        "A-P11-YONGER-T03D-19-21",
-        "A-P11-BEIZHOU-T01-01-75",
-        "A-P11-BEIZHOU-T02-01-40",
-        "A-P11-BEIZHOU-T03A-01-10",
-        "A-P11-BEIZHOU-T03C-16-20-26-30",
-        "A-P11-BEIZHOU-T03D-31-35",
-        "A-P11-YONGER-T02-37-40",
-        "A-P11-YONGER-T03-37-40",
-        "A-P11-BEIZHOU-T02-41-50",
-        "A-P11-BEIZHOU-T03-41-50",
-        "A-P11-YONGER-T04-CONTINUITY-REVIEW",
-        "A-P11-BEIZHOU-T04-CONTINUITY-REVIEW"
-      ],
-      "review_conclusion": "用户于2026-12-05验收通过P11全量连续性审查，并授权分别合并PR #47（《狐女永儿》）与PR #48（《贝州风云》）。两条作品线均完成全量节拍映射、逐镜分镜、重点场景调度及连续性审查；镜头预算逐场与P9剧本一致，资产引用全部解析。P11正式验收完成，P12保持pending，等待进入提示词开发。",
-      "reviewer": "user",
-      "accepted_at": "2026-12-05",
-      "last_validation": {
-        "checkpoint": "post_merge_content_review",
-        "result": "passed",
-        "checked_at": "2026-12-05",
-        "evidence": "PR #47 squash-merged as ab02e398bf8f7e6e7e2204875947dc52a84caa94; PR #48 squash-merged as f66dc9b44c12383413198953fea2de6002f366c1. User acceptance confirmed. CI and automated project validators were intentionally not run."
-      }
+      "status": "pending"
     },
     "P12": {
-      "status": "paused_by_user",
-      "auto_validation_status": "not_run",
-      "content_review_status": "in_progress",
-      "specialist_skill": "shot-prompt-design",
-      "entry_anchor": "N2D-ENTRY-P12",
-      "started_at": "2026-12-05",
-      "authorization": "用户决定P12当前仅推进《狐女永儿》，《贝州风云》暂停，待永儿提示词阶段完成后再决定是否恢复。已合并的贝州资产映射、预演提示词和第04—09场逐镜提示词全部保留，不撤销、不返工。",
-      "input_artifacts": [
-        "A-P9-YONGER-COMPLETE",
-        "A-P9-BEIZHOU-COMPLETE",
-        "A-P10-T01-ASSET-INVENTORY",
-        "A-P10-T02-VISUAL-STYLE-BASELINE",
-        "A-P10-T03-CHARACTER-PROMPTS",
-        "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-        "A-P11-YONGER-T02-01-24",
-        "A-P11-BEIZHOU-T02-01-40"
-      ],
-      "current_workstream": "yonger_only_paused",
-      "current_task": "暂停。恢复后继续N2D-P12-T03《狐女永儿》第13—14集逐镜Seedance提示词",
-      "workstreams": {
-        "yonger": {
-          "status": "paused_by_user",
-          "aspect_ratio": "9:16",
-          "episodes_total": 60,
-          "completed_batches": [
-            "01-02",
-            "03-04",
-            "05-06",
-            "07-08",
-            "09-10",
-            "11-12"
-          ],
-          "episodes_with_prompts": 12,
-          "shot_count": 193,
-          "next_batch": "13-14",
-          "execution_note": "用户于2026-12-05要求先暂停。第01—12集193镜提示词全部已合并至main（PR #54、#56、#58、#59、#60、#61）；第13—14集尚未开始编写。恢复后从该批继续。"
-        },
-        "beizhou": {
-          "status": "paused_by_user",
-          "aspect_ratio": "16:9",
-          "scenes_total": 75,
-          "completed_batches": [
-            "04-06",
-            "07-09"
-          ],
-          "scenes_with_prompts": [
-            4,
-            5,
-            6,
-            7,
-            8,
-            9
-          ],
-          "shot_count": 57,
-          "next_batch": null,
-          "execution_note": "用户决定暂时暂停《贝州风云》，以集中资源加快《狐女永儿》提示词开发。已完成的T01资产映射、T02预演提示词及T03第04—09场57镜全部保留；不新建批次、不创建新PR、不返工。待永儿阶段推进完成后再决定恢复。",
-          "paused_at": "2026-12-05",
-          "paused_after": "07-09"
-        }
-      },
-      "completed_tasks": [
-        "N2D-P12-T01",
-        "N2D-P12-T02"
-      ],
-      "output_artifacts": [
-        "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
-        "A-P12-BEIZHOU-T01-SHOT-ASSET-MAPPING",
-        "A-P12-YONGER-T02-STORYBOARD-PREVISUALIZATION",
-        "A-P12-BEIZHOU-T02-STORYBOARD-PREVISUALIZATION",
-        "A-P12-YONGER-T03-01-02",
-        "A-P12-YONGER-T03-03-04",
-        "A-P12-BEIZHOU-T03-04-06",
-        "A-P12-BEIZHOU-T03-07-09",
-        "A-P12-YONGER-T03-05-06",
-        "A-P12-YONGER-T03-07-08",
-        "A-P12-YONGER-T03-09-10",
-        "A-P12-YONGER-T03-11-12"
-      ],
-      "review_conclusion": "截至2026-12-05，P12-T01、T02已完成；T03《狐女永儿》第01—12集193镜提示词已合并（PR #54、#56、#58、#59、#60、#61）。用户要求暂停P12后续工作；恢复后从第13—14集继续。《贝州风云》此前按用户决定暂停，已完成至第09场（57镜）的成果保留。PR #50—#61全部合并，开放PR为0。未生成实际媒体，未运行CI或自动核验。",
-      "last_merge_check": {
-        "checkpoint": "pause_and_merge_status_check",
-        "result": "passed",
-        "checked_at": "2026-12-05",
-        "evidence": "PR #50—#61 all closed and merged; repository open PR count is zero; latest delivered batch 11-12 fetched from main."
-      }
+      "status": "pending"
     },
     "P13": {
-      "status": "pending",
-      "auto_validation_status": "not_run",
-      "content_review_status": "not_started",
-      "specialist_skill": "audio-editing-design",
-      "entry_anchor": "N2D-ENTRY-P13"
+      "status": "pending"
     },
     "P14": {
-      "status": "pending",
-      "auto_validation_status": "not_run",
-      "content_review_status": "not_started",
-      "specialist_skill": "ai-production-prompt-development",
-      "entry_anchor": "N2D-ENTRY-P14"
+      "status": "pending"
     }
   }
 }

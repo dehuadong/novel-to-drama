@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "project_id": "SAN-SUI-PING-YAO-40",
+  "title": "新平妖传",
+  "root": "..",
+  "parts": {
+    "production": {
+      "state_path": "00-project/production-state.json",
+      "output_paths": {
+        "assets": "06-production-prompts",
+        "storyboards": "07-storyboards"
+      }
+    }
+  },
+  "inputs": {
+    "script_ref": {
+      "path": "05-screenplay-development/狐女永儿/完整剧本.md",
+      "revision": "0.31"
+    },
+    "scope": "episode-01",
+    "workline": "yonger"
+  }
+}

@@ -2460,1105 +2460,166 @@
       "reviewer": "user"
     },
     {
-      "artifact_id": "A-P10-T01-ASSET-INVENTORY",
-      "artifact_type": "visual_asset_inventory",
+      "artifact_id": "A-P10-YONGER-E01-INVENTORY",
+      "artifact_type": "asset_inventory",
       "phase_anchor": "N2D-P10",
-      "path": "06-production-prompts/P10-T01-视觉资产总盘点.md",
-      "version": "0.1",
-      "status": "accepted",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
-          "version": "0.29"
-        },
-        {
-          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
-          "version": "0.7"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
-      "artifact_type": "visual_style_guide",
-      "phase_anchor": "N2D-P10",
-      "path": "06-production-prompts/P10-T02-双项目视觉风格基准.md",
-      "version": "0.1",
-      "status": "accepted",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
-          "version": "0.29"
-        },
-        {
-          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
-          "version": "0.7"
-        },
-        {
-          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-      "artifact_type": "character_prompt_library",
-      "phase_anchor": "N2D-P10",
-      "path": "06-production-prompts/P10-T03-人物资产提示词库.md",
-      "version": "0.1",
-      "status": "accepted",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
-          "version": "0.29"
-        },
-        {
-          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
-          "version": "0.7"
-        },
-        {
-          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-      "artifact_type": "scene_prop_vfx_prompt_library",
-      "phase_anchor": "N2D-P10",
-      "path": "06-production-prompts/P10-T04-场景道具特效提示词库.md",
-      "version": "0.1",
-      "status": "accepted",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
-          "version": "0.29"
-        },
-        {
-          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
-          "version": "0.7"
-        },
-        {
-          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P10-T05-FULL-REVIEW",
-      "artifact_type": "visual_asset_prompt_review",
-      "phase_anchor": "N2D-P10",
-      "path": "06-production-prompts/P10-T05-资产提示词全量审查.md",
-      "version": "0.1",
-      "status": "accepted",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
-          "version": "0.29"
-        },
-        {
-          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
-          "version": "0.7"
-        },
-        {
-          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-YONGER-T01-25-28",
-      "artifact_type": "short_series_storyboard_beat_map",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T01-25-28-节拍映射.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
-          "version": "0.29"
-        },
-        {
-          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-YONGER-T02-25-28",
-      "artifact_type": "short_series_shot_by_shot_storyboard_batch",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T02-25-28-逐镜分镜.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
-          "version": "0.29"
-        },
-        {
-          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T01-25-28",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T03-25-28",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-YONGER-T03-25-28",
-      "artifact_type": "short_series_batch_supporting_character_prop_vfx_prompts",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T03-25-28-补充人物资产提示词.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T01-25-28",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-YONGER-T01-29-32",
-      "artifact_type": "short_series_storyboard_beat_map",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T01-29-32-节拍映射.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
-          "version": "0.29"
-        },
-        {
-          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-YONGER-T03-29-32",
-      "artifact_type": "short_series_batch_supporting_visual_asset_prompts",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T03-29-32-补充人物道具场景特效提示词.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T01-29-32",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-YONGER-T02-29-32",
-      "artifact_type": "short_series_shot_by_shot_storyboard_batch",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T02-29-32-逐镜分镜.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
-          "version": "0.29"
-        },
-        {
-          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T01-29-32",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T03-29-32",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-YONGER-T01-33-36",
-      "artifact_type": "short_series_storyboard_beat_map",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T01-33-36-节拍映射.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
-          "version": "0.29"
-        },
-        {
-          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-YONGER-T03-33-36",
-      "artifact_type": "short_series_batch_supporting_visual_asset_prompts",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T03-33-36-补充人物道具特效提示词.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T01-33-36",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-YONGER-T02-33-36",
-      "artifact_type": "short_series_shot_by_shot_storyboard_batch",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T02-33-36-逐镜分镜.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
-          "version": "0.29"
-        },
-        {
-          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T01-33-36",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T03-33-36",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-SHARED-T01-FULL-BEAT-REVIEW",
-      "artifact_type": "cross_project_storyboard_beat_mapping_review",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-T01-全量剧本节拍映射审查.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-SHARED-T03-BLOCKING-TEMPLATE",
-      "artifact_type": "shared_storyboard_blocking_and_continuity_template",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-T03-通用站位与连续性设计模板.md",
-      "version": "0.1",
-      "status": "completed",
+      "path": "06-production-prompts/YONGER-E01-P10-T01-资产清单.md",
+      "version": "0.2",
+      "status": "reviewed",
+      "workline": "yonger",
+      "scope": "episode-01",
       "source_refs": [],
       "depends_on": [],
-      "updated_at": "2026-12-05"
+      "script_ref": {
+        "path": "05-screenplay-development/狐女永儿/完整剧本.md",
+        "revision": "0.31"
+      },
+      "updated_at": "2026-12-08"
     },
     {
-      "artifact_id": "A-P11-SHARED-T03B-SUPPLEMENTAL-ASSETS",
-      "artifact_type": "storyboard_supplemental_visual_asset_prompts",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-T03B-分镜专用补充视觉资产提示词.md",
-      "version": "0.1",
-      "status": "completed",
+      "artifact_id": "A-P10-YONGER-E01-STYLE",
+      "artifact_type": "visual_style_baseline",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/YONGER-E01-P10-T02-视觉风格与模板.md",
+      "version": "0.4",
+      "status": "reviewed",
+      "workline": "yonger",
+      "scope": "episode-01",
       "source_refs": [],
       "depends_on": [
         {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
+          "artifact_id": "A-P10-YONGER-E01-INVENTORY",
           "version": "0.1"
         }
-      ],
-      "updated_at": "2026-12-05"
+      ]
     },
     {
-      "artifact_id": "A-P11-BRANCH-SPLIT-MIGRATION",
-      "artifact_type": "p11_workstream_split_and_migration_record",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-分支分流与成果迁移说明.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-YONGER-T01-01-60",
-      "artifact_type": "short_series_storyboard_beat_map",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T01-01-60-节拍映射.md",
-      "version": "0.1",
-      "status": "completed",
+      "artifact_id": "A-P10-YONGER-E01-CHARACTERS",
+      "artifact_type": "character_image_prompts",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/YONGER-E01-P10-T03-人物资产提示词.md",
+      "version": "0.3",
+      "status": "reviewed",
+      "workline": "yonger",
+      "scope": "episode-01",
       "source_refs": [],
       "depends_on": [
         {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
+          "artifact_id": "A-P10-YONGER-E01-INVENTORY",
           "version": "0.1"
         },
         {
-          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
-          "version": "0.1"
+          "artifact_id": "A-P10-YONGER-E01-STYLE",
+          "version": "0.2"
         }
       ],
-      "updated_at": "2026-12-05"
+      "description": "T03人物资产索引；分类规划、核心/常驻人物提示词、单集功能角色提示词、群像/群演规划拆分文档"
     },
     {
-      "artifact_id": "A-P11-YONGER-T02-01-24",
-      "artifact_type": "short_series_shot_by_shot_storyboard_batch",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T02-01-24-逐镜分镜.md",
-      "version": "0.1",
-      "status": "completed",
+      "artifact_id": "A-P10-YONGER-E01-ENVIRONMENT",
+      "artifact_type": "environment_image_prompts",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/YONGER-E01-P10-T04-场景道具特效提示词.md",
+      "version": "0.5",
+      "status": "reviewed",
+      "workline": "yonger",
+      "scope": "episode-01",
       "source_refs": [],
       "depends_on": [
         {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
+          "artifact_id": "A-P10-YONGER-E01-INVENTORY",
           "version": "0.1"
         },
         {
-          "artifact_id": "A-P11-YONGER-T01-01-60",
-          "version": "0.1"
+          "artifact_id": "A-P10-YONGER-E01-STYLE",
+          "version": "0.2"
         }
-      ],
-      "updated_at": "2026-12-05"
+      ]
     },
     {
-      "artifact_id": "A-P11-YONGER-T03A-01-06",
-      "artifact_type": "short_series_scene_blocking_design",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T03A-首批关键场景调度.md",
+      "artifact_id": "A-P10-YONGER-E01-CHARACTER-PLAN",
+      "artifact_type": "character_asset_plan",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/YONGER-E01-P10-T03-人物资产分类与母版规划.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "reviewed",
+      "workline": "yonger",
+      "scope": "episode-01",
       "source_refs": [],
       "depends_on": [
         {
-          "artifact_id": "A-P11-YONGER-T02-01-24",
+          "artifact_id": "A-P10-YONGER-E01-INVENTORY",
           "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-YONGER-E01-STYLE",
+          "version": "0.2"
         }
-      ],
-      "updated_at": "2026-12-05"
+      ]
     },
     {
-      "artifact_id": "A-P11-YONGER-T03C-16-18",
-      "artifact_type": "short_series_scene_blocking_design",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T03C-雪巷与钱米显现场景调度.md",
-      "version": "0.1",
-      "status": "completed",
+      "artifact_id": "A-P10-YONGER-E01-CHARACTER-CORE",
+      "artifact_type": "core_character_prompts",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/YONGER-E01-P10-T03A-核心及常驻人物资产提示词.md",
+      "version": "0.2",
+      "status": "reviewed",
+      "workline": "yonger",
+      "scope": "episode-01",
       "source_refs": [],
       "depends_on": [
         {
-          "artifact_id": "A-P11-YONGER-T02-01-24",
+          "artifact_id": "A-P10-YONGER-E01-INVENTORY",
           "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-YONGER-E01-STYLE",
+          "version": "0.2"
         }
-      ],
-      "updated_at": "2026-12-05"
+      ]
     },
     {
-      "artifact_id": "A-P11-YONGER-T03D-19-21",
-      "artifact_type": "short_series_scene_blocking_design",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T03D-家宅夜行与法术训练调度.md",
+      "artifact_id": "A-P10-YONGER-E01-CHARACTER-EPISODIC",
+      "artifact_type": "episodic_character_prompts",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/YONGER-E01-P10-T03B-单集功能角色资产提示词.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "reviewed",
+      "workline": "yonger",
+      "scope": "episode-01",
       "source_refs": [],
       "depends_on": [
         {
-          "artifact_id": "A-P11-YONGER-T02-01-24",
+          "artifact_id": "A-P10-YONGER-E01-INVENTORY",
           "version": "0.1"
+        },
+        {
+          "artifact_id": "A-P10-YONGER-E01-STYLE",
+          "version": "0.2"
         }
-      ],
-      "updated_at": "2026-12-05"
+      ]
     },
     {
-      "artifact_id": "A-P11-BEIZHOU-T01-01-75",
-      "artifact_type": "feature_film_storyboard_beat_map",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-BEIZHOU-T01-01-75-节拍映射.md",
+      "artifact_id": "A-P10-YONGER-E01-CHARACTER-GROUP",
+      "artifact_type": "group_and_extra_asset_plan",
+      "phase_anchor": "N2D-P10",
+      "path": "06-production-prompts/YONGER-E01-P10-T03C-群像与群演资产规划.md",
       "version": "0.1",
-      "status": "completed",
+      "status": "reviewed",
+      "workline": "yonger",
+      "scope": "episode-01",
       "source_refs": [],
       "depends_on": [
         {
-          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
+          "artifact_id": "A-P10-YONGER-E01-INVENTORY",
           "version": "0.1"
         },
         {
-          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
-          "version": "0.1"
+          "artifact_id": "A-P10-YONGER-E01-STYLE",
+          "version": "0.2"
         }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-BEIZHOU-T02-01-40",
-      "artifact_type": "feature_film_shot_by_shot_storyboard_batch",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-BEIZHOU-T02-01-40-逐镜分镜.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-BEIZHOU-T01-01-75",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-BEIZHOU-T03A-01-10",
-      "artifact_type": "feature_film_scene_blocking_design",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-BEIZHOU-T03A-首批关键场景调度.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P11-BEIZHOU-T02-01-40",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-BEIZHOU-T03C-16-20-26-30",
-      "artifact_type": "feature_film_scene_blocking_design",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-BEIZHOU-T03C-战场与关家庄调度.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P11-BEIZHOU-T02-01-40",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-BEIZHOU-T03D-31-35",
-      "artifact_type": "feature_film_scene_blocking_design",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-BEIZHOU-T03D-宫廷与军议场景调度.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P11-BEIZHOU-T02-01-40",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05"
-    },
-    {
-      "artifact_id": "A-P11-YONGER-T02-37-40",
-      "artifact_type": "short_series_shot_by_shot_storyboard_batch",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T02-37-40-逐镜分镜.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-COMPLETE",
-          "version": "0.29"
-        },
-        {
-          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "user_accepted",
-      "pull_request": 37
-    },
-    {
-      "artifact_id": "A-P11-YONGER-T03-37-40",
-      "artifact_type": "short_series_scene_blocking_design",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T03-37-40-重点场景空间调度.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P11-YONGER-T02-37-40",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "user_accepted",
-      "pull_request": 37
-    },
-    {
-      "artifact_id": "A-P11-BEIZHOU-T02-41-50",
-      "artifact_type": "feature_film_shot_by_shot_storyboard_batch",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-BEIZHOU-T02-41-50-逐镜分镜.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-BEIZHOU-COMPLETE",
-          "version": "0.7"
-        },
-        {
-          "artifact_id": "A-P10-T02-VISUAL-STYLE-BASELINE",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "user_accepted",
-      "pull_request": 38
-    },
-    {
-      "artifact_id": "A-P11-BEIZHOU-T03-41-50",
-      "artifact_type": "feature_film_scene_blocking_design",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-BEIZHOU-T03-41-50-重点场景空间调度.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P11-BEIZHOU-T02-41-50",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "user_accepted",
-      "pull_request": 38
-    },
-    {
-      "artifact_id": "A-P11-YONGER-T04-CONTINUITY-REVIEW",
-      "artifact_type": "continuity_review",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-YONGER-T04-全量连续性审查.md",
-      "version": "0.1",
-      "status": "accepted",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-YONGER-COMPLETE"
-        },
-        {
-          "artifact_id": "A-P10-T01-ASSET-INVENTORY"
-        },
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "acceptance_pr": 47
-    },
-    {
-      "artifact_id": "A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
-      "artifact_type": "continuity_review",
-      "phase_anchor": "N2D-P11",
-      "path": "07-storyboards/P11-BEIZHOU-T04-全量连续性审查.md",
-      "version": "0.1",
-      "status": "accepted",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P9-BEIZHOU-COMPLETE"
-        },
-        {
-          "artifact_id": "A-P10-T01-ASSET-INVENTORY"
-        },
-        {
-          "artifact_id": "A-P10-T03-CHARACTER-PROMPTS"
-        },
-        {
-          "artifact_id": "A-P10-T04-SCENE-PROP-VFX-PROMPTS"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "acceptance_pr": 48
-    },
-    {
-      "artifact_id": "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
-      "artifact_type": "shot_asset_reference_mapping",
-      "phase_anchor": "N2D-P12",
-      "path": "07-storyboards/P12-YONGER-T01-逐镜资产引用映射.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T02-01-24",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "merged",
-      "pull_request": 50
-    },
-    {
-      "artifact_id": "A-P12-BEIZHOU-T01-SHOT-ASSET-MAPPING",
-      "artifact_type": "shot_asset_reference_mapping",
-      "phase_anchor": "N2D-P12",
-      "path": "07-storyboards/P12-BEIZHOU-T01-逐镜资产引用映射.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P10-T01-ASSET-INVENTORY",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-BEIZHOU-T02-01-40",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "merged",
-      "pull_request": 51
-    },
-    {
-      "artifact_id": "A-P12-YONGER-T02-STORYBOARD-PREVISUALIZATION",
-      "artifact_type": "storyboard_previsualization_prompt",
-      "phase_anchor": "N2D-P12",
-      "path": "07-storyboards/P12-YONGER-T02-故事板预演提示词.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T04-CONTINUITY-REVIEW",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "merged",
-      "pull_request": 52
-    },
-    {
-      "artifact_id": "A-P12-BEIZHOU-T02-STORYBOARD-PREVISUALIZATION",
-      "artifact_type": "storyboard_previsualization_prompt",
-      "phase_anchor": "N2D-P12",
-      "path": "07-storyboards/P12-BEIZHOU-T02-故事板预演提示词.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P12-BEIZHOU-T01-SHOT-ASSET-MAPPING",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "merged",
-      "pull_request": 53
-    },
-    {
-      "artifact_id": "A-P12-YONGER-T03-01-02",
-      "artifact_type": "seedance_25_r2v_shot_prompt_batch",
-      "phase_anchor": "N2D-P12",
-      "path": "07-storyboards/P12-YONGER-T03-01-02集-逐镜Seedance提示词.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P12-YONGER-T02-STORYBOARD-PREVISUALIZATION",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T02-01-24",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "merged",
-      "pull_request": 54
-    },
-    {
-      "artifact_id": "A-P12-BEIZHOU-T03-04-06",
-      "artifact_type": "seedance_25_r2v_shot_prompt_batch",
-      "phase_anchor": "N2D-P12",
-      "path": "07-storyboards/P12-BEIZHOU-T03-04-06场-逐镜Seedance提示词.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P12-BEIZHOU-T01-SHOT-ASSET-MAPPING",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P12-BEIZHOU-T02-STORYBOARD-PREVISUALIZATION",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-BEIZHOU-T02-01-40",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "merged",
-      "pull_request": 55
-    },
-    {
-      "artifact_id": "A-P12-YONGER-T03-03-04",
-      "artifact_type": "seedance_25_r2v_shot_prompt_batch",
-      "phase_anchor": "N2D-P12",
-      "path": "07-storyboards/P12-YONGER-T03-03-04集-逐镜Seedance提示词.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P12-YONGER-T03-01-02",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T02-01-24",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "merged",
-      "pull_request": 56
-    },
-    {
-      "artifact_id": "A-P12-BEIZHOU-T03-07-09",
-      "artifact_type": "seedance_25_r2v_shot_prompt_batch",
-      "phase_anchor": "N2D-P12",
-      "path": "07-storyboards/P12-BEIZHOU-T03-07-09场-逐镜Seedance提示词.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P12-BEIZHOU-T03-04-06",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P12-BEIZHOU-T01-SHOT-ASSET-MAPPING",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-BEIZHOU-T02-01-40",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "merged",
-      "pull_request": 57
-    },
-    {
-      "artifact_id": "A-P12-YONGER-T03-05-06",
-      "artifact_type": "seedance_25_r2v_shot_prompt_batch",
-      "phase_anchor": "N2D-P12",
-      "path": "07-storyboards/P12-YONGER-T03-05-06集-逐镜Seedance提示词.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P12-YONGER-T03-03-04",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T02-01-24",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "merged",
-      "pull_request": 58
-    },
-    {
-      "artifact_id": "A-P12-YONGER-T03-07-08",
-      "artifact_type": "seedance_25_r2v_shot_prompt_batch",
-      "phase_anchor": "N2D-P12",
-      "path": "07-storyboards/P12-YONGER-T03-07-08集-逐镜Seedance提示词.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P12-YONGER-T03-05-06",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T02-01-24",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "merged",
-      "pull_request": 59
-    },
-    {
-      "artifact_id": "A-P12-YONGER-T03-09-10",
-      "artifact_type": "seedance_25_r2v_shot_prompt_batch",
-      "phase_anchor": "N2D-P12",
-      "path": "07-storyboards/P12-YONGER-T03-09-10集-逐镜Seedance提示词.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P12-YONGER-T03-07-08",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T02-01-24",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "merged",
-      "pull_request": 60
-    },
-    {
-      "artifact_id": "A-P12-YONGER-T03-11-12",
-      "artifact_type": "seedance_25_r2v_shot_prompt_batch",
-      "phase_anchor": "N2D-P12",
-      "path": "07-storyboards/P12-YONGER-T03-11-12集-逐镜Seedance提示词.md",
-      "version": "0.1",
-      "status": "completed",
-      "source_refs": [],
-      "depends_on": [
-        {
-          "artifact_id": "A-P12-YONGER-T03-09-10",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
-          "version": "0.1"
-        },
-        {
-          "artifact_id": "A-P11-YONGER-T02-01-24",
-          "version": "0.1"
-        }
-      ],
-      "updated_at": "2026-12-05",
-      "review_status": "merged",
-      "pull_request": 61
+      ]
     }
   ],
-  "updated_at": "2026-12-05"
+  "updated_at": "2026-12-08"
 }

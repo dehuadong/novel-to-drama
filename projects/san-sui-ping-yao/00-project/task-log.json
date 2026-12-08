@@ -543,165 +543,6 @@
       "updated_at": "2026-12-04"
     },
     {
-      "task_anchor": "N2D-P10-T01",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P10-T01-ASSET-INVENTORY"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "已读取短剧v0.29与电影v0.7两份P9定稿，完成共享/专属人物、年龄与伪装变体、群体、场景、道具及特效资产总盘点；明确两部作品衔接与身份连续性。"
-    },
-    {
-      "task_anchor": "N2D-P10-T02",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P10-T02-VISUAL-STYLE-BASELINE"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "已建立共享真人写实基线及北宋人间、武后幽宫、天庭/白云洞、日常、宫廷、军政、战场、法术的色彩/光影/材质规则；区分短剧9:16与电影16:9呈现侧重。"
-    },
-    {
-      "task_anchor": "N2D-P10-T03",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P10-T03-CHARACTER-PROMPTS"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "已建立共用主角、年龄/时期/伪装/伤势变体、电影朝廷军事人物、短剧家庭与郑州/东京配角、群体角色提示词；明确媚儿与永儿肉身、真/假诸葛等身份边界。"
-    },
-    {
-      "task_anchor": "N2D-P10-T04",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P10-T04-SCENE-PROP-VFX-PROMPTS"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "已将高复用场景、关键道具、法术/幻术/异象及环境反馈转化为可复用提示词；明确道具状态连续、实体变化与幻象区别、场景空间基准不替代P11调度。"
-    },
-    {
-      "task_anchor": "N2D-P10-T05",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P10-T05-FULL-REVIEW"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "已人工对照两份P9定稿及T01-T04资产提示词，163个资产ID全覆盖；核对人物身份、跨剧连续性、道具交接、法术实体/幻象边界、画幅与制作边界。P10已由用户验收通过并合并。"
-    },
-    {
-      "task_anchor": "N2D-P11-T01",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-SHARED-T01-FULL-BEAT-REVIEW",
-        "artifact:A-P11-YONGER-T01-01-60",
-        "artifact:A-P11-BEIZHOU-T01-01-75"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "公共审查已覆盖短剧60集与电影75场；两条工作线均已建立稳定场次映射。"
-    },
-    {
-      "task_anchor": "N2D-P11-T02",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T02-01-24",
-        "artifact:A-P11-BEIZHOU-T02-01-40",
-        "artifact:A-P11-YONGER-T02-37-40",
-        "artifact:A-P11-BEIZHOU-T02-41-50",
-        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
-        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
-        "PR:#47",
-        "PR:#48"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "两部作品全量逐镜分镜均已完成：永儿60集/235场/1,048镜，贝州75场/634镜；全量连续性审查通过并经用户验收。"
-    },
-    {
-      "task_anchor": "N2D-P11-T03",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-SHARED-T03-BLOCKING-TEMPLATE",
-        "artifact:A-P11-YONGER-T03A-01-06",
-        "artifact:A-P11-YONGER-T03C-16-18",
-        "artifact:A-P11-YONGER-T03D-19-21",
-        "artifact:A-P11-BEIZHOU-T03A-01-10",
-        "artifact:A-P11-BEIZHOU-T03C-16-20-26-30",
-        "artifact:A-P11-BEIZHOU-T03D-31-35",
-        "artifact:A-P11-YONGER-T03-37-40",
-        "artifact:A-P11-BEIZHOU-T03-41-50",
-        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
-        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
-        "PR:#47",
-        "PR:#48"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "公共站位与连续性模板、两部作品关键场景空间调度及分镜专用补充资产均已完成；按高风险场景配置，不要求普通文戏逐场另建调度文件。"
-    },
-    {
-      "task_anchor": "N2D-P11-T04",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
-        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
-        "PR:#47",
-        "PR:#48"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "《狐女永儿》与《贝州风云》全量连续性审查报告分别随PR #47、#48合并，用户已验收；逐场预算、镜头编号及资产引用核查通过。"
-    },
-    {
-      "task_anchor": "N2D-P12-T01",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P12-YONGER-T01-SHOT-ASSET-MAPPING",
-        "artifact:A-P12-BEIZHOU-T01-SHOT-ASSET-MAPPING",
-        "PR:#50",
-        "PR:#51"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "两部作品逐镜资产引用映射均已完成并合并至main（PR #50、#51）；核对的32项补充资产均有既有定义或引用依据，无需重复创建。"
-    },
-    {
-      "task_anchor": "N2D-P12-T02",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P12-YONGER-T02-STORYBOARD-PREVISUALIZATION",
-        "artifact:A-P12-BEIZHOU-T02-STORYBOARD-PREVISUALIZATION",
-        "PR:#52",
-        "PR:#53"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "两部作品各完成7组高风险场景故事板预演文字提示词，分别为9:16与16:9；不生成实际图像，PR #52、#53已合并至main。"
-    },
-    {
-      "task_anchor": "N2D-P12-T03",
-      "status": "paused_by_user",
-      "evidence": [
-        "artifact:A-P12-YONGER-T03-01-02",
-        "artifact:A-P12-YONGER-T03-03-04",
-        "artifact:A-P12-BEIZHOU-T03-04-06",
-        "artifact:A-P12-BEIZHOU-T03-07-09",
-        "PR:#54",
-        "PR:#55",
-        "PR:#56",
-        "PR:#57",
-        "artifact:A-P12-YONGER-T03-05-06",
-        "artifact:A-P12-YONGER-T03-07-08",
-        "PR:#58",
-        "PR:#59",
-        "artifact:A-P12-YONGER-T03-09-10",
-        "PR:#60",
-        "artifact:A-P12-YONGER-T03-11-12",
-        "PR:#61"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "用户要求暂停。当前成果：永儿第01—12集共193镜提示词已独立PR合并（#54、#56、#58、#59、#60、#61）；贝州第04—09场57镜及T01/T02成果保留且暂停。PR #50—#61全部合并，当前开放PR为0。恢复后继续永儿第13—14集；该批尚未开始。"
-    },
-    {
-      "task_anchor": "N2D-P12-T04",
-      "status": "pending",
-      "evidence": [],
-      "updated_at": "2026-12-05"
-    },
-    {
       "task_anchor": "N2D-P13-T01",
       "status": "pending",
       "evidence": [],
@@ -750,267 +591,42 @@
       "updated_at": "2026-12-05"
     },
     {
-      "task_anchor": "N2D-P11-YONGER-T01-25-28",
+      "task_anchor": "N2D-P10-T01",
       "status": "completed",
+      "workline": "yonger",
+      "range": "01",
       "evidence": [
-        "artifact:A-P11-YONGER-T01-25-28"
+        "artifact:A-P10-YONGER-E01-INVENTORY"
       ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "第25—28集12个剧本场景节拍映射完成，作为本批逐镜分镜的直接结构依据。"
+      "updated_at": "2026-12-08"
     },
     {
-      "task_anchor": "N2D-P11-YONGER-T02",
+      "task_anchor": "N2D-P10-T02",
       "status": "completed",
+      "workline": "yonger",
+      "range": "01",
       "evidence": [
-        "artifact:A-P11-YONGER-T02-25-28"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "第25—28集共12场、80镜逐镜分镜完成；镜头时长与P9预算一致。"
+        "artifact:A-P10-YONGER-E01-STYLE"
+      ]
     },
     {
-      "task_anchor": "N2D-P11-YONGER-T03-25-28",
+      "task_anchor": "N2D-P10-T03",
       "status": "completed",
+      "workline": "yonger",
+      "range": "01",
       "evidence": [
-        "artifact:A-P11-YONGER-T03-25-28"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "为第25—28集补充6项人物/年龄提示词及3项道具/特效提示词；所有引用均已解析到P10资产或本批补充资产。"
+        "artifact:A-P10-YONGER-E01-CHARACTERS"
+      ]
     },
     {
-      "task_anchor": "N2D-P11-YONGER-T01-29-32",
+      "task_anchor": "N2D-P10-T04",
       "status": "completed",
+      "workline": "yonger",
+      "range": "01",
       "evidence": [
-        "artifact:A-P11-YONGER-T01-29-32"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "第29—32集18个子场景节拍映射完成，作为本批资产提示词与逐镜分镜的结构依据。"
-    },
-    {
-      "task_anchor": "N2D-P11-YONGER-T03-29-32",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T03-29-32"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "补充4项具名人物、1项易容状态、1项前朝宫人异象人物、2项群体角色、4项场景、4项道具和4项特效提示词；跨集板凳/白额虎与游仙枕状态已明确。"
-    },
-    {
-      "task_anchor": "N2D-P11-YONGER-T02-29-32",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T02-29-32"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "第29—32集18个子场景完成97镜逐镜分镜；29个具名对白逐条核对，18场镜头时长均与P9预算一致，镜头编号无重复，资产引用全部解析。"
-    },
-    {
-      "task_anchor": "N2D-P11-YONGER-REVIEW-29-32",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T01-29-32",
-        "artifact:A-P11-YONGER-T02-29-32",
-        "artifact:A-P11-YONGER-T03-29-32",
-        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
-        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
-        "PR:#47",
-        "PR:#48"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "本项目P11全量连续性审查已由用户验收，PR #47与#48合并；本批成果纳入P11整体验收。"
-    },
-    {
-      "task_anchor": "N2D-P11-YONGER-T01-33-36",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T01-33-36"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "第33—36集13个子场景节拍映射完成，P9四集预算合计430秒，作为本批资产提示词和逐镜分镜依据。"
-    },
-    {
-      "task_anchor": "N2D-P11-YONGER-T03-33-36",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T03-33-36"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "复用P10既有人物、旧宅、郑州公堂、井下异境与井箩工具；仅补充P-HANDCART、P-TRAVEL-WATER-VESSEL、P-OLD-IRON-LOCK及V-LOCK-RELEASE。"
-    },
-    {
-      "task_anchor": "N2D-P11-YONGER-T02-33-36",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T02-33-36"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "第33—36集13个子场景完成79镜逐镜分镜；27条具名对白逐条核对无遗漏，13场时长均与P9预算一致，镜头编号无重复，资产引用全部解析。"
-    },
-    {
-      "task_anchor": "N2D-P11-YONGER-REVIEW-33-36",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T01-33-36",
-        "artifact:A-P11-YONGER-T02-33-36",
-        "artifact:A-P11-YONGER-T03-33-36",
-        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
-        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
-        "PR:#47",
-        "PR:#48"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "本项目P11全量连续性审查已由用户验收，PR #47与#48合并；本批成果纳入P11整体验收。"
-    },
-    {
-      "task_anchor": "N2D-P11-SHARED-T01",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-SHARED-T01-FULL-BEAT-REVIEW"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "完成两部作品全量节拍映射审查。"
-    },
-    {
-      "task_anchor": "N2D-P11-SHARED-T03-TEMPLATE",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-SHARED-T03-BLOCKING-TEMPLATE"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "完成通用站位、动作和连续性设计模板。"
-    },
-    {
-      "task_anchor": "N2D-P11-SHARED-MIGRATION",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-BRANCH-SPLIT-MIGRATION"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "公共、永儿、贝州三条成果迁移PR均已合并，原单体分支保留为历史来源。"
-    },
-    {
-      "task_anchor": "N2D-P11-YONGER-T01-01-60",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T01-01-60"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "完成短剧60集节拍映射。"
-    },
-    {
-      "task_anchor": "N2D-P11-YONGER-T02-01-24",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T02-01-24"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "完成短剧第01—24集逐镜分镜，共370个唯一镜头编号。"
-    },
-    {
-      "task_anchor": "N2D-P11-BEIZHOU-T01-01-75",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-BEIZHOU-T01-01-75"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "完成电影75场节拍映射。"
-    },
-    {
-      "task_anchor": "N2D-P11-BEIZHOU-T02-01-40",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-BEIZHOU-T02-01-40"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "完成电影第01—40场逐镜分镜，共298个唯一镜头编号。"
-    },
-    {
-      "task_anchor": "N2D-P11-YONGER-REVIEW-25-36",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T01-25-28",
-        "artifact:A-P11-YONGER-T02-25-28",
-        "artifact:A-P11-YONGER-T01-29-32",
-        "artifact:A-P11-YONGER-T02-29-32",
-        "artifact:A-P11-YONGER-T01-33-36",
-        "artifact:A-P11-YONGER-T02-33-36",
-        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
-        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
-        "PR:#47",
-        "PR:#48"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "本项目P11全量连续性审查已由用户验收，PR #47与#48合并；本批成果纳入P11整体验收。"
-    },
-    {
-      "task_anchor": "N2D-P11-BEIZHOU-REVIEW-01-40",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-BEIZHOU-T01-01-75",
-        "artifact:A-P11-BEIZHOU-T02-01-40",
-        "artifact:A-P11-YONGER-T04-CONTINUITY-REVIEW",
-        "artifact:A-P11-BEIZHOU-T04-CONTINUITY-REVIEW",
-        "PR:#47",
-        "PR:#48"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "本项目P11全量连续性审查已由用户验收，PR #47与#48合并；本批成果纳入P11整体验收。"
-    },
-    {
-      "task_anchor": "N2D-P11-YONGER-T02-37-40",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T02-37-40"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "第37—40集逐镜分镜完成并经用户验收；PR #37已合并，时间回叙、揭封动作及场景连续性修订已落实。"
-    },
-    {
-      "task_anchor": "N2D-P11-YONGER-T03-37-40",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T03-37-40"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "第37—40集重点场景文字空间调度完成并经用户验收；随PR #37合并。"
-    },
-    {
-      "task_anchor": "N2D-P11-BEIZHOU-T02-41-50",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-BEIZHOU-T02-41-50"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "第41—50场逐镜分镜完成并经用户验收；PR #38已合并，陶必显密议位置及多目神回忆画面已修订。"
-    },
-    {
-      "task_anchor": "N2D-P11-BEIZHOU-T03-41-50",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-BEIZHOU-T03-41-50"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "第41—50场重点场景文字空间调度完成并经用户验收；随PR #38合并。"
-    },
-    {
-      "task_anchor": "N2D-P11-YONGER-REVIEW-37-40",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-YONGER-T02-37-40",
-        "artifact:A-P11-YONGER-T03-37-40"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "用户已验收；PR #37合并至main。"
-    },
-    {
-      "task_anchor": "N2D-P11-BEIZHOU-REVIEW-41-50",
-      "status": "completed",
-      "evidence": [
-        "artifact:A-P11-BEIZHOU-T02-41-50",
-        "artifact:A-P11-BEIZHOU-T03-41-50"
-      ],
-      "updated_at": "2026-12-05",
-      "latest_progress": "用户已验收；PR #38合并至main。"
+        "artifact:A-P10-YONGER-E01-ENVIRONMENT"
+      ]
     }
   ],
-  "updated_at": "2026-12-05"
+  "updated_at": "2026-12-08"
 }
