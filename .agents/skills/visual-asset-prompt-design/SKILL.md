@@ -13,41 +13,46 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 
 以下路径相对本技能目录。执行对应任务时读取指定文件并定位标记锚点；锚点用于技能导航，不进入提示词正文。不要仅凭模块名称推测模板内容。
 
+<!-- N2D-P10-T01 -->
+
 ### N2D-P10-T01 资产提取与匹配
 
-<!-- N2D-P10-T01 -->
 
 读取当前获准剧本、本批范围及已有资产。调用 `references/image-prompt-delivery.md` N2D-P10-M01 完成六类资产提取、匹配及变体判断；按需调用 `references/scene-prop-vfx-assets.md` N2D-P10-M06 核对实体、数量及状态连续性。
 
 输入：P0确认的第二部分配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取未启用第一部分状态。
 执行 N2D-P10-M01 的项目查询与逐场专业判断流程；查询候选不能代替实体判断，未索引源稿须人工读取。输出：本批增量资产清单、匹配及变体记录、必要关系和待核事项，保留实际剧本版本及范围。
+<!-- N2D-P10-T02 -->
+
 ### N2D-P10-T02 风格与模板选型
 
-<!-- N2D-P10-T02 -->
 
 调用 `references/visual-style-and-character-assets.md` N2D-P10-M09 建立或继承八维风格基准；调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 确定适用模板及固定版式、背景和纯净纪律。已确认选型不重复询问；未决参数不冒充冻结规则。
 
 输入：P0确认的第二部分配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取未启用第一部分状态。
 输出：已确认或待决定的风格与模板选型。
+<!-- N2D-P10-T03 -->
+
 ### N2D-P10-T03 人物资产提示词
 
-<!-- N2D-P10-T03 -->
 
 调用 `references/visual-style-and-character-assets.md` N2D-P10-M02、N2D-P10-M09 完成人物分类、辨识、身份母版与造型变体；调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 确定版式。母版引用与差异式正文按 `references/image-prompt-delivery.md` N2D-P10-M07 执行。人物身份母版默认使用 N2D-P10-TPL-CHAR-4 四格；只有需要表现发丝、五官局部、手部、衣料/配饰等细节时，才额外使用 N2D-P10-TPL-CHAR-8 八格细节板。八格不是身份母版的备选方案，也不得因方便而将所有人物默认制作八格。群像按需调用 N2D-P10-TPL-GROUP-3 与 `references/scene-prop-vfx-assets.md` N2D-P10-M06；最后调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付独立完整提示词。
 
 输入：P0确认的第二部分配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取未启用第一部分状态。
 输出：人物及适用群像独立提示词。
+<!-- N2D-P10-T04 -->
+
 ### N2D-P10-T04 场景道具及静态特效提示词
 
-<!-- N2D-P10-T04 -->
 
 调用 `references/scene-prop-vfx-assets.md` N2D-P10-M04、N2D-P10-M05、N2D-P10-M06 完成场景、道具、静态特效及连续性设计；母版引用与差异式正文按 `references/image-prompt-delivery.md` N2D-P10-M07 执行；复杂空间按需调用 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08。调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及适用 N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4、N2D-P10-TPL-WHITE-EMPTY；静态特效遵守 `references/asset-image-layout-and-purity.md` N2D-P10-M03 中的静态特效纪律。调用 `references/visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，再调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付。
 
 输入：P0确认的第二部分配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取未启用第一部分状态。
 输出：场景、道具及适用静态特效独立提示词。
+<!-- N2D-P10-T05 -->
+
 ### N2D-P10-T05 提示词验收
 
-<!-- N2D-P10-T05 -->
 
 调用 `references/image-prompt-delivery.md` N2D-P10-M07 对实际成品逐条复制测试，重点检查图像输入侧与投喂正文分离、计划引用状态、差异是否充分且没有重复母版事实；读取 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及本条选定模板，按问题回查 `references/visual-style-and-character-assets.md` N2D-P10-M02、N2D-P10-M09、`references/scene-prop-vfx-assets.md` N2D-P10-M04、N2D-P10-M05、N2D-P10-M06、`references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08 或 `references/image-prompt-delivery.md` N2D-P10-M01。修正实际提示词并复测，用户验收后进入P11。
 
