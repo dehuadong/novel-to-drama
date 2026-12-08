@@ -217,10 +217,12 @@
 | AUD-D4-007 | D4 | workflow-anchors.md正式列出P6-T01—T04，并规定任务锚点必须标记实际执行小节；但总控SKILL.md仅在N2D-ENTRY-P6之后以普通项目符号列出四个任务，没有对应任务锚点注释或独立可定位小节 | confirmed | S2 |
 | AUD-D4-009 | D4 | 当前P1正式任务范围为T01—T06，但旧项目核验器`n2d_validation.py`仍把若干P1编辑定本检查定位到不存在的N2D-P1-T07；测试fixture也保留该旧任务编号引用 | confirmed | S2 |
 | AUD-D4-010 | D4/D3 | P10—P14任务定义采用线性前置依赖链；`task()`会返回当前任务所有前置任务的dependency_order，但不读取项目任务/产物状态判断哪些已完成，也不区分“验证既有前置成果”与“重新执行前置任务”。这与横向路由中局部修订只执行必要任务的要求存在执行契约空白 | confirmed | S1 |
+| AUD-D4-011 | D4/D7 | 旧布局核验器的`TASKS`常量仍把P9限定为T01—T03、P11/P12/P14限定为T01—T04，而当前正式任务链分别为P9 T01—T08、P11/P12/P14 T01—T05；旧布局delivery核验可能漏检新任务或错误要求旧任务范围 | confirmed | S2 |
 | AUD-D1-001 | D1 | 尚未对全部技能description与真实能力、总控路由进行系统性逐项比对 | needs_research | S1 |
 | AUD-D3-001 | D3 | 尚未建立P0—P14全阶段自然语言任务对象路由矩阵 | needs_research | S1 |
 | AUD-D5-002 | D5 | 尚未完成P11—P14专业规则、模板、任务定义及机械层之间的全量语义冲突对照 | needs_research | S1 |
 | AUD-D5-003 | D5/D6 | 当前P1技能与phase-validation-spec明确不要求独立来源登记、版本说明、校勘凡例/总表/逐回校读状态等附属档案；旧布局`n2d_validation.py`的edited_text_bundle交付核验仍强制`base_source_refs`及六份校勘/定稿附属文档，可能使手动运行旧核验器重新引入已取消的P1负担 | confirmed | S1 |
+| AUD-D2-001 | D2 | 旧布局核验器的`UPSTREAM`图仍将P10依赖P9 accepted；当前阶段协议与新配置验证明确允许P10—P14作为production部分独立启用，不要求P9 accepted。旧接口与当前阶段架构契约不一致 | confirmed | S2 |
 | AUD-D7-002 | D7 | 尚未完成全部测试fixture与已确认用户规则的反向核查 | needs_research | S1 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | confirmed | S1 |
 | AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved` 只检查P10主技能中的四格/八格正确措辞；`test_p10_resources.py::test_board_selection` 与 `test_n2d_resources.py::test_p10_actual_resource_selection` 却把四格/八格互斥固化为通过条件，测试套件内部出现正向规则与机械行为相反 | confirmed | S1 |
@@ -231,6 +233,7 @@
 | AUD-D7-009 | D7 | `test_cross_stage_skill_routing.py` 只验证fixture列出的技能入口、任务标记及模块锚点存在，不验证这些模块能否通过task-definitions/resource-registry实际装配；因此fixture列出P10-M10仍可通过，尽管机械层无法按资源ID加载M10 | confirmed | S1 |
 | AUD-D7-010 | D7 | `validate_skills()` 的任务唯一性检查通过匹配`### N2D-Px-Tnn`标题文本完成，而不是扫描正式HTML任务锚点；`test_n2d_resources.py`只验证“已存在的锚点”位置正确，不对照workflow-anchors声明的任务范围检查缺失锚点，导致P6任务缺失未被发现 | confirmed | S2 |
 | AUD-D7-011 | D7 | P1旧布局核验器测试仍把`base_source_refs`及六份校勘/定稿附属文件作为交付条件；测试没有对照当前P1技能和phase-validation-spec验证这些要求是否仍有效 | confirmed | S1 |
+| AUD-D7-012 | D7 | 旧布局任务状态测试依赖过时的`TASKS`范围，且没有与workflow-anchors/各专项SKILL的当前任务锚点范围做一致性回归；因此P9-T04—T08、P11/P12/P14-T05等新增任务未进入旧布局核验契约 | confirmed | S2 |
 | AUD-D4-008 | D4/D5 | RT-13“完整重做P11”路由fixture无条件列出M05动作设计和M06术法/VFX模块，但task-definitions将二者设为按action_complexity/spell_vfx条件加载；需确认完整重做是否应按剧本实际内容条件装配，而非无条件读取全部可选模块 | needs_research | S2 |
 
 ### 7.1 已取得的关键证据位置
@@ -281,6 +284,10 @@
 
 - 结构化任务依赖链对局部修订尤其重要：例如请求仅修改P10场景母版时，横向路由fixture指定P10-T04；但T04的任务依赖链包含P10-T03、T02、T01及P0-T05。当前`task()`只返回这些前置任务ID，不检查项目中已有的完成状态，也不说明应跳过已验收任务还是重做。P11—P14也存在同样的线性前置链。
 - 这不证明每次局部修订都会实际重跑前置任务；但工具输出没有提供“前置任务已满足/待补做/已失效”的判定，必须进一步研究依赖语义和项目状态查询如何衔接。否则模型可能把依赖顺序误读为必须重做，或反过来忽略未满足的前置条件。
+
+
+- 旧布局验证器的`UPSTREAM`仍将P10置于P9之后，且P11—P14按单一线性链依赖上一阶段。当前`phase-validation-spec.md`和新配置验证允许production部分独立启用，P10不要求P9 accepted。两者是不同接口世代的契约；必须明确旧布局兼容接口是否继续支持旧阶段链，还是应与当前独立启用规则同步。
+- 旧布局验证器的`TASKS`常量也未跟随当前阶段任务扩展：P9只登记T01—T03，P11/P12/P14只登记到T04。当前新配置任务资源装配并不使用该常量，但旧布局delivery核验会据此检查任务状态，故其结果不能直接代表当前正式任务覆盖。
 
 ### 7.3 P1—P9与风格库的初步核对
 
