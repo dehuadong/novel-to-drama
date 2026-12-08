@@ -75,6 +75,18 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn("不设硬下限", adapter)
         self.assertIn("不设硬下限", adapter)
 
+    def test_p12_segment_state_continuity_has_one_rule_owner(self):
+        root = ".agents/skills/shot-prompt-design/references/"
+        planning = self.read(root + "generation-segment-planning.md")
+        template = self.read(root + "video-prompt-template.md")
+        continuity = self.read(root + "segment-continuity-and-editing.md")
+        self.assertIn("状态连续性规则", planning)
+        self.assertIn("按 N2D-P12-M06 执行", planning)
+        self.assertIn("按 N2D-P12-M06 执行", template)
+        self.assertIn("段首正向复述真实初态", continuity)
+        self.assertNotIn("段首只写00:00真实存在的世界状态", planning)
+        self.assertNotIn("段首只写00:00净初态", continuity)
+
     def test_p12_quality_gate_preserves_research_severity(self):
         qc = self.read(".agents/skills/shot-prompt-design/references/prompt-quality-review.md")
         for term in ("缺少任务必需的对应资产引用", "虚构实际槽位", "图像核验"):
