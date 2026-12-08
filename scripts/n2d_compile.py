@@ -46,9 +46,21 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         if mode == "derivative":
             result = compile_template(payload["template_id"])
             values = payload["values"]
-            if set(values) != {"changes", "composition"} or any(not isinstance(v, str) or not v.strip() or "〔" in v or "〕" in v for v in values.values()):
-                raise ConfigError("INVALID_DERIVATIVE_VALUES", "changes and composition required")
-            result["slots"] = [{"name": key, "required": True} for key in ("changes", "composition")]
+            specific = {
+                "CHAR-4": (),
+                "CHAR-8": ("detail_layout", "detail_targets"),
+                "SCENE-MASTER": ("camera_position", "view_direction"),
+                "SCENE-5": ("high_view", "front_view", "rear_view", "left_view", "right_view", "physical_light"),
+                "PROP-1": ("camera_position", "marking"),
+                "PROP-4": ("detail_target", "marking"),
+                "GROUP-3": ("group_size",),
+                "WHITE-EMPTY": ("cutaway",),
+                "WHITE-BLOCK": ("people_count", "blocking", "prop_positions", "cutaway"),
+            }
+            required = ("changes", "composition") + specific[payload["template_id"]]
+            if set(values) != set(required) or any(not isinstance(v, str) or not v.strip() or "〔" in v or "〕" in v for v in values.values()):
+                raise ConfigError("INVALID_DERIVATIVE_VALUES", "required slots: " + ", ".join(required))
+            result["slots"] = [{"name": key, "required": True} for key in required]
             from n2d_templates import derivative_constraints
             fixed = derivative_constraints(payload["template_id"], payload.get("back_view_slot"))
             import hashlib
@@ -58,7 +70,7 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
                         "constraints": derivative_constraints(payload["template_id"]), "slots": result["slots"],
                         "optional_controls": {"back_view_slot": ["右上", "左下"]} if payload["template_id"] == "PROP-4" else {}}
             result["sha256"] = hashlib.sha256(json.dumps(contract, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
-            result["prompt"] = "\n".join((fixed, values["changes"].strip(), values["composition"].strip()))
+            result["prompt"] = "\n".join((fixed, *(values[key].strip() for key in required)))
             result["semantic_status"] = "NEEDS_REVIEW"
         else:
             result = compile_template(payload["template_id"], payload["values"])
