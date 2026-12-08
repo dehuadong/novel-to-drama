@@ -172,6 +172,29 @@ class TemplateTests(unittest.TestCase):
             self.assertNotRegex(prompt, r"已提供|已上传|N2D-|〔|〕")
             self.assertNotRegex(prompt, r"计划参考|图像输入侧|无可引用母版")
 
+    def test_white_model_rejects_final_style_candidates(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_templates import compile_template
+        from n2d_core import ConfigError
+        code, extracted = self.style_extract_09()
+        self.assertEqual(code, 0, extracted)
+        for template in ("WHITE-EMPTY", "WHITE-BLOCK"):
+            values = {s["name"]: "保留实际空间几何" for s in compile_template(template)["slots"] if s["required"]}
+            payload = {"schema_version": 1, "template_id": template, "values": values,
+                       "style_ref": {"id": "09", "version": "1"}}
+            self.assertIn("正交轴测", compile_prompt("image", payload)["prompt"])
+            for slot in ("imaging", "materials", "tone", "color", "vfx"):
+                payload["style_translation"] = [{"candidate_slot": slot,
+                    "candidate": extracted["result"]["parameters"][slot]["baseline_candidate"],
+                    "translated_text": "保留实际空间几何", "reason": "测试隔离"}]
+                with self.assertRaisesRegex(ConfigError, "white model"):
+                    compile_prompt("image", payload)
+            payload["style_translation"] = [{"candidate_slot": "negative_constraints",
+                "candidate": extracted["result"]["parameters"]["negative_constraints"]["baseline_candidate"],
+                "translated_text": "保留实际空间几何", "reason": "仅验证允许的证据类型，语义另审"}]
+            self.assertEqual(compile_prompt("image", payload)["style_translation"]["status"], "EVIDENCE_MATCHED")
+
     def test_white_model_base_geometry(self):
         for template in ("WHITE-EMPTY", "WHITE-BLOCK"):
             with self.subTest(template=template):
