@@ -47,6 +47,10 @@ def _compile_prompt(kind, payload):
         from n2d_validation import check_prompt_references
         references = payload.get("references", [])
         checks = check_prompt_references(result["prompt"], references)
+        # Image references are external wiring, never model-facing tokens.
+        import re
+        if re.search(r"\[REF:", result["prompt"]):
+            raise ConfigError("IMAGE_REFERENCE_INVALID", "reference tokens belong outside image prompt")
         failed = [c["id"] for c in checks if c["status"] == "FAIL"]
         if failed:
             raise ConfigError("IMAGE_REFERENCE_INVALID", ", ".join(failed))
