@@ -135,7 +135,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         from n2d_templates import compile_template
         slots = compile_template("CHAR-4")["slots"]
         values = {slot["name"]: "已确认描述" for slot in slots if slot["required"]}
-        values[next(iter(values))] = "参考[REF:CHAR-001]"
+        values[next(iter(values))] = "保持所附人物的身份特征"
         data = {"schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
                 "template_id": "CHAR-4", "values": values,
                 "references": [{"asset": "CHAR-001", "role": "identity", "status": "planned",
@@ -152,6 +152,9 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(result["input_versions"]["resolved"][0]["record_id"], "CHAR-001")
         self.assertNotEqual(invoke("--output", str(self.root / "assets.md")).returncode, 0)
         self.assertEqual((self.root / "assets.md").read_bytes(), original)
+        values[next(iter(values))] = "参考[REF:CHAR-001]"
+        self.assertNotEqual(invoke().returncode, 0)
+        values[next(iter(values))] = "保持所附人物的身份特征"
         data["references"][0]["ref"]["revision"] = "old"
         self.assertNotEqual(invoke().returncode, 0)
         data["references"][0]["ref"] = ref("other-line-assets", "other-r1", "CHAR-001", "line-b")
