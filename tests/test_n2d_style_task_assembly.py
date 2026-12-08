@@ -1,0 +1,42 @@
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from n2d_resources import task, resource
+
+
+class StyleTaskAssemblyTests(unittest.TestCase):
+    def test_complete_shared_resource(self):
+        content = resource("style-translation")["content"]
+        for marker in ("P10 按专业资产对象转译", "跨阶段编译与验收接口",
+                       "候选参数取舍与参考职责边界", "style_group_reason"):
+            self.assertIn(marker, content)
+
+    def test_independent_task_entry_without_style_reselection(self):
+        contexts = {
+            "N2D-P10-T02": {},
+            "N2D-P10-T03": {"character_board": "char-4", "group_board": False},
+            "N2D-P10-T04": {"scene_master": True, "scene_five": False,
+                            "prop_single": False, "prop_four": False, "empty_white": False},
+            "N2D-P10-T05": {},
+        }
+        for phase, numbers in ((11, (3, 4, 5)), (12, (2, 3, 4, 5)), (14, (2, 4, 5))):
+            for number in numbers:
+                contexts[f"N2D-P{phase}-T{number:02d}"] = {}
+        for key, context in contexts.items():
+            with self.subTest(task=key):
+                result = task(key, context=context)
+                resources = {item["id"]: item["content"] for item in result["resources"]}
+                self.assertIn("N2D-STYLE-TRANSLATE", resources[key.lower()])
+                self.assertEqual(resources["style-translation"], resource("style-translation")["content"])
+
+    def test_unrelated_coverage_does_not_force_style(self):
+        for key in ("N2D-P10-T01", "N2D-P14-T01"):
+            with self.subTest(task=key):
+                self.assertNotIn("style-translation", {r["id"] for r in task(key)["resources"]})
+
+
+if __name__ == "__main__":
+    unittest.main()
