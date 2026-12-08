@@ -5,7 +5,7 @@ from n2d_video import compile_video
 
 def compile_prompt(kind, payload, *, resolved_records=None):
     result = _compile_prompt(kind, payload, resolved_records=resolved_records)
-    if kind == "image":
+    if kind == "image" and "template_id" in result:
         result["resource_versions"] = [{"kind": "template", "id": result["template_id"], "sha256": result["sha256"]}]
     if isinstance(payload, dict) and "style_ref" in payload:
         import hashlib
@@ -71,6 +71,20 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         from n2d_templates import compile_template
         if not isinstance(payload, dict) or payload.get("schema_version") != 1:
             raise ConfigError("INVALID_SCHEMA", "schema_version must be 1")
+        if payload.get("asset_type") == "static_vfx" and "template_id" not in payload:
+            from n2d_validation import check_prompt_references
+            import re
+            prompt = payload.get("prompt")
+            references = payload.get("references", [])
+            if not isinstance(prompt, str) or not prompt.strip() or re.search(r"\[REF:|〔|〕|N2D-", prompt):
+                raise ConfigError("INVALID_STATIC_VFX_PROMPT", "independent visual prompt required")
+            checks = check_prompt_references(prompt, references)
+            if any(c["status"] == "FAIL" for c in checks):
+                raise ConfigError("IMAGE_REFERENCE_INVALID", "static VFX references")
+            return {"asset_type": "static_vfx", "prompt": prompt.strip(), "references": references,
+                    "reference_checks": checks, "semantic_status": "NEEDS_REVIEW",
+                    "media_readiness": "NOT_APPLICABLE", "acceptance_status": "NOT_ACCEPTED",
+                    "resource_versions": []}
         if not isinstance(payload.get("template_id"), str) or not isinstance(payload.get("values"), dict):
             raise ConfigError("INVALID_TEMPLATE_VALUES", "template_id and values required")
         mode = payload.get("creation_mode", "base")
