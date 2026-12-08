@@ -53,9 +53,11 @@
 | AUD-D7-019 | D7 | `test_skill_routing_consistency.py`验证总控路由表与实际专项技能入口/模块锚点，但不对照`workflow-anchors.md`中的阶段—技能—入口—任务范围映射；`test_n2d_resources.py`仅检查部分P12—P14任务范围，未对全部P0—P14映射建立跨文件一致性断言，阶段路由表与状态协议可能漂移而测试仍通过 | confirmed | S2 |
 | AUD-D4-015 | D4 | P14-T04在P14专项技能中明确要求视频提示词按N2D-P12-M05唯一七段式模板及N2D-P12-ADAPTER-SEEDANCE25适配契约审查，但task-definitions实际只装配P14-T04、P14-M04、P12-M08，漏载P12-M05及Seedance adapter；P14-M04的部分模式审查规则不能替代七段式正文模板和完整适配契约 | confirmed | S1 |
 | AUD-D7-020 | D7 | `test_n2d_resources.py::test_p14_quality_review_reuses_p12_single_source`只断言P14-M04与P12-M08已装配，没有断言P14-T04同时装配专项技能明确要求的P12-M05和Seedance adapter，导致P14视频终审资源漏载未被测试发现 | confirmed | S1 |
+| AUD-D5-004 | D2/D5/D6 | `workflow-anchors.md`第175行仍称`--project`用于旧接口兼容或显式初始化根；`phase-validation-spec.md`第46行则明确新项目必须使用`--config FILE`，旧布局命令不提供兼容回退。两份当前规范对旧参数是否仍受支持表述冲突；新版CLI的`project`、`video-check`子命令还保留`--project`别名。需按用户确认的新版唯一执行原则统一规范并明确参数退役边界 | confirmed | S1 |
+| AUD-D7-022 | D7 | `test_n2d_resources.py::test_p0_exact_task_section`只断言P0-T01—T05的`dependency_order`长度分别为0—4，没有断言具体前置任务ID顺序；若P0任务依赖对象错误但数量不变，该测试仍可能通过。`test_registered_p0`也只检查资源正文包含任务ID，未验证每个P0任务的实际资源ID集合与任务定义一致 | confirmed | S2 |
 | AUD-D4-017 | D4/D6 | 仓库根README仍将`validate_project.py`与`validate_artifacts.py`描述为可按需手动运行的项目辅助工具，并将其命令说明链接到`scripts/README.md`；这与用户确认的“旧体系退出当前受支持工作流、不提供兼容”的决定冲突。需修正当前用户入口文档，保留历史代码不等于继续推荐使用 | confirmed | S2 |
 | AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | confirmed | S2 |
-| AUD-D4-016 | D4/D7 | 旧项目核验器虽已从新版项目工作流退役，但`n2d.py`仍注册`legacy`子命令，旧项目验证脚本仍可调用，`test_n2d_cli.py`还断言这些入口必须存在；`test_n2d_configured_validation.py`也保留对真实作品旧`00-project`清单的legacy读取测试。当前CI使用`unittest discover -s tests`，会继续执行这些旧体系测试。需将旧CLI及旧核验测试从当前受支持入口/CI测试集合中退出，旧源码可作为历史留档；不得修复旧规则以追赶新版 | confirmed | S1 |
+| AUD-D4-016 | D4/D7 | 旧项目核验器虽已从新版项目工作流退役，但`n2d.py`仍注册`legacy`子命令，旧项目验证脚本仍可调用，部分当前子命令还保留`--project`作为`--config`别名；`test_n2d_cli.py`断言旧入口必须存在，`test_n2d_configured_validation.py`保留对真实作品旧`00-project`清单的legacy读取测试。当前CI使用`unittest discover -s tests`，会继续执行这些旧体系测试。需将旧CLI/旧参数兼容入口及旧核验测试从当前受支持入口/CI测试集合中退出，旧源码可作为历史留档；不得修复旧规则以追赶新版 | confirmed | S1 |
 | AUD-D4-008 | D4/D5 | 经重新读取当前`tests/fixtures/cross_stage_skill_routing_cases.json`，RT-13完整重做P11只列M01—M04、M07—M09，并未把M05/M06列为必需模块；task-definitions将M05/M06按动作复杂度/术法VFX条件加载，fixture与任务条件一致。原登记依据与当前文件不符，撤销该问题 | not_an_issue | S2 |
 
 
@@ -225,3 +227,14 @@
 - `README.md`第38行仍将`validate_project.py`和`validate_artifacts.py`称为可按需手动运行的项目辅助工具，与新项目唯一新版体系决策冲突。
 - `test_ci_scope_policy.py`对真实项目目录的检测只匹配两种固定字符串写法，漏掉了上面通过`Path(__file__).resolve().parents[1]`构造的真实项目路径；因此该测试目前提供了不完整的隔离保证。
 - 本批只做静态审查和问题登记，没有修改旧CLI、旧核验器、旧测试或README执行入口，也没有运行测试/CI。
+
+
+## 第九批：P0初始化、阶段路由与任务契约测试复核
+
+- 核对P0五项结构化任务定义与`test_n2d_resources.py`。确认P0任务定义当前为T01→T02→T03→T04→T05的线性前置链；测试`test_p0_exact_task_section`只验证依赖数量，没有验证每项任务实际依赖的前置任务ID，新增`AUD-D7-022`。
+- `test_registered_p0`只检查返回的第一个资源正文含有任务ID，不核对实际资源ID、完整必需资源集合及依赖资源是否正确装配；与同一测试文件的其他阶段相比，P0实际装配断言粒度偏弱，纳入AUD-D7-022。
+- 核对`workflow-anchors.md`与`phase-validation-spec.md`的P0新项目入口规则，发现前者仍称`--project`可用于旧接口兼容，后者明确新项目只使用`--config FILE`且不提供旧布局兼容回退；新版CLI的若干子命令也保留`--project`参数别名。新增`AUD-D5-004`，并将旧CLI/旧参数入口退役纳入`AUD-D4-016`。
+- 复核14项横向路由fixture：它们覆盖P10—P14的若干专业对象、局部修订、完整重做、来源恢复和跨阶段诊断，但没有P0—P9任务对象案例；该缺口已由`AUD-D7-001`、`AUD-D7-016`、`AUD-D3-001`登记，本批不重复建ID。
+- fixture的`description`明确声明其验证确定性路由契约和锚点，不单独证明模型行为；测试也仅静态验证预设技能/任务/模块。故本批不把“未执行真实模型路由”重复登记为新问题，继续沿用`AUD-D3-001`与`AUD-D7-006`追踪自动化场景扩展及模型盲测。
+- P0初始化测试覆盖dry-run、screenplay-only、production-only、双部分、增量扩展、禁止覆盖、回滚、并发锁及缺失旧状态；本批静态抽查未发现测试将旧`00-project`结构强制作为新版初始化输出。
+- 本批未修改技能/脚本/测试，没有运行测试或CI；结论来自源文件、任务定义和测试断言的静态对照。

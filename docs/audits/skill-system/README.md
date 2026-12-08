@@ -23,6 +23,8 @@
 | 第五批 | D1/D3/D5/D7收口矩阵 | [P0—P14路由与规则追踪矩阵](P0-P14-routing-and-rule-matrix.md) |
 | 第六批 | P11—P14资源装配深度复核 | [P11—P14资源装配审查](P11-P14-resource-deep-review.md) |
 | 第七批 | D7测试/Fixture反向审查 | [测试与Fixture反向审查](D7-test-fixture-reverse-review.md) |
+| 第八批 | 旧体系退役与CI测试隔离 | [第八批复核报告](D8-legacy-retirement-and-ci-test-isolation-review.md) |
+| 第九批 | P0初始化、任务依赖与横向路由测试 | [第九批复核报告](D9-p0-initialization-and-routing-test-review.md) |
 
 ## 维护规则
 
@@ -30,4 +32,3 @@
 2. 每批独立记录；问题统一登记在问题总登记表。
 3. 记录审查证据和实际覆盖，不以静态核对冒充全量七维验收。
 4. 任何整改实施必须先完成全量审查、形成完整整改设计并经用户审阅。
-- [第八批：旧体系退役与CI测试隔离复核](D8-legacy-retirement-and-ci-test-isolation-review.md)：核实旧CLI、旧测试仍进入CI、真实项目目录读取及根README旧工具推荐。
