@@ -124,11 +124,73 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             self.assertIn(phrase, self.controller)
 
     def test_local_revision_does_not_escalate_to_full_phase_rerun(self):
-        for case in self.cases:
-            if case["intent"] == "local_revision":
-                all_tasks = [task for route in case["routes"] for task in route["tasks"]]
-                self.assertTrue(all_tasks, case["id"])
-                self.assertFalse(any("完整阶段" in item or "完整重做" in item for item in case["forbidden_actions"]), case["id"])
+        expected = {
+            "RT-02": (10, [3]), "RT-03": (10, [4]), "RT-04": (10, [4]),
+            "RT-05": (11, [2, 3, 4, 5]), "RT-06": (12, [1, 3]),
+            "RT-07": (12, [2]), "RT-08": (13, [1, 2]),
+            "RT-09": (13, [3, 4]), "RT-14": (10, [3, 5]),
+            "RT-16": (1, [3, 4, 5, 6]), "RT-17": (2, [2]),
+            "RT-18": (3, [2, 3, 4]), "RT-19": (4, [2, 3, 5]),
+            "RT-20": (5, [2, 7]), "RT-21": (6, [3, 4]),
+            "RT-22": (7, [3, 4]), "RT-23": (8, [2, 3]),
+            "RT-24": (9, [4]),
+        }
+        local_ids = {c["id"] for c in self.cases if c["intent"] == "local_revision"}
+        self.assertTrue(local_ids.issubset(expected))
+        for case_id, (phase, numbers) in expected.items():
+            with self.subTest(case=case_id):
+                route = self.by_id[case_id]["routes"][0]
+                self.assertEqual(route["tasks"], [f"N2D-P{phase}-T{n:02d}" for n in numbers])
+
+    def test_p0_p9_local_index_resolves_real_task_and_editorial_resources(self):
+        import re
+        section = self.controller.split("### P0—P9局部任务定位", 1)[1].split("### P10—P14任务与模块定位", 1)[0]
+        task_ids = set(re.findall(r"`(N2D-P[0-9]-T\d{2})`", section))
+        self.assertTrue(task_ids)
+        skills = [(ROOT / path).read_text(encoding="utf-8") for path in SKILLS.values()]
+        for anchor in task_ids:
+            self.assertEqual(sum(t.count(f"<!-- {anchor} -->") for t in skills), 1, anchor)
+        root = ROOT / ".agents/skills/ai-screenplay-development/references"
+        editorial = {
+            "N2D-EXEC-P9-T04": "p9-editorial-pipeline.md",
+            "N2D-ENTRY-P9-T04": "screenplay-writing.md",
+            **{f"N2D-P9-T04-M{i:02d}": "screenplay-writing.md" for i in range(1, 4)},
+        }
+        for anchor, filename in editorial.items():
+            self.assertIn(f"`{anchor}`", section)
+            content = (root / filename).read_text(encoding="utf-8")
+            self.assertRegex(content, rf"<!-- {anchor}(?: -->| \|)")
+
+    def test_all_p9_professional_tasks_have_explicit_execution_routes(self):
+        skill = (ROOT / SKILLS["ai-screenplay-development"]).read_text(encoding="utf-8")
+        pipeline = (ROOT / ".agents/skills/ai-screenplay-development/references/p9-editorial-pipeline.md").read_text(encoding="utf-8")
+        expected = {
+            1: ("剧本初稿创作", "初稿创作"),
+            2: ("剧本独立诊断", "独立编辑诊断"),
+            3: ("剧本结构与内容修订", "结构与内容修订"),
+            4: ("对白及场景艺术润色", "场景与对白润色"),
+            5: ("连续性与制作适配审读", "连续性与制作适配审读"),
+            6: ("多视角独立审稿", "多视角独立审稿"),
+            7: ("按审稿意见定向修订及复审", "修订复审与关闭"),
+            8: ("剧本定稿验收", "P9 定稿验收"),
+        }
+        for n, (intent, method) in expected.items():
+            task = f"N2D-P9-T{n:02d}"
+            execution = f"N2D-EXEC-P9-T{n:02d}"
+            with self.subTest(task=task):
+                row = next(line for line in self.controller.splitlines() if line.startswith("| " + intent))
+                self.assertIn(task, row)
+                self.assertIn(execution, row)
+                section = skill.split(f"<!-- {task} -->", 1)[1].split("<!-- N2D-P9-T", 1)[0]
+                self.assertIn(execution, section)
+                marker = f"<!-- {execution} | skill: ai-screenplay-development | task: {task} -->"
+                self.assertEqual(pipeline.count(marker), 1)
+                body = pipeline.split(marker, 1)[1].split("<!-- N2D-P9-T", 1)[0]
+                self.assertIn(method, body)
+                self.assertGreater(len(body.strip()), 100)
+        self.assertIn("诊断请求只交付诊断", skill)
+        self.assertIn("局部审查不得冒充全剧验收", skill)
+        self.assertIn("不自动重跑初稿", skill)
 
     def test_routes_follow_declared_stage_skill_mapping(self):
         workflow = (ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
@@ -245,7 +307,12 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
 
     def test_skill_descriptions_expose_revision_capabilities(self):
         required = {
-            "visual-asset-prompt-design": ("人物造型", "场景", "修订"),
+            "ancient-text-to-drama": ("配置局部调整", "具体任务"),
+            "original-work-research": ("正文缺段", "人物关系", "世界观"),
+            "story-mining": ("边界/关联调整", "事件链", "局部修订"),
+            "drama-adaptation-development": ("人物影视化", "奇幻视听", "局部修订"),
+            "ai-screenplay-development": ("人物弧线", "对白艺术润色", "内容修订", "独立诊断", "连续性审读", "多视角独立审稿", "定向修订与复审"),
+            "visual-asset-prompt-design": ("人物造型", "场景", "修订", "空间白模", "风格转译"),
             "storyboard-development": ("镜头表现", "站位", "修订"),
             "shot-prompt-design": ("生成段", "时间轴", "诊改"),
             "audio-editing-design": ("配音", "音效", "剪辑"),
