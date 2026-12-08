@@ -32,7 +32,7 @@
 | AUD-D5-002 | D5 | P11—P14全部正式模块（P11-M01—M09、P12-M01—M08、P13-M01—M04、P14-M01—M05）、对应模板、任务定义、资源注册和相关测试已完成静态交叉核对；未发现新的专业规则正文互相冲突。发现的调用漏载和测试覆盖缺口分别由AUD-D4-003、AUD-D4-015、AUD-D7-005、AUD-D7-017、AUD-D7-020追踪，不属于专业规则语义冲突 | not_an_issue | S1 |
 | AUD-D5-003 | D5/D6 | 旧布局`n2d_validation.py`仍保留来源登记及附属文档要求；该旧核验器已退役，不用于当前P1或任何新版项目验收，无需修复其历史规则，也不得将其要求带入新版技能 | not_an_issue | S1 |
 | AUD-D2-001 | D2 | 旧布局核验器的`UPSTREAM`图仍将P10依赖P9 accepted；该旧门禁属于已退役体系，不再用于新项目、既有项目续作或当前验收。无需修复或与新版规则兼容 | not_an_issue | S2 |
-| AUD-D7-002 | D7 | tests目录文件清单与3份fixture的文件级盘点已完成；本项仅表示“文件盘点”缺口收口，不代表全部测试函数/断言已完成语义审查。逐项断言审查继续由后续D7批次推进；旧体系测试按AUD-D4-016退役，不纳入新版契约 | needs_research | S1 |
+| AUD-D7-002 | D7 | tests目录31个Python测试文件与3份fixture的文件级盘点已完成；本项仅表示“文件盘点”缺口收口，不代表全部测试函数/断言已完成语义审查。逐项断言审查继续由后续D7批次推进；旧体系测试按AUD-D4-016退役，不纳入新版契约 | needs_research | S1 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | confirmed | S1 |
 | AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。`test_p10_prompt_examples.py`也未检查CHAR-8示例的四格母版引用。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | confirmed | S1 |
 | AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | confirmed | S2 |
@@ -189,7 +189,7 @@
 
 ### 2.9 D7测试与fixture反向审查补充
 
-- 新增`D7-test-fixture-reverse-review.md`，盘点当前34个Python测试文件和4份JSON fixture，并对已确认P1、P10—P14规则、CI边界及测试断言进行反向抽查。
+- 新增`D7-test-fixture-reverse-review.md`，盘点当前31个Python测试文件和4份JSON fixture，并对已确认P1、P10—P14规则、CI边界及测试断言进行反向抽查。
 - 确认P1旧布局测试仍固化来源登记/附属档案要求；沿用`AUD-D5-003`、`AUD-D7-011`，不把它带入当前P1技能。
 - 确认P10 CHAR-8测试示例缺少四格母版引用；补充到`AUD-D4-013`和`AUD-D7-004`。
 - 确认CI触发范围与创作阶段不接入CI的用户决定一致；本批没有运行CI。
