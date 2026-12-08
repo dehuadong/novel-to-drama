@@ -28,7 +28,7 @@
 运行：
 
 ```bash
-python -m unittest tests.test_cross_stage_skill_routing -v
+python -m unittest discover -s tests -p 'test_cross_stage_skill_routing.py' -v
 ```
 
 自动化检查覆盖：
