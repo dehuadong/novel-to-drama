@@ -61,6 +61,39 @@ class TemplateTests(unittest.TestCase):
                     with self.assertRaises(ConfigError):
                         compile_prompt("image", payload)
 
+    def test_static_vfx_independent_style_translation(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        code, extracted = self.style_extract_09()
+        self.assertEqual(code, 0, extracted)
+        params = extracted["result"]["parameters"]
+        phrase = "淡金色细密光粒具有清晰层次与实体般的视觉重量"
+        prompt = ("16:9横版单幅真人写实静态特效图，纯深灰背景。"
+                  "一团直径约30厘米的半透明淡金色球状光团，中心较亮，边缘柔和半透明。"
+                  + phrase + "，光团下方一块灰石表面有微弱暖金反光。"
+                  "仅表现当前可见状态，无人物、文字、额外物体或分格。")
+        payload = {"schema_version": 1, "asset_type": "static_vfx", "prompt": prompt,
+                   "references": [], "style_ref": {"id": "09", "version": "1"},
+                   "style_translation": [{"candidate_slot": "vfx",
+                       "candidate": params["vfx"]["baseline_candidate"],
+                       "translated_text": phrase,
+                       "reason": "只采用静态粒子质感，不引入兵器阻挡机制或运动拖尾"}]}
+        result = compile_prompt("image", payload)
+        self.assertEqual(result["prompt"], prompt)
+        self.assertEqual(result["style_translation"]["status"], "EVIDENCE_MATCHED")
+        self.assertNotIn("template_id", result)
+        self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
+        self.assertNotRegex(result["prompt"], r"兵器|拖尾|120fps|N2D-")
+        for bad in ("", "〔未填变量〕", "[REF:V-001]"):
+            payload["prompt"] = bad
+            with self.assertRaises(ConfigError):
+                compile_prompt("image", payload)
+        payload["prompt"] = prompt
+        payload["style_translation"][0]["translated_text"] = "未写入正文的效果"
+        with self.assertRaises(ConfigError):
+            compile_prompt("image", payload)
+
     def test_all_templates(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "values.json"
