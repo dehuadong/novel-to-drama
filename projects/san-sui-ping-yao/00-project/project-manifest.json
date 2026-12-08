@@ -300,7 +300,8 @@
         "A-P10-YONGER-E01-INVENTORY",
         "A-P10-YONGER-E01-STYLE",
         "A-P10-YONGER-E01-CHARACTERS",
-        "A-P10-YONGER-E01-ENVIRONMENT"
+        "A-P10-YONGER-E01-ENVIRONMENT",
+        "A-P10-YONGER-E01-REVIEW"
       ],
       "script_ref": {
         "path": "05-screenplay-development/狐女永儿/完整剧本.md",
