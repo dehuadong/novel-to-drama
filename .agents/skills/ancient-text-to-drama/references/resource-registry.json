@@ -628,6 +628,13 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P14-M05"
+    },
+    {
+      "id": "n2d-p10-m10",
+      "path": ".agents/skills/visual-asset-prompt-design/references/master-reference-derivative-prompt-examples.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M10"
     }
   ]
 }
