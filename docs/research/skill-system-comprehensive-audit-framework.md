@@ -207,7 +207,7 @@
 | AUD-D4-001 | D4 | P10技能正文要求人物、场景、道具衍生提示词编译及验收调用N2D-P10-M10（`master-reference-derivative-prompt-examples.md`），但当前资源注册表只有P10-M01—M09，任务定义也未装配M10 | confirmed | S1 |
 | AUD-D7-001 | D7 | 当前跨阶段路由fixture覆盖P10—P14常见请求，但未覆盖P7—P9同等粒度的任务对象路由 | confirmed | S2 |
 | AUD-D6-001 | D6 | 总控、workflow-anchors及phase-validation-spec分别维护阶段映射、阶段流程摘要和阶段审查说明，存在职责重叠，需要进一步逐条区分摘要与重复事实源 | confirmed | S2 |
-| AUD-D6-002 | D6 | P9 screenplay-writing与p9-editorial-pipeline同时描述编辑、连续性和验收内容；需完成逐段事实源归属核对 | confirmed | S2 |
+| AUD-D6-002 | D6 | P9 screenplay-writing与p9-editorial-pipeline同时描述编辑、连续性和验收内容；目前确认存在内容交叉，但是否形成多个权威定义需完成逐段事实源归属核对 | probable | S2 |
 | AUD-D4-002 | D4 | P9-T01—T08详细锚点存在，但主技能任务链到详细执行章节的定位闭环仍需逐项核验；不能把已有锚点误报为不存在 | probable | S2 |
 | AUD-D4-003 | D4 | P12-T01要求执行模型适配；任务定义只装配P12-T01、M01、M02，没有装配已登记的Seedance 2.5专用适配器资源；M01仅在正文中指向该适配器，需确认机械调用契约是否要求显式装配 | probable | S2 |
 | AUD-D4-004 | D4 | P11-T02所装配的M02明确要求状态事件记录引用P11-M07，但T02任务资源未装配M07；P11-T03所装配的M04又引用M01的镜头取舍职责，但T03资源未装配M01。需判断这些引用是仅供回查还是任务必读，不能直接认定为缺陷 | needs_research | S2 |
@@ -217,6 +217,10 @@
 | AUD-D3-001 | D3 | 尚未建立P0—P14全阶段自然语言任务对象路由矩阵 | needs_research | S1 |
 | AUD-D5-002 | D5 | 尚未完成P11—P14专业规则、模板、任务定义及机械层之间的全量语义冲突对照 | needs_research | S1 |
 | AUD-D7-002 | D7 | 尚未完成全部测试fixture与已确认用户规则的反向核查 | needs_research | S1 |
+| AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | confirmed | S1 |
+| AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved` 只检查P10主技能中的四格/八格正确措辞；`test_p10_resources.py::test_board_selection` 与 `test_n2d_resources.py::test_p10_actual_resource_selection` 却把四格/八格互斥固化为通过条件，测试套件内部出现正向规则与机械行为相反 | confirmed | S1 |
+| AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | confirmed | S2 |
+| AUD-D7-006 | D7 | 技能description测试仅检查十个description存在且非空；跨阶段测试虽检查部分description包含修订能力，但未检查自然语言任务识别的语义充分性、歧义及错误路由 | confirmed | S2 |
 
 ### 7.1 已取得的关键证据位置
 
@@ -236,6 +240,12 @@
 - 风格库目录当前有74个卡片JSON，catalog.json登记74项。结构校验脚本会检查卡片Schema、ID/文件名/锚点、媒介分支及catalog派生一致性；本轮尚未在仓库运行环境执行该脚本，因此不记录为校验通过。后续还需审查卡片语义、适用条件、示例是否被误当成硬规则，以及P10/P11/P12转译边界。
 - P1—P9采用专项技能Markdown锚点与流程，不在当前task-definitions.json中注册任务；P0及P10—P14采用结构化任务/资源装配。这是当前可观察到的架构分层，不能仅因两部分形式不同就判定为缺陷；需检查其路由、续接和验收是否达到等价的可追踪性。
 
+
+
+- 测试体系已经包含P10四格/八格规则的两个相反断言：主技能正文测试认可“四格基础、八格按需追加”，但任务资源测试仍要求四格与八格互斥。这是测试自身相互矛盾的直接证据，而不是仅仅缺少测试。
+- P10-M10漏载问题的根因也反映在测试范围：模块锚点策略测试把P10范围固定为M01—M09，未随专业模块扩展更新；主技能文本测试虽检查M10存在，却没有检查注册表、任务装配和可加载性。
+- P12 Seedance适配器已有独立注册测试，但测试将“可单独读取”当作充分条件，没有验证当前项目的P12-T01是否实际取得适配契约内容。
+- 十个技能description均非空且单行；这只能证明格式，不证明description能够正确路由自然语言请求。横向路由测试的description断言也只是部分字符串检查，尚未形成完整的能力语义验收。
 
 ### 7.3 P1—P9与风格库的初步核对
 
