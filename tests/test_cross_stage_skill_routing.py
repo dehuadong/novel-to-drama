@@ -86,10 +86,10 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         import re
         for case in self.cases:
             for route in case["routes"]:
-                phase = re.fullmatch(r"N2D-ENTRY-P(\\d+)", route["entry"]).group(1)
+                phase = re.fullmatch(r"N2D-ENTRY-P(\d+)", route["entry"]).group(1)
                 for task in route["tasks"]:
-                    self.assertRegex(task, rf"^N2D-P{phase}-T\\d{{2}}$", case["id"])
-                self.assertIn(route["intent"] if "intent" in route else case["intent"], {
+                    self.assertRegex(task, rf"^N2D-P{phase}-T\d{{2}}$", case["id"])
+            self.assertIn(case["intent"], {
                     "project_initialization", "full_phase_rerun", "local_revision",
                     "upstream_source_revision", "cross_stage_diagnosis",
                     "mixed_cross_stage_revision", "source_recovery",
