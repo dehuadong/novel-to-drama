@@ -79,6 +79,10 @@
 
 人物使用 identity_id 核对可见个体；其他目标使用 asset_id 核对同一实体，白模使用所属空间实体。references 中登记母版图像目标、template_id、对应实体字段及参考职责。项目上下文解析后核对实际 image_target 记录及来源版本，返回 master_dependency_status=RECORD_MATCHED；未解析仅为 DECLARED_ONLY。八格沿用下节独立身份依赖契约。计划参考不要求真实图片。专业判断仍需按 N2D-P10-M10 及各资产设计模块完成，机械通过不等于视觉验收。
 
+### 无固定模板的静态特效
+
+按 N2D-P10-M05、N2D-P10-M06 设计单一可见瞬间，按 N2D-P10-M03 检查纯净纪律。公共 compile image 输入 schema_version=1、asset_type=static_vfx、prompt（完整独立正文）、references（图外引用数组），不填 template_id。采用风格卡时提供 style_ref（id、version、适用 branch 或 hybrid_roles）及 style_translation 数组，每项记录 candidate_slot、candidate（原候选）、translated_text（实际正文片段）、reason（采用理由）。机械证据匹配不代替专业验收。
+
 ### 八格细节板的身份依赖
 
 执行 `python scripts/n2d.py compile image --input <实际记录路径>` 时，八格目标使用 template_id=CHAR-8，输入 identity_id 为当前可见个体的稳定身份标识。references 中必须有且仅有一条同 identity_id、template_id=CHAR-4 的身份母版引用；asset 指向该母版的实际或明确规划的图像目标ID，role 写明身份继承及排除职责。planned 允许尚无图像，不允许虚构 file 或 slot。身份标识不得以叙事人物名称替代不同肉身的可见个体标识。
