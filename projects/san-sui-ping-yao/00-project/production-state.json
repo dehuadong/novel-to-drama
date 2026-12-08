@@ -31,7 +31,7 @@
     {
       "artifact_id": "A-P10-YONGER-E01-ENVIRONMENT",
       "path": "06-production-prompts/YONGER-E01-P10-T04-场景道具特效提示词.md",
-      "revision": "0.3",
+      "revision": "0.5",
       "kind": "asset_supplement",
       "workline": "yonger"
     },
@@ -44,12 +44,12 @@
     }
   ],
   "open_questions": [
-    "用户最终验收"
+    "用户复核母版引用与差异提示词规则"
   ],
   "current_task": "N2D-P10-T05",
   "next_phase": "P11",
   "validation": {
-    "text_review": "passed_after_prompt_reference_correction",
+    "text_review": "revised_and_rechecked",
     "record_parse": "passed",
     "python_execution": "not_run",
     "media": "not_generated"
