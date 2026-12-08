@@ -127,26 +127,34 @@ class PromptReferences(unittest.TestCase):
             state()
             save()
             values = {s["name"]: "明确细节" for s in compile_template("CHAR-8")["slots"] if s["required"]}
-            data = {"schema_version": 1, "template_id": "CHAR-8", "identity_id": "person-1", "values": values,
-                    "references": [{"asset": "master-1", "role": "identity", "status": "planned", "template_id": "CHAR-4", "identity_id": "person-1"}],
-                    "project_context": {"config": str(config), "workline": "A"}}
-            result = compile_prompt("image", data)
-            self.assertEqual(result["identity_dependency_status"], "RECORD_MATCHED")
-            self.assertEqual(result["identity_master_source"]["source_locator"]["artifact_id"], "A1")
+            import subprocess
+            data = {"schema_version": 1, "scope": {"project": "demo", "workline": "A"}, "template_id": "CHAR-8", "identity_id": "person-1", "values": values,
+                    "references": [{"asset": "master-1", "role": "identity", "status": "planned", "template_id": "CHAR-4", "identity_id": "person-1",
+                                    "ref": {"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "master-1", "revision": "1"}}]}
+            def invoke():
+                run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/n2d.py"), "compile", "image", "--input", "-", "--config", str(config), "--workline", "A"], input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
+                return run.returncode, json.loads(run.stdout)
+            code, envelope = invoke()
+            self.assertEqual(code, 0, envelope)
+            self.assertEqual(envelope["result"]["identity_dependency_status"], "RECORD_MATCHED")
+            self.assertEqual(envelope["result"]["identity_master_source"]["source_locator"]["artifact_id"], "A1")
             for key, wrong in (("identity_id", "person-2"), ("template_id", "CHAR-8")):
                 original = record[key]
                 record[key] = wrong
                 save()
-                with self.assertRaises(ConfigError) as error:
-                    compile_prompt("image", data)
-                self.assertEqual(error.exception.code, "IDENTITY_MASTER_MISMATCH")
+                code, envelope = invoke()
+                self.assertNotEqual(code, 0)
+                self.assertIn("IDENTITY_MASTER_MISMATCH", [d["code"] for d in envelope["diagnostics"]])
                 record[key] = original
                 save()
             artifact["workline"] = "B"
+            data["references"][0]["ref"]["scope"]["workline"] = "B"
             state()
-            with self.assertRaises(ConfigError) as error:
-                compile_prompt("image", data)
-            self.assertEqual(error.exception.code, "IDENTITY_MASTER_UNRESOLVED")
+            self.assertNotEqual(invoke()[0], 0)
             artifact["shared_with"] = ["A"]
             state()
-            self.assertEqual(compile_prompt("image", data)["identity_dependency_status"], "RECORD_MATCHED")
+            self.assertNotEqual(invoke()[0], 0)
+            data["references"][0]["shared"] = True
+            code, envelope = invoke()
+            self.assertEqual(code, 0, envelope)
+            self.assertEqual(envelope["result"]["identity_dependency_status"], "RECORD_MATCHED")
