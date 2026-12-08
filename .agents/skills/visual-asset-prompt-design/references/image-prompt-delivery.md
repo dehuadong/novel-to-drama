@@ -59,6 +59,12 @@
 
 按需使用公共入口 `python scripts/n2d.py prompt-check --input <实际记录路径>` 检查独立正文及其引用映射。输入对象包含 prompt（正文字符串）和 references（引用数组）；每条引用包含 asset（稳定资产/变体标识）、role（继承职责）、status（planned、available 或 bound）。planned 不填写实际 file 或 slot；bound 须有实际 file 与 slot。母版引用只登记在 references 数组及图外接线表，不在 prompt 正文插入 `[REF:...]`、模板ID或资产ID。衍生正文直接以自然语言描述对所附参考图的变化要求；参考图尚未生成时，图外标记 planned，正文仍只保留差异描述。实际生成前将对应图像绑定到平台参考输入，再原样投喂差异正文。无需引用时 references 可为空。机械通过只表示已检查的结构条件成立，不证明素材存在、专业质量或自然语言事实正确；文字阶段媒体就绪检查不适用。不要求为每条提示词另建文件，可从现有记录提取检查输入。
 
+### 八格细节板的身份依赖
+
+执行 `python scripts/n2d.py compile image --input <实际记录路径>` 时，八格目标使用 template_id=CHAR-8，输入 identity_id 为当前可见个体的稳定身份标识。references 中必须有且仅有一条同 identity_id、template_id=CHAR-4 的身份母版引用；asset 指向该母版的实际或明确规划的图像目标ID，role 写明身份继承及排除职责。planned 允许尚无图像，不允许虚构 file 或 slot。身份标识不得以叙事人物名称替代不同肉身的可见个体标识。
+
+先使用项目实际资产查询或读取源稿核对母版记录的身份、模板和目标ID；计划母版须先登记目标记录。编译器只检查声明关系，不证明项目记录真实存在或身份语义正确。引用及身份字段留在图外，不进入正文。未完成项目记录核对时不得宣称母版依赖已验收。
+
 ### 参考职责
 
 | 类型 | 主要继承 | 不继承 |
