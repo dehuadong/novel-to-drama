@@ -172,16 +172,17 @@ def task(task_id, root=ROOT, context=None):
         key = context.get("model_adapter")
         adapters = {}
         for rid, item in registry.items():
-            if "adapter_key" not in item:
+            if "model_key" not in item:
                 continue
-            adapter_key = item["adapter_key"]
-            if not isinstance(adapter_key, str) or not adapter_key.strip() or adapter_key in adapters:
-                raise ConfigError("INVALID_ADAPTER_REGISTRY", str(adapter_key))
-            adapters[adapter_key] = rid
+            model_key = item["model_key"]
+            if not isinstance(model_key, str) or not model_key.strip() or model_key in adapters:
+                raise ConfigError("INVALID_ADAPTER_REGISTRY", str(model_key))
+            adapters[model_key] = rid
         if key is not None and (not isinstance(key, str) or not key.strip()):
             raise ConfigError("INVALID_CONTEXT", "model_adapter")
         rid = adapters.get(key)
         adapter_selection = {"key": key, "resource_id": rid,
+                             "capabilities": registry[rid]["model_capabilities"] if rid else None,
                              "status": "registered" if rid else "unregistered" if key else "unspecified"}
         if rid:
             selected.append(rid)
