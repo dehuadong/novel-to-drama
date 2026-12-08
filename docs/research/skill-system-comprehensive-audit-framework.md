@@ -214,6 +214,7 @@
 | AUD-D4-004 | D4 | P11-T02所装配的M02明确要求状态事件记录引用P11-M07，但T02任务资源未装配M07；P11-T03所装配的M04又引用M01的镜头取舍职责，但T03资源未装配M01。需判断这些引用是仅供回查还是任务必读，不能直接认定为缺陷 | needs_research | S2 |
 | AUD-D4-005 | D4/D7 | `n2d_resources.task()` 返回依赖任务ID顺序，但只装配当前任务的required/conditional resources，不自动合并依赖任务的资源。需确认执行协议是否要求调用者显式执行/读取依赖任务，及局部任务路由是否能安全处理该约定 | confirmed | S1 |
 | AUD-D4-006 | D4 | P13-M04将P12-M07作为P12段内声音事实源，P14-M01/M04引用P11-M07、P12-M07及P13-M01—M04；对应P13/P14任务定义未显式装配这些跨阶段模块。需区分回查项目事实记录与必读专业模块的边界 | needs_research | S2 |
+| AUD-D4-007 | D4 | workflow-anchors.md正式列出P6-T01—T04，并规定任务锚点必须标记实际执行小节；但总控SKILL.md仅在N2D-ENTRY-P6之后以普通项目符号列出四个任务，没有对应任务锚点注释或独立可定位小节 | confirmed | S2 |
 | AUD-D1-001 | D1 | 尚未对全部技能description与真实能力、总控路由进行系统性逐项比对 | needs_research | S1 |
 | AUD-D3-001 | D3 | 尚未建立P0—P14全阶段自然语言任务对象路由矩阵 | needs_research | S1 |
 | AUD-D5-002 | D5 | 尚未完成P11—P14专业规则、模板、任务定义及机械层之间的全量语义冲突对照 | needs_research | S1 |
@@ -223,6 +224,7 @@
 | AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | confirmed | S2 |
 | AUD-D7-006 | D7 | 技能description测试仅检查十个description存在且非空；跨阶段测试虽检查部分description包含修订能力，但未检查自然语言任务识别的语义充分性、歧义及错误路由 | confirmed | S2 |
 | AUD-D7-007 | D7 | `tests/test_witness_fidelity.py` 持续测试WUGUO专用的40回逐章转录一致性工具；该工具未被当前P1技能或脚本README引用，自动测试通过不能证明它仍是通用技能体系的有效工具契约 | confirmed | S2 |
+| AUD-D7-008 | D7 | 当前阶段路由测试只验证P0—P14专项入口存在，没有逐项验证workflow-anchors中声明的全部任务锚点都能在对应技能中唯一定位，因此未发现P6-T01—T04缺少实际锚点 | confirmed | S2 |
 
 ### 7.1 已取得的关键证据位置
 
@@ -253,6 +255,10 @@
 - `scripts/validate_witness_fidelity.py` 与 `tests/test_witness_fidelity.py` 仍保留WUGUO固定来源、四十回文件名及特定项目目录假设；脚本声明它只做转录一致性检查，不做校勘或版本认证，但当前P1专项技能已明确不把WUGUO、来源目录或逐章一致性作为通用前置/验收条件。
 - 该WUGUO专用脚本未被当前专项技能、`scripts/README.md`、`validate_project.py` 或 `validate_artifacts.py` 引用；当前CI仍运行其单元测试。初步判断为未接入当前工作流的历史项目工具，而非P1正式执行规则。是否保留为历史工具、迁出通用仓库或删除，需在全量审查后按用户决定处理。
 - `scan_suspect_glyphs.py` 只生成待人工复核的可疑字符清单，不自动改字；当前P1技能不将其列为常规步骤或验收门槛。暂未发现它被强制调用，故不登记为实质冲突。
+
+- P6在`workflow-anchors.md`中被正式定义为包含T01—T04四项任务，并且同一文件明确规定“任务锚点必须标记实际执行内容所在的小节，不得只在独立清单中罗列”。但当前总控SKILL.md只在P6入口后列出四个普通项目符号，没有对应HTML任务锚点或可单独定位的执行小节。这是已确认的锚点契约不一致。
+- 当前纵向路由测试逐阶段验证入口锚点存在，但没有校验阶段任务范围内每个正式任务ID是否对应唯一实际任务锚点，故P6缺口未被CI捕获。
+
 ### 7.3 P1—P9与风格库的初步核对
 
 - P1/P2、P3/P4、P5专项技能均直接维护在各自SKILL.md中，使用完整阶段入口和任务锚点；P7/P8/P9也由专项技能Markdown维护。当前结构化task-definitions仅登记P0及P10—P14。该分层与阶段职责并不自动构成缺陷；需要继续验证P1—P9的路由和任务定位是否具备足够的可追踪性，而不是为了形式一致强制注册。
