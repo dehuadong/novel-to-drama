@@ -152,6 +152,27 @@ class ResourceTests(unittest.TestCase):
                 loaded = resource(resource_id)
                 self.assertIn(resource_registry[resource_id]["anchor"], loaded["content"])
 
+    def test_c_resource_assembly(self):
+        def ids(key, context=None):
+            return {r["id"] for r in task(key, context=context)["resources"]}
+        self.assertIn("n2d-p10-m10", ids("N2D-P10-T03", {"character_board": "char-4", "group_board": False}))
+        self.assertIn("n2d-p10-m10", ids("N2D-P10-T05"))
+        self.assertIn("n2d-p11-m07", ids("N2D-P11-T02"))
+        for key in ("N2D-P12-T01", "N2D-P14-T04"):
+            self.assertIn("n2d-p12-adapter-seedance25", ids(key, {"model_adapter": "seedance25"}))
+            self.assertNotIn("n2d-p12-adapter-seedance25", ids(key, {"model_adapter": "other"}))
+        self.assertIn("n2d-p12-m05", ids("N2D-P14-T04"))
+        self.assertIn("n2d-p12-m07", ids("N2D-P13-T04", {"segment_audio": True}))
+        self.assertIn("n2d-p13-m03", ids("N2D-P13-T04", {"music_cue": True}))
+        self.assertNotIn("n2d-p13-m03", ids("N2D-P13-T04"))
+        base = dict(scene_master=False, scene_five=False, prop_single=False, prop_four=False, empty_white=False)
+        scene = ids("N2D-P10-T04", {**base, "scene_master": True})
+        prop = ids("N2D-P10-T04", {**base, "prop_single": True})
+        self.assertIn("n2d-p10-m04", scene)
+        self.assertNotIn("n2d-p10-m05", scene)
+        self.assertIn("n2d-p10-m05", prop)
+        self.assertNotIn("n2d-p10-m04", prop)
+
     def test_p12_seedance_adapter_registered_separately(self):
         entry = resource("n2d-p12-adapter-seedance25")
         self.assertEqual(entry["anchor"], "N2D-P12-ADAPTER-SEEDANCE25")
