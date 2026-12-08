@@ -54,7 +54,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
 
     def test_every_module_anchor_in_horizontal_index_resolves(self):
         section = self.controller.split("### P10—P14任务与模块定位", 1)[1].split("### 路由执行规则", 1)[0]
-        anchors = set(re.findall(r"N2D-P(1[0-4])-M\d{2}", section))
+        anchors = set(re.findall(r"N2D-P1[0-4]-M\d{2}", section))
         self.assertTrue(anchors)
         for anchor in sorted(anchors):
             phase = re.match(r"N2D-(P1[0-4])-M", anchor).group(1)
