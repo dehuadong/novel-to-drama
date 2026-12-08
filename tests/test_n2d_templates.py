@@ -16,6 +16,51 @@ class TemplateTests(unittest.TestCase):
                             "template", *args], capture_output=True, text=True, encoding="utf-8")
         return p.returncode, json.loads(p.stdout)
 
+
+    def test_style_translation_evidence_and_media_decisions(self):
+        import importlib.util
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        from n2d_templates import compile_template
+        path = ROOT / ".agents/skills/visual-asset-prompt-design/scripts/style_library.py"
+        spec = importlib.util.spec_from_file_location("style_evidence_test", path)
+        library = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(library)
+        card = library.query(library.LIB, "get", key="09")["card"]
+        examples = [
+            ("CHAR-4", "已选视觉风格", "真人写实，自然骨相，清晰面部轮廓", "form"),
+            ("SCENE-MASTER", "选定视觉风格的完整成像描述", "数字高动态范围观感，木梁高光自然收敛", "imaging"),
+            ("PROP-1", "完整视觉风格", "真人写实，铜扣呈冷硬金属高光", "materials"),
+        ]
+        for template, field, phrase, candidate_slot in examples:
+            with self.subTest(template=template):
+                values = {s["name"]: "测试事实" for s in compile_template(template)["slots"] if s["required"]}
+                values[field] = phrase
+                payload = {"schema_version": 1, "template_id": template, "values": values,
+                           "style_ref": {"id": "09", "version": card["version"]}}
+                self.assertEqual(compile_prompt("image", payload)["style_translation"]["status"], "EVIDENCE_MISSING")
+                item = {"candidate_slot": candidate_slot,
+                        "candidate": card["parameters"][candidate_slot]["baseline_candidate"],
+                        "translated_text": phrase, "reason": "仅采用与当前静态资产相符的可见特征"}
+                payload["style_translation"] = [item]
+                result = compile_prompt("image", payload)
+                self.assertEqual(result["style_translation"]["status"], "EVIDENCE_MATCHED")
+                self.assertIn(phrase, result["prompt"])
+                self.assertNotIn(item["reason"], result["prompt"])
+                for key, bad in (("candidate", "不存在的候选"), ("translated_text", "未进入正文"), ("candidate_slot", "performance")):
+                    original = item[key]
+                    item[key] = bad
+                    with self.assertRaises(ConfigError):
+                        compile_prompt("image", payload)
+                    item[key] = original
+                del payload["style_translation"]
+                for key in ("47", "28", "68"):
+                    selected = library.query(library.LIB, "get", key=key)["card"]
+                    payload["style_ref"] = {"id": key, "version": selected["version"]}
+                    with self.assertRaises(ConfigError):
+                        compile_prompt("image", payload)
+
     def test_all_templates(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "values.json"
