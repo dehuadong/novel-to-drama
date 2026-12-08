@@ -10,14 +10,14 @@
     {
       "artifact_id": "A-P10-YONGER-E01-INVENTORY",
       "path": "06-production-prompts/YONGER-E01-P10-T01-资产清单.md",
-      "revision": "0.1",
+      "revision": "0.2",
       "kind": "asset_inventory",
       "workline": "yonger"
     },
     {
       "artifact_id": "A-P10-YONGER-E01-STYLE",
       "path": "06-production-prompts/YONGER-E01-P10-T02-视觉风格与模板.md",
-      "revision": "0.2",
+      "revision": "0.3",
       "kind": "visual_style_baseline",
       "workline": "yonger"
     },
@@ -38,7 +38,7 @@
     {
       "artifact_id": "A-P10-YONGER-E01-REVIEW",
       "path": "06-production-prompts/YONGER-E01-P10-T05-验收报告.md",
-      "revision": "0.3",
+      "revision": "0.4",
       "kind": "acceptance_report",
       "workline": "yonger"
     },
