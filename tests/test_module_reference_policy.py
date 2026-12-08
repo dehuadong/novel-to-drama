@@ -3,7 +3,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BARE_MODULE = re.compile(r"(?<![A-Za-z0-9_-])M0[1-9](?![A-Za-z0-9_-])")
+BARE_MODULE = re.compile(r"(?<![A-Za-z0-9_-])M[0-9]{2}(?![A-Za-z0-9_-])")
 
 
 class ModuleReferencePolicyTests(unittest.TestCase):
@@ -51,17 +51,26 @@ class ModuleReferencePolicyTests(unittest.TestCase):
                     f"{task['id']} dependency must reference a full registered task ID",
                 )
 
-    def test_p10_module_anchor_definitions_are_unique(self):
-        expected = {f"N2D-P10-M{i:02d}" for i in range(1, 10)}
+    def test_registered_module_anchor_definitions_are_unique(self):
+        import json
+        registry = ROOT / ".agents/skills/ancient-text-to-drama/references/resource-registry.json"
+        entries = json.loads(registry.read_text(encoding="utf-8"))["resources"]
+        registered = {}
+        for entry in entries:
+            anchor = entry.get("anchor", "")
+            if re.fullmatch(r"N2D-P[0-9]+-M[0-9]+", anchor):
+                self.assertNotIn(anchor, registered)
+                registered[anchor] = entry["path"]
         found = {}
-        for path in (ROOT / ".agents/skills/visual-asset-prompt-design/references").glob("*.md"):
-            text = path.read_text(encoding="utf-8")
-            for anchor in expected:
-                count = text.count(f"<!-- {anchor} -->")
-                if count:
-                    found.setdefault(anchor, []).append((str(path.relative_to(ROOT)), count))
-        self.assertEqual(set(found), expected)
-        self.assertTrue(all(sum(count for _, count in files) == 1 for files in found.values()), found)
+        for path in (ROOT / ".agents/skills").rglob("*.md"):
+            for anchor in re.findall(r"(?m)^<!-- (N2D-P[0-9]+-M[0-9]+) -->$", path.read_text(encoding="utf-8")):
+                found.setdefault(anchor, []).append(str(path.relative_to(ROOT)))
+        for anchor, path in registered.items():
+            self.assertEqual(found.get(anchor), [path], anchor)
+        for anchor, paths in found.items():
+            self.assertEqual(len(paths), 1, anchor)
+            if re.match(r"N2D-P1[0-4]-", anchor):
+                self.assertIn(anchor, registered)
 
 
 if __name__ == "__main__":

@@ -103,7 +103,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p10-m06", selected(1, {"continuity_review": True}))
         self.assertTrue({"n2d-p10-m09", "n2d-p10-m03", "style-fit", "style-translation"} <= selected(2))
         for board in ("char-4", "char-8"):
-            ids = selected(3, {"character_board": board, "group_board": False})
+            ids = selected(3, {"character_board": board, "identity_master_state": "planned", "group_board": False})
             self.assertIn("n2d-p10-tpl-" + board, ids)
             self.assertNotIn("n2d-p10-tpl-" + ("char-8" if board == "char-4" else "char-4"), ids)
             self.assertNotIn("n2d-p10-tpl-group-3", ids)
@@ -151,6 +151,40 @@ class ResourceTests(unittest.TestCase):
                 self.assertIn(resource_id, resource_registry)
                 loaded = resource(resource_id)
                 self.assertIn(resource_registry[resource_id]["anchor"], loaded["content"])
+
+    def test_c_resource_assembly(self):
+        def ids(key, context=None):
+            return {r["id"] for r in task(key, context=context)["resources"]}
+        self.assertIn("n2d-p10-m10", ids("N2D-P10-T03", {"character_board": "char-4", "group_board": False}))
+        self.assertIn("n2d-p10-m10", ids("N2D-P10-T05"))
+        self.assertIn("n2d-p11-m07", ids("N2D-P11-T02"))
+        for key in ("N2D-P12-T01", "N2D-P14-T04"):
+            self.assertIn("n2d-p12-adapter-seedance25", ids(key, {"model_adapter": "seedance25"}))
+            self.assertNotIn("n2d-p12-adapter-seedance25", ids(key, {"model_adapter": "other"}))
+        self.assertIn("n2d-p12-m05", ids("N2D-P14-T04"))
+        self.assertIn("n2d-p12-m07", ids("N2D-P13-T04", {"segment_audio": True}))
+        self.assertIn("n2d-p13-m03", ids("N2D-P13-T04", {"music_cue": True}))
+        self.assertNotIn("n2d-p13-m03", ids("N2D-P13-T04"))
+        base = dict(scene_master=False, scene_five=False, prop_single=False, prop_four=False, empty_white=False)
+        scene = ids("N2D-P10-T04", {**base, "scene_master": True})
+        prop = ids("N2D-P10-T04", {**base, "prop_single": True})
+        self.assertIn("n2d-p10-m04", scene)
+        self.assertNotIn("n2d-p10-m05", scene)
+        self.assertIn("n2d-p10-m05", prop)
+        self.assertNotIn("n2d-p10-m04", prop)
+
+    def test_scene_prop_resource_condition_combinations(self):
+        from itertools import product
+        keys = ("scene_master", "scene_five", "prop_single", "prop_four",
+                "empty_white", "static_vfx", "complex_space", "continuity_review")
+        for values in product((False, True), repeat=len(keys)):
+            context = dict(zip(keys, values))
+            ids = {r["id"] for r in task("N2D-P10-T04", context=context)["resources"]}
+            with self.subTest(context=context):
+                self.assertEqual("n2d-p10-m04" in ids, any(context[k] for k in ("scene_master", "scene_five", "empty_white")))
+                self.assertEqual("n2d-p10-m05" in ids, any(context[k] for k in ("prop_single", "prop_four", "static_vfx")))
+                self.assertEqual("n2d-p10-m06" in ids, context["static_vfx"] or context["continuity_review"])
+                self.assertEqual("n2d-p10-m08" in ids, any(context[k] for k in ("scene_five", "empty_white", "complex_space")))
 
     def test_p12_seedance_adapter_registered_separately(self):
         entry = resource("n2d-p12-adapter-seedance25")

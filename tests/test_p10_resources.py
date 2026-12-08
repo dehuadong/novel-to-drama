@@ -25,7 +25,7 @@ class P10Resources(unittest.TestCase):
         self.assertIn("n2d-p10-m07", base)
         self.assertFalse(any("-tpl-" in key for key in base))
         for board in ("char-4", "char-8"):
-            selected = ids("N2D-P10-T05", {"character_board": board})
+            selected = ids("N2D-P10-T05", {"character_board": board, "identity_master_state": "planned"})
             self.assertIn("n2d-p10-tpl-" + board, selected)
             self.assertEqual(sum("-tpl-char-" in key for key in selected), 1)
         selected = ids("N2D-P10-T05", {"scene_five": True})
@@ -39,7 +39,7 @@ class P10Resources(unittest.TestCase):
 
     def test_board_selection(self):
         for board in ("char-4", "char-8", "none"):
-            result = task("N2D-P10-T03", context={"character_board": board, "group_board": False})
+            result = task("N2D-P10-T03", context={"character_board": board, "identity_master_state": "planned", "group_board": False})
             ids = {r["id"] for r in result["resources"]}
             self.assertEqual("n2d-p10-tpl-char-4" in ids, board == "char-4")
             self.assertEqual("n2d-p10-tpl-char-8" in ids, board == "char-8")
@@ -47,6 +47,15 @@ class P10Resources(unittest.TestCase):
         for context in ({}, {"character_board": "both", "group_board": False}):
             with self.assertRaises(ConfigError):
                 task("N2D-P10-T03", context=context)
+
+    def test_detail_board_requires_identity_master(self):
+        for key in ("N2D-P10-T03", "N2D-P10-T05"):
+            context = {"character_board": "char-8", "group_board": False}
+            with self.assertRaises(ConfigError):
+                task(key, context=context)
+            for state in ("existing", "planned"):
+                result = task(key, context={**context, "identity_master_state": state})
+                self.assertIn("n2d-p10-tpl-char-8", {r["id"] for r in result["resources"]})
 
     def test_scene_selection(self):
         result = task("N2D-P10-T04", context={"scene_master": True, "scene_five": True,

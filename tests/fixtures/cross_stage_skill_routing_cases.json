@@ -207,12 +207,15 @@
           "entry": "N2D-ENTRY-P11",
           "tasks": [
             "N2D-P11-T01",
+            "N2D-P11-T02",
             "N2D-P11-T03",
             "N2D-P11-T04",
             "N2D-P11-T05"
           ],
           "modules": [
             "N2D-P11-M01",
+            "N2D-P11-M02",
+            "N2D-P11-M03",
             "N2D-P11-M04",
             "N2D-P11-M07",
             "N2D-P11-M08",
