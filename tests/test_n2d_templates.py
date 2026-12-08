@@ -249,6 +249,42 @@ class TemplateTests(unittest.TestCase):
                     path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
                     self.assertEqual(self.call(template, "--input", str(path))[0], 1)
 
+    def test_character_derivative_professional_fields(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        examples = [
+            ("CHAR-4", "identity_id", "PERSON-A", "CHAR-4",
+             {"changes": "换为深靛蓝交领长衣，浅灰内领，哑光棉布，布带束腰，素木簪。",
+              "composition": "纯灰无接缝背景，均匀中性光，保留原人物身份。"}),
+            ("CHAR-8", "identity_id", "PERSON-A", "CHAR-4",
+             {"changes": "仅补充深靛蓝棉布及木簪的细节。",
+              "composition": "纯灰无接缝背景，均匀中性光。",
+              "detail_layout": "右侧五格上二中二下一",
+              "detail_targets": "发丝、眉眼、手部、交领织纹、木簪连接细节"}),
+            ("GROUP-3", "asset_id", "GROUP-A", "GROUP-3",
+             {"changes": "同一群驿卒换为灰蓝交领棉衣，保留自然高矮胖瘦及不同面孔。",
+              "composition": "纯灰背景，均匀柔和明暗，整装待值。",
+              "group_size": "十二名成年驿卒"}),
+        ]
+        for template, field, entity, master, values in examples:
+            with self.subTest(template=template):
+                ref = {"asset": "MASTER-A", "role": "继承身份与稳定特征，不继承旧服装",
+                       "status": "planned", "template_id": master, field: entity}
+                payload = {"schema_version": 1, "template_id": template,
+                           "creation_mode": "derivative", field: entity,
+                           "references": [ref], "values": values}
+                result = compile_prompt("image", payload)
+                for value in values.values():
+                    self.assertIn(value, result["prompt"])
+                self.assertNotRegex(result["prompt"], r"N2D-|MASTER-A|\[REF:|〔|〕")
+                self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+                status = "identity_dependency_status" if template == "CHAR-8" else "master_dependency_status"
+                self.assertEqual(result[status], "DECLARED_ONLY")
+                ref[field] = "WRONG-ENTITY"
+                with self.assertRaises(ConfigError):
+                    compile_prompt("image", payload)
+
     def test_character_medium_and_identity(self):
         examples = {
             "CHAR-4": ["二维水墨动画，细线勾勒与平涂", "纯灰无接缝背景",
