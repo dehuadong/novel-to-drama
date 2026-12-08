@@ -161,8 +161,8 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p10-m10", ids("N2D-P10-T05"))
         self.assertIn("n2d-p11-m07", ids("N2D-P11-T02"))
         for key in ("N2D-P12-T01", "N2D-P14-T04"):
-            self.assertIn("n2d-p12-adapter-seedance25", ids(key, {"model_adapter": "seedance25"}))
-            self.assertNotIn("n2d-p12-adapter-seedance25", ids(key, {"model_adapter": "other"}))
+            self.assertIn("n2d-p12-adapter-seedance25", ids(key, {"model_adapter": "seedance25/all-reference"}))
+            self.assertNotIn("n2d-p12-adapter-seedance25", ids(key, {"model_adapter": "example-model/text-video"}))
         self.assertIn("n2d-p12-m05", ids("N2D-P14-T04"))
         self.assertIn("n2d-p12-m07", ids("N2D-P13-T04", {"segment_audio": True}))
         self.assertIn("n2d-p13-m03", ids("N2D-P13-T04", {"music_cue": True}))
@@ -228,6 +228,20 @@ class ResourceTests(unittest.TestCase):
                     "identity_master_state": state})["resources"]}
                 self.assertIn("n2d-p10-tpl-char-8", loaded)
                 self.assertEqual("n2d-p10-tpl-char-4" in loaded, state == "planned")
+
+    def test_model_mode_resolution(self):
+        for task_id in ("N2D-P12-T01", "N2D-P14-T04"):
+            for key, status in (("seedance25/all-reference", "registered"),
+                                ("seedance25/first-frame", "unregistered"),
+                                ("example-model/text-video", "unregistered"),
+                                (None, "unspecified")):
+                with self.subTest(task=task_id, key=key):
+                    result = task(task_id, context={"model_adapter": key} if key else {})
+                    self.assertEqual(result["adapter_selection"]["status"], status)
+                    bodies = {r["id"]: r["content"] for r in result["resources"]}
+                    self.assertEqual("n2d-p12-adapter-seedance25" in bodies, status == "registered")
+            with self.assertRaises(ConfigError):
+                task(task_id, context={"model_adapter": 42})
 
     def test_p12_seedance_adapter_registered_separately(self):
         entry = resource("n2d-p12-adapter-seedance25")
