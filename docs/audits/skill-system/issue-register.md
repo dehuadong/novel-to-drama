@@ -32,7 +32,7 @@
 | AUD-D5-002 | D5 | P11—P14全部正式模块（P11-M01—M09、P12-M01—M08、P13-M01—M04、P14-M01—M05）、对应模板、任务定义、资源注册和相关测试已完成静态交叉核对；未发现新的专业规则正文互相冲突。发现的调用漏载和测试覆盖缺口分别由AUD-D4-003、AUD-D4-015、AUD-D7-005、AUD-D7-017、AUD-D7-020追踪，不属于专业规则语义冲突 | not_an_issue | S1 |
 | AUD-D5-003 | D5/D6 | 旧布局`n2d_validation.py`仍保留来源登记及附属文档要求；该旧核验器已退役，不用于当前P1或任何新版项目验收，无需修复其历史规则，也不得将其要求带入新版技能 | not_an_issue | S1 |
 | AUD-D2-001 | D2 | 旧布局核验器的`UPSTREAM`图仍将P10依赖P9 accepted；该旧门禁属于已退役体系，不再用于新项目、既有项目续作或当前验收。无需修复或与新版规则兼容 | not_an_issue | S2 |
-| AUD-D7-002 | D7 | 当前tests目录34个Python测试文件及3份JSON fixture已完成文件级盘点；3份fixture均已读取，并与P1、P10—P14高影响用户确认规则进行反向核对。发现的具体新版问题分别由AUD-D7-004、AUD-D7-009、AUD-D7-017、AUD-D7-020追踪；旧布局核验器测试属于已退役历史代码，不纳入新版问题。此项盘点缺口已收口；不代表所有测试函数每个断言均已逐行审核，也不代表测试/CI已运行 | not_an_issue | S1 |
+| AUD-D7-002 | D7 | tests目录文件清单与3份fixture的文件级盘点已完成；本项仅表示“文件盘点”缺口收口，不代表全部测试函数/断言已完成语义审查。逐项断言审查继续由后续D7批次推进；旧体系测试按AUD-D4-016退役，不纳入新版契约 | needs_research | S1 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | confirmed | S1 |
 | AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。`test_p10_prompt_examples.py`也未检查CHAR-8示例的四格母版引用。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | confirmed | S1 |
 | AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | confirmed | S2 |
@@ -53,7 +53,9 @@
 | AUD-D7-019 | D7 | `test_skill_routing_consistency.py`验证总控路由表与实际专项技能入口/模块锚点，但不对照`workflow-anchors.md`中的阶段—技能—入口—任务范围映射；`test_n2d_resources.py`仅检查部分P12—P14任务范围，未对全部P0—P14映射建立跨文件一致性断言，阶段路由表与状态协议可能漂移而测试仍通过 | confirmed | S2 |
 | AUD-D4-015 | D4 | P14-T04在P14专项技能中明确要求视频提示词按N2D-P12-M05唯一七段式模板及N2D-P12-ADAPTER-SEEDANCE25适配契约审查，但task-definitions实际只装配P14-T04、P14-M04、P12-M08，漏载P12-M05及Seedance adapter；P14-M04的部分模式审查规则不能替代七段式正文模板和完整适配契约 | confirmed | S1 |
 | AUD-D7-020 | D7 | `test_n2d_resources.py::test_p14_quality_review_reuses_p12_single_source`只断言P14-M04与P12-M08已装配，没有断言P14-T04同时装配专项技能明确要求的P12-M05和Seedance adapter，导致P14视频终审资源漏载未被测试发现 | confirmed | S1 |
-| AUD-D4-016 | D4/D7 | 旧项目核验器虽已从新版项目工作流退役，但旧CLI入口/旧测试文件仍留在`scripts/`与`tests/`；当前CI使用`unittest discover -s tests`，会继续执行旧核验器测试。需将旧CLI及旧核验测试从当前受支持入口/CI测试集合中退出，旧源码可作为历史留档；不得修复旧规则以追赶新版 | confirmed | S1 |
+| AUD-D4-017 | D4/D6 | 仓库根README仍将`validate_project.py`与`validate_artifacts.py`描述为可按需手动运行的项目辅助工具，并将其命令说明链接到`scripts/README.md`；这与用户确认的“旧体系退出当前受支持工作流、不提供兼容”的决定冲突。需修正当前用户入口文档，保留历史代码不等于继续推荐使用 | confirmed | S2 |
+| AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | confirmed | S2 |
+| AUD-D4-016 | D4/D7 | 旧项目核验器虽已从新版项目工作流退役，但`n2d.py`仍注册`legacy`子命令，旧项目验证脚本仍可调用，`test_n2d_cli.py`还断言这些入口必须存在；`test_n2d_configured_validation.py`也保留对真实作品旧`00-project`清单的legacy读取测试。当前CI使用`unittest discover -s tests`，会继续执行这些旧体系测试。需将旧CLI及旧核验测试从当前受支持入口/CI测试集合中退出，旧源码可作为历史留档；不得修复旧规则以追赶新版 | confirmed | S1 |
 | AUD-D4-008 | D4/D5 | 经重新读取当前`tests/fixtures/cross_stage_skill_routing_cases.json`，RT-13完整重做P11只列M01—M04、M07—M09，并未把M05/M06列为必需模块；task-definitions将M05/M06按动作复杂度/术法VFX条件加载，fixture与任务条件一致。原登记依据与当前文件不符，撤销该问题 | not_an_issue | S2 |
 
 
@@ -212,3 +214,14 @@
 
 
 - `AUD-D4-016`补充：本轮核实当前CI的`unittest discover -s tests -v`会发现旧布局核验器测试文件；旧测试虽然不属于项目内容验收，却仍被技能仓库CI持续执行。因此“旧体系退出当前工作流”还需要在后续退役实施中将旧CLI/旧核验测试从当前受支持入口与CI测试集合中退出。该工作是停用旧体系，不是修复旧核验器。
+
+
+## 第八批：旧体系退役边界与CI测试隔离复核
+
+- 核实`scripts/n2d.py`仍注册`legacy`子命令并在执行时导入`legacy_view`；`tests/test_n2d_cli.py`明确断言该入口和旧项目验证脚本必须可用。
+- `tests/test_n2d_configured_validation.py::test_legacy_actual_records`读取仓库内真实作品`projects/san-sui-ping-yao/00-project/artifact-manifest.json`，验证legacy投影结果；这不是合成临时项目测试。
+- `tests/test_n2d_validation.py`仍覆盖旧`Validator`项目清单模型及历史P1/P2/P10等门禁。当前CI通过`unittest discover -s tests -v`会执行整个测试目录，因此这些旧测试仍在持续运行。
+- `scripts/n2d_validation.py`并非整体可删除：`validate_configured`、`check_prompt_references`等仍被新版CLI调用；需在未来退役实施中区分旧`Validator/legacy_view/legacy CLI`与新版配置校验和提示词检查，不可粗暴删除整个模块。
+- `README.md`第38行仍将`validate_project.py`和`validate_artifacts.py`称为可按需手动运行的项目辅助工具，与新项目唯一新版体系决策冲突。
+- `test_ci_scope_policy.py`对真实项目目录的检测只匹配两种固定字符串写法，漏掉了上面通过`Path(__file__).resolve().parents[1]`构造的真实项目路径；因此该测试目前提供了不完整的隔离保证。
+- 本批只做静态审查和问题登记，没有修改旧CLI、旧核验器、旧测试或README执行入口，也没有运行测试/CI。
