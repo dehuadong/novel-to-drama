@@ -8,10 +8,10 @@
 
 ## 能力配置
 
-从统一模型能力记录读取模型及版本、reference_types、max_reference_counts、max_duration_seconds。新增模型采用相同配置结构。能力依据及核验日期随配置维护；未确认的参数留空并标记待核实。
+从统一模型能力记录读取模型及版本、reference_types、max_reference_counts、max_duration_seconds、max_total_references、max_text_characters。新增模型采用相同配置结构。能力依据及核验日期随配置维护；未确认的参数留空并标记待核实。
 
 <!-- N2D-P12-TPL-MODEL -->
-模型标识及版本｜参考类型｜各类型数量上限｜单次生成时长上限｜能力依据及核验日期｜待确认项。
+模型标识及版本｜参考类型｜各类型数量上限｜单次生成时长上限｜综合参考数量上限｜文本字符上限｜能力依据及核验日期｜待确认项。
 
 ## 能力应用
 
