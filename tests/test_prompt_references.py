@@ -297,7 +297,8 @@ class PromptReferences(unittest.TestCase):
             self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
             for value in data["values"].values():
                 self.assertIn(value, result["prompt"])
-            self.assertNotRegex(result["prompt"], r"room-master|N2D-|\\[REF:|图像输入侧")
+            for token in ("room-master", "N2D-", "[REF:", "图像输入侧"):
+                self.assertNotIn(token, result["prompt"])
             record["asset_id"] = "other-room"
             save()
             code, envelope = invoke()
