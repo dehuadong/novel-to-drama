@@ -48,8 +48,8 @@ def compile_prompt(kind, payload, *, resolved_records=None):
                     raise ConfigError("INVALID_STYLE_TRANSLATION", "invalid evidence fields")
                 if any(not isinstance(v, str) or not v.strip() for v in item.values()):
                     raise ConfigError("INVALID_STYLE_TRANSLATION", "empty evidence field")
-                if payload.get("template_id") in ("WHITE-EMPTY", "WHITE-BLOCK"):
-                    raise ConfigError("WHITE_MODEL_STYLE_TRANSLATION", "white model geometry must not receive final visual style candidates")
+                if payload.get("template_id") in ("WHITE-EMPTY", "WHITE-BLOCK") and item["candidate_slot"] not in ("reference_roles", "negative_constraints"):
+                    raise ConfigError("WHITE_MODEL_STYLE_TRANSLATION", "white model accepts only reference or exclusion evidence; geometry is defined by the template")
                 parameter = extracted["parameters"].get(item["candidate_slot"])
                 if parameter is None:
                     raise ConfigError("INVALID_STYLE_TRANSLATION", "candidate slot unavailable for phase")
