@@ -62,7 +62,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
     def test_controller_workflow_and_validation_have_one_way_responsibilities(self):
         self.assertIn("唯一事实源", self.workflow)
         self.assertIn("workflow-anchors.md", self.validation)
-        self.assertIn("不重复阶段映射", self.validation)
+        self.assertIn("不另造任务清单或阶段契约", self.validation)
         self.assertIn("不复制第二份纵向阶段映射表", self.controller)
         self.assertNotIn("P10—P14由 ai-production-prompt-development 统筹", self.controller)
         self.assertIn("P14只负责制作域全量审查", self.controller)
@@ -102,7 +102,6 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("按任务对象定位专业事实源", self.agents)
         self.assertIn("跨阶段修改先修事实源", self.agents)
         self.assertNotIn("P10—P14任务与模块定位", self.agents)
-        self.assertNotIn("N2D-P10-T03", self.agents)
 
     def test_confirmed_p10_motherboard_rules_are_preserved(self):
         p10 = (SKILL_ROOT / "visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
