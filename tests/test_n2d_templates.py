@@ -61,6 +61,38 @@ class TemplateTests(unittest.TestCase):
                     with self.assertRaises(ConfigError):
                         compile_prompt("image", payload)
 
+    def test_style_reference_roles_and_conditional_exclusions(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        code, extracted = self.style_extract_09()
+        self.assertEqual(code, 0, extracted)
+        params = extracted["result"]["parameters"]
+        role = "保持所附人物的脸型、发型及身份，不继承原图构图"
+        exclusion = "避免塑胶质感与柔光美颜"
+        values = {"changes": "换为深蓝交领棉布衣，保留原有身份。"+role,
+                  "composition": "四格身份板，纯灰背景，均匀中性照明。"+exclusion}
+        references = [{"asset": "CHAR-MASTER", "role": "身份、脸型、发型；不继承服饰或构图",
+                       "status": "planned", "template_id": "CHAR-4", "identity_id": "PERSON-A"}]
+        payload = {"schema_version": 1, "template_id": "CHAR-4", "creation_mode": "derivative",
+                   "identity_id": "PERSON-A", "values": values, "references": references,
+                   "style_ref": {"id": "09", "version": "1"},
+                   "style_translation": [
+                       {"candidate_slot": "reference_roles",
+                        "candidate": params["reference_roles"]["baseline_candidate"],
+                        "translated_text": role, "reason": "换装目标不继承旧服饰"},
+                       {"candidate_slot": "negative_constraints",
+                        "candidate": params["negative_constraints"]["optional_techniques"][0],
+                        "translated_text": exclusion, "reason": "仅排除真人身份表现风险"}]}
+        result = compile_prompt("image", payload)
+        self.assertEqual(result["style_translation"]["status"], "EVIDENCE_MATCHED")
+        self.assertEqual(result["references"], references)
+        self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
+        self.assertIn("深蓝交领棉布衣", result["prompt"])
+        self.assertNotRegex(result["prompt"], r"CHAR-MASTER|PERSON-A|兵器|体积雾|120fps|西式奇幻铠甲")
+        self.assertTrue(params["vfx"]["conditions"])
+        self.assertTrue(params["tone"]["conditions"])
+        self.assertNotIn(params["tone"]["baseline_candidate"], result["prompt"])
+
     def test_static_vfx_independent_style_translation(self):
         sys.path.insert(0, str(ROOT / "scripts"))
         from n2d_compile import compile_prompt
