@@ -648,8 +648,8 @@
       "evidence_url": "https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
       "verified_on": "2026-12-06",
       "max_total_references": 50,
-      "max_text_characters": null,
-      "source_note": "综合数量50为各类型已登记上限之和；提示词字符上限按具体平台核实，暂不设模型通用值。"
+      "max_text_characters": 15000,
+      "source_note": "综合数量50为各类型上限之和；字符上限15000采用此前核查的 Runway API 参数作为当前设计预算，不代表所有平台统一限制。"
     },
     {
       "model_key": "happywan",
