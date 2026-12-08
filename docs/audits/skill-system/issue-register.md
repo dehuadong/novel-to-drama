@@ -18,7 +18,7 @@
 | AUD-D6-003 | D6 | `scripts/validate_witness_fidelity.py` 是未被当前技能、脚本README或项目核验入口引用的WUGUO/40回专用转录一致性工具，默认路径仍使用`digital-witnesses/wuguo`及`authoritative-text/san-sui-ping-yao-40-wuguo-v0.1`；与当前通用P1边界及既有用户决定存在潜在冲突，需确定其归档/删除/隔离策略 | confirmed | S2 |
 | AUD-D4-002 | D4 | P9-T01—T08详细锚点存在，但主技能任务链到详细执行章节的定位闭环仍需逐项核验；不能把已有锚点误报为不存在 | probable | S2 |
 | AUD-D4-003 | D4 | P12-T01要求执行模型适配，且当前项目已确认使用Seedance 2.5全能参考；任务定义只装配P12-T01、M01、M02，没有装配已登记的`n2d-p12-adapter-seedance25`。`test_p12_seedance_adapter_registered_separately`只验证可单独读取，任务资源测试也未把适配器纳入T01实际装配，故默认P12任务上下文缺少专用适配契约 | confirmed | S2 |
-| AUD-D4-004 | D4 | P11-T02所装配的M02明确要求状态事件记录引用P11-M07，但T02任务资源未装配M07；P11-T03所装配的M04又引用M01的镜头取舍职责，但T03资源未装配M01。需判断这些引用是仅供回查还是任务必读，不能直接认定为缺陷 | needs_research | S2 |
+| AUD-D4-004 | D4 | P11-T02负责空间/人物初态及道具交接；M02明确要求道具实例、持有者、手位及前后状态事件按M07模板记录，M03也要求交接后持有状态明确，但T02 required_resources未装配M07，已确认T02状态事件设计缺少其引用的专业事实源。T03-M04对M01镜头取舍职责的引用属于前置任务产物继承问题，结合AUD-D4-010判断，不据此要求无条件重复装配M01 | confirmed | S2 |
 | AUD-D4-005 | D4/D7 | `n2d_resources.task()` 返回依赖任务ID顺序，但只装配当前任务的required/conditional resources，不自动合并依赖任务的资源。需确认执行协议是否要求调用者显式执行/读取依赖任务，及局部任务路由是否能安全处理该约定 | confirmed | S1 |
 | AUD-D4-006 | D4 | P13-M04将P12-M07作为P12段内声音事实源，P14-M01/M04引用P11-M07、P12-M07及P13-M01—M04；对应P13/P14任务定义未显式装配这些跨阶段模块。需区分回查项目事实记录与必读专业模块的边界 | needs_research | S2 |
 | AUD-D4-007 | D4 | workflow-anchors.md正式列出P6-T01—T04，并规定任务锚点必须标记实际执行小节；但总控SKILL.md仅在N2D-ENTRY-P6之后以普通项目符号列出四个任务，没有对应任务锚点注释或独立可定位小节 | confirmed | S2 |
@@ -56,6 +56,7 @@
 | AUD-D5-004 | D2/D5/D6 | `workflow-anchors.md`第175行仍称`--project`用于旧接口兼容或显式初始化根；`phase-validation-spec.md`第46行则明确新项目必须使用`--config FILE`，旧布局命令不提供兼容回退。两份当前规范对旧参数是否仍受支持表述冲突；新版CLI的`project`、`video-check`子命令还保留`--project`别名。需按用户确认的新版唯一执行原则统一规范并明确参数退役边界 | confirmed | S1 |
 | AUD-D7-022 | D7 | `test_n2d_resources.py::test_p0_exact_task_section`只断言P0-T01—T05的`dependency_order`长度分别为0—4，没有断言具体前置任务ID顺序；若P0任务依赖对象错误但数量不变，该测试仍可能通过。`test_registered_p0`也只检查资源正文包含任务ID，未验证每个P0任务的实际资源ID集合与任务定义一致 | confirmed | S2 |
 | AUD-D7-023 | D7 | `test_shared_style_to_independent_prompt`只以风格卡01为例，先提取P10参数，再由测试代码人工填写CHAR-4模板变量；它没有覆盖多媒介、多资产类型，也未验证不同风格卡的reference_roles、materials、vfx、negative_constraints及conditions如何被专业选择并转译到人物/场景/道具/静态特效提示词。风格卡Schema/索引/阶段提取测试不能替代风格到资产提示词的跨层回归 | confirmed | S2 |
+| AUD-D7-024 | D7 | `scripts/n2d_storyboard.py`只检查每个镜头的`camera`字段是否为dict；空对象`{}`也能通过MISSING_CAMERA_PROJECTION检查。`tests/test_n2d_storyboard.py`只使用含world_direction等字段的摄影机对象，没有空对象负例。当前规则允许未知距离等未知值，但不应把完全空的投影容器视为已提供摄影机投影 | confirmed | S2 |
 | AUD-D4-017 | D4/D6 | 仓库根README仍将`validate_project.py`与`validate_artifacts.py`描述为可按需手动运行的项目辅助工具，并将其命令说明链接到`scripts/README.md`；这与用户确认的“旧体系退出当前受支持工作流、不提供兼容”的决定冲突。需修正当前用户入口文档，保留历史代码不等于继续推荐使用 | confirmed | S2 |
 | AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | confirmed | S2 |
 | AUD-D4-016 | D4/D7 | 旧项目核验器虽已从新版项目工作流退役，但`n2d.py`仍注册`legacy`子命令，旧项目验证脚本仍可调用，部分当前子命令还保留`--project`作为`--config`别名；`test_n2d_cli.py`断言旧入口必须存在，`test_n2d_configured_validation.py`保留对真实作品旧`00-project`清单的legacy读取测试。当前CI使用`unittest discover -s tests`，会继续执行这些旧体系测试。需将旧CLI/旧参数兼容入口及旧核验测试从当前受支持入口/CI测试集合中退出，旧源码可作为历史留档；不得修复旧规则以追赶新版 | confirmed | S1 |
@@ -250,3 +251,14 @@
 - 风格库结构测试覆盖74卡、媒介分类、参数槽、Schema、索引、查询推荐及阶段提取；但风格卡到P10提示词的集成样例仅用卡01，并由测试代码人工填写CHAR-4变量，未覆盖多媒介、多资产类型及卡片条件/负向约束转译。新增AUD-D7-023（S2）。
 - 明确模板编译器将语义状态标记为NEEDS_REVIEW是正确边界；机械插值成功不等于专业语义验收，不应通过自动化替代专业审稿。
 - 本批未运行测试/CLI/CI，未修改任何技能、任务、资源注册、模板、脚本、测试或fixture；不进入整改实施。
+
+
+## 第十一批：P11分镜设计、镜头语言与故事板预演反向核验
+
+- 新增独立报告：[`D11-p11-storyboard-and-previsualization-review.md`](D11-p11-storyboard-and-previsualization-review.md)。
+- 核对P11专项技能、M01—M09、七类模板锚点、T01—T05任务定义与资源注册、`n2d_storyboard.py`、`test_n2d_storyboard.py`、`test_production_prompt_contract.py`及跨阶段路由fixture。
+- AUD-D4-004更新为confirmed：T02处理人物/道具交接状态，但M02/M03要求按M07记录状态事件，T02未装配M07；T03对M01的引用继续结合前置产物继承问题AUD-D4-010判断，不要求无条件重复加载M01。
+- 新增AUD-D7-024（S2）：摄影机投影字段只检查dict类型，空对象也可能通过；现有测试缺少空camera负例。未知距离仍应允许保留，不应强制编造。
+- P11专业规则测试仍以资源锚点、结构引用、状态事件和面板映射为主；空间轴线、无依据换位、动作接触因果及信息可达性尚无可重复的受控专业审查样例。本批将其作为最终整改设计方向记录，不另造重复问题ID。
+- P11自然语言路由矩阵已有R17—R19等案例，但自动化fixture中P11独立自然语言请求仍有限；沿用AUD-D3-001。
+- 本批未运行测试/CLI/CI，未修改技能、任务定义、资源注册、校验器或测试代码。
