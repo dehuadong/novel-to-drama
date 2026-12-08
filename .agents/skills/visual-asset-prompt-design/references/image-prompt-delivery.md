@@ -59,6 +59,26 @@
 
 按需使用公共入口 `python scripts/n2d.py prompt-check --input <实际记录路径>` 检查独立正文及其引用映射。输入对象包含 prompt（正文字符串）和 references（引用数组）；每条引用包含 asset（稳定资产/变体标识）、role（继承职责）、status（planned、available 或 bound）。planned 不填写实际 file 或 slot；bound 须有实际 file 与 slot。母版引用只登记在 references 数组及图外接线表，不在 prompt 正文插入 `[REF:...]`、模板ID或资产ID。衍生正文直接以自然语言描述对所附参考图的变化要求；参考图尚未生成时，图外标记 planned，正文仍只保留差异描述。实际生成前将对应图像绑定到平台参考输入，再原样投喂差异正文。无需引用时 references 可为空。机械通过只表示已检查的结构条件成立，不证明素材存在、专业质量或自然语言事实正确；文字阶段媒体就绪检查不适用。不要求为每条提示词另建文件，可从现有记录提取检查输入。
 
+### 衍生目标的编译输入与母版依赖
+
+使用公共入口 compile image，creation_mode=derivative。values 中 changes 写实际替换、增加、删除或状态差异，composition 写本次输出构图；按下表补充专业设计结果，所有字段均为可直接进入正文的非空视觉描述，而非内部任务指令。
+
+| 模板 | 额外必要字段 | 适用母版模板 |
+|---|---|---|
+| N2D-P10-TPL-CHAR-4 | 无 | N2D-P10-TPL-CHAR-4 |
+| N2D-P10-TPL-CHAR-8 | detail_layout、detail_targets | N2D-P10-TPL-CHAR-4 |
+| N2D-P10-TPL-SCENE-MASTER | camera_position、view_direction | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5 |
+| N2D-P10-TPL-SCENE-5 | high_view、front_view、rear_view、left_view、right_view、physical_light | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5 |
+| N2D-P10-TPL-PROP-1 | camera_position、marking | N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4 |
+| N2D-P10-TPL-PROP-4 | detail_target、marking | N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4 |
+| N2D-P10-TPL-GROUP-3 | group_size | N2D-P10-TPL-GROUP-3 |
+| N2D-P10-TPL-WHITE-EMPTY | cutaway | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-WHITE-EMPTY |
+| N2D-P10-TPL-WHITE-BLOCK | people_count、blocking、prop_positions、cutaway | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-WHITE-EMPTY、N2D-P10-TPL-WHITE-BLOCK |
+
+编译接口 template_id 使用上表完整标识去掉固定前缀 N2D-P10-TPL- 后的接口枚举值。复杂道具需要背面视图时，在 values 外提供 back_view_slot（右上或左下），由编译器直接替换对应格位。无剖切或无关键道具时填写实际画面要求，例如保留完整边界、无新增道具，不填内部占位语。
+
+人物使用 identity_id 核对可见个体；其他目标使用 asset_id 核对同一实体，白模使用所属空间实体。references 中登记母版图像目标、template_id、对应实体字段及参考职责。项目上下文解析后核对实际 image_target 记录及来源版本，返回 master_dependency_status=RECORD_MATCHED；未解析仅为 DECLARED_ONLY。八格沿用下节独立身份依赖契约。计划参考不要求真实图片。专业判断仍需按 N2D-P10-M10 及各资产设计模块完成，机械通过不等于视觉验收。
+
 ### 八格细节板的身份依赖
 
 执行 `python scripts/n2d.py compile image --input <实际记录路径>` 时，八格目标使用 template_id=CHAR-8，输入 identity_id 为当前可见个体的稳定身份标识。references 中必须有且仅有一条同 identity_id、template_id=CHAR-4 的身份母版引用；asset 指向该母版的实际或明确规划的图像目标ID，role 写明身份继承及排除职责。planned 允许尚无图像，不允许虚构 file 或 slot。身份标识不得以叙事人物名称替代不同肉身的可见个体标识。
