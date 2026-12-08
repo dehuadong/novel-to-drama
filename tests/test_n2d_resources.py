@@ -49,7 +49,7 @@ class ResourceTests(unittest.TestCase):
             fence = None
             visible = []
             for line in lines:
-                match = re.match(r"^\\s*(`{3,}|~{3,})", line)
+                match = re.match(r"^\s*(`{3,}|~{3,})", line)
                 if match:
                     token = match.group(1)
                     if fence is None:
@@ -60,10 +60,10 @@ class ResourceTests(unittest.TestCase):
                 if fence is None:
                     visible.append(line)
             for index, line in enumerate(visible):
-                if not re.search(r"<!--\\s*N2D-(?:P\\d+-(?:T|M)\\d+|ENTRY-P\\d+-T\\d+)\\b", line):
+                if not re.search(r"<!--\s*N2D-(?:P\d+-(?:T|M)\d+|ENTRY-P\d+-T\d+)\b", line):
                     continue
                 following = next((item for item in visible[index + 1:] if item.strip()), "")
-                self.assertRegex(following, r"^#{1,6}\\s", str(path) + ": " + line)
+                self.assertRegex(following, r"^#{1,6}\s", str(path) + ": " + line)
 
     def test_conditions(self):
         self.assertTrue(condition({"op": "eq", "key": "mode", "value": "r2v"}, {"mode": "r2v"}))
