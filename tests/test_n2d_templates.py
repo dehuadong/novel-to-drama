@@ -132,7 +132,7 @@ class TemplateTests(unittest.TestCase):
             "CHAR-4": ["二维水墨动画，细线勾勒与平涂", "纯灰无接缝背景",
                        "均匀墨色层次与布料线条", "成年男性驿卒，瘦长体态，七头身",
                        "长方脸、细眉、左眉尾小痣", "黑发束髻", "灰蓝交领布衣、布鞋"],
-            "CHAR-8": ["仅补充发丝、衣料与配饰细节，不重复四格身份母版已承载的稳定事实",
+            "CHAR-8": ["发丝细节、衣料织纹与银质发簪特写",
                        "右侧五格上二中二下一"],
             "GROUP-3": ["二维水墨动画，细线勾勒与平涂", "纯灰背景、均匀柔和明暗",
                         "古代驿卒，灰蓝交领布衣、束髻、布鞋",
@@ -161,8 +161,9 @@ class TemplateTests(unittest.TestCase):
                         self.assertNotIn("八格", prompt)
                     elif key == "CHAR-8":
                         self.assertIn("五个局部特写", prompt)
-                        self.assertIn("四格人物身份母版", prompt)
-                        self.assertIn("不得替代四格母版", prompt)
+                        self.assertIn("保持所附人物的身份特征", prompt)
+                        self.assertNotIn("四格母版", prompt)
+                        self.assertNotIn("四格身份母版", prompt)
                         self.assertNotIn("完整人物身份", prompt)
                     else:
                         self.assertIn("不复制同一张脸", prompt)
