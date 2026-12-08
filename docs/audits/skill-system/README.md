@@ -2,6 +2,10 @@
 
 本目录保存技能体系全量审查的实际工作记录，不定义审查标准。
 
+## 用户确认的体系边界
+
+新项目统一从新版P0初始化，不保留旧布局/旧核验器兼容层；既有完成剧本及制作资源保留并按需作为新版输入。旧脚本与测试仅为历史留档，不属于当前项目入口、续作入口或验收依据。详见[新版唯一执行与旧体系退役决定](new-project-only-no-legacy-compatibility.md)。
+
 ## 规范与记录的关系
 
 - **审查规范**：[`docs/standards/skill-system-comprehensive-audit-framework.md`](../../standards/skill-system-comprehensive-audit-framework.md)，规定七个强制审查维度、审查对象、证据要求、执行方法及最终验收范围。

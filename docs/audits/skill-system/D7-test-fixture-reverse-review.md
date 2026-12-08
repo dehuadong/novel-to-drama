@@ -44,7 +44,7 @@
 - `test_p1_edited_text_candidate_validates_full_text_and_chapters`及相关候选包测试要求`base_source_refs`；
 - `test_p1_review_requires_edition_apparatus_files`明确验证缺少校勘/定稿附属文件时失败；
 - `test_p1_accepts_user_approved_source_register_waiver`仍以“来源登记豁免”作为核验场景；
-- 旧布局P1核验路径还存在T07引用。
+- 旧布局P1核验路径还存在T07引用；该路径已退役，不构成新版任务定义缺陷。
 
 当前P1技能已明确：唯一核心交付是完整、忠实、可读、排版统一的正文，不建立来源登记、版本档案或逐字校勘数据库；阶段任务为T01—T06。
 

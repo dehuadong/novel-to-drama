@@ -21,24 +21,25 @@ python scripts/n2d.py project query --config FILE --workline LINE --kind sound_e
 python scripts/n2d.py compile package --input PACKAGE_JSON --config FILE --workline LINE
 python scripts/n2d.py check --config FILE --part production --phase P10
 python scripts/n2d.py check --config FILE --part production --phase P11 --workline LINE
-python scripts/n2d.py legacy --project ROOT --part production
 ```
 
 当前统一文字编译入口支持 `compile image|preview|video|audio|package`。image复用九个锁定资产模板；preview按已确认面板映射逐页装配。既有template、storyboard及style-library入口保留。实际媒体生成不适用。
 
 统一入口输出JSON；0表示本次机械操作成功，1表示检查失败，2表示未决或无法完成。PARTIAL/UNVERIFIED不是通过；参数解析错误输出INVALID_ARGUMENTS JSON诊断；--help仍输出帮助文本。scope、input_versions及coverage按实际操作返回任务、资源、配置契约版本、剧本版本及检查覆盖计数；未登记版本不推测。当前任务定义已登记P0、P10、P11、P12、P13、P14任务；P11条件资源按复杂空间、动作复杂度和术法/VFX实际需求调用。P13声音记录可通过共享项目查询索引；compile audio已支持基于显式P12/P13引用生成文字声音提示词；compile package已支持基于P10–P13显式来源与目标映射生成P14文字交付视图。不得把机械结果当内容验收或自动推进依据。
 
-## 旧布局兼容命令
+## 已退役的旧布局工具（历史留存，不受支持）
 
-以下命令及后续旧接口说明仅适用于历史项目清单结构，不作为新布局入口要求。
+以下旧命令仅为历史代码和历史项目结构留档，不属于当前工作流，不得用于新项目、既有项目续作、阶段验收或CI门禁。旧命令不提供兼容保证，不修复其任务范围、上游依赖或验收规则。既有作品的剧本、人物、场景、分镜、提示词及其他已完成资源继续保留，后续工作直接按新版配置和对应专项技能接续；不要求迁移重建，也不要求用旧工具重新验收。
 
-在技能仓库根目录执行：
+以下命令只用于识别历史工具，不应执行：
+
+历史命令记录（不再作为受支持入口）：
 
 ```bash
-# 技能开发侧：Frontmatter、相对 Markdown 引用、任务锚点重复
+# 技能开发检查仍属于当前工具链；不属于旧项目核验器
 python scripts/validate_skills.py --repo .
 
-# 阶段开始前：项目状态和上游 accepted 门禁
+# 以下项目级命令已退役，仅保留历史记录：
 python scripts/validate_project.py --project /path/to/project --phase P4 --checkpoint entry
 
 # 阶段交付：阶段任务锚点覆盖、任务状态和证据登记
@@ -107,4 +108,4 @@ P14项目索引汇编：`input_versions.resolved`只列交付批次实际引用�
 变化输入可附加 `selector: {"kind":"field","path":["appearance","face"]}`；构建引用的 Ref.selector 使用同一结构。仅明确不相交的字段路径可排除直接构建边；父子路径、缺失或未知选择器保守纳入。选择器由调用者声明，不代表已核实实际差异；传递构建边仍保守传播，不自动重编或撤销验收。旧输入不变。
 
 ### 编译资源版本（ME05-E-T16）
-`compile image` 可指定 `template_sha256`（锁定模板正文摘要）；图像、预演、视频、声音编译可声明 `style_ref: {"id":"01","version":"实际卡版本","sha256":"可选内容摘要"}`。风格摘要按完整卡 JSON 的 UTF-8、键排序、紧凑分隔符计算。版本不符拒绝编译；JSON 输出的 `input_versions.resources` 记录解析身份。未声明风格不推断，声明身份不证明专业参数已正确使用。旧接口兼容，不自动迁移或撤销历史成果；纯文本输出不包含管理封套。
+`compile image` 可指定 `template_sha256`（锁定模板正文摘要）；图像、预演、视频、声音编译可声明 `style_ref: {"id":"01","version":"实际卡版本","sha256":"可选内容摘要"}`。风格摘要按完整卡 JSON 的 UTF-8、键排序、紧凑分隔符计算。版本不符拒绝编译；JSON 输出的 `input_versions.resources` 记录解析身份。未声明风格不推断，声明身份不证明专业参数已正确使用。当前编译入口不提供旧接口兼容；不自动迁移或撤销既有历史成果，纯文本输出不包含管理封套。
