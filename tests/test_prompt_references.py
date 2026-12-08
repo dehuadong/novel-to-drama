@@ -52,6 +52,8 @@ class PromptReferences(unittest.TestCase):
                 slots = compile_template(template)["slots"]
                 values = {slot["name"]: "已确认专业描述" for slot in slots if slot["required"]}
                 request = {"schema_version": 1, "template_id": template, "values": values}
+                if template == "CHAR-8":
+                    request.update(identity_id="person-1", references=[{"asset": "master-1", "role": "identity", "status": "planned", "template_id": "CHAR-4", "identity_id": "person-1"}])
                 run = subprocess.run([sys.executable, str(root / "scripts/n2d.py"),
                                       "compile", "image", "--input", "-"],
                                      input=json.dumps(request, ensure_ascii=False),
@@ -86,3 +88,21 @@ class PromptReferences(unittest.TestCase):
         values[first] = "参考[REF:character]"
         with self.assertRaises(ConfigError):
             compile_prompt("image", data)
+
+    def test_detail_board_identity_master_contract(self):
+        from n2d_compile import compile_prompt
+        from n2d_templates import compile_template
+        from n2d_core import ConfigError
+        values = {s["name"]: "明确细节" for s in compile_template("CHAR-8")["slots"] if s["required"]}
+        data = {"schema_version": 1, "template_id": "CHAR-8", "identity_id": "person-1", "values": values}
+        master = {"asset": "master-1", "role": "identity", "status": "planned", "template_id": "CHAR-4", "identity_id": "person-1"}
+        for refs in ([], [{**master, "identity_id": "person-2"}], [{**master, "template_id": "CHAR-8"}], [master, {**master, "asset": "master-2"}]):
+            with self.subTest(refs=refs), self.assertRaises(ConfigError) as error:
+                compile_prompt("image", {**data, "references": refs})
+            self.assertEqual(error.exception.code, "IDENTITY_MASTER_REQUIRED")
+        for status in ("planned", "available"):
+            ref = {**master, "status": status}
+            result = compile_prompt("image", {**data, "references": [ref]})
+            self.assertEqual(result["references"], [ref])
+            self.assertNotIn("master-1", result["prompt"])
+            self.assertEqual(result["semantic_status"], "NEEDS_REVIEW")
