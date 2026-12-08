@@ -202,6 +202,12 @@ class TemplateTests(unittest.TestCase):
                     else:
                         self.assertIn("不复制同一张脸", prompt)
 
+    def style_extract_09(self):
+        p = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "style", "extract",
+                            "--id", "09", "--phase", "P10", "--version", "1"],
+                           capture_output=True, text=True, encoding="utf-8")
+        return p.returncode, json.loads(p.stdout)
+
     def test_master_and_prop_professional_examples(self):
         examples = {"SCENE-MASTER":{"选定视觉风格的完整成像描述":"真人写实，木材与灰砖自然质感","时代、地域、空间用途及建筑/自然环境特征":"古代木构驿站值房","空间尺度、固定方向、边界、入口、垂直层级":"东西宽6米、南北深8米、净高3.6米，南门入口","固定陈设或地标的具体数量、方位及相互关系，通行空间":"北侧一张桌案，东墙一扇木格窗，西墙一座木架，中央通道畅通","建筑、地面、墙体、屋顶或自然地貌的材质、色彩、工艺和使用痕迹":"灰砖地、原木梁柱、白灰墙，陈设完好","具体可实现的观察位置":"南门内侧","固定方向或地标":"北侧桌案","主要空间及纵深":"中央通道及室内纵深","按空间类型展开实际可见结构：室内保留完整墙顶，室外保留建筑与地形关系，自然街巷保留道路与地标轴；只保留适用描述":"保留完整墙顶","时段、主光源位置及入射方向、环境反射、阴影、空气介质与当前状态":"午后东窗漫射自然光，空气清澈","项目光影和色彩基调":"低饱和自然木色"},"PROP-1":{"完整视觉风格":"真人写实","道具名、时代地域及用途对应的可见形态":"古代驿站存放文书的长方木匣","尺寸比例":"长30厘米、宽20厘米、高12厘米","轮廓、部件结构及连接":"平盖、后侧双铜铰链、前侧铜扣","材质、工艺、纹样、颜色、使用痕迹":"深褐木材、素面、边角轻微磨损","明确状态及残损范围":"闭合完好","选定固定中性背景":"纯灰背景","水平平拍或轻微俯视的一个确定机位":"轻微俯视","选定标注规则":"无管理文字"},"PROP-4":{"完整视觉风格":"真人写实","选定固定中性背景":"纯灰无接缝背景","道具名、时代用途、尺寸比例、轮廓、结构、材质工艺、色彩纹样、磨损、当前状态":"古代驿站文书木匣，长30厘米、宽20厘米、高12厘米，深褐木材，平盖、后侧双铜铰链、前侧铜扣，边角轻微磨损，闭合完好","关键结构或纹样特写":"前侧铜扣结构特写","若关键叙事信息在背面，将一个非必要格明确替换为背面完整视图；最终只保留确定四格，不增加格数":"左下","选定标注规则":"无管理文字"}}
         with tempfile.TemporaryDirectory() as tmp:
@@ -216,6 +222,28 @@ class TemplateTests(unittest.TestCase):
                     self.assertEqual(code, 0, out)
                     prompt = out["result"]["prompt"]
                     self.assertNotRegex(prompt, r"N2D-|〔|〕|同上")
+                    if key in ("SCENE-MASTER", "PROP-1"):
+                        sys.path.insert(0, str(ROOT / "scripts"))
+                        from n2d_compile import compile_prompt
+                        code, extracted = self.style_extract_09()
+                        self.assertEqual(code, 0, extracted)
+                        slot = "imaging" if key == "SCENE-MASTER" else "materials"
+                        field = "选定视觉风格的完整成像描述" if key == "SCENE-MASTER" else "完整视觉风格"
+                        phrase = ("真人写实，木梁高光自然收敛，灰砖保持自然质感" if key == "SCENE-MASTER"
+                                  else "真人写实，铜扣呈冷硬金属高光")
+                        values[field] = phrase
+                        payload = {"schema_version": 1, "template_id": key, "values": values,
+                                   "style_ref": {"id": "09", "version": "1"},
+                                   "style_translation": [{"candidate_slot": slot,
+                                       "candidate": extracted["result"]["parameters"][slot]["baseline_candidate"],
+                                       "translated_text": phrase,
+                                       "reason": "保留既定空间或道具结构及实际光源，仅转译成像或材质"}]}
+                        result = compile_prompt("image", payload)
+                        self.assertEqual(result["style_translation"]["status"], "EVIDENCE_MATCHED")
+                        prompt = result["prompt"]
+                        for value in values.values():
+                            self.assertIn(value, prompt)
+                        self.assertNotRegex(prompt, r"120fps|体积雾|N2D-|〔|〕")
                     if key == "SCENE-MASTER":
                         self.assertIn("保留完整墙顶", prompt)
                         self.assertIn("中央通道畅通", prompt)
@@ -278,7 +306,17 @@ class TemplateTests(unittest.TestCase):
             path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
             code, compiled = cli("template", "CHAR-4", "--input", str(path))
             self.assertEqual(code, 0, compiled)
-            prompt = compiled["result"]["prompt"]
+            sys.path.insert(0, str(ROOT / "scripts"))
+            from n2d_compile import compile_prompt
+            result = compile_prompt("image", {"schema_version": 1, "template_id": "CHAR-4",
+                "values": values, "style_ref": {"id": "01", "version": "1"},
+                "style_translation": [{"candidate_slot": "imaging",
+                    "candidate": params["imaging"]["baseline_candidate"],
+                    "translated_text": values["已选视觉风格"],
+                    "reason": "保留中性照明与人物身份，仅采用成像色彩观感"}]})
+            self.assertEqual(result["style_translation"]["status"], "EVIDENCE_MATCHED")
+            prompt = result["prompt"]
+            self.assertEqual(prompt, compiled["result"]["prompt"])
             for fact in values.values():
                 self.assertIn(fact, prompt)
             self.assertIn("柔和均匀中性照明", prompt)
