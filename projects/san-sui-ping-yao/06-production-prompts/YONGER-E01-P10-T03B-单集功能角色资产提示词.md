@@ -8,7 +8,7 @@
 {
   "id": "C-003-004-PAIR-01",
   "kind": "image_target",
-  "asset_ref": [
+  "asset_refs": [
     "C-003",
     "C-004"
   ],
