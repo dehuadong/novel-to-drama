@@ -483,30 +483,6 @@
       "anchor": "N2D-P12-M08"
     },
     {
-      "id": "n2d-p12-adapter-seedance25",
-      "path": ".agents/skills/shot-prompt-design/references/seedance-25-text-video-prompts.md",
-      "kind": "markdown",
-      "version": "1",
-      "anchor": "N2D-P12-ADAPTER-SEEDANCE25",
-      "model_key": "seedance25",
-      "model_capabilities": {
-        "model": "Seedance 2.5",
-        "reference_types": [
-          "image",
-          "video",
-          "audio"
-        ],
-        "max_reference_counts": {
-          "image": 30,
-          "video": 10,
-          "audio": 10
-        },
-        "max_duration_seconds": 30,
-        "evidence_url": "https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
-        "verified_on": "2026-12-06"
-      }
-    },
-    {
       "id": "p13-entry",
       "path": ".agents/skills/audio-editing-design/SKILL.md",
       "kind": "markdown",
@@ -652,6 +628,25 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P10-M10"
+    }
+  ],
+  "model_capabilities": [
+    {
+      "model_key": "seedance25",
+      "model": "Seedance 2.5",
+      "reference_types": [
+        "image",
+        "video",
+        "audio"
+      ],
+      "max_reference_counts": {
+        "image": 30,
+        "video": 10,
+        "audio": 10
+      },
+      "max_duration_seconds": 30,
+      "evidence_url": "https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
+      "verified_on": "2026-12-06"
     }
   ]
 }
