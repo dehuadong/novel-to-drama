@@ -53,6 +53,7 @@
 | AUD-D7-019 | D7 | `test_skill_routing_consistency.py`验证总控路由表与实际专项技能入口/模块锚点，但不对照`workflow-anchors.md`中的阶段—技能—入口—任务范围映射；`test_n2d_resources.py`仅检查部分P12—P14任务范围，未对全部P0—P14映射建立跨文件一致性断言，阶段路由表与状态协议可能漂移而测试仍通过 | confirmed | S2 |
 | AUD-D4-015 | D4 | P14-T04在P14专项技能中明确要求视频提示词按N2D-P12-M05唯一七段式模板及N2D-P12-ADAPTER-SEEDANCE25适配契约审查，但task-definitions实际只装配P14-T04、P14-M04、P12-M08，漏载P12-M05及Seedance adapter；P14-M04的部分模式审查规则不能替代七段式正文模板和完整适配契约 | confirmed | S1 |
 | AUD-D7-020 | D7 | `test_n2d_resources.py::test_p14_quality_review_reuses_p12_single_source`只断言P14-M04与P12-M08已装配，没有断言P14-T04同时装配专项技能明确要求的P12-M05和Seedance adapter，导致P14视频终审资源漏载未被测试发现 | confirmed | S1 |
+| AUD-D4-016 | D4/D7 | 旧项目核验器虽已从新版项目工作流退役，但旧CLI入口/旧测试文件仍留在`scripts/`与`tests/`；当前CI使用`unittest discover -s tests`，会继续执行旧核验器测试。需将旧CLI及旧核验测试从当前受支持入口/CI测试集合中退出，旧源码可作为历史留档；不得修复旧规则以追赶新版 | confirmed | S1 |
 | AUD-D4-008 | D4/D5 | 经重新读取当前`tests/fixtures/cross_stage_skill_routing_cases.json`，RT-13完整重做P11只列M01—M04、M07—M09，并未把M05/M06列为必需模块；task-definitions将M05/M06按动作复杂度/术法VFX条件加载，fixture与任务条件一致。原登记依据与当前文件不符，撤销该问题 | not_an_issue | S2 |
 
 
@@ -208,3 +209,6 @@
 - AUD-D7-011/AUD-D7-012：旧核验器测试断言。
 
 历史脚本、测试和项目文件可留在Git中作为回溯资料，但不应被当作新项目入口、既有项目续作入口、当前验收依据或兼容性承诺。当前文档应明确标注退役；不以修复旧核验器来满足新版规则。
+
+
+- `AUD-D4-016`补充：本轮核实当前CI的`unittest discover -s tests -v`会发现旧布局核验器测试文件；旧测试虽然不属于项目内容验收，却仍被技能仓库CI持续执行。因此“旧体系退出当前工作流”还需要在后续退役实施中将旧CLI/旧核验测试从当前受支持入口与CI测试集合中退出。该工作是停用旧体系，不是修复旧核验器。
