@@ -175,6 +175,12 @@
           true,
           false
         ]
+      },
+      "optional_context_choices": {
+        "identity_master_state": [
+          "existing",
+          "planned"
+        ]
       }
     },
     {
@@ -610,6 +616,10 @@
         "static_vfx": [
           true,
           false
+        ],
+        "identity_master_state": [
+          "existing",
+          "planned"
         ]
       }
     },
