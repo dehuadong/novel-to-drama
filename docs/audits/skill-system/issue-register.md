@@ -17,7 +17,7 @@
 | AUD-D6-002 | D6 | P9 screenplay-writing与p9-editorial-pipeline同时描述编辑、连续性和验收内容；目前确认存在内容交叉，但是否形成多个权威定义需完成逐段事实源归属核对 | probable | S2 |
 | AUD-D6-003 | D6 | `scripts/validate_witness_fidelity.py` 是未被当前技能、脚本README或项目核验入口引用的WUGUO/40回专用转录一致性工具，默认路径仍使用`digital-witnesses/wuguo`及`authoritative-text/san-sui-ping-yao-40-wuguo-v0.1`；与当前通用P1边界及既有用户决定存在潜在冲突，需确定其归档/删除/隔离策略 | confirmed | S2 |
 | AUD-D4-002 | D4 | P9-T01—T08详细锚点存在，但主技能任务链到详细执行章节的定位闭环仍需逐项核验；不能把已有锚点误报为不存在 | probable | S2 |
-| AUD-D4-003 | D4 | P12-T01要求执行模型适配；任务定义只装配P12-T01、M01、M02，没有装配已登记的Seedance 2.5专用适配器资源；M01仅在正文中指向该适配器，需确认机械调用契约是否要求显式装配 | probable | S2 |
+| AUD-D4-003 | D4 | P12-T01要求执行模型适配，且当前项目已确认使用Seedance 2.5全能参考；任务定义只装配P12-T01、M01、M02，没有装配已登记的`n2d-p12-adapter-seedance25`。`test_p12_seedance_adapter_registered_separately`只验证可单独读取，任务资源测试也未把适配器纳入T01实际装配，故默认P12任务上下文缺少专用适配契约 | confirmed | S2 |
 | AUD-D4-004 | D4 | P11-T02所装配的M02明确要求状态事件记录引用P11-M07，但T02任务资源未装配M07；P11-T03所装配的M04又引用M01的镜头取舍职责，但T03资源未装配M01。需判断这些引用是仅供回查还是任务必读，不能直接认定为缺陷 | needs_research | S2 |
 | AUD-D4-005 | D4/D7 | `n2d_resources.task()` 返回依赖任务ID顺序，但只装配当前任务的required/conditional resources，不自动合并依赖任务的资源。需确认执行协议是否要求调用者显式执行/读取依赖任务，及局部任务路由是否能安全处理该约定 | confirmed | S1 |
 | AUD-D4-006 | D4 | P13-M04将P12-M07作为P12段内声音事实源，P14-M01/M04引用P11-M07、P12-M07及P13-M01—M04；对应P13/P14任务定义未显式装配这些跨阶段模块。需区分回查项目事实记录与必读专业模块的边界 | needs_research | S2 |
@@ -48,6 +48,7 @@
 | AUD-D7-015 | D7 | P6在workflow-anchors中正式声明T01—T04，并明确要求任务锚点标记实际执行小节；总控SKILL仅以反引号任务清单列出四项，没有对应HTML任务锚点，现有测试只检查P6入口而未发现任务锚点缺失 | confirmed | S2 |
 | AUD-D4-014 | D4/D7 | 旧布局核验器`n2d_validation.py`的`TASKS`常量把P9限定为T01—T03，而P9正式技能及workflow-anchors已扩展为T01—T08；旧布局项目任务状态核验无法覆盖T04—T08，可能错误报告P9任务状态完整 | confirmed | S2 |
 | AUD-D7-016 | D7 | 当前14个跨阶段路由fixture没有P5—P9任务对象场景；技能路由一致性测试验证P5/P7/P8/P9阶段入口存在，但没有验证用户提出局部改写对白、调整人物弧线、重构场景结构、重做独立审稿/连续性审查时能否准确路由到对应任务及专业细则 | confirmed | S2 |
+| AUD-D7-017 | D7 | P13已建立可选BGM Cue Sheet，含Cue版本、来源范围、P12引用、计划/实际时间、检索筛选、原创音乐提示词、素材/听审/版权等独立状态；现有`test_n2d_audio.py`与`test_n2d_sound_records.py`只覆盖通用声音记录编译/索引，`test_production_prompt_contract.py::test_p13_audio_reference_is_wired`只检查P13参考文件存在，未验证Cue Sheet字段契约、可选性、状态独立性及P12补充/替代关系；P14也缺少针对这些Cue证据边界的回归断言 | confirmed | S2 |
 | AUD-D4-008 | D4/D5 | RT-13“完整重做P11”路由fixture无条件列出M05动作设计和M06术法/VFX模块，但task-definitions将二者设为按action_complexity/spell_vfx条件加载；需确认完整重做是否应按剧本实际内容条件装配，而非无条件读取全部可选模块 | needs_research | S2 |
 
 
@@ -132,3 +133,12 @@
 - 批次报告引用问题ID；不在批次报告中另造一套独立编号。
 - 未完成核实的事项明确标记 `needs_research` 或 `probable`，不得改写为已确认事实。
 - 本登记不替代七维框架，也不作为整改实施授权。
+
+
+### 2.4 P10—P14专项审查补充
+
+- P10已有问题继续沿用既有登记：`AUD-D5-001`（四格基础/八格附加规则与任务单选字段冲突）、`AUD-D4-001`（M10未注册/未装配）、`AUD-D4-012`（T04按对象路由与必需资源过度装配）、`AUD-D7-004`及`AUD-D7-009`（测试没有贯通专业模块与实际机械装配）。本批复核未重复创建同根因问题。
+- P11的模块交叉引用与条件资源装配继续沿用`AUD-D4-004`、`AUD-D4-008`等既有待研究项；本批确认M01/M04等职责交叉是有意的专业引用，仍需结合局部任务装配和依赖状态判定是否必须同步加载，不直接认定为重复事实源。
+- P12确认`N2D-P12-M05`是唯一七段式正文模板，Seedance适配器独立维护官方能力/模式契约；但`N2D-P12-T01`未将已登记的专用适配器纳入实际资源装配，已将`AUD-D4-003`从probable更新为confirmed。对应测试缺口已由`AUD-D7-005`记录。
+- P13的BGM Cue Sheet已按研究设计进入`N2D-P13-M03`，并明确为按需使用；不新增模块是正确的。新增`AUD-D7-017`只针对Cue字段/状态/补充替代语义缺少直接回归测试，不表示Cue Sheet本身缺失。
+- P14已在`N2D-P14-M04`中采用引用式声音终审，并在`N2D-P14-M05`中规定源稿/执行稿派生关系。现有路由fixture的P14冲突样例偏重人物视觉身份，没有独立覆盖P12生成内声音与P13后期Cue冲突、来源重复或版权状态证据不足的自然语言请求；此项作为`AUD-D3-001`横向路由矩阵未完成的一部分继续追踪，不另造重复问题ID。
