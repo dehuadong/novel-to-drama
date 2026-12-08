@@ -17,6 +17,7 @@
 | 第三批 | P10—P14 | [P10—P14专项审查记录](P10-P14-review.md) |
 | 第四批 | P0—P14跨阶段集成 | [跨阶段集成审查记录](P0-P14-integration-review.md) |
 | 第五批 | D1/D3/D5/D7收口矩阵 | [P0—P14路由与规则追踪矩阵](P0-P14-routing-and-rule-matrix.md) |
+| 第六批 | P11—P14资源装配深度复核 | [P11—P14资源装配审查](P11-P14-resource-deep-review.md) |
 
 ## 维护规则
 

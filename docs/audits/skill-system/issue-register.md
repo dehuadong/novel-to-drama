@@ -51,6 +51,8 @@
 | AUD-D7-017 | D7 | P13已建立可选BGM Cue Sheet，含Cue版本、来源范围、P12引用、计划/实际时间、检索筛选、原创音乐提示词、素材/听审/版权等独立状态；现有`test_n2d_audio.py`与`test_n2d_sound_records.py`只覆盖通用声音记录编译/索引，`test_production_prompt_contract.py::test_p13_audio_reference_is_wired`只检查P13参考文件存在，未验证Cue Sheet字段契约、可选性、状态独立性及P12补充/替代关系；P14也缺少针对这些Cue证据边界的回归断言 | confirmed | S2 |
 | AUD-D7-018 | D7 | `tests/test_skill_routing_consistency.py::test_agents_remains_short_and_contains_only_the_generic_source_guard`断言AGENTS.md字符数小于1600；当前AGENTS.md实际为1696字符，静态对照即可确认该断言不成立，若执行该测试将失败。测试的固定长度门槛与当前已批准的仓库规范内容不一致 | confirmed | S2 |
 | AUD-D7-019 | D7 | `test_skill_routing_consistency.py`验证总控路由表与实际专项技能入口/模块锚点，但不对照`workflow-anchors.md`中的阶段—技能—入口—任务范围映射；`test_n2d_resources.py`仅检查部分P12—P14任务范围，未对全部P0—P14映射建立跨文件一致性断言，阶段路由表与状态协议可能漂移而测试仍通过 | confirmed | S2 |
+| AUD-D4-015 | D4 | P14-T04在P14专项技能中明确要求视频提示词按N2D-P12-M05唯一七段式模板及N2D-P12-ADAPTER-SEEDANCE25适配契约审查，但task-definitions实际只装配P14-T04、P14-M04、P12-M08，漏载P12-M05及Seedance adapter；P14-M04的部分模式审查规则不能替代七段式正文模板和完整适配契约 | confirmed | S1 |
+| AUD-D7-020 | D7 | `test_n2d_resources.py::test_p14_quality_review_reuses_p12_single_source`只断言P14-M04与P12-M08已装配，没有断言P14-T04同时装配专项技能明确要求的P12-M05和Seedance adapter，导致P14视频终审资源漏载未被测试发现 | confirmed | S1 |
 | AUD-D4-008 | D4/D5 | 经重新读取当前`tests/fixtures/cross_stage_skill_routing_cases.json`，RT-13完整重做P11只列M01—M04、M07—M09，并未把M05/M06列为必需模块；task-definitions将M05/M06按动作复杂度/术法VFX条件加载，fixture与任务条件一致。原登记依据与当前文件不符，撤销该问题 | not_an_issue | S2 |
 
 
@@ -168,3 +170,12 @@
 
 - 复核`AUD-D4-008`时重新读取当前RT-13 fixture，确认它没有把P11-M05/M06列为必需模块；task-definitions也将两者按动作复杂度/术法VFX条件加载。原问题基于错误的fixture解读，已改为`not_an_issue`，不得继续在整改方案中把它当作真实缺陷。
 - 复核`AUD-D7-004`时发现此前表述过度：测试断言的是一次单图像提示词编译只装配一个版式模板，并未禁止在项目中先建立四格身份母版、再单独编译八格补充细节板。真实缺口是char-8任务没有检查对应四格母版是否已存在或已规划，沿用`AUD-D4-013`；D7-004改为测试未覆盖此前置条件，而非测试直接固化互斥。
+
+
+### 2.8 P11—P14任务资源装配深度复核
+
+- 新增独立报告`P11-P14-resource-deep-review.md`，逐任务对照P11—P14专项SKILL、模块正文、task-definitions、resource-registry和相关测试。
+- P11-T01—T05资源装配在本批检查范围内与技能正文一致；动作M05、术法/VFX M06及复杂空间P10-M08均按条件加载。重新核对RT-13后确认原`AUD-D4-008`依据不成立，已标记not_an_issue。
+- P12-T01未装配Seedance adapter，沿用`AUD-D4-003`；P13-T04引用M03 Cue事实源的条件性资源需求仍沿用`AUD-D4-006`待研究。
+- P14-T04专项技能明确要求按P12-M05和Seedance adapter审查视频提示词，但实际任务只装配P14-M04/P12-M08；新增`AUD-D4-015`。对应测试只验证P12-M08复用，未检查P12-M05/adapter，新增`AUD-D7-020`。
+- 本批未运行测试/CI；所有结论均为任务定义、资源注册及测试源码静态对照。
