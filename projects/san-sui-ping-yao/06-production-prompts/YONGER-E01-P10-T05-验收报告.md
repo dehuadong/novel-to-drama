@@ -39,3 +39,5 @@
 - 通用技能新增核心主角、常驻重要配角、阶段性/单集功能角色、群像、群演五类的判断及母版建立时机；具体人物归类仍由项目根据全剧剧本决定。
 - 本集圣姑、胡媚儿的提示词已由八格改为四格身份母版；两人目前没有必须追加八格细节板的明确需求。
 - 技能文件修改：`SKILL.md`、`references/visual-style-and-character-assets.md`、`references/asset-image-layout-and-purity.md`。
+
+- T02模板选型已同步：本集人物身份母版采用CHAR-4四格；CHAR-8仅保留为未来确有细节需求时追加的补充板，本集不追加。
