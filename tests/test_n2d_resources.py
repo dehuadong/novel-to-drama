@@ -229,7 +229,8 @@ class ResourceTests(unittest.TestCase):
                 self.assertEqual("n2d-p10-tpl-char-4" in loaded, state == "planned")
 
     def test_model_capability_resolution(self):
-        for task_id in ("N2D-P12-T01", "N2D-P14-T04"):
+        for task_id in ("N2D-P12-T01", "N2D-P12-T02", "N2D-P12-T03",
+                        "N2D-P12-T04", "N2D-P12-T05", "N2D-P14-T04"):
             for key, status in (("seedance25", "registered"),
                                 ("example-model", "unregistered"),
                                 (None, "unspecified")):
@@ -250,10 +251,12 @@ class ResourceTests(unittest.TestCase):
         from n2d_video import validate_model_capacity
         seed = model_capability("seedance25")
         happy = model_capability("happywan")
-        for task_id in ("N2D-P12-T01", "N2D-P14-T04"):
+        for task_id in ("N2D-P12-T01", "N2D-P12-T02", "N2D-P12-T03",
+                        "N2D-P12-T04", "N2D-P12-T05", "N2D-P14-T04"):
             a = task(task_id, context={"model_adapter": "seedance25"})
             b = task(task_id, context={"model_adapter": "happywan"})
             self.assertEqual(a["resources"], b["resources"])
+            self.assertIn("n2d-p12-m01", {r["id"] for r in b["resources"]})
             self.assertEqual(b["adapter_selection"]["capabilities"], happy)
         for caps, duration, images, expected in (
             (seed, 30000, 30, set()),
