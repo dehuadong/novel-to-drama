@@ -10,76 +10,47 @@
     {
       "artifact_id": "A-P10-YONGER-E01-INVENTORY",
       "path": "06-production-prompts/YONGER-E01-P10-T01-资产清单.md",
-      "revision": "0.2",
+      "revision": "1.0",
       "kind": "asset_inventory",
       "workline": "yonger"
     },
     {
       "artifact_id": "A-P10-YONGER-E01-STYLE",
       "path": "06-production-prompts/YONGER-E01-P10-T02-视觉风格与模板.md",
-      "revision": "0.4",
+      "revision": "1.0",
       "kind": "visual_style_baseline",
       "workline": "yonger"
     },
     {
       "artifact_id": "A-P10-YONGER-E01-CHARACTERS",
       "path": "06-production-prompts/YONGER-E01-P10-T03-人物资产提示词.md",
-      "revision": "0.3",
+      "revision": "1.0",
       "kind": "asset_supplement",
       "workline": "yonger"
     },
     {
       "artifact_id": "A-P10-YONGER-E01-ENVIRONMENT",
       "path": "06-production-prompts/YONGER-E01-P10-T04-场景道具特效提示词.md",
-      "revision": "0.5",
+      "revision": "1.0",
       "kind": "asset_supplement",
       "workline": "yonger"
     },
     {
       "artifact_id": "A-P10-YONGER-E01-REVIEW",
       "path": "06-production-prompts/YONGER-E01-P10-T05-验收报告.md",
-      "revision": "0.5",
+      "revision": "1.0",
       "kind": "acceptance_report",
-      "workline": "yonger"
-    },
-    {
-      "artifact_id": "A-P10-YONGER-E01-CHARACTER-PLAN",
-      "path": "06-production-prompts/YONGER-E01-P10-T03-人物资产分类与母版规划.md",
-      "revision": "0.1",
-      "kind": "character_asset_plan",
-      "workline": "yonger"
-    },
-    {
-      "artifact_id": "A-P10-YONGER-E01-CHARACTER-CORE",
-      "path": "06-production-prompts/YONGER-E01-P10-T03A-核心及常驻人物资产提示词.md",
-      "revision": "0.2",
-      "kind": "core_character_prompts",
-      "workline": "yonger"
-    },
-    {
-      "artifact_id": "A-P10-YONGER-E01-CHARACTER-EPISODIC",
-      "path": "06-production-prompts/YONGER-E01-P10-T03B-单集功能角色资产提示词.md",
-      "revision": "0.1",
-      "kind": "episodic_character_prompts",
-      "workline": "yonger"
-    },
-    {
-      "artifact_id": "A-P10-YONGER-E01-CHARACTER-GROUP",
-      "path": "06-production-prompts/YONGER-E01-P10-T03C-群像与群演资产规划.md",
-      "revision": "0.1",
-      "kind": "group_and_extra_asset_plan",
       "workline": "yonger"
     }
   ],
   "open_questions": [
-    "用户复核通用技能人物分类与四格身份母版规则",
-    "用户复核本集人物母版规格调整"
+    "确认人物四格母版的正式固定背景色；当前浅暖灰为临时选型。"
   ],
   "current_task": "N2D-P10-T05",
   "next_phase": "P11",
   "validation": {
-    "text_review": "revised_and_rechecked",
-    "record_parse": "passed",
+    "text_review": "passed_with_open_questions",
+    "record_parse": "not_run",
     "python_execution": "not_run",
     "media": "not_generated"
   }
