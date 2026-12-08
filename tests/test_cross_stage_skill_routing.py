@@ -44,7 +44,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         cls.controller = (ROOT / SKILLS["ancient-text-to-drama"]).read_text(encoding="utf-8")
         cls.agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 
-    def test_fourteen_scenarios_are_present_and_unique(self):
+    def test_twenty_five_scenarios_are_present_and_unique(self):
         self.assertEqual(len(self.cases), 25)
         self.assertEqual(len(self.by_id), 25)
         self.assertEqual(
@@ -81,6 +81,20 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 self.assertIsNotNone(match, case["id"])
                 covered.add(int(match.group(1)))
         self.assertEqual(set(range(15)), covered)
+
+    def test_route_tasks_belong_to_their_declared_phase(self):
+        import re
+        for case in self.cases:
+            for route in case["routes"]:
+                phase = re.fullmatch(r"N2D-ENTRY-P(\\d+)", route["entry"]).group(1)
+                for task in route["tasks"]:
+                    self.assertRegex(task, rf"^N2D-P{phase}-T\\d{{2}}$", case["id"])
+                self.assertIn(route["intent"] if "intent" in route else case["intent"], {
+                    "project_initialization", "full_phase_rerun", "local_revision",
+                    "upstream_source_revision", "cross_stage_diagnosis",
+                    "mixed_cross_stage_revision", "source_recovery",
+                    "user_decision_and_handoff",
+                })
 
     def test_task_state_protocol_distinguishes_execution_validation_inheritance_and_revision(self):
         for phrase in (
