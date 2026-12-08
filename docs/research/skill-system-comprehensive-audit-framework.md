@@ -208,6 +208,7 @@
 | AUD-D7-001 | D7 | 当前跨阶段路由fixture覆盖P10—P14常见请求，但未覆盖P7—P9同等粒度的任务对象路由 | confirmed | S2 |
 | AUD-D6-001 | D6 | 总控、workflow-anchors及phase-validation-spec分别维护阶段映射、阶段流程摘要和阶段审查说明，存在职责重叠，需要进一步逐条区分摘要与重复事实源 | confirmed | S2 |
 | AUD-D6-002 | D6 | P9 screenplay-writing与p9-editorial-pipeline同时描述编辑、连续性和验收内容；目前确认存在内容交叉，但是否形成多个权威定义需完成逐段事实源归属核对 | probable | S2 |
+| AUD-D6-003 | D6 | `scripts/validate_witness_fidelity.py` 是未被当前技能、脚本README或项目核验入口引用的WUGUO/40回专用转录一致性工具，默认路径仍使用`digital-witnesses/wuguo`及`authoritative-text/san-sui-ping-yao-40-wuguo-v0.1`；与当前通用P1边界及既有用户决定存在潜在冲突，需确定其归档/删除/隔离策略 | confirmed | S2 |
 | AUD-D4-002 | D4 | P9-T01—T08详细锚点存在，但主技能任务链到详细执行章节的定位闭环仍需逐项核验；不能把已有锚点误报为不存在 | probable | S2 |
 | AUD-D4-003 | D4 | P12-T01要求执行模型适配；任务定义只装配P12-T01、M01、M02，没有装配已登记的Seedance 2.5专用适配器资源；M01仅在正文中指向该适配器，需确认机械调用契约是否要求显式装配 | probable | S2 |
 | AUD-D4-004 | D4 | P11-T02所装配的M02明确要求状态事件记录引用P11-M07，但T02任务资源未装配M07；P11-T03所装配的M04又引用M01的镜头取舍职责，但T03资源未装配M01。需判断这些引用是仅供回查还是任务必读，不能直接认定为缺陷 | needs_research | S2 |
@@ -221,6 +222,7 @@
 | AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved` 只检查P10主技能中的四格/八格正确措辞；`test_p10_resources.py::test_board_selection` 与 `test_n2d_resources.py::test_p10_actual_resource_selection` 却把四格/八格互斥固化为通过条件，测试套件内部出现正向规则与机械行为相反 | confirmed | S1 |
 | AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | confirmed | S2 |
 | AUD-D7-006 | D7 | 技能description测试仅检查十个description存在且非空；跨阶段测试虽检查部分description包含修订能力，但未检查自然语言任务识别的语义充分性、歧义及错误路由 | confirmed | S2 |
+| AUD-D7-007 | D7 | `tests/test_witness_fidelity.py` 持续测试WUGUO专用的40回逐章转录一致性工具；该工具未被当前P1技能或脚本README引用，自动测试通过不能证明它仍是通用技能体系的有效工具契约 | confirmed | S2 |
 
 ### 7.1 已取得的关键证据位置
 
@@ -247,6 +249,10 @@
 - P12 Seedance适配器已有独立注册测试，但测试将“可单独读取”当作充分条件，没有验证当前项目的P12-T01是否实际取得适配契约内容。
 - 十个技能description均非空且单行；这只能证明格式，不证明description能够正确路由自然语言请求。横向路由测试的description断言也只是部分字符串检查，尚未形成完整的能力语义验收。
 
+
+- `scripts/validate_witness_fidelity.py` 与 `tests/test_witness_fidelity.py` 仍保留WUGUO固定来源、四十回文件名及特定项目目录假设；脚本声明它只做转录一致性检查，不做校勘或版本认证，但当前P1专项技能已明确不把WUGUO、来源目录或逐章一致性作为通用前置/验收条件。
+- 该WUGUO专用脚本未被当前专项技能、`scripts/README.md`、`validate_project.py` 或 `validate_artifacts.py` 引用；当前CI仍运行其单元测试。初步判断为未接入当前工作流的历史项目工具，而非P1正式执行规则。是否保留为历史工具、迁出通用仓库或删除，需在全量审查后按用户决定处理。
+- `scan_suspect_glyphs.py` 只生成待人工复核的可疑字符清单，不自动改字；当前P1技能不将其列为常规步骤或验收门槛。暂未发现它被强制调用，故不登记为实质冲突。
 ### 7.3 P1—P9与风格库的初步核对
 
 - P1/P2、P3/P4、P5专项技能均直接维护在各自SKILL.md中，使用完整阶段入口和任务锚点；P7/P8/P9也由专项技能Markdown维护。当前结构化task-definitions仅登记P0及P10—P14。该分层与阶段职责并不自动构成缺陷；需要继续验证P1—P9的路由和任务定位是否具备足够的可追踪性，而不是为了形式一致强制注册。
