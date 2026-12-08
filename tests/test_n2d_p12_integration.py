@@ -195,9 +195,26 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             "prompt": "真人写实，淡金色半透明球状光团，灰石表面微弱反光。",
             "style_ref": {"id": "09", "version": "1"}})
         baseline = image["style_baseline"]
+        board = storyboard_payload()
+        board["panels"] = [{"id": "PANEL-001", "source_refs": [{"kind": "shot", "id": "SHOT-001"}],
+                            "selection_kind": "production"}]
+        preview = {"schema_version": 1, "storyboard": board,
+                   "source_versions": {"storyboard": "story-r2"},
+                   "page_header": {"rows": 1, "columns": 1, "reading_order": "从左至右",
+                                   "page_aspect": "16:9", "panel_aspect": "16:9"},
+                   "ordered_panels": [{"panel_id": "PANEL-001", "cell": 1, "text": "甲坐在桌旁，右手持杯。"}],
+                   "shared_constraints": "真人写实，自然光。",
+                   "continuity_constraints": "保持人物身份及桌椅位置。",
+                   "negative_constraints": "不增加人物。",
+                   "style_ref": {"id": baseline["id"], "version": baseline["version"]},
+                   "inherited_style": baseline}
+        compiled_preview = compile_prompt("preview", preview)
+        self.assertEqual(compiled_preview["style_baseline"], baseline)
+        self.assertEqual(compiled_preview["style_inheritance_status"], "DECLARED_MATCH")
+        self.assertNotIn("球状光团", compiled_preview["prompt"])
         data = segment_payload()
         data["style_ref"] = {"id": baseline["id"], "version": baseline["version"]}
-        data["inherited_style"] = dict(baseline)
+        data["inherited_style"] = dict(compiled_preview["style_baseline"])
         result = compile_prompt("video", data)
         self.assertEqual(result["style_baseline"], baseline)
         self.assertEqual(result["style_inheritance_status"], "DECLARED_MATCH")
