@@ -263,7 +263,9 @@ def validate_segment(payload):
             diagnostics.append(_diag("UNVERIFIED_MOUNT_CLAIM", label, ref=logical_id))
         if status == "mounted" and (not item.get("actual_slot") or not item.get("mount_evidence")):
             diagnostics.append(_diag("MOUNT_EVIDENCE_REQUIRED", label, ref=logical_id))
-    if "model_key" in segment:
+    if "model_key" not in segment:
+        diagnostics.append(_diag("MODEL_CAPACITY_UNCONFIRMED", "model selection missing", "warning"))
+    else:
         from n2d_resources import model_capability
         key = segment["model_key"]
         if not isinstance(key, str) or not key.strip():
