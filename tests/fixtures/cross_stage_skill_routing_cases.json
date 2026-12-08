@@ -1,0 +1,457 @@
+{
+  "schema_version": 1,
+  "description": "Deterministic routing-contract fixtures. These validate declared routing and anchors, not model behavior by themselves.",
+  "cases": [
+    {
+      "id": "RT-01",
+      "scenario": "新会话要求完整重做P10某批视觉资产",
+      "current_phase": null,
+      "intent": "full_phase_rerun",
+      "routes": [
+        {
+          "skill": "visual-asset-prompt-design",
+          "entry": "N2D-ENTRY-P10",
+          "tasks": [
+            "N2D-P10-T01",
+            "N2D-P10-T02",
+            "N2D-P10-T03",
+            "N2D-P10-T04",
+            "N2D-P10-T05"
+          ],
+          "modules": [
+            "N2D-P10-M01",
+            "N2D-P10-M02",
+            "N2D-P10-M03",
+            "N2D-P10-M04",
+            "N2D-P10-M05",
+            "N2D-P10-M06",
+            "N2D-P10-M07",
+            "N2D-P10-M09",
+            "N2D-P10-M10"
+          ],
+          "optional_modules": [
+            "N2D-P10-M08"
+          ]
+        }
+      ],
+      "checks": [
+        "继承仍有效的资产和用户确认",
+        "执行资产盘点、风格选型、资产提示词和专业验收",
+        "不得只生成模板或少量提示词"
+      ]
+    },
+    {
+      "id": "RT-02",
+      "scenario": "当前处于P12，用户要求调整人物生图提示词",
+      "current_phase": "P12",
+      "intent": "local_revision",
+      "routes": [
+        {
+          "skill": "visual-asset-prompt-design",
+          "entry": "N2D-ENTRY-P10",
+          "tasks": [
+            "N2D-P10-T03"
+          ],
+          "modules": [
+            "N2D-P10-M02",
+            "N2D-P10-M03",
+            "N2D-P10-M07",
+            "N2D-P10-M09",
+            "N2D-P10-M10"
+          ]
+        }
+      ],
+      "checks": [
+        "先修订P10人物视觉事实源",
+        "只更新受影响的P12引用",
+        "不得直接把P12当作人物外观来源"
+      ]
+    },
+    {
+      "id": "RT-03",
+      "scenario": "当前处于P12，用户要求调整场景母版",
+      "current_phase": "P12",
+      "intent": "local_revision",
+      "routes": [
+        {
+          "skill": "visual-asset-prompt-design",
+          "entry": "N2D-ENTRY-P10",
+          "tasks": [
+            "N2D-P10-T04"
+          ],
+          "modules": [
+            "N2D-P10-M03",
+            "N2D-P10-M04",
+            "N2D-P10-M07",
+            "N2D-P10-M09",
+            "N2D-P10-M10"
+          ]
+        }
+      ],
+      "checks": [
+        "先修订P10场景空间与材质事实",
+        "只同步受影响的分镜/视频引用"
+      ]
+    },
+    {
+      "id": "RT-04",
+      "scenario": "当前处于P12，用户要求修改道具造型或状态图",
+      "current_phase": "P12",
+      "intent": "local_revision",
+      "routes": [
+        {
+          "skill": "visual-asset-prompt-design",
+          "entry": "N2D-ENTRY-P10",
+          "tasks": [
+            "N2D-P10-T04"
+          ],
+          "modules": [
+            "N2D-P10-M03",
+            "N2D-P10-M05",
+            "N2D-P10-M06",
+            "N2D-P10-M07",
+            "N2D-P10-M10"
+          ]
+        }
+      ],
+      "checks": [
+        "先修订P10道具资产",
+        "保留实体身份与实际变化差异",
+        "不在P12视频描述中替代道具母版"
+      ]
+    },
+    {
+      "id": "RT-05",
+      "scenario": "当前处于P12，用户要求修改片段的分镜镜头表现",
+      "current_phase": "P12",
+      "intent": "local_revision",
+      "routes": [
+        {
+          "skill": "storyboard-development",
+          "entry": "N2D-ENTRY-P11",
+          "tasks": [
+            "N2D-P11-T01",
+            "N2D-P11-T03",
+            "N2D-P11-T04",
+            "N2D-P11-T05"
+          ],
+          "modules": [
+            "N2D-P11-M01",
+            "N2D-P11-M04",
+            "N2D-P11-M07",
+            "N2D-P11-M08",
+            "N2D-P11-M09"
+          ]
+        }
+      ],
+      "checks": [
+        "回到P11导演/摄影/分镜设计",
+        "复核受影响的P12生成段映射",
+        "不得只在P12重写镜头意图"
+      ]
+    },
+    {
+      "id": "RT-06",
+      "scenario": "用户要求调整视频生成段或时间轴",
+      "current_phase": "P12",
+      "intent": "local_revision",
+      "routes": [
+        {
+          "skill": "shot-prompt-design",
+          "entry": "N2D-ENTRY-P12",
+          "tasks": [
+            "N2D-P12-T01",
+            "N2D-P12-T03"
+          ],
+          "modules": [
+            "N2D-P12-M01",
+            "N2D-P12-M02",
+            "N2D-P12-M05",
+            "N2D-P12-M06",
+            "N2D-P12-M07"
+          ]
+        }
+      ],
+      "checks": [
+        "在P12调整生成段与时间映射",
+        "不无故重做P10资产或P11导演决策"
+      ]
+    },
+    {
+      "id": "RT-07",
+      "scenario": "用户要求修正参考素材职责或接线",
+      "current_phase": "P12",
+      "intent": "local_revision",
+      "routes": [
+        {
+          "skill": "shot-prompt-design",
+          "entry": "N2D-ENTRY-P12",
+          "tasks": [
+            "N2D-P12-T02"
+          ],
+          "modules": [
+            "N2D-P12-M03"
+          ]
+        }
+      ],
+      "checks": [
+        "区分逻辑槽、计划引用、具体图格和实际挂载",
+        "不得把待生成素材说成已提供或已挂载"
+      ]
+    },
+    {
+      "id": "RT-08",
+      "scenario": "用户要求调整角色配音或声线",
+      "current_phase": "P12",
+      "intent": "local_revision",
+      "routes": [
+        {
+          "skill": "audio-editing-design",
+          "entry": "N2D-ENTRY-P13",
+          "tasks": [
+            "N2D-P13-T01",
+            "N2D-P13-T02"
+          ],
+          "modules": [
+            "N2D-P13-M01",
+            "N2D-P13-M02"
+          ]
+        }
+      ],
+      "checks": [
+        "调用P13声音身份及逐句配音方法",
+        "保留正式对白，不改写P12段内原对白事实"
+      ]
+    },
+    {
+      "id": "RT-09",
+      "scenario": "用户要求调整环境音、音效、音乐或声桥",
+      "current_phase": "P12",
+      "intent": "local_revision",
+      "routes": [
+        {
+          "skill": "audio-editing-design",
+          "entry": "N2D-ENTRY-P13",
+          "tasks": [
+            "N2D-P13-T03",
+            "N2D-P13-T04"
+          ],
+          "modules": [
+            "N2D-P13-M03",
+            "N2D-P13-M04"
+          ]
+        }
+      ],
+      "checks": [
+        "调用P13声音/音乐/剪辑专业方法",
+        "区分P12段内生成声与P13独立后期声音"
+      ]
+    },
+    {
+      "id": "RT-10",
+      "scenario": "P14发现人物身份与视频段表现冲突",
+      "current_phase": "P14",
+      "intent": "cross_stage_diagnosis",
+      "routes": [
+        {
+          "skill": "visual-asset-prompt-design",
+          "entry": "N2D-ENTRY-P10",
+          "tasks": [
+            "N2D-P10-T03"
+          ],
+          "modules": [
+            "N2D-P10-M02",
+            "N2D-P10-M07",
+            "N2D-P10-M09",
+            "N2D-P10-M10"
+          ]
+        },
+        {
+          "skill": "storyboard-development",
+          "entry": "N2D-ENTRY-P11",
+          "tasks": [
+            "N2D-P11-T02",
+            "N2D-P11-T05"
+          ],
+          "modules": [
+            "N2D-P11-M02",
+            "N2D-P11-M03",
+            "N2D-P11-M09"
+          ]
+        },
+        {
+          "skill": "shot-prompt-design",
+          "entry": "N2D-ENTRY-P12",
+          "tasks": [
+            "N2D-P12-T02",
+            "N2D-P12-T04",
+            "N2D-P12-T05"
+          ],
+          "modules": [
+            "N2D-P12-M03",
+            "N2D-P12-M08"
+          ]
+        },
+        {
+          "skill": "ai-production-prompt-development",
+          "entry": "N2D-ENTRY-P14",
+          "tasks": [
+            "N2D-P14-T02",
+            "N2D-P14-T04"
+          ],
+          "modules": [
+            "N2D-P14-M02",
+            "N2D-P14-M04"
+          ]
+        }
+      ],
+      "checks": [
+        "按P10→P11→P12→P14依赖顺序处理",
+        "P14只复核，不覆盖上游专业事实"
+      ]
+    },
+    {
+      "id": "RT-11",
+      "scenario": "混合任务：调整人物换装并重新设计同段动作",
+      "current_phase": "P12",
+      "intent": "mixed_cross_stage_revision",
+      "routes": [
+        {
+          "skill": "visual-asset-prompt-design",
+          "entry": "N2D-ENTRY-P10",
+          "tasks": [
+            "N2D-P10-T03"
+          ],
+          "modules": [
+            "N2D-P10-M02",
+            "N2D-P10-M03",
+            "N2D-P10-M07",
+            "N2D-P10-M10"
+          ]
+        },
+        {
+          "skill": "storyboard-development",
+          "entry": "N2D-ENTRY-P11",
+          "tasks": [
+            "N2D-P11-T02",
+            "N2D-P11-T03",
+            "N2D-P11-T04"
+          ],
+          "modules": [
+            "N2D-P11-M02",
+            "N2D-P11-M03",
+            "N2D-P11-M04",
+            "N2D-P11-M07"
+          ]
+        },
+        {
+          "skill": "shot-prompt-design",
+          "entry": "N2D-ENTRY-P12",
+          "tasks": [
+            "N2D-P12-T02",
+            "N2D-P12-T03"
+          ],
+          "modules": [
+            "N2D-P12-M03",
+            "N2D-P12-M05",
+            "N2D-P12-M06",
+            "N2D-P12-M07"
+          ]
+        }
+      ],
+      "checks": [
+        "拆分为P10→P11→P12",
+        "先完成换装资产差异，再按新视觉状态设计动作，最后更新生成段",
+        "不把不同专业决策混写在单一提示词阶段"
+      ]
+    },
+    {
+      "id": "RT-12",
+      "scenario": "新会话修订历史资产，但来源登记不完整",
+      "current_phase": null,
+      "intent": "source_recovery",
+      "routes": [
+        {
+          "skill": "visual-asset-prompt-design",
+          "entry": "N2D-ENTRY-P10",
+          "tasks": [
+            "N2D-P10-T01",
+            "N2D-P10-T03"
+          ],
+          "modules": [
+            "N2D-P10-M01",
+            "N2D-P10-M02",
+            "N2D-P10-M07",
+            "N2D-P10-M10"
+          ]
+        }
+      ],
+      "checks": [
+        "从项目配置、资产ID、提示词内容、引用和依赖反查来源",
+        "来源未确认前不得凭文件名或当前阶段猜测",
+        "不新建重复台账"
+      ]
+    },
+    {
+      "id": "RT-13",
+      "scenario": "用户要求完整重做一个已启用阶段",
+      "current_phase": null,
+      "intent": "full_phase_rerun",
+      "routes": [
+        {
+          "skill": "storyboard-development",
+          "entry": "N2D-ENTRY-P11",
+          "tasks": [
+            "N2D-P11-T01",
+            "N2D-P11-T02",
+            "N2D-P11-T03",
+            "N2D-P11-T04",
+            "N2D-P11-T05"
+          ],
+          "modules": [
+            "N2D-P11-M01",
+            "N2D-P11-M02",
+            "N2D-P11-M03",
+            "N2D-P11-M04",
+            "N2D-P11-M07",
+            "N2D-P11-M08",
+            "N2D-P11-M09"
+          ]
+        }
+      ],
+      "checks": [
+        "从完整阶段入口执行适用任务链",
+        "继承有效上游成果",
+        "不能只执行关键词命中的单个模块"
+      ]
+    },
+    {
+      "id": "RT-14",
+      "scenario": "用户要求局部修正一个已验收人物资产",
+      "current_phase": "P12",
+      "intent": "local_revision",
+      "routes": [
+        {
+          "skill": "visual-asset-prompt-design",
+          "entry": "N2D-ENTRY-P10",
+          "tasks": [
+            "N2D-P10-T03",
+            "N2D-P10-T05"
+          ],
+          "modules": [
+            "N2D-P10-M02",
+            "N2D-P10-M03",
+            "N2D-P10-M07",
+            "N2D-P10-M09",
+            "N2D-P10-M10"
+          ]
+        }
+      ],
+      "checks": [
+        "只修改目标人物资产及其明确差异",
+        "保留未受影响资产和已验收成果",
+        "不机械重跑P10全阶段或无关下游"
+      ]
+    }
+  ]
+}
