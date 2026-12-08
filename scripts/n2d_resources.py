@@ -167,6 +167,25 @@ def task(task_id, root=ROOT, context=None):
             selected.append(item["resource_id"])
     order = dependency_order([task_id], entries, "TASK_DEPENDENCY_MISSING", "TASK_DEPENDENCY_CYCLE")
     registry = index(root, "resource-registry.json", "resources")
+    adapter_selection = None
+    if entry.get("resolve_model_adapter"):
+        key = context.get("model_adapter")
+        adapters = {}
+        for rid, item in registry.items():
+            if "adapter_key" not in item:
+                continue
+            adapter_key = item["adapter_key"]
+            if not isinstance(adapter_key, str) or not adapter_key.strip() or adapter_key in adapters:
+                raise ConfigError("INVALID_ADAPTER_REGISTRY", str(adapter_key))
+            adapters[adapter_key] = rid
+        if key is not None and (not isinstance(key, str) or not key.strip()):
+            raise ConfigError("INVALID_CONTEXT", "model_adapter")
+        rid = adapters.get(key)
+        adapter_selection = {"key": key, "resource_id": rid,
+                             "status": "registered" if rid else "unregistered" if key else "unspecified"}
+        if rid:
+            selected.append(rid)
     resources = dependency_order(selected, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
-    return {**entry, "dependency_order": order[:-1],
+    return {**entry, **({"adapter_selection": adapter_selection} if adapter_selection is not None else {}),
+            "dependency_order": order[:-1],
             "resources": [_read_resource(r, root, registry) for r in resources]}
