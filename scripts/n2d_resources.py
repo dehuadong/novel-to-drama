@@ -158,6 +158,9 @@ def task(task_id, root=ROOT, context=None):
     for key, choices in entry.get("optional_context_choices", {}).items():
         if key in context and not any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
             raise ConfigError("INVALID_CONTEXT", key)
+    if task_id in {"N2D-P10-T03", "N2D-P10-T05"} and context.get("character_board") == "char-8":
+        if context.get("identity_master_state") not in ("existing", "planned"):
+            raise ConfigError("NEEDS_DECISION", "identity_master_state")
     selected = list(entry["required_resources"])
     for item in entry.get("conditional_resources", []):
         if condition(item["condition"], context or {}):
