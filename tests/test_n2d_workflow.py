@@ -284,6 +284,34 @@ class WorkflowStateTests(unittest.TestCase):
         unscoped = query(self.config, "line-a", "asset")
         self.assertIn("RANGE_SCOPE_REQUIRED", {item["code"] for item in unscoped["diagnostics"]})
 
+
+    def test_p10_asset_path_move_preserves_identity_and_accepted_content_version(self):
+        source = "custom-assets/original.md"
+        moved = "project-specific/P10/renamed.md"
+        self.write_asset_source(source, "CHAR-015")
+        register_artifact(self.config, "A-P10-MOVE", "P10", source, "r1",
+                          "asset_inventory", "line-a", owner_task="N2D-P10-T01", range_id="all")
+        state = self.state()
+        state["artifacts"][0]["status"] = "accepted"
+        data, root = load_config(self.config)
+        target = root / data["parts"]["production"]["state_path"]
+        target.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        (self.root / moved).parent.mkdir(parents=True)
+        (self.root / source).replace(self.root / moved)
+        updated = register_artifact(self.config, "A-P10-MOVE", "P10", moved, "r1",
+                                    "asset_inventory", "line-a", owner_task="N2D-P10-T01", range_id="all")
+        self.assertEqual(updated["result"]["status"], "accepted")
+        self.assertEqual(updated["result"]["artifact_id"], "A-P10-MOVE")
+        self.assertEqual(updated["result"]["path"], moved)
+
+    def test_p10_artifact_scope_and_kind_are_immutable_for_existing_id(self):
+        self.write_asset_source("custom-assets/scope.md", "CHAR-016")
+        register_artifact(self.config, "A-P10-SCOPE", "P10", "custom-assets/scope.md", "r1",
+                          "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-01")
+        with self.assertRaisesRegex(Exception, "ARTIFACT_SCOPE_IMMUTABLE"):
+            register_artifact(self.config, "A-P10-SCOPE", "P10", "custom-assets/scope.md", "r1",
+                              "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-02")
+
     def test_cli_exposes_workflow_status(self):
         import subprocess
         completed = subprocess.run(
