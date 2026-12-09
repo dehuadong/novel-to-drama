@@ -187,7 +187,7 @@ class WorkflowStateTests(unittest.TestCase):
         artifact.write_text(
             "<!-- N2D-RECORD: CHAR-002 -->\\n\\n"
             "```json\\n"
-            "{\\"id\\":\\"CHAR-002\\",\\"kind\\":\\"asset\\"}\\n"
+            '{"id":"CHAR-002","kind":"asset"}\n'
             "```\\n", encoding="utf-8")
         register_artifact(self.config, "A-P10-CHAR-002", "P10",
                           "custom-assets/shared-character.md", "r1",
