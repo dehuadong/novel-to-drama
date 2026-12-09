@@ -89,8 +89,9 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(suspended["result"]["status"], "suspended")
         with self.assertRaises(Exception):
             resume_task(self.config, "N2D-P12-T03", False)
-        with self.assertRaisesRegex(Exception, "RECOVERY_TASK_NOT_COMPLETED"):
+        with self.assertRaises(Exception) as caught:
             resume_task(self.config, "N2D-P12-T03", True)
+        self.assertEqual(caught.exception.code, "RECOVERY_TASK_NOT_COMPLETED")
         set_task_status(self.config, "N2D-P10-T03", "in_progress")
         set_task_status(self.config, "N2D-P10-T03", "completed")
         resumed = resume_task(self.config, "N2D-P12-T03", True, "P10新版本已审查")
