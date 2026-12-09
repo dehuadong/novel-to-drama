@@ -135,7 +135,7 @@ class P13SoundRecordIndexTests(unittest.TestCase):
         self.assertEqual(diagnostics, [])
         for row in rows:
             self.assertEqual(row["scope"], {
-                "project": "synthetic-sound-project", "workline": "line-a"
+                "project": "synthetic-sound-project", "workline": "line-a", "range": "range-01"
             })
             self.assertEqual(row["source_locator"]["artifact_id"], "A-P13-SOUND-SOURCE")
             self.assertEqual(row["version"]["revision"], "p13-r1")
