@@ -455,3 +455,13 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - `n2d_video.compile_video`对非空max_text_characters实施强制拒绝；`test_model_text_character_boundary`将两项未经模型专属证据支持的数值固化为编译边界。
 - 新增`AUD-D5-005`、`AUD-D7-029`，均confirmed/S1。未修改模型登记、编译器或测试；后续整改必须先处理证据归属，不得猜测替代数字。
 - `AUD-D7-002`继续needs_research。
+
+
+### G01第四批（04）：P12/P13/P14声画与交付接口测试语义抽查
+
+- 证据报告：[`G01-D7-test-assertion-semantic-review-04.md`](G01-D7-test-assertion-semantic-review-04.md)。
+- P12：抽查生成段/多镜映射、时间域、计划参考、七段式正文、结构状态与语义验收分离、P10/P11/P13来源版本解析。
+- P13：抽查四类声音记录、可选Cue、P12固定版本引用、text_reviewed/audio_reviewed/rights_verified等独立证据状态。
+- P14：抽查目标覆盖、not_provided/not_applicable/missing/unindexed区分、跨工作线授权、哈希/版本及最终NOT_ACCEPTED边界。
+- 本批未发现新的反向固化断言；模型文本容量问题继续由AUD-D5-005/AUD-D7-029跟踪。静态审查，未运行测试/CI。
+- `AUD-D7-002`继续needs_research；剩余共享工具测试、全部fixture及历史规则反向核对尚未完成。
