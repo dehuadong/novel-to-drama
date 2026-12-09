@@ -118,12 +118,12 @@ def set_task_status(config, task_id, status, note=None):
     return _mutate(config, apply)
 
 
-def suspend_task(config, task_id, by_task, reason, resume_condition):
+def suspend_task(config, task_id, by_task, reason, resume_condition, resume_locator):
     task_id, by_task = _task_id(task_id), _task_id(by_task)
     if task_id == by_task:
         raise ConfigError("INVALID_SUSPENSION", "A task cannot suspend itself")
-    if not all(isinstance(v, str) and v.strip() for v in (reason, resume_condition)):
-        raise ConfigError("MISSING_FIELD", "reason and resume_condition are required")
+    if not all(isinstance(v, str) and v.strip() for v in (reason, resume_condition, resume_locator)):
+        raise ConfigError("MISSING_FIELD", "reason, resume_condition and resume_locator are required")
     def apply(state, _root):
         workflow = _workflow(state)
         tasks = workflow["tasks"]
@@ -137,10 +137,13 @@ def suspend_task(config, task_id, by_task, reason, resume_condition):
         suspension_id = f"{task_id}-S{sequence:02d}"
         current["status"] = "suspended"
         current["suspension_id"] = suspension_id
+        current["resume_locator"] = resume_locator
         current["updated_at"] = datetime.now(timezone.utc).isoformat()
         workflow["suspensions"].append({
             "suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
-            "reason": reason, "resume_condition": resume_condition, "status": "open",
+            "reason": reason, "resume_condition": resume_condition,
+            "resume_locator": resume_locator, "workline": state.get("workline"),
+            "range": state.get("range"), "status": "open",
             "created_at": datetime.now(timezone.utc).isoformat()
         })
         return {"suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
@@ -170,7 +173,7 @@ def resume_task(config, task_id, condition_met=False, note=None):
         task["updated_at"] = datetime.now(timezone.utc).isoformat()
         task.pop("suspension_id", None)
         return {"suspension_id": item["suspension_id"], "task_id": task_id,
-                "status": "in_progress", "resumed": True}
+                "resume_locator": item["resume_locator"], "status": "in_progress", "resumed": True}
     return _mutate(config, apply)
 
 
@@ -198,6 +201,7 @@ def submit_phase(config, phase, report_path, artifact_refs=None):
             if item.get("owner_phase") not in (None, phase):
                 raise ConfigError("PHASE_ARTIFACT_OWNER_MISMATCH", artifact_ref)
         handoff = {"phase": phase, "status": "awaiting_user_confirmation",
+                   "workline": state.get("workline"), "range": state.get("range"),
                    "report_path": report_path, "artifact_refs": list(artifact_refs),
                    "submitted_at": datetime.now(timezone.utc).isoformat()}
         workflow["phase_handoffs"][phase] = handoff
