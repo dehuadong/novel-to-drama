@@ -16,7 +16,7 @@ TASK_STATES = {
     "pending", "in_progress", "suspended", "blocked", "ready_for_review",
     "awaiting_user_confirmation", "completed", "cancelled",
 }
-PHASE_HANDOFF_STATES = {"awaiting_user_confirmation", "accepted", "changes_requested"}
+PHASE_HANDOFF_STATES = {"awaiting_user_confirmation", "accepted", "changes_requested", "not_applicable"}
 PHASES = {f"P{i}" for i in range(10, 15)}
 ARTIFACT_KIND_PATTERN = re.compile(r"[a-z][a-z0-9_]{1,63}")
 
@@ -211,6 +211,8 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
     artifact_refs = artifact_refs or []
     if not isinstance(artifact_refs, list) or any(not isinstance(v, str) or not v.strip() for v in artifact_refs):
         raise ConfigError("INVALID_ARTIFACT_REFS", phase)
+    if phase != "P13" and not artifact_refs:
+        raise ConfigError("PHASE_ARTIFACTS_REQUIRED", phase)
     def apply(state, root):
         report = inside(root, report_path)
         if not report.is_file():
@@ -232,6 +234,7 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
             active_workline = scope["workline"]
             if item.get("workline") != active_workline and active_workline not in item.get("shared_with", []):
                 raise ConfigError("PHASE_ARTIFACT_SCOPE_MISMATCH", artifact_ref)
+            item["status"] = "ready_for_review"
         handoff = {"phase": phase, "status": "awaiting_user_confirmation", **scope,
                    "report_path": report_path, "artifact_refs": list(artifact_refs),
                    "submitted_at": datetime.now(timezone.utc).isoformat()}
@@ -242,8 +245,10 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
 
 def confirm_phase(config, phase, decision, note=None, workline=None, range_id=None):
     phase = _phase(phase)
-    if decision not in ("accepted", "changes_requested"):
+    if decision not in ("accepted", "changes_requested", "not_applicable"):
         raise ConfigError("INVALID_PHASE_DECISION", str(decision))
+    if decision == "not_applicable" and phase != "P13":
+        raise ConfigError("PHASE_CANNOT_BE_SKIPPED", phase)
     if not isinstance(note, str) or not note.strip():
         raise ConfigError("MISSING_FIELD", "confirmation note is required")
     def apply(state, _root):
@@ -252,6 +257,18 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
         handoff = workflow["phase_handoffs"].get(_handoff_key(phase, scope))
         if not isinstance(handoff, dict) or handoff.get("status") != "awaiting_user_confirmation":
             raise ConfigError("PHASE_NOT_AWAITING_CONFIRMATION", phase)
+        refs = handoff.get("artifact_refs", [])
+        if phase == "P13" and decision == "accepted" and not refs:
+            raise ConfigError("P13_ACCEPTANCE_REQUIRES_ARTIFACTS", phase)
+        if phase == "P13" and decision == "not_applicable" and refs:
+            raise ConfigError("P13_NOT_APPLICABLE_HAS_ARTIFACTS", phase)
+        artifacts = {item.get("artifact_id"): item for item in state.get("artifacts", [])
+                     if isinstance(item, dict) and item.get("artifact_id")}
+        for artifact_ref in refs:
+            item = artifacts.get(artifact_ref)
+            if item is None:
+                raise ConfigError("PHASE_ARTIFACT_NOT_REGISTERED", artifact_ref)
+            item["status"] = "accepted" if decision == "accepted" else "needs_revalidation" if decision == "changes_requested" else item.get("status", "draft")
         handoff["status"] = decision
         handoff["confirmation_note"] = note
         handoff["confirmed_at"] = datetime.now(timezone.utc).isoformat()
@@ -282,7 +299,7 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
             raise ConfigError("DUPLICATE_ARTIFACT_ID", artifact_id)
         entry = {"artifact_id": artifact_id, "owner_phase": owner_phase, "path": path,
                  "revision": revision, "kind": kind, "workline": workline,
-                 "shared_with": list(shared_with)}
+                 "shared_with": list(shared_with), "status": "draft"}
         if matches:
             if matches[0].get("owner_phase", owner_phase) != owner_phase:
                 raise ConfigError("ARTIFACT_OWNER_IMMUTABLE", artifact_id)
