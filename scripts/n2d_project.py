@@ -718,6 +718,10 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
         scope["range"] = range_id
     result = {"scope": scope,
               "records": changed, "diagnostics": diagnostics,
+              "review_candidates": [{"scope": r["scope"], "record_id": r["id"],
+                                     "artifact_id": r["source_locator"]["artifact_id"],
+                                     "version": r["version"], "status": "needs_revalidation"}
+                                    for r in changed if (r["scope"]["workline"], r["id"]) not in direct_keys],
               "coverage": {"indexed_records": len(rows), "matched": len(changed)}}
     if package is not None:
         if not isinstance(package, dict) or package.get("scope") != result["scope"]:
