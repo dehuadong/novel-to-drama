@@ -89,6 +89,7 @@ def records(config, workline):
         if owner_phase and not str(artifact.get("artifact_id", "")).startswith("A-" + owner_phase + "-"):
             diagnostics.append({"code": "ARTIFACT_OWNER_MISMATCH", "artifact_id": artifact.get("artifact_id"),
                                 "owner_phase": owner_phase})
+            continue
         # Only explicit record anchors followed by a JSON fence are indexed.
         pattern = r"(?m)^<!-- N2D-RECORD: ([A-Za-z0-9_.-]+) -->[ \t]*\n[ \t]*\n?\x60\x60\x60json[ \t]*\n([\s\S]*?)^\x60\x60\x60[ \t]*$"
         matches = list(re.finditer(pattern, source))
