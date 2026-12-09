@@ -166,6 +166,18 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                 owner_task="N2D-P12-T02")
         self.assertEqual(caught.exception.code, "P12_ARTIFACT_OWNER_AND_RANGE_REQUIRED")
 
+    def test_p12_source_content_cannot_change_without_revision_advance(self):
+        from n2d_workflow import register_artifact
+        register_artifact(self.config, "A-P12-REFERENCE-PLAN", "P12", "reference-plan.md",
+                          "plan-r1", "reference_plan", "line-a",
+                          owner_task="N2D-P12-T02", range_id="range-01")
+        source = self.root / "reference-plan.md"
+        source.write_text(source.read_text(encoding="utf-8") + "\\n<!-- unregistered edit -->\\n",
+                          encoding="utf-8")
+        result = query(self.config, "line-a", "reference_plan", range_id="range-01")
+        self.assertIn("P12_ARTIFACT_DIGEST_MISMATCH",
+                      {item["code"] for item in result["diagnostics"]})
+        self.assertEqual(result["records"], [])
     def test_p12_phase_submission_uses_registered_sources_and_waits_for_user(self):
         from n2d_workflow import register_artifact, set_task_status, submit_phase
         register_artifact(self.config, "A-P12-REFERENCE-PLAN", "P12", "reference-plan.md",
