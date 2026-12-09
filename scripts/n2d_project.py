@@ -128,6 +128,7 @@ def validate_p11_storyboard_source(path, project_id, workline):
                     or ref["scope"].get("project") != project_id
                     or not isinstance(ref.get("artifact_id"), str)
                     or not isinstance(ref.get("revision"), str)
+                    or not isinstance(ref["scope"].get("range"), str)
                     or not isinstance(ref.get("record_id"), str)):
                 raise ConfigError("P11_ASSET_REFERENCE_INVALID", match[1])
         checked = validate_storyboard(payload)
@@ -212,6 +213,9 @@ def records(config, workline, range_id=None):
             diagnostics.append({"code": "P10_ASSET_OWNER_MISMATCH", "artifact_id": artifact.get("artifact_id"),
                                 "owner_phase": owner_phase})
             continue
+        if artifact.get("kind") == "storyboard" and owner_phase is None:
+            diagnostics.append({"code": "P11_STORYBOARD_OWNER_UNVERIFIED",
+                                "artifact_id": artifact.get("artifact_id")})
         if artifact.get("kind") == "storyboard" and owner_phase not in (None, "P11"):
             diagnostics.append({"code": "P11_STORYBOARD_OWNER_MISMATCH", "artifact_id": artifact.get("artifact_id"),
                                 "owner_phase": owner_phase})
@@ -316,7 +320,8 @@ def query(config, workline, kind, key=None, at=None, range_id=None):
             "MALFORMED_RECORD", "INVALID_ARTIFACT_OWNER", "ARTIFACT_OWNER_MISMATCH",
             "P10_ASSET_OWNER_MISMATCH", "P10_ASSET_OWNER_TASK_UNVERIFIED",
             "P10_ASSET_RECORD_KIND_MISMATCH", "P11_STORYBOARD_OWNER_MISMATCH",
-            "P11_STORYBOARD_OWNER_TASK_UNVERIFIED", "P11_STORYBOARD_RECORD_KIND_MISMATCH",
+            "P11_STORYBOARD_OWNER_UNVERIFIED", "P11_STORYBOARD_OWNER_TASK_UNVERIFIED",
+            "P11_STORYBOARD_RECORD_KIND_MISMATCH",
             "P11_ASSET_REFERENCE_UNRESOLVED", "P11_ASSET_REFERENCE_NOT_P10",
             "ARTIFACT_RANGE_UNVERIFIED", "RANGE_SCOPE_REQUIRED",
         }
