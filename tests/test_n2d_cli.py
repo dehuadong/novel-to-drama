@@ -67,7 +67,11 @@ class CLITests(unittest.TestCase):
         result = self.invoke("task", "N2D-P0-T03")
         self.assertEqual(result["scope"]["phase"], "P0")
         self.assertEqual(result["input_versions"]["task"], "2")
-        self.assertEqual(result["coverage"]["resources"], len(result["result"]["resources"]))
+        self.assertEqual([item["id"] for item in result["result"]["resources"]],
+                         ["n2d-p0-t03", "workflow-anchors"])
+        self.assertEqual(result["coverage"]["resources"], 2)
         self.assertEqual(result["coverage"]["task_dependencies"], 2)
+        self.assertEqual(result["result"]["dependency_order"],
+                         ["N2D-P0-T01", "N2D-P0-T02"])
         result = self.invoke("resource", "p0-entry")
         self.assertIn("p0-entry", result["input_versions"]["resources"])
