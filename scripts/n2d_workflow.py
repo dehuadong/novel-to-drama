@@ -152,7 +152,7 @@ def set_task_status(config, task_id, status, note=None, workline=None, range_id=
 
 
 def suspend_task(config, task_id, by_task, reason, resume_condition, resume_locator,
-                 workline=None, range_id=None):
+                 workline=None, range_id=None, recovery_refs=None):
     task_id, by_task = _task_id(task_id), _task_id(by_task)
     if task_id == by_task:
         raise ConfigError("INVALID_SUSPENSION", "A task cannot suspend itself")
@@ -186,11 +186,15 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
         sequence = 1 + sum(item.get("task_id") == task_id and item.get("workline") == scope["workline"]
                            and item.get("range") == scope["range"] for item in workflow["suspensions"])
         suspension_id = f"{task_id}::{scope['workline']}::{scope['range']}::S{sequence:02d}"
+        if recovery_refs is not None and (not isinstance(recovery_refs, list)
+                or not recovery_refs or any(not isinstance(v, str) or not v.strip() for v in recovery_refs)):
+            raise ConfigError("INVALID_RECOVERY_REFS", task_id)
         recovery_artifacts = [
             {"artifact_id": a["artifact_id"], "revision": a.get("revision"), "sha256": a.get("sha256")}
             for a in state.get("artifacts", [])
             if a.get("owner_task") == by_task and a.get("workline") == scope["workline"]
             and a.get("range") == scope["range"]
+            and (recovery_refs is None or a["artifact_id"] in recovery_refs)
         ]
         current["status"] = "suspended"
         current["suspension_id"] = suspension_id
@@ -199,7 +203,7 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
         workflow["suspensions"].append({
             "suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
             "reason": reason, "resume_condition": resume_condition,
-            "resume_locator": resume_locator, "recovery_baseline": recovery_artifacts, **scope, "status": "open",
+            "resume_locator": resume_locator, "recovery_baseline": recovery_artifacts, "recovery_refs": recovery_refs, **scope, "status": "open",
             "created_at": datetime.now(timezone.utc).isoformat()
         })
         return {"suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
@@ -232,7 +236,17 @@ def resume_task(config, task_id, condition_met=False, note=None, workline=None, 
         for aid in baselines:
             if aid not in registered:
                 raise ConfigError("RECOVERY_ARTIFACT_MISSING", aid)
+        targets = item.get("recovery_refs")
+        if targets is not None:
+            for aid in targets:
+                artifact = registered.get(aid, {})
+                if (artifact.get("owner_task") != item["by_task"]
+                        or artifact.get("workline") != scope["workline"]
+                        or artifact.get("range") != scope["range"]):
+                    raise ConfigError("RECOVERY_TARGET_NOT_REGISTERED_IN_SCOPE", aid)
         for aid, artifact in registered.items():
+            if targets is not None and aid not in targets:
+                continue
             if (artifact.get("owner_task") != item["by_task"]
                     or artifact.get("workline") != scope["workline"]
                     or artifact.get("range") != scope["range"]):
