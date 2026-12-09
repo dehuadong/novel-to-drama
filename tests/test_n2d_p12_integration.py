@@ -193,7 +193,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                                     for i, (source, body) in enumerate(refs)]}
         def invoke():
             return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package",
-                                   "--input", "-", "--config", str(self.config), "--workline", "line-a"],
+                                   "--input", "-", "--config", str(self.config), "--workline", "line-a", "--range", "range-01"],
                                   input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
         run = invoke()
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
