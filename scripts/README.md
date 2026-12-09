@@ -21,7 +21,6 @@ python scripts/n2d.py project query --config FILE --workline LINE --kind sound_e
 python scripts/n2d.py compile package --input PACKAGE_JSON --config FILE --workline LINE
 python scripts/n2d.py check --config FILE --part production --phase P10
 python scripts/n2d.py check --config FILE --part production --phase P11 --workline LINE
-python scripts/n2d.py legacy --project ROOT --part production
 ```
 
 当前统一文字编译入口支持 `compile image|preview|video|audio|package`。image复用九个锁定资产模板；preview按已确认面板映射逐页装配。既有template、storyboard及style-library入口保留。实际媒体生成不适用。
