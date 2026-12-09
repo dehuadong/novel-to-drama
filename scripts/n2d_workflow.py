@@ -255,6 +255,91 @@ def _validate_p12_handoff(config, scope, artifact_refs, registered):
             "artifact_kinds": sorted(kinds)}
 
 
+def _validate_p13_handoff(config, scope, artifact_refs, registered):
+    """Validate P13-owned audio records and their explicit P12 sound links."""
+    selected = []
+    allowed_tasks = {"N2D-P13-T01", "N2D-P13-T02", "N2D-P13-T03", "N2D-P13-T04"}
+    for artifact_ref in artifact_refs:
+        item = registered.get(artifact_ref)
+        if item is None or item.get("owner_phase") != "P13":
+            raise ConfigError("P13_HANDOFF_ARTIFACT_OWNER_MISMATCH", artifact_ref)
+        if item.get("kind") != "audio_editing_plan" or item.get("owner_task") not in allowed_tasks:
+            raise ConfigError("P13_HANDOFF_ARTIFACT_KIND_OR_TASK_INVALID", artifact_ref)
+        if item.get("workline") != scope["workline"] or item.get("range") != scope["range"]:
+            raise ConfigError("P13_HANDOFF_ARTIFACT_SCOPE_MISMATCH", artifact_ref)
+        selected.append(item)
+    if not selected:
+        raise ConfigError("P13_HANDOFF_ARTIFACTS_REQUIRED", "P13 acceptance requires audio_editing_plan artifacts")
+    from n2d_project import records
+    from n2d_audio import validate_audio_sources, KINDS
+    data, _, indexed, index_diagnostics = records(config, scope["workline"], scope["range"])
+    selected_ids = {item["artifact_id"] for item in selected}
+    relevant = [row for row in indexed if
+                row.get("source_locator", {}).get("artifact_id") in selected_ids
+                or row.get("kind") == "generation_segment"]
+    audio_rows = [row for row in relevant if row.get("kind") in KINDS]
+    if not audio_rows:
+        raise ConfigError("P13_HANDOFF_AUDIO_RECORDS_EMPTY",
+                          "No indexed P13 voice/audio/edit records found in the submitted artifacts")
+    payload = {"schema_version": 1,
+               "scope": {"project": data["project_id"], "workline": scope["workline"]},
+               "records": audio_rows}
+    result = validate_audio_sources(payload, relevant, index_diagnostics)
+    if result["status"] != "OK":
+        codes = sorted({item.get("code", "UNKNOWN") for item in result["diagnostics"]})
+        raise ConfigError("P13_HANDOFF_SOURCE_VALIDATION_FAILED", ", ".join(codes))
+    return {"status": "OK", "coverage": result["coverage"],
+            "artifact_ids": sorted(selected_ids),
+            "p12_source_ids": sorted(row.get("id", "") for row in result.get("p12_sources", []))}
+
+
+def _validate_p14_upstream_handoffs(config, state, scope):
+    """Require accepted P10/P11/P12 and accepted-or-explicitly-skipped P13 inputs."""
+    workflow = _workflow(state)
+    registered = {item.get("artifact_id"): item for item in state.get("artifacts", [])
+                  if isinstance(item, dict) and item.get("artifact_id")}
+    summaries = {}
+    for upstream in ("P10", "P11", "P12", "P13"):
+        handoff = workflow["phase_handoffs"].get(_handoff_key(upstream, scope))
+        allowed = {"accepted", "not_applicable"} if upstream == "P13" else {"accepted"}
+        if not isinstance(handoff, dict) or handoff.get("status") not in allowed:
+            raise ConfigError("P14_UPSTREAM_HANDOFF_NOT_ACCEPTED",
+                              upstream + " must be accepted" +
+                              (" or explicitly not_applicable" if upstream == "P13" else ""))
+        report = inside(load_config(config)[1], handoff.get("report_path"))
+        if not report.is_file() or hashlib.sha256(report.read_bytes()).hexdigest() != handoff.get("report_sha256"):
+            raise ConfigError("P14_UPSTREAM_REPORT_CHANGED", upstream)
+        refs = handoff.get("artifact_refs", [])
+        if upstream == "P13" and handoff.get("status") == "not_applicable":
+            if refs:
+                raise ConfigError("P14_P13_NOT_APPLICABLE_HAS_ARTIFACTS", upstream)
+            summaries[upstream] = {"status": "not_applicable", "artifact_count": 0}
+            continue
+        if not isinstance(refs, list) or not refs:
+            raise ConfigError("P14_UPSTREAM_ARTIFACTS_REQUIRED", upstream)
+        versions = {item.get("artifact_id"): item for item in handoff.get("artifact_versions", [])
+                    if isinstance(item, dict)}
+        if len(versions) != len(refs):
+            raise ConfigError("P14_UPSTREAM_VERSION_RECORDS_INVALID", upstream)
+        for artifact_ref in refs:
+            item, expected = registered.get(artifact_ref), versions.get(artifact_ref)
+            if item is None or expected is None or item.get("owner_phase") != upstream:
+                raise ConfigError("P14_UPSTREAM_ARTIFACT_OWNER_INVALID", artifact_ref)
+            if item.get("status") != "accepted" or item.get("revision") != expected.get("revision"):
+                raise ConfigError("P14_UPSTREAM_ARTIFACT_STALE", artifact_ref)
+            if item.get("workline") != scope["workline"] and scope["workline"] not in item.get("shared_with", []):
+                raise ConfigError("P14_UPSTREAM_ARTIFACT_SCOPE_MISMATCH", artifact_ref)
+            path = inside(load_config(config)[1], item.get("path"))
+            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected.get("sha256"):
+                raise ConfigError("P14_UPSTREAM_ARTIFACT_CHANGED", artifact_ref)
+        if upstream == "P12":
+            _validate_p12_handoff(config, scope, refs, registered)
+        elif upstream == "P13":
+            _validate_p13_handoff(config, scope, refs, registered)
+        summaries[upstream] = {"status": handoff["status"], "artifact_count": len(refs)}
+    return summaries
+
+
 def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, range_id=None):
     phase = _phase(phase)
     if not isinstance(report_path, str) or not report_path.strip():
@@ -312,6 +397,22 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
             artifact_versions.append({"artifact_id": artifact_ref, "revision": item["revision"],
                                       "sha256": hashlib.sha256(artifact_path.read_bytes()).hexdigest()})
             item["status"] = "ready_for_review"
+        if phase == "P13" and artifact_refs:
+            p13_validation = _validate_p13_handoff(config, scope, artifact_refs, registered)
+        else:
+            p13_validation = None
+        if phase == "P13" and artifact_refs and any(
+                registered.get(ref, {}).get("kind") != "audio_editing_plan" for ref in artifact_refs):
+            raise ConfigError("P13_HANDOFF_REQUIRES_AUDIO_SOURCES", "P13 handoff accepts audio_editing_plan artifacts only")
+        if phase == "P14":
+            upstream_validation = _validate_p14_upstream_handoffs(config, state, scope)
+            if not any(registered.get(ref, {}).get("kind") == "production_prompt_package"
+                       and registered.get(ref, {}).get("owner_task") == "N2D-P14-T05"
+                       for ref in artifact_refs):
+                raise ConfigError("P14_HANDOFF_PACKAGE_REQUIRED",
+                                  "P14 handoff requires a production_prompt_package owned by N2D-P14-T05")
+        else:
+            upstream_validation = None
         p12_validation = _validate_p12_handoff(config, scope, artifact_refs, registered) if phase == "P12" else None
         if (existing.get("status") == "accepted"
                 and existing.get("report_sha256") == report_sha256
@@ -322,6 +423,8 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
                    "report_path": report_path, "report_sha256": report_sha256,
                    "artifact_refs": list(artifact_refs), "artifact_versions": artifact_versions,
                    **({"p12_source_validation": p12_validation} if p12_validation is not None else {}),
+                   **({"p13_source_validation": p13_validation} if p13_validation is not None else {}),
+                   **({"upstream_validation": upstream_validation} if upstream_validation is not None else {}),
                    "task_refs": task_refs,
                    "submitted_at": datetime.now(timezone.utc).isoformat()}
         workflow["phase_handoffs"][handoff_key] = handoff
@@ -355,6 +458,16 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
             _validate_p12_handoff(config, scope, refs,
                                   {item.get("artifact_id"): item for item in state.get("artifacts", [])
                                    if isinstance(item, dict) and item.get("artifact_id")})
+        registered = {item.get("artifact_id"): item for item in state.get("artifacts", [])
+                      if isinstance(item, dict) and item.get("artifact_id")}
+        if phase == "P13" and decision == "accepted":
+            _validate_p13_handoff(config, scope, refs, registered)
+        if phase == "P14" and decision == "accepted":
+            _validate_p14_upstream_handoffs(config, state, scope)
+            if not any(registered.get(ref, {}).get("kind") == "production_prompt_package"
+                       and registered.get(ref, {}).get("owner_task") == "N2D-P14-T05"
+                       for ref in refs):
+                raise ConfigError("P14_HANDOFF_PACKAGE_REQUIRED", "P14 package artifact is required")
         if phase == "P13" and decision == "not_applicable" and refs:
             raise ConfigError("P13_NOT_APPLICABLE_HAS_ARTIFACTS", phase)
         report = inside(root, handoff.get("report_path"))
@@ -410,6 +523,12 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
     if owner_phase == "P12" and kind in p12_owner_tasks:
         if owner_task != p12_owner_tasks[kind] or range_id is None or not isinstance(range_id, str) or not range_id.strip():
             raise ConfigError("P12_ARTIFACT_OWNER_AND_RANGE_REQUIRED", artifact_id)
+    if owner_phase == "P13" and kind == "audio_editing_plan":
+        if owner_task not in {"N2D-P13-T01", "N2D-P13-T02", "N2D-P13-T03", "N2D-P13-T04"} or range_id is None or not isinstance(range_id, str) or not range_id.strip():
+            raise ConfigError("P13_ARTIFACT_OWNER_AND_RANGE_REQUIRED", artifact_id)
+    if owner_phase == "P14" and kind == "production_prompt_package":
+        if owner_task != "N2D-P14-T05" or range_id is None or not isinstance(range_id, str) or not range_id.strip():
+            raise ConfigError("P14_PACKAGE_OWNER_AND_RANGE_REQUIRED", artifact_id)
     def apply(state, root):
         target = inside(root, path)
         if not target.is_file():
