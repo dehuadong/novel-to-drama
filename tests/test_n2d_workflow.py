@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from n2d_core import initialize, load_config
+from n2d_core import ConfigError, initialize, load_config
 from n2d_project import query
 from n2d_workflow import (
     confirm_phase, register_artifact, resume_task, set_task_status,
@@ -235,24 +235,27 @@ class WorkflowStateTests(unittest.TestCase):
 
     def test_p10_asset_registration_requires_phase_task_and_batch_range(self):
         self.write_asset_source("custom-assets/unscoped.md", "CHAR-010")
-        with self.assertRaisesRegex(Exception, "P10_ASSET_OWNER_AND_RANGE_REQUIRED"):
+        with self.assertRaises(ConfigError) as caught:
             register_artifact(self.config, "A-P10-CHAR-010", "P10", "custom-assets/unscoped.md",
                               "r1", "asset_supplement", "line-a")
+        self.assertEqual(caught.exception.code, "P10_ASSET_OWNER_AND_RANGE_REQUIRED")
 
     def test_p10_asset_registration_rejects_unindexed_or_wrong_record_kind(self):
         plain = self.root / "custom-assets" / "plain.md"
         plain.parent.mkdir()
         plain.write_text("# 只是提示词正文，没有结构化资产记录", encoding="utf-8")
-        with self.assertRaisesRegex(Exception, "P10_ASSET_SOURCE_UNINDEXED"):
+        with self.assertRaises(ConfigError) as caught:
             register_artifact(self.config, "A-P10-PLAIN", "P10", "custom-assets/plain.md",
                               "r1", "asset_supplement", "line-a",
                               owner_task="N2D-P10-T04", range_id="range-01")
+        self.assertEqual(caught.exception.code, "P10_ASSET_SOURCE_UNINDEXED")
         self.write_asset_source("custom-assets/storyboard.md", "PANEL-01",
                                 {"id": "PANEL-01", "kind": "storyboard"})
-        with self.assertRaisesRegex(Exception, "P10_ASSET_RECORD_INVALID"):
+        with self.assertRaises(ConfigError) as caught:
             register_artifact(self.config, "A-P10-STORYBOARD", "P10", "custom-assets/storyboard.md",
                               "r1", "asset_supplement", "line-a",
                               owner_task="N2D-P10-T04", range_id="range-01")
+        self.assertEqual(caught.exception.code, "P10_ASSET_RECORD_INVALID")
 
     def test_p10_asset_revision_must_advance_when_content_changes(self):
         path = "custom-assets/versioned.md"
@@ -262,10 +265,11 @@ class WorkflowStateTests(unittest.TestCase):
                           range_id="range-01")
         self.write_asset_source(path, "CHAR-011",
                                 {"id": "CHAR-011", "kind": "asset", "aliases": ["新别名"]})
-        with self.assertRaisesRegex(Exception, "ARTIFACT_REVISION_NOT_ADVANCED"):
+        with self.assertRaises(ConfigError) as caught:
             register_artifact(self.config, "A-P10-VERSIONED", "P10", path, "r1",
                               "asset_supplement", "line-a", owner_task="N2D-P10-T03",
                               range_id="range-01")
+        self.assertEqual(caught.exception.code, "ARTIFACT_REVISION_NOT_ADVANCED")
 
     def test_p10_asset_queries_are_batch_scoped_and_explicitly_shared(self):
         self.write_asset_source("custom-assets/range-01.md", "CHAR-012")
@@ -310,9 +314,10 @@ class WorkflowStateTests(unittest.TestCase):
         self.write_asset_source("custom-assets/scope.md", "CHAR-016")
         register_artifact(self.config, "A-P10-SCOPE", "P10", "custom-assets/scope.md", "r1",
                           "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-01")
-        with self.assertRaisesRegex(Exception, "ARTIFACT_SCOPE_IMMUTABLE"):
+        with self.assertRaises(ConfigError) as caught:
             register_artifact(self.config, "A-P10-SCOPE", "P10", "custom-assets/scope.md", "r1",
                               "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-02")
+        self.assertEqual(caught.exception.code, "ARTIFACT_SCOPE_IMMUTABLE")
 
 
     def test_p10_archive_cli_registers_and_queries_custom_paths(self):
