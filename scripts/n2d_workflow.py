@@ -227,10 +227,10 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
     return _mutate(config, apply)
 
 
-def confirm_recovery_artifacts(config, task_id, note, workline=None, range_id=None):
+def confirm_recovery_artifacts(config, task_id, note, workline=None, range_id=None, review_only=False):
     task_id = _task_id(task_id)
     if not isinstance(note, str) or not note.strip():
-        raise ConfigError("MISSING_FIELD", "explicit user confirmation note is required")
+        raise ConfigError("MISSING_FIELD", "professional review or explicit user confirmation note is required")
     def apply(state, root):
         scope = _scope(state, workline, range_id)
         workflow = _workflow(state)
@@ -264,9 +264,10 @@ def confirm_recovery_artifacts(config, task_id, note, workline=None, range_id=No
             if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != artifact.get("sha256"):
                 raise ConfigError("RECOVERY_ARTIFACT_CONTENT_MISMATCH", aid)
             versions.append({"artifact_id": aid, "revision": artifact["revision"], "sha256": artifact["sha256"]})
-        item["local_confirmation"] = {"versions": versions, "note": note,
-                                      "confirmed_at": datetime.now(timezone.utc).isoformat()}
-        return {"task_id": task_id, **scope, "local_confirmation": item["local_confirmation"]}
+        evidence_key = "professional_review" if review_only else "local_confirmation"
+        item[evidence_key] = {"versions": versions, "note": note,
+                              "confirmed_at": datetime.now(timezone.utc).isoformat()}
+        return {"task_id": task_id, **scope, evidence_key: item[evidence_key]}
     return _mutate(config, apply)
 
 
@@ -331,7 +332,8 @@ def resume_task(config, task_id, condition_met=False, note=None, workline=None, 
             if (artifact.get("revision"), artifact.get("sha256")) != (baseline.get("revision"), baseline.get("sha256")):
                 evidence = {"artifact_id": aid, "revision": artifact.get("revision"), "sha256": artifact.get("sha256")}
                 local_versions = item.get("local_confirmation", {}).get("versions", [])
-                if artifact.get("status") != "accepted" and evidence not in local_versions:
+                review_versions = item.get("professional_review", {}).get("versions", [])
+                if artifact.get("status") != "accepted" and evidence not in local_versions and evidence not in review_versions:
                     raise ConfigError("RECOVERY_ARTIFACT_NOT_ACCEPTED", aid)
         item["status"] = "resumed"
         item["resumed_at"] = datetime.now(timezone.utc).isoformat()
