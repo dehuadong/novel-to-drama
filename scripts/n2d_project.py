@@ -32,7 +32,7 @@ def reference_targets(ref, project, rows):
                       ("workline" not in scope or r["scope"]["workline"] == scope["workline"])
                       and ("record_id" not in ref or r["id"] == ref["record_id"])]
     else:
-        candidates = [r for r in rows if r["scope"]["workline"] == ref["workline"] and r["id"] == ref["id"]]
+        raise ConfigError("INVALID_REFERENCE", "canonical Ref scope, artifact_id and revision required")
     targets = [r for r in candidates if
                ref.get("artifact_id", r["source_locator"]["artifact_id"]) == r["source_locator"]["artifact_id"]]
     if not targets:
