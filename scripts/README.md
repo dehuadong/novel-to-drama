@@ -56,3 +56,21 @@ python scripts/n2d.py check --config FILE --part production --phase P11 --workli
 
 ### 编译资源版本（ME05-E-T16）
 `compile image` 可指定 `template_sha256`（锁定模板正文摘要）；图像、预演、视频、声音编译可声明 `style_ref: {"id":"01","version":"实际卡版本","sha256":"可选内容摘要"}`。风格摘要按完整卡 JSON 的 UTF-8、键排序、紧凑分隔符计算。版本不符拒绝编译；JSON 输出的 `input_versions.resources` 记录解析身份。未声明风格不推断，声明身份不证明专业参数已正确使用。未声明风格不推断；纯文本输出不包含管理封套。
+
+## Production workflow state
+
+P10—P14 task state, task suspension/resumption, artifact registration and user-confirmed phase handoff are handled by the shared workflow state. Stage artifact paths are supplied by the owning phase; P0 does not configure phase output directories.
+
+Examples:
+
+```bash
+python scripts/n2d.py workflow status --config path/to/production-config.json
+python scripts/n2d.py workflow task-set --config path/to/production-config.json --task N2D-P12-T03 --status in_progress
+python scripts/n2d.py workflow suspend --config path/to/production-config.json --task N2D-P12-T03 --by-task N2D-P10-T03 --reason "人物服饰资产需要修订" --resume-condition "P10资产审查完成"
+python scripts/n2d.py workflow resume --config path/to/production-config.json --task N2D-P12-T03 --condition-met
+python scripts/n2d.py workflow artifact-register --config path/to/production-config.json --artifact-id A-P10-CHAR-001 --owner-phase P10 --path "custom-assets/人物/角色母版.md" --revision r1 --kind asset_supplement --workline yonger
+python scripts/n2d.py workflow phase-submit --config path/to/production-config.json --phase P10 --report-path "custom-assets/P10阶段报告.md" --artifact-ref A-P10-CHAR-001
+python scripts/n2d.py workflow phase-confirm --config path/to/production-config.json --phase P10 --decision accepted --note "用户确认P10阶段交付"
+```
+
+The workflow command records explicit state changes only. It never advances the current phase automatically. The `resume` command requires `--condition-met`; phase confirmation requires an existing submitted report.
