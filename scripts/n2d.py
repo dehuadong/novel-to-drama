@@ -62,6 +62,7 @@ def main(argv=None):
     workflow.add_argument("--by-task")
     workflow.add_argument("--reason")
     workflow.add_argument("--resume-condition")
+    workflow.add_argument("--resume-locator")
     workflow.add_argument("--condition-met", action="store_true")
     workflow.add_argument("--phase")
     workflow.add_argument("--report-path")
@@ -555,7 +556,7 @@ def main(argv=None):
                 result = set_task_status(args.config, args.task, args.status, args.note)
             elif args.action == "suspend":
                 result = suspend_task(args.config, args.task, args.by_task, args.reason,
-                                      args.resume_condition)
+                                      args.resume_condition, args.resume_locator)
             elif args.action == "resume":
                 result = resume_task(args.config, args.task, args.condition_met, args.note)
             elif args.action == "phase-submit":
