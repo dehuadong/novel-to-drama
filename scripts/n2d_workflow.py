@@ -217,6 +217,7 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
         report = inside(root, report_path)
         if not report.is_file():
             raise ConfigError("PHASE_REPORT_NOT_FOUND", str(report))
+        report_sha256 = hashlib.sha256(report.read_bytes()).hexdigest()
         workflow = _workflow(state)
         scope = _scope(state, workline, range_id)
         handoff_key = _handoff_key(phase, scope)
@@ -225,6 +226,7 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
             raise ConfigError("PHASE_ALREADY_ACCEPTED", phase)
         registered = {item.get("artifact_id"): item for item in state.get("artifacts", [])
                       if isinstance(item, dict) and item.get("artifact_id")}
+        artifact_versions = []
         for artifact_ref in artifact_refs:
             item = registered.get(artifact_ref)
             if item is None:
@@ -234,9 +236,17 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
             active_workline = scope["workline"]
             if item.get("workline") != active_workline and active_workline not in item.get("shared_with", []):
                 raise ConfigError("PHASE_ARTIFACT_SCOPE_MISMATCH", artifact_ref)
+            if not isinstance(item.get("revision"), str) or not item["revision"].strip():
+                raise ConfigError("PHASE_ARTIFACT_REVISION_MISSING", artifact_ref)
+            artifact_path = inside(root, item.get("path"))
+            if not artifact_path.is_file():
+                raise ConfigError("PHASE_ARTIFACT_FILE_MISSING", artifact_ref)
+            artifact_versions.append({"artifact_id": artifact_ref, "revision": item["revision"],
+                                      "sha256": hashlib.sha256(artifact_path.read_bytes()).hexdigest()})
             item["status"] = "ready_for_review"
         handoff = {"phase": phase, "status": "awaiting_user_confirmation", **scope,
-                   "report_path": report_path, "artifact_refs": list(artifact_refs),
+                   "report_path": report_path, "report_sha256": report_sha256,
+                   "artifact_refs": list(artifact_refs), "artifact_versions": artifact_versions,
                    "submitted_at": datetime.now(timezone.utc).isoformat()}
         workflow["phase_handoffs"][handoff_key] = handoff
         return handoff
@@ -251,7 +261,7 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
         raise ConfigError("PHASE_CANNOT_BE_SKIPPED", phase)
     if not isinstance(note, str) or not note.strip():
         raise ConfigError("MISSING_FIELD", "confirmation note is required")
-    def apply(state, _root):
+    def apply(state, root):
         workflow = _workflow(state)
         scope = _scope(state, workline, range_id)
         handoff = workflow["phase_handoffs"].get(_handoff_key(phase, scope))
@@ -262,12 +272,22 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
             raise ConfigError("P13_ACCEPTANCE_REQUIRES_ARTIFACTS", phase)
         if phase == "P13" and decision == "not_applicable" and refs:
             raise ConfigError("P13_NOT_APPLICABLE_HAS_ARTIFACTS", phase)
+        report = inside(root, handoff.get("report_path"))
+        if not report.is_file() or hashlib.sha256(report.read_bytes()).hexdigest() != handoff.get("report_sha256"):
+            raise ConfigError("PHASE_REPORT_CHANGED_AFTER_SUBMISSION", phase)
         artifacts = {item.get("artifact_id"): item for item in state.get("artifacts", [])
                      if isinstance(item, dict) and item.get("artifact_id")}
+        versions = {item.get("artifact_id"): item for item in handoff.get("artifact_versions", [])}
         for artifact_ref in refs:
             item = artifacts.get(artifact_ref)
-            if item is None:
+            expected = versions.get(artifact_ref)
+            if item is None or expected is None:
                 raise ConfigError("PHASE_ARTIFACT_NOT_REGISTERED", artifact_ref)
+            artifact_path = inside(root, item.get("path"))
+            if (item.get("owner_phase") != phase or item.get("revision") != expected.get("revision")
+                    or not artifact_path.is_file()
+                    or hashlib.sha256(artifact_path.read_bytes()).hexdigest() != expected.get("sha256")):
+                raise ConfigError("PHASE_ARTIFACT_CHANGED_AFTER_SUBMISSION", artifact_ref)
             item["status"] = "accepted" if decision == "accepted" else "needs_revalidation" if decision == "changes_requested" else item.get("status", "draft")
         handoff["status"] = decision
         handoff["confirmation_note"] = note
