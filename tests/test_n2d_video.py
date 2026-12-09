@@ -370,8 +370,10 @@ class ProjectQueryTests(unittest.TestCase):
             }, ensure_ascii=False), encoding="utf-8")
             (root / "state.json").write_text(json.dumps({
                 "project_id": "demo", "part": "production",
-                "artifacts": [{"artifact_id": "p12-segments", "kind": "generation_segments",
-                               "path": "segments.md", "revision": "r1", "workline": "line-a"}]
+                "artifacts": [{"artifact_id": "A-P12-SEGMENTS", "owner_phase": "P12",
+                               "owner_task": "N2D-P12-T03", "kind": "generation_segments",
+                               "path": "segments.md", "revision": "r1", "range": "all",
+                               "workline": "line-a"}]
             }), encoding="utf-8")
             result = query(config, "line-a", "generation_segment", "SEG-001")
             self.assertEqual([row["id"] for row in result["records"]], ["SEG-001"])
