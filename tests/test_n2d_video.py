@@ -464,6 +464,14 @@ class VideoCLITests(unittest.TestCase):
             self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["assets"], 1)
             self.assertEqual(len(envelope["input_versions"]["resolved"]), 3)
 
+            data["segment"]["reference_plan"][0]["ref"]["scope"]["range"] = "range-02"
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            stale_batch = self.run_cli("compile", "video", "--input", source,
+                                       "--config", config, "--workline", "line-a", "--range", "range-01")
+            self.assertEqual(stale_batch.returncode, 1, stale_batch.stdout + stale_batch.stderr)
+            self.assertEqual(json.loads(stale_batch.stdout)["diagnostics"][0]["code"],
+                             "VIDEO_SOURCE_INVALID")
+
     def test_compile_video_json_envelope(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "提示词.json"
