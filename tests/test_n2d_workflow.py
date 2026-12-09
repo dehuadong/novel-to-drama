@@ -110,6 +110,29 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertNotIn("P10::line-a::range-01", self.state()["workflow"]["phase_handoffs"])
         self.assertEqual(self.state()["artifacts"][0]["status"], "draft")
 
+    def test_recovery_target_scope_isolation(self):
+        from n2d_workflow import confirm_recovery_artifacts
+        task, owner = "N2D-P12-T03", "N2D-P10-T03"
+        for aid, line in (("TARGET", "line-a"), ("OTHER", "line-a"), ("FOREIGN", "line-b")):
+            self.write_asset_source(aid + ".md", aid)
+            register_artifact(self.config, aid, "P10", aid + ".md", "r1",
+                              "asset_supplement", line, owner_task=owner, range_id="range-01")
+        set_task_status(self.config, task, "in_progress")
+        suspend_task(self.config, task, owner, "asset", "review", "segment", recovery_refs=["TARGET"])
+        set_task_status(self.config, owner, "completed")
+        self.write_asset_source("OTHER.md", "OTHER", {"id": "OTHER", "kind": "asset", "aliases": ["changed"]})
+        self.write_asset_source("FOREIGN.md", "FOREIGN", {"id": "FOREIGN", "kind": "asset", "aliases": ["changed"]})
+        confirm_recovery_artifacts(self.config, task, "确认目标资产")
+        resume_task(self.config, task, True)
+        set_task_status(self.config, task, "in_progress")
+        suspend_task(self.config, task, owner, "asset", "review", "segment", recovery_refs=["FOREIGN"])
+        with self.assertRaises(ConfigError) as caught:
+            confirm_recovery_artifacts(self.config, task, "wrong scope")
+        self.assertEqual(caught.exception.code, "RECOVERY_TARGET_NOT_REGISTERED_IN_SCOPE")
+        with self.assertRaises(ConfigError) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_TARGET_NOT_REGISTERED_IN_SCOPE")
+
     def test_recovery_cycle_and_status_bypass(self):
         set_task_status(self.config, "N2D-P12-T03", "in_progress")
         set_task_status(self.config, "N2D-P11-T03", "in_progress")
