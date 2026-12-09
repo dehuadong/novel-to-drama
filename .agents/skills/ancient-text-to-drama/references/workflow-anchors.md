@@ -84,7 +84,7 @@ P0确定项目根目录的实际位置，并提供项目配置入口。P0不得�
 
 ### 任务状态与阶段状态分离
 
-任务状态：`pending`、`in_progress`、`suspended`、`blocked`、`ready_for_review`、`awaiting_user_confirmation`、`completed`、`cancelled`。
+任务状态：`pending`、`in_progress`、`suspended`、`blocked`、`ready_for_review`、`awaiting_user_confirmation`、`completed`、`cancelled`。任务及阶段交接均按workline和range隔离，不能跨批次覆盖状态。
 
 阶段状态继续使用本文件前述阶段生命周期状态，不把任务状态直接写入阶段状态字段。挂起任务必须同时登记：原任务完整锚点、精确恢复位置（文件/章节/镜头/生成段等）、回退任务、原因、恢复条件、影响范围和恢复结果。恢复时必须确认恢复条件已满足；不得仅凭上游任务文件存在就恢复。
 
