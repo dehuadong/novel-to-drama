@@ -264,6 +264,17 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
                 artifact_range = item.get("range")
                 if artifact_range != scope["range"] and artifact_range != "all" and scope["range"] not in item.get("shared_with_ranges", []):
                     raise ConfigError("P10_ASSET_RANGE_MISMATCH", artifact_ref)
+            if phase == "P12":
+                expected = {"reference_plan": "N2D-P12-T02",
+                            "generation_segments": "N2D-P12-T03"}
+                artifact_range = item.get("range")
+                if item.get("kind") not in expected:
+                    raise ConfigError("P12_HANDOFF_REQUIRES_P12_SOURCES", artifact_ref)
+                if item.get("owner_task") != expected[item["kind"]]:
+                    raise ConfigError("P12_ARTIFACT_OWNER_TASK_REQUIRED", artifact_ref)
+                if (artifact_range != scope["range"] and artifact_range != "all"
+                        and scope["range"] not in item.get("shared_with_ranges", [])):
+                    raise ConfigError("P12_ARTIFACT_RANGE_MISMATCH", artifact_ref)
             if not isinstance(item.get("revision"), str) or not item["revision"].strip():
                 raise ConfigError("PHASE_ARTIFACT_REVISION_MISSING", artifact_ref)
             artifact_path = inside(root, item.get("path"))
@@ -360,6 +371,13 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
     if owner_phase == "P11" and kind == "storyboard":
         if owner_task != "N2D-P11-T04" or range_id is None or not isinstance(range_id, str) or not range_id.strip():
             raise ConfigError("P11_STORYBOARD_OWNER_AND_RANGE_REQUIRED", artifact_id)
+    if owner_phase == "P12":
+        expected = {"reference_plan": "N2D-P12-T02",
+                    "generation_segments": "N2D-P12-T03"}
+        if kind not in expected:
+            raise ConfigError("P12_ARTIFACT_KIND_UNSUPPORTED", kind)
+        if owner_task != expected[kind] or range_id is None or not isinstance(range_id, str) or not range_id.strip():
+            raise ConfigError("P12_ARTIFACT_OWNER_AND_RANGE_REQUIRED", artifact_id)
     def apply(state, root):
         target = inside(root, path)
         if not target.is_file():
@@ -373,6 +391,11 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
             from n2d_project import validate_p11_storyboard_source
             data, _ = load_config(config)
             storyboard_source = validate_p11_storyboard_source(target, data["project_id"], workline)
+        p12_source = None
+        if owner_phase == "P12":
+            from n2d_project import validate_p12_source
+            data, _ = load_config(config)
+            p12_source = validate_p12_source(target, data["project_id"], workline, range_id, kind)
         artifacts = state.setdefault("artifacts", [])
         if not isinstance(artifacts, list):
             raise ConfigError("INVALID_ARTIFACT_REGISTRY", str(artifacts))
@@ -415,6 +438,8 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
             result["index_validation"] = asset_source
         if storyboard_source is not None:
             result["storyboard_validation"] = storyboard_source
+        if p12_source is not None:
+            result["p12_validation"] = p12_source
         return result
     return _mutate(config, apply)
 
