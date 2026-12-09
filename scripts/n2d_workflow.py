@@ -186,6 +186,12 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
         sequence = 1 + sum(item.get("task_id") == task_id and item.get("workline") == scope["workline"]
                            and item.get("range") == scope["range"] for item in workflow["suspensions"])
         suspension_id = f"{task_id}::{scope['workline']}::{scope['range']}::S{sequence:02d}"
+        recovery_artifacts = [
+            {"artifact_id": a["artifact_id"], "revision": a.get("revision"), "sha256": a.get("sha256")}
+            for a in state.get("artifacts", [])
+            if a.get("owner_task") == by_task and a.get("workline") == scope["workline"]
+            and a.get("range") == scope["range"]
+        ]
         current["status"] = "suspended"
         current["suspension_id"] = suspension_id
         current["resume_locator"] = resume_locator
@@ -193,7 +199,7 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
         workflow["suspensions"].append({
             "suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
             "reason": reason, "resume_condition": resume_condition,
-            "resume_locator": resume_locator, **scope, "status": "open",
+            "resume_locator": resume_locator, "recovery_baseline": recovery_artifacts, **scope, "status": "open",
             "created_at": datetime.now(timezone.utc).isoformat()
         })
         return {"suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
@@ -221,6 +227,16 @@ def resume_task(config, task_id, condition_met=False, note=None, workline=None, 
         recovery_task = workflow["tasks"].get(_task_key(item["by_task"], scope), {})
         if recovery_task.get("status") != "completed":
             raise ConfigError("RECOVERY_TASK_NOT_COMPLETED", item["by_task"])
+        registered = {a["artifact_id"]: a for a in state.get("artifacts", [])}
+        for baseline in item.get("recovery_baseline", []):
+            artifact = registered.get(baseline["artifact_id"])
+            if artifact is None:
+                raise ConfigError("RECOVERY_ARTIFACT_MISSING", baseline["artifact_id"])
+            if (artifact.get("revision"), artifact.get("sha256")) != (baseline["revision"], baseline["sha256"]):
+                target = inside(_root, artifact["path"])
+                if (artifact.get("status") != "accepted" or not target.is_file()
+                        or hashlib.sha256(target.read_bytes()).hexdigest() != artifact.get("sha256")):
+                    raise ConfigError("RECOVERY_ARTIFACT_NOT_ACCEPTED", baseline["artifact_id"])
         item["status"] = "resumed"
         item["resumed_at"] = datetime.now(timezone.utc).isoformat()
         if note:
