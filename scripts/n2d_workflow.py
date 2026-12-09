@@ -89,6 +89,10 @@ def _mutate(config, callback):
 def _task_id(value):
     if not isinstance(value, str) or not re.fullmatch(r"N2D-P1[0-4]-T[0-9]{2}", value):
         raise ConfigError("INVALID_TASK_ID", str(value))
+    from n2d_resources import ROOT, index
+    entries = index(ROOT, "task-definitions.json", "tasks")
+    if value not in entries:
+        raise ConfigError("TASK_NOT_FOUND", value)
     return value
 
 
