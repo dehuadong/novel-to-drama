@@ -630,10 +630,15 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
         if (any(plan_scope.get(key) != scope.get(key) for key in ("project", "workline"))
                 or plan_scope.get("range") not in (segment_range, "all")):
             diagnostics.append(_diag("REFERENCE_PLAN_SCOPE_MISMATCH", "P12 reference plan project/workline/range mismatch"))
-        if (plan_row.get("source_locator", {}).get("owner_phase") != "P12"
-                or plan_row.get("source_locator", {}).get("owner_task") != "N2D-P12-T02"):
+        locator = plan_row.get("source_locator", {})
+        valid_plan_owner = (
+            locator.get("artifact_kind") == "reference_plan" and locator.get("owner_task") == "N2D-P12-T02"
+        ) or (
+            locator.get("artifact_kind") == "generation_segments" and locator.get("owner_task") == "N2D-P12-T03"
+        )
+        if locator.get("owner_phase") != "P12" or not valid_plan_owner:
             diagnostics.append(_diag("REFERENCE_PLAN_OWNER_INVALID",
-                                     "P12 reference plan must be registered under N2D-P12-T02"))
+                                     "P12 reference plan must come from a registered T02 reference-plan source or T03 generation-segment source"))
 
     asset_count = 0
     references = segment.get("reference_plan", [])
