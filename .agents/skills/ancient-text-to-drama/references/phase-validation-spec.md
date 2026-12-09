@@ -24,7 +24,7 @@
 - `completed`：该任务完成；
 - `cancelled`：经授权取消。
 
-阶段生命周期仍使用本文件的阶段状态，不得把任务`completed`直接转换成阶段`accepted`。不得直接把任务设为`suspended`而没有挂起原因、回退任务和恢复条件；恢复前必须确认恢复条件已满足。
+阶段生命周期仍使用本文件的阶段状态，不得把任务`completed`直接转换成阶段`accepted`。不得直接把任务设为`suspended`而没有挂起原因、回退任务、精确恢复位置（文件/章节/镜头/生成段等）和恢复条件；恢复前必须确认恢复条件已满足。
 
 阶段交接另设状态：`awaiting_user_confirmation`、`accepted`、`changes_requested`。提交阶段报告只进入等待确认；只有用户明确确认对应阶段及产物范围后，才记录accepted。用户要求修改时记录changes_requested并回到对应专业事实源。阶段确认不自动推进current_phase或启动下一阶段。
 
