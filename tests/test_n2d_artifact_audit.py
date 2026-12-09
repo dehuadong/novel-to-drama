@@ -113,6 +113,28 @@ class ArtifactAuditTests(unittest.TestCase):
         self.assertIn("ARTIFACT_DIGEST_MISMATCH", codes)
         self.assertIn("ARTIFACT_SOURCE_MISSING", codes)
 
+    def test_audit_detects_duplicate_ids_and_phase_kind_mismatch(self):
+        self.artifacts[1]["artifact_id"] = self.artifacts[0]["artifact_id"]
+        self.artifacts[2]["owner_phase"] = "P13"
+        self.save_state()
+        result = audit_artifacts(self.config, "line-a", "range-01")
+        codes = {item["code"] for item in result["diagnostics"]}
+        self.assertIn("DUPLICATE_ARTIFACT_ID", codes)
+        self.assertIn("ARTIFACT_OWNER_ID_MISMATCH", codes)
+        self.assertIn("ARTIFACT_KIND_OWNER_MISMATCH", codes)
+
+    def test_audit_marks_unindexed_phase_sources(self):
+        segment_path = self.root / "video/cut/segments.md"
+        write_record(self.root, "video/cut/segments.md",
+                     [{"id": "SEG-01", "kind": "reference_plan", "uses": []}])
+        # Keep the original registration digest to verify that both the content
+        # digest and the declared record kind are independently checked.
+        self.save_state()
+        result = audit_artifacts(self.config, "line-a", "range-01")
+        codes = {item["code"] for item in result["diagnostics"]}
+        self.assertIn("ARTIFACT_DIGEST_MISMATCH", codes)
+        self.assertIn("ARTIFACT_INDEX_DIAGNOSTIC", codes)
+
     def test_audit_is_read_only_and_exposed_by_project_cli(self):
         state = self.root / "runtime/workflow-state.json"
         before = state.read_bytes()
