@@ -357,11 +357,14 @@ class ProjectQueryTests(unittest.TestCase):
             (root / "script.txt").write_text("剧本", encoding="utf-8")
             source = root / "segments.md"
             source.write_text(
-                '<!-- N2D-RECORD: SEG-001 -->\n\n```json\n'
+                '<!-- N2D-RECORD: SEG-001 -->\n\n\`\`\`json\n'
                 + json.dumps({"id": "SEG-001", "kind": "generation_segment"}, ensure_ascii=False)
-                + "\n```\n\n<!-- N2D-RECORD: REF-001 -->\n\n```json\n"
+                + "\n\`\`\`\n", encoding="utf-8")
+            plan_source = root / "reference-plan.md"
+            plan_source.write_text(
+                '<!-- N2D-RECORD: REF-001 -->\n\n\`\`\`json\n'
                 + json.dumps({"id": "REF-001", "kind": "reference_plan"}, ensure_ascii=False)
-                + "\n```\n", encoding="utf-8")
+                + "\n\`\`\`\n", encoding="utf-8")
             config = root / "project.json"
             config.write_text(json.dumps({
                 "schema_version": 1, "project_id": "demo", "title": "测试", "root": ".",
@@ -370,12 +373,18 @@ class ProjectQueryTests(unittest.TestCase):
             }, ensure_ascii=False), encoding="utf-8")
             (root / "state.json").write_text(json.dumps({
                 "project_id": "demo", "part": "production",
-                "artifacts": [{"artifact_id": "p12-segments", "kind": "generation_segments",
-                               "path": "segments.md", "revision": "r1", "workline": "line-a"}]
+                "artifacts": [
+                    {"artifact_id": "A-P12-SEGMENTS", "owner_phase": "P12", "owner_task": "N2D-P12-T03",
+                     "kind": "generation_segments", "path": "segments.md", "revision": "r1",
+                     "workline": "line-a", "range": "range-01"},
+                    {"artifact_id": "A-P12-PLAN", "owner_phase": "P12", "owner_task": "N2D-P12-T02",
+                     "kind": "reference_plan", "path": "reference-plan.md", "revision": "r1",
+                     "workline": "line-a", "range": "range-01"}
+                ]
             }), encoding="utf-8")
-            result = query(config, "line-a", "generation_segment", "SEG-001")
+            result = query(config, "line-a", "generation_segment", "SEG-001", range_id="range-01")
             self.assertEqual([row["id"] for row in result["records"]], ["SEG-001"])
-            refs = query(config, "line-a", "reference_plan", "REF-001")
+            refs = query(config, "line-a", "reference_plan", "REF-001", range_id="range-01")
             self.assertEqual([row["id"] for row in refs["records"]], ["REF-001"])
 
 
