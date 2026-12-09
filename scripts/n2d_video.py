@@ -496,10 +496,7 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
             return None
         ref_workline = ref_scope["workline"]
         ref_range = ref_scope["range"]
-        if ref_range not in (segment_range, "all"):
-            diagnostics.append(_diag("PROJECT_REFERENCE_RANGE_MISMATCH", label,
-                                     ref={"expected": segment_range, "actual": ref_range}))
-            return None
+        cross_range = ref_range not in (segment_range, "all")
         cross_workline = ref_workline != scope.get("workline")
         if cross_workline and not allow_shared:
             diagnostics.append(_diag("PROJECT_REFERENCE_SCOPE_MISMATCH", label, ref=ref))
@@ -518,6 +515,12 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
         if not candidates:
             diagnostics.append(_diag("PROJECT_REFERENCE_NOT_FOUND", label, ref=ref))
             return None
+        if cross_range:
+            candidates = [row for row in candidates if row.get("access", {}).get("shared_range") is True]
+            if not candidates:
+                diagnostics.append(_diag("PROJECT_REFERENCE_RANGE_MISMATCH", label,
+                                         ref={"expected": segment_range, "actual": ref_range}))
+                return None
         if cross_workline:
             candidates = [row for row in candidates if (
                 row.get("access", {}).get("requested_workline") == scope.get("workline")
