@@ -246,6 +246,12 @@ def records(config, workline, range_id=None):
                                 "path": artifact.get("path"), "detail": str(exc)})
             continue
         digest = hashlib.sha256(raw).hexdigest()
+        if (artifact.get("owner_phase") == "P12" and artifact.get("sha256")
+                and artifact.get("sha256") != digest):
+            diagnostics.append({"code": "P12_ARTIFACT_DIGEST_MISMATCH",
+                                "artifact_id": artifact.get("artifact_id"),
+                                "detail": "P12 source changed without an artifact revision update"})
+            continue
         owner_phase = artifact.get("owner_phase")
         if owner_phase is not None and owner_phase not in ("P10", "P11", "P12", "P13", "P14"):
             diagnostics.append({"code": "INVALID_ARTIFACT_OWNER", "artifact_id": artifact.get("artifact_id"),
@@ -400,6 +406,7 @@ def query(config, workline, kind, key=None, at=None, range_id=None):
             "P11_STORYBOARD_RECORD_KIND_MISMATCH",
             "P12_ARTIFACT_OWNER_MISMATCH", "P12_ARTIFACT_OWNER_TASK_UNVERIFIED",
             "P12_ARTIFACT_RANGE_UNVERIFIED", "P12_RECORD_KIND_MISMATCH",
+            "P12_ARTIFACT_DIGEST_MISMATCH",
             "P11_ASSET_REFERENCE_UNRESOLVED", "P11_ASSET_REFERENCE_NOT_P10",
             "ARTIFACT_RANGE_UNVERIFIED", "RANGE_SCOPE_REQUIRED",
         }
