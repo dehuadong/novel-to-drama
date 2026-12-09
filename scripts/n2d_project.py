@@ -252,7 +252,8 @@ def query(config, workline, kind, key=None, at=None, range_id=None):
             "NO_REGISTERED_ARTIFACTS", "ARTIFACT_SOURCE_MISSING", "ARTIFACT_SOURCE_NOT_FILE",
             "ARTIFACT_SOURCE_UNREADABLE", "INVALID_ARTIFACT_LOCATION", "UNINDEXED_SOURCE",
             "MALFORMED_RECORD", "INVALID_ARTIFACT_OWNER", "ARTIFACT_OWNER_MISMATCH",
-            "P10_ASSET_OWNER_MISMATCH", "P10_ASSET_RECORD_KIND_MISMATCH",
+            "P10_ASSET_OWNER_MISMATCH", "P10_ASSET_OWNER_TASK_UNVERIFIED",
+            "P10_ASSET_RECORD_KIND_MISMATCH", "ARTIFACT_RANGE_UNVERIFIED", "RANGE_SCOPE_REQUIRED",
         }
         if any(item.get("code") in incomplete_codes for item in diagnostics):
             diagnostics.append({"code": "MATCH_COVERAGE_UNVERIFIED",
