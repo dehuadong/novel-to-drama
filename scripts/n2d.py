@@ -45,9 +45,9 @@ def main(argv=None):
     prompt = sub.add_parser("prompt-check")
     prompt.add_argument("--input", required=True)
     project = sub.add_parser("project")
-    project.add_argument("action", choices=["query", "context", "affected", "audit"])
+    project.add_argument("action", choices=["query", "context", "affected", "affected-worklines", "audit"])
     project.add_argument("--config", required=True)
-    project.add_argument("--workline", required=True)
+    project.add_argument("--workline")
     project.add_argument("--range")
     project.add_argument("--kind")
     project.add_argument("--id")
@@ -533,7 +533,9 @@ def main(argv=None):
             elif result["status"] == "PARTIAL":
                 code = 2
         elif args.operation == "project":
-            from n2d_project import query, context, affected, audit_artifacts
+            from n2d_project import query, context, affected, affected_worklines, audit_artifacts
+            if args.action != "affected-worklines" and not args.workline:
+                raise ConfigError("MISSING_FIELD", "workline")
             if args.action == "audit":
                 result = audit_artifacts(args.config, args.workline, args.range)
             elif args.action == "query":
@@ -551,7 +553,11 @@ def main(argv=None):
                     scope = change["scope"]
                     if not isinstance(scope, dict) or scope.get("project") != data["project_id"]:
                         raise ConfigError("REFERENCE_SCOPE_MISMATCH", str(scope))
-                result = affected(args.config, args.workline, change["artifact_id"],
+                if args.action == "affected-worklines":
+                    result = affected_worklines(args.config, change["artifact_id"], change["revision"],
+                                                change["sha256"], change.get("record_id"), change.get("selector"))
+                else:
+                    result = affected(args.config, args.workline, change["artifact_id"],
                                   change["revision"], change["sha256"], change.get("record_id"),
                                   change.get("scope", {}).get("workline"), change.get("package"), change.get("selector"),
                                   args.range)
