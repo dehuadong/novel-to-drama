@@ -1,0 +1,63 @@
+import json
+import tempfile
+import unittest
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+from n2d_project import affected_worklines, affected
+
+
+class ReferencePropagationTests(unittest.TestCase):
+    def test_shared_asset_only_propagates_through_explicit_dependencies(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config = root / "config.json"
+            (root / "script.md").write_text("scene", encoding="utf-8")
+            config.write_text(json.dumps({
+                "schema_version": 1, "project_id": "demo", "title": "demo", "root": ".",
+                "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "r1"}}
+            }), encoding="utf-8")
+            artifacts = []
+            def add(aid, phase, task, kind, line, row, shared=()):
+                path = root / (aid + ".md")
+                path.write_text("<!-- N2D-RECORD: " + row["id"] + " -->\n\n```json\n"
+                                + json.dumps(row) + "\n```\n", encoding="utf-8")
+                artifacts.append({"artifact_id": aid, "owner_phase": phase, "owner_task": task,
+                                  "kind": kind, "workline": line, "range": "all",
+                                  "revision": "r2", "path": path.name, "shared_with": list(shared)})
+            def ref(aid, rid, line):
+                return {"scope": {"project": "demo", "workline": line},
+                        "artifact_id": aid, "record_id": rid, "revision": "r1"}
+            add("A-P10-ASSET", "P10", "N2D-P10-T03", "asset_inventory", "a",
+                {"id": "ASSET", "kind": "asset"}, ["b", "c"])
+            add("A-P11-BOARD", "P11", "N2D-P11-T04", "storyboard", "b",
+                {"id": "BOARD", "kind": "storyboard", "uses": [ref("A-P10-ASSET", "ASSET", "a")]})
+            add("A-P12-SEG", "P12", "N2D-P12-T03", "generation_segments", "b",
+                {"id": "SEG", "kind": "generation_segment",
+                 "entry_state_ref": ref("A-P11-BOARD", "BOARD", "b")})
+            add("A-P12-OTHER", "P12", "N2D-P12-T03", "generation_segments", "c",
+                {"id": "OTHER", "kind": "generation_segment"})
+            state = root / "state.json"
+            state.write_text(json.dumps({"project_id": "demo", "part": "production",
+                                         "artifacts": artifacts}), encoding="utf-8")
+            before = state.read_bytes()
+            result = affected_worklines(config, "A-P10-ASSET", "r1", "0" * 64)
+            scopes = {s["scope"]["workline"]: s for s in result["scopes"]}
+            self.assertEqual({r["id"] for r in scopes["b"]["records"]}, {"ASSET", "BOARD", "SEG"})
+            self.assertEqual({r["id"] for r in scopes["c"]["records"]}, {"ASSET"})
+            self.assertTrue(any(d["code"] == "STALE_REFERENCE" and d.get("id") == "SEG"
+                                for d in scopes["b"]["diagnostics"]))
+            package = {"scope": {"project": "demo", "workline": "b", "range": "all"},
+                       "ordered_batches": [{"id": "delivery", "artifact_refs": [
+                           {"ref": ref("A-P12-SEG", "SEG", "b"), "covers_target_ids": ["video"]}]}]}
+            impact = affected(config, "b", "A-P10-ASSET", "r1", "0" * 64,
+                              package=package, range_id="all")
+            self.assertEqual(impact["affected_batches"], [{"id": "delivery", "target_ids": ["video"]}])
+            self.assertEqual(state.read_bytes(), before)
+
+
+if __name__ == "__main__":
+    unittest.main()
