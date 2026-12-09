@@ -42,6 +42,57 @@ def reference_targets(ref, project, rows):
     return targets, None
 
 
+def visible_record_matches(source):
+    """Return explicit top-level N2D record anchors and their JSON payload text."""
+    pattern = r"(?m)^<!-- N2D-RECORD: ([A-Za-z0-9_.-]+) -->[ \t]*\n[ \t]*\n?\x60\x60\x60json[ \t]*\n([\s\S]*?)^\x60\x60\x60[ \t]*$"
+    matches = list(re.finditer(pattern, source))
+    visible, fence = set(), None
+    for line_number, line in enumerate(source.splitlines(), 1):
+        token = re.match(r"^\s*(\x60{3,}|~{3,})(.*)$", line)
+        if fence is None:
+            visible.add(line_number)
+            if token:
+                fence = token[1]
+        elif token and token[1][0] == fence[0] and len(token[1]) >= len(fence) and not token[2].strip():
+            fence = None
+    matches = [m for m in matches if source.count("\n", 0, m.start()) + 1 in visible]
+    anchors = [i for i, line in enumerate(source.splitlines(), 1)
+               if i in visible and line.startswith("<!-- N2D-RECORD:")]
+    return anchors, matches
+
+
+def validate_p10_asset_source(path):
+    """Validate P10 asset records while leaving optional creative fields open."""
+    try:
+        source = Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise ConfigError("P10_ASSET_SOURCE_UNREADABLE", str(exc)) from exc
+    anchors, matches = visible_record_matches(source)
+    if not matches:
+        raise ConfigError("P10_ASSET_SOURCE_UNINDEXED", str(path))
+    if len(anchors) != len(matches):
+        raise ConfigError("P10_ASSET_SOURCE_MALFORMED", str(path))
+    seen, kinds = set(), set()
+    for match in matches:
+        try:
+            payload = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
+        except (ValueError, ConfigError) as exc:
+            raise ConfigError("P10_ASSET_RECORD_INVALID", f"{match[1]}: {exc}") from exc
+        if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in {"asset", "variant", "image_target"}:
+            raise ConfigError("P10_ASSET_RECORD_INVALID", match[1])
+        if match[1] in seen:
+            raise ConfigError("P10_ASSET_RECORD_DUPLICATE", match[1])
+        seen.add(match[1])
+        kinds.add(payload["kind"])
+        if payload["kind"] == "variant" and not isinstance(payload.get("asset_ref"), str):
+            raise ConfigError("P10_VARIANT_PARENT_REQUIRED", match[1])
+        if payload["kind"] == "image_target" and not any(
+                isinstance(payload.get(field), str) and payload[field].strip()
+                for field in ("asset_ref", "identity_id")):
+            raise ConfigError("P10_IMAGE_TARGET_OWNER_REQUIRED", match[1])
+    return {"record_ids": sorted(seen), "record_count": len(seen), "record_kinds": sorted(kinds)}
+
+
 def records(config, workline):
     data, root = load_config(config)
     part = select_part(data, "production")
@@ -90,25 +141,16 @@ def records(config, workline):
             diagnostics.append({"code": "ARTIFACT_OWNER_MISMATCH", "artifact_id": artifact.get("artifact_id"),
                                 "owner_phase": owner_phase})
             continue
-        # Only explicit record anchors followed by a JSON fence are indexed.
-        pattern = r"(?m)^<!-- N2D-RECORD: ([A-Za-z0-9_.-]+) -->[ \t]*\n[ \t]*\n?\x60\x60\x60json[ \t]*\n([\s\S]*?)^\x60\x60\x60[ \t]*$"
-        matches = list(re.finditer(pattern, source))
-        # Ignore examples nested inside other fenced blocks.
-        visible, fence = set(), None
-        for i, line in enumerate(source.splitlines(), 1):
-            token = re.match(r"^\s*(`{3,}|~{3,})(.*)$", line)
-            if fence is None:
-                visible.add(i)
-                if token:
-                    fence = token[1]
-            elif token and token[1][0] == fence[0] and len(token[1]) >= len(fence) and not token[2].strip():
-                fence = None
-        matches = [m for m in matches if source.count("\n", 0, m.start()) + 1 in visible]
-        anchors = [i for i, line in enumerate(source.splitlines(), 1) if i in visible and line.startswith("<!-- N2D-RECORD:")]
+        # Only explicit top-level record anchors followed by a JSON fence are indexed.
+        anchors, matches = visible_record_matches(source)
         if len(anchors) != len(matches):
             diagnostics.append({"code": "MALFORMED_RECORD", "path": artifact["path"]})
         if not matches:
             diagnostics.append({"code": "UNINDEXED_SOURCE", "path": artifact["path"]})
+        if artifact.get("kind") in ("asset_inventory", "asset_supplement") and owner_phase not in (None, "P10"):
+            diagnostics.append({"code": "P10_ASSET_OWNER_MISMATCH", "artifact_id": artifact.get("artifact_id"),
+                                "owner_phase": owner_phase})
+            continue
         for match in matches:
             payload = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
             if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in ("asset", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"):
