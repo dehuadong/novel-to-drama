@@ -166,6 +166,29 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                 owner_task="N2D-P12-T02")
         self.assertEqual(caught.exception.code, "P12_ARTIFACT_OWNER_AND_RANGE_REQUIRED")
 
+    def test_generation_segment_source_can_also_carry_its_reference_plan(self):
+        from n2d_workflow import register_artifact
+        mixed_plan = {"id": "REFPLAN-MIXED", "kind": "reference_plan",
+                      "scope": {"project": "demo", "workline": "line-a", "range": "range-01"},
+                      "uses": []}
+        mixed_segment = json.loads(json.dumps(self.segment))
+        mixed_segment["id"] = "SEGMENT-MIXED"
+        mixed_segment["segment"]["id"] = "SEGMENT-MIXED"
+        mixed_segment["segment"]["reference_bindings"][0]["segment_id"] = "SEGMENT-MIXED"
+        mixed_segment["segment"]["reference_plan_ref"] = ref(
+            "A-P12-MIXED", "mixed-r1", "REFPLAN-MIXED")
+        source = ""
+        for row in (mixed_plan, mixed_segment):
+            source += (f"<!-- N2D-RECORD: {row['id']} -->\\n\\n```json\\n"
+                       + json.dumps(row, ensure_ascii=False) + "\\n```\\n")
+        (self.root / "mixed-p12.md").write_text(source, encoding="utf-8")
+        register_artifact(self.config, "A-P12-MIXED", "P12", "mixed-p12.md",
+                          "mixed-r1", "generation_segments", "line-a",
+                          owner_task="N2D-P12-T03", range_id="range-01")
+        _, _, rows, diagnostics = records(self.config, "line-a", "range-01")
+        self.assertEqual(diagnostics, [])
+        result = validate_segment_sources(mixed_segment, rows, diagnostics)
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
     def test_p12_source_content_cannot_change_without_revision_advance(self):
         from n2d_workflow import register_artifact
         register_artifact(self.config, "A-P12-REFERENCE-PLAN", "P12", "reference-plan.md",
