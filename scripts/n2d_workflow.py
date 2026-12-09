@@ -271,8 +271,6 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
     if not isinstance(shared_with, list) or any(not isinstance(v, str) or not v.strip() for v in shared_with):
         raise ConfigError("INVALID_SHARED_SCOPE", artifact_id)
     def apply(state, root):
-        if state.get("workline") and workline != state.get("workline"):
-            raise ConfigError("ARTIFACT_WORKLINE_MISMATCH", workline)
         target = inside(root, path)
         if not target.is_file():
             raise ConfigError("ARTIFACT_FILE_NOT_FOUND", path)
