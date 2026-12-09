@@ -518,6 +518,42 @@ def _validate_p14_upstream_handoffs(config, state, scope):
     return summaries
 
 
+def _validate_p14_packages(config, state, scope, refs, registered):
+    """Validate the registered package request against current accepted sources."""
+    from n2d_package import resolve_project_package, validate_package, apply_project_index_diagnostics
+    root = load_config(config)[1]
+    accepted = set()
+    for phase in ("P10", "P11", "P12", "P13"):
+        handoff = _workflow(state)["phase_handoffs"][_handoff_key(phase, scope)]
+        if handoff["status"] == "accepted":
+            accepted.update(handoff["artifact_refs"])
+    script = load_config(config)[0].get("inputs", {}).get("script_ref", {})
+    script_id = script.get("artifact_id", "script-input")
+    for artifact_id in refs:
+        item = registered[artifact_id]
+        if item["kind"] != "production_prompt_package":
+            continue
+        try:
+            package = json.loads(inside(root, item["path"]).read_text(encoding="utf-8"))
+        except (ValueError, OSError) as exc:
+            raise ConfigError("P14_PACKAGE_REQUEST_INVALID", artifact_id) from exc
+        if not isinstance(package, dict) or not isinstance(package.get("scope"), dict):
+            raise ConfigError("P14_PACKAGE_REQUEST_INVALID", artifact_id)
+        if package["scope"].get("range", scope["range"]) != scope["range"]:
+            raise ConfigError("P14_PACKAGE_SCOPE_MISMATCH", artifact_id)
+        resolve_project_package(package, config, scope["workline"], scope["range"])
+        validation = apply_project_index_diagnostics(validate_package(package), package["project_index_diagnostics"])
+        if validation["status"] != "OK":
+            raise ConfigError("P14_PACKAGE_INCOMPLETE", artifact_id + ": " +
+                              ", ".join(d["code"] for d in validation["diagnostics"]))
+        for batch in package["ordered_batches"]:
+            for entry in batch.get("artifact_refs", []):
+                ref = entry["ref"]
+                if ref["artifact_id"] not in accepted and not (
+                        ref["artifact_id"] == script_id and not ref["scope"].get("workline")):
+                    raise ConfigError("P14_PACKAGE_SOURCE_NOT_ACCEPTED", ref["artifact_id"])
+
+
 def _validate_current_build_refs(config, scope, artifact_refs):
     """Reject known stale build references for selected artifacts only."""
     from n2d_project import records, build_graph
@@ -621,6 +657,7 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
                        for ref in artifact_refs):
                 raise ConfigError("P14_HANDOFF_PACKAGE_REQUIRED",
                                   "P14 handoff requires a production_prompt_package owned by N2D-P14-T05")
+            _validate_p14_packages(config, state, scope, artifact_refs, registered)
         else:
             upstream_validation = None
         p12_validation = _validate_p12_handoff(config, scope, artifact_refs, registered) if phase == "P12" else None
@@ -684,6 +721,7 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
                        and registered.get(ref, {}).get("owner_task") == "N2D-P14-T05"
                        for ref in refs):
                 raise ConfigError("P14_HANDOFF_PACKAGE_REQUIRED", "P14 package artifact is required")
+            _validate_p14_packages(config, state, scope, refs, registered)
         if decision == "accepted":
             _validate_current_build_refs(config, scope, refs)
         if phase == "P13" and decision == "not_applicable" and refs:
