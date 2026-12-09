@@ -65,6 +65,11 @@ class WorkflowStateTests(unittest.TestCase):
         report = self.root / "reports" / "P10-review.md"
         report.parent.mkdir()
         report.write_text("阶段报告", encoding="utf-8")
+        asset = self.root / "custom-assets" / "character.md"
+        asset.parent.mkdir(parents=True)
+        asset.write_text("<!-- no record needed for handoff registration -->", encoding="utf-8")
+        register_artifact(self.config, "A-P10-CHAR-001", "P10", "custom-assets/character.md",
+                          "r1", "asset_supplement", "line-a")
         submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-001"])
         with self.assertRaises(Exception):
             confirm_phase(self.config, "P11", "accepted", "错误阶段")
