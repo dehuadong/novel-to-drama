@@ -209,59 +209,8 @@ def main(argv=None):
             if args.compile_kind == "package" and (getattr(args, "config", None) or getattr(args, "workline", None)):
                 if not args.config or not args.workline:
                     raise ConfigError("MISSING_FIELD", "package project resolution requires both --config and --workline")
-                from n2d_project import records
-                from n2d_core import select_part, inside, script_path
-                config_snapshot, config_root = load_config(args.config)
-                production_part = select_part(config_snapshot, "production")
-                state_path = inside(config_root, production_part["state_path"])
-                source_guards = [
-                    {"path": str(Path(args.config).resolve()),
-                     "sha256": hashlib.sha256(Path(args.config).read_bytes()).hexdigest()},
-                    {"path": str(state_path), "sha256": hashlib.sha256(state_path.read_bytes()).hexdigest()}
-                ]
-                project_data, project_root, indexed, project_diagnostics = records(args.config, args.workline, args.range)
-                for row in indexed:
-                    source_guards.append({
-                        "path": str(inside(project_root, row["source_locator"]["path"])),
-                        "sha256": row["version"]["sha256"]
-                    })
-                script_ref_for_guard = project_data.get("inputs", {}).get("script_ref")
-                if script_ref_for_guard:
-                    script_file = script_path(project_root, project_data)
-                    script_digest = hashlib.sha256(script_file.read_bytes()).hexdigest()
-                    source_guards.append({"path": str(script_file), "sha256": script_digest})
-                if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
-                    raise ConfigError("PACKAGE_SCOPE_MISMATCH", "package scope must match --config and --workline")
-                data["source_catalog"] = [{
-                    "scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
-                    "revision": row["version"]["revision"], "sha256": row["version"]["sha256"],
-                    "record_id": row["id"], "access": row["access"], "payload": row["payload"]
-                } for row in indexed]
-                script_ref = project_data.get("inputs", {}).get("script_ref")
-                if script_ref:
-                    script_file = script_path(project_root, project_data)
-                    script_bytes = script_file.read_bytes()
-                    data["source_catalog"].append({
-                        "scope": {"project": project_data["project_id"]},
-                        "artifact_id": script_ref.get("artifact_id", "script-input"),
-                        "revision": script_ref["revision"], "sha256": hashlib.sha256(script_bytes).hexdigest(),
-                        "record_id": script_ref.get("record_id", "SCRIPT"),
-                        "access": {"shared": True}, "payload": {"text": script_bytes.decode("utf-8")}
-                    })
-                data["project_index_diagnostics"] = project_diagnostics
-                data["resolved_source_versions"] = [{
-                    "scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
-                    "record_id": row["id"], "revision": row["version"]["revision"],
-                    "sha256": row["version"]["sha256"]
-                } for row in indexed]
-                if script_ref:
-                    data["resolved_source_versions"].append({
-                        "scope": {"project": project_data["project_id"]},
-                        "artifact_id": script_ref.get("artifact_id", "script-input"),
-                        "record_id": script_ref.get("record_id", "SCRIPT"),
-                        "revision": script_ref["revision"],
-                        "sha256": hashlib.sha256(script_bytes).hexdigest()
-                    })
+                from n2d_package import resolve_project_package
+                source_guards = resolve_project_package(data, args.config, args.workline, args.range)
             resolved_image_records = None
             if args.compile_kind in ("image", "preview"):
                 validation = {"status": "OK", "diagnostics": []}
