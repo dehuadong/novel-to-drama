@@ -159,7 +159,7 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
             raise ConfigError("TASK_ALREADY_SUSPENDED", task_id)
         sequence = 1 + sum(item.get("task_id") == task_id and item.get("workline") == scope["workline"]
                            and item.get("range") == scope["range"] for item in workflow["suspensions"])
-        suspension_id = f"{task_id}-S{sequence:02d}"
+        suspension_id = f"{task_id}::{scope['workline']}::{scope['range']}::S{sequence:02d}"
         current["status"] = "suspended"
         current["suspension_id"] = suspension_id
         current["resume_locator"] = resume_locator
