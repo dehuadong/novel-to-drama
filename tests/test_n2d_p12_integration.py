@@ -442,7 +442,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         state = json.loads(state_path.read_text(encoding="utf-8"))
         state["artifacts"].append({
             "artifact_id": "p10-independent", "path": "independent.md",
-            "revision": "independent-r1", "kind": "asset_inventory", "workline": "line-a"})
+            "revision": "independent-r1", "kind": "asset_inventory", "workline": "line-a", "range": "all"})
         (self.root / "independent.md").write_text(
             '<!-- N2D-RECORD: CHAR-002 -->\n\n```json\n'
             + json.dumps({"id": "CHAR-002", "kind": "asset", "aliases": ["乙"]})
