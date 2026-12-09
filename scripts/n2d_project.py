@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from pathlib import Path
 from n2d_core import ConfigError, inside, load_config, read_json, script_path, select_part
 
 
@@ -201,11 +202,14 @@ def records(config, workline, range_id=None):
             if key in seen:
                 raise ConfigError("DUPLICATE_RECORD", str(key))
             seen.add(key)
+            access = {"requested_workline": workline, "shared": artifact["workline"] != workline}
+            if range_id is not None:
+                access["requested_range"] = range_id
+                access["shared_range"] = artifact_range not in (None, range_id)
             result.append({"id": payload["id"], "kind": payload["kind"],
                 "scope": {"project": data["project_id"], "workline": artifact["workline"],
                           **({"range": artifact_range} if artifact_range is not None else {})},
-                "access": {"requested_workline": workline, "shared": artifact["workline"] != workline,
-                           "requested_range": range_id, "shared_range": range_id is not None and artifact_range not in (None, range_id)},
+                "access": access,
                 "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
                                    "owner_phase": owner_phase, "owner_task": artifact.get("owner_task"),
                                    "range": artifact_range,
