@@ -251,7 +251,7 @@ class AudioProjectIntegrationTests(unittest.TestCase):
                      "revision": "r3", "owner_phase": "P13", "owner_task": "N2D-P13-T03", "workline": "line-a", "range": "range-01"},
                     {"artifact_id": "A-P12-SEGMENTS", "owner_phase": "P12", "owner_task": "N2D-P12-T03",
                      "kind": "generation_segments", "path": "segments.md",
-                     "revision": "r2", "workline": "line-a"}
+                     "revision": "r2", "workline": "line-a", "range": "range-01"}
                 ]}), encoding="utf-8")
             config = root / "config.json"
             config.write_text(json.dumps({
