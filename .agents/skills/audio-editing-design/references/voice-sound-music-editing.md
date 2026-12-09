@@ -77,6 +77,12 @@
 - 若P12已经包含可用的生成内音乐，P13不得默认再叠加相同功能的BGM。需要补充或替代时，必须引用P12事件，说明补充/替代目的、处理范围和获准依据；不把P12原始声音事件复制进Cue Sheet。
 - Cue ID用于源稿追踪。交付给生成或制作环节的音乐提示词必须展开为完整描述，不得只留下内部ID或“同上”。
 
+### Cue结构化记录接口
+
+采用Cue Sheet时，使用 `kind=bgm_cue`，记录id与cue_id一致，cue_version为非空字符串，source_layer=P13。scope_ref为可定位范围对象。通过 project query --kind bgm_cue --id 查询；引用使用项目记录的scope、artifact_id、record_id、revision及sha256。
+
+补充或替代P12音乐时，p12_audio_refs使用上述版本引用并附JSON Pointer selector定位原事件；relation_basis记录reason、range、approval。实际时间使用actual_in_out的domain、start_ms、end_ms，并提供actual_time_evidence；实际听审提供audio_review_evidence，版权verified提供rights_source。机械检查仅核对声明与引用，不代替证据真实性、专业听审及授权判断。未创建Cue时不要求空记录。
+
 ### 音乐检索与筛选（按需）
 
 当用户需要从现有素材中寻找音乐时，输出与场景功能相符的关键词和筛选条件，而不是虚构某首曲目已经找到或已获授权。可分别给出：
