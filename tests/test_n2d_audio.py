@@ -237,8 +237,8 @@ class AudioProjectIntegrationTests(unittest.TestCase):
                                     json.dumps(row["payload"], ensure_ascii=False), "```", ""])
             (root / "audio.md").write_text("\n".join(audio_lines), encoding="utf-8")
             segment = {"id": "SEG-1", "kind": "generation_segment",
-                       "segment": {"sound_refs": [{"scope": {"project": "demo", "workline": "line-a"},
-                                       "artifact_id": "A-P13-AUDIO", "revision": "r3", "range": "range-01"}]}}
+                       "segment": {"sound_refs": [{"scope": {"project": "demo", "workline": "line-a", "range": "range-01"},
+                                       "artifact_id": "A-P13-AUDIO", "revision": "r3"}]}}
             (root / "segments.md").write_text(
                 "<!-- N2D-RECORD: SEG-1 -->\n\n```json\n"
                 + json.dumps(segment, ensure_ascii=False) + "\n```\n",
