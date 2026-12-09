@@ -357,6 +357,10 @@ def main(argv=None):
                     warnings = [d for d in validation["diagnostics"] if d.get("severity") == "warning"]
                     validation["status"] = "ERROR" if errors else "PARTIAL" if warnings else "OK"
                     validation["cross_stage"] = {"status": integrated["status"], "coverage": integrated["coverage"]}
+                    if integrated["status"] == "ERROR":
+                        raise ConfigError("VIDEO_SOURCE_INVALID", ", ".join(
+                            item["code"] for item in integrated["diagnostics"]
+                            if item.get("severity", "error") == "error"))
                     used_refs = [data["segment"].get(key) for key in
                                  ("entry_state_ref", "exit_state_ref", "reference_plan_ref")]
                     used_refs.extend(item.get("ref") for item in data["segment"].get("reference_plan", [])
