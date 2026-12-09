@@ -168,6 +168,19 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
                and item.get("workline") == scope["workline"] and item.get("range") == scope["range"]
                for item in workflow["suspensions"]):
             raise ConfigError("TASK_ALREADY_SUSPENDED", task_id)
+        # Follow open recovery links within this execution scope only.
+        links = {item["task_id"]: item["by_task"] for item in workflow["suspensions"]
+                 if item.get("status") == "open"
+                 and item.get("workline") == scope["workline"]
+                 and item.get("range") == scope["range"]}
+        cursor, visited = by_task, {task_id}
+        while True:
+            if cursor in visited:
+                raise ConfigError("RECOVERY_TASK_CYCLE", cursor)
+            visited.add(cursor)
+            if cursor not in links:
+                break
+            cursor = links[cursor]
         sequence = 1 + sum(item.get("task_id") == task_id and item.get("workline") == scope["workline"]
                            and item.get("range") == scope["range"] for item in workflow["suspensions"])
         suspension_id = f"{task_id}::{scope['workline']}::{scope['range']}::S{sequence:02d}"
