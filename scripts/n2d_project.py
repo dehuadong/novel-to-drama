@@ -142,11 +142,11 @@ def validate_p11_storyboard_source(path, project_id, workline):
 
 def validate_p12_source(path, project_id, workline, range_id, artifact_kind):
     """Validate the P12-owned source envelope without duplicating creative schemas."""
-    expected = {"reference_plan": ("reference_plan", "N2D-P12-T02"),
-                "generation_segments": ("generation_segment", "N2D-P12-T03")}
+    expected = {"reference_plan": ({"reference_plan"}, "N2D-P12-T02"),
+                "generation_segments": ({"generation_segment", "reference_plan"}, "N2D-P12-T03")}
     if artifact_kind not in expected:
         raise ConfigError("P12_ARTIFACT_KIND_UNSUPPORTED", str(artifact_kind))
-    expected_record_kind, _ = expected[artifact_kind]
+    expected_record_kinds, _ = expected[artifact_kind]
     try:
         source = Path(path).read_text(encoding="utf-8")
     except (OSError, UnicodeError) as exc:
@@ -163,7 +163,7 @@ def validate_p12_source(path, project_id, workline, range_id, artifact_kind):
         except (ValueError, ConfigError) as exc:
             raise ConfigError("P12_RECORD_INVALID", f"{match[1]}: {exc}") from exc
         if (not isinstance(payload, dict) or payload.get("id") != match[1]
-                or payload.get("kind") != expected_record_kind):
+                or payload.get("kind") not in expected_record_kinds):
             raise ConfigError("P12_RECORD_KIND_MISMATCH", match[1])
         if match[1] in seen:
             raise ConfigError("P12_RECORD_DUPLICATE", match[1])
@@ -172,7 +172,7 @@ def validate_p12_source(path, project_id, workline, range_id, artifact_kind):
         if (not isinstance(scope, dict) or scope.get("project") != project_id
                 or scope.get("workline") != workline or scope.get("range") != range_id):
             raise ConfigError("P12_RECORD_SCOPE_MISMATCH", match[1])
-        if expected_record_kind == "reference_plan":
+        if payload["kind"] == "reference_plan":
             if "uses" in payload and not isinstance(payload["uses"], list):
                 raise ConfigError("P12_REFERENCE_PLAN_INVALID", match[1])
         else:
@@ -182,7 +182,8 @@ def validate_p12_source(path, project_id, workline, range_id, artifact_kind):
             if errors:
                 raise ConfigError("P12_GENERATION_SEGMENT_INVALID",
                                   f"{match[1]}: {', '.join(item['code'] for item in errors)}")
-    return {"record_ids": sorted(seen), "record_count": len(seen), "record_kind": expected_record_kind}
+    return {"record_ids": sorted(seen), "record_count": len(seen),
+            "record_kinds": sorted({json.loads(m[2]).get("kind") for m in matches})}
 
 
 def records(config, workline, range_id=None):
@@ -298,9 +299,9 @@ def records(config, workline, range_id=None):
                 diagnostics.append({"code": "P11_STORYBOARD_RECORD_KIND_MISMATCH",
                                     "artifact_id": artifact.get("artifact_id"), "record_id": match[1]})
                 continue
-            p12_expected_kind = {"reference_plan": "reference_plan",
-                                 "generation_segments": "generation_segment"}.get(artifact.get("kind"))
-            if p12_expected_kind and payload.get("kind") != p12_expected_kind:
+            p12_expected_kinds = {"reference_plan": {"reference_plan"},
+                                  "generation_segments": {"generation_segment", "reference_plan"}}.get(artifact.get("kind"))
+            if p12_expected_kinds and payload.get("kind") not in p12_expected_kinds:
                 diagnostics.append({"code": "P12_RECORD_KIND_MISMATCH",
                                     "artifact_id": artifact.get("artifact_id"), "record_id": match[1]})
                 continue
@@ -339,7 +340,7 @@ def records(config, workline, range_id=None):
                 "access": access,
                 "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
                                    "owner_phase": owner_phase, "owner_task": artifact.get("owner_task"),
-                                   "range": artifact_range,
+                                   "artifact_kind": artifact.get("kind"), "range": artifact_range,
                                    "line": source.count("\n", 0, match.start()) + 1},
                 "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
     for row in result:
