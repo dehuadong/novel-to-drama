@@ -462,7 +462,7 @@ class WorkflowStateTests(unittest.TestCase):
             register_artifact(self.config, "A-P13-VOICE", "P13", "audio/voice.md",
                               "r1", "audio_editing_plan", "line-a",
                               owner_task="N2D-P13-T05", range_id="range-01")
-        self.assertEqual(caught.exception.code, "INVALID_TASK_ID")
+        self.assertEqual(caught.exception.code, "TASK_NOT_FOUND")
         registered = register_artifact(
             self.config, "A-P13-VOICE", "P13", "audio/voice.md", "r1",
             "audio_editing_plan", "line-a", owner_task="N2D-P13-T01", range_id="range-01")
