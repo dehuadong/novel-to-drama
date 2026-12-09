@@ -47,12 +47,13 @@ class WorkflowStateTests(unittest.TestCase):
     def test_task_suspend_and_resume_requires_explicit_condition(self):
         set_task_status(self.config, "N2D-P12-T03", "in_progress")
         suspended = suspend_task(self.config, "N2D-P12-T03", "N2D-P10-T03",
-                                 "人物服饰资产需修订", "P10资产审查完成")
+                                 "人物服饰资产需修订", "P10资产审查完成", "P12生成段03/镜头C03的提示词段落")
         self.assertEqual(suspended["result"]["status"], "suspended")
         with self.assertRaises(Exception):
             resume_task(self.config, "N2D-P12-T03", False)
         resumed = resume_task(self.config, "N2D-P12-T03", True, "P10新版本已审查")
         self.assertEqual(resumed["result"]["status"], "in_progress")
+        self.assertEqual(resumed["result"]["resume_locator"], "P12生成段03/镜头C03的提示词段落")
         status = workflow_status(self.config)
         self.assertEqual(status["tasks"]["N2D-P12-T03"]["status"], "in_progress")
         self.assertEqual(status["suspensions"][0]["status"], "resumed")
