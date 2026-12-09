@@ -229,7 +229,7 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
             item = registered.get(artifact_ref)
             if item is None:
                 raise ConfigError("PHASE_ARTIFACT_NOT_REGISTERED", artifact_ref)
-            if item.get("owner_phase") not in (None, phase):
+            if item.get("owner_phase") != phase:
                 raise ConfigError("PHASE_ARTIFACT_OWNER_MISMATCH", artifact_ref)
             active_workline = scope["workline"]
             if item.get("workline") != active_workline and active_workline not in item.get("shared_with", []):
