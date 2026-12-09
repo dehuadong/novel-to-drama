@@ -418,6 +418,13 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
                 artifact_range = item.get("range")
                 if artifact_range != scope["range"] and artifact_range != "all" and scope["range"] not in item.get("shared_with_ranges", []):
                     raise ConfigError("P10_ASSET_RANGE_MISMATCH", artifact_ref)
+            if phase == "P13" and (item.get("kind") != "audio_editing_plan"
+                    or item.get("owner_task") not in {"N2D-P13-T01", "N2D-P13-T02", "N2D-P13-T03", "N2D-P13-T04"}
+                    or item.get("range") != scope["range"]):
+                raise ConfigError("P13_HANDOFF_ARTIFACT_SCOPE_MISMATCH", artifact_ref)
+            if phase == "P14" and item.get("kind") == "production_prompt_package" and (
+                    item.get("owner_task") != "N2D-P14-T05" or item.get("range") != scope["range"]):
+                raise ConfigError("P14_HANDOFF_PACKAGE_OWNER_OR_SCOPE_INVALID", artifact_ref)
             if not isinstance(item.get("revision"), str) or not item["revision"].strip():
                 raise ConfigError("PHASE_ARTIFACT_REVISION_MISSING", artifact_ref)
             artifact_path = inside(root, item.get("path"))
