@@ -75,4 +75,25 @@ python scripts/n2d.py workflow phase-confirm --config path/to/production-config.
 
 Add `--workline` and `--range` when operating on a non-default scope. Before a phase handoff, all registered tasks for that phase and scope must be completed or explicitly cancelled. Handoff records bind the submitted report and artifact versions by SHA-256. Before `phase-submit`, mark every task registered for that phase and workline/range as `completed` or explicitly `cancelled` with a reason. The submit operation records the exact task list, report digest and artifact digests; confirmation rechecks them. P13 may be submitted without artifacts only when the user will explicitly confirm `not_applicable`.
 
+### P10 asset archive registration
+
+P10 owns its asset archive path and source organization; P0 does not configure them. Existing P10 Markdown sources are reused. New projects may use the P10 default root `P10-视觉资产/` or a project-specific path. The source Markdown contains the professional `N2D-RECORD` records; the shared production artifact registry stores only the actual source locator, phase/task owner, revision and scope (not a duplicate asset ledger).
+
+Register a P10 master inventory or incremental supplement only after its Markdown source exists and contains valid top-level `asset`, `variant` or `image_target` records:
+
+```bash
+python scripts/n2d.py workflow artifact-register --config path/to/production-config.json --artifact-id A-P10-ASSET-INV-001 --owner-phase P10 --owner-task N2D-P10-T01 --path "P10-视觉资产/资产总盘点.md" --revision r1 --kind asset_inventory --workline line-a --range all
+python scripts/n2d.py workflow artifact-register --config path/to/production-config.json --artifact-id A-P10-ASSET-SUP-001 --owner-phase P10 --owner-task N2D-P10-T04 --path "P10-视觉资产/补充资产/第01-04集.md" --revision r1 --kind asset_supplement --workline line-a --range episodes-01-04
+```
+
+Query by explicit workline and range:
+
+```bash
+python scripts/n2d.py project query --config path/to/production-config.json --workline line-a --range episodes-01-04 --kind asset
+python scripts/n2d.py project query --config path/to/production-config.json --workline line-a --range episodes-01-04 --kind variant
+python scripts/n2d.py project affected --config path/to/production-config.json --workline line-a --range episodes-01-04 --input changed-source.json
+```
+
+`range=all` denotes a master source valid across all ranges. Batch-specific sources are visible only in that range unless explicitly listed in `--shared-with-range`. P10 registration requires `--owner-task` and `--range`; the tool validates record structure and rejects content changes made without advancing the revision. It does not create directories or generate creative asset content.
+
 The workflow command records explicit state changes only. It never advances the current phase automatically. The `resume` command requires `--condition-met`; phase confirmation requires an existing submitted report. P13 may be confirmed as `not_applicable` only when the user explicitly decides not to use that phase.
