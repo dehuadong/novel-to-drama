@@ -55,7 +55,7 @@ def main(argv=None):
     project.add_argument("--input")
     workflow = sub.add_parser("workflow")
     workflow.add_argument("action", choices=["status", "task-set", "suspend", "resume",
-                                               "phase-submit", "phase-confirm", "artifact-register", "recovery-confirm"])
+                                               "phase-submit", "phase-confirm", "artifact-register", "recovery-confirm", "recovery-review"])
     workflow.add_argument("--config", required=True)
     workflow.add_argument("--task")
     workflow.add_argument("--workline")
@@ -593,8 +593,9 @@ def main(argv=None):
                                       args.resume_condition, args.resume_locator,
                                       args.workline, args.range, args.recovery_ref, args.require_local_confirmation,
                                       args.recovery_workline, args.recovery_range)
-            elif args.action == "recovery-confirm":
-                result = confirm_recovery_artifacts(args.config, args.task, args.note, args.workline, args.range)
+            elif args.action in ("recovery-confirm", "recovery-review"):
+                result = confirm_recovery_artifacts(args.config, args.task, args.note, args.workline, args.range,
+                                                    review_only=args.action == "recovery-review")
             elif args.action == "resume":
                 result = resume_task(args.config, args.task, args.condition_met, args.note, args.workline, args.range)
             elif args.action == "phase-submit":
