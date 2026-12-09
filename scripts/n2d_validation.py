@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dependency-free N2D project and skill validation."""
 from __future__ import annotations
-import argparse, json, re, sys
+import argparse, hashlib, json, re, sys
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -533,7 +533,8 @@ def validate_configured(config_path, part, phase, workline=None):
                     report_path = handoff.get("report_path")
                     try:
                         report_file = inside(root, report_path)
-                        valid = report_file.is_file() and report_file.stat().st_size > 0
+                        valid = (report_file.is_file() and report_file.stat().st_size > 0
+                                 and hashlib.sha256(report_file.read_bytes()).hexdigest() == handoff.get("report_sha256"))
                     except ConfigError:
                         valid = False
                 if valid:
@@ -545,10 +546,14 @@ def validate_configured(config_path, part, phase, workline=None):
                     else:
                         indexed = {item.get("artifact_id"): item for item in records
                                    if isinstance(item, dict) and item.get("artifact_id")}
-                        valid = bool(refs)
+                        expected_versions = {item.get("artifact_id"): item
+                                             for item in handoff.get("artifact_versions", [])
+                                             if isinstance(item, dict)}
+                        valid = bool(refs) and len(expected_versions) == len(refs)
                         for artifact_ref in refs:
                             artifact = indexed.get(artifact_ref)
-                            if not artifact or artifact.get("owner_phase") != upstream:
+                            expected = expected_versions.get(artifact_ref)
+                            if not artifact or not expected or artifact.get("owner_phase") != upstream:
                                 valid = False
                                 break
                             if artifact.get("workline") != active_workline and active_workline not in artifact.get("shared_with", []):
@@ -556,7 +561,10 @@ def validate_configured(config_path, part, phase, workline=None):
                                 break
                             try:
                                 artifact_path = inside(root, artifact.get("path"))
-                                valid = artifact_path.is_file() and artifact_path.stat().st_size > 0 and artifact.get("status") == "accepted"
+                                valid = (artifact_path.is_file() and artifact_path.stat().st_size > 0
+                                         and artifact.get("status") == "accepted"
+                                         and artifact.get("revision") == expected.get("revision")
+                                         and hashlib.sha256(artifact_path.read_bytes()).hexdigest() == expected.get("sha256"))
                             except ConfigError:
                                 valid = False
                             if not valid:
