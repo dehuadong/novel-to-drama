@@ -237,8 +237,8 @@ class AudioProjectIntegrationTests(unittest.TestCase):
                                     json.dumps(row["payload"], ensure_ascii=False), "```", ""])
             (root / "audio.md").write_text("\n".join(audio_lines), encoding="utf-8")
             segment = {"id": "SEG-1", "kind": "generation_segment",
-                       "sound_refs": [{"scope": {"project": "demo", "workline": "line-a"},
-                                       "artifact_id": "p13-audio", "revision": "r3"}]}
+                       "segment": {"sound_refs": [{"scope": {"project": "demo", "workline": "line-a"},
+                                       "artifact_id": "p13-audio", "revision": "r3"}]}}
             (root / "segments.md").write_text(
                 "<!-- N2D-RECORD: SEG-1 -->\n\n```json\n"
                 + json.dumps(segment, ensure_ascii=False) + "\n```\n",
@@ -282,9 +282,9 @@ class AudioProjectIntegrationTests(unittest.TestCase):
         data = audio_input()
         indexed = data["records"]
         segment = {"id": "SEG-1", "kind": "generation_segment",
-                   "scope": data["scope"], "payload": {"sound_refs": [{
+                   "scope": data["scope"], "payload": {"segment": {"sound_refs": [{
                        "scope": data["scope"], "artifact_id": "p13-source",
-                       "revision": "r1", "record_id": "SOUND-1"}]}}
+                       "revision": "r1", "record_id": "SOUND-1"}]}}}
         result = validate_audio_sources(data, indexed + [segment])
         self.assertEqual(result["status"], "OK", result["diagnostics"])
         self.assertEqual([row["id"] for row in result["records"]], ["SOUND-1"])
@@ -293,8 +293,8 @@ class AudioProjectIntegrationTests(unittest.TestCase):
         data = audio_input()
         indexed = data["records"]
         segment = {"id": "SEG-1", "kind": "generation_segment",
-                   "scope": data["scope"], "payload": {"sound_refs": [
-                       {"scope": data["scope"], "artifact_id": "p13-source", "revision": "stale"}]}}
+                   "scope": data["scope"], "payload": {"segment": {"sound_refs": [
+                       {"scope": data["scope"], "artifact_id": "p13-source", "revision": "stale"}]}}}
         result = validate_audio_sources(data, indexed + [segment])
         self.assertEqual(result["status"], "ERROR")
         self.assertIn("P12_SOUND_REFERENCE_STALE", {d["code"] for d in result["diagnostics"]})
