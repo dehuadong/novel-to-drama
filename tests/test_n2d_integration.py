@@ -148,6 +148,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             # P12 consumes the registered P10/P11 records and preserves seven-section prompt order.
             p12 = {
                 "schema_version": 1, "scope": {"project": "demo", "workline": "line-a", "range": "all"},
+                "source_versions": {"storyboard": "r2"},
                 "segment": {
                     "id": "SEG1", "planned_generation_duration_ms": 6000,
                     "entry_state_ref": {"scope": {"project": "demo", "workline": "line-a", "range": "all"},
