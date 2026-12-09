@@ -30,7 +30,7 @@
 | 第十二批 | P12视频提示词、Seedance适配与时间轴 | [第十二批审查报告](D12-p12-video-prompt-and-seedance-review.md) |
 | 第十三批 | P13声音设计、配音与后期剪辑 | [第十三批审查报告](D13-p13-audio-design-and-post-production-review.md) |
 | 第十四批 | P14提示词组装与最终验收 | [第十四批审查报告](D14-p14-package-assembly-and-final-acceptance-review.md) |
-| 第十五批 | P0—P14全体系集成与七维问题归并 | [第十五批审查报告](D15-p0-p14-integrated-seven-dimension-review.md) |\n| F包 | 测试有效性、测试隔离与旧专项工具退役 | [F-04测试质量审查记录](F04-test-quality-review.md) |
+| 第十五批 | P0—P14全体系集成与七维问题归并 | [第十五批审查报告](D15-p0-p14-integrated-seven-dimension-review.md) |\n| F包 | 测试有效性、测试隔离与旧专项工具退役、全局集成回归 | [F-04测试质量审查记录](F04-test-quality-review.md)、[F-05全局集成回归](F05-global-integration-review.md) |
 
 ## 整改设计
 
