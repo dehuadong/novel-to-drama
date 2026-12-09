@@ -126,6 +126,19 @@ class TemplateTests(unittest.TestCase):
         with self.assertRaises(ConfigError):
             compile_prompt("image", payload)
 
+    def test_reject_orphan_style_evidence_and_conflicting_vfx_modes(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        payload = {"schema_version": 1, "asset_type": "static_vfx",
+                   "prompt": "单幅静态淡金色光团，纯灰背景。", "references": []}
+        self.assertEqual(compile_prompt("image", payload)["prompt"], payload["prompt"])
+        for extra in ({"style_translation": []}, {"template_id": "PROP-1"},
+                      {"creation_mode": "derivative"}):
+            with self.subTest(extra=extra):
+                with self.assertRaises(ConfigError):
+                    compile_prompt("image", dict(payload, **extra))
+
     def test_all_templates(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "values.json"
