@@ -736,6 +736,7 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
             if previous.get("kind") not in (None, kind):
                 raise ConfigError("ARTIFACT_KIND_IMMUTABLE", artifact_id)
             same_content_version = previous.get("revision") == revision and previous_digest == raw_digest
+            impacted = set()
             if same_content_version:
                 entry["status"] = previous.get("status", "draft")
             elif kind in ("asset_inventory", "asset_supplement", "storyboard",
@@ -749,9 +750,7 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
                     if downstream.get("artifact_id") in impacted and downstream.get("status") in ("accepted", "ready_for_review"):
                         downstream["status"] = "needs_revalidation"
             if not same_content_version:
-                invalidated = {artifact_id}
-                invalidated.update(a["artifact_id"] for a in artifacts
-                                   if a.get("status") == "needs_revalidation")
+                invalidated = {artifact_id} | impacted
                 for handoff in _workflow(state)["phase_handoffs"].values():
                     if (handoff.get("status") in ("accepted", "awaiting_user_confirmation", "ready_for_review")
                             and invalidated.intersection(handoff.get("artifact_refs", []))):
