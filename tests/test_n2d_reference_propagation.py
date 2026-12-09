@@ -83,6 +83,10 @@ class ReferencePropagationTests(unittest.TestCase):
             self.assertEqual(statuses["A-P13-AUDIO"], "needs_revalidation")
             self.assertEqual(statuses["A-P13-OTHER"], "accepted")
             self.assertEqual(statuses["A-P12-OTHER"], "accepted")
+            (root / "A-P12-SEG.md").write_text("<!-- N2D-RECORD: NEW-SEG -->\n\n```json\n" + json.dumps({"id": "NEW-SEG", "kind": "generation_segment"}) + "\n```\n", encoding="utf-8")
+            deleted = affected_worklines(config, "A-P12-SEG", "r3", artifacts[2]["sha256"])
+            self.assertIn("SOUND", {r["record_id"] for r in deleted["review_candidates"]})
+            self.assertNotIn("OTHER-SOUND", {r["record_id"] for r in deleted["review_candidates"]})
 
 
 if __name__ == "__main__":
