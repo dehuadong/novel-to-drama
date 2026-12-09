@@ -45,7 +45,7 @@ def main(argv=None):
     prompt = sub.add_parser("prompt-check")
     prompt.add_argument("--input", required=True)
     project = sub.add_parser("project")
-    project.add_argument("action", choices=["query", "context", "affected"])
+    project.add_argument("action", choices=["query", "context", "affected", "audit"])
     project.add_argument("--config", required=True)
     project.add_argument("--workline", required=True)
     project.add_argument("--range")
@@ -533,8 +533,10 @@ def main(argv=None):
             elif result["status"] == "PARTIAL":
                 code = 2
         elif args.operation == "project":
-            from n2d_project import query, context, affected
-            if args.action == "query":
+            from n2d_project import query, context, affected, audit_artifacts
+            if args.action == "audit":
+                result = audit_artifacts(args.config, args.workline, args.range)
+            elif args.action == "query":
                 if not args.kind:
                     raise ConfigError("MISSING_FIELD", "kind")
                 result = query(args.config, args.workline, args.kind, args.id, args.at, args.range)
