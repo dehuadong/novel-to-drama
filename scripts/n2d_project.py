@@ -176,7 +176,16 @@ def query(config, workline, kind, key=None, at=None):
         selected = [r for r in rows if r["kind"] == kind and (key is None or r["id"] == key or
                     (kind == "variant" and r["payload"].get("asset_ref") == key))]
     if not selected:
-        diagnostics.append({"code": "NO_INDEXED_MATCH"})
+        incomplete_codes = {
+            "NO_REGISTERED_ARTIFACTS", "ARTIFACT_SOURCE_MISSING", "ARTIFACT_SOURCE_NOT_FILE",
+            "ARTIFACT_SOURCE_UNREADABLE", "INVALID_ARTIFACT_LOCATION", "UNINDEXED_SOURCE",
+            "MALFORMED_RECORD", "INVALID_ARTIFACT_OWNER", "ARTIFACT_OWNER_MISMATCH",
+        }
+        if any(item.get("code") in incomplete_codes for item in diagnostics):
+            diagnostics.append({"code": "MATCH_COVERAGE_UNVERIFIED",
+                                "detail": "No match cannot be confirmed because one or more registered sources were not fully indexed"})
+        else:
+            diagnostics.append({"code": "NO_INDEXED_MATCH"})
     if kind in ("asset", "alias") and key and len(selected) > 1:
         diagnostics.append({"code": "AMBIGUOUS_MATCH"})
     return {"scope": {"project": data["project_id"], "workline": workline},
