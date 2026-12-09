@@ -40,22 +40,29 @@ class ReferencePropagationTests(unittest.TestCase):
                  "entry_state_ref": ref("A-P11-BOARD", "BOARD", "b")})
             add("A-P12-OTHER", "P12", "N2D-P12-T03", "generation_segments", "c",
                 {"id": "OTHER", "kind": "generation_segment"})
+            add("A-P13-AUDIO", "P13", "N2D-P13-T03", "audio_editing_plan", "b",
+                {"id": "SOUND", "kind": "sound_event",
+                 "relations": [{"role": "build_dependency", "to": ref("A-P12-SEG", "SEG", "b")}]})
+            add("A-P13-OTHER", "P13", "N2D-P13-T03", "audio_editing_plan", "b",
+                {"id": "OTHER-SOUND", "kind": "sound_event",
+                 "relations": [{"role": "fact_reference", "to": ref("A-P12-SEG", "SEG", "b")}]})
             state = root / "state.json"
             state.write_text(json.dumps({"project_id": "demo", "part": "production",
                                          "artifacts": artifacts}), encoding="utf-8")
             before = state.read_bytes()
             result = affected_worklines(config, "A-P10-ASSET", "r1", "0" * 64)
             scopes = {s["scope"]["workline"]: s for s in result["scopes"]}
-            self.assertEqual({r["id"] for r in scopes["b"]["records"]}, {"ASSET", "BOARD", "SEG"})
+            self.assertEqual({r["id"] for r in scopes["b"]["records"]}, {"ASSET", "BOARD", "SEG", "SOUND"})
             self.assertEqual({r["id"] for r in scopes["c"]["records"]}, {"ASSET"})
             self.assertTrue(any(d["code"] == "STALE_REFERENCE" and d.get("id") == "SEG"
                                 for d in scopes["b"]["diagnostics"]))
             package = {"scope": {"project": "demo", "workline": "b", "range": "all"},
                        "ordered_batches": [{"id": "delivery", "artifact_refs": [
-                           {"ref": ref("A-P12-SEG", "SEG", "b"), "covers_target_ids": ["video"]}]}]}
+                           {"ref": ref("A-P12-SEG", "SEG", "b"), "covers_target_ids": ["video"]},
+                           {"ref": ref("A-P13-AUDIO", "SOUND", "b"), "covers_target_ids": ["audio"]}]}]}
             impact = affected(config, "b", "A-P10-ASSET", "r1", "0" * 64,
                               package=package, range_id="all")
-            self.assertEqual(impact["affected_batches"], [{"id": "delivery", "target_ids": ["video"]}])
+            self.assertEqual(impact["affected_batches"], [{"id": "delivery", "target_ids": ["audio", "video"]}])
             self.assertEqual(state.read_bytes(), before)
 
 
