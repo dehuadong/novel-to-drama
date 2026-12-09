@@ -374,6 +374,26 @@ def _validate_p14_upstream_handoffs(config, state, scope):
     return summaries
 
 
+def _validate_current_build_refs(config, scope, artifact_refs):
+    """Reject known stale build references for selected artifacts only."""
+    from n2d_project import records, build_graph
+    data, _, rows, _ = records(config, scope["workline"], scope["range"])
+    diagnostics = []
+    graph = build_graph(rows, data["project_id"], diagnostics)
+    selected = {(r["scope"]["workline"], r["id"]) for r in rows
+                if r["source_locator"]["artifact_id"] in artifact_refs}
+    pending = list(selected)
+    while pending:
+        for target in graph[pending.pop()]:
+            if target not in selected:
+                selected.add(target)
+                pending.append(target)
+    for diagnostic in diagnostics:
+        if diagnostic["code"] == "STALE_REFERENCE" and any(
+                ident == diagnostic.get("id") for _, ident in selected):
+            raise ConfigError("PHASE_BUILD_REFERENCE_STALE", diagnostic["id"])
+
+
 def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, range_id=None):
     phase = _phase(phase)
     if not isinstance(report_path, str) or not report_path.strip():
@@ -504,6 +524,8 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
                 raise ConfigError("PHASE_TASK_STATE_CHANGED_AFTER_SUBMISSION", task_ref)
         if phase == "P13" and decision == "accepted" and not refs:
             raise ConfigError("P13_ACCEPTANCE_REQUIRES_ARTIFACTS", phase)
+        if decision == "accepted":
+            _validate_current_build_refs(config, scope, refs)
         if phase == "P12" and decision == "accepted":
             _validate_p12_handoff(config, scope, refs,
                                   {item.get("artifact_id"): item for item in state.get("artifacts", [])
