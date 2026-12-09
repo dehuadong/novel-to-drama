@@ -44,7 +44,7 @@ P13专业事实源由本阶段自主归档；共享登记只记录实际文件�
 
 - P13结构化记录使用现有 `voice_profile`、`utterance`、`sound_event`、`edit_link`、`bgm_cue` 类型，沿用 `N2D-RECORD` 锚点及现有编译/查询接口。
 - 对外登记的声音产物类型为 `audio_editing_plan`，必须填写稳定artifact_id、实际相对路径、revision、workline、range及完整owner_task（`N2D-P13-T01` 至 `N2D-P13-T04`之一）。同一文件可以承载多个相关声音记录，但不得把P12声音事件复制成P13事实源。
-- P12 `sound_refs` 指向P13声音记录时，必须引用确切项目/工作线/批次、artifact_id、record_id和revision；有内容摘要时同时固定sha256。P13 Cue对P12声音的补充/替代仍按M03的selector及获准依据执行。
+- P12 `sound_refs` 指向P13声音记录时，必须引用确切项目/工作线/批次、artifact_id、record_id和revision；有内容摘要时同时固定sha256。P13 Cue对P12声音的补充/替代仍按N2D-P13-M03的selector及获准依据执行。
 - 使用项目索引编译时，执行 `python scripts/n2d.py compile audio --input REQUEST.json --config PROJECT.json --workline LINE`；该操作读取已登记P13事实源并验证P12显式声音引用，不从请求文件另造声音事实。
 - P13-T01至T04完成并经专业审查后，登记实际声音产物，提交阶段报告及产物引用；机械交接复核来源身份、版本和范围。只有用户明确确认后，P13才标记accepted。若项目不启用独立P13，必须提交不适用说明并取得用户明确确认，不得用空产物冒充完成。
 
