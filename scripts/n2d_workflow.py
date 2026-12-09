@@ -427,9 +427,12 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
                     or item.get("owner_task") not in {"N2D-P13-T01", "N2D-P13-T02", "N2D-P13-T03", "N2D-P13-T04"}
                     or item.get("range") != scope["range"]):
                 raise ConfigError("P13_HANDOFF_ARTIFACT_SCOPE_MISMATCH", artifact_ref)
-            if phase == "P14" and item.get("kind") == "production_prompt_package" and (
-                    item.get("owner_task") != "N2D-P14-T05" or item.get("range") != scope["range"]):
-                raise ConfigError("P14_HANDOFF_PACKAGE_OWNER_OR_SCOPE_INVALID", artifact_ref)
+            if phase == "P14" and (
+                    item.get("owner_task") not in {"N2D-P14-T01", "N2D-P14-T02", "N2D-P14-T03", "N2D-P14-T04", "N2D-P14-T05"}
+                    or item.get("range") != scope["range"]):
+                raise ConfigError("P14_HANDOFF_ARTIFACT_OWNER_OR_SCOPE_INVALID", artifact_ref)
+            if phase == "P14" and item.get("kind") == "production_prompt_package" and item.get("owner_task") != "N2D-P14-T05":
+                raise ConfigError("P14_HANDOFF_PACKAGE_OWNER_INVALID", artifact_ref)
             if not isinstance(item.get("revision"), str) or not item["revision"].strip():
                 raise ConfigError("PHASE_ARTIFACT_REVISION_MISSING", artifact_ref)
             artifact_path = inside(root, item.get("path"))
@@ -569,8 +572,10 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
     if owner_phase == "P13" and kind == "audio_editing_plan":
         if owner_task not in {"N2D-P13-T01", "N2D-P13-T02", "N2D-P13-T03", "N2D-P13-T04"} or range_id is None or not isinstance(range_id, str) or not range_id.strip():
             raise ConfigError("P13_ARTIFACT_OWNER_AND_RANGE_REQUIRED", artifact_id)
-    if owner_phase == "P14" and kind == "production_prompt_package":
-        if owner_task != "N2D-P14-T05" or range_id is None or not isinstance(range_id, str) or not range_id.strip():
+    if owner_phase == "P14":
+        if owner_task not in {"N2D-P14-T01", "N2D-P14-T02", "N2D-P14-T03", "N2D-P14-T04", "N2D-P14-T05"} or range_id is None or not isinstance(range_id, str) or not range_id.strip():
+            raise ConfigError("P14_ARTIFACT_OWNER_AND_RANGE_REQUIRED", artifact_id)
+        if kind == "production_prompt_package" and owner_task != "N2D-P14-T05":
             raise ConfigError("P14_PACKAGE_OWNER_AND_RANGE_REQUIRED", artifact_id)
     def apply(state, root):
         target = inside(root, path)
