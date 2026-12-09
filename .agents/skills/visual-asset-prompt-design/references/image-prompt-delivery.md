@@ -62,7 +62,7 @@ P10是人物、场景、道具、静态特效及其图像目标记录的唯一�
 **机械发现与版本影响。**
 - 按工作线和批次查询资产：`python scripts/n2d.py project query --config CONFIG --workline LINE --range RANGE --kind asset`；别名、变体、图像目标分别使用 `alias`、`variant`、`image_target`。
 - 查询主剧本及可用资产上下文：`python scripts/n2d.py project context --config CONFIG --workline LINE --range RANGE`。
-- 源文件或资产版本变化后，使用 `project affected` 按源artifact_id、revision及sha256查询显式引用的受影响记录；机械结果是待专业复核清单，不自动判定下游全部重做。
+- 源文件或资产版本变化后，使用 `project affected` 按源artifact_id、revision及sha256查询显式引用的受影响记录；针对单一批次可传该批range，需检查该工作线所有批次时传 `--range '*'`。机械结果是待专业复核清单，不自动判定下游全部重做。
 - 未登记、源文件缺失、无法读取、未索引、记录格式错误、批次范围未声明和确无匹配必须分别处理。任何覆盖不完整时不得报告“资产不存在”或“已完成全量查找”。
 - P10查询必须指定实际工作线及批次范围。旧记录没有range时可作为历史候选读取，但必须显示范围未核实，不得自动视为当前批次资产。
 
