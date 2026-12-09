@@ -12,8 +12,8 @@ from n2d_project import records
 from n2d_video import compile_video, validate_segment, validate_segment_sources
 
 
-def ref(artifact_id, revision, record_id, workline="line-a", project="demo"):
-    return {"scope": {"project": project, "workline": workline},
+def ref(artifact_id, revision, record_id, workline="line-a", project="demo", range_id="range-01"):
+    return {"scope": {"project": project, "workline": workline, "range": range_id},
             "artifact_id": artifact_id, "revision": revision, "record_id": record_id}
 
 
@@ -37,7 +37,7 @@ def storyboard_payload():
 def segment_payload():
     return {
         "id": "SEGMENT-001", "kind": "generation_segment", "schema_version": 1,
-        "scope": {"project": "demo", "workline": "line-a"},
+        "scope": {"project": "demo", "workline": "line-a", "range": "range-01"},
         "source_versions": {"storyboard": "story-r2"},
         "segment": {
             "id": "SEGMENT-001",
@@ -97,7 +97,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         ]
         board = storyboard_payload()
         plan = {"id": "REFPLAN-001", "kind": "reference_plan",
-                "scope": {"project": "demo", "workline": "line-a"}}
+                "scope": {"project": "demo", "workline": "line-a", "range": "range-01"}}
         segment = segment_payload()
         other_asset = {"id": "CHAR-001", "kind": "asset", "aliases": ["other-line"]}
 
@@ -281,7 +281,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data["style_source_ref"] = ref("A-P10-ASSETS", "asset-r1", "CHAR-001")
         def invoke():
             return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "video",
-                "--input", "-", "--config", str(self.config), "--workline", "line-a"],
+                "--input", "-", "--config", str(self.config), "--workline", "line-a", "--range", "range-01"],
                 input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
         run = invoke()
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
