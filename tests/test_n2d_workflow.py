@@ -171,6 +171,25 @@ class WorkflowStateTests(unittest.TestCase):
             resume_task(self.config, task, True)
         self.assertEqual(caught.exception.code, "RECOVERY_TARGET_NOT_REGISTERED_IN_SCOPE")
 
+    def test_professional_review_is_version_bound(self):
+        from n2d_workflow import confirm_recovery_artifacts
+        aid, task, owner = "A-P10-REVIEW", "N2D-P12-T03", "N2D-P10-T03"
+        set_task_status(self.config, task, "in_progress")
+        suspend_task(self.config, task, owner, "asset", "review", "segment", recovery_refs=[aid])
+        self.write_asset_source("review-asset.md", "CHAR-REVIEW")
+        register_artifact(self.config, aid, "P10", "review-asset.md", "r1", "asset_supplement",
+                          "line-a", owner_task=owner, range_id="range-01")
+        set_task_status(self.config, owner, "completed")
+        confirm_recovery_artifacts(self.config, task, "professional review", review_only=True)
+        register_artifact(self.config, aid, "P10", "review-asset.md", "r2", "asset_supplement",
+                          "line-a", owner_task=owner, range_id="range-01")
+        with self.assertRaises(ConfigError) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_ARTIFACT_NOT_ACCEPTED")
+        confirm_recovery_artifacts(self.config, task, "updated professional review", review_only=True)
+        resume_task(self.config, task, True)
+        self.assertNotIn("P10::line-a::range-01", self.state()["workflow"]["phase_handoffs"])
+
     def test_required_local_confirmation_even_for_accepted_version(self):
         from n2d_workflow import confirm_recovery_artifacts
         aid, task, owner = "A-P10-CONFIRM", "N2D-P12-T03", "N2D-P10-T03"
@@ -185,6 +204,10 @@ class WorkflowStateTests(unittest.TestCase):
         suspend_task(self.config, task, owner, "review", "explicit confirmation", "segment",
                      recovery_refs=[aid], require_local_confirmation=True)
         set_task_status(self.config, owner, "completed")
+        with self.assertRaises(ConfigError) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_LOCAL_CONFIRMATION_REQUIRED")
+        confirm_recovery_artifacts(self.config, task, "professional review only", review_only=True)
         with self.assertRaises(ConfigError) as caught:
             resume_task(self.config, task, True)
         self.assertEqual(caught.exception.code, "RECOVERY_LOCAL_CONFIRMATION_REQUIRED")
