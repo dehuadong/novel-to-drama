@@ -268,6 +268,10 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
                 "expected_targets": expected_targets, "ordered_batches": batches
             }, ensure_ascii=False), encoding="utf-8")
+            index = self.run_cli("project", "context", "--config", config, "--workline", "line-a", "--range", "all")
+            self.assertEqual(index.returncode, 0, index.stdout + index.stderr)
+            indexed_count = len(json.loads(index.stdout)["result"]["records"])
+            self.assertGreater(indexed_count, 1, index.stdout)
             package = self.run_cli("compile", "package", "--input", package_request,
                                    "--config", config, "--workline", "line-a", "--range", "all")
             self.assertEqual(package.returncode, 0, package.stdout + package.stderr)
