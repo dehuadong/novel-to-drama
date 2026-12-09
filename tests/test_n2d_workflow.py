@@ -314,6 +314,32 @@ class WorkflowStateTests(unittest.TestCase):
             register_artifact(self.config, "A-P10-SCOPE", "P10", "custom-assets/scope.md", "r1",
                               "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-02")
 
+
+    def test_p10_archive_cli_registers_and_queries_custom_paths(self):
+        import subprocess
+        self.write_asset_source("my-own-assets/character-source.md", "CHAR-017",
+                                {"id": "CHAR-017", "kind": "asset", "aliases": ["自定义路径角色"]})
+        register = subprocess.run([
+            sys.executable, str(ROOT / "scripts/n2d.py"), "workflow", "artifact-register",
+            "--config", str(self.config), "--artifact-id", "A-P10-CLI-017",
+            "--owner-phase", "P10", "--owner-task", "N2D-P10-T03",
+            "--path", "my-own-assets/character-source.md", "--revision", "r1",
+            "--kind", "asset_supplement", "--workline", "line-a", "--range", "range-01"
+        ], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(register.returncode, 0, register.stdout + register.stderr)
+        registered = json.loads(register.stdout)
+        self.assertEqual(registered["result"]["index_validation"]["record_count"], 1)
+        query_result = subprocess.run([
+            sys.executable, str(ROOT / "scripts/n2d.py"), "project", "query",
+            "--config", str(self.config), "--workline", "line-a", "--range", "range-01",
+            "--kind", "asset", "--id", "CHAR-017"
+        ], capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(query_result.returncode, 0, query_result.stdout + query_result.stderr)
+        self.assertEqual(query_result.returncode, 0)
+        payload = json.loads(query_result.stdout)
+        self.assertEqual(payload["result"]["records"][0]["source_locator"]["path"],
+                         "my-own-assets/character-source.md")
+
     def test_cli_exposes_workflow_status(self):
         import subprocess
         completed = subprocess.run(
