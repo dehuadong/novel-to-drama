@@ -385,6 +385,43 @@ class TemplateTests(unittest.TestCase):
                 with self.assertRaises(ConfigError):
                     compile_prompt("image", payload)
 
+    def test_continuous_scene_asset_identity_boundaries(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        # Decisions from p10_t01_execution.md; not automated narrative inference.
+        cases = [
+            ("CHAR-4", "identity_id", "C-01", "C-02",
+             {"changes": "改为僧人造型，保留所附人物面部身份。",
+              "composition": "纯灰背景，均匀中性光。"}),
+            ("CHAR-4", "identity_id", "C-04", "C-01",
+             {"changes": "幼女独立肉身，不继承成年面貌。",
+              "composition": "纯灰背景，均匀中性光。"}),
+            ("SCENE-MASTER", "asset_id", "L-01-STUDY", "L-01-YARD",
+             {"changes": "窗纸烧损，保留未受损空间。",
+              "composition": "无人室内。", "camera_position": "门内",
+              "view_direction": "朝向窗户"}),
+            ("SCENE-MASTER", "asset_id", "L-02", "L-01",
+             {"changes": "新址独立空间。", "composition": "无人室内。",
+              "camera_position": "门内", "view_direction": "朝向内室"}),
+            ("PROP-1", "asset_id", "P-05", "P-02",
+             {"changes": "杖端保留当前状态。", "composition": "单件木杖。",
+              "camera_position": "正面平视", "marking": "无文字标注"}),
+        ]
+        for template, field, entity, wrong, values in cases:
+            with self.subTest(entity=entity):
+                ref = {"asset": wrong + "-MASTER", "role": "继承稳定视觉事实",
+                       "status": "planned", "template_id": template, field: wrong}
+                payload = {"schema_version": 1, "template_id": template,
+                           "creation_mode": "derivative", field: entity,
+                           "references": [ref], "values": values}
+                with self.assertRaises(ConfigError):
+                    compile_prompt("image", payload)
+                ref.update({"asset": entity + "-MASTER", field: entity})
+                result = compile_prompt("image", payload)
+                self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
+                self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+
     def test_character_derivative_professional_fields(self):
         sys.path.insert(0, str(ROOT / "scripts"))
         from n2d_compile import compile_prompt
