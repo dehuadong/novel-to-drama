@@ -181,7 +181,7 @@ P9上述任务均通过 ai-screenplay-development 定位 references/p9-editorial
 - P12认为故事板可能需要更新时，先向用户说明涉及面板、当前版本、视频参考用途及不更新的影响；尤其故事板将作为视频生成参考素材时，未经用户确认不得重做或替换。
 - P13/P14发现上游事实错误时，回到对应专业事实源；P14不得直接改写P10—P13专业正文来消除冲突。
 
-挂起必须记录原任务完整锚点、问题归属任务、原因、恢复条件及受影响产物。上游任务完成并满足恢复条件后，只复核真实受影响的下游产物，再恢复原任务；不得默认重做整个阶段。
+挂起必须记录原任务完整锚点、精确恢复位置（文件/章节/镜头/生成段等）、问题归属任务、原因、恢复条件及受影响产物。上游任务完成并满足恢复条件后，只复核真实受影响的下游产物，再恢复原任务；不得默认重做整个阶段。
 
 任务状态通过共享工作流状态单独记录：`pending`、`in_progress`、`suspended`、`blocked`、`ready_for_review`、`awaiting_user_confirmation`、`completed`、`cancelled`。阶段状态仍按 [phase-validation-spec.md](references/phase-validation-spec.md) 执行，二者不可混用。不得直接把任务设为suspended而不建立恢复记录。
 
