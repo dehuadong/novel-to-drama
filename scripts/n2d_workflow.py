@@ -389,9 +389,10 @@ def _validate_current_build_refs(config, scope, artifact_refs):
                 selected.add(target)
                 pending.append(target)
     for diagnostic in diagnostics:
-        if diagnostic["code"] == "STALE_REFERENCE" and (
+        if diagnostic["code"] in ("STALE_REFERENCE", "UNRESOLVED_REFERENCE", "REFERENCE_ARTIFACT_MISMATCH", "AMBIGUOUS_REFERENCE") and (
                 diagnostic.get("workline"), diagnostic.get("id")) in selected:
-            raise ConfigError("PHASE_BUILD_REFERENCE_STALE", diagnostic["id"])
+            raise ConfigError("PHASE_BUILD_REFERENCE_STALE" if diagnostic["code"] == "STALE_REFERENCE"
+                              else "PHASE_BUILD_REFERENCE_UNRESOLVED", diagnostic["id"])
 
 
 def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, range_id=None):
