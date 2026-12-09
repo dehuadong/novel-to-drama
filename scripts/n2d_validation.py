@@ -548,7 +548,7 @@ def validate_configured(config_path, part, phase, workline=None):
                         valid = bool(refs)
                         for artifact_ref in refs:
                             artifact = indexed.get(artifact_ref)
-                            if not artifact or artifact.get("owner_phase") not in (None, upstream):
+                            if not artifact or artifact.get("owner_phase") != upstream:
                                 valid = False
                                 break
                             if artifact.get("workline") != active_workline and active_workline not in artifact.get("shared_with", []):
