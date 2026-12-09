@@ -230,6 +230,60 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(tasks["N2D-P12-T03::line-a::range-01"]["status"], "in_progress")
         self.assertEqual(tasks["N2D-P12-T03::line-b::range-02"]["status"], "blocked")
 
+
+    def test_p10_asset_registration_requires_phase_task_and_batch_range(self):
+        self.write_asset_source("custom-assets/unscoped.md", "CHAR-010")
+        with self.assertRaisesRegex(Exception, "P10_ASSET_OWNER_AND_RANGE_REQUIRED"):
+            register_artifact(self.config, "A-P10-CHAR-010", "P10", "custom-assets/unscoped.md",
+                              "r1", "asset_supplement", "line-a")
+
+    def test_p10_asset_registration_rejects_unindexed_or_wrong_record_kind(self):
+        plain = self.root / "custom-assets" / "plain.md"
+        plain.parent.mkdir()
+        plain.write_text("# 只是提示词正文，没有结构化资产记录", encoding="utf-8")
+        with self.assertRaisesRegex(Exception, "P10_ASSET_SOURCE_UNINDEXED"):
+            register_artifact(self.config, "A-P10-PLAIN", "P10", "custom-assets/plain.md",
+                              "r1", "asset_supplement", "line-a",
+                              owner_task="N2D-P10-T04", range_id="range-01")
+        self.write_asset_source("custom-assets/storyboard.md", "PANEL-01",
+                                {"id": "PANEL-01", "kind": "storyboard"})
+        with self.assertRaisesRegex(Exception, "P10_ASSET_RECORD_INVALID"):
+            register_artifact(self.config, "A-P10-STORYBOARD", "P10", "custom-assets/storyboard.md",
+                              "r1", "asset_supplement", "line-a",
+                              owner_task="N2D-P10-T04", range_id="range-01")
+
+    def test_p10_asset_revision_must_advance_when_content_changes(self):
+        path = "custom-assets/versioned.md"
+        self.write_asset_source(path, "CHAR-011")
+        register_artifact(self.config, "A-P10-VERSIONED", "P10", path, "r1",
+                          "asset_supplement", "line-a", owner_task="N2D-P10-T03",
+                          range_id="range-01")
+        self.write_asset_source(path, "CHAR-011",
+                                {"id": "CHAR-011", "kind": "asset", "aliases": ["新别名"]})
+        with self.assertRaisesRegex(Exception, "ARTIFACT_REVISION_NOT_ADVANCED"):
+            register_artifact(self.config, "A-P10-VERSIONED", "P10", path, "r1",
+                              "asset_supplement", "line-a", owner_task="N2D-P10-T03",
+                              range_id="range-01")
+
+    def test_p10_asset_queries_are_batch_scoped_and_explicitly_shared(self):
+        self.write_asset_source("custom-assets/range-01.md", "CHAR-012")
+        self.write_asset_source("custom-assets/range-02.md", "CHAR-013")
+        self.write_asset_source("custom-assets/shared.md", "CHAR-014")
+        register_artifact(self.config, "A-P10-RANGE-01", "P10", "custom-assets/range-01.md", "r1",
+                          "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-01",
+                          shared_with_ranges=["range-02"])
+        register_artifact(self.config, "A-P10-RANGE-02", "P10", "custom-assets/range-02.md", "r1",
+                          "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-02")
+        register_artifact(self.config, "A-P10-SHARED", "P10", "custom-assets/shared.md", "r1",
+                          "asset_inventory", "line-a", owner_task="N2D-P10-T01", range_id="all")
+        one = query(self.config, "line-a", "asset", range_id="range-01")
+        two = query(self.config, "line-a", "asset", range_id="range-02")
+        self.assertEqual({row["id"] for row in one["records"]}, {"CHAR-012", "CHAR-014"})
+        self.assertEqual({row["id"] for row in two["records"]}, {"CHAR-012", "CHAR-013", "CHAR-014"})
+        self.assertNotIn("RANGE_SCOPE_REQUIRED", {item["code"] for item in two["diagnostics"]})
+        unscoped = query(self.config, "line-a", "asset")
+        self.assertIn("RANGE_SCOPE_REQUIRED", {item["code"] for item in unscoped["diagnostics"]})
+
     def test_cli_exposes_workflow_status(self):
         import subprocess
         completed = subprocess.run(
