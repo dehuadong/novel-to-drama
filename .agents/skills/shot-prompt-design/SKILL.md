@@ -111,7 +111,7 @@ P10/P11引用使用canonical Ref，必须包含项目、workline、range、artif
 挂起P12任务时，保存原任务锚点、workline/range、原因、回退任务、恢复条件和精确恢复位置；并通过 `--recovery-context` 记录结构化问题归属、修改目标、范围限制、来源Ref、受影响记录及复核范围。示例：
 
 ```bash
-python scripts/n2d.py workflow suspend --config <项目配置> --task N2D-P12-T03 --by-task N2D-P10-T03 --workline <工作线> --range <批次> --reason <具体问题> --resume-condition <上游审查及归档条件> --resume-locator <原文件/生成段/镜头/正文位置> --recovery-context '{"issue_phase":"P10","issue_description":"人物服饰资产错误","change_target":"修订对应资产","scope_limit":"仅复核引用该资产的生成段","source_refs":[{"artifact_id":"A-P10-...","record_id":"...","revision":"r1"}],"affected_record_ids":["SEG-..."],"recheck_scope":"受影响生成段","upstream_review":"P10专业审查通过"}'
+python scripts/n2d.py workflow suspend --config <项目配置> --task N2D-P12-T03 --by-task N2D-P10-T03 --workline <工作线> --range <批次> --reason <具体问题> --resume-condition <上游审查及归档条件> --resume-locator <原文件/生成段/镜头/正文位置> --recovery-context '{"issue_phase":"P10","issue_description":"人物服饰资产错误","change_target":"修订对应资产","scope_limit":"仅复核引用该资产的生成段","source_refs":[{"artifact_id":"A-P10-...","record_id":"...","revision":"r1"}],"updated_refs":[{"artifact_id":"A-P10-...","record_id":"...","revision":"r2"}],"affected_record_ids":["SEG-..."],"recheck_scope":"受影响生成段","upstream_review":"P10专业审查通过"}'
 ```
 
 上游产物完成归档并通过所属阶段专业审查后，使用项目影响查询确定真实受影响的P12生成段，只复核必要范围，再按恢复条件调用 `workflow resume`。不得默认重做整批；恢复后保留原任务及挂起历史。
