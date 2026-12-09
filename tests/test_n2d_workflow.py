@@ -105,8 +105,8 @@ class WorkflowStateTests(unittest.TestCase):
 
     def test_p12_artifact_registration_requires_exact_owner_task_and_range(self):
         source = self.root / "p12-segments.md"
-        source.write_text('<!-- N2D-RECORD: SEG-001 -->\\n\\n```json\\n'
-                          '{"id":"SEG-001","kind":"generation_segment"}\\n```\\n', encoding="utf-8")
+        source.write_text('<!-- N2D-RECORD: SEG-001 -->\n\n```json\n'
+                          '{"id":"SEG-001","kind":"generation_segment"}\n```\n', encoding="utf-8")
         with self.assertRaises(Exception) as caught:
             register_artifact(self.config, "A-P12-SEGMENTS", "P12", "p12-segments.md",
                               "r1", "generation_segments", "line-a",
