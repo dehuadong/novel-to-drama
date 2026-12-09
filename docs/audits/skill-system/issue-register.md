@@ -63,7 +63,7 @@
 | AUD-D7-026 | D7 | `scripts/n2d_audio.py::validate_audio`对缺失的`schema_version`使用默认值1，测试没有缺失版本负例；记录的`scope`若显式为null或非对象，去重键读取`row.get("scope", {}).get("workline")`会抛出未处理异常，而非返回结构诊断。缺少严格输入信封校验及对应负例 | resolved | S2 |
 | AUD-D4-017 | D4/D6 | PR #188根README不再推荐已删除包装器；scripts/README重写当前check实际范围；phase-validation-spec清除旧包装器名称 | resolved | PR #188：根README不再推荐已删除包装器；scripts/README重写当前check实际范围；phase-validation-spec清除旧包装器名称 |
 | AUD-D7-027 | D7 | `tests/test_n2d_package.py::test_cli_resolves_script_and_asset_refs_from_project_index`只集成验证正式剧本输入与P10资产记录；没有在同一P14 package中组合消费P11 storyboard、P12 generation_segment/参考映射及P13声音记录，也未验证P12→P13声音引用与多阶段来源版本闭合。各阶段单测不能替代P10—P13来源族的P14端到端集成回归 | resolved | S2 |
-| AUD-D7-029 | D7 | `test_n2d_video.py::test_model_text_character_boundary`将Seedance 2.5的15000字符和HappyWan的25000字符作为强制编译边界；前者登记来源为Runway API预算而非Seedance专属证据，后者未核验，测试固化了缺乏字段级依据的容量值 | confirmed | S1 |
+| AUD-D7-029 | D7 | `test_n2d_video.py::test_model_text_character_boundary`将Seedance 2.5的15000字符和HappyWan的25000字符作为强制编译边界；`test_n2d_resources.py::test_registered_models_share_methods_and_differ_in_capacity`又将HappyWan 45秒及各类型/总参考数量固化为边界。前者登记来源为Runway API预算而非Seedance专属证据，后者未核验，测试固化了缺乏字段级依据的容量值 | confirmed | S1 |
 | AUD-D4-018 | D4 | I06-02C的P14 package机械契约、CLI和测试已存在，但P14-T05技能任务未明确package编译的适用条件、输入JSON由何种源稿/交付清单派生，以及PARTIAL/ERROR结果如何回写任务/验收边界。需研究显式流程衔接，避免强制所有简单任务调用CLI | resolved | S2 |
 | AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | resolved | S2 |
 | AUD-D4-016 | D4/D7 | 旧包装器、legacy子命令和--project别名已删除，但scripts/n2d_validation.py仍保留旧Validator类及旧cli(mode, argv)；tests/test_n2d_validation.py仍调用旧实现并被CI执行，旧体系未彻底退役 | confirmed | G01第四批：确认旧Validator与旧项目测试仍在活动源码/CI范围；新版validate_configured/check_prompt_references/validate_skills须保留 |
@@ -465,3 +465,12 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - P14：抽查目标覆盖、not_provided/not_applicable/missing/unindexed区分、跨工作线授权、哈希/版本及最终NOT_ACCEPTED边界。
 - 本批未发现新的反向固化断言；模型文本容量问题继续由AUD-D5-005/AUD-D7-029跟踪。静态审查，未运行测试/CI。
 - `AUD-D7-002`继续needs_research；剩余共享工具测试、全部fixture及历史规则反向核对尚未完成。
+
+
+### G01第四批（05）：共享工具及项目作用域测试抽查
+
+- 证据报告：[`G01-D7-test-assertion-semantic-review-05.md`](G01-D7-test-assertion-semantic-review-05.md)。
+- 抽查配置/初始化、CLI、production独立入口、工作线作用域、依赖图、资产索引和跨工作线共享引用测试；未发现新的反向固化问题。
+- 退役旧Validator时须保留新版共享符号：`PROMPT_OUTPUTS`、`scoped_artifacts`、`dependency_checks`、`validate_configured`、`check_prompt_references`以及技能校验所需`validate_skills/skills_cli/Report/save_report`。不得整文件删除`n2d_validation.py`。
+- 补充`AUD-D7-029`证据：`test_n2d_resources.py::test_registered_models_share_methods_and_differ_in_capacity`也固化HappyWan 45秒及各类型/总参考数量限制；相应资源登记未独立核验。
+- 本批静态审查，未运行测试/CI；`AUD-D7-002`继续needs_research。

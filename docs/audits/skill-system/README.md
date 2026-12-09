@@ -36,6 +36,7 @@
 | G01第四批（02） | 测试断言语义审查：P10资产与P11分镜 | [测试语义审查02](G01-D7-test-assertion-semantic-review-02.md) |
 | G01第四批（03） | 测试断言语义审查：P12模型容量证据 | [测试语义审查03](G01-D7-test-assertion-semantic-review-03.md) |
 | G01第四批（04） | 测试断言语义审查：P12/P13/P14声画与交付 | [测试语义审查04](G01-D7-test-assertion-semantic-review-04.md) |
+| G01第四批（05） | 测试断言语义审查：共享工具与项目作用域 | [测试语义审查05](G01-D7-test-assertion-semantic-review-05.md) |
 | F包 | 测试有效性、测试隔离与旧专项工具退役、全局集成回归 | [F-04测试质量审查记录](F04-test-quality-review.md)、[F-05全局集成回归](F05-global-integration-review.md)、[F-06最终验收](F06-final-acceptance.md) |
 
 ## 整改设计
