@@ -436,3 +436,11 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 当前CI使用`python -m unittest discover -s tests -v`，故上述旧测试仍在执行。PR #186删除旧包装器不等于旧内部实现和测试已全部退役。
 - `AUD-D4-016`重新确认为confirmed；`AUD-D7-011`、`AUD-D7-012`从not_an_issue更正为confirmed。此为修正此前过早关闭，不是恢复旧核验器兼容。
 - `AUD-D7-002`仍为needs_research；本批仅深入审查旧Validator测试和共享工具部分文件入口，未完成全测试集断言审查。
+
+
+### G01第四批（02）：P10/P11测试语义抽查
+
+- 证据报告：[`G01-D7-test-assertion-semantic-review-02.md`](G01-D7-test-assertion-semantic-review-02.md)。
+- P10：核对四格/八格任务装配、CHAR-8四格身份母版依赖、planned/available引用、项目索引解析、风格转译证据及衍生提示词测试。确认模板正文不出现“四格母版”管理字样，不等于禁止四格引用；引用契约另有独立正反例覆盖。
+- P11：核对五任务条件资源、P10白模复用、未知距离/画外存在、面板边界与剪辑点分离、状态事件顺序及实例级诊断。结构校验OK不等于专业镜头质量验收。
+- 本批为静态抽查，未运行测试/CI；未新增问题ID。`AUD-D7-002`继续needs_research，尚未完成P12—P14及共享工具全部断言语义审查。
