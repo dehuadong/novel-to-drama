@@ -83,8 +83,15 @@ class ResourceTests(unittest.TestCase):
         entries["c"]["dependencies"] = ["a"]
         with self.assertRaises(ConfigError):
             dependency_order(["a"], entries, "MISSING", "CYCLE")
-        with self.assertRaises(ConfigError):
+        with self.assertRaises(ConfigError) as missing:
             dependency_order(["unknown"], entries, "MISSING", "CYCLE")
+        self.assertEqual(missing.exception.code, "MISSING")
+        for malformed in (None, "b", {}, [None], [1]):
+            entries = {"a": {"dependencies": malformed}}
+            with self.subTest(dependencies=malformed):
+                with self.assertRaises(ConfigError) as invalid:
+                    dependency_order(["a"], entries, "MISSING", "CYCLE")
+                self.assertEqual(invalid.exception.code, "INVALID_DEPENDENCIES")
 
     def test_p0_exact_task_section(self):
         for i in range(1, 6):
