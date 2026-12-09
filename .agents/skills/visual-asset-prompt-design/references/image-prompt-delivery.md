@@ -55,7 +55,7 @@ P10是人物、场景、道具、静态特效及其图像目标记录的唯一�
 
 **归档登记与批次范围。**
 - P10主盘点若覆盖该工作线所有批次，登记 `range=all`；仅覆盖指定集数/批次的补充资产，登记准确的 `range` 标识。确需跨批次复用时，显式登记 `shared_with_ranges`；跨工作线共享使用既有 `shared_with`。不得将未确认共享默认扩大为全项目可见。
-- 每个P10资产源以独立稳定artifact_id登记，格式 `A-P10-...`；同时登记完整任务锚点（N2D-P10-T01/T03/T04/T05）、实际相对路径、revision、source kind、workline及range。artifact_id标识源文件，记录ID标识源文件中的单项资产，二者不得混用。
+- 每个P10资产源以独立稳定artifact_id登记，格式 `A-P10-...`；同时登记完整任务锚点（N2D-P10-T01/T03/T04/T05，对应字段为 `owner_task`）、实际相对路径、revision、source kind、workline及range。artifact_id标识源文件，记录ID标识源文件中的单项资产，二者不得混用。
 - 新增补充源使用新artifact_id；原源文件修订时保留原artifact_id并递增revision。内容发生变化不得沿用相同revision。移动文件但内容未变可保留revision，只更新实际路径。
 - 实际文件写入完成后再执行登记；登记不会替P10创建目录或资产正文。P10专业审查通过后，更新源登记状态并在阶段报告列出全部artifact_id。
 
