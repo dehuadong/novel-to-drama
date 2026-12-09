@@ -70,6 +70,19 @@ class WorkflowStateTests(unittest.TestCase):
         with self.assertRaises(Exception):
             set_task_status(self.config, "N2D-P09-T03", "in_progress")
 
+
+    def test_phase_submit_requires_all_registered_tasks_complete(self):
+        report = self.root / "reports" / "P10-review.md"
+        artifact = self.root / "custom-assets" / "character.md"
+        report.parent.mkdir()
+        artifact.parent.mkdir()
+        report.write_text("阶段报告", encoding="utf-8")
+        artifact.write_text("资产", encoding="utf-8")
+        register_artifact(self.config, "A-P10-CHAR-005", "P10", "custom-assets/character.md",
+                          "r1", "asset_supplement", "line-a")
+        with self.assertRaises(Exception):
+            submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-005"])
+
     def test_phase_confirmation_does_not_advance_phase(self):
         report = self.root / "reports" / "P10-review.md"
         report.parent.mkdir()
