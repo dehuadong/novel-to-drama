@@ -10,7 +10,7 @@
 
 | ID | 维度 | 初步发现 | 状态 | 严重度 |
 |---|---|---|---|---|
-| AUD-D5-001 | D5/D7 | 人物四格/八格规则存在明确文本冲突及前置条件缺口：`visual-asset-prompt-design/SKILL.md`、`asset-image-layout-and-purity.md` 规定四格为身份母版、八格为额外细节板且不能替代四格；`style-library/translation.md` 却写“四格/八格用户选型互斥”。任务定义将char-4、char-8、none设为单值选项，模板编译器也按单个模板ID编译；这本身可以支持先有四格、再单独生成八格，但当前任务契约没有要求选择char-8时必须核实对应四格母版已存在或已规划，测试也没有验证这一前置条件 | confirmed | S1 |
+| AUD-D5-001 | D5/D7 | 人物四格/八格规则存在明确文本冲突及前置条件缺口：`visual-asset-prompt-design/SKILL.md`、`asset-image-layout-and-purity.md` 规定四格为身份母版、八格为额外细节板且不能替代四格；`style-library/translation.md` 却写“四格/八格用户选型互斥”。任务定义将char-4、char-8、none设为单值选项，模板编译器也按单个模板ID编译；这本身可以支持先有四格、再单独生成八格，但当前任务契约没有要求选择char-8时必须核实对应四格母版已存在或已规划，测试也没有验证这一前置条件 | resolved | S1 |
 | AUD-D4-001 | D4 | P10技能正文要求人物、场景、道具衍生提示词编译及验收调用N2D-P10-M10（`master-reference-derivative-prompt-examples.md`），但当前资源注册表只有P10-M01—M09，任务定义也未装配M10 | confirmed | S1 |
 | AUD-D7-001 | D7 | 当前跨阶段路由fixture覆盖P10—P14常见请求，但未覆盖P7—P9同等粒度的任务对象路由 | confirmed | S2 |
 | AUD-D6-001 | D6 | 总控SKILL、workflow-anchors和phase-validation-spec的职责边界未完整写清：总控维护阶段调用路由及摘要表，workflow-anchors维护阶段/技能/入口/任务范围映射、生命周期与阶段输入输出/退出条件，phase-validation-spec只维护状态/验收纪律及内容审查清单；三处重复阶段映射和摘要尚未声明唯一事实源，且总控与workflow-anchors均把详细阶段契约指向phase-validation-spec，而phase-validation-spec又明确把具体工作内容指回workflow-anchors，形成职责指引循环和错误定位 | confirmed | S2 |
@@ -27,7 +27,7 @@
 | AUD-D4-010 | D4/D3 | P10—P14任务定义采用线性前置依赖链；`task()`会返回当前任务所有前置任务的dependency_order，但不读取项目任务/产物状态判断哪些已完成，也不区分“验证既有前置成果”与“重新执行前置任务”。实现只按当前任务的required/conditional资源装配，不自动合并前置任务资源；调用者必须理解dependency_order并另行判断前置成果/资源是否已满足。与局部修订只执行必要任务的要求之间仍缺少状态解析与资源继承契约 | confirmed | S1 |
 | AUD-D4-011 | D4/D7 | 旧布局核验器的`TASKS`常量未跟随当前阶段任务扩展；旧核验器已退役，不作为当前任务覆盖或交付验收依据，无需修复 | not_an_issue | S2 |
 | AUD-D4-012 | D4/D5 | P10-T04在横向路由中按对象选择模块：场景母版RT-03不列M05道具模块，单独道具RT-04不列M04场景模块；但task-definitions将M04/M05/M06/M09全部设为T04必需资源，无法按对象缩小装配，存在过度加载与路由清单不一致 | confirmed | S2 |
-| AUD-D4-013 | D4 | P10-T03允许character_board=char-8并只装配八格模板，但八格模板明文要求图像输入侧引用对应四格身份母版；任务定义没有要求验证该四格母版已存在或已规划。`tests/fixtures/p10_prompt_examples.json`的CHAR-8示例也标记planned但references为空、正文未说明四格母版引用，可能把补充细节板示范成独立身份板 | confirmed | S1 |
+| AUD-D4-013 | D4 | P10-T03允许character_board=char-8并只装配八格模板，但八格模板明文要求图像输入侧引用对应四格身份母版；任务定义没有要求验证该四格母版已存在或已规划。`tests/fixtures/p10_prompt_examples.json`的CHAR-8示例也标记planned但references为空、正文未说明四格母版引用，可能把补充细节板示范成独立身份板 | resolved | S1 |
 | AUD-D1-001 | D1 | 十个技能description逐项核对后，description本身的阶段范围/主要能力/边界总体准确；但总控SKILL第47行称“P10—P14由ai-production-prompt-development统筹”，与同一文件阶段路由表及P14技能正文不一致：P10—P13由各自专项技能执行，P14仅负责全量审查/交付，真正的全局统筹由ancient-text-to-drama承担。该措辞可能导致模型将P10—P13任务误路由至P14 | confirmed | S1 |
 | AUD-D3-001 | D3 | 已建立32项P0—P14人工自然语言任务对象路由矩阵（见P0-P14-routing-and-rule-matrix.md），但现有自动化fixture仍只有14项且集中于P10—P14；尚未将P0—P9场景及P14声音/跨阶段回退场景纳入机器回归，也未进行真实模型盲测。人工矩阵已建立，自动化与模型路由验证仍缺失 | confirmed | S1 |
 | AUD-D5-002 | D5 | P11—P14全部正式模块（P11-M01—M09、P12-M01—M08、P13-M01—M04、P14-M01—M05）、对应模板、任务定义、资源注册和相关测试已完成静态交叉核对；未发现新的专业规则正文互相冲突。发现的调用漏载和测试覆盖缺口分别由AUD-D4-003、AUD-D4-015、AUD-D7-005、AUD-D7-017、AUD-D7-020追踪，不属于专业规则语义冲突 | not_an_issue | S1 |
@@ -35,7 +35,7 @@
 | AUD-D2-001 | D2 | 旧布局核验器的`UPSTREAM`图仍将P10依赖P9 accepted；该旧门禁属于已退役体系，不再用于新项目、既有项目续作或当前验收。无需修复或与新版规则兼容 | not_an_issue | S2 |
 | AUD-D7-002 | D7 | tests目录31个Python测试文件与3份fixture的文件级盘点已完成；本项仅表示“文件盘点”缺口收口，不代表全部测试函数/断言已完成语义审查。逐项断言审查继续由后续D7批次推进；旧体系测试按AUD-D4-016退役，不纳入新版契约 | needs_research | S1 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | confirmed | S1 |
-| AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。`test_p10_prompt_examples.py`也未检查CHAR-8示例的四格母版引用。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | confirmed | S1 |
+| AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。`test_p10_prompt_examples.py`也未检查CHAR-8示例的四格母版引用。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | resolved | S1 |
 | AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | confirmed | S2 |
 | AUD-D7-006 | D7 | 技能description测试仅检查十个description存在且非空；跨阶段测试虽检查部分description包含修订能力，但未检查自然语言任务识别的语义充分性、歧义及错误路由 | confirmed | S2 |
 | AUD-D7-007 | D7 | `tests/test_witness_fidelity.py` 持续测试WUGUO专用的40回逐章转录一致性工具；该工具未被当前P1技能或脚本README引用，自动测试通过不能证明它仍是通用技能体系的有效工具契约 | confirmed | S2 |
@@ -56,7 +56,7 @@
 | AUD-D7-020 | D7 | `test_n2d_resources.py::test_p14_quality_review_reuses_p12_single_source`只断言P14-M04与P12-M08已装配，没有断言P14-T04同时装配专项技能明确要求的P12-M05和Seedance adapter，导致P14视频终审资源漏载未被测试发现 | confirmed | S1 |
 | AUD-D5-004 | D2/D5/D6 | `workflow-anchors.md`第175行仍称`--project`用于旧接口兼容或显式初始化根；`phase-validation-spec.md`第46行则明确新项目必须使用`--config FILE`，旧布局命令不提供兼容回退。两份当前规范对旧参数是否仍受支持表述冲突；新版CLI的`project`、`video-check`子命令还保留`--project`别名。需按用户确认的新版唯一执行原则统一规范并明确参数退役边界 | confirmed | S1 |
 | AUD-D7-022 | D7 | `test_n2d_resources.py::test_p0_exact_task_section`只断言P0-T01—T05的`dependency_order`长度分别为0—4，没有断言具体前置任务ID顺序；若P0任务依赖对象错误但数量不变，该测试仍可能通过。`test_registered_p0`也只检查资源正文包含任务ID，未验证每个P0任务的实际资源ID集合与任务定义一致 | confirmed | S2 |
-| AUD-D7-023 | D7 | `test_shared_style_to_independent_prompt`只以风格卡01为例，先提取P10参数，再由测试代码人工填写CHAR-4模板变量；它没有覆盖多媒介、多资产类型，也未验证不同风格卡的reference_roles、materials、vfx、negative_constraints及conditions如何被专业选择并转译到人物/场景/道具/静态特效提示词。风格卡Schema/索引/阶段提取测试不能替代风格到资产提示词的跨层回归 | confirmed | S2 |
+| AUD-D7-023 | D7 | `test_shared_style_to_independent_prompt`只以风格卡01为例，先提取P10参数，再由测试代码人工填写CHAR-4模板变量；它没有覆盖多媒介、多资产类型，也未验证不同风格卡的reference_roles、materials、vfx、negative_constraints及conditions如何被专业选择并转译到人物/场景/道具/静态特效提示词。风格卡Schema/索引/阶段提取测试不能替代风格到资产提示词的跨层回归 | resolved | S2 |
 | AUD-D7-024 | D7 | `scripts/n2d_storyboard.py`只检查每个镜头的`camera`字段是否为dict；空对象`{}`也能通过MISSING_CAMERA_PROJECTION检查。`tests/test_n2d_storyboard.py`只使用含world_direction等字段的摄影机对象，没有空对象负例。当前规则允许未知距离等未知值，但不应把完全空的投影容器视为已提供摄影机投影 | confirmed | S2 |
 | AUD-D7-025 | D7 | `scripts/n2d_video.py::compile_video`仅在payload包含`segment`字段时调用`validate_segment`；缺少segment时仍可仅凭完整七段式`sections`编译成功，绕过P11镜头/相位映射、时间域、入口/出口状态、素材接线及声音引用结构校验。`tests/test_n2d_video.py`所有编译用例均提供segment，缺少segment负例；当前未定义可与正式生成段编译区分的standalone草拟模式 | confirmed | S2 |
 | AUD-D7-026 | D7 | `scripts/n2d_audio.py::validate_audio`对缺失的`schema_version`使用默认值1，测试没有缺失版本负例；记录的`scope`若显式为null或非对象，去重键读取`row.get("scope", {}).get("workline")`会抛出未处理异常，而非返回结构诊断。缺少严格输入信封校验及对应负例 | confirmed | S2 |
@@ -327,3 +327,5 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 | AUD-D7-023 | p10_style_translation_execution.json 独立专业输入；test_independent_professional_style_execution 实际编译四类资产及负例；风格继承与资源装配回归 | 合成案例整改验证通过 |
 
 九类衍生契约、静态特效独立编译、白模边界、跨阶段风格继承及连续场景记录回归均通过。专业审查依据实际卡片及合成输入；未逐卡验证全部74卡的模型表现，未生成媒体，未将机械匹配视为用户验收。D包未修改真实作品。全局旧入口退役仍归F包；E包须待D合并后启动。
+
+2026-12-09 用户确认合并 PR #183，GitHub 返回 merged=true，main 合并提交 `725228988fecf671e82f6149a9b7fcaefea378b0`。上述四项按已登记证据关闭；合成案例及真实媒体验证边界不变。
