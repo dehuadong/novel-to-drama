@@ -144,7 +144,7 @@ def audit_artifacts(config, workline, range_id=None):
     """Read-only consistency audit of registered P10-P14 artifacts and their real sources."""
     data, root = load_config(config)
     part = select_part(data, "production")
-    state = state_override if state_override is not None else read_json(inside(root, part["state_path"]))
+    state = read_json(inside(root, part["state_path"]))
     if state.get("project_id") != data["project_id"] or state.get("part") != "production":
         raise ConfigError("STATE_SCOPE_MISMATCH", workline)
     artifacts = state.get("artifacts")
