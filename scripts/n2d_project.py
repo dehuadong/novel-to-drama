@@ -156,7 +156,7 @@ def records(config, workline, range_id=None):
                               and a.get("range") not in (None, "all")]
     if range_scoped_artifacts and range_id is None:
         diagnostics.append({"code": "RANGE_SCOPE_REQUIRED",
-                            "detail": "P10 asset sources exist in batch-specific ranges; query with an explicit --range"})
+                            "detail": "P10-P12 range-scoped artifacts exist; query with an explicit --range"})
     for artifact in state.get("artifacts", []):
         shared = artifact.get("shared_with", [])
         if not isinstance(shared, list) or any(not isinstance(v, str) for v in shared):
