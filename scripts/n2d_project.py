@@ -105,6 +105,7 @@ def records(config, workline, range_id=None):
         raise ConfigError("MISSING_FIELD", "workline")
     range_scoped_artifacts = [a for a in state.get("artifacts", [])
                               if a.get("kind") in ("asset_inventory", "asset_supplement")
+                              and (a.get("workline") == workline or workline in a.get("shared_with", []))
                               and a.get("range") not in (None, "all")]
     if range_scoped_artifacts and range_id is None:
         diagnostics.append({"code": "RANGE_SCOPE_REQUIRED",
