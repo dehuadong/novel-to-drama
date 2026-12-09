@@ -75,7 +75,6 @@ def main(argv=None):
     workflow.add_argument("--path")
     workflow.add_argument("--revision")
     workflow.add_argument("--kind")
-    workflow.add_argument("--workline")
     workflow.add_argument("--shared-with", action="append", default=[])
     compile_command = sub.add_parser("compile")
     compile_sub = compile_command.add_subparsers(dest="compile_kind", required=True)
