@@ -43,8 +43,8 @@ def segment_payload():
             "id": "SEGMENT-001",
             "model_key": "happywan",
             "planned_generation_duration_ms": 6000,
-            "entry_state_ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
-            "exit_state_ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
+            "entry_state_ref": ref("A-P11-STORYBOARD", "story-r2", "BOARD-001"),
+            "exit_state_ref": ref("A-P11-STORYBOARD", "story-r2", "BOARD-001"),
             "reference_plan_ref": ref("p12-reference-plan", "plan-r1", "REFPLAN-001"),
             "ordered_spans": [{
                 "shot_ref": "SHOT-001", "source_domain": "shot:SHOT-001",
@@ -118,7 +118,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             "artifacts": [
                 {"artifact_id": "p10-assets", "path": "assets.md", "revision": "asset-r1",
                  "kind": "asset_inventory", "workline": "line-a"},
-                {"artifact_id": "p11-storyboard", "path": "storyboard.md", "revision": "story-r2",
+                {"artifact_id": "A-P11-STORYBOARD", "path": "storyboard.md", "revision": "story-r2",
                  "kind": "storyboard", "owner_phase": "P11", "owner_task": "N2D-P11-T04",
                  "range": "range-01", "workline": "line-a"},
                 {"artifact_id": "p12-reference-plan", "path": "reference-plan.md", "revision": "plan-r1",
@@ -396,7 +396,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                            "ref": ref("p12-segments", "segment-r1", "SEGMENT-001"),
                            "covers_target_ids": ["video-target"]}]},
                        {"id": "independent", "artifact_refs": [{
-                           "ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
+                           "ref": ref("A-P11-STORYBOARD", "story-r2", "BOARD-001"),
                            "covers_target_ids": ["board-target"]}]}]}
         change = self.root / "change.json"
         change.write_text(json.dumps({"artifact_id": "p10-assets", "revision": "asset-r1",
