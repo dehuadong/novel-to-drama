@@ -20,7 +20,7 @@ def ref(artifact_id, revision, record_id, workline="line-a", project="demo"):
 def storyboard_payload():
     return {
         "id": "BOARD-001", "kind": "storyboard", "schema_version": 1,
-        "scope": {"project": "demo", "workline": "line-a"},
+        "scope": {"project": "demo", "workline": "line-a"}, "uses": [],
         "scenes": [{"id": "SCENE-001"}],
         "beats": [{"id": "BEAT-001", "scene_ref": "SCENE-001",
                    "script_refs": ["script:scene:001"], "narrative_function": "advance"}],
@@ -119,7 +119,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                 {"artifact_id": "p10-assets", "path": "assets.md", "revision": "asset-r1",
                  "kind": "asset_inventory", "workline": "line-a"},
                 {"artifact_id": "p11-storyboard", "path": "storyboard.md", "revision": "story-r2",
-                 "kind": "storyboard", "workline": "line-a"},
+                 "kind": "storyboard", "owner_phase": "P11", "owner_task": "N2D-P11-T04",
+                 "range": "range-01", "workline": "line-a"},
                 {"artifact_id": "p12-reference-plan", "path": "reference-plan.md", "revision": "plan-r1",
                  "kind": "reference_plan", "workline": "line-a"},
                 {"artifact_id": "p12-segments", "path": "segments.md", "revision": "segment-r1",
