@@ -272,6 +272,9 @@ def audit_artifacts(config, workline, range_id=None):
         except (ConfigError, UnicodeError) as exc:
             diagnostics.append({"code": "ARTIFACT_INDEX_INVALID", "artifact_id": artifact_id,
                                 "detail": getattr(exc, "code", str(exc))})
+    if not selected:
+        diagnostics.append({"code": "NO_REGISTERED_ARTIFACTS_IN_SCOPE",
+                            "detail": "No registered artifacts were found for this workline/range; coverage is unverified"})
     indexed_cache = {}
     for item in selected:
         if item.get("kind") not in ("generation_segments", "reference_plan", "audio_editing_plan"):
