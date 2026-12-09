@@ -65,6 +65,25 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn("record_id?（可选）", wiring)
         self.assertIn("selector?（可选）", wiring)
 
+    def test_p12_artifact_recovery_preserves_upstream_ownership_and_user_confirmation(self):
+        root = ".agents/skills/shot-prompt-design/"
+        skill = self.read(root + "SKILL.md")
+        planning = self.read(root + "references/generation-segment-planning.md")
+        wiring = self.read(root + "references/reference-asset-mapping.md")
+        continuity = self.read(root + "references/segment-continuity-and-editing.md")
+        for term in ("N2D-P12-T02", "N2D-P12-T03", "generation_segments",
+                     "reference_plan", "workflow suspend", "workflow resume",
+                     "project affected", "不得重做、覆盖或替换",
+                     "生成段重组不构成修改P11的授权"):
+            self.assertIn(term, skill)
+        for term in ("稳定record ID", "N2D-P12-T03", "P11镜/相位映射"):
+            self.assertIn(term, planning)
+        for term in ("N2D-P12-T02", "完整Ref", "reference_plan_ref"):
+            self.assertIn(term, wiring)
+        for term in ("回到对应P11完整任务", "回到对应P10完整任务",
+                     "必须单独取得用户明确确认"):
+            self.assertIn(term, continuity)
+
     def test_p12_professional_modules_cover_research_complements(self):
         root = ".agents/skills/shot-prompt-design/references/"
         model = self.read(root + "model-adapters.md")
