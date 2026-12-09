@@ -423,7 +423,7 @@ class VideoCLITests(unittest.TestCase):
             sources = [
                 ("storyboard.md", "SB-1", storyboard, "p11-board", "storyboard", "r2"),
                 ("asset.md", "A1", asset, "p10-assets", "asset_inventory", "r1"),
-                ("reference-plan.md", "RP1", ref_plan, "p12-reference-plan", "reference_plan", "r3")
+                ("reference-plan.md", "RP1", ref_plan, "A-P12-REFERENCE-PLAN", "reference_plan", "r3")
             ]
             artifacts = []
             for filename, ident, payload_data, artifact_id, kind, revision in sources:
@@ -431,8 +431,10 @@ class VideoCLITests(unittest.TestCase):
                     f"<!-- N2D-RECORD: {ident} -->\n\n```json\n"
                     + json.dumps(payload_data, ensure_ascii=False) + "\n```\n",
                     encoding="utf-8")
+                owner = ({"owner_phase": "P12", "owner_task": "N2D-P12-T02"}
+                         if kind == "reference_plan" else {})
                 artifacts.append({"artifact_id": artifact_id, "kind": kind, "path": filename,
-                                  "revision": revision, "workline": "line-a"})
+                                  "revision": revision, "workline": "line-a", **owner})
             (root / "state.json").write_text(json.dumps({
                 "schema_version": 1, "project_id": "demo", "part": "production",
                 "current_phase": "P12", "status": "pending", "open_questions": [],
