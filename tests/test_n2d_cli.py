@@ -54,6 +54,11 @@ class CLITests(unittest.TestCase):
             self.assertEqual(result["diagnostics"][0]["code"], "INVALID_ARGUMENTS")
         for script in ("validate_project.py", "validate_artifacts.py"):
             self.assertFalse((ROOT / "scripts" / script).exists())
+        for doc in (ROOT / "AGENTS.md", ROOT / "scripts" / "README.md"):
+            text = doc.read_text(encoding="utf-8")
+            self.assertNotIn("n2d.py legacy", text)
+            self.assertNotIn("validate_project.py", text)
+            self.assertNotIn("validate_artifacts.py", text)
         # Skill-package validation remains an active developer tool.
         self.assertTrue((ROOT / "scripts" / "validate_skills.py").is_file())
 
