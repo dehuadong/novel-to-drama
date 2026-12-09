@@ -358,6 +358,11 @@ def _validate_p14_upstream_handoffs(config, state, scope):
                 raise ConfigError("P14_UPSTREAM_ARTIFACT_STALE", artifact_ref)
             if item.get("workline") != scope["workline"] and scope["workline"] not in item.get("shared_with", []):
                 raise ConfigError("P14_UPSTREAM_ARTIFACT_SCOPE_MISMATCH", artifact_ref)
+            artifact_range = item.get("range")
+            if (artifact_range != scope["range"]
+                    and not (upstream == "P10" and artifact_range == "all")
+                    and scope["range"] not in item.get("shared_with_ranges", [])):
+                raise ConfigError("P14_UPSTREAM_ARTIFACT_RANGE_MISMATCH", artifact_ref)
             path = inside(load_config(config)[1], item.get("path"))
             if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected.get("sha256"):
                 raise ConfigError("P14_UPSTREAM_ARTIFACT_CHANGED", artifact_ref)
