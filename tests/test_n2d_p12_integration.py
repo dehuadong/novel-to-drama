@@ -166,6 +166,25 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                 owner_task="N2D-P12-T02")
         self.assertEqual(caught.exception.code, "P12_ARTIFACT_OWNER_AND_RANGE_REQUIRED")
 
+    def test_p12_phase_submission_uses_registered_sources_and_waits_for_user(self):
+        from n2d_workflow import register_artifact, set_task_status, submit_phase
+        register_artifact(self.config, "A-P12-REFERENCE-PLAN", "P12", "reference-plan.md",
+                          "plan-r1", "reference_plan", "line-a",
+                          owner_task="N2D-P12-T02", range_id="range-01")
+        register_artifact(self.config, "A-P12-SEGMENTS", "P12", "segments.md",
+                          "segment-r1", "generation_segments", "line-a",
+                          owner_task="N2D-P12-T03", range_id="range-01")
+        for number in range(1, 6):
+            set_task_status(self.config, f"N2D-P12-T{number:02d}", "completed",
+                            workline="line-a", range_id="range-01")
+        report = self.root / "P12-delivery.md"
+        report.write_text("P12阶段交付报告：测试夹具。", encoding="utf-8")
+        submitted = submit_phase(self.config, "P12", "P12-delivery.md",
+                                 ["A-P12-REFERENCE-PLAN", "A-P12-SEGMENTS"],
+                                 workline="line-a", range_id="range-01")
+        self.assertEqual(submitted["result"]["status"], "awaiting_user_confirmation")
+        self.assertEqual(submitted["result"]["artifact_refs"],
+                         ["A-P12-REFERENCE-PLAN", "A-P12-SEGMENTS"])
     def test_p12_sources_are_filtered_by_explicit_batch(self):
         plan = {"id": "REFPLAN-002", "kind": "reference_plan",
                 "scope": {"project": "demo", "workline": "line-a", "range": "range-02"}}
