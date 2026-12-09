@@ -89,6 +89,7 @@ class WorkflowStateTests(unittest.TestCase):
             "change_target": "修订人物服饰资产并保持身份母版不变",
             "scope_limit": "仅影响引用该人物资产的生成段",
             "source_refs": [{"artifact_id": "A-P10-CHAR-01", "revision": "r1"}],
+            "updated_refs": [{"artifact_id": "A-P10-CHAR-01", "revision": "r2"}],
             "affected_record_ids": ["SEG-03"], "recheck_scope": "SEG-03",
             "upstream_review": "P10-T05专业审查完成"
         }
