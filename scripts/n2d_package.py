@@ -160,6 +160,10 @@ def validate_package(data):
             else:
                 source = matches[0]
                 payload = source.get("payload")
+                if isinstance(payload, dict) and payload.get("kind") == "bgm_cue":
+                    from n2d_audio import validate_cue
+                    for field in validate_cue(payload):
+                        diagnostics.append(_diagnostic("INVALID_CUE_FIELD", rloc, field))
                 style_group = item.get("style_group", "default")
                 if not isinstance(style_group, str) or not style_group.strip():
                     diagnostics.append(_diagnostic("INVALID_STYLE_GROUP", rloc))
