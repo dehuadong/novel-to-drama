@@ -115,3 +115,15 @@
 - 独立执行稿应把实际需要模型执行的声音指令展开为完整描述；Cue ID、事件ID只作源稿追踪，不能成为未解释的唯一指令。尚未提供的音频参考可在规划源稿中保留占位，不能在执行稿中伪装成已存在素材。
 - 计划素材占位可保留；未生成或未挂载的媒体不得虚构为实际可用。当前交付只验收文本，不声称真实媒体或平台执行已就绪。
 
+
+### 完整交付包的机械汇编（按需）
+
+需要跨批次、跨阶段汇编时，调用项目根目录的机械执行层：
+
+```bash
+python scripts/n2d.py compile package --input package.json --config project-config.json --workline <实际工作线> --output delivery.json
+```
+
+package.json 是根据已确认的交付范围及当前可维护源稿派生的输入，不是另一份创作源稿。填写 schema_version=1、scope、expected_targets、ordered_batches；每批 artifact_refs 显式声明 covers_target_ids、源引用（scope、artifact_id、revision、record_id，按需 selector，固定 SHA-256）及已展开的 execution_text。使用项目配置与实际工作线解析源目录，不手工虚构 source_catalog。简单单条提示词交付不强制运行完整包命令。
+
+先检查 JSON 输出的 status、diagnostics、coverage 和 input_versions.resolved，再进行本模块及 N2D-P14-M01、N2D-P14-M03 的专业内容审查。ERROR 或 PARTIAL 不得当作完整交付通过；OK 仅代表机械检查通过，NEEDS_REVIEW / NOT_ACCEPTED 仍须专业审查及实际验收。需要独立文本时可用 --format text 派生，保留 JSON 核验结果。输出路径不得覆盖源稿。
