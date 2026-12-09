@@ -232,7 +232,7 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
         handoff_key = _handoff_key(phase, scope)
         existing = workflow["phase_handoffs"].get(handoff_key, {})
         task_refs = []
-        if phase != "P13":
+        if phase != "P13" or artifact_refs:
             task_refs = _phase_task_ids(phase)
             unfinished = [task_id for task_id in task_refs
                           if workflow["tasks"].get(_task_key(task_id, scope), {}).get("status")
