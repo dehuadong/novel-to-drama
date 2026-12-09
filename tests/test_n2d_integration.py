@@ -269,7 +269,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 "expected_targets": expected_targets, "ordered_batches": batches
             }, ensure_ascii=False), encoding="utf-8")
             package = self.run_cli("compile", "package", "--input", package_request,
-                                   "--config", config, "--workline", "line-a")
+                                   "--config", config, "--workline", "line-a", "--range", "all")
             self.assertEqual(package.returncode, 0, package.stdout + package.stderr)
             package_envelope = json.loads(package.stdout)
             self.assertEqual(package_envelope["status"], "OK")
