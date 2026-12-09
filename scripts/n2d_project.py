@@ -601,7 +601,7 @@ def build_graph(rows, project, diagnostics, edge_selectors=None):
         for ref, shared in refs:
             targets, error = reference_targets(ref, project, rows)
             if error:
-                diagnostics.append({"code": error, "id": row["id"], "ref": ref})
+                diagnostics.append({"code": error, "id": row["id"], "workline": row["scope"]["workline"], "ref": ref})
             for target in targets:
                 if target["scope"]["workline"] != row["scope"]["workline"] and not (shared or target.get("access", {}).get("shared") is True):
                     diagnostics.append({"code": "CROSS_WORKLINE_REFERENCE", "id": row["id"], "ref": ref})
@@ -701,6 +701,20 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
         diagnostics.append({"code": "SELECTOR_SCOPE_DECLARED", "detail": "Caller-declared field change; not a verified source diff"})
     # Follow only explicit scoped dependencies, never infer semantic impact.
     keys = {(r["scope"]["workline"], r["id"]) for r in changed}
+    # Removed records have no graph node; explicit unresolved build refs still
+    # identify their consumers without guessing from names or asset categories.
+    if record_id is None:
+        missing_consumers = {(d.get("workline"), d.get("id")) for d in diagnostics
+                             if d.get("code") in ("UNRESOLVED_REFERENCE", "REFERENCE_ARTIFACT_MISMATCH")
+                             and isinstance(d.get("ref"), dict)
+                             and d["ref"].get("artifact_id") == artifact_id
+                             and d["ref"].get("scope", {}).get("project") == data["project_id"]
+                             and (source_workline is None or d["ref"].get("scope", {}).get("workline", source_workline) == source_workline)}
+        for row in rows:
+            key = (row["scope"]["workline"], row["id"])
+            if key in missing_consumers and key not in keys:
+                keys.add(key)
+                changed.append(row)
     pending = True
     while pending:
         pending = False
