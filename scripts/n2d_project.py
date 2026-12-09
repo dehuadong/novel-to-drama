@@ -663,12 +663,16 @@ def affected_worklines(config, artifact_id, revision, sha256, record_id=None, se
                   if a.get("workline") == line and a.get("range") not in (None, "all")}
         if source.get("range") not in (None, "all"):
             ranges.add(source["range"])
-        for scope_range in sorted(ranges or {"all"}):
+        ranges.add("all")
+        for scope_range in sorted(ranges):
             result = affected(config, line, artifact_id, revision, sha256,
                               record_id=record_id, source_workline=source["workline"],
                               selector=selector, range_id=scope_range)
             results.append(result)
     return {"artifact_id": artifact_id, "scopes": results,
+            "scope": {"project": data["project_id"]},
+            "coverage": {"queried_scopes": len(results)},
+            "records": [row for result in results for row in result["records"]],
             "diagnostics": [{"code": "DEPENDENCY_COVERAGE_UNVERIFIED",
                              "detail": "Registered access scopes and explicit dependencies only"}]}
 
