@@ -240,7 +240,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         sound_ref["sha256"] = hashlib.sha256((self.root / "audio.md").read_bytes()).hexdigest()
         self.segment["segment"]["sound_refs"] = [sound_ref]
         write_record(self.root / "segments.md", self.segment)
-        _, _, rows, diagnostics = records(self.config, "line-a")
+        _, _, rows, diagnostics = records(self.config, "line-a", "range-01")
         by_id = {row["id"]: row for row in rows}
         self.assertNotEqual(validate(by_id["BOARD-001"]["payload"])["status"], "ERROR")
         video = compile_video(self.segment)["prompt"]
