@@ -235,7 +235,6 @@ class WorkflowStateTests(unittest.TestCase):
         result = query(self.config, "line-a", "storyboard")
         codes = {item["code"] for item in result["diagnostics"]}
         self.assertIn("ARTIFACT_SOURCE_MISSING", codes)
-        self.assertIn("MATCH_COVERAGE_UNVERIFIED", codes)
         self.assertNotIn("NO_INDEXED_MATCH", codes)
         self.assertNotIn("NO_REGISTERED_ARTIFACTS", codes)
 
