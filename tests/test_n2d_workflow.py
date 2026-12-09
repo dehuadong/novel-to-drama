@@ -89,6 +89,10 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(suspended["result"]["status"], "suspended")
         with self.assertRaises(Exception):
             resume_task(self.config, "N2D-P12-T03", False)
+        with self.assertRaisesRegex(Exception, "RECOVERY_TASK_NOT_COMPLETED"):
+            resume_task(self.config, "N2D-P12-T03", True)
+        set_task_status(self.config, "N2D-P10-T03", "in_progress")
+        set_task_status(self.config, "N2D-P10-T03", "completed")
         resumed = resume_task(self.config, "N2D-P12-T03", True, "P10新版本已审查")
         self.assertEqual(resumed["result"]["status"], "in_progress")
         self.assertEqual(resumed["result"]["resume_locator"], "P12生成段03/镜头C03的提示词段落")
