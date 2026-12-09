@@ -44,6 +44,23 @@ def package_input():
 
 
 class PackageCoverageTests(unittest.TestCase):
+    def test_cue_evidence_boundary_in_package(self):
+        data = package_input()
+        cue = {"id": "CUE-1", "kind": "bgm_cue", "cue_id": "CUE-1",
+               "cue_version": "1", "scope_ref": {"scene": "S1"},
+               "narrative_function": "收束悬念", "music_state": "exit",
+               "source_layer": "P13", "relation_to_p12": "none", "time_basis": "unset",
+               "cue_design_status": "approved", "audio_asset_status": "not_created",
+               "review_status": "text_reviewed", "rights_status": "unknown"}
+        data["source_catalog"][1]["payload"] = cue
+        self.assertEqual(validate_package(data)["status"], "OK")
+        self.assertEqual(compile_package(data)["acceptance_status"], "NOT_ACCEPTED")
+        for field, value in (("rights_status", "verified"), ("review_status", "audio_reviewed")):
+            old = cue[field]
+            cue[field] = value
+            self.assertIn("INVALID_CUE_FIELD", {d["code"] for d in validate_package(data)["diagnostics"]})
+            cue[field] = old
+
     def test_visual_style_baseline_coverage_and_groups(self):
         data = package_input()
         baseline = {"id": "09", "version": "1", "sha256": "a" * 64,
