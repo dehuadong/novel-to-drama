@@ -41,10 +41,12 @@ class ReferencePropagationTests(unittest.TestCase):
             add("A-P12-OTHER", "P12", "N2D-P12-T03", "generation_segments", "c",
                 {"id": "OTHER", "kind": "generation_segment"})
             add("A-P13-AUDIO", "P13", "N2D-P13-T03", "audio_editing_plan", "b",
-                {"id": "SOUND", "kind": "sound_event",
+                {"id": "SOUND", "kind": "sound_event", "source_ref": "SEG",
+                 "interval": {"domain": "segment", "start_ms": 0, "end_ms": 1000},
                  "relations": [{"role": "build_dependency", "to": ref("A-P12-SEG", "SEG", "b")}]})
             add("A-P13-OTHER", "P13", "N2D-P13-T03", "audio_editing_plan", "b",
-                {"id": "OTHER-SOUND", "kind": "sound_event",
+                {"id": "OTHER-SOUND", "kind": "sound_event", "source_ref": "SEG",
+                 "interval": {"domain": "segment", "start_ms": 0, "end_ms": 1000},
                  "relations": [{"role": "fact_reference", "to": ref("A-P12-SEG", "SEG", "b")}]})
             state = root / "state.json"
             state.write_text(json.dumps({"project_id": "demo", "part": "production",
