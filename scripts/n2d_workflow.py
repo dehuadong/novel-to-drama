@@ -150,12 +150,35 @@ def set_task_status(config, task_id, status, note=None, workline=None, range_id=
 
 
 def suspend_task(config, task_id, by_task, reason, resume_condition, resume_locator,
-                 workline=None, range_id=None):
+                 workline=None, range_id=None, recovery_context=None):
     task_id, by_task = _task_id(task_id), _task_id(by_task)
     if task_id == by_task:
         raise ConfigError("INVALID_SUSPENSION", "A task cannot suspend itself")
     if not all(isinstance(v, str) and v.strip() for v in (reason, resume_condition, resume_locator)):
         raise ConfigError("MISSING_FIELD", "reason, resume_condition and resume_locator are required")
+    if recovery_context is not None:
+        if not isinstance(recovery_context, dict):
+            raise ConfigError("INVALID_RECOVERY_CONTEXT", "recovery_context must be an object")
+        allowed = {"issue_phase", "issue_description", "change_target", "scope_limit",
+                   "source_refs", "affected_record_ids", "recheck_scope", "upstream_review"}
+        if set(recovery_context) - allowed:
+            raise ConfigError("INVALID_RECOVERY_CONTEXT", "unknown recovery context fields")
+        for key in ("issue_phase", "issue_description", "change_target", "scope_limit",
+                    "recheck_scope", "upstream_review"):
+            value = recovery_context.get(key)
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ConfigError("INVALID_RECOVERY_CONTEXT", key)
+        if recovery_context.get("issue_phase") not in (None, "P10", "P11", "P12", "P13", "P14"):
+            raise ConfigError("INVALID_RECOVERY_CONTEXT", "issue_phase")
+        for key in ("source_refs", "affected_record_ids"):
+            value = recovery_context.get(key, [])
+            if not isinstance(value, list):
+                raise ConfigError("INVALID_RECOVERY_CONTEXT", key)
+            if key == "source_refs" and any(not isinstance(item, dict) for item in value):
+                raise ConfigError("INVALID_RECOVERY_CONTEXT", key)
+            if key == "affected_record_ids" and any(not isinstance(item, str) or not item.strip() for item in value):
+                raise ConfigError("INVALID_RECOVERY_CONTEXT", key)
+        recovery_context = dict(recovery_context)
     def apply(state, _root):
         workflow = _workflow(state)
         scope = _scope(state, workline, range_id)
@@ -174,11 +197,15 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
         current["status"] = "suspended"
         current["suspension_id"] = suspension_id
         current["resume_locator"] = resume_locator
+        if recovery_context is not None:
+            current["recovery_context"] = recovery_context
         current["updated_at"] = datetime.now(timezone.utc).isoformat()
         workflow["suspensions"].append({
             "suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
             "reason": reason, "resume_condition": resume_condition,
-            "resume_locator": resume_locator, **scope, "status": "open",
+            "resume_locator": resume_locator,
+            **({"recovery_context": recovery_context} if recovery_context is not None else {}),
+            **scope, "status": "open",
             "created_at": datetime.now(timezone.utc).isoformat()
         })
         return {"suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
@@ -211,7 +238,9 @@ def resume_task(config, task_id, condition_met=False, note=None, workline=None, 
         task["updated_at"] = datetime.now(timezone.utc).isoformat()
         task.pop("suspension_id", None)
         return {"suspension_id": item["suspension_id"], "task_id": task_id, **scope,
-                "resume_locator": item["resume_locator"], "status": "in_progress", "resumed": True}
+                "resume_locator": item["resume_locator"],
+                **({"recovery_context": item["recovery_context"]} if "recovery_context" in item else {}),
+                "status": "in_progress", "resumed": True}
     return _mutate(config, apply)
 
 
