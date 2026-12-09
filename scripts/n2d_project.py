@@ -175,11 +175,19 @@ def audit_artifacts(config, workline, range_id=None):
                                     "artifact_id": artifact_id, "positions": [seen_ids[artifact_id], position]})
             else:
                 seen_ids[artifact_id] = position
-        if item.get("workline") != workline and workline not in item.get("shared_with", []):
+        artifact_workline = item.get("workline")
+        if not isinstance(artifact_workline, str) or not artifact_workline.strip():
+            selected.append(item)
+            diagnostics.append({"code": "ARTIFACT_METADATA_MISSING",
+                                "artifact_id": artifact_id, "field": "workline"})
+        elif artifact_workline != workline and workline not in item.get("shared_with", []):
             continue
-        if range_id is not None and item.get("range") not in (range_id, "all") and range_id not in item.get("shared_with_ranges", []):
+        artifact_range_filter = item.get("range")
+        if (range_id is not None and artifact_range_filter not in (None, range_id, "all")
+                and range_id not in item.get("shared_with_ranges", [])):
             continue
-        selected.append(item)
+        if item not in selected:
+            selected.append(item)
         owner_phase, owner_task = item.get("owner_phase"), item.get("owner_task")
         kind = item.get("kind")
         if owner_phase not in ("P10", "P11", "P12", "P13", "P14"):
