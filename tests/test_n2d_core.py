@@ -33,6 +33,11 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(ConfigError):
             select_part(data, "screenplay")
 
+    def test_phase_output_paths_are_not_part_of_p0_configuration(self):
+        data, root = self.load()
+        self.assertNotIn("output_paths", data["parts"]["production"])
+        self.assertFalse((root / "资产").exists())
+
     def test_escape(self):
         with self.assertRaises(ConfigError):
             inside(self.root, "../outside")

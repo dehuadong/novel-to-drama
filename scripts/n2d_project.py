@@ -59,10 +59,37 @@ def records(config, workline):
             continue
         if artifact.get("kind") not in ("asset_inventory", "asset_supplement", "storyboard", "generation_segments", "reference_plan", "audio_editing_plan"):
             continue
-        path = inside(root, artifact["path"])
-        raw = path.read_bytes()
-        source = raw.decode("utf-8")
+        try:
+            path = inside(root, artifact.get("path"))
+        except ConfigError as exc:
+            diagnostics.append({"code": "INVALID_ARTIFACT_LOCATION", "artifact_id": artifact.get("artifact_id"),
+                                "detail": str(exc)})
+            continue
+        if not path.exists():
+            diagnostics.append({"code": "ARTIFACT_SOURCE_MISSING", "artifact_id": artifact.get("artifact_id"),
+                                "path": artifact.get("path")})
+            continue
+        if not path.is_file():
+            diagnostics.append({"code": "ARTIFACT_SOURCE_NOT_FILE", "artifact_id": artifact.get("artifact_id"),
+                                "path": artifact.get("path")})
+            continue
+        try:
+            raw = path.read_bytes()
+            source = raw.decode("utf-8")
+        except (OSError, UnicodeError) as exc:
+            diagnostics.append({"code": "ARTIFACT_SOURCE_UNREADABLE", "artifact_id": artifact.get("artifact_id"),
+                                "path": artifact.get("path"), "detail": str(exc)})
+            continue
         digest = hashlib.sha256(raw).hexdigest()
+        owner_phase = artifact.get("owner_phase")
+        if owner_phase is not None and owner_phase not in ("P10", "P11", "P12", "P13", "P14"):
+            diagnostics.append({"code": "INVALID_ARTIFACT_OWNER", "artifact_id": artifact.get("artifact_id"),
+                                "owner_phase": owner_phase})
+            continue
+        if owner_phase and not str(artifact.get("artifact_id", "")).startswith("A-" + owner_phase + "-"):
+            diagnostics.append({"code": "ARTIFACT_OWNER_MISMATCH", "artifact_id": artifact.get("artifact_id"),
+                                "owner_phase": owner_phase})
+            continue
         # Only explicit record anchors followed by a JSON fence are indexed.
         pattern = r"(?m)^<!-- N2D-RECORD: ([A-Za-z0-9_.-]+) -->[ \t]*\n[ \t]*\n?\x60\x60\x60json[ \t]*\n([\s\S]*?)^\x60\x60\x60[ \t]*$"
         matches = list(re.finditer(pattern, source))
@@ -111,6 +138,7 @@ def records(config, workline):
                 "scope": {"project": data["project_id"], "workline": artifact["workline"]},
                 "access": {"requested_workline": workline, "shared": artifact["workline"] != workline},
                 "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
+                                   "owner_phase": owner_phase,
                                    "line": source.count("\n", 0, match.start()) + 1},
                 "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
     for row in result:
@@ -124,8 +152,12 @@ def records(config, workline):
                 diagnostics.append({"code": "STALE_REFERENCE", "id": row["id"], "ref": ref})
             if "selector" in ref:
                 diagnostics.append({"code": "SELECTOR_COVERAGE_UNVERIFIED", "id": row["id"], "ref": ref})
-    if not result:
-        diagnostics.append({"code": "NO_INDEXED_RECORDS"})
+    if not state.get("artifacts"):
+        diagnostics.append({"code": "NO_REGISTERED_ARTIFACTS",
+                            "detail": "No phase artifact locations have been registered"})
+    elif not result:
+        diagnostics.append({"code": "NO_INDEXED_RECORDS",
+                            "detail": "Zero records were parsed; consult source coverage diagnostics before concluding no match"})
     return data, root, result, diagnostics
 
 
@@ -146,7 +178,16 @@ def query(config, workline, kind, key=None, at=None):
         selected = [r for r in rows if r["kind"] == kind and (key is None or r["id"] == key or
                     (kind == "variant" and r["payload"].get("asset_ref") == key))]
     if not selected:
-        diagnostics.append({"code": "NO_INDEXED_MATCH"})
+        incomplete_codes = {
+            "NO_REGISTERED_ARTIFACTS", "ARTIFACT_SOURCE_MISSING", "ARTIFACT_SOURCE_NOT_FILE",
+            "ARTIFACT_SOURCE_UNREADABLE", "INVALID_ARTIFACT_LOCATION", "UNINDEXED_SOURCE",
+            "MALFORMED_RECORD", "INVALID_ARTIFACT_OWNER", "ARTIFACT_OWNER_MISMATCH",
+        }
+        if any(item.get("code") in incomplete_codes for item in diagnostics):
+            diagnostics.append({"code": "MATCH_COVERAGE_UNVERIFIED",
+                                "detail": "No match cannot be confirmed because one or more registered sources were not fully indexed"})
+        else:
+            diagnostics.append({"code": "NO_INDEXED_MATCH"})
     if kind in ("asset", "alias") and key and len(selected) > 1:
         diagnostics.append({"code": "AMBIGUOUS_MATCH"})
     return {"scope": {"project": data["project_id"], "workline": workline},

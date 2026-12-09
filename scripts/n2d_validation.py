@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dependency-free N2D project and skill validation."""
 from __future__ import annotations
-import argparse, json, re, sys
+import argparse, hashlib, json, re, sys
 from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -514,22 +514,81 @@ def validate_configured(config_path, part, phase, workline=None):
         for key in ("scope", "production_requirements", "authorization"):
             checks.append({"id": key.upper(), "status": "PASS" if data["inputs"].get(key) else "UNVERIFIED"})
     if part == "production" and phase != "P10":
-        if not workline:
+        active_workline = workline or state.get("workline")
+        active_range = state.get("range") or data["inputs"].get("scope") or "default"
+        if not active_workline:
             checks.append({"id": "UPSTREAM_WORKLINE", "status": "UNVERIFIED"})
         else:
             records = state.get("artifacts", [])
-            view = scoped_artifacts(records, workline, {})
+            handoffs = state.get("workflow", {}).get("phase_handoffs", {})
             for number in range(10, int(phase[1:])):
                 upstream = f"P{number}"
-                candidates = [a for a in view["artifacts"]
-                              if a.get("phase_anchor") == "N2D-" + upstream
-                              and a.get("artifact_type") == PROMPT_OUTPUTS[upstream]
-                              and a.get("status") == "accepted" and a.get("version")]
-                valid = any(inside(root, a.get("path")).is_file() and
-                            inside(root, a.get("path")).stat().st_size for a in candidates)
-                checks.append({"id": "INPUT_" + upstream,
-                               "status": "PASS" if valid else "UNVERIFIED" if view["unresolved"] else "FAIL"})
-            checks.extend(dependency_checks(records, workline, {}))
+                handoff_key = f"{upstream}::{active_workline}::{active_range}"
+                handoff = handoffs.get(handoff_key)
+                accepted_statuses = {"accepted"}
+                if phase == "P14" and upstream == "P13":
+                    accepted_statuses.add("not_applicable")
+                valid = isinstance(handoff, dict) and handoff.get("status") in accepted_statuses
+                if valid:
+                    report_path = handoff.get("report_path")
+                    try:
+                        report_file = inside(root, report_path)
+                        valid = (report_file.is_file() and report_file.stat().st_size > 0
+                                 and hashlib.sha256(report_file.read_bytes()).hexdigest() == handoff.get("report_sha256"))
+                    except ConfigError:
+                        valid = False
+                if valid:
+                    refs = handoff.get("artifact_refs", [])
+                    if not isinstance(refs, list):
+                        valid = False
+                    elif handoff.get("status") == "not_applicable":
+                        valid = upstream == "P13" and phase == "P14" and not refs
+                    else:
+                        indexed = {item.get("artifact_id"): item for item in records
+                                   if isinstance(item, dict) and item.get("artifact_id")}
+                        expected_versions = {item.get("artifact_id"): item
+                                             for item in handoff.get("artifact_versions", [])
+                                             if isinstance(item, dict)}
+                        valid = bool(refs) and len(expected_versions) == len(refs)
+                        for artifact_ref in refs:
+                            artifact = indexed.get(artifact_ref)
+                            expected = expected_versions.get(artifact_ref)
+                            if not artifact or not expected or artifact.get("owner_phase") != upstream:
+                                valid = False
+                                break
+                            if artifact.get("workline") != active_workline and active_workline not in artifact.get("shared_with", []):
+                                valid = False
+                                break
+                            try:
+                                artifact_path = inside(root, artifact.get("path"))
+                                valid = (artifact_path.is_file() and artifact_path.stat().st_size > 0
+                                         and artifact.get("status") == "accepted"
+                                         and artifact.get("revision") == expected.get("revision")
+                                         and hashlib.sha256(artifact_path.read_bytes()).hexdigest() == expected.get("sha256"))
+                            except ConfigError:
+                                valid = False
+                            if not valid:
+                                break
+                if valid and handoff.get("status") != "not_applicable":
+                    from n2d_resources import ROOT as RESOURCE_ROOT, index as resource_index
+                    task_entries = resource_index(RESOURCE_ROOT, "task-definitions.json", "tasks")
+                    required_tasks = sorted(task_id for task_id, entry in task_entries.items()
+                                             if entry.get("phase") == upstream)
+                    task_refs = handoff.get("task_refs", [])
+                    task_states = state.get("workflow", {}).get("tasks", {})
+                    if not required_tasks or set(task_refs) != set(required_tasks):
+                        valid = False
+                    else:
+                        for task_ref in required_tasks:
+                            task_key = f"{task_ref}::{active_workline}::{active_range}"
+                            if task_states.get(task_key, {}).get("status") not in ("completed", "cancelled"):
+                                valid = False
+                                break
+                elif valid and handoff.get("status") == "not_applicable":
+                    valid = upstream == "P13" and phase == "P14" and not handoff.get("task_refs", [])
+                checks.append({"id": "USER_HANDOFF_" + upstream,
+                               "status": "PASS" if valid else "FAIL"})
+            checks.extend(dependency_checks(records, active_workline, {}))
     elif part == "screenplay":
         checks.append({"id": "SCREENPLAY_PROFESSIONAL_CHECKS", "status": "UNVERIFIED"})
     return {"project_id": data["project_id"], "part": part, "phase": phase, "checks": checks}
