@@ -227,7 +227,8 @@ class WorkflowStateTests(unittest.TestCase):
         tasks = workflow_status(self.config)["tasks"]
         self.assertEqual(tasks["N2D-P12-T03::line-a::range-01"]["status"], "in_progress")
         self.assertEqual(tasks["N2D-P12-T03::line-b::range-02"]["status"], "blocked")
-\n    def test_cli_exposes_workflow_status(self):
+
+    def test_cli_exposes_workflow_status(self):
         import subprocess
         completed = subprocess.run(
             [sys.executable, str(ROOT / "scripts/n2d.py"), "workflow", "status",
