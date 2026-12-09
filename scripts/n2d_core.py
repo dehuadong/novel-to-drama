@@ -162,7 +162,9 @@ def _initialize(config_path, data, *, apply=False, extend=False):
         target = inside(root, data["parts"][name]["state_path"])
         writes[target] = {"schema_version": 1, "project_id": data["project_id"],
                           "part": name, "current_phase": PARTS[name],
-                          "status": "pending", "artifacts": [], "open_questions": [],
+                          "status": "pending", "workline": data["inputs"].get("workline"),
+                          "range": data["inputs"].get("scope"),
+                          "artifacts": [], "open_questions": [],
                           "workflow": {"tasks": {}, "suspensions": [], "phase_handoffs": {}}}
     targets = set(writes) | {config_path}
     for target in targets:
