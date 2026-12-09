@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from n2d_core import initialize
-from n2d_validation import validate_configured, legacy_view
+from n2d_validation import validate_configured
 
 
 class ConfiguredValidationTests(unittest.TestCase):
