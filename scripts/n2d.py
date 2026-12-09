@@ -89,12 +89,13 @@ def main(argv=None):
         if compile_kind in ("image", "preview", "video", "audio", "package"):
             command.add_argument("--config")
             command.add_argument("--workline")
-        if compile_kind in ("preview", "package"):
+        if compile_kind in ("preview", "video", "package"):
             command.add_argument("--range")
     video_check = sub.add_parser("video-check")
     video_check.add_argument("--input", required=True)
     video_check.add_argument("--config")
     video_check.add_argument("--workline")
+    video_check.add_argument("--range")
     storyboard = sub.add_parser("storyboard")
     storyboard.add_argument("action", choices=["validate", "apply-events"])
     storyboard.add_argument("--input", required=True)
@@ -341,9 +342,13 @@ def main(argv=None):
                     if not args.config or not args.workline:
                         raise ConfigError("MISSING_FIELD", "video project resolution requires both --config and --workline")
                     from n2d_project import records
-                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
-                    if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
-                        raise ConfigError("PACKAGE_SCOPE_MISMATCH", "video scope must match --config and --workline")
+                    if not args.range or args.range == "*":
+                        raise ConfigError("P12_RANGE_SCOPE_REQUIRED", "video compilation requires one explicit --range")
+                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline, args.range)
+                    if (data.get("scope", {}).get("project") != project_data["project_id"]
+                            or data.get("scope", {}).get("workline") != args.workline
+                            or data.get("scope", {}).get("range") != args.range):
+                        raise ConfigError("VIDEO_SCOPE_MISMATCH", "video scope must match --config, --workline and --range")
                     from n2d_video import validate_segment_sources
                     integrated = validate_segment_sources(data, indexed, index_diagnostics)
                     validation["diagnostics"].extend(integrated["diagnostics"])
@@ -512,7 +517,11 @@ def main(argv=None):
                     raise ConfigError("MISSING_FIELD", "cross-stage video-check requires both --config and --workline")
                 from n2d_project import records
                 from n2d_video import validate_segment_sources
-                _, _, project_records, project_diagnostics = records(args.config, args.workline)
+                if not args.range or args.range == "*":
+                    raise ConfigError("P12_RANGE_SCOPE_REQUIRED", "video-check requires one explicit --range")
+                if data.get("scope", {}).get("range") != args.range:
+                    raise ConfigError("VIDEO_SCOPE_MISMATCH", "video scope must match --range")
+                _, _, project_records, project_diagnostics = records(args.config, args.workline, args.range)
                 integrated = validate_segment_sources(data, project_records, project_diagnostics)
                 for item in integrated["diagnostics"]:
                     if item not in result["diagnostics"]:
