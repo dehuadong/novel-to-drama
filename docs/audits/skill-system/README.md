@@ -33,6 +33,7 @@
 | 第十五批 | P0—P14全体系集成与七维问题归并 | [第十五批审查报告](D15-p0-p14-integrated-seven-dimension-review.md) |
 | G01第三批 | P9编辑、审稿职责与事实源专项审查 | [P9事实源审查报告](G01-P9-editorial-fact-source-review.md) |
 | G01第四批（01） | 测试断言语义审查：旧核验器实现与活动测试残留 | [测试语义审查01](G01-D7-test-assertion-semantic-review-01.md) |
+| G01第四批（02） | 测试断言语义审查：P10资产与P11分镜 | [测试语义审查02](G01-D7-test-assertion-semantic-review-02.md) |
 | F包 | 测试有效性、测试隔离与旧专项工具退役、全局集成回归 | [F-04测试质量审查记录](F04-test-quality-review.md)、[F-05全局集成回归](F05-global-integration-review.md)、[F-06最终验收](F06-final-acceptance.md) |
 
 ## 整改设计
