@@ -238,7 +238,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         state_path.write_text(json.dumps(state), encoding="utf-8")
         sound_ref = ref("A-P13-AUDIO", "audio-r1", "SOUND-001")
         sound_ref["scope"]["range"] = "range-01"
-        sound_ref["sha256" = hashlib.sha256((self.root / "audio.md").read_bytes()).hexdigest()
+        sound_ref["sha256"] = hashlib.sha256((self.root / "audio.md").read_bytes()).hexdigest()
         self.segment["segment"]["sound_refs"] = [sound_ref]
         write_record(self.root / "segments.md", self.segment)
         _, _, rows, diagnostics = records(self.config, "line-a", "range-01")
