@@ -102,6 +102,21 @@ class WorkflowStateTests(unittest.TestCase):
         with self.assertRaises(Exception):
             confirm_phase(self.config, "P10", "not_applicable", "跳过P10")
 
+
+    def test_phase_confirmation_rejects_changed_report_or_artifact(self):
+        report = self.root / "reports" / "P10-review.md"
+        artifact = self.root / "custom-assets" / "character.md"
+        report.parent.mkdir()
+        artifact.parent.mkdir()
+        report.write_text("报告v1", encoding="utf-8")
+        artifact.write_text("资产v1", encoding="utf-8")
+        register_artifact(self.config, "A-P10-CHAR-003", "P10", "custom-assets/character.md",
+                          "r1", "asset_supplement", "line-a")
+        submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-003"])
+        artifact.write_text("资产v2", encoding="utf-8")
+        with self.assertRaises(Exception):
+            confirm_phase(self.config, "P10", "accepted", "用户确认")
+
     def test_phase_requires_report_and_explicit_decision(self):
         with self.assertRaises(Exception):
             submit_phase(self.config, "P10", "reports/not-created.md")
