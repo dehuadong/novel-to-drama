@@ -76,7 +76,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
                      "project affected", "不得重做、覆盖或替换",
                      "生成段重组不构成修改P11的授权"):
             self.assertIn(term, skill)
-        for term in ("稳定record ID", "N2D-P12-T03", "P11镜/相位映射"):
+        for term in ("稳定record ID", "N2D-P12-T03", "P11源镜/相位映射"):
             self.assertIn(term, planning)
         for term in ("N2D-P12-T02", "完整Ref", "reference_plan_ref"):
             self.assertIn(term, wiring)
