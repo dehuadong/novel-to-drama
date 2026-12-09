@@ -82,6 +82,29 @@ class AudioCompilerTests(unittest.TestCase):
         data["records"].append(data["records"][0])
         self.assertEqual(validate_audio(data)["status"], "ERROR")
 
+    def test_optional_cue_and_independent_evidence_states(self):
+        data = audio_input()
+        cue = record("bgm_cue", "CUE-1", {
+            "cue_id": "CUE-1", "cue_version": "1", "scope_ref": {"scene": "S1"},
+            "narrative_function": "门外动静前收束", "music_state": "exit",
+            "source_layer": "P13", "relation_to_p12": "none", "time_basis": "estimated",
+            "cue_design_status": "approved", "audio_asset_status": "not_created",
+            "review_status": "text_reviewed", "rights_status": "unknown",
+            "original_music_prompt": "稀疏木质打击，无人声。"})
+        data["records"].append(cue)
+        self.assertEqual(validate_audio(data)["status"], "OK")
+        self.assertIn("稀疏木质打击，无人声。", compile_audio(data)["prompt"])
+        self.assertEqual(compile_audio(data)["semantic_status"], "NEEDS_REVIEW")
+        for field, value in (("review_status", "audio_reviewed"),
+                             ("rights_status", "verified"), ("time_basis", "actual"),
+                             ("relation_to_p12", "replace")):
+            original = cue["payload"][field]
+            cue["payload"][field] = value
+            self.assertEqual(validate_audio(data)["status"], "ERROR")
+            cue["payload"][field] = original
+        data["records"].pop()
+        self.assertNotIn("配乐设计", compile_audio(data)["section_order"])
+
     def test_explicit_schema_and_scope_diagnostics(self):
         for version in (None, True, "1", 1.0, 2):
             data = audio_input()
