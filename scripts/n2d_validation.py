@@ -496,3 +496,72 @@ def skills_cli(argv=None):
 
 # Explicit new-layout validation and read-only legacy views.
 # The historical CLI above retains its original contract.
+def validate_configured(config_path, part, phase, workline=None):
+    from n2d_core import ConfigError, inside, load_config, read_json, script_path, select_part
+    data, root = load_config(config_path)
+    selected = select_part(data, part)
+    allowed = range(1, 10) if part == "screenplay" else range(10, 15)
+    if phase not in {f"P{i}" for i in allowed}:
+        raise ConfigError("PHASE_OUTSIDE_PART", phase)
+    state = read_json(inside(root, selected["state_path"]))
+    if state.get("project_id") != data["project_id"] or state.get("part") != part:
+        raise ConfigError("STATE_SCOPE_MISMATCH", part)
+    checks = [{"id": "STATE_SCOPE", "status": "PASS"}]
+    if part == "production":
+        script = script_path(root, data)
+        checks.append({"id": "SCRIPT_INPUT", "status": "PASS" if script.stat().st_size else "FAIL",
+                       "path": str(script)})
+        # Authorization and scope are user decisions, not inferred from file existence.
+        for key in ("scope", "production_requirements", "authorization"):
+            checks.append({"id": key.upper(), "status": "PASS" if data["inputs"].get(key) else "UNVERIFIED"})
+    if part == "production" and phase != "P10":
+        if not workline:
+            checks.append({"id": "UPSTREAM_WORKLINE", "status": "UNVERIFIED"})
+        else:
+            records = state.get("artifacts", [])
+            view = scoped_artifacts(records, workline, {})
+            for number in range(10, int(phase[1:])):
+                upstream = f"P{number}"
+                candidates = [a for a in view["artifacts"]
+                              if a.get("phase_anchor") == "N2D-" + upstream
+                              and a.get("artifact_type") == PROMPT_OUTPUTS[upstream]
+                              and a.get("status") == "accepted" and a.get("version")]
+                valid = any(inside(root, a.get("path")).is_file() and
+                            inside(root, a.get("path")).stat().st_size for a in candidates)
+                checks.append({"id": "INPUT_" + upstream,
+                               "status": "PASS" if valid else "UNVERIFIED" if view["unresolved"] else "FAIL"})
+            checks.extend(dependency_checks(records, workline, {}))
+    elif part == "screenplay":
+        checks.append({"id": "SCREENPLAY_PROFESSIONAL_CHECKS", "status": "UNVERIFIED"})
+    return {"project_id": data["project_id"], "part": part, "phase": phase, "checks": checks}
+
+
+def check_prompt_references(prompt, references):
+    """Text-stage structural checks only; never require media existence."""
+    from n2d_core import ConfigError
+    if not isinstance(prompt, str) or not prompt.strip() or not isinstance(references, list):
+        raise ConfigError("INVALID_PROMPT_RECORD", "expected prompt and reference list")
+    checks = []
+    def check(key, ok):
+        checks.append({"id": key, "status": "PASS" if ok else "FAIL"})
+    ids = set()
+    for ref in references:
+        if not isinstance(ref, dict):
+            check("REFERENCE_RECORD", False)
+            continue
+        asset, role, status = ref.get("asset"), ref.get("role"), ref.get("status")
+        valid = all(isinstance(x, str) and x.strip() for x in (asset, role))
+        valid = valid and status in ("planned", "available", "bound")
+        check("REFERENCE_RECORD", valid)
+        if not valid:
+            continue
+        ids.add(asset)
+        if status == "planned":
+            check("PLANNED_NOT_BOUND", not ref.get("slot") and not ref.get("file"))
+        elif status == "bound":
+            check("BOUND_METADATA", bool(ref.get("slot") and ref.get("file")))
+    tokens = re.findall(r"\[REF:([^\[\]]+)\]", prompt)
+    check("REFERENCE_MAPPING", all(token in ids for token in tokens))
+    remainder = re.sub(r"\[REF:[^\[\]]+\]", "", prompt)
+    check("TEMPLATE_VARIABLES", not re.search(r"〔|〕|\[REF:|\{\{.*?\}\}", remainder))
+    return checks
