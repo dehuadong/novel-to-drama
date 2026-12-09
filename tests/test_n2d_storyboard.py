@@ -231,7 +231,7 @@ class StoryboardStructureTests(unittest.TestCase):
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             result = json.loads(proc.stdout)
             self.assertEqual(result["result"]["records"][0]["payload"]["kind"], "storyboard")
-            self.assertEqual(result["scope"], {"project": "demo", "workline": "line-a"})
+            self.assertEqual(result["scope"], {"project": "demo", "workline": "line-a", "range": "all"})
 
 
 if __name__ == "__main__":
