@@ -66,6 +66,7 @@ def main(argv=None):
     workflow.add_argument("--reason")
     workflow.add_argument("--resume-condition")
     workflow.add_argument("--resume-locator")
+    workflow.add_argument("--recovery-context")
     workflow.add_argument("--condition-met", action="store_true")
     workflow.add_argument("--phase")
     workflow.add_argument("--report-path")
@@ -581,9 +582,15 @@ def main(argv=None):
             elif args.action == "task-set":
                 result = set_task_status(args.config, args.task, args.status, args.note, args.workline, args.range)
             elif args.action == "suspend":
+                recovery_context = None
+                if args.recovery_context:
+                    try:
+                        recovery_context = json.loads(args.recovery_context)
+                    except ValueError as exc:
+                        raise ConfigError("INVALID_RECOVERY_CONTEXT", str(exc)) from exc
                 result = suspend_task(args.config, args.task, args.by_task, args.reason,
                                       args.resume_condition, args.resume_locator,
-                                      args.workline, args.range)
+                                      args.workline, args.range, recovery_context)
             elif args.action == "resume":
                 result = resume_task(args.config, args.task, args.condition_met, args.note, args.workline, args.range)
             elif args.action == "phase-submit":
