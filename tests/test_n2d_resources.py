@@ -308,7 +308,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p14-m04", ids)
         self.assertIn("n2d-p12-m08", ids)
         self.assertEqual(task("N2D-P13-T01")["dependencies"], ["N2D-P12-T05"])
-        self.assertEqual(task("N2D-P14-T01")["dependencies"], ["N2D-P13-T04"])
+        self.assertEqual(task("N2D-P14-T01")["dependencies"], ["N2D-P12-T05"])
 
     def test_all_registered_task_resource_references_resolve(self):
         root = Path(__file__).resolve().parents[1]

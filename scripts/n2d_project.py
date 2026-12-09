@@ -151,12 +151,12 @@ def records(config, workline, range_id=None):
         raise ConfigError("MISSING_FIELD", "workline")
     range_scoped_artifacts = [a for a in state.get("artifacts", [])
                               if a.get("kind") in ("asset_inventory", "asset_supplement", "storyboard",
-                                                   "generation_segments", "reference_plan")
+                                                   "generation_segments", "reference_plan", "audio_editing_plan")
                               and (a.get("workline") == workline or workline in a.get("shared_with", []))
                               and a.get("range") not in (None, "all")]
     if range_scoped_artifacts and range_id is None:
         diagnostics.append({"code": "RANGE_SCOPE_REQUIRED",
-                            "detail": "P10-P12 range-scoped artifacts exist; query with an explicit --range"})
+                            "detail": "P10-P13 range-scoped artifacts exist; query with an explicit --range"})
     for artifact in state.get("artifacts", []):
         shared = artifact.get("shared_with", [])
         if not isinstance(shared, list) or any(not isinstance(v, str) for v in shared):
@@ -168,7 +168,7 @@ def records(config, workline, range_id=None):
             raise ConfigError("INVALID_SHARED_RANGE_SCOPE", str(artifact.get("artifact_id")))
         artifact_range = artifact.get("range")
         if artifact.get("kind") in ("asset_inventory", "asset_supplement", "storyboard",
-                                    "generation_segments", "reference_plan") and range_id is not None and range_id != "*":
+                                    "generation_segments", "reference_plan", "audio_editing_plan") and range_id is not None and range_id != "*":
             if artifact_range is None:
                 diagnostics.append({"code": "ARTIFACT_RANGE_UNVERIFIED",
                                     "artifact_id": artifact.get("artifact_id")})
@@ -243,6 +243,18 @@ def records(config, workline, range_id=None):
             if artifact.get("owner_task") != "N2D-P12-T02":
                 diagnostics.append({"code": "P12_REFERENCE_PLAN_OWNER_TASK_UNVERIFIED",
                                     "artifact_id": artifact.get("artifact_id")})
+        if artifact.get("kind") == "audio_editing_plan":
+            if owner_phase != "P13":
+                diagnostics.append({"code": "P13_AUDIO_OWNER_MISMATCH",
+                                    "artifact_id": artifact.get("artifact_id"), "owner_phase": owner_phase})
+                continue
+            if artifact.get("owner_task") not in {
+                    "N2D-P13-T01", "N2D-P13-T02", "N2D-P13-T03", "N2D-P13-T04"}:
+                diagnostics.append({"code": "P13_AUDIO_OWNER_TASK_UNVERIFIED",
+                                    "artifact_id": artifact.get("artifact_id")})
+            if not isinstance(artifact.get("range"), str) or not artifact["range"].strip():
+                diagnostics.append({"code": "P13_AUDIO_RANGE_UNVERIFIED",
+                                    "artifact_id": artifact.get("artifact_id")})
         if artifact.get("kind") in ("asset_inventory", "asset_supplement") and owner_phase == "P10" and not artifact.get("owner_task"):
             diagnostics.append({"code": "P10_ASSET_OWNER_TASK_UNVERIFIED",
                                 "artifact_id": artifact.get("artifact_id")})
@@ -260,6 +272,11 @@ def records(config, workline, range_id=None):
                 continue
             if artifact.get("kind") == "reference_plan" and payload.get("kind") != "reference_plan":
                 diagnostics.append({"code": "P12_REFERENCE_PLAN_RECORD_KIND_MISMATCH",
+                                    "artifact_id": artifact.get("artifact_id"), "record_id": match[1]})
+                continue
+            if artifact.get("kind") == "audio_editing_plan" and payload.get("kind") not in (
+                    "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"):
+                diagnostics.append({"code": "P13_AUDIO_RECORD_KIND_MISMATCH",
                                     "artifact_id": artifact.get("artifact_id"), "record_id": match[1]})
                 continue
             if artifact.get("kind") in ("asset_inventory", "asset_supplement") and payload.get("kind") not in ("asset", "variant", "image_target"):

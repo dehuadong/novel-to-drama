@@ -134,7 +134,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             ]
         }
         (self.root / "state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
-        self.data, self.project_root, self.rows, self.project_diagnostics = records(self.config, "line-a")
+        self.data, self.project_root, self.rows, self.project_diagnostics = records(self.config, "line-a", "range-01")
         self.segment = segment
 
 
@@ -227,18 +227,21 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         write_record(self.root / "cue.md", cue)
         state_path = self.root / "state.json"
         state = json.loads(state_path.read_text(encoding="utf-8"))
-        state["artifacts"].append({"artifact_id": "p13-audio", "path": "audio.md",
+        state["artifacts"].append({"artifact_id": "A-P13-AUDIO", "path": "audio.md",
                                    "revision": "audio-r1", "kind": "audio_editing_plan",
-                                   "workline": "line-a"})
-        state["artifacts"].append({"artifact_id": "p13-cue", "path": "cue.md",
+                                   "owner_phase": "P13", "owner_task": "N2D-P13-T03",
+                                   "workline": "line-a", "range": "range-01"})
+        state["artifacts"].append({"artifact_id": "A-P13-CUE", "path": "cue.md",
                                    "revision": "cue-r1", "kind": "audio_editing_plan",
-                                   "workline": "line-a"})
+                                   "owner_phase": "P13", "owner_task": "N2D-P13-T03",
+                                   "workline": "line-a", "range": "range-01"})
         state_path.write_text(json.dumps(state), encoding="utf-8")
-        sound_ref = ref("p13-audio", "audio-r1", "SOUND-001")
+        sound_ref = ref("A-P13-AUDIO", "audio-r1", "SOUND-001")
+        sound_ref["scope"]["range"] = "range-01"
         sound_ref["sha256"] = hashlib.sha256((self.root / "audio.md").read_bytes()).hexdigest()
         self.segment["segment"]["sound_refs"] = [sound_ref]
         write_record(self.root / "segments.md", self.segment)
-        _, _, rows, diagnostics = records(self.config, "line-a")
+        _, _, rows, diagnostics = records(self.config, "line-a", "range-01")
         by_id = {row["id"]: row for row in rows}
         self.assertNotEqual(validate(by_id["BOARD-001"]["payload"])["status"], "ERROR")
         video = compile_video(self.segment)["prompt"]

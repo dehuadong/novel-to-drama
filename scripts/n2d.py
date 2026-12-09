@@ -89,7 +89,7 @@ def main(argv=None):
         if compile_kind in ("image", "preview", "video", "audio", "package"):
             command.add_argument("--config")
             command.add_argument("--workline")
-        if compile_kind in ("preview", "package"):
+        if compile_kind in ("preview", "audio", "package"):
             command.add_argument("--range")
     video_check = sub.add_parser("video-check")
     video_check.add_argument("--input", required=True)
@@ -341,7 +341,7 @@ def main(argv=None):
                     if not args.config or not args.workline:
                         raise ConfigError("MISSING_FIELD", "video project resolution requires both --config and --workline")
                     from n2d_project import records
-                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
+                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline, getattr(args, "range", None))
                     if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
                         raise ConfigError("PACKAGE_SCOPE_MISMATCH", "video scope must match --config and --workline")
                     from n2d_video import validate_segment_sources
