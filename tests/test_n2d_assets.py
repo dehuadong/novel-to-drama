@@ -211,5 +211,35 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertEqual([r["id"] for r in call("query", "--kind", "alias", "--id", "木杖")["records"]], ["P-02"])
 
 
+            master = call("query", "--kind", "image_target", "--id", "C-04-MASTER")["records"][0]
+            ref = {"scope": master["scope"], "artifact_id": master["source_locator"]["artifact_id"],
+                   "record_id": master["id"], **master["version"]}
+            payload = {"schema_version": 1, "scope": {"project": "demo", "workline": "A"},
+                       "template_id": "CHAR-8", "creation_mode": "derivative", "identity_id": "C-04",
+                       "references": [{"asset": master["id"], "role": "继承幼女身份", "status": "planned",
+                                       "template_id": "CHAR-4", "identity_id": "C-04", "ref": ref}],
+                       "values": {"changes": "补充发丝和衣料细节", "composition": "纯灰背景，均匀中性光",
+                                  "detail_layout": "右侧五格上二中二下一", "detail_targets": "发丝、眉眼、手部、衣领、衣料"}}
+            input_path = root / "image.json"
+            def compile_image():
+                input_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+                proc = subprocess.run([sys.executable, str(CLI), "compile", "image", "--input", str(input_path),
+                                       "--config", str(config), "--workline", "A"], capture_output=True, text=True)
+                return proc.returncode, json.loads(proc.stdout)
+            code, result = compile_image()
+            self.assertEqual(code, 0, result)
+            self.assertEqual(result["result"]["identity_dependency_status"], "RECORD_MATCHED")
+            self.assertEqual(result["result"]["acceptance_status"], "NOT_ACCEPTED")
+            payload["identity_id"] = "C-01"
+            payload["references"][0]["identity_id"] = "C-01"
+            code, result = compile_image()
+            self.assertEqual(code, 1, result)
+            payload["identity_id"] = "C-04"
+            payload["references"][0]["identity_id"] = "C-04"
+            ref["revision"] = "0"
+            code, result = compile_image()
+            self.assertEqual(code, 1, result)
+
+
 if __name__ == "__main__":
     unittest.main()
