@@ -472,6 +472,11 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
                    **({"upstream_validation": upstream_validation} if upstream_validation is not None else {}),
                    "task_refs": task_refs,
                    "submitted_at": datetime.now(timezone.utc).isoformat()}
+        history = list(existing.get("acceptance_history", []))
+        if existing.get("status") in ("accepted", "not_applicable"):
+            history.append({k: v for k, v in existing.items() if k != "acceptance_history"})
+        if history:
+            handoff["acceptance_history"] = history
         workflow["phase_handoffs"][handoff_key] = handoff
         return handoff
     return _mutate(config, apply)
