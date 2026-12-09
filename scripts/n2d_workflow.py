@@ -391,7 +391,10 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
         else:
             artifacts.append(entry)
             operation = "registered"
-        return {"operation": operation, **entry}
+        result = {"operation": operation, **entry}
+        if asset_source is not None:
+            result["index_validation"] = asset_source
+        return result
     return _mutate(config, apply)
 
 
