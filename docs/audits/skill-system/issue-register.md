@@ -14,7 +14,7 @@
 | AUD-D4-001 | D4 | P10技能正文要求人物、场景、道具衍生提示词编译及验收调用N2D-P10-M10（`master-reference-derivative-prompt-examples.md`），但当前资源注册表只有P10-M01—M09，任务定义也未装配M10 | resolved | S1 |
 | AUD-D7-001 | D7 | 当前跨阶段路由fixture覆盖P10—P14常见请求，但未覆盖P7—P9同等粒度的任务对象路由 | resolved | S2 |
 | AUD-D6-001 | D6 | 总控SKILL、workflow-anchors和phase-validation-spec的职责边界未完整写清：总控维护阶段调用路由及摘要表，workflow-anchors维护阶段/技能/入口/任务范围映射、生命周期与阶段输入输出/退出条件，phase-validation-spec只维护状态/验收纪律及内容审查清单；三处重复阶段映射和摘要尚未声明唯一事实源，且总控与workflow-anchors均把详细阶段契约指向phase-validation-spec，而phase-validation-spec又明确把具体工作内容指回workflow-anchors，形成职责指引循环和错误定位 | resolved | S2 |
-| AUD-D6-002 | D6 | P9 screenplay-writing与p9-editorial-pipeline同时描述编辑、连续性和验收内容；目前确认存在内容交叉，但是否形成多个权威定义需完成逐段事实源归属核对 | probable | S2 |
+| AUD-D6-002 | D4/D5/D6/D7 | P9 screenplay-writing.md与p9-editorial-pipeline.md对改编授权原则、编辑/修订顺序、连续性审读清单及剧本验收存在重复规范性定义；主技能亦重复部分原则与验收摘要。当前未发现明确相反结论，但事实源归属不清、测试未检查唯一维护位置，存在后续修改漂移风险 | confirmed | S2 |
 | AUD-D6-003 | D6 | `scripts/validate_witness_fidelity.py` 是未被当前技能、脚本README或项目核验入口引用的WUGUO/40回专用转录一致性工具，默认路径仍使用`digital-witnesses/wuguo`及`authoritative-text/san-sui-ping-yao-40-wuguo-v0.1`；与当前通用P1边界及既有用户决定存在潜在冲突，需确定其归档/删除/隔离策略 | resolved | S2 |
 | AUD-D6-004 | D6 | `docs/audits/skill-system/README.md`的批次报告索引只列到第九批，但仓库已存在第十至第十四批专项审查报告；审查成果已落盘却未进入目录索引，容易导致续接会话误判审查进度。需补齐第十至第十五批报告索引并建立后续批次同步规则 | resolved | S2 |
 | AUD-D4-002 | D4 | P9-T01—T08详细锚点存在，但主技能任务链到详细执行章节的定位闭环仍需逐项核验；不能把已有锚点误报为不存在 | resolved | S2 |
@@ -417,3 +417,12 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - PR #188 CI run `48216437921` success：开发工具与技能契约测试、技能结构、风格索引检查全部通过。
 - 旧参数残留扫描：活动CLI源码、根README、scripts/README、phase-validation-spec均无`--project`、`validate_project.py`、`validate_artifacts.py`残留；测试中保留旧参数字符串仅用于拒绝负例。
 - 本批不删除仍在使用的新版 `validate_configured`、`check_prompt_references`、项目索引与编译逻辑；不建立兼容层；未修改真实项目作品。
+
+
+### AUD-D6-002 证据更新（G01第三批）
+
+- 证据报告：[`G01-P9-editorial-fact-source-review.md`](G01-P9-editorial-fact-source-review.md)。
+- 逐段核实：`screenplay-writing.md` 的“文风与改编原则”“编辑与修订顺序”“连续性与影视可执行性”“验收”，分别与 `p9-editorial-pipeline.md` 第1、4、6、9—10节存在重复规范性内容；主技能亦有部分重复摘要。
+- 区分：T04的M01—M03专业写作方法归 `screenplay-writing.md`；T02诊断、T03编辑流程、T05连续性审读、T06独立审稿、T07复审、T08定稿交付归 `p9-editorial-pipeline.md`。摘要/引用不等于重复事实源。
+- 测试现状：已有测试检查T01—T08锚点和T04资源引用，但未检查同一专业规则是否在多个文件重复定义。
+- 状态从 `probable` 更新为 `confirmed`；严重度维持S2。只更新审查记录，尚未授权修改P9执行文件。
