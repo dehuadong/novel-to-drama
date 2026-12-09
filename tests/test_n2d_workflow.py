@@ -29,7 +29,8 @@ class WorkflowStateTests(unittest.TestCase):
                 "state_path": "control/production-state.json",
                 "output_paths": {"assets": "../must-not-be-used"}
             }},
-            "inputs": {"script_ref": {"path": "script.md", "revision": "r1"}}
+            "inputs": {"script_ref": {"path": "script.md", "revision": "r1"},
+                       "workline": "line-a", "scope": "range-01"}
         }
         initialize(self.config, self.data, apply=True)
 
@@ -56,7 +57,10 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(resumed["result"]["resume_locator"], "P12生成段03/镜头C03的提示词段落")
         status = workflow_status(self.config)
         self.assertEqual(status["tasks"]["N2D-P12-T03"]["status"], "in_progress")
+        self.assertEqual(status["tasks"]["N2D-P12-T03"]["workline"], "line-a")
         self.assertEqual(status["suspensions"][0]["status"], "resumed")
+        self.assertEqual(status["suspensions"][0]["range"], "range-01")
+        self.assertEqual(status["scope"], {"workline": "line-a", "range": "range-01"})
 
     def test_task_state_rejects_non_production_tasks(self):
         with self.assertRaises(Exception):
@@ -103,6 +107,16 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(found["records"][0]["source_locator"]["path"],
                          "custom-assets/人物/角色母版.md")
         self.assertEqual(found["records"][0]["source_locator"]["owner_phase"], "P10")
+
+
+    def test_artifact_registration_rejects_wrong_workline(self):
+        artifact = self.root / "custom-assets" / "character.md"
+        artifact.parent.mkdir(parents=True)
+        artifact.write_text("asset", encoding="utf-8")
+        with self.assertRaises(Exception):
+            register_artifact(self.config, "A-P10-CHAR-002", "P10",
+                              "custom-assets/character.md", "r1",
+                              "asset_supplement", "another-line")
 
     def test_missing_registered_source_is_not_reported_as_no_match(self):
         state_path = self.root / "control" / "production-state.json"
