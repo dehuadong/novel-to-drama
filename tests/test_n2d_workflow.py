@@ -103,6 +103,21 @@ class WorkflowStateTests(unittest.TestCase):
         with self.assertRaises(Exception):
             set_task_status(self.config, "N2D-P09-T03", "in_progress")
 
+    def test_p12_artifact_registration_requires_exact_owner_task_and_range(self):
+        source = self.root / "p12-segments.md"
+        source.write_text('<!-- N2D-RECORD: SEG-001 -->\\n\\n```json\\n'
+                          '{"id":"SEG-001","kind":"generation_segment"}\\n```\\n', encoding="utf-8")
+        with self.assertRaises(Exception) as caught:
+            register_artifact(self.config, "A-P12-SEGMENTS", "P12", "p12-segments.md",
+                              "r1", "generation_segments", "line-a",
+                              owner_task="N2D-P12-T03")
+        self.assertEqual(caught.exception.code, "P12_ARTIFACT_OWNER_AND_RANGE_REQUIRED")
+        with self.assertRaises(Exception) as caught:
+            register_artifact(self.config, "A-P12-SEGMENTS", "P12", "p12-segments.md",
+                              "r1", "generation_segments", "line-a",
+                              owner_task="N2D-P12-T02", range_id="range-01")
+        self.assertEqual(caught.exception.code, "P12_ARTIFACT_OWNER_AND_RANGE_REQUIRED")
+
 
     def test_phase_submit_requires_all_registered_tasks_complete(self):
         report = self.root / "reports" / "P10-review.md"
