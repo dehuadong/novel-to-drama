@@ -171,7 +171,7 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
                and item.get("workline") == scope["workline"] and item.get("range") == scope["range"]
                for item in workflow["suspensions"]):
             raise ConfigError("TASK_ALREADY_SUSPENDED", task_id)
-        # Follow open recovery links within this execution scope only.
+        # Follow open recovery links across actual task scopes.
         links = {_task_key(item["task_id"], item): _task_key(item["by_task"], item.get("recovery_scope", item))
                  for item in workflow["suspensions"] if item.get("status") == "open"}
         cursor, visited = _task_key(by_task, recovery_scope), {key}
@@ -287,7 +287,8 @@ def resume_task(config, task_id, condition_met=False, note=None, workline=None, 
         task = workflow["tasks"].get(key, {})
         if task.get("status") != "suspended" or task.get("suspension_id") != item["suspension_id"]:
             raise ConfigError("TASK_RESUME_STATE_MISMATCH", task_id)
-        recovery_task = workflow["tasks"].get(_task_key(item["by_task"], scope), {})
+        recovery_scope = item.get("recovery_scope", scope)
+        recovery_task = workflow["tasks"].get(_task_key(item["by_task"], recovery_scope), {})
         if recovery_task.get("status") != "completed":
             raise ConfigError("RECOVERY_TASK_NOT_COMPLETED", item["by_task"])
         if recovery_task.get("updated_at", "") < item["created_at"]:
