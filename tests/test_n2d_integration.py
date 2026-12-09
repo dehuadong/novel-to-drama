@@ -97,11 +97,12 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             )
             artifacts = [
                 write_record(root, "assets.md", "p10-assets", "asset_inventory", "r1", [asset, character, space]),
-                write_record(root, "storyboard.md", "p11-board", "storyboard", "r2", [storyboard]),
+                write_record(root, "storyboard.md", "A-P11-BOARD", "storyboard", "r2", [storyboard]),
                 write_record(root, "reference-plan.md", "p12-reference", "reference_plan", "r3", [reference_plan]),
                 write_record(root, "segments.md", "p12-segments", "generation_segments", "r4", [p12_segment]),
                 write_record(root, "audio.md", "p13-audio", "audio_editing_plan", "r5", p13)
             ]
+            artifacts[1].update({"owner_phase": "P11", "owner_task": "N2D-P11-T04", "range": "all"})
             state_path = root / "state.json"
             state = json.loads(state_path.read_text(encoding="utf-8"))
             state.update({"current_phase": "P14", "status": "pending",
@@ -113,8 +114,9 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             def compile_request(kind, data):
                 request = root / (kind + "-request.json")
                 request.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+                extra = ["--range", "all"] if kind == "preview" else []
                 run = self.run_cli("compile", kind, "--input", request,
-                                   "--config", config, "--workline", "line-a")
+                                   "--config", config, "--workline", "line-a", *extra)
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
                 return json.loads(run.stdout)["result"]["prompt"]
 
@@ -128,7 +130,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             preview_prompt = compile_request("preview", {
                 "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
                 "storyboard_ref": {"scope": {"project": "demo", "workline": "line-a"},
-                                   "artifact_id": "p11-board", "revision": "r2", "record_id": "SB1"},
+                                   "artifact_id": "A-P11-BOARD", "revision": "r2", "record_id": "SB1"},
                 "source_versions": {"storyboard": "r2"},
                 "page_header": {"rows": 1, "columns": 2, "reading_order": "从左到右",
                                 "page_aspect": "2:1", "panel_aspect": "1:1"},
@@ -143,9 +145,9 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 "segment": {
                     "id": "SEG1", "planned_generation_duration_ms": 6000,
                     "entry_state_ref": {"scope": {"project": "demo", "workline": "line-a"},
-                                        "artifact_id": "p11-board", "revision": "r2", "record_id": "SB1"},
+                                        "artifact_id": "A-P11-BOARD", "revision": "r2", "record_id": "SB1"},
                     "exit_state_ref": {"scope": {"project": "demo", "workline": "line-a"},
-                                       "artifact_id": "p11-board", "revision": "r2", "record_id": "SB1"},
+                                       "artifact_id": "A-P11-BOARD", "revision": "r2", "record_id": "SB1"},
                     "reference_plan_ref": {"scope": {"project": "demo", "workline": "line-a"},
                                            "artifact_id": "p12-reference", "revision": "r3", "record_id": "RP1"},
                     "ordered_spans": [
@@ -233,7 +235,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                  "artifact_id": "p10-assets", "revision": "r1", "record_id": "A1",
                  "selector": "/id", "sha256": digest(root / "assets.md")}, image_prompt),
                 ("storyboard", "shot-target", {"scope": {"project": "demo", "workline": "line-a"},
-                 "artifact_id": "p11-board", "revision": "r2", "record_id": "SB1",
+                 "artifact_id": "A-P11-BOARD", "revision": "r2", "record_id": "SB1",
                  "selector": "/panels", "sha256": digest(root / "storyboard.md")}, preview_prompt),
                 ("segment", "segment-target", {"scope": {"project": "demo", "workline": "line-a"},
                  "artifact_id": "p12-segments", "revision": "r4", "record_id": "SEG1",
