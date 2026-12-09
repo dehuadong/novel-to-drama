@@ -703,7 +703,7 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
     keys = {(r["scope"]["workline"], r["id"]) for r in changed}
     # Removed records have no graph node; explicit unresolved build refs still
     # identify their consumers without guessing from names or asset categories.
-    if record_id is None:
+    if record_id is None and state_override is not None:
         missing_consumers = {(d.get("workline"), d.get("id")) for d in diagnostics
                              if d.get("code") in ("UNRESOLVED_REFERENCE", "REFERENCE_ARTIFACT_MISMATCH")
                              and isinstance(d.get("ref"), dict)
