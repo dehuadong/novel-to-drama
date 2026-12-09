@@ -263,9 +263,10 @@ def audit_artifacts(config, workline, range_id=None):
     for item in selected:
         if item.get("kind") not in ("generation_segments", "reference_plan", "audio_editing_plan"):
             continue
-        cache_key = (item.get("workline"), item.get("range"))
+        index_range = range_id if range_id is not None else item.get("range")
+        cache_key = (item.get("workline"), index_range)
         if cache_key not in indexed_cache:
-            _, _, rows, row_diagnostics = records(config, workline, range_id)
+            _, _, rows, row_diagnostics = records(config, workline, index_range)
             indexed_cache[cache_key] = (rows, row_diagnostics)
         rows, row_diagnostics = indexed_cache[cache_key]
         artifact_id = item.get("artifact_id")
