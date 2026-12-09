@@ -37,8 +37,11 @@ class P10PromptExamples(unittest.TestCase):
         for phrase in ("单幅静态特效", "淡蓝色半透明球形光团", "亮度", "透明度",
                        "边缘", "空间范围", "木杖", "局部照亮"):
             self.assertIn(phrase, effect)
+        visible, separator, exclusions = effect.partition("；无人物")
+        self.assertTrue(separator, "静态特效必须区分可见事实与禁项")
         for forbidden in ("运动轨迹", "消散过程", "持续时间", "施法动作"):
-            self.assertIn(forbidden, effect)
+            self.assertNotIn(forbidden, visible)
+            self.assertIn(forbidden, exclusions)
         pair = data["character_pair_example"]["characters"]
         self.assertEqual(len(pair), 2)
         self.assertEqual({item["id"] for item in pair}, {"C-A", "C-B"})

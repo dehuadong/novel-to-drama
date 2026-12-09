@@ -235,6 +235,7 @@ def main(argv=None):
                         "revision": script_ref["revision"],
                         "sha256": hashlib.sha256(script_bytes).hexdigest()
                     })
+            resolved_image_records = None
             if args.compile_kind in ("image", "preview"):
                 validation = {"status": "OK", "diagnostics": []}
                 if args.config or args.workline:
@@ -274,6 +275,7 @@ def main(argv=None):
                         data["storyboard"] = row["payload"]
                         resolved.append({"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
                                          "record_id": row["id"], **row["version"]})
+                    resolved_image_records = []
                     references = data.get("references", [])
                     if not isinstance(references, list):
                         raise ConfigError("INVALID_REFERENCE", "references must be a list")
@@ -293,6 +295,7 @@ def main(argv=None):
                             raise ConfigError("STALE_REFERENCE", str(ref))
                         if "selector" in ref:
                             raise ConfigError("UNVERIFIED_SELECTOR", str(ref))
+                        resolved_image_records.append((item, row))
                         resolved.append({"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
                                          "record_id": row["id"], **row["version"]})
                     data["resolved_source_versions"] = resolved
@@ -407,13 +410,36 @@ def main(argv=None):
                                 "sha256": row.get("sha256")
                             })
                 data["resolved_source_versions"] = used_versions
+            style_source = None
+            if args.compile_kind in ("image", "preview", "video") and "style_source_ref" in data:
+                from n2d_project import reference_targets
+                if not args.config or not args.workline:
+                    raise ConfigError("STYLE_SOURCE_UNRESOLVED", "project config and workline required")
+                ref = data["style_source_ref"]
+                if not isinstance(ref, dict) or ref.get("scope") != data.get("scope") or not ref.get("record_id") or "selector" in ref:
+                    raise ConfigError("INVALID_STYLE_SOURCE", "canonical same-workline record required")
+                rows, error = reference_targets(ref, project_data["project_id"], indexed)
+                if error or len(rows) != 1:
+                    raise ConfigError(error or "STYLE_SOURCE_UNRESOLVED", str(ref))
+                row = rows[0]
+                if row["version"]["revision"] != ref.get("revision") or (ref.get("sha256") and ref["sha256"] != row["version"]["sha256"]):
+                    raise ConfigError("STALE_STYLE_SOURCE", str(ref))
+                baseline = row["payload"].get("style_baseline")
+                if not isinstance(baseline, dict) or baseline != data.get("inherited_style"):
+                    raise ConfigError("STYLE_SOURCE_MISMATCH", str(ref))
+                style_source = {"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                                "record_id": row["id"], **row["version"]}
+                data.setdefault("resolved_source_versions", []).append(style_source)
             if args.compile_kind == "package":
                 from n2d_package import compile_package
                 result = compile_package(data)
                 result["diagnostics"] = validation["diagnostics"]
                 result["coverage"] = validation["coverage"]
             else:
-                result = compile_prompt(args.compile_kind, data)
+                result = compile_prompt(args.compile_kind, data, resolved_records=resolved_image_records)
+            if style_source is not None:
+                result["style_inheritance_status"] = "RECORD_MATCHED"
+                result["style_source"] = style_source
             envelope["result"] = result
             envelope["diagnostics"] = validation["diagnostics"]
             for item in result.get("node_diagnostics", []):

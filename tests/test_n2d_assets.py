@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import sys
@@ -44,7 +45,7 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertEqual(before, {p.name: p.read_bytes() for p in root.iterdir()})
             # Explicit downstream dependency on A/P-1; B/P-2 remains isolated.
             payload = {"id": "V-3", "kind": "variant", "asset_ref": "P-3",
-                       "uses": [{"workline": "A", "id": "P-1"}]}
+                       "uses": [{"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "P-1", "revision": "1", "sha256": hashlib.sha256((root / "asset1.md").read_bytes()).hexdigest(), "shared": True}]}
             with (root / "asset3.md").open("a", encoding="utf-8") as stream:
                 stream.write("\n<!-- N2D-RECORD: V-3 -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
             change = root / "change.json"
@@ -61,8 +62,8 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertIn("SELECTOR_SCOPE_DECLARED", [d["code"] for d in result["diagnostics"]])
             with (root / "asset3.md").open("a", encoding="utf-8") as stream:
                 payload = {"id": "V-4", "kind": "variant", "uses": [
-                    {"workline": "A", "id": "P-1", "revision": "0", "sha256": "0" * 64},
-                    {"workline": "B", "id": "P-2"}]}
+                    {"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "P-1", "revision": "0", "sha256": "0" * 64, "shared": True},
+                    {"scope": {"project": "demo", "workline": "B"}, "artifact_id": "A2", "record_id": "P-2", "revision": "1", "sha256": hashlib.sha256((root / "asset2.md").read_bytes()).hexdigest()}]}
                 stream.write("\n<!-- N2D-RECORD: V-4 -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
             code, result = call("query", "--kind", "variant")
             self.assertEqual(code, 2)
@@ -114,7 +115,6 @@ class ProjectAssetTests(unittest.TestCase):
                 {"id": "V-one", "kind": "variant", "uses": [{**ref, "record_id": "P-1", "scope": {"project": "demo", "workline": "A"}}]},
                 {"id": "V-wrong", "kind": "variant", "uses": [{**ref, "artifact_id": "wrong", "record_id": "P-1"}]},
                 {"id": "V-foreign", "kind": "variant", "uses": [{**ref, "scope": {"project": "other"}, "record_id": "P-1"}]},
-                {"id": "V-legacy", "kind": "variant", "uses": [{"workline": "A", "id": "P-1"}]},
                 {"id": "V-selector", "kind": "variant", "uses": [{**ref, "record_id": "P-1", "selector": "material"}]},
                 {"id": "V-other", "kind": "variant", "uses": [{**ref, "record_id": "P-2"}]},
             ]
@@ -136,7 +136,14 @@ class ProjectAssetTests(unittest.TestCase):
                 "record_id": "P-1"}), encoding="utf-8")
             result = call("affected", "--input", str(change))
             self.assertEqual({r["id"] for r in result["records"]},
-                {"P-1", "V-all", "V-one", "V-legacy", "V-selector"})
+                {"P-1", "V-all", "V-one", "V-selector"})
+
+    def test_invalid_reference_without_scope(self):
+        sys.path.insert(0, str(CLI.parent))
+        from n2d_project import reference_targets
+        from n2d_core import ConfigError
+        with self.assertRaisesRegex(ConfigError, "canonical Ref"):
+            reference_targets({"workline": "A", "id": "P-1"}, "demo", [])
 
     def test_integrated_professional_input(self):
         fixture = CLI.parents[1] / "tests/fixtures/p10_t01_execution.md"
@@ -178,6 +185,60 @@ class ProjectAssetTests(unittest.TestCase):
             for alias, key in [("阿青", "C-01"), ("真僧", "C-02"), ("管事", "C-03"), ("东宅", "L-01"),
                                ("玉佩", "P-01"), ("木杖", "P-02"), ("法册", "P-03"), ("经书", "P-03")]:
                 self.assertEqual([r["id"] for r in call("query", "--kind", "alias", "--id", alias)["records"]], [key])
+
+
+            # Persist the reviewed case decisions, then query the actual records.
+            decisions = [
+                {"id": "C-01-DISGUISE", "kind": "variant", "asset_ref": "C-01", "appearance_reference": "C-02"},
+                {"id": "C-04", "kind": "asset", "aliases": ["幼女"], "identity_id": "C-04", "reincarnation_of": "C-01"},
+                {"id": "L-01-YARD", "kind": "asset", "parent_asset": "L-01"},
+                {"id": "L-01-STUDY", "kind": "asset", "parent_asset": "L-01"},
+                {"id": "L-01-FIRE", "kind": "variant", "asset_ref": "L-01"},
+                {"id": "L-02", "kind": "asset", "aliases": ["西宅"]},
+                {"id": "P-05", "kind": "asset", "aliases": ["另一根木杖"]},
+                {"id": "P-04", "kind": "asset", "quantity": 10},
+                {"id": "V-01", "kind": "asset", "effect_target": "P-05"},
+                {"id": "C-04-MASTER", "kind": "image_target", "asset_ref": "C-04",
+                 "identity_id": "C-04", "template_id": "CHAR-4", "status": "planned"},
+            ]
+            with (root / "supplement.md").open("a", encoding="utf-8") as stream:
+                for row in decisions:
+                    stream.write("\n<!-- N2D-RECORD: " + row["id"] + " -->\n\n```json\n" + json.dumps(row) + "\n```\n")
+            for row in decisions:
+                matches = call("query", "--kind", row["kind"], "--id", row["id"])["records"]
+                self.assertEqual([m["payload"] for m in matches], [row])
+            self.assertEqual([r["id"] for r in call("query", "--kind", "variant", "--id", "C-01")["records"]], ["C-01-DISGUISE"])
+            self.assertEqual([r["id"] for r in call("query", "--kind", "alias", "--id", "木杖")["records"]], ["P-02"])
+
+
+            master = call("query", "--kind", "image_target", "--id", "C-04-MASTER")["records"][0]
+            ref = {"scope": master["scope"], "artifact_id": master["source_locator"]["artifact_id"],
+                   "record_id": master["id"], **master["version"]}
+            payload = {"schema_version": 1, "scope": {"project": "demo", "workline": "A"},
+                       "template_id": "CHAR-8", "creation_mode": "derivative", "identity_id": "C-04",
+                       "references": [{"asset": master["id"], "role": "继承幼女身份", "status": "planned",
+                                       "template_id": "CHAR-4", "identity_id": "C-04", "ref": ref}],
+                       "values": {"changes": "补充发丝和衣料细节", "composition": "纯灰背景，均匀中性光",
+                                  "detail_layout": "右侧五格上二中二下一", "detail_targets": "发丝、眉眼、手部、衣领、衣料"}}
+            input_path = root / "image.json"
+            def compile_image():
+                input_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+                proc = subprocess.run([sys.executable, str(CLI), "compile", "image", "--input", str(input_path),
+                                       "--config", str(config), "--workline", "A"], capture_output=True, text=True)
+                return proc.returncode, json.loads(proc.stdout)
+            code, result = compile_image()
+            self.assertEqual(code, 0, result)
+            self.assertEqual(result["result"]["identity_dependency_status"], "RECORD_MATCHED")
+            self.assertEqual(result["result"]["acceptance_status"], "NOT_ACCEPTED")
+            payload["identity_id"] = "C-01"
+            payload["references"][0]["identity_id"] = "C-01"
+            code, result = compile_image()
+            self.assertEqual(code, 1, result)
+            payload["identity_id"] = "C-04"
+            payload["references"][0]["identity_id"] = "C-04"
+            ref["revision"] = "0"
+            code, result = compile_image()
+            self.assertEqual(code, 1, result)
 
 
 if __name__ == "__main__":

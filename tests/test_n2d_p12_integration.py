@@ -41,8 +41,8 @@ def segment_payload():
         "source_versions": {"storyboard": "story-r2"},
         "segment": {
             "id": "SEGMENT-001",
-            "planned_generation_duration_ms": 6000,
             "model_key": "happywan",
+            "planned_generation_duration_ms": 6000,
             "entry_state_ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
             "exit_state_ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
             "reference_plan_ref": ref("p12-reference-plan", "plan-r1", "REFPLAN-001"),
@@ -136,7 +136,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         from n2d_templates import compile_template
         slots = compile_template("CHAR-4")["slots"]
         values = {slot["name"]: "已确认描述" for slot in slots if slot["required"]}
-        values[next(iter(values))] = "参考[REF:CHAR-001]"
+        values[next(iter(values))] = "保持所附人物的身份特征"
         data = {"schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
                 "template_id": "CHAR-4", "values": values,
                 "references": [{"asset": "CHAR-001", "role": "identity", "status": "planned",
@@ -153,10 +153,82 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(result["input_versions"]["resolved"][0]["record_id"], "CHAR-001")
         self.assertNotEqual(invoke("--output", str(self.root / "assets.md")).returncode, 0)
         self.assertEqual((self.root / "assets.md").read_bytes(), original)
+        values[next(iter(values))] = "参考[REF:CHAR-001]"
+        self.assertNotEqual(invoke().returncode, 0)
+        values[next(iter(values))] = "保持所附人物的身份特征"
         data["references"][0]["ref"]["revision"] = "old"
         self.assertNotEqual(invoke().returncode, 0)
         data["references"][0]["ref"] = ref("other-line-assets", "other-r1", "CHAR-001", "line-b")
         self.assertNotEqual(invoke().returncode, 0)
+
+    def test_project_style_source_resolution(self):
+        from n2d_compile import compile_prompt
+        baseline = compile_prompt("image", {"schema_version": 1, "asset_type": "static_vfx",
+            "prompt": "真人写实静态光团。", "style_ref": {"id": "09", "version": "1"}})["style_baseline"]
+        source = self.root / "assets.md"
+        content = source.read_text(encoding="utf-8")
+        source.write_text(content.replace('"aliases": ["甲"]', '"aliases": ["甲"], "style_baseline": ' +
+            json.dumps(baseline, ensure_ascii=False)), encoding="utf-8")
+        data = segment_payload()
+        data["style_ref"] = {"id": "09", "version": "1"}
+        data["inherited_style"] = baseline
+        data["style_source_ref"] = ref("p10-assets", "asset-r1", "CHAR-001")
+        def invoke():
+            return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "video",
+                "--input", "-", "--config", str(self.config), "--workline", "line-a"],
+                input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
+        run = invoke()
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        result = json.loads(run.stdout)["result"]
+        self.assertEqual(result["style_inheritance_status"], "RECORD_MATCHED")
+        self.assertEqual(result["style_source"]["record_id"], "CHAR-001")
+        for bad in (ref("p10-assets", "old", "CHAR-001"),
+                    ref("other-line-assets", "other-r1", "CHAR-001", "line-b"),
+                    ref("p10-assets", "asset-r1", "PROP-001")):
+            data["style_source_ref"] = bad
+            self.assertNotEqual(invoke().returncode, 0)
+
+    def test_compiled_style_baseline_inheritance(self):
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        image = compile_prompt("image", {"schema_version": 1, "asset_type": "static_vfx",
+            "prompt": "真人写实，淡金色半透明球状光团，灰石表面微弱反光。",
+            "style_ref": {"id": "09", "version": "1"}})
+        baseline = image["style_baseline"]
+        board = storyboard_payload()
+        board["panels"] = [{"id": "PANEL-001", "source_refs": [{"kind": "shot", "id": "SHOT-001"}],
+                            "selection_kind": "production"}]
+        preview = {"schema_version": 1, "storyboard": board,
+                   "source_versions": {"storyboard": "story-r2"},
+                   "page_header": {"rows": 1, "columns": 1, "reading_order": "从左至右",
+                                   "page_aspect": "16:9", "panel_aspect": "16:9"},
+                   "ordered_panels": [{"panel_id": "PANEL-001", "cell": 1, "text": "甲坐在桌旁，右手持杯。"}],
+                   "shared_constraints": "真人写实，自然光。",
+                   "continuity_constraints": "保持人物身份及桌椅位置。",
+                   "negative_constraints": "不增加人物。",
+                   "style_ref": {"id": baseline["id"], "version": baseline["version"]},
+                   "inherited_style": baseline}
+        compiled_preview = compile_prompt("preview", preview)
+        self.assertEqual(compiled_preview["style_baseline"], baseline)
+        self.assertEqual(compiled_preview["style_inheritance_status"], "DECLARED_MATCH")
+        self.assertNotIn("球状光团", compiled_preview["prompt"])
+        data = segment_payload()
+        data["style_ref"] = {"id": baseline["id"], "version": baseline["version"]}
+        data["inherited_style"] = dict(compiled_preview["style_baseline"])
+        result = compile_prompt("video", data)
+        self.assertEqual(result["style_baseline"], baseline)
+        self.assertEqual(result["style_inheritance_status"], "DECLARED_MATCH")
+        self.assertIn("甲放下杯", result["prompt"])
+        self.assertNotIn("球状光团", result["prompt"])
+        for field, bad in (("id", "01"), ("version", "invalid"), ("sha256", "invalid"),
+                           ("branch", "animation_2d"), ("hybrid_roles", {"character": "二维", "background": "三维"})):
+            data["inherited_style"] = dict(baseline, **{field: bad})
+            with self.assertRaisesRegex(ConfigError, "confirmed style baseline differs"):
+                compile_prompt("video", data)
+        data["inherited_style"] = baseline
+        del data["style_ref"]
+        with self.assertRaises(ConfigError):
+            compile_prompt("video", data)
 
     def test_p10_p11_p12_records_validate_and_compile_end_to_end(self):
         result = validate_segment(self.segment)

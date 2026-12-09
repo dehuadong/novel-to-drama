@@ -14,6 +14,21 @@ def _diagnostic(code, location, detail="", severity="error"):
     return {"code": code, "location": location, "detail": detail, "severity": severity}
 
 
+def _valid_style_baseline(value):
+    import re
+    if not isinstance(value, dict) or set(value) != {"id", "version", "sha256", "branch", "hybrid_roles"}:
+        return False
+    if not all(isinstance(value[k], str) and value[k].strip() for k in ("id", "version", "sha256")):
+        return False
+    if not re.fullmatch(r"[0-9a-f]{64}", value["sha256"]):
+        return False
+    if value["branch"] is not None and value["branch"] not in ("live_action", "animation_2d", "animation_3d", "hybrid"):
+        return False
+    roles = value["hybrid_roles"]
+    return roles is None or (isinstance(roles, dict) and set(roles) == {"character", "background"}
+                             and all(isinstance(v, str) and v.strip() for v in roles.values()))
+
+
 def _selector_exists(payload, selector):
     """Resolve a conservative JSON-pointer selector within a record payload."""
     if not isinstance(selector, str) or not selector.startswith("/") or selector == "/":
@@ -76,6 +91,7 @@ def validate_package(data):
         batches = []
     batch_ids, seen_targets, refs_seen, mapped_targets = set(), [], set(), set()
     rendered_batches = []
+    style_baselines = {}
     for i, batch in enumerate(batches):
         loc = f"ordered_batches[{i}]"
         if not isinstance(batch, dict) or not isinstance(batch.get("id"), str) or not batch["id"].strip():
@@ -143,6 +159,21 @@ def validate_package(data):
                                                "Specify record_id or a narrower stable selector"))
             else:
                 source = matches[0]
+                payload = source.get("payload")
+                style_group = item.get("style_group", "default")
+                if not isinstance(style_group, str) or not style_group.strip():
+                    diagnostics.append(_diagnostic("INVALID_STYLE_GROUP", rloc))
+                    style_group = "default"
+                if item.get("style_required") is True and (not isinstance(payload, dict) or "style_baseline" not in payload):
+                    diagnostics.append(_diagnostic("MISSING_STYLE_BASELINE", rloc))
+                if style_group != "default" and not (isinstance(item.get("style_group_reason"), str) and item["style_group_reason"].strip()):
+                    diagnostics.append(_diagnostic("MISSING_STYLE_GROUP_REASON", rloc))
+                if isinstance(payload, dict) and "style_baseline" in payload:
+                    baseline = payload["style_baseline"]
+                    if not _valid_style_baseline(baseline):
+                        diagnostics.append(_diagnostic("INVALID_STYLE_BASELINE", rloc))
+                    else:
+                        style_baselines.setdefault(style_group, []).append((rloc, baseline))
                 if ref_workline and ref_workline != scope.get("workline"):
                     if item.get("shared") is not True or source.get("access", {}).get("shared") is not True:
                         diagnostics.append(_diagnostic("CROSS_WORKLINE_REFERENCE", rloc,
@@ -187,6 +218,11 @@ def validate_package(data):
     covered = [key for key in applicable_targets if key in seen_targets and key in mapped_targets]
     not_applicable = [key for key in target_ids if target_status.get(key) == "not_applicable"]
     not_provided = [key for key in target_ids if target_status.get(key) == "not_provided"]
+    for group in style_baselines.values():
+        first = group[0][1]
+        for location, baseline in group[1:]:
+            if baseline != first:
+                diagnostics.append(_diagnostic("STYLE_INHERITANCE_MISMATCH", location, "Referenced visual style baselines differ"))
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
     return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK",

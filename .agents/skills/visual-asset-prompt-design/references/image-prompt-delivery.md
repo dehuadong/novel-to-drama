@@ -35,7 +35,7 @@
 
 ### 1.4 增量记录与版本
 
-仅输出实际新增、变更、引用及必要关系，不重复旧库。实体、变体、图像目标、实际实例和计划参考分别表达；动态实例状态归P11。新可查询记录使用现有资产Markdown内的明确锚点及必要JSON围栏，事实只维护一次。当前查询识别 `<!-- N2D-RECORD: ID -->` 后紧接的json围栏，记录含id、kind（asset/variant/image_target）及必要事实；asset可含aliases、scene_refs，variant可含asset_ref。生产状态现有artifacts登记实际path、artifact_id、revision、kind（asset_inventory/asset_supplement）、workline，明确共享才登记shared_with。不新建平行台账；旧稿只读，未索引时人工核对。剧本版本变化仅复核实际受影响的资产及关系。资产源版本变化可使用 `python scripts/n2d.py project affected --config CONFIG --workline LINE --input CHANGE`，输入包含旧 artifact_id、revision、sha256；记录使用 uses 数组声明实际依赖。新记录采用统一 Ref：scope（project 必填、workline 按实际归属填写）、artifact_id、revision、sha256，以及可选 record_id、selector。revision 与 sha256 对应实际源版本及内容摘要；record_id 缺省表示产物级依赖。selector 仅在有明确稳定定位依据时登记；当前资产查询尚未验证细粒度选择器覆盖，按记录或产物保守处理并报告未验证。旧 workline/id 引用仅作兼容读取。查询诊断过期、不可访问及产物身份不匹配的引用；错误身份不参与依赖传播。CHANGE 可选 record_id 限定明确记录，未选范围的变化仍未验证。查询沿已登记依赖传播，源文件摘要变化时保守返回该文件记录；未登记关系的影响仍需人工核查，不自动撤销历史验收。
+仅输出实际新增、变更、引用及必要关系，不重复旧库。实体、变体、图像目标、实际实例和计划参考分别表达；动态实例状态归P11。新可查询记录使用现有资产Markdown内的明确锚点及必要JSON围栏，事实只维护一次。当前查询识别 `<!-- N2D-RECORD: ID -->` 后紧接的json围栏，记录含id、kind（asset/variant/image_target）及必要事实；asset可含aliases、scene_refs，variant可含asset_ref。生产状态现有artifacts登记实际path、artifact_id、revision、kind（asset_inventory/asset_supplement）、workline，明确共享才登记shared_with。不新建平行台账；旧稿只读，未索引时人工核对。剧本版本变化仅复核实际受影响的资产及关系。资产源版本变化可使用 `python scripts/n2d.py project affected --config CONFIG --workline LINE --input CHANGE`，输入包含旧 artifact_id、revision、sha256；记录使用 uses 数组声明实际依赖。新记录采用统一 Ref：scope（project 必填、workline 按实际归属填写）、artifact_id、revision、sha256，以及可选 record_id、selector。revision 与 sha256 对应实际源版本及内容摘要；record_id 缺省表示产物级依赖。selector 仅在有明确稳定定位依据时登记；当前资产查询尚未验证细粒度选择器覆盖，按记录或产物保守处理并报告未验证。查询诊断过期、不可访问及产物身份不匹配的引用；错误身份不参与依赖传播。CHANGE 可选 record_id 限定明确记录，未选范围的变化仍未验证。查询沿已登记依赖传播，源文件摘要变化时保守返回该文件记录；未登记关系的影响仍需人工核查，不自动撤销历史验收。
 
 <!-- N2D-P10-M07 -->
 
@@ -58,6 +58,36 @@
 ### 文字阶段机械引用契约
 
 按需使用公共入口 `python scripts/n2d.py prompt-check --input <实际记录路径>` 检查独立正文及其引用映射。输入对象包含 prompt（正文字符串）和 references（引用数组）；每条引用包含 asset（稳定资产/变体标识）、role（继承职责）、status（planned、available 或 bound）。planned 不填写实际 file 或 slot；bound 须有实际 file 与 slot。母版引用只登记在 references 数组及图外接线表，不在 prompt 正文插入 `[REF:...]`、模板ID或资产ID。衍生正文直接以自然语言描述对所附参考图的变化要求；参考图尚未生成时，图外标记 planned，正文仍只保留差异描述。实际生成前将对应图像绑定到平台参考输入，再原样投喂差异正文。无需引用时 references 可为空。机械通过只表示已检查的结构条件成立，不证明素材存在、专业质量或自然语言事实正确；文字阶段媒体就绪检查不适用。不要求为每条提示词另建文件，可从现有记录提取检查输入。
+
+### 衍生目标的编译输入与母版依赖
+
+使用公共入口 compile image，creation_mode=derivative。values 中 changes 写实际替换、增加、删除或状态差异，composition 写本次输出构图；按下表补充专业设计结果，所有字段均为可直接进入正文的非空视觉描述，而非内部任务指令。
+
+| 模板 | 额外必要字段 | 适用母版模板 |
+|---|---|---|
+| N2D-P10-TPL-CHAR-4 | 无 | N2D-P10-TPL-CHAR-4 |
+| N2D-P10-TPL-CHAR-8 | detail_layout、detail_targets | N2D-P10-TPL-CHAR-4 |
+| N2D-P10-TPL-SCENE-MASTER | camera_position、view_direction | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5 |
+| N2D-P10-TPL-SCENE-5 | high_view、front_view、rear_view、left_view、right_view、physical_light | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5 |
+| N2D-P10-TPL-PROP-1 | camera_position、marking | N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4 |
+| N2D-P10-TPL-PROP-4 | detail_target、marking | N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4 |
+| N2D-P10-TPL-GROUP-3 | group_size | N2D-P10-TPL-GROUP-3 |
+| N2D-P10-TPL-WHITE-EMPTY | cutaway | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-WHITE-EMPTY |
+| N2D-P10-TPL-WHITE-BLOCK | people_count、blocking、prop_positions、cutaway | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-WHITE-EMPTY、N2D-P10-TPL-WHITE-BLOCK |
+
+编译接口 template_id 使用上表完整标识去掉固定前缀 N2D-P10-TPL- 后的接口枚举值。复杂道具需要背面视图时，在 values 外提供 back_view_slot（右上或左下），由编译器直接替换对应格位。无剖切或无关键道具时填写实际画面要求，例如保留完整边界、无新增道具，不填内部占位语。
+
+人物使用 identity_id 核对可见个体；其他目标使用 asset_id 核对同一实体，白模使用所属空间实体。references 中登记母版图像目标、template_id、对应实体字段及参考职责。项目上下文解析后核对实际 image_target 记录及来源版本，返回 master_dependency_status=RECORD_MATCHED；未解析仅为 DECLARED_ONLY。八格沿用下节独立身份依赖契约。计划参考不要求真实图片。专业判断仍需按 N2D-P10-M10 及各资产设计模块完成，机械通过不等于视觉验收。
+
+### 无固定模板的静态特效
+
+按 N2D-P10-M05、N2D-P10-M06 设计单一可见瞬间，按 N2D-P10-M03 检查纯净纪律。公共 compile image 输入 schema_version=1、asset_type=static_vfx、prompt（完整独立正文）、references（图外引用数组），不填 template_id。采用风格卡时提供 style_ref（id、version、适用 branch 或 hybrid_roles）及 style_translation 数组，每项记录 candidate_slot、candidate（原候选）、translated_text（实际正文片段）、reason（采用理由）。机械证据匹配不代替专业验收。
+
+### 八格细节板的身份依赖
+
+执行 `python scripts/n2d.py compile image --input <实际记录路径>` 时，八格目标使用 template_id=CHAR-8，输入 identity_id 为当前可见个体的稳定身份标识。references 中必须有且仅有一条同 identity_id、template_id=CHAR-4 的身份母版引用；asset 指向该母版的实际或明确规划的图像目标ID，role 写明身份继承及排除职责。planned 允许尚无图像，不允许虚构 file 或 slot。身份标识不得以叙事人物名称替代不同肉身的可见个体标识。
+
+先使用项目实际资产查询或读取源稿核对母版记录的身份、模板和目标ID；计划母版须先登记目标记录。实际项目编译必须使用现有公共入口 `compile image --input ... --config ... --workline ...`，输入 scope 与项目及工作线一致，图外引用使用正式 ref 记录定位及版本字段。编译器复用公共入口已完成授权及版本核验的 image_target 记录的 id、identity_id 和 template_id；返回 RECORD_MATCHED 时记录来源及版本，未传项目上下文时仅返回 DECLARED_ONLY，不得用于实际项目母版依赖验收。记录匹配不证明身份语义或图像质量正确。引用及身份字段留在图外，不进入正文。未完成项目记录核对时不得宣称母版依赖已验收。
 
 ### 参考职责
 

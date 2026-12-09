@@ -32,7 +32,7 @@ def reference_targets(ref, project, rows):
                       ("workline" not in scope or r["scope"]["workline"] == scope["workline"])
                       and ("record_id" not in ref or r["id"] == ref["record_id"])]
     else:
-        candidates = [r for r in rows if r["scope"]["workline"] == ref["workline"] and r["id"] == ref["id"]]
+        raise ConfigError("INVALID_REFERENCE", "canonical Ref scope, artifact_id and revision required")
     targets = [r for r in candidates if
                ref.get("artifact_id", r["source_locator"]["artifact_id"]) == r["source_locator"]["artifact_id"]]
     if not targets:
@@ -193,8 +193,7 @@ def build_graph(rows, project, diagnostics, edge_selectors=None):
             if error:
                 diagnostics.append({"code": error, "id": row["id"], "ref": ref})
             for target in targets:
-                if target["scope"]["workline"] != row["scope"]["workline"] and not (shared or target.get("access", {}).get("shared") is True or
-                        row.get("access", {}).get("shared") is True and "scope" not in ref):
+                if target["scope"]["workline"] != row["scope"]["workline"] and not (shared or target.get("access", {}).get("shared") is True):
                     diagnostics.append({"code": "CROSS_WORKLINE_REFERENCE", "id": row["id"], "ref": ref})
                     continue
                 graph[key(row)].add(key(target))

@@ -16,6 +16,129 @@ class TemplateTests(unittest.TestCase):
                             "template", *args], capture_output=True, text=True, encoding="utf-8")
         return p.returncode, json.loads(p.stdout)
 
+
+    def test_style_translation_evidence_and_media_decisions(self):
+        import importlib.util
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        from n2d_templates import compile_template
+        path = ROOT / ".agents/skills/visual-asset-prompt-design/scripts/style_library.py"
+        spec = importlib.util.spec_from_file_location("style_evidence_test", path)
+        library = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(library)
+        card = library.query(library.LIB, "get", key="09")["card"]
+        examples = [
+            ("CHAR-4", "已选视觉风格", "真人写实，自然骨相，清晰面部轮廓", "form"),
+            ("SCENE-MASTER", "选定视觉风格的完整成像描述", "数字高动态范围观感，木梁高光自然收敛", "imaging"),
+            ("PROP-1", "完整视觉风格", "真人写实，铜扣呈冷硬金属高光", "materials"),
+        ]
+        for template, field, phrase, candidate_slot in examples:
+            with self.subTest(template=template):
+                values = {s["name"]: "测试事实" for s in compile_template(template)["slots"] if s["required"]}
+                values[field] = phrase
+                payload = {"schema_version": 1, "template_id": template, "values": values,
+                           "style_ref": {"id": "09", "version": card["version"]}}
+                self.assertEqual(compile_prompt("image", payload)["style_translation"]["status"], "EVIDENCE_MISSING")
+                item = {"candidate_slot": candidate_slot,
+                        "candidate": card["parameters"][candidate_slot]["baseline_candidate"],
+                        "translated_text": phrase, "reason": "仅采用与当前静态资产相符的可见特征"}
+                payload["style_translation"] = [item]
+                result = compile_prompt("image", payload)
+                self.assertEqual(result["style_translation"]["status"], "EVIDENCE_MATCHED")
+                self.assertIn(phrase, result["prompt"])
+                self.assertNotIn(item["reason"], result["prompt"])
+                for key, bad in (("candidate", "不存在的候选"), ("translated_text", "未进入正文"), ("candidate_slot", "performance")):
+                    original = item[key]
+                    item[key] = bad
+                    with self.assertRaises(ConfigError):
+                        compile_prompt("image", payload)
+                    item[key] = original
+                del payload["style_translation"]
+                for key in ("47", "28", "68"):
+                    selected = library.query(library.LIB, "get", key=key)["card"]
+                    payload["style_ref"] = {"id": key, "version": selected["version"]}
+                    with self.assertRaises(ConfigError):
+                        compile_prompt("image", payload)
+
+    def test_style_reference_roles_and_conditional_exclusions(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        code, extracted = self.style_extract_09()
+        self.assertEqual(code, 0, extracted)
+        params = extracted["result"]["parameters"]
+        role = "保持所附人物的脸型、发型及身份，不继承原图构图"
+        exclusion = "避免塑胶质感与柔光美颜"
+        values = {"changes": "换为深蓝交领棉布衣，保留原有身份。"+role,
+                  "composition": "四格身份板，纯灰背景，均匀中性照明。"+exclusion}
+        references = [{"asset": "CHAR-MASTER", "role": "身份、脸型、发型；不继承服饰或构图",
+                       "status": "planned", "template_id": "CHAR-4", "identity_id": "PERSON-A"}]
+        payload = {"schema_version": 1, "template_id": "CHAR-4", "creation_mode": "derivative",
+                   "identity_id": "PERSON-A", "values": values, "references": references,
+                   "style_ref": {"id": "09", "version": "1"},
+                   "style_translation": [
+                       {"candidate_slot": "reference_roles",
+                        "candidate": params["reference_roles"]["baseline_candidate"],
+                        "translated_text": role, "reason": "换装目标不继承旧服饰"},
+                       {"candidate_slot": "negative_constraints",
+                        "candidate": params["negative_constraints"]["optional_techniques"][0],
+                        "translated_text": exclusion, "reason": "仅排除真人身份表现风险"}]}
+        result = compile_prompt("image", payload)
+        self.assertEqual(result["style_translation"]["status"], "EVIDENCE_MATCHED")
+        self.assertEqual(result["references"], references)
+        self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
+        self.assertIn("深蓝交领棉布衣", result["prompt"])
+        self.assertNotRegex(result["prompt"], r"CHAR-MASTER|PERSON-A|兵器|体积雾|120fps|西式奇幻铠甲")
+        self.assertTrue(params["vfx"]["conditions"])
+        self.assertTrue(params["tone"]["conditions"])
+        self.assertNotIn(params["tone"]["baseline_candidate"], result["prompt"])
+
+    def test_static_vfx_independent_style_translation(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        code, extracted = self.style_extract_09()
+        self.assertEqual(code, 0, extracted)
+        params = extracted["result"]["parameters"]
+        phrase = "淡金色细密光粒具有清晰层次与实体般的视觉重量"
+        prompt = ("16:9横版单幅真人写实静态特效图，纯深灰背景。"
+                  "一团直径约30厘米的半透明淡金色球状光团，中心较亮，边缘柔和半透明。"
+                  + phrase + "，光团下方一块灰石表面有微弱暖金反光。"
+                  "仅表现当前可见状态，无人物、文字、额外物体或分格。")
+        payload = {"schema_version": 1, "asset_type": "static_vfx", "prompt": prompt,
+                   "references": [], "style_ref": {"id": "09", "version": "1"},
+                   "style_translation": [{"candidate_slot": "vfx",
+                       "candidate": params["vfx"]["baseline_candidate"],
+                       "translated_text": phrase,
+                       "reason": "只采用静态粒子质感，不引入兵器阻挡机制或运动拖尾"}]}
+        result = compile_prompt("image", payload)
+        self.assertEqual(result["prompt"], prompt)
+        self.assertEqual(result["style_translation"]["status"], "EVIDENCE_MATCHED")
+        self.assertNotIn("template_id", result)
+        self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
+        self.assertNotRegex(result["prompt"], r"兵器|拖尾|120fps|N2D-")
+        for bad in ("", "〔未填变量〕", "[REF:V-001]"):
+            payload["prompt"] = bad
+            with self.assertRaises(ConfigError):
+                compile_prompt("image", payload)
+        payload["prompt"] = prompt
+        payload["style_translation"][0]["translated_text"] = "未写入正文的效果"
+        with self.assertRaises(ConfigError):
+            compile_prompt("image", payload)
+
+    def test_reject_orphan_style_evidence_and_conflicting_vfx_modes(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        payload = {"schema_version": 1, "asset_type": "static_vfx",
+                   "prompt": "单幅静态淡金色光团，纯灰背景。", "references": []}
+        self.assertEqual(compile_prompt("image", payload)["prompt"], payload["prompt"])
+        for extra in ({"style_translation": []}, {"template_id": "PROP-1"},
+                      {"creation_mode": "derivative"}):
+            with self.subTest(extra=extra):
+                with self.assertRaises(ConfigError):
+                    compile_prompt("image", dict(payload, **extra))
+
     def test_all_templates(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "values.json"
@@ -78,11 +201,10 @@ class TemplateTests(unittest.TestCase):
             "东侧朝西见木架，东窗在机位后方",
             "西侧朝东见木格窗，木架在机位后方",
             "午后东窗漫射自然光，空气清澈",
-            "有真实参考或明确计划参考时：在图像输入侧引用指定母版，仅写本次机位、光照、天气或状态差异，不重复母版已承载的空间、材质和状态事实；无可引用母版时删除本句，并在正文完整写出首次建立所需的空间事实",
-            "无图面文字，格位图外说明",
+            "无图面文字",
         ]
         self.assertEqual(len(slots), len(facts))
-        values = dict(zip(["完整视觉风格","时代、地域、空间类型、完整空间事实：尺度、固定方向、边界、入口、层级、地标与固定陈设数量位置、材质及当前状态","按空间类型填写真实高角全景的机位、朝向、可见范围与地标关系","正向机位位置、观察方向、前中后景地标及遮挡关系","反向实际机位、回望方向、前中后景地标及遮挡关系","依据固定主轴的左侧观察机位、方向、可见地标及遮挡关系","依据固定主轴的右侧观察机位、方向、可见地标及遮挡关系","时段、世界坐标主光源、色彩、阴影及空气介质","有真实参考或明确计划参考时：在图像输入侧引用指定母版，仅写本次机位、光照、天气或状态差异，不重复母版已承载的空间、材质和状态事实；无可引用母版时删除本句，并在正文完整写出首次建立所需的空间事实","选定图面标注规则"], facts))
+        values = dict(zip(["完整视觉风格","时代、地域、空间类型、完整空间事实：尺度、固定方向、边界、入口、层级、地标与固定陈设数量位置、材质及当前状态","按空间类型填写真实高角全景的机位、朝向、可见范围与地标关系","正向机位位置、观察方向、前中后景地标及遮挡关系","反向实际机位、回望方向、前中后景地标及遮挡关系","依据固定主轴的左侧观察机位、方向、可见地标及遮挡关系","依据固定主轴的右侧观察机位、方向、可见地标及遮挡关系","时段、世界坐标主光源、色彩、阴影及空气介质","选定图面标注规则"], facts))
         self.assertEqual(set(values), {s["name"] for s in slots})
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "values.json"
@@ -93,46 +215,276 @@ class TemplateTests(unittest.TestCase):
             for fact in facts:
                 self.assertIn(fact, prompt)
             self.assertNotRegex(prompt, r"已提供|已上传|N2D-|〔|〕")
-            del values[next(s["name"] for s in slots if not s["required"])]
-            path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
-            code, out = self.call("SCENE-5", "--input", str(path))
-            self.assertEqual(code, 0, out)
-            self.assertNotIn("继承计划母版", out["result"]["prompt"])
-            self.assertIn(facts[1], out["result"]["prompt"])
+            self.assertNotRegex(prompt, r"计划参考|图像输入侧|无可引用母版")
 
-    def test_white_model_planned_reference(self):
-        _, data = self.call("WHITE-EMPTY")
-        slots = data["result"]["slots"]
-        facts = [
-            "有实际或明确计划场景母版/几何参考时：在图像输入侧引用该参考，只写本次白模所需的几何表达、剖切范围或新增/变化的道具落点，不重复参考已承载的空间布局、固定陈设与比例；不继承摄影机透视和真实材质。无可引用母版/参考时，才完整写出首次建立所需的空间事实",
-            "东西宽6米、南北深8米、净高3.6米，南门、北侧一张桌案、东墙一扇窗、西墙一座木架，中央通道畅通",
-            "从东南方向观察，移除屋顶及南侧近墙上部，保留门洞及其余墙体",
+    def test_white_model_rejects_final_style_candidates(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_templates import compile_template
+        from n2d_core import ConfigError
+        code, extracted = self.style_extract_09()
+        self.assertEqual(code, 0, extracted)
+        for template in ("WHITE-EMPTY", "WHITE-BLOCK"):
+            values = {s["name"]: "保留实际空间几何" for s in compile_template(template)["slots"] if s["required"]}
+            payload = {"schema_version": 1, "template_id": template, "values": values,
+                       "style_ref": {"id": "09", "version": "1"}}
+            self.assertIn("正交轴测", compile_prompt("image", payload)["prompt"])
+            for slot in ("imaging", "materials", "tone", "color", "vfx"):
+                payload["style_translation"] = [{"candidate_slot": slot,
+                    "candidate": extracted["result"]["parameters"][slot]["baseline_candidate"],
+                    "translated_text": "保留实际空间几何", "reason": "测试隔离"}]
+                with self.assertRaisesRegex(ConfigError, "white model"):
+                    compile_prompt("image", payload)
+            payload["style_translation"] = [{"candidate_slot": "negative_constraints",
+                "candidate": extracted["result"]["parameters"]["negative_constraints"]["baseline_candidate"],
+                "translated_text": "保留实际空间几何", "reason": "仅验证允许的证据类型，语义另审"}]
+            self.assertEqual(compile_prompt("image", payload)["style_translation"]["status"], "EVIDENCE_MATCHED")
+
+    def test_white_model_base_geometry(self):
+        for template in ("WHITE-EMPTY", "WHITE-BLOCK"):
+            with self.subTest(template=template):
+                _, data = self.call(template)
+                slots = data["result"]["slots"]
+                geometry = "东西宽6米、南北深8米，南门、北侧桌案，中央通道畅通"
+                values = {s["name"]: "移除屋顶，保留门洞" for s in slots if s["required"]}
+                key = next(s["name"] for s in slots if s["name"].startswith("空间边界"))
+                values[key] = geometry
+                with tempfile.TemporaryDirectory() as tmp:
+                    path = Path(tmp) / "values.json"
+                    path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
+                    code, out = self.call(template, "--input", str(path))
+                    self.assertEqual(code, 0, out)
+                    prompt = out["result"]["prompt"]
+                    self.assertIn(geometry, prompt)
+                    self.assertIn("正交轴测", prompt)
+                    self.assertNotRegex(prompt, r"计划参考|图像输入侧|无可引用母版|N2D-|〔|〕")
+                    del values[key]
+                    path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
+                    self.assertEqual(self.call(template, "--input", str(path))[0], 1)
+
+    def test_white_derivative_professional_fields(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        cases = {
+            "WHITE-EMPTY": {
+                "changes": "将东西宽6米、南北深8米的值房转换为无纹理浅灰白几何模型，保留北桌、东窗、西架和南门。",
+                "composition": "从东南上方约45度斜俯视，正交平行投影，中央通道完整可见。",
+                "cutaway": "移除屋顶及遮挡观察的南墙上部，保留南门洞和墙体基线。"},
+            "WHITE-BLOCK": {
+                "changes": "在同一值房加入两名简化无五官人偶，保持北桌、东窗、西架和南门位置。",
+                "composition": "东南上方约45度正交轴测，浅灰白空间，均匀照明。",
+                "people_count": "恰好两名人偶",
+                "blocking": "蓝色甲位于北桌南侧坐姿，身体朝北，头朝东；橙色乙位于南门内站立，身体朝北，头朝甲。",
+                "prop_positions": "一只杯位于北桌东缘，木匣位于桌面西缘，不遮挡通道。",
+                "cutaway": "移除屋顶和南墙上部，保留南门洞及墙体基线。"},
+        }
+        for template, values in cases.items():
+            with self.subTest(template=template):
+                ref = {"asset": "ROOM-MASTER", "role": "继承空间几何，不继承材质或摄影光照",
+                       "status": "planned", "template_id": "SCENE-MASTER", "asset_id": "ROOM-A"}
+                payload = {"schema_version": 1, "template_id": template, "creation_mode": "derivative",
+                           "asset_id": "ROOM-A", "references": [ref], "values": values}
+                result = compile_prompt("image", payload)
+                for value in values.values():
+                    self.assertIn(value, result["prompt"])
+                self.assertIn("平行投影", result["prompt"])
+                self.assertIn("不继承真实材质及摄影透视", result["prompt"])
+                self.assertNotRegex(result["prompt"], r"N2D-|ROOM-MASTER|\[REF:|〔|〕")
+                self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
+                self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+                for key in values:
+                    incomplete = dict(values)
+                    del incomplete[key]
+                    with self.assertRaises(ConfigError):
+                        compile_prompt("image", dict(payload, values=incomplete))
+                ref["template_id"] = "PROP-1"
+                with self.assertRaises(ConfigError):
+                    compile_prompt("image", payload)
+
+    def test_prop_derivative_professional_fields(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        cases = {
+            "PROP-1": {"changes": "木匣闭合，右前角铜扣弯曲，露出浅色磨痕，其他部件完好。",
+                       "composition": "单件完整居中，纯灰中性背景，均匀照明。",
+                       "camera_position": "略高于匣体的正面三分之二观察角度",
+                       "marking": "保留原有刻字，不新增管理文字"},
+            "PROP-4": {"changes": "同一木匣闭合，后侧双铜铰链完整，前扣弯曲。",
+                       "composition": "四格等大，统一纯灰背景及均匀照明。",
+                       "detail_target": "右下特写前侧弯曲铜扣与木匣连接处",
+                       "marking": "保留原有刻字，不新增管理文字"},
+        }
+        for template, values in cases.items():
+            with self.subTest(template=template):
+                ref = {"asset": "BOX-MASTER", "role": "保持实体结构、比例、材质及原有刻字",
+                       "status": "planned", "template_id": "PROP-1", "asset_id": "BOX-A"}
+                payload = {"schema_version": 1, "template_id": template, "creation_mode": "derivative",
+                           "asset_id": "BOX-A", "references": [ref], "values": values}
+                result = compile_prompt("image", payload)
+                for value in values.values():
+                    self.assertIn(value, result["prompt"])
+                self.assertNotRegex(result["prompt"], r"N2D-|BOX-MASTER|\[REF:|〔|〕")
+                self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
+                for key in values:
+                    incomplete = dict(values)
+                    del incomplete[key]
+                    with self.assertRaises(ConfigError):
+                        compile_prompt("image", dict(payload, values=incomplete))
+                if template == "PROP-4":
+                    for slot, removed in (("右上", "右上45度侧向完整视图"), ("左下", "左下顶部俯视")):
+                        prompt = compile_prompt("image", dict(payload, back_view_slot=slot))["prompt"]
+                        self.assertIn(slot + "背面完整视图", prompt)
+                        self.assertNotIn(removed, prompt)
+                        self.assertIn("左上正面完整视图", prompt)
+                        self.assertIn("右下指定关键结构特写", prompt)
+                    with self.assertRaises(ConfigError):
+                        compile_prompt("image", dict(payload, back_view_slot="右下"))
+                ref["asset_id"] = "OTHER-BOX"
+                with self.assertRaises(ConfigError):
+                    compile_prompt("image", payload)
+
+    def test_scene_derivative_professional_fields(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        examples = {
+            "SCENE-MASTER": {
+                "changes": "仅将午后改为夜间，东窗不再提供日光，北侧桌案油灯照亮桌面，阴影远离灯芯。",
+                "composition": "保持原空间拓扑与固定陈设，不新增人物或无来源补光。",
+                "camera_position": "南门内侧，离地1.5米",
+                "view_direction": "朝北侧桌案观察，保留中央通道纵深"},
+            "SCENE-5": {
+                "changes": "同一院落，北门、南屋、东西廊与中央石井位置不变。",
+                "composition": "左侧大格与右侧四格，画面填满，无管理文字。",
+                "high_view": "北门上方斜俯视石井与两廊",
+                "front_view": "北门朝南，石井中景，南屋远景",
+                "rear_view": "南屋前朝北，石井中景，北门远景",
+                "left_view": "西廊朝东，近处廊柱遮挡部分石井",
+                "right_view": "东廊朝西，保留近处廊柱遮挡",
+                "physical_light": "阴天漫射自然光，五格照度与湿润石材反射一致"},
+        }
+        for template, values in examples.items():
+            with self.subTest(template=template):
+                ref = {"asset": "SCENE-A-MASTER", "role": "固定空间与材质，不继承原机位或原光照",
+                       "status": "planned", "template_id": "SCENE-MASTER", "asset_id": "SCENE-A"}
+                payload = {"schema_version": 1, "template_id": template, "creation_mode": "derivative",
+                           "asset_id": "SCENE-A", "references": [ref], "values": values}
+                result = compile_prompt("image", payload)
+                for value in values.values():
+                    self.assertIn(value, result["prompt"])
+                self.assertNotRegex(result["prompt"], r"N2D-|SCENE-A-MASTER|\[REF:|〔|〕")
+                self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
+                for key in values:
+                    incomplete = dict(values)
+                    del incomplete[key]
+                    with self.assertRaises(ConfigError):
+                        compile_prompt("image", dict(payload, values=incomplete))
+                ref["template_id"] = "PROP-1"
+                with self.assertRaises(ConfigError):
+                    compile_prompt("image", payload)
+
+    def test_independent_professional_style_execution(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        fixture = json.loads((ROOT / "tests/fixtures/p10_style_translation_execution.json").read_text(encoding="utf-8"))
+        self.assertEqual({c["id"] for c in fixture["cases"]}, {"C-01", "L-01-STUDY", "P-05", "V-01"})
+        for case in fixture["cases"]:
+            with self.subTest(asset=case["id"]):
+                payload = case["payload"]
+                result = compile_prompt("image", payload)
+                self.assertEqual(result["style_translation"]["status"], "EVIDENCE_MATCHED")
+                self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+                for item in payload["style_translation"]:
+                    self.assertIn(item["translated_text"], result["prompt"])
+                    self.assertNotIn(item["reason"], result["prompt"])
+                self.assertNotRegex(result["prompt"], r"120fps|体积雾|兵器阻挡|N2D-|〔|〕")
+                invalid = json.loads(json.dumps(payload))
+                invalid["style_translation"][0]["translated_text"] = "未进入正文的转译"
+                with self.assertRaises(ConfigError):
+                    compile_prompt("image", invalid)
+
+    def test_continuous_scene_asset_identity_boundaries(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        # Decisions from p10_t01_execution.md; not automated narrative inference.
+        cases = [
+            ("CHAR-4", "identity_id", "C-01", "C-02",
+             {"changes": "改为僧人造型，保留所附人物面部身份。",
+              "composition": "纯灰背景，均匀中性光。"}),
+            ("CHAR-4", "identity_id", "C-04", "C-01",
+             {"changes": "幼女独立肉身，不继承成年面貌。",
+              "composition": "纯灰背景，均匀中性光。"}),
+            ("SCENE-MASTER", "asset_id", "L-01-STUDY", "L-01-YARD",
+             {"changes": "窗纸烧损，保留未受损空间。",
+              "composition": "无人室内。", "camera_position": "门内",
+              "view_direction": "朝向窗户"}),
+            ("SCENE-MASTER", "asset_id", "L-02", "L-01",
+             {"changes": "新址独立空间。", "composition": "无人室内。",
+              "camera_position": "门内", "view_direction": "朝向内室"}),
+            ("PROP-1", "asset_id", "P-05", "P-02",
+             {"changes": "杖端保留当前状态。", "composition": "单件木杖。",
+              "camera_position": "正面平视", "marking": "无文字标注"}),
         ]
-        self.assertEqual(len(slots), len(facts))
-        values = dict(zip(["有实际或明确计划场景母版/几何参考时：在图像输入侧引用该参考，只写本次白模所需的几何表达、剖切范围或新增/变化的道具落点，不重复参考已承载的空间布局、固定陈设与比例；不继承摄影机透视和真实材质。无可引用母版/参考时，才完整写出首次建立所需的空间事实","无可引用母版时填写完整空间事实：边界形状、层级、入口、门窗、柱梁、家具数量与方位、通道及关键尺度；有参考时仅填写本次差异","室内按实际需要确定移除屋顶及哪一侧近端墙局部剖切，保留门洞和其余高墙；室外按地形确定观察方向"], facts))
-        self.assertEqual(set(values), {s["name"] for s in slots})
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "values.json"
-            for planned in (True, False):
-                if not planned:
-                    del values[slots[0]["name"]]
-                path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
-                code, out = self.call("WHITE-EMPTY", "--input", str(path))
-                self.assertEqual(code, 0, out)
-                prompt = out["result"]["prompt"]
-                for fact in facts[1:]:
-                    self.assertIn(fact, prompt)
-                self.assertEqual(facts[0] in prompt, planned)
-                for fixed in ("正交轴测", "平行投影", "无纹理哑光浅灰白", "无人偶"):
-                    self.assertIn(fixed, prompt)
-                self.assertNotRegex(prompt, r"已提供|已上传|N2D-|〔|〕")
+        for template, field, entity, wrong, values in cases:
+            with self.subTest(entity=entity):
+                ref = {"asset": wrong + "-MASTER", "role": "继承稳定视觉事实",
+                       "status": "planned", "template_id": template, field: wrong}
+                payload = {"schema_version": 1, "template_id": template,
+                           "creation_mode": "derivative", field: entity,
+                           "references": [ref], "values": values}
+                with self.assertRaises(ConfigError):
+                    compile_prompt("image", payload)
+                ref.update({"asset": entity + "-MASTER", field: entity})
+                result = compile_prompt("image", payload)
+                self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
+                self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+
+    def test_character_derivative_professional_fields(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        examples = [
+            ("CHAR-4", "identity_id", "PERSON-A", "CHAR-4",
+             {"changes": "换为深靛蓝交领长衣，浅灰内领，哑光棉布，布带束腰，素木簪。",
+              "composition": "纯灰无接缝背景，均匀中性光，保留原人物身份。"}),
+            ("CHAR-8", "identity_id", "PERSON-A", "CHAR-4",
+             {"changes": "仅补充深靛蓝棉布及木簪的细节。",
+              "composition": "纯灰无接缝背景，均匀中性光。",
+              "detail_layout": "右侧五格上二中二下一",
+              "detail_targets": "发丝、眉眼、手部、交领织纹、木簪连接细节"}),
+            ("GROUP-3", "asset_id", "GROUP-A", "GROUP-3",
+             {"changes": "同一群驿卒换为灰蓝交领棉衣，保留自然高矮胖瘦及不同面孔。",
+              "composition": "纯灰背景，均匀柔和明暗，整装待值。",
+              "group_size": "十二名成年驿卒"}),
+        ]
+        for template, field, entity, master, values in examples:
+            with self.subTest(template=template):
+                ref = {"asset": "MASTER-A", "role": "继承身份与稳定特征，不继承旧服装",
+                       "status": "planned", "template_id": master, field: entity}
+                payload = {"schema_version": 1, "template_id": template,
+                           "creation_mode": "derivative", field: entity,
+                           "references": [ref], "values": values}
+                result = compile_prompt("image", payload)
+                for value in values.values():
+                    self.assertIn(value, result["prompt"])
+                self.assertNotRegex(result["prompt"], r"N2D-|MASTER-A|\[REF:|〔|〕")
+                self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+                status = "identity_dependency_status" if template == "CHAR-8" else "master_dependency_status"
+                self.assertEqual(result[status], "DECLARED_ONLY")
+                ref[field] = "WRONG-ENTITY"
+                with self.assertRaises(ConfigError):
+                    compile_prompt("image", payload)
 
     def test_character_medium_and_identity(self):
         examples = {
             "CHAR-4": ["二维水墨动画，细线勾勒与平涂", "纯灰无接缝背景",
                        "均匀墨色层次与布料线条", "成年男性驿卒，瘦长体态，七头身",
                        "长方脸、细眉、左眉尾小痣", "黑发束髻", "灰蓝交领布衣、布鞋"],
-            "CHAR-8": ["仅补充发丝、衣料与配饰细节，不重复四格身份母版已承载的稳定事实",
+            "CHAR-8": ["发丝细节、衣料织纹与银质发簪特写",
                        "右侧五格上二中二下一"],
             "GROUP-3": ["二维水墨动画，细线勾勒与平涂", "纯灰背景、均匀柔和明暗",
                         "古代驿卒，灰蓝交领布衣、束髻、布鞋",
@@ -146,7 +498,7 @@ class TemplateTests(unittest.TestCase):
                     self.assertEqual(code, 0, data)
                     slots = data["result"]["slots"]
                     self.assertEqual(len(slots), len(facts))
-                    values = dict(zip({"CHAR-4":["已选视觉风格","项目选定的固定纯净无接缝背景","适用媒介的静态材质表现","年龄、性别、身份可见特征、体态及头身比例","完整面部结构及识别点","发型发质","服装层次、材质、颜色、鞋袜及穿戴配饰"],"CHAR-8":["只写本次新增或变化的造型/细节目标及已选视觉风格中未被母版承载的部分","已确认的右侧五格内部布局，如尚未确认则采用明确临时布局并在图外标记"],"GROUP-3":["完整视觉风格","选定纯净背景及光影","群体身份、时代地域、统一服装制式、材质、发式、配饰","年龄性别构成、体态范围及自然个体差异","群体状态","实际需要的群体规模"]}[key], facts))
+                    values = dict(zip({"CHAR-4":["已选视觉风格","项目选定的固定纯净无接缝背景","适用媒介的静态材质表现","年龄、性别、身份可见特征、体态及头身比例","完整面部结构及识别点","发型发质","服装层次、材质、颜色、鞋袜及穿戴配饰"],"CHAR-8":["只写本次新增或变化的造型/细节目标及已选视觉风格中未被母版承载的部分","右侧五格内部布局"],"GROUP-3":["完整视觉风格","选定纯净背景及光影","群体身份、时代地域、统一服装制式、材质、发式、配饰","年龄性别构成、体态范围及自然个体差异","群体状态","实际需要的群体规模"]}[key], facts))
                     self.assertEqual(set(values), {s["name"] for s in slots})
                     path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
                     code, out = self.call(key, "--input", str(path))
@@ -161,11 +513,18 @@ class TemplateTests(unittest.TestCase):
                         self.assertNotIn("八格", prompt)
                     elif key == "CHAR-8":
                         self.assertIn("五个局部特写", prompt)
-                        self.assertIn("四格人物身份母版", prompt)
-                        self.assertIn("不得替代四格母版", prompt)
+                        self.assertIn("保持所附人物的身份特征", prompt)
+                        self.assertNotIn("四格母版", prompt)
+                        self.assertNotIn("四格身份母版", prompt)
                         self.assertNotIn("完整人物身份", prompt)
                     else:
                         self.assertIn("不复制同一张脸", prompt)
+
+    def style_extract_09(self):
+        p = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "style", "extract",
+                            "--id", "09", "--phase", "P10", "--version", "1"],
+                           capture_output=True, text=True, encoding="utf-8")
+        return p.returncode, json.loads(p.stdout)
 
     def test_master_and_prop_professional_examples(self):
         examples = {"SCENE-MASTER":{"选定视觉风格的完整成像描述":"真人写实，木材与灰砖自然质感","时代、地域、空间用途及建筑/自然环境特征":"古代木构驿站值房","空间尺度、固定方向、边界、入口、垂直层级":"东西宽6米、南北深8米、净高3.6米，南门入口","固定陈设或地标的具体数量、方位及相互关系，通行空间":"北侧一张桌案，东墙一扇木格窗，西墙一座木架，中央通道畅通","建筑、地面、墙体、屋顶或自然地貌的材质、色彩、工艺和使用痕迹":"灰砖地、原木梁柱、白灰墙，陈设完好","具体可实现的观察位置":"南门内侧","固定方向或地标":"北侧桌案","主要空间及纵深":"中央通道及室内纵深","按空间类型展开实际可见结构：室内保留完整墙顶，室外保留建筑与地形关系，自然街巷保留道路与地标轴；只保留适用描述":"保留完整墙顶","时段、主光源位置及入射方向、环境反射、阴影、空气介质与当前状态":"午后东窗漫射自然光，空气清澈","项目光影和色彩基调":"低饱和自然木色"},"PROP-1":{"完整视觉风格":"真人写实","道具名、时代地域及用途对应的可见形态":"古代驿站存放文书的长方木匣","尺寸比例":"长30厘米、宽20厘米、高12厘米","轮廓、部件结构及连接":"平盖、后侧双铜铰链、前侧铜扣","材质、工艺、纹样、颜色、使用痕迹":"深褐木材、素面、边角轻微磨损","明确状态及残损范围":"闭合完好","选定固定中性背景":"纯灰背景","水平平拍或轻微俯视的一个确定机位":"轻微俯视","选定标注规则":"无管理文字"},"PROP-4":{"完整视觉风格":"真人写实","选定固定中性背景":"纯灰无接缝背景","道具名、时代用途、尺寸比例、轮廓、结构、材质工艺、色彩纹样、磨损、当前状态":"古代驿站文书木匣，长30厘米、宽20厘米、高12厘米，深褐木材，平盖、后侧双铜铰链、前侧铜扣，边角轻微磨损，闭合完好","关键结构或纹样特写":"前侧铜扣结构特写","若关键叙事信息在背面，将一个非必要格明确替换为背面完整视图；最终只保留确定四格，不增加格数":"左下","选定标注规则":"无管理文字"}}
@@ -181,6 +540,28 @@ class TemplateTests(unittest.TestCase):
                     self.assertEqual(code, 0, out)
                     prompt = out["result"]["prompt"]
                     self.assertNotRegex(prompt, r"N2D-|〔|〕|同上")
+                    if key in ("SCENE-MASTER", "PROP-1"):
+                        sys.path.insert(0, str(ROOT / "scripts"))
+                        from n2d_compile import compile_prompt
+                        code, extracted = self.style_extract_09()
+                        self.assertEqual(code, 0, extracted)
+                        slot = "imaging" if key == "SCENE-MASTER" else "materials"
+                        field = "选定视觉风格的完整成像描述" if key == "SCENE-MASTER" else "完整视觉风格"
+                        phrase = ("真人写实，木梁高光自然收敛，灰砖保持自然质感" if key == "SCENE-MASTER"
+                                  else "真人写实，铜扣呈冷硬金属高光")
+                        values[field] = phrase
+                        payload = {"schema_version": 1, "template_id": key, "values": values,
+                                   "style_ref": {"id": "09", "version": "1"},
+                                   "style_translation": [{"candidate_slot": slot,
+                                       "candidate": extracted["result"]["parameters"][slot]["baseline_candidate"],
+                                       "translated_text": phrase,
+                                       "reason": "保留既定空间或道具结构及实际光源，仅转译成像或材质"}]}
+                        result = compile_prompt("image", payload)
+                        self.assertEqual(result["style_translation"]["status"], "EVIDENCE_MATCHED")
+                        prompt = result["prompt"]
+                        for value in values.values():
+                            self.assertIn(value, prompt)
+                        self.assertNotRegex(prompt, r"120fps|体积雾|N2D-|〔|〕")
                     if key == "SCENE-MASTER":
                         self.assertIn("保留完整墙顶", prompt)
                         self.assertIn("中央通道畅通", prompt)
@@ -243,7 +624,17 @@ class TemplateTests(unittest.TestCase):
             path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
             code, compiled = cli("template", "CHAR-4", "--input", str(path))
             self.assertEqual(code, 0, compiled)
-            prompt = compiled["result"]["prompt"]
+            sys.path.insert(0, str(ROOT / "scripts"))
+            from n2d_compile import compile_prompt
+            result = compile_prompt("image", {"schema_version": 1, "template_id": "CHAR-4",
+                "values": values, "style_ref": {"id": "01", "version": "1"},
+                "style_translation": [{"candidate_slot": "imaging",
+                    "candidate": params["imaging"]["baseline_candidate"],
+                    "translated_text": values["已选视觉风格"],
+                    "reason": "保留中性照明与人物身份，仅采用成像色彩观感"}]})
+            self.assertEqual(result["style_translation"]["status"], "EVIDENCE_MATCHED")
+            prompt = result["prompt"]
+            self.assertEqual(prompt, compiled["result"]["prompt"])
             for fact in values.values():
                 self.assertIn(fact, prompt)
             self.assertIn("柔和均匀中性照明", prompt)
