@@ -131,6 +131,8 @@ def set_task_status(config, task_id, status, note=None, workline=None, range_id=
     task_id = _task_id(task_id)
     if status not in TASK_STATES or status == "suspended":
         raise ConfigError("INVALID_TASK_STATUS", str(status))
+    if status == "cancelled" and (not isinstance(note, str) or not note.strip()):
+        raise ConfigError("CANCELLATION_REASON_REQUIRED", task_id)
     def apply(state, _root):
         workflow = _workflow(state)
         scope = _scope(state, workline, range_id)
