@@ -179,8 +179,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             "A-P12-MIXED", "mixed-r1", "REFPLAN-MIXED")
         source = ""
         for row in (mixed_plan, mixed_segment):
-            source += (f"<!-- N2D-RECORD: {row['id']} -->\\n\\n```json\\n"
-                       + json.dumps(row, ensure_ascii=False) + "\\n```\\n")
+            source += (f"<!-- N2D-RECORD: {row['id']} -->\n\n```json\n"
+                       + json.dumps(row, ensure_ascii=False) + "\n```\n")
         (self.root / "mixed-p12.md").write_text(source, encoding="utf-8")
         register_artifact(self.config, "A-P12-MIXED", "P12", "mixed-p12.md",
                           "mixed-r1", "generation_segments", "line-a",
