@@ -648,10 +648,12 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
             same_content_version = previous.get("revision") == revision and previous_digest == raw_digest
             if same_content_version:
                 entry["status"] = previous.get("status", "draft")
-            elif previous_digest != raw_digest and kind in ("asset_inventory", "asset_supplement", "storyboard",
+            elif kind in ("asset_inventory", "asset_supplement", "storyboard",
                           "generation_segments", "reference_plan", "audio_editing_plan"):
                 from n2d_project import affected_worklines
-                impact = affected_worklines(config, artifact_id, previous["revision"], previous_digest)
+                old_revision = previous["revision"]
+                previous.update(entry)
+                impact = affected_worklines(config, artifact_id, old_revision, previous_digest, state_override=state)
                 impacted = {r["artifact_id"] for r in impact["review_candidates"]}
                 for downstream in artifacts:
                     if downstream.get("artifact_id") in impacted and downstream.get("status") in ("accepted", "ready_for_review"):
