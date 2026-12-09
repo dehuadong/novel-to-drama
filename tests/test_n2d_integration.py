@@ -277,7 +277,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             self.assertEqual(package_envelope["coverage"]["covered"], 8)
             self.assertEqual(package_envelope["coverage"]["missing"], 0)
             self.assertEqual(package_envelope["coverage"]["unmapped"], 0)
-            self.assertEqual(len(package_envelope["input_versions"]["resolved"]), 8)
+            self.assertEqual(len(package_envelope["input_versions"]["resolved"]), 8, package_envelope["input_versions"]["resolved"])
             self.assertNotIn("A-P12-REFERENCE", {
                 row["artifact_id"] for row in package_envelope["input_versions"]["resolved"]
             })
