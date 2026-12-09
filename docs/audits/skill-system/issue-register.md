@@ -349,6 +349,7 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - F-03：删除WUGUO专用校验器及测试、旧布局CLI入口与包装器；不保留兼容层。现行 validate_configured、check_prompt_references、scoped_artifacts、dependency_checks 已恢复并保留。
 - F-04：新增 F04-test-quality-review.md；CLI资源断言检查确切资源ID、依赖ID及顺序；跨阶段路由、模块资源加载、package错误路径及输出保护已复核。
 - CI 48211998003 success：369项测试、53项技能结构检查、0错误，head 54345c9。文档索引/交接更新提交1bf55a3及其后续CI仍需核验。
-- F-05/F-06未完成；PR #186未合并。CI通过只证明机械回归，不代表真实模型创作或媒体效果验收。
+- F-05已完成首轮全局集成回归，见 F05-global-integration-review.md。F-06最终验收见 F06-final-acceptance.md；最终PR head CI 48212723042 success（369测试、53结构检查、0错误）。PR #186尚未合并，等待用户确认。CI通过只证明机械回归，不代表真实模型创作或媒体效果验收。
 
-- F-05：全局旧入口代码搜索、新版开发入口与跨阶段回归核验记录见 `F05-global-integration-review.md`；CI 48212332759 success（369测试、53结构检查、0错误）。F-06最终验收尚未完成。
+- F-05：全局旧入口代码搜索、新版开发入口与跨阶段回归核验记录见 `F05-global-integration-review.md`；CI 48212332759 success（369测试、53结构检查、0错误）。
+- F-06：最终差异、工具退役范围、保留的现行函数、项目资料保护、登记/索引/交接一致性及最终head CI核验见 `F06-final-acceptance.md`。
