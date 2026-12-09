@@ -82,6 +82,34 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(state["workflow"], {"tasks": {}, "suspensions": [], "phase_handoffs": {}})
         self.assertFalse((self.root / "must-not-be-used").exists())
 
+    def test_local_recovery_confirmation_is_version_bound(self):
+        from n2d_workflow import confirm_recovery_artifacts
+        aid = "A-P10-RECOVERY"
+        task = "N2D-P12-T03"
+        owner = "N2D-P10-T03"
+        target = self.root / "recovery.md"
+        set_task_status(self.config, task, "in_progress")
+        suspend_task(self.config, task, owner, "missing asset", "local review", "segment",
+                     recovery_refs=[aid])
+        target.write_text('<!-- N2D-RECORD: CHAR-R -->\n\n```json\n{"id":"CHAR-R","kind":"asset"}\n```\n', encoding="utf-8")
+        register_artifact(self.config, aid, "P10", "recovery.md", "r1", "asset_supplement",
+                          "line-a", owner_task=owner, range_id="range-01")
+        set_task_status(self.config, owner, "completed")
+        with self.assertRaises(Exception) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_ARTIFACT_NOT_ACCEPTED")
+        confirm_recovery_artifacts(self.config, task, "用户确认指定资产r1")
+        target.write_text(target.read_text(encoding="utf-8") + "\nupdated\n", encoding="utf-8")
+        register_artifact(self.config, aid, "P10", "recovery.md", "r2", "asset_supplement",
+                          "line-a", owner_task=owner, range_id="range-01")
+        with self.assertRaises(Exception) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_ARTIFACT_NOT_ACCEPTED")
+        confirm_recovery_artifacts(self.config, task, "用户确认指定资产r2")
+        resume_task(self.config, task, True)
+        self.assertNotIn("P10::line-a::range-01", self.state()["workflow"]["phase_handoffs"])
+        self.assertEqual(self.state()["artifacts"][0]["status"], "draft")
+
     def test_recovery_cycle_and_status_bypass(self):
         set_task_status(self.config, "N2D-P12-T03", "in_progress")
         set_task_status(self.config, "N2D-P11-T03", "in_progress")
