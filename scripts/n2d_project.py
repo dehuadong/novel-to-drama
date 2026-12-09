@@ -155,8 +155,9 @@ def records(config, workline):
     if not state.get("artifacts"):
         diagnostics.append({"code": "NO_REGISTERED_ARTIFACTS",
                             "detail": "No phase artifact locations have been registered"})
-    elif not result and not diagnostics:
-        diagnostics.append({"code": "NO_INDEXED_RECORDS"})
+    elif not result:
+        diagnostics.append({"code": "NO_INDEXED_RECORDS",
+                            "detail": "Zero records were parsed; consult source coverage diagnostics before concluding no match"})
     return data, root, result, diagnostics
 
 
