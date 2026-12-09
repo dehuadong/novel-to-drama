@@ -127,6 +127,10 @@ class WorkflowStateTests(unittest.TestCase):
         set_task_status(self.config, task, "in_progress")
         suspend_task(self.config, task, owner, "asset", "review", "segment", recovery_refs=["A-P10-FOREIGN"])
         with self.assertRaises(ConfigError) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_TASK_COMPLETION_STALE")
+        set_task_status(self.config, owner, "completed")
+        with self.assertRaises(ConfigError) as caught:
             confirm_recovery_artifacts(self.config, task, "wrong scope")
         self.assertEqual(caught.exception.code, "RECOVERY_TARGET_NOT_REGISTERED_IN_SCOPE")
         with self.assertRaises(ConfigError) as caught:
