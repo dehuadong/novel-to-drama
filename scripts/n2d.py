@@ -55,7 +55,7 @@ def main(argv=None):
     project.add_argument("--input")
     workflow = sub.add_parser("workflow")
     workflow.add_argument("action", choices=["status", "task-set", "suspend", "resume",
-                                               "phase-submit", "phase-confirm", "artifact-register"])
+                                               "phase-submit", "phase-confirm", "artifact-register", "recovery-confirm"])
     workflow.add_argument("--config", required=True)
     workflow.add_argument("--task")
     workflow.add_argument("--workline")
@@ -579,7 +579,7 @@ def main(argv=None):
             if result["diagnostics"]:
                 envelope["status"], code = "PARTIAL", 2
         elif args.operation == "workflow":
-            from n2d_workflow import (workflow_status, set_task_status, suspend_task,
+            from n2d_workflow import (workflow_status, set_task_status, suspend_task, confirm_recovery_artifacts,
                                       resume_task, submit_phase, confirm_phase, register_artifact)
             if args.action == "status":
                 result = workflow_status(args.config)
@@ -589,6 +589,8 @@ def main(argv=None):
                 result = suspend_task(args.config, args.task, args.by_task, args.reason,
                                       args.resume_condition, args.resume_locator,
                                       args.workline, args.range, args.recovery_ref)
+            elif args.action == "recovery-confirm":
+                result = confirm_recovery_artifacts(args.config, args.task, args.note, args.workline, args.range)
             elif args.action == "resume":
                 result = resume_task(args.config, args.task, args.condition_met, args.note, args.workline, args.range)
             elif args.action == "phase-submit":
