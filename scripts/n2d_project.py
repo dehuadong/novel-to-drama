@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from pathlib import Path
 from n2d_core import ConfigError, inside, load_config, read_json, script_path, select_part
 
 
@@ -30,6 +31,7 @@ def reference_targets(ref, project, rows):
             return [], "UNRESOLVED_REFERENCE"
         candidates = [r for r in rows if
                       ("workline" not in scope or r["scope"]["workline"] == scope["workline"])
+                      and ("range" not in scope or scope["range"] == "*" or r["scope"].get("range") in (scope["range"], "all"))
                       and ("record_id" not in ref or r["id"] == ref["record_id"])]
     else:
         raise ConfigError("INVALID_REFERENCE", "canonical Ref scope, artifact_id and revision required")
@@ -37,12 +39,63 @@ def reference_targets(ref, project, rows):
                ref.get("artifact_id", r["source_locator"]["artifact_id"]) == r["source_locator"]["artifact_id"]]
     if not targets:
         return [], "REFERENCE_ARTIFACT_MISMATCH" if candidates and "record_id" in ref else "UNRESOLVED_REFERENCE"
-    if len({r["scope"]["workline"] for r in targets}) > 1:
+    if len({(r["scope"]["workline"], r["scope"].get("range")) for r in targets}) > 1:
         return [], "AMBIGUOUS_REFERENCE"
     return targets, None
 
 
-def records(config, workline):
+def visible_record_matches(source):
+    """Return explicit top-level N2D record anchors and their JSON payload text."""
+    pattern = r"(?m)^<!-- N2D-RECORD: ([A-Za-z0-9_.-]+) -->[ \t]*\n[ \t]*\n?\x60\x60\x60json[ \t]*\n([\s\S]*?)^\x60\x60\x60[ \t]*$"
+    matches = list(re.finditer(pattern, source))
+    visible, fence = set(), None
+    for line_number, line in enumerate(source.splitlines(), 1):
+        token = re.match(r"^\s*(\x60{3,}|~{3,})(.*)$", line)
+        if fence is None:
+            visible.add(line_number)
+            if token:
+                fence = token[1]
+        elif token and token[1][0] == fence[0] and len(token[1]) >= len(fence) and not token[2].strip():
+            fence = None
+    matches = [m for m in matches if source.count("\n", 0, m.start()) + 1 in visible]
+    anchors = [i for i, line in enumerate(source.splitlines(), 1)
+               if i in visible and line.startswith("<!-- N2D-RECORD:")]
+    return anchors, matches
+
+
+def validate_p10_asset_source(path):
+    """Validate P10 asset records while leaving optional creative fields open."""
+    try:
+        source = Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise ConfigError("P10_ASSET_SOURCE_UNREADABLE", str(exc)) from exc
+    anchors, matches = visible_record_matches(source)
+    if not matches:
+        raise ConfigError("P10_ASSET_SOURCE_UNINDEXED", str(path))
+    if len(anchors) != len(matches):
+        raise ConfigError("P10_ASSET_SOURCE_MALFORMED", str(path))
+    seen, kinds = set(), set()
+    for match in matches:
+        try:
+            payload = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
+        except (ValueError, ConfigError) as exc:
+            raise ConfigError("P10_ASSET_RECORD_INVALID", f"{match[1]}: {exc}") from exc
+        if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in {"asset", "variant", "image_target"}:
+            raise ConfigError("P10_ASSET_RECORD_INVALID", match[1])
+        if match[1] in seen:
+            raise ConfigError("P10_ASSET_RECORD_DUPLICATE", match[1])
+        seen.add(match[1])
+        kinds.add(payload["kind"])
+        if payload["kind"] == "variant" and not isinstance(payload.get("asset_ref"), str):
+            raise ConfigError("P10_VARIANT_PARENT_REQUIRED", match[1])
+        if payload["kind"] == "image_target" and not any(
+                isinstance(payload.get(field), str) and payload[field].strip()
+                for field in ("asset_ref", "identity_id")):
+            raise ConfigError("P10_IMAGE_TARGET_OWNER_REQUIRED", match[1])
+    return {"record_ids": sorted(seen), "record_count": len(seen), "record_kinds": sorted(kinds)}
+
+
+def records(config, workline, range_id=None):
     data, root = load_config(config)
     part = select_part(data, "production")
     state = read_json(inside(root, part["state_path"]))
@@ -51,12 +104,29 @@ def records(config, workline):
     result, diagnostics, seen = [], [], set()
     if not workline.strip():
         raise ConfigError("MISSING_FIELD", "workline")
+    range_scoped_artifacts = [a for a in state.get("artifacts", [])
+                              if a.get("kind") in ("asset_inventory", "asset_supplement")
+                              and (a.get("workline") == workline or workline in a.get("shared_with", []))
+                              and a.get("range") not in (None, "all")]
+    if range_scoped_artifacts and range_id is None:
+        diagnostics.append({"code": "RANGE_SCOPE_REQUIRED",
+                            "detail": "P10 asset sources exist in batch-specific ranges; query with an explicit --range"})
     for artifact in state.get("artifacts", []):
         shared = artifact.get("shared_with", [])
         if not isinstance(shared, list) or any(not isinstance(v, str) for v in shared):
             raise ConfigError("INVALID_SHARED_SCOPE", str(artifact.get("artifact_id")))
         if artifact.get("workline") != workline and workline not in shared:
             continue
+        shared_ranges = artifact.get("shared_with_ranges", [])
+        if not isinstance(shared_ranges, list) or any(not isinstance(v, str) for v in shared_ranges):
+            raise ConfigError("INVALID_SHARED_RANGE_SCOPE", str(artifact.get("artifact_id")))
+        artifact_range = artifact.get("range")
+        if range_id is not None and range_id != "*":
+            if artifact_range is None:
+                diagnostics.append({"code": "ARTIFACT_RANGE_UNVERIFIED",
+                                    "artifact_id": artifact.get("artifact_id")})
+            elif artifact_range not in (range_id, "all") and range_id not in shared_ranges:
+                continue
         if artifact.get("kind") not in ("asset_inventory", "asset_supplement", "storyboard", "generation_segments", "reference_plan", "audio_editing_plan"):
             continue
         try:
@@ -90,29 +160,27 @@ def records(config, workline):
             diagnostics.append({"code": "ARTIFACT_OWNER_MISMATCH", "artifact_id": artifact.get("artifact_id"),
                                 "owner_phase": owner_phase})
             continue
-        # Only explicit record anchors followed by a JSON fence are indexed.
-        pattern = r"(?m)^<!-- N2D-RECORD: ([A-Za-z0-9_.-]+) -->[ \t]*\n[ \t]*\n?\x60\x60\x60json[ \t]*\n([\s\S]*?)^\x60\x60\x60[ \t]*$"
-        matches = list(re.finditer(pattern, source))
-        # Ignore examples nested inside other fenced blocks.
-        visible, fence = set(), None
-        for i, line in enumerate(source.splitlines(), 1):
-            token = re.match(r"^\s*(`{3,}|~{3,})(.*)$", line)
-            if fence is None:
-                visible.add(i)
-                if token:
-                    fence = token[1]
-            elif token and token[1][0] == fence[0] and len(token[1]) >= len(fence) and not token[2].strip():
-                fence = None
-        matches = [m for m in matches if source.count("\n", 0, m.start()) + 1 in visible]
-        anchors = [i for i, line in enumerate(source.splitlines(), 1) if i in visible and line.startswith("<!-- N2D-RECORD:")]
+        # Only explicit top-level record anchors followed by a JSON fence are indexed.
+        anchors, matches = visible_record_matches(source)
         if len(anchors) != len(matches):
             diagnostics.append({"code": "MALFORMED_RECORD", "path": artifact["path"]})
         if not matches:
             diagnostics.append({"code": "UNINDEXED_SOURCE", "path": artifact["path"]})
+        if artifact.get("kind") in ("asset_inventory", "asset_supplement") and owner_phase not in (None, "P10"):
+            diagnostics.append({"code": "P10_ASSET_OWNER_MISMATCH", "artifact_id": artifact.get("artifact_id"),
+                                "owner_phase": owner_phase})
+            continue
+        if artifact.get("kind") in ("asset_inventory", "asset_supplement") and owner_phase == "P10" and not artifact.get("owner_task"):
+            diagnostics.append({"code": "P10_ASSET_OWNER_TASK_UNVERIFIED",
+                                "artifact_id": artifact.get("artifact_id")})
         for match in matches:
             payload = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
             if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in ("asset", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"):
                 raise ConfigError("INVALID_RECORD", match[1])
+            if artifact.get("kind") in ("asset_inventory", "asset_supplement") and payload.get("kind") not in ("asset", "variant", "image_target"):
+                diagnostics.append({"code": "P10_ASSET_RECORD_KIND_MISMATCH",
+                                    "artifact_id": artifact.get("artifact_id"), "record_id": match[1]})
+                continue
             # Validate only the minimum identity/source fields established by ME05-D1.
             # Optional creative details remain open and are not inferred here.
             required = {
@@ -134,11 +202,17 @@ def records(config, workline):
             if key in seen:
                 raise ConfigError("DUPLICATE_RECORD", str(key))
             seen.add(key)
+            access = {"requested_workline": workline, "shared": artifact["workline"] != workline}
+            if range_id is not None:
+                access["requested_range"] = range_id
+                access["shared_range"] = artifact_range not in (None, range_id)
             result.append({"id": payload["id"], "kind": payload["kind"],
-                "scope": {"project": data["project_id"], "workline": artifact["workline"]},
-                "access": {"requested_workline": workline, "shared": artifact["workline"] != workline},
+                "scope": {"project": data["project_id"], "workline": artifact["workline"],
+                          **({"range": artifact_range} if artifact_range is not None else {})},
+                "access": access,
                 "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
-                                   "owner_phase": owner_phase,
+                                   "owner_phase": owner_phase, "owner_task": artifact.get("owner_task"),
+                                   "range": artifact_range,
                                    "line": source.count("\n", 0, match.start()) + 1},
                 "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
     for row in result:
@@ -161,8 +235,8 @@ def records(config, workline):
     return data, root, result, diagnostics
 
 
-def query(config, workline, kind, key=None, at=None):
-    data, root, rows, diagnostics = records(config, workline)
+def query(config, workline, kind, key=None, at=None, range_id=None):
+    data, root, rows, diagnostics = records(config, workline, range_id)
     if kind not in ("asset", "alias", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue", "required_assets"):
         raise ConfigError("INVALID_QUERY_KIND", kind)
     if kind == "alias":
@@ -182,6 +256,8 @@ def query(config, workline, kind, key=None, at=None):
             "NO_REGISTERED_ARTIFACTS", "ARTIFACT_SOURCE_MISSING", "ARTIFACT_SOURCE_NOT_FILE",
             "ARTIFACT_SOURCE_UNREADABLE", "INVALID_ARTIFACT_LOCATION", "UNINDEXED_SOURCE",
             "MALFORMED_RECORD", "INVALID_ARTIFACT_OWNER", "ARTIFACT_OWNER_MISMATCH",
+            "P10_ASSET_OWNER_MISMATCH", "P10_ASSET_OWNER_TASK_UNVERIFIED",
+            "P10_ASSET_RECORD_KIND_MISMATCH", "ARTIFACT_RANGE_UNVERIFIED", "RANGE_SCOPE_REQUIRED",
         }
         if any(item.get("code") in incomplete_codes for item in diagnostics):
             diagnostics.append({"code": "MATCH_COVERAGE_UNVERIFIED",
@@ -190,15 +266,21 @@ def query(config, workline, kind, key=None, at=None):
             diagnostics.append({"code": "NO_INDEXED_MATCH"})
     if kind in ("asset", "alias") and key and len(selected) > 1:
         diagnostics.append({"code": "AMBIGUOUS_MATCH"})
-    return {"scope": {"project": data["project_id"], "workline": workline},
-            "records": selected, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows), "matched": len(selected)}}
+    scope = {"project": data["project_id"], "workline": workline}
+    if range_id is not None:
+        scope["range"] = range_id
+    return {"scope": scope, "records": selected, "diagnostics": diagnostics,
+            "coverage": {"indexed_records": len(rows), "matched": len(selected)}}
 
 
-def context(config, workline):
-    data, root, rows, diagnostics = records(config, workline)
+def context(config, workline, range_id=None):
+    data, root, rows, diagnostics = records(config, workline, range_id)
     path = script_path(root, data)
     raw = path.read_bytes()
-    return {"scope": {"project": data["project_id"], "workline": workline},
+    scope = {"project": data["project_id"], "workline": workline}
+    if range_id is not None:
+        scope["range"] = range_id
+    return {"scope": scope,
             "script": {"path": str(path), "revision": data["inputs"]["script_ref"]["revision"],
                        "sha256": hashlib.sha256(raw).hexdigest(), "content": raw.decode("utf-8")},
             "records": rows, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows)}}
@@ -281,8 +363,8 @@ def selector_overlap(change, selectors):
 
 
 def affected(config, workline, artifact_id, revision, sha256, record_id=None, source_workline=None,
-             package=None, selector=None):
-    data, root, rows, diagnostics = records(config, workline)
+             package=None, selector=None, range_id=None):
+    data, root, rows, diagnostics = records(config, workline, range_id)
     candidates = [r for r in rows if r["source_locator"]["artifact_id"] == artifact_id
                   and (source_workline is None or r["scope"]["workline"] == source_workline)]
     if record_id is not None:
@@ -311,7 +393,10 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
                 changed.append(row)
                 pending = True
     diagnostics.append({"code": "DEPENDENCY_COVERAGE_UNVERIFIED", "detail": "Explicit dependencies only; no automatic invalidation"})
-    result = {"scope": {"project": data["project_id"], "workline": workline},
+    scope = {"project": data["project_id"], "workline": workline}
+    if range_id is not None:
+        scope["range"] = range_id
+    result = {"scope": scope,
               "records": changed, "diagnostics": diagnostics,
               "coverage": {"indexed_records": len(rows), "matched": len(changed)}}
     if package is not None:

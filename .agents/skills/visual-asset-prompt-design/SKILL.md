@@ -21,7 +21,7 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 读取当前获准剧本、本批范围及已有资产。调用 `references/image-prompt-delivery.md` N2D-P10-M01 完成六类资产提取、匹配及变体判断；按需调用 `references/scene-prop-vfx-assets.md` N2D-P10-M06 核对实体、数量及状态连续性。
 
 输入：P0确认的第二部分配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取未启用第一部分状态。
-执行 N2D-P10-M01 的项目查询与逐场专业判断流程；查询候选不能代替实体判断，未索引源稿须人工读取。输出：本批增量资产清单、匹配及变体记录、必要关系和待核事项，保留实际剧本版本及范围。
+执行 N2D-P10-M01 的项目查询与逐场专业判断流程；查询候选不能代替实体判断，未索引源稿须人工读取。输出：本批增量资产清单、匹配及变体记录、必要关系和待核事项，保留实际剧本版本及范围；同时确认并复用P10资产归档实际路径，登记本批工作线/批次范围。只使用共享登记、既有阶段报告或用户明确给出的路径，不递归扫描目录猜测旧资产库。目录由P10决定，不由P0配置；归档协议见 `references/image-prompt-delivery.md` N2D-P10-M01 §1.5。
 <!-- N2D-P10-T02 -->
 
 ### N2D-P10-T02 风格与模板选型
@@ -40,7 +40,7 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 读取 `references/style-library/translation.md`（N2D-STYLE-TRANSLATE），按人物对象转译。调用 `references/visual-style-and-character-assets.md` N2D-P10-M02、N2D-P10-M09 完成人物分类、辨识、身份母版与造型变体；调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 确定版式。人物换装、年龄/状态变体必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，按对应案例编译成可直接复制投喂的完整差异正文；图像输入侧接线、引用状态及三层交付按 `references/image-prompt-delivery.md` N2D-P10-M07 执行。人物身份母版默认使用 N2D-P10-TPL-CHAR-4 四格；只有需要表现发丝、五官局部、手部、衣料/配饰等细节时，才额外使用 N2D-P10-TPL-CHAR-8 八格细节板。八格不是身份母版的备选方案，也不得因方便而将所有人物默认制作八格。群像按需调用 N2D-P10-TPL-GROUP-3 与 `references/scene-prop-vfx-assets.md` N2D-P10-M06；最后调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付独立完整提示词。
 
 输入：P0确认的第二部分配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取未启用第一部分状态。
-输出：人物及适用群像独立提示词。
+输出：人物及适用群像独立提示词，以及已写入P10资产源的asset/variant/image_target记录。不得只在聊天中交付未落盘资产；补充资产按N2D-P10-M01 §1.5归档并登记实际路径、任务、版本及范围。
 <!-- N2D-P10-T04 -->
 ### N2D-P10-T04 场景道具及静态特效提示词
 
@@ -50,7 +50,7 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 读取 `references/style-library/translation.md`（N2D-STYLE-TRANSLATE），按实际对象转译。按对象调用 `references/scene-prop-vfx-assets.md`：场景调用 N2D-P10-M04，道具或静态特效调用 N2D-P10-M05，普通状态变体、静态特效或连续性复核调用 N2D-P10-M06（独立连续性复核传入 continuity_review=true）；昼夜/光照、天气/损毁、道具状态及多视角等衍生目标必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，按对应案例编译成可直接复制投喂的完整差异正文；图像输入侧接线、引用状态及三层交付按 `references/image-prompt-delivery.md` N2D-P10-M07 执行；复杂空间按需调用 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08。调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及适用 N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4、N2D-P10-TPL-WHITE-EMPTY；静态特效遵守 `references/asset-image-layout-and-purity.md` N2D-P10-M03 中的静态特效纪律。调用 `references/visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，再调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付。
 
 输入：P0确认的第二部分配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取未启用第一部分状态。
-输出：场景、道具及适用静态特效独立提示词。
+输出：场景、道具及适用静态特效独立提示词，以及已写入P10资产源的asset/variant/image_target记录。不得在P11/P12另建这些静态资产事实源；补充资产按N2D-P10-M01 §1.5归档并登记实际路径、任务、版本及范围。
 <!-- N2D-P10-T05 -->
 
 ### N2D-P10-T05 提示词验收
@@ -61,7 +61,13 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 读取 `references/style-library/translation.md`（N2D-STYLE-TRANSLATE），核对实际风格证据。调用 `references/image-prompt-delivery.md` N2D-P10-M07 与 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10 对实际成品逐条复制测试，重点检查图像输入侧与投喂正文分离、计划引用状态、差异正文是否已具体编译为可直接投喂的完整文本、是否遗漏变化细节或重复母版事实；读取 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及本条选定模板，按问题回查 `references/visual-style-and-character-assets.md` N2D-P10-M02、N2D-P10-M09、`references/scene-prop-vfx-assets.md` N2D-P10-M04、N2D-P10-M05、N2D-P10-M06、`references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08 或 `references/image-prompt-delivery.md` N2D-P10-M01。修正实际提示词并复测，用户验收后进入P11。
 
 输入：P0确认的第二部分配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取未启用第一部分状态。
-输出：实际正文复核及用户验收记录。
+输出：实际正文复核、P10资产归档核验、阶段报告及用户验收记录。阶段报告列出实际源路径、artifact_id、记录ID、revision、工作线/批次覆盖、未决事项和下游可消费入口；用户确认绑定本次报告及产物版本。
+
+## P10资产落盘与跨阶段补充
+
+所有P10任务均遵守 `references/image-prompt-delivery.md` N2D-P10-M01 §1.5。P10自行选择或继承资产根路径，P0不提供资产目录配置。T01负责盘点和确认归档位置；T03/T04负责写入对应资产源；T05负责核对实际路径、索引记录、版本、范围及下游发现能力。P11/P12提出的资产补充需求必须回到P10对应任务完成设计和归档，完成后再返回原下游任务；不得在下游提示词文件中建立第二份人物/场景/道具资产库。
+
+P10资产源文件使用共享 workflow 登记作为实际位置入口，专业记录本身仍以资产Markdown中的N2D-RECORD为唯一事实源。P10资产源登记必须提供owner_task及range；主资产源使用range=all，批次补充使用准确范围。跨工作线或跨批次共享必须显式登记，不能默认全局可见。
 
 ## 风格转译调用
 

@@ -12,7 +12,7 @@
       "id": "workflow-anchors",
       "path": ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md",
       "kind": "markdown",
-      "version": "1"
+      "version": "2"
     },
     {
       "id": "phase-validation",
@@ -59,14 +59,14 @@
       "id": "p10-entry",
       "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-ENTRY-P10"
     },
     {
       "id": "n2d-p10-m01",
       "path": ".agents/skills/visual-asset-prompt-design/references/image-prompt-delivery.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P10-M01"
     },
     {
@@ -206,7 +206,7 @@
       "id": "n2d-p10-t01",
       "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P10-T01"
     },
     {
@@ -220,21 +220,21 @@
       "id": "n2d-p10-t03",
       "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P10-T03"
     },
     {
       "id": "n2d-p10-t04",
       "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P10-T04"
     },
     {
       "id": "n2d-p10-t05",
       "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P10-T05"
     },
     {

@@ -15,6 +15,20 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
             self.assertIn(ref, skill)
             self.assertTrue((ROOT / ".agents/skills/visual-asset-prompt-design/references" / ref).is_file())
 
+    def test_p10_archive_contract_is_phase_owned_and_reused(self):
+        skill = self.read(".agents/skills/visual-asset-prompt-design/SKILL.md")
+        delivery = self.read(".agents/skills/visual-asset-prompt-design/references/image-prompt-delivery.md")
+        self.assertIn("N2D-P10-M01 §1.5", skill)
+        for term in ("P10-视觉资产/", "asset_inventory", "asset_supplement",
+                     "owner_task", "shared_with_ranges", "project query", "project affected",
+                     "不得写入P0初始化配置", "不得另建一份可编辑的资产总表"):
+            self.assertIn(term, delivery)
+        for task in ("N2D-P10-T01", "N2D-P10-T03", "N2D-P10-T04", "N2D-P10-T05"):
+            start = skill.index("<!-- " + task + " -->")
+            next_anchor = skill.find("<!-- N2D-P10-T", start + 8)
+            section = skill[start: next_anchor if next_anchor >= 0 else len(skill)]
+            self.assertIn("P10资产", section)
+
     def test_p11_directing_references_are_wired(self):
         skill = self.read(".agents/skills/storyboard-development/SKILL.md")
         for ref in ("blocking-and-spatial-design.md", "acting-and-action-design.md", "cinematic-shot-design.md"):

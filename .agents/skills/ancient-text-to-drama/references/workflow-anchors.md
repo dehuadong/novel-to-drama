@@ -79,7 +79,7 @@ P0确定项目根目录的实际位置，并提供项目配置入口。P0不得�
 - P0只确定项目根目录，不提供P10—P14的output_paths。
 - P10—P14分别负责本阶段实际产物目录、文件组织、命名、专业索引及归档。
 - 共享生产状态中的产物登记记录实际位置，不得将登记位置反过来当作目录规划。
-- 产物登记至少包含稳定artifact_id、owner_phase、实际相对项目根路径、revision、kind、workline及shared_with（如有）。
+- 产物登记至少包含稳定artifact_id、owner_phase、owner_task、实际相对项目根路径、revision、kind、workline、range及明确的共享范围（shared_with/shared_with_ranges，如有）。P10资产源（asset_inventory/asset_supplement）必须登记完整P10任务锚点和range；其他阶段按各自I03—I05实施批次落实，不提前假定其专业索引结构。
 - 登记和查询不得依赖固定阶段目录。文件不存在、未登记、未扫描、索引不可读和无匹配是不同结果。
 
 ### 任务状态与阶段状态分离

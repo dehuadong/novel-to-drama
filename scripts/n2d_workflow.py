@@ -222,6 +222,8 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
     artifact_refs = artifact_refs or []
     if not isinstance(artifact_refs, list) or any(not isinstance(v, str) or not v.strip() for v in artifact_refs):
         raise ConfigError("INVALID_ARTIFACT_REFS", phase)
+    if len(set(artifact_refs)) != len(artifact_refs):
+        raise ConfigError("DUPLICATE_ARTIFACT_REFS", phase)
     if phase != "P13" and not artifact_refs:
         raise ConfigError("PHASE_ARTIFACTS_REQUIRED", phase)
     def apply(state, root):
@@ -250,9 +252,18 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
                 raise ConfigError("PHASE_ARTIFACT_NOT_REGISTERED", artifact_ref)
             if item.get("owner_phase") != phase:
                 raise ConfigError("PHASE_ARTIFACT_OWNER_MISMATCH", artifact_ref)
+            if phase == "P10":
+                if item.get("kind") not in ("asset_inventory", "asset_supplement"):
+                    raise ConfigError("P10_HANDOFF_REQUIRES_ASSET_SOURCES", artifact_ref)
+                if not isinstance(item.get("owner_task"), str) or not item["owner_task"].startswith("N2D-P10-"):
+                    raise ConfigError("P10_ASSET_OWNER_TASK_REQUIRED", artifact_ref)
             active_workline = scope["workline"]
             if item.get("workline") != active_workline and active_workline not in item.get("shared_with", []):
                 raise ConfigError("PHASE_ARTIFACT_SCOPE_MISMATCH", artifact_ref)
+            if phase == "P10":
+                artifact_range = item.get("range")
+                if artifact_range != scope["range"] and artifact_range != "all" and scope["range"] not in item.get("shared_with_ranges", []):
+                    raise ConfigError("P10_ASSET_RANGE_MISMATCH", artifact_ref)
             if not isinstance(item.get("revision"), str) or not item["revision"].strip():
                 raise ConfigError("PHASE_ARTIFACT_REVISION_MISSING", artifact_ref)
             artifact_path = inside(root, item.get("path"))
@@ -324,7 +335,8 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
     return _mutate(config, apply)
 
 
-def register_artifact(config, artifact_id, owner_phase, path, revision, kind, workline, shared_with=None):
+def register_artifact(config, artifact_id, owner_phase, path, revision, kind, workline,
+                     shared_with=None, owner_task=None, range_id=None, shared_with_ranges=None):
     owner_phase = _phase(owner_phase)
     if not isinstance(artifact_id, str) or not re.fullmatch(r"A-" + owner_phase + r"-[A-Za-z0-9_.-]+", artifact_id):
         raise ConfigError("INVALID_ARTIFACT_ID", str(artifact_id))
@@ -335,29 +347,65 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
     shared_with = shared_with or []
     if not isinstance(shared_with, list) or any(not isinstance(v, str) or not v.strip() for v in shared_with):
         raise ConfigError("INVALID_SHARED_SCOPE", artifact_id)
+    shared_with_ranges = shared_with_ranges or []
+    if not isinstance(shared_with_ranges, list) or any(not isinstance(v, str) or not v.strip() for v in shared_with_ranges):
+        raise ConfigError("INVALID_SHARED_RANGE_SCOPE", artifact_id)
+    if owner_task is not None:
+        owner_task = _task_id(owner_task)
+        if not owner_task.startswith("N2D-" + owner_phase + "-"):
+            raise ConfigError("ARTIFACT_TASK_OWNER_MISMATCH", owner_task)
+    if owner_phase == "P10" and kind in ("asset_inventory", "asset_supplement"):
+        if owner_task is None or range_id is None or not isinstance(range_id, str) or not range_id.strip():
+            raise ConfigError("P10_ASSET_OWNER_AND_RANGE_REQUIRED", artifact_id)
     def apply(state, root):
         target = inside(root, path)
         if not target.is_file():
             raise ConfigError("ARTIFACT_FILE_NOT_FOUND", path)
+        asset_source = None
+        if owner_phase == "P10" and kind in ("asset_inventory", "asset_supplement"):
+            from n2d_project import validate_p10_asset_source
+            asset_source = validate_p10_asset_source(target)
         artifacts = state.setdefault("artifacts", [])
         if not isinstance(artifacts, list):
             raise ConfigError("INVALID_ARTIFACT_REGISTRY", str(artifacts))
         matches = [item for item in artifacts if item.get("artifact_id") == artifact_id]
         if len(matches) > 1:
             raise ConfigError("DUPLICATE_ARTIFACT_ID", artifact_id)
-        entry = {"artifact_id": artifact_id, "owner_phase": owner_phase, "path": path,
-                 "revision": revision, "kind": kind, "workline": workline,
-                 "shared_with": list(shared_with), "status": "draft"}
+        raw_digest = hashlib.sha256(target.read_bytes()).hexdigest()
+        entry = {"artifact_id": artifact_id, "owner_phase": owner_phase, "owner_task": owner_task,
+                 "path": path, "revision": revision, "sha256": raw_digest,
+                 "kind": kind, "workline": workline, "range": range_id,
+                 "shared_with": list(shared_with), "shared_with_ranges": list(shared_with_ranges),
+                 "status": "draft"}
         if matches:
-            if matches[0].get("owner_phase", owner_phase) != owner_phase:
+            previous = matches[0]
+            if previous.get("owner_phase", owner_phase) != owner_phase:
                 raise ConfigError("ARTIFACT_OWNER_IMMUTABLE", artifact_id)
-            matches[0].clear()
-            matches[0].update(entry)
+            previous_path = inside(root, previous.get("path"))
+            previous_digest = previous.get("sha256")
+            if previous_digest is None and previous_path.is_file():
+                previous_digest = hashlib.sha256(previous_path.read_bytes()).hexdigest()
+            if previous_digest != raw_digest and previous.get("revision") == revision:
+                raise ConfigError("ARTIFACT_REVISION_NOT_ADVANCED", artifact_id)
+            if previous.get("owner_task") not in (None, owner_task) and owner_task is not None:
+                raise ConfigError("ARTIFACT_TASK_OWNER_IMMUTABLE", artifact_id)
+            if previous.get("workline") not in (None, workline) or previous.get("range") not in (None, range_id):
+                raise ConfigError("ARTIFACT_SCOPE_IMMUTABLE", artifact_id)
+            if previous.get("kind") not in (None, kind):
+                raise ConfigError("ARTIFACT_KIND_IMMUTABLE", artifact_id)
+            same_content_version = previous.get("revision") == revision and previous_digest == raw_digest
+            if same_content_version:
+                entry["status"] = previous.get("status", "draft")
+            previous.clear()
+            previous.update(entry)
             operation = "updated"
         else:
             artifacts.append(entry)
             operation = "registered"
-        return {"operation": operation, **entry}
+        result = {"operation": operation, **entry}
+        if asset_source is not None:
+            result["index_validation"] = asset_source
+        return result
     return _mutate(config, apply)
 
 
