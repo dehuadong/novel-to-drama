@@ -1,8 +1,20 @@
+import ast
 import unittest
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def project_path_literals(source):
+    """Conservative static guard for literal repository project paths."""
+    violations = []
+    for node in ast.walk(ast.parse(source)):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str):
+            parts = node.value.replace(chr(92), "/").split("/")
+            if "projects" in parts:
+                violations.append(node.lineno)
+    return violations
 
 
 class CIScopePolicyTests(unittest.TestCase):
@@ -21,12 +33,22 @@ class CIScopePolicyTests(unittest.TestCase):
         self.assertNotIn("n2d-project-validation-reports", workflow)
 
     def test_developer_tests_do_not_read_real_project_directories(self):
-        forbidden_root_join = 'ROOT / "' + "projects/"
-        forbidden_path_join = 'ROOT / Path("' + "projects/"
         for path in (ROOT / "tests").rglob("*.py"):
+            if path == Path(__file__):
+                continue  # Policy examples are exercised separately below.
             source = path.read_text(encoding="utf-8")
-            self.assertNotIn(forbidden_root_join, source, str(path))
-            self.assertNotIn(forbidden_path_join, source, str(path))
+            self.assertEqual(project_path_literals(source), [], str(path))
+
+    def test_project_path_guard_detects_literal_path_variants(self):
+        for source in (
+            'root = Path(__file__).resolve().parents[1] / "projects/work"',
+            "root = ROOT / 'projects' / 'work'",
+            'root = Path("projects/work")',
+            'root = ROOT.joinpath("projects", "work")',
+        ):
+            self.assertTrue(project_path_literals(source), source)
+        self.assertEqual(project_path_literals(
+            'with tempfile.TemporaryDirectory() as tmp:\n    root = Path(tmp) / "synthetic"'), [])
 
     def test_project_phase_policy_explicitly_excludes_ci(self):
         policy = self.read(".agents/skills/ancient-text-to-drama/references/phase-validation-spec.md")
