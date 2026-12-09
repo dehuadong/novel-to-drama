@@ -164,6 +164,30 @@ def validate_package(data):
                     from n2d_audio import validate_cue
                     for field in validate_cue(payload):
                         diagnostics.append(_diagnostic("INVALID_CUE_FIELD", rloc, field))
+                if isinstance(payload, dict) and payload.get("kind") == "generation_segment":
+                    from n2d_audio import KINDS
+                    segment = payload.get("segment")
+                    sound_refs = segment.get("sound_refs", []) if isinstance(segment, dict) else []
+                    if not isinstance(sound_refs, list):
+                        diagnostics.append(_diagnostic("INVALID_P12_SOUND_REFS", rloc))
+                        sound_refs = []
+                    for sound in sound_refs:
+                        if not isinstance(sound, dict) or not isinstance(sound.get("scope"), dict):
+                            diagnostics.append(_diagnostic("UNRESOLVED_P12_SOUND_REF", rloc))
+                            continue
+                        candidates = [entry for entry in catalog_entries
+                                      if entry["scope"] == sound["scope"]
+                                      and entry["scope"].get("project") == scope.get("project")
+                                      and entry.get("artifact_id") == sound.get("artifact_id")
+                                      and entry.get("revision") == sound.get("revision")
+                                      and (sound.get("record_id") is None or entry.get("record_id") == sound["record_id"])
+                                      and (sound.get("sha256") is None or entry.get("sha256") == sound["sha256"])
+                                      and isinstance(entry.get("payload"), dict)
+                                      and entry["payload"].get("kind") in KINDS
+                                      and (entry["scope"].get("workline") == scope.get("workline")
+                                           or entry.get("access", {}).get("shared") is True)]
+                        if not candidates:
+                            diagnostics.append(_diagnostic("UNRESOLVED_P12_SOUND_REF", rloc))
                 style_group = item.get("style_group", "default")
                 if not isinstance(style_group, str) or not style_group.strip():
                     diagnostics.append(_diagnostic("INVALID_STYLE_GROUP", rloc))
