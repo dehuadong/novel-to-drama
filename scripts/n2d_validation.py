@@ -569,6 +569,23 @@ def validate_configured(config_path, part, phase, workline=None):
                                 valid = False
                             if not valid:
                                 break
+                if valid and handoff.get("status") != "not_applicable":
+                    from n2d_resources import ROOT as RESOURCE_ROOT, index as resource_index
+                    task_entries = resource_index(RESOURCE_ROOT, "task-definitions.json", "tasks")
+                    required_tasks = sorted(task_id for task_id, entry in task_entries.items()
+                                             if entry.get("phase") == upstream)
+                    task_refs = handoff.get("task_refs", [])
+                    task_states = state.get("workflow", {}).get("tasks", {})
+                    if not required_tasks or set(task_refs) != set(required_tasks):
+                        valid = False
+                    else:
+                        for task_ref in required_tasks:
+                            task_key = f"{task_ref}::{active_workline}::{active_range}"
+                            if task_states.get(task_key, {}).get("status") not in ("completed", "cancelled"):
+                                valid = False
+                                break
+                elif valid and handoff.get("status") == "not_applicable":
+                    valid = upstream == "P13" and phase == "P14" and not handoff.get("task_refs", [])
                 checks.append({"id": "USER_HANDOFF_" + upstream,
                                "status": "PASS" if valid else "FAIL"})
             checks.extend(dependency_checks(records, active_workline, {}))
