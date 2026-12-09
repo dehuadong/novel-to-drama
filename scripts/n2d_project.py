@@ -169,9 +169,11 @@ def validate_p12_source(path, project_id, workline, range_id, artifact_kind):
             raise ConfigError("P12_RECORD_DUPLICATE", match[1])
         seen.add(match[1])
         scope = payload.get("scope")
-        if (not isinstance(scope, dict) or scope.get("project") != project_id
-                or scope.get("workline") != workline or scope.get("range") != range_id):
-            raise ConfigError("P12_RECORD_SCOPE_MISMATCH", match[1])
+        if scope is not None:
+            if (not isinstance(scope, dict) or scope.get("project") != project_id
+                    or scope.get("workline") != workline
+                    or scope.get("range") not in (None, range_id)):
+                raise ConfigError("P12_RECORD_SCOPE_MISMATCH", match[1])
         if payload["kind"] == "reference_plan":
             if "uses" in payload and not isinstance(payload["uses"], list):
                 raise ConfigError("P12_REFERENCE_PLAN_INVALID", match[1])
