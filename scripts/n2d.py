@@ -57,6 +57,8 @@ def main(argv=None):
                                                "phase-submit", "phase-confirm", "artifact-register"])
     workflow.add_argument("--config", required=True)
     workflow.add_argument("--task")
+    workflow.add_argument("--workline")
+    workflow.add_argument("--range")
     workflow.add_argument("--status")
     workflow.add_argument("--note")
     workflow.add_argument("--by-task")
@@ -553,16 +555,19 @@ def main(argv=None):
             if args.action == "status":
                 result = workflow_status(args.config)
             elif args.action == "task-set":
-                result = set_task_status(args.config, args.task, args.status, args.note)
+                result = set_task_status(args.config, args.task, args.status, args.note, args.workline, args.range)
             elif args.action == "suspend":
                 result = suspend_task(args.config, args.task, args.by_task, args.reason,
-                                      args.resume_condition, args.resume_locator)
+                                      args.resume_condition, args.resume_locator,
+                                      args.workline, args.range)
             elif args.action == "resume":
-                result = resume_task(args.config, args.task, args.condition_met, args.note)
+                result = resume_task(args.config, args.task, args.condition_met, args.note, args.workline, args.range)
             elif args.action == "phase-submit":
-                result = submit_phase(args.config, args.phase, args.report_path, args.artifact_ref)
+                result = submit_phase(args.config, args.phase, args.report_path, args.artifact_ref,
+                                      args.workline, args.range)
             elif args.action == "phase-confirm":
-                result = confirm_phase(args.config, args.phase, args.decision, args.note)
+                result = confirm_phase(args.config, args.phase, args.decision, args.note,
+                                       args.workline, args.range)
             else:
                 result = register_artifact(args.config, args.artifact_id, args.owner_phase,
                                            args.path, args.revision, args.kind, args.workline,
