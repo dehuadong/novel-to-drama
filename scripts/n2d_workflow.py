@@ -7,6 +7,7 @@ import json
 import os
 import re
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 from n2d_core import ConfigError, inside, load_config, read_json, select_part
@@ -17,10 +18,7 @@ TASK_STATES = {
 }
 PHASE_HANDOFF_STATES = {"awaiting_user_confirmation", "accepted", "changes_requested"}
 PHASES = {f"P{i}" for i in range(10, 15)}
-ARTIFACT_KINDS = {
-    "asset_inventory", "asset_supplement", "storyboard", "generation_segments",
-    "reference_plan", "audio_editing_plan",
-}
+ARTIFACT_KIND_PATTERN = re.compile(r"[a-z][a-z0-9_]{1,63}")
 
 
 def _state_target(config):
@@ -102,13 +100,14 @@ def _phase(value):
 
 def set_task_status(config, task_id, status, note=None):
     task_id = _task_id(task_id)
-    if status not in TASK_STATES:
+    if status not in TASK_STATES or status == "suspended":
         raise ConfigError("INVALID_TASK_STATUS", str(status))
     def apply(state, _root):
         workflow = _workflow(state)
         item = workflow["tasks"].setdefault(task_id, {"task_id": task_id})
         previous = item.get("status", "pending")
         item["status"] = status
+        item["updated_at"] = datetime.now(timezone.utc).isoformat()
         if note is not None:
             item["note"] = str(note)
         return {"task_id": task_id, "previous_status": previous, "status": status}
@@ -134,9 +133,11 @@ def suspend_task(config, task_id, by_task, reason, resume_condition):
         suspension_id = f"{task_id}-S{sequence:02d}"
         current["status"] = "suspended"
         current["suspension_id"] = suspension_id
+        current["updated_at"] = datetime.now(timezone.utc).isoformat()
         workflow["suspensions"].append({
             "suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
-            "reason": reason, "resume_condition": resume_condition, "status": "open"
+            "reason": reason, "resume_condition": resume_condition, "status": "open",
+            "created_at": datetime.now(timezone.utc).isoformat()
         })
         return {"suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
                 "status": "suspended"}
@@ -158,9 +159,11 @@ def resume_task(config, task_id, condition_met=False, note=None):
         if task.get("status") != "suspended" or task.get("suspension_id") != item["suspension_id"]:
             raise ConfigError("TASK_RESUME_STATE_MISMATCH", task_id)
         item["status"] = "resumed"
+        item["resumed_at"] = datetime.now(timezone.utc).isoformat()
         if note:
             item["resume_note"] = note
         task["status"] = "in_progress"
+        task["updated_at"] = datetime.now(timezone.utc).isoformat()
         task.pop("suspension_id", None)
         return {"suspension_id": item["suspension_id"], "task_id": task_id,
                 "status": "in_progress", "resumed": True}
@@ -183,7 +186,8 @@ def submit_phase(config, phase, report_path, artifact_refs=None):
         if existing.get("status") == "accepted":
             raise ConfigError("PHASE_ALREADY_ACCEPTED", phase)
         handoff = {"phase": phase, "status": "awaiting_user_confirmation",
-                   "report_path": report_path, "artifact_refs": list(artifact_refs)}
+                   "report_path": report_path, "artifact_refs": list(artifact_refs),
+                   "submitted_at": datetime.now(timezone.utc).isoformat()}
         workflow["phase_handoffs"][phase] = handoff
         return handoff
     return _mutate(config, apply)
@@ -202,6 +206,7 @@ def confirm_phase(config, phase, decision, note=None):
             raise ConfigError("PHASE_NOT_AWAITING_CONFIRMATION", phase)
         handoff["status"] = decision
         handoff["confirmation_note"] = note
+        handoff["confirmed_at"] = datetime.now(timezone.utc).isoformat()
         return {"phase": phase, "status": decision, "advanced": False}
     return _mutate(config, apply)
 
@@ -210,7 +215,7 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
     owner_phase = _phase(owner_phase)
     if not isinstance(artifact_id, str) or not re.fullmatch(r"A-" + owner_phase + r"-[A-Za-z0-9_.-]+", artifact_id):
         raise ConfigError("INVALID_ARTIFACT_ID", str(artifact_id))
-    if kind not in ARTIFACT_KINDS:
+    if not isinstance(kind, str) or not ARTIFACT_KIND_PATTERN.fullmatch(kind):
         raise ConfigError("INVALID_ARTIFACT_KIND", str(kind))
     if not all(isinstance(v, str) and v.strip() for v in (path, revision, workline)):
         raise ConfigError("MISSING_FIELD", "path, revision and workline are required")
