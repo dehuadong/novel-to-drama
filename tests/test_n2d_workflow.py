@@ -224,6 +224,9 @@ class WorkflowStateTests(unittest.TestCase):
         report.write_text("报告v2", encoding="utf-8")
         register_artifact(self.config, "A-P10-CHAR-004", "P10", "custom-assets/character.md",
                           "r2", "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-01")
+        invalidated = self.state()["workflow"]["phase_handoffs"]["P10::line-a::range-01"]
+        self.assertEqual(invalidated["status"], "needs_revalidation")
+        self.assertEqual(invalidated["acceptance_history"][0]["artifact_versions"][0]["revision"], "r1")
         submitted = submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-004"])
         self.assertEqual(submitted["result"]["status"], "awaiting_user_confirmation")
         history = submitted["result"]["acceptance_history"]
