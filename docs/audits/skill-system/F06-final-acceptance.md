@@ -19,8 +19,9 @@ PR：#186（`fix/pr-f-final-regression`）
 
 ## 二、最终机械验证
 
-- 最终PR head：`3d2342567294f78b429a7c7c1a44fe9b0eac90e6`
-- CI run：`48212723042`，结论 success。
+- 代码差异最终审查提交：`3d2342567294f78b429a7c7c1a44fe9b0eac90e6`。
+- 文档收尾提交：`64d4db9f9ad2c715e1b7087ae3586525a437fd77`。
+- CI run：`48213017638`，覆盖文档收尾提交，结论 success。
 - Python测试：369项通过。
 - 技能结构检查：53项，0错误。
 - PR与base可合并状态：GitHub报告 `mergeable=true`。
