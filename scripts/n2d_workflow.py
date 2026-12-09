@@ -203,6 +203,9 @@ def resume_task(config, task_id, condition_met=False, note=None, workline=None, 
         task = workflow["tasks"].get(key, {})
         if task.get("status") != "suspended" or task.get("suspension_id") != item["suspension_id"]:
             raise ConfigError("TASK_RESUME_STATE_MISMATCH", task_id)
+        recovery_task = workflow["tasks"].get(_task_key(item["by_task"], scope), {})
+        if recovery_task.get("status") != "completed":
+            raise ConfigError("RECOVERY_TASK_NOT_COMPLETED", item["by_task"])
         item["status"] = "resumed"
         item["resumed_at"] = datetime.now(timezone.utc).isoformat()
         if note:
