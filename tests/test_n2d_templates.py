@@ -249,6 +249,46 @@ class TemplateTests(unittest.TestCase):
                     path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
                     self.assertEqual(self.call(template, "--input", str(path))[0], 1)
 
+    def test_scene_derivative_professional_fields(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        examples = {
+            "SCENE-MASTER": {
+                "changes": "仅将午后改为夜间，东窗不再提供日光，北侧桌案油灯照亮桌面，阴影远离灯芯。",
+                "composition": "保持原空间拓扑与固定陈设，不新增人物或无来源补光。",
+                "camera_position": "南门内侧，离地1.5米",
+                "view_direction": "朝北侧桌案观察，保留中央通道纵深"},
+            "SCENE-5": {
+                "changes": "同一院落，北门、南屋、东西廊与中央石井位置不变。",
+                "composition": "左侧大格与右侧四格，画面填满，无管理文字。",
+                "high_view": "北门上方斜俯视石井与两廊",
+                "front_view": "北门朝南，石井中景，南屋远景",
+                "rear_view": "南屋前朝北，石井中景，北门远景",
+                "left_view": "西廊朝东，近处廊柱遮挡部分石井",
+                "right_view": "东廊朝西，保留近处廊柱遮挡",
+                "physical_light": "阴天漫射自然光，五格照度与湿润石材反射一致"},
+        }
+        for template, values in examples.items():
+            with self.subTest(template=template):
+                ref = {"asset": "SCENE-A-MASTER", "role": "固定空间与材质，不继承原机位或原光照",
+                       "status": "planned", "template_id": "SCENE-MASTER", "asset_id": "SCENE-A"}
+                payload = {"schema_version": 1, "template_id": template, "creation_mode": "derivative",
+                           "asset_id": "SCENE-A", "references": [ref], "values": values}
+                result = compile_prompt("image", payload)
+                for value in values.values():
+                    self.assertIn(value, result["prompt"])
+                self.assertNotRegex(result["prompt"], r"N2D-|SCENE-A-MASTER|\[REF:|〔|〕")
+                self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
+                for key in values:
+                    incomplete = dict(values)
+                    del incomplete[key]
+                    with self.assertRaises(ConfigError):
+                        compile_prompt("image", dict(payload, values=incomplete))
+                ref["template_id"] = "PROP-1"
+                with self.assertRaises(ConfigError):
+                    compile_prompt("image", payload)
+
     def test_character_derivative_professional_fields(self):
         sys.path.insert(0, str(ROOT / "scripts"))
         from n2d_compile import compile_prompt
