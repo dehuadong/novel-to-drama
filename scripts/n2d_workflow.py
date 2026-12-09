@@ -378,6 +378,13 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
                 raise ConfigError("ARTIFACT_REVISION_NOT_ADVANCED", artifact_id)
             if previous.get("owner_task") not in (None, owner_task) and owner_task is not None:
                 raise ConfigError("ARTIFACT_TASK_OWNER_IMMUTABLE", artifact_id)
+            if previous.get("workline") not in (None, workline) or previous.get("range") not in (None, range_id):
+                raise ConfigError("ARTIFACT_SCOPE_IMMUTABLE", artifact_id)
+            if previous.get("kind") not in (None, kind):
+                raise ConfigError("ARTIFACT_KIND_IMMUTABLE", artifact_id)
+            same_content_version = previous.get("revision") == revision and previous_digest == raw_digest
+            if same_content_version:
+                entry["status"] = previous.get("status", "draft")
             previous.clear()
             previous.update(entry)
             operation = "updated"
