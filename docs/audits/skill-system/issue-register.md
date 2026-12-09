@@ -66,6 +66,7 @@
 | AUD-D7-029 | D7 | `test_n2d_video.py::test_model_text_character_boundary`将Seedance 2.5的15000及HappyWan的25000作为强制提示词容量边界；前者来源为Runway API预算而非Seedance专属依据，后者未经核实，测试固化了错误上限 | confirmed | S1 |
 | AUD-D7-030 | D7 | `scan_suspect_glyphs.scan_project()`对不存在或无TXT文件的章节目录返回`chapter_files=0`、`occurrence_count=0`、`status=no_hits`，将未扫描与扫描无命中混淆；`test_project_inventory_is_review_required_not_auto_corrected`只覆盖存在目录且有命中的情况，缺少无目录/空目录负例 | confirmed | S2 |
 | AUD-D7-031 | D7 | `test_n2d_c02_nodes.py::test_planned_reference_not_excluded`没有构造segment.reference_plan、planned状态及对应source_refs；当前`TOKEN.search(text)`分支已足以触发异常，测试不能证明专门的planned状态判断分支有效 | confirmed | S2 |
+| AUD-D7-032 | D7 | `test_n2d_package.py::test_cue_evidence_boundary_in_package`将P13 `bgm_cue`载荷写入artifact_id仍为`p12-segments`的source_catalog记录，且package ref仍指向该P12来源；测试未验证Cue必须来自P13声音计划来源，也没有错误来源负例 | confirmed | S2 |
 | AUD-D4-018 | D4 | I06-02C的P14 package机械契约、CLI和测试已存在，但P14-T05技能任务未明确package编译的适用条件、输入JSON由何种源稿/交付清单派生，以及PARTIAL/ERROR结果如何回写任务/验收边界。需研究显式流程衔接，避免强制所有简单任务调用CLI | resolved | S2 |
 | AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | resolved | S2 |
 | AUD-D4-016 | D4/D7 | 旧包装器、legacy子命令和--project别名已删除，但scripts/n2d_validation.py仍保留旧Validator类及旧cli(mode, argv)；tests/test_n2d_validation.py仍调用旧实现并被CI执行，旧体系未彻底退役 | confirmed | G01第四批：确认旧Validator与旧项目测试仍在活动源码/CI范围；新版validate_configured/check_prompt_references/validate_skills须保留 |
@@ -535,4 +536,13 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - `tests/test_n2d_resources.py`全部25项与`tests/test_n2d_storyboard.py`全部19项测试方法完成静态语义核对。
 - P10条件资源、四格身份母版/八格细节板、P11状态事件/摄影投影/面板映射及P12—P14模块装配断言与现行规则一致；未新增问题ID。
 - 历史D12的Seedance专用adapter要求已由PR #182 C03“统一全能素材参考专业方法及模型能力配置、移除厂商专属资源”替代；当前模型能力解析与不加载厂商专属adapter资源的测试符合现行设计，不重新打开已被后续方案替代的旧结论。
+- 本批未运行测试/CI；`AUD-D7-002`继续needs_research。
+
+
+### G01第四批（12）：P13声音与P14交付包测试逐项核对
+
+- 证据报告：[`G01-D7-test-assertion-semantic-review-12.md`](G01-D7-test-assertion-semantic-review-12.md)。
+- `tests/test_n2d_audio.py`全部20项、`tests/test_n2d_package.py`全部25项测试方法完成静态语义核对。
+- 新增`AUD-D7-032`：P14 Cue证据边界测试将P13 bgm_cue载荷挂入P12 segments来源，缺少Cue正确P13来源身份的正负例。
+- P13 Cue字段、独立证据状态、P12声音引用及P14交付覆盖/来源/风格基线测试整体符合现行规则；不重新打开已由现有实现与测试覆盖的AUD-D7-017。
 - 本批未运行测试/CI；`AUD-D7-002`继续needs_research。
