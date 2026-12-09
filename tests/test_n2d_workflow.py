@@ -333,14 +333,13 @@ class WorkflowStateTests(unittest.TestCase):
         ], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(register.returncode, 0, register.stdout + register.stderr)
         registered = json.loads(register.stdout)
-        self.assertEqual(registered["result"]["index_validation"]["record_count"], 1)
+        self.assertEqual(registered["result"]["result"]["index_validation"]["record_count"], 1)
         query_result = subprocess.run([
             sys.executable, str(ROOT / "scripts/n2d.py"), "project", "query",
             "--config", str(self.config), "--workline", "line-a", "--range", "range-01",
             "--kind", "asset", "--id", "CHAR-017"
         ], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(query_result.returncode, 0, query_result.stdout + query_result.stderr)
-        self.assertEqual(query_result.returncode, 0)
         payload = json.loads(query_result.stdout)
         self.assertEqual(payload["result"]["records"][0]["source_locator"]["path"],
                          "my-own-assets/character-source.md")
