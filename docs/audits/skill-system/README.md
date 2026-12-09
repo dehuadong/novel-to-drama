@@ -1,0 +1,44 @@
+# 技能体系审查记录索引
+
+本目录保存技能体系全量审查的实际工作记录，不定义审查标准。
+
+## 用户确认的体系边界
+
+新项目统一从新版P0初始化，不保留旧布局/旧核验器兼容层；既有完成剧本及制作资源保留并按需作为新版输入。旧脚本与测试仅为历史留档，不属于当前项目入口、续作入口或验收依据。详见[新版唯一执行与旧体系退役决定](new-project-only-no-legacy-compatibility.md)。
+
+## 规范与记录的关系
+
+- **审查规范**：[`docs/standards/skill-system-comprehensive-audit-framework.md`](../../standards/skill-system-comprehensive-audit-framework.md)，规定七个强制审查维度、审查对象、证据要求、执行方法及最终验收范围。
+- **问题总登记**：[`issue-register.md`](issue-register.md)，统一管理问题ID、证据索引、状态、严重度和跨批次追踪。
+- **批次审查报告**：每个报告只记录对应范围的实际审查过程、覆盖、结论和局限。
+
+## 批次报告
+
+| 批次 | 范围 | 记录 |
+|---|---|---|
+| 第一批 | P0—P4 | [P0—P4专项审查记录](P0-P4-review.md) |
+| 第二批 | P5—P9 | [P5—P9专项审查记录](P5-P9-review.md) |
+| 第三批 | P10—P14 | [P10—P14专项审查记录](P10-P14-review.md) |
+| 第四批 | P0—P14跨阶段集成 | [跨阶段集成审查记录](P0-P14-integration-review.md) |
+| 第五批 | D1/D3/D5/D7收口矩阵 | [P0—P14路由与规则追踪矩阵](P0-P14-routing-and-rule-matrix.md) |
+| 第六批 | P11—P14资源装配深度复核 | [P11—P14资源装配审查](P11-P14-resource-deep-review.md) |
+| 第七批 | D7测试/Fixture反向审查 | [测试与Fixture反向审查](D7-test-fixture-reverse-review.md) |
+| 第八批 | 旧体系退役与CI测试隔离 | [第八批复核报告](D8-legacy-retirement-and-ci-test-isolation-review.md) |
+| 第九批 | P0初始化、任务依赖与横向路由测试 | [第九批复核报告](D9-p0-initialization-and-routing-test-review.md) |
+| 第十批 | P10资产模板、风格库与条件装配 | [第十批审查报告](D10-p10-asset-template-style-library-assembly-review.md) |
+| 第十一批 | P11分镜设计与故事板预演 | [第十一批审查报告](D11-p11-storyboard-and-previsualization-review.md) |
+| 第十二批 | P12视频提示词、Seedance适配与时间轴 | [第十二批审查报告](D12-p12-video-prompt-and-seedance-review.md) |
+| 第十三批 | P13声音设计、配音与后期剪辑 | [第十三批审查报告](D13-p13-audio-design-and-post-production-review.md) |
+| 第十四批 | P14提示词组装与最终验收 | [第十四批审查报告](D14-p14-package-assembly-and-final-acceptance-review.md) |
+| 第十五批 | P0—P14全体系集成与七维问题归并 | [第十五批审查报告](D15-p0-p14-integrated-seven-dimension-review.md) |
+
+## 整改设计
+
+- **全量整改方案**：[`comprehensive-remediation-design.md`](comprehensive-remediation-design.md)。依据D1—D15审查成果，将问题归并为六个有依赖关系的实施包；该方案仅供用户审阅，确认前不执行整改。
+
+## 维护规则
+
+1. 不把批次结果追加到审查规范。
+2. 每批独立记录；问题统一登记在问题总登记表。
+3. 记录审查证据和实际覆盖，不以静态核对冒充全量七维验收。
+4. 任何整改实施必须先完成全量审查、形成完整整改设计并经用户审阅。
