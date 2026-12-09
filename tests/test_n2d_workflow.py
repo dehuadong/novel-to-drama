@@ -483,7 +483,7 @@ class WorkflowStateTests(unittest.TestCase):
             register_artifact(self.config, "A-P14-PACKAGE", "P14", "delivery/package.md",
                               "r1", "production_prompt_package", "line-a",
                               owner_task="N2D-P14-T05")
-        self.assertEqual(caught.exception.code, "P14_PACKAGE_OWNER_AND_RANGE_REQUIRED")
+        self.assertEqual(caught.exception.code, "P14_ARTIFACT_OWNER_AND_RANGE_REQUIRED")
         registered = register_artifact(
             self.config, "A-P14-PACKAGE", "P14", "delivery/package.md", "r1",
             "production_prompt_package", "line-a", owner_task="N2D-P14-T05", range_id="range-01")
