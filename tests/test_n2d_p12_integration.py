@@ -657,6 +657,27 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertIn("P11_SHOT_SOURCE_DOMAIN_MISMATCH", {x["code"] for x in result["diagnostics"]})
 
 
+    def test_p12_can_use_an_explicitly_shared_upstream_asset_from_another_batch(self):
+        shared_asset = {"id": "CHAR-003", "kind": "asset", "aliases": ["跨批次共享角色"]}
+        (self.root / "shared-asset.md").write_text(
+            "<!-- N2D-RECORD: CHAR-003 -->\\n\\n```json\\n"
+            + json.dumps(shared_asset, ensure_ascii=False) + "\\n```\\n", encoding="utf-8")
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["artifacts"].append({
+            "artifact_id": "A-P10-SHARED-CHAR", "owner_phase": "P10",
+            "owner_task": "N2D-P10-T03", "path": "shared-asset.md",
+            "revision": "shared-r1", "kind": "asset_supplement",
+            "range": "range-02", "shared_with_ranges": ["range-01"],
+            "workline": "line-a"
+        })
+        state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["reference_plan"][0]["ref"] = ref(
+            "A-P10-SHARED-CHAR", "shared-r1", "CHAR-003", range_id="range-02")
+        _, _, rows, diagnostics = records(self.config, "line-a", "range-01")
+        result = validate_segment_sources(data, rows, diagnostics)
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
     def test_p12_reference_must_match_the_current_batch(self):
         data = json.loads(json.dumps(self.segment))
         data["segment"]["reference_plan"][0]["ref"]["scope"]["range"] = "range-02"
