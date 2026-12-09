@@ -82,6 +82,23 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(state["workflow"], {"tasks": {}, "suspensions": [], "phase_handoffs": {}})
         self.assertFalse((self.root / "must-not-be-used").exists())
 
+    def test_recovery_cycle_and_status_bypass(self):
+        set_task_status(self.config, "N2D-P12-T03", "in_progress")
+        set_task_status(self.config, "N2D-P11-T03", "in_progress")
+        set_task_status(self.config, "N2D-P10-T03", "in_progress")
+        suspend_task(self.config, "N2D-P12-T03", "N2D-P11-T03", "director", "review", "segment")
+        suspend_task(self.config, "N2D-P11-T03", "N2D-P10-T03", "asset", "review", "shot")
+        with self.assertRaises(Exception) as caught:
+            suspend_task(self.config, "N2D-P10-T03", "N2D-P12-T03", "cycle", "review", "asset")
+        self.assertEqual(caught.exception.code, "RECOVERY_TASK_CYCLE")
+        with self.assertRaises(Exception) as caught:
+            set_task_status(self.config, "N2D-P12-T03", "completed")
+        self.assertEqual(caught.exception.code, "TASK_RESUME_REQUIRED")
+        set_task_status(self.config, "N2D-P10-T03", "completed")
+        resume_task(self.config, "N2D-P11-T03", True)
+        set_task_status(self.config, "N2D-P11-T03", "completed")
+        resume_task(self.config, "N2D-P12-T03", True)
+
     def test_task_suspend_and_resume_requires_explicit_condition(self):
         set_task_status(self.config, "N2D-P12-T03", "in_progress")
         suspended = suspend_task(self.config, "N2D-P12-T03", "N2D-P10-T03",
