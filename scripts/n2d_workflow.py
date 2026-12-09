@@ -228,15 +228,22 @@ def resume_task(config, task_id, condition_met=False, note=None, workline=None, 
         if recovery_task.get("status") != "completed":
             raise ConfigError("RECOVERY_TASK_NOT_COMPLETED", item["by_task"])
         registered = {a["artifact_id"]: a for a in state.get("artifacts", [])}
-        for baseline in item.get("recovery_baseline", []):
-            artifact = registered.get(baseline["artifact_id"])
-            if artifact is None:
-                raise ConfigError("RECOVERY_ARTIFACT_MISSING", baseline["artifact_id"])
-            if (artifact.get("revision"), artifact.get("sha256")) != (baseline["revision"], baseline["sha256"]):
-                target = inside(_root, artifact["path"])
-                if (artifact.get("status") != "accepted" or not target.is_file()
-                        or hashlib.sha256(target.read_bytes()).hexdigest() != artifact.get("sha256")):
-                    raise ConfigError("RECOVERY_ARTIFACT_NOT_ACCEPTED", baseline["artifact_id"])
+        baselines = {a["artifact_id"]: a for a in item.get("recovery_baseline", [])}
+        for aid in baselines:
+            if aid not in registered:
+                raise ConfigError("RECOVERY_ARTIFACT_MISSING", aid)
+        for aid, artifact in registered.items():
+            if (artifact.get("owner_task") != item["by_task"]
+                    or artifact.get("workline") != scope["workline"]
+                    or artifact.get("range") != scope["range"]):
+                continue
+            target = inside(_root, artifact["path"])
+            if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != artifact.get("sha256"):
+                raise ConfigError("RECOVERY_ARTIFACT_CONTENT_MISMATCH", aid)
+            baseline = baselines.get(aid, {})
+            if (artifact.get("revision"), artifact.get("sha256")) != (baseline.get("revision"), baseline.get("sha256")):
+                if artifact.get("status") != "accepted":
+                    raise ConfigError("RECOVERY_ARTIFACT_NOT_ACCEPTED", aid)
         item["status"] = "resumed"
         item["resumed_at"] = datetime.now(timezone.utc).isoformat()
         if note:
