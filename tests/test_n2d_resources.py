@@ -95,6 +95,13 @@ class ResourceTests(unittest.TestCase):
             self.assertEqual(content.count("### N2D-P0-T"), 1)
             self.assertEqual(result["dependency_order"],
                              [f"N2D-P0-T{j:02d}" for j in range(1, i)])
+            expected = [f"n2d-p0-t{i:02d}"]
+            if i == 3:
+                expected.append("workflow-anchors")
+            if i == 4:
+                expected.append("phase-validation")
+            self.assertEqual(result["required_resources"], expected)
+            self.assertEqual([r["id"] for r in result["resources"]], expected)
 
     def test_p10_actual_resource_selection(self):
         def selected(number, context=None):
