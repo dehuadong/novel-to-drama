@@ -610,8 +610,10 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
     plan_row = resolve(segment.get("reference_plan_ref"), "segment.reference_plan_ref", {"reference_plan"})
     if plan_row is not None:
         propagate_index_diagnostics(plan_row, "P12 reference plan")
-    if plan_row is not None and plan_row.get("scope") != scope:
-        diagnostics.append(_diag("REFERENCE_PLAN_SCOPE_MISMATCH", "P12 reference plan scope mismatch"))
+    if plan_row is not None:
+        plan_scope = plan_row.get("scope", {})
+        if any(plan_scope.get(key) != scope.get(key) for key in ("project", "workline")):
+            diagnostics.append(_diag("REFERENCE_PLAN_SCOPE_MISMATCH", "P12 reference plan project/workline mismatch"))
 
     asset_count = 0
     references = segment.get("reference_plan", [])
