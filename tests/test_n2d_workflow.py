@@ -84,6 +84,24 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(state["current_phase"], "P10")
         self.assertEqual(state["workflow"]["phase_handoffs"]["P10::line-a::range-01"]["status"], "accepted")
 
+
+    def test_p13_not_applicable_requires_explicit_user_confirmation(self):
+        report = self.root / "reports" / "P13-not-applicable.md"
+        report.parent.mkdir()
+        report.write_text("本项目不启用独立声音剪辑阶段", encoding="utf-8")
+        submit_phase(self.config, "P13", "reports/P13-not-applicable.md")
+        result = confirm_phase(self.config, "P13", "not_applicable", "用户确认本项目不启用P13")
+        self.assertEqual(result["result"]["status"], "not_applicable")
+        self.assertFalse(result["result"]["advanced"])
+        state = self.state()
+        self.assertEqual(state["current_phase"], "P10")
+        self.assertEqual(state["workflow"]["phase_handoffs"]["P13::line-a::range-01"]["status"],
+                         "not_applicable")
+
+    def test_only_p13_can_be_confirmed_not_applicable(self):
+        with self.assertRaises(Exception):
+            confirm_phase(self.config, "P10", "not_applicable", "跳过P10")
+
     def test_phase_requires_report_and_explicit_decision(self):
         with self.assertRaises(Exception):
             submit_phase(self.config, "P10", "reports/not-created.md")
