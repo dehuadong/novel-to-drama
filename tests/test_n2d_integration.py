@@ -78,7 +78,9 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                     {"id": "PANEL2", "selection_kind": "production", "source_refs": [{"kind": "shot", "id": "SHOT2"}]}
                 ]
             )
-            reference_plan = indexed_row("RP1", "reference_plan", uses=[])
+            reference_plan = indexed_row("RP1", "reference_plan",
+                                          scope={"project": "demo", "workline": "line-a", "range": "all"},
+                                          uses=[])
             p13 = [
                 indexed_row("VOICE1", "voice_profile", character_ref="CHAR-A", timbre="温厚"),
                 indexed_row("UTT1", "utterance", script_locator={"scene": "S1", "line": 1},
@@ -118,7 +120,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             def compile_request(kind, data):
                 request = root / (kind + "-request.json")
                 request.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-                extra = ["--range", "all"] if kind in ("preview", "package") else []
+                extra = ["--range", "all"] if kind in ("preview", "video", "package") else []
                 run = self.run_cli("compile", kind, "--input", request,
                                    "--config", config, "--workline", "line-a", *extra)
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
@@ -145,14 +147,15 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 "negative_constraints": "不增加人物。"})
             # P12 consumes the registered P10/P11 records and preserves seven-section prompt order.
             p12 = {
-                "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
+                "schema_version": 1, "scope": {"project": "demo", "workline": "line-a", "range": "all"},
+                "source_versions": {"storyboard": "r2"},
                 "segment": {
-                    "id": "SEG1", "planned_generation_duration_ms": 6000,
-                    "entry_state_ref": {"scope": {"project": "demo", "workline": "line-a"},
+                    "id": "SEG1", "model_key": "happywan", "planned_generation_duration_ms": 6000,
+                    "entry_state_ref": {"scope": {"project": "demo", "workline": "line-a", "range": "all"},
                                         "artifact_id": "A-P11-BOARD", "revision": "r2", "record_id": "SB1"},
-                    "exit_state_ref": {"scope": {"project": "demo", "workline": "line-a"},
+                    "exit_state_ref": {"scope": {"project": "demo", "workline": "line-a", "range": "all"},
                                        "artifact_id": "A-P11-BOARD", "revision": "r2", "record_id": "SB1"},
-                    "reference_plan_ref": {"scope": {"project": "demo", "workline": "line-a"},
+                    "reference_plan_ref": {"scope": {"project": "demo", "workline": "line-a", "range": "all"},
                                            "artifact_id": "A-P12-REFERENCE", "revision": "r3", "record_id": "RP1"},
                     "ordered_spans": [
                         {"shot_ref": "SHOT1", "source_domain": "shot:SHOT1",
@@ -165,12 +168,12 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                          "phase_refs": []}
                     ],
                     "reference_plan": [{
-                        "logical_id": "CHAR", "ref": {"scope": {"project": "demo", "workline": "line-a"},
+                        "logical_id": "CHAR", "ref": {"scope": {"project": "demo", "workline": "line-a", "range": "all"},
                         "artifact_id": "A-P10-ASSETS", "revision": "r1", "record_id": "CHAR-A"},
                         "representation": "character", "media_type": "image", "necessity": "required",
                         "roles": [{"target": "identity", "controls": ["appearance"]}], "status": "planned"
                     }, {
-                        "logical_id": "SPACE", "ref": {"scope": {"project": "demo", "workline": "line-a"},
+                        "logical_id": "SPACE", "ref": {"scope": {"project": "demo", "workline": "line-a", "range": "all"},
                         "artifact_id": "A-P10-ASSETS", "revision": "r1", "record_id": "SPACE-A"},
                         "representation": "scene", "media_type": "image", "necessity": "required",
                         "roles": [{"target": "layout", "controls": ["geometry"]}], "status": "planned"
@@ -179,7 +182,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                                             "local_token": "@图1", "order": 0},
                                            {"segment_id": "SEG1", "logical_id": "SPACE",
                                             "local_token": "@图2", "order": 1}],
-                    "sound_refs": [{"scope": {"project": "demo", "workline": "line-a"},
+                    "sound_refs": [{"scope": {"project": "demo", "workline": "line-a", "range": "all"},
                                     "artifact_id": "A-P13-AUDIO", "revision": "r5"}]
                 },
                 "sections": {
@@ -196,7 +199,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             p12_file = root / "p12-request.json"
             p12_file.write_text(json.dumps(p12, ensure_ascii=False), encoding="utf-8")
             video = self.run_cli("compile", "video", "--input", p12_file,
-                                 "--config", config, "--workline", "line-a")
+                                 "--config", config, "--workline", "line-a", "--range", "all")
             self.assertEqual(video.returncode, 0, video.stdout + video.stderr)
             video_envelope = json.loads(video.stdout)
             self.assertEqual(video_envelope["status"], "OK")

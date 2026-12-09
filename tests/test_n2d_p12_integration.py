@@ -8,12 +8,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from n2d_project import records
+from n2d_project import query, records
 from n2d_video import compile_video, validate_segment, validate_segment_sources
 
 
-def ref(artifact_id, revision, record_id, workline="line-a", project="demo"):
-    return {"scope": {"project": project, "workline": workline},
+def ref(artifact_id, revision, record_id, workline="line-a", project="demo", range_id="range-01"):
+    return {"scope": {"project": project, "workline": workline, "range": range_id},
             "artifact_id": artifact_id, "revision": revision, "record_id": record_id}
 
 
@@ -37,7 +37,7 @@ def storyboard_payload():
 def segment_payload():
     return {
         "id": "SEGMENT-001", "kind": "generation_segment", "schema_version": 1,
-        "scope": {"project": "demo", "workline": "line-a"},
+        "scope": {"project": "demo", "workline": "line-a", "range": "range-01"},
         "source_versions": {"storyboard": "story-r2"},
         "segment": {
             "id": "SEGMENT-001",
@@ -97,7 +97,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         ]
         board = storyboard_payload()
         plan = {"id": "REFPLAN-001", "kind": "reference_plan",
-                "scope": {"project": "demo", "workline": "line-a"}}
+                "scope": {"project": "demo", "workline": "line-a", "range": "range-01"}}
         segment = segment_payload()
         other_asset = {"id": "CHAR-001", "kind": "asset", "aliases": ["other-line"]}
 
@@ -105,7 +105,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             blocks = []
             for row in rows:
                 blocks.append("<!-- N2D-RECORD: " + row["id"] + " -->\n\n"
-                              + "```json\n" + json.dumps(row, ensure_ascii=False) + "\n```\n")
+                              + "```json\n" + json.dumps(row, ensure_ascii=False) + "\n```\n\n")
             (self.root / filename).write_text("\n".join(blocks), encoding="utf-8")
 
         write_records("assets.md", assets)
@@ -137,6 +137,117 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.data, self.project_root, self.rows, self.project_diagnostics = records(self.config, "line-a")
         self.segment = segment
 
+    def test_p12_sources_register_under_exact_task_and_batch(self):
+        from n2d_workflow import register_artifact
+
+        plan = register_artifact(
+            self.config, "A-P12-REFERENCE-PLAN", "P12", "reference-plan.md",
+            "plan-r1", "reference_plan", "line-a",
+            owner_task="N2D-P12-T02", range_id="range-01")
+        self.assertEqual(plan["result"]["p12_validation"]["record_ids"], ["REFPLAN-001"])
+
+        segments = register_artifact(
+            self.config, "A-P12-SEGMENTS", "P12", "segments.md",
+            "segment-r1", "generation_segments", "line-a",
+            owner_task="N2D-P12-T03", range_id="range-01")
+        self.assertEqual(segments["result"]["p12_validation"]["record_ids"], ["SEGMENT-001"])
+
+        with self.assertRaises(Exception) as caught:
+            register_artifact(
+                self.config, "A-P12-BAD-OWNER", "P12", "reference-plan.md",
+                "plan-r1", "reference_plan", "line-a",
+                owner_task="N2D-P12-T03", range_id="range-01")
+        self.assertEqual(caught.exception.code, "P12_ARTIFACT_OWNER_AND_RANGE_REQUIRED")
+
+        with self.assertRaises(Exception) as caught:
+            register_artifact(
+                self.config, "A-P12-NO-RANGE", "P12", "reference-plan.md",
+                "plan-r1", "reference_plan", "line-a",
+                owner_task="N2D-P12-T02")
+        self.assertEqual(caught.exception.code, "P12_ARTIFACT_OWNER_AND_RANGE_REQUIRED")
+
+    def test_generation_segment_source_can_also_carry_its_reference_plan(self):
+        from n2d_workflow import register_artifact
+        mixed_plan = {"id": "REFPLAN-MIXED", "kind": "reference_plan",
+                      "scope": {"project": "demo", "workline": "line-a", "range": "range-01"},
+                      "uses": []}
+        mixed_segment = json.loads(json.dumps(self.segment))
+        mixed_segment["id"] = "SEGMENT-MIXED"
+        mixed_segment["segment"]["id"] = "SEGMENT-MIXED"
+        mixed_segment["segment"]["reference_bindings"][0]["segment_id"] = "SEGMENT-MIXED"
+        mixed_segment["segment"]["reference_plan_ref"] = ref(
+            "A-P12-MIXED", "mixed-r1", "REFPLAN-MIXED")
+        source = ""
+        for row in (mixed_plan, mixed_segment):
+            source += (f"<!-- N2D-RECORD: {row['id']} -->\n\n```json\n"
+                       + json.dumps(row, ensure_ascii=False) + "\n```\n")
+        (self.root / "mixed-p12.md").write_text(source, encoding="utf-8")
+        register_artifact(self.config, "A-P12-MIXED", "P12", "mixed-p12.md",
+                          "mixed-r1", "generation_segments", "line-a",
+                          owner_task="N2D-P12-T03", range_id="range-01")
+        _, _, rows, diagnostics = records(self.config, "line-a", "range-01")
+        self.assertEqual(diagnostics, [])
+        result = validate_segment_sources(mixed_segment, rows, diagnostics)
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
+    def test_p12_source_content_cannot_change_without_revision_advance(self):
+        from n2d_workflow import register_artifact
+        register_artifact(self.config, "A-P12-REFERENCE-PLAN", "P12", "reference-plan.md",
+                          "plan-r1", "reference_plan", "line-a",
+                          owner_task="N2D-P12-T02", range_id="range-01")
+        source = self.root / "reference-plan.md"
+        source.write_text(source.read_text(encoding="utf-8") + "\n<!-- unregistered edit -->\n",
+                          encoding="utf-8")
+        result = query(self.config, "line-a", "reference_plan", range_id="range-01")
+        self.assertIn("P12_ARTIFACT_DIGEST_MISMATCH",
+                      {item["code"] for item in result["diagnostics"]})
+        self.assertEqual(result["records"], [])
+    def test_p12_phase_submission_uses_registered_sources_and_waits_for_user(self):
+        from n2d_workflow import register_artifact, set_task_status, submit_phase
+        register_artifact(self.config, "A-P12-REFERENCE-PLAN", "P12", "reference-plan.md",
+                          "plan-r1", "reference_plan", "line-a",
+                          owner_task="N2D-P12-T02", range_id="range-01")
+        register_artifact(self.config, "A-P12-SEGMENTS", "P12", "segments.md",
+                          "segment-r1", "generation_segments", "line-a",
+                          owner_task="N2D-P12-T03", range_id="range-01")
+        for number in range(1, 6):
+            set_task_status(self.config, f"N2D-P12-T{number:02d}", "completed",
+                            workline="line-a", range_id="range-01")
+        report = self.root / "P12-delivery.md"
+        report.write_text("P12阶段交付报告：测试夹具。", encoding="utf-8")
+        submitted = submit_phase(self.config, "P12", "P12-delivery.md",
+                                 ["A-P12-REFERENCE-PLAN", "A-P12-SEGMENTS"],
+                                 workline="line-a", range_id="range-01")
+        self.assertEqual(submitted["result"]["status"], "awaiting_user_confirmation")
+        self.assertEqual(submitted["result"]["artifact_refs"],
+                         ["A-P12-REFERENCE-PLAN", "A-P12-SEGMENTS"])
+    def test_p12_sources_are_filtered_by_explicit_batch(self):
+        plan = {"id": "REFPLAN-002", "kind": "reference_plan",
+                "scope": {"project": "demo", "workline": "line-a", "range": "range-02"}}
+        source = "<!-- N2D-RECORD: REFPLAN-002 -->\n\n```json\n" + json.dumps(plan, ensure_ascii=False) + "\n```\n"
+        (self.root / "reference-plan-02.md").write_text(source, encoding="utf-8")
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["artifacts"].append({
+            "artifact_id": "A-P12-REFERENCE-PLAN-02", "owner_phase": "P12",
+            "owner_task": "N2D-P12-T02", "path": "reference-plan-02.md",
+            "revision": "plan-r2", "kind": "reference_plan", "range": "range-02",
+            "workline": "line-a"
+        })
+        state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+
+        range_one = records(self.config, "line-a", "range-01")[2]
+        range_two = records(self.config, "line-a", "range-02")[2]
+        one_ids = {row["id"] for row in range_one if row["kind"] == "reference_plan"}
+        two_ids = {row["id"] for row in range_two if row["kind"] == "reference_plan"}
+        self.assertEqual(one_ids, {"REFPLAN-001"})
+        self.assertEqual(two_ids, {"REFPLAN-002"})
+
+        unscoped = records(self.config, "line-a")[3]
+        self.assertIn("RANGE_SCOPE_REQUIRED", {item["code"] for item in unscoped})
+        unscoped_query = query(self.config, "line-a", "reference_plan")
+        self.assertEqual(unscoped_query["records"], [])
+        self.assertIn("MATCH_COVERAGE_UNVERIFIED",
+                      {item["code"] for item in unscoped_query["diagnostics"]})
     def test_p14_package_consumes_all_production_source_families(self):
         import hashlib
         from n2d_audio import compile_audio
@@ -162,10 +273,10 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         state = json.loads(state_path.read_text(encoding="utf-8"))
         state["artifacts"].append({"artifact_id": "p13-audio", "path": "audio.md",
                                    "revision": "audio-r1", "kind": "audio_editing_plan",
-                                   "workline": "line-a"})
+                                   "workline": "line-a", "range": "range-01"})
         state["artifacts"].append({"artifact_id": "p13-cue", "path": "cue.md",
                                    "revision": "cue-r1", "kind": "audio_editing_plan",
-                                   "workline": "line-a"})
+                                   "workline": "line-a", "range": "range-01"})
         state_path.write_text(json.dumps(state), encoding="utf-8")
         sound_ref = ref("p13-audio", "audio-r1", "SOUND-001")
         sound_ref["sha256"] = hashlib.sha256((self.root / "audio.md").read_bytes()).hexdigest()
@@ -281,7 +392,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data["style_source_ref"] = ref("A-P10-ASSETS", "asset-r1", "CHAR-001")
         def invoke():
             return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "video",
-                "--input", "-", "--config", str(self.config), "--workline", "line-a"],
+                "--input", "-", "--config", str(self.config), "--workline", "line-a", "--range", "range-01"],
                 input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
         run = invoke()
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
@@ -354,7 +465,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         state = json.loads(state_path.read_text(encoding="utf-8"))
         state["artifacts"].append({
             "artifact_id": "p10-independent", "path": "independent.md",
-            "revision": "independent-r1", "kind": "asset_inventory", "workline": "line-a"})
+            "revision": "independent-r1", "kind": "asset_inventory", "workline": "line-a", "range": "all"})
         (self.root / "independent.md").write_text(
             '<!-- N2D-RECORD: CHAR-002 -->\n\n```json\n'
             + json.dumps({"id": "CHAR-002", "kind": "asset", "aliases": ["乙"]})
@@ -569,6 +680,41 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertIn("P11_SHOT_SOURCE_DOMAIN_MISMATCH", {x["code"] for x in result["diagnostics"]})
 
 
+    def test_p12_can_use_an_explicitly_shared_upstream_asset_from_another_batch(self):
+        shared_asset = {"id": "CHAR-003", "kind": "asset", "aliases": ["跨批次共享角色"]}
+        (self.root / "shared-asset.md").write_text(
+            "<!-- N2D-RECORD: CHAR-003 -->\n\n```json\n"
+            + json.dumps(shared_asset, ensure_ascii=False) + "\n```\n", encoding="utf-8")
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["artifacts"].append({
+            "artifact_id": "A-P10-SHARED-CHAR", "owner_phase": "P10",
+            "owner_task": "N2D-P10-T03", "path": "shared-asset.md",
+            "revision": "shared-r1", "kind": "asset_supplement",
+            "range": "range-02", "shared_with_ranges": ["range-01"],
+            "workline": "line-a"
+        })
+        state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["reference_plan"][0]["ref"] = ref(
+            "A-P10-SHARED-CHAR", "shared-r1", "CHAR-003", range_id="range-02")
+        _, _, rows, diagnostics = records(self.config, "line-a", "range-01")
+        shared_rows = [row for row in rows if row.get("id") == "CHAR-003"]
+        self.assertEqual(len(shared_rows), 1, diagnostics)
+        self.assertTrue(shared_rows[0].get("access", {}).get("shared_range"))
+        result = validate_segment_sources(data, rows, diagnostics)
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
+    def test_p12_reference_must_match_the_current_batch(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["reference_plan"][0]["ref"]["scope"]["range"] = "range-02"
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("PROJECT_REFERENCE_RANGE_MISMATCH", {item["code"] for item in result["diagnostics"]})
+
+    def test_video_check_requires_one_explicit_batch(self):
+        proc = self.run_video_check(self.segment, "--config", self.config, "--workline", "line-a")
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        result = json.loads(proc.stdout)
+        self.assertIn("P12_RANGE_SCOPE_REQUIRED", {item["code"] for item in result["diagnostics"]})
     def test_p10_asset_content_digest_must_match_resolved_source(self):
         data = json.loads(json.dumps(self.segment))
         data["segment"]["reference_plan"][0]["ref"]["sha256"] = "0" * 64
@@ -585,7 +731,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         ], capture_output=True, text=True, encoding="utf-8")
 
     def test_video_check_cli_resolves_p10_p11_sources_when_project_is_supplied(self):
-        proc = self.run_video_check(self.segment, "--config", self.config, "--workline", "line-a")
+        proc = self.run_video_check(self.segment, "--config", self.config, "--workline", "line-a",
+                                    "--range", "range-01")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         result = json.loads(proc.stdout)
         self.assertEqual(result["status"], "OK")
@@ -597,7 +744,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data["segment"]["ordered_spans"][0]["shot_ref"] = "SHOT-MISSING"
         data["segment"]["ordered_spans"][0]["source_domain"] = "shot:SHOT-MISSING"
         data["segment"]["ordered_spans"][0]["source_interval"]["domain"] = "shot:SHOT-MISSING"
-        proc = self.run_video_check(data, "--config", self.config, "--workline", "line-a")
+        proc = self.run_video_check(data, "--config", self.config, "--workline", "line-a", "--range", "range-01")
         self.assertEqual(proc.returncode, 1)
         self.assertIn("P11_SHOT_NOT_FOUND", {x["code"] for x in json.loads(proc.stdout)["diagnostics"]})
 

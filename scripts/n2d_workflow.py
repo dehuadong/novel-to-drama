@@ -150,12 +150,39 @@ def set_task_status(config, task_id, status, note=None, workline=None, range_id=
 
 
 def suspend_task(config, task_id, by_task, reason, resume_condition, resume_locator,
-                 workline=None, range_id=None):
+                 workline=None, range_id=None, recovery_context=None):
     task_id, by_task = _task_id(task_id), _task_id(by_task)
     if task_id == by_task:
         raise ConfigError("INVALID_SUSPENSION", "A task cannot suspend itself")
     if not all(isinstance(v, str) and v.strip() for v in (reason, resume_condition, resume_locator)):
         raise ConfigError("MISSING_FIELD", "reason, resume_condition and resume_locator are required")
+    if recovery_context is not None:
+        if not isinstance(recovery_context, dict):
+            raise ConfigError("INVALID_RECOVERY_CONTEXT", "recovery_context must be an object")
+        allowed = {"issue_phase", "issue_description", "change_target", "scope_limit",
+                   "source_refs", "updated_refs", "affected_record_ids", "recheck_scope", "upstream_review"}
+        if set(recovery_context) - allowed:
+            raise ConfigError("INVALID_RECOVERY_CONTEXT", "unknown recovery context fields")
+        for key in ("issue_phase", "issue_description", "change_target", "scope_limit",
+                    "recheck_scope", "upstream_review"):
+            value = recovery_context.get(key)
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ConfigError("INVALID_RECOVERY_CONTEXT", key)
+        if recovery_context.get("issue_phase") not in (None, "P10", "P11", "P12", "P13", "P14"):
+            raise ConfigError("INVALID_RECOVERY_CONTEXT", "issue_phase")
+        if recovery_context.get("issue_phase") is not None:
+            routed_phase = by_task.split("-")[1]
+            if routed_phase != recovery_context["issue_phase"]:
+                raise ConfigError("RECOVERY_ROUTE_PHASE_MISMATCH", by_task)
+        for key in ("source_refs", "updated_refs", "affected_record_ids"):
+            value = recovery_context.get(key, [])
+            if not isinstance(value, list):
+                raise ConfigError("INVALID_RECOVERY_CONTEXT", key)
+            if key in ("source_refs", "updated_refs") and any(not isinstance(item, dict) for item in value):
+                raise ConfigError("INVALID_RECOVERY_CONTEXT", key)
+            if key == "affected_record_ids" and any(not isinstance(item, str) or not item.strip() for item in value):
+                raise ConfigError("INVALID_RECOVERY_CONTEXT", key)
+        recovery_context = dict(recovery_context)
     def apply(state, _root):
         workflow = _workflow(state)
         scope = _scope(state, workline, range_id)
@@ -174,11 +201,15 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
         current["status"] = "suspended"
         current["suspension_id"] = suspension_id
         current["resume_locator"] = resume_locator
+        if recovery_context is not None:
+            current["recovery_context"] = recovery_context
         current["updated_at"] = datetime.now(timezone.utc).isoformat()
         workflow["suspensions"].append({
             "suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
             "reason": reason, "resume_condition": resume_condition,
-            "resume_locator": resume_locator, **scope, "status": "open",
+            "resume_locator": resume_locator,
+            **({"recovery_context": recovery_context} if recovery_context is not None else {}),
+            **scope, "status": "open",
             "created_at": datetime.now(timezone.utc).isoformat()
         })
         return {"suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
@@ -211,7 +242,9 @@ def resume_task(config, task_id, condition_met=False, note=None, workline=None, 
         task["updated_at"] = datetime.now(timezone.utc).isoformat()
         task.pop("suspension_id", None)
         return {"suspension_id": item["suspension_id"], "task_id": task_id, **scope,
-                "resume_locator": item["resume_locator"], "status": "in_progress", "resumed": True}
+                "resume_locator": item["resume_locator"],
+                **({"recovery_context": item["recovery_context"]} if "recovery_context" in item else {}),
+                "status": "in_progress", "resumed": True}
     return _mutate(config, apply)
 
 
@@ -264,6 +297,17 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
                 artifact_range = item.get("range")
                 if artifact_range != scope["range"] and artifact_range != "all" and scope["range"] not in item.get("shared_with_ranges", []):
                     raise ConfigError("P10_ASSET_RANGE_MISMATCH", artifact_ref)
+            if phase == "P12":
+                expected = {"reference_plan": "N2D-P12-T02",
+                            "generation_segments": "N2D-P12-T03"}
+                artifact_range = item.get("range")
+                if item.get("kind") not in expected:
+                    raise ConfigError("P12_HANDOFF_REQUIRES_P12_SOURCES", artifact_ref)
+                if item.get("owner_task") != expected[item["kind"]]:
+                    raise ConfigError("P12_ARTIFACT_OWNER_TASK_REQUIRED", artifact_ref)
+                if (artifact_range != scope["range"] and artifact_range != "all"
+                        and scope["range"] not in item.get("shared_with_ranges", [])):
+                    raise ConfigError("P12_ARTIFACT_RANGE_MISMATCH", artifact_ref)
             if not isinstance(item.get("revision"), str) or not item["revision"].strip():
                 raise ConfigError("PHASE_ARTIFACT_REVISION_MISSING", artifact_ref)
             artifact_path = inside(root, item.get("path"))
@@ -360,6 +404,13 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
     if owner_phase == "P11" and kind == "storyboard":
         if owner_task != "N2D-P11-T04" or range_id is None or not isinstance(range_id, str) or not range_id.strip():
             raise ConfigError("P11_STORYBOARD_OWNER_AND_RANGE_REQUIRED", artifact_id)
+    if owner_phase == "P12":
+        expected = {"reference_plan": "N2D-P12-T02",
+                    "generation_segments": "N2D-P12-T03"}
+        if kind not in expected:
+            raise ConfigError("P12_ARTIFACT_KIND_UNSUPPORTED", kind)
+        if owner_task != expected[kind] or range_id is None or not isinstance(range_id, str) or not range_id.strip():
+            raise ConfigError("P12_ARTIFACT_OWNER_AND_RANGE_REQUIRED", artifact_id)
     def apply(state, root):
         target = inside(root, path)
         if not target.is_file():
@@ -373,6 +424,11 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
             from n2d_project import validate_p11_storyboard_source
             data, _ = load_config(config)
             storyboard_source = validate_p11_storyboard_source(target, data["project_id"], workline)
+        p12_source = None
+        if owner_phase == "P12":
+            from n2d_project import validate_p12_source
+            data, _ = load_config(config)
+            p12_source = validate_p12_source(target, data["project_id"], workline, range_id, kind)
         artifacts = state.setdefault("artifacts", [])
         if not isinstance(artifacts, list):
             raise ConfigError("INVALID_ARTIFACT_REGISTRY", str(artifacts))
@@ -415,6 +471,8 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
             result["index_validation"] = asset_source
         if storyboard_source is not None:
             result["storyboard_validation"] = storyboard_source
+        if p12_source is not None:
+            result["p12_validation"] = p12_source
         return result
     return _mutate(config, apply)
 

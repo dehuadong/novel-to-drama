@@ -66,6 +66,7 @@ def main(argv=None):
     workflow.add_argument("--reason")
     workflow.add_argument("--resume-condition")
     workflow.add_argument("--resume-locator")
+    workflow.add_argument("--recovery-context")
     workflow.add_argument("--condition-met", action="store_true")
     workflow.add_argument("--phase")
     workflow.add_argument("--report-path")
@@ -89,12 +90,13 @@ def main(argv=None):
         if compile_kind in ("image", "preview", "video", "audio", "package"):
             command.add_argument("--config")
             command.add_argument("--workline")
-        if compile_kind in ("preview", "package"):
+        if compile_kind in ("preview", "video", "package"):
             command.add_argument("--range")
     video_check = sub.add_parser("video-check")
     video_check.add_argument("--input", required=True)
     video_check.add_argument("--config")
     video_check.add_argument("--workline")
+    video_check.add_argument("--range")
     storyboard = sub.add_parser("storyboard")
     storyboard.add_argument("action", choices=["validate", "apply-events"])
     storyboard.add_argument("--input", required=True)
@@ -341,9 +343,41 @@ def main(argv=None):
                     if not args.config or not args.workline:
                         raise ConfigError("MISSING_FIELD", "video project resolution requires both --config and --workline")
                     from n2d_project import records
-                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
-                    if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
-                        raise ConfigError("PACKAGE_SCOPE_MISMATCH", "video scope must match --config and --workline")
+                    if not args.range or args.range == "*":
+                        raise ConfigError("P12_RANGE_SCOPE_REQUIRED", "video compilation requires one explicit --range")
+                    project_data, project_root, indexed, index_diagnostics = records(args.config, args.workline, args.range)
+                    from n2d_core import select_part, inside, script_path
+                    state_path = inside(project_root, select_part(project_data, "production")["state_path"])
+                    source_guards = [
+                        {"path": str(Path(args.config).resolve()),
+                         "sha256": hashlib.sha256(Path(args.config).read_bytes()).hexdigest()},
+                        {"path": str(state_path),
+                         "sha256": hashlib.sha256(state_path.read_bytes()).hexdigest()}
+                    ]
+                    state_data = json.loads(state_path.read_text(encoding="utf-8"))
+                    for artifact in state_data.get("artifacts", []):
+                        source_locator = artifact.get("path")
+                        if not isinstance(source_locator, str) or not source_locator.strip():
+                            continue
+                        try:
+                            registered_source = inside(project_root, source_locator)
+                        except ConfigError:
+                            continue
+                        if registered_source.is_file():
+                            try:
+                                source_digest = hashlib.sha256(registered_source.read_bytes()).hexdigest()
+                            except OSError as exc:
+                                raise ConfigError("PROJECT_SOURCE_GUARD_UNREADABLE", source_locator) from exc
+                            source_guards.append({"path": str(registered_source), "sha256": source_digest})
+                    script_ref_for_guard = project_data.get("inputs", {}).get("script_ref")
+                    if script_ref_for_guard:
+                        script_file = script_path(project_root, project_data)
+                        source_guards.append({"path": str(script_file),
+                                              "sha256": hashlib.sha256(script_file.read_bytes()).hexdigest()})
+                    if (data.get("scope", {}).get("project") != project_data["project_id"]
+                            or data.get("scope", {}).get("workline") != args.workline
+                            or data.get("scope", {}).get("range") != args.range):
+                        raise ConfigError("VIDEO_SCOPE_MISMATCH", "video scope must match --config, --workline and --range")
                     from n2d_video import validate_segment_sources
                     integrated = validate_segment_sources(data, indexed, index_diagnostics)
                     validation["diagnostics"].extend(integrated["diagnostics"])
@@ -351,6 +385,10 @@ def main(argv=None):
                     warnings = [d for d in validation["diagnostics"] if d.get("severity") == "warning"]
                     validation["status"] = "ERROR" if errors else "PARTIAL" if warnings else "OK"
                     validation["cross_stage"] = {"status": integrated["status"], "coverage": integrated["coverage"]}
+                    if integrated["status"] == "ERROR":
+                        raise ConfigError("VIDEO_SOURCE_INVALID", ", ".join(
+                            item["code"] for item in integrated["diagnostics"]
+                            if item.get("severity", "error") == "error"))
                     used_refs = [data["segment"].get(key) for key in
                                  ("entry_state_ref", "exit_state_ref", "reference_plan_ref")]
                     used_refs.extend(item.get("ref") for item in data["segment"].get("reference_plan", [])
@@ -512,7 +550,11 @@ def main(argv=None):
                     raise ConfigError("MISSING_FIELD", "cross-stage video-check requires both --config and --workline")
                 from n2d_project import records
                 from n2d_video import validate_segment_sources
-                _, _, project_records, project_diagnostics = records(args.config, args.workline)
+                if not args.range or args.range == "*":
+                    raise ConfigError("P12_RANGE_SCOPE_REQUIRED", "video-check requires one explicit --range")
+                if data.get("scope", {}).get("range") != args.range:
+                    raise ConfigError("VIDEO_SCOPE_MISMATCH", "video scope must match --range")
+                _, _, project_records, project_diagnostics = records(args.config, args.workline, args.range)
                 integrated = validate_segment_sources(data, project_records, project_diagnostics)
                 for item in integrated["diagnostics"]:
                     if item not in result["diagnostics"]:
@@ -572,9 +614,15 @@ def main(argv=None):
             elif args.action == "task-set":
                 result = set_task_status(args.config, args.task, args.status, args.note, args.workline, args.range)
             elif args.action == "suspend":
+                recovery_context = None
+                if args.recovery_context:
+                    try:
+                        recovery_context = json.loads(args.recovery_context)
+                    except ValueError as exc:
+                        raise ConfigError("INVALID_RECOVERY_CONTEXT", str(exc)) from exc
                 result = suspend_task(args.config, args.task, args.by_task, args.reason,
                                       args.resume_condition, args.resume_locator,
-                                      args.workline, args.range)
+                                      args.workline, args.range, recovery_context)
             elif args.action == "resume":
                 result = resume_task(args.config, args.task, args.condition_met, args.note, args.workline, args.range)
             elif args.action == "phase-submit":

@@ -14,14 +14,14 @@ from n2d_project import query
 
 
 def ref(workline="line-a", artifact="asset-source", revision="1"):
-    return {"scope": {"project": "demo", "workline": workline},
+    return {"scope": {"project": "demo", "workline": workline, "range": "range-01"},
             "artifact_id": artifact, "revision": revision}
 
 
 def payload():
     return {
         "schema_version": 1,
-        "scope": {"project": "demo", "workline": "line-a"},
+        "scope": {"project": "demo", "workline": "line-a", "range": "range-01"},
         "source_versions": {"script": "r1", "storyboard": "r2"},
         "segment": {
             "id": "SEG-001",
@@ -370,8 +370,10 @@ class ProjectQueryTests(unittest.TestCase):
             }, ensure_ascii=False), encoding="utf-8")
             (root / "state.json").write_text(json.dumps({
                 "project_id": "demo", "part": "production",
-                "artifacts": [{"artifact_id": "p12-segments", "kind": "generation_segments",
-                               "path": "segments.md", "revision": "r1", "workline": "line-a"}]
+                "artifacts": [{"artifact_id": "A-P12-SEGMENTS", "owner_phase": "P12",
+                               "owner_task": "N2D-P12-T03", "kind": "generation_segments",
+                               "path": "segments.md", "revision": "r1", "range": "all",
+                               "workline": "line-a"}]
             }), encoding="utf-8")
             result = query(config, "line-a", "generation_segment", "SEG-001")
             self.assertEqual([row["id"] for row in result["records"]], ["SEG-001"])
@@ -422,8 +424,16 @@ class VideoCLITests(unittest.TestCase):
                     f"<!-- N2D-RECORD: {ident} -->\n\n```json\n"
                     + json.dumps(payload_data, ensure_ascii=False) + "\n```\n",
                     encoding="utf-8")
+                owner_phase = {"storyboard": "P11", "asset_inventory": "P10",
+                               "reference_plan": "P12"}[kind]
+                owner_task = {"storyboard": "N2D-P11-T04", "asset_inventory": "N2D-P10-T01",
+                              "reference_plan": "N2D-P12-T02"}[kind]
+                artifact_id = {"storyboard": "A-P11-BOARD", "asset_inventory": "A-P10-ASSETS",
+                               "reference_plan": "A-P12-REFERENCE"}[kind]
                 artifacts.append({"artifact_id": artifact_id, "kind": kind, "path": filename,
-                                  "revision": revision, "workline": "line-a"})
+                                  "revision": revision, "workline": "line-a",
+                                  "owner_phase": owner_phase, "owner_task": owner_task,
+                                  "range": "all" if kind == "asset_inventory" else "range-01"})
             (root / "state.json").write_text(json.dumps({
                 "schema_version": 1, "project_id": "demo", "part": "production",
                 "current_phase": "P12", "status": "pending", "open_questions": [],
@@ -436,15 +446,16 @@ class VideoCLITests(unittest.TestCase):
                 "inputs": {"script_ref": {"path": "script.md", "revision": "script-r1"}}
             }), encoding="utf-8")
             data = payload()
-            data["segment"]["entry_state_ref"].update({"artifact_id": "p11-board", "record_id": "SB-1"})
-            data["segment"]["exit_state_ref"].update({"artifact_id": "p11-board", "record_id": "SB-1"})
-            data["segment"]["reference_plan_ref"].update({"revision": "r3", "record_id": "RP1"})
+            data["segment"]["entry_state_ref"].update({"artifact_id": "A-P11-BOARD", "record_id": "SB-1"})
+            data["segment"]["exit_state_ref"].update({"artifact_id": "A-P11-BOARD", "record_id": "SB-1"})
+            data["segment"]["reference_plan_ref"].update({"artifact_id": "A-P12-REFERENCE",
+                                                           "revision": "r3", "record_id": "RP1"})
             data["segment"]["reference_plan"][0]["ref"].update({
-                "artifact_id": "p10-assets", "revision": "r1", "record_id": "A1"})
+                "artifact_id": "A-P10-ASSETS", "revision": "r1", "record_id": "A1"})
             source = root / "segment.json"
             source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             result = self.run_cli("compile", "video", "--input", source,
-                                  "--config", config, "--workline", "line-a")
+                                  "--config", config, "--workline", "line-a", "--range", "range-01")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             envelope = json.loads(result.stdout)
             self.assertEqual(envelope["status"], "OK")
@@ -452,6 +463,30 @@ class VideoCLITests(unittest.TestCase):
             self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["shots"], 2)
             self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["assets"], 1)
             self.assertEqual(len(envelope["input_versions"]["resolved"]), 3)
+
+            missing_range = self.run_cli("compile", "video", "--input", source,
+                                           "--config", config, "--workline", "line-a")
+            self.assertEqual(missing_range.returncode, 1, missing_range.stdout + missing_range.stderr)
+            self.assertEqual(json.loads(missing_range.stdout)["diagnostics"][0]["code"],
+                             "P12_RANGE_SCOPE_REQUIRED")
+
+            storyboard_path = root / "storyboard.md"
+            storyboard_bytes = storyboard_path.read_bytes()
+            overwrite = self.run_cli("compile", "video", "--input", source,
+                                     "--config", config, "--workline", "line-a",
+                                     "--range", "range-01", "--output", storyboard_path)
+            self.assertEqual(overwrite.returncode, 1, overwrite.stdout + overwrite.stderr)
+            self.assertEqual(json.loads(overwrite.stdout)["diagnostics"][0]["code"],
+                             "OUTPUT_OVERWRITES_PROJECT_SOURCE")
+            self.assertEqual(storyboard_path.read_bytes(), storyboard_bytes)
+
+            data["segment"]["reference_plan"][0]["ref"]["scope"]["range"] = "range-02"
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            stale_batch = self.run_cli("compile", "video", "--input", source,
+                                       "--config", config, "--workline", "line-a", "--range", "range-01")
+            self.assertEqual(stale_batch.returncode, 1, stale_batch.stdout + stale_batch.stderr)
+            self.assertEqual(json.loads(stale_batch.stdout)["diagnostics"][0]["code"],
+                             "VIDEO_SOURCE_INVALID")
 
     def test_compile_video_json_envelope(self):
         with tempfile.TemporaryDirectory() as tmp:
