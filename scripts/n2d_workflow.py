@@ -152,7 +152,7 @@ def set_task_status(config, task_id, status, note=None, workline=None, range_id=
 
 
 def suspend_task(config, task_id, by_task, reason, resume_condition, resume_locator,
-                 workline=None, range_id=None, recovery_refs=None):
+                 workline=None, range_id=None, recovery_refs=None, require_local_confirmation=False):
     task_id, by_task = _task_id(task_id), _task_id(by_task)
     if task_id == by_task:
         raise ConfigError("INVALID_SUSPENSION", "A task cannot suspend itself")
@@ -189,6 +189,8 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
         if recovery_refs is not None and (not isinstance(recovery_refs, list)
                 or not recovery_refs or any(not isinstance(v, str) or not v.strip() for v in recovery_refs)):
             raise ConfigError("INVALID_RECOVERY_REFS", task_id)
+        if require_local_confirmation and not recovery_refs:
+            raise ConfigError("RECOVERY_TARGETS_REQUIRED", task_id)
         recovery_artifacts = [
             {"artifact_id": a["artifact_id"], "revision": a.get("revision"), "sha256": a.get("sha256")}
             for a in state.get("artifacts", [])
@@ -203,7 +205,7 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
         workflow["suspensions"].append({
             "suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
             "reason": reason, "resume_condition": resume_condition,
-            "resume_locator": resume_locator, "recovery_baseline": recovery_artifacts, "recovery_refs": recovery_refs, **scope, "status": "open",
+            "resume_locator": resume_locator, "recovery_baseline": recovery_artifacts, "recovery_refs": recovery_refs, "require_local_confirmation": require_local_confirmation, **scope, "status": "open",
             "created_at": datetime.now(timezone.utc).isoformat()
         })
         return {"suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
@@ -291,6 +293,10 @@ def resume_task(config, task_id, condition_met=False, note=None, workline=None, 
             target = inside(_root, artifact["path"])
             if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != artifact.get("sha256"):
                 raise ConfigError("RECOVERY_ARTIFACT_CONTENT_MISMATCH", aid)
+            if item.get("require_local_confirmation"):
+                evidence = {"artifact_id": aid, "revision": artifact.get("revision"), "sha256": artifact.get("sha256")}
+                if evidence not in item.get("local_confirmation", {}).get("versions", []):
+                    raise ConfigError("RECOVERY_LOCAL_CONFIRMATION_REQUIRED", aid)
             baseline = baselines.get(aid, {})
             if (artifact.get("revision"), artifact.get("sha256")) != (baseline.get("revision"), baseline.get("sha256")):
                 evidence = {"artifact_id": aid, "revision": artifact.get("revision"), "sha256": artifact.get("sha256")}
