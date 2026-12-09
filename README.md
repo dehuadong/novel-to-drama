@@ -35,7 +35,7 @@
 
 项目状态、任务和核心产物按既有清单原位维护，不追加过程日志；历史由 Git 保存。上游变化时只复核受影响下游。
 
-CI仅用于技能包、开发脚本、测试和工作流的开发维护；P0—P14创作阶段不接入CI。GitHub Actions只在技能/工具相关文件变更时运行单元测试与技能结构检查。`validate_project.py` 和 `validate_artifacts.py` 是按需手动运行的项目辅助工具，不由CI自动执行。核验命令及检查范围见 [scripts/README.md](scripts/README.md)。项目辅助核验不替代内容审查或用户验收，创作阶段也不以CI状态作为门禁。
+CI仅用于技能包、开发脚本、测试和工作流的开发维护；P0—P14创作阶段不接入CI。GitHub Actions只在技能/工具相关文件变更时运行单元测试与技能结构检查。项目配置、任务资源及阶段输入可通过统一入口 `python scripts/n2d.py check --config FILE --part PART --phase PHASE` 按需手动检查；检查结果不替代内容审查或用户验收，创作阶段也不以CI状态作为门禁。命令范围见 [scripts/README.md](scripts/README.md)。
 
 ## 工作边界
 

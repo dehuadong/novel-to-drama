@@ -62,6 +62,13 @@ class CLITests(unittest.TestCase):
         # Skill-package validation remains an active developer tool.
         self.assertTrue((ROOT / "scripts" / "validate_skills.py").is_file())
 
+    def test_retired_project_argument_aliases_are_rejected(self):
+        for args in (("project", "query", "--project", "project.json", "--workline", "line"),
+                     ("video-check", "--input", "segment.json", "--project", "project.json")):
+            result = self.invoke(*args, code=1)
+            self.assertEqual(result["status"], "ERROR")
+            self.assertEqual(result["diagnostics"][0]["code"], "INVALID_ARGUMENTS")
+
     def test_json_argument_errors(self):
         for args in ((), ("check",), ("config", "--part", "invalid"), ("unknown",)):
             result = self.invoke(*args, code=1)

@@ -56,6 +56,9 @@ class CIScopePolicyTests(unittest.TestCase):
         self.assertIn("P0—P14", policy)
         self.assertIn("不接入CI", policy)
         self.assertIn("手动运行", policy)
+        self.assertIn("scripts/n2d.py check", policy)
+        self.assertNotIn("validate_project.py", policy)
+        self.assertNotIn("validate_artifacts.py", policy)
         self.assertIn("CI未运行也不构成阶段阻塞", policy)
 
     def test_phase_acceptance_depends_on_content_review_not_automated_checks(self):
