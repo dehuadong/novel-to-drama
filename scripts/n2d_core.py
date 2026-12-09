@@ -75,11 +75,10 @@ def validate_config(path, data):
         if state in states or state == Path(path).resolve():
             raise ConfigError("PATH_COLLISION", str(state))
         states.add(state)
-        outputs = part.get("output_paths", {})
-        if not isinstance(outputs, dict):
-            raise ConfigError("INVALID_OUTPUTS", name)
-        for value in outputs.values():
-            inside(root, value)
+        # Phase output directories are owned by P10-P14 skills, never by P0.
+        # Drop obsolete output_paths from the in-memory configuration; it is not
+        # validated, created, returned, or used by any shared initializer.
+        part.pop("output_paths", None)
     return data, root
 
 
@@ -163,7 +162,8 @@ def _initialize(config_path, data, *, apply=False, extend=False):
         target = inside(root, data["parts"][name]["state_path"])
         writes[target] = {"schema_version": 1, "project_id": data["project_id"],
                           "part": name, "current_phase": PARTS[name],
-                          "status": "pending", "artifacts": [], "open_questions": []}
+                          "status": "pending", "artifacts": [], "open_questions": [],
+                          "workflow": {"tasks": {}, "suspensions": [], "phase_handoffs": {}}}
     targets = set(writes) | {config_path}
     for target in targets:
         if target == script or any(other != target and other.is_relative_to(target) for other in targets):
