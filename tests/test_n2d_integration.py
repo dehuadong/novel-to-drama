@@ -150,7 +150,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 "schema_version": 1, "scope": {"project": "demo", "workline": "line-a", "range": "all"},
                 "source_versions": {"storyboard": "r2"},
                 "segment": {
-                    "id": "SEG1", "planned_generation_duration_ms": 6000,
+                    "id": "SEG1", "model_key": "happywan", "planned_generation_duration_ms": 6000,
                     "entry_state_ref": {"scope": {"project": "demo", "workline": "line-a", "range": "all"},
                                         "artifact_id": "A-P11-BOARD", "revision": "r2", "record_id": "SB1"},
                     "exit_state_ref": {"scope": {"project": "demo", "workline": "line-a", "range": "all"},
