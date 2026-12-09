@@ -676,6 +676,9 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data["segment"]["reference_plan"][0]["ref"] = ref(
             "A-P10-SHARED-CHAR", "shared-r1", "CHAR-003", range_id="range-02")
         _, _, rows, diagnostics = records(self.config, "line-a", "range-01")
+        shared_rows = [row for row in rows if row.get("id") == "CHAR-003"]
+        self.assertEqual(len(shared_rows), 1, diagnostics)
+        self.assertTrue(shared_rows[0].get("access", {}).get("shared_range"))
         result = validate_segment_sources(data, rows, diagnostics)
         self.assertEqual(result["status"], "OK", result["diagnostics"])
     def test_p12_reference_must_match_the_current_batch(self):
