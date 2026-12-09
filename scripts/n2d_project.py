@@ -156,14 +156,14 @@ def audit_artifacts(config, workline, range_id=None):
     task_entries = registry_index(SKILL_ROOT, "task-definitions.json", "tasks")
     allowed = {
         "asset_inventory": ("P10", {"N2D-P10-T01", "N2D-P10-T03", "N2D-P10-T04"}),
-        "asset_supplement": ("P10", {"N2D-P10-T03", "N2D-P10-T04"}),
+        "asset_supplement": ("P10", {"N2D-P10-T01", "N2D-P10-T03", "N2D-P10-T04"}),
         "storyboard": ("P11", {"N2D-P11-T04"}),
         "generation_segments": ("P12", {"N2D-P12-T03"}),
         "reference_plan": ("P12", {"N2D-P12-T02"}),
         "audio_editing_plan": ("P13", {"N2D-P13-T01", "N2D-P13-T02", "N2D-P13-T03", "N2D-P13-T04"}),
         "production_prompt_package": ("P14", {"N2D-P14-T05"}),
     }
-    diagnostics, selected, seen_ids, seen_paths = [], [], {}, {}
+    diagnostics, selected, seen_ids = [], [], {}
     for position, item in enumerate(artifacts):
         if not isinstance(item, dict):
             diagnostics.append({"code": "INVALID_ARTIFACT_ENTRY", "position": position})
@@ -266,8 +266,12 @@ def audit_artifacts(config, workline, range_id=None):
         index_range = range_id if range_id is not None else item.get("range")
         cache_key = (item.get("workline"), index_range)
         if cache_key not in indexed_cache:
-            _, _, rows, row_diagnostics = records(config, workline, index_range)
-            indexed_cache[cache_key] = (rows, row_diagnostics)
+            try:
+                _, _, rows, row_diagnostics = records(config, workline, index_range)
+                indexed_cache[cache_key] = (rows, row_diagnostics)
+            except (ConfigError, OSError, ValueError, UnicodeError) as exc:
+                indexed_cache[cache_key] = ([], [{"code": "ARTIFACT_INDEX_INVALID",
+                                                   "detail": getattr(exc, "code", str(exc))}])
         rows, row_diagnostics = indexed_cache[cache_key]
         artifact_id = item.get("artifact_id")
         owned_rows = [row for row in rows if row.get("source_locator", {}).get("artifact_id") == artifact_id]
@@ -275,6 +279,10 @@ def audit_artifacts(config, workline, range_id=None):
             diagnostics.append({"code": "ARTIFACT_INDEX_ENTRY_MISSING", "artifact_id": artifact_id})
         if any(d.get("artifact_id") == artifact_id for d in row_diagnostics):
             diagnostics.append({"code": "ARTIFACT_INDEX_DIAGNOSTIC", "artifact_id": artifact_id})
+        if any(d.get("code") == "ARTIFACT_INDEX_INVALID" for d in row_diagnostics):
+            diagnostics.append({"code": "ARTIFACT_INDEX_INVALID", "artifact_id": artifact_id,
+                                "detail": next(d.get("detail") for d in row_diagnostics
+                                               if d.get("code") == "ARTIFACT_INDEX_INVALID")})
     return {"scope": {"project": data["project_id"], "workline": workline,
                       **({"range": range_id} if range_id is not None else {})},
             "artifacts": [{"artifact_id": item.get("artifact_id"), "owner_phase": item.get("owner_phase"),
