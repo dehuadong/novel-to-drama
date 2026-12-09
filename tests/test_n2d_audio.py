@@ -249,8 +249,9 @@ class AudioProjectIntegrationTests(unittest.TestCase):
                 "artifacts": [
                     {"artifact_id": "p13-audio", "kind": "audio_editing_plan", "path": "audio.md",
                      "revision": "r3", "workline": "line-a"},
-                    {"artifact_id": "p12-segments", "kind": "generation_segments", "path": "segments.md",
-                     "revision": "r2", "workline": "line-a"}
+                    {"artifact_id": "A-P12-SEGMENTS", "owner_phase": "P12",
+                     "owner_task": "N2D-P12-T03", "kind": "generation_segments", "path": "segments.md",
+                     "revision": "r2", "range": "all", "workline": "line-a"}
                 ]}), encoding="utf-8")
             config = root / "config.json"
             config.write_text(json.dumps({
