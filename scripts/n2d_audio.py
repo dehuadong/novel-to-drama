@@ -201,7 +201,7 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
                     and row.get("scope", {}).get("workline") == scope.get("workline")]
     linked, has_refs, p12_sources = [], False, []
     for segment_row in segment_rows:
-        segment = segment_row.get("payload", {})
+        segment = segment_row.get("payload", {}).get("segment", {})
         refs = segment.get("sound_refs", []) if isinstance(segment, dict) else []
         if not isinstance(refs, list):
             diagnostics.append(_diag("INVALID_P12_SOUND_REFS", segment_row.get("id", "P12")))
@@ -241,7 +241,10 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
                     continue
                 if row not in linked:
                     linked.append(row)
-    selected = linked if has_refs else audio_rows
+    selected = list(linked) if has_refs else list(audio_rows)
+    if has_refs:
+        selected.extend(row for row in audio_rows if row.get("kind") == "bgm_cue"
+                        and row.get("scope") == scope and row not in selected)
     if has_refs and not linked:
         diagnostics.append(_diag("P13_AUDIO_NOT_LINKED", "records",
                                   "P12 sound_refs did not resolve to indexed P13 audio records"))
