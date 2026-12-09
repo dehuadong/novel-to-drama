@@ -612,7 +612,7 @@ def build_graph(rows, project, diagnostics, edge_selectors=None):
                                 else "REFERENCE_VERSION_UNVERIFIED" if any(k not in version for k in compared)
                                 else None)
                 if version_code:
-                    diagnostic = {"code": version_code, "id": row["id"], "ref": ref}
+                    diagnostic = {"code": version_code, "id": row["id"], "workline": row["scope"]["workline"], "ref": ref}
                     if diagnostic not in diagnostics:
                         diagnostics.append(diagnostic)
                 graph[key(row)].add(key(target))
