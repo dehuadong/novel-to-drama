@@ -231,6 +231,44 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertIn("NO_INDEXED_MATCH", {item["code"] for item in other_range["diagnostics"]})
 
 
+    def test_p14_registered_package_gate(self):
+        from n2d_workflow import _validate_p14_packages, _workflow, _handoff_key
+        scope = {"workline": "line-a", "range": "range-01"}
+        state = json.loads((self.root / "state.json").read_text(encoding="utf-8"))
+        registered = {a["artifact_id"]: a for a in state["artifacts"]}
+        for phase in ("P10", "P11", "P12", "P13"):
+            _workflow(state)["phase_handoffs"][_handoff_key(phase, scope)] = {
+                "status": "not_applicable" if phase == "P13" else "accepted",
+                "artifact_refs": [a["artifact_id"] for a in state["artifacts"]
+                                  if a["owner_phase"] == phase and a["workline"] == "line-a"]}
+        row = next(r for r in self.rows if r["id"] == "SEGMENT-001")
+        source = {"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                  "record_id": row["id"], **row["version"]}
+        package = {"schema_version": 1, "scope": {"project": "demo", **scope},
+                   "expected_targets": [{"id": "T1"}],
+                   "ordered_batches": [{"id": "B1", "target_ids": ["T1"],
+                       "artifact_refs": [{"ref": source, "covers_target_ids": ["T1"],
+                                          "execution_text": "Synthetic execution text"}]}]}
+        item = {"artifact_id": "A-P14-PACKAGE", "kind": "production_prompt_package",
+                "path": "package.json", "owner_phase": "P14", "owner_task": "N2D-P14-T05",
+                "workline": "line-a", "range": "range-01", "revision": "r1"}
+        registered[item["artifact_id"]] = item
+        state["artifacts"].append(item)
+        (self.root / "state.json").write_text(json.dumps(state), encoding="utf-8")
+        def check():
+            (self.root / "package.json").write_text(json.dumps(package), encoding="utf-8")
+            return _validate_p14_packages(self.config, state, scope, [item["artifact_id"]], registered)
+        check()
+        package["expected_targets"].append({"id": "T2", "status": "not_provided"})
+        with self.assertRaises(Exception) as caught:
+            check()
+        self.assertEqual(caught.exception.code, "P14_PACKAGE_INCOMPLETE")
+        package["expected_targets"].pop()
+        _workflow(state)["phase_handoffs"][_handoff_key("P12", scope)]["artifact_refs"] = []
+        with self.assertRaises(Exception) as caught:
+            check()
+        self.assertEqual(caught.exception.code, "P14_PACKAGE_SOURCE_NOT_ACCEPTED")
+
     def test_p14_package_consumes_all_production_source_families(self):
         import hashlib
         from n2d_audio import compile_audio
