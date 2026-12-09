@@ -66,7 +66,7 @@ Examples:
 ```bash
 python scripts/n2d.py workflow status --config path/to/production-config.json
 python scripts/n2d.py workflow task-set --config path/to/production-config.json --task N2D-P12-T03 --status in_progress
-python scripts/n2d.py workflow suspend --config path/to/production-config.json --task N2D-P12-T03 --by-task N2D-P10-T03 --reason "人物服饰资产需要修订" --resume-condition "P10资产审查完成"
+python scripts/n2d.py workflow suspend --config path/to/production-config.json --task N2D-P12-T03 --by-task N2D-P10-T03 --reason "人物服饰资产需要修订" --resume-condition "P10资产审查完成" --resume-locator "P12生成段03/镜头C03提示词段落"
 python scripts/n2d.py workflow resume --config path/to/production-config.json --task N2D-P12-T03 --condition-met
 python scripts/n2d.py workflow artifact-register --config path/to/production-config.json --artifact-id A-P10-CHAR-001 --owner-phase P10 --path "custom-assets/人物/角色母版.md" --revision r1 --kind asset_supplement --workline yonger
 python scripts/n2d.py workflow phase-submit --config path/to/production-config.json --phase P10 --report-path "custom-assets/P10阶段报告.md" --artifact-ref A-P10-CHAR-001
