@@ -231,6 +231,28 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertIn("NO_INDEXED_MATCH", {item["code"] for item in other_range["diagnostics"]})
 
 
+    def test_p13_handoff_rejects_empty_extra_audio_source(self):
+        from n2d_workflow import _validate_p13_handoff
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        sound = {"id": "SOUND-001", "kind": "sound_event", "source_ref": "SHOT-001",
+                 "interval": {"domain": "segment", "start_ms": 0, "end_ms": 6000,
+                              "status": "planned"}, "description": "室内环境声"}
+        (self.root / "audio.md").write_text(
+            "<!-- N2D-RECORD: SOUND-001 -->\n\n```json\n" + json.dumps(sound) + "\n```\n",
+            encoding="utf-8")
+        (self.root / "empty-audio.md").write_text("No records", encoding="utf-8")
+        for ident, path in (("A-P13-AUDIO", "audio.md"), ("A-P13-EMPTY", "empty-audio.md")):
+            state["artifacts"].append({"artifact_id": ident, "path": path,
+                "revision": "r1", "kind": "audio_editing_plan", "owner_phase": "P13",
+                "owner_task": "N2D-P13-T03", "workline": "line-a", "range": "range-01"})
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        registered = {a["artifact_id"]: a for a in state["artifacts"]}
+        with self.assertRaises(Exception) as caught:
+            _validate_p13_handoff(self.config, {"workline": "line-a", "range": "range-01"},
+                                  ["A-P13-AUDIO", "A-P13-EMPTY"], registered)
+        self.assertEqual(caught.exception.code, "P13_HANDOFF_ARTIFACT_RECORDS_EMPTY")
+
     def test_p14_registered_package_gate(self):
         from n2d_workflow import _validate_p14_packages, _workflow, _handoff_key
         scope = {"workline": "line-a", "range": "range-01"}
