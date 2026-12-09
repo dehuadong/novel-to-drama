@@ -133,7 +133,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 "template_id": "PROP-1", "values": values})
             preview_prompt = compile_request("preview", {
                 "schema_version": 1, "scope": {"project": "demo", "workline": "line-a", "range": "all"},
-                "storyboard_ref": {"scope": {"project": "demo", "workline": "line-a"},
+                "storyboard_ref": {"scope": {"project": "demo", "workline": "line-a", "range": "all"},
                                    "artifact_id": "A-P11-BOARD", "revision": "r2", "record_id": "SB1"},
                 "source_versions": {"storyboard": "r2"},
                 "page_header": {"rows": 1, "columns": 2, "reading_order": "从左到右",
