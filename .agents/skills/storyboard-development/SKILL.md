@@ -45,6 +45,8 @@ P10提供人物/场景/道具/静态VFX身份与固定事实；P11只记录动�
 
 ## P11产物归档与跨阶段恢复
 
+产物修订型回退使用 `workflow suspend --recovery-ref <目标artifact_id>`（可重复），新增资产也预先指定目标ID；完成实际专业任务、落盘登记和必要专业复核后，若需要用户局部确认，取得明确同意再使用 `workflow recovery-confirm --config <项目配置> --task <原任务完整ID> --workline <工作线> --range <范围> --note <实际确认记录>`。局部确认绑定当前版本及摘要，不代替专业审查，不代表阶段整体验收；版本变化须重新确认。未获必要确认不得恢复原任务。
+
 P11自主选择并维护分镜/故事板实际产物路径；不由P0配置目录。优先读取共享登记、既有阶段报告或用户明确提供的路径，不递归扫描目录猜测旧文件。默认建议路径为 `P11-分镜故事板/`，项目既有路径或用户指定路径优先。
 
 完整文字分镜及世界状态是P11专业主源，不另建镜头台账、面板台账或状态总表。按 `references/storyboard-and-state-templates.md` N2D-P11-M07 将主源登记为 `kind=storyboard` 的结构化记录；使用稳定storyboard ID、artifact_id、revision、owner_task、workline及range。镜头、相位、面板及故事板图像保持不同对象身份。共享产物登记只记录实际源定位，不复制专业内容。
