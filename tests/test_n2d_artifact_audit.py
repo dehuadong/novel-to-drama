@@ -124,6 +124,15 @@ class ArtifactAuditTests(unittest.TestCase):
         self.assertIn("ARTIFACT_RANGE_UNVERIFIED",
                       {item["code"] for item in result["diagnostics"]})
 
+    def test_audit_reports_malformed_sharing_metadata_without_crashing(self):
+        self.artifacts[0]["shared_with"] = None
+        self.artifacts[0]["shared_with_ranges"] = ["", 12]
+        self.save_state()
+        result = audit_artifacts(self.config, "line-a", "range-01")
+        codes = {item["code"] for item in result["diagnostics"]}
+        self.assertIn("INVALID_SHARED_SCOPE", codes)
+        self.assertIn("INVALID_SHARED_RANGE_SCOPE", codes)
+
     def test_audit_detects_duplicate_ids_and_phase_kind_mismatch(self):
         self.artifacts[1]["artifact_id"] = self.artifacts[0]["artifact_id"]
         self.artifacts[2]["owner_phase"] = "P13"
