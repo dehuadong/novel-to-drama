@@ -110,7 +110,28 @@ class WorkflowStateTests(unittest.TestCase):
         result = query(self.config, "line-a", "storyboard")
         codes = {item["code"] for item in result["diagnostics"]}
         self.assertIn("ARTIFACT_SOURCE_MISSING", codes)
+        self.assertIn("MATCH_COVERAGE_UNVERIFIED", codes)
+        self.assertNotIn("NO_INDEXED_MATCH", codes)
         self.assertNotIn("NO_REGISTERED_ARTIFACTS", codes)
+
+
+    def test_unregistered_sources_do_not_claim_confirmed_no_match(self):
+        result = query(self.config, "line-a", "asset", "missing")
+        codes = {item["code"] for item in result["diagnostics"]}
+        self.assertIn("NO_REGISTERED_ARTIFACTS", codes)
+        self.assertIn("MATCH_COVERAGE_UNVERIFIED", codes)
+        self.assertNotIn("NO_INDEXED_MATCH", codes)
+
+    def test_cli_exposes_workflow_status(self):
+        import subprocess
+        completed = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/n2d.py"), "workflow", "status",
+             "--config", str(self.config)],
+            capture_output=True, text=True, encoding="utf-8"
+        )
+        self.assertEqual(completed.returncode, 0, completed.stderr)
+        payload = json.loads(completed.stdout)
+        self.assertEqual(payload["result"]["current_phase"], "P10")
 
 
 if __name__ == "__main__":
