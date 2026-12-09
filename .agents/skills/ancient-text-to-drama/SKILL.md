@@ -187,7 +187,7 @@ P9上述任务均通过 ai-screenplay-development 定位 references/p9-editorial
 
 ### 阶段汇报与用户确认
 
-P10—P14每阶段均须向用户报告实际输入及版本、完成任务、产物路径/ID/版本、专业审查结果、未决事项、下游影响和交付范围。阶段成果进入ready_for_review并完成专业审查后，提交阶段报告，状态进入awaiting_user_confirmation。只有用户明确确认对应阶段交付，才登记accepted并允许正式交接；用户要求修改则登记changes_requested并按问题路由返工。任务completed、专业审查通过均不自动等于阶段验收通过。
+P10—P14每阶段均须向用户报告实际输入及版本、完成任务、产物路径/ID/版本、专业审查结果、未决事项、下游影响和交付范围。阶段成果进入ready_for_review并完成专业审查后，提交阶段报告，状态进入awaiting_user_confirmation。只有用户明确确认对应阶段交付，才登记accepted并允许正式交接；用户要求修改则登记changes_requested并按问题路由返工。P13可不启用，但必须向用户说明并取得not_applicable确认；P14仍须确认P10—P12已验收。任务completed、专业审查通过均不自动等于阶段验收通过。
 
 可通过 `python scripts/n2d.py workflow` 查询/更新共享工作流状态；只有明确授权后才执行状态变更。阶段确认只记录用户决定，不自动推进current_phase或启动下一阶段。
 
