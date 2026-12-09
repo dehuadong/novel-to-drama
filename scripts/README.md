@@ -89,6 +89,8 @@ python scripts/n2d.py compile preview --config path/to/production-config.json --
 
 The preview request's `scope` must include the same project, workline and range; `storyboard_ref` must identify the registered P11 storyboard artifact and current revision. P10 asset references in `uses` must include their source range as well as artifact_id, record_id and revision. Missing or stale P10 refs are diagnostics, not grounds to invent replacement assets in P11. Return to the relevant P10 task, archive the asset there, then resume the original P11 task.
 
+P14 package compilation that consumes batch-scoped P10/P11 sources must also specify `--range RANGE` (or `--range '*'` for explicit all-batch coverage). The package resolver matches only the scope fields declared by each canonical Ref; when a legacy ref omits range, it is accepted only if it resolves uniquely in the scoped source catalogue.
+
 ### P10 asset archive registration
 
 P10 owns its asset archive path and source organization; P0 does not configure them. Existing P10 Markdown sources are reused. New projects may use the P10 default root `P10-视觉资产/` or a project-specific path. The source Markdown contains the professional `N2D-RECORD` records; the shared production artifact registry stores only the actual source locator, phase/task owner, revision and scope (not a duplicate asset ledger).
