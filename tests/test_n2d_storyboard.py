@@ -120,6 +120,23 @@ class StoryboardStructureTests(unittest.TestCase):
         self.assertEqual(payload["instances"][0]["presence"], "present")
         self.assertEqual(payload["instances"][0]["visibility"], "offscreen")
 
+    def test_camera_projection_empty_and_minimal(self):
+        for camera in ({}, None, [], "toward-door"):
+            with self.subTest(camera=camera):
+                payload = self.build_payload()
+                payload["shots"][0]["camera"] = camera
+                result = validate(payload)
+                self.assertEqual(result["status"], "ERROR")
+                self.assertIn("MISSING_CAMERA_PROJECTION", {d["code"] for d in result["diagnostics"]})
+        for camera in ({"world_direction": "toward-door"},
+                       {"world_direction": "toward-door", "distance": None}):
+            with self.subTest(camera=camera):
+                payload = self.build_payload()
+                payload["shots"][0]["camera"] = camera
+                result = validate(payload)
+                self.assertEqual(result["status"], "OK", result["diagnostics"])
+                self.assertEqual(payload["shots"][0]["camera"], camera)
+
     def test_unmapped_legacy_panel_range_is_not_guessed(self):
         payload = self.build_payload()
         payload["panels"][0]["source_refs"] = [{"kind": "shot", "id": "SH001-SH005"}]
