@@ -385,6 +385,27 @@ class TemplateTests(unittest.TestCase):
                 with self.assertRaises(ConfigError):
                     compile_prompt("image", payload)
 
+    def test_independent_professional_style_execution(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        fixture = json.loads((ROOT / "tests/fixtures/p10_style_translation_execution.json").read_text(encoding="utf-8"))
+        self.assertEqual({c["id"] for c in fixture["cases"]}, {"C-01", "L-01-STUDY", "P-05", "V-01"})
+        for case in fixture["cases"]:
+            with self.subTest(asset=case["id"]):
+                payload = case["payload"]
+                result = compile_prompt("image", payload)
+                self.assertEqual(result["style_translation"]["status"], "EVIDENCE_MATCHED")
+                self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+                for item in payload["style_translation"]:
+                    self.assertIn(item["translated_text"], result["prompt"])
+                    self.assertNotIn(item["reason"], result["prompt"])
+                self.assertNotRegex(result["prompt"], r"120fps|体积雾|兵器阻挡|N2D-|〔|〕")
+                invalid = json.loads(json.dumps(payload))
+                invalid["style_translation"][0]["translated_text"] = "未进入正文的转译"
+                with self.assertRaises(ConfigError):
+                    compile_prompt("image", invalid)
+
     def test_continuous_scene_asset_identity_boundaries(self):
         sys.path.insert(0, str(ROOT / "scripts"))
         from n2d_compile import compile_prompt
