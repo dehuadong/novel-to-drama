@@ -141,6 +141,8 @@ def set_task_status(config, task_id, status, note=None, workline=None, range_id=
         item["workline"] = scope["workline"]
         item["range"] = scope["range"]
         previous = item.get("status", "pending")
+        if previous == "suspended":
+            raise ConfigError("TASK_RESUME_REQUIRED", task_id)
         item["status"] = status
         item["updated_at"] = datetime.now(timezone.utc).isoformat()
         if note is not None:
