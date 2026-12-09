@@ -275,7 +275,7 @@ class AudioProjectIntegrationTests(unittest.TestCase):
             self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["p12_segments"], 1)
             self.assertEqual(len(envelope["input_versions"]["resolved"]), 5)
             self.assertEqual({row["artifact_id"] for row in envelope["input_versions"]["resolved"]},
-                             {"p12-segments", "p13-audio"})
+                             {"A-P12-SEGMENTS", "p13-audio"})
             self.assertIn("室内底噪", envelope["result"]["prompt"])
             self.assertIn("环境声延续", envelope["result"]["prompt"])
 
