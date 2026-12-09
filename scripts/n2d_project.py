@@ -606,8 +606,13 @@ def build_graph(rows, project, diagnostics, edge_selectors=None):
                 if target["scope"]["workline"] != row["scope"]["workline"] and not (shared or target.get("access", {}).get("shared") is True):
                     diagnostics.append({"code": "CROSS_WORKLINE_REFERENCE", "id": row["id"], "ref": ref})
                     continue
-                if any(ref[k] != target["version"][k] for k in ("revision", "sha256") if k in ref):
-                    diagnostic = {"code": "STALE_REFERENCE", "id": row["id"], "ref": ref}
+                version = target.get("version", {})
+                compared = [k for k in ("revision", "sha256") if k in ref]
+                version_code = ("STALE_REFERENCE" if any(k in version and ref[k] != version[k] for k in compared)
+                                else "REFERENCE_VERSION_UNVERIFIED" if any(k not in version for k in compared)
+                                else None)
+                if version_code:
+                    diagnostic = {"code": version_code, "id": row["id"], "ref": ref}
                     if diagnostic not in diagnostics:
                         diagnostics.append(diagnostic)
                 graph[key(row)].add(key(target))
