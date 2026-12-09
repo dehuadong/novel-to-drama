@@ -246,6 +246,8 @@ def validate_package(data):
     covered = [key for key in applicable_targets if key in seen_targets and key in mapped_targets]
     not_applicable = [key for key in target_ids if target_status.get(key) == "not_applicable"]
     not_provided = [key for key in target_ids if target_status.get(key) == "not_provided"]
+    for key in not_provided:
+        diagnostics.append(_diagnostic("TARGET_NOT_PROVIDED", "expected_targets", key, "warning"))
     for group in style_baselines.values():
         first = group[0][1]
         for location, baseline in group[1:]:
