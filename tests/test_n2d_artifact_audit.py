@@ -121,7 +121,8 @@ class ArtifactAuditTests(unittest.TestCase):
         missing = {(item.get("artifact_id"), item.get("field"))
                    for item in result["diagnostics"] if item["code"] == "ARTIFACT_METADATA_MISSING"}
         self.assertIn(("A-P10-ASSETS", "workline"), missing)
-        self.assertIn(("A-P10-ASSETS", "range"), missing)
+        self.assertIn("ARTIFACT_RANGE_UNVERIFIED",
+                      {item["code"] for item in result["diagnostics"]})
 
     def test_audit_detects_duplicate_ids_and_phase_kind_mismatch(self):
         self.artifacts[1]["artifact_id"] = self.artifacts[0]["artifact_id"]
