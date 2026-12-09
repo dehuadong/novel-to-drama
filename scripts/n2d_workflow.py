@@ -351,7 +351,7 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
                 raise ConfigError("PHASE_TASK_STATE_CHANGED_AFTER_SUBMISSION", task_ref)
         if phase == "P13" and decision == "accepted" and not refs:
             raise ConfigError("P13_ACCEPTANCE_REQUIRES_ARTIFACTS", phase)
-        if phase == "P12":
+        if phase == "P12" and decision == "accepted":
             _validate_p12_handoff(config, scope, refs,
                                   {item.get("artifact_id"): item for item in state.get("artifacts", [])
                                    if isinstance(item, dict) and item.get("artifact_id")})
