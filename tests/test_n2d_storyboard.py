@@ -216,16 +216,17 @@ class StoryboardStructureTests(unittest.TestCase):
                 "inputs": {"script_ref": {"path": "script.md", "revision": "script-v1"}}}), encoding="utf-8")
             (root / "script.md").write_text("场景甲。", encoding="utf-8")
             payload = {"id": "storyboard-v1", "kind": "storyboard", "schema_version": 1,
-                       "scope": {"project": "demo", "workline": "line-a"},
+                       "scope": {"project": "demo", "workline": "line-a"}, "uses": [],
                        "scenes": [{"id": "S1"}], "beats": [], "shots": [], "phases": [],
                        "instances": [], "state_events": [], "panels": []}
             (root / "storyboard.md").write_text("<!-- N2D-RECORD: storyboard-v1 -->\n\n\x60\x60\x60json\n" +
                 json.dumps(payload, ensure_ascii=False) + "\n\x60\x60\x60\n", encoding="utf-8")
             (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production", "artifacts": [
-                {"artifact_id": "p11-storyboard", "path": "storyboard.md", "revision": "1",
-                 "kind": "storyboard", "workline": "line-a"}]}), encoding="utf-8")
+                {"artifact_id": "A-P11-STORYBOARD", "owner_phase": "P11", "owner_task": "N2D-P11-T04",
+                 "path": "storyboard.md", "revision": "1", "kind": "storyboard",
+                 "workline": "line-a", "range": "all"}]}), encoding="utf-8")
             proc = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "project", "query",
-                "--config", str(config), "--workline", "line-a", "--kind", "storyboard", "--id", "storyboard-v1"],
+                "--config", str(config), "--workline", "line-a", "--range", "all", "--kind", "storyboard", "--id", "storyboard-v1"],
                 capture_output=True, text=True)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
             result = json.loads(proc.stdout)
