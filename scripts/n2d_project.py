@@ -282,9 +282,11 @@ def records(config, workline, range_id=None):
                 diagnostics.append({"code": "P12_ARTIFACT_OWNER_TASK_UNVERIFIED",
                                     "artifact_id": artifact.get("artifact_id"),
                                     "expected_owner_task": p12_owner_tasks[artifact["kind"]]})
+                continue
             if not isinstance(artifact_range, str) or not artifact_range.strip():
                 diagnostics.append({"code": "P12_ARTIFACT_RANGE_UNVERIFIED",
                                     "artifact_id": artifact.get("artifact_id")})
+                continue
         if artifact.get("kind") in ("asset_inventory", "asset_supplement") and owner_phase == "P10" and not artifact.get("owner_task"):
             diagnostics.append({"code": "P10_ASSET_OWNER_TASK_UNVERIFIED",
                                 "artifact_id": artifact.get("artifact_id")})
@@ -381,6 +383,9 @@ def query(config, workline, kind, key=None, at=None, range_id=None):
     else:
         selected = [r for r in rows if r["kind"] == kind and (key is None or r["id"] == key or
                     (kind == "variant" and r["payload"].get("asset_ref") == key))]
+    if kind in ("generation_segment", "reference_plan") and range_id is None and any(
+            item.get("code") == "RANGE_SCOPE_REQUIRED" for item in diagnostics):
+        selected = []
     if not selected:
         incomplete_codes = {
             "NO_REGISTERED_ARTIFACTS", "ARTIFACT_SOURCE_MISSING", "ARTIFACT_SOURCE_NOT_FILE",
