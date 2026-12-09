@@ -494,8 +494,7 @@ def skills_cli(argv=None):
     return 2 if not root.is_dir() else (1 if r.errors else 0)
 
 
-# Explicit new-layout validation and read-only legacy views.
-# The historical CLI above retains its original contract.
+# Current configured project validation and workline-scoped artifact checks.
 def validate_configured(config_path, part, phase, workline=None):
     from n2d_core import ConfigError, inside, load_config, read_json, script_path, select_part
     data, root = load_config(config_path)
