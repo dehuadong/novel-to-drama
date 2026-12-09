@@ -255,6 +255,35 @@ def _validate_p12_handoff(config, scope, artifact_refs, registered):
             "artifact_kinds": sorted(kinds)}
 
 
+def _validate_p12_prerequisite(config, state, scope):
+    """P13 can start only after the same scoped P12 handoff was explicitly accepted."""
+    workflow = _workflow(state)
+    handoff = workflow["phase_handoffs"].get(_handoff_key("P12", scope))
+    if not isinstance(handoff, dict) or handoff.get("status") != "accepted":
+        raise ConfigError("P13_UPSTREAM_P12_NOT_ACCEPTED", "P12 must be accepted before P13")
+    root = load_config(config)[1]
+    report = inside(root, handoff.get("report_path"))
+    if not report.is_file() or hashlib.sha256(report.read_bytes()).hexdigest() != handoff.get("report_sha256"):
+        raise ConfigError("P13_UPSTREAM_P12_REPORT_CHANGED", "P12 handoff report")
+    refs = handoff.get("artifact_refs", [])
+    versions = {item.get("artifact_id"): item for item in handoff.get("artifact_versions", [])
+                if isinstance(item, dict)}
+    registered = {item.get("artifact_id"): item for item in state.get("artifacts", [])
+                  if isinstance(item, dict) and item.get("artifact_id")}
+    if not isinstance(refs, list) or not refs or len(versions) != len(refs):
+        raise ConfigError("P13_UPSTREAM_P12_ARTIFACTS_INVALID", "P12 handoff artifacts")
+    for artifact_ref in refs:
+        item, expected = registered.get(artifact_ref), versions.get(artifact_ref)
+        if item is None or expected is None or item.get("owner_phase") != "P12" or item.get("status") != "accepted":
+            raise ConfigError("P13_UPSTREAM_P12_ARTIFACT_INVALID", artifact_ref)
+        path = inside(root, item.get("path"))
+        if (item.get("revision") != expected.get("revision") or not path.is_file()
+                or hashlib.sha256(path.read_bytes()).hexdigest() != expected.get("sha256")):
+            raise ConfigError("P13_UPSTREAM_P12_ARTIFACT_CHANGED", artifact_ref)
+    _validate_p12_handoff(config, scope, refs, registered)
+    return {"status": "accepted", "artifact_count": len(refs)}
+
+
 def _validate_p13_handoff(config, scope, artifact_refs, registered):
     """Validate P13-owned audio records and their explicit P12 sound links."""
     selected = []
@@ -397,6 +426,8 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
             artifact_versions.append({"artifact_id": artifact_ref, "revision": item["revision"],
                                       "sha256": hashlib.sha256(artifact_path.read_bytes()).hexdigest()})
             item["status"] = "ready_for_review"
+        if phase == "P13":
+            _validate_p12_prerequisite(config, state, scope)
         if phase == "P13" and artifact_refs:
             p13_validation = _validate_p13_handoff(config, scope, artifact_refs, registered)
         else:
@@ -460,6 +491,8 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
                                    if isinstance(item, dict) and item.get("artifact_id")})
         registered = {item.get("artifact_id"): item for item in state.get("artifacts", [])
                       if isinstance(item, dict) and item.get("artifact_id")}
+        if phase == "P13":
+            _validate_p12_prerequisite(config, state, scope)
         if phase == "P13" and decision == "accepted":
             _validate_p13_handoff(config, scope, refs, registered)
         if phase == "P14" and decision == "accepted":
