@@ -287,6 +287,9 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual({row["id"] for row in one["records"]}, {"CHAR-012", "CHAR-014"})
         self.assertEqual({row["id"] for row in two["records"]}, {"CHAR-012", "CHAR-013", "CHAR-014"})
         self.assertNotIn("RANGE_SCOPE_REQUIRED", {item["code"] for item in two["diagnostics"]})
+        all_ranges = query(self.config, "line-a", "asset", range_id="*")
+        self.assertEqual({row["id"] for row in all_ranges["records"]},
+                         {"CHAR-012", "CHAR-013", "CHAR-014"})
         unscoped = query(self.config, "line-a", "asset")
         self.assertIn("RANGE_SCOPE_REQUIRED", {item["code"] for item in unscoped["diagnostics"]})
 
