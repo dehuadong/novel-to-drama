@@ -160,7 +160,7 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
         if not isinstance(recovery_context, dict):
             raise ConfigError("INVALID_RECOVERY_CONTEXT", "recovery_context must be an object")
         allowed = {"issue_phase", "issue_description", "change_target", "scope_limit",
-                   "source_refs", "affected_record_ids", "recheck_scope", "upstream_review"}
+                   "source_refs", "updated_refs", "affected_record_ids", "recheck_scope", "upstream_review"}
         if set(recovery_context) - allowed:
             raise ConfigError("INVALID_RECOVERY_CONTEXT", "unknown recovery context fields")
         for key in ("issue_phase", "issue_description", "change_target", "scope_limit",
@@ -174,11 +174,11 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
             routed_phase = by_task.split("-")[1]
             if routed_phase != recovery_context["issue_phase"]:
                 raise ConfigError("RECOVERY_ROUTE_PHASE_MISMATCH", by_task)
-        for key in ("source_refs", "affected_record_ids"):
+        for key in ("source_refs", "updated_refs", "affected_record_ids"):
             value = recovery_context.get(key, [])
             if not isinstance(value, list):
                 raise ConfigError("INVALID_RECOVERY_CONTEXT", key)
-            if key == "source_refs" and any(not isinstance(item, dict) for item in value):
+            if key in ("source_refs", "updated_refs") and any(not isinstance(item, dict) for item in value):
                 raise ConfigError("INVALID_RECOVERY_CONTEXT", key)
             if key == "affected_record_ids" and any(not isinstance(item, str) or not item.strip() for item in value):
                 raise ConfigError("INVALID_RECOVERY_CONTEXT", key)
