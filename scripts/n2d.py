@@ -559,9 +559,14 @@ def main(argv=None):
             envelope["scope"] = result["scope"]
             envelope["coverage"] = result["coverage"]
             envelope["diagnostics"] = result["diagnostics"]
-            envelope["input_versions"] = {"records": [
-                {"id": row["id"], "scope": row["scope"], "version": row["version"]}
-                for row in result["records"]]}
+            if "records" in result:
+                envelope["input_versions"] = {"records": [
+                    {"id": row["id"], "scope": row["scope"], "version": row["version"]}
+                    for row in result["records"]]}
+            elif "artifacts" in result:
+                envelope["input_versions"] = {"artifacts": [
+                    {"artifact_id": item["artifact_id"], "revision": item["revision"]}
+                    for item in result["artifacts"]]}
             if "script" in result:
                 envelope["input_versions"]["script"] = {k: result["script"][k] for k in ("revision", "sha256")}
             if result["diagnostics"]:
