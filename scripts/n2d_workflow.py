@@ -109,6 +109,8 @@ def set_task_status(config, task_id, status, note=None):
     def apply(state, _root):
         workflow = _workflow(state)
         item = workflow["tasks"].setdefault(task_id, {"task_id": task_id})
+        item["workline"] = state.get("workline")
+        item["range"] = state.get("range")
         previous = item.get("status", "pending")
         item["status"] = status
         item["updated_at"] = datetime.now(timezone.utc).isoformat()
@@ -200,6 +202,9 @@ def submit_phase(config, phase, report_path, artifact_refs=None):
                 raise ConfigError("PHASE_ARTIFACT_NOT_REGISTERED", artifact_ref)
             if item.get("owner_phase") not in (None, phase):
                 raise ConfigError("PHASE_ARTIFACT_OWNER_MISMATCH", artifact_ref)
+            active_workline = state.get("workline")
+            if active_workline and item.get("workline") != active_workline and active_workline not in item.get("shared_with", []):
+                raise ConfigError("PHASE_ARTIFACT_SCOPE_MISMATCH", artifact_ref)
         handoff = {"phase": phase, "status": "awaiting_user_confirmation",
                    "workline": state.get("workline"), "range": state.get("range"),
                    "report_path": report_path, "artifact_refs": list(artifact_refs),
@@ -239,6 +244,8 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
     if not isinstance(shared_with, list) or any(not isinstance(v, str) or not v.strip() for v in shared_with):
         raise ConfigError("INVALID_SHARED_SCOPE", artifact_id)
     def apply(state, root):
+        if state.get("workline") and workline != state.get("workline"):
+            raise ConfigError("ARTIFACT_WORKLINE_MISMATCH", workline)
         target = inside(root, path)
         if not target.is_file():
             raise ConfigError("ARTIFACT_FILE_NOT_FOUND", path)
@@ -268,5 +275,6 @@ def workflow_status(config):
     _, _, _, state = _state_target(config)
     workflow = _workflow(state)
     return {"project_id": state["project_id"], "current_phase": state.get("current_phase"),
+            "scope": {"workline": state.get("workline"), "range": state.get("range")},
             "tasks": workflow["tasks"], "suspensions": workflow["suspensions"],
             "phase_handoffs": workflow["phase_handoffs"]}
