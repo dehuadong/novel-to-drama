@@ -37,6 +37,16 @@ def validate_cue(p):
     refs = p.get("p12_audio_refs", [])
     if not isinstance(refs, list) or any(not isinstance(ref, dict) or not ref for ref in refs):
         errors.append("p12_audio_refs")
+    if p.get("source_layer") != "P13":
+        errors.append("source_layer")
+    if isinstance(refs, list):
+        for ref in refs:
+            if not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict) or not all(
+                    isinstance(ref.get(k), str) and ref[k].strip()
+                    for k in ("artifact_id", "record_id", "revision", "sha256", "selector")):
+                errors.append("p12_audio_refs")
+    if p.get("relation_to_p12") == "none" and refs:
+        errors.append("relation_to_p12")
     if p.get("relation_to_p12") in ("supplement", "replace"):
         if not refs or not isinstance(p.get("relation_basis"), dict) or not all(
                 isinstance(p["relation_basis"].get(k), str) and p["relation_basis"][k].strip()
@@ -235,6 +245,19 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
     if has_refs and not linked:
         diagnostics.append(_diag("P13_AUDIO_NOT_LINKED", "records",
                                   "P12 sound_refs did not resolve to indexed P13 audio records"))
+    from n2d_package import _selector_exists
+    for row in selected:
+        if row.get("kind") != "bgm_cue":
+            continue
+        for ref in row["payload"].get("p12_audio_refs", []):
+            matches = [s for s in segment_rows if s.get("scope") == ref["scope"]
+                       and s.get("id") == ref["record_id"]
+                       and s.get("source_locator", {}).get("artifact_id") == ref["artifact_id"]
+                       and all(s.get("version", {}).get(k) == ref[k] for k in ("revision", "sha256"))]
+            if len(matches) != 1 or not _selector_exists(matches[0]["payload"], ref["selector"]):
+                diagnostics.append(_diag("CUE_P12_REFERENCE_UNRESOLVED", row["id"]))
+            elif matches[0] not in p12_sources:
+                p12_sources.append(matches[0])
     relevant = {row.get("id") for row in selected + segment_rows}
     relevant_paths = {row.get("source_locator", {}).get("path") for row in selected + segment_rows}
     if isinstance(index_diagnostics, list):
