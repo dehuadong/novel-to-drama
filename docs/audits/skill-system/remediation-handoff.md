@@ -2,7 +2,7 @@
 
 ## 当前基线与依据
 - main 已合并 A 定向补救 PR #180（68f69d8a32953f3c13344677179b371a17cff52d）及 B 定向补救 PR #181（7c3ad277397485490ef7ea097701b921a7ed4d2f）。开始工作前重新读取 main、AGENTS.md、相关 PR 和分支状态。
-- 本交接位于尚未合并的专项审查 PR #176 分支 research/comprehensive-skill-system-audit；不是 main 上的文件。审查依据：[综合整改设计](comprehensive-remediation-design.md)、[问题登记](issue-register.md)、[专项审查索引](README.md)。通用七维框架位于该分支 docs/standards/skill-system-comprehensive-audit-framework.md，AGENTS.md 引用亦在该分支，不能假定已合并。
+- 本交接及综合整改设计、问题登记、通用七维审查框架已通过 PR #184 合并 main。后续统一读取 main 上的正式依据：[综合整改设计](comprehensive-remediation-design.md)、[问题登记](issue-register.md)、[专项审查索引](README.md)。
 - 不回到旧 R06/I02 实施路线，不重新设计整体架构，不回滚已合并有效成果。多层强化、职责分离、允许必要重复、禁止冲突和无意义全文复制。新项目只采用新体系，保留既有创作资源，不维护新旧兼容。
 
 ## 已完成
@@ -20,9 +20,9 @@
 
 ## 当前 D、后续 E、F
 - D：PR #183 已经用户确认并合并 main，合并提交 `725228988fecf671e82f6149a9b7fcaefea378b0`。五批完成，CI 48197087118 合并前368测试、53结构检查、0错误；四项问题已按登记证据关闭。下一步进入 E 包 §7.3，先处理 P11 摄影机投影校验。
-- E：P11—P14 机械层及跨阶段集成，检查生成段、段内声音、后期声音、包覆盖与引用展开等真实契约，依据设计和问题登记逐项验证。
+- E：PR #185，分支 fix/pr-e-production-contracts。E-01 空摄影机投影校验已提交，CI 48198692385 success；E-02 正式生成段编译统一校验已提交 adc0801，待回归。下一批 E-03 P13声音输入契约。
 - F：独立回归、旧体系隔离及全局验收；不保留旧核验器兼容，不删除既有剧本等创作成果。
-- PR #176 仍开放：专项审查记录、通用框架及设计尚未合并。核对问题登记与设计编号映射、审查记录完整 ID、实际关闭证据；不能将未合并文档当 main 已生效规则。2026-12-09 核实通用框架及该分支 AGENTS.md 已落实多层强化原则；D 工作分支 AGENTS.md 尚无该引用，待 PR #176 合并后核实，不复制规范正文。具体审查记录留 docs/audits/skill-system，通用框架留 docs/standards，不混入 research。历史 research 交接不作为当前路线。
+- PR #175、#176 已关闭，有效文档及 AGENTS.md 审查规范通过 PR #184 合并 main（f7e1182a8510d00e5234fbd0efd8ec496b952b08）。历史 research 交接不作为当前路线。
 
 ## 工作纪律
 每轮完成可核验的有限批次，实际读取、修改、提交、测试；不只回复计划。独立 PR 按整改包验收，不要求每小批新分支。使用完整 N2D 任务/模块 ID，资源 ID 按实际注册值。技能开发使用 CI，创作任务不以 CI 为门禁。用户确认合并后进入下一包。先确认当前状态，不虚构工具结果或测试通过。
