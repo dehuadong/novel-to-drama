@@ -35,7 +35,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         for term in ("P11自主选择", "N2D-P11-T04", "P10资产", "canonical", "range"):
             self.assertIn(term, skill)
         for term in ("完整文字分镜", "kind=storyboard", "uses", "source_refs",
-                     "projection_ref", "镜头", "面板", "不另建独立镜头台账",
+                     "projection_ref", "镜头", "面板", "不得另建独立镜头台账",
                      "故事板图像/预演附件", "compile preview", "未经明确确认"):
             self.assertIn(term, template)
 
