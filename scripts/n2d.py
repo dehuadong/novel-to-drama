@@ -89,6 +89,8 @@ def main(argv=None):
         if compile_kind in ("image", "preview", "video", "audio", "package"):
             command.add_argument("--config")
             command.add_argument("--workline")
+        if compile_kind == "preview":
+            command.add_argument("--range")
     video_check = sub.add_parser("video-check")
     video_check.add_argument("--input", required=True)
     video_check.add_argument("--config")
@@ -271,9 +273,13 @@ def main(argv=None):
                     protected.extend(inside(root, a["path"]) for a in state.get("artifacts", []))
                     source_guards = [{"path": str(p), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
                                      for p in protected if p.is_file()]
-                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
-                    if data.get("scope") != {"project": project_data["project_id"], "workline": args.workline}:
-                        raise ConfigError("IMAGE_SCOPE_MISMATCH", "image scope must match project/workline")
+                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline,
+                                                                           args.range if args.compile_kind == "preview" else None)
+                    expected_scope = {"project": project_data["project_id"], "workline": args.workline}
+                    if args.compile_kind == "preview" and args.range is not None:
+                        expected_scope["range"] = args.range
+                    if data.get("scope") != expected_scope:
+                        raise ConfigError("IMAGE_SCOPE_MISMATCH", "image scope must match project/workline/range")
                     resolved = []
                     if args.compile_kind == "preview":
                         ref = data.get("storyboard_ref")
@@ -283,8 +289,11 @@ def main(argv=None):
                         if error or len(rows) != 1:
                             raise ConfigError(error or "AMBIGUOUS_REFERENCE", str(ref))
                         row = rows[0]
-                        if row["kind"] != "storyboard" or row["access"]["shared"]:
+                        if (row["kind"] != "storyboard" or row["source_locator"]["owner_phase"] != "P11"
+                                or row["access"]["shared"]):
                             raise ConfigError("INVALID_STORYBOARD_SOURCE", str(ref))
+                        if args.range is not None and row["scope"].get("range") not in (args.range, "all"):
+                            raise ConfigError("STORYBOARD_RANGE_MISMATCH", str(ref))
                         if ref["revision"] != row["version"]["revision"] or (ref.get("sha256") and ref["sha256"] != row["version"]["sha256"]):
                             raise ConfigError("STALE_REFERENCE", str(ref))
                         if "selector" in ref:
