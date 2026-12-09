@@ -11,51 +11,51 @@
 | ID | 维度 | 初步发现 | 状态 | 严重度 |
 |---|---|---|---|---|
 | AUD-D5-001 | D5/D7 | 人物四格/八格规则存在明确文本冲突及前置条件缺口：`visual-asset-prompt-design/SKILL.md`、`asset-image-layout-and-purity.md` 规定四格为身份母版、八格为额外细节板且不能替代四格；`style-library/translation.md` 却写“四格/八格用户选型互斥”。任务定义将char-4、char-8、none设为单值选项，模板编译器也按单个模板ID编译；这本身可以支持先有四格、再单独生成八格，但当前任务契约没有要求选择char-8时必须核实对应四格母版已存在或已规划，测试也没有验证这一前置条件 | resolved | S1 |
-| AUD-D4-001 | D4 | P10技能正文要求人物、场景、道具衍生提示词编译及验收调用N2D-P10-M10（`master-reference-derivative-prompt-examples.md`），但当前资源注册表只有P10-M01—M09，任务定义也未装配M10 | confirmed | S1 |
-| AUD-D7-001 | D7 | 当前跨阶段路由fixture覆盖P10—P14常见请求，但未覆盖P7—P9同等粒度的任务对象路由 | confirmed | S2 |
-| AUD-D6-001 | D6 | 总控SKILL、workflow-anchors和phase-validation-spec的职责边界未完整写清：总控维护阶段调用路由及摘要表，workflow-anchors维护阶段/技能/入口/任务范围映射、生命周期与阶段输入输出/退出条件，phase-validation-spec只维护状态/验收纪律及内容审查清单；三处重复阶段映射和摘要尚未声明唯一事实源，且总控与workflow-anchors均把详细阶段契约指向phase-validation-spec，而phase-validation-spec又明确把具体工作内容指回workflow-anchors，形成职责指引循环和错误定位 | confirmed | S2 |
+| AUD-D4-001 | D4 | P10技能正文要求人物、场景、道具衍生提示词编译及验收调用N2D-P10-M10（`master-reference-derivative-prompt-examples.md`），但当前资源注册表只有P10-M01—M09，任务定义也未装配M10 | resolved | S1 |
+| AUD-D7-001 | D7 | 当前跨阶段路由fixture覆盖P10—P14常见请求，但未覆盖P7—P9同等粒度的任务对象路由 | resolved | S2 |
+| AUD-D6-001 | D6 | 总控SKILL、workflow-anchors和phase-validation-spec的职责边界未完整写清：总控维护阶段调用路由及摘要表，workflow-anchors维护阶段/技能/入口/任务范围映射、生命周期与阶段输入输出/退出条件，phase-validation-spec只维护状态/验收纪律及内容审查清单；三处重复阶段映射和摘要尚未声明唯一事实源，且总控与workflow-anchors均把详细阶段契约指向phase-validation-spec，而phase-validation-spec又明确把具体工作内容指回workflow-anchors，形成职责指引循环和错误定位 | resolved | S2 |
 | AUD-D6-002 | D6 | P9 screenplay-writing与p9-editorial-pipeline同时描述编辑、连续性和验收内容；目前确认存在内容交叉，但是否形成多个权威定义需完成逐段事实源归属核对 | probable | S2 |
-| AUD-D6-003 | D6 | `scripts/validate_witness_fidelity.py` 是未被当前技能、脚本README或项目核验入口引用的WUGUO/40回专用转录一致性工具，默认路径仍使用`digital-witnesses/wuguo`及`authoritative-text/san-sui-ping-yao-40-wuguo-v0.1`；与当前通用P1边界及既有用户决定存在潜在冲突，需确定其归档/删除/隔离策略 | confirmed | S2 |
-| AUD-D6-004 | D6 | `docs/audits/skill-system/README.md`的批次报告索引只列到第九批，但仓库已存在第十至第十四批专项审查报告；审查成果已落盘却未进入目录索引，容易导致续接会话误判审查进度。需补齐第十至第十五批报告索引并建立后续批次同步规则 | confirmed | S2 |
+| AUD-D6-003 | D6 | `scripts/validate_witness_fidelity.py` 是未被当前技能、脚本README或项目核验入口引用的WUGUO/40回专用转录一致性工具，默认路径仍使用`digital-witnesses/wuguo`及`authoritative-text/san-sui-ping-yao-40-wuguo-v0.1`；与当前通用P1边界及既有用户决定存在潜在冲突，需确定其归档/删除/隔离策略 | resolved | S2 |
+| AUD-D6-004 | D6 | `docs/audits/skill-system/README.md`的批次报告索引只列到第九批，但仓库已存在第十至第十四批专项审查报告；审查成果已落盘却未进入目录索引，容易导致续接会话误判审查进度。需补齐第十至第十五批报告索引并建立后续批次同步规则 | resolved | S2 |
 | AUD-D4-002 | D4 | P9-T01—T08详细锚点存在，但主技能任务链到详细执行章节的定位闭环仍需逐项核验；不能把已有锚点误报为不存在 | probable | S2 |
-| AUD-D4-003 | D4 | P12-T01要求执行模型适配，且当前项目已确认使用Seedance 2.5全能参考；任务定义只装配P12-T01、M01、M02，没有装配已登记的`n2d-p12-adapter-seedance25`。`test_p12_seedance_adapter_registered_separately`只验证可单独读取，任务资源测试也未把适配器纳入T01实际装配，故默认P12任务上下文缺少专用适配契约 | confirmed | S2 |
-| AUD-D4-004 | D4 | P11-T02负责空间/人物初态及道具交接；M02明确要求道具实例、持有者、手位及前后状态事件按M07模板记录，M03也要求交接后持有状态明确，但T02 required_resources未装配M07，已确认T02状态事件设计缺少其引用的专业事实源。T03-M04对M01镜头取舍职责的引用属于前置任务产物继承问题，结合AUD-D4-010判断，不据此要求无条件重复装配M01 | confirmed | S2 |
+| AUD-D4-003 | D4 | P12-T01要求执行模型适配，且当前项目已确认使用Seedance 2.5全能参考；任务定义只装配P12-T01、M01、M02，没有装配已登记的`n2d-p12-adapter-seedance25`。`test_p12_seedance_adapter_registered_separately`只验证可单独读取，任务资源测试也未把适配器纳入T01实际装配，故默认P12任务上下文缺少专用适配契约 | resolved | S2 |
+| AUD-D4-004 | D4 | P11-T02负责空间/人物初态及道具交接；M02明确要求道具实例、持有者、手位及前后状态事件按M07模板记录，M03也要求交接后持有状态明确，但T02 required_resources未装配M07，已确认T02状态事件设计缺少其引用的专业事实源。T03-M04对M01镜头取舍职责的引用属于前置任务产物继承问题，结合AUD-D4-010判断，不据此要求无条件重复装配M01 | resolved | S2 |
 | AUD-D4-005 | D4/D7 | `n2d_resources.task()` 返回依赖任务ID顺序，但只装配当前任务的required/conditional resources，不自动合并依赖任务的资源。需确认执行协议是否要求调用者显式执行/读取依赖任务，及局部任务路由是否能安全处理该约定 | confirmed | S1 |
-| AUD-D4-006 | D4 | P13-M04将P12-M07作为P12段内声音事实源，并在需要统筹音乐时引用P13-M03的Cue；但P13-T04只装配T04/M04。P14-M01/M04也引用P11-M07、P12-M07及P13-M01—M04。需明确专业模块条件加载与项目源记录按需查询的边界，避免将全部跨阶段模块无条件塞入任务 | needs_research | S2 |
-| AUD-D4-007 | D4 | workflow-anchors.md正式列出P6-T01—T04，并规定任务锚点必须标记实际执行小节；但总控SKILL.md仅在N2D-ENTRY-P6之后以普通项目符号列出四个任务，没有对应任务锚点注释或独立可定位小节 | confirmed | S2 |
+| AUD-D4-006 | D4 | P13-M04将P12-M07作为P12段内声音事实源，并在需要统筹音乐时引用P13-M03的Cue；但P13-T04只装配T04/M04。P14-M01/M04也引用P11-M07、P12-M07及P13-M01—M04。需明确专业模块条件加载与项目源记录按需查询的边界，避免将全部跨阶段模块无条件塞入任务 | resolved | S2 |
+| AUD-D4-007 | D4 | workflow-anchors.md正式列出P6-T01—T04，并规定任务锚点必须标记实际执行小节；但总控SKILL.md仅在N2D-ENTRY-P6之后以普通项目符号列出四个任务，没有对应任务锚点注释或独立可定位小节 | resolved | S2 |
 | AUD-D4-009 | D4 | 旧项目核验器将部分P1检查定位到历史N2D-P1-T07；该核验器及旧任务契约已退役，不属于新版项目入口或验收流程，无需修复 | not_an_issue | S2 |
 | AUD-D4-010 | D4/D3 | P10—P14任务定义采用线性前置依赖链；`task()`会返回当前任务所有前置任务的dependency_order，但不读取项目任务/产物状态判断哪些已完成，也不区分“验证既有前置成果”与“重新执行前置任务”。实现只按当前任务的required/conditional资源装配，不自动合并前置任务资源；调用者必须理解dependency_order并另行判断前置成果/资源是否已满足。与局部修订只执行必要任务的要求之间仍缺少状态解析与资源继承契约 | confirmed | S1 |
 | AUD-D4-011 | D4/D7 | 旧布局核验器的`TASKS`常量未跟随当前阶段任务扩展；旧核验器已退役，不作为当前任务覆盖或交付验收依据，无需修复 | not_an_issue | S2 |
-| AUD-D4-012 | D4/D5 | P10-T04在横向路由中按对象选择模块：场景母版RT-03不列M05道具模块，单独道具RT-04不列M04场景模块；但task-definitions将M04/M05/M06/M09全部设为T04必需资源，无法按对象缩小装配，存在过度加载与路由清单不一致 | confirmed | S2 |
+| AUD-D4-012 | D4/D5 | P10-T04在横向路由中按对象选择模块：场景母版RT-03不列M05道具模块，单独道具RT-04不列M04场景模块；但task-definitions将M04/M05/M06/M09全部设为T04必需资源，无法按对象缩小装配，存在过度加载与路由清单不一致 | resolved | S2 |
 | AUD-D4-013 | D4 | P10-T03允许character_board=char-8并只装配八格模板，但八格模板明文要求图像输入侧引用对应四格身份母版；任务定义没有要求验证该四格母版已存在或已规划。`tests/fixtures/p10_prompt_examples.json`的CHAR-8示例也标记planned但references为空、正文未说明四格母版引用，可能把补充细节板示范成独立身份板 | resolved | S1 |
-| AUD-D1-001 | D1 | 十个技能description逐项核对后，description本身的阶段范围/主要能力/边界总体准确；但总控SKILL第47行称“P10—P14由ai-production-prompt-development统筹”，与同一文件阶段路由表及P14技能正文不一致：P10—P13由各自专项技能执行，P14仅负责全量审查/交付，真正的全局统筹由ancient-text-to-drama承担。该措辞可能导致模型将P10—P13任务误路由至P14 | confirmed | S1 |
-| AUD-D3-001 | D3 | 已建立32项P0—P14人工自然语言任务对象路由矩阵（见P0-P14-routing-and-rule-matrix.md），但现有自动化fixture仍只有14项且集中于P10—P14；尚未将P0—P9场景及P14声音/跨阶段回退场景纳入机器回归，也未进行真实模型盲测。人工矩阵已建立，自动化与模型路由验证仍缺失 | confirmed | S1 |
+| AUD-D1-001 | D1 | 十个技能description逐项核对后，description本身的阶段范围/主要能力/边界总体准确；但总控SKILL第47行称“P10—P14由ai-production-prompt-development统筹”，与同一文件阶段路由表及P14技能正文不一致：P10—P13由各自专项技能执行，P14仅负责全量审查/交付，真正的全局统筹由ancient-text-to-drama承担。该措辞可能导致模型将P10—P13任务误路由至P14 | resolved | S1 |
+| AUD-D3-001 | D3 | P0—P14人工路由矩阵及扩展的自然语言fixture已覆盖P0—P14主要任务对象，PR #181、#186及F-04记录证明自动化路由/资源解析回归已建立；剩余缺口是独立真实模型盲测，尤其局部修订、混合请求、跨阶段回源及新会话恢复的模型实际选择行为 | confirmed | S1 |
 | AUD-D5-002 | D5 | P11—P14全部正式模块（P11-M01—M09、P12-M01—M08、P13-M01—M04、P14-M01—M05）、对应模板、任务定义、资源注册和相关测试已完成静态交叉核对；未发现新的专业规则正文互相冲突。发现的调用漏载和测试覆盖缺口分别由AUD-D4-003、AUD-D4-015、AUD-D7-005、AUD-D7-017、AUD-D7-020追踪，不属于专业规则语义冲突 | not_an_issue | S1 |
 | AUD-D5-003 | D5/D6 | 旧布局`n2d_validation.py`仍保留来源登记及附属文档要求；该旧核验器已退役，不用于当前P1或任何新版项目验收，无需修复其历史规则，也不得将其要求带入新版技能 | not_an_issue | S1 |
 | AUD-D2-001 | D2 | 旧布局核验器的`UPSTREAM`图仍将P10依赖P9 accepted；该旧门禁属于已退役体系，不再用于新项目、既有项目续作或当前验收。无需修复或与新版规则兼容 | not_an_issue | S2 |
 | AUD-D7-002 | D7 | tests目录31个Python测试文件与3份fixture的文件级盘点已完成；本项仅表示“文件盘点”缺口收口，不代表全部测试函数/断言已完成语义审查。逐项断言审查继续由后续D7批次推进；旧体系测试按AUD-D4-016退役，不纳入新版契约 | needs_research | S1 |
-| AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | confirmed | S1 |
+| AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | resolved | S1 |
 | AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。`test_p10_prompt_examples.py`也未检查CHAR-8示例的四格母版引用。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | resolved | S1 |
-| AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | confirmed | S2 |
-| AUD-D7-006 | D7 | 技能description测试仅检查十个description存在且非空；跨阶段测试虽检查部分description包含修订能力，但未检查自然语言任务识别的语义充分性、歧义及错误路由 | confirmed | S2 |
-| AUD-D7-007 | D7 | `tests/test_witness_fidelity.py` 持续测试WUGUO专用的40回逐章转录一致性工具；该工具未被当前P1技能或脚本README引用，自动测试通过不能证明它仍是通用技能体系的有效工具契约 | confirmed | S2 |
-| AUD-D7-008 | D7 | 当前阶段路由测试只验证P0—P14专项入口存在，没有逐项验证workflow-anchors中声明的全部任务锚点都能在对应技能中唯一定位，因此未发现P6-T01—T04缺少实际锚点 | confirmed | S2 |
-| AUD-D7-009 | D7 | `test_cross_stage_skill_routing.py` 只验证fixture列出的技能入口、任务标记及模块锚点存在，不验证这些模块能否通过task-definitions/resource-registry实际装配；因此fixture列出P10-M10仍可通过，尽管机械层无法按资源ID加载M10 | confirmed | S1 |
-| AUD-D7-010 | D7 | `validate_skills()` 的任务唯一性检查通过匹配`### N2D-Px-Tnn`标题文本完成，而不是扫描正式HTML任务锚点；`test_n2d_resources.py`只验证“已存在的锚点”位置正确，不对照workflow-anchors声明的任务范围检查缺失锚点，导致P6任务缺失未被发现 | confirmed | S2 |
+| AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | resolved | S2 |
+| AUD-D7-006 | D7 | 技能description测试仅检查十个description存在且非空；跨阶段测试虽检查部分description包含修订能力，但未检查自然语言任务识别的语义充分性、歧义及错误路由 | resolved | S2 |
+| AUD-D7-007 | D7 | `tests/test_witness_fidelity.py` 持续测试WUGUO专用的40回逐章转录一致性工具；该工具未被当前P1技能或脚本README引用，自动测试通过不能证明它仍是通用技能体系的有效工具契约 | resolved | S2 |
+| AUD-D7-008 | D7 | 当前阶段路由测试只验证P0—P14专项入口存在，没有逐项验证workflow-anchors中声明的全部任务锚点都能在对应技能中唯一定位，因此未发现P6-T01—T04缺少实际锚点 | resolved | S2 |
+| AUD-D7-009 | D7 | `test_cross_stage_skill_routing.py` 只验证fixture列出的技能入口、任务标记及模块锚点存在，不验证这些模块能否通过task-definitions/resource-registry实际装配；因此fixture列出P10-M10仍可通过，尽管机械层无法按资源ID加载M10 | resolved | S1 |
+| AUD-D7-010 | D7 | `validate_skills()` 的任务唯一性检查通过匹配`### N2D-Px-Tnn`标题文本完成，而不是扫描正式HTML任务锚点；`test_n2d_resources.py`只验证“已存在的锚点”位置正确，不对照workflow-anchors声明的任务范围检查缺失锚点，导致P6任务缺失未被发现 | resolved | S2 |
 | AUD-D7-011 | D7 | P1旧布局核验器测试保留`base_source_refs`及六份附属文件的历史断言；旧核验器/旧测试不属于当前工作流，不要求修复或纳入新版P1验收 | not_an_issue | S1 |
 | AUD-D7-012 | D7 | 旧布局任务状态测试依赖历史`TASKS`范围；该旧测试及核验器已退出当前工作流，不作为新版阶段任务覆盖依据，无需同步修复 | not_an_issue | S2 |
-| AUD-D7-013 | D7 | P10场景/道具任务测试只验证选中了对应图像模板及复杂空间M08，没有断言场景任务排除不相关道具模块、道具任务排除不相关场景模块；因此T04必需资源过度加载未被发现 | confirmed | S2 |
-| AUD-D7-014 | D7 | P0资源测试覆盖T01—T05的实际资源读取，但P1—P4没有对应的任务锚点覆盖/唯一性回归；`validate_skills()`只检查任务标题唯一性，不核对HTML锚点与workflow-anchors任务范围，无法防止P1—P4入口/任务锚点漂移 | confirmed | S2 |
-| AUD-D7-015 | D7 | P6在workflow-anchors中正式声明T01—T04，并明确要求任务锚点标记实际执行小节；总控SKILL仅以反引号任务清单列出四项，没有对应HTML任务锚点，现有测试只检查P6入口而未发现任务锚点缺失 | confirmed | S2 |
+| AUD-D7-013 | D7 | P10场景/道具任务测试只验证选中了对应图像模板及复杂空间M08，没有断言场景任务排除不相关道具模块、道具任务排除不相关场景模块；因此T04必需资源过度加载未被发现 | resolved | S2 |
+| AUD-D7-014 | D7 | P0资源测试覆盖T01—T05的实际资源读取，但P1—P4没有对应的任务锚点覆盖/唯一性回归；`validate_skills()`只检查任务标题唯一性，不核对HTML锚点与workflow-anchors任务范围，无法防止P1—P4入口/任务锚点漂移 | resolved | S2 |
+| AUD-D7-015 | D7 | P6在workflow-anchors中正式声明T01—T04，并明确要求任务锚点标记实际执行小节；总控SKILL仅以反引号任务清单列出四项，没有对应HTML任务锚点，现有测试只检查P6入口而未发现任务锚点缺失 | resolved | S2 |
 | AUD-D4-014 | D4/D7 | 旧布局核验器`TASKS`常量只登记P9 T01—T03；该旧核验器已退役，不作为当前P9任务状态依据，无需修复 | not_an_issue | S2 |
-| AUD-D7-016 | D7 | 当前14个跨阶段路由fixture没有P5—P9任务对象场景；技能路由一致性测试验证P5/P7/P8/P9阶段入口存在，但没有验证用户提出局部改写对白、调整人物弧线、重构场景结构、重做独立审稿/连续性审查时能否准确路由到对应任务及专业细则 | confirmed | S2 |
+| AUD-D7-016 | D7 | 当前14个跨阶段路由fixture没有P5—P9任务对象场景；技能路由一致性测试验证P5/P7/P8/P9阶段入口存在，但没有验证用户提出局部改写对白、调整人物弧线、重构场景结构、重做独立审稿/连续性审查时能否准确路由到对应任务及专业细则 | resolved | S2 |
 | AUD-D7-017 | D7 | P13已建立可选BGM Cue Sheet，含Cue版本、来源范围、P12引用、计划/实际时间、检索筛选、原创音乐提示词、素材/听审/版权等独立状态；但项目索引与音频编译器仅支持voice_profile/utterance/sound_event/edit_link四类记录，没有Cue专属记录kind、按Cue ID查询/版本引用或字段校验。现有`test_n2d_audio.py`与`test_n2d_sound_records.py`只覆盖通用声音记录编译/索引，未验证Cue字段契约、可选性、状态独立性及P12补充/替代关系；P14也缺少Cue证据边界回归断言 | resolved | S2 |
-| AUD-D7-018 | D7 | `tests/test_skill_routing_consistency.py::test_agents_remains_short_and_contains_only_the_generic_source_guard`断言AGENTS.md字符数小于1600；当前AGENTS.md实际为1696字符，静态对照即可确认该断言不成立，若执行该测试将失败。测试的固定长度门槛与当前已批准的仓库规范内容不一致 | confirmed | S2 |
-| AUD-D7-019 | D7 | `test_skill_routing_consistency.py`验证总控路由表与实际专项技能入口/模块锚点，但不对照`workflow-anchors.md`中的阶段—技能—入口—任务范围映射；`test_n2d_resources.py`仅检查部分P12—P14任务范围，未对全部P0—P14映射建立跨文件一致性断言，阶段路由表与状态协议可能漂移而测试仍通过 | confirmed | S2 |
-| AUD-D4-015 | D4 | P14-T04在P14专项技能中明确要求视频提示词按N2D-P12-M05唯一七段式模板及N2D-P12-ADAPTER-SEEDANCE25适配契约审查，但task-definitions实际只装配P14-T04、P14-M04、P12-M08，漏载P12-M05及Seedance adapter；P14-M04的部分模式审查规则不能替代七段式正文模板和完整适配契约 | confirmed | S1 |
-| AUD-D7-020 | D7 | `test_n2d_resources.py::test_p14_quality_review_reuses_p12_single_source`只断言P14-M04与P12-M08已装配，没有断言P14-T04同时装配专项技能明确要求的P12-M05和Seedance adapter，导致P14视频终审资源漏载未被测试发现 | confirmed | S1 |
+| AUD-D7-018 | D7 | `tests/test_skill_routing_consistency.py::test_agents_remains_short_and_contains_only_the_generic_source_guard`断言AGENTS.md字符数小于1600；当前AGENTS.md实际为1696字符，静态对照即可确认该断言不成立，若执行该测试将失败。测试的固定长度门槛与当前已批准的仓库规范内容不一致 | resolved | S2 |
+| AUD-D7-019 | D7 | `test_skill_routing_consistency.py`验证总控路由表与实际专项技能入口/模块锚点，但不对照`workflow-anchors.md`中的阶段—技能—入口—任务范围映射；`test_n2d_resources.py`仅检查部分P12—P14任务范围，未对全部P0—P14映射建立跨文件一致性断言，阶段路由表与状态协议可能漂移而测试仍通过 | resolved | S2 |
+| AUD-D4-015 | D4 | P14-T04在P14专项技能中明确要求视频提示词按N2D-P12-M05唯一七段式模板及N2D-P12-ADAPTER-SEEDANCE25适配契约审查，但task-definitions实际只装配P14-T04、P14-M04、P12-M08，漏载P12-M05及Seedance adapter；P14-M04的部分模式审查规则不能替代七段式正文模板和完整适配契约 | resolved | S1 |
+| AUD-D7-020 | D7 | `test_n2d_resources.py::test_p14_quality_review_reuses_p12_single_source`只断言P14-M04与P12-M08已装配，没有断言P14-T04同时装配专项技能明确要求的P12-M05和Seedance adapter，导致P14视频终审资源漏载未被测试发现 | resolved | S1 |
 | AUD-D5-004 | D2/D5/D6 | `workflow-anchors.md`第175行仍称`--project`用于旧接口兼容或显式初始化根；`phase-validation-spec.md`第46行则明确新项目必须使用`--config FILE`，旧布局命令不提供兼容回退。两份当前规范对旧参数是否仍受支持表述冲突；新版CLI的`project`、`video-check`子命令还保留`--project`别名。需按用户确认的新版唯一执行原则统一规范并明确参数退役边界 | confirmed | S1 |
-| AUD-D7-022 | D7 | `test_n2d_resources.py::test_p0_exact_task_section`只断言P0-T01—T05的`dependency_order`长度分别为0—4，没有断言具体前置任务ID顺序；若P0任务依赖对象错误但数量不变，该测试仍可能通过。`test_registered_p0`也只检查资源正文包含任务ID，未验证每个P0任务的实际资源ID集合与任务定义一致 | confirmed | S2 |
+| AUD-D7-022 | D7 | `test_n2d_resources.py::test_p0_exact_task_section`只断言P0-T01—T05的`dependency_order`长度分别为0—4，没有断言具体前置任务ID顺序；若P0任务依赖对象错误但数量不变，该测试仍可能通过。`test_registered_p0`也只检查资源正文包含任务ID，未验证每个P0任务的实际资源ID集合与任务定义一致 | resolved | S2 |
 | AUD-D7-023 | D7 | `test_shared_style_to_independent_prompt`只以风格卡01为例，先提取P10参数，再由测试代码人工填写CHAR-4模板变量；它没有覆盖多媒介、多资产类型，也未验证不同风格卡的reference_roles、materials、vfx、negative_constraints及conditions如何被专业选择并转译到人物/场景/道具/静态特效提示词。风格卡Schema/索引/阶段提取测试不能替代风格到资产提示词的跨层回归 | resolved | S2 |
 | AUD-D7-024 | D7 | `scripts/n2d_storyboard.py`只检查每个镜头的`camera`字段是否为dict；空对象`{}`也能通过MISSING_CAMERA_PROJECTION检查。`tests/test_n2d_storyboard.py`只使用含world_direction等字段的摄影机对象，没有空对象负例。当前规则允许未知距离等未知值，但不应把完全空的投影容器视为已提供摄影机投影 | resolved | S2 |
 | AUD-D7-025 | D7 | `scripts/n2d_video.py::compile_video`仅在payload包含`segment`字段时调用`validate_segment`；缺少segment时仍可仅凭完整七段式`sections`编译成功，绕过P11镜头/相位映射、时间域、入口/出口状态、素材接线及声音引用结构校验。`tests/test_n2d_video.py`所有编译用例均提供segment，缺少segment负例；当前未定义可与正式生成段编译区分的standalone草拟模式 | resolved | S2 |
@@ -63,8 +63,8 @@
 | AUD-D4-017 | D4/D6 | 仓库根README仍将`validate_project.py`与`validate_artifacts.py`描述为可按需手动运行的项目辅助工具，并将其命令说明链接到`scripts/README.md`；这与用户确认的“旧体系退出当前受支持工作流、不提供兼容”的决定冲突。需修正当前用户入口文档，保留历史代码不等于继续推荐使用 | confirmed | S2 |
 | AUD-D7-027 | D7 | `tests/test_n2d_package.py::test_cli_resolves_script_and_asset_refs_from_project_index`只集成验证正式剧本输入与P10资产记录；没有在同一P14 package中组合消费P11 storyboard、P12 generation_segment/参考映射及P13声音记录，也未验证P12→P13声音引用与多阶段来源版本闭合。各阶段单测不能替代P10—P13来源族的P14端到端集成回归 | resolved | S2 |
 | AUD-D4-018 | D4 | I06-02C的P14 package机械契约、CLI和测试已存在，但P14-T05技能任务未明确package编译的适用条件、输入JSON由何种源稿/交付清单派生，以及PARTIAL/ERROR结果如何回写任务/验收边界。需研究显式流程衔接，避免强制所有简单任务调用CLI | resolved | S2 |
-| AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | confirmed | S2 |
-| AUD-D4-016 | D4/D7 | 旧项目核验器虽已从新版项目工作流退役，但`n2d.py`仍注册`legacy`子命令，旧项目验证脚本仍可调用，部分当前子命令还保留`--project`作为`--config`别名；`test_n2d_cli.py`断言旧入口必须存在，`test_n2d_configured_validation.py`保留对真实作品旧`00-project`清单的legacy读取测试。当前CI使用`unittest discover -s tests`，会继续执行这些旧体系测试。需将旧CLI/旧参数兼容入口及旧核验测试从当前受支持入口/CI测试集合中退出，旧源码可作为历史留档；不得修复旧规则以追赶新版 | confirmed | S1 |
+| AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | resolved | S2 |
+| AUD-D4-016 | D4/D7 | PR #186已删除旧布局核验器包装器、legacy CLI子命令、legacy_view及WUGUO专用校验器/测试，并移除活动测试中的真实作品读取；但`scripts/n2d.py`仍将`--project`保留为`--config`别名（第49、67行），因此旧参数兼容入口尚未完全退出。仅剩参数别名退役与对应回归核对 | confirmed | S1 |
 | AUD-D4-008 | D4/D5 | 经重新读取当前`tests/fixtures/cross_stage_skill_routing_cases.json`，RT-13完整重做P11只列M01—M04、M07—M09，并未把M05/M06列为必需模块；task-definitions将M05/M06按动作复杂度/术法VFX条件加载，fixture与任务条件一致。原登记依据与当前文件不符，撤销该问题 | not_an_issue | S2 |
 
 
@@ -353,3 +353,57 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 
 - F-05：全局旧入口代码搜索、新版开发入口与跨阶段回归核验记录见 `F05-global-integration-review.md`；CI 48212332759 success（369测试、53结构检查、0错误）。
 - F-06：最终差异、工具退役范围、保留的现行函数、项目资料保护、登记/索引/交接一致性及最终head CI核验见 `F06-final-acceptance.md`。
+
+
+## G01：A—F合并成果与问题登记第一轮核销（2026-12-09）
+
+本轮核对基线为GitHub默认分支 `main`，并检查A—F实施PR的合并状态、关键文件、任务资源定义、测试断言及最终验收报告。只对有可定位实现和回归证据的问题更新为resolved；不以PR合并或CI成功本身替代逐项核对。
+
+### 已核销问题
+
+| 问题 | 核销依据 | 实施证据 |
+|---|---|---|
+| AUD-D1-001 | 总控P10—P14职责描述已纠正，P14限定为制作域全量审查；总控、workflow-anchors与phase-validation-spec职责关系有一致性测试 | PR #180；`test_controller_workflow_and_validation_have_one_way_responsibilities` |
+| AUD-D4-001 | P10-M10已登记，且装配到P10-T03、P10-T04 | PR #183；main的resource-registry.json、task-definitions.json |
+| AUD-D4-003 | P12-T01启用模型适配器解析，不再缺少模型适配契约 | PR #182；main的task-definitions.json及P12资源测试 |
+| AUD-D4-004 | P11-T02已装配P11-M07状态事件模板 | PR #182；main的task-definitions.json |
+| AUD-D4-006 | P13-T04按segment_audio条件装配P12-M07，按music_cue条件装配P13-M03；不再要求无条件加载全部跨阶段模块 | PR #182；main的task-definitions.json |
+| AUD-D4-007 | P6任务锚点在总控专项技能中可定位，且声明任务锚点有逐项唯一性测试 | PR #180；PR #186 F-04 |
+| AUD-D4-012 | P10-T04将场景、道具、静态特效及复杂空间模块改为按对象/条件装配 | PR #182；P10资源正反例 |
+| AUD-D4-015 | P14-T04已装配P12-M05并启用模型适配器解析 | PR #182；main的task-definitions.json |
+| AUD-D6-001 | 总控、阶段映射与验收规范的职责指引已形成单向关系并有回归断言 | PR #180 |
+| AUD-D6-003 | WUGUO专用校验器及测试已从当前活动工具/测试集删除 | PR #186；F-06 |
+| AUD-D6-004 | 审查索引已列出第1—15批及F包记录 | PR #186；README |
+| AUD-D7-001 | P0—P9任务对象自然语言路由案例已补入自动化fixture | PR #181；PR #186 F-04 |
+| AUD-D7-003 | 模块锚点检查按注册表和实际锚点通用扫描，不再遗漏P10-M10 | main的test_module_reference_policy.py及resource-registry.json |
+| AUD-D7-005 | P12任务模型适配解析及资源装配已有回归验证 | PR #182 |
+| AUD-D7-006 | 十个专项技能description已加入修订能力语义断言；该项仅关闭静态description覆盖缺口，不代表真实模型盲测完成 | PR #181；PR #186 F-04 |
+| AUD-D7-007 | WUGUO专用活动测试及工具已删除 | PR #186；F-06 |
+| AUD-D7-008 | workflow-anchors声明的阶段任务锚点已有逐项唯一性检查 | PR #186；F-04 |
+| AUD-D7-009 | 跨阶段fixture不仅检查技能/锚点，还验证实际注册资源解析与装配 | PR #182；PR #186 F-04 |
+| AUD-D7-010 | 测试直接核对声明任务范围与技能中的正式HTML任务锚点 | PR #186；F-04 |
+| AUD-D7-013 | P10场景/道具对象的专业模块按条件装配，测试覆盖实际选择 | PR #182 |
+| AUD-D7-014 | P1—P9声明任务锚点与专项技能正文已有映射/唯一性回归 | PR #180；PR #186 |
+| AUD-D7-015 | P6-T01—T04均可按正式任务锚点定位 | PR #180；PR #186 |
+| AUD-D7-016 | P5—P9局部改写、审稿、连续性等自然语言任务对象已加入路由案例 | PR #181 |
+| AUD-D7-018 | AGENTS测试改为检查职责边界，不再使用固定字符长度门槛 | PR #186；F-04 |
+| AUD-D7-019 | 总控路由表、workflow-anchors映射及实际专项技能入口已有独立预期一致性检查 | PR #180；PR #186 |
+| AUD-D7-020 | P14-T04的P12-M05和模型适配解析已有任务定义及回归断言 | PR #182 |
+| AUD-D7-021 | 活动测试改用临时合成项目，路径隔离检查升级为AST字面量扫描；其无法识别所有动态路径拼接的边界保留在F-04 | PR #186；F-04 |
+| AUD-D7-022 | P0依赖测试已核对具体前置任务ID、拓扑顺序及资源集合，并增加畸形依赖负例 | PR #186；F-04 |
+
+### 保持开放或待研究的问题
+
+- `AUD-D3-001`：自动化路由案例已扩展，但真实模型盲测尚未完成。
+- `AUD-D4-002`、`AUD-D6-002`：P9任务定位闭环及编辑/审稿事实源归属仍需专项核查，不因PR #181修改了相关内容就预先关闭。
+- `AUD-D4-005`、`AUD-D4-010`：任务依赖顺序与项目既有成果状态之间，机械层是否需要更多显式状态解析仍需核查；不能将线性dependency_order等同于已实现自动状态判断。
+- `AUD-D4-016`、`AUD-D5-004`：旧legacy入口和包装器已删除，但CLI仍保留`--project`参数别名，尚未完全符合新版唯一参数入口。
+- `AUD-D4-017`：根README仍推荐已删除的旧核验器包装器，用户入口文档尚未同步。
+- `AUD-D7-002`：F-04完成了关键活动测试的行为审查，但不等同于原登记范围内全部测试函数/断言的逐项语义审查。
+- `AUD-D6-002`及`AUD-D4-002`继续保留probable，不把未完成核查改写成已确认缺陷或已解决问题。
+
+### 本轮状态边界
+
+- PR #180、#181、#182、#183、#185、#186均已合并；F-06最终CI为369项测试、53项技能结构检查、0错误。
+- 上述CI与测试只证明相应机械契约和合成案例，不证明真实模型任意自然语言行为、真实创作质量或实际媒体生成效果。
+- 本轮没有修改技能正文、项目作品或机械脚本；只核销问题登记中已有实现证据充分的条目。
