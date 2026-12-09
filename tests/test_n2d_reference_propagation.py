@@ -83,12 +83,17 @@ class ReferencePropagationTests(unittest.TestCase):
             self.assertEqual(statuses["A-P13-AUDIO"], "needs_revalidation")
             self.assertEqual(statuses["A-P13-OTHER"], "accepted")
             self.assertEqual(statuses["A-P12-OTHER"], "accepted")
+            current = json.loads(state.read_text())
+            for item in current["artifacts"]:
+                if item["artifact_id"] == "A-P13-AUDIO":
+                    item["status"] = "accepted"
+            state.write_text(json.dumps(current), encoding="utf-8")
             (root / "A-P12-SEG.md").write_text("<!-- N2D-RECORD: NEW-SEG -->\n\n```json\n" + json.dumps({"id": "NEW-SEG", "kind": "generation_segment"}) + "\n```\n", encoding="utf-8")
             register_artifact(config, "A-P12-SEG", "P12", "A-P12-SEG.md", "r4",
                               "generation_segments", "b", owner_task="N2D-P12-T03", range_id="all")
-            deleted = affected_worklines(config, "A-P12-SEG", "r3", artifacts[2]["sha256"])
-            self.assertIn("SOUND", {r["record_id"] for r in deleted["review_candidates"]})
-            self.assertNotIn("OTHER-SOUND", {r["record_id"] for r in deleted["review_candidates"]})
+            statuses = {a["artifact_id"]: a["status"] for a in json.loads(state.read_text())["artifacts"]}
+            self.assertEqual(statuses["A-P13-AUDIO"], "needs_revalidation")
+            self.assertEqual(statuses["A-P13-OTHER"], "accepted")
 
 
 if __name__ == "__main__":
