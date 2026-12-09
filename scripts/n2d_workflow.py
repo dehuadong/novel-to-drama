@@ -222,8 +222,6 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
         scope = _scope(state, workline, range_id)
         handoff_key = _handoff_key(phase, scope)
         existing = workflow["phase_handoffs"].get(handoff_key, {})
-        if existing.get("status") == "accepted":
-            raise ConfigError("PHASE_ALREADY_ACCEPTED", phase)
         registered = {item.get("artifact_id"): item for item in state.get("artifacts", [])
                       if isinstance(item, dict) and item.get("artifact_id")}
         artifact_versions = []
@@ -244,6 +242,11 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
             artifact_versions.append({"artifact_id": artifact_ref, "revision": item["revision"],
                                       "sha256": hashlib.sha256(artifact_path.read_bytes()).hexdigest()})
             item["status"] = "ready_for_review"
+        if (existing.get("status") == "accepted"
+                and existing.get("report_sha256") == report_sha256
+                and existing.get("artifact_refs") == list(artifact_refs)
+                and existing.get("artifact_versions") == artifact_versions):
+            raise ConfigError("PHASE_ALREADY_ACCEPTED", phase)
         handoff = {"phase": phase, "status": "awaiting_user_confirmation", **scope,
                    "report_path": report_path, "report_sha256": report_sha256,
                    "artifact_refs": list(artifact_refs), "artifact_versions": artifact_versions,
