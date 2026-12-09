@@ -288,6 +288,16 @@ class AudioProjectIntegrationTests(unittest.TestCase):
         result = validate_audio_sources(data, indexed + [segment])
         self.assertEqual(result["status"], "OK", result["diagnostics"])
         self.assertEqual([row["id"] for row in result["records"]], ["SOUND-1"])
+        cue = record("bgm_cue", "CUE-1", {
+            "cue_id": "CUE-1", "cue_version": "1", "scope_ref": {"scene": "S1"},
+            "narrative_function": "场末收束", "music_state": "exit",
+            "source_layer": "P13", "relation_to_p12": "none", "time_basis": "unset",
+            "cue_design_status": "planned", "audio_asset_status": "not_created",
+            "review_status": "not_reviewed", "rights_status": "unknown"})
+        indexed.append(cue)
+        result = validate_audio_sources(data, indexed + [segment])
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
+        self.assertEqual([row["id"] for row in result["records"]], ["SOUND-1", "CUE-1"])
 
     def test_audio_source_reference_revision_mismatch_is_rejected(self):
         data = audio_input()
