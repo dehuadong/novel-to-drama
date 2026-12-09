@@ -7,6 +7,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from n2d_project import affected_worklines, affected
+from n2d_workflow import register_artifact
+import hashlib
 
 
 class ReferencePropagationTests(unittest.TestCase):
@@ -69,6 +71,18 @@ class ReferencePropagationTests(unittest.TestCase):
             self.assertTrue(all(r["status"] == "needs_revalidation" for r in impact["review_candidates"]))
             self.assertEqual(scopes["c"]["review_candidates"], [])
             self.assertEqual(state.read_bytes(), before)
+            for item in artifacts:
+                item["status"] = "accepted"
+                item["sha256"] = hashlib.sha256((root / item["path"]).read_bytes()).hexdigest()
+            state.write_text(json.dumps({"project_id": "demo", "part": "production",
+                                         "artifacts": artifacts}), encoding="utf-8")
+            register_artifact(config, "A-P12-SEG", "P12", "A-P12-SEG.md", "r3",
+                              "generation_segments", "b", owner_task="N2D-P12-T03", range_id="all")
+            statuses = {a["artifact_id"]: a["status"] for a in json.loads(state.read_text())["artifacts"]}
+            self.assertEqual(statuses["A-P12-SEG"], "draft")
+            self.assertEqual(statuses["A-P13-AUDIO"], "needs_revalidation")
+            self.assertEqual(statuses["A-P13-OTHER"], "accepted")
+            self.assertEqual(statuses["A-P12-OTHER"], "accepted")
 
 
 if __name__ == "__main__":
