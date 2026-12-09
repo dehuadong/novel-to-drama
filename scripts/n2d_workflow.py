@@ -224,8 +224,11 @@ def confirm_recovery_artifacts(config, task_id, note, workline=None, range_id=No
         if len(items) != 1 or not items[0].get("recovery_refs"):
             raise ConfigError("RECOVERY_TARGETS_REQUIRED", task_id)
         item = items[0]
-        if workflow["tasks"].get(_task_key(item["by_task"], scope), {}).get("status") != "completed":
+        recovery_task = workflow["tasks"].get(_task_key(item["by_task"], scope), {})
+        if recovery_task.get("status") != "completed":
             raise ConfigError("RECOVERY_TASK_NOT_COMPLETED", item["by_task"])
+        if recovery_task.get("updated_at", "") < item["created_at"]:
+            raise ConfigError("RECOVERY_TASK_COMPLETION_STALE", item["by_task"])
         registered = {a["artifact_id"]: a for a in state.get("artifacts", [])}
         versions = []
         for aid in item["recovery_refs"]:
@@ -263,6 +266,8 @@ def resume_task(config, task_id, condition_met=False, note=None, workline=None, 
         recovery_task = workflow["tasks"].get(_task_key(item["by_task"], scope), {})
         if recovery_task.get("status") != "completed":
             raise ConfigError("RECOVERY_TASK_NOT_COMPLETED", item["by_task"])
+        if recovery_task.get("updated_at", "") < item["created_at"]:
+            raise ConfigError("RECOVERY_TASK_COMPLETION_STALE", item["by_task"])
         registered = {a["artifact_id"]: a for a in state.get("artifacts", [])}
         baselines = {a["artifact_id"]: a for a in item.get("recovery_baseline", [])}
         for aid in baselines:
