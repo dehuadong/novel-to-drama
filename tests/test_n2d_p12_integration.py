@@ -45,7 +45,7 @@ def segment_payload():
             "planned_generation_duration_ms": 6000,
             "entry_state_ref": ref("A-P11-STORYBOARD", "story-r2", "BOARD-001"),
             "exit_state_ref": ref("A-P11-STORYBOARD", "story-r2", "BOARD-001"),
-            "reference_plan_ref": ref("p12-reference-plan", "plan-r1", "REFPLAN-001"),
+            "reference_plan_ref": ref("A-P12-REFERENCE-PLAN", "plan-r1", "REFPLAN-001"),
             "ordered_spans": [{
                 "shot_ref": "SHOT-001", "source_domain": "shot:SHOT-001",
                 "source_interval": {"domain": "shot:SHOT-001", "start_ms": 0, "end_ms": 6000},
@@ -53,7 +53,7 @@ def segment_payload():
                 "phase_refs": ["PHASE-001"]
             }],
             "reference_plan": [{
-                "logical_id": "CHAR-A", "ref": ref("p10-assets", "asset-r1", "CHAR-001"),
+                "logical_id": "CHAR-A", "ref": ref("A-P10-ASSETS", "asset-r1", "CHAR-001"),
                 "representation": "portrait-front", "media_type": "image",
                 "necessity": "required",
                 "roles": [{"target": "identity", "controls": ["face"], "excludes": ["pose"]}],
@@ -116,17 +116,21 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         state = {
             "project_id": "demo", "part": "production",
             "artifacts": [
-                {"artifact_id": "p10-assets", "path": "assets.md", "revision": "asset-r1",
-                 "kind": "asset_inventory", "workline": "line-a"},
+                {"artifact_id": "A-P10-ASSETS", "owner_phase": "P10", "owner_task": "N2D-P10-T01",
+                 "path": "assets.md", "revision": "asset-r1", "kind": "asset_inventory",
+                 "range": "all", "workline": "line-a"},
                 {"artifact_id": "A-P11-STORYBOARD", "path": "storyboard.md", "revision": "story-r2",
                  "kind": "storyboard", "owner_phase": "P11", "owner_task": "N2D-P11-T04",
                  "range": "range-01", "workline": "line-a"},
-                {"artifact_id": "p12-reference-plan", "path": "reference-plan.md", "revision": "plan-r1",
-                 "kind": "reference_plan", "workline": "line-a"},
-                {"artifact_id": "p12-segments", "path": "segments.md", "revision": "segment-r1",
-                 "kind": "generation_segments", "workline": "line-a"},
-                {"artifact_id": "other-line-assets", "path": "other-assets.md", "revision": "other-r1",
-                 "kind": "asset_inventory", "workline": "line-b"}
+                {"artifact_id": "A-P12-REFERENCE-PLAN", "owner_phase": "P12", "owner_task": "N2D-P12-T02",
+                 "path": "reference-plan.md", "revision": "plan-r1", "kind": "reference_plan",
+                 "range": "range-01", "workline": "line-a"},
+                {"artifact_id": "A-P12-SEGMENTS", "owner_phase": "P12", "owner_task": "N2D-P12-T03",
+                 "path": "segments.md", "revision": "segment-r1", "kind": "generation_segments",
+                 "range": "range-01", "workline": "line-a"},
+                {"artifact_id": "A-P10-OTHER-LINE-ASSETS", "owner_phase": "P10", "owner_task": "N2D-P10-T01",
+                 "path": "other-assets.md", "revision": "other-r1", "kind": "asset_inventory",
+                 "range": "all", "workline": "line-b"}
             ]
         }
         (self.root / "state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
@@ -242,7 +246,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data = {"schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
                 "template_id": "CHAR-4", "values": values,
                 "references": [{"asset": "CHAR-001", "role": "identity", "status": "planned",
-                                "ref": ref("p10-assets", "asset-r1", "CHAR-001")}]}
+                                "ref": ref("A-P10-ASSETS", "asset-r1", "CHAR-001")}]}
         def invoke(*extra):
             return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"),
                                    "compile", "image", "--input", "-", "--config", str(self.config),
@@ -260,7 +264,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         values[next(iter(values))] = "保持所附人物的身份特征"
         data["references"][0]["ref"]["revision"] = "old"
         self.assertNotEqual(invoke().returncode, 0)
-        data["references"][0]["ref"] = ref("other-line-assets", "other-r1", "CHAR-001", "line-b")
+        data["references"][0]["ref"] = ref("A-P10-OTHER-LINE-ASSETS", "other-r1", "CHAR-001", "line-b")
         self.assertNotEqual(invoke().returncode, 0)
 
     def test_project_style_source_resolution(self):
@@ -274,7 +278,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data = segment_payload()
         data["style_ref"] = {"id": "09", "version": "1"}
         data["inherited_style"] = baseline
-        data["style_source_ref"] = ref("p10-assets", "asset-r1", "CHAR-001")
+        data["style_source_ref"] = ref("A-P10-ASSETS", "asset-r1", "CHAR-001")
         def invoke():
             return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "video",
                 "--input", "-", "--config", str(self.config), "--workline", "line-a"],
@@ -284,9 +288,9 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         result = json.loads(run.stdout)["result"]
         self.assertEqual(result["style_inheritance_status"], "RECORD_MATCHED")
         self.assertEqual(result["style_source"]["record_id"], "CHAR-001")
-        for bad in (ref("p10-assets", "old", "CHAR-001"),
-                    ref("other-line-assets", "other-r1", "CHAR-001", "line-b"),
-                    ref("p10-assets", "asset-r1", "PROP-001")):
+        for bad in (ref("A-P10-ASSETS", "old", "CHAR-001"),
+                    ref("A-P10-OTHER-LINE-ASSETS", "other-r1", "CHAR-001", "line-b"),
+                    ref("A-P10-ASSETS", "asset-r1", "PROP-001")):
             data["style_source_ref"] = bad
             self.assertNotEqual(invoke().returncode, 0)
 
@@ -368,7 +372,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             self.assertEqual(validate_segment_sources(data, rows, diagnostics)["status"], "OK")
         unchanged = compile_video(second)
         for artifact in state["artifacts"]:
-            if artifact["artifact_id"] == "p10-assets":
+            if artifact["artifact_id"] == "A-P10-ASSETS":
                 artifact["revision"] = "asset-r2"
         state_path.write_text(json.dumps(state), encoding="utf-8")
         _, _, rows, diagnostics = records(self.config, "line-a")
@@ -387,19 +391,19 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         state_path = self.root / "state.json"
         state = json.loads(state_path.read_text(encoding="utf-8"))
         for artifact in state["artifacts"]:
-            if artifact["artifact_id"] == "p10-assets":
+            if artifact["artifact_id"] == "A-P10-ASSETS":
                 artifact["revision"] = "asset-r2"
         state_path.write_text(json.dumps(state), encoding="utf-8")
         package = {"scope": {"project": "demo", "workline": "line-a"},
                    "ordered_batches": [
                        {"id": "video", "artifact_refs": [{
-                           "ref": ref("p12-segments", "segment-r1", "SEGMENT-001"),
+                           "ref": ref("A-P12-SEGMENTS", "segment-r1", "SEGMENT-001"),
                            "covers_target_ids": ["video-target"]}]},
                        {"id": "independent", "artifact_refs": [{
                            "ref": ref("A-P11-STORYBOARD", "story-r2", "BOARD-001"),
                            "covers_target_ids": ["board-target"]}]}]}
         change = self.root / "change.json"
-        change.write_text(json.dumps({"artifact_id": "p10-assets", "revision": "asset-r1",
+        change.write_text(json.dumps({"artifact_id": "A-P10-ASSETS", "revision": "asset-r1",
                                       "sha256": before, "record_id": "CHAR-001",
                                       "package": package}), encoding="utf-8")
         snapshots = {p: p.read_bytes() for p in self.root.iterdir() if p.is_file()}
@@ -421,13 +425,13 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         state = json.loads(state_path.read_text(encoding="utf-8"))
         state["artifacts"][-1]["shared_with"] = ["line-a"]
         state_path.write_text(json.dumps(state), encoding="utf-8")
-        item = {"ref": ref("other-line-assets", "other-r1", "CHAR-001", "line-b"),
+        item = {"ref": ref("A-P10-OTHER-LINE-ASSETS", "other-r1", "CHAR-001", "line-b"),
                 "covers_target_ids": ["target"]}
         batch = {"id": "shared", "artifact_refs": [item]}
         package = {"scope": {"project": "demo", "workline": "line-a"},
                    "ordered_batches": [batch]}
         def run():
-            return affected(self.config, "line-a", "other-line-assets", "old",
+            return affected(self.config, "line-a", "A-P10-OTHER-LINE-ASSETS", "old",
                             "0" * 64, source_workline="line-b", package=package)
         result = run()
         self.assertEqual(result["affected_batches"], [])
@@ -483,13 +487,13 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         state_path = self.root / "state.json"
         state = json.loads(state_path.read_text(encoding="utf-8"))
         for artifact in state["artifacts"]:
-            if artifact["artifact_id"] == "other-line-assets":
+            if artifact["artifact_id"] == "A-P10-OTHER-LINE-ASSETS":
                 artifact["shared_with"] = ["line-a"]
         state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
         _, _, rows, diagnostics = records(self.config, "line-a")
         data = json.loads(json.dumps(self.segment))
         data["segment"]["reference_plan"][0]["ref"] = ref(
-            "other-line-assets", "other-r1", "CHAR-001", workline="line-b")
+            "A-P10-OTHER-LINE-ASSETS", "other-r1", "CHAR-001", workline="line-b")
         result = validate_segment_sources(data, rows, diagnostics)
         self.assertEqual(result["status"], "OK", result["diagnostics"])
         shared = next(row for row in rows if row["id"] == "CHAR-001" and row["scope"]["workline"] == "line-b")
@@ -605,7 +609,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
 
     def test_stale_dependency_inside_p11_source_is_not_discarded(self):
         diagnostics = [{"code": "STALE_REFERENCE", "id": "BOARD-001",
-                        "ref": ref("p10-assets", "asset-old", "CHAR-001")}]
+                        "ref": ref("A-P10-ASSETS", "asset-old", "CHAR-001")}]
         result = validate_segment_sources(self.segment, self.rows, diagnostics)
         self.assertIn("PROJECT_INDEX_STALE_REFERENCE", {x["code"] for x in result["diagnostics"]})
         self.assertEqual(result["status"], "ERROR")
