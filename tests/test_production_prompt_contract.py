@@ -138,6 +138,59 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn(ref, skill)
         self.assertTrue((ROOT / ".agents/skills/audio-editing-design/references" / ref).is_file())
 
+    def test_i05_p11_sound_intent_is_optional_and_remains_in_existing_shot_field(self):
+        template = self.read(".agents/skills/storyboard-development/references/storyboard-and-state-templates.md")
+        section_start = template.index("#### 声音意图的按需表达")
+        section_end = template.index("### 状态事件模板", section_start)
+        section = template[section_start:section_end]
+        self.assertIn("沿用逐镜主模板中的现有字段，不另增列", section)
+        self.assertIn("普通镜头不必逐项填写", section)
+        for term in ("声源与可见性", "空间关系", "移动与听者反应",
+                     "物理反馈", "环境连续性与声桥"):
+            self.assertIn(term, section)
+        self.assertIn("不编写完整后期音轨或混音方案", section)
+        self.assertIn("不虚构敲门声", section)
+
+    def test_i05_p13_cue_sheet_is_optional_and_separates_execution_evidence(self):
+        source = self.read(".agents/skills/audio-editing-design/references/voice-sound-music-editing.md")
+        start = source.index("### 可选：BGM Cue Sheet")
+        end = source.index("<!-- N2D-P13-M04 -->", start)
+        section = source[start:end]
+        for term in ("不是每个项目、每场戏或每个镜头的必交表",
+                     "p12_audio_refs", "relation_to_p12", "planned_in_out",
+                     "time_basis", "actual_in_out", "search_terms",
+                     "selection_filters", "original_music_prompt",
+                     "rights_source / rights_status", "audio_asset_status",
+                     "review_status", "audio_review_evidence"):
+            self.assertIn(term, section)
+        self.assertIn("不把P12原始声音事件复制进Cue Sheet", section)
+        self.assertIn("未创建Cue时不要求空记录", section)
+        self.assertIn("机械检查仅核对声明与引用，不代替证据真实性", section)
+
+    def test_i05_p14_sound_review_is_reference_only_and_evidence_bounded(self):
+        source = self.read(".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md")
+        start = source.index("### 5.1 跨阶段声音与剪辑终审")
+        end = source.index("## 6. 验收结果分级", start)
+        section = source[start:end]
+        for term in ("N2D-P11-M07", "N2D-P12-M07", "N2D-P13-M01",
+                     "N2D-P13-M02", "N2D-P13-M03", "N2D-P13-M04",
+                     "来源与唯一归属", "去重与替代", "时间依据",
+                     "音频素材状态", "审查状态", "版权证据"):
+            self.assertIn(term, section)
+        self.assertIn("P14只给出引用完整性和证据充分性结论", section)
+        self.assertIn("不代替专业音频制作、实际听审或法律判断", section)
+        self.assertIn("不创建P14自己的声音状态台账", source)
+
+    def test_i05_cross_stage_sound_acceptance_fixture_covers_p12_p13_cue_and_p14(self):
+        integration = self.read("tests/test_n2d_p12_integration.py")
+        start = integration.index("    def test_p14_package_consumes_all_production_source_families(self):")
+        end = integration.index("    def test_image_cli_project_reference_and_output_protection", start)
+        section = integration[start:end]
+        for term in ("N2D-RECORD", "generation_segment", "sound_event",
+                     "bgm_cue", "compile_video", "compile_audio",
+                     "compile", "CUE-001", "NOT_ACCEPTED", "NEEDS_REVIEW"):
+            self.assertIn(term, section)
+        self.assertIn("A-P11-STORYBOARD", self.read("tests/test_n2d_p12_integration.py"))
     def test_p14_assembly_review_reference_is_wired(self):
         skill = self.read(".agents/skills/ai-production-prompt-development/SKILL.md")
         ref = "prompt-assembly-and-review.md"
