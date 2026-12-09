@@ -144,7 +144,7 @@ def audit_artifacts(config, workline, range_id=None):
     """Read-only consistency audit of registered P10-P14 artifacts and their real sources."""
     data, root = load_config(config)
     part = select_part(data, "production")
-    state = read_json(inside(root, part["state_path"]))
+    state = state_override if state_override is not None else read_json(inside(root, part["state_path"]))
     if state.get("project_id") != data["project_id"] or state.get("part") != "production":
         raise ConfigError("STATE_SCOPE_MISMATCH", workline)
     artifacts = state.get("artifacts")
@@ -311,7 +311,7 @@ def audit_artifacts(config, workline, range_id=None):
                                            if item.get("owner_phase") in ("P10", "P11", "P12", "P13", "P14")})}}
 
 
-def records(config, workline, range_id=None):
+def records(config, workline, range_id=None, state_override=None):
     data, root = load_config(config)
     part = select_part(data, "production")
     state = read_json(inside(root, part["state_path"]))
@@ -653,10 +653,10 @@ def selector_overlap(change, selectors):
     return False
 
 
-def affected_worklines(config, artifact_id, revision, sha256, record_id=None, selector=None):
+def affected_worklines(config, artifact_id, revision, sha256, record_id=None, selector=None, state_override=None):
     """Enumerate registered source access scopes, not filesystem guesses."""
     data, root = load_config(config)
-    state = read_json(inside(root, select_part(data, "production")["state_path"]))
+    state = state_override if state_override is not None else read_json(inside(root, select_part(data, "production")["state_path"]))
     sources = [a for a in state.get("artifacts", []) if a.get("artifact_id") == artifact_id]
     if len(sources) != 1:
         raise ConfigError("UNRESOLVED_REFERENCE" if not sources else "AMBIGUOUS_REFERENCE", artifact_id)
@@ -673,7 +673,7 @@ def affected_worklines(config, artifact_id, revision, sha256, record_id=None, se
         for scope_range in sorted(ranges):
             result = affected(config, line, artifact_id, revision, sha256,
                               record_id=record_id, source_workline=source["workline"],
-                              selector=selector, range_id=scope_range)
+                              selector=selector, range_id=scope_range, state_override=state)
             results.append(result)
     return {"artifact_id": artifact_id, "scopes": results,
             "scope": {"project": data["project_id"]},
@@ -684,8 +684,8 @@ def affected_worklines(config, artifact_id, revision, sha256, record_id=None, se
 
 
 def affected(config, workline, artifact_id, revision, sha256, record_id=None, source_workline=None,
-             package=None, selector=None, range_id=None):
-    data, root, rows, diagnostics = records(config, workline, range_id)
+             package=None, selector=None, range_id=None, state_override=None):
+    data, root, rows, diagnostics = records(config, workline, range_id, state_override=state_override)
     candidates = [r for r in rows if r["source_locator"]["artifact_id"] == artifact_id
                   and (source_workline is None or r["scope"]["workline"] == source_workline)]
     if record_id is not None:
