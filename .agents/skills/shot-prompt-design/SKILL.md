@@ -99,7 +99,7 @@ python scripts/n2d.py project query --config <项目配置> --workline <工作�
 python scripts/n2d.py compile video --input <生成段请求> --config <项目配置> --workline <工作线> --range <批次>
 ```
 
-P10/P11引用使用canonical Ref，必须包含项目、workline、range、artifact_id、record_id（适用时）、revision及可用的SHA256。P10全局资产可引用其真实登记的 `range=all`；P11故事板和P12素材计划必须匹配当前生成批次或明确登记为全范围共享。不得仅凭文件存在推断引用有效。
+P10/P11引用使用canonical Ref，必须包含项目、workline、range、artifact_id、record_id（适用时）、revision及可用的SHA256。P10全局资产可引用其真实登记的 `range=all`；P11故事板和P12素材计划必须匹配当前生成批次或明确登记为全范围共享。不得仅凭文件存在推断引用有效。 若故事板图像/预演产物实际作为视频生成参考素材，必须在P12素材计划中登记实际使用的面板/图像版本、用途及精确引用；仅存在故事板不代表P12已经使用。
 
 ### 上游问题回退与原任务恢复
 
