@@ -36,7 +36,7 @@ class ReferencePropagationTests(unittest.TestCase):
             add("A-P10-ASSET", "P10", "N2D-P10-T03", "asset_inventory", "a",
                 {"id": "ASSET", "kind": "asset"}, ["b", "c"])
             add("A-P11-BOARD", "P11", "N2D-P11-T04", "storyboard", "b",
-                {"id": "BOARD", "kind": "storyboard", "uses": [ref("A-P10-ASSET", "ASSET", "a")]})
+                {"id": "BOARD", "kind": "storyboard", "uses": [ref("A-P10-ASSET", "ASSET", "a")]}, ["d"])
             add("A-P12-SEG", "P12", "N2D-P12-T03", "generation_segments", "b",
                 {"id": "SEG", "kind": "generation_segment",
                  "entry_state_ref": ref("A-P11-BOARD", "BOARD", "b")})
@@ -50,6 +50,9 @@ class ReferencePropagationTests(unittest.TestCase):
                 {"id": "OTHER-SOUND", "kind": "sound_event", "source_ref": "SEG",
                  "interval": {"domain": "segment", "start_ms": 0, "end_ms": 1000},
                  "relations": [{"role": "fact_reference", "to": ref("A-P12-SEG", "SEG", "b")}]})
+            add("A-P12-INDIRECT", "P12", "N2D-P12-T03", "generation_segments", "d",
+                {"id": "INDIRECT", "kind": "generation_segment",
+                 "entry_state_ref": ref("A-P11-BOARD", "BOARD", "b")})
             state = root / "state.json"
             state.write_text(json.dumps({"project_id": "demo", "part": "production",
                                          "artifacts": artifacts}), encoding="utf-8")
@@ -70,6 +73,7 @@ class ReferencePropagationTests(unittest.TestCase):
             self.assertEqual({r["record_id"] for r in impact["review_candidates"]}, {"BOARD", "SEG", "SOUND"})
             self.assertTrue(all(r["status"] == "needs_revalidation" for r in impact["review_candidates"]))
             self.assertEqual(scopes["c"]["review_candidates"], [])
+            self.assertEqual({r["record_id"] for r in scopes["d"]["review_candidates"]}, {"INDIRECT"})
             self.assertEqual(state.read_bytes(), before)
             for item in artifacts:
                 item["status"] = "accepted"
