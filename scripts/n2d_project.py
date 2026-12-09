@@ -169,10 +169,17 @@ def records(config, workline, range_id=None):
             diagnostics.append({"code": "P10_ASSET_OWNER_MISMATCH", "artifact_id": artifact.get("artifact_id"),
                                 "owner_phase": owner_phase})
             continue
+        if artifact.get("kind") in ("asset_inventory", "asset_supplement") and owner_phase == "P10" and not artifact.get("owner_task"):
+            diagnostics.append({"code": "P10_ASSET_OWNER_TASK_UNVERIFIED",
+                                "artifact_id": artifact.get("artifact_id")})
         for match in matches:
             payload = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
             if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in ("asset", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"):
                 raise ConfigError("INVALID_RECORD", match[1])
+            if artifact.get("kind") in ("asset_inventory", "asset_supplement") and payload.get("kind") not in ("asset", "variant", "image_target"):
+                diagnostics.append({"code": "P10_ASSET_RECORD_KIND_MISMATCH",
+                                    "artifact_id": artifact.get("artifact_id"), "record_id": match[1]})
+                continue
             # Validate only the minimum identity/source fields established by ME05-D1.
             # Optional creative details remain open and are not inferred here.
             required = {
@@ -200,7 +207,8 @@ def records(config, workline, range_id=None):
                 "access": {"requested_workline": workline, "shared": artifact["workline"] != workline,
                            "requested_range": range_id, "shared_range": range_id is not None and artifact_range not in (None, range_id)},
                 "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
-                                   "owner_phase": owner_phase,
+                                   "owner_phase": owner_phase, "owner_task": artifact.get("owner_task"),
+                                   "range": artifact_range,
                                    "line": source.count("\n", 0, match.start()) + 1},
                 "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
     for row in result:
@@ -244,6 +252,7 @@ def query(config, workline, kind, key=None, at=None, range_id=None):
             "NO_REGISTERED_ARTIFACTS", "ARTIFACT_SOURCE_MISSING", "ARTIFACT_SOURCE_NOT_FILE",
             "ARTIFACT_SOURCE_UNREADABLE", "INVALID_ARTIFACT_LOCATION", "UNINDEXED_SOURCE",
             "MALFORMED_RECORD", "INVALID_ARTIFACT_OWNER", "ARTIFACT_OWNER_MISMATCH",
+            "P10_ASSET_OWNER_MISMATCH", "P10_ASSET_RECORD_KIND_MISMATCH",
         }
         if any(item.get("code") in incomplete_codes for item in diagnostics):
             diagnostics.append({"code": "MATCH_COVERAGE_UNVERIFIED",
