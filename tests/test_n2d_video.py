@@ -29,7 +29,7 @@ def payload():
             "planned_generation_duration_ms": 6000,
             "entry_state_ref": ref("line-a", "storyboard", "r2"),
             "exit_state_ref": ref("line-a", "storyboard", "r2"),
-            "reference_plan_ref": ref("line-a", "p12-reference-plan", "r1"),
+            "reference_plan_ref": ref("line-a", "A-P12-REFERENCE-PLAN", "r1"),
             "ordered_spans": [
                 {"shot_ref": "SHOT-001", "source_domain": "shot:SHOT-001",
                  "source_interval": {"domain": "shot:SHOT-001", "start_ms": 0, "end_ms": 3000},
