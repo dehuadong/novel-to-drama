@@ -49,7 +49,7 @@
 | AUD-D7-015 | D7 | P6在workflow-anchors中正式声明T01—T04，并明确要求任务锚点标记实际执行小节；总控SKILL仅以反引号任务清单列出四项，没有对应HTML任务锚点，现有测试只检查P6入口而未发现任务锚点缺失 | confirmed | S2 |
 | AUD-D4-014 | D4/D7 | 旧布局核验器`TASKS`常量只登记P9 T01—T03；该旧核验器已退役，不作为当前P9任务状态依据，无需修复 | not_an_issue | S2 |
 | AUD-D7-016 | D7 | 当前14个跨阶段路由fixture没有P5—P9任务对象场景；技能路由一致性测试验证P5/P7/P8/P9阶段入口存在，但没有验证用户提出局部改写对白、调整人物弧线、重构场景结构、重做独立审稿/连续性审查时能否准确路由到对应任务及专业细则 | confirmed | S2 |
-| AUD-D7-017 | D7 | P13已建立可选BGM Cue Sheet，含Cue版本、来源范围、P12引用、计划/实际时间、检索筛选、原创音乐提示词、素材/听审/版权等独立状态；但项目索引与音频编译器仅支持voice_profile/utterance/sound_event/edit_link四类记录，没有Cue专属记录kind、按Cue ID查询/版本引用或字段校验。现有`test_n2d_audio.py`与`test_n2d_sound_records.py`只覆盖通用声音记录编译/索引，未验证Cue字段契约、可选性、状态独立性及P12补充/替代关系；P14也缺少Cue证据边界回归断言 | confirmed | S2 |
+| AUD-D7-017 | D7 | P13已建立可选BGM Cue Sheet，含Cue版本、来源范围、P12引用、计划/实际时间、检索筛选、原创音乐提示词、素材/听审/版权等独立状态；但项目索引与音频编译器仅支持voice_profile/utterance/sound_event/edit_link四类记录，没有Cue专属记录kind、按Cue ID查询/版本引用或字段校验。现有`test_n2d_audio.py`与`test_n2d_sound_records.py`只覆盖通用声音记录编译/索引，未验证Cue字段契约、可选性、状态独立性及P12补充/替代关系；P14也缺少Cue证据边界回归断言 | resolved | S2 |
 | AUD-D7-018 | D7 | `tests/test_skill_routing_consistency.py::test_agents_remains_short_and_contains_only_the_generic_source_guard`断言AGENTS.md字符数小于1600；当前AGENTS.md实际为1696字符，静态对照即可确认该断言不成立，若执行该测试将失败。测试的固定长度门槛与当前已批准的仓库规范内容不一致 | confirmed | S2 |
 | AUD-D7-019 | D7 | `test_skill_routing_consistency.py`验证总控路由表与实际专项技能入口/模块锚点，但不对照`workflow-anchors.md`中的阶段—技能—入口—任务范围映射；`test_n2d_resources.py`仅检查部分P12—P14任务范围，未对全部P0—P14映射建立跨文件一致性断言，阶段路由表与状态协议可能漂移而测试仍通过 | confirmed | S2 |
 | AUD-D4-015 | D4 | P14-T04在P14专项技能中明确要求视频提示词按N2D-P12-M05唯一七段式模板及N2D-P12-ADAPTER-SEEDANCE25适配契约审查，但task-definitions实际只装配P14-T04、P14-M04、P12-M08，漏载P12-M05及Seedance adapter；P14-M04的部分模式审查规则不能替代七段式正文模板和完整适配契约 | confirmed | S1 |
@@ -57,12 +57,12 @@
 | AUD-D5-004 | D2/D5/D6 | `workflow-anchors.md`第175行仍称`--project`用于旧接口兼容或显式初始化根；`phase-validation-spec.md`第46行则明确新项目必须使用`--config FILE`，旧布局命令不提供兼容回退。两份当前规范对旧参数是否仍受支持表述冲突；新版CLI的`project`、`video-check`子命令还保留`--project`别名。需按用户确认的新版唯一执行原则统一规范并明确参数退役边界 | confirmed | S1 |
 | AUD-D7-022 | D7 | `test_n2d_resources.py::test_p0_exact_task_section`只断言P0-T01—T05的`dependency_order`长度分别为0—4，没有断言具体前置任务ID顺序；若P0任务依赖对象错误但数量不变，该测试仍可能通过。`test_registered_p0`也只检查资源正文包含任务ID，未验证每个P0任务的实际资源ID集合与任务定义一致 | confirmed | S2 |
 | AUD-D7-023 | D7 | `test_shared_style_to_independent_prompt`只以风格卡01为例，先提取P10参数，再由测试代码人工填写CHAR-4模板变量；它没有覆盖多媒介、多资产类型，也未验证不同风格卡的reference_roles、materials、vfx、negative_constraints及conditions如何被专业选择并转译到人物/场景/道具/静态特效提示词。风格卡Schema/索引/阶段提取测试不能替代风格到资产提示词的跨层回归 | resolved | S2 |
-| AUD-D7-024 | D7 | `scripts/n2d_storyboard.py`只检查每个镜头的`camera`字段是否为dict；空对象`{}`也能通过MISSING_CAMERA_PROJECTION检查。`tests/test_n2d_storyboard.py`只使用含world_direction等字段的摄影机对象，没有空对象负例。当前规则允许未知距离等未知值，但不应把完全空的投影容器视为已提供摄影机投影 | confirmed | S2 |
-| AUD-D7-025 | D7 | `scripts/n2d_video.py::compile_video`仅在payload包含`segment`字段时调用`validate_segment`；缺少segment时仍可仅凭完整七段式`sections`编译成功，绕过P11镜头/相位映射、时间域、入口/出口状态、素材接线及声音引用结构校验。`tests/test_n2d_video.py`所有编译用例均提供segment，缺少segment负例；当前未定义可与正式生成段编译区分的standalone草拟模式 | confirmed | S2 |
-| AUD-D7-026 | D7 | `scripts/n2d_audio.py::validate_audio`对缺失的`schema_version`使用默认值1，测试没有缺失版本负例；记录的`scope`若显式为null或非对象，去重键读取`row.get("scope", {}).get("workline")`会抛出未处理异常，而非返回结构诊断。缺少严格输入信封校验及对应负例 | confirmed | S2 |
+| AUD-D7-024 | D7 | `scripts/n2d_storyboard.py`只检查每个镜头的`camera`字段是否为dict；空对象`{}`也能通过MISSING_CAMERA_PROJECTION检查。`tests/test_n2d_storyboard.py`只使用含world_direction等字段的摄影机对象，没有空对象负例。当前规则允许未知距离等未知值，但不应把完全空的投影容器视为已提供摄影机投影 | resolved | S2 |
+| AUD-D7-025 | D7 | `scripts/n2d_video.py::compile_video`仅在payload包含`segment`字段时调用`validate_segment`；缺少segment时仍可仅凭完整七段式`sections`编译成功，绕过P11镜头/相位映射、时间域、入口/出口状态、素材接线及声音引用结构校验。`tests/test_n2d_video.py`所有编译用例均提供segment，缺少segment负例；当前未定义可与正式生成段编译区分的standalone草拟模式 | resolved | S2 |
+| AUD-D7-026 | D7 | `scripts/n2d_audio.py::validate_audio`对缺失的`schema_version`使用默认值1，测试没有缺失版本负例；记录的`scope`若显式为null或非对象，去重键读取`row.get("scope", {}).get("workline")`会抛出未处理异常，而非返回结构诊断。缺少严格输入信封校验及对应负例 | resolved | S2 |
 | AUD-D4-017 | D4/D6 | 仓库根README仍将`validate_project.py`与`validate_artifacts.py`描述为可按需手动运行的项目辅助工具，并将其命令说明链接到`scripts/README.md`；这与用户确认的“旧体系退出当前受支持工作流、不提供兼容”的决定冲突。需修正当前用户入口文档，保留历史代码不等于继续推荐使用 | confirmed | S2 |
-| AUD-D7-027 | D7 | `tests/test_n2d_package.py::test_cli_resolves_script_and_asset_refs_from_project_index`只集成验证正式剧本输入与P10资产记录；没有在同一P14 package中组合消费P11 storyboard、P12 generation_segment/参考映射及P13声音记录，也未验证P12→P13声音引用与多阶段来源版本闭合。各阶段单测不能替代P10—P13来源族的P14端到端集成回归 | confirmed | S2 |
-| AUD-D4-018 | D4 | I06-02C的P14 package机械契约、CLI和测试已存在，但P14-T05技能任务未明确package编译的适用条件、输入JSON由何种源稿/交付清单派生，以及PARTIAL/ERROR结果如何回写任务/验收边界。需研究显式流程衔接，避免强制所有简单任务调用CLI | needs_research | S2 |
+| AUD-D7-027 | D7 | `tests/test_n2d_package.py::test_cli_resolves_script_and_asset_refs_from_project_index`只集成验证正式剧本输入与P10资产记录；没有在同一P14 package中组合消费P11 storyboard、P12 generation_segment/参考映射及P13声音记录，也未验证P12→P13声音引用与多阶段来源版本闭合。各阶段单测不能替代P10—P13来源族的P14端到端集成回归 | resolved | S2 |
+| AUD-D4-018 | D4 | I06-02C的P14 package机械契约、CLI和测试已存在，但P14-T05技能任务未明确package编译的适用条件、输入JSON由何种源稿/交付清单派生，以及PARTIAL/ERROR结果如何回写任务/验收边界。需研究显式流程衔接，避免强制所有简单任务调用CLI | resolved | S2 |
 | AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | confirmed | S2 |
 | AUD-D4-016 | D4/D7 | 旧项目核验器虽已从新版项目工作流退役，但`n2d.py`仍注册`legacy`子命令，旧项目验证脚本仍可调用，部分当前子命令还保留`--project`作为`--config`别名；`test_n2d_cli.py`断言旧入口必须存在，`test_n2d_configured_validation.py`保留对真实作品旧`00-project`清单的legacy读取测试。当前CI使用`unittest discover -s tests`，会继续执行这些旧体系测试。需将旧CLI/旧参数兼容入口及旧核验测试从当前受支持入口/CI测试集合中退出，旧源码可作为历史留档；不得修复旧规则以追赶新版 | confirmed | S1 |
 | AUD-D4-008 | D4/D5 | 经重新读取当前`tests/fixtures/cross_stage_skill_routing_cases.json`，RT-13完整重做P11只列M01—M04、M07—M09，并未把M05/M06列为必需模块；task-definitions将M05/M06按动作复杂度/术法VFX条件加载，fixture与任务条件一致。原登记依据与当前文件不符，撤销该问题 | not_an_issue | S2 |
@@ -330,7 +330,7 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 
 2026-12-09 用户确认合并 PR #183，GitHub 返回 merged=true，main 合并提交 `725228988fecf671e82f6149a9b7fcaefea378b0`。上述四项按已登记证据关闭；合成案例及真实媒体验证边界不变。
 
-## E包实施证据（PR #185，待最终验收）
+## E包实施证据（PR #185，机械回归通过）
 
 - AUD-D7-024：空camera拒绝、最小投影允许，c46148d、d56d791。
 - AUD-D7-025：正式生成段统一结构校验，99a0968、adc0801。
@@ -338,4 +338,4 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - AUD-D7-017：可选bgm_cue索引、编译、状态、引用及证据测试；93e7783至6c9d10e相关提交。证据声明不等于实际听审或授权核实。
 - AUD-D7-027：完整制作链七类来源联合测试，996198a、06d2d6e；正式P12嵌套声音引用统一5f7146f、194bb1a。
 - AUD-D4-018：N2D-P14-M05按需package CLI衔接，e0f25f8。
-- CI 48203617095 success；新增6c9d10e测试及最终文档提交仍待最新CI。问题状态在最终验收后更新。
+- CI 48203764700 success：376测试、53技能结构检查、0错误，head 6ee3619。机械整改证据通过，不代表真实媒体验收；PR待用户确认合并。
