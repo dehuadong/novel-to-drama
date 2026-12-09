@@ -96,6 +96,14 @@ class ArtifactAuditTests(unittest.TestCase):
                                      "part": "production", "artifacts": self.artifacts},
                                     ensure_ascii=False), encoding="utf-8")
 
+    def test_empty_scope_is_unverified_not_a_pass(self):
+        self.artifacts.clear()
+        self.save_state()
+        result = audit_artifacts(self.config, "line-a", "range-01")
+        self.assertEqual(result["coverage"]["registered_artifacts"], 0)
+        self.assertIn("NO_REGISTERED_ARTIFACTS_IN_SCOPE",
+                      {item["code"] for item in result["diagnostics"]})
+
     def test_audit_recognizes_custom_paths_and_all_five_phase_owners(self):
         result = audit_artifacts(self.config, "line-a", "range-01")
         self.assertEqual(result["coverage"]["registered_artifacts"], 6)
