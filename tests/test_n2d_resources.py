@@ -93,7 +93,8 @@ class ResourceTests(unittest.TestCase):
             content = result["resources"][0]["content"]
             self.assertIn(key, content)
             self.assertEqual(content.count("### N2D-P0-T"), 1)
-            self.assertEqual(len(result["dependency_order"]), i - 1)
+            self.assertEqual(result["dependency_order"],
+                             [f"N2D-P0-T{j:02d}" for j in range(1, i)])
 
     def test_p10_actual_resource_selection(self):
         def selected(number, context=None):
