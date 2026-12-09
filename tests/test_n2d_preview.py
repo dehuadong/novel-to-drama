@@ -78,7 +78,7 @@ class PreviewTests(unittest.TestCase):
         data["scope"] = {"project": "demo", "workline": "line-a", "range": "range-01"}
         data["storyboard_ref"] = ref("A-P11-STORYBOARD", "story-r2", "BOARD-001")
         data["references"][0].update({"asset": "CHAR-001", "role": "identity",
-                                      "ref": ref("p10-assets", "asset-r1", "CHAR-001")})
+                                      "ref": ref("A-P10-ASSETS", "asset-r1", "CHAR-001")})
         data["shared_constraints"] = "参考[REF:CHAR-001]保持身份。"
         def invoke(*extra):
             return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "preview",
