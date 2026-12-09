@@ -89,7 +89,7 @@ def main(argv=None):
         if compile_kind in ("image", "preview", "video", "audio", "package"):
             command.add_argument("--config")
             command.add_argument("--workline")
-        if compile_kind == "preview":
+        if compile_kind in ("preview", "package"):
             command.add_argument("--range")
     video_check = sub.add_parser("video-check")
     video_check.add_argument("--input", required=True)
@@ -215,7 +215,7 @@ def main(argv=None):
                      "sha256": hashlib.sha256(Path(args.config).read_bytes()).hexdigest()},
                     {"path": str(state_path), "sha256": hashlib.sha256(state_path.read_bytes()).hexdigest()}
                 ]
-                project_data, project_root, indexed, project_diagnostics = records(args.config, args.workline)
+                project_data, project_root, indexed, project_diagnostics = records(args.config, args.workline, args.range)
                 for row in indexed:
                     source_guards.append({
                         "path": str(inside(project_root, row["source_locator"]["path"])),
