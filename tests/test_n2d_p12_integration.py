@@ -137,6 +137,59 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.data, self.project_root, self.rows, self.project_diagnostics = records(self.config, "line-a")
         self.segment = segment
 
+    def test_p12_sources_register_under_exact_task_and_batch(self):
+        from n2d_workflow import register_artifact
+
+        plan = register_artifact(
+            self.config, "A-P12-REFERENCE-PLAN", "P12", "reference-plan.md",
+            "plan-r1", "reference_plan", "line-a",
+            owner_task="N2D-P12-T02", range_id="range-01")
+        self.assertEqual(plan["result"]["p12_validation"]["record_ids"], ["REFPLAN-001"])
+
+        segments = register_artifact(
+            self.config, "A-P12-SEGMENTS", "P12", "segments.md",
+            "segment-r1", "generation_segments", "line-a",
+            owner_task="N2D-P12-T03", range_id="range-01")
+        self.assertEqual(segments["result"]["p12_validation"]["record_ids"], ["SEGMENT-001"])
+
+        with self.assertRaises(Exception) as caught:
+            register_artifact(
+                self.config, "A-P12-BAD-OWNER", "P12", "reference-plan.md",
+                "plan-r1", "reference_plan", "line-a",
+                owner_task="N2D-P12-T03", range_id="range-01")
+        self.assertEqual(caught.exception.code, "P12_ARTIFACT_OWNER_AND_RANGE_REQUIRED")
+
+        with self.assertRaises(Exception) as caught:
+            register_artifact(
+                self.config, "A-P12-NO-RANGE", "P12", "reference-plan.md",
+                "plan-r1", "reference_plan", "line-a",
+                owner_task="N2D-P12-T02")
+        self.assertEqual(caught.exception.code, "P12_ARTIFACT_OWNER_AND_RANGE_REQUIRED")
+
+    def test_p12_sources_are_filtered_by_explicit_batch(self):
+        plan = {"id": "REFPLAN-002", "kind": "reference_plan",
+                "scope": {"project": "demo", "workline": "line-a", "range": "range-02"}}
+        source = "<!-- N2D-RECORD: REFPLAN-002 -->\n\n```json\n" + json.dumps(plan, ensure_ascii=False) + "\n```\n"
+        (self.root / "reference-plan-02.md").write_text(source, encoding="utf-8")
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["artifacts"].append({
+            "artifact_id": "A-P12-REFERENCE-PLAN-02", "owner_phase": "P12",
+            "owner_task": "N2D-P12-T02", "path": "reference-plan-02.md",
+            "revision": "plan-r2", "kind": "reference_plan", "range": "range-02",
+            "workline": "line-a"
+        })
+        state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+
+        range_one = records(self.config, "line-a", "range-01")[2]
+        range_two = records(self.config, "line-a", "range-02")[2]
+        one_ids = {row["id"] for row in range_one if row["kind"] == "reference_plan"}
+        two_ids = {row["id"] for row in range_two if row["kind"] == "reference_plan"}
+        self.assertEqual(one_ids, {"REFPLAN-001"})
+        self.assertEqual(two_ids, {"REFPLAN-002"})
+
+        unscoped = records(self.config, "line-a")[3]
+        self.assertIn("RANGE_SCOPE_REQUIRED", {item["code"] for item in unscoped})
     def test_p14_package_consumes_all_production_source_families(self):
         import hashlib
         from n2d_audio import compile_audio
