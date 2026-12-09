@@ -374,8 +374,17 @@ def _validate_p12_handoff(config, scope, artifact_refs, registered):
     if not segments:
         raise ConfigError("P12_HANDOFF_GENERATION_SEGMENTS_EMPTY",
                           "No indexed generation_segment records found in the submitted P12 artifacts")
+    for item in selected:
+        expected_kind = "generation_segment" if item["kind"] == "generation_segments" else "reference_plan"
+        if not any(row.get("kind") == expected_kind and
+                   row.get("source_locator", {}).get("artifact_id") == item["artifact_id"] for row in indexed):
+            raise ConfigError("P12_HANDOFF_ARTIFACT_RECORDS_EMPTY", item["artifact_id"])
+    plan_ids = {item["artifact_id"] for item in selected if item["kind"] == "reference_plan"}
     results = []
     for row in segments:
+        plan_ref = row.get("payload", {}).get("segment", {}).get("reference_plan_ref", {})
+        if not isinstance(plan_ref, dict) or plan_ref.get("artifact_id") not in plan_ids:
+            raise ConfigError("P12_HANDOFF_REFERENCE_PLAN_NOT_SUBMITTED", row["id"])
         result = validate_segment_sources(row.get("payload"), indexed, index_diagnostics)
         results.append({"segment_id": row.get("id"), "status": result["status"],
                         "diagnostics": result["diagnostics"], "coverage": result["coverage"]})
@@ -442,6 +451,9 @@ def _validate_p13_handoff(config, scope, artifact_refs, registered):
     if not audio_rows:
         raise ConfigError("P13_HANDOFF_AUDIO_RECORDS_EMPTY",
                           "No indexed P13 voice/audio/edit records found in the submitted artifacts")
+    for item in selected:
+        if not any(row.get("source_locator", {}).get("artifact_id") == item["artifact_id"] for row in audio_rows):
+            raise ConfigError("P13_HANDOFF_ARTIFACT_RECORDS_EMPTY", item["artifact_id"])
     payload = {"schema_version": 1,
                "scope": {"project": data["project_id"], "workline": scope["workline"]},
                "records": audio_rows}
