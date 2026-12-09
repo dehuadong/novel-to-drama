@@ -464,6 +464,16 @@ class VideoCLITests(unittest.TestCase):
             self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["assets"], 1)
             self.assertEqual(len(envelope["input_versions"]["resolved"]), 3)
 
+            storyboard_path = root / "storyboard.md"
+            storyboard_bytes = storyboard_path.read_bytes()
+            overwrite = self.run_cli("compile", "video", "--input", source,
+                                     "--config", config, "--workline", "line-a",
+                                     "--range", "range-01", "--output", storyboard_path)
+            self.assertEqual(overwrite.returncode, 1, overwrite.stdout + overwrite.stderr)
+            self.assertEqual(json.loads(overwrite.stdout)["diagnostics"][0]["code"],
+                             "OUTPUT_OVERWRITES_PROJECT_SOURCE")
+            self.assertEqual(storyboard_path.read_bytes(), storyboard_bytes)
+
             data["segment"]["reference_plan"][0]["ref"]["scope"]["range"] = "range-02"
             source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             stale_batch = self.run_cli("compile", "video", "--input", source,
