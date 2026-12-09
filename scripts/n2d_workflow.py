@@ -170,6 +170,10 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
                 raise ConfigError("INVALID_RECOVERY_CONTEXT", key)
         if recovery_context.get("issue_phase") not in (None, "P10", "P11", "P12", "P13", "P14"):
             raise ConfigError("INVALID_RECOVERY_CONTEXT", "issue_phase")
+        if recovery_context.get("issue_phase") is not None:
+            routed_phase = by_task.split("-")[1]
+            if routed_phase != recovery_context["issue_phase"]:
+                raise ConfigError("RECOVERY_ROUTE_PHASE_MISMATCH", by_task)
         for key in ("source_refs", "affected_record_ids"):
             value = recovery_context.get(key, [])
             if not isinstance(value, list):
