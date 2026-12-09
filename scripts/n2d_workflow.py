@@ -222,6 +222,8 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
     artifact_refs = artifact_refs or []
     if not isinstance(artifact_refs, list) or any(not isinstance(v, str) or not v.strip() for v in artifact_refs):
         raise ConfigError("INVALID_ARTIFACT_REFS", phase)
+    if len(set(artifact_refs)) != len(artifact_refs):
+        raise ConfigError("DUPLICATE_ARTIFACT_REFS", phase)
     if phase != "P13" and not artifact_refs:
         raise ConfigError("PHASE_ARTIFACTS_REQUIRED", phase)
     def apply(state, root):
@@ -250,9 +252,18 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
                 raise ConfigError("PHASE_ARTIFACT_NOT_REGISTERED", artifact_ref)
             if item.get("owner_phase") != phase:
                 raise ConfigError("PHASE_ARTIFACT_OWNER_MISMATCH", artifact_ref)
+            if phase == "P10":
+                if item.get("kind") not in ("asset_inventory", "asset_supplement"):
+                    raise ConfigError("P10_HANDOFF_REQUIRES_ASSET_SOURCES", artifact_ref)
+                if not isinstance(item.get("owner_task"), str) or not item["owner_task"].startswith("N2D-P10-"):
+                    raise ConfigError("P10_ASSET_OWNER_TASK_REQUIRED", artifact_ref)
             active_workline = scope["workline"]
             if item.get("workline") != active_workline and active_workline not in item.get("shared_with", []):
                 raise ConfigError("PHASE_ARTIFACT_SCOPE_MISMATCH", artifact_ref)
+            if phase == "P10":
+                artifact_range = item.get("range")
+                if artifact_range != scope["range"] and artifact_range != "all" and scope["range"] not in item.get("shared_with_ranges", []):
+                    raise ConfigError("P10_ASSET_RANGE_MISMATCH", artifact_ref)
             if not isinstance(item.get("revision"), str) or not item["revision"].strip():
                 raise ConfigError("PHASE_ARTIFACT_REVISION_MISSING", artifact_ref)
             artifact_path = inside(root, item.get("path"))
