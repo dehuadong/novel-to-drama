@@ -110,6 +110,29 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertNotIn("P10::line-a::range-01", self.state()["workflow"]["phase_handoffs"])
         self.assertEqual(self.state()["artifacts"][0]["status"], "draft")
 
+    def test_shared_owner_recovery(self):
+        from n2d_workflow import confirm_recovery_artifacts
+        aid, task, owner = "A-P10-SHARED", "N2D-P12-T03", "N2D-P10-T03"
+        self.write_asset_source("shared.md", "CHAR-SHARED")
+        register_artifact(self.config, aid, "P10", "shared.md", "r1", "asset_supplement",
+                          "line-b", owner_task=owner, range_id="range-01", shared_with=["line-a"])
+        set_task_status(self.config, task, "in_progress")
+        with self.assertRaises(ConfigError) as caught:
+            suspend_task(self.config, task, owner, "asset", "review", "segment",
+                         recovery_refs=[aid], recovery_workline="line-c")
+        self.assertEqual(caught.exception.code, "RECOVERY_TARGET_NOT_SHARED_IN_SCOPE")
+        suspend_task(self.config, task, owner, "asset", "review", "segment",
+                     recovery_refs=[aid], recovery_workline="line-b", require_local_confirmation=True)
+        set_task_status(self.config, owner, "completed")
+        with self.assertRaises(ConfigError) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_TASK_NOT_COMPLETED")
+        set_task_status(self.config, owner, "completed", workline="line-b")
+        confirm_recovery_artifacts(self.config, task, "shared asset confirmed")
+        result = resume_task(self.config, task, True)
+        self.assertEqual(result["workline"], "line-a")
+        self.assertEqual(result["resume_locator"], "segment")
+
     def test_recovery_target_scope_isolation(self):
         from n2d_workflow import confirm_recovery_artifacts
         task, owner = "N2D-P12-T03", "N2D-P10-T03"
