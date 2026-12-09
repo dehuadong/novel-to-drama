@@ -69,12 +69,6 @@ def main(argv=None):
     storyboard = sub.add_parser("storyboard")
     storyboard.add_argument("action", choices=["validate", "apply-events"])
     storyboard.add_argument("--input", required=True)
-    legacy = sub.add_parser("legacy")
-    legacy.add_argument("--project", required=True)
-    legacy.add_argument("--part", choices=["screenplay", "production"], required=True)
-    legacy.add_argument("--manifest", default="00-project/project-manifest.json")
-    legacy.add_argument("--workline")
-    legacy.add_argument("--ownership")
     check = sub.add_parser("check")
     check.add_argument("--config", required=True)
     check.add_argument("--part", choices=["screenplay", "production"], required=True)
@@ -550,23 +544,6 @@ def main(argv=None):
                 envelope["diagnostics"] = result["diagnostics"]
                 if result["diagnostics"]:
                     envelope["status"], code = "PARTIAL", 2
-        elif args.operation == "legacy":
-            from n2d_validation import legacy_view, scoped_artifacts, dependency_checks
-            envelope["result"] = legacy_view(args.project, args.part, args.manifest)
-            envelope["coverage"] = envelope["result"]["coverage"]
-            envelope["scope"] = {"project_id": envelope["result"]["project_id"], "part": args.part,
-                                 "workline": args.workline}
-            envelope["input_versions"] = {"artifacts": {a["artifact_id"]: a.get("version")
-                for a in envelope["result"]["artifacts"]}}
-            if args.workline:
-                records = envelope["result"]["artifacts"] + envelope["result"]["shared_or_other_artifacts"]
-                ownership = read_json(args.ownership) if args.ownership else {}
-                envelope["result"]["workline_view"] = scoped_artifacts(records, args.workline, ownership)
-                envelope["result"]["dependency_checks"] = dependency_checks(records, args.workline, ownership)
-            envelope["status"] = "PARTIAL"
-            envelope["diagnostics"].append({"code": "WORKLINE_OWNERSHIP_UNRESOLVED",
-                                             "message": "Phase view is not a workline assignment"})
-            code = 2
         elif args.operation == "check":
             from n2d_validation import validate_configured
             envelope["result"] = validate_configured(args.config, args.part, args.phase, args.workline)

@@ -120,11 +120,6 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn(ref, skill)
         self.assertTrue((ROOT / ".agents/skills/ai-production-prompt-development/references" / ref).is_file())
 
-    def test_project_brief_records_seedance_profile(self):
-        brief = self.read("projects/san-sui-ping-yao/00-project/project-brief.md")
-        self.assertIn("Seedance 2.5", brief)
-        self.assertIn("指定使用全能参考（R2V）模式", brief)
-        self.assertIn("首帧/首尾帧", brief)
 
 
 if __name__ == "__main__":

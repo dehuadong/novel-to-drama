@@ -494,29 +494,7 @@ def skills_cli(argv=None):
     return 2 if not root.is_dir() else (1 if r.errors else 0)
 
 
-# Explicit new-layout validation and read-only legacy views.
-# The historical CLI above retains its original contract.
-def legacy_view(root, part, manifest_path="00-project/project-manifest.json"):
-    from n2d_core import ConfigError, inside, read_json
-    root = Path(root).resolve()
-    if part not in {"screenplay", "production"}:
-        raise ConfigError("INVALID_PART", str(part))
-    manifest = read_json(inside(root, manifest_path))
-    artifacts = read_json(inside(root, manifest["artifact_manifest"]))["artifacts"]
-    tasks = read_json(inside(root, manifest["task_log"]))["tasks"]
-    phases = {f"P{i}" for i in (range(1, 10) if part == "screenplay" else range(10, 15))}
-    selected = [a for a in artifacts if a.get("phase_anchor") in {"N2D-" + p for p in phases}]
-    selected_tasks = [t for t in tasks if any(t.get("task_anchor", "").startswith("N2D-" + p + "-") for p in phases)]
-    # Preserve full records and dependencies; phase membership is not workline ownership.
-    return {"project_id": manifest["project_id"], "part": part,
-            "phases": {p: value for p, value in manifest["phases"].items() if p in phases},
-            "artifacts": selected, "tasks": selected_tasks,
-            "shared_or_other_artifacts": [a for a in artifacts if a not in selected],
-            "ownership": "unresolved", "read_only": True,
-            "coverage": {"artifacts": len(selected), "tasks": len(selected_tasks),
-                         "total_artifacts": len(artifacts), "total_tasks": len(tasks)}}
-
-
+# Current configured project validation and workline-scoped artifact checks.
 def validate_configured(config_path, part, phase, workline=None):
     from n2d_core import ConfigError, inside, load_config, read_json, script_path, select_part
     data, root = load_config(config_path)
@@ -557,6 +535,35 @@ def validate_configured(config_path, part, phase, workline=None):
     return {"project_id": data["project_id"], "part": part, "phase": phase, "checks": checks}
 
 
+def check_prompt_references(prompt, references):
+    """Text-stage structural checks only; never require media existence."""
+    from n2d_core import ConfigError
+    if not isinstance(prompt, str) or not prompt.strip() or not isinstance(references, list):
+        raise ConfigError("INVALID_PROMPT_RECORD", "expected prompt and reference list")
+    checks = []
+    def check(key, ok):
+        checks.append({"id": key, "status": "PASS" if ok else "FAIL"})
+    ids = set()
+    for ref in references:
+        if not isinstance(ref, dict):
+            check("REFERENCE_RECORD", False)
+            continue
+        asset, role, status = ref.get("asset"), ref.get("role"), ref.get("status")
+        valid = all(isinstance(x, str) and x.strip() for x in (asset, role))
+        valid = valid and status in ("planned", "available", "bound")
+        check("REFERENCE_RECORD", valid)
+        if not valid:
+            continue
+        ids.add(asset)
+        if status == "planned":
+            check("PLANNED_NOT_BOUND", not ref.get("slot") and not ref.get("file"))
+        elif status == "bound":
+            check("BOUND_METADATA", bool(ref.get("slot") and ref.get("file")))
+    tokens = re.findall(r"\[REF:([^\[\]]+)\]", prompt)
+    check("REFERENCE_MAPPING", all(token in ids for token in tokens))
+    remainder = re.sub(r"\[REF:[^\[\]]+\]", "", prompt)
+    check("TEMPLATE_VARIABLES", not re.search(r"〔|〕|\[REF:|\{\{.*?\}\}", remainder))
+    return checks
 def scoped_artifacts(records, workline, ownership):
     """Use explicit ownership only; shared records require explicit designation."""
     from n2d_core import ConfigError
@@ -606,33 +613,3 @@ def dependency_checks(records, workline, ownership):
                            "artifact_id": record["artifact_id"], "dependency": key})
     return checks
 
-
-def check_prompt_references(prompt, references):
-    """Text-stage structural checks only; never require media existence."""
-    from n2d_core import ConfigError
-    if not isinstance(prompt, str) or not prompt.strip() or not isinstance(references, list):
-        raise ConfigError("INVALID_PROMPT_RECORD", "expected prompt and reference list")
-    checks = []
-    def check(key, ok):
-        checks.append({"id": key, "status": "PASS" if ok else "FAIL"})
-    ids = set()
-    for ref in references:
-        if not isinstance(ref, dict):
-            check("REFERENCE_RECORD", False)
-            continue
-        asset, role, status = ref.get("asset"), ref.get("role"), ref.get("status")
-        valid = all(isinstance(x, str) and x.strip() for x in (asset, role))
-        valid = valid and status in ("planned", "available", "bound")
-        check("REFERENCE_RECORD", valid)
-        if not valid:
-            continue
-        ids.add(asset)
-        if status == "planned":
-            check("PLANNED_NOT_BOUND", not ref.get("slot") and not ref.get("file"))
-        elif status == "bound":
-            check("BOUND_METADATA", bool(ref.get("slot") and ref.get("file")))
-    tokens = re.findall(r"\[REF:([^\[\]]+)\]", prompt)
-    check("REFERENCE_MAPPING", all(token in ids for token in tokens))
-    remainder = re.sub(r"\[REF:[^\[\]]+\]", "", prompt)
-    check("TEMPLATE_VARIABLES", not re.search(r"〔|〕|\[REF:|\{\{.*?\}\}", remainder))
-    return checks

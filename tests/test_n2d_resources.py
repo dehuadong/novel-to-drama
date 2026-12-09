@@ -83,8 +83,15 @@ class ResourceTests(unittest.TestCase):
         entries["c"]["dependencies"] = ["a"]
         with self.assertRaises(ConfigError):
             dependency_order(["a"], entries, "MISSING", "CYCLE")
-        with self.assertRaises(ConfigError):
+        with self.assertRaises(ConfigError) as missing:
             dependency_order(["unknown"], entries, "MISSING", "CYCLE")
+        self.assertEqual(missing.exception.code, "MISSING")
+        for malformed in (None, "b", {}, [None], [1]):
+            entries = {"a": {"dependencies": malformed}}
+            with self.subTest(dependencies=malformed):
+                with self.assertRaises(ConfigError) as invalid:
+                    dependency_order(["a"], entries, "MISSING", "CYCLE")
+                self.assertEqual(invalid.exception.code, "INVALID_DEPENDENCIES")
 
     def test_p0_exact_task_section(self):
         for i in range(1, 6):
@@ -93,7 +100,15 @@ class ResourceTests(unittest.TestCase):
             content = result["resources"][0]["content"]
             self.assertIn(key, content)
             self.assertEqual(content.count("### N2D-P0-T"), 1)
-            self.assertEqual(len(result["dependency_order"]), i - 1)
+            self.assertEqual(result["dependency_order"],
+                             [f"N2D-P0-T{j:02d}" for j in range(1, i)])
+            expected = [f"n2d-p0-t{i:02d}"]
+            if i == 3:
+                expected.append("workflow-anchors")
+            if i == 4:
+                expected.append("phase-validation")
+            self.assertEqual(result["required_resources"], expected)
+            self.assertEqual([r["id"] for r in result["resources"]], expected)
 
     def test_p10_actual_resource_selection(self):
         def selected(number, context=None):

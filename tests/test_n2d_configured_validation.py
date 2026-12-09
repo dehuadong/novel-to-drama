@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from n2d_core import initialize
-from n2d_validation import validate_configured, legacy_view
+from n2d_validation import validate_configured
 
 
 class ConfiguredValidationTests(unittest.TestCase):
@@ -27,16 +27,6 @@ class ConfiguredValidationTests(unittest.TestCase):
             self.assertFalse((root / "00-project").exists())
             result = validate_configured(config, "production", "P11", "one")
             self.assertIn("FAIL", [c["status"] for c in result["checks"]])
-
-    def test_legacy_actual_records(self):
-        root = Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"
-        path = root / "00-project/artifact-manifest.json"
-        before = path.read_bytes()
-        expected = [a for a in json.loads(before)["artifacts"]
-                    if a["phase_anchor"] in {f"N2D-P{i}" for i in range(10, 15)}]
-        view = legacy_view(root, "production")
-        self.assertEqual(view["artifacts"], expected)
-        self.assertEqual(path.read_bytes(), before)
 
     def test_complete_production_upstream_without_p9(self):
         from n2d_validation import PROMPT_OUTPUTS
