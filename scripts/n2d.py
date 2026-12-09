@@ -283,8 +283,9 @@ def main(argv=None):
                     resolved = []
                     if args.compile_kind == "preview":
                         ref = data.get("storyboard_ref")
-                        if not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict) or not ref.get("record_id"):
-                            raise ConfigError("INVALID_REFERENCE", "preview requires canonical storyboard_ref")
+                        if (not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict)
+                                or not ref.get("record_id") or not isinstance(ref["scope"].get("range"), str)):
+                            raise ConfigError("INVALID_REFERENCE", "preview requires canonical storyboard_ref with explicit source range")
                         rows, error = reference_targets(ref, project_data["project_id"], indexed)
                         if error or len(rows) != 1:
                             raise ConfigError(error or "AMBIGUOUS_REFERENCE", str(ref))
