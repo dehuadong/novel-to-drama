@@ -82,6 +82,156 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(state["workflow"], {"tasks": {}, "suspensions": [], "phase_handoffs": {}})
         self.assertFalse((self.root / "must-not-be-used").exists())
 
+    def test_local_recovery_confirmation_is_version_bound(self):
+        from n2d_workflow import confirm_recovery_artifacts
+        aid = "A-P10-RECOVERY"
+        task = "N2D-P12-T03"
+        owner = "N2D-P10-T03"
+        target = self.root / "recovery.md"
+        set_task_status(self.config, task, "in_progress")
+        suspend_task(self.config, task, owner, "missing asset", "local review", "segment",
+                     recovery_refs=[aid])
+        target.write_text('<!-- N2D-RECORD: CHAR-R -->\n\n```json\n{"id":"CHAR-R","kind":"asset"}\n```\n', encoding="utf-8")
+        register_artifact(self.config, aid, "P10", "recovery.md", "r1", "asset_supplement",
+                          "line-a", owner_task=owner, range_id="range-01")
+        set_task_status(self.config, owner, "completed")
+        with self.assertRaises(Exception) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_ARTIFACT_NOT_ACCEPTED")
+        confirm_recovery_artifacts(self.config, task, "用户确认指定资产r1")
+        target.write_text(target.read_text(encoding="utf-8") + "\nupdated\n", encoding="utf-8")
+        register_artifact(self.config, aid, "P10", "recovery.md", "r2", "asset_supplement",
+                          "line-a", owner_task=owner, range_id="range-01")
+        with self.assertRaises(Exception) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_ARTIFACT_NOT_ACCEPTED")
+        confirm_recovery_artifacts(self.config, task, "用户确认指定资产r2")
+        resume_task(self.config, task, True)
+        self.assertNotIn("P10::line-a::range-01", self.state()["workflow"]["phase_handoffs"])
+        self.assertEqual(self.state()["artifacts"][0]["status"], "draft")
+
+    def test_shared_owner_recovery(self):
+        from n2d_workflow import confirm_recovery_artifacts
+        aid, task, owner = "A-P10-SHARED", "N2D-P12-T03", "N2D-P10-T03"
+        self.write_asset_source("shared.md", "CHAR-SHARED")
+        register_artifact(self.config, aid, "P10", "shared.md", "r1", "asset_supplement",
+                          "line-b", owner_task=owner, range_id="range-01", shared_with=["line-a"])
+        set_task_status(self.config, task, "in_progress")
+        with self.assertRaises(ConfigError) as caught:
+            suspend_task(self.config, task, owner, "asset", "review", "segment",
+                         recovery_refs=[aid], recovery_workline="line-c")
+        self.assertEqual(caught.exception.code, "RECOVERY_TARGET_NOT_SHARED_IN_SCOPE")
+        suspend_task(self.config, task, owner, "asset", "review", "segment",
+                     recovery_refs=[aid], recovery_workline="line-b", require_local_confirmation=True)
+        set_task_status(self.config, owner, "completed")
+        with self.assertRaises(ConfigError) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_TASK_NOT_COMPLETED")
+        set_task_status(self.config, owner, "completed", workline="line-b")
+        confirm_recovery_artifacts(self.config, task, "shared asset confirmed")
+        result = resume_task(self.config, task, True)
+        self.assertEqual(result["result"]["workline"], "line-a")
+        self.assertEqual(result["result"]["resume_locator"], "segment")
+        suspend_task(self.config, task, owner, "asset", "review", "segment",
+                     recovery_refs=[aid], recovery_workline="line-b", require_local_confirmation=True)
+        set_task_status(self.config, owner, "completed", workline="line-b")
+        confirm_recovery_artifacts(self.config, task, "shared asset confirmed")
+        register_artifact(self.config, aid, "P10", "shared.md", "r2", "asset_supplement",
+                          "line-b", owner_task=owner, range_id="range-01", shared_with=[])
+        for operation in (lambda: confirm_recovery_artifacts(self.config, task, "revoked"),
+                          lambda: resume_task(self.config, task, True)):
+            with self.assertRaises(ConfigError) as caught:
+                operation()
+            self.assertEqual(caught.exception.code, "RECOVERY_TARGET_NOT_SHARED_IN_SCOPE")
+
+    def test_recovery_target_scope_isolation(self):
+        from n2d_workflow import confirm_recovery_artifacts
+        task, owner = "N2D-P12-T03", "N2D-P10-T03"
+        for aid, line in (("A-P10-TARGET", "line-a"), ("A-P10-OTHER", "line-a"), ("A-P10-FOREIGN", "line-b")):
+            self.write_asset_source(aid + ".md", aid)
+            register_artifact(self.config, aid, "P10", aid + ".md", "r1",
+                              "asset_supplement", line, owner_task=owner, range_id="range-01")
+        set_task_status(self.config, task, "in_progress")
+        suspend_task(self.config, task, owner, "asset", "review", "segment", recovery_refs=["A-P10-TARGET"])
+        set_task_status(self.config, owner, "completed")
+        self.write_asset_source("A-P10-OTHER.md", "A-P10-OTHER", {"id": "A-P10-OTHER", "kind": "asset", "aliases": ["changed"]})
+        self.write_asset_source("A-P10-FOREIGN.md", "A-P10-FOREIGN", {"id": "A-P10-FOREIGN", "kind": "asset", "aliases": ["changed"]})
+        confirm_recovery_artifacts(self.config, task, "确认目标资产")
+        resume_task(self.config, task, True)
+        set_task_status(self.config, task, "in_progress")
+        suspend_task(self.config, task, owner, "asset", "review", "segment", recovery_refs=["A-P10-FOREIGN"])
+        with self.assertRaises(ConfigError) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_TASK_COMPLETION_STALE")
+        set_task_status(self.config, owner, "completed")
+        with self.assertRaises(ConfigError) as caught:
+            confirm_recovery_artifacts(self.config, task, "wrong scope")
+        self.assertEqual(caught.exception.code, "RECOVERY_TARGET_NOT_REGISTERED_IN_SCOPE")
+        with self.assertRaises(ConfigError) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_TARGET_NOT_REGISTERED_IN_SCOPE")
+
+    def test_professional_review_is_version_bound(self):
+        from n2d_workflow import confirm_recovery_artifacts
+        aid, task, owner = "A-P10-REVIEW", "N2D-P12-T03", "N2D-P10-T03"
+        set_task_status(self.config, task, "in_progress")
+        suspend_task(self.config, task, owner, "asset", "review", "segment", recovery_refs=[aid])
+        self.write_asset_source("review-asset.md", "CHAR-REVIEW")
+        register_artifact(self.config, aid, "P10", "review-asset.md", "r1", "asset_supplement",
+                          "line-a", owner_task=owner, range_id="range-01")
+        set_task_status(self.config, owner, "completed")
+        confirm_recovery_artifacts(self.config, task, "professional review", review_only=True)
+        register_artifact(self.config, aid, "P10", "review-asset.md", "r2", "asset_supplement",
+                          "line-a", owner_task=owner, range_id="range-01")
+        with self.assertRaises(ConfigError) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_ARTIFACT_NOT_ACCEPTED")
+        confirm_recovery_artifacts(self.config, task, "updated professional review", review_only=True)
+        resume_task(self.config, task, True)
+        self.assertNotIn("P10::line-a::range-01", self.state()["workflow"]["phase_handoffs"])
+
+    def test_required_local_confirmation_even_for_accepted_version(self):
+        from n2d_workflow import confirm_recovery_artifacts
+        aid, task, owner = "A-P10-CONFIRM", "N2D-P12-T03", "N2D-P10-T03"
+        self.write_asset_source("confirm.md", "CHAR-CONFIRM")
+        register_artifact(self.config, aid, "P10", "confirm.md", "r1", "asset_supplement",
+                          "line-a", owner_task=owner, range_id="range-01")
+        self.complete_tasks("P10")
+        (self.root / "review.md").write_text("review", encoding="utf-8")
+        submit_phase(self.config, "P10", "review.md", [aid])
+        confirm_phase(self.config, "P10", "accepted", "previous acceptance")
+        set_task_status(self.config, task, "in_progress")
+        suspend_task(self.config, task, owner, "review", "explicit confirmation", "segment",
+                     recovery_refs=[aid], require_local_confirmation=True)
+        set_task_status(self.config, owner, "completed")
+        with self.assertRaises(ConfigError) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_LOCAL_CONFIRMATION_REQUIRED")
+        confirm_recovery_artifacts(self.config, task, "professional review only", review_only=True)
+        with self.assertRaises(ConfigError) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_LOCAL_CONFIRMATION_REQUIRED")
+        confirm_recovery_artifacts(self.config, task, "current explicit confirmation")
+        resume_task(self.config, task, True)
+        self.assertEqual(self.state()["workflow"]["phase_handoffs"]["P10::line-a::range-01"]["status"], "accepted")
+
+    def test_recovery_cycle_and_status_bypass(self):
+        set_task_status(self.config, "N2D-P12-T03", "in_progress")
+        set_task_status(self.config, "N2D-P11-T03", "in_progress")
+        set_task_status(self.config, "N2D-P10-T03", "in_progress")
+        suspend_task(self.config, "N2D-P12-T03", "N2D-P11-T03", "director", "review", "segment")
+        suspend_task(self.config, "N2D-P11-T03", "N2D-P10-T03", "asset", "review", "shot")
+        with self.assertRaises(Exception) as caught:
+            suspend_task(self.config, "N2D-P10-T03", "N2D-P12-T03", "cycle", "review", "asset")
+        self.assertEqual(caught.exception.code, "RECOVERY_TASK_CYCLE")
+        with self.assertRaises(Exception) as caught:
+            set_task_status(self.config, "N2D-P12-T03", "completed")
+        self.assertEqual(caught.exception.code, "TASK_RESUME_REQUIRED")
+        set_task_status(self.config, "N2D-P10-T03", "completed")
+        resume_task(self.config, "N2D-P11-T03", True)
+        set_task_status(self.config, "N2D-P11-T03", "completed")
+        resume_task(self.config, "N2D-P12-T03", True)
+
     def test_task_suspend_and_resume_requires_explicit_condition(self):
         set_task_status(self.config, "N2D-P12-T03", "in_progress")
         suspended = suspend_task(self.config, "N2D-P12-T03", "N2D-P10-T03",
@@ -89,6 +239,11 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(suspended["result"]["status"], "suspended")
         with self.assertRaises(Exception):
             resume_task(self.config, "N2D-P12-T03", False)
+        with self.assertRaises(Exception) as caught:
+            resume_task(self.config, "N2D-P12-T03", True)
+        self.assertEqual(caught.exception.code, "RECOVERY_TASK_NOT_COMPLETED")
+        set_task_status(self.config, "N2D-P10-T03", "in_progress")
+        set_task_status(self.config, "N2D-P10-T03", "completed")
         resumed = resume_task(self.config, "N2D-P12-T03", True, "P10新版本已审查")
         self.assertEqual(resumed["result"]["status"], "in_progress")
         self.assertEqual(resumed["result"]["resume_locator"], "P12生成段03/镜头C03的提示词段落")
@@ -202,6 +357,9 @@ class WorkflowStateTests(unittest.TestCase):
         report.write_text("报告v2", encoding="utf-8")
         register_artifact(self.config, "A-P10-CHAR-004", "P10", "custom-assets/character.md",
                           "r2", "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-01")
+        invalidated = self.state()["workflow"]["phase_handoffs"]["P10::line-a::range-01"]
+        self.assertEqual(invalidated["status"], "needs_revalidation")
+        self.assertEqual(invalidated["acceptance_history"][0]["artifact_versions"][0]["revision"], "r1")
         submitted = submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-004"])
         self.assertEqual(submitted["result"]["status"], "awaiting_user_confirmation")
         history = submitted["result"]["acceptance_history"]

@@ -141,6 +141,8 @@ def set_task_status(config, task_id, status, note=None, workline=None, range_id=
         item["workline"] = scope["workline"]
         item["range"] = scope["range"]
         previous = item.get("status", "pending")
+        if previous == "suspended":
+            raise ConfigError("TASK_RESUME_REQUIRED", task_id)
         item["status"] = status
         item["updated_at"] = datetime.now(timezone.utc).isoformat()
         if note is not None:
@@ -150,7 +152,7 @@ def set_task_status(config, task_id, status, note=None, workline=None, range_id=
 
 
 def suspend_task(config, task_id, by_task, reason, resume_condition, resume_locator,
-                 workline=None, range_id=None):
+                 workline=None, range_id=None, recovery_refs=None, require_local_confirmation=False, recovery_workline=None, recovery_range=None):
     task_id, by_task = _task_id(task_id), _task_id(by_task)
     if task_id == by_task:
         raise ConfigError("INVALID_SUSPENSION", "A task cannot suspend itself")
@@ -159,6 +161,7 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
     def apply(state, _root):
         workflow = _workflow(state)
         scope = _scope(state, workline, range_id)
+        recovery_scope = _scope(state, recovery_workline or scope["workline"], recovery_range or scope["range"])
         key = _task_key(task_id, scope)
         tasks = workflow["tasks"]
         current = tasks.setdefault(key, {"task_id": task_id, **scope, "status": "in_progress"})
@@ -168,9 +171,47 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
                and item.get("workline") == scope["workline"] and item.get("range") == scope["range"]
                for item in workflow["suspensions"]):
             raise ConfigError("TASK_ALREADY_SUSPENDED", task_id)
+        # Follow open recovery links across actual task scopes.
+        links = {_task_key(item["task_id"], item): _task_key(item["by_task"], item.get("recovery_scope", item))
+                 for item in workflow["suspensions"] if item.get("status") == "open"}
+        cursor, visited = _task_key(by_task, recovery_scope), {key}
+        while True:
+            if cursor in visited:
+                raise ConfigError("RECOVERY_TASK_CYCLE", cursor)
+            visited.add(cursor)
+            if cursor not in links:
+                break
+            cursor = links[cursor]
         sequence = 1 + sum(item.get("task_id") == task_id and item.get("workline") == scope["workline"]
                            and item.get("range") == scope["range"] for item in workflow["suspensions"])
         suspension_id = f"{task_id}::{scope['workline']}::{scope['range']}::S{sequence:02d}"
+        if recovery_refs is not None and (not isinstance(recovery_refs, list)
+                or not recovery_refs or any(not isinstance(v, str) or not v.strip() for v in recovery_refs)):
+            raise ConfigError("INVALID_RECOVERY_REFS", task_id)
+        if require_local_confirmation and not recovery_refs:
+            raise ConfigError("RECOVERY_TARGETS_REQUIRED", task_id)
+        if recovery_scope != scope:
+            if not recovery_refs:
+                raise ConfigError("RECOVERY_TARGETS_REQUIRED", task_id)
+            registered = {a["artifact_id"]: a for a in state.get("artifacts", [])}
+            for aid in recovery_refs:
+                artifact = registered.get(aid, {})
+                if (artifact.get("owner_task") != by_task
+                        or artifact.get("workline") != recovery_scope["workline"]
+                        or artifact.get("range") != recovery_scope["range"]
+                        or (scope["workline"] != recovery_scope["workline"]
+                            and scope["workline"] not in artifact.get("shared_with", []))
+                        or (scope["range"] != recovery_scope["range"]
+                            and scope["range"] not in artifact.get("shared_with_ranges", [])
+                            and recovery_scope["range"] != "all")):
+                    raise ConfigError("RECOVERY_TARGET_NOT_SHARED_IN_SCOPE", aid)
+        recovery_artifacts = [
+            {"artifact_id": a["artifact_id"], "revision": a.get("revision"), "sha256": a.get("sha256")}
+            for a in state.get("artifacts", [])
+            if a.get("owner_task") == by_task and a.get("workline") == recovery_scope["workline"]
+            and a.get("range") == recovery_scope["range"]
+            and (recovery_refs is None or a["artifact_id"] in recovery_refs)
+        ]
         current["status"] = "suspended"
         current["suspension_id"] = suspension_id
         current["resume_locator"] = resume_locator
@@ -178,11 +219,55 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
         workflow["suspensions"].append({
             "suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
             "reason": reason, "resume_condition": resume_condition,
-            "resume_locator": resume_locator, **scope, "status": "open",
+            "resume_locator": resume_locator, "recovery_baseline": recovery_artifacts, "recovery_refs": recovery_refs, "require_local_confirmation": require_local_confirmation, "recovery_scope": recovery_scope, **scope, "status": "open",
             "created_at": datetime.now(timezone.utc).isoformat()
         })
         return {"suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
                 **scope, "status": "suspended"}
+    return _mutate(config, apply)
+
+
+def confirm_recovery_artifacts(config, task_id, note, workline=None, range_id=None, review_only=False):
+    task_id = _task_id(task_id)
+    if not isinstance(note, str) or not note.strip():
+        raise ConfigError("MISSING_FIELD", "professional review or explicit user confirmation note is required")
+    def apply(state, root):
+        scope = _scope(state, workline, range_id)
+        workflow = _workflow(state)
+        items = [s for s in workflow["suspensions"] if s.get("task_id") == task_id
+                 and s.get("status") == "open" and s.get("workline") == scope["workline"]
+                 and s.get("range") == scope["range"]]
+        if len(items) != 1 or not items[0].get("recovery_refs"):
+            raise ConfigError("RECOVERY_TARGETS_REQUIRED", task_id)
+        item = items[0]
+        recovery_scope = item.get("recovery_scope", scope)
+        recovery_task = workflow["tasks"].get(_task_key(item["by_task"], recovery_scope), {})
+        if recovery_task.get("status") != "completed":
+            raise ConfigError("RECOVERY_TASK_NOT_COMPLETED", item["by_task"])
+        if recovery_task.get("updated_at", "") < item["created_at"]:
+            raise ConfigError("RECOVERY_TASK_COMPLETION_STALE", item["by_task"])
+        registered = {a["artifact_id"]: a for a in state.get("artifacts", [])}
+        versions = []
+        for aid in item["recovery_refs"]:
+            artifact = registered.get(aid, {})
+            if (artifact.get("owner_task") != item["by_task"] or artifact.get("workline") != recovery_scope["workline"]
+                    or artifact.get("range") != recovery_scope["range"]):
+                raise ConfigError("RECOVERY_TARGET_NOT_REGISTERED_IN_SCOPE", aid)
+            if recovery_scope != scope and (
+                    (scope["workline"] != recovery_scope["workline"]
+                     and scope["workline"] not in artifact.get("shared_with", []))
+                    or (scope["range"] != recovery_scope["range"]
+                        and scope["range"] not in artifact.get("shared_with_ranges", [])
+                        and recovery_scope["range"] != "all")):
+                raise ConfigError("RECOVERY_TARGET_NOT_SHARED_IN_SCOPE", aid)
+            target = inside(root, artifact["path"])
+            if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != artifact.get("sha256"):
+                raise ConfigError("RECOVERY_ARTIFACT_CONTENT_MISMATCH", aid)
+            versions.append({"artifact_id": aid, "revision": artifact["revision"], "sha256": artifact["sha256"]})
+        evidence_key = "professional_review" if review_only else "local_confirmation"
+        item[evidence_key] = {"versions": versions, "note": note,
+                              "confirmed_at": datetime.now(timezone.utc).isoformat()}
+        return {"task_id": task_id, **scope, evidence_key: item[evidence_key]}
     return _mutate(config, apply)
 
 
@@ -203,6 +288,53 @@ def resume_task(config, task_id, condition_met=False, note=None, workline=None, 
         task = workflow["tasks"].get(key, {})
         if task.get("status") != "suspended" or task.get("suspension_id") != item["suspension_id"]:
             raise ConfigError("TASK_RESUME_STATE_MISMATCH", task_id)
+        recovery_scope = item.get("recovery_scope", scope)
+        recovery_task = workflow["tasks"].get(_task_key(item["by_task"], recovery_scope), {})
+        if recovery_task.get("status") != "completed":
+            raise ConfigError("RECOVERY_TASK_NOT_COMPLETED", item["by_task"])
+        if recovery_task.get("updated_at", "") < item["created_at"]:
+            raise ConfigError("RECOVERY_TASK_COMPLETION_STALE", item["by_task"])
+        registered = {a["artifact_id"]: a for a in state.get("artifacts", [])}
+        baselines = {a["artifact_id"]: a for a in item.get("recovery_baseline", [])}
+        for aid in baselines:
+            if aid not in registered:
+                raise ConfigError("RECOVERY_ARTIFACT_MISSING", aid)
+        targets = item.get("recovery_refs")
+        if targets is not None:
+            for aid in targets:
+                artifact = registered.get(aid, {})
+                if (artifact.get("owner_task") != item["by_task"]
+                        or artifact.get("workline") != recovery_scope["workline"]
+                        or artifact.get("range") != recovery_scope["range"]):
+                    raise ConfigError("RECOVERY_TARGET_NOT_REGISTERED_IN_SCOPE", aid)
+        for aid, artifact in registered.items():
+            if targets is not None and aid not in targets:
+                continue
+            if (artifact.get("owner_task") != item["by_task"]
+                    or artifact.get("workline") != recovery_scope["workline"]
+                    or artifact.get("range") != recovery_scope["range"]):
+                continue
+            if recovery_scope != scope and (
+                    (scope["workline"] != recovery_scope["workline"]
+                     and scope["workline"] not in artifact.get("shared_with", []))
+                    or (scope["range"] != recovery_scope["range"]
+                        and scope["range"] not in artifact.get("shared_with_ranges", [])
+                        and recovery_scope["range"] != "all")):
+                raise ConfigError("RECOVERY_TARGET_NOT_SHARED_IN_SCOPE", aid)
+            target = inside(_root, artifact["path"])
+            if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != artifact.get("sha256"):
+                raise ConfigError("RECOVERY_ARTIFACT_CONTENT_MISMATCH", aid)
+            if item.get("require_local_confirmation"):
+                evidence = {"artifact_id": aid, "revision": artifact.get("revision"), "sha256": artifact.get("sha256")}
+                if evidence not in item.get("local_confirmation", {}).get("versions", []):
+                    raise ConfigError("RECOVERY_LOCAL_CONFIRMATION_REQUIRED", aid)
+            baseline = baselines.get(aid, {})
+            if (artifact.get("revision"), artifact.get("sha256")) != (baseline.get("revision"), baseline.get("sha256")):
+                evidence = {"artifact_id": aid, "revision": artifact.get("revision"), "sha256": artifact.get("sha256")}
+                local_versions = item.get("local_confirmation", {}).get("versions", [])
+                review_versions = item.get("professional_review", {}).get("versions", [])
+                if artifact.get("status") != "accepted" and evidence not in local_versions and evidence not in review_versions:
+                    raise ConfigError("RECOVERY_ARTIFACT_NOT_ACCEPTED", aid)
         item["status"] = "resumed"
         item["resumed_at"] = datetime.now(timezone.utc).isoformat()
         if note:
@@ -647,6 +779,7 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
             if previous.get("kind") not in (None, kind):
                 raise ConfigError("ARTIFACT_KIND_IMMUTABLE", artifact_id)
             same_content_version = previous.get("revision") == revision and previous_digest == raw_digest
+            impacted = set()
             if same_content_version:
                 entry["status"] = previous.get("status", "draft")
             elif kind in ("asset_inventory", "asset_supplement", "storyboard",
@@ -659,6 +792,15 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
                 for downstream in artifacts:
                     if downstream.get("artifact_id") in impacted and downstream.get("status") in ("accepted", "ready_for_review"):
                         downstream["status"] = "needs_revalidation"
+            if not same_content_version:
+                invalidated = {artifact_id} | impacted
+                for handoff in _workflow(state)["phase_handoffs"].values():
+                    if (handoff.get("status") in ("accepted", "awaiting_user_confirmation", "ready_for_review")
+                            and invalidated.intersection(handoff.get("artifact_refs", []))):
+                        if handoff["status"] == "accepted":
+                            history = handoff.setdefault("acceptance_history", [])
+                            history.append({k: v for k, v in handoff.items() if k != "acceptance_history"})
+                        handoff["status"] = "needs_revalidation"
             previous.clear()
             previous.update(entry)
             operation = "updated"

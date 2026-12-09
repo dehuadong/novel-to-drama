@@ -26,6 +26,8 @@ P12对生成段与素材接线计划负责归档；P12实际产物目录由本�
 
 ### 跨阶段回退与原任务恢复
 
+产物修订型回退使用 `workflow suspend --recovery-ref <目标artifact_id>`（可重复），新增资产也预先指定目标ID；完成实际专业任务、落盘登记和必要专业复核后，若需要用户局部确认，取得明确同意再使用 `workflow recovery-confirm --config <项目配置> --task <原任务完整ID> --workline <工作线> --range <范围> --note <实际确认记录>`。局部确认绑定当前版本及摘要，不代替专业审查，不代表阶段整体验收；版本变化须重新确认。未获必要确认不得恢复原任务。 对必须取得用户确认的变更（包括作为视频生成参考的故事板更新或替换），挂起时同时设置 `--require-local-confirmation`；不得以历史验收替代本次明确确认。 共享产物回退须依据登记的实际所有者范围，挂起时以 `--recovery-workline`、`--recovery-range` 指定上游范围，原 `--workline`、`--range` 保持下游范围；在所有者范围执行专业任务和登记，在原范围确认及恢复。共享权限撤销时保持挂起，不复制资产规避权限。 普通局部变更完成对应专业复核后，使用 `workflow recovery-review --config <配置> --task <原任务完整ID> --workline <原工作线> --range <原批次> --note <实际专业复核结论>` 登记当前目标版本；此记录不是用户确认，也不改变阶段验收状态。必须取得用户确认的变更仍须另行记录明确授权。
+
 先定位问题的专业事实源，再处理受影响的P12任务；不得在P12直接改写上游事实掩盖问题。
 
 1. **仅改变生成段拆分/合并、生成段时间轴、模型表达或提示词措辞**：留在P12，更新受影响生成段revision；不自动修改P11镜头、面板或故事板。
@@ -33,7 +35,7 @@ P12对生成段与素材接线计划负责归档；P12实际产物目录由本�
 3. **改变人物身份/造型/服饰、场景固定结构、道具或静态特效**：挂起当前P12任务，回P10；人物使用 `N2D-P10-T03`，场景/道具/静态特效使用 `N2D-P10-T04`，再由 `N2D-P10-T05`审查归档。
 4. 挂起记录必须保留原P12完整任务ID、工作线/range、具体生成段ID及恢复定位（文件/记录/字段/待续步骤）、回退原因、上游任务ID和恢复条件。使用现有 `workflow suspend`；不得只在聊天中口头记住。
 5. 上游修改落盘并通过专业审查后，更新产物登记和revision，调用 `project affected` 查询实际依赖，只复核受影响生成段；重新读取并验证新Ref，再用现有 `workflow resume`恢复原P12任务。不得重做无关生成段。
-   - 挂起示例：`python scripts/n2d.py workflow suspend --config <项目配置> --task N2D-P12-T03 --by-task N2D-P11-T03 --reason "<问题归属>" --resume-condition "<上游审查及新版本复核条件>" --resume-locator "<生成段ID/文件/记录/字段/待续步骤>" --workline <工作线> --range <批次>`。根据实际问题将 `--task`设为当前挂起的P12任务，将 `--by-task`设为实际回退的完整上游任务ID。
+   - 挂起示例：`python scripts/n2d.py workflow suspend --config <项目配置> --task N2D-P12-T03 --by-task N2D-P11-T03 --reason "<问题归属>" --resume-condition "<上游审查及新版本复核条件>" --resume-locator "<生成段ID/文件/记录/字段/待续步骤>" --recovery-ref <目标artifact_id> --workline <工作线> --range <批次>`。根据实际问题将 `--task`设为当前挂起的P12任务，将 `--by-task`设为实际回退的完整上游任务ID。
    - 上游任务完成后，用 `workflow task-set`登记其真实状态；用 `project affected`及变更记录查询受影响生成段；确认新Ref和局部复核完成后，再调用 `workflow resume --task <原P12完整任务ID> --condition-met`，恢复原任务定位。
 6. 如果发现故事板可能需要更新，先向用户说明涉及面板、现版本、更新原因及下游用途并征求确认。用户可能把生产故事板作为视频生成素材引用；未获明确确认，不得重做、覆盖或替换。用户确认使用的故事板版本必须作为P12输入Ref锁定，更新后由用户决定是否替换。
 
