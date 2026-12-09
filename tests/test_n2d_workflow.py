@@ -137,6 +137,27 @@ class WorkflowStateTests(unittest.TestCase):
             resume_task(self.config, task, True)
         self.assertEqual(caught.exception.code, "RECOVERY_TARGET_NOT_REGISTERED_IN_SCOPE")
 
+    def test_required_local_confirmation_even_for_accepted_version(self):
+        from n2d_workflow import confirm_recovery_artifacts
+        aid, task, owner = "A-P10-CONFIRM", "N2D-P12-T03", "N2D-P10-T03"
+        self.write_asset_source("confirm.md", "CHAR-CONFIRM")
+        register_artifact(self.config, aid, "P10", "confirm.md", "r1", "asset_supplement",
+                          "line-a", owner_task=owner, range_id="range-01")
+        self.complete_tasks("P10")
+        (self.root / "review.md").write_text("review", encoding="utf-8")
+        submit_phase(self.config, "P10", "review.md", [aid])
+        confirm_phase(self.config, "P10", "accepted", "previous acceptance")
+        set_task_status(self.config, task, "in_progress")
+        suspend_task(self.config, task, owner, "review", "explicit confirmation", "segment",
+                     recovery_refs=[aid], require_local_confirmation=True)
+        set_task_status(self.config, owner, "completed")
+        with self.assertRaises(ConfigError) as caught:
+            resume_task(self.config, task, True)
+        self.assertEqual(caught.exception.code, "RECOVERY_LOCAL_CONFIRMATION_REQUIRED")
+        confirm_recovery_artifacts(self.config, task, "current explicit confirmation")
+        resume_task(self.config, task, True)
+        self.assertEqual(self.state()["workflow"]["phase_handoffs"]["P10::line-a::range-01"]["status"], "accepted")
+
     def test_recovery_cycle_and_status_bypass(self):
         set_task_status(self.config, "N2D-P12-T03", "in_progress")
         set_task_status(self.config, "N2D-P11-T03", "in_progress")
