@@ -186,7 +186,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         start = integration.index("    def test_p14_package_consumes_all_production_source_families(self):")
         end = integration.index("    def test_image_cli_project_reference_and_output_protection", start)
         section = integration[start:end]
-        for term in ("N2D-RECORD", "generation_segment", "sound_event",
+        for term in ("N2D-RECORD", "SEGMENT-001", "sound_event",
                      "bgm_cue", "compile_video", "compile_audio",
                      "compile", "CUE-001", "NOT_ACCEPTED", "NEEDS_REVIEW"):
             self.assertIn(term, section)
