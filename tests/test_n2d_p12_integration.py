@@ -638,7 +638,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         ], capture_output=True, text=True, encoding="utf-8")
 
     def test_video_check_cli_resolves_p10_p11_sources_when_project_is_supplied(self):
-        proc = self.run_video_check(self.segment, "--config", self.config, "--workline", "line-a")
+        proc = self.run_video_check(self.segment, "--config", self.config, "--workline", "line-a",
+                                    "--range", "range-01")
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         result = json.loads(proc.stdout)
         self.assertEqual(result["status"], "OK")
