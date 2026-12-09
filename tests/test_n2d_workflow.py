@@ -444,5 +444,90 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(payload["result"]["current_phase"], "P10")
 
 
+
+    def test_p13_audio_registration_requires_task_and_range(self):
+        source = self.root / "audio" / "voice.md"
+        source.parent.mkdir(parents=True)
+        payload = {"id": "VOICE-001", "kind": "voice_profile", "character_ref": "CHAR-001"}
+        source.write_text("\\n".join([
+            "<!-- N2D-RECORD: VOICE-001 -->", "", "```json",
+            json.dumps(payload, ensure_ascii=False), "```", ""
+        ]), encoding="utf-8")
+        with self.assertRaises(Exception) as caught:
+            register_artifact(self.config, "A-P13-VOICE", "P13", "audio/voice.md",
+                              "r1", "audio_editing_plan", "line-a",
+                              owner_task="N2D-P13-T01")
+        self.assertEqual(caught.exception.code, "P13_ARTIFACT_OWNER_AND_RANGE_REQUIRED")
+        with self.assertRaises(Exception) as caught:
+            register_artifact(self.config, "A-P13-VOICE", "P13", "audio/voice.md",
+                              "r1", "audio_editing_plan", "line-a",
+                              owner_task="N2D-P13-T05", range_id="range-01")
+        self.assertEqual(caught.exception.code, "INVALID_TASK_ID")
+        registered = register_artifact(
+            self.config, "A-P13-VOICE", "P13", "audio/voice.md", "r1",
+            "audio_editing_plan", "line-a", owner_task="N2D-P13-T01", range_id="range-01")
+        self.assertEqual(registered["result"]["owner_task"], "N2D-P13-T01")
+        indexed = query(self.config, "line-a", "voice_profile", "VOICE-001", range_id="range-01")
+        self.assertEqual(len(indexed["records"]), 1)
+
+    def test_p14_package_registration_requires_final_delivery_task_and_range(self):
+        package = self.root / "delivery" / "package.md"
+        package.parent.mkdir(parents=True)
+        package.write_text("# 独立执行稿\\n", encoding="utf-8")
+        with self.assertRaises(Exception) as caught:
+            register_artifact(self.config, "A-P14-PACKAGE", "P14", "delivery/package.md",
+                              "r1", "production_prompt_package", "line-a",
+                              owner_task="N2D-P14-T04", range_id="range-01")
+        self.assertEqual(caught.exception.code, "P14_PACKAGE_OWNER_AND_RANGE_REQUIRED")
+        with self.assertRaises(Exception) as caught:
+            register_artifact(self.config, "A-P14-PACKAGE", "P14", "delivery/package.md",
+                              "r1", "production_prompt_package", "line-a",
+                              owner_task="N2D-P14-T05")
+        self.assertEqual(caught.exception.code, "P14_PACKAGE_OWNER_AND_RANGE_REQUIRED")
+        registered = register_artifact(
+            self.config, "A-P14-PACKAGE", "P14", "delivery/package.md", "r1",
+            "production_prompt_package", "line-a", owner_task="N2D-P14-T05", range_id="range-01")
+        self.assertEqual(registered["result"]["kind"], "production_prompt_package")
+
+    def test_enabled_p13_handoff_requires_accepted_p12_and_scoped_audio_source(self):
+        source = self.root / "audio" / "voice.md"
+        source.parent.mkdir(parents=True)
+        payload = {"id": "VOICE-002", "kind": "voice_profile", "character_ref": "CHAR-001"}
+        source.write_text("\\n".join([
+            "<!-- N2D-RECORD: VOICE-002 -->", "", "```json",
+            json.dumps(payload, ensure_ascii=False), "```", ""
+        ]), encoding="utf-8")
+        register_artifact(self.config, "A-P13-VOICE-002", "P13", "audio/voice.md", "r1",
+                          "audio_editing_plan", "line-a", owner_task="N2D-P13-T01",
+                          range_id="range-01")
+        for number in range(1, 5):
+            set_task_status(self.config, f"N2D-P13-T{number:02d}", "completed")
+        report = self.root / "reports" / "P13-review.md"
+        report.parent.mkdir()
+        report.write_text("P13声音设计交付报告", encoding="utf-8")
+        with self.assertRaises(Exception) as caught:
+            submit_phase(self.config, "P13", "reports/P13-review.md", ["A-P13-VOICE-002"])
+        self.assertEqual(caught.exception.code, "P13_UPSTREAM_P12_NOT_ACCEPTED")
+
+    def test_p14_handoff_requires_accepted_upstream_phases(self):
+        package = self.root / "delivery" / "package.md"
+        package.parent.mkdir(parents=True)
+        package.write_text("# 最终执行稿\\n", encoding="utf-8")
+        register_artifact(self.config, "A-P14-PACKAGE-GATE", "P14", "delivery/package.md",
+                          "r1", "production_prompt_package", "line-a",
+                          owner_task="N2D-P14-T05", range_id="range-01")
+        for number in range(1, 6):
+            set_task_status(self.config, f"N2D-P14-T{number:02d}", "completed")
+        report = self.root / "reports" / "P14-review.md"
+        report.parent.mkdir()
+        report.write_text("P14最终交付报告", encoding="utf-8")
+        with self.assertRaises(Exception) as caught:
+            submit_phase(self.config, "P14", "reports/P14-review.md", ["A-P14-PACKAGE-GATE"])
+        self.assertEqual(caught.exception.code, "P14_UPSTREAM_HANDOFF_NOT_ACCEPTED")
+
+    def test_p14_task_registry_contains_all_five_delivery_tasks(self):
+        from n2d_validation import TASKS
+        self.assertEqual(TASKS["P14"], [f"N2D-P14-T{number:02d}" for number in range(1, 6)])
+
 if __name__ == "__main__":
     unittest.main()
