@@ -661,7 +661,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         shared_asset = {"id": "CHAR-003", "kind": "asset", "aliases": ["跨批次共享角色"]}
         (self.root / "shared-asset.md").write_text(
             "<!-- N2D-RECORD: CHAR-003 -->\n\n```json\n"
-            + json.dumps(shared_asset, ensure_ascii=False) + "\\n```\\n", encoding="utf-8")
+            + json.dumps(shared_asset, ensure_ascii=False) + "\n```\n", encoding="utf-8")
         state_path = self.root / "state.json"
         state = json.loads(state_path.read_text(encoding="utf-8"))
         state["artifacts"].append({
