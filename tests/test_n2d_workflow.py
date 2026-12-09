@@ -204,6 +204,17 @@ class WorkflowStateTests(unittest.TestCase):
                           "r2", "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-01")
         submitted = submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-004"])
         self.assertEqual(submitted["result"]["status"], "awaiting_user_confirmation")
+        history = submitted["result"]["acceptance_history"]
+        self.assertEqual(len(history), 1)
+        self.assertEqual(history[0]["status"], "accepted")
+        self.assertEqual(history[0]["confirmation_note"], "用户确认v1")
+        self.assertEqual(history[0]["artifact_versions"][0]["revision"], "r1")
+        self.assertEqual(submitted["result"]["artifact_versions"][0]["revision"], "r2")
+        self.assertEqual(self.state()["artifacts"][0]["status"], "ready_for_review")
+        repeated = submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-004"])
+        self.assertEqual(repeated["result"]["acceptance_history"], history)
+        confirm_phase(self.config, "P10", "accepted", "用户确认v2")
+        self.assertEqual(self.state()["workflow"]["phase_handoffs"]["P10::line-a::range-01"]["acceptance_history"], history)
 
     def test_phase_requires_report_and_explicit_decision(self):
         with self.assertRaises(Exception):

@@ -311,10 +311,10 @@ def audit_artifacts(config, workline, range_id=None):
                                            if item.get("owner_phase") in ("P10", "P11", "P12", "P13", "P14")})}}
 
 
-def records(config, workline, range_id=None):
+def records(config, workline, range_id=None, state_override=None):
     data, root = load_config(config)
     part = select_part(data, "production")
-    state = read_json(inside(root, part["state_path"]))
+    state = state_override if state_override is not None else read_json(inside(root, part["state_path"]))
     if state.get("project_id") != data["project_id"] or state.get("part") != "production":
         raise ConfigError("STATE_SCOPE_MISMATCH", workline)
     result, diagnostics, seen = [], [], set()
@@ -601,11 +601,20 @@ def build_graph(rows, project, diagnostics, edge_selectors=None):
         for ref, shared in refs:
             targets, error = reference_targets(ref, project, rows)
             if error:
-                diagnostics.append({"code": error, "id": row["id"], "ref": ref})
+                diagnostics.append({"code": error, "id": row["id"], "workline": row["scope"]["workline"], "ref": ref})
             for target in targets:
                 if target["scope"]["workline"] != row["scope"]["workline"] and not (shared or target.get("access", {}).get("shared") is True):
                     diagnostics.append({"code": "CROSS_WORKLINE_REFERENCE", "id": row["id"], "ref": ref})
                     continue
+                version = target.get("version", {})
+                compared = [k for k in ("revision", "sha256") if k in ref]
+                version_code = ("STALE_REFERENCE" if any(k in version and ref[k] != version[k] for k in compared)
+                                else "REFERENCE_VERSION_UNVERIFIED" if any(k not in version for k in compared)
+                                else None)
+                if version_code:
+                    diagnostic = {"code": version_code, "id": row["id"], "workline": row["scope"]["workline"], "ref": ref}
+                    if diagnostic not in diagnostics:
+                        diagnostics.append(diagnostic)
                 graph[key(row)].add(key(target))
                 if edge_selectors is not None:
                     edge_selectors.setdefault((key(row), key(target)), []).append(ref.get("selector"))
@@ -644,9 +653,63 @@ def selector_overlap(change, selectors):
     return False
 
 
+def affected_worklines(config, artifact_id, revision, sha256, record_id=None, selector=None, state_override=None):
+    """Enumerate registered source access scopes, not filesystem guesses."""
+    data, root = load_config(config)
+    state = state_override if state_override is not None else read_json(inside(root, select_part(data, "production")["state_path"]))
+    sources = [a for a in state.get("artifacts", []) if a.get("artifact_id") == artifact_id]
+    if len(sources) != 1:
+        raise ConfigError("UNRESOLVED_REFERENCE" if not sources else "AMBIGUOUS_REFERENCE", artifact_id)
+    source = sources[0]
+    lines = {source["workline"], *source.get("shared_with", [])}
+    results = []
+    for line in sorted(lines):
+        ranges = {a.get("range") for a in state.get("artifacts", [])
+                  if a.get("workline") == line and a.get("range") not in (None, "all")}
+        if source.get("range") not in (None, "all"):
+            ranges.add(source["range"])
+        ranges.update(source.get("shared_with_ranges", []))
+        ranges.add("all")
+        for scope_range in sorted(ranges):
+            result = affected(config, line, artifact_id, revision, sha256,
+                              record_id=record_id, source_workline=source["workline"],
+                              selector=selector, range_id=scope_range, state_override=state)
+            results.append(result)
+    # Traverse consumers shared into further worklines using their actual
+    # registered identity and version. Never infer an edge from sharing alone.
+    visited = set()
+    pending = [r for result in results for r in result["review_candidates"]]
+    while pending:
+        candidate = pending.pop()
+        aid = candidate["artifact_id"]
+        identity = (aid, candidate["record_id"])
+        if aid == artifact_id or identity in visited:
+            continue
+        visited.add(identity)
+        entry = next((a for a in state["artifacts"] if a.get("artifact_id") == aid), None)
+        if not entry:
+            continue
+        for line in entry.get("shared_with", []):
+            ranges = {"all", entry.get("range") or "all", *entry.get("shared_with_ranges", [])}
+            ranges.update(a["range"] for a in state["artifacts"]
+                          if a.get("workline") == line and a.get("range"))
+            for scope_range in sorted(ranges):
+                result = affected(config, line, aid, "", "", record_id=candidate["record_id"],
+                                  source_workline=entry["workline"], range_id=scope_range,
+                                  state_override=state)
+                results.append(result)
+                pending.extend(result["review_candidates"])
+    return {"artifact_id": artifact_id, "scopes": results,
+            "scope": {"project": data["project_id"]},
+            "coverage": {"queried_scopes": len(results)},
+            "records": [row for result in results for row in result["records"]],
+            "review_candidates": [row for result in results for row in result["review_candidates"]],
+            "diagnostics": [dict(d, query_scope=result["scope"]) for result in results for d in result["diagnostics"]]}
+
+
 def affected(config, workline, artifact_id, revision, sha256, record_id=None, source_workline=None,
-             package=None, selector=None, range_id=None):
-    data, root, rows, diagnostics = records(config, workline, range_id)
+             package=None, selector=None, range_id=None, state_override=None):
+    data, root, rows, diagnostics = records(config, workline, range_id, state_override=state_override)
     candidates = [r for r in rows if r["source_locator"]["artifact_id"] == artifact_id
                   and (source_workline is None or r["scope"]["workline"] == source_workline)]
     if record_id is not None:
@@ -662,6 +725,20 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
         diagnostics.append({"code": "SELECTOR_SCOPE_DECLARED", "detail": "Caller-declared field change; not a verified source diff"})
     # Follow only explicit scoped dependencies, never infer semantic impact.
     keys = {(r["scope"]["workline"], r["id"]) for r in changed}
+    # Removed records have no graph node; explicit unresolved build refs still
+    # identify their consumers without guessing from names or asset categories.
+    if record_id is None and state_override is not None:
+        missing_consumers = {(d.get("workline"), d.get("id")) for d in diagnostics
+                             if d.get("code") in ("UNRESOLVED_REFERENCE", "REFERENCE_ARTIFACT_MISMATCH")
+                             and isinstance(d.get("ref"), dict)
+                             and d["ref"].get("artifact_id") == artifact_id
+                             and d["ref"].get("scope", {}).get("project") == data["project_id"]
+                             and (source_workline is None or d["ref"].get("scope", {}).get("workline", source_workline) == source_workline)}
+        for row in rows:
+            key = (row["scope"]["workline"], row["id"])
+            if key in missing_consumers and key not in keys:
+                keys.add(key)
+                changed.append(row)
     pending = True
     while pending:
         pending = False
@@ -680,6 +757,10 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
         scope["range"] = range_id
     result = {"scope": scope,
               "records": changed, "diagnostics": diagnostics,
+              "review_candidates": [{"scope": r["scope"], "record_id": r["id"],
+                                     "artifact_id": r["source_locator"]["artifact_id"],
+                                     "version": r["version"], "status": "needs_revalidation"}
+                                    for r in changed if (r["scope"]["workline"], r["id"]) not in direct_keys],
               "coverage": {"indexed_records": len(rows), "matched": len(changed)}}
     if package is not None:
         if not isinstance(package, dict) or package.get("scope") != result["scope"]:

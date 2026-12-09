@@ -374,6 +374,27 @@ def _validate_p14_upstream_handoffs(config, state, scope):
     return summaries
 
 
+def _validate_current_build_refs(config, scope, artifact_refs):
+    """Reject known stale build references for selected artifacts only."""
+    from n2d_project import records, build_graph
+    data, _, rows, _ = records(config, scope["workline"], scope["range"])
+    diagnostics = []
+    graph = build_graph(rows, data["project_id"], diagnostics)
+    selected = {(r["scope"]["workline"], r["id"]) for r in rows
+                if r["source_locator"]["artifact_id"] in artifact_refs}
+    pending = list(selected)
+    while pending:
+        for target in graph[pending.pop()]:
+            if target not in selected:
+                selected.add(target)
+                pending.append(target)
+    for diagnostic in diagnostics:
+        if diagnostic["code"] in ("STALE_REFERENCE", "UNRESOLVED_REFERENCE", "REFERENCE_ARTIFACT_MISMATCH", "AMBIGUOUS_REFERENCE") and (
+                diagnostic.get("workline"), diagnostic.get("id")) in selected:
+            raise ConfigError("PHASE_BUILD_REFERENCE_STALE" if diagnostic["code"] == "STALE_REFERENCE"
+                              else "PHASE_BUILD_REFERENCE_UNRESOLVED", diagnostic["id"])
+
+
 def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, range_id=None):
     phase = _phase(phase)
     if not isinstance(report_path, str) or not report_path.strip():
@@ -472,6 +493,11 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
                    **({"upstream_validation": upstream_validation} if upstream_validation is not None else {}),
                    "task_refs": task_refs,
                    "submitted_at": datetime.now(timezone.utc).isoformat()}
+        history = list(existing.get("acceptance_history", []))
+        if existing.get("status") in ("accepted", "not_applicable"):
+            history.append({k: v for k, v in existing.items() if k != "acceptance_history"})
+        if history:
+            handoff["acceptance_history"] = history
         workflow["phase_handoffs"][handoff_key] = handoff
         return handoff
     return _mutate(config, apply)
@@ -514,6 +540,8 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
                        and registered.get(ref, {}).get("owner_task") == "N2D-P14-T05"
                        for ref in refs):
                 raise ConfigError("P14_HANDOFF_PACKAGE_REQUIRED", "P14 package artifact is required")
+        if decision == "accepted":
+            _validate_current_build_refs(config, scope, refs)
         if phase == "P13" and decision == "not_applicable" and refs:
             raise ConfigError("P13_NOT_APPLICABLE_HAS_ARTIFACTS", phase)
         report = inside(root, handoff.get("report_path"))
@@ -621,6 +649,16 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
             same_content_version = previous.get("revision") == revision and previous_digest == raw_digest
             if same_content_version:
                 entry["status"] = previous.get("status", "draft")
+            elif kind in ("asset_inventory", "asset_supplement", "storyboard",
+                          "generation_segments", "reference_plan", "audio_editing_plan"):
+                from n2d_project import affected_worklines
+                old_revision = previous["revision"]
+                previous.update(entry)
+                impact = affected_worklines(config, artifact_id, old_revision, previous_digest, state_override=state)
+                impacted = {r["artifact_id"] for r in impact["review_candidates"]}
+                for downstream in artifacts:
+                    if downstream.get("artifact_id") in impacted and downstream.get("status") in ("accepted", "ready_for_review"):
+                        downstream["status"] = "needs_revalidation"
             previous.clear()
             previous.update(entry)
             operation = "updated"
