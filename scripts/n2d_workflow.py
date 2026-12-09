@@ -102,25 +102,44 @@ def _phase(value):
     return value
 
 
-def set_task_status(config, task_id, status, note=None):
+def _scope(state, workline=None, range_id=None):
+    workline = workline or state.get("workline") or "default"
+    range_id = range_id or state.get("range") or "default"
+    if not isinstance(workline, str) or not workline.strip() or not isinstance(range_id, str) or not range_id.strip():
+        raise ConfigError("INVALID_WORKFLOW_SCOPE", str((workline, range_id)))
+    return {"workline": workline, "range": range_id}
+
+
+def _task_key(task_id, scope):
+    return f"{task_id}::{scope['workline']}::{scope['range']}"
+
+
+def _handoff_key(phase, scope):
+    return f"{phase}::{scope['workline']}::{scope['range']}"
+
+
+def set_task_status(config, task_id, status, note=None, workline=None, range_id=None):
     task_id = _task_id(task_id)
     if status not in TASK_STATES or status == "suspended":
         raise ConfigError("INVALID_TASK_STATUS", str(status))
     def apply(state, _root):
         workflow = _workflow(state)
-        item = workflow["tasks"].setdefault(task_id, {"task_id": task_id})
-        item["workline"] = state.get("workline")
-        item["range"] = state.get("range")
+        scope = _scope(state, workline, range_id)
+        key = _task_key(task_id, scope)
+        item = workflow["tasks"].setdefault(key, {"task_id": task_id, **scope})
+        item["workline"] = scope["workline"]
+        item["range"] = scope["range"]
         previous = item.get("status", "pending")
         item["status"] = status
         item["updated_at"] = datetime.now(timezone.utc).isoformat()
         if note is not None:
             item["note"] = str(note)
-        return {"task_id": task_id, "previous_status": previous, "status": status}
+        return {"task_id": task_id, **scope, "previous_status": previous, "status": status}
     return _mutate(config, apply)
 
 
-def suspend_task(config, task_id, by_task, reason, resume_condition, resume_locator):
+def suspend_task(config, task_id, by_task, reason, resume_condition, resume_locator,
+                 workline=None, range_id=None):
     task_id, by_task = _task_id(task_id), _task_id(by_task)
     if task_id == by_task:
         raise ConfigError("INVALID_SUSPENSION", "A task cannot suspend itself")
@@ -128,14 +147,18 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
         raise ConfigError("MISSING_FIELD", "reason, resume_condition and resume_locator are required")
     def apply(state, _root):
         workflow = _workflow(state)
+        scope = _scope(state, workline, range_id)
+        key = _task_key(task_id, scope)
         tasks = workflow["tasks"]
-        current = tasks.setdefault(task_id, {"task_id": task_id, "status": "in_progress"})
+        current = tasks.setdefault(key, {"task_id": task_id, **scope, "status": "in_progress"})
         if current.get("status") not in ("in_progress", "blocked", "ready_for_review"):
             raise ConfigError("TASK_NOT_SUSPENDABLE", f"{task_id}: {current.get('status')}")
         if any(item.get("task_id") == task_id and item.get("status") == "open"
+               and item.get("workline") == scope["workline"] and item.get("range") == scope["range"]
                for item in workflow["suspensions"]):
             raise ConfigError("TASK_ALREADY_SUSPENDED", task_id)
-        sequence = 1 + sum(item.get("task_id") == task_id for item in workflow["suspensions"])
+        sequence = 1 + sum(item.get("task_id") == task_id and item.get("workline") == scope["workline"]
+                           and item.get("range") == scope["range"] for item in workflow["suspensions"])
         suspension_id = f"{task_id}-S{sequence:02d}"
         current["status"] = "suspended"
         current["suspension_id"] = suspension_id
@@ -144,27 +167,29 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
         workflow["suspensions"].append({
             "suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
             "reason": reason, "resume_condition": resume_condition,
-            "resume_locator": resume_locator, "workline": state.get("workline"),
-            "range": state.get("range"), "status": "open",
+            "resume_locator": resume_locator, **scope, "status": "open",
             "created_at": datetime.now(timezone.utc).isoformat()
         })
         return {"suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
-                "status": "suspended"}
+                **scope, "status": "suspended"}
     return _mutate(config, apply)
 
 
-def resume_task(config, task_id, condition_met=False, note=None):
+def resume_task(config, task_id, condition_met=False, note=None, workline=None, range_id=None):
     task_id = _task_id(task_id)
     if condition_met is not True:
         raise ConfigError("RESUME_CONDITION_NOT_CONFIRMED", task_id)
     def apply(state, _root):
         workflow = _workflow(state)
+        scope = _scope(state, workline, range_id)
+        key = _task_key(task_id, scope)
         open_items = [item for item in workflow["suspensions"]
-                      if item.get("task_id") == task_id and item.get("status") == "open"]
+                      if item.get("task_id") == task_id and item.get("status") == "open"
+                      and item.get("workline") == scope["workline"] and item.get("range") == scope["range"]]
         if len(open_items) != 1:
             raise ConfigError("SUSPENSION_NOT_FOUND_OR_AMBIGUOUS", task_id)
         item = open_items[0]
-        task = workflow["tasks"].get(task_id, {})
+        task = workflow["tasks"].get(key, {})
         if task.get("status") != "suspended" or task.get("suspension_id") != item["suspension_id"]:
             raise ConfigError("TASK_RESUME_STATE_MISMATCH", task_id)
         item["status"] = "resumed"
@@ -174,12 +199,12 @@ def resume_task(config, task_id, condition_met=False, note=None):
         task["status"] = "in_progress"
         task["updated_at"] = datetime.now(timezone.utc).isoformat()
         task.pop("suspension_id", None)
-        return {"suspension_id": item["suspension_id"], "task_id": task_id,
+        return {"suspension_id": item["suspension_id"], "task_id": task_id, **scope,
                 "resume_locator": item["resume_locator"], "status": "in_progress", "resumed": True}
     return _mutate(config, apply)
 
 
-def submit_phase(config, phase, report_path, artifact_refs=None):
+def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, range_id=None):
     phase = _phase(phase)
     if not isinstance(report_path, str) or not report_path.strip():
         raise ConfigError("MISSING_FIELD", "report_path")
@@ -191,7 +216,9 @@ def submit_phase(config, phase, report_path, artifact_refs=None):
         if not report.is_file():
             raise ConfigError("PHASE_REPORT_NOT_FOUND", str(report))
         workflow = _workflow(state)
-        existing = workflow["phase_handoffs"].get(phase, {})
+        scope = _scope(state, workline, range_id)
+        handoff_key = _handoff_key(phase, scope)
+        existing = workflow["phase_handoffs"].get(handoff_key, {})
         if existing.get("status") == "accepted":
             raise ConfigError("PHASE_ALREADY_ACCEPTED", phase)
         registered = {item.get("artifact_id"): item for item in state.get("artifacts", [])
@@ -202,19 +229,18 @@ def submit_phase(config, phase, report_path, artifact_refs=None):
                 raise ConfigError("PHASE_ARTIFACT_NOT_REGISTERED", artifact_ref)
             if item.get("owner_phase") not in (None, phase):
                 raise ConfigError("PHASE_ARTIFACT_OWNER_MISMATCH", artifact_ref)
-            active_workline = state.get("workline")
-            if active_workline and item.get("workline") != active_workline and active_workline not in item.get("shared_with", []):
+            active_workline = scope["workline"]
+            if item.get("workline") != active_workline and active_workline not in item.get("shared_with", []):
                 raise ConfigError("PHASE_ARTIFACT_SCOPE_MISMATCH", artifact_ref)
-        handoff = {"phase": phase, "status": "awaiting_user_confirmation",
-                   "workline": state.get("workline"), "range": state.get("range"),
+        handoff = {"phase": phase, "status": "awaiting_user_confirmation", **scope,
                    "report_path": report_path, "artifact_refs": list(artifact_refs),
                    "submitted_at": datetime.now(timezone.utc).isoformat()}
-        workflow["phase_handoffs"][phase] = handoff
+        workflow["phase_handoffs"][handoff_key] = handoff
         return handoff
     return _mutate(config, apply)
 
 
-def confirm_phase(config, phase, decision, note=None):
+def confirm_phase(config, phase, decision, note=None, workline=None, range_id=None):
     phase = _phase(phase)
     if decision not in ("accepted", "changes_requested"):
         raise ConfigError("INVALID_PHASE_DECISION", str(decision))
@@ -222,13 +248,14 @@ def confirm_phase(config, phase, decision, note=None):
         raise ConfigError("MISSING_FIELD", "confirmation note is required")
     def apply(state, _root):
         workflow = _workflow(state)
-        handoff = workflow["phase_handoffs"].get(phase)
+        scope = _scope(state, workline, range_id)
+        handoff = workflow["phase_handoffs"].get(_handoff_key(phase, scope))
         if not isinstance(handoff, dict) or handoff.get("status") != "awaiting_user_confirmation":
             raise ConfigError("PHASE_NOT_AWAITING_CONFIRMATION", phase)
         handoff["status"] = decision
         handoff["confirmation_note"] = note
         handoff["confirmed_at"] = datetime.now(timezone.utc).isoformat()
-        return {"phase": phase, "status": decision, "advanced": False}
+        return {"phase": phase, **scope, "status": decision, "advanced": False}
     return _mutate(config, apply)
 
 
@@ -275,6 +302,6 @@ def workflow_status(config):
     _, _, _, state = _state_target(config)
     workflow = _workflow(state)
     return {"project_id": state["project_id"], "current_phase": state.get("current_phase"),
-            "scope": {"workline": state.get("workline"), "range": state.get("range")},
+            "default_scope": {"workline": state.get("workline"), "range": state.get("range")},
             "tasks": workflow["tasks"], "suspensions": workflow["suspensions"],
             "phase_handoffs": workflow["phase_handoffs"]}
