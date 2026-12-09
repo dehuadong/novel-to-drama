@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from n2d_project import records
+from n2d_project import query, records
 from n2d_video import compile_video, validate_segment, validate_segment_sources
 
 
@@ -190,6 +190,10 @@ class P10P11P12IntegrationTests(unittest.TestCase):
 
         unscoped = records(self.config, "line-a")[3]
         self.assertIn("RANGE_SCOPE_REQUIRED", {item["code"] for item in unscoped})
+        unscoped_query = query(self.config, "line-a", "reference_plan")
+        self.assertEqual(unscoped_query["records"], [])
+        self.assertIn("MATCH_COVERAGE_UNVERIFIED",
+                      {item["code"] for item in unscoped_query["diagnostics"]})
     def test_p14_package_consumes_all_production_source_families(self):
         import hashlib
         from n2d_audio import compile_audio
