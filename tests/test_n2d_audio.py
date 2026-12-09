@@ -82,6 +82,30 @@ class AudioCompilerTests(unittest.TestCase):
         data["records"].append(data["records"][0])
         self.assertEqual(validate_audio(data)["status"], "ERROR")
 
+    def test_explicit_schema_and_scope_diagnostics(self):
+        for version in (None, True, "1", 1.0, 2):
+            data = audio_input()
+            data["schema_version"] = version
+            self.assertEqual(validate_audio(data)["diagnostics"][0]["code"], "INVALID_SCHEMA_VERSION")
+        data = audio_input()
+        del data["schema_version"]
+        self.assertEqual(validate_audio(data)["diagnostics"][0]["code"], "INVALID_SCHEMA_VERSION")
+        for scope in (None, [], "line-a", {}, {"project": "demo", "workline": 1}):
+            for record_scope in (False, True):
+                data = audio_input()
+                target = data["records"][0] if record_scope else data
+                target["scope"] = scope
+                result = validate_audio(data)
+                self.assertEqual(result["status"], "ERROR")
+                self.assertIn("INVALID_SCOPE", {d["code"] for d in result["diagnostics"]})
+                with self.assertRaises(ConfigError) as error:
+                    compile_audio(data)
+                self.assertEqual(error.exception.code, "AUDIO_STRUCTURE_INVALID")
+        data = audio_input()
+        data["records"][0]["id"] = []
+        self.assertIn("INVALID_RECORD_ID", {d["code"] for d in validate_audio(data)["diagnostics"]})
+        self.assertEqual(validate_audio(audio_input())["status"], "OK")
+
     def test_unknown_schema_scope_and_record_shapes_are_rejected(self):
         data = audio_input()
         data["scope"]["workline"] = ""
