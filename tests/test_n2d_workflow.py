@@ -48,6 +48,29 @@ class WorkflowStateTests(unittest.TestCase):
         ]), encoding="utf-8")
         return path
 
+    def write_storyboard_source(self, relative_path, board_id="BOARD-001", uses=None):
+        path = self.root / relative_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        payload = {
+            "id": board_id, "kind": "storyboard", "schema_version": 1,
+            "scope": {"project": "workflow-test", "workline": "line-a"},
+            "uses": uses or [],
+            "scenes": [{"id": "SCENE-001"}],
+            "beats": [{"id": "BEAT-001", "scene_ref": "SCENE-001",
+                       "script_refs": ["script:scene:001"], "narrative_function": "advance"}],
+            "actions": [],
+            "shots": [{"id": "SHOT-001", "scene_ref": "SCENE-001", "beat_refs": ["BEAT-001"],
+                       "camera": {"world_direction": "toward-door"}, "state_event_refs": []}],
+            "phases": [{"id": "PHASE-001", "shot_refs": ["SHOT-001"]}],
+            "instances": [], "state_events": [],
+            "panels": [{"id": "PANEL-001", "source_refs": [{"kind": "shot", "id": "SHOT-001"}],
+                        "selection_kind": "production"}]
+        }
+        path.write_text("\n".join([f"<!-- N2D-RECORD: {board_id} -->", "", "```json",
+                                    json.dumps(payload, ensure_ascii=False), "```", ""]),
+                        encoding="utf-8")
+        return path, payload
+
     def complete_tasks(self, phase):
         for number in range(1, 6):
             set_task_status(self.config, f"N2D-{phase}-T{number:02d}", "completed")
@@ -232,6 +255,57 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(tasks["N2D-P12-T03::line-a::range-01"]["status"], "in_progress")
         self.assertEqual(tasks["N2D-P12-T03::line-b::range-02"]["status"], "blocked")
 
+
+
+    def test_p11_storyboard_registration_requires_t04_and_batch_range(self):
+        self.write_storyboard_source("custom-storyboards/board.md")
+        with self.assertRaises(ConfigError) as caught:
+            register_artifact(self.config, "A-P11-BOARD-001", "P11", "custom-storyboards/board.md",
+                              "r1", "storyboard", "line-a")
+        self.assertEqual(caught.exception.code, "P11_STORYBOARD_OWNER_AND_RANGE_REQUIRED")
+
+    def test_p11_storyboard_registration_validates_structure_and_exposes_source(self):
+        self.write_storyboard_source("my-storyboards/episode-01.md")
+        registered = register_artifact(self.config, "A-P11-BOARD-001", "P11",
+                                       "my-storyboards/episode-01.md", "r1", "storyboard", "line-a",
+                                       owner_task="N2D-P11-T04", range_id="episode-01")
+        self.assertEqual(registered["result"]["storyboard_validation"]["record_count"], 1)
+        found = query(self.config, "line-a", "storyboard", "BOARD-001", range_id="episode-01")
+        self.assertEqual(len(found["records"]), 1)
+        row = found["records"][0]
+        self.assertEqual(row["source_locator"]["owner_phase"], "P11")
+        self.assertEqual(row["source_locator"]["owner_task"], "N2D-P11-T04")
+        self.assertEqual(row["source_locator"]["path"], "my-storyboards/episode-01.md")
+        self.assertEqual(row["payload"]["panels"][0]["source_refs"][0],
+                         {"kind": "shot", "id": "SHOT-001"})
+
+    def test_p11_storyboard_requires_p10_asset_refs_and_reports_missing_asset(self):
+        uses = [{"scope": {"project": "workflow-test", "workline": "line-a", "range": "all"},
+                 "artifact_id": "A-P10-MISSING", "record_id": "CHAR-MISSING", "revision": "r1"}]
+        self.write_storyboard_source("my-storyboards/episode-02.md", uses=uses)
+        register_artifact(self.config, "A-P11-BOARD-002", "P11", "my-storyboards/episode-02.md",
+                          "r1", "storyboard", "line-a", owner_task="N2D-P11-T04", range_id="episode-02")
+        result = query(self.config, "line-a", "storyboard", "BOARD-001", range_id="episode-02")
+        codes = {item["code"] for item in result["diagnostics"]}
+        self.assertIn("P11_ASSET_REFERENCE_UNRESOLVED", codes)
+        self.assertIn("MATCH_COVERAGE_UNVERIFIED", codes)
+
+    def test_p11_storyboard_uses_registered_p10_asset_canonical_ref(self):
+        self.write_asset_source("assets/character.md", "CHAR-020")
+        asset = register_artifact(self.config, "A-P10-CHAR-020", "P10", "assets/character.md", "r1",
+                                  "asset_inventory", "line-a", owner_task="N2D-P10-T01", range_id="all")
+        asset_entry = asset["result"]
+        uses = [{"scope": {"project": "workflow-test", "workline": "line-a", "range": "all"},
+                 "artifact_id": asset_entry["artifact_id"], "record_id": "CHAR-020",
+                 "revision": asset_entry["revision"], "sha256": asset_entry["sha256"]}]
+        self.write_storyboard_source("my-storyboards/episode-03.md", uses=uses)
+        register_artifact(self.config, "A-P11-BOARD-003", "P11", "my-storyboards/episode-03.md",
+                          "r1", "storyboard", "line-a", owner_task="N2D-P11-T04", range_id="episode-03")
+        result = query(self.config, "line-a", "storyboard", "BOARD-001", range_id="episode-03")
+        codes = {item["code"] for item in result["diagnostics"]}
+        self.assertNotIn("P11_ASSET_REFERENCE_UNRESOLVED", codes)
+        self.assertNotIn("P11_ASSET_REFERENCE_NOT_P10", codes)
+        self.assertNotIn("STALE_REFERENCE", codes)
 
     def test_p10_asset_registration_requires_phase_task_and_batch_range(self):
         self.write_asset_source("custom-assets/unscoped.md", "CHAR-010")
