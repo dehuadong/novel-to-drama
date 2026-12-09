@@ -464,6 +464,12 @@ class VideoCLITests(unittest.TestCase):
             self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["assets"], 1)
             self.assertEqual(len(envelope["input_versions"]["resolved"]), 3)
 
+            missing_range = self.run_cli("compile", "video", "--input", source,
+                                           "--config", config, "--workline", "line-a")
+            self.assertEqual(missing_range.returncode, 1, missing_range.stdout + missing_range.stderr)
+            self.assertEqual(json.loads(missing_range.stdout)["diagnostics"][0]["code"],
+                             "P12_RANGE_SCOPE_REQUIRED")
+
             storyboard_path = root / "storyboard.md"
             storyboard_bytes = storyboard_path.read_bytes()
             overwrite = self.run_cli("compile", "video", "--input", source,
