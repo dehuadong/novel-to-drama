@@ -55,7 +55,7 @@
 | AUD-D4-015 | D4 | P14-T04在P14专项技能中明确要求视频提示词按N2D-P12-M05唯一七段式模板及N2D-P12-ADAPTER-SEEDANCE25适配契约审查，但task-definitions实际只装配P14-T04、P14-M04、P12-M08，漏载P12-M05及Seedance adapter；P14-M04的部分模式审查规则不能替代七段式正文模板和完整适配契约 | resolved | S1 |
 | AUD-D7-020 | D7 | `test_n2d_resources.py::test_p14_quality_review_reuses_p12_single_source`只断言P14-M04与P12-M08已装配，没有断言P14-T04同时装配专项技能明确要求的P12-M05和Seedance adapter，导致P14视频终审资源漏载未被测试发现 | resolved | S1 |
 | AUD-D5-004 | D2/D5/D6 | PR #188删除project与video-check的--project别名；phase-validation-spec、根README及scripts/README统一描述当前--config入口 | resolved | PR #188：删除project与video-check的--project别名；phase-validation-spec、根README及scripts/README统一描述当前--config入口 |
-| AUD-D5-005 | D5/D4 | P12模型能力登记将Seedance 2.5的15000字符限制取自Runway API参数作为设计预算，HappyWan文本/时长/参考限制又缺少独立核验证据；model-adapters.md要求未确认参数留空，但编译器将登记值作为硬限制 | confirmed | S1 |
+| AUD-D5-005 | D5/D4 | P12提示词容量上限登记错误：Seedance 2.5的上限借用了Runway API参数，HappyWan的提示词容量值未经核实；当前编译器将登记值作为硬性上限，可能错误拒绝提示词 | confirmed | S1 |
 | AUD-D7-022 | D7 | `test_n2d_resources.py::test_p0_exact_task_section`只断言P0-T01—T05的`dependency_order`长度分别为0—4，没有断言具体前置任务ID顺序；若P0任务依赖对象错误但数量不变，该测试仍可能通过。`test_registered_p0`也只检查资源正文包含任务ID，未验证每个P0任务的实际资源ID集合与任务定义一致 | resolved | S2 |
 | AUD-D7-023 | D7 | `test_shared_style_to_independent_prompt`只以风格卡01为例，先提取P10参数，再由测试代码人工填写CHAR-4模板变量；它没有覆盖多媒介、多资产类型，也未验证不同风格卡的reference_roles、materials、vfx、negative_constraints及conditions如何被专业选择并转译到人物/场景/道具/静态特效提示词。风格卡Schema/索引/阶段提取测试不能替代风格到资产提示词的跨层回归 | resolved | S2 |
 | AUD-D7-024 | D7 | `scripts/n2d_storyboard.py`只检查每个镜头的`camera`字段是否为dict；空对象`{}`也能通过MISSING_CAMERA_PROJECTION检查。`tests/test_n2d_storyboard.py`只使用含world_direction等字段的摄影机对象，没有空对象负例。当前规则允许未知距离等未知值，但不应把完全空的投影容器视为已提供摄影机投影 | resolved | S2 |
@@ -63,7 +63,7 @@
 | AUD-D7-026 | D7 | `scripts/n2d_audio.py::validate_audio`对缺失的`schema_version`使用默认值1，测试没有缺失版本负例；记录的`scope`若显式为null或非对象，去重键读取`row.get("scope", {}).get("workline")`会抛出未处理异常，而非返回结构诊断。缺少严格输入信封校验及对应负例 | resolved | S2 |
 | AUD-D4-017 | D4/D6 | PR #188根README不再推荐已删除包装器；scripts/README重写当前check实际范围；phase-validation-spec清除旧包装器名称 | resolved | PR #188：根README不再推荐已删除包装器；scripts/README重写当前check实际范围；phase-validation-spec清除旧包装器名称 |
 | AUD-D7-027 | D7 | `tests/test_n2d_package.py::test_cli_resolves_script_and_asset_refs_from_project_index`只集成验证正式剧本输入与P10资产记录；没有在同一P14 package中组合消费P11 storyboard、P12 generation_segment/参考映射及P13声音记录，也未验证P12→P13声音引用与多阶段来源版本闭合。各阶段单测不能替代P10—P13来源族的P14端到端集成回归 | resolved | S2 |
-| AUD-D7-029 | D7 | `test_n2d_video.py::test_model_text_character_boundary`将Seedance 2.5的15000字符和HappyWan的25000字符作为强制编译边界；`test_n2d_resources.py::test_registered_models_share_methods_and_differ_in_capacity`又将HappyWan 45秒及各类型/总参考数量固化为边界。前者登记来源为Runway API预算而非Seedance专属证据，后者未核验，测试固化了缺乏字段级依据的容量值 | confirmed | S1 |
+| AUD-D7-029 | D7 | `test_n2d_video.py::test_model_text_character_boundary`将Seedance 2.5的15000及HappyWan的25000作为强制提示词容量边界；前者来源为Runway API预算而非Seedance专属依据，后者未经核实，测试固化了错误上限 | confirmed | S1 |
 | AUD-D4-018 | D4 | I06-02C的P14 package机械契约、CLI和测试已存在，但P14-T05技能任务未明确package编译的适用条件、输入JSON由何种源稿/交付清单派生，以及PARTIAL/ERROR结果如何回写任务/验收边界。需研究显式流程衔接，避免强制所有简单任务调用CLI | resolved | S2 |
 | AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | resolved | S2 |
 | AUD-D4-016 | D4/D7 | 旧包装器、legacy子命令和--project别名已删除，但scripts/n2d_validation.py仍保留旧Validator类及旧cli(mode, argv)；tests/test_n2d_validation.py仍调用旧实现并被CI执行，旧体系未彻底退役 | confirmed | G01第四批：确认旧Validator与旧项目测试仍在活动源码/CI范围；新版validate_configured/check_prompt_references/validate_skills须保留 |
@@ -474,3 +474,8 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 退役旧Validator时须保留新版共享符号：`PROMPT_OUTPUTS`、`scoped_artifacts`、`dependency_checks`、`validate_configured`、`check_prompt_references`以及技能校验所需`validate_skills/skills_cli/Report/save_report`。不得整文件删除`n2d_validation.py`。
 - 补充`AUD-D7-029`证据：`test_n2d_resources.py::test_registered_models_share_methods_and_differ_in_capacity`也固化HappyWan 45秒及各类型/总参考数量限制；相应资源登记未独立核验。
 - 本批静态审查，未运行测试/CI；`AUD-D7-002`继续needs_research。
+
+
+### 提示词容量上限问题范围确认（G01第四批后续修正）
+
+用户已明确：本项仅是P12提示词容量上限设置问题，不扩大为其他模型参数或模型能力体系审查。此前报告03/05中涉及HappyWan时长、参考数量等内容不属于本问题，已从报告与登记中移除。整改只处理提示词容量上限登记、对应编译限制和错误边界测试。
