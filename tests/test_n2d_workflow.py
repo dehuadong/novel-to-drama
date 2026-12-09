@@ -38,6 +38,10 @@ class WorkflowStateTests(unittest.TestCase):
         data, root = load_config(self.config)
         return json.loads((root / data["parts"]["production"]["state_path"]).read_text(encoding="utf-8"))
 
+    def complete_tasks(self, phase):
+        for number in range(1, 6):
+            set_task_status(self.config, f"N2D-{phase}-T{number:02d}", "completed")
+
     def test_p0_drops_phase_output_paths_and_creates_workflow_state(self):
         stored = json.loads(self.config.read_text(encoding="utf-8"))
         self.assertNotIn("output_paths", stored["parts"]["production"])
@@ -75,6 +79,7 @@ class WorkflowStateTests(unittest.TestCase):
         asset.write_text("<!-- no record needed for handoff registration -->", encoding="utf-8")
         register_artifact(self.config, "A-P10-CHAR-001", "P10", "custom-assets/character.md",
                           "r1", "asset_supplement", "line-a")
+        self.complete_tasks("P10")
         submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-001"])
         with self.assertRaises(Exception):
             confirm_phase(self.config, "P11", "accepted", "错误阶段")
@@ -112,6 +117,7 @@ class WorkflowStateTests(unittest.TestCase):
         artifact.write_text("资产v1", encoding="utf-8")
         register_artifact(self.config, "A-P10-CHAR-003", "P10", "custom-assets/character.md",
                           "r1", "asset_supplement", "line-a")
+        self.complete_tasks("P10")
         submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-003"])
         artifact.write_text("资产v2", encoding="utf-8")
         with self.assertRaises(Exception):
@@ -127,6 +133,7 @@ class WorkflowStateTests(unittest.TestCase):
         artifact.write_text("资产v1", encoding="utf-8")
         register_artifact(self.config, "A-P10-CHAR-004", "P10", "custom-assets/character.md",
                           "r1", "asset_supplement", "line-a")
+        self.complete_tasks("P10")
         submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-004"])
         confirm_phase(self.config, "P10", "accepted", "用户确认v1")
         artifact.write_text("资产v2", encoding="utf-8")
