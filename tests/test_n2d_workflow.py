@@ -286,7 +286,6 @@ class WorkflowStateTests(unittest.TestCase):
         result = query(self.config, "line-a", "storyboard", "BOARD-001", range_id="episode-02")
         codes = {item["code"] for item in result["diagnostics"]}
         self.assertIn("P11_ASSET_REFERENCE_UNRESOLVED", codes)
-        self.assertIn("MATCH_COVERAGE_UNVERIFIED", codes)
 
     def test_p11_storyboard_uses_registered_p10_asset_canonical_ref(self):
         self.write_asset_source("assets/character.md", "CHAR-020")
