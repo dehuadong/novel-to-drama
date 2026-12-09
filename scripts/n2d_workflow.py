@@ -1,0 +1,251 @@
+"""Explicit production workflow state and artifact registration operations.
+
+This module records user-authorized state changes; it never advances phases automatically.
+"""
+import hashlib
+import json
+import os
+import re
+import tempfile
+from pathlib import Path
+
+from n2d_core import ConfigError, inside, load_config, read_json, select_part
+
+TASK_STATES = {
+    "pending", "in_progress", "suspended", "blocked", "ready_for_review",
+    "awaiting_user_confirmation", "completed", "cancelled",
+}
+PHASE_HANDOFF_STATES = {"awaiting_user_confirmation", "accepted", "changes_requested"}
+PHASES = {f"P{i}" for i in range(10, 15)}
+ARTIFACT_KINDS = {
+    "asset_inventory", "asset_supplement", "storyboard", "generation_segments",
+    "reference_plan", "audio_editing_plan",
+}
+
+
+def _state_target(config):
+    data, root = load_config(config)
+    part = select_part(data, "production")
+    target = inside(root, part["state_path"])
+    state = read_json(target)
+    if state.get("project_id") != data["project_id"] or state.get("part") != "production":
+        raise ConfigError("STATE_SCOPE_MISMATCH", str(target))
+    if not isinstance(state.get("artifacts", []), list):
+        raise ConfigError("INVALID_ARTIFACT_REGISTRY", str(target))
+    return data, root, target, state
+
+
+def _workflow(state):
+    value = state.setdefault("workflow", {})
+    if not isinstance(value, dict):
+        raise ConfigError("INVALID_WORKFLOW_STATE", "workflow must be an object")
+    value.setdefault("tasks", {})
+    value.setdefault("suspensions", [])
+    value.setdefault("phase_handoffs", {})
+    if not isinstance(value["tasks"], dict) or not isinstance(value["suspensions"], list) or not isinstance(value["phase_handoffs"], dict):
+        raise ConfigError("INVALID_WORKFLOW_STATE", "invalid tasks, suspensions, or phase_handoffs")
+    return value
+
+
+def _write_state(target, state, original_digest):
+    raw = json.dumps(state, ensure_ascii=False, indent=2) + "\n"
+    lock_key = hashlib.sha256(os.fsencode(target.resolve())).hexdigest()
+    lock = Path(tempfile.gettempdir()) / ("n2d-state-" + lock_key + ".lock")
+    try:
+        stream = lock.open("x", encoding="utf-8")
+    except FileExistsError as exc:
+        raise ConfigError("STATE_LOCKED", str(target)) from exc
+    temporary = None
+    try:
+        with stream:
+            stream.write(json.dumps({"path": str(target.resolve())}))
+            stream.flush()
+            os.fsync(stream.fileno())
+        current = target.read_bytes()
+        if hashlib.sha256(current).hexdigest() != original_digest:
+            raise ConfigError("STATE_CHANGED", str(target))
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=target.parent,
+                                         delete=False) as output:
+            temporary = Path(output.name)
+            output.write(raw)
+            output.flush()
+            os.fsync(output.fileno())
+        if hashlib.sha256(target.read_bytes()).hexdigest() != original_digest:
+            raise ConfigError("STATE_CHANGED", str(target))
+        os.replace(temporary, target)
+        temporary = None
+    finally:
+        if temporary is not None:
+            temporary.unlink(missing_ok=True)
+        lock.unlink(missing_ok=True)
+
+
+def _mutate(config, callback):
+    _, root, target, state = _state_target(config)
+    original_digest = hashlib.sha256(target.read_bytes()).hexdigest()
+    result = callback(state, root)
+    _write_state(target, state, original_digest)
+    return {"state_path": str(target), "result": result, "workflow": state.get("workflow", {})}
+
+
+def _task_id(value):
+    if not isinstance(value, str) or not re.fullmatch(r"N2D-P1[0-4]-T[0-9]{2}", value):
+        raise ConfigError("INVALID_TASK_ID", str(value))
+    return value
+
+
+def _phase(value):
+    if value not in PHASES:
+        raise ConfigError("INVALID_PHASE", str(value))
+    return value
+
+
+def set_task_status(config, task_id, status, note=None):
+    task_id = _task_id(task_id)
+    if status not in TASK_STATES:
+        raise ConfigError("INVALID_TASK_STATUS", str(status))
+    def apply(state, _root):
+        workflow = _workflow(state)
+        item = workflow["tasks"].setdefault(task_id, {"task_id": task_id})
+        previous = item.get("status", "pending")
+        item["status"] = status
+        if note is not None:
+            item["note"] = str(note)
+        return {"task_id": task_id, "previous_status": previous, "status": status}
+    return _mutate(config, apply)
+
+
+def suspend_task(config, task_id, by_task, reason, resume_condition):
+    task_id, by_task = _task_id(task_id), _task_id(by_task)
+    if task_id == by_task:
+        raise ConfigError("INVALID_SUSPENSION", "A task cannot suspend itself")
+    if not all(isinstance(v, str) and v.strip() for v in (reason, resume_condition)):
+        raise ConfigError("MISSING_FIELD", "reason and resume_condition are required")
+    def apply(state, _root):
+        workflow = _workflow(state)
+        tasks = workflow["tasks"]
+        current = tasks.setdefault(task_id, {"task_id": task_id, "status": "in_progress"})
+        if current.get("status") not in ("in_progress", "blocked", "ready_for_review"):
+            raise ConfigError("TASK_NOT_SUSPENDABLE", f"{task_id}: {current.get('status')}")
+        if any(item.get("task_id") == task_id and item.get("status") == "open"
+               for item in workflow["suspensions"]):
+            raise ConfigError("TASK_ALREADY_SUSPENDED", task_id)
+        sequence = 1 + sum(item.get("task_id") == task_id for item in workflow["suspensions"])
+        suspension_id = f"{task_id}-S{sequence:02d}"
+        current["status"] = "suspended"
+        current["suspension_id"] = suspension_id
+        workflow["suspensions"].append({
+            "suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
+            "reason": reason, "resume_condition": resume_condition, "status": "open"
+        })
+        return {"suspension_id": suspension_id, "task_id": task_id, "by_task": by_task,
+                "status": "suspended"}
+    return _mutate(config, apply)
+
+
+def resume_task(config, task_id, condition_met=False, note=None):
+    task_id = _task_id(task_id)
+    if condition_met is not True:
+        raise ConfigError("RESUME_CONDITION_NOT_CONFIRMED", task_id)
+    def apply(state, _root):
+        workflow = _workflow(state)
+        open_items = [item for item in workflow["suspensions"]
+                      if item.get("task_id") == task_id and item.get("status") == "open"]
+        if len(open_items) != 1:
+            raise ConfigError("SUSPENSION_NOT_FOUND_OR_AMBIGUOUS", task_id)
+        item = open_items[0]
+        task = workflow["tasks"].get(task_id, {})
+        if task.get("status") != "suspended" or task.get("suspension_id") != item["suspension_id"]:
+            raise ConfigError("TASK_RESUME_STATE_MISMATCH", task_id)
+        item["status"] = "resumed"
+        if note:
+            item["resume_note"] = note
+        task["status"] = "in_progress"
+        task.pop("suspension_id", None)
+        return {"suspension_id": item["suspension_id"], "task_id": task_id,
+                "status": "in_progress", "resumed": True}
+    return _mutate(config, apply)
+
+
+def submit_phase(config, phase, report_path, artifact_refs=None):
+    phase = _phase(phase)
+    if not isinstance(report_path, str) or not report_path.strip():
+        raise ConfigError("MISSING_FIELD", "report_path")
+    artifact_refs = artifact_refs or []
+    if not isinstance(artifact_refs, list) or any(not isinstance(v, str) or not v.strip() for v in artifact_refs):
+        raise ConfigError("INVALID_ARTIFACT_REFS", phase)
+    def apply(state, root):
+        report = inside(root, report_path)
+        if not report.is_file():
+            raise ConfigError("PHASE_REPORT_NOT_FOUND", str(report))
+        workflow = _workflow(state)
+        existing = workflow["phase_handoffs"].get(phase, {})
+        if existing.get("status") == "accepted":
+            raise ConfigError("PHASE_ALREADY_ACCEPTED", phase)
+        handoff = {"phase": phase, "status": "awaiting_user_confirmation",
+                   "report_path": report_path, "artifact_refs": list(artifact_refs)}
+        workflow["phase_handoffs"][phase] = handoff
+        return handoff
+    return _mutate(config, apply)
+
+
+def confirm_phase(config, phase, decision, note=None):
+    phase = _phase(phase)
+    if decision not in ("accepted", "changes_requested"):
+        raise ConfigError("INVALID_PHASE_DECISION", str(decision))
+    if not isinstance(note, str) or not note.strip():
+        raise ConfigError("MISSING_FIELD", "confirmation note is required")
+    def apply(state, _root):
+        workflow = _workflow(state)
+        handoff = workflow["phase_handoffs"].get(phase)
+        if not isinstance(handoff, dict) or handoff.get("status") != "awaiting_user_confirmation":
+            raise ConfigError("PHASE_NOT_AWAITING_CONFIRMATION", phase)
+        handoff["status"] = decision
+        handoff["confirmation_note"] = note
+        return {"phase": phase, "status": decision, "advanced": False}
+    return _mutate(config, apply)
+
+
+def register_artifact(config, artifact_id, owner_phase, path, revision, kind, workline, shared_with=None):
+    owner_phase = _phase(owner_phase)
+    if not isinstance(artifact_id, str) or not re.fullmatch(r"A-" + owner_phase + r"-[A-Za-z0-9_.-]+", artifact_id):
+        raise ConfigError("INVALID_ARTIFACT_ID", str(artifact_id))
+    if kind not in ARTIFACT_KINDS:
+        raise ConfigError("INVALID_ARTIFACT_KIND", str(kind))
+    if not all(isinstance(v, str) and v.strip() for v in (path, revision, workline)):
+        raise ConfigError("MISSING_FIELD", "path, revision and workline are required")
+    shared_with = shared_with or []
+    if not isinstance(shared_with, list) or any(not isinstance(v, str) or not v.strip() for v in shared_with):
+        raise ConfigError("INVALID_SHARED_SCOPE", artifact_id)
+    def apply(state, root):
+        target = inside(root, path)
+        if not target.is_file():
+            raise ConfigError("ARTIFACT_FILE_NOT_FOUND", path)
+        artifacts = state.setdefault("artifacts", [])
+        if not isinstance(artifacts, list):
+            raise ConfigError("INVALID_ARTIFACT_REGISTRY", str(artifacts))
+        matches = [item for item in artifacts if item.get("artifact_id") == artifact_id]
+        if len(matches) > 1:
+            raise ConfigError("DUPLICATE_ARTIFACT_ID", artifact_id)
+        entry = {"artifact_id": artifact_id, "owner_phase": owner_phase, "path": path,
+                 "revision": revision, "kind": kind, "workline": workline,
+                 "shared_with": list(shared_with)}
+        if matches:
+            if matches[0].get("owner_phase", owner_phase) != owner_phase:
+                raise ConfigError("ARTIFACT_OWNER_IMMUTABLE", artifact_id)
+            matches[0].clear()
+            matches[0].update(entry)
+            operation = "updated"
+        else:
+            artifacts.append(entry)
+            operation = "registered"
+        return {"operation": operation, **entry}
+    return _mutate(config, apply)
+
+
+def workflow_status(config):
+    _, _, _, state = _state_target(config)
+    workflow = _workflow(state)
+    return {"project_id": state["project_id"], "current_phase": state.get("current_phase"),
+            "tasks": workflow["tasks"], "suspensions": workflow["suspensions"],
+            "phase_handoffs": workflow["phase_handoffs"]}
