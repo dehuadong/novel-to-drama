@@ -84,19 +84,31 @@ class WorkflowStateTests(unittest.TestCase):
 
     def test_task_suspend_and_resume_requires_explicit_condition(self):
         set_task_status(self.config, "N2D-P12-T03", "in_progress")
+        recovery_context = {
+            "issue_phase": "P10", "issue_description": "人物服饰资产需修订",
+            "change_target": "修订人物服饰资产并保持身份母版不变",
+            "scope_limit": "仅影响引用该人物资产的生成段",
+            "source_refs": [{"artifact_id": "A-P10-CHAR-01", "revision": "r1"}],
+            "affected_record_ids": ["SEG-03"], "recheck_scope": "SEG-03",
+            "upstream_review": "P10-T05专业审查完成"
+        }
         suspended = suspend_task(self.config, "N2D-P12-T03", "N2D-P10-T03",
-                                 "人物服饰资产需修订", "P10资产审查完成", "P12生成段03/镜头C03的提示词段落")
+                                 "人物服饰资产需修订", "P10资产审查完成",
+                                 "P12生成段03/镜头C03的提示词段落",
+                                 recovery_context=recovery_context)
         self.assertEqual(suspended["result"]["status"], "suspended")
         with self.assertRaises(Exception):
             resume_task(self.config, "N2D-P12-T03", False)
         resumed = resume_task(self.config, "N2D-P12-T03", True, "P10新版本已审查")
         self.assertEqual(resumed["result"]["status"], "in_progress")
         self.assertEqual(resumed["result"]["resume_locator"], "P12生成段03/镜头C03的提示词段落")
+        self.assertEqual(resumed["result"]["recovery_context"], recovery_context)
         status = workflow_status(self.config)
         self.assertEqual(status["tasks"]["N2D-P12-T03::line-a::range-01"]["status"], "in_progress")
         self.assertEqual(status["tasks"]["N2D-P12-T03::line-a::range-01"]["workline"], "line-a")
         self.assertEqual(status["suspensions"][0]["status"], "resumed")
         self.assertEqual(status["suspensions"][0]["range"], "range-01")
+        self.assertEqual(status["suspensions"][0]["recovery_context"], recovery_context)
         self.assertEqual(status["default_scope"], {"workline": "line-a", "range": "range-01"})
 
     def test_task_state_rejects_non_production_tasks(self):
