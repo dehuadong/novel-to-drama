@@ -606,6 +606,10 @@ def build_graph(rows, project, diagnostics, edge_selectors=None):
                 if target["scope"]["workline"] != row["scope"]["workline"] and not (shared or target.get("access", {}).get("shared") is True):
                     diagnostics.append({"code": "CROSS_WORKLINE_REFERENCE", "id": row["id"], "ref": ref})
                     continue
+                if any(ref[k] != target["version"][k] for k in ("revision", "sha256") if k in ref):
+                    diagnostic = {"code": "STALE_REFERENCE", "id": row["id"], "ref": ref}
+                    if diagnostic not in diagnostics:
+                        diagnostics.append(diagnostic)
                 graph[key(row)].add(key(target))
                 if edge_selectors is not None:
                     edge_selectors.setdefault((key(row), key(target)), []).append(ref.get("selector"))
