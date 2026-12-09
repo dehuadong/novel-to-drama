@@ -118,6 +118,15 @@ def _handoff_key(phase, scope):
     return f"{phase}::{scope['workline']}::{scope['range']}"
 
 
+def _phase_task_ids(phase):
+    from n2d_resources import ROOT, index
+    entries = index(ROOT, "task-definitions.json", "tasks")
+    selected = sorted(task_id for task_id, entry in entries.items() if entry.get("phase") == phase)
+    if not selected:
+        raise ConfigError("PHASE_TASK_REGISTRY_EMPTY", phase)
+    return selected
+
+
 def set_task_status(config, task_id, status, note=None, workline=None, range_id=None):
     task_id = _task_id(task_id)
     if status not in TASK_STATES or status == "suspended":
@@ -222,6 +231,14 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
         scope = _scope(state, workline, range_id)
         handoff_key = _handoff_key(phase, scope)
         existing = workflow["phase_handoffs"].get(handoff_key, {})
+        task_refs = []
+        if phase != "P13":
+            task_refs = _phase_task_ids(phase)
+            unfinished = [task_id for task_id in task_refs
+                          if workflow["tasks"].get(_task_key(task_id, scope), {}).get("status")
+                          not in ("completed", "cancelled")]
+            if unfinished:
+                raise ConfigError("PHASE_TASKS_INCOMPLETE", ", ".join(unfinished))
         registered = {item.get("artifact_id"): item for item in state.get("artifacts", [])
                       if isinstance(item, dict) and item.get("artifact_id")}
         artifact_versions = []
@@ -250,6 +267,7 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
         handoff = {"phase": phase, "status": "awaiting_user_confirmation", **scope,
                    "report_path": report_path, "report_sha256": report_sha256,
                    "artifact_refs": list(artifact_refs), "artifact_versions": artifact_versions,
+                   "task_refs": task_refs,
                    "submitted_at": datetime.now(timezone.utc).isoformat()}
         workflow["phase_handoffs"][handoff_key] = handoff
         return handoff
@@ -271,6 +289,11 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
         if not isinstance(handoff, dict) or handoff.get("status") != "awaiting_user_confirmation":
             raise ConfigError("PHASE_NOT_AWAITING_CONFIRMATION", phase)
         refs = handoff.get("artifact_refs", [])
+        task_refs = handoff.get("task_refs", [])
+        for task_ref in task_refs:
+            task = workflow["tasks"].get(_task_key(task_ref, scope), {})
+            if task.get("status") not in ("completed", "cancelled"):
+                raise ConfigError("PHASE_TASK_STATE_CHANGED_AFTER_SUBMISSION", task_ref)
         if phase == "P13" and decision == "accepted" and not refs:
             raise ConfigError("P13_ACCEPTANCE_REQUIRES_ARTIFACTS", phase)
         if phase == "P13" and decision == "not_applicable" and refs:
