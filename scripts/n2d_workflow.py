@@ -677,6 +677,17 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
                 for downstream in artifacts:
                     if downstream.get("artifact_id") in impacted and downstream.get("status") in ("accepted", "ready_for_review"):
                         downstream["status"] = "needs_revalidation"
+            if not same_content_version:
+                invalidated = {artifact_id}
+                invalidated.update(a["artifact_id"] for a in artifacts
+                                   if a.get("status") == "needs_revalidation")
+                for handoff in _workflow(state)["phase_handoffs"].values():
+                    if (handoff.get("status") in ("accepted", "awaiting_user_confirmation", "ready_for_review")
+                            and invalidated.intersection(handoff.get("artifact_refs", []))):
+                        if handoff["status"] == "accepted":
+                            history = handoff.setdefault("acceptance_history", [])
+                            history.append({k: v for k, v in handoff.items() if k != "acceptance_history"})
+                        handoff["status"] = "needs_revalidation"
             previous.clear()
             previous.update(entry)
             operation = "updated"
