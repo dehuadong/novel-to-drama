@@ -117,6 +117,25 @@ class WorkflowStateTests(unittest.TestCase):
         with self.assertRaises(Exception):
             confirm_phase(self.config, "P10", "accepted", "用户确认")
 
+
+    def test_accepted_phase_can_be_resubmitted_for_new_artifact_revision(self):
+        report = self.root / "reports" / "P10-review.md"
+        artifact = self.root / "custom-assets" / "character.md"
+        report.parent.mkdir()
+        artifact.parent.mkdir()
+        report.write_text("报告v1", encoding="utf-8")
+        artifact.write_text("资产v1", encoding="utf-8")
+        register_artifact(self.config, "A-P10-CHAR-004", "P10", "custom-assets/character.md",
+                          "r1", "asset_supplement", "line-a")
+        submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-004"])
+        confirm_phase(self.config, "P10", "accepted", "用户确认v1")
+        artifact.write_text("资产v2", encoding="utf-8")
+        report.write_text("报告v2", encoding="utf-8")
+        register_artifact(self.config, "A-P10-CHAR-004", "P10", "custom-assets/character.md",
+                          "r2", "asset_supplement", "line-a")
+        submitted = submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-004"])
+        self.assertEqual(submitted["result"]["status"], "awaiting_user_confirmation")
+
     def test_phase_requires_report_and_explicit_decision(self):
         with self.assertRaises(Exception):
             submit_phase(self.config, "P10", "reports/not-created.md")
