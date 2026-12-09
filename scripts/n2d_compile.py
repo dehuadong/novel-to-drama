@@ -4,6 +4,12 @@ from n2d_video import compile_video
 
 
 def compile_prompt(kind, payload, *, resolved_records=None):
+    if isinstance(payload, dict) and "style_translation" in payload:
+        if kind not in ("image", "preview", "video") or "style_ref" not in payload:
+            raise ConfigError("INVALID_STYLE_TRANSLATION", "visual compilation and selected style_ref required")
+    if isinstance(payload, dict) and payload.get("asset_type") == "static_vfx" and kind == "image":
+        if "template_id" in payload or payload.get("creation_mode", "base") != "base":
+            raise ConfigError("INVALID_STATIC_VFX_PROMPT", "independent static VFX cannot use fixed template or derivative mode")
     result = _compile_prompt(kind, payload, resolved_records=resolved_records)
     if kind == "image" and "template_id" in result:
         result["resource_versions"] = [{"kind": "template", "id": result["template_id"], "sha256": result["sha256"]}]
