@@ -113,6 +113,16 @@ class ArtifactAuditTests(unittest.TestCase):
         self.assertIn("ARTIFACT_DIGEST_MISMATCH", codes)
         self.assertIn("ARTIFACT_SOURCE_MISSING", codes)
 
+    def test_scoped_audit_reports_missing_workline_and_range_instead_of_hiding_entry(self):
+        self.artifacts[0].pop("workline")
+        self.artifacts[0].pop("range")
+        self.save_state()
+        result = audit_artifacts(self.config, "line-a", "range-01")
+        missing = {(item.get("artifact_id"), item.get("field"))
+                   for item in result["diagnostics"] if item["code"] == "ARTIFACT_METADATA_MISSING"}
+        self.assertIn(("A-P10-ASSETS", "workline"), missing)
+        self.assertIn(("A-P10-ASSETS", "range"), missing)
+
     def test_audit_detects_duplicate_ids_and_phase_kind_mismatch(self):
         self.artifacts[1]["artifact_id"] = self.artifacts[0]["artifact_id"]
         self.artifacts[2]["owner_phase"] = "P13"
