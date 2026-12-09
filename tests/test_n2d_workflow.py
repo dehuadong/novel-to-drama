@@ -1,0 +1,117 @@
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from n2d_core import initialize, load_config
+from n2d_project import query
+from n2d_workflow import (
+    confirm_phase, register_artifact, resume_task, set_task_status,
+    submit_phase, suspend_task, workflow_status,
+)
+
+
+class WorkflowStateTests(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.config = self.root / "任意配置名.json"
+        self.script = self.root / "script.md"
+        self.script.write_text("剧本输入", encoding="utf-8")
+        self.data = {
+            "schema_version": 1, "project_id": "workflow-test", "title": "Workflow test",
+            "root": ".", "parts": {"production": {
+                "state_path": "control/production-state.json",
+                "output_paths": {"assets": "../must-not-be-used"}
+            }},
+            "inputs": {"script_ref": {"path": "script.md", "revision": "r1"}}
+        }
+        initialize(self.config, self.data, apply=True)
+
+    def state(self):
+        data, root = load_config(self.config)
+        return json.loads((root / data["parts"]["production"]["state_path"]).read_text(encoding="utf-8"))
+
+    def test_p0_drops_phase_output_paths_and_creates_workflow_state(self):
+        stored = json.loads(self.config.read_text(encoding="utf-8"))
+        self.assertNotIn("output_paths", stored["parts"]["production"])
+        state = self.state()
+        self.assertEqual(state["workflow"], {"tasks": {}, "suspensions": [], "phase_handoffs": {}})
+        self.assertFalse((self.root / "must-not-be-used").exists())
+
+    def test_task_suspend_and_resume_requires_explicit_condition(self):
+        set_task_status(self.config, "N2D-P12-T03", "in_progress")
+        suspended = suspend_task(self.config, "N2D-P12-T03", "N2D-P10-T03",
+                                 "人物服饰资产需修订", "P10资产审查完成")
+        self.assertEqual(suspended["result"]["status"], "suspended")
+        with self.assertRaises(Exception):
+            resume_task(self.config, "N2D-P12-T03", False)
+        resumed = resume_task(self.config, "N2D-P12-T03", True, "P10新版本已审查")
+        self.assertEqual(resumed["result"]["status"], "in_progress")
+        status = workflow_status(self.config)
+        self.assertEqual(status["tasks"]["N2D-P12-T03"]["status"], "in_progress")
+        self.assertEqual(status["suspensions"][0]["status"], "resumed")
+
+    def test_task_state_rejects_non_production_tasks(self):
+        with self.assertRaises(Exception):
+            set_task_status(self.config, "N2D-P09-T03", "in_progress")
+
+    def test_phase_confirmation_does_not_advance_phase(self):
+        report = self.root / "reports" / "P10-review.md"
+        report.parent.mkdir()
+        report.write_text("阶段报告", encoding="utf-8")
+        submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-001"])
+        with self.assertRaises(Exception):
+            confirm_phase(self.config, "P11", "accepted", "错误阶段")
+        confirmed = confirm_phase(self.config, "P10", "accepted", "用户确认P10阶段验收")
+        self.assertEqual(confirmed["result"]["advanced"], False)
+        state = self.state()
+        self.assertEqual(state["current_phase"], "P10")
+        self.assertEqual(state["workflow"]["phase_handoffs"]["P10"]["status"], "accepted")
+
+    def test_phase_requires_report_and_explicit_decision(self):
+        with self.assertRaises(Exception):
+            submit_phase(self.config, "P10", "reports/not-created.md")
+        with self.assertRaises(Exception):
+            confirm_phase(self.config, "P10", "accepted", "没有提交阶段报告")
+
+    def test_artifact_registration_uses_actual_stage_owned_path(self):
+        artifact = self.root / "custom-assets" / "人物" / "角色母版.md"
+        artifact.parent.mkdir(parents=True)
+        artifact.write_text(
+            "<!-- N2D-RECORD: CHAR-001 -->\n\n"
+            "```json\n"
+            "{\"id\":\"CHAR-001\",\"kind\":\"asset\",\"aliases\":[\"主角\" ]}\n"
+            "```\n", encoding="utf-8")
+        result = register_artifact(self.config, "A-P10-CHAR-001", "P10",
+                                   "custom-assets/人物/角色母版.md", "r1",
+                                   "asset_supplement", "line-a")
+        self.assertEqual(result["result"]["operation"], "registered")
+        found = query(self.config, "line-a", "asset", "CHAR-001")
+        self.assertEqual(len(found["records"]), 1)
+        self.assertEqual(found["records"][0]["source_locator"]["path"],
+                         "custom-assets/人物/角色母版.md")
+        self.assertEqual(found["records"][0]["source_locator"]["owner_phase"], "P10")
+
+    def test_missing_registered_source_is_not_reported_as_no_match(self):
+        state_path = self.root / "control" / "production-state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["artifacts"].append({
+            "artifact_id": "A-P11-MISSING-001", "owner_phase": "P11",
+            "path": "custom-storyboards/missing.md", "revision": "r1",
+            "kind": "storyboard", "workline": "line-a"
+        })
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        result = query(self.config, "line-a", "storyboard")
+        codes = {item["code"] for item in result["diagnostics"]}
+        self.assertIn("ARTIFACT_SOURCE_MISSING", codes)
+        self.assertNotIn("NO_REGISTERED_ARTIFACTS", codes)
+
+
+if __name__ == "__main__":
+    unittest.main()
