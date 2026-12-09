@@ -238,7 +238,7 @@ class AudioProjectIntegrationTests(unittest.TestCase):
             (root / "audio.md").write_text("\n".join(audio_lines), encoding="utf-8")
             segment = {"id": "SEG-1", "kind": "generation_segment",
                        "segment": {"sound_refs": [{"scope": {"project": "demo", "workline": "line-a"},
-                                       "artifact_id": "p13-audio", "revision": "r3"}]}}
+                                       "artifact_id": "A-P13-AUDIO", "revision": "r3"}]}}
             (root / "segments.md").write_text(
                 "<!-- N2D-RECORD: SEG-1 -->\n\n```json\n"
                 + json.dumps(segment, ensure_ascii=False) + "\n```\n",
@@ -247,8 +247,8 @@ class AudioProjectIntegrationTests(unittest.TestCase):
                 "schema_version": 1, "project_id": "demo", "part": "production",
                 "current_phase": "P13", "status": "pending", "open_questions": [],
                 "artifacts": [
-                    {"artifact_id": "p13-audio", "kind": "audio_editing_plan", "path": "audio.md",
-                     "revision": "r3", "workline": "line-a"},
+                    {"artifact_id": "A-P13-AUDIO", "kind": "audio_editing_plan", "path": "audio.md",
+                     "revision": "r3", "owner_phase": "P13", "owner_task": "N2D-P13-T03", "workline": "line-a", "range": "range-01"},
                     {"artifact_id": "A-P12-SEGMENTS", "owner_phase": "P12", "owner_task": "N2D-P12-T03",
                      "kind": "generation_segments", "path": "segments.md",
                      "revision": "r2", "workline": "line-a"}
@@ -266,7 +266,7 @@ class AudioProjectIntegrationTests(unittest.TestCase):
             source.write_text(json.dumps(request, ensure_ascii=False), encoding="utf-8")
             result = subprocess.run(
                 [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "audio",
-                 "--input", str(source), "--config", str(config), "--workline", "line-a"],
+                 "--input", str(source), "--config", str(config), "--workline", "line-a", "--range", "range-01"],
                 capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             envelope = json.loads(result.stdout)
@@ -275,7 +275,7 @@ class AudioProjectIntegrationTests(unittest.TestCase):
             self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["p12_segments"], 1)
             self.assertEqual(len(envelope["input_versions"]["resolved"]), 5)
             self.assertEqual({row["artifact_id"] for row in envelope["input_versions"]["resolved"]},
-                             {"A-P12-SEGMENTS", "p13-audio"})
+                             {"A-P12-SEGMENTS", "A-P13-AUDIO"})
             self.assertIn("室内底噪", envelope["result"]["prompt"])
             self.assertIn("环境声延续", envelope["result"]["prompt"])
 
