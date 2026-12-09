@@ -18,7 +18,7 @@ def write_record(root, relative, rows):
     for row in rows:
         blocks.extend([f"<!-- N2D-RECORD: {row['id']} -->", "", "```json",
                        json.dumps(row, ensure_ascii=False), "```", ""])
-    path.write_text("\\n".join(blocks), encoding="utf-8")
+    path.write_text("\n".join(blocks), encoding="utf-8")
     return path
 
 
@@ -69,7 +69,7 @@ class ArtifactAuditTests(unittest.TestCase):
                           "sound/post/voice.md", [{"id": "VOICE-01", "kind": "voice_profile",
                                                    "character_ref": "CHAR-01"}])
         self.add_artifact("A-P14-PACKAGE", "P14", "N2D-P14-T05", "production_prompt_package",
-                          "delivery/final/execution.md", "# Final execution package\\n")
+                          "delivery/final/execution.md", "# Final execution package\n")
         state = self.root / "runtime/workflow-state.json"
         state.parent.mkdir(parents=True)
         state.write_text(json.dumps({"schema_version": 1, "project_id": "audit-demo",
