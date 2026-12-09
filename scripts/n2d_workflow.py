@@ -215,6 +215,46 @@ def resume_task(config, task_id, condition_met=False, note=None, workline=None, 
     return _mutate(config, apply)
 
 
+def _validate_p12_handoff(config, scope, artifact_refs, registered):
+    """Require indexed P12 generation segments to resolve their exact P10/P11/P12 inputs."""
+    required_kinds = {"generation_segments", "reference_plan"}
+    selected = []
+    for artifact_ref in artifact_refs:
+        item = registered.get(artifact_ref)
+        if item is None or item.get("owner_phase") != "P12":
+            raise ConfigError("P12_HANDOFF_ARTIFACT_OWNER_MISMATCH", artifact_ref)
+        expected_task = {"generation_segments": "N2D-P12-T03",
+                         "reference_plan": "N2D-P12-T02"}.get(item.get("kind"))
+        if expected_task is None or item.get("owner_task") != expected_task:
+            raise ConfigError("P12_HANDOFF_ARTIFACT_KIND_OR_TASK_INVALID", artifact_ref)
+        selected.append(item)
+    kinds = {item.get("kind") for item in selected}
+    if not required_kinds.issubset(kinds):
+        raise ConfigError("P12_HANDOFF_ARTIFACT_KINDS_REQUIRED",
+                          ", ".join(sorted(required_kinds - kinds)))
+    from n2d_project import records
+    from n2d_video import validate_segment_sources
+    _, _, indexed, index_diagnostics = records(config, scope["workline"], scope["range"])
+    selected_ids = {item["artifact_id"] for item in selected}
+    segments = [row for row in indexed
+                if row.get("kind") == "generation_segment"
+                and row.get("source_locator", {}).get("artifact_id") in selected_ids]
+    if not segments:
+        raise ConfigError("P12_HANDOFF_GENERATION_SEGMENTS_EMPTY",
+                          "No indexed generation_segment records found in the submitted P12 artifacts")
+    results = []
+    for row in segments:
+        result = validate_segment_sources(row.get("payload"), indexed, index_diagnostics)
+        results.append({"segment_id": row.get("id"), "status": result["status"],
+                        "diagnostics": result["diagnostics"], "coverage": result["coverage"]})
+        if result["status"] != "OK":
+            codes = sorted({item.get("code", "UNKNOWN") for item in result["diagnostics"]})
+            raise ConfigError("P12_HANDOFF_SOURCE_VALIDATION_FAILED",
+                              row.get("id") + ": " + ", ".join(codes))
+    return {"segments": results, "segment_count": len(segments),
+            "artifact_kinds": sorted(kinds)}
+
+
 def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, range_id=None):
     phase = _phase(phase)
     if not isinstance(report_path, str) or not report_path.strip():
@@ -272,6 +312,7 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
             artifact_versions.append({"artifact_id": artifact_ref, "revision": item["revision"],
                                       "sha256": hashlib.sha256(artifact_path.read_bytes()).hexdigest()})
             item["status"] = "ready_for_review"
+        p12_validation = _validate_p12_handoff(config, scope, artifact_refs, registered) if phase == "P12" else None
         if (existing.get("status") == "accepted"
                 and existing.get("report_sha256") == report_sha256
                 and existing.get("artifact_refs") == list(artifact_refs)
@@ -280,6 +321,7 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
         handoff = {"phase": phase, "status": "awaiting_user_confirmation", **scope,
                    "report_path": report_path, "report_sha256": report_sha256,
                    "artifact_refs": list(artifact_refs), "artifact_versions": artifact_versions,
+                   **({"p12_source_validation": p12_validation} if p12_validation is not None else {}),
                    "task_refs": task_refs,
                    "submitted_at": datetime.now(timezone.utc).isoformat()}
         workflow["phase_handoffs"][handoff_key] = handoff
@@ -309,6 +351,10 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
                 raise ConfigError("PHASE_TASK_STATE_CHANGED_AFTER_SUBMISSION", task_ref)
         if phase == "P13" and decision == "accepted" and not refs:
             raise ConfigError("P13_ACCEPTANCE_REQUIRES_ARTIFACTS", phase)
+        if phase == "P12":
+            _validate_p12_handoff(config, scope, refs,
+                                  {item.get("artifact_id"): item for item in state.get("artifacts", [])
+                                   if isinstance(item, dict) and item.get("artifact_id")})
         if phase == "P13" and decision == "not_applicable" and refs:
             raise ConfigError("P13_NOT_APPLICABLE_HAS_ARTIFACTS", phase)
         report = inside(root, handoff.get("report_path"))
@@ -360,6 +406,10 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
     if owner_phase == "P11" and kind == "storyboard":
         if owner_task != "N2D-P11-T04" or range_id is None or not isinstance(range_id, str) or not range_id.strip():
             raise ConfigError("P11_STORYBOARD_OWNER_AND_RANGE_REQUIRED", artifact_id)
+    p12_owner_tasks = {"generation_segments": "N2D-P12-T03", "reference_plan": "N2D-P12-T02"}
+    if owner_phase == "P12" and kind in p12_owner_tasks:
+        if owner_task != p12_owner_tasks[kind] or range_id is None or not isinstance(range_id, str) or not range_id.strip():
+            raise ConfigError("P12_ARTIFACT_OWNER_AND_RANGE_REQUIRED", artifact_id)
     def apply(state, root):
         target = inside(root, path)
         if not target.is_file():
