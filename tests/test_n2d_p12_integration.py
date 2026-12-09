@@ -195,6 +195,19 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             batch = data["ordered_batches"].pop(i)
             self.assertNotEqual(invoke().returncode, 0)
             data["ordered_batches"].insert(i, batch)
+        prompt = result["result"]["prompt"]
+        self.assertEqual([prompt.index(f"## B{i}") for i in range(6)],
+                         sorted(prompt.index(f"## B{i}") for i in range(6)))
+        item = data["ordered_batches"][4]["artifact_refs"][0]
+        old_hash = item["ref"]["sha256"]
+        item["ref"]["sha256"] = "0" * 64
+        self.assertNotEqual(invoke().returncode, 0)
+        item["ref"]["sha256"] = old_hash
+        body = item.pop("execution_text")
+        partial = json.loads(invoke().stdout)
+        self.assertEqual(partial["status"], "PARTIAL")
+        self.assertEqual(partial["result"]["acceptance_status"], "NOT_ACCEPTED")
+        item["execution_text"] = body
         sound_ref["revision"] = "stale"
         write_record(self.root / "segments.md", self.segment)
         refs[4][0]["sha256"] = hashlib.sha256((self.root / "segments.md").read_bytes()).hexdigest()
