@@ -675,6 +675,30 @@ def affected_worklines(config, artifact_id, revision, sha256, record_id=None, se
                               record_id=record_id, source_workline=source["workline"],
                               selector=selector, range_id=scope_range, state_override=state)
             results.append(result)
+    # Traverse consumers shared into further worklines using their actual
+    # registered identity and version. Never infer an edge from sharing alone.
+    visited = set()
+    pending = [r for result in results for r in result["review_candidates"]]
+    while pending:
+        candidate = pending.pop()
+        aid = candidate["artifact_id"]
+        identity = (aid, candidate["record_id"])
+        if aid == artifact_id or identity in visited:
+            continue
+        visited.add(identity)
+        entry = next((a for a in state["artifacts"] if a.get("artifact_id") == aid), None)
+        if not entry:
+            continue
+        for line in entry.get("shared_with", []):
+            ranges = {"all", entry.get("range") or "all", *entry.get("shared_with_ranges", [])}
+            ranges.update(a["range"] for a in state["artifacts"]
+                          if a.get("workline") == line and a.get("range"))
+            for scope_range in sorted(ranges):
+                result = affected(config, line, aid, "", "", record_id=candidate["record_id"],
+                                  source_workline=entry["workline"], range_id=scope_range,
+                                  state_override=state)
+                results.append(result)
+                pending.extend(result["review_candidates"])
     return {"artifact_id": artifact_id, "scopes": results,
             "scope": {"project": data["project_id"]},
             "coverage": {"queried_scopes": len(results)},
