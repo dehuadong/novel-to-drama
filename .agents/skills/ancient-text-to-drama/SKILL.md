@@ -186,7 +186,7 @@ P9上述任务均通过 ai-screenplay-development 定位 references/p9-editorial
 
 ### 跨阶段回退与恢复
 
-产物修订型回退使用 `workflow suspend --recovery-ref <目标artifact_id>`（可重复），新增资产也预先指定目标ID；完成实际专业任务、落盘登记和必要专业复核后，若需要用户局部确认，取得明确同意再使用 `workflow recovery-confirm --config <项目配置> --task <原任务完整ID> --workline <工作线> --range <范围> --note <实际确认记录>`。局部确认绑定当前版本及摘要，不代替专业审查，不代表阶段整体验收；版本变化须重新确认。未获必要确认不得恢复原任务。 对必须取得用户确认的变更（包括作为视频生成参考的故事板更新或替换），挂起时同时设置 `--require-local-confirmation`；不得以历史验收替代本次明确确认。
+产物修订型回退使用 `workflow suspend --recovery-ref <目标artifact_id>`（可重复），新增资产也预先指定目标ID；完成实际专业任务、落盘登记和必要专业复核后，若需要用户局部确认，取得明确同意再使用 `workflow recovery-confirm --config <项目配置> --task <原任务完整ID> --workline <工作线> --range <范围> --note <实际确认记录>`。局部确认绑定当前版本及摘要，不代替专业审查，不代表阶段整体验收；版本变化须重新确认。未获必要确认不得恢复原任务。 对必须取得用户确认的变更（包括作为视频生成参考的故事板更新或替换），挂起时同时设置 `--require-local-confirmation`；不得以历史验收替代本次明确确认。 共享产物回退须依据登记的实际所有者范围，挂起时以 `--recovery-workline`、`--recovery-range` 指定上游范围，原 `--workline`、`--range` 保持下游范围；在所有者范围执行专业任务和登记，在原范围确认及恢复。共享权限撤销时保持挂起，不复制资产规避权限。
 
 发现问题时先定位专业事实源，再调用完整任务及对应模块：
 - P11发现人物/场景/道具/静态特效资产缺失或错误：挂起受影响的P11任务，回P10相应资产任务；完成归档及审查后，按真实引用复核并恢复原P11任务。
