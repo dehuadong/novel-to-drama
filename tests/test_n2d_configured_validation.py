@@ -45,12 +45,21 @@ class ConfiguredValidationTests(unittest.TestCase):
             "revision": "1", "kind": "phase_output", "workline": "one",
             "shared_with": [], "status": "accepted"
         })
+        task_refs = []
+        task_count = 4 if phase == "P13" else 5
+        for number in range(1, task_count + 1):
+            task_id = f"N2D-{phase}-T{number:02d}"
+            task_refs.append(task_id)
+            state["workflow"]["tasks"][f"{task_id}::one::all"] = {
+                "task_id": task_id, "workline": "one", "range": "all", "status": "completed"
+            }
         state["workflow"]["phase_handoffs"][f"{phase}::one::all"] = {
             "phase": phase, "status": "accepted", "workline": "one", "range": "all",
             "report_path": report_path, "report_sha256": hashlib.sha256(report_file.read_bytes()).hexdigest(),
             "artifact_refs": [artifact_id],
             "artifact_versions": [{"artifact_id": artifact_id, "revision": "1",
-                                   "sha256": hashlib.sha256(artifact_file.read_bytes()).hexdigest()}]
+                                   "sha256": hashlib.sha256(artifact_file.read_bytes()).hexdigest()}],
+            "task_refs": task_refs
         }
 
     def test_production_without_frontend_and_requires_user_handoff(self):
@@ -80,7 +89,7 @@ class ConfiguredValidationTests(unittest.TestCase):
             "phase": "P13", "status": "not_applicable", "workline": "one", "range": "all",
             "report_path": "P13-not-applicable.md",
             "report_sha256": hashlib.sha256(report.read_bytes()).hexdigest(),
-            "artifact_refs": [], "artifact_versions": []
+            "artifact_refs": [], "artifact_versions": [], "task_refs": []
         }
         self.write_state(state)
         result = validate_configured(self.config, "production", "P14", "one")
