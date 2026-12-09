@@ -48,6 +48,7 @@ def main(argv=None):
     project.add_argument("action", choices=["query", "context", "affected"])
     project.add_argument("--config", required=True)
     project.add_argument("--workline", required=True)
+    project.add_argument("--range")
     project.add_argument("--kind")
     project.add_argument("--id")
     project.add_argument("--at")
@@ -76,6 +77,8 @@ def main(argv=None):
     workflow.add_argument("--revision")
     workflow.add_argument("--kind")
     workflow.add_argument("--shared-with", action="append", default=[])
+    workflow.add_argument("--owner-task")
+    workflow.add_argument("--shared-with-range", action="append", default=[])
     compile_command = sub.add_parser("compile")
     compile_sub = compile_command.add_subparsers(dest="compile_kind", required=True)
     for compile_kind in ("image", "preview", "video", "audio", "package"):
@@ -522,9 +525,9 @@ def main(argv=None):
             if args.action == "query":
                 if not args.kind:
                     raise ConfigError("MISSING_FIELD", "kind")
-                result = query(args.config, args.workline, args.kind, args.id, args.at)
+                result = query(args.config, args.workline, args.kind, args.id, args.at, args.range)
             elif args.action == "context":
-                result = context(args.config, args.workline)
+                result = context(args.config, args.workline, args.range)
             else:
                 if not args.input:
                     raise ConfigError("MISSING_FIELD", "input")
@@ -536,7 +539,8 @@ def main(argv=None):
                         raise ConfigError("REFERENCE_SCOPE_MISMATCH", str(scope))
                 result = affected(args.config, args.workline, change["artifact_id"],
                                   change["revision"], change["sha256"], change.get("record_id"),
-                                  change.get("scope", {}).get("workline"), change.get("package"), change.get("selector"))
+                                  change.get("scope", {}).get("workline"), change.get("package"), change.get("selector"),
+                                  args.range)
             envelope["result"] = result
             envelope["scope"] = result["scope"]
             envelope["coverage"] = result["coverage"]
@@ -570,7 +574,8 @@ def main(argv=None):
             else:
                 result = register_artifact(args.config, args.artifact_id, args.owner_phase,
                                            args.path, args.revision, args.kind, args.workline,
-                                           args.shared_with)
+                                           args.shared_with, args.owner_task, args.range,
+                                           args.shared_with_range)
             envelope["result"] = result
             envelope["scope"] = {"config": str(Path(args.config).resolve()), "action": args.action}
             envelope["coverage"] = {"workflow_state": 1}
