@@ -357,6 +357,9 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
     if owner_phase == "P10" and kind in ("asset_inventory", "asset_supplement"):
         if owner_task is None or range_id is None or not isinstance(range_id, str) or not range_id.strip():
             raise ConfigError("P10_ASSET_OWNER_AND_RANGE_REQUIRED", artifact_id)
+    if owner_phase == "P11" and kind == "storyboard":
+        if owner_task != "N2D-P11-T04" or range_id is None or not isinstance(range_id, str) or not range_id.strip():
+            raise ConfigError("P11_STORYBOARD_OWNER_AND_RANGE_REQUIRED", artifact_id)
     def apply(state, root):
         target = inside(root, path)
         if not target.is_file():
@@ -365,6 +368,11 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
         if owner_phase == "P10" and kind in ("asset_inventory", "asset_supplement"):
             from n2d_project import validate_p10_asset_source
             asset_source = validate_p10_asset_source(target)
+        storyboard_source = None
+        if owner_phase == "P11" and kind == "storyboard":
+            from n2d_project import validate_p11_storyboard_source
+            data, _ = load_config(config)
+            storyboard_source = validate_p11_storyboard_source(target, data["project_id"], workline)
         artifacts = state.setdefault("artifacts", [])
         if not isinstance(artifacts, list):
             raise ConfigError("INVALID_ARTIFACT_REGISTRY", str(artifacts))
@@ -405,6 +413,8 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
         result = {"operation": operation, **entry}
         if asset_source is not None:
             result["index_validation"] = asset_source
+        if storyboard_source is not None:
+            result["storyboard_validation"] = storyboard_source
         return result
     return _mutate(config, apply)
 

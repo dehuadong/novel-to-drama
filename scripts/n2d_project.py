@@ -95,6 +95,51 @@ def validate_p10_asset_source(path):
     return {"record_ids": sorted(seen), "record_count": len(seen), "record_kinds": sorted(kinds)}
 
 
+def validate_p11_storyboard_source(path, project_id, workline):
+    """Validate a P11 storyboard source without conflating shots and visual panels."""
+    try:
+        source = Path(path).read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise ConfigError("P11_STORYBOARD_SOURCE_UNREADABLE", str(exc)) from exc
+    anchors, matches = visible_record_matches(source)
+    if not matches or len(anchors) != len(matches):
+        raise ConfigError("P11_STORYBOARD_SOURCE_UNINDEXED", str(path))
+    seen = set()
+    coverage = []
+    from n2d_storyboard import validate as validate_storyboard
+    for match in matches:
+        try:
+            payload = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
+        except (ValueError, ConfigError) as exc:
+            raise ConfigError("P11_STORYBOARD_RECORD_INVALID", f"{match[1]}: {exc}") from exc
+        if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") != "storyboard":
+            raise ConfigError("P11_STORYBOARD_RECORD_INVALID", match[1])
+        if match[1] in seen:
+            raise ConfigError("P11_STORYBOARD_RECORD_DUPLICATE", match[1])
+        seen.add(match[1])
+        scope = payload.get("scope")
+        if not isinstance(scope, dict) or scope.get("project") != project_id or scope.get("workline") != workline:
+            raise ConfigError("P11_STORYBOARD_SCOPE_MISMATCH", match[1])
+        refs = payload.get("uses")
+        if not isinstance(refs, list):
+            raise ConfigError("P11_ASSET_REFERENCE_LIST_REQUIRED", match[1])
+        for ref in refs:
+            if (not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict)
+                    or ref["scope"].get("project") != project_id
+                    or not isinstance(ref["scope"].get("workline"), str)
+                    or not isinstance(ref["scope"].get("range"), str)
+                    or not isinstance(ref.get("artifact_id"), str)
+                    or not isinstance(ref.get("revision"), str)
+                    or not isinstance(ref["scope"].get("range"), str)
+                    or not isinstance(ref.get("record_id"), str)):
+                raise ConfigError("P11_ASSET_REFERENCE_INVALID", match[1])
+        checked = validate_storyboard(payload)
+        if checked["status"] != "OK":
+            raise ConfigError("P11_STORYBOARD_STRUCTURE_INVALID", f"{match[1]}: {checked['diagnostics']}")
+        coverage.append({"id": match[1], **checked["coverage"]})
+    return {"record_ids": sorted(seen), "record_count": len(seen), "coverage": coverage}
+
+
 def records(config, workline, range_id=None):
     data, root = load_config(config)
     part = select_part(data, "production")
@@ -105,7 +150,7 @@ def records(config, workline, range_id=None):
     if not workline.strip():
         raise ConfigError("MISSING_FIELD", "workline")
     range_scoped_artifacts = [a for a in state.get("artifacts", [])
-                              if a.get("kind") in ("asset_inventory", "asset_supplement")
+                              if a.get("kind") in ("asset_inventory", "asset_supplement", "storyboard")
                               and (a.get("workline") == workline or workline in a.get("shared_with", []))
                               and a.get("range") not in (None, "all")]
     if range_scoped_artifacts and range_id is None:
@@ -121,7 +166,7 @@ def records(config, workline, range_id=None):
         if not isinstance(shared_ranges, list) or any(not isinstance(v, str) for v in shared_ranges):
             raise ConfigError("INVALID_SHARED_RANGE_SCOPE", str(artifact.get("artifact_id")))
         artifact_range = artifact.get("range")
-        if range_id is not None and range_id != "*":
+        if artifact.get("kind") in ("asset_inventory", "asset_supplement", "storyboard") and range_id is not None and range_id != "*":
             if artifact_range is None:
                 diagnostics.append({"code": "ARTIFACT_RANGE_UNVERIFIED",
                                     "artifact_id": artifact.get("artifact_id")})
@@ -170,6 +215,16 @@ def records(config, workline, range_id=None):
             diagnostics.append({"code": "P10_ASSET_OWNER_MISMATCH", "artifact_id": artifact.get("artifact_id"),
                                 "owner_phase": owner_phase})
             continue
+        if artifact.get("kind") == "storyboard" and owner_phase is None:
+            diagnostics.append({"code": "P11_STORYBOARD_OWNER_UNVERIFIED",
+                                "artifact_id": artifact.get("artifact_id")})
+        if artifact.get("kind") == "storyboard" and owner_phase not in (None, "P11"):
+            diagnostics.append({"code": "P11_STORYBOARD_OWNER_MISMATCH", "artifact_id": artifact.get("artifact_id"),
+                                "owner_phase": owner_phase})
+            continue
+        if artifact.get("kind") == "storyboard" and owner_phase == "P11" and artifact.get("owner_task") != "N2D-P11-T04":
+            diagnostics.append({"code": "P11_STORYBOARD_OWNER_TASK_UNVERIFIED",
+                                "artifact_id": artifact.get("artifact_id")})
         if artifact.get("kind") in ("asset_inventory", "asset_supplement") and owner_phase == "P10" and not artifact.get("owner_task"):
             diagnostics.append({"code": "P10_ASSET_OWNER_TASK_UNVERIFIED",
                                 "artifact_id": artifact.get("artifact_id")})
@@ -177,6 +232,10 @@ def records(config, workline, range_id=None):
             payload = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
             if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in ("asset", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"):
                 raise ConfigError("INVALID_RECORD", match[1])
+            if artifact.get("kind") == "storyboard" and payload.get("kind") != "storyboard":
+                diagnostics.append({"code": "P11_STORYBOARD_RECORD_KIND_MISMATCH",
+                                    "artifact_id": artifact.get("artifact_id"), "record_id": match[1]})
+                continue
             if artifact.get("kind") in ("asset_inventory", "asset_supplement") and payload.get("kind") not in ("asset", "variant", "image_target"):
                 diagnostics.append({"code": "P10_ASSET_RECORD_KIND_MISMATCH",
                                     "artifact_id": artifact.get("artifact_id"), "record_id": match[1]})
@@ -219,8 +278,13 @@ def records(config, workline, range_id=None):
         for ref in row["payload"].get("uses", []):
             targets, error = reference_targets(ref, data["project_id"], result)
             if error:
-                diagnostics.append({"code": error, "id": row["id"], "ref": ref})
+                diagnostics.append({"code": "P11_ASSET_REFERENCE_UNRESOLVED" if row["kind"] == "storyboard" else error,
+                                    "id": row["id"], "ref": ref})
                 continue
+            if row["kind"] == "storyboard" and any(
+                    target["source_locator"]["owner_phase"] != "P10"
+                    or target["kind"] not in ("asset", "variant", "image_target") for target in targets):
+                diagnostics.append({"code": "P11_ASSET_REFERENCE_NOT_P10", "id": row["id"], "ref": ref})
             if any(any(ref[k] != target["version"][k] for k in ("revision", "sha256") if k in ref)
                    for target in targets):
                 diagnostics.append({"code": "STALE_REFERENCE", "id": row["id"], "ref": ref})
@@ -257,7 +321,11 @@ def query(config, workline, kind, key=None, at=None, range_id=None):
             "ARTIFACT_SOURCE_UNREADABLE", "INVALID_ARTIFACT_LOCATION", "UNINDEXED_SOURCE",
             "MALFORMED_RECORD", "INVALID_ARTIFACT_OWNER", "ARTIFACT_OWNER_MISMATCH",
             "P10_ASSET_OWNER_MISMATCH", "P10_ASSET_OWNER_TASK_UNVERIFIED",
-            "P10_ASSET_RECORD_KIND_MISMATCH", "ARTIFACT_RANGE_UNVERIFIED", "RANGE_SCOPE_REQUIRED",
+            "P10_ASSET_RECORD_KIND_MISMATCH", "P11_STORYBOARD_OWNER_MISMATCH",
+            "P11_STORYBOARD_OWNER_UNVERIFIED", "P11_STORYBOARD_OWNER_TASK_UNVERIFIED",
+            "P11_STORYBOARD_RECORD_KIND_MISMATCH",
+            "P11_ASSET_REFERENCE_UNRESOLVED", "P11_ASSET_REFERENCE_NOT_P10",
+            "ARTIFACT_RANGE_UNVERIFIED", "RANGE_SCOPE_REQUIRED",
         }
         if any(item.get("code") in incomplete_codes for item in diagnostics):
             diagnostics.append({"code": "MATCH_COVERAGE_UNVERIFIED",

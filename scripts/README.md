@@ -75,6 +75,22 @@ python scripts/n2d.py workflow phase-confirm --config path/to/production-config.
 
 Add `--workline` and `--range` when operating on a non-default scope. Before a phase handoff, all registered tasks for that phase and scope must be completed or explicitly cancelled. Handoff records bind the submitted report and artifact versions by SHA-256. Before `phase-submit`, mark every task registered for that phase and workline/range as `completed` or explicitly `cancelled` with a reason. The submit operation records the exact task list, report digest and artifact digests; confirmation rechecks them. P13 may be submitted without artifacts only when the user will explicitly confirm `not_applicable`.
 
+### P11 storyboard archive registration
+
+P11 owns the actual storyboard source path and organization. The complete text storyboard remains the professional source of truth; its machine-readable `storyboard` record is embedded in the same Markdown source, preserving scene/beat/shot/phase/instance/state-event/panel relationships. Shot IDs, phase IDs, panel IDs and storyboard IDs are distinct. The shared artifact registry stores only the actual locator and P11 task/range ownership.
+
+Register a storyboard source only after it contains a valid top-level `N2D-RECORD` with `kind=storyboard`, a project/workline scope, a `uses` list of canonical P10 asset refs (empty only when the storyboard uses no P10 assets), and a payload accepted by `n2d_storyboard.validate`:
+
+```bash
+python scripts/n2d.py workflow artifact-register --config path/to/production-config.json --artifact-id A-P11-STORY-001 --owner-phase P11 --owner-task N2D-P11-T04 --path "P11-分镜故事板/第01集/文字分镜.md" --revision r1 --kind storyboard --workline line-a --range episode-01
+python scripts/n2d.py project query --config path/to/production-config.json --workline line-a --range episode-01 --kind storyboard
+python scripts/n2d.py compile preview --config path/to/production-config.json --workline line-a --range episode-01 --input preview-request.json
+```
+
+The preview request's `scope` must include the same project, workline and range; `storyboard_ref` must identify the registered P11 storyboard artifact and current revision. P10 asset references in `uses` must include their source range as well as artifact_id, record_id and revision. Missing or stale P10 refs are diagnostics, not grounds to invent replacement assets in P11. Return to the relevant P10 task, archive the asset there, then resume the original P11 task.
+
+P14 package compilation that consumes batch-scoped P10/P11 sources must also specify `--range RANGE` (or `--range '*'` for explicit all-batch coverage). The package resolver matches only the scope fields declared by each canonical Ref; when a legacy ref omits range, it is accepted only if it resolves uniquely in the scoped source catalogue.
+
 ### P10 asset archive registration
 
 P10 owns its asset archive path and source organization; P0 does not configure them. Existing P10 Markdown sources are reused. New projects may use the P10 default root `P10-视觉资产/` or a project-specific path. The source Markdown contains the professional `N2D-RECORD` records; the shared production artifact registry stores only the actual source locator, phase/task owner, revision and scope (not a duplicate asset ledger).

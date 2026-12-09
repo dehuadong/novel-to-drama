@@ -93,15 +93,20 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             p12_segment = indexed_row(
                 "SEG1", "generation_segment",
                 sound_refs=[{"scope": {"project": "demo", "workline": "line-a"},
-                             "artifact_id": "p13-audio", "revision": "r5"}]
+                             "artifact_id": "A-P13-AUDIO", "revision": "r5"}]
             )
             artifacts = [
-                write_record(root, "assets.md", "p10-assets", "asset_inventory", "r1", [asset, character, space]),
-                write_record(root, "storyboard.md", "p11-board", "storyboard", "r2", [storyboard]),
-                write_record(root, "reference-plan.md", "p12-reference", "reference_plan", "r3", [reference_plan]),
-                write_record(root, "segments.md", "p12-segments", "generation_segments", "r4", [p12_segment]),
-                write_record(root, "audio.md", "p13-audio", "audio_editing_plan", "r5", p13)
+                write_record(root, "assets.md", "A-P10-ASSETS", "asset_inventory", "r1", [asset, character, space]),
+                write_record(root, "storyboard.md", "A-P11-BOARD", "storyboard", "r2", [storyboard]),
+                write_record(root, "reference-plan.md", "A-P12-REFERENCE", "reference_plan", "r3", [reference_plan]),
+                write_record(root, "segments.md", "A-P12-SEGMENTS", "generation_segments", "r4", [p12_segment]),
+                write_record(root, "audio.md", "A-P13-AUDIO", "audio_editing_plan", "r5", p13)
             ]
+            artifacts[0].update({"owner_phase": "P10", "owner_task": "N2D-P10-T01", "range": "all"})
+            artifacts[1].update({"owner_phase": "P11", "owner_task": "N2D-P11-T04", "range": "all"})
+            artifacts[2].update({"owner_phase": "P12", "owner_task": "N2D-P12-T02", "range": "all"})
+            artifacts[3].update({"owner_phase": "P12", "owner_task": "N2D-P12-T03", "range": "all"})
+            artifacts[4].update({"owner_phase": "P13", "owner_task": "N2D-P13-T04", "range": "all"})
             state_path = root / "state.json"
             state = json.loads(state_path.read_text(encoding="utf-8"))
             state.update({"current_phase": "P14", "status": "pending",
@@ -113,8 +118,9 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             def compile_request(kind, data):
                 request = root / (kind + "-request.json")
                 request.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+                extra = ["--range", "all"] if kind in ("preview", "package") else []
                 run = self.run_cli("compile", kind, "--input", request,
-                                   "--config", config, "--workline", "line-a")
+                                   "--config", config, "--workline", "line-a", *extra)
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
                 return json.loads(run.stdout)["result"]["prompt"]
 
@@ -126,9 +132,9 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
                 "template_id": "PROP-1", "values": values})
             preview_prompt = compile_request("preview", {
-                "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
-                "storyboard_ref": {"scope": {"project": "demo", "workline": "line-a"},
-                                   "artifact_id": "p11-board", "revision": "r2", "record_id": "SB1"},
+                "schema_version": 1, "scope": {"project": "demo", "workline": "line-a", "range": "all"},
+                "storyboard_ref": {"scope": {"project": "demo", "workline": "line-a", "range": "all"},
+                                   "artifact_id": "A-P11-BOARD", "revision": "r2", "record_id": "SB1"},
                 "source_versions": {"storyboard": "r2"},
                 "page_header": {"rows": 1, "columns": 2, "reading_order": "从左到右",
                                 "page_aspect": "2:1", "panel_aspect": "1:1"},
@@ -143,11 +149,11 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 "segment": {
                     "id": "SEG1", "planned_generation_duration_ms": 6000,
                     "entry_state_ref": {"scope": {"project": "demo", "workline": "line-a"},
-                                        "artifact_id": "p11-board", "revision": "r2", "record_id": "SB1"},
+                                        "artifact_id": "A-P11-BOARD", "revision": "r2", "record_id": "SB1"},
                     "exit_state_ref": {"scope": {"project": "demo", "workline": "line-a"},
-                                       "artifact_id": "p11-board", "revision": "r2", "record_id": "SB1"},
+                                       "artifact_id": "A-P11-BOARD", "revision": "r2", "record_id": "SB1"},
                     "reference_plan_ref": {"scope": {"project": "demo", "workline": "line-a"},
-                                           "artifact_id": "p12-reference", "revision": "r3", "record_id": "RP1"},
+                                           "artifact_id": "A-P12-REFERENCE", "revision": "r3", "record_id": "RP1"},
                     "ordered_spans": [
                         {"shot_ref": "SHOT1", "source_domain": "shot:SHOT1",
                          "source_interval": {"domain": "shot:SHOT1", "start_ms": 0, "end_ms": 3000},
@@ -160,12 +166,12 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                     ],
                     "reference_plan": [{
                         "logical_id": "CHAR", "ref": {"scope": {"project": "demo", "workline": "line-a"},
-                        "artifact_id": "p10-assets", "revision": "r1", "record_id": "CHAR-A"},
+                        "artifact_id": "A-P10-ASSETS", "revision": "r1", "record_id": "CHAR-A"},
                         "representation": "character", "media_type": "image", "necessity": "required",
                         "roles": [{"target": "identity", "controls": ["appearance"]}], "status": "planned"
                     }, {
                         "logical_id": "SPACE", "ref": {"scope": {"project": "demo", "workline": "line-a"},
-                        "artifact_id": "p10-assets", "revision": "r1", "record_id": "SPACE-A"},
+                        "artifact_id": "A-P10-ASSETS", "revision": "r1", "record_id": "SPACE-A"},
                         "representation": "scene", "media_type": "image", "necessity": "required",
                         "roles": [{"target": "layout", "controls": ["geometry"]}], "status": "planned"
                     }],
@@ -174,7 +180,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                                            {"segment_id": "SEG1", "logical_id": "SPACE",
                                             "local_token": "@图2", "order": 1}],
                     "sound_refs": [{"scope": {"project": "demo", "workline": "line-a"},
-                                    "artifact_id": "p13-audio", "revision": "r5"}]
+                                    "artifact_id": "A-P13-AUDIO", "revision": "r5"}]
                 },
                 "sections": {
                     "画幅风格": "9:16，真人写实，低饱和自然侧光，真实皮肤与木质纹理。",
@@ -230,25 +236,25 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             catalog_refs = [
                 ("script", "scene-target", script_ref, "剧本：第一场甲在茶室放下瓷杯，说请坐。"),
                 ("asset", "asset-target", {"scope": {"project": "demo", "workline": "line-a"},
-                 "artifact_id": "p10-assets", "revision": "r1", "record_id": "A1",
+                 "artifact_id": "A-P10-ASSETS", "revision": "r1", "record_id": "A1",
                  "selector": "/id", "sha256": digest(root / "assets.md")}, image_prompt),
                 ("storyboard", "shot-target", {"scope": {"project": "demo", "workline": "line-a"},
-                 "artifact_id": "p11-board", "revision": "r2", "record_id": "SB1",
+                 "artifact_id": "A-P11-BOARD", "revision": "r2", "record_id": "SB1",
                  "selector": "/panels", "sha256": digest(root / "storyboard.md")}, preview_prompt),
                 ("segment", "segment-target", {"scope": {"project": "demo", "workline": "line-a"},
-                 "artifact_id": "p12-segments", "revision": "r4", "record_id": "SEG1",
+                 "artifact_id": "A-P12-SEGMENTS", "revision": "r4", "record_id": "SEG1",
                  "selector": "/id", "sha256": digest(root / "segments.md")}, "P12生成段：\n" + video_prompt),
                 ("voice", "voice-target", {"scope": {"project": "demo", "workline": "line-a"},
-                 "artifact_id": "p13-audio", "revision": "r5", "record_id": "VOICE1",
+                 "artifact_id": "A-P13-AUDIO", "revision": "r5", "record_id": "VOICE1",
                  "selector": "/character_ref", "sha256": digest(root / "audio.md")}, audio_envelope["result"]["prompt"]),
                 ("dialogue", "dialogue-target", {"scope": {"project": "demo", "workline": "line-a"},
-                 "artifact_id": "p13-audio", "revision": "r5", "record_id": "UTT1",
+                 "artifact_id": "A-P13-AUDIO", "revision": "r5", "record_id": "UTT1",
                  "selector": "/original_text", "sha256": digest(root / "audio.md")}, "P13逐句配音：请坐。"),
                 ("sound", "sound-target", {"scope": {"project": "demo", "workline": "line-a"},
-                 "artifact_id": "p13-audio", "revision": "r5", "record_id": "SOUND1",
+                 "artifact_id": "A-P13-AUDIO", "revision": "r5", "record_id": "SOUND1",
                  "selector": "/description", "sha256": digest(root / "audio.md")}, "P13声音事件。"),
                 ("edit", "edit-target", {"scope": {"project": "demo", "workline": "line-a"},
-                 "artifact_id": "p13-audio", "revision": "r5", "record_id": "EDIT1",
+                 "artifact_id": "A-P13-AUDIO", "revision": "r5", "record_id": "EDIT1",
                  "selector": "/sound_bridge", "sha256": digest(root / "audio.md")}, "P13剪辑关系。")
             ]
             expected_targets, batches = [], []
@@ -262,8 +268,12 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
                 "expected_targets": expected_targets, "ordered_batches": batches
             }, ensure_ascii=False), encoding="utf-8")
+            index = self.run_cli("project", "context", "--config", config, "--workline", "line-a", "--range", "all")
+            self.assertEqual(index.returncode, 0, index.stdout + index.stderr)
+            indexed_count = len(json.loads(index.stdout)["result"]["records"])
+            self.assertGreater(indexed_count, 1, index.stdout)
             package = self.run_cli("compile", "package", "--input", package_request,
-                                   "--config", config, "--workline", "line-a")
+                                   "--config", config, "--workline", "line-a", "--range", "all")
             self.assertEqual(package.returncode, 0, package.stdout + package.stderr)
             package_envelope = json.loads(package.stdout)
             self.assertEqual(package_envelope["status"], "OK")
@@ -271,8 +281,8 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             self.assertEqual(package_envelope["coverage"]["covered"], 8)
             self.assertEqual(package_envelope["coverage"]["missing"], 0)
             self.assertEqual(package_envelope["coverage"]["unmapped"], 0)
-            self.assertEqual(len(package_envelope["input_versions"]["resolved"]), 8)
-            self.assertNotIn("p12-reference", {
+            self.assertEqual(len(package_envelope["input_versions"]["resolved"]), 8, package_envelope["input_versions"]["resolved"])
+            self.assertNotIn("A-P12-REFERENCE", {
                 row["artifact_id"] for row in package_envelope["input_versions"]["resolved"]
             })
             self.assertIn("第一场甲在茶室", package_envelope["result"]["prompt"])

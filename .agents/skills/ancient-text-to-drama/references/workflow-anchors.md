@@ -41,7 +41,7 @@
 | 阶段/锚点 | 专业职责与依据 | 下游可引用内容 | 事实维护及规则边界 |
 |---|---|---|---|
 | P10：N2D-P10-M07 | `visual-asset-prompt-design/references/image-prompt-delivery.md`：资产身份、版本、逻辑素材槽、图格/表示、素材计划与实际挂载状态 | P11/P12/P14按资产ID、版本、表示和引用职责消费 | 不在P11/P12/P14另建资产库或重复素材状态表 |
-| P11：N2D-P11-M07—N2D-P11-M09 | `storyboard-development/references/storyboard-and-state-templates.md`：N2D-P11-M07分镜与世界状态、N2D-P11-M08面板与生产故事板、N2D-P11-M09内容审查与局部返工（同文件三个独立锚点） | P12生成段引用镜头/相位及入口/出口状态；P14核对连续性 | P12/P14不另建世界状态事实源 |
+| P11：N2D-P11-M07—N2D-P11-M09 | `storyboard-development/references/storyboard-and-state-templates.md`：N2D-P11-M07分镜与世界状态、N2D-P11-M08面板与生产故事板、N2D-P11-M09内容审查与局部返工（同文件三个独立锚点） | P12生成段引用镜头/相位及入口/出口状态；P14核对连续性 | P12/P14不另建世界状态事实源；文字分镜为主源，故事板源由P11-T04登记，镜头/相位/面板分别编号，P10资产通过canonical Ref引用。
 | P12：N2D-P12-M02、N2D-P12-M03、N2D-P12-M05、N2D-P12-M06、N2D-P12-M07 | 生成段规划、参考素材接线、唯一七段式视频正文、跨段剪辑状态及段内声画同步 | P13消费已验收视频段与必要声音接口；P14消费完整段提示词及映射 | 模型适配文件可强化必要模板约束，不无意义复制全文；P13不重写P12原对白/生成内声画事实 |
 | P12：N2D-P12-M08 | `shot-prompt-design/references/prompt-quality-review.md`：正式质量分级、审查、诊改与复验规则 | P14终审复用同一规则 | P14可强化独立验收提醒，不建立冲突的Q0/Q1/Q2控制器 |
 | P13：N2D-P13-M01—N2D-P13-M04 | `audio-editing-design/references/voice-sound-music-editing.md`：声音基准、逐句后期配音、环境/动作声与音乐、跨段剪辑/声桥 | P14核对声音与剪辑交付 | 不重复维护剧本原对白、P12段内声音事实或P11镜头状态 |
@@ -77,7 +77,7 @@ P0确定项目根目录的实际位置，并提供项目配置入口。P0不得�
 ### 产物位置职责
 
 - P0只确定项目根目录，不提供P10—P14的output_paths。
-- P10—P14分别负责本阶段实际产物目录、文件组织、命名、专业索引及归档。
+- P10—P14分别负责本阶段实际产物目录、文件组织、命名、专业索引及归档。P10资产源按P10-T01/T03/T04归档；P11故事板主源按P11-T04归档，二者使用各自阶段规范。
 - 共享生产状态中的产物登记记录实际位置，不得将登记位置反过来当作目录规划。
 - 产物登记至少包含稳定artifact_id、owner_phase、owner_task、实际相对项目根路径、revision、kind、workline、range及明确的共享范围（shared_with/shared_with_ranges，如有）。P10资产源（asset_inventory/asset_supplement）必须登记完整P10任务锚点和range；其他阶段按各自I03—I05实施批次落实，不提前假定其专业索引结构。
 - 登记和查询不得依赖固定阶段目录。文件不存在、未登记、未扫描、索引不可读和无匹配是不同结果。
