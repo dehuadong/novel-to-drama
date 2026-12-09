@@ -622,6 +622,17 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertIn("P11_SHOT_SOURCE_DOMAIN_MISMATCH", {x["code"] for x in result["diagnostics"]})
 
 
+    def test_p12_reference_must_match_the_current_batch(self):
+        data = json.loads(json.dumps(self.segment))
+        data["segment"]["reference_plan"][0]["ref"]["scope"]["range"] = "range-02"
+        result = validate_segment_sources(data, self.rows)
+        self.assertIn("PROJECT_REFERENCE_RANGE_MISMATCH", {item["code"] for item in result["diagnostics"]})
+
+    def test_video_check_requires_one_explicit_batch(self):
+        proc = self.run_video_check(self.segment, "--config", self.config, "--workline", "line-a")
+        self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
+        result = json.loads(proc.stdout)
+        self.assertIn("P12_RANGE_SCOPE_REQUIRED", {item["code"] for item in result["diagnostics"]})
     def test_p10_asset_content_digest_must_match_resolved_source(self):
         data = json.loads(json.dumps(self.segment))
         data["segment"]["reference_plan"][0]["ref"]["sha256"] = "0" * 64
