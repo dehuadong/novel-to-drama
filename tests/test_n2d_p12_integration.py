@@ -172,7 +172,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                           "plan-r1", "reference_plan", "line-a",
                           owner_task="N2D-P12-T02", range_id="range-01")
         source = self.root / "reference-plan.md"
-        source.write_text(source.read_text(encoding="utf-8") + "\\n<!-- unregistered edit -->\\n",
+        source.write_text(source.read_text(encoding="utf-8") + "\n<!-- unregistered edit -->\n",
                           encoding="utf-8")
         result = query(self.config, "line-a", "reference_plan", range_id="range-01")
         self.assertIn("P12_ARTIFACT_DIGEST_MISMATCH",
@@ -660,7 +660,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
     def test_p12_can_use_an_explicitly_shared_upstream_asset_from_another_batch(self):
         shared_asset = {"id": "CHAR-003", "kind": "asset", "aliases": ["跨批次共享角色"]}
         (self.root / "shared-asset.md").write_text(
-            "<!-- N2D-RECORD: CHAR-003 -->\\n\\n```json\\n"
+            "<!-- N2D-RECORD: CHAR-003 -->\n\n```json\n"
             + json.dumps(shared_asset, ensure_ascii=False) + "\\n```\\n", encoding="utf-8")
         state_path = self.root / "state.json"
         state = json.loads(state_path.read_text(encoding="utf-8"))
@@ -718,7 +718,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data["segment"]["ordered_spans"][0]["shot_ref"] = "SHOT-MISSING"
         data["segment"]["ordered_spans"][0]["source_domain"] = "shot:SHOT-MISSING"
         data["segment"]["ordered_spans"][0]["source_interval"]["domain"] = "shot:SHOT-MISSING"
-        proc = self.run_video_check(data, "--config", self.config, "--workline", "line-a")
+        proc = self.run_video_check(data, "--config", self.config, "--workline", "line-a", "--range", "range-01")
         self.assertEqual(proc.returncode, 1)
         self.assertIn("P11_SHOT_NOT_FOUND", {x["code"] for x in json.loads(proc.stdout)["diagnostics"]})
 
