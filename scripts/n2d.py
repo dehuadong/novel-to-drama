@@ -67,6 +67,7 @@ def main(argv=None):
     workflow.add_argument("--resume-condition")
     workflow.add_argument("--resume-locator")
     workflow.add_argument("--recovery-ref", action="append")
+    workflow.add_argument("--require-local-confirmation", action="store_true")
     workflow.add_argument("--condition-met", action="store_true")
     workflow.add_argument("--phase")
     workflow.add_argument("--report-path")
@@ -588,7 +589,7 @@ def main(argv=None):
             elif args.action == "suspend":
                 result = suspend_task(args.config, args.task, args.by_task, args.reason,
                                       args.resume_condition, args.resume_locator,
-                                      args.workline, args.range, args.recovery_ref)
+                                      args.workline, args.range, args.recovery_ref, args.require_local_confirmation)
             elif args.action == "recovery-confirm":
                 result = confirm_recovery_artifacts(args.config, args.task, args.note, args.workline, args.range)
             elif args.action == "resume":
