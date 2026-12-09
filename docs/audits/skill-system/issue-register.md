@@ -64,6 +64,8 @@
 | AUD-D4-017 | D4/D6 | PR #188根README不再推荐已删除包装器；scripts/README重写当前check实际范围；phase-validation-spec清除旧包装器名称 | resolved | PR #188：根README不再推荐已删除包装器；scripts/README重写当前check实际范围；phase-validation-spec清除旧包装器名称 |
 | AUD-D7-027 | D7 | `tests/test_n2d_package.py::test_cli_resolves_script_and_asset_refs_from_project_index`只集成验证正式剧本输入与P10资产记录；没有在同一P14 package中组合消费P11 storyboard、P12 generation_segment/参考映射及P13声音记录，也未验证P12→P13声音引用与多阶段来源版本闭合。各阶段单测不能替代P10—P13来源族的P14端到端集成回归 | resolved | S2 |
 | AUD-D7-029 | D7 | `test_n2d_video.py::test_model_text_character_boundary`将Seedance 2.5的15000及HappyWan的25000作为强制提示词容量边界；前者来源为Runway API预算而非Seedance专属依据，后者未经核实，测试固化了错误上限 | confirmed | S1 |
+| AUD-D7-030 | D7 | `scan_suspect_glyphs.scan_project()`对不存在或无TXT文件的章节目录返回`chapter_files=0`、`occurrence_count=0`、`status=no_hits`，将未扫描与扫描无命中混淆；`test_project_inventory_is_review_required_not_auto_corrected`只覆盖存在目录且有命中的情况，缺少无目录/空目录负例 | confirmed | S2 |
+| AUD-D7-031 | D7 | `test_n2d_c02_nodes.py::test_planned_reference_not_excluded`没有构造segment.reference_plan、planned状态及对应source_refs；当前`TOKEN.search(text)`分支已足以触发异常，测试不能证明专门的planned状态判断分支有效 | confirmed | S2 |
 | AUD-D4-018 | D4 | I06-02C的P14 package机械契约、CLI和测试已存在，但P14-T05技能任务未明确package编译的适用条件、输入JSON由何种源稿/交付清单派生，以及PARTIAL/ERROR结果如何回写任务/验收边界。需研究显式流程衔接，避免强制所有简单任务调用CLI | resolved | S2 |
 | AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | resolved | S2 |
 | AUD-D4-016 | D4/D7 | 旧包装器、legacy子命令和--project别名已删除，但scripts/n2d_validation.py仍保留旧Validator类及旧cli(mode, argv)；tests/test_n2d_validation.py仍调用旧实现并被CI执行，旧体系未彻底退役 | confirmed | G01第四批：确认旧Validator与旧项目测试仍在活动源码/CI范围；新版validate_configured/check_prompt_references/validate_skills须保留 |
@@ -506,3 +508,13 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 已逐份核对`cross_stage_skill_routing_cases.json`、`p10_asset_matching_examples.json`、`p10_prompt_examples.json`、`p10_style_translation_execution.json`及`p10_t01_execution.md`。
 - Fixture总数更正为5份（4 JSON + 1 Markdown），全部明确为合成/测试输入；未发现把测试内容伪装成真实项目事实、把planned媒体说成已生成或把四格/八格写成互斥选择。
 - `AUD-D7-002`的fixture盘点部分已完成；全部31个测试文件的每条断言语义审查仍未完成，状态保持needs_research。
+
+
+### G01第四批（09）：预演、P12节点、版本锁、端到端与扫描测试
+
+- 证据报告：[`G01-D7-test-assertion-semantic-review-09.md`](G01-D7-test-assertion-semantic-review-09.md)。
+- 五个测试文件完成逐方法静态审查：`test_n2d_c02_nodes.py`、`test_n2d_preview.py`、`test_n2d_resource_versions.py`、`test_n2d_integration.py`、`test_suspect_glyph_scan.py`。
+- 新增`AUD-D7-030`：疑似字符扫描器对缺失/空目录误报no_hits，测试缺少负例。
+- 新增`AUD-D7-031`：P12计划引用排除测试未构造planned引用记录，未覆盖状态专属判断分支。
+- P10—P14共享索引端到端集成测试覆盖剧本、资产、故事板、生成段、声音及P14八类交付目标，支持`AUD-D7-027`关闭。
+- 本批静态审查，未运行测试/CI；`AUD-D7-002`继续needs_research。
