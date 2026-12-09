@@ -249,6 +249,46 @@ class TemplateTests(unittest.TestCase):
                     path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
                     self.assertEqual(self.call(template, "--input", str(path))[0], 1)
 
+    def test_white_derivative_professional_fields(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        cases = {
+            "WHITE-EMPTY": {
+                "changes": "将东西宽6米、南北深8米的值房转换为无纹理浅灰白几何模型，保留北桌、东窗、西架和南门。",
+                "composition": "从东南上方约45度斜俯视，正交平行投影，中央通道完整可见。",
+                "cutaway": "移除屋顶及遮挡观察的南墙上部，保留南门洞和墙体基线。"},
+            "WHITE-BLOCK": {
+                "changes": "在同一值房加入两名简化无五官人偶，保持北桌、东窗、西架和南门位置。",
+                "composition": "东南上方约45度正交轴测，浅灰白空间，均匀照明。",
+                "people_count": "恰好两名人偶",
+                "blocking": "蓝色甲位于北桌南侧坐姿，身体朝北，头朝东；橙色乙位于南门内站立，身体朝北，头朝甲。",
+                "prop_positions": "一只杯位于北桌东缘，木匣位于桌面西缘，不遮挡通道。",
+                "cutaway": "移除屋顶和南墙上部，保留南门洞及墙体基线。"},
+        }
+        for template, values in cases.items():
+            with self.subTest(template=template):
+                ref = {"asset": "ROOM-MASTER", "role": "继承空间几何，不继承材质或摄影光照",
+                       "status": "planned", "template_id": "SCENE-MASTER", "asset_id": "ROOM-A"}
+                payload = {"schema_version": 1, "template_id": template, "creation_mode": "derivative",
+                           "asset_id": "ROOM-A", "references": [ref], "values": values}
+                result = compile_prompt("image", payload)
+                for value in values.values():
+                    self.assertIn(value, result["prompt"])
+                self.assertIn("平行投影", result["prompt"])
+                self.assertIn("不继承真实材质及摄影透视", result["prompt"])
+                self.assertNotRegex(result["prompt"], r"N2D-|ROOM-MASTER|\[REF:|〔|〕")
+                self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
+                self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+                for key in values:
+                    incomplete = dict(values)
+                    del incomplete[key]
+                    with self.assertRaises(ConfigError):
+                        compile_prompt("image", dict(payload, values=incomplete))
+                ref["template_id"] = "PROP-1"
+                with self.assertRaises(ConfigError):
+                    compile_prompt("image", payload)
+
     def test_prop_derivative_professional_fields(self):
         sys.path.insert(0, str(ROOT / "scripts"))
         from n2d_compile import compile_prompt
