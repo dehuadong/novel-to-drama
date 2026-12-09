@@ -449,7 +449,7 @@ class WorkflowStateTests(unittest.TestCase):
         source = self.root / "audio" / "voice.md"
         source.parent.mkdir(parents=True)
         payload = {"id": "VOICE-001", "kind": "voice_profile", "character_ref": "CHAR-001"}
-        source.write_text("\\n".join([
+        source.write_text("\n".join([
             "<!-- N2D-RECORD: VOICE-001 -->", "", "```json",
             json.dumps(payload, ensure_ascii=False), "```", ""
         ]), encoding="utf-8")
@@ -473,7 +473,7 @@ class WorkflowStateTests(unittest.TestCase):
     def test_p14_package_registration_requires_final_delivery_task_and_range(self):
         package = self.root / "delivery" / "package.md"
         package.parent.mkdir(parents=True)
-        package.write_text("# 独立执行稿\\n", encoding="utf-8")
+        package.write_text("# 独立执行稿\n", encoding="utf-8")
         with self.assertRaises(Exception) as caught:
             register_artifact(self.config, "A-P14-PACKAGE", "P14", "delivery/package.md",
                               "r1", "production_prompt_package", "line-a",
@@ -493,7 +493,7 @@ class WorkflowStateTests(unittest.TestCase):
         source = self.root / "audio" / "voice.md"
         source.parent.mkdir(parents=True)
         payload = {"id": "VOICE-002", "kind": "voice_profile", "character_ref": "CHAR-001"}
-        source.write_text("\\n".join([
+        source.write_text("\n".join([
             "<!-- N2D-RECORD: VOICE-002 -->", "", "```json",
             json.dumps(payload, ensure_ascii=False), "```", ""
         ]), encoding="utf-8")
@@ -512,7 +512,7 @@ class WorkflowStateTests(unittest.TestCase):
     def test_p14_handoff_requires_accepted_upstream_phases(self):
         package = self.root / "delivery" / "package.md"
         package.parent.mkdir(parents=True)
-        package.write_text("# 最终执行稿\\n", encoding="utf-8")
+        package.write_text("# 最终执行稿\n", encoding="utf-8")
         register_artifact(self.config, "A-P14-PACKAGE-GATE", "P14", "delivery/package.md",
                           "r1", "production_prompt_package", "line-a",
                           owner_task="N2D-P14-T05", range_id="range-01")
