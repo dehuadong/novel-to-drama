@@ -25,7 +25,7 @@ def write_record(root, relative, rows):
 def storyboard_record():
     return {
         "id": "BOARD-01", "kind": "storyboard", "schema_version": 1,
-        "scope": {"project": "audit-demo", "workline": "line-a"},
+        "scope": {"project": "audit-demo", "workline": "line-a"}, "uses": [],
         "scenes": [{"id": "SC-01"}],
         "beats": [{"id": "BEAT-01", "scene_ref": "SC-01", "script_refs": ["script:scene:1"],
                    "narrative_function": "建立场景", "decision": "hold", "action_refs": ["ACT-01"]}],
