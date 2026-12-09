@@ -175,16 +175,30 @@ def audit_artifacts(config, workline, range_id=None):
                                     "artifact_id": artifact_id, "positions": [seen_ids[artifact_id], position]})
             else:
                 seen_ids[artifact_id] = position
+        shared = item.get("shared_with", [])
+        shared_ranges = item.get("shared_with_ranges", [])
+        shared_valid = (isinstance(shared, list)
+                        and all(isinstance(v, str) and v.strip() for v in shared)
+                        and len(set(shared)) == len(shared))
+        shared_ranges_valid = (isinstance(shared_ranges, list)
+                               and all(isinstance(v, str) and v.strip() for v in shared_ranges)
+                               and len(set(shared_ranges)) == len(shared_ranges))
+        if not shared_valid:
+            diagnostics.append({"code": "INVALID_SHARED_SCOPE", "artifact_id": artifact_id})
+            shared = []
+        if not shared_ranges_valid:
+            diagnostics.append({"code": "INVALID_SHARED_RANGE_SCOPE", "artifact_id": artifact_id})
+            shared_ranges = []
         artifact_workline = item.get("workline")
         if not isinstance(artifact_workline, str) or not artifact_workline.strip():
             selected.append(item)
             diagnostics.append({"code": "ARTIFACT_METADATA_MISSING",
                                 "artifact_id": artifact_id, "field": "workline"})
-        elif artifact_workline != workline and workline not in item.get("shared_with", []):
+        elif artifact_workline != workline and workline not in shared:
             continue
         artifact_range_filter = item.get("range")
         if (range_id is not None and artifact_range_filter not in (None, range_id, "all")
-                and range_id not in item.get("shared_with_ranges", [])):
+                and range_id not in shared_ranges):
             continue
         if item not in selected:
             selected.append(item)
@@ -219,15 +233,6 @@ def audit_artifacts(config, workline, range_id=None):
         artifact_range = item.get("range")
         if not isinstance(artifact_range, str) or not artifact_range.strip():
             diagnostics.append({"code": "ARTIFACT_RANGE_UNVERIFIED", "artifact_id": artifact_id})
-        shared = item.get("shared_with", [])
-        shared_ranges = item.get("shared_with_ranges", [])
-        if (not isinstance(shared, list) or any(not isinstance(v, str) or not v.strip() for v in shared)
-                or len(set(shared)) != len(shared)):
-            diagnostics.append({"code": "INVALID_SHARED_SCOPE", "artifact_id": artifact_id})
-        if (not isinstance(shared_ranges, list)
-                or any(not isinstance(v, str) or not v.strip() for v in shared_ranges)
-                or len(set(shared_ranges)) != len(shared_ranges)):
-            diagnostics.append({"code": "INVALID_SHARED_RANGE_SCOPE", "artifact_id": artifact_id})
         try:
             path = inside(root, item.get("path"))
         except ConfigError as exc:
