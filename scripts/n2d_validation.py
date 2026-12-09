@@ -514,22 +514,56 @@ def validate_configured(config_path, part, phase, workline=None):
         for key in ("scope", "production_requirements", "authorization"):
             checks.append({"id": key.upper(), "status": "PASS" if data["inputs"].get(key) else "UNVERIFIED"})
     if part == "production" and phase != "P10":
-        if not workline:
+        active_workline = workline or state.get("workline")
+        active_range = state.get("range") or data["inputs"].get("scope") or "default"
+        if not active_workline:
             checks.append({"id": "UPSTREAM_WORKLINE", "status": "UNVERIFIED"})
         else:
             records = state.get("artifacts", [])
-            view = scoped_artifacts(records, workline, {})
+            handoffs = state.get("workflow", {}).get("phase_handoffs", {})
             for number in range(10, int(phase[1:])):
                 upstream = f"P{number}"
-                candidates = [a for a in view["artifacts"]
-                              if a.get("phase_anchor") == "N2D-" + upstream
-                              and a.get("artifact_type") == PROMPT_OUTPUTS[upstream]
-                              and a.get("status") == "accepted" and a.get("version")]
-                valid = any(inside(root, a.get("path")).is_file() and
-                            inside(root, a.get("path")).stat().st_size for a in candidates)
-                checks.append({"id": "INPUT_" + upstream,
-                               "status": "PASS" if valid else "UNVERIFIED" if view["unresolved"] else "FAIL"})
-            checks.extend(dependency_checks(records, workline, {}))
+                handoff_key = f"{upstream}::{active_workline}::{active_range}"
+                handoff = handoffs.get(handoff_key)
+                accepted_statuses = {"accepted"}
+                if phase == "P14" and upstream == "P13":
+                    accepted_statuses.add("not_applicable")
+                valid = isinstance(handoff, dict) and handoff.get("status") in accepted_statuses
+                if valid:
+                    report_path = handoff.get("report_path")
+                    try:
+                        report_file = inside(root, report_path)
+                        valid = report_file.is_file() and report_file.stat().st_size > 0
+                    except ConfigError:
+                        valid = False
+                if valid:
+                    refs = handoff.get("artifact_refs", [])
+                    if not isinstance(refs, list):
+                        valid = False
+                    elif handoff.get("status") == "not_applicable":
+                        valid = upstream == "P13" and phase == "P14" and not refs
+                    else:
+                        indexed = {item.get("artifact_id"): item for item in records
+                                   if isinstance(item, dict) and item.get("artifact_id")}
+                        valid = bool(refs)
+                        for artifact_ref in refs:
+                            artifact = indexed.get(artifact_ref)
+                            if not artifact or artifact.get("owner_phase") not in (None, upstream):
+                                valid = False
+                                break
+                            if artifact.get("workline") != active_workline and active_workline not in artifact.get("shared_with", []):
+                                valid = False
+                                break
+                            try:
+                                artifact_path = inside(root, artifact.get("path"))
+                                valid = artifact_path.is_file() and artifact_path.stat().st_size > 0 and artifact.get("status") == "accepted"
+                            except ConfigError:
+                                valid = False
+                            if not valid:
+                                break
+                checks.append({"id": "USER_HANDOFF_" + upstream,
+                               "status": "PASS" if valid else "FAIL"})
+            checks.extend(dependency_checks(records, active_workline, {}))
     elif part == "screenplay":
         checks.append({"id": "SCREENPLAY_PROFESSIONAL_CHECKS", "status": "UNVERIFIED"})
     return {"project_id": data["project_id"], "part": part, "phase": phase, "checks": checks}
