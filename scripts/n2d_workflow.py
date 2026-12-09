@@ -251,7 +251,7 @@ def _validate_p12_handoff(config, scope, artifact_refs, registered):
             codes = sorted({item.get("code", "UNKNOWN") for item in result["diagnostics"]})
             raise ConfigError("P12_HANDOFF_SOURCE_VALIDATION_FAILED",
                               row.get("id") + ": " + ", ".join(codes))
-    return {"segments": results, "segment_count": len(segments),
+    return {"status": "OK", "segments": results, "segment_count": len(segments),
             "artifact_kinds": sorted(kinds)}
 
 
