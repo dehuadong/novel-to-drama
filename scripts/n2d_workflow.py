@@ -524,8 +524,6 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
                 raise ConfigError("PHASE_TASK_STATE_CHANGED_AFTER_SUBMISSION", task_ref)
         if phase == "P13" and decision == "accepted" and not refs:
             raise ConfigError("P13_ACCEPTANCE_REQUIRES_ARTIFACTS", phase)
-        if decision == "accepted":
-            _validate_current_build_refs(config, scope, refs)
         if phase == "P12" and decision == "accepted":
             _validate_p12_handoff(config, scope, refs,
                                   {item.get("artifact_id"): item for item in state.get("artifacts", [])
@@ -541,6 +539,8 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
                        and registered.get(ref, {}).get("owner_task") == "N2D-P14-T05"
                        for ref in refs):
                 raise ConfigError("P14_HANDOFF_PACKAGE_REQUIRED", "P14 package artifact is required")
+        if decision == "accepted":
+            _validate_current_build_refs(config, scope, refs)
         if phase == "P13" and decision == "not_applicable" and refs:
             raise ConfigError("P13_NOT_APPLICABLE_HAS_ARTIFACTS", phase)
         report = inside(root, handoff.get("report_path"))
