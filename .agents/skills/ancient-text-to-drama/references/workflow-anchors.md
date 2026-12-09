@@ -92,7 +92,7 @@ P0确定项目根目录的实际位置，并提供项目配置入口。P0不得�
 
 P10—P14每阶段交付报告必须列明：实际输入/版本、执行任务、实际产物路径/ID/版本、专业审查结论、未决事项、下游影响和可交接范围。
 
-阶段提交报告后，阶段交接状态为`awaiting_user_confirmation`。用户明确确认后记录`accepted`；用户要求修改则记录`changes_requested`。此交接状态独立于任务状态及阶段专业审查状态。确认不自动修改current_phase，不自动启动下一阶段。
+阶段提交报告后，阶段交接状态为`awaiting_user_confirmation`。用户明确确认后记录`accepted`；用户要求修改则记录`changes_requested`。P13为可选阶段；只有用户确认该项目不启用P13时，才可将其交接记录为`not_applicable`。P14进入前必须确认P10、P11、P12均accepted，且P13为accepted或not_applicable。此交接状态独立于任务状态及阶段专业审查状态。确认不自动修改current_phase，不自动启动下一阶段。
 
 ### 机械命令
 
@@ -101,7 +101,7 @@ P10—P14每阶段交付报告必须列明：实际输入/版本、执行任务�
 - `task-set`：更新单项任务状态；
 - `suspend` / `resume`：建立挂起记录及按条件恢复；
 - `artifact-register`：登记阶段已归档的实际产物；
-- `phase-submit` / `phase-confirm`：提交阶段报告及记录用户决定。
+- `phase-submit` / `phase-confirm`：提交阶段报告及记录用户决定；阶段入口核验会按工作线/批次检查上游用户交接。
 
 机械层只检查路径、ID、版本、状态和引用结构，不判断专业质量，不代替用户确认。
 
