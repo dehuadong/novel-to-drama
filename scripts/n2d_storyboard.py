@@ -87,7 +87,7 @@ def validate(payload):
         _refs(shot, "beat_refs", set(beats), "beat", diagnostics)
         if not shot.get("beat_refs"):
             diagnostics.append(_diag("MISSING_BEAT_MAPPING", "shot requires explicit beat mapping", shot["id"]))
-        if not isinstance(shot.get("camera"), dict):
+        if not isinstance(shot.get("camera"), dict) or not shot["camera"]:
             diagnostics.append(_diag("MISSING_CAMERA_PROJECTION", "shot requires an explicit camera projection", shot["id"]))
         if "planned_duration" in shot:
             value = shot["planned_duration"]

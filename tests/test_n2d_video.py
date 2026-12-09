@@ -239,6 +239,17 @@ class SegmentValidationTests(unittest.TestCase):
 
 
 class VideoCompilationTests(unittest.TestCase):
+    def test_sections_only_cannot_compile_as_formal_video(self):
+        from n2d_compile import compile_prompt
+        data = payload()
+        del data["segment"]
+        for compile_fn in (compile_video, lambda value: compile_prompt("video", value)):
+            with self.subTest(compiler=compile_fn):
+                with self.assertRaises(ConfigError) as error:
+                    compile_fn(data)
+                self.assertEqual(error.exception.code, "VIDEO_STRUCTURE_INVALID")
+                self.assertIn("MISSING_SEGMENT", str(error.exception))
+
     def test_exact_seven_sections_and_order(self):
         result = compile_video(payload())
         self.assertEqual(result["section_order"], list(SECTIONS))

@@ -132,6 +132,107 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.data, self.project_root, self.rows, self.project_diagnostics = records(self.config, "line-a")
         self.segment = segment
 
+    def test_p14_package_consumes_all_production_source_families(self):
+        import hashlib
+        from n2d_audio import compile_audio
+        from n2d_storyboard import validate
+        scope = {"project": "demo", "workline": "line-a"}
+        sound = {"id": "SOUND-001", "kind": "sound_event", "source_ref": "SHOT-001",
+                 "interval": {"domain": "segment", "start_ms": 0, "end_ms": 6000,
+                              "status": "planned"}, "description": "室内环境声"}
+        def write_record(path, row):
+            path.write_text("<!-- N2D-RECORD: " + row["id"] + " -->\n\n" +
+                            "```json\n" + json.dumps(row, ensure_ascii=False) + "\n```\n",
+                            encoding="utf-8")
+        write_record(self.root / "audio.md", sound)
+        cue = {"id": "CUE-001", "kind": "bgm_cue", "cue_id": "CUE-001",
+               "cue_version": "1", "scope_ref": {"scene": "SCENE-001"},
+               "narrative_function": "场末收束", "music_state": "exit",
+               "source_layer": "P13", "relation_to_p12": "none", "time_basis": "unset",
+               "cue_design_status": "planned", "audio_asset_status": "not_created",
+               "review_status": "text_reviewed", "rights_status": "unknown",
+               "original_music_prompt": "稀疏弦乐，无人声，场末收束。"}
+        write_record(self.root / "cue.md", cue)
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        state["artifacts"].append({"artifact_id": "p13-audio", "path": "audio.md",
+                                   "revision": "audio-r1", "kind": "audio_editing_plan",
+                                   "workline": "line-a"})
+        state["artifacts"].append({"artifact_id": "p13-cue", "path": "cue.md",
+                                   "revision": "cue-r1", "kind": "audio_editing_plan",
+                                   "workline": "line-a"})
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        sound_ref = ref("p13-audio", "audio-r1", "SOUND-001")
+        sound_ref["sha256"] = hashlib.sha256((self.root / "audio.md").read_bytes()).hexdigest()
+        self.segment["segment"]["sound_refs"] = [sound_ref]
+        write_record(self.root / "segments.md", self.segment)
+        _, _, rows, diagnostics = records(self.config, "line-a")
+        by_id = {row["id"]: row for row in rows}
+        self.assertNotEqual(validate(by_id["BOARD-001"]["payload"])["status"], "ERROR")
+        video = compile_video(self.segment)["prompt"]
+        audio = compile_audio({"schema_version": 1, "scope": scope,
+                               "records": [by_id["SOUND-001"]]})["prompt"]
+        script = (self.root / "script.md").read_text(encoding="utf-8")
+        refs = [({"scope": {"project": "demo"}, "artifact_id": "script-input",
+                  "revision": "script-r1", "record_id": "SCRIPT", "selector": "/text",
+                  "sha256": hashlib.sha256((self.root / "script.md").read_bytes()).hexdigest()}, script)]
+        for ident, body in (("CHAR-001", "甲的人物资产设计"), ("BOARD-001", "甲放下杯的分镜"),
+                            ("REFPLAN-001", "人物身份参考映射"), ("SEGMENT-001", video),
+                            ("SOUND-001", audio),
+                            ("CUE-001", compile_audio({"schema_version": 1, "scope": scope,
+                                "records": [by_id["CUE-001"]]})["prompt"])):
+            row = by_id[ident]
+            refs.append(({"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                          "record_id": ident, **row["version"]}, body))
+        data = {"schema_version": 1, "scope": scope,
+                "expected_targets": [{"id": f"T{i}", "status": "planned"} for i in range(len(refs))],
+                "ordered_batches": [{"id": f"B{i}", "target_ids": [f"T{i}"],
+                                     "artifact_refs": [{"ref": source, "covers_target_ids": [f"T{i}"],
+                                                        "execution_text": body}]}
+                                    for i, (source, body) in enumerate(refs)]}
+        def invoke():
+            return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package",
+                                   "--input", "-", "--config", str(self.config), "--workline", "line-a"],
+                                  input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
+        run = invoke()
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        result = json.loads(run.stdout)
+        self.assertEqual(result["status"], "OK")
+        self.assertEqual(result["coverage"]["covered"], 7)
+        self.assertEqual({r["record_id"] for r in result["input_versions"]["resolved"]},
+                         {"SCRIPT", "CHAR-001", "BOARD-001", "REFPLAN-001", "SEGMENT-001", "SOUND-001", "CUE-001"})
+        self.assertEqual(result["result"]["acceptance_status"], "NOT_ACCEPTED")
+        self.assertEqual(result["result"]["semantic_status"], "NEEDS_REVIEW")
+        self.assertEqual(result["result"]["media_readiness"], "NOT_APPLICABLE")
+        for i in range(7):
+            batch = data["ordered_batches"].pop(i)
+            self.assertNotEqual(invoke().returncode, 0)
+            data["ordered_batches"].insert(i, batch)
+        prompt = result["result"]["prompt"]
+        self.assertEqual([prompt.index(f"## B{i}") for i in range(7)],
+                         sorted(prompt.index(f"## B{i}") for i in range(7)))
+        item = data["ordered_batches"][4]["artifact_refs"][0]
+        old_hash = item["ref"]["sha256"]
+        item["ref"]["sha256"] = "0" * 64
+        self.assertNotEqual(invoke().returncode, 0)
+        item["ref"]["sha256"] = old_hash
+        cue_ref = data["ordered_batches"][6]["artifact_refs"][0]["ref"]
+        original_scope = cue_ref["scope"]
+        cue_ref["scope"] = {"project": "demo", "workline": "line-b"}
+        self.assertNotEqual(invoke().returncode, 0)
+        cue_ref["scope"] = original_scope
+        body = item.pop("execution_text")
+        partial = json.loads(invoke().stdout)
+        self.assertEqual(partial["status"], "PARTIAL")
+        self.assertEqual(partial["result"]["acceptance_status"], "NOT_ACCEPTED")
+        item["execution_text"] = body
+        sound_ref["revision"] = "stale"
+        write_record(self.root / "segments.md", self.segment)
+        refs[4][0]["sha256"] = hashlib.sha256((self.root / "segments.md").read_bytes()).hexdigest()
+        run = invoke()
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("UNRESOLVED_P12_SOUND_REF", run.stdout)
+
     def test_image_cli_project_reference_and_output_protection(self):
         from n2d_templates import compile_template
         slots = compile_template("CHAR-4")["slots"]

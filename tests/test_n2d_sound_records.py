@@ -104,6 +104,25 @@ class P13SoundRecordIndexTests(unittest.TestCase):
         self.config = self.root / "project-config.json"
         self.config.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
 
+    def test_optional_cue_index_query_and_version(self):
+        cue = {"id": "CUE-1", "kind": "bgm_cue", "cue_id": "CUE-1",
+               "cue_version": "1", "scope_ref": {"scene": "S1"},
+               "narrative_function": "收束悬念", "music_state": "exit",
+               "source_layer": "P13", "relation_to_p12": "none", "time_basis": "unset",
+               "cue_design_status": "planned", "audio_asset_status": "not_created",
+               "review_status": "not_reviewed", "rights_status": "unknown"}
+        write_records(self.root / "p13-sound.md", self.records + [cue])
+        result = query(self.config, "line-a", "bgm_cue", "CUE-1")
+        row, = result["records"]
+        self.assertEqual(row["payload"], cue)
+        self.assertEqual(row["version"]["revision"], "p13-r1")
+        self.assertEqual(len(row["version"]["sha256"]), 64)
+        self.assertEqual(query(self.config, "line-b", "bgm_cue")["records"], [])
+        cue["rights_status"] = "verified"
+        write_records(self.root / "p13-sound.md", [cue])
+        with self.assertRaises(ConfigError):
+            records(self.config, "line-a")
+
     def test_all_four_p13_record_kinds_are_indexed_with_source_versions(self):
         _, _, rows, diagnostics = records(self.config, "line-a")
         self.assertEqual(

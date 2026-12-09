@@ -373,11 +373,10 @@ def compile_video(payload):
     """Assemble the one approved seven-section body without semantic rewriting."""
     if not isinstance(payload, dict) or payload.get("schema_version") != 1:
         raise ConfigError("INVALID_SCHEMA", "schema_version must be 1")
-    if "segment" in payload:
-        structure = validate_segment(payload)
-        if structure["status"] == "ERROR":
-            codes = ", ".join(d["code"] for d in structure["diagnostics"] if d["severity"] == "error")
-            raise ConfigError("VIDEO_STRUCTURE_INVALID", codes)
+    structure = validate_segment(payload)
+    if structure["status"] == "ERROR":
+        codes = ", ".join(d["code"] for d in structure["diagnostics"] if d["severity"] == "error")
+        raise ConfigError("VIDEO_STRUCTURE_INVALID", codes)
     sections = payload.get("sections")
     if not isinstance(sections, dict):
         raise ConfigError("MISSING_SECTIONS", "sections object is required")

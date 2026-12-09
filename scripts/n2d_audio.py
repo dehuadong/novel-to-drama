@@ -4,22 +4,74 @@ Consumes explicit indexed records; it never infers missing creative facts.
 """
 from n2d_core import ConfigError
 
-KINDS = ("voice_profile", "utterance", "sound_event", "edit_link")
+KINDS = ("voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue")
 SECTIONS = (("voice_profile", "声音基准"), ("utterance", "逐句配音"),
-            ("sound_event", "声音事件"), ("edit_link", "剪辑关系"))
+            ("sound_event", "声音事件"), ("edit_link", "剪辑关系"), ("bgm_cue", "配乐设计"))
 
 
 def _diag(code, location, detail=""):
     return {"code": code, "location": location, "detail": detail}
 
 
+def validate_cue(p):
+    """Validate explicit cue declarations; evidence presence is not evidence verification."""
+    errors = []
+    for field in ("cue_id", "cue_version", "narrative_function"):
+        if not isinstance(p.get(field), str) or not p[field].strip():
+            errors.append(field)
+    if p.get("cue_id") != p.get("id"):
+        errors.append("cue_id")
+    if not isinstance(p.get("scope_ref"), dict) or not p["scope_ref"]:
+        errors.append("scope_ref")
+    for field, allowed in {
+        "music_state": ("enter", "continue", "change", "exit", "silence"),
+        "relation_to_p12": ("none", "supplement", "replace"),
+        "time_basis": ("unset", "estimated", "actual"),
+        "cue_design_status": ("planned", "revised", "approved"),
+        "audio_asset_status": ("not_created", "generated_or_sourced", "selected", "placed"),
+        "review_status": ("not_reviewed", "text_reviewed", "audio_reviewed"),
+        "rights_status": ("not_applicable", "unknown", "pending_check", "verified", "restricted"),
+    }.items():
+        if p.get(field) not in allowed:
+            errors.append(field)
+    refs = p.get("p12_audio_refs", [])
+    if not isinstance(refs, list) or any(not isinstance(ref, dict) or not ref for ref in refs):
+        errors.append("p12_audio_refs")
+    if p.get("source_layer") != "P13":
+        errors.append("source_layer")
+    if isinstance(refs, list):
+        for ref in refs:
+            if not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict) or not all(
+                    isinstance(ref.get(k), str) and ref[k].strip()
+                    for k in ("artifact_id", "record_id", "revision", "sha256", "selector")):
+                errors.append("p12_audio_refs")
+    if p.get("relation_to_p12") == "none" and refs:
+        errors.append("relation_to_p12")
+    if p.get("relation_to_p12") in ("supplement", "replace"):
+        if not refs or not isinstance(p.get("relation_basis"), dict) or not all(
+                isinstance(p["relation_basis"].get(k), str) and p["relation_basis"][k].strip()
+                for k in ("reason", "range", "approval")):
+            errors.append("relation_basis")
+    if p.get("time_basis") == "actual":
+        interval = p.get("actual_in_out")
+        if not isinstance(interval, dict) or not isinstance(interval.get("domain"), str) or not interval["domain"].strip() or type(interval.get("start_ms")) is not int or type(interval.get("end_ms")) is not int or not 0 <= interval["start_ms"] < interval["end_ms"] or not p.get("actual_time_evidence"):
+            errors.append("actual_in_out")
+    elif p.get("actual_in_out") is not None:
+        errors.append("actual_in_out")
+    if p.get("review_status") == "audio_reviewed" and (p.get("audio_asset_status") == "not_created" or not p.get("audio_review_evidence")):
+        errors.append("audio_review_evidence")
+    if p.get("rights_status") == "verified" and (p.get("audio_asset_status") == "not_created" or not p.get("rights_source")):
+        errors.append("rights_source")
+    return errors
+
+
 def validate_audio(data):
     diagnostics = []
-    if not isinstance(data, dict) or type(data.get("schema_version", 1)) is not int:
+    if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data["schema_version"] != 1:
         return {"status": "ERROR", "diagnostics": [_diag("INVALID_SCHEMA_VERSION", "schema_version")],
                 "coverage": {"records": 0}}
     scope = data.get("scope")
-    if not isinstance(scope, dict) or not scope.get("project") or not scope.get("workline"):
+    if not isinstance(scope, dict) or not all(isinstance(scope.get(k), str) and scope[k].strip() for k in ("project", "workline")):
         diagnostics.append(_diag("INVALID_SCOPE", "scope", "project and workline are required"))
     rows = data.get("records")
     if not isinstance(rows, list):
@@ -34,7 +86,16 @@ def validate_audio(data):
         payload = row["payload"]
         if payload.get("kind") != row["kind"] or payload.get("id") != row.get("id"):
             diagnostics.append(_diag("RECORD_IDENTITY_MISMATCH", loc))
-        key = (row.get("scope", {}).get("workline"), row.get("id"))
+        row_scope = row.get("scope")
+        if not isinstance(row_scope, dict) or not all(
+                isinstance(row_scope.get(k), str) and row_scope[k].strip()
+                for k in ("project", "workline")):
+            diagnostics.append(_diag("INVALID_SCOPE", f"{loc}.scope"))
+            continue
+        if not isinstance(row.get("id"), str) or not row["id"].strip():
+            diagnostics.append(_diag("INVALID_RECORD_ID", loc))
+            continue
+        key = (row_scope["workline"], row["id"])
         if key in seen:
             diagnostics.append(_diag("DUPLICATE_RECORD", loc, str(key)))
         seen.add(key)
@@ -43,11 +104,14 @@ def validate_audio(data):
             "utterance": {"script_locator": dict, "speaker_ref": str, "original_text": str},
             "sound_event": {"source_ref": str, "interval": dict},
             "edit_link": {"from_span": str, "to_span": str},
+            "bgm_cue": {},
         }[row["kind"]]
         for field, expected in required.items():
             value = payload.get(field)
             if not isinstance(value, expected) or (expected is str and not value.strip()):
                 diagnostics.append(_diag("MISSING_OR_INVALID_FIELD", f"{loc}.{field}"))
+        if row["kind"] == "bgm_cue":
+            diagnostics.extend(_diag("INVALID_CUE_FIELD", f"{loc}.{field}") for field in validate_cue(payload))
         if row["kind"] == "sound_event" and isinstance(payload.get("interval"), dict):
             interval = payload["interval"]
             start, end = interval.get("start_ms"), interval.get("end_ms")
@@ -77,6 +141,13 @@ def _record_text(row):
                 f"来源：{p['source_ref']}\n时间域：{interval['domain']}，"
                 f"{interval['start_ms']}–{interval['end_ms']} ms（{interval.get('status', 'unknown')}）\n"
                 f"声音设计：{p.get('description', p.get('material_or_timbre', '未指定'))}")
+    if row["kind"] == "bgm_cue":
+        fields = ("narrative_function", "emotional_curve", "music_state", "planned_in_out",
+                  "time_basis", "actual_in_out", "sonic_palette", "dialogue_sfx_avoidance",
+                  "search_terms", "selection_filters", "original_music_prompt", "restrictions",
+                  "relation_to_p12", "relation_basis", "cue_design_status", "audio_asset_status",
+                  "review_status", "rights_status")
+        return "\n".join(f"{k}：{p[k]}" for k in fields if p.get(k) not in (None, "", [], {}))
     return (f"剪辑关系：{p['from_span']} → {p['to_span']}\n"
             f"切换方式：{p.get('cut_kind', '未指定')}\n声桥：{p.get('sound_bridge', '未指定')}\n"
             f"依据：{p.get('rationale', '未指定')}")
@@ -130,7 +201,7 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
                     and row.get("scope", {}).get("workline") == scope.get("workline")]
     linked, has_refs, p12_sources = [], False, []
     for segment_row in segment_rows:
-        segment = segment_row.get("payload", {})
+        segment = segment_row.get("payload", {}).get("segment", {})
         refs = segment.get("sound_refs", []) if isinstance(segment, dict) else []
         if not isinstance(refs, list):
             diagnostics.append(_diag("INVALID_P12_SOUND_REFS", segment_row.get("id", "P12")))
@@ -170,10 +241,26 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
                     continue
                 if row not in linked:
                     linked.append(row)
-    selected = linked if has_refs else audio_rows
+    selected = list(linked) if has_refs else list(audio_rows)
+    if has_refs:
+        selected.extend(row for row in audio_rows if row.get("kind") == "bgm_cue"
+                        and row.get("scope") == scope and row not in selected)
     if has_refs and not linked:
         diagnostics.append(_diag("P13_AUDIO_NOT_LINKED", "records",
                                   "P12 sound_refs did not resolve to indexed P13 audio records"))
+    from n2d_package import _selector_exists
+    for row in selected:
+        if row.get("kind") != "bgm_cue":
+            continue
+        for ref in row["payload"].get("p12_audio_refs", []):
+            matches = [s for s in segment_rows if s.get("scope") == ref["scope"]
+                       and s.get("id") == ref["record_id"]
+                       and s.get("source_locator", {}).get("artifact_id") == ref["artifact_id"]
+                       and all(s.get("version", {}).get(k) == ref[k] for k in ("revision", "sha256"))]
+            if len(matches) != 1 or not _selector_exists(matches[0]["payload"], ref["selector"]):
+                diagnostics.append(_diag("CUE_P12_REFERENCE_UNRESOLVED", row["id"]))
+            elif matches[0] not in p12_sources:
+                p12_sources.append(matches[0])
     relevant = {row.get("id") for row in selected + segment_rows}
     relevant_paths = {row.get("source_locator", {}).get("path") for row in selected + segment_rows}
     if isinstance(index_diagnostics, list):

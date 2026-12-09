@@ -354,7 +354,7 @@ def main(argv=None):
                     if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
                         raise ConfigError("PACKAGE_SCOPE_MISMATCH", "audio scope must match --config and --workline")
                     p13_rows = [row for row in indexed if row.get("kind") in
-                                ("voice_profile", "utterance", "sound_event", "edit_link")]
+                                ("voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue")]
                     data["records"] = p13_rows
                     integrated = validate_audio_sources(data, indexed, index_diagnostics)
                     validation["diagnostics"] = integrated["diagnostics"]

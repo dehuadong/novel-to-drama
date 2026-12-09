@@ -7,6 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+from n2d_core import ConfigError
 from n2d_audio import compile_audio, validate_audio, validate_audio_sources
 from n2d_compile import compile_prompt
 
@@ -81,6 +82,81 @@ class AudioCompilerTests(unittest.TestCase):
         data = audio_input()
         data["records"].append(data["records"][0])
         self.assertEqual(validate_audio(data)["status"], "ERROR")
+
+    def test_cue_p12_pinned_reference(self):
+        from n2d_audio import validate_audio_sources
+        data = audio_input()
+        ref = {"scope": data["scope"], "artifact_id": "p12-source",
+               "record_id": "SEG-1", "revision": "r2", "sha256": "a" * 64,
+               "selector": "/music/0"}
+        cue = record("bgm_cue", "CUE-1", {
+            "cue_id": "CUE-1", "cue_version": "1", "scope_ref": {"scene": "S1"},
+            "narrative_function": "收束悬念", "music_state": "exit", "source_layer": "P13",
+            "relation_to_p12": "replace", "p12_audio_refs": [ref],
+            "relation_basis": {"reason": "避让对白", "range": "S1", "approval": "设计确认"},
+            "time_basis": "unset", "cue_design_status": "planned",
+            "audio_asset_status": "not_created", "review_status": "not_reviewed",
+            "rights_status": "unknown"})
+        data["records"].append(cue)
+        segment = {"id": "SEG-1", "kind": "generation_segment", "scope": data["scope"],
+                   "source_locator": {"artifact_id": "p12-source"},
+                   "version": {"revision": "r2", "sha256": "a" * 64},
+                   "payload": {"music": [{"id": "M1"}]}}
+        indexed = data["records"] + [segment]
+        self.assertEqual(validate_audio_sources(data, indexed)["status"], "OK")
+        for field, bad in (("revision", "stale"), ("selector", "/music/9")):
+            old = ref[field]
+            ref[field] = bad
+            self.assertIn("CUE_P12_REFERENCE_UNRESOLVED",
+                          {d["code"] for d in validate_audio_sources(data, indexed)["diagnostics"]})
+            ref[field] = old
+
+    def test_optional_cue_and_independent_evidence_states(self):
+        data = audio_input()
+        cue = record("bgm_cue", "CUE-1", {
+            "cue_id": "CUE-1", "cue_version": "1", "scope_ref": {"scene": "S1"},
+            "narrative_function": "门外动静前收束", "music_state": "exit",
+            "source_layer": "P13", "relation_to_p12": "none", "time_basis": "estimated",
+            "cue_design_status": "approved", "audio_asset_status": "not_created",
+            "review_status": "text_reviewed", "rights_status": "unknown",
+            "original_music_prompt": "稀疏木质打击，无人声。"})
+        data["records"].append(cue)
+        self.assertEqual(validate_audio(data)["status"], "OK")
+        self.assertIn("稀疏木质打击，无人声。", compile_audio(data)["prompt"])
+        self.assertEqual(compile_audio(data)["semantic_status"], "NEEDS_REVIEW")
+        for field, value in (("review_status", "audio_reviewed"),
+                             ("rights_status", "verified"), ("time_basis", "actual"),
+                             ("relation_to_p12", "replace")):
+            original = cue["payload"][field]
+            cue["payload"][field] = value
+            self.assertEqual(validate_audio(data)["status"], "ERROR")
+            cue["payload"][field] = original
+        data["records"].pop()
+        self.assertNotIn("配乐设计", compile_audio(data)["section_order"])
+
+    def test_explicit_schema_and_scope_diagnostics(self):
+        for version in (None, True, "1", 1.0, 2):
+            data = audio_input()
+            data["schema_version"] = version
+            self.assertEqual(validate_audio(data)["diagnostics"][0]["code"], "INVALID_SCHEMA_VERSION")
+        data = audio_input()
+        del data["schema_version"]
+        self.assertEqual(validate_audio(data)["diagnostics"][0]["code"], "INVALID_SCHEMA_VERSION")
+        for scope in (None, [], "line-a", {}, {"project": "demo", "workline": 1}):
+            for record_scope in (False, True):
+                data = audio_input()
+                target = data["records"][0] if record_scope else data
+                target["scope"] = scope
+                result = validate_audio(data)
+                self.assertEqual(result["status"], "ERROR")
+                self.assertIn("INVALID_SCOPE", {d["code"] for d in result["diagnostics"]})
+                with self.assertRaises(ConfigError) as error:
+                    compile_audio(data)
+                self.assertEqual(error.exception.code, "AUDIO_STRUCTURE_INVALID")
+        data = audio_input()
+        data["records"][0]["id"] = []
+        self.assertIn("INVALID_RECORD_ID", {d["code"] for d in validate_audio(data)["diagnostics"]})
+        self.assertEqual(validate_audio(audio_input())["status"], "OK")
 
     def test_unknown_schema_scope_and_record_shapes_are_rejected(self):
         data = audio_input()
@@ -161,8 +237,8 @@ class AudioProjectIntegrationTests(unittest.TestCase):
                                     json.dumps(row["payload"], ensure_ascii=False), "```", ""])
             (root / "audio.md").write_text("\n".join(audio_lines), encoding="utf-8")
             segment = {"id": "SEG-1", "kind": "generation_segment",
-                       "sound_refs": [{"scope": {"project": "demo", "workline": "line-a"},
-                                       "artifact_id": "p13-audio", "revision": "r3"}]}
+                       "segment": {"sound_refs": [{"scope": {"project": "demo", "workline": "line-a"},
+                                       "artifact_id": "p13-audio", "revision": "r3"}]}}
             (root / "segments.md").write_text(
                 "<!-- N2D-RECORD: SEG-1 -->\n\n```json\n"
                 + json.dumps(segment, ensure_ascii=False) + "\n```\n",
@@ -206,19 +282,29 @@ class AudioProjectIntegrationTests(unittest.TestCase):
         data = audio_input()
         indexed = data["records"]
         segment = {"id": "SEG-1", "kind": "generation_segment",
-                   "scope": data["scope"], "payload": {"sound_refs": [{
+                   "scope": data["scope"], "payload": {"segment": {"sound_refs": [{
                        "scope": data["scope"], "artifact_id": "p13-source",
-                       "revision": "r1", "record_id": "SOUND-1"}]}}
+                       "revision": "r1", "record_id": "SOUND-1"}]}}}
         result = validate_audio_sources(data, indexed + [segment])
         self.assertEqual(result["status"], "OK", result["diagnostics"])
         self.assertEqual([row["id"] for row in result["records"]], ["SOUND-1"])
+        cue = record("bgm_cue", "CUE-1", {
+            "cue_id": "CUE-1", "cue_version": "1", "scope_ref": {"scene": "S1"},
+            "narrative_function": "场末收束", "music_state": "exit",
+            "source_layer": "P13", "relation_to_p12": "none", "time_basis": "unset",
+            "cue_design_status": "planned", "audio_asset_status": "not_created",
+            "review_status": "not_reviewed", "rights_status": "unknown"})
+        indexed.append(cue)
+        result = validate_audio_sources(data, indexed + [segment])
+        self.assertEqual(result["status"], "OK", result["diagnostics"])
+        self.assertEqual([row["id"] for row in result["records"]], ["SOUND-1", "CUE-1"])
 
     def test_audio_source_reference_revision_mismatch_is_rejected(self):
         data = audio_input()
         indexed = data["records"]
         segment = {"id": "SEG-1", "kind": "generation_segment",
-                   "scope": data["scope"], "payload": {"sound_refs": [
-                       {"scope": data["scope"], "artifact_id": "p13-source", "revision": "stale"}]}}
+                   "scope": data["scope"], "payload": {"segment": {"sound_refs": [
+                       {"scope": data["scope"], "artifact_id": "p13-source", "revision": "stale"}]}}}
         result = validate_audio_sources(data, indexed + [segment])
         self.assertEqual(result["status"], "ERROR")
         self.assertIn("P12_SOUND_REFERENCE_STALE", {d["code"] for d in result["diagnostics"]})
