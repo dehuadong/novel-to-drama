@@ -345,7 +345,25 @@ def main(argv=None):
                     from n2d_project import records
                     if not args.range or args.range == "*":
                         raise ConfigError("P12_RANGE_SCOPE_REQUIRED", "video compilation requires one explicit --range")
-                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline, args.range)
+                    project_data, project_root, indexed, index_diagnostics = records(args.config, args.workline, args.range)
+                    from n2d_core import select_part, inside, script_path
+                    state_path = inside(project_root, select_part(project_data, "production")["state_path"])
+                    source_guards = [
+                        {"path": str(Path(args.config).resolve()),
+                         "sha256": hashlib.sha256(Path(args.config).read_bytes()).hexdigest()},
+                        {"path": str(state_path),
+                         "sha256": hashlib.sha256(state_path.read_bytes()).hexdigest()}
+                    ]
+                    for row in indexed:
+                        source_guards.append({
+                            "path": str(inside(project_root, row["source_locator"]["path"])),
+                            "sha256": row["version"]["sha256"]
+                        })
+                    script_ref_for_guard = project_data.get("inputs", {}).get("script_ref")
+                    if script_ref_for_guard:
+                        script_file = script_path(project_root, project_data)
+                        source_guards.append({"path": str(script_file),
+                                              "sha256": hashlib.sha256(script_file.read_bytes()).hexdigest()})
                     if (data.get("scope", {}).get("project") != project_data["project_id"]
                             or data.get("scope", {}).get("workline") != args.workline
                             or data.get("scope", {}).get("range") != args.range):
