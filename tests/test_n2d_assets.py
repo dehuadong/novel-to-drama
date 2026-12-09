@@ -187,5 +187,29 @@ class ProjectAssetTests(unittest.TestCase):
                 self.assertEqual([r["id"] for r in call("query", "--kind", "alias", "--id", alias)["records"]], [key])
 
 
+            # Persist the reviewed case decisions, then query the actual records.
+            decisions = [
+                {"id": "C-01-DISGUISE", "kind": "variant", "asset_ref": "C-01", "appearance_reference": "C-02"},
+                {"id": "C-04", "kind": "asset", "aliases": ["幼女"], "identity_id": "C-04", "reincarnation_of": "C-01"},
+                {"id": "L-01-YARD", "kind": "asset", "parent_asset": "L-01"},
+                {"id": "L-01-STUDY", "kind": "asset", "parent_asset": "L-01"},
+                {"id": "L-01-FIRE", "kind": "variant", "asset_ref": "L-01"},
+                {"id": "L-02", "kind": "asset", "aliases": ["西宅"]},
+                {"id": "P-05", "kind": "asset", "aliases": ["另一根木杖"]},
+                {"id": "P-04", "kind": "asset", "quantity": 10},
+                {"id": "V-01", "kind": "asset", "effect_target": "P-05"},
+                {"id": "C-04-MASTER", "kind": "image_target", "asset_ref": "C-04",
+                 "identity_id": "C-04", "template_id": "CHAR-4", "status": "planned"},
+            ]
+            with (root / "supplement.md").open("a", encoding="utf-8") as stream:
+                for row in decisions:
+                    stream.write("\n<!-- N2D-RECORD: " + row["id"] + " -->\n\n```json\n" + json.dumps(row) + "\n```\n")
+            for row in decisions:
+                matches = call("query", "--kind", row["kind"], "--id", row["id"])["records"]
+                self.assertEqual([m["payload"] for m in matches], [row])
+            self.assertEqual([r["id"] for r in call("query", "--kind", "variant", "--id", "C-01")["records"]], ["C-01-DISGUISE"])
+            self.assertEqual([r["id"] for r in call("query", "--kind", "alias", "--id", "木杖")["records"]], ["P-02"])
+
+
 if __name__ == "__main__":
     unittest.main()
