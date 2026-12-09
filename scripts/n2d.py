@@ -428,8 +428,10 @@ def main(argv=None):
                         if identity in seen_versions:
                             continue
                         seen_versions.add(identity)
+                        ref_scope = ref.get("scope", {})
                         matches = [row for row in catalog
-                                   if row.get("scope") == ref.get("scope")
+                                   if isinstance(row.get("scope"), dict)
+                                   and all(row["scope"].get(key) == value for key, value in ref_scope.items())
                                    and row.get("artifact_id") == ref.get("artifact_id")
                                    and row.get("revision") == ref.get("revision")
                                    and (ref.get("record_id") is None or row.get("record_id") == ref.get("record_id"))]
