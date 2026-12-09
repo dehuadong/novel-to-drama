@@ -1,3 +1,4 @@
+import hashlib
 import json
 import sys
 import tempfile
@@ -37,6 +38,8 @@ class ConfiguredValidationTests(unittest.TestCase):
         report_path = f"{phase}-report.md"
         (self.root / artifact_path).write_text(f"{phase} output", encoding="utf-8")
         (self.root / report_path).write_text(f"{phase} report", encoding="utf-8")
+        artifact_file = self.root / artifact_path
+        report_file = self.root / report_path
         state["artifacts"].append({
             "artifact_id": artifact_id, "owner_phase": phase, "path": artifact_path,
             "revision": "1", "kind": "phase_output", "workline": "one",
@@ -44,7 +47,10 @@ class ConfiguredValidationTests(unittest.TestCase):
         })
         state["workflow"]["phase_handoffs"][f"{phase}::one::all"] = {
             "phase": phase, "status": "accepted", "workline": "one", "range": "all",
-            "report_path": report_path, "artifact_refs": [artifact_id]
+            "report_path": report_path, "report_sha256": hashlib.sha256(report_file.read_bytes()).hexdigest(),
+            "artifact_refs": [artifact_id],
+            "artifact_versions": [{"artifact_id": artifact_id, "revision": "1",
+                                   "sha256": hashlib.sha256(artifact_file.read_bytes()).hexdigest()}]
         }
 
     def test_production_without_frontend_and_requires_user_handoff(self):
@@ -72,7 +78,9 @@ class ConfiguredValidationTests(unittest.TestCase):
         report.write_text("本项目不启用独立P13声音剪辑阶段", encoding="utf-8")
         state["workflow"]["phase_handoffs"]["P13::one::all"] = {
             "phase": "P13", "status": "not_applicable", "workline": "one", "range": "all",
-            "report_path": "P13-not-applicable.md", "artifact_refs": []
+            "report_path": "P13-not-applicable.md",
+            "report_sha256": hashlib.sha256(report.read_bytes()).hexdigest(),
+            "artifact_refs": [], "artifact_versions": []
         }
         self.write_state(state)
         result = validate_configured(self.config, "production", "P14", "one")
