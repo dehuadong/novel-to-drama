@@ -565,3 +565,52 @@ def check_prompt_references(prompt, references):
     remainder = re.sub(r"\[REF:[^\[\]]+\]", "", prompt)
     check("TEMPLATE_VARIABLES", not re.search(r"〔|〕|\[REF:|\{\{.*?\}\}", remainder))
     return checks
+def scoped_artifacts(records, workline, ownership):
+    """Use explicit ownership only; shared records require explicit designation."""
+    from n2d_core import ConfigError
+    if not isinstance(workline, str) or not workline or workline == "shared":
+        raise ConfigError("INVALID_WORKLINE", str(workline))
+    by_id = {}
+    for record in records:
+        key = record.get("artifact_id")
+        if not key or key in by_id:
+            raise ConfigError("ARTIFACT_ID_INVALID", str(key))
+        by_id[key] = record
+    if set(ownership) - set(by_id):
+        raise ConfigError("UNKNOWN_OWNERSHIP_ID", str(sorted(set(ownership) - set(by_id))))
+    selected, unresolved, excluded = [], [], []
+    for key, record in by_id.items():
+        owner = ownership.get(key, record.get("workline"))
+        if owner in (workline, "shared"):
+            selected.append(record)
+        elif not owner:
+            unresolved.append(key)
+        else:
+            excluded.append(key)
+    return {"artifacts": selected, "unresolved": unresolved, "excluded": excluded}
+
+
+def dependency_checks(records, workline, ownership):
+    view = scoped_artifacts(records, workline, ownership)
+    allowed = {a["artifact_id"]: a for a in view["artifacts"]}
+    checks = []
+    for record in allowed.values():
+        for dep in record.get("depends_on", []) or []:
+            if isinstance(dep, str):
+                dep = {"artifact_id": dep}
+            if not isinstance(dep, dict) or not isinstance(dep.get("artifact_id"), str):
+                checks.append({"id": "ARTIFACT_DEPENDENCY", "status": "FAIL",
+                               "artifact_id": record["artifact_id"], "dependency": None})
+                continue
+            if dep.get("historical"):
+                continue
+            key = dep["artifact_id"]
+            target = allowed.get(key)
+            status = ("UNVERIFIED" if key in view["unresolved"] else
+                      "FAIL" if not target or target.get("status") != "accepted" else
+                      "UNVERIFIED" if not dep.get("version") else
+                      "PASS" if target.get("version") == dep["version"] else "FAIL")
+            checks.append({"id": "ARTIFACT_DEPENDENCY", "status": status,
+                           "artifact_id": record["artifact_id"], "dependency": key})
+    return checks
+
