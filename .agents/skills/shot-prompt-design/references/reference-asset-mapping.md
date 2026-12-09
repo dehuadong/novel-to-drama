@@ -44,3 +44,11 @@
 3. 素材已取得并可核验：记录实际素材身份及可见职责。
 4. 实际挂载：仅在未来媒体制作阶段按平台入口记录，当前不要求。
 不能把未填的专业模板变量与已明确职责的计划素材占位混淆；不得虚构真实文件、真实图号或实际挂载；不能虚构真实媒体已存在。
+
+## P12素材接线计划归档
+
+本计划由 N2D-P12-T02 负责，作为P12自己的 `reference_plan` 产物归档到P12阶段实际目录。目录由P12技能按项目组织确定，不使用P0固定路径，也不复制P10/P11事实源。
+
+每个计划引用必须保存完整Ref：project/workline（适用时range）、artifact_id、record_id、revision；可验证时附sha256。逻辑素材ID在同一项目/工作线范围内稳定；更换来源版本必须更新接线计划revision并复核生成段。计划状态（planned/provided_unverified/verified）与实际挂载状态分开，当前文字提示词阶段不得伪称mounted。
+
+P12登记时使用 `owner_phase=P12`、`owner_task=N2D-P12-T02`、实际range、实际path和revision。P12阶段交接时，生成段的 `reference_plan_ref` 必须准确解析到已登记的本计划版本；不可解析、跨工作线未授权或版本过期均阻断交接。

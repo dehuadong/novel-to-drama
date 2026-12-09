@@ -150,12 +150,13 @@ def records(config, workline, range_id=None):
     if not workline.strip():
         raise ConfigError("MISSING_FIELD", "workline")
     range_scoped_artifacts = [a for a in state.get("artifacts", [])
-                              if a.get("kind") in ("asset_inventory", "asset_supplement", "storyboard")
+                              if a.get("kind") in ("asset_inventory", "asset_supplement", "storyboard",
+                                                   "generation_segments", "reference_plan")
                               and (a.get("workline") == workline or workline in a.get("shared_with", []))
                               and a.get("range") not in (None, "all")]
     if range_scoped_artifacts and range_id is None:
         diagnostics.append({"code": "RANGE_SCOPE_REQUIRED",
-                            "detail": "P10 asset sources exist in batch-specific ranges; query with an explicit --range"})
+                            "detail": "P10-P12 range-scoped artifacts exist; query with an explicit --range"})
     for artifact in state.get("artifacts", []):
         shared = artifact.get("shared_with", [])
         if not isinstance(shared, list) or any(not isinstance(v, str) for v in shared):
@@ -166,7 +167,8 @@ def records(config, workline, range_id=None):
         if not isinstance(shared_ranges, list) or any(not isinstance(v, str) for v in shared_ranges):
             raise ConfigError("INVALID_SHARED_RANGE_SCOPE", str(artifact.get("artifact_id")))
         artifact_range = artifact.get("range")
-        if artifact.get("kind") in ("asset_inventory", "asset_supplement", "storyboard") and range_id is not None and range_id != "*":
+        if artifact.get("kind") in ("asset_inventory", "asset_supplement", "storyboard",
+                                    "generation_segments", "reference_plan") and range_id is not None and range_id != "*":
             if artifact_range is None:
                 diagnostics.append({"code": "ARTIFACT_RANGE_UNVERIFIED",
                                     "artifact_id": artifact.get("artifact_id")})
@@ -225,6 +227,22 @@ def records(config, workline, range_id=None):
         if artifact.get("kind") == "storyboard" and owner_phase == "P11" and artifact.get("owner_task") != "N2D-P11-T04":
             diagnostics.append({"code": "P11_STORYBOARD_OWNER_TASK_UNVERIFIED",
                                 "artifact_id": artifact.get("artifact_id")})
+        if artifact.get("kind") == "generation_segments":
+            if owner_phase != "P12":
+                diagnostics.append({"code": "P12_GENERATION_SEGMENTS_OWNER_MISMATCH",
+                                    "artifact_id": artifact.get("artifact_id"), "owner_phase": owner_phase})
+                continue
+            if artifact.get("owner_task") != "N2D-P12-T03":
+                diagnostics.append({"code": "P12_GENERATION_SEGMENTS_OWNER_TASK_UNVERIFIED",
+                                    "artifact_id": artifact.get("artifact_id")})
+        if artifact.get("kind") == "reference_plan":
+            if owner_phase != "P12":
+                diagnostics.append({"code": "P12_REFERENCE_PLAN_OWNER_MISMATCH",
+                                    "artifact_id": artifact.get("artifact_id"), "owner_phase": owner_phase})
+                continue
+            if artifact.get("owner_task") != "N2D-P12-T02":
+                diagnostics.append({"code": "P12_REFERENCE_PLAN_OWNER_TASK_UNVERIFIED",
+                                    "artifact_id": artifact.get("artifact_id")})
         if artifact.get("kind") in ("asset_inventory", "asset_supplement") and owner_phase == "P10" and not artifact.get("owner_task"):
             diagnostics.append({"code": "P10_ASSET_OWNER_TASK_UNVERIFIED",
                                 "artifact_id": artifact.get("artifact_id")})
@@ -234,6 +252,14 @@ def records(config, workline, range_id=None):
                 raise ConfigError("INVALID_RECORD", match[1])
             if artifact.get("kind") == "storyboard" and payload.get("kind") != "storyboard":
                 diagnostics.append({"code": "P11_STORYBOARD_RECORD_KIND_MISMATCH",
+                                    "artifact_id": artifact.get("artifact_id"), "record_id": match[1]})
+                continue
+            if artifact.get("kind") == "generation_segments" and payload.get("kind") != "generation_segment":
+                diagnostics.append({"code": "P12_GENERATION_SEGMENT_RECORD_KIND_MISMATCH",
+                                    "artifact_id": artifact.get("artifact_id"), "record_id": match[1]})
+                continue
+            if artifact.get("kind") == "reference_plan" and payload.get("kind") != "reference_plan":
+                diagnostics.append({"code": "P12_REFERENCE_PLAN_RECORD_KIND_MISMATCH",
                                     "artifact_id": artifact.get("artifact_id"), "record_id": match[1]})
                 continue
             if artifact.get("kind") in ("asset_inventory", "asset_supplement") and payload.get("kind") not in ("asset", "variant", "image_target"):
