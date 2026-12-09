@@ -463,6 +463,11 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
         return {"status": "ERROR", "diagnostics": [_diag("MISSING_SCOPE", "P12 scope is required")],
                 "coverage": {"shots": 0, "phases": 0, "assets": 0}}
     scope = payload["scope"]
+    segment_range = scope.get("range")
+    if not isinstance(segment_range, str) or not segment_range.strip() or segment_range == "*":
+        return {"status": "ERROR", "diagnostics": [_diag("P12_RANGE_SCOPE_REQUIRED",
+                "P12 video validation requires one explicit production range")],
+                "coverage": {"shots": 0, "phases": 0, "assets": 0}}
     segment = payload.get("segment")
     if not isinstance(segment, dict):
         return {"status": "ERROR", "diagnostics": [_diag("MISSING_SEGMENT", "P12 segment object is required")],
@@ -484,10 +489,17 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
         if (not isinstance(ref_scope, dict)
                 or ref_scope.get("project") != scope.get("project")
                 or not isinstance(ref_scope.get("workline"), str)
-                or not ref_scope.get("workline").strip()):
+                or not ref_scope.get("workline").strip()
+                or not isinstance(ref_scope.get("range"), str)
+                or not ref_scope.get("range").strip()):
             diagnostics.append(_diag("PROJECT_REFERENCE_SCOPE_MISMATCH", label, ref=ref))
             return None
         ref_workline = ref_scope["workline"]
+        ref_range = ref_scope["range"]
+        if ref_range not in (segment_range, "all"):
+            diagnostics.append(_diag("PROJECT_REFERENCE_RANGE_MISMATCH", label,
+                                     ref={"expected": segment_range, "actual": ref_range}))
+            return None
         cross_workline = ref_workline != scope.get("workline")
         if cross_workline and not allow_shared:
             diagnostics.append(_diag("PROJECT_REFERENCE_SCOPE_MISMATCH", label, ref=ref))
@@ -500,6 +512,7 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
                       and row.get("kind") in kinds
                       and row.get("scope", {}).get("project") == scope.get("project")
                       and row.get("scope", {}).get("workline") == ref_workline
+                      and row.get("scope", {}).get("range") in (ref_range, "all")
                       and row.get("source_locator", {}).get("artifact_id") == artifact_id
                       and (ref.get("record_id") is None or row.get("id") == ref.get("record_id"))]
         if not candidates:
@@ -550,6 +563,8 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
     for key in ("entry_state_ref", "exit_state_ref"):
         row = resolve(segment.get(key), "segment." + key, {"storyboard"})
         if row is not None:
+            if row.get("source_locator", {}).get("owner_phase") != "P11" or row.get("source_locator", {}).get("owner_task") != "N2D-P11-T04":
+                diagnostics.append(_diag("P11_STORYBOARD_OWNER_INVALID", "P12 requires the registered P11-T04 storyboard source"))
             storyboard_refs.append(row)
     if storyboard_refs:
         unique = {(r["id"], r["source_locator"]["artifact_id"], r["version"]["revision"]) for r in storyboard_refs}
@@ -612,8 +627,13 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
         propagate_index_diagnostics(plan_row, "P12 reference plan")
     if plan_row is not None:
         plan_scope = plan_row.get("scope", {})
-        if any(plan_scope.get(key) != scope.get(key) for key in ("project", "workline")):
-            diagnostics.append(_diag("REFERENCE_PLAN_SCOPE_MISMATCH", "P12 reference plan project/workline mismatch"))
+        if (any(plan_scope.get(key) != scope.get(key) for key in ("project", "workline"))
+                or plan_scope.get("range") not in (segment_range, "all")):
+            diagnostics.append(_diag("REFERENCE_PLAN_SCOPE_MISMATCH", "P12 reference plan project/workline/range mismatch"))
+        if (plan_row.get("source_locator", {}).get("owner_phase") != "P12"
+                or plan_row.get("source_locator", {}).get("owner_task") != "N2D-P12-T02"):
+            diagnostics.append(_diag("REFERENCE_PLAN_OWNER_INVALID",
+                                     "P12 reference plan must be registered under N2D-P12-T02"))
 
     asset_count = 0
     references = segment.get("reference_plan", [])
