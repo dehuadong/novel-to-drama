@@ -489,3 +489,12 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 抽查74组风格库Schema/索引/检索/推荐/阶段提取和P10合成提示词样例。结构与索引通过不等于74卡逐卡专业审查或真实模型生成效果验收。
 - 已纠正AUD-D5-005/AUD-D7-029及报告03/05的范围：只保留提示词容量上限问题，移除时长、参考数量等无关扩展。该项只需纠正对应上限与测试。
 - `AUD-D7-002`继续needs_research；尚未完成所有31个测试文件的每条断言逐项审查。
+
+
+### G01第四批（07）：旧Validator测试契约完整范围
+
+- 证据报告：[`G01-D7-test-assertion-semantic-review-07.md`](G01-D7-test-assertion-semantic-review-07.md)。
+- 逐段核对`tests/test_n2d_validation.py`：旧Validator活动测试覆盖P0、P1/P2、P4/P5、P10/P11及旧通用阶段/工件门禁，不限于此前举例的P1/P10。
+- 同文件中三项`validate_skills`测试仍属当前技能开发检查，应迁移保留；其余调用旧Validator的项目布局测试应随旧实现一起退役。
+- 保留新版CLI拒绝legacy/旧参数的负例，以及新版`validate_configured`、`check_prompt_references`、作用域/依赖图和技能校验共享功能；不保留旧项目兼容。
+- `AUD-D4-016`、`AUD-D7-011`、`AUD-D7-012`继续confirmed；`AUD-D7-002`继续needs_research。
