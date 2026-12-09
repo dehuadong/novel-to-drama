@@ -83,6 +83,34 @@ class AudioCompilerTests(unittest.TestCase):
         data["records"].append(data["records"][0])
         self.assertEqual(validate_audio(data)["status"], "ERROR")
 
+    def test_cue_p12_pinned_reference(self):
+        from n2d_audio import validate_audio_sources
+        data = audio_input()
+        ref = {"scope": data["scope"], "artifact_id": "p12-source",
+               "record_id": "SEG-1", "revision": "r2", "sha256": "a" * 64,
+               "selector": "/music/0"}
+        cue = record("bgm_cue", "CUE-1", {
+            "cue_id": "CUE-1", "cue_version": "1", "scope_ref": {"scene": "S1"},
+            "narrative_function": "收束悬念", "music_state": "exit", "source_layer": "P13",
+            "relation_to_p12": "replace", "p12_audio_refs": [ref],
+            "relation_basis": {"reason": "避让对白", "range": "S1", "approval": "设计确认"},
+            "time_basis": "unset", "cue_design_status": "planned",
+            "audio_asset_status": "not_created", "review_status": "not_reviewed",
+            "rights_status": "unknown"})
+        data["records"].append(cue)
+        segment = {"id": "SEG-1", "kind": "generation_segment", "scope": data["scope"],
+                   "source_locator": {"artifact_id": "p12-source"},
+                   "version": {"revision": "r2", "sha256": "a" * 64},
+                   "payload": {"music": [{"id": "M1"}]}}
+        indexed = data["records"] + [segment]
+        self.assertEqual(validate_audio_sources(data, indexed)["status"], "OK")
+        for field, bad in (("revision", "stale"), ("selector", "/music/9")):
+            old = ref[field]
+            ref[field] = bad
+            self.assertIn("CUE_P12_REFERENCE_UNRESOLVED",
+                          {d["code"] for d in validate_audio_sources(data, indexed)["diagnostics"]})
+            ref[field] = old
+
     def test_optional_cue_and_independent_evidence_states(self):
         data = audio_input()
         cue = record("bgm_cue", "CUE-1", {
