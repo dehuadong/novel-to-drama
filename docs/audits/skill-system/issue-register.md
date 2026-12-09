@@ -42,8 +42,8 @@
 | AUD-D7-008 | D7 | 当前阶段路由测试只验证P0—P14专项入口存在，没有逐项验证workflow-anchors中声明的全部任务锚点都能在对应技能中唯一定位，因此未发现P6-T01—T04缺少实际锚点 | resolved | S2 |
 | AUD-D7-009 | D7 | `test_cross_stage_skill_routing.py` 只验证fixture列出的技能入口、任务标记及模块锚点存在，不验证这些模块能否通过task-definitions/resource-registry实际装配；因此fixture列出P10-M10仍可通过，尽管机械层无法按资源ID加载M10 | resolved | S1 |
 | AUD-D7-010 | D7 | `validate_skills()` 的任务唯一性检查通过匹配`### N2D-Px-Tnn`标题文本完成，而不是扫描正式HTML任务锚点；`test_n2d_resources.py`只验证“已存在的锚点”位置正确，不对照workflow-anchors声明的任务范围检查缺失锚点，导致P6任务缺失未被发现 | resolved | S2 |
-| AUD-D7-011 | D7 | P1旧布局核验器测试保留`base_source_refs`及六份附属文件的历史断言；旧核验器/旧测试不属于当前工作流，不要求修复或纳入新版P1验收 | not_an_issue | S1 |
-| AUD-D7-012 | D7 | 旧布局任务状态测试依赖历史`TASKS`范围；该旧测试及核验器已退出当前工作流，不作为新版阶段任务覆盖依据，无需同步修复 | not_an_issue | S2 |
+| AUD-D7-011 | D7 | `tests/test_n2d_validation.py`仍通过旧Validator测试P1来源登记、base_source_refs、冻结编辑版及附属文件门槛；该测试文件被当前CI的unittest discover自动执行，与新版P1工作边界冲突 | confirmed | S1 |
+| AUD-D7-012 | D7 | `tests/test_n2d_validation.py`仍通过旧Validator测试历史TASKS范围、00-project清单及P0—P14阶段门禁；该测试文件被当前CI自动执行，不能视为已退出活动测试范围 | confirmed | S2 |
 | AUD-D7-013 | D7 | P10场景/道具任务测试只验证选中了对应图像模板及复杂空间M08，没有断言场景任务排除不相关道具模块、道具任务排除不相关场景模块；因此T04必需资源过度加载未被发现 | resolved | S2 |
 | AUD-D7-014 | D7 | P0资源测试覆盖T01—T05的实际资源读取，但P1—P4没有对应的任务锚点覆盖/唯一性回归；`validate_skills()`只检查任务标题唯一性，不核对HTML锚点与workflow-anchors任务范围，无法防止P1—P4入口/任务锚点漂移 | resolved | S2 |
 | AUD-D7-015 | D7 | P6在workflow-anchors中正式声明T01—T04，并明确要求任务锚点标记实际执行小节；总控SKILL仅以反引号任务清单列出四项，没有对应HTML任务锚点，现有测试只检查P6入口而未发现任务锚点缺失 | resolved | S2 |
@@ -64,7 +64,7 @@
 | AUD-D7-027 | D7 | `tests/test_n2d_package.py::test_cli_resolves_script_and_asset_refs_from_project_index`只集成验证正式剧本输入与P10资产记录；没有在同一P14 package中组合消费P11 storyboard、P12 generation_segment/参考映射及P13声音记录，也未验证P12→P13声音引用与多阶段来源版本闭合。各阶段单测不能替代P10—P13来源族的P14端到端集成回归 | resolved | S2 |
 | AUD-D4-018 | D4 | I06-02C的P14 package机械契约、CLI和测试已存在，但P14-T05技能任务未明确package编译的适用条件、输入JSON由何种源稿/交付清单派生，以及PARTIAL/ERROR结果如何回写任务/验收边界。需研究显式流程衔接，避免强制所有简单任务调用CLI | resolved | S2 |
 | AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | resolved | S2 |
-| AUD-D4-016 | D4/D7 | 旧legacy子命令和包装器已退役；PR #188删除scripts/n2d.py的--project别名，project、video-check只接受--config，CLI负例确认旧参数返回INVALID_ARGUMENTS | resolved | PR #188：scripts/n2d.py的project、video-check仅接受--config；CLI负例确认--project被INVALID_ARGUMENTS拒绝；旧legacy子命令/包装器继续保持退役 |
+| AUD-D4-016 | D4/D7 | 旧包装器、legacy子命令和--project别名已删除，但scripts/n2d_validation.py仍保留旧Validator类及旧cli(mode, argv)；tests/test_n2d_validation.py仍调用旧实现并被CI执行，旧体系未彻底退役 | confirmed | G01第四批：确认旧Validator与旧项目测试仍在活动源码/CI范围；新版validate_configured/check_prompt_references/validate_skills须保留 |
 | AUD-D4-008 | D4/D5 | 经重新读取当前`tests/fixtures/cross_stage_skill_routing_cases.json`，RT-13完整重做P11只列M01—M04、M07—M09，并未把M05/M06列为必需模块；task-definitions将M05/M06按动作复杂度/术法VFX条件加载，fixture与任务条件一致。原登记依据与当前文件不符，撤销该问题 | not_an_issue | S2 |
 
 
@@ -426,3 +426,13 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 区分：T04的M01—M03专业写作方法归 `screenplay-writing.md`；T02诊断、T03编辑流程、T05连续性审读、T06独立审稿、T07复审、T08定稿交付归 `p9-editorial-pipeline.md`。摘要/引用不等于重复事实源。
 - 测试现状：已有测试检查T01—T08锚点和T04资源引用，但未检查同一专业规则是否在多个文件重复定义。
 - 状态从 `probable` 更新为 `confirmed`；严重度维持S2。只更新审查记录，尚未授权修改P9执行文件。
+
+
+### G01第四批（01）：旧核验器实现及活动测试残留
+
+- 证据报告：[`G01-D7-test-assertion-semantic-review-01.md`](G01-D7-test-assertion-semantic-review-01.md)。
+- `scripts/n2d.py`当前仅调用新版`validate_configured`与`check_prompt_references`；`scripts/validate_skills.py`仍调用`skills_cli`。不得因旧核验器与现行技能检查同处`n2d_validation.py`而删除整个模块。
+- 旧`Validator`类和`cli(mode, argv)`仍存在；`tests/test_n2d_validation.py`导入旧类并验证`00-project`、P1来源登记/冻结版/附属文件及旧P10/P11门禁。
+- 当前CI使用`python -m unittest discover -s tests -v`，故上述旧测试仍在执行。PR #186删除旧包装器不等于旧内部实现和测试已全部退役。
+- `AUD-D4-016`重新确认为confirmed；`AUD-D7-011`、`AUD-D7-012`从not_an_issue更正为confirmed。此为修正此前过早关闭，不是恢复旧核验器兼容。
+- `AUD-D7-002`仍为needs_research；本批仅深入审查旧Validator测试和共享工具部分文件入口，未完成全测试集断言审查。
