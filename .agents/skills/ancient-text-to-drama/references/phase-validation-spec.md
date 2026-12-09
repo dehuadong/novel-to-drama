@@ -26,7 +26,7 @@
 
 阶段生命周期仍使用本文件的阶段状态，不得把任务`completed`直接转换成阶段`accepted`。不得直接把任务设为`suspended`而没有挂起原因、回退任务、精确恢复位置（文件/章节/镜头/生成段等）和恢复条件；恢复前必须确认恢复条件已满足。
 
-阶段交接另设状态：`awaiting_user_confirmation`、`accepted`、`changes_requested`；`not_applicable`仅用于用户明确确认不启用可选的P13。P11入口要求P10已验收，P12要求P10/P11已验收，P13要求P10—P12已验收，P14要求P10—P12已验收且P13已验收或明确not_applicable。检查按工作线和批次匹配交接记录，并核对报告及引用产物仍存在且已验收。提交阶段报告只进入等待确认；只有用户明确确认对应阶段及产物范围后，才记录accepted。用户要求修改时记录changes_requested并回到对应专业事实源。阶段确认不自动推进current_phase或启动下一阶段。
+阶段交接另设状态：`awaiting_user_confirmation`、`accepted`、`changes_requested`；`not_applicable`仅用于用户明确确认不启用可选的P13。P11入口要求P10已验收，P12要求P10/P11已验收，P13要求P10—P12已验收，P14要求P10—P12已验收且P13已验收或明确not_applicable。检查按工作线和批次匹配交接记录，并核对报告及引用产物仍存在且已验收。提交阶段报告只进入等待确认；只有用户明确确认对应阶段及产物范围后，才记录accepted。用户要求修改时记录changes_requested并回到对应专业事实源。阶段确认不自动推进current_phase或启动下一阶段。提交交接前必须登记本阶段完整任务清单，且全部任务为completed或经授权cancelled；交接绑定任务清单、报告SHA-256及每项产物的ID、revision和SHA-256。用户确认时再次核对摘要，任何变化均要求重新提交审查。
 
 P10—P14阶段报告至少包含：
 1. 阶段目标和实际执行范围；
