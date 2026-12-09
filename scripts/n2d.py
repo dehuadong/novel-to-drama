@@ -354,11 +354,21 @@ def main(argv=None):
                         {"path": str(state_path),
                          "sha256": hashlib.sha256(state_path.read_bytes()).hexdigest()}
                     ]
-                    for row in indexed:
-                        source_guards.append({
-                            "path": str(inside(project_root, row["source_locator"]["path"])),
-                            "sha256": row["version"]["sha256"]
-                        })
+                    state_data = json.loads(state_path.read_text(encoding="utf-8"))
+                    for artifact in state_data.get("artifacts", []):
+                        source_locator = artifact.get("path")
+                        if not isinstance(source_locator, str) or not source_locator.strip():
+                            continue
+                        try:
+                            registered_source = inside(project_root, source_locator)
+                        except ConfigError:
+                            continue
+                        if registered_source.is_file():
+                            try:
+                                source_digest = hashlib.sha256(registered_source.read_bytes()).hexdigest()
+                            except OSError as exc:
+                                raise ConfigError("PROJECT_SOURCE_GUARD_UNREADABLE", source_locator) from exc
+                            source_guards.append({"path": str(registered_source), "sha256": source_digest})
                     script_ref_for_guard = project_data.get("inputs", {}).get("script_ref")
                     if script_ref_for_guard:
                         script_file = script_path(project_root, project_data)
