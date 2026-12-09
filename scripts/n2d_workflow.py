@@ -189,6 +189,14 @@ def submit_phase(config, phase, report_path, artifact_refs=None):
         existing = workflow["phase_handoffs"].get(phase, {})
         if existing.get("status") == "accepted":
             raise ConfigError("PHASE_ALREADY_ACCEPTED", phase)
+        registered = {item.get("artifact_id"): item for item in state.get("artifacts", [])
+                      if isinstance(item, dict) and item.get("artifact_id")}
+        for artifact_ref in artifact_refs:
+            item = registered.get(artifact_ref)
+            if item is None:
+                raise ConfigError("PHASE_ARTIFACT_NOT_REGISTERED", artifact_ref)
+            if item.get("owner_phase") not in (None, phase):
+                raise ConfigError("PHASE_ARTIFACT_OWNER_MISMATCH", artifact_ref)
         handoff = {"phase": phase, "status": "awaiting_user_confirmation",
                    "report_path": report_path, "artifact_refs": list(artifact_refs),
                    "submitted_at": datetime.now(timezone.utc).isoformat()}
