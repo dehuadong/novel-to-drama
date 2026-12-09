@@ -433,9 +433,8 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
             artifact_versions.append({"artifact_id": artifact_ref, "revision": item["revision"],
                                       "sha256": hashlib.sha256(artifact_path.read_bytes()).hexdigest()})
             item["status"] = "ready_for_review"
-        if phase == "P13":
-            _validate_p12_prerequisite(config, state, scope)
         if phase == "P13" and artifact_refs:
+            _validate_p12_prerequisite(config, state, scope)
             p13_validation = _validate_p13_handoff(config, scope, artifact_refs, registered)
         else:
             p13_validation = None
@@ -498,9 +497,8 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
                                    if isinstance(item, dict) and item.get("artifact_id")})
         registered = {item.get("artifact_id"): item for item in state.get("artifacts", [])
                       if isinstance(item, dict) and item.get("artifact_id")}
-        if phase == "P13":
-            _validate_p12_prerequisite(config, state, scope)
         if phase == "P13" and decision == "accepted":
+            _validate_p12_prerequisite(config, state, scope)
             _validate_p13_handoff(config, scope, refs, registered)
         if phase == "P14" and decision == "accepted":
             _validate_p14_upstream_handoffs(config, state, scope)
