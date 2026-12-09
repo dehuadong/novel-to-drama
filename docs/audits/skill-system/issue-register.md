@@ -527,3 +527,12 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 未发现新增反向固化问题；提示词容量上限继续由`AUD-D5-005/AUD-D7-029`追踪。
 - planned引用条件排除的状态专属负向测试不足，继续由`AUD-D7-031`追踪。
 - 本批未运行测试/CI；`AUD-D7-002`继续needs_research。
+
+
+### G01第四批（11）：资源装配与P11故事板测试逐项核对
+
+- 证据报告：[`G01-D7-test-assertion-semantic-review-11.md`](G01-D7-test-assertion-semantic-review-11.md)。
+- `tests/test_n2d_resources.py`全部25项与`tests/test_n2d_storyboard.py`全部19项测试方法完成静态语义核对。
+- P10条件资源、四格身份母版/八格细节板、P11状态事件/摄影投影/面板映射及P12—P14模块装配断言与现行规则一致；未新增问题ID。
+- 历史D12的Seedance专用adapter要求已由PR #182 C03“统一全能素材参考专业方法及模型能力配置、移除厂商专属资源”替代；当前模型能力解析与不加载厂商专属adapter资源的测试符合现行设计，不重新打开已被后续方案替代的旧结论。
+- 本批未运行测试/CI；`AUD-D7-002`继续needs_research。
