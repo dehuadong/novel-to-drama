@@ -68,6 +68,16 @@ class PackageCoverageTests(unittest.TestCase):
         second["payload"]["style_baseline"].pop("sha256")
         self.assertIn("INVALID_STYLE_BASELINE", codes())
 
+    def test_invalid_style_baseline_values(self):
+        data = package_input()
+        baseline = {"id": "09", "version": "1", "sha256": "a" * 64,
+                    "branch": None, "hybrid_roles": None}
+        for key, bad in (("id", ""), ("version", 1), ("sha256", "invalid"),
+                         ("branch", "unknown"), ("hybrid_roles", {"character": "live_action"})):
+            with self.subTest(key=key):
+                data["source_catalog"][0]["payload"]["style_baseline"] = dict(baseline, **{key: bad})
+                self.assertIn("INVALID_STYLE_BASELINE", {d["code"] for d in validate_package(data)["diagnostics"]})
+
     def test_valid_multi_batch_package_and_order(self):
         data = package_input()
         result = compile_package(data)
