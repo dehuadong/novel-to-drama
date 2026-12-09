@@ -28,31 +28,6 @@ python scripts/n2d.py legacy --project ROOT --part production
 
 统一入口输出JSON；0表示本次机械操作成功，1表示检查失败，2表示未决或无法完成。PARTIAL/UNVERIFIED不是通过；参数解析错误输出INVALID_ARGUMENTS JSON诊断；--help仍输出帮助文本。scope、input_versions及coverage按实际操作返回任务、资源、配置契约版本、剧本版本及检查覆盖计数；未登记版本不推测。当前任务定义已登记P0、P10、P11、P12、P13、P14任务；P11条件资源按复杂空间、动作复杂度和术法/VFX实际需求调用。P13声音记录可通过共享项目查询索引；compile audio已支持基于显式P12/P13引用生成文字声音提示词；compile package已支持基于P10–P13显式来源与目标映射生成P14文字交付视图。不得把机械结果当内容验收或自动推进依据。
 
-## 旧布局兼容命令
-
-以下命令及后续旧接口说明仅适用于历史项目清单结构，不作为新布局入口要求。
-
-在技能仓库根目录执行：
-
-```bash
-# 技能开发侧：Frontmatter、相对 Markdown 引用、任务锚点重复
-python scripts/validate_skills.py --repo .
-
-# 阶段开始前：项目状态和上游 accepted 门禁
-python scripts/validate_project.py --project /path/to/project --phase P4 --checkpoint entry
-
-# 阶段交付：阶段任务锚点覆盖、任务状态和证据登记
-python scripts/validate_project.py --project /path/to/project --phase P4 --checkpoint delivery
-
-# 产物深度检查：文件、阶段标记、来源引用、依赖及版本
-python scripts/validate_artifacts.py --project /path/to/project --phase P4
-
-# P0—P14 全阶段核验
-python scripts/validate_project.py --project /path/to/project
-python scripts/validate_artifacts.py --project /path/to/project
-```
-
-`--phase` 可指定 `P0` 至 `P14`。省略时检查全部阶段。未指定阶段时检查项目全局状态，正式交付仍应显式指定阶段。项目报告默认写入 `<project>/.n2d/reports/`；技能核验报告默认写入 `<repo>/.n2d-skill-reports/`。可用 `--report-dir` 覆盖。
 
 ## 退出码
 
