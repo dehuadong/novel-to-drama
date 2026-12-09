@@ -152,8 +152,8 @@ def audit_artifacts(config, workline, range_id=None):
         raise ConfigError("INVALID_ARTIFACT_REGISTRY", "artifacts must be a list")
     if not isinstance(workline, str) or not workline.strip():
         raise ConfigError("MISSING_FIELD", "workline")
-    from n2d_resources import index as registry_index
-    task_entries = registry_index(root, "task-definitions.json", "tasks")
+    from n2d_resources import ROOT as SKILL_ROOT, index as registry_index
+    task_entries = registry_index(SKILL_ROOT, "task-definitions.json", "tasks")
     allowed = {
         "asset_inventory": ("P10", {"N2D-P10-T01", "N2D-P10-T03", "N2D-P10-T04"}),
         "asset_supplement": ("P10", {"N2D-P10-T03", "N2D-P10-T04"}),
