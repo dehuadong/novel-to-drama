@@ -211,6 +211,38 @@ def suspend_task(config, task_id, by_task, reason, resume_condition, resume_loca
     return _mutate(config, apply)
 
 
+def confirm_recovery_artifacts(config, task_id, note, workline=None, range_id=None):
+    task_id = _task_id(task_id)
+    if not isinstance(note, str) or not note.strip():
+        raise ConfigError("MISSING_FIELD", "explicit user confirmation note is required")
+    def apply(state, root):
+        scope = _scope(state, workline, range_id)
+        workflow = _workflow(state)
+        items = [s for s in workflow["suspensions"] if s.get("task_id") == task_id
+                 and s.get("status") == "open" and s.get("workline") == scope["workline"]
+                 and s.get("range") == scope["range"]]
+        if len(items) != 1 or not items[0].get("recovery_refs"):
+            raise ConfigError("RECOVERY_TARGETS_REQUIRED", task_id)
+        item = items[0]
+        if workflow["tasks"].get(_task_key(item["by_task"], scope), {}).get("status") != "completed":
+            raise ConfigError("RECOVERY_TASK_NOT_COMPLETED", item["by_task"])
+        registered = {a["artifact_id"]: a for a in state.get("artifacts", [])}
+        versions = []
+        for aid in item["recovery_refs"]:
+            artifact = registered.get(aid, {})
+            if (artifact.get("owner_task") != item["by_task"] or artifact.get("workline") != scope["workline"]
+                    or artifact.get("range") != scope["range"]):
+                raise ConfigError("RECOVERY_TARGET_NOT_REGISTERED_IN_SCOPE", aid)
+            target = inside(root, artifact["path"])
+            if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != artifact.get("sha256"):
+                raise ConfigError("RECOVERY_ARTIFACT_CONTENT_MISMATCH", aid)
+            versions.append({"artifact_id": aid, "revision": artifact["revision"], "sha256": artifact["sha256"]})
+        item["local_confirmation"] = {"versions": versions, "note": note,
+                                      "confirmed_at": datetime.now(timezone.utc).isoformat()}
+        return {"task_id": task_id, **scope, "local_confirmation": item["local_confirmation"]}
+    return _mutate(config, apply)
+
+
 def resume_task(config, task_id, condition_met=False, note=None, workline=None, range_id=None):
     task_id = _task_id(task_id)
     if condition_met is not True:
@@ -256,7 +288,9 @@ def resume_task(config, task_id, condition_met=False, note=None, workline=None, 
                 raise ConfigError("RECOVERY_ARTIFACT_CONTENT_MISMATCH", aid)
             baseline = baselines.get(aid, {})
             if (artifact.get("revision"), artifact.get("sha256")) != (baseline.get("revision"), baseline.get("sha256")):
-                if artifact.get("status") != "accepted":
+                evidence = {"artifact_id": aid, "revision": artifact.get("revision"), "sha256": artifact.get("sha256")}
+                local_versions = item.get("local_confirmation", {}).get("versions", [])
+                if artifact.get("status") != "accepted" and evidence not in local_versions:
                     raise ConfigError("RECOVERY_ARTIFACT_NOT_ACCEPTED", aid)
         item["status"] = "resumed"
         item["resumed_at"] = datetime.now(timezone.utc).isoformat()
