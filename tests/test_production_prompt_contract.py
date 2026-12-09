@@ -29,6 +29,16 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
             section = skill[start: next_anchor if next_anchor >= 0 else len(skill)]
             self.assertIn("P10资产", section)
 
+    def test_p11_archive_contract_preserves_storyboard_as_single_source(self):
+        skill = self.read(".agents/skills/storyboard-development/SKILL.md")
+        template = self.read(".agents/skills/storyboard-development/references/storyboard-and-state-templates.md")
+        for term in ("P11自主选择", "N2D-P11-T04", "P10资产", "canonical", "range"):
+            self.assertIn(term, skill)
+        for term in ("完整文字分镜", "kind=storyboard", "uses", "source_refs",
+                     "projection_ref", "镜头", "面板", "不另建独立镜头台账",
+                     "故事板图像/预演附件", "compile preview", "未经明确确认"):
+            self.assertIn(term, template)
+
     def test_p11_directing_references_are_wired(self):
         skill = self.read(".agents/skills/storyboard-development/SKILL.md")
         for ref in ("blocking-and-spatial-design.md", "acting-and-action-design.md", "cinematic-shot-design.md"):
