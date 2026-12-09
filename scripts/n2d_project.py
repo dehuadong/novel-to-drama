@@ -341,7 +341,7 @@ def records(config, workline, range_id=None):
             access = {"requested_workline": workline, "shared": artifact["workline"] != workline}
             if range_id is not None:
                 access["requested_range"] = range_id
-                access["shared_range"] = artifact_range not in (None, range_id)
+                access["shared_range"] = artifact_range not in (None, range_id, "all")
             result.append({"id": payload["id"], "kind": payload["kind"],
                 "scope": {"project": data["project_id"], "workline": artifact["workline"],
                           **({"range": artifact_range} if artifact_range is not None else {})},
