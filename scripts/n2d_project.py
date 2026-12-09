@@ -126,6 +126,8 @@ def validate_p11_storyboard_source(path, project_id, workline):
         for ref in refs:
             if (not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict)
                     or ref["scope"].get("project") != project_id
+                    or not isinstance(ref["scope"].get("workline"), str)
+                    or not isinstance(ref["scope"].get("range"), str)
                     or not isinstance(ref.get("artifact_id"), str)
                     or not isinstance(ref.get("revision"), str)
                     or not isinstance(ref["scope"].get("range"), str)
