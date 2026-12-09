@@ -130,8 +130,19 @@ class WorkflowStateTests(unittest.TestCase):
         set_task_status(self.config, owner, "completed", workline="line-b")
         confirm_recovery_artifacts(self.config, task, "shared asset confirmed")
         result = resume_task(self.config, task, True)
-        self.assertEqual(result["workline"], "line-a")
-        self.assertEqual(result["resume_locator"], "segment")
+        self.assertEqual(result["result"]["workline"], "line-a")
+        self.assertEqual(result["result"]["resume_locator"], "segment")
+        suspend_task(self.config, task, owner, "asset", "review", "segment",
+                     recovery_refs=[aid], recovery_workline="line-b", require_local_confirmation=True)
+        set_task_status(self.config, owner, "completed", workline="line-b")
+        confirm_recovery_artifacts(self.config, task, "shared asset confirmed")
+        register_artifact(self.config, aid, "P10", "shared.md", "r2", "asset_supplement",
+                          "line-b", owner_task=owner, range_id="range-01", shared_with=[])
+        for operation in (lambda: confirm_recovery_artifacts(self.config, task, "revoked"),
+                          lambda: resume_task(self.config, task, True)):
+            with self.assertRaises(ConfigError) as caught:
+                operation()
+            self.assertEqual(caught.exception.code, "RECOVERY_TARGET_NOT_SHARED_IN_SCOPE")
 
     def test_recovery_target_scope_isolation(self):
         from n2d_workflow import confirm_recovery_artifacts
