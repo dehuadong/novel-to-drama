@@ -162,6 +162,33 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(accepted["result"]["status"], "accepted")
         self.assertFalse(accepted["result"]["advanced"])
 
+    def test_p12_handoff_rejects_unsubmitted_plan_and_empty_source(self):
+        from n2d_workflow import submit_phase
+        self._complete_p12_tasks()
+        (self.root / "report.md").write_text("Synthetic report", encoding="utf-8")
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        original = next(a for a in state["artifacts"] if a["artifact_id"] == "A-P12-REFERENCE-PLAN")
+        alternative = dict(original, artifact_id="A-P12-OTHER-PLAN", path="other-plan.md")
+        state["artifacts"].append(alternative)
+        plan = {"id": "REFPLAN-OTHER", "kind": "reference_plan",
+                "scope": {"project": "demo", "workline": "line-a"}}
+        (self.root / "other-plan.md").write_text(
+            "<!-- N2D-RECORD: REFPLAN-OTHER -->\n\n```json\n" + json.dumps(plan) + "\n```\n",
+            encoding="utf-8")
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        with self.assertRaises(Exception) as caught:
+            submit_phase(self.config, "P12", "report.md",
+                         ["A-P12-OTHER-PLAN", "A-P12-SEGMENTS"],
+                         workline="line-a", range_id="range-01")
+        self.assertEqual(caught.exception.code, "P12_HANDOFF_REFERENCE_PLAN_NOT_SUBMITTED")
+        (self.root / "other-plan.md").write_text("No indexed records", encoding="utf-8")
+        with self.assertRaises(Exception) as caught:
+            submit_phase(self.config, "P12", "report.md",
+                         ["A-P12-REFERENCE-PLAN", "A-P12-OTHER-PLAN", "A-P12-SEGMENTS"],
+                         workline="line-a", range_id="range-01")
+        self.assertEqual(caught.exception.code, "P12_HANDOFF_ARTIFACT_RECORDS_EMPTY")
+
     def test_p12_handoff_rejects_missing_reference_plan_artifact(self):
         from n2d_workflow import submit_phase
         self._complete_p12_tasks()
