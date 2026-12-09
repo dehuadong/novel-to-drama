@@ -140,6 +140,152 @@ def validate_p11_storyboard_source(path, project_id, workline):
     return {"record_ids": sorted(seen), "record_count": len(seen), "coverage": coverage}
 
 
+def audit_artifacts(config, workline, range_id=None):
+    """Read-only consistency audit of registered P10-P14 artifacts and their real sources."""
+    data, root = load_config(config)
+    part = select_part(data, "production")
+    state = read_json(inside(root, part["state_path"]))
+    if state.get("project_id") != data["project_id"] or state.get("part") != "production":
+        raise ConfigError("STATE_SCOPE_MISMATCH", workline)
+    artifacts = state.get("artifacts")
+    if not isinstance(artifacts, list):
+        raise ConfigError("INVALID_ARTIFACT_REGISTRY", "artifacts must be a list")
+    if not isinstance(workline, str) or not workline.strip():
+        raise ConfigError("MISSING_FIELD", "workline")
+    from n2d_resources import index as registry_index
+    task_entries = registry_index(root, "task-definitions.json", "tasks")
+    allowed = {
+        "asset_inventory": ("P10", {"N2D-P10-T01", "N2D-P10-T03", "N2D-P10-T04"}),
+        "asset_supplement": ("P10", {"N2D-P10-T03", "N2D-P10-T04"}),
+        "storyboard": ("P11", {"N2D-P11-T04"}),
+        "generation_segments": ("P12", {"N2D-P12-T03"}),
+        "reference_plan": ("P12", {"N2D-P12-T02"}),
+        "audio_editing_plan": ("P13", {"N2D-P13-T01", "N2D-P13-T02", "N2D-P13-T03", "N2D-P13-T04"}),
+        "production_prompt_package": ("P14", {"N2D-P14-T05"}),
+    }
+    diagnostics, selected, seen_ids, seen_paths = [], [], {}, {}
+    for position, item in enumerate(artifacts):
+        if not isinstance(item, dict):
+            diagnostics.append({"code": "INVALID_ARTIFACT_ENTRY", "position": position})
+            continue
+        artifact_id = item.get("artifact_id")
+        if isinstance(artifact_id, str):
+            if artifact_id in seen_ids:
+                diagnostics.append({"code": "DUPLICATE_ARTIFACT_ID",
+                                    "artifact_id": artifact_id, "positions": [seen_ids[artifact_id], position]})
+            else:
+                seen_ids[artifact_id] = position
+        if item.get("workline") != workline and workline not in item.get("shared_with", []):
+            continue
+        if range_id is not None and item.get("range") not in (range_id, "all") and range_id not in item.get("shared_with_ranges", []):
+            continue
+        selected.append(item)
+        owner_phase, owner_task = item.get("owner_phase"), item.get("owner_task")
+        kind = item.get("kind")
+        if owner_phase not in ("P10", "P11", "P12", "P13", "P14"):
+            diagnostics.append({"code": "ARTIFACT_OWNER_UNVERIFIED", "artifact_id": artifact_id,
+                                "owner_phase": owner_phase})
+        elif not isinstance(artifact_id, str) or not re.fullmatch(
+                r"A-" + owner_phase + r"-[A-Za-z0-9_.-]+", artifact_id):
+            diagnostics.append({"code": "ARTIFACT_OWNER_ID_MISMATCH", "artifact_id": artifact_id,
+                                "owner_phase": owner_phase})
+        contract = allowed.get(kind)
+        if contract is None:
+            diagnostics.append({"code": "ARTIFACT_KIND_UNRECOGNIZED", "artifact_id": artifact_id,
+                                "kind": kind})
+        elif owner_phase != contract[0]:
+            diagnostics.append({"code": "ARTIFACT_KIND_OWNER_MISMATCH", "artifact_id": artifact_id,
+                                "kind": kind, "owner_phase": owner_phase, "expected_phase": contract[0]})
+        elif owner_task not in contract[1]:
+            diagnostics.append({"code": "ARTIFACT_TASK_OWNER_MISMATCH", "artifact_id": artifact_id,
+                                "owner_task": owner_task, "allowed_tasks": sorted(contract[1])})
+        if isinstance(owner_task, str):
+            task = task_entries.get(owner_task)
+            if task is None or task.get("phase") != owner_phase:
+                diagnostics.append({"code": "ARTIFACT_TASK_NOT_REGISTERED_FOR_PHASE",
+                                    "artifact_id": artifact_id, "owner_task": owner_task})
+        for field in ("path", "revision", "workline"):
+            if not isinstance(item.get(field), str) or not item[field].strip():
+                diagnostics.append({"code": "ARTIFACT_METADATA_MISSING",
+                                    "artifact_id": artifact_id, "field": field})
+        artifact_range = item.get("range")
+        if not isinstance(artifact_range, str) or not artifact_range.strip():
+            diagnostics.append({"code": "ARTIFACT_RANGE_UNVERIFIED", "artifact_id": artifact_id})
+        shared = item.get("shared_with", [])
+        shared_ranges = item.get("shared_with_ranges", [])
+        if (not isinstance(shared, list) or any(not isinstance(v, str) or not v.strip() for v in shared)
+                or len(set(shared)) != len(shared)):
+            diagnostics.append({"code": "INVALID_SHARED_SCOPE", "artifact_id": artifact_id})
+        if (not isinstance(shared_ranges, list)
+                or any(not isinstance(v, str) or not v.strip() for v in shared_ranges)
+                or len(set(shared_ranges)) != len(shared_ranges)):
+            diagnostics.append({"code": "INVALID_SHARED_RANGE_SCOPE", "artifact_id": artifact_id})
+        try:
+            path = inside(root, item.get("path"))
+        except ConfigError as exc:
+            diagnostics.append({"code": "INVALID_ARTIFACT_LOCATION", "artifact_id": artifact_id,
+                                "detail": str(exc)})
+            continue
+        if not path.exists():
+            diagnostics.append({"code": "ARTIFACT_SOURCE_MISSING", "artifact_id": artifact_id,
+                                "path": item.get("path")})
+            continue
+        if not path.is_file():
+            diagnostics.append({"code": "ARTIFACT_SOURCE_NOT_FILE", "artifact_id": artifact_id,
+                                "path": item.get("path")})
+            continue
+        try:
+            raw = path.read_bytes()
+        except OSError as exc:
+            diagnostics.append({"code": "ARTIFACT_SOURCE_UNREADABLE", "artifact_id": artifact_id,
+                                "detail": str(exc)})
+            continue
+        digest = hashlib.sha256(raw).hexdigest()
+        expected_digest = item.get("sha256")
+        if not isinstance(expected_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_digest):
+            diagnostics.append({"code": "ARTIFACT_DIGEST_UNVERIFIED", "artifact_id": artifact_id})
+        elif digest != expected_digest:
+            diagnostics.append({"code": "ARTIFACT_DIGEST_MISMATCH", "artifact_id": artifact_id})
+        if not raw.strip():
+            diagnostics.append({"code": "ARTIFACT_SOURCE_EMPTY", "artifact_id": artifact_id})
+            continue
+        try:
+            if kind in ("asset_inventory", "asset_supplement") and owner_phase == "P10":
+                validate_p10_asset_source(path)
+            elif kind == "storyboard" and owner_phase == "P11":
+                validate_p11_storyboard_source(path, data["project_id"], item.get("workline"))
+            elif kind == "production_prompt_package" and owner_phase == "P14":
+                raw.decode("utf-8")
+        except (ConfigError, UnicodeError) as exc:
+            diagnostics.append({"code": "ARTIFACT_INDEX_INVALID", "artifact_id": artifact_id,
+                                "detail": getattr(exc, "code", str(exc))})
+    indexed_cache = {}
+    for item in selected:
+        if item.get("kind") not in ("generation_segments", "reference_plan", "audio_editing_plan"):
+            continue
+        cache_key = (item.get("workline"), item.get("range"))
+        if cache_key not in indexed_cache:
+            _, _, rows, row_diagnostics = records(config, workline, range_id)
+            indexed_cache[cache_key] = (rows, row_diagnostics)
+        rows, row_diagnostics = indexed_cache[cache_key]
+        artifact_id = item.get("artifact_id")
+        owned_rows = [row for row in rows if row.get("source_locator", {}).get("artifact_id") == artifact_id]
+        if not owned_rows:
+            diagnostics.append({"code": "ARTIFACT_INDEX_ENTRY_MISSING", "artifact_id": artifact_id})
+        if any(d.get("artifact_id") == artifact_id for d in row_diagnostics):
+            diagnostics.append({"code": "ARTIFACT_INDEX_DIAGNOSTIC", "artifact_id": artifact_id})
+    return {"scope": {"project": data["project_id"], "workline": workline,
+                      **({"range": range_id} if range_id is not None else {})},
+            "artifacts": [{"artifact_id": item.get("artifact_id"), "owner_phase": item.get("owner_phase"),
+                           "owner_task": item.get("owner_task"), "kind": item.get("kind"),
+                           "path": item.get("path"), "revision": item.get("revision"),
+                           "range": item.get("range")} for item in selected],
+            "diagnostics": diagnostics,
+            "coverage": {"registered_artifacts": len(selected),
+                         "phases": sorted({item.get("owner_phase") for item in selected
+                                           if item.get("owner_phase") in ("P10", "P11", "P12", "P13", "P14")})}}
+
+
 def records(config, workline, range_id=None):
     data, root = load_config(config)
     part = select_part(data, "production")
