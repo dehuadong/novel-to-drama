@@ -42,6 +42,7 @@
 | G01第四批（08） | 测试断言语义审查：全部Fixture核对 | [测试语义审查08](G01-D7-test-assertion-semantic-review-08.md) |
 | G01第四批（09） | 测试断言语义审查：预演、P12节点、版本锁与集成 | [测试语义审查09](G01-D7-test-assertion-semantic-review-09.md) |
 | G01第四批（10） | 测试断言语义审查：P12视频测试全部方法 | [测试语义审查10](G01-D7-test-assertion-semantic-review-10.md) |
+| G01第四批（11） | 测试断言语义审查：资源装配与P11故事板 | [测试语义审查11](G01-D7-test-assertion-semantic-review-11.md) |
 | F包 | 测试有效性、测试隔离与旧专项工具退役、全局集成回归 | [F-04测试质量审查记录](F04-test-quality-review.md)、[F-05全局集成回归](F05-global-integration-review.md)、[F-06最终验收](F06-final-acceptance.md) |
 
 ## 整改设计
