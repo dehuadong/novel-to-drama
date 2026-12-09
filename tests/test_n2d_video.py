@@ -357,14 +357,14 @@ class ProjectQueryTests(unittest.TestCase):
             (root / "script.txt").write_text("剧本", encoding="utf-8")
             source = root / "segments.md"
             source.write_text(
-                '<!-- N2D-RECORD: SEG-001 -->\n\n\`\`\`json\n'
+                '<!-- N2D-RECORD: SEG-001 -->\n\n```json\n'
                 + json.dumps({"id": "SEG-001", "kind": "generation_segment"}, ensure_ascii=False)
-                + "\n\`\`\`\n", encoding="utf-8")
+                + "\n```\n", encoding="utf-8")
             plan_source = root / "reference-plan.md"
             plan_source.write_text(
-                '<!-- N2D-RECORD: REF-001 -->\n\n\`\`\`json\n'
+                '<!-- N2D-RECORD: REF-001 -->\n\n```json\n'
                 + json.dumps({"id": "REF-001", "kind": "reference_plan"}, ensure_ascii=False)
-                + "\n\`\`\`\n", encoding="utf-8")
+                + "\n```\n", encoding="utf-8")
             config = root / "project.json"
             config.write_text(json.dumps({
                 "schema_version": 1, "project_id": "demo", "title": "测试", "root": ".",
