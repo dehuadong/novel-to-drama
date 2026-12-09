@@ -249,6 +249,49 @@ class TemplateTests(unittest.TestCase):
                     path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
                     self.assertEqual(self.call(template, "--input", str(path))[0], 1)
 
+    def test_prop_derivative_professional_fields(self):
+        sys.path.insert(0, str(ROOT / "scripts"))
+        from n2d_compile import compile_prompt
+        from n2d_core import ConfigError
+        cases = {
+            "PROP-1": {"changes": "木匣闭合，右前角铜扣弯曲，露出浅色磨痕，其他部件完好。",
+                       "composition": "单件完整居中，纯灰中性背景，均匀照明。",
+                       "camera_position": "略高于匣体的正面三分之二观察角度",
+                       "marking": "保留原有刻字，不新增管理文字"},
+            "PROP-4": {"changes": "同一木匣闭合，后侧双铜铰链完整，前扣弯曲。",
+                       "composition": "四格等大，统一纯灰背景及均匀照明。",
+                       "detail_target": "右下特写前侧弯曲铜扣与木匣连接处",
+                       "marking": "保留原有刻字，不新增管理文字"},
+        }
+        for template, values in cases.items():
+            with self.subTest(template=template):
+                ref = {"asset": "BOX-MASTER", "role": "保持实体结构、比例、材质及原有刻字",
+                       "status": "planned", "template_id": "PROP-1", "asset_id": "BOX-A"}
+                payload = {"schema_version": 1, "template_id": template, "creation_mode": "derivative",
+                           "asset_id": "BOX-A", "references": [ref], "values": values}
+                result = compile_prompt("image", payload)
+                for value in values.values():
+                    self.assertIn(value, result["prompt"])
+                self.assertNotRegex(result["prompt"], r"N2D-|BOX-MASTER|\[REF:|〔|〕")
+                self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
+                for key in values:
+                    incomplete = dict(values)
+                    del incomplete[key]
+                    with self.assertRaises(ConfigError):
+                        compile_prompt("image", dict(payload, values=incomplete))
+                if template == "PROP-4":
+                    for slot, removed in (("右上", "右上45度侧向完整视图"), ("左下", "左下顶部俯视")):
+                        prompt = compile_prompt("image", dict(payload, back_view_slot=slot))["prompt"]
+                        self.assertIn(slot + "背面完整视图", prompt)
+                        self.assertNotIn(removed, prompt)
+                        self.assertIn("左上正面完整视图", prompt)
+                        self.assertIn("右下指定关键结构特写", prompt)
+                    with self.assertRaises(ConfigError):
+                        compile_prompt("image", dict(payload, back_view_slot="右下"))
+                ref["asset_id"] = "OTHER-BOX"
+                with self.assertRaises(ConfigError):
+                    compile_prompt("image", payload)
+
     def test_scene_derivative_professional_fields(self):
         sys.path.insert(0, str(ROOT / "scripts"))
         from n2d_compile import compile_prompt
