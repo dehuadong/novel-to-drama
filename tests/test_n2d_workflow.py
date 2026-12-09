@@ -181,6 +181,8 @@ class WorkflowStateTests(unittest.TestCase):
                                    "custom-assets/人物/角色母版.md", "r1",
                                    "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-01")
         self.assertEqual(result["result"]["operation"], "registered")
+        self.assertEqual(result["result"]["index_validation"]["record_count"], 1)
+        self.assertEqual(result["result"]["index_validation"]["record_ids"], ["CHAR-001"])
         found = query(self.config, "line-a", "asset", "CHAR-001", range_id="range-01")
         self.assertEqual(len(found["records"]), 1)
         self.assertEqual(found["records"][0]["source_locator"]["path"],
