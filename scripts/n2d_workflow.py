@@ -389,8 +389,8 @@ def _validate_current_build_refs(config, scope, artifact_refs):
                 selected.add(target)
                 pending.append(target)
     for diagnostic in diagnostics:
-        if diagnostic["code"] == "STALE_REFERENCE" and any(
-                ident == diagnostic.get("id") for _, ident in selected):
+        if diagnostic["code"] == "STALE_REFERENCE" and (
+                diagnostic.get("workline"), diagnostic.get("id")) in selected:
             raise ConfigError("PHASE_BUILD_REFERENCE_STALE", diagnostic["id"])
 
 
