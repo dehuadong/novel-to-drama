@@ -15,11 +15,11 @@ def _diag(code, location, detail=""):
 
 def validate_audio(data):
     diagnostics = []
-    if not isinstance(data, dict) or type(data.get("schema_version", 1)) is not int:
+    if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data["schema_version"] != 1:
         return {"status": "ERROR", "diagnostics": [_diag("INVALID_SCHEMA_VERSION", "schema_version")],
                 "coverage": {"records": 0}}
     scope = data.get("scope")
-    if not isinstance(scope, dict) or not scope.get("project") or not scope.get("workline"):
+    if not isinstance(scope, dict) or not all(isinstance(scope.get(k), str) and scope[k].strip() for k in ("project", "workline")):
         diagnostics.append(_diag("INVALID_SCOPE", "scope", "project and workline are required"))
     rows = data.get("records")
     if not isinstance(rows, list):
@@ -34,7 +34,16 @@ def validate_audio(data):
         payload = row["payload"]
         if payload.get("kind") != row["kind"] or payload.get("id") != row.get("id"):
             diagnostics.append(_diag("RECORD_IDENTITY_MISMATCH", loc))
-        key = (row.get("scope", {}).get("workline"), row.get("id"))
+        row_scope = row.get("scope")
+        if not isinstance(row_scope, dict) or not all(
+                isinstance(row_scope.get(k), str) and row_scope[k].strip()
+                for k in ("project", "workline")):
+            diagnostics.append(_diag("INVALID_SCOPE", f"{loc}.scope"))
+            continue
+        if not isinstance(row.get("id"), str) or not row["id"].strip():
+            diagnostics.append(_diag("INVALID_RECORD_ID", loc))
+            continue
+        key = (row_scope["workline"], row["id"])
         if key in seen:
             diagnostics.append(_diag("DUPLICATE_RECORD", loc, str(key)))
         seen.add(key)
