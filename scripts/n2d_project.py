@@ -30,6 +30,7 @@ def reference_targets(ref, project, rows):
             return [], "UNRESOLVED_REFERENCE"
         candidates = [r for r in rows if
                       ("workline" not in scope or r["scope"]["workline"] == scope["workline"])
+                      and ("range" not in scope or r["scope"].get("range") in (scope["range"], "all"))
                       and ("record_id" not in ref or r["id"] == ref["record_id"])]
     else:
         raise ConfigError("INVALID_REFERENCE", "canonical Ref scope, artifact_id and revision required")
@@ -37,7 +38,7 @@ def reference_targets(ref, project, rows):
                ref.get("artifact_id", r["source_locator"]["artifact_id"]) == r["source_locator"]["artifact_id"]]
     if not targets:
         return [], "REFERENCE_ARTIFACT_MISMATCH" if candidates and "record_id" in ref else "UNRESOLVED_REFERENCE"
-    if len({r["scope"]["workline"] for r in targets}) > 1:
+    if len({(r["scope"]["workline"], r["scope"].get("range")) for r in targets}) > 1:
         return [], "AMBIGUOUS_REFERENCE"
     return targets, None
 
@@ -93,7 +94,7 @@ def validate_p10_asset_source(path):
     return {"record_ids": sorted(seen), "record_count": len(seen), "record_kinds": sorted(kinds)}
 
 
-def records(config, workline):
+def records(config, workline, range_id=None):
     data, root = load_config(config)
     part = select_part(data, "production")
     state = read_json(inside(root, part["state_path"]))
@@ -102,12 +103,28 @@ def records(config, workline):
     result, diagnostics, seen = [], [], set()
     if not workline.strip():
         raise ConfigError("MISSING_FIELD", "workline")
+    range_scoped_artifacts = [a for a in state.get("artifacts", [])
+                              if a.get("kind") in ("asset_inventory", "asset_supplement")
+                              and a.get("range") not in (None, "all")]
+    if range_scoped_artifacts and range_id is None:
+        diagnostics.append({"code": "RANGE_SCOPE_REQUIRED",
+                            "detail": "P10 asset sources exist in batch-specific ranges; query with an explicit --range"})
     for artifact in state.get("artifacts", []):
         shared = artifact.get("shared_with", [])
         if not isinstance(shared, list) or any(not isinstance(v, str) for v in shared):
             raise ConfigError("INVALID_SHARED_SCOPE", str(artifact.get("artifact_id")))
         if artifact.get("workline") != workline and workline not in shared:
             continue
+        shared_ranges = artifact.get("shared_with_ranges", [])
+        if not isinstance(shared_ranges, list) or any(not isinstance(v, str) for v in shared_ranges):
+            raise ConfigError("INVALID_SHARED_RANGE_SCOPE", str(artifact.get("artifact_id")))
+        artifact_range = artifact.get("range")
+        if range_id is not None:
+            if artifact_range is None:
+                diagnostics.append({"code": "ARTIFACT_RANGE_UNVERIFIED",
+                                    "artifact_id": artifact.get("artifact_id")})
+            elif artifact_range not in (range_id, "all") and range_id not in shared_ranges:
+                continue
         if artifact.get("kind") not in ("asset_inventory", "asset_supplement", "storyboard", "generation_segments", "reference_plan", "audio_editing_plan"):
             continue
         try:
@@ -177,8 +194,10 @@ def records(config, workline):
                 raise ConfigError("DUPLICATE_RECORD", str(key))
             seen.add(key)
             result.append({"id": payload["id"], "kind": payload["kind"],
-                "scope": {"project": data["project_id"], "workline": artifact["workline"]},
-                "access": {"requested_workline": workline, "shared": artifact["workline"] != workline},
+                "scope": {"project": data["project_id"], "workline": artifact["workline"],
+                          **({"range": artifact_range} if artifact_range is not None else {})},
+                "access": {"requested_workline": workline, "shared": artifact["workline"] != workline,
+                           "requested_range": range_id, "shared_range": range_id is not None and artifact_range not in (None, range_id)},
                 "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
                                    "owner_phase": owner_phase,
                                    "line": source.count("\n", 0, match.start()) + 1},
@@ -203,8 +222,8 @@ def records(config, workline):
     return data, root, result, diagnostics
 
 
-def query(config, workline, kind, key=None, at=None):
-    data, root, rows, diagnostics = records(config, workline)
+def query(config, workline, kind, key=None, at=None, range_id=None):
+    data, root, rows, diagnostics = records(config, workline, range_id)
     if kind not in ("asset", "alias", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue", "required_assets"):
         raise ConfigError("INVALID_QUERY_KIND", kind)
     if kind == "alias":
@@ -232,15 +251,21 @@ def query(config, workline, kind, key=None, at=None):
             diagnostics.append({"code": "NO_INDEXED_MATCH"})
     if kind in ("asset", "alias") and key and len(selected) > 1:
         diagnostics.append({"code": "AMBIGUOUS_MATCH"})
-    return {"scope": {"project": data["project_id"], "workline": workline},
-            "records": selected, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows), "matched": len(selected)}}
+    scope = {"project": data["project_id"], "workline": workline}
+    if range_id is not None:
+        scope["range"] = range_id
+    return {"scope": scope, "records": selected, "diagnostics": diagnostics,
+            "coverage": {"indexed_records": len(rows), "matched": len(selected)}}
 
 
-def context(config, workline):
-    data, root, rows, diagnostics = records(config, workline)
+def context(config, workline, range_id=None):
+    data, root, rows, diagnostics = records(config, workline, range_id)
     path = script_path(root, data)
     raw = path.read_bytes()
-    return {"scope": {"project": data["project_id"], "workline": workline},
+    scope = {"project": data["project_id"], "workline": workline}
+    if range_id is not None:
+        scope["range"] = range_id
+    return {"scope": scope,
             "script": {"path": str(path), "revision": data["inputs"]["script_ref"]["revision"],
                        "sha256": hashlib.sha256(raw).hexdigest(), "content": raw.decode("utf-8")},
             "records": rows, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows)}}
@@ -323,8 +348,8 @@ def selector_overlap(change, selectors):
 
 
 def affected(config, workline, artifact_id, revision, sha256, record_id=None, source_workline=None,
-             package=None, selector=None):
-    data, root, rows, diagnostics = records(config, workline)
+             package=None, selector=None, range_id=None):
+    data, root, rows, diagnostics = records(config, workline, range_id)
     candidates = [r for r in rows if r["source_locator"]["artifact_id"] == artifact_id
                   and (source_workline is None or r["scope"]["workline"] == source_workline)]
     if record_id is not None:
@@ -353,7 +378,10 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
                 changed.append(row)
                 pending = True
     diagnostics.append({"code": "DEPENDENCY_COVERAGE_UNVERIFIED", "detail": "Explicit dependencies only; no automatic invalidation"})
-    result = {"scope": {"project": data["project_id"], "workline": workline},
+    scope = {"project": data["project_id"], "workline": workline}
+    if range_id is not None:
+        scope["range"] = range_id
+    result = {"scope": scope,
               "records": changed, "diagnostics": diagnostics,
               "coverage": {"indexed_records": len(rows), "matched": len(changed)}}
     if package is not None:
