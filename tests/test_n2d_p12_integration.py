@@ -105,7 +105,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             blocks = []
             for row in rows:
                 blocks.append("<!-- N2D-RECORD: " + row["id"] + " -->\n\n"
-                              + "```json\n" + json.dumps(row, ensure_ascii=False) + "\n```\n")
+                              + "```json\n" + json.dumps(row, ensure_ascii=False) + "\n```\n\n")
             (self.root / filename).write_text("\n".join(blocks), encoding="utf-8")
 
         write_records("assets.md", assets)
