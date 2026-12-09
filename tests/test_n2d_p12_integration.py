@@ -250,10 +250,10 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         state = json.loads(state_path.read_text(encoding="utf-8"))
         state["artifacts"].append({"artifact_id": "p13-audio", "path": "audio.md",
                                    "revision": "audio-r1", "kind": "audio_editing_plan",
-                                   "workline": "line-a"})
+                                   "workline": "line-a", "range": "range-01"})
         state["artifacts"].append({"artifact_id": "p13-cue", "path": "cue.md",
                                    "revision": "cue-r1", "kind": "audio_editing_plan",
-                                   "workline": "line-a"})
+                                   "workline": "line-a", "range": "range-01"})
         state_path.write_text(json.dumps(state), encoding="utf-8")
         sound_ref = ref("p13-audio", "audio-r1", "SOUND-001")
         sound_ref["sha256"] = hashlib.sha256((self.root / "audio.md").read_bytes()).hexdigest()
