@@ -253,6 +253,13 @@ def confirm_recovery_artifacts(config, task_id, note, workline=None, range_id=No
             if (artifact.get("owner_task") != item["by_task"] or artifact.get("workline") != recovery_scope["workline"]
                     or artifact.get("range") != recovery_scope["range"]):
                 raise ConfigError("RECOVERY_TARGET_NOT_REGISTERED_IN_SCOPE", aid)
+            if recovery_scope != scope and (
+                    (scope["workline"] != recovery_scope["workline"]
+                     and scope["workline"] not in artifact.get("shared_with", []))
+                    or (scope["range"] != recovery_scope["range"]
+                        and scope["range"] not in artifact.get("shared_with_ranges", [])
+                        and recovery_scope["range"] != "all")):
+                raise ConfigError("RECOVERY_TARGET_NOT_SHARED_IN_SCOPE", aid)
             target = inside(root, artifact["path"])
             if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != artifact.get("sha256"):
                 raise ConfigError("RECOVERY_ARTIFACT_CONTENT_MISMATCH", aid)
@@ -305,6 +312,13 @@ def resume_task(config, task_id, condition_met=False, note=None, workline=None, 
                     or artifact.get("workline") != recovery_scope["workline"]
                     or artifact.get("range") != recovery_scope["range"]):
                 continue
+            if recovery_scope != scope and (
+                    (scope["workline"] != recovery_scope["workline"]
+                     and scope["workline"] not in artifact.get("shared_with", []))
+                    or (scope["range"] != recovery_scope["range"]
+                        and scope["range"] not in artifact.get("shared_with_ranges", [])
+                        and recovery_scope["range"] != "all")):
+                raise ConfigError("RECOVERY_TARGET_NOT_SHARED_IN_SCOPE", aid)
             target = inside(_root, artifact["path"])
             if not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != artifact.get("sha256"):
                 raise ConfigError("RECOVERY_ARTIFACT_CONTENT_MISMATCH", aid)
