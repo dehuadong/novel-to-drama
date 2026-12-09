@@ -94,6 +94,6 @@ python scripts/n2d.py project query --config path/to/production-config.json --wo
 python scripts/n2d.py project affected --config path/to/production-config.json --workline line-a --range episodes-01-04 --input changed-source.json
 ```
 
-`range=all` denotes a master source valid across all ranges. Batch-specific sources are visible only in that range unless explicitly listed in `--shared-with-range`. P10 registration requires `--owner-task` and `--range`; the tool validates record structure and rejects content changes made without advancing the revision. It does not create directories or generate creative asset content.
+`--range '*' ` on a project query performs an explicit all-batch scan for impact analysis; omitting `--range` on batch-scoped P10 sources returns a coverage warning instead of claiming complete coverage. `range=all` on an artifact denotes a master source valid across all ranges. Batch-specific sources are visible only in that range unless explicitly listed in `--shared-with-range`. P10 registration requires `--owner-task` and `--range`; the tool validates record structure and rejects content changes made without advancing the revision. It does not create directories or generate creative asset content.
 
 The workflow command records explicit state changes only. It never advances the current phase automatically. The `resume` command requires `--condition-met`; phase confirmation requires an existing submitted report. P13 may be confirmed as `not_applicable` only when the user explicitly decides not to use that phase.
