@@ -31,7 +31,7 @@ def reference_targets(ref, project, rows):
             return [], "UNRESOLVED_REFERENCE"
         candidates = [r for r in rows if
                       ("workline" not in scope or r["scope"]["workline"] == scope["workline"])
-                      and ("range" not in scope or r["scope"].get("range") in (scope["range"], "all"))
+                      and ("range" not in scope or scope["range"] == "*" or r["scope"].get("range") in (scope["range"], "all"))
                       and ("record_id" not in ref or r["id"] == ref["record_id"])]
     else:
         raise ConfigError("INVALID_REFERENCE", "canonical Ref scope, artifact_id and revision required")
@@ -121,7 +121,7 @@ def records(config, workline, range_id=None):
         if not isinstance(shared_ranges, list) or any(not isinstance(v, str) for v in shared_ranges):
             raise ConfigError("INVALID_SHARED_RANGE_SCOPE", str(artifact.get("artifact_id")))
         artifact_range = artifact.get("range")
-        if range_id is not None:
+        if range_id is not None and range_id != "*":
             if artifact_range is None:
                 diagnostics.append({"code": "ARTIFACT_RANGE_UNVERIFIED",
                                     "artifact_id": artifact.get("artifact_id")})
