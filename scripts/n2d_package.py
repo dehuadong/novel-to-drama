@@ -14,6 +14,21 @@ def _diagnostic(code, location, detail="", severity="error"):
     return {"code": code, "location": location, "detail": detail, "severity": severity}
 
 
+def _valid_style_baseline(value):
+    import re
+    if not isinstance(value, dict) or set(value) != {"id", "version", "sha256", "branch", "hybrid_roles"}:
+        return False
+    if not all(isinstance(value[k], str) and value[k].strip() for k in ("id", "version", "sha256")):
+        return False
+    if not re.fullmatch(r"[0-9a-f]{64}", value["sha256"]):
+        return False
+    if value["branch"] is not None and value["branch"] not in ("live_action", "animation_2d", "animation_3d", "hybrid"):
+        return False
+    roles = value["hybrid_roles"]
+    return roles is None or (isinstance(roles, dict) and set(roles) == {"character", "background"}
+                             and all(isinstance(v, str) and v.strip() for v in roles.values()))
+
+
 def _selector_exists(payload, selector):
     """Resolve a conservative JSON-pointer selector within a record payload."""
     if not isinstance(selector, str) or not selector.startswith("/") or selector == "/":
@@ -155,7 +170,7 @@ def validate_package(data):
                     diagnostics.append(_diagnostic("MISSING_STYLE_GROUP_REASON", rloc))
                 if isinstance(payload, dict) and "style_baseline" in payload:
                     baseline = payload["style_baseline"]
-                    if not isinstance(baseline, dict) or set(baseline) != {"id", "version", "sha256", "branch", "hybrid_roles"}:
+                    if not _valid_style_baseline(baseline):
                         diagnostics.append(_diagnostic("INVALID_STYLE_BASELINE", rloc))
                     else:
                         style_baselines.setdefault(style_group, []).append((rloc, baseline))
