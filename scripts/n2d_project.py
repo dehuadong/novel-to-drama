@@ -166,7 +166,7 @@ def records(config, workline, range_id=None):
         if not isinstance(shared_ranges, list) or any(not isinstance(v, str) for v in shared_ranges):
             raise ConfigError("INVALID_SHARED_RANGE_SCOPE", str(artifact.get("artifact_id")))
         artifact_range = artifact.get("range")
-        if range_id is not None and range_id != "*":
+        if artifact.get("kind") in ("asset_inventory", "asset_supplement", "storyboard") and range_id is not None and range_id != "*":
             if artifact_range is None:
                 diagnostics.append({"code": "ARTIFACT_RANGE_UNVERIFIED",
                                     "artifact_id": artifact.get("artifact_id")})
