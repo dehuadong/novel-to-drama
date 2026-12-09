@@ -38,6 +38,16 @@ class WorkflowStateTests(unittest.TestCase):
         data, root = load_config(self.config)
         return json.loads((root / data["parts"]["production"]["state_path"]).read_text(encoding="utf-8"))
 
+    def write_asset_source(self, relative_path, record_id, payload=None):
+        path = self.root / relative_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        payload = payload or {"id": record_id, "kind": "asset"}
+        path.write_text("\n".join([
+            f"<!-- N2D-RECORD: {record_id} -->", "", "```json",
+            json.dumps(payload, ensure_ascii=False), "```", ""
+        ]), encoding="utf-8")
+        return path
+
     def complete_tasks(self, phase):
         for number in range(1, 6):
             set_task_status(self.config, f"N2D-{phase}-T{number:02d}", "completed")
@@ -73,13 +83,11 @@ class WorkflowStateTests(unittest.TestCase):
 
     def test_phase_submit_requires_all_registered_tasks_complete(self):
         report = self.root / "reports" / "P10-review.md"
-        artifact = self.root / "custom-assets" / "character.md"
         report.parent.mkdir()
-        artifact.parent.mkdir()
         report.write_text("阶段报告", encoding="utf-8")
-        artifact.write_text("资产", encoding="utf-8")
+        self.write_asset_source("custom-assets/character.md", "CHAR-005")
         register_artifact(self.config, "A-P10-CHAR-005", "P10", "custom-assets/character.md",
-                          "r1", "asset_supplement", "line-a")
+                          "r1", "asset_supplement", "line-a", owner_task="N2D-P10-T04", range_id="range-01")
         with self.assertRaises(Exception):
             submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-005"])
 
@@ -89,9 +97,10 @@ class WorkflowStateTests(unittest.TestCase):
         report.write_text("阶段报告", encoding="utf-8")
         asset = self.root / "custom-assets" / "character.md"
         asset.parent.mkdir(parents=True)
-        asset.write_text("<!-- no record needed for handoff registration -->", encoding="utf-8")
+        asset.write_text("\n".join(["<!-- N2D-RECORD: CHAR-001 -->", "", "```json",
+            '{"id":"CHAR-001","kind":"asset"}', "```", ""]), encoding="utf-8")
         register_artifact(self.config, "A-P10-CHAR-001", "P10", "custom-assets/character.md",
-                          "r1", "asset_supplement", "line-a")
+                          "r1", "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-01")
         self.complete_tasks("P10")
         submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-001"])
         with self.assertRaises(Exception):
@@ -127,9 +136,10 @@ class WorkflowStateTests(unittest.TestCase):
         report.parent.mkdir()
         artifact.parent.mkdir()
         report.write_text("报告v1", encoding="utf-8")
-        artifact.write_text("资产v1", encoding="utf-8")
+        artifact.write_text("\n".join(["<!-- N2D-RECORD: CHAR-003 -->", "", "```json",
+            '{"id":"CHAR-003","kind":"asset"}', "```", ""]), encoding="utf-8")
         register_artifact(self.config, "A-P10-CHAR-003", "P10", "custom-assets/character.md",
-                          "r1", "asset_supplement", "line-a")
+                          "r1", "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-01")
         self.complete_tasks("P10")
         submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-003"])
         artifact.write_text("资产v2", encoding="utf-8")
@@ -143,16 +153,18 @@ class WorkflowStateTests(unittest.TestCase):
         report.parent.mkdir()
         artifact.parent.mkdir()
         report.write_text("报告v1", encoding="utf-8")
-        artifact.write_text("资产v1", encoding="utf-8")
+        artifact.write_text("\n".join(["<!-- N2D-RECORD: CHAR-004 -->", "", "```json",
+            '{"id":"CHAR-004","kind":"asset"}', "```", ""]), encoding="utf-8")
         register_artifact(self.config, "A-P10-CHAR-004", "P10", "custom-assets/character.md",
-                          "r1", "asset_supplement", "line-a")
+                          "r1", "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-01")
         self.complete_tasks("P10")
         submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-004"])
         confirm_phase(self.config, "P10", "accepted", "用户确认v1")
-        artifact.write_text("资产v2", encoding="utf-8")
+        artifact.write_text("\n".join(["<!-- N2D-RECORD: CHAR-004 -->", "", "```json",
+            '{"id":"CHAR-004","kind":"asset","aliases":["更新"]}', "```", ""]), encoding="utf-8")
         report.write_text("报告v2", encoding="utf-8")
         register_artifact(self.config, "A-P10-CHAR-004", "P10", "custom-assets/character.md",
-                          "r2", "asset_supplement", "line-a")
+                          "r2", "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-01")
         submitted = submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-004"])
         self.assertEqual(submitted["result"]["status"], "awaiting_user_confirmation")
 
@@ -163,18 +175,13 @@ class WorkflowStateTests(unittest.TestCase):
             confirm_phase(self.config, "P10", "accepted", "没有提交阶段报告")
 
     def test_artifact_registration_uses_actual_stage_owned_path(self):
-        artifact = self.root / "custom-assets" / "人物" / "角色母版.md"
-        artifact.parent.mkdir(parents=True)
-        artifact.write_text(
-            "<!-- N2D-RECORD: CHAR-001 -->\n\n"
-            "```json\n"
-            "{\"id\":\"CHAR-001\",\"kind\":\"asset\",\"aliases\":[\"主角\" ]}\n"
-            "```\n", encoding="utf-8")
+        self.write_asset_source("custom-assets/人物/角色母版.md", "CHAR-001",
+                                {"id": "CHAR-001", "kind": "asset", "aliases": ["主角"]})
         result = register_artifact(self.config, "A-P10-CHAR-001", "P10",
                                    "custom-assets/人物/角色母版.md", "r1",
-                                   "asset_supplement", "line-a")
+                                   "asset_supplement", "line-a", owner_task="N2D-P10-T03", range_id="range-01")
         self.assertEqual(result["result"]["operation"], "registered")
-        found = query(self.config, "line-a", "asset", "CHAR-001")
+        found = query(self.config, "line-a", "asset", "CHAR-001", range_id="range-01")
         self.assertEqual(len(found["records"]), 1)
         self.assertEqual(found["records"][0]["source_locator"]["path"],
                          "custom-assets/人物/角色母版.md")
@@ -182,20 +189,12 @@ class WorkflowStateTests(unittest.TestCase):
 
 
     def test_artifact_registration_supports_shared_workline_paths(self):
-        artifact = self.root / "custom-assets" / "shared-character.md"
-        artifact.parent.mkdir(parents=True)
-        artifact.write_text("\n".join([
-            "<!-- N2D-RECORD: CHAR-002 -->",
-            "",
-            "```json",
-            '{"id":"CHAR-002","kind":"asset"}',
-            "```",
-            ""
-        ]), encoding="utf-8")
+        self.write_asset_source("custom-assets/shared-character.md", "CHAR-002")
         register_artifact(self.config, "A-P10-CHAR-002", "P10",
                           "custom-assets/shared-character.md", "r1",
-                          "asset_supplement", "another-line", ["line-a"])
-        found = query(self.config, "line-a", "asset", "CHAR-002")
+                          "asset_supplement", "another-line", ["line-a"],
+                          owner_task="N2D-P10-T04", range_id="range-01")
+        found = query(self.config, "line-a", "asset", "CHAR-002", range_id="range-01")
         self.assertEqual(len(found["records"]), 1)
         self.assertTrue(found["records"][0]["access"]["shared"])
 
