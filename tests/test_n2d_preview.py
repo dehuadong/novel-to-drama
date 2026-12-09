@@ -76,7 +76,7 @@ class PreviewTests(unittest.TestCase):
         source.write_text("<!-- N2D-RECORD: BOARD-001 -->\n\n```json\n" +
                           json.dumps(board) + "\n```\n", encoding="utf-8")
         data["scope"] = {"project": "demo", "workline": "line-a", "range": "range-01"}
-        data["storyboard_ref"] = ref("p11-storyboard", "story-r2", "BOARD-001")
+        data["storyboard_ref"] = ref("A-P11-STORYBOARD", "story-r2", "BOARD-001")
         data["references"][0].update({"asset": "CHAR-001", "role": "identity",
                                       "ref": ref("p10-assets", "asset-r1", "CHAR-001")})
         data["shared_constraints"] = "参考[REF:CHAR-001]保持身份。"
