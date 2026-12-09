@@ -65,6 +65,9 @@ class ReferencePropagationTests(unittest.TestCase):
             impact = affected(config, "b", "A-P10-ASSET", "r1", "0" * 64,
                               package=package, range_id="all")
             self.assertEqual(impact["affected_batches"], [{"id": "delivery", "target_ids": ["audio", "video"]}])
+            self.assertEqual({r["record_id"] for r in impact["review_candidates"]}, {"BOARD", "SEG", "SOUND"})
+            self.assertTrue(all(r["status"] == "needs_revalidation" for r in impact["review_candidates"]))
+            self.assertEqual(scopes["c"]["review_candidates"], [])
             self.assertEqual(state.read_bytes(), before)
 
 
