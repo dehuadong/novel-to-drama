@@ -648,6 +648,31 @@ def selector_overlap(change, selectors):
     return False
 
 
+def affected_worklines(config, artifact_id, revision, sha256, record_id=None, selector=None):
+    """Enumerate registered source access scopes, not filesystem guesses."""
+    data, root = load_config(config)
+    state = read_json(inside(root, select_part(data, "production")["state_path"]))
+    sources = [a for a in state.get("artifacts", []) if a.get("artifact_id") == artifact_id]
+    if len(sources) != 1:
+        raise ConfigError("UNRESOLVED_REFERENCE" if not sources else "AMBIGUOUS_REFERENCE", artifact_id)
+    source = sources[0]
+    lines = {source["workline"], *source.get("shared_with", [])}
+    results = []
+    for line in sorted(lines):
+        ranges = {a.get("range") for a in state.get("artifacts", [])
+                  if a.get("workline") == line and a.get("range") not in (None, "all")}
+        if source.get("range") not in (None, "all"):
+            ranges.add(source["range"])
+        for scope_range in sorted(ranges or {"all"}):
+            result = affected(config, line, artifact_id, revision, sha256,
+                              record_id=record_id, source_workline=source["workline"],
+                              selector=selector, range_id=scope_range)
+            results.append(result)
+    return {"artifact_id": artifact_id, "scopes": results,
+            "diagnostics": [{"code": "DEPENDENCY_COVERAGE_UNVERIFIED",
+                             "detail": "Registered access scopes and explicit dependencies only"}]}
+
+
 def affected(config, workline, artifact_id, revision, sha256, record_id=None, source_workline=None,
              package=None, selector=None, range_id=None):
     data, root, rows, diagnostics = records(config, workline, range_id)
