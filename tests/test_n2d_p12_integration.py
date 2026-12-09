@@ -145,10 +145,21 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                             "```json\n" + json.dumps(row, ensure_ascii=False) + "\n```\n",
                             encoding="utf-8")
         write_record(self.root / "audio.md", sound)
+        cue = {"id": "CUE-001", "kind": "bgm_cue", "cue_id": "CUE-001",
+               "cue_version": "1", "scope_ref": {"scene": "SCENE-001"},
+               "narrative_function": "场末收束", "music_state": "exit",
+               "source_layer": "P13", "relation_to_p12": "none", "time_basis": "unset",
+               "cue_design_status": "planned", "audio_asset_status": "not_created",
+               "review_status": "text_reviewed", "rights_status": "unknown",
+               "original_music_prompt": "稀疏弦乐，无人声，场末收束。"}
+        write_record(self.root / "cue.md", cue)
         state_path = self.root / "state.json"
         state = json.loads(state_path.read_text(encoding="utf-8"))
         state["artifacts"].append({"artifact_id": "p13-audio", "path": "audio.md",
                                    "revision": "audio-r1", "kind": "audio_editing_plan",
+                                   "workline": "line-a"})
+        state["artifacts"].append({"artifact_id": "p13-cue", "path": "cue.md",
+                                   "revision": "cue-r1", "kind": "audio_editing_plan",
                                    "workline": "line-a"})
         state_path.write_text(json.dumps(state), encoding="utf-8")
         sound_ref = ref("p13-audio", "audio-r1", "SOUND-001")
@@ -167,7 +178,9 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                   "sha256": hashlib.sha256((self.root / "script.md").read_bytes()).hexdigest()}, script)]
         for ident, body in (("CHAR-001", "甲的人物资产设计"), ("BOARD-001", "甲放下杯的分镜"),
                             ("REFPLAN-001", "人物身份参考映射"), ("SEGMENT-001", video),
-                            ("SOUND-001", audio)):
+                            ("SOUND-001", audio),
+                            ("CUE-001", compile_audio({"schema_version": 1, "scope": scope,
+                                "records": [by_id["CUE-001"]]})["prompt"])):
             row = by_id[ident]
             refs.append(({"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
                           "record_id": ident, **row["version"]}, body))
@@ -185,24 +198,29 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         result = json.loads(run.stdout)
         self.assertEqual(result["status"], "OK")
-        self.assertEqual(result["coverage"]["covered"], 6)
+        self.assertEqual(result["coverage"]["covered"], 7)
         self.assertEqual({r["record_id"] for r in result["input_versions"]["resolved"]},
-                         {"SCRIPT", "CHAR-001", "BOARD-001", "REFPLAN-001", "SEGMENT-001", "SOUND-001"})
+                         {"SCRIPT", "CHAR-001", "BOARD-001", "REFPLAN-001", "SEGMENT-001", "SOUND-001", "CUE-001"})
         self.assertEqual(result["result"]["acceptance_status"], "NOT_ACCEPTED")
         self.assertEqual(result["result"]["semantic_status"], "NEEDS_REVIEW")
         self.assertEqual(result["result"]["media_readiness"], "NOT_APPLICABLE")
-        for i in range(6):
+        for i in range(7):
             batch = data["ordered_batches"].pop(i)
             self.assertNotEqual(invoke().returncode, 0)
             data["ordered_batches"].insert(i, batch)
         prompt = result["result"]["prompt"]
-        self.assertEqual([prompt.index(f"## B{i}") for i in range(6)],
-                         sorted(prompt.index(f"## B{i}") for i in range(6)))
+        self.assertEqual([prompt.index(f"## B{i}") for i in range(7)],
+                         sorted(prompt.index(f"## B{i}") for i in range(7)))
         item = data["ordered_batches"][4]["artifact_refs"][0]
         old_hash = item["ref"]["sha256"]
         item["ref"]["sha256"] = "0" * 64
         self.assertNotEqual(invoke().returncode, 0)
         item["ref"]["sha256"] = old_hash
+        cue_ref = data["ordered_batches"][6]["artifact_refs"][0]["ref"]
+        original_scope = cue_ref["scope"]
+        cue_ref["scope"] = {"project": "demo", "workline": "line-b"}
+        self.assertNotEqual(invoke().returncode, 0)
+        cue_ref["scope"] = original_scope
         body = item.pop("execution_text")
         partial = json.loads(invoke().stdout)
         self.assertEqual(partial["status"], "PARTIAL")
