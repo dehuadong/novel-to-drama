@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import sys
@@ -44,7 +45,7 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertEqual(before, {p.name: p.read_bytes() for p in root.iterdir()})
             # Explicit downstream dependency on A/P-1; B/P-2 remains isolated.
             payload = {"id": "V-3", "kind": "variant", "asset_ref": "P-3",
-                       "uses": [{"workline": "A", "id": "P-1"}]}
+                       "uses": [{"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "P-1", "revision": "1", "sha256": hashlib.sha256((root / "asset1.md").read_bytes()).hexdigest()}]}
             with (root / "asset3.md").open("a", encoding="utf-8") as stream:
                 stream.write("\n<!-- N2D-RECORD: V-3 -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
             change = root / "change.json"
@@ -61,8 +62,8 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertIn("SELECTOR_SCOPE_DECLARED", [d["code"] for d in result["diagnostics"]])
             with (root / "asset3.md").open("a", encoding="utf-8") as stream:
                 payload = {"id": "V-4", "kind": "variant", "uses": [
-                    {"workline": "A", "id": "P-1", "revision": "0", "sha256": "0" * 64},
-                    {"workline": "B", "id": "P-2"}]}
+                    {"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "P-1", "revision": "0", "sha256": "0" * 64},
+                    {"scope": {"project": "demo", "workline": "B"}, "artifact_id": "A2", "record_id": "P-2", "revision": "1", "sha256": hashlib.sha256((root / "asset2.md").read_bytes()).hexdigest()}]}
                 stream.write("\n<!-- N2D-RECORD: V-4 -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
             code, result = call("query", "--kind", "variant")
             self.assertEqual(code, 2)
@@ -114,7 +115,6 @@ class ProjectAssetTests(unittest.TestCase):
                 {"id": "V-one", "kind": "variant", "uses": [{**ref, "record_id": "P-1", "scope": {"project": "demo", "workline": "A"}}]},
                 {"id": "V-wrong", "kind": "variant", "uses": [{**ref, "artifact_id": "wrong", "record_id": "P-1"}]},
                 {"id": "V-foreign", "kind": "variant", "uses": [{**ref, "scope": {"project": "other"}, "record_id": "P-1"}]},
-                {"id": "V-legacy", "kind": "variant", "uses": [{"workline": "A", "id": "P-1"}]},
                 {"id": "V-selector", "kind": "variant", "uses": [{**ref, "record_id": "P-1", "selector": "material"}]},
                 {"id": "V-other", "kind": "variant", "uses": [{**ref, "record_id": "P-2"}]},
             ]
@@ -136,7 +136,14 @@ class ProjectAssetTests(unittest.TestCase):
                 "record_id": "P-1"}), encoding="utf-8")
             result = call("affected", "--input", str(change))
             self.assertEqual({r["id"] for r in result["records"]},
-                {"P-1", "V-all", "V-one", "V-legacy", "V-selector"})
+                {"P-1", "V-all", "V-one", "V-selector"})
+
+    def test_invalid_reference_without_scope(self):
+        sys.path.insert(0, str(CLI.parent))
+        from n2d_project import reference_targets
+        from n2d_core import ConfigError
+        with self.assertRaisesRegex(ConfigError, "canonical Ref"):
+            reference_targets({"workline": "A", "id": "P-1"}, "demo", [])
 
     def test_integrated_professional_input(self):
         fixture = CLI.parents[1] / "tests/fixtures/p10_t01_execution.md"
