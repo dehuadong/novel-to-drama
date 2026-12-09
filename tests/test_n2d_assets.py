@@ -45,7 +45,7 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertEqual(before, {p.name: p.read_bytes() for p in root.iterdir()})
             # Explicit downstream dependency on A/P-1; B/P-2 remains isolated.
             payload = {"id": "V-3", "kind": "variant", "asset_ref": "P-3",
-                       "uses": [{"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "P-1", "revision": "1", "sha256": hashlib.sha256((root / "asset1.md").read_bytes()).hexdigest()}]}
+                       "uses": [{"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "P-1", "revision": "1", "sha256": hashlib.sha256((root / "asset1.md").read_bytes()).hexdigest(), "shared": True}]}
             with (root / "asset3.md").open("a", encoding="utf-8") as stream:
                 stream.write("\n<!-- N2D-RECORD: V-3 -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
             change = root / "change.json"
@@ -62,7 +62,7 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertIn("SELECTOR_SCOPE_DECLARED", [d["code"] for d in result["diagnostics"]])
             with (root / "asset3.md").open("a", encoding="utf-8") as stream:
                 payload = {"id": "V-4", "kind": "variant", "uses": [
-                    {"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "P-1", "revision": "0", "sha256": "0" * 64},
+                    {"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "P-1", "revision": "0", "sha256": "0" * 64, "shared": True},
                     {"scope": {"project": "demo", "workline": "B"}, "artifact_id": "A2", "record_id": "P-2", "revision": "1", "sha256": hashlib.sha256((root / "asset2.md").read_bytes()).hexdigest()}]}
                 stream.write("\n<!-- N2D-RECORD: V-4 -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
             code, result = call("query", "--kind", "variant")
