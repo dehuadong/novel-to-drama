@@ -184,11 +184,14 @@ class WorkflowStateTests(unittest.TestCase):
     def test_artifact_registration_supports_shared_workline_paths(self):
         artifact = self.root / "custom-assets" / "shared-character.md"
         artifact.parent.mkdir(parents=True)
-        artifact.write_text(
-            "<!-- N2D-RECORD: CHAR-002 -->\\n\\n"
-            "```json\\n"
-            '{"id":"CHAR-002","kind":"asset"}\n'
-            "```\\n", encoding="utf-8")
+        artifact.write_text("\n".join([
+            "<!-- N2D-RECORD: CHAR-002 -->",
+            "",
+            "```json",
+            '{"id":"CHAR-002","kind":"asset"}',
+            "```",
+            ""
+        ]), encoding="utf-8")
         register_artifact(self.config, "A-P10-CHAR-002", "P10",
                           "custom-assets/shared-character.md", "r1",
                           "asset_supplement", "another-line", ["line-a"])
