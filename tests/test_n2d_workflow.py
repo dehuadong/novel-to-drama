@@ -56,11 +56,11 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(resumed["result"]["status"], "in_progress")
         self.assertEqual(resumed["result"]["resume_locator"], "P12生成段03/镜头C03的提示词段落")
         status = workflow_status(self.config)
-        self.assertEqual(status["tasks"]["N2D-P12-T03"]["status"], "in_progress")
-        self.assertEqual(status["tasks"]["N2D-P12-T03"]["workline"], "line-a")
+        self.assertEqual(status["tasks"]["N2D-P12-T03::line-a::range-01"]["status"], "in_progress")
+        self.assertEqual(status["tasks"]["N2D-P12-T03::line-a::range-01"]["workline"], "line-a")
         self.assertEqual(status["suspensions"][0]["status"], "resumed")
         self.assertEqual(status["suspensions"][0]["range"], "range-01")
-        self.assertEqual(status["scope"], {"workline": "line-a", "range": "range-01"})
+        self.assertEqual(status["default_scope"], {"workline": "line-a", "range": "range-01"})
 
     def test_task_state_rejects_non_production_tasks(self):
         with self.assertRaises(Exception):
@@ -82,7 +82,7 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(confirmed["result"]["advanced"], False)
         state = self.state()
         self.assertEqual(state["current_phase"], "P10")
-        self.assertEqual(state["workflow"]["phase_handoffs"]["P10"]["status"], "accepted")
+        self.assertEqual(state["workflow"]["phase_handoffs"]["P10::line-a::range-01"]["status"], "accepted")
 
     def test_phase_requires_report_and_explicit_decision(self):
         with self.assertRaises(Exception):
@@ -109,14 +109,20 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertEqual(found["records"][0]["source_locator"]["owner_phase"], "P10")
 
 
-    def test_artifact_registration_rejects_wrong_workline(self):
-        artifact = self.root / "custom-assets" / "character.md"
+    def test_artifact_registration_supports_shared_workline_paths(self):
+        artifact = self.root / "custom-assets" / "shared-character.md"
         artifact.parent.mkdir(parents=True)
-        artifact.write_text("asset", encoding="utf-8")
-        with self.assertRaises(Exception):
-            register_artifact(self.config, "A-P10-CHAR-002", "P10",
-                              "custom-assets/character.md", "r1",
-                              "asset_supplement", "another-line")
+        artifact.write_text(
+            "<!-- N2D-RECORD: CHAR-002 -->\\n\\n"
+            "```json\\n"
+            "{\\"id\\":\\"CHAR-002\\",\\"kind\\":\\"asset\\"}\\n"
+            "```\\n", encoding="utf-8")
+        register_artifact(self.config, "A-P10-CHAR-002", "P10",
+                          "custom-assets/shared-character.md", "r1",
+                          "asset_supplement", "another-line", ["line-a"])
+        found = query(self.config, "line-a", "asset", "CHAR-002")
+        self.assertEqual(len(found["records"]), 1)
+        self.assertTrue(found["records"][0]["access"]["shared"])
 
     def test_missing_registered_source_is_not_reported_as_no_match(self):
         state_path = self.root / "control" / "production-state.json"
@@ -142,7 +148,14 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertIn("MATCH_COVERAGE_UNVERIFIED", codes)
         self.assertNotIn("NO_INDEXED_MATCH", codes)
 
-    def test_cli_exposes_workflow_status(self):
+
+    def test_task_state_isolated_by_workline_and_range(self):
+        set_task_status(self.config, "N2D-P12-T03", "in_progress", workline="line-a", range_id="range-01")
+        set_task_status(self.config, "N2D-P12-T03", "blocked", workline="line-b", range_id="range-02")
+        tasks = workflow_status(self.config)["tasks"]
+        self.assertEqual(tasks["N2D-P12-T03::line-a::range-01"]["status"], "in_progress")
+        self.assertEqual(tasks["N2D-P12-T03::line-b::range-02"]["status"], "blocked")
+\n    def test_cli_exposes_workflow_status(self):
         import subprocess
         completed = subprocess.run(
             [sys.executable, str(ROOT / "scripts/n2d.py"), "workflow", "status",
