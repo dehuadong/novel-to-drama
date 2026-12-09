@@ -52,6 +52,28 @@ def main(argv=None):
     project.add_argument("--id")
     project.add_argument("--at")
     project.add_argument("--input")
+    workflow = sub.add_parser("workflow")
+    workflow.add_argument("action", choices=["status", "task-set", "suspend", "resume",
+                                               "phase-submit", "phase-confirm", "artifact-register"])
+    workflow.add_argument("--config", required=True)
+    workflow.add_argument("--task")
+    workflow.add_argument("--status")
+    workflow.add_argument("--note")
+    workflow.add_argument("--by-task")
+    workflow.add_argument("--reason")
+    workflow.add_argument("--resume-condition")
+    workflow.add_argument("--condition-met", action="store_true")
+    workflow.add_argument("--phase")
+    workflow.add_argument("--report-path")
+    workflow.add_argument("--artifact-ref", action="append", default=[])
+    workflow.add_argument("--decision")
+    workflow.add_argument("--artifact-id")
+    workflow.add_argument("--owner-phase")
+    workflow.add_argument("--path")
+    workflow.add_argument("--revision")
+    workflow.add_argument("--kind")
+    workflow.add_argument("--workline")
+    workflow.add_argument("--shared-with", action="append", default=[])
     compile_command = sub.add_parser("compile")
     compile_sub = compile_command.add_subparsers(dest="compile_kind", required=True)
     for compile_kind in ("image", "preview", "video", "audio", "package"):
@@ -524,6 +546,29 @@ def main(argv=None):
                 envelope["input_versions"]["script"] = {k: result["script"][k] for k in ("revision", "sha256")}
             if result["diagnostics"]:
                 envelope["status"], code = "PARTIAL", 2
+        elif args.operation == "workflow":
+            from n2d_workflow import (workflow_status, set_task_status, suspend_task,
+                                      resume_task, submit_phase, confirm_phase, register_artifact)
+            if args.action == "status":
+                result = workflow_status(args.config)
+            elif args.action == "task-set":
+                result = set_task_status(args.config, args.task, args.status, args.note)
+            elif args.action == "suspend":
+                result = suspend_task(args.config, args.task, args.by_task, args.reason,
+                                      args.resume_condition)
+            elif args.action == "resume":
+                result = resume_task(args.config, args.task, args.condition_met, args.note)
+            elif args.action == "phase-submit":
+                result = submit_phase(args.config, args.phase, args.report_path, args.artifact_ref)
+            elif args.action == "phase-confirm":
+                result = confirm_phase(args.config, args.phase, args.decision, args.note)
+            else:
+                result = register_artifact(args.config, args.artifact_id, args.owner_phase,
+                                           args.path, args.revision, args.kind, args.workline,
+                                           args.shared_with)
+            envelope["result"] = result
+            envelope["scope"] = {"config": str(Path(args.config).resolve()), "action": args.action}
+            envelope["coverage"] = {"workflow_state": 1}
         elif args.operation == "storyboard":
             from n2d_storyboard import validate, apply_events
             data = read_json(args.input)
