@@ -21,7 +21,7 @@
 ## D已完成、E终验、后续F
 - D：PR #183 已经用户确认并合并 main，合并提交 `725228988fecf671e82f6149a9b7fcaefea378b0`。五批完成，CI 48197087118 合并前368测试、53结构检查、0错误；四项问题已按登记证据关闭。E包按§7.3实施。
 - E：PR #185 已合并main，合并提交 fe82887d3dc7bea5183a20a2a1cf15f81abce6d0。E-01—E-06已完成；合并前CI 48203956163成功。
-- F：PR #186，分支 fix/pr-f-final-regression。F-01—F-04已实施；行为审查记录见 F04-test-quality-review.md。CI 48211998003（head 54345c9）369测试、53结构检查、0错误。之后F包登记/索引文档更新，最新head需再核验CI。F-05/F-06未完成。
+- F：PR #186，分支 fix/pr-f-final-regression。F-01—F-05已实施；审查记录见 F04-test-quality-review.md、F05-global-integration-review.md。CI 48212332759（head 997a07e）369测试、53结构检查、0错误。之后F-05报告、索引及交接更新，最新head需再核验CI。F-06最终差异审查及收尾待执行。
 - PR #175、#176 已关闭，有效文档及 AGENTS.md 审查规范通过 PR #184 合并 main（f7e1182a8510d00e5234fbd0efd8ec496b952b08）。历史 research 交接不作为当前路线。
 
 ## 工作纪律
