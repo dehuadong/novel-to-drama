@@ -3,7 +3,7 @@
 <!-- N2D-PHASE: N2D-P10 | artifact: P10-视觉资产/YONGER-E01-03-P10-T04-场景道具与静态特效提示词.md | status: in_progress -->
 <!-- N2D-P10-T04 -->
 
-本批包含六个场景空间母版、三个必要的光照状态衍生目标及一件独立道具。场景母版均为空场，不含人物、站位、剧情动作或可移动道具。所有图像目标为planned；实际图像未生成。
+本批包含六个场景空间母版、四个必要的光照状态衍生目标及一件独立道具。场景母版均为空场，不含人物、站位、剧情动作或可移动道具。所有图像目标为planned；实际图像未生成。
 
 ## 一、空间实体及图像目标
 
@@ -147,19 +147,6 @@
 
 ### P-YONGER-PURPLE-SILK-LANTERN｜紫纱灯笼
 
-<!-- N2D-RECORD: P-YONGER-PURPLE-SILK-LANTERN-IMG -->
-```json
-{
-  "id": "P-YONGER-PURPLE-SILK-LANTERN-IMG",
-  "kind": "image_target",
-  "asset_ref": "P-YONGER-PURPLE-SILK-LANTERN",
-  "template_id": "N2D-P10-TPL-PROP-1",
-  "status": "planned",
-  "references": [],
-  "design": "唐代宫廷场景中侍女提用的单盏紫纱灯笼；竖向圆筒形木骨架、半透明紫纱、深色木质上下框及提柄，内部灯火作为实际照明来源"
-}
-```
-
 **独立生图投喂正文**
 
 ```text
@@ -181,7 +168,20 @@
 7. 求封文书与选妃名册是两件不同的剧情物件；本批不为其制作独立图像资产，不在场景母版中预画文字。
 8. 本批没有独立静态特效图像目标。黑风、风幕、黑云遮月、枝叶摇动、离地、坠落及人物动作均交P11/P12处理；不得把动态过程冻结为静态VFX资产。
 
-## 五、结构化图像目标记录
+## 五、空间布局中的设计补充（不作为剧本明示事实）
+
+以下细节用于让场景母版具有稳定、可复用的空间结构，均为本批视觉设计补充，不代表剧本提供了精确建筑图或固定家具数量：
+
+- 永兴山道的弯折方向、老树位置及道路宽度；幽宫门前石阶、门扇、墙体及入口比例。
+- 淑景园外部的园路走向、花木分布及观察机位；不添加剧本未出现的亭台、水池、假山或建筑。
+- 书房的入口方向、木格窗位置、书案/低榻/小桌的相对位置；后房与书房之间的门洞及其具体位置。
+- 书房夜间使用可移动小型油灯作为局部照明来源；后房的灯具类型按小型油灯作视觉补充，灯具不固化为场景结构，不重复制作成多盏资产。
+- 雷府厅堂的主案、主人座位、访客落座位置及侧窗布局；窗光方向是空间设计选择，不是剧本明示方位。
+- 场景中出现的普通茶盏、汤碗、文书、名册及家具只按实际镜头需要作为陈设，不因场景母版出现而转成独立资产。
+
+若后续用户提供明确的建筑/服饰/器物参考，或P11空间审查发现空间设计与已确认资料冲突，应只修正受影响的场景母版及其状态变体。
+
+## 六、结构化图像目标记录
 
 <!-- N2D-RECORD: L-YONGER-YONGXING-ROAD-DUSK-MASTER -->
 ```json
@@ -235,6 +235,6 @@
 
 <!-- N2D-RECORD: P-YONGER-PURPLE-SILK-LANTERN-IMG -->
 ```json
-{"id":"P-YONGER-PURPLE-SILK-LANTERN-IMG","kind":"image_target","asset_ref":"P-YONGER-PURPLE-SILK-LANTERN","template_id":"N2D-P10-TPL-PROP-1","status":"planned","references":[]}
+{"id":"P-YONGER-PURPLE-SILK-LANTERN-IMG","kind":"image_target","asset_ref":"P-YONGER-PURPLE-SILK-LANTERN","template_id":"N2D-P10-TPL-PROP-1","status":"planned","references":[],"design":"唐代宫廷场景中侍女提用的单盏紫纱灯笼；竖向圆筒形木骨架、半透明紫纱、深色木质上下框及提柄，内部灯火作为实际照明来源"}
 ```
 
