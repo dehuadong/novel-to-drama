@@ -10,7 +10,7 @@
 
 以P0确认的第二部分配置、实际工作线、获准剧本版本及本批范围为输入，不要求P9或固定目录。初建库盘点完整作品；增量读取本批完整场景、相邻衔接、已有资产及补充资产。
 
-使用公共入口 `python scripts/n2d.py task N2D-P10-T01` 获取完整资源；需要连续性复核时传入明确的 continuity_review 条件。使用 `python scripts/n2d.py project context --config CONFIG --workline LINE` 读取实际剧本及已登记资产。按需使用同一入口的 project query，指定 --kind asset、alias、variant、image_target 或 required_assets；--id 指定实体或别名，--at 指定已确认场次。返回候选而非语义结论。未索引或歧义时读取实际相关源稿，不将空结果认作无资产。工具不可用时直接读取完整资源与实际源稿，注明机械查询未验证。
+使用公共入口 `python scripts/n2d.py task N2D-P10-T01` 获取完整资源；需要连续性复核时传入明确的 continuity_review 条件。使用 `python scripts/n2d.py project context --config CONFIG --workline LINE` 读取实际剧本及已登记资产。当需要按稳定ID、别名或已确认场次查找既有资产时，必须使用同一入口的 project query，指定 --kind asset、alias、variant、image_target 或 required_assets；--id 指定实体或别名，--at 指定已确认场次。返回候选而非语义结论。未索引或歧义时读取实际相关源稿，不将空结果认作无资产。工具不可用时直接读取完整资源与实际源稿，注明机械查询未验证。
 
 ### 1.2 六类扫描与实体匹配
 

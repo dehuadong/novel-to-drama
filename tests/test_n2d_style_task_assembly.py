@@ -31,6 +31,8 @@ class StyleTaskAssemblyTests(unittest.TestCase):
         contexts["N2D-P12-T04"] = {"model_capacity": False, "segment_boundaries": False, "reference_mapping": False,
             "storyboard_previsualization": False, "seven_section_body": False,
             "cross_segment_continuity": False, "audio_dialogue_sync": False}
+        contexts["N2D-P13-T03"] = {"bgm_cue_sheet": False, "music_search": False, "original_music_prompt": False}
+        contexts["N2D-P13-T04"] = {"segment_audio": False, "music_cue": False}
         for phase, numbers in ((11, (3, 4, 5)), (12, (2, 3, 4, 5)), (14, (2, 4, 5))):
             for number in numbers:
                 contexts.setdefault(f"N2D-P{phase}-T{number:02d}", {})
@@ -38,8 +40,10 @@ class StyleTaskAssemblyTests(unittest.TestCase):
             with self.subTest(task=key):
                 result = task(key, context=context if key not in ("N2D-P10-T01",) else {"continuity_review": False})
                 resources = {item["id"]: item["content"] for item in result["resources"]}
-                self.assertIn("N2D-STYLE-TRANSLATE", resources[key.lower()])
-                self.assertEqual(resources["style-translation"], resource("style-translation")["content"])
+                if key not in ("N2D-P13-T03", "N2D-P13-T04"):
+                    self.assertIn("N2D-STYLE-TRANSLATE", resources[key.lower()])
+                if key not in ("N2D-P13-T03", "N2D-P13-T04"):
+                    self.assertEqual(resources["style-translation"], resource("style-translation")["content"])
 
     def test_unrelated_coverage_does_not_force_style(self):
         for key in ("N2D-P10-T01", "N2D-P14-T01"):

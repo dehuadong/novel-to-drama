@@ -88,14 +88,19 @@ python scripts/n2d.py config --config FILE --part production
 
 ```text
 <assets-root>/
-  characters.md
+  characters/
+    protagonists.md
+    recurring-supporting.md
+    episodic-characters.md
+    ensembles.md
+    extras.md
   scenes.md
   props.md
   static-vfx.md
   style.md
 ```
 
-同一资产类别持续写回对应文件；人物按现有五类角色等级组织，补充和变体写回人物类别文件，不另建随机批次文件。场景、道具、静态特效分文件维护。只有实际存在对应资产类别时才创建文件。
+同一资产类别持续写回对应文件；人物分别写入 `characters/protagonists.md`、`characters/recurring-supporting.md`、`characters/episodic-characters.md`、`characters/ensembles.md`、`characters/extras.md` 五类文件。补充和变体写回所属人物类别文件，不另建随机批次文件。场景、道具、静态特效及风格分别写入独立文件。只有实际存在对应资产类别时才创建文件。已有作品中的既有文件继续按production状态 `artifacts` 登记的真实路径读取和复用，不批量迁移旧文件；本结构约束新建产物及新增分类文件。
 
 ### 已有资产查找顺序
 

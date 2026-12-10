@@ -83,7 +83,7 @@
 
 补充或替代P12音乐时，p12_audio_refs使用上述版本引用并附JSON Pointer selector定位原事件；relation_basis记录reason、range、approval。实际时间使用actual_in_out的domain、start_ms、end_ms，并提供actual_time_evidence；实际听审提供audio_review_evidence，版权verified提供rights_source。机械检查仅核对声明与引用，不代替证据真实性、专业听审及授权判断。未创建Cue时不要求空记录。
 
-### 音乐检索与筛选（按需）
+### 音乐检索与筛选（`music_search=true` 时读取）
 
 当用户需要从现有素材中寻找音乐时，输出与场景功能相符的关键词和筛选条件，而不是虚构某首曲目已经找到或已获授权。可分别给出：
 - 中文检索词：叙事功能、情绪、配器/音色、节奏密度、是否有人声/歌词。
@@ -92,7 +92,7 @@
 
 检索词是寻找素材的查询表达，不是对具体曲目、作者或授权状态的事实声明。实际选曲后再登记素材来源及授权核验状态。
 
-### AI原创音乐提示词（按需）
+### AI原创音乐提示词（`original_music_prompt=true` 时读取）
 
 当任务是设计原创音乐生成提示词时，至少明确：
 1. 使用场景与叙事功能；

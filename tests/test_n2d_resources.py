@@ -20,6 +20,8 @@ def task_context(task_id, context=None):
             "state_variant": False, "complex_space": False, "derivative_variants": False,
         },
         "N2D-P12-T02": {"storyboard_previsualization": False},
+        "N2D-P13-T03": {"bgm_cue_sheet": False, "music_search": False, "original_music_prompt": False},
+        "N2D-P13-T04": {"segment_audio": False, "music_cue": False},
         "N2D-P12-T04": {
             "model_capacity": False, "segment_boundaries": False, "reference_mapping": False,
             "storyboard_previsualization": False, "seven_section_body": False,
@@ -99,6 +101,71 @@ class ResourceTests(unittest.TestCase):
                 following = next((item for item in visible[index + 1:] if item.strip() and not item.strip().startswith("<!--")), "")
                 self.assertRegex(following, r"^#{1,6}\s", str(path) + ": " + line)
 
+    def test_nested_module_anchors_are_included_only_when_declared(self):
+        source = chr(10).join([
+            '<!-- N2D-P12-M08 -->', '# Quality module', 'intro',
+            '<!-- N2D-P12-CHECK-INPUT -->', '## Input check', 'full input rules',
+            '<!-- N2D-P12-CHECK-SEGMENT -->', '## Segment check', 'full segment rules',
+            '<!-- N2D-P12-M09 -->', '# Next module', 'not part of M08',
+        ])
+        default = extract(source, "N2D-P12-M08")
+        complete = extract(source, "N2D-P12-M08", include_nested_anchors=True)
+        self.assertNotIn("full input rules", default)
+        self.assertIn("full input rules", complete)
+        self.assertIn("full segment rules", complete)
+        self.assertNotIn("Next module", complete)
+
+    def test_registered_p11_p12_modules_include_their_internal_templates(self):
+        for task_id, context, expected in (
+            ("N2D-P11-T01", {}, ("n2d-p11-m01", "N2D-P11-TPL-BEAT")),
+            ("N2D-P11-T04", {"storyboard_artifact": False}, ("n2d-p11-m07", "N2D-P11-TPL-SHOT")),
+            ("N2D-P12-T01", {"model_adapter": "seedance25"}, ("n2d-p12-m01", "N2D-P12-TPL-MODEL")),
+            ("N2D-P12-T02", {"model_adapter": "seedance25", "storyboard_previsualization": False}, ("n2d-p12-m03", "N2D-P12-TPL-WIRING")),
+            ("N2D-P12-T03", {"model_adapter": "seedance25"}, ("n2d-p12-m05", "N2D-P12-TPL-VIDEO-7")),
+            ("N2D-P12-T04", {"model_adapter": "seedance25", "model_capacity": False,
+             "segment_boundaries": False, "reference_mapping": False, "storyboard_previsualization": False,
+             "seven_section_body": True, "cross_segment_continuity": False, "audio_dialogue_sync": False},
+             ("n2d-p12-m08", "N2D-P12-CHECK-INPUT")),
+        ):
+            with self.subTest(task=task_id, expected=expected[1]):
+                loaded = {r["id"]: r["content"] for r in task_with_context(task_id, context=context)["resources"]}
+                self.assertIn(expected[0], loaded)
+                self.assertIn(expected[1], loaded[expected[0]])
+                self.assertGreater(len(loaded[expected[0]]), 200)
+    def test_p11_p12_nested_templates_are_loaded_with_their_parent_modules(self):
+        cases = [
+            ("N2D-P11-T03", {"action_complexity": True, "spell_vfx": True, "style_fit": False},
+             {"n2d-p11-m05": "N2D-P11-TPL-ACTION", "n2d-p11-m06": "N2D-P11-TPL-VFX"}),
+            ("N2D-P11-T04", {"storyboard_artifact": True},
+             {"n2d-p11-m08": "N2D-P11-TPL-PANEL"}),
+            ("N2D-P12-T01", {"model_adapter": "seedance25"},
+             {"n2d-p12-m01": "N2D-P12-TPL-MODEL", "n2d-p12-m02": "N2D-P12-TPL-SEGMENT"}),
+            ("N2D-P12-T03", {"model_adapter": "seedance25"},
+             {"n2d-p12-m05": "N2D-P12-TPL-VIDEO-7", "n2d-p12-m06": "N2D-P12-TPL-BOUNDARY",
+              "n2d-p12-m07": "N2D-P12-TPL-SOUND"}),
+        ]
+        for task_id, context, expected in cases:
+            with self.subTest(task=task_id):
+                loaded = {r["id"]: r["content"] for r in task_with_context(task_id, context=context)["resources"]}
+                for resource_id, anchor in expected.items():
+                    self.assertIn(anchor, loaded[resource_id])
+                    self.assertGreater(len(loaded[resource_id]), 200)
+        qc = task_with_context("N2D-P12-T04", context={
+            "model_capacity": False, "segment_boundaries": False, "reference_mapping": False,
+            "storyboard_previsualization": False, "seven_section_body": True,
+            "cross_segment_continuity": False, "audio_dialogue_sync": False,
+        })
+        qc_body = {r["id"]: r["content"] for r in qc["resources"]}["n2d-p12-m08"]
+        video_template = {r["id"]: r["content"] for r in task_with_context(
+            "N2D-P12-T05", context={"model_adapter": "seedance25"})["resources"]}["n2d-p12-m05"]
+        for section in ("【画幅风格】", "【场景资产】", "【核心人物】", "【站位声明】",
+                        "【时间轴分镜】", "【音效】", "【强制禁止项】"):
+            self.assertIn(section, video_template)
+        for anchor in ("N2D-P12-CHECK-INPUT", "N2D-P12-CHECK-SEGMENT",
+                       "N2D-P12-CHECK-VISUAL", "N2D-P12-CHECK-AUDIO",
+                       "N2D-P12-CHECK-ACTION", "N2D-P12-CHECK-DELIVERY",
+                       "N2D-P12-QC-GATE", "N2D-P12-QC-RECHECK", "N2D-P12-QC-DIAGNOSE"):
+            self.assertIn(anchor, qc_body)
     def test_conditions(self):
         self.assertTrue(condition({"op": "eq", "key": "mode", "value": "r2v"}, {"mode": "r2v"}))
         self.assertFalse(condition({"op": "exists", "key": "mode"}, {}))
@@ -393,6 +460,29 @@ class ResourceTests(unittest.TestCase):
         ids = {item["id"] for item in task("N2D-P12-T05")["resources"]}
         self.assertIn("n2d-p12-m05", ids)
         self.assertIn("n2d-p12-m08", ids)
+    def test_p13_music_subtasks_require_explicit_decisions(self):
+        choices = {"bgm_cue_sheet", "music_search", "original_music_prompt"}
+        with self.assertRaises(ConfigError) as error:
+            task("N2D-P13-T03", context={})
+        self.assertEqual(error.exception.code, "NEEDS_DECISION")
+        for key in choices:
+            with self.subTest(trigger=key):
+                enabled = task_with_context("N2D-P13-T03", context={key: True})
+                disabled = task_with_context("N2D-P13-T03", context={key: False})
+                self.assertIn("n2d-p13-m03", {r["id"] for r in enabled["resources"]})
+                self.assertIn("n2d-p13-m03", {r["id"] for r in disabled["resources"]})
+
+    def test_p13_editing_cross_stage_resources_fail_closed(self):
+        with self.assertRaises(ConfigError) as error:
+            task("N2D-P13-T04", context={})
+        self.assertEqual(error.exception.code, "NEEDS_DECISION")
+        for key, resource_id in (("segment_audio", "n2d-p12-m07"),
+                                 ("music_cue", "n2d-p13-m03")):
+            with self.subTest(trigger=key):
+                enabled = {r["id"] for r in task_with_context("N2D-P13-T04", context={key: True})["resources"]}
+                disabled = {r["id"] for r in task_with_context("N2D-P13-T04", context={key: False})["resources"]}
+                self.assertIn(resource_id, enabled)
+                self.assertNotIn(resource_id, disabled)
     def test_p14_quality_review_reuses_p12_single_source(self):
         result = task("N2D-P14-T04")
         ids = {item["id"] for item in result["resources"]}

@@ -1230,7 +1230,7 @@
       "id": "N2D-P13-T03",
       "phase": "P13",
       "entry": "N2D-ENTRY-P13",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p13-t03",
         "n2d-p13-m03"
@@ -1238,13 +1238,27 @@
       "conditional_resources": [],
       "dependencies": [
         "N2D-P13-T02"
-      ]
+      ],
+      "context_choices": {
+        "bgm_cue_sheet": [
+          true,
+          false
+        ],
+        "music_search": [
+          true,
+          false
+        ],
+        "original_music_prompt": [
+          true,
+          false
+        ]
+      }
     },
     {
       "id": "N2D-P13-T04",
       "phase": "P13",
       "entry": "N2D-ENTRY-P13",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p13-t04",
         "n2d-p13-m04"
@@ -1255,8 +1269,7 @@
           "condition": {
             "op": "eq",
             "key": "segment_audio",
-            "value": true,
-            "optional": true
+            "value": true
           }
         },
         {
@@ -1264,15 +1277,14 @@
           "condition": {
             "op": "eq",
             "key": "music_cue",
-            "value": true,
-            "optional": true
+            "value": true
           }
         }
       ],
       "dependencies": [
         "N2D-P13-T03"
       ],
-      "optional_context_choices": {
+      "context_choices": {
         "segment_audio": [
           true,
           false

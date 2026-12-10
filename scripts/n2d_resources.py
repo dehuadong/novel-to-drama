@@ -21,7 +21,7 @@ def index(root, filename, key):
     return result
 
 
-def extract(text, anchor):
+def extract(text, anchor, include_nested_anchors=False):
     lines = text.splitlines(keepends=True)
     visible = []
     fence = None
@@ -68,9 +68,14 @@ def extract(text, anchor):
 
     # With anchors before headings, the next section's anchor appears before
     # its heading. Stop at that anchor to avoid leaking the next task/module.
-    next_anchor = re.compile(
-        r"^\s*<!--\s*N2D-(?:ENTRY-)?P\d+(?:-T\d+|-M\d+)?\b"
-    )
+    if include_nested_anchors:
+        next_anchor = re.compile(
+            r"^\s*<!--\s*N2D-(?:ENTRY-P\d+|P\d+-(?:T|M)\d+)\b"
+        )
+    else:
+        next_anchor = re.compile(
+            r"^\s*<!--\s*N2D-(?:ENTRY-)?P\d+(?:-T\d+|-M\d+)?\b"
+        )
     later_anchors = [i for i in visible if i > pos and next_anchor.search(lines[i])]
     if later_anchors:
         end = min(end, later_anchors[0])
@@ -87,7 +92,7 @@ def _read_resource(resource_id, root, entries):
     except OSError as exc:
         raise ConfigError("RESOURCE_UNREADABLE", str(path)) from exc
     if entry.get("anchor"):
-        content = extract(content, entry["anchor"])
+        content = extract(content, entry["anchor"], include_nested_anchors=entry.get("include_nested_anchors", False))
     return {**entry, "content": content}
 
 
