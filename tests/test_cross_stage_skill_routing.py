@@ -182,7 +182,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
 
         # Editorial reference owns diagnosis, revision, continuity, review and handoff.
         for section in (
-            "## 3. 独立编辑诊断",
+            "## 3. 初稿编辑诊断（EDITORIAL_DIAGNOSIS）",
             "## 4. 结构与内容修订",
             "## 6. 连续性与制作适配审读",
             "## 7. 多视角独立审稿",
@@ -251,7 +251,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             "T01": ("第2节", "N2D-EXEC-P9-T01", "DRAFT"),
             "T02": ("第3节", "N2D-EXEC-P9-T02", "只诊断、不擅自改稿"),
             "T03": ("第4节", "N2D-EXEC-P9-T03", "实质问题"),
-            "T04": ("第5节", "N2D-EXEC-P9-T04", "M01—M03"),
+            "T04": ("第5节", "N2D-EXEC-P9-T04", "N2D-P9-T04-M01"),
             "T05": ("第6节", "N2D-EXEC-P9-T05", "连续性"),
             "T06": ("第7节", "N2D-EXEC-P9-T06", "五岗位实际审读"),
             "T07": ("第8节", "N2D-EXEC-P9-T07", "复审"),
