@@ -10,6 +10,24 @@ from n2d_resources import index, resource, task
 from n2d_core import ConfigError
 
 
+
+def p10_context(task_id, context=None):
+    defaults = {
+        "N2D-P10-T01": {"continuity_review": False},
+        "N2D-P10-T03": {"character_board": "none", "group_board": False, "appearance_variant": False},
+        "N2D-P10-T04": {"scene_master": False, "scene_five": False, "prop_single": False, "prop_four": False,
+            "empty_white": False, "scene_design": False, "prop_design": False, "static_vfx": False,
+            "continuity_review": False, "state_variant": False, "complex_space": False, "derivative_variants": False},
+        "N2D-P10-T05": {"character_board": "none", "group_board": False, "scene_master": False, "scene_five": False,
+            "prop_single": False, "prop_four": False, "empty_white": False, "static_vfx": False,
+            "continuity_review": False, "state_variant": False, "scene_design": False, "prop_design": False,
+            "complex_space": False},
+    }
+    result = dict(defaults.get(task_id, {}))
+    result.update(context or {})
+    return result
+
+
 class P10Resources(unittest.TestCase):
     def test_registered_resources(self):
         for key in index(ROOT, "resource-registry.json", "resources"):
@@ -18,10 +36,10 @@ class P10Resources(unittest.TestCase):
 
     def test_review_resource_routes(self):
         def ids(task_id, context=None):
-            return {r["id"] for r in task(task_id, context=context)["resources"]}
-        self.assertNotIn("n2d-p10-m06", ids("N2D-P10-T01"))
+            return {r["id"] for r in task(task_id, context=p10_context(task_id, context))["resources"]}
+        self.assertNotIn("n2d-p10-m06", ids("N2D-P10-T01", {"continuity_review": False}))
         self.assertIn("n2d-p10-m06", ids("N2D-P10-T01", {"continuity_review": True}))
-        base = ids("N2D-P10-T05")
+        base = ids("N2D-P10-T05", p10_context("N2D-P10-T05"))
         self.assertIn("n2d-p10-m07", base)
         self.assertFalse(any("-tpl-" in key for key in base))
         for board in ("char-4", "char-8"):
@@ -43,7 +61,7 @@ class P10Resources(unittest.TestCase):
 
     def test_board_selection(self):
         for board in ("char-4", "char-8", "none"):
-            result = task("N2D-P10-T03", context={"character_board": board, "identity_master_state": "planned", "group_board": False})
+            result = task("N2D-P10-T03", context=p10_context("N2D-P10-T03", {"character_board": board, "identity_master_state": "planned", "group_board": False}))
             ids = {r["id"] for r in result["resources"]}
             self.assertEqual("n2d-p10-tpl-char-4" in ids, board != "none")
             self.assertEqual("n2d-p10-tpl-char-8" in ids, board == "char-8")
@@ -56,7 +74,7 @@ class P10Resources(unittest.TestCase):
         for key in ("N2D-P10-T03", "N2D-P10-T05"):
             context = {"character_board": "char-8", "group_board": False}
             with self.assertRaises(ConfigError):
-                task(key, context=context)
+                task(key, context=p10_context(key, context))
             for state in ("existing", "planned"):
                 result = task(key, context={**context, "identity_master_state": state})
                 self.assertIn("n2d-p10-tpl-char-8", {r["id"] for r in result["resources"]})
@@ -102,7 +120,7 @@ class P10Resources(unittest.TestCase):
 
 
     def test_group_module_and_task_boundaries(self):
-        result = task("N2D-P10-T03", context={"character_board": "none", "group_board": True})
+        result = task("N2D-P10-T03", context=p10_context("N2D-P10-T03", {"character_board": "none", "group_board": True}))
         ids = {r["id"] for r in result["resources"]}
         self.assertIn("n2d-p10-m06", ids)
         self.assertIn("n2d-p10-tpl-group-3", ids)
