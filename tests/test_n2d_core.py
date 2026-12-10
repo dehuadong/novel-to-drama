@@ -72,7 +72,7 @@ class CoreTests(unittest.TestCase):
         ref["revision"] = "v1"
         self.assertEqual(read_script(self.root, self.data)["sha256"],
                          hashlib.sha256(script.read_bytes()).hexdigest())
-        script.write_bytes(b"\\xff")
+        script.write_bytes(bytes([255]))
         with self.assertRaises(ConfigError) as caught:
             read_script(self.root, self.data)
         self.assertEqual(caught.exception.code, "SCRIPT_UNREADABLE")
