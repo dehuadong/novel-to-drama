@@ -160,13 +160,40 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         root = ROOT / ".agents/skills/ai-screenplay-development/references"
         editorial = {
             "N2D-EXEC-P9-T04": "p9-editorial-pipeline.md",
-            "N2D-ENTRY-P9-T04": "screenplay-writing.md",
             **{f"N2D-P9-T04-M{i:02d}": "screenplay-writing.md" for i in range(1, 4)},
         }
         for anchor, filename in editorial.items():
             self.assertIn(f"`{anchor}`", section)
             content = (root / filename).read_text(encoding="utf-8")
-            self.assertRegex(content, rf"<!-- {anchor}(?: -->| \|)")
+            self.assertRegex(content, rf"<!-- {anchor}(?: -->| \\|)")
+        self.assertIn("screenplay-writing.md", section)
+        self.assertIn("P9-T04 专业写作方法：逐场精修", section)
+
+    def test_p9_professional_references_have_distinct_rule_ownership(self):
+        root = ROOT / ".agents/skills/ai-screenplay-development/references"
+        writing = (root / "screenplay-writing.md").read_text(encoding="utf-8")
+        pipeline = (root / "p9-editorial-pipeline.md").read_text(encoding="utf-8")
+
+        # Writing reference owns craft methods, not editorial lifecycle or acceptance.
+        for module in ("N2D-P9-T04-M01", "N2D-P9-T04-M02", "N2D-P9-T04-M03"):
+            self.assertIn(f"<!-- {module} -->", writing)
+        for section in ("## 编辑与修订顺序", "## 连续性与影视可执行性", "## 验收"):
+            self.assertNotIn(section, writing)
+
+        # Editorial reference owns diagnosis, revision, continuity, review and handoff.
+        for section in (
+            "## 3. 独立编辑诊断",
+            "## 4. 结构与内容修订",
+            "## 6. 连续性与制作适配审读",
+            "## 7. 多视角独立审稿",
+            "## 8. 修订复审与关闭",
+            "## 9. P9 定稿验收",
+            "## 12. P9产物归档与正式交付",
+        ):
+            self.assertIn(section, pipeline)
+        self.assertNotIn("改编尺度由用户决定", pipeline)
+        self.assertIn("底稿/", pipeline)
+        self.assertIn("定稿/", pipeline)
 
     def test_all_p9_professional_tasks_have_explicit_execution_routes(self):
         skill = (ROOT / SKILLS["ai-screenplay-development"]).read_text(encoding="utf-8")
