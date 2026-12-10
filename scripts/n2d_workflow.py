@@ -844,6 +844,22 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
                         downstream["status"] = "needs_revalidation"
             if not same_content_version:
                 invalidated = {artifact_id} | impacted
+                # P14 is a derived package, not a professional indexed record.
+                # Follow its explicit consumed artifact references, not its directory.
+                for package_item in artifacts:
+                    if package_item.get("kind") != "production_prompt_package":
+                        continue
+                    try:
+                        package = json.loads(inside(root, package_item["path"]).read_text(encoding="utf-8"))
+                        consumed = {entry["ref"]["artifact_id"]
+                                    for batch in package["ordered_batches"]
+                                    for entry in batch["artifact_refs"]}
+                    except (OSError, ValueError, KeyError, TypeError):
+                        continue
+                    if consumed.intersection(invalidated):
+                        invalidated.add(package_item["artifact_id"])
+                        if package_item.get("status") in ("accepted", "ready_for_review"):
+                            package_item["status"] = "needs_revalidation"
                 for handoff in _workflow(state)["phase_handoffs"].values():
                     if (handoff.get("status") in ("accepted", "awaiting_user_confirmation", "ready_for_review")
                             and invalidated.intersection(handoff.get("artifact_refs", []))):
