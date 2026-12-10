@@ -266,6 +266,22 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             return submit_phase(self.config, phase, report, refs, **scope)
         def accept(phase, decision="accepted"):
             return confirm_phase(self.config, phase, decision, "Synthetic test confirmation", **scope)
+        # Move the P11 source to a project-selected directory before formal handoff.
+        board = next(r for r in self.rows if r["id"] == "BOARD-001")
+        old_path = self.root / board["source_locator"]["path"]
+        new_path = self.root / "director-custom" / "episode-01" / "board.md"
+        new_path.parent.mkdir(parents=True)
+        board_bytes = old_path.read_bytes()
+        old_path.replace(new_path)
+        _, _, _, missing = records(self.config, "line-a", "range-01")
+        self.assertIn("ARTIFACT_SOURCE_MISSING", {d["code"] for d in missing})
+        register_artifact(self.config, "A-P11-STORYBOARD", "P11",
+                          str(new_path.relative_to(self.root)), board["version"]["revision"],
+                          "storyboard", "line-a", owner_task="N2D-P11-T04", range_id="range-01")
+        _, _, relocated, _ = records(self.config, "line-a", "range-01")
+        current_board = next(r for r in relocated if r["id"] == "BOARD-001")
+        self.assertEqual(current_board["version"], board["version"])
+        self.assertEqual(current_board["source_locator"]["path"], str(new_path.relative_to(self.root)))
         for phase, refs in (
             ("P10", ["A-P10-ASSETS"]),
             ("P11", ["A-P11-STORYBOARD"]),
@@ -342,6 +358,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                           owner_task="N2D-P14-T05", range_id="range-01")
         submit("P14", ["A-P14-PACKAGE"])
         self.assertEqual(accept("P14")["result"]["status"], "accepted")
+        self.assertEqual(new_path.read_bytes(), board_bytes)
+        self.assertFalse(old_path.exists())
         final = workflow_status(self.config)["phase_handoffs"]["P14::line-a::range-01"]
         self.assertEqual(final["artifact_versions"][0]["revision"], "r2")
         self.assertEqual(final["acceptance_history"][-1]["artifact_versions"][0]["revision"], "r1")
