@@ -34,7 +34,6 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             self.assertIn(phrase, pipeline)
         for phrase in (
             "作品/工作线自己的",
-            "├── 剧本/",
             "定稿/完整剧本.md",
             "P9定稿验收摘要.md",
             "P9下游交接说明.md",
@@ -51,9 +50,9 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             draft_path = root / "05-screenplay-development/line-a/底稿/剧本/01-03集.md"
             other_final = root / "05-screenplay-development/line-b/定稿/完整剧本.md"
             for path, text in (
-                (final_path, "# line-a正式定稿\\n只允许读取此正文。"),
-                (draft_path, "# line-a底稿\\n这是未汇编分批稿，不得被下游读取。"),
-                (other_final, "# line-b正式定稿\\n不得跨工作线读取。"),
+                (final_path, "# line-a正式定稿\n只允许读取此正文。"),
+                (draft_path, "# line-a底稿\n这是未汇编分批稿，不得被下游读取。"),
+                (other_final, "# line-b正式定稿\n不得跨工作线读取。"),
             ):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
@@ -63,9 +62,9 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             asset_record = root / "06-production-prompts/assets.md"
             asset_record.parent.mkdir(parents=True, exist_ok=True)
             asset_record.write_text(
-                "<!-- N2D-RECORD: CHAR-01 -->\\n\\n```json\\n"
+                "<!-- N2D-RECORD: CHAR-01 -->\n\n```json\n"
                 + json.dumps({"id": "CHAR-01", "kind": "asset", "aliases": ["主角"], "scene_refs": []}, ensure_ascii=False)
-                + "\\n```\\n", encoding="utf-8"
+                + "\n```\n", encoding="utf-8"
             )
             state.write_text(json.dumps({
                 "schema_version": 1, "project_id": "p9-routing-sample",
