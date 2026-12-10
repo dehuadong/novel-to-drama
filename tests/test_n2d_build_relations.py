@@ -99,3 +99,19 @@ class BuildRelationTests(unittest.TestCase):
                 return {r["id"] for r in json.loads(proc.stdout)["result"]["records"]}
             self.assertEqual(run({"kind": "field", "path": ["appearance"]}), {"A", "S1", "S3", "D"})
             self.assertEqual(run(None), {"A", "S1", "S2", "S3", "D"})
+
+    def test_script_consumed_versions_propagate(self):
+        from unittest.mock import patch
+        from n2d_project import affected
+        current = {"revision": "r2", "sha256": "2" * 64}
+        a = row("A")
+        b = row("B", [relation("A", "build_dependency")])
+        c = row("C")
+        for item, revision, digest in [(a, "r1", "1"), (c, "r2", "2")]:
+            item["payload"]["uses"] = [{"scope": {"project": "demo"},
+                "artifact_id": "script-input", "record_id": "SCRIPT",
+                "revision": revision, "sha256": digest * 64}]
+        with patch("n2d_project.records", return_value=({"project_id": "demo"}, None, [a, b, c], [])), patch("n2d_project.read_script", return_value=current):
+            result = affected("config", "a", "script-input", "r2", "2" * 64)
+        self.assertEqual({item["id"] for item in result["records"]}, {"A", "B"})
+        self.assertEqual(a["payload"]["uses"][0]["revision"], "r1")
