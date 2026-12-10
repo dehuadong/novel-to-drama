@@ -56,7 +56,7 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 
 ### 上游资产查找及回退
 
-1. 读取production状态文件 `artifacts` 中当前workline的P10资产登记；通过 `python scripts/n2d.py project query --config FILE --workline WORKLINE --kind asset|alias|variant --id ID` 查询明确登记的资产/别名/变体。
+1. 读取production状态文件 `artifacts` 中当前workline的P10资产登记；通过 `python scripts/n2d.py project query --config FILE --workline WORKLINE --kind asset --id ID` 查询资产；使用 `--kind alias --id ALIAS` 查询别名，使用 `--kind variant --id ID` 查询变体。
 2. 读取返回记录的 `source_locator.path` 真实文件及正文，核对资产身份、版本、状态、场景引用和适用性；不能仅凭文件名或P11旧稿认定资产已存在。
 3. 查询诊断为 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH` 或路径/登记错误时，先检查production状态 `artifacts`、真实文件、N2D-RECORD锚点及JSON围栏。查询失败不得判定资产缺失；也不得扫描无关目录。
 4. 确认人物、场景、道具或静态特效事实确实缺失时，记录当前N2D-P11任务、集号、镜头/段落锚点、缺失对象及所需状态，调用总控路由至N2D-P10对应完整任务及专业模块；P10新增/修订必须写回P10资产根并更新原production状态登记。
@@ -68,7 +68,7 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 
 ### 上游变更后的原任务恢复
 
-发生P10资产或P11专业事实修订时，先在现有任务交接/当前工作记录中保存：原任务ID、工作线/集号、原文件路径、标题/镜头锚点、当前完成边界、问题对象、上游事实源及恢复条件。上游修订并更新登记后，运行 `python scripts/n2d.py project affected --config FILE --workline WORKLINE --input CHANGE.json` 核查显式登记依赖，并审阅覆盖未验证诊断；该结果不是语义影响自动推断。随后回到原文件原镜头位置，按原范围继续并复核实际受影响引用。
+发生P10资产或P11专业事实修订时，先在现有任务交接/当前工作记录中保存：原任务ID、工作线/集号、原文件路径、标题/镜头锚点、当前完成边界、问题对象、上游事实源及恢复条件。上游修订并更新登记后，使用源artifact_id、最新revision、文件SHA-256及 `scope: {project, workline}` 构造CHANGE.json；局部记录变化可附record_id。运行 `python scripts/n2d.py project affected --config FILE --workline WORKLINE --input CHANGE.json` 核查显式登记依赖，并审阅 `DEPENDENCY_COVERAGE_UNVERIFIED` 等诊断；该结果不是语义影响自动推断。随后回到原文件原镜头位置，按原范围继续并复核实际受影响引用。
 
 ## 跨阶段接口
 P10提供人物/场景/道具/静态VFX身份与固定事实；P11只记录动态站位、表演、动作、镜头投影和世界状态变化。P10白模模板是唯一事实源，P11引用而不复制。P11状态入口+事件推导出口；镜头投影不等于世界状态，画面外不等于离场。P12按镜/相位映射生成段与时间区间；P13继承声画意图；P14复核交付。镜头、面板、动作相位、生成段、剪辑镜不是同一单位。
