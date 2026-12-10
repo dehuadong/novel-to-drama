@@ -217,7 +217,21 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p10-m10", ids("N2D-P10-T05", {"appearance_variant": True}))
         self.assertNotIn("n2d-p10-m10", ids("N2D-P10-T05"))
         self.assertIn("n2d-p10-m10", ids("N2D-P10-T05", {"appearance_variant": True}))
-        self.assertIn("n2d-p11-m07", ids("N2D-P11-T02"))
+        self.assertIn("n2d-p11-m07", ids("N2D-P11-T02", {"complex_space": False}))
+        self.assertIn("n2d-p10-m08", ids("N2D-P11-T02", {"complex_space": True}))
+        self.assertIn("n2d-p10-tpl-white-block", ids("N2D-P11-T02", {"complex_space": True}))
+        self.assertNotIn("n2d-p10-m08", ids("N2D-P11-T02", {"complex_space": False}))
+        self.assertIn("n2d-p11-m05", ids("N2D-P11-T03", {"action_complexity": True, "spell_vfx": False, "style_fit": False}))
+        self.assertIn("n2d-p11-m06", ids("N2D-P11-T03", {"action_complexity": False, "spell_vfx": True, "style_fit": False}))
+        self.assertIn("style-fit", ids("N2D-P11-T03", {"action_complexity": False, "spell_vfx": False, "style_fit": True}))
+        self.assertNotIn("n2d-p11-m05", ids("N2D-P11-T03", {"action_complexity": False, "spell_vfx": False, "style_fit": False}))
+        self.assertIn("n2d-p11-m08", ids("N2D-P11-T04", {"storyboard_artifact": True}))
+        self.assertNotIn("n2d-p11-m08", ids("N2D-P11-T04", {"storyboard_artifact": False}))
+        for task_id in ("N2D-P11-T02", "N2D-P11-T03", "N2D-P11-T04"):
+            with self.subTest(task=task_id):
+                with self.assertRaises(ConfigError) as error:
+                    task(task_id, context={})
+                self.assertEqual(error.exception.code, "NEEDS_DECISION")
         for key in ("N2D-P12-T01", "N2D-P14-T04"):
             self.assertEqual(task(key, context={"model_adapter": "seedance25"})["adapter_selection"]["status"], "registered")
         self.assertIn("n2d-p12-m05", ids("N2D-P14-T04"))

@@ -25,9 +25,11 @@ class StyleTaskAssemblyTests(unittest.TestCase):
                 "prop_single": False, "prop_four": False, "empty_white": False, "static_vfx": False, "continuity_review": False,
                 "state_variant": False, "scene_design": False, "prop_design": False, "complex_space": False, "appearance_variant": False, "derivative_variants": False},
         }
+        contexts["N2D-P11-T03"] = {"action_complexity": False, "spell_vfx": False, "style_fit": False}
+        contexts["N2D-P11-T04"] = {"storyboard_artifact": False}
         for phase, numbers in ((11, (3, 4, 5)), (12, (2, 3, 4, 5)), (14, (2, 4, 5))):
             for number in numbers:
-                contexts[f"N2D-P{phase}-T{number:02d}"] = {}
+                contexts.setdefault(f"N2D-P{phase}-T{number:02d}", {})
         for key, context in contexts.items():
             with self.subTest(task=key):
                 result = task(key, context=context if key not in ("N2D-P10-T01",) else {"continuity_review": False})
