@@ -276,9 +276,9 @@ class ResourceTests(unittest.TestCase):
                     **context, "state_variant": enabled})["resources"]}
                 self.assertEqual("n2d-p10-m06" in loaded, enabled)
         for task_id, context in (("N2D-P10-T03", {"group_board": False, "appearance_variant": False}),
-                                 ("N2D-P10-T05", task_context("N2D-P10-T05")))):
+                                 ("N2D-P10-T05", task_context("N2D-P10-T05"))):
             for state in ("planned", "existing"):
-                loaded = {r["id"] for r in task(task_id, context={
+                loaded = {r["id"] for r in task_with_context(task_id, context={
                     **context, "character_board": "char-8",
                     "identity_master_state": state})["resources"]}
                 self.assertIn("n2d-p10-tpl-char-8", loaded)
