@@ -110,7 +110,7 @@ P4 的调用方式相同，但入口改为 `N2D-ENTRY-P4`，目标改为按 P3 �
 | 按审稿意见定向修订及复审 | `N2D-P9-T07` → `N2D-EXEC-P9-T07`；按问题性质调用修订方法 |
 | 剧本定稿验收 | `N2D-P9-T08` → `N2D-EXEC-P9-T08`；局部审查不得冒充全剧验收 |
 
-P9上述任务均通过 ai-screenplay-development 定位 references/p9-editorial-pipeline.md 对应执行锚点及其关联专业资源。仅按实际授权与范围执行，不默认重新初稿创作。
+P9上述任务均通过 ai-screenplay-development 定位 references/p9-editorial-pipeline.md 对应执行锚点及其关联专业资源。仅按实际授权与范围执行，不默认重新初稿创作。用户直接指定已有剧本开展P9专项任务时，直接定位对应任务及专业资源，不要求P0—P8产物或状态；后续制作以用户确认的实际剧本为输入，不将专项处理冒充正式定稿验收。
 
 ### P10—P14任务与模块定位
 

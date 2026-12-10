@@ -45,10 +45,13 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
 
     def test_archive_lookup_missing_asset_and_original_task_recovery(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
+            base = Path(tmp)
+            root = base / "production"
+            root.mkdir()
+            script = base / "user-script.md"
             config = root / "any-name-production-config.json"
             state_path = root / "production-state.json"
-            (root / "script.md").write_text(
+            script.write_text(
                 "第一场：驿站客堂。驿卒递上一封封缄信。女主角接过信件，拆开看完，抬头说：“我知道了。”"
                 "店主仍在柜台后；两名巡夜差役进入大堂，旅客短暂停手后继续收拾行李。",
                 encoding="utf-8")
@@ -58,7 +61,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                     "state_path": "production-state.json",
                     "output_paths": {"assets": "P10-assets", "storyboards": "P11-storyboards",
                                      "video_prompts": "P12-video-prompts"}}},
-                "inputs": {"script_ref": {"path": "script.md", "revision": "script-r1"},
+                "inputs": {"script_ref": {"path": str(script), "revision": "script-r1", "external_read_only": True},
                            "scope": "episode-001", "workline": WORKLINE,
                            "production_requirements": {"format": "prompt"}},
             }, ensure_ascii=False), encoding="utf-8")
@@ -176,6 +179,8 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                 "open_questions": [], "artifacts": artifacts,
             }, ensure_ascii=False), encoding="utf-8")
 
+            script_before = script.read_bytes()
+            config_before = config.read_bytes()
             # The five category paths and configured P10/P11/P12 roots are actually present.
             for relative, *_ in specs:
                 self.assertTrue((root / relative).is_file(), relative)
@@ -303,6 +308,12 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             self.assertIn("N2D-P12-T03", video_path.read_text(encoding="utf-8"))
             self.assertIn("SEG-001", video_path.read_text(encoding="utf-8"))
             self.assertIn("恢复源：N2D-P11-T03/SHOT-02", video_path.read_text(encoding="utf-8"))
+
+            self.assertEqual(script.read_bytes(), script_before)
+            self.assertEqual(config.read_bytes(), config_before)
+            self.assertFalse((root / "05-screenplay-development").exists())
+            self.assertFalse((root / "00-project").exists())
+            self.assertEqual(set(json.loads(config.read_text(encoding="utf-8"))["parts"]), {"production"})
 
             # P13 resource reading is checked; no P13 artifact/archive system is added.
             p13_t03 = task("N2D-P13-T03", context={
