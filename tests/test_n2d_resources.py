@@ -38,22 +38,44 @@ def task_with_context(task_id, context=None):
 
 class ResourceTests(unittest.TestCase):
     def test_heading_before_anchor(self):
-        text = "## Title\n<!-- A -->\nbody\n### Child\nmore\n## Next\nend\n"
+        text = "## Title
+<!-- A -->
+body
+### Child
+more
+## Next
+end
+"
         self.assertEqual(extract(text, "A"), text.split("## Next")[0])
 
     def test_anchor_before_heading(self):
-        text = "<!-- A -->\n## Title\nbody\n## Next\nend\n"
-        self.assertEqual(extract(text, "A"), "<!-- A -->\n## Title\nbody\n")
+        text = "<!-- A -->
+## Title
+body
+## Next
+end
+"
+        self.assertEqual(extract(text, "A"), "<!-- A -->
+## Title
+body
+")
 
     def test_anchor_before_child_heading_stops_at_next_anchor(self):
         text = (
-            "## Task entry\n"
-            "<!-- N2D-P10-T01 -->\n"
-            "### N2D-P10-T01｜First task\n"
-            "first body\n"
-            "<!-- N2D-P10-T02 -->\n"
-            "### N2D-P10-T02｜Second task\n"
-            "second body\n"
+            "## Task entry
+"
+            "<!-- N2D-P10-T01 -->
+"
+            "### N2D-P10-T01｜First task
+"
+            "first body
+"
+            "<!-- N2D-P10-T02 -->
+"
+            "### N2D-P10-T02｜Second task
+"
+            "second body
+"
         )
         result = extract(text, "N2D-P10-T01")
         self.assertIn("### N2D-P10-T01", result)
@@ -62,11 +84,22 @@ class ResourceTests(unittest.TestCase):
         self.assertNotIn("Task entry", result)
 
     def test_fenced_anchor(self):
-        text = "```md\n<!-- A -->\n```\n<!-- A -->\n## Real\nbody\n## Next\n"
-        self.assertEqual(extract(text, "A"), "<!-- A -->\n## Real\nbody\n")
+        text = "```md
+<!-- A -->
+```
+<!-- A -->
+## Real
+body
+## Next
+"
+        self.assertEqual(extract(text, "A"), "<!-- A -->
+## Real
+body
+")
 
     def test_missing_and_duplicate(self):
-        for text in ("none", "<!-- A -->\n<!-- A -->"):
+        for text in ("none", "<!-- A -->
+<!-- A -->"):
             with self.assertRaises(ConfigError):
                 extract(text, "A")
 
@@ -214,7 +247,9 @@ class ResourceTests(unittest.TestCase):
             return {r["id"] for r in task_with_context(key, context=context)["resources"]}
         self.assertNotIn("n2d-p10-m10", ids("N2D-P10-T03", {"character_board": "char-4", "group_board": False, "appearance_variant": False}))
         self.assertIn("n2d-p10-m10", ids("N2D-P10-T03", {"character_board": "char-4", "group_board": False, "appearance_variant": True}))
-        self.assertNotIn("n2d-p10-m10", ids("N2D-P10-T05"))\n        self.assertIn("n2d-p10-m10", ids("N2D-P10-T05", {"appearance_variant": True}))\n        self.assertIn("n2d-p10-m10", ids("N2D-P10-T05", {"derivative_variants": True}))
+        self.assertNotIn("n2d-p10-m10", ids("N2D-P10-T05"))
+        self.assertIn("n2d-p10-m10", ids("N2D-P10-T05", {"appearance_variant": True}))
+        self.assertIn("n2d-p10-m10", ids("N2D-P10-T05", {"derivative_variants": True}))
         self.assertIn("n2d-p11-m07", ids("N2D-P11-T02"))
         for key in ("N2D-P12-T01", "N2D-P14-T04"):
             self.assertEqual(task(key, context={"model_adapter": "seedance25"})["adapter_selection"]["status"], "registered")
