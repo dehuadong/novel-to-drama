@@ -20,7 +20,7 @@ description: 为影视制作设计角色声音基准、逐句配音、环境声�
 <!-- N2D-P13-T03 -->
 ### N2D-P13-T03｜环境声、动作音效与音乐
 
-设计环境声、动作音效、特殊声音和原创配乐，明确层次、空间、强弱、入点、出点和对白避让。调用 N2D-P13-M03。进入本任务前必须明确填写 `bgm_cue_sheet`、`music_search`、`original_music_prompt` 三项：需要统筹多段配乐/管理音乐进出交接时 `bgm_cue_sheet=true` 并读取M03中的BGM Cue Sheet字段；用户明确需要寻找现有音乐素材时 `music_search=true` 并读取M03中的音乐检索与筛选方法；本任务设计AI原创音乐生成提示词时 `original_music_prompt=true` 并读取M03中的原创音乐提示词方法。对应工作不存在时明确填写 `false`，不执行该子任务。简单单段音乐意图可直接文字描述，不为填表而建Cue。
+设计环境声、动作音效、特殊声音和原创配乐，明确层次、空间、强弱、入点、出点和对白避让。调用 N2D-P13-M03。进入本任务前必须明确填写 `bgm_cue_sheet`、`music_search`、`original_music_prompt` 三项：需要统筹多段配乐/管理音乐进出交接时 `bgm_cue_sheet=true` 并读取 `N2D-P13-M03` 中的BGM Cue Sheet字段；用户明确需要寻找现有音乐素材时 `music_search=true` 并读取 `N2D-P13-M03` 中的音乐检索与筛选方法；本任务设计AI原创音乐生成提示词时 `original_music_prompt=true` 并读取 `N2D-P13-M03` 中的原创音乐提示词方法。对应工作不存在时明确填写 `false`，不执行该子任务。简单单段音乐意图可直接文字描述，不为填表而建Cue。
 
 <!-- N2D-P13-T04 -->
 ### N2D-P13-T04｜剪辑、声桥与声画预算
