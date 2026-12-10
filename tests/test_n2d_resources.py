@@ -101,6 +101,37 @@ class ResourceTests(unittest.TestCase):
                 following = next((item for item in visible[index + 1:] if item.strip() and not item.strip().startswith("<!--")), "")
                 self.assertRegex(following, r"^#{1,6}\s", str(path) + ": " + line)
 
+    def test_nested_module_anchors_are_included_only_when_declared(self):
+        source = (
+            '<!-- N2D-P12-M08 -->\\n# Quality module\\nintro\\n'
+            '<!-- N2D-P12-CHECK-INPUT -->\\n## Input check\\nfull input rules\\n'
+            '<!-- N2D-P12-CHECK-SEGMENT -->\\n## Segment check\\nfull segment rules\\n'
+            '<!-- N2D-P12-M09 -->\\n# Next module\\nnot part of M08\\n'
+        )
+        default = extract(source, "N2D-P12-M08")
+        complete = extract(source, "N2D-P12-M08", include_nested_anchors=True)
+        self.assertNotIn("full input rules", default)
+        self.assertIn("full input rules", complete)
+        self.assertIn("full segment rules", complete)
+        self.assertNotIn("Next module", complete)
+
+    def test_registered_p11_p12_modules_include_their_internal_templates(self):
+        for task_id, context, expected in (
+            ("N2D-P11-T01", {}, ("n2d-p11-m01", "N2D-P11-TPL-BEAT")),
+            ("N2D-P11-T04", {"storyboard_artifact": False}, ("n2d-p11-m07", "N2D-P11-TPL-SHOT")),
+            ("N2D-P12-T01", {"model_adapter": "seedance25"}, ("n2d-p12-m01", "N2D-P12-TPL-MODEL")),
+            ("N2D-P12-T02", {"model_adapter": "seedance25", "storyboard_previsualization": False}, ("n2d-p12-m03", "N2D-P12-TPL-WIRING")),
+            ("N2D-P12-T03", {"model_adapter": "seedance25"}, ("n2d-p12-m05", "N2D-P12-TPL-VIDEO-7")),
+            ("N2D-P12-T04", {"model_adapter": "seedance25", "model_capacity": False,
+             "segment_boundaries": False, "reference_mapping": False, "storyboard_previsualization": False,
+             "seven_section_body": True, "cross_segment_continuity": False, "audio_dialogue_sync": False},
+             ("n2d-p12-m08", "N2D-P12-CHECK-INPUT")),
+        ):
+            with self.subTest(task=task_id, expected=expected[1]):
+                loaded = {r["id"]: r["content"] for r in task_with_context(task_id, context=context)["resources"]}
+                self.assertIn(expected[0], loaded)
+                self.assertIn(expected[1], loaded[expected[0]])
+                self.assertGreater(len(loaded[expected[0]]), 200)
     def test_conditions(self):
         self.assertTrue(condition({"op": "eq", "key": "mode", "value": "r2v"}, {"mode": "r2v"}))
         self.assertFalse(condition({"op": "exists", "key": "mode"}, {}))
