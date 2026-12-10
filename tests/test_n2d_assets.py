@@ -23,12 +23,7 @@ class ProjectAssetTests(unittest.TestCase):
                                           (3, "B", ["A"], "asset_supplement")]:
                 path = f"asset{i}.md"
                 record = {"id": f"P-{i}", "kind": "asset", "aliases": ["玉佩"], "scene_refs": ["S1"]}
-                (root / path).write_text(f"<!-- N2D-RECORD: P-{i} -->
-
-```json
-"+json.dumps(record)+"
-```
-", encoding="utf-8")
+                (root / path).write_text(f"<!-- N2D-RECORD: P-{i} -->\n\n```json\n"+json.dumps(record)+"\n```\n", encoding="utf-8")
                 artifacts.append({"artifact_id": f"A{i}", "path": path, "revision": "1", "kind": kind,
                                   "workline": line, "shared_with": shared})
             (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production", "artifacts": artifacts}), encoding="utf-8")
@@ -52,13 +47,7 @@ class ProjectAssetTests(unittest.TestCase):
             payload = {"id": "V-3", "kind": "variant", "asset_ref": "P-3",
                        "uses": [{"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "P-1", "revision": "1", "sha256": hashlib.sha256((root / "asset1.md").read_bytes()).hexdigest(), "shared": True}]}
             with (root / "asset3.md").open("a", encoding="utf-8") as stream:
-                stream.write("
-<!-- N2D-RECORD: V-3 -->
-
-```json
-" + json.dumps(payload) + "
-```
-")
+                stream.write("\n<!-- N2D-RECORD: V-3 -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
             change = root / "change.json"
             change.write_text(json.dumps({"artifact_id": "A1", "revision": "0", "sha256": "0" * 64}), encoding="utf-8")
             code, result = call("affected", "--input", str(change))
@@ -75,13 +64,7 @@ class ProjectAssetTests(unittest.TestCase):
                 payload = {"id": "V-4", "kind": "variant", "uses": [
                     {"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "P-1", "revision": "0", "sha256": "0" * 64, "shared": True},
                     {"scope": {"project": "demo", "workline": "B"}, "artifact_id": "A2", "record_id": "P-2", "revision": "1", "sha256": hashlib.sha256((root / "asset2.md").read_bytes()).hexdigest()}]}
-                stream.write("
-<!-- N2D-RECORD: V-4 -->
-
-```json
-" + json.dumps(payload) + "
-```
-")
+                stream.write("\n<!-- N2D-RECORD: V-4 -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
             code, result = call("query", "--kind", "variant")
             self.assertEqual(code, 2)
             self.assertIn("STALE_REFERENCE", [d["code"] for d in result["diagnostics"]])
@@ -105,15 +88,7 @@ class ProjectAssetTests(unittest.TestCase):
             code, result = call("query", "--kind", "asset")
             self.assertEqual(code, 2)
             self.assertIn("UNINDEXED_SOURCE", [d["code"] for d in result["diagnostics"]])
-            (root / "asset1.md").write_text("~~~~markdown
-<!-- N2D-RECORD: P-FAKE -->
-
-```json
-{\"id\":\"P-FAKE\",\"kind\":\"asset\"}
-```
-~~~~
-<!-- N2D-RECORD: BROKEN -->
-", encoding="utf-8")
+            (root / "asset1.md").write_text("~~~~markdown\n<!-- N2D-RECORD: P-FAKE -->\n\n```json\n{\"id\":\"P-FAKE\",\"kind\":\"asset\"}\n```\n~~~~\n<!-- N2D-RECORD: BROKEN -->\n", encoding="utf-8")
             code, result = call("query", "--kind", "asset")
             self.assertEqual(code, 2)
             self.assertEqual([r["id"] for r in result["result"]["records"]], ["P-3"])
@@ -130,14 +105,8 @@ class ProjectAssetTests(unittest.TestCase):
                 "inputs": {"script_ref": {"path": "script.md", "revision": "1"}}}), encoding="utf-8")
             (root / "script.md").write_text("甲持玉佩。", encoding="utf-8")
             def write(name, entries):
-                (root / name).write_text("
-".join("<!-- N2D-RECORD: " + r["id"] + " -->
-
-```json
-" +
-                    json.dumps(r) + "
-```
-" for r in entries), encoding="utf-8")
+                (root / name).write_text("\n".join("<!-- N2D-RECORD: " + r["id"] + " -->\n\n```json\n" +
+                    json.dumps(r) + "\n```\n" for r in entries), encoding="utf-8")
             write("base.md", [{"id": "P-1", "kind": "asset"}, {"id": "P-2", "kind": "asset"}])
             digest = hashlib.sha256((root / "base.md").read_bytes()).hexdigest()
             ref = {"scope": {"project": "demo"}, "artifact_id": "base", "revision": "1", "sha256": digest}
@@ -179,8 +148,7 @@ class ProjectAssetTests(unittest.TestCase):
     def test_integrated_professional_input(self):
         fixture = CLI.parents[1] / "tests/fixtures/p10_t01_execution.md"
         source = fixture.read_text(encoding="utf-8")
-        script = source.split("## 输入：连续场景
-", 1)[1].split("## 输出：", 1)[0]
+        script = source.split("## 输入：连续场景\n", 1)[1].split("## 输出：", 1)[0]
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             config = root / "项目配置.json"
@@ -198,14 +166,8 @@ class ProjectAssetTests(unittest.TestCase):
                 blocks = []
                 for key, aliases in entries:
                     payload = {"id": key, "kind": "asset", "aliases": aliases}
-                    blocks.append("<!-- N2D-RECORD: " + key + " -->
-
-```json
-" + json.dumps(payload) + "
-```
-")
-                (root / path).write_text("
-".join(blocks), encoding="utf-8")
+                    blocks.append("<!-- N2D-RECORD: " + key + " -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
+                (root / path).write_text("\n".join(blocks), encoding="utf-8")
                 artifacts.append({"artifact_id": name, "path": path, "revision": "1", "kind": kind, "workline": workline})
             (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production", "artifacts": artifacts}), encoding="utf-8")
             def call(action, *args):
@@ -213,8 +175,9 @@ class ProjectAssetTests(unittest.TestCase):
                                        "--workline", "A", *args], capture_output=True, text=True)
                 self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
                 return json.loads(proc.stdout)["result"]
-            (root / "p10-context.json").write_text(json.dumps({"continuity_review": False}), encoding="utf-8")
-            plan = subprocess.run([sys.executable, str(CLI), "task", "N2D-P10-T01", "--context", str(root / "p10-context.json")], capture_output=True, text=True)
+            p10_context = root / "p10-context.json"
+            p10_context.write_text(json.dumps({"continuity_review": False}), encoding="utf-8")
+            plan = subprocess.run([sys.executable, str(CLI), "task", "N2D-P10-T01", "--context", str(p10_context)], capture_output=True, text=True)
             self.assertEqual(plan.returncode, 0, plan.stdout + plan.stderr)
             self.assertIn("n2d-p10-m01", [r["id"] for r in json.loads(plan.stdout)["result"]["resources"]])
             context = call("context")
@@ -242,13 +205,7 @@ class ProjectAssetTests(unittest.TestCase):
             ]
             with (root / "supplement.md").open("a", encoding="utf-8") as stream:
                 for row in decisions:
-                    stream.write("
-<!-- N2D-RECORD: " + row["id"] + " -->
-
-```json
-" + json.dumps(row) + "
-```
-")
+                    stream.write("\n<!-- N2D-RECORD: " + row["id"] + " -->\n\n```json\n" + json.dumps(row) + "\n```\n")
             for row in decisions:
                 matches = call("query", "--kind", row["kind"], "--id", row["id"])["records"]
                 self.assertEqual([m["payload"] for m in matches], [row])
