@@ -1,6 +1,6 @@
 ---
 name: storyboard-development
-description: 依据获准剧本及P10视觉资产设计导演节拍、空间调度、人物站位与表演、动作/术法、摄影镜头、文字分镜及按需故事板预演（P11）。适用于分镜新建、镜头表现调整、站位/动作/运镜重设计、术法与战斗镜头、世界状态及跨镜连续性、故事板预演和既有分镜局部修订；不负责静态资产母版或P12视频生成段编译。
+description: 依据获准剧本及P10视觉资产设计导演节拍、空间调度、人物站位与表演、动作/术法、摄影镜头、文字分镜及按明确交付范围决定的故事板预演（P11）。适用于分镜新建、镜头表现调整、站位/动作/运镜重设计、术法与战斗镜头、世界状态及跨镜连续性、故事板预演和既有分镜局部修订；不负责静态资产母版或P12视频生成段编译。
 ---
 
 # P11 分镜与故事板设计
@@ -37,7 +37,7 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 - N2D-P11-M03：references/acting-and-action-design.md
 - N2D-P11-M04：references/cinematic-shot-design.md
 - N2D-P11-M05：references/action-and-combat-design.md（对象触发时必读）
-- N2D-P11-M06：references/spell-and-vfx-design.md（按需）
+- N2D-P11-M06：references/spell-and-vfx-design.md（出现术法、异象、超自然现象或VFX镜头时必读）
 - N2D-P11-M07、N2D-P11-M08、N2D-P11-M09：references/storyboard-and-state-templates.md 中三个独立锚点。
 
 ## 跨阶段接口
