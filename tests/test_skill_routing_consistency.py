@@ -55,7 +55,8 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("workflow-anchors.md", self.controller)
         self.assertEqual({int(p): (s, e) for p, s, e, _, _ in rows}, VERTICAL_ROUTES)
         controller_rows = re.findall(
-            r"(?m)^\| N2D-P(\d+) \|[^|\n]+\| `([a-z0-9-]+)`(?:（本技能）)? \| `(N2D-ENTRY-P\d+)` \|", self.controller)
+            r"(?m)^\| N2D-P(\d+) \|[^|
+]+\| `([a-z0-9-]+)`(?:（本技能）)? \| `(N2D-ENTRY-P\d+)` \|", self.controller)
         self.assertEqual(len(controller_rows), 15)
         self.assertEqual({int(p): (s, e) for p, s, e in controller_rows}, VERTICAL_ROUTES)
         for phase, slug, entry, _, _ in rows:
@@ -96,7 +97,8 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         for path in skill_files:
             with self.subTest(skill=path.parent.name):
                 text = path.read_text(encoding="utf-8")
-                match = re.search(r"^description: ([^\n]+)$", text, re.MULTILINE)
+                match = re.search(r"^description: ([^
+]+)$", text, re.MULTILINE)
                 self.assertIsNotNone(match)
                 self.assertTrue(match.group(1).strip())
 
@@ -130,7 +132,8 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         p10 = (SKILL_ROOT / "visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("N2D-P10-M10", p10)
         self.assertIn("人物身份母版默认四格", p10)
-        self.assertIn("八格仅在本批需要表现", p10)\n        self.assertIn("作为四格身份母版之外的补充细节板", p10)
+        self.assertIn("八格仅在本批需要表现", p10)
+        self.assertIn("作为四格身份母版之外的补充细节板", p10)
         self.assertIn("完整差异正文", p10)
         self.assertIn("不重述母版已有", p10)
 
