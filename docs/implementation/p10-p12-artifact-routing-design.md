@@ -90,7 +90,7 @@ P12生成段重组、时间分配、模型提示词表达留在P12；人物造�
 | T01 场次与导演节拍 | `storyboard-development/references/director-decision-and-beats.md`（M01） | P10 M01/M09按任务所需读取对应内容 |
 | T02 空间、站位与表演 | `blocking-and-spatial-design.md`（M02）、`acting-and-action-design.md`（M03）；同时读取 `storyboard-and-state-templates.md` 中M07状态记录契约 | P10 M04/M06；复杂空间时P10 M08及白模模板 |
 | T03 摄影、动作、术法镜头 | `cinematic-shot-design.md`（M04） | 复杂动作读取 `action-and-combat-design.md`（M05）；术法/VFX读取 `spell-and-vfx-design.md`（M06）；继承风格时读取N2D-STYLE-TRANSLATE |
-| T04 逐镜分镜、状态、故事板 | `storyboard-and-state-templates.md` 中M07、M08完整适用正文 | 预演附件按风险和用途选做；必要时读取对应面板/预演模板 |
+| T04 逐镜分镜、状态、故事板 | `storyboard-and-state-templates.md` 中M07完整正文；当本任务交付范围包含故事板面板/预演附件时，必须完整读取M08及对应面板/预演模板 | 不制作故事板面板/预演附件时，不调用M08；不得只因模型主观认为“可能用得上”而增加或省略。 |
 | T05 专业审查与交接 | `storyboard-and-state-templates.md` 中M09完整正文 | N2D-STYLE-TRANSLATE及被审查问题所属专业源 |
 
 P11的M07、M08、M09共处一个文件，读取某个模块时必须完整覆盖该锚点的正文及其必要模板，不得只读取文件开头或标题。触发条件必须写成可判断的任务事实：任务包含复杂动作/战斗时，必须完整读取M05；包含术法或VFX镜头时，必须完整读取M06；需要制作故事板或预演时，必须完整读取M08及其对应模板。只有本次任务确实不包含该类对象/需求，才不调用该模块。模型不得自行用“按需”作为跳过理由。
