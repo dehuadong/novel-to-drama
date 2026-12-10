@@ -529,6 +529,12 @@ def _validate_p14_packages(config, state, scope, refs, registered):
             accepted.update(handoff["artifact_refs"])
     script = load_config(config)[0].get("inputs", {}).get("script_ref", {})
     script_id = script.get("artifact_id", "script-input")
+    from n2d_project import records
+    _, _, rows, _ = records(config, scope["workline"], scope["range"])
+    required_segments = {(r["source_locator"]["artifact_id"], r["id"]) for r in rows
+                         if r["kind"] == "generation_segment"
+                         and r["source_locator"]["artifact_id"] in accepted}
+    delivered_segments = set()
     for artifact_id in refs:
         item = registered[artifact_id]
         if item["kind"] != "production_prompt_package":
@@ -552,6 +558,11 @@ def _validate_p14_packages(config, state, scope, refs, registered):
                 if ref["artifact_id"] not in accepted and not (
                         ref["artifact_id"] == script_id and not ref["scope"].get("workline")):
                     raise ConfigError("P14_PACKAGE_SOURCE_NOT_ACCEPTED", ref["artifact_id"])
+                delivered_segments.add((ref["artifact_id"], ref.get("record_id")))
+    missing_segments = required_segments - delivered_segments
+    if missing_segments:
+        raise ConfigError("P14_PACKAGE_SEGMENT_COVERAGE_INCOMPLETE",
+                          ", ".join(a + "/" + r for a, r in sorted(missing_segments)))
 
 
 def _validate_current_build_refs(config, scope, artifact_refs):
