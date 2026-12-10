@@ -854,7 +854,18 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
                         consumed = {entry["ref"]["artifact_id"]
                                     for batch in package["ordered_batches"]
                                     for entry in batch["artifact_refs"]}
-                    except (OSError, ValueError, KeyError, TypeError):
+                    except (OSError, ValueError, KeyError, TypeError, ConfigError):
+                        # An unreadable accepted package cannot establish its dependencies.
+                        # Restrict conservative invalidation to the affected scope.
+                        if package_item.get("status") in ("accepted", "ready_for_review") and any(
+                                source.get("artifact_id") in invalidated
+                                and (source.get("workline") == package_item.get("workline")
+                                     or package_item.get("workline") in source.get("shared_with", []))
+                                and (source.get("range") in ("all", package_item.get("range"))
+                                     or package_item.get("range") in source.get("shared_with_ranges", []))
+                                for source in artifacts):
+                            invalidated.add(package_item["artifact_id"])
+                            package_item["status"] = "needs_revalidation"
                         continue
                     if consumed.intersection(invalidated):
                         invalidated.add(package_item["artifact_id"])
