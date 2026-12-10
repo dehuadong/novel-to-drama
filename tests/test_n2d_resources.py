@@ -164,7 +164,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertNotIn("n2d-p10-tpl-char-8", ids)
             self.assertNotIn("n2d-p10-tpl-group-3", ids)
         self.assertNotIn("n2d-p10-m10", ids)
-        variant_ids = selected(3, {"character_board": board, "group_board": False, "appearance_variant": True})
+        variant_ids = selected(3, {"character_board": board, "identity_master_state": "planned", "group_board": False, "appearance_variant": True})
         self.assertIn("n2d-p10-m10", variant_ids)
         base = task_context("N2D-P10-T04")
         ids = selected(4, base)
