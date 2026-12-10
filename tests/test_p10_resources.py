@@ -10,7 +10,6 @@ from n2d_resources import index, resource, task
 from n2d_core import ConfigError
 
 
-
 def p10_context(task_id, context=None):
     defaults = {
         "N2D-P10-T01": {"continuity_review": False},
@@ -37,9 +36,9 @@ class P10Resources(unittest.TestCase):
     def test_review_resource_routes(self):
         def ids(task_id, context=None):
             return {r["id"] for r in task(task_id, context=p10_context(task_id, context))["resources"]}
-        self.assertNotIn("n2d-p10-m06", ids("N2D-P10-T01", {"continuity_review": False}))
+        self.assertNotIn("n2d-p10-m06", ids("N2D-P10-T01"))
         self.assertIn("n2d-p10-m06", ids("N2D-P10-T01", {"continuity_review": True}))
-        base = ids("N2D-P10-T05", p10_context("N2D-P10-T05"))
+        base = ids("N2D-P10-T05")
         self.assertIn("n2d-p10-m07", base)
         self.assertFalse(any("-tpl-" in key for key in base))
         for board in ("char-4", "char-8"):
@@ -66,13 +65,14 @@ class P10Resources(unittest.TestCase):
             self.assertEqual("n2d-p10-tpl-char-4" in ids, board != "none")
             self.assertEqual("n2d-p10-tpl-char-8" in ids, board == "char-8")
             self.assertFalse(any("P9" in x for x in result["dependency_order"]))
-        for context in ({}, {"character_board": "both", "group_board": False}):
-            with self.assertRaises(ConfigError):
-                task("N2D-P10-T03", context=p10_context("N2D-P10-T03", context))
+        with self.assertRaises(ConfigError):
+            task("N2D-P10-T03", context={})
+        with self.assertRaises(ConfigError):
+            task("N2D-P10-T03", context=p10_context("N2D-P10-T03", {"character_board": "both"}))
 
     def test_detail_board_requires_identity_master(self):
         for key in ("N2D-P10-T03", "N2D-P10-T05"):
-            context = {"character_board": "char-8", "group_board": False}
+            context = p10_context(key, {"character_board": "char-8", "group_board": False})
             with self.assertRaises(ConfigError):
                 task(key, context=p10_context(key, context))
             for state in ("existing", "planned"):
@@ -80,8 +80,7 @@ class P10Resources(unittest.TestCase):
                 self.assertIn("n2d-p10-tpl-char-8", {r["id"] for r in result["resources"]})
 
     def test_scene_selection(self):
-        result = task("N2D-P10-T04", context={"scene_master": True, "scene_five": True,
-            "prop_single": False, "prop_four": False, "empty_white": False})
+        result = task("N2D-P10-T04", context=p10_context("N2D-P10-T04", {"scene_master": True, "scene_five": True}))
         ids = {r["id"] for r in result["resources"]}
         self.assertIn("n2d-p10-tpl-scene-5", ids)
         self.assertIn("n2d-p10-m08", ids)
