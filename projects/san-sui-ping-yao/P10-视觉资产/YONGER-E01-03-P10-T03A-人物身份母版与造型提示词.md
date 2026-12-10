@@ -11,16 +11,7 @@
 
 <!-- N2D-RECORD: C-YONGER-MEIER-TANG-MASTER -->
 ```json
-{
-  "id": "C-YONGER-MEIER-TANG-MASTER",
-  "kind": "image_target",
-  "asset_ref": "C-YONGER-MEIER",
-  "identity_id": "C-YONGER-MEIER",
-  "template_id": "N2D-P10-TPL-CHAR-4",
-  "status": "planned",
-  "references": [],
-  "design": "十六岁少女；身形纤细但健康，肩窄，四肢自然比例；柔和的椭圆脸、略饱满的面颊、圆润下颌、自然弧形眉、清亮深褐眼睛、鼻梁细直而鼻尖柔和、自然唇形、暖浅肤色；乌黑顺直长发，中分，鬓发收束成唐代少女双鬟，余发自然垂束；唐代民间少女艺术化造型，浅青灰交领短襦、米白内领、暗豆绿色高腰长裙、窄幅素褐系带、素色布鞋，无狐类异相"
-}
+{"id":"C-YONGER-MEIER-TANG-MASTER","kind":"image_target","asset_ref":"C-YONGER-MEIER","identity_id":"C-YONGER-MEIER","template_id":"N2D-P10-TPL-CHAR-4","status":"planned","references":[],"design":"十六岁少女；身形纤细但健康，肩窄，四肢自然比例；柔和的椭圆脸、略饱满的面颊、圆润下颌、自然弧形眉、清亮深褐眼睛、鼻梁细直而鼻尖柔和、自然唇形、暖浅肤色；乌黑顺直长发，中分，鬓发收束成唐代少女双鬟，余发自然垂束；唐代民间少女艺术化造型，浅青灰交领短襦、米白内领、暗豆绿色高腰长裙、窄幅素褐系带、素色布鞋，无狐类异相","uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"C-YONGER-MEIER"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 **独立生图投喂正文**
@@ -41,24 +32,7 @@
 
 <!-- N2D-RECORD: C-YONGER-MEIER-SONG-ATTIRE -->
 ```json
-{
-  "id": "C-YONGER-MEIER-SONG-ATTIRE",
-  "kind": "image_target",
-  "asset_ref": "C-YONGER-MEIER",
-  "identity_id": "C-YONGER-MEIER",
-  "template_id": "N2D-P10-TPL-CHAR-4",
-  "status": "planned",
-  "references": [
-    {
-      "asset": "C-YONGER-MEIER-TANG-MASTER",
-      "template_id": "N2D-P10-TPL-CHAR-4",
-      "identity_id": "C-YONGER-MEIER",
-      "role": "继承同一人物的面貌、骨相、年龄感、体态及稳定识别特征；不继承唐代服饰、旧场景、表情、动作和光线",
-      "status": "planned"
-    }
-  ],
-  "design": "同一十六岁媚儿在北宋东京现实世界的民间少女服饰变体；保持人物身份及肉身连续，仅替换服饰及必要发式细节"
-}
+{"id":"C-YONGER-MEIER-SONG-ATTIRE","kind":"image_target","asset_ref":"C-YONGER-MEIER","identity_id":"C-YONGER-MEIER","template_id":"N2D-P10-TPL-CHAR-4","status":"planned","references":[{"asset":"C-YONGER-MEIER-TANG-MASTER","template_id":"N2D-P10-TPL-CHAR-4","identity_id":"C-YONGER-MEIER","role":"继承同一人物的面貌、骨相、年龄感、体态及稳定识别特征；不继承唐代服饰、旧场景、表情、动作和光线","status":"planned"}],"design":"同一十六岁媚儿在北宋东京现实世界的民间少女服饰变体；保持人物身份及肉身连续，仅替换服饰及必要发式细节","uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"C-YONGER-MEIER"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 **独立生图投喂正文**
@@ -77,16 +51,7 @@
 
 <!-- N2D-RECORD: C-YONGER-SHENGGU-MASTER -->
 ```json
-{
-  "id": "C-YONGER-SHENGGU-MASTER",
-  "kind": "image_target",
-  "asset_ref": "C-YONGER-SHENGGU",
-  "identity_id": "C-YONGER-SHENGGU",
-  "template_id": "N2D-P10-TPL-CHAR-4",
-  "status": "planned",
-  "references": [],
-  "design": "成年成熟女性，中年感但不指定精确岁数；身形匀称偏瘦，肩背挺直；略长的椭圆脸、适度明显的颧骨、平直眉、沉静深色眼睛、直鼻、自然唇形、暖中性肤色；黑发夹少量灰丝，中央分缝，后脑低髻，以素木簪固定；唐代民间女性旅行装束的艺术化设计"
-}
+{"id":"C-YONGER-SHENGGU-MASTER","kind":"image_target","asset_ref":"C-YONGER-SHENGGU","identity_id":"C-YONGER-SHENGGU","template_id":"N2D-P10-TPL-CHAR-4","status":"planned","references":[],"design":"成年成熟女性，中年感但不指定精确岁数；身形匀称偏瘦，肩背挺直；略长的椭圆脸、适度明显的颧骨、平直眉、沉静深色眼睛、直鼻、自然唇形、暖中性肤色；黑发夹少量灰丝，中央分缝，后脑低髻，以素木簪固定；唐代民间女性旅行装束的艺术化设计","uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"C-YONGER-SHENGGU"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 **独立生图投喂正文**
@@ -105,16 +70,7 @@
 
 <!-- N2D-RECORD: C-YONGER-ZHANGLUAN-MASTER -->
 ```json
-{
-  "id": "C-YONGER-ZHANGLUAN-MASTER",
-  "kind": "image_target",
-  "asset_ref": "C-YONGER-ZHANGLUAN",
-  "identity_id": "C-YONGER-ZHANGLUAN",
-  "template_id": "N2D-P10-TPL-CHAR-4",
-  "status": "planned",
-  "references": [],
-  "design": "成年中年男性；身形偏瘦、肩窄而挺直；略长的窄椭圆脸、清晰下颌线、平直眉、略长眼形、直鼻、唇上短髭与修整整齐的短须；黑发束于头巾内；北宋道士日常道袍"
-}
+{"id":"C-YONGER-ZHANGLUAN-MASTER","kind":"image_target","asset_ref":"C-YONGER-ZHANGLUAN","identity_id":"C-YONGER-ZHANGLUAN","template_id":"N2D-P10-TPL-CHAR-4","status":"planned","references":[],"design":"成年中年男性；身形偏瘦、肩窄而挺直；略长的窄椭圆脸、清晰下颌线、平直眉、略长眼形、直鼻、唇上短髭与修整整齐的短须；黑发束于头巾内；北宋道士日常道袍","uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"C-YONGER-ZHANGLUAN"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 **独立生图投喂正文**
@@ -133,16 +89,7 @@
 
 <!-- N2D-RECORD: C-YONGER-LEIYUNGONG-MASTER -->
 ```json
-{
-  "id": "C-YONGER-LEIYUNGONG-MASTER",
-  "kind": "image_target",
-  "asset_ref": "C-YONGER-LEIYUNGONG",
-  "identity_id": "C-YONGER-LEIYUNGONG",
-  "template_id": "N2D-P10-TPL-CHAR-4",
-  "status": "planned",
-  "references": [],
-  "design": "成年中年男性外观，成熟而有权势感；身形中等偏厚实；较宽的椭圆脸、额头饱满、眉形浓直、眼形偏窄、鼻梁厚实、唇形收敛、肤色自然偏暖；发式整洁，佩戴简洁北宋幞头式头饰；北宋权势人物常服艺术化设计，不添加未确认的具体官阶纹章"
-}
+{"id":"C-YONGER-LEIYUNGONG-MASTER","kind":"image_target","asset_ref":"C-YONGER-LEIYUNGONG","identity_id":"C-YONGER-LEIYUNGONG","template_id":"N2D-P10-TPL-CHAR-4","status":"planned","references":[],"design":"成年中年男性外观，成熟而有权势感；身形中等偏厚实；较宽的椭圆脸、额头饱满、眉形浓直、眼形偏窄、鼻梁厚实、唇形收敛、肤色自然偏暖；发式整洁，佩戴简洁北宋幞头式头饰；北宋权势人物常服艺术化设计，不添加未确认的具体官阶纹章","uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"C-YONGER-LEIYUNGONG"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 **独立生图投喂正文**
