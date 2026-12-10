@@ -1,5 +1,6 @@
 """P9 per-workline draft/final archive and exact downstream script routing tests."""
 import json
+import hashlib
 import subprocess
 import sys
 import tempfile
@@ -77,9 +78,10 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             state.parent.mkdir(parents=True, exist_ok=True)
             asset_record = root / "06-production-prompts/assets.md"
             asset_record.parent.mkdir(parents=True, exist_ok=True)
+            consumed = hashlib.sha256(final_path.read_bytes()).hexdigest()
             asset_record.write_text(
                 "<!-- N2D-RECORD: CHAR-01 -->\n\n```json\n"
-                + json.dumps({"id": "CHAR-01", "kind": "asset", "aliases": ["主角"], "scene_refs": []}, ensure_ascii=False)
+                + json.dumps({"id": "CHAR-01", "kind": "asset", "aliases": ["主角"], "scene_refs": [], "uses": [{"scope": {"project": "p9-routing-sample"}, "artifact_id": "script-input", "record_id": "SCRIPT", "revision": "line-a-final-r1", "sha256": consumed}]}, ensure_ascii=False)
                 + "\n```\n", encoding="utf-8"
             )
             state.write_text(json.dumps({
@@ -113,6 +115,29 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             self.assertIn("只允许读取此正文", result["script"]["content"])
             self.assertNotIn("未汇编分批稿", result["script"]["content"])
             self.assertNotIn("不得跨工作线读取", result["script"]["content"])
+
+            # Simulate a user-confirmed new script input, independent of production rollback.
+            protected = {p: p.read_bytes() for p in (draft_path, other_final, asset_record, state)}
+            final_path.write_text("# line-a正式定稿\\n修订人物行动的因果。".replace("\\n", "\n"), encoding="utf-8")
+            cfg = json.loads(config.read_text(encoding="utf-8"))
+            cfg["inputs"]["script_ref"]["revision"] = "line-a-final-r2"
+            config.write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
+            change = root / "change.json"
+            change.write_text(json.dumps({
+                "scope": {"project": "p9-routing-sample"},
+                "artifact_id": "script-input", "record_id": "SCRIPT",
+                "revision": "line-a-final-r2",
+                "sha256": hashlib.sha256(final_path.read_bytes()).hexdigest()
+            }), encoding="utf-8")
+            affected = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/n2d.py"), "project", "affected",
+                 "--config", str(config), "--workline", "line-a", "--input", str(change)],
+                capture_output=True, text=True, encoding="utf-8"
+            )
+            self.assertIn("CHAR-01", affected.stdout)
+            self.assertNotIn("SCRIPT_SOURCE_VERSION_MISMATCH", affected.stdout)
+            for p, before in protected.items():
+                self.assertEqual(p.read_bytes(), before)
 
     def test_missing_final_script_fails_without_falling_back_to_existing_draft(self):
         with tempfile.TemporaryDirectory() as tmp:
