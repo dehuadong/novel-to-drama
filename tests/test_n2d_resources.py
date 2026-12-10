@@ -330,8 +330,9 @@ class ResourceTests(unittest.TestCase):
         happy = model_capability("happywan")
         for task_id in ("N2D-P12-T01", "N2D-P12-T02", "N2D-P12-T03",
                         "N2D-P12-T04", "N2D-P12-T05", "N2D-P14-T04"):
-            a = task_with_context(task_id, context={"model_adapter": "seedance25"})
-            b = task_with_context(task_id, context={"model_adapter": "happywan"})
+            extra = {"model_capacity": True} if task_id == "N2D-P12-T04" else {}
+            a = task_with_context(task_id, context={"model_adapter": "seedance25", **extra})
+            b = task_with_context(task_id, context={"model_adapter": "happywan", **extra})
             self.assertEqual(a["resources"], b["resources"])
             self.assertIn("n2d-p12-m01", {r["id"] for r in b["resources"]})
             self.assertEqual(b["adapter_selection"]["capabilities"], happy)
