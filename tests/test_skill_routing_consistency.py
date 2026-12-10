@@ -122,8 +122,8 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 self.assertEqual(len(found), 1, f"{anchor} must resolve to exactly one resource anchor")
 
     def test_agents_keeps_generic_source_guard_without_fixed_length_limit(self):
-        self.assertIn("按任务对象定位专业事实源", self.agents)
-        self.assertIn("跨阶段修改先修事实源", self.agents)
+        self.assertIn("技能执行和修订必须从对应技能入口定位任务、模块和专业资源", self.agents)
+        self.assertIn("不凭旧会话摘要推断仓库现状", self.agents)
         self.assertNotIn("P10—P14任务与模块定位", self.agents)
 
     def test_confirmed_p10_motherboard_rules_are_preserved(self):
