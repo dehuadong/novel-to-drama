@@ -59,7 +59,7 @@ P12消费P10已验收的视觉资产/风格及P11已验收的文字分镜、状�
 
 ## 任务前资源完整读取阻断
 
-每次进入N2D-P12-T01—N2D-P12-T05，先依据本批实际问题与交付范围生成任务上下文，并执行 `python scripts/n2d.py task N2D-P12-Txx --context CONTEXT.json`。P12-T02必须明确是否包含故事板/预演素材映射；P12-T04必须分别标记模型能力、生成段时间域、素材接线、预演、七段式正文、跨段连续性/剪辑、对白/声音同步问题是否存在。缺少这些判定时不得以默认false跳过资源。
+每次进入N2D-P12-T01—N2D-P12-T05，先依据本批实际问题与交付范围生成任务上下文，并执行 `python scripts/n2d.py task N2D-P12-Txx --context CONTEXT.json`。T01填写 `model_adapter`；T02填写 `storyboard_previsualization`；T04分别填写 `model_capability_issue`、`segment_timing_issue`、`reference_mapping_issue`、`previsualization_issue`、`video_body_issue`、`continuity_editing_issue`、`audio_dialogue_issue`；T05填写 `model_adapter`。所有问题类别布尔值必须明确填写true或false，不得省略条件字段。缺少这些判定时不得以默认false跳过资源。
 
 任务返回的全部资源正文及其必要模板/案例须完整读取后才可开始对应设计。输出被截断时按资源ID执行 `python scripts/n2d.py resource <资源ID>` 续读；仍不完整时读取注册路径的完整正文，直至完整覆盖模块锚点。触发事实存在而资源未读完时，停止对应专业设计；新增问题类别时先补读新增资源。
 
