@@ -18,7 +18,7 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 ### N2D-P10-T01 资产提取与匹配
 
 
-读取当前获准剧本、本批范围及已有资产。调用 `references/image-prompt-delivery.md` N2D-P10-M01 完成六类资产提取、匹配及变体判断；当本批需要核对场景实体、数量、状态或跨场连续性时，必须完整读取 `references/scene-prop-vfx-assets.md` N2D-P10-M06；本批不包含上述核对对象时，不调用M06。
+读取当前获准剧本、本批范围及已有资产。调用 `references/image-prompt-delivery.md` N2D-P10-M01 完成六类资产提取、匹配及变体判断；当本批需要核对场景实体、数量、状态或跨场连续性时，必须完整读取 `references/scene-prop-vfx-assets.md` N2D-P10-M06；本批不包含上述核对对象时，不调用N2D-P10-M06。
 
 输入：P0确认的第二部分配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取未启用第一部分状态。
 执行 N2D-P10-M01 的项目查询与逐场专业判断流程；查询候选不能代替实体判断，未索引源稿须人工读取。输出：本批增量资产清单、匹配及变体记录、必要关系和待核事项，保留实际剧本版本及范围。
@@ -47,7 +47,7 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 资源装配先判断实际设计对象，再独立选择输出模板：场景设计传入 scene_design=true，独立道具设计传入 prop_design=true；混合任务可同时启用。即使不使用固定模板，也须分别装配 N2D-P10-M04、N2D-P10-M05。复杂空间传入 complex_space=true，同时装配 N2D-P10-M04、N2D-P10-M08。模板布尔值仅按实际交付需要选择；static_vfx、continuity_review 按实际任务范围启用；普通场景或道具状态变体传入 state_variant=true，装配 N2D-P10-M06，不要求存在静态特效。
 
 
-读取 `references/style-library/translation.md`（N2D-STYLE-TRANSLATE），按实际对象转译。按对象调用 `references/scene-prop-vfx-assets.md`：场景调用 N2D-P10-M04，道具或静态特效调用 N2D-P10-M05，普通状态变体、静态特效或连续性复核调用 N2D-P10-M06（独立连续性复核传入 continuity_review=true）；昼夜/光照、天气/损毁、道具状态及多视角等衍生目标必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，按对应案例编译成可直接复制投喂的完整差异正文；图像输入侧接线、引用状态及三层交付按 `references/image-prompt-delivery.md` N2D-P10-M07 执行；当本批交付包含多层、多区、垂直关系或复杂空间拓扑的白模/轴测调度输入时，必须完整读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08；普通单空间母版且不交付白模调度输入时，不调用M08。调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及适用 N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4、N2D-P10-TPL-WHITE-EMPTY；静态特效遵守 `references/asset-image-layout-and-purity.md` N2D-P10-M03 中的静态特效纪律。调用 `references/visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，再调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付。
+读取 `references/style-library/translation.md`（N2D-STYLE-TRANSLATE），按实际对象转译。按对象调用 `references/scene-prop-vfx-assets.md`：场景调用 N2D-P10-M04，道具或静态特效调用 N2D-P10-M05，普通状态变体、静态特效或连续性复核调用 N2D-P10-M06（独立连续性复核传入 continuity_review=true）；昼夜/光照、天气/损毁、道具状态及多视角等衍生目标必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，按对应案例编译成可直接复制投喂的完整差异正文；图像输入侧接线、引用状态及三层交付按 `references/image-prompt-delivery.md` N2D-P10-M07 执行；当本批交付包含多层、多区、垂直关系或复杂空间拓扑的白模/轴测调度输入时，必须完整读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08；普通单空间母版且不交付白模调度输入时，不调用N2D-P10-M08。调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及适用 N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4、N2D-P10-TPL-WHITE-EMPTY；静态特效遵守 `references/asset-image-layout-and-purity.md` N2D-P10-M03 中的静态特效纪律。调用 `references/visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，再调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付。
 
 输入：P0确认的第二部分配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取未启用第一部分状态。
 输出：场景、道具及适用静态特效独立提示词。
@@ -121,7 +121,7 @@ N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实�
 
 ## 固定纪律
 
-唯一完整模板库为 `references/asset-image-layout-and-purity.md`。母版引用式衍生提示词的具体编译方法与六类案例统一见 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10；N2D-P10-M07定义交付与引用契约，N2D-P10-M10定义如何把专业变化编译成可投喂正文，两者职责互补，不得因N2D-P10-M07已有原则性描述而跳过N2D-P10-M10。人物身份母版默认四格；八格仅在本批需要表现发丝、五官局部、手部、衣料或配饰等身份细节时，作为四格身份母版之外的补充细节板，不能替代或与四格身份母版二选一。先继承确认的风格与模板选型，再锁定版式、背景及纯净纪律，填入资产事实和适用风格。模板是内部设计规范，不作为投喂文本；提示词不写模板名称、模板ID、模板骨架或制作流程，只保留图像模型必须执行的视觉要求。基于已有母版/主资产制作变体时，提示词只引用母版并写本次替换、新增或删除的差异，不重述母版已有的人物、空间、结构、材质和风格；明确继承不变项与本次差异。内部ID、剧情解释、流程注释及管理文字外置。每条仅一个图像目标；不混合互斥状态。场景母版及五格无人，不写人物站位。当资产结构超出固定模板可表达范围时，必须先读取M03判断模板适配性，并依据专业方法确定表达方式；不存在超出情形时，不扩展模板或新增布局。无真实素材仍完成文字设计，明确依赖，不假称图像生成或验收。
+唯一完整模板库为 `references/asset-image-layout-and-purity.md`。母版引用式衍生提示词的具体编译方法与六类案例统一见 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10；N2D-P10-M07定义交付与引用契约，N2D-P10-M10定义如何把专业变化编译成可投喂正文，两者职责互补，不得因N2D-P10-M07已有原则性描述而跳过N2D-P10-M10。人物身份母版默认四格；八格仅在本批需要表现发丝、五官局部、手部、衣料或配饰等身份细节时，作为四格身份母版之外的补充细节板，不能替代或与四格身份母版二选一。先继承确认的风格与模板选型，再锁定版式、背景及纯净纪律，填入资产事实和适用风格。模板是内部设计规范，不作为投喂文本；提示词不写模板名称、模板ID、模板骨架或制作流程，只保留图像模型必须执行的视觉要求。基于已有母版/主资产制作变体时，提示词只引用母版并写本次替换、新增或删除的差异，不重述母版已有的人物、空间、结构、材质和风格；明确继承不变项与本次差异。内部ID、剧情解释、流程注释及管理文字外置。每条仅一个图像目标；不混合互斥状态。场景母版及五格无人，不写人物站位。当资产结构超出固定模板可表达范围时，必须先读取N2D-P10-M03判断模板适配性，并依据专业方法确定表达方式；不存在超出情形时，不扩展模板或新增布局。无真实素材仍完成文字设计，明确依赖，不假称图像生成或验收。
 
 ## 下游接线
 
