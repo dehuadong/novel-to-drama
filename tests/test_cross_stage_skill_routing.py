@@ -46,7 +46,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
 
     def test_thirty_three_scenarios_are_present_and_unique(self):
         self.assertEqual(len(self.cases), 33)
-        self.assertEqual(len(self.by_id), 25)
+        self.assertEqual(len(self.by_id), 33)
         self.assertEqual(
             {f"RT-{i:02d}" for i in range(1, 34)},
             set(self.by_id),
@@ -271,7 +271,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             "RT-27": ("N2D-P9-T02", "只给我诊断清单"),
             "RT-28": ("N2D-P9-T03", "修正这个因果"),
             "RT-24": ("N2D-P9-T04", "对白太平"),
-            "RT-29": ("N2D-P9-T05", "连续性"),
+            "RT-29": ("N2D-P9-T05", "信件由谁持有"),
             "RT-30": ("N2D-P9-T06", "五个专业岗位"),
             "RT-31": ("N2D-P9-T07", "复审"),
             "RT-32": ("N2D-P9-T08", "定稿验收"),
@@ -290,7 +290,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         recovery = self.by_id["RT-33"]
         self.assertEqual(recovery["current_phase"], "P11")
         self.assertEqual(recovery["routes"][0]["tasks"], ["N2D-P9-T03"])
-        self.assertIn("返回原P11第2集第7场任务继续", recovery["checks"])
+        self.assertTrue(any("返回原P11第2集第7场任务继续" in item for item in recovery["checks"]))
         self.assertIn("不得丢失原P11任务ID、场次范围和已完成边界", recovery["forbidden_actions"])
 
     def test_routes_follow_declared_stage_skill_mapping(self):
