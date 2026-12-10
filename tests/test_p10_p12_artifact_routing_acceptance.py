@@ -259,6 +259,16 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
 
             # A camera/standing problem returns to P11; preserve the exact P12 task and segment.
             board_v1 = board_path.read_bytes()
+            recovery = {
+                "task": "N2D-P12-T03", "workline": WORKLINE,
+                "range": "episode-001", "path": "P12-video-prompts/episode-001.md",
+                "record": "SEG-001", "completed_boundary": "SHOT-01",
+                "source_task": "N2D-P11-T03", "source_record": "SHOT-02",
+                "return_condition": "camera revised and affected checked",
+            }
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            state["open_questions"].append(json.dumps(recovery, ensure_ascii=False))
+            state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
             p10_snapshot = {relative: (root / relative).read_bytes() for relative, *_ in specs}
             board_v2_prose = board_prose.replace("机位在空间西侧朝东。", "机位在主角斜前方，保持入口至柜台主轴。")
             board_v2 = dict(board_row)
@@ -286,6 +296,13 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
 
             # Resume the original P12 T03 / SEG-001. P12 edits do not rewrite the P11 source.
             board_v2_bytes = board_path.read_bytes()
+            persisted = json.loads(state_path.read_text(encoding="utf-8"))
+            restored = json.loads(persisted["open_questions"][0])
+            self.assertEqual(restored, recovery)
+            self.assertEqual(persisted["current_task"], restored["task"])
+            self.assertEqual(persisted["status"], "in_progress")
+            self.assertEqual(root / restored["path"], video_path)
+            self.assertEqual(restored["record"], segment_row["id"])
             video_text = video_path.read_text(encoding="utf-8")
             video_text = video_text.replace(
                 "原任务ID：N2D-P12-T03；生成段ID：SEG-001；",
@@ -308,6 +325,11 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             self.assertIn("N2D-P12-T03", video_path.read_text(encoding="utf-8"))
             self.assertIn("SEG-001", video_path.read_text(encoding="utf-8"))
             self.assertIn("恢复源：N2D-P11-T03/SHOT-02", video_path.read_text(encoding="utf-8"))
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            state["open_questions"].remove(json.dumps(restored, ensure_ascii=False))
+            state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+            self.assertEqual(state["open_questions"], [])
+            self.assertEqual(state["current_task"], recovery["task"])
 
             self.assertEqual(script.read_bytes(), script_before)
             self.assertEqual(config.read_bytes(), config_before)
