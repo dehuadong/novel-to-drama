@@ -163,12 +163,16 @@ class ResourceTests(unittest.TestCase):
             if board == "char-4":
                 self.assertNotIn("n2d-p10-tpl-char-8", ids)
             self.assertNotIn("n2d-p10-tpl-group-3", ids)
+        self.assertNotIn("n2d-p10-m10", ids)
+        variant_ids = selected(3, {"character_board": board, "group_board": False, "appearance_variant": True})
+        self.assertIn("n2d-p10-m10", variant_ids)
         base = task_context("N2D-P10-T04")
         ids = selected(4, base)
         self.assertFalse(any("-tpl-" in x for x in ids))
         self.assertNotIn("n2d-p10-m08", ids)
         ids = selected(4, {**base, "scene_five": True})
         self.assertTrue({"n2d-p10-m08", "n2d-p10-tpl-scene-5"} <= ids)
+        self.assertIn("n2d-p10-m10", selected(4, {**base, "derivative_variants": True}))
         for context, expected in (
             ({"character_board": "char-4"}, {"m02", "m09", "tpl-char-4"}),
             ({"group_board": True}, {"m02", "m09", "m06", "tpl-group-3"}),
@@ -187,6 +191,42 @@ class ResourceTests(unittest.TestCase):
                                  {"n2d-p10-" + x for x in expected if x.startswith("tpl-")})
         with self.assertRaises(ConfigError):
             selected(5, {"static_vfx": "true"})
+
+
+    def test_p10_p11_p12_resource_triggers_are_explicit(self):
+        with self.assertRaises(ConfigError) as missing_p10:
+            task("N2D-P10-T04", context={})
+        self.assertEqual(missing_p10.exception.code, "NEEDS_DECISION")
+        with self.assertRaises(ConfigError) as missing_p11:
+            task("N2D-P11-T02", context={})
+        self.assertEqual(missing_p11.exception.code, "NEEDS_DECISION")
+        with self.assertRaises(ConfigError) as missing_p12:
+            task("N2D-P12-T02", context={})
+        self.assertEqual(missing_p12.exception.code, "NEEDS_DECISION")
+
+        p11_space = task_with_context("N2D-P11-T02", {
+            "prop_state_handoff": True, "continuity_event": False, "complex_space": False})
+        p11_space_ids = {item["id"] for item in p11_space["resources"]}
+        self.assertIn("n2d-p10-m06", p11_space_ids)
+        self.assertNotIn("n2d-p10-m08", p11_space_ids)
+        p11_complex = task_with_context("N2D-P11-T02", {
+            "prop_state_handoff": False, "continuity_event": False, "complex_space": True})
+        self.assertIn("n2d-p10-m08", {item["id"] for item in p11_complex["resources"]})
+
+        p11_action = task_with_context("N2D-P11-T03", {"action_complexity": True, "spell_vfx": False})
+        self.assertIn("n2d-p11-m05", {item["id"] for item in p11_action["resources"]})
+        p11_spell = task_with_context("N2D-P11-T03", {"action_complexity": False, "spell_vfx": True})
+        self.assertIn("n2d-p11-m06", {item["id"] for item in p11_spell["resources"]})
+        p11_preview = task_with_context("N2D-P11-T04", {"storyboard_panels": True})
+        self.assertIn("n2d-p11-m08", {item["id"] for item in p11_preview["resources"]})
+
+        p12_review = task_with_context("N2D-P12-T04", {
+            "model_capability_issue": False, "segment_timing_issue": True,
+            "reference_mapping_issue": False, "previsualization_issue": False,
+            "video_body_issue": False, "continuity_editing_issue": False,
+            "audio_dialogue_issue": False})
+        self.assertIn("n2d-p12-m02", {item["id"] for item in p12_review["resources"]})
+        self.assertNotIn("n2d-p12-m03", {item["id"] for item in p12_review["resources"]})
 
     def test_p12_p13_p14_task_and_module_registration(self):
         expected = {"P12": (5, 8), "P13": (4, 4), "P14": (5, 5)}
@@ -257,7 +297,7 @@ class ResourceTests(unittest.TestCase):
         methods = {"n2d-p10-m04", "n2d-p10-m05", "n2d-p10-m08"}
         for choices, expected in cases:
             with self.subTest(choices=choices):
-                loaded = {r["id"]: r["content"] for r in task(
+                loaded = {r["id"]: r["content"] for r in task_with_context(
                     "N2D-P10-T04", context={**base, **choices})["resources"]}
                 self.assertEqual(methods & loaded.keys(), expected)
                 self.assertFalse(any(k.startswith("n2d-p10-tpl-") for k in loaded))
@@ -267,8 +307,7 @@ class ResourceTests(unittest.TestCase):
                     self.assertIn("部件连接", loaded["n2d-p10-m05"])
 
     def test_state_variant_and_identity_master_assembly(self):
-        base = dict(scene_master=False, scene_five=False, prop_single=False,
-                    prop_four=False, empty_white=False)
+        base = task_context("N2D-P10-T04")
         for task_id, context in (("N2D-P10-T04", base), ("N2D-P10-T05", task_context("N2D-P10-T05"))):
             for enabled in (False, True):
                 loaded = {r["id"] for r in task_with_context(task_id, context={
