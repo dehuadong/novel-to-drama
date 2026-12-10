@@ -289,6 +289,41 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                           owner_task="N2D-P14-T05", range_id="range-01")
         submit("P14", ["A-P14-PACKAGE"])
         self.assertEqual(accept("P14")["result"]["status"], "accepted")
+        # Revise the consumed P12 segment through the public registration API.
+        from n2d_workflow import workflow_status
+        self.segment["sections"]["音效"] = "室内自然环境声。"
+        (self.root / "segments.md").write_text(
+            "<!-- N2D-RECORD: SEGMENT-001 -->\n\n```json\n" +
+            json.dumps(self.segment, ensure_ascii=False) + "\n```\n", encoding="utf-8")
+        register_artifact(self.config, "A-P12-SEGMENTS", "P12", "segments.md", "segment-r2",
+                          "generation_segments", "line-a",
+                          owner_task="N2D-P12-T03", range_id="range-01")
+        handoffs = workflow_status(self.config)["phase_handoffs"]
+        for phase in ("P12", "P14"):
+            handoff = handoffs[phase + "::line-a::range-01"]
+            self.assertEqual(handoff["status"], "needs_revalidation")
+            self.assertEqual(handoff["acceptance_history"][-1]["status"], "accepted")
+        for phase in ("P10", "P11", "P13"):
+            self.assertEqual(handoffs[phase + "::line-a::range-01"]["status"],
+                             "not_applicable" if phase == "P13" else "accepted")
+        submit("P12", ["A-P12-REFERENCE-PLAN", "A-P12-SEGMENTS"])
+        accept("P12")
+        with self.assertRaises(Exception) as caught:
+            submit("P14", ["A-P14-PACKAGE"])
+        self.assertEqual(caught.exception.code, "P14_PACKAGE_INCOMPLETE")
+        _, _, rows, _ = records(self.config, "line-a", "range-01")
+        row = next(r for r in rows if r["id"] == "SEGMENT-001")
+        package["ordered_batches"][0]["artifact_refs"][0]["ref"].update(row["version"])
+        package["ordered_batches"][0]["artifact_refs"][0]["execution_text"] = compile_video(self.segment)["prompt"]
+        (self.root / "package.json").write_text(json.dumps(package), encoding="utf-8")
+        register_artifact(self.config, "A-P14-PACKAGE", "P14", "package.json", "r2",
+                          "production_prompt_package", "line-a",
+                          owner_task="N2D-P14-T05", range_id="range-01")
+        submit("P14", ["A-P14-PACKAGE"])
+        self.assertEqual(accept("P14")["result"]["status"], "accepted")
+        final = workflow_status(self.config)["phase_handoffs"]["P14::line-a::range-01"]
+        self.assertEqual(final["artifact_versions"][0]["revision"], "r2")
+        self.assertEqual(final["acceptance_history"][-1]["artifact_versions"][0]["revision"], "r1")
 
     def test_p14_registered_package_gate(self):
         from n2d_workflow import _validate_p14_packages, _workflow, _handoff_key
