@@ -371,6 +371,15 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         row = next(r for r in rows if r["id"] == "SEGMENT-001")
         package["ordered_batches"][0]["artifact_refs"][0]["ref"].update(row["version"])
         package["ordered_batches"][0]["artifact_refs"][0]["execution_text"] = compile_video(self.segment)["prompt"]
+        second_row = next(r for r in rows if r["id"] == "SEGMENT-002")
+        package["expected_targets"].append({"id": "T2"})
+        package["ordered_batches"].append({"id": "B2", "target_ids": ["T2"],
+            "artifact_refs": [{"ref": {"scope": second_row["scope"],
+                "artifact_id": second_row["source_locator"]["artifact_id"],
+                "record_id": second_row["id"], **second_row["version"]},
+                "covers_target_ids": ["T2"], "execution_text": compile_video(second)["prompt"]}]})
+        self.assertEqual({entry["ref"]["record_id"] for batch in package["ordered_batches"]
+                          for entry in batch["artifact_refs"]}, {"SEGMENT-001", "SEGMENT-002"})
         (self.root / "package.json").write_text(json.dumps(package), encoding="utf-8")
         register_artifact(self.config, "A-P14-PACKAGE", "P14", "package.json", "r2",
                           "production_prompt_package", "line-a",
