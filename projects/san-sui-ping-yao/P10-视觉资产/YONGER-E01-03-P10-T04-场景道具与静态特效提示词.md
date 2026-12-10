@@ -185,56 +185,56 @@
 
 <!-- N2D-RECORD: L-YONGER-YONGXING-ROAD-DUSK-MASTER -->
 ```json
-{"id":"L-YONGER-YONGXING-ROAD-DUSK-MASTER","kind":"image_target","asset_ref":"L-YONGER-YONGXING-ROAD","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[]}
+{"id":"L-YONGER-YONGXING-ROAD-DUSK-MASTER","kind":"image_target","asset_ref":"L-YONGER-YONGXING-ROAD","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"L-YONGER-YONGXING-ROAD"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-YONGXING-ROAD-NIGHT -->
 ```json
-{"id":"L-YONGER-YONGXING-ROAD-NIGHT","kind":"image_target","asset_ref":"L-YONGER-YONGXING-ROAD","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[{"asset":"L-YONGER-YONGXING-ROAD-DUSK-MASTER","template_id":"N2D-P10-TPL-SCENE-MASTER","role":"继承同一山道的道路走向、老树、林木、地形及空间比例；不继承暮色光照","status":"planned"}]}
+{"id":"L-YONGER-YONGXING-ROAD-NIGHT","kind":"image_target","asset_ref":"L-YONGER-YONGXING-ROAD","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[{"asset":"L-YONGER-YONGXING-ROAD-DUSK-MASTER","template_id":"N2D-P10-TPL-SCENE-MASTER","role":"继承同一山道的道路走向、老树、林木、地形及空间比例；不继承暮色光照","status":"planned"}],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"L-YONGER-YONGXING-ROAD"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-YOUGONG-GATE-NIGHT-MASTER -->
 ```json
-{"id":"L-YONGER-YOUGONG-GATE-NIGHT-MASTER","kind":"image_target","asset_ref":"L-YONGER-YOUGONG-GATE","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[]}
+{"id":"L-YONGER-YOUGONG-GATE-NIGHT-MASTER","kind":"image_target","asset_ref":"L-YONGER-YOUGONG-GATE","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"L-YONGER-YOUGONG-GATE"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-SHUJING-GARDEN-NIGHT-MASTER -->
 ```json
-{"id":"L-YONGER-SHUJING-GARDEN-NIGHT-MASTER","kind":"image_target","asset_ref":"L-YONGER-SHUJING-GARDEN","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[]}
+{"id":"L-YONGER-SHUJING-GARDEN-NIGHT-MASTER","kind":"image_target","asset_ref":"L-YONGER-SHUJING-GARDEN","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"L-YONGER-SHUJING-GARDEN"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-SHUJING-STUDY-NIGHT-MASTER -->
 ```json
-{"id":"L-YONGER-SHUJING-STUDY-NIGHT-MASTER","kind":"image_target","asset_ref":"L-YONGER-SHUJING-STUDY","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[]}
+{"id":"L-YONGER-SHUJING-STUDY-NIGHT-MASTER","kind":"image_target","asset_ref":"L-YONGER-SHUJING-STUDY","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"L-YONGER-SHUJING-STUDY"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-SHUJING-STUDY-MORNING -->
 ```json
-{"id":"L-YONGER-SHUJING-STUDY-MORNING","kind":"image_target","asset_ref":"L-YONGER-SHUJING-STUDY","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[{"asset":"L-YONGER-SHUJING-STUDY-NIGHT-MASTER","template_id":"N2D-P10-TPL-SCENE-MASTER","role":"继承同一书房的入口、窗户、书案、榻、小桌、墙体及空间比例；只替换清晨自然光","status":"planned"}]}
+{"id":"L-YONGER-SHUJING-STUDY-MORNING","kind":"image_target","asset_ref":"L-YONGER-SHUJING-STUDY","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[{"asset":"L-YONGER-SHUJING-STUDY-NIGHT-MASTER","template_id":"N2D-P10-TPL-SCENE-MASTER","role":"继承同一书房的入口、窗户、书案、榻、小桌、墙体及空间比例；只替换清晨自然光","status":"planned"}],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"L-YONGER-SHUJING-STUDY"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-SHUJING-STUDY-DAY -->
 ```json
-{"id":"L-YONGER-SHUJING-STUDY-DAY","kind":"image_target","asset_ref":"L-YONGER-SHUJING-STUDY","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[{"asset":"L-YONGER-SHUJING-STUDY-NIGHT-MASTER","template_id":"N2D-P10-TPL-SCENE-MASTER","role":"继承同一书房的入口、窗户、书案、榻、小桌、墙体及空间比例；只替换白日自然光","status":"planned"}]}
+{"id":"L-YONGER-SHUJING-STUDY-DAY","kind":"image_target","asset_ref":"L-YONGER-SHUJING-STUDY","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[{"asset":"L-YONGER-SHUJING-STUDY-NIGHT-MASTER","template_id":"N2D-P10-TPL-SCENE-MASTER","role":"继承同一书房的入口、窗户、书案、榻、小桌、墙体及空间比例；只替换白日自然光","status":"planned"}],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"L-YONGER-SHUJING-STUDY"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-SHUJING-REARROOM-NIGHT-MASTER -->
 ```json
-{"id":"L-YONGER-SHUJING-REARROOM-NIGHT-MASTER","kind":"image_target","asset_ref":"L-YONGER-SHUJING-REARROOM","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[]}
+{"id":"L-YONGER-SHUJING-REARROOM-NIGHT-MASTER","kind":"image_target","asset_ref":"L-YONGER-SHUJING-REARROOM","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"L-YONGER-SHUJING-REARROOM"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-SHUJING-REARROOM-MORNING -->
 ```json
-{"id":"L-YONGER-SHUJING-REARROOM-MORNING","kind":"image_target","asset_ref":"L-YONGER-SHUJING-REARROOM","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[{"asset":"L-YONGER-SHUJING-REARROOM-NIGHT-MASTER","template_id":"N2D-P10-TPL-SCENE-MASTER","role":"继承同一后房的入口、内门、窗户、低榻、小桌、墙体及空间比例；只替换清晨自然光","status":"planned"}]}
+{"id":"L-YONGER-SHUJING-REARROOM-MORNING","kind":"image_target","asset_ref":"L-YONGER-SHUJING-REARROOM","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[{"asset":"L-YONGER-SHUJING-REARROOM-NIGHT-MASTER","template_id":"N2D-P10-TPL-SCENE-MASTER","role":"继承同一后房的入口、内门、窗户、低榻、小桌、墙体及空间比例；只替换清晨自然光","status":"planned"}],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"L-YONGER-SHUJING-REARROOM"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-LEI-RESIDENCE-HALL-DAY-MASTER -->
 ```json
-{"id":"L-YONGER-LEI-RESIDENCE-HALL-DAY-MASTER","kind":"image_target","asset_ref":"L-YONGER-LEI-RESIDENCE-HALL","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[]}
+{"id":"L-YONGER-LEI-RESIDENCE-HALL-DAY-MASTER","kind":"image_target","asset_ref":"L-YONGER-LEI-RESIDENCE-HALL","template_id":"N2D-P10-TPL-SCENE-MASTER","status":"planned","references":[],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"L-YONGER-LEI-RESIDENCE-HALL"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
 <!-- N2D-RECORD: P-YONGER-PURPLE-SILK-LANTERN-IMG -->
 ```json
-{"id":"P-YONGER-PURPLE-SILK-LANTERN-IMG","kind":"image_target","asset_ref":"P-YONGER-PURPLE-SILK-LANTERN","template_id":"N2D-P10-TPL-PROP-1","status":"planned","references":[],"design":"唐代宫廷场景中侍女提用的单盏紫纱灯笼；竖向圆筒形木骨架、半透明紫纱、深色木质上下框及提柄，内部灯火作为实际照明来源"}
+{"id":"P-YONGER-PURPLE-SILK-LANTERN-IMG","kind":"image_target","asset_ref":"P-YONGER-PURPLE-SILK-LANTERN","template_id":"N2D-P10-TPL-PROP-1","status":"planned","references":[],"design":"唐代宫廷场景中侍女提用的单盏紫纱灯笼；竖向圆筒形木骨架、半透明紫纱、深色木质上下框及提柄，内部灯火作为实际照明来源","uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"01-03"},"artifact_id":"A-P10-YONGER-E01-03-INVENTORY","revision":"0.1","sha256":"2e68bc4e10a5051e9ffb947632fbf6860cae150c09c62a62044f660a315a0ad7","record_id":"P-YONGER-PURPLE-SILK-LANTERN"},{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P10-YONGER-E01-03-STYLE","revision":"0.1","sha256":"2fd0ed6993078cb54b5e21e01df93186b4a37dc5be5ed7261ee183362c5d4275"}]}
 ```
 
