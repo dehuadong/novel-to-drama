@@ -215,7 +215,8 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p10-m10", ids("N2D-P10-T03", {"character_board": "char-4", "group_board": False, "appearance_variant": True}))
         self.assertNotIn("n2d-p10-m10", ids("N2D-P10-T05"))
         self.assertIn("n2d-p10-m10", ids("N2D-P10-T05", {"appearance_variant": True}))
-        self.assertIn("n2d-p10-m10", ids("N2D-P10-T05"))
+        self.assertNotIn("n2d-p10-m10", ids("N2D-P10-T05"))
+        self.assertIn("n2d-p10-m10", ids("N2D-P10-T05", {"appearance_variant": True}))
         self.assertIn("n2d-p11-m07", ids("N2D-P11-T02"))
         for key in ("N2D-P12-T01", "N2D-P14-T04"):
             self.assertEqual(task(key, context={"model_adapter": "seedance25"})["adapter_selection"]["status"], "registered")
