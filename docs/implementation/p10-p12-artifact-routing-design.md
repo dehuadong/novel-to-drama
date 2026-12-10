@@ -43,7 +43,6 @@
     episode-001.md
     episode-002.md
     previews/              # 仅当任务明确要求或风险评估触发预演时建立
-    index/                 # 仅必要内部记录
   P12-video-prompts/
     episode-001.md
     episode-002.md
@@ -83,13 +82,25 @@ P12生成段重组、时间分配、模型提示词表达留在P12；人物造�
 
 不能只给P10加阅读约束。P11、P12、P13同样有任务入口、模块索引及条件调用规则；新会话若只读SKILL.md或模块导航，不读适用模块正文，仍会发生相同失误。基线技能已列明下列资源映射，本设计不重写专业方法，只要求执行时把映射落实为完整读取。
 
+### P10：视觉资产与图像提示词
+
+| 任务 | 无条件必读资源 | 对象/工作触发的必读资源 |
+|---|---|---|
+| T01 资产提取与匹配 | `image-prompt-delivery.md`（M01） | 当任务需要核对场景中的实体、数量、状态或跨场连续性时，必须读取 `scene-prop-vfx-assets.md`（M06）。 |
+| T02 风格与模板选型 | `translation.md`（N2D-STYLE-TRANSLATE）、`visual-style-and-character-assets.md`（M09）、`asset-image-layout-and-purity.md`（M03） | 无额外条件资源。 |
+| T03 人物资产 | `translation.md`（N2D-STYLE-TRANSLATE）、`visual-style-and-character-assets.md`（M02、M09）、`asset-image-layout-and-purity.md`（M03）、`image-prompt-delivery.md`（M07） | 当任务设计群像板时，必须读取 `scene-prop-vfx-assets.md`（M06）及群像模板；当任务包含换装、年龄或状态变体时，必须读取 `master-reference-derivative-prompt-examples.md`（M10）及对应案例。 |
+| T04 场景、道具、静态特效 | `translation.md`（N2D-STYLE-TRANSLATE）、`asset-image-layout-and-purity.md`（M03）、`visual-style-and-character-assets.md`（M09）、`image-prompt-delivery.md`（M07） | 场景设计必须读取 `scene-prop-vfx-assets.md`（M04）；道具或静态特效设计必须读取同文件M05；任务包含状态/视角/昼夜/光照/天气/损毁等母版衍生变体时，必须读取 `master-reference-derivative-prompt-examples.md`（M10）；任务包含复杂空间拓扑或白模调度输入时，必须读取 `asset-sheets-and-isometric-blocking.md`（M08）。 |
+| T05 提示词验收 | `image-prompt-delivery.md`（M07）、`master-reference-derivative-prompt-examples.md`（M10）、`asset-image-layout-and-purity.md`（M03） | 验收人物身份/造型时必须读取 `visual-style-and-character-assets.md`（M02、M09）；验收场景时必须读取 `scene-prop-vfx-assets.md`（M04）；验收道具/静态特效时必须读取同文件M05；验收状态连续性时必须读取同文件M06；验收复杂空间/白模时必须读取 `asset-sheets-and-isometric-blocking.md`（M08）。 |
+
+以上条件按本批实际交付对象判定。触发事实存在时，模块正文及其必要模板/案例完整读取后才能开始对应专业设计；对象不存在时才不调用。人物身份母版四格、八格补充细节板及五类人物分类沿用现有规则，不在本设计重新定义。
+
 ### P11：分镜与故事板
 
 | 任务 | 必读专业资源 | 条件资源/跨阶段输入 |
 |---|---|---|
-| T01 场次与导演节拍 | `storyboard-development/references/director-decision-and-beats.md`（M01） | P10 M01/M09按任务所需读取对应内容 |
-| T02 空间、站位与表演 | `blocking-and-spatial-design.md`（M02）、`acting-and-action-design.md`（M03）；同时读取 `storyboard-and-state-templates.md` 中M07状态记录契约 | P10 M04/M06；复杂空间时P10 M08及白模模板 |
-| T03 摄影、动作、术法镜头 | `cinematic-shot-design.md`（M04） | 复杂动作读取 `action-and-combat-design.md`（M05）；术法/VFX读取 `spell-and-vfx-design.md`（M06）；继承风格时读取N2D-STYLE-TRANSLATE |
+| T01 场次与导演节拍 | `storyboard-development/references/director-decision-and-beats.md`（M01）；P10资产清单/匹配记录M01及风格基准M09 | 无额外条件资源 |
+| T02 空间、站位与表演 | `blocking-and-spatial-design.md`（M02）、`acting-and-action-design.md`（M03）；同时读取 `storyboard-and-state-templates.md` 中M07状态记录契约 | 当本场站位设计依赖场景固定结构时，必须读取P10场景专业模块M04；当任务包含道具状态交接或连续性事件时，必须读取P10 M06；当场景存在多层/多区/垂直空间关系且需要白模表达时，必须读取P10 M08及唯一白模模板。
+| T03 摄影、动作、术法镜头 | `cinematic-shot-design.md`（M04）、N2D-STYLE-TRANSLATE | 当镜头包含身体对抗、武器交锋、追逐或其他明确动作/战斗编排时，必须读取 `action-and-combat-design.md`（M05）；当镜头包含法术、超自然现象或视觉特效表现时，必须读取 `spell-and-vfx-design.md`（M06）。 |
 | T04 逐镜分镜、状态、故事板 | `storyboard-and-state-templates.md` 中M07完整正文；当本任务交付范围包含故事板面板/预演附件时，必须完整读取M08及对应面板/预演模板 | 不制作故事板面板/预演附件时，不调用M08；不得只因模型主观认为“可能用得上”而增加或省略。 |
 | T05 专业审查与交接 | `storyboard-and-state-templates.md` 中M09完整正文 | N2D-STYLE-TRANSLATE及被审查问题所属专业源 |
 
@@ -100,9 +111,9 @@ P11的M07、M08、M09共处一个文件，读取某个模块时必须完整覆�
 | 任务 | 必读专业资源 | 条件资源/跨阶段输入 |
 |---|---|---|
 | T01 模型契约与生成段规划 | `model-adapters.md`（M01）、`generation-segment-planning.md`（M02） | 当前已确认模型注册标识及其能力配置；未知参数不得猜测 |
-| T02 素材职责、映射、接线 | `reference-asset-mapping.md`（M03） | 高风险空间、群像、动作或连续性才读取 `storyboard-previsualization.md`（M04）；继承风格时读取N2D-STYLE-TRANSLATE |
+| T02 素材职责、映射、接线 | `reference-asset-mapping.md`（M03）、N2D-STYLE-TRANSLATE | 当任务交付范围明确包含故事板/预演素材的生成段映射，或P11交接明确标记该段必须预演时，必须读取 `storyboard-previsualization.md`（M04）。仅存在普通分镜或常规素材映射，不触发M04。 |
 | T03 视频正文、连续性、声画同步 | `video-prompt-template.md`（M05）、`segment-continuity-and-editing.md`（M06）、`audio-and-dialogue-sync.md`（M07） | 对应P10/P11实际已验收事实与映射 |
-| T04 诊改与复验 | `prompt-quality-review.md`（M08） | 只对本轮实际涉及的模型能力、素材接线、连续性及声画问题补读其专业来源 |
+| T04 诊改与复验 | `prompt-quality-review.md`（M08） | 当诊断对象涉及模型能力/容量时，必须读取M01；涉及生成段边界/时间域时，必须读取M02；涉及素材职责/引用接线时，必须读取M03；涉及预演时，必须读取M04；涉及七段式正文时，必须读取M05；涉及跨段状态/剪辑时，必须读取M06；涉及对白/声音同步时，必须读取M07。
 | T05 独立交付与交接 | `prompt-quality-review.md`（M08）及T05明确引用的唯一正文/交付规则 | 七段式正文以M05为唯一来源；需要修改正文结构时重新读取M05，不得仅依据摘要 |
 
 P12不能因为已经知道七段式模板就跳过M01/M02/M03/M06/M07等本任务适用的专业方法。任务涉及高风险空间、群像、动作或连续性预演时，必须读取M04；不存在这些预演对象/风险时不调用M04。局部诊改必须根据当前问题类型读取对应模块及其实际依赖，不能仅凭“局部修订”缩减任务入口明确规定的阅读范围。
