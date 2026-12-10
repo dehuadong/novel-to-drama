@@ -31,6 +31,8 @@ class StyleTaskAssemblyTests(unittest.TestCase):
         contexts["N2D-P12-T04"] = {"model_capacity": False, "segment_boundaries": False, "reference_mapping": False,
             "storyboard_previsualization": False, "seven_section_body": False,
             "cross_segment_continuity": False, "audio_dialogue_sync": False}
+        contexts["N2D-P13-T03"] = {"bgm_cue_sheet": False, "music_search": False, "original_music_prompt": False}
+        contexts["N2D-P13-T04"] = {"segment_audio": False, "music_cue": False}
         for phase, numbers in ((11, (3, 4, 5)), (12, (2, 3, 4, 5)), (14, (2, 4, 5))):
             for number in numbers:
                 contexts.setdefault(f"N2D-P{phase}-T{number:02d}", {})
