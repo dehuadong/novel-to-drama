@@ -403,6 +403,28 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(result["result"]["acceptance_status"], "NOT_ACCEPTED")
         self.assertEqual(result["result"]["semantic_status"], "NEEDS_REVIEW")
         self.assertEqual(result["result"]["media_readiness"], "NOT_APPLICABLE")
+        # Exercise the enabled P13 path using the same seven real indexed sources.
+        from n2d_workflow import _phase_task_ids, set_task_status, submit_phase, confirm_phase, register_artifact
+        workflow_scope = {"workline": "line-a", "range_id": "range-01"}
+        for phase, artifacts in (
+            ("P10", ["A-P10-ASSETS"]),
+            ("P11", ["A-P11-STORYBOARD"]),
+            ("P12", ["A-P12-REFERENCE-PLAN", "A-P12-SEGMENTS"]),
+            ("P13", ["A-P13-AUDIO", "A-P13-CUE"]),
+            ("P14", ["A-P14-PACKAGE"]),
+        ):
+            if phase == "P14":
+                (self.root / "package.json").write_text(json.dumps(data), encoding="utf-8")
+                register_artifact(self.config, "A-P14-PACKAGE", "P14", "package.json", "r1",
+                                  "production_prompt_package", "line-a",
+                                  owner_task="N2D-P14-T05", range_id="range-01")
+            for task in _phase_task_ids(phase):
+                set_task_status(self.config, task, "completed", **workflow_scope)
+            report = phase + "-report.md"
+            (self.root / report).write_text("Synthetic review " + phase, encoding="utf-8")
+            submit_phase(self.config, phase, report, artifacts, **workflow_scope)
+            self.assertEqual(confirm_phase(self.config, phase, "accepted", "Synthetic confirmation",
+                                           **workflow_scope)["result"]["status"], "accepted")
         for i in range(7):
             batch = data["ordered_batches"].pop(i)
             self.assertNotEqual(invoke().returncode, 0)
