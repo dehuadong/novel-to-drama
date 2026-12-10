@@ -254,7 +254,7 @@ class ResourceTests(unittest.TestCase):
                 for token in required:
                     self.assertIn(token, content)
                 self.assertNotRegex(content, r"按需|视情况|必要时")
-                self.assertNotRegex(content, r"(?m)^\\s+index/")
+                self.assertNotRegex(content, r"(?m)^\s+index/")
 
     def test_p10_p12_resource_condition_keys_are_declared(self):
         root = Path(__file__).resolve().parents[1]
