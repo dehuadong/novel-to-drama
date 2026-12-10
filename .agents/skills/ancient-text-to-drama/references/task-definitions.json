@@ -475,7 +475,6 @@
         "n2d-p10-t05",
         "n2d-p10-m07",
         "n2d-p10-m03",
-        "n2d-p10-m10",
         "style-translation"
       ],
       "conditional_resources": [
@@ -756,6 +755,22 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p10-m10",
+          "condition": {
+            "op": "eq",
+            "key": "appearance_variant",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m10",
+          "condition": {
+            "op": "eq",
+            "key": "derivative_variants",
+            "value": true
+          }
         }
       ],
       "dependencies": [
@@ -818,6 +833,14 @@
           false
         ],
         "complex_space": [
+          true,
+          false
+        ],
+        "appearance_variant": [
+          true,
+          false
+        ],
+        "derivative_variants": [
           true,
           false
         ]
