@@ -175,7 +175,7 @@ class ProjectAssetTests(unittest.TestCase):
                                        "--workline", "A", *args], capture_output=True, text=True)
                 self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
                 return json.loads(proc.stdout)["result"]
-            plan = subprocess.run([sys.executable, str(CLI), "task", "N2D-P10-T01"], capture_output=True, text=True)
+            (root / "p10-context.json").write_text(json.dumps({"continuity_review": False}), encoding="utf-8")\n            plan = subprocess.run([sys.executable, str(CLI), "task", "N2D-P10-T01", "--context", str(root / "p10-context.json")], capture_output=True, text=True)
             self.assertEqual(plan.returncode, 0, plan.stdout + plan.stderr)
             self.assertIn("n2d-p10-m01", [r["id"] for r in json.loads(plan.stdout)["result"]["resources"]])
             context = call("context")
