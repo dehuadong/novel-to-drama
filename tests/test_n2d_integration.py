@@ -34,18 +34,23 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                               capture_output=True, text=True, encoding="utf-8")
 
     def test_script_to_p14_package_through_shared_index(self):
+        for external in (False, True):
+            with self.subTest(external=external):
+                self.run_pipeline(external)
+
+    def run_pipeline(self, external):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)
             root = base / "production"
             root.mkdir()
-            script = base / "script.md"
+            script = (base if external else root) / "script.md"
             script.write_text("第一场：甲在茶室放下瓷杯，说：请坐。", encoding="utf-8")
             config = root / "任意名称-config.json"
             init_input = root / "p0-init.json"
             init_input.write_text(json.dumps({
                 "schema_version": 1, "project_id": "demo", "title": "Synthetic pipeline",
                 "root": ".", "parts": {"production": {"state_path": "state.json"}},
-                "inputs": {"script_ref": {"path": str(script), "revision": "script-r1", "external_read_only": True},
+                "inputs": {"script_ref": {"path": str(script), "revision": "script-r1", "external_read_only": external},
                            "scope": "all", "production_requirements": {"format": "prompt"},
                            "authorization": True}
             }, ensure_ascii=False), encoding="utf-8")
@@ -110,6 +115,14 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             state.update({"current_phase": "P14", "status": "pending",
                           "open_questions": [], "artifacts": artifacts})
             state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+
+            context = self.run_cli("project", "context", "--config", config, "--workline", "line-a")
+            self.assertEqual(context.returncode, 0, context.stdout + context.stderr)
+            context_result = json.loads(context.stdout)["result"]
+            self.assertEqual(context_result["script"]["sha256"], digest(script))
+            self.assertEqual(context_result["script"]["revision"], "script-r1")
+            self.assertEqual(set(json.loads(config.read_text(encoding="utf-8"))["parts"]), {"production"})
+            self.assertFalse((root / "05-screenplay-development").exists())
 
             protected = {p: p.read_bytes() for p in [config, state_path, script,
                          *[root / a["path"] for a in artifacts]]}
