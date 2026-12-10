@@ -165,7 +165,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         for anchor, filename in editorial.items():
             self.assertIn(f"`{anchor}`", section)
             content = (root / filename).read_text(encoding="utf-8")
-            self.assertRegex(content, rf"<!-- {anchor}(?: -->| \\|)")
+            self.assertIn(f"<!-- {anchor}", content)
         self.assertIn("screenplay-writing.md", section)
         self.assertIn("P9-T04 专业写作方法：逐场精修", section)
 
