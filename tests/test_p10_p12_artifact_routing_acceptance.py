@@ -304,6 +304,73 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             self.assertIn("n2d-p13-m04", {r["id"] for r in p13_t04["resources"]})
             self.assertIn("n2d-p12-m07", {r["id"] for r in p13_t04["resources"]})
 
+            # Full professional resource preflight for the sample task chain P10-P13.
+            p10_t05_context = {
+                "character_board": "char-4", "group_board": True, "scene_master": True,
+                "scene_five": False, "prop_single": True, "prop_four": False,
+                "empty_white": False, "static_vfx": False, "continuity_review": False,
+                "state_variant": False, "scene_design": True, "prop_design": True,
+                "complex_space": False, "appearance_variant": False, "derivative_variants": False,
+            }
+            p12_t04_context = {
+                "model_adapter": "seedance25", "model_capacity": True, "segment_boundaries": True,
+                "reference_mapping": True, "storyboard_previsualization": False,
+                "seven_section_body": True, "cross_segment_continuity": True,
+                "audio_dialogue_sync": True,
+            }
+            calls = [
+                ("N2D-P10-T01", {"continuity_review": False}, {"n2d-p10-m01"}),
+                ("N2D-P10-T02", {}, {"n2d-p10-m09", "n2d-p10-m03", "style-translation"}),
+                ("N2D-P10-T03", {"character_board": "char-4", "group_board": True,
+                                 "appearance_variant": False},
+                 {"n2d-p10-m02", "n2d-p10-m03", "n2d-p10-m06", "n2d-p10-m07",
+                  "n2d-p10-m09", "n2d-p10-tpl-char-4", "n2d-p10-tpl-group-3",
+                  "style-fit", "style-translation"}),
+                ("N2D-P10-T04", {
+                    "scene_master": True, "scene_five": False, "prop_single": True,
+                    "prop_four": False, "empty_white": False, "scene_design": True,
+                    "prop_design": True, "static_vfx": False, "continuity_review": False,
+                    "state_variant": False, "complex_space": False, "derivative_variants": False,
+                }, {"n2d-p10-m03", "n2d-p10-m04", "n2d-p10-m05", "n2d-p10-m07",
+                    "n2d-p10-m09", "n2d-p10-tpl-scene-master", "n2d-p10-tpl-prop-1",
+                    "style-fit", "style-translation"}),
+                ("N2D-P10-T05", p10_t05_context,
+                 {"n2d-p10-m02", "n2d-p10-m03", "n2d-p10-m04", "n2d-p10-m05",
+                  "n2d-p10-m06", "n2d-p10-m07", "n2d-p10-m09", "n2d-p10-tpl-char-4",
+                  "n2d-p10-tpl-group-3", "n2d-p10-tpl-scene-master", "n2d-p10-tpl-prop-1",
+                  "style-translation"}),
+                ("N2D-P11-T01", {}, {"n2d-p11-m01", "n2d-p10-m01", "n2d-p10-m09"}),
+                ("N2D-P11-T02", {"complex_space": False},
+                 {"n2d-p11-m02", "n2d-p11-m03", "n2d-p11-m07", "n2d-p10-m04", "n2d-p10-m06"}),
+                ("N2D-P11-T03", {"action_complexity": False, "spell_vfx": False, "style_fit": False},
+                 {"n2d-p11-m04", "style-translation"}),
+                ("N2D-P11-T04", {"storyboard_artifact": False},
+                 {"n2d-p11-m07", "style-translation"}),
+                ("N2D-P11-T05", {}, {"n2d-p11-m09", "style-translation"}),
+                ("N2D-P12-T01", {"model_adapter": "seedance25"}, {"n2d-p12-m01", "n2d-p12-m02"}),
+                ("N2D-P12-T02", {"model_adapter": "seedance25", "storyboard_previsualization": False},
+                 {"n2d-p12-m01", "n2d-p12-m03", "style-translation"}),
+                ("N2D-P12-T03", {"model_adapter": "seedance25"},
+                 {"n2d-p12-m01", "n2d-p12-m05", "n2d-p12-m06", "n2d-p12-m07", "style-translation"}),
+                ("N2D-P12-T04", p12_t04_context,
+                 {"n2d-p12-m01", "n2d-p12-m02", "n2d-p12-m03", "n2d-p12-m05",
+                  "n2d-p12-m06", "n2d-p12-m07", "n2d-p12-m08", "style-translation"}),
+                ("N2D-P12-T05", {"model_adapter": "seedance25"},
+                 {"n2d-p12-m01", "n2d-p12-m05", "n2d-p12-m08", "style-translation"}),
+                ("N2D-P13-T01", {}, {"n2d-p13-m01"}),
+                ("N2D-P13-T02", {}, {"n2d-p13-m02"}),
+                ("N2D-P13-T03", {"bgm_cue_sheet": False, "music_search": False,
+                                 "original_music_prompt": False}, {"n2d-p13-m03"}),
+                ("N2D-P13-T04", {"segment_audio": True, "music_cue": False},
+                 {"n2d-p13-m04", "n2d-p12-m07"}),
+            ]
+            for task_id, context, expected in calls:
+                with self.subTest(task=task_id):
+                    loaded = {r["id"]: r["content"] for r in task(task_id, context=context)["resources"]}
+                    self.assertTrue(expected <= loaded.keys(), task_id)
+                    for resource_id in expected:
+                        self.assertGreater(len(loaded[resource_id].strip()), 100, resource_id)
+
 
 if __name__ == "__main__":
     unittest.main()
