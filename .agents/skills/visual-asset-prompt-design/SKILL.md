@@ -102,7 +102,7 @@ python scripts/n2d.py config --config FILE --part production
 1. 从production状态文件路径读取 `artifacts`，按当前workline过滤；不凭目录名或历史会话猜路径。
 2. 先用 `python scripts/n2d.py project query --config FILE --workline WORKLINE --kind asset|alias|variant --id ID` 查询已登记记录；别名查询使用 `--kind alias --id ALIAS`。需要正式剧本全文及工作线完整记录时使用 `project context`。
 3. 按返回记录的 `source_locator.path` 读取真实文件正文，核对资产ID、名称、别名、版本、状态及本批适用性。命中且适用则复用，不重复制作。
-4. 返回 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH`、路径错误或登记缺失时，先核对状态文件artifacts、真实文件路径、N2D-RECORD锚点及其JSON围栏；查询失败不等于资产不存在。确认缺失后才新建，并同步登记。
+4. 返回 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH`、路径错误或登记缺失时，先核对状态文件artifacts、真实文件路径、N2D-RECORD锚点及其JSON围栏；查询失败不等于资产不存在。确认缺失后才新建，并同步登记。每次已登记P10资产文件发生修订并更新revision后，使用该artifact_id、最新revision及文件SHA-256构造CHANGE.json（包含 `artifact_id`、`revision`、`sha256`，并以 `scope: {project, workline}` 指明源工作线；局部记录变更可补充 `record_id`），运行 `python scripts/n2d.py project affected --config FILE --workline WORKLINE --input CHANGE.json` 核对显式依赖；审阅 `DEPENDENCY_COVERAGE_UNVERIFIED` 等诊断，不把结果当作语义影响自动推断。
 5. 不扫描无关目录，不以搜索文件名替代项目索引，不另建平行index目录。
 
 ### 文件内容与状态登记
