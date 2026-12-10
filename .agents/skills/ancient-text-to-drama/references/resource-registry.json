@@ -277,7 +277,8 @@
       "path": ".agents/skills/storyboard-development/references/director-decision-and-beats.md",
       "kind": "markdown",
       "version": "1",
-      "anchor": "N2D-P11-M01"
+      "anchor": "N2D-P11-M01",
+      "include_nested_anchors": true
     },
     {
       "id": "n2d-p11-m02",
@@ -305,28 +306,32 @@
       "path": ".agents/skills/storyboard-development/references/action-and-combat-design.md",
       "kind": "markdown",
       "version": "1",
-      "anchor": "N2D-P11-M05"
+      "anchor": "N2D-P11-M05",
+      "include_nested_anchors": true
     },
     {
       "id": "n2d-p11-m06",
       "path": ".agents/skills/storyboard-development/references/spell-and-vfx-design.md",
       "kind": "markdown",
       "version": "1",
-      "anchor": "N2D-P11-M06"
+      "anchor": "N2D-P11-M06",
+      "include_nested_anchors": true
     },
     {
       "id": "n2d-p11-m07",
       "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
       "kind": "markdown",
       "version": "1",
-      "anchor": "N2D-P11-M07"
+      "anchor": "N2D-P11-M07",
+      "include_nested_anchors": true
     },
     {
       "id": "n2d-p11-m08",
       "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
       "kind": "markdown",
       "version": "1",
-      "anchor": "N2D-P11-M08"
+      "anchor": "N2D-P11-M08",
+      "include_nested_anchors": true
     },
     {
       "id": "n2d-p11-m09",
@@ -431,21 +436,24 @@
       "path": ".agents/skills/shot-prompt-design/references/model-adapters.md",
       "kind": "markdown",
       "version": "1",
-      "anchor": "N2D-P12-M01"
+      "anchor": "N2D-P12-M01",
+      "include_nested_anchors": true
     },
     {
       "id": "n2d-p12-m02",
       "path": ".agents/skills/shot-prompt-design/references/generation-segment-planning.md",
       "kind": "markdown",
       "version": "1",
-      "anchor": "N2D-P12-M02"
+      "anchor": "N2D-P12-M02",
+      "include_nested_anchors": true
     },
     {
       "id": "n2d-p12-m03",
       "path": ".agents/skills/shot-prompt-design/references/reference-asset-mapping.md",
       "kind": "markdown",
       "version": "1",
-      "anchor": "N2D-P12-M03"
+      "anchor": "N2D-P12-M03",
+      "include_nested_anchors": true
     },
     {
       "id": "n2d-p12-m04",
@@ -459,28 +467,32 @@
       "path": ".agents/skills/shot-prompt-design/references/video-prompt-template.md",
       "kind": "markdown",
       "version": "1",
-      "anchor": "N2D-P12-M05"
+      "anchor": "N2D-P12-M05",
+      "include_nested_anchors": true
     },
     {
       "id": "n2d-p12-m06",
       "path": ".agents/skills/shot-prompt-design/references/segment-continuity-and-editing.md",
       "kind": "markdown",
       "version": "1",
-      "anchor": "N2D-P12-M06"
+      "anchor": "N2D-P12-M06",
+      "include_nested_anchors": true
     },
     {
       "id": "n2d-p12-m07",
       "path": ".agents/skills/shot-prompt-design/references/audio-and-dialogue-sync.md",
       "kind": "markdown",
       "version": "1",
-      "anchor": "N2D-P12-M07"
+      "anchor": "N2D-P12-M07",
+      "include_nested_anchors": true
     },
     {
       "id": "n2d-p12-m08",
       "path": ".agents/skills/shot-prompt-design/references/prompt-quality-review.md",
       "kind": "markdown",
       "version": "1",
-      "anchor": "N2D-P12-M08"
+      "anchor": "N2D-P12-M08",
+      "include_nested_anchors": true
     },
     {
       "id": "p13-entry",
