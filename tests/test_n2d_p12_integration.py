@@ -371,6 +371,14 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         row = next(r for r in rows if r["id"] == "SEGMENT-001")
         package["ordered_batches"][0]["artifact_refs"][0]["ref"].update(row["version"])
         package["ordered_batches"][0]["artifact_refs"][0]["execution_text"] = compile_video(self.segment)["prompt"]
+        # A self-consistent package declaring only the first segment is still incomplete.
+        (self.root / "package.json").write_text(json.dumps(package), encoding="utf-8")
+        register_artifact(self.config, "A-P14-PACKAGE", "P14", "package.json", "r2",
+                          "production_prompt_package", "line-a",
+                          owner_task="N2D-P14-T05", range_id="range-01")
+        with self.assertRaises(Exception) as omitted:
+            submit("P14", ["A-P14-PACKAGE"])
+        self.assertEqual(omitted.exception.code, "P14_PACKAGE_SEGMENT_COVERAGE_INCOMPLETE")
         second_row = next(r for r in rows if r["id"] == "SEGMENT-002")
         package["expected_targets"].append({"id": "T2"})
         package["ordered_batches"].append({"id": "B2", "target_ids": ["T2"],
@@ -381,7 +389,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual({entry["ref"]["record_id"] for batch in package["ordered_batches"]
                           for entry in batch["artifact_refs"]}, {"SEGMENT-001", "SEGMENT-002"})
         (self.root / "package.json").write_text(json.dumps(package), encoding="utf-8")
-        register_artifact(self.config, "A-P14-PACKAGE", "P14", "package.json", "r2",
+        register_artifact(self.config, "A-P14-PACKAGE", "P14", "package.json", "r3",
                           "production_prompt_package", "line-a",
                           owner_task="N2D-P14-T05", range_id="range-01")
         submit("P14", ["A-P14-PACKAGE"])
@@ -389,7 +397,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(new_path.read_bytes(), board_bytes)
         self.assertFalse(old_path.exists())
         final = workflow_status(self.config)["phase_handoffs"]["P14::line-a::range-01"]
-        self.assertEqual(final["artifact_versions"][0]["revision"], "r2")
+        self.assertEqual(final["artifact_versions"][0]["revision"], "r3")
         self.assertEqual(final["acceptance_history"][-1]["artifact_versions"][0]["revision"], "r1")
 
     def test_p14_registered_package_gate(self):
