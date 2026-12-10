@@ -253,6 +253,43 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                                   ["A-P13-AUDIO", "A-P13-EMPTY"], registered)
         self.assertEqual(caught.exception.code, "P13_HANDOFF_ARTIFACT_RECORDS_EMPTY")
 
+    def test_full_formal_handoff_with_optional_audio(self):
+        from n2d_workflow import (_phase_task_ids, set_task_status, submit_phase,
+                                  confirm_phase, register_artifact)
+        scope = {"workline": "line-a", "range_id": "range-01"}
+        def submit(phase, refs):
+            if refs:
+                for task in _phase_task_ids(phase):
+                    set_task_status(self.config, task, "completed", **scope)
+            report = phase + "-report.md"
+            (self.root / report).write_text("Synthetic review evidence " + phase, encoding="utf-8")
+            return submit_phase(self.config, phase, report, refs, **scope)
+        def accept(phase, decision="accepted"):
+            return confirm_phase(self.config, phase, decision, "Synthetic test confirmation", **scope)
+        for phase, refs in (
+            ("P10", ["A-P10-ASSETS"]),
+            ("P11", ["A-P11-STORYBOARD"]),
+            ("P12", ["A-P12-REFERENCE-PLAN", "A-P12-SEGMENTS"]),
+            ("P13", []),
+        ):
+            submit(phase, refs)
+            accept(phase, "not_applicable" if phase == "P13" else "accepted")
+        row = next(r for r in self.rows if r["id"] == "SEGMENT-001")
+        source = {"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                  "record_id": row["id"], **row["version"]}
+        package = {"schema_version": 1,
+                   "scope": {"project": "demo", "workline": "line-a", "range": "range-01"},
+                   "expected_targets": [{"id": "T1"}],
+                   "ordered_batches": [{"id": "B1", "target_ids": ["T1"],
+                       "artifact_refs": [{"ref": source, "covers_target_ids": ["T1"],
+                                          "execution_text": "Synthetic execution text"}]}]}
+        (self.root / "package.json").write_text(json.dumps(package), encoding="utf-8")
+        register_artifact(self.config, "A-P14-PACKAGE", "P14", "package.json", "r1",
+                          "production_prompt_package", "line-a",
+                          owner_task="N2D-P14-T05", range_id="range-01")
+        submit("P14", ["A-P14-PACKAGE"])
+        self.assertEqual(accept("P14")["result"]["status"], "accepted")
+
     def test_p14_registered_package_gate(self):
         from n2d_workflow import _validate_p14_packages, _workflow, _handoff_key
         scope = {"workline": "line-a", "range": "range-01"}
