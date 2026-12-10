@@ -7,7 +7,6 @@
     "production": {
       "state_path": "00-project/production-state.json",
       "output_paths": {
-        "assets": "06-production-prompts",
         "storyboards": "07-storyboards"
       }
     }
