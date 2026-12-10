@@ -96,7 +96,7 @@
 
 <!-- N2D-RECORD: C-YONGER-MEIER -->
 ```json
-{"id":"C-YONGER-MEIER","kind":"asset","aliases":["胡媚儿","媚儿"],"scene_refs":["01-1","01-2a","01-3a","01-3b","02-1","02-2","02-3a","02-3b","02-3c","03-1a","03-1b","03-3a"]}
+{"id":"C-YONGER-MEIER","kind":"asset","aliases":["胡媚儿","媚儿"],"scene_refs":["01-1","01-2a","01-3a","01-3b","02-1","02-2","02-3a","02-3b","03-1a","03-1b","03-3a"]}
 ```
 
 <!-- N2D-RECORD: C-YONGER-SHENGGU -->
@@ -159,10 +159,6 @@
 {"id":"V-YONGER-YONGXING-ROAD-NIGHT","kind":"variant","asset_ref":"L-YONGER-YONGXING-ROAD","notes":"同一山道夜间光照/环境状态；继承空间拓扑及固定地标，不继承暮色光照"}
 ```
 
-<!-- N2D-RECORD: V-YONGER-SHUJING-GARDEN-NIGHT -->
-```json
-{"id":"V-YONGER-SHUJING-GARDEN-NIGHT","kind":"variant","asset_ref":"L-YONGER-SHUJING-GARDEN","notes":"北宋东京淑景园外部夜间状态；继承空间拓扑及固定地标"}
-```
 
 <!-- N2D-RECORD: V-YONGER-SHUJING-STUDY-MORNING -->
 ```json
@@ -179,8 +175,5 @@
 {"id":"V-YONGER-SHUJING-REARROOM-MORNING","kind":"variant","asset_ref":"L-YONGER-SHUJING-REARROOM","notes":"同一后房晨间自然光状态；不改变空间布局及固定陈设"}
 ```
 
-<!-- N2D-RECORD: V-YONGER-SHUJING-REARROOM-NIGHT -->
-```json
-{"id":"V-YONGER-SHUJING-REARROOM-NIGHT","kind":"variant","asset_ref":"L-YONGER-SHUJING-REARROOM","notes":"同一后房夜间自然光状态；不改变空间布局及固定陈设"}
-```
+
 
