@@ -12,6 +12,8 @@
 
 ## 生成段记录
 <!-- N2D-P12-TPL-SEGMENT -->
+直接消费剧本的记录使用项目级 Ref（scope 仅含 project，artifact_id=script-input，record_id=SCRIPT），revision、sha256 取自实际消费时的 project context；变更查询使用当前剧本 revision、sha256，不覆盖旧消费基线。未登记依赖不得视为无影响。
+
 段ID｜模型注册标识（segment.model_key）｜P10/P11/剧本完整Ref及版本｜源场/节拍/镜ID及镜内相位区间｜本地起止时间（从零）｜全片计划时间｜动作及对白并行预算｜切点/连续意图｜入口/出口状态引用｜参考需求｜风险。
 
 - 每段本地时间从00:00起；全片计划时间单独记录，不把二者混成一个时间码。
