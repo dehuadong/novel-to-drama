@@ -35,14 +35,17 @@ class ProductionPipelineE2ETests(unittest.TestCase):
 
     def test_script_to_p14_package_through_shared_index(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "script.md").write_text("第一场：甲在茶室放下瓷杯，说：请坐。", encoding="utf-8")
+            base = Path(tmp)
+            root = base / "production"
+            root.mkdir()
+            script = base / "script.md"
+            script.write_text("第一场：甲在茶室放下瓷杯，说：请坐。", encoding="utf-8")
             config = root / "任意名称-config.json"
             init_input = root / "p0-init.json"
             init_input.write_text(json.dumps({
                 "schema_version": 1, "project_id": "demo", "title": "Synthetic pipeline",
                 "root": ".", "parts": {"production": {"state_path": "state.json"}},
-                "inputs": {"script_ref": {"path": "script.md", "revision": "script-r1"},
+                "inputs": {"script_ref": {"path": str(script), "revision": "script-r1", "external_read_only": True},
                            "scope": "all", "production_requirements": {"format": "prompt"},
                            "authorization": True}
             }, ensure_ascii=False), encoding="utf-8")
@@ -108,7 +111,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                           "open_questions": [], "artifacts": artifacts})
             state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
 
-            protected = {p: p.read_bytes() for p in [config, state_path, root / "script.md",
+            protected = {p: p.read_bytes() for p in [config, state_path, script,
                          *[root / a["path"] for a in artifacts]]}
             def compile_request(kind, data):
                 request = root / (kind + "-request.json")
@@ -226,7 +229,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             # P14 is a read-only delivery view over the same indexed facts, not another manifest.
             script_ref = {"scope": {"project": "demo"}, "artifact_id": "script-input",
                           "revision": "script-r1", "record_id": "SCRIPT", "selector": "/text",
-                          "sha256": digest(root / "script.md")}
+                          "sha256": digest(script)}
             catalog_refs = [
                 ("script", "scene-target", script_ref, "剧本：第一场甲在茶室放下瓷杯，说请坐。"),
                 ("asset", "asset-target", {"scope": {"project": "demo", "workline": "line-a"},
