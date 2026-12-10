@@ -24,7 +24,7 @@ def task_context(task_id, context=None):
             "scene_five": False, "prop_single": False, "prop_four": False,
             "empty_white": False, "static_vfx": False, "continuity_review": False,
             "state_variant": False, "scene_design": False, "prop_design": False,
-            "complex_space": False,
+            "complex_space": False, "appearance_variant": False, "derivative_variants": False,
         },
     }
     result = dict(values.get(task_id, {}))
