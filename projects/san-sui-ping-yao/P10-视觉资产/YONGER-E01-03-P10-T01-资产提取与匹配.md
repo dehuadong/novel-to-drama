@@ -5,10 +5,10 @@
 
 - 工作线：yonger
 - 范围：第01—03集
-- 输入剧本：\`05-screenplay-development/狐女永儿/完整剧本.md\` v0.31（production-config登记revision 0.31，文件标题亦为v0.31）
+- 输入剧本：`05-screenplay-development/狐女永儿/完整剧本.md` v0.31（production-config登记revision 0.31，文件标题亦为v0.31）
 - 画幅：剧集9:16竖屏；人物、场景及道具资产板严格采用各自固定模板画幅，不把剧集画幅套用于资产板
 - 本批目的：从第01—03集完整场次提取视觉资产，匹配同一实体、空间和视觉变体；只建立实际需要的图像目标
-- 资产归档根路径：\`P10-视觉资产/\`（由P10选择；不沿用P0配置中的旧\`output_paths.assets\`作为目录决定依据）
+- 资产归档根路径：`P10-视觉资产/`（由P10选择；不沿用P0配置中的旧`output_paths.assets`作为目录决定依据）
 - 重要边界：本轮从清理后的项目状态重新执行，不继承已删除的旧P10提示词正文；只以当前获准剧本、当前技能规范及本轮新作出的项目判断为依据
 
 ## 一、逐场资产提取
@@ -88,99 +88,99 @@
 
 ## 五、待核及输入一致性
 
-- 当前P10输入以\`production-config.json\`登记的完整剧本路径及revision 0.31为准；实际读取文件标题为v0.31。
-- 发现\`00-project/artifact-manifest.json\`中\`A-P9-YONGER-COMPLETE\`旧登记版本仍显示0.29，与实际完整剧本文件标题及production-config的0.31不一致。本轮不修改P9事实源或历史manifest；本批资产设计明确引用实际读取的v0.31。该登记差异需在项目后续状态核对时单独处理。
-- 本轮使用GitHub读取的剧本正文进行逐场判断；当前执行环境无法运行仓库本地\`python scripts/n2d.py task/project query\`，因此不将机械查询标记为已通过。后续T05须保留此验证边界。
+- 当前P10输入以`production-config.json`登记的完整剧本路径及revision 0.31为准；实际读取文件标题为v0.31。
+- 发现`00-project/artifact-manifest.json`中`A-P9-YONGER-COMPLETE`旧登记版本仍显示0.29，与实际完整剧本文件标题及production-config的0.31不一致。本轮不修改P9事实源或历史manifest；本批资产设计明确引用实际读取的v0.31。该登记差异需在项目后续状态核对时单独处理。
+- 本轮使用GitHub读取的剧本正文进行逐场判断；当前执行环境无法运行仓库本地`python scripts/n2d.py task/project query`，因此不将机械查询标记为已通过。后续T05须保留此验证边界。
 
 ## 六、结构化资产记录
 
 <!-- N2D-RECORD: C-YONGER-MEIER -->
-\`\`\`json
+```json
 {"id":"C-YONGER-MEIER","kind":"asset","aliases":["胡媚儿","媚儿"],"scene_refs":["01-1","01-2a","01-3a","01-3b","02-1","02-2","02-3a","02-3b","02-3c","03-1a","03-1b","03-3a"]}
-\`\`\`
+```
 
 <!-- N2D-RECORD: C-YONGER-SHENGGU -->
-\`\`\`json
+```json
 {"id":"C-YONGER-SHENGGU","kind":"asset","aliases":["圣姑"],"scene_refs":["01-1","01-2a","01-2b"]}
-\`\`\`
+```
 
 <!-- N2D-RECORD: C-YONGER-ZHANGLUAN -->
-\`\`\`json
+```json
 {"id":"C-YONGER-ZHANGLUAN","kind":"asset","aliases":["张鸾","冲霄处士"],"scene_refs":["02-1","02-2","02-3a","02-3b","02-3c","03-1b","03-2","03-3a","03-3b"]}
-\`\`\`
+```
 
 <!-- N2D-RECORD: C-YONGER-LEIYUNGONG -->
-\`\`\`json
+```json
 {"id":"C-YONGER-LEIYUNGONG","kind":"asset","aliases":["雷允恭","雷太尉","太尉"],"scene_refs":["03-2","03-3a","03-3b"]}
-\`\`\`
+```
 
 <!-- N2D-RECORD: L-YONGER-YONGXING-ROAD -->
-\`\`\`json
+```json
 {"id":"L-YONGER-YONGXING-ROAD","kind":"asset","aliases":["永兴山道","山道"],"scene_refs":["01-1","01-2a","01-3a"]}
-\`\`\`
+```
 
 <!-- N2D-RECORD: L-YONGER-YOUGONG-GATE -->
-\`\`\`json
+```json
 {"id":"L-YONGER-YOUGONG-GATE","kind":"asset","aliases":["幽宫门前","幽宫门外"],"scene_refs":["01-2b"]}
-\`\`\`
+```
 
 <!-- N2D-RECORD: L-YONGER-SHUJING-GARDEN -->
-\`\`\`json
+```json
 {"id":"L-YONGER-SHUJING-GARDEN","kind":"asset","aliases":["淑景园","淑景园外部"],"scene_refs":["01-3b","02-1"]}
-\`\`\`
+```
 
 <!-- N2D-RECORD: L-YONGER-SHUJING-STUDY -->
-\`\`\`json
+```json
 {"id":"L-YONGER-SHUJING-STUDY","kind":"asset","aliases":["园中书房","淑景园书房","书房"],"scene_refs":["02-2","02-3a","02-3c","03-1b","03-3a"]}
-\`\`\`
+```
 
 <!-- N2D-RECORD: L-YONGER-SHUJING-REARROOM -->
-\`\`\`json
+```json
 {"id":"L-YONGER-SHUJING-REARROOM","kind":"asset","aliases":["淑景园后房","后房"],"scene_refs":["02-3b","03-1a"]}
-\`\`\`
+```
 
 <!-- N2D-RECORD: L-YONGER-LEI-RESIDENCE-HALL -->
-\`\`\`json
+```json
 {"id":"L-YONGER-LEI-RESIDENCE-HALL","kind":"asset","aliases":["雷府厅堂"],"scene_refs":["03-2","03-3b"]}
-\`\`\`
+```
 
 <!-- N2D-RECORD: P-YONGER-PURPLE-SILK-LANTERN -->
-\`\`\`json
+```json
 {"id":"P-YONGER-PURPLE-SILK-LANTERN","kind":"asset","aliases":["紫纱灯笼"],"scene_refs":["01-2b"]}
-\`\`\`
+```
 
 <!-- N2D-RECORD: V-YONGER-MEIER-SONG-ATTIRE -->
-\`\`\`json
+```json
 {"id":"V-YONGER-MEIER-SONG-ATTIRE","kind":"variant","asset_ref":"C-YONGER-MEIER","notes":"同一媚儿进入北宋东京现实世界后的服饰造型变体；保持身份/肉身连续，仅替换时代服饰及必要发式细节"}
-\`\`\`
+```
 
 <!-- N2D-RECORD: V-YONGER-YONGXING-ROAD-NIGHT -->
-\`\`\`json
+```json
 {"id":"V-YONGER-YONGXING-ROAD-NIGHT","kind":"variant","asset_ref":"L-YONGER-YONGXING-ROAD","notes":"同一山道夜间光照/环境状态；继承空间拓扑及固定地标，不继承暮色光照"}
-\`\`\`
+```
 
 <!-- N2D-RECORD: V-YONGER-SHUJING-GARDEN-NIGHT -->
-\`\`\`json
+```json
 {"id":"V-YONGER-SHUJING-GARDEN-NIGHT","kind":"variant","asset_ref":"L-YONGER-SHUJING-GARDEN","notes":"北宋东京淑景园外部夜间状态；继承空间拓扑及固定地标"}
-\`\`\`
+```
 
 <!-- N2D-RECORD: V-YONGER-SHUJING-STUDY-MORNING -->
-\`\`\`json
+```json
 {"id":"V-YONGER-SHUJING-STUDY-MORNING","kind":"variant","asset_ref":"L-YONGER-SHUJING-STUDY","notes":"同一书房晨间自然光状态；不改变空间布局及固定陈设"}
-\`\`\`
+```
 
 <!-- N2D-RECORD: V-YONGER-SHUJING-STUDY-DAY -->
-\`\`\`json
+```json
 {"id":"V-YONGER-SHUJING-STUDY-DAY","kind":"variant","asset_ref":"L-YONGER-SHUJING-STUDY","notes":"同一书房日间自然光状态；不改变空间布局及固定陈设"}
-\`\`\`
+```
 
 <!-- N2D-RECORD: V-YONGER-SHUJING-REARROOM-MORNING -->
-\`\`\`json
+```json
 {"id":"V-YONGER-SHUJING-REARROOM-MORNING","kind":"variant","asset_ref":"L-YONGER-SHUJING-REARROOM","notes":"同一后房晨间自然光状态；不改变空间布局及固定陈设"}
-\`\`\`
+```
 
 <!-- N2D-RECORD: V-YONGER-SHUJING-REARROOM-NIGHT -->
-\`\`\`json
+```json
 {"id":"V-YONGER-SHUJING-REARROOM-NIGHT","kind":"variant","asset_ref":"L-YONGER-SHUJING-REARROOM","notes":"同一后房夜间自然光状态；不改变空间布局及固定陈设"}
-\`\`\`
+```
 
