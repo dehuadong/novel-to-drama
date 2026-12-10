@@ -299,7 +299,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         ):
             self.assertIn(phrase, self.controller)
         self.assertIn("技能执行和修订必须从对应技能入口定位任务、模块和专业资源", self.agents)
-        self.assertIn("先修事实源", self.agents)
+        self.assertIn("先定位冲突来源并修正", self.agents)
 
     def test_p14_returns_upstream_design_errors_to_source_skills(self):
         p14 = (ROOT / SKILLS["ai-production-prompt-development"]).read_text(encoding="utf-8")
