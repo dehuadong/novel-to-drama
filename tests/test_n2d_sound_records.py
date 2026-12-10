@@ -73,20 +73,18 @@ class P13SoundRecordIndexTests(unittest.TestCase):
             "part": "production",
             "artifacts": [
                 {
-                    "artifact_id": "A-P13-SOUND-SOURCE",
+                    "artifact_id": "p13-sound-source",
                     "path": "p13-sound.md",
                     "revision": "p13-r1",
                     "kind": "audio_editing_plan",
-                    "owner_phase": "P13", "owner_task": "N2D-P13-T01",
-                    "workline": "line-a", "range": "range-01"
+                    "workline": "line-a"
                 },
                 {
-                    "artifact_id": "A-P13-OTHER-LINE",
+                    "artifact_id": "p13-other-line",
                     "path": "other-line.md",
                     "revision": "other-r1",
                     "kind": "audio_editing_plan",
-                    "owner_phase": "P13", "owner_task": "N2D-P13-T01",
-                    "workline": "line-b", "range": "range-01"
+                    "workline": "line-b"
                 }
             ]
         }
@@ -114,19 +112,19 @@ class P13SoundRecordIndexTests(unittest.TestCase):
                "cue_design_status": "planned", "audio_asset_status": "not_created",
                "review_status": "not_reviewed", "rights_status": "unknown"}
         write_records(self.root / "p13-sound.md", self.records + [cue])
-        result = query(self.config, "line-a", "bgm_cue", "CUE-1", range_id="range-01")
+        result = query(self.config, "line-a", "bgm_cue", "CUE-1")
         row, = result["records"]
         self.assertEqual(row["payload"], cue)
         self.assertEqual(row["version"]["revision"], "p13-r1")
         self.assertEqual(len(row["version"]["sha256"]), 64)
-        self.assertEqual(query(self.config, "line-b", "bgm_cue", range_id="range-01")["records"], [])
+        self.assertEqual(query(self.config, "line-b", "bgm_cue")["records"], [])
         cue["rights_status"] = "verified"
         write_records(self.root / "p13-sound.md", [cue])
         with self.assertRaises(ConfigError):
-            records(self.config, "line-a", "range-01")
+            records(self.config, "line-a")
 
     def test_all_four_p13_record_kinds_are_indexed_with_source_versions(self):
-        _, _, rows, diagnostics = records(self.config, "line-a", "range-01")
+        _, _, rows, diagnostics = records(self.config, "line-a")
         self.assertEqual(
             {row["kind"] for row in rows},
             {"voice_profile", "utterance", "sound_event", "edit_link"}
@@ -135,22 +133,22 @@ class P13SoundRecordIndexTests(unittest.TestCase):
         self.assertEqual(diagnostics, [])
         for row in rows:
             self.assertEqual(row["scope"], {
-                "project": "synthetic-sound-project", "workline": "line-a", "range": "range-01"
+                "project": "synthetic-sound-project", "workline": "line-a"
             })
-            self.assertEqual(row["source_locator"]["artifact_id"], "A-P13-SOUND-SOURCE")
+            self.assertEqual(row["source_locator"]["artifact_id"], "p13-sound-source")
             self.assertEqual(row["version"]["revision"], "p13-r1")
             self.assertEqual(len(row["version"]["sha256"]), 64)
 
     def test_each_p13_kind_is_queryable_by_kind_and_id(self):
         for row in self.records:
             with self.subTest(kind=row["kind"]):
-                result = query(self.config, "line-a", row["kind"], row["id"], range_id="range-01")
+                result = query(self.config, "line-a", row["kind"], row["id"])
                 self.assertEqual(len(result["records"]), 1)
                 self.assertEqual(result["records"][0]["id"], row["id"])
                 self.assertEqual(result["coverage"]["matched"], 1)
 
     def test_p13_records_do_not_leak_across_worklines(self):
-        result = query(self.config, "line-a", "voice_profile", range_id="range-01")
+        result = query(self.config, "line-a", "voice_profile")
         self.assertEqual([row["id"] for row in result["records"]], ["VOICE-001"])
         self.assertNotIn("VOICE-OTHER", {row["id"] for row in result["records"]})
 
@@ -159,7 +157,7 @@ class P13SoundRecordIndexTests(unittest.TestCase):
         bad["kind"] = "unregistered_sound_object"
         write_records(self.root / "p13-sound.md", [bad])
         with self.assertRaises(ConfigError) as caught:
-            records(self.config, "line-a", "range-01")
+            records(self.config, "line-a")
         self.assertEqual(caught.exception.code, "INVALID_RECORD")
 
     def test_p13_records_require_minimum_kind_specific_fields(self):
@@ -167,7 +165,7 @@ class P13SoundRecordIndexTests(unittest.TestCase):
         invalid.pop("character_ref")
         write_records(self.root / "p13-sound.md", [invalid])
         with self.assertRaises(ConfigError) as caught:
-            records(self.config, "line-a", "range-01")
+            records(self.config, "line-a")
         self.assertEqual(caught.exception.code, "INVALID_RECORD")
 
     def test_p13_required_string_fields_must_have_basic_types(self):
@@ -175,19 +173,19 @@ class P13SoundRecordIndexTests(unittest.TestCase):
         invalid["speaker_ref"] = []
         write_records(self.root / "p13-sound.md", [invalid])
         with self.assertRaises(ConfigError) as caught:
-            records(self.config, "line-a", "range-01")
+            records(self.config, "line-a")
         self.assertEqual(caught.exception.code, "INVALID_RECORD")
 
     def test_duplicate_record_id_in_one_workline_is_rejected(self):
         duplicate = sound_record("VOICE-001", "utterance")
         write_records(self.root / "p13-sound.md", [self.records[0], duplicate])
         with self.assertRaises(ConfigError) as caught:
-            records(self.config, "line-a", "range-01")
+            records(self.config, "line-a")
         self.assertEqual(caught.exception.code, "DUPLICATE_RECORD")
 
     def test_unindexed_p13_source_is_reported_not_treated_as_covered(self):
         write_records(self.root / "p13-sound.md", [])
-        result = query(self.config, "line-a", "sound_event", range_id="range-01")
+        result = query(self.config, "line-a", "sound_event")
         codes = {item["code"] for item in result["diagnostics"]}
         self.assertIn("UNINDEXED_SOURCE", codes)
         self.assertIn("NO_INDEXED_RECORDS", codes)
@@ -200,7 +198,6 @@ class P13SoundRecordIndexTests(unittest.TestCase):
                 "project", "query",
                 "--config", str(self.config),
                 "--workline", "line-a",
-                "--range", "range-01",
                 "--kind", "sound_event",
                 "--id", "SOUND-001",
             ],
@@ -211,7 +208,7 @@ class P13SoundRecordIndexTests(unittest.TestCase):
         self.assertEqual(payload["status"], "OK")
         self.assertEqual(payload["result"]["records"][0]["id"], "SOUND-001")
         self.assertEqual(payload["result"]["records"][0]["source_locator"]["artifact_id"],
-                         "A-P13-SOUND-SOURCE")
+                         "p13-sound-source")
 
 
 if __name__ == "__main__":

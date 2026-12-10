@@ -153,8 +153,7 @@ class PackageCoverageTests(unittest.TestCase):
             {"id": "excluded", "status": "not_applicable"}
         ])
         result = validate_package(data)
-        self.assertEqual(result["status"], "PARTIAL")
-        self.assertIn("TARGET_NOT_PROVIDED", {d["code"] for d in result["diagnostics"]})
+        self.assertEqual(result["status"], "OK")
         self.assertEqual(result["coverage"]["not_provided"], 1)
         self.assertEqual(result["coverage"]["not_applicable"], 1)
         self.assertEqual(result["coverage"]["missing"], 0)

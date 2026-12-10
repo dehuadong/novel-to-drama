@@ -559,8 +559,7 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
     storyboard = storyboard_refs[0] if storyboard_refs else None
     if storyboard is not None:
         propagate_index_diagnostics(storyboard, "P11 storyboard")
-        indexed_scope = storyboard.get("scope", {})
-        if any(indexed_scope.get(key) != scope.get(key) for key in ("project", "workline")):
+        if storyboard.get("scope") != scope:
             diagnostics.append(_diag("STORYBOARD_SCOPE_MISMATCH", "P11 and P12 project/workline must match"))
         source_versions = payload.get("source_versions")
         source_revision = source_versions.get("storyboard") if isinstance(source_versions, dict) else None
@@ -571,10 +570,9 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
         if not isinstance(p11, dict):
             diagnostics.append(_diag("INVALID_P11_PAYLOAD", "indexed storyboard payload must be an object"))
             p11 = {}
-        p11_scope = p11.get("scope", {})
-        if any(p11_scope.get(key) != indexed_scope.get(key) for key in ("project", "workline")):
+        if p11.get("scope") != storyboard.get("scope"):
             diagnostics.append(_diag("P11_RECORD_SCOPE_MISMATCH",
-                                     "P11 payload project/workline must match its indexed record scope"))
+                                     "P11 payload scope must match its indexed record scope"))
         p11_result = validate_storyboard(p11)
         if p11_result["status"] != "OK":
             for item in p11_result["diagnostics"]:
@@ -610,10 +608,8 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
     plan_row = resolve(segment.get("reference_plan_ref"), "segment.reference_plan_ref", {"reference_plan"})
     if plan_row is not None:
         propagate_index_diagnostics(plan_row, "P12 reference plan")
-    if plan_row is not None:
-        plan_scope = plan_row.get("scope", {})
-        if any(plan_scope.get(key) != scope.get(key) for key in ("project", "workline")):
-            diagnostics.append(_diag("REFERENCE_PLAN_SCOPE_MISMATCH", "P12 reference plan project/workline mismatch"))
+    if plan_row is not None and plan_row.get("scope") != scope:
+        diagnostics.append(_diag("REFERENCE_PLAN_SCOPE_MISMATCH", "P12 reference plan scope mismatch"))
 
     asset_count = 0
     references = segment.get("reference_plan", [])

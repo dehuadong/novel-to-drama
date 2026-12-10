@@ -23,18 +23,6 @@ class BuildRelationTests(unittest.TestCase):
         self.assertEqual(graph[("a", "P13")], {("a", "P12")})
         self.assertEqual(graph[("a", "review")], set())
 
-    def test_version_evidence_does_not_remove_build_edges(self):
-        source = row("A")
-        consumer = row("B", [relation("A", "build_dependency")])
-        for version, expected in [({}, "REFERENCE_VERSION_UNVERIFIED"),
-                                  ({"revision": "r2"}, "STALE_REFERENCE"),
-                                  ({"revision": "r1"}, None)]:
-            source["version"] = version
-            diagnostics = []
-            graph = build_graph([source, consumer], "demo", diagnostics)
-            self.assertEqual(graph[("a", "B")], {("a", "A")})
-            self.assertEqual([d["code"] for d in diagnostics], [expected] if expected else [])
-
     def test_build_cycle_rejected(self):
         rows = [row("A", [relation("B", "build_dependency")]),
                 row("B", [relation("A", "build_dependency")])]

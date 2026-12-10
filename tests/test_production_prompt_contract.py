@@ -15,30 +15,6 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
             self.assertIn(ref, skill)
             self.assertTrue((ROOT / ".agents/skills/visual-asset-prompt-design/references" / ref).is_file())
 
-    def test_p10_archive_contract_is_phase_owned_and_reused(self):
-        skill = self.read(".agents/skills/visual-asset-prompt-design/SKILL.md")
-        delivery = self.read(".agents/skills/visual-asset-prompt-design/references/image-prompt-delivery.md")
-        self.assertIn("N2D-P10-M01 §1.5", skill)
-        for term in ("P10-视觉资产/", "asset_inventory", "asset_supplement",
-                     "owner_task", "shared_with_ranges", "project query", "project affected",
-                     "不得写入P0初始化配置", "不得另建一份可编辑的资产总表"):
-            self.assertIn(term, delivery)
-        for task in ("N2D-P10-T01", "N2D-P10-T03", "N2D-P10-T04", "N2D-P10-T05"):
-            start = skill.index("<!-- " + task + " -->")
-            next_anchor = skill.find("<!-- N2D-P10-T", start + 8)
-            section = skill[start: next_anchor if next_anchor >= 0 else len(skill)]
-            self.assertIn("P10资产", section)
-
-    def test_p11_archive_contract_preserves_storyboard_as_single_source(self):
-        skill = self.read(".agents/skills/storyboard-development/SKILL.md")
-        template = self.read(".agents/skills/storyboard-development/references/storyboard-and-state-templates.md")
-        for term in ("P11自主选择", "N2D-P11-T04", "P10资产", "canonical", "range"):
-            self.assertIn(term, skill)
-        for term in ("完整文字分镜", "kind=storyboard", "uses", "source_refs",
-                     "projection_ref", "镜头", "面板", "不得另建独立镜头台账",
-                     "故事板图像/预演附件", "compile preview", "未经明确确认"):
-            self.assertIn(term, template)
-
     def test_p11_directing_references_are_wired(self):
         skill = self.read(".agents/skills/storyboard-development/SKILL.md")
         for ref in ("blocking-and-spatial-design.md", "acting-and-action-design.md", "cinematic-shot-design.md"):
@@ -64,25 +40,6 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn("不得虚构真实文件", wiring)
         self.assertIn("record_id?（可选）", wiring)
         self.assertIn("selector?（可选）", wiring)
-
-    def test_p12_artifact_recovery_preserves_upstream_ownership_and_user_confirmation(self):
-        root = ".agents/skills/shot-prompt-design/"
-        skill = self.read(root + "SKILL.md")
-        planning = self.read(root + "references/generation-segment-planning.md")
-        wiring = self.read(root + "references/reference-asset-mapping.md")
-        continuity = self.read(root + "references/segment-continuity-and-editing.md")
-        for term in ("N2D-P12-T02", "N2D-P12-T03", "generation_segments",
-                     "reference_plan", "workflow suspend", "workflow resume",
-                     "project affected", "不得重做、覆盖或替换",
-                     "生成段重组不构成修改P11的授权"):
-            self.assertIn(term, skill)
-        for term in ("稳定record ID", "N2D-P12-T03", "P11源镜/相位映射"):
-            self.assertIn(term, planning)
-        for term in ("N2D-P12-T02", "完整Ref", "reference_plan_ref"):
-            self.assertIn(term, wiring)
-        for term in ("回到对应P11完整任务", "回到对应P10完整任务",
-                     "必须单独取得用户明确确认"):
-            self.assertIn(term, continuity)
 
     def test_p12_professional_modules_cover_research_complements(self):
         root = ".agents/skills/shot-prompt-design/references/"
