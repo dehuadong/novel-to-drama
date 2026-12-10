@@ -17,25 +17,26 @@ class StoryboardResourceTests(unittest.TestCase):
             1: {"n2d-p11-t01", "n2d-p11-m01", "n2d-p10-m01", "n2d-p10-m09"},
             2: {"n2d-p11-t02", "n2d-p11-m02", "n2d-p11-m03", "n2d-p10-m04", "n2d-p10-m06"},
             3: {"n2d-p11-t03", "n2d-p11-m04"},
-            4: {"n2d-p11-t04", "n2d-p11-m07", "n2d-p11-m08"},
+            4: {"n2d-p11-t04", "n2d-p11-m07"},
             5: {"n2d-p11-t05", "n2d-p11-m09"},
         }
         for number, required in expected.items():
-            result = task(f"N2D-P11-T{number:02d}")
+            contexts = {2: {"complex_space": False}, 3: {"action_complexity": False, "spell_vfx": False, "style_fit": False}, 4: {"storyboard_artifact": False}}
+            result = task(f"N2D-P11-T{number:02d}", context=contexts.get(number, {}))
             self.assertTrue(required <= {item["id"] for item in result["resources"]})
             self.assertEqual(result["phase"], "P11")
         t2 = {r["id"] for r in task("N2D-P11-T02", context={"complex_space": True})["resources"]}
         self.assertTrue({"n2d-p10-m08", "n2d-p10-tpl-white-block"} <= t2)
         t2_simple = {r["id"] for r in task("N2D-P11-T02", context={"complex_space": False})["resources"]}
         self.assertNotIn("n2d-p10-m08", t2_simple)
-        t3 = {r["id"] for r in task("N2D-P11-T03", context={"action_complexity": True, "spell_vfx": False})["resources"]}
+        t3 = {r["id"] for r in task("N2D-P11-T03", context={"action_complexity": True, "spell_vfx": False, "style_fit": False})["resources"]}
         self.assertIn("n2d-p11-m05", t3)
         self.assertNotIn("n2d-p11-m06", t3)
-        t3_vfx = {r["id"] for r in task("N2D-P11-T03", context={"action_complexity": False, "spell_vfx": True})["resources"]}
+        t3_vfx = {r["id"] for r in task("N2D-P11-T03", context={"action_complexity": False, "spell_vfx": True, "style_fit": False})["resources"]}
         self.assertNotIn("n2d-p11-m05", t3_vfx)
         self.assertIn("n2d-p11-m06", t3_vfx)
         t3_style = {r["id"] for r in task("N2D-P11-T03", context={"action_complexity": False,
-            "spell_vfx": False, "style_translation": True})["resources"]}
+            "spell_vfx": False, "style_fit": True})["resources"]}
         self.assertTrue({"n2d-p10-m09", "style-fit", "style-translation"} <= t3_style)
 
     def test_all_nine_modules_and_seven_templates_are_extractable(self):
