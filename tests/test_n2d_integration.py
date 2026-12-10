@@ -35,14 +35,17 @@ class ProductionPipelineE2ETests(unittest.TestCase):
 
     def test_script_to_p14_package_through_shared_index(self):
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "script.md").write_text("第一场：甲在茶室放下瓷杯，说：请坐。", encoding="utf-8")
+            base = Path(tmp)
+            root = base / "production"
+            root.mkdir()
+            script = base / "script.md"
+            script.write_text("第一场：甲在茶室放下瓷杯，说：请坐。", encoding="utf-8")
             config = root / "任意名称-config.json"
             init_input = root / "p0-init.json"
             init_input.write_text(json.dumps({
                 "schema_version": 1, "project_id": "demo", "title": "Synthetic pipeline",
                 "root": ".", "parts": {"production": {"state_path": "state.json"}},
-                "inputs": {"script_ref": {"path": "script.md", "revision": "script-r1"},
+                "inputs": {"script_ref": {"path": str(script), "revision": "script-r1", "external_read_only": True},
                            "scope": "all", "production_requirements": {"format": "prompt"},
                            "authorization": True}
             }, ensure_ascii=False), encoding="utf-8")
