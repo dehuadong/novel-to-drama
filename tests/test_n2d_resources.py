@@ -225,7 +225,9 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p11-m06", ids("N2D-P11-T03", {"action_complexity": False, "spell_vfx": True, "style_fit": False}))
         self.assertIn("style-fit", ids("N2D-P11-T03", {"action_complexity": False, "spell_vfx": False, "style_fit": True}))
         self.assertNotIn("n2d-p11-m05", ids("N2D-P11-T03", {"action_complexity": False, "spell_vfx": False, "style_fit": False}))
-        for task_id in ("N2D-P11-T02", "N2D-P11-T03"):
+        self.assertIn("n2d-p11-m08", ids("N2D-P11-T04", {"storyboard_artifact": True}))
+        self.assertNotIn("n2d-p11-m08", ids("N2D-P11-T04", {"storyboard_artifact": False}))
+        for task_id in ("N2D-P11-T02", "N2D-P11-T03", "N2D-P11-T04"):
             with self.subTest(task=task_id):
                 with self.assertRaises(ConfigError) as error:
                     task(task_id, context={})
