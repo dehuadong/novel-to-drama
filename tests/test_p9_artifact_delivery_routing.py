@@ -116,7 +116,7 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             self.assertNotIn("未汇编分批稿", result["script"]["content"])
             self.assertNotIn("不得跨工作线读取", result["script"]["content"])
 
-            # Simulate an authorized P9 revision and re-publication of the exact final.
+            # Simulate a user-confirmed new script input, independent of production rollback.
             protected = {p: p.read_bytes() for p in (draft_path, other_final, asset_record, state)}
             final_path.write_text("# line-a正式定稿\\n修订人物行动的因果。".replace("\\n", "\n"), encoding="utf-8")
             cfg = json.loads(config.read_text(encoding="utf-8"))
