@@ -156,6 +156,11 @@ class ResourceTests(unittest.TestCase):
             "cross_segment_continuity": False, "audio_dialogue_sync": False,
         })
         qc_body = {r["id"]: r["content"] for r in qc["resources"]}["n2d-p12-m08"]
+        video_template = {r["id"]: r["content"] for r in task_with_context(
+            "N2D-P12-T05", context={"model_adapter": "seedance25"})["resources"]}["n2d-p12-m05"]
+        for section in ("【画幅风格】", "【场景资产】", "【核心人物】", "【站位声明】",
+                        "【时间轴分镜】", "【音效】", "【强制禁止项】"):
+            self.assertIn(section, video_template)
         for anchor in ("N2D-P12-CHECK-INPUT", "N2D-P12-CHECK-SEGMENT",
                        "N2D-P12-CHECK-VISUAL", "N2D-P12-CHECK-AUDIO",
                        "N2D-P12-CHECK-ACTION", "N2D-P12-CHECK-DELIVERY",
