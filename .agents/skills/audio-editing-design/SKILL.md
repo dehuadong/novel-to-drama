@@ -20,12 +20,12 @@ description: 为影视制作设计角色声音基准、逐句配音、环境声�
 <!-- N2D-P13-T03 -->
 ### N2D-P13-T03｜环境声、动作音效与音乐
 
-设计环境声、动作音效、特殊声音和原创配乐，明确层次、空间、强弱、入点、出点和对白避让。调用 N2D-P13-M03。
+设计环境声、动作音效、特殊声音和原创配乐，明确层次、空间、强弱、入点、出点和对白避让。调用 N2D-P13-M03。进入本任务前必须明确填写 `bgm_cue_sheet`、`music_search`、`original_music_prompt` 三项：需要统筹多段配乐/管理音乐进出交接时 `bgm_cue_sheet=true` 并读取M03中的BGM Cue Sheet字段；用户明确需要寻找现有音乐素材时 `music_search=true` 并读取M03中的音乐检索与筛选方法；本任务设计AI原创音乐生成提示词时 `original_music_prompt=true` 并读取M03中的原创音乐提示词方法。对应工作不存在时明确填写 `false`，不执行该子任务。简单单段音乐意图可直接文字描述，不为填表而建Cue。
 
 <!-- N2D-P13-T04 -->
 ### N2D-P13-T04｜剪辑、声桥与声画预算
 
-涉及段内声音时传入 segment_audio=true，涉及音乐 Cue 时传入 music_cue=true，分别复用 N2D-P12-M07、N2D-P13-M03。
+必须明确填写 `segment_audio` 与 `music_cue` 两项。当前剪辑需要读取/调整P12生成段内声音事实或声画同步时 `segment_audio=true` 并完整读取 N2D-P12-M07；当前剪辑需要引用、补充或替代P12音乐事件及音乐Cue时 `music_cue=true` 并完整读取 N2D-P13-M03；对应对象不存在时填写 `false`，不装配该模块。分别复用 N2D-P12-M07、N2D-P13-M03。
 
 设计剪辑节奏、声桥、静默、声画同步和时间预算。调用 N2D-P13-M04。
 
