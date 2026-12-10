@@ -44,7 +44,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         cls.controller = (ROOT / SKILLS["ancient-text-to-drama"]).read_text(encoding="utf-8")
         cls.agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 
-    def test_twenty_five_scenarios_are_present_and_unique(self):
+    def test_thirty_three_scenarios_are_present_and_unique(self):
         self.assertEqual(len(self.cases), 33)
         self.assertEqual(len(self.by_id), 25)
         self.assertEqual(
