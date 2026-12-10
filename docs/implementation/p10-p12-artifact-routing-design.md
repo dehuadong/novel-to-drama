@@ -41,7 +41,7 @@
   P11-storyboards/
     episode-001.md
     episode-002.md
-    previews/              # 仅当任务明确要求或风险评估触发预演时建立
+    previews/              # 仅当本批交付范围包含预演附件时建立
   P12-video-prompts/
     episode-001.md
     episode-002.md
@@ -92,7 +92,7 @@ P12生成段重组、时间分配、模型提示词表达留在P12；人物造�
 | T01 资产提取与匹配 | `image-prompt-delivery.md`（M01） | 当任务需要核对场景中的实体、数量、状态或跨场连续性时，必须读取 `scene-prop-vfx-assets.md`（M06）。 |
 | T02 风格与模板选型 | `translation.md`（N2D-STYLE-TRANSLATE）、`visual-style-and-character-assets.md`（M09）、`asset-image-layout-and-purity.md`（M03） | 无额外条件资源。 |
 | T03 人物资产 | `translation.md`（N2D-STYLE-TRANSLATE）、`visual-style-and-character-assets.md`（M02、M09）、`asset-image-layout-and-purity.md`（M03）、`image-prompt-delivery.md`（M07） | 当任务设计群像板时，必须读取 `scene-prop-vfx-assets.md`（M06）及群像模板；当任务包含换装、年龄或状态变体时，必须读取 `master-reference-derivative-prompt-examples.md`（M10）及对应案例。 |
-| T04 场景、道具、静态特效 | `translation.md`（N2D-STYLE-TRANSLATE）、`asset-image-layout-and-purity.md`（M03）、`visual-style-and-character-assets.md`（M09）、`image-prompt-delivery.md`（M07） | 场景设计必须读取 `scene-prop-vfx-assets.md`（M04）；道具或静态特效设计必须读取同文件M05；任务包含状态/视角/昼夜/光照/天气/损毁等母版衍生变体时，必须读取 `master-reference-derivative-prompt-examples.md`（M10）；任务包含复杂空间拓扑或白模调度输入时，必须读取 `asset-sheets-and-isometric-blocking.md`（M08）。 |
+| T04 场景、道具、静态特效 | `translation.md`（N2D-STYLE-TRANSLATE）、`asset-image-layout-and-purity.md`（M03）、`visual-style-and-character-assets.md`（M09）、`image-prompt-delivery.md`（M07） | 场景设计必须读取 `scene-prop-vfx-assets.md`（M04）；道具或静态特效设计必须读取同文件M05；任务包含普通状态变体或连续性复核时，必须读取 `scene-prop-vfx-assets.md`（M06）；任务包含状态/视角/昼夜/光照/天气/损毁等母版衍生变体时，必须读取 `master-reference-derivative-prompt-examples.md`（M10）；任务包含复杂空间拓扑或白模调度输入时，必须读取 `asset-sheets-and-isometric-blocking.md`（M08）。 |
 | T05 提示词验收 | `image-prompt-delivery.md`（M07）、`master-reference-derivative-prompt-examples.md`（M10）、`asset-image-layout-and-purity.md`（M03） | 验收人物身份/造型时必须读取 `visual-style-and-character-assets.md`（M02、M09）；验收场景时必须读取 `scene-prop-vfx-assets.md`（M04）；验收道具/静态特效时必须读取同文件M05；验收状态连续性时必须读取同文件M06；验收复杂空间/白模时必须读取 `asset-sheets-and-isometric-blocking.md`（M08）。 |
 
 以上条件按本批实际交付对象判定。触发事实存在时，模块正文及其必要模板/案例完整读取后才能开始对应专业设计；对象不存在时才不调用。人物身份母版四格、八格补充细节板及五类人物分类沿用现有规则，不在本设计重新定义。
