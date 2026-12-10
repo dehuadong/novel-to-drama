@@ -75,7 +75,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         from n2d_resources import task
         cases = [
             ("RT-02", "N2D-P10-T03", {"character_board": "char-4", "group_board": False, "appearance_variant": True}, "n2d-p10-m10"),
-            ("RT-05", "N2D-P11-T02", {}, "n2d-p11-m07"),
+            ("RT-05", "N2D-P11-T02", {"complex_space": False}, "n2d-p11-m07"),
             ("RT-25", "N2D-P14-T04", {"model_adapter": "seedance25"}, "n2d-p12-m01"),
             ("RT-25", "N2D-P14-T04", {"model_adapter": "happywan"}, "n2d-p12-m01"),
         ]
