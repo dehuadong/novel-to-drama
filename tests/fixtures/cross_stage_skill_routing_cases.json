@@ -1156,7 +1156,7 @@
       "id": "RT-26",
       "scenario": "用户要求按已确认场景结构完成指定范围初稿",
       "current_phase": "P9",
-      "intent": "local_revision",
+      "intent": "full_phase_rerun",
       "user_request": "按照已经确认的分集大纲和场景结构，把第1至3集写成完整剧本初稿，先不要做审稿。",
       "routes": [
         {
@@ -1195,7 +1195,7 @@
       "id": "RT-27",
       "scenario": "用户要求只诊断初稿、不改写",
       "current_phase": "P9",
-      "intent": "local_revision",
+      "intent": "cross_stage_diagnosis",
       "user_request": "先完整检查这三集剧本的问题，重点看人物动机、因果和场景戏剧性，只给我诊断清单，不要直接改正文。",
       "routes": [
         {
@@ -1273,7 +1273,7 @@
       "id": "RT-29",
       "scenario": "用户要求检查人物、道具与时空连续性",
       "current_phase": "P9",
-      "intent": "local_revision",
+      "intent": "cross_stage_diagnosis",
       "user_request": "检查这几集人物何时知道线索、信件由谁持有、伤势和出入场有没有前后矛盾，先列问题及证据。",
       "routes": [
         {
@@ -1312,7 +1312,7 @@
       "id": "RT-30",
       "scenario": "用户要求对修订版本进行五岗位独立审稿",
       "current_phase": "P9",
-      "intent": "local_revision",
+      "intent": "cross_stage_diagnosis",
       "user_request": "这批剧本已经按诊断意见修过了。请冻结当前版本，按五个专业岗位分别独立审稿，再汇总裁决。",
       "routes": [
         {
@@ -1390,7 +1390,7 @@
       "id": "RT-32",
       "scenario": "用户要求全剧定稿并交付下游",
       "current_phase": "P9",
-      "intent": "local_revision",
+      "intent": "full_phase_rerun",
       "user_request": "全剧修订和审稿都完成了。请做全剧定稿验收，形成唯一完整剧本、定稿验收摘要和下游交接说明，准备交给P10。",
       "routes": [
         {
