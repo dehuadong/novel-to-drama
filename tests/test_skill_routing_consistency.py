@@ -130,7 +130,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         p10 = (SKILL_ROOT / "visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("N2D-P10-M10", p10)
         self.assertIn("人物身份母版默认四格", p10)
-        self.assertIn("八格仅作为按需增加", p10)
+        self.assertIn("八格仅在本批需要表现", p10)\n        self.assertIn("作为四格身份母版之外的补充细节板", p10)
         self.assertIn("完整差异正文", p10)
         self.assertIn("不重述母版已有", p10)
 
