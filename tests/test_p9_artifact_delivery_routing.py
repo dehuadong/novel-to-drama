@@ -21,7 +21,7 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             "<作品或工作线A>/",
             "底稿/",
             "定稿/",
-            "底稿/剧本/",
+            "├── 剧本/",
             "完整剧本.md",
             "P9定稿验收摘要.md",
             "P9下游交接说明.md",
@@ -34,7 +34,7 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             self.assertIn(phrase, pipeline)
         for phrase in (
             "作品/工作线自己的",
-            "底稿/剧本/",
+            "├── 剧本/",
             "定稿/完整剧本.md",
             "P9定稿验收摘要.md",
             "P9下游交接说明.md",
@@ -60,9 +60,19 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
 
             state = root / "00-project/production-state.json"
             state.parent.mkdir(parents=True, exist_ok=True)
+            asset_record = root / "06-production-prompts/assets.md"
+            asset_record.parent.mkdir(parents=True, exist_ok=True)
+            asset_record.write_text(
+                "<!-- N2D-RECORD: CHAR-01 -->\\n\\n```json\\n"
+                + json.dumps({"id": "CHAR-01", "kind": "asset", "aliases": ["主角"], "scene_refs": []}, ensure_ascii=False)
+                + "\\n```\\n", encoding="utf-8"
+            )
             state.write_text(json.dumps({
                 "schema_version": 1, "project_id": "p9-routing-sample",
-                "part": "production", "artifacts": []
+                "part": "production", "artifacts": [{
+                    "artifact_id": "sample-assets", "path": "06-production-prompts/assets.md",
+                    "revision": "r1", "kind": "asset_inventory", "workline": "line-a"
+                }]
             }), encoding="utf-8")
             config = root / "00-project/production-config.json"
             config.write_text(json.dumps({
