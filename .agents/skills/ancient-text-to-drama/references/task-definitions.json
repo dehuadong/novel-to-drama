@@ -969,17 +969,31 @@
       "id": "N2D-P11-T04",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-t04",
         "n2d-p11-m07",
-        "n2d-p11-m08",
         "style-translation"
       ],
-      "conditional_resources": [],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-m08",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_artifact",
+            "value": true
+          }
+        }
+      ],
       "dependencies": [
         "N2D-P11-T03"
-      ]
+      ],
+      "context_choices": {
+        "storyboard_artifact": [
+          true,
+          false
+        ]
+      }
     },
     {
       "id": "N2D-P11-T05",
