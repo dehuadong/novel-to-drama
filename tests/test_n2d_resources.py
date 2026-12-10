@@ -132,6 +132,35 @@ class ResourceTests(unittest.TestCase):
                 self.assertIn(expected[0], loaded)
                 self.assertIn(expected[1], loaded[expected[0]])
                 self.assertGreater(len(loaded[expected[0]]), 200)
+    def test_p11_p12_nested_templates_are_loaded_with_their_parent_modules(self):
+        cases = [
+            ("N2D-P11-T03", {"action_complexity": True, "spell_vfx": True, "style_fit": False},
+             {"n2d-p11-m05": "N2D-P11-TPL-ACTION", "n2d-p11-m06": "N2D-P11-TPL-VFX"}),
+            ("N2D-P11-T04", {"storyboard_artifact": True},
+             {"n2d-p11-m08": "N2D-P11-TPL-PANEL"}),
+            ("N2D-P12-T01", {"model_adapter": "seedance25"},
+             {"n2d-p12-m01": "N2D-P12-TPL-MODEL", "n2d-p12-m02": "N2D-P12-TPL-SEGMENT"}),
+            ("N2D-P12-T03", {"model_adapter": "seedance25"},
+             {"n2d-p12-m05": "N2D-P12-TPL-VIDEO-7", "n2d-p12-m06": "N2D-P12-TPL-BOUNDARY",
+              "n2d-p12-m07": "N2D-P12-TPL-SOUND"}),
+        ]
+        for task_id, context, expected in cases:
+            with self.subTest(task=task_id):
+                loaded = {r["id"]: r["content"] for r in task_with_context(task_id, context=context)["resources"]}
+                for resource_id, anchor in expected.items():
+                    self.assertIn(anchor, loaded[resource_id])
+                    self.assertGreater(len(loaded[resource_id]), 200)
+        qc = task_with_context("N2D-P12-T04", context={
+            "model_capacity": False, "segment_boundaries": False, "reference_mapping": False,
+            "storyboard_previsualization": False, "seven_section_body": True,
+            "cross_segment_continuity": False, "audio_dialogue_sync": False,
+        })
+        qc_body = {r["id"]: r["content"] for r in qc["resources"]}["n2d-p12-m08"]
+        for anchor in ("N2D-P12-CHECK-INPUT", "N2D-P12-CHECK-SEGMENT",
+                       "N2D-P12-CHECK-VISUAL", "N2D-P12-CHECK-AUDIO",
+                       "N2D-P12-CHECK-ACTION", "N2D-P12-CHECK-DELIVERY",
+                       "N2D-P12-QC-GATE", "N2D-P12-QC-RECHECK", "N2D-P12-QC-DIAGNOSE"):
+            self.assertIn(anchor, qc_body)
     def test_conditions(self):
         self.assertTrue(condition({"op": "eq", "key": "mode", "value": "r2v"}, {"mode": "r2v"}))
         self.assertFalse(condition({"op": "exists", "key": "mode"}, {}))
