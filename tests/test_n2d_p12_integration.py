@@ -289,6 +289,22 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                           owner_task="N2D-P14-T05", range_id="range-01")
         submit("P14", ["A-P14-PACKAGE"])
         self.assertEqual(accept("P14")["result"]["status"], "accepted")
+        # Additional packages exercise isolation and unreadable-source fallback.
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        for ident, line, body in (
+            ("A-P14-UNREADABLE", "line-a", "{"),
+            ("A-P14-OTHER", "line-b", "{"),
+            ("A-P14-UNRELATED", "line-a", json.dumps({"ordered_batches": [
+                {"artifact_refs": [{"ref": {"artifact_id": "A-P10-ASSETS"}}]}]})),
+        ):
+            path = ident + ".json"
+            (self.root / path).write_text(body, encoding="utf-8")
+            state["artifacts"].append({"artifact_id": ident, "path": path,
+                "kind": "production_prompt_package", "owner_phase": "P14",
+                "owner_task": "N2D-P14-T05", "revision": "r1", "status": "accepted",
+                "workline": line, "range": "range-01"})
+        state_path.write_text(json.dumps(state), encoding="utf-8")
         # Revise the consumed P12 segment through the public registration API.
         from n2d_workflow import workflow_status
         self.segment["sections"]["音效"] = "室内自然环境声。"
@@ -299,6 +315,11 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                           "generation_segments", "line-a",
                           owner_task="N2D-P12-T03", range_id="range-01")
         handoffs = workflow_status(self.config)["phase_handoffs"]
+        statuses = {a["artifact_id"]: a["status"] for a in
+                    json.loads(state_path.read_text(encoding="utf-8"))["artifacts"] if "status" in a}
+        self.assertEqual(statuses["A-P14-UNREADABLE"], "needs_revalidation")
+        self.assertEqual(statuses["A-P14-OTHER"], "accepted")
+        self.assertEqual(statuses["A-P14-UNRELATED"], "accepted")
         for phase in ("P12", "P14"):
             handoff = handoffs[phase + "::line-a::range-01"]
             self.assertEqual(handoff["status"], "needs_revalidation")
