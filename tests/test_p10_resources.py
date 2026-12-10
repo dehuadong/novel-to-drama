@@ -68,7 +68,7 @@ class P10Resources(unittest.TestCase):
             self.assertFalse(any("P9" in x for x in result["dependency_order"]))
         for context in ({}, {"character_board": "both", "group_board": False}):
             with self.assertRaises(ConfigError):
-                task("N2D-P10-T03", context=context)
+                task("N2D-P10-T03", context=p10_context("N2D-P10-T03", context))
 
     def test_detail_board_requires_identity_master(self):
         for key in ("N2D-P10-T03", "N2D-P10-T05"):
@@ -76,7 +76,7 @@ class P10Resources(unittest.TestCase):
             with self.assertRaises(ConfigError):
                 task(key, context=p10_context(key, context))
             for state in ("existing", "planned"):
-                result = task(key, context={**context, "identity_master_state": state})
+                result = task(key, context=p10_context(key, {**context, "identity_master_state": state}))
                 self.assertIn("n2d-p10-tpl-char-8", {r["id"] for r in result["resources"]})
 
     def test_scene_selection(self):
