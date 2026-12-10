@@ -18,6 +18,12 @@ def reject_constant(value):
     raise ConfigError("INVALID_JSON", value)
 
 
+def is_script_ref(ref, project):
+    return (isinstance(ref, dict) and ref.get("scope") == {"project": project}
+            and ref.get("artifact_id") == "script-input"
+            and ref.get("record_id", "SCRIPT") == "SCRIPT")
+
+
 def reference_targets(ref, project, rows):
     """Resolve identity independently of revision; stale dependencies still matter."""
     if not isinstance(ref, dict):
@@ -115,6 +121,8 @@ def records(config, workline):
                 "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
     for row in result:
         for ref in row["payload"].get("uses", []):
+            if is_script_ref(ref, data["project_id"]):
+                continue
             targets, error = reference_targets(ref, data["project_id"], result)
             if error:
                 diagnostics.append({"code": error, "id": row["id"], "ref": ref})
@@ -191,6 +199,8 @@ def build_graph(rows, project, diagnostics, edge_selectors=None):
             if relation["role"] == "build_dependency":
                 refs.append((relation.get("to"), relation.get("shared") is True))
         for ref, shared in refs:
+            if is_script_ref(ref, project):
+                continue
             targets, error = reference_targets(ref, project, rows)
             if error:
                 diagnostics.append({"code": error, "id": row["id"], "ref": ref})
@@ -245,7 +255,30 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
         candidates = [r for r in candidates if r["id"] == record_id]
         diagnostics.append({"code": "SELECTOR_SCOPE_DECLARED", "detail": "Caller-selected record; other source changes not verified"})
     changed = [r for r in candidates if r["version"] != {"revision": revision, "sha256": sha256}]
-    if not candidates:
+    if artifact_id == "script-input" and source_workline is None and record_id in (None, "SCRIPT"):
+        try:
+            current = read_script(root, data)
+        except ConfigError as exc:
+            diagnostics.append({"code": "SCRIPT_SOURCE_UNVERIFIED", "detail": exc.code})
+        else:
+            if (revision, sha256) != (current["revision"], current["sha256"]):
+                diagnostics.append({"code": "SCRIPT_SOURCE_VERSION_MISMATCH"})
+            else:
+                registered = False
+                for row in rows:
+                    refs = build_refs(row) + [rel.get("to") for rel in row["payload"].get("relations", [])
+                                              if rel.get("role") == "build_dependency"]
+                    refs = [ref for ref in refs if is_script_ref(ref, data["project_id"])]
+                    registered = registered or bool(refs)
+                    if any(not ref.get("revision") or not ref.get("sha256") for ref in refs):
+                        diagnostics.append({"code": "SCRIPT_BASELINE_UNVERIFIED", "id": row["id"]})
+                    if any(ref.get("revision") and ref.get("sha256") and
+                           (ref["revision"], ref["sha256"]) != (revision, sha256) for ref in refs):
+                        if row not in changed:
+                            changed.append(row)
+                if not registered:
+                    diagnostics.append({"code": "SCRIPT_DEPENDENCY_COVERAGE_UNVERIFIED"})
+    elif not candidates:
         diagnostics.append({"code": "NO_INDEXED_MATCH"})
     edge_selectors = {}
     graph = build_graph(rows, data["project_id"], diagnostics, edge_selectors)

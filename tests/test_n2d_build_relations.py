@@ -99,3 +99,76 @@ class BuildRelationTests(unittest.TestCase):
                 return {r["id"] for r in json.loads(proc.stdout)["result"]["records"]}
             self.assertEqual(run({"kind": "field", "path": ["appearance"]}), {"A", "S1", "S3", "D"})
             self.assertEqual(run(None), {"A", "S1", "S2", "S3", "D"})
+
+    def test_script_consumed_versions_propagate(self):
+        from unittest.mock import patch
+        from n2d_project import affected
+        current = {"revision": "r2", "sha256": "2" * 64}
+        a = row("A")
+        b = row("B", [relation("A", "build_dependency")])
+        c = row("C")
+        for item, revision, digest in [(a, "r1", "1"), (c, "r2", "2")]:
+            item["payload"]["uses"] = [{"scope": {"project": "demo"},
+                "artifact_id": "script-input", "record_id": "SCRIPT",
+                "revision": revision, "sha256": digest * 64}]
+        with patch("n2d_project.records", return_value=({"project_id": "demo"}, None, [a, b, c], [])), patch("n2d_project.read_script", return_value=current):
+            result = affected("config", "a", "script-input", "r2", "2" * 64)
+        self.assertEqual({item["id"] for item in result["records"]}, {"A", "B"})
+        self.assertEqual(a["payload"]["uses"][0]["revision"], "r1")
+
+    def test_script_impact_unverified_and_same_revision_changed_content(self):
+        from unittest.mock import patch
+        from n2d_project import affected
+        a = row("A")
+        ref = {"scope": {"project": "demo"}, "artifact_id": "script-input",
+               "revision": "r1", "sha256": "1" * 64}
+        a["payload"]["relations"] = [{"role": "build_dependency", "to": ref}]
+        current = {"revision": "r1", "sha256": "2" * 64}
+        with patch("n2d_project.records", return_value=({"project_id": "demo"}, None, [a], [])):
+            with patch("n2d_project.read_script", return_value=current):
+                result = affected("config", "a", "script-input", "r1", "2" * 64)
+                self.assertEqual([r["id"] for r in result["records"]], ["A"])
+                self.assertNotIn("SCRIPT_DEPENDENCY_COVERAGE_UNVERIFIED", [d["code"] for d in result["diagnostics"]])
+                del ref["sha256"]
+                result = affected("config", "a", "script-input", "r1", "2" * 64)
+                self.assertIn("SCRIPT_BASELINE_UNVERIFIED", [d["code"] for d in result["diagnostics"]])
+                a["payload"]["relations"] = []
+                result = affected("config", "a", "script-input", "r1", "2" * 64)
+                self.assertIn("SCRIPT_DEPENDENCY_COVERAGE_UNVERIFIED", [d["code"] for d in result["diagnostics"]])
+            with patch("n2d_project.read_script", side_effect=ConfigError("SCRIPT_NOT_FOUND", "missing")):
+                result = affected("config", "a", "script-input", "r1", "2" * 64)
+                self.assertIn("SCRIPT_SOURCE_UNVERIFIED", [d["code"] for d in result["diagnostics"]])
+
+    def test_script_affected_cli_read_only(self):
+        import hashlib
+        import json
+        import subprocess
+        import sys
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config = root / "config.json"
+            script = root / "script.md"
+            script.write_text("new script", encoding="utf-8")
+            digest = hashlib.sha256(script.read_bytes()).hexdigest()
+            config.write_text(json.dumps({"schema_version": 1, "project_id": "demo", "title": "Demo",
+                "root": ".", "parts": {"production": {"state_path": "state.json"}},
+                "inputs": {"script_ref": {"path": "script.md", "revision": "r2"}}}), encoding="utf-8")
+            payload = {"id": "A", "kind": "asset", "uses": [{"scope": {"project": "demo"},
+                "artifact_id": "script-input", "record_id": "SCRIPT", "revision": "r1", "sha256": "1" * 64}]}
+            asset = root / "asset.md"
+            asset.write_text("<!-- N2D-RECORD: A -->\n\n" + "```json\n" + json.dumps(payload) + "\n```\n", encoding="utf-8")
+            state = root / "state.json"
+            state.write_text(json.dumps({"project_id": "demo", "part": "production", "artifacts": [
+                {"artifact_id": "assets", "path": "asset.md", "revision": "r1", "kind": "asset_inventory", "workline": "a"}]}), encoding="utf-8")
+            change = root / "change.json"
+            change.write_text(json.dumps({"scope": {"project": "demo"}, "artifact_id": "script-input",
+                "revision": "r2", "sha256": digest}), encoding="utf-8")
+            before = {p: p.read_bytes() for p in root.iterdir()}
+            proc = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/n2d.py"),
+                "project", "affected", "--config", str(config), "--workline", "a", "--input", str(change)],
+                capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+            self.assertEqual([r["id"] for r in json.loads(proc.stdout)["result"]["records"]], ["A"])
+            self.assertEqual(before, {p: p.read_bytes() for p in root.iterdir()})
