@@ -45,10 +45,10 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         cls.agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 
     def test_twenty_five_scenarios_are_present_and_unique(self):
-        self.assertEqual(len(self.cases), 25)
+        self.assertEqual(len(self.cases), 33)
         self.assertEqual(len(self.by_id), 25)
         self.assertEqual(
-            {f"RT-{i:02d}" for i in range(1, 26)},
+            {f"RT-{i:02d}" for i in range(1, 34)},
             set(self.by_id),
         )
 
@@ -140,7 +140,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             "RT-18": (3, [2, 3, 4]), "RT-19": (4, [2, 3, 5]),
             "RT-20": (5, [2, 7]), "RT-21": (6, [3, 4]),
             "RT-22": (7, [3, 4]), "RT-23": (8, [2, 3]),
-            "RT-24": (9, [4]),
+            "RT-24": (9, [4]), "RT-28": (9, [3]), "RT-31": (9, [7]),
         }
         local_ids = {c["id"] for c in self.cases if c["intent"] == "local_revision"}
         self.assertTrue(local_ids.issubset(expected))
@@ -264,6 +264,34 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                     self.assertIn(value, row)
         self.assertEqual(skill.count("<!-- N2D-P9-T02 -->"), 1)
         self.assertEqual(skill.count("<!-- N2D-P9-T06 -->"), 1)
+
+    def test_p9_natural_language_fixtures_cover_each_task_and_handoff_recovery(self):
+        expected = {
+            "RT-26": ("N2D-P9-T01", "初稿"),
+            "RT-27": ("N2D-P9-T02", "只给我诊断清单"),
+            "RT-28": ("N2D-P9-T03", "修正这个因果"),
+            "RT-24": ("N2D-P9-T04", "对白太平"),
+            "RT-29": ("N2D-P9-T05", "连续性"),
+            "RT-30": ("N2D-P9-T06", "五个专业岗位"),
+            "RT-31": ("N2D-P9-T07", "复审"),
+            "RT-32": ("N2D-P9-T08", "定稿验收"),
+        }
+        for case_id, (task, phrase) in expected.items():
+            with self.subTest(case=case_id):
+                case = self.by_id[case_id]
+                self.assertIn(phrase, case["user_request"])
+                self.assertEqual(len(case["routes"]), 1)
+                self.assertEqual(case["routes"][0]["skill"], "ai-screenplay-development")
+                self.assertEqual(case["routes"][0]["entry"], "N2D-ENTRY-P9")
+                self.assertEqual(case["routes"][0]["tasks"], [task])
+                self.assertTrue(case["checks"])
+                self.assertTrue(case["forbidden_actions"])
+
+        recovery = self.by_id["RT-33"]
+        self.assertEqual(recovery["current_phase"], "P11")
+        self.assertEqual(recovery["routes"][0]["tasks"], ["N2D-P9-T03"])
+        self.assertIn("返回原P11第2集第7场任务继续", recovery["checks"])
+        self.assertIn("不得丢失原P11任务ID、场次范围和已完成边界", recovery["forbidden_actions"])
 
     def test_routes_follow_declared_stage_skill_mapping(self):
         workflow = (ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
