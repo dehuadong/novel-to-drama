@@ -89,7 +89,8 @@
       "dependencies": [
         "N2D-P0-T05"
       ],
-      "optional_context_choices": {
+      "optional_context_choices": {},
+      "context_choices": {
         "continuity_review": [
           true,
           false
@@ -125,8 +126,7 @@
         "n2d-p10-m03",
         "n2d-p10-m07",
         "style-fit",
-        "style-translation",
-        "n2d-p10-m10"
+        "style-translation"
       ],
       "conditional_resources": [
         {
@@ -180,6 +180,14 @@
               }
             ]
           }
+        },
+        {
+          "resource_id": "n2d-p10-m10",
+          "condition": {
+            "op": "eq",
+            "key": "appearance_variant",
+            "value": true
+          }
         }
       ],
       "dependencies": [
@@ -192,6 +200,10 @@
           "none"
         ],
         "group_board": [
+          true,
+          false
+        ],
+        "appearance_variant": [
           true,
           false
         ]
@@ -214,8 +226,7 @@
         "n2d-p10-m09",
         "n2d-p10-m07",
         "style-fit",
-        "style-translation",
-        "n2d-p10-m10"
+        "style-translation"
       ],
       "conditional_resources": [
         {
@@ -390,6 +401,14 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p10-m10",
+          "condition": {
+            "op": "eq",
+            "key": "derivative_variants",
+            "value": true
+          }
         }
       ],
       "dependencies": [
@@ -415,20 +434,6 @@
         "empty_white": [
           true,
           false
-        ]
-      },
-      "optional_context_choices": {
-        "static_vfx": [
-          true,
-          false
-        ],
-        "complex_space": [
-          true,
-          false
-        ],
-        "continuity_review": [
-          true,
-          false
         ],
         "scene_design": [
           true,
@@ -438,11 +443,28 @@
           true,
           false
         ],
+        "static_vfx": [
+          true,
+          false
+        ],
+        "continuity_review": [
+          true,
+          false
+        ],
         "state_variant": [
           true,
           false
+        ],
+        "complex_space": [
+          true,
+          false
+        ],
+        "derivative_variants": [
+          true,
+          false
         ]
-      }
+      },
+      "optional_context_choices": {}
     },
     {
       "id": "N2D-P10-T05",
@@ -740,6 +762,12 @@
         "N2D-P10-T04"
       ],
       "optional_context_choices": {
+        "identity_master_state": [
+          "existing",
+          "planned"
+        ]
+      },
+      "context_choices": {
         "character_board": [
           "char-4",
           "char-8",
@@ -772,10 +800,6 @@
         "static_vfx": [
           true,
           false
-        ],
-        "identity_master_state": [
-          "existing",
-          "planned"
         ],
         "continuity_review": [
           true,
