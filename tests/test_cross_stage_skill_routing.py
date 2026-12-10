@@ -182,7 +182,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
 
         # Editorial reference owns diagnosis, revision, continuity, review and handoff.
         for section in (
-            "## 3. 独立编辑诊断",
+            "## 3. 初稿编辑诊断（EDITORIAL_DIAGNOSIS）",
             "## 4. 结构与内容修订",
             "## 6. 连续性与制作适配审读",
             "## 7. 多视角独立审稿",
@@ -200,7 +200,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         pipeline = (ROOT / ".agents/skills/ai-screenplay-development/references/p9-editorial-pipeline.md").read_text(encoding="utf-8")
         expected = {
             1: ("剧本初稿创作", "初稿创作"),
-            2: ("剧本独立诊断", "独立编辑诊断"),
+            2: ("剧本初稿编辑诊断、问题定位", "初稿编辑诊断"),
             3: ("剧本结构与内容修订", "结构与内容修订"),
             4: ("对白及场景艺术润色", "场景与对白润色"),
             5: ("连续性与制作适配审读", "连续性与制作适配审读"),
@@ -225,6 +225,45 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         self.assertIn("诊断请求只交付诊断", skill)
         self.assertIn("局部审查不得冒充全剧验收", skill)
         self.assertIn("不自动重跑初稿", skill)
+
+    def test_p9_t02_diagnosis_is_distinct_from_t06_independent_review(self):
+        skill = (ROOT / SKILLS["ai-screenplay-development"]).read_text(encoding="utf-8")
+        pipeline = (ROOT / ".agents/skills/ai-screenplay-development/references/p9-editorial-pipeline.md").read_text(encoding="utf-8")
+        controller = self.controller
+
+        self.assertIn("N2D-P9-T02：初稿编辑诊断", skill)
+        self.assertIn("T02是初稿后的编辑诊断", skill)
+        self.assertIn("不要求五岗位、多Agent或独立Agent派发", skill)
+        self.assertIn("只诊断、不直接改写正文", skill)
+        self.assertIn("## 3. 初稿编辑诊断（EDITORIAL_DIAGNOSIS）", pipeline)
+        self.assertNotIn("## 3. 独立编辑诊断", pipeline)
+
+        self.assertIn("T06是针对冻结修订版本的五岗位独立审稿", skill)
+        self.assertIn("T02不计入T06五岗位", skill)
+        self.assertIn("至少采用五个互相独立的阅读视角", pipeline)
+        self.assertIn("T02单一编辑诊断者的阅读不计入五个岗位", pipeline)
+        self.assertIn("模拟预审不能自动满足独立审稿门槛", pipeline)
+        self.assertIn("初稿编辑诊断、问题定位", controller)
+
+    def test_p9_main_skill_maps_each_task_to_unique_execution_and_completion(self):
+        skill = (ROOT / SKILLS["ai-screenplay-development"]).read_text(encoding="utf-8")
+        expected = {
+            "T01": ("第2节", "N2D-EXEC-P9-T01", "DRAFT"),
+            "T02": ("第3节", "N2D-EXEC-P9-T02", "只诊断、不擅自改稿"),
+            "T03": ("第4节", "N2D-EXEC-P9-T03", "实质问题"),
+            "T04": ("第5节", "N2D-EXEC-P9-T04", "N2D-P9-T04-M01"),
+            "T05": ("第6节", "N2D-EXEC-P9-T05", "连续性"),
+            "T06": ("第7节", "N2D-EXEC-P9-T06", "五岗位实际审读"),
+            "T07": ("第8节", "N2D-EXEC-P9-T07", "复审"),
+            "T08": ("第9—10节", "N2D-EXEC-P9-T08", "READY_FOR_HANDOFF"),
+        }
+        for task, values in expected.items():
+            with self.subTest(task=task):
+                row = next(line for line in skill.splitlines() if line.startswith("| " + task))
+                for value in values:
+                    self.assertIn(value, row)
+        self.assertEqual(skill.count("<!-- N2D-P9-T02 -->"), 1)
+        self.assertEqual(skill.count("<!-- N2D-P9-T06 -->"), 1)
 
     def test_routes_follow_declared_stage_skill_mapping(self):
         workflow = (ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
@@ -345,7 +384,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             "original-work-research": ("正文缺段", "人物关系", "世界观"),
             "story-mining": ("边界/关联调整", "事件链", "局部修订"),
             "drama-adaptation-development": ("人物影视化", "奇幻视听", "局部修订"),
-            "ai-screenplay-development": ("人物弧线", "对白艺术润色", "内容修订", "独立诊断", "连续性审读", "多视角独立审稿", "定向修订与复审"),
+            "ai-screenplay-development": ("人物弧线", "对白艺术润色", "内容修订", "初稿编辑诊断", "连续性审读", "多视角独立审稿", "定向修订与复审"),
             "visual-asset-prompt-design": ("人物造型", "场景", "修订", "空间白模", "风格转译"),
             "storyboard-development": ("镜头表现", "站位", "修订"),
             "shot-prompt-design": ("生成段", "时间轴", "诊改"),
