@@ -20,6 +20,8 @@ def task_context(task_id, context=None):
             "state_variant": False, "complex_space": False, "derivative_variants": False,
         },
         "N2D-P12-T02": {"storyboard_previsualization": False},
+        "N2D-P13-T03": {"bgm_cue_sheet": False, "music_search": False, "original_music_prompt": False},
+        "N2D-P13-T04": {"segment_audio": False, "music_cue": False},
         "N2D-P12-T04": {
             "model_capacity": False, "segment_boundaries": False, "reference_mapping": False,
             "storyboard_previsualization": False, "seven_section_body": False,
@@ -393,6 +395,29 @@ class ResourceTests(unittest.TestCase):
         ids = {item["id"] for item in task("N2D-P12-T05")["resources"]}
         self.assertIn("n2d-p12-m05", ids)
         self.assertIn("n2d-p12-m08", ids)
+    def test_p13_music_subtasks_require_explicit_decisions(self):
+        choices = {"bgm_cue_sheet", "music_search", "original_music_prompt"}
+        with self.assertRaises(ConfigError) as error:
+            task("N2D-P13-T03", context={})
+        self.assertEqual(error.exception.code, "NEEDS_DECISION")
+        for key in choices:
+            with self.subTest(trigger=key):
+                enabled = task_with_context("N2D-P13-T03", context={key: True})
+                disabled = task_with_context("N2D-P13-T03", context={key: False})
+                self.assertIn("n2d-p13-m03", {r["id"] for r in enabled["resources"]})
+                self.assertIn("n2d-p13-m03", {r["id"] for r in disabled["resources"]})
+
+    def test_p13_editing_cross_stage_resources_fail_closed(self):
+        with self.assertRaises(ConfigError) as error:
+            task("N2D-P13-T04", context={})
+        self.assertEqual(error.exception.code, "NEEDS_DECISION")
+        for key, resource_id in (("segment_audio", "n2d-p12-m07"),
+                                 ("music_cue", "n2d-p13-m03")):
+            with self.subTest(trigger=key):
+                enabled = {r["id"] for r in task_with_context("N2D-P13-T04", context={key: True})["resources"]}
+                disabled = {r["id"] for r in task_with_context("N2D-P13-T04", context={key: False})["resources"]}
+                self.assertIn(resource_id, enabled)
+                self.assertNotIn(resource_id, disabled)
     def test_p14_quality_review_reuses_p12_single_source(self):
         result = task("N2D-P14-T04")
         ids = {item["id"] for item in result["resources"]}
