@@ -74,7 +74,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "scripts"))
         from n2d_resources import task
         cases = [
-            ("RT-02", "N2D-P10-T03", {"character_board": "char-4", "group_board": False}, "n2d-p10-m10"),
+            ("RT-02", "N2D-P10-T03", {"character_board": "char-4", "group_board": False, "appearance_variant": True}, "n2d-p10-m10"),
             ("RT-05", "N2D-P11-T02", {}, "n2d-p11-m07"),
             ("RT-25", "N2D-P14-T04", {"model_adapter": "seedance25"}, "n2d-p12-m01"),
             ("RT-25", "N2D-P14-T04", {"model_adapter": "happywan"}, "n2d-p12-m01"),
@@ -298,8 +298,8 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             "新会话与既有产物恢复",
         ):
             self.assertIn(phrase, self.controller)
-        self.assertIn("按任务对象定位专业事实源", self.agents)
-        self.assertIn("先修事实源", self.agents)
+        self.assertIn("技能执行和修订必须从对应技能入口定位任务、模块和专业资源", self.agents)
+        self.assertIn("先定位冲突来源并修正", self.agents)
 
     def test_p14_returns_upstream_design_errors_to_source_skills(self):
         p14 = (ROOT / SKILLS["ai-production-prompt-development"]).read_text(encoding="utf-8")
