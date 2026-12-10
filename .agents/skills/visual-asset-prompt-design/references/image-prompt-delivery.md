@@ -10,7 +10,7 @@
 
 以P0确认的第二部分配置、实际工作线、获准剧本版本及本批范围为输入，不要求P9或固定目录。初建库盘点完整作品；增量读取本批完整场景、相邻衔接、已有资产及补充资产。
 
-使用公共入口 `python scripts/n2d.py task N2D-P10-T01` 获取完整资源；需要连续性复核时传入明确的 continuity_review 条件。使用 `python scripts/n2d.py project context --config CONFIG --workline LINE --range RANGE` 读取实际剧本及已登记资产。按需使用同一入口的 project query，传入 --range RANGE 并指定 --kind asset、alias、variant、image_target 或 required_assets；--id 指定实体或别名，--at 指定已确认场次。返回候选而非语义结论。未索引或歧义时读取实际相关源稿，不将空结果认作无资产。工具不可用时直接读取完整资源与实际源稿，注明机械查询未验证。
+使用公共入口 `python scripts/n2d.py task N2D-P10-T01` 获取完整资源；需要连续性复核时传入明确的 continuity_review 条件。使用 `python scripts/n2d.py project context --config CONFIG --workline LINE` 读取实际剧本及已登记资产。按需使用同一入口的 project query，指定 --kind asset、alias、variant、image_target 或 required_assets；--id 指定实体或别名，--at 指定已确认场次。返回候选而非语义结论。未索引或歧义时读取实际相关源稿，不将空结果认作无资产。工具不可用时直接读取完整资源与实际源稿，注明机械查询未验证。
 
 ### 1.2 六类扫描与实体匹配
 
@@ -35,42 +35,7 @@
 
 ### 1.4 增量记录与版本
 
-仅输出实际新增、变更、引用及必要关系，不重复旧库。实体、变体、图像目标、实际实例和计划参考分别表达；动态实例状态归P11。新可查询记录使用现有资产Markdown内的明确锚点及必要JSON围栏，事实只维护一次。当前查询识别 `<!-- N2D-RECORD: ID -->` 后紧接的json围栏，记录含id、kind（asset/variant/image_target）及必要事实；asset可含aliases、scene_refs，variant可含asset_ref。生产状态现有artifacts登记实际path、artifact_id、revision、kind（asset_inventory/asset_supplement）、workline，明确共享才登记shared_with。不新建平行台账；旧稿只读，未索引时人工核对。剧本版本变化仅复核实际受影响的资产及关系。资产源版本变化可使用 `python scripts/n2d.py project affected --config CONFIG --workline LINE --range RANGE --input CHANGE`，输入包含旧 artifact_id、revision、sha256；记录使用 uses 数组声明实际依赖。新记录采用统一 Ref：scope（project 必填、workline 与 range 按实际归属填写；全范围资产可标记range=all）、artifact_id、revision、sha256，以及可选 record_id、selector。跨批次引用必须由资产登记的range=all或shared_with_ranges明确支持；不能仅因同属一个项目就跨范围引用。revision 与 sha256 对应实际源版本及内容摘要；record_id 缺省表示产物级依赖。selector 仅在有明确稳定定位依据时登记；当前资产查询尚未验证细粒度选择器覆盖，按记录或产物保守处理并报告未验证。查询诊断过期、不可访问及产物身份不匹配的引用；错误身份不参与依赖传播。CHANGE 可选 record_id 限定明确记录，未选范围的变化仍未验证。查询沿已登记依赖传播，源文件摘要变化时保守返回该文件记录；未登记关系的影响仍需人工核查，不自动撤销历史验收。
-
-### 1.5 P10资产归档、索引与下游发现（阶段自主规范）
-
-P10是人物、场景、道具、静态特效及其图像目标记录的唯一专业归属阶段。P11/P12发现缺项时只登记需求并回退P10，不得在下游另建资产事实源或复制一份资产库。
-
-**目录由P10决定，不由P0配置。**
-- P10-T01接手时先读取共享产物登记及既有P10阶段交接报告中的实际源路径；优先沿用已有有效位置，不因进入新会话或新批次另建目录。未登记的旧文件只有在用户提供路径、既有阶段报告/项目状态明确指向，或其他明确输入给出定位时才可接管并核验；不得递归扫描项目目录后凭文件名猜测资产库。若无可验证定位，明确报告未登记/位置未知，再由P10选择新归档根路径，不覆盖未知旧文件。
-- 新项目尚无P10资产归档时，由P10在项目根目录内选择并报告实际资产根路径。推荐默认根目录为 `P10-视觉资产/`；项目既有命名或用户指定路径优先。人物、场景、道具、静态特效可按规模分目录，也可集中在少量Markdown源文件中；不强制每类一份文件，不创建空目录。
-- P10归档位置和组织方式记录在P10阶段报告及实际产物登记中；不得写入P0初始化配置，不得假设作品统一使用某个固定目录。
-- 目录调整由P10更新所属源文件位置及登记，稳定artifact_id和记录ID不随路径移动而改变。
-
-**事实源与索引只有一份。**
-- P10专业事实源是实际资产Markdown源文件内的 `N2D-RECORD` 记录：`kind=asset` 表示实体，`kind=variant` 表示同一实体的视觉变体，`kind=image_target` 表示具体图像目标。记录ID沿用项目现有资产ID体系；不得把artifact_id当作人物/场景/道具资产ID。
-- `asset_inventory` 登记P10主资产盘点源；`asset_supplement` 登记后续增量补充源。一个源文件可以包含多条记录；一个工作线可以有一个主盘点源及多个补充源。补充文件只记录新增/变更事实，不复制整份旧资产库。
-- 上述源文件本身就是P10专业索引内容；共享 `production.artifacts` 登记只保存源文件实际位置、P10归属、任务、版本及工作线/批次范围，供共享查询定位。不得另建一份可编辑的资产总表重复记录同一批资产。
-- 每个资产源必须使用顶层 `<!-- N2D-RECORD: 稳定记录ID -->` 锚点，紧接唯一JSON围栏；锚点ID与JSON的id相同。只允许 `asset`、`variant`、`image_target` 三类记录进入P10资产源。记录可保留专业字段及必要引用，不为通过机械检查删减专业内容。
-
-**归档登记与批次范围。**
-- P10主盘点若覆盖该工作线所有批次，登记 `range=all`；仅覆盖指定集数/批次的补充资产，登记准确的 `range` 标识。确需跨批次复用时，显式登记 `shared_with_ranges`；跨工作线共享使用既有 `shared_with`。不得将未确认共享默认扩大为全项目可见。
-- 每个P10资产源以独立稳定artifact_id登记，格式 `A-P10-...`；同时登记完整任务锚点（N2D-P10-T01/T03/T04/T05，对应字段为 `owner_task`）、实际相对路径、revision、source kind、workline及range。artifact_id标识源文件，记录ID标识源文件中的单项资产，二者不得混用。
-- 新增补充源使用新artifact_id；原源文件修订时保留原artifact_id并递增revision。内容发生变化不得沿用相同revision。移动文件但内容未变可保留revision，只更新实际路径。
-- 实际文件写入完成后再执行登记；登记不会替P10创建目录或资产正文。P10专业审查通过后，更新源登记状态并在阶段报告列出全部artifact_id。
-
-**机械发现与版本影响。**
-- 按工作线和批次查询资产：`python scripts/n2d.py project query --config CONFIG --workline LINE --range RANGE --kind asset`；别名、变体、图像目标分别使用 `alias`、`variant`、`image_target`。
-- 查询主剧本及可用资产上下文：`python scripts/n2d.py project context --config CONFIG --workline LINE --range RANGE`。
-- 源文件或资产版本变化后，使用 `project affected` 按源artifact_id、revision及sha256查询显式引用的受影响记录；针对单一批次可传该批range，需检查该工作线所有批次时传 `--range '*'`。机械结果是待专业复核清单，不自动判定下游全部重做。
-- 未登记、源文件缺失、无法读取、未索引、记录格式错误、批次范围未声明和确无匹配必须分别处理。任何覆盖不完整时不得报告“资产不存在”或“已完成全量查找”。
-- P10查询必须指定实际工作线及批次范围。旧记录没有range时可作为历史候选读取，但必须显示范围未核实，不得自动视为当前批次资产。
-
-**P10任务闭环。**
-- T01盘点输出必须说明主资产源/补充源的实际路径、覆盖工作线及批次、记录数量和未索引范围。
-- T03/T04完成的人物/场景/道具/静态特效资产必须归档到P10源文件，并通过共享登记可发现；不能只把提示词发在聊天中。
-- T05检查实际源文件、记录ID、归属任务、revision、引用关系及下游可查询性；机械登记通过不替代专业提示词验收。
-- 阶段报告列出实际产物路径、artifact_id、记录ID范围、revision、覆盖范围、专业审查和未决事项。只有P10任务完成、专业审查完成并向用户提交阶段报告后，才请求P10阶段确认。
+仅输出实际新增、变更、引用及必要关系，不重复旧库。实体、变体、图像目标、实际实例和计划参考分别表达；动态实例状态归P11。新可查询记录使用现有资产Markdown内的明确锚点及必要JSON围栏，事实只维护一次。当前查询识别 `<!-- N2D-RECORD: ID -->` 后紧接的json围栏，记录含id、kind（asset/variant/image_target）及必要事实；asset可含aliases、scene_refs，variant可含asset_ref。生产状态现有artifacts登记实际path、artifact_id、revision、kind（asset_inventory/asset_supplement）、workline，明确共享才登记shared_with。不新建平行台账；旧稿只读，未索引时人工核对。剧本版本变化仅复核实际受影响的资产及关系。资产源版本变化可使用 `python scripts/n2d.py project affected --config CONFIG --workline LINE --input CHANGE`，输入包含旧 artifact_id、revision、sha256；记录使用 uses 数组声明实际依赖。新记录采用统一 Ref：scope（project 必填、workline 按实际归属填写）、artifact_id、revision、sha256，以及可选 record_id、selector。revision 与 sha256 对应实际源版本及内容摘要；record_id 缺省表示产物级依赖。selector 仅在有明确稳定定位依据时登记；当前资产查询尚未验证细粒度选择器覆盖，按记录或产物保守处理并报告未验证。查询诊断过期、不可访问及产物身份不匹配的引用；错误身份不参与依赖传播。CHANGE 可选 record_id 限定明确记录，未选范围的变化仍未验证。查询沿已登记依赖传播，源文件摘要变化时保守返回该文件记录；未登记关系的影响仍需人工核查，不自动撤销历史验收。
 
 <!-- N2D-P10-M07 -->
 

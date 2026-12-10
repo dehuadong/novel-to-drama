@@ -29,7 +29,7 @@ def payload():
             "planned_generation_duration_ms": 6000,
             "entry_state_ref": ref("line-a", "storyboard", "r2"),
             "exit_state_ref": ref("line-a", "storyboard", "r2"),
-            "reference_plan_ref": ref("line-a", "A-P12-REFERENCE-PLAN", "r1"),
+            "reference_plan_ref": ref("line-a", "p12-reference-plan", "r1"),
             "ordered_spans": [
                 {"shot_ref": "SHOT-001", "source_domain": "shot:SHOT-001",
                  "source_interval": {"domain": "shot:SHOT-001", "start_ms": 0, "end_ms": 3000},
@@ -359,10 +359,7 @@ class ProjectQueryTests(unittest.TestCase):
             source.write_text(
                 '<!-- N2D-RECORD: SEG-001 -->\n\n```json\n'
                 + json.dumps({"id": "SEG-001", "kind": "generation_segment"}, ensure_ascii=False)
-                + "\n```\n", encoding="utf-8")
-            plan_source = root / "reference-plan.md"
-            plan_source.write_text(
-                '<!-- N2D-RECORD: REF-001 -->\n\n```json\n'
+                + "\n```\n\n<!-- N2D-RECORD: REF-001 -->\n\n```json\n"
                 + json.dumps({"id": "REF-001", "kind": "reference_plan"}, ensure_ascii=False)
                 + "\n```\n", encoding="utf-8")
             config = root / "project.json"
@@ -373,18 +370,12 @@ class ProjectQueryTests(unittest.TestCase):
             }, ensure_ascii=False), encoding="utf-8")
             (root / "state.json").write_text(json.dumps({
                 "project_id": "demo", "part": "production",
-                "artifacts": [
-                    {"artifact_id": "A-P12-SEGMENTS", "owner_phase": "P12", "owner_task": "N2D-P12-T03",
-                     "kind": "generation_segments", "path": "segments.md", "revision": "r1",
-                     "workline": "line-a", "range": "range-01"},
-                    {"artifact_id": "A-P12-PLAN", "owner_phase": "P12", "owner_task": "N2D-P12-T02",
-                     "kind": "reference_plan", "path": "reference-plan.md", "revision": "r1",
-                     "workline": "line-a", "range": "range-01"}
-                ]
+                "artifacts": [{"artifact_id": "p12-segments", "kind": "generation_segments",
+                               "path": "segments.md", "revision": "r1", "workline": "line-a"}]
             }), encoding="utf-8")
-            result = query(config, "line-a", "generation_segment", "SEG-001", range_id="range-01")
+            result = query(config, "line-a", "generation_segment", "SEG-001")
             self.assertEqual([row["id"] for row in result["records"]], ["SEG-001"])
-            refs = query(config, "line-a", "reference_plan", "REF-001", range_id="range-01")
+            refs = query(config, "line-a", "reference_plan", "REF-001")
             self.assertEqual([row["id"] for row in refs["records"]], ["REF-001"])
 
 
@@ -423,7 +414,7 @@ class VideoCLITests(unittest.TestCase):
             sources = [
                 ("storyboard.md", "SB-1", storyboard, "p11-board", "storyboard", "r2"),
                 ("asset.md", "A1", asset, "p10-assets", "asset_inventory", "r1"),
-                ("reference-plan.md", "RP1", ref_plan, "A-P12-REFERENCE-PLAN", "reference_plan", "r3")
+                ("reference-plan.md", "RP1", ref_plan, "p12-reference-plan", "reference_plan", "r3")
             ]
             artifacts = []
             for filename, ident, payload_data, artifact_id, kind, revision in sources:
@@ -431,10 +422,8 @@ class VideoCLITests(unittest.TestCase):
                     f"<!-- N2D-RECORD: {ident} -->\n\n```json\n"
                     + json.dumps(payload_data, ensure_ascii=False) + "\n```\n",
                     encoding="utf-8")
-                owner = ({"owner_phase": "P12", "owner_task": "N2D-P12-T02"}
-                         if kind == "reference_plan" else {})
                 artifacts.append({"artifact_id": artifact_id, "kind": kind, "path": filename,
-                                  "revision": revision, "workline": "line-a", **owner})
+                                  "revision": revision, "workline": "line-a"})
             (root / "state.json").write_text(json.dumps({
                 "schema_version": 1, "project_id": "demo", "part": "production",
                 "current_phase": "P12", "status": "pending", "open_questions": [],

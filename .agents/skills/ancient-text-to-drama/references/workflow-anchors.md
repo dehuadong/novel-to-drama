@@ -41,7 +41,7 @@
 | 阶段/锚点 | 专业职责与依据 | 下游可引用内容 | 事实维护及规则边界 |
 |---|---|---|---|
 | P10：N2D-P10-M07 | `visual-asset-prompt-design/references/image-prompt-delivery.md`：资产身份、版本、逻辑素材槽、图格/表示、素材计划与实际挂载状态 | P11/P12/P14按资产ID、版本、表示和引用职责消费 | 不在P11/P12/P14另建资产库或重复素材状态表 |
-| P11：N2D-P11-M07—N2D-P11-M09 | `storyboard-development/references/storyboard-and-state-templates.md`：N2D-P11-M07分镜与世界状态、N2D-P11-M08面板与生产故事板、N2D-P11-M09内容审查与局部返工（同文件三个独立锚点） | P12生成段引用镜头/相位及入口/出口状态；P14核对连续性 | P12/P14不另建世界状态事实源；文字分镜为主源，故事板源由P11-T04登记，镜头/相位/面板分别编号，P10资产通过canonical Ref引用。
+| P11：N2D-P11-M07—N2D-P11-M09 | `storyboard-development/references/storyboard-and-state-templates.md`：N2D-P11-M07分镜与世界状态、N2D-P11-M08面板与生产故事板、N2D-P11-M09内容审查与局部返工（同文件三个独立锚点） | P12生成段引用镜头/相位及入口/出口状态；P14核对连续性 | P12/P14不另建世界状态事实源 |
 | P12：N2D-P12-M02、N2D-P12-M03、N2D-P12-M05、N2D-P12-M06、N2D-P12-M07 | 生成段规划、参考素材接线、唯一七段式视频正文、跨段剪辑状态及段内声画同步 | P13消费已验收视频段与必要声音接口；P14消费完整段提示词及映射 | 模型适配文件可强化必要模板约束，不无意义复制全文；P13不重写P12原对白/生成内声画事实 |
 | P12：N2D-P12-M08 | `shot-prompt-design/references/prompt-quality-review.md`：正式质量分级、审查、诊改与复验规则 | P14终审复用同一规则 | P14可强化独立验收提醒，不建立冲突的Q0/Q1/Q2控制器 |
 | P13：N2D-P13-M01—N2D-P13-M04 | `audio-editing-design/references/voice-sound-music-editing.md`：声音基准、逐句后期配音、环境/动作声与音乐、跨段剪辑/声桥 | P14核对声音与剪辑交付 | 不重复维护剧本原对白、P12段内声音事实或P11镜头状态 |
@@ -59,7 +59,7 @@
 
 ## 项目状态文件
 
-P0确定项目根目录的实际位置，并提供项目配置入口。P0不得规划、配置或创建P10—P14阶段产物目录；各阶段的产物目录、专业索引和归档由所属阶段自主负责。共享生产状态只记录各阶段已经确定的实际产物位置、ID、版本和引用关系，不反向规定目录结构。每个已启用部分维护必要的最小业务状态；workflow-state.md仅为可选派生视图。禁止追加工作日志。
+P0确认实际配置路径及项目根，公共配置登记已启用部分、实际状态路径和必要输出路径。每个已启用部分维护最小业务状态；workflow-state.md仅为可选派生视图。旧布局和旧核验器不属于新版项目执行入口，不提供兼容读取；既有完成成果按用户确认的实际路径作为普通输入继承。禁止追加工作日志。
 
 推荐状态表：
 
@@ -71,39 +71,6 @@ P0确定项目根目录的实际位置，并提供项目配置入口。P0不得�
 阶段生命周期状态：`pending`、`in_progress`、`blocked`、`ready_for_review`、`accepted`。
 
 内容审查状态（`not_started`、`in_review`、`changes_requested`、`accepted`）必须记录。只有实际执行项目辅助核验时，才单独记录其结果（`passed`、`failed`、`passed_with_warnings`）；未执行无需为每个阶段补记状态。项目辅助核验结果不决定阶段是否 `accepted`。具体规则以 [phase-validation-spec.md](phase-validation-spec.md) 为准。
-
-## P10—P14产物归属、任务恢复与用户交接
-
-### 产物位置职责
-
-- P0只确定项目根目录，不提供P10—P14的output_paths。
-- P10—P14分别负责本阶段实际产物目录、文件组织、命名、专业索引及归档。P10资产源按P10-T01/T03/T04归档；P11故事板主源按P11-T04归档，二者使用各自阶段规范。
-- 共享生产状态中的产物登记记录实际位置，不得将登记位置反过来当作目录规划。
-- 产物登记至少包含稳定artifact_id、owner_phase、owner_task、实际相对项目根路径、revision、kind、workline、range及明确的共享范围（shared_with/shared_with_ranges，如有）。P10资产源（asset_inventory/asset_supplement）必须登记完整P10任务锚点和range；其他阶段按各自I03—I05实施批次落实，不提前假定其专业索引结构。
-- 登记和查询不得依赖固定阶段目录。文件不存在、未登记、未扫描、索引不可读和无匹配是不同结果。
-
-### 任务状态与阶段状态分离
-
-任务状态：`pending`、`in_progress`、`suspended`、`blocked`、`ready_for_review`、`awaiting_user_confirmation`、`completed`、`cancelled`。任务及阶段交接均按workline和range隔离，不能跨批次覆盖状态。
-
-阶段状态继续使用本文件前述阶段生命周期状态，不把任务状态直接写入阶段状态字段。挂起任务必须同时登记：原任务完整锚点、精确恢复位置（文件/章节/镜头/生成段等）、回退任务、原因、恢复条件、影响范围和恢复结果。恢复时必须确认恢复条件已满足；不得仅凭上游任务文件存在就恢复。
-
-### 阶段汇报和用户验收
-
-P10—P14每阶段交付报告必须列明：实际输入/版本、执行任务、实际产物路径/ID/版本、专业审查结论、未决事项、下游影响和可交接范围。
-
-阶段提交报告后，阶段交接状态为`awaiting_user_confirmation`。用户明确确认后记录`accepted`；用户要求修改则记录`changes_requested`。P13为可选阶段；只有用户确认该项目不启用P13时，才可将其交接记录为`not_applicable`。P14进入前必须确认P10、P11、P12均accepted，且P13为accepted或not_applicable。此交接状态独立于任务状态及阶段专业审查状态。确认不自动修改current_phase，不自动启动下一阶段。
-
-### 机械命令
-
-共享状态可通过`python scripts/n2d.py workflow`查询及执行明确授权的变更：
-- `status`：查看任务、挂起和阶段交接；
-- `task-set`：更新单项任务状态；
-- `suspend` / `resume`：建立挂起记录及按条件恢复；
-- `artifact-register`：登记阶段已归档的实际产物；
-- `phase-submit` / `phase-confirm`：提交阶段报告及记录用户决定；阶段入口核验会按工作线/批次检查上游用户交接。
-
-机械层只检查路径、ID、版本、状态和引用结构，不判断专业质量，不代替用户确认。
 
 ## 阶段锚点定义与退出条件
 

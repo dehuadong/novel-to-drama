@@ -45,44 +45,13 @@ def main(argv=None):
     prompt = sub.add_parser("prompt-check")
     prompt.add_argument("--input", required=True)
     project = sub.add_parser("project")
-    project.add_argument("action", choices=["query", "context", "affected", "affected-worklines", "audit"])
+    project.add_argument("action", choices=["query", "context", "affected"])
     project.add_argument("--config", required=True)
-    project.add_argument("--workline")
-    project.add_argument("--range")
+    project.add_argument("--workline", required=True)
     project.add_argument("--kind")
     project.add_argument("--id")
     project.add_argument("--at")
     project.add_argument("--input")
-    workflow = sub.add_parser("workflow")
-    workflow.add_argument("action", choices=["status", "task-set", "suspend", "resume",
-                                               "phase-submit", "phase-confirm", "artifact-register", "recovery-confirm", "recovery-review"])
-    workflow.add_argument("--config", required=True)
-    workflow.add_argument("--task")
-    workflow.add_argument("--workline")
-    workflow.add_argument("--range")
-    workflow.add_argument("--status")
-    workflow.add_argument("--note")
-    workflow.add_argument("--by-task")
-    workflow.add_argument("--reason")
-    workflow.add_argument("--resume-condition")
-    workflow.add_argument("--resume-locator")
-    workflow.add_argument("--recovery-ref", action="append")
-    workflow.add_argument("--require-local-confirmation", action="store_true")
-    workflow.add_argument("--recovery-workline")
-    workflow.add_argument("--recovery-range")
-    workflow.add_argument("--condition-met", action="store_true")
-    workflow.add_argument("--phase")
-    workflow.add_argument("--report-path")
-    workflow.add_argument("--artifact-ref", action="append", default=[])
-    workflow.add_argument("--decision")
-    workflow.add_argument("--artifact-id")
-    workflow.add_argument("--owner-phase")
-    workflow.add_argument("--path")
-    workflow.add_argument("--revision")
-    workflow.add_argument("--kind")
-    workflow.add_argument("--shared-with", action="append", default=[])
-    workflow.add_argument("--owner-task")
-    workflow.add_argument("--shared-with-range", action="append", default=[])
     compile_command = sub.add_parser("compile")
     compile_sub = compile_command.add_subparsers(dest="compile_kind", required=True)
     for compile_kind in ("image", "preview", "video", "audio", "package"):
@@ -93,8 +62,6 @@ def main(argv=None):
         if compile_kind in ("image", "preview", "video", "audio", "package"):
             command.add_argument("--config")
             command.add_argument("--workline")
-        if compile_kind in ("preview", "audio", "package"):
-            command.add_argument("--range")
     video_check = sub.add_parser("video-check")
     video_check.add_argument("--input", required=True)
     video_check.add_argument("--config")
@@ -209,8 +176,59 @@ def main(argv=None):
             if args.compile_kind == "package" and (getattr(args, "config", None) or getattr(args, "workline", None)):
                 if not args.config or not args.workline:
                     raise ConfigError("MISSING_FIELD", "package project resolution requires both --config and --workline")
-                from n2d_package import resolve_project_package
-                source_guards = resolve_project_package(data, args.config, args.workline, args.range)
+                from n2d_project import records
+                from n2d_core import select_part, inside, script_path
+                config_snapshot, config_root = load_config(args.config)
+                production_part = select_part(config_snapshot, "production")
+                state_path = inside(config_root, production_part["state_path"])
+                source_guards = [
+                    {"path": str(Path(args.config).resolve()),
+                     "sha256": hashlib.sha256(Path(args.config).read_bytes()).hexdigest()},
+                    {"path": str(state_path), "sha256": hashlib.sha256(state_path.read_bytes()).hexdigest()}
+                ]
+                project_data, project_root, indexed, project_diagnostics = records(args.config, args.workline)
+                for row in indexed:
+                    source_guards.append({
+                        "path": str(inside(project_root, row["source_locator"]["path"])),
+                        "sha256": row["version"]["sha256"]
+                    })
+                script_ref_for_guard = project_data.get("inputs", {}).get("script_ref")
+                if script_ref_for_guard:
+                    script_file = script_path(project_root, project_data)
+                    script_digest = hashlib.sha256(script_file.read_bytes()).hexdigest()
+                    source_guards.append({"path": str(script_file), "sha256": script_digest})
+                if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
+                    raise ConfigError("PACKAGE_SCOPE_MISMATCH", "package scope must match --config and --workline")
+                data["source_catalog"] = [{
+                    "scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                    "revision": row["version"]["revision"], "sha256": row["version"]["sha256"],
+                    "record_id": row["id"], "access": row["access"], "payload": row["payload"]
+                } for row in indexed]
+                script_ref = project_data.get("inputs", {}).get("script_ref")
+                if script_ref:
+                    script_file = script_path(project_root, project_data)
+                    script_bytes = script_file.read_bytes()
+                    data["source_catalog"].append({
+                        "scope": {"project": project_data["project_id"]},
+                        "artifact_id": script_ref.get("artifact_id", "script-input"),
+                        "revision": script_ref["revision"], "sha256": hashlib.sha256(script_bytes).hexdigest(),
+                        "record_id": script_ref.get("record_id", "SCRIPT"),
+                        "access": {"shared": True}, "payload": {"text": script_bytes.decode("utf-8")}
+                    })
+                data["project_index_diagnostics"] = project_diagnostics
+                data["resolved_source_versions"] = [{
+                    "scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                    "record_id": row["id"], "revision": row["version"]["revision"],
+                    "sha256": row["version"]["sha256"]
+                } for row in indexed]
+                if script_ref:
+                    data["resolved_source_versions"].append({
+                        "scope": {"project": project_data["project_id"]},
+                        "artifact_id": script_ref.get("artifact_id", "script-input"),
+                        "record_id": script_ref.get("record_id", "SCRIPT"),
+                        "revision": script_ref["revision"],
+                        "sha256": hashlib.sha256(script_bytes).hexdigest()
+                    })
             resolved_image_records = None
             if args.compile_kind in ("image", "preview"):
                 validation = {"status": "OK", "diagnostics": []}
@@ -226,28 +244,20 @@ def main(argv=None):
                     protected.extend(inside(root, a["path"]) for a in state.get("artifacts", []))
                     source_guards = [{"path": str(p), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
                                      for p in protected if p.is_file()]
-                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline,
-                                                                           args.range if args.compile_kind == "preview" else None)
-                    expected_scope = {"project": project_data["project_id"], "workline": args.workline}
-                    if args.compile_kind == "preview" and args.range is not None:
-                        expected_scope["range"] = args.range
-                    if data.get("scope") != expected_scope:
-                        raise ConfigError("IMAGE_SCOPE_MISMATCH", "image scope must match project/workline/range")
+                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
+                    if data.get("scope") != {"project": project_data["project_id"], "workline": args.workline}:
+                        raise ConfigError("IMAGE_SCOPE_MISMATCH", "image scope must match project/workline")
                     resolved = []
                     if args.compile_kind == "preview":
                         ref = data.get("storyboard_ref")
-                        if (not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict)
-                                or not ref.get("record_id") or not isinstance(ref["scope"].get("range"), str)):
-                            raise ConfigError("INVALID_REFERENCE", "preview requires canonical storyboard_ref with explicit source range")
+                        if not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict) or not ref.get("record_id"):
+                            raise ConfigError("INVALID_REFERENCE", "preview requires canonical storyboard_ref")
                         rows, error = reference_targets(ref, project_data["project_id"], indexed)
                         if error or len(rows) != 1:
                             raise ConfigError(error or "AMBIGUOUS_REFERENCE", str(ref))
                         row = rows[0]
-                        if (row["kind"] != "storyboard" or row["source_locator"]["owner_phase"] != "P11"
-                                or row["access"]["shared"]):
+                        if row["kind"] != "storyboard" or row["access"]["shared"]:
                             raise ConfigError("INVALID_STORYBOARD_SOURCE", str(ref))
-                        if args.range is not None and row["scope"].get("range") not in (args.range, "all"):
-                            raise ConfigError("STORYBOARD_RANGE_MISMATCH", str(ref))
                         if ref["revision"] != row["version"]["revision"] or (ref.get("sha256") and ref["sha256"] != row["version"]["sha256"]):
                             raise ConfigError("STALE_REFERENCE", str(ref))
                         if "selector" in ref:
@@ -294,7 +304,7 @@ def main(argv=None):
                     if not args.config or not args.workline:
                         raise ConfigError("MISSING_FIELD", "video project resolution requires both --config and --workline")
                     from n2d_project import records
-                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline, getattr(args, "range", None))
+                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
                     if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
                         raise ConfigError("PACKAGE_SCOPE_MISMATCH", "video scope must match --config and --workline")
                     from n2d_video import validate_segment_sources
@@ -381,10 +391,8 @@ def main(argv=None):
                         if identity in seen_versions:
                             continue
                         seen_versions.add(identity)
-                        ref_scope = ref.get("scope", {})
                         matches = [row for row in catalog
-                                   if isinstance(row.get("scope"), dict)
-                                   and all(row["scope"].get(key) == value for key, value in ref_scope.items())
+                                   if row.get("scope") == ref.get("scope")
                                    and row.get("artifact_id") == ref.get("artifact_id")
                                    and row.get("revision") == ref.get("revision")
                                    and (ref.get("record_id") is None or row.get("record_id") == ref.get("record_id"))]
@@ -486,17 +494,13 @@ def main(argv=None):
             elif result["status"] == "PARTIAL":
                 code = 2
         elif args.operation == "project":
-            from n2d_project import query, context, affected, affected_worklines, audit_artifacts
-            if args.action != "affected-worklines" and not args.workline:
-                raise ConfigError("MISSING_FIELD", "workline")
-            if args.action == "audit":
-                result = audit_artifacts(args.config, args.workline, args.range)
-            elif args.action == "query":
+            from n2d_project import query, context, affected
+            if args.action == "query":
                 if not args.kind:
                     raise ConfigError("MISSING_FIELD", "kind")
-                result = query(args.config, args.workline, args.kind, args.id, args.at, args.range)
+                result = query(args.config, args.workline, args.kind, args.id, args.at)
             elif args.action == "context":
-                result = context(args.config, args.workline, args.range)
+                result = context(args.config, args.workline)
             else:
                 if not args.input:
                     raise ConfigError("MISSING_FIELD", "input")
@@ -506,61 +510,20 @@ def main(argv=None):
                     scope = change["scope"]
                     if not isinstance(scope, dict) or scope.get("project") != data["project_id"]:
                         raise ConfigError("REFERENCE_SCOPE_MISMATCH", str(scope))
-                if args.action == "affected-worklines":
-                    result = affected_worklines(args.config, change["artifact_id"], change["revision"],
-                                                change["sha256"], change.get("record_id"), change.get("selector"))
-                else:
-                    result = affected(args.config, args.workline, change["artifact_id"],
+                result = affected(args.config, args.workline, change["artifact_id"],
                                   change["revision"], change["sha256"], change.get("record_id"),
-                                  change.get("scope", {}).get("workline"), change.get("package"), change.get("selector"),
-                                  args.range)
+                                  change.get("scope", {}).get("workline"), change.get("package"), change.get("selector"))
             envelope["result"] = result
             envelope["scope"] = result["scope"]
             envelope["coverage"] = result["coverage"]
             envelope["diagnostics"] = result["diagnostics"]
-            if args.action == "audit":
-                envelope["input_versions"] = {"artifacts": [
-                    {"artifact_id": item["artifact_id"], "revision": item["revision"]}
-                    for item in result["artifacts"]]}
-            else:
-                envelope["input_versions"] = {"records": [
-                    {"id": row["id"], "scope": row["scope"], "version": row["version"]}
-                    for row in result["records"]]}
+            envelope["input_versions"] = {"records": [
+                {"id": row["id"], "scope": row["scope"], "version": row["version"]}
+                for row in result["records"]]}
             if "script" in result:
                 envelope["input_versions"]["script"] = {k: result["script"][k] for k in ("revision", "sha256")}
             if result["diagnostics"]:
                 envelope["status"], code = "PARTIAL", 2
-        elif args.operation == "workflow":
-            from n2d_workflow import (workflow_status, set_task_status, suspend_task, confirm_recovery_artifacts,
-                                      resume_task, submit_phase, confirm_phase, register_artifact)
-            if args.action == "status":
-                result = workflow_status(args.config)
-            elif args.action == "task-set":
-                result = set_task_status(args.config, args.task, args.status, args.note, args.workline, args.range)
-            elif args.action == "suspend":
-                result = suspend_task(args.config, args.task, args.by_task, args.reason,
-                                      args.resume_condition, args.resume_locator,
-                                      args.workline, args.range, args.recovery_ref, args.require_local_confirmation,
-                                      args.recovery_workline, args.recovery_range)
-            elif args.action in ("recovery-confirm", "recovery-review"):
-                result = confirm_recovery_artifacts(args.config, args.task, args.note, args.workline, args.range,
-                                                    review_only=args.action == "recovery-review")
-            elif args.action == "resume":
-                result = resume_task(args.config, args.task, args.condition_met, args.note, args.workline, args.range)
-            elif args.action == "phase-submit":
-                result = submit_phase(args.config, args.phase, args.report_path, args.artifact_ref,
-                                      args.workline, args.range)
-            elif args.action == "phase-confirm":
-                result = confirm_phase(args.config, args.phase, args.decision, args.note,
-                                       args.workline, args.range)
-            else:
-                result = register_artifact(args.config, args.artifact_id, args.owner_phase,
-                                           args.path, args.revision, args.kind, args.workline,
-                                           args.shared_with, args.owner_task, args.range,
-                                           args.shared_with_range)
-            envelope["result"] = result
-            envelope["scope"] = {"config": str(Path(args.config).resolve()), "action": args.action}
-            envelope["coverage"] = {"workflow_state": 1}
         elif args.operation == "storyboard":
             from n2d_storyboard import validate, apply_events
             data = read_json(args.input)
