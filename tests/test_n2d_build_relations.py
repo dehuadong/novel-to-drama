@@ -115,3 +115,26 @@ class BuildRelationTests(unittest.TestCase):
             result = affected("config", "a", "script-input", "r2", "2" * 64)
         self.assertEqual({item["id"] for item in result["records"]}, {"A", "B"})
         self.assertEqual(a["payload"]["uses"][0]["revision"], "r1")
+
+    def test_script_impact_unverified_and_same_revision_changed_content(self):
+        from unittest.mock import patch
+        from n2d_project import affected
+        a = row("A")
+        ref = {"scope": {"project": "demo"}, "artifact_id": "script-input",
+               "revision": "r1", "sha256": "1" * 64}
+        a["payload"]["relations"] = [{"role": "build_dependency", "to": ref}]
+        current = {"revision": "r1", "sha256": "2" * 64}
+        with patch("n2d_project.records", return_value=({"project_id": "demo"}, None, [a], [])):
+            with patch("n2d_project.read_script", return_value=current):
+                result = affected("config", "a", "script-input", "r1", "2" * 64)
+                self.assertEqual([r["id"] for r in result["records"]], ["A"])
+                self.assertNotIn("SCRIPT_DEPENDENCY_COVERAGE_UNVERIFIED", [d["code"] for d in result["diagnostics"]])
+                del ref["sha256"]
+                result = affected("config", "a", "script-input", "r1", "2" * 64)
+                self.assertIn("SCRIPT_BASELINE_UNVERIFIED", [d["code"] for d in result["diagnostics"]])
+                a["payload"]["relations"] = []
+                result = affected("config", "a", "script-input", "r1", "2" * 64)
+                self.assertIn("SCRIPT_DEPENDENCY_COVERAGE_UNVERIFIED", [d["code"] for d in result["diagnostics"]])
+            with patch("n2d_project.read_script", side_effect=ConfigError("SCRIPT_NOT_FOUND", "missing")):
+                result = affected("config", "a", "script-input", "r1", "2" * 64)
+                self.assertIn("SCRIPT_SOURCE_UNVERIFIED", [d["code"] for d in result["diagnostics"]])
