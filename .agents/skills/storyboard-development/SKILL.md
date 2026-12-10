@@ -7,6 +7,8 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 <!-- N2D-ENTRY-P11 | skill: storyboard-development | phase: N2D-P11 -->
 
+直接消费剧本正文的本阶段产物，必须在读取正文时通过 `project context --config FILE --workline WORKLINE` 取得实际剧本 revision 和 SHA-256，并在对应 N2D-RECORD 的 `uses` 中登记 Ref：scope 为 {project: 实际项目ID}，artifact_id 为 script-input，record_id 为 SCRIPT，revision 和 sha256 为本产物实际消费值。仅间接消费剧本的产物沿既有 build_dependency 追踪。不得因查询或其他批次更新而刷新旧消费基线；只有实际复核或修订该产物后才更新其消费引用。剧本变更时以 script-input、当前 revision 和 sha256 构造 CHANGE.json，调用 project affected 核对受影响范围；来源或依赖未验证时不得宣称无影响。
+
 ## 执行原则
 P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定结构、已选画风和必要模板为输入。P11设计导演节拍、世界空间中的人物动作、摄影机投影及状态事件；不承担P12生成段编译，也不改写剧情。主产物为文字分镜，空间图/故事板/预演附件根据明确的预演交付需求与风险决定是否制作。允许计划素材占位，不要求真实图片、视频或音频。
 
