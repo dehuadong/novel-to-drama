@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from n2d_core import ConfigError, inside, load_config, script_path, select_part, verify_source_guards
+from n2d_core import ConfigError, inside, load_config, script_path, read_script, select_part, verify_source_guards
 
 
 class CoreTests(unittest.TestCase):
@@ -58,6 +58,28 @@ class CoreTests(unittest.TestCase):
         self.data["inputs"]["script_ref"]["external_read_only"] = True
         self.assertEqual(script_path(self.root, self.data), script)
         self.assertEqual(script.read_text(encoding="utf-8"), "原稿")
+
+    def test_script_revision_and_content_validation(self):
+        script = self.root / "script.txt"
+        script.write_text("正文", encoding="utf-8")
+        ref = {"path": "script.txt", "revision": "v1"}
+        self.data["inputs"]["script_ref"] = ref
+        for invalid in (True, 1, [], " ", None):
+            ref["revision"] = invalid
+            with self.assertRaises(ConfigError) as caught:
+                read_script(self.root, self.data)
+            self.assertEqual(caught.exception.code, "SCRIPT_REQUIRED")
+        ref["revision"] = "v1"
+        self.assertEqual(read_script(self.root, self.data)["sha256"],
+                         hashlib.sha256(script.read_bytes()).hexdigest())
+        script.write_bytes(b"\\xff")
+        with self.assertRaises(ConfigError) as caught:
+            read_script(self.root, self.data)
+        self.assertEqual(caught.exception.code, "SCRIPT_UNREADABLE")
+        script.write_text(" ", encoding="utf-8")
+        with self.assertRaises(ConfigError) as caught:
+            read_script(self.root, self.data)
+        self.assertEqual(caught.exception.code, "SCRIPT_EMPTY")
 
     def test_state_collision(self):
         self.data["parts"]["screenplay"] = {"state_path": "状态.json"}
