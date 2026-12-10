@@ -422,6 +422,22 @@ class WorkflowStateTests(unittest.TestCase):
         self.assertNotIn("NO_REGISTERED_ARTIFACTS", codes)
 
 
+    def test_query_distinguishes_unindexed_unreadable_and_confirmed_absence(self):
+        path = "custom-assets/character.md"
+        self.write_asset_source(path, "CHAR-099")
+        register_artifact(self.config, "A-P10-QUERY", "P10", path, "r1",
+                          "asset_inventory", "line-a", owner_task="N2D-P10-T01", range_id="all")
+        def codes():
+            return {d["code"] for d in query(self.config, "line-a", "asset", "ABSENT",
+                                             range_id="range-01")["diagnostics"]}
+        self.assertIn("NO_INDEXED_MATCH", codes())
+        (self.root / path).write_bytes(b"\xff")
+        self.assertIn("ARTIFACT_SOURCE_UNREADABLE", codes())
+        self.assertNotIn("NO_INDEXED_MATCH", codes())
+        (self.root / path).write_text("No record anchors", encoding="utf-8")
+        self.assertIn("UNINDEXED_SOURCE", codes())
+        self.assertNotIn("NO_INDEXED_MATCH", codes())
+
     def test_unregistered_sources_do_not_claim_confirmed_no_match(self):
         result = query(self.config, "line-a", "asset", "missing")
         codes = {item["code"] for item in result["diagnostics"]}
