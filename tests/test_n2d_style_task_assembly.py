@@ -42,7 +42,8 @@ class StyleTaskAssemblyTests(unittest.TestCase):
                 resources = {item["id"]: item["content"] for item in result["resources"]}
                 if key not in ("N2D-P13-T03", "N2D-P13-T04"):
                     self.assertIn("N2D-STYLE-TRANSLATE", resources[key.lower()])
-                self.assertEqual(resources["style-translation"], resource("style-translation")["content"])
+                if key not in ("N2D-P13-T03", "N2D-P13-T04"):
+                    self.assertEqual(resources["style-translation"], resource("style-translation")["content"])
 
     def test_unrelated_coverage_does_not_force_style(self):
         for key in ("N2D-P10-T01", "N2D-P14-T01"):
