@@ -228,6 +228,49 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p12-m02", {item["id"] for item in p12_review["resources"]})
         self.assertNotIn("n2d-p12-m03", {item["id"] for item in p12_review["resources"]})
 
+
+    def test_p10_p11_p12_skill_artifact_routes_are_explicit(self):
+        root = Path(__file__).resolve().parents[1]
+        checks = {
+            ".agents/skills/visual-asset-prompt-design/SKILL.md": (
+                "output_paths.assets", "P10-assets", "characters.md", "scenes.md",
+                "props.md", "static-vfx.md", "N2D-RECORD", "project query",
+                "project affected", "任务前资源完整读取阻断",
+            ),
+            ".agents/skills/storyboard-development/SKILL.md": (
+                "output_paths.storyboards", "P11-storyboards", "episode-001.md",
+                "N2D-P10-T04", "N2D-P10-M06", "原任务恢复",
+                "任务前资源完整读取阻断",
+            ),
+            ".agents/skills/shot-prompt-design/SKILL.md": (
+                "output_paths.video_prompts", "P12-video-prompts", "episode-001.md",
+                "N2D-P10", "N2D-P11", "generation_segment", "reference_plan",
+                "任务前资源完整读取阻断",
+            ),
+        }
+        for relative, required in checks.items():
+            content = (root / relative).read_text(encoding="utf-8")
+            with self.subTest(skill=relative):
+                for token in required:
+                    self.assertIn(token, content)
+                self.assertNotRegex(content, r"按需|视情况|必要时")
+                self.assertNotRegex(content, r"(?m)^\\s+index/")
+
+    def test_p10_p12_resource_condition_keys_are_declared(self):
+        root = Path(__file__).resolve().parents[1]
+        definitions = index(root, "task-definitions.json", "tasks")
+        def keys(rule):
+            if rule.get("op") == "all":
+                return set().union(*(keys(child) for child in rule["rules"]))
+            return {rule["key"]}
+        for task_id, definition in definitions.items():
+            if not task_id.startswith(("N2D-P10-", "N2D-P11-", "N2D-P12-")):
+                continue
+            declared = set(definition.get("context_choices", {})) | set(definition.get("optional_context_choices", {}))
+            for item in definition.get("conditional_resources", []):
+                with self.subTest(task=task_id, resource=item["resource_id"]):
+                    self.assertTrue(keys(item["condition"]) <= declared)
+
     def test_p12_p13_p14_task_and_module_registration(self):
         expected = {"P12": (5, 8), "P13": (4, 4), "P14": (5, 5)}
         root = Path(__file__).resolve().parents[1]
