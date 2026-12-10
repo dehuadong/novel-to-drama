@@ -202,6 +202,8 @@ P9上述任务均通过 ai-screenplay-development 定位 references/p9-editorial
 
 复用已有成果，核对实际路径和输入，避免覆盖，确认适用路线。
 
+production 的 `inputs.script_ref` 必须定位用户授权的实际可读剧本，包含 `path` 和非空字符串 `revision`；项目外路径必须明确 `external_read_only: true`。P9正式交付来源须依据正式交付信息定位唯一完整定稿；用户直接指定已有剧本时，不要求或虚构 READY_FOR_HANDOFF，不读取P9任务状态重新验收。两类来源使用同一输入引用契约。当前正文的 SHA-256 由实际读取计算，不等于产物已消费版本；读取不授予修改源稿权限。输入缺失、不可读或版本标识无效时明确报告，不扫描目录猜测替代输入。
+
 <!-- N2D-P0-T05 -->
 
 ### N2D-P0-T05：初始化交付

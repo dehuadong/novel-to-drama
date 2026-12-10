@@ -92,7 +92,8 @@ def select_part(data, part):
 def script_path(root, data):
     """External scripts require explicit read-only authorization."""
     ref = data["inputs"].get("script_ref")
-    if not isinstance(ref, dict) or not ref.get("revision"):
+    if (not isinstance(ref, dict) or not isinstance(ref.get("revision"), str)
+            or not ref["revision"].strip()):
         raise ConfigError("SCRIPT_REQUIRED", "script_ref.path and revision required")
     value = ref.get("path")
     if not isinstance(value, str) or not value.strip():
@@ -103,6 +104,20 @@ def script_path(root, data):
     if not path.is_file():
         raise ConfigError("SCRIPT_NOT_FOUND", str(path))
     return path
+
+
+def read_script(root, data):
+    """Read the selected UTF-8 script and identify its current content, without writing it."""
+    path = script_path(root, data)
+    try:
+        raw = path.read_bytes()
+        content = raw.decode("utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise ConfigError("SCRIPT_UNREADABLE", str(path)) from exc
+    if not content.strip():
+        raise ConfigError("SCRIPT_EMPTY", str(path))
+    return {"path": str(path), "revision": data["inputs"]["script_ref"]["revision"],
+            "sha256": hashlib.sha256(raw).hexdigest(), "content": content}
 
 
 def initialize(config_path, data, *, apply=False, extend=False):
@@ -157,7 +172,7 @@ def _initialize(config_path, data, *, apply=False, extend=False):
     added = set(data["parts"]) - set(old["parts"] if old else {})
     if not added:
         raise ConfigError("NO_NEW_PART", str(config_path))
-    script = script_path(root, data) if "production" in data["parts"] else None
+    script = Path(read_script(root, data)["path"]) if "production" in data["parts"] else None
     writes = {}
     for name in sorted(added):
         target = inside(root, data["parts"][name]["state_path"])
