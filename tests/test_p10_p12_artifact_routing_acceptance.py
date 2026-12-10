@@ -194,6 +194,11 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             self.assertIn(board.returncode, (0, 2), board.stdout + board.stderr)
             self.assertEqual(json.loads(board.stdout)["result"]["records"][0]["source_locator"]["path"],
                              "P11-storyboards/episode-001.md")
+            video_body = video_path.read_text(encoding="utf-8").split("<!-- N2D-RECORD:", 1)[0]
+            for section in ("【画幅风格】", "【场景资产】", "【核心人物】", "【站位声明】",
+                            "【时间轴分镜】", "【音效】", "【强制禁止项】"):
+                self.assertIn(section, video_body)
+            self.assertNotIn("N2D-RECORD", video_body)
             segment = query("generation_segment", "SEG-001")
             self.assertIn(segment.returncode, (0, 2), segment.stdout + segment.stderr)
             self.assertEqual(json.loads(segment.stdout)["result"]["records"][0]["source_locator"]["path"],
