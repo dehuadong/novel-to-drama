@@ -36,7 +36,7 @@ class CLITests(unittest.TestCase):
             self.assertEqual(self.invoke(*check, "P11", code=2)["status"], "PARTIAL")
             self.assertEqual(self.invoke(*check, "P11", "--workline", "x", code=1)["status"], "ERROR")
             context = root / "context.json"
-            context.write_text(json.dumps({"character_board": "char-8", "group_board": False, "identity_master_state": "planned"}), encoding="utf-8")
+            context.write_text(json.dumps({"character_board": "char-8", "group_board": False, "identity_master_state": "planned", "appearance_variant": False}), encoding="utf-8")
             result = self.invoke("task", "N2D-P10-T03", "--context", context)
             self.assertEqual(result["status"], "OK")
             self.assertIn("n2d-p10-tpl-char-8", {r["id"] for r in result["result"]["resources"]})
