@@ -73,7 +73,7 @@ P12消费P10已验收的视觉资产/风格及P11已验收的文字分镜、状�
 
 ### 上游资产与分镜查找
 
-1. 从production状态 `artifacts` 读取当前workline登记的P10资产、P11分镜及相关预演记录；通过 `python scripts/n2d.py project query --config FILE --workline WORKLINE --kind asset|alias|variant|storyboard|generation_segment|reference_plan --id ID` 查询明确登记记录。
+1. 从production状态 `artifacts` 读取当前workline登记的P10资产、P11分镜及相关预演记录；分别使用 `--kind asset`、`--kind alias`、`--kind variant`、`--kind storyboard`、`--kind generation_segment` 或 `--kind reference_plan` 查询明确登记记录，并以 `--id ID` 指定稳定记录ID。
 2. 按返回的 `source_locator.path` 读取真实源文件及正文，核对资产/分镜身份、版本、状态、镜头/相位映射及素材引用职责；计划引用不等于真实媒体已生成或挂载。
 3. 查询返回 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH`、路径错误或登记诊断时，先核对production状态 `artifacts`、源文件、N2D-RECORD锚点和JSON围栏；不得把查询失败当成上游产物不存在。不得扫描无关目录。
 4. P10资产缺失或静态身份/场景/道具事实错误时，记录当前P12任务ID、集号、生成段ID及引用对象，返回N2D-P10对应完整任务和专业模块；P11导演节拍、空间、站位、动作、摄影、镜头或预演设计错误时，返回N2D-P11对应完整任务和专业模块。不得在P12正文里覆盖或重做上游专业事实。
@@ -85,7 +85,7 @@ P12消费P10已验收的视觉资产/风格及P11已验收的文字分镜、状�
 
 ### 上游修订后的原任务恢复
 
-需要返回P10/P11时，在现有任务交接/当前工作记录中保留：原任务ID、workline/集号、原文件路径、生成段ID及标题锚点、当前完成边界、问题类别、上游任务/模块及恢复条件。上游修订和登记更新后，运行 `python scripts/n2d.py project affected --config FILE --workline WORKLINE --input CHANGE.json` 核对显式登记依赖并审阅覆盖未验证诊断；该结果不提供语义影响自动推断。回到原文件原生成段位置，按原范围继续并复核受影响引用，不重做无关生成段。
+需要返回P10/P11时，在现有任务交接/当前工作记录中保留：原任务ID、workline/集号、原文件路径、生成段ID及标题锚点、当前完成边界、问题类别、上游任务/模块及恢复条件。上游修订和登记更新后，使用源artifact_id、最新revision、文件SHA-256及 `scope: {project, workline}` 构造CHANGE.json；局部记录变化可附record_id。运行 `python scripts/n2d.py project affected --config FILE --workline WORKLINE --input CHANGE.json` 核对显式登记依赖并审阅 `DEPENDENCY_COVERAGE_UNVERIFIED` 等诊断；该结果不提供语义影响自动推断。回到原文件原生成段位置，按原范围继续并复核受影响引用，不重做无关生成段。
 
 ## 参考资料
 
