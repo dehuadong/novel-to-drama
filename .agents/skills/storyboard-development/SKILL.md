@@ -35,6 +35,9 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 
 ## 产物归档、查找与跨阶段回退
 
+发生上游回退时必须读取 ancient-text-to-drama/references/workflow-anchors.md 的“回退与变更传播”章节；剧本事实、行动或因果问题按总控路由进入对应 P9 专业任务（用户直接提供剧本时遵循实际授权），不得用镜头或提示词改写掩盖源头问题。保留原任务精确位置，复核影响后恢复。
+
+
 ### 固定归档位置
 读取项目实际配置：`python scripts/n2d.py config --config FILE --part production`。P11分镜根目录优先使用 `parts.production.output_paths.storyboards`；未声明时使用项目根下 `P11-storyboards`。路径相对项目根解析，不得自行新建平行根目录。按实际集号保存为 `episode-001.md`、`episode-002.md`；非分集作品使用已确认的稳定场次号或批次号，不伪造集号。仅当本批交付范围包含预演附件时创建 `previews/`，纯文字分镜不创建空目录。
 
