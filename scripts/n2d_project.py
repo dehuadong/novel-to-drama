@@ -264,17 +264,19 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
             if (revision, sha256) != (current["revision"], current["sha256"]):
                 diagnostics.append({"code": "SCRIPT_SOURCE_VERSION_MISMATCH"})
             else:
+                registered = False
                 for row in rows:
                     refs = build_refs(row) + [rel.get("to") for rel in row["payload"].get("relations", [])
                                               if rel.get("role") == "build_dependency"]
                     refs = [ref for ref in refs if is_script_ref(ref, data["project_id"])]
+                    registered = registered or bool(refs)
                     if any(not ref.get("revision") or not ref.get("sha256") for ref in refs):
                         diagnostics.append({"code": "SCRIPT_BASELINE_UNVERIFIED", "id": row["id"]})
                     if any(ref.get("revision") and ref.get("sha256") and
                            (ref["revision"], ref["sha256"]) != (revision, sha256) for ref in refs):
                         if row not in changed:
                             changed.append(row)
-                if not any(is_script_ref(ref, data["project_id"]) for row in rows for ref in build_refs(row)):
+                if not registered:
                     diagnostics.append({"code": "SCRIPT_DEPENDENCY_COVERAGE_UNVERIFIED"})
     elif not candidates:
         diagnostics.append({"code": "NO_INDEXED_MATCH"})
