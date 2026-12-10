@@ -24,12 +24,12 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 读取 `../visual-asset-prompt-design/references/style-library/translation.md`（N2D-STYLE-TRANSLATE），继承已确认风格基准，按实际镜头任务转译适用候选，不重新选型。按节拍设计景别、摄影几何、构图、运镜、光线和镜头；调用 N2D-P11-M04；当镜头包含身体对抗、武器交锋、追逐或其他需要编排动作因果的复杂动作时，必须完整读取 N2D-P11-M05；当镜头包含术法、异象、超自然现象或视觉特效表现时，必须完整读取 N2D-P11-M06。两类对象均不存在时，分别明确不调用对应模块。
 <!-- N2D-P11-T04 -->
 ### N2D-P11-T04｜分镜与故事板、预演
-按 N2D-STYLE-TRANSLATE（`../visual-asset-prompt-design/references/style-library/translation.md`）核对面板风格与继承证据。完成逐镜文字分镜与状态增量，调用 N2D-P11-M07、N2D-P11-M08。当交付范围包含生产故事板、剧情推演格、线稿卡或人工预演附件时，必须完整读取 N2D-P11-M08 对应模板和验收要求；当交付仅包含文字分镜与状态记录时，仍读取 M08 的职责边界及路由部分，不制作故事板或预演附件，并明确记录该交付决定。
+按 N2D-STYLE-TRANSLATE（`../visual-asset-prompt-design/references/style-library/translation.md`）核对面板风格与继承证据。完成逐镜文字分镜与状态增量，调用 N2D-P11-M07，并明确填写 storyboard_artifact。当交付范围包含生产故事板、剧情推演格、线稿卡或人工预演附件时，必须完整读取 N2D-P11-M08 及对应模板和验收要求；当交付仅包含文字分镜与状态记录时，明确填写 storyboard_artifact=false，不装配N2D-P11-M08、不制作故事板或预演附件。
 <!-- N2D-P11-T05 -->
 ### N2D-P11-T05｜专业审查与交接
 读取 N2D-STYLE-TRANSLATE（`../visual-asset-prompt-design/references/style-library/translation.md`），审查风格基准及实际变化。审查剧情忠实、空间可拍性、动作因果、连续性、台词、映射及交接；调用 N2D-P11-M09，局部修订后交付P12。
 
-模块可按实际任务迭代，不是不可回退的机械瀑布。N2D-P11-T02必须明确填写 complex_space；N2D-P11-T03必须明确填写 action_complexity、spell_vfx、style_fit。触发事实存在时必须读取对应模块，不得因熟悉模板或时间限制省略；触发事实不存在时明确标记 false 并不装配该模块。故事板/预演是否制作按T04的交付范围决定，不以“按需”作为调用判断。P12生成段规划后可回填映射并复核受影响镜头，但不得反向改变已验收剧情。
+模块可按实际任务迭代，不是不可回退的机械瀑布。N2D-P11-T02必须明确填写 complex_space；N2D-P11-T03必须明确填写 action_complexity、spell_vfx、style_fit；N2D-P11-T04必须明确填写 storyboard_artifact。触发事实存在时必须读取对应模块，不得因熟悉模板或时间限制省略；触发事实不存在时明确标记 false 并不装配该模块。故事板/预演是否制作按T04的交付范围决定，不以“按需”作为调用判断。P12生成段规划后可回填映射并复核受影响镜头，但不得反向改变已验收剧情。
 
 ## 正式模块资源
 - N2D-P11-M01：references/director-decision-and-beats.md
