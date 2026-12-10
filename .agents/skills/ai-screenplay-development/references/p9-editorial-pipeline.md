@@ -162,6 +162,9 @@ P9达到 `READY_FOR_HANDOFF` 时，正式交付至少包含以下三份可直接
 
 分批源文件与详细审查记录保留在`底稿/`，供P9局部修订和追溯；不要求将全部原始审稿发言、每轮措辞对照或内部工作表交付下游。历史版本由Git及既有产物登记保存，不能在`定稿/`堆放多个无差别的“最终版”。
 
+下游发现正式剧本问题时，按总控 workflow-anchors.md 的“回退与变更传播”保留原任务上下文；按问题性质定位 N2D-EXEC-P9-T02、N2D-EXEC-P9-T03、N2D-EXEC-P9-T04 或 N2D-EXEC-P9-T05，完成必要复审及 N2D-EXEC-P9-T08 正式交付复核后，更新实际受影响的交付文件及登记，再由制作侧查询影响并恢复原任务。
+
+
 artifact-manifest及项目配置必须明确登记底稿源文件与定稿交付文件的路径、类别、版本及正式交付状态。登记沿用项目现有artifact-manifest结构，不另造P9专用注册表或字段协议：每个实际文件使用唯一artifact_id，记录准确相对path、artifact_type、phase_anchor=`N2D-P9`、version及项目既有status；作品/工作线从路径和项目现有登记范围识别。分批源稿登记为screenplay_batch等底稿类；完整剧本、验收摘要和交接说明分别登记为screenplay/complete_screenplay、screenplay_review或项目已有对应类型。每个作品/工作线只能有一个当前有效的正式完整剧本入口，旧版本由Git及历史登记追溯，不得与当前定稿并列标记有效。
 
 若项目已启用production部分，production-config的`inputs.script_ref.path`与`revision`必须精确指向该作品/工作线`定稿/完整剧本.md`及其版本；不得指向底稿分批稿、历史汇编稿或摘要。若尚未启用production，不创建空production配置，也不虚构下游输入。P10/P11/P12通过现有配置的script_ref继承同一正文入口；无需再建一份平行剧本索引。下游只能通过登记入口定位`定稿/`中的唯一完整剧本，不得扫描`底稿/`、自行拼接分批稿或以验收摘要/交接说明替代正文。找不到定稿时应报告配置或登记缺失并回到登记核查，不得以目录扫描作为兜底。
