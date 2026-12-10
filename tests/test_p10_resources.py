@@ -21,7 +21,7 @@ def p10_context(task_id, context=None):
         "N2D-P10-T05": {"character_board": "none", "group_board": False, "scene_master": False, "scene_five": False,
             "prop_single": False, "prop_four": False, "empty_white": False, "static_vfx": False,
             "continuity_review": False, "state_variant": False, "scene_design": False, "prop_design": False,
-            "complex_space": False},
+            "complex_space": False, "appearance_variant": False, "derivative_variants": False},
     }
     result = dict(defaults.get(task_id, {}))
     result.update(context or {})
