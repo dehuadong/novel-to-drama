@@ -156,7 +156,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             video_prose = (
                 "# 第01集｜P12视频提示词\n\n"
                 "## 管理头（不投喂）\n原任务ID：N2D-P12-T03；生成段ID：SEG-001；来源：SB-001/SHOT-01—SHOT-03。\n"
-                "待解决：封缄信资产缺失；恢复位置：本文件SEG-001。\n\n"
+                "待解决：封缄信资产缺失；回退任务：N2D-P10-T04/PROP-LETTER-01；恢复位置：本文件SEG-001。\n\n"
                 "## 七段式正文（独立复制投喂）\n"
                 "【画幅风格】9:16竖幅，真人写实，灰褐与靛青色彩，人物、木材和纸张保持自然材质。\n\n"
                 "【场景资产】沿用SCENE-INN-01固定布局；计划引用PROP-LETTER-01控制同一封信的纸张与火漆外观，尚未实际挂载。\n\n"
@@ -223,6 +223,8 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             self.assertIn("n2d-p10-tpl-prop-1", p10_ids)
 
             # Add the new prop to its fixed category file; update the registered revision only.
+            board_before_p10_repair = board_path.read_bytes()
+            video_before_p10_repair = video_path.read_bytes()
             (root / props_path).write_text(props_v2_text, encoding="utf-8")
             state = json.loads(state_path.read_text(encoding="utf-8"))
             for item in state["artifacts"]:
@@ -233,6 +235,9 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             self.assertEqual(found.returncode, 0, found.stdout + found.stderr)
             self.assertEqual(json.loads(found.stdout)["result"]["records"][0]["source_locator"]["path"],
                              "P10-assets/props.md")
+            self.assertEqual(board_path.read_bytes(), board_before_p10_repair)
+            self.assertEqual(video_path.read_bytes(), video_before_p10_repair)
+            self.assertIn("回退任务：N2D-P10-T04/PROP-LETTER-01", video_path.read_text(encoding="utf-8"))
 
             # Existing project affected reports the P11 and P12 consumers of the repaired asset.
             change = root / "change-p10.json"
@@ -249,6 +254,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
 
             # A camera/standing problem returns to P11; preserve the exact P12 task and segment.
             board_v1 = board_path.read_bytes()
+            p10_snapshot = {relative: (root / relative).read_bytes() for relative, *_ in specs}
             board_v2_prose = board_prose.replace("机位在空间西侧朝东。", "机位在主角斜前方，保持入口至柜台主轴。")
             board_v2 = dict(board_row)
             board_v2["shots"] = [dict(x) for x in board_row["shots"]]
@@ -259,6 +265,8 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                 if item["artifact_id"] == "p11-board":
                     item["revision"] = "r2"
             state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+            for relative, contents in p10_snapshot.items():
+                self.assertEqual((root / relative).read_bytes(), contents)
             change_p11 = root / "change-p11.json"
             change_p11.write_text(json.dumps({
                 "scope": {"project": PROJECT, "workline": WORKLINE},
