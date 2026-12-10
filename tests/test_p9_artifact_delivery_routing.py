@@ -12,6 +12,22 @@ SKILL = ROOT / ".agents/skills/ai-screenplay-development/SKILL.md"
 
 
 class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
+    def test_standalone_p9_entry_preserves_editorial_methods_without_prior_phases(self):
+        skill = SKILL.read_text(encoding="utf-8")
+        pipeline = PIPELINE.read_text(encoding="utf-8")
+        controller = (ROOT / ".agents/skills/ancient-text-to-drama/SKILL.md").read_text(encoding="utf-8")
+        writing = (PIPELINE.parent / "screenplay-writing.md").read_text(encoding="utf-8")
+        for source in (skill, controller):
+            self.assertIn("不要求P0—P8产物或状态", source.replace(" ", ""))
+            for number in range(2, 9):
+                self.assertIn(f"N2D-EXEC-P9-T{number:02}", source)
+        self.assertIn("不要求补建P6成果", writing)
+        self.assertIn("用户实际授权", pipeline)
+        self.assertIn("独立剧本无此依赖时不要求补建", pipeline)
+        self.assertIn("只诊断、不直接改写剧本", pipeline)
+        self.assertIn("SIMULATED_REVIEW", pipeline)
+        self.assertIn("不将专项处理冒充正式定稿验收", controller)
+
     def test_p9_contract_places_two_directories_inside_each_workline(self):
         pipeline = PIPELINE.read_text(encoding="utf-8")
         skill = SKILL.read_text(encoding="utf-8")
