@@ -2012,7 +2012,7 @@
       "artifact_type": "screenplay_batch",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/狐女永儿/剧本/01-03集.md",
-      "version": "0.14",
+      "version": "0.22",
       "status": "accepted",
       "source_refs": [],
       "depends_on": [
@@ -2025,7 +2025,7 @@
           "version": "1.0"
         }
       ],
-      "updated_at": "2026-12-04"
+      "updated_at": "2026-12-10"
     },
     {
       "artifact_id": "A-P9-BEIZHOU-01-06",
@@ -2342,13 +2342,13 @@
       "artifact_type": "screenplay",
       "phase_anchor": "N2D-P9",
       "path": "05-screenplay-development/狐女永儿/完整剧本.md",
-      "version": "0.29",
+      "version": "0.31",
       "status": "accepted",
       "source_refs": [],
       "depends_on": [
         {
           "artifact_id": "A-P9-YONGER-01-03",
-          "version": "0.14"
+          "version": "0.22"
         },
         {
           "artifact_id": "A-P9-YONGER-04-12",
@@ -2375,7 +2375,7 @@
           "version": "0.1.3"
         }
       ],
-      "updated_at": "2026-12-04"
+      "updated_at": "2026-12-10"
     },
     {
       "artifact_id": "A-P9-YONGER-RECHECK",
