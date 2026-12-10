@@ -2,7 +2,7 @@
 import hashlib
 import json
 import re
-from n2d_core import ConfigError, inside, load_config, read_json, script_path, select_part
+from n2d_core import ConfigError, inside, load_config, read_json, read_script, select_part
 
 
 def strict_object(pairs):
@@ -155,11 +155,8 @@ def query(config, workline, kind, key=None, at=None):
 
 def context(config, workline):
     data, root, rows, diagnostics = records(config, workline)
-    path = script_path(root, data)
-    raw = path.read_bytes()
     return {"scope": {"project": data["project_id"], "workline": workline},
-            "script": {"path": str(path), "revision": data["inputs"]["script_ref"]["revision"],
-                       "sha256": hashlib.sha256(raw).hexdigest(), "content": raw.decode("utf-8")},
+            "script": read_script(root, data),
             "records": rows, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows)}}
 
 
