@@ -374,8 +374,17 @@ def _validate_p12_handoff(config, scope, artifact_refs, registered):
     if not segments:
         raise ConfigError("P12_HANDOFF_GENERATION_SEGMENTS_EMPTY",
                           "No indexed generation_segment records found in the submitted P12 artifacts")
+    for item in selected:
+        expected_kind = "generation_segment" if item["kind"] == "generation_segments" else "reference_plan"
+        if not any(row.get("kind") == expected_kind and
+                   row.get("source_locator", {}).get("artifact_id") == item["artifact_id"] for row in indexed):
+            raise ConfigError("P12_HANDOFF_ARTIFACT_RECORDS_EMPTY", item["artifact_id"])
+    plan_ids = {item["artifact_id"] for item in selected if item["kind"] == "reference_plan"}
     results = []
     for row in segments:
+        plan_ref = row.get("payload", {}).get("segment", {}).get("reference_plan_ref", {})
+        if not isinstance(plan_ref, dict) or plan_ref.get("artifact_id") not in plan_ids:
+            raise ConfigError("P12_HANDOFF_REFERENCE_PLAN_NOT_SUBMITTED", row["id"])
         result = validate_segment_sources(row.get("payload"), indexed, index_diagnostics)
         results.append({"segment_id": row.get("id"), "status": result["status"],
                         "diagnostics": result["diagnostics"], "coverage": result["coverage"]})
@@ -442,6 +451,9 @@ def _validate_p13_handoff(config, scope, artifact_refs, registered):
     if not audio_rows:
         raise ConfigError("P13_HANDOFF_AUDIO_RECORDS_EMPTY",
                           "No indexed P13 voice/audio/edit records found in the submitted artifacts")
+    for item in selected:
+        if not any(row.get("source_locator", {}).get("artifact_id") == item["artifact_id"] for row in audio_rows):
+            raise ConfigError("P13_HANDOFF_ARTIFACT_RECORDS_EMPTY", item["artifact_id"])
     payload = {"schema_version": 1,
                "scope": {"project": data["project_id"], "workline": scope["workline"]},
                "records": audio_rows}
@@ -504,6 +516,53 @@ def _validate_p14_upstream_handoffs(config, state, scope):
             _validate_p13_handoff(config, scope, refs, registered)
         summaries[upstream] = {"status": handoff["status"], "artifact_count": len(refs)}
     return summaries
+
+
+def _validate_p14_packages(config, state, scope, refs, registered):
+    """Validate the registered package request against current accepted sources."""
+    from n2d_package import resolve_project_package, validate_package, apply_project_index_diagnostics
+    root = load_config(config)[1]
+    accepted = set()
+    for phase in ("P10", "P11", "P12", "P13"):
+        handoff = _workflow(state)["phase_handoffs"][_handoff_key(phase, scope)]
+        if handoff["status"] == "accepted":
+            accepted.update(handoff["artifact_refs"])
+    script = load_config(config)[0].get("inputs", {}).get("script_ref", {})
+    script_id = script.get("artifact_id", "script-input")
+    from n2d_project import records
+    _, _, rows, _ = records(config, scope["workline"], scope["range"])
+    required_segments = {(r["source_locator"]["artifact_id"], r["id"]) for r in rows
+                         if r["kind"] == "generation_segment"
+                         and r["source_locator"]["artifact_id"] in accepted}
+    delivered_segments = set()
+    for artifact_id in refs:
+        item = registered[artifact_id]
+        if item["kind"] != "production_prompt_package":
+            continue
+        try:
+            package = json.loads(inside(root, item["path"]).read_text(encoding="utf-8"))
+        except (ValueError, OSError) as exc:
+            raise ConfigError("P14_PACKAGE_REQUEST_INVALID", artifact_id) from exc
+        if not isinstance(package, dict) or not isinstance(package.get("scope"), dict):
+            raise ConfigError("P14_PACKAGE_REQUEST_INVALID", artifact_id)
+        if package["scope"].get("range", scope["range"]) != scope["range"]:
+            raise ConfigError("P14_PACKAGE_SCOPE_MISMATCH", artifact_id)
+        resolve_project_package(package, config, scope["workline"], scope["range"])
+        validation = apply_project_index_diagnostics(validate_package(package), package["project_index_diagnostics"])
+        if validation["status"] != "OK":
+            raise ConfigError("P14_PACKAGE_INCOMPLETE", artifact_id + ": " +
+                              ", ".join(d["code"] for d in validation["diagnostics"]))
+        for batch in package["ordered_batches"]:
+            for entry in batch.get("artifact_refs", []):
+                ref = entry["ref"]
+                if ref["artifact_id"] not in accepted and not (
+                        ref["artifact_id"] == script_id and not ref["scope"].get("workline")):
+                    raise ConfigError("P14_PACKAGE_SOURCE_NOT_ACCEPTED", ref["artifact_id"])
+                delivered_segments.add((ref["artifact_id"], ref.get("record_id")))
+    missing_segments = required_segments - delivered_segments
+    if missing_segments:
+        raise ConfigError("P14_PACKAGE_SEGMENT_COVERAGE_INCOMPLETE",
+                          ", ".join(a + "/" + r for a, r in sorted(missing_segments)))
 
 
 def _validate_current_build_refs(config, scope, artifact_refs):
@@ -609,6 +668,7 @@ def submit_phase(config, phase, report_path, artifact_refs=None, workline=None, 
                        for ref in artifact_refs):
                 raise ConfigError("P14_HANDOFF_PACKAGE_REQUIRED",
                                   "P14 handoff requires a production_prompt_package owned by N2D-P14-T05")
+            _validate_p14_packages(config, state, scope, artifact_refs, registered)
         else:
             upstream_validation = None
         p12_validation = _validate_p12_handoff(config, scope, artifact_refs, registered) if phase == "P12" else None
@@ -672,6 +732,7 @@ def confirm_phase(config, phase, decision, note=None, workline=None, range_id=No
                        and registered.get(ref, {}).get("owner_task") == "N2D-P14-T05"
                        for ref in refs):
                 raise ConfigError("P14_HANDOFF_PACKAGE_REQUIRED", "P14 package artifact is required")
+            _validate_p14_packages(config, state, scope, refs, registered)
         if decision == "accepted":
             _validate_current_build_refs(config, scope, refs)
         if phase == "P13" and decision == "not_applicable" and refs:
@@ -794,6 +855,33 @@ def register_artifact(config, artifact_id, owner_phase, path, revision, kind, wo
                         downstream["status"] = "needs_revalidation"
             if not same_content_version:
                 invalidated = {artifact_id} | impacted
+                # P14 is a derived package, not a professional indexed record.
+                # Follow its explicit consumed artifact references, not its directory.
+                for package_item in artifacts:
+                    if package_item.get("kind") != "production_prompt_package":
+                        continue
+                    try:
+                        package = json.loads(inside(root, package_item["path"]).read_text(encoding="utf-8"))
+                        consumed = {entry["ref"]["artifact_id"]
+                                    for batch in package["ordered_batches"]
+                                    for entry in batch["artifact_refs"]}
+                    except (OSError, ValueError, KeyError, TypeError, ConfigError):
+                        # An unreadable accepted package cannot establish its dependencies.
+                        # Restrict conservative invalidation to the affected scope.
+                        if package_item.get("status") in ("accepted", "ready_for_review") and any(
+                                source.get("artifact_id") in invalidated
+                                and (source.get("workline") == package_item.get("workline")
+                                     or package_item.get("workline") in source.get("shared_with", []))
+                                and (source.get("range") in ("all", package_item.get("range"))
+                                     or package_item.get("range") in source.get("shared_with_ranges", []))
+                                for source in artifacts):
+                            invalidated.add(package_item["artifact_id"])
+                            package_item["status"] = "needs_revalidation"
+                        continue
+                    if consumed.intersection(invalidated):
+                        invalidated.add(package_item["artifact_id"])
+                        if package_item.get("status") in ("accepted", "ready_for_review"):
+                            package_item["status"] = "needs_revalidation"
                 for handoff in _workflow(state)["phase_handoffs"].values():
                     if (handoff.get("status") in ("accepted", "awaiting_user_confirmation", "ready_for_review")
                             and invalidated.intersection(handoff.get("artifact_refs", []))):

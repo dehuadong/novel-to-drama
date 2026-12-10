@@ -162,6 +162,33 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(accepted["result"]["status"], "accepted")
         self.assertFalse(accepted["result"]["advanced"])
 
+    def test_p12_handoff_rejects_unsubmitted_plan_and_empty_source(self):
+        from n2d_workflow import submit_phase
+        self._complete_p12_tasks()
+        (self.root / "report.md").write_text("Synthetic report", encoding="utf-8")
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        original = next(a for a in state["artifacts"] if a["artifact_id"] == "A-P12-REFERENCE-PLAN")
+        alternative = dict(original, artifact_id="A-P12-OTHER-PLAN", path="other-plan.md")
+        state["artifacts"].append(alternative)
+        plan = {"id": "REFPLAN-OTHER", "kind": "reference_plan",
+                "scope": {"project": "demo", "workline": "line-a"}}
+        (self.root / "other-plan.md").write_text(
+            "<!-- N2D-RECORD: REFPLAN-OTHER -->\n\n```json\n" + json.dumps(plan) + "\n```\n",
+            encoding="utf-8")
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        with self.assertRaises(Exception) as caught:
+            submit_phase(self.config, "P12", "report.md",
+                         ["A-P12-OTHER-PLAN", "A-P12-SEGMENTS"],
+                         workline="line-a", range_id="range-01")
+        self.assertEqual(caught.exception.code, "P12_HANDOFF_REFERENCE_PLAN_NOT_SUBMITTED")
+        (self.root / "other-plan.md").write_text("No indexed records", encoding="utf-8")
+        with self.assertRaises(Exception) as caught:
+            submit_phase(self.config, "P12", "report.md",
+                         ["A-P12-REFERENCE-PLAN", "A-P12-OTHER-PLAN", "A-P12-SEGMENTS"],
+                         workline="line-a", range_id="range-01")
+        self.assertEqual(caught.exception.code, "P12_HANDOFF_ARTIFACT_RECORDS_EMPTY")
+
     def test_p12_handoff_rejects_missing_reference_plan_artifact(self):
         from n2d_workflow import submit_phase
         self._complete_p12_tasks()
@@ -203,6 +230,213 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(other_range["records"], [])
         self.assertIn("NO_INDEXED_MATCH", {item["code"] for item in other_range["diagnostics"]})
 
+
+    def test_p13_handoff_rejects_empty_extra_audio_source(self):
+        from n2d_workflow import _validate_p13_handoff
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        sound = {"id": "SOUND-001", "kind": "sound_event", "source_ref": "SHOT-001",
+                 "interval": {"domain": "segment", "start_ms": 0, "end_ms": 6000,
+                              "status": "planned"}, "description": "室内环境声"}
+        (self.root / "audio.md").write_text(
+            "<!-- N2D-RECORD: SOUND-001 -->\n\n```json\n" + json.dumps(sound) + "\n```\n",
+            encoding="utf-8")
+        (self.root / "empty-audio.md").write_text("No records", encoding="utf-8")
+        for ident, path in (("A-P13-AUDIO", "audio.md"), ("A-P13-EMPTY", "empty-audio.md")):
+            state["artifacts"].append({"artifact_id": ident, "path": path,
+                "revision": "r1", "kind": "audio_editing_plan", "owner_phase": "P13",
+                "owner_task": "N2D-P13-T03", "workline": "line-a", "range": "range-01"})
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        registered = {a["artifact_id"]: a for a in state["artifacts"]}
+        with self.assertRaises(Exception) as caught:
+            _validate_p13_handoff(self.config, {"workline": "line-a", "range": "range-01"},
+                                  ["A-P13-AUDIO", "A-P13-EMPTY"], registered)
+        self.assertEqual(caught.exception.code, "P13_HANDOFF_ARTIFACT_RECORDS_EMPTY")
+
+    def test_full_formal_handoff_with_optional_audio(self):
+        from n2d_workflow import (_phase_task_ids, set_task_status, submit_phase,
+                                  confirm_phase, register_artifact)
+        scope = {"workline": "line-a", "range_id": "range-01"}
+        def submit(phase, refs):
+            if refs:
+                for task in _phase_task_ids(phase):
+                    set_task_status(self.config, task, "completed", **scope)
+            report = phase + "-report.md"
+            (self.root / report).write_text("Synthetic review evidence " + phase, encoding="utf-8")
+            return submit_phase(self.config, phase, report, refs, **scope)
+        def accept(phase, decision="accepted"):
+            return confirm_phase(self.config, phase, decision, "Synthetic test confirmation", **scope)
+        # Move the P11 source to a project-selected directory before formal handoff.
+        board = next(r for r in self.rows if r["id"] == "BOARD-001")
+        old_path = self.root / board["source_locator"]["path"]
+        new_path = self.root / "director-custom" / "episode-01" / "board.md"
+        new_path.parent.mkdir(parents=True)
+        board_bytes = old_path.read_bytes()
+        # Establish the original digest through formal registration before moving.
+        register_artifact(self.config, "A-P11-STORYBOARD", "P11",
+                          str(old_path.relative_to(self.root)), board["version"]["revision"],
+                          "storyboard", "line-a", owner_task="N2D-P11-T04", range_id="range-01")
+        old_path.replace(new_path)
+        _, _, _, missing = records(self.config, "line-a", "range-01")
+        self.assertIn("ARTIFACT_SOURCE_MISSING", {d["code"] for d in missing})
+        register_artifact(self.config, "A-P11-STORYBOARD", "P11",
+                          str(new_path.relative_to(self.root)), board["version"]["revision"],
+                          "storyboard", "line-a", owner_task="N2D-P11-T04", range_id="range-01")
+        _, _, relocated, _ = records(self.config, "line-a", "range-01")
+        current_board = next(r for r in relocated if r["id"] == "BOARD-001")
+        self.assertEqual(current_board["version"], board["version"])
+        self.assertEqual(current_board["source_locator"]["path"], str(new_path.relative_to(self.root)))
+        for phase, refs in (
+            ("P10", ["A-P10-ASSETS"]),
+            ("P11", ["A-P11-STORYBOARD"]),
+            ("P12", ["A-P12-REFERENCE-PLAN", "A-P12-SEGMENTS"]),
+            ("P13", []),
+        ):
+            submit(phase, refs)
+            accept(phase, "not_applicable" if phase == "P13" else "accepted")
+        row = next(r for r in self.rows if r["id"] == "SEGMENT-001")
+        source = {"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                  "record_id": row["id"], **row["version"]}
+        package = {"schema_version": 1,
+                   "scope": {"project": "demo", "workline": "line-a", "range": "range-01"},
+                   "expected_targets": [{"id": "T1"}],
+                   "ordered_batches": [{"id": "B1", "target_ids": ["T1"],
+                       "artifact_refs": [{"ref": source, "covers_target_ids": ["T1"],
+                                          "execution_text": "Synthetic execution text"}]}]}
+        (self.root / "package.json").write_text(json.dumps(package), encoding="utf-8")
+        register_artifact(self.config, "A-P14-PACKAGE", "P14", "package.json", "r1",
+                          "production_prompt_package", "line-a",
+                          owner_task="N2D-P14-T05", range_id="range-01")
+        submit("P14", ["A-P14-PACKAGE"])
+        self.assertEqual(accept("P14")["result"]["status"], "accepted")
+        # Additional packages exercise isolation and unreadable-source fallback.
+        state_path = self.root / "state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8"))
+        for ident, line, body in (
+            ("A-P14-UNREADABLE", "line-a", "{"),
+            ("A-P14-OTHER", "line-b", "{"),
+            ("A-P14-UNRELATED", "line-a", json.dumps({"ordered_batches": [
+                {"artifact_refs": [{"ref": {"artifact_id": "A-P10-ASSETS"}}]}]})),
+        ):
+            path = ident + ".json"
+            (self.root / path).write_text(body, encoding="utf-8")
+            state["artifacts"].append({"artifact_id": ident, "path": path,
+                "kind": "production_prompt_package", "owner_phase": "P14",
+                "owner_task": "N2D-P14-T05", "revision": "r1", "status": "accepted",
+                "workline": line, "range": "range-01"})
+        state_path.write_text(json.dumps(state), encoding="utf-8")
+        # Revise the consumed P12 segment through the public registration API.
+        from n2d_workflow import workflow_status
+        self.segment["sections"]["音效"] = "室内自然环境声。"
+        # Split the original source interval into two independently generated segments.
+        import copy
+        second = copy.deepcopy(self.segment)
+        for payload, ident, start, end in ((self.segment, "SEGMENT-001", 0, 3000),
+                                           (second, "SEGMENT-002", 3000, 6000)):
+            payload["id"] = ident
+            segment = payload["segment"]
+            segment["id"] = ident
+            segment["planned_generation_duration_ms"] = 3000
+            span = segment["ordered_spans"][0]
+            span["source_interval"].update(start_ms=start, end_ms=end)
+            span["local_interval"].update(start_ms=0, end_ms=3000)
+            segment["reference_bindings"][0]["segment_id"] = ident
+            payload["sections"]["时间轴分镜"] = "00:00–00:03甲持杯。" if start == 0 else "00:00–00:03甲放下杯。"
+        (self.root / "segments.md").write_text(
+            "<!-- N2D-RECORD: SEGMENT-001 -->\n\n```json\n" +
+            json.dumps(self.segment, ensure_ascii=False) + "\n```\n\n<!-- N2D-RECORD: SEGMENT-002 -->\n\n```json\n" +
+            json.dumps(second, ensure_ascii=False) + "\n```\n", encoding="utf-8")
+        register_artifact(self.config, "A-P12-SEGMENTS", "P12", "segments.md", "segment-r2",
+                          "generation_segments", "line-a",
+                          owner_task="N2D-P12-T03", range_id="range-01")
+        handoffs = workflow_status(self.config)["phase_handoffs"]
+        statuses = {a["artifact_id"]: a["status"] for a in
+                    json.loads(state_path.read_text(encoding="utf-8"))["artifacts"] if "status" in a}
+        self.assertEqual(statuses["A-P14-UNREADABLE"], "needs_revalidation")
+        self.assertEqual(statuses["A-P14-OTHER"], "accepted")
+        self.assertEqual(statuses["A-P14-UNRELATED"], "accepted")
+        for phase in ("P12", "P14"):
+            handoff = handoffs[phase + "::line-a::range-01"]
+            self.assertEqual(handoff["status"], "needs_revalidation")
+            self.assertEqual(handoff["acceptance_history"][-1]["status"], "accepted")
+        for phase in ("P10", "P11", "P13"):
+            self.assertEqual(handoffs[phase + "::line-a::range-01"]["status"],
+                             "not_applicable" if phase == "P13" else "accepted")
+        submit("P12", ["A-P12-REFERENCE-PLAN", "A-P12-SEGMENTS"])
+        accept("P12")
+        with self.assertRaises(Exception) as caught:
+            submit("P14", ["A-P14-PACKAGE"])
+        self.assertEqual(caught.exception.code, "P14_PACKAGE_INCOMPLETE")
+        _, _, rows, _ = records(self.config, "line-a", "range-01")
+        row = next(r for r in rows if r["id"] == "SEGMENT-001")
+        package["ordered_batches"][0]["artifact_refs"][0]["ref"].update(row["version"])
+        package["ordered_batches"][0]["artifact_refs"][0]["execution_text"] = compile_video(self.segment)["prompt"]
+        # A self-consistent package declaring only the first segment is still incomplete.
+        (self.root / "package.json").write_text(json.dumps(package), encoding="utf-8")
+        register_artifact(self.config, "A-P14-PACKAGE", "P14", "package.json", "r2",
+                          "production_prompt_package", "line-a",
+                          owner_task="N2D-P14-T05", range_id="range-01")
+        with self.assertRaises(Exception) as omitted:
+            submit("P14", ["A-P14-PACKAGE"])
+        self.assertEqual(omitted.exception.code, "P14_PACKAGE_SEGMENT_COVERAGE_INCOMPLETE")
+        second_row = next(r for r in rows if r["id"] == "SEGMENT-002")
+        package["expected_targets"].append({"id": "T2"})
+        package["ordered_batches"].append({"id": "B2", "target_ids": ["T2"],
+            "artifact_refs": [{"ref": {"scope": second_row["scope"],
+                "artifact_id": second_row["source_locator"]["artifact_id"],
+                "record_id": second_row["id"], **second_row["version"]},
+                "covers_target_ids": ["T2"], "execution_text": compile_video(second)["prompt"]}]})
+        self.assertEqual({entry["ref"]["record_id"] for batch in package["ordered_batches"]
+                          for entry in batch["artifact_refs"]}, {"SEGMENT-001", "SEGMENT-002"})
+        (self.root / "package.json").write_text(json.dumps(package), encoding="utf-8")
+        register_artifact(self.config, "A-P14-PACKAGE", "P14", "package.json", "r3",
+                          "production_prompt_package", "line-a",
+                          owner_task="N2D-P14-T05", range_id="range-01")
+        submit("P14", ["A-P14-PACKAGE"])
+        self.assertEqual(accept("P14")["result"]["status"], "accepted")
+        self.assertEqual(new_path.read_bytes(), board_bytes)
+        self.assertFalse(old_path.exists())
+        final = workflow_status(self.config)["phase_handoffs"]["P14::line-a::range-01"]
+        self.assertEqual(final["artifact_versions"][0]["revision"], "r3")
+        self.assertEqual(final["acceptance_history"][-1]["artifact_versions"][0]["revision"], "r1")
+
+    def test_p14_registered_package_gate(self):
+        from n2d_workflow import _validate_p14_packages, _workflow, _handoff_key
+        scope = {"workline": "line-a", "range": "range-01"}
+        state = json.loads((self.root / "state.json").read_text(encoding="utf-8"))
+        registered = {a["artifact_id"]: a for a in state["artifacts"]}
+        for phase in ("P10", "P11", "P12", "P13"):
+            _workflow(state)["phase_handoffs"][_handoff_key(phase, scope)] = {
+                "status": "not_applicable" if phase == "P13" else "accepted",
+                "artifact_refs": [a["artifact_id"] for a in state["artifacts"]
+                                  if a["owner_phase"] == phase and a["workline"] == "line-a"]}
+        row = next(r for r in self.rows if r["id"] == "SEGMENT-001")
+        source = {"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                  "record_id": row["id"], **row["version"]}
+        package = {"schema_version": 1, "scope": {"project": "demo", **scope},
+                   "expected_targets": [{"id": "T1"}],
+                   "ordered_batches": [{"id": "B1", "target_ids": ["T1"],
+                       "artifact_refs": [{"ref": source, "covers_target_ids": ["T1"],
+                                          "execution_text": "Synthetic execution text"}]}]}
+        item = {"artifact_id": "A-P14-PACKAGE", "kind": "production_prompt_package",
+                "path": "package.json", "owner_phase": "P14", "owner_task": "N2D-P14-T05",
+                "workline": "line-a", "range": "range-01", "revision": "r1"}
+        registered[item["artifact_id"]] = item
+        state["artifacts"].append(item)
+        (self.root / "state.json").write_text(json.dumps(state), encoding="utf-8")
+        def check():
+            (self.root / "package.json").write_text(json.dumps(package), encoding="utf-8")
+            return _validate_p14_packages(self.config, state, scope, [item["artifact_id"]], registered)
+        check()
+        package["expected_targets"].append({"id": "T2", "status": "not_provided"})
+        with self.assertRaises(Exception) as caught:
+            check()
+        self.assertEqual(caught.exception.code, "P14_PACKAGE_INCOMPLETE")
+        package["expected_targets"].pop()
+        _workflow(state)["phase_handoffs"][_handoff_key("P12", scope)]["artifact_refs"] = []
+        with self.assertRaises(Exception) as caught:
+            check()
+        self.assertEqual(caught.exception.code, "P14_PACKAGE_SOURCE_NOT_ACCEPTED")
 
     def test_p14_package_consumes_all_production_source_families(self):
         import hashlib
@@ -279,6 +513,28 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(result["result"]["acceptance_status"], "NOT_ACCEPTED")
         self.assertEqual(result["result"]["semantic_status"], "NEEDS_REVIEW")
         self.assertEqual(result["result"]["media_readiness"], "NOT_APPLICABLE")
+        # Exercise the enabled P13 path using the same seven real indexed sources.
+        from n2d_workflow import _phase_task_ids, set_task_status, submit_phase, confirm_phase, register_artifact
+        workflow_scope = {"workline": "line-a", "range_id": "range-01"}
+        for phase, artifacts in (
+            ("P10", ["A-P10-ASSETS"]),
+            ("P11", ["A-P11-STORYBOARD"]),
+            ("P12", ["A-P12-REFERENCE-PLAN", "A-P12-SEGMENTS"]),
+            ("P13", ["A-P13-AUDIO", "A-P13-CUE"]),
+            ("P14", ["A-P14-PACKAGE"]),
+        ):
+            if phase == "P14":
+                (self.root / "package.json").write_text(json.dumps(data), encoding="utf-8")
+                register_artifact(self.config, "A-P14-PACKAGE", "P14", "package.json", "r1",
+                                  "production_prompt_package", "line-a",
+                                  owner_task="N2D-P14-T05", range_id="range-01")
+            for task in _phase_task_ids(phase):
+                set_task_status(self.config, task, "completed", **workflow_scope)
+            report = phase + "-report.md"
+            (self.root / report).write_text("Synthetic review " + phase, encoding="utf-8")
+            submit_phase(self.config, phase, report, artifacts, **workflow_scope)
+            self.assertEqual(confirm_phase(self.config, phase, "accepted", "Synthetic confirmation",
+                                           **workflow_scope)["result"]["status"], "accepted")
         for i in range(7):
             batch = data["ordered_batches"].pop(i)
             self.assertNotEqual(invoke().returncode, 0)
