@@ -157,6 +157,37 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertNotIn("按需", tasks)
         self.assertNotIn("按需", p11.splitlines()[2])
 
+    def test_p10_p11_p12_archive_paths_match_confirmed_design(self):
+        p10 = (SKILL_ROOT / "visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
+        p11 = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
+        p12 = (SKILL_ROOT / "shot-prompt-design/SKILL.md").read_text(encoding="utf-8")
+        for category in ("protagonists", "recurring-supporting", "episodic-characters", "ensembles", "extras"):
+            self.assertIn(f"characters/{category}.md", p10)
+        self.assertIn("output_paths.storyboards", p11)
+        self.assertIn("P11-storyboards", p11)
+        self.assertIn("output_paths.video_prompts", p12)
+        self.assertIn("P12-video-prompts", p12)
+        self.assertIn("project query", p11)
+        self.assertIn("project affected", p11)
+        self.assertIn("恢复", p11)
+        design = (ROOT / "docs/implementation/p10-p12-artifact-routing-design.md").read_text(encoding="utf-8")
+        self.assertIn("状态：设计已确认", design)
+        self.assertIn("characters/", design)
+
+    def test_p13_optional_professional_subtasks_require_explicit_decisions(self):
+        p13 = (SKILL_ROOT / "audio-editing-design/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("bgm_cue_sheet", p13)
+        self.assertIn("music_search", p13)
+        self.assertIn("original_music_prompt", p13)
+        self.assertIn("segment_audio", p13)
+        self.assertIn("music_cue", p13)
+        self.assertIn("必须明确填写", p13)
+        defs = json.loads((SKILL_ROOT / "ancient-text-to-drama/references/task-definitions.json").read_text(encoding="utf-8"))
+        by_id = {item["id"]: item for item in defs["tasks"]}
+        self.assertEqual(set(by_id["N2D-P13-T03"]["context_choices"]),
+                         {"bgm_cue_sheet", "music_search", "original_music_prompt"})
+        self.assertEqual(set(by_id["N2D-P13-T04"]["context_choices"]), {"segment_audio", "music_cue"})
+        self.assertNotIn("optional_context_choices", by_id["N2D-P13-T04"])
     def test_confirmed_p10_motherboard_rules_are_preserved(self):
         p10 = (SKILL_ROOT / "visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("N2D-P10-M10", p10)
