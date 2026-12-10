@@ -60,7 +60,7 @@ description: 将已确认的改编方向开发为故事大纲、人物弧线、�
 
 #### N2D-P9-T01：初稿创作
 
-必须定位 references/p9-editorial-pipeline.md 的 `N2D-EXEC-P9-T01` 并执行完整专业细则。同时读取 screenplay-writing.md 的文风与改编原则、场景写作。
+必须定位 references/p9-editorial-pipeline.md 的 `N2D-EXEC-P9-T01` 并执行完整专业细则。同时读取 screenplay-writing.md 的文风与写作表达、场景写作。
 
 按当前结构完成全部场景、行动、对白、人物反应和必要视听信息。初稿标记为 DRAFT，不得称为定稿或交付稿。
 
@@ -76,7 +76,7 @@ description: 将已确认的改编方向开发为故事大纲、人物弧线、�
 
 #### N2D-P9-T03：结构与内容修订
 
-必须定位 references/p9-editorial-pipeline.md 的 `N2D-EXEC-P9-T03` 并执行完整专业细则。同时读取 screenplay-writing.md 的编辑与修订顺序；按实质问题优先修订。
+必须定位 references/p9-editorial-pipeline.md 的 `N2D-EXEC-P9-T03` 并执行完整专业细则。按 p9-editorial-pipeline.md 的 T03 修订顺序和问题优先级执行；具体专业写作表达方法见 screenplay-writing.md。
 
 先处理影响故事成立的问题，再处理场景目标、冲突、行动、转折、人物关系与信息组织。在既有授权内主动修订并同步 P8；仅超出授权或触及用户保留决定时请示。
 
@@ -84,13 +84,13 @@ description: 将已确认的改编方向开发为故事大纲、人物弧线、�
 
 #### N2D-P9-T04：场景与对白润色
 
-定位 references/p9-editorial-pipeline.md 的 `N2D-EXEC-P9-T04`，调用 references/screenplay-writing.md 的 `N2D-ENTRY-P9-T04` 及 `N2D-P9-T04-M01`、`N2D-P9-T04-M02`、`N2D-P9-T04-M03`，实际改写完整正文，完成角色声音、对白交锋、行动与反应、情绪及视听节拍的艺术加工；语体按人物、情境、时代和用户风格选择。不得以措辞替换、诊断清单或表演标签覆盖率代替润色；实质剧情变化按内容修订处理。
+定位 references/p9-editorial-pipeline.md 的 `N2D-EXEC-P9-T04`，读取 references/screenplay-writing.md 的“P9-T04 专业写作方法：逐场精修”章节及 `N2D-P9-T04-M01`、`N2D-P9-T04-M02`、`N2D-P9-T04-M03`，实际改写完整正文，完成角色声音、对白交锋、行动与反应、情绪及视听节拍的艺术加工；语体按人物、情境、时代和项目已确认风格选择。不得以措辞替换、诊断清单或表演标签覆盖率代替润色；实质剧情变化按内容修订处理。
 
 <!-- N2D-P9-T05 -->
 
 #### N2D-P9-T05：连续性与制作适配审读
 
-必须定位 references/p9-editorial-pipeline.md 的 `N2D-EXEC-P9-T05` 并执行完整专业细则。同时读取 screenplay-writing.md 的连续性与影视可执行性。
+必须定位 references/p9-editorial-pipeline.md 的 `N2D-EXEC-P9-T05` 并执行完整专业细则。连续性审读清单及执行要求以 p9-editorial-pipeline.md 的 T05 为准；screenplay-writing.md 仅提供场景可视化与可表演性的创作原则。
 
 检查时间、地点、人物知识、行动因果、道具/服装/伤势/法术状态、空间关系、出入场和上下场衔接；不在 P9 展开分镜或生成提示词。
 
@@ -114,7 +114,7 @@ description: 将已确认的改编方向开发为故事大纲、人物弧线、�
 
 #### N2D-P9-T08：定稿验收
 
-必须定位 references/p9-editorial-pipeline.md 的 `N2D-EXEC-P9-T08` 并执行完整专业细则。同时读取 screenplay-writing.md 的验收规范及 p9-editorial-pipeline.md 的批次与全剧两级验收。
+必须定位 references/p9-editorial-pipeline.md 的 `N2D-EXEC-P9-T08` 并执行完整专业细则。定稿门槛以 p9-editorial-pipeline.md 的 T08 及批次/全剧两级验收为唯一详细规则；screenplay-writing.md 不另设验收规范。
 
 全剧连读、逐集独立理解检查、开场与结尾检查、关键事件/伏笔/人物弧线回收检查及连续性复核。审稿与复审门槛满足、阻断项关闭后，形成正式版本及交接说明，才可标记 READY_FOR_HANDOFF。
 
