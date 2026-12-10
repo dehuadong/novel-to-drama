@@ -298,7 +298,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             "新会话与既有产物恢复",
         ):
             self.assertIn(phrase, self.controller)
-        self.assertIn("按任务对象定位专业事实源", self.agents)
+        self.assertIn("技能执行和修订必须从对应技能入口定位任务、模块和专业资源", self.agents)
         self.assertIn("先修事实源", self.agents)
 
     def test_p14_returns_upstream_design_errors_to_source_skills(self):
