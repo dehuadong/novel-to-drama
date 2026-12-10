@@ -272,6 +272,10 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         new_path = self.root / "director-custom" / "episode-01" / "board.md"
         new_path.parent.mkdir(parents=True)
         board_bytes = old_path.read_bytes()
+        # Establish the original digest through formal registration before moving.
+        register_artifact(self.config, "A-P11-STORYBOARD", "P11",
+                          str(old_path.relative_to(self.root)), board["version"]["revision"],
+                          "storyboard", "line-a", owner_task="N2D-P11-T04", range_id="range-01")
         old_path.replace(new_path)
         _, _, _, missing = records(self.config, "line-a", "range-01")
         self.assertIn("ARTIFACT_SOURCE_MISSING", {d["code"] for d in missing})
@@ -324,9 +328,24 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         # Revise the consumed P12 segment through the public registration API.
         from n2d_workflow import workflow_status
         self.segment["sections"]["音效"] = "室内自然环境声。"
+        # Split the original source interval into two independently generated segments.
+        import copy
+        second = copy.deepcopy(self.segment)
+        for payload, ident, start, end in ((self.segment, "SEGMENT-001", 0, 3000),
+                                           (second, "SEGMENT-002", 3000, 6000)):
+            payload["id"] = ident
+            segment = payload["segment"]
+            segment["id"] = ident
+            segment["planned_generation_duration_ms"] = 3000
+            span = segment["ordered_spans"][0]
+            span["source_interval"].update(start_ms=start, end_ms=end)
+            span["local_interval"].update(start_ms=0, end_ms=3000)
+            segment["reference_bindings"][0]["segment_id"] = ident
+            payload["sections"]["时间轴分镜"] = "00:00–00:03甲持杯。" if start == 0 else "00:00–00:03甲放下杯。"
         (self.root / "segments.md").write_text(
             "<!-- N2D-RECORD: SEGMENT-001 -->\n\n```json\n" +
-            json.dumps(self.segment, ensure_ascii=False) + "\n```\n", encoding="utf-8")
+            json.dumps(self.segment, ensure_ascii=False) + "\n```\n\n<!-- N2D-RECORD: SEGMENT-002 -->\n\n```json\n" +
+            json.dumps(second, ensure_ascii=False) + "\n```\n", encoding="utf-8")
         register_artifact(self.config, "A-P12-SEGMENTS", "P12", "segments.md", "segment-r2",
                           "generation_segments", "line-a",
                           owner_task="N2D-P12-T03", range_id="range-01")
