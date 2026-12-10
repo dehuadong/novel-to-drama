@@ -29,7 +29,7 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 ### N2D-P11-T05｜专业审查与交接
 读取 N2D-STYLE-TRANSLATE（`../visual-asset-prompt-design/references/style-library/translation.md`），审查风格基准及实际变化。审查剧情忠实、空间可拍性、动作因果、连续性、台词、映射及交接；调用 N2D-P11-M09，局部修订后交付P12。
 
-模块可按实际任务迭代，不是不可回退的机械瀑布。N2D-P11-T02必须明确填写 complex_space；N2D-P11-T03必须明确填写 action_complexity、spell_vfx、style_fit；N2D-P11-T04必须明确填写 storyboard_artifact。触发事实存在时必须读取对应模块，不得因熟悉模板或时间限制省略；触发事实不存在时明确标记 false 并不装配该模块。故事板/预演是否制作按T04的交付范围决定，不以“按需”作为调用判断。P12生成段规划后可回填映射并复核受影响镜头，但不得反向改变已验收剧情。
+模块可按实际任务迭代，不是不可回退的机械瀑布。N2D-P11-T02必须明确填写 complex_space；N2D-P11-T03必须明确填写 action_complexity、spell_vfx、style_fit；N2D-P11-T04必须明确填写 storyboard_artifact。触发事实存在时必须读取对应模块，不得因熟悉模板或时间限制省略；触发事实不存在时明确标记 false 并不装配该模块。故事板/预演是否制作按T04的交付范围决定，不得使用模糊措辞作为调用判断。P12生成段规划后可回填映射并复核受影响镜头，但不得反向改变已验收剧情。
 
 ## 正式模块资源
 - N2D-P11-M01：references/director-decision-and-beats.md
