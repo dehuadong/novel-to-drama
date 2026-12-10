@@ -184,7 +184,7 @@ python scripts/n2d.py config --config FILE --part production
 ### 已有产物查找
 
 1. 从production状态文件路径读取 `artifacts`，按当前workline过滤；不得凭文件名、目录扫描或旧会话摘要推断产物位置。
-2. 根据目标对象使用现有查询器：P10资产使用 `project query --kind asset|alias|variant`；P11分镜使用 `--kind storyboard`；P12生成段/素材映射使用 `--kind generation_segment|reference_plan`。查询返回的 `source_locator.path` 是实际源文件位置，必须读取对应正文并核对ID、版本、状态及适用范围。
+2. 根据目标对象使用现有查询器：P10资产分别使用 `project query --kind asset`、`--kind alias` 或 `--kind variant`；P11分镜使用 `--kind storyboard`；P12生成段与素材映射分别使用 `--kind generation_segment`、`--kind reference_plan`。查询返回的 `source_locator.path` 是实际源文件位置，必须读取对应正文并核对ID、版本、状态及适用范围。
 3. 需要正式剧本全文和工作线完整上下文时使用 `project context`。查询器只读取production状态明确登记的文件及其中的N2D-RECORD/JSON围栏，不扫描目录。
 4. 出现 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH`、路径错误或登记诊断时，先核对production状态 `artifacts`、真实文件路径、记录锚点和JSON结构。查询失败不等于产物不存在；确认缺失后才补充并更新原状态登记。
 5. `project affected` 只追踪显式登记的依赖，并会报告覆盖未验证诊断；它不是语义影响自动推断。不得因为未返回记录就断言下游不受影响。
