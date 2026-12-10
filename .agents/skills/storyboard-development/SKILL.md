@@ -42,7 +42,7 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 
 ## 任务前资源完整读取阻断
 
-每次进入N2D-P11-T01—N2D-P11-T05，先按本批镜头与交付对象确定条件字段，再执行 `python scripts/n2d.py task N2D-P11-Txx --context CONTEXT.json`。CONTEXT.json必须明确标记复杂空间、动作/战斗、术法/VFX、道具状态交接、连续性事件及故事板/预演交付是否存在。任务返回的资源正文和必要模板/案例须完整读取后才开始对应专业设计；输出被截断时按资源ID执行 `python scripts/n2d.py resource <资源ID>` 续读，直至完整覆盖模块锚点。开始后增加新镜头对象或预演交付时，先补读新增触发资源。
+每次进入N2D-P11-T01—N2D-P11-T05，先按本批镜头与交付对象确定条件字段，再执行 `python scripts/n2d.py task N2D-P11-Txx --context CONTEXT.json`。CONTEXT.json必须明确标记对应任务字段：T02填写 `prop_state_handoff`、`continuity_event`、`complex_space`；T03填写 `action_complexity`、`spell_vfx`；T04填写 `storyboard_panels`。布尔值必须明确填写true或false，不得省略条件字段。任务返回的资源正文和必要模板/案例须完整读取后才开始对应专业设计；输出被截断时按资源ID执行 `python scripts/n2d.py resource <资源ID>` 续读，直至完整覆盖模块锚点。开始后增加新镜头对象或预演交付时，先补读新增触发资源。
 
 触发事实存在但资源未完整读取时，暂停对应专业设计；不得以已熟悉分镜模板、摘要、任务编号或机械检查成功代替专业方法读取。
 
