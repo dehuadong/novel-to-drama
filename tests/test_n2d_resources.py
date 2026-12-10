@@ -8,6 +8,34 @@ from n2d_core import ConfigError
 from n2d_resources import condition, extract, task, dependency_order, resource, index
 
 
+def task_context(task_id, context=None):
+    """Supply explicit false/none decisions in tests; production callers must provide them."""
+    values = {
+        "N2D-P10-T01": {"continuity_review": False},
+        "N2D-P10-T03": {"character_board": "none", "group_board": False, "appearance_variant": False},
+        "N2D-P10-T04": {
+            "scene_master": False, "scene_five": False, "prop_single": False,
+            "prop_four": False, "empty_white": False, "scene_design": False,
+            "prop_design": False, "static_vfx": False, "continuity_review": False,
+            "state_variant": False, "complex_space": False, "derivative_variants": False,
+        },
+        "N2D-P10-T05": {
+            "character_board": "none", "group_board": False, "scene_master": False,
+            "scene_five": False, "prop_single": False, "prop_four": False,
+            "empty_white": False, "static_vfx": False, "continuity_review": False,
+            "state_variant": False, "scene_design": False, "prop_design": False,
+            "complex_space": False,
+        },
+    }
+    result = dict(values.get(task_id, {}))
+    result.update(context or {})
+    return result
+
+
+def task_with_context(task_id, context=None):
+    return task(task_id, context=task_context(task_id, context))
+
+
 class ResourceTests(unittest.TestCase):
     def test_heading_before_anchor(self):
         text = "## Title\n<!-- A -->\nbody\n### Child\nmore\n## Next\nend\n"
@@ -112,24 +140,28 @@ class ResourceTests(unittest.TestCase):
 
     def test_p10_actual_resource_selection(self):
         def selected(number, context=None):
-            result = task(f"N2D-P10-T{number:02d}", context=context)
+            result = task_with_context(f"N2D-P10-T{number:02d}", context=context)
             return {r["id"] for r in result["resources"]}
         self.assertNotIn("n2d-p10-m06", selected(1))
         self.assertIn("n2d-p10-m06", selected(1, {"continuity_review": True}))
         self.assertTrue({"n2d-p10-m09", "n2d-p10-m03", "style-fit", "style-translation"} <= selected(2))
         for board in ("char-4", "char-8"):
-            ids = selected(3, {"character_board": board, "identity_master_state": "planned", "group_board": False})
+            ids = selected(3, {"character_board": board, "identity_master_state": "planned", "group_board": False, "appearance_variant": False})
             self.assertIn("n2d-p10-tpl-" + board, ids)
             self.assertIn("n2d-p10-tpl-char-4", ids)
             if board == "char-4":
                 self.assertNotIn("n2d-p10-tpl-char-8", ids)
             self.assertNotIn("n2d-p10-tpl-group-3", ids)
-        base = dict(scene_master=False, scene_five=False, prop_single=False, prop_four=False, empty_white=False)
+        self.assertNotIn("n2d-p10-m10", ids)
+        variant_ids = selected(3, {"character_board": board, "identity_master_state": "planned", "group_board": False, "appearance_variant": True})
+        self.assertIn("n2d-p10-m10", variant_ids)
+        base = task_context("N2D-P10-T04")
         ids = selected(4, base)
         self.assertFalse(any("-tpl-" in x for x in ids))
         self.assertNotIn("n2d-p10-m08", ids)
         ids = selected(4, {**base, "scene_five": True})
         self.assertTrue({"n2d-p10-m08", "n2d-p10-tpl-scene-5"} <= ids)
+        self.assertIn("n2d-p10-m10", selected(4, {**base, "derivative_variants": True}))
         for context, expected in (
             ({"character_board": "char-4"}, {"m02", "m09", "tpl-char-4"}),
             ({"group_board": True}, {"m02", "m09", "m06", "tpl-group-3"}),
@@ -148,6 +180,14 @@ class ResourceTests(unittest.TestCase):
                                  {"n2d-p10-" + x for x in expected if x.startswith("tpl-")})
         with self.assertRaises(ConfigError):
             selected(5, {"static_vfx": "true"})
+
+
+    def test_p10_missing_decisions_block_assembly(self):
+        for task_id in ("N2D-P10-T01", "N2D-P10-T03", "N2D-P10-T04", "N2D-P10-T05"):
+            with self.subTest(task=task_id):
+                with self.assertRaises(ConfigError) as error:
+                    task(task_id, context={})
+                self.assertEqual(error.exception.code, "NEEDS_DECISION")
 
     def test_p12_p13_p14_task_and_module_registration(self):
         expected = {"P12": (5, 8), "P13": (4, 4), "P14": (5, 5)}
@@ -171,8 +211,9 @@ class ResourceTests(unittest.TestCase):
 
     def test_c_resource_assembly(self):
         def ids(key, context=None):
-            return {r["id"] for r in task(key, context=context)["resources"]}
-        self.assertIn("n2d-p10-m10", ids("N2D-P10-T03", {"character_board": "char-4", "group_board": False}))
+            return {r["id"] for r in task_with_context(key, context=context)["resources"]}
+        self.assertNotIn("n2d-p10-m10", ids("N2D-P10-T03", {"character_board": "char-4", "group_board": False, "appearance_variant": False}))
+        self.assertIn("n2d-p10-m10", ids("N2D-P10-T03", {"character_board": "char-4", "group_board": False, "appearance_variant": True}))
         self.assertIn("n2d-p10-m10", ids("N2D-P10-T05"))
         self.assertIn("n2d-p11-m07", ids("N2D-P11-T02"))
         for key in ("N2D-P12-T01", "N2D-P14-T04"):
@@ -181,7 +222,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p12-m07", ids("N2D-P13-T04", {"segment_audio": True}))
         self.assertIn("n2d-p13-m03", ids("N2D-P13-T04", {"music_cue": True}))
         self.assertNotIn("n2d-p13-m03", ids("N2D-P13-T04"))
-        base = dict(scene_master=False, scene_five=False, prop_single=False, prop_four=False, empty_white=False)
+        base = task_context("N2D-P10-T04")
         scene = ids("N2D-P10-T04", {**base, "scene_master": True})
         prop = ids("N2D-P10-T04", {**base, "prop_single": True})
         self.assertIn("n2d-p10-m04", scene)
@@ -192,19 +233,20 @@ class ResourceTests(unittest.TestCase):
     def test_scene_prop_resource_condition_combinations(self):
         from itertools import product
         keys = ("scene_master", "scene_five", "prop_single", "prop_four",
-                "empty_white", "static_vfx", "complex_space", "continuity_review")
+                "empty_white", "static_vfx", "complex_space", "continuity_review",
+                "scene_design", "prop_design", "state_variant", "derivative_variants")
         for values in product((False, True), repeat=len(keys)):
             context = dict(zip(keys, values))
-            ids = {r["id"] for r in task("N2D-P10-T04", context=context)["resources"]}
+            ids = {r["id"] for r in task_with_context("N2D-P10-T04", context=context)["resources"]}
             with self.subTest(context=context):
-                self.assertEqual("n2d-p10-m04" in ids, any(context[k] for k in ("scene_master", "scene_five", "empty_white", "complex_space")))
-                self.assertEqual("n2d-p10-m05" in ids, any(context[k] for k in ("prop_single", "prop_four", "static_vfx")))
-                self.assertEqual("n2d-p10-m06" in ids, context["static_vfx"] or context["continuity_review"])
+                self.assertEqual("n2d-p10-m04" in ids, any(context[k] for k in ("scene_master", "scene_five", "empty_white", "complex_space", "scene_design")))
+                self.assertEqual("n2d-p10-m05" in ids, any(context[k] for k in ("prop_single", "prop_four", "static_vfx", "prop_design")))
+                self.assertEqual("n2d-p10-m06" in ids, context["static_vfx"] or context["continuity_review"] or context["state_variant"])
                 self.assertEqual("n2d-p10-m08" in ids, any(context[k] for k in ("scene_five", "empty_white", "complex_space")))
+                self.assertEqual("n2d-p10-m10" in ids, context["derivative_variants"])
 
     def test_design_objects_without_fixed_templates(self):
-        base = dict(scene_master=False, scene_five=False, prop_single=False,
-                    prop_four=False, empty_white=False)
+        base = task_context("N2D-P10-T04")
         cases = [
             ({}, set()),
             ({"scene_design": True}, {"n2d-p10-m04"}),
@@ -217,7 +259,7 @@ class ResourceTests(unittest.TestCase):
         methods = {"n2d-p10-m04", "n2d-p10-m05", "n2d-p10-m08"}
         for choices, expected in cases:
             with self.subTest(choices=choices):
-                loaded = {r["id"]: r["content"] for r in task(
+                loaded = {r["id"]: r["content"] for r in task_with_context(
                     "N2D-P10-T04", context={**base, **choices})["resources"]}
                 self.assertEqual(methods & loaded.keys(), expected)
                 self.assertFalse(any(k.startswith("n2d-p10-tpl-") for k in loaded))
@@ -227,17 +269,16 @@ class ResourceTests(unittest.TestCase):
                     self.assertIn("部件连接", loaded["n2d-p10-m05"])
 
     def test_state_variant_and_identity_master_assembly(self):
-        base = dict(scene_master=False, scene_five=False, prop_single=False,
-                    prop_four=False, empty_white=False)
-        for task_id, context in (("N2D-P10-T04", base), ("N2D-P10-T05", {})):
+        base = task_context("N2D-P10-T04")
+        for task_id, context in (("N2D-P10-T04", base), ("N2D-P10-T05", task_context("N2D-P10-T05"))):
             for enabled in (False, True):
-                loaded = {r["id"] for r in task(task_id, context={
+                loaded = {r["id"] for r in task_with_context(task_id, context={
                     **context, "state_variant": enabled})["resources"]}
                 self.assertEqual("n2d-p10-m06" in loaded, enabled)
-        for task_id, context in (("N2D-P10-T03", {"group_board": False}),
-                                 ("N2D-P10-T05", {})):
+        for task_id, context in (("N2D-P10-T03", {"group_board": False, "appearance_variant": False}),
+                                 ("N2D-P10-T05", task_context("N2D-P10-T05"))):
             for state in ("planned", "existing"):
-                loaded = {r["id"] for r in task(task_id, context={
+                loaded = {r["id"] for r in task_with_context(task_id, context={
                     **context, "character_board": "char-8",
                     "identity_master_state": state})["resources"]}
                 self.assertIn("n2d-p10-tpl-char-8", loaded)
