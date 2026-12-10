@@ -16,7 +16,7 @@ tests/test_n2d_p12_integration.py 的 test_full_formal_handoff_with_optional_aud
 
 | 原编号 | 已有证据 | 尚未证实 |
 |---|---|---|
-| X01 | P0/P10目录职责及登记接口 | 本轮未独立复跑完整自定义目录场景 |
+| X01 | test_p0_drops_phase_output_paths_and_creates_workflow_state；test_p10_archive_cli_registers_and_queries_custom_paths | 已核对测试正文，分别验证P0不配置输出目录及P10自定义路径登记查询 |
 | X02 | 登记索引与P12集成 | 本轮未独立复跑不同目录组合 |
 | X03 | #215挂起、目标版本、恢复测试 | 人物专业设计实操 |
 | X04 | #215回退协议、P10专业路由规范 | 道具与场景专业实操 |
@@ -26,10 +26,10 @@ tests/test_n2d_p12_integration.py 的 test_full_formal_handoff_with_optional_aud
 | X08 | P11回退规范、#215恢复接口 | 动作、站位、摄影专业实操 |
 | X09 | #214共享引用传播；本批交付隔离 | 全部共享组合未穷尽 |
 | X10 | #215历史保留；本批完整修订再验收测试通过 | 专业复审仍需实际执行 |
-| X11 | #213产物审计与索引诊断 | 四状态独立证据尚未逐项核定 |
-| X12 | 稳定ID及定位接口 | 移动后旧定位诊断独立证据待核 |
+| X11 | test_missing_registered_source_is_not_reported_as_no_match；test_unregistered_sources_do_not_claim_confirmed_no_match | 已核对缺失与未登记两种状态；读取失败与确无匹配仍待独立核定 |
+| X12 | test_p10_asset_path_move_preserves_identity_and_accepted_content_version | 已核对移动后ID、版本及验收状态保持；旧定位诊断仍待核 |
 | X13 | #215局部版本绑定确认 | 实际用户局部确认 |
-| X14 | 阶段提交与确认门禁 | P10整体专业覆盖证据待核 |
+| X14 | test_phase_submit_requires_all_registered_tasks_complete | 已核对未完成任务拒绝提交；专业覆盖及分批整体范围仍待核 |
 | X15 | #215持久化挂起及恢复 | 实际跨会话专业执行 |
 | X16 | 本批七类真实登记来源集成测试通过 | 无实际作品迁移 |
 | X17 | 本批未提供目标、旧引用拒绝测试通过 | 实际交付汇报 |
