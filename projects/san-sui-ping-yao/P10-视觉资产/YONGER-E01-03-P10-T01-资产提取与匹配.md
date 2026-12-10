@@ -96,83 +96,83 @@
 
 <!-- N2D-RECORD: C-YONGER-MEIER -->
 ```json
-{"id":"C-YONGER-MEIER","kind":"asset","aliases":["胡媚儿","媚儿"],"scene_refs":["01-1","01-2a","01-3a","01-3b","02-1","02-2","02-3a","02-3b","03-1a","03-1b","03-3a"]}
+{"id":"C-YONGER-MEIER","kind":"asset","aliases":["胡媚儿","媚儿"],"scene_refs":["01-1","01-2a","01-3a","01-3b","02-1","02-2","02-3a","02-3b","03-1a","03-1b","03-3a"],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 <!-- N2D-RECORD: C-YONGER-SHENGGU -->
 ```json
-{"id":"C-YONGER-SHENGGU","kind":"asset","aliases":["圣姑"],"scene_refs":["01-1","01-2a","01-2b"]}
+{"id":"C-YONGER-SHENGGU","kind":"asset","aliases":["圣姑"],"scene_refs":["01-1","01-2a","01-2b"],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 <!-- N2D-RECORD: C-YONGER-ZHANGLUAN -->
 ```json
-{"id":"C-YONGER-ZHANGLUAN","kind":"asset","aliases":["张鸾","冲霄处士"],"scene_refs":["02-1","02-2","02-3a","02-3b","02-3c","03-1b","03-2","03-3a","03-3b"]}
+{"id":"C-YONGER-ZHANGLUAN","kind":"asset","aliases":["张鸾","冲霄处士"],"scene_refs":["02-1","02-2","02-3a","02-3b","02-3c","03-1b","03-2","03-3a","03-3b"],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 <!-- N2D-RECORD: C-YONGER-LEIYUNGONG -->
 ```json
-{"id":"C-YONGER-LEIYUNGONG","kind":"asset","aliases":["雷允恭","雷太尉","太尉"],"scene_refs":["03-2","03-3a","03-3b"]}
+{"id":"C-YONGER-LEIYUNGONG","kind":"asset","aliases":["雷允恭","雷太尉","太尉"],"scene_refs":["03-2","03-3a","03-3b"],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-YONGXING-ROAD -->
 ```json
-{"id":"L-YONGER-YONGXING-ROAD","kind":"asset","aliases":["永兴山道","山道"],"scene_refs":["01-1","01-2a","01-3a"]}
+{"id":"L-YONGER-YONGXING-ROAD","kind":"asset","aliases":["永兴山道","山道"],"scene_refs":["01-1","01-2a","01-3a"],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-YOUGONG-GATE -->
 ```json
-{"id":"L-YONGER-YOUGONG-GATE","kind":"asset","aliases":["幽宫门前","幽宫门外"],"scene_refs":["01-2b"]}
+{"id":"L-YONGER-YOUGONG-GATE","kind":"asset","aliases":["幽宫门前","幽宫门外"],"scene_refs":["01-2b"],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-SHUJING-GARDEN -->
 ```json
-{"id":"L-YONGER-SHUJING-GARDEN","kind":"asset","aliases":["淑景园","淑景园外部"],"scene_refs":["01-3b","02-1"]}
+{"id":"L-YONGER-SHUJING-GARDEN","kind":"asset","aliases":["淑景园","淑景园外部"],"scene_refs":["01-3b","02-1"],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-SHUJING-STUDY -->
 ```json
-{"id":"L-YONGER-SHUJING-STUDY","kind":"asset","aliases":["园中书房","淑景园书房","书房"],"scene_refs":["02-2","02-3a","02-3c","03-1b","03-3a"]}
+{"id":"L-YONGER-SHUJING-STUDY","kind":"asset","aliases":["园中书房","淑景园书房","书房"],"scene_refs":["02-2","02-3a","02-3c","03-1b","03-3a"],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-SHUJING-REARROOM -->
 ```json
-{"id":"L-YONGER-SHUJING-REARROOM","kind":"asset","aliases":["淑景园后房","后房"],"scene_refs":["02-3b","03-1a"]}
+{"id":"L-YONGER-SHUJING-REARROOM","kind":"asset","aliases":["淑景园后房","后房"],"scene_refs":["02-3b","03-1a"],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 <!-- N2D-RECORD: L-YONGER-LEI-RESIDENCE-HALL -->
 ```json
-{"id":"L-YONGER-LEI-RESIDENCE-HALL","kind":"asset","aliases":["雷府厅堂"],"scene_refs":["03-2","03-3b"]}
+{"id":"L-YONGER-LEI-RESIDENCE-HALL","kind":"asset","aliases":["雷府厅堂"],"scene_refs":["03-2","03-3b"],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 <!-- N2D-RECORD: P-YONGER-PURPLE-SILK-LANTERN -->
 ```json
-{"id":"P-YONGER-PURPLE-SILK-LANTERN","kind":"asset","aliases":["紫纱灯笼"],"scene_refs":["01-2b"]}
+{"id":"P-YONGER-PURPLE-SILK-LANTERN","kind":"asset","aliases":["紫纱灯笼"],"scene_refs":["01-2b"],"uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 <!-- N2D-RECORD: V-YONGER-MEIER-SONG-ATTIRE -->
 ```json
-{"id":"V-YONGER-MEIER-SONG-ATTIRE","kind":"variant","asset_ref":"C-YONGER-MEIER","notes":"同一媚儿进入北宋东京现实世界后的服饰造型变体；保持身份/肉身连续，仅替换时代服饰及必要发式细节"}
+{"id":"V-YONGER-MEIER-SONG-ATTIRE","kind":"variant","asset_ref":"C-YONGER-MEIER","notes":"同一媚儿进入北宋东京现实世界后的服饰造型变体；保持身份/肉身连续，仅替换时代服饰及必要发式细节","uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 <!-- N2D-RECORD: V-YONGER-YONGXING-ROAD-NIGHT -->
 ```json
-{"id":"V-YONGER-YONGXING-ROAD-NIGHT","kind":"variant","asset_ref":"L-YONGER-YONGXING-ROAD","notes":"同一山道夜间光照/环境状态；继承空间拓扑及固定地标，不继承暮色光照"}
+{"id":"V-YONGER-YONGXING-ROAD-NIGHT","kind":"variant","asset_ref":"L-YONGER-YONGXING-ROAD","notes":"同一山道夜间光照/环境状态；继承空间拓扑及固定地标，不继承暮色光照","uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 
 <!-- N2D-RECORD: V-YONGER-SHUJING-STUDY-MORNING -->
 ```json
-{"id":"V-YONGER-SHUJING-STUDY-MORNING","kind":"variant","asset_ref":"L-YONGER-SHUJING-STUDY","notes":"同一书房晨间自然光状态；不改变空间布局及固定陈设"}
+{"id":"V-YONGER-SHUJING-STUDY-MORNING","kind":"variant","asset_ref":"L-YONGER-SHUJING-STUDY","notes":"同一书房晨间自然光状态；不改变空间布局及固定陈设","uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 <!-- N2D-RECORD: V-YONGER-SHUJING-STUDY-DAY -->
 ```json
-{"id":"V-YONGER-SHUJING-STUDY-DAY","kind":"variant","asset_ref":"L-YONGER-SHUJING-STUDY","notes":"同一书房日间自然光状态；不改变空间布局及固定陈设"}
+{"id":"V-YONGER-SHUJING-STUDY-DAY","kind":"variant","asset_ref":"L-YONGER-SHUJING-STUDY","notes":"同一书房日间自然光状态；不改变空间布局及固定陈设","uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 <!-- N2D-RECORD: V-YONGER-SHUJING-REARROOM-MORNING -->
 ```json
-{"id":"V-YONGER-SHUJING-REARROOM-MORNING","kind":"variant","asset_ref":"L-YONGER-SHUJING-REARROOM","notes":"同一后房晨间自然光状态；不改变空间布局及固定陈设"}
+{"id":"V-YONGER-SHUJING-REARROOM-MORNING","kind":"variant","asset_ref":"L-YONGER-SHUJING-REARROOM","notes":"同一后房晨间自然光状态；不改变空间布局及固定陈设","uses":[{"scope":{"project":"SAN-SUI-PING-YAO-40","workline":"yonger","range":"all"},"artifact_id":"A-P9-YONGER-COMPLETE","revision":"0.31","sha256":"933e4a633a6a37106eb1d879b82e5c9b007cff8ed155cae49569b4bee02aa19c"}]}
 ```
 
 
