@@ -19,6 +19,12 @@ def task_context(task_id, context=None):
             "prop_design": False, "static_vfx": False, "continuity_review": False,
             "state_variant": False, "complex_space": False, "derivative_variants": False,
         },
+        "N2D-P12-T02": {"storyboard_previsualization": False},
+        "N2D-P12-T04": {
+            "model_capacity": False, "segment_boundaries": False, "reference_mapping": False,
+            "storyboard_previsualization": False, "seven_section_body": False,
+            "cross_segment_continuity": False, "audio_dialogue_sync": False,
+        },
         "N2D-P10-T05": {
             "character_board": "none", "group_board": False, "scene_master": False,
             "scene_five": False, "prop_single": False, "prop_four": False,
@@ -198,7 +204,7 @@ class ResourceTests(unittest.TestCase):
             module_ids = [f"n2d-{phase.lower()}-m{i:02d}" for i in range(1, module_count + 1)]
             for task_id in task_ids:
                 self.assertIn(task_id, task_registry)
-                result = task(task_id)
+                result = task_with_context(task_id)
                 self.assertEqual(result["phase"], phase)
                 task_resource = f"n2d-{phase.lower()}-t{int(task_id[-2:]):02d}"
                 loaded = next(item for item in result["resources"] if item["id"] == task_resource)
@@ -306,7 +312,7 @@ class ResourceTests(unittest.TestCase):
                                 ("example-model", "unregistered"),
                                 (None, "unspecified")):
                 with self.subTest(task=task_id, key=key):
-                    result = task(task_id, context={"model_adapter": key} if key else {})
+                    result = task_with_context(task_id, context={"model_adapter": key} if key else {})
                     self.assertEqual(result["adapter_selection"]["status"], status)
                     if status == "registered":
                         caps = result["adapter_selection"]["capabilities"]
@@ -324,8 +330,9 @@ class ResourceTests(unittest.TestCase):
         happy = model_capability("happywan")
         for task_id in ("N2D-P12-T01", "N2D-P12-T02", "N2D-P12-T03",
                         "N2D-P12-T04", "N2D-P12-T05", "N2D-P14-T04"):
-            a = task(task_id, context={"model_adapter": "seedance25"})
-            b = task(task_id, context={"model_adapter": "happywan"})
+            extra = {"model_capacity": True} if task_id == "N2D-P12-T04" else {}
+            a = task_with_context(task_id, context={"model_adapter": "seedance25", **extra})
+            b = task_with_context(task_id, context={"model_adapter": "happywan", **extra})
             self.assertEqual(a["resources"], b["resources"])
             self.assertIn("n2d-p12-m01", {r["id"] for r in b["resources"]})
             self.assertEqual(b["adapter_selection"]["capabilities"], happy)
@@ -348,16 +355,44 @@ class ResourceTests(unittest.TestCase):
         self.assertEqual({d["code"] for d in validate_model_capacity(segment, happy)},
                          {"MODEL_TOTAL_REFERENCES_EXCEEDED", "MODEL_REFERENCE_COUNT_EXCEEDED"})
 
-    def test_p12_optional_previsualization_is_not_forced(self):
-        base = {item["id"] for item in task("N2D-P12-T02")["resources"]}
+    def test_p12_previsualization_requires_explicit_decision(self):
+        with self.assertRaises(ConfigError) as error:
+            task("N2D-P12-T02", context={})
+        self.assertEqual(error.exception.code, "NEEDS_DECISION")
         enabled = {item["id"] for item in task(
             "N2D-P12-T02", context={"storyboard_previsualization": True})["resources"]}
         disabled = {item["id"] for item in task(
             "N2D-P12-T02", context={"storyboard_previsualization": False})["resources"]}
-        self.assertNotIn("n2d-p12-m04", base)
         self.assertIn("n2d-p12-m04", enabled)
         self.assertNotIn("n2d-p12-m04", disabled)
 
+    def test_p12_diagnostic_routes_require_explicit_object_decisions(self):
+        choices = {
+            "model_capacity": "n2d-p12-m01",
+            "segment_boundaries": "n2d-p12-m02",
+            "reference_mapping": "n2d-p12-m03",
+            "storyboard_previsualization": "n2d-p12-m04",
+            "seven_section_body": "n2d-p12-m05",
+            "cross_segment_continuity": "n2d-p12-m06",
+            "audio_dialogue_sync": "n2d-p12-m07",
+        }
+        with self.assertRaises(ConfigError) as error:
+            task("N2D-P12-T04", context={})
+        self.assertEqual(error.exception.code, "NEEDS_DECISION")
+        base = task_context("N2D-P12-T04")
+        for key, resource_id in choices.items():
+            with self.subTest(trigger=key):
+                enabled = {item["id"] for item in task_with_context(
+                    "N2D-P12-T04", context={**base, key: True})["resources"]}
+                disabled = {item["id"] for item in task_with_context(
+                    "N2D-P12-T04", context=base)["resources"]}
+                self.assertIn(resource_id, enabled)
+                self.assertNotIn(resource_id, disabled)
+
+    def test_p12_delivery_always_reads_unique_seven_section_template(self):
+        ids = {item["id"] for item in task("N2D-P12-T05")["resources"]}
+        self.assertIn("n2d-p12-m05", ids)
+        self.assertIn("n2d-p12-m08", ids)
     def test_p14_quality_review_reuses_p12_single_source(self):
         result = task("N2D-P14-T04")
         ids = {item["id"] for item in result["resources"]}
@@ -382,7 +417,7 @@ class ResourceTests(unittest.TestCase):
             "N2D-P12-T02": {"n2d-p12-m03"},
             "N2D-P12-T03": {"n2d-p12-m05", "n2d-p12-m06", "n2d-p12-m07"},
             "N2D-P12-T04": {"n2d-p12-m08"},
-            "N2D-P12-T05": {"n2d-p12-m08"},
+            "N2D-P12-T05": {"n2d-p12-m05", "n2d-p12-m08"},
             "N2D-P13-T01": {"n2d-p13-m01"},
             "N2D-P13-T02": {"n2d-p13-m02"},
             "N2D-P13-T03": {"n2d-p13-m03"},
@@ -394,7 +429,7 @@ class ResourceTests(unittest.TestCase):
             "N2D-P14-T05": {"n2d-p14-m05"},
         }
         for task_id, expected in routes.items():
-            actual = {item["id"] for item in task(task_id)["resources"]}
+            actual = {item["id"] for item in task_with_context(task_id)["resources"]}
             self.assertTrue(expected <= actual, task_id)
 
     def test_p14_delivery_module_contains_source_and_execution_contract(self):

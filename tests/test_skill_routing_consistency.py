@@ -126,6 +126,26 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("不凭旧会话摘要推断仓库现状", self.agents)
         self.assertNotIn("P10—P14任务与模块定位", self.agents)
 
+    def test_p12_resource_triggers_and_delivery_template_are_explicit(self):
+        p12 = (SKILL_ROOT / "shot-prompt-design/SKILL.md").read_text(encoding="utf-8")
+        tasks = p12.split("## 任务入口", 1)[1].split("## 阶段产物归档", 1)[0]
+        self.assertIn("storyboard_previsualization", tasks)
+        self.assertIn("model_capacity", tasks)
+        self.assertIn("segment_boundaries", tasks)
+        self.assertIn("reference_mapping", tasks)
+        self.assertIn("seven_section_body", tasks)
+        self.assertIn("cross_segment_continuity", tasks)
+        self.assertIn("audio_dialogue_sync", tasks)
+        self.assertIn("N2D-P12-M05", tasks)
+        self.assertNotIn("按需", p12)
+        self.assertNotIn("高风险", p12)
+        self.assertIn("P12-video-prompts/", p12)
+        self.assertIn("project query", p12)
+        self.assertIn("project affected", p12)
+        self.assertIn("生成段重组不自动修改P11", p12)
+        preview = (SKILL_ROOT / "shot-prompt-design/references/storyboard-previsualization.md").read_text(encoding="utf-8")
+        self.assertIn("N2D-P12-T02", preview)
+        self.assertNotIn("按需", preview)
     def test_p11_resource_triggers_are_explicit_and_fail_closed(self):
         p11 = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
         tasks = p11.split("## 任务入口与路由", 1)[1].split("## 正式模块资源", 1)[0]
