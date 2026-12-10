@@ -26,7 +26,7 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             "P9定稿验收摘要.md",
             "P9下游交接说明.md",
             "P10/P11/P12不得扫描",
-            "唯一完整剧本入口",
+            "当前有效的正式完整剧本入口",
             "不得以目录扫描作为兜底",
             "production-config",
             "inputs.script_ref.path",
