@@ -1,0 +1,136 @@
+"""P9 per-workline draft/final archive and exact downstream script routing tests."""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+PIPELINE = ROOT / ".agents/skills/ai-screenplay-development/references/p9-editorial-pipeline.md"
+SKILL = ROOT / ".agents/skills/ai-screenplay-development/SKILL.md"
+
+
+class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
+    def test_p9_contract_places_two_directories_inside_each_workline(self):
+        pipeline = PIPELINE.read_text(encoding="utf-8")
+        skill = SKILL.read_text(encoding="utf-8")
+
+        for phrase in (
+            "<项目根>/05-screenplay-development/",
+            "<作品或工作线A>/",
+            "底稿/",
+            "定稿/",
+            "├── 剧本/",
+            "完整剧本.md",
+            "P9定稿验收摘要.md",
+            "P9下游交接说明.md",
+            "P10/P11/P12不得扫描",
+            "当前有效的正式完整剧本入口",
+            "不得以目录扫描作为兜底",
+            "production-config",
+            "inputs.script_ref.path",
+        ):
+            self.assertIn(phrase, pipeline)
+        for phrase in (
+            "作品/工作线自己的",
+            "定稿/完整剧本.md",
+            "P9定稿验收摘要.md",
+            "P9下游交接说明.md",
+            "production-config",
+            "inputs.script_ref.path",
+            "不在本次技能整改中迁移",
+        ):
+            self.assertIn(phrase, skill)
+
+    def test_production_context_reads_exact_configured_final_script_not_draft_or_other_workline(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            final_path = root / "05-screenplay-development/line-a/定稿/完整剧本.md"
+            draft_path = root / "05-screenplay-development/line-a/底稿/剧本/01-03集.md"
+            other_final = root / "05-screenplay-development/line-b/定稿/完整剧本.md"
+            for path, text in (
+                (final_path, "# line-a正式定稿\n只允许读取此正文。"),
+                (draft_path, "# line-a底稿\n这是未汇编分批稿，不得被下游读取。"),
+                (other_final, "# line-b正式定稿\n不得跨工作线读取。"),
+            ):
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+
+            state = root / "00-project/production-state.json"
+            state.parent.mkdir(parents=True, exist_ok=True)
+            asset_record = root / "06-production-prompts/assets.md"
+            asset_record.parent.mkdir(parents=True, exist_ok=True)
+            asset_record.write_text(
+                "<!-- N2D-RECORD: CHAR-01 -->\n\n```json\n"
+                + json.dumps({"id": "CHAR-01", "kind": "asset", "aliases": ["主角"], "scene_refs": []}, ensure_ascii=False)
+                + "\n```\n", encoding="utf-8"
+            )
+            state.write_text(json.dumps({
+                "schema_version": 1, "project_id": "p9-routing-sample",
+                "part": "production", "artifacts": [{
+                    "artifact_id": "sample-assets", "path": "06-production-prompts/assets.md",
+                    "revision": "r1", "kind": "asset_inventory", "workline": "line-a"
+                }]
+            }), encoding="utf-8")
+            config = root / "00-project/production-config.json"
+            config.write_text(json.dumps({
+                "schema_version": 1, "project_id": "p9-routing-sample",
+                "title": "P9 exact script routing sample", "root": "..",
+                "parts": {"production": {"state_path": "00-project/production-state.json",
+                                         "output_paths": {"assets": "06-production-prompts"}}},
+                "inputs": {"script_ref": {
+                    "path": "05-screenplay-development/line-a/定稿/完整剧本.md",
+                    "revision": "line-a-final-r1"
+                }}
+            }, ensure_ascii=False), encoding="utf-8")
+
+            command = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/n2d.py"), "project", "context",
+                 "--config", str(config), "--workline", "line-a"],
+                capture_output=True, text=True, encoding="utf-8"
+            )
+            self.assertEqual(command.returncode, 0, command.stderr + command.stdout)
+            result = json.loads(command.stdout)["result"]
+            self.assertEqual(Path(result["script"]["path"]).resolve(), final_path.resolve())
+            self.assertEqual(result["script"]["revision"], "line-a-final-r1")
+            self.assertIn("只允许读取此正文", result["script"]["content"])
+            self.assertNotIn("未汇编分批稿", result["script"]["content"])
+            self.assertNotIn("不得跨工作线读取", result["script"]["content"])
+
+    def test_missing_final_script_fails_without_falling_back_to_existing_draft(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            draft = root / "05-screenplay-development/line-a/底稿/剧本/01-03集.md"
+            draft.parent.mkdir(parents=True, exist_ok=True)
+            draft.write_text("# 底稿仍然存在，但不是正式交付", encoding="utf-8")
+            state = root / "00-project/production-state.json"
+            state.parent.mkdir(parents=True, exist_ok=True)
+            state.write_text(json.dumps({
+                "schema_version": 1, "project_id": "p9-missing-final",
+                "part": "production", "artifacts": []
+            }), encoding="utf-8")
+            config = root / "00-project/production-config.json"
+            config.write_text(json.dumps({
+                "schema_version": 1, "project_id": "p9-missing-final",
+                "title": "P9 missing final sample", "root": "..",
+                "parts": {"production": {"state_path": "00-project/production-state.json",
+                                         "output_paths": {}}},
+                "inputs": {"script_ref": {
+                    "path": "05-screenplay-development/line-a/定稿/完整剧本.md",
+                    "revision": "missing-final-r1"
+                }}
+            }, ensure_ascii=False), encoding="utf-8")
+
+            command = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/n2d.py"), "project", "context",
+                 "--config", str(config), "--workline", "line-a"],
+                capture_output=True, text=True, encoding="utf-8"
+            )
+            self.assertNotEqual(command.returncode, 0)
+            self.assertIn("SCRIPT_NOT_FOUND", command.stdout + command.stderr)
+            self.assertNotIn("底稿仍然存在", command.stdout + command.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()
