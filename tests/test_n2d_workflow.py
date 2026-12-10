@@ -280,8 +280,18 @@ class WorkflowStateTests(unittest.TestCase):
         self.write_asset_source("custom-assets/character.md", "CHAR-005")
         register_artifact(self.config, "A-P10-CHAR-005", "P10", "custom-assets/character.md",
                           "r1", "asset_supplement", "line-a", owner_task="N2D-P10-T04", range_id="range-01")
-        with self.assertRaises(Exception):
-            submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-005"])
+        self.complete_tasks("P10")
+        # A completed batch must not satisfy the task keys of the whole workline.
+        with self.assertRaises(Exception) as incomplete:
+            submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-005"],
+                         workline="line-a", range_id="all")
+        self.assertEqual(incomplete.exception.code, "PHASE_TASKS_INCOMPLETE")
+        self.assertNotIn("P10::line-a::all", self.state()["workflow"]["phase_handoffs"])
+        submit_phase(self.config, "P10", "reports/P10-review.md", ["A-P10-CHAR-005"],
+                     workline="line-a", range_id="range-01")
+        confirm_phase(self.config, "P10", "accepted", "仅确认当前批次",
+                      workline="line-a", range_id="range-01")
+        self.assertNotIn("P10::line-a::all", self.state()["workflow"]["phase_handoffs"])
 
     def test_phase_confirmation_does_not_advance_phase(self):
         report = self.root / "reports" / "P10-review.md"
