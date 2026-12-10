@@ -102,12 +102,12 @@ class ResourceTests(unittest.TestCase):
                 self.assertRegex(following, r"^#{1,6}\s", str(path) + ": " + line)
 
     def test_nested_module_anchors_are_included_only_when_declared(self):
-        source = (
-            '<!-- N2D-P12-M08 -->\\n# Quality module\\nintro\\n'
-            '<!-- N2D-P12-CHECK-INPUT -->\\n## Input check\\nfull input rules\\n'
-            '<!-- N2D-P12-CHECK-SEGMENT -->\\n## Segment check\\nfull segment rules\\n'
-            '<!-- N2D-P12-M09 -->\\n# Next module\\nnot part of M08\\n'
-        )
+        source = chr(10).join([
+            '<!-- N2D-P12-M08 -->', '# Quality module', 'intro',
+            '<!-- N2D-P12-CHECK-INPUT -->', '## Input check', 'full input rules',
+            '<!-- N2D-P12-CHECK-SEGMENT -->', '## Segment check', 'full segment rules',
+            '<!-- N2D-P12-M09 -->', '# Next module', 'not part of M08',
+        ])
         default = extract(source, "N2D-P12-M08")
         complete = extract(source, "N2D-P12-M08", include_nested_anchors=True)
         self.assertNotIn("full input rules", default)
