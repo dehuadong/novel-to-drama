@@ -63,6 +63,16 @@ flowchart TD
     P11 -->|R 导演意图| MARTIAL["N14 MARTIAL武侠动作"]
     P11 -->|R 导演意图| FANTASY
     STATE["N04 P11 M07世界状态唯一事实源"] -->|C 状态变化/连续性| ACT
+    STATE_CONTRACT["N05 世界状态薄契约候选"] -.->|仅解释强化，不建立第二事实源| STATE
+    REVIEW_CONTRACT["N07 专业审查协议候选"] -.->|仅强化协作协议，不替代专业判据| REVIEW
+    TPL["N16 P11统一模板族"] -->|C 对象类型触发| ACT
+    TPL -->|C 对象类型触发| BLOCK
+    TPL -->|C 对象类型触发| CAM
+    TPL -->|C 对象类型触发| EDIT
+    TPL -->|C 对象类型触发| REAL
+    TPL -->|C 对象类型触发| MARTIAL
+    TPL -->|C 对象类型触发| FANTASY
+    EXCLUDED["N21 技能系统D1—D7标准（仅技能开发）"]
     STATE -->|C 状态变化/连续性| BLOCK
     STATE -->|C 状态变化/连续性| CAM
     STATE -->|C 状态变化/连续性| EDIT
