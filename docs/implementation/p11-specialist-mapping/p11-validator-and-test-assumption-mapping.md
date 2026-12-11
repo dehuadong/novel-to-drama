@@ -45,10 +45,10 @@
 
 ### 4.1 阶段任务范围
 
-当前`TASKS`常量按纵向阶段列出必需任务，其中P11固定为`N2D-P11-T01`至`N2D-P11-T04`（4项）。但以下现有来源都定义/使用五项P11主协调任务：
+当前`TASKS`常量按纵向阶段列出必需任务，其中P11固定为`N2D-P11-T01`至`N2D-P11-T04`（4项），缺少已定义的`N2D-P11-T05`。但以下现有来源都定义/使用五项P11主协调任务：
 
 - storyboard-development/SKILL.md：T01—T05；
-- workflow-anchors.md：P11范围T01—T05；
+- workflow-anchors.md：完整范围`N2D-P11-T01`—`N2D-P11-T05`；
 - task-definitions.json：存在`N2D-P11-T01`—`N2D-P11-T05)，T05 definition_version=1，依赖T04；
 - tests/fixtures/cross_stage_skill_routing_cases.json：RT-13整场P11重跑明确包含T01—T05；
 - tests/test_p10_p12_artifact_routing_acceptance.py：对T01—T05逐项执行task资源装配断言。
@@ -99,8 +99,8 @@
 | `n2d_validation.validate_skills`入口字典 | 当前storyboard-development只有`N2D-ENTRY-P11` | 七个新skill没有必需entry校验 | 正式接线 |
 | `n2d_validation.validate_skills`任务唯一性正则 | `N2D-P\d+-T\d{2}` | 不识别`N2D-P11-ACT-T01`等 | 正式接线 |
 | `n2d_validation.TASKS` | 每阶段单一纵向任务ID格式 | P11缺T05；不能把21个横向任务作为必需阶段任务 | 正式接线 |
-| `test_module_reference_policy.test_registered_task_ids_match_their_phase` | `^N2D-{phase}-Tnn$` | 新专业任务ID不匹配 | 正式接线 |
-| `test_module_reference_policy.test_registered_module_anchor_definitions_are_unique` | `N2D-Pxx-Mnn` | 新专业模块锚点未进入唯一性/注册核对 | 正式接线 |
+| `test_module_reference_policy.test_registered_task_ids_match_their_phase` | `^N2D-{phase}-Tnn$` | 新专业任务ID（如`N2D-P11-ACT-T01`）不匹配 | 正式接线 |
+| `test_module_reference_policy.test_registered_module_anchor_definitions_are_unique` | `N2D-Pxx-Mnn` | 新专业模块锚点（如`N2D-P11-REAL-M01`）未进入唯一性/注册核对 | 正式接线 |
 | `test_skill_routing_consistency.test_all_ten_skill_descriptions_are_single_line_and_nonempty` | 目录数固定10 | 新增七个技能后必然失败 | 正式接线 |
 | `test_skill_routing_consistency.test_every_module_anchor_in_horizontal_index_resolves` | `N2D-P1[0-4]-Mnn`且每阶段映射单skill | 新专业模块锚点不会被扫描，映射到P11主技能也不正确 | 正式接线 |
 | `test_n2d_resources.test_skill_task_and_module_anchors_precede_headings` | 旧式`N2D-Pxx-T/Mnn` | 新专业任务/模块锚点未被完整检查 | 正式接线 |
