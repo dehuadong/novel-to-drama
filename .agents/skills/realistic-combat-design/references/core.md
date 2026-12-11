@@ -1,6 +1,6 @@
 # REAL 核心方法
 
-锚点：\`N2D-P11-REAL-M01\`
+锚点：`N2D-P11-REAL-M01`
 
 ## 1. 模块职责
 
@@ -34,13 +34,13 @@
 
 | 任务条件 | 必须读取 |
 |---|---|
-| 涉及复杂动作因果、动作节奏、动作负载或多人动作的一般构思 | \`storyboard-development/references/shared/combat-construction-and-load.md\`，并读取本模块写实例外 |
-| 涉及人物/道具位置、朝向、姿态、持有、伤损、环境变化或跨镜状态继承 | P11 M07、TPL-STATE及 \`storyboard-development/references/shared/world-state-contract.md\` |
-| 涉及机位、景别、摄影几何、光学、运镜、构图、画幅或摄影连续性 | CAM对应方法及 \`cinematography-design/references/camera-core.md\` |
+| 涉及复杂动作因果、动作节奏、动作负载或多人动作的一般构思 | `storyboard-development/references/shared/combat-construction-and-load.md`，并读取本模块写实例外 |
+| 涉及人物/道具位置、朝向、姿态、持有、伤损、环境变化或跨镜状态继承 | P11 M07、TPL-STATE及 `storyboard-development/references/shared/world-state-contract.md` |
+| 涉及机位、景别、摄影几何、光学、运镜、构图、画幅或摄影连续性 | CAM对应方法及 `cinematography-design/references/camera-core.md` |
 | 涉及人物意图、表情、对白、听戏或反应表演 | ACT对应方法 |
 | 涉及空间路径、可达性、群像位置或多人关系 | BLOCK对应方法；多人动作另读REAL-M05 |
 | 涉及角色动作视觉签名或风格一致性 | REAL-M04及相关P10人物资产 |
-| 涉及动作镜头专业审查、跨专业转交或授权修订后的复验 | REAL-M06及 \`storyboard-development/references/shared/professional-review-contract.md\` |
+| 涉及动作镜头专业审查、跨专业转交或授权修订后的复验 | REAL-M06及 `storyboard-development/references/shared/professional-review-contract.md` |
 | 需要生成提示词或模型适配 | P12对应模型契约与提示词方法；P11只提供已批准的动作/镜头意图 |
 
 共享资源的触发条件按其正本执行。不得因为任务属于REAL，就无条件装配CAM、BLOCK、ACT、EDIT或P12全部扩展资源。
