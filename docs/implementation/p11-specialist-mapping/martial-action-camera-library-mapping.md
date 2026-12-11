@@ -28,6 +28,7 @@
 | `references/syntax-corpus.md` | `4d8c6ab3b0046abbbbe78cbb73362bc5bddd2811` | 六类通用句式、十一类题材句式、七种收束、运镜链/转场、特效构造、节奏曲线、附录C两类输出装配纲要 |
 | `references/seedance-dual-engine.md` | `2d8936f04bc062b08bfb8e28be4811bb11bd4fb8` | 中枢定位、Seedance 2.0/2.5双档、写实/修仙双轨判定、混合场景切换、特效铁律38/39/44接口、输出层转译自检 |
 | `references/ultimate-array-library.md` | `5aaf41f14db3ada3b11287010857f01541dccfdf` | 库定位、光柱转译、五套剑阵、15秒五段模板、阵法负面词/画质参数、法相五段模板、调用六步 |
+| `references/combat-cheatsheet.md` | `24570be4ea774d22dbc9344a7a6dc1657d0de63a` | 承接B-05已登记的共享来源，本批补全§一19种摄影机行为锁、§二选择流程、§三武侠兵器接口、§四群战边界、§五画面转换、§六资源衔接、§七入口语义 |
 
 上述文件均固定于同一来源提交。大文件 `moves-library.md` 与 `syntax-corpus.md` 已按章节、分类、附录读取；以下索引保留完整覆盖边界，不能用精选案例替代来源全库。
 
