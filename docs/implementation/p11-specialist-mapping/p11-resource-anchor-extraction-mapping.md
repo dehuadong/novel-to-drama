@@ -20,9 +20,9 @@
 | `task-definitions.json` | `97930832480d769a4d120708c8773cb0337f823d` | 当前P11任务实际装配的父模块/条件模块 |
 | `storyboard-development/SKILL.md` | `1756501cdf96933968f68d820239fc4544400094` | P11任务锚点和入口锚点 |
 | `director-decision-and-beats.md` | `f140fb6fa7744fe12f3251887180dbff91eb2424` | M01/TPL-BEAT真实锚点与标题结构 |
-| `blocking-and-spatial-design.md` | 当前集成基线对应文件 | M02真实锚点与单模块文件边界 |
-| `acting-and-action-design.md` | 当前集成基线对应文件 | M03真实锚点与单模块文件边界 |
-| `cinematic-shot-design.md` | 当前集成基线对应文件 | M04真实锚点与单模块文件边界 |
+| `blocking-and-spatial-design.md` | `cf7635f6c9c41cc74f282b79815abd9f47933f7e` | M02真实锚点与单模块文件边界 |
+| `acting-and-action-design.md` | `707f1f9d13ccf97b1515492249dd44bff15add1a` | M03真实锚点与单模块文件边界 |
+| `cinematic-shot-design.md` | `5506c2e4ba084c770230f152593a128fe33a906a` | M04真实锚点与单模块文件边界 |
 | `action-and-combat-design.md` | `2f6669aa6db7bd4197ad4822a0c4825206cee823` | M05/TPL-ACTION锚点与单模块文件结构 |
 | `spell-and-vfx-design.md` | `a05f086fff5a6f500c50afeea28350510baca432` | M06/TPL-VFX锚点与单模块文件结构 |
 | `storyboard-and-state-templates.md` | `ad9adc0037157a3bba3bf6e9bca068771c9b8199` | M07/M08/M09与TPL-SHOT/STATE/SPACE/PANEL多模块同文件结构 |
