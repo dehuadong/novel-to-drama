@@ -49,6 +49,22 @@
 | 真人写实神魔/仙侠 | FANTASY机制 + 用户选定写实媒介 | R3不是画风；不自动切换国漫、水墨、二次元或CG |
 | 普通文戏/人物反应 | ACT/导演总控 | 有术法影响时FANTASY只设计术法状态，ACT负责演员反应 |
 
+### 3.2 SKILL.md §五：九份规则库索引与后续批次装配
+
+| 来源资源 | 固定Blob SHA | 来源职责 | 本项目归属/批次 |
+|---|---|---|---|
+| `core-combat-laws.md` | `851ce6c34dd60557b4e06b2bce129acb67f1fe47` | 核心铁律、攻守/收束、颗粒度、提示词规范 | FANTASY-M01，B-08完整映射 |
+| `camera-specs-15modes.md` | `aac126cd6e94230e34a35a018a6ce1206e7fc4fd` | 镜头五要素、空间感、15种运镜、模式A—K | FANTASY-M03，B-09完整映射；通用摄影仍引用CAM |
+| `close-quarters-engine.md` | `9d9c755a5e68da3294a36a0a29254bf9a2bfbce9` | 近身攻防、招式序列、防守态、微反馈 | FANTASY-M03，B-09映射；写实身体动作转REAL，武侠物理招式转MARTIAL |
+| `xuanhuan-elements-vfx.md` | `47829bb429c140e553e8a312b8d0dfacac197186` | 13种三层复合元素、混合配比、能量态/角色劲气 | FANTASY-M02，B-09完整映射 |
+| `grand-scale-domains.md` | `38581cf5c1f7d2be557abc3ab13ddf91da7979ae` | 尺度四件套、画面几何、万剑归宗、法阵/巨兽/法相 | FANTASY-M04，B-09完整映射 |
+| `arsenal-moves-library.md` | `ba70df7ac4fd010611e5faeb111517e322f3d71d` | 法武合一招式库 | FANTASY-M06，B-10完整映射；武侠物理招式不重复收编 |
+| `arsenal-parameter-library.md` | `1a4c578372f8907f3e71d0d9983894b758e71aea` | 武器招式双轨物理参数/模型转译 | FANTASY-M06，B-10完整映射；参数需逐项验证，模型转译归P12 |
+| `character-scene-presets.md` | `b2810db901ad6b046842761f55a673212494b534` | 九大角色卡、20场景、5种视觉风格 | FANTASY-M06，B-10完整映射；不覆盖P10资产/风格卡 |
+| `epic-battlefield-protocols.md` | `6ccec0f03e879640c5eedb0e592d4d9be2e4c765` | 史诗战场、阵营色、位移、群战递增、武器形态变化 | FANTASY-M05，B-10完整映射；群像空间由BLOCK维护 |
+
+SKILL.md还索引三份跨引擎共享资源：`combat-rhythm-and-load-guardrails.md`、`combat-intensity-guardrails.md`、`vfx-rendering-mandate.md`。它们分别已由B-05/B-06映射，本包引用其适用边界，不另建R3副本。九份专属资源的目录级索引不是全文吸收证明；B-09/B-10仍须按固定Blob SHA完整读取各自资源正文。
+
 ## 4. 核心法则映射：core-combat-laws.md全部章节
 
 ### §一：15秒打戏“完播率黄金律”
