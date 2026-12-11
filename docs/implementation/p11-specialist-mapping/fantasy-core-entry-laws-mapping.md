@@ -19,7 +19,7 @@
 | `sd-xuanhuan-engine/SKILL.md` | `fe996552b75f8734c9ae8e9a041e98de5544480c` | 全文六章：角色定位、总控共享契约、触发、五步工作流、九份规则库索引、硬底线/跨引擎豁免 |
 | `sd-xuanhuan-engine/references/core-combat-laws.md` | `851ce6c34dd60557b4e06b2bce129acb67f1fe47` | 全部八章及子条款、三协议与D协议、八步写作脑/八类句式、进阶四项和反杀规则 |
 | `sd-combat-engine/references/spell-system.md` | `41c01dd8bba77e86abc95eb4ccca7a6002c1f5d1` | §一—§四全部：五件套、三段式、等级/消耗/冷却、大范围比例尺、巨兽/法相/法天象地和AI推断 |
-| `sd-combat-engine/references/combat-iron-laws.md` | `df6a8d9979ea982c3db4725a7d886997` | R3相关规则只引用B-05全量映射，不在本批重新映射 |
+| `sd-combat-engine/references/combat-iron-laws.md` | `df6a8d9979ea982c3db4725a7d8865953dfc4984` | R3相关规则只引用B-05全量映射，不在本批重新映射 |
 | `sd-combat-engine/references/combat-intensity-guardrails.md` | `955b3e2758fe4ecf199fe610aa39e22984d8ad7d` | R3豁免及WARN口径，引用B-05 |
 | `sd-combat-engine/references/combat-rhythm-and-load-guardrails.md` | `879caae35fea5da5c00fbce44ed1fdd0d7a57f31` | R3大场面/远程术法豁免、WARN/样本边界，引用B-05 |
 | `sd-combat-engine/references/combat-construction.md` | `186bc3c6ac40c4a10612bdc452e334756a40f0be` | 共享构思方法引用B-05，补充R3边界，不重复 |
