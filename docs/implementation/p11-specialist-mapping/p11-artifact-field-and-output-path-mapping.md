@@ -26,7 +26,7 @@
 | `projects/san-sui-ping-yao/00-project/production-state.json` | `aec7150f45efdce8f3afb110677c439da4c70fba` | 实际项目生产状态与P10 artifact登记；当前尚无P11产物记录 |
 | `projects/san-sui-ping-yao/00-project/project-manifest.json` | `dd478b2585dd3149b9319de681f55813f4d51955` | 实际项目P11阶段状态；当前为pending |
 | `projects/san-sui-ping-yao/00-project/artifact-manifest.json` | `e87f6c73cddb464d8c15067d913a709b5ea3861a` | 实际项目通用产物登记；107项现存记录中没有P11/storyboard记录 |
-| `tests/test_p10_p12_artifact_routing_acceptance.py` | `由本批读取的集成基线文件` | P10—P12隔离验收样例：P11 storyboard产物路径、N2D-RECORD、生产状态记录、P12 uses引用及回退 |
+| `tests/test_p10_p12_artifact_routing_acceptance.py` | `0ee6524989b23a8703714683da20ff1dce6a2c98` | P10—P12隔离验收样例：P11 storyboard产物路径、N2D-RECORD、生产状态记录、P12 uses引用及回退 |
 
 本批未发现独立的P11产物JSON Schema文件。下述“字段”分别来自现有模板、配置/状态文件读取器、校验器和测试样例；不得把它们合并称为一个已经存在的P11 JSON Schema。
 
