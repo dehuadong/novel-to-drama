@@ -10,8 +10,8 @@
 | N2D-P11-FANTASY-T03 | 审查：逐项检查实际交付及证据，报告覆盖范围、问题、建议与未验证项，不写回 |
 - 能量、术法、媒介设计或相关问题必读 N2D-P11-FANTASY-M02。
 - 玄幻摄影或近身表现必读 N2D-P11-FANTASY-M03 及 cinematography-design/references/camera-core.md（含第10节）。
-- 法阵、巨物、领域、群剑必读 N2D-P11-FANTASY-M04 的 scale-and-domains.md 及其触发资源；大招级剑阵或法相组合必须同时读 domains-and-formations/ultimate-arrays.md。
-- 群战、武器变形与群体压力必读 N2D-P11-FANTASY-M05；法宝、招式必读 arsenal-and-presets/arsenal.md，角色签名、场景或风格预设必读 arsenal-and-presets/presets.md，均属 N2D-P11-FANTASY-M06。
+- 法阵、巨物、领域、群剑必读 N2D-P11-FANTASY-M04 的 scale-and-domains.md ；群剑或常规阵法必读 domains-and-formations/sword-swarms-and-formations.md，水墨特效必读 domains-and-formations/ink-vfx.md；大招级剑阵或法相组合必须同时读 domains-and-formations/ultimate-arrays.md。
+- 群战、武器变形与群体压力必读 N2D-P11-FANTASY-M05；群体空间与战线调度必须调用BLOCK完整对应方法；法宝、招式必读 arsenal-and-presets/arsenal.md，角色签名、场景或风格预设必读 arsenal-and-presets/presets.md，均属 N2D-P11-FANTASY-M06。
 - 复杂动作、因果或负载问题必读 storyboard-development/references/shared/combat-construction-and-load.md 与 N2D-P11-TPL-ACTION。
 - 状态触发必须完整读取 storyboard-development/references/shared/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源与资产。
 - 跨专业审查、授权、回退、影响及复验必读 storyboard-development/references/shared/professional-review-contract.md；整场审查必读 N2D-P11-M09。单一专业审查不得以共享契约代替本文件。
@@ -73,7 +73,7 @@
 | 法相遮挡持剑者，下一镜人物不可见 | 保留人物与剑实例状态；摄影可见性不是离场事件 |
 | 法阵已确认持续，P12段末写消散 | 回P12修正派生表达；若上游状态本身矛盾，交 N2D-P11-M07 核实 |
 | 三面板表示同一长镜的阵法展开 | PANEL映射三个相位，不自动新增三个镜头或切点 |
-| 预设蓝冰覆盖正式红雾风格 | 定位P10事实及 N2D-P11-FANTASY-M02/M06，修正表达，不改资产母版 |
-| 用户仅要求诊断巨兽尺度 | 依据M04完整标识 N2D-P11-FANTASY-M04 与空间参照提出建议，不写回、不新增建筑 |
+| 预设蓝冰覆盖正式红雾风格 | 定位P10事实及 N2D-P11-FANTASY-M02 与 N2D-P11-FANTASY-M06，修正表达，不改资产母版 |
+| 用户仅要求诊断巨兽尺度 | 依据 N2D-P11-FANTASY-M04 与空间参照提出建议，不写回、不新增建筑 |
 | 模型预算不足以呈现已批准群战 | P12先诊断编译及容量，不删除剧情；授权修订后按依赖复验 |
 | 只有文字稿、无生成视频 | 可核对机制、状态、映射与专业逻辑；真实运动和成片质量标记未验证 |
