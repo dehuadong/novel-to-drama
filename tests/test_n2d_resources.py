@@ -916,3 +916,43 @@ class ResourceTests(unittest.TestCase):
             with self.assertRaises(ConfigError) as dependency_cycle:
                 resource('n2d-p11-cam-m01', root=root)
             self.assertEqual(dependency_cycle.exception.code, 'RESOURCE_DEPENDENCY_CYCLE')
+
+    def test_cam_compound_conditions_and_previsualization(self):
+        for number in range(1, 4):
+            task_id = f"N2D-P11-CAM-T{number:02d}"
+            for context, expected in (
+                ({"camera_geometry": True, "lighting_color_and_texture": True},
+                 {"n2d-p11-cam-m02", "n2d-p11-cam-m06"}),
+                ({"camera_movement": True, "composition_and_framing": True,
+                  "optics_and_focus": True},
+                 {"n2d-p11-cam-m02", "n2d-p11-cam-m03", "n2d-p11-cam-m04", "n2d-p11-cam-m05"}),
+                ({"storyboard_previsualization": True},
+                 {"n2d-p11-m08", "n2d-p11-tpl-panel"}),
+                ({"world_state_space": True},
+                 {"n2d-p11-world-state-contract", "n2d-p11-m07",
+                  "n2d-p11-tpl-state", "n2d-p11-tpl-space"}),
+            ):
+                with self.subTest(task=task_id, context=context):
+                    result = task(task_id, context=context)
+                    ids = [item["id"] for item in result["resources"]]
+                    self.assertTrue(expected <= set(ids))
+                    self.assertEqual(len(ids), len(set(ids)))
+            for key, absent in (
+                ("storyboard_previsualization", {"n2d-p11-m08", "n2d-p11-tpl-panel"}),
+                ("world_state_space", {"n2d-p11-world-state-contract", "n2d-p11-tpl-space"}),
+            ):
+                ids = {item["id"] for item in task(task_id, context={key: False})["resources"]}
+                self.assertFalse(ids & absent)
+
+    def test_cam_collaboration_does_not_execute_other_professional_tasks(self):
+        for number in range(1, 4):
+            result = task(f"N2D-P11-CAM-T{number:02d}", context={
+                "spatial_layout": True, "crowd_behavior": True,
+                "cross_professional_review": True,
+            })
+            ids = {item["id"] for item in result["resources"]}
+            self.assertTrue({"n2d-p11-block-m02", "n2d-p11-block-m04",
+                             "n2d-p11-professional-review-contract"} <= ids)
+            self.assertFalse(any(re.fullmatch(r"n2d-p11-(block|act|real|martial|fantasy|edit)-t[0-9]+", x)
+                                 for x in ids))
+            self.assertEqual(result["dependencies"], [])
