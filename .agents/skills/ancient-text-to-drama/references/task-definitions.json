@@ -2027,7 +2027,7 @@
       "id": "N2D-P11-CAM-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-CAM",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-cam-t01",
         "n2d-p11-cam-m01",
@@ -2141,6 +2141,60 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-m08",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-panel",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "world_state_space",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "world_state_space",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "world_state_space",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "world_state_space",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -2184,6 +2238,14 @@
         "space_template": [
           true,
           false
+        ],
+        "storyboard_previsualization": [
+          true,
+          false
+        ],
+        "world_state_space": [
+          true,
+          false
         ]
       },
       "context_choices": {}
@@ -2192,7 +2254,7 @@
       "id": "N2D-P11-CAM-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-CAM",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-cam-t02",
         "n2d-p11-cam-m01",
@@ -2306,6 +2368,60 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-m08",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-panel",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "world_state_space",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "world_state_space",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "world_state_space",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "world_state_space",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -2349,6 +2465,14 @@
         "space_template": [
           true,
           false
+        ],
+        "storyboard_previsualization": [
+          true,
+          false
+        ],
+        "world_state_space": [
+          true,
+          false
         ]
       },
       "context_choices": {}
@@ -2357,7 +2481,7 @@
       "id": "N2D-P11-CAM-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-CAM",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-cam-t03",
         "n2d-p11-cam-m01",
@@ -2471,6 +2595,60 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-m08",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-panel",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "world_state_space",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "world_state_space",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "world_state_space",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "world_state_space",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -2512,6 +2690,14 @@
           false
         ],
         "space_template": [
+          true,
+          false
+        ],
+        "storyboard_previsualization": [
+          true,
+          false
+        ],
+        "world_state_space": [
           true,
           false
         ]
