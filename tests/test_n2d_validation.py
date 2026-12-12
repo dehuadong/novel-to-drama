@@ -282,7 +282,7 @@ class ProjectValidationTests(unittest.TestCase):
             duplicate = root / ".agents/skills/unrelated/references/duplicate.md"
             duplicate.parent.mkdir(parents=True)
             duplicate.write_text(
-                f"<!-- {P11_HORIZONTAL_ENTRY_ANCHORS['acting-performance-design']} -->\\n",
+                f"<!-- {P11_HORIZONTAL_ENTRY_ANCHORS['acting-performance-design']} -->\n",
                 encoding="utf-8",
             )
             report = validate_skills(root)
