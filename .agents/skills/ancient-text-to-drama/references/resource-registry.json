@@ -865,6 +865,53 @@
         "n2d-p11-cam-m01",
         "n2d-p11-cam-m02"
       ]
+    },
+    {
+      "id": "n2d-p11-cam-t01",
+      "path": ".agents/skills/cinematography-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-T01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-cam-t02",
+      "path": ".agents/skills/cinematography-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-T02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-cam-t03",
+      "path": ".agents/skills/cinematography-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-T03",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-cam-m06",
+      "path": ".agents/skills/cinematography-design/references/lighting-color-and-texture.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-M06",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-cam-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-cam-m07",
+      "path": ".agents/skills/cinematography-design/references/templates-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-M07",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-cam-m01",
+        "n2d-p11-tpl-shot"
+      ]
     }
   ],
   "model_capabilities": [
