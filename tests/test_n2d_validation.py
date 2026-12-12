@@ -26,16 +26,16 @@ def write_horizontal_skill_fixture(root: Path, missing=None):
     for slug, anchor in P11_HORIZONTAL_ENTRY_ANCHORS.items():
         skill = root / ".agents/skills" / slug
         skill.mkdir(parents=True, exist_ok=True)
-        marker = "" if slug == missing else f"<!-- {anchor} -->\\n"
+        marker = "" if slug == missing else f"<!-- {anchor} -->\n"
         (skill / "SKILL.md").write_text(
-            f"---\\nname: {slug}\\ndescription: horizontal test skill\\n---\\n{marker}",
+            f"---\nname: {slug}\ndescription: horizontal test skill\n---\n{marker}",
             encoding="utf-8",
         )
     vertical = root / ".agents/skills/storyboard-development"
     vertical.mkdir(parents=True, exist_ok=True)
     (vertical / "SKILL.md").write_text(
-        "---\\nname: storyboard-development\\ndescription: vertical P11 test skill\\n---\\n"
-        "<!-- N2D-ENTRY-P11 -->\\n",
+        "---\nname: storyboard-development\ndescription: vertical P11 test skill\n---\n"
+        "<!-- N2D-ENTRY-P11 -->\n",
         encoding="utf-8",
     )
 
