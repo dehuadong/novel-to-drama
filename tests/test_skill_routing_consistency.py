@@ -111,6 +111,28 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 self.assertIsNotNone(match)
                 self.assertTrue(match.group(1).strip())
 
+
+    def test_p11_horizontal_professional_entries_are_distinct_and_complete(self):
+        expected = {
+            "acting-performance-design": "N2D-ENTRY-P11-ACT",
+            "cinematography-design": "N2D-ENTRY-P11-CAM",
+            "scene-blocking-design": "N2D-ENTRY-P11-BLOCK",
+            "editing-and-transition-design": "N2D-ENTRY-P11-EDIT",
+            "realistic-combat-design": "N2D-ENTRY-P11-REAL",
+            "martial-combat-design": "N2D-ENTRY-P11-MARTIAL",
+            "fantasy-combat-design": "N2D-ENTRY-P11-FANTASY",
+        }
+        for slug, anchor in expected.items():
+            path = SKILL_ROOT / slug / "SKILL.md"
+            with self.subTest(skill=slug):
+                self.assertTrue(path.is_file(), f"missing horizontal skill entry: {slug}")
+                content = path.read_text(encoding="utf-8")
+                self.assertRegex(content, rf"(?m)^name: {re.escape(slug)}$")
+                self.assertEqual(content.count(f"<!-- {anchor} -->"), 1)
+                self.assertNotIn("<!-- N2D-ENTRY-P11 -->", content)
+                self.assertIn("横向独立专业入口", content)
+                self.assertRegex(content, r"(?m)^description: [^\\n]+$")
+
     def test_every_module_anchor_in_horizontal_index_resolves(self):
         section = self.controller.split("### P10—P14任务与模块定位", 1)[1].split("### 路由执行规则", 1)[0]
         anchors = set(re.findall(r"N2D-P1[0-4]-M\d{2}", section))
