@@ -956,3 +956,86 @@ class ResourceTests(unittest.TestCase):
             self.assertFalse(any(re.fullmatch(r"n2d-p11-(block|act|real|martial|fantasy|edit)-t[0-9]+", x)
                                  for x in ids))
             self.assertEqual(result["dependencies"], [])
+
+
+    def test_block_independent_tasks_and_complete_modules(self):
+        for n in range(1, 4):
+            task_id = f"N2D-P11-BLOCK-T{n:02d}"
+            result = task(task_id)
+            ids = {x["id"] for x in result["resources"]}
+            self.assertEqual(result["dependencies"], [])
+            self.assertTrue({task_id.lower(), "n2d-p11-block-m01",
+                             "n2d-p11-block-m07", "n2d-p11-world-state-contract",
+                             "n2d-p11-m07", "n2d-p11-tpl-state", "n2d-p11-tpl-space"} <= ids)
+            self.assertEqual("n2d-p11-block-m06" in ids, n in (1, 3))
+            self.assertEqual("n2d-p11-m09" in ids, n in (2, 3))
+            self.assertIn(f"<!-- {task_id} -->", resource(task_id.lower())["content"])
+            if n < 3:
+                self.assertNotIn(f"<!-- N2D-P11-BLOCK-T{n+1:02d} -->", resource(task_id.lower())["content"])
+        for n in range(1, 8):
+            rid = f"n2d-p11-block-m{n:02d}"
+            body = resource(rid)["content"]
+            self.assertIn(f"<!-- {rid.upper()} -->", body)
+            self.assertGreater(len(body), 500)
+
+    def test_block_conditional_assembly_and_inherited_dependencies(self):
+        cases = {
+            "spatial_layout": {"n2d-p11-block-m02"},
+            "relationship_geometry": {"n2d-p11-block-m03", "n2d-p11-block-m02"},
+            "crowd_behavior": {"n2d-p11-block-m04", "n2d-p11-block-m03"},
+            "prop_interaction": {"n2d-p11-block-m05"},
+            "spatial_continuity": {"n2d-p11-block-m06"},
+            "white_block": {"n2d-p10-m08", "n2d-p10-tpl-white-block"},
+            "camera_geometry": {"n2d-p11-cam-m02"},
+            "camera_composition": {"n2d-p11-cam-m05"},
+            "acting_dialogue": {"n2d-p11-act-m01", "n2d-p11-act-m03"},
+            "acting_emotion": {"n2d-p11-act-m01", "n2d-p11-act-m04"},
+            "cross_professional_review": {"n2d-p11-professional-review-contract"},
+            "director_review": {"n2d-p11-m09"},
+            "beat_template": {"n2d-p11-tpl-beat"},
+            "shot_template": {"n2d-p11-tpl-shot"},
+            "storyboard_previsualization": {"n2d-p11-m08", "n2d-p11-tpl-panel"},
+            "segment_boundary": {"n2d-p11-block-m06", "n2d-p12-m06", "n2d-p12-tpl-boundary"},
+        }
+        for n in range(1, 4):
+            task_id = f"N2D-P11-BLOCK-T{n:02d}"
+            baseline = {x["id"] for x in task(task_id)["resources"]}
+            for key, expected in cases.items():
+                with self.subTest(task=task_id, condition=key):
+                    off = {x["id"] for x in task(task_id, context={key: False})["resources"]}
+                    on = {x["id"] for x in task(task_id, context={key: True})["resources"]}
+                    self.assertEqual(off, baseline)
+                    self.assertTrue(expected <= on)
+                    self.assertFalse((expected - baseline) & off)
+            with self.assertRaises(ConfigError) as err:
+                task(task_id, context={"white_block": "yes"})
+            self.assertEqual(err.exception.code, "INVALID_CONTEXT")
+
+    def test_block_compound_assembly_and_professional_boundary(self):
+        for n in range(1, 4):
+            result = task(f"N2D-P11-BLOCK-T{n:02d}", context={
+                "crowd_behavior": True, "prop_interaction": True,
+                "acting_dialogue": True, "camera_composition": True,
+                "segment_boundary": True, "storyboard_previsualization": True,
+                "cross_professional_review": True,
+            })
+            ids = [x["id"] for x in result["resources"]]
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertTrue({"n2d-p11-block-m04", "n2d-p11-block-m05",
+                             "n2d-p11-act-m03", "n2d-p11-cam-m05",
+                             "n2d-p12-m06", "n2d-p12-tpl-boundary",
+                             "n2d-p11-m08", "n2d-p11-tpl-panel",
+                             "n2d-p11-professional-review-contract"} <= set(ids))
+            self.assertNotIn("n2d-p10-tpl-white-block", ids)
+            self.assertFalse(any(re.fullmatch(r"n2d-p11-(act|cam|real|martial|fantasy|edit)-t[0-9]+", x)
+                                 for x in ids))
+            self.assertEqual(result["dependencies"], [])
+
+    def test_block_vertical_and_existing_professional_regression(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "task-definitions.json", "tasks")
+        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 6)],
+                         [k for k in registry if re.fullmatch(r"N2D-P11-T\d{2}", k)])
+        for package in ("ACT", "CAM", "BLOCK"):
+            for n in range(1, 4):
+                self.assertEqual(task(f"N2D-P11-{package}-T{n:02d}")["dependencies"], [])

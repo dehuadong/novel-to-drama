@@ -2703,6 +2703,847 @@
         ]
       },
       "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-BLOCK-T01",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-BLOCK",
+      "definition_version": "2",
+      "required_resources": [
+        "n2d-p11-block-t01",
+        "n2d-p11-block-m01",
+        "n2d-p11-block-m07",
+        "n2d-p11-block-m06"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m03",
+          "condition": {
+            "op": "eq",
+            "key": "relationship_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_behavior",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m05",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m06",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_continuity",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m08",
+          "condition": {
+            "op": "eq",
+            "key": "white_block",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-tpl-white-block",
+          "condition": {
+            "op": "eq",
+            "key": "white_block",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
+          "condition": {
+            "op": "eq",
+            "key": "camera_composition",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m01",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m03",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m01",
+          "condition": {
+            "op": "eq",
+            "key": "acting_emotion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m04",
+          "condition": {
+            "op": "eq",
+            "key": "acting_emotion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m09",
+          "condition": {
+            "op": "eq",
+            "key": "director_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-beat",
+          "condition": {
+            "op": "eq",
+            "key": "beat_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-shot",
+          "condition": {
+            "op": "eq",
+            "key": "shot_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m08",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-panel",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m06",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p12-m06",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p12-tpl-boundary",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "spatial_layout": [
+          true,
+          false
+        ],
+        "relationship_geometry": [
+          true,
+          false
+        ],
+        "crowd_behavior": [
+          true,
+          false
+        ],
+        "prop_interaction": [
+          true,
+          false
+        ],
+        "spatial_continuity": [
+          true,
+          false
+        ],
+        "white_block": [
+          true,
+          false
+        ],
+        "camera_geometry": [
+          true,
+          false
+        ],
+        "camera_composition": [
+          true,
+          false
+        ],
+        "acting_dialogue": [
+          true,
+          false
+        ],
+        "acting_emotion": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "director_review": [
+          true,
+          false
+        ],
+        "beat_template": [
+          true,
+          false
+        ],
+        "shot_template": [
+          true,
+          false
+        ],
+        "storyboard_previsualization": [
+          true,
+          false
+        ],
+        "segment_boundary": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-BLOCK-T02",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-BLOCK",
+      "definition_version": "2",
+      "required_resources": [
+        "n2d-p11-block-t02",
+        "n2d-p11-block-m01",
+        "n2d-p11-block-m07",
+        "n2d-p11-m09"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m03",
+          "condition": {
+            "op": "eq",
+            "key": "relationship_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_behavior",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m05",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m06",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_continuity",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m08",
+          "condition": {
+            "op": "eq",
+            "key": "white_block",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-tpl-white-block",
+          "condition": {
+            "op": "eq",
+            "key": "white_block",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
+          "condition": {
+            "op": "eq",
+            "key": "camera_composition",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m01",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m03",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m01",
+          "condition": {
+            "op": "eq",
+            "key": "acting_emotion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m04",
+          "condition": {
+            "op": "eq",
+            "key": "acting_emotion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m09",
+          "condition": {
+            "op": "eq",
+            "key": "director_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-beat",
+          "condition": {
+            "op": "eq",
+            "key": "beat_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-shot",
+          "condition": {
+            "op": "eq",
+            "key": "shot_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m08",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-panel",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m06",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p12-m06",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p12-tpl-boundary",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "spatial_layout": [
+          true,
+          false
+        ],
+        "relationship_geometry": [
+          true,
+          false
+        ],
+        "crowd_behavior": [
+          true,
+          false
+        ],
+        "prop_interaction": [
+          true,
+          false
+        ],
+        "spatial_continuity": [
+          true,
+          false
+        ],
+        "white_block": [
+          true,
+          false
+        ],
+        "camera_geometry": [
+          true,
+          false
+        ],
+        "camera_composition": [
+          true,
+          false
+        ],
+        "acting_dialogue": [
+          true,
+          false
+        ],
+        "acting_emotion": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "director_review": [
+          true,
+          false
+        ],
+        "beat_template": [
+          true,
+          false
+        ],
+        "shot_template": [
+          true,
+          false
+        ],
+        "storyboard_previsualization": [
+          true,
+          false
+        ],
+        "segment_boundary": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-BLOCK-T03",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-BLOCK",
+      "definition_version": "2",
+      "required_resources": [
+        "n2d-p11-block-t03",
+        "n2d-p11-block-m01",
+        "n2d-p11-block-m07",
+        "n2d-p11-block-m06",
+        "n2d-p11-m09"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m03",
+          "condition": {
+            "op": "eq",
+            "key": "relationship_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_behavior",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m05",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m06",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_continuity",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m08",
+          "condition": {
+            "op": "eq",
+            "key": "white_block",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-tpl-white-block",
+          "condition": {
+            "op": "eq",
+            "key": "white_block",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
+          "condition": {
+            "op": "eq",
+            "key": "camera_composition",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m01",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m03",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m01",
+          "condition": {
+            "op": "eq",
+            "key": "acting_emotion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m04",
+          "condition": {
+            "op": "eq",
+            "key": "acting_emotion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m09",
+          "condition": {
+            "op": "eq",
+            "key": "director_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-beat",
+          "condition": {
+            "op": "eq",
+            "key": "beat_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-shot",
+          "condition": {
+            "op": "eq",
+            "key": "shot_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m08",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-panel",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m06",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p12-m06",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p12-tpl-boundary",
+          "condition": {
+            "op": "eq",
+            "key": "segment_boundary",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "spatial_layout": [
+          true,
+          false
+        ],
+        "relationship_geometry": [
+          true,
+          false
+        ],
+        "crowd_behavior": [
+          true,
+          false
+        ],
+        "prop_interaction": [
+          true,
+          false
+        ],
+        "spatial_continuity": [
+          true,
+          false
+        ],
+        "white_block": [
+          true,
+          false
+        ],
+        "camera_geometry": [
+          true,
+          false
+        ],
+        "camera_composition": [
+          true,
+          false
+        ],
+        "acting_dialogue": [
+          true,
+          false
+        ],
+        "acting_emotion": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "director_review": [
+          true,
+          false
+        ],
+        "beat_template": [
+          true,
+          false
+        ],
+        "shot_template": [
+          true,
+          false
+        ],
+        "storyboard_previsualization": [
+          true,
+          false
+        ],
+        "segment_boundary": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
     }
   ]
 }
