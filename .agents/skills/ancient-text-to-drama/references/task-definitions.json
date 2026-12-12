@@ -2708,7 +2708,7 @@
       "id": "N2D-P11-BLOCK-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-BLOCK",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-block-t01",
         "n2d-p11-block-m01",
@@ -2988,11 +2988,12 @@
       "id": "N2D-P11-BLOCK-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-BLOCK",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-block-t02",
         "n2d-p11-block-m01",
-        "n2d-p11-block-m07"
+        "n2d-p11-block-m07",
+        "n2d-p11-m09"
       ],
       "conditional_resources": [
         {
@@ -3267,12 +3268,13 @@
       "id": "N2D-P11-BLOCK-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-BLOCK",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-block-t03",
         "n2d-p11-block-m01",
         "n2d-p11-block-m07",
-        "n2d-p11-block-m06"
+        "n2d-p11-block-m06",
+        "n2d-p11-m09"
       ],
       "conditional_resources": [
         {
