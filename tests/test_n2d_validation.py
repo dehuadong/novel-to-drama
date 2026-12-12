@@ -6,7 +6,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from n2d_validation import Validator, validate_skills
+from n2d_validation import TASKS, Validator, validate_skills
 
 
 def write_json(path: Path, value):
@@ -539,6 +539,82 @@ class ProjectValidationTests(unittest.TestCase):
             duplicate_checks = [c for c in report.checks if c.check_id == "SKILLS.TASK_ANCHOR.UNIQUE"]
             self.assertEqual(1, len(duplicate_checks))
             self.assertEqual("passed", duplicate_checks[0].status)
+
+class P11TaskLogContractTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.validator = Validator(self.root, "P11", "project", "entry")
+        self.validator.manifest = {"phases": {"P11": {"status": "pending"}}}
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def rows(self):
+        return [
+            {"task_anchor": f"N2D-P11-T{i:02d}", "status": "not_started", "evidence": []}
+            for i in range(1, 6)
+        ]
+
+    def test_p11_validator_requires_exactly_five_vertical_tasks(self):
+        self.assertEqual(
+            [f"N2D-P11-T{i:02d}" for i in range(1, 6)],
+            TASKS["P11"],
+        )
+
+    def test_p11_t05_present_with_valid_state_passes(self):
+        self.validator.tasks = {"tasks": self.rows()}
+        self.validator.validate_tasks()
+        self.assertEqual([], [c for c in self.validator.report.checks if c.status == "failed"])
+
+    def test_p11_missing_t05_is_rejected(self):
+        self.validator.tasks = {"tasks": self.rows()[:4]}
+        self.validator.validate_tasks()
+        self.assertTrue(any(
+            c.check_id == "P11.TASK.UNIQUE.N2D-P11-T05" and c.status == "failed"
+            for c in self.validator.report.checks
+        ))
+
+    def test_p11_duplicate_t05_is_rejected(self):
+        rows = self.rows()
+        rows.append(dict(rows[-1]))
+        self.validator.tasks = {"tasks": rows}
+        self.validator.validate_tasks()
+        self.assertTrue(any(
+            c.check_id == "P11.TASK.UNIQUE.N2D-P11-T05" and c.status == "failed"
+            for c in self.validator.report.checks
+        ))
+
+    def test_completed_t05_requires_evidence(self):
+        rows = self.rows()
+        rows[-1]["status"] = "completed"
+        self.validator.tasks = {"tasks": rows}
+        self.validator.validate_tasks()
+        self.assertTrue(any(
+            c.check_id == "P11.TASK.EVIDENCE.N2D-P11-T05" and c.status == "failed"
+            for c in self.validator.report.checks
+        ))
+
+    def test_horizontal_specialist_tasks_are_not_vertical_requirements(self):
+        self.assertEqual(5, len(TASKS["P11"]))
+        self.assertFalse(any("-ACT-" in task for task in TASKS["P11"]))
+        rows = self.rows()
+        rows.append({"task_anchor": "N2D-P11-ACT-T01", "status": "not_started", "evidence": []})
+        self.validator.tasks = {"tasks": rows}
+        self.validator.validate_tasks()
+        self.assertEqual([], [c for c in self.validator.report.checks if c.status == "failed"])
+
+    def test_project_template_has_each_vertical_p11_task_once(self):
+        template_path = ROOT / "project-template/00-project/task-log.json"
+        data = json.loads(template_path.read_text(encoding="utf-8"))
+        anchors = [row.get("task_anchor") for row in data["tasks"]]
+        for task in TASKS["P11"]:
+            self.assertEqual(1, anchors.count(task), task)
+        self.assertFalse(any(
+            isinstance(anchor, str) and anchor.startswith("N2D-P11-") and "-ACT-" in anchor
+            for anchor in anchors
+        ))
+
 
 class PromptPhaseTests(unittest.TestCase):
     def setUp(self):

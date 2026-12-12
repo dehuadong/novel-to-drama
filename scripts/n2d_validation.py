@@ -9,7 +9,7 @@ from typing import Any
 
 VERSION = "1.0.0"
 PHASES = [f"P{i}" for i in range(15)]
-TASKS = {p: [f"N2D-{p}-T{i:02d}" for i in (range(0, 8) if p == "P5" else range(1, {"P0": 5, "P1": 7, "P2": 4, "P3": 4, "P4": 5, "P6": 4, "P7": 4, "P8": 3, "P9": 3, "P10": 5, "P11": 4, "P12": 4, "P13": 4, "P14": 4}[p] + 1))] for p in PHASES}
+TASKS = {p: [f"N2D-{p}-T{i:02d}" for i in (range(0, 8) if p == "P5" else range(1, {"P0": 5, "P1": 7, "P2": 4, "P3": 4, "P4": 5, "P6": 4, "P7": 4, "P8": 3, "P9": 3, "P10": 5, "P11": 5, "P12": 4, "P13": 4, "P14": 4}[p] + 1))] for p in PHASES}
 UPSTREAM = {"P0": [], "P1": ["P0"], "P2": ["P1"], "P3": ["P1", "P2"], "P4": ["P3"], "P5": ["P1", "P2", "P4"], "P6": ["P1", "P2", "P4", "P5"], "P7": ["P6"], "P8": ["P7"], "P9": ["P8"], **{f"P{i}": [f"P{i-1}"] for i in range(10, 15)}}
 PROMPT_OUTPUTS = {"P10": "visual_asset_prompt_library", "P11": "storyboard", "P12": "shot_prompt_library", "P13": "audio_editing_plan", "P14": "production_prompt_package"}
 PHASE_STATES = {"pending", "in_progress", "blocked", "ready_for_review", "accepted", "needs_revalidation"}
