@@ -118,7 +118,7 @@ class ResourceTests(unittest.TestCase):
     def test_horizontal_package_module_boundaries(self):
         packages = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY")
         for package in packages:
-            source = "\\n".join([
+            source = "\n".join([
                 f"<!-- N2D-P11-{package}-M01 -->",
                 f"## {package} core",
                 "core body",
@@ -135,7 +135,7 @@ class ResourceTests(unittest.TestCase):
     def test_horizontal_package_task_boundaries(self):
         packages = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY")
         for package in packages:
-            source = "\\n".join([
+            source = "\n".join([
                 f"<!-- N2D-P11-{package}-T01 -->",
                 f"## {package} design task",
                 "task body",
@@ -154,7 +154,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertNotIn(f"N2D-P11-{package}-T02", result)
 
     def test_adjacent_horizontal_packages_stop_at_next_package(self):
-        source = "\\n".join([
+        source = "\n".join([
             "<!-- N2D-P11-ACT-M06 -->",
             "## Acting review",
             "acting review body",
@@ -168,7 +168,7 @@ class ResourceTests(unittest.TestCase):
         self.assertNotIn("camera core body", result)
 
     def test_horizontal_and_vertical_anchors_bound_each_other(self):
-        horizontal_then_vertical = "\\n".join([
+        horizontal_then_vertical = "\n".join([
             "<!-- N2D-P11-ACT-M01 -->",
             "## Acting core",
             "acting body",
@@ -183,7 +183,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("state template body", result)
         self.assertNotIn("legacy module body", result)
 
-        vertical_then_horizontal = "\\n".join([
+        vertical_then_horizontal = "\n".join([
             "<!-- N2D-P11-M07 -->",
             "## Legacy storyboard module",
             "legacy body",
@@ -196,7 +196,7 @@ class ResourceTests(unittest.TestCase):
         self.assertNotIn("editing body", result)
 
     def test_fenced_horizontal_anchor_is_not_a_boundary(self):
-        source = "\\n".join([
+        source = "\n".join([
             "<!-- N2D-P11-ACT-M01 -->",
             "## Acting core",
             "acting body",
@@ -213,7 +213,7 @@ class ResourceTests(unittest.TestCase):
         self.assertNotIn("next module body", result)
 
     def test_non_nested_horizontal_extraction_stops_at_nested_anchor(self):
-        source = "\\n".join([
+        source = "\n".join([
             "<!-- N2D-P11-ACT-M01 -->",
             "## Acting core",
             "acting body",
@@ -234,7 +234,7 @@ class ResourceTests(unittest.TestCase):
             for kind in ("T", "M"):
                 first = f"N2D-P{phase}-{kind}01"
                 second = f"N2D-P{phase}-{kind}02"
-                source = "\\n".join([
+                source = "\n".join([
                     f"<!-- {first} -->",
                     "## First legacy section",
                     "first body",
