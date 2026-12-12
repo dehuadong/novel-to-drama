@@ -28,7 +28,7 @@ description: 为获准剧本中的角色设计可观察表演、身体事务、�
 | 用户明确要求FACS/AU/微表情，或特写/大特写中的精细面部表现、口是心非、关键细微情绪、表情稳定性问题 | `references/facs-and-micro-expression.md`（`N2D-P11-ACT-M05`）；再读取其中触发的AU字典及情绪配方，不为普通文戏强制制作AU表 |
 | 涉及位置、姿态、持物、伤损、实例或跨镜动态状态 | `../storyboard-development/references/shared/world-state-contract.md`、其中指定的 `N2D-P11-M07`、`N2D-P11-TPL-STATE`、实际状态源及相关P10资产 |
 | 涉及两个及以上专业责任方、跨专业返修、影响分析或原任务恢复 | `../storyboard-development/references/shared/professional-review-contract.md` |
-| 需要填写节拍、动作、镜头或状态模板 | `../storyboard-development/references/director-decision-and-beats.md`、`action-and-combat-design.md`、`storyboard-and-state-templates.md` 中对应模板正本 |
+| 需要填写节拍、动作、镜头或状态模板 | `../storyboard-development/references/director-decision-and-beats.md`、`../storyboard-development/references/action-and-combat-design.md`、`../storyboard-development/references/storyboard-and-state-templates.md` 中对应模板正本 |
 
 ## 输入、输出与职责边界
 
