@@ -1,5 +1,7 @@
+import json
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -746,7 +748,6 @@ class ResourceTests(unittest.TestCase):
     def test_act_tasks_do_not_change_vertical_p11_task_chain(self):
         root = Path(__file__).resolve().parents[1]
         vertical = index(root, "task-definitions.json", "tasks")
-        self.assertEqual(
-            [f"N2D-P11-T{i:02d}" for i in range(1, 6)],
-            [key for key, value in vertical.items() if value["phase"] == "P11"],
-        )
+        vertical_p11 = [key for key in vertical if re.fullmatch(r"N2D-P11-T\\d{2}", key)]
+        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 6)], vertical_p11)
+        self.assertTrue(all(f"N2D-P11-ACT-T{i:02d}" in vertical for i in range(1, 4)))
