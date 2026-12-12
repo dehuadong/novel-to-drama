@@ -474,6 +474,35 @@ def validate_skills(root):
             missing_entries = [a for a in expected_entries[f.parent.name] if a not in text]
             r.add("SKILLS.PHASE_ENTRY", "passed" if not missing_entries else "failed",
                   "专项阶段入口锚点齐全" if not missing_entries else f"缺少入口锚点：{', '.join(missing_entries)}", subject=rel)
+        # Horizontal P11 specialist entries are independent skill entrypoints,
+        # not additional vertical phases. Keep this contract separate from
+        # expected_entries so P0-P14 routing remains unchanged.
+        expected_specialist_entries = {
+            "acting-performance-design": "N2D-ENTRY-P11-ACT",
+            "cinematography-design": "N2D-ENTRY-P11-CAM",
+            "scene-blocking-design": "N2D-ENTRY-P11-BLOCK",
+            "editing-and-transition-design": "N2D-ENTRY-P11-EDIT",
+            "realistic-combat-design": "N2D-ENTRY-P11-REAL",
+            "martial-combat-design": "N2D-ENTRY-P11-MARTIAL",
+            "fantasy-combat-design": "N2D-ENTRY-P11-FANTASY",
+        }
+        specialist_entry = expected_specialist_entries.get(f.parent.name)
+        if specialist_entry:
+            marker = f"<!-- {specialist_entry} -->"
+            local_count = text.count(marker)
+            global_count = sum(
+                candidate.read_text(encoding="utf-8").count(marker)
+                for candidate in base.rglob("*.md")
+            )
+            ok = local_count == 1 and global_count == 1
+            if local_count == 0:
+                message = f"缺少横向专业入口锚点：{specialist_entry}"
+            elif local_count > 1:
+                message = f"横向专业入口锚点在本技能文件重复：{specialist_entry}（{local_count}处）"
+            else:
+                message = f"横向专业入口锚点未保持全技能树唯一：{specialist_entry}（{global_count}处）"
+            r.add("SKILLS.SPECIALIST_ENTRY", "passed" if ok else "failed",
+                  "横向专业入口锚点存在且唯一" if ok else message, subject=rel)
         for target in re.findall(r"\[[^\]]*\]\(([^)]+\.md)(?:#[^)]*)?\)", text):
             if target.startswith(("http://", "https://")): continue
             p = (f.parent / target.split("#", 1)[0]).resolve()
