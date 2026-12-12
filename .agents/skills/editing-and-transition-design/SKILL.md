@@ -23,7 +23,7 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 |---|---|
 | 任何剪辑设计、诊断、授权修订、审查或复验 | `references/core.md`（`N2D-P11-EDIT-M01`）及 `references/editing-templates-and-review.md`（`N2D-P11-EDIT-M06`） |
 | 镜头排序、相邻镜衔接、节奏曲线、动作/反应组接、叙事省略或蒙太奇 | `references/shot-assembly-and-rhythm.md`（`N2D-P11-EDIT-M02`）及当前获准镜头源稿 |
-| 转场设计、替换、诊断或风格审查 | `references/transition-library.md`（`N2D-P11-EDIT-M03`）；涉及相邻镜取舍时同时读取M02 |
+| 转场设计、替换、诊断或风格审查 | `references/transition-library.md`（`N2D-P11-EDIT-M03`）；涉及相邻镜取舍时同时读取 N2D-P11-EDIT-M02 |
 | 跨镜、跨场、跨集、跨生成段、隐藏缝、段界重排或状态继承 | `references/continuity-and-boundaries.md`（`N2D-P11-EDIT-M04`）、`N2D-P11-M07`、P12的 `N2D-P12-M02`、`N2D-P12-M06`及实际边界映射 |
 | J-cut、L-cut、声桥、对白/反应声剪辑、静默点、音乐入出或声画诊改 | `references/audiovisual-editing.md`（`N2D-P11-EDIT-M05`）；只调整画面硬切且无声音关系时，不新增声音方案 |
 | 涉及动态实体、人物/道具状态及跨镜事实 | `../storyboard-development/references/shared/world-state-contract.md`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`和实际状态源 |
