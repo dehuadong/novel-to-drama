@@ -91,9 +91,19 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertNotIn("P10—P14由 ai-production-prompt-development 统筹", self.controller)
         self.assertIn("P14只负责制作域全量审查", self.controller)
 
-    def test_all_ten_skill_descriptions_are_single_line_and_nonempty(self):
+    def test_all_skill_descriptions_are_single_line_and_nonempty(self):
         skill_files = sorted(SKILL_ROOT.glob("*/SKILL.md"))
-        self.assertEqual(len(skill_files), 10)
+        self.assertGreaterEqual(len(skill_files), 10)
+        expected_horizontal_skills = {
+            "acting-performance-design",
+            "cinematography-design",
+            "scene-blocking-design",
+            "editing-and-transition-design",
+            "realistic-combat-design",
+            "martial-combat-design",
+            "fantasy-combat-design",
+        }
+        self.assertTrue(expected_horizontal_skills.issubset({p.parent.name for p in skill_files}))
         for path in skill_files:
             with self.subTest(skill=path.parent.name):
                 text = path.read_text(encoding="utf-8")
