@@ -1508,6 +1508,24 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_focus",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -1557,6 +1575,14 @@
           false
         ],
         "space_template": [
+          true,
+          false
+        ],
+        "camera_focus": [
+          true,
+          false
+        ],
+        "camera_movement": [
           true,
           false
         ]
@@ -1699,6 +1725,24 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_focus",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -1748,6 +1792,14 @@
           false
         ],
         "space_template": [
+          true,
+          false
+        ],
+        "camera_focus": [
+          true,
+          false
+        ],
+        "camera_movement": [
           true,
           false
         ]
@@ -1890,6 +1942,24 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_focus",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -1939,6 +2009,14 @@
           false
         ],
         "space_template": [
+          true,
+          false
+        ],
+        "camera_focus": [
+          true,
+          false
+        ],
+        "camera_movement": [
           true,
           false
         ]
