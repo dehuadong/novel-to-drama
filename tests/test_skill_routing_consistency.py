@@ -9,7 +9,6 @@ WORKFLOW = ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anch
 VALIDATION = ROOT / ".agents/skills/ancient-text-to-drama/references/phase-validation-spec.md"
 SKILL_ROOT = ROOT / ".agents/skills"
 
-
 VERTICAL_ROUTES = {
     0: ("ancient-text-to-drama", "N2D-ENTRY-P0"),
     1: ("original-work-research", "N2D-ENTRY-P1"),
@@ -27,6 +26,23 @@ VERTICAL_ROUTES = {
     13: ("audio-editing-design", "N2D-ENTRY-P13"),
     14: ("ai-production-prompt-development", "N2D-ENTRY-P14"),
 }
+
+P11_HORIZONTAL_SKILLS = {
+    "ACT": "acting-performance-design",
+    "CAM": "cinematography-design",
+    "BLOCK": "scene-blocking-design",
+    "EDIT": "editing-and-transition-design",
+    "REAL": "realistic-combat-design",
+    "MARTIAL": "martial-combat-design",
+    "FANTASY": "fantasy-combat-design",
+}
+P11_HORIZONTAL_TASK = re.compile(
+    r"N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-T([0-9]{2})"
+)
+P11_HORIZONTAL_MODULE = re.compile(
+    r"(?m)^(?:<!-- (N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-M[0-9]{2}) -->"
+    r"|锚点：\x60(N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-M[0-9]{2})\x60)$"
+)
 
 
 class SkillRoutingConsistencyTests(unittest.TestCase):
@@ -56,7 +72,9 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("workflow-anchors.md", self.controller)
         self.assertEqual({int(p): (s, e) for p, s, e, _, _ in rows}, VERTICAL_ROUTES)
         controller_rows = re.findall(
-            r"(?m)^\| N2D-P(\d+) \|[^|\n]+\| `([a-z0-9-]+)`(?:（本技能）)? \| `(N2D-ENTRY-P\d+)` \|", self.controller)
+            r"(?m)^\| N2D-P(\d+) \|[^|\n]+\| \x60([a-z0-9-]+)\x60(?:（本技能）)? \| \x60(N2D-ENTRY-P\d+)\x60 \|",
+            self.controller,
+        )
         self.assertEqual(len(controller_rows), 15)
         self.assertEqual({int(p): (s, e) for p, s, e in controller_rows}, VERTICAL_ROUTES)
         for phase, slug, entry, _, _ in rows:
@@ -94,15 +112,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
     def test_all_skill_descriptions_are_single_line_and_nonempty(self):
         skill_files = sorted(SKILL_ROOT.glob("*/SKILL.md"))
         self.assertGreaterEqual(len(skill_files), 10)
-        expected_horizontal_skills = {
-            "acting-performance-design",
-            "cinematography-design",
-            "scene-blocking-design",
-            "editing-and-transition-design",
-            "realistic-combat-design",
-            "martial-combat-design",
-            "fantasy-combat-design",
-        }
+        expected_horizontal_skills = set(P11_HORIZONTAL_SKILLS.values())
         self.assertTrue(expected_horizontal_skills.issubset({p.parent.name for p in skill_files}))
         for path in skill_files:
             with self.subTest(skill=path.parent.name):
@@ -110,7 +120,6 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 match = re.search(r"^description: ([^\n]+)$", text, re.MULTILINE)
                 self.assertIsNotNone(match)
                 self.assertTrue(match.group(1).strip())
-
 
     def test_p11_horizontal_professional_entries_are_distinct_and_complete(self):
         expected = {
@@ -137,6 +146,41 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 self.assertNotIn("<!-- N2D-ENTRY-P11 -->", content)
                 self.assertIn("横向独立专业入口", content)
                 self.assertRegex(content, r"(?m)^description: [^\n]+$")
+
+    def test_p11_horizontal_task_ids_are_full_unique_and_match_their_skill(self):
+        for pack, slug in P11_HORIZONTAL_SKILLS.items():
+            path = SKILL_ROOT / slug / "SKILL.md"
+            content = path.read_text(encoding="utf-8")
+            task_ids = P11_HORIZONTAL_TASK.findall(content)
+            expected = [(pack, "01"), (pack, "02"), (pack, "03")]
+            with self.subTest(pack=pack):
+                self.assertEqual(task_ids, expected)
+                for suffix in ("01", "02", "03"):
+                    task_id = f"N2D-P11-{pack}-T{suffix}"
+                    self.assertEqual(content.count(task_id), 1, f"{task_id} must appear once in its owning task list")
+                    self.assertIsNotNone(P11_HORIZONTAL_TASK.fullmatch(task_id))
+
+    def test_p11_horizontal_module_anchors_are_unique_and_owned_by_their_package(self):
+        seen = {}
+        for path in SKILL_ROOT.rglob("*.md"):
+            content = path.read_text(encoding="utf-8")
+            for match in P11_HORIZONTAL_MODULE.finditer(content):
+                anchor = match.group(1) or match.group(3)
+                pack = match.group(2) or match.group(4)
+                with self.subTest(anchor=anchor):
+                    self.assertNotIn(anchor, seen, f"duplicate module anchor {anchor}: {seen.get(anchor)} and {path}")
+                    seen[anchor] = path
+                    expected_slug = P11_HORIZONTAL_SKILLS[pack]
+                    self.assertIn(
+                        f".agents/skills/{expected_slug}/",
+                        str(path).replace("\\", "/"),
+                        f"{anchor} must be owned by {expected_slug}",
+                    )
+        for pack, slug in P11_HORIZONTAL_SKILLS.items():
+            self.assertTrue(
+                any(f".agents/skills/{slug}/" in str(path) for path in seen.values()),
+                f"{pack} must expose at least one actual module anchor",
+            )
 
     def test_every_module_anchor_in_horizontal_index_resolves(self):
         section = self.controller.split("### P10—P14任务与模块定位", 1)[1].split("### 路由执行规则", 1)[0]
@@ -184,6 +228,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         preview = (SKILL_ROOT / "shot-prompt-design/references/storyboard-previsualization.md").read_text(encoding="utf-8")
         self.assertIn("N2D-P12-T02", preview)
         self.assertNotIn("按需", preview)
+
     def test_p11_resource_triggers_are_explicit_and_fail_closed(self):
         p11 = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
         tasks = p11.split("## 任务入口与路由", 1)[1].split("## 正式模块资源", 1)[0]
@@ -226,6 +271,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                          {"bgm_cue_sheet", "music_search", "original_music_prompt"})
         self.assertEqual(set(by_id["N2D-P13-T04"]["context_choices"]), {"segment_audio", "music_cue"})
         self.assertNotIn("optional_context_choices", by_id["N2D-P13-T04"])
+
     def test_confirmed_p10_motherboard_rules_are_preserved(self):
         p10 = (SKILL_ROOT / "visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
         self.assertIn("N2D-P10-M10", p10)
