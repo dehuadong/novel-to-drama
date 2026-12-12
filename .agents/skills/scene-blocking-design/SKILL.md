@@ -29,7 +29,7 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 | 跨镜/跨场空间连续性、站位漂移修订、P12空间反馈或跨段交接 | `references/spatial-continuity-and-review.md`（`N2D-P11-BLOCK-M06`）及实际场镜/状态源 |
 | 涉及人物、道具、场景实例动态变化 | `../storyboard-development/references/shared/world-state-contract.md`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`、`N2D-P11-TPL-SPACE`和实际状态源 |
 | 固定空间/白模、多层多区或明确要求轴测调度输入 | `../visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md`（`N2D-P10-M08`）及唯一白模模板 `N2D-P10-TPL-WHITE-BLOCK` |
-| 机位侧、画框左右、过肩、轴线或摄影可见性 | 调用CAM入口及其摄影几何方法；先复原真实站位再判断投影 |
+| 机位侧、画框左右、过肩、轴线或摄影可见性 | 调用 `../cinematography-design/SKILL.md` 及其摄影几何方法；先复原真实站位再判断投影 |
 | 跨专业返修、影响分析和原任务恢复 | `../storyboard-development/references/shared/professional-review-contract.md` |
 
 ## 输入、输出与职责边界
