@@ -863,9 +863,7 @@
       "include_nested_anchors": true,
       "dependencies": [
         "n2d-p11-cam-m01",
-        "n2d-p11-cam-m02",
-        "n2d-p11-cam-m03",
-        "n2d-p11-cam-m04"
+        "n2d-p11-cam-m02"
       ]
     }
   ],
