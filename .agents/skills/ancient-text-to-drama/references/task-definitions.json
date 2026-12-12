@@ -2022,6 +2022,501 @@
         ]
       },
       "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-CAM-T01",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-CAM",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-cam-t01",
+        "n2d-p11-cam-m01",
+        "n2d-p11-cam-m07"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "optics_and_focus",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
+          "condition": {
+            "op": "eq",
+            "key": "composition_and_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m06",
+          "condition": {
+            "op": "eq",
+            "key": "lighting_color_and_texture",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_behavior",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "space_template",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "camera_geometry": [
+          true,
+          false
+        ],
+        "optics_and_focus": [
+          true,
+          false
+        ],
+        "camera_movement": [
+          true,
+          false
+        ],
+        "composition_and_framing": [
+          true,
+          false
+        ],
+        "lighting_color_and_texture": [
+          true,
+          false
+        ],
+        "world_state": [
+          true,
+          false
+        ],
+        "spatial_layout": [
+          true,
+          false
+        ],
+        "crowd_behavior": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "space_template": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-CAM-T02",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-CAM",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-cam-t02",
+        "n2d-p11-cam-m01",
+        "n2d-p11-cam-m07"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "optics_and_focus",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
+          "condition": {
+            "op": "eq",
+            "key": "composition_and_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m06",
+          "condition": {
+            "op": "eq",
+            "key": "lighting_color_and_texture",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_behavior",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "space_template",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "camera_geometry": [
+          true,
+          false
+        ],
+        "optics_and_focus": [
+          true,
+          false
+        ],
+        "camera_movement": [
+          true,
+          false
+        ],
+        "composition_and_framing": [
+          true,
+          false
+        ],
+        "lighting_color_and_texture": [
+          true,
+          false
+        ],
+        "world_state": [
+          true,
+          false
+        ],
+        "spatial_layout": [
+          true,
+          false
+        ],
+        "crowd_behavior": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "space_template": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-CAM-T03",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-CAM",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-cam-t03",
+        "n2d-p11-cam-m01",
+        "n2d-p11-cam-m07"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "optics_and_focus",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
+          "condition": {
+            "op": "eq",
+            "key": "composition_and_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m06",
+          "condition": {
+            "op": "eq",
+            "key": "lighting_color_and_texture",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_behavior",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "space_template",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "camera_geometry": [
+          true,
+          false
+        ],
+        "optics_and_focus": [
+          true,
+          false
+        ],
+        "camera_movement": [
+          true,
+          false
+        ],
+        "composition_and_framing": [
+          true,
+          false
+        ],
+        "lighting_color_and_texture": [
+          true,
+          false
+        ],
+        "world_state": [
+          true,
+          false
+        ],
+        "spatial_layout": [
+          true,
+          false
+        ],
+        "crowd_behavior": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "space_template": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
     }
   ]
 }
