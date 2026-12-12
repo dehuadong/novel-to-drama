@@ -131,7 +131,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 self.assertEqual(content.count(f"<!-- {anchor} -->"), 1)
                 self.assertNotIn("<!-- N2D-ENTRY-P11 -->", content)
                 self.assertIn("横向独立专业入口", content)
-                self.assertRegex(content, r"(?m)^description: [^\\n]+$")
+                self.assertRegex(content, r"(?m)^description: [^\n]+$")
 
     def test_every_module_anchor_in_horizontal_index_resolves(self):
         section = self.controller.split("### P10—P14任务与模块定位", 1)[1].split("### 路由执行规则", 1)[0]
