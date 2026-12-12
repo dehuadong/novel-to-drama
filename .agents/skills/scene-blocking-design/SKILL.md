@@ -60,7 +60,7 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 | acting_dialogue | 对白、听戏及具体反应，N2D-P11-ACT-M01、N2D-P11-ACT-M03 |
 | acting_emotion | 表演情绪及行为程式，N2D-P11-ACT-M01、N2D-P11-ACT-M04 |
 | cross_professional_review | 跨专业返修、影响与原任务恢复，专业审查契约 |
-| director_review | 整场审查或局部返工，N2D-P11-M09 |
+| director_review | 整场审查或局部返工，N2D-P11-M09；N2D-P11-BLOCK-T02 与 N2D-P11-BLOCK-T03 因使用其严重度约定已强制加载 |
 | beat_template / shot_template | 使用正式节拍或镜头模板，N2D-P11-TPL-BEAT / N2D-P11-TPL-SHOT |
 | storyboard_previsualization | 面板预演或镜/相位映射，N2D-P11-M08、N2D-P11-TPL-PANEL |
 | segment_boundary | 跨生成段交接或P12空间反馈涉及段缝，N2D-P12-M06、N2D-P12-TPL-BOUNDARY、实际相邻段映射 |
