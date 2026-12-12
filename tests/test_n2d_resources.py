@@ -115,6 +115,139 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("full segment rules", complete)
         self.assertNotIn("Next module", complete)
 
+    def test_horizontal_package_module_boundaries(self):
+        packages = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY")
+        for package in packages:
+            source = "\n".join([
+                f"<!-- N2D-P11-{package}-M01 -->",
+                f"## {package} core",
+                "core body",
+                f"<!-- N2D-P11-{package}-M02 -->",
+                f"## {package} next module",
+                "next module body",
+            ])
+            with self.subTest(package=package):
+                result = extract(source, f"N2D-P11-{package}-M01", include_nested_anchors=True)
+                self.assertIn("core body", result)
+                self.assertNotIn("next module body", result)
+                self.assertNotIn(f"N2D-P11-{package}-M02", result)
+
+    def test_horizontal_package_task_boundaries(self):
+        packages = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY")
+        for package in packages:
+            source = "\n".join([
+                f"<!-- N2D-P11-{package}-T01 -->",
+                f"## {package} design task",
+                "task body",
+                f"<!-- N2D-P11-{package}-TPL-CHECK -->",
+                "### nested task guidance",
+                "nested guidance body",
+                f"<!-- N2D-P11-{package}-T02 -->",
+                f"## {package} review task",
+                "next task body",
+            ])
+            with self.subTest(package=package):
+                result = extract(source, f"N2D-P11-{package}-T01", include_nested_anchors=True)
+                self.assertIn("task body", result)
+                self.assertIn("nested guidance body", result)
+                self.assertNotIn("next task body", result)
+                self.assertNotIn(f"N2D-P11-{package}-T02", result)
+
+    def test_adjacent_horizontal_packages_stop_at_next_package(self):
+        source = "\n".join([
+            "<!-- N2D-P11-ACT-M06 -->",
+            "## Acting review",
+            "acting review body",
+            "<!-- N2D-P11-CAM-M01 -->",
+            "## Camera core",
+            "camera core body",
+        ])
+        result = extract(source, "N2D-P11-ACT-M06", include_nested_anchors=True)
+        self.assertIn("acting review body", result)
+        self.assertNotIn("N2D-P11-CAM-M01", result)
+        self.assertNotIn("camera core body", result)
+
+    def test_horizontal_and_vertical_anchors_bound_each_other(self):
+        horizontal_then_vertical = "\n".join([
+            "<!-- N2D-P11-ACT-M01 -->",
+            "## Acting core",
+            "acting body",
+            "<!-- N2D-P11-TPL-STATE -->",
+            "### nested state template",
+            "state template body",
+            "<!-- N2D-P11-M07 -->",
+            "## Legacy storyboard module",
+            "legacy module body",
+        ])
+        result = extract(horizontal_then_vertical, "N2D-P11-ACT-M01", include_nested_anchors=True)
+        self.assertIn("state template body", result)
+        self.assertNotIn("legacy module body", result)
+
+        vertical_then_horizontal = "\n".join([
+            "<!-- N2D-P11-M07 -->",
+            "## Legacy storyboard module",
+            "legacy body",
+            "<!-- N2D-P11-EDIT-M01 -->",
+            "## Editing core",
+            "editing body",
+        ])
+        result = extract(vertical_then_horizontal, "N2D-P11-M07", include_nested_anchors=True)
+        self.assertIn("legacy body", result)
+        self.assertNotIn("editing body", result)
+
+    def test_fenced_horizontal_anchor_is_not_a_boundary(self):
+        source = "\n".join([
+            "<!-- N2D-P11-ACT-M01 -->",
+            "## Acting core",
+            "acting body",
+            "```md",
+            "<!-- N2D-P11-ACT-M02 -->",
+            "```",
+            "body after fenced example",
+            "<!-- N2D-P11-ACT-M02 -->",
+            "## Next module",
+            "next module body",
+        ])
+        result = extract(source, "N2D-P11-ACT-M01", include_nested_anchors=True)
+        self.assertIn("body after fenced example", result)
+        self.assertNotIn("next module body", result)
+
+    def test_non_nested_horizontal_extraction_stops_at_nested_anchor(self):
+        source = "\n".join([
+            "<!-- N2D-P11-ACT-M01 -->",
+            "## Acting core",
+            "acting body",
+            "<!-- N2D-P11-ACT-TPL-EXAMPLE -->",
+            "### nested example",
+            "nested example body",
+            "<!-- N2D-P11-ACT-M02 -->",
+            "## Next module",
+            "next module body",
+        ])
+        result = extract(source, "N2D-P11-ACT-M01", include_nested_anchors=False)
+        self.assertIn("acting body", result)
+        self.assertNotIn("nested example body", result)
+        self.assertNotIn("next module body", result)
+
+    def test_legacy_phase_task_and_module_boundaries_remain_supported(self):
+        for phase in range(15):
+            for kind in ("T", "M"):
+                first = f"N2D-P{phase}-{kind}01"
+                second = f"N2D-P{phase}-{kind}02"
+                source = "\n".join([
+                    f"<!-- {first} -->",
+                    "## First legacy section",
+                    "first body",
+                    f"<!-- {second} -->",
+                    "## Second legacy section",
+                    "second body",
+                ])
+                with self.subTest(phase=phase, kind=kind):
+                    result = extract(source, first, include_nested_anchors=True)
+                    self.assertIn("first body", result)
+                    self.assertNotIn(second, result)
+                    self.assertNotIn("second body", result)
+
     def test_registered_p11_p12_modules_include_their_internal_templates(self):
         for task_id, context, expected in (
             ("N2D-P11-T01", {}, ("n2d-p11-m01", "N2D-P11-TPL-BEAT")),
