@@ -1560,7 +1560,8 @@
           true,
           false
         ]
-      }
+      },
+      "context_choices": {}
     },
     {
       "id": "N2D-P11-ACT-T02",
@@ -1750,7 +1751,8 @@
           true,
           false
         ]
-      }
+      },
+      "context_choices": {}
     },
     {
       "id": "N2D-P11-ACT-T03",
@@ -1940,7 +1942,8 @@
           true,
           false
         ]
-      }
+      },
+      "context_choices": {}
     }
   ]
 }
