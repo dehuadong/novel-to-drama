@@ -800,3 +800,119 @@ class ResourceTests(unittest.TestCase):
             with self.assertRaises(ConfigError) as dependency_cycle:
                 resource('n2d-p11-act-m01', root=root)
             self.assertEqual(dependency_cycle.exception.code, 'RESOURCE_DEPENDENCY_CYCLE')
+
+    def test_cam_tasks_are_registered_independently_with_complete_module_anchors(self):
+        root = Path(__file__).resolve().parents[1]
+        task_registry = index(root, "task-definitions.json", "tasks")
+        resource_registry = index(root, "resource-registry.json", "resources")
+        for number in range(1, 4):
+            task_id = f"N2D-P11-CAM-T{number:02d}"
+            resource_id = f"n2d-p11-cam-t{number:02d}"
+            self.assertIn(task_id, task_registry)
+            definition = task_registry[task_id]
+            self.assertEqual(definition["phase"], "P11")
+            self.assertEqual(definition["entry"], "N2D-ENTRY-P11-CAM")
+            self.assertEqual(definition["dependencies"], [])
+            self.assertIn(resource_id, definition["required_resources"])
+            self.assertIn("n2d-p11-cam-m01", definition["required_resources"])
+            self.assertIn("n2d-p11-cam-m07", definition["required_resources"])
+            assembled = task(task_id)
+            ids = {item["id"] for item in assembled["resources"]}
+            self.assertTrue({resource_id, "n2d-p11-cam-m01", "n2d-p11-cam-m07", "n2d-p11-tpl-shot"} <= ids)
+            task_body = next(item["content"] for item in assembled["resources"] if item["id"] == resource_id)
+            self.assertIn(f"<!-- {task_id} -->", task_body)
+            self.assertNotIn(f"N2D-P11-CAM-T{number + 1:02d}", task_body) if number < 3 else None
+        for number in range(1, 8):
+            resource_id = f"n2d-p11-cam-m{number:02d}"
+            self.assertIn(resource_id, resource_registry)
+            body = resource(resource_id)["content"]
+            self.assertIn(f"<!-- N2D-P11-CAM-M{number:02d} -->", body)
+            self.assertGreater(len(body), 500)
+
+    def test_cam_conditional_resources_have_trigger_and_nontrigger_paths(self):
+        cases = {
+            "camera_geometry": "n2d-p11-cam-m02",
+            "optics_and_focus": "n2d-p11-cam-m03",
+            "camera_movement": "n2d-p11-cam-m04",
+            "composition_and_framing": "n2d-p11-cam-m05",
+            "lighting_color_and_texture": "n2d-p11-cam-m06",
+            "world_state": "n2d-p11-world-state-contract",
+            "spatial_layout": "n2d-p11-block-m02",
+            "crowd_behavior": "n2d-p11-block-m04",
+            "cross_professional_review": "n2d-p11-professional-review-contract",
+            "space_template": "n2d-p11-tpl-space",
+        }
+        for number in range(1, 4):
+            task_id = f"N2D-P11-CAM-T{number:02d}"
+            for key, resource_id in cases.items():
+                with self.subTest(task=task_id, condition=key):
+                    off = {item["id"] for item in task(task_id, context={key: False})["resources"]}
+                    on = {item["id"] for item in task(task_id, context={key: True})["resources"]}
+                    self.assertNotIn(resource_id, off)
+                    self.assertIn(resource_id, on)
+        with self.assertRaises(ConfigError) as error:
+            task("N2D-P11-CAM-T01", context={"camera_geometry": "yes"})
+        self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+
+    def test_cam_crowd_resource_loads_its_declared_shared_dependencies(self):
+        ids = {item["id"] for item in task(
+            "N2D-P11-CAM-T01", context={"crowd_behavior": True})["resources"]}
+        self.assertTrue({
+            "n2d-p11-block-m04", "n2d-p11-block-m01", "n2d-p11-block-m03",
+            "n2d-p11-cam-m01", "n2d-p11-cam-m02", "n2d-p11-cam-m05",
+            "n2d-p11-world-state-contract", "n2d-p11-m07",
+            "n2d-p11-tpl-state", "n2d-p11-tpl-space",
+        } <= ids)
+
+    def test_cam_tasks_do_not_change_vertical_p11_task_chain(self):
+        root = Path(__file__).resolve().parents[1]
+        vertical = index(root, "task-definitions.json", "tasks")
+        vertical_p11 = [key for key in vertical if re.fullmatch(r"N2D-P11-T\d{2}", key)]
+        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 6)], vertical_p11)
+        self.assertTrue(all(f"N2D-P11-CAM-T{i:02d}" in vertical for i in range(1, 4)))
+
+    def test_cam_resource_fail_closed_for_missing_or_invalid_dependencies_and_anchors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry_dir = root / '.agents/skills/ancient-text-to-drama/references'
+            registry_dir.mkdir(parents=True)
+            source = root / 'cam.md'
+            registry_path = registry_dir / 'resource-registry.json'
+
+            def write_source(lines):
+                source.write_text(chr(10).join(lines) + chr(10), encoding='utf-8')
+
+            def write_registry(resources):
+                registry_path.write_text(
+                    json.dumps({'schema_version': 1, 'resources': resources}),
+                    encoding='utf-8',
+                )
+
+            base = {
+                'id': 'n2d-p11-cam-m01', 'path': 'cam.md', 'kind': 'markdown',
+                'version': '1', 'anchor': 'N2D-P11-CAM-M01',
+            }
+            write_source(['<!-- N2D-P11-CAM-M01 -->', '# Core', 'body'])
+            write_registry([base])
+            self.assertIn('body', resource('n2d-p11-cam-m01', root=root)['content'])
+
+            write_source(['# Core', 'body'])
+            with self.assertRaises(ConfigError) as missing_anchor:
+                resource('n2d-p11-cam-m01', root=root)
+            self.assertEqual(missing_anchor.exception.code, 'ANCHOR_MISSING')
+
+            write_source(['<!-- N2D-P11-CAM-M01 -->', '# Core',
+                          '<!-- N2D-P11-CAM-M01 -->', '# Duplicate'])
+            with self.assertRaises(ConfigError) as duplicate_anchor:
+                resource('n2d-p11-cam-m01', root=root)
+            self.assertEqual(duplicate_anchor.exception.code, 'ANCHOR_AMBIGUOUS')
+
+            write_registry([{**base, 'dependencies': ['missing-resource']}])
+            with self.assertRaises(ConfigError) as missing_dependency:
+                resource('n2d-p11-cam-m01', root=root)
+            self.assertEqual(missing_dependency.exception.code, 'RESOURCE_NOT_FOUND')
+
+            write_registry([{**base, 'dependencies': ['n2d-p11-cam-m01']}])
+            with self.assertRaises(ConfigError) as dependency_cycle:
+                resource('n2d-p11-cam-m01', root=root)
+            self.assertEqual(dependency_cycle.exception.code, 'RESOURCE_DEPENDENCY_CYCLE')
