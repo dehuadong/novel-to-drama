@@ -912,6 +912,74 @@
         "n2d-p11-cam-m01",
         "n2d-p11-tpl-shot"
       ]
+    },
+    {
+      "id": "n2d-p11-block-t01",
+      "path": ".agents/skills/scene-blocking-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-T01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-block-t02",
+      "path": ".agents/skills/scene-blocking-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-T02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-block-t03",
+      "path": ".agents/skills/scene-blocking-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-T03",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-block-m05",
+      "path": ".agents/skills/scene-blocking-design/references/prop-interaction-and-state.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-M05",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-block-m01",
+        "n2d-p11-tpl-shot"
+      ]
+    },
+    {
+      "id": "n2d-p11-block-m06",
+      "path": ".agents/skills/scene-blocking-design/references/spatial-continuity-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-M06",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-block-m01",
+        "n2d-p11-tpl-shot"
+      ]
+    },
+    {
+      "id": "n2d-p11-block-m07",
+      "path": ".agents/skills/scene-blocking-design/references/blocking-templates-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-M07",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-block-m01",
+        "n2d-p11-tpl-shot",
+        "n2d-p11-block-m02"
+      ]
+    },
+    {
+      "id": "n2d-p12-tpl-boundary",
+      "path": ".agents/skills/shot-prompt-design/references/segment-continuity-and-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-TPL-BOUNDARY"
     }
   ],
   "model_capabilities": [
