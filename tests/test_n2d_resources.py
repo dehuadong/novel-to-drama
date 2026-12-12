@@ -751,3 +751,49 @@ class ResourceTests(unittest.TestCase):
         vertical_p11 = [key for key in vertical if re.fullmatch(r"N2D-P11-T\\d{2}", key)]
         self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 6)], vertical_p11)
         self.assertTrue(all(f"N2D-P11-ACT-T{i:02d}" in vertical for i in range(1, 4)))
+
+    def test_act_resource_fail_closed_for_missing_or_invalid_dependencies_and_anchors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry_dir = root / '.agents/skills/ancient-text-to-drama/references'
+            registry_dir.mkdir(parents=True)
+            source = root / 'act.md'
+            source.write_text('<!-- N2D-P11-ACT-M01 -->\\n# Core\\nbody\\n', encoding='utf-8')
+            registry_path = registry_dir / 'resource-registry.json'
+
+            def write_registry(resources):
+                registry_path.write_text(
+                    json.dumps({'schema_version': 1, 'resources': resources}),
+                    encoding='utf-8',
+                )
+
+            base = {
+                'id': 'n2d-p11-act-m01', 'path': 'act.md', 'kind': 'markdown',
+                'version': '1', 'anchor': 'N2D-P11-ACT-M01',
+            }
+            write_registry([base])
+            self.assertIn('body', resource('n2d-p11-act-m01', root=root)['content'])
+
+            source.write_text('# Core\\nbody\\n', encoding='utf-8')
+            with self.assertRaises(ConfigError) as missing_anchor:
+                resource('n2d-p11-act-m01', root=root)
+            self.assertEqual(missing_anchor.exception.code, 'ANCHOR_MISSING')
+
+            source.write_text(
+                '<!-- N2D-P11-ACT-M01 -->\\n# Core\\n'
+                '<!-- N2D-P11-ACT-M01 -->\\n# Duplicate\\n',
+                encoding='utf-8',
+            )
+            with self.assertRaises(ConfigError) as duplicate_anchor:
+                resource('n2d-p11-act-m01', root=root)
+            self.assertEqual(duplicate_anchor.exception.code, 'ANCHOR_AMBIGUOUS')
+
+            write_registry([{**base, 'dependencies': ['missing-resource']}])
+            with self.assertRaises(ConfigError) as missing_dependency:
+                resource('n2d-p11-act-m01', root=root)
+            self.assertEqual(missing_dependency.exception.code, 'RESOURCE_NOT_FOUND')
+
+            write_registry([{**base, 'dependencies': ['n2d-p11-act-m01']}])
+            with self.assertRaises(ConfigError) as dependency_cycle:
+                resource('n2d-p11-act-m01', root=root)
+            self.assertEqual(dependency_cycle.exception.code, 'RESOURCE_DEPENDENCY_CYCLE')
