@@ -28,7 +28,7 @@ description: 根据已确认的导演镜头任务、P10媒介与场景事实及P
 | 构图、主体层级、前中后景、群像可见性、画幅、Eye-Trace或空间揭示 | `references/composition-and-framing.md`（`N2D-P11-CAM-M05`） |
 | 光源、阴影、曝光、色温、气氛介质、摄影质感或材质可读性 | `references/lighting-color-and-texture.md`（`N2D-P11-CAM-M06`） |
 | 涉及人物/道具/空间动态状态、路径、持物或跨镜继承 | `../storyboard-development/references/shared/world-state-contract.md`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源 |
-| 涉及真实空间位置、路径、出入口、站位或群像分配 | 调用BLOCK入口并读取其对应完整空间/群像方法；摄影几何问题仍由CAM负责 |
+| 涉及真实空间位置、路径、出入口、站位或群像分配 | 调用 `../scene-blocking-design/SKILL.md` 并读取其对应完整空间/群像方法；摄影几何问题仍由CAM负责 |
 | 涉及动作机制或术法事实 | 调用对应REAL、MARTIAL或FANTASY专业方法；摄影不得推断动作结果或新增特效 |
 | 跨专业返修、影响分析、授权及原任务恢复 | `../storyboard-development/references/shared/professional-review-contract.md` |
 
