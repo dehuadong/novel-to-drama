@@ -723,6 +723,8 @@ class ResourceTests(unittest.TestCase):
             "shot_template": "n2d-p11-tpl-shot",
             "state_template": "n2d-p11-tpl-state",
             "space_template": "n2d-p11-tpl-space",
+            "camera_focus": "n2d-p11-cam-m03",
+            "camera_movement": "n2d-p11-cam-m04",
         }
         for key, resource_id in cases.items():
             with self.subTest(condition=key):
@@ -739,8 +741,7 @@ class ResourceTests(unittest.TestCase):
             "N2D-P11-ACT-T01", context={"crowd_behavior": True})["resources"]}
         self.assertTrue({
             "n2d-p11-block-m04", "n2d-p11-block-m01", "n2d-p11-block-m03",
-            "n2d-p11-cam-m01", "n2d-p11-cam-m02", "n2d-p11-cam-m03",
-            "n2d-p11-cam-m04", "n2d-p11-cam-m05",
+            "n2d-p11-cam-m01", "n2d-p11-cam-m02", "n2d-p11-cam-m05",
             "n2d-p11-world-state-contract", "n2d-p11-m07",
             "n2d-p11-tpl-state", "n2d-p11-tpl-space",
         } <= ids)
