@@ -96,7 +96,7 @@ class ResourceTests(unittest.TestCase):
                 if fence is None:
                     visible.append(line)
             for index, line in enumerate(visible):
-                if not re.search(r"<!--\s*N2D-(?:P\d+-(?:T|M)\d+|ENTRY-P\d+-T\d+)\b", line):
+                if not re.search(r"<!--\s*N2D-(?:P\d+-(?:T|M)\d+|P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-(?:T|M)\d+|ENTRY-P\d+-T\d+)\b", line):
                     continue
                 following = next((item for item in visible[index + 1:] if item.strip() and not item.strip().startswith("<!--")), "")
                 self.assertRegex(following, r"^#{1,6}\s", str(path) + ": " + line)
@@ -677,3 +677,76 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("P0确认的可用剧本", skill)
         self.assertIn("不要求P9阶段已启用、accepted或其管理文件", skill)
         self.assertNotIn("P10以P9正式剧本为输入", skill)
+
+
+    def test_act_tasks_are_registered_independently_with_complete_module_anchors(self):
+        root = Path(__file__).resolve().parents[1]
+        task_registry = index(root, "task-definitions.json", "tasks")
+        resource_registry = index(root, "resource-registry.json", "resources")
+        for number in range(1, 4):
+            task_id = f"N2D-P11-ACT-T{number:02d}"
+            resource_id = f"n2d-p11-act-t{number:02d}"
+            self.assertIn(task_id, task_registry)
+            definition = task_registry[task_id]
+            self.assertEqual(definition["phase"], "P11")
+            self.assertEqual(definition["entry"], "N2D-ENTRY-P11-ACT")
+            self.assertEqual(definition["dependencies"], [])
+            self.assertIn(resource_id, definition["required_resources"])
+            self.assertIn("n2d-p11-act-m01", definition["required_resources"])
+            self.assertIn("n2d-p11-act-m06", definition["required_resources"])
+            assembled = task(task_id)
+            ids = {item["id"] for item in assembled["resources"]}
+            self.assertTrue({resource_id, "n2d-p11-act-m01", "n2d-p11-act-m06"} <= ids)
+            task_body = next(item["content"] for item in assembled["resources"] if item["id"] == resource_id)
+            self.assertIn(f"<!-- {task_id} -->", task_body)
+            self.assertNotIn(f"N2D-P11-ACT-T{number + 1:02d}", task_body) if number < 3 else None
+        for number in range(1, 7):
+            resource_id = f"n2d-p11-act-m{number:02d}"
+            self.assertIn(resource_id, resource_registry)
+            body = resource(resource_id)["content"]
+            self.assertIn(f"<!-- N2D-P11-ACT-M{number:02d} -->", body)
+            self.assertGreater(len(body), 500)
+
+    def test_act_conditional_resources_have_trigger_and_nontrigger_paths(self):
+        cases = {
+            "character_profile": "n2d-p11-act-m02",
+            "dialogue_or_listening": "n2d-p11-act-m03",
+            "emotional_arc_or_choreography": "n2d-p11-act-m04",
+            "facs_detail": "n2d-p11-act-m05",
+            "world_state": "n2d-p11-world-state-contract",
+            "cross_professional_review": "n2d-p11-professional-review-contract",
+            "crowd_behavior": "n2d-p11-block-m04",
+            "beat_template": "n2d-p11-tpl-beat",
+            "action_template": "n2d-p11-tpl-action",
+            "shot_template": "n2d-p11-tpl-shot",
+            "state_template": "n2d-p11-tpl-state",
+            "space_template": "n2d-p11-tpl-space",
+        }
+        for key, resource_id in cases.items():
+            with self.subTest(condition=key):
+                off = {item["id"] for item in task("N2D-P11-ACT-T01", context={key: False})["resources"]}
+                on = {item["id"] for item in task("N2D-P11-ACT-T01", context={key: True})["resources"]}
+                self.assertNotIn(resource_id, off)
+                self.assertIn(resource_id, on)
+        with self.assertRaises(ConfigError) as error:
+            task("N2D-P11-ACT-T01", context={"facs_detail": "yes"})
+        self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+
+    def test_act_crowd_resource_loads_its_declared_shared_dependencies(self):
+        ids = {item["id"] for item in task(
+            "N2D-P11-ACT-T01", context={"crowd_behavior": True})["resources"]}
+        self.assertTrue({
+            "n2d-p11-block-m04", "n2d-p11-block-m01", "n2d-p11-block-m03",
+            "n2d-p11-cam-m01", "n2d-p11-cam-m02", "n2d-p11-cam-m03",
+            "n2d-p11-cam-m04", "n2d-p11-cam-m05",
+            "n2d-p11-world-state-contract", "n2d-p11-m07",
+            "n2d-p11-tpl-state", "n2d-p11-tpl-space",
+        } <= ids)
+
+    def test_act_tasks_do_not_change_vertical_p11_task_chain(self):
+        root = Path(__file__).resolve().parents[1]
+        vertical = index(root, "task-definitions.json", "tasks")
+        self.assertEqual(
+            [f"N2D-P11-T{i:02d}" for i in range(1, 6)],
+            [key for key, value in vertical.items() if value["phase"] == "P11"],
+        )
