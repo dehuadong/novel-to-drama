@@ -23,9 +23,9 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 |---|---|
 | 任何玄幻/超自然设计、诊改或审查 | `references/core.md`（`N2D-P11-FANTASY-M01`）；交付、诊断和审查必读 `references/templates-and-review.md`（`N2D-P11-FANTASY-M07`） |
 | 术法、能量、元素材质、附着/释放/持续特效 | `references/spell-and-energy.md`（`N2D-P11-FANTASY-M02`） |
-| 玄幻摄影、近身法武或冲击表现 | `references/camera-and-close-action.md`（`N2D-P11-FANTASY-M03`）及 `../cinematography-design/references/camera-core.md`；摄影任务调用CAM入口。近身法武才读取对应近身动作章节 |
-| 法阵、巨物、领域、群剑、宏观尺度 | `references/domains-and-formations/scale-and-domains.md`（`N2D-P11-FANTASY-M04`）；群剑/多层法阵另读 `sword-swarms-and-formations.md`，水墨表现另读 `ink-vfx.md`，大招级剑阵/法相组合另读 `ultimate-arrays.md` |
-| 玄幻群战、兽潮、军阵、超自然武器形态变化或一镜到底群战 | `references/battlefield.md`（`N2D-P11-FANTASY-M05`）及BLOCK群体空间调度方法 |
+| 玄幻摄影、近身法武或冲击表现 | `references/camera-and-close-action.md`（`N2D-P11-FANTASY-M03`）及 `../cinematography-design/references/camera-core.md`；摄影任务调用 `../cinematography-design/SKILL.md`。近身法武才读取对应近身动作章节 |
+| 法阵、巨物、领域、群剑、宏观尺度 | `references/domains-and-formations/scale-and-domains.md`（`N2D-P11-FANTASY-M04`）；群剑/多层法阵另读 `references/domains-and-formations/sword-swarms-and-formations.md`，水墨表现另读 `references/domains-and-formations/ink-vfx.md`，大招级剑阵/法相组合另读 `references/domains-and-formations/ultimate-arrays.md` |
+| 玄幻群战、兽潮、军阵、超自然武器形态变化或一镜到底群战 | `references/battlefield.md`（`N2D-P11-FANTASY-M05`）及 `../scene-blocking-design/SKILL.md` 的群体空间调度方法 |
 | 法宝、超自然兵器、神通/招式 | `references/arsenal-and-presets/arsenal.md`（`N2D-P11-FANTASY-M06`） |
 | 角色动作签名、场景表现或玄幻视觉风格预设 | `references/arsenal-and-presets/presets.md`（`N2D-P11-FANTASY-M06`） |
 | 复杂动作构思、因果或负载 | `../storyboard-development/references/shared/combat-construction-and-load.md`及现有P11动作模板 |
