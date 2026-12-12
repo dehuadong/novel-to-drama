@@ -1371,6 +1371,657 @@
       "dependencies": [
         "N2D-P14-T04"
       ]
+    },
+    {
+      "id": "N2D-P11-ACT-T01",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-ACT",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-act-t01",
+        "n2d-p11-act-m01",
+        "n2d-p11-act-m06"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-act-m02",
+          "condition": {
+            "op": "eq",
+            "key": "character_profile",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m03",
+          "condition": {
+            "op": "eq",
+            "key": "dialogue_or_listening",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m04",
+          "condition": {
+            "op": "eq",
+            "key": "emotional_arc_or_choreography",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m05",
+          "condition": {
+            "op": "eq",
+            "key": "facs_detail",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_behavior",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-beat",
+          "condition": {
+            "op": "eq",
+            "key": "beat_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "action_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-shot",
+          "condition": {
+            "op": "eq",
+            "key": "shot_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "state_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "space_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_focus",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "character_profile": [
+          true,
+          false
+        ],
+        "dialogue_or_listening": [
+          true,
+          false
+        ],
+        "emotional_arc_or_choreography": [
+          true,
+          false
+        ],
+        "facs_detail": [
+          true,
+          false
+        ],
+        "world_state": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "crowd_behavior": [
+          true,
+          false
+        ],
+        "beat_template": [
+          true,
+          false
+        ],
+        "action_template": [
+          true,
+          false
+        ],
+        "shot_template": [
+          true,
+          false
+        ],
+        "state_template": [
+          true,
+          false
+        ],
+        "space_template": [
+          true,
+          false
+        ],
+        "camera_focus": [
+          true,
+          false
+        ],
+        "camera_movement": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-ACT-T02",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-ACT",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-act-t02",
+        "n2d-p11-act-m01",
+        "n2d-p11-act-m06"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-act-m02",
+          "condition": {
+            "op": "eq",
+            "key": "character_profile",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m03",
+          "condition": {
+            "op": "eq",
+            "key": "dialogue_or_listening",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m04",
+          "condition": {
+            "op": "eq",
+            "key": "emotional_arc_or_choreography",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m05",
+          "condition": {
+            "op": "eq",
+            "key": "facs_detail",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_behavior",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-beat",
+          "condition": {
+            "op": "eq",
+            "key": "beat_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "action_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-shot",
+          "condition": {
+            "op": "eq",
+            "key": "shot_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "state_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "space_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_focus",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "character_profile": [
+          true,
+          false
+        ],
+        "dialogue_or_listening": [
+          true,
+          false
+        ],
+        "emotional_arc_or_choreography": [
+          true,
+          false
+        ],
+        "facs_detail": [
+          true,
+          false
+        ],
+        "world_state": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "crowd_behavior": [
+          true,
+          false
+        ],
+        "beat_template": [
+          true,
+          false
+        ],
+        "action_template": [
+          true,
+          false
+        ],
+        "shot_template": [
+          true,
+          false
+        ],
+        "state_template": [
+          true,
+          false
+        ],
+        "space_template": [
+          true,
+          false
+        ],
+        "camera_focus": [
+          true,
+          false
+        ],
+        "camera_movement": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-ACT-T03",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-ACT",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-act-t03",
+        "n2d-p11-act-m01",
+        "n2d-p11-act-m06"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-act-m02",
+          "condition": {
+            "op": "eq",
+            "key": "character_profile",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m03",
+          "condition": {
+            "op": "eq",
+            "key": "dialogue_or_listening",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m04",
+          "condition": {
+            "op": "eq",
+            "key": "emotional_arc_or_choreography",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m05",
+          "condition": {
+            "op": "eq",
+            "key": "facs_detail",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "world_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_behavior",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-beat",
+          "condition": {
+            "op": "eq",
+            "key": "beat_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "action_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-shot",
+          "condition": {
+            "op": "eq",
+            "key": "shot_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "state_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "space_template",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_focus",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "character_profile": [
+          true,
+          false
+        ],
+        "dialogue_or_listening": [
+          true,
+          false
+        ],
+        "emotional_arc_or_choreography": [
+          true,
+          false
+        ],
+        "facs_detail": [
+          true,
+          false
+        ],
+        "world_state": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "crowd_behavior": [
+          true,
+          false
+        ],
+        "beat_template": [
+          true,
+          false
+        ],
+        "action_template": [
+          true,
+          false
+        ],
+        "shot_template": [
+          true,
+          false
+        ],
+        "state_template": [
+          true,
+          false
+        ],
+        "space_template": [
+          true,
+          false
+        ],
+        "camera_focus": [
+          true,
+          false
+        ],
+        "camera_movement": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
     }
   ]
 }
