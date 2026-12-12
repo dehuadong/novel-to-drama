@@ -726,12 +726,14 @@ class ResourceTests(unittest.TestCase):
             "camera_focus": "n2d-p11-cam-m03",
             "camera_movement": "n2d-p11-cam-m04",
         }
-        for key, resource_id in cases.items():
-            with self.subTest(condition=key):
-                off = {item["id"] for item in task("N2D-P11-ACT-T01", context={key: False})["resources"]}
-                on = {item["id"] for item in task("N2D-P11-ACT-T01", context={key: True})["resources"]}
-                self.assertNotIn(resource_id, off)
-                self.assertIn(resource_id, on)
+        for number in range(1, 4):
+            task_id = f"N2D-P11-ACT-T{number:02d}"
+            for key, resource_id in cases.items():
+                with self.subTest(task=task_id, condition=key):
+                    off = {item["id"] for item in task(task_id, context={key: False})["resources"]}
+                    on = {item["id"] for item in task(task_id, context={key: True})["resources"]}
+                    self.assertNotIn(resource_id, off)
+                    self.assertIn(resource_id, on)
         with self.assertRaises(ConfigError) as error:
             task("N2D-P11-ACT-T01", context={"facs_detail": "yes"})
         self.assertEqual(error.exception.code, "INVALID_CONTEXT")
