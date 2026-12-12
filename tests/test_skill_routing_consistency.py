@@ -56,8 +56,8 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         rows = []
         for line in self.workflow.splitlines():
             match = re.match(
-                r"^\\| P(\\d+) \\| ([a-z0-9-]+) \\| (N2D-ENTRY-P\\d+) \\| "
-                r"(N2D-P\\d+-T\\d+)—(N2D-P\\d+-T\\d+) \\|$",
+                r"^\| P(\d+) \| ([a-z0-9-]+) \| (N2D-ENTRY-P\d+) \| "
+                r"(N2D-P\d+-T\d+)—(N2D-P\d+-T\d+) \|$",
                 line,
             )
             if match:
@@ -71,7 +71,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("workflow-anchors.md", self.controller)
         self.assertEqual({int(p): (s, e) for p, s, e, _, _ in rows}, VERTICAL_ROUTES)
         controller_rows = re.findall(
-            r"(?m)^\\| N2D-P(\\d+) \\|[^|\\n]+\\| \\x60([a-z0-9-]+)\\x60(?:（本技能）)? \\| \\x60(N2D-ENTRY-P\\d+)\\x60 \\|",
+            r"(?m)^\| N2D-P(\d+) \|[^|\n]+\| \x60([a-z0-9-]+)\x60(?:（本技能）)? \| \x60(N2D-ENTRY-P\d+)\x60 \|",
             self.controller,
         )
         self.assertEqual(len(controller_rows), 15)
@@ -116,7 +116,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         for path in skill_files:
             with self.subTest(skill=path.parent.name):
                 text = path.read_text(encoding="utf-8")
-                match = re.search(r"^description: ([^\\n]+)$", text, re.MULTILINE)
+                match = re.search(r"^description: ([^\n]+)$", text, re.MULTILINE)
                 self.assertIsNotNone(match)
                 self.assertTrue(match.group(1).strip())
 
@@ -144,7 +144,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 self.assertEqual(occurrences, 1, f"{anchor} must be unique across the skill tree")
                 self.assertNotIn("<!-- N2D-ENTRY-P11 -->", content)
                 self.assertIn("横向独立专业入口", content)
-                self.assertRegex(content, r"(?m)^description: [^\\n]+$")
+                self.assertRegex(content, r"(?m)^description: [^\n]+$")
 
     def test_p11_horizontal_task_ids_are_full_unique_and_match_their_skill(self):
         for pack, slug in P11_HORIZONTAL_SKILLS.items():
@@ -170,7 +170,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                     expected_slug = P11_HORIZONTAL_SKILLS[pack]
                     self.assertIn(
                         f".agents/skills/{expected_slug}/",
-                        str(path).replace("\\\\", "/"),
+                        str(path).replace("\\", "/"),
                         f"{anchor} must be owned by {expected_slug}",
                     )
         for pack, slug in P11_HORIZONTAL_SKILLS.items():
@@ -181,7 +181,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
 
     def test_every_module_anchor_in_horizontal_index_resolves(self):
         section = self.controller.split("### P10—P14任务与模块定位", 1)[1].split("### 路由执行规则", 1)[0]
-        anchors = set(re.findall(r"N2D-P1[0-4]-M\\d{2}", section))
+        anchors = set(re.findall(r"N2D-P1[0-4]-M\d{2}", section))
         self.assertTrue(anchors)
         for anchor in sorted(anchors):
             phase = re.match(r"N2D-(P1[0-4])-M", anchor).group(1)
