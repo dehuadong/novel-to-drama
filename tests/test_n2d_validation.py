@@ -275,6 +275,26 @@ class ProjectValidationTests(unittest.TestCase):
                     self.assertIn(missing_anchor, failed[0].message)
                     self.assertEqual(6, sum(c.status == "passed" for c in specialist))
 
+    def test_skills_validator_rejects_duplicate_horizontal_specialist_entry_globally(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            write_horizontal_skill_fixture(root)
+            duplicate = root / ".agents/skills/unrelated/references/duplicate.md"
+            duplicate.parent.mkdir(parents=True)
+            duplicate.write_text(
+                f"<!-- {P11_HORIZONTAL_ENTRY_ANCHORS['acting-performance-design']} -->\\n",
+                encoding="utf-8",
+            )
+            report = validate_skills(root)
+            failed = [
+                c for c in report.checks
+                if c.check_id == "SKILLS.SPECIALIST_ENTRY"
+                and c.subject.endswith("acting-performance-design/SKILL.md")
+                and c.status == "failed"
+            ]
+            self.assertEqual(1, len(failed))
+            self.assertIn("未保持全技能树唯一", failed[0].message)
+
     def test_skills_validator_checks_frontmatter_and_links(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
