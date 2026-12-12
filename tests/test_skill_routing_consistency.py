@@ -40,7 +40,8 @@ P11_HORIZONTAL_TASK = re.compile(
     r"N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-T([0-9]{2})"
 )
 P11_HORIZONTAL_MODULE = re.compile(
-    r"(?m)^<!-- (N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-M[0-9]{2}) -->$"
+    r"(?m)^(?:<!-- (N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-M[0-9]{2}) -->"
+    r"|锚点：\x60(N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-M[0-9]{2})\x60)$"
 )
 
 
@@ -163,7 +164,9 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         seen = {}
         for path in SKILL_ROOT.rglob("*.md"):
             content = path.read_text(encoding="utf-8")
-            for anchor, pack in P11_HORIZONTAL_MODULE.findall(content):
+            for match in P11_HORIZONTAL_MODULE.finditer(content):
+                anchor = match.group(1) or match.group(3)
+                pack = match.group(2) or match.group(4)
                 with self.subTest(anchor=anchor):
                     self.assertNotIn(anchor, seen, f"duplicate module anchor {anchor}: {seen.get(anchor)} and {path}")
                     seen[anchor] = path
