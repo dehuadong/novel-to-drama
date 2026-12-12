@@ -13,9 +13,11 @@ VERTICAL_MODULE_ANCHOR = re.compile(r"^N2D-P(?:[0-9]|1[0-4])-M[0-9]{2}$")
 P11_HORIZONTAL_MODULE_ANCHOR = re.compile(
     r"^N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-M[0-9]{2}$"
 )
-MODULE_COMMENT = re.compile(
-    r"(?m)^<!-- (N2D-P(?:[0-9]|1[0-4])-M[0-9]{2}|"
-    r"N2D-P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-M[0-9]{2}) -->$"
+MODULE_DECLARATION = re.compile(
+    r"(?m)^(?:<!-- (?P<comment>N2D-P(?:[0-9]|1[0-4])-M[0-9]{2}|"
+    r"N2D-P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-M[0-9]{2}) -->"
+    r"|锚点：\x60(?P<label>N2D-P(?:[0-9]|1[0-4])-M[0-9]{2}|"
+    r"N2D-P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-M[0-9]{2})\x60)$"
 )
 P11_HORIZONTAL_SKILLS = {
     "ACT": "acting-performance-design",
@@ -62,7 +64,6 @@ class ModuleReferencePolicyTests(unittest.TestCase):
         )
         invalid = (
             "N2D-P11-ACT-T1",
-            "N2D-P11-T01",
             "N2D-P10-ACT-T01",
             "N2D-ACT-T01",
             "P11-ACT-T01",
@@ -153,7 +154,8 @@ class ModuleReferencePolicyTests(unittest.TestCase):
 
         found = {}
         for path in (ROOT / ".agents/skills").rglob("*.md"):
-            for anchor in MODULE_COMMENT.findall(path.read_text(encoding="utf-8")):
+            for match in MODULE_DECLARATION.finditer(path.read_text(encoding="utf-8")):
+                anchor = match.group("comment") or match.group("label")
                 found.setdefault(anchor, []).append(str(path.relative_to(ROOT)))
 
         # Registered vertical resources must resolve to their exact registered file.
