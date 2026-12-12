@@ -1,0 +1,43 @@
+---
+name: fantasy-combat-design
+description: 为获准剧本中的法术、异能、法宝、术法能量、超自然现象、法阵、领域、巨物、群体术法及其影视化动作摄影提供设计、诊断、修订和专业审查；适用于战斗与非战斗超自然机制，不负责普通物理动作或武侠兵器机制。
+---
+
+# P11 玄幻与超自然表现专业技能
+
+<!-- N2D-ENTRY-P11-FANTASY -->
+
+本技能是纵向 P11 下的横向独立专业入口，不是新的纵向阶段。用户可直接指定剧本、场次、术法、异能、法宝、超自然效果或相关镜头进入；不要求先完成P11整场T01—T05。适用依据是动作/事件机制，而不是画风：真人写实仙侠也可调用；非战斗术法同样属于本技能。
+
+## 任务入口
+
+- **设计｜`N2D-P11-FANTASY-T01`**：依据正式剧本和已确认世界规则设计超自然机制、作用对象、可见过程、反馈、空间尺度、状态与镜头意图。
+- **诊改｜`N2D-P11-FANTASY-T02`**：诊断术法因果、能力依据、能量/特效表现、尺度、状态连续性、法武混合或摄影表达问题。
+- **审查｜`N2D-P11-FANTASY-T03`**：审查机制与世界规则一致性、可见因果、媒介风格、状态继承、摄影/空间协作及专业责任边界。
+
+## 专业资源与强制阅读
+
+以下路径相对本技能目录。所有玄幻/超自然任务必须完整读取核心方法和交付审查资源；按实际对象加载专业扩展，不得把资源目录摘要当作完整方法。
+
+| 专业对象/任务条件 | 必须完整读取 |
+|---|---|
+| 任何玄幻/超自然设计、诊改或审查 | `references/core.md`（`N2D-P11-FANTASY-M01`）；交付、诊断和审查必读 `references/templates-and-review.md`（`N2D-P11-FANTASY-M07`） |
+| 术法、能量、元素材质、附着/释放/持续特效 | `references/spell-and-energy.md`（`N2D-P11-FANTASY-M02`） |
+| 玄幻摄影、近身法武或冲击表现 | `references/camera-and-close-action.md`（`N2D-P11-FANTASY-M03`）及 `../cinematography-design/references/camera-core.md`；摄影任务调用 `../cinematography-design/SKILL.md`。近身法武才读取对应近身动作章节 |
+| 法阵、巨物、领域、群剑、宏观尺度 | `references/domains-and-formations/scale-and-domains.md`（`N2D-P11-FANTASY-M04`）；群剑/多层法阵另读 `references/domains-and-formations/sword-swarms-and-formations.md`，水墨表现另读 `references/domains-and-formations/ink-vfx.md`，大招级剑阵/法相组合另读 `references/domains-and-formations/ultimate-arrays.md` |
+| 玄幻群战、兽潮、军阵、超自然武器形态变化或一镜到底群战 | `references/battlefield.md`（`N2D-P11-FANTASY-M05`）及 `../scene-blocking-design/SKILL.md` 的群体空间调度方法 |
+| 法宝、超自然兵器、神通/招式 | `references/arsenal-and-presets/arsenal.md`（`N2D-P11-FANTASY-M06`） |
+| 角色动作签名、场景表现或玄幻视觉风格预设 | `references/arsenal-and-presets/presets.md`（`N2D-P11-FANTASY-M06`） |
+| 复杂动作构思、因果或负载 | `../storyboard-development/references/shared/combat-construction-and-load.md`及现有P11动作模板 |
+| 涉及动态术法/实体状态、持续效果或跨镜继承 | `../storyboard-development/references/shared/world-state-contract.md`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源、相关P10资产 |
+| 跨专业审查、授权、影响分析及原任务恢复 | `../storyboard-development/references/shared/professional-review-contract.md` |
+
+## 机制分流、输入与事实边界
+
+按实际机制分流：常规身体行为/非超自然动作归REAL；物理武侠身法和兵器归MARTIAL；术法、异能、法宝、法阵、领域、幻象、召唤、变形等超自然机制归FANTASY。混合场面按机制与镜头任务协作，不强制整场互斥归类。
+
+输入核对正式剧本revision、已确认人物能力与世界规则、P10资产/媒介/风格、P11场镜和状态、导演意图及授权范围。未知属性、等级、消耗、冷却、尺度、伤害或环境结果必须留待确认，不凭姓名、服饰、色彩或视觉预设补造。
+
+输出写入既有P11专业源稿和正式模板，不另建术法状态账或模型提示词副本。P11负责机制、可见事件、空间状态和镜头意图；P12负责生成段、模型容量、时间语法与投喂编译；P13负责声音制作。
+
+纯诊断/审查不写回。授权修订仅修改对应专业责任源；动态状态提议由N2D-P11-M07责任方确认写回。使用既有版本与 `project affected` 分析影响，复验并恢复原任务。剧本、世界规则、人物能力或剧情结果不明确时提交用户裁定。未有真实媒体时不宣称术法渲染、运动或成片效果已验证；不提供现实伤害操作方法。
