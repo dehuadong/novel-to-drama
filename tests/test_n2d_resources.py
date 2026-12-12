@@ -968,6 +968,7 @@ class ResourceTests(unittest.TestCase):
                              "n2d-p11-block-m07", "n2d-p11-world-state-contract",
                              "n2d-p11-m07", "n2d-p11-tpl-state", "n2d-p11-tpl-space"} <= ids)
             self.assertEqual("n2d-p11-block-m06" in ids, n in (1, 3))
+            self.assertEqual("n2d-p11-m09" in ids, n in (2, 3))
             self.assertIn(f"<!-- {task_id} -->", resource(task_id.lower())["content"])
             if n < 3:
                 self.assertNotIn(f"<!-- N2D-P11-BLOCK-T{n+1:02d} -->", resource(task_id.lower())["content"])
