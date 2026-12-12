@@ -23,9 +23,9 @@ description: 为获准剧本中的武侠身法、兵器表现、招式风格、�
 |---|---|
 | 任何武侠动作构思、诊断、修订或审查 | `references/core.md`（`N2D-P11-MARTIAL-M01`）及共享动作构思/负载资源（涉及动作因果、节奏或负载时） |
 | 身法、兵器表现、动作编排、动作短语、连续性或结果表达 | `references/movement-and-weapon-choreography.md`（`N2D-P11-MARTIAL-M02`） |
-| 武侠动作摄影、视觉高潮、冲击表现或摄影瑕疵诊断 | `references/camera-and-impact.md`（`N2D-P11-MARTIAL-M03`）；涉及摄影几何、光学或运镜时同时调用CAM对应方法 |
+| 武侠动作摄影、视觉高潮、冲击表现或摄影瑕疵诊断 | `references/camera-and-impact.md`（`N2D-P11-MARTIAL-M03`）；涉及摄影几何、光学或运镜时同时调用 `../cinematography-design/SKILL.md` 对应方法 |
 | 招式、角色武学风格、兵器或场景视觉预设 | 先完整读取 `references/moves-and-presets/index.md`（`N2D-P11-MARTIAL-M04`），再按索引读取 `character-martial-styles.md`、`scene-and-visual-style-presets.md`及明确对应资源 |
-| 多人交锋、群战、主行动线、群体焦点或跨段多人连续 | `references/group-action.md`（`N2D-P11-MARTIAL-M05`）；空间/群像分配同时调用BLOCK |
+| 多人交锋、群战、主行动线、群体焦点或跨段多人连续 | `references/group-action.md`（`N2D-P11-MARTIAL-M05`）；空间/群像分配同时调用 `../scene-blocking-design/SKILL.md` |
 | 所有交付、诊改、专业审查、授权修订及复验 | `references/templates-and-review.md`（`N2D-P11-MARTIAL-M06`） |
 | 涉及人物/兵器/道具动态状态、持有、位置、伤损或跨镜连续 | `../storyboard-development/references/shared/world-state-contract.md`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源 |
 | 复杂动作构思、因果或负载 | `../storyboard-development/references/shared/combat-construction-and-load.md`及对应P11动作模板 |
