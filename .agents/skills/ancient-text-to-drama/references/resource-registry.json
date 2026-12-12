@@ -640,6 +640,233 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P10-M10"
+    },
+    {
+      "id": "p11-act-entry",
+      "path": ".agents/skills/acting-performance-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P11-ACT",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-act-t01",
+      "path": ".agents/skills/acting-performance-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-T01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-act-t02",
+      "path": ".agents/skills/acting-performance-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-T02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-act-t03",
+      "path": ".agents/skills/acting-performance-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-T03",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-act-m01",
+      "path": ".agents/skills/acting-performance-design/references/core.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-M01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-act-m02",
+      "path": ".agents/skills/acting-performance-design/references/character-performance.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-M02",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-act-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-act-m03",
+      "path": ".agents/skills/acting-performance-design/references/dialogue-and-reaction.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-M03",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-act-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-act-m04",
+      "path": ".agents/skills/acting-performance-design/references/emotion-and-choreography.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-M04",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-act-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-act-m05",
+      "path": ".agents/skills/acting-performance-design/references/facs-and-micro-expression.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-M05",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-act-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-act-m06",
+      "path": ".agents/skills/acting-performance-design/references/templates-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-M06",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-act-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-world-state-contract",
+      "path": ".agents/skills/storyboard-development/references/shared/world-state-contract.md",
+      "kind": "markdown",
+      "version": "1"
+    },
+    {
+      "id": "n2d-p11-professional-review-contract",
+      "path": ".agents/skills/storyboard-development/references/shared/professional-review-contract.md",
+      "kind": "markdown",
+      "version": "1"
+    },
+    {
+      "id": "n2d-p11-block-m01",
+      "path": ".agents/skills/scene-blocking-design/references/core.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-M01",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-world-state-contract",
+        "n2d-p11-m07",
+        "n2d-p11-tpl-state",
+        "n2d-p11-tpl-space"
+      ]
+    },
+    {
+      "id": "n2d-p11-block-m02",
+      "path": ".agents/skills/scene-blocking-design/references/spatial-layout-and-paths.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-M02",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-block-m01",
+        "n2d-p11-world-state-contract",
+        "n2d-p11-m07",
+        "n2d-p11-tpl-state",
+        "n2d-p11-tpl-space",
+        "n2d-p11-cam-m02"
+      ]
+    },
+    {
+      "id": "n2d-p11-block-m03",
+      "path": ".agents/skills/scene-blocking-design/references/power-geometry-and-relationships.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-M03",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-block-m01",
+        "n2d-p11-block-m02",
+        "n2d-p11-cam-m02",
+        "n2d-p11-cam-m05"
+      ]
+    },
+    {
+      "id": "n2d-p11-block-m04",
+      "path": ".agents/skills/scene-blocking-design/references/crowd/crowd-behavior-direction.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-M04",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-block-m01",
+        "n2d-p11-block-m03",
+        "n2d-p11-cam-m02",
+        "n2d-p11-cam-m05"
+      ]
+    },
+    {
+      "id": "n2d-p11-cam-m01",
+      "path": ".agents/skills/cinematography-design/references/camera-core.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-M01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-cam-m02",
+      "path": ".agents/skills/cinematography-design/references/camera-geometry-and-axis.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-M02",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-cam-m01",
+        "n2d-p11-world-state-contract",
+        "n2d-p11-m07",
+        "n2d-p11-tpl-state",
+        "n2d-p11-tpl-space"
+      ]
+    },
+    {
+      "id": "n2d-p11-cam-m03",
+      "path": ".agents/skills/cinematography-design/references/optics-and-focus.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-M03",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-cam-m01",
+        "n2d-p11-cam-m02"
+      ]
+    },
+    {
+      "id": "n2d-p11-cam-m04",
+      "path": ".agents/skills/cinematography-design/references/camera-movement.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-M04",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-cam-m01",
+        "n2d-p11-cam-m02",
+        "n2d-p11-cam-m03"
+      ]
+    },
+    {
+      "id": "n2d-p11-cam-m05",
+      "path": ".agents/skills/cinematography-design/references/composition-and-framing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-M05",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-cam-m01",
+        "n2d-p11-cam-m02",
+        "n2d-p11-cam-m03",
+        "n2d-p11-cam-m04"
+      ]
     }
   ],
   "model_capabilities": [
