@@ -43,6 +43,28 @@ description: 根据已确认的导演镜头任务、P10媒介与场景事实及P
 | 涉及动作机制或术法事实 | 调用对应REAL、MARTIAL或FANTASY专业方法；摄影不得推断动作结果或新增特效 |
 | 跨专业返修、影响分析、授权及原任务恢复 | `../storyboard-development/references/shared/professional-review-contract.md` |
 
+## 独立任务资源装配与专业协作
+
+三个任务均使用 N2D-P11-CAM-M01、N2D-P11-CAM-M07 及 N2D-P11-TPL-SHOT。判断下列条件时依据实际任务对象、源稿及专业模块正文；条件可同时成立，不互斥。首次装配后发现新的必读条件时，补齐条件并重新装配后再执行，不以已加载的核心或审查摘要代替完整专业模块。
+
+| 装配条件 | 成立依据及处理 |
+|---|---|
+| camera_geometry | 机位、空间距离、投影、光源方向、轴线、遮挡或可达性，加载 N2D-P11-CAM-M02 |
+| optics_and_focus | 焦段、透视、景深、转焦、变焦、近摄或光学反射，加载 N2D-P11-CAM-M03 |
+| camera_movement | 运动机位、连续/复合路径、跟拍、环绕、手持或变焦运动，加载 N2D-P11-CAM-M04 |
+| composition_and_framing | 构图、画幅、主体层级、剪影、空间揭示或群像可见性，加载 N2D-P11-CAM-M05 |
+| lighting_color_and_texture | 光源、阴影、曝光、色温、反射、介质或材质摄影，加载 N2D-P11-CAM-M06 |
+| world_state | 动态状态、位置、方向、持物或跨镜继承；加载世界状态契约、N2D-P11-M07、N2D-P11-TPL-STATE |
+| world_state_space | 同时需要核对空间状态与空间模板，加载上述状态资源及 N2D-P11-TPL-SPACE |
+| spatial_layout / crowd_behavior | 真实路径、空间站位或群像事务，加载对应 BLOCK 共享方法；需要专业设计或修订时调用 scene-blocking-design，不把资源读取等同任务执行 |
+| cross_professional_review | 跨专业返修、影响分析及原任务恢复，加载专业审查契约 |
+| space_template | 需要使用正式空间模板，加载 N2D-P11-TPL-SPACE |
+| storyboard_previsualization | 需要分镜预演、面板或镜/相位映射，加载 N2D-P11-M08、N2D-P11-TPL-PANEL |
+
+例如光影反打同时成立 lighting_color_and_texture 与 camera_geometry；运动构图同时成立 camera_movement 与 composition_and_framing；复合运镜涉及焦点时同时成立 optics_and_focus。共享模块已声明的依赖资源随装配加载，不重复注册。不得以未显式传入条件为由跳过正文要求的资源。
+
+动作/术法事实不明确时，必须依照真实对象调用 realistic-combat-design、martial-combat-design 或 fantasy-combat-design 的对应专业方法。已确认的动作事实只读引用；需要改变机制、结果、状态时回相应责任源并核对授权。FANTASY 术法摄影须依实际任务完整读取 N2D-P11-FANTASY-M01，以及适用的 N2D-P11-FANTASY-M02、N2D-P11-FANTASY-M03 和其他实际涉及模块。不得借摄影资源装配擅自执行动作任务、生成新事实或修改其他专业源稿。
+
 ## 输入、输出与职责边界
 
 输入必须核对获准剧本和导演镜头任务、场/节拍/镜/相位及版本、P10场景固定结构/光源/媒介/风格、画幅、P11人物与道具动态状态及已确认表演/动作。摄影输出写入既有P11镜头源稿和正式镜头模板；只写实际机位能够看到的内容，不新增镜头或改变整场结构。
