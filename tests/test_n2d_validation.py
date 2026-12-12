@@ -544,7 +544,7 @@ class P11TaskLogContractTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        self.validator = Validator(self.root, "P11", "project", "delivery")
+        self.validator = Validator(self.root, "P11", "project", "entry")
         self.validator.manifest = {"phases": {"P11": {"status": "pending"}}}
 
     def tearDown(self):
