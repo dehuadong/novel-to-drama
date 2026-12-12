@@ -129,6 +129,11 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 content = path.read_text(encoding="utf-8")
                 self.assertRegex(content, rf"(?m)^name: {re.escape(slug)}$")
                 self.assertEqual(content.count(f"<!-- {anchor} -->"), 1)
+                occurrences = sum(
+                    candidate.read_text(encoding="utf-8").count(f"<!-- {anchor} -->")
+                    for candidate in SKILL_ROOT.rglob("*.md")
+                )
+                self.assertEqual(occurrences, 1, f"{anchor} must be unique across the skill tree")
                 self.assertNotIn("<!-- N2D-ENTRY-P11 -->", content)
                 self.assertIn("横向独立专业入口", content)
                 self.assertRegex(content, r"(?m)^description: [^\n]+$")
