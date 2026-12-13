@@ -39,7 +39,7 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 | 玄幻群战、兽潮、军阵、超自然武器形态变化或一镜到底群战 | `references/battlefield.md`（`N2D-P11-FANTASY-M05`）及 `../scene-blocking-design/SKILL.md` 的群体空间调度方法 |
 | 法宝、超自然兵器、神通/招式 | `references/arsenal-and-presets/arsenal.md`（`N2D-P11-FANTASY-M06`） |
 | 角色动作签名、场景表现或玄幻视觉风格预设 | `references/arsenal-and-presets/presets.md`（`N2D-P11-FANTASY-M06`） |
-| 复杂动作构思、因果或负载 | `../storyboard-development/references/shared/combat-construction-and-load.md`及现有P11动作模板 |
+| 复杂动作构思、因果或负载 | `../storyboard-development/references/shared/combat-construction-and-load.md`及其中唯一模板 `N2D-P11-TPL-ACTION` |
 | 涉及动态术法/实体状态、持续效果或跨镜继承 | `../storyboard-development/references/shared/world-state-contract.md`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源、相关P10资产 |
 | 跨专业审查、授权、影响分析及原任务恢复 | `../storyboard-development/references/shared/professional-review-contract.md` |
 

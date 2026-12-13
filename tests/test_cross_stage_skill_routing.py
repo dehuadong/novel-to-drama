@@ -13,6 +13,13 @@ SKILLS = {
     "ai-screenplay-development": ".agents/skills/ai-screenplay-development/SKILL.md",
     "visual-asset-prompt-design": ".agents/skills/visual-asset-prompt-design/SKILL.md",
     "storyboard-development": ".agents/skills/storyboard-development/SKILL.md",
+    "scene-blocking-design": ".agents/skills/scene-blocking-design/SKILL.md",
+    "acting-performance-design": ".agents/skills/acting-performance-design/SKILL.md",
+    "cinematography-design": ".agents/skills/cinematography-design/SKILL.md",
+    "editing-and-transition-design": ".agents/skills/editing-and-transition-design/SKILL.md",
+    "realistic-combat-design": ".agents/skills/realistic-combat-design/SKILL.md",
+    "martial-combat-design": ".agents/skills/martial-combat-design/SKILL.md",
+    "fantasy-combat-design": ".agents/skills/fantasy-combat-design/SKILL.md",
     "shot-prompt-design": ".agents/skills/shot-prompt-design/SKILL.md",
     "audio-editing-design": ".agents/skills/audio-editing-design/SKILL.md",
     "ai-production-prompt-development": ".agents/skills/ai-production-prompt-development/SKILL.md",
@@ -76,6 +83,8 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         cases = [
             ("RT-02", "N2D-P10-T03", {"character_board": "char-4", "group_board": False, "appearance_variant": True}, "n2d-p10-m10"),
             ("RT-05", "N2D-P11-T02", {"complex_space": False}, "n2d-p11-m07"),
+            ("RT-05", "N2D-P11-BLOCK-T02", {"spatial_layout": True}, "n2d-p11-block-m02"),
+            ("RT-05", "N2D-P11-CAM-T02", {"camera_movement": True}, "n2d-p11-cam-m04"),
             ("RT-25", "N2D-P14-T04", {"model_adapter": "seedance25"}, "n2d-p12-m01"),
             ("RT-25", "N2D-P14-T04", {"model_adapter": "happywan"}, "n2d-p12-m01"),
         ]
@@ -85,6 +94,8 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 result = task(task_id, context=context)
                 resources = {r["id"]: r["content"] for r in result["resources"]}
                 self.assertTrue(resources[expected].strip())
+                if task_id == "N2D-P11-T02":
+                    self.assertTrue({"n2d-p11-block-t01", "n2d-p11-act-t01"} <= resources.keys())
                 if case_id == "RT-25":
                     self.assertIn("max_duration_seconds", resources[expected])
                     self.assertEqual(result["adapter_selection"]["status"], "registered")
@@ -100,7 +111,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             self.assertTrue(case.get("downstream_review"), case["id"])
             self.assertTrue(case.get("forbidden_actions"), case["id"])
             for route in case["routes"]:
-                match = __import__("re").fullmatch(r"N2D-ENTRY-P(\d+)", route["entry"])
+                match = __import__("re").fullmatch(r"N2D-ENTRY-P(\d+)(?:-[A-Z]+)?", route["entry"])
                 self.assertIsNotNone(match, case["id"])
                 covered.add(int(match.group(1)))
         self.assertEqual(set(range(15)), covered)
@@ -109,9 +120,12 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         import re
         for case in self.cases:
             for route in case["routes"]:
-                phase = re.fullmatch(r"N2D-ENTRY-P(\d+)", route["entry"]).group(1)
+                match = re.fullmatch(r"N2D-ENTRY-P(\d+)(?:-([A-Z]+))?", route["entry"])
+                phase, specialist = match.group(1), match.group(2)
                 for task in route["tasks"]:
-                    self.assertRegex(task, rf"^N2D-P{phase}-T\d{{2}}$", case["id"])
+                    task_pattern = (rf"^N2D-P{phase}-{specialist}-T\d{{2}}$"
+                                    if specialist else rf"^N2D-P{phase}-T\d{{2}}$")
+                    self.assertRegex(task, task_pattern, case["id"])
             self.assertIn(case["intent"], {
                     "project_initialization", "full_phase_rerun", "local_revision",
                     "upstream_source_revision", "cross_stage_diagnosis",
@@ -297,7 +311,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         workflow = (ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
         mapping = {}
         for line in workflow.splitlines():
-            match = __import__("re").match(r"^\| P(\d+) \| ([a-z0-9-]+) \| (N2D-ENTRY-P\d+)", line)
+            match = __import__("re").match(r"^\| (P\d+(?:-[A-Z]+)?) \| ([a-z0-9-]+) \| (N2D-ENTRY-P\d+(?:-[A-Z]+)?)", line)
             if match:
                 mapping[match.group(3)] = match.group(2)
         for case in self.cases:

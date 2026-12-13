@@ -15,11 +15,33 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
             self.assertIn(ref, skill)
             self.assertTrue((ROOT / ".agents/skills/visual-asset-prompt-design/references" / ref).is_file())
 
-    def test_p11_directing_references_are_wired(self):
+    def test_p11_horizontal_specialists_and_shared_templates_are_wired(self):
         skill = self.read(".agents/skills/storyboard-development/SKILL.md")
-        for ref in ("blocking-and-spatial-design.md", "acting-and-action-design.md", "cinematic-shot-design.md"):
-            self.assertIn(ref, skill)
-            self.assertTrue((ROOT / ".agents/skills/storyboard-development/references" / ref).is_file())
+        specialists = {
+            "BLOCK": (".agents/skills/scene-blocking-design/SKILL.md", "N2D-ENTRY-P11-BLOCK"),
+            "ACT": (".agents/skills/acting-performance-design/SKILL.md", "N2D-ENTRY-P11-ACT"),
+            "CAM": (".agents/skills/cinematography-design/SKILL.md", "N2D-ENTRY-P11-CAM"),
+            "EDIT": (".agents/skills/editing-and-transition-design/SKILL.md", "N2D-ENTRY-P11-EDIT"),
+            "REAL": (".agents/skills/realistic-combat-design/SKILL.md", "N2D-ENTRY-P11-REAL"),
+            "MARTIAL": (".agents/skills/martial-combat-design/SKILL.md", "N2D-ENTRY-P11-MARTIAL"),
+            "FANTASY": (".agents/skills/fantasy-combat-design/SKILL.md", "N2D-ENTRY-P11-FANTASY"),
+        }
+        for name, (path, anchor) in specialists.items():
+            with self.subTest(specialist=name):
+                content = self.read(path)
+                self.assertIn(f"<!-- {anchor} -->", content)
+                self.assertIn(name, skill)
+
+        action_template = self.read(
+            ".agents/skills/storyboard-development/references/shared/combat-construction-and-load.md"
+        )
+        vfx_template = self.read(
+            ".agents/skills/fantasy-combat-design/references/templates-and-review.md"
+        )
+        self.assertIn("<!-- N2D-P11-TPL-ACTION -->", action_template)
+        self.assertIn("<!-- N2D-P11-TPL-VFX -->", vfx_template)
+        self.assertIn("references/shared/combat-construction-and-load.md", skill)
+        self.assertIn("../fantasy-combat-design/references/templates-and-review.md", skill)
 
     def test_p12_shared_reference_method_and_asset_roles(self):
         skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")

@@ -17,7 +17,7 @@
 - 跨专业审查、授权、回退、影响及复验必读 storyboard-development/references/shared/professional-review-contract.md；整场审查必读 N2D-P11-M09。单一专业审查不得以共享契约代替本文件。
 
 ## 2. 七类现有模板的玄幻专业映射
-以下是现有模板的专业填写方法，不新增字段schema、平行模板或台账。使用某模板时必须读取其完整正本；BEAT、ACTION分别见 storyboard-development/references/director-decision-and-beats.md、action-and-combat-design.md；SHOT、SPACE、STATE、PANEL见 storyboard-and-state-templates.md；VFX见 spell-and-vfx-design.md，均在 storyboard-development/references/ 下。
+以下是现有模板的专业填写方法，不新增字段schema、平行模板或台账。使用某模板时必须读取其完整正本；BEAT、ACTION分别见 storyboard-development/references/director-decision-and-beats.md、storyboard-development/references/shared/combat-construction-and-load.md（N2D-P11-TPL-ACTION）；SHOT、SPACE、STATE、PANEL见 storyboard-and-state-templates.md；VFX见本文件中的 N2D-P11-TPL-VFX 正本。
 | 模板 | 触发及填写方法 | 验收输出 |
 |---|---|---|
 | N2D-P11-TPL-BEAT | 场次或节拍设计：定位剧本、角色目标/障碍、术法的叙事作用、情绪与出口 | 不用大招替代剧情转折；非战斗术法也有明确叙事任务 |
@@ -26,7 +26,7 @@
 | N2D-P11-TPL-SPACE | 法阵、领域、巨物、群战或空间依赖：固定基准、阵眼/边界/层级、实体位置/朝向、路径、遮挡、参照物、群体区域 | 世界位置与画面位置分离；不虚构地标、数量、尺寸或破坏 |
 | N2D-P11-TPL-STATE | 有状态变化或连续性依赖：引用入口、实体、前态、原因、后态、顺序、继承范围 | 仅提议实际变化；正式事件由 N2D-P11-M07 确认维护 |
 | N2D-P11-TPL-PANEL | 用户要求预演或复杂空间/动作风险需可视化：记录用途、源版本、格到镜/相位映射、真实参考状态；逐格独立表达 | 不强制格数；不把面板变成切点；未提供图可用文字，不虚称挂载 |
-| N2D-P11-TPL-VFX | 有明确术法/异象/VFX事件：机制、施术者/媒介/触发、形态材质色彩尺度、位置轨迹遮挡、渲染、作用及反馈、持续后态 | 概念/结构/渲染分离；普通物理动作不强制VFX；未知能力不补数值 |
+| N2D-P11-TPL-VFX | 有明确术法/异象/VFX事件时，读取本文件下方的唯一模板正本；静态VFX资产仍归P10 | 概念/结构/渲染分离；普通物理动作不强制VFX；未知能力不补数值 |
 静态光点、幻象等只填写适用字段；复杂特效才选择多层结构。七态动作相位是候选词汇，不是七镜配额。剧情推演格、人工预演、线稿及动作专项预演均复用现有面板映射；需要这些产物时必读 N2D-P11-M08 对应方法。P11不建立P12生成段ID或模型时间域。
 
 ## 3. 十二项玄幻专业审查
@@ -77,3 +77,8 @@
 | 用户仅要求诊断巨兽尺度 | 依据 N2D-P11-FANTASY-M04 与空间参照提出建议，不写回、不新增建筑 |
 | 模型预算不足以呈现已批准群战 | P12先诊断编译及容量，不删除剧情；授权修订后按依赖复验 |
 | 只有文字稿、无生成视频 | 可核对机制、状态、映射与专业逻辑；真实运动和成片质量标记未验证 |
+
+<!-- N2D-P11-TPL-VFX -->
+### N2D-P11-TPL-VFX｜术法与特效设计记录
+
+剧本机制及定位｜施术者/媒介/触发（适用时）｜形态/材质/色彩/尺度｜位置/轨迹/遮挡｜媒介适配渲染｜必要结构层（适用时）｜作用对象与环境光影反馈｜声音｜持续/消散及后态。

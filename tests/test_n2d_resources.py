@@ -481,7 +481,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p10-m08", ids("N2D-P11-T02", {"complex_space": True}))
         self.assertIn("n2d-p10-tpl-white-block", ids("N2D-P11-T02", {"complex_space": True}))
         self.assertNotIn("n2d-p10-m08", ids("N2D-P11-T02", {"complex_space": False}))
-        self.assertIn("style-fit", ids("N2D-P11-T03", {"action_complexity": False, "spell_vfx": False, "style_fit": True}))
+        self.assertIn("style-fit", ids("N2D-P11-T03", {"real_action": False, "martial_action": False, "fantasy_action": False, "style_fit": True}))
         self.assertIn("n2d-p11-m08", ids("N2D-P11-T04", {"storyboard_artifact": True}))
         self.assertNotIn("n2d-p11-m08", ids("N2D-P11-T04", {"storyboard_artifact": False}))
         for task_id in ("N2D-P11-T02", "N2D-P11-T03", "N2D-P11-T04"):
@@ -1481,7 +1481,7 @@ class FantasyResourceTests(unittest.TestCase):
         # Reassemble each segmented file in source order to detect gaps and overlap.
         files = {}
         for rid, entry in index(root, "resource-registry.json", "resources").items():
-            if rid.startswith(self.prefix) and "/references/" in entry["path"]:
+            if (rid.startswith(self.prefix) or rid == "n2d-p11-tpl-vfx") and "/references/" in entry["path"]:
                 files.setdefault(entry["path"], []).append(combined[rid])
         self.assertEqual(len(files), 11)
         for path, fragments in files.items():
@@ -1718,3 +1718,95 @@ class HorizontalDispatchTests(unittest.TestCase):
                     self.assertIn(f"N2D-P11-{pack}-T02", content)
                     self.assertIn("纯诊断不写回", content)
                     self.assertIn("恢复原任务", content)
+
+
+class P11LegacyModuleCutoverTests(unittest.TestCase):
+    def test_legacy_p11_modules_are_retired_and_templates_have_unique_sources(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "resource-registry.json", "resources")
+
+        for resource_id in ("n2d-p11-m02", "n2d-p11-m03", "n2d-p11-m04",
+                            "n2d-p11-m05", "n2d-p11-m06"):
+            with self.subTest(resource_id=resource_id):
+                self.assertNotIn(resource_id, registry)
+
+        retired_paths = (
+            ".agents/skills/storyboard-development/references/blocking-and-spatial-design.md",
+            ".agents/skills/storyboard-development/references/acting-and-action-design.md",
+            ".agents/skills/storyboard-development/references/cinematic-shot-design.md",
+            ".agents/skills/storyboard-development/references/action-and-combat-design.md",
+            ".agents/skills/storyboard-development/references/spell-and-vfx-design.md",
+        )
+        for relative in retired_paths:
+            with self.subTest(path=relative):
+                self.assertFalse((root / relative).exists())
+
+        action_entry = registry["n2d-p11-tpl-action"]
+        self.assertEqual(
+            action_entry["path"],
+            ".agents/skills/storyboard-development/references/shared/combat-construction-and-load.md",
+        )
+        self.assertEqual(action_entry["anchor"], "N2D-P11-TPL-ACTION")
+        self.assertEqual(sum(item.get("anchor") == "N2D-P11-TPL-ACTION" for item in registry.values()), 1)
+        shared_action = resource("n2d-p11-combat-construction-and-load", root=root)
+        self.assertNotIn("<!-- N2D-P11-TPL-ACTION -->", shared_action["content"])
+        self.assertIn("n2d-p11-tpl-action",
+                      [item["id"] for item in shared_action["resolved_dependencies"]])
+        action = resource("n2d-p11-tpl-action", root=root)
+        self.assertIn("动作任务｜剧本依据｜参与者与动机", action["content"])
+        self.assertIn("摄影可见范围｜节奏及声音｜后态事件", action["content"])
+
+        vfx_entry = registry["n2d-p11-tpl-vfx"]
+        self.assertEqual(
+            vfx_entry["path"],
+            ".agents/skills/fantasy-combat-design/references/templates-and-review.md",
+        )
+        self.assertEqual(vfx_entry["anchor"], "N2D-P11-TPL-VFX")
+        self.assertFalse(vfx_entry.get("include_nested_anchors", False))
+        self.assertEqual(sum(item.get("anchor") == "N2D-P11-TPL-VFX" for item in registry.values()), 1)
+        vfx = resource("n2d-p11-tpl-vfx", root=root)
+        self.assertIn("剧本机制及定位", vfx["content"])
+        self.assertIn("持续/消散及后态", vfx["content"])
+
+        # FANTASY-M07 and its nested template are extracted as disjoint resources.
+        fantasy_review = resource("n2d-p11-fantasy-m07", root=root)
+        self.assertNotIn("<!-- N2D-P11-TPL-VFX -->", fantasy_review["content"])
+        dependency_ids = [item["id"] for item in fantasy_review["resolved_dependencies"]]
+        self.assertNotIn("n2d-p11-tpl-vfx", dependency_ids)
+        fantasy_plain = task("N2D-P11-FANTASY-T01", root=root, context={"spell_energy": False})
+        self.assertNotIn("n2d-p11-tpl-vfx", [item["id"] for item in fantasy_plain["resources"]])
+        fantasy_vfx = task("N2D-P11-FANTASY-T01", root=root, context={"spell_energy": True})
+        self.assertIn("n2d-p11-tpl-vfx", [item["id"] for item in fantasy_vfx["resources"]])
+
+    def test_p11_t02_and_t03_assemble_only_new_specialist_routes(self):
+        root = Path(__file__).resolve().parents[1]
+        t02 = task("N2D-P11-T02", root=root, context={"complex_space": False})
+        t02_ids = [item["id"] for item in t02["resources"]]
+        self.assertIn("n2d-p11-block-t01", t02_ids)
+        self.assertIn("n2d-p11-act-t01", t02_ids)
+        for legacy in ("n2d-p11-m02", "n2d-p11-m03"):
+            self.assertNotIn(legacy, t02_ids)
+
+        camera_only = task(
+            "N2D-P11-T03", root=root,
+            context={"real_action": False, "martial_action": False,
+                     "fantasy_action": False, "style_fit": False},
+        )
+        camera_ids = [item["id"] for item in camera_only["resources"]]
+        self.assertIn("n2d-p11-cam-t01", camera_ids)
+        for specialist in ("n2d-p11-real-t01", "n2d-p11-martial-t01",
+                           "n2d-p11-fantasy-t01"):
+            self.assertNotIn(specialist, camera_ids)
+
+        mixed = task(
+            "N2D-P11-T03", root=root,
+            context={"real_action": True, "martial_action": True,
+                     "fantasy_action": True, "style_fit": False},
+        )
+        mixed_ids = [item["id"] for item in mixed["resources"]]
+        self.assertIn("n2d-p11-cam-t01", mixed_ids)
+        for specialist in ("n2d-p11-real-t01", "n2d-p11-martial-t01",
+                           "n2d-p11-fantasy-t01"):
+            self.assertIn(specialist, mixed_ids)
+        for legacy in ("n2d-p11-m04", "n2d-p11-m05", "n2d-p11-m06"):
+            self.assertNotIn(legacy, mixed_ids)

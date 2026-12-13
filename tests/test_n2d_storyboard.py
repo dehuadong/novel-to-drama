@@ -12,48 +12,71 @@ from n2d_storyboard import apply_events, validate
 
 
 class StoryboardResourceTests(unittest.TestCase):
-    def test_five_phase_tasks_and_conditional_modules(self):
+    def test_five_phase_tasks_and_conditional_specialist_routes(self):
         expected = {
             1: {"n2d-p11-t01", "n2d-p11-m01", "n2d-p10-m01", "n2d-p10-m09"},
-            2: {"n2d-p11-t02", "n2d-p11-m02", "n2d-p11-m03", "n2d-p10-m04", "n2d-p10-m06"},
-            3: {"n2d-p11-t03", "n2d-p11-m04"},
+            2: {"n2d-p11-t02", "n2d-p11-block-t01", "n2d-p11-act-t01",
+                "n2d-p10-m04", "n2d-p10-m06", "n2d-p11-m07"},
+            3: {"n2d-p11-t03", "n2d-p11-cam-t01", "style-translation"},
             4: {"n2d-p11-t04", "n2d-p11-m07"},
             5: {"n2d-p11-t05", "n2d-p11-m09"},
         }
+        contexts = {
+            2: {"complex_space": False},
+            3: {"real_action": False, "martial_action": False,
+                "fantasy_action": False, "style_fit": False},
+            4: {"storyboard_artifact": False},
+        }
         for number, required in expected.items():
-            contexts = {2: {"complex_space": False}, 3: {"action_complexity": False, "spell_vfx": False, "style_fit": False}, 4: {"storyboard_artifact": False}}
             result = task(f"N2D-P11-T{number:02d}", context=contexts.get(number, {}))
             self.assertTrue(required <= {item["id"] for item in result["resources"]})
             self.assertEqual(result["phase"], "P11")
+
         t2 = {r["id"] for r in task("N2D-P11-T02", context={"complex_space": True})["resources"]}
         self.assertTrue({"n2d-p10-m08", "n2d-p10-tpl-white-block"} <= t2)
         t2_simple = {r["id"] for r in task("N2D-P11-T02", context={"complex_space": False})["resources"]}
         self.assertNotIn("n2d-p10-m08", t2_simple)
-        t3 = {r["id"] for r in task("N2D-P11-T03", context={"action_complexity": True, "spell_vfx": False, "style_fit": False})["resources"]}
-        self.assertIn("n2d-p11-m05", t3)
-        self.assertNotIn("n2d-p11-m06", t3)
-        t3_vfx = {r["id"] for r in task("N2D-P11-T03", context={"action_complexity": False, "spell_vfx": True, "style_fit": False})["resources"]}
-        self.assertNotIn("n2d-p11-m05", t3_vfx)
-        self.assertIn("n2d-p11-m06", t3_vfx)
-        t3_style = {r["id"] for r in task("N2D-P11-T03", context={"action_complexity": False,
-            "spell_vfx": False, "style_fit": True})["resources"]}
+        self.assertNotIn("n2d-p11-m02", t2_simple)
+        self.assertNotIn("n2d-p11-m03", t2_simple)
+
+        t3_real = {r["id"] for r in task("N2D-P11-T03", context={
+            "real_action": True, "martial_action": False,
+            "fantasy_action": False, "style_fit": False})["resources"]}
+        self.assertIn("n2d-p11-real-t01", t3_real)
+        self.assertNotIn("n2d-p11-martial-t01", t3_real)
+        self.assertNotIn("n2d-p11-fantasy-t01", t3_real)
+
+        t3_fantasy = {r["id"] for r in task("N2D-P11-T03", context={
+            "real_action": False, "martial_action": False,
+            "fantasy_action": True, "style_fit": False})["resources"]}
+        self.assertIn("n2d-p11-fantasy-t01", t3_fantasy)
+        self.assertNotIn("n2d-p11-real-t01", t3_fantasy)
+        self.assertNotIn("n2d-p11-martial-t01", t3_fantasy)
+
+        t3_mixed = {r["id"] for r in task("N2D-P11-T03", context={
+            "real_action": True, "martial_action": True,
+            "fantasy_action": True, "style_fit": False})["resources"]}
+        self.assertTrue({"n2d-p11-real-t01", "n2d-p11-martial-t01",
+                         "n2d-p11-fantasy-t01"} <= t3_mixed)
+        self.assertIn("n2d-p11-cam-t01", t3_mixed)
+        for legacy in ("n2d-p11-m04", "n2d-p11-m05", "n2d-p11-m06"):
+            self.assertNotIn(legacy, t3_mixed)
+
+        t3_style = {r["id"] for r in task("N2D-P11-T03", context={
+            "real_action": False, "martial_action": False,
+            "fantasy_action": False, "style_fit": True})["resources"]}
         self.assertTrue({"n2d-p10-m09", "style-fit", "style-translation"} <= t3_style)
 
-    def test_all_nine_modules_and_seven_templates_are_extractable(self):
-        module_evidence = {
-            1: "情境选择库", 2: "摄影几何", 3: "表演三通道", 4: "九档景别",
-            5: "动作因果链", 6: "三层分离", 7: "镜级状态", 8: "面板提示词模板", 9: "内容审查",
-        }
-        for i in range(1, 10):
-            result = resource(f"n2d-p11-m{i:02d}")
-            self.assertIn(f"N2D-P11-M{i:02d}", result["content"])
-            self.assertIn(module_evidence[i], result["content"])
+    def test_retained_p11_modules_and_seven_templates_are_extractable(self):
+        for number in (1, 7, 8, 9):
+            result = resource(f"n2d-p11-m{number:02d}")
+            self.assertIn(f"N2D-P11-M{number:02d}", result["content"])
         for key in ("beat", "space", "shot", "state", "action", "vfx", "panel"):
             result = resource("n2d-p11-tpl-" + key)
             self.assertIn("N2D-P11-TPL-" + key.upper(), result["content"])
 
-    def test_p11_reuses_p10_white_block_without_copying_template(self):
-        spatial = resource("n2d-p11-m02")["content"]
+    def test_blocking_uses_p10_white_block_without_copying_template(self):
+        spatial = resource("n2d-p11-block-m02")["content"]
         self.assertIn("N2D-P10-TPL-WHITE-BLOCK", spatial)
         self.assertNotIn("空场景白模：", spatial)
         self.assertNotIn("人物站位白模：", spatial)
