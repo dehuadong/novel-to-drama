@@ -56,7 +56,7 @@
 | `tests/test_n2d_style_task_assembly.py` | 3个测试函数 | 全部盘点 | 测试的是通用风格任务装配，不检验ACT/CAM/BLOCK专业方法 |
 | `tests/test_n2d_templates.py` | 21个测试函数 | 全部盘点 | 当前目标测试主要覆盖P10模板编译/资产/风格转译，不属于本批三个P11专业包的方法测试 |
 
-`test_n2d_resources.py`的82个测试函数完整清单见附录A。直接纳入的ACT/CAM/BLOCK测试逐项列于第3节；其余函数按上表阶段/专业包/通用提取类别排除，避免将无关测试计入本批专业覆盖。
+`test_n2d_resources.py`的86个测试函数完整清单见附录A。直接纳入的ACT/CAM/BLOCK测试逐项列于第3节；其余函数按上表阶段/专业包/通用提取类别排除，避免将无关测试计入本批专业覆盖。
 
 ## 3. 规则—断言追踪判断
 
@@ -210,7 +210,7 @@
 ## 6. 覆盖边界与未执行项
 
 - 完成：ACT/CAM/BLOCK入口、方法资源、任务定义、资源注册与直接相关测试的静态交叉审查。
-- 完成：`test_n2d_resources.py`全文件82个测试函数盘点，明确本批纳入/排除范围。
+- 完成：`test_n2d_resources.py`全文件86个测试函数盘点，明确本批纳入/排除范围。
 - 完成：`test_p11_specialist_integration.py`全部8个函数审查。
 - 完成：`test_n2d_storyboard.py`全部17个函数与I11-11既有范围的边界复核；不重复审查其纵向故事板测试。
 - 完成：`test_n2d_style_task_assembly.py`3个函数及`test_n2d_templates.py`21个函数盘点并排除。
