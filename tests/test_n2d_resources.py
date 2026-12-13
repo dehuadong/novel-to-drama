@@ -1772,7 +1772,11 @@ class P11LegacyModuleCutoverTests(unittest.TestCase):
         fantasy_review = resource("n2d-p11-fantasy-m07", root=root)
         self.assertNotIn("<!-- N2D-P11-TPL-VFX -->", fantasy_review["content"])
         dependency_ids = [item["id"] for item in fantasy_review["resolved_dependencies"]]
-        self.assertIn("n2d-p11-tpl-vfx", dependency_ids)
+        self.assertNotIn("n2d-p11-tpl-vfx", dependency_ids)
+        fantasy_plain = task("N2D-P11-FANTASY-T01", root=root, context={"spell_energy": False})
+        self.assertNotIn("n2d-p11-tpl-vfx", [item["id"] for item in fantasy_plain["resources"]])
+        fantasy_vfx = task("N2D-P11-FANTASY-T01", root=root, context={"spell_energy": True})
+        self.assertIn("n2d-p11-tpl-vfx", [item["id"] for item in fantasy_vfx["resources"]])
 
     def test_p11_t02_and_t03_assemble_only_new_specialist_routes(self):
         root = Path(__file__).resolve().parents[1]

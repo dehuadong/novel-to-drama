@@ -1618,10 +1618,7 @@
       "version": "1",
       "anchor": "N2D-P11-FANTASY-M07",
       "include_nested_anchors": false,
-      "dependencies": [
-        "n2d-p11-fantasy-m01",
-        "n2d-p11-tpl-vfx"
-      ]
+      "dependencies": []
     },
     {
       "id": "n2d-p11-fantasy-t01",
