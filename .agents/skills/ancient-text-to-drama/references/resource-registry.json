@@ -1087,7 +1087,12 @@
       "id": "n2d-p11-combat-construction-and-load",
       "path": ".agents/skills/storyboard-development/references/shared/combat-construction-and-load.md",
       "kind": "markdown",
-      "version": "1"
+      "version": "1",
+      "anchor": "N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-tpl-action"
+      ]
     },
     {
       "id": "n2d-p11-real-t01",

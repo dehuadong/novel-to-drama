@@ -1747,6 +1747,11 @@ class P11LegacyModuleCutoverTests(unittest.TestCase):
             ".agents/skills/storyboard-development/references/shared/combat-construction-and-load.md",
         )
         self.assertEqual(action_entry["anchor"], "N2D-P11-TPL-ACTION")
+        self.assertEqual(sum(item.get("anchor") == "N2D-P11-TPL-ACTION" for item in registry.values()), 1)
+        shared_action = resource("n2d-p11-combat-construction-and-load", root=root)
+        self.assertNotIn("<!-- N2D-P11-TPL-ACTION -->", shared_action["content"])
+        self.assertIn("n2d-p11-tpl-action",
+                      [item["id"] for item in shared_action["resolved_dependencies"]])
         action = resource("n2d-p11-tpl-action", root=root)
         self.assertIn("动作任务｜剧本依据｜参与者与动机", action["content"])
         self.assertIn("摄影可见范围｜节奏及声音｜后态事件", action["content"])
@@ -1758,6 +1763,7 @@ class P11LegacyModuleCutoverTests(unittest.TestCase):
         )
         self.assertEqual(vfx_entry["anchor"], "N2D-P11-TPL-VFX")
         self.assertFalse(vfx_entry.get("include_nested_anchors", False))
+        self.assertEqual(sum(item.get("anchor") == "N2D-P11-TPL-VFX" for item in registry.values()), 1)
         vfx = resource("n2d-p11-tpl-vfx", root=root)
         self.assertIn("剧本机制及定位", vfx["content"])
         self.assertIn("持续/消散及后态", vfx["content"])
