@@ -4743,6 +4743,1393 @@
         ]
       },
       "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-REAL-T01",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-REAL",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-real-t01",
+        "n2d-p11-real-m01",
+        "n2d-p11-real-m06"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-real-m02",
+          "condition": {
+            "op": "eq",
+            "key": "body_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m02",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m02",
+          "condition": {
+            "op": "eq",
+            "key": "motion_continuity",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "action_camera",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m04",
+          "condition": {
+            "op": "eq",
+            "key": "style_signature",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m05",
+          "condition": {
+            "op": "eq",
+            "key": "multi_person",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-combat-construction-and-load",
+          "condition": {
+            "op": "eq",
+            "key": "complex_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "complex_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_optics",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_optics",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
+          "condition": {
+            "op": "eq",
+            "key": "camera_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-act-entry",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m02",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m04",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-act-entry",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m03",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-block-entry",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m06",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m05",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-block-entry",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m02",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-block-entry",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m05",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "shot_assembly",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m02",
+          "condition": {
+            "op": "eq",
+            "key": "shot_assembly",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "transition_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m03",
+          "condition": {
+            "op": "eq",
+            "key": "transition_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "workflow-anchors",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "continuity_boundary",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m04",
+          "condition": {
+            "op": "eq",
+            "key": "continuity_boundary",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "body_motion": [
+          true,
+          false
+        ],
+        "dynamic_state": [
+          true,
+          false
+        ],
+        "motion_continuity": [
+          true,
+          false
+        ],
+        "action_camera": [
+          true,
+          false
+        ],
+        "style_signature": [
+          true,
+          false
+        ],
+        "multi_person": [
+          true,
+          false
+        ],
+        "complex_action": [
+          true,
+          false
+        ],
+        "camera_geometry": [
+          true,
+          false
+        ],
+        "camera_optics": [
+          true,
+          false
+        ],
+        "camera_movement": [
+          true,
+          false
+        ],
+        "camera_framing": [
+          true,
+          false
+        ],
+        "acting_reaction": [
+          true,
+          false
+        ],
+        "acting_dialogue": [
+          true,
+          false
+        ],
+        "spatial_layout": [
+          true,
+          false
+        ],
+        "crowd_layout": [
+          true,
+          false
+        ],
+        "prop_interaction": [
+          true,
+          false
+        ],
+        "shot_assembly": [
+          true,
+          false
+        ],
+        "transition_design": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
+          true,
+          false
+        ],
+        "continuity_boundary": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-REAL-T02",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-REAL",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-real-t02",
+        "n2d-p11-real-m01",
+        "n2d-p11-real-m06",
+        "n2d-p11-m09",
+        "n2d-p11-professional-review-contract"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-real-m02",
+          "condition": {
+            "op": "eq",
+            "key": "body_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m02",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m02",
+          "condition": {
+            "op": "eq",
+            "key": "motion_continuity",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "action_camera",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m04",
+          "condition": {
+            "op": "eq",
+            "key": "style_signature",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m05",
+          "condition": {
+            "op": "eq",
+            "key": "multi_person",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-combat-construction-and-load",
+          "condition": {
+            "op": "eq",
+            "key": "complex_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "complex_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_optics",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_optics",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
+          "condition": {
+            "op": "eq",
+            "key": "camera_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-act-entry",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m02",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m04",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-act-entry",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m03",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-block-entry",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m06",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m05",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-block-entry",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m02",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-block-entry",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m05",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "shot_assembly",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m02",
+          "condition": {
+            "op": "eq",
+            "key": "shot_assembly",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "transition_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m03",
+          "condition": {
+            "op": "eq",
+            "key": "transition_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "workflow-anchors",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "continuity_boundary",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m04",
+          "condition": {
+            "op": "eq",
+            "key": "continuity_boundary",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "body_motion": [
+          true,
+          false
+        ],
+        "dynamic_state": [
+          true,
+          false
+        ],
+        "motion_continuity": [
+          true,
+          false
+        ],
+        "action_camera": [
+          true,
+          false
+        ],
+        "style_signature": [
+          true,
+          false
+        ],
+        "multi_person": [
+          true,
+          false
+        ],
+        "complex_action": [
+          true,
+          false
+        ],
+        "camera_geometry": [
+          true,
+          false
+        ],
+        "camera_optics": [
+          true,
+          false
+        ],
+        "camera_movement": [
+          true,
+          false
+        ],
+        "camera_framing": [
+          true,
+          false
+        ],
+        "acting_reaction": [
+          true,
+          false
+        ],
+        "acting_dialogue": [
+          true,
+          false
+        ],
+        "spatial_layout": [
+          true,
+          false
+        ],
+        "crowd_layout": [
+          true,
+          false
+        ],
+        "prop_interaction": [
+          true,
+          false
+        ],
+        "shot_assembly": [
+          true,
+          false
+        ],
+        "transition_design": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
+          true,
+          false
+        ],
+        "continuity_boundary": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-REAL-T03",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-REAL",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-real-t03",
+        "n2d-p11-real-m01",
+        "n2d-p11-real-m06",
+        "n2d-p11-m09",
+        "n2d-p11-professional-review-contract"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-real-m02",
+          "condition": {
+            "op": "eq",
+            "key": "body_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m02",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m02",
+          "condition": {
+            "op": "eq",
+            "key": "motion_continuity",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "action_camera",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m04",
+          "condition": {
+            "op": "eq",
+            "key": "style_signature",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m05",
+          "condition": {
+            "op": "eq",
+            "key": "multi_person",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-combat-construction-and-load",
+          "condition": {
+            "op": "eq",
+            "key": "complex_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "complex_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_optics",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_optics",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
+          "condition": {
+            "op": "eq",
+            "key": "camera_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-act-entry",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m02",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m04",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-act-entry",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m03",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-block-entry",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m06",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m05",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-block-entry",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "crowd_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-real-m02",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-block-entry",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m05",
+          "condition": {
+            "op": "eq",
+            "key": "prop_interaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "shot_assembly",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m02",
+          "condition": {
+            "op": "eq",
+            "key": "shot_assembly",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "transition_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m03",
+          "condition": {
+            "op": "eq",
+            "key": "transition_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "workflow-anchors",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "continuity_boundary",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m04",
+          "condition": {
+            "op": "eq",
+            "key": "continuity_boundary",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "body_motion": [
+          true,
+          false
+        ],
+        "dynamic_state": [
+          true,
+          false
+        ],
+        "motion_continuity": [
+          true,
+          false
+        ],
+        "action_camera": [
+          true,
+          false
+        ],
+        "style_signature": [
+          true,
+          false
+        ],
+        "multi_person": [
+          true,
+          false
+        ],
+        "complex_action": [
+          true,
+          false
+        ],
+        "camera_geometry": [
+          true,
+          false
+        ],
+        "camera_optics": [
+          true,
+          false
+        ],
+        "camera_movement": [
+          true,
+          false
+        ],
+        "camera_framing": [
+          true,
+          false
+        ],
+        "acting_reaction": [
+          true,
+          false
+        ],
+        "acting_dialogue": [
+          true,
+          false
+        ],
+        "spatial_layout": [
+          true,
+          false
+        ],
+        "crowd_layout": [
+          true,
+          false
+        ],
+        "prop_interaction": [
+          true,
+          false
+        ],
+        "shot_assembly": [
+          true,
+          false
+        ],
+        "transition_design": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
+          true,
+          false
+        ],
+        "continuity_boundary": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
     }
   ]
 }
