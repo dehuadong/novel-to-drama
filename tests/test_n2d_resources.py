@@ -1496,6 +1496,39 @@ class FantasyResourceTests(unittest.TestCase):
                                  "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
             self.assertEqual(err.exception.code, code)
 
+
+    def test_act_au_dictionary_covers_source_inventory_and_separates_non_au_signals(self):
+        root = Path(__file__).resolve().parents[1]
+        path = root / ".agents/skills/acting-performance-design/references/facs-au-dictionary.md"
+        self.assertTrue(path.is_file(), "ACT-M05 complete AU dictionary must exist")
+        content = path.read_text(encoding="utf-8")
+        for section in (
+            "## 一、上半脸", "## 二、下半脸", "## 三、眼睑与眨眼补充",
+            "## 四、头位、视线与自主神经信号（非 AU）",
+            "## 五、易混 AU 对照", "## 查阅与使用规则",
+            "## 来源与许可记录", "## MIT License",
+        ):
+            with self.subTest(section=section):
+                self.assertIn(section, content)
+        expected_aus = (
+            1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
+            19, 20, 22, 23, 24, 25, 26, 27, 28, 43, 44, 45, 46,
+        )
+        for au in expected_aus:
+            with self.subTest(au=au):
+                self.assertRegex(content, rf"(?m)^\| AU{au} \|")
+        for pair in ("AU6 与 AU7", "AU10 与 AU15", "AU12 与 AU14",
+                     "AU23 与 AU24", "AU25、AU26 与 AU27", "AU1 与 AU2",
+                     "惊讶与恐惧", "真笑与社交笑"):
+            with self.subTest(pair=pair):
+                self.assertIn(pair, content)
+        self.assertIn("不是 AU", content)
+        self.assertIn("不得", content)
+        self.assertIn("不作为可验证的心理、生理规律", content)
+        self.assertIn("Copyright (c) 2026 Short-Drama Director Suite contributors", content)
+        self.assertIn("fe56359963c38cefec0aa48ec1991eec3e2ad96d", content)
+        self.assertNotIn("<!-- N2D-P11-ACT-M06 -->", content)
+
 class HorizontalDispatchTests(unittest.TestCase):
     def test_controller_examples_resolve_without_vertical_task_execution(self):
         root = Path(__file__).resolve().parents[1]
