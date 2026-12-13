@@ -1,0 +1,245 @@
+import re
+import unittest
+from pathlib import Path
+
+from n2d_resources import ConfigError, index, resource, task
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def ids(result):
+    return {item["id"] for item in result["resources"]}
+
+
+class P11SpecialistIntegrationTests(unittest.TestCase):
+    """End-to-end contracts through the production task/resource assembler."""
+
+    def test_vertical_t02_coordinates_block_and_act_and_complex_space_is_conditional(self):
+        base = task("N2D-P11-T02", context={"complex_space": False})
+        base_ids = ids(base)
+        self.assertTrue({
+            "n2d-p11-t02", "n2d-p11-block-t01", "n2d-p11-act-t01",
+            "n2d-p10-m04", "n2d-p10-m06", "n2d-p11-m07",
+        } <= base_ids)
+        self.assertFalse({"n2d-p10-m08", "n2d-p10-tpl-white-block"} & base_ids)
+
+        complex_space = task("N2D-P11-T02", context={"complex_space": True})
+        complex_ids = ids(complex_space)
+        self.assertTrue({"n2d-p10-m08", "n2d-p10-tpl-white-block"} <= complex_ids)
+        self.assertEqual(base["dependencies"], ["N2D-P11-T01"])
+
+        # Coordinator anchors are routing handoffs; the independently selected
+        # specialist tasks perform the complete professional resource assembly.
+        block = task("N2D-P11-BLOCK-T01", context={
+            "spatial_layout": True, "crowd_behavior": True,
+            "acting_dialogue": True, "camera_geometry": True,
+        })
+        self.assertTrue({
+            "n2d-p11-block-m01", "n2d-p11-block-m02",
+            "n2d-p11-block-m04", "n2d-p11-act-m01",
+            "n2d-p11-act-m03", "n2d-p11-cam-m02",
+        } <= ids(block))
+        acting = task("N2D-P11-ACT-T01", context={
+            "dialogue_or_listening": True, "crowd_behavior": True,
+            "world_state": True, "cross_professional_review": True,
+        })
+        self.assertTrue({
+            "n2d-p11-act-m01", "n2d-p11-act-m03", "n2d-p11-block-m04",
+            "n2d-p11-world-state-contract", "n2d-p11-m07",
+            "n2d-p11-professional-review-contract",
+        } <= ids(acting))
+
+    def test_vertical_t03_all_mechanisms_compose_without_mutual_exclusion(self):
+        all_three = task("N2D-P11-T03", context={
+            "real_action": True, "martial_action": True,
+            "fantasy_action": True, "style_fit": False,
+        })
+        self.assertTrue({
+            "n2d-p11-t03", "n2d-p11-cam-t01",
+            "n2d-p11-real-t01", "n2d-p11-martial-t01",
+            "n2d-p11-fantasy-t01", "style-translation",
+        } <= ids(all_three))
+
+        for enabled, expected in (
+            ("real_action", "n2d-p11-real-t01"),
+            ("martial_action", "n2d-p11-martial-t01"),
+            ("fantasy_action", "n2d-p11-fantasy-t01"),
+        ):
+            context = {
+                "real_action": False, "martial_action": False,
+                "fantasy_action": False, "style_fit": False,
+            }
+            context[enabled] = True
+            actual = ids(task("N2D-P11-T03", context=context))
+            self.assertIn(expected, actual)
+            for other in {
+                "n2d-p11-real-t01", "n2d-p11-martial-t01",
+                "n2d-p11-fantasy-t01",
+            } - {expected}:
+                self.assertNotIn(other, actual)
+
+        photography_only = task("N2D-P11-T03", context={
+            "real_action": False, "martial_action": False,
+            "fantasy_action": False, "style_fit": False,
+        })
+        self.assertTrue({"n2d-p11-t03", "n2d-p11-cam-t01"} <= ids(photography_only))
+        self.assertFalse({
+            "n2d-p11-real-t01", "n2d-p11-martial-t01",
+            "n2d-p11-fantasy-t01",
+        } & ids(photography_only))
+
+    def test_specialist_tasks_load_their_actual_core_and_conditional_methods(self):
+        camera = task("N2D-P11-CAM-T01", context={
+            "camera_geometry": True, "camera_movement": True,
+            "lighting_color_and_texture": True, "world_state": True,
+            "spatial_layout": True,
+        })
+        self.assertTrue({
+            "n2d-p11-cam-m01", "n2d-p11-cam-m02",
+            "n2d-p11-cam-m04", "n2d-p11-cam-m06",
+            "n2d-p11-block-m02", "n2d-p11-world-state-contract",
+            "n2d-p11-m07", "n2d-p11-tpl-state",
+        } <= ids(camera))
+
+        realistic = task("N2D-P11-REAL-T01", context={
+            "body_motion": True, "dynamic_state": True,
+            "action_camera": True, "complex_action": True,
+            "camera_geometry": True,
+        })
+        self.assertTrue({
+            "n2d-p11-real-m01", "n2d-p11-real-m02",
+            "n2d-p11-real-m03", "n2d-p11-cam-m02",
+            "n2d-p11-combat-construction-and-load",
+            "n2d-p11-tpl-action",
+        } <= ids(realistic))
+
+        martial = task("N2D-P11-MARTIAL-T01", context={
+            "body_motion": True, "dynamic_state": True,
+            "action_camera": True, "multi_person": True,
+            "complex_action": True, "camera_geometry": True,
+        })
+        self.assertTrue({
+            "n2d-p11-martial-m01", "n2d-p11-martial-m02",
+            "n2d-p11-martial-m03", "n2d-p11-martial-m05",
+            "n2d-p11-cam-m02", "n2d-p11-tpl-action",
+        } <= ids(martial))
+
+        fantasy = task("N2D-P11-FANTASY-T01", context={
+            "spell_energy": True, "persistent_effect": True,
+            "dynamic_state": True, "action_camera": True,
+            "camera_geometry": True,
+        })
+        self.assertTrue({
+            "n2d-p11-fantasy-m01", "n2d-p11-fantasy-m02",
+            "n2d-p11-tpl-vfx", "n2d-p11-world-state-contract",
+            "n2d-p11-m07", "n2d-p11-fantasy-m03",
+            "n2d-p11-cam-m02",
+        } <= ids(fantasy))
+
+    def test_static_vfx_asset_and_ordinary_action_do_not_trigger_fantasy_or_combat(self):
+        # Static visual-asset work stays in P10. It is not evidence of a
+        # dynamic supernatural mechanism in P11.
+        p10_context = {
+            "scene_master": False, "scene_five": False,
+            "prop_single": False, "prop_four": False, "empty_white": False,
+            "scene_design": False, "prop_design": False, "static_vfx": True,
+            "continuity_review": False, "state_variant": False,
+            "complex_space": False, "derivative_variants": False,
+        }
+        p10_ids = ids(task("N2D-P10-T04", context=p10_context))
+        self.assertTrue({"n2d-p10-m05", "n2d-p10-m06"} <= p10_ids)
+        self.assertFalse(any(x.startswith("n2d-p11-fantasy-") for x in p10_ids))
+
+        ordinary = task("N2D-P11-T03", context={
+            "real_action": False, "martial_action": False,
+            "fantasy_action": False, "style_fit": False,
+        })
+        self.assertFalse({
+            "n2d-p11-real-t01", "n2d-p11-martial-t01",
+            "n2d-p11-fantasy-t01",
+        } & ids(ordinary))
+
+    def test_action_and_vfx_templates_have_single_extractable_sources_and_real_consumers(self):
+        registry = index(ROOT, "resource-registry.json", "resources")
+        action = resource("n2d-p11-tpl-action")
+        vfx = resource("n2d-p11-tpl-vfx")
+        self.assertEqual(registry["n2d-p11-tpl-action"]["path"],
+                         ".agents/skills/storyboard-development/references/shared/combat-construction-and-load.md")
+        self.assertEqual(registry["n2d-p11-tpl-action"]["anchor"], "N2D-P11-TPL-ACTION")
+        self.assertEqual(registry["n2d-p11-tpl-vfx"]["path"],
+                         ".agents/skills/fantasy-combat-design/references/templates-and-review.md")
+        self.assertEqual(registry["n2d-p11-tpl-vfx"]["anchor"], "N2D-P11-TPL-VFX")
+        self.assertIn("N2D-P11-TPL-ACTION", action["content"])
+        self.assertIn("N2D-P11-TPL-VFX", vfx["content"])
+        self.assertIn("模板", action["content"])
+        self.assertIn("施术者/媒介/触发", vfx["content"])
+        self.assertIn("持续/消散及后态", vfx["content"])
+
+        action_consumers = (
+            task("N2D-P11-REAL-T01", context={"complex_action": True}),
+            task("N2D-P11-MARTIAL-T01", context={"complex_action": True}),
+            task("N2D-P11-FANTASY-T01", context={"complex_action": True}),
+        )
+        for assembled in action_consumers:
+            self.assertIn("n2d-p11-tpl-action", ids(assembled))
+        self.assertIn("n2d-p11-tpl-vfx", ids(task(
+            "N2D-P11-FANTASY-T01", context={"spell_energy": True})))
+
+        # The template is a separately extracted section, not a duplicate of
+        # the surrounding review module.
+        fantasy_review = resource("n2d-p11-fantasy-m07")["content"]
+        self.assertNotIn("<!-- N2D-P11-TPL-VFX -->", fantasy_review)
+        self.assertNotEqual(vfx["content"], fantasy_review)
+
+    def test_retired_legacy_modules_are_not_registered_or_loadable(self):
+        registry = index(ROOT, "resource-registry.json", "resources")
+        for number in range(2, 7):
+            legacy_id = f"n2d-p11-m{number:02d}"
+            self.assertNotIn(legacy_id, registry)
+            with self.assertRaises(ConfigError) as error:
+                resource(legacy_id)
+            self.assertEqual(error.exception.code, "RESOURCE_NOT_FOUND")
+
+    def test_assembled_resources_are_unique_and_dependency_closure_is_resolved(self):
+        scenarios = (
+            task("N2D-P11-T02", context={"complex_space": True}),
+            task("N2D-P11-T03", context={
+                "real_action": True, "martial_action": True,
+                "fantasy_action": True, "style_fit": True,
+            }),
+            task("N2D-P11-BLOCK-T01", context={
+                "spatial_layout": True, "crowd_behavior": True,
+                "acting_dialogue": True, "camera_geometry": True,
+                "white_block": True,
+            }),
+            task("N2D-P11-ACT-T01", context={
+                "dialogue_or_listening": True, "world_state": True,
+                "crowd_behavior": True, "cross_professional_review": True,
+                "action_template": True, "shot_template": True,
+            }),
+        )
+        for assembled in scenarios:
+            resource_ids = [item["id"] for item in assembled["resources"]]
+            self.assertEqual(len(resource_ids), len(set(resource_ids)))
+            for item in assembled["resources"]:
+                self.assertTrue(item["content"].strip(), item["id"])
+                for dependency in item.get("resolved_dependencies", []):
+                    self.assertTrue(dependency["content"].strip(), dependency["id"])
+
+    def test_specialist_task_outputs_do_not_dispatch_sibling_task_execution(self):
+        scenarios = (
+            task("N2D-P11-REAL-T01", context={"body_motion": True}),
+            task("N2D-P11-MARTIAL-T01", context={"body_motion": True}),
+            task("N2D-P11-FANTASY-T01", context={"spell_energy": True}),
+        )
+        for assembled in scenarios:
+            assembled_ids = ids(assembled)
+            self.assertFalse(any(re.fullmatch(
+                r"n2d-p11-(?:act|block|cam|edit|real|martial|fantasy)-t0[123]",
+                item_id,
+            ) for item_id in assembled_ids - {assembled["id"].lower()}))
+
+
+if __name__ == "__main__":
+    unittest.main()
