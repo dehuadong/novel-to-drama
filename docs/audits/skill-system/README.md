@@ -38,6 +38,7 @@
 | I11-10 | P10视觉资产任务与资源装配测试断言语义审查（D7） | [I11-10 P10视觉资产测试语义审查](I11-10-p10-visual-asset-test-semantic-review.md) |
 | I11-11 | P11故事板结构、状态事件与摄影投影测试断言语义审查（D7） | [I11-11 P11故事板/状态/投影测试语义审查](I11-11-p11-storyboard-state-projection-test-semantic-review.md) |
 | I11-12 | P11表演、摄影与场面调度专业方法测试断言语义审查（D7） | [I11-12 ACT/CAM/BLOCK专业方法测试审查](I11-12-p11-acting-camera-blocking-test-semantic-review.md) |
+| I11-13 | P11剪辑转场专业方法测试断言语义审查（D7） | [I11-13 EDIT专业方法测试审查](I11-13-p11-edit-test-semantic-review.md) |
 | G01第三批 | P9编辑、审稿职责与事实源专项审查 | [P9事实源审查报告](G01-P9-editorial-fact-source-review.md) |
 | G01第四批（01） | 测试断言语义审查：旧核验器实现与活动测试残留 | [测试语义审查01](G01-D7-test-assertion-semantic-review-01.md) |
 | G01第四批（02） | 测试断言语义审查：P10资产与P11分镜 | [测试语义审查02](G01-D7-test-assertion-semantic-review-02.md) |
