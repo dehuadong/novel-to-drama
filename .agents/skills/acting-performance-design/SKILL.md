@@ -36,7 +36,7 @@ description: 为获准剧本中的角色设计可观察表演、身体事务、�
 | 重复角色稳定表演档案、身体事务、步态或跨场行为漂移 | `references/character-performance.md`（`N2D-P11-ACT-M02`） |
 | 存在对白、说话人/听者、重音、停顿、抢话或长台词承载 | `references/dialogue-and-reaction.md`（`N2D-P11-ACT-M03`）及正式剧本原文 |
 | 重大情绪转折、克制隐忍、心理冲击、连续舞蹈/演武/仪式性程式动作 | `references/emotion-and-choreography.md`（`N2D-P11-ACT-M04`） |
-| 用户明确要求FACS/AU/微表情，或特写/大特写中的精细面部表现、口是心非、关键细微情绪、表情稳定性问题 | `references/facs-and-micro-expression.md`（`N2D-P11-ACT-M05`）；再读取其中触发的AU字典及情绪配方，不为普通文戏强制制作AU表 |
+| 用户明确要求FACS/AU/微表情，或特写/大特写中的精细面部表现、口是心非、关键细微情绪、表情稳定性问题 | `references/facs-and-micro-expression.md`（`N2D-P11-ACT-M05`）；由 `facs_detail=true` 独立触发，不为普通文戏强制制作AU表 |\n| AU形态/定义不确定、易混AU需要核对，或用户明确要求查阅完整AU字典 | `references/facs-au-dictionary.md`（`N2D-P11-ACT-AU-DICTIONARY`）；将 `au_dictionary_lookup=true` 传入ACT任务，独立装配完整AU字典；不得因 `facs_detail=true` 自动加载，也不得将其设为普通FACS任务的强制资源 |
 | 涉及位置、姿态、持物、伤损、实例或跨镜动态状态 | `../storyboard-development/references/shared/world-state-contract.md`、其中指定的 `N2D-P11-M07`、`N2D-P11-TPL-STATE`、实际状态源及相关P10资产 |
 | 涉及两个及以上专业责任方、跨专业返修、影响分析或原任务恢复 | `../storyboard-development/references/shared/professional-review-contract.md` |
 | 需要填写节拍、动作、镜头或状态模板 | `../storyboard-development/references/director-decision-and-beats.md`、`../storyboard-development/references/action-and-combat-design.md`、`../storyboard-development/references/storyboard-and-state-templates.md` 中对应模板正本 |
