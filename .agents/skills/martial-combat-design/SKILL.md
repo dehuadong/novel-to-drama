@@ -11,9 +11,20 @@ description: 为获准剧本中的武侠身法、兵器表现、招式风格、�
 
 ## 任务入口
 
-- **设计｜`N2D-P11-MARTIAL-T01`**：依据正式剧情、人物能力、武学设定、兵器资产和环境设计武侠动作构思、动作节拍、招式/风格、多人组织及摄影意图。
-- **诊改｜`N2D-P11-MARTIAL-T02`**：诊断动作目的与因果、身法/兵器表现、连续性、节奏失衡、动作摄影或角色风格漂移。
-- **审查｜`N2D-P11-MARTIAL-T03`**：按武侠专业方法审查剧情依据、动作可读性、角色差异、节奏护栏、状态连续、摄影与职责边界。
+<!-- N2D-P11-MARTIAL-T01 -->
+### 设计
+
+依据正式剧情、人物能力、武学设定、兵器资产和环境设计武侠动作构思、动作节拍、招式/风格、多人组织及摄影意图。
+
+<!-- N2D-P11-MARTIAL-T02 -->
+### 诊改
+
+诊断动作目的与因果、身法/兵器表现、连续性、节奏失衡、动作摄影或角色风格漂移。先报告证据与建议，获准后仅在责任源修订并复验。
+
+<!-- N2D-P11-MARTIAL-T03 -->
+### 审查
+
+按武侠专业方法审查剧情依据、动作可读性、角色差异、节奏护栏、状态连续、摄影与职责边界。记录判据和未验证项，不写回。
 
 ## 专业资源与强制阅读
 
@@ -30,6 +41,39 @@ description: 为获准剧本中的武侠身法、兵器表现、招式风格、�
 | 涉及人物/兵器/道具动态状态、持有、位置、伤损或跨镜连续 | `../storyboard-development/references/shared/world-state-contract.md`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源 |
 | 复杂动作构思、因果或负载 | `../storyboard-development/references/shared/combat-construction-and-load.md`及对应P11动作模板 |
 | 跨专业返修、授权、影响分析和原任务恢复 | `../storyboard-development/references/shared/professional-review-contract.md` |
+
+## 独立任务装配
+
+三个任务均读取核心、交付审查模块和动作记录。设计必读共享动作构思与逐镜模板。诊改、审查必读共享专业审查契约和导演审查方法，审查还须核对空间与状态模板。对照各模块必读条件逐项判断，所有符合条件的键同时传入布尔真值，未传视为未触发。新事实出现时补读。读取共享方法不执行其他专业任务。
+
+| 条件键 | 触发对象 |
+|---|---|
+| `body_motion` | 身法、动作编排、反馈及结果表达 |
+| `dynamic_state` | 人物、道具或环境动态状态 |
+| `motion_continuity` | 跨镜动作连续 |
+| `action_camera` | 动作镜头、可见性或镜间视觉匹配 |
+| `multi_person` | 多人行动线、焦点、多轴或群像状态轮转 |
+| `complex_action` | 关键动作因果、节奏、多个事件或负载 |
+| `camera_geometry` | 机位几何、轴线 |
+| `camera_optics` | 光学与焦点 |
+| `camera_movement` | 运镜 |
+| `camera_framing` | 构图、画幅适配 |
+| `acting_reaction` | 意图、表情、身体反应 |
+| `acting_dialogue` | 对白、听戏 |
+| `spatial_layout` | 路径、站位、空间轴线或遮挡 |
+| `prop_interaction` | 持物连续与道具状态变化 |
+| `shot_assembly` | 切点、组接与节奏 |
+| `transition_design` | 转场 |
+| `cross_professional_review` | 跨专业交接、授权修订、影响分析或复验 |
+| `upstream_recovery` | 上游回退与原任务恢复 |
+| `character_style` | 角色武学风格、动作签名或类别选择 |
+| `scene_preset` | 场景交互候选、环境或视觉风格预设 |
+| `vfx_handoff` | 剧本明确存在异象且需特效设计交接，读取既有特效模板 |
+| `mixed_mechanism` | 混合超自然机制的索引分流 |
+| `continuity_boundary` | 剪辑连续性与组接边界 |
+| `storyboard_previsualization` | 故事板预演 |
+
+角色与场景资源分别依赖同一索引，可同时选取。涉及具体运动、摄影、动态状态或空间事实时同时声明相应条件。多人组织必读摄影核心，具体动作摄影另行触发。混合机制由索引分流，不能代替其他专业方法或项目事实。
 
 ## 机制分流、输入与职责边界
 
