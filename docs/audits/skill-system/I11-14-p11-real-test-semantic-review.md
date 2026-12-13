@@ -1,6 +1,6 @@
 # I11-14：P11 REAL写实动作专业方法测试断言语义审查（D7）
 
-- 对应Issue：[ #479 ](https://github.com/dehuadong/novel-to-drama/issues/479)
+- 对应Issue：[ #480 ](https://github.com/dehuadong/novel-to-drama/issues/479)
 - 审查基线：`b3f9dfa911a8cd86509ca69ef1d7f5751caa62ea`（I11-13合并提交）
 - 审查分支：`audit/i11-14-real-test-review`
 - 目标集成分支：`implementation/p11-specialist-integration`
