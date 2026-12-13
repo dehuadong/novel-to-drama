@@ -808,6 +808,7 @@ class ResourceTests(unittest.TestCase):
     def test_act_au_dictionary_is_registered_and_conditionally_assembled(self):
         root = Path(__file__).resolve().parents[1]
         registry = index(root, "resource-registry.json", "resources")
+        task_registry = index(root, "task-definitions.json", "tasks")
         rid = "n2d-p11-act-au-dictionary"
         path = ".agents/skills/acting-performance-design/references/facs-au-dictionary.md"
         self.assertIn(rid, registry)
