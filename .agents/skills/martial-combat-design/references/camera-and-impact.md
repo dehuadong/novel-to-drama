@@ -1,6 +1,5 @@
+<!-- N2D-P11-MARTIAL-M03 -->
 # MARTIAL 武侠动作摄影与冲击表现
-
-锚点：`N2D-P11-MARTIAL-M03`
 
 ## 1. 模块职责与边界
 

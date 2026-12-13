@@ -1224,3 +1224,105 @@ class ResourceTests(unittest.TestCase):
                 dependency_order([rid], {rid: {"dependencies": [dep]}},
                                  "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
             self.assertEqual(error.exception.code, code)
+
+    def test_martial_tasks_and_complete_sources(self):
+        root = Path(__file__).resolve().parents[1]
+        for n in range(1, 4):
+            tid = f"N2D-P11-MARTIAL-T{n:02d}"
+            result = task(tid)
+            self.assertEqual(result["dependency_order"], [])
+            resources = {r["id"]: r["content"] for r in result["resources"]}
+            self.assertEqual(re.findall(r"<!-- (N2D-P11-MARTIAL-T\d+) -->", resources[tid.lower()]), [tid])
+            self.assertEqual({i for i in resources if "-martial-" in i},
+                             {tid.lower(), "n2d-p11-martial-m01", "n2d-p11-martial-m06"})
+            self.assertTrue({"n2d-p11-tpl-action", "n2d-p11-tpl-shot"} <= resources.keys())
+            self.assertEqual("n2d-p11-combat-construction-and-load" in resources, n == 1)
+            self.assertEqual("n2d-p11-m09" in resources, n > 1)
+            self.assertEqual("n2d-p11-professional-review-contract" in resources, n > 1)
+            if n == 3:
+                self.assertTrue({"n2d-p11-tpl-space", "n2d-p11-tpl-state"} <= resources.keys())
+        for suffix in [f"m{i:02d}" for i in range(1, 7)] + ["character-styles", "scene-presets"]:
+            item = resource("n2d-p11-martial-" + suffix)
+            self.assertEqual(item["content"].strip(), (root / item["path"]).read_text(encoding="utf-8").strip())
+
+    def test_martial_preset_selection_is_independent_and_ordered(self):
+        prefix = "n2d-p11-martial-"
+        for n in range(1, 4):
+            for character in (False, True):
+                for scene in (False, True):
+                    result = task(f"N2D-P11-MARTIAL-T{n:02d}", context={
+                        "character_style": character, "scene_preset": scene})
+                    paths = {r["id"]: r["path"] for r in result["resources"]}
+                    self.assertEqual(prefix + "m04" in paths, character or scene)
+                    for enabled, suffix, filename in (
+                        (character, "character-styles", "character-martial-styles.md"),
+                        (scene, "scene-presets", "scene-and-visual-style-presets.md"),
+                    ):
+                        self.assertEqual(prefix + suffix in paths, enabled)
+                        if enabled:
+                            self.assertLess(list(paths).index(prefix + "m04"), list(paths).index(prefix + suffix))
+                            self.assertEqual(Path(paths[prefix + suffix]), Path(paths[prefix + "m04"]).with_name(filename))
+
+    def test_martial_conditional_methods_and_shared_contracts(self):
+        cases = {
+            "body_motion": "martial-m02", "motion_continuity": "martial-m02 tpl-state",
+            "dynamic_state": "m07 tpl-state world-state-contract", "action_camera": "martial-m03 cam-m01",
+            "multi_person": "martial-m05 block-m04 cam-m01 tpl-space tpl-state combat-construction-and-load",
+            "camera_geometry": "cam-m02", "camera_optics": "cam-m03", "camera_movement": "cam-m04",
+            "camera_framing": "cam-m05", "complex_action": "combat-construction-and-load",
+            "acting_reaction": "act-m02 act-m04", "acting_dialogue": "act-m03",
+            "spatial_layout": "block-m02 block-m06 tpl-space", "prop_interaction": "block-m05 martial-m02",
+            "shot_assembly": "edit-m02", "transition_design": "edit-m03", "continuity_boundary": "edit-m04",
+            "mixed_mechanism": "martial-m04", "vfx_handoff": "tpl-vfx",
+            "storyboard_previsualization": "m08 tpl-panel", "character_style": "martial-character-styles",
+            "scene_preset": "martial-scene-presets", "cross_professional_review": "professional-review-contract",
+            "upstream_recovery": "professional-review-contract",
+        }
+        tid = "N2D-P11-MARTIAL-T02"
+        self.assertEqual(set(task(tid)["optional_context_choices"]), set(cases))
+        base = {r["id"] for r in task(tid, context=dict.fromkeys(cases, False))["resources"]}
+        for key, names in cases.items():
+            with self.subTest(key=key):
+                ids = {r["id"] for r in task(tid, context={key: True})["resources"]}
+                self.assertTrue({"n2d-p11-" + name for name in names.split()} <= ids)
+                self.assertEqual("n2d-p11-martial-m05" in ids, key == "multi_person")
+                self.assertEqual("n2d-p11-tpl-vfx" in ids, key == "vfx_handoff")
+                self.assertEqual("n2d-p11-martial-m04" in ids, key in {"character_style", "scene_preset", "mixed_mechanism"})
+                if key in {"multi_person", "action_camera"}:
+                    self.assertNotIn("n2d-p11-martial-m02", ids)
+                if key != "cross_professional_review":
+                    self.assertTrue(ids - base)
+        for n in range(1, 4):
+            tid = f"N2D-P11-MARTIAL-T{n:02d}"
+            result = task(tid, context=dict.fromkeys(cases, True))
+            ids = [r["id"] for r in result["resources"]]
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertEqual([i for i in ids if re.search(r"-t\d+$", i)], [tid.lower()])
+            self.assertTrue({f"n2d-p11-martial-m{i:02d}" for i in range(1, 7)} <= set(ids))
+            self.assertEqual(result["dependency_order"], [])
+
+    def test_martial_rejects_invalid_context_and_broken_resources(self):
+        for invalid in (None, 1, "false", []):
+            with self.assertRaises(ConfigError) as error:
+                task("N2D-P11-MARTIAL-T01", context={"character_style": invalid})
+            self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+        item = resource("n2d-p11-martial-m04")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry = root / ".agents/skills/ancient-text-to-drama/references/resource-registry.json"
+            registry.parent.mkdir(parents=True)
+            source = root / "index.md"
+            for content, deps, code in (
+                (None, [], "RESOURCE_UNREADABLE"), ("# Missing", [], "ANCHOR_MISSING"),
+                (item["content"] * 2, [], "ANCHOR_AMBIGUOUS"),
+                (item["content"], ["missing"], "RESOURCE_NOT_FOUND"),
+                (item["content"], [item["id"]], "RESOURCE_DEPENDENCY_CYCLE"),
+            ):
+                entry = {"id": item["id"], "path": source.name, "kind": "markdown",
+                         "anchor": item["anchor"], "dependencies": deps}
+                registry.write_text(json.dumps({"schema_version": 1, "resources": [entry]}), encoding="utf-8")
+                if content is not None:
+                    source.write_text(content, encoding="utf-8")
+                with self.assertRaises(ConfigError) as error:
+                    resource(item["id"], root=root)
+                self.assertEqual(error.exception.code, code)
