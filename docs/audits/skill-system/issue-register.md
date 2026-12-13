@@ -33,7 +33,7 @@
 | AUD-D5-002 | D5 | P11—P14全部正式模块（P11-M01—M09、P12-M01—M08、P13-M01—M04、P14-M01—M05）、对应模板、任务定义、资源注册和相关测试已完成静态交叉核对；未发现新的专业规则正文互相冲突。发现的调用漏载和测试覆盖缺口分别由AUD-D4-003、AUD-D4-015、AUD-D7-005、AUD-D7-017、AUD-D7-020追踪，不属于专业规则语义冲突 | not_an_issue | S1 |
 | AUD-D5-003 | D5/D6 | 旧布局`n2d_validation.py`仍保留来源登记及附属文档要求；该旧核验器已退役，不用于当前P1或任何新版项目验收，无需修复其历史规则，也不得将其要求带入新版技能 | not_an_issue | S1 |
 | AUD-D2-001 | D2 | 旧布局核验器的`UPSTREAM`图仍将P10依赖P9 accepted；该旧门禁属于已退役体系，不再用于新项目、既有项目续作或当前验收。无需修复或与新版规则兼容 | not_an_issue | S2 |
-| AUD-D7-002 | D7 | tests目录31个Python测试文件与5份fixture（4份JSON、1份Markdown）的文件级盘点已完成；本项不代表全部测试函数/断言已完成语义审查。I11-08已逐项静态审查P0—P4共享基础4个测试文件、23个测试函数；I11-09完成P5—P9相关测试、P9交付路由及共享开发工具边界静态审查；I11-10完成P10视觉资产任务、资源装配及提示词测试的限定集合静态审查；P11、P12—P14及其余测试函数/断言仍待后续D7批次推进。旧体系测试按AUD-D4-016退役，不纳入新版契约 | needs_research | S1 |
+| AUD-D7-002 | D7 | tests目录31个Python测试文件与5份fixture（4份JSON、1份Markdown）的文件级盘点已完成；本项不代表全部测试函数/断言已完成语义审查。I11-08已逐项静态审查P0—P4共享基础4个测试文件、23个测试函数；I11-09完成P5—P9相关测试、P9交付路由及共享开发工具边界静态审查；I11-10完成P10视觉资产任务、资源装配及提示词测试的限定集合静态审查；I11-11完成P11纵向故事板结构、状态事件、摄影投影及CLI/项目查询测试文件17个函数的静态语义审查；P11七个横向专业包测试、P12—P14及其余测试函数/断言仍待后续D7批次推进。旧体系测试按AUD-D4-016退役，不纳入新版契约 | needs_research | S1 |
 | AUD-D7-033 | D7 | `scripts/n2d_validation.py::validate_configured()`对`scope`、`production_requirements`、`authorization`采用一般truthiness判定；非空字符串`false`会得到PASS。现有P0—P4基础测试只使用正常真值，未覆盖false-like字符串及类型边界；正式JSON Schema/字段类型契约尚待确认，因此暂为probable | probable | S2 |
 | AUD-D7-034 | D7 | `tests/test_n2d_scope.py::ScopeTests.test_explicit_scope_and_dependencies`只覆盖shared owner、其他工作线排除和owner缺失；未测试`shared_with`授权与引用方`shared=true`同时满足时的跨线成功路径，也未分别断言缺少声明/目标授权时失败。当前phase-validation-spec明确要求两侧授权，现有测试无法守住该权限契约 | confirmed | S2 |
 | AUD-D7-035 | D7 | `tests/fixtures/cross_stage_skill_routing_cases.json`缺少“用户直接提供已有剧本并授权进入P10”的自然语言请求及对应路由断言；`test_production_without_frontend`、`test_production_lifecycle`只以结构化配置验证production独立初始化/P10可运行，未验证自然语言入口识别和用户剧本版本/范围承接 | confirmed | S2 |
@@ -41,6 +41,11 @@
 | AUD-D7-037 | D7 | P5-T00要求仅以状态为`accepted`的P4故事档案作为正式改编输入，`ready_for_review`不得作为正式输入；当前唯一P5门槛测试`test_p5_requires_accepted_p4_artifact`实例化旧`Validator`并使用旧项目布局，当前活动测试没有验证新版P5技能入口的accepted/ready_for_review正反契约 | confirmed | S2 |
 | AUD-D7-038 | D7 | P10-T03在`group_board=true`时声明装配`n2d-p10-tpl-group-3`与`n2d-p10-m06`；当前T03测试只以`group_board=false`验证普通人物板并排除群像模板，T05的群像正向用例不能替代T03独立任务契约，缺少T03群像分支正反向资源装配断言 | confirmed | S2 |
 | AUD-D7-039 | D7 | P10-T05独立声明`complex_space`、`continuity_review`、`appearance_variant`、`derivative_variants`、`scene_design`、`prop_design`等条件资源；当前活动测试没有在T05任务上下文中逐项覆盖这些条件的true/false路径（部分相同资源在T03/T04的测试不能替代T05自身条件），可能遗漏验收阶段必读专业模块或错误装配 | confirmed | S2 |
+| AUD-D7-040 | D7 | P11 M07允许一个动作phase映射一个或多个shot；当前`test_synthetic_97_shots_18_scenes_and_many_to_many_phase_mapping`仅覆盖多个phase映射同一shot，没有单phase映射多个shot的正向断言，不能保护合法的一对多相位覆盖 | confirmed | S2 |
+| AUD-D7-041 | D7 | P11 M07定义shot属于一个scene并引用该场内beat；当前`validate`分别检查shot.scene_ref与beat_refs是否存在，但不校验被引用beat.scene_ref与shot.scene_ref一致；合成测试没有跨scene错配负例，错误场次节拍可能被结构校验接受 | confirmed | S2 |
+| AUD-D7-042 | D7 | 状态事件定位与shot/phase反向引用应一致；当前`validate`只检查event定位owner是否反向列出事件，shot/phase的state_event_refs仅检查事件ID存在，没有拒绝“SH002引用EV-1但EV-1定位SH001”等错误owner引用的测试/校验 | confirmed | S2 |
+| AUD-D7-043 | D7 | TPL-STATE要求事件明确记录前态、可见原因及后态；当前`apply_events`只要求transition含`to`，当当前字段值已知但transition缺少`from`时仍会直接应用后态；现有未知前态测试只覆盖current=None，缺少已知状态但省略前态的负例 | confirmed | S2 |
+| AUD-D7-044 | D7 | N2D-P11-T04在`storyboard_artifact=true`时条件装配M08；当前`test_five_phase_tasks_and_conditional_specialist_routes`只用false验证T04基础资源，另一个测试仅证明M08可提取，没有T04 true/false成对任务级装配断言 | confirmed | S2 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | resolved | S1 |
 | AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。`test_p10_prompt_examples.py`也未检查CHAR-8示例的四格母版引用。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | resolved | S1 |
 | AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | resolved | S2 |
@@ -611,3 +616,13 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 新增AUD-D7-038（T03群像板正向装配缺少测试，confirmed/S2）、AUD-D7-039（T05部分条件资源分支缺少任务级正反向测试，confirmed/S2）。
 - AUD-D4-013、AUD-D7-003/004/009/013/023继续保持resolved；AUD-D7-002继续needs_research/S1。
 - 本批仅静态审查及文档变更；未运行Python测试、CLI、项目辅助核验、CI、真实模型盲测或真实生图/素材挂载，报告状态为`reviewed_static_partial`。
+
+
+### I11-11（D7）复核记录
+
+- 报告：[I11-11 P11故事板结构、状态事件与摄影投影测试断言语义审查](I11-11-p11-storyboard-state-projection-test-semantic-review.md)。
+- 审查基线：I11-10 squash合并提交 `1b0f978f24b940b5c1ebba62c01b021e994cd5db`。
+- 覆盖：`tests/test_n2d_storyboard.py`全部17个测试函数，及P11纵向入口、M07/M08、TPL-SHOT/TPL-STATE/TPL-PANEL、世界状态接口、CAM摄影核心/几何、任务定义与机械实现。
+- 新增AUD-D7-040（phase→多shot正向覆盖缺失）、AUD-D7-041（shot/beat跨scene错配未校验）、AUD-D7-042（shot/phase到state_event反向引用owner不一致未校验）、AUD-D7-043（已知当前状态但事件省略from仍可应用）、AUD-D7-044（T04 storyboard_artifact=true条件装配缺少测试）；均confirmed/S2。
+- AUD-D7-024空camera问题经当前代码与正反例测试复核继续保持resolved；AUD-D7-002继续needs_research/S1。
+- 本批仅静态审查和审查文档更新；未运行Python测试、CLI、项目辅助核验或CI，未执行真实项目/摄影/媒体验证；报告状态为`reviewed_static_partial`。
