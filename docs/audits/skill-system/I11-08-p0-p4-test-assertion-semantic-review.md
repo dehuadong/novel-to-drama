@@ -72,11 +72,11 @@
 | `::test_extension_missing_existing_state` | extend时既有状态缺失，拒绝扩展且旧配置字节不变、新part不创建 | `_initialize()`校验既有状态完整性及失败前置检查 | 正确 |
 | `test_n2d_configured_validation.py::test_production_without_frontend` | production-only项目P10检查全部PASS且不要求00-project；P11缺少上游依赖时至少出现FAIL | `validate_configured()`；P10—P14不要求P9/前端工作线 | 正确；PASS仅为单项配置/结构检查，非内容验收；未验证返回checks不改变phase状态 |
 | `::test_complete_production_upstream_without_p9` | P10—P13已登记accepted、版本匹配且文件非空时P14 checks全PASS；缺少结构化依赖版本时UNVERIFIED；版本错误时FAIL | `validate_configured()/scoped_artifacts()/dependency_checks()`；生产工作线内部依赖及登记契约 | 正确；没有P9前置门禁；“accepted”来自测试构造的输入记录，不是测试自行完成内容审查 |
-| `test_n2d_scope.py::test_explicit_scope_and_dependencies` | 当前工作线纳入shared/current记录、排除other记录、owner缺失记unresolved；依赖状态按PASS/FAIL/UNVERIFIED分类 | `scoped_artifacts()/dependency_checks()`；项目范围与依赖可见性 | 局部正确；只覆盖跨线拒绝/未解析路径，未覆盖显式共享授权的完整正反例（AUD-D7-031） |
+| `test_n2d_scope.py::test_explicit_scope_and_dependencies` | 当前工作线纳入shared/current记录、排除other记录、owner缺失记unresolved；依赖状态按PASS/FAIL/UNVERIFIED分类 | `scoped_artifacts()/dependency_checks()`；项目范围与依赖可见性 | 局部正确；只覆盖跨线拒绝/未解析路径，未覆盖显式共享授权的完整正反例（AUD-D7-034） |
 
 ## 4. 已确认与待核实发现
 
-### AUD-D7-031：跨工作线共享授权缺少正反向测试（confirmed / S2）
+### AUD-D7-034：跨工作线共享授权缺少正反向测试（confirmed / S2）
 
 **证据：**
 - 目标测试`tests/test_n2d_scope.py::ScopeTests.test_explicit_scope_and_dependencies`只构造一个`shared` owner记录、一个`other` owner记录和一个owner缺失记录。
@@ -90,7 +90,7 @@
 
 **建议归属：** D7测试覆盖整改；补充同线、显式授权跨线成功、缺少引用shared标志失败、目标未授权失败、仅可见未授权不传播等最小矩阵。当前批次不修改测试。
 
-### AUD-D7-030：配置授权/范围字段的truthiness判定缺少类型边界测试（probable / S2）
+### AUD-D7-033：配置授权/范围字段的truthiness判定缺少类型边界测试（probable / S2）
 
 **证据：**
 - `scripts/n2d_validation.py::validate_configured()`将`scope`、`production_requirements`、`authorization`三个输入字段统一用Python truthiness判断：值为真即PASS，否则UNVERIFIED。
@@ -117,7 +117,7 @@
 - `AUD-D7-011`：保持`confirmed / S1`；旧Validator测试P1来源登记等历史门槛不属于本批文件。
 - `AUD-D7-012`：保持`confirmed / S2`；旧Validator阶段门禁不属于本批文件。
 - `AUD-D7-029`：保持`confirmed / S1`；本批未检查或整改视频模型容量相关测试。
-- 新增`AUD-D7-030`（probable / S2）及`AUD-D7-031`（confirmed / S2）。
+- 新增`AUD-D7-033`（probable / S2）及`AUD-D7-034`（confirmed / S2）。
 
 ## 7. 覆盖与限制
 
@@ -140,7 +140,7 @@
 
 ## 8. 最终结论
 
-本批四个目标文件的现有主要断言总体与当前P0工作线、配置、初始化及结构核验契约一致，未发现旧P1来源登记或旧项目清单门槛重新混入。确认一项跨工作线共享授权的测试覆盖缺口（AUD-D7-031），另有一项授权/范围字段truthiness语义待schema证据确认（AUD-D7-030）。
+本批四个目标文件的现有主要断言总体与当前P0工作线、配置、初始化及结构核验契约一致，未发现旧P1来源登记或旧项目清单门槛重新混入。确认一项跨工作线共享授权的测试覆盖缺口（AUD-D7-034），另有一项授权/范围字段truthiness语义待schema证据确认（AUD-D7-033）。
 
 AUD-D7-002继续needs_research。仅提交本审查报告、问题登记与索引；不修改技能执行行为、实现、测试、fixture、schema或作品。
 
