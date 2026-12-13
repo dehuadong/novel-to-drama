@@ -279,11 +279,32 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         tasks = p11.split("## 任务入口与路由", 1)[1].split("## 正式模块资源", 1)[0]
         self.assertIn("必须明确填写 complex_space", tasks)
         self.assertIn("必须明确填写 action_complexity、spell_vfx、style_fit", tasks)
-        self.assertIn("必须完整读取 N2D-P11-M05", tasks)
-        self.assertIn("必须完整读取 N2D-P11-M06", tasks)
+        self.assertIn("N2D-P11-T02", tasks)
+        self.assertIn("N2D-P11-T03", tasks)
+        self.assertIn("整场", tasks)
         self.assertIn("N2D-P11-M08", tasks)
         self.assertNotIn("按需", tasks)
         self.assertNotIn("按需", p11.splitlines()[2])
+
+    def test_p11_vertical_coordinator_and_horizontal_entries_remain_independently_routable(self):
+        director = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
+        definitions = json.loads(
+            (SKILL_ROOT / "ancient-text-to-drama/references/task-definitions.json").read_text(encoding="utf-8")
+        )
+        tasks = {item["id"]: item for item in definitions["tasks"]}
+        for task_id in ("N2D-P11-T02", "N2D-P11-T03"):
+            self.assertIn(task_id, tasks)
+            self.assertIn(f"<!-- {task_id} -->", director)
+
+        for pack, slug in P11_HORIZONTAL_SKILLS.items():
+            with self.subTest(pack=pack):
+                skill = (SKILL_ROOT / slug / "SKILL.md").read_text(encoding="utf-8")
+                self.assertIn(f"<!-- N2D-ENTRY-P11-{pack} -->", skill)
+                for number in range(1, 4):
+                    task_id = f"N2D-P11-{pack}-T{number:02d}"
+                    self.assertIn(task_id, tasks)
+                    self.assertEqual(tasks[task_id]["dependencies"], [])
+                    self.assertEqual(tasks[task_id]["entry"], f"N2D-ENTRY-P11-{pack}")
 
     def test_p10_p11_p12_archive_paths_match_confirmed_design(self):
         p10 = (SKILL_ROOT / "visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
