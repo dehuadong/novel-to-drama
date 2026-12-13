@@ -1429,3 +1429,42 @@ class FantasyResourceTests(unittest.TestCase):
                 dependency_order([rid], {rid: {"dependencies": [dep]}},
                                  "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
             self.assertEqual(err.exception.code, code)
+
+class HorizontalDispatchTests(unittest.TestCase):
+    def test_controller_examples_resolve_without_vertical_task_execution(self):
+        root = Path(__file__).resolve().parents[1]
+        controller = (root / ".agents/skills/ancient-text-to-drama/SKILL.md").read_text(encoding="utf-8")
+        rows = [line for line in controller.splitlines() if line.startswith("|") and "N2D-ENTRY-P11-" in line]
+        cases = {"ACT": ("dialogue_or_listening", "act-m03"), "CAM": ("optics_and_focus", "cam-m03"),
+                 "BLOCK": ("spatial_layout", "block-m02"), "EDIT": ("shot_assembly", "edit-m02"),
+                 "REAL": ("body_motion", "real-m02"), "MARTIAL": ("character_style", "martial-character-styles"),
+                 "FANTASY": ("protective_feedback", "fantasy-camera-feedback")}
+        seen = set()
+        for row in rows:
+            for tid in re.findall(r"N2D-P11-[A-Z]+-T\d+", row):
+                key, suffix = cases[tid.split("-")[2]]
+                with self.subTest(tid=tid):
+                    result = task(tid, context={key: True})
+                    self.assertEqual(result["dependency_order"], [])
+                    ids = [x["id"] for x in result["resources"]]
+                    self.assertIn("n2d-p11-" + suffix, ids)
+                    self.assertIn(tid.lower(), ids)
+                    self.assertFalse(any(re.fullmatch(r"n2d-p11-t\d+", i) for i in ids))
+                    if key in {"dialogue_or_listening", "optics_and_focus", "spatial_layout"}:
+                        self.assertFalse(any(re.match(r"n2d-p11-(real|martial|fantasy)-", i) for i in ids))
+                    if key == "protective_feedback":
+                        self.assertNotIn("n2d-p11-fantasy-camera-close", ids)
+                    seen.add(tid)
+        self.assertEqual(len(seen), 21)
+
+    def test_extracted_director_tasks_preserve_specialist_handoffs(self):
+        for number, packs in [(2, ("ACT", "BLOCK")), (3, ("CAM", "REAL", "MARTIAL", "FANTASY")),
+                              (4, ("EDIT",)), (5, ("ACT", "BLOCK", "CAM", "REAL", "MARTIAL", "FANTASY", "EDIT"))]:
+            content = resource(f"n2d-p11-t{number:02d}")["content"]
+            suffix = "T03" if number == 5 else "T01"
+            for pack in packs:
+                self.assertIn(f"N2D-P11-{pack}-{suffix}", content)
+                if number != 5:
+                    self.assertIn(f"N2D-P11-{pack}-T02", content)
+                    self.assertIn("纯诊断不写回", content)
+                    self.assertIn("恢复原任务", content)
