@@ -55,7 +55,7 @@
 | AUD-D4-015 | D4 | P14-T04在P14专项技能中明确要求视频提示词按N2D-P12-M05唯一七段式模板及N2D-P12-ADAPTER-SEEDANCE25适配契约审查，但task-definitions实际只装配P14-T04、P14-M04、P12-M08，漏载P12-M05及Seedance adapter；P14-M04的部分模式审查规则不能替代七段式正文模板和完整适配契约 | resolved | S1 |
 | AUD-D7-020 | D7 | `test_n2d_resources.py::test_p14_quality_review_reuses_p12_single_source`只断言P14-M04与P12-M08已装配，没有断言P14-T04同时装配专项技能明确要求的P12-M05和Seedance adapter，导致P14视频终审资源漏载未被测试发现 | resolved | S1 |
 | AUD-D5-004 | D2/D5/D6 | PR #188删除project与video-check的--project别名；phase-validation-spec、根README及scripts/README统一描述当前--config入口 | resolved | PR #188：删除project与video-check的--project别名；phase-validation-spec、根README及scripts/README统一描述当前--config入口 |
-| AUD-D5-005 | D5/D4 | P12提示词容量上限登记错误：Seedance 2.5的上限借用了Runway API参数，HappyWan的提示词容量值未经核实；当前编译器将登记值作为硬性上限，可能错误拒绝提示词 | confirmed | S1 |
+| AUD-D5-005 | D5/D4 | P12 Seedance 2.5提示词容量登记错误：resource-registry将Runway API的15,000字符预算写入Seedance的max_text_characters，source_note并未提供Seedance专属证据；n2d_video.compile_video将其作为强制硬上限，可能错误拒绝合法提示词。HappyWan的25,000字符另有用户提供的2026-12-09参数速览来源，尚未独立核验；不得将两种来源混为一谈 | confirmed | S1 |
 | AUD-D7-022 | D7 | `test_n2d_resources.py::test_p0_exact_task_section`只断言P0-T01—T05的`dependency_order`长度分别为0—4，没有断言具体前置任务ID顺序；若P0任务依赖对象错误但数量不变，该测试仍可能通过。`test_registered_p0`也只检查资源正文包含任务ID，未验证每个P0任务的实际资源ID集合与任务定义一致 | resolved | S2 |
 | AUD-D7-023 | D7 | `test_shared_style_to_independent_prompt`只以风格卡01为例，先提取P10参数，再由测试代码人工填写CHAR-4模板变量；它没有覆盖多媒介、多资产类型，也未验证不同风格卡的reference_roles、materials、vfx、negative_constraints及conditions如何被专业选择并转译到人物/场景/道具/静态特效提示词。风格卡Schema/索引/阶段提取测试不能替代风格到资产提示词的跨层回归 | resolved | S2 |
 | AUD-D7-024 | D7 | `scripts/n2d_storyboard.py`只检查每个镜头的`camera`字段是否为dict；空对象`{}`也能通过MISSING_CAMERA_PROJECTION检查。`tests/test_n2d_storyboard.py`只使用含world_direction等字段的摄影机对象，没有空对象负例。当前规则允许未知距离等未知值，但不应把完全空的投影容器视为已提供摄影机投影 | resolved | S2 |
@@ -551,3 +551,14 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 
 | AUD-D2-002 | D2 | 七个P11横向专业包有21项独立任务定义，但默认`task-log.json`仅预置纵向T01—T05；权威规范未说明横向任务是否动态登记或由何种既有状态记录承载，跨会话状态恢复可能缺少明确承载依据；尚未证明实际状态丢失 | needs_research | S2 |
 | AUD-D3-002 | D3 | 历史`P0-P14-routing-and-rule-matrix.md`仍记载自动化fixture只有14项；当前`cross_stage_skill_routing_cases.json`及`test_cross_stage_skill_routing.py`已明确为33项RT-01—RT-33，历史审查说明过期，可能误导覆盖范围判断 | confirmed | S2 |
+
+
+### I11-06（D5）复核记录
+
+- 报告：[I11-06 P0—P14专业规则跨层一致性审查](I11-06-professional-rule-consistency-review.md)。
+- 审查基线：I11-05合并提交 `a9c080e6e1e140bd741c9dd22ae1a7820dafaeba`；审查方式为当前源码、任务/资源注册、模板、适配器、测试和既有审查证据静态交叉核对。
+- P0—P14主要专业职责与事实源边界总体一致；未发现需要推翻阶段/专业包设计的新冲突。
+- AUD-D5-001复核当前P10 T03/T05、`n2d_resources.task()`、P10测试和CHAR-8 fixture，四格母版依赖已落实，维持resolved；AUD-D5-002维持not_an_issue；AUD-D5-003维持not_an_issue；AUD-D5-004维持resolved。
+- AUD-D5-005/AUD-D7-029继续confirmed/S1：Seedance 2.5的15,000字符值仍来源于Runway API预算，却被registry和`n2d_video.compile_video`作为硬上限；`test_model_text_character_boundary`仍将其固化。后续整改须取得Seedance专属证据，未确认前不得猜测替代数值。
+- HappyWan 25,000字符值在registry中注明来自用户提供的2026-12-09参数速览，`evidence_url`与`verified_on`为空、尚未独立核验。该项目输入来源与Seedance第三方参数移植不同；本批不否定用户提供值，也不扩展到时长/参考数量。
+- 本批未修改执行规则、代码、测试或作品；未运行测试、CLI、CI及真实模型/媒体验证。结论状态为`reviewed_static_partial`。
