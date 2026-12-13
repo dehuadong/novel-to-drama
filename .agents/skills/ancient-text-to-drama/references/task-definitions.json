@@ -1535,6 +1535,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-act-emotion-recipes",
+          "condition": {
+            "op": "eq",
+            "key": "emotion_recipe_lookup",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -1596,6 +1605,10 @@
           false
         ],
         "au_dictionary_lookup": [
+          true,
+          false
+        ],
+        "emotion_recipe_lookup": [
           true,
           false
         ]
@@ -1765,6 +1778,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-act-emotion-recipes",
+          "condition": {
+            "op": "eq",
+            "key": "emotion_recipe_lookup",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -1826,6 +1848,10 @@
           false
         ],
         "au_dictionary_lookup": [
+          true,
+          false
+        ],
+        "emotion_recipe_lookup": [
           true,
           false
         ]
@@ -1995,6 +2021,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-act-emotion-recipes",
+          "condition": {
+            "op": "eq",
+            "key": "emotion_recipe_lookup",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -2056,6 +2091,10 @@
           false
         ],
         "au_dictionary_lookup": [
+          true,
+          false
+        ],
+        "emotion_recipe_lookup": [
           true,
           false
         ]
