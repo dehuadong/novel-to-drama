@@ -276,9 +276,11 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
 
     def test_p11_resource_triggers_are_explicit_and_fail_closed(self):
         p11 = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
-        tasks = p11.split("## 任务入口与路由", 1)[1].split("## 正式模块资源", 1)[0]
+        tasks = p11.split("## 任务入口与路由", 1)[1].split("## P11正式协调模块与模板资源", 1)[0]
         self.assertIn("必须明确填写 complex_space", tasks)
-        self.assertIn("必须明确填写 action_complexity、spell_vfx、style_fit", tasks)
+        self.assertIn("必须明确填写 real_action、martial_action、fantasy_action、style_fit", tasks)
+        self.assertNotIn("action_complexity", tasks)
+        self.assertNotIn("spell_vfx", tasks)
         self.assertIn("N2D-P11-T02", tasks)
         self.assertIn("N2D-P11-T03", tasks)
         self.assertIn("整场", tasks)
