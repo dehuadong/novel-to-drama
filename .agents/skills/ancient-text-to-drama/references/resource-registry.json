@@ -1347,6 +1347,335 @@
       "dependencies": [
         "n2d-p11-martial-m04"
       ]
+    },
+    {
+      "id": "n2d-p11-fantasy-m01",
+      "path": ".agents/skills/fantasy-combat-design/references/core.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-M01",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-m02",
+      "path": ".agents/skills/fantasy-combat-design/references/spell-and-energy.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-M02",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-m03",
+      "path": ".agents/skills/fantasy-combat-design/references/camera-and-close-action.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-M03",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01",
+        "p11-cam-entry",
+        "n2d-p11-cam-m01",
+        "n2d-p11-tpl-shot",
+        "n2d-p11-fantasy-camera-state",
+        "n2d-p11-fantasy-camera-examples"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-camera-close",
+      "path": ".agents/skills/fantasy-combat-design/references/camera-and-close-action.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-CAMERA-CLOSE",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m03",
+        "n2d-p11-fantasy-camera-feedback"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-camera-feedback",
+      "path": ".agents/skills/fantasy-combat-design/references/camera-and-close-action.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-CAMERA-FEEDBACK",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m03"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-camera-state",
+      "path": ".agents/skills/fantasy-combat-design/references/camera-and-close-action.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-CAMERA-STATE",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-camera-examples",
+      "path": ".agents/skills/fantasy-combat-design/references/camera-and-close-action.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-CAMERA-EXAMPLES",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-m04",
+      "path": ".agents/skills/fantasy-combat-design/references/domains-and-formations/scale-and-domains.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-M04",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-formations",
+      "path": ".agents/skills/fantasy-combat-design/references/domains-and-formations/sword-swarms-and-formations.md",
+      "kind": "markdown",
+      "version": "1",
+      "dependencies": [
+        "n2d-p11-fantasy-m04",
+        "n2d-p11-tpl-space"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-ink",
+      "path": ".agents/skills/fantasy-combat-design/references/domains-and-formations/ink-vfx.md",
+      "kind": "markdown",
+      "version": "1",
+      "dependencies": [
+        "n2d-p11-fantasy-m04",
+        "n2d-p11-fantasy-m02"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-arrays",
+      "path": ".agents/skills/fantasy-combat-design/references/domains-and-formations/ultimate-arrays.md",
+      "kind": "markdown",
+      "version": "1",
+      "dependencies": [
+        "n2d-p11-fantasy-formations"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-m05",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-M05",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01",
+        "p11-block-entry",
+        "n2d-p11-fantasy-battle-review",
+        "n2d-p11-fantasy-battle-examples"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-battle-color",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-BATTLE-COLOR",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m05"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-battle-motion",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-BATTLE-MOTION",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m05"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-battle-scale",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-BATTLE-SCALE",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m05"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-battle-change",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-BATTLE-CHANGE",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m05"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-battle-background",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-BATTLE-BACKGROUND",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m05"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-battle-review",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-BATTLE-REVIEW",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-battle-examples",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-BATTLE-EXAMPLES",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-m06",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/arsenal.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-M06",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-fantasy-m01",
+        "n2d-p11-fantasy-m02"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-presets",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-PRESETS",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01",
+        "n2d-p11-fantasy-preset-review",
+        "n2d-p11-fantasy-preset-examples"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-preset-character",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-PRESET-CHARACTER",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-presets"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-preset-scene",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-PRESET-SCENE",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-presets"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-preset-style",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-PRESET-STYLE",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-presets"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-preset-review",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-PRESET-REVIEW",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-preset-examples",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-PRESET-EXAMPLES",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-m07",
+      "path": ".agents/skills/fantasy-combat-design/references/templates-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-M07",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-t01",
+      "path": ".agents/skills/fantasy-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-T01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-fantasy-t02",
+      "path": ".agents/skills/fantasy-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-T02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-fantasy-t03",
+      "path": ".agents/skills/fantasy-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-T03",
+      "include_nested_anchors": true
     }
   ],
   "model_capabilities": [

@@ -11,9 +11,20 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 
 ## 任务入口
 
-- **设计｜`N2D-P11-FANTASY-T01`**：依据正式剧本和已确认世界规则设计超自然机制、作用对象、可见过程、反馈、空间尺度、状态与镜头意图。
-- **诊改｜`N2D-P11-FANTASY-T02`**：诊断术法因果、能力依据、能量/特效表现、尺度、状态连续性、法武混合或摄影表达问题。
-- **审查｜`N2D-P11-FANTASY-T03`**：审查机制与世界规则一致性、可见因果、媒介风格、状态继承、摄影/空间协作及专业责任边界。
+<!-- N2D-P11-FANTASY-T01 -->
+### 设计
+
+依据正式剧本和已确认世界规则设计超自然机制、作用对象、可见过程、反馈、空间尺度、状态与镜头意图。
+
+<!-- N2D-P11-FANTASY-T02 -->
+### 诊改
+
+诊断术法因果、能力依据、能量/特效表现、尺度、状态连续性、法武混合或摄影表达问题。先报告证据与建议，明确授权后才修订责任源并复验。
+
+<!-- N2D-P11-FANTASY-T03 -->
+### 审查
+
+审查机制与世界规则一致性、可见因果、媒介风格、状态继承、摄影/空间协作及专业责任边界。报告覆盖范围及未验证项，不写回。
 
 ## 专业资源与强制阅读
 
@@ -23,7 +34,7 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 |---|---|
 | 任何玄幻/超自然设计、诊改或审查 | `references/core.md`（`N2D-P11-FANTASY-M01`）；交付、诊断和审查必读 `references/templates-and-review.md`（`N2D-P11-FANTASY-M07`） |
 | 术法、能量、元素材质、附着/释放/持续特效 | `references/spell-and-energy.md`（`N2D-P11-FANTASY-M02`） |
-| 玄幻摄影、近身法武或冲击表现 | `references/camera-and-close-action.md`（`N2D-P11-FANTASY-M03`）及 `../cinematography-design/references/camera-core.md`；摄影任务调用 `../cinematography-design/SKILL.md`。近身法武才读取对应近身动作章节 |
+| 玄幻摄影、近身法武或冲击表现 | `references/camera-and-close-action.md`（`N2D-P11-FANTASY-M03`）及 `../cinematography-design/references/camera-core.md`；摄影任务调用 `../cinematography-design/SKILL.md`。通用摄影读第1—4、7—8节，近身法武加读第5—6节；非近身的超常气流或防护反馈只加读第6节 |
 | 法阵、巨物、领域、群剑、宏观尺度 | `references/domains-and-formations/scale-and-domains.md`（`N2D-P11-FANTASY-M04`）；群剑/多层法阵另读 `references/domains-and-formations/sword-swarms-and-formations.md`，水墨表现另读 `references/domains-and-formations/ink-vfx.md`，大招级剑阵/法相组合另读 `references/domains-and-formations/ultimate-arrays.md` |
 | 玄幻群战、兽潮、军阵、超自然武器形态变化或一镜到底群战 | `references/battlefield.md`（`N2D-P11-FANTASY-M05`）及 `../scene-blocking-design/SKILL.md` 的群体空间调度方法 |
 | 法宝、超自然兵器、神通/招式 | `references/arsenal-and-presets/arsenal.md`（`N2D-P11-FANTASY-M06`） |
@@ -31,6 +42,49 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 | 复杂动作构思、因果或负载 | `../storyboard-development/references/shared/combat-construction-and-load.md`及现有P11动作模板 |
 | 涉及动态术法/实体状态、持续效果或跨镜继承 | `../storyboard-development/references/shared/world-state-contract.md`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源、相关P10资产 |
 | 跨专业审查、授权、影响分析及原任务恢复 | `../storyboard-development/references/shared/professional-review-contract.md` |
+
+## 独立任务装配
+
+三个任务均读取核心与交付审查模块。调用方对照各模块必读条件逐项判断，所有符合条件的键同时传入布尔真值，省略表示未触发。执行中发现新事实时补读。共享方法不启动其他专业任务。
+
+| 条件键 | 触发对象 |
+|---|---|
+| `spell_energy` | 术法、能量、元素材质或媒介 |
+| `persistent_effect` | 附着、持续效果或其跨镜继承 |
+| `dynamic_state` | 动态状态、变化或连续性依赖 |
+| `dynamic_cast` | 动态施法 |
+| `complex_action` | 构思、因果、节奏或负载 |
+| `beat_design` | 场次或节拍设计 |
+| `action_camera` | 玄幻摄影或冲击表现 |
+| `close_action` | 近身法武 |
+| `protective_feedback` | 超常气流或防护反馈 |
+| `scale_domain` | 领域、巨物或宏观尺度 |
+| `formations` | 群剑、常规或多层法阵 |
+| `ultimate_arrays` | 大招级阵法或法相组合 |
+| `ink_vfx` | 已确定水墨效果 |
+| `battlefield` | 群体压力、兽潮或军阵 |
+| `continuous_motion` | 超自然连续位移 |
+| `form_change` | 超自然法宝形态变化 |
+| `long_take_battle` | 群战长镜头 |
+| `artifact_design` | 法宝、神通或招式 |
+| `character_signature` | 角色动作签名 |
+| `scene_preset` | 场景表现预设 |
+| `visual_style` | 视觉风格预设 |
+| `director_review` | 整场审查 |
+| `storyboard_previsualization` | 预演或复杂空间可视化 |
+| `camera_geometry` | 机位几何、轴线 |
+| `camera_optics` | 光学与焦点 |
+| `camera_movement` | 运镜 |
+| `camera_framing` | 构图、画幅适配 |
+| `acting_reaction` | 意图、表情、身体反应 |
+| `acting_dialogue` | 对白、听戏 |
+| `spatial_layout` | 站位、路径、空间连续 |
+| `shot_assembly` | 切点、组接与节奏 |
+| `transition_design` | 转场 |
+| `cross_professional_review` | 跨专业交接、授权修订、影响分析或复验 |
+| `upstream_recovery` | 上游回退与原任务恢复 |
+
+阵法与水墨共用尺度方法，单独水墨不建立领域事实。群战同时涉及持续位移、变形、摄影或复杂负载时叠加对应条件。预设按角色、场景、风格分别读取，共用选择、交付与案例章节；涉及法宝另选法宝资源。授权修订、影响分析和复验均须声明跨专业审查条件。项目剧本、资产及当前状态仍须核对实际版本。
 
 ## 机制分流、输入与事实边界
 

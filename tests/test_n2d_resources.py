@@ -1326,3 +1326,106 @@ class ResourceTests(unittest.TestCase):
                 with self.assertRaises(ConfigError) as error:
                     resource(item["id"], root=root)
                 self.assertEqual(error.exception.code, code)
+
+class FantasyResourceTests(unittest.TestCase):
+    prefix = "n2d-p11-fantasy-"
+
+    def assemble(self, number=1, **context):
+        tid = f"N2D-P11-FANTASY-T{number:02d}"
+        result = task(tid, context=context)
+        self.assertEqual(result["dependency_order"], [])
+        ids = [r["id"] for r in result["resources"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual([i for i in ids if re.search(r"-t\d+$", i)], [tid.lower()])
+        return {r["id"]: r["content"] for r in result["resources"]}
+
+    def test_independent_tasks_and_source_coverage(self):
+        root = Path(__file__).resolve().parents[1]
+        for n in range(1, 4):
+            tid = f"N2D-P11-FANTASY-T{n:02d}"
+            base = self.assemble(n)
+            self.assertEqual(set(base), {tid.lower(), self.prefix + "m01", self.prefix + "m07", "n2d-p11-m01"})
+            self.assertEqual(re.findall(r"<!-- (N2D-P11-FANTASY-T\d+) -->", base[tid.lower()]), [tid])
+            keys = task(tid)["optional_context_choices"]
+            self.assertEqual(base, self.assemble(n, **dict.fromkeys(keys, False)))
+            combined = self.assemble(n, **dict.fromkeys(keys, True))
+            self.assertTrue({self.prefix + f"m{i:02d}" for i in range(1, 8)} <= combined.keys())
+            self.assertTrue({f"p11-{pack}-entry" for pack in ("act", "cam", "block", "edit")} <= combined.keys())
+        # Reassemble each segmented file in source order to detect gaps and overlap.
+        files = {}
+        for rid, entry in index(root, "resource-registry.json", "resources").items():
+            if rid.startswith(self.prefix) and "/references/" in entry["path"]:
+                files.setdefault(entry["path"], []).append(combined[rid])
+        self.assertEqual(len(files), 11)
+        for path, fragments in files.items():
+            source = (root / path).read_text(encoding="utf-8")
+            self.assertEqual("".join(sorted(fragments, key=source.index)), source, path)
+
+    def test_camera_section_boundaries(self):
+        for key, expected in (("action_camera", "123478"), ("protective_feedback", "1234678"),
+                              ("close_action", "12345678")):
+            data = self.assemble(**{key: True})
+            self.assertTrue({"p11-cam-entry", "n2d-p11-cam-m01", "n2d-p11-tpl-shot"} <= data.keys())
+            sections = [s for rid, body in data.items()
+                        if rid == self.prefix + "m03" or rid.startswith(self.prefix + "camera-")
+                        for s in re.findall(r"^## (\d+)\.", body, re.M)]
+            self.assertEqual(sorted(sections), list(expected))
+        remote = self.assemble(2, persistent_effect=True, camera_optics=True)
+        self.assertNotIn(self.prefix + "camera-close", remote)
+        self.assertNotIn(self.prefix + "camera-feedback", remote)
+        self.assertIn("n2d-p11-cam-m03", remote)
+
+    def test_presets_and_artifact_are_independent(self):
+        choices = {"character_signature": "preset-character", "scene_preset": "preset-scene",
+                   "visual_style": "preset-style", "artifact_design": "m06"}
+        for mask in range(16):
+            ctx = {key: bool(mask & (1 << i)) for i, key in enumerate(choices)}
+            data = self.assemble(3, **ctx)
+            for key, suffix in choices.items():
+                self.assertEqual(self.prefix + suffix in data, ctx[key])
+            self.assertEqual(self.prefix + "presets" in data, bool(mask & 7))
+            self.assertEqual(self.prefix + "m02" in data, ctx["artifact_design"])
+
+    def test_scale_and_battlefield_branches(self):
+        cases = {
+            "scale_domain": "m04", "formations": "m04 formations", "ink_vfx": "m02 m04 ink",
+            "ultimate_arrays": "m04 formations arrays",
+            "battlefield": "m05 battle-color battle-scale battle-background",
+            "continuous_motion": "m05 battle-motion", "form_change": "m02 m05 battle-change m06",
+            "long_take_battle": "m03 m05 battle-color battle-scale battle-background",
+        }
+        scope = set(" ".join(cases.values()).split())
+        for key, names in cases.items():
+            data = self.assemble(**{key: True})
+            self.assertEqual({s for s in scope if self.prefix + s in data}, set(names.split()), key)
+        data = self.assemble(2, ultimate_arrays=True, ink_vfx=True, long_take_battle=True)
+        self.assertTrue({"n2d-p11-block-m04", "n2d-p11-cam-m04", "n2d-p11-tpl-space",
+                         "n2d-p11-combat-construction-and-load", self.prefix + "arrays",
+                         self.prefix + "ink", self.prefix + "formations"} <= data.keys())
+        self.assertNotIn(self.prefix + "camera-close", data)
+
+    def test_state_review_and_recovery(self):
+        for key in ("persistent_effect", "dynamic_state", "continuous_motion", "form_change"):
+            data = self.assemble(2, **{key: True})
+            self.assertTrue({"n2d-p11-m07", "n2d-p11-tpl-state", "n2d-p11-world-state-contract"} <= data.keys())
+        data = self.assemble(3, upstream_recovery=True, director_review=True, complex_action=True,
+                             dynamic_cast=True, storyboard_previsualization=True)
+        self.assertTrue({"workflow-anchors", "n2d-p11-professional-review-contract", "n2d-p11-m09",
+                         "n2d-p11-tpl-action", "n2d-p11-tpl-vfx", "n2d-p11-tpl-panel"} <= data.keys())
+
+    def test_invalid_decisions_and_broken_section_links(self):
+        for invalid in (1, "true", None, []):
+            with self.assertRaises(ConfigError) as err:
+                self.assemble(close_action=invalid)
+            self.assertEqual(err.exception.code, "INVALID_CONTEXT")
+        rid = self.prefix + "camera-close"
+        item = resource(rid)
+        for content, code in [("", "ANCHOR_MISSING"), (item["content"] * 2, "ANCHOR_AMBIGUOUS")]:
+            with self.assertRaises(ConfigError) as err:
+                extract(content, item["anchor"])
+            self.assertEqual(err.exception.code, code)
+        for dep, code in [("missing", "RESOURCE_NOT_FOUND"), (rid, "RESOURCE_DEPENDENCY_CYCLE")]:
+            with self.assertRaises(ConfigError) as err:
+                dependency_order([rid], {rid: {"dependencies": [dep]}},
+                                 "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
+            self.assertEqual(err.exception.code, code)

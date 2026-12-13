@@ -1,6 +1,5 @@
+<!-- N2D-P11-FANTASY-M01 -->
 # FANTASY 玄幻核心构思与法则
-
-锚点：`N2D-P11-FANTASY-M01`
 
 ## 1. 机制判定与任务入口
 

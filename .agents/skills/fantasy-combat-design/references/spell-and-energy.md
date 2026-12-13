@@ -1,6 +1,5 @@
+<!-- N2D-P11-FANTASY-M02 -->
 # FANTASY 术法、能量与视觉特效
-
-锚点：`N2D-P11-FANTASY-M02`
 
 ## 1. 入口与设计方法
 
