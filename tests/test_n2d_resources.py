@@ -267,10 +267,62 @@ class ResourceTests(unittest.TestCase):
                 self.assertIn(expected[0], loaded)
                 self.assertIn(expected[1], loaded[expected[0]])
                 self.assertGreater(len(loaded[expected[0]]), 200)
+    def test_registered_p11_templates_are_extracted_and_reachable_from_consumers(self):
+        root = Path(__file__).resolve().parents[1]
+        resource_registry = index(root, "resource-registry.json", "resources")
+        task_registry = index(root, "task-definitions.json", "tasks")
+        templates = {
+            rid: entry for rid, entry in resource_registry.items()
+            if entry.get("anchor", "").startswith("N2D-P11-TPL-")
+        }
+        self.assertTrue(templates, "P11 template resources must be discoverable from the registry")
+
+        for resource_id, entry in templates.items():
+            with self.subTest(template=resource_id):
+                source = (root / entry["path"]).read_text(encoding="utf-8")
+                extracted = resource(resource_id)["content"]
+                expected = extract(
+                    source,
+                    entry["anchor"],
+                    include_nested_anchors=entry.get("include_nested_anchors", False),
+                )
+                self.assertEqual(extracted, expected)
+                self.assertIn(entry["anchor"], extracted)
+                self.assertGreater(len(extracted.strip()), 40)
+
+                consumers = []
+                for task_id, definition in task_registry.items():
+                    required = resource_id in definition.get("required_resources", [])
+                    conditions = [
+                        item["condition"]
+                        for item in definition.get("conditional_resources", [])
+                        if item.get("resource_id") == resource_id
+                    ]
+                    if required or conditions:
+                        consumers.append((task_id, required, conditions))
+                self.assertTrue(consumers, f"{resource_id} has no registered task consumer")
+
+                for task_id, required, conditions in consumers:
+                    choices = task(task_id)["optional_context_choices"]
+                    off_context = dict.fromkeys(choices, False)
+                    off_ids = {item["id"] for item in task(task_id, context=off_context)["resources"]}
+                    if required:
+                        self.assertIn(resource_id, off_ids)
+                    else:
+                        self.assertNotIn(resource_id, off_ids)
+                    for condition in conditions:
+                        self.assertEqual(condition.get("op"), "eq")
+                        key = condition["key"]
+                        on_context = dict(off_context)
+                        on_context[key] = condition["value"]
+                        on_ids = {item["id"] for item in task(task_id, context=on_context)["resources"]}
+                        self.assertIn(resource_id, on_ids)
+                        if not required:
+                            self.assertNotIn(resource_id, off_ids)
+
+
     def test_p11_p12_nested_templates_are_loaded_with_their_parent_modules(self):
         cases = [
-            ("N2D-P11-T03", {"action_complexity": True, "spell_vfx": True, "style_fit": False},
-             {"n2d-p11-m05": "N2D-P11-TPL-ACTION", "n2d-p11-m06": "N2D-P11-TPL-VFX"}),
             ("N2D-P11-T04", {"storyboard_artifact": True},
              {"n2d-p11-m08": "N2D-P11-TPL-PANEL"}),
             ("N2D-P12-T01", {"model_adapter": "seedance25"},
@@ -429,10 +481,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p10-m08", ids("N2D-P11-T02", {"complex_space": True}))
         self.assertIn("n2d-p10-tpl-white-block", ids("N2D-P11-T02", {"complex_space": True}))
         self.assertNotIn("n2d-p10-m08", ids("N2D-P11-T02", {"complex_space": False}))
-        self.assertIn("n2d-p11-m05", ids("N2D-P11-T03", {"action_complexity": True, "spell_vfx": False, "style_fit": False}))
-        self.assertIn("n2d-p11-m06", ids("N2D-P11-T03", {"action_complexity": False, "spell_vfx": True, "style_fit": False}))
         self.assertIn("style-fit", ids("N2D-P11-T03", {"action_complexity": False, "spell_vfx": False, "style_fit": True}))
-        self.assertNotIn("n2d-p11-m05", ids("N2D-P11-T03", {"action_complexity": False, "spell_vfx": False, "style_fit": False}))
         self.assertIn("n2d-p11-m08", ids("N2D-P11-T04", {"storyboard_artifact": True}))
         self.assertNotIn("n2d-p11-m08", ids("N2D-P11-T04", {"storyboard_artifact": False}))
         for task_id in ("N2D-P11-T02", "N2D-P11-T03", "N2D-P11-T04"):
@@ -719,7 +768,6 @@ class ResourceTests(unittest.TestCase):
             "cross_professional_review": "n2d-p11-professional-review-contract",
             "crowd_behavior": "n2d-p11-block-m04",
             "beat_template": "n2d-p11-tpl-beat",
-            "action_template": "n2d-p11-tpl-action",
             "shot_template": "n2d-p11-tpl-shot",
             "state_template": "n2d-p11-tpl-state",
             "space_template": "n2d-p11-tpl-space",
@@ -737,6 +785,25 @@ class ResourceTests(unittest.TestCase):
         with self.assertRaises(ConfigError) as error:
             task("N2D-P11-ACT-T01", context={"facs_detail": "yes"})
         self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+
+    def test_act_facs_trigger_keeps_reference_navigation_distinct_from_complete_sources(self):
+        for number in range(1, 4):
+            task_id = f"N2D-P11-ACT-T{number:02d}"
+            choices = task(task_id)["optional_context_choices"]
+            off_context = dict.fromkeys(choices, False)
+            off_ids = {item["id"] for item in task(task_id, context=off_context)["resources"]}
+            on_context = dict(off_context)
+            on_context["facs_detail"] = True
+            on_ids = {item["id"] for item in task(task_id, context=on_context)["resources"]}
+            self.assertNotIn("n2d-p11-act-m05", off_ids)
+            self.assertIn("n2d-p11-act-m05", on_ids)
+
+        facs = resource("n2d-p11-act-m05")["content"]
+        self.assertIn("非完整字典", facs)
+        self.assertIn("不代替固定来源AU字典的完整定义", facs)
+        self.assertIn("正式配方源核验", facs)
+        self.assertIn("不得投喂内部AU编号", facs)
+
 
     def test_act_crowd_resource_loads_its_declared_shared_dependencies(self):
         ids = {item["id"] for item in task(
@@ -1154,7 +1221,7 @@ class ResourceTests(unittest.TestCase):
             ids = {r["id"] for r in result["resources"]}
             self.assertEqual({rid for rid in ids if "-real-" in rid},
                              {tid.lower(), "n2d-p11-real-m01", "n2d-p11-real-m06"})
-            self.assertTrue({"n2d-p11-tpl-action", "n2d-p11-tpl-shot"} <= ids)
+            self.assertIn("n2d-p11-tpl-shot", ids)
             self.assertEqual("n2d-p11-m09" in ids, n > 1)
             body = resource(tid.lower())["content"]
             self.assertEqual(re.findall(r"<!-- (N2D-P11-REAL-T\d+) -->", body), [tid])
@@ -1235,7 +1302,7 @@ class ResourceTests(unittest.TestCase):
             self.assertEqual(re.findall(r"<!-- (N2D-P11-MARTIAL-T\d+) -->", resources[tid.lower()]), [tid])
             self.assertEqual({i for i in resources if "-martial-" in i},
                              {tid.lower(), "n2d-p11-martial-m01", "n2d-p11-martial-m06"})
-            self.assertTrue({"n2d-p11-tpl-action", "n2d-p11-tpl-shot"} <= resources.keys())
+            self.assertIn("n2d-p11-tpl-shot", resources)
             self.assertEqual("n2d-p11-combat-construction-and-load" in resources, n == 1)
             self.assertEqual("n2d-p11-m09" in resources, n > 1)
             self.assertEqual("n2d-p11-professional-review-contract" in resources, n > 1)
@@ -1286,7 +1353,6 @@ class ResourceTests(unittest.TestCase):
                 ids = {r["id"] for r in task(tid, context={key: True})["resources"]}
                 self.assertTrue({"n2d-p11-" + name for name in names.split()} <= ids)
                 self.assertEqual("n2d-p11-martial-m05" in ids, key == "multi_person")
-                self.assertEqual("n2d-p11-tpl-vfx" in ids, key == "vfx_handoff")
                 self.assertEqual("n2d-p11-martial-m04" in ids, key in {"character_style", "scene_preset", "mixed_mechanism"})
                 if key in {"multi_person", "action_camera"}:
                     self.assertNotIn("n2d-p11-martial-m02", ids)
@@ -1411,7 +1477,7 @@ class FantasyResourceTests(unittest.TestCase):
         data = self.assemble(3, upstream_recovery=True, director_review=True, complex_action=True,
                              dynamic_cast=True, storyboard_previsualization=True)
         self.assertTrue({"workflow-anchors", "n2d-p11-professional-review-contract", "n2d-p11-m09",
-                         "n2d-p11-tpl-action", "n2d-p11-tpl-vfx", "n2d-p11-tpl-panel"} <= data.keys())
+                         "n2d-p11-tpl-panel"} <= data.keys())
 
     def test_invalid_decisions_and_broken_section_links(self):
         for invalid in (1, "true", None, []):
