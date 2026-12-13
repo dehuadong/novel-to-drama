@@ -1609,6 +1609,14 @@ class ActEmotionRecipeTests(unittest.TestCase):
         source = (root / path).read_text(encoding="utf-8")
         loaded = resource(rid, root=root)
         self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
+        # Reconstruct the upstream source file (excluding our anchor marker and local provenance appendix)
+        # and verify its Git blob SHA against the pinned source commit.
+        import hashlib
+        upstream = loaded["content"].replace("<!-- N2D-P11-ACT-EMOTION-RECIPES -->\\n", "", 1)
+        upstream = upstream.split("\\n\\n---\\n\\n## 来源与许可记录\\n", 1)[0] + "\\n"
+        blob = hashlib.sha1(f"blob {len(upstream.encode('utf-8'))}\\0".encode("ascii")
+                            + upstream.encode("utf-8")).hexdigest()
+        self.assertEqual(blob, "3aade0634e06df46bd980940d484bef1aa04bd5d")
         for section in ("## A. 七大基本情绪", "## B. 笑的家族",
                         "## C. 控制与压抑类", "## D. 心动与弱势类",
                         "## E. 掌控与高光类", "## 快速选用表",
