@@ -229,6 +229,51 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("N2D-P12-T02", preview)
         self.assertNotIn("按需", preview)
 
+    def test_p11_controller_routes_all_intents_to_registered_sources(self):
+        section = self.controller.split("### P11横向专业调用", 1)[1].split("### P10—P14", 1)[0]
+        rows = [line.strip("|").replace(chr(96), "").split("|") for line in section.splitlines()
+                if line.startswith("|") and "N2D-ENTRY-P11-" in line]
+        self.assertEqual(len(rows), len(P11_HORIZONTAL_SKILLS))
+        refs = CONTROLLER.parent / "references"
+        tasks = {x["id"]: x for x in json.loads((refs / "task-definitions.json").read_text(encoding="utf-8"))["tasks"]}
+        resources = {x["id"]: x for x in json.loads((refs / "resource-registry.json").read_text(encoding="utf-8"))["resources"]}
+        examples = {"ACT": "听到名字", "CAM": "跟拍方向", "BLOCK": "让出通道", "EDIT": "反应镜",
+                    "REAL": "失衡", "MARTIAL": "轻功", "FANTASY": "护符"}
+        seen = set()
+        for row in rows:
+            example, slug, entry, design, diagnose, review = [x.strip() for x in row]
+            pack = entry.removeprefix("N2D-ENTRY-P11-")
+            self.assertEqual(slug, P11_HORIZONTAL_SKILLS[pack])
+            self.assertIn(examples[pack], example)
+            for n, tid in enumerate((design, diagnose, review), 1):
+                self.assertEqual(tid, f"N2D-P11-{pack}-T{n:02d}")
+                self.assertEqual(tasks[tid]["entry"], entry)
+                self.assertEqual(tasks[tid]["dependencies"], [])
+                self.assertIn(tid.lower(), tasks[tid]["required_resources"])
+                source = resources[tid.lower()]
+                self.assertEqual(source["anchor"], tid)
+                self.assertEqual(ROOT / source["path"], SKILL_ROOT / slug / "SKILL.md")
+                seen.add(tid)
+        self.assertEqual(seen, {tid for tid in tasks if P11_HORIZONTAL_TASK.fullmatch(tid)})
+
+    def test_p11_director_dispatch_and_recovery_boundaries(self):
+        director = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
+        for title, source in (("P11横向专业调用", self.controller), ("P11横向调用契约", self.workflow)):
+            self.assertIn(title, director)
+            self.assertIn(title, source)
+        self.assertIn("不能用概括方法替代专业调用", director)
+        self.assertIn("不要求先运行整场链", self.controller)
+        self.assertIn("两者不写回", self.controller)
+        self.assertIn("仅调整生成段边界归P12", self.controller)
+        self.assertIn("配音归P13", self.controller)
+        mixed = next(line for line in self.controller.splitlines() if "落地失衡" in line)
+        self.assertEqual(P11_HORIZONTAL_TASK.findall(mixed),
+                         [("REAL", "02"), ("MARTIAL", "02"), ("FANTASY", "02")])
+        contract = self.workflow.split("## P11横向调用契约", 1)[1].split("## 阶段—", 1)[0]
+        for term in ("纯诊断与审查", "professional-review-contract.md", "N2D-P11-BLOCK-T02",
+                     "N2D-P11-CAM-T02", "仅编译错误留在P12", "project affected", "恢复原任务及原位置"):
+            self.assertIn(term, contract)
+
     def test_p11_resource_triggers_are_explicit_and_fail_closed(self):
         p11 = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
         tasks = p11.split("## 任务入口与路由", 1)[1].split("## 正式模块资源", 1)[0]
