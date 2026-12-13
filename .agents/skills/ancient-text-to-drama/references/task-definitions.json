@@ -866,11 +866,11 @@
       "id": "N2D-P11-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p11-t02",
-        "n2d-p11-m02",
-        "n2d-p11-m03",
+        "n2d-p11-block-t01",
+        "n2d-p11-act-t01",
         "n2d-p10-m04",
         "n2d-p10-m06",
         "n2d-p11-m07"
@@ -907,26 +907,34 @@
       "id": "N2D-P11-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p11-t03",
-        "n2d-p11-m04",
+        "n2d-p11-cam-t01",
         "style-translation"
       ],
       "conditional_resources": [
         {
-          "resource_id": "n2d-p11-m05",
+          "resource_id": "n2d-p11-real-t01",
           "condition": {
             "op": "eq",
-            "key": "action_complexity",
+            "key": "real_action",
             "value": true
           }
         },
         {
-          "resource_id": "n2d-p11-m06",
+          "resource_id": "n2d-p11-martial-t01",
           "condition": {
             "op": "eq",
-            "key": "spell_vfx",
+            "key": "martial_action",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-t01",
+          "condition": {
+            "op": "eq",
+            "key": "fantasy_action",
             "value": true
           }
         },
@@ -951,11 +959,15 @@
         "N2D-P11-T02"
       ],
       "context_choices": {
-        "action_complexity": [
+        "real_action": [
           true,
           false
         ],
-        "spell_vfx": [
+        "martial_action": [
+          true,
+          false
+        ],
+        "fantasy_action": [
           true,
           false
         ],

@@ -39,7 +39,7 @@ description: 为获准剧本中的写实身体动作、非超自然对抗、运�
 | 小规模多人场面、多个行动主体、注意力锚点、多轴或多人状态轮转 | `references/multi-person-scene-design.md`（`N2D-P11-REAL-M05`）；真实群像空间分配同时调用 `../scene-blocking-design/SKILL.md` |
 | 所有REAL交付、诊改、专业审查、授权修订与复验 | `references/templates-and-review.md`（`N2D-P11-REAL-M06`） |
 | 涉及动态状态/接触、持物、伤损或跨镜继承 | `../storyboard-development/references/shared/world-state-contract.md`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源 |
-| 复杂动作构思、因果或负载问题 | `../storyboard-development/references/shared/combat-construction-and-load.md`及现有P11动作模板 |
+| 复杂动作构思、因果或负载问题 | `../storyboard-development/references/shared/combat-construction-and-load.md`及共享资源中的 N2D-P11-TPL-ACTION |
 | 跨专业返修、授权、影响分析和原任务恢复 | `../storyboard-development/references/shared/professional-review-contract.md` |
 
 ## 独立任务装配
