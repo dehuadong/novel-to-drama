@@ -548,3 +548,5 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 本批未运行测试/CI；`AUD-D7-002`继续needs_research。
 
 | AUD-D1-002 | D1 | `storyboard-development`正文T02/T03/T04/T05具备导演层局部诊断、专业审查与返修能力，但frontmatter description仅声明整场协调、镜头取舍、连续性和分镜局部修订，未明确暴露诊断/专业审查意图；可能削弱不带编号的整场导演审查请求入口识别 | confirmed | S2 |
+
+| AUD-D2-002 | D2 | 七个P11横向专业包有21项独立任务定义，但默认`task-log.json`仅预置纵向T01—T05；权威规范未说明横向任务是否动态登记或由何种既有状态记录承载，跨会话状态恢复可能缺少明确承载依据；尚未证明实际状态丢失 | needs_research | S2 |
