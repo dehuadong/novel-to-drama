@@ -1684,6 +1684,14 @@
       "version": "1",
       "anchor": "N2D-P11-ACT-AU-DICTIONARY",
       "include_nested_anchors": false
+    },
+    {
+      "id": "n2d-p11-act-emotion-recipes",
+      "path": ".agents/skills/acting-performance-design/references/facs-emotion-recipes.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-EMOTION-RECIPES",
+      "include_nested_anchors": false
     }
   ],
   "model_capabilities": [
