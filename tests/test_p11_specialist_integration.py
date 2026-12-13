@@ -173,7 +173,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertIn("N2D-P11-TPL-ACTION", action["content"])
         self.assertIn("N2D-P11-TPL-VFX", vfx["content"])
         self.assertIn("模板", action["content"])
-        self.assertIn("模板", vfx["content"])
+        self.assertIn("施术者/媒介/触发", vfx["content"])
+        self.assertIn("持续/消散及后态", vfx["content"])
 
         action_consumers = (
             task("N2D-P11-REAL-T01", context={"complex_action": True}),
