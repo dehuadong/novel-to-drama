@@ -14,7 +14,7 @@
 | AUD-D4-001 | D4 | P10技能正文要求人物、场景、道具衍生提示词编译及验收调用N2D-P10-M10（`master-reference-derivative-prompt-examples.md`），但当前资源注册表只有P10-M01—M09，任务定义也未装配M10 | resolved | S1 |
 | AUD-D7-001 | D7 | 当前跨阶段路由fixture覆盖P10—P14常见请求，但未覆盖P7—P9同等粒度的任务对象路由 | resolved | S2 |
 | AUD-D6-001 | D6 | 总控SKILL、workflow-anchors和phase-validation-spec的职责边界未完整写清：总控维护阶段调用路由及摘要表，workflow-anchors维护阶段/技能/入口/任务范围映射、生命周期与阶段输入输出/退出条件，phase-validation-spec只维护状态/验收纪律及内容审查清单；三处重复阶段映射和摘要尚未声明唯一事实源，且总控与workflow-anchors均把详细阶段契约指向phase-validation-spec，而phase-validation-spec又明确把具体工作内容指回workflow-anchors，形成职责指引循环和错误定位 | resolved | S2 |
-| AUD-D6-002 | D4/D5/D6/D7 | P9 screenplay-writing.md与p9-editorial-pipeline.md对改编授权原则、编辑/修订顺序、连续性审读清单及剧本验收存在重复规范性定义；主技能亦重复部分原则与验收摘要。当前未发现明确相反结论，但事实源归属不清、测试未检查唯一维护位置，存在后续修改漂移风险 | confirmed | S2 |
+| AUD-D6-002 | D4/D5/D6/D7 | 历史问题：P9 screenplay-writing.md与p9-editorial-pipeline.md曾重复维护改编授权、编辑/修订顺序、连续性审读清单及剧本验收。I11-07复核当前集成分支：screenplay-writing已收敛为创作/润色方法并明确委托编辑流程；p9-editorial-pipeline维护T01—T08流程，主技能仅保留入口摘要和防错提示；改编决定由P6用户决策承载。历史重复已消除，主事实源及引用边界明确 | resolved | S2 |
 | AUD-D6-003 | D6 | `scripts/validate_witness_fidelity.py` 是未被当前技能、脚本README或项目核验入口引用的WUGUO/40回专用转录一致性工具，默认路径仍使用`digital-witnesses/wuguo`及`authoritative-text/san-sui-ping-yao-40-wuguo-v0.1`；与当前通用P1边界及既有用户决定存在潜在冲突，需确定其归档/删除/隔离策略 | resolved | S2 |
 | AUD-D6-004 | D6 | `docs/audits/skill-system/README.md`的批次报告索引只列到第九批，但仓库已存在第十至第十四批专项审查报告；审查成果已落盘却未进入目录索引，容易导致续接会话误判审查进度。需补齐第十至第十五批报告索引并建立后续批次同步规则 | resolved | S2 |
 | AUD-D4-002 | D4 | P9-T01—T08详细锚点存在，但主技能任务链到详细执行章节的定位闭环仍需逐项核验；不能把已有锚点误报为不存在 | resolved | S2 |
@@ -562,3 +562,13 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - AUD-D5-005/AUD-D7-029继续confirmed/S1：Seedance 2.5的15,000字符值仍来源于Runway API预算，却被registry和`n2d_video.compile_video`作为硬上限；`test_model_text_character_boundary`仍将其固化。后续整改须取得Seedance专属证据，未确认前不得猜测替代数值。
 - HappyWan 25,000字符值在registry中注明来自用户提供的2026-12-09参数速览，`evidence_url`与`verified_on`为空、尚未独立核验。该项目输入来源与Seedance第三方参数移植不同；本批不否定用户提供值，也不扩展到时长/参考数量。
 - 本批未修改执行规则、代码、测试或作品；未运行测试、CLI、CI及真实模型/媒体验证。结论状态为`reviewed_static_partial`。
+
+
+### I11-07（D6）复核记录
+
+- 报告：[I11-07 P0—P14事实源归属与职责边界审查](I11-07-fact-source-and-responsibility-review.md)。
+- 审查基线：I11-06合并提交 `83f43c70037f0be92b509e9db465189fd96f7f0b`；审查分支从该提交创建。
+- P0—P14事实源分层总体清楚：用户决定/授权、项目阶段产物、专项技能方法、总控调度、workflow-anchors阶段契约、phase-validation-spec状态与验收、结构化任务/资源定位装配、GitHub/Git开发记录各自职责可区分。
+- AUD-D6-001/003/004复核保持resolved；AUD-D6-002由confirmed/S2更新为resolved/S2。当前screenplay-writing只维护写作/润色方法并显式委托pipeline；pipeline维护T01—T08编辑生产流程；P6保存改编决定，P9继承；主技能保留入口摘要和必要防错强化，不构成第二套详细流程。
+- 未发现新的D6问题，不新增问题ID。
+- 本批仅静态审查，未运行测试、CLI、项目辅助核验或CI；未进行真实项目状态恢复、真实模型或媒体验证。报告状态为`reviewed_static_partial`。
