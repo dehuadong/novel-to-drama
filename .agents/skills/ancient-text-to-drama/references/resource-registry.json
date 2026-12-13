@@ -980,6 +980,120 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P12-TPL-BOUNDARY"
+    },
+    {
+      "id": "n2d-p11-edit-t01",
+      "path": ".agents/skills/editing-and-transition-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-T01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-edit-t02",
+      "path": ".agents/skills/editing-and-transition-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-T02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-edit-t03",
+      "path": ".agents/skills/editing-and-transition-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-T03",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-edit-m01",
+      "path": ".agents/skills/editing-and-transition-design/references/core.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-M01",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-m01",
+        "n2d-p11-tpl-beat",
+        "n2d-p11-tpl-shot",
+        "n2d-p11-m07",
+        "n2d-p11-tpl-state",
+        "n2d-p11-world-state-contract"
+      ]
+    },
+    {
+      "id": "n2d-p11-edit-m02",
+      "path": ".agents/skills/editing-and-transition-design/references/shot-assembly-and-rhythm.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-M02",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-edit-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-edit-m03",
+      "path": ".agents/skills/editing-and-transition-design/references/transition-library.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-M03",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-edit-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-edit-m04",
+      "path": ".agents/skills/editing-and-transition-design/references/continuity-and-boundaries.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-M04",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-edit-m01",
+        "n2d-p11-edit-m02",
+        "n2d-p12-m02",
+        "n2d-p12-m06",
+        "n2d-p12-tpl-segment",
+        "n2d-p12-tpl-boundary"
+      ]
+    },
+    {
+      "id": "n2d-p11-edit-m05",
+      "path": ".agents/skills/editing-and-transition-design/references/audiovisual-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-M05",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-edit-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-edit-m06",
+      "path": ".agents/skills/editing-and-transition-design/references/editing-templates-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-M06",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-edit-m01"
+      ]
+    },
+    {
+      "id": "n2d-p12-tpl-segment",
+      "path": ".agents/skills/shot-prompt-design/references/generation-segment-planning.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-TPL-SEGMENT"
+    },
+    {
+      "id": "n2d-p12-tpl-sound",
+      "path": ".agents/skills/shot-prompt-design/references/audio-and-dialogue-sync.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-TPL-SOUND"
     }
   ],
   "model_capabilities": [

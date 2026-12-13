@@ -1039,3 +1039,108 @@ class ResourceTests(unittest.TestCase):
         for package in ("ACT", "CAM", "BLOCK"):
             for n in range(1, 4):
                 self.assertEqual(task(f"N2D-P11-{package}-T{n:02d}")["dependencies"], [])
+
+
+    def test_edit_independent_tasks_and_full_module_extraction(self):
+        for n in range(1, 4):
+            tid = f"N2D-P11-EDIT-T{n:02d}"
+            result = task(tid)
+            ids = {item["id"] for item in result["resources"]}
+            self.assertEqual(result["dependencies"], [])
+            self.assertTrue({tid.lower(), "n2d-p11-edit-m01", "n2d-p11-edit-m06",
+                             "n2d-p11-m01", "n2d-p11-tpl-beat", "n2d-p11-tpl-shot",
+                             "n2d-p11-m07", "n2d-p11-tpl-state",
+                             "n2d-p11-world-state-contract"} <= ids)
+            self.assertEqual("n2d-p11-m09" in ids, n > 1)
+            body = resource(tid.lower())["content"]
+            self.assertIn(f"<!-- {tid} -->", body)
+            if n < 3:
+                self.assertNotIn(f"<!-- N2D-P11-EDIT-T{n+1:02d} -->", body)
+        for n in range(1, 7):
+            rid = f"n2d-p11-edit-m{n:02d}"
+            body = resource(rid)["content"]
+            self.assertIn(f"<!-- {rid.upper()} -->", body)
+            self.assertGreater(len(body), 500)
+
+    def test_edit_conditional_assembly_and_inherited_dependencies(self):
+        cases = {
+            "shot_assembly": {"n2d-p11-edit-m02"},
+            "transition_design": {"n2d-p11-edit-m03"},
+            "continuity_boundary": {"n2d-p11-edit-m04", "n2d-p11-edit-m02",
+                                    "n2d-p12-m02", "n2d-p12-m06",
+                                    "n2d-p12-tpl-segment", "n2d-p12-tpl-boundary"},
+            "audiovisual_editing": {"n2d-p11-edit-m05"},
+            "camera_geometry": {"n2d-p11-cam-m02"},
+            "camera_movement": {"n2d-p11-cam-m04"},
+            "spatial_layout": {"n2d-p11-block-m02", "n2d-p11-block-m06"},
+            "spatial_reconstruction": {"n2d-p11-cam-m02", "n2d-p11-cam-m04",
+                                       "n2d-p11-block-m02", "n2d-p11-block-m06"},
+            "prop_interaction": {"n2d-p11-block-m05"},
+            "acting_dialogue": {"n2d-p11-act-m01", "n2d-p11-act-m03"},
+            "acting_emotion": {"n2d-p11-act-m01", "n2d-p11-act-m04"},
+            "segment_audio": {"n2d-p11-edit-m05", "n2d-p12-m07", "n2d-p12-tpl-sound"},
+            "music_cue": {"n2d-p11-edit-m05", "n2d-p12-m07", "n2d-p13-m03"},
+            "post_audio": {"n2d-p11-edit-m05", "n2d-p13-m04", "n2d-p13-t04"},
+            "storyboard_previsualization": {"n2d-p11-m08", "n2d-p11-tpl-panel"},
+            "white_block": {"n2d-p10-m08", "n2d-p10-tpl-white-block"},
+            "director_review": {"n2d-p11-m09"},
+            "cross_professional_review": {"n2d-p11-professional-review-contract"},
+            "upstream_recovery": {"n2d-p11-professional-review-contract", "workflow-anchors"},
+        }
+        for n in range(1, 4):
+            tid = f"N2D-P11-EDIT-T{n:02d}"
+            baseline = {x["id"] for x in task(tid)["resources"]}
+            for condition, expected in cases.items():
+                with self.subTest(task=tid, condition=condition):
+                    on = {x["id"] for x in task(tid, context={condition: True})["resources"]}
+                    off = {x["id"] for x in task(tid, context={condition: False})["resources"]}
+                    self.assertEqual(off, baseline)
+                    self.assertTrue(expected <= on)
+                    self.assertFalse((expected - baseline) & off)
+            with self.assertRaises(ConfigError) as err:
+                task(tid, context={"transition_design": "yes"})
+            self.assertEqual(err.exception.code, "INVALID_CONTEXT")
+
+    def test_edit_hard_cut_does_not_require_audio_or_generation(self):
+        for n in range(1, 4):
+            result = task(f"N2D-P11-EDIT-T{n:02d}", context={
+                "transition_design": True, "shot_assembly": True,
+                "audiovisual_editing": False, "segment_audio": False,
+                "music_cue": False, "post_audio": False,
+            })
+            ids = {x["id"] for x in result["resources"]}
+            self.assertTrue({"n2d-p11-edit-m02", "n2d-p11-edit-m03"} <= ids)
+            self.assertFalse({"n2d-p11-edit-m05", "n2d-p12-m07", "n2d-p13-m03",
+                              "n2d-p13-m04", "n2d-p12-m02", "n2d-p12-m06"} & ids)
+            self.assertEqual(result["dependencies"], [])
+
+    def test_edit_compound_boundary_and_audio_are_not_other_task_execution(self):
+        for n in range(1, 4):
+            result = task(f"N2D-P11-EDIT-T{n:02d}", context={
+                "continuity_boundary": True, "transition_design": True,
+                "spatial_reconstruction": True, "prop_interaction": True,
+                "segment_audio": True, "post_audio": True, "music_cue": True,
+                "storyboard_previsualization": True, "upstream_recovery": True,
+            })
+            ids = [x["id"] for x in result["resources"]]
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertTrue({"n2d-p11-edit-m02", "n2d-p11-edit-m03",
+                             "n2d-p11-edit-m04", "n2d-p11-edit-m05",
+                             "n2d-p12-tpl-boundary", "n2d-p12-tpl-segment",
+                             "n2d-p12-tpl-sound", "n2d-p13-t04",
+                             "n2d-p11-block-m05", "n2d-p11-cam-m04",
+                             "n2d-p11-tpl-panel", "workflow-anchors"} <= set(ids))
+            self.assertFalse(any(re.fullmatch(r"n2d-p11-(act|cam|block|real|martial|fantasy)-t[0-9]+", x)
+                                 for x in ids))
+            self.assertEqual(result["dependencies"], [])
+        for rid in ("n2d-p12-tpl-segment", "n2d-p12-tpl-sound", "n2d-p12-tpl-boundary"):
+            self.assertIn(f"<!-- {rid.upper()} -->", resource(rid)["content"])
+
+    def test_edit_preserves_existing_p11_task_chains(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "task-definitions.json", "tasks")
+        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 6)],
+                         [k for k in registry if re.fullmatch(r"N2D-P11-T\d{2}", k)])
+        for pack in ("ACT", "CAM", "BLOCK", "EDIT"):
+            for n in range(1, 4):
+                self.assertEqual(task(f"N2D-P11-{pack}-T{n:02d}")["dependencies"], [])
