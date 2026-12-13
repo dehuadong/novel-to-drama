@@ -64,6 +64,14 @@
 | AUD-D7-059 | D7 | REAL-M05测试只验证多人条件资源装配；缺少多人主/次行动线、动态注意力锚点、信息可达与反应时序、多轴关系、戏剧状态轮转及跨段连续性的合成正反例 | confirmed | S2 |
 | AUD-D7-060 | D7 | REAL-T02/T03测试只验证任务/资源装配；缺少纯诊断/审查只读、明确授权局部修订、越界写回拒绝、project affected、原任务恢复及按原判据复验的任务级行为测试 | confirmed | S2 |
 | AUD-D7-061 | D7 | REAL集成测试只验证共享资源装配和兄弟任务隔离；缺少REAL与ACT/CAM/BLOCK/EDIT/M07/P10之间的事实源、判据责任方、问题责任源、授权写回和专业复验边界的合成场景正反例 | confirmed | S2 |
+
+| AUD-D7-062 | D7 | MARTIAL的R1/R2/R3机制分流测试只验证给定real_action/martial_action/fantasy_action布尔上下文后的任务资源装配；未验证根据正式剧本、人物能力及具体动作机制进行分类的语义正反例，不能防止题材/服饰/视觉媒介标签替代实际机制判断 | confirmed | S2 |
+| AUD-D7-063 | D7 | MARTIAL-M01/M02测试主要验证任务/资源装配和共享动作模板加载；缺少动机/能力/赌注/环境事实、可选节奏、无接触/无伤结果、已确认前态→可见事件→后态、兵器实例/持有/收纳连续性及禁止补造胜负/伤损/破坏的合成正反例 | confirmed | S2 |
+| AUD-D7-064 | D7 | MARTIAL-M03测试主要验证动作摄影资源条件装配；缺少镜头任务、摄影行为锁、机位可达/可见性、动作结果不被遮蔽、视觉高潮/终结技按需使用，以及摄影不得改写人物位置/动作事实的镜头情境级正反例 | confirmed | S2 |
+| AUD-D7-065 | D7 | MARTIAL-M04测试只验证character_style/scene_preset资源独立装配及顺序；缺少角色风格候选不得成为人物履历/能力事实、招式索引不得成为固定动作方案、P10兵器资产绑定、场景候选不得成为真实可交互空间事实的语义适配测试 | confirmed | S2 |
+| AUD-D7-066 | D7 | MARTIAL-M05测试只验证multi_person条件下M05/BLOCK/CAM/状态资源装配；缺少主行动线/焦点转换依据、画外人物仍在场、群体主次/背景层次、重要人物状态轮转、多区域关系及拆组前后状态连续性的合成正反例 | confirmed | S2 |
+| AUD-D7-067 | D7 | MARTIAL-T02/T03测试只验证任务注册、资源装配、交接文字和兄弟任务隔离；缺少纯诊断/审查不写回、明确授权后局部修订、越界写回拒绝、project affected、原任务恢复及按原专业判据复验的任务级行为测试 | confirmed | S2 |
+| AUD-D7-068 | D7 | MARTIAL跨专业测试主要验证资源依赖/装配及不自动派发兄弟任务；缺少MARTIAL与P10/M07/ACT/BLOCK/CAM/EDIT/FANTASY/P12协作时的静态/动态事实源、判据责任方、问题责任源、授权写回及责任回退的合成场景正反例 | confirmed | S2 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | resolved | S1 |
 | AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。`test_p10_prompt_examples.py`也未检查CHAR-8示例的四格母版引用。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | resolved | S1 |
 | AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | resolved | S2 |
