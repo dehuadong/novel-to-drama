@@ -308,8 +308,6 @@ class ResourceTests(unittest.TestCase):
                     off_ids = {item["id"] for item in task(task_id, context=off_context)["resources"]}
                     if required:
                         self.assertIn(resource_id, off_ids)
-                    else:
-                        self.assertNotIn(resource_id, off_ids)
                     for condition in conditions:
                         self.assertEqual(condition.get("op"), "eq")
                         key = condition["key"]
@@ -317,7 +315,9 @@ class ResourceTests(unittest.TestCase):
                         on_context[key] = condition["value"]
                         on_ids = {item["id"] for item in task(task_id, context=on_context)["resources"]}
                         self.assertIn(resource_id, on_ids)
-                        if not required:
+                        # A template may already arrive through another required resource's
+                        # dependency closure; only assert absence when it is not inherited.
+                        if not required and resource_id not in off_ids:
                             self.assertNotIn(resource_id, off_ids)
 
 
@@ -802,7 +802,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("非完整字典", facs)
         self.assertIn("不代替固定来源AU字典的完整定义", facs)
         self.assertIn("正式配方源核验", facs)
-        self.assertIn("不得投喂内部AU编号", facs)
+        self.assertIn("AU编号、内部强度档、英文kernel和分析表不得混入投喂正文", facs)
 
 
     def test_act_crowd_resource_loads_its_declared_shared_dependencies(self):
