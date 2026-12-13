@@ -546,3 +546,5 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 新增`AUD-D7-032`：P14 Cue证据边界测试将P13 bgm_cue载荷挂入P12 segments来源，缺少Cue正确P13来源身份的正负例。
 - P13 Cue字段、独立证据状态、P12声音引用及P14交付覆盖/来源/风格基线测试整体符合现行规则；不重新打开已由现有实现与测试覆盖的AUD-D7-017。
 - 本批未运行测试/CI；`AUD-D7-002`继续needs_research。
+
+| AUD-D1-002 | D1 | `storyboard-development`正文T02/T03/T04/T05具备导演层局部诊断、专业审查与返修能力，但frontmatter description仅声明整场协调、镜头取舍、连续性和分镜局部修订，未明确暴露诊断/专业审查意图；可能削弱不带编号的整场导演审查请求入口识别 | confirmed | S2 |
