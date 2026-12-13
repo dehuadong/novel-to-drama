@@ -72,6 +72,15 @@
 | AUD-D7-066 | D7 | MARTIAL-M05测试只验证multi_person条件下M05/BLOCK/CAM/状态资源装配；缺少主行动线/焦点转换依据、画外人物仍在场、群体主次/背景层次、重要人物状态轮转、多区域关系及拆组前后状态连续性的合成正反例 | confirmed | S2 |
 | AUD-D7-067 | D7 | MARTIAL-T02/T03测试只验证任务注册、资源装配、交接文字和兄弟任务隔离；缺少纯诊断/审查不写回、明确授权后局部修订、越界写回拒绝、project affected、原任务恢复及按原专业判据复验的任务级行为测试 | confirmed | S2 |
 | AUD-D7-068 | D7 | MARTIAL跨专业测试主要验证资源依赖/装配及不自动派发兄弟任务；缺少MARTIAL与P10/M07/ACT/BLOCK/CAM/EDIT/FANTASY/P12协作时的静态/动态事实源、判据责任方、问题责任源、授权写回及责任回退的合成场景正反例 | confirmed | S2 |
+| AUD-D7-069 | D7 | FANTASY机制分流测试只验证给定real_action/martial_action/fantasy_action布尔上下文后的资源路由；未验证根据正式剧本、已确认人物能力/世界规则和具体事件机制区分超自然、普通身体动作与武侠物理动作的语义正反例，无法防止题材/服饰/视觉标签替代机制事实 | confirmed | S2 |
+| AUD-D7-070 | D7 | FANTASY-M01测试只验证核心模块存在及条件资源装配；缺少从已确认世界规则、施术目的/触发/对象到可见因果、结果及状态的合成正反例，尤其未测试未知能力/消耗/冷却/伤害不得由角色名称、视觉或题材补造，也未覆盖非战斗术法及无攻防结果的合法场景 | confirmed | S2 |
+| AUD-D7-071 | D7 | FANTASY-M02与TPL-VFX测试只验证资源触发、模板锚点/文本及依赖加载；缺少术法来源/媒介/触发、能量形态、附着/脱体、传播/作用、持续/结束及前后状态的语义正反例，未验证视觉签名/材质候选不得被当成能力、元素效果或环境破坏事实 | confirmed | S2 |
+| AUD-D7-072 | D7 | FANTASY-M03测试只验证摄影章节边界和CAM资源装配；缺少玄幻镜头意图、摄影机与人物/术法实体路径分离、机位可达/轴线/遮挡、术法作用因果可见性及近身法武/防守反馈适用边界的镜头情境级正反例 | confirmed | S2 |
+| AUD-D7-073 | D7 | FANTASY-M04及阵法/群剑/水墨/终极阵法测试只验证条件资源组合和依赖闭包；缺少尺度参照、空间几何、领域边界/规则、召唤实体与人物巨化身份区分、阵法层次/阵眼及水墨风格不构成世界规则的合成语义正反例 | confirmed | S2 |
+| AUD-D7-074 | D7 | FANTASY-M05测试只验证群战、连续位移、形态变化及长镜头资源装配；缺少群体身份/规模/画内外状态、超自然位移轨迹与瞬移区别、武器变形前后身份/持有连续、蓄力背景和长镜头空间状态承接的合成正反例 | confirmed | S2 |
+| AUD-D7-075 | D7 | FANTASY-M06法宝/招式索引与角色/场景/视觉预设测试只验证条件资源独立装配；缺少候选名称/原型不得自动赋予角色能力、固定招式、人物履历或场景拓扑/材质/天气/破坏事实的语义适配正反例，也未验证P10母版与当前资产事实继承 | confirmed | S2 |
+| AUD-D7-076 | D7 | FANTASY-T02/T03测试只验证任务注册、M07/审查契约及条件资源装配；缺少纯诊断/审查只读、明确授权后局部修订、越界写回拒绝、M07状态正式确认、project affected、上游责任源回退和原任务按原判据复验的任务级正反例闭环 | confirmed | S2 |
+| AUD-D7-077 | D7 | FANTASY集成测试主要验证跨机制任务组合、共享模板加载和兄弟任务隔离；缺少FANTASY与P10/M07/ACT/CAM/BLOCK/EDIT/REAL/MARTIAL/P12/P13协作时，世界规则/资产/状态/摄影/空间/剪辑/生成/声音事实源、专业判据所有权、问题责任源及写回权限的合成场景正反例 | confirmed | S2 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | resolved | S1 |
 | AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。`test_p10_prompt_examples.py`也未检查CHAR-8示例的四格母版引用。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | resolved | S1 |
 | AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | resolved | S2 |
@@ -674,3 +683,15 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 未发现新的已确认REAL资源注册/装配漏载问题；现有测试主要保护机械装配，不足以证明专业方法判断。
 - AUD-D7-002继续needs_research/S1；MARTIAL/FANTASY、P12—P14及其他未审查断言仍待后续批次。
 - 本批仅静态审查与文档登记；未运行Python测试、CLI、项目辅助核验、CI、真实项目演练、真实模型或媒体验证。报告状态为`reviewed_static_partial`。
+
+
+### I11-16（D7）复核记录
+
+- 报告：[I11-16 P11 FANTASY玄幻与超自然专业方法测试断言语义审查](I11-16-p11-fantasy-test-semantic-review.md)。
+- 审查基线：I11-15合并提交 `1c41c3aeaba064b2600d4acd06c8924e7bbc983c`；独立审查分支：`audit/i11-16-fantasy-test-review`。
+- 覆盖：FANTASY正式入口、M01—M07、T01—T03、术法/能量/VFX、摄影/近身法武、尺度/领域/阵法/群剑/水墨/终极阵法、群战/连续位移/形态变化、法宝/招式/角色与场景预设、TPL-VFX、任务/资源注册及世界状态/动作构思/摄影/场面调度/跨专业审查契约。
+- 测试盘点：`tests/test_n2d_resources.py`全部86个函数完成文件级盘点，其中FantasyResourceTests的6个函数逐项审查；`tests/test_p11_specialist_integration.py`全部8个函数、`tests/test_n2d_storyboard.py`全部17个函数及`tests/test_n2d_validation.py`全部48个函数完成范围盘点，并定向审查FANTASY路由、资源装配、VFX模板、技能入口和纵向任务边界断言。
+- 新增AUD-D7-069—077，均confirmed/S2，涉及机制语义分流、M01核心因果、M02术法生命周期/VFX、M03玄幻摄影、M04尺度领域阵法、M05群战连续性、M06法宝/预设事实边界、T02/T03授权与状态闭环、跨专业事实源/责任边界。
+- 未发现新的已确认FANTASY资源注册/装配漏载；现有测试在任务/资源机械契约范围内有实际价值，但不能据此证明专业方法判断已被验证。
+- AUD-D7-002继续needs_research/S1；P12—P14及其余未覆盖测试断言仍待后续D7批次。
+- 本批仅静态审查与文档登记；未运行Python测试、CLI、项目辅助核验、CI、真实项目演练、真实模型调用或媒体验证。报告状态为`reviewed_static_partial`。
