@@ -64,14 +64,15 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 暂停上游前，在现有P12任务交接/当前工作记录中保留原任务ID、P12文件路径、生成段ID、对应P11场/节拍/镜/相位、已完成边界、待解决问题、责任事实源和恢复条件；不创建新状态机或历史台账。P11修订后更新P11源稿及artifact revision，执行 `project affected`，再返回原P12文件和精确生成段位置继续，只复验实际受影响范围。未经授权不得修改正式剧本或已冻结事实。
 
 
-## 正式模块资源
-- N2D-P11-M01：references/director-decision-and-beats.md
-- N2D-P11-M02：references/blocking-and-spatial-design.md
-- N2D-P11-M03：references/acting-and-action-design.md
-- N2D-P11-M04：references/cinematic-shot-design.md
-- N2D-P11-M05：references/action-and-combat-design.md（对象触发时必读）
-- N2D-P11-M06：references/spell-and-vfx-design.md（出现术法、异象、超自然现象或VFX镜头时必读）
-- N2D-P11-M07、N2D-P11-M08、N2D-P11-M09：references/storyboard-and-state-templates.md 中三个独立锚点。
+## P11正式协调模块与模板资源
+
+- N2D-P11-M01：`references/director-decision-and-beats.md`，负责导演意图与节拍。
+- N2D-P11-M07、N2D-P11-M08、N2D-P11-M09：`references/storyboard-and-state-templates.md` 中三个独立锚点，分别负责分镜/状态、面板预演及整场审查。
+- N2D-P11-TPL-BEAT：`references/director-decision-and-beats.md`。
+- N2D-P11-TPL-SHOT、TPL-SPACE、TPL-STATE、TPL-PANEL：`references/storyboard-and-state-templates.md` 中各自独立锚点。
+- N2D-P11-TPL-ACTION：`references/shared/combat-construction-and-load.md` 中唯一通用动作记录模板；REAL/MARTIAL/FANTASY及实际消费者引用同一正本。
+- N2D-P11-TPL-VFX：`../fantasy-combat-design/references/templates-and-review.md` 中FANTASY专业模板正本；动态机制归FANTASY，静态VFX资产仍归P10。
+- 空间/群像、人物表演、摄影、剪辑及动作/术法机制分别由BLOCK、ACT、CAM、EDIT、REAL、MARTIAL、FANTASY横向专业入口负责；P11纵向任务保留协调、导演裁决、主分镜/状态和整场审查职责。
 
 ## 跨阶段接口
 P10提供人物/场景/道具/静态VFX身份与固定事实；P11只记录动态站位、表演、动作、镜头投影和世界状态变化。P10白模模板是唯一事实源，P11引用而不复制。P11状态入口+事件推导出口；镜头投影不等于世界状态，画面外不等于离场。P12按镜/相位映射生成段与时间区间；P13继承声画意图；P14复核交付。镜头、面板、动作相位、生成段、剪辑镜不是同一单位。
