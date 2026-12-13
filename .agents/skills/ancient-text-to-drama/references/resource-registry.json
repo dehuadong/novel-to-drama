@@ -1676,6 +1676,14 @@
       "version": "1",
       "anchor": "N2D-P11-FANTASY-T03",
       "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-act-au-dictionary",
+      "path": ".agents/skills/acting-performance-design/references/facs-au-dictionary.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-AU-DICTIONARY",
+      "include_nested_anchors": false
     }
   ],
   "model_capabilities": [

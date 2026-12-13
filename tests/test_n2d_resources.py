@@ -805,6 +805,67 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("AU编号、内部强度档、英文kernel和分析表不得混入投喂正文", facs)
 
 
+    def test_act_au_dictionary_is_registered_and_conditionally_assembled(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "resource-registry.json", "resources")
+        task_registry = index(root, "task-definitions.json", "tasks")
+        rid = "n2d-p11-act-au-dictionary"
+        path = ".agents/skills/acting-performance-design/references/facs-au-dictionary.md"
+        self.assertIn(rid, registry)
+        entry = registry[rid]
+        self.assertEqual(entry["path"], path)
+        self.assertEqual(entry["anchor"], "N2D-P11-ACT-AU-DICTIONARY")
+        self.assertEqual(entry["kind"], "markdown")
+        self.assertFalse(entry.get("dependencies"))
+        self.assertEqual(sum(item["path"] == path for item in registry.values()), 1)
+        self.assertEqual(sum(item.get("anchor") == "N2D-P11-ACT-AU-DICTIONARY"
+                             for item in registry.values()), 1)
+
+        source = (root / path).read_text(encoding="utf-8")
+        extracted = extract(source, "N2D-P11-ACT-AU-DICTIONARY")
+        loaded = resource(rid, root=root)
+        self.assertEqual(loaded["content"], extracted)
+        self.assertIn("## 来源与许可记录", loaded["content"])
+        self.assertIn("## MIT License", loaded["content"])
+        self.assertIn("fe56359963c38cefec0aa48ec1991eec3e2ad96d", loaded["content"])
+
+        for number in range(1, 4):
+            task_id = f"N2D-P11-ACT-T{number:02d}"
+            definition = task_registry[task_id]
+            self.assertEqual(definition["optional_context_choices"]["au_dictionary_lookup"],
+                             [True, False])
+            matches = [item for item in definition["conditional_resources"]
+                       if item["resource_id"] == rid]
+            self.assertEqual(len(matches), 1)
+            self.assertEqual(matches[0]["condition"],
+                             {"op": "eq", "key": "au_dictionary_lookup",
+                              "value": True, "optional": True})
+
+            default_ids = [item["id"] for item in task(task_id)["resources"]]
+            false_ids = [item["id"] for item in task(
+                task_id, context={"au_dictionary_lookup": False})["resources"]]
+            true_ids = [item["id"] for item in task(
+                task_id, context={"au_dictionary_lookup": True})["resources"]]
+            self.assertNotIn(rid, default_ids)
+            self.assertNotIn(rid, false_ids)
+            self.assertEqual(true_ids.count(rid), 1)
+
+            # AU lookup is independent from the FACS detail trigger in both directions.
+            facs_only = {item["id"] for item in task(
+                task_id, context={"facs_detail": True,
+                                  "au_dictionary_lookup": False})["resources"]}
+            au_only = {item["id"] for item in task(
+                task_id, context={"facs_detail": False,
+                                  "au_dictionary_lookup": True})["resources"]}
+            self.assertIn("n2d-p11-act-m05", facs_only)
+            self.assertNotIn(rid, facs_only)
+            self.assertNotIn("n2d-p11-act-m05", au_only)
+            self.assertIn(rid, au_only)
+
+            with self.assertRaises(ConfigError) as error:
+                task(task_id, context={"au_dictionary_lookup": "true"})
+            self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+
     def test_act_crowd_resource_loads_its_declared_shared_dependencies(self):
         ids = {item["id"] for item in task(
             "N2D-P11-ACT-T01", context={"crowd_behavior": True})["resources"]}
