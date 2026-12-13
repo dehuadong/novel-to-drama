@@ -33,7 +33,7 @@
 | AUD-D5-002 | D5 | P11—P14全部正式模块（P11-M01—M09、P12-M01—M08、P13-M01—M04、P14-M01—M05）、对应模板、任务定义、资源注册和相关测试已完成静态交叉核对；未发现新的专业规则正文互相冲突。发现的调用漏载和测试覆盖缺口分别由AUD-D4-003、AUD-D4-015、AUD-D7-005、AUD-D7-017、AUD-D7-020追踪，不属于专业规则语义冲突 | not_an_issue | S1 |
 | AUD-D5-003 | D5/D6 | 旧布局`n2d_validation.py`仍保留来源登记及附属文档要求；该旧核验器已退役，不用于当前P1或任何新版项目验收，无需修复其历史规则，也不得将其要求带入新版技能 | not_an_issue | S1 |
 | AUD-D2-001 | D2 | 旧布局核验器的`UPSTREAM`图仍将P10依赖P9 accepted；该旧门禁属于已退役体系，不再用于新项目、既有项目续作或当前验收。无需修复或与新版规则兼容 | not_an_issue | S2 |
-| AUD-D7-002 | D7 | tests目录31个Python测试文件与5份fixture（4份JSON、1份Markdown）的文件级盘点已完成；本项不代表全部测试函数/断言已完成语义审查。I11-08已逐项静态审查P0—P4共享基础4个测试文件、23个测试函数；I11-09完成P5—P9相关测试、P9交付路由及共享开发工具边界静态审查；I11-10完成P10视觉资产任务、资源装配及提示词测试的限定集合静态审查；I11-11完成P11纵向故事板结构、状态事件、摄影投影及CLI/项目查询测试文件17个函数的静态语义审查；I11-12完成P11横向ACT/CAM/BLOCK三个专业包相关测试的静态语义审查（test_n2d_resources.py全86个函数盘点、其中相关函数定向审查；test_p11_specialist_integration.py全部8个函数）；新增AUD-D7-045—049（confirmed/S2）；EDIT专业方法测试已由I11-13完成限定静态审查并新增AUD-D7-050—055（confirmed/S2）；REAL/MARTIAL/FANTASY三个动作专业包、P12—P14及其余测试函数/断言仍待后续D7批次推进。旧体系测试按AUD-D4-016退役，不纳入新版契约 | needs_research | S1 |
+| AUD-D7-002 | D7 | tests目录31个Python测试文件与5份fixture（4份JSON、1份Markdown）的文件级盘点已完成；本项不代表全部测试函数/断言已完成语义审查。I11-08已逐项静态审查P0—P4共享基础4个测试文件、23个测试函数；I11-09完成P5—P9相关测试、P9交付路由及共享开发工具边界静态审查；I11-10完成P10视觉资产任务、资源装配及提示词测试的限定集合静态审查；I11-11完成P11纵向故事板结构、状态事件、摄影投影及CLI/项目查询测试文件17个函数的静态语义审查；I11-12完成P11横向ACT/CAM/BLOCK三个专业包相关测试的静态语义审查（test_n2d_resources.py全86个函数盘点、其中相关函数定向审查；test_p11_specialist_integration.py全部8个函数）；新增AUD-D7-045—049（confirmed/S2）；EDIT专业方法测试已由I11-13完成限定静态审查并新增AUD-D7-050—055（confirmed/S2）；I11-14已完成REAL写实动作专业包限定范围静态审查并新增AUD-D7-056—061（confirmed/S2）；MARTIAL/FANTASY两个动作专业包、P12—P14及其余测试函数/断言仍待后续D7批次推进。旧体系测试按AUD-D4-016退役，不纳入新版契约 | needs_research | S1 |
 | AUD-D7-033 | D7 | `scripts/n2d_validation.py::validate_configured()`对`scope`、`production_requirements`、`authorization`采用一般truthiness判定；非空字符串`false`会得到PASS。现有P0—P4基础测试只使用正常真值，未覆盖false-like字符串及类型边界；正式JSON Schema/字段类型契约尚待确认，因此暂为probable | probable | S2 |
 | AUD-D7-034 | D7 | `tests/test_n2d_scope.py::ScopeTests.test_explicit_scope_and_dependencies`只覆盖shared owner、其他工作线排除和owner缺失；未测试`shared_with`授权与引用方`shared=true`同时满足时的跨线成功路径，也未分别断言缺少声明/目标授权时失败。当前phase-validation-spec明确要求两侧授权，现有测试无法守住该权限契约 | confirmed | S2 |
 | AUD-D7-035 | D7 | `tests/fixtures/cross_stage_skill_routing_cases.json`缺少“用户直接提供已有剧本并授权进入P10”的自然语言请求及对应路由断言；`test_production_without_frontend`、`test_production_lifecycle`只以结构化配置验证production独立初始化/P10可运行，未验证自然语言入口识别和用户剧本版本/范围承接 | confirmed | S2 |
@@ -58,6 +58,12 @@
 | AUD-D7-053 | D7 | EDIT-M04缺少同镜跨生成段、段内多镜、隐藏缝许可及世界状态继承的组合语义测试；面板隐式切点和P12结构测试不能替代EDIT剪辑边界判断 | confirmed | S2 |
 | AUD-D7-054 | D7 | EDIT-M05缺少J/L切、声桥、对白/反应时序、人物实际可闻范围及P12/P13声音事实源边界的专业语义正反例；现有edit_link测试只验证P13记录结构/编译 | confirmed | S2 |
 | AUD-D7-055 | D7 | EDIT-T02/T03缺少只读诊断/审查、明确授权局部修订、越界写回拒绝、责任源回退和原任务复验的任务级行为测试 | confirmed | S2 |
+| AUD-D7-056 | D7 | REAL-M01/M02测试只验证资源装配；缺少已确认前态→可见动作/事件→结果→后态的语义正反例，以及无依据复位、伤损/环境反馈、失衡恢复和静态表演边界测试 | confirmed | S2 |
+| AUD-D7-057 | D7 | REAL-M03测试只验证动作摄影资源条件装配；缺少机位可达、运动幅度与景别、真实遮挡、空间轴线、焦点转换及画面可读性的镜头情境级正反例 | confirmed | S2 |
+| AUD-D7-058 | D7 | REAL-M04测试只验证风格索引资源装配及章节存在；缺少角色身份/P10资产绑定、角色间可辨性、无依据风格漂移、有依据变化及风格标签不得替代动作/资产事实的语义测试 | confirmed | S2 |
+| AUD-D7-059 | D7 | REAL-M05测试只验证多人条件资源装配；缺少多人主/次行动线、动态注意力锚点、信息可达与反应时序、多轴关系、戏剧状态轮转及跨段连续性的合成正反例 | confirmed | S2 |
+| AUD-D7-060 | D7 | REAL-T02/T03测试只验证任务/资源装配；缺少纯诊断/审查只读、明确授权局部修订、越界写回拒绝、project affected、原任务恢复及按原判据复验的任务级行为测试 | confirmed | S2 |
+| AUD-D7-061 | D7 | REAL集成测试只验证共享资源装配和兄弟任务隔离；缺少REAL与ACT/CAM/BLOCK/EDIT/M07/P10之间的事实源、判据责任方、问题责任源、授权写回和专业复验边界的合成场景正反例 | confirmed | S2 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | resolved | S1 |
 | AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。`test_p10_prompt_examples.py`也未检查CHAR-8示例的四格母版引用。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | resolved | S1 |
 | AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | resolved | S2 |
@@ -649,3 +655,14 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 新增AUD-D7-050—055，均confirmed/S2，分别涉及导演切点授权、镜序/节奏/省略、转场语义、剪辑点与生成边界、声画剪辑语义及T02/T03只读/授权修订闭环。
 - AUD-D7-002继续needs_research/S1；REAL/MARTIAL/FANTASY及P12—P14后续测试审查尚未完成。
 - 本批仅静态审查与文档登记；未运行Python测试、CLI、项目辅助核验、CI、真实剪辑时间线、真实模型或媒体验证。报告状态为`reviewed_static_partial`。
+
+
+### I11-14（D7）复核记录
+
+- 报告：[I11-14 P11 REAL写实动作专业方法测试断言语义审查](I11-14-p11-real-test-semantic-review.md)。
+- 审查基线：I11-13合并提交 `b3f9dfa911a8cd86509ca69ef1d7f5751caa62ea`；审查分支：`audit/i11-14-real-test-review`。
+- 覆盖：REAL入口、T01—T03、M01—M06、任务/资源注册、共享世界状态/动作构思/专业审查契约；盘点`test_n2d_resources.py`全部86个函数、`test_p11_specialist_integration.py`全部8个、`test_n2d_storyboard.py`全部17个、`test_n2d_validation.py`全部48个函数，并逐项审查REAL专属与直接相关接口测试。
+- 新增AUD-D7-056—061，均confirmed/S2，分别涉及动作因果/反馈/前后态、动作摄影可见性、角色动作视觉签名、多人行动线与注意力、T02/T03只读/授权修订闭环及跨专业事实源/写回责任边界。
+- 未发现新的已确认REAL资源注册/装配漏载问题；现有测试主要保护机械装配，不足以证明专业方法判断。
+- AUD-D7-002继续needs_research/S1；MARTIAL/FANTASY、P12—P14及其他未审查断言仍待后续批次。
+- 本批仅静态审查与文档登记；未运行Python测试、CLI、项目辅助核验、CI、真实项目演练、真实模型或媒体验证。报告状态为`reviewed_static_partial`。
