@@ -8071,6 +8071,2787 @@
         ]
       },
       "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-FANTASY-T01",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-FANTASY",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-fantasy-t01",
+        "n2d-p11-fantasy-m01",
+        "n2d-p11-fantasy-m07"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-fantasy-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spell_energy",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "spell_energy",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m02",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m02",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_cast",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_cast",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_cast",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-combat-construction-and-load",
+          "condition": {
+            "op": "eq",
+            "key": "complex_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "complex_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-beat",
+          "condition": {
+            "op": "eq",
+            "key": "beat_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "action_camera",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-camera-close",
+          "condition": {
+            "op": "eq",
+            "key": "close_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-camera-feedback",
+          "condition": {
+            "op": "eq",
+            "key": "protective_feedback",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m04",
+          "condition": {
+            "op": "eq",
+            "key": "scale_domain",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "scale_domain",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-formations",
+          "condition": {
+            "op": "eq",
+            "key": "formations",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-arrays",
+          "condition": {
+            "op": "eq",
+            "key": "ultimate_arrays",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-ink",
+          "condition": {
+            "op": "eq",
+            "key": "ink_vfx",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "ink_vfx",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-color",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-scale",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-background",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-motion",
+          "condition": {
+            "op": "eq",
+            "key": "continuous_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "continuous_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "continuous_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "continuous_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-change",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m06",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-color",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-scale",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-background",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m06",
+          "condition": {
+            "op": "eq",
+            "key": "artifact_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-preset-character",
+          "condition": {
+            "op": "eq",
+            "key": "character_signature",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-preset-scene",
+          "condition": {
+            "op": "eq",
+            "key": "scene_preset",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-preset-style",
+          "condition": {
+            "op": "eq",
+            "key": "visual_style",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m09",
+          "condition": {
+            "op": "eq",
+            "key": "director_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m08",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-panel",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_optics",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_optics",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
+          "condition": {
+            "op": "eq",
+            "key": "camera_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-act-entry",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m02",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m04",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-act-entry",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m03",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-block-entry",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m06",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "shot_assembly",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m02",
+          "condition": {
+            "op": "eq",
+            "key": "shot_assembly",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "transition_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m03",
+          "condition": {
+            "op": "eq",
+            "key": "transition_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "workflow-anchors",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "formations",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "ultimate_arrays",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "artifact_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "protective_feedback",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-combat-construction-and-load",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "spell_energy": [
+          true,
+          false
+        ],
+        "persistent_effect": [
+          true,
+          false
+        ],
+        "dynamic_state": [
+          true,
+          false
+        ],
+        "dynamic_cast": [
+          true,
+          false
+        ],
+        "complex_action": [
+          true,
+          false
+        ],
+        "beat_design": [
+          true,
+          false
+        ],
+        "action_camera": [
+          true,
+          false
+        ],
+        "close_action": [
+          true,
+          false
+        ],
+        "protective_feedback": [
+          true,
+          false
+        ],
+        "scale_domain": [
+          true,
+          false
+        ],
+        "formations": [
+          true,
+          false
+        ],
+        "ultimate_arrays": [
+          true,
+          false
+        ],
+        "ink_vfx": [
+          true,
+          false
+        ],
+        "battlefield": [
+          true,
+          false
+        ],
+        "continuous_motion": [
+          true,
+          false
+        ],
+        "form_change": [
+          true,
+          false
+        ],
+        "long_take_battle": [
+          true,
+          false
+        ],
+        "artifact_design": [
+          true,
+          false
+        ],
+        "character_signature": [
+          true,
+          false
+        ],
+        "scene_preset": [
+          true,
+          false
+        ],
+        "visual_style": [
+          true,
+          false
+        ],
+        "director_review": [
+          true,
+          false
+        ],
+        "storyboard_previsualization": [
+          true,
+          false
+        ],
+        "camera_geometry": [
+          true,
+          false
+        ],
+        "camera_optics": [
+          true,
+          false
+        ],
+        "camera_movement": [
+          true,
+          false
+        ],
+        "camera_framing": [
+          true,
+          false
+        ],
+        "acting_reaction": [
+          true,
+          false
+        ],
+        "acting_dialogue": [
+          true,
+          false
+        ],
+        "spatial_layout": [
+          true,
+          false
+        ],
+        "shot_assembly": [
+          true,
+          false
+        ],
+        "transition_design": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-FANTASY-T02",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-FANTASY",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-fantasy-t02",
+        "n2d-p11-fantasy-m01",
+        "n2d-p11-fantasy-m07"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-fantasy-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spell_energy",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "spell_energy",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m02",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m02",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_cast",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_cast",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_cast",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-combat-construction-and-load",
+          "condition": {
+            "op": "eq",
+            "key": "complex_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "complex_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-beat",
+          "condition": {
+            "op": "eq",
+            "key": "beat_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "action_camera",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-camera-close",
+          "condition": {
+            "op": "eq",
+            "key": "close_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-camera-feedback",
+          "condition": {
+            "op": "eq",
+            "key": "protective_feedback",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m04",
+          "condition": {
+            "op": "eq",
+            "key": "scale_domain",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "scale_domain",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-formations",
+          "condition": {
+            "op": "eq",
+            "key": "formations",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-arrays",
+          "condition": {
+            "op": "eq",
+            "key": "ultimate_arrays",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-ink",
+          "condition": {
+            "op": "eq",
+            "key": "ink_vfx",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "ink_vfx",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-color",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-scale",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-background",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-motion",
+          "condition": {
+            "op": "eq",
+            "key": "continuous_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "continuous_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "continuous_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "continuous_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-change",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m06",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-color",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-scale",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-background",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m06",
+          "condition": {
+            "op": "eq",
+            "key": "artifact_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-preset-character",
+          "condition": {
+            "op": "eq",
+            "key": "character_signature",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-preset-scene",
+          "condition": {
+            "op": "eq",
+            "key": "scene_preset",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-preset-style",
+          "condition": {
+            "op": "eq",
+            "key": "visual_style",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m09",
+          "condition": {
+            "op": "eq",
+            "key": "director_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m08",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-panel",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_optics",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_optics",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
+          "condition": {
+            "op": "eq",
+            "key": "camera_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-act-entry",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m02",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m04",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-act-entry",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m03",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-block-entry",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m06",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "shot_assembly",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m02",
+          "condition": {
+            "op": "eq",
+            "key": "shot_assembly",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "transition_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m03",
+          "condition": {
+            "op": "eq",
+            "key": "transition_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "workflow-anchors",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "formations",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "ultimate_arrays",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "artifact_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "protective_feedback",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-combat-construction-and-load",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "spell_energy": [
+          true,
+          false
+        ],
+        "persistent_effect": [
+          true,
+          false
+        ],
+        "dynamic_state": [
+          true,
+          false
+        ],
+        "dynamic_cast": [
+          true,
+          false
+        ],
+        "complex_action": [
+          true,
+          false
+        ],
+        "beat_design": [
+          true,
+          false
+        ],
+        "action_camera": [
+          true,
+          false
+        ],
+        "close_action": [
+          true,
+          false
+        ],
+        "protective_feedback": [
+          true,
+          false
+        ],
+        "scale_domain": [
+          true,
+          false
+        ],
+        "formations": [
+          true,
+          false
+        ],
+        "ultimate_arrays": [
+          true,
+          false
+        ],
+        "ink_vfx": [
+          true,
+          false
+        ],
+        "battlefield": [
+          true,
+          false
+        ],
+        "continuous_motion": [
+          true,
+          false
+        ],
+        "form_change": [
+          true,
+          false
+        ],
+        "long_take_battle": [
+          true,
+          false
+        ],
+        "artifact_design": [
+          true,
+          false
+        ],
+        "character_signature": [
+          true,
+          false
+        ],
+        "scene_preset": [
+          true,
+          false
+        ],
+        "visual_style": [
+          true,
+          false
+        ],
+        "director_review": [
+          true,
+          false
+        ],
+        "storyboard_previsualization": [
+          true,
+          false
+        ],
+        "camera_geometry": [
+          true,
+          false
+        ],
+        "camera_optics": [
+          true,
+          false
+        ],
+        "camera_movement": [
+          true,
+          false
+        ],
+        "camera_framing": [
+          true,
+          false
+        ],
+        "acting_reaction": [
+          true,
+          false
+        ],
+        "acting_dialogue": [
+          true,
+          false
+        ],
+        "spatial_layout": [
+          true,
+          false
+        ],
+        "shot_assembly": [
+          true,
+          false
+        ],
+        "transition_design": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-FANTASY-T03",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-FANTASY",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-fantasy-t03",
+        "n2d-p11-fantasy-m01",
+        "n2d-p11-fantasy-m07"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-fantasy-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spell_energy",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "spell_energy",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m02",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "persistent_effect",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_state",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m02",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_cast",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_cast",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "dynamic_cast",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-combat-construction-and-load",
+          "condition": {
+            "op": "eq",
+            "key": "complex_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "complex_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-beat",
+          "condition": {
+            "op": "eq",
+            "key": "beat_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "action_camera",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-camera-close",
+          "condition": {
+            "op": "eq",
+            "key": "close_action",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-camera-feedback",
+          "condition": {
+            "op": "eq",
+            "key": "protective_feedback",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m04",
+          "condition": {
+            "op": "eq",
+            "key": "scale_domain",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "scale_domain",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-formations",
+          "condition": {
+            "op": "eq",
+            "key": "formations",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-arrays",
+          "condition": {
+            "op": "eq",
+            "key": "ultimate_arrays",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-ink",
+          "condition": {
+            "op": "eq",
+            "key": "ink_vfx",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "ink_vfx",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-color",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-scale",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-background",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "battlefield",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-motion",
+          "condition": {
+            "op": "eq",
+            "key": "continuous_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "continuous_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "continuous_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "continuous_motion",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-change",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m06",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-world-state-contract",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m07",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-state",
+          "condition": {
+            "op": "eq",
+            "key": "form_change",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-color",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-scale",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-battle-background",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m04",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-space",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m06",
+          "condition": {
+            "op": "eq",
+            "key": "artifact_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-preset-character",
+          "condition": {
+            "op": "eq",
+            "key": "character_signature",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-preset-scene",
+          "condition": {
+            "op": "eq",
+            "key": "scene_preset",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-preset-style",
+          "condition": {
+            "op": "eq",
+            "key": "visual_style",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m09",
+          "condition": {
+            "op": "eq",
+            "key": "director_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-m08",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-panel",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_previsualization",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m02",
+          "condition": {
+            "op": "eq",
+            "key": "camera_geometry",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_optics",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_optics",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m04",
+          "condition": {
+            "op": "eq",
+            "key": "camera_movement",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-fantasy-m03",
+          "condition": {
+            "op": "eq",
+            "key": "camera_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m05",
+          "condition": {
+            "op": "eq",
+            "key": "camera_framing",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-act-entry",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m02",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m04",
+          "condition": {
+            "op": "eq",
+            "key": "acting_reaction",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-act-entry",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-act-m03",
+          "condition": {
+            "op": "eq",
+            "key": "acting_dialogue",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-block-entry",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m02",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-block-m06",
+          "condition": {
+            "op": "eq",
+            "key": "spatial_layout",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "shot_assembly",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m02",
+          "condition": {
+            "op": "eq",
+            "key": "shot_assembly",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "p11-edit-entry",
+          "condition": {
+            "op": "eq",
+            "key": "transition_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-edit-m03",
+          "condition": {
+            "op": "eq",
+            "key": "transition_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "workflow-anchors",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "formations",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "ultimate_arrays",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "artifact_design",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-vfx",
+          "condition": {
+            "op": "eq",
+            "key": "protective_feedback",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-combat-construction-and-load",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-tpl-action",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-cam-m03",
+          "condition": {
+            "op": "eq",
+            "key": "long_take_battle",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "optional_context_choices": {
+        "spell_energy": [
+          true,
+          false
+        ],
+        "persistent_effect": [
+          true,
+          false
+        ],
+        "dynamic_state": [
+          true,
+          false
+        ],
+        "dynamic_cast": [
+          true,
+          false
+        ],
+        "complex_action": [
+          true,
+          false
+        ],
+        "beat_design": [
+          true,
+          false
+        ],
+        "action_camera": [
+          true,
+          false
+        ],
+        "close_action": [
+          true,
+          false
+        ],
+        "protective_feedback": [
+          true,
+          false
+        ],
+        "scale_domain": [
+          true,
+          false
+        ],
+        "formations": [
+          true,
+          false
+        ],
+        "ultimate_arrays": [
+          true,
+          false
+        ],
+        "ink_vfx": [
+          true,
+          false
+        ],
+        "battlefield": [
+          true,
+          false
+        ],
+        "continuous_motion": [
+          true,
+          false
+        ],
+        "form_change": [
+          true,
+          false
+        ],
+        "long_take_battle": [
+          true,
+          false
+        ],
+        "artifact_design": [
+          true,
+          false
+        ],
+        "character_signature": [
+          true,
+          false
+        ],
+        "scene_preset": [
+          true,
+          false
+        ],
+        "visual_style": [
+          true,
+          false
+        ],
+        "director_review": [
+          true,
+          false
+        ],
+        "storyboard_previsualization": [
+          true,
+          false
+        ],
+        "camera_geometry": [
+          true,
+          false
+        ],
+        "camera_optics": [
+          true,
+          false
+        ],
+        "camera_movement": [
+          true,
+          false
+        ],
+        "camera_framing": [
+          true,
+          false
+        ],
+        "acting_reaction": [
+          true,
+          false
+        ],
+        "acting_dialogue": [
+          true,
+          false
+        ],
+        "spatial_layout": [
+          true,
+          false
+        ],
+        "shot_assembly": [
+          true,
+          false
+        ],
+        "transition_design": [
+          true,
+          false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
+          true,
+          false
+        ]
+      },
+      "context_choices": {}
     }
   ]
 }
