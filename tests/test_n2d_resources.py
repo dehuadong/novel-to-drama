@@ -1516,7 +1516,7 @@ class FantasyResourceTests(unittest.TestCase):
         )
         for au in expected_aus:
             with self.subTest(au=au):
-                self.assertRegex(content, rf"(?m)^\\| AU{au} \\|")
+                self.assertRegex(content, rf"(?m)^\| AU{au} \|")
         for pair in ("AU6 与 AU7", "AU10 与 AU15", "AU12 与 AU14",
                      "AU23 与 AU24", "AU25、AU26 与 AU27", "AU1 与 AU2",
                      "惊讶与恐惧", "真笑与社交笑"):
