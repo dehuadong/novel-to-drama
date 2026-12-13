@@ -1094,6 +1094,135 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P12-TPL-SOUND"
+    },
+    {
+      "id": "p11-cam-entry",
+      "path": ".agents/skills/cinematography-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P11-CAM",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "p11-block-entry",
+      "path": ".agents/skills/scene-blocking-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P11-BLOCK",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "p11-edit-entry",
+      "path": ".agents/skills/editing-and-transition-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P11-EDIT",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-combat-construction-and-load",
+      "path": ".agents/skills/storyboard-development/references/shared/combat-construction-and-load.md",
+      "kind": "markdown",
+      "version": "1"
+    },
+    {
+      "id": "n2d-p11-real-t01",
+      "path": ".agents/skills/realistic-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-T01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-real-t02",
+      "path": ".agents/skills/realistic-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-T02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-real-t03",
+      "path": ".agents/skills/realistic-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-T03",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-real-m01",
+      "path": ".agents/skills/realistic-combat-design/references/core.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-M01",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-m01",
+        "n2d-p11-tpl-beat"
+      ]
+    },
+    {
+      "id": "n2d-p11-real-m02",
+      "path": ".agents/skills/realistic-combat-design/references/motion-and-feedback.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-M02",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-real-m01",
+        "n2d-p11-world-state-contract",
+        "n2d-p11-m07",
+        "n2d-p11-tpl-state"
+      ]
+    },
+    {
+      "id": "n2d-p11-real-m03",
+      "path": ".agents/skills/realistic-combat-design/references/camera.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-M03",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-real-m02",
+        "p11-cam-entry",
+        "n2d-p11-cam-m01",
+        "n2d-p11-tpl-shot"
+      ]
+    },
+    {
+      "id": "n2d-p11-real-m04",
+      "path": ".agents/skills/realistic-combat-design/references/style-library/index.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-M04",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-real-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-real-m05",
+      "path": ".agents/skills/realistic-combat-design/references/multi-person-scene-design.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-M05",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-real-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-real-m06",
+      "path": ".agents/skills/realistic-combat-design/references/templates-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-M06",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-real-m01",
+        "n2d-p11-tpl-action",
+        "n2d-p11-tpl-shot"
+      ]
     }
   ],
   "model_capabilities": [

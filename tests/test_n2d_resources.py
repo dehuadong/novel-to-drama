@@ -1144,3 +1144,83 @@ class ResourceTests(unittest.TestCase):
         for pack in ("ACT", "CAM", "BLOCK", "EDIT"):
             for n in range(1, 4):
                 self.assertEqual(task(f"N2D-P11-{pack}-T{n:02d}")["dependencies"], [])
+
+    def test_real_independent_tasks_and_exact_module_extraction(self):
+        root = Path(__file__).resolve().parents[1]
+        for n in range(1, 4):
+            tid = f"N2D-P11-REAL-T{n:02d}"
+            result = task(tid)
+            self.assertEqual(result["dependency_order"], [])
+            ids = {r["id"] for r in result["resources"]}
+            self.assertEqual({rid for rid in ids if "-real-" in rid},
+                             {tid.lower(), "n2d-p11-real-m01", "n2d-p11-real-m06"})
+            self.assertTrue({"n2d-p11-tpl-action", "n2d-p11-tpl-shot"} <= ids)
+            self.assertEqual("n2d-p11-m09" in ids, n > 1)
+            body = resource(tid.lower())["content"]
+            self.assertEqual(re.findall(r"<!-- (N2D-P11-REAL-T\d+) -->", body), [tid])
+        for n in range(1, 7):
+            item = resource(f"n2d-p11-real-m{n:02d}")
+            source = (root / item["path"]).read_text(encoding="utf-8")
+            self.assertEqual(item["content"].strip(), source.strip())
+
+    def test_real_conditions_and_absent_branches(self):
+        cases = {
+            "body_motion": "real-m02", "dynamic_state": "m07 tpl-state world-state-contract real-m02",
+            "motion_continuity": "real-m02 tpl-state", "action_camera": "real-m03 real-m02 cam-m01",
+            "style_signature": "real-m04", "multi_person": "real-m05",
+            "complex_action": "combat-construction-and-load", "camera_geometry": "cam-m02",
+            "camera_optics": "cam-m03", "camera_movement": "cam-m04", "camera_framing": "cam-m05",
+            "acting_reaction": "act-m02 act-m04", "acting_dialogue": "act-m03",
+            "spatial_layout": "block-m02 block-m06", "crowd_layout": "real-m05 block-m04",
+            "prop_interaction": "block-m05 real-m02", "shot_assembly": "edit-m02",
+            "transition_design": "edit-m03", "continuity_boundary": "edit-m04",
+            "cross_professional_review": "professional-review-contract",
+            "upstream_recovery": "professional-review-contract",
+        }
+        tid = "N2D-P11-REAL-T01"
+        self.assertEqual(set(task(tid)["optional_context_choices"]), set(cases))
+        baseline = {r["id"] for r in task(tid, context=dict.fromkeys(cases, False))["resources"]}
+        for key, names in cases.items():
+            with self.subTest(key=key):
+                ids = {r["id"] for r in task(tid, context={key: True})["resources"]}
+                self.assertTrue({"n2d-p11-" + name for name in names.split()} <= ids - baseline)
+                self.assertEqual("n2d-p11-real-m05" in ids, key in {"multi_person", "crowd_layout"})
+                self.assertEqual("n2d-p11-real-m04" in ids, key == "style_signature")
+        style = resource("n2d-p11-real-m04")
+        self.assertTrue(style["path"].endswith("/style-library/index.md"))
+        self.assertIn("速查索引", style["content"])
+        self.assertIn("风格详解卡：统一写作结构", style["content"])
+        self.assertNotIn("n2d-p11-real-m03", baseline)
+
+    def test_real_composite_does_not_execute_other_tasks(self):
+        for n in range(1, 4):
+            tid = f"N2D-P11-REAL-T{n:02d}"
+            context = dict.fromkeys(task(tid)["optional_context_choices"], True)
+            result = task(tid, context=context)
+            ids = [r["id"] for r in result["resources"]]
+            self.assertEqual(result["dependency_order"], [])
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertEqual([rid for rid in ids if re.search(r"-t\d+$", rid)], [tid.lower()])
+            for pack in ("act", "cam", "block", "edit"):
+                self.assertIn(f"p11-{pack}-entry", ids)
+            for m in range(1, 7):
+                self.assertIn(f"n2d-p11-real-m{m:02d}", ids)
+            self.assertLess(ids.index("n2d-p11-real-m02"), ids.index("n2d-p11-real-m03"))
+
+    def test_real_invalid_context_anchors_and_dependencies(self):
+        for invalid in ("true", 1, None, []):
+            with self.assertRaises(ConfigError) as error:
+                task("N2D-P11-REAL-T02", context={"action_camera": invalid})
+            self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+        rid = "n2d-p11-real-m04"
+        item = resource(rid)
+        for source, code in [(item["content"], "ANCHOR_MISSING"),
+                             (item["content"] * 2, "ANCHOR_AMBIGUOUS")]:
+            with self.assertRaises(ConfigError) as error:
+                extract(source, item["anchor"] if code == "ANCHOR_AMBIGUOUS" else "WRONG")
+            self.assertEqual(error.exception.code, code)
+        for dep, code in [("missing", "RESOURCE_NOT_FOUND"), (rid, "RESOURCE_DEPENDENCY_CYCLE")]:
+            with self.assertRaises(ConfigError) as error:
+                dependency_order([rid], {rid: {"dependencies": [dep]}},
+                                 "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
+            self.assertEqual(error.exception.code, code)

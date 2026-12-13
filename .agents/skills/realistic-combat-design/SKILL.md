@@ -11,9 +11,20 @@ description: 为获准剧本中的写实身体动作、非超自然对抗、运�
 
 ## 任务入口
 
-- **设计｜`N2D-P11-REAL-T01`**：设计符合剧本、角色能力和既有状态的写实身体运动、动作节拍、可见反馈、动作摄影及多人场面组织。
-- **诊改｜`N2D-P11-REAL-T02`**：诊断动作意图、身体运动、接触/反馈因果、前后态、动作连续性或摄影表达的问题。
-- **审查｜`N2D-P11-REAL-T03`**：依据REAL专业方法审查动作可读性、物理可信度、节奏、连续性、摄影协作、安全边界及文本/媒体验证状态。
+<!-- N2D-P11-REAL-T01 -->
+### 设计
+
+设计符合剧本、角色能力和既有状态的写实身体运动、动作节拍、可见反馈、动作摄影及多人场面组织。
+
+<!-- N2D-P11-REAL-T02 -->
+### 诊改
+
+诊断动作意图、身体运动、接触/反馈因果、前后态、动作连续性或摄影表达的问题。先提交诊断，只有明确授权后才能修订责任源并复验。
+
+<!-- N2D-P11-REAL-T03 -->
+### 审查
+
+依据REAL专业方法审查动作可读性、物理可信度、节奏、连续性、摄影协作、安全边界及文本/媒体验证状态。只报告证据、问题与复验条件，不写回。
 
 ## 专业资源与强制阅读
 
@@ -24,12 +35,42 @@ description: 为获准剧本中的写实身体动作、非超自然对抗、运�
 | 任何写实动作设计、诊断、修订 | `references/core.md`（`N2D-P11-REAL-M01`） |
 | 身体运动、接触反馈、动作前后态或跨镜连续性 | `references/motion-and-feedback.md`（`N2D-P11-REAL-M02`）及世界状态契约/实际状态源 |
 | 写实动作镜头、动作摄影、画幅适配、可见性或镜间视觉匹配 | `references/camera.md`（`N2D-P11-REAL-M03`）；需要通用摄影几何/光学/运镜时调用 `../cinematography-design/SKILL.md` 并读取对应方法 |
-| 角色动作视觉签名、风格绑定、动作气质或一致性诊断 | `references/style-library/index.md`（`N2D-P11-REAL-M04`）及索引明确要求的对应风格卡 |
+| 角色动作视觉签名、风格绑定、动作气质或一致性诊断 | `references/style-library/index.md`（`N2D-P11-REAL-M04`）；仅选相关速查条目，角色专用详解按第9节结构引用已有记录，不把第12节迁移来源当成卡片 |
 | 小规模多人场面、多个行动主体、注意力锚点、多轴或多人状态轮转 | `references/multi-person-scene-design.md`（`N2D-P11-REAL-M05`）；真实群像空间分配同时调用 `../scene-blocking-design/SKILL.md` |
 | 所有REAL交付、诊改、专业审查、授权修订与复验 | `references/templates-and-review.md`（`N2D-P11-REAL-M06`） |
 | 涉及动态状态/接触、持物、伤损或跨镜继承 | `../storyboard-development/references/shared/world-state-contract.md`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源 |
 | 复杂动作构思、因果或负载问题 | `../storyboard-development/references/shared/combat-construction-and-load.md`及现有P11动作模板 |
 | 跨专业返修、授权、影响分析和原任务恢复 | `../storyboard-development/references/shared/professional-review-contract.md` |
+
+## 独立任务装配
+
+三个任务均完整读取核心和交付审查模块。调用方根据上述必读表和各模块第2节逐项判断，满足的条件同时传入布尔真值，省略表示未触发。共享入口只提供职责与方法，不执行其他任务。
+
+| 条件键 | 触发对象 |
+|---|---|
+| `body_motion` | 身体运动、反馈或前后态 |
+| `dynamic_state` | 动态状态、接触、持有或伤损 |
+| `motion_continuity` | 跨镜动作继承 |
+| `continuity_boundary` | 剪辑连续性与组接边界 |
+| `action_camera` | 动作镜头、可见性或镜间视觉匹配 |
+| `style_signature` | 动作视觉签名、风格绑定或漂移 |
+| `multi_person` | 多人行动线、焦点、多轴或群像状态轮转 |
+| `complex_action` | 关键动作因果、节奏、多个事件或负载 |
+| `camera_geometry` | 机位几何、轴线 |
+| `camera_optics` | 光学与焦点 |
+| `camera_movement` | 运镜 |
+| `camera_framing` | 构图、画幅适配 |
+| `acting_reaction` | 意图、表情、身体反应 |
+| `acting_dialogue` | 对白、听戏 |
+| `spatial_layout` | 站位、路径、空间连续 |
+| `crowd_layout` | 群像空间分配 |
+| `prop_interaction` | 持物及道具状态变化 |
+| `shot_assembly` | 切点、组接与节奏 |
+| `transition_design` | 转场 |
+| `cross_professional_review` | 跨专业交接、授权修订、影响分析或复验 |
+| `upstream_recovery` | 上游回退与原任务恢复 |
+
+动作摄影同时读取运动反馈、导演决定和摄影核心。简单双人同场不自动触发多人模块。涉及群像空间与个人运动时同时声明各自条件。风格索引不代表存在独立卡片，缺失的角色记录须注明。
 
 ## 机制分流与事实边界
 
