@@ -1526,6 +1526,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-act-au-dictionary",
+          "condition": {
+            "op": "eq",
+            "key": "au_dictionary_lookup",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -1583,6 +1592,10 @@
           false
         ],
         "camera_movement": [
+          true,
+          false
+        ],
+        "au_dictionary_lookup": [
           true,
           false
         ]
@@ -1743,6 +1756,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-act-au-dictionary",
+          "condition": {
+            "op": "eq",
+            "key": "au_dictionary_lookup",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -1800,6 +1822,10 @@
           false
         ],
         "camera_movement": [
+          true,
+          false
+        ],
+        "au_dictionary_lookup": [
           true,
           false
         ]
@@ -1960,6 +1986,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-act-au-dictionary",
+          "condition": {
+            "op": "eq",
+            "key": "au_dictionary_lookup",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -2017,6 +2052,10 @@
           false
         ],
         "camera_movement": [
+          true,
+          false
+        ],
+        "au_dictionary_lookup": [
           true,
           false
         ]
