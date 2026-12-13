@@ -481,7 +481,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p10-m08", ids("N2D-P11-T02", {"complex_space": True}))
         self.assertIn("n2d-p10-tpl-white-block", ids("N2D-P11-T02", {"complex_space": True}))
         self.assertNotIn("n2d-p10-m08", ids("N2D-P11-T02", {"complex_space": False}))
-        self.assertIn("style-fit", ids("N2D-P11-T03", {"action_complexity": False, "spell_vfx": False, "style_fit": True}))
+        self.assertIn("style-fit", ids("N2D-P11-T03", {"real_action": False, "martial_action": False, "fantasy_action": False, "style_fit": True}))
         self.assertIn("n2d-p11-m08", ids("N2D-P11-T04", {"storyboard_artifact": True}))
         self.assertNotIn("n2d-p11-m08", ids("N2D-P11-T04", {"storyboard_artifact": False}))
         for task_id in ("N2D-P11-T02", "N2D-P11-T03", "N2D-P11-T04"):
