@@ -32,6 +32,7 @@
 | 第十四批 | P14提示词组装与最终验收 | [第十四批审查报告](D14-p14-package-assembly-and-final-acceptance-review.md) |
 | 第十五批 | P0—P14全体系集成与七维问题归并 | [第十五批审查报告](D15-p0-p14-integrated-seven-dimension-review.md) |
 | I11-06 | P0—P14专业规则跨层一致性审查（D5） | [I11-06专业规则一致性审查](I11-06-professional-rule-consistency-review.md) |
+| I11-07 | P0—P14事实源归属与职责边界审查（D6） | [I11-07事实源与职责审查](I11-07-fact-source-and-responsibility-review.md) |
 | G01第三批 | P9编辑、审稿职责与事实源专项审查 | [P9事实源审查报告](G01-P9-editorial-fact-source-review.md) |
 | G01第四批（01） | 测试断言语义审查：旧核验器实现与活动测试残留 | [测试语义审查01](G01-D7-test-assertion-semantic-review-01.md) |
 | G01第四批（02） | 测试断言语义审查：P10资产与P11分镜 | [测试语义审查02](G01-D7-test-assertion-semantic-review-02.md) |
