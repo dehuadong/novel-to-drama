@@ -29,7 +29,7 @@
 | AUD-D4-012 | D4/D5 | P10-T04在横向路由中按对象选择模块：场景母版RT-03不列M05道具模块，单独道具RT-04不列M04场景模块；但task-definitions将M04/M05/M06/M09全部设为T04必需资源，无法按对象缩小装配，存在过度加载与路由清单不一致 | resolved | S2 |
 | AUD-D4-013 | D4 | P10-T03允许character_board=char-8并只装配八格模板，但八格模板明文要求图像输入侧引用对应四格身份母版；任务定义没有要求验证该四格母版已存在或已规划。`tests/fixtures/p10_prompt_examples.json`的CHAR-8示例也标记planned但references为空、正文未说明四格母版引用，可能把补充细节板示范成独立身份板 | resolved | S1 |
 | AUD-D1-001 | D1 | 十个技能description逐项核对后，description本身的阶段范围/主要能力/边界总体准确；但总控SKILL第47行称“P10—P14由ai-production-prompt-development统筹”，与同一文件阶段路由表及P14技能正文不一致：P10—P13由各自专项技能执行，P14仅负责全量审查/交付，真正的全局统筹由ancient-text-to-drama承担。该措辞可能导致模型将P10—P13任务误路由至P14 | resolved | S1 |
-| AUD-D3-001 | D3 | P0—P14人工路由矩阵及扩展的自然语言fixture已覆盖P0—P14主要任务对象，PR #181、#186及F-04记录证明自动化路由/资源解析回归已建立；剩余缺口是独立真实模型盲测，尤其局部修订、混合请求、跨阶段回源及新会话恢复的模型实际选择行为 | confirmed | S1 |
+| AUD-D3-001 | D3 | P0—P14人工路由矩阵及当前33项RT-01—RT-33确定性自然语言fixture覆盖主要阶段/对象，测试断言阶段覆盖、入口/任务/模块解析、局部修订边界及部分回退恢复；仍未进行独立真实模型盲测，尤其局部修订、混合请求、跨阶段回源及新会话恢复的模型实际选择行为 | confirmed | S1 |
 | AUD-D5-002 | D5 | P11—P14全部正式模块（P11-M01—M09、P12-M01—M08、P13-M01—M04、P14-M01—M05）、对应模板、任务定义、资源注册和相关测试已完成静态交叉核对；未发现新的专业规则正文互相冲突。发现的调用漏载和测试覆盖缺口分别由AUD-D4-003、AUD-D4-015、AUD-D7-005、AUD-D7-017、AUD-D7-020追踪，不属于专业规则语义冲突 | not_an_issue | S1 |
 | AUD-D5-003 | D5/D6 | 旧布局`n2d_validation.py`仍保留来源登记及附属文档要求；该旧核验器已退役，不用于当前P1或任何新版项目验收，无需修复其历史规则，也不得将其要求带入新版技能 | not_an_issue | S1 |
 | AUD-D2-001 | D2 | 旧布局核验器的`UPSTREAM`图仍将P10依赖P9 accepted；该旧门禁属于已退役体系，不再用于新项目、既有项目续作或当前验收。无需修复或与新版规则兼容 | not_an_issue | S2 |
@@ -550,3 +550,4 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 | AUD-D1-002 | D1 | `storyboard-development`正文T02/T03/T04/T05具备导演层局部诊断、专业审查与返修能力，但frontmatter description仅声明整场协调、镜头取舍、连续性和分镜局部修订，未明确暴露诊断/专业审查意图；可能削弱不带编号的整场导演审查请求入口识别 | confirmed | S2 |
 
 | AUD-D2-002 | D2 | 七个P11横向专业包有21项独立任务定义，但默认`task-log.json`仅预置纵向T01—T05；权威规范未说明横向任务是否动态登记或由何种既有状态记录承载，跨会话状态恢复可能缺少明确承载依据；尚未证明实际状态丢失 | needs_research | S2 |
+| AUD-D3-002 | D3 | 历史`P0-P14-routing-and-rule-matrix.md`仍记载自动化fixture只有14项；当前`cross_stage_skill_routing_cases.json`及`test_cross_stage_skill_routing.py`已明确为33项RT-01—RT-33，历史审查说明过期，可能误导覆盖范围判断 | confirmed | S2 |
