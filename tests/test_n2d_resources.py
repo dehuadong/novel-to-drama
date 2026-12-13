@@ -1590,6 +1590,96 @@ class FantasyResourceTests(unittest.TestCase):
         self.assertIn("fe56359963c38cefec0aa48ec1991eec3e2ad96d", content)
         self.assertNotIn("<!-- N2D-P11-ACT-M06 -->", content)
 
+
+class ActEmotionRecipeTests(unittest.TestCase):
+    def test_emotion_recipe_resource_preserves_source_inventory_and_license(self):
+        root = Path(__file__).resolve().parents[1]
+        rid = "n2d-p11-act-emotion-recipes"
+        path = ".agents/skills/acting-performance-design/references/facs-emotion-recipes.md"
+        registry = index(root, "resource-registry.json", "resources")
+        self.assertIn(rid, registry)
+        entry = registry[rid]
+        self.assertEqual(entry["path"], path)
+        self.assertEqual(entry["anchor"], "N2D-P11-ACT-EMOTION-RECIPES")
+        self.assertEqual(entry["kind"], "markdown")
+        self.assertFalse(entry.get("dependencies"))
+        self.assertEqual(sum(item["path"] == path for item in registry.values()), 1)
+        self.assertEqual(sum(item.get("anchor") == entry["anchor"] for item in registry.values()), 1)
+
+        source = (root / path).read_text(encoding="utf-8")
+        loaded = resource(rid, root=root)
+        self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
+        # Reconstruct the upstream source file (excluding our anchor marker and local provenance appendix)
+        # and verify its Git blob SHA against the pinned source commit.
+        import hashlib
+        upstream = loaded["content"].replace("<!-- N2D-P11-ACT-EMOTION-RECIPES -->\n", "", 1)
+        upstream = upstream.split("\n\n---\n\n## 来源与许可记录\n", 1)[0] + "\n"
+        blob = hashlib.sha1(f"blob {len(upstream.encode('utf-8'))}\0".encode("ascii")
+                            + upstream.encode("utf-8")).hexdigest()
+        self.assertEqual(blob, "3aade0634e06df46bd980940d484bef1aa04bd5d")
+        for section in ("## A. 七大基本情绪", "## B. 笑的家族",
+                        "## C. 控制与压抑类", "## D. 心动与弱势类",
+                        "## E. 掌控与高光类", "## 快速选用表",
+                        "## 来源与许可记录", "## MIT License"):
+            with self.subTest(section=section):
+                self.assertIn(section, loaded["content"])
+        for recipe in ("A1 快乐", "A2 悲伤", "A3 愤怒", "A4 恐惧", "A5 惊讶",
+                       "A6 厌恶", "A7 轻蔑", "B1 杜乡真笑", "B2 社交假笑",
+                       "B3 玩味", "B4 苦笑", "C1 抿唇决心", "C2 高度隐忍",
+                       "C3 紧张", "C4 口是心非", "C5 撒谎", "D1 害羞",
+                       "D2 愣住", "D3 痛苦", "D4 哭", "D5 疲惫",
+                       "E1 挑眉", "E2 来兴致", "E3 单眼 wink", "E4 傲慢", "E5 释然"):
+            with self.subTest(recipe=recipe):
+                self.assertIn(recipe, loaded["content"])
+        self.assertIn("3aade0634e06df46bd980940d484bef1aa04bd5d", loaded["content"])
+        self.assertIn("5b7befe9d5ecde9ee4e624adf4456d4fe89aca2f", loaded["content"])
+        self.assertIn("af3d443ac2edc66dd0eb990c4a8fac2a604df222", loaded["content"])
+        self.assertIn("Copyright (c) 2026 Short-Drama Director Suite contributors", loaded["content"])
+        self.assertIn("THE SOFTWARE IS PROVIDED \"AS IS\"", loaded["content"])
+
+    def test_emotion_recipe_lookup_is_independent_across_all_act_tasks(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "resource-registry.json", "resources")
+        task_registry = index(root, "task-definitions.json", "tasks")
+        rid = "n2d-p11-act-emotion-recipes"
+        for number in range(1, 4):
+            task_id = f"N2D-P11-ACT-T{number:02d}"
+            definition = task_registry[task_id]
+            self.assertEqual(definition["optional_context_choices"]["emotion_recipe_lookup"], [True, False])
+            matches = [x for x in definition["conditional_resources"] if x["resource_id"] == rid]
+            self.assertEqual(len(matches), 1)
+            self.assertEqual(matches[0]["condition"],
+                             {"op": "eq", "key": "emotion_recipe_lookup", "value": True, "optional": True})
+            default_ids = [x["id"] for x in task(task_id)["resources"]]
+            false_ids = [x["id"] for x in task(task_id, context={"emotion_recipe_lookup": False})["resources"]]
+            true_ids = [x["id"] for x in task(task_id, context={"emotion_recipe_lookup": True})["resources"]]
+            self.assertNotIn(rid, default_ids)
+            self.assertNotIn(rid, false_ids)
+            self.assertEqual(true_ids.count(rid), 1)
+
+            # Each lookup trigger must be independent; all six combinations are explicit.
+            for facs, au, recipes in ((True, False, False), (False, True, False),
+                                      (False, False, True), (True, True, False),
+                                      (True, False, True), (False, True, True),
+                                      (True, True, True), (False, False, False)):
+                ctx = {"facs_detail": facs, "au_dictionary_lookup": au,
+                       "emotion_recipe_lookup": recipes}
+                ids = {x["id"] for x in task(task_id, context=ctx)["resources"]}
+                self.assertEqual("n2d-p11-act-m05" in ids, facs)
+                self.assertEqual("n2d-p11-act-au-dictionary" in ids, au)
+                self.assertEqual(rid in ids, recipes)
+            for invalid in ("true", 1, None, []):
+                with self.assertRaises(ConfigError) as error:
+                    task(task_id, context={"emotion_recipe_lookup": invalid})
+                self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+
+    def test_act_skill_explains_independent_recipe_lookup(self):
+        root = Path(__file__).resolve().parents[1]
+        skill = (root / ".agents/skills/acting-performance-design/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("emotion_recipe_lookup=true", skill)
+        self.assertIn("配方仅为候选", skill)
+        self.assertIn("au_dictionary_lookup=true", skill)
+
 class HorizontalDispatchTests(unittest.TestCase):
     def test_controller_examples_resolve_without_vertical_task_execution(self):
         root = Path(__file__).resolve().parents[1]
