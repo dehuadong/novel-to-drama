@@ -50,7 +50,7 @@
 
 | 文件 | 全文件函数盘点 | 本批纳入范围 | 排除/边界 |
 |---|---:|---|---|
-| `tests/test_n2d_resources.py` | 82个测试函数 | ACT/CAM/BLOCK任务装配、专业资源提取、AU/配方来源、跨包路由与handoff相关函数 | 其他P0—P14阶段、EDIT/REAL/MARTIAL/FANTASY方法测试及通用资源提取测试均盘点后排除 |
+| `tests/test_n2d_resources.py` | 86个测试函数 | ACT/CAM/BLOCK任务装配、专业资源提取、AU/配方来源、跨包路由与handoff相关函数 | 其他P0—P14阶段、EDIT/REAL/MARTIAL/FANTASY方法测试及通用资源提取测试均盘点后排除 |
 | `tests/test_p11_specialist_integration.py` | 8个测试函数 | 全部纳入：纵向T02/T03与专业包协作、专业任务资源装配、交接、边界、去重及依赖闭包 | 无；八项均直接涉及横向专业包或其协作 |
 | `tests/test_n2d_storyboard.py` | 17个测试函数 | 不重复审查；仅将BLOCK白模入口测试作为I11-11已审查的接口边界参考 | 故事板/状态/摄影投影主体已由I11-11审查，不在本批重审 |
 | `tests/test_n2d_style_task_assembly.py` | 3个测试函数 | 全部盘点 | 测试的是通用风格任务装配，不检验ACT/CAM/BLOCK专业方法 |
@@ -222,7 +222,7 @@
 
 ## 附录A：`tests/test_n2d_resources.py`全文件函数纳入/排除清单
 
-本文件共82个测试函数。下列标记：
+本文件共86个测试函数。下列标记：
 - **纳入 ACT/CAM/BLOCK**：本批直接审查专业资源装配/来源/协作断言。
 - **排除**：列出并说明所属通用提取、P0—P14其他阶段或其他专业包，不将其计入本批专业方法覆盖。
 
