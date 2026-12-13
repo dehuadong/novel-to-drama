@@ -52,6 +52,14 @@ class ProjectAssetTests(unittest.TestCase):
             change.write_text(json.dumps({"artifact_id": "A1", "revision": "0", "sha256": "0" * 64}), encoding="utf-8")
             code, result = call("affected", "--input", str(change))
             self.assertEqual(code, 2)
+            # B sharing its supplement with A does not grant B access to A's source.
+            self.assertEqual({r["id"] for r in result["result"]["records"]}, {"P-1"})
+            self.assertIn("CROSS_WORKLINE_REFERENCE", [d["code"] for d in result["diagnostics"]])
+            artifacts[0]["shared_with"] = ["B"]
+            (root / "state.json").write_text(json.dumps({
+                "project_id": "demo", "part": "production", "artifacts": artifacts}), encoding="utf-8")
+            code, result = call("affected", "--input", str(change))
+            self.assertEqual(code, 2)
             self.assertEqual({r["id"] for r in result["result"]["records"]}, {"P-1", "V-3"})
             self.assertIn("DEPENDENCY_COVERAGE_UNVERIFIED", [d["code"] for d in result["diagnostics"]])
             change.write_text(json.dumps({"artifact_id": "A3", "revision": "0", "sha256": "0" * 64,

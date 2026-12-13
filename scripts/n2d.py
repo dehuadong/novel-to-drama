@@ -74,6 +74,8 @@ def main(argv=None):
     check.add_argument("--part", choices=["screenplay", "production"], required=True)
     check.add_argument("--phase", required=True)
     check.add_argument("--workline")
+    check.add_argument("--project-manifest", help="Project-relative manifest for explicit paired checks")
+    check.add_argument("--paired-artifact", action="append", help="Artifact ID to compare in both registries")
     envelope = {"schema_version": 1, "operation": None,
                 "scope": {}, "input_versions": {}, "status": "OK",
                 "result": None, "diagnostics": [], "coverage": {}}
@@ -546,7 +548,9 @@ def main(argv=None):
                     envelope["status"], code = "PARTIAL", 2
         elif args.operation == "check":
             from n2d_validation import validate_configured
-            envelope["result"] = validate_configured(args.config, args.part, args.phase, args.workline)
+            envelope["result"] = validate_configured(
+                args.config, args.part, args.phase, args.workline,
+                project_manifest=args.project_manifest, paired_artifacts=args.paired_artifact)
             data, root = load_config(args.config)
             envelope["scope"] = {"project_id": data["project_id"], "part": args.part,
                                  "phase": args.phase, "workline": args.workline}

@@ -48,7 +48,30 @@ def reference_targets(ref, project, rows):
     return targets, None
 
 
-def records(config, workline):
+def shared_with(artifact):
+    lines = artifact.get("shared_with", [])
+    if not isinstance(lines, list) or any(not isinstance(v, str) or not v.strip() for v in lines):
+        raise ConfigError("INVALID_SHARED_SCOPE", str(artifact.get("artifact_id")))
+    return lines
+
+
+def _edge_allowed(row, target, declared, grants):
+    owner = row["scope"]["workline"]
+    target_line = target["scope"]["workline"]
+    if owner == target_line:
+        return True
+    if declared is not True:
+        return False
+    # The querying workline need not own the referencing row. A grant to a
+    # third-party viewer must never authorize an edge between two other lines.
+    if grants is not None:
+        key = (target_line, target["source_locator"]["artifact_id"])
+        return owner in grants.get(key, ())
+    access = target.get("access", {})
+    return access.get("requested_workline") == owner and access.get("shared") is True
+
+
+def records(config, workline, *, grants=None):
     data, root = load_config(config)
     part = select_part(data, "production")
     state = read_json(inside(root, part["state_path"]))
@@ -57,14 +80,20 @@ def records(config, workline):
     result, diagnostics, seen = [], [], set()
     if not workline.strip():
         raise ConfigError("MISSING_FIELD", "workline")
+    if workline == "shared":
+        raise ConfigError("INVALID_WORKLINE", workline)
+    if grants is None:
+        grants = {}
     for artifact in state.get("artifacts", []):
-        shared = artifact.get("shared_with", [])
-        if not isinstance(shared, list) or any(not isinstance(v, str) for v in shared):
-            raise ConfigError("INVALID_SHARED_SCOPE", str(artifact.get("artifact_id")))
+        shared = shared_with(artifact)
         if artifact.get("workline") != workline and workline not in shared:
             continue
         if artifact.get("kind") not in ("asset_inventory", "asset_supplement", "storyboard", "generation_segments", "reference_plan", "audio_editing_plan"):
             continue
+        key = (artifact["workline"], artifact["artifact_id"])
+        if key in grants and grants[key] != shared:
+            raise ConfigError("INVALID_SHARED_SCOPE", str(key))
+        grants[key] = shared
         path = inside(root, artifact["path"])
         raw = path.read_bytes()
         source = raw.decode("utf-8")
@@ -120,12 +149,15 @@ def records(config, workline):
                                    "line": source.count("\n", 0, match.start()) + 1},
                 "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
     for row in result:
-        for ref in row["payload"].get("uses", []):
+        for ref, declared in _declared_refs(row):
             if is_script_ref(ref, data["project_id"]):
                 continue
             targets, error = reference_targets(ref, data["project_id"], result)
             if error:
                 diagnostics.append({"code": error, "id": row["id"], "ref": ref})
+                continue
+            if any(not _edge_allowed(row, target, declared, grants) for target in targets):
+                diagnostics.append({"code": "CROSS_WORKLINE_REFERENCE", "id": row["id"], "ref": ref})
                 continue
             if any(any(ref[k] != target["version"][k] for k in ("revision", "sha256") if k in ref)
                    for target in targets):
@@ -182,31 +214,43 @@ def build_refs(row):
     return refs
 
 
-def build_graph(rows, project, diagnostics, edge_selectors=None):
+def _declared_refs(row):
+    """Keep query diagnostics and impact traversal on the same build declarations."""
+    refs = [(ref, isinstance(ref, dict) and ref.get("shared") is True) for ref in build_refs(row)]
+    relations = row["payload"].get("relations", [])
+    if not isinstance(relations, list):
+        raise ConfigError("INVALID_RELATIONS", row["id"])
+    for relation in relations:
+        if not isinstance(relation, dict) or relation.get("role") not in (
+                "fact_reference", "build_dependency", "review_baseline", "narrative_continuity"):
+            raise ConfigError("INVALID_RELATION_ROLE", row["id"])
+        if relation["role"] == "build_dependency":
+            ref = relation.get("to")
+            declared = ref.get("shared") if isinstance(ref, dict) else None
+            if "shared" in relation:
+                declared = relation["shared"] is True and (not isinstance(ref, dict)
+                                                           or ref.get("shared", True) is True)
+            refs.append((ref, declared))
+    return refs
+
+
+def build_graph(rows, project, diagnostics, edge_selectors=None, *, grants=None):
     """Only explicit build dependencies participate in cycle detection."""
     def key(row):
         return row["scope"]["workline"], row["id"]
     graph = {key(row): set() for row in rows}
     for row in rows:
-        refs = [(ref, ref.get("shared") is True) for ref in build_refs(row)]
-        relations = row["payload"].get("relations", [])
-        if not isinstance(relations, list):
-            raise ConfigError("INVALID_RELATIONS", row["id"])
-        for relation in relations:
-            if not isinstance(relation, dict) or relation.get("role") not in (
-                    "fact_reference", "build_dependency", "review_baseline", "narrative_continuity"):
-                raise ConfigError("INVALID_RELATION_ROLE", row["id"])
-            if relation["role"] == "build_dependency":
-                refs.append((relation.get("to"), relation.get("shared") is True))
-        for ref, shared in refs:
+        for ref, shared in _declared_refs(row):
             if is_script_ref(ref, project):
                 continue
             targets, error = reference_targets(ref, project, rows)
             if error:
                 diagnostics.append({"code": error, "id": row["id"], "ref": ref})
             for target in targets:
-                if target["scope"]["workline"] != row["scope"]["workline"] and not (shared or target.get("access", {}).get("shared") is True):
-                    diagnostics.append({"code": "CROSS_WORKLINE_REFERENCE", "id": row["id"], "ref": ref})
+                if not _edge_allowed(row, target, shared, grants):
+                    diagnostic = {"code": "CROSS_WORKLINE_REFERENCE", "id": row["id"], "ref": ref}
+                    if diagnostic not in diagnostics:
+                        diagnostics.append(diagnostic)
                     continue
                 graph[key(row)].add(key(target))
                 if edge_selectors is not None:
@@ -248,7 +292,8 @@ def selector_overlap(change, selectors):
 
 def affected(config, workline, artifact_id, revision, sha256, record_id=None, source_workline=None,
              package=None, selector=None):
-    data, root, rows, diagnostics = records(config, workline)
+    grants = {}
+    data, root, rows, diagnostics = records(config, workline, grants=grants)
     candidates = [r for r in rows if r["source_locator"]["artifact_id"] == artifact_id
                   and (source_workline is None or r["scope"]["workline"] == source_workline)]
     if record_id is not None:
@@ -281,7 +326,7 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
     elif not candidates:
         diagnostics.append({"code": "NO_INDEXED_MATCH"})
     edge_selectors = {}
-    graph = build_graph(rows, data["project_id"], diagnostics, edge_selectors)
+    graph = build_graph(rows, data["project_id"], diagnostics, edge_selectors, grants=grants)
     direct_keys = {(r["scope"]["workline"], r["id"]) for r in changed}
     if selector is not None:
         diagnostics.append({"code": "SELECTOR_SCOPE_DECLARED", "detail": "Caller-declared field change; not a verified source diff"})
