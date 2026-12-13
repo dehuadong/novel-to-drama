@@ -1481,7 +1481,7 @@ class FantasyResourceTests(unittest.TestCase):
         # Reassemble each segmented file in source order to detect gaps and overlap.
         files = {}
         for rid, entry in index(root, "resource-registry.json", "resources").items():
-            if rid.startswith(self.prefix) and "/references/" in entry["path"]:
+            if (rid.startswith(self.prefix) or rid == "n2d-p11-tpl-vfx") and "/references/" in entry["path"]:
                 files.setdefault(entry["path"], []).append(combined[rid])
         self.assertEqual(len(files), 11)
         for path, fragments in files.items():
