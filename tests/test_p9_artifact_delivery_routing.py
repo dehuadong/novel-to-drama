@@ -42,11 +42,10 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             "完整剧本.md",
             "P9定稿验收摘要.md",
             "P9下游交接说明.md",
-            "P10/P11/P12不得扫描",
+            "不作为正式剧本交付",
             "当前有效的正式完整剧本入口",
             "不得以目录扫描作为兜底",
-            "production-config",
-            "inputs.script_ref.path",
+            "正式剧本登记必须",
         ):
             self.assertIn(phrase, pipeline)
         for phrase in (
@@ -54,8 +53,7 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             "定稿/完整剧本.md",
             "P9定稿验收摘要.md",
             "P9下游交接说明.md",
-            "production-config",
-            "inputs.script_ref.path",
+            "正式剧本登记必须",
             "不在本次技能整改中迁移",
         ):
             self.assertIn(phrase, skill)
