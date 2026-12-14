@@ -135,8 +135,9 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
                 return json.loads(run.stdout)["result"]["prompt"]
 
-            sys.path.insert(0, str(ROOT / "scripts"))
-            from n2d_templates import compile_template
+            sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
+            import production
+            from production_templates import compile_template
             slots = compile_template("PROP-1")["slots"]
             values = {slot["name"]: "素瓷杯，真实瓷质" for slot in slots if slot["required"]}
             image_prompt = compile_request("image", {
