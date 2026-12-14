@@ -257,14 +257,29 @@ def load_config(path):
 
 
 def script_path(root, data):
-    return (Path(root) / data["script_input"]["path"]).resolve()
+    ref = data.get("script_input", {})
+    if any(not isinstance(ref.get(k), str) or not ref[k].strip() for k in ("path", "revision")):
+        raise Error("SCRIPT_REQUIRED", "path and revision")
+    root = Path(root).resolve()
+    path = (root / ref["path"]).resolve()
+    if not path.is_relative_to(root) and ref.get("external_read_only") is not True:
+        raise Error("EXTERNAL_INPUT_NOT_AUTHORIZED", str(path))
+    if not path.is_file():
+        raise Error("SCRIPT_NOT_FOUND", str(path))
+    return path
 
 
 def read_script(root, data):
     path = script_path(root, data)
-    raw = path.read_bytes()
+    try:
+        raw = path.read_bytes()
+        content = raw.decode("utf-8")
+    except (OSError, UnicodeError) as exc:
+        raise Error("SCRIPT_UNREADABLE", str(path)) from exc
+    if not content.strip():
+        raise Error("SCRIPT_EMPTY", str(path))
     return {"path": str(path), "revision": data["script_input"]["revision"],
-            "sha256": hashlib.sha256(raw).hexdigest(), "content": raw.decode("utf-8")}
+            "sha256": hashlib.sha256(raw).hexdigest(), "content": content}
 
 
 def verify_source_guards(source_guards):
