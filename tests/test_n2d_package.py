@@ -8,7 +8,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from n2d_package import apply_project_index_diagnostics, compile_package, validate_package
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+import production  # Register production specialist modules.
+from production_package import apply_project_index_diagnostics, compile_package, validate_package
 
 
 def package_input():
@@ -233,7 +237,7 @@ class PackageCoverageTests(unittest.TestCase):
 
     def test_duplicate_json_keys_rejected_by_cli(self):
         result = subprocess.run(
-            [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package", "--input", "-"],
+            [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "package", "--input", "-"],
             input='{"schema_version":1,"schema_version":1}', capture_output=True,
             text=True, encoding="utf-8")
         self.assertEqual(result.returncode, 1)
@@ -242,14 +246,14 @@ class PackageCoverageTests(unittest.TestCase):
     def test_cli_json_envelope_and_text_output(self):
         raw = json.dumps(package_input(), ensure_ascii=False)
         result = subprocess.run(
-            [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package", "--input", "-"],
+            [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "package", "--input", "-"],
             input=raw, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         envelope = json.loads(result.stdout)
         self.assertEqual(envelope["operation"], "compile.package")
         self.assertEqual(envelope["result"]["semantic_status"], "NEEDS_REVIEW")
         result = subprocess.run(
-            [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package",
+            [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "package",
              "--input", "-", "--format", "text"],
             input=raw, capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -266,18 +270,9 @@ class PackageCoverageTests(unittest.TestCase):
                 '```json\n'
                 '{"id":"A1","kind":"asset","uses":[]}\n'
                 '```\n', encoding="utf-8")
-            (root / "state.json").write_text(json.dumps({
-                "schema_version": 1, "project_id": "demo", "part": "production",
-                "current_phase": "P10", "status": "pending", "open_questions": [],
-                "artifacts": [{"artifact_id": "P10-ASSETS", "kind": "asset_inventory",
-                               "path": "assets.md", "revision": "r1", "workline": "line-a"}]
-            }), encoding="utf-8")
-            config = base / "config.json"
-            config.write_text(json.dumps({
-                "schema_version": 1, "project_id": "demo", "title": "Demo", "root": "project",
-                "parts": {"production": {"state_path": "state.json"}},
-                "inputs": {"script_ref": {"path": "script.md", "revision": "script-v1"}}
-            }), encoding="utf-8")
+            (root / "production-state.json").write_text(json.dumps({'schema_version': 1, 'current_phase': 'P10', 'status': 'pending', 'open_questions': [], 'artifacts': [{'artifact_id': 'P10-ASSETS', 'kind': 'asset_inventory', 'path': 'assets.md', 'revision': 'r1', 'workline': 'line-a'}], 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-v1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all'}), encoding="utf-8")
+            config = root / "production-project.json"
+            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-v1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
             data = {
                 "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
                 "expected_targets": [{"id": "scene-1"}, {"id": "asset-1"}],
@@ -300,7 +295,7 @@ class PackageCoverageTests(unittest.TestCase):
             source = base / "package.json"
             source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             result = subprocess.run(
-                [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package",
+                [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "package",
                  "--input", str(source), "--config", str(config), "--workline", "line-a"],
                 capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -317,18 +312,9 @@ class PackageCoverageTests(unittest.TestCase):
             source_text = "\n".join(["<!-- N2D-RECORD: A1 -->", "```json", '{"id":"A1","kind":"asset","uses":[]}', "```", ""]) + "\n"
             (root / "assets.md").write_text(source_text, encoding="utf-8")
             (root / "script.md").write_text("剧本输入", encoding="utf-8")
-            (root / "state.json").write_text(json.dumps({
-                "schema_version": 1, "project_id": "demo", "part": "production",
-                "current_phase": "P10", "status": "pending", "open_questions": [],
-                "artifacts": [{"artifact_id": "P10-ASSETS", "kind": "asset_inventory",
-                               "path": "assets.md", "revision": "r1", "workline": "line-a"}]
-            }), encoding="utf-8")
-            config = base / "config.json"
-            config.write_text(json.dumps({
-                "schema_version": 1, "project_id": "demo", "title": "Demo", "root": "project",
-                "parts": {"production": {"state_path": "state.json"}},
-                "inputs": {"script_ref": {"path": "script.md", "revision": "script-v1"}}
-            }), encoding="utf-8")
+            (root / "production-state.json").write_text(json.dumps({'schema_version': 1, 'current_phase': 'P10', 'status': 'pending', 'open_questions': [], 'artifacts': [{'artifact_id': 'P10-ASSETS', 'kind': 'asset_inventory', 'path': 'assets.md', 'revision': 'r1', 'workline': 'line-a'}], 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-v1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all'}), encoding="utf-8")
+            config = root / "production-project.json"
+            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-v1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
             data = {
                 "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
                 "expected_targets": [{"id": "scene-1"}],
@@ -345,7 +331,7 @@ class PackageCoverageTests(unittest.TestCase):
             source = base / "package.json"
             source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             result = subprocess.run(
-                [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package",
+                [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "package",
                  "--input", str(source), "--config", str(config), "--workline", "line-a",
                  "--output", str(root / "assets.md")],
                 capture_output=True, text=True, encoding="utf-8")
@@ -361,7 +347,7 @@ class PackageCoverageTests(unittest.TestCase):
             source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             output.write_text("previous valid package", encoding="utf-8")
             result = subprocess.run(
-                [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package",
+                [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "package",
                  "--input", str(source), "--output", str(output), "--format", "text"],
                 capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(result.returncode, 1)
