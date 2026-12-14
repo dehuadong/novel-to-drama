@@ -303,7 +303,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertTrue(consumers, f"{resource_id} has no registered task consumer")
 
                 for task_id, required, conditions in consumers:
-                    task_entry = next(item for item in task_registry["tasks"] if item["id"] == task_id)
+                    task_entry = task_registry[task_id]
                     required_closure = set(dependency_order(
                         task_entry.get("required_resources", []),
                         resource_registry,
