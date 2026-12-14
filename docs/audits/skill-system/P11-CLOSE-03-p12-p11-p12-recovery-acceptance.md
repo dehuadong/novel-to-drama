@@ -96,11 +96,11 @@ AUD-D7-090指出的测试缺陷已在本批修复：此前测试始终把`curren
 
 ## 5. 测试与CI证据
 
-最终验收提交：`72ca34b7940b77a5ff09325659dea85c326b457c`
+最终实现/测试提交：`72ca34b7940b77a5ff09325659dea85c326b457c`；最终PR head：`44211ab5cda84b331def449436c46b41484600e2`；合并提交：`caf9095a375e94cecf9b404a117eb5c504527bab`
 
-**Push CI passed** [GitHub Actions run 49221368617](https://github.com/dehuadong/novel-to-drama/actions/runs/49221368617)；最终PR CI也已通过：[run 49221991140](https://github.com/dehuadong/novel-to-drama/actions/runs/49221991140)。
+**Push CI passed** [GitHub Actions run 49221368617](https://github.com/dehuadong/novel-to-drama/actions/runs/49221368617)；最终PR CI passed [run 49222208953](https://github.com/dehuadong/novel-to-drama/actions/runs/49222208953)。
 
-- 最终PR head `838167a0` 的Python unittest：**448/448通过**（39.691秒）。
+- 最终PR head `44211ab5` 的Python unittest：**448/448通过**（33.974秒）。
 - Skill validation：**82项检查，0 errors**。
 - Style index只读校验：**74张卡、814个slots，通过**。
 - CI各步骤全部成功。
@@ -111,6 +111,6 @@ AUD-D7-090指出的测试缺陷已在本批修复：此前测试始终把`curren
 
 未验证且不声称：真实模型执行、真实作品的P11专业创作、视频生成或艺术质量验收。未修改`projects/san-sui-ping-yao`。
 
-AUD-D7-091（P10补充/P11专业任务实际产出）与AUD-D7-092（query/affected诊断断言）保持原状态，均不属于本批。AUD-D7-090的整改证据已具备；问题总登记待PR #521合并后转为`resolved`。
+AUD-D7-091（P10补充/P11专业任务实际产出）与AUD-D7-092（query/affected诊断断言）保持原状态，均不属于本批。AUD-D7-090已在PR #521合并后更新为`resolved`。Issue #520已关闭。
 
-**当前状态：实施与Push CI验收通过；PR #521等待用户第二次确认合并。**
+**最终状态：PR #521已合并；实施、测试与CI验收完成。**
