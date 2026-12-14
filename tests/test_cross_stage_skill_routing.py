@@ -80,8 +80,8 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
 
     def test_selected_routes_load_actual_professional_resources(self):
         import sys
-        sys.path.insert(0, str(ROOT / "scripts"))
-        from n2d_resources import task
+        sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
+        from production_resources import task
         cases = [
             ("RT-02", "N2D-P10-T03", {"character_board": "char-4", "group_board": False, "appearance_variant": True}, "n2d-p10-m10"),
             ("RT-05", "N2D-P11-T02", {"complex_space": False}, "n2d-p11-m07"),
