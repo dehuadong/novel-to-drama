@@ -22,7 +22,7 @@
       ],
       "source_type": "researched_full_card",
       "verification_status": "research_text_only",
-      "path": "cards/01.json"
+      "path": "style-card-01.json"
     },
     {
       "id": "02",
@@ -39,7 +39,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/02.json"
+      "path": "style-card-02.json"
     },
     {
       "id": "03",
@@ -56,7 +56,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/03.json"
+      "path": "style-card-03.json"
     },
     {
       "id": "04",
@@ -73,7 +73,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/04.json"
+      "path": "style-card-04.json"
     },
     {
       "id": "05",
@@ -90,7 +90,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/05.json"
+      "path": "style-card-05.json"
     },
     {
       "id": "06",
@@ -112,7 +112,7 @@
       ],
       "source_type": "researched_full_card",
       "verification_status": "research_text_only",
-      "path": "cards/06.json"
+      "path": "style-card-06.json"
     },
     {
       "id": "07",
@@ -134,7 +134,7 @@
       ],
       "source_type": "researched_full_card",
       "verification_status": "research_text_only",
-      "path": "cards/07.json"
+      "path": "style-card-07.json"
     },
     {
       "id": "08",
@@ -151,7 +151,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/08.json"
+      "path": "style-card-08.json"
     },
     {
       "id": "09",
@@ -173,7 +173,7 @@
       ],
       "source_type": "researched_full_card",
       "verification_status": "research_text_only",
-      "path": "cards/09.json"
+      "path": "style-card-09.json"
     },
     {
       "id": "10",
@@ -195,7 +195,7 @@
       ],
       "source_type": "researched_full_card",
       "verification_status": "research_text_only",
-      "path": "cards/10.json"
+      "path": "style-card-10.json"
     },
     {
       "id": "11",
@@ -212,7 +212,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/11.json"
+      "path": "style-card-11.json"
     },
     {
       "id": "12",
@@ -234,7 +234,7 @@
       ],
       "source_type": "researched_full_card",
       "verification_status": "research_text_only",
-      "path": "cards/12.json"
+      "path": "style-card-12.json"
     },
     {
       "id": "13",
@@ -251,7 +251,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/13.json"
+      "path": "style-card-13.json"
     },
     {
       "id": "14",
@@ -268,7 +268,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/14.json"
+      "path": "style-card-14.json"
     },
     {
       "id": "15",
@@ -285,7 +285,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/15.json"
+      "path": "style-card-15.json"
     },
     {
       "id": "16",
@@ -302,7 +302,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/16.json"
+      "path": "style-card-16.json"
     },
     {
       "id": "17",
@@ -319,7 +319,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/17.json"
+      "path": "style-card-17.json"
     },
     {
       "id": "18",
@@ -336,7 +336,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/18.json"
+      "path": "style-card-18.json"
     },
     {
       "id": "19",
@@ -353,7 +353,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/19.json"
+      "path": "style-card-19.json"
     },
     {
       "id": "20",
@@ -370,7 +370,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/20.json"
+      "path": "style-card-20.json"
     },
     {
       "id": "21",
@@ -387,7 +387,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/21.json"
+      "path": "style-card-21.json"
     },
     {
       "id": "22",
@@ -404,7 +404,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/22.json"
+      "path": "style-card-22.json"
     },
     {
       "id": "23",
@@ -421,7 +421,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/23.json"
+      "path": "style-card-23.json"
     },
     {
       "id": "24",
@@ -438,7 +438,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/24.json"
+      "path": "style-card-24.json"
     },
     {
       "id": "25",
@@ -455,7 +455,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/25.json"
+      "path": "style-card-25.json"
     },
     {
       "id": "26",
@@ -472,7 +472,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/26.json"
+      "path": "style-card-26.json"
     },
     {
       "id": "27",
@@ -489,7 +489,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/27.json"
+      "path": "style-card-27.json"
     },
     {
       "id": "28",
@@ -506,7 +506,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/28.json"
+      "path": "style-card-28.json"
     },
     {
       "id": "29",
@@ -523,7 +523,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/29.json"
+      "path": "style-card-29.json"
     },
     {
       "id": "30",
@@ -540,7 +540,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/30.json"
+      "path": "style-card-30.json"
     },
     {
       "id": "31",
@@ -557,7 +557,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/31.json"
+      "path": "style-card-31.json"
     },
     {
       "id": "32",
@@ -574,7 +574,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/32.json"
+      "path": "style-card-32.json"
     },
     {
       "id": "33",
@@ -596,7 +596,7 @@
       ],
       "source_type": "researched_full_card",
       "verification_status": "research_text_only",
-      "path": "cards/33.json"
+      "path": "style-card-33.json"
     },
     {
       "id": "34",
@@ -613,7 +613,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/34.json"
+      "path": "style-card-34.json"
     },
     {
       "id": "35",
@@ -630,7 +630,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/35.json"
+      "path": "style-card-35.json"
     },
     {
       "id": "36",
@@ -647,7 +647,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/36.json"
+      "path": "style-card-36.json"
     },
     {
       "id": "37",
@@ -664,7 +664,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/37.json"
+      "path": "style-card-37.json"
     },
     {
       "id": "38",
@@ -681,7 +681,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/38.json"
+      "path": "style-card-38.json"
     },
     {
       "id": "39",
@@ -703,7 +703,7 @@
       ],
       "source_type": "researched_full_card",
       "verification_status": "research_text_only",
-      "path": "cards/39.json"
+      "path": "style-card-39.json"
     },
     {
       "id": "40",
@@ -720,7 +720,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/40.json"
+      "path": "style-card-40.json"
     },
     {
       "id": "41",
@@ -737,7 +737,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/41.json"
+      "path": "style-card-41.json"
     },
     {
       "id": "42",
@@ -754,7 +754,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/42.json"
+      "path": "style-card-42.json"
     },
     {
       "id": "43",
@@ -771,7 +771,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/43.json"
+      "path": "style-card-43.json"
     },
     {
       "id": "44",
@@ -788,7 +788,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/44.json"
+      "path": "style-card-44.json"
     },
     {
       "id": "45",
@@ -805,7 +805,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/45.json"
+      "path": "style-card-45.json"
     },
     {
       "id": "46",
@@ -822,7 +822,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/46.json"
+      "path": "style-card-46.json"
     },
     {
       "id": "47",
@@ -842,7 +842,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/47.json"
+      "path": "style-card-47.json"
     },
     {
       "id": "48",
@@ -859,7 +859,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/48.json"
+      "path": "style-card-48.json"
     },
     {
       "id": "49",
@@ -876,7 +876,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/49.json"
+      "path": "style-card-49.json"
     },
     {
       "id": "50",
@@ -893,7 +893,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/50.json"
+      "path": "style-card-50.json"
     },
     {
       "id": "51",
@@ -910,7 +910,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/51.json"
+      "path": "style-card-51.json"
     },
     {
       "id": "52",
@@ -932,7 +932,7 @@
       ],
       "source_type": "researched_full_card",
       "verification_status": "research_text_only",
-      "path": "cards/52.json"
+      "path": "style-card-52.json"
     },
     {
       "id": "53",
@@ -949,7 +949,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/53.json"
+      "path": "style-card-53.json"
     },
     {
       "id": "54",
@@ -966,7 +966,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/54.json"
+      "path": "style-card-54.json"
     },
     {
       "id": "55",
@@ -983,7 +983,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/55.json"
+      "path": "style-card-55.json"
     },
     {
       "id": "56",
@@ -1000,7 +1000,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/56.json"
+      "path": "style-card-56.json"
     },
     {
       "id": "57",
@@ -1017,7 +1017,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/57.json"
+      "path": "style-card-57.json"
     },
     {
       "id": "58",
@@ -1034,7 +1034,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/58.json"
+      "path": "style-card-58.json"
     },
     {
       "id": "59",
@@ -1051,7 +1051,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/59.json"
+      "path": "style-card-59.json"
     },
     {
       "id": "60",
@@ -1068,7 +1068,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/60.json"
+      "path": "style-card-60.json"
     },
     {
       "id": "61",
@@ -1085,7 +1085,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/61.json"
+      "path": "style-card-61.json"
     },
     {
       "id": "62",
@@ -1102,7 +1102,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/62.json"
+      "path": "style-card-62.json"
     },
     {
       "id": "63",
@@ -1119,7 +1119,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/63.json"
+      "path": "style-card-63.json"
     },
     {
       "id": "64",
@@ -1141,7 +1141,7 @@
       ],
       "source_type": "researched_full_card",
       "verification_status": "research_text_only",
-      "path": "cards/64.json"
+      "path": "style-card-64.json"
     },
     {
       "id": "65",
@@ -1162,7 +1162,7 @@
       ],
       "source_type": "researched_full_card",
       "verification_status": "research_text_only",
-      "path": "cards/65.json"
+      "path": "style-card-65.json"
     },
     {
       "id": "66",
@@ -1183,7 +1183,7 @@
       ],
       "source_type": "researched_full_card",
       "verification_status": "research_text_only",
-      "path": "cards/66.json"
+      "path": "style-card-66.json"
     },
     {
       "id": "68",
@@ -1200,7 +1200,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/68.json"
+      "path": "style-card-68.json"
     },
     {
       "id": "69",
@@ -1217,7 +1217,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/69.json"
+      "path": "style-card-69.json"
     },
     {
       "id": "71",
@@ -1238,7 +1238,7 @@
       ],
       "source_type": "researched_full_card",
       "verification_status": "research_text_only",
-      "path": "cards/71.json"
+      "path": "style-card-71.json"
     },
     {
       "id": "72",
@@ -1259,7 +1259,7 @@
       ],
       "source_type": "researched_full_card",
       "verification_status": "research_text_only",
-      "path": "cards/72.json"
+      "path": "style-card-72.json"
     },
     {
       "id": "73",
@@ -1276,7 +1276,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/73.json"
+      "path": "style-card-73.json"
     },
     {
       "id": "74",
@@ -1293,7 +1293,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/74.json"
+      "path": "style-card-74.json"
     },
     {
       "id": "75",
@@ -1310,7 +1310,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/75.json"
+      "path": "style-card-75.json"
     },
     {
       "id": "76",
@@ -1327,7 +1327,7 @@
       "narrative_tasks": [],
       "source_type": "original_candidate",
       "verification_status": "research_text_only",
-      "path": "cards/76.json"
+      "path": "style-card-76.json"
     }
   ]
 }

@@ -1417,7 +1417,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertEqual("n2d-p11-real-m05" in ids, key in {"multi_person", "crowd_layout"})
                 self.assertEqual("n2d-p11-real-m04" in ids, key == "style_signature")
         style = resource("n2d-p11-real-m04")
-        self.assertTrue(style["path"].endswith("/style-library/index.md"))
+        self.assertTrue(style["path"].endswith("/realistic-combat-style-index.md"))
         self.assertIn("速查索引", style["content"])
         self.assertIn("风格详解卡：统一写作结构", style["content"])
         self.assertNotIn("n2d-p11-real-m03", baseline)
@@ -1924,7 +1924,7 @@ class P11LegacyModuleCutoverTests(unittest.TestCase):
         action_entry = registry["n2d-p11-tpl-action"]
         self.assertEqual(
             action_entry["path"],
-            ".agents/skills/storyboard-development/references/shared/combat-construction-and-load.md",
+            ".agents/skills/storyboard-development/references/combat-construction-and-load.md",
         )
         self.assertEqual(action_entry["anchor"], "N2D-P11-TPL-ACTION")
         self.assertEqual(sum(item.get("anchor") == "N2D-P11-TPL-ACTION" for item in registry.values()), 1)

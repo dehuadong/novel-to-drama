@@ -6,7 +6,7 @@
 
 设计、诊断、授权修订或审查摄影机运动、连续跟拍、环绕、主观镜头、手持、复合运镜、镜内运动路径或变焦时，必须完整读取本模块与同目录 camera-core.md（N2D-P11-CAM-M01）；涉及几何、机位可达、遮挡与轴线时必须读取 camera-geometry-and-axis.md（N2D-P11-CAM-M02），涉及焦段、景深、变焦或焦点转换必须读取 optics-and-focus.md（N2D-P11-CAM-M03）。交付、诊改和专业审查必须读取 N2D-P11-CAM-M07。设计、诊改及审查分别归 N2D-P11-CAM-T01、N2D-P11-CAM-T02、N2D-P11-CAM-T03，独立专项不依赖整场任务完成。
 
-读取实际获准的场/镜/相位、源稿版本及镜头任务，继承P10媒介、画幅、固定结构和光源，核实P11人物/道具的动态位置、方向、路径、表演/动作节拍。涉及世界事实时必须完整读取 storyboard-development/references/shared/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE；涉及跨专业返修必须读取 storyboard-development/references/shared/professional-review-contract.md。涉及影视动作或超自然表现必须读取对应动作专业方法，而非通过摄影推断机制和结果。
+读取实际获准的场/镜/相位、源稿版本及镜头任务，继承P10媒介、画幅、固定结构和光源，核实P11人物/道具的动态位置、方向、路径、表演/动作节拍。涉及世界事实时必须完整读取 .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE；涉及跨专业返修必须读取 .agents/skills/storyboard-development/references/professional-review-contract.md。涉及影视动作或超自然表现必须读取对应动作专业方法，而非通过摄影推断机制和结果。
 
 运镜是摄影观察的运动设计，不是编排人物动作、改变世界状态、剪辑或生成模型的替代方案。不得把摄影机位变化当成演员位移，不得以屏幕震动证明动作结果，不得以生成段边界当剪辑点。实际切接归EDIT，镜组及叙事授权归导演；具体模型实现和时间域归P12。
 

@@ -6,7 +6,7 @@
 
 构图、主体层级、前中后景、视觉重心、视线流、群像取景、空间揭示、画幅变化与构图诊断必须完整读取本模块及同目录 camera-core.md（N2D-P11-CAM-M01）；机位、反打、遮挡、轴线、摄影几何和顶视图问题必须读取 camera-geometry-and-axis.md（N2D-P11-CAM-M02）；涉及焦距、景深、焦点转换时必须读取 optics-and-focus.md（N2D-P11-CAM-M03）；涉及运动构图、连续路径和尺度运动时必须读取 camera-movement.md（N2D-P11-CAM-M04）。交付、诊改和审查必须读取 N2D-P11-CAM-M07。摄影设计、诊改、审查分别使用 N2D-P11-CAM-T01、N2D-P11-CAM-T02、N2D-P11-CAM-T03；独立专项不依赖整场完成。
 
-以获准的镜头任务、场/镜/相位与版本、P10静态结构/媒介/风格/光源、项目画幅、P11人物/道具位置与朝向、当前表演或动作相位为输入。涉及世界状态必须完整读取 storyboard-development/references/shared/world-state-contract.md 与 storyboard-development/references/storyboard-and-state-templates.md 中 N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE；涉及跨专业诊改、影响及原任务恢复必须读取 storyboard-development/references/shared/professional-review-contract.md。
+以获准的镜头任务、场/镜/相位与版本、P10静态结构/媒介/风格/光源、项目画幅、P11人物/道具位置与朝向、当前表演或动作相位为输入。涉及世界状态必须完整读取 .agents/skills/storyboard-development/references/world-state-contract.md 与 storyboard-development/references/storyboard-and-state-templates.md 中 N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE；涉及跨专业诊改、影响及原任务恢复必须读取 .agents/skills/storyboard-development/references/professional-review-contract.md。
 
 构图只组织摄影机实际可见信息，不能移动世界中的人物/道具、改写走位、改变剧情、发明特效或重选媒介。P10固定事实、BLOCK动态调度、ACT表演、REAL/MARTIAL/FANTASY机制、EDIT切点及导演镜组授权均保持各自责任。没有真实媒体仍可完成文字摄影设计；不虚构精确测量、素材或成片效果。
 

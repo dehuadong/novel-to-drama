@@ -12,8 +12,8 @@
 | 对白、说话人、听者、重音、停顿、抢话、长台词承载 | N2D-P11-ACT-M03，并读取正式剧本原文 |
 | 重大情绪转折、克制/隐忍、连续程式动作、舞蹈/仪式/非对抗演武 | N2D-P11-ACT-M04 |
 | 明确要求FACS/微表情、特写/大特写、口是心非、关键细微情绪、表情稳定性问题 | N2D-P11-ACT-M05；按其触发条件读取AU字典和情绪配方 |
-| 涉及位置、姿态、持物、伤损、实例或跨镜动态状态 | storyboard-development/references/shared/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE及实际状态源 |
-| 两个或以上专业责任方协作、跨专业返修、授权/影响范围/原任务恢复 | storyboard-development/references/shared/professional-review-contract.md |
+| 涉及位置、姿态、持物、伤损、实例或跨镜动态状态 | .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE及实际状态源 |
+| 两个或以上专业责任方协作、跨专业返修、授权/影响范围/原任务恢复 | .agents/skills/storyboard-development/references/professional-review-contract.md |
 | 涉及镜头功能、切点或导演意图 | storyboard-development/references/director-decision-and-beats.md、N2D-P11-M01 |
 | 需要确认模板字段 | storyboard-development/references/director-decision-and-beats.md 中 N2D-P11-TPL-BEAT；storyboard-development/references/storyboard-and-state-templates.md 中 N2D-P11-TPL-SHOT、N2D-P11-TPL-STATE |
 
@@ -251,7 +251,7 @@ AU和配方仅描述虚构角色的可见面部动作，不用于真实人物心
 | 生成段、模型参数、提示词语法与编译 | P12 | 提供已批准的表演可见事实，不能代替P12模型判断 |
 | 跨阶段交付包汇编/验收 | P14 | 提供可追溯源稿和专业结论，不覆盖上游判据 |
 
-跨专业交接、授权修订、project affected、版本更新和原任务恢复，必须遵循 storyboard-development/references/shared/professional-review-contract.md。纯诊断不写回；建议不构成授权；多责任源变更须逐项确认写回责任。修订完成后回到原任务、原对象和原专业判据复验，未完成依赖核对时明确保留未知范围。
+跨专业交接、授权修订、project affected、版本更新和原任务恢复，必须遵循 .agents/skills/storyboard-development/references/professional-review-contract.md。纯诊断不写回；建议不构成授权；多责任源变更须逐项确认写回责任。修订完成后回到原任务、原对象和原专业判据复验，未完成依赖核对时明确保留未知范围。
 
 ## 11. 原创诊断—修复—复验案例
 

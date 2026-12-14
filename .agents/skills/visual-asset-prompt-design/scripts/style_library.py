@@ -6,7 +6,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-LIB = Path(__file__).resolve().parents[1] / "references" / "style-library"
+LIB = Path(__file__).resolve().parents[1] / "references"
 INDEX_FIELDS = ("id", "version", "anchor", "display_name", "aliases", "author_group",
                 "medium", "branches", "technique_tags", "narrative_tasks", "source_type",
                 "verification_status")
@@ -49,17 +49,17 @@ def validate_value(value, schema, path):
 
 def load_cards(lib=LIB):
     schema = read(lib / "style-card.schema.json")
-    rules = read(lib / "fit-rules.json")
+    rules = read(lib / "style-library-fit-rules.json")
     media = set(rules["media"].values())
     cards = {}
     anchors = set()
-    for path in sorted((lib / "cards").glob("*.json")):
+    for path in sorted(lib.glob("style-card-*.json")):
         if path.is_symlink():
             raise ValueError("symlink card: " + path.name)
         card = read(path)
         validate_value(card, schema, path.name)
         key = card["id"]
-        if key != path.stem or key in cards or card["anchor"] != "N2D-STYLE-CARD-" + key or card["anchor"] in anchors:
+        if path.stem != "style-card-" + key or key in cards or card["anchor"] != "N2D-STYLE-CARD-" + key or card["anchor"] in anchors:
             raise ValueError("invalid identity: " + path.name)
         if card["medium"] == rules["branch_medium"]:
             if len(set(card["branches"])) < 2 or not set(card["branches"]) <= media:
@@ -77,7 +77,7 @@ def load_cards(lib=LIB):
 
 def derive(cards):
     return {"schema_version": 1, "anchor": "N2D-STYLE-CATALOG",
-            "cards": [{**{k: card[k] for k in INDEX_FIELDS}, "path": "cards/" + key + ".json"}
+            "cards": [{**{k: card[k] for k in INDEX_FIELDS}, "path": "style-card-" + key + ".json"}
                       for key, card in sorted(cards.items())]}
 
 
@@ -89,18 +89,18 @@ def query(lib, operation, *, key=None, term=None, media=None, tag=None):
     # Never serve recommendations from a stale derived index.
     cards = load_cards(lib)
     catalog = derive(cards)
-    if read(lib / "catalog.json") != catalog:
+    if read(lib / "style-library-catalog.json") != catalog:
         raise ValueError("catalog drift")
     entries = catalog["cards"]
-    rules = read(lib / "fit-rules.json")
+    rules = read(lib / "style-library-fit-rules.json")
     if operation == "list":
         return {"cards": entries}
     if operation == "get":
         entry = next((e for e in entries if e["id"] == key), None)
         if entry is None:
             raise ValueError("unknown style ID: " + str(key))
-        path = lib / "cards" / (key + ".json")
-        if entry["path"] != "cards/" + key + ".json" or not re.fullmatch(r"[0-9]{2,}", key) or path.is_symlink():
+        path = lib / ("style-card-" + key + ".json")
+        if entry["path"] != "style-card-" + key + ".json" or not re.fullmatch(r"[0-9]{2,}", key) or path.is_symlink():
             raise ValueError("invalid card path")
         card = read(path)
         validate_value(card, read(lib / "style-card.schema.json"), path.name)
@@ -181,7 +181,7 @@ def recommend(lib, *, media, tags=(), tasks=(), selected_id=None, limit=5):
 
 
 def extract(lib, *, key, phase, branch=None, hybrid_roles=None, version=None):
-    rules = read(lib / "fit-rules.json")
+    rules = read(lib / "style-library-fit-rules.json")
     if phase not in rules["phase_slots"]:
         raise ValueError("unsupported phase: " + str(phase))
     card = query(lib, "get", key=key)["card"]
@@ -257,7 +257,7 @@ def main():
             return 2 if empty else 0
         cards = load_cards(args.lib)
         catalog = derive(cards)
-        path = args.lib / "catalog.json"
+        path = args.lib / "style-library-catalog.json"
         if args.operation == "build-index":
             with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=args.lib, delete=False) as stream:
                 tmp = Path(stream.name)

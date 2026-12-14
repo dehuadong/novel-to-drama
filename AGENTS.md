@@ -84,7 +84,7 @@
 
 - `drama-director` 是 P1—P9 剧本开发总控；`storyboard-director` 是 P10—P14 导演分镜提示词总控。两者完全平行，分别拥有独立 P0-A/P0-B、配置 Schema 和状态文件。
 - 两个技能入口及 P0 契约已建立；分别使用各自 scripts/drama.py 和 scripts/production.py，默认 dry-run，用户确认后 apply。不得使用旧统一 CLI 或公共 P0。
-- 制作任务/资源注册表及解析器均归属 storyboard-director，根 scripts 只保留开发工具。I-C references 扁平化、I-D 跨技能资源路径整改、I-E 旧总控退役仍独立实施。
+- 制作任务/资源注册表及解析器均归属 storyboard-director，根 scripts 只保留开发工具。各技能 references 仅平级文件；I-D 跨技能资源路径整改、I-E 旧总控退役仍独立实施。
 - `ancient-text-to-drama` 暂保留为迁移源，不是两个新总控的运行时公共服务；完成后续依赖迁移与零引用验收后最后退役。
 
 ## 冲突与用户决定

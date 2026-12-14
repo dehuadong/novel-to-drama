@@ -6,7 +6,7 @@
 
 涉及权力、亲疏、压迫、控制、对峙、逃避、孤立、群体关系及人物关系空间化的设计、诊断、授权修订和审查，必须完整读取本模块、同目录 core.md（N2D-P11-BLOCK-M01）及 spatial-layout-and-paths.md（N2D-P11-BLOCK-M02）。涉及多人对话或群像必须完整读取 N2D-P11-BLOCK-M04；涉及交付、诊改和复验必须读取 N2D-P11-BLOCK-M07。设计、诊改和审查分别使用 N2D-P11-BLOCK-T01、N2D-P11-BLOCK-T02、N2D-P11-BLOCK-T03；独立专项不依赖整场任务。
 
-读取实际获准剧本、导演场/节拍目标（N2D-P11-M01）、人物关系与其当前变化、实际P10空间/资产、当前世界状态和角色能获取的信息。涉及世界状态必须完整读取 storyboard-development/references/shared/world-state-contract.md 与 storyboard-development/references/storyboard-and-state-templates.md 的 N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE；跨专业修订及原任务恢复必须读取 shared/professional-review-contract.md（相对于 storyboard-development/references）。
+读取实际获准剧本、导演场/节拍目标（N2D-P11-M01）、人物关系与其当前变化、实际P10空间/资产、当前世界状态和角色能获取的信息。涉及世界状态必须完整读取 .agents/skills/storyboard-development/references/world-state-contract.md 与 storyboard-development/references/storyboard-and-state-templates.md 的 N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE；跨专业修订及原任务恢复必须读取 shared/professional-review-contract.md（相对于 storyboard-development/references）。
 
 涉及具体表演、对白、听戏、反应、情绪必须调用ACT对应专业方法（N2D-P11-ACT-M01、N2D-P11-ACT-M03、N2D-P11-ACT-M04等按真实问题读取）；摄影几何与可见性必须读取 cinematography-design/references/camera-geometry-and-axis.md（N2D-P11-CAM-M02），构图/画幅必须读取 composition-and-framing.md（N2D-P11-CAM-M05）。人物关系不由画幅、机位或模型便利性反推。BLOCK只设计获准人物关系的空间表达与行动条件，不能新增剧情动机、心理事实、对白、动作结果、出入口控制事实或剪辑决定。纯诊断不写回作品。
 

@@ -27,7 +27,7 @@
 | 反复控制 | 压力变化导致恢复、再次波动，保留连续余态 |
 | 正向情绪 | 喜悦、释然等可直接释放或逐渐展开，不强制痛苦和压抑 |
 | 情绪反差 | 台词与身体表现可不同，但须有剧本支持的目标或掩饰依据 |
-情绪余态不因切镜或生成段边界自动清零。实际姿态、持物、位置及其他动态状态变化须读取 storyboard-development/references/shared/world-state-contract.md、N2D-P11-M07（storyboard-development/references/storyboard-and-state-templates.md）、N2D-P11-TPL-STATE（同文件）和实际状态源；正式状态由 N2D-P11-M07 维护。不可见不等于不存在；内部推断不自动成为世界事实。
+情绪余态不因切镜或生成段边界自动清零。实际姿态、持物、位置及其他动态状态变化须读取 .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07（storyboard-development/references/storyboard-and-state-templates.md）、N2D-P11-TPL-STATE（同文件）和实际状态源；正式状态由 N2D-P11-M07 维护。不可见不等于不存在；内部推断不自动成为世界事实。
 
 ## 4. 对白预算与情绪留白
 先按正式原文、实际发声方式、语义停顿、呼吸、行动与听者反应估算时间；没有实际朗读或测量时标为预算。已有计时证据优先，模型容量与时长以实际已确认契约为准。
@@ -71,4 +71,4 @@ P11保留必要的完整动作因果，P12按实际模型契约转译为可见�
 | 程式动作中突闻消息 | 原动作停止或延续须由角色目标及刺激决定，保持支撑与道具状态 |
 
 ## 8. 交付与审查
-逐项检查触发事实、人物目标、阶段选择、行为可见性、信息时序、原文保护、时间预算、四部位协调、旋转锚定、状态连续性及专业职责。纯诊断不写回；授权修订读取 storyboard-development/references/shared/professional-review-contract.md，定位责任源、project affected及原任务复验。未实拍或未运行模型不得宣称效果已验证。
+逐项检查触发事实、人物目标、阶段选择、行为可见性、信息时序、原文保护、时间预算、四部位协调、旋转锚定、状态连续性及专业职责。纯诊断不写回；授权修订读取 .agents/skills/storyboard-development/references/professional-review-contract.md，定位责任源、project affected及原任务复验。未实拍或未运行模型不得宣称效果已验证。

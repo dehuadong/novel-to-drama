@@ -63,7 +63,7 @@ class StyleLibraryTests(unittest.TestCase):
             shutil.copytree(style.LIB, lib)
             card = style.load_cards(lib)["01"]
             card.update(id="77", anchor="N2D-STYLE-CARD-77")
-            path = lib / "cards/77.json"
+            path = lib / "style-card-77.json"
             path.write_text(style.encode(card), encoding="utf-8")
             self.assertEqual(len(style.load_cards(lib)), 75)
             del card["parameters"]["imaging"]
@@ -75,11 +75,11 @@ class StyleLibraryTests(unittest.TestCase):
                 style.load_cards(lib)
 
     def test_catalog_drift_and_rebuild(self):
-        self.assertEqual(style.read(style.LIB / "catalog.json"), style.derive(style.load_cards()))
+        self.assertEqual(style.read(style.LIB / "style-library-catalog.json"), style.derive(style.load_cards()))
         with tempfile.TemporaryDirectory() as d:
             lib = Path(d) / "lib"
             shutil.copytree(style.LIB, lib)
-            path = lib / "catalog.json"
+            path = lib / "style-library-catalog.json"
             original = path.read_bytes()
             path.write_text("{}", encoding="utf-8")
             def invoke(op):
