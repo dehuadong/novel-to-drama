@@ -1666,6 +1666,18 @@
       "version": "1",
       "anchor": "N2D-P11-ACT-EMOTION-RECIPES",
       "include_nested_anchors": false
+    },
+    {
+      "id": "workflow-anchors",
+      "path": ".agents/skills/storyboard-director/references/production-workflow-anchors.md",
+      "kind": "markdown",
+      "version": "1"
+    },
+    {
+      "id": "phase-validation",
+      "path": ".agents/skills/storyboard-director/references/production-phase-validation.md",
+      "kind": "markdown",
+      "version": "1"
     }
   ]
 }
