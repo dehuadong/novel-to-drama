@@ -85,6 +85,16 @@ def validate(payload):
         if shot.get("scene_ref") not in scenes:
             diagnostics.append(_diag("UNRESOLVED_SCENE", "shot scene_ref", shot["id"]))
         _refs(shot, "beat_refs", set(beats), "beat", diagnostics)
+        beat_refs = shot.get("beat_refs", [])
+        if isinstance(beat_refs, list):
+            for beat_id in beat_refs:
+                beat = beats.get(beat_id) if isinstance(beat_id, str) else None
+                if beat is not None and beat.get("scene_ref") != shot.get("scene_ref"):
+                    diagnostics.append(_diag(
+                        "SHOT_BEAT_SCENE_MISMATCH",
+                        "shot and referenced beat must belong to the same scene",
+                        {"shot": shot["id"], "beat": beat_id,
+                         "shot_scene": shot.get("scene_ref"), "beat_scene": beat.get("scene_ref")}))
         if not shot.get("beat_refs"):
             diagnostics.append(_diag("MISSING_BEAT_MAPPING", "shot requires explicit beat mapping", shot["id"]))
         if not isinstance(shot.get("camera"), dict) or not shot["camera"]:
@@ -94,6 +104,14 @@ def validate(payload):
             if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
                 diagnostics.append(_diag("INVALID_DURATION", "planned_duration must be a nonnegative number", shot["id"]))
         _refs(shot, "state_event_refs", set(events), "state_event", diagnostics)
+        for event_id in shot.get("state_event_refs", []) if isinstance(shot.get("state_event_refs", []), list) else []:
+            event = events.get(event_id) if isinstance(event_id, str) else None
+            view = event.get("shot_or_phase_ref") if event is not None else None
+            if event is not None and view != {"kind": "shot", "id": shot["id"]}:
+                diagnostics.append(_diag(
+                    "EVENT_OWNER_MISMATCH",
+                    "state event reference must point back to its owning shot",
+                    {"owner": shot["id"], "event": event_id, "event_view": view}))
         camera = shot.get("camera")
         if camera is not None and not isinstance(camera, dict):
             diagnostics.append(_diag("INVALID_CAMERA", "camera must be an object", shot["id"]))
@@ -103,6 +121,14 @@ def validate(payload):
         if not phase.get("shot_refs"):
             diagnostics.append(_diag("MISSING_PHASE_SHOT_MAPPING", "phase requires explicit shot mapping", phase["id"]))
         _refs(phase, "state_event_refs", set(events), "state_event", diagnostics)
+        for event_id in phase.get("state_event_refs", []) if isinstance(phase.get("state_event_refs", []), list) else []:
+            event = events.get(event_id) if isinstance(event_id, str) else None
+            view = event.get("shot_or_phase_ref") if event is not None else None
+            if event is not None and view != {"kind": "phase", "id": phase["id"]}:
+                diagnostics.append(_diag(
+                    "EVENT_OWNER_MISMATCH",
+                    "state event reference must point back to its owning phase",
+                    {"owner": phase["id"], "event": event_id, "event_view": view}))
         if phase.get("action_ref") is not None and phase["action_ref"] not in action_ids:
             diagnostics.append(_diag("UNRESOLVED_ACTION", "phase action_ref", phase["id"]))
         # Overlapping phase intervals are legal; no exclusivity assumption is made.
@@ -189,22 +215,28 @@ def apply_events(initial_states, events):
         if not isinstance(current, dict):
             diagnostics.append(_diag("UNRESOLVED_INSTANCE", "initial state missing", instance))
             continue
-        conflicts, unknown = [], []
+        conflicts, unknown, missing = [], [], []
         for field, transition in event["changes"].items():
             if not isinstance(transition, dict) or "to" not in transition:
                 conflicts.append(field)
                 continue
             if field not in current or current[field] is None:
                 unknown.append(field)
-            elif "from" in transition and current[field] != transition["from"]:
+            elif "from" not in transition:
+                missing.append(field)
+            elif current[field] != transition["from"]:
                 conflicts.append(field)
+        if unknown:
+            diagnostics.append(_diag("STATE_PRECONDITION_UNVERIFIED", "event not applied; current state unknown", {
+                "event": event.get("id"), "instance": instance, "fields": unknown}))
+            continue
         if conflicts:
             diagnostics.append(_diag("STATE_PRECONDITION_CONFLICT", "event not applied; pre-state mismatch", {
                 "event": event.get("id"), "instance": instance, "fields": conflicts}))
             continue
-        if unknown:
-            diagnostics.append(_diag("STATE_PRECONDITION_UNVERIFIED", "event not applied; current state unknown", {
-                "event": event.get("id"), "instance": instance, "fields": unknown}))
+        if missing:
+            diagnostics.append(_diag("STATE_PRECONDITION_MISSING", "event not applied; explicit from pre-state required", {
+                "event": event.get("id"), "instance": instance, "fields": missing}))
             continue
         # Commit all field updates only after every precondition passed.
         updated = dict(current)
