@@ -50,6 +50,7 @@
 | I11-22 | P0—P14路由、模块引用、风格任务装配及相关Fixture测试补审（D7） | [I11-22路由/模块/风格任务装配测试审查](I11-22-p0-p14-routing-module-style-test-review.md) |
 | I11-23 | P10模板、提示词引用与74张风格卡测试语义补审（D7） | [I11-23 P10模板/引用/风格库审查](I11-23-p10-template-prompt-reference-style-library-review.md) |
 | I11-24 | P0—P14资源装配与回退测试逐方法审查（D7） | [I11-24资源装配测试审查](I11-24-n2d-resources-test-review.md) |
+| I11-25 | P10—P12工件路由与原任务恢复验收测试逐方法审查（D7） | [I11-25工件路由与恢复验收审查](I11-25-p10-p12-artifact-routing-acceptance-review.md) |
 | G01第三批 | P9编辑、审稿职责与事实源专项审查 | [P9事实源审查报告](G01-P9-editorial-fact-source-review.md) |
 | G01第四批（01） | 测试断言语义审查：旧核验器实现与活动测试残留 | [测试语义审查01](G01-D7-test-assertion-semantic-review-01.md) |
 | G01第四批（02） | 测试断言语义审查：P10资产与P11分镜 | [测试语义审查02](G01-D7-test-assertion-semantic-review-02.md) |
