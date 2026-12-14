@@ -5,7 +5,7 @@
 - PR：[ #521](https://github.com/dehuadong/novel-to-drama/pull/521)
 - 对应问题：AUD-D7-090（S1）
 - 实施分支：`fix/p11-close-03-task-recovery`
-- 验收提交：`72ca34b7940b77a5ff09325659dea85c326b457c`
+- 实现/测试提交：`72ca34b7940b77a5ff09325659dea85c326b457c`；最终PR提交：`838167a0e84ab4627817bd7be7e958c18551371e`
 - 验收范围：仅P12-T03→P11-T03→P12-T03直接任务恢复闭环；不扩展到其他D7问题。
 
 ## 1. 结论
@@ -98,9 +98,9 @@ AUD-D7-090指出的测试缺陷已在本批修复：此前测试始终把`curren
 
 最终验收提交：`72ca34b7940b77a5ff09325659dea85c326b457c`
 
-**Push CI passed** [GitHub Actions run 49221368617](https://github.com/dehuadong/novel-to-drama/actions/runs/49221368617)
+**Push CI passed** [GitHub Actions run 49221368617](https://github.com/dehuadong/novel-to-drama/actions/runs/49221368617)；最终PR CI也已通过：[run 49221991140](https://github.com/dehuadong/novel-to-drama/actions/runs/49221991140)。
 
-- Python unittest：**448/448通过**（32.142秒）。
+- 最终PR head `838167a0` 的Python unittest：**448/448通过**（39.691秒）。
 - Skill validation：**82项检查，0 errors**。
 - Style index只读校验：**74张卡、814个slots，通过**。
 - CI各步骤全部成功。
