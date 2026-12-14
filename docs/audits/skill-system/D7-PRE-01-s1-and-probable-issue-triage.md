@@ -1,5 +1,8 @@
 # D7-PRE-01：S1事实复核与probable问题定性预研
 
+> **当前有效决定（2026-12-14，Issue #513）：** 用户明确确认 Seedance 2.5 文本字符上限为15000；不得关联无关平台参数。下文是历史审查时的记录/判断，关于撤销该上限或认定该值未确认的建议已被此决定取代；当前能力配置与回归以 #513 的验收为准。
+
+
 - 工单：[Issue #506](https://github.com/dehuadong/novel-to-drama/issues/506)，父工单[#244](https://github.com/dehuadong/novel-to-drama/issues/244)，设计工单[#504](https://github.com/dehuadong/novel-to-drama/issues/504)。
 - 基线：`implementation/p11-specialist-integration`，PR #505 squash合并提交 `1a4daed7b591a774fa7cdd0c48d6a22e54b1c5f6`。开工时比较结果identical。
 - 依据：[D7整改设计](D7-global-remediation-design.md)、[问题登记](issue-register.md)、[七维框架](../../standards/skill-system-comprehensive-audit-framework.md)、AGENTS.md。
@@ -55,11 +58,11 @@ A包最小边界：先迁移六个结构检查到独立现行测试文件，再�
 | max_reference_counts | 30图/10视频/10音频 | 50图/10视频/10音频 | 同上；非推荐必须用满 |
 | max_duration_seconds | 30 | 45 | 同上，非最短时长 |
 | max_total_references | 50 | 70 | Seedance为三类上限算术和，不单列声称官方独立综合容量；HappyWan用户明确最多70 |
-| max_text_characters | 15000 → 建议null | 25000 | Seedance登记1682—83明确Runway API预算，不是Seedance证据；HappyWan用户2026-12-09提供，尚未独立核验 |
+| max_text_characters | 15000 → 建议null | 25000 | Seedance登记1682—83明确无关平台预算，不是Seedance证据；HappyWan用户2026-12-09提供，尚未独立核验 |
 | evidence_url / verified_on | Seed官方URL/登记2026-12-06 | null/null | 字段级来源必须分别解释；不得以同条URL覆盖所有数值 |
 | 其他统一最短时长、参考总时长、平台专属token/字符限制 | 未确认 | 未提供者不推断 | 留空/待核实，不引入硬拒绝 |
 
-本批再次打开[Seed官方发布公告](https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5)（公告2026-07-31），核对单次30秒与30图/10视频/10音频（亦见[英文发布](https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5)）。未取得Seedance统一15000字符硬限制的字段级来源；此前Runway具体外部入口/端点未在当前登记保存，不能反向推断其适用于Seedance，亦不需要重新探索Runway容量来撤销错配。HappyWan按已确认用户参数作为本项目配置，不宣称获得厂商独立验证。保留合法计划素材占位；未确认能力不阻止文本设计。
+本批再次打开[Seed官方发布公告](https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5)（公告2026-07-31），核对单次30秒与30图/10视频/10音频（亦见[英文发布](https://seed.bytedance.com/en/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5)）。未取得Seedance统一15000字符硬限制的字段级来源；此前无关平台具体外部入口/端点未在当前登记保存，不能反向推断其适用于Seedance，亦不需要重新探索无关平台容量来撤销错配。HappyWan按已确认用户参数作为本项目配置，不宣称获得厂商独立验证。保留合法计划素材占位；未确认能力不阻止文本设计。
 
 实际调用：`scripts/n2d_resources.py::model_capability` 163起从注册表取模型；`scripts/n2d_video.py::compile_video` 372—425，先validate_segment，再拼七段式正文（398），399—405从segment.model_key取得caps的max_text_characters，非None且len(prompt)>该值则抛MODEL_TEXT_LIMIT_EXCEEDED。测试`tests/test_n2d_video.py::test_model_text_character_boundary` 71—93先验证HappyWan 25000成功、25001失败，再将同文本换Seedance要求失败，重新构造15000成功、15001失败。故实际编译硬拒绝已静态确定，不是注释或推荐预算。未知字段None的编译分支已存在。其他验证逻辑与项目来源检查不得随错误限制移除。
 
