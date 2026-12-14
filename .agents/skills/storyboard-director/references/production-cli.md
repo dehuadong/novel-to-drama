@@ -1,0 +1,78 @@
+# storyboard-director 独立制作命令行
+
+仅使用 Python 标准库，要求 Python 3.10+，无需安装第三方依赖。
+
+## 独立入口
+
+以下命令从技能仓库根目录运行，FILE、INPUT均替换为实际路径，配置为制作根下 production-project.json，状态为 production-state.json。
+
+```bash
+python .agents/skills/storyboard-director/scripts/production.py init --config FILE --input INPUT
+python .agents/skills/storyboard-director/scripts/production.py init --config FILE --input INPUT --apply
+python .agents/skills/storyboard-director/scripts/production.py config --config FILE
+python .agents/skills/storyboard-director/scripts/production.py task N2D-P0B-T01
+python .agents/skills/storyboard-director/scripts/production.py task N2D-P11-T01
+python .agents/skills/storyboard-director/scripts/production.py task N2D-P11-T03 --context CONTEXT_JSON
+python .agents/skills/storyboard-director/scripts/production.py resource p0b-entry
+python .agents/skills/storyboard-director/scripts/production.py storyboard validate --input STORYBOARD_JSON
+python .agents/skills/storyboard-director/scripts/production.py storyboard apply-events --input STATE_EVENTS_JSON
+python .agents/skills/storyboard-director/scripts/production.py project query --config FILE --workline LINE --kind storyboard --id STORYBOARD_ID
+python .agents/skills/storyboard-director/scripts/production.py project query --config FILE --workline LINE --kind sound_event --id SOUND_EVENT_ID
+python .agents/skills/storyboard-director/scripts/production.py compile package --input PACKAGE_JSON --config FILE --workline LINE
+python .agents/skills/storyboard-director/scripts/production.py check --config FILE --phase P10
+python .agents/skills/storyboard-director/scripts/production.py check --config FILE --phase P11 --workline LINE
+```
+
+当前独立文字编译入口支持 `compile image|preview|video|audio|package`。image复用九个锁定资产模板；preview按已确认面板映射逐页装配。既有template、storyboard及style-library入口保留。实际媒体生成不适用。
+
+制作命令输出JSON；0表示本次机械操作成功，1表示检查失败，2表示未决或无法完成。PARTIAL/UNVERIFIED不是通过；参数解析错误输出INVALID_ARGUMENTS JSON诊断；--help仍输出帮助文本。scope、input_versions及coverage按实际操作返回任务、资源、配置契约版本、剧本版本及检查覆盖计数；未登记版本不推测。当前任务定义已登记P0-B、P10、P11、P12、P13、P14任务；P11条件资源按复杂空间、动作复杂度和术法/VFX实际需求调用。P13声音记录可通过共享项目查询索引；compile audio已支持基于显式P12/P13引用生成文字声音提示词；compile package已支持基于P10–P13显式来源与目标映射生成P14文字交付视图。不得把机械结果当内容验收或自动推进依据。
+
+
+## 初始化与状态命令
+
+`init/config/state/update-state/recover` 的 JSON 结果使用 status、result 或 code/message；成功 0，失败 1。初始化和状态更新默认 dry-run，显式 --apply 才写入；recover 只读取配置与状态。其他制作命令保留 scope、input_versions、diagnostics 和 coverage 封套；0 成功、1 错误、2 未决或部分完成。
+
+### 任务资源锚点边界
+
+`resource-registry.json` 的资源项默认只读取其锚点所属的独立区段；遇到子锚点即停止。这用于让P10等按对象条件装配的模板继续独立控制，避免读取一个模块时顺带装配所有互斥模板。
+
+当一个专业模块的内部子锚点属于该模块不可拆分的完整方法/模板内容，且调用模块就必须读取这些子章节时，资源项可声明 `include_nested_anchors: true`。此时读取器保留内部子锚点，直到下一个完整的阶段任务锚点或模块锚点才停止。只有模块自身确实包含的内部章节才使用该字段；条件调用的独立模板不得借此绕过资源路由，应继续作为独立资源登记。
+
+本次P11/P12完整模块使用该字段；P10对象模板仍由独立资源条件控制。
+
+## `check` 命令的实际范围
+
+`python .agents/skills/storyboard-director/scripts/production.py check --config FILE --phase PHASE [--workline LINE]` 是当前保留的按需项目检查入口。它读取配置指定的状态文件，检查项目/阶段范围一致性；制作部分检查剧本输入、用户授权与制作范围是否已提供；P11—P14可按工作线核对上游阶段已登记的accepted产物及依赖记录。缺少证据时返回UNVERIFIED或PARTIAL，不推断内容正确，也不自动推进阶段。
+
+该命令不是旧式全项目验收器，不执行以下工作：逐回正文校勘、完整剧本质量审稿、人物动机/因果判断、镜头空间与动作合理性判断、真实图像/视频/音频效果评价。此类事项由对应阶段专业技能完成。
+
+### 显式核对同一制作产物的两处登记
+
+仅当同一文件同时承担项目清单交付与生产查询职责时，在现有检查命令上同时提供两个选项。项目清单路径相对配置解析出的项目根目录，产物 ID 可重复指定。只核对所属工作线和当前阶段，不能用共享可见性代替所有权。
+
+```bash
+python .agents/skills/storyboard-director/scripts/production.py check --config FILE --phase P11 --workline LINE --project-manifest PATH --paired-artifact BOARD_ID
+```
+
+检查按清单中的 `artifact_manifest` 读取登记，逐项返回 `PAIRED_REGISTRATION`。缺侧、重复、路径不一致、源文件缺失或共同字段冲突返回失败。用 `project query` 单独核实实际记录，登记检查不解析镜头内容，也不按文件名推断两处必需登记。默认命令不寻找额外清单。失败时按[登记与恢复规则](p0-production-contract.md)修复后复查。
+
+### 共享引用与影响分析
+
+文件所有方的 `shared_with` 控制查询范围。跨工作线构建还需引用方显式声明共享。仅可见但引用未授权的记录会报告 `CROSS_WORKLINE_REFERENCE`，不会沿该边传播变更。目标未进入索引时保留未解析诊断。查询或影响分析返回部分结果时检查诊断，不能据此断言不存在下游影响。
+
+## 其他工具边界
+
+- `init`：按用户提供的配置初始化项目状态；预演默认不写入，只有明确使用`--apply`才执行写入。
+- `config`：读取独立制作项目配置。
+- `task` / `resource`：解析注册任务及其资源，不自动判断项目产物是否已验收。
+- `project query|context|affected`：读取项目索引、上下文或受影响产物关系；不自动重写下游产物。
+- `compile image|preview|video|audio|package`：按显式输入和引用编译文字提示词/交付视图；编译成功不代表专业验收或媒体已生成。
+- `storyboard validate|apply-events`：验证故事板结构或应用明确提供的状态事件。
+
+项目状态、依赖和产物索引只是执行辅助信息；内容审查及用户验收始终独立。CI仅测试技能包、开发脚本和测试，不运行真实项目检查。
+
+### project affected 局部影响（ME05-E-T14/T15）
+变化输入可附加 `selector: {"kind":"field","path":["appearance","face"]}`；构建引用的 Ref.selector 使用同一结构。仅明确不相交的字段路径可排除直接构建边；父子路径、缺失或未知选择器保守纳入。选择器由调用者声明，不代表已核实实际差异；传递构建边仍保守传播，不自动重编或撤销验收。旧输入不变。
+
+### 编译资源版本（ME05-E-T16）
+`compile image` 可指定 `template_sha256`（锁定模板正文摘要）；图像、预演、视频、声音编译可声明 `style_ref: {"id":"01","version":"实际卡版本","sha256":"可选内容摘要"}`。风格摘要按完整卡 JSON 的 UTF-8、键排序、紧凑分隔符计算。版本不符拒绝编译；JSON 输出的 `input_versions.resources` 记录解析身份。未声明风格不推断，声明身份不证明专业参数已正确使用。未声明风格不推断；纯文本输出不包含管理封套。
