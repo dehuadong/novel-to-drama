@@ -130,8 +130,23 @@ class StoryboardStructureTests(unittest.TestCase):
         self.assertEqual(result["coverage"]["scenes"], 18)
         self.assertEqual(result["coverage"]["shots"], 97)
         self.assertEqual(result["coverage"]["phases"], 2)
-        # Multiple phases may map to one shot; overlapping intervals are not rejected.
+        # Multiple phases may map to one shot; one phase may also map to multiple shots.
+        # Overlapping intervals are not rejected.
+        payload = self.build_payload()
+        payload["phases"][0]["shot_refs"] = ["SH001", "SH002"]
+        fanout = validate(payload)
+        self.assertEqual(fanout["status"], "OK", fanout["diagnostics"])
         self.assertEqual(result["coverage"]["panels"], 1)
+
+    def test_shot_rejects_beat_from_another_scene(self):
+        payload = self.build_payload()
+        payload["shots"][0]["beat_refs"] = ["B02"]
+        result = validate(payload)
+        mismatch = [d for d in result["diagnostics"] if d["code"] == "SHOT_BEAT_SCENE_MISMATCH"]
+        self.assertEqual(len(mismatch), 1)
+        self.assertEqual(mismatch[0]["ref"], {
+            "shot": "SH001", "beat": "B02", "shot_scene": "S01", "beat_scene": "S02"})
+        self.assertEqual(result["status"], "ERROR")
 
     def test_unknown_distance_offscreen_presence_and_projection_frames_are_preserved(self):
         payload = self.build_payload()
@@ -187,6 +202,22 @@ class StoryboardStructureTests(unittest.TestCase):
         self.assertEqual(result["diagnostics"][0]["code"], "STATE_PRECONDITION_CONFLICT")
         self.assertEqual(initial["BOX-1"]["holder"], "A")
 
+    def test_known_state_requires_explicit_from_and_keeps_event_atomic(self):
+        initial = {"BOX-1": {"holder": "A", "location": "table"}}
+        result = apply_events(initial, [{
+            "id": "E1", "story_order": 1, "instance_ref": "BOX-1",
+            "changes": {
+                "holder": {"from": "A", "to": "B"},
+                "location": {"to": "B-hand"},
+            },
+        }])
+        self.assertEqual(result["states"], initial)
+        self.assertEqual(result["diagnostics"], [{
+            "code": "STATE_PRECONDITION_MISSING",
+            "detail": "event not applied; explicit from pre-state required",
+            "ref": {"event": "E1", "instance": "BOX-1", "fields": ["location"]},
+        }])
+
     def test_state_events_are_not_reordered_by_the_validator(self):
         result = apply_events({"BOX-1": {"holder": "A", "location": "table"}}, [
             {"id": "E2", "story_order": 2, "instance_ref": "BOX-1", "changes": {"location": {"from": "table", "to": "hand"}}},
@@ -217,6 +248,24 @@ class StoryboardStructureTests(unittest.TestCase):
         payload["shots"][0]["state_event_refs"] = []
         result = validate(payload)
         self.assertIn("EVENT_VIEW_BACKREF_MISSING", {d["code"] for d in result["diagnostics"]})
+
+    def test_shot_cannot_reference_event_owned_by_another_shot(self):
+        payload = self.build_payload()
+        payload["shots"][1]["state_event_refs"] = ["EV-1"]
+        result = validate(payload)
+        mismatch = [d for d in result["diagnostics"] if d["code"] == "EVENT_OWNER_MISMATCH"]
+        self.assertEqual(len(mismatch), 1)
+        self.assertEqual(mismatch[0]["ref"], {
+            "owner": "SH002", "event": "EV-1", "event_view": {"kind": "shot", "id": "SH001"}})
+
+    def test_phase_cannot_reference_event_owned_by_a_shot(self):
+        payload = self.build_payload()
+        payload["phases"][0]["state_event_refs"] = ["EV-1"]
+        result = validate(payload)
+        mismatch = [d for d in result["diagnostics"] if d["code"] == "EVENT_OWNER_MISMATCH"]
+        self.assertEqual(len(mismatch), 1)
+        self.assertEqual(mismatch[0]["ref"], {
+            "owner": "PH-1", "event": "EV-1", "event_view": {"kind": "shot", "id": "SH001"}})
 
     def test_cli_validate_returns_machine_envelope(self):
         payload = self.build_payload()
