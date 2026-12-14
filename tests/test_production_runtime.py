@@ -1,0 +1,92 @@
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ProductionRuntimeTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.skill = self.root / "production"
+        shutil.copytree(ROOT / ".agents/skills/storyboard-director", self.skill)
+        self.cli = self.skill / "scripts/production_state.py"
+        self.project = self.root / "project"
+        self.config = self.project / "production-project.json"
+        self.state = self.project / "production-state.json"
+        self.input = self.root / "input.json"
+        self.script = self.root / "script.txt"
+        self.script.write_text("Script", encoding="utf-8")
+        self.data = {"schema_version": 1, "production_project_id": "demo", "title": "Demo",
+                     "production_root": ".", "scope": {"enabled_phases": ["P10", "P14"]},
+                     "script_input": {"path": str(self.script), "revision": "v1", "scope": "all",
+                                      "external_read_only": True,
+                                      "sha256": hashlib.sha256(self.script.read_bytes()).hexdigest()},
+                     "production_spec": {}, "output_paths": {"P10": "assets"},
+                     "state_file": "production-state.json"}
+        self.input.write_text(json.dumps(self.data))
+
+    def run_cli(self, action, *args, success=True):
+        result = subprocess.run([sys.executable, str(self.cli), action, "--config",
+                                 str(self.config), *args], cwd=self.root,
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
+        return json.loads(result.stdout)
+
+    def test_independent_init_and_external_readonly_script(self):
+        self.run_cli("init", "--input", str(self.input))
+        self.assertFalse(self.project.exists())
+        self.run_cli("init", "--input", str(self.input), "--apply")
+        state = self.run_cli("state")["result"]
+        self.assertEqual([x["phase"] for x in state["phases"]], ["P10", "P14"])
+        self.assertTrue(state["script_input"]["read_only"])
+        self.assertEqual(self.script.read_text(), "Script")
+        self.assertEqual(self.run_cli("recover")["result"]["configuration"], self.data)
+        self.assertEqual(self.run_cli("init", "--input", str(self.input), "--apply",
+                                      success=False)["code"], "TARGET_EXISTS")
+
+    def test_reject_unauthorized_script_and_cross_scope(self):
+        self.data["script_input"]["external_read_only"] = False
+        self.input.write_text(json.dumps(self.data))
+        self.assertEqual(self.run_cli("init", "--input", str(self.input),
+                                      success=False)["code"], "EXTERNAL_INPUT_NOT_AUTHORIZED")
+        self.data["script_input"]["external_read_only"] = True
+        self.data["scope"]["enabled_phases"] = ["P9"]
+        self.input.write_text(json.dumps(self.data))
+        self.run_cli("init", "--input", str(self.input), success=False)
+        self.assertFalse(self.project.exists())
+
+    def test_reject_changed_script(self):
+        self.script.write_text("changed")
+        self.assertEqual(self.run_cli("init", "--input", str(self.input),
+                                      success=False)["code"], "SCRIPT_CHANGED")
+
+    def test_update_state(self):
+        self.run_cli("init", "--input", str(self.input), "--apply")
+        state = json.loads(self.state.read_text())
+        state["phases"][0]["lifecycle"] = "in_progress"
+        self.input.write_text(json.dumps(state))
+        self.run_cli("update-state", "--input", str(self.input))
+        self.assertEqual(json.loads(self.state.read_text())["phases"][0]["lifecycle"], "pending")
+        self.run_cli("update-state", "--input", str(self.input), "--apply")
+        self.assertEqual(json.loads(self.state.read_text()), state)
+
+    def test_registry_uses_production_only(self):
+        cli = ROOT / ".agents/skills/storyboard-director/scripts/production_state.py"
+        for task, code in (("N2D-P0B-T05", 0), ("N2D-P0-T05", 1), ("N2D-P6-T01", 1)):
+            result = subprocess.run([sys.executable, str(cli), "task", task], cwd=self.root,
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+            payload = json.loads(result.stdout)
+            if code == 0:
+                self.assertEqual(payload["result"]["id"], task)
+                self.assertNotIn("ancient-text-to-drama", result.stdout)
+            else:
+                self.assertEqual(payload["code"], "TASK_NOT_FOUND")
