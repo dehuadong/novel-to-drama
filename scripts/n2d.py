@@ -45,13 +45,15 @@ def main(argv=None):
     prompt = sub.add_parser("prompt-check")
     prompt.add_argument("--input", required=True)
     project = sub.add_parser("project")
-    project.add_argument("action", choices=["query", "context", "affected"])
+    project.add_argument("action", choices=["query", "context", "affected", "handoff", "resume"])
     project.add_argument("--config", required=True)
     project.add_argument("--workline", required=True)
     project.add_argument("--kind")
     project.add_argument("--id")
     project.add_argument("--at")
     project.add_argument("--input")
+    project.add_argument("--upstream-complete", action="store_true")
+    project.add_argument("--impact-reviewed", action="store_true")
     compile_command = sub.add_parser("compile")
     compile_sub = compile_command.add_subparsers(dest="compile_kind", required=True)
     for compile_kind in ("image", "preview", "video", "audio", "package"):
@@ -503,7 +505,7 @@ def main(argv=None):
                 result = query(args.config, args.workline, args.kind, args.id, args.at)
             elif args.action == "context":
                 result = context(args.config, args.workline)
-            else:
+            elif args.action == "affected":
                 if not args.input:
                     raise ConfigError("MISSING_FIELD", "input")
                 change = load_input(args.input)
@@ -515,6 +517,18 @@ def main(argv=None):
                 result = affected(args.config, args.workline, change["artifact_id"],
                                   change["revision"], change["sha256"], change.get("record_id"),
                                   change.get("scope", {}).get("workline"), change.get("package"), change.get("selector"))
+            elif args.action == "handoff":
+                if not args.input:
+                    raise ConfigError("MISSING_FIELD", "input")
+                from n2d_recovery import handoff
+                result = handoff(args.config, args.workline, load_input(args.input))
+            else:
+                if not args.id:
+                    raise ConfigError("MISSING_FIELD", "recovery id")
+                from n2d_recovery import resume
+                result = resume(args.config, args.workline, args.id,
+                                upstream_complete=args.upstream_complete,
+                                impact_reviewed=args.impact_reviewed)
             envelope["result"] = result
             envelope["scope"] = result["scope"]
             envelope["coverage"] = result["coverage"]

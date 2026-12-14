@@ -257,23 +257,81 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             affected_ids = {r["id"] for r in json.loads(affected.stdout)["result"]["records"]}
             self.assertTrue({"PROP-LETTER-01", "SB-001", "SEG-001"} <= affected_ids)
 
-            # A camera/standing problem returns to P11; preserve the exact P12 task and segment.
+            # A camera-projection problem now performs a real P12 -> P11 -> P12
+            # state transition through the project recovery entry points.
             board_v1 = board_path.read_bytes()
-            recovery = {
-                "task": "N2D-P12-T03", "workline": WORKLINE,
-                "range": "episode-001", "path": "P12-video-prompts/episode-001.md",
-                "record": "SEG-001", "completed_boundary": "SHOT-01",
-                "source_task": "N2D-P11-T03", "source_record": "SHOT-02",
-                "return_condition": "camera revised and affected checked",
-            }
-            state = json.loads(state_path.read_text(encoding="utf-8"))
-            state["open_questions"].append(json.dumps(recovery, ensure_ascii=False))
-            state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
             p10_snapshot = {relative: (root / relative).read_bytes() for relative, *_ in specs}
-            board_v2_prose = board_prose.replace("机位在空间西侧朝东。", "机位在主角斜前方，保持入口至柜台主轴。")
+            handoff_request = {
+                "original_task": "N2D-P12-T03",
+                "segment_id": "SEG-001",
+                "source_task": "N2D-P11-T03",
+                "source_record": "SHOT-02",
+                "completed_boundary": "SHOT-01",
+                "question": "SHOT-02 camera projection conflicts with the established room axis.",
+                "return_condition": "P11 camera correction is complete, its registered revision changed, "
+                                    "and project affected confirms SEG-001 for review.",
+                "p11_task_context": {
+                    "real_action": False, "martial_action": False,
+                    "fantasy_action": False, "style_fit": False,
+                },
+                "specialist_task": "N2D-P11-CAM-T02",
+                "specialist_task_context": {
+                    "camera_geometry": True, "cross_professional_review": True,
+                },
+                "p12_task_context": {"model_adapter": "seedance25"},
+            }
+            handoff_input = base / "p11-handoff.json"
+            handoff_input.write_text(json.dumps(handoff_request, ensure_ascii=False), encoding="utf-8")
+            handed = self.cli("project", "handoff", "--config", config,
+                              "--workline", WORKLINE, "--input", handoff_input)
+            self.assertEqual(handed.returncode, 0, handed.stdout + handed.stderr)
+            handoff_result = json.loads(handed.stdout)["result"]
+            recovery = handoff_result["recovery"]
+            self.assertEqual(handoff_result["active_task"],
+                             {"phase": "P11", "task": "N2D-P11-T03"})
+            assembled = handoff_result["assembled_resources"]
+            self.assertIn("n2d-p11-t03", assembled["N2D-P11-T03"])
+            self.assertIn("n2d-p11-cam-t02", assembled["N2D-P11-CAM-T02"])
+            self.assertIn("n2d-p11-cam-m02", assembled["N2D-P11-CAM-T02"])
+            self.assertIn("n2d-p11-professional-review-contract",
+                          assembled["N2D-P11-CAM-T02"])
+            self.assertIn("n2d-p12-m05", assembled["N2D-P12-T03"])
+            self.assertEqual(recovery["completed_boundary"], "SHOT-01")
+            self.assertEqual(recovery["source_record"], "SHOT-02")
+            self.assertEqual(recovery["path"], "P12-video-prompts/episode-001.md")
+            self.assertEqual(recovery["segment_id"], "SEG-001")
+            self.assertEqual(recovery["source_revision"], "r1")
+            self.assertEqual(root / recovery["path"], video_path)
+
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertEqual(state["current_phase"], "P11")
+            self.assertEqual(state["current_task"], "N2D-P11-T03")
+            self.assertEqual(state["status"], "in_progress")
+            self.assertEqual(len(_recovery_entries := [
+                json.loads(value) for value in state["open_questions"]
+                if isinstance(value, str) and value.startswith("{")
+                and json.loads(value).get("kind") == "p11_task_recovery"
+            ]), 1)
+            self.assertEqual(_recovery_entries[0], recovery)
+            persisted_recovery = state["open_questions"][0]
+
+            # A premature resume must fail without changing the active P11 task or recovery context.
+            premature = self.cli("project", "resume", "--config", config, "--workline", WORKLINE,
+                                 "--id", recovery["recovery_id"], "--upstream-complete",
+                                 "--impact-reviewed")
+            self.assertEqual(premature.returncode, 1, premature.stdout + premature.stderr)
+            self.assertIn("UPSTREAM_NOT_REVISED", premature.stdout)
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertEqual(state["current_task"], "N2D-P11-T03")
+            self.assertIn(persisted_recovery, state["open_questions"])
+
+            # Simulate the authorized P11 camera correction in the isolated fixture only.
+            board_v2_prose = board_prose.replace(
+                "机位在空间西侧朝东。", "机位在主角斜前方，保持入口至柜台主轴。")
             board_v2 = dict(board_row)
             board_v2["shots"] = [dict(x) for x in board_row["shots"]]
-            board_v2["shots"][1]["camera"] = {"world_direction": "主角斜前方", "distance": "中景"}
+            board_v2["shots"][1]["camera"] = {
+                "world_direction": "主角斜前方", "distance": "中景"}
             write_source(root, "P11-storyboards/episode-001.md", board_v2_prose, [board_v2])
             state = json.loads(state_path.read_text(encoding="utf-8"))
             for item in state["artifacts"]:
@@ -282,6 +340,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
             for relative, contents in p10_snapshot.items():
                 self.assertEqual((root / relative).read_bytes(), contents)
+
             change_p11 = root / "change-p11.json"
             change_p11.write_text(json.dumps({
                 "scope": {"project": PROJECT, "workline": WORKLINE},
@@ -291,18 +350,70 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             affected_p11 = self.cli("project", "affected", "--config", config,
                                     "--workline", WORKLINE, "--input", change_p11)
             self.assertEqual(affected_p11.returncode, 2, affected_p11.stdout + affected_p11.stderr)
-            p11_affected = {r["id"] for r in json.loads(affected_p11.stdout)["result"]["records"]}
+            affected_payload = json.loads(affected_p11.stdout)
+            self.assertEqual(affected_payload["status"], "PARTIAL")
+            affected_codes = {item["code"] for item in affected_payload["diagnostics"]}
+            self.assertLessEqual(affected_codes, {
+                "STALE_REFERENCE", "DEPENDENCY_COVERAGE_UNVERIFIED"})
+            p11_affected = {row["id"] for row in affected_payload["result"]["records"]}
             self.assertTrue({"SB-001", "SEG-001"} <= p11_affected)
 
-            # Resume the original P12 T03 / SEG-001. P12 edits do not rewrite the P11 source.
+            # Completion attestation alone is insufficient without impact-review acknowledgement.
+            unreviewed = self.cli("project", "resume", "--config", config, "--workline", WORKLINE,
+                                  "--id", recovery["recovery_id"], "--upstream-complete")
+            self.assertEqual(unreviewed.returncode, 1, unreviewed.stdout + unreviewed.stderr)
+            self.assertIn("IMPACT_REVIEW_REQUIRED", unreviewed.stdout)
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertEqual(state["current_task"], "N2D-P11-T03")
+            self.assertIn(persisted_recovery, state["open_questions"])
+
+            # A wrong active P11 task must not consume the recovery record.
+            state["current_task"] = "N2D-P11-T02"
+            state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+            wrong_task = self.cli("project", "resume", "--config", config, "--workline", WORKLINE,
+                                  "--id", recovery["recovery_id"], "--upstream-complete",
+                                  "--impact-reviewed")
+            self.assertEqual(wrong_task.returncode, 1, wrong_task.stdout + wrong_task.stderr)
+            self.assertIn("ACTIVE_TASK_MISMATCH", wrong_task.stdout)
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertEqual(state["current_task"], "N2D-P11-T02")
+            state["current_task"] = "N2D-P11-T03"
+            state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+
+            # Incomplete recovery data is rejected and left intact for inspection.
+            broken = dict(recovery)
+            broken.pop("completed_boundary")
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            state["open_questions"] = [json.dumps(broken, ensure_ascii=False, sort_keys=True)]
+            state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+            incomplete = self.cli("project", "resume", "--config", config, "--workline", WORKLINE,
+                                  "--id", recovery["recovery_id"], "--upstream-complete",
+                                  "--impact-reviewed")
+            self.assertEqual(incomplete.returncode, 1, incomplete.stdout + incomplete.stderr)
+            self.assertIn("RECOVERY_CONTEXT_INCOMPLETE", incomplete.stdout)
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertEqual(state["current_task"], "N2D-P11-T03")
+            self.assertEqual(len(state["open_questions"]), 1)
+
+            # Restore the exact handoff-generated record, then resume through the real route.
+            state["open_questions"] = [persisted_recovery]
+            state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+            resumed = self.cli("project", "resume", "--config", config, "--workline", WORKLINE,
+                               "--id", recovery["recovery_id"], "--upstream-complete",
+                               "--impact-reviewed")
+            self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
+            resume_result = json.loads(resumed.stdout)["result"]
+            self.assertEqual(resume_result["active_task"],
+                             {"phase": "P12", "task": "N2D-P12-T03"})
+            self.assertEqual(resume_result["resume_locator"], {
+                "path": recovery["path"], "segment_id": "SEG-001",
+                "completed_boundary": "SHOT-01"})
+            self.assertTrue({"SB-001", "SEG-001"} <= set(resume_result["affected_records"]))
+            self.assertIn("n2d-p12-m05", resume_result["assembled_resources"]["N2D-P12-T03"])
+            self.assertEqual(resume_result["remaining_open_questions"], 0)
+
+            # Continuing the resumed P12 task updates only the original segment's P11 Ref.
             board_v2_bytes = board_path.read_bytes()
-            persisted = json.loads(state_path.read_text(encoding="utf-8"))
-            restored = json.loads(persisted["open_questions"][0])
-            self.assertEqual(restored, recovery)
-            self.assertEqual(persisted["current_task"], restored["task"])
-            self.assertEqual(persisted["status"], "in_progress")
-            self.assertEqual(root / restored["path"], video_path)
-            self.assertEqual(restored["record"], segment_row["id"])
             video_text = video_path.read_text(encoding="utf-8")
             video_text = video_text.replace(
                 "原任务ID：N2D-P12-T03；生成段ID：SEG-001；",
@@ -320,16 +431,20 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                     item["revision"] = "r2"
             state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
             self.assertEqual(board_path.read_bytes(), board_v2_bytes)
-            resumed = query("generation_segment", "SEG-001")
-            self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
+            resumed_query = query("generation_segment", "SEG-001")
+            self.assertEqual(resumed_query.returncode, 0, resumed_query.stdout + resumed_query.stderr)
+            resumed_record = json.loads(resumed_query.stdout)["result"]["records"][0]
             self.assertIn("N2D-P12-T03", video_path.read_text(encoding="utf-8"))
-            self.assertIn("SEG-001", video_path.read_text(encoding="utf-8"))
             self.assertIn("恢复源：N2D-P11-T03/SHOT-02", video_path.read_text(encoding="utf-8"))
+            self.assertEqual(resumed_record["payload"]["uses"][-1]["revision"], "r2")
+            self.assertEqual(resumed_record["payload"]["uses"][-1]["sha256"],
+                             hashlib.sha256(board_v2_bytes).hexdigest())
             state = json.loads(state_path.read_text(encoding="utf-8"))
-            state["open_questions"].remove(json.dumps(restored, ensure_ascii=False))
-            state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+            self.assertEqual(state["current_phase"], "P12")
+            self.assertEqual(state["current_task"], "N2D-P12-T03")
+            self.assertEqual(state["status"], "in_progress")
             self.assertEqual(state["open_questions"], [])
-            self.assertEqual(state["current_task"], recovery["task"])
+
 
             self.assertEqual(script.read_bytes(), script_before)
             self.assertEqual(config.read_bytes(), config_before)
