@@ -1,6 +1,10 @@
 import unittest
-from n2d_core import ConfigError
-from n2d_project import build_graph
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+import production  # Register production specialist modules.
+from production_state import ConfigError
+from production_project import build_graph
 
 
 def row(ident, relations=()):
@@ -37,7 +41,7 @@ class BuildRelationTests(unittest.TestCase):
         self.assertEqual(diagnostics[0]["code"], "UNRESOLVED_REFERENCE")
 
     def test_selector_overlap_conservative(self):
-        from n2d_project import selector_overlap
+        from production_project import selector_overlap
         def field(*path):
             return {"kind": "field", "path": list(path)}
         change = field("appearance", "face")
@@ -64,10 +68,8 @@ class BuildRelationTests(unittest.TestCase):
         from pathlib import Path
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            config = root / "config.json"
-            config.write_text(json.dumps({"schema_version": 1, "project_id": "demo", "title": "Demo",
-                "root": ".", "parts": {"production": {"state_path": "state.json"}},
-                "inputs": {"script_ref": {"path": "script.md", "revision": "r1"}}}), encoding="utf-8")
+            config = root / "production-project.json"
+            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'r1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
             (root / "script.md").write_text("Synthetic.", encoding="utf-8")
             artifacts = []
             for ident, target, field in [("A", None, None), ("S1", "A", "appearance"),
@@ -84,15 +86,14 @@ class BuildRelationTests(unittest.TestCase):
                     "```json\n" + json.dumps(payload) + "\n```\n", encoding="utf-8")
                 artifacts.append({"artifact_id": ident, "path": name, "revision": "r1",
                                   "kind": "asset_inventory", "workline": "a"})
-            (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production",
-                                                         "artifacts": artifacts}), encoding="utf-8")
+            (root / "production-state.json").write_text(json.dumps({'artifacts': artifacts, 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
             change = root / "change.json"
             def run(selector):
                 payload = {"artifact_id": "A", "revision": "r0", "sha256": "0" * 64}
                 if selector is not None:
                     payload["selector"] = selector
                 change.write_text(json.dumps(payload), encoding="utf-8")
-                proc = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/n2d.py"),
+                proc = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts/production.py"),
                     "project", "affected", "--config", str(config), "--workline", "a", "--input", str(change)],
                     capture_output=True, text=True)
                 self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
@@ -102,7 +103,7 @@ class BuildRelationTests(unittest.TestCase):
 
     def test_script_consumed_versions_propagate(self):
         from unittest.mock import patch
-        from n2d_project import affected
+        from production_project import affected
         current = {"revision": "r2", "sha256": "2" * 64}
         a = row("A")
         b = row("B", [relation("A", "build_dependency")])
@@ -111,21 +112,21 @@ class BuildRelationTests(unittest.TestCase):
             item["payload"]["uses"] = [{"scope": {"project": "demo"},
                 "artifact_id": "script-input", "record_id": "SCRIPT",
                 "revision": revision, "sha256": digest * 64}]
-        with patch("n2d_project.records", return_value=({"project_id": "demo"}, None, [a, b, c], [])), patch("n2d_project.read_script", return_value=current):
+        with patch("production_project.records", return_value=({"production_project_id": "demo"}, None, [a, b, c], [])), patch("production_project.read_script", return_value=current):
             result = affected("config", "a", "script-input", "r2", "2" * 64)
         self.assertEqual({item["id"] for item in result["records"]}, {"A", "B"})
         self.assertEqual(a["payload"]["uses"][0]["revision"], "r1")
 
     def test_script_impact_unverified_and_same_revision_changed_content(self):
         from unittest.mock import patch
-        from n2d_project import affected
+        from production_project import affected
         a = row("A")
         ref = {"scope": {"project": "demo"}, "artifact_id": "script-input",
                "revision": "r1", "sha256": "1" * 64}
         a["payload"]["relations"] = [{"role": "build_dependency", "to": ref}]
         current = {"revision": "r1", "sha256": "2" * 64}
-        with patch("n2d_project.records", return_value=({"project_id": "demo"}, None, [a], [])):
-            with patch("n2d_project.read_script", return_value=current):
+        with patch("production_project.records", return_value=({"production_project_id": "demo"}, None, [a], [])):
+            with patch("production_project.read_script", return_value=current):
                 result = affected("config", "a", "script-input", "r1", "2" * 64)
                 self.assertEqual([r["id"] for r in result["records"]], ["A"])
                 self.assertNotIn("SCRIPT_DEPENDENCY_COVERAGE_UNVERIFIED", [d["code"] for d in result["diagnostics"]])
@@ -135,7 +136,7 @@ class BuildRelationTests(unittest.TestCase):
                 a["payload"]["relations"] = []
                 result = affected("config", "a", "script-input", "r1", "2" * 64)
                 self.assertIn("SCRIPT_DEPENDENCY_COVERAGE_UNVERIFIED", [d["code"] for d in result["diagnostics"]])
-            with patch("n2d_project.read_script", side_effect=ConfigError("SCRIPT_NOT_FOUND", "missing")):
+            with patch("production_project.read_script", side_effect=ConfigError("SCRIPT_NOT_FOUND", "missing")):
                 result = affected("config", "a", "script-input", "r1", "2" * 64)
                 self.assertIn("SCRIPT_SOURCE_UNVERIFIED", [d["code"] for d in result["diagnostics"]])
 
@@ -148,25 +149,22 @@ class BuildRelationTests(unittest.TestCase):
         from pathlib import Path
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            config = root / "config.json"
+            config = root / "production-project.json"
             script = root / "script.md"
             script.write_text("new script", encoding="utf-8")
             digest = hashlib.sha256(script.read_bytes()).hexdigest()
-            config.write_text(json.dumps({"schema_version": 1, "project_id": "demo", "title": "Demo",
-                "root": ".", "parts": {"production": {"state_path": "state.json"}},
-                "inputs": {"script_ref": {"path": "script.md", "revision": "r2"}}}), encoding="utf-8")
+            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'r2','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
             payload = {"id": "A", "kind": "asset", "uses": [{"scope": {"project": "demo"},
                 "artifact_id": "script-input", "record_id": "SCRIPT", "revision": "r1", "sha256": "1" * 64}]}
             asset = root / "asset.md"
             asset.write_text("<!-- N2D-RECORD: A -->\n\n" + "```json\n" + json.dumps(payload) + "\n```\n", encoding="utf-8")
-            state = root / "state.json"
-            state.write_text(json.dumps({"project_id": "demo", "part": "production", "artifacts": [
-                {"artifact_id": "assets", "path": "asset.md", "revision": "r1", "kind": "asset_inventory", "workline": "a"}]}), encoding="utf-8")
+            state = root / "production-state.json"
+            state.write_text(json.dumps({'artifacts': [{'artifact_id': 'assets', 'path': 'asset.md', 'revision': 'r1', 'kind': 'asset_inventory', 'workline': 'a'}], 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'r2','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
             change = root / "change.json"
             change.write_text(json.dumps({"scope": {"project": "demo"}, "artifact_id": "script-input",
                 "revision": "r2", "sha256": digest}), encoding="utf-8")
             before = {p: p.read_bytes() for p in root.iterdir()}
-            proc = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/n2d.py"),
+            proc = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts/production.py"),
                 "project", "affected", "--config", str(config), "--workline", "a", "--input", str(change)],
                 capture_output=True, text=True)
             self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
