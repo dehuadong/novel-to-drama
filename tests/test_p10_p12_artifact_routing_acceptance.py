@@ -40,7 +40,7 @@ def ref(root, artifact_id, revision, relative, record_id):
 
 class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
     def cli(self, *args):
-        return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), *map(str, args)],
+        return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), *map(str, args)],
                               capture_output=True, text=True, encoding="utf-8")
 
     def test_archive_lookup_missing_asset_and_original_task_recovery(self):
@@ -49,21 +49,21 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             root = base / "production"
             root.mkdir()
             script = base / "user-script.md"
-            config = root / "any-name-production-config.json"
+            config = root / "production-project.json"
             state_path = root / "production-state.json"
             script.write_text(
                 "第一场：驿站客堂。驿卒递上一封封缄信。女主角接过信件，拆开看完，抬头说：“我知道了。”"
                 "店主仍在柜台后；两名巡夜差役进入大堂，旅客短暂停手后继续收拾行李。",
                 encoding="utf-8")
             config.write_text(json.dumps({
-                "schema_version": 1, "project_id": PROJECT, "title": "B04 isolated sample",
-                "root": ".", "parts": {"production": {
-                    "state_path": "production-state.json",
-                    "output_paths": {"assets": "P10-assets", "storyboards": "P11-storyboards",
-                                     "video_prompts": "P12-video-prompts"}}},
-                "inputs": {"script_ref": {"path": str(script), "revision": "script-r1", "external_read_only": True},
-                           "scope": "episode-001", "workline": WORKLINE,
-                           "production_requirements": {"format": "prompt"}},
+                "schema_version": 1, "production_project_id": PROJECT, "title": "B04 isolated sample",
+                "production_root": ".", "state_file": "production-state.json",
+                "output_paths": {"assets": "P10-assets", "storyboards": "P11-storyboards",
+                                 "video_prompts": "P12-video-prompts"},
+                "scope": {"enabled_phases": ["P10", "P11", "P12"], "workline": WORKLINE},
+                "script_input": {"path": str(script), "revision": "script-r1", "external_read_only": True,
+                                 "scope": "episode-001"},
+                "production_spec": {"format": "prompt"},
             }, ensure_ascii=False), encoding="utf-8")
 
             # P10: five role levels are separate category files; all prompts are text-only.
@@ -173,7 +173,10 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                               "revision": "r1", "kind": "generation_segments", "workline": WORKLINE})
 
             state_path.write_text(json.dumps({
-                "schema_version": 1, "project_id": PROJECT, "part": "production",
+                "schema_version": 1, "production_project_id": PROJECT,
+                "script_input": {"path": str(script), "revision": "script-r1", "read_only": True},
+                "phases": [{"phase": phase, "lifecycle": "pending", "review_status": "not_started"}
+                           for phase in ("P10", "P11", "P12")],
                 "current_phase": "P12", "current_task": "N2D-P12-T03",
                 "workline": WORKLINE, "range": "episode-001", "status": "in_progress",
                 "open_questions": [], "artifacts": artifacts,
@@ -215,8 +218,8 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                           [d["code"] for d in json.loads(missing.stdout)["result"]["diagnostics"]])
 
             # P10-T04 is the correct repair task and loads the prop-specific method/template.
-            sys.path.insert(0, str(ROOT / "scripts"))
-            from n2d_resources import task
+            sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
+            from production_resources import task
             p10 = task("N2D-P10-T04", context={
                 "scene_master": False, "scene_five": False, "prop_single": True,
                 "prop_four": False, "empty_white": False, "scene_design": False,
@@ -466,7 +469,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             self.assertEqual(config.read_bytes(), config_before)
             self.assertFalse((root / "05-screenplay-development").exists())
             self.assertFalse((root / "00-project").exists())
-            self.assertEqual(set(json.loads(config.read_text(encoding="utf-8"))["parts"]), {"production"})
+            self.assertNotIn("parts", json.loads(config.read_text(encoding="utf-8")))
 
             # P13 resource reading is checked; no P13 artifact/archive system is added.
             p13_t03 = task("N2D-P13-T03", context={
