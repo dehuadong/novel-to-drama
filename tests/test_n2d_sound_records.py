@@ -8,8 +8,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from n2d_core import ConfigError
-from n2d_project import query, records
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+import production  # Register production specialist modules.
+from production_state import ConfigError
+from production_project import query, records
 
 
 def sound_record(record_id, kind):
@@ -68,40 +72,12 @@ class P13SoundRecordIndexTests(unittest.TestCase):
         write_records(self.root / "other-line.md", [
             sound_record("VOICE-OTHER", "voice_profile")
         ])
-        state = {
-            "project_id": "synthetic-sound-project",
-            "part": "production",
-            "artifacts": [
-                {
-                    "artifact_id": "p13-sound-source",
-                    "path": "p13-sound.md",
-                    "revision": "p13-r1",
-                    "kind": "audio_editing_plan",
-                    "workline": "line-a"
-                },
-                {
-                    "artifact_id": "p13-other-line",
-                    "path": "other-line.md",
-                    "revision": "other-r1",
-                    "kind": "audio_editing_plan",
-                    "workline": "line-b"
-                }
-            ]
-        }
-        (self.root / "state.json").write_text(
+        state = {'artifacts': [{'artifact_id': 'p13-sound-source', 'path': 'p13-sound.md', 'revision': 'p13-r1', 'kind': 'audio_editing_plan', 'workline': 'line-a'}, {'artifact_id': 'p13-other-line', 'path': 'other-line.md', 'revision': 'other-r1', 'kind': 'audio_editing_plan', 'workline': 'line-b'}], 'schema_version': 1, 'production_project_id': 'synthetic-sound-project', 'script_input': {'path':'script.md','revision':'script-r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}
+        (self.root / "production-state.json").write_text(
             json.dumps(state, ensure_ascii=False), encoding="utf-8"
         )
-        config = {
-            "schema_version": 1,
-            "project_id": "synthetic-sound-project",
-            "title": "Synthetic P13 sound records",
-            "root": ".",
-            "parts": {"production": {"state_path": "state.json"}},
-            "inputs": {
-                "script_ref": {"path": "script.md", "revision": "script-r1"}
-            }
-        }
-        self.config = self.root / "project-config.json"
+        config = {'schema_version': 1, 'production_project_id': 'synthetic-sound-project', 'title': 'Synthetic P13 sound records', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-r1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}
+        self.config = self.root / "production-project.json"
         self.config.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
 
     def test_optional_cue_index_query_and_version(self):
@@ -194,7 +170,7 @@ class P13SoundRecordIndexTests(unittest.TestCase):
     def test_project_query_cli_returns_p13_sound_record(self):
         completed = subprocess.run(
             [
-                sys.executable, str(ROOT / "scripts" / "n2d.py"),
+                sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts" / "production.py"),
                 "project", "query",
                 "--config", str(self.config),
                 "--workline", "line-a",
