@@ -46,6 +46,7 @@
 | I11-18 | P13声音、配音、音乐与声画剪辑专业方法测试断言语义审查（D7） | [I11-18 P13声音专业方法测试审查](I11-18-p13-audio-test-semantic-review.md) |
 | I11-19 | P14全量制作提示词审查、引用展开与交付验收测试断言语义审查（D7） | [I11-19 P14交付与专业审查测试语义审查](I11-19-p14-delivery-test-semantic-review.md) |
 | I11-20 | D7全局测试断言覆盖收敛、历史问题状态复核与AUD-D7-002闭环审查 | [I11-20 D7全局测试覆盖审查](I11-20-d7-global-test-coverage-review.md) |
+| I11-21 | D7共享基础设施测试断言语义补审（CI隔离、CLI、注册共享与资产索引） | [I11-21共享基础设施测试审查](I11-21-shared-infrastructure-test-review.md) |
 | G01第三批 | P9编辑、审稿职责与事实源专项审查 | [P9事实源审查报告](G01-P9-editorial-fact-source-review.md) |
 | G01第四批（01） | 测试断言语义审查：旧核验器实现与活动测试残留 | [测试语义审查01](G01-D7-test-assertion-semantic-review-01.md) |
 | G01第四批（02） | 测试断言语义审查：P10资产与P11分镜 | [测试语义审查02](G01-D7-test-assertion-semantic-review-02.md) |
