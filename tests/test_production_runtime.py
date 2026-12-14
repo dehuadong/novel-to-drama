@@ -90,3 +90,23 @@ class ProductionRuntimeTests(unittest.TestCase):
                 self.assertNotIn("ancient-text-to-drama", result.stdout)
             else:
                 self.assertEqual(payload["code"], "TASK_NOT_FOUND")
+
+    def test_concurrent_initialization(self):
+        command = [sys.executable, str(self.cli), "init", "--config", str(self.config),
+                   "--input", str(self.input), "--apply"]
+        first = subprocess.Popen(command, cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        second = subprocess.Popen(command, cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        first.communicate()
+        second.communicate()
+        self.assertEqual(sorted([first.returncode, second.returncode]), [0, 1])
+        self.assertTrue(self.config.is_file())
+        self.assertTrue(self.state.is_file())
+
+    def test_symlink_escape(self):
+        self.project.mkdir()
+        outside = self.root / "outside.json"
+        outside.write_text("unchanged")
+        self.state.symlink_to(outside)
+        self.run_cli("init", "--input", str(self.input), "--apply", success=False)
+        self.assertEqual(outside.read_text(), "unchanged")
+        self.assertFalse(self.config.exists())
