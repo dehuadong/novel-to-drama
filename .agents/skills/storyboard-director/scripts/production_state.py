@@ -99,6 +99,8 @@ def config(path, data):
         raise Error("SCRIPT_EMPTY", str(src))
     if ref.get("sha256") and hashlib.sha256(raw).hexdigest() != ref["sha256"].lower():
         raise Error("SCRIPT_CHANGED", str(src))
+    if any(inside(root, value) == src for value in data["output_paths"].values()):
+        raise Error("PATH_COLLISION", str(src))
     return root, state
 
 
@@ -145,14 +147,14 @@ def initialize(path, data, apply=False):
                                 "read_only": True},
                "phases": [{"phase": phase, "lifecycle": "pending", "review_status": "not_started"}
                           for phase in data["scope"]["enabled_phases"]]}
-    if "sha256" in data["script_input"]:
-        initial["script_input"]["sha256"] = data["script_input"]["sha256"]
+    source = (root / data["script_input"]["path"]).resolve()
+    initial["script_input"]["sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
     schema(initial, "state")
     def plan():
         for target in (path, state):
             if target.exists() or target.is_symlink():
                 raise Error("TARGET_EXISTS", str(target))
-        for parent in root.parents:
+        for parent in (root, *root.parents):
             if parent.exists() and not parent.is_dir():
                 raise Error("INVALID_PARENT", str(parent))
         return {"config": str(path), "state": str(state), "configuration": data,
