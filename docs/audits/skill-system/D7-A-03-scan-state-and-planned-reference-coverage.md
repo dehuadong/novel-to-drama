@@ -17,8 +17,8 @@
 `scan_project()`对不存在的章节目录、空章节目录或仅有非TXT文件的目录执行空glob，统一返回`chapter_files=0`、`occurrence_count=0`、`status=no_hits`，把未执行扫描误报为扫描完成且无命中。
 
 ### 修正
-- 章节目录不存在/不是目录：返回`status=not_scanned`、`reason=chapters_directory_missing`。
-- 章节目录存在但没有TXT文件（包括空目录及仅有非TXT文件）：返回`status=not_scanned`、`reason=no_txt_chapters`。
+- 章节目录不存在：返回`status=not_scanned`、`reason=chapters_directory_missing`；目标路径存在但不是目录时返回`not_scanned`、`reason=chapters_path_not_directory`。
+- 章节目录存在但没有TXT文件（包括空目录及仅有非TXT文件）：返回`status=not_scanned`、`reason=no_txt_chapters`。目录遍历或TXT读取发生文件系统错误时保留异常，不伪装为`no_hits`。
 - 存在TXT并完成扫描且零命中：仍返回`status=no_hits`。
 - 存在TXT并发现疑似字符：仍返回`status=review_required`。
 - 未扫描结果保留零文件、零命中及空章节明细，不伪造扫描记录。
@@ -32,6 +32,7 @@ CLI退出码：
 
 ### 测试
 - 缺失章节目录；
+- 目标路径不是目录；
 - 空章节目录；
 - 仅有非TXT文件；
 - 有TXT且零命中；
