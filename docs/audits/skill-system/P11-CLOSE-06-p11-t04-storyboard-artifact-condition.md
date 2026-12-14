@@ -5,7 +5,9 @@
 - 实施分支：`p11-close-06-t04-artifact-condition`
 - 基线：`3ccb58c37eded7ef59ecbfaf94ae6c2acc441bcb`
 - 对应问题：AUD-D7-044（本报告仅覆盖P11整场导演任务N2D-P11-T04的M08条件资源分支）
-- 状态：实施与报告已提交；CI及PR验收结果待实际运行后补记。
+- 状态：PR CI全部通过；交付完成，等待用户确认合并。
+- PR：[ #527 ](https://github.com/dehuadong/novel-to-drama/pull/527)
+- CI：[Run 49230359422](https://github.com/dehuadong/novel-to-drama/actions/runs/49230359422)，head commit `7d125392116ed901cce48d67401741240a1c9a40`。
 
 ## 1. 本批范围
 
@@ -46,8 +48,11 @@ M08注册项：
 ## 5. 验收边界
 
 - 本地测试：本次通过GitHub仓库文件接口实施，未声称在本地工作树执行测试。
-- 目标测试、完整Python测试、技能结构校验、风格索引只读校验：待GitHub Actions实际结果补记。
-- PR CI结果以最终PR head对应的运行记录为准。
+- 目标测试：`test_p11_t04_storyboard_artifact_condition_loads_registered_m08`通过。
+- 完整Python测试：452/452通过。
+- 技能结构校验：82项检查，0错误。
+- 风格索引只读校验：74 cards / 814 slots，通过。
+- 最终PR head对应GitHub Actions Run 49230359422全部成功。
 - 文本/结构测试不构成真实故事板或媒体内容的制作效果验证。
 
 ## 6. AUD-D7-044状态边界
