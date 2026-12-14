@@ -78,6 +78,36 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.run_cli("update-state", "--input", str(self.input), "--apply")
         self.assertEqual(json.loads(self.state.read_text()), state)
 
+    def test_independent_state_registration_and_recovery_contract(self):
+        self.data["scope"]["workline"] = "line-a"
+        self.input.write_text(json.dumps(self.data))
+        self.run_cli("init", "--input", str(self.input), "--apply")
+        state = json.loads(self.state.read_text())
+        self.assertEqual(state["current_phase"], "P10")
+        self.assertEqual(state["range"], "all")
+        self.assertEqual(state["workline"], "line-a")
+        self.assertEqual(state["artifacts"], [])
+        self.assertEqual(state["open_questions"], [])
+        state.update(current_task="N2D-P10-T03", status="in_progress",
+                     open_questions=["source review"],
+                     artifacts=[{"artifact_id": "assets", "workline": "line-a",
+                                 "path": "assets.md", "revision": "r1", "version": "v1",
+                                 "kind": "asset_inventory", "phase_anchor": "N2D-P10",
+                                 "shared_with": ["line-b"], "depends_on": ["source",
+                                     {"artifact_id": "source", "version": "v1"}]}])
+        self.input.write_text(json.dumps(state))
+        self.run_cli("update-state", "--input", str(self.input), "--apply")
+        self.assertEqual(self.run_cli("recover")["result"]["state"], state)
+        for change in ({"current_phase": "P9"}, {"current_task": "N2D-P11-T03"},
+                       {"screenplay_project_id": "other"}, {"workline": "line-b"},
+                       {"range": "another"}, {"artifacts": [{"artifact_id": "broken"}]},
+                       {"open_questions": [{}]},
+                       {"artifacts": [dict(state["artifacts"][0], path="../outside.md")]},
+                       {"artifacts": [dict(state["artifacts"][0], path="production-state.json")]}):
+            self.input.write_text(json.dumps(dict(state, **change)))
+            self.run_cli("update-state", "--input", str(self.input), "--apply", success=False)
+            self.assertEqual(json.loads(self.state.read_text()), state)
+
     def test_registry_uses_production_only(self):
         cli = ROOT / ".agents/skills/storyboard-director/scripts/production_state.py"
         for task, code in (("N2D-P0B-T05", 0), ("N2D-P0-T05", 1), ("N2D-P6-T01", 1)):
