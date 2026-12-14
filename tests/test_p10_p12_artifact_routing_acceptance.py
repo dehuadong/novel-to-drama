@@ -368,6 +368,12 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             p11_affected = {row["id"] for row in affected_payload["result"]["records"]}
             self.assertTrue({"SB-001", "SEG-001"} <= p11_affected)
 
+            # A completed source revision is not enough without explicit P11 completion.
+            uncompleted = self.cli("project", "resume", "--config", config, "--workline", WORKLINE,
+                                   "--id", recovery["recovery_id"], "--impact-reviewed")
+            self.assertEqual(uncompleted.returncode, 1, uncompleted.stdout + uncompleted.stderr)
+            self.assertIn("UPSTREAM_COMPLETION_REQUIRED", uncompleted.stdout)
+
             # Completion attestation alone is insufficient without impact-review acknowledgement.
             unreviewed = self.cli("project", "resume", "--config", config, "--workline", WORKLINE,
                                   "--id", recovery["recovery_id"], "--upstream-complete")
