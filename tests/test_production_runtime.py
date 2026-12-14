@@ -121,6 +121,33 @@ class ProductionRuntimeTests(unittest.TestCase):
             else:
                 self.assertEqual(payload["code"], "TASK_NOT_FOUND")
 
+    def test_full_production_entry_without_a_or_legacy(self):
+        repo = self.root / "isolated"
+        original = ROOT / ".agents/skills"
+        skills = repo / ".agents/skills"
+        skills.mkdir(parents=True)
+        for name in ("storyboard-director", "visual-asset-prompt-design", "storyboard-development",
+                     "shot-prompt-design", "audio-editing-design", "ai-production-prompt-development",
+                     "acting-performance-design", "cinematography-design", "scene-blocking-design",
+                     "editing-and-transition-design", "realistic-combat-design",
+                     "martial-combat-design", "fantasy-combat-design"):
+            shutil.copytree(original / name, skills / name)
+        cli = skills / "storyboard-director/scripts/production.py"
+        def invoke(*args, code=0):
+            result = subprocess.run([sys.executable, str(cli), *map(str,args)], cwd=self.root,
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, code, result.stdout + result.stderr)
+            return json.loads(result.stdout)
+        invoke("init", "--config", self.config, "--input", self.input, "--apply")
+        self.assertEqual(invoke("project", "context", "--config", self.config, "--workline", "line-a", code=2)
+                         ["result"]["script"]["content"], "Script")
+        self.assertEqual(invoke("template", "PROP-1")["status"], "OK")
+        invoke("task", "N2D-P0B-T05")
+        invoke("task", "N2D-P6-T01", code=1)
+        self.assertFalse((skills / "drama-director").exists())
+        self.assertFalse((skills / "ancient-text-to-drama").exists())
+        self.assertFalse((repo / "scripts").exists())
+
     def test_concurrent_initialization(self):
         command = [sys.executable, str(self.cli), "init", "--config", str(self.config),
                    "--input", str(self.input), "--apply"]
