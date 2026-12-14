@@ -98,7 +98,7 @@ AUD-D7-090指出的测试缺陷已在本批修复：此前测试始终把`curren
 
 最终验收提交：`72ca34b7940b77a5ff09325659dea85c326b457c`
 
-<badge>Push CI passed</badge> [GitHub Actions run 49221368617](https://github.com/dehuadong/novel-to-drama/actions/runs/49221368617)
+**Push CI passed** [GitHub Actions run 49221368617](https://github.com/dehuadong/novel-to-drama/actions/runs/49221368617)
 
 - Python unittest：**448/448通过**（32.142秒）。
 - Skill validation：**82项检查，0 errors**。
