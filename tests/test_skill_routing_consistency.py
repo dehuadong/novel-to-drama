@@ -256,6 +256,35 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 seen.add(tid)
         self.assertEqual(seen, {tid for tid in tasks if P11_HORIZONTAL_TASK.fullmatch(tid)})
 
+    def test_p11_director_description_exposes_diagnosis_review_and_authorized_repair(self):
+        director = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
+        match = re.search(r"^description: ([^\\n]+)$", director, re.MULTILINE)
+        self.assertIsNotNone(match)
+        description = match.group(1)
+
+        # The entry must advertise the existing vertical director capabilities,
+        # not merely the lower-level phrase "分镜局部修订".
+        for intent in ("整场与分镜诊断", "导演层专业审查", "获授权的局部修订", "修订后复验"):
+            self.assertIn(intent, description)
+
+        # The description must preserve the vertical/horizontal responsibility split
+        # and the P10/P12 boundaries.
+        for boundary in ("整场协调", "镜头表现与取舍", "独立表演、摄影、调度、剪辑或动作请求直接分流至对应专业技能",
+                         "不负责静态资产母版或P12视频生成段编译"):
+            self.assertIn(boundary, description)
+
+        tasks = director.split("## 任务入口与路由", 1)[1].split("## P11正式协调模块与模板资源", 1)[0]
+        self.assertIn("### N2D-P11-T05", tasks)
+        self.assertIn("纯诊断不写回", tasks)
+        self.assertIn("获准返修", tasks)
+        self.assertIn("N2D-P11-ACT-T03", tasks)
+        self.assertIn("N2D-P11-CAM-T03", tasks)
+        self.assertIn("N2D-P11-BLOCK-T03", tasks)
+        self.assertIn("N2D-P11-EDIT-T03", tasks)
+        self.assertIn("N2D-P11-REAL-T03", tasks)
+        self.assertIn("N2D-P11-MARTIAL-T03", tasks)
+        self.assertIn("N2D-P11-FANTASY-T03", tasks)
+
     def test_p11_director_dispatch_and_recovery_boundaries(self):
         director = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
         for title, source in (("P11横向专业调用", self.controller), ("P11横向调用契约", self.workflow)):
