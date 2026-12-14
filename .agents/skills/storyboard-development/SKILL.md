@@ -14,7 +14,7 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 
 ## 专业调用与整场协调
 
-从本技能直接进入时，先读取 `../ancient-text-to-drama/SKILL.md` 的「P11横向专业调用」及 `../ancient-text-to-drama/references/workflow-anchors.md` 的「P11横向调用契约」。局部诊改、独立审查或单一专业设计按表直接调用，完成后返回发起任务，不要求运行整场五任务。直接指定多个专业问题时分别处理，共用剧本版本和场镜定位。
+从本技能直接进入时，先读取 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 及 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`。局部诊改、独立审查或单一专业设计按表直接调用，完成后返回发起任务，不要求运行整场五任务。直接指定多个专业问题时分别处理，共用剧本版本和场镜定位。
 
 整场由导演保留节拍、镜头取舍和最终整合权。以下任务中的专业设计入口用于新建；诊改或审查改选同一行对应任务。纵向注册资源仍按触发条件读取，用于核对纵向接口与模板，不能用概括方法替代专业调用。各包返回专业判据、证据、必要的状态提议与未决项，不另建分镜正本。
 
@@ -33,16 +33,16 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 局部回退先分流：摄影机位/投影/构图/运镜进入 N2D-P11-CAM-T02；写实身体动作机制进入 N2D-P11-REAL-T02；武侠身法/兵器机制进入 N2D-P11-MARTIAL-T02；术法或非战斗超自然机制进入 N2D-P11-FANTASY-T02。纯诊断不写回；获准修订后按P11横向调用契约复验并恢复原任务，不重跑整场设计。
 
 摄影任务调用 N2D-P11-CAM-T01，摄影机只观察已确认的空间、表演与动作事实。每个动作段按真实机制分流：real_action=true 时调用 N2D-P11-REAL-T01；martial_action=true 时调用 N2D-P11-MARTIAL-T01；fantasy_action=true 时调用 N2D-P11-FANTASY-T01。混合场按镜头/动作段/相位分别判断，多个条件可同时为真；不得按作品题材、服饰或画风互斥选包。普通日常走动、坐下、递物、扶人等表演事务由ACT处理，不因一般身体接触自动触发动作机制包。纯摄影调整不重做动作机制；普通烟雾、火焰、光影或静态VFX资产不自动触发FANTASY。
-读取 `.agents/skills/visual-asset-prompt-design/references/style-library-translation.md`（N2D-STYLE-TRANSLATE），继承已确认风格基准，按实际镜头任务转译适用候选，不重新选型。style_fit只用于既有风格适配条件，不代替动作机制分流。
+读取 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`（N2D-STYLE-TRANSLATE），继承已确认风格基准，按实际镜头任务转译适用候选，不重新选型。style_fit只用于既有风格适配条件，不代替动作机制分流。
 <!-- N2D-P11-T04 -->
 ### N2D-P11-T04｜分镜与故事板、预演
 局部回退先分流：切点与组接选 N2D-P11-EDIT-T02，纯状态登记问题由 N2D-P11-M07 责任方核对。纯诊断不写回，获准修订后按P11横向调用契约复验并恢复原任务，不重跑整场设计。
 涉及切点、组接、反应镜插入或转场时调用 N2D-P11-EDIT-T01。摄影与调度先核对相邻镜头的视线、方向与状态，再由导演确认镜头顺序。生成段边界转译留给P12，后期声桥与声画预算留给P13。
-按 N2D-STYLE-TRANSLATE（`.agents/skills/visual-asset-prompt-design/references/style-library-translation.md`）核对面板风格与继承证据。完成逐镜文字分镜与状态增量，调用 N2D-P11-M07，并明确填写 storyboard_artifact。当交付范围包含生产故事板、剧情推演格、线稿卡或人工预演附件时，必须完整读取 N2D-P11-M08 及对应模板和验收要求；当交付仅包含文字分镜与状态记录时，明确填写 storyboard_artifact=false，不装配N2D-P11-M08、不制作故事板或预演附件。
+按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对面板风格与继承证据。完成逐镜文字分镜与状态增量，调用 N2D-P11-M07，并明确填写 storyboard_artifact。当交付范围包含生产故事板、剧情推演格、线稿卡或人工预演附件时，必须完整读取 N2D-P11-M08 及对应模板和验收要求；当交付仅包含文字分镜与状态记录时，明确填写 storyboard_artifact=false，不装配N2D-P11-M08、不制作故事板或预演附件。
 <!-- N2D-P11-T05 -->
 ### N2D-P11-T05｜专业审查与交接
 按实际覆盖范围调用对应专业审查：N2D-P11-ACT-T03、N2D-P11-CAM-T03、N2D-P11-BLOCK-T03、N2D-P11-EDIT-T03、N2D-P11-REAL-T03、N2D-P11-MARTIAL-T03、N2D-P11-FANTASY-T03。合并证据并核对跨镜冲突，不自动执行修订。获准返修时按总控表选责任包诊改任务，按横向调用契约复验并恢复原任务。
-读取 N2D-STYLE-TRANSLATE（`.agents/skills/visual-asset-prompt-design/references/style-library-translation.md`），审查风格基准及实际变化。审查剧情忠实、空间可拍性、动作因果、连续性、台词、映射及交接；调用 N2D-P11-M09，通过验收后交付P12。
+读取 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`），审查风格基准及实际变化。审查剧情忠实、空间可拍性、动作因果、连续性、台词、映射及交接；调用 N2D-P11-M09，通过验收后交付P12。
 
 模块可按实际任务迭代，不是不可回退的机械瀑布。N2D-P11-T02必须明确填写 complex_space；N2D-P11-T03必须明确填写 real_action、martial_action、fantasy_action、style_fit；N2D-P11-T04必须明确填写 storyboard_artifact。触发事实存在时必须读取对应模块，不得因熟悉模板或时间限制省略；触发事实不存在时明确标记 false 并不装配该模块。故事板/预演是否制作按T04的交付范围决定，不得使用模糊措辞作为调用判断。P12生成段规划后可回填映射并复核受影响镜头，但不得反向改变已验收剧情。
 
@@ -71,7 +71,7 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 - N2D-P11-TPL-BEAT：`references/director-decision-and-beats.md`。
 - N2D-P11-TPL-SHOT、TPL-SPACE、TPL-STATE、TPL-PANEL：`references/storyboard-and-state-templates.md` 中各自独立锚点。
 - N2D-P11-TPL-ACTION：`references/combat-construction-and-load.md` 中唯一通用动作记录模板；REAL/MARTIAL/FANTASY及实际消费者引用同一正本。
-- N2D-P11-TPL-VFX：`../fantasy-combat-design/references/templates-and-review.md` 中FANTASY专业模板正本；动态机制归FANTASY，静态VFX资产仍归P10。
+- N2D-P11-TPL-VFX：`fantasy-combat-design/references/templates-and-review.md#N2D-P11-TPL-VFX` 中FANTASY专业模板正本；动态机制归FANTASY，静态VFX资产仍归P10。
 - 空间/群像、人物表演、摄影、剪辑及动作/术法机制分别由BLOCK、ACT、CAM、EDIT、REAL、MARTIAL、FANTASY横向专业入口负责；P11纵向任务保留协调、导演裁决、主分镜/状态和整场审查职责。
 
 ## 跨阶段接口
