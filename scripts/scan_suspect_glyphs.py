@@ -31,8 +31,33 @@ def scan_text(text: str) -> list[dict]:
 
 def scan_project(project_root: Path, edition_dir: str) -> dict:
     chapters_dir = project_root / edition_dir / "chapters"
+    if not chapters_dir.is_dir():
+        return {
+            "check": "P1_SUSPECT_GLYPH_INVENTORY",
+            "interpretation": "Inventory only. Each hit requires human/source review; no character is automatically replaced.",
+            "edition_dir": edition_dir,
+            "chapter_files": 0,
+            "occurrence_count": 0,
+            "status": "not_scanned",
+            "reason": "chapters_directory_missing",
+            "chapters": [],
+        }
+
+    chapter_paths = sorted(chapters_dir.glob("*.txt"))
+    if not chapter_paths:
+        return {
+            "check": "P1_SUSPECT_GLYPH_INVENTORY",
+            "interpretation": "Inventory only. Each hit requires human/source review; no character is automatically replaced.",
+            "edition_dir": edition_dir,
+            "chapter_files": 0,
+            "occurrence_count": 0,
+            "status": "not_scanned",
+            "reason": "no_txt_chapters",
+            "chapters": [],
+        }
+
     chapters = []
-    for path in sorted(chapters_dir.glob("*.txt")):
+    for path in chapter_paths:
         findings = scan_text(path.read_text(encoding="utf-8"))
         chapters.append({
             "file": path.name,
