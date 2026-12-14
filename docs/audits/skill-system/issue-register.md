@@ -82,6 +82,10 @@
 | AUD-D7-076 | D7 | FANTASY-T02/T03测试只验证任务注册、M07/审查契约及条件资源装配；缺少纯诊断/审查只读、明确授权后局部修订、越界写回拒绝、M07状态正式确认、project affected、上游责任源回退和原任务按原判据复验的任务级正反例闭环 | confirmed | S2 |
 | AUD-D7-077 | D7 | FANTASY集成测试主要验证跨机制任务组合、共享模板加载和兄弟任务隔离；缺少FANTASY与P10/M07/ACT/CAM/BLOCK/EDIT/REAL/MARTIAL/P12/P13协作时，世界规则/资产/状态/摄影/空间/剪辑/生成/声音事实源、专业判据所有权、问题责任源及写回权限的合成场景正反例 | confirmed | S2 |
 | AUD-D7-078 | D7 | P12-M08质量审查测试缺少Q0/Q1/Q2等级、通过/需修正/待确认/不适用状态、未知能力不得报通过、planned素材不得误判阻断及无媒体不得声称已验收的合成正反例；现有test_p12_quality_gate_preserves_research_severity主要断言规则片段存在 | confirmed | S2 |
+
+| AUD-D7-080 | D7 | P13 Cue证据状态负例测试的基线同时含有多个无效前置条件；audio_reviewed、rights_status=verified、time_basis=actual及relation_to_p12=replace各分支的ERROR断言可能由其他缺失字段触发，不能证明对应证据门槛分别生效，缺少其余字段有效时的隔离正反例 | confirmed | S2 |
+| AUD-D7-081 | D7 | P13逐句配音测试只验证script_locator为dict及original_text存在/可编译；未验证定位是否解析到正式剧本Ref/版本/原句，也无原对白不一致、过期定位或错误来源负例，无法防止错误对白仍通过结构编译 | confirmed | S2 |
+
 | AUD-D7-079 | D7 | P12-T04诊改测试只验证七类对象决策与M01—M07条件资源装配，缺少只读诊断/审查、明确授权后最小局部修订、越界写回拒绝、问题按P10/P11/P12/剧本事实源回退、原任务按原判据恢复及三步复验的行为级正反例闭环 | confirmed | S2 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | resolved | S1 |
 | AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。`test_p10_prompt_examples.py`也未检查CHAR-8示例的四格母版引用。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | resolved | S1 |
