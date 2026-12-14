@@ -31,6 +31,15 @@ def read(path):
 
 def validate(value, schema, path="$"):
     """Validate the keywords used by the production schemas."""
+    if "anyOf" in schema:
+        for option in schema["anyOf"]:
+            try:
+                validate(value, option, path)
+            except Error:
+                continue
+            break
+        else:
+            raise Error("SCHEMA_INVALID", path)
     typ = schema.get("type")
     types = {"object": dict, "array": list, "string": str, "boolean": bool}
     if typ and not isinstance(value, types[typ]):
@@ -69,6 +78,9 @@ def schema(value, kind):
 
 
 def inside(root, value):
+    root = Path(root).resolve()
+    if not isinstance(value, str) or not value.strip():
+        raise Error("INVALID_PATH", "Expected a nonempty path")
     target = (root / value).resolve()
     if not target.is_relative_to(root) or target == root:
         raise Error("PATH_ESCAPE", str(target))
@@ -147,6 +159,11 @@ def initialize(path, data, apply=False):
                                 "read_only": True},
                "phases": [{"phase": phase, "lifecycle": "pending", "review_status": "not_started"}
                           for phase in data["scope"]["enabled_phases"]]}
+    initial.update(range=data["script_input"]["scope"],
+                   current_phase=min(data["scope"]["enabled_phases"], key=lambda p: int(p[1:])),
+                   status="pending", artifacts=[], open_questions=[])
+    if data["scope"].get("workline"):
+        initial["workline"] = data["scope"]["workline"]
     source = (root / data["script_input"]["path"]).resolve()
     initial["script_input"]["sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
     schema(initial, "state")
@@ -190,7 +207,7 @@ def initialize(path, data, apply=False):
         return result
 
 
-def checked_state(data, state):
+def checked_state(data, state, root=None):
     schema(state, "state")
     if state["production_project_id"] != data["production_project_id"]:
         raise Error("STATE_SCOPE_MISMATCH", "project")
@@ -199,6 +216,21 @@ def checked_state(data, state):
     phases = [item["phase"] for item in state["phases"]]
     if sorted(phases) != sorted(data["scope"]["enabled_phases"]):
         raise Error("STATE_SCOPE_MISMATCH", "phases")
+    if state["current_phase"] not in phases:
+        raise Error("STATE_SCOPE_MISMATCH", "current_phase")
+    if state.get("current_task") and not state["current_task"].startswith("N2D-" + state["current_phase"] + "-"):
+        raise Error("STATE_SCOPE_MISMATCH", "current_task")
+    if state["range"] != data["script_input"]["scope"]:
+        raise Error("STATE_SCOPE_MISMATCH", "range")
+    if data["scope"].get("workline") and state.get("workline") != data["scope"]["workline"]:
+        raise Error("STATE_SCOPE_MISMATCH", "workline")
+    if root is not None:
+        protected = {root / "production-project.json", root / "production-state.json",
+                     (root / data["script_input"]["path"]).resolve()}
+        for artifact in state["artifacts"]:
+            target = inside(root, artifact["path"])
+            if target in protected:
+                raise Error("PATH_COLLISION", str(target))
     return state
 
 
@@ -234,13 +266,13 @@ def main(argv=None):
             result = initialize(path, read(args.input), args.apply)
         else:
             data = read(path)
-            _, state_path = config(path, data)
+            root, state_path = config(path, data)
             if args.operation == "config":
                 result = data
             elif args.operation == "update-state":
                 with lock(path):
-                    old = checked_state(data, read(state_path))
-                    new = checked_state(data, read(args.input))
+                    old = checked_state(data, read(state_path), root)
+                    new = checked_state(data, read(args.input), root)
                     # Accepted findings must not be silently reset.
                     accepted = {x["phase"]: x for x in old["phases"] if x["lifecycle"] == "accepted"}
                     if any(accepted.get(x["phase"], x) != x for x in new["phases"]):
@@ -249,7 +281,7 @@ def main(argv=None):
                         atomic(state_path, new, replace=True)
                     result = {"state": new, "applied": args.apply}
             else:
-                state = checked_state(data, read(state_path))
+                state = checked_state(data, read(state_path), root)
                 result = state if args.operation == "state" else {"configuration": data, "state": state}
         print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
         return 0
