@@ -44,7 +44,7 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             "P9下游交接说明.md",
             "不作为正式剧本交付",
             "当前有效的正式完整剧本入口",
-            "不得以目录扫描作为兜底",
+            "不以目录扫描作为兜底",
             "正式剧本登记必须",
         ):
             self.assertIn(phrase, pipeline)
