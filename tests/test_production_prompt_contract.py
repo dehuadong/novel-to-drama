@@ -41,7 +41,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn("<!-- N2D-P11-TPL-ACTION -->", action_template)
         self.assertIn("<!-- N2D-P11-TPL-VFX -->", vfx_template)
         self.assertIn("references/combat-construction-and-load.md", skill)
-        self.assertIn("../fantasy-combat-design/references/templates-and-review.md", skill)
+        self.assertIn(".agents/skills/fantasy-combat-design/references/templates-and-review.md#N2D-P11-TPL-VFX", skill)
 
     def test_p12_shared_reference_method_and_asset_roles(self):
         skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")
