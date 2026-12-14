@@ -60,6 +60,6 @@ test_n2d_video.py原边界方法保留HappyWan测试，拆出单独Seedance无�
 
 ## 5. 范围、结论与后续
 
-- 变更为统一注册表2处字段、n2d_video.py完整审查8行、test_n2d_video.py容量专属测试、test_n2d_resources.py共享任务事实源断言、三份审查文档（报告、登记、索引）。未修改编译器核心、任务/资源解析器、技能、Schema、CI、fixture、作品。
+- 变更为统一注册表2处字段、n2d_video.py完整审查9行、test_n2d_video.py容量专属测试、test_n2d_resources.py共享任务事实源断言、三份审查文档（报告、登记、索引）。未修改编译器核心、任务/资源解析器、技能、Schema、CI、fixture、作品。
 - AUD-D7-029：错误字符边界已撤销，已知参数拒绝和未知不拒绝的行为回归通过；提议resolved/S1。AUD-D5-005：同一来源错误已纠正，未知字段与来源标签明确；提议resolved/S1（非宣称HappyWan获厂商验证）。其余AUD条目不变，D7问题总数仍91，候选resolved 29、confirmed 60、probable 2，未关闭62。正式生效以PR合并为准。
 - 先前静态479与实测480计数差异按D7-A-01记录；本批新增4项针对性测试，未重做全量D7语义审查，AUD-D7-002关闭口径不变。不处理033/085、090或其他A/B问题。
