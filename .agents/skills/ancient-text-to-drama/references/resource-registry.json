@@ -1679,8 +1679,8 @@
       "evidence_url": "https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
       "verified_on": "2026-12-06",
       "max_total_references": 50,
-      "max_text_characters": 15000,
-      "source_note": "综合数量50为各类型上限之和；字符上限15000采用此前核查的 Runway API 参数作为当前设计预算，不代表所有平台统一限制。"
+      "max_text_characters": null,
+      "source_note": "官方公告支持单次最高30秒、30图/10视频/10音频；综合数量50为各类型上限之和，并非独立核实的综合上限。文本字符上限待核实，不将其他平台或入口的预算作为Seedance硬限制。"
     },
     {
       "model_key": "happywan",
