@@ -98,6 +98,15 @@ class SuspectGlyphScanTests(unittest.TestCase):
             self.assertEqual(saved["reason"], "chapters_directory_missing")
             self.assertEqual(saved["chapters"], [])
 
+            (root / "empty-edition/chapters").mkdir(parents=True)
+            empty_run = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/scan_suspect_glyphs.py"),
+                 "--project", str(root), "--edition-dir", "empty-edition", "--strict"],
+                capture_output=True, text=True, encoding="utf-8",
+            )
+            self.assertEqual(empty_run.returncode, 2, empty_run.stdout + empty_run.stderr)
+            self.assertEqual(json.loads(empty_run.stdout)["reason"], "no_txt_chapters")
+
     def test_cli_exit_codes_distinguish_completed_scan_and_strict_hits(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
