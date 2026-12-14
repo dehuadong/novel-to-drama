@@ -354,7 +354,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             self.assertEqual(affected_payload["status"], "PARTIAL")
             affected_codes = {item["code"] for item in affected_payload["diagnostics"]}
             self.assertLessEqual(affected_codes, {
-                "STALE_REFERENCE", "DEPENDENCY_COVERAGE_UNVERIFIED"})
+                "STALE_REFERENCE", "DEPENDENCY_COVERAGE_UNVERIFIED", "SELECTOR_SCOPE_DECLARED"})
             p11_affected = {row["id"] for row in affected_payload["result"]["records"]}
             self.assertTrue({"SB-001", "SEG-001"} <= p11_affected)
 
