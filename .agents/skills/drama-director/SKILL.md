@@ -29,7 +29,7 @@ P0-A 的契约、JSON Schema 和状态 Schema 分别位于：
 - `references/screenplay-project.schema.json`
 - `references/screenplay-state.schema.json`
 
-本批定义的是独立的对话式初始化契约与数据结构，不提供机械 CLI/脚本。不得调用旧统一 CLI、旧公共 P0 或制作侧初始化器来代替 P0-A；不得声称已经通过机械初始化。只有用户确认具体初始化结果后，才按契约创建项目配置和状态文件。初始化默认先给出 dry-run 结果，不覆盖任何既有文件。
+独立机械入口为 `scripts/drama.py`，使用方法见 `references/screenplay-cli.md`。初始化默认 dry-run，用户确认后显式 apply；不覆盖已有文件。不得使用旧公共 P0 或制作侧初始化器。
 
 ## P0-A：剧本开发独立初始化
 
