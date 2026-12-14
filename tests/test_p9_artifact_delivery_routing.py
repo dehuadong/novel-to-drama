@@ -16,12 +16,15 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
     def test_standalone_p9_entry_preserves_editorial_methods_without_prior_phases(self):
         skill = SKILL.read_text(encoding="utf-8")
         pipeline = PIPELINE.read_text(encoding="utf-8")
-        controller = (ROOT / ".agents/skills/ancient-text-to-drama/SKILL.md").read_text(encoding="utf-8")
+        controller = (ROOT / ".agents/skills/drama-director/SKILL.md").read_text(encoding="utf-8")
         writing = (PIPELINE.parent / "screenplay-writing.md").read_text(encoding="utf-8")
         for source in (skill, controller):
             self.assertIn("不要求P0—P8产物或状态", source.replace(" ", ""))
-            for number in range(2, 9):
-                self.assertIn(f"N2D-EXEC-P9-T{number:02}", source)
+        self.assertIn("`ai-screenplay-development` 的 `N2D-ENTRY-P9`", controller)
+        for number in range(2, 9):
+            anchor = f"N2D-EXEC-P9-T{number:02}"
+            self.assertIn(anchor, skill)
+            self.assertEqual(pipeline.count(f"<!-- {anchor} |"), 1)
         self.assertIn("不要求补建P6成果", writing)
         self.assertIn("用户实际授权", pipeline)
         self.assertIn("独立剧本无此依赖时不要求补建", pipeline)
@@ -42,11 +45,10 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             "完整剧本.md",
             "P9定稿验收摘要.md",
             "P9下游交接说明.md",
-            "P10/P11/P12不得扫描",
+            "不作为正式剧本交付",
             "当前有效的正式完整剧本入口",
-            "不得以目录扫描作为兜底",
-            "production-config",
-            "inputs.script_ref.path",
+            "不以目录扫描作为兜底",
+            "正式剧本登记必须",
         ):
             self.assertIn(phrase, pipeline)
         for phrase in (
@@ -54,8 +56,7 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             "定稿/完整剧本.md",
             "P9定稿验收摘要.md",
             "P9下游交接说明.md",
-            "production-config",
-            "inputs.script_ref.path",
+            "正式剧本登记必须",
             "不在本次技能整改中迁移",
         ):
             self.assertIn(phrase, skill)
