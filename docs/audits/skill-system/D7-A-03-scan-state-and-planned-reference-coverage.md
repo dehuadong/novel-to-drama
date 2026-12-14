@@ -5,7 +5,9 @@
 - 实施分支：`d7-a03-scan-state-planned-reference`
 - 目标分支：`implementation/p11-specialist-integration`
 - 实施基线：`40c6968163f92f27aab1367c6da21fee32758252`
-- 状态：代码与测试已提交；等待GitHub Actions最终验收。
+- 状态：实施与CI验收完成，等待用户确认合并。
+- 源码/测试提交：`dc843ffdfa238b48d0e0ee87be0863d89543888d`。
+- GitHub Actions：[Run 49235094804](https://github.com/dehuadong/novel-to-drama/actions/runs/49235094804)，结论`success`。
 
 ## 1. 范围
 
@@ -70,14 +72,16 @@ CLI退出码：
 - 针对性测试命令：
   - `python -m unittest discover -s tests -p test_suspect_glyph_scan.py -v`
   - `python -m unittest discover -s tests -p test_n2d_c02_nodes.py -v`
-- 完整Python开发测试、技能结构检查、风格索引只读检查及PR CI以最终PR head对应GitHub Actions结果为准。
+- 完整Python开发测试：467/467通过（Run 49235094804，40.936秒）；两个目标测试模块中的全部用例均执行成功。
+- 技能结构检查：82项，0错误。
+- 风格索引只读检查：74张卡、814个槽位，通过。
 - 本次通过GitHub仓库文件接口提交变更，未声称在本地工作树运行测试。
 - 不对真实作品章节执行扫描；所有目录/章节均为测试临时合成输入。
 - CI通过仅证明代码契约和测试覆盖有效，不表示真实作品文本已完成疑字扫描，也不表示P12生成媒体已通过专业验收。
 
 ## 6. 问题状态边界
 
-AUD-D7-030/031仅在本批目标测试及最终PR CI成功后，凭实际证据标记resolved。其他AUD状态保持不变。D7-A-03完成不代表D7全局整改全部完成，也不触发恢复#504其他包或#512以外的新工单。
+AUD-D7-030/031已由本批目标测试及完整开发CI实际通过，凭上述证据在候选变更中标记resolved。其他AUD状态保持不变。D7-A-03完成不代表D7全局整改全部完成，也不触发恢复#504其他包或#512以外的新工单。
 
 ## 7. 后续收口
 
