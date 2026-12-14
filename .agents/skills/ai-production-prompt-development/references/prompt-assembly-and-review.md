@@ -121,7 +121,7 @@
 需要跨批次、跨阶段汇编时，调用项目根目录的机械执行层：
 
 ```bash
-python scripts/n2d.py compile package --input package.json --config project-config.json --workline <实际工作线> --output delivery.json
+python .agents/skills/storyboard-director/scripts/production.py compile package --input package.json --config production-project.json --workline <实际工作线> --output delivery.json
 ```
 
 package.json 是根据已确认的交付范围及当前可维护源稿派生的输入，不是另一份创作源稿。填写 schema_version=1、scope、expected_targets、ordered_batches；每批 artifact_refs 显式声明 covers_target_ids、源引用（scope、artifact_id、revision、record_id，按需 selector，固定 SHA-256）及已展开的 execution_text。使用项目配置与实际工作线解析源目录，不手工虚构 source_catalog。简单单条提示词交付不强制运行完整包命令。
