@@ -969,7 +969,7 @@
       "user_request": "方向就按这个方案定下来，请记录我的选择，并准备进入剧本大纲开发。",
       "routes": [
         {
-          "skill": "ancient-text-to-drama",
+          "skill": "drama-director",
           "entry": "N2D-ENTRY-P6",
           "tasks": [
             "N2D-P6-T03",
