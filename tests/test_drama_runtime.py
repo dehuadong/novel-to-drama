@@ -89,3 +89,21 @@ class DramaRuntimeTests(unittest.TestCase):
         self.run_cli("init", "--input", str(self.input), "--apply", success=False)
         self.assertEqual(outside.read_text(), "unchanged")
         self.assertFalse(self.config.exists())
+
+    def test_failed_configuration_write_rolls_back(self):
+        import importlib.util
+        from unittest.mock import patch
+        spec = importlib.util.spec_from_file_location("drama_runtime_case", self.cli)
+        runtime = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runtime)
+        original = runtime.atomic
+        def fail_config(path, data, **kwargs):
+            if path == self.config:
+                raise OSError("injected failure")
+            return original(path, data, **kwargs)
+        with patch.object(runtime, "atomic", side_effect=fail_config):
+            with self.assertRaises(OSError):
+                runtime.initialize(self.config, self.data, apply=True)
+        self.assertFalse(self.project.exists())
+        self.assertFalse(self.state.exists())
+        self.assertFalse(self.config.exists())
