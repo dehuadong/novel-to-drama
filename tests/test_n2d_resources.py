@@ -1313,14 +1313,14 @@ class ResourceTests(unittest.TestCase):
         registry = index(root, "resource-registry.json", "resources")
         targets = [
             item for item in registry.values()
-            if re.fullmatch(r"n2d-p11-(act|cam|block|edit)-m\\d{2}", item["id"])
+            if re.fullmatch(r"n2d-p11-(act|cam|block|edit)-m\d{2}", item["id"])
         ]
         self.assertEqual(len(targets), 26)
         expected_counts = {"act": 6, "cam": 7, "block": 7, "edit": 6}
         actual_counts = {name: 0 for name in expected_counts}
 
         for item in targets:
-            package = re.fullmatch(r"n2d-p11-(act|cam|block|edit)-m\\d{2}", item["id"]).group(1)
+            package = re.fullmatch(r"n2d-p11-(act|cam|block|edit)-m\d{2}", item["id"]).group(1)
             actual_counts[package] += 1
             with self.subTest(resource=item["id"]):
                 self.assertIs(item.get("include_nested_anchors"), True)
@@ -1330,7 +1330,7 @@ class ResourceTests(unittest.TestCase):
                 marker = f"<!-- {anchor} -->"
                 self.assertEqual(source.splitlines()[0], marker)
                 module_markers = re.findall(
-                    r"(?m)^<!--\\s*(N2D-P11-(?:ACT|CAM|BLOCK|EDIT)-M\\d{2})\\s*-->\\s*$",
+                    r"(?m)^<!--\s*(N2D-P11-(?:ACT|CAM|BLOCK|EDIT)-M\d{2})\s*-->\s*$",
                     source,
                 )
                 self.assertEqual(module_markers, [anchor])
@@ -1353,7 +1353,7 @@ class ResourceTests(unittest.TestCase):
         with self.assertRaises(AssertionError):
             self.assertEqual(actual[:-1], expected)
         with self.assertRaises(AssertionError):
-            self.assertEqual(actual + "\\n<!-- N2D-P11-ACT-M99 -->\\nleaked next module\\n", expected)
+            self.assertEqual(actual + "\n<!-- N2D-P11-ACT-M99 -->\nleaked next module\n", expected)
 
     def test_real_independent_tasks_and_exact_module_extraction(self):
         root = Path(__file__).resolve().parents[1]
