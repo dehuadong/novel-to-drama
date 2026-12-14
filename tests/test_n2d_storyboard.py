@@ -7,8 +7,12 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from n2d_resources import task, resource
-from n2d_storyboard import apply_events, validate
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+import production  # Register production specialist modules.
+from production_resources import task, resource
+from production_storyboard import apply_events, validate
 
 
 class StoryboardResourceTests(unittest.TestCase):
@@ -272,7 +276,7 @@ class StoryboardStructureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "storyboard.json"
             source.write_text(json.dumps(payload), encoding="utf-8")
-            proc = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"),
+            proc = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"),
                                    "storyboard", "validate", "--input", str(source)],
                                   capture_output=True, text=True)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
@@ -283,10 +287,8 @@ class StoryboardStructureTests(unittest.TestCase):
     def test_project_query_reads_explicit_storyboard_source(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            config = root / "项目配置.json"
-            config.write_text(json.dumps({"schema_version": 1, "project_id": "demo", "title": "Demo", "root": ".",
-                "parts": {"production": {"state_path": "state.json"}},
-                "inputs": {"script_ref": {"path": "script.md", "revision": "script-v1"}}}), encoding="utf-8")
+            config = root / "production-project.json"
+            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-v1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
             (root / "script.md").write_text("场景甲。", encoding="utf-8")
             payload = {"id": "storyboard-v1", "kind": "storyboard", "schema_version": 1,
                        "scope": {"project": "demo", "workline": "line-a"},
@@ -294,10 +296,8 @@ class StoryboardStructureTests(unittest.TestCase):
                        "instances": [], "state_events": [], "panels": []}
             (root / "storyboard.md").write_text("<!-- N2D-RECORD: storyboard-v1 -->\n\n\x60\x60\x60json\n" +
                 json.dumps(payload, ensure_ascii=False) + "\n\x60\x60\x60\n", encoding="utf-8")
-            (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production", "artifacts": [
-                {"artifact_id": "p11-storyboard", "path": "storyboard.md", "revision": "1",
-                 "kind": "storyboard", "workline": "line-a"}]}), encoding="utf-8")
-            proc = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "project", "query",
+            (root / "production-state.json").write_text(json.dumps({'artifacts': [{'artifact_id': 'p11-storyboard', 'path': 'storyboard.md', 'revision': '1', 'kind': 'storyboard', 'workline': 'line-a'}], 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-v1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
+            proc = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "project", "query",
                 "--config", str(config), "--workline", "line-a", "--kind", "storyboard", "--id", "storyboard-v1"],
                 capture_output=True, text=True)
             self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
