@@ -796,3 +796,10 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 新增AUD-D7-090（confirmed/S1）：原P12任务恢复没有真实状态转换或恢复执行；AUD-D7-091（confirmed/S2）：P10补充/P11回退仅验证资源并手工改写产物，没有执行专业任务；AUD-D7-092（confirmed/S2）：project query/affected断言未限定PARTIAL诊断，未区分查询失败与有效索引无匹配。
 - D7覆盖矩阵达到35个文件/479个方法均有全文件逐方法静态审查证据；部分审查/证据不足为0/0。AUD-D7-002仅就覆盖证据缺口更正为`resolved/S1`，不代表其他D7问题关闭。
 - 报告状态`reviewed_static_partial`；未运行Python测试、CLI、CI、真实项目回退/恢复演练、真实专业技能执行或媒体验证；未修改实现、技能、测试、fixture或作品。
+
+
+## D7-PRE-01 定性研究引用
+
+- 关联 [Issue #506](https://github.com/dehuadong/novel-to-drama/issues/506)；报告：[S1事实复核与probable定性预研](D7-PRE-01-s1-and-probable-issue-triage.md)；基线PR #505合并提交 `1a4daed7b591a774fa7cdd0c48d6a22e54b1c5f6`。
+- AUD-D7-011、029、090：建议保持confirmed/S1；AUD-D7-033、085：建议保持probable/S2；证据、限制及后续实施边界见独立报告。全部原始条目/状态/严重度保持不变。
+- 固定树静态计数35文件480项，比历史35/479多1（test_n2d_validation.py实际48项，历史47项）；先记录差异，后续A包核对方法级审查证据及退役后的清单，不在本批改变历史覆盖结论或AUD-D7-002状态。
