@@ -48,11 +48,11 @@
 - 表演发声意图与角色声线事实分离，P10/P13现有声音事实不得覆盖；P12负责生成同步与模型转译。
 - 从入口状态出发，按刺激、注意力/重心变化、行为/发声、反馈、余态组织必要因果。短促物理动作遵循真实物理或已确认世界机制，不为填时长拉长；主动慢动作不等于摄影升格。
 - P11保留必要行为过程、节拍及状态变化；P12可根据核实模型契约将过程转译为清楚的动作状态，但不得删除关键因果、改变事件顺序或套用未经确认的容量、时长及模型字段。
-- 情绪、疲劳及身体状态具有连续性；切镜不自动重置。实际动态事实变化或连续性依赖必须读取 storyboard-development/references/shared/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE 及实际状态源。仅提议有依据的变化，正式状态由 N2D-P11-M07 维护。
+- 情绪、疲劳及身体状态具有连续性；切镜不自动重置。实际动态事实变化或连续性依赖必须读取 .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE 及实际状态源。仅提议有依据的变化，正式状态由 N2D-P11-M07 维护。
 
 ## 6. 设计交付与诊改接口
 场次与节拍使用 N2D-P11-TPL-BEAT，动作需要展开时使用 N2D-P11-TPL-ACTION，镜头行为使用 N2D-P11-TPL-SHOT；使用时必读对应模板正本。引用角色资产ID及正式剧本位置，在既有 scenes/beats/shots/actions 中写入实际表演设计，不另建表演台账。区分场景内在分析与镜头可见语言，前者不直接投喂。
-检查目标有依据、障碍与代价不虚构、战术与节拍可见、潜台词不改剧情、听者有合理反应、身体与声音协调、事务有动机、距离与地位符合关系、台词原文完整、余态连续。纯诊断/审查不写回；授权修订必须读取 N2D-P11-ACT-M06 和 storyboard-development/references/shared/professional-review-contract.md，按责任源、project affected及原任务复验处理。摄影、剪辑、资产或声音问题交对应专业，不越权修改。
+检查目标有依据、障碍与代价不虚构、战术与节拍可见、潜台词不改剧情、听者有合理反应、身体与声音协调、事务有动机、距离与地位符合关系、台词原文完整、余态连续。纯诊断/审查不写回；授权修订必须读取 N2D-P11-ACT-M06 和 .agents/skills/storyboard-development/references/professional-review-contract.md，按责任源、project affected及原任务复验处理。摄影、剪辑、资产或声音问题交对应专业，不越权修改。
 
 ## 7. 原创虚构文本案例（非实拍验证）
 | 情境 | 专业设计与验收判据 |

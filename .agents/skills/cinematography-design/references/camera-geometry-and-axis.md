@@ -6,7 +6,7 @@
 
 机位、正反打、过肩、顶视图、空间关系、视线方向、复杂遮挡、越轴和摄影机可达性的设计、诊断、授权修订及复验必须完整读取本模块与同目录 camera-core.md（N2D-P11-CAM-M01）。摄影设计、诊改、审查分别由 N2D-P11-CAM-T01、N2D-P11-CAM-T02、N2D-P11-CAM-T03 承担，交付和专业复验必须同时读取 N2D-P11-CAM-M07。独立专项请求不要求先完成整场分镜。
 
-先定位场、节拍、镜/相位及当前源稿版本；读取获准镜头任务、P10场景资产版本（固定结构、垂直层级、门窗、障碍、固定光源及风格）、画幅和实际动态状态。涉及人物、道具、路径及前后态时，必须完整读取 storyboard-development/references/shared/world-state-contract.md，以及 storyboard-development/references/storyboard-and-state-templates.md 中 N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE。涉及动作必须读取对应REAL、MARTIAL或FANTASY专业方法；涉及跨专业修订、影响和原任务恢复必须完整读取 shared/professional-review-contract.md（相对于 storyboard-development/references）。
+先定位场、节拍、镜/相位及当前源稿版本；读取获准镜头任务、P10场景资产版本（固定结构、垂直层级、门窗、障碍、固定光源及风格）、画幅和实际动态状态。涉及人物、道具、路径及前后态时，必须完整读取 .agents/skills/storyboard-development/references/world-state-contract.md，以及 storyboard-development/references/storyboard-and-state-templates.md 中 N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE。涉及动作必须读取对应REAL、MARTIAL或FANTASY专业方法；涉及跨专业修订、影响和原任务恢复必须完整读取 shared/professional-review-contract.md（相对于 storyboard-development/references）。
 
 摄影几何只负责摄影机和投影。人物走位、朝向、姿态、道具控制权归世界状态与调度；固定结构归P10；镜头任务和镜组许可归导演；切点及实际组接归EDIT。缺少事实时标记未验证，可提供条件式候选，不制造精确坐标、真实媒体或新的状态事件。
 

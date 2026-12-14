@@ -38,7 +38,7 @@ class ResourceVersionTests(unittest.TestCase):
             self.assertIn("STALE_TEMPLATE_VERSION", proc.stdout)
             self.assertEqual(output.read_bytes(), saved)
             payload["template_sha256"] = meta["sha256"]
-            card_path = next(iter(sorted((ROOT / ".agents/skills/visual-asset-prompt-design/references/style-library/cards").glob("*.json"))))
+            card_path = next(iter(sorted((ROOT / ".agents/skills/visual-asset-prompt-design/references").glob("style-card-*.json"))))
             card = json.loads(card_path.read_text(encoding="utf-8"))
             payload["style_ref"] = {"id": card["id"], "version": card["version"]}
             proc = run()

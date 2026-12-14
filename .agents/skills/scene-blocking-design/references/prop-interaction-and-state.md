@@ -6,7 +6,7 @@
 
 关键道具拾取、放置、递交、夺取、掉落、换手、持有、使用、穿戴增减，以及会影响连续性的物体接触、承托、损毁或其他持续状态，必须完整读取本模块及同目录 core.md（N2D-P11-BLOCK-M01）。涉及实际路径与空间必须读取 spatial-layout-and-paths.md（N2D-P11-BLOCK-M02）；涉及连续性、交付及诊改分别读取 N2D-P11-BLOCK-M06、N2D-P11-BLOCK-M07。设计、诊改、审查分别归 N2D-P11-BLOCK-T01、N2D-P11-BLOCK-T02、N2D-P11-BLOCK-T03，可独立专项处理。
 
-必须完整读取 storyboard-development/references/shared/world-state-contract.md 及 storyboard-development/references/storyboard-and-state-templates.md 的 N2D-P11-M07、N2D-P11-TPL-STATE 和适用空间模板；跨专业修订/影响/恢复必须读取 storyboard-development/references/shared/professional-review-contract.md。读取获准剧本、导演任务、实际场/镜/相位及版本、P10实际资产与媒介、现有入口及有效状态事件。涉及表演、动作机制、摄影投影、光影或术法时分别调用相应专业完整方法。
+必须完整读取 .agents/skills/storyboard-development/references/world-state-contract.md 及 storyboard-development/references/storyboard-and-state-templates.md 的 N2D-P11-M07、N2D-P11-TPL-STATE 和适用空间模板；跨专业修订/影响/恢复必须读取 .agents/skills/storyboard-development/references/professional-review-contract.md。读取获准剧本、导演任务、实际场/镜/相位及版本、P10实际资产与媒介、现有入口及有效状态事件。涉及表演、动作机制、摄影投影、光影或术法时分别调用相应专业完整方法。
 
 本模块处理已获准的道具/穿戴/场景状态及空间因果，不能替剧本发明使用行为、受伤、损毁、夺取成功或秘密信息，也不提供现实伤害操作方法。P10定义固定身份与长相，P11 N2D-P11-M07 是动态事实源，摄影只能推导可见性，P12只编译真实意图。纯诊断不写回作品，不另建道具表或状态数据库。
 

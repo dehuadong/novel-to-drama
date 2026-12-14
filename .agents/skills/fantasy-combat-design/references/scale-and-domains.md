@@ -2,7 +2,7 @@
 # 玄幻尺度、领域与巨物
 
 ## 1. 调用与依据
-法阵、巨物、群体术法及大尺度设计、诊改、审查必须读取 N2D-P11-FANTASY-M01 及本文件；群剑或多层法阵必须读取同目录 sword-swarms-and-formations.md；水墨表现必须读取 ink-vfx.md。动态能量必读 N2D-P11-FANTASY-M02；摄影必读 N2D-P11-FANTASY-M03 摄影部分及 cinematography-design/references/camera-core.md，调用 N2D-ENTRY-P11-CAM。空间调度调用 N2D-ENTRY-P11-BLOCK。复杂动作必读 storyboard-development/references/shared/combat-construction-and-load.md。以正式剧本、P10资产及已确认世界规则为依据。
+法阵、巨物、群体术法及大尺度设计、诊改、审查必须读取 N2D-P11-FANTASY-M01 及本文件；群剑或多层法阵必须读取同目录 sword-swarms-and-formations.md；水墨表现必须读取 ink-vfx.md。动态能量必读 N2D-P11-FANTASY-M02；摄影必读 N2D-P11-FANTASY-M03 摄影部分及 cinematography-design/references/camera-core.md，调用 N2D-ENTRY-P11-CAM。空间调度调用 N2D-ENTRY-P11-BLOCK。复杂动作必读 .agents/skills/storyboard-development/references/combat-construction-and-load.md。以正式剧本、P10资产及已确认世界规则为依据。
 
 ## 2. 尺度四件套
 | 项目 | 专业方法 |
@@ -32,7 +32,7 @@
 自身巨化：主体仍为原角色，按已确认设定继承身份、服饰、兵器及形态；用已有建筑、山体等参照表达变化。不能把自身巨化误写为外部召唤。两类均检查跨镜方向、位置、色彩、形态、光源与持续状态。
 
 ## 6. 状态与诊改
-动态状态必须完整读取 storyboard-development/references/shared/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源稿和相关P10资产。提议注明实体、场镜/相位、前态、可见原因、后态、顺序、影响与依据，由N2D-P11-M07责任方确认写回。切镜不重置状态。设计、诊改、审查分别调用 N2D-P11-FANTASY-T01、N2D-P11-FANTASY-T02、N2D-P11-FANTASY-T03，审查必读 N2D-P11-FANTASY-M07。跨专业审查、授权与回退必读 storyboard-development/references/shared/professional-review-contract.md。纯诊断不写回；授权修订仅改责任源，按project affected分析影响并恢复原任务复验。P12负责生成参数，P13负责声音，不在此规定技术栈。
+动态状态必须完整读取 .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源稿和相关P10资产。提议注明实体、场镜/相位、前态、可见原因、后态、顺序、影响与依据，由N2D-P11-M07责任方确认写回。切镜不重置状态。设计、诊改、审查分别调用 N2D-P11-FANTASY-T01、N2D-P11-FANTASY-T02、N2D-P11-FANTASY-T03，审查必读 N2D-P11-FANTASY-M07。跨专业审查、授权与回退必读 .agents/skills/storyboard-development/references/professional-review-contract.md。纯诊断不写回；授权修订仅改责任源，按project affected分析影响并恢复原任务复验。P12负责生成参数，P13负责声音，不在此规定技术栈。
 
 ## 7. 虚构案例
 - 巨兽显现：庭院中人物与已确认虚影同框，以门楼作参照，不自动损坏门楼。

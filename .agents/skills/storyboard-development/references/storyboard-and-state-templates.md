@@ -552,13 +552,13 @@ N2D-P11-M09不拥有各专业方法的判据，不是统一评分器、专业方
 
 **所有N2D-P11-M09整场审查、跨专业协调、局部返工及复验任务，必须完整读取：**
 - 本节N2D-P11-M09全文；
-- `storyboard-development/references/shared/professional-review-contract.md` 全文；
-- `../visual-asset-prompt-design/references/style-library/translation.md`（N2D-STYLE-TRANSLATE），核对已确认风格基准及本次实际变化；
+- `.agents/skills/storyboard-development/references/professional-review-contract.md` 全文；
+- `.agents/skills/visual-asset-prompt-design/references/style-library-translation.md`（N2D-STYLE-TRANSLATE），核对已确认风格基准及本次实际变化；
 - 本次实际审查对象、源稿及其可验证版本。
 
 按实际审查范围补充以下必读资源，不得以熟悉模板或时间限制跳过已触发资源：
 - 涉及导演目标、节拍、镜头任务或切点授权：完整读取 `director-decision-and-beats.md` 中N2D-P11-M01。
-- 涉及逐镜、动作相位、动态状态、实例或连续性：完整读取本文件中的N2D-P11-M07、N2D-P11-TPL-SHOT、N2D-P11-TPL-STATE，以及 `shared/world-state-contract.md`；仅涉及镜头文字而无状态依赖时，仍读取N2D-P11-M07中相应镜头事实。
+- 涉及逐镜、动作相位、动态状态、实例或连续性：完整读取本文件中的N2D-P11-M07、N2D-P11-TPL-SHOT、N2D-P11-TPL-STATE，以及 `world-state-contract.md`；仅涉及镜头文字而无状态依赖时，仍读取N2D-P11-M07中相应镜头事实。
 - 涉及故事板、面板、线稿或预演：完整读取本文件中的N2D-P11-M08及N2D-P11-TPL-PANEL。
 - 涉及某一专业判据：读取该专业包完整方法中实际触发的模块及其专业审查模块；不得只读本N2D-P11-M09摘要。例如ACT审查读N2D-P11-ACT-M06及触发的N2D-P11-ACT-M01—N2D-P11-ACT-M05；CAM读N2D-P11-CAM-M07及触发的N2D-P11-CAM-M01—N2D-P11-CAM-M06；BLOCK读N2D-P11-BLOCK-M07、N2D-P11-BLOCK-M06及触发的N2D-P11-BLOCK-M01—N2D-P11-BLOCK-M05；EDIT读N2D-P11-EDIT-M06及触发的N2D-P11-EDIT-M01—N2D-P11-EDIT-M05；REAL读N2D-P11-REAL-M06及触发的N2D-P11-REAL-M01—N2D-P11-REAL-M05；MARTIAL读N2D-P11-MARTIAL-M06及触发的N2D-P11-MARTIAL-M01—N2D-P11-MARTIAL-M05；FANTASY读N2D-P11-FANTASY-M07及触发的N2D-P11-FANTASY-M01—N2D-P11-FANTASY-M06。
 - 涉及P12生成段、时间域或跨段映射：读取P12对应的N2D-P12-M02/N2D-P12-M06；涉及提示词质量、模型契约或生成稿质量判断时，读取P12唯一质量审查N2D-P12-M08。N2D-P11-M09只检查P11交接内容及映射完整性，不替代P12审查。
@@ -593,7 +593,7 @@ N2D-P11-M09不拥有各专业方法的判据，不是统一评分器、专业方
 | **2. 节拍与镜头功能** | 场/节拍目标、信息变化、镜头叙事任务、重复信息、留白/静止、不同主体反应、镜头经济和获准切点 | N2D-P11-M01、N2D-P11-M07/N2D-P11-TPL-SHOT；涉及表演反应读N2D-P11-ACT-M03/N2D-P11-ACT-M06；涉及镜头冗余、组接或切点读N2D-P11-EDIT-M06及触发的N2D-P11-EDIT-M01/N2D-P11-EDIT-M02；涉及转场读N2D-P11-EDIT-M03，跨镜/跨场/跨段边界读N2D-P11-EDIT-M04，声画剪辑/声桥/静默读N2D-P11-EDIT-M05；摄影功能问题读N2D-P11-CAM-M07 | 节拍无叙事任务、镜头无增量、反应重复或错误删减；导演目标/切点回N2D-P11-M01，表演回ACT，剪辑回EDIT，摄影回CAM。不得强制镜数、反应切或固定节奏配额 |
 | **3. 空间与摄影** | P10固定拓扑/场景版本、人物位置/朝向/路径/可达性、轴线、机位、观察方向、画框左右、遮挡、视线、焦点和光源连续 | 涉及空间/路径/群像读N2D-P11-BLOCK-M07、N2D-P11-BLOCK-M06及触发的N2D-P11-BLOCK-M01—N2D-P11-BLOCK-M05；涉及机位/摄影几何/光学/运镜/构图/光影读N2D-P11-CAM-M07及触发的N2D-P11-CAM-M01—N2D-P11-CAM-M06；固定结构回查P10 | 穿越固定结构、路径不可达、机位不可达、反打投影错误、把画外误判离场；空间/路径回BLOCK，摄影投影回CAM，固定资产回P10，动态状态由N2D-P11-M07维护 |
 | **4. 表演与动作** | 角色意图的可见行为、身体事务、对白/听戏/反应、情绪/精细表情触发、动作前态—过程—接触/作用—反馈—结果、接触承重及群体信息可达性 | 表演读N2D-P11-ACT-M06及触发的N2D-P11-ACT-M01—N2D-P11-ACT-M05；写实动作读N2D-P11-REAL-M06及触发的N2D-P11-REAL-M01—N2D-P11-REAL-M05；武侠动作读N2D-P11-MARTIAL-M06及触发的N2D-P11-MARTIAL-M01—N2D-P11-MARTIAL-M05；超常机制读N2D-P11-FANTASY-M07及触发的N2D-P11-FANTASY-M01—N2D-P11-FANTASY-M06；空间/状态另读BLOCK/N2D-P11-M07 | 心理未转为可观察行为、动作因果/反馈不成立、机制混淆、群体反应无信息来源；分别回ACT、REAL、MARTIAL、FANTASY或BLOCK，不由N2D-P11-M09代写专业方案 |
-| **5. 状态与资产** | 人物/道具实例身份、持有者与手位、位置/姿态/伤损、交接/承托/落点、持续效果、场入口与出口推导、P10资产身份/外观/固定拓扑/材质/风格版本 | 必须读取N2D-P11-M07、N2D-P11-TPL-STATE及`shared/world-state-contract.md`；静态资产问题读取P10对应资产源与任务 | 实例复制、状态无因跳变、接稳/松手顺序错误、镜外等于离场、动态状态写回静态资产；动态事实回N2D-P11-M07，静态身份/拓扑/材质回P10 |
+| **5. 状态与资产** | 人物/道具实例身份、持有者与手位、位置/姿态/伤损、交接/承托/落点、持续效果、场入口与出口推导、P10资产身份/外观/固定拓扑/材质/风格版本 | 必须读取N2D-P11-M07、N2D-P11-TPL-STATE及`world-state-contract.md`；静态资产问题读取P10对应资产源与任务 | 实例复制、状态无因跳变、接稳/松手顺序错误、镜外等于离场、动态状态写回静态资产；动态事实回N2D-P11-M07，静态身份/拓扑/材质回P10 |
 | **6. 术法与特效** | 已确认机制、施术者/媒介/触发、作用对象、形态/尺度/空间位置、遮挡、环境反馈、持续/终止状态及媒介/风格兼容；区分静态资产与动态事件 | 动态术法/VFX读N2D-P11-FANTASY-M07及触发的N2D-P11-FANTASY-M01—N2D-P11-FANTASY-M06；静态符咒/法阵/特效资产读取P10对应资产源；涉及状态时N2D-P11-M07/N2D-P11-TPL-STATE | 未授权新增能力/目标/破坏、机制与结果不符、静态/动态混淆、空间尺度或遮挡不成立；动态机制回FANTASY，静态资产回P10，空间回BLOCK，摄影回CAM，状态回N2D-P11-M07 |
 | **7. 台词、声音与预算** | 原对白、说话人、顺序、画内外属性、语义气口/发声时点；声音意图的声源/空间/物理反馈/跨镜延续；时长预算依据及计划/实测区别 | 原文回获准剧本；对白/听戏读N2D-P11-ACT-M03/N2D-P11-ACT-M06；镜头预算与声音意图核对N2D-P11-M07/N2D-P11-TPL-SHOT；段内同步读N2D-P12-M07；提示词中声音质量读N2D-P12-M08；后期配音/音效/音乐/混音读P13对应N2D-P13-M01—N2D-P13-M04 | 台词被改写、声音来源不明、声画时间冲突、虚构Cue/音轨或把预算当实测；台词回剧本/ACT，段内生成同步回P12，后期声音回P13，时长无实测不写实际时间码 |
 | **8. 面板与映射** | panel ID、source_refs/projection_ref、面板与shot/phase/beat映射、面板顺序、镜头覆盖、预演素材真实状态及镜头/相位/剪辑点边界 | 必须读取N2D-P11-M08及N2D-P11-TPL-PANEL；逐镜/相位/状态依据读N2D-P11-M07/N2D-P11-TPL-SHOT/N2D-P11-TPL-STATE；摄影投影问题读CAM | 面板ID失效/猜测映射、一镜多相位误判多镜、面板边界被当切点、无素材却声称看图；映射/面板回N2D-P11-M08，镜头/状态回N2D-P11-M07，摄影回CAM，剪辑授权回N2D-P11-M01/EDIT |

@@ -6,7 +6,7 @@
 
 任何场面调度设计、诊断、授权修订和专业审查必须完整读取本核心。整场任务由 P11 N2D-P11-M01 导演协调；用户直接要求人物站位、路径、空间关系、道具交互或群像调整时独立进入场面调度专业入口 N2D-ENTRY-P11-BLOCK。设计、诊改、审查分别由 N2D-P11-BLOCK-T01、N2D-P11-BLOCK-T02、N2D-P11-BLOCK-T03 承担；不依赖整场任务或P0—P9完成。纯诊断与审查不写回作品。
 
-输入须核对实际获准剧本、场/节拍及源稿版本、导演意图、P10人物/场景/道具资产及固定结构、媒介/画幅、P11有效世界状态。直接消费剧本时遵循现有 storyboard-development/SKILL.md 剧本revision/SHA-256引用契约。必须完整读取 storyboard-development/references/shared/world-state-contract.md，以及 storyboard-development/references/storyboard-and-state-templates.md 的 N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE；跨专业返修、影响分析和原任务恢复必须完整读取 storyboard-development/references/shared/professional-review-contract.md。
+输入须核对实际获准剧本、场/节拍及源稿版本、导演意图、P10人物/场景/道具资产及固定结构、媒介/画幅、P11有效世界状态。直接消费剧本时遵循现有 storyboard-development/SKILL.md 剧本revision/SHA-256引用契约。必须完整读取 .agents/skills/storyboard-development/references/world-state-contract.md，以及 storyboard-development/references/storyboard-and-state-templates.md 的 N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE；跨专业返修、影响分析和原任务恢复必须完整读取 .agents/skills/storyboard-development/references/professional-review-contract.md。
 
 | 触发 | 必须完整读取 |
 |---|---|

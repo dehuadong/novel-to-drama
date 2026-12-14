@@ -49,8 +49,8 @@
 3. 继承P10材质、色彩、资产，按 N2D-P11-FANTASY-M02 选择能量层次。
 4. 按第5节判断光柱与其他载体，保持功能。
 5. 按 scale-and-domains.md 尺度四件套与几何九要素检查空间，调用 N2D-ENTRY-P11-BLOCK 和 N2D-ENTRY-P11-CAM。
-6. 核对收束、持续状态、摄影与后续承接；审查必读 N2D-P11-FANTASY-M07 和 storyboard-development/references/shared/professional-review-contract.md。
-复杂动作必读 storyboard-development/references/shared/combat-construction-and-load.md 与 N2D-P11-TPL-ACTION。状态变化必读 storyboard-development/references/shared/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源与资产；按 scale-and-domains.md 第6节提出状态事件，由 N2D-P11-M07 写回。纯诊断不写回，授权修订按责任源执行 project affected 并恢复原任务复验。
+6. 核对收束、持续状态、摄影与后续承接；审查必读 N2D-P11-FANTASY-M07 和 .agents/skills/storyboard-development/references/professional-review-contract.md。
+复杂动作必读 .agents/skills/storyboard-development/references/combat-construction-and-load.md 与 N2D-P11-TPL-ACTION。状态变化必读 .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源与资产；按 scale-and-domains.md 第6节提出状态事件，由 N2D-P11-M07 写回。纯诊断不写回，授权修订按责任源执行 project affected 并恢复原任务复验。
 剑体畸形、符文不可读、穿模、材质丢失、频闪、过曝、遮挡等作为可见质量问题审查；负面提示词、渲染技术栈、帧率、画质及模型参数交P12，不迁移为P11硬规则。声音意图交P13。不以文字案例宣称出片通过。
 
 ## 7. 虚构案例

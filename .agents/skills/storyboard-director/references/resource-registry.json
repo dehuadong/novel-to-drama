@@ -197,14 +197,14 @@
     },
     {
       "id": "style-fit",
-      "path": ".agents/skills/visual-asset-prompt-design/references/style-library/fit-and-selection.md",
+      "path": ".agents/skills/visual-asset-prompt-design/references/style-library-fit-and-selection.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-STYLE-FIT"
     },
     {
       "id": "style-translation",
-      "path": ".agents/skills/visual-asset-prompt-design/references/style-library/translation.md",
+      "path": ".agents/skills/visual-asset-prompt-design/references/style-library-translation.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-STYLE-TRANSLATE"
@@ -340,7 +340,7 @@
     },
     {
       "id": "n2d-p11-tpl-action",
-      "path": ".agents/skills/storyboard-development/references/shared/combat-construction-and-load.md",
+      "path": ".agents/skills/storyboard-development/references/combat-construction-and-load.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-TPL-ACTION"
@@ -709,13 +709,13 @@
     },
     {
       "id": "n2d-p11-world-state-contract",
-      "path": ".agents/skills/storyboard-development/references/shared/world-state-contract.md",
+      "path": ".agents/skills/storyboard-development/references/world-state-contract.md",
       "kind": "markdown",
       "version": "1"
     },
     {
       "id": "n2d-p11-professional-review-contract",
-      "path": ".agents/skills/storyboard-development/references/shared/professional-review-contract.md",
+      "path": ".agents/skills/storyboard-development/references/professional-review-contract.md",
       "kind": "markdown",
       "version": "1"
     },
@@ -765,7 +765,7 @@
     },
     {
       "id": "n2d-p11-block-m04",
-      "path": ".agents/skills/scene-blocking-design/references/crowd/crowd-behavior-direction.md",
+      "path": ".agents/skills/scene-blocking-design/references/crowd-behavior-direction.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-BLOCK-M04",
@@ -1092,7 +1092,7 @@
     },
     {
       "id": "n2d-p11-combat-construction-and-load",
-      "path": ".agents/skills/storyboard-development/references/shared/combat-construction-and-load.md",
+      "path": ".agents/skills/storyboard-development/references/combat-construction-and-load.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD",
@@ -1167,7 +1167,7 @@
     },
     {
       "id": "n2d-p11-real-m04",
-      "path": ".agents/skills/realistic-combat-design/references/style-library/index.md",
+      "path": ".agents/skills/realistic-combat-design/references/realistic-combat-style-index.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-REAL-M04",
@@ -1263,7 +1263,7 @@
     },
     {
       "id": "n2d-p11-martial-m04",
-      "path": ".agents/skills/martial-combat-design/references/moves-and-presets/index.md",
+      "path": ".agents/skills/martial-combat-design/references/martial-combat-index.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-MARTIAL-M04",
@@ -1308,7 +1308,7 @@
     },
     {
       "id": "n2d-p11-martial-character-styles",
-      "path": ".agents/skills/martial-combat-design/references/moves-and-presets/character-martial-styles.md",
+      "path": ".agents/skills/martial-combat-design/references/character-martial-styles.md",
       "kind": "markdown",
       "version": "1",
       "dependencies": [
@@ -1317,7 +1317,7 @@
     },
     {
       "id": "n2d-p11-martial-scene-presets",
-      "path": ".agents/skills/martial-combat-design/references/moves-and-presets/scene-and-visual-style-presets.md",
+      "path": ".agents/skills/martial-combat-design/references/scene-and-visual-style-presets.md",
       "kind": "markdown",
       "version": "1",
       "dependencies": [
@@ -1409,7 +1409,7 @@
     },
     {
       "id": "n2d-p11-fantasy-m04",
-      "path": ".agents/skills/fantasy-combat-design/references/domains-and-formations/scale-and-domains.md",
+      "path": ".agents/skills/fantasy-combat-design/references/scale-and-domains.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-FANTASY-M04",
@@ -1420,7 +1420,7 @@
     },
     {
       "id": "n2d-p11-fantasy-formations",
-      "path": ".agents/skills/fantasy-combat-design/references/domains-and-formations/sword-swarms-and-formations.md",
+      "path": ".agents/skills/fantasy-combat-design/references/sword-swarms-and-formations.md",
       "kind": "markdown",
       "version": "1",
       "dependencies": [
@@ -1430,7 +1430,7 @@
     },
     {
       "id": "n2d-p11-fantasy-ink",
-      "path": ".agents/skills/fantasy-combat-design/references/domains-and-formations/ink-vfx.md",
+      "path": ".agents/skills/fantasy-combat-design/references/ink-vfx.md",
       "kind": "markdown",
       "version": "1",
       "dependencies": [
@@ -1440,7 +1440,7 @@
     },
     {
       "id": "n2d-p11-fantasy-arrays",
-      "path": ".agents/skills/fantasy-combat-design/references/domains-and-formations/ultimate-arrays.md",
+      "path": ".agents/skills/fantasy-combat-design/references/ultimate-arrays.md",
       "kind": "markdown",
       "version": "1",
       "dependencies": [
@@ -1540,7 +1540,7 @@
     },
     {
       "id": "n2d-p11-fantasy-m06",
-      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/arsenal.md",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-FANTASY-M06",
@@ -1552,7 +1552,7 @@
     },
     {
       "id": "n2d-p11-fantasy-presets",
-      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "path": ".agents/skills/fantasy-combat-design/references/presets.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-FANTASY-PRESETS",
@@ -1565,7 +1565,7 @@
     },
     {
       "id": "n2d-p11-fantasy-preset-character",
-      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "path": ".agents/skills/fantasy-combat-design/references/presets.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-FANTASY-PRESET-CHARACTER",
@@ -1576,7 +1576,7 @@
     },
     {
       "id": "n2d-p11-fantasy-preset-scene",
-      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "path": ".agents/skills/fantasy-combat-design/references/presets.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-FANTASY-PRESET-SCENE",
@@ -1587,7 +1587,7 @@
     },
     {
       "id": "n2d-p11-fantasy-preset-style",
-      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "path": ".agents/skills/fantasy-combat-design/references/presets.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-FANTASY-PRESET-STYLE",
@@ -1598,7 +1598,7 @@
     },
     {
       "id": "n2d-p11-fantasy-preset-review",
-      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "path": ".agents/skills/fantasy-combat-design/references/presets.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-FANTASY-PRESET-REVIEW",
@@ -1609,7 +1609,7 @@
     },
     {
       "id": "n2d-p11-fantasy-preset-examples",
-      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "path": ".agents/skills/fantasy-combat-design/references/presets.md",
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-FANTASY-PRESET-EXAMPLES",

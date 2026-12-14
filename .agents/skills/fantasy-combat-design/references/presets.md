@@ -60,7 +60,7 @@
 
 <!-- N2D-P11-FANTASY-PRESET-REVIEW -->
 ## 5. 交付及审查
-输出须列明参考类别、选用元素、正式依据、排除元素、动作/能量/空间表现及状态影响。状态变化必读 storyboard-development/references/shared/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE 和当前状态源及资产；正式写回由 N2D-P11-M07 负责。审查必读 N2D-P11-FANTASY-M07 与 storyboard-development/references/shared/professional-review-contract.md。纯诊断不写回；授权修订按责任源执行 project affected 并恢复原任务复验。不以文字预设宣称真实媒体已验收。
+输出须列明参考类别、选用元素、正式依据、排除元素、动作/能量/空间表现及状态影响。状态变化必读 .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE 和当前状态源及资产；正式写回由 N2D-P11-M07 负责。审查必读 N2D-P11-FANTASY-M07 与 .agents/skills/storyboard-development/references/professional-review-contract.md。纯诊断不写回；授权修订按责任源执行 project affected 并恢复原任务复验。不以文字预设宣称真实媒体已验收。
 
 <!-- N2D-P11-FANTASY-PRESET-EXAMPLES -->
 ## 6. 虚构应用案例
