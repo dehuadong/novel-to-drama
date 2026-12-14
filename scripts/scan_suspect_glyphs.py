@@ -93,6 +93,8 @@ def main() -> int:
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(rendered + "\n", encoding="utf-8")
+    if report["status"] == "not_scanned":
+        return 2
     return 1 if args.strict and report["occurrence_count"] else 0
 
 
