@@ -19,8 +19,10 @@ class ParallelDirectorContractTests(unittest.TestCase):
         self.assertIn("P1—P9", a)
         self.assertIn("P10—P14", b)
         self.assertNotIn("ancient-text-to-drama", a + b)
-        self.assertNotIn("storyboard-director", a)
-        self.assertNotIn("drama-director", b)
+        self.assertNotIn(".agents/skills/storyboard-director/", a)
+        self.assertNotIn(".agents/skills/drama-director/", b)
+        self.assertNotIn("production-state.json", a)
+        self.assertNotIn("screenplay-state.json", b)
 
     def test_separate_schemas(self):
         ac = self.read_json(A / "references" / "screenplay-project.schema.json")
@@ -39,17 +41,25 @@ class ParallelDirectorContractTests(unittest.TestCase):
         for task in ("N2D-P6-T01", "N2D-P6-T02", "N2D-P6-T03", "N2D-P6-T04"):
             self.assertIn(task, a)
 
-    def test_production_registry_is_independent(self):
+    def test_production_registry_and_task_dependencies(self):
         tasks = self.read_json(B / "references" / "task-definitions.json")
         registry = self.read_json(B / "references" / "resource-registry.json")
         ids = {t["id"] for t in tasks["tasks"]}
+        resource_ids = {r["id"] for r in registry["resources"]}
         self.assertIn("N2D-P0B-T05", ids)
         self.assertIn("N2D-P10-T01", ids)
         p10 = next(t for t in tasks["tasks"] if t["id"] == "N2D-P10-T01")
         self.assertEqual(p10["dependencies"], ["N2D-P0B-T05"])
         self.assertFalse(any(t["id"].startswith("N2D-P0-T") for t in tasks["tasks"]))
         self.assertFalse(any("ancient-text-to-drama" in r["path"] for r in registry["resources"]))
-        self.assertTrue(any(r["id"] == "p0b-entry" for r in registry["resources"]))
+        self.assertTrue({"p0b-entry", "production-workflow-anchors", "production-phase-validation"} <= resource_ids)
+        for task in tasks["tasks"]:
+            for rid in task.get("required_resources", []):
+                self.assertIn(rid, resource_ids, f"{task['id']} missing {rid}")
+            for item in task.get("conditional_resources", []):
+                self.assertIn(item["resource_id"], resource_ids, f"{task['id']} missing {item['resource_id']}")
+        for resource in registry["resources"]:
+            self.assertTrue((ROOT / resource["path"]).is_file(), resource["path"])
 
     def test_references_are_flat(self):
         for skill in (A, B):
