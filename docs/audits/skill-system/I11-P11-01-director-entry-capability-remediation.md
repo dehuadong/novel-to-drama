@@ -5,7 +5,9 @@
 - 关联问题：AUD-D1-002
 - 基线：`8cd90a4d0970411262ed8a8a2331d8e671e31238`
 - 分支：`fix/p11-director-entry-capability-description`
-- 当前验收阶段：实现及Push CI待核验；PR CI须在PR创建后核验；尚未合并。
+- PR：[ #519 ](https://github.com/dehuadong/novel-to-drama/pull/519)，目标分支为`implementation/p11-specialist-integration`。
+- PR CI：[validate / run 49217771199](https://github.com/dehuadong/novel-to-drama/actions/runs/49217771199)，success。
+- 当前验收阶段：PR CI通过，等待用户合并确认；未执行真实模型盲测。
 
 ## 1. 原问题与范围
 
@@ -46,20 +48,20 @@ I11-02（Issue #455 / PR #456）静态能力定义审查发现：`storyboard-dev
 
 仅更新`AUD-D1-002`为resolved，并记录上述静态证据及其验证边界。未改变其他AUD条目状态。
 
-## 4. 验收计划与结果
+## 4. 验收结果
 
-待Push CI运行后填写真实结果：
-- 目标测试：`python -m unittest discover -s tests -p test_skill_routing_consistency.py -v`
-- P11专项集成测试：`python -m unittest discover -s tests -p test_p11_specialist_integration.py -v`
-- 完整测试：`python -m unittest discover -s tests -v`
-- 技能结构：`python scripts/validate_skills.py --repo . --report-dir "$RUNNER_TEMP/n2d-skill-report"`
-- 风格索引只读检查：`python .agents/skills/visual-asset-prompt-design/scripts/style_library.py validate`
-
-Push CI与PR CI结果、实际测试数和耗时将在运行完成后补充。不得以计划命令代替实际结果。
+PR CI于2026-12-14完成并成功，实际执行仓库现有`.github/workflows/validate.yml`：
+- 完整测试：`python -m unittest discover -s tests -v`；实际`Ran 448 tests in 31.078s`，结果OK（448/448）。
+- 本批新增测试`test_p11_director_description_exposes_diagnosis_review_and_authorized_repair`：通过；既有`test_p11_director_dispatch_and_recovery_boundaries`：通过。
+- 技能结构：`python scripts/validate_skills.py --repo . --report-dir "$RUNNER_TEMP/n2d-skill-report"`；82 checks、0 errors。
+- 风格索引只读检查：`python .agents/skills/visual-asset-prompt-design/scripts/style_library.py validate`；status OK、74 cards、814 slots。
+- PR CI：[run 49217771199](https://github.com/dehuadong/novel-to-drama/actions/runs/49217771199)，completed/success。
+- GitHub未返回该head SHA对应的独立push事件CI记录（push run list为空）；因此不声称Push CI通过。PR CI已完整执行同一validate工作流并通过。
 
 ## 5. 非目标与未验证边界
 
 - 不执行真实模型盲测；不能据此宣称自然语言入口识别率已通过实测。
+- 当前可核验的CI证据为PR CI成功；未取得独立Push CI记录。
 - 不调整七个横向专业包职责、路由、任务或资源。
 - 不改P10/P12/P13/P14专业体系、模型参数、项目作品或媒体。
 - 不推进Issue #512或D7全局A—F整改。
