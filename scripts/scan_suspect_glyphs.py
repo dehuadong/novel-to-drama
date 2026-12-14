@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import stat
 from pathlib import Path
 
 SUSPICIOUS = {"?": "ASCII_QUESTION_MARK", "\ufffd": "REPLACEMENT_CHARACTER"}
@@ -32,7 +33,7 @@ def scan_text(text: str) -> list[dict]:
 def scan_project(project_root: Path, edition_dir: str) -> dict:
     chapters_dir = project_root / edition_dir / "chapters"
     try:
-        chapters_dir.stat()
+        chapters_stat = chapters_dir.stat()
     except FileNotFoundError:
         return {
             "check": "P1_SUSPECT_GLYPH_INVENTORY",
@@ -44,7 +45,7 @@ def scan_project(project_root: Path, edition_dir: str) -> dict:
             "reason": "chapters_directory_missing",
             "chapters": [],
         }
-    if not chapters_dir.is_dir():
+    if not stat.S_ISDIR(chapters_stat.st_mode):
         return {
             "check": "P1_SUSPECT_GLYPH_INVENTORY",
             "interpretation": "Inventory only. Each hit requires human/source review; no character is automatically replaced.",
