@@ -22,7 +22,7 @@
 |---|---|
 | 设计、诊改或审查涉及动作构思、因果、节奏或负载（十项审查中的动作目的与因果判据适用时必读） | 共享动作构思与负载（`.agents/skills/storyboard-development/references/combat-construction-and-load.md`） |
 | 身法、兵器、动作因果或持物连续 | [N2D-P11-MARTIAL-M02](movement-and-weapon-choreography.md) |
-| 动作摄影、冲击、镜头可读性 | [N2D-P11-MARTIAL-M03](camera-and-impact.md)、[摄影核心](../../cinematography-design/references/camera-core.md)，调用N2D-ENTRY-P11-CAM |
+| 动作摄影、冲击、镜头可读性 | [N2D-P11-MARTIAL-M03](camera-and-impact.md)、[摄影核心]( .agents/skills/cinematography-design/references/camera-core.md#N2D-P11-CAM-M01)，调用N2D-ENTRY-P11-CAM |
 | 招式、角色武学签名、预设或媒介风格 | [N2D-P11-MARTIAL-M04](martial-combat-index.md)及索引规定的资源 |
 | 多人交锋、复杂群体焦点或并行事件 | [N2D-P11-MARTIAL-M05](group-action.md)，调用N2D-ENTRY-P11-BLOCK |
 | 空间路径、轴线、遮挡或动态状态 | N2D-ENTRY-P11-BLOCK、世界状态契约（`.agents/skills/storyboard-development/references/world-state-contract.md`）及N2D-P11-M07 |
@@ -40,13 +40,13 @@
 
 | 模板与正本 | 武侠输出字段与触发条件 |
 |---|---|
-| N2D-P11-TPL-BEAT，[导演节拍](../../storyboard-development/references/director-decision-and-beats.md) | 设计或调整节拍时必读：场/节拍、剧本定位、目标/障碍/策略、叙事任务、情绪、文武轨道、摄影意图、出口。先确认戏剧任务再选动作。 |
+| N2D-P11-TPL-BEAT，[导演节拍](.agents/skills/storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01) | 设计或调整节拍时必读：场/节拍、剧本定位、目标/障碍/策略、叙事任务、情绪、文武轨道、摄影意图、出口。先确认戏剧任务再选动作。 |
 | N2D-P11-TPL-ACTION，动作记录（`.agents/skills/storyboard-development/references/combat-construction-and-load.md`） | 动作设计、诊改、审查必读：任务、依据、参与者/动机、机制/媒介、前态/距离、可见准备与运动、作用、反馈、结果/恢复、其他人物行为、摄影范围、节奏/声音、后态事件。只表达剧本支持的影视动作。 |
-| N2D-P11-TPL-SPACE，[分镜状态模板](../../storyboard-development/references/storyboard-and-state-templates.md) | 涉及空间、多人或审查时必读：场/资产版本、固定基准、人物位置/朝向/视线/姿态/手位、群体区域、道具、轴线、路径/遮挡/落点、场末变化。空间事实由BLOCK核实。 |
-| N2D-P11-TPL-SHOT，[分镜状态模板](../../storyboard-development/references/storyboard-and-state-templates.md) | 设计、诊改、审查逐镜交付时必读：场/节拍/镜ID、预算、叙事任务、景别、机位/方向/高度、必要焦段/景深、构图、运镜、表演动作、原台词、声音意图、状态事件、切点/连续运动。 |
-| N2D-P11-TPL-STATE，[分镜状态模板](../../storyboard-development/references/storyboard-and-state-templates.md) | 涉及状态变化或审查时必读：入口快照、实体、事件位置、前态、可见原因、后态、生效顺序、继承范围。无变化不登记；镜外不等于离场。 |
-| N2D-P11-TPL-PANEL，[分镜状态模板](../../storyboard-development/references/storyboard-and-state-templates.md) | 用户要求面板或决定以预演核查复杂动作风险时必读：预演目的、源版本、面板与镜/相位映射、真实参考状态、逐格独立画面、身份/空间/道具/光线约束。 |
-| N2D-P11-TPL-VFX，[术法与特效](../../fantasy-combat-design/references/templates-and-review.md#N2D-P11-TPL-VFX) | 剧本明确存在术法/异象且需要设计时，调用N2D-ENTRY-P11-FANTASY并读取其适用模板；普通兵器轨迹不强制建立VFX记录。 |
+| N2D-P11-TPL-SPACE，[分镜状态模板](.agents/skills/storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE) | 涉及空间、多人或审查时必读：场/资产版本、固定基准、人物位置/朝向/视线/姿态/手位、群体区域、道具、轴线、路径/遮挡/落点、场末变化。空间事实由BLOCK核实。 |
+| N2D-P11-TPL-SHOT，[分镜状态模板](.agents/skills/storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE) | 设计、诊改、审查逐镜交付时必读：场/节拍/镜ID、预算、叙事任务、景别、机位/方向/高度、必要焦段/景深、构图、运镜、表演动作、原台词、声音意图、状态事件、切点/连续运动。 |
+| N2D-P11-TPL-STATE，[分镜状态模板](.agents/skills/storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE) | 涉及状态变化或审查时必读：入口快照、实体、事件位置、前态、可见原因、后态、生效顺序、继承范围。无变化不登记；镜外不等于离场。 |
+| N2D-P11-TPL-PANEL，[分镜状态模板](.agents/skills/storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE) | 用户要求面板或决定以预演核查复杂动作风险时必读：预演目的、源版本、面板与镜/相位映射、真实参考状态、逐格独立画面、身份/空间/道具/光线约束。 |
+| N2D-P11-TPL-VFX，[术法与特效](.agents/skills/fantasy-combat-design/references/templates-and-review.md#N2D-P11-TPL-VFX) | 剧本明确存在术法/异象且需要设计时，调用N2D-ENTRY-P11-FANTASY并读取其适用模板；普通兵器轨迹不强制建立VFX记录。 |
 
 ## 4. 动作与镜头交付组织
 
