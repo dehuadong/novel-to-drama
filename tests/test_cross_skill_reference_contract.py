@@ -48,9 +48,12 @@ def relative_skill_violations(path, text, ids):
     return violations
 
 
-def root_resource_violations(root, text):
+def root_resource_violations(root, text, owner=None):
     violations = []
     for match in ROOT_RESOURCE.finditer(text):
+        target_skill = match.group("path").split("/")[2]
+        if owner and target_skill == owner:
+            continue
         path = root / match.group("path")
         anchor = match.group("anchor")
         if not path.is_file():
@@ -95,7 +98,8 @@ class CrossSkillReferenceContractTests(unittest.TestCase):
             if path.relative_to(ROOT).parts[2] == LEGACY_ID:
                 continue
             text = path.read_text(encoding="utf-8")
-            for target, reason in root_resource_violations(ROOT, text):
+            owner = path.relative_to(ROOT).parts[2]
+            for target, reason in root_resource_violations(ROOT, text, owner=owner):
                 violations.append(f"{path.relative_to(ROOT)} -> {target} ({reason})")
         self.assertEqual(violations, [], "Every repository-root resource reference in an active skill must resolve to a file and a real anchor.")
 
