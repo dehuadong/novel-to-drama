@@ -1308,6 +1308,53 @@ class ResourceTests(unittest.TestCase):
             for n in range(1, 4):
                 self.assertEqual(task(f"N2D-P11-{pack}-T{n:02d}")["dependencies"], [])
 
+    def test_p11_act_cam_block_edit_modules_match_complete_source_files(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "resource-registry.json", "resources")
+        targets = [
+            item for item in registry.values()
+            if re.fullmatch(r"n2d-p11-(act|cam|block|edit)-m\\d{2}", item["id"])
+        ]
+        self.assertEqual(len(targets), 26)
+        expected_counts = {"act": 6, "cam": 7, "block": 7, "edit": 6}
+        actual_counts = {name: 0 for name in expected_counts}
+
+        for item in targets:
+            package = re.fullmatch(r"n2d-p11-(act|cam|block|edit)-m\\d{2}", item["id"]).group(1)
+            actual_counts[package] += 1
+            with self.subTest(resource=item["id"]):
+                self.assertIs(item.get("include_nested_anchors"), True)
+                anchor = item.get("anchor")
+                self.assertTrue(anchor)
+                source = (root / item["path"]).read_text(encoding="utf-8")
+                marker = f"<!-- {anchor} -->"
+                self.assertEqual(source.splitlines()[0], marker)
+                module_markers = re.findall(
+                    r"(?m)^<!--\\s*(N2D-P11-(?:ACT|CAM|BLOCK|EDIT)-M\\d{2})\\s*-->\\s*$",
+                    source,
+                )
+                self.assertEqual(module_markers, [anchor])
+                # These 26 registered module files each contain exactly one module
+                # anchor and no following registered module/task boundary. The
+                # independently read source file is therefore the full expected
+                # payload; do not derive expected content through extract/resource.
+                expected = source
+                actual = resource(item["id"])["content"]
+                self.assertEqual(actual, expected)
+
+        self.assertEqual(actual_counts, expected_counts)
+
+    def test_p11_module_source_equality_rejects_truncation_and_boundary_leak(self):
+        root = Path(__file__).resolve().parents[1]
+        item = index(root, "resource-registry.json", "resources")["n2d-p11-act-m01"]
+        expected = (root / item["path"]).read_text(encoding="utf-8")
+        actual = resource(item["id"])["content"]
+        self.assertEqual(actual, expected)
+        with self.assertRaises(AssertionError):
+            self.assertEqual(actual[:-1], expected)
+        with self.assertRaises(AssertionError):
+            self.assertEqual(actual + "\\n<!-- N2D-P11-ACT-M99 -->\\nleaked next module\\n", expected)
+
     def test_real_independent_tasks_and_exact_module_extraction(self):
         root = Path(__file__).resolve().parents[1]
         for n in range(1, 4):
