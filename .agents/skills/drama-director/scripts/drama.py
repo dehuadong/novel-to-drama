@@ -140,7 +140,7 @@ def initialize(path, data, apply=False):
         for target in (path, state):
             if target.exists() or target.is_symlink():
                 raise Error("TARGET_EXISTS", str(target))
-        for parent in root.parents:
+        for parent in (root, *root.parents):
             if parent.exists() and not parent.is_dir():
                 raise Error("INVALID_PARENT", str(parent))
         return {"config": str(path), "state": str(state), "configuration": data,
