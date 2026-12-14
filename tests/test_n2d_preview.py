@@ -4,8 +4,8 @@ import subprocess
 import sys
 import unittest
 from test_n2d_p12_integration import ROOT, storyboard_payload, ref
-from n2d_preview import compile_preview
-from n2d_core import ConfigError
+from production_preview import compile_preview
+from production_state import ConfigError
 
 
 def payload():
@@ -32,7 +32,7 @@ class PreviewTests(unittest.TestCase):
         self.assertNotIn("PANEL-1", result["prompt"])
         self.assertIn("[REF:room]", result["prompt"])
         self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
-        run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "preview", "--input", "-"],
+        run = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "preview", "--input", "-"],
                              input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         self.assertEqual(json.loads(run.stdout)["result"]["prompt"], result["prompt"])
@@ -81,7 +81,7 @@ class PreviewTests(unittest.TestCase):
                                       "ref": ref("p10-assets", "asset-r1", "CHAR-001")})
         data["shared_constraints"] = "参考[REF:CHAR-001]保持身份。"
         def invoke(*extra):
-            return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "preview",
+            return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "preview",
                                    "--input", "-", "--config", str(fixture.config), "--workline", "line-a", *extra],
                                   input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
         original = source.read_bytes()
