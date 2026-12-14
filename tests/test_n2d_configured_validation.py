@@ -5,8 +5,12 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from n2d_core import initialize
-from n2d_validation import validate_configured
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+import production  # Register production specialist modules.
+from production_state import initialize
+from production_validation import validate_configured
 
 
 class ConfiguredValidationTests(unittest.TestCase):
@@ -15,12 +19,8 @@ class ConfiguredValidationTests(unittest.TestCase):
             root = Path(directory)
             script = root / "script.txt"
             script.write_text("script")
-            config = root / "custom.json"
-            data = {"schema_version": 1, "project_id": "x", "title": "x", "root": ".",
-                    "parts": {"production": {"state_path": "production.json"}},
-                    "inputs": {"script_ref": {"path": "script.txt", "revision": "1"},
-                               "scope": "all", "production_requirements": {"format": "short"},
-                               "authorization": True}}
+            config = root / "production-project.json"
+            data = {'schema_version': 1, 'production_project_id': 'x', 'title': 'x', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short'}, 'output_paths': {}, 'state_file': 'production-state.json'}
             initialize(config, data, apply=True)
             result = validate_configured(config, "production", "P10")
             self.assertTrue(all(c["status"] == "PASS" for c in result["checks"]))
@@ -29,18 +29,14 @@ class ConfiguredValidationTests(unittest.TestCase):
             self.assertIn("FAIL", [c["status"] for c in result["checks"]])
 
     def test_complete_production_upstream_without_p9(self):
-        from n2d_validation import PROMPT_OUTPUTS
+        from production_validation import PROMPT_OUTPUTS
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             (root / "script.txt").write_text("script")
-            config = root / "custom.json"
-            data = {"schema_version": 1, "project_id": "x", "title": "x", "root": ".",
-                    "parts": {"production": {"state_path": "production.json"}},
-                    "inputs": {"script_ref": {"path": "script.txt", "revision": "1"},
-                               "scope": "all", "production_requirements": {"format": "short"},
-                               "authorization": True}}
+            config = root / "production-project.json"
+            data = {'schema_version': 1, 'production_project_id': 'x', 'title': 'x', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short'}, 'output_paths': {}, 'state_file': 'production-state.json'}
             initialize(config, data, apply=True)
-            state_path = root / "production.json"
+            state_path = root / "production-state.json"
             state = json.loads(state_path.read_text())
             for number in range(10, 14):
                 phase = f"P{number}"
