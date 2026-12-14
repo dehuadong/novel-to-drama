@@ -192,6 +192,10 @@ def handoff(config, workline, request):
     state["status"] = "in_progress"
     _write_state(state_path, raw, state)
     return {
+        "scope": {"project": data["project_id"], "workline": workline},
+        "records": [source, segment],
+        "coverage": {"records": 2, "assembled_resources": len(p11["resources"]) + len(specialist["resources"]) + len(p12["resources"])},
+        "diagnostics": [],
         "recovery": recovery,
         "active_task": {"phase": "P11", "task": UPSTREAM_TASK},
         "assembled_resources": {
@@ -271,6 +275,10 @@ def resume(config, workline, recovery_id, *, upstream_complete=False, impact_rev
     state["open_questions"] = [value for value in state["open_questions"] if value != serialized]
     _write_state(state_path, raw, state)
     return {
+        "scope": {"project": data["project_id"], "workline": workline},
+        "records": impact["records"],
+        "coverage": {"records": len(impact["records"]), "assembled_resources": len(p12["resources"])},
+        "diagnostics": [],
         "recovery": recovery,
         "active_task": {"phase": "P12", "task": recovery["original_task"]},
         "resume_locator": {"path": recovery["path"], "segment_id": recovery["segment_id"],
