@@ -1,41 +1,58 @@
 # Novel to Drama Skills
 
-面向用户已经选定的中国古代作品，从原著研究、故事挖掘、改编开发、正式剧本到AI影视制作提示词开发。不负责选库、选书或推荐作品。
+面向用户已经选定的中国古代作品，从原著研究、故事挖掘、改编开发、正式剧本到 AI 影视制作提示词开发。不负责选库、选书或推荐作品。
+
+## 两个平行总控入口
+
+本项目最终采用两个完全平行、互相独立的总控技能，不是 P1—P14 的前后工作流：
+
+| 总控技能 ID | 职责范围 | 独立初始化 |
+|---|---|---|
+| `drama-director` | P1—P9 剧本开发 | 独立剧本开发 P0、配置与状态 |
+| `storyboard-director` | P10—P14 导演分镜提示词开发 | 独立制作 P0、配置与状态 |
+
+两个总控可以分别启动，不互相调用，不共享 P0、配置、状态、任务/资源注册表或运行时脚本。制作总控可以接收用户直接提供的剧本文件作为只读输入，但不依赖剧本开发总控、P9 状态或验收结果；不建立 P9→P10 自动交接。
+
+**迁移状态：** 两个正式技能 ID 已确认；实际技能目录及双 P0 机制将在后续独立实施批次创建。迁移完成前，`ancient-text-to-drama` 仅作为旧总控暂时保留，不再作为目标架构入口；必须等新体系独立验收及依赖清零后才退役。
 
 ## 阶段、技能与交付
 
-技能位于 `.agents/skills/`。调用时指定技能名和对应入口 `N2D-ENTRY-Px`，只执行当前阶段。
+技能位于 `.agents/skills/`。总控负责独立初始化和阶段路由；阶段技能负责具体专业任务。总控与阶段技能身份不得混淆。
 
-| 阶段 | 技能 | 核心交付 |
-|---|---|---|
-| P0 | ancient-text-to-drama | 项目范围与状态 |
-| P1 | original-work-research | 完整、忠实、可读的正文定本 |
-| P2 | original-work-research | 原著整体研究 |
-| P3 | story-mining | 故事识别与边界 |
-| P4 | story-mining | 独立故事档案 |
-| P5 | drama-adaptation-development | 影视改编研究 |
-| P6 | ancient-text-to-drama | 用户选择及开发授权 |
-| P7 | ai-screenplay-development | 故事大纲与人物开发 |
-| P8 | ai-screenplay-development | 分集或分场结构 |
-| P9 | ai-screenplay-development | 正式剧本 |
-| P10 | visual-asset-prompt-design | 视觉风格及资产提示词库 |
-| P11 | storyboard-development | 完整文字分镜 |
-| P12 | shot-prompt-design | 逐镜图像及视频提示词 |
-| P13 | audio-editing-design | 声音提示词及剪辑方案 |
-| P14 | ai-production-prompt-development | 完整制作提示词包 |
+| 阶段 | 平行总控 | 阶段技能 | 核心交付 |
+|---|---|---|---|
+| P0-A | `drama-director` | 总控自身初始化 | 剧本开发项目范围、输入与独立状态 |
+| P1 | `drama-director` | `original-work-research` | 完整、忠实、可读的正文定本 |
+| P2 | `drama-director` | `original-work-research` | 原著整体研究 |
+| P3 | `drama-director` | `story-mining` | 故事识别与边界 |
+| P4 | `drama-director` | `story-mining` | 独立故事档案 |
+| P5 | `drama-director` | `drama-adaptation-development` | 影视改编研究 |
+| P6 | `drama-director` | 总控自身承接 | 用户选择及开发授权 |
+| P7 | `drama-director` | `ai-screenplay-development` | 故事大纲与人物开发 |
+| P8 | `drama-director` | `ai-screenplay-development` | 分集或分场结构 |
+| P9 | `drama-director` | `ai-screenplay-development` | 正式剧本 |
+| P0-B | `storyboard-director` | 总控自身初始化 | 制作范围、规格、剧本输入与独立状态 |
+| P10 | `storyboard-director` | `visual-asset-prompt-design` | 视觉风格及资产提示词库 |
+| P11 | `storyboard-director` | `storyboard-development` 及七个专业技能 | 导演分镜与专业镜头设计 |
+| P12 | `storyboard-director` | `shot-prompt-design` | 逐镜图像及视频提示词 |
+| P13 | `storyboard-director` | `audio-editing-design` | 声音提示词及剪辑方案 |
+| P14 | `storyboard-director` | `ai-production-prompt-development` | 完整制作提示词包的覆盖审查与交付验收 |
 
-总控技能 ancient-text-to-drama 负责阶段调度；ai-production-prompt-development 负责 P10—P14 专项统筹与终审。P0—P9 为研究和剧本开发，P10—P14 为制作提示词开发。P6、P9 后须获用户授权进入下一开发环节。
+`ai-screenplay-development` 始终是 P7—P9 阶段技能；`ai-production-prompt-development` 始终是 P14 阶段验收技能。二者都不是总控。
 
 ## 执行与验收
 
-阶段与入口定义见 [.agents/skills/ancient-text-to-drama/references/workflow-anchors.md](.agents/skills/ancient-text-to-drama/references/workflow-anchors.md)，验收规则见 [.agents/skills/ancient-text-to-drama/references/phase-validation-spec.md](.agents/skills/ancient-text-to-drama/references/phase-validation-spec.md)。
+双总控的职责、独立 P0、配置/状态隔离、脚本归属、references 扁平化、跨技能引用及旧总控退役条件，见 [双平行总控与技能目录规范整改设计](docs/implementation/parallel-orchestrators-and-skill-layout-design.md)。
+
+阶段入口与验收锚点在迁移完成前仍由旧总控资源承载；相关资源将在迁移批次中分别归属两个新总控。不得将旧路径当作新总控的长期依赖。
 
 各阶段核心产物使用稳定标记，例如：
-`<!-- N2D-PHASE: N2D-P10 | artifact: 06-production-prompts/视觉资产库.md | status: ready_for_review -->`。
+
+`<!-- N2D-PHASE: N2D-P10 | artifact: 06-production-prompts/视觉资产库.md | status: ready_for_review -->`
 
 项目状态、任务和核心产物按既有清单原位维护，不追加过程日志；历史由 Git 保存。上游变化时只复核受影响下游。
 
-CI仅用于技能包、开发脚本、测试和工作流的开发维护；P0—P14创作阶段不接入CI。GitHub Actions只在技能/工具相关文件变更时运行单元测试与技能结构检查。项目配置、任务资源及阶段输入可通过统一入口 `python scripts/n2d.py check --config FILE --part PART --phase PHASE` 按需手动检查；检查结果不替代内容审查或用户验收，创作阶段也不以CI状态作为门禁。命令范围见 [scripts/README.md](scripts/README.md)。
+CI 仅用于技能包、开发脚本、测试和工作流的开发维护；P0—P14 创作阶段不接入 CI。GitHub Actions 只在技能/工具相关文件变更时运行单元测试与技能结构检查。当前旧版项目配置、任务资源及阶段输入仍可通过历史统一入口 `python scripts/n2d.py check --config FILE --part PART --phase PHASE` 手动检查；该入口将在脚本迁移批次中拆分，不能视为两个新总控的共享运行时接口。检查结果不替代内容审查或用户验收。命令现状见 [scripts/README.md](scripts/README.md)。
 
 ## 工作边界
 
