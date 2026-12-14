@@ -8,11 +8,15 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from n2d_video import SECTIONS, compile_video, validate_segment, validate_video, validate_model_capacity
-from n2d_resources import model_capability
-from n2d_compile import compile_prompt
-from n2d_core import ConfigError
-from n2d_project import query
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+import production  # Register production specialist modules.
+from production_video import SECTIONS, compile_video, validate_segment, validate_video, validate_model_capacity
+from production_resources import model_capability
+from production_compile import compile_prompt
+from production_state import ConfigError
+from production_project import query
 
 
 def ref(workline="line-a", artifact="asset-source", revision="1"):
@@ -113,7 +117,7 @@ class SegmentValidationTests(unittest.TestCase):
                 "max_text_characters": None}
         data = payload()
         data["segment"]["model_key"] = caps["model_key"]
-        with patch("n2d_resources.model_capability", return_value=caps):
+        with patch("production_resources.model_capability", return_value=caps):
             base = len(compile_video(data)["prompt"])
             data["sections"]["画幅风格"] += "字" * (25001 - base)
             compiled = compile_video(data)
@@ -322,7 +326,7 @@ class SegmentValidationTests(unittest.TestCase):
 
 class VideoCompilationTests(unittest.TestCase):
     def test_sections_only_cannot_compile_as_formal_video(self):
-        from n2d_compile import compile_prompt
+        from production_compile import compile_prompt
         data = payload()
         del data["segment"]
         for compile_fn in (compile_video, lambda value: compile_prompt("video", value)):
@@ -444,17 +448,9 @@ class ProjectQueryTests(unittest.TestCase):
                 + "\n```\n\n<!-- N2D-RECORD: REF-001 -->\n\n```json\n"
                 + json.dumps({"id": "REF-001", "kind": "reference_plan"}, ensure_ascii=False)
                 + "\n```\n", encoding="utf-8")
-            config = root / "project.json"
-            config.write_text(json.dumps({
-                "schema_version": 1, "project_id": "demo", "title": "测试", "root": ".",
-                "parts": {"production": {"state_path": "state.json"}},
-                "inputs": {"script_ref": {"path": "script.txt", "revision": "r1"}}
-            }, ensure_ascii=False), encoding="utf-8")
-            (root / "state.json").write_text(json.dumps({
-                "project_id": "demo", "part": "production",
-                "artifacts": [{"artifact_id": "p12-segments", "kind": "generation_segments",
-                               "path": "segments.md", "revision": "r1", "workline": "line-a"}]
-            }), encoding="utf-8")
+            config = root / "production-project.json"
+            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': '测试', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.txt','revision':'r1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}, ensure_ascii=False), encoding="utf-8")
+            (root / "production-state.json").write_text(json.dumps({'artifacts': [{'artifact_id': 'p12-segments', 'kind': 'generation_segments', 'path': 'segments.md', 'revision': 'r1', 'workline': 'line-a'}], 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.txt','revision':'r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
             result = query(config, "line-a", "generation_segment", "SEG-001")
             self.assertEqual([row["id"] for row in result["records"]], ["SEG-001"])
             refs = query(config, "line-a", "reference_plan", "REF-001")
@@ -463,7 +459,7 @@ class ProjectQueryTests(unittest.TestCase):
 
 class VideoCLITests(unittest.TestCase):
     def run_cli(self, *args, stdin=None):
-        return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), *map(str, args)],
+        return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), *map(str, args)],
                               input=stdin, capture_output=True, text=True, encoding="utf-8")
 
     def test_compile_video_resolves_p10_p11_sources_from_project_index(self):
@@ -506,17 +502,9 @@ class VideoCLITests(unittest.TestCase):
                     encoding="utf-8")
                 artifacts.append({"artifact_id": artifact_id, "kind": kind, "path": filename,
                                   "revision": revision, "workline": "line-a"})
-            (root / "state.json").write_text(json.dumps({
-                "schema_version": 1, "project_id": "demo", "part": "production",
-                "current_phase": "P12", "status": "pending", "open_questions": [],
-                "artifacts": artifacts
-            }), encoding="utf-8")
-            config = root / "config.json"
-            config.write_text(json.dumps({
-                "schema_version": 1, "project_id": "demo", "title": "Demo", "root": ".",
-                "parts": {"production": {"state_path": "state.json"}},
-                "inputs": {"script_ref": {"path": "script.md", "revision": "script-r1"}}
-            }), encoding="utf-8")
+            (root / "production-state.json").write_text(json.dumps({'schema_version': 1, 'current_phase': 'P10', 'status': 'pending', 'open_questions': [], 'artifacts': artifacts, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all'}), encoding="utf-8")
+            config = root / "production-project.json"
+            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-r1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
             data = payload()
             data["segment"]["entry_state_ref"].update({"artifact_id": "p11-board", "record_id": "SB-1"})
             data["segment"]["exit_state_ref"].update({"artifact_id": "p11-board", "record_id": "SB-1"})
