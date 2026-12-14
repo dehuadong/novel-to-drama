@@ -6,8 +6,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from n2d_resources import index, resource, task
-from n2d_core import ConfigError
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+from production_resources import index, resource, task
+from production_state import ConfigError
 
 
 def p10_context(task_id, context=None):
@@ -87,7 +90,7 @@ class P10Resources(unittest.TestCase):
         self.assertNotIn("n2d-p10-tpl-prop-4", ids)
 
     def test_style_cli(self):
-        run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "style",
+        run = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "style",
             "extract", "--id", "09", "--phase", "P10"], capture_output=True, text=True)
         self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
         result = json.loads(run.stdout)
@@ -107,7 +110,7 @@ class P10Resources(unittest.TestCase):
         ]
         for args, code, status, diagnostic in cases:
             with self.subTest(args=args):
-                run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "style", *args],
+                run = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "style", *args],
                     capture_output=True, text=True)
                 self.assertEqual(run.returncode, code, run.stdout + run.stderr)
                 result = json.loads(run.stdout)
@@ -136,7 +139,7 @@ class P10Resources(unittest.TestCase):
         for args in (["search", "--query", "张艺谋"], ["filter", "--media", "live_action"],
                      ["get", "--id", "09"], ["recommend", "--media", "live_action"]):
             with self.subTest(args=args):
-                run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "style", *args],
+                run = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "style", *args],
                     capture_output=True, text=True)
                 result = json.loads(run.stdout)
                 self.assertIn(result["status"], ("OK", "NEEDS_DECISION"), run.stdout)
