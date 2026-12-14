@@ -33,9 +33,9 @@
 | AUD-D5-002 | D5 | P11—P14全部正式模块（P11-M01—M09、P12-M01—M08、P13-M01—M04、P14-M01—M05）、对应模板、任务定义、资源注册和相关测试已完成静态交叉核对；未发现新的专业规则正文互相冲突。发现的调用漏载和测试覆盖缺口分别由AUD-D4-003、AUD-D4-015、AUD-D7-005、AUD-D7-017、AUD-D7-020追踪，不属于专业规则语义冲突 | not_an_issue | S1 |
 | AUD-D5-003 | D5/D6 | 旧布局`n2d_validation.py`仍保留来源登记及附属文档要求；该旧核验器已退役，不用于当前P1或任何新版项目验收，无需修复其历史规则，也不得将其要求带入新版技能 | not_an_issue | S1 |
 | AUD-D2-001 | D2 | 旧布局核验器的`UPSTREAM`图仍将P10依赖P9 accepted；该旧门禁属于已退役体系，不再用于新项目、既有项目续作或当前验收。无需修复或与新版规则兼容 | not_an_issue | S2 |
-| AUD-D7-002 | D7 | 按I11-20基线树重新盘点为35个Python测试文件、479个test_*方法及5份fixture（4份JSON、1份Markdown）；历史31文件数字已过期。22个文件/280个方法有明确全文件逐方法静态审查证据，另13个文件/199个方法仅部分审查、定向审查或证据不足（部分方法已被定向审查，不能将199简单等同完全未读）。I11-08—I11-19与G01第四批01—12覆盖范围已去重核对；I11-20明确AUD-D7-002仍不满足关闭条件。I11-08已逐项静态审查P0—P4共享基础4个测试文件、23个测试函数；I11-09完成P5—P9相关测试、P9交付路由及共享开发工具边界静态审查；I11-10完成P10视觉资产任务、资源装配及提示词测试的限定集合静态审查；I11-11完成P11纵向故事板结构、状态事件、摄影投影及CLI/项目查询测试文件17个函数的静态语义审查；I11-12完成P11横向ACT/CAM/BLOCK三个专业包相关测试的静态语义审查（test_n2d_resources.py全86个函数盘点、其中相关函数定向审查；test_p11_specialist_integration.py全部8个函数）；新增AUD-D7-045—049（confirmed/S2）；EDIT专业方法测试已由I11-13完成限定静态审查并新增AUD-D7-050—055（confirmed/S2）；I11-14已完成REAL写实动作专业包限定范围静态审查并新增AUD-D7-056—061（confirmed/S2）；MARTIAL/FANTASY两个动作专业包、I11-17、I11-18、I11-19已分别完成P12、P13、P14限定范围静态语义审查；其余测试函数/断言及全局D7闭环仍待后续批次推进。旧体系测试按AUD-D4-016退役，不纳入新版契约 | needs_research | S1 |
+| AUD-D7-002 | D7 | 按I11-20基线树重新盘点为35个Python测试文件、479个test_*方法及5份fixture（4份JSON、1份Markdown）；历史31文件数字已过期。22个文件/280个方法有明确全文件逐方法静态审查证据，另13个文件/199个方法仅部分审查、定向审查或证据不足（部分方法已被定向审查，不能将199简单等同完全未读）。I11-08—I11-19与G01第四批01—12覆盖范围已去重核对；I11-20明确AUD-D7-002仍不满足关闭条件；I11-21完成CI scope、CLI、registration sharing、assets四个文件22项方法逐项审查，将全文件逐方法静态审查证据更新为26个文件/302个方法，部分审查或证据不足更新为9个文件/177个方法；AUD-D7-034依据跨文件正反例证据更正为resolved，新增AUD-D7-085（CI AST字面量路径护栏无法证明动态/运行时隔离，probable/S2）。AUD-D7-002继续needs_research/S1。I11-08已逐项静态审查P0—P4共享基础4个测试文件、23个测试函数；I11-09完成P5—P9相关测试、P9交付路由及共享开发工具边界静态审查；I11-10完成P10视觉资产任务、资源装配及提示词测试的限定集合静态审查；I11-11完成P11纵向故事板结构、状态事件、摄影投影及CLI/项目查询测试文件17个函数的静态语义审查；I11-12完成P11横向ACT/CAM/BLOCK三个专业包相关测试的静态语义审查（test_n2d_resources.py全86个函数盘点、其中相关函数定向审查；test_p11_specialist_integration.py全部8个函数）；新增AUD-D7-045—049（confirmed/S2）；EDIT专业方法测试已由I11-13完成限定静态审查并新增AUD-D7-050—055（confirmed/S2）；I11-14已完成REAL写实动作专业包限定范围静态审查并新增AUD-D7-056—061（confirmed/S2）；MARTIAL/FANTASY两个动作专业包、I11-17、I11-18、I11-19已分别完成P12、P13、P14限定范围静态语义审查；其余测试函数/断言及全局D7闭环仍待后续批次推进。旧体系测试按AUD-D4-016退役，不纳入新版契约 | needs_research | S1 |
 | AUD-D7-033 | D7 | `scripts/n2d_validation.py::validate_configured()`对`scope`、`production_requirements`、`authorization`采用一般truthiness判定；非空字符串`false`会得到PASS。现有P0—P4基础测试只使用正常真值，未覆盖false-like字符串及类型边界；正式JSON Schema/字段类型契约尚待确认，因此暂为probable | probable | S2 |
-| AUD-D7-034 | D7 | `tests/test_n2d_scope.py::ScopeTests.test_explicit_scope_and_dependencies`只覆盖shared owner、其他工作线排除和owner缺失；未测试`shared_with`授权与引用方`shared=true`同时满足时的跨线成功路径，也未分别断言缺少声明/目标授权时失败。当前phase-validation-spec明确要求两侧授权，现有测试无法守住该权限契约 | confirmed | S2 |
+| AUD-D7-034 | D7 | 原问题误判为`test_n2d_scope.py`单项测试未覆盖双方授权；I11-21跨文件复核发现`test_n2d_registration_sharing.py::test_stage_dependencies_require_both_sides`已验证来源方未授权失败、引用方未声明失败、双方授权成功三条路径，另有`test_visibility_does_not_grant_build_permission`与`test_viewer_cannot_authorize_another_lines_edge`覆盖可见性和第三方viewer边界。当前测试整体已守住双方授权核心契约，原缺口不成立 | resolved | S2 |
 | AUD-D7-035 | D7 | `tests/fixtures/cross_stage_skill_routing_cases.json`缺少“用户直接提供已有剧本并授权进入P10”的自然语言请求及对应路由断言；`test_production_without_frontend`、`test_production_lifecycle`只以结构化配置验证production独立初始化/P10可运行，未验证自然语言入口识别和用户剧本版本/范围承接 | confirmed | S2 |
 | AUD-D7-036 | D7 | P6规范区分T03记录用户选择与仅在明确授权后由T04建立P7交接；RT-21只有一个选择/交接场景，未分别测试“已选方向但未授权”时禁止建立交接与“明确授权”时允许建立交接的正反路径，无法防止将方向选择误读为剧本创作授权 | confirmed | S2 |
 | AUD-D7-037 | D7 | P5-T00要求仅以状态为`accepted`的P4故事档案作为正式改编输入，`ready_for_review`不得作为正式输入；当前唯一P5门槛测试`test_p5_requires_accepted_p4_artifact`实例化旧`Validator`并使用旧项目布局，当前活动测试没有验证新版P5技能入口的accepted/ready_for_review正反契约 | confirmed | S2 |
@@ -89,6 +89,7 @@
 | AUD-D7-082 | D7 | P14-T01/M01剧本事实与目标内容覆盖、T02/M02跨阶段视觉/声音连续性缺少专业行为级正反例；现有package测试主要验证目标ID映射、来源引用和机械覆盖计数，端到端测试只验证多阶段来源进入package及文本存在，未证明人物在场、事件因果、对白/动作/道具/声音覆盖及人物/空间/道具/光线/声音连续性 | confirmed | S2 |
 | AUD-D7-083 | D7 | P14-T03/M03提示词引用展开、独立可复制性及T05/M05源稿派生执行稿缺少行为级正反例；package仅检查execution_text非空并原样拼接，现有测试未验证未展开资产ID、同上/见前文、未解析占位符、互斥要求、源稿版本漂移及局部修订后的派生稿一致性 | confirmed | S2 |
 | AUD-D7-084 | D7 | P14-T04/M04跨专业冲突诊断、模型能力证据和P11/P12/P13声音事实归属缺少P14层合成行为正反例；现有测试主要验证M08资源装配、契约文字存在及来源族可消费，未验证跨阶段重复/替代、责任源回退、未知能力/证据不足不得报通过；AUD-D7-032的P13 Cue错误挂载P12来源问题仍未解决 | confirmed | S2 |
+| AUD-D7-085 | D7 | `test_ci_scope_policy.py::project_path_literals()`仅遍历Python AST中的字符串常量并检测`projects`路径段；当前正例只覆盖四种字面量写法，未覆盖字符串动态拼接、环境变量、路径别名、封装helper或运行时文件访问。该护栏不能证明测试运行具有真实作品目录沙箱隔离；本批未发现实际访问证据，因此状态为probable而非confirmed | probable | S2 |
 
 | AUD-D7-079 | D7 | P12-T04诊改测试只验证七类对象决策与M01—M07条件资源装配，缺少只读诊断/审查、明确授权后最小局部修订、越界写回拒绝、问题按P10/P11/P12/剧本事实源回退、原任务按原判据恢复及三步复验的行为级正反例闭环 | confirmed | S2 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | resolved | S1 |
@@ -729,3 +730,17 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - AUD-D7-029、030、031、032、034—084等遗留问题按当前证据继续保持登记状态；AUD-D7-033保持probable/S2，不在缺少Schema证据时升级。
 - **AUD-D7-002继续needs_research/S1，不满足关闭条件。** 仍有13个文件缺少全文件逐方法审查证据；后续建议拆分为I11-21至I11-25五批。
 - 本批仅静态审查和登记更新；未运行Python测试、CLI、CI、动态隔离追踪、真实项目、模型或媒体验证；未修改技能、实现、测试、fixture或CI行为。报告状态`reviewed_static_partial`。
+
+
+### I11-21（D7）共享基础设施测试语义补审记录
+
+- 报告：[I11-21共享基础设施测试断言语义审查](I11-21-shared-infrastructure-test-review.md)。
+- 基线：I11-20 / PR #492合并提交`b782c8aa7eb44beb386f33dc3538dee9b0bc0213`。
+- 全量逐方法审查4个文件22项：`test_ci_scope_policy.py` 6项、`test_n2d_cli.py` 6项、`test_n2d_registration_sharing.py` 6项、`test_n2d_assets.py` 4项。
+- AUD-D7-002覆盖矩阵更新：有全文件逐方法静态审查证据的文件/方法由22/280更新为26/302；部分审查、定向审查或证据不足由13/199更新为9/177。AUD-D7-002继续`needs_research/S1`。
+- AUD-D7-034因跨文件证据更正为`resolved/S2`：registration sharing中的`test_stage_dependencies_require_both_sides`已经验证双方授权正反路径，另外两项覆盖可见性/第三方viewer边界。
+- AUD-D7-033保持`probable/S2`；AUD-D7-011/S1、012/S2继续confirmed。
+- 新增AUD-D7-085（probable/S2）：CI AST路径扫描只覆盖源码字符串字面量，不能证明动态/运行时隔离；没有实际访问证据。
+- 当前CI仍通过unittest discover发现活动测试；旧Validator测试与现行`validate_skills`检查混合在`test_n2d_validation.py`，不得整文件删除。
+- 本批仅静态审查；未运行Python测试、CLI、CI、动态文件访问追踪或真实项目/媒体验证；未修改技能、实现、测试、fixture、Schema、CLI或CI行为。
+- 报告状态：`reviewed_static_partial`。
