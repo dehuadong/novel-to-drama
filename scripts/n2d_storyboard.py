@@ -104,14 +104,17 @@ def validate(payload):
             if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
                 diagnostics.append(_diag("INVALID_DURATION", "planned_duration must be a nonnegative number", shot["id"]))
         _refs(shot, "state_event_refs", set(events), "state_event", diagnostics)
-        for event_id in shot.get("state_event_refs", []) if isinstance(shot.get("state_event_refs", []), list) else []:
-            event = events.get(event_id) if isinstance(event_id, str) else None
-            view = event.get("shot_or_phase_ref") if event is not None else None
-            if event is not None and view != {"kind": "shot", "id": shot["id"]}:
-                diagnostics.append(_diag(
-                    "EVENT_OWNER_MISMATCH",
-                    "state event reference must point back to its owning shot",
-                    {"owner": shot["id"], "event": event_id, "event_view": view}))
+        shot_event_refs = shot.get("state_event_refs", [])
+        if isinstance(shot_event_refs, list):
+            for event_id in shot_event_refs:
+                event = events.get(event_id) if isinstance(event_id, str) else None
+                view = event.get("shot_or_phase_ref") if event is not None else None
+                if event is not None and (not isinstance(view, dict) or
+                                          view.get("kind") != "shot" or view.get("id") != shot["id"]):
+                    diagnostics.append(_diag(
+                        "EVENT_OWNER_MISMATCH",
+                        "state event reference must point back to its owning shot",
+                        {"owner": shot["id"], "event": event_id, "event_view": view}))
         camera = shot.get("camera")
         if camera is not None and not isinstance(camera, dict):
             diagnostics.append(_diag("INVALID_CAMERA", "camera must be an object", shot["id"]))
@@ -121,14 +124,17 @@ def validate(payload):
         if not phase.get("shot_refs"):
             diagnostics.append(_diag("MISSING_PHASE_SHOT_MAPPING", "phase requires explicit shot mapping", phase["id"]))
         _refs(phase, "state_event_refs", set(events), "state_event", diagnostics)
-        for event_id in phase.get("state_event_refs", []) if isinstance(phase.get("state_event_refs", []), list) else []:
-            event = events.get(event_id) if isinstance(event_id, str) else None
-            view = event.get("shot_or_phase_ref") if event is not None else None
-            if event is not None and view != {"kind": "phase", "id": phase["id"]}:
-                diagnostics.append(_diag(
-                    "EVENT_OWNER_MISMATCH",
-                    "state event reference must point back to its owning phase",
-                    {"owner": phase["id"], "event": event_id, "event_view": view}))
+        phase_event_refs = phase.get("state_event_refs", [])
+        if isinstance(phase_event_refs, list):
+            for event_id in phase_event_refs:
+                event = events.get(event_id) if isinstance(event_id, str) else None
+                view = event.get("shot_or_phase_ref") if event is not None else None
+                if event is not None and (not isinstance(view, dict) or
+                                          view.get("kind") != "phase" or view.get("id") != phase["id"]):
+                    diagnostics.append(_diag(
+                        "EVENT_OWNER_MISMATCH",
+                        "state event reference must point back to its owning phase",
+                        {"owner": phase["id"], "event": event_id, "event_view": view}))
         if phase.get("action_ref") is not None and phase["action_ref"] not in action_ids:
             diagnostics.append(_diag("UNRESOLVED_ACTION", "phase action_ref", phase["id"]))
         # Overlapping phase intervals are legal; no exclusivity assumption is made.
