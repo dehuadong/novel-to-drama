@@ -1,5 +1,7 @@
 # P11跨专业审查协作契约
 
+<!-- N2D-P11-PROFESSIONAL-REVIEW-CONTRACT -->
+
 - 责任协调方：P11 N2D-P11-M09。
 - 适用消费者：ACT、CAM、BLOCK、EDIT、REAL、MARTIAL、FANTASY专业审查/诊改任务，以及P11整场跨专业审查。
 - 阶段接口：P12 N2D-P12-M08、P14跨阶段交付审查按各自阶段职责引用本契约。
