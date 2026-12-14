@@ -6,7 +6,8 @@
 - 实施基线：`fa627a65139fefa23ad463b82c3336cfb4838949`（PR #514合并后集成基线）
 - 本批Push CI提交：`edb840fc8f46deb8485b2c98ca7edc7a10ee0ae6`
 - Push CI：[validate / run 49214646459](https://github.com/dehuadong/novel-to-drama/actions/runs/49214646459)
-- 报告状态：`implemented_push_ci_passed`；等待PR CI及用户合并确认。
+- PR：[ #517 ](https://github.com/dehuadong/novel-to-drama/pull/517)，PR CI：[validate / run 49214981111](https://github.com/dehuadong/novel-to-drama/actions/runs/49214981111)
+- 报告状态：`implemented_ci_passed`；等待用户合并确认。
 
 ## 1. 范围与文件
 
@@ -57,13 +58,14 @@ Push CI于2026-12-14完成，结论success。Workflow按仓库现有`.github/wor
 
 | 检查 | 实际命令/结果 | 结论 |
 |---|---|---|
-| 完整开发与技能契约测试 | `python -m unittest discover -s tests -v`；Ran 447 tests；38.693s；OK | 447/447通过 |
+| 完整开发与技能契约测试 | `python -m unittest discover -s tests -v`；Push CI 38.693s、PR CI 38.445s；均Ran 447 tests、OK | Push与PR CI均447/447通过 |
 | P11故事板测试文件 | `test_n2d_storyboard`内20个方法全部通过，含本批4个新增方法 | 20/20通过 |
 | 技能结构校验 | `python scripts/validate_skills.py --repo . --report-dir "$RUNNER_TEMP/n2d-skill-report"`；checks=82、errors=0 | 通过 |
 | 风格索引只读校验 | `python .agents/skills/visual-asset-prompt-design/scripts/style_library.py validate`；status=OK、74 cards、814 slots | 通过 |
 | GitHub Push CI | validate job completed / success | 通过 |
+| GitHub PR CI | validate job completed / success；PR #517 | 通过 |
 
-实际CI：[run 49214646459](https://github.com/dehuadong/novel-to-drama/actions/runs/49214646459)。
+实际CI：[Push run 49214646459](https://github.com/dehuadong/novel-to-drama/actions/runs/49214646459)；[PR run 49214981111](https://github.com/dehuadong/novel-to-drama/actions/runs/49214981111)。
 
 ## 4. 代码范围复核
 
@@ -77,7 +79,7 @@ AUD-D7-040/041/042/043已在问题总登记中更新为resolved；状态依据�
 
 ## 5. 限制与待完成门禁
 
-- Push CI成功不等于PR CI已完成；PR CI须在独立PR创建后复核。
+- Push CI与PR CI均已成功；PR #517为open且mergeable。
 - 本批未进行真实作品数据/媒体演练；实现仅验证显式结构引用与状态前态，不推断剧情或专业创作正确性。
 - 未处理Issue #516非目标中列明的专业方法测试覆盖缺口、通用模板提取缺口、P10/P12/P13/P14内部问题或全局D7 A—F。
 - 本批尚未合并；需用户第二次明确确认后才能合并PR、关闭Issue #516并更新父工单索引。
