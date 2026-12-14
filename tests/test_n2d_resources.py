@@ -1328,7 +1328,8 @@ class ResourceTests(unittest.TestCase):
                 self.assertTrue(anchor)
                 source = (root / item["path"]).read_text(encoding="utf-8")
                 marker = f"<!-- {anchor} -->"
-                self.assertEqual(source.splitlines()[0], marker)
+                self.assertEqual(source.count(marker), 1)
+                self.assertEqual(len(re.findall(r"(?m)^# .+$", source)), 1)
                 module_markers = re.findall(
                     r"(?m)^<!--\s*(N2D-P11-(?:ACT|CAM|BLOCK|EDIT)-M\d{2})\s*-->\s*$",
                     source,
