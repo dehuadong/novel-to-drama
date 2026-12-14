@@ -1,6 +1,10 @@
 import unittest
-from n2d_core import ConfigError
-from n2d_video import render_section
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+import production  # Register explicit production specialist module paths.
+from production_state import ConfigError
+from production_video import render_section
 
 
 class C02NodeTests(unittest.TestCase):
@@ -95,7 +99,7 @@ class C02NodeTests(unittest.TestCase):
         sections = payload["sections"]
         node = {"kind": "text", "text": "甲说话。"}
         sections["核心人物"] = {"ordered_nodes": [node, node]}
-        run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/n2d.py"),
+        run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts/production.py"),
                               "compile", "video", "--input", "-"],
                              input=json.dumps(payload, ensure_ascii=False),
                              capture_output=True, text=True, encoding="utf-8")
