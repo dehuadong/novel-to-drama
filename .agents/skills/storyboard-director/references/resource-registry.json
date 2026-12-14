@@ -1678,6 +1678,20 @@
       "path": ".agents/skills/storyboard-director/references/production-phase-validation.md",
       "kind": "markdown",
       "version": "1"
+    },
+    {
+      "id": "p11-horizontal-routing",
+      "path": ".agents/skills/storyboard-director/references/p11-horizontal-routing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-HORIZONTAL-ROUTING"
+    },
+    {
+      "id": "p11-horizontal-call-contract",
+      "path": ".agents/skills/storyboard-director/references/production-workflow-anchors.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-HORIZONTAL-CALL-CONTRACT"
     }
   ],
   "model_capabilities": [
