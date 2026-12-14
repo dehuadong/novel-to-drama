@@ -45,7 +45,7 @@
 | AUD-D7-041 | D7 | `scripts/n2d_storyboard.py::validate`现逐项比较shot.scene_ref与被引用beat.scene_ref；跨scene引用产生精确`SHOT_BEAT_SCENE_MISMATCH`诊断，`test_shot_rejects_beat_from_another_scene`断言诊断及双方场次ID；同scene一个或多个beat保持合法；Push CI全量447项通过 | resolved | S2 |
 | AUD-D7-042 | D7 | `scripts/n2d_storyboard.py::validate`现同时检查shot/phase.state_event_refs中的每个事件是否以shot_or_phase_ref指回当前owner；错误归属产生精确`EVENT_OWNER_MISMATCH`，`test_shot_cannot_reference_event_owned_by_another_shot`及`test_phase_cannot_reference_event_owned_by_a_shot`分别覆盖两种owner；原event→owner反向引用检查保留；Push CI全量447项通过 | resolved | S2 |
 | AUD-D7-043 | D7 | `scripts/n2d_storyboard.py::apply_events`现要求每个已知状态字段transition显式提供`from`；缺少前态返回`STATE_PRECONDITION_MISSING`且不应用该事件，未知当前值仍返回`STATE_PRECONDITION_UNVERIFIED`，前态不匹配仍返回`STATE_PRECONDITION_CONFLICT`；`test_known_state_requires_explicit_from_and_keeps_event_atomic`验证多字段事件不部分写入；Push CI全量447项通过 | resolved | S2 |
-| AUD-D7-044 | D7 | N2D-P11-T04在`storyboard_artifact=true`时条件装配M08；当前`test_five_phase_tasks_and_conditional_specialist_routes`只用false验证T04基础资源，另一个测试仅证明M08可提取，没有T04 true/false成对任务级装配断言 | confirmed | S2 |
+| AUD-D7-044 | D7 | N2D-P11-T04按`storyboard_artifact`条件装配M08。P11-CLOSE-06（Issue #526）新增独立任务级回归测试，直接调用`task()`分别验证true装配M08且内容包含注册anchor、false不装配、缺失决策返回`NEEDS_DECISION`；现有通用装配断言仍保留。该P11-T04条件资源证据缺口已解决；不代表其他阶段或其他D7问题已解决 | resolved | S2 |
 
 | AUD-D7-045 | D7 | ACT测试主要验证任务/资源装配、AU字典与情绪配方来源清单；缺少表演目标/行为因果、对白原文与听者信息时序、情绪阶段合法变化、FACS触发/可见性/AU时序兼容等方法级合成正反例断言 | confirmed | S2 |
 | AUD-D7-046 | D7 | CAM测试主要验证任务/资源装配与条件依赖；缺少机位可达、遮挡/过肩/轴线、三种左右、推拉/变焦/Dolly Zoom、焦点可见性、光源/材质继承等摄影方法级合成正反例断言 | confirmed | S2 |
