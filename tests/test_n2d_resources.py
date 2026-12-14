@@ -569,6 +569,8 @@ class ResourceTests(unittest.TestCase):
                         caps = result["adapter_selection"]["capabilities"]
                         self.assertEqual(caps["max_duration_seconds"], 30)
                         self.assertEqual(caps["max_reference_counts"], {"image": 30, "video": 10, "audio": 10})
+                        self.assertIsNone(caps["max_text_characters"])
+                        self.assertIn("待核实", caps["source_note"])
                     bodies = {r["id"]: r["content"] for r in result["resources"]}
                     self.assertNotIn("n2d-p12-adapter-seedance25", bodies)
             with self.assertRaises(ConfigError):
@@ -586,7 +588,11 @@ class ResourceTests(unittest.TestCase):
             b = task_with_context(task_id, context={"model_adapter": "happywan", **extra})
             self.assertEqual(a["resources"], b["resources"])
             self.assertIn("n2d-p12-m01", {r["id"] for r in b["resources"]})
+            self.assertEqual(a["adapter_selection"]["capabilities"], seed)
             self.assertEqual(b["adapter_selection"]["capabilities"], happy)
+            self.assertEqual(happy["max_text_characters"], 25000)
+            self.assertIsNone(happy["evidence_url"])
+            self.assertIsNone(happy["verified_on"])
         for caps, duration, images, expected in (
             (seed, 30000, 30, set()),
             (seed, 35000, 40, {"MODEL_DURATION_EXCEEDED", "MODEL_REFERENCE_COUNT_EXCEEDED"}),

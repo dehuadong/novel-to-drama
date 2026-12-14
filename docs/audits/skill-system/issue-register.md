@@ -120,7 +120,7 @@
 | AUD-D4-015 | D4 | P14-T04在P14专项技能中明确要求视频提示词按N2D-P12-M05唯一七段式模板及N2D-P12-ADAPTER-SEEDANCE25适配契约审查，但task-definitions实际只装配P14-T04、P14-M04、P12-M08，漏载P12-M05及Seedance adapter；P14-M04的部分模式审查规则不能替代七段式正文模板和完整适配契约 | resolved | S1 |
 | AUD-D7-020 | D7 | `test_n2d_resources.py::test_p14_quality_review_reuses_p12_single_source`只断言P14-M04与P12-M08已装配，没有断言P14-T04同时装配专项技能明确要求的P12-M05和Seedance adapter，导致P14视频终审资源漏载未被测试发现 | resolved | S1 |
 | AUD-D5-004 | D2/D5/D6 | PR #188删除project与video-check的--project别名；phase-validation-spec、根README及scripts/README统一描述当前--config入口 | resolved | PR #188：删除project与video-check的--project别名；phase-validation-spec、根README及scripts/README统一描述当前--config入口 |
-| AUD-D5-005 | D5/D4 | P12 Seedance 2.5提示词容量登记错误：resource-registry将Runway API的15,000字符预算写入Seedance的max_text_characters，source_note并未提供Seedance专属证据；n2d_video.compile_video将其作为强制硬上限，可能错误拒绝合法提示词。HappyWan的25,000字符另有用户提供的2026-12-09参数速览来源，尚未独立核验；不得将两种来源混为一谈 | confirmed | S1 |
+| AUD-D5-005 | D5/D4 | P12 Seedance 2.5提示词容量登记错误：resource-registry将Runway API的15,000字符预算写入Seedance的max_text_characters，source_note并未提供Seedance专属证据；n2d_video.compile_video将其作为强制硬上限，可能错误拒绝合法提示词。HappyWan的25,000字符另有用户提供的2026-12-09参数速览来源，尚未独立核验；不得将两种来源混为一谈。D7-A-02（#510）已撤销Seedance来源错配字符上限，未知留null；编译成功、完整审查PARTIAL，HappyWan用户参数与来源标签不变，独立正反例及442项回归通过，详见验收报告 | resolved | S1 |
 | AUD-D7-022 | D7 | `test_n2d_resources.py::test_p0_exact_task_section`只断言P0-T01—T05的`dependency_order`长度分别为0—4，没有断言具体前置任务ID顺序；若P0任务依赖对象错误但数量不变，该测试仍可能通过。`test_registered_p0`也只检查资源正文包含任务ID，未验证每个P0任务的实际资源ID集合与任务定义一致 | resolved | S2 |
 | AUD-D7-023 | D7 | `test_shared_style_to_independent_prompt`只以风格卡01为例，先提取P10参数，再由测试代码人工填写CHAR-4模板变量；它没有覆盖多媒介、多资产类型，也未验证不同风格卡的reference_roles、materials、vfx、negative_constraints及conditions如何被专业选择并转译到人物/场景/道具/静态特效提示词。风格卡Schema/索引/阶段提取测试不能替代风格到资产提示词的跨层回归 | resolved | S2 |
 | AUD-D7-024 | D7 | `scripts/n2d_storyboard.py`只检查每个镜头的`camera`字段是否为dict；空对象`{}`也能通过MISSING_CAMERA_PROJECTION检查。`tests/test_n2d_storyboard.py`只使用含world_direction等字段的摄影机对象，没有空对象负例。当前规则允许未知距离等未知值，但不应把完全空的投影容器视为已提供摄影机投影 | resolved | S2 |
@@ -128,7 +128,7 @@
 | AUD-D7-026 | D7 | `scripts/n2d_audio.py::validate_audio`对缺失的`schema_version`使用默认值1，测试没有缺失版本负例；记录的`scope`若显式为null或非对象，去重键读取`row.get("scope", {}).get("workline")`会抛出未处理异常，而非返回结构诊断。缺少严格输入信封校验及对应负例 | resolved | S2 |
 | AUD-D4-017 | D4/D6 | PR #188根README不再推荐已删除包装器；scripts/README重写当前check实际范围；phase-validation-spec清除旧包装器名称 | resolved | PR #188：根README不再推荐已删除包装器；scripts/README重写当前check实际范围；phase-validation-spec清除旧包装器名称 |
 | AUD-D7-027 | D7 | `tests/test_n2d_package.py::test_cli_resolves_script_and_asset_refs_from_project_index`只集成验证正式剧本输入与P10资产记录；没有在同一P14 package中组合消费P11 storyboard、P12 generation_segment/参考映射及P13声音记录，也未验证P12→P13声音引用与多阶段来源版本闭合。各阶段单测不能替代P10—P13来源族的P14端到端集成回归 | resolved | S2 |
-| AUD-D7-029 | D7 | `test_n2d_video.py::test_model_text_character_boundary`将Seedance 2.5的15,000字符作为强制边界；该值来源为Runway API预算而非Seedance专属依据，测试将错误上限固化为硬拒绝。HappyWan的25,000字符来自用户提供参数速览、尚未独立核验，需在证据说明中与Seedance问题区分 | confirmed | S1 |
+| AUD-D7-029 | D7 | `test_n2d_video.py::test_model_text_character_boundary`将Seedance 2.5的15,000字符作为强制边界；该值来源为Runway API预算而非Seedance专属依据，测试将错误上限固化为硬拒绝。HappyWan的25,000字符来自用户提供参数速览、尚未独立核验，需在证据说明中与Seedance问题区分。D7-A-02（#510）已撤销Seedance来源错配字符上限，未知留null；编译成功、完整审查PARTIAL，HappyWan用户参数与来源标签不变，独立正反例及442项回归通过，详见验收报告 | resolved | S1 |
 | AUD-D7-030 | D7 | `scan_suspect_glyphs.scan_project()`对不存在或无TXT文件的章节目录返回`chapter_files=0`、`occurrence_count=0`、`status=no_hits`，将未扫描与扫描无命中混淆；`test_project_inventory_is_review_required_not_auto_corrected`只覆盖存在目录且有命中的情况，缺少无目录/空目录负例 | confirmed | S2 |
 | AUD-D7-031 | D7 | `test_n2d_c02_nodes.py::test_planned_reference_not_excluded`没有构造segment.reference_plan、planned状态及对应source_refs；当前`TOKEN.search(text)`分支已足以触发异常，测试不能证明专门的planned状态判断分支有效 | confirmed | S2 |
 | AUD-D7-032 | D7 | `test_n2d_package.py::test_cue_evidence_boundary_in_package`将P13 `bgm_cue`载荷写入artifact_id仍为`p12-segments`的source_catalog记录，且package ref仍指向该P12来源；测试未验证Cue必须来自P13声音计划来源，也没有错误来源负例 | confirmed | S2 |
@@ -810,3 +810,10 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - [独立验收报告](D7-A-01-legacy-validator-test-retirement.md)：实际发现480→438，退役42、迁移6、其他432个ID不变；完整开发测试438/438通过、技能结构82项0错误、74卡814槽风格库校验通过。AUD-D7-011/012在本批PR提出resolved，合并前不宣称集成分支已修复。
 - AUD-D4-016仍confirmed：本批旧测试退出活动发现范围，原旧Validator/cli源码物理留存，现行调用核对未见活动入口调用；物理清理不属于#508。
 - 历史35文件479项保留历史口径；本批实际基线35文件480定义/发现，退役后35文件438定义/发现。AUD-D7-002保持原状态，其余AUD保持原证据与状态。
+
+
+## D7-A-02模型文本容量来源纠偏（Issue #510）
+
+- [独立验收报告](D7-A-02-model-text-capacity-remediation.md)：Seedance 2.5 max_text_characters由15000置null，来源待核实，不限制合法文字编译；完整video-check对未知文本能力标PARTIAL，原compile.video可输出。HappyWan用户配置25000字符及其他容量完整保持（未独立核验）。
+- AUD-D7-029及关联AUD-D5-005候选resolved/S1；本地专项52/52、资源86/86、P12集成31/31、P14 package24/24、完整442/442、结构82项0错误、风格74卡814槽均通过。合并前不宣称集成分支已修复。
+- D7-A-01基线438项，本批新增4项针对性方法，静态/发现均442项；历史D7覆盖证据口径不重算，AUD-D7-002及其余AUD原条目/状态不变。
