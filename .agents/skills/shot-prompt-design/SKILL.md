@@ -29,22 +29,22 @@ P12消费P10已验收的视觉资产/风格及P11已验收的文字分镜、状�
 <!-- N2D-P12-T02 -->
 ### N2D-P12-T02｜参考素材接线与预演交付判定
 
-读取 `.agents/skills/visual-asset-prompt-design/references/style-library-translation.md`（N2D-STYLE-TRANSLATE），继承已确认风格及参考职责。调用 N2D-P12-M03，并明确填写 `storyboard_previsualization`：当本批交付范围包含故事板/预演素材的生成段映射，或P11交接明确标记该段必须预演时，填写 `true` 并必须完整读取 N2D-P12-M04 及其对应预演用途规则；仅有普通分镜或常规素材映射、且P11未标记预演要求时，填写 `false`，不调用 N2D-P12-M04。不得以笼统风险感受代替交付范围和P11交接事实。复用P10资产ID、版本及参考职责，复用P11面板和相位映射。区分逻辑槽、素材编号、具体图格、计划引用、素材生产状态和实际平台挂载；计划素材占位是合法提示词内容，不要求媒体先生成。不得虚构实际@槽位或已挂载状态。
+读取 `.agents/skills/visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`（N2D-STYLE-TRANSLATE），继承已确认风格及参考职责。调用 N2D-P12-M03，并明确填写 `storyboard_previsualization`：当本批交付范围包含故事板/预演素材的生成段映射，或P11交接明确标记该段必须预演时，填写 `true` 并必须完整读取 N2D-P12-M04 及其对应预演用途规则；仅有普通分镜或常规素材映射、且P11未标记预演要求时，填写 `false`，不调用 N2D-P12-M04。不得以笼统风险感受代替交付范围和P11交接事实。复用P10资产ID、版本及参考职责，复用P11面板和相位映射。区分逻辑槽、素材编号、具体图格、计划引用、素材生产状态和实际平台挂载；计划素材占位是合法提示词内容，不要求媒体先生成。不得虚构实际@槽位或已挂载状态。
 
 <!-- N2D-P12-T03 -->
 ### N2D-P12-T03｜视频提示词、连续性与声画同步
 
-按 N2D-STYLE-TRANSLATE（`.agents/skills/visual-asset-prompt-design/references/style-library-translation.md`）转译实际采用的风格技法，保留图外继承证据。调用 N2D-P12-M05、N2D-P12-M06、N2D-P12-M07。使用唯一七段式正文模板；段首写净初始态，状态变化写入时间轴，段末引用P11出口状态。对白逐字继承获准剧本；动作声、对白、环境声按时间并行组织。P12负责段内声画同步，P13负责独立配音/音乐提示词及跨段混音剪辑。不得强制一镜一提示词，不得擅自增加剧情动作或改变因果。
+按 N2D-STYLE-TRANSLATE（`.agents/skills/visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）转译实际采用的风格技法，保留图外继承证据。调用 N2D-P12-M05、N2D-P12-M06、N2D-P12-M07。使用唯一七段式正文模板；段首写净初始态，状态变化写入时间轴，段末引用P11出口状态。对白逐字继承获准剧本；动作声、对白、环境声按时间并行组织。P12负责段内声画同步，P13负责独立配音/音乐提示词及跨段混音剪辑。不得强制一镜一提示词，不得擅自增加剧情动作或改变因果。
 
 <!-- N2D-P12-T04 -->
 ### N2D-P12-T04｜专业审查与局部诊改
 
-读取 N2D-STYLE-TRANSLATE（`.agents/skills/visual-asset-prompt-design/references/style-library-translation.md`）核对实际继承及局部变化。调用 N2D-P12-M08，执行六步检查、Q0/Q1/Q2分级、十二类反馈诊改及三步复验。开始诊改前，必须逐项明确填写 `model_capacity`、`segment_boundaries`、`reference_mapping`、`storyboard_previsualization`、`seven_section_body`、`cross_segment_continuity`、`audio_dialogue_sync` 七项判断；对应诊断对象/工作存在时填写 `true` 并必须完整读取对应模块：模型能力/容量→N2D-P12-M01；生成段边界/时间域→N2D-P12-M02；素材职责/引用接线→N2D-P12-M03；故事板/预演→N2D-P12-M04；七段式正文结构→N2D-P12-M05；跨段状态/剪辑→N2D-P12-M06；对白/声音同步→N2D-P12-M07。该类问题不存在时填写 `false`，不装配对应模块。区分结构检查、专业审查、用户验收和真实媒体效果；计划素材未生成不构成文本交付缺陷。问题回到对应责任源：P10静态资产、P11动态设计、P12转译/接线或剧本事实。未经授权不修改上游。
+读取 N2D-STYLE-TRANSLATE（`.agents/skills/visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对实际继承及局部变化。调用 N2D-P12-M08，执行六步检查、Q0/Q1/Q2分级、十二类反馈诊改及三步复验。开始诊改前，必须逐项明确填写 `model_capacity`、`segment_boundaries`、`reference_mapping`、`storyboard_previsualization`、`seven_section_body`、`cross_segment_continuity`、`audio_dialogue_sync` 七项判断；对应诊断对象/工作存在时填写 `true` 并必须完整读取对应模块：模型能力/容量→N2D-P12-M01；生成段边界/时间域→N2D-P12-M02；素材职责/引用接线→N2D-P12-M03；故事板/预演→N2D-P12-M04；七段式正文结构→N2D-P12-M05；跨段状态/剪辑→N2D-P12-M06；对白/声音同步→N2D-P12-M07。该类问题不存在时填写 `false`，不装配对应模块。区分结构检查、专业审查、用户验收和真实媒体效果；计划素材未生成不构成文本交付缺陷。问题回到对应责任源：P10静态资产、P11动态设计、P12转译/接线或剧本事实。未经授权不修改上游。
 
 <!-- N2D-P12-T05 -->
 ### N2D-P12-T05｜独立交付与P13/P14交接
 
-按 N2D-STYLE-TRANSLATE（`.agents/skills/visual-asset-prompt-design/references/style-library-translation.md`）交接风格基准及证据，不混入正文。调用 N2D-P12-M08、N2D-P12-M05完成交付复核；N2D-P12-M05是七段式正文唯一来源，交付前必须逐节核对七段完整展开、无模板变量及“同上”。输出可维护源稿、每段独立可复制正文、生成段与P11镜/相位映射、素材接线计划、跨段边界/剪辑意图及必要待确认项。管理头和台账不混入模型正文；正文必须完整展开七段式，不残留未填专业变量或“同上”。计划素材引用可以保留，不要求真实媒体。P13只接收段内声音基准与必要后期接口，不重复维护原对白；P14复用P12唯一质量审查规则。
+按 N2D-STYLE-TRANSLATE（`.agents/skills/visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）交接风格基准及证据，不混入正文。调用 N2D-P12-M08、N2D-P12-M05完成交付复核；N2D-P12-M05是七段式正文唯一来源，交付前必须逐节核对七段完整展开、无模板变量及“同上”。输出可维护源稿、每段独立可复制正文、生成段与P11镜/相位映射、素材接线计划、跨段边界/剪辑意图及必要待确认项。管理头和台账不混入模型正文；正文必须完整展开七段式，不残留未填专业变量或“同上”。计划素材引用可以保留，不要求真实媒体。P13只接收段内声音基准与必要后期接口，不重复维护原对白；P14复用P12唯一质量审查规则。
 
 ## 阶段产物归档、查找与专业回退
 

@@ -9,7 +9,7 @@ description: 从已选定且具备可用原文的古代作品中识别故事单�
 
 负责总控流程中的 N2D-P3 和 N2D-P4。前提是作品已选定，且已有可用原文和基础原著研究。不得重新选书，也不直接撰写影视剧本。
 
-执行时遵循总控技能 `ancient-text-to-drama` 的范围和阶段状态协议。锚点 ID、状态迁移和验收条件以总控技能中的 N2D-P3、N2D-P4 定义为准。
+执行时遵循总控技能 `drama-director` 的范围和阶段状态协议。锚点 ID、阶段状态映射与回退规则以 `.agents/skills/drama-director/references/screenplay-workflow-anchors.md#N2D-ENTRY-P3` 和 `.agents/skills/drama-director/references/screenplay-workflow-anchors.md#N2D-ENTRY-P4` 为准；P3/P4 的具体任务定义仍以本技能对应阶段正文为准。
 
 ## 核心原则
 

@@ -73,6 +73,8 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 七个专业技能均属于 P11 横向专业能力，不构成额外阶段。依据实际修改对象调用，不因当前阶段或任务熟悉程度省略必需的专业模块。
 
+任何独立 P11 专业请求、跨专业诊改或下游回退，必须完整读取 `.agents/skills/storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 与 `.agents/skills/storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`；技能 ID 负责调用，锚点负责定位。
+
 | 专业对象 | 技能 | 责任范围 |
 |---|---|---|
 | 人物表演 | `acting-performance-design` | 可见表演、动作反应、情绪行为和人物声音表现 |

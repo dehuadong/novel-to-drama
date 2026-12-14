@@ -744,14 +744,14 @@
       "user_request": "我要开始一个新的古代小说改编项目，先帮我确定项目目录、输入和启用路线。",
       "routes": [
         {
-          "skill": "ancient-text-to-drama",
-          "entry": "N2D-ENTRY-P0",
+          "skill": "drama-director",
+          "entry": "N2D-ENTRY-P0A",
           "tasks": [
-            "N2D-P0-T01",
-            "N2D-P0-T02",
-            "N2D-P0-T03",
-            "N2D-P0-T04",
-            "N2D-P0-T05"
+            "N2D-P0A-T01",
+            "N2D-P0A-T02",
+            "N2D-P0A-T03",
+            "N2D-P0A-T04",
+            "N2D-P0A-T05"
           ],
           "modules": []
         }

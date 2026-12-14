@@ -4,13 +4,14 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTROLLER = ROOT / ".agents/skills/ancient-text-to-drama/SKILL.md"
-WORKFLOW = ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md"
-VALIDATION = ROOT / ".agents/skills/ancient-text-to-drama/references/phase-validation-spec.md"
+CONTROLLER = ROOT / ".agents/skills/drama-director/SKILL.md"
+B_CONTROLLER = ROOT / ".agents/skills/storyboard-director/SKILL.md"
+WORKFLOW = ROOT / ".agents/skills/drama-director/references/screenplay-workflow-anchors.md"
+B_WORKFLOW = ROOT / ".agents/skills/storyboard-director/references/production-workflow-anchors.md"
+VALIDATION = ROOT / ".agents/skills/storyboard-director/references/production-phase-validation.md"
 SKILL_ROOT = ROOT / ".agents/skills"
 
 VERTICAL_ROUTES = {
-    0: ("ancient-text-to-drama", "N2D-ENTRY-P0"),
     1: ("original-work-research", "N2D-ENTRY-P1"),
     2: ("original-work-research", "N2D-ENTRY-P2"),
     3: ("story-mining", "N2D-ENTRY-P3"),
@@ -48,8 +49,8 @@ P11_HORIZONTAL_MODULE = re.compile(
 class SkillRoutingConsistencyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.controller = CONTROLLER.read_text(encoding="utf-8")
-        cls.workflow = WORKFLOW.read_text(encoding="utf-8")
+        cls.controller = CONTROLLER.read_text(encoding="utf-8") + "\\n" + B_CONTROLLER.read_text(encoding="utf-8")
+        cls.workflow = WORKFLOW.read_text(encoding="utf-8") + "\\n" + B_WORKFLOW.read_text(encoding="utf-8")
         cls.validation = VALIDATION.read_text(encoding="utf-8")
         cls.agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 
@@ -67,15 +68,16 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
 
     def test_workflow_and_controller_match_independent_routes(self):
         rows = self._phase_rows()
-        self.assertEqual([int(row[0]) for row in rows], list(range(15)))
-        self.assertEqual(len({row[0] for row in rows}), 15)
-        self.assertIn("workflow-anchors.md", self.controller)
+        self.assertEqual([int(row[0]) for row in rows], list(range(1, 15)))
+        self.assertEqual(len({row[0] for row in rows}), 14)
+        self.assertIn("screenplay-workflow-anchors.md", self.controller)
+        self.assertIn("production-workflow-anchors.md", self.controller)
         self.assertEqual({int(p): (s, e) for p, s, e, _, _ in rows}, VERTICAL_ROUTES)
         controller_rows = re.findall(
-            r"(?m)^\| N2D-P(\d+) \|[^|\n]+\| \x60([a-z0-9-]+)\x60(?:（本技能）)? \| \x60(N2D-ENTRY-P\d+)\x60 \|",
+            r"(?m)^\| P(\d+) \| \x60([a-z0-9-]+)\x60 \| \x60(N2D-ENTRY-P\d+)\x60 \|",
             self.controller,
         )
-        self.assertEqual(len(controller_rows), 15)
+        self.assertEqual(len(controller_rows), 14)
         self.assertEqual({int(p): (s, e) for p, s, e in controller_rows}, VERTICAL_ROUTES)
         for phase, slug, entry, _, _ in rows:
             with self.subTest(phase=phase):
@@ -101,13 +103,18 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                     )
 
     def test_controller_workflow_and_validation_have_one_way_responsibilities(self):
-        self.assertIn("完整阶段映射与执行契约", self.workflow)
-        self.assertIn("workflow-anchors.md", self.validation)
-        self.assertIn("不另造冲突流程", self.validation)
-        self.assertIn("技能名负责装载，锚点负责定位", self.controller)
+        self.assertIn("P1—P9", self.controller)
+        self.assertIn("P10—P14", self.controller)
+        self.assertIn("P0-A", self.controller)
+        self.assertIn("P0-B", self.controller)
+        self.assertIn("P0-B", self.validation)
+        self.assertIn("不要求 P9 accepted", self.validation)
+        self.assertIn("N2D-ENTRY-P0A", CONTROLLER.read_text(encoding="utf-8"))
+        self.assertIn("N2D-ENTRY-P0B", B_CONTROLLER.read_text(encoding="utf-8"))
+        self.assertIn("技能 ID 负责调用", (SKILL_ROOT / "storyboard-director/SKILL.md").read_text(encoding="utf-8"))
         self.assertIn("先修专业来源", (SKILL_ROOT / "ai-production-prompt-development/SKILL.md").read_text(encoding="utf-8"))
         self.assertNotIn("P10—P14由 ai-production-prompt-development 统筹", self.controller)
-        self.assertIn("P14只负责制作域全量审查", self.controller)
+        self.assertIn("P14只做覆盖", self.controller)
 
     def test_all_skill_descriptions_are_single_line_and_nonempty(self):
         skill_files = sorted(SKILL_ROOT.glob("*/SKILL.md"))
@@ -183,25 +190,15 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
             )
 
     def test_every_module_anchor_in_horizontal_index_resolves(self):
-        section = self.controller.split("### P10—P14任务与模块定位", 1)[1].split("### 路由执行规则", 1)[0]
-        anchors = set(re.findall(r"N2D-P1[0-4]-M\d{2}", section))
-        self.assertTrue(anchors)
-        for anchor in sorted(anchors):
-            phase = re.match(r"N2D-(P1[0-4])-M", anchor).group(1)
-            slug = {
-                "P10": "visual-asset-prompt-design",
-                "P11": "storyboard-development",
-                "P12": "shot-prompt-design",
-                "P13": "audio-editing-design",
-                "P14": "ai-production-prompt-development",
-            }[phase]
-            refs = SKILL_ROOT / slug / "references"
-            found = [
-                path for path in refs.rglob("*.md")
-                if f"<!-- {anchor} -->" in path.read_text(encoding="utf-8")
-            ]
+        registry = json.loads((SKILL_ROOT / "storyboard-director/references/resource-registry.json").read_text(encoding="utf-8"))
+        for item in registry["resources"]:
+            anchor = item.get("anchor")
+            if not anchor or not anchor.startswith(("N2D-P10-", "N2D-P11-", "N2D-P12-", "N2D-P13-", "N2D-P14-")):
+                continue
+            target = ROOT / item["path"]
             with self.subTest(anchor=anchor):
-                self.assertEqual(len(found), 1, f"{anchor} must resolve to exactly one resource anchor")
+                self.assertTrue(target.is_file(), f"missing registered resource: {item['path']}")
+                self.assertIn(anchor, target.read_text(encoding="utf-8"), f"{anchor} must resolve in its registered resource")
 
     def test_agents_keeps_generic_source_guard_without_fixed_length_limit(self):
         self.assertIn("技能执行和修订必须从对应技能入口定位任务、模块和专业资源", self.agents)
@@ -230,11 +227,11 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertNotIn("按需", preview)
 
     def test_p11_controller_routes_all_intents_to_registered_sources(self):
-        section = self.controller.split("### P11横向专业调用", 1)[1].split("### P10—P14", 1)[0]
+        section = (SKILL_ROOT / "storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
         rows = [line.strip("|").replace(chr(96), "").split("|") for line in section.splitlines()
                 if line.startswith("|") and "N2D-ENTRY-P11-" in line]
         self.assertEqual(len(rows), len(P11_HORIZONTAL_SKILLS))
-        refs = CONTROLLER.parent / "references"
+        refs = SKILL_ROOT / "storyboard-director/references"
         tasks = {x["id"]: x for x in json.loads((refs / "task-definitions.json").read_text(encoding="utf-8"))["tasks"]}
         resources = {x["id"]: x for x in json.loads((refs / "resource-registry.json").read_text(encoding="utf-8"))["resources"]}
         examples = {"ACT": "听到名字", "CAM": "跟拍方向", "BLOCK": "让出通道", "EDIT": "反应镜",
@@ -287,18 +284,17 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
 
     def test_p11_director_dispatch_and_recovery_boundaries(self):
         director = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
-        for title, source in (("P11横向专业调用", self.controller), ("P11横向调用契约", self.workflow)):
-            self.assertIn(title, director)
-            self.assertIn(title, source)
+        p11_routing = (SKILL_ROOT / "storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
+        p11_contract = B_WORKFLOW.read_text(encoding="utf-8")
+        self.assertIn("P11横向专业调用", p11_routing)
+        self.assertIn("P11横向调用契约", p11_contract)
         self.assertIn("不能用概括方法替代专业调用", director)
-        self.assertIn("不要求先运行整场链", self.controller)
-        self.assertIn("两者不写回", self.controller)
-        self.assertIn("仅调整生成段边界归P12", self.controller)
-        self.assertIn("配音归P13", self.controller)
-        mixed = next(line for line in self.controller.splitlines() if "落地失衡" in line)
+        for term in ("不要求先运行整场链", "两者不写回", "仅调整生成段边界归P12", "配音归P13"):
+            self.assertIn(term, p11_routing)
+        mixed = next(line for line in p11_routing.splitlines() if "落地失衡" in line)
         self.assertEqual(P11_HORIZONTAL_TASK.findall(mixed),
                          [("REAL", "02"), ("MARTIAL", "02"), ("FANTASY", "02")])
-        contract = self.workflow.split("## P11横向调用契约", 1)[1].split("## 阶段—", 1)[0]
+        contract = p11_contract.split("## P11横向调用契约", 1)[1]
         for term in ("纯诊断与审查", "professional-review-contract.md", "N2D-P11-BLOCK-T02",
                      "N2D-P11-CAM-T02", "仅编译错误留在P12", "project affected", "恢复原任务及原位置"):
             self.assertIn(term, contract)
@@ -320,7 +316,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
     def test_p11_vertical_coordinator_and_horizontal_entries_remain_independently_routable(self):
         director = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
         definitions = json.loads(
-            (SKILL_ROOT / "ancient-text-to-drama/references/task-definitions.json").read_text(encoding="utf-8")
+            (SKILL_ROOT / "storyboard-director/references/task-definitions.json").read_text(encoding="utf-8")
         )
         tasks = {item["id"]: item for item in definitions["tasks"]}
         for task_id in ("N2D-P11-T02", "N2D-P11-T03"):
@@ -362,7 +358,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("segment_audio", p13)
         self.assertIn("music_cue", p13)
         self.assertIn("必须明确填写", p13)
-        defs = json.loads((SKILL_ROOT / "ancient-text-to-drama/references/task-definitions.json").read_text(encoding="utf-8"))
+        defs = json.loads((SKILL_ROOT / "storyboard-director/references/task-definitions.json").read_text(encoding="utf-8"))
         by_id = {item["id"]: item for item in defs["tasks"]}
         self.assertEqual(set(by_id["N2D-P13-T03"]["context_choices"]),
                          {"bgm_cue_sheet", "music_search", "original_music_prompt"})

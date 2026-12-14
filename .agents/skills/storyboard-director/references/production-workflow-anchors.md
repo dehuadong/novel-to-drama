@@ -4,11 +4,11 @@
 
 | 阶段 | 责任技能 | 入口 | 任务范围 | 核心退出条件 |
 |---|---|---|---|---|
-| P10 | visual-asset-prompt-design | N2D-ENTRY-P10 | N2D-P10-T01—T05 | 资产覆盖剧本，身份/造型/空间一致，内容审查及用户验收 |
-| P11 | storyboard-development | N2D-ENTRY-P11 | N2D-P11-T01—T05 | 逐镜覆盖、导演节拍、空间/表演/摄影/动作连续性及专业审查 |
-| P12 | shot-prompt-design | N2D-ENTRY-P12 | N2D-P12-T01—T05 | 生成段/时间轴/素材接线可解析、动态可执行 |
-| P13 | audio-editing-design | N2D-ENTRY-P13 | N2D-P13-T01—T04 | 配音、音效、音乐、剪辑声桥与声画预算覆盖 |
-| P14 | ai-production-prompt-development | N2D-ENTRY-P14 | N2D-P14-T01—T05 | 覆盖、连续性、引用展开、冲突审查和最终交付验收 |
+| P10 | visual-asset-prompt-design | N2D-ENTRY-P10 | N2D-P10-T01—N2D-P10-T05 | 资产覆盖剧本，身份/造型/空间一致，内容审查及用户验收 |
+| P11 | storyboard-development | N2D-ENTRY-P11 | N2D-P11-T01—N2D-P11-T05 | 逐镜覆盖、导演节拍、空间/表演/摄影/动作连续性及专业审查 |
+| P12 | shot-prompt-design | N2D-ENTRY-P12 | N2D-P12-T01—N2D-P12-T05 | 生成段/时间轴/素材接线可解析、动态可执行 |
+| P13 | audio-editing-design | N2D-ENTRY-P13 | N2D-P13-T01—N2D-P13-T04 | 配音、音效、音乐、剪辑声桥与声画预算覆盖 |
+| P14 | ai-production-prompt-development | N2D-ENTRY-P14 | N2D-P14-T01—N2D-P14-T05 | 覆盖、连续性、引用展开、冲突审查和最终交付验收 |
 
 ## P11 七个专业技能
 - acting-performance-design：人物可见表演及动作反应。
@@ -20,3 +20,15 @@
 - fantasy-combat-design：术法机制、特效反馈和规则连续性。
 
 七个专业包均属于 P11 横向专业能力，不构成额外阶段。P10输入为用户明确授权的可读剧本文件、修订/版本及范围；不要求剧本开发配置、P9 accepted 或内部交接文件。P14负责制作域总审，不覆盖上游专业事实源；发现源设计错误时回到对应阶段技能修正，再复核实际受影响的下游。
+
+<!-- N2D-P11-HORIZONTAL-CALL-CONTRACT -->
+
+## P11横向调用契约
+
+七个专业入口归属同一阶段 N2D-P11。完整技能名、入口和任务对照见 `.agents/skills/storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING`。直接请求从选定专业入口执行；纵向五任务的前置关系只约束整场任务，不追加到专业任务。不得把专业调用登记为新的阶段或冒充整场验收。
+
+1. 核对工作线、正式剧本与授权、场镜范围、当前产物版本和相关资产。记录发起任务、未完成位置、原验收判据及引用关系。新设计无既有镜号时以剧本定位，禁止虚构版本。
+2. 读取目标技能入口、完整任务及装配说明。按 `task-definitions.json` 的完整任务ID核对实际条件键和取值，依据正文逐项判定。仅对确认不适用的可选条件省略或传假；未知不得当作假。条件同时成立时合并，出现新事实立即补读。通过 `resource-registry.json` 和既有提取器解析依赖、完整章节及模板。不得把一个包的条件名原样套给另一个包。
+3. 例如“听者反应”在表演任务核对 `dialogue_or_listening`；“只看焦点”在摄影任务核对 `optics_and_focus`；“远程护罩反馈”在玄幻任务核对 `protective_feedback`，不因反馈自动开启 `close_action`。共享资源只提供依据。确需另一专业作出决定时，另选该包任务及本次权限，禁止借读取依赖扩大授权。
+4. 纯诊断与审查只交证据、影响及建议。跨专业交接、授权修订、影响分析与复验必须完整读取 `.agents/skills/storyboard-development/references/professional-review-contract.md#N2D-P11-M09`。涉及动态状态同时读取`.agents/skills/storyboard-development/references/world-state-contract.md#N2D-P11-M07`、`.agents/skills/storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`及实际状态源。只改获准的责任源，状态由其责任方确认。剧情或冻结设定冲突先交用户裁定。
+5. 例如P12发现人物跨镜无因换位，先区分原站位、镜头投影或编译引用错误。原站位问题调用 `N2D-P11-BLOCK-T02`，投影问题调用 `N2D-P11-CAM-T02`，仅编译错误留在P12。获准修复后按版本与 `project affected` 核对影响，只更新受影响引用，按原判据复验后恢复原任务及原位置。未修复时保留阻塞原因，不宣称已恢复。

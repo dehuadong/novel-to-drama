@@ -6,7 +6,6 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/cross_stage_skill_routing_cases.json"
 
 SKILLS = {
-    "ancient-text-to-drama": ".agents/skills/ancient-text-to-drama/SKILL.md",
     "drama-director": ".agents/skills/drama-director/SKILL.md",
     "storyboard-director": ".agents/skills/storyboard-director/SKILL.md",
     "original-work-research": ".agents/skills/original-work-research/SKILL.md",
@@ -50,7 +49,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
     def setUpClass(cls):
         cls.cases = load_cases()
         cls.by_id = {case["id"]: case for case in cls.cases}
-        cls.controller = (ROOT / SKILLS["ancient-text-to-drama"]).read_text(encoding="utf-8")
+        cls.controller = "\n".join((ROOT / SKILLS[name]).read_text(encoding="utf-8") for name in ("drama-director", "storyboard-director"))
         cls.agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 
     def test_thirty_three_scenarios_are_present_and_unique(self):
@@ -69,7 +68,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                     skill_text = (ROOT / SKILLS[route["skill"]]).read_text(encoding="utf-8")
                     self.assertIn(f"<!-- {route['entry']} ", skill_text)
                     self.assertIn(route["skill"], self.controller)
-                    if route["skill"] != "ancient-text-to-drama":
+                    if route["skill"] not in {"drama-director", "storyboard-director"}:
                         self.assertIn(f"`{route['entry']}`", self.controller)
                     for task in route["tasks"]:
                         self.assertIn(f"<!-- {task} -->", skill_text)
@@ -310,8 +309,8 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         self.assertIn("不得丢失原P11任务ID、场次范围和已完成边界", recovery["forbidden_actions"])
 
     def test_routes_follow_declared_stage_skill_mapping(self):
-        workflow = (ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
-        mapping = {}
+        workflow = "\n".join((ROOT / ".agents/skills" / name / "references" / file).read_text(encoding="utf-8") for name, file in (("drama-director", "screenplay-workflow-anchors.md"), ("storyboard-director", "production-workflow-anchors.md")))
+        mapping = {"N2D-ENTRY-P0A": "drama-director", "N2D-ENTRY-P0B": "storyboard-director"}
         for line in workflow.splitlines():
             match = __import__("re").match(r"^\| (P\d+(?:-[A-Z]+)?) \| ([a-z0-9-]+) \| (N2D-ENTRY-P\d+(?:-[A-Z]+)?)", line)
             if match:
@@ -424,7 +423,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
 
     def test_skill_descriptions_expose_revision_capabilities(self):
         required = {
-            "ancient-text-to-drama": ("配置局部调整", "具体任务"),
+            "drama-director": ("配置局部调整", "具体任务"),
             "original-work-research": ("正文缺段", "人物关系", "世界观"),
             "story-mining": ("边界/关联调整", "事件链", "局部修订"),
             "drama-adaptation-development": ("人物影视化", "奇幻视听", "局部修订"),

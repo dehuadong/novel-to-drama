@@ -73,7 +73,8 @@ def validate_skills(root):
         name_ok = bool(name_match and name_match.group(1) == f.parent.name)
         r.add("SKILLS.NAME.MATCH", "passed" if name_ok else "failed", "技能 name 与目录名一致" if name_ok else "技能 name 与目录名不一致", subject=rel)
         expected_entries = {
-            "ancient-text-to-drama": ("N2D-ENTRY-P0", "N2D-ENTRY-P6"),
+            "drama-director": ("N2D-ENTRY-P0A", "N2D-ENTRY-P6"),
+            "storyboard-director": ("N2D-ENTRY-P0B", "N2D-ENTRY-P10", "N2D-ENTRY-P11", "N2D-ENTRY-P12", "N2D-ENTRY-P13", "N2D-ENTRY-P14"),
             "original-work-research": ("N2D-ENTRY-P1", "N2D-ENTRY-P2"),
             "story-mining": ("N2D-ENTRY-P3", "N2D-ENTRY-P4"),
             "drama-adaptation-development": ("N2D-ENTRY-P5",),
@@ -119,7 +120,8 @@ def validate_skills(root):
                   "横向专业入口锚点存在且唯一" if ok else message, subject=rel)
         for target in re.findall(r"\[[^\]]*\]\(([^)]+\.md)(?:#[^)]*)?\)", text):
             if target.startswith(("http://", "https://")): continue
-            p = (f.parent / target.split("#", 1)[0]).resolve()
+            target_path = target.split("#", 1)[0]
+            p = ((root / target_path) if target_path.startswith(".agents/skills/") else (f.parent / target_path)).resolve()
             ok = p.is_file() and (p == root or root in p.parents)
             r.add("SKILLS.REFERENCE", "passed" if ok else "failed", f"引用 {'存在' if ok else '缺失/越界'}：{target}", subject=rel, evidence=target)
         anchors = re.findall(r"(?m)^###\s+(N2D-P\d+-T\d{2})(?:：|\s)", text); dup = sorted({a for a in anchors if anchors.count(a) > 1})
