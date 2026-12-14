@@ -4,7 +4,7 @@ The package is a view over explicit source references, not a second editable
 fact store. It validates declared targets and batch order without inferring
 creative completeness or media readiness.
 """
-from n2d_core import ConfigError
+from production_state import ConfigError
 
 STATUSES = ("planned", "reviewed", "accepted", "not_provided", "not_applicable")
 REQUIRED_REF = ("scope", "artifact_id", "revision")
@@ -161,11 +161,11 @@ def validate_package(data):
                 source = matches[0]
                 payload = source.get("payload")
                 if isinstance(payload, dict) and payload.get("kind") == "bgm_cue":
-                    from n2d_audio import validate_cue
+                    from production_audio import validate_cue
                     for field in validate_cue(payload):
                         diagnostics.append(_diagnostic("INVALID_CUE_FIELD", rloc, field))
                 if isinstance(payload, dict) and payload.get("kind") == "generation_segment":
-                    from n2d_audio import KINDS
+                    from production_audio import KINDS
                     segment = payload.get("segment")
                     sound_refs = segment.get("sound_refs", []) if isinstance(segment, dict) else []
                     if not isinstance(sound_refs, list):

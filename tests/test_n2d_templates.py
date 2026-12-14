@@ -10,9 +10,13 @@ IDS = ("CHAR-8", "CHAR-4", "SCENE-MASTER", "SCENE-5", "PROP-1",
        "PROP-4", "GROUP-3", "WHITE-EMPTY", "WHITE-BLOCK")
 
 
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+import production  # Register explicit production specialist module paths.
 class TemplateTests(unittest.TestCase):
     def call(self, *args):
-        p = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"),
+        p = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"),
                             "template", *args], capture_output=True, text=True, encoding="utf-8")
         return p.returncode, json.loads(p.stdout)
 
@@ -20,9 +24,9 @@ class TemplateTests(unittest.TestCase):
     def test_style_translation_evidence_and_media_decisions(self):
         import importlib.util
         sys.path.insert(0, str(ROOT / "scripts"))
-        from n2d_compile import compile_prompt
-        from n2d_core import ConfigError
-        from n2d_templates import compile_template
+        from production_compile import compile_prompt
+        from production_state import ConfigError
+        from production_templates import compile_template
         path = ROOT / ".agents/skills/visual-asset-prompt-design/scripts/style_library.py"
         spec = importlib.util.spec_from_file_location("style_evidence_test", path)
         library = importlib.util.module_from_spec(spec)
@@ -63,7 +67,7 @@ class TemplateTests(unittest.TestCase):
 
     def test_style_reference_roles_and_conditional_exclusions(self):
         sys.path.insert(0, str(ROOT / "scripts"))
-        from n2d_compile import compile_prompt
+        from production_compile import compile_prompt
         code, extracted = self.style_extract_09()
         self.assertEqual(code, 0, extracted)
         params = extracted["result"]["parameters"]
@@ -95,8 +99,8 @@ class TemplateTests(unittest.TestCase):
 
     def test_static_vfx_independent_style_translation(self):
         sys.path.insert(0, str(ROOT / "scripts"))
-        from n2d_compile import compile_prompt
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_state import ConfigError
         code, extracted = self.style_extract_09()
         self.assertEqual(code, 0, extracted)
         params = extracted["result"]["parameters"]
@@ -128,8 +132,8 @@ class TemplateTests(unittest.TestCase):
 
     def test_reject_orphan_style_evidence_and_conflicting_vfx_modes(self):
         sys.path.insert(0, str(ROOT / "scripts"))
-        from n2d_compile import compile_prompt
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_state import ConfigError
         payload = {"schema_version": 1, "asset_type": "static_vfx",
                    "prompt": "单幅静态淡金色光团，纯灰背景。", "references": []}
         self.assertEqual(compile_prompt("image", payload)["prompt"], payload["prompt"])
@@ -219,9 +223,9 @@ class TemplateTests(unittest.TestCase):
 
     def test_white_model_rejects_final_style_candidates(self):
         sys.path.insert(0, str(ROOT / "scripts"))
-        from n2d_compile import compile_prompt
-        from n2d_templates import compile_template
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_templates import compile_template
+        from production_state import ConfigError
         code, extracted = self.style_extract_09()
         self.assertEqual(code, 0, extracted)
         for template in ("WHITE-EMPTY", "WHITE-BLOCK"):
@@ -264,8 +268,8 @@ class TemplateTests(unittest.TestCase):
 
     def test_white_derivative_professional_fields(self):
         sys.path.insert(0, str(ROOT / "scripts"))
-        from n2d_compile import compile_prompt
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_state import ConfigError
         cases = {
             "WHITE-EMPTY": {
                 "changes": "将东西宽6米、南北深8米的值房转换为无纹理浅灰白几何模型，保留北桌、东窗、西架和南门。",
@@ -304,8 +308,8 @@ class TemplateTests(unittest.TestCase):
 
     def test_prop_derivative_professional_fields(self):
         sys.path.insert(0, str(ROOT / "scripts"))
-        from n2d_compile import compile_prompt
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_state import ConfigError
         cases = {
             "PROP-1": {"changes": "木匣闭合，右前角铜扣弯曲，露出浅色磨痕，其他部件完好。",
                        "composition": "单件完整居中，纯灰中性背景，均匀照明。",
@@ -347,8 +351,8 @@ class TemplateTests(unittest.TestCase):
 
     def test_scene_derivative_professional_fields(self):
         sys.path.insert(0, str(ROOT / "scripts"))
-        from n2d_compile import compile_prompt
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_state import ConfigError
         examples = {
             "SCENE-MASTER": {
                 "changes": "仅将午后改为夜间，东窗不再提供日光，北侧桌案油灯照亮桌面，阴影远离灯芯。",
@@ -387,8 +391,8 @@ class TemplateTests(unittest.TestCase):
 
     def test_independent_professional_style_execution(self):
         sys.path.insert(0, str(ROOT / "scripts"))
-        from n2d_compile import compile_prompt
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_state import ConfigError
         fixture = json.loads((ROOT / "tests/fixtures/p10_style_translation_execution.json").read_text(encoding="utf-8"))
         self.assertEqual({c["id"] for c in fixture["cases"]}, {"C-01", "L-01-STUDY", "P-05", "V-01"})
         for case in fixture["cases"]:
@@ -408,8 +412,8 @@ class TemplateTests(unittest.TestCase):
 
     def test_continuous_scene_asset_identity_boundaries(self):
         sys.path.insert(0, str(ROOT / "scripts"))
-        from n2d_compile import compile_prompt
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_state import ConfigError
         # Decisions from p10_t01_execution.md; not automated narrative inference.
         cases = [
             ("CHAR-4", "identity_id", "C-01", "C-02",
@@ -445,8 +449,8 @@ class TemplateTests(unittest.TestCase):
 
     def test_character_derivative_professional_fields(self):
         sys.path.insert(0, str(ROOT / "scripts"))
-        from n2d_compile import compile_prompt
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_state import ConfigError
         examples = [
             ("CHAR-4", "identity_id", "PERSON-A", "CHAR-4",
              {"changes": "换为深靛蓝交领长衣，浅灰内领，哑光棉布，布带束腰，素木簪。",
@@ -521,7 +525,7 @@ class TemplateTests(unittest.TestCase):
                         self.assertIn("不复制同一张脸", prompt)
 
     def style_extract_09(self):
-        p = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "style", "extract",
+        p = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "style", "extract",
                             "--id", "09", "--phase", "P10", "--version", "1"],
                            capture_output=True, text=True, encoding="utf-8")
         return p.returncode, json.loads(p.stdout)
@@ -542,7 +546,7 @@ class TemplateTests(unittest.TestCase):
                     self.assertNotRegex(prompt, r"N2D-|〔|〕|同上")
                     if key in ("SCENE-MASTER", "PROP-1"):
                         sys.path.insert(0, str(ROOT / "scripts"))
-                        from n2d_compile import compile_prompt
+                        from production_compile import compile_prompt
                         code, extracted = self.style_extract_09()
                         self.assertEqual(code, 0, extracted)
                         slot = "imaging" if key == "SCENE-MASTER" else "materials"
@@ -593,7 +597,7 @@ class TemplateTests(unittest.TestCase):
 
     def test_shared_style_to_independent_prompt(self):
         def cli(*args):
-            p = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), *args],
+            p = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), *args],
                                capture_output=True, text=True, encoding="utf-8")
             return p.returncode, json.loads(p.stdout)
         code, listing = cli("style", "list")
@@ -625,7 +629,7 @@ class TemplateTests(unittest.TestCase):
             code, compiled = cli("template", "CHAR-4", "--input", str(path))
             self.assertEqual(code, 0, compiled)
             sys.path.insert(0, str(ROOT / "scripts"))
-            from n2d_compile import compile_prompt
+            from production_compile import compile_prompt
             result = compile_prompt("image", {"schema_version": 1, "template_id": "CHAR-4",
                 "values": values, "style_ref": {"id": "01", "version": "1"},
                 "style_translation": [{"candidate_slot": "imaging",
@@ -646,7 +650,7 @@ class TemplateTests(unittest.TestCase):
 
     def test_shared_style_cross_phase_and_media_decisions(self):
         def cli(*args):
-            p = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "style", *args],
+            p = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "style", *args],
                                capture_output=True, text=True, encoding="utf-8")
             return p.returncode, json.loads(p.stdout)
         code, listing = cli("list")

@@ -7,7 +7,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from n2d_templates import compile_template
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+import production  # Register explicit production specialist module paths.
+from production_templates import compile_template
 
 
 class ResourceVersionTests(unittest.TestCase):
@@ -21,7 +25,7 @@ class ResourceVersionTests(unittest.TestCase):
             output = Path(directory) / "output.json"
             def run():
                 source.write_text(json.dumps(payload), encoding="utf-8")
-                return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"),
+                return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"),
                     "compile", "image", "--input", str(source), "--output", str(output)],
                     capture_output=True, text=True)
             proc = run()

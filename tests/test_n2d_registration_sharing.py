@@ -6,11 +6,15 @@ import tempfile
 import unittest
 from pathlib import Path
 
-SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
+SCRIPTS = Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"
 sys.path.insert(0, str(SCRIPTS))
-from n2d_core import ConfigError, initialize
-from n2d_project import affected, query
-from n2d_validation import validate_configured
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+import production  # Register production specialist modules.
+from production_state import ConfigError, initialize
+from production_project import affected, query
+from production_validation import validate_configured
 
 
 class RegistrationSharingTests(unittest.TestCase):
@@ -18,15 +22,10 @@ class RegistrationSharingTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.root = Path(temp.name)
-        self.config = self.root / "custom.json"
+        self.config = self.root / "production-project.json"
         (self.root / "script.txt").write_text("scene", encoding="utf-8")
-        initialize(self.config, {
-            "schema_version": 1, "project_id": "demo", "title": "demo", "root": ".",
-            "parts": {"production": {"state_path": "line.json"}},
-            "inputs": {"script_ref": {"path": "script.txt", "revision": "s1"},
-                       "scope": "all", "production_requirements": {"format": "short"},
-                       "authorization": True}}, apply=True)
-        self.state = json.loads((self.root / "line.json").read_text(encoding="utf-8"))
+        initialize(self.config, {'schema_version': 1, 'production_project_id': 'demo', 'title': 'demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'s1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short'}, 'output_paths': {}, 'state_file': 'production-state.json'}, apply=True)
+        self.state = json.loads((self.root / "production-state.json").read_text(encoding="utf-8"))
         self.asset = {"artifact_id": "assets", "workline": "a", "path": "a.md",
                       "phase_anchor": "N2D-P10", "artifact_type": "visual_asset_prompt_library",
                       "status": "accepted", "version": "published-1", "revision": "file-7",
@@ -38,7 +37,7 @@ class RegistrationSharingTests(unittest.TestCase):
         self.state["artifacts"] = [self.asset, self.board]
         self.source("a.md", {"id": "A", "kind": "asset"})
         self.source("b.md", {"id": "B", "kind": "storyboard", "uses": [self.ref]})
-        self.save("line.json", self.state)
+        self.save("production-state.json", self.state)
 
     def save(self, name, data):
         (self.root / name).write_text(json.dumps(data), encoding="utf-8")
@@ -52,8 +51,8 @@ class RegistrationSharingTests(unittest.TestCase):
         return {p.name: p.read_bytes() for p in self.root.iterdir()}
 
     def check(self, *options):
-        proc = subprocess.run([sys.executable, str(SCRIPTS / "n2d.py"), "check", "--config",
-                               str(self.config), "--part", "production", "--phase", "P10",
+        proc = subprocess.run([sys.executable, str(SCRIPTS / "production.py"), "check", "--config",
+                               str(self.config), "--phase", "P10",
                                "--workline", "a", *options], capture_output=True, text=True)
         return proc.returncode, json.loads(proc.stdout)
 
@@ -72,7 +71,7 @@ class RegistrationSharingTests(unittest.TestCase):
             ([self.asset], [delivery], None),
         ]:
             with self.subTest(problem=problem):
-                self.save("line.json", dict(self.state, artifacts=rows))
+                self.save("production-state.json", dict(self.state, artifacts=rows))
                 self.save("catalog.json", {"artifacts": entries})
                 before = self.snapshot()
                 code, data = self.check(*opts)
@@ -101,7 +100,7 @@ class RegistrationSharingTests(unittest.TestCase):
             for declared in (None, False, 1, True):
                 with self.subTest(visible=visible, declared=declared):
                     self.asset["shared_with"] = ["b"] if visible else []
-                    self.save("line.json", self.state)
+                    self.save("production-state.json", self.state)
                     ref = self.ref if declared is None else dict(self.ref, shared=declared)
                     self.source("b.md", {"id": "B", "kind": "storyboard", "uses": [ref]})
                     result = query(self.config, "b", "asset")
@@ -119,7 +118,7 @@ class RegistrationSharingTests(unittest.TestCase):
         self.board["shared_with"] = ["c"]
         for grants in (["c"], ["b", "c"]):
             self.asset["shared_with"] = grants
-            self.save("line.json", self.state)
+            self.save("production-state.json", self.state)
             for flag, nested, expected in [(True, None, True), (None, True, True),
                                             (True, False, False), (False, True, False), (None, None, False)]:
                 ref = dict(self.ref)
@@ -136,7 +135,7 @@ class RegistrationSharingTests(unittest.TestCase):
         for grants, flag, status in [([], True, "FAIL"), (["b"], False, "FAIL"), (["b"], True, "PASS")]:
             self.asset["shared_with"] = grants
             self.board["depends_on"] = [{"artifact_id": "assets", "version": "published-1", "shared": flag}]
-            self.save("line.json", self.state)
+            self.save("production-state.json", self.state)
             checks = validate_configured(self.config, "production", "P11", "b")["checks"]
             self.assertEqual(next(c["status"] for c in checks if c["id"] == "ARTIFACT_DEPENDENCY"), status)
             self.assertEqual(next(c["status"] for c in checks if c["id"] == "INPUT_P10"),
@@ -147,7 +146,7 @@ class RegistrationSharingTests(unittest.TestCase):
         self.assertEqual(query(self.config, "b", "asset")["records"], [])
         for grants in ("b", [1], [" "]):
             self.asset["shared_with"] = grants
-            self.save("line.json", self.state)
+            self.save("production-state.json", self.state)
             with self.assertRaises(ConfigError) as error:
                 query(self.config, "b", "asset")
-            self.assertEqual(error.exception.code, "INVALID_SHARED_SCOPE")
+            self.assertEqual(error.exception.code, ("SCHEMA_INVALID" if grants != [" "] else "INVALID_SHARED_SCOPE"))

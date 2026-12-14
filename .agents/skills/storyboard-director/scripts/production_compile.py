@@ -1,6 +1,6 @@
 """Shared text-compilation dispatch for N2D production stages."""
-from n2d_core import ConfigError
-from n2d_video import compile_video
+from production_state import ConfigError
+from production_video import compile_video
 
 
 def compile_prompt(kind, payload, *, resolved_records=None):
@@ -21,7 +21,7 @@ def compile_prompt(kind, payload, *, resolved_records=None):
         ref = payload["style_ref"]
         if not isinstance(ref, dict) or not isinstance(ref.get("id"), str) or not isinstance(ref.get("version"), str):
             raise ConfigError("INVALID_STYLE_REF", str(ref))
-        path = Path(__file__).resolve().parents[1] / ".agents/skills/visual-asset-prompt-design/scripts/style_library.py"
+        path = Path(__file__).resolve().parents[2] / "visual-asset-prompt-design/scripts/style_library.py"
         spec = importlib.util.spec_from_file_location("n2d_style_library", path)
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
@@ -86,14 +86,14 @@ def compile_prompt(kind, payload, *, resolved_records=None):
 
 def _compile_prompt(kind, payload, *, resolved_records=None):
     if kind == "preview":
-        from n2d_preview import compile_preview
+        from production_preview import compile_preview
         return compile_preview(payload)
     if kind == "image":
-        from n2d_templates import compile_template
+        from production_templates import compile_template
         if not isinstance(payload, dict) or payload.get("schema_version") != 1:
             raise ConfigError("INVALID_SCHEMA", "schema_version must be 1")
         if payload.get("asset_type") == "static_vfx" and "template_id" not in payload:
-            from n2d_validation import check_prompt_references
+            from production_validation import check_prompt_references
             import re
             prompt = payload.get("prompt")
             references = payload.get("references", [])
@@ -129,7 +129,7 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
             if set(values) != set(required) or any(not isinstance(v, str) or not v.strip() or "〔" in v or "〕" in v for v in values.values()):
                 raise ConfigError("INVALID_DERIVATIVE_VALUES", "required slots: " + ", ".join(required))
             result["slots"] = [{"name": key, "required": True} for key in required]
-            from n2d_templates import derivative_constraints
+            from production_templates import derivative_constraints
             fixed = derivative_constraints(payload["template_id"], payload.get("back_view_slot"))
             import hashlib
             import json
@@ -146,7 +146,7 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         expected = payload.get("template_sha256")
         if expected is not None and expected != result["sha256"]:
             raise ConfigError("STALE_TEMPLATE_VERSION", payload["template_id"])
-        from n2d_validation import check_prompt_references
+        from production_validation import check_prompt_references
         references = payload.get("references", [])
         if mode == "derivative" and not references:
             raise ConfigError("DERIVATIVE_REFERENCE_REQUIRED", "derivative requires an external reference")
@@ -215,6 +215,6 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
     if kind == "video":
         return compile_video(payload)
     if kind == "audio":
-        from n2d_audio import compile_audio
+        from production_audio import compile_audio
         return compile_audio(payload)
     raise ConfigError("UNSUPPORTED_COMPILE_KIND", str(kind))

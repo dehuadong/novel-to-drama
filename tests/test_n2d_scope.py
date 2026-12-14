@@ -3,7 +3,11 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from n2d_validation import scoped_artifacts, dependency_checks
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+import production  # Register explicit production specialist module paths.
+from production_validation import scoped_artifacts, dependency_checks
 
 
 class ScopeTests(unittest.TestCase):

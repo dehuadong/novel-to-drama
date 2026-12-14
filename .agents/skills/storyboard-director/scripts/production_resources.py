@@ -1,10 +1,10 @@
 """Resolve registered resources without guessing paths or anchors."""
 import re
 from pathlib import Path
-from n2d_core import ConfigError, inside, read_json
+from production_state import Error as ConfigError, inside, read as read_json
 
-ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = ".agents/skills/ancient-text-to-drama/references"
+ROOT = Path(__file__).resolve().parents[4]
+REGISTRY = ".agents/skills/storyboard-director/references"
 
 
 def index(root, filename, key):

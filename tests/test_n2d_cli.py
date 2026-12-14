@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class CLITests(unittest.TestCase):
     def invoke(self, *args, code=0):
-        run = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), *map(str, args)],
+        run = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), *map(str, args)],
                              capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(run.returncode, code, run.stdout + run.stderr)
         self.assertEqual(run.stderr, "")
@@ -19,19 +19,19 @@ class CLITests(unittest.TestCase):
     def test_production_lifecycle(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            config = root / "自定义.json"
+            config = root / "production-project.json"
             source = root / "input.json"
             (root / "script.txt").write_text("script", encoding="utf-8")
-            source.write_text(json.dumps({"schema_version": 1, "project_id": "x", "title": "x", "root": ".",
-                "parts": {"production": {"state_path": "state.json"}},
-                "inputs": {"script_ref": {"path": "script.txt", "revision": "1"}, "scope": "all",
-                           "production_requirements": {"format": "short"}, "authorization": True}}), encoding="utf-8")
-            args = ("init", "--config", config, "--root", root, "--input", source)
+            source.write_text(json.dumps({"schema_version": 1, "production_project_id": "x", "title": "x",
+                "production_root": ".", "scope": {"enabled_phases": ["P10","P11"], "authorization_note": "test"},
+                "script_input": {"path": "script.txt", "revision": "1", "scope": "all", "external_read_only": False},
+                "production_spec": {"format": "short"}, "output_paths": {}, "state_file": "production-state.json"}), encoding="utf-8")
+            args = ("init", "--config", config, "--input", source)
             self.assertFalse(self.invoke(*args)["result"]["applied"])
             self.assertFalse(config.exists())
             self.assertTrue(self.invoke(*args, "--apply")["result"]["applied"])
-            self.assertEqual(self.invoke(*args, "--apply", code=1)["diagnostics"][0]["code"], "CONFIG_EXISTS")
-            check = ("check", "--config", config, "--part", "production", "--phase")
+            self.assertEqual(self.invoke(*args, "--apply", code=1)["code"], "TARGET_EXISTS")
+            check = ("check", "--config", config, "--phase")
             self.assertEqual(self.invoke(*check, "P10")["status"], "OK")
             self.assertEqual(self.invoke(*check, "P11", code=2)["status"], "PARTIAL")
             self.assertEqual(self.invoke(*check, "P11", "--workline", "x", code=1)["status"], "ERROR")
@@ -44,7 +44,7 @@ class CLITests(unittest.TestCase):
             self.assertFalse((root / "00-project").exists())
 
     def test_task_and_missing_resource(self):
-        self.assertEqual(self.invoke("task", "N2D-P0-T03")["status"], "OK")
+        self.assertEqual(self.invoke("task", "N2D-P0B-T03")["status"], "OK")
         self.assertEqual(self.invoke("resource", "missing", code=1)["diagnostics"][0]["code"], "RESOURCE_NOT_FOUND")
 
     def test_retired_legacy_layout_entrypoints_are_not_available(self):
@@ -72,18 +72,18 @@ class CLITests(unittest.TestCase):
     def test_json_argument_errors(self):
         for args in ((), ("check",), ("config", "--part", "invalid"), ("unknown",)):
             result = self.invoke(*args, code=1)
-            self.assertEqual(result["diagnostics"][0]["code"], "INVALID_ARGUMENTS")
+            self.assertEqual(result.get("code") or result["diagnostics"][0]["code"], "INVALID_ARGUMENTS")
             self.assertEqual(result["status"], "ERROR")
 
     def test_resource_metadata(self):
-        result = self.invoke("task", "N2D-P0-T03")
-        self.assertEqual(result["scope"]["phase"], "P0")
-        self.assertEqual(result["input_versions"]["task"], "2")
+        result = self.invoke("task", "N2D-P0B-T03")
+        self.assertEqual(result["scope"]["phase"], "P0-B")
+        self.assertEqual(result["input_versions"]["task"], "1")
         self.assertEqual([item["id"] for item in result["result"]["resources"]],
-                         ["n2d-p0-t03", "workflow-anchors"])
-        self.assertEqual(result["coverage"]["resources"], 2)
+                         ["n2d-p0b-t03"])
+        self.assertEqual(result["coverage"]["resources"], 1)
         self.assertEqual(result["coverage"]["task_dependencies"], 2)
         self.assertEqual(result["result"]["dependency_order"],
-                         ["N2D-P0-T01", "N2D-P0-T02"])
-        result = self.invoke("resource", "p0-entry")
-        self.assertIn("p0-entry", result["input_versions"]["resources"])
+                         ["N2D-P0B-T01", "N2D-P0B-T02"])
+        result = self.invoke("resource", "p0b-entry")
+        self.assertIn("p0b-entry", result["input_versions"]["resources"])

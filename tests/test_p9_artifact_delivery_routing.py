@@ -74,7 +74,7 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
 
-            state = root / "00-project/production-state.json"
+            state = root / "production-state.json"
             state.parent.mkdir(parents=True, exist_ok=True)
             asset_record = root / "06-production-prompts/assets.md"
             asset_record.parent.mkdir(parents=True, exist_ok=True)
@@ -84,27 +84,12 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
                 + json.dumps({"id": "CHAR-01", "kind": "asset", "aliases": ["主角"], "scene_refs": [], "uses": [{"scope": {"project": "p9-routing-sample"}, "artifact_id": "script-input", "record_id": "SCRIPT", "revision": "line-a-final-r1", "sha256": consumed}]}, ensure_ascii=False)
                 + "\n```\n", encoding="utf-8"
             )
-            state.write_text(json.dumps({
-                "schema_version": 1, "project_id": "p9-routing-sample",
-                "part": "production", "artifacts": [{
-                    "artifact_id": "sample-assets", "path": "06-production-prompts/assets.md",
-                    "revision": "r1", "kind": "asset_inventory", "workline": "line-a"
-                }]
-            }), encoding="utf-8")
-            config = root / "00-project/production-config.json"
-            config.write_text(json.dumps({
-                "schema_version": 1, "project_id": "p9-routing-sample",
-                "title": "P9 exact script routing sample", "root": "..",
-                "parts": {"production": {"state_path": "00-project/production-state.json",
-                                         "output_paths": {"assets": "06-production-prompts"}}},
-                "inputs": {"script_ref": {
-                    "path": "05-screenplay-development/line-a/定稿/完整剧本.md",
-                    "revision": "line-a-final-r1"
-                }}
-            }, ensure_ascii=False), encoding="utf-8")
+            state.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'p9-routing-sample', 'script_input': {'path':'05-screenplay-development/line-a/定稿/完整剧本.md','revision':'line-a-final-r1','read_only':True}, 'phases': [{'phase':'P10','lifecycle':'pending','review_status':'not_started'}], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'artifacts': [{'artifact_id': 'sample-assets', 'path': '06-production-prompts/assets.md', 'revision': 'r1', 'kind': 'asset_inventory', 'workline': 'line-a'}], 'open_questions': []}), encoding="utf-8")
+            config = root / "production-project.json"
+            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'p9-routing-sample', 'title': 'P9 exact script routing sample', 'production_root': '.', 'scope': {'enabled_phases':['P10']}, 'script_input': {'path':'05-screenplay-development/line-a/定稿/完整剧本.md','revision':'line-a-final-r1','scope':'all','external_read_only':False}, 'state_file': 'production-state.json', 'output_paths': {}, 'production_spec': {}}, ensure_ascii=False), encoding="utf-8")
 
             command = subprocess.run(
-                [sys.executable, str(ROOT / "scripts/n2d.py"), "project", "context",
+                [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "project", "context",
                  "--config", str(config), "--workline", "line-a"],
                 capture_output=True, text=True, encoding="utf-8"
             )
@@ -117,11 +102,15 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             self.assertNotIn("不得跨工作线读取", result["script"]["content"])
 
             # Simulate a user-confirmed new script input, independent of production rollback.
-            protected = {p: p.read_bytes() for p in (draft_path, other_final, asset_record, state)}
+            protected = {p: p.read_bytes() for p in (draft_path, other_final, asset_record)}
             final_path.write_text("# line-a正式定稿\\n修订人物行动的因果。".replace("\\n", "\n"), encoding="utf-8")
             cfg = json.loads(config.read_text(encoding="utf-8"))
-            cfg["inputs"]["script_ref"]["revision"] = "line-a-final-r2"
+            cfg["script_input"]["revision"] = "line-a-final-r2"
             config.write_text(json.dumps(cfg, ensure_ascii=False), encoding="utf-8")
+            current_state = json.loads(state.read_text())
+            current_state["script_input"]["revision"] = "line-a-final-r2"
+            state.write_text(json.dumps(current_state), encoding="utf-8")
+            protected[state] = state.read_bytes()
             change = root / "change.json"
             change.write_text(json.dumps({
                 "scope": {"project": "p9-routing-sample"},
@@ -130,7 +119,7 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
                 "sha256": hashlib.sha256(final_path.read_bytes()).hexdigest()
             }), encoding="utf-8")
             affected = subprocess.run(
-                [sys.executable, str(ROOT / "scripts/n2d.py"), "project", "affected",
+                [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "project", "affected",
                  "--config", str(config), "--workline", "line-a", "--input", str(change)],
                 capture_output=True, text=True, encoding="utf-8"
             )
@@ -145,31 +134,19 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             draft = root / "05-screenplay-development/line-a/底稿/剧本/01-03集.md"
             draft.parent.mkdir(parents=True, exist_ok=True)
             draft.write_text("# 底稿仍然存在，但不是正式交付", encoding="utf-8")
-            state = root / "00-project/production-state.json"
+            state = root / "production-state.json"
             state.parent.mkdir(parents=True, exist_ok=True)
-            state.write_text(json.dumps({
-                "schema_version": 1, "project_id": "p9-missing-final",
-                "part": "production", "artifacts": []
-            }), encoding="utf-8")
-            config = root / "00-project/production-config.json"
-            config.write_text(json.dumps({
-                "schema_version": 1, "project_id": "p9-missing-final",
-                "title": "P9 missing final sample", "root": "..",
-                "parts": {"production": {"state_path": "00-project/production-state.json",
-                                         "output_paths": {}}},
-                "inputs": {"script_ref": {
-                    "path": "05-screenplay-development/line-a/定稿/完整剧本.md",
-                    "revision": "missing-final-r1"
-                }}
-            }, ensure_ascii=False), encoding="utf-8")
+            state.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'p9-missing-final', 'script_input': {'path':'05-screenplay-development/line-a/定稿/完整剧本.md','revision':'missing-final-r1','read_only':True}, 'phases': [{'phase':'P10','lifecycle':'pending','review_status':'not_started'}], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'artifacts': [], 'open_questions': []}), encoding="utf-8")
+            config = root / "production-project.json"
+            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'p9-missing-final', 'title': 'P9 missing final sample', 'production_root': '.', 'scope': {'enabled_phases':['P10']}, 'script_input': {'path':'05-screenplay-development/line-a/定稿/完整剧本.md','revision':'missing-final-r1','scope':'all','external_read_only':False}, 'state_file': 'production-state.json', 'output_paths': {}, 'production_spec': {}}, ensure_ascii=False), encoding="utf-8")
 
             command = subprocess.run(
-                [sys.executable, str(ROOT / "scripts/n2d.py"), "project", "context",
+                [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "project", "context",
                  "--config", str(config), "--workline", "line-a"],
                 capture_output=True, text=True, encoding="utf-8"
             )
             self.assertNotEqual(command.returncode, 0)
-            self.assertIn("SCRIPT_NOT_FOUND", command.stdout + command.stderr)
+            self.assertIn("INPUT_INVALID", command.stdout + command.stderr)
             self.assertNotIn("底稿仍然存在", command.stdout + command.stderr)
 
 

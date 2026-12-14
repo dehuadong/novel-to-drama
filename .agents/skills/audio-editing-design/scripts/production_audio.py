@@ -2,7 +2,7 @@
 
 Consumes explicit indexed records; it never infers missing creative facts.
 """
-from n2d_core import ConfigError
+from production_state import ConfigError
 
 KINDS = ("voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue")
 SECTIONS = (("voice_profile", "声音基准"), ("utterance", "逐句配音"),
@@ -248,7 +248,7 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
     if has_refs and not linked:
         diagnostics.append(_diag("P13_AUDIO_NOT_LINKED", "records",
                                   "P12 sound_refs did not resolve to indexed P13 audio records"))
-    from n2d_package import _selector_exists
+    from production_package import _selector_exists
     for row in selected:
         if row.get("kind") != "bgm_cue":
             continue

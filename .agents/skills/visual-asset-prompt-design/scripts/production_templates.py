@@ -1,8 +1,8 @@
 """Deterministic text assembly; professional choices remain caller inputs."""
 import hashlib
 import re
-from n2d_core import ConfigError
-from n2d_resources import resource
+from production_state import ConfigError
+from production_resources import resource
 
 SLOT = re.compile(r"〔([^〕]+)〕")
 OPTIONAL = {

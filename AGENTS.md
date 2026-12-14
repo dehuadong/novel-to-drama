@@ -78,13 +78,13 @@
 - 两个总控均可独立启动。制作总控可以接收用户直接提供的剧本文件作为只读内容输入，但不得读取或依赖剧本开发总控的配置、状态或 P9 验收结果；不得建立 P9→P10 自动交接。
 - `ancient-text-to-drama` 是迁移期间的旧总控，只有在两个新总控及其独立性验收完成、所有依赖迁出后才退役。
 
-正式目标架构和迁移边界见 [双平行总控与技能目录规范整改设计](docs/implementation/parallel-orchestrators-and-skill-layout-design.md)。I-A 已创建两个正式技能目录及独立 P0 契约；机械 CLI/资源解析器尚未迁移，不能据此宣称旧统一运行时已拆分。
+正式目标架构和迁移边界见 [双平行总控与技能目录规范整改设计](docs/implementation/parallel-orchestrators-and-skill-layout-design.md)。I-A 建立两个正式技能目录及独立 P0 契约；I-B 实现独立机械入口和制作资源解析器。
 
 ## 两个平行总控技能的实施状态
 
 - `drama-director` 是 P1—P9 剧本开发总控；`storyboard-director` 是 P10—P14 导演分镜提示词总控。两者完全平行，分别拥有独立 P0-A/P0-B、配置 Schema 和状态文件。
-- 两个技能入口及 P0 契约已建立；当前使用对话式 dry-run/用户确认初始化，尚未提供独立 CLI/运行脚本。不得调用旧统一 CLI/公共 P0 代替新总控初始化。脚本迁移另批实施。
-- 制作任务/资源注册表已复制归属 `storyboard-director/references/`；机械解析器尚未迁移，不能声称旧统一 CLI 已使用新 registry。
+- 两个技能入口及 P0 契约已建立；分别使用各自 scripts/drama.py 和 scripts/production.py，默认 dry-run，用户确认后 apply。不得使用旧统一 CLI 或公共 P0。
+- 制作任务/资源注册表及解析器均归属 storyboard-director，根 scripts 只保留开发工具。I-C references 扁平化、I-D 跨技能资源路径整改、I-E 旧总控退役仍独立实施。
 - `ancient-text-to-drama` 暂保留为迁移源，不是两个新总控的运行时公共服务；完成后续依赖迁移与零引用验收后最后退役。
 
 ## 冲突与用户决定

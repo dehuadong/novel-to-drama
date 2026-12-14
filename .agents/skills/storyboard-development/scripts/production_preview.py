@@ -1,7 +1,7 @@
 """Assemble professionally selected storyboard panels, not media."""
-from n2d_core import ConfigError
-from n2d_storyboard import validate
-from n2d_validation import check_prompt_references
+from production_state import ConfigError
+from production_storyboard import validate
+from production_validation import check_prompt_references
 
 
 def compile_preview(data):

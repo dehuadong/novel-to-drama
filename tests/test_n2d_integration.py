@@ -30,7 +30,7 @@ def indexed_row(ident, kind, **payload):
 
 class ProductionPipelineE2ETests(unittest.TestCase):
     def run_cli(self, *args):
-        return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), *map(str, args)],
+        return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), *map(str, args)],
                               capture_output=True, text=True, encoding="utf-8")
 
     def test_script_to_p14_package_through_shared_index(self):
@@ -45,19 +45,20 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             root.mkdir()
             script = (base if external else root) / "script.md"
             script.write_text("第一场：甲在茶室放下瓷杯，说：请坐。", encoding="utf-8")
-            config = root / "任意名称-config.json"
+            config = root / "production-project.json"
             init_input = root / "p0-init.json"
             init_input.write_text(json.dumps({
-                "schema_version": 1, "project_id": "demo", "title": "Synthetic pipeline",
-                "root": ".", "parts": {"production": {"state_path": "state.json"}},
-                "inputs": {"script_ref": {"path": str(script), "revision": "script-r1", "external_read_only": external},
-                           "scope": "all", "production_requirements": {"format": "prompt"},
-                           "authorization": True}
+                "schema_version": 1, "production_project_id": "demo", "title": "Synthetic pipeline",
+                "production_root": ".", "state_file": "production-state.json",
+                "scope": {"enabled_phases": ["P10","P11","P12","P13","P14"],
+                          "authorization_note": "test authorization"},
+                "script_input": {"path": str(script), "revision": "script-r1", "external_read_only": external, "scope": "all"},
+                "production_spec": {"format": "prompt"}, "output_paths": {},
             }, ensure_ascii=False), encoding="utf-8")
-            initialized = self.run_cli("init", "--config", config, "--root", root,
+            initialized = self.run_cli("init", "--config", config, 
                                        "--input", init_input, "--apply")
             self.assertEqual(initialized.returncode, 0, initialized.stdout + initialized.stderr)
-            self.assertTrue((root / "state.json").is_file())
+            self.assertTrue((root / "production-state.json").is_file())
             self.assertTrue(config.is_file())
             self.assertFalse((root / "00-project").exists())
 
@@ -110,7 +111,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 write_record(root, "segments.md", "p12-segments", "generation_segments", "r4", [p12_segment]),
                 write_record(root, "audio.md", "p13-audio", "audio_editing_plan", "r5", p13)
             ]
-            state_path = root / "state.json"
+            state_path = root / "production-state.json"
             state = json.loads(state_path.read_text(encoding="utf-8"))
             state.update({"current_phase": "P14", "status": "pending",
                           "open_questions": [], "artifacts": artifacts})
@@ -121,7 +122,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             context_result = json.loads(context.stdout)["result"]
             self.assertEqual(context_result["script"]["sha256"], digest(script))
             self.assertEqual(context_result["script"]["revision"], "script-r1")
-            self.assertEqual(set(json.loads(config.read_text(encoding="utf-8"))["parts"]), {"production"})
+            self.assertNotIn("parts", json.loads(config.read_text(encoding="utf-8")))
             self.assertFalse((root / "05-screenplay-development").exists())
 
             protected = {p: p.read_bytes() for p in [config, state_path, script,
@@ -134,8 +135,9 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
                 return json.loads(run.stdout)["result"]["prompt"]
 
-            sys.path.insert(0, str(ROOT / "scripts"))
-            from n2d_templates import compile_template
+            sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
+            import production
+            from production_templates import compile_template
             slots = compile_template("PROP-1")["slots"]
             values = {slot["name"]: "素瓷杯，真实瓷质" for slot in slots if slot["required"]}
             image_prompt = compile_request("image", {

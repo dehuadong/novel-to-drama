@@ -6,8 +6,12 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from n2d_core import ConfigError
-from n2d_resources import condition, extract, task, dependency_order, resource, index
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+from production_state import ConfigError
+import production
+from production_resources import condition, extract, task, dependency_order, resource, index
 
 
 def task_context(task_id, context=None):
@@ -391,8 +395,8 @@ class ResourceTests(unittest.TestCase):
 
     def test_registered_p0(self):
         for i in range(1, 6):
-            result = task(f"N2D-P0-T{i:02d}")
-            self.assertIn(f"N2D-P0-T{i:02d}", result["resources"][0]["content"])
+            result = task(f"N2D-P0B-T{i:02d}")
+            self.assertIn(f"N2D-P0B-T{i:02d}", result["resources"][0]["content"])
 
     def test_recursive_dependencies(self):
         entries = {"a": {"dependencies": ["b", "c"]}, "b": {"dependencies": ["c"]}, "c": {}}
@@ -412,18 +416,14 @@ class ResourceTests(unittest.TestCase):
 
     def test_p0_exact_task_section(self):
         for i in range(1, 6):
-            key = f"N2D-P0-T{i:02d}"
+            key = f"N2D-P0B-T{i:02d}"
             result = task(key)
             content = result["resources"][0]["content"]
             self.assertIn(key, content)
-            self.assertEqual(content.count("### N2D-P0-T"), 1)
+            self.assertEqual(content.count("### N2D-P0B-T"), 1)
             self.assertEqual(result["dependency_order"],
-                             [f"N2D-P0-T{j:02d}" for j in range(1, i)])
-            expected = [f"n2d-p0-t{i:02d}"]
-            if i == 3:
-                expected.append("workflow-anchors")
-            if i == 4:
-                expected.append("phase-validation")
+                             [f"N2D-P0B-T{j:02d}" for j in range(1, i)])
+            expected = [f"n2d-p0b-t{i:02d}"]
             self.assertEqual(result["required_resources"], expected)
             self.assertEqual([r["id"] for r in result["resources"]], expected)
 
@@ -625,8 +625,8 @@ class ResourceTests(unittest.TestCase):
                 task(task_id, context={"model_adapter": 42})
 
     def test_registered_models_share_methods_and_differ_in_capacity(self):
-        from n2d_resources import model_capability
-        from n2d_video import validate_model_capacity
+        from production_resources import model_capability
+        from production_video import validate_model_capacity
         seed = model_capability("seedance25")
         happy = model_capability("happywan")
         for task_id in ("N2D-P12-T01", "N2D-P12-T02", "N2D-P12-T03",
@@ -940,7 +940,7 @@ class ResourceTests(unittest.TestCase):
     def test_act_resource_fail_closed_for_missing_or_invalid_dependencies_and_anchors(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            registry_dir = root / '.agents/skills/ancient-text-to-drama/references'
+            registry_dir = root / '.agents/skills/storyboard-director/references'
             registry_dir.mkdir(parents=True)
             source = root / 'act.md'
             registry_path = registry_dir / 'resource-registry.json'
@@ -1056,7 +1056,7 @@ class ResourceTests(unittest.TestCase):
     def test_cam_resource_fail_closed_for_missing_or_invalid_dependencies_and_anchors(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            registry_dir = root / '.agents/skills/ancient-text-to-drama/references'
+            registry_dir = root / '.agents/skills/storyboard-director/references'
             registry_dir.mkdir(parents=True)
             source = root / 'cam.md'
             registry_path = registry_dir / 'resource-registry.json'
@@ -1538,7 +1538,7 @@ class ResourceTests(unittest.TestCase):
         item = resource("n2d-p11-martial-m04")
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            registry = root / ".agents/skills/ancient-text-to-drama/references/resource-registry.json"
+            registry = root / ".agents/skills/storyboard-director/references/resource-registry.json"
             registry.parent.mkdir(parents=True)
             source = root / "index.md"
             for content, deps, code in (

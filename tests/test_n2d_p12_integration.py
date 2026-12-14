@@ -8,8 +8,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from n2d_project import records
-from n2d_video import compile_video, validate_segment, validate_segment_sources
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+import production  # Register production specialist modules.
+from production_project import records
+from production_video import compile_video, validate_segment, validate_segment_sources
 
 
 def ref(artifact_id, revision, record_id, workline="line-a", project="demo"):
@@ -83,12 +87,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
         (self.root / "script.md").write_text("合成场景：甲在桌旁放下杯。", encoding="utf-8")
-        config = {
-            "schema_version": 1, "project_id": "demo", "title": "Synthetic integration",
-            "root": ".", "parts": {"production": {"state_path": "state.json"}},
-            "inputs": {"script_ref": {"path": "script.md", "revision": "script-r1"}}
-        }
-        self.config = self.root / "项目配置.json"
+        config = {'schema_version': 1, 'production_project_id': 'demo', 'title': 'Synthetic integration', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-r1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}
+        self.config = self.root / "production-project.json"
         self.config.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
 
         assets = [
@@ -113,29 +113,15 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         write_records("reference-plan.md", [plan])
         write_records("segments.md", [segment])
         write_records("other-assets.md", [other_asset])
-        state = {
-            "project_id": "demo", "part": "production",
-            "artifacts": [
-                {"artifact_id": "p10-assets", "path": "assets.md", "revision": "asset-r1",
-                 "kind": "asset_inventory", "workline": "line-a"},
-                {"artifact_id": "p11-storyboard", "path": "storyboard.md", "revision": "story-r2",
-                 "kind": "storyboard", "workline": "line-a"},
-                {"artifact_id": "p12-reference-plan", "path": "reference-plan.md", "revision": "plan-r1",
-                 "kind": "reference_plan", "workline": "line-a"},
-                {"artifact_id": "p12-segments", "path": "segments.md", "revision": "segment-r1",
-                 "kind": "generation_segments", "workline": "line-a"},
-                {"artifact_id": "other-line-assets", "path": "other-assets.md", "revision": "other-r1",
-                 "kind": "asset_inventory", "workline": "line-b"}
-            ]
-        }
-        (self.root / "state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        state = {'artifacts': [{'artifact_id': 'p10-assets', 'path': 'assets.md', 'revision': 'asset-r1', 'kind': 'asset_inventory', 'workline': 'line-a'}, {'artifact_id': 'p11-storyboard', 'path': 'storyboard.md', 'revision': 'story-r2', 'kind': 'storyboard', 'workline': 'line-a'}, {'artifact_id': 'p12-reference-plan', 'path': 'reference-plan.md', 'revision': 'plan-r1', 'kind': 'reference_plan', 'workline': 'line-a'}, {'artifact_id': 'p12-segments', 'path': 'segments.md', 'revision': 'segment-r1', 'kind': 'generation_segments', 'workline': 'line-a'}, {'artifact_id': 'other-line-assets', 'path': 'other-assets.md', 'revision': 'other-r1', 'kind': 'asset_inventory', 'workline': 'line-b'}], 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}
+        (self.root / "production-state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
         self.data, self.project_root, self.rows, self.project_diagnostics = records(self.config, "line-a")
         self.segment = segment
 
     def test_p14_package_consumes_all_production_source_families(self):
         import hashlib
-        from n2d_audio import compile_audio
-        from n2d_storyboard import validate
+        from production_audio import compile_audio
+        from production_storyboard import validate
         scope = {"project": "demo", "workline": "line-a"}
         sound = {"id": "SOUND-001", "kind": "sound_event", "source_ref": "SHOT-001",
                  "interval": {"domain": "segment", "start_ms": 0, "end_ms": 6000,
@@ -153,7 +139,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                "review_status": "text_reviewed", "rights_status": "unknown",
                "original_music_prompt": "稀疏弦乐，无人声，场末收束。"}
         write_record(self.root / "cue.md", cue)
-        state_path = self.root / "state.json"
+        state_path = self.root / "production-state.json"
         state = json.loads(state_path.read_text(encoding="utf-8"))
         state["artifacts"].append({"artifact_id": "p13-audio", "path": "audio.md",
                                    "revision": "audio-r1", "kind": "audio_editing_plan",
@@ -191,7 +177,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                                                         "execution_text": body}]}
                                     for i, (source, body) in enumerate(refs)]}
         def invoke():
-            return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "package",
+            return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "package",
                                    "--input", "-", "--config", str(self.config), "--workline", "line-a"],
                                   input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
         run = invoke()
@@ -234,7 +220,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertIn("UNRESOLVED_P12_SOUND_REF", run.stdout)
 
     def test_image_cli_project_reference_and_output_protection(self):
-        from n2d_templates import compile_template
+        from production_templates import compile_template
         slots = compile_template("CHAR-4")["slots"]
         values = {slot["name"]: "已确认描述" for slot in slots if slot["required"]}
         values[next(iter(values))] = "保持所附人物的身份特征"
@@ -243,7 +229,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                 "references": [{"asset": "CHAR-001", "role": "identity", "status": "planned",
                                 "ref": ref("p10-assets", "asset-r1", "CHAR-001")}]}
         def invoke(*extra):
-            return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"),
+            return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"),
                                    "compile", "image", "--input", "-", "--config", str(self.config),
                                    "--workline", "line-a", *extra], input=json.dumps(data),
                                   capture_output=True, text=True, encoding="utf-8")
@@ -263,7 +249,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertNotEqual(invoke().returncode, 0)
 
     def test_project_style_source_resolution(self):
-        from n2d_compile import compile_prompt
+        from production_compile import compile_prompt
         baseline = compile_prompt("image", {"schema_version": 1, "asset_type": "static_vfx",
             "prompt": "真人写实静态光团。", "style_ref": {"id": "09", "version": "1"}})["style_baseline"]
         source = self.root / "assets.md"
@@ -275,7 +261,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data["inherited_style"] = baseline
         data["style_source_ref"] = ref("p10-assets", "asset-r1", "CHAR-001")
         def invoke():
-            return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "video",
+            return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "video",
                 "--input", "-", "--config", str(self.config), "--workline", "line-a"],
                 input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
         run = invoke()
@@ -290,8 +276,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             self.assertNotEqual(invoke().returncode, 0)
 
     def test_compiled_style_baseline_inheritance(self):
-        from n2d_compile import compile_prompt
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_state import ConfigError
         image = compile_prompt("image", {"schema_version": 1, "asset_type": "static_vfx",
             "prompt": "真人写实，淡金色半透明球状光团，灰石表面微弱反光。",
             "style_ref": {"id": "09", "version": "1"}})
@@ -345,7 +331,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(compiled["semantic_status"], "NEEDS_REVIEW")
 
     def test_revision_change_only_invalidates_segments_using_changed_artifact(self):
-        state_path = self.root / "state.json"
+        state_path = self.root / "production-state.json"
         state = json.loads(state_path.read_text(encoding="utf-8"))
         state["artifacts"].append({
             "artifact_id": "p10-independent", "path": "independent.md",
@@ -383,7 +369,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         import hashlib
         source = self.root / "assets.md"
         before = hashlib.sha256(source.read_bytes()).hexdigest()
-        state_path = self.root / "state.json"
+        state_path = self.root / "production-state.json"
         state = json.loads(state_path.read_text(encoding="utf-8"))
         for artifact in state["artifacts"]:
             if artifact["artifact_id"] == "p10-assets":
@@ -402,7 +388,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                                       "sha256": before, "record_id": "CHAR-001",
                                       "package": package}), encoding="utf-8")
         snapshots = {p: p.read_bytes() for p in self.root.iterdir() if p.is_file()}
-        proc = subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"),
+        proc = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"),
                                "project", "affected", "--config", str(self.config),
                                "--workline", "line-a", "--input", str(change)],
                               capture_output=True, text=True, encoding="utf-8")
@@ -414,9 +400,9 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(snapshots, {p: p.read_bytes() for p in snapshots})
 
     def test_affected_package_rejects_invalid_mapping_and_requires_shared_access(self):
-        from n2d_project import affected
-        from n2d_core import ConfigError
-        state_path = self.root / "state.json"
+        from production_project import affected
+        from production_state import ConfigError
+        state_path = self.root / "production-state.json"
         state = json.loads(state_path.read_text(encoding="utf-8"))
         state["artifacts"][-1]["shared_with"] = ["line-a"]
         state_path.write_text(json.dumps(state), encoding="utf-8")
@@ -479,7 +465,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
 
 
     def test_explicitly_shared_p10_asset_can_be_resolved_across_worklines(self):
-        state_path = self.root / "state.json"
+        state_path = self.root / "production-state.json"
         state = json.loads(state_path.read_text(encoding="utf-8"))
         for artifact in state["artifacts"]:
             if artifact["artifact_id"] == "other-line-assets":
@@ -575,7 +561,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         source = self.root / "segment-input.json"
         source.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         return subprocess.run([
-            sys.executable, str(ROOT / "scripts/n2d.py"), "video-check",
+            sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "video-check",
             "--input", str(source), *map(str, args)
         ], capture_output=True, text=True, encoding="utf-8")
 

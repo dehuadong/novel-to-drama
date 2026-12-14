@@ -28,7 +28,7 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 - `references/production-project.schema.json`
 - `references/production-state.schema.json`
 
-本批定义独立的对话式初始化契约与数据结构，不提供机械 CLI/脚本。不得调用旧统一 CLI、旧公共 P0 或剧本开发侧初始化器来代替 P0-B；不得声称已通过机械初始化。制作任务/资源注册表与任务定义由本技能持有，见 `references/task-definitions.json` 和 `references/resource-registry.json`。它们是独立的制作侧副本/登记事实源，不依赖旧总控目录。当前批次尚未将统一 CLI 资源解析器迁入本技能；因此不得使用旧 CLI 装配这些资源，生产脚本迁移在后续批次处理。现有 P10—P14 阶段技能中如仍包含 `scripts/n2d.py` 或旧项目查询/任务/资源命令，这些命令在 I-B 前均视为 legacy blocker，不得调用；当前只能通过阶段技能正文和已登记的专业 references 手动执行，并如实标注机械装配未完成。P10—P14 通过规范阶段技能入口与各自 references 执行。
+独立机械入口为 `scripts/production.py`，使用方法见 `references/production-cli.md`。配置、状态和任务/资源注册表由本技能持有。初始化默认 dry-run，用户确认后显式 apply；不得使用旧统一 CLI 或剧本开发侧初始化器。P10—P14 通过规范阶段技能入口及独立制作 CLI 执行。
 
 ## P0-B：制作项目独立初始化
 

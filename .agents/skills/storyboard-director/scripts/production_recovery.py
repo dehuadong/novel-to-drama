@@ -8,9 +8,9 @@ import os
 import tempfile
 from pathlib import Path
 
-from n2d_core import ConfigError, inside, load_config, read_json, select_part
-from n2d_project import affected, build_refs, records
-from n2d_resources import task
+from production_state import ConfigError, inside, load_config, read_json, checked_state, lock
+from production_project import affected, build_refs, records
+from production_resources import task
 
 
 RECOVERY_KIND = "p11_task_recovery"
@@ -20,15 +20,13 @@ UPSTREAM_TASK = "N2D-P11-T03"
 
 def _state(config, workline):
     data, root = load_config(config)
-    part = select_part(data, "production")
-    state_path = inside(root, part["state_path"])
+    state_path = inside(root, data["state_file"])
     try:
         raw = state_path.read_bytes()
     except OSError as exc:
         raise ConfigError("STATE_UNREADABLE", str(state_path)) from exc
     state = read_json(state_path)
-    if state.get("project_id") != data["project_id"] or state.get("part") != "production":
-        raise ConfigError("STATE_SCOPE_MISMATCH", str(state_path))
+    checked_state(data, state, root)
     if state.get("workline") != workline or not isinstance(state.get("range"), str) or not state["range"].strip():
         raise ConfigError("STATE_WORKLINE_MISMATCH", workline)
     if not isinstance(state.get("open_questions"), list):
@@ -193,9 +191,11 @@ def handoff(config, workline, request):
     state["current_phase"] = "P11"
     state["current_task"] = UPSTREAM_TASK
     state["status"] = "in_progress"
-    _write_state(state_path, raw, state)
+    checked_state(data, state, root)
+    with lock(Path(config).absolute()):
+        _write_state(state_path, raw, state)
     return {
-        "scope": {"project": data["project_id"], "workline": workline},
+        "scope": {"project": data["production_project_id"], "workline": workline},
         "records": [source, segment],
         "coverage": {"records": 2, "assembled_resources": len(p11["resources"]) + len(specialist["resources"]) + len(p12["resources"])},
         "diagnostics": [],
@@ -276,9 +276,11 @@ def resume(config, workline, recovery_id, *, upstream_complete=False, impact_rev
     state["current_task"] = recovery["original_task"]
     state["status"] = "in_progress"
     state["open_questions"] = [value for value in state["open_questions"] if value != serialized]
-    _write_state(state_path, raw, state)
+    checked_state(data, state, root)
+    with lock(Path(config).absolute()):
+        _write_state(state_path, raw, state)
     return {
-        "scope": {"project": data["project_id"], "workline": workline},
+        "scope": {"project": data["production_project_id"], "workline": workline},
         "records": impact["records"],
         "coverage": {"records": len(impact["records"]), "assembled_resources": len(p12["resources"])},
         "diagnostics": [],

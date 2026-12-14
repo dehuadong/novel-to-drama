@@ -1,0 +1,109 @@
+import json
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class DramaRuntimeTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.skill = self.root / "drama"
+        shutil.copytree(ROOT / ".agents/skills/drama-director", self.skill)
+        self.cli = self.skill / "scripts/drama.py"
+        self.project = self.root / "project"
+        self.config = self.project / "screenplay-project.json"
+        self.state = self.project / "screenplay-state.json"
+        self.input = self.root / "input.json"
+        self.data = {"schema_version": 1, "screenplay_project_id": "demo", "title": "Demo",
+                     "project_root": ".", "scope": {"enabled_phases": ["P1", "P9"]},
+                     "inputs": {}, "output_paths": {"P9": "screenplay"},
+                     "state_file": "screenplay-state.json"}
+        self.input.write_text(json.dumps(self.data))
+
+    def run_cli(self, action, *args, success=True):
+        result = subprocess.run([sys.executable, str(self.cli), action, "--config",
+                                 str(self.config), *args], cwd=self.root,
+                                text=True, capture_output=True)
+        self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
+        return json.loads(result.stdout)
+
+    def test_isolated_dry_run_apply_state_recovery(self):
+        self.run_cli("init", "--input", str(self.input))
+        self.assertFalse(self.project.exists())
+        self.run_cli("init", "--input", str(self.input), "--apply")
+        initial = self.run_cli("state")["result"]
+        self.assertEqual([x["phase"] for x in initial["phases"]], ["P1", "P9"])
+        self.assertEqual(self.run_cli("recover")["result"]["configuration"], self.data)
+        self.assertEqual(self.run_cli("init", "--input", str(self.input), "--apply",
+                                      success=False)["code"], "TARGET_EXISTS")
+        self.assertEqual(json.loads(self.state.read_text()), initial)
+
+    def test_reject_cross_scope_and_paths(self):
+        for field, value in [("scope", {"enabled_phases": ["P10"]}),
+                             ("output_paths", {"P9": "../escape"}),
+                             ("parts", {"production": {}})]:
+            self.input.write_text(json.dumps({**self.data, field: value}))
+            self.run_cli("init", "--input", str(self.input), success=False)
+            self.assertFalse(self.project.exists())
+
+    def test_update_state_dry_run_and_apply(self):
+        self.run_cli("init", "--input", str(self.input), "--apply")
+        state = json.loads(self.state.read_text())
+        state["phases"][0]["lifecycle"] = "in_progress"
+        self.input.write_text(json.dumps(state))
+        self.run_cli("update-state", "--input", str(self.input))
+        self.assertEqual(json.loads(self.state.read_text())["phases"][0]["lifecycle"], "pending")
+        self.run_cli("update-state", "--input", str(self.input), "--apply")
+        self.assertEqual(json.loads(self.state.read_text()), state)
+
+    def test_protect_existing_state(self):
+        self.project.mkdir()
+        self.state.write_text("preserve")
+        self.run_cli("init", "--input", str(self.input), "--apply", success=False)
+        self.assertEqual(self.state.read_text(), "preserve")
+        self.assertFalse(self.config.exists())
+
+    def test_concurrent_initialization(self):
+        command = [sys.executable, str(self.cli), "init", "--config", str(self.config),
+                   "--input", str(self.input), "--apply"]
+        first = subprocess.Popen(command, cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        second = subprocess.Popen(command, cwd=self.root, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+        first.communicate()
+        second.communicate()
+        self.assertEqual(sorted([first.returncode, second.returncode]), [0, 1])
+        self.assertTrue(self.config.is_file())
+        self.assertTrue(self.state.is_file())
+
+    def test_symlink_escape(self):
+        self.project.mkdir()
+        outside = self.root / "outside.json"
+        outside.write_text("unchanged")
+        self.state.symlink_to(outside)
+        self.run_cli("init", "--input", str(self.input), "--apply", success=False)
+        self.assertEqual(outside.read_text(), "unchanged")
+        self.assertFalse(self.config.exists())
+
+    def test_failed_configuration_write_rolls_back(self):
+        import importlib.util
+        from unittest.mock import patch
+        spec = importlib.util.spec_from_file_location("drama_runtime_case", self.cli)
+        runtime = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runtime)
+        original = runtime.atomic
+        def fail_config(path, data, **kwargs):
+            if path == self.config:
+                raise OSError("injected failure")
+            return original(path, data, **kwargs)
+        with patch.object(runtime, "atomic", side_effect=fail_config):
+            with self.assertRaises(OSError):
+                runtime.initialize(self.config, self.data, apply=True)
+        self.assertFalse(self.project.exists())
+        self.assertFalse(self.state.exists())
+        self.assertFalse(self.config.exists())

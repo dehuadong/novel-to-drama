@@ -2,7 +2,10 @@ import re
 import unittest
 from pathlib import Path
 
-from n2d_resources import ConfigError, index, resource, task
+import sys as _sys
+from pathlib import Path as _Path
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+from production_resources import ConfigError, index, resource, task
 
 
 ROOT = Path(__file__).resolve().parents[1]

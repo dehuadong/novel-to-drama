@@ -7,9 +7,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from n2d_core import ConfigError
-from n2d_audio import compile_audio, validate_audio, validate_audio_sources
-from n2d_compile import compile_prompt
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+import production  # Register production specialist modules.
+from production_state import ConfigError
+from production_audio import compile_audio, validate_audio, validate_audio_sources
+from production_compile import compile_prompt
 
 
 def record(kind, ident, payload):
@@ -84,7 +88,7 @@ class AudioCompilerTests(unittest.TestCase):
         self.assertEqual(validate_audio(data)["status"], "ERROR")
 
     def test_cue_p12_pinned_reference(self):
-        from n2d_audio import validate_audio_sources
+        from production_audio import validate_audio_sources
         data = audio_input()
         ref = {"scope": data["scope"], "artifact_id": "p12-source",
                "record_id": "SEG-1", "revision": "r2", "sha256": "a" * 64,
@@ -172,7 +176,7 @@ class AudioCompilerTests(unittest.TestCase):
 
 class AudioCLITests(unittest.TestCase):
     def run_cli(self, *args, stdin=None):
-        return subprocess.run([sys.executable, str(ROOT / "scripts/n2d.py"), *map(str, args)],
+        return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), *map(str, args)],
                               input=stdin, capture_output=True, text=True, encoding="utf-8")
 
     def test_audio_stdin_json_envelope(self):
@@ -243,28 +247,17 @@ class AudioProjectIntegrationTests(unittest.TestCase):
                 "<!-- N2D-RECORD: SEG-1 -->\n\n```json\n"
                 + json.dumps(segment, ensure_ascii=False) + "\n```\n",
                 encoding="utf-8")
-            (root / "state.json").write_text(json.dumps({
-                "schema_version": 1, "project_id": "demo", "part": "production",
-                "current_phase": "P13", "status": "pending", "open_questions": [],
-                "artifacts": [
-                    {"artifact_id": "p13-audio", "kind": "audio_editing_plan", "path": "audio.md",
-                     "revision": "r3", "workline": "line-a"},
-                    {"artifact_id": "p12-segments", "kind": "generation_segments", "path": "segments.md",
-                     "revision": "r2", "workline": "line-a"}
-                ]}), encoding="utf-8")
-            config = root / "config.json"
-            config.write_text(json.dumps({
-                "schema_version": 1, "project_id": "demo", "title": "Demo", "root": ".",
-                "parts": {"production": {"state_path": "state.json"}},
-                "inputs": {"script_ref": {"path": "script.md", "revision": "script-r1"}}
-            }), encoding="utf-8")
+            (root / "production-state.json").write_text(json.dumps({'schema_version': 1, 'current_phase': 'P10', 'status': 'pending', 'open_questions': [], 'artifacts': [{'artifact_id': 'p13-audio', 'kind': 'audio_editing_plan', 'path': 'audio.md', 'revision': 'r3', 'workline': 'line-a'}, {'artifact_id': 'p12-segments', 'kind': 'generation_segments', 'path': 'segments.md', 'revision': 'r2', 'workline': 'line-a'}], 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all'}), encoding="utf-8")
+            (root / "script.md").write_text("合成声音场景", encoding="utf-8")
+            config = root / "production-project.json"
+            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-r1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
             request = {"schema_version": 1,
                        "scope": {"project": "demo", "workline": "line-a"},
                        "records": []}
             source = root / "audio-request.json"
             source.write_text(json.dumps(request, ensure_ascii=False), encoding="utf-8")
             result = subprocess.run(
-                [sys.executable, str(ROOT / "scripts/n2d.py"), "compile", "audio",
+                [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "audio",
                  "--input", str(source), "--config", str(config), "--workline", "line-a"],
                 capture_output=True, text=True, encoding="utf-8")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)

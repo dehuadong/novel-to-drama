@@ -1,0 +1,175 @@
+"""Production-only configured checks and prompt validation."""
+import re
+PROMPT_OUTPUTS = {"P10": "visual_asset_prompt_library", "P11": "storyboard", "P12": "shot_prompt_library", "P13": "audio_editing_plan", "P14": "production_prompt_package"}
+def paired_registration_checks(root, project, state, phase, workline, manifest_path, ids):
+    """Compare explicitly selected deliveries only. Never infer a second registry."""
+    from production_state import ConfigError, inside, read_json
+    manifest = read_json(inside(root, manifest_path))
+    if manifest.get("project_id") != project:
+        raise ConfigError("MANIFEST_SCOPE_MISMATCH", manifest_path)
+    catalog = read_json(inside(root, manifest.get("artifact_manifest")))
+    if catalog.get("project_id", project) != project:
+        raise ConfigError("MANIFEST_SCOPE_MISMATCH", manifest_path)
+    entries = catalog.get("artifacts")
+    if not isinstance(entries, list) or not all(isinstance(a, dict) for a in entries):
+        raise ConfigError("INVALID_ARTIFACT_MANIFEST", manifest_path)
+    checks = []
+    for key in dict.fromkeys(ids):
+        published = [a for a in entries if a.get("artifact_id") == key]
+        indexed = [a for a in state.get("artifacts", []) if a.get("artifact_id") == key
+                   and a.get("workline") == workline]
+        issues = []
+        if len(published) != 1:
+            issues.append("MANIFEST_MISSING" if not published else "MANIFEST_DUPLICATE")
+        if len(indexed) != 1:
+            issues.append("STATE_MISSING" if not indexed else "STATE_DUPLICATE")
+        if not issues:
+            delivery, source = published[0], indexed[0]
+            if delivery.get("workline", workline) != workline or delivery.get("phase_anchor") != "N2D-" + phase:
+                issues.append("SCOPE_MISMATCH")
+            if not source.get("kind"):
+                issues.append("MISSING_KIND")
+            if not delivery.get("version") or not source.get("revision"):
+                issues.append("MISSING_VERSION")
+            # Delivery version and file revision are independent identities.
+            for field in ("phase_anchor", "artifact_type", "version", "status"):
+                if not delivery.get(field) or (field in source and source[field] != delivery[field]):
+                    issues.append("MISMATCH_" + field.upper())
+            path = inside(root, source.get("path"))
+            if path != inside(root, delivery.get("path")):
+                issues.append("PATH_MISMATCH")
+            if not path.is_file() or not path.stat().st_size:
+                issues.append("SOURCE_MISSING")
+        checks.append({"id": "PAIRED_REGISTRATION", "artifact_id": key,
+                       "status": "FAIL" if issues else "PASS", "issues": issues})
+    return checks
+
+
+def validate_configured(config_path, part, phase, workline=None, *, project_manifest=None, paired_artifacts=None):
+    from production_state import ConfigError, inside, load_config, read_json, script_path, checked_state
+    data, root = load_config(config_path)
+    if part != "production" or phase not in data["scope"]["enabled_phases"]:
+        raise ConfigError("PHASE_OUTSIDE_PART", phase)
+    state = checked_state(data, read_json(inside(root, data["state_file"])), root)
+    checks = [{"id": "STATE_SCOPE", "status": "PASS"}]
+    if part == "production":
+        script = script_path(root, data)
+        checks.append({"id": "SCRIPT_INPUT", "status": "PASS" if script.stat().st_size else "FAIL",
+                       "path": str(script)})
+        # Authorization and scope are user decisions, not inferred from file existence.
+        for key in ("scope", "production_requirements", "authorization"):
+            checks.append({"id": key.upper(), "status": "PASS" if {"scope": data["script_input"]["scope"], "production_requirements": data["production_spec"], "authorization": data["scope"].get("authorization_note")}.get(key) else "UNVERIFIED"})
+    if project_manifest is not None or paired_artifacts is not None:
+        if (part != "production" or not workline or not workline.strip() or workline == "shared"
+                or not project_manifest or not paired_artifacts or any(not key.strip() for key in paired_artifacts)):
+            raise ConfigError("INVALID_REGISTRATION_SCOPE", "production workline, project manifest and artifact IDs required")
+        checks.extend(paired_registration_checks(root, data["production_project_id"], state, phase, workline,
+                                                 project_manifest, paired_artifacts))
+    if part == "production" and phase != "P10":
+        if not workline:
+            checks.append({"id": "UPSTREAM_WORKLINE", "status": "UNVERIFIED"})
+        else:
+            records = state.get("artifacts", [])
+            view = scoped_artifacts(records, workline, {})
+            for number in range(10, int(phase[1:])):
+                upstream = f"P{number}"
+                candidates = [a for a in view["artifacts"]
+                              if a.get("phase_anchor") == "N2D-" + upstream
+                              and a.get("artifact_type") == PROMPT_OUTPUTS[upstream]
+                              and a.get("status") == "accepted" and a.get("version")]
+                valid = any(inside(root, a.get("path")).is_file() and
+                            inside(root, a.get("path")).stat().st_size for a in candidates)
+                checks.append({"id": "INPUT_" + upstream,
+                               "status": "PASS" if valid else "UNVERIFIED" if view["unresolved"] else "FAIL"})
+            checks.extend(dependency_checks(records, workline, {}))
+    return {"project_id": data["production_project_id"], "part": part, "phase": phase, "checks": checks}
+
+
+def check_prompt_references(prompt, references):
+    """Text-stage structural checks only; never require media existence."""
+    from production_state import ConfigError
+    if not isinstance(prompt, str) or not prompt.strip() or not isinstance(references, list):
+        raise ConfigError("INVALID_PROMPT_RECORD", "expected prompt and reference list")
+    checks = []
+    def check(key, ok):
+        checks.append({"id": key, "status": "PASS" if ok else "FAIL"})
+    ids = set()
+    for ref in references:
+        if not isinstance(ref, dict):
+            check("REFERENCE_RECORD", False)
+            continue
+        asset, role, status = ref.get("asset"), ref.get("role"), ref.get("status")
+        valid = all(isinstance(x, str) and x.strip() for x in (asset, role))
+        valid = valid and status in ("planned", "available", "bound")
+        check("REFERENCE_RECORD", valid)
+        if not valid:
+            continue
+        ids.add(asset)
+        if status == "planned":
+            check("PLANNED_NOT_BOUND", not ref.get("slot") and not ref.get("file"))
+        elif status == "bound":
+            check("BOUND_METADATA", bool(ref.get("slot") and ref.get("file")))
+    tokens = re.findall(r"\[REF:([^\[\]]+)\]", prompt)
+    check("REFERENCE_MAPPING", all(token in ids for token in tokens))
+    remainder = re.sub(r"\[REF:[^\[\]]+\]", "", prompt)
+    check("TEMPLATE_VARIABLES", not re.search(r"〔|〕|\[REF:|\{\{.*?\}\}", remainder))
+    return checks
+def scoped_artifacts(records, workline, ownership):
+    """Use explicit ownership only; shared records require explicit designation."""
+    from production_state import ConfigError
+    if not isinstance(workline, str) or not workline or workline == "shared":
+        raise ConfigError("INVALID_WORKLINE", str(workline))
+    by_id = {}
+    for record in records:
+        key = record.get("artifact_id")
+        if not key or key in by_id:
+            raise ConfigError("ARTIFACT_ID_INVALID", str(key))
+        by_id[key] = record
+    if set(ownership) - set(by_id):
+        raise ConfigError("UNKNOWN_OWNERSHIP_ID", str(sorted(set(ownership) - set(by_id))))
+    from production_project import shared_with
+    selected, unresolved, excluded = [], [], []
+    for key, record in by_id.items():
+        owner = ownership.get(key, record.get("workline"))
+        grants = shared_with(record)
+        if owner in (workline, "shared") or (owner and workline in grants):
+            selected.append(record)
+        elif not owner:
+            unresolved.append(key)
+        else:
+            excluded.append(key)
+    return {"artifacts": selected, "unresolved": unresolved, "excluded": excluded}
+
+
+def dependency_checks(records, workline, ownership):
+    from production_project import shared_with
+    view = scoped_artifacts(records, workline, ownership)
+    allowed = {a["artifact_id"]: a for a in view["artifacts"]}
+    checks = []
+    for record in allowed.values():
+        owner = ownership.get(record["artifact_id"], record.get("workline"))
+        if owner not in (workline, "shared"):
+            continue  # Imported records do not impose their own stage gates on this line.
+        for dep in record.get("depends_on", []) or []:
+            if isinstance(dep, str):
+                dep = {"artifact_id": dep}
+            if not isinstance(dep, dict) or not isinstance(dep.get("artifact_id"), str):
+                checks.append({"id": "ARTIFACT_DEPENDENCY", "status": "FAIL",
+                               "artifact_id": record["artifact_id"], "dependency": None})
+                continue
+            if dep.get("historical"):
+                continue
+            key = dep["artifact_id"]
+            target = allowed.get(key)
+            target_owner = ownership.get(key, target.get("workline") if target else None)
+            cross = target_owner not in (owner, "shared")
+            status = ("UNVERIFIED" if key in view["unresolved"] else
+                      "FAIL" if cross and (dep.get("shared") is not True or not target
+                                           or owner not in shared_with(target)) else
+                      "FAIL" if not target or target.get("status") != "accepted" else
+                      "UNVERIFIED" if not dep.get("version") else
+                      "PASS" if target.get("version") == dep["version"] else "FAIL")
+            checks.append({"id": "ARTIFACT_DEPENDENCY", "status": status,
+                           "artifact_id": record["artifact_id"], "dependency": key})
+    return checks
+

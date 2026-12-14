@@ -2,7 +2,11 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from n2d_validation import check_prompt_references
+from pathlib import Path as _Path
+import sys as _sys
+_sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+import production  # Register production specialist modules.
+from production_validation import check_prompt_references
 
 
 class PromptReferences(unittest.TestCase):
@@ -25,7 +29,7 @@ class PromptReferences(unittest.TestCase):
             path = Path(directory) / "record.json"
             def invoke(record, code, status):
                 path.write_text(json.dumps(record, ensure_ascii=False), encoding="utf-8")
-                run = subprocess.run([sys.executable, str(root / "scripts/n2d.py"), "prompt-check", "--input", str(path)], capture_output=True, text=True)
+                run = subprocess.run([sys.executable, str(root / ".agents/skills/storyboard-director/scripts/production.py"), "prompt-check", "--input", str(path)], capture_output=True, text=True)
                 self.assertEqual(run.returncode, code, run.stdout + run.stderr)
                 result = json.loads(run.stdout)
                 self.assertEqual(result["status"], status)
@@ -45,7 +49,7 @@ class PromptReferences(unittest.TestCase):
     def test_unified_image_cli_reuses_all_locked_templates(self):
         import json
         import subprocess
-        from n2d_templates import IDS, compile_template
+        from production_templates import IDS, compile_template
         root = Path(__file__).resolve().parents[1]
         for template in sorted(IDS):
             with self.subTest(template=template):
@@ -54,7 +58,7 @@ class PromptReferences(unittest.TestCase):
                 request = {"schema_version": 1, "template_id": template, "values": values}
                 if template == "CHAR-8":
                     request.update(identity_id="person-1", references=[{"asset": "master-1", "role": "identity", "status": "planned", "template_id": "CHAR-4", "identity_id": "person-1"}])
-                run = subprocess.run([sys.executable, str(root / "scripts/n2d.py"),
+                run = subprocess.run([sys.executable, str(root / ".agents/skills/storyboard-director/scripts/production.py"),
                                       "compile", "image", "--input", "-"],
                                      input=json.dumps(request, ensure_ascii=False),
                                      capture_output=True, text=True, encoding="utf-8")
@@ -65,9 +69,9 @@ class PromptReferences(unittest.TestCase):
                 self.assertEqual(result["result"]["semantic_status"], "NEEDS_REVIEW")
 
     def test_unified_image_planned_reference_contract(self):
-        from n2d_compile import compile_prompt
-        from n2d_templates import compile_template
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_templates import compile_template
+        from production_state import ConfigError
         slots = compile_template("CHAR-4")["slots"]
         values = {slot["name"]: "已确认描述" for slot in slots if slot["required"]}
         first = next(iter(values))
@@ -90,9 +94,9 @@ class PromptReferences(unittest.TestCase):
             compile_prompt("image", data)
 
     def test_detail_board_identity_master_contract(self):
-        from n2d_compile import compile_prompt
-        from n2d_templates import compile_template
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_templates import compile_template
+        from production_state import ConfigError
         values = {s["name"]: "明确细节" for s in compile_template("CHAR-8")["slots"] if s["required"]}
         data = {"schema_version": 1, "template_id": "CHAR-8", "identity_id": "person-1", "values": values}
         master = {"asset": "master-1", "role": "identity", "status": "planned", "template_id": "CHAR-4", "identity_id": "person-1"}
@@ -110,17 +114,17 @@ class PromptReferences(unittest.TestCase):
     def test_detail_board_resolves_project_master(self):
         import json
         import tempfile
-        from n2d_compile import compile_prompt
-        from n2d_templates import compile_template
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_templates import compile_template
+        from production_state import ConfigError
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            config = root / "config.json"
-            config.write_text(json.dumps({"schema_version": 1, "project_id": "demo", "title": "Demo", "root": ".", "parts": {"production": {"state_path": "state.json"}}, "inputs": {"script_ref": {"path": "script.md", "revision": "1"}}}), encoding="utf-8")
+            config = root / "production-project.json"
+            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
             (root / "script.md").write_text("测试剧本", encoding="utf-8")
             artifact = {"artifact_id": "A1", "path": "assets.md", "revision": "1", "kind": "asset_inventory", "workline": "A"}
             def state():
-                (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production", "artifacts": [artifact]}), encoding="utf-8")
+                (root / "production-state.json").write_text(json.dumps({'artifacts': [artifact], 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
             record = {"id": "master-1", "kind": "image_target", "identity_id": "person-1", "template_id": "CHAR-4"}
             def save():
                 (root / "assets.md").write_text("<!-- N2D-RECORD: master-1 -->\n\n```json\n" + json.dumps(record) + "\n```\n", encoding="utf-8")
@@ -132,7 +136,7 @@ class PromptReferences(unittest.TestCase):
                     "references": [{"asset": "master-1", "role": "identity", "status": "planned", "template_id": "CHAR-4", "identity_id": "person-1",
                                     "ref": {"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "master-1", "revision": "1"}}]}
             def invoke():
-                run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/n2d.py"), "compile", "image", "--input", "-", "--config", str(config), "--workline", "A"], input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
+                run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "image", "--input", "-", "--config", str(config), "--workline", "A"], input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
                 return run.returncode, json.loads(run.stdout)
             code, envelope = invoke()
             self.assertEqual(code, 0, envelope)
@@ -162,9 +166,9 @@ class PromptReferences(unittest.TestCase):
 
     def test_derivative_contract_fingerprint(self):
         from unittest.mock import patch
-        from n2d_compile import compile_prompt
-        from n2d_templates import compile_template, derivative_constraints
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_templates import compile_template, derivative_constraints
+        from production_state import ConfigError
         data = {"schema_version": 1, "template_id": "PROP-4",
                 "creation_mode": "derivative",
                 "values": {"changes": "铜扣改为银扣", "composition": "完整四格", "detail_target": "右下展示扣件连接", "marking": "无管理文字"},
@@ -174,7 +178,7 @@ class PromptReferences(unittest.TestCase):
         self.assertNotEqual(first["sha256"], first["base_template_sha256"])
         self.assertEqual(first["resource_versions"][0]["sha256"], first["sha256"])
         fixed = derivative_constraints("PROP-4")
-        with patch("n2d_templates.derivative_constraints", return_value=fixed + "新增确定性约束"):
+        with patch("production_templates.derivative_constraints", return_value=fixed + "新增确定性约束"):
             changed = compile_prompt("image", data)
             self.assertNotEqual(first["sha256"], changed["sha256"])
             with self.assertRaises(ConfigError) as error:
@@ -182,8 +186,8 @@ class PromptReferences(unittest.TestCase):
             self.assertEqual(error.exception.code, "STALE_TEMPLATE_VERSION")
 
     def test_derivative_prop_back_view_control(self):
-        from n2d_compile import compile_prompt
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_state import ConfigError
         data = {"schema_version": 1, "template_id": "PROP-4",
                 "creation_mode": "derivative",
                 "values": {"changes": "铜扣改为银扣", "composition": "完整四格", "detail_target": "右下展示扣件连接", "marking": "无管理文字"},
@@ -207,8 +211,8 @@ class PromptReferences(unittest.TestCase):
 
 
     def test_derivative_specific_inputs(self):
-        from n2d_compile import compile_prompt
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_state import ConfigError
         cases = {
             "CHAR-4": {},
             "CHAR-8": {"detail_layout": "上二中二下一", "detail_targets": "发簪、袖口、腰带、鞋面、衣领"},
@@ -238,8 +242,8 @@ class PromptReferences(unittest.TestCase):
 
 
     def test_derivative_master_record_contract(self):
-        from n2d_compile import compile_prompt
-        from n2d_core import ConfigError
+        from production_compile import compile_prompt
+        from production_state import ConfigError
         ref = {"asset": "room-master", "role": "geometry", "status": "planned",
                "template_id": "SCENE-MASTER", "asset_id": "room"}
         data = {"schema_version": 1, "template_id": "WHITE-EMPTY", "creation_mode": "derivative",
@@ -266,11 +270,11 @@ class PromptReferences(unittest.TestCase):
         import subprocess
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            config = root / "config.json"
-            config.write_text(json.dumps({"schema_version": 1, "project_id": "demo", "title": "Demo", "root": ".", "parts": {"production": {"state_path": "state.json"}}, "inputs": {"script_ref": {"path": "script.md", "revision": "1"}}}), encoding="utf-8")
+            config = root / "production-project.json"
+            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
             (root / "script.md").write_text("测试剧本", encoding="utf-8")
             artifact = {"artifact_id": "A1", "path": "assets.md", "revision": "1", "kind": "asset_inventory", "workline": "A"}
-            (root / "state.json").write_text(json.dumps({"project_id": "demo", "part": "production", "artifacts": [artifact]}), encoding="utf-8")
+            (root / "production-state.json").write_text(json.dumps({'artifacts': [artifact], 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
             record = {"id": "room-master", "kind": "image_target", "asset_id": "room", "template_id": "SCENE-MASTER"}
             def save():
                 (root / "assets.md").write_text("<!-- N2D-RECORD: room-master -->\n\n```json\n" + json.dumps(record) + "\n```\n", encoding="utf-8")
@@ -287,7 +291,7 @@ class PromptReferences(unittest.TestCase):
                                "prop_positions": "一卷文书平放于北侧桌案中央",
                                "cutaway": "移除屋顶及南墙上部，保留门洞和其余墙体"}}
             def invoke():
-                run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / "scripts/n2d.py"), "compile", "image", "--input", "-", "--config", str(config), "--workline", "A"], input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
+                run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "image", "--input", "-", "--config", str(config), "--workline", "A"], input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
                 return run.returncode, json.loads(run.stdout)
             code, envelope = invoke()
             self.assertEqual(code, 0, envelope)

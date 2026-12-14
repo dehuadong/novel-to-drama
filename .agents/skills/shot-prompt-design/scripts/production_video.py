@@ -5,7 +5,7 @@ platform capability, media readiness, or semantic quality.
 """
 import hashlib
 import re
-from n2d_core import ConfigError
+from production_state import ConfigError
 
 SECTIONS = (
     "画幅风格", "场景资产", "核心人物", "站位声明",
@@ -266,7 +266,7 @@ def validate_segment(payload):
     if "model_key" not in segment:
         diagnostics.append(_diag("MODEL_CAPACITY_UNCONFIRMED", "model selection missing", "warning"))
     else:
-        from n2d_resources import model_capability
+        from production_resources import model_capability
         key = segment["model_key"]
         if not isinstance(key, str) or not key.strip():
             diagnostics.append(_diag("INVALID_MODEL_KEY", "segment.model_key"))
@@ -398,7 +398,7 @@ def compile_video(payload):
     prompt = "\n\n".join(chunks)
     model_key = payload.get("segment", {}).get("model_key")
     if model_key:
-        from n2d_resources import model_capability
+        from production_resources import model_capability
         caps = model_capability(model_key)
         text_limit = caps.get("max_text_characters") if caps else None
         if text_limit is not None and len(prompt) > text_limit:
@@ -443,7 +443,7 @@ def validate_video(payload):
             # text limit is unknown; only the complete capacity review is partial.
             model_key = payload["segment"].get("model_key")
             if model_key:
-                from n2d_resources import model_capability
+                from production_resources import model_capability
                 caps = model_capability(model_key)
                 if caps is not None and caps.get("max_text_characters") is None:
                     diagnostics.append(_diag("MODEL_TEXT_LIMIT_UNKNOWN",
@@ -462,10 +462,10 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
     """Resolve P12's explicit P10/P11 project references against the scoped project index.
 
     This is a cross-stage integrity check, not a semantic review or media-readiness check.
-    Records must come from n2d_project.records(config, workline), which applies project
+    Records must come from production_project.records(config, workline), which applies project
     configuration, workline filtering and explicit shared-with authorization.
     """
-    from n2d_storyboard import validate as validate_storyboard
+    from production_storyboard import validate as validate_storyboard
 
     diagnostics = []
     if not isinstance(payload, dict) or not isinstance(payload.get("scope"), dict):

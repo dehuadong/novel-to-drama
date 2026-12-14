@@ -2,7 +2,7 @@
 import hashlib
 import json
 import re
-from n2d_core import ConfigError, inside, load_config, read_json, read_script, select_part
+from production_state import ConfigError, inside, load_config, read_json, read_script, checked_state
 
 
 def strict_object(pairs):
@@ -73,10 +73,8 @@ def _edge_allowed(row, target, declared, grants):
 
 def records(config, workline, *, grants=None):
     data, root = load_config(config)
-    part = select_part(data, "production")
-    state = read_json(inside(root, part["state_path"]))
-    if state.get("project_id") != data["project_id"] or state.get("part") != "production":
-        raise ConfigError("STATE_SCOPE_MISMATCH", workline)
+    state = read_json(inside(root, data["state_file"]))
+    checked_state(data, state, root)
     result, diagnostics, seen = [], [], set()
     if not workline.strip():
         raise ConfigError("MISSING_FIELD", "workline")
@@ -134,7 +132,7 @@ def records(config, workline, *, grants=None):
                 if not isinstance(value, expected_type) or (expected_type is str and not value.strip()):
                     raise ConfigError("INVALID_RECORD", f"{match[1]}: missing or invalid {field}")
             if payload["kind"] == "bgm_cue":
-                from n2d_audio import validate_cue
+                from production_audio import validate_cue
                 errors = validate_cue(payload)
                 if errors:
                     raise ConfigError("INVALID_RECORD", f"{match[1]}: {', '.join(errors)}")
@@ -143,16 +141,16 @@ def records(config, workline, *, grants=None):
                 raise ConfigError("DUPLICATE_RECORD", str(key))
             seen.add(key)
             result.append({"id": payload["id"], "kind": payload["kind"],
-                "scope": {"project": data["project_id"], "workline": artifact["workline"]},
+                "scope": {"project": data["production_project_id"], "workline": artifact["workline"]},
                 "access": {"requested_workline": workline, "shared": artifact["workline"] != workline},
                 "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
                                    "line": source.count("\n", 0, match.start()) + 1},
                 "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
     for row in result:
         for ref, declared in _declared_refs(row):
-            if is_script_ref(ref, data["project_id"]):
+            if is_script_ref(ref, data["production_project_id"]):
                 continue
-            targets, error = reference_targets(ref, data["project_id"], result)
+            targets, error = reference_targets(ref, data["production_project_id"], result)
             if error:
                 diagnostics.append({"code": error, "id": row["id"], "ref": ref})
                 continue
@@ -189,13 +187,13 @@ def query(config, workline, kind, key=None, at=None):
         diagnostics.append({"code": "NO_INDEXED_MATCH"})
     if kind in ("asset", "alias") and key and len(selected) > 1:
         diagnostics.append({"code": "AMBIGUOUS_MATCH"})
-    return {"scope": {"project": data["project_id"], "workline": workline},
+    return {"scope": {"project": data["production_project_id"], "workline": workline},
             "records": selected, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows), "matched": len(selected)}}
 
 
 def context(config, workline):
     data, root, rows, diagnostics = records(config, workline)
-    return {"scope": {"project": data["project_id"], "workline": workline},
+    return {"scope": {"project": data["production_project_id"], "workline": workline},
             "script": read_script(root, data),
             "records": rows, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows)}}
 
@@ -313,7 +311,7 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
                 for row in rows:
                     refs = build_refs(row) + [rel.get("to") for rel in row["payload"].get("relations", [])
                                               if rel.get("role") == "build_dependency"]
-                    refs = [ref for ref in refs if is_script_ref(ref, data["project_id"])]
+                    refs = [ref for ref in refs if is_script_ref(ref, data["production_project_id"])]
                     registered = registered or bool(refs)
                     if any(not ref.get("revision") or not ref.get("sha256") for ref in refs):
                         diagnostics.append({"code": "SCRIPT_BASELINE_UNVERIFIED", "id": row["id"]})
@@ -326,7 +324,7 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
     elif not candidates:
         diagnostics.append({"code": "NO_INDEXED_MATCH"})
     edge_selectors = {}
-    graph = build_graph(rows, data["project_id"], diagnostics, edge_selectors, grants=grants)
+    graph = build_graph(rows, data["production_project_id"], diagnostics, edge_selectors, grants=grants)
     direct_keys = {(r["scope"]["workline"], r["id"]) for r in changed}
     if selector is not None:
         diagnostics.append({"code": "SELECTOR_SCOPE_DECLARED", "detail": "Caller-declared field change; not a verified source diff"})
@@ -345,7 +343,7 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
                 changed.append(row)
                 pending = True
     diagnostics.append({"code": "DEPENDENCY_COVERAGE_UNVERIFIED", "detail": "Explicit dependencies only; no automatic invalidation"})
-    result = {"scope": {"project": data["project_id"], "workline": workline},
+    result = {"scope": {"project": data["production_project_id"], "workline": workline},
               "records": changed, "diagnostics": diagnostics,
               "coverage": {"indexed_records": len(rows), "matched": len(changed)}}
     if package is not None:
@@ -370,7 +368,7 @@ def affected(config, workline, artifact_id, revision, sha256, record_id=None, so
             for item in items:
                 if not isinstance(item, dict) or not isinstance(item.get("ref"), dict):
                     raise ConfigError("INVALID_REFERENCE", batch["id"])
-                resolved, error = reference_targets(item["ref"], data["project_id"], rows)
+                resolved, error = reference_targets(item["ref"], data["production_project_id"], rows)
                 if error:
                     diagnostics.append({"code": error, "batch_id": batch["id"], "ref": item["ref"]})
                 covers = item.get("covers_target_ids", [])

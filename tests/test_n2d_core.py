@@ -5,8 +5,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
-from n2d_core import ConfigError, inside, load_config, script_path, read_script, select_part, verify_source_guards
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
+from production_state import ConfigError, inside, load_config, script_path, read_script, verify_source_guards
 
 
 class CoreTests(unittest.TestCase):
@@ -16,22 +16,26 @@ class CoreTests(unittest.TestCase):
         self.base = Path(self.temp.name)
         self.root = self.base / "作品"
         self.root.mkdir()
-        self.config = self.base / "任意配置.json"
-        self.data = {"schema_version": 1, "project_id": "stable", "title": "作品",
-                     "root": "作品", "parts": {"production": {"state_path": "状态.json",
-                     "output_paths": {"assets": "资产"}}}, "inputs": {}}
+        self.config = self.root / "production-project.json"
+        (self.root / "script.txt").write_text("原稿", encoding="utf-8")
+        self.data = {"schema_version": 1, "production_project_id": "stable", "title": "作品",
+                     "production_root": ".", "scope": {"enabled_phases": ["P10"]},
+                     "script_input": {"path": "script.txt", "revision": "v1", "scope": "all", "external_read_only": False},
+                     "output_paths": {"assets": "资产"}, "production_spec": {},
+                     "state_file": "production-state.json"}
 
     def load(self):
         self.config.write_text(json.dumps(self.data), encoding="utf-8")
         return load_config(self.config)
 
-    def test_explicit_chinese_path_and_part(self):
+    def test_explicit_chinese_path_and_scope(self):
         data, root = self.load()
         self.assertEqual(root, self.root)
-        self.assertEqual(data["project_id"], "stable")
-        self.assertEqual(select_part(data, "production")["state_path"], "状态.json")
+        self.assertEqual(data["production_project_id"], "stable")
+        self.assertEqual(data["state_file"], "production-state.json")
+        self.data["scope"]["enabled_phases"] = ["P9"]
         with self.assertRaises(ConfigError):
-            select_part(data, "screenplay")
+            self.load()
 
     def test_escape(self):
         with self.assertRaises(ConfigError):
@@ -40,22 +44,20 @@ class CoreTests(unittest.TestCase):
         with self.assertRaises(ConfigError):
             inside(self.root, "link/outside")
 
-    def test_config_filename_change_preserves_project_identity(self):
+    def test_config_filename_change_is_not_an_independent_config(self):
         self.load()
-        renamed = self.base / "任意新名称.json"
+        renamed = self.root / "任意新名称.json"
         self.config.rename(renamed)
-        data, root = load_config(renamed)
-        self.assertEqual(data["project_id"], "stable")
-        self.assertEqual(root, self.root)
-        self.assertEqual(data["parts"]["production"]["state_path"], "状态.json")
+        with self.assertRaises(ConfigError):
+            load_config(renamed)
 
     def test_external_script(self):
         script = self.base / "剧本.txt"
         script.write_text("原稿", encoding="utf-8")
-        self.data["inputs"]["script_ref"] = {"path": str(script), "revision": "v1"}
+        self.data["script_input"] = {"path": str(script), "revision": "v1"}
         with self.assertRaises(ConfigError):
             script_path(self.root, self.data)
-        self.data["inputs"]["script_ref"]["external_read_only"] = True
+        self.data["script_input"]["external_read_only"] = True
         self.assertEqual(script_path(self.root, self.data), script)
         self.assertEqual(script.read_text(encoding="utf-8"), "原稿")
 
@@ -63,7 +65,7 @@ class CoreTests(unittest.TestCase):
         script = self.root / "script.txt"
         script.write_text("正文", encoding="utf-8")
         ref = {"path": "script.txt", "revision": "v1"}
-        self.data["inputs"]["script_ref"] = ref
+        self.data["script_input"] = ref
         for invalid in (True, 1, [], " ", None):
             ref["revision"] = invalid
             with self.assertRaises(ConfigError) as caught:
@@ -82,7 +84,7 @@ class CoreTests(unittest.TestCase):
         self.assertEqual(caught.exception.code, "SCRIPT_EMPTY")
 
     def test_state_collision(self):
-        self.data["parts"]["screenplay"] = {"state_path": "状态.json"}
+        self.data["output_paths"]["assets"] = "production-state.json"
         with self.assertRaises(ConfigError):
             self.load()
 

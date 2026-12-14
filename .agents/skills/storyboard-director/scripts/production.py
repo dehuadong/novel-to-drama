@@ -1,4 +1,4 @@
-"""Unified N2D entry point. No automatic workflow advancement."""
+"""Independent storyboard-director production CLI."""
 import argparse
 import json
 import os
@@ -6,8 +6,13 @@ import sys
 import tempfile
 import hashlib
 from pathlib import Path
-from n2d_core import ConfigError, initialize, load_config, read_json, select_part
-from n2d_resources import resource, task
+# Resolve only explicitly registered B specialist script directories.
+SKILLS = Path(__file__).resolve().parents[2]
+for owner in ("visual-asset-prompt-design", "storyboard-development", "shot-prompt-design",
+              "audio-editing-design", "ai-production-prompt-development"):
+    sys.path.insert(0, str(SKILLS / owner / "scripts"))
+from production_state import ConfigError, load_config, read_json, main as state_main
+from production_resources import resource, task
 
 
 class JsonArgumentParser(argparse.ArgumentParser):
@@ -16,17 +21,11 @@ class JsonArgumentParser(argparse.ArgumentParser):
 
 
 def main(argv=None):
-    parser = JsonArgumentParser(allow_abbrev=False)
+    argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] in ("init", "config", "state", "update-state", "recover"):
+        return state_main(argv)
+    parser = JsonArgumentParser(allow_abbrev=False, epilog="Independent state commands: init, config, state, update-state, recover. Use COMMAND --help for options.")
     sub = parser.add_subparsers(dest="operation", required=True)
-    init = sub.add_parser("init")
-    init.add_argument("--config", required=True)
-    init.add_argument("--root", required=True)
-    init.add_argument("--input", required=True)
-    init.add_argument("--apply", action="store_true")
-    init.add_argument("--extend", action="store_true")
-    config = sub.add_parser("config")
-    config.add_argument("--config", required=True)
-    config.add_argument("--part", choices=["screenplay", "production"], required=True)
     for name in ("task", "resource"):
         command = sub.add_parser(name)
         command.add_argument("id")
@@ -73,7 +72,7 @@ def main(argv=None):
     storyboard.add_argument("--input", required=True)
     check = sub.add_parser("check")
     check.add_argument("--config", required=True)
-    check.add_argument("--part", choices=["screenplay", "production"], required=True)
+
     check.add_argument("--phase", required=True)
     check.add_argument("--workline")
     check.add_argument("--project-manifest", help="Project-relative manifest for explicit paired checks")
@@ -120,7 +119,7 @@ def main(argv=None):
                 raise ConfigError("OUTPUT_PARENT_NOT_FOUND", str(target.parent))
             if input_path and input_path != "-" and hashlib.sha256(Path(input_path).read_bytes()).hexdigest() != input_digest:
                 raise ConfigError("SOURCE_CHANGED_DURING_COMPILE", str(input_path))
-            from n2d_core import verify_source_guards
+            from production_state import verify_source_guards
             verify_source_guards(source_guards)
             temp = None
             try:
@@ -138,26 +137,9 @@ def main(argv=None):
             finally:
                 if temp is not None:
                     temp.unlink(missing_ok=True)
-        if args.operation == "init":
-            data = read_json(args.input)
-            root = Path(args.root).resolve()
-            config_path = Path(args.config).resolve()
-            declared = (config_path.parent / data.get("root", "")).resolve()
-            if root != declared:
-                raise ConfigError("ROOT_MISMATCH", str(declared))
-            envelope["scope"] = {"config": str(config_path)}
-            envelope["result"] = initialize(config_path, data, apply=args.apply, extend=args.extend)
-            envelope["input_versions"] = {"config_schema": data["schema_version"]}
-            envelope["coverage"] = {"enabled_parts": len(data["parts"])}
-        elif args.operation == "config":
-            data, root = load_config(args.config)
-            envelope["scope"] = {"project_id": data["project_id"], "part": args.part}
-            envelope["result"] = {"root": str(root), "part": select_part(data, args.part)}
-            envelope["input_versions"] = {"config_schema": data["schema_version"]}
-            envelope["coverage"] = {"enabled_parts": len(data["parts"])}
-        elif args.operation == "compile":
+        if args.operation == "compile":
             source_guards = []
-            from n2d_compile import compile_prompt
+            from production_compile import compile_prompt
             raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
             input_digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
             def unique_compile(pairs):
@@ -180,11 +162,10 @@ def main(argv=None):
             if args.compile_kind == "package" and (getattr(args, "config", None) or getattr(args, "workline", None)):
                 if not args.config or not args.workline:
                     raise ConfigError("MISSING_FIELD", "package project resolution requires both --config and --workline")
-                from n2d_project import records
-                from n2d_core import select_part, inside, script_path
+                from production_project import records
+                from production_state import inside, script_path
                 config_snapshot, config_root = load_config(args.config)
-                production_part = select_part(config_snapshot, "production")
-                state_path = inside(config_root, production_part["state_path"])
+                state_path = inside(config_root, config_snapshot["state_file"])
                 source_guards = [
                     {"path": str(Path(args.config).resolve()),
                      "sha256": hashlib.sha256(Path(args.config).read_bytes()).hexdigest()},
@@ -196,24 +177,24 @@ def main(argv=None):
                         "path": str(inside(project_root, row["source_locator"]["path"])),
                         "sha256": row["version"]["sha256"]
                     })
-                script_ref_for_guard = project_data.get("inputs", {}).get("script_ref")
+                script_ref_for_guard = project_data.get("script_input")
                 if script_ref_for_guard:
                     script_file = script_path(project_root, project_data)
                     script_digest = hashlib.sha256(script_file.read_bytes()).hexdigest()
                     source_guards.append({"path": str(script_file), "sha256": script_digest})
-                if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
+                if data.get("scope", {}).get("project") != project_data["production_project_id"] or data.get("scope", {}).get("workline") != args.workline:
                     raise ConfigError("PACKAGE_SCOPE_MISMATCH", "package scope must match --config and --workline")
                 data["source_catalog"] = [{
                     "scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
                     "revision": row["version"]["revision"], "sha256": row["version"]["sha256"],
                     "record_id": row["id"], "access": row["access"], "payload": row["payload"]
                 } for row in indexed]
-                script_ref = project_data.get("inputs", {}).get("script_ref")
+                script_ref = project_data.get("script_input")
                 if script_ref:
                     script_file = script_path(project_root, project_data)
                     script_bytes = script_file.read_bytes()
                     data["source_catalog"].append({
-                        "scope": {"project": project_data["project_id"]},
+                        "scope": {"project": project_data["production_project_id"]},
                         "artifact_id": script_ref.get("artifact_id", "script-input"),
                         "revision": script_ref["revision"], "sha256": hashlib.sha256(script_bytes).hexdigest(),
                         "record_id": script_ref.get("record_id", "SCRIPT"),
@@ -227,7 +208,7 @@ def main(argv=None):
                 } for row in indexed]
                 if script_ref:
                     data["resolved_source_versions"].append({
-                        "scope": {"project": project_data["project_id"]},
+                        "scope": {"project": project_data["production_project_id"]},
                         "artifact_id": script_ref.get("artifact_id", "script-input"),
                         "record_id": script_ref.get("record_id", "SCRIPT"),
                         "revision": script_ref["revision"],
@@ -239,24 +220,24 @@ def main(argv=None):
                 if args.config or args.workline:
                     if not args.config or not args.workline:
                         raise ConfigError("MISSING_FIELD", "image project resolution requires both --config and --workline")
-                    from n2d_project import records, reference_targets
-                    from n2d_core import select_part, inside, script_path
+                    from production_project import records, reference_targets
+                    from production_state import inside, script_path
                     snapshot, root = load_config(args.config)
-                    state_path = inside(root, select_part(snapshot, "production")["state_path"])
+                    state_path = inside(root, snapshot["state_file"])
                     protected = [Path(args.config).resolve(), state_path, script_path(root, snapshot)]
                     state = json.loads(state_path.read_text(encoding="utf-8"))
                     protected.extend(inside(root, a["path"]) for a in state.get("artifacts", []))
                     source_guards = [{"path": str(p), "sha256": hashlib.sha256(p.read_bytes()).hexdigest()}
                                      for p in protected if p.is_file()]
                     project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
-                    if data.get("scope") != {"project": project_data["project_id"], "workline": args.workline}:
+                    if data.get("scope") != {"project": project_data["production_project_id"], "workline": args.workline}:
                         raise ConfigError("IMAGE_SCOPE_MISMATCH", "image scope must match project/workline")
                     resolved = []
                     if args.compile_kind == "preview":
                         ref = data.get("storyboard_ref")
                         if not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict) or not ref.get("record_id"):
                             raise ConfigError("INVALID_REFERENCE", "preview requires canonical storyboard_ref")
-                        rows, error = reference_targets(ref, project_data["project_id"], indexed)
+                        rows, error = reference_targets(ref, project_data["production_project_id"], indexed)
                         if error or len(rows) != 1:
                             raise ConfigError(error or "AMBIGUOUS_REFERENCE", str(ref))
                         row = rows[0]
@@ -281,7 +262,7 @@ def main(argv=None):
                         ref = item.get("ref") if isinstance(item, dict) else None
                         if not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict) or not ref.get("record_id"):
                             raise ConfigError("INVALID_REFERENCE", "image project reference requires canonical record identity")
-                        rows, error = reference_targets(ref, project_data["project_id"], indexed)
+                        rows, error = reference_targets(ref, project_data["production_project_id"], indexed)
                         if error or len(rows) != 1:
                             raise ConfigError(error or "AMBIGUOUS_REFERENCE", str(ref))
                         row = rows[0]
@@ -300,18 +281,18 @@ def main(argv=None):
             elif args.compile_kind == "video":
                 if "segment" not in data:
                     raise ConfigError("MISSING_SEGMENT", "P12 compile requires a generation segment")
-                from n2d_video import validate_segment
+                from production_video import validate_segment
                 validation = validate_segment(data)
                 if validation["status"] == "ERROR":
                     raise ConfigError("VIDEO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
                 if getattr(args, "config", None) or getattr(args, "workline", None):
                     if not args.config or not args.workline:
                         raise ConfigError("MISSING_FIELD", "video project resolution requires both --config and --workline")
-                    from n2d_project import records
+                    from production_project import records
                     project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
-                    if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
+                    if data.get("scope", {}).get("project") != project_data["production_project_id"] or data.get("scope", {}).get("workline") != args.workline:
                         raise ConfigError("PACKAGE_SCOPE_MISMATCH", "video scope must match --config and --workline")
-                    from n2d_video import validate_segment_sources
+                    from production_video import validate_segment_sources
                     integrated = validate_segment_sources(data, indexed, index_diagnostics)
                     validation["diagnostics"].extend(integrated["diagnostics"])
                     errors = [d for d in validation["diagnostics"] if d.get("severity") == "error"]
@@ -340,16 +321,16 @@ def main(argv=None):
                         for row in resolved_rows
                     ]
             elif args.compile_kind == "audio":
-                from n2d_audio import validate_audio, validate_audio_sources
+                from production_audio import validate_audio, validate_audio_sources
                 validation = validate_audio(data)
                 if validation["status"] == "ERROR":
                     raise ConfigError("AUDIO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d.get("severity", "error") == "error"))
                 if getattr(args, "config", None) or getattr(args, "workline", None):
                     if not args.config or not args.workline:
                         raise ConfigError("MISSING_FIELD", "audio project resolution requires both --config and --workline")
-                    from n2d_project import records
+                    from production_project import records
                     project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
-                    if data.get("scope", {}).get("project") != project_data["project_id"] or data.get("scope", {}).get("workline") != args.workline:
+                    if data.get("scope", {}).get("project") != project_data["production_project_id"] or data.get("scope", {}).get("workline") != args.workline:
                         raise ConfigError("PACKAGE_SCOPE_MISMATCH", "audio scope must match --config and --workline")
                     p13_rows = [row for row in indexed if row.get("kind") in
                                 ("voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue")]
@@ -372,7 +353,7 @@ def main(argv=None):
                             d["code"] for d in integrated["diagnostics"]
                             if d.get("severity", "error") == "error"))
             else:
-                from n2d_package import apply_project_index_diagnostics, validate_package
+                from production_package import apply_project_index_diagnostics, validate_package
                 validation = validate_package(data)
                 if validation["status"] == "ERROR":
                     raise ConfigError("PACKAGE_STRUCTURE_INVALID", ", ".join(d["code"] + "@" + d.get("location", "") for d in validation["diagnostics"] if d["severity"] == "error"))
@@ -410,13 +391,13 @@ def main(argv=None):
                 data["resolved_source_versions"] = used_versions
             style_source = None
             if args.compile_kind in ("image", "preview", "video") and "style_source_ref" in data:
-                from n2d_project import reference_targets
+                from production_project import reference_targets
                 if not args.config or not args.workline:
                     raise ConfigError("STYLE_SOURCE_UNRESOLVED", "project config and workline required")
                 ref = data["style_source_ref"]
                 if not isinstance(ref, dict) or ref.get("scope") != data.get("scope") or not ref.get("record_id") or "selector" in ref:
                     raise ConfigError("INVALID_STYLE_SOURCE", "canonical same-workline record required")
-                rows, error = reference_targets(ref, project_data["project_id"], indexed)
+                rows, error = reference_targets(ref, project_data["production_project_id"], indexed)
                 if error or len(rows) != 1:
                     raise ConfigError(error or "STYLE_SOURCE_UNRESOLVED", str(ref))
                 row = rows[0]
@@ -429,7 +410,7 @@ def main(argv=None):
                                 "record_id": row["id"], **row["version"]}
                 data.setdefault("resolved_source_versions", []).append(style_source)
             if args.compile_kind == "package":
-                from n2d_package import compile_package
+                from production_package import compile_package
                 result = compile_package(data)
                 result["diagnostics"] = validation["diagnostics"]
                 result["coverage"] = validation["coverage"]
@@ -469,14 +450,14 @@ def main(argv=None):
                 atomic_write(args.output, rendered, args.input, input_digest, source_guards)
                 envelope["result"]["output_path"] = str(Path(args.output).absolute())
         elif args.operation == "video-check":
-            from n2d_video import validate_video
+            from production_video import validate_video
             data = load_input(args.input)
             result = validate_video(data)
             if args.config or args.workline:
                 if not args.config or not args.workline:
                     raise ConfigError("MISSING_FIELD", "cross-stage video-check requires both --config and --workline")
-                from n2d_project import records
-                from n2d_video import validate_segment_sources
+                from production_project import records
+                from production_video import validate_segment_sources
                 _, _, project_records, project_diagnostics = records(args.config, args.workline)
                 integrated = validate_segment_sources(data, project_records, project_diagnostics)
                 for item in integrated["diagnostics"]:
@@ -498,7 +479,7 @@ def main(argv=None):
             elif result["status"] == "PARTIAL":
                 code = 2
         elif args.operation == "project":
-            from n2d_project import query, context, affected
+            from production_project import query, context, affected
             if args.action == "query":
                 if not args.kind:
                     raise ConfigError("MISSING_FIELD", "kind")
@@ -512,7 +493,7 @@ def main(argv=None):
                 if "scope" in change:
                     data, _ = load_config(args.config)
                     scope = change["scope"]
-                    if not isinstance(scope, dict) or scope.get("project") != data["project_id"]:
+                    if not isinstance(scope, dict) or scope.get("project") != data["production_project_id"]:
                         raise ConfigError("REFERENCE_SCOPE_MISMATCH", str(scope))
                 result = affected(args.config, args.workline, change["artifact_id"],
                                   change["revision"], change["sha256"], change.get("record_id"),
@@ -520,12 +501,12 @@ def main(argv=None):
             elif args.action == "handoff":
                 if not args.input:
                     raise ConfigError("MISSING_FIELD", "input")
-                from n2d_recovery import handoff
+                from production_recovery import handoff
                 result = handoff(args.config, args.workline, load_input(args.input))
             else:
                 if not args.id:
                     raise ConfigError("MISSING_FIELD", "recovery id")
-                from n2d_recovery import resume
+                from production_recovery import resume
                 result = resume(args.config, args.workline, args.id,
                                 upstream_complete=args.upstream_complete,
                                 impact_reviewed=args.impact_reviewed)
@@ -541,7 +522,7 @@ def main(argv=None):
             if result["diagnostics"]:
                 envelope["status"], code = "PARTIAL", 2
         elif args.operation == "storyboard":
-            from n2d_storyboard import validate, apply_events
+            from production_storyboard import validate, apply_events
             data = read_json(args.input)
             if args.action == "validate":
                 result = validate(data)
@@ -561,16 +542,15 @@ def main(argv=None):
                 if result["diagnostics"]:
                     envelope["status"], code = "PARTIAL", 2
         elif args.operation == "check":
-            from n2d_validation import validate_configured
+            from production_validation import validate_configured
             envelope["result"] = validate_configured(
-                args.config, args.part, args.phase, args.workline,
+                args.config, "production", args.phase, args.workline,
                 project_manifest=args.project_manifest, paired_artifacts=args.paired_artifact)
             data, root = load_config(args.config)
-            envelope["scope"] = {"project_id": data["project_id"], "part": args.part,
+            envelope["scope"] = {"project_id": data["production_project_id"], "part": "production",
                                  "phase": args.phase, "workline": args.workline}
             envelope["input_versions"] = {"config_schema": data["schema_version"]}
-            if args.part == "production":
-                envelope["input_versions"]["script_revision"] = data["inputs"]["script_ref"]["revision"]
+            envelope["input_versions"]["script_revision"] = data["script_input"]["revision"]
             checks = envelope["result"]["checks"]
             envelope["coverage"] = {"checks": len(checks), **{
                 status.lower(): sum(item["status"] == status for item in checks)
@@ -581,14 +561,14 @@ def main(argv=None):
             elif "UNVERIFIED" in statuses:
                 envelope["status"], code = "PARTIAL", 2
         elif args.operation == "template":
-            from n2d_templates import compile_template
+            from production_templates import compile_template
             result = compile_template(args.id, read_json(args.input) if args.input else None)
             envelope["result"] = result
             envelope["scope"] = {"template": args.id, "stage": "text"}
             envelope["input_versions"] = {"template_sha256": result["sha256"]}
             envelope["coverage"] = {"slots": len(result["slots"])}
         elif args.operation == "prompt-check":
-            from n2d_validation import check_prompt_references
+            from production_validation import check_prompt_references
             record = read_json(args.input)
             checks = check_prompt_references(record["prompt"], record["references"])
             envelope["scope"] = {"stage": "text"}
@@ -598,7 +578,7 @@ def main(argv=None):
                 envelope["status"], code = "ERROR", 1
         elif args.operation == "style":
             import importlib.util
-            path = Path(__file__).resolve().parents[1] / ".agents/skills/visual-asset-prompt-design/scripts/style_library.py"
+            path = Path(__file__).resolve().parents[2] / "visual-asset-prompt-design/scripts/style_library.py"
             spec = importlib.util.spec_from_file_location("n2d_style_library", path)
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)
