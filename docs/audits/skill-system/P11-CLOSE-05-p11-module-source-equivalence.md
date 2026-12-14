@@ -7,7 +7,7 @@
 - 对应问题：AUD-D7-089（confirmed/S2；本报告仅证明P11四个横向专业包的范围）
 - 状态：PR CI已全部通过；交付完成，等待用户确认合并。
 - PR：[ #525 ](https://github.com/dehuadong/novel-to-drama/pull/525)
-- CI：[Run 49228321773](https://github.com/dehuadong/novel-to-drama/actions/runs/49228321773)，commit `2be1eb07b000f9855ce3300e6d0dd2239a1e3bd0`。
+- CI：[Run 49228621906](https://github.com/dehuadong/novel-to-drama/actions/runs/49228621906)，commit `e44675e98451f64a448aa320a39fb5ebc87fb3cf`。
 
 ## 1. 本批范围
 
