@@ -36,6 +36,13 @@ class ParallelDirectorContractTests(unittest.TestCase):
         self.assertIn("P9", ast["properties"]["phases"]["items"]["properties"]["phase"]["enum"])
         self.assertEqual(bst["properties"]["phases"]["items"]["properties"]["phase"]["enum"], ["P10","P11","P12","P13","P14"])
 
+    def test_independent_p0_task_anchors(self):
+        a = (A / "SKILL.md").read_text(encoding="utf-8")
+        b = (B / "SKILL.md").read_text(encoding="utf-8")
+        for i in range(1, 6):
+            self.assertEqual(a.count(f"<!-- N2D-P0A-T0{i} -->"), 1)
+            self.assertEqual(b.count(f"<!-- N2D-P0B-T0{i} -->"), 1)
+
     def test_p6_migration(self):
         a = (A / "SKILL.md").read_text(encoding="utf-8")
         for task in ("N2D-P6-T01", "N2D-P6-T02", "N2D-P6-T03", "N2D-P6-T04"):
