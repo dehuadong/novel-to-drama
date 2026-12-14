@@ -15,6 +15,10 @@
 
 **迁移状态：** I-A 建立两个正式入口及独立 P0/Schema；I-B 拆分独立 CLI、资源装配与制作专业脚本。I-C 将各技能 references 扁平化并同步迁移引用。旧总控只保留为迁移源，I-D 跨技能引用整改、I-E 退役仍独立实施。
 
+## 技能调用与资源引用
+
+跨技能调用使用规范技能 ID；跨技能资源使用仓库根定位路径及完整资源锚点。具体规则见 [AGENTS.md](AGENTS.md) 与[目标架构设计](docs/implementation/parallel-orchestrators-and-skill-layout-design.md)。
+
 ## 阶段、技能与交付
 
 技能位于 `.agents/skills/`。总控负责独立初始化契约和阶段路由；阶段技能负责具体专业任务。总控与阶段技能身份不得混淆。独立 CLI 分别见 [剧本开发](.agents/skills/drama-director/references/screenplay-cli.md) 与 [制作提示词](.agents/skills/storyboard-director/references/production-cli.md)。
