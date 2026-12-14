@@ -68,7 +68,8 @@
 
 ## 整改设计
 
-- **全量整改方案**：[`comprehensive-remediation-design.md`](comprehensive-remediation-design.md)。依据D1—D15审查成果，将问题归并为六个有依赖关系的实施包；该方案为已确认的整改执行依据；各实施包按用户确认的顺序独立PR推进。
+- **全体系整改方案（历史设计）**：[`comprehensive-remediation-design.md`](comprehensive-remediation-design.md)。该方案基于D1—D15第十五批的56项问题，文档状态为`design_ready_for_user_review`；不得仅凭旧索引文字推断已获用户确认或实施授权。
+- **D7全局问题归并与整改设计（I11收口后）**：[`D7-global-remediation-design.md`](D7-global-remediation-design.md)，关联[Issue #504](https://github.com/dehuadong/novel-to-drama/issues/504)。以I11-25合并后的最新D7问题登记为基线，归并65项未关闭问题；当前仅为待用户审阅的设计，不含实现授权。
 
 ## 维护规则
 
