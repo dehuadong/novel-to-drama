@@ -9,7 +9,7 @@ from typing import Any
 
 VERSION = "1.0.0"
 PHASES = [f"P{i}" for i in range(15)]
-TASKS = {p: [f"N2D-{p}-T{i:02d}" for i in (range(0, 8) if p == "P5" else range(1, {"P0": 5, "P1": 7, "P2": 4, "P3": 4, "P4": 5, "P6": 4, "P7": 4, "P8": 3, "P9": 3, "P10": 5, "P11": 4, "P12": 4, "P13": 4, "P14": 4}[p] + 1))] for p in PHASES}
+TASKS = {p: [f"N2D-{p}-T{i:02d}" for i in (range(0, 8) if p == "P5" else range(1, {"P0": 5, "P1": 7, "P2": 4, "P3": 4, "P4": 5, "P6": 4, "P7": 4, "P8": 3, "P9": 3, "P10": 5, "P11": 5, "P12": 4, "P13": 4, "P14": 4}[p] + 1))] for p in PHASES}
 UPSTREAM = {"P0": [], "P1": ["P0"], "P2": ["P1"], "P3": ["P1", "P2"], "P4": ["P3"], "P5": ["P1", "P2", "P4"], "P6": ["P1", "P2", "P4", "P5"], "P7": ["P6"], "P8": ["P7"], "P9": ["P8"], **{f"P{i}": [f"P{i-1}"] for i in range(10, 15)}}
 PROMPT_OUTPUTS = {"P10": "visual_asset_prompt_library", "P11": "storyboard", "P12": "shot_prompt_library", "P13": "audio_editing_plan", "P14": "production_prompt_package"}
 PHASE_STATES = {"pending", "in_progress", "blocked", "ready_for_review", "accepted", "needs_revalidation"}
@@ -474,6 +474,35 @@ def validate_skills(root):
             missing_entries = [a for a in expected_entries[f.parent.name] if a not in text]
             r.add("SKILLS.PHASE_ENTRY", "passed" if not missing_entries else "failed",
                   "专项阶段入口锚点齐全" if not missing_entries else f"缺少入口锚点：{', '.join(missing_entries)}", subject=rel)
+        # Horizontal P11 specialist entries are independent skill entrypoints,
+        # not additional vertical phases. Keep this contract separate from
+        # expected_entries so P0-P14 routing remains unchanged.
+        expected_specialist_entries = {
+            "acting-performance-design": "N2D-ENTRY-P11-ACT",
+            "cinematography-design": "N2D-ENTRY-P11-CAM",
+            "scene-blocking-design": "N2D-ENTRY-P11-BLOCK",
+            "editing-and-transition-design": "N2D-ENTRY-P11-EDIT",
+            "realistic-combat-design": "N2D-ENTRY-P11-REAL",
+            "martial-combat-design": "N2D-ENTRY-P11-MARTIAL",
+            "fantasy-combat-design": "N2D-ENTRY-P11-FANTASY",
+        }
+        specialist_entry = expected_specialist_entries.get(f.parent.name)
+        if specialist_entry:
+            marker = f"<!-- {specialist_entry} -->"
+            local_count = text.count(marker)
+            global_count = sum(
+                candidate.read_text(encoding="utf-8").count(marker)
+                for candidate in base.rglob("*.md")
+            )
+            ok = local_count == 1 and global_count == 1
+            if local_count == 0:
+                message = f"缺少横向专业入口锚点：{specialist_entry}"
+            elif local_count > 1:
+                message = f"横向专业入口锚点在本技能文件重复：{specialist_entry}（{local_count}处）"
+            else:
+                message = f"横向专业入口锚点未保持全技能树唯一：{specialist_entry}（{global_count}处）"
+            r.add("SKILLS.SPECIALIST_ENTRY", "passed" if ok else "failed",
+                  "横向专业入口锚点存在且唯一" if ok else message, subject=rel)
         for target in re.findall(r"\[[^\]]*\]\(([^)]+\.md)(?:#[^)]*)?\)", text):
             if target.startswith(("http://", "https://")): continue
             p = (f.parent / target.split("#", 1)[0]).resolve()
@@ -495,7 +524,51 @@ def skills_cli(argv=None):
 
 
 # Current configured project validation and workline-scoped artifact checks.
-def validate_configured(config_path, part, phase, workline=None):
+def paired_registration_checks(root, project, state, phase, workline, manifest_path, ids):
+    """Compare explicitly selected deliveries only. Never infer a second registry."""
+    from n2d_core import ConfigError, inside, read_json
+    manifest = read_json(inside(root, manifest_path))
+    if manifest.get("project_id") != project:
+        raise ConfigError("MANIFEST_SCOPE_MISMATCH", manifest_path)
+    catalog = read_json(inside(root, manifest.get("artifact_manifest")))
+    if catalog.get("project_id", project) != project:
+        raise ConfigError("MANIFEST_SCOPE_MISMATCH", manifest_path)
+    entries = catalog.get("artifacts")
+    if not isinstance(entries, list) or not all(isinstance(a, dict) for a in entries):
+        raise ConfigError("INVALID_ARTIFACT_MANIFEST", manifest_path)
+    checks = []
+    for key in dict.fromkeys(ids):
+        published = [a for a in entries if a.get("artifact_id") == key]
+        indexed = [a for a in state.get("artifacts", []) if a.get("artifact_id") == key
+                   and a.get("workline") == workline]
+        issues = []
+        if len(published) != 1:
+            issues.append("MANIFEST_MISSING" if not published else "MANIFEST_DUPLICATE")
+        if len(indexed) != 1:
+            issues.append("STATE_MISSING" if not indexed else "STATE_DUPLICATE")
+        if not issues:
+            delivery, source = published[0], indexed[0]
+            if delivery.get("workline", workline) != workline or delivery.get("phase_anchor") != "N2D-" + phase:
+                issues.append("SCOPE_MISMATCH")
+            if not source.get("kind"):
+                issues.append("MISSING_KIND")
+            if not delivery.get("version") or not source.get("revision"):
+                issues.append("MISSING_VERSION")
+            # Delivery version and file revision are independent identities.
+            for field in ("phase_anchor", "artifact_type", "version", "status"):
+                if not delivery.get(field) or (field in source and source[field] != delivery[field]):
+                    issues.append("MISMATCH_" + field.upper())
+            path = inside(root, source.get("path"))
+            if path != inside(root, delivery.get("path")):
+                issues.append("PATH_MISMATCH")
+            if not path.is_file() or not path.stat().st_size:
+                issues.append("SOURCE_MISSING")
+        checks.append({"id": "PAIRED_REGISTRATION", "artifact_id": key,
+                       "status": "FAIL" if issues else "PASS", "issues": issues})
+    return checks
+
+
+def validate_configured(config_path, part, phase, workline=None, *, project_manifest=None, paired_artifacts=None):
     from n2d_core import ConfigError, inside, load_config, read_json, script_path, select_part
     data, root = load_config(config_path)
     selected = select_part(data, part)
@@ -513,6 +586,12 @@ def validate_configured(config_path, part, phase, workline=None):
         # Authorization and scope are user decisions, not inferred from file existence.
         for key in ("scope", "production_requirements", "authorization"):
             checks.append({"id": key.upper(), "status": "PASS" if data["inputs"].get(key) else "UNVERIFIED"})
+    if project_manifest is not None or paired_artifacts is not None:
+        if (part != "production" or not workline or not workline.strip() or workline == "shared"
+                or not project_manifest or not paired_artifacts or any(not key.strip() for key in paired_artifacts)):
+            raise ConfigError("INVALID_REGISTRATION_SCOPE", "production workline, project manifest and artifact IDs required")
+        checks.extend(paired_registration_checks(root, data["project_id"], state, phase, workline,
+                                                 project_manifest, paired_artifacts))
     if part == "production" and phase != "P10":
         if not workline:
             checks.append({"id": "UPSTREAM_WORKLINE", "status": "UNVERIFIED"})
@@ -577,10 +656,12 @@ def scoped_artifacts(records, workline, ownership):
         by_id[key] = record
     if set(ownership) - set(by_id):
         raise ConfigError("UNKNOWN_OWNERSHIP_ID", str(sorted(set(ownership) - set(by_id))))
+    from n2d_project import shared_with
     selected, unresolved, excluded = [], [], []
     for key, record in by_id.items():
         owner = ownership.get(key, record.get("workline"))
-        if owner in (workline, "shared"):
+        grants = shared_with(record)
+        if owner in (workline, "shared") or (owner and workline in grants):
             selected.append(record)
         elif not owner:
             unresolved.append(key)
@@ -590,10 +671,14 @@ def scoped_artifacts(records, workline, ownership):
 
 
 def dependency_checks(records, workline, ownership):
+    from n2d_project import shared_with
     view = scoped_artifacts(records, workline, ownership)
     allowed = {a["artifact_id"]: a for a in view["artifacts"]}
     checks = []
     for record in allowed.values():
+        owner = ownership.get(record["artifact_id"], record.get("workline"))
+        if owner not in (workline, "shared"):
+            continue  # Imported records do not impose their own stage gates on this line.
         for dep in record.get("depends_on", []) or []:
             if isinstance(dep, str):
                 dep = {"artifact_id": dep}
@@ -605,7 +690,11 @@ def dependency_checks(records, workline, ownership):
                 continue
             key = dep["artifact_id"]
             target = allowed.get(key)
+            target_owner = ownership.get(key, target.get("workline") if target else None)
+            cross = target_owner not in (owner, "shared")
             status = ("UNVERIFIED" if key in view["unresolved"] else
+                      "FAIL" if cross and (dep.get("shared") is not True or not target
+                                           or owner not in shared_with(target)) else
                       "FAIL" if not target or target.get("status") != "accepted" else
                       "UNVERIFIED" if not dep.get("version") else
                       "PASS" if target.get("version") == dep["version"] else "FAIL")

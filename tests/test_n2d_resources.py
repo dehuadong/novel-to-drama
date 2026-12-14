@@ -1,5 +1,7 @@
+import json
 import re
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -96,7 +98,7 @@ class ResourceTests(unittest.TestCase):
                 if fence is None:
                     visible.append(line)
             for index, line in enumerate(visible):
-                if not re.search(r"<!--\s*N2D-(?:P\d+-(?:T|M)\d+|ENTRY-P\d+-T\d+)\b", line):
+                if not re.search(r"<!--\s*N2D-(?:P\d+-(?:T|M)\d+|P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-(?:T|M)\d+|ENTRY-P\d+-T\d+)\b", line):
                     continue
                 following = next((item for item in visible[index + 1:] if item.strip() and not item.strip().startswith("<!--")), "")
                 self.assertRegex(following, r"^#{1,6}\s", str(path) + ": " + line)
@@ -115,6 +117,139 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("full segment rules", complete)
         self.assertNotIn("Next module", complete)
 
+    def test_horizontal_package_module_boundaries(self):
+        packages = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY")
+        for package in packages:
+            source = "\n".join([
+                f"<!-- N2D-P11-{package}-M01 -->",
+                f"## {package} core",
+                "core body",
+                f"<!-- N2D-P11-{package}-M02 -->",
+                f"## {package} next module",
+                "next module body",
+            ])
+            with self.subTest(package=package):
+                result = extract(source, f"N2D-P11-{package}-M01", include_nested_anchors=True)
+                self.assertIn("core body", result)
+                self.assertNotIn("next module body", result)
+                self.assertNotIn(f"N2D-P11-{package}-M02", result)
+
+    def test_horizontal_package_task_boundaries(self):
+        packages = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY")
+        for package in packages:
+            source = "\n".join([
+                f"<!-- N2D-P11-{package}-T01 -->",
+                f"## {package} design task",
+                "task body",
+                f"<!-- N2D-P11-{package}-TPL-CHECK -->",
+                "### nested task guidance",
+                "nested guidance body",
+                f"<!-- N2D-P11-{package}-T02 -->",
+                f"## {package} review task",
+                "next task body",
+            ])
+            with self.subTest(package=package):
+                result = extract(source, f"N2D-P11-{package}-T01", include_nested_anchors=True)
+                self.assertIn("task body", result)
+                self.assertIn("nested guidance body", result)
+                self.assertNotIn("next task body", result)
+                self.assertNotIn(f"N2D-P11-{package}-T02", result)
+
+    def test_adjacent_horizontal_packages_stop_at_next_package(self):
+        source = "\n".join([
+            "<!-- N2D-P11-ACT-M06 -->",
+            "## Acting review",
+            "acting review body",
+            "<!-- N2D-P11-CAM-M01 -->",
+            "## Camera core",
+            "camera core body",
+        ])
+        result = extract(source, "N2D-P11-ACT-M06", include_nested_anchors=True)
+        self.assertIn("acting review body", result)
+        self.assertNotIn("N2D-P11-CAM-M01", result)
+        self.assertNotIn("camera core body", result)
+
+    def test_horizontal_and_vertical_anchors_bound_each_other(self):
+        horizontal_then_vertical = "\n".join([
+            "<!-- N2D-P11-ACT-M01 -->",
+            "## Acting core",
+            "acting body",
+            "<!-- N2D-P11-TPL-STATE -->",
+            "### nested state template",
+            "state template body",
+            "<!-- N2D-P11-M07 -->",
+            "## Legacy storyboard module",
+            "legacy module body",
+        ])
+        result = extract(horizontal_then_vertical, "N2D-P11-ACT-M01", include_nested_anchors=True)
+        self.assertIn("state template body", result)
+        self.assertNotIn("legacy module body", result)
+
+        vertical_then_horizontal = "\n".join([
+            "<!-- N2D-P11-M07 -->",
+            "## Legacy storyboard module",
+            "legacy body",
+            "<!-- N2D-P11-EDIT-M01 -->",
+            "## Editing core",
+            "editing body",
+        ])
+        result = extract(vertical_then_horizontal, "N2D-P11-M07", include_nested_anchors=True)
+        self.assertIn("legacy body", result)
+        self.assertNotIn("editing body", result)
+
+    def test_fenced_horizontal_anchor_is_not_a_boundary(self):
+        source = "\n".join([
+            "<!-- N2D-P11-ACT-M01 -->",
+            "## Acting core",
+            "acting body",
+            "```md",
+            "<!-- N2D-P11-ACT-M02 -->",
+            "```",
+            "body after fenced example",
+            "<!-- N2D-P11-ACT-M02 -->",
+            "## Next module",
+            "next module body",
+        ])
+        result = extract(source, "N2D-P11-ACT-M01", include_nested_anchors=True)
+        self.assertIn("body after fenced example", result)
+        self.assertNotIn("next module body", result)
+
+    def test_non_nested_horizontal_extraction_stops_at_nested_anchor(self):
+        source = "\n".join([
+            "<!-- N2D-P11-ACT-M01 -->",
+            "## Acting core",
+            "acting body",
+            "<!-- N2D-P11-ACT-TPL-EXAMPLE -->",
+            "### nested example",
+            "nested example body",
+            "<!-- N2D-P11-ACT-M02 -->",
+            "## Next module",
+            "next module body",
+        ])
+        result = extract(source, "N2D-P11-ACT-M01", include_nested_anchors=False)
+        self.assertIn("acting body", result)
+        self.assertNotIn("nested example body", result)
+        self.assertNotIn("next module body", result)
+
+    def test_legacy_phase_task_and_module_boundaries_remain_supported(self):
+        for phase in range(15):
+            for kind in ("T", "M"):
+                first = f"N2D-P{phase}-{kind}01"
+                second = f"N2D-P{phase}-{kind}02"
+                source = "\n".join([
+                    f"<!-- {first} -->",
+                    "## First legacy section",
+                    "first body",
+                    f"<!-- {second} -->",
+                    "## Second legacy section",
+                    "second body",
+                ])
+                with self.subTest(phase=phase, kind=kind):
+                    result = extract(source, first, include_nested_anchors=True)
+                    self.assertIn("first body", result)
+                    self.assertNotIn(second, result)
+                    self.assertNotIn("second body", result)
+
     def test_registered_p11_p12_modules_include_their_internal_templates(self):
         for task_id, context, expected in (
             ("N2D-P11-T01", {}, ("n2d-p11-m01", "N2D-P11-TPL-BEAT")),
@@ -132,10 +267,91 @@ class ResourceTests(unittest.TestCase):
                 self.assertIn(expected[0], loaded)
                 self.assertIn(expected[1], loaded[expected[0]])
                 self.assertGreater(len(loaded[expected[0]]), 200)
+    def test_registered_p11_templates_are_extracted_and_reachable_from_consumers(self):
+        root = Path(__file__).resolve().parents[1]
+        resource_registry = index(root, "resource-registry.json", "resources")
+        task_registry = index(root, "task-definitions.json", "tasks")
+        templates = {
+            rid: entry for rid, entry in resource_registry.items()
+            if entry.get("anchor", "").startswith("N2D-P11-TPL-")
+        }
+        self.assertTrue(templates, "P11 template resources must be discoverable from the registry")
+
+        for resource_id, entry in templates.items():
+            with self.subTest(template=resource_id):
+                source = (root / entry["path"]).read_text(encoding="utf-8")
+                extracted = resource(resource_id)["content"]
+                expected = extract(
+                    source,
+                    entry["anchor"],
+                    include_nested_anchors=entry.get("include_nested_anchors", False),
+                )
+                self.assertEqual(extracted, expected)
+                self.assertIn(entry["anchor"], extracted)
+                self.assertGreater(len(extracted.strip()), 40)
+
+                consumers = []
+                for task_id, definition in task_registry.items():
+                    required = resource_id in definition.get("required_resources", [])
+                    conditions = [
+                        item["condition"]
+                        for item in definition.get("conditional_resources", [])
+                        if item.get("resource_id") == resource_id
+                    ]
+                    if required or conditions:
+                        consumers.append((task_id, required, conditions))
+                self.assertTrue(consumers, f"{resource_id} has no registered task consumer")
+
+                for task_id, required, conditions in consumers:
+                    task_entry = task_registry[task_id]
+                    required_closure = set(dependency_order(
+                        task_entry.get("required_resources", []),
+                        resource_registry,
+                        "RESOURCE_NOT_FOUND",
+                        "RESOURCE_DEPENDENCY_CYCLE",
+                    ))
+                    choices = task(task_id)["optional_context_choices"]
+                    off_context = dict.fromkeys(choices, False)
+                    off_ids = {item["id"] for item in task(task_id, context=off_context)["resources"]}
+
+                    if resource_id in required_closure:
+                        # Required resources and their dependency closure remain present
+                        # even when the optional condition for this template is disabled.
+                        self.assertIn(resource_id, off_ids)
+                    elif conditions:
+                        # This is the actual negative assertion: it is not guarded by
+                        # resource absence, so an accidental conditional inclusion fails.
+                        self.assertNotIn(resource_id, off_ids)
+
+                    for condition in conditions:
+                        self.assertEqual(condition.get("op"), "eq")
+                        key = condition["key"]
+                        on_context = dict(off_context)
+                        on_context[key] = condition["value"]
+                        on_ids = {item["id"] for item in task(task_id, context=on_context)["resources"]}
+                        self.assertIn(resource_id, on_ids)
+
+
+    def test_p11_template_disabled_assertion_rejects_unexpected_inclusion(self):
+        def assert_disabled_exclusion(resource_id, off_ids, required_closure):
+            if resource_id in required_closure:
+                self.assertIn(resource_id, off_ids)
+            else:
+                self.assertNotIn(resource_id, off_ids)
+
+        # A non-inherited template accidentally present while its condition is off
+        # must fail the assertion; a legitimate required dependency remains accepted.
+        with self.assertRaises(AssertionError):
+            assert_disabled_exclusion("n2d-p11-tpl-shot", {"n2d-p11-tpl-shot"}, set())
+        assert_disabled_exclusion(
+            "n2d-p11-tpl-space",
+            {"n2d-p11-tpl-space"},
+            {"n2d-p11-tpl-space"},
+        )
+
+
     def test_p11_p12_nested_templates_are_loaded_with_their_parent_modules(self):
         cases = [
-            ("N2D-P11-T03", {"action_complexity": True, "spell_vfx": True, "style_fit": False},
-             {"n2d-p11-m05": "N2D-P11-TPL-ACTION", "n2d-p11-m06": "N2D-P11-TPL-VFX"}),
             ("N2D-P11-T04", {"storyboard_artifact": True},
              {"n2d-p11-m08": "N2D-P11-TPL-PANEL"}),
             ("N2D-P12-T01", {"model_adapter": "seedance25"},
@@ -281,6 +497,25 @@ class ResourceTests(unittest.TestCase):
                 loaded = resource(resource_id)
                 self.assertIn(resource_registry[resource_id]["anchor"], loaded["content"])
 
+    def test_p11_t04_storyboard_artifact_condition_loads_registered_m08(self):
+        root = Path(__file__).resolve().parents[1]
+        resource_registry = index(root, "resource-registry.json", "resources")
+        registered = resource_registry["n2d-p11-m08"]
+
+        enabled = task("N2D-P11-T04", context={"storyboard_artifact": True})
+        enabled_resources = {item["id"]: item["content"] for item in enabled["resources"]}
+        self.assertIn("n2d-p11-m08", enabled_resources)
+        self.assertIn(registered["anchor"], enabled_resources["n2d-p11-m08"])
+        self.assertGreater(len(enabled_resources["n2d-p11-m08"]), 200)
+
+        disabled = task("N2D-P11-T04", context={"storyboard_artifact": False})
+        disabled_ids = {item["id"] for item in disabled["resources"]}
+        self.assertNotIn("n2d-p11-m08", disabled_ids)
+
+        with self.assertRaises(ConfigError) as error:
+            task("N2D-P11-T04", context={})
+        self.assertEqual(error.exception.code, "NEEDS_DECISION")
+
     def test_c_resource_assembly(self):
         def ids(key, context=None):
             return {r["id"] for r in task_with_context(key, context=context)["resources"]}
@@ -294,10 +529,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p10-m08", ids("N2D-P11-T02", {"complex_space": True}))
         self.assertIn("n2d-p10-tpl-white-block", ids("N2D-P11-T02", {"complex_space": True}))
         self.assertNotIn("n2d-p10-m08", ids("N2D-P11-T02", {"complex_space": False}))
-        self.assertIn("n2d-p11-m05", ids("N2D-P11-T03", {"action_complexity": True, "spell_vfx": False, "style_fit": False}))
-        self.assertIn("n2d-p11-m06", ids("N2D-P11-T03", {"action_complexity": False, "spell_vfx": True, "style_fit": False}))
-        self.assertIn("style-fit", ids("N2D-P11-T03", {"action_complexity": False, "spell_vfx": False, "style_fit": True}))
-        self.assertNotIn("n2d-p11-m05", ids("N2D-P11-T03", {"action_complexity": False, "spell_vfx": False, "style_fit": False}))
+        self.assertIn("style-fit", ids("N2D-P11-T03", {"real_action": False, "martial_action": False, "fantasy_action": False, "style_fit": True}))
         self.assertIn("n2d-p11-m08", ids("N2D-P11-T04", {"storyboard_artifact": True}))
         self.assertNotIn("n2d-p11-m08", ids("N2D-P11-T04", {"storyboard_artifact": False}))
         for task_id in ("N2D-P11-T02", "N2D-P11-T03", "N2D-P11-T04"):
@@ -385,6 +617,8 @@ class ResourceTests(unittest.TestCase):
                         caps = result["adapter_selection"]["capabilities"]
                         self.assertEqual(caps["max_duration_seconds"], 30)
                         self.assertEqual(caps["max_reference_counts"], {"image": 30, "video": 10, "audio": 10})
+                        self.assertEqual(caps["max_text_characters"], 15000)
+                        self.assertIn("用户明确确认", caps["source_note"])
                     bodies = {r["id"]: r["content"] for r in result["resources"]}
                     self.assertNotIn("n2d-p12-adapter-seedance25", bodies)
             with self.assertRaises(ConfigError):
@@ -402,7 +636,11 @@ class ResourceTests(unittest.TestCase):
             b = task_with_context(task_id, context={"model_adapter": "happywan", **extra})
             self.assertEqual(a["resources"], b["resources"])
             self.assertIn("n2d-p12-m01", {r["id"] for r in b["resources"]})
+            self.assertEqual(a["adapter_selection"]["capabilities"], seed)
             self.assertEqual(b["adapter_selection"]["capabilities"], happy)
+            self.assertEqual(happy["max_text_characters"], 25000)
+            self.assertIsNone(happy["evidence_url"])
+            self.assertIsNone(happy["verified_on"])
         for caps, duration, images, expected in (
             (seed, 30000, 30, set()),
             (seed, 35000, 40, {"MODEL_DURATION_EXCEEDED", "MODEL_REFERENCE_COUNT_EXCEEDED"}),
@@ -544,3 +782,1211 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("P0确认的可用剧本", skill)
         self.assertIn("不要求P9阶段已启用、accepted或其管理文件", skill)
         self.assertNotIn("P10以P9正式剧本为输入", skill)
+
+
+    def test_act_tasks_are_registered_independently_with_complete_module_anchors(self):
+        root = Path(__file__).resolve().parents[1]
+        task_registry = index(root, "task-definitions.json", "tasks")
+        resource_registry = index(root, "resource-registry.json", "resources")
+        for number in range(1, 4):
+            task_id = f"N2D-P11-ACT-T{number:02d}"
+            resource_id = f"n2d-p11-act-t{number:02d}"
+            self.assertIn(task_id, task_registry)
+            definition = task_registry[task_id]
+            self.assertEqual(definition["phase"], "P11")
+            self.assertEqual(definition["entry"], "N2D-ENTRY-P11-ACT")
+            self.assertEqual(definition["dependencies"], [])
+            self.assertIn(resource_id, definition["required_resources"])
+            self.assertIn("n2d-p11-act-m01", definition["required_resources"])
+            self.assertIn("n2d-p11-act-m06", definition["required_resources"])
+            assembled = task(task_id)
+            ids = {item["id"] for item in assembled["resources"]}
+            self.assertTrue({resource_id, "n2d-p11-act-m01", "n2d-p11-act-m06"} <= ids)
+            task_body = next(item["content"] for item in assembled["resources"] if item["id"] == resource_id)
+            self.assertIn(f"<!-- {task_id} -->", task_body)
+            self.assertNotIn(f"N2D-P11-ACT-T{number + 1:02d}", task_body) if number < 3 else None
+        for number in range(1, 7):
+            resource_id = f"n2d-p11-act-m{number:02d}"
+            self.assertIn(resource_id, resource_registry)
+            body = resource(resource_id)["content"]
+            self.assertIn(f"<!-- N2D-P11-ACT-M{number:02d} -->", body)
+            self.assertGreater(len(body), 500)
+
+    def test_act_conditional_resources_have_trigger_and_nontrigger_paths(self):
+        cases = {
+            "character_profile": "n2d-p11-act-m02",
+            "dialogue_or_listening": "n2d-p11-act-m03",
+            "emotional_arc_or_choreography": "n2d-p11-act-m04",
+            "facs_detail": "n2d-p11-act-m05",
+            "world_state": "n2d-p11-world-state-contract",
+            "cross_professional_review": "n2d-p11-professional-review-contract",
+            "crowd_behavior": "n2d-p11-block-m04",
+            "beat_template": "n2d-p11-tpl-beat",
+            "shot_template": "n2d-p11-tpl-shot",
+            "state_template": "n2d-p11-tpl-state",
+            "space_template": "n2d-p11-tpl-space",
+            "camera_focus": "n2d-p11-cam-m03",
+            "camera_movement": "n2d-p11-cam-m04",
+        }
+        for number in range(1, 4):
+            task_id = f"N2D-P11-ACT-T{number:02d}"
+            for key, resource_id in cases.items():
+                with self.subTest(task=task_id, condition=key):
+                    off = {item["id"] for item in task(task_id, context={key: False})["resources"]}
+                    on = {item["id"] for item in task(task_id, context={key: True})["resources"]}
+                    self.assertNotIn(resource_id, off)
+                    self.assertIn(resource_id, on)
+        with self.assertRaises(ConfigError) as error:
+            task("N2D-P11-ACT-T01", context={"facs_detail": "yes"})
+        self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+
+    def test_act_facs_trigger_keeps_reference_navigation_distinct_from_complete_sources(self):
+        for number in range(1, 4):
+            task_id = f"N2D-P11-ACT-T{number:02d}"
+            choices = task(task_id)["optional_context_choices"]
+            off_context = dict.fromkeys(choices, False)
+            off_ids = {item["id"] for item in task(task_id, context=off_context)["resources"]}
+            on_context = dict(off_context)
+            on_context["facs_detail"] = True
+            on_ids = {item["id"] for item in task(task_id, context=on_context)["resources"]}
+            self.assertNotIn("n2d-p11-act-m05", off_ids)
+            self.assertIn("n2d-p11-act-m05", on_ids)
+
+        facs = resource("n2d-p11-act-m05")["content"]
+        self.assertIn("非完整字典", facs)
+        self.assertIn("不代替固定来源AU字典的完整定义", facs)
+        self.assertIn("正式配方源核验", facs)
+        self.assertIn("AU编号、内部强度档、英文kernel和分析表不得混入投喂正文", facs)
+
+
+    def test_act_au_dictionary_is_registered_and_conditionally_assembled(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "resource-registry.json", "resources")
+        task_registry = index(root, "task-definitions.json", "tasks")
+        rid = "n2d-p11-act-au-dictionary"
+        path = ".agents/skills/acting-performance-design/references/facs-au-dictionary.md"
+        self.assertIn(rid, registry)
+        entry = registry[rid]
+        self.assertEqual(entry["path"], path)
+        self.assertEqual(entry["anchor"], "N2D-P11-ACT-AU-DICTIONARY")
+        self.assertEqual(entry["kind"], "markdown")
+        self.assertFalse(entry.get("dependencies"))
+        self.assertEqual(sum(item["path"] == path for item in registry.values()), 1)
+        self.assertEqual(sum(item.get("anchor") == "N2D-P11-ACT-AU-DICTIONARY"
+                             for item in registry.values()), 1)
+
+        source = (root / path).read_text(encoding="utf-8")
+        extracted = extract(source, "N2D-P11-ACT-AU-DICTIONARY")
+        loaded = resource(rid, root=root)
+        self.assertEqual(loaded["content"], extracted)
+        self.assertIn("## 来源与许可记录", loaded["content"])
+        self.assertIn("## MIT License", loaded["content"])
+        self.assertIn("fe56359963c38cefec0aa48ec1991eec3e2ad96d", loaded["content"])
+
+        for number in range(1, 4):
+            task_id = f"N2D-P11-ACT-T{number:02d}"
+            definition = task_registry[task_id]
+            self.assertEqual(definition["optional_context_choices"]["au_dictionary_lookup"],
+                             [True, False])
+            matches = [item for item in definition["conditional_resources"]
+                       if item["resource_id"] == rid]
+            self.assertEqual(len(matches), 1)
+            self.assertEqual(matches[0]["condition"],
+                             {"op": "eq", "key": "au_dictionary_lookup",
+                              "value": True, "optional": True})
+
+            default_ids = [item["id"] for item in task(task_id)["resources"]]
+            false_ids = [item["id"] for item in task(
+                task_id, context={"au_dictionary_lookup": False})["resources"]]
+            true_ids = [item["id"] for item in task(
+                task_id, context={"au_dictionary_lookup": True})["resources"]]
+            self.assertNotIn(rid, default_ids)
+            self.assertNotIn(rid, false_ids)
+            self.assertEqual(true_ids.count(rid), 1)
+
+            # AU lookup is independent from the FACS detail trigger in both directions.
+            facs_only = {item["id"] for item in task(
+                task_id, context={"facs_detail": True,
+                                  "au_dictionary_lookup": False})["resources"]}
+            au_only = {item["id"] for item in task(
+                task_id, context={"facs_detail": False,
+                                  "au_dictionary_lookup": True})["resources"]}
+            self.assertIn("n2d-p11-act-m05", facs_only)
+            self.assertNotIn(rid, facs_only)
+            self.assertNotIn("n2d-p11-act-m05", au_only)
+            self.assertIn(rid, au_only)
+
+            with self.assertRaises(ConfigError) as error:
+                task(task_id, context={"au_dictionary_lookup": "true"})
+            self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+
+    def test_act_crowd_resource_loads_its_declared_shared_dependencies(self):
+        ids = {item["id"] for item in task(
+            "N2D-P11-ACT-T01", context={"crowd_behavior": True})["resources"]}
+        self.assertTrue({
+            "n2d-p11-block-m04", "n2d-p11-block-m01", "n2d-p11-block-m03",
+            "n2d-p11-cam-m01", "n2d-p11-cam-m02", "n2d-p11-cam-m05",
+            "n2d-p11-world-state-contract", "n2d-p11-m07",
+            "n2d-p11-tpl-state", "n2d-p11-tpl-space",
+        } <= ids)
+
+    def test_act_tasks_do_not_change_vertical_p11_task_chain(self):
+        root = Path(__file__).resolve().parents[1]
+        vertical = index(root, "task-definitions.json", "tasks")
+        vertical_p11 = [key for key in vertical if re.fullmatch(r"N2D-P11-T\d{2}", key)]
+        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 6)], vertical_p11)
+        self.assertTrue(all(f"N2D-P11-ACT-T{i:02d}" in vertical for i in range(1, 4)))
+
+    def test_act_resource_fail_closed_for_missing_or_invalid_dependencies_and_anchors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry_dir = root / '.agents/skills/ancient-text-to-drama/references'
+            registry_dir.mkdir(parents=True)
+            source = root / 'act.md'
+            registry_path = registry_dir / 'resource-registry.json'
+
+            def write_source(lines):
+                source.write_text(chr(10).join(lines) + chr(10), encoding='utf-8')
+
+            def write_registry(resources):
+                registry_path.write_text(
+                    json.dumps({'schema_version': 1, 'resources': resources}),
+                    encoding='utf-8',
+                )
+
+            base = {
+                'id': 'n2d-p11-act-m01', 'path': 'act.md', 'kind': 'markdown',
+                'version': '1', 'anchor': 'N2D-P11-ACT-M01',
+            }
+            write_source(['<!-- N2D-P11-ACT-M01 -->', '# Core', 'body'])
+            write_registry([base])
+            self.assertIn('body', resource('n2d-p11-act-m01', root=root)['content'])
+
+            write_source(['# Core', 'body'])
+            with self.assertRaises(ConfigError) as missing_anchor:
+                resource('n2d-p11-act-m01', root=root)
+            self.assertEqual(missing_anchor.exception.code, 'ANCHOR_MISSING')
+
+            write_source(['<!-- N2D-P11-ACT-M01 -->', '# Core',
+                          '<!-- N2D-P11-ACT-M01 -->', '# Duplicate'])
+            with self.assertRaises(ConfigError) as duplicate_anchor:
+                resource('n2d-p11-act-m01', root=root)
+            self.assertEqual(duplicate_anchor.exception.code, 'ANCHOR_AMBIGUOUS')
+
+            write_registry([{**base, 'dependencies': ['missing-resource']}])
+            with self.assertRaises(ConfigError) as missing_dependency:
+                resource('n2d-p11-act-m01', root=root)
+            self.assertEqual(missing_dependency.exception.code, 'RESOURCE_NOT_FOUND')
+
+            write_registry([{**base, 'dependencies': ['n2d-p11-act-m01']}])
+            with self.assertRaises(ConfigError) as dependency_cycle:
+                resource('n2d-p11-act-m01', root=root)
+            self.assertEqual(dependency_cycle.exception.code, 'RESOURCE_DEPENDENCY_CYCLE')
+
+    def test_cam_tasks_are_registered_independently_with_complete_module_anchors(self):
+        root = Path(__file__).resolve().parents[1]
+        task_registry = index(root, "task-definitions.json", "tasks")
+        resource_registry = index(root, "resource-registry.json", "resources")
+        for number in range(1, 4):
+            task_id = f"N2D-P11-CAM-T{number:02d}"
+            resource_id = f"n2d-p11-cam-t{number:02d}"
+            self.assertIn(task_id, task_registry)
+            definition = task_registry[task_id]
+            self.assertEqual(definition["phase"], "P11")
+            self.assertEqual(definition["entry"], "N2D-ENTRY-P11-CAM")
+            self.assertEqual(definition["dependencies"], [])
+            self.assertIn(resource_id, definition["required_resources"])
+            self.assertIn("n2d-p11-cam-m01", definition["required_resources"])
+            self.assertIn("n2d-p11-cam-m07", definition["required_resources"])
+            assembled = task(task_id)
+            ids = {item["id"] for item in assembled["resources"]}
+            self.assertTrue({resource_id, "n2d-p11-cam-m01", "n2d-p11-cam-m07", "n2d-p11-tpl-shot"} <= ids)
+            task_body = next(item["content"] for item in assembled["resources"] if item["id"] == resource_id)
+            self.assertIn(f"<!-- {task_id} -->", task_body)
+            self.assertNotIn(f"N2D-P11-CAM-T{number + 1:02d}", task_body) if number < 3 else None
+        for number in range(1, 8):
+            resource_id = f"n2d-p11-cam-m{number:02d}"
+            self.assertIn(resource_id, resource_registry)
+            body = resource(resource_id)["content"]
+            self.assertIn(f"<!-- N2D-P11-CAM-M{number:02d} -->", body)
+            self.assertGreater(len(body), 500)
+
+    def test_cam_conditional_resources_have_trigger_and_nontrigger_paths(self):
+        cases = {
+            "camera_geometry": "n2d-p11-cam-m02",
+            "optics_and_focus": "n2d-p11-cam-m03",
+            "camera_movement": "n2d-p11-cam-m04",
+            "composition_and_framing": "n2d-p11-cam-m05",
+            "lighting_color_and_texture": "n2d-p11-cam-m06",
+            "world_state": "n2d-p11-world-state-contract",
+            "spatial_layout": "n2d-p11-block-m02",
+            "crowd_behavior": "n2d-p11-block-m04",
+            "cross_professional_review": "n2d-p11-professional-review-contract",
+            "space_template": "n2d-p11-tpl-space",
+        }
+        for number in range(1, 4):
+            task_id = f"N2D-P11-CAM-T{number:02d}"
+            for key, resource_id in cases.items():
+                with self.subTest(task=task_id, condition=key):
+                    off = {item["id"] for item in task(task_id, context={key: False})["resources"]}
+                    on = {item["id"] for item in task(task_id, context={key: True})["resources"]}
+                    self.assertNotIn(resource_id, off)
+                    self.assertIn(resource_id, on)
+        with self.assertRaises(ConfigError) as error:
+            task("N2D-P11-CAM-T01", context={"camera_geometry": "yes"})
+        self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+
+    def test_cam_crowd_resource_loads_its_declared_shared_dependencies(self):
+        ids = {item["id"] for item in task(
+            "N2D-P11-CAM-T01", context={"crowd_behavior": True})["resources"]}
+        self.assertTrue({
+            "n2d-p11-block-m04", "n2d-p11-block-m01", "n2d-p11-block-m03",
+            "n2d-p11-cam-m01", "n2d-p11-cam-m02", "n2d-p11-cam-m05",
+            "n2d-p11-world-state-contract", "n2d-p11-m07",
+            "n2d-p11-tpl-state", "n2d-p11-tpl-space",
+        } <= ids)
+
+    def test_cam_tasks_do_not_change_vertical_p11_task_chain(self):
+        root = Path(__file__).resolve().parents[1]
+        vertical = index(root, "task-definitions.json", "tasks")
+        vertical_p11 = [key for key in vertical if re.fullmatch(r"N2D-P11-T\d{2}", key)]
+        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 6)], vertical_p11)
+        self.assertTrue(all(f"N2D-P11-CAM-T{i:02d}" in vertical for i in range(1, 4)))
+
+    def test_cam_resource_fail_closed_for_missing_or_invalid_dependencies_and_anchors(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry_dir = root / '.agents/skills/ancient-text-to-drama/references'
+            registry_dir.mkdir(parents=True)
+            source = root / 'cam.md'
+            registry_path = registry_dir / 'resource-registry.json'
+
+            def write_source(lines):
+                source.write_text(chr(10).join(lines) + chr(10), encoding='utf-8')
+
+            def write_registry(resources):
+                registry_path.write_text(
+                    json.dumps({'schema_version': 1, 'resources': resources}),
+                    encoding='utf-8',
+                )
+
+            base = {
+                'id': 'n2d-p11-cam-m01', 'path': 'cam.md', 'kind': 'markdown',
+                'version': '1', 'anchor': 'N2D-P11-CAM-M01',
+            }
+            write_source(['<!-- N2D-P11-CAM-M01 -->', '# Core', 'body'])
+            write_registry([base])
+            self.assertIn('body', resource('n2d-p11-cam-m01', root=root)['content'])
+
+            write_source(['# Core', 'body'])
+            with self.assertRaises(ConfigError) as missing_anchor:
+                resource('n2d-p11-cam-m01', root=root)
+            self.assertEqual(missing_anchor.exception.code, 'ANCHOR_MISSING')
+
+            write_source(['<!-- N2D-P11-CAM-M01 -->', '# Core',
+                          '<!-- N2D-P11-CAM-M01 -->', '# Duplicate'])
+            with self.assertRaises(ConfigError) as duplicate_anchor:
+                resource('n2d-p11-cam-m01', root=root)
+            self.assertEqual(duplicate_anchor.exception.code, 'ANCHOR_AMBIGUOUS')
+
+            write_registry([{**base, 'dependencies': ['missing-resource']}])
+            with self.assertRaises(ConfigError) as missing_dependency:
+                resource('n2d-p11-cam-m01', root=root)
+            self.assertEqual(missing_dependency.exception.code, 'RESOURCE_NOT_FOUND')
+
+            write_registry([{**base, 'dependencies': ['n2d-p11-cam-m01']}])
+            with self.assertRaises(ConfigError) as dependency_cycle:
+                resource('n2d-p11-cam-m01', root=root)
+            self.assertEqual(dependency_cycle.exception.code, 'RESOURCE_DEPENDENCY_CYCLE')
+
+    def test_cam_compound_conditions_and_previsualization(self):
+        for number in range(1, 4):
+            task_id = f"N2D-P11-CAM-T{number:02d}"
+            for context, expected in (
+                ({"camera_geometry": True, "lighting_color_and_texture": True},
+                 {"n2d-p11-cam-m02", "n2d-p11-cam-m06"}),
+                ({"camera_movement": True, "composition_and_framing": True,
+                  "optics_and_focus": True},
+                 {"n2d-p11-cam-m02", "n2d-p11-cam-m03", "n2d-p11-cam-m04", "n2d-p11-cam-m05"}),
+                ({"storyboard_previsualization": True},
+                 {"n2d-p11-m08", "n2d-p11-tpl-panel"}),
+                ({"world_state_space": True},
+                 {"n2d-p11-world-state-contract", "n2d-p11-m07",
+                  "n2d-p11-tpl-state", "n2d-p11-tpl-space"}),
+            ):
+                with self.subTest(task=task_id, context=context):
+                    result = task(task_id, context=context)
+                    ids = [item["id"] for item in result["resources"]]
+                    self.assertTrue(expected <= set(ids))
+                    self.assertEqual(len(ids), len(set(ids)))
+            for key, absent in (
+                ("storyboard_previsualization", {"n2d-p11-m08", "n2d-p11-tpl-panel"}),
+                ("world_state_space", {"n2d-p11-world-state-contract", "n2d-p11-tpl-space"}),
+            ):
+                ids = {item["id"] for item in task(task_id, context={key: False})["resources"]}
+                self.assertFalse(ids & absent)
+
+    def test_cam_collaboration_does_not_execute_other_professional_tasks(self):
+        for number in range(1, 4):
+            result = task(f"N2D-P11-CAM-T{number:02d}", context={
+                "spatial_layout": True, "crowd_behavior": True,
+                "cross_professional_review": True,
+            })
+            ids = {item["id"] for item in result["resources"]}
+            self.assertTrue({"n2d-p11-block-m02", "n2d-p11-block-m04",
+                             "n2d-p11-professional-review-contract"} <= ids)
+            self.assertFalse(any(re.fullmatch(r"n2d-p11-(block|act|real|martial|fantasy|edit)-t[0-9]+", x)
+                                 for x in ids))
+            self.assertEqual(result["dependencies"], [])
+
+
+    def test_block_independent_tasks_and_complete_modules(self):
+        for n in range(1, 4):
+            task_id = f"N2D-P11-BLOCK-T{n:02d}"
+            result = task(task_id)
+            ids = {x["id"] for x in result["resources"]}
+            self.assertEqual(result["dependencies"], [])
+            self.assertTrue({task_id.lower(), "n2d-p11-block-m01",
+                             "n2d-p11-block-m07", "n2d-p11-world-state-contract",
+                             "n2d-p11-m07", "n2d-p11-tpl-state", "n2d-p11-tpl-space"} <= ids)
+            self.assertEqual("n2d-p11-block-m06" in ids, n in (1, 3))
+            self.assertEqual("n2d-p11-m09" in ids, n in (2, 3))
+            self.assertIn(f"<!-- {task_id} -->", resource(task_id.lower())["content"])
+            if n < 3:
+                self.assertNotIn(f"<!-- N2D-P11-BLOCK-T{n+1:02d} -->", resource(task_id.lower())["content"])
+        for n in range(1, 8):
+            rid = f"n2d-p11-block-m{n:02d}"
+            body = resource(rid)["content"]
+            self.assertIn(f"<!-- {rid.upper()} -->", body)
+            self.assertGreater(len(body), 500)
+
+    def test_block_conditional_assembly_and_inherited_dependencies(self):
+        cases = {
+            "spatial_layout": {"n2d-p11-block-m02"},
+            "relationship_geometry": {"n2d-p11-block-m03", "n2d-p11-block-m02"},
+            "crowd_behavior": {"n2d-p11-block-m04", "n2d-p11-block-m03"},
+            "prop_interaction": {"n2d-p11-block-m05"},
+            "spatial_continuity": {"n2d-p11-block-m06"},
+            "white_block": {"n2d-p10-m08", "n2d-p10-tpl-white-block"},
+            "camera_geometry": {"n2d-p11-cam-m02"},
+            "camera_composition": {"n2d-p11-cam-m05"},
+            "acting_dialogue": {"n2d-p11-act-m01", "n2d-p11-act-m03"},
+            "acting_emotion": {"n2d-p11-act-m01", "n2d-p11-act-m04"},
+            "cross_professional_review": {"n2d-p11-professional-review-contract"},
+            "director_review": {"n2d-p11-m09"},
+            "beat_template": {"n2d-p11-tpl-beat"},
+            "shot_template": {"n2d-p11-tpl-shot"},
+            "storyboard_previsualization": {"n2d-p11-m08", "n2d-p11-tpl-panel"},
+            "segment_boundary": {"n2d-p11-block-m06", "n2d-p12-m06", "n2d-p12-tpl-boundary"},
+        }
+        for n in range(1, 4):
+            task_id = f"N2D-P11-BLOCK-T{n:02d}"
+            baseline = {x["id"] for x in task(task_id)["resources"]}
+            for key, expected in cases.items():
+                with self.subTest(task=task_id, condition=key):
+                    off = {x["id"] for x in task(task_id, context={key: False})["resources"]}
+                    on = {x["id"] for x in task(task_id, context={key: True})["resources"]}
+                    self.assertEqual(off, baseline)
+                    self.assertTrue(expected <= on)
+                    self.assertFalse((expected - baseline) & off)
+            with self.assertRaises(ConfigError) as err:
+                task(task_id, context={"white_block": "yes"})
+            self.assertEqual(err.exception.code, "INVALID_CONTEXT")
+
+    def test_block_compound_assembly_and_professional_boundary(self):
+        for n in range(1, 4):
+            result = task(f"N2D-P11-BLOCK-T{n:02d}", context={
+                "crowd_behavior": True, "prop_interaction": True,
+                "acting_dialogue": True, "camera_composition": True,
+                "segment_boundary": True, "storyboard_previsualization": True,
+                "cross_professional_review": True,
+            })
+            ids = [x["id"] for x in result["resources"]]
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertTrue({"n2d-p11-block-m04", "n2d-p11-block-m05",
+                             "n2d-p11-act-m03", "n2d-p11-cam-m05",
+                             "n2d-p12-m06", "n2d-p12-tpl-boundary",
+                             "n2d-p11-m08", "n2d-p11-tpl-panel",
+                             "n2d-p11-professional-review-contract"} <= set(ids))
+            self.assertNotIn("n2d-p10-tpl-white-block", ids)
+            self.assertFalse(any(re.fullmatch(r"n2d-p11-(act|cam|real|martial|fantasy|edit)-t[0-9]+", x)
+                                 for x in ids))
+            self.assertEqual(result["dependencies"], [])
+
+    def test_block_vertical_and_existing_professional_regression(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "task-definitions.json", "tasks")
+        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 6)],
+                         [k for k in registry if re.fullmatch(r"N2D-P11-T\d{2}", k)])
+        for package in ("ACT", "CAM", "BLOCK"):
+            for n in range(1, 4):
+                self.assertEqual(task(f"N2D-P11-{package}-T{n:02d}")["dependencies"], [])
+
+
+    def test_edit_independent_tasks_and_full_module_extraction(self):
+        for n in range(1, 4):
+            tid = f"N2D-P11-EDIT-T{n:02d}"
+            result = task(tid)
+            ids = {item["id"] for item in result["resources"]}
+            self.assertEqual(result["dependencies"], [])
+            self.assertTrue({tid.lower(), "n2d-p11-edit-m01", "n2d-p11-edit-m06",
+                             "n2d-p11-m01", "n2d-p11-tpl-beat", "n2d-p11-tpl-shot",
+                             "n2d-p11-m07", "n2d-p11-tpl-state",
+                             "n2d-p11-world-state-contract"} <= ids)
+            self.assertEqual("n2d-p11-m09" in ids, n > 1)
+            body = resource(tid.lower())["content"]
+            self.assertIn(f"<!-- {tid} -->", body)
+            if n < 3:
+                self.assertNotIn(f"<!-- N2D-P11-EDIT-T{n+1:02d} -->", body)
+        for n in range(1, 7):
+            rid = f"n2d-p11-edit-m{n:02d}"
+            body = resource(rid)["content"]
+            self.assertIn(f"<!-- {rid.upper()} -->", body)
+            self.assertGreater(len(body), 500)
+
+    def test_edit_conditional_assembly_and_inherited_dependencies(self):
+        cases = {
+            "shot_assembly": {"n2d-p11-edit-m02"},
+            "transition_design": {"n2d-p11-edit-m03"},
+            "continuity_boundary": {"n2d-p11-edit-m04", "n2d-p11-edit-m02",
+                                    "n2d-p12-m02", "n2d-p12-m06",
+                                    "n2d-p12-tpl-segment", "n2d-p12-tpl-boundary"},
+            "audiovisual_editing": {"n2d-p11-edit-m05"},
+            "camera_geometry": {"n2d-p11-cam-m02"},
+            "camera_movement": {"n2d-p11-cam-m04"},
+            "spatial_layout": {"n2d-p11-block-m02", "n2d-p11-block-m06"},
+            "spatial_reconstruction": {"n2d-p11-cam-m02", "n2d-p11-cam-m04",
+                                       "n2d-p11-block-m02", "n2d-p11-block-m06"},
+            "prop_interaction": {"n2d-p11-block-m05"},
+            "acting_dialogue": {"n2d-p11-act-m01", "n2d-p11-act-m03"},
+            "acting_emotion": {"n2d-p11-act-m01", "n2d-p11-act-m04"},
+            "segment_audio": {"n2d-p11-edit-m05", "n2d-p12-m07", "n2d-p12-tpl-sound"},
+            "music_cue": {"n2d-p11-edit-m05", "n2d-p12-m07", "n2d-p13-m03"},
+            "post_audio": {"n2d-p11-edit-m05", "n2d-p13-m04", "n2d-p13-t04"},
+            "storyboard_previsualization": {"n2d-p11-m08", "n2d-p11-tpl-panel"},
+            "white_block": {"n2d-p10-m08", "n2d-p10-tpl-white-block"},
+            "director_review": {"n2d-p11-m09"},
+            "cross_professional_review": {"n2d-p11-professional-review-contract"},
+            "upstream_recovery": {"n2d-p11-professional-review-contract", "workflow-anchors"},
+        }
+        for n in range(1, 4):
+            tid = f"N2D-P11-EDIT-T{n:02d}"
+            baseline = {x["id"] for x in task(tid)["resources"]}
+            for condition, expected in cases.items():
+                with self.subTest(task=tid, condition=condition):
+                    on = {x["id"] for x in task(tid, context={condition: True})["resources"]}
+                    off = {x["id"] for x in task(tid, context={condition: False})["resources"]}
+                    self.assertEqual(off, baseline)
+                    self.assertTrue(expected <= on)
+                    self.assertFalse((expected - baseline) & off)
+            with self.assertRaises(ConfigError) as err:
+                task(tid, context={"transition_design": "yes"})
+            self.assertEqual(err.exception.code, "INVALID_CONTEXT")
+
+    def test_edit_hard_cut_does_not_require_audio_or_generation(self):
+        for n in range(1, 4):
+            result = task(f"N2D-P11-EDIT-T{n:02d}", context={
+                "transition_design": True, "shot_assembly": True,
+                "audiovisual_editing": False, "segment_audio": False,
+                "music_cue": False, "post_audio": False,
+            })
+            ids = {x["id"] for x in result["resources"]}
+            self.assertTrue({"n2d-p11-edit-m02", "n2d-p11-edit-m03"} <= ids)
+            self.assertFalse({"n2d-p11-edit-m05", "n2d-p12-m07", "n2d-p13-m03",
+                              "n2d-p13-m04", "n2d-p12-m02", "n2d-p12-m06"} & ids)
+            self.assertEqual(result["dependencies"], [])
+
+    def test_edit_compound_boundary_and_audio_are_not_other_task_execution(self):
+        for n in range(1, 4):
+            result = task(f"N2D-P11-EDIT-T{n:02d}", context={
+                "continuity_boundary": True, "transition_design": True,
+                "spatial_reconstruction": True, "prop_interaction": True,
+                "segment_audio": True, "post_audio": True, "music_cue": True,
+                "storyboard_previsualization": True, "upstream_recovery": True,
+            })
+            ids = [x["id"] for x in result["resources"]]
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertTrue({"n2d-p11-edit-m02", "n2d-p11-edit-m03",
+                             "n2d-p11-edit-m04", "n2d-p11-edit-m05",
+                             "n2d-p12-tpl-boundary", "n2d-p12-tpl-segment",
+                             "n2d-p12-tpl-sound", "n2d-p13-t04",
+                             "n2d-p11-block-m05", "n2d-p11-cam-m04",
+                             "n2d-p11-tpl-panel", "workflow-anchors"} <= set(ids))
+            self.assertFalse(any(re.fullmatch(r"n2d-p11-(act|cam|block|real|martial|fantasy)-t[0-9]+", x)
+                                 for x in ids))
+            self.assertEqual(result["dependencies"], [])
+        for rid in ("n2d-p12-tpl-segment", "n2d-p12-tpl-sound", "n2d-p12-tpl-boundary"):
+            self.assertIn(f"<!-- {rid.upper()} -->", resource(rid)["content"])
+
+    def test_edit_preserves_existing_p11_task_chains(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "task-definitions.json", "tasks")
+        self.assertEqual([f"N2D-P11-T{i:02d}" for i in range(1, 6)],
+                         [k for k in registry if re.fullmatch(r"N2D-P11-T\d{2}", k)])
+        for pack in ("ACT", "CAM", "BLOCK", "EDIT"):
+            for n in range(1, 4):
+                self.assertEqual(task(f"N2D-P11-{pack}-T{n:02d}")["dependencies"], [])
+
+    def test_p11_act_cam_block_edit_modules_match_complete_source_files(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "resource-registry.json", "resources")
+        targets = [
+            item for item in registry.values()
+            if re.fullmatch(r"n2d-p11-(act|cam|block|edit)-m\d{2}", item["id"])
+        ]
+        self.assertEqual(len(targets), 26)
+        expected_counts = {"act": 6, "cam": 7, "block": 7, "edit": 6}
+        actual_counts = {name: 0 for name in expected_counts}
+
+        for item in targets:
+            package = re.fullmatch(r"n2d-p11-(act|cam|block|edit)-m\d{2}", item["id"]).group(1)
+            actual_counts[package] += 1
+            with self.subTest(resource=item["id"]):
+                self.assertIs(item.get("include_nested_anchors"), True)
+                anchor = item.get("anchor")
+                self.assertTrue(anchor)
+                source = (root / item["path"]).read_text(encoding="utf-8")
+                marker = f"<!-- {anchor} -->"
+                self.assertEqual(source.count(marker), 1)
+                self.assertEqual(len(re.findall(r"(?m)^# .+$", source)), 1)
+                module_markers = re.findall(
+                    r"(?m)^<!--\s*(N2D-P11-(?:ACT|CAM|BLOCK|EDIT)-M\d{2})\s*-->\s*$",
+                    source,
+                )
+                self.assertEqual(module_markers, [anchor])
+                # These 26 registered module files each contain exactly one module
+                # anchor and no following registered module/task boundary. The
+                # independently read source file is therefore the full expected
+                # payload; do not derive expected content through extract/resource.
+                expected = source
+                actual = resource(item["id"])["content"]
+                self.assertEqual(actual, expected)
+
+        self.assertEqual(actual_counts, expected_counts)
+
+    def test_p11_module_source_equality_rejects_truncation_and_boundary_leak(self):
+        root = Path(__file__).resolve().parents[1]
+        item = index(root, "resource-registry.json", "resources")["n2d-p11-act-m01"]
+        expected = (root / item["path"]).read_text(encoding="utf-8")
+        actual = resource(item["id"])["content"]
+        self.assertEqual(actual, expected)
+        with self.assertRaises(AssertionError):
+            self.assertEqual(actual[:-1], expected)
+        with self.assertRaises(AssertionError):
+            self.assertEqual(actual + "\n<!-- N2D-P11-ACT-M99 -->\nleaked next module\n", expected)
+
+    def test_real_independent_tasks_and_exact_module_extraction(self):
+        root = Path(__file__).resolve().parents[1]
+        for n in range(1, 4):
+            tid = f"N2D-P11-REAL-T{n:02d}"
+            result = task(tid)
+            self.assertEqual(result["dependency_order"], [])
+            ids = {r["id"] for r in result["resources"]}
+            self.assertEqual({rid for rid in ids if "-real-" in rid},
+                             {tid.lower(), "n2d-p11-real-m01", "n2d-p11-real-m06"})
+            self.assertIn("n2d-p11-tpl-shot", ids)
+            self.assertEqual("n2d-p11-m09" in ids, n > 1)
+            body = resource(tid.lower())["content"]
+            self.assertEqual(re.findall(r"<!-- (N2D-P11-REAL-T\d+) -->", body), [tid])
+        for n in range(1, 7):
+            item = resource(f"n2d-p11-real-m{n:02d}")
+            source = (root / item["path"]).read_text(encoding="utf-8")
+            self.assertEqual(item["content"].strip(), source.strip())
+
+    def test_real_conditions_and_absent_branches(self):
+        cases = {
+            "body_motion": "real-m02", "dynamic_state": "m07 tpl-state world-state-contract real-m02",
+            "motion_continuity": "real-m02 tpl-state", "action_camera": "real-m03 real-m02 cam-m01",
+            "style_signature": "real-m04", "multi_person": "real-m05",
+            "complex_action": "combat-construction-and-load", "camera_geometry": "cam-m02",
+            "camera_optics": "cam-m03", "camera_movement": "cam-m04", "camera_framing": "cam-m05",
+            "acting_reaction": "act-m02 act-m04", "acting_dialogue": "act-m03",
+            "spatial_layout": "block-m02 block-m06", "crowd_layout": "real-m05 block-m04",
+            "prop_interaction": "block-m05 real-m02", "shot_assembly": "edit-m02",
+            "transition_design": "edit-m03", "continuity_boundary": "edit-m04",
+            "cross_professional_review": "professional-review-contract",
+            "upstream_recovery": "professional-review-contract",
+        }
+        tid = "N2D-P11-REAL-T01"
+        self.assertEqual(set(task(tid)["optional_context_choices"]), set(cases))
+        baseline = {r["id"] for r in task(tid, context=dict.fromkeys(cases, False))["resources"]}
+        for key, names in cases.items():
+            with self.subTest(key=key):
+                ids = {r["id"] for r in task(tid, context={key: True})["resources"]}
+                self.assertTrue({"n2d-p11-" + name for name in names.split()} <= ids - baseline)
+                self.assertEqual("n2d-p11-real-m05" in ids, key in {"multi_person", "crowd_layout"})
+                self.assertEqual("n2d-p11-real-m04" in ids, key == "style_signature")
+        style = resource("n2d-p11-real-m04")
+        self.assertTrue(style["path"].endswith("/style-library/index.md"))
+        self.assertIn("速查索引", style["content"])
+        self.assertIn("风格详解卡：统一写作结构", style["content"])
+        self.assertNotIn("n2d-p11-real-m03", baseline)
+
+    def test_real_composite_does_not_execute_other_tasks(self):
+        for n in range(1, 4):
+            tid = f"N2D-P11-REAL-T{n:02d}"
+            context = dict.fromkeys(task(tid)["optional_context_choices"], True)
+            result = task(tid, context=context)
+            ids = [r["id"] for r in result["resources"]]
+            self.assertEqual(result["dependency_order"], [])
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertEqual([rid for rid in ids if re.search(r"-t\d+$", rid)], [tid.lower()])
+            for pack in ("act", "cam", "block", "edit"):
+                self.assertIn(f"p11-{pack}-entry", ids)
+            for m in range(1, 7):
+                self.assertIn(f"n2d-p11-real-m{m:02d}", ids)
+            self.assertLess(ids.index("n2d-p11-real-m02"), ids.index("n2d-p11-real-m03"))
+
+    def test_real_invalid_context_anchors_and_dependencies(self):
+        for invalid in ("true", 1, None, []):
+            with self.assertRaises(ConfigError) as error:
+                task("N2D-P11-REAL-T02", context={"action_camera": invalid})
+            self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+        rid = "n2d-p11-real-m04"
+        item = resource(rid)
+        for source, code in [(item["content"], "ANCHOR_MISSING"),
+                             (item["content"] * 2, "ANCHOR_AMBIGUOUS")]:
+            with self.assertRaises(ConfigError) as error:
+                extract(source, item["anchor"] if code == "ANCHOR_AMBIGUOUS" else "WRONG")
+            self.assertEqual(error.exception.code, code)
+        for dep, code in [("missing", "RESOURCE_NOT_FOUND"), (rid, "RESOURCE_DEPENDENCY_CYCLE")]:
+            with self.assertRaises(ConfigError) as error:
+                dependency_order([rid], {rid: {"dependencies": [dep]}},
+                                 "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
+            self.assertEqual(error.exception.code, code)
+
+    def test_martial_tasks_and_complete_sources(self):
+        root = Path(__file__).resolve().parents[1]
+        for n in range(1, 4):
+            tid = f"N2D-P11-MARTIAL-T{n:02d}"
+            result = task(tid)
+            self.assertEqual(result["dependency_order"], [])
+            resources = {r["id"]: r["content"] for r in result["resources"]}
+            self.assertEqual(re.findall(r"<!-- (N2D-P11-MARTIAL-T\d+) -->", resources[tid.lower()]), [tid])
+            self.assertEqual({i for i in resources if "-martial-" in i},
+                             {tid.lower(), "n2d-p11-martial-m01", "n2d-p11-martial-m06"})
+            self.assertIn("n2d-p11-tpl-shot", resources)
+            self.assertEqual("n2d-p11-combat-construction-and-load" in resources, n == 1)
+            self.assertEqual("n2d-p11-m09" in resources, n > 1)
+            self.assertEqual("n2d-p11-professional-review-contract" in resources, n > 1)
+            if n == 3:
+                self.assertTrue({"n2d-p11-tpl-space", "n2d-p11-tpl-state"} <= resources.keys())
+        for suffix in [f"m{i:02d}" for i in range(1, 7)] + ["character-styles", "scene-presets"]:
+            item = resource("n2d-p11-martial-" + suffix)
+            self.assertEqual(item["content"].strip(), (root / item["path"]).read_text(encoding="utf-8").strip())
+
+    def test_martial_preset_selection_is_independent_and_ordered(self):
+        prefix = "n2d-p11-martial-"
+        for n in range(1, 4):
+            for character in (False, True):
+                for scene in (False, True):
+                    result = task(f"N2D-P11-MARTIAL-T{n:02d}", context={
+                        "character_style": character, "scene_preset": scene})
+                    paths = {r["id"]: r["path"] for r in result["resources"]}
+                    self.assertEqual(prefix + "m04" in paths, character or scene)
+                    for enabled, suffix, filename in (
+                        (character, "character-styles", "character-martial-styles.md"),
+                        (scene, "scene-presets", "scene-and-visual-style-presets.md"),
+                    ):
+                        self.assertEqual(prefix + suffix in paths, enabled)
+                        if enabled:
+                            self.assertLess(list(paths).index(prefix + "m04"), list(paths).index(prefix + suffix))
+                            self.assertEqual(Path(paths[prefix + suffix]), Path(paths[prefix + "m04"]).with_name(filename))
+
+    def test_martial_conditional_methods_and_shared_contracts(self):
+        cases = {
+            "body_motion": "martial-m02", "motion_continuity": "martial-m02 tpl-state",
+            "dynamic_state": "m07 tpl-state world-state-contract", "action_camera": "martial-m03 cam-m01",
+            "multi_person": "martial-m05 block-m04 cam-m01 tpl-space tpl-state combat-construction-and-load",
+            "camera_geometry": "cam-m02", "camera_optics": "cam-m03", "camera_movement": "cam-m04",
+            "camera_framing": "cam-m05", "complex_action": "combat-construction-and-load",
+            "acting_reaction": "act-m02 act-m04", "acting_dialogue": "act-m03",
+            "spatial_layout": "block-m02 block-m06 tpl-space", "prop_interaction": "block-m05 martial-m02",
+            "shot_assembly": "edit-m02", "transition_design": "edit-m03", "continuity_boundary": "edit-m04",
+            "mixed_mechanism": "martial-m04", "vfx_handoff": "tpl-vfx",
+            "storyboard_previsualization": "m08 tpl-panel", "character_style": "martial-character-styles",
+            "scene_preset": "martial-scene-presets", "cross_professional_review": "professional-review-contract",
+            "upstream_recovery": "professional-review-contract",
+        }
+        tid = "N2D-P11-MARTIAL-T02"
+        self.assertEqual(set(task(tid)["optional_context_choices"]), set(cases))
+        base = {r["id"] for r in task(tid, context=dict.fromkeys(cases, False))["resources"]}
+        for key, names in cases.items():
+            with self.subTest(key=key):
+                ids = {r["id"] for r in task(tid, context={key: True})["resources"]}
+                self.assertTrue({"n2d-p11-" + name for name in names.split()} <= ids)
+                self.assertEqual("n2d-p11-martial-m05" in ids, key == "multi_person")
+                self.assertEqual("n2d-p11-martial-m04" in ids, key in {"character_style", "scene_preset", "mixed_mechanism"})
+                if key in {"multi_person", "action_camera"}:
+                    self.assertNotIn("n2d-p11-martial-m02", ids)
+                if key != "cross_professional_review":
+                    self.assertTrue(ids - base)
+        for n in range(1, 4):
+            tid = f"N2D-P11-MARTIAL-T{n:02d}"
+            result = task(tid, context=dict.fromkeys(cases, True))
+            ids = [r["id"] for r in result["resources"]]
+            self.assertEqual(len(ids), len(set(ids)))
+            self.assertEqual([i for i in ids if re.search(r"-t\d+$", i)], [tid.lower()])
+            self.assertTrue({f"n2d-p11-martial-m{i:02d}" for i in range(1, 7)} <= set(ids))
+            self.assertEqual(result["dependency_order"], [])
+
+    def test_martial_rejects_invalid_context_and_broken_resources(self):
+        for invalid in (None, 1, "false", []):
+            with self.assertRaises(ConfigError) as error:
+                task("N2D-P11-MARTIAL-T01", context={"character_style": invalid})
+            self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+        item = resource("n2d-p11-martial-m04")
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry = root / ".agents/skills/ancient-text-to-drama/references/resource-registry.json"
+            registry.parent.mkdir(parents=True)
+            source = root / "index.md"
+            for content, deps, code in (
+                (None, [], "RESOURCE_UNREADABLE"), ("# Missing", [], "ANCHOR_MISSING"),
+                (item["content"] * 2, [], "ANCHOR_AMBIGUOUS"),
+                (item["content"], ["missing"], "RESOURCE_NOT_FOUND"),
+                (item["content"], [item["id"]], "RESOURCE_DEPENDENCY_CYCLE"),
+            ):
+                entry = {"id": item["id"], "path": source.name, "kind": "markdown",
+                         "anchor": item["anchor"], "dependencies": deps}
+                registry.write_text(json.dumps({"schema_version": 1, "resources": [entry]}), encoding="utf-8")
+                if content is not None:
+                    source.write_text(content, encoding="utf-8")
+                with self.assertRaises(ConfigError) as error:
+                    resource(item["id"], root=root)
+                self.assertEqual(error.exception.code, code)
+
+class FantasyResourceTests(unittest.TestCase):
+    prefix = "n2d-p11-fantasy-"
+
+    def assemble(self, number=1, **context):
+        tid = f"N2D-P11-FANTASY-T{number:02d}"
+        result = task(tid, context=context)
+        self.assertEqual(result["dependency_order"], [])
+        ids = [r["id"] for r in result["resources"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual([i for i in ids if re.search(r"-t\d+$", i)], [tid.lower()])
+        return {r["id"]: r["content"] for r in result["resources"]}
+
+    def test_independent_tasks_and_source_coverage(self):
+        root = Path(__file__).resolve().parents[1]
+        for n in range(1, 4):
+            tid = f"N2D-P11-FANTASY-T{n:02d}"
+            base = self.assemble(n)
+            self.assertEqual(set(base), {tid.lower(), self.prefix + "m01", self.prefix + "m07", "n2d-p11-m01"})
+            self.assertEqual(re.findall(r"<!-- (N2D-P11-FANTASY-T\d+) -->", base[tid.lower()]), [tid])
+            keys = task(tid)["optional_context_choices"]
+            self.assertEqual(base, self.assemble(n, **dict.fromkeys(keys, False)))
+            combined = self.assemble(n, **dict.fromkeys(keys, True))
+            self.assertTrue({self.prefix + f"m{i:02d}" for i in range(1, 8)} <= combined.keys())
+            self.assertTrue({f"p11-{pack}-entry" for pack in ("act", "cam", "block", "edit")} <= combined.keys())
+        # Reassemble each segmented file in source order to detect gaps and overlap.
+        files = {}
+        for rid, entry in index(root, "resource-registry.json", "resources").items():
+            if (rid.startswith(self.prefix) or rid == "n2d-p11-tpl-vfx") and "/references/" in entry["path"]:
+                files.setdefault(entry["path"], []).append(combined[rid])
+        self.assertEqual(len(files), 11)
+        for path, fragments in files.items():
+            source = (root / path).read_text(encoding="utf-8")
+            self.assertEqual("".join(sorted(fragments, key=source.index)), source, path)
+
+    def test_camera_section_boundaries(self):
+        for key, expected in (("action_camera", "123478"), ("protective_feedback", "1234678"),
+                              ("close_action", "12345678")):
+            data = self.assemble(**{key: True})
+            self.assertTrue({"p11-cam-entry", "n2d-p11-cam-m01", "n2d-p11-tpl-shot"} <= data.keys())
+            sections = [s for rid, body in data.items()
+                        if rid == self.prefix + "m03" or rid.startswith(self.prefix + "camera-")
+                        for s in re.findall(r"^## (\d+)\.", body, re.M)]
+            self.assertEqual(sorted(sections), list(expected))
+        remote = self.assemble(2, persistent_effect=True, camera_optics=True)
+        self.assertNotIn(self.prefix + "camera-close", remote)
+        self.assertNotIn(self.prefix + "camera-feedback", remote)
+        self.assertIn("n2d-p11-cam-m03", remote)
+
+    def test_presets_and_artifact_are_independent(self):
+        choices = {"character_signature": "preset-character", "scene_preset": "preset-scene",
+                   "visual_style": "preset-style", "artifact_design": "m06"}
+        for mask in range(16):
+            ctx = {key: bool(mask & (1 << i)) for i, key in enumerate(choices)}
+            data = self.assemble(3, **ctx)
+            for key, suffix in choices.items():
+                self.assertEqual(self.prefix + suffix in data, ctx[key])
+            self.assertEqual(self.prefix + "presets" in data, bool(mask & 7))
+            self.assertEqual(self.prefix + "m02" in data, ctx["artifact_design"])
+
+    def test_scale_and_battlefield_branches(self):
+        cases = {
+            "scale_domain": "m04", "formations": "m04 formations", "ink_vfx": "m02 m04 ink",
+            "ultimate_arrays": "m04 formations arrays",
+            "battlefield": "m05 battle-color battle-scale battle-background",
+            "continuous_motion": "m05 battle-motion", "form_change": "m02 m05 battle-change m06",
+            "long_take_battle": "m03 m05 battle-color battle-scale battle-background",
+        }
+        scope = set(" ".join(cases.values()).split())
+        for key, names in cases.items():
+            data = self.assemble(**{key: True})
+            self.assertEqual({s for s in scope if self.prefix + s in data}, set(names.split()), key)
+        data = self.assemble(2, ultimate_arrays=True, ink_vfx=True, long_take_battle=True)
+        self.assertTrue({"n2d-p11-block-m04", "n2d-p11-cam-m04", "n2d-p11-tpl-space",
+                         "n2d-p11-combat-construction-and-load", self.prefix + "arrays",
+                         self.prefix + "ink", self.prefix + "formations"} <= data.keys())
+        self.assertNotIn(self.prefix + "camera-close", data)
+
+    def test_state_review_and_recovery(self):
+        for key in ("persistent_effect", "dynamic_state", "continuous_motion", "form_change"):
+            data = self.assemble(2, **{key: True})
+            self.assertTrue({"n2d-p11-m07", "n2d-p11-tpl-state", "n2d-p11-world-state-contract"} <= data.keys())
+        data = self.assemble(3, upstream_recovery=True, director_review=True, complex_action=True,
+                             dynamic_cast=True, storyboard_previsualization=True)
+        self.assertTrue({"workflow-anchors", "n2d-p11-professional-review-contract", "n2d-p11-m09",
+                         "n2d-p11-tpl-panel"} <= data.keys())
+
+    def test_invalid_decisions_and_broken_section_links(self):
+        for invalid in (1, "true", None, []):
+            with self.assertRaises(ConfigError) as err:
+                self.assemble(close_action=invalid)
+            self.assertEqual(err.exception.code, "INVALID_CONTEXT")
+        rid = self.prefix + "camera-close"
+        item = resource(rid)
+        for content, code in [("", "ANCHOR_MISSING"), (item["content"] * 2, "ANCHOR_AMBIGUOUS")]:
+            with self.assertRaises(ConfigError) as err:
+                extract(content, item["anchor"])
+            self.assertEqual(err.exception.code, code)
+        for dep, code in [("missing", "RESOURCE_NOT_FOUND"), (rid, "RESOURCE_DEPENDENCY_CYCLE")]:
+            with self.assertRaises(ConfigError) as err:
+                dependency_order([rid], {rid: {"dependencies": [dep]}},
+                                 "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
+            self.assertEqual(err.exception.code, code)
+
+
+    def test_act_au_dictionary_covers_source_inventory_and_separates_non_au_signals(self):
+        root = Path(__file__).resolve().parents[1]
+        path = root / ".agents/skills/acting-performance-design/references/facs-au-dictionary.md"
+        self.assertTrue(path.is_file(), "ACT-M05 complete AU dictionary must exist")
+        content = path.read_text(encoding="utf-8")
+        for section in (
+            "## 一、上半脸", "## 二、下半脸", "## 三、眼睑与眨眼补充",
+            "## 四、头位、视线与自主神经信号（非 AU）",
+            "## 五、易混 AU 对照", "## 查阅与使用规则",
+            "## 来源与许可记录", "## MIT License",
+        ):
+            with self.subTest(section=section):
+                self.assertIn(section, content)
+        expected_aus = (
+            1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,
+            19, 20, 22, 23, 24, 25, 26, 27, 28, 43, 44, 45, 46,
+        )
+        for au in expected_aus:
+            with self.subTest(au=au):
+                self.assertRegex(content, rf"(?m)^\| AU{au} \|")
+        for pair in ("AU6 与 AU7", "AU10 与 AU15", "AU12 与 AU14",
+                     "AU23 与 AU24", "AU25、AU26 与 AU27", "AU1 与 AU2",
+                     "惊讶与恐惧", "真笑与社交笑"):
+            with self.subTest(pair=pair):
+                self.assertIn(pair, content)
+        self.assertIn("不是 AU", content)
+        self.assertIn("不得", content)
+        self.assertIn("不作为可验证的心理、生理规律", content)
+        self.assertIn("Copyright (c) 2026 Short-Drama Director Suite contributors", content)
+        self.assertIn("fe56359963c38cefec0aa48ec1991eec3e2ad96d", content)
+        self.assertNotIn("<!-- N2D-P11-ACT-M06 -->", content)
+
+
+class ActM01ObjectiveActionContractTests(unittest.TestCase):
+    """Regression protection for ACT-M01 method text; not an automated acting-quality evaluator."""
+
+    def test_act_m01_resource_is_the_registered_complete_method_source(self):
+        root = Path(__file__).resolve().parents[1]
+        rid = "n2d-p11-act-m01"
+        registry = index(root, "resource-registry.json", "resources")
+        self.assertIn(rid, registry)
+        entry = registry[rid]
+        self.assertEqual(
+            entry["path"],
+            ".agents/skills/acting-performance-design/references/core.md",
+        )
+        self.assertEqual(entry["anchor"], "N2D-P11-ACT-M01")
+        self.assertTrue(entry["include_nested_anchors"])
+
+        source = (root / entry["path"]).read_text(encoding="utf-8")
+        loaded = resource(rid, root=root)
+        self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
+        self.assertEqual(loaded["content"], source)
+
+    def test_act_m01_five_pillars_retain_grounding_and_observable_action_constraints(self):
+        content = resource("n2d-p11-act-m01")["content"]
+        required_contracts = (
+            "此刻想达成什么",
+            "目标区别于情绪",
+            "以剧本及人物事实为依据",
+            "无高代价不虚构威胁",
+            "通过声量、停顿、姿态、视线或事务改变表现策略",
+            "记录触发、变化前后及可见标记",
+            "没有依据时不臆造隐藏动机，不改台词",
+            "最后落实镜头可见动作与余态",
+            "不能提前演出角色尚不知道的结局",
+            "不要求每个背景人物都有独立冲突、超级目标或隐秘动机",
+        )
+        for clause in required_contracts:
+            with self.subTest(clause=clause):
+                self.assertIn(clause, content)
+
+    def test_act_m01_synthetic_positive_cases_preserve_script_grounded_behavior(self):
+        content = resource("n2d-p11-act-m01")["content"]
+        # Positive examples are sourced only from the module's original fictional examples.
+        positive_cases = {
+            "店主请求客人延期付款": (
+                "目标明确，先解释账目，听到拒绝后停止翻账",
+                "若剧本仍坚持原请求，不强制改策略",
+            ),
+            "独处抄书": (
+                "目标是完成抄写，手部事务与注意力成立",
+                "不补对手、危机或潜台词",
+            ),
+            "侍者保持静立等待": (
+                "礼仪和任务支持静止",
+                "不强加搓手或低头，不凭姿态推断恐惧",
+            ),
+        }
+        for scene, clauses in positive_cases.items():
+            with self.subTest(scene=scene):
+                self.assertIn(scene, content)
+                for clause in clauses:
+                    self.assertIn(clause, content)
+
+    def test_act_m01_synthetic_negative_cases_keep_unsupported_inference_out(self):
+        content = resource("n2d-p11-act-m01")["content"]
+        # Negative boundaries: do not invent pressure, motives, readable signals or foreknowledge.
+        forbidden_inferences = (
+            "无高代价不虚构威胁",
+            "没有依据时不臆造隐藏动机，不改台词",
+            "不能由抱臂推断敌意",
+            "不能提前演出角色尚不知道的结局",
+            "不把单一呼吸当心理证据",
+        )
+        for clause in forbidden_inferences:
+            with self.subTest(clause=clause):
+                self.assertIn(clause, content)
+
+
+
+class ActEmotionRecipeTests(unittest.TestCase):
+    def test_emotion_recipe_resource_preserves_source_inventory_and_license(self):
+        root = Path(__file__).resolve().parents[1]
+        rid = "n2d-p11-act-emotion-recipes"
+        path = ".agents/skills/acting-performance-design/references/facs-emotion-recipes.md"
+        registry = index(root, "resource-registry.json", "resources")
+        self.assertIn(rid, registry)
+        entry = registry[rid]
+        self.assertEqual(entry["path"], path)
+        self.assertEqual(entry["anchor"], "N2D-P11-ACT-EMOTION-RECIPES")
+        self.assertEqual(entry["kind"], "markdown")
+        self.assertFalse(entry.get("dependencies"))
+        self.assertEqual(sum(item["path"] == path for item in registry.values()), 1)
+        self.assertEqual(sum(item.get("anchor") == entry["anchor"] for item in registry.values()), 1)
+
+        source = (root / path).read_text(encoding="utf-8")
+        loaded = resource(rid, root=root)
+        self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
+        # Reconstruct the upstream source file (excluding our anchor marker and local provenance appendix)
+        # and verify its Git blob SHA against the pinned source commit.
+        import hashlib
+        upstream = loaded["content"].replace("<!-- N2D-P11-ACT-EMOTION-RECIPES -->\n", "", 1)
+        upstream = upstream.split("\n\n---\n\n## 来源与许可记录\n", 1)[0] + "\n"
+        blob = hashlib.sha1(f"blob {len(upstream.encode('utf-8'))}\0".encode("ascii")
+                            + upstream.encode("utf-8")).hexdigest()
+        self.assertEqual(blob, "3aade0634e06df46bd980940d484bef1aa04bd5d")
+        for section in ("## A. 七大基本情绪", "## B. 笑的家族",
+                        "## C. 控制与压抑类", "## D. 心动与弱势类",
+                        "## E. 掌控与高光类", "## 快速选用表",
+                        "## 来源与许可记录", "## MIT License"):
+            with self.subTest(section=section):
+                self.assertIn(section, loaded["content"])
+        for recipe in ("A1 快乐", "A2 悲伤", "A3 愤怒", "A4 恐惧", "A5 惊讶",
+                       "A6 厌恶", "A7 轻蔑", "B1 杜乡真笑", "B2 社交假笑",
+                       "B3 玩味", "B4 苦笑", "C1 抿唇决心", "C2 高度隐忍",
+                       "C3 紧张", "C4 口是心非", "C5 撒谎", "D1 害羞",
+                       "D2 愣住", "D3 痛苦", "D4 哭", "D5 疲惫",
+                       "E1 挑眉", "E2 来兴致", "E3 单眼 wink", "E4 傲慢", "E5 释然"):
+            with self.subTest(recipe=recipe):
+                self.assertIn(recipe, loaded["content"])
+        self.assertIn("3aade0634e06df46bd980940d484bef1aa04bd5d", loaded["content"])
+        self.assertIn("5b7befe9d5ecde9ee4e624adf4456d4fe89aca2f", loaded["content"])
+        self.assertIn("af3d443ac2edc66dd0eb990c4a8fac2a604df222", loaded["content"])
+        self.assertIn("Copyright (c) 2026 Short-Drama Director Suite contributors", loaded["content"])
+        self.assertIn("THE SOFTWARE IS PROVIDED \"AS IS\"", loaded["content"])
+
+    def test_emotion_recipe_lookup_is_independent_across_all_act_tasks(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "resource-registry.json", "resources")
+        task_registry = index(root, "task-definitions.json", "tasks")
+        rid = "n2d-p11-act-emotion-recipes"
+        for number in range(1, 4):
+            task_id = f"N2D-P11-ACT-T{number:02d}"
+            definition = task_registry[task_id]
+            self.assertEqual(definition["optional_context_choices"]["emotion_recipe_lookup"], [True, False])
+            matches = [x for x in definition["conditional_resources"] if x["resource_id"] == rid]
+            self.assertEqual(len(matches), 1)
+            self.assertEqual(matches[0]["condition"],
+                             {"op": "eq", "key": "emotion_recipe_lookup", "value": True, "optional": True})
+            default_ids = [x["id"] for x in task(task_id)["resources"]]
+            false_ids = [x["id"] for x in task(task_id, context={"emotion_recipe_lookup": False})["resources"]]
+            true_ids = [x["id"] for x in task(task_id, context={"emotion_recipe_lookup": True})["resources"]]
+            self.assertNotIn(rid, default_ids)
+            self.assertNotIn(rid, false_ids)
+            self.assertEqual(true_ids.count(rid), 1)
+
+            # Each lookup trigger must be independent; all six combinations are explicit.
+            for facs, au, recipes in ((True, False, False), (False, True, False),
+                                      (False, False, True), (True, True, False),
+                                      (True, False, True), (False, True, True),
+                                      (True, True, True), (False, False, False)):
+                ctx = {"facs_detail": facs, "au_dictionary_lookup": au,
+                       "emotion_recipe_lookup": recipes}
+                ids = {x["id"] for x in task(task_id, context=ctx)["resources"]}
+                self.assertEqual("n2d-p11-act-m05" in ids, facs)
+                self.assertEqual("n2d-p11-act-au-dictionary" in ids, au)
+                self.assertEqual(rid in ids, recipes)
+            for invalid in ("true", 1, None, []):
+                with self.assertRaises(ConfigError) as error:
+                    task(task_id, context={"emotion_recipe_lookup": invalid})
+                self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+
+    def test_act_skill_explains_independent_recipe_lookup(self):
+        root = Path(__file__).resolve().parents[1]
+        skill = (root / ".agents/skills/acting-performance-design/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("emotion_recipe_lookup=true", skill)
+        self.assertIn("配方仅为候选", skill)
+        self.assertIn("au_dictionary_lookup=true", skill)
+
+class HorizontalDispatchTests(unittest.TestCase):
+    def test_controller_examples_resolve_without_vertical_task_execution(self):
+        root = Path(__file__).resolve().parents[1]
+        controller = (root / ".agents/skills/ancient-text-to-drama/SKILL.md").read_text(encoding="utf-8")
+        rows = [line for line in controller.splitlines() if line.startswith("|") and "N2D-ENTRY-P11-" in line]
+        cases = {"ACT": ("dialogue_or_listening", "act-m03"), "CAM": ("optics_and_focus", "cam-m03"),
+                 "BLOCK": ("spatial_layout", "block-m02"), "EDIT": ("shot_assembly", "edit-m02"),
+                 "REAL": ("body_motion", "real-m02"), "MARTIAL": ("character_style", "martial-character-styles"),
+                 "FANTASY": ("protective_feedback", "fantasy-camera-feedback")}
+        seen = set()
+        for row in rows:
+            for tid in re.findall(r"N2D-P11-[A-Z]+-T\d+", row):
+                key, suffix = cases[tid.split("-")[2]]
+                with self.subTest(tid=tid):
+                    result = task(tid, context={key: True})
+                    self.assertEqual(result["dependency_order"], [])
+                    ids = [x["id"] for x in result["resources"]]
+                    self.assertIn("n2d-p11-" + suffix, ids)
+                    self.assertIn(tid.lower(), ids)
+                    self.assertFalse(any(re.fullmatch(r"n2d-p11-t\d+", i) for i in ids))
+                    if key in {"dialogue_or_listening", "optics_and_focus", "spatial_layout"}:
+                        self.assertFalse(any(re.match(r"n2d-p11-(real|martial|fantasy)-", i) for i in ids))
+                    if key == "protective_feedback":
+                        self.assertNotIn("n2d-p11-fantasy-camera-close", ids)
+                    seen.add(tid)
+        self.assertEqual(len(seen), 21)
+
+    def test_extracted_director_tasks_preserve_specialist_handoffs(self):
+        for number, packs in [(2, ("ACT", "BLOCK")), (3, ("CAM", "REAL", "MARTIAL", "FANTASY")),
+                              (4, ("EDIT",)), (5, ("ACT", "BLOCK", "CAM", "REAL", "MARTIAL", "FANTASY", "EDIT"))]:
+            content = resource(f"n2d-p11-t{number:02d}")["content"]
+            suffix = "T03" if number == 5 else "T01"
+            for pack in packs:
+                self.assertIn(f"N2D-P11-{pack}-{suffix}", content)
+                if number != 5:
+                    self.assertIn(f"N2D-P11-{pack}-T02", content)
+                    self.assertIn("纯诊断不写回", content)
+                    self.assertIn("恢复原任务", content)
+
+
+class P11LegacyModuleCutoverTests(unittest.TestCase):
+    def test_legacy_p11_modules_are_retired_and_templates_have_unique_sources(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "resource-registry.json", "resources")
+
+        for resource_id in ("n2d-p11-m02", "n2d-p11-m03", "n2d-p11-m04",
+                            "n2d-p11-m05", "n2d-p11-m06"):
+            with self.subTest(resource_id=resource_id):
+                self.assertNotIn(resource_id, registry)
+
+        retired_paths = (
+            ".agents/skills/storyboard-development/references/blocking-and-spatial-design.md",
+            ".agents/skills/storyboard-development/references/acting-and-action-design.md",
+            ".agents/skills/storyboard-development/references/cinematic-shot-design.md",
+            ".agents/skills/storyboard-development/references/action-and-combat-design.md",
+            ".agents/skills/storyboard-development/references/spell-and-vfx-design.md",
+        )
+        for relative in retired_paths:
+            with self.subTest(path=relative):
+                self.assertFalse((root / relative).exists())
+
+        action_entry = registry["n2d-p11-tpl-action"]
+        self.assertEqual(
+            action_entry["path"],
+            ".agents/skills/storyboard-development/references/shared/combat-construction-and-load.md",
+        )
+        self.assertEqual(action_entry["anchor"], "N2D-P11-TPL-ACTION")
+        self.assertEqual(sum(item.get("anchor") == "N2D-P11-TPL-ACTION" for item in registry.values()), 1)
+        shared_action = resource("n2d-p11-combat-construction-and-load", root=root)
+        self.assertNotIn("<!-- N2D-P11-TPL-ACTION -->", shared_action["content"])
+        self.assertIn("n2d-p11-tpl-action",
+                      [item["id"] for item in shared_action["resolved_dependencies"]])
+        action = resource("n2d-p11-tpl-action", root=root)
+        self.assertIn("动作任务｜剧本依据｜参与者与动机", action["content"])
+        self.assertIn("摄影可见范围｜节奏及声音｜后态事件", action["content"])
+
+        vfx_entry = registry["n2d-p11-tpl-vfx"]
+        self.assertEqual(
+            vfx_entry["path"],
+            ".agents/skills/fantasy-combat-design/references/templates-and-review.md",
+        )
+        self.assertEqual(vfx_entry["anchor"], "N2D-P11-TPL-VFX")
+        self.assertFalse(vfx_entry.get("include_nested_anchors", False))
+        self.assertEqual(sum(item.get("anchor") == "N2D-P11-TPL-VFX" for item in registry.values()), 1)
+        vfx = resource("n2d-p11-tpl-vfx", root=root)
+        self.assertIn("剧本机制及定位", vfx["content"])
+        self.assertIn("持续/消散及后态", vfx["content"])
+
+        # FANTASY-M07 and its nested template are extracted as disjoint resources.
+        fantasy_review = resource("n2d-p11-fantasy-m07", root=root)
+        self.assertNotIn("<!-- N2D-P11-TPL-VFX -->", fantasy_review["content"])
+        dependency_ids = [item["id"] for item in fantasy_review["resolved_dependencies"]]
+        self.assertNotIn("n2d-p11-tpl-vfx", dependency_ids)
+        fantasy_plain = task("N2D-P11-FANTASY-T01", root=root, context={"spell_energy": False})
+        self.assertNotIn("n2d-p11-tpl-vfx", [item["id"] for item in fantasy_plain["resources"]])
+        fantasy_vfx = task("N2D-P11-FANTASY-T01", root=root, context={"spell_energy": True})
+        self.assertIn("n2d-p11-tpl-vfx", [item["id"] for item in fantasy_vfx["resources"]])
+
+    def test_p11_t02_and_t03_assemble_only_new_specialist_routes(self):
+        root = Path(__file__).resolve().parents[1]
+        t02 = task("N2D-P11-T02", root=root, context={"complex_space": False})
+        t02_ids = [item["id"] for item in t02["resources"]]
+        self.assertIn("n2d-p11-block-t01", t02_ids)
+        self.assertIn("n2d-p11-act-t01", t02_ids)
+        for legacy in ("n2d-p11-m02", "n2d-p11-m03"):
+            self.assertNotIn(legacy, t02_ids)
+
+        camera_only = task(
+            "N2D-P11-T03", root=root,
+            context={"real_action": False, "martial_action": False,
+                     "fantasy_action": False, "style_fit": False},
+        )
+        camera_ids = [item["id"] for item in camera_only["resources"]]
+        self.assertIn("n2d-p11-cam-t01", camera_ids)
+        for specialist in ("n2d-p11-real-t01", "n2d-p11-martial-t01",
+                           "n2d-p11-fantasy-t01"):
+            self.assertNotIn(specialist, camera_ids)
+
+        mixed = task(
+            "N2D-P11-T03", root=root,
+            context={"real_action": True, "martial_action": True,
+                     "fantasy_action": True, "style_fit": False},
+        )
+        mixed_ids = [item["id"] for item in mixed["resources"]]
+        self.assertIn("n2d-p11-cam-t01", mixed_ids)
+        for specialist in ("n2d-p11-real-t01", "n2d-p11-martial-t01",
+                           "n2d-p11-fantasy-t01"):
+            self.assertIn(specialist, mixed_ids)
+        for legacy in ("n2d-p11-m04", "n2d-p11-m05", "n2d-p11-m06"):
+            self.assertNotIn(legacy, mixed_ids)

@@ -4,10 +4,12 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from n2d_video import SECTIONS, compile_video, validate_segment, validate_video
+from n2d_video import SECTIONS, compile_video, validate_segment, validate_video, validate_model_capacity
+from n2d_resources import model_capability
 from n2d_compile import compile_prompt
 from n2d_core import ConfigError
 from n2d_project import query
@@ -69,28 +71,108 @@ class SegmentValidationTests(unittest.TestCase):
         self.assertEqual(result["coverage"]["references"], 1)
 
     def test_model_text_character_boundary(self):
+        # HappyWan's user-confirmed text limit remains a hard configuration edge.
         data = payload()
         data["segment"]["model_key"] = "happywan"
         base = len(compile_video(data)["prompt"])
         data["sections"]["画幅风格"] += "字" * (25000 - base)
         self.assertEqual(len(compile_video(data)["prompt"]), 25000)
+        self.assertEqual(validate_video(data)["status"], "OK")
         data["sections"]["画幅风格"] += "字"
         with self.assertRaises(ConfigError) as error:
             compile_video(data)
         self.assertEqual(error.exception.code, "MODEL_TEXT_LIMIT_EXCEEDED")
-        data["segment"]["model_key"] = "seedance25"
-        with self.assertRaises(ConfigError) as error:
-            compile_video(data)
-        self.assertEqual(error.exception.code, "MODEL_TEXT_LIMIT_EXCEEDED")
+
+    def test_seedance_confirmed_text_character_boundary(self):
+        caps = model_capability("seedance25")
+        self.assertEqual(caps["max_text_characters"], 15000)
+        self.assertIn("用户明确确认", caps["source_note"])
         data = payload()
         data["segment"]["model_key"] = "seedance25"
         base = len(compile_video(data)["prompt"])
         data["sections"]["画幅风格"] += "字" * (15000 - base)
-        self.assertEqual(len(compile_video(data)["prompt"]), 15000)
-        data["sections"]["画幅风格"] += "字"
+        compiled = compile_video(data)
+        self.assertEqual(len(compiled["prompt"]), 15000)
+        self.assertEqual(compiled["section_order"], list(SECTIONS))
+        self.assertEqual(compiled["semantic_status"], "NEEDS_REVIEW")
+        self.assertEqual(validate_video(data)["status"], "OK")
+        for length in (15001, 25001):
+            with self.subTest(length=length):
+                exceeded = payload()
+                exceeded["segment"]["model_key"] = "seedance25"
+                exceeded["sections"]["画幅风格"] += "字" * (length - base)
+                with self.assertRaises(ConfigError) as error:
+                    compile_video(exceeded)
+                self.assertEqual(error.exception.code, "MODEL_TEXT_LIMIT_EXCEEDED")
+                self.assertEqual(validate_video(exceeded)["status"], "ERROR")
+
+    def test_unconfirmed_text_capacity_does_not_block_compilation(self):
+        # An explicit synthetic registered model with an unknown text limit,
+        # not a claim about the real models' confirmed capacity.
+        caps = {**model_capability("seedance25"), "model_key": "synthetic-unknown-limit",
+                "max_text_characters": None}
+        data = payload()
+        data["segment"]["model_key"] = caps["model_key"]
+        with patch("n2d_resources.model_capability", return_value=caps):
+            base = len(compile_video(data)["prompt"])
+            data["sections"]["画幅风格"] += "字" * (25001 - base)
+            compiled = compile_video(data)
+            self.assertEqual(len(compiled["prompt"]), 25001)
+            self.assertEqual(validate_segment(data)["status"], "OK")
+            checked = validate_video(data)
+            self.assertEqual(checked["status"], "PARTIAL")
+            self.assertEqual(
+                [(d["code"], d["severity"]) for d in checked["diagnostics"]],
+                [("MODEL_TEXT_LIMIT_UNKNOWN", "warning")],
+            )
+            self.assertEqual(checked["result"]["compiled"]["sha256"], compiled["sha256"])
+
+    def test_known_model_media_and_duration_limits_remain_independent(self):
+        for key, duration, images, total in (
+            ("seedance25", 30000, 30, 50), ("happywan", 45000, 50, 70)
+        ):
+            with self.subTest(model=key):
+                caps = model_capability(key)
+                limits = {"image": images, "video": 10, "audio": 10}
+                self.assertEqual(caps["max_duration_seconds"], duration // 1000)
+                self.assertEqual(caps["max_reference_counts"], limits)
+                self.assertEqual(caps["max_total_references"], total)
+                self.assertEqual(set(caps["reference_types"]), set(limits))
+                def check(ms, counts, expected):
+                    segment = {"planned_generation_duration_ms": ms,
+                               "reference_plan": [{"media_type": kind}
+                                                  for kind, count in counts.items()
+                                                  for _ in range(count)]}
+                    diagnostics = validate_model_capacity(segment, caps)
+                    self.assertEqual({d["code"] for d in diagnostics}, expected)
+                    self.assertTrue(all(d["severity"] == "error" for d in diagnostics))
+                check(duration, limits, set())
+                check(duration + 1, limits, {"MODEL_DURATION_EXCEEDED"})
+                for kind in limits:
+                    # Exceed only one type, keeping all other types empty.
+                    check(duration, {kind: limits[kind] + 1},
+                          {"MODEL_REFERENCE_COUNT_EXCEEDED"})
+                check(duration, {**limits, "audio": 11},
+                      {"MODEL_TOTAL_REFERENCES_EXCEEDED", "MODEL_REFERENCE_COUNT_EXCEEDED"})
+        # Restricted capability fixture exercises the shared unsupported-type branch.
+        restricted = {**model_capability("seedance25"),
+                      "reference_types": ["image"], "max_reference_counts": {"image": 30}}
+        diagnostics = validate_model_capacity(
+            {"planned_generation_duration_ms": 6000, "reference_plan": [{"media_type": "audio"}]},
+            restricted,
+        )
+        self.assertEqual([d["code"] for d in diagnostics], ["MODEL_REFERENCE_TYPE_UNSUPPORTED"])
+
+    def test_seedance_confirmed_capacity_does_not_mask_invalid_structure(self):
+        data = payload()
+        data["segment"]["model_key"] = "seedance25"
+        data["segment"]["reference_plan"][0]["media_type"] = "invalid"
+        checked = validate_video(data)
+        self.assertEqual(checked["status"], "ERROR")
+        self.assertIn("INVALID_MEDIA_TYPE", {d["code"] for d in checked["diagnostics"]})
         with self.assertRaises(ConfigError) as error:
             compile_video(data)
-        self.assertEqual(error.exception.code, "MODEL_TEXT_LIMIT_EXCEEDED")
+        self.assertEqual(error.exception.code, "VIDEO_STRUCTURE_INVALID")
 
     def test_bool_is_not_integer_duration(self):
         data = payload()
@@ -468,6 +550,37 @@ class VideoCLITests(unittest.TestCase):
                               stdin=json.dumps(payload(), ensure_ascii=False))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(result.stdout.startswith("【画幅风格】"))
+
+    def test_seedance_compile_writes_confirmed_limit_and_rejects_overflow(self):
+        data = payload()
+        data["segment"]["model_key"] = "seedance25"
+        base = len(compile_video(data)["prompt"])
+        data["sections"]["画幅风格"] += "字" * (15000 - base)
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "segment.json"
+            output = Path(tmp) / "compiled.txt"
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            result = self.run_cli("compile", "video", "--input", source,
+                                  "--output", output, "--format", "text")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            original = output.read_text(encoding="utf-8")
+            self.assertEqual(original, compile_video(data)["prompt"])
+            self.assertEqual(len(original), 15000)
+            checked = self.run_cli("video-check", "--input", source)
+            self.assertEqual(checked.returncode, 0, checked.stdout + checked.stderr)
+            self.assertEqual(json.loads(checked.stdout)["status"], "OK")
+            data["sections"]["画幅风格"] += "字"
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            failed = self.run_cli("compile", "video", "--input", source,
+                                  "--output", output, "--format", "text")
+            self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+            self.assertEqual(json.loads(failed.stdout)["diagnostics"][0]["code"],
+                             "MODEL_TEXT_LIMIT_EXCEEDED")
+            self.assertEqual(output.read_text(encoding="utf-8"), original)
+            checked = self.run_cli("video-check", "--input", source)
+            self.assertEqual(checked.returncode, 1, checked.stdout + checked.stderr)
+            self.assertIn("MODEL_TEXT_LIMIT_EXCEEDED",
+                          {d["code"] for d in json.loads(checked.stdout)["diagnostics"]})
 
     def test_compile_refuses_to_overwrite_input(self):
         with tempfile.TemporaryDirectory() as tmp:

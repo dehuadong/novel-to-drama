@@ -1,6 +1,6 @@
-# 导演及横向专业技能八包实施设计（待确认）
+# 导演及横向专业技能八包实施设计（已确认）
 
-依据 [专项研究](../research/p11-combat-specialist-engines-research.md) R01—R07，关联 [Issue #242](https://github.com/dehuadong/novel-to-drama/issues/242)。本方案属于技能开发，不涉及作品创作。
+依据 [专项研究](../research/p11-combat-specialist-engines-research.md) R01—R07，研究工单：[Issue #242](https://github.com/dehuadong/novel-to-drama/issues/242)；八包专业技能实施总工单：[Issue #244](https://github.com/dehuadong/novel-to-drama/issues/244)。本设计已确认，后续实施按 Issue #244 的分批任务与验收记录推进；本方案属于技能开发，不涉及作品创作。
 
 ## 1. 范围与架构
 重构 storyboard-development，新增 acting-performance-design、cinematography-design、scene-blocking-design、editing-and-transition-design、realistic-combat-design、martial-combat-design、fantasy-combat-design，均位于 .agents/skills/。不新增纵向阶段。剪辑跨P11/P12/P13/P14调用，保留 audio-editing-design 名称及阶段交付职责。各包具备独立入口、设计、诊改、审查、完整专业资源、模板及案例。故事板、FACS、群像、光学及通用审查采用资源模块化，不再拆包。

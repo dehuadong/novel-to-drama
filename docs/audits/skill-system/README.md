@@ -31,6 +31,38 @@
 | 第十三批 | P13声音设计、配音与后期剪辑 | [第十三批审查报告](D13-p13-audio-design-and-post-production-review.md) |
 | 第十四批 | P14提示词组装与最终验收 | [第十四批审查报告](D14-p14-package-assembly-and-final-acceptance-review.md) |
 | 第十五批 | P0—P14全体系集成与七维问题归并 | [第十五批审查报告](D15-p0-p14-integrated-seven-dimension-review.md) |
+| I11-06 | P0—P14专业规则跨层一致性审查（D5） | [I11-06专业规则一致性审查](I11-06-professional-rule-consistency-review.md) |
+| I11-07 | P0—P14事实源归属与职责边界审查（D6） | [I11-07事实源与职责审查](I11-07-fact-source-and-responsibility-review.md) |
+| I11-08 | P0—P4与共享项目基础测试断言语义审查（D7） | [I11-08测试断言语义审查](I11-08-p0-p4-test-assertion-semantic-review.md) |
+| I11-09 | P5—P9阶段及共享开发工具测试断言语义审查（D7） | [I11-09 P5—P9与共享工具测试语义审查](I11-09-p5-p9-and-shared-tool-test-semantic-review.md) |
+| I11-10 | P10视觉资产任务与资源装配测试断言语义审查（D7） | [I11-10 P10视觉资产测试语义审查](I11-10-p10-visual-asset-test-semantic-review.md) |
+| I11-11 | P11故事板结构、状态事件与摄影投影测试断言语义审查（D7） | [I11-11 P11故事板/状态/投影测试语义审查](I11-11-p11-storyboard-state-projection-test-semantic-review.md) |
+| I11-12 | P11表演、摄影与场面调度专业方法测试断言语义审查（D7） | [I11-12 ACT/CAM/BLOCK专业方法测试审查](I11-12-p11-acting-camera-blocking-test-semantic-review.md) |
+| I11-13 | P11剪辑转场专业方法测试断言语义审查（D7） | [I11-13 EDIT专业方法测试审查](I11-13-p11-edit-test-semantic-review.md) |
+| I11-14 | P11 REAL写实动作专业方法测试断言语义审查（D7） | [I11-14 REAL专业方法测试审查](I11-14-p11-real-test-semantic-review.md) |
+| I11-15 | P11 MARTIAL武侠动作专业方法测试断言语义审查（D7） | [I11-15 MARTIAL专业方法测试审查](I11-15-p11-martial-test-semantic-review.md) |
+| I11-16 | P11 FANTASY玄幻与超自然专业方法测试断言语义审查（D7） | [I11-16 FANTASY专业方法测试审查](I11-16-p11-fantasy-test-semantic-review.md) |
+| I11-17 | P12视频生成提示词专业方法测试断言语义审查（D7） | [I11-17 P12专业方法测试审查](I11-17-p12-video-prompt-test-semantic-review.md) |
+| I11-18 | P13声音、配音、音乐与声画剪辑专业方法测试断言语义审查（D7） | [I11-18 P13声音专业方法测试审查](I11-18-p13-audio-test-semantic-review.md) |
+| I11-19 | P14全量制作提示词审查、引用展开与交付验收测试断言语义审查（D7） | [I11-19 P14交付与专业审查测试语义审查](I11-19-p14-delivery-test-semantic-review.md) |
+| I11-20 | D7全局测试断言覆盖收敛、历史问题状态复核与AUD-D7-002闭环审查 | [I11-20 D7全局测试覆盖审查](I11-20-d7-global-test-coverage-review.md) |
+| I11-21 | D7共享基础设施测试断言语义补审（CI隔离、CLI、注册共享与资产索引） | [I11-21共享基础设施测试审查](I11-21-shared-infrastructure-test-review.md) |
+| I11-22 | P0—P14路由、模块引用、风格任务装配及相关Fixture测试补审（D7） | [I11-22路由/模块/风格任务装配测试审查](I11-22-p0-p14-routing-module-style-test-review.md) |
+| I11-23 | P10模板、提示词引用与74张风格卡测试语义补审（D7） | [I11-23 P10模板/引用/风格库审查](I11-23-p10-template-prompt-reference-style-library-review.md) |
+| I11-24 | P0—P14资源装配与回退测试逐方法审查（D7） | [I11-24资源装配测试审查](I11-24-n2d-resources-test-review.md) |
+| I11-25 | P10—P12工件路由与原任务恢复验收测试逐方法审查（D7） | [I11-25工件路由与恢复验收审查](I11-25-p10-p12-artifact-routing-acceptance-review.md) |
+| P11-CLOSE-01 | P11故事板场次/事件引用与状态前态校验收口（Issue #516） | [P11-CLOSE-01验收报告](P11-CLOSE-01-storyboard-state-invariants.md) |
+| P11-CLOSE-04 | P11模板条件资源关闭路径负向断言修正（Issue #522） | [P11-CLOSE-04验收报告](P11-CLOSE-04-p11-template-conditional-negative-assertions.md) |
+| P11-CLOSE-05 | ACT/CAM/BLOCK/EDIT注册模块源内容等值测试补强（Issue #524） | [P11-CLOSE-05验收报告](P11-CLOSE-05-p11-module-source-equivalence.md) |
+| P11-CLOSE-06 | P11-T04 storyboard_artifact 条件资源装配核验（Issue #526） | [P11-CLOSE-06验收报告](P11-CLOSE-06-p11-t04-storyboard-artifact-condition.md) |
+| P11-CLOSE-07 | ACT-M01目标—行为因果链方法文本契约回归（Issue #528） | [P11-CLOSE-07验收报告](P11-CLOSE-07-act-m01-objective-action-causality.md) |
+| P11-CLOSE-03 | P12→P11→P12原任务暂停、回退与恢复闭环（Issue #520） | [P11-CLOSE-03验收报告](P11-CLOSE-03-p12-p11-p12-recovery-acceptance.md)（[PR #521](https://github.com/dehuadong/novel-to-drama/pull/521)） |
+| I11-P11-01 | P11导演总包入口诊断与专业审查能力描述收口（Issue #515） | [I11-P11-01整改报告](I11-P11-01-director-entry-capability-remediation.md) |
+| D7-PRE-01 | 三个S1事实复核及两个probable定性预研 | [D7-PRE-01独立研究报告](D7-PRE-01-s1-and-probable-issue-triage.md)（[#506](https://github.com/dehuadong/novel-to-drama/issues/506)） |
+| D7-A-01 | 旧Validator活动测试退役与现行技能结构测试迁移 | [D7-A-01验收报告](D7-A-01-legacy-validator-test-retirement.md)（[#508](https://github.com/dehuadong/novel-to-drama/issues/508)） |
+| D7-A-02 | 历史容量整改（结论已由C01用户决定纠正） | [D7-A-02历史验收报告](D7-A-02-model-text-capacity-remediation.md)（[#510](https://github.com/dehuadong/novel-to-drama/issues/510)） |
+| D7-A-02-C01 | 恢复用户确认的Seedance 15000字符上限及无关平台引用清理 | [C01验收报告](D7-A-02-C01-confirmed-seedance-capacity.md)（[#513](https://github.com/dehuadong/novel-to-drama/issues/513)） |
+| D7-A-03 | 未扫描状态区分与planned引用排除测试纠偏（AUD-D7-030/031） | [D7-A-03验收报告](D7-A-03-scan-state-and-planned-reference-coverage.md)（[#512](https://github.com/dehuadong/novel-to-drama/issues/512)） |
 | G01第三批 | P9编辑、审稿职责与事实源专项审查 | [P9事实源审查报告](G01-P9-editorial-fact-source-review.md) |
 | G01第四批（01） | 测试断言语义审查：旧核验器实现与活动测试残留 | [测试语义审查01](G01-D7-test-assertion-semantic-review-01.md) |
 | G01第四批（02） | 测试断言语义审查：P10资产与P11分镜 | [测试语义审查02](G01-D7-test-assertion-semantic-review-02.md) |
@@ -48,7 +80,8 @@
 
 ## 整改设计
 
-- **全量整改方案**：[`comprehensive-remediation-design.md`](comprehensive-remediation-design.md)。依据D1—D15审查成果，将问题归并为六个有依赖关系的实施包；该方案为已确认的整改执行依据；各实施包按用户确认的顺序独立PR推进。
+- **全体系整改方案（历史设计）**：[`comprehensive-remediation-design.md`](comprehensive-remediation-design.md)。该方案基于D1—D15第十五批的56项问题，文档状态为`design_ready_for_user_review`；不得仅凭旧索引文字推断已获用户确认或实施授权。
+- **D7全局问题归并与整改设计（I11收口后）**：[`D7-global-remediation-design.md`](D7-global-remediation-design.md)，关联[Issue #504](https://github.com/dehuadong/novel-to-drama/issues/504)。以I11-25合并后的最新D7问题登记为基线，归并65项未关闭问题；设计已由用户批准，PR [#505](https://github.com/dehuadong/novel-to-drama/pull/505) 已合并；不含任何后续实现批次授权。
 
 ## 维护规则
 

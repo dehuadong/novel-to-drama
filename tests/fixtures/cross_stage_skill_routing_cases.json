@@ -212,12 +212,35 @@
             "N2D-P11-T05"
           ],
           "modules": [
-            "N2D-P11-M02",
-            "N2D-P11-M03",
-            "N2D-P11-M04",
             "N2D-P11-M07",
             "N2D-P11-M08",
             "N2D-P11-M09"
+          ]
+        },
+        {
+          "skill": "scene-blocking-design",
+          "entry": "N2D-ENTRY-P11-BLOCK",
+          "tasks": [
+            "N2D-P11-BLOCK-T02"
+          ],
+          "modules": [
+            "N2D-P11-BLOCK-M01",
+            "N2D-P11-BLOCK-M02",
+            "N2D-P11-BLOCK-M06",
+            "N2D-P11-BLOCK-M07"
+          ]
+        },
+        {
+          "skill": "cinematography-design",
+          "entry": "N2D-ENTRY-P11-CAM",
+          "tasks": [
+            "N2D-P11-CAM-T02"
+          ],
+          "modules": [
+            "N2D-P11-CAM-M01",
+            "N2D-P11-CAM-M02",
+            "N2D-P11-CAM-M04",
+            "N2D-P11-CAM-M07"
           ]
         }
       ],
@@ -446,8 +469,7 @@
             "N2D-P11-T05"
           ],
           "modules": [
-            "N2D-P11-M02",
-            "N2D-P11-M03",
+            "N2D-P11-M07",
             "N2D-P11-M09"
           ]
         },
@@ -529,9 +551,6 @@
             "N2D-P11-T04"
           ],
           "modules": [
-            "N2D-P11-M02",
-            "N2D-P11-M03",
-            "N2D-P11-M04",
             "N2D-P11-M07"
           ]
         },
@@ -639,9 +658,6 @@
           ],
           "modules": [
             "N2D-P11-M01",
-            "N2D-P11-M02",
-            "N2D-P11-M03",
-            "N2D-P11-M04",
             "N2D-P11-M07",
             "N2D-P11-M08",
             "N2D-P11-M09"

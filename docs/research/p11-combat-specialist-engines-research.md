@@ -286,7 +286,7 @@ R06综合结论：四个专业包为现有 storyboard-development 实质重构�
 
 
 ### R07-D 剪辑、故事板及专业审查组织
-本轮复核 main 的 shot-prompt-design、audio-editing-design、ai-production-prompt-development 三份 SKILL.md 完整入口，结合R06-C/D及本轮参考资源章节索引和开头摘录（非全文条款复核）。建议第八个独立候选 editing-and-transition-design，跨P11/P12/P13/P14横向调用，不增加阶段。P11导演决定叙事目标、批准剪辑策略与切点；剪辑包负责专业方案、组接、节奏、转场、声画关系及诊改，写回所属阶段既有产物；P12负责模型能力、生成段与时间域编译，不把段界等同切点；P13负责独立声音、音乐、配音、混音及后期方案，剪辑专业包承担剪辑方法而不另建声音体系。现有 N2D-P13-T04/M04 与 N2D-P12-M06 的剪辑专业方法迁移、保留阶段协调和编译职责，撤销竞争性简化执行路径；正式编号及 audio-editing-design 是否改名留R07-E，不提前改动。
+本轮复核 main 的 shot-prompt-design、audio-editing-design、ai-production-prompt-development 三份 SKILL.md 完整入口，结合R06-C/D及本轮参考资源章节索引和开头摘录（非全文条款复核）。建议第八个独立候选 editing-and-transition-design，跨P11/P12/P13/P14横向调用，不增加阶段。P11导演决定叙事目标、批准剪辑策略与切点；剪辑包负责专业方案、组接、节奏、转场、声画关系及诊改，写回所属阶段既有产物；P12负责模型能力、生成段与时间域编译，不把段界等同切点；P13负责独立声音、音乐、配音、混音及后期方案，剪辑专业包承担剪辑方法而不另建声音体系。现有 N2D-P13-T04/N2D-P13-M04 与 N2D-P12-M06 的剪辑专业方法迁移、保留阶段协调和编译职责，撤销竞争性简化执行路径；正式编号及 audio-editing-design 是否改名留R07-E，不提前改动。
 | 剪辑候选资源 | 必读条件及方法 |
 |---|---|
 | editing-strategy | 剪辑设计、诊改、审查必读：四模式、六项决策依据、许可窗口、禁切区、隐藏缝、剪辑意图与版本 |

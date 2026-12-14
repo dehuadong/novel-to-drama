@@ -439,6 +439,15 @@ def validate_video(payload):
             diagnostics.extend(compiled.get("node_diagnostics", []))
             result["compiled"] = {"sha256": compiled["sha256"], "section_order": compiled["section_order"],
                                   "semantic_status": compiled["semantic_status"]}
+            # Structural compilation is still valid when the selected model's
+            # text limit is unknown; only the complete capacity review is partial.
+            model_key = payload["segment"].get("model_key")
+            if model_key:
+                from n2d_resources import model_capability
+                caps = model_capability(model_key)
+                if caps is not None and caps.get("max_text_characters") is None:
+                    diagnostics.append(_diag("MODEL_TEXT_LIMIT_UNKNOWN",
+                                             "text character limit unconfirmed", "warning"))
         except ConfigError as exc:
             diagnostics.append(_diag(exc.code, str(exc)))
     errors = [d for d in diagnostics if d["severity"] == "error"]

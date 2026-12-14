@@ -25,7 +25,7 @@ class StyleTaskAssemblyTests(unittest.TestCase):
                 "prop_single": False, "prop_four": False, "empty_white": False, "static_vfx": False, "continuity_review": False,
                 "state_variant": False, "scene_design": False, "prop_design": False, "complex_space": False, "appearance_variant": False, "derivative_variants": False},
         }
-        contexts["N2D-P11-T03"] = {"action_complexity": False, "spell_vfx": False, "style_fit": False}
+        contexts["N2D-P11-T03"] = {"real_action": False, "martial_action": False, "fantasy_action": False, "style_fit": False}
         contexts["N2D-P11-T04"] = {"storyboard_artifact": False}
         contexts["N2D-P12-T02"] = {"storyboard_previsualization": False}
         contexts["N2D-P12-T04"] = {"model_capacity": False, "segment_boundaries": False, "reference_mapping": False,

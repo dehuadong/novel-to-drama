@@ -48,6 +48,20 @@ python scripts/n2d.py check --config FILE --part production --phase P11 --workli
 
 该命令不是旧式全项目验收器，不执行以下工作：逐回正文校勘、完整剧本质量审稿、人物动机/因果判断、镜头空间与动作合理性判断、真实图像/视频/音频效果评价。此类事项由对应阶段专业技能完成。
 
+### 显式核对同一制作产物的两处登记
+
+仅当同一文件同时承担项目清单交付与生产查询职责时，在现有检查命令上同时提供两个选项。项目清单路径相对配置解析出的项目根目录，产物 ID 可重复指定。只核对所属工作线和当前阶段，不能用共享可见性代替所有权。
+
+```bash
+python scripts/n2d.py check --config FILE --part production --phase P11 --workline LINE --project-manifest PATH --paired-artifact BOARD_ID
+```
+
+检查按清单中的 `artifact_manifest` 读取登记，逐项返回 `PAIRED_REGISTRATION`。缺侧、重复、路径不一致、源文件缺失或共同字段冲突返回失败。用 `project query` 单独核实实际记录，登记检查不解析镜头内容，也不按文件名推断两处必需登记。默认命令不寻找额外清单。失败时按[登记与恢复规则](../.agents/skills/ancient-text-to-drama/references/phase-validation-spec.md)修复后复查。
+
+### 共享引用与影响分析
+
+文件所有方的 `shared_with` 控制查询范围。跨工作线构建还需引用方显式声明共享。仅可见但引用未授权的记录会报告 `CROSS_WORKLINE_REFERENCE`，不会沿该边传播变更。目标未进入索引时保留未解析诊断。查询或影响分析返回部分结果时检查诊断，不能据此断言不存在下游影响。
+
 ## 其他工具边界
 
 - `init`：按用户提供的配置初始化项目状态；预演默认不写入，只有明确使用`--apply`才执行写入。

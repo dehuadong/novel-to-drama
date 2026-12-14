@@ -45,13 +45,15 @@ def main(argv=None):
     prompt = sub.add_parser("prompt-check")
     prompt.add_argument("--input", required=True)
     project = sub.add_parser("project")
-    project.add_argument("action", choices=["query", "context", "affected"])
+    project.add_argument("action", choices=["query", "context", "affected", "handoff", "resume"])
     project.add_argument("--config", required=True)
     project.add_argument("--workline", required=True)
     project.add_argument("--kind")
     project.add_argument("--id")
     project.add_argument("--at")
     project.add_argument("--input")
+    project.add_argument("--upstream-complete", action="store_true")
+    project.add_argument("--impact-reviewed", action="store_true")
     compile_command = sub.add_parser("compile")
     compile_sub = compile_command.add_subparsers(dest="compile_kind", required=True)
     for compile_kind in ("image", "preview", "video", "audio", "package"):
@@ -74,6 +76,8 @@ def main(argv=None):
     check.add_argument("--part", choices=["screenplay", "production"], required=True)
     check.add_argument("--phase", required=True)
     check.add_argument("--workline")
+    check.add_argument("--project-manifest", help="Project-relative manifest for explicit paired checks")
+    check.add_argument("--paired-artifact", action="append", help="Artifact ID to compare in both registries")
     envelope = {"schema_version": 1, "operation": None,
                 "scope": {}, "input_versions": {}, "status": "OK",
                 "result": None, "diagnostics": [], "coverage": {}}
@@ -501,7 +505,7 @@ def main(argv=None):
                 result = query(args.config, args.workline, args.kind, args.id, args.at)
             elif args.action == "context":
                 result = context(args.config, args.workline)
-            else:
+            elif args.action == "affected":
                 if not args.input:
                     raise ConfigError("MISSING_FIELD", "input")
                 change = load_input(args.input)
@@ -513,6 +517,18 @@ def main(argv=None):
                 result = affected(args.config, args.workline, change["artifact_id"],
                                   change["revision"], change["sha256"], change.get("record_id"),
                                   change.get("scope", {}).get("workline"), change.get("package"), change.get("selector"))
+            elif args.action == "handoff":
+                if not args.input:
+                    raise ConfigError("MISSING_FIELD", "input")
+                from n2d_recovery import handoff
+                result = handoff(args.config, args.workline, load_input(args.input))
+            else:
+                if not args.id:
+                    raise ConfigError("MISSING_FIELD", "recovery id")
+                from n2d_recovery import resume
+                result = resume(args.config, args.workline, args.id,
+                                upstream_complete=args.upstream_complete,
+                                impact_reviewed=args.impact_reviewed)
             envelope["result"] = result
             envelope["scope"] = result["scope"]
             envelope["coverage"] = result["coverage"]
@@ -546,7 +562,9 @@ def main(argv=None):
                     envelope["status"], code = "PARTIAL", 2
         elif args.operation == "check":
             from n2d_validation import validate_configured
-            envelope["result"] = validate_configured(args.config, args.part, args.phase, args.workline)
+            envelope["result"] = validate_configured(
+                args.config, args.part, args.phase, args.workline,
+                project_manifest=args.project_manifest, paired_artifacts=args.paired_artifact)
             data, root = load_config(args.config)
             envelope["scope"] = {"project_id": data["project_id"], "part": args.part,
                                  "phase": args.phase, "workline": args.workline}

@@ -69,12 +69,20 @@ def extract(text, anchor, include_nested_anchors=False):
     # With anchors before headings, the next section's anchor appears before
     # its heading. Stop at that anchor to avoid leaking the next task/module.
     if include_nested_anchors:
+        # Keep package-local templates/subanchors, but stop at the next
+        # vertical task/module or horizontal P11 package task/module.
         next_anchor = re.compile(
-            r"^\s*<!--\s*N2D-(?:ENTRY-P\d+|P\d+-(?:T|M)\d+)\b"
+            r"^\s*<!--\s*N2D-(?:"
+            r"ENTRY-P\d+(?:-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY))?"
+            r"|P\d+-(?:T|M)\d+"
+            r"|P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-(?:T|M)\d+"
+            r")\b"
         )
     else:
+        # Non-nested extraction stops at the next visible anchor, including
+        # package-local subanchors, preserving the legacy false-mode behavior.
         next_anchor = re.compile(
-            r"^\s*<!--\s*N2D-(?:ENTRY-)?P\d+(?:-T\d+|-M\d+)?\b"
+            r"^\s*<!--\s*N2D-(?:ENTRY-P\d+(?:-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY))?|P\d+)\b"
         )
     later_anchors = [i for i in visible if i > pos and next_anchor.search(lines[i])]
     if later_anchors:
