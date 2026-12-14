@@ -1,5 +1,8 @@
 # I11-20：D7全局测试断言覆盖收敛、历史问题状态复核与AUD-D7-002闭环审查
 
+> **当前有效决定（2026-12-14，Issue #513）：** 用户明确确认 Seedance 2.5 文本字符上限为15000；不得关联无关平台参数。下文是历史审查时的记录/判断，关于撤销该上限或认定该值未确认的建议已被此决定取代；当前能力配置与回归以 #513 的验收为准。
+
+
 - 子Issue：[#491](https://github.com/dehuadong/novel-to-drama/issues/491)
 - 父工单：[#244](https://github.com/dehuadong/novel-to-drama/issues/244)
 - 审查基线：`81fb11e53b0cfe1906e2a9e9f703a02c279f0926`（I11-19 / PR #490合并提交）

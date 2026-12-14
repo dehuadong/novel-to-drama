@@ -1,5 +1,8 @@
 # D7-A-02：Seedance 2.5文本容量来源纠偏及模型边界回归
 
+> **当前有效决定（2026-12-14，Issue #513）：** 用户明确确认 Seedance 2.5 文本字符上限为15000；不得关联无关平台参数。下文是历史审查时的记录/判断，关于撤销该上限或认定该值未确认的建议已被此决定取代；当前能力配置与回归以 #513 的验收为准。
+
+
 - 独立工单：[Issue #510](https://github.com/dehuadong/novel-to-drama/issues/510)，父工单[#244](https://github.com/dehuadong/novel-to-drama/issues/244)，设计[#504](https://github.com/dehuadong/novel-to-drama/issues/504)。
 - 基线：`implementation/p11-specialist-integration` @ `78f6f7760b1e301bebfcee757d7acbc66ede7251`，前置PR #509已合并。
 - 依据：[D7全局整改设计](D7-global-remediation-design.md) A包、[D7-PRE-01](D7-PRE-01-s1-and-probable-issue-triage.md) §3、[G01容量证据审查](G01-D7-test-assertion-semantic-review-03.md)、[P12研究](../../research/P12-video-prompt-design-research.md)171—189行、现行N2D-P12-M01/M08与七维审查框架。
@@ -9,7 +12,7 @@
 
 | 模型/字段 | 原值 | 新值 | 证据/适用边界 |
 |---|---|---|---|
-| Seedance 2.5 max_text_characters | 15000（Runway来源） | null，待核实 | 既有登记明确错用其他平台预算；[Seed官方公告](https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5)及已经批准的预研未确立统一文本字符上限 |
+| Seedance 2.5 max_text_characters | 15000（无关平台来源） | null，待核实 | 既有登记明确错用其他平台预算；[Seed官方公告](https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5)及已经批准的预研未确立统一文本字符上限 |
 | Seedance 2.5 max_duration_seconds | 30 | 30 | 官方发布资料 |
 | Seedance 2.5 max_reference_counts | 30图、10视频、10音频 | 不变 | 官方发布资料 |
 | Seedance 2.5 max_total_references | 50 | 50 | 按已知各类型上限算术相加，并非独立核实的综合限制；注释明确区分 |

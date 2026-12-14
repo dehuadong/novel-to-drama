@@ -1,5 +1,8 @@
 # I11-17：P12视频生成提示词专业方法测试断言语义审查（D7）
 
+> **当前有效决定（2026-12-14，Issue #513）：** 用户明确确认 Seedance 2.5 文本字符上限为15000；不得关联无关平台参数。下文是历史审查时的记录/判断，关于撤销该上限或认定该值未确认的建议已被此决定取代；当前能力配置与回归以 #513 的验收为准。
+
+
 - 审查状态：`reviewed_static_partial`
 - 审查基线：`c3d11d640508b487cda80fa4a873d3636fc3a4af`（I11-16 / PR #484合并提交）
 - 审查分支：`audit/i11-17-p12-test-review`
@@ -200,7 +203,7 @@ P12消费P10已验收视觉资产/风格、P11已验收文字分镜/状态事件
 
 ## 7. 历史问题继承与去重
 
-- `AUD-D5-005`与`AUD-D7-029`继续`confirmed / S1`：Seedance 2.5的15,000字符上限来自Runway API预算，却仍作为Seedance硬限制。不得在本批擅自替换数值；需取得Seedance专属证据后处理。
+- `AUD-D5-005`与`AUD-D7-029`继续`confirmed / S1`：Seedance 2.5的15,000字符上限来自无关平台预算，却仍作为Seedance硬限制。不得在本批擅自替换数值；需取得Seedance专属证据后处理。
 - `AUD-D7-031`继续`confirmed / S2`：planned素材排除专属负例缺失。虽然本批已确认编译器实现有planned排除分支，既有测试仍未构造完整的segment.reference_plan/planned/source_refs组合，故不关闭、不重复创建。
 - `AUD-D7-027`已resolved：当前`test_n2d_integration.py`端到端测试覆盖剧本、P10资产、P11故事板、P12生成段/参考、P13声音及P14 package，不重新打开。
 - `AUD-D7-025`已resolved：正式视频编译结构校验已覆盖，本批不重复登记。

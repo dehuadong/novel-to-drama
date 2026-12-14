@@ -569,8 +569,8 @@ class ResourceTests(unittest.TestCase):
                         caps = result["adapter_selection"]["capabilities"]
                         self.assertEqual(caps["max_duration_seconds"], 30)
                         self.assertEqual(caps["max_reference_counts"], {"image": 30, "video": 10, "audio": 10})
-                        self.assertIsNone(caps["max_text_characters"])
-                        self.assertIn("待核实", caps["source_note"])
+                        self.assertEqual(caps["max_text_characters"], 15000)
+                        self.assertIn("用户明确确认", caps["source_note"])
                     bodies = {r["id"]: r["content"] for r in result["resources"]}
                     self.assertNotIn("n2d-p12-adapter-seedance25", bodies)
             with self.assertRaises(ConfigError):
