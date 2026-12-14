@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 from n2d_resources import index
-from n2d_validation import validate_skills
+from skill_validation import validate_skills
 
 
 P11_HORIZONTAL_ENTRY_ANCHORS = {
