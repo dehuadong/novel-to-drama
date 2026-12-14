@@ -20,9 +20,48 @@ class C02NodeTests(unittest.TestCase):
             render_section(section, "时间轴分镜", segment)
 
     def test_planned_reference_not_excluded(self):
+        ref = {"scope": {"project": "demo", "workline": "a"},
+               "artifact_id": "planned-image", "revision": "r1"}
+        segment = {"reference_plan": [{"ref": ref, "status": "planned"}]}
+        node = {"kind": "conditional", "condition_status": "exclude",
+                "text": "本段预留该构图参考。", "source_refs": [ref]}
+        with self.assertRaises(ConfigError) as error:
+            render_section({"ordered_nodes": [node]}, "场景资产", segment)
+        self.assertEqual(error.exception.code, "EXCLUDED_PLANNED_REFERENCE")
+
+    def test_reference_token_exclusion_is_an_independent_guard(self):
         node = {"kind": "conditional", "condition_status": "exclude", "text": "参考@图1。"}
-        with self.assertRaises(ConfigError):
+        with self.assertRaises(ConfigError) as error:
             render_section({"ordered_nodes": [node]}, "场景资产")
+        self.assertEqual(error.exception.code, "EXCLUDED_PLANNED_REFERENCE")
+
+    def test_non_planned_reference_can_be_excluded_without_false_positive(self):
+        ref = {"scope": {"project": "demo", "workline": "a"},
+               "artifact_id": "existing-image", "revision": "r1"}
+        segment = {"reference_plan": [{"ref": ref, "status": "verified"}]}
+        node = {"kind": "conditional", "condition_status": "exclude",
+                "text": "本段不使用该已核实参考。", "source_refs": [ref]}
+        self.assertEqual(render_section({"ordered_nodes": [node]}, "场景资产", segment), "")
+
+    def test_planned_reference_include_retains_text(self):
+        ref = {"scope": {"project": "demo", "workline": "a"},
+               "artifact_id": "planned-image", "revision": "r1"}
+        segment = {"reference_plan": [{"ref": ref, "status": "planned"}]}
+        text = "按计划保留构图参考说明。"
+        node = {"kind": "conditional", "condition_status": "include",
+                "text": text, "source_refs": [ref]}
+        self.assertEqual(render_section({"ordered_nodes": [node]}, "场景资产", segment), text)
+
+    def test_unresolved_reference_is_not_mistaken_for_planned_reference(self):
+        ref = {"scope": {"project": "demo", "workline": "a"},
+               "artifact_id": "planned-image", "revision": "r1"}
+        stale_ref = {**ref, "revision": "r2"}
+        segment = {"reference_plan": [{"ref": ref, "status": "planned"}]}
+        node = {"kind": "conditional", "condition_status": "exclude",
+                "text": "本段预留该构图参考。", "source_refs": [stale_ref]}
+        with self.assertRaises(ConfigError) as error:
+            render_section({"ordered_nodes": [node]}, "场景资产", segment)
+        self.assertEqual(error.exception.code, "UNRESOLVED_SECTION_SOURCE")
 
     def test_duplicate_report_without_rewrite(self):
         node = {"kind": "text", "text": "甲说话。"}
