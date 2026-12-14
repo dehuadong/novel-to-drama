@@ -41,10 +41,10 @@
 | AUD-D7-037 | D7 | P5-T00要求仅以状态为`accepted`的P4故事档案作为正式改编输入，`ready_for_review`不得作为正式输入；当前唯一P5门槛测试`test_p5_requires_accepted_p4_artifact`实例化旧`Validator`并使用旧项目布局，当前活动测试没有验证新版P5技能入口的accepted/ready_for_review正反契约 | confirmed | S2 |
 | AUD-D7-038 | D7 | P10-T03在`group_board=true`时声明装配`n2d-p10-tpl-group-3`与`n2d-p10-m06`；当前T03测试只以`group_board=false`验证普通人物板并排除群像模板，T05的群像正向用例不能替代T03独立任务契约，缺少T03群像分支正反向资源装配断言 | confirmed | S2 |
 | AUD-D7-039 | D7 | P10-T05独立声明`complex_space`、`continuity_review`、`appearance_variant`、`derivative_variants`、`scene_design`、`prop_design`等条件资源；当前活动测试没有在T05任务上下文中逐项覆盖这些条件的true/false路径（部分相同资源在T03/T04的测试不能替代T05自身条件），可能遗漏验收阶段必读专业模块或错误装配 | confirmed | S2 |
-| AUD-D7-040 | D7 | P11 M07允许一个动作phase映射一个或多个shot；当前`test_synthetic_97_shots_18_scenes_and_many_to_many_phase_mapping`仅覆盖多个phase映射同一shot，没有单phase映射多个shot的正向断言，不能保护合法的一对多相位覆盖 | confirmed | S2 |
-| AUD-D7-041 | D7 | P11 M07定义shot属于一个scene并引用该场内beat；当前`validate`分别检查shot.scene_ref与beat_refs是否存在，但不校验被引用beat.scene_ref与shot.scene_ref一致；合成测试没有跨scene错配负例，错误场次节拍可能被结构校验接受 | confirmed | S2 |
-| AUD-D7-042 | D7 | 状态事件定位与shot/phase反向引用应一致；当前`validate`只检查event定位owner是否反向列出事件，shot/phase的state_event_refs仅检查事件ID存在，没有拒绝“SH002引用EV-1但EV-1定位SH001”等错误owner引用的测试/校验 | confirmed | S2 |
-| AUD-D7-043 | D7 | TPL-STATE要求事件明确记录前态、可见原因及后态；当前`apply_events`只要求transition含`to`，当当前字段值已知但transition缺少`from`时仍会直接应用后态；现有未知前态测试只覆盖current=None，缺少已知状态但省略前态的负例 | confirmed | S2 |
+| AUD-D7-040 | D7 | P11 M07允许一个动作phase映射一个或多个shot；`test_synthetic_97_shots_18_scenes_and_many_to_many_phase_mapping`现已同时断言PH-1→SH001/SH002合法，并保留PH-1/PH-2→SH001多对一及重叠区间合法；Push CI全量447项通过 | resolved | S2 |
+| AUD-D7-041 | D7 | `scripts/n2d_storyboard.py::validate`现逐项比较shot.scene_ref与被引用beat.scene_ref；跨scene引用产生精确`SHOT_BEAT_SCENE_MISMATCH`诊断，`test_shot_rejects_beat_from_another_scene`断言诊断及双方场次ID；同scene一个或多个beat保持合法；Push CI全量447项通过 | resolved | S2 |
+| AUD-D7-042 | D7 | `scripts/n2d_storyboard.py::validate`现同时检查shot/phase.state_event_refs中的每个事件是否以shot_or_phase_ref指回当前owner；错误归属产生精确`EVENT_OWNER_MISMATCH`，`test_shot_cannot_reference_event_owned_by_another_shot`及`test_phase_cannot_reference_event_owned_by_a_shot`分别覆盖两种owner；原event→owner反向引用检查保留；Push CI全量447项通过 | resolved | S2 |
+| AUD-D7-043 | D7 | `scripts/n2d_storyboard.py::apply_events`现要求每个已知状态字段transition显式提供`from`；缺少前态返回`STATE_PRECONDITION_MISSING`且不应用该事件，未知当前值仍返回`STATE_PRECONDITION_UNVERIFIED`，前态不匹配仍返回`STATE_PRECONDITION_CONFLICT`；`test_known_state_requires_explicit_from_and_keeps_event_atomic`验证多字段事件不部分写入；Push CI全量447项通过 | resolved | S2 |
 | AUD-D7-044 | D7 | N2D-P11-T04在`storyboard_artifact=true`时条件装配M08；当前`test_five_phase_tasks_and_conditional_specialist_routes`只用false验证T04基础资源，另一个测试仅证明M08可提取，没有T04 true/false成对任务级装配断言 | confirmed | S2 |
 
 | AUD-D7-045 | D7 | ACT测试主要验证任务/资源装配、AU字典与情绪配方来源清单；缺少表演目标/行为因果、对白原文与听者信息时序、情绪阶段合法变化、FACS触发/可见性/AU时序兼容等方法级合成正反例断言 | confirmed | S2 |
