@@ -78,7 +78,7 @@
 - 两个总控均可独立启动。制作总控可以接收用户直接提供的剧本文件作为只读内容输入，但不得读取或依赖剧本开发总控的配置、状态或 P9 验收结果；不得建立 P9→P10 自动交接。
 - `ancient-text-to-drama` 是迁移期间的旧总控，只有在两个新总控及其独立性验收完成、所有依赖迁出后才退役。
 
-正式目标架构和迁移边界见 [双平行总控与技能目录规范整改设计](docs/implementation/parallel-orchestrators-and-skill-layout-design.md)。在相应实施批次创建新技能目录之前，上述两个名称是已确认的目标技能 ID，不代表目录已提前创建或可提前调用。
+正式目标架构和迁移边界见 [双平行总控与技能目录规范整改设计](docs/implementation/parallel-orchestrators-and-skill-layout-design.md)。I-A 已创建两个正式技能目录及独立 P0 契约；机械 CLI/资源解析器尚未迁移，不能据此宣称旧统一运行时已拆分。
 
 ## 两个平行总控技能的实施状态
 
