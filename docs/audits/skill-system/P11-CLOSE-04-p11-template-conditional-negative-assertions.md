@@ -4,7 +4,7 @@
 - 父工单：[#244](https://github.com/dehuadong/novel-to-drama/issues/244)
 - 分支：`fix/p11-close-04-template-negative-assertions`
 - 实施基线：`a93f0fc19e9bb44e93b2ca7a53c5622a907de3a6`
-- 报告状态：`implemented_pending_ci`
+- 报告状态：`implemented_pr_ci_passed`
 
 ## 1. 范围
 
@@ -38,15 +38,20 @@
 
 ## 4. 自动化验收
 
-以下检查在PR CI完成后补录：
-- 目标测试：`python -m unittest tests.test_n2d_resources.ResourceTests.test_registered_p11_templates_are_extracted_and_reachable_from_consumers tests.test_n2d_resources.ResourceTests.test_p11_template_disabled_assertion_rejects_unexpected_inclusion -v`
-- 完整Python测试：`python -m unittest discover -s tests -v`
-- 技能结构校验：`python scripts/validate_skills.py --repo . --report-dir <runner-temp-dir>`
-- 风格索引只读校验：`python .agents/skills/visual-asset-prompt-design/scripts/style_library.py validate`
-- Push CI与PR CI：待运行结果回填。
+GitHub Actions PR CI：[run 49224642245](https://github.com/dehuadong/novel-to-drama/actions/runs/49224642245)，结论success。
+
+| 检查 | 实际结果 | 结论 |
+|---|---|---|
+| 完整Python测试 | `python -m unittest discover -s tests -v`；Ran 449 tests in 26.002s | 449/449通过 |
+| P11资源测试文件 | `test_n2d_resources.py`发现并运行87项测试方法 | 87/87通过 |
+| 本批两个直接测试 | `test_registered_p11_templates_are_extracted_and_reachable_from_consumers`、`test_p11_template_disabled_assertion_rejects_unexpected_inclusion`均出现在CI日志且为ok | 2/2通过 |
+| 技能结构校验 | `python scripts/validate_skills.py --repo . --report-dir "$RUNNER_TEMP/n2d-skill-report"`；checks=82、errors=0 | 通过 |
+| 风格索引只读校验 | `python .agents/skills/visual-asset-prompt-design/scripts/style_library.py validate`；status=OK、74 cards、814 slots | 通过 |
+| PR CI | run 49224642245，validate job success | 通过 |
+| 独立Push CI | 按最终提交SHA查询未返回push事件工作流记录 | 未取得证据，不宣称通过 |
 
 CI静态资源装配测试不证明真实模型路由、专业创作质量或真实作品效果；本批没有执行真实作品或媒体测试。
 
 ## 5. 合并门禁
 
-本报告随独立PR提交。只有在目标测试、完整测试、技能结构校验、风格索引校验及PR CI全部取得实际成功证据后，才提交最终验收结论并请求用户确认合并。
+本报告随独立PR提交。目标测试、完整Python测试、技能结构校验、风格索引校验及PR CI均已通过。未取得独立Push CI记录，因此不将Push CI记为通过；当前PR CI已完整执行同一validate工作流。PR尚未合并，等待用户第二次明确确认。
