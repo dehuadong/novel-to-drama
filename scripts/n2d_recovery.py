@@ -101,6 +101,9 @@ def handoff(config, workline, request):
     """Pause the exact P12 task and atomically hand control to its P11 source task."""
     if not isinstance(request, dict):
         raise ConfigError("INVALID_HANDOFF", "request must be an object")
+    if request.get("upstream_authorized") is not True:
+        raise ConfigError("UPSTREAM_AUTHORIZATION_REQUIRED",
+                          "P11 source-task work requires explicit authorization")
     required = ("original_task", "segment_id", "source_record", "completed_boundary",
                 "question", "return_condition", "p11_task_context",
                 "specialist_task", "specialist_task_context", "p12_task_context")

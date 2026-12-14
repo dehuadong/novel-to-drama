@@ -265,6 +265,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                 "original_task": "N2D-P12-T03",
                 "segment_id": "SEG-001",
                 "source_task": "N2D-P11-T03",
+                "upstream_authorized": False,
                 "source_record": "SHOT-02",
                 "completed_boundary": "SHOT-01",
                 "question": "SHOT-02 camera projection conflicts with the established room axis.",
@@ -281,6 +282,15 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                 "p12_task_context": {"model_adapter": "seedance25"},
             }
             handoff_input = base / "p11-handoff.json"
+            handoff_input.write_text(json.dumps(handoff_request, ensure_ascii=False), encoding="utf-8")
+            unauthorized = self.cli("project", "handoff", "--config", config,
+                                    "--workline", WORKLINE, "--input", handoff_input)
+            self.assertEqual(unauthorized.returncode, 1, unauthorized.stdout + unauthorized.stderr)
+            self.assertIn("UPSTREAM_AUTHORIZATION_REQUIRED", unauthorized.stdout)
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            self.assertEqual(state["current_task"], "N2D-P12-T03")
+            self.assertEqual(state["open_questions"], [])
+            handoff_request["upstream_authorized"] = True
             handoff_input.write_text(json.dumps(handoff_request, ensure_ascii=False), encoding="utf-8")
             handed = self.cli("project", "handoff", "--config", config,
                               "--workline", WORKLINE, "--input", handoff_input)
