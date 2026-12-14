@@ -51,6 +51,7 @@
 | I11-23 | P10模板、提示词引用与74张风格卡测试语义补审（D7） | [I11-23 P10模板/引用/风格库审查](I11-23-p10-template-prompt-reference-style-library-review.md) |
 | I11-24 | P0—P14资源装配与回退测试逐方法审查（D7） | [I11-24资源装配测试审查](I11-24-n2d-resources-test-review.md) |
 | I11-25 | P10—P12工件路由与原任务恢复验收测试逐方法审查（D7） | [I11-25工件路由与恢复验收审查](I11-25-p10-p12-artifact-routing-acceptance-review.md) |
+| P11-CLOSE-01 | P11故事板场次/事件引用与状态前态校验收口（Issue #516） | [P11-CLOSE-01验收报告](P11-CLOSE-01-storyboard-state-invariants.md) |
 | D7-PRE-01 | 三个S1事实复核及两个probable定性预研 | [D7-PRE-01独立研究报告](D7-PRE-01-s1-and-probable-issue-triage.md)（[#506](https://github.com/dehuadong/novel-to-drama/issues/506)） |
 | D7-A-01 | 旧Validator活动测试退役与现行技能结构测试迁移 | [D7-A-01验收报告](D7-A-01-legacy-validator-test-retirement.md)（[#508](https://github.com/dehuadong/novel-to-drama/issues/508)） |
 | D7-A-02 | 历史容量整改（结论已由C01用户决定纠正） | [D7-A-02历史验收报告](D7-A-02-model-text-capacity-remediation.md)（[#510](https://github.com/dehuadong/novel-to-drama/issues/510)） |
