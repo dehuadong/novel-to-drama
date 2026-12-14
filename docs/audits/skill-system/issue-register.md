@@ -81,6 +81,8 @@
 | AUD-D7-075 | D7 | FANTASY-M06法宝/招式索引与角色/场景/视觉预设测试只验证条件资源独立装配；缺少候选名称/原型不得自动赋予角色能力、固定招式、人物履历或场景拓扑/材质/天气/破坏事实的语义适配正反例，也未验证P10母版与当前资产事实继承 | confirmed | S2 |
 | AUD-D7-076 | D7 | FANTASY-T02/T03测试只验证任务注册、M07/审查契约及条件资源装配；缺少纯诊断/审查只读、明确授权后局部修订、越界写回拒绝、M07状态正式确认、project affected、上游责任源回退和原任务按原判据复验的任务级正反例闭环 | confirmed | S2 |
 | AUD-D7-077 | D7 | FANTASY集成测试主要验证跨机制任务组合、共享模板加载和兄弟任务隔离；缺少FANTASY与P10/M07/ACT/CAM/BLOCK/EDIT/REAL/MARTIAL/P12/P13协作时，世界规则/资产/状态/摄影/空间/剪辑/生成/声音事实源、专业判据所有权、问题责任源及写回权限的合成场景正反例 | confirmed | S2 |
+| AUD-D7-078 | D7 | P12-M08质量审查测试缺少Q0/Q1/Q2等级、通过/需修正/待确认/不适用状态、未知能力不得报通过、planned素材不得误判阻断及无媒体不得声称已验收的合成正反例；现有test_p12_quality_gate_preserves_research_severity主要断言规则片段存在 | confirmed | S2 |
+| AUD-D7-079 | D7 | P12-T04诊改测试只验证七类对象决策与M01—M07条件资源装配，缺少只读诊断/审查、明确授权后最小局部修订、越界写回拒绝、问题按P10/P11/P12/剧本事实源回退、原任务按原判据恢复及三步复验的行为级正反例闭环 | confirmed | S2 |
 | AUD-D7-003 | D7 | `test_module_reference_policy.py` 的P10模块唯一性检查只枚举M01—M09；没有覆盖已被P10技能正文要求调用的M10，因此无法发现M10未登记/未装配 | resolved | S1 |
 | AUD-D7-004 | D7 | `test_skill_routing_consistency.py::test_confirmed_p10_motherboard_rules_are_preserved`检查了四格基础/八格追加规则的正文措辞；`test_p10_resources.py::test_board_selection`与`test_n2d_resources.py::test_p10_actual_resource_selection`仅断言单次编译各自只装配一个图像模板，不能据此认定测试禁止先建四格、再以其为参考追加八格。`test_p10_prompt_examples.py`也未检查CHAR-8示例的四格母版引用。真正未覆盖的是选择char-8时必须存在或规划对应四格身份母版的前置检查，详见AUD-D4-013；测试缺口状态保留，但撤销“测试本身固化互斥”的过度结论 | resolved | S1 |
 | AUD-D7-005 | D7 | `test_p12_seedance_adapter_registered_separately` 只验证Seedance适配器可单独读取；`test_p12_p13_p14_task_and_module_registration` 与任务路由断言未验证P12-T01在当前项目模式下是否装配该适配器 | resolved | S2 |
@@ -695,3 +697,14 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 未发现新的已确认FANTASY资源注册/装配漏载；现有测试在任务/资源机械契约范围内有实际价值，但不能据此证明专业方法判断已被验证。
 - AUD-D7-002继续needs_research/S1；P12—P14及其余未覆盖测试断言仍待后续D7批次。
 - 本批仅静态审查与文档登记；未运行Python测试、CLI、项目辅助核验、CI、真实项目演练、真实模型调用或媒体验证。报告状态为`reviewed_static_partial`。
+
+
+### I11-17（D7）复核记录
+
+- 报告：[I11-17 P12视频生成提示词专业方法测试断言语义审查](I11-17-p12-video-prompt-test-semantic-review.md)。
+- 审查基线：I11-16合并提交 `c3d11d640508b487cda80fa4a873d3636fc3a4af`；独立审查分支：`audit/i11-17-p12-test-review`。
+- 覆盖：P12入口、T01—T05、M01—M08、模型能力、生成段/时间域、参考素材接线、预演、唯一七段式模板、跨段连续性/剪辑、对白/声音同步、M08质量审查、P13/P14交接、任务/资源注册及视频/项目编译实现。
+- 测试盘点：`test_n2d_p12_integration.py`全部31项、`test_n2d_preview.py`全部4项、`test_production_prompt_contract.py`全部11项、`test_n2d_build_relations.py`全部9项、`test_n2d_integration.py`全部1项完成函数级审查；`test_n2d_resources.py`全部86项完成盘点，P12直接相关6项逐项审查。历史`test_n2d_video.py`48项沿用G01-10，不重复审查。
+- 新增AUD-D7-078—079，均confirmed/S2：M08质量等级/状态语义正反例不足；T04授权诊改、事实源回退和原任务复验闭环缺少行为级正反例。
+- AUD-D5-005/AUD-D7-029继续confirmed/S1；AUD-D7-031继续confirmed/S2；AUD-D7-027、025及历史AUD-D7-005/017/020按resolved状态继承；AUD-D7-002继续needs_research/S1。
+- 本批仅静态审查与文档登记；未运行Python测试、CLI、CI、真实项目演练、模型调用或媒体验证。报告状态为`reviewed_static_partial`。
