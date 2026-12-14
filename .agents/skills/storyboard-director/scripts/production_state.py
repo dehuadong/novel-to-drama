@@ -234,6 +234,51 @@ def checked_state(data, state, root=None):
     return state
 
 
+# B-only helpers consumed by production query and compiler modules.
+ConfigError = Error
+
+
+def read_json(path):
+    try:
+        data = read(path)
+    except Error:
+        raise
+    except (OSError, ValueError) as exc:
+        raise Error("INVALID_JSON", str(exc)) from exc
+    if not isinstance(data, dict):
+        raise Error("INVALID_JSON", "Expected a JSON object")
+    return data
+
+
+def load_config(path):
+    data = read_json(path)
+    root, _ = config(path, data)
+    return data, root
+
+
+def script_path(root, data):
+    return (Path(root) / data["script_input"]["path"]).resolve()
+
+
+def read_script(root, data):
+    path = script_path(root, data)
+    raw = path.read_bytes()
+    return {"path": str(path), "revision": data["script_input"]["revision"],
+            "sha256": hashlib.sha256(raw).hexdigest(), "content": raw.decode("utf-8")}
+
+
+def verify_source_guards(source_guards):
+    """Fail closed when any indexed project source changes during compilation."""
+    for guard in source_guards or []:
+        path = Path(guard["path"])
+        try:
+            digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        except OSError as exc:
+            raise ConfigError("PROJECT_SOURCE_CHANGED_DURING_COMPILE", str(path)) from exc
+        if digest != guard["sha256"]:
+            raise ConfigError("PROJECT_SOURCE_CHANGED_DURING_COMPILE", str(path))
+
+
 class JsonParser(argparse.ArgumentParser):
     def error(self, message):
         raise Error("INVALID_ARGUMENTS", message)
