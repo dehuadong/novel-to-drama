@@ -44,6 +44,17 @@ class SuspectGlyphScanTests(unittest.TestCase):
             self.assertEqual(report["occurrence_count"], 0)
             self.assertEqual(report["chapters"], [])
 
+    def test_chapters_path_that_is_a_file_is_not_scanned(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "edition").mkdir()
+            (root / "edition/chapters").write_text("not a directory", encoding="utf-8")
+            report = scan_project(root, "edition")
+            self.assertEqual(report["status"], "not_scanned")
+            self.assertEqual(report["reason"], "chapters_path_not_directory")
+            self.assertEqual(report["chapter_files"], 0)
+            self.assertEqual(report["occurrence_count"], 0)
+
     def test_empty_chapters_directory_is_not_scanned(self):
         with tempfile.TemporaryDirectory() as tmp:
             (Path(tmp) / "edition/chapters").mkdir(parents=True)
