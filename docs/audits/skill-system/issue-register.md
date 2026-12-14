@@ -107,8 +107,8 @@
 | AUD-D7-008 | D7 | 当前阶段路由测试只验证P0—P14专项入口存在，没有逐项验证workflow-anchors中声明的全部任务锚点都能在对应技能中唯一定位，因此未发现P6-T01—T04缺少实际锚点 | resolved | S2 |
 | AUD-D7-009 | D7 | `test_cross_stage_skill_routing.py` 只验证fixture列出的技能入口、任务标记及模块锚点存在，不验证这些模块能否通过task-definitions/resource-registry实际装配；因此fixture列出P10-M10仍可通过，尽管机械层无法按资源ID加载M10 | resolved | S1 |
 | AUD-D7-010 | D7 | `validate_skills()` 的任务唯一性检查通过匹配`### N2D-Px-Tnn`标题文本完成，而不是扫描正式HTML任务锚点；`test_n2d_resources.py`只验证“已存在的锚点”位置正确，不对照workflow-anchors声明的任务范围检查缺失锚点，导致P6任务缺失未被发现 | resolved | S2 |
-| AUD-D7-011 | D7 | `tests/test_n2d_validation.py`仍通过旧Validator测试P1来源登记、base_source_refs、冻结编辑版及附属文件门槛；该测试文件被当前CI的unittest discover自动执行，与新版P1工作边界冲突 | confirmed | S1 |
-| AUD-D7-012 | D7 | `tests/test_n2d_validation.py`仍通过旧Validator测试历史TASKS范围、00-project清单及P0—P14阶段门禁；该测试文件被当前CI自动执行，不能视为已退出活动测试范围 | confirmed | S2 |
+| AUD-D7-011 | D7 | `tests/test_n2d_validation.py`仍通过旧Validator测试P1来源登记、base_source_refs、冻结编辑版及附属文件门槛；该测试文件被当前CI的unittest discover自动执行，与新版P1工作边界冲突。D7-A-01（#508）退役42项旧契约测试并迁移6项现行检查；完整发现集合438项且回归通过，详见独立验收报告 | resolved | S1 |
+| AUD-D7-012 | D7 | `tests/test_n2d_validation.py`仍通过旧Validator测试历史TASKS范围、00-project清单及P0—P14阶段门禁；该测试文件被当前CI自动执行，不能视为已退出活动测试范围。D7-A-01（#508）退役42项旧契约测试并迁移6项现行检查；完整发现集合438项且回归通过，详见独立验收报告 | resolved | S2 |
 | AUD-D7-013 | D7 | P10场景/道具任务测试只验证选中了对应图像模板及复杂空间M08，没有断言场景任务排除不相关道具模块、道具任务排除不相关场景模块；因此T04必需资源过度加载未被发现 | resolved | S2 |
 | AUD-D7-014 | D7 | P0资源测试覆盖T01—T05的实际资源读取，但P1—P4没有对应的任务锚点覆盖/唯一性回归；`validate_skills()`只检查任务标题唯一性，不核对HTML锚点与workflow-anchors任务范围，无法防止P1—P4入口/任务锚点漂移 | resolved | S2 |
 | AUD-D7-015 | D7 | P6在workflow-anchors中正式声明T01—T04，并明确要求任务锚点标记实际执行小节；总控SKILL仅以反引号任务清单列出四项，没有对应HTML任务锚点，现有测试只检查P6入口而未发现任务锚点缺失 | resolved | S2 |
@@ -803,3 +803,10 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 关联 [Issue #506](https://github.com/dehuadong/novel-to-drama/issues/506)；报告：[S1事实复核与probable定性预研](D7-PRE-01-s1-and-probable-issue-triage.md)；基线PR #505合并提交 `1a4daed7b591a774fa7cdd0c48d6a22e54b1c5f6`。
 - AUD-D7-011、029、090：建议保持confirmed/S1；AUD-D7-033、085：建议保持probable/S2；证据、限制及后续实施边界见独立报告。全部原始条目/状态/严重度保持不变。
 - 固定树静态计数35文件480项，比历史35/479多1（test_n2d_validation.py实际48项，历史47项）；先记录差异，后续A包核对方法级审查证据及退役后的清单，不在本批改变历史覆盖结论或AUD-D7-002状态。
+
+
+## D7-A-01旧Validator活动测试退役（Issue #508）
+
+- [独立验收报告](D7-A-01-legacy-validator-test-retirement.md)：实际发现480→438，退役42、迁移6、其他432个ID不变；完整开发测试438/438通过、技能结构82项0错误、74卡814槽风格库校验通过。AUD-D7-011/012在本批PR提出resolved，合并前不宣称集成分支已修复。
+- AUD-D4-016仍confirmed：本批旧测试退出活动发现范围，原旧Validator/cli源码物理留存，现行调用核对未见活动入口调用；物理清理不属于#508。
+- 历史35文件479项保留历史口径；本批实际基线35文件480定义/发现，退役后35文件438定义/发现。AUD-D7-002保持原状态，其余AUD保持原证据与状态。
