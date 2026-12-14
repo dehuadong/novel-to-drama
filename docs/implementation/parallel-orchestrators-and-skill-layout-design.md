@@ -2,7 +2,7 @@
 
 - 对应研究 Issue：[#532](https://github.com/dehuadong/novel-to-drama/issues/532)
 - 依据：[现状研究报告](../research/parallel-orchestrators-and-skill-layout-research.md)
-- 状态：design_proposal_pending_user_approval
+- 状态：approved_name_and_entry_documentation_update; full_architecture_design_pending_user_review
 - 本文仅定义目标架构、迁移策略和验收契约；未经用户确认不实施。
 
 ## 1. 设计目标
@@ -10,17 +10,19 @@
 把当前由 ancient-text-to-drama 统管 P0—P14 的结构，拆成两个完全平行的独立技能体系：
 
 - A：剧本开发总控，独立负责 P1—P9 及自己的 P0 初始化。
-- B：制作提示词总控，独立负责 P10—P14 及自己的 P0 初始化。
+- B：导演分镜提示词总控，独立负责 P10—P14 及自己的 P0 初始化。
 
-两者是并列入口，不是工作流前后两段。不存在总控之间的调用、依赖、自动交接、共享配置、共享状态、共享资源注册表或共享运行时脚本。
+两者是并列入口，不是工作流前后两段。正式技能 ID 分别为 `drama-director`（剧本开发总控）与 `storyboard-director`（导演分镜提示词总控）。不存在总控之间的调用、依赖、自动交接、共享配置、共享状态、共享资源注册表或共享运行时脚本。
 
 ancient-text-to-drama 仅在迁移期间保留；全部职责迁出并通过零依赖验收后，最后退役。
 
 ## 2. 目标结构
 
+两个总控技能目录名称为已确认的正式名称，不再使用临时占位名称。
+
 .agents/skills/
-- screenplay-development-orchestrator/：新建 A；含 SKILL.md、scripts/、references/
-- production-prompt-orchestrator/：新建 B；含 SKILL.md、scripts/、references/
+- drama-director/：新建 A；含 SKILL.md、scripts/、references/
+- storyboard-director/：新建 B；含 SKILL.md、scripts/、references/
 - original-work-research/：P1—P2
 - story-mining/：P3—P4
 - drama-adaptation-development/：P5
@@ -44,7 +46,7 @@ P6 当前由旧总控承担。A 必须完整接收 P6 的长期能力、任务�
 
 ## 3. 两个总控的独立性契约
 
-### 3.1 A：剧本开发总控
+### 3.1 A：剧本开发总控（`drama-director`）
 
 - 唯一阶段范围：P1—P9。
 - 自己拥有 P0-A 初始化入口、配置 schema、CLI/初始化脚本、状态结构和阶段路由。
@@ -52,7 +54,7 @@ P6 当前由旧总控承担。A 必须完整接收 P6 的长期能力、任务�
 - 不加载、不读取、不调用 P10—P14 任务、资源、项目状态或专业技能。
 - 不负责制作提示词、视觉资产、分镜、视频生成和声音制作。
 
-### 3.2 B：制作提示词总控
+### 3.2 B：导演分镜提示词总控（`storyboard-director`）
 
 - 唯一阶段范围：P10—P14。
 - 自己拥有 P0-B 初始化入口、独立配置 schema、CLI/初始化脚本、状态结构和阶段路由。
@@ -118,8 +120,8 @@ B 可以把用户明确提供的剧本文件作为 P10 制作输入。输入记�
 | 归属 | 放置位置 |
 |---|---|
 | 单个专业技能独占脚本 | .agents/skills/<skill-id>/scripts/ |
-| A 下多个技能共用的运行脚本 | .agents/skills/screenplay-development-orchestrator/scripts/ |
-| B 下多个技能共用的运行脚本 | .agents/skills/production-prompt-orchestrator/scripts/ |
+| A 下多个技能共用的运行脚本 | .agents/skills/drama-director/scripts/ |
+| B 下多个技能共用的运行脚本 | .agents/skills/storyboard-director/scripts/ |
 | 技能开发、审计、结构验证、测试辅助 | 仓库根 scripts/ |
 
 ### 5.2 迁移候选
@@ -270,4 +272,4 @@ B 可以把用户明确提供的剧本文件作为 P10 制作输入。输入记�
 
 ---
 
-**设计状态：待用户审阅确认。** 通过后再创建实施批次 Issue；未确认前不执行代码和技能变更。
+**名称与入口文档决策：已获用户确认。** 正式技能 ID 为 `drama-director` 与 `storyboard-director`。本次授权仅覆盖名称定稿及 AGENTS.md、README.md、设计文档的同步更新；实际技能创建、P0/脚本/资源迁移及旧总控退役仍按独立实施批次执行。
