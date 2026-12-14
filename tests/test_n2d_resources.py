@@ -303,11 +303,26 @@ class ResourceTests(unittest.TestCase):
                 self.assertTrue(consumers, f"{resource_id} has no registered task consumer")
 
                 for task_id, required, conditions in consumers:
+                    task_entry = task_registry[task_id]
+                    required_closure = set(dependency_order(
+                        task_entry.get("required_resources", []),
+                        resource_registry,
+                        "RESOURCE_NOT_FOUND",
+                        "RESOURCE_DEPENDENCY_CYCLE",
+                    ))
                     choices = task(task_id)["optional_context_choices"]
                     off_context = dict.fromkeys(choices, False)
                     off_ids = {item["id"] for item in task(task_id, context=off_context)["resources"]}
-                    if required:
+
+                    if resource_id in required_closure:
+                        # Required resources and their dependency closure remain present
+                        # even when the optional condition for this template is disabled.
                         self.assertIn(resource_id, off_ids)
+                    elif conditions:
+                        # This is the actual negative assertion: it is not guarded by
+                        # resource absence, so an accidental conditional inclusion fails.
+                        self.assertNotIn(resource_id, off_ids)
+
                     for condition in conditions:
                         self.assertEqual(condition.get("op"), "eq")
                         key = condition["key"]
@@ -315,10 +330,24 @@ class ResourceTests(unittest.TestCase):
                         on_context[key] = condition["value"]
                         on_ids = {item["id"] for item in task(task_id, context=on_context)["resources"]}
                         self.assertIn(resource_id, on_ids)
-                        # A template may already arrive through another required resource's
-                        # dependency closure; only assert absence when it is not inherited.
-                        if not required and resource_id not in off_ids:
-                            self.assertNotIn(resource_id, off_ids)
+
+
+    def test_p11_template_disabled_assertion_rejects_unexpected_inclusion(self):
+        def assert_disabled_exclusion(resource_id, off_ids, required_closure):
+            if resource_id in required_closure:
+                self.assertIn(resource_id, off_ids)
+            else:
+                self.assertNotIn(resource_id, off_ids)
+
+        # A non-inherited template accidentally present while its condition is off
+        # must fail the assertion; a legitimate required dependency remains accepted.
+        with self.assertRaises(AssertionError):
+            assert_disabled_exclusion("n2d-p11-tpl-shot", {"n2d-p11-tpl-shot"}, set())
+        assert_disabled_exclusion(
+            "n2d-p11-tpl-space",
+            {"n2d-p11-tpl-space"},
+            {"n2d-p11-tpl-space"},
+        )
 
 
     def test_p11_p12_nested_templates_are_loaded_with_their_parent_modules(self):
