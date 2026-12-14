@@ -1693,6 +1693,84 @@ class FantasyResourceTests(unittest.TestCase):
         self.assertNotIn("<!-- N2D-P11-ACT-M06 -->", content)
 
 
+class ActM01ObjectiveActionContractTests(unittest.TestCase):
+    """Regression protection for ACT-M01 method text; not an automated acting-quality evaluator."""
+
+    def test_act_m01_resource_is_the_registered_complete_method_source(self):
+        root = Path(__file__).resolve().parents[1]
+        rid = "n2d-p11-act-m01"
+        registry = index(root, "resource-registry.json", "resources")
+        self.assertIn(rid, registry)
+        entry = registry[rid]
+        self.assertEqual(
+            entry["path"],
+            ".agents/skills/acting-performance-design/references/core.md",
+        )
+        self.assertEqual(entry["anchor"], "N2D-P11-ACT-M01")
+        self.assertTrue(entry["include_nested_anchors"])
+
+        source = (root / entry["path"]).read_text(encoding="utf-8")
+        loaded = resource(rid, root=root)
+        self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
+        self.assertEqual(loaded["content"], source)
+
+    def test_act_m01_five_pillars_retain_grounding_and_observable_action_constraints(self):
+        content = resource("n2d-p11-act-m01")["content"]
+        required_contracts = (
+            "此刻想达成什么",
+            "目标区别于情绪",
+            "以剧本及人物事实为依据",
+            "无高代价不虚构威胁",
+            "通过声量、停顿、姿态、视线或事务改变表现策略",
+            "记录触发、变化前后及可见标记",
+            "没有依据时不臆造隐藏动机，不改台词",
+            "最后落实镜头可见动作与余态",
+            "不能提前演出角色尚不知道的结局",
+            "不要求每个背景人物都有独立冲突、超级目标或隐秘动机",
+        )
+        for clause in required_contracts:
+            with self.subTest(clause=clause):
+                self.assertIn(clause, content)
+
+    def test_act_m01_synthetic_positive_cases_preserve_script_grounded_behavior(self):
+        content = resource("n2d-p11-act-m01")["content"]
+        # Positive examples are sourced only from the module's original fictional examples.
+        positive_cases = {
+            "店主请求客人延期付款": (
+                "目标明确，先解释账目，听到拒绝后停止翻账",
+                "若剧本仍坚持原请求，不强制改策略",
+            ),
+            "独处抄书": (
+                "目标是完成抄写，手部事务与注意力成立",
+                "不补对手、危机或潜台词",
+            ),
+            "侍者保持静立等待": (
+                "礼仪和任务支持静止",
+                "不强加搓手或低头，不凭姿态推断恐惧",
+            ),
+        }
+        for scene, clauses in positive_cases.items():
+            with self.subTest(scene=scene):
+                self.assertIn(scene, content)
+                for clause in clauses:
+                    self.assertIn(clause, content)
+
+    def test_act_m01_synthetic_negative_cases_keep_unsupported_inference_out(self):
+        content = resource("n2d-p11-act-m01")["content"]
+        # Negative boundaries: do not invent pressure, motives, readable signals or foreknowledge.
+        forbidden_inferences = (
+            "无高代价不虚构威胁",
+            "没有依据时不臆造隐藏动机，不改台词",
+            "不能由抱臂推断敌意",
+            "不能提前演出角色尚不知道的结局",
+            "不把单一呼吸当心理证据",
+        )
+        for clause in forbidden_inferences:
+            with self.subTest(clause=clause):
+                self.assertIn(clause, content)
+
+
+
 class ActEmotionRecipeTests(unittest.TestCase):
     def test_emotion_recipe_resource_preserves_source_inventory_and_license(self):
         root = Path(__file__).resolve().parents[1]
