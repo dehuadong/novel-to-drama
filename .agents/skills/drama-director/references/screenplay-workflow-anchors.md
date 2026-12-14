@@ -19,6 +19,6 @@
 - P2整体结构/人物关系变化时复核P3—P5；P3故事边界变化时复核相关P4/P5；P4档案变化时复核对应P5。
 - P5方向由用户确认；P6记录用户决定与授权，不能代替用户选择。
 - P7/P8/P9 按各阶段自身已确认成果和用户授权推进；局部修订只复核真实受影响范围。
-- 不自动把 P9 剧本送入制作总控；另一总控若使用该剧本，必须由用户独立指定输入。
+- P9 验收后登记正式剧本及版本。
 
 阶段状态：pending、in_progress、blocked、ready_for_review、accepted。内容审查状态独立记录：not_started、in_review、changes_requested、accepted。
