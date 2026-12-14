@@ -33,7 +33,7 @@
 | AUD-D5-002 | D5 | P11—P14全部正式模块（P11-M01—M09、P12-M01—M08、P13-M01—M04、P14-M01—M05）、对应模板、任务定义、资源注册和相关测试已完成静态交叉核对；未发现新的专业规则正文互相冲突。发现的调用漏载和测试覆盖缺口分别由AUD-D4-003、AUD-D4-015、AUD-D7-005、AUD-D7-017、AUD-D7-020追踪，不属于专业规则语义冲突 | not_an_issue | S1 |
 | AUD-D5-003 | D5/D6 | 旧布局`n2d_validation.py`仍保留来源登记及附属文档要求；该旧核验器已退役，不用于当前P1或任何新版项目验收，无需修复其历史规则，也不得将其要求带入新版技能 | not_an_issue | S1 |
 | AUD-D2-001 | D2 | 旧布局核验器的`UPSTREAM`图仍将P10依赖P9 accepted；该旧门禁属于已退役体系，不再用于新项目、既有项目续作或当前验收。无需修复或与新版规则兼容 | not_an_issue | S2 |
-| AUD-D7-002 | D7 | 按I11-20基线树重新盘点为35个Python测试文件、479个test_*方法及5份fixture（4份JSON、1份Markdown）；历史31文件数字已过期。22个文件/280个方法有明确全文件逐方法静态审查证据，另13个文件/199个方法仅部分审查、定向审查或证据不足（部分方法已被定向审查，不能将199简单等同完全未读）。I11-08—I11-19与G01第四批01—12覆盖范围已去重核对；I11-20明确AUD-D7-002仍不满足关闭条件；I11-21完成CI scope、CLI、registration sharing、assets四个文件22项方法逐项审查，将全文件逐方法静态审查证据更新为26个文件/302个方法，部分审查或证据不足更新为9个文件/177个方法；AUD-D7-034依据跨文件正反例证据更正为resolved，新增AUD-D7-085（CI AST字面量路径护栏无法证明动态/运行时隔离，probable/S2）。AUD-D7-002继续needs_research/S1。I11-08已逐项静态审查P0—P4共享基础4个测试文件、23个测试函数；I11-09完成P5—P9相关测试、P9交付路由及共享开发工具边界静态审查；I11-10完成P10视觉资产任务、资源装配及提示词测试的限定集合静态审查；I11-11完成P11纵向故事板结构、状态事件、摄影投影及CLI/项目查询测试文件17个函数的静态语义审查；I11-12完成P11横向ACT/CAM/BLOCK三个专业包相关测试的静态语义审查（test_n2d_resources.py全86个函数盘点、其中相关函数定向审查；test_p11_specialist_integration.py全部8个函数）；新增AUD-D7-045—049（confirmed/S2）；EDIT专业方法测试已由I11-13完成限定静态审查并新增AUD-D7-050—055（confirmed/S2）；I11-14已完成REAL写实动作专业包限定范围静态审查并新增AUD-D7-056—061（confirmed/S2）；MARTIAL/FANTASY两个动作专业包、I11-17、I11-18、I11-19已分别完成P12、P13、P14限定范围静态语义审查；其余测试函数/断言及全局D7闭环仍待后续批次推进。旧体系测试按AUD-D4-016退役，不纳入新版契约 | needs_research | S1 |
+| AUD-D7-002 | D7 | 按I11-20基线树重新盘点为35个Python测试文件、479个test_*方法及5份fixture（4份JSON、1份Markdown）；历史31文件数字已过期。22个文件/280个方法有明确全文件逐方法静态审查证据，另13个文件/199个方法仅部分审查、定向审查或证据不足（部分方法已被定向审查，不能将199简单等同完全未读）。I11-08—I11-19与G01第四批01—12覆盖范围已去重核对；I11-20明确AUD-D7-002仍不满足关闭条件；I11-21完成CI scope、CLI、registration sharing、assets四个文件22项方法逐项审查，将全文件逐方法静态审查证据更新为26个文件/302个方法，部分审查或证据不足更新为9个文件/177个方法；AUD-D7-034依据跨文件正反例证据更正为resolved，新增AUD-D7-085（CI AST字面量路径护栏无法证明动态/运行时隔离，probable/S2）。I11-22完成cross-stage routing、module-reference policy、skill-routing consistency、style-task assembly四个文件48项方法全文件逐方法静态审查，覆盖矩阵更新为30个文件/350个方法有全文件逐方法审查证据，5个文件/129个方法仍部分审查或证据不足；AUD-D7-035—037继续confirmed/S2，其中AUD-D7-035缺少直接提供剧本进入P10的自然语言fixture。AUD-D7-002继续needs_research/S1。I11-08已逐项静态审查P0—P4共享基础4个测试文件、23个测试函数；I11-09完成P5—P9相关测试、P9交付路由及共享开发工具边界静态审查；I11-10完成P10视觉资产任务、资源装配及提示词测试的限定集合静态审查；I11-11完成P11纵向故事板结构、状态事件、摄影投影及CLI/项目查询测试文件17个函数的静态语义审查；I11-12完成P11横向ACT/CAM/BLOCK三个专业包相关测试的静态语义审查（test_n2d_resources.py全86个函数盘点、其中相关函数定向审查；test_p11_specialist_integration.py全部8个函数）；新增AUD-D7-045—049（confirmed/S2）；EDIT专业方法测试已由I11-13完成限定静态审查并新增AUD-D7-050—055（confirmed/S2）；I11-14已完成REAL写实动作专业包限定范围静态审查并新增AUD-D7-056—061（confirmed/S2）；MARTIAL/FANTASY两个动作专业包、I11-17、I11-18、I11-19已分别完成P12、P13、P14限定范围静态语义审查；其余测试函数/断言及全局D7闭环仍待后续批次推进。旧体系测试按AUD-D4-016退役，不纳入新版契约 | needs_research | S1 |
 | AUD-D7-033 | D7 | `scripts/n2d_validation.py::validate_configured()`对`scope`、`production_requirements`、`authorization`采用一般truthiness判定；非空字符串`false`会得到PASS。现有P0—P4基础测试只使用正常真值，未覆盖false-like字符串及类型边界；正式JSON Schema/字段类型契约尚待确认，因此暂为probable | probable | S2 |
 | AUD-D7-034 | D7 | 原问题误判为`test_n2d_scope.py`单项测试未覆盖双方授权；I11-21跨文件复核发现`test_n2d_registration_sharing.py::test_stage_dependencies_require_both_sides`已验证来源方未授权失败、引用方未声明失败、双方授权成功三条路径，另有`test_visibility_does_not_grant_build_permission`与`test_viewer_cannot_authorize_another_lines_edge`覆盖可见性和第三方viewer边界。当前测试整体已守住双方授权核心契约，原缺口不成立 | resolved | S2 |
 | AUD-D7-035 | D7 | `tests/fixtures/cross_stage_skill_routing_cases.json`缺少“用户直接提供已有剧本并授权进入P10”的自然语言请求及对应路由断言；`test_production_without_frontend`、`test_production_lifecycle`只以结构化配置验证production独立初始化/P10可运行，未验证自然语言入口识别和用户剧本版本/范围承接 | confirmed | S2 |
@@ -744,3 +744,15 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 - 当前CI仍通过unittest discover发现活动测试；旧Validator测试与现行`validate_skills`检查混合在`test_n2d_validation.py`，不得整文件删除。
 - 本批仅静态审查；未运行Python测试、CLI、CI、动态文件访问追踪或真实项目/媒体验证；未修改技能、实现、测试、fixture、Schema、CLI或CI行为。
 - 报告状态：`reviewed_static_partial`。
+
+
+### I11-22（D7）P0—P14路由、模块引用与风格任务装配测试审查记录
+
+- 报告：[I11-22 P0—P14路由、模块引用、风格任务装配及相关Fixture测试补审](I11-22-p0-p14-routing-module-style-test-review.md)。
+- 审查基线：I11-21 / PR #494合并提交 `819ce1f7cbccb373437710b63a28dba4c51a644c`。
+- 全文件逐方法静态审查4个文件48项：`test_cross_stage_skill_routing.py` 22项、`test_module_reference_policy.py` 6项、`test_skill_routing_consistency.py` 17项、`test_n2d_style_task_assembly.py` 3项。
+- 逐项核对33个跨阶段自然语言fixture（RT-01—RT-33），共42条route，P0—P14的15个阶段入口均有覆盖；静态fixture不代表真实模型盲测。
+- D7覆盖矩阵由I11-21的26文件/302方法更新为30文件/350方法有全文件逐方法审查证据；5文件/129方法仍部分审查、定向审查或证据不足。AUD-D7-002继续`needs_research/S1`。
+- AUD-D7-035继续confirmed/S2：fixture缺少用户直接提供已有剧本并授权直接进入P10的自然语言请求；RT-32只覆盖P9-T08定稿验收和准备交接，不等同P10执行。AUD-D7-036/037继续confirmed/S2。
+- 本批未新增AUD问题ID；未修改技能、实现、测试、fixture、Schema、注册表、CLI、CI或用户作品。
+- 未运行Python测试、CLI、CI、真实模型盲测或production项目演练；报告状态为`reviewed_static_partial`。
