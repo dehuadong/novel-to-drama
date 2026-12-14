@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Drama Director Screenplay State",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "screenplay_project_id",
+    "phases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "screenplay_project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phase",
+          "lifecycle",
+          "review_status"
+        ],
+        "properties": {
+          "phase": {
+            "enum": [
+              "P1",
+              "P2",
+              "P3",
+              "P4",
+              "P5",
+              "P6",
+              "P7",
+              "P8",
+              "P9"
+            ]
+          },
+          "lifecycle": {
+            "enum": [
+              "pending",
+              "in_progress",
+              "blocked",
+              "ready_for_review",
+              "accepted"
+            ]
+          },
+          "review_status": {
+            "enum": [
+              "not_started",
+              "in_review",
+              "changes_requested",
+              "accepted"
+            ]
+          },
+          "input_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "artifact_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "revision": {
+            "type": "string"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}
