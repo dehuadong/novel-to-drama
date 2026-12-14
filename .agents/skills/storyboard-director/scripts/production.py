@@ -177,7 +177,7 @@ def main(argv=None):
                         "path": str(inside(project_root, row["source_locator"]["path"])),
                         "sha256": row["version"]["sha256"]
                     })
-                script_ref_for_guard = project_data.get("inputs", {}).get("script_ref")
+                script_ref_for_guard = project_data.get("script_input")
                 if script_ref_for_guard:
                     script_file = script_path(project_root, project_data)
                     script_digest = hashlib.sha256(script_file.read_bytes()).hexdigest()
@@ -189,7 +189,7 @@ def main(argv=None):
                     "revision": row["version"]["revision"], "sha256": row["version"]["sha256"],
                     "record_id": row["id"], "access": row["access"], "payload": row["payload"]
                 } for row in indexed]
-                script_ref = project_data.get("inputs", {}).get("script_ref")
+                script_ref = project_data.get("script_input")
                 if script_ref:
                     script_file = script_path(project_root, project_data)
                     script_bytes = script_file.read_bytes()
