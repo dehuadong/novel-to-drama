@@ -497,6 +497,25 @@ class ResourceTests(unittest.TestCase):
                 loaded = resource(resource_id)
                 self.assertIn(resource_registry[resource_id]["anchor"], loaded["content"])
 
+    def test_p11_t04_storyboard_artifact_condition_loads_registered_m08(self):
+        root = Path(__file__).resolve().parents[1]
+        resource_registry = index(root, "resource-registry.json", "resources")
+        registered = resource_registry["n2d-p11-m08"]
+
+        enabled = task("N2D-P11-T04", context={"storyboard_artifact": True})
+        enabled_resources = {item["id"]: item["content"] for item in enabled["resources"]}
+        self.assertIn("n2d-p11-m08", enabled_resources)
+        self.assertIn(registered["anchor"], enabled_resources["n2d-p11-m08"])
+        self.assertGreater(len(enabled_resources["n2d-p11-m08"]), 200)
+
+        disabled = task("N2D-P11-T04", context={"storyboard_artifact": False})
+        disabled_ids = {item["id"] for item in disabled["resources"]}
+        self.assertNotIn("n2d-p11-m08", disabled_ids)
+
+        with self.assertRaises(ConfigError) as error:
+            task("N2D-P11-T04", context={})
+        self.assertEqual(error.exception.code, "NEEDS_DECISION")
+
     def test_c_resource_assembly(self):
         def ids(key, context=None):
             return {r["id"] for r in task_with_context(key, context=context)["resources"]}
