@@ -55,6 +55,7 @@
 | P11-CLOSE-04 | P11模板条件资源关闭路径负向断言修正（Issue #522） | [P11-CLOSE-04验收报告](P11-CLOSE-04-p11-template-conditional-negative-assertions.md) |
 | P11-CLOSE-05 | ACT/CAM/BLOCK/EDIT注册模块源内容等值测试补强（Issue #524） | [P11-CLOSE-05验收报告](P11-CLOSE-05-p11-module-source-equivalence.md) |
 | P11-CLOSE-06 | P11-T04 storyboard_artifact 条件资源装配核验（Issue #526） | [P11-CLOSE-06验收报告](P11-CLOSE-06-p11-t04-storyboard-artifact-condition.md) |
+| P11-CLOSE-07 | ACT-M01目标—行为因果链方法文本契约回归（Issue #528） | [P11-CLOSE-07验收报告](P11-CLOSE-07-act-m01-objective-action-causality.md) |
 | P11-CLOSE-03 | P12→P11→P12原任务暂停、回退与恢复闭环（Issue #520） | [P11-CLOSE-03验收报告](P11-CLOSE-03-p12-p11-p12-recovery-acceptance.md)（[PR #521](https://github.com/dehuadong/novel-to-drama/pull/521)） |
 | I11-P11-01 | P11导演总包入口诊断与专业审查能力描述收口（Issue #515） | [I11-P11-01整改报告](I11-P11-01-director-entry-capability-remediation.md) |
 | D7-PRE-01 | 三个S1事实复核及两个probable定性预研 | [D7-PRE-01独立研究报告](D7-PRE-01-s1-and-probable-issue-triage.md)（[#506](https://github.com/dehuadong/novel-to-drama/issues/506)） |

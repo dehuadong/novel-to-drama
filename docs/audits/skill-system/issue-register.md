@@ -47,7 +47,7 @@
 | AUD-D7-043 | D7 | `scripts/n2d_storyboard.py::apply_events`现要求每个已知状态字段transition显式提供`from`；缺少前态返回`STATE_PRECONDITION_MISSING`且不应用该事件，未知当前值仍返回`STATE_PRECONDITION_UNVERIFIED`，前态不匹配仍返回`STATE_PRECONDITION_CONFLICT`；`test_known_state_requires_explicit_from_and_keeps_event_atomic`验证多字段事件不部分写入；Push CI全量447项通过 | resolved | S2 |
 | AUD-D7-044 | D7 | N2D-P11-T04按`storyboard_artifact`条件装配M08。P11-CLOSE-06（Issue #526）新增独立任务级回归测试，直接调用`task()`分别验证true装配M08且内容包含注册anchor、false不装配、缺失决策返回`NEEDS_DECISION`；现有通用装配断言仍保留。该P11-T04条件资源证据缺口已解决；不代表其他阶段或其他D7问题已解决 | resolved | S2 |
 
-| AUD-D7-045 | D7 | ACT测试主要验证任务/资源装配、AU字典与情绪配方来源清单；缺少表演目标/行为因果、对白原文与听者信息时序、情绪阶段合法变化、FACS触发/可见性/AU时序兼容等方法级合成正反例断言 | confirmed | S2 |
+| AUD-D7-045 | D7 | ACT测试主要验证任务/资源装配、AU字典与情绪配方来源清单；缺少表演目标/行为因果、对白原文与听者信息时序、情绪阶段合法变化、FACS触发/可见性/AU时序兼容等方法级合成正反例断言。P11-CLOSE-07仅为ACT-M01目标/障碍/战术/节拍/潜台词到可见行为的文本契约回归补充了源文件等值、方法约束及原创案例边界测试；仓库当前无可执行表演语义模型/判定器，故未验证模型生成行为质量。ACT-M03/M04/M05缺口仍在 | confirmed | S2 |
 | AUD-D7-046 | D7 | CAM测试主要验证任务/资源装配与条件依赖；缺少机位可达、遮挡/过肩/轴线、三种左右、推拉/变焦/Dolly Zoom、焦点可见性、光源/材质继承等摄影方法级合成正反例断言 | confirmed | S2 |
 | AUD-D7-047 | D7 | BLOCK测试主要验证任务/资源装配与条件依赖；缺少路径可达/唯一位置、权力关系依据、A/B/C与R/P/S信息触发、道具承托交接、跨镜/段连续性等调度方法级合成正反例断言 | confirmed | S2 |
 | AUD-D7-048 | D7 | ACT/CAM/BLOCK横向T02诊改与T03审查任务虽已注册和装配，但缺少入口级只读诊断、只读审查、明确授权局部修订、越界写回拒绝及原任务复验的任务级正反例测试 | confirmed | S2 |
