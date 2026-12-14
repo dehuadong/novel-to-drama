@@ -16,7 +16,7 @@ VERTICAL_ROUTES = {
     3: ("story-mining", "N2D-ENTRY-P3"),
     4: ("story-mining", "N2D-ENTRY-P4"),
     5: ("drama-adaptation-development", "N2D-ENTRY-P5"),
-    6: ("ancient-text-to-drama", "N2D-ENTRY-P6"),
+    6: ("drama-director", "N2D-ENTRY-P6"),
     7: ("ai-screenplay-development", "N2D-ENTRY-P7"),
     8: ("ai-screenplay-development", "N2D-ENTRY-P8"),
     9: ("ai-screenplay-development", "N2D-ENTRY-P9"),

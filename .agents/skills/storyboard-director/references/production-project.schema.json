@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Storyboard Director Production Project",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "production_project_id",
+    "title",
+    "production_root",
+    "scope",
+    "script_input",
+    "production_spec",
+    "output_paths",
+    "state_file"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "production_project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "production_root": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "enabled_phases"
+      ],
+      "properties": {
+        "enabled_phases": {
+          "type": "array",
+          "uniqueItems": true,
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "P10",
+              "P11",
+              "P12",
+              "P13",
+              "P14"
+            ]
+          }
+        },
+        "workline": {
+          "type": "string"
+        },
+        "authorization_note": {
+          "type": "string"
+        }
+      }
+    },
+    "script_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "revision",
+        "scope",
+        "external_read_only"
+      ],
+      "properties": {
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scope": {
+          "type": "string",
+          "minLength": 1
+        },
+        "external_read_only": {
+          "type": "boolean"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        }
+      }
+    },
+    "production_spec": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "output_paths": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "state_file": {
+      "const": "production-state.json"
+    }
+  }
+}

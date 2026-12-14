@@ -32,7 +32,7 @@
 | P3 | story-mining | N2D-ENTRY-P3 | N2D-P3-T01—N2D-P3-T04 |
 | P4 | story-mining | N2D-ENTRY-P4 | N2D-P4-T01—N2D-P4-T05 |
 | P5 | drama-adaptation-development | N2D-ENTRY-P5 | N2D-P5-T00—N2D-P5-T07 |
-| P6 | ancient-text-to-drama | N2D-ENTRY-P6 | N2D-P6-T01—N2D-P6-T04 |
+| P6 | drama-director | N2D-ENTRY-P6 | N2D-P6-T01—N2D-P6-T04 |
 | P7 | ai-screenplay-development | N2D-ENTRY-P7 | N2D-P7-T01—N2D-P7-T04 |
 | P8 | ai-screenplay-development | N2D-ENTRY-P8 | N2D-P8-T01—N2D-P8-T03 |
 | P9 | ai-screenplay-development | N2D-ENTRY-P9 | N2D-P9-T01—N2D-P9-T08 |

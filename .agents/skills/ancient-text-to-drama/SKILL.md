@@ -34,7 +34,7 @@ P0为公共初始化。screenplay（P1—P9）与production（P10—P14）可独
 | N2D-P3 | 故事单元识别 | `story-mining` | `N2D-ENTRY-P3` | 识别候选故事、边界和关联 |
 | N2D-P4 | 独立故事建档 | `story-mining` | `N2D-ENTRY-P4` | 逐个还原完整事件链并建档 |
 | N2D-P5 | 影视改编开发 | `drama-adaptation-development` | `N2D-ENTRY-P5` | 分析改编边界、结构和影视表达 |
-| N2D-P6 | 用户决策与交接 | `ancient-text-to-drama`（本技能） | `N2D-ENTRY-P6` | 记录用户选择，决定是否交接剧本开发 |
+| N2D-P6 | 用户决策与交接 | `drama-director` | `N2D-ENTRY-P6` | 记录用户选择，决定是否授权进入剧本开发 |
 | N2D-P7 | 故事与人物开发 | `ai-screenplay-development` | `N2D-ENTRY-P7` | 大纲、人物及内容审查 |
 | N2D-P8 | 场景结构 | `ai-screenplay-development` | `N2D-ENTRY-P8` | 短剧分集、电影分场 |
 | N2D-P9 | 剧本创作与定稿 | `ai-screenplay-development` | `N2D-ENTRY-P9` | 完整剧本及验收 |
@@ -98,7 +98,7 @@ P4 的调用方式相同，但入口改为 `N2D-ENTRY-P4`，目标改为按 P3 �
 | 候选故事、边界、关联 | 分别定位 `N2D-P3-T01`、`N2D-P3-T02`、`N2D-P3-T03`；索引变化同步 `N2D-P3-T04` |
 | 已有故事事件链、情节证据、档案评价 | 分别定位 `N2D-P4-T02`、`N2D-P4-T03`、`N2D-P4-T04`；边界有疑问才调用 `N2D-P4-T01`，按需同步 `N2D-P4-T05` |
 | 改编价值、边界、人物影视化、结构、奇幻视听、形式风险 | 分别定位 `N2D-P5-T01`、`N2D-P5-T02`、`N2D-P5-T03`、`N2D-P5-T04`、`N2D-P5-T05`、`N2D-P5-T06`；核验输入，必要时同步 `N2D-P5-T07` |
-| 用户选择、暂缓或开发授权 | `N2D-P6-T03`；需要呈现新方案时调用 `N2D-P6-T01`、`N2D-P6-T02`；明确授权后按需调用 `N2D-P6-T04` |
+| P6 用户选择、暂缓或开发授权（由 `drama-director` 承接） | `N2D-P6-T03`；需要呈现新方案时调用 `N2D-P6-T01`、`N2D-P6-T02`；明确授权后按需调用 `N2D-P6-T04` |
 | 大纲或人物弧线 | 分别定位 `N2D-P7-T02`、`N2D-P7-T03`，按 `N2D-P7-T04` 复核影响 |
 | 分集、分场结构 | `N2D-P8-T02`、`N2D-P8-T03`；规格改变时核对 `N2D-P8-T01` |
 | 剧本初稿创作 | `N2D-P9-T01` → `N2D-EXEC-P9-T01` |
@@ -319,32 +319,9 @@ python scripts/validate_artifacts.py --project <项目目录> --phase P4
 - 遇到版本冲突时并列说明，不为方便改编而擅自选取或拼合。
 - 尊重版权和引用规范；原文引用以必要、适量为限。
 
-<!-- N2D-ENTRY-P6 | skill: ancient-text-to-drama | phase: N2D-P6 -->
-## N2D-P6：用户决策与交接
+## P6 迁移说明
 
-<!-- N2D-P6-T01 -->
-
-### N2D-P6-T01：汇总已验收成果
-
-汇总已验收的原著研究、故事素材和改编开发成果。
-
-<!-- N2D-P6-T02 -->
-
-### N2D-P6-T02：呈现开发方向
-
-向用户呈现可选开发方向、依据、限制和未决问题。
-
-<!-- N2D-P6-T03 -->
-
-### N2D-P6-T03：记录用户决定
-
-记录用户选择、暂缓或否决的决定及范围。
-
-<!-- N2D-P6-T04 -->
-
-### N2D-P6-T04：建立剧本开发交接
-
-只有用户明确授权时，建立后续剧本创作交接说明；不在本阶段自动创作剧本。
+P6 用户决策与剧本开发授权职责已迁移至 `.agents/skills/drama-director/SKILL.md` 的 `N2D-ENTRY-P6`。本旧总控不再承接 P6，不再保留活动的 P6 任务锚点；迁移前版本可从 Git 历史追溯。
 
 ## 交付与协作
 

@@ -1,0 +1,1683 @@
+{
+  "schema_version": 1,
+  "resources": [
+    {
+      "id": "storyboard-director-entry",
+      "path": ".agents/skills/storyboard-director/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-STORYBOARD-DIRECTOR"
+    },
+    {
+      "id": "p0b-entry",
+      "path": ".agents/skills/storyboard-director/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P0B"
+    },
+    {
+      "id": "n2d-p0b-t01",
+      "path": ".agents/skills/storyboard-director/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P0B-T01"
+    },
+    {
+      "id": "n2d-p0b-t02",
+      "path": ".agents/skills/storyboard-director/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P0B-T02"
+    },
+    {
+      "id": "n2d-p0b-t03",
+      "path": ".agents/skills/storyboard-director/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P0B-T03"
+    },
+    {
+      "id": "n2d-p0b-t04",
+      "path": ".agents/skills/storyboard-director/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P0B-T04"
+    },
+    {
+      "id": "n2d-p0b-t05",
+      "path": ".agents/skills/storyboard-director/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P0B-T05"
+    },
+    {
+      "id": "production-workflow-anchors",
+      "path": ".agents/skills/storyboard-director/references/production-workflow-anchors.md",
+      "kind": "markdown",
+      "version": "1"
+    },
+    {
+      "id": "production-phase-validation",
+      "path": ".agents/skills/storyboard-director/references/production-phase-validation.md",
+      "kind": "markdown",
+      "version": "1"
+    },
+    {
+      "id": "p10-entry",
+      "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P10"
+    },
+    {
+      "id": "n2d-p10-m01",
+      "path": ".agents/skills/visual-asset-prompt-design/references/image-prompt-delivery.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M01"
+    },
+    {
+      "id": "n2d-p10-m02",
+      "path": ".agents/skills/visual-asset-prompt-design/references/visual-style-and-character-assets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M02"
+    },
+    {
+      "id": "n2d-p10-m03",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M03"
+    },
+    {
+      "id": "n2d-p10-m04",
+      "path": ".agents/skills/visual-asset-prompt-design/references/scene-prop-vfx-assets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M04"
+    },
+    {
+      "id": "n2d-p10-m05",
+      "path": ".agents/skills/visual-asset-prompt-design/references/scene-prop-vfx-assets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M05"
+    },
+    {
+      "id": "n2d-p10-m06",
+      "path": ".agents/skills/visual-asset-prompt-design/references/scene-prop-vfx-assets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M06"
+    },
+    {
+      "id": "n2d-p10-m07",
+      "path": ".agents/skills/visual-asset-prompt-design/references/image-prompt-delivery.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M07"
+    },
+    {
+      "id": "n2d-p10-m08",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M08"
+    },
+    {
+      "id": "n2d-p10-m09",
+      "path": ".agents/skills/visual-asset-prompt-design/references/visual-style-and-character-assets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M09"
+    },
+    {
+      "id": "n2d-p10-tpl-char-8",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-CHAR-8"
+    },
+    {
+      "id": "n2d-p10-tpl-char-4",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-CHAR-4"
+    },
+    {
+      "id": "n2d-p10-tpl-group-3",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-GROUP-3"
+    },
+    {
+      "id": "n2d-p10-tpl-scene-master",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-SCENE-MASTER"
+    },
+    {
+      "id": "n2d-p10-tpl-scene-5",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-SCENE-5"
+    },
+    {
+      "id": "n2d-p10-tpl-prop-1",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-PROP-1"
+    },
+    {
+      "id": "n2d-p10-tpl-prop-4",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-PROP-4"
+    },
+    {
+      "id": "n2d-p10-tpl-white-empty",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-WHITE-EMPTY"
+    },
+    {
+      "id": "n2d-p10-tpl-white-block",
+      "path": ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-TPL-WHITE-BLOCK"
+    },
+    {
+      "id": "style-fit",
+      "path": ".agents/skills/visual-asset-prompt-design/references/style-library/fit-and-selection.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-STYLE-FIT"
+    },
+    {
+      "id": "style-translation",
+      "path": ".agents/skills/visual-asset-prompt-design/references/style-library/translation.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-STYLE-TRANSLATE"
+    },
+    {
+      "id": "n2d-p10-t01",
+      "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-T01"
+    },
+    {
+      "id": "n2d-p10-t02",
+      "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-T02"
+    },
+    {
+      "id": "n2d-p10-t03",
+      "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-T03"
+    },
+    {
+      "id": "n2d-p10-t04",
+      "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-T04"
+    },
+    {
+      "id": "n2d-p10-t05",
+      "path": ".agents/skills/visual-asset-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-T05"
+    },
+    {
+      "id": "n2d-p11-t01",
+      "path": ".agents/skills/storyboard-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-T01"
+    },
+    {
+      "id": "n2d-p11-t02",
+      "path": ".agents/skills/storyboard-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-T02"
+    },
+    {
+      "id": "n2d-p11-t03",
+      "path": ".agents/skills/storyboard-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-T03"
+    },
+    {
+      "id": "n2d-p11-t04",
+      "path": ".agents/skills/storyboard-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-T04"
+    },
+    {
+      "id": "n2d-p11-t05",
+      "path": ".agents/skills/storyboard-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-T05"
+    },
+    {
+      "id": "n2d-p11-m01",
+      "path": ".agents/skills/storyboard-development/references/director-decision-and-beats.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-m07",
+      "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M07",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-m08",
+      "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M08",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-m09",
+      "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-M09"
+    },
+    {
+      "id": "n2d-p11-tpl-beat",
+      "path": ".agents/skills/storyboard-development/references/director-decision-and-beats.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-TPL-BEAT"
+    },
+    {
+      "id": "n2d-p11-tpl-space",
+      "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-TPL-SPACE"
+    },
+    {
+      "id": "n2d-p11-tpl-shot",
+      "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-TPL-SHOT"
+    },
+    {
+      "id": "n2d-p11-tpl-state",
+      "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-TPL-STATE"
+    },
+    {
+      "id": "n2d-p11-tpl-action",
+      "path": ".agents/skills/storyboard-development/references/shared/combat-construction-and-load.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-TPL-ACTION"
+    },
+    {
+      "id": "n2d-p11-tpl-vfx",
+      "path": ".agents/skills/fantasy-combat-design/references/templates-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-TPL-VFX",
+      "include_nested_anchors": false
+    },
+    {
+      "id": "n2d-p11-tpl-panel",
+      "path": ".agents/skills/storyboard-development/references/storyboard-and-state-templates.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-TPL-PANEL"
+    },
+    {
+      "id": "p12-entry",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P12"
+    },
+    {
+      "id": "n2d-p12-t01",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T01"
+    },
+    {
+      "id": "n2d-p12-t02",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T02"
+    },
+    {
+      "id": "n2d-p12-t03",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T03"
+    },
+    {
+      "id": "n2d-p12-t04",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T04"
+    },
+    {
+      "id": "n2d-p12-t05",
+      "path": ".agents/skills/shot-prompt-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-T05"
+    },
+    {
+      "id": "n2d-p12-m01",
+      "path": ".agents/skills/shot-prompt-design/references/model-adapters.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p12-m02",
+      "path": ".agents/skills/shot-prompt-design/references/generation-segment-planning.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p12-m03",
+      "path": ".agents/skills/shot-prompt-design/references/reference-asset-mapping.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M03",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p12-m04",
+      "path": ".agents/skills/shot-prompt-design/references/storyboard-previsualization.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M04"
+    },
+    {
+      "id": "n2d-p12-m05",
+      "path": ".agents/skills/shot-prompt-design/references/video-prompt-template.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M05",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p12-m06",
+      "path": ".agents/skills/shot-prompt-design/references/segment-continuity-and-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M06",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p12-m07",
+      "path": ".agents/skills/shot-prompt-design/references/audio-and-dialogue-sync.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M07",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p12-m08",
+      "path": ".agents/skills/shot-prompt-design/references/prompt-quality-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-M08",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "p13-entry",
+      "path": ".agents/skills/audio-editing-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P13"
+    },
+    {
+      "id": "n2d-p13-t01",
+      "path": ".agents/skills/audio-editing-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-T01"
+    },
+    {
+      "id": "n2d-p13-t02",
+      "path": ".agents/skills/audio-editing-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-T02"
+    },
+    {
+      "id": "n2d-p13-t03",
+      "path": ".agents/skills/audio-editing-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-T03"
+    },
+    {
+      "id": "n2d-p13-t04",
+      "path": ".agents/skills/audio-editing-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-T04"
+    },
+    {
+      "id": "n2d-p13-m01",
+      "path": ".agents/skills/audio-editing-design/references/voice-sound-music-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-M01"
+    },
+    {
+      "id": "n2d-p13-m02",
+      "path": ".agents/skills/audio-editing-design/references/voice-sound-music-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-M02"
+    },
+    {
+      "id": "n2d-p13-m03",
+      "path": ".agents/skills/audio-editing-design/references/voice-sound-music-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-M03"
+    },
+    {
+      "id": "n2d-p13-m04",
+      "path": ".agents/skills/audio-editing-design/references/voice-sound-music-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P13-M04"
+    },
+    {
+      "id": "p14-entry",
+      "path": ".agents/skills/ai-production-prompt-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P14"
+    },
+    {
+      "id": "n2d-p14-t01",
+      "path": ".agents/skills/ai-production-prompt-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-T01"
+    },
+    {
+      "id": "n2d-p14-t02",
+      "path": ".agents/skills/ai-production-prompt-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-T02"
+    },
+    {
+      "id": "n2d-p14-t03",
+      "path": ".agents/skills/ai-production-prompt-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-T03"
+    },
+    {
+      "id": "n2d-p14-t04",
+      "path": ".agents/skills/ai-production-prompt-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-T04"
+    },
+    {
+      "id": "n2d-p14-t05",
+      "path": ".agents/skills/ai-production-prompt-development/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-T05"
+    },
+    {
+      "id": "n2d-p14-m01",
+      "path": ".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-M01"
+    },
+    {
+      "id": "n2d-p14-m02",
+      "path": ".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-M02"
+    },
+    {
+      "id": "n2d-p14-m03",
+      "path": ".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-M03"
+    },
+    {
+      "id": "n2d-p14-m04",
+      "path": ".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-M04"
+    },
+    {
+      "id": "n2d-p14-m05",
+      "path": ".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P14-M05"
+    },
+    {
+      "id": "n2d-p10-m10",
+      "path": ".agents/skills/visual-asset-prompt-design/references/master-reference-derivative-prompt-examples.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-M10"
+    },
+    {
+      "id": "p11-act-entry",
+      "path": ".agents/skills/acting-performance-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P11-ACT",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-act-t01",
+      "path": ".agents/skills/acting-performance-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-T01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-act-t02",
+      "path": ".agents/skills/acting-performance-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-T02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-act-t03",
+      "path": ".agents/skills/acting-performance-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-T03",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-act-m01",
+      "path": ".agents/skills/acting-performance-design/references/core.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-M01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-act-m02",
+      "path": ".agents/skills/acting-performance-design/references/character-performance.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-M02",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-act-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-act-m03",
+      "path": ".agents/skills/acting-performance-design/references/dialogue-and-reaction.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-M03",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-act-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-act-m04",
+      "path": ".agents/skills/acting-performance-design/references/emotion-and-choreography.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-M04",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-act-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-act-m05",
+      "path": ".agents/skills/acting-performance-design/references/facs-and-micro-expression.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-M05",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-act-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-act-m06",
+      "path": ".agents/skills/acting-performance-design/references/templates-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-M06",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-act-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-world-state-contract",
+      "path": ".agents/skills/storyboard-development/references/shared/world-state-contract.md",
+      "kind": "markdown",
+      "version": "1"
+    },
+    {
+      "id": "n2d-p11-professional-review-contract",
+      "path": ".agents/skills/storyboard-development/references/shared/professional-review-contract.md",
+      "kind": "markdown",
+      "version": "1"
+    },
+    {
+      "id": "n2d-p11-block-m01",
+      "path": ".agents/skills/scene-blocking-design/references/core.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-M01",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-world-state-contract",
+        "n2d-p11-m07",
+        "n2d-p11-tpl-state",
+        "n2d-p11-tpl-space"
+      ]
+    },
+    {
+      "id": "n2d-p11-block-m02",
+      "path": ".agents/skills/scene-blocking-design/references/spatial-layout-and-paths.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-M02",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-block-m01",
+        "n2d-p11-world-state-contract",
+        "n2d-p11-m07",
+        "n2d-p11-tpl-state",
+        "n2d-p11-tpl-space",
+        "n2d-p11-cam-m02"
+      ]
+    },
+    {
+      "id": "n2d-p11-block-m03",
+      "path": ".agents/skills/scene-blocking-design/references/power-geometry-and-relationships.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-M03",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-block-m01",
+        "n2d-p11-block-m02",
+        "n2d-p11-cam-m02",
+        "n2d-p11-cam-m05"
+      ]
+    },
+    {
+      "id": "n2d-p11-block-m04",
+      "path": ".agents/skills/scene-blocking-design/references/crowd/crowd-behavior-direction.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-M04",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-block-m01",
+        "n2d-p11-block-m03",
+        "n2d-p11-cam-m02",
+        "n2d-p11-cam-m05"
+      ]
+    },
+    {
+      "id": "n2d-p11-cam-m01",
+      "path": ".agents/skills/cinematography-design/references/camera-core.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-M01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-cam-m02",
+      "path": ".agents/skills/cinematography-design/references/camera-geometry-and-axis.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-M02",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-cam-m01",
+        "n2d-p11-world-state-contract",
+        "n2d-p11-m07",
+        "n2d-p11-tpl-state",
+        "n2d-p11-tpl-space"
+      ]
+    },
+    {
+      "id": "n2d-p11-cam-m03",
+      "path": ".agents/skills/cinematography-design/references/optics-and-focus.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-M03",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-cam-m01",
+        "n2d-p11-cam-m02"
+      ]
+    },
+    {
+      "id": "n2d-p11-cam-m04",
+      "path": ".agents/skills/cinematography-design/references/camera-movement.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-M04",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-cam-m01",
+        "n2d-p11-cam-m02",
+        "n2d-p11-cam-m03"
+      ]
+    },
+    {
+      "id": "n2d-p11-cam-m05",
+      "path": ".agents/skills/cinematography-design/references/composition-and-framing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-M05",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-cam-m01",
+        "n2d-p11-cam-m02"
+      ]
+    },
+    {
+      "id": "n2d-p11-cam-t01",
+      "path": ".agents/skills/cinematography-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-T01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-cam-t02",
+      "path": ".agents/skills/cinematography-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-T02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-cam-t03",
+      "path": ".agents/skills/cinematography-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-T03",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-cam-m06",
+      "path": ".agents/skills/cinematography-design/references/lighting-color-and-texture.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-M06",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-cam-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-cam-m07",
+      "path": ".agents/skills/cinematography-design/references/templates-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-CAM-M07",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-cam-m01",
+        "n2d-p11-tpl-shot"
+      ]
+    },
+    {
+      "id": "n2d-p11-block-t01",
+      "path": ".agents/skills/scene-blocking-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-T01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-block-t02",
+      "path": ".agents/skills/scene-blocking-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-T02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-block-t03",
+      "path": ".agents/skills/scene-blocking-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-T03",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-block-m05",
+      "path": ".agents/skills/scene-blocking-design/references/prop-interaction-and-state.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-M05",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-block-m01",
+        "n2d-p11-tpl-shot"
+      ]
+    },
+    {
+      "id": "n2d-p11-block-m06",
+      "path": ".agents/skills/scene-blocking-design/references/spatial-continuity-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-M06",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-block-m01",
+        "n2d-p11-tpl-shot"
+      ]
+    },
+    {
+      "id": "n2d-p11-block-m07",
+      "path": ".agents/skills/scene-blocking-design/references/blocking-templates-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-BLOCK-M07",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-block-m01",
+        "n2d-p11-tpl-shot",
+        "n2d-p11-block-m02"
+      ]
+    },
+    {
+      "id": "n2d-p12-tpl-boundary",
+      "path": ".agents/skills/shot-prompt-design/references/segment-continuity-and-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-TPL-BOUNDARY"
+    },
+    {
+      "id": "n2d-p11-edit-t01",
+      "path": ".agents/skills/editing-and-transition-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-T01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-edit-t02",
+      "path": ".agents/skills/editing-and-transition-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-T02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-edit-t03",
+      "path": ".agents/skills/editing-and-transition-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-T03",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-edit-m01",
+      "path": ".agents/skills/editing-and-transition-design/references/core.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-M01",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-m01",
+        "n2d-p11-tpl-beat",
+        "n2d-p11-tpl-shot",
+        "n2d-p11-m07",
+        "n2d-p11-tpl-state",
+        "n2d-p11-world-state-contract"
+      ]
+    },
+    {
+      "id": "n2d-p11-edit-m02",
+      "path": ".agents/skills/editing-and-transition-design/references/shot-assembly-and-rhythm.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-M02",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-edit-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-edit-m03",
+      "path": ".agents/skills/editing-and-transition-design/references/transition-library.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-M03",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-edit-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-edit-m04",
+      "path": ".agents/skills/editing-and-transition-design/references/continuity-and-boundaries.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-M04",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-edit-m01",
+        "n2d-p11-edit-m02",
+        "n2d-p12-m02",
+        "n2d-p12-m06",
+        "n2d-p12-tpl-segment",
+        "n2d-p12-tpl-boundary"
+      ]
+    },
+    {
+      "id": "n2d-p11-edit-m05",
+      "path": ".agents/skills/editing-and-transition-design/references/audiovisual-editing.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-M05",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-edit-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-edit-m06",
+      "path": ".agents/skills/editing-and-transition-design/references/editing-templates-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-EDIT-M06",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-edit-m01"
+      ]
+    },
+    {
+      "id": "n2d-p12-tpl-segment",
+      "path": ".agents/skills/shot-prompt-design/references/generation-segment-planning.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-TPL-SEGMENT"
+    },
+    {
+      "id": "n2d-p12-tpl-sound",
+      "path": ".agents/skills/shot-prompt-design/references/audio-and-dialogue-sync.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P12-TPL-SOUND"
+    },
+    {
+      "id": "p11-cam-entry",
+      "path": ".agents/skills/cinematography-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P11-CAM",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "p11-block-entry",
+      "path": ".agents/skills/scene-blocking-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P11-BLOCK",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "p11-edit-entry",
+      "path": ".agents/skills/editing-and-transition-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-ENTRY-P11-EDIT",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-combat-construction-and-load",
+      "path": ".agents/skills/storyboard-development/references/shared/combat-construction-and-load.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-tpl-action"
+      ]
+    },
+    {
+      "id": "n2d-p11-real-t01",
+      "path": ".agents/skills/realistic-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-T01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-real-t02",
+      "path": ".agents/skills/realistic-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-T02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-real-t03",
+      "path": ".agents/skills/realistic-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-T03",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-real-m01",
+      "path": ".agents/skills/realistic-combat-design/references/core.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-M01",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-m01",
+        "n2d-p11-tpl-beat"
+      ]
+    },
+    {
+      "id": "n2d-p11-real-m02",
+      "path": ".agents/skills/realistic-combat-design/references/motion-and-feedback.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-M02",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-real-m01",
+        "n2d-p11-world-state-contract",
+        "n2d-p11-m07",
+        "n2d-p11-tpl-state"
+      ]
+    },
+    {
+      "id": "n2d-p11-real-m03",
+      "path": ".agents/skills/realistic-combat-design/references/camera.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-M03",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-real-m02",
+        "p11-cam-entry",
+        "n2d-p11-cam-m01",
+        "n2d-p11-tpl-shot"
+      ]
+    },
+    {
+      "id": "n2d-p11-real-m04",
+      "path": ".agents/skills/realistic-combat-design/references/style-library/index.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-M04",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-real-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-real-m05",
+      "path": ".agents/skills/realistic-combat-design/references/multi-person-scene-design.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-M05",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-real-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-real-m06",
+      "path": ".agents/skills/realistic-combat-design/references/templates-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-REAL-M06",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-real-m01",
+        "n2d-p11-tpl-action",
+        "n2d-p11-tpl-shot"
+      ]
+    },
+    {
+      "id": "n2d-p11-martial-t01",
+      "path": ".agents/skills/martial-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-MARTIAL-T01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-martial-t02",
+      "path": ".agents/skills/martial-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-MARTIAL-T02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-martial-t03",
+      "path": ".agents/skills/martial-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-MARTIAL-T03",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-martial-m01",
+      "path": ".agents/skills/martial-combat-design/references/core.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-MARTIAL-M01",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-m01",
+        "n2d-p11-tpl-beat"
+      ]
+    },
+    {
+      "id": "n2d-p11-martial-m02",
+      "path": ".agents/skills/martial-combat-design/references/movement-and-weapon-choreography.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-MARTIAL-M02",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-martial-m01",
+        "n2d-p11-professional-review-contract"
+      ]
+    },
+    {
+      "id": "n2d-p11-martial-m03",
+      "path": ".agents/skills/martial-combat-design/references/camera-and-impact.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-MARTIAL-M03",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-martial-m01",
+        "p11-cam-entry",
+        "n2d-p11-cam-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-martial-m04",
+      "path": ".agents/skills/martial-combat-design/references/moves-and-presets/index.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-MARTIAL-M04",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-martial-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-martial-m05",
+      "path": ".agents/skills/martial-combat-design/references/group-action.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-MARTIAL-M05",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-martial-m01",
+        "n2d-p11-combat-construction-and-load",
+        "n2d-p11-cam-m01",
+        "n2d-p11-block-m02",
+        "n2d-p11-block-m04",
+        "n2d-p11-tpl-space",
+        "p11-block-entry",
+        "n2d-p11-block-m01",
+        "n2d-p11-world-state-contract",
+        "n2d-p11-m07",
+        "n2d-p11-tpl-state"
+      ]
+    },
+    {
+      "id": "n2d-p11-martial-m06",
+      "path": ".agents/skills/martial-combat-design/references/templates-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-MARTIAL-M06",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-martial-m01",
+        "n2d-p11-tpl-action",
+        "n2d-p11-tpl-shot"
+      ]
+    },
+    {
+      "id": "n2d-p11-martial-character-styles",
+      "path": ".agents/skills/martial-combat-design/references/moves-and-presets/character-martial-styles.md",
+      "kind": "markdown",
+      "version": "1",
+      "dependencies": [
+        "n2d-p11-martial-m04"
+      ]
+    },
+    {
+      "id": "n2d-p11-martial-scene-presets",
+      "path": ".agents/skills/martial-combat-design/references/moves-and-presets/scene-and-visual-style-presets.md",
+      "kind": "markdown",
+      "version": "1",
+      "dependencies": [
+        "n2d-p11-martial-m04"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-m01",
+      "path": ".agents/skills/fantasy-combat-design/references/core.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-M01",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-m02",
+      "path": ".agents/skills/fantasy-combat-design/references/spell-and-energy.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-M02",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-m03",
+      "path": ".agents/skills/fantasy-combat-design/references/camera-and-close-action.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-M03",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01",
+        "p11-cam-entry",
+        "n2d-p11-cam-m01",
+        "n2d-p11-tpl-shot",
+        "n2d-p11-fantasy-camera-state",
+        "n2d-p11-fantasy-camera-examples"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-camera-close",
+      "path": ".agents/skills/fantasy-combat-design/references/camera-and-close-action.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-CAMERA-CLOSE",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m03",
+        "n2d-p11-fantasy-camera-feedback"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-camera-feedback",
+      "path": ".agents/skills/fantasy-combat-design/references/camera-and-close-action.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-CAMERA-FEEDBACK",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m03"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-camera-state",
+      "path": ".agents/skills/fantasy-combat-design/references/camera-and-close-action.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-CAMERA-STATE",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-camera-examples",
+      "path": ".agents/skills/fantasy-combat-design/references/camera-and-close-action.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-CAMERA-EXAMPLES",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-m04",
+      "path": ".agents/skills/fantasy-combat-design/references/domains-and-formations/scale-and-domains.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-M04",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-formations",
+      "path": ".agents/skills/fantasy-combat-design/references/domains-and-formations/sword-swarms-and-formations.md",
+      "kind": "markdown",
+      "version": "1",
+      "dependencies": [
+        "n2d-p11-fantasy-m04",
+        "n2d-p11-tpl-space"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-ink",
+      "path": ".agents/skills/fantasy-combat-design/references/domains-and-formations/ink-vfx.md",
+      "kind": "markdown",
+      "version": "1",
+      "dependencies": [
+        "n2d-p11-fantasy-m04",
+        "n2d-p11-fantasy-m02"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-arrays",
+      "path": ".agents/skills/fantasy-combat-design/references/domains-and-formations/ultimate-arrays.md",
+      "kind": "markdown",
+      "version": "1",
+      "dependencies": [
+        "n2d-p11-fantasy-formations"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-m05",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-M05",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01",
+        "p11-block-entry",
+        "n2d-p11-fantasy-battle-review",
+        "n2d-p11-fantasy-battle-examples"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-battle-color",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-BATTLE-COLOR",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m05"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-battle-motion",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-BATTLE-MOTION",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m05"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-battle-scale",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-BATTLE-SCALE",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m05"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-battle-change",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-BATTLE-CHANGE",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m05"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-battle-background",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-BATTLE-BACKGROUND",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m05"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-battle-review",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-BATTLE-REVIEW",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-battle-examples",
+      "path": ".agents/skills/fantasy-combat-design/references/battlefield.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-BATTLE-EXAMPLES",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-m06",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/arsenal.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-M06",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-fantasy-m01",
+        "n2d-p11-fantasy-m02"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-presets",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-PRESETS",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01",
+        "n2d-p11-fantasy-preset-review",
+        "n2d-p11-fantasy-preset-examples"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-preset-character",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-PRESET-CHARACTER",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-presets"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-preset-scene",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-PRESET-SCENE",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-presets"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-preset-style",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-PRESET-STYLE",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-presets"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-preset-review",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-PRESET-REVIEW",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-preset-examples",
+      "path": ".agents/skills/fantasy-combat-design/references/arsenal-and-presets/presets.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-PRESET-EXAMPLES",
+      "include_nested_anchors": false,
+      "dependencies": [
+        "n2d-p11-fantasy-m01"
+      ]
+    },
+    {
+      "id": "n2d-p11-fantasy-m07",
+      "path": ".agents/skills/fantasy-combat-design/references/templates-and-review.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-M07",
+      "include_nested_anchors": false,
+      "dependencies": []
+    },
+    {
+      "id": "n2d-p11-fantasy-t01",
+      "path": ".agents/skills/fantasy-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-T01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-fantasy-t02",
+      "path": ".agents/skills/fantasy-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-T02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-fantasy-t03",
+      "path": ".agents/skills/fantasy-combat-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-FANTASY-T03",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-act-au-dictionary",
+      "path": ".agents/skills/acting-performance-design/references/facs-au-dictionary.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-AU-DICTIONARY",
+      "include_nested_anchors": false
+    },
+    {
+      "id": "n2d-p11-act-emotion-recipes",
+      "path": ".agents/skills/acting-performance-design/references/facs-emotion-recipes.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-ACT-EMOTION-RECIPES",
+      "include_nested_anchors": false
+    },
+    {
+      "id": "workflow-anchors",
+      "path": ".agents/skills/storyboard-director/references/production-workflow-anchors.md",
+      "kind": "markdown",
+      "version": "1"
+    },
+    {
+      "id": "phase-validation",
+      "path": ".agents/skills/storyboard-director/references/production-phase-validation.md",
+      "kind": "markdown",
+      "version": "1"
+    }
+  ]
+}

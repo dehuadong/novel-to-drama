@@ -7,6 +7,8 @@ FIXTURE = ROOT / "tests/fixtures/cross_stage_skill_routing_cases.json"
 
 SKILLS = {
     "ancient-text-to-drama": ".agents/skills/ancient-text-to-drama/SKILL.md",
+    "drama-director": ".agents/skills/drama-director/SKILL.md",
+    "storyboard-director": ".agents/skills/storyboard-director/SKILL.md",
     "original-work-research": ".agents/skills/original-work-research/SKILL.md",
     "story-mining": ".agents/skills/story-mining/SKILL.md",
     "drama-adaptation-development": ".agents/skills/drama-adaptation-development/SKILL.md",

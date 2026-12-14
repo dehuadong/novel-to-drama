@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Storyboard Director Production State",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "production_project_id",
+    "script_input",
+    "phases"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "production_project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "script_input": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "revision",
+        "read_only"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "read_only": {
+          "const": true
+        },
+        "sha256": {
+          "type": "string"
+        }
+      }
+    },
+    "phases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "phase",
+          "lifecycle",
+          "review_status"
+        ],
+        "properties": {
+          "phase": {
+            "enum": [
+              "P10",
+              "P11",
+              "P12",
+              "P13",
+              "P14"
+            ]
+          },
+          "lifecycle": {
+            "enum": [
+              "pending",
+              "in_progress",
+              "blocked",
+              "ready_for_review",
+              "accepted"
+            ]
+          },
+          "review_status": {
+            "enum": [
+              "not_started",
+              "in_review",
+              "changes_requested",
+              "accepted"
+            ]
+          },
+          "input_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "artifact_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "revision": {
+            "type": "string"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  }
+}
