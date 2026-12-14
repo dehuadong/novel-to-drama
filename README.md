@@ -17,7 +17,7 @@
 
 ## 技能调用与资源引用
 
-跨技能调用使用规范技能 ID；跨技能资源使用仓库根定位路径及完整资源锚点。具体规则见 [AGENTS.md](AGENTS.md) 与[目标架构设计](docs/implementation/parallel-orchestrators-and-skill-layout-design.md)。
+跨技能调用使用规范技能 ID；跨技能资源使用 `skill-id/references/filename.md#anchor` 逻辑定位，不绑定安装目录。具体规则见 [AGENTS.md](AGENTS.md) 与[目标架构设计](docs/implementation/parallel-orchestrators-and-skill-layout-design.md)。
 
 ## 阶段、技能与交付
 
