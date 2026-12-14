@@ -1863,7 +1863,7 @@ class ActEmotionRecipeTests(unittest.TestCase):
 class HorizontalDispatchTests(unittest.TestCase):
     def test_controller_examples_resolve_without_vertical_task_execution(self):
         root = Path(__file__).resolve().parents[1]
-        controller = (root / ".agents/skills/storyboard-director/SKILL.md").read_text(encoding="utf-8")
+        controller = (root / ".agents/skills/storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
         rows = [line for line in controller.splitlines() if line.startswith("|") and "N2D-ENTRY-P11-" in line]
         cases = {"ACT": ("dialogue_or_listening", "act-m03"), "CAM": ("optics_and_focus", "cam-m03"),
                  "BLOCK": ("spatial_layout", "block-m02"), "EDIT": ("shot_assembly", "edit-m02"),
