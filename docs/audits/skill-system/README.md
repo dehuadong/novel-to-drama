@@ -51,6 +51,7 @@
 | I11-23 | P10模板、提示词引用与74张风格卡测试语义补审（D7） | [I11-23 P10模板/引用/风格库审查](I11-23-p10-template-prompt-reference-style-library-review.md) |
 | I11-24 | P0—P14资源装配与回退测试逐方法审查（D7） | [I11-24资源装配测试审查](I11-24-n2d-resources-test-review.md) |
 | I11-25 | P10—P12工件路由与原任务恢复验收测试逐方法审查（D7） | [I11-25工件路由与恢复验收审查](I11-25-p10-p12-artifact-routing-acceptance-review.md) |
+| D7-PRE-01 | 三个S1事实复核及两个probable定性预研 | [D7-PRE-01独立研究报告](D7-PRE-01-s1-and-probable-issue-triage.md)（[#506](https://github.com/dehuadong/novel-to-drama/issues/506)） |
 | G01第三批 | P9编辑、审稿职责与事实源专项审查 | [P9事实源审查报告](G01-P9-editorial-fact-source-review.md) |
 | G01第四批（01） | 测试断言语义审查：旧核验器实现与活动测试残留 | [测试语义审查01](G01-D7-test-assertion-semantic-review-01.md) |
 | G01第四批（02） | 测试断言语义审查：P10资产与P11分镜 | [测试语义审查02](G01-D7-test-assertion-semantic-review-02.md) |
@@ -69,7 +70,7 @@
 ## 整改设计
 
 - **全体系整改方案（历史设计）**：[`comprehensive-remediation-design.md`](comprehensive-remediation-design.md)。该方案基于D1—D15第十五批的56项问题，文档状态为`design_ready_for_user_review`；不得仅凭旧索引文字推断已获用户确认或实施授权。
-- **D7全局问题归并与整改设计（I11收口后）**：[`D7-global-remediation-design.md`](D7-global-remediation-design.md)，关联[Issue #504](https://github.com/dehuadong/novel-to-drama/issues/504)。以I11-25合并后的最新D7问题登记为基线，归并65项未关闭问题；当前仅为待用户审阅的设计，不含实现授权。
+- **D7全局问题归并与整改设计（I11收口后）**：[`D7-global-remediation-design.md`](D7-global-remediation-design.md)，关联[Issue #504](https://github.com/dehuadong/novel-to-drama/issues/504)。以I11-25合并后的最新D7问题登记为基线，归并65项未关闭问题；设计已由用户批准，PR [#505](https://github.com/dehuadong/novel-to-drama/pull/505) 已合并；不含任何后续实现批次授权。
 
 ## 维护规则
 
