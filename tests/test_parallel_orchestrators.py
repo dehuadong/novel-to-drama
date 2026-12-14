@@ -62,12 +62,12 @@ class ParallelDirectorContractTests(unittest.TestCase):
             self.assertTrue((ROOT / resource["path"]).is_file(), resource["path"])
 
     def test_p6_task_anchors_have_one_active_owner(self):
-        for task in (\"N2D-P6-T01\", \"N2D-P6-T02\", \"N2D-P6-T03\", \"N2D-P6-T04\"):
+        for task in ("N2D-P6-T01", "N2D-P6-T02", "N2D-P6-T03", "N2D-P6-T04"):
             owners = []
-            for skill_file in SKILLS.rglob(\"SKILL.md\"):
-                if task in skill_file.read_text(encoding=\"utf-8\"):
+            for skill_file in SKILLS.rglob("SKILL.md"):
+                if task in skill_file.read_text(encoding="utf-8"):
                     owners.append(skill_file)
-            self.assertEqual(owners, [A / \"SKILL.md\"], f\"{task} must be owned only by drama-director\")
+            self.assertEqual(owners, [A / "SKILL.md"], f"{task} must be owned only by drama-director")
 
     def test_references_are_flat(self):
         for skill in (A, B):
