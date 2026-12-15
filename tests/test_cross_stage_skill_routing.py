@@ -323,11 +323,16 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
     def test_routes_follow_declared_stage_skill_mapping(self):
         workflow_paths = (ROOT / ".agents/skills/drama-director/references/screenplay-workflow-anchors.md", ROOT / ".agents/skills/storyboard-director/references/production-workflow-anchors.md")
         workflow = "\\n".join(path.read_text(encoding="utf-8") for path in workflow_paths)
+        horizontal = (ROOT / ".agents/skills/storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
         mapping = {}
         for line in workflow.splitlines():
             match = __import__("re").match(r"^\| (P\d+(?:-[A-Z]+)?) \| ([a-z0-9-]+) \| (N2D-ENTRY-P\d+(?:-[A-Z]+)?)", line)
             if match:
                 mapping[match.group(3)] = match.group(2)
+        for line in horizontal.splitlines():
+            match = __import__("re").match(r"^\\| [^|]+ \\| `([a-z0-9-]+)` \\| `?(N2D-ENTRY-P11-[A-Z]+)`?", line)
+            if match:
+                mapping[match.group(2)] = match.group(1)
         for case in self.cases:
             for route in case["routes"]:
                 self.assertEqual(mapping.get(route["entry"]), route["skill"], case["id"])
