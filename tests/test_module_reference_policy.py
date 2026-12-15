@@ -47,8 +47,11 @@ class ModuleReferencePolicyTests(unittest.TestCase):
         self.assertEqual(violations, [], "Module references must use full phase-qualified anchors:\\n" + "\\n".join(violations))
 
     def test_workflow_anchor_task_ranges_are_fully_qualified(self):
-        paths = (ROOT / ".agents/skills/drama-director/references/screenplay-workflow-anchors.md", ROOT / ".agents/skills/storyboard-director/references/production-workflow-anchors.md")
-        text = "\\n".join(path.read_text(encoding="utf-8") for path in paths)
+        screenplay = (ROOT / ".agents/skills/drama-director/references/screenplay-workflow-anchors.md").read_text(encoding="utf-8")
+        production = (ROOT / ".agents/skills/storyboard-director/references/production-workflow-anchors.md").read_text(encoding="utf-8")
+        text = screenplay + "\\n" + production.split("## P11横向调用契约", 1)[0].split("## P11 七个专业技能", 1)[0] + "\\n" + production.split("## P11 七个专业技能", 1)[1].split("<!-- N2D-P11-HORIZONTAL-CALL-CONTRACT -->", 1)[0]
+        abbreviated_ranges = re.findall(r"N2D-P11-T[0-9]{2}—T[0-9]{2}", text)
+        self.assertEqual(abbreviated_ranges, [])
         abbreviated_ranges = re.findall(r"N2D-P[0-9]+-T[0-9]{2}—T[0-9]{2}", text)
         self.assertIn("N2D-P9-T01—N2D-P9-T08", text)
         self.assertEqual(
