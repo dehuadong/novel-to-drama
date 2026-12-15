@@ -230,14 +230,14 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.horizontal_action("start", req)
         before = (self.project / "board.md").read_bytes()
         baseline = self.run_cli("project", "context", "--workline", "line-a", success=False)["result"]
-        for field, value in (("instance_id", "wrong"), ("locator", "wrong"),
+        for index, (field, value) in enumerate((("instance_id", "wrong"), ("locator", "wrong"),
                              ("definition_version", "wrong"), ("range", "wrong"),
                              ("script_revision", "wrong"), ("source_refs", []),
                              ("task_id", "N2D-P11-CAM-T02"),
                              ("script_sha256", "0" * 64),
                              ("source_refs", [dict(req["source_refs"][0], sha256="0" * 64)]),
-                             ("findings", [{}]), ("kind", "storyboard")):
-            ref = self.register_review_evidence("bad-" + field, **{field: value})
+                             ("findings", [{}]), ("kind", "storyboard"))):
+            ref = self.register_review_evidence("bad-" + str(index) + "-" + field, **{field: value})
             self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
                                                 "evidence": [ref]}, success=False)
         ref = self.register_review_evidence("valid-diagnosis")
