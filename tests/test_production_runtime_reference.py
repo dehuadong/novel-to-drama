@@ -38,7 +38,7 @@ root = runtime.repository_root()
 for module_name, skill_id in expected.items():
     module = sys.modules[module_name]
     module_path = Path(module.__file__).resolve()
-    assert module_path == (root / ".agents/skills" / skill_id / "scripts" / Path(module.__file__).name).resolve(), module_path
+    assert module_path == (runtime.skills_dir() / skill_id / "scripts" / Path(module.__file__).name).resolve(), module_path
 print(json.dumps({"loaded": sorted(expected), "sys_path_unchanged": True}))
 """
         result = subprocess.run(
