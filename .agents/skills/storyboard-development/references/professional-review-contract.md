@@ -198,7 +198,7 @@ P14发现执行稿中人物服装与P10资产不一致，或提示词中遗漏�
 
 本契约仅建立跨专业协作接口，以下资源仍是各自正本：
 
-- P11整场审查：storyboard-development/references/storyboard-and-state-templates.md 中N2D-P11-M09。
+- P11整场审查：storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09。
 - P11状态事实与事件：同文件N2D-P11-M07、N2D-P11-TPL-STATE；世界状态薄契约world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT。
 - P11动作通用构思/影视负载：combat-construction-and-load.md。
 - 通用摄影核心：cinematography-design/references/camera-core.md#N2D-P11-CAM-M01。
