@@ -74,7 +74,7 @@ class SkillReferenceContractTests(unittest.TestCase):
     def test_a_b_runtime_dependency_and_global_sys_path_mutation_are_rejected(self):
         errors = VALIDATOR.inspect_orchestrator_script(
             "drama-director", "fixture.py",
-            'from storyboard_director import main\nsys.path.insert(0, "../storyboard-director/scripts")',
+            'module_path = ".agents/skills/storyboard-director/scripts/production.py"\nsys.path.insert(0, "../storyboard-director/scripts")',
         )
         self.assertTrue(any("CROSS_ORCHESTRATOR_RUNTIME_DEPENDENCY" in e and ":1:" in e for e in errors))
         self.assertTrue(any("GLOBAL_SYS_PATH_MUTATION" in e and ":2:" in e for e in errors))
