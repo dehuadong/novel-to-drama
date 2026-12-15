@@ -222,6 +222,31 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.run_cli("update-state", "--input", str(self.input), "--apply")
         return self.horizontal_ref(ident)
 
+    def test_dir_diagnosis_evidence_query_and_isolation(self):
+        self.horizontal_setup()
+        keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",
+                "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
+        req = self.horizontal_request("N2D-P11-DIR-T02", "diagnosis", context=dict.fromkeys(keys, False))
+        self.horizontal_action("start", req)
+        before = (self.project / "board.md").read_bytes()
+        for field, value in (("instance_id", "wrong"), ("locator", "wrong"),
+                             ("definition_version", "wrong"), ("range", "wrong"),
+                             ("script_revision", "wrong"), ("source_refs", [])):
+            ref = self.register_review_evidence("bad-" + field, **{field: value})
+            self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
+                                                "evidence": [ref]}, success=False)
+        ref = self.register_review_evidence("valid-diagnosis")
+        result = self.run_cli("project", "query", "--kind", "professional_review",
+                              "--id", "valid-diagnosis", "--workline", "line-a")["result"]
+        self.assertEqual(result["records"][0]["payload"]["instance_id"], "case-1")
+        self.assertEqual(result["records"][0]["version"]["sha256"], ref["sha256"])
+        normal = self.run_cli("project", "context", "--workline", "line-a")["result"]
+        self.assertFalse(any(r["kind"] == "professional_review" for r in normal["records"]))
+        self.assertFalse(any("bad-" in str(d) for d in normal["diagnostics"]))
+        self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
+                                            "evidence": [ref]})
+        self.assertEqual((self.project / "board.md").read_bytes(), before)
+
     def test_horizontal_registered_tasks_and_dry_run(self):
         self.horizontal_setup()
         definitions = json.loads((ROOT / ".agents/skills/storyboard-director/references/task-definitions.json").read_text())
