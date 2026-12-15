@@ -65,7 +65,7 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 | storyboard_previsualization | 面板预演或镜/相位映射，N2D-P11-M08、N2D-P11-TPL-PANEL |
 | segment_boundary | 跨生成段交接或P12空间反馈涉及段缝，N2D-P12-M06、N2D-P12-TPL-BOUNDARY、实际相邻段映射 |
 
-共享专业模块的传递依赖随资源装配读取，不等于已执行对应专业任务。需要改变摄影、表演、复杂动作或术法事实时，依实际问题调用对应CAM、ACT、REAL、MARTIAL、FANTASY专业方法；仅在获得相应授权后由责任源修订。涉及复杂影视动作须读取适用的共享动作构思方法。涉及剪辑与生成段策略分别交EDIT和P12；不在调度中另定切点、模型规则或生成边界。不得仅因机械条件未填写而跳过正文必读要求。
+共享专业模块的传递依赖随资源装配读取，不等于已执行对应专业任务。需要改变摄影、表演、复杂动作或术法事实时，依实际问题调用 `cinematography-design`、`acting-performance-design`、`realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design` 对应专业方法；仅在获得相应授权后由责任源修订。涉及复杂影视动作须读取适用的共享动作构思方法。涉及剪辑与生成段策略分别交EDIT和P12；不在调度中另定切点、模型规则或生成边界。不得仅因机械条件未填写而跳过正文必读要求。
 
 ## 输入、输出与职责边界
 
