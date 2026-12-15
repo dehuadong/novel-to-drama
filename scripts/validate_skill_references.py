@@ -116,9 +116,30 @@ def validate_resource_registry_paths(root: Path, skill_root: Path | None = None)
                 errors.append(
                     f"{registry.relative_to(root)}:resource[{index}]: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE: {raw_path}"
                 )
-            resolved = (root / raw_path).resolve()
+            parts = Path(raw_path).parts
+            if Path(raw_path).is_absolute() or len(parts) < 2 or any(part in ("", ".", "..") for part in parts):
+                errors.append(
+                    f"{registry.relative_to(root)}:resource[{index}]: RESOURCE_REGISTRY_PATH_ESCAPE: {raw_path}"
+                )
+                continue
+            owner = (skill_root / parts[0]).resolve()
             try:
-                resolved.relative_to(root)
+                owner.relative_to(skill_root)
+            except ValueError:
+                errors.append(
+                    f"{registry.relative_to(root)}:resource[{index}]: RESOURCE_REGISTRY_PATH_ESCAPE: {raw_path}"
+                )
+                continue
+            skill_file = owner / "SKILL.md"
+            match = SKILL_NAME.search(skill_file.read_text(encoding="utf-8")) if skill_file.is_file() else None
+            if not match or match.group(1) != parts[0]:
+                errors.append(
+                    f"{registry.relative_to(root)}:resource[{index}]: RESOURCE_SKILL_ID_INVALID: {parts[0]}"
+                )
+                continue
+            resolved = (owner / Path(*parts[1:])).resolve()
+            try:
+                resolved.relative_to(owner)
             except ValueError:
                 errors.append(
                     f"{registry.relative_to(root)}:resource[{index}]: RESOURCE_REGISTRY_PATH_ESCAPE: {raw_path}"
