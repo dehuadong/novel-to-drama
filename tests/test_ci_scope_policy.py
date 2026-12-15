@@ -62,23 +62,23 @@ class CIScopePolicyTests(unittest.TestCase):
             'with tempfile.TemporaryDirectory() as tmp:\n    root = Path(tmp) / "synthetic"'), [])
 
     def test_project_phase_policy_explicitly_excludes_ci(self):
-        policy = self.read(".agents/skills/ancient-text-to-drama/references/phase-validation-spec.md")
-        self.assertIn("CI与创作阶段核验的边界", policy)
-        self.assertIn("P0—P14", policy)
+        policy = self.read(".agents/skills/storyboard-director/references/production-phase-validation.md")
+        self.assertIn("CI 与媒体生成边界", policy)
+        self.assertIn("P10—P14", policy)
         self.assertIn("不接入CI", policy)
-        self.assertIn("手动运行", policy)
-        self.assertIn("scripts/n2d.py check", policy)
+        self.assertIn("手动辅助核验", policy)
+        self.assertIn("production.py check", policy)
         self.assertNotIn("validate_project.py", policy)
         self.assertNotIn("validate_artifacts.py", policy)
-        self.assertIn("CI未运行也不构成阶段阻塞", policy)
+        self.assertIn("CI 未运行也不构成阶段阻塞", policy)
 
     def test_phase_acceptance_depends_on_content_review_not_automated_checks(self):
-        workflow = self.read(".agents/skills/ancient-text-to-drama/references/workflow-anchors.md")
-        skill = self.read(".agents/skills/ancient-text-to-drama/SKILL.md")
-        self.assertIn("项目辅助核验结果不决定阶段是否", workflow)
-        self.assertIn("不作为阶段门禁", workflow)
-        self.assertIn("内容审查通过", skill)
-        self.assertIn("不作为CI或阶段门禁", skill)
+        policy = self.read(".agents/skills/storyboard-director/references/production-phase-validation.md")
+        screenplay = self.read(".agents/skills/drama-director/SKILL.md")
+        self.assertIn("机械检查通过不等于内容审查通过或用户验收", policy)
+        self.assertIn("手动辅助核验不是阶段门禁", policy)
+        self.assertIn("只有专业内容审查通过并完成必要的用户确认", screenplay)
+        self.assertIn("不补造通过状态", screenplay)
 
     def test_other_phase_skills_do_not_make_ci_or_automatic_checks_a_gate(self):
         screenplay = self.read(".agents/skills/ai-screenplay-development/SKILL.md")

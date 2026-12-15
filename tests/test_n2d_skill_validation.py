@@ -47,7 +47,7 @@ class SkillValidationTests(unittest.TestCase):
     def test_skills_validator_detects_wrong_skill_name_and_missing_entry(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            skill = root / ".agents/skills/ancient-text-to-drama"
+            skill = root / ".agents/skills/story-mining"
             skill.mkdir(parents=True)
             (skill / "SKILL.md").write_text("---\nname: wrong-name\ndescription: demo skill\n---\n", encoding="utf-8")
             report = validate_skills(root)

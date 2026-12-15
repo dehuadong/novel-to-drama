@@ -3,7 +3,7 @@
 根目录仅保留开发工具，不承载作品运行时。
 
 - `validate_skills.py`：技能结构核验；`skill_validation.py` 是其开发实现。
-- `validate_skill_references.py`：检查现行技能 frontmatter ID、跨技能逻辑资源引用、目标文件与锚点，以及 A/B 运行时相互依赖和全局 `sys.path` 注入。旧总控目录作为 I-E 迁移源，不纳入现行引用扫描。
+- `validate_skill_references.py`：检查现行技能 frontmatter ID、跨技能逻辑资源引用、目标文件与锚点、旧总控目录及运行时引用（必须不存在），以及 A/B 运行时相互依赖和全局 `sys.path` 注入。
 - `scan_suspect_glyphs.py`：疑难字形扫描辅助审计，不修改作品正文。
 
 ## 本地执行
@@ -23,13 +23,13 @@ python scripts/scan_suspect_glyphs.py --help
 | 跨技能逻辑资源引用 | 同上 | 使用 `skill-id/references/file.md#anchor`；目标文件存在，锚点唯一 | 必需 |
 | 相对/物理跨技能路径 | 负向 fixtures | 分别报告 `CROSS_SKILL_RELATIVE_PATH` / `CROSS_SKILL_PHYSICAL_PATH` | 必需 |
 | 同技能引用、作品产物、机械注册表路径 | 正向 fixtures、`test_flat_reference_layout.py` | 不误判合法本地路径、项目产物路径及注册表物理路径 | 必需 |
-| 旧总控与 A/B 隔离 | `test_skill_reference_contract.py`、`test_parallel_orchestrators.py` | A/B 运行时不互相依赖；旧总控仅作为迁移源 | 必需 |
+| 旧总控退役与 A/B 隔离 | `test_skill_reference_contract.py`、`test_parallel_orchestrators.py` | 旧技能目录/注册路径不存在；A/B 运行时不互相依赖 | 必需 |
 | 模块/任务锚点完整性 | `test_module_reference_policy.py` | 阶段标识完整、唯一且注册资源可定位 | 必需 |
 | P11 专业技能引用与装配 | `test_p11_cross_skill_reference_policy.py` | 逻辑引用、专业资源、任务和锚点可解析 | 必需 |
 | I-D-05 机械模块定位 | `test_production_runtime_reference.py` | 无全局路径污染、拒绝未知/缺失/越界/身份冲突模块 | 必需 |
 | CI 工作范围 | `test_ci_scope_policy.py` | push/PR 接入引用检查；创作项目目录不纳入 CI | 必需 |
 | 作品真实 Harness 会话 | I-D-07 | 本批不做，不以机械测试代替真实会话验收 | 不适用 |
-| 旧总控目录删除/退役 | I-E | 本批保留，不作删除或零历史引用承诺 | 不适用 |
+| 旧总控目录删除/退役 | `test_skill_reference_contract.py`、`validate_skill_references.py` | 旧目录不存在，活动技能/资源注册无旧运行时引用 | 必需 |
 
 ## CI 门禁
 
