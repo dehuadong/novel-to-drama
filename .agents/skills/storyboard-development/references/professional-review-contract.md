@@ -222,3 +222,6 @@ P11跨专业审查、P12提示词审查、P14交付验收可互相提供证据�
 - [ ] 已恢复原任务和原对象位置，按原专业判据复验。
 - [ ] 文本检查与真实媒体检查状态明确区分。
 - [ ] 未新建评分器、审查数据库、问题台账、状态机或平行事实源。
+
+
+P11 独立只读诊断（T02）与专业审查（T03）须在既有 P11 输出路径登记独立 `professional_review` artifact（phase_anchor=`N2D-P11`），每文件恰一条同 kind 的 N2D-RECORD。记录包含 id、kind、instance_id、task_id、definition_version、mode、range、locator、script_revision、script_sha256、source_refs（artifact_id/revision/sha256）、findings（每项 locator/criterion/evidence/finding/responsibility，可空列表）、conclusion。项目及工作线由登记提供。使用 `project query --kind professional_review` 查询；完成时提交该证据 artifact 的版本及哈希，必须匹配当前任务及源稿。不得写回被审对象、建立生产构建依赖或将专业结论等同阶段验收。历史证据保留，不阻塞生产索引。

@@ -303,6 +303,16 @@ class PackageCoverageTests(unittest.TestCase):
             self.assertEqual(envelope["status"], "OK")
             self.assertEqual(len(envelope["input_versions"]["resolved"]), 2)
             self.assertEqual(envelope["coverage"]["covered"], 2)
+            state_path = root / "production-state.json"
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            state["artifacts"].append({"artifact_id": "review", "kind": "professional_review",
+                                       "phase_anchor": "N2D-P11", "path": "review.md",
+                                       "revision": "r1", "workline": "line-a"})
+            (root / "review.md").write_text("<!-- N2D-RECORD: broken -->\n", encoding="utf-8")
+            state_path.write_text(json.dumps(state), encoding="utf-8")
+            repeated = subprocess.run(result.args, capture_output=True, text=True, encoding="utf-8")
+            self.assertEqual(repeated.returncode, 0, repeated.stdout + repeated.stderr)
+            self.assertEqual(json.loads(repeated.stdout), envelope)
 
     def test_project_source_cannot_be_used_as_package_output(self):
         with tempfile.TemporaryDirectory() as tmp:

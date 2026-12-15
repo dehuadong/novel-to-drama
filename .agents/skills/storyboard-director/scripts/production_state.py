@@ -516,6 +516,22 @@ def horizontal_transition(data, root, state, action, request):
                                 and a["artifact_id"] in {r["artifact_id"] for r in refs}}
                     if paths(evidence) & paths(item["source_refs"]):
                         raise Error("TASK_READONLY_EVIDENCE_REQUIRED", item["instance_id"])
+                    from production_project import read_review_evidence
+                    for ref in evidence:
+                        artifact = next(a for a in state["artifacts"]
+                                        if a["workline"] == item["workline"]
+                                        and a["artifact_id"] == ref["artifact_id"])
+                        try:
+                            payload, raw, _ = read_review_evidence(root, artifact)
+                        except (ValueError, OSError, Error) as exc:
+                            raise Error("INVALID_REVIEW_EVIDENCE", str(exc)) from exc
+                        fields = ("instance_id", "task_id", "definition_version", "mode", "range",
+                                  "locator", "script_revision", "script_sha256")
+                        if (any(payload[k] != item[k] for k in fields)
+                                or hashlib.sha256(raw).hexdigest() != ref["sha256"]
+                                or {r["artifact_id"]: r for r in payload["source_refs"]}
+                                != {r["artifact_id"]: r for r in item["source_refs"]}):
+                            raise Error("TASK_REVIEW_EVIDENCE_MISMATCH", item["instance_id"])
             if "parent" in item:
                 parent = item["parent"]
                 updated_by_id = {r["artifact_id"]: r for r in updated}
