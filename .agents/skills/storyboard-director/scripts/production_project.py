@@ -71,6 +71,88 @@ def _edge_allowed(row, target, declared, grants):
     return access.get("requested_workline") == owner and access.get("shared") is True
 
 
+def parse_record_matches(source):
+    # Only explicit record anchors followed by a JSON fence are indexed.
+    pattern = r"(?m)^<!-- N2D-RECORD: ([A-Za-z0-9_.-]+) -->[ \t]*\n[ \t]*\n?\x60\x60\x60json[ \t]*\n([\s\S]*?)^\x60\x60\x60[ \t]*$"
+    matches = list(re.finditer(pattern, source))
+    # Ignore examples nested inside other fenced blocks.
+    visible, fence = set(), None
+    for i, line in enumerate(source.splitlines(), 1):
+        token = re.match(r"^\s*(`{3,}|~{3,})(.*)$", line)
+        if fence is None:
+            visible.add(i)
+            if token:
+                fence = token[1]
+        elif token and token[1][0] == fence[0] and len(token[1]) >= len(fence) and not token[2].strip():
+            fence = None
+    matches = [m for m in matches if source.count("\n", 0, m.start()) + 1 in visible]
+    anchors = [i for i, line in enumerate(source.splitlines(), 1) if i in visible and line.startswith("<!-- N2D-RECORD:")]
+    return matches, len(anchors) != len(matches)
+
+def read_review_evidence(root, artifact):
+    if artifact.get("kind") != "professional_review" or artifact.get("phase_anchor") != "N2D-P11":
+        raise ConfigError("INVALID_REVIEW_EVIDENCE", "artifact kind or phase")
+    raw = inside(root, artifact["path"]).read_bytes()
+    matches, malformed = parse_record_matches(raw.decode("utf-8"))
+    if malformed or len(matches) != 1:
+        raise ConfigError("INVALID_REVIEW_EVIDENCE", "expected one formal record")
+    match = matches[0]
+    p = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
+    fields = ("id", "kind", "instance_id", "task_id", "definition_version", "mode",
+              "range", "locator", "script_revision", "script_sha256", "conclusion")
+    if (not isinstance(p, dict) or any(not isinstance(p.get(k), str) or not p[k].strip() for k in fields)
+            or p["id"] != match[1] or p["kind"] != "professional_review"
+            or p["mode"] not in ("diagnosis", "review")
+            or not re.fullmatch(r"N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-T0[23]", p["task_id"])
+            or p["task_id"].rsplit("-", 1)[-1] != ("T02" if p["mode"] == "diagnosis" else "T03")
+            or not re.fullmatch(r"[0-9a-f]{64}", p["script_sha256"])
+            or "uses" in p or "relations" in p):
+        raise ConfigError("INVALID_REVIEW_EVIDENCE", "record identity or fields")
+    refs = p.get("source_refs")
+    if not isinstance(refs, list) or not refs:
+        raise ConfigError("INVALID_REVIEW_EVIDENCE", "source_refs")
+    seen = set()
+    for ref in refs:
+        if (not isinstance(ref, dict) or set(ref) != {"artifact_id", "revision", "sha256"}
+                or any(not isinstance(v, str) or not v.strip() for v in ref.values())
+                or not re.fullmatch(r"[0-9a-f]{64}", ref["sha256"]) or ref["artifact_id"] in seen):
+            raise ConfigError("INVALID_REVIEW_EVIDENCE", "source_refs")
+        seen.add(ref["artifact_id"])
+    findings = p.get("findings")
+    if not isinstance(findings, list) or any(
+            not isinstance(item, dict) or any(not isinstance(item.get(k), str) or not item[k].strip()
+            for k in ("locator", "criterion", "evidence", "finding", "responsibility")) for item in findings):
+        raise ConfigError("INVALID_REVIEW_EVIDENCE", "findings")
+    return p, raw, match.start()
+
+
+def review_records(config, workline):
+    data, root = load_config(config)
+    state = read_json(inside(root, data["state_file"]))
+    checked_state(data, state, root)
+    if not workline.strip() or workline == "shared":
+        raise ConfigError("INVALID_WORKLINE", workline)
+    rows, diagnostics, seen = [], [], set()
+    for artifact in state["artifacts"]:
+        if artifact.get("workline") != workline or artifact.get("kind") != "professional_review":
+            continue
+        try:
+            p, raw, offset = read_review_evidence(root, artifact)
+            if p["id"] in seen:
+                raise ConfigError("DUPLICATE_RECORD", p["id"])
+            seen.add(p["id"])
+            rows.append({"id": p["id"], "kind": p["kind"],
+                         "scope": {"project": data["production_project_id"], "workline": workline},
+                         "access": {"requested_workline": workline, "shared": False},
+                         "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
+                                            "line": raw.decode("utf-8").count("\\n", 0, offset) + 1},
+                         "version": {"revision": artifact["revision"], "sha256": hashlib.sha256(raw).hexdigest()},
+                         "payload": p})
+        except (ConfigError, ValueError, OSError) as exc:
+            diagnostics.append({"code": "INVALID_REVIEW_EVIDENCE", "path": artifact["path"], "detail": str(exc)})
+    return data, root, rows, diagnostics
+
+
 def records(config, workline, *, grants=None):
     data, root = load_config(config)
     state = read_json(inside(root, data["state_file"]))
@@ -96,22 +178,8 @@ def records(config, workline, *, grants=None):
         raw = path.read_bytes()
         source = raw.decode("utf-8")
         digest = hashlib.sha256(raw).hexdigest()
-        # Only explicit record anchors followed by a JSON fence are indexed.
-        pattern = r"(?m)^<!-- N2D-RECORD: ([A-Za-z0-9_.-]+) -->[ \t]*\n[ \t]*\n?\x60\x60\x60json[ \t]*\n([\s\S]*?)^\x60\x60\x60[ \t]*$"
-        matches = list(re.finditer(pattern, source))
-        # Ignore examples nested inside other fenced blocks.
-        visible, fence = set(), None
-        for i, line in enumerate(source.splitlines(), 1):
-            token = re.match(r"^\s*(`{3,}|~{3,})(.*)$", line)
-            if fence is None:
-                visible.add(i)
-                if token:
-                    fence = token[1]
-            elif token and token[1][0] == fence[0] and len(token[1]) >= len(fence) and not token[2].strip():
-                fence = None
-        matches = [m for m in matches if source.count("\n", 0, m.start()) + 1 in visible]
-        anchors = [i for i, line in enumerate(source.splitlines(), 1) if i in visible and line.startswith("<!-- N2D-RECORD:")]
-        if len(anchors) != len(matches):
+        matches, malformed = parse_record_matches(source)
+        if malformed:
             diagnostics.append({"code": "MALFORMED_RECORD", "path": artifact["path"]})
         if not matches:
             diagnostics.append({"code": "UNINDEXED_SOURCE", "path": artifact["path"]})
@@ -168,8 +236,8 @@ def records(config, workline, *, grants=None):
 
 
 def query(config, workline, kind, key=None, at=None):
-    data, root, rows, diagnostics = records(config, workline)
-    if kind not in ("asset", "alias", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue", "required_assets"):
+    data, root, rows, diagnostics = (review_records(config, workline) if kind == "professional_review" else records(config, workline))
+    if kind not in ("asset", "alias", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue", "professional_review", "required_assets"):
         raise ConfigError("INVALID_QUERY_KIND", kind)
     if kind == "alias":
         if not key:
