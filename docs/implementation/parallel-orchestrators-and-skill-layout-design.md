@@ -282,4 +282,4 @@ visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRA
 - 旧资源注册表 185 项：P10—P14 的 171 项均在 storyboard-director 新注册表中存在；旧 P0、工作流与阶段核验入口分别由 A/B 自有契约、阶段路由和独立核验规范承接。
 - P1 正文验收要求已在 original-work-research/SKILL.md 的 P1 验收中维护；P10—P14 阶段核验已由 storyboard-director/references/production-phase-validation.md 承接；P1—P9 状态、授权和验收由 drama-director 及对应阶段技能维护。
 - I-E 删除旧技能目录及其专属注册文件；更新活动技能引用检查器、技能结构校验、测试、CI策略文档、AGENTS 与 README。历史研究和审计文档保留，不作为当前入口。
-- 最终 PR 与 main CI 结果在 I-E 实施 PR 合并后补记。
+- I-E 独立 PR [#557](https://github.com/dehuadong/novel-to-drama/pull/557) 已创建；PR CI run [49457422799](https://github.com/dehuadong/novel-to-drama/actions/runs/49457422799) 全部通过（528 tests、79 checks/0 errors、74 cards/814 slots）。main CI 待用户确认合并后运行。
