@@ -310,7 +310,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         # These are authored-method coverage contracts, not model execution.
         cases = {
             1: ("四层读本", "实际交钥匙", "重病", "任何拟定画面描述回到"),
-            2: ("限制性聚焦", "听到咳嗽", "友人的脸", "同一观众能接触到的信息"),
+            2: ("限制性聚焦", "轻咳", "友人的脸", "同一观众能接触到的信息"),
             3: ("事实命题", "管家把账册藏入箱中", "删除前场所有线索", "每个关键揭示做反向验证"),
             4: ("行动入口、过程、有效结果和出口", "姐姐请求弟弟暂缓离家", "每句台词一拍", "每拍有原文定位"),
             5: ("人物情绪", "老工匠临行前反复擦拭旧牌匾", "高分值曲线", "不能以固定数值"),
@@ -354,7 +354,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertIn("storyboard-development 保持唯一整场导演协调主体", mapping)
 
     def test_dir_cross_package_boundary_matrix_routes_by_object_not_keyword(self):
-        routing = resource("n2d-p11-dir-t01")["content"]
+        routing = resource("n2d-p11-dir-m01")["content"]
         horizontal = (ROOT / ".agents/skills/storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
         cases = (
             ("观众跟谁知道/感知", "DIR"),
@@ -374,8 +374,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertIn("不得按关键词机械触发 DIR", horizontal)
         self.assertIn("观众跟谁知道/感知，归 DIR", horizontal)
         self.assertIn("摄影机从哪里拍，归 CAM", horizontal)
-        self.assertIn("人物情绪与可见表演", routing)
-        self.assertIn("CAM 核实可读机位", horizontal)
+        self.assertIn("ACT 形成可执行表演", routing)
+        self.assertIn("CAM 核实观察方式", routing)
         self.assertIn("ACT 提供可见反应", horizontal)
         self.assertIn("DIR 决定观众信息边界", horizontal)
 
