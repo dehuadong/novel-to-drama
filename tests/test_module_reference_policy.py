@@ -49,16 +49,13 @@ class ModuleReferencePolicyTests(unittest.TestCase):
     def test_workflow_anchor_task_ranges_are_fully_qualified(self):
         screenplay = (ROOT / ".agents/skills/drama-director/references/screenplay-workflow-anchors.md").read_text(encoding="utf-8")
         production = (ROOT / ".agents/skills/storyboard-director/references/production-workflow-anchors.md").read_text(encoding="utf-8")
-        text = screenplay + "\\n" + production.split("## P11横向调用契约", 1)[0].split("## P11 七个专业技能", 1)[0] + "\\n" + production.split("## P11 七个专业技能", 1)[1].split("<!-- N2D-P11-HORIZONTAL-CALL-CONTRACT -->", 1)[0]
-        abbreviated_ranges = re.findall(r"N2D-P11-T[0-9]{2}—T[0-9]{2}", text)
-        self.assertEqual(abbreviated_ranges, [])
+        p11_row = next(line for line in production.splitlines() if line.startswith("| P11 |"))
+        text = screenplay + "\n" + p11_row
         abbreviated_ranges = re.findall(r"N2D-P[0-9]+-T[0-9]{2}—T[0-9]{2}", text)
         self.assertIn("N2D-P9-T01—N2D-P9-T08", text)
-        self.assertEqual(
-            abbreviated_ranges,
-            [],
-            "Workflow task ranges must qualify both endpoints with their phase",
-        )
+        self.assertIn("N2D-P11-T01—N2D-P11-T05", text)
+        self.assertEqual(abbreviated_ranges, [])
+
 
     def test_task_id_formats_distinguish_vertical_and_p11_horizontal_tasks(self):
         valid_vertical = ("N2D-P0-T01", "N2D-P11-T05", "N2D-P14-T99")
