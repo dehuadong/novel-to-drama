@@ -122,7 +122,7 @@ def validate_skills(root, skills_dir=None):
         for target in re.findall(r"\[[^\]]*\]\(([^)]+\.md)(?:#[^)]*)?\)", text):
             if target.startswith(("http://", "https://")): continue
             p = (f.parent / target.split("#", 1)[0]).resolve()
-            ok = p.is_file() and (p == root or root in p.parents)
+            ok = p.is_file() and any(p == allowed or allowed in p.parents for allowed in (root, base))
             r.add("SKILLS.REFERENCE", "passed" if ok else "failed", f"引用 {'存在' if ok else '缺失/越界'}：{target}", subject=rel, evidence=target)
         anchors = re.findall(r"(?m)^###\s+(N2D-P\d+-T\d{2})(?:：|\s)", text); dup = sorted({a for a in anchors if anchors.count(a) > 1})
         r.add("SKILLS.TASK_ANCHOR.UNIQUE", "failed" if dup else "passed", f"重复任务锚点：{', '.join(dup)}" if dup else "任务锚点无重复", subject=rel)
