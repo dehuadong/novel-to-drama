@@ -283,7 +283,7 @@ class ResourceTests(unittest.TestCase):
 
         for resource_id, entry in templates.items():
             with self.subTest(template=resource_id):
-                source = (root / entry["path"]).read_text(encoding="utf-8")
+                source = (root / ".agents" / "skills" / entry["path"]).read_text(encoding="utf-8")
                 extracted = resource(resource_id)["content"]
                 expected = extract(
                     source,
@@ -878,7 +878,7 @@ class ResourceTests(unittest.TestCase):
         registry = index(root, "resource-registry.json", "resources")
         task_registry = index(root, "task-definitions.json", "tasks")
         rid = "n2d-p11-act-au-dictionary"
-        path = ".agents/skills/acting-performance-design/references/facs-au-dictionary.md"
+        path = "acting-performance-design/references/facs-au-dictionary.md"
         self.assertIn(rid, registry)
         entry = registry[rid]
         self.assertEqual(entry["path"], path)
@@ -889,7 +889,7 @@ class ResourceTests(unittest.TestCase):
         self.assertEqual(sum(item.get("anchor") == "N2D-P11-ACT-AU-DICTIONARY"
                              for item in registry.values()), 1)
 
-        source = (root / path).read_text(encoding="utf-8")
+        source = (root / ".agents" / "skills" / path).read_text(encoding="utf-8")
         extracted = extract(source, "N2D-P11-ACT-AU-DICTIONARY")
         loaded = resource(rid, root=root)
         self.assertEqual(loaded["content"], extracted)
@@ -1359,7 +1359,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertIs(item.get("include_nested_anchors"), True)
                 anchor = item.get("anchor")
                 self.assertTrue(anchor)
-                source = (root / item["path"]).read_text(encoding="utf-8")
+                source = (root / ".agents" / "skills" / item["path"]).read_text(encoding="utf-8")
                 marker = f"<!-- {anchor} -->"
                 self.assertEqual(source.count(marker), 1)
                 self.assertEqual(len(re.findall(r"(?m)^# .+$", source)), 1)
@@ -1718,7 +1718,7 @@ class ActM01ObjectiveActionContractTests(unittest.TestCase):
         entry = registry[rid]
         self.assertEqual(
             entry["path"],
-            ".agents/skills/acting-performance-design/references/core.md",
+            "acting-performance-design/references/core.md",
         )
         self.assertEqual(entry["anchor"], "N2D-P11-ACT-M01")
         self.assertTrue(entry["include_nested_anchors"])
@@ -1789,7 +1789,7 @@ class ActEmotionRecipeTests(unittest.TestCase):
     def test_emotion_recipe_resource_preserves_source_inventory_and_license(self):
         root = Path(__file__).resolve().parents[1]
         rid = "n2d-p11-act-emotion-recipes"
-        path = ".agents/skills/acting-performance-design/references/facs-emotion-recipes.md"
+        path = "acting-performance-design/references/facs-emotion-recipes.md"
         registry = index(root, "resource-registry.json", "resources")
         self.assertIn(rid, registry)
         entry = registry[rid]
