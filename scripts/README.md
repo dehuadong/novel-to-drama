@@ -7,6 +7,7 @@
 
 ```bash
 python scripts/validate_skills.py --repo . --report-dir REPORT
+python scripts/validate_skill_references.py --repo .
 python scripts/scan_suspect_glyphs.py --help
 python -m unittest discover -s tests -v
 ```
