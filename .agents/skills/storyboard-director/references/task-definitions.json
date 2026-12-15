@@ -1030,7 +1030,7 @@
       "dependencies": [
         "N2D-P11-T04"
       ],
-      "context_choices": {
+      "optional_context_choices": {
         "director_narrative_review": [
           true,
           false
