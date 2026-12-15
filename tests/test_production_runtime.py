@@ -155,6 +155,158 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.assertFalse((skills / "ancient-text-to-drama").exists())
         self.assertFalse((repo / "scripts").exists())
 
+    def horizontal_setup(self):
+        self.cli = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
+        self.data["scope"] = {"enabled_phases": ["P11", "P12"], "workline": "line-a"}
+        self.data["output_paths"] = {"P11": "boards", "P12": "video"}
+        self.input.write_text(json.dumps(self.data))
+        self.run_cli("init", "--input", str(self.input), "--apply")
+        state = json.loads(self.state.read_text())
+        state.update(current_task="N2D-P11-T05", status="in_progress",
+                     open_questions=["unrelated decision"])
+        for ident in ("board", "review"):
+            (self.project / (ident + ".md")).write_text(ident, encoding="utf-8")
+            state["artifacts"].append({"artifact_id": ident, "path": ident + ".md",
+                                       "revision": "r1", "workline": "line-a",
+                                       "phase_anchor": "N2D-P11"})
+        self.input.write_text(json.dumps(state))
+        self.run_cli("update-state", "--input", str(self.input), "--apply")
+        return state
+
+    def horizontal_ref(self, ident, revision="r1"):
+        return {"artifact_id": ident, "revision": revision,
+                "sha256": hashlib.sha256((self.project / (ident + ".md")).read_bytes()).hexdigest()}
+
+    def horizontal_request(self, task, mode, instance="case-1", **extra):
+        definitions = json.loads((ROOT / ".agents/skills/storyboard-director/references/task-definitions.json").read_text())
+        version = next((t["definition_version"] for t in definitions["tasks"] if t["id"] == task), "1")
+        return dict({"instance_id": instance, "task_id": task, "mode": mode,
+                     "project": "demo", "workline": "line-a", "range": "all",
+                     "locator": "scene-1/shot-2", "origin_locator": "scene-1/shot-1",
+                     "completed_boundary": "scene-1/start", "return_condition": "original criteria reviewed",
+                     "authorization": "fixture user request", "script_revision": "v1",
+                     "script_sha256": self.data["script_input"]["sha256"],
+                     "definition_version": version, "context": {},
+                     "source_refs": [self.horizontal_ref("board")]}, **extra)
+
+    def horizontal_action(self, action, request, *, success=True, apply=True):
+        before = self.state.read_bytes()
+        self.input.write_text(json.dumps(request))
+        args = ["--horizontal-action", action, "--input", str(self.input)]
+        if apply:
+            args.append("--apply")
+        reply = self.run_cli("update-state", *args, success=success)
+        if not success or not apply:
+            self.assertEqual(self.state.read_bytes(), before)
+        return reply
+
+    def horizontal_context(self):
+        return self.run_cli("recover")["result"]["horizontal_context"]
+
+    def test_horizontal_registered_tasks_and_dry_run(self):
+        self.horizontal_setup()
+        definitions = json.loads((ROOT / ".agents/skills/storyboard-director/references/task-definitions.json").read_text())
+        tasks = [t for t in definitions["tasks"] if t["phase"] == "P11" and not t["dependencies"]]
+        self.assertEqual(len(tasks), 21)
+        modes = {"T01": "design", "T02": "diagnosis", "T03": "review"}
+        for task in tasks:
+            with self.subTest(task=task["id"]):
+                req = self.horizontal_request(task["id"], modes[task["id"].rsplit("-", 1)[-1]])
+                result = self.horizontal_action("start", req, apply=False)["result"]
+                self.assertEqual(result["state"]["current_task"], task["id"])
+                self.assertFalse(result["applied"])
+        self.assertFalse((self.project / "task-log.json").exists())
+        req = self.horizontal_request("N2D-P11-NOTREGISTERED-T99", "design")
+        self.assertEqual(self.horizontal_action("start", req, success=False)["code"], "TASK_NOT_FOUND")
+
+    def test_horizontal_design_lifecycle_and_no_silent_overwrite(self):
+        origin = self.horizontal_setup()
+        req = self.horizontal_request("N2D-P11-ACT-T01", "design")
+        for change, code in [
+            ({"workline": "line-b"}, "TASK_SCOPE_MISMATCH"),
+            ({"script_revision": "wrong"}, "TASK_SCRIPT_VERSION_MISMATCH"),
+            ({"definition_version": "wrong"}, "TASK_DEFINITION_VERSION_MISMATCH"),
+            ({"locator": ""}, "TASK_CONTEXT_INCOMPLETE"),
+            ({"source_refs": [dict(self.horizontal_ref("board"), revision="r9")]}, "TASK_SOURCE_VERSION_MISMATCH"),
+        ]:
+            self.assertEqual(self.horizontal_action("start", dict(req, **change), success=False)["code"], code)
+        self.horizontal_action("start", req)
+        self.assertEqual(self.horizontal_context()["locator"], "scene-1/shot-2")
+        state = json.loads(self.state.read_text())
+        state["artifacts"][0]["revision"] = "unapproved"
+        before = self.state.read_bytes()
+        self.input.write_text(json.dumps(state))
+        self.assertEqual(self.run_cli("update-state", "--input", str(self.input), "--apply",
+                                     success=False)["code"], "TASK_ARTIFACT_SCOPE_MISMATCH")
+        self.assertEqual(self.state.read_bytes(), before)
+        self.assertEqual(self.horizontal_action("start", dict(req, instance_id="case-2"), success=False)["code"],
+                         "HORIZONTAL_TASK_ACTIVE")
+        state = json.loads(self.state.read_text())
+        for change in ({"open_questions": []}, {"current_task": "N2D-P11-T03"}, {"status": "accepted"}):
+            before = self.state.read_bytes()
+            self.input.write_text(json.dumps(dict(state, **change)))
+            self.assertEqual(self.run_cli("update-state", "--input", str(self.input), "--apply",
+                                         success=False)["code"], "MANAGED_TASK_TRANSITION_REQUIRED")
+            self.assertEqual(self.state.read_bytes(), before)
+        self.horizontal_action("checkpoint", {"instance_id": "case-1", "completed_boundary": "shot-1"})
+        self.horizontal_action("pause", {"instance_id": "case-1", "completed_boundary": "shot-1", "question": "wait"})
+        self.assertEqual(self.horizontal_context()["completed_boundary"], "shot-1")
+        self.assertEqual(self.horizontal_context()["lifecycle"], "blocked")
+        self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
+                                            "evidence": [self.horizontal_ref("review")]}, success=False)
+        self.horizontal_action("resume", {"instance_id": "case-1", "resolved": False}, success=False)
+        self.horizontal_action("resume", {"instance_id": "case-1", "resolved": True})
+        done = self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
+                                                    "evidence": [self.horizontal_ref("review")]})["result"]
+        self.assertEqual(done["resume_locator"]["locator"], "scene-1/shot-1")
+        self.assertEqual(json.loads(self.state.read_text()), origin)
+        self.horizontal_action("start", dict(req, instance_id="case-2", locator="scene-2/shot-1"))
+        self.assertEqual(self.horizontal_context()["instance_id"], "case-2")
+
+    def test_horizontal_diagnosis_repair_and_review_readonly(self):
+        origin = self.horizontal_setup()
+        req = self.horizontal_request("N2D-P11-CAM-T02", "diagnosis")
+        self.horizontal_action("start", req)
+        self.horizontal_action("pause", {"instance_id": "case-1", "completed_boundary": "shot-1", "question": "camera"})
+        child = self.horizontal_request("N2D-P11-CAM-T02", "revision", "repair-1")
+        self.assertEqual(self.horizontal_action("repair", {"instance_id": "case-1", "repair": child},
+                                                success=False)["code"], "TASK_REVISION_AUTHORIZATION_REQUIRED")
+        child["revision_authorized"] = True
+        self.horizontal_action("repair", {"instance_id": "case-1", "repair": child})
+        self.assertEqual(self.horizontal_context()["parent"]["instance_id"], "case-1")
+        complete = {"instance_id": "repair-1", "reviewed": True, "impact_reviewed": True,
+                    "source_refs": [self.horizontal_ref("board")], "evidence": [self.horizontal_ref("review")]}
+        self.assertEqual(self.horizontal_action("complete", complete, success=False)["code"], "TASK_REVISION_NOT_VERIFIED")
+        (self.project / "board.md").write_text("revised board", encoding="utf-8")
+        state = json.loads(self.state.read_text())
+        state["artifacts"][0]["revision"] = "r2"
+        self.input.write_text(json.dumps(state))
+        self.run_cli("update-state", "--input", str(self.input), "--apply")
+        self.assertEqual(self.run_cli("recover")["result"]["horizontal_source_check"]["status"], "unverified")
+        complete["source_refs"] = [self.horizontal_ref("board", "r2")]
+        self.horizontal_action("complete", complete)
+        self.assertTrue(self.horizontal_context()["needs_recheck"])
+        resume = {"instance_id": "case-1", "resolved": True, "reviewed": True,
+                  "source_refs": complete["source_refs"]}
+        self.assertEqual(self.horizontal_action("resume", resume, success=False)["code"], "TASK_RECHECK_REQUIRED")
+        self.horizontal_action("resume", dict(resume, impact_reviewed=True))
+        self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
+                                            "evidence": [self.horizontal_ref("review")]})
+        review = self.horizontal_request("N2D-P11-EDIT-T03", "review", "review-2",
+                                         locator="scene-2/shot-1", source_refs=complete["source_refs"])
+        self.horizontal_action("start", review)
+        self.horizontal_action("pause", {"instance_id": "review-2", "completed_boundary": "shot-1", "question": "wait"})
+        self.assertEqual(self.horizontal_context()["mode"], "review")
+        self.horizontal_action("resume", {"instance_id": "review-2", "resolved": True})
+        self.assertEqual(self.horizontal_action("complete", {"instance_id": "review-2", "reviewed": True,
+                         "evidence": complete["source_refs"]}, success=False)["code"], "TASK_READONLY_EVIDENCE_REQUIRED")
+        self.horizontal_action("complete", {"instance_id": "review-2", "reviewed": True,
+                                            "evidence": [self.horizontal_ref("review")]})
+        state = json.loads(self.state.read_text())
+        self.assertEqual(state["phases"], origin["phases"])
+        self.assertEqual(state["open_questions"], origin["open_questions"])
+        self.assertEqual(state["current_task"], origin["current_task"])
+
     def test_concurrent_initialization(self):
         command = [sys.executable, str(self.cli), "init", "--config", str(self.config),
                    "--input", str(self.input), "--apply"]

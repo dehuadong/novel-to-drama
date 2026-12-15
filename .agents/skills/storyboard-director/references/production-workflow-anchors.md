@@ -32,3 +32,12 @@
 3. 例如“听者反应”在表演任务核对 `dialogue_or_listening`；“只看焦点”在摄影任务核对 `optics_and_focus`；“远程护罩反馈”在玄幻任务核对 `protective_feedback`，不因反馈自动开启 `close_action`。共享资源只提供依据。确需另一专业作出决定时，另选该包任务及本次权限，禁止借读取依赖扩大授权。
 4. 纯诊断与审查只交证据、影响及建议。跨专业交接、授权修订、影响分析与复验必须完整读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。涉及动态状态同时读取`storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`及实际状态源。只改获准的责任源，状态由其责任方确认。剧情或冻结设定冲突先交用户裁定。
 5. 例如P12发现人物跨镜无因换位，先区分原站位、镜头投影或编译引用错误。原站位问题调用 `N2D-P11-BLOCK-T02`，投影问题调用 `N2D-P11-CAM-T02`，仅编译错误留在P12。获准修复后按版本与 `project affected` 核对影响，只更新受影响引用，按原判据复验后恢复原任务及原位置。未修复时保留阻塞原因，不宣称已恢复。
+
+### 当前横向执行实例与恢复
+
+直接横向任务和整场协调调用使用同一制作状态契约。装配资源前确认任务与工作线；开始专业执行前用现有 update-state 的横向动作登记本次实例（命令与字段见 [制作 CLI](production-cli.md)）。不追加旧 task-log，不为未启动的任务预置状态。记录实例ID、实际任务ID、授权模式、对象位置、正式剧本及消费版本、任务定义版本、条件、已完成边界和返回条件。调用目标专业技能执行，不能把机械登记当成专业执行。
+
+- 当前只有一个活动实例；从纵向或下游任务进入时保留发起任务及精确位置。普通暂停保留未决问题和完成边界；等待决定保持 blocked，跨会话 recover 读取本实例，不重跑整场。
+- 只读诊断、独立审查不得改责任源；授权返修才允许修改明确的 P11 责任源。被阻塞的专业任务可启动一次独立返修，保留原实例位置；返修完成后恢复原实例为 blocked，确认影响、原判据与更新版本后才 resume。禁止嵌套返修或静默覆盖活动实例。
+- 完成必须有真实已登记的产物/审查证据与专业复验确认；只读任务以独立既有审查交付留证，不改被审对象。源修订必须更新实际版本并审阅 affected，不能把版本变化或机械成功当内容验收。完成后清理该在途上下文并返回发起任务位置，不推动 P11 阶段 accepted。
+- 既有 P12 摄影 handoff/resume 使用其原专项上下文，不另建一般横向实例；两个恢复上下文不能同时存在。不得通过普通整状态替换绕过两类恢复保护。

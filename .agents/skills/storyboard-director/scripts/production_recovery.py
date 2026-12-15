@@ -8,7 +8,7 @@ import os
 import tempfile
 from pathlib import Path
 
-from production_state import ConfigError, inside, load_config, read_json, checked_state, lock
+from production_state import ConfigError, inside, load_config, read_json, checked_state, lock, _managed, HORIZONTAL_KIND
 from production_project import affected, build_refs, records
 from production_resources import task
 
@@ -133,6 +133,8 @@ def handoff(config, workline, request):
         raise ConfigError("ACTIVE_TASK_MISMATCH", "expected current P12-T03")
     if state.get("status") != "in_progress":
         raise ConfigError("TASK_NOT_ACTIVE", str(state.get("status")))
+    if HORIZONTAL_KIND in _managed(state):
+        raise ConfigError("RECOVERY_ALREADY_PENDING", HORIZONTAL_KIND)
     if _recovery_entries(state["open_questions"]):
         raise ConfigError("RECOVERY_ALREADY_PENDING", "resolve the existing P12 recovery before another handoff")
 
