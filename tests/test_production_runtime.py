@@ -92,7 +92,7 @@ class ProductionRuntimeTests(unittest.TestCase):
                      open_questions=["source review"],
                      artifacts=[{"artifact_id": "assets", "workline": "line-a",
                                  "path": "assets.md", "revision": "r1", "version": "v1",
-                                 "kind": "asset_inventory", "phase_anchor": "N2D-P12",
+                                 "kind": "asset_inventory", "phase_anchor": "N2D-P10",
                                  "shared_with": ["line-b"], "depends_on": ["source",
                                      {"artifact_id": "source", "version": "v1"}]}])
         self.input.write_text(json.dumps(state))
@@ -289,7 +289,7 @@ class ProductionRuntimeTests(unittest.TestCase):
         state = json.loads(self.state.read_text())
         state["artifacts"].append({"artifact_id": "asset", "path": "asset.md",
                                    "revision": "a1", "workline": "line-a",
-                                   "phase_anchor": "N2D-P10"})
+                                   "phase_anchor": "N2D-P12"})
         self.input.write_text(json.dumps(state))
         self.run_cli("update-state", "--input", str(self.input), "--apply")
         origin = json.loads(self.state.read_text())
