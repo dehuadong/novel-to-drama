@@ -66,7 +66,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         for line in combined.splitlines():
             match = re.match(
                 r"^\| (P(\d+)) \| ([a-z0-9-]+) \| (N2D-ENTRY-P\d+) \| "
-                r"(N2D-P\d+-T\d+)—T(\d+) \|",
+                r"(N2D-P\d+-T\d+)—(?:N2D-P\d+-)?T(\d+) \|",
                 line,
             )
             if match:
