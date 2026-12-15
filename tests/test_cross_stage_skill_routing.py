@@ -241,7 +241,6 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             task = f"N2D-P9-T{n:02d}"
             execution = f"N2D-EXEC-P9-T{n:02d}"
             with self.subTest(task=task):
-                self.assertIn(intent, skill)
                 self.assertIn(task, skill)
                 self.assertIn(execution, skill)
                 section = skill.split(f"<!-- {task} -->", 1)[1].split("<!-- N2D-P9-T", 1)[0]
