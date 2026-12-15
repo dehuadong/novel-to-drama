@@ -385,6 +385,26 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertIn("ACT 提供可见反应", horizontal)
         self.assertIn("DIR 决定观众信息边界", horizontal)
 
+    def test_dir_fact_source_and_narrative_unit_boundaries_remain_canonical(self):
+        beat = resource("n2d-p11-dir-m04")["content"]
+        time_space = resource("n2d-p11-dir-m06")["content"]
+        mapping = resource("n2d-p11-dir-output-templates")["content"]
+        coordinator = resource("n2d-p11-m01")["content"]
+        review_contract = resource("n2d-p11-professional-review-contract")["content"]
+        self.assertIn("节拍也不是镜头或生成段", beat)
+        self.assertIn("视频生成段及后期剪辑的技术时码不同", time_space)
+        for unit in ("scene/beat/shot/phase/panel", "scenes[].id", "beats[].id",
+                     "shots[].id", "phases[].id", "panels[].id"):
+            self.assertIn(unit, mapping)
+        self.assertIn("节拍等于镜头、面板、动作相位或生成段", mapping)
+        self.assertIn("DIR 不直接决定 shot 的 camera", mapping)
+        self.assertIn("N2D-P11-M07", review_contract)
+        self.assertIn("P10资产ID", review_contract)
+        self.assertIn("不以P11推断覆盖P10", review_contract)
+        self.assertIn("不复制十大方法", coordinator)
+        self.assertIn("不建立第二套导演分析事实源", coordinator)
+        self.assertNotIn("generation_segment_id", mapping)
+
     def test_dir_i05_manual_harness_matrix_covers_methods_boundaries_and_lifecycle(self):
         matrix = (ROOT / "tests/fixtures/p11-dir-i05-manual-harness-cases.md").read_text(encoding="utf-8")
         for number in range(1, 11):
