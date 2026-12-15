@@ -39,9 +39,9 @@ description: 为获准剧本中的角色设计可观察表演、身体事务、�
 | 用户明确要求FACS/AU/微表情，或特写/大特写中的精细面部表现、口是心非、关键细微情绪、表情稳定性问题 | `references/facs-and-micro-expression.md`（`N2D-P11-ACT-M05`）；由 `facs_detail=true` 独立触发，不为普通文戏强制制作AU表 |
 | AU形态/定义不确定、易混AU需要核对，或用户明确要求查阅完整AU字典 | `references/facs-au-dictionary.md`（`N2D-P11-ACT-AU-DICTIONARY`）；将 `au_dictionary_lookup=true` 传入ACT任务，独立装配完整AU字典；不得因 `facs_detail=true` 自动加载，也不得将其设为普通FACS任务的强制资源 |
 | 需要比较/选择具体情绪表演候选配方，或用户明确要求查阅A—E情绪配方库 | `references/facs-emotion-recipes.md`（`N2D-P11-ACT-EMOTION-RECIPES`）；将 `emotion_recipe_lookup=true` 传入ACT任务，独立装配配方库；配方仅为候选，AU形态须回查AU字典；不得因 `facs_detail=true` 或 `au_dictionary_lookup=true` 自动加载 |
-| 涉及位置、姿态、持物、伤损、实例或跨镜动态状态 | `.agents/skills/storyboard-development/references/world-state-contract.md`、其中指定的 `N2D-P11-M07`、`N2D-P11-TPL-STATE`、实际状态源及相关P10资产 |
-| 涉及两个及以上专业责任方、跨专业返修、影响分析或原任务恢复 | `.agents/skills/storyboard-development/references/professional-review-contract.md` |
-| 需要填写节拍、动作、镜头或状态模板 | `../storyboard-development/references/director-decision-and-beats.md`、`.agents/skills/storyboard-development/references/combat-construction-and-load.md`、`../storyboard-development/references/storyboard-and-state-templates.md` 中对应模板正本；通用动作记录使用其中 N2D-P11-TPL-ACTION |
+| 涉及位置、姿态、持物、伤损、实例或跨镜动态状态 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、其中指定的 `N2D-P11-M07`、`N2D-P11-TPL-STATE`、实际状态源及相关P10资产 |
+| 涉及两个及以上专业责任方、跨专业返修、影响分析或原任务恢复 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
+| 需要填写节拍、动作、镜头或状态模板 | `storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01`、`storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 中对应模板正本；通用动作记录使用其中 N2D-P11-TPL-ACTION |
 
 ## 输入、输出与职责边界
 
