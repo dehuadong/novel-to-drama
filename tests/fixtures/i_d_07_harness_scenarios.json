@@ -196,7 +196,8 @@
         "Prompt",
         "Actual files read",
         "Resume/current task output",
-        "Impact analysis and diagnostics"
+        "Impact analysis and diagnostics",
+        "Actual file-read trace for B configuration and state"
       ]
     },
     {
