@@ -37,7 +37,7 @@
 | P9 | `drama-director` | `ai-screenplay-development` | 正式剧本 |
 | P0-B | `storyboard-director` | 总控自身初始化 | 制作范围、规格、剧本输入与独立状态 |
 | P10 | `storyboard-director` | `visual-asset-prompt-design` | 视觉风格及资产提示词库 |
-| P11 | `storyboard-director` | `storyboard-development` 及七个专业技能 | 导演分镜与专业镜头设计 |
+| P11 | `storyboard-director` | `storyboard-development` 及八个横向专业技能（ACT/CAM/BLOCK/EDIT/REAL/MARTIAL/FANTASY/DIR） | 导演分镜与专业镜头设计 |
 | P12 | `storyboard-director` | `shot-prompt-design` | 逐镜图像及视频提示词 |
 | P13 | `storyboard-director` | `audio-editing-design` | 声音提示词及剪辑方案 |
 | P14 | `storyboard-director` | `ai-production-prompt-development` | 完整制作提示词包的覆盖审查与交付验收 |
