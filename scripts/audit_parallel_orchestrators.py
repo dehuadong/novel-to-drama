@@ -27,6 +27,22 @@ def json_file(path):
     return json.loads(read(path))
 
 
+def registry_target(reference):
+    parts = Path(reference).parts
+    if Path(reference).is_absolute() or len(parts) < 2 or any(part in ("", ".", "..") for part in parts):
+        return None
+    owner = (SKILLS / parts[0]).resolve()
+    target = (owner / Path(*parts[1:])).resolve()
+    try:
+        owner.relative_to(SKILLS.resolve())
+        target.relative_to(owner)
+    except ValueError:
+        return None
+    skill_file = owner / "SKILL.md"
+    match = refs.SKILL_NAME.search(read(skill_file)) if skill_file.is_file() else None
+    return target if match and match.group(1) == parts[0] and target.is_file() else None
+
+
 def phase_enum(schema, *path):
     node = schema
     for key in path:
@@ -60,7 +76,7 @@ def main():
     registry_missing = []
     for row in registry_rows:
         path = row.get("path")
-        if path and not (ROOT / path).resolve().is_file():
+        if path and registry_target(path) is None:
             registry_missing.append((row.get("id"), path))
 
     p6_anchors = [p for p in (A / "SKILL.md", B / "SKILL.md")
@@ -97,7 +113,7 @@ def main():
         "B P0-B anchors": all(f"N2D-P0B-T0{i}" in b_skill for i in range(1, 6)),
         "B task registry contains P0-B and P10": p0b_ids == {f"N2D-P0B-T0{i}" for i in range(1, 6)} and all(f"N2D-P10-T0{i}" in task_ids for i in range(1, 6)),
         "P10 task depends only on B P0-B T05": p10_t01.get("dependencies") == ["N2D-P0B-T05"],
-        "B registry has no missing physical resource paths": not registry_missing,
+        "B registry has no missing logical skill resources": not registry_missing,
         "B P10 test proves production-only workspace": "test_full_production_entry_without_a_or_legacy" in production_test and "N2D-P10-T01" in production_test and "screenplay-state.json" in production_test and "drama-director" in production_test,
         "P14 remains stage acceptance skill": "N2D-ENTRY-P14" in p14_skill and "P14负责P10—P13产物" in p14_skill and "不另建第二套路由表" in p14_skill,
         "CI retains one validation job and required gates": workflow.count("  validate:") == 1 and "validate_skill_references.py" in workflow and "unittest discover -s tests" in workflow and "validate_skills.py" in workflow and "style_library.py validate" in workflow,
