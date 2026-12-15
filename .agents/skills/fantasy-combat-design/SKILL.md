@@ -36,7 +36,7 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 | 术法、能量、元素材质、附着/释放/持续特效 | `references/spell-and-energy.md`（`N2D-P11-FANTASY-M02`） |
 | 玄幻摄影、近身法武或冲击表现 | `references/camera-and-close-action.md`（`N2D-P11-FANTASY-M03`）及 `cinematography-design/references/camera-core.md#N2D-P11-CAM-M01`；摄影任务调用 `cinematography-design/SKILL.md#N2D-ENTRY-P11-CAM`。通用摄影读第1—4、7—8节，近身法武加读第5—6节；非近身的超常气流或防护反馈只加读第6节 |
 | 法阵、巨物、领域、群剑、宏观尺度 | `references/scale-and-domains.md`（`N2D-P11-FANTASY-M04`）；群剑/多层法阵另读 `references/sword-swarms-and-formations.md`，水墨表现另读 `references/ink-vfx.md`，大招级剑阵/法相组合另读 `references/ultimate-arrays.md` |
-| 玄幻群战、兽潮、军阵、超自然武器形态变化或一镜到底群战 | `references/battlefield.md`（`N2D-P11-FANTASY-M05`）及 `../scene-blocking-design/SKILL.md` 的群体空间调度方法 |
+| 玄幻群战、兽潮、军阵、超自然武器形态变化或一镜到底群战 | `references/battlefield.md`（`N2D-P11-FANTASY-M05`）及 ``scene-blocking-design`` 的群体空间调度方法 |
 | 法宝、超自然兵器、神通/招式 | `references/arsenal.md`（`N2D-P11-FANTASY-M06`） |
 | 角色动作签名、场景表现或玄幻视觉风格预设 | `references/presets.md`（`N2D-P11-FANTASY-M06`） |
 | 复杂动作构思、因果或负载 | `storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`及其中唯一模板 `N2D-P11-TPL-ACTION` |
