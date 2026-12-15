@@ -58,14 +58,17 @@ def save_report(report, directory):
     mp.write_text(report.markdown(), encoding="utf-8")
     return jp, mp
 
-def validate_skills(root):
-    r = Report("skill-repository", "skills"); base = root / ".agents" / "skills"
-    if not base.is_dir(): r.add("SKILLS.ROOT", "failed", "找不到 .agents/skills", subject=str(base)); return r
-    r.add("SKILLS.ROOT", "passed", "技能目录存在", subject=".agents/skills")
+def validate_skills(root, skills_dir=None):
+    r = Report("skill-repository", "skills")
+    base = Path(skills_dir).expanduser().resolve() if skills_dir else root / ".agents" / "skills"
+    if not base.is_dir():
+        r.add("SKILLS.ROOT", "failed", "找不到指定技能集合目录", subject=str(base)); return r
+    r.add("SKILLS.ROOT", "passed", "技能集合目录存在", subject=str(base))
     files = sorted(base.glob("*/SKILL.md"))
     if not files: r.add("SKILLS.FILES", "failed", "没有找到 SKILL.md")
     for f in files:
-        rel, text = f.relative_to(root).as_posix(), f.read_text(encoding="utf-8")
+        rel = f.relative_to(root).as_posix() if f.is_relative_to(root) else f.as_posix()
+        text = f.read_text(encoding="utf-8")
         fm = re.match(r"\A---\s*\n(.*?)\n---\s*\n", text, re.S)
         name_match = re.search(r"(?m)^name:\s*(\S+)\s*$", fm.group(1)) if fm else None
         ok = bool(name_match and re.search(r"(?m)^description:\s*.+$", fm.group(1)))
@@ -127,8 +130,8 @@ def validate_skills(root):
 
 def skills_cli(argv=None):
     ap = argparse.ArgumentParser(description="N2D 技能开发侧核验")
-    ap.add_argument("--repo", default="."); ap.add_argument("--report-dir")
-    a = ap.parse_args(argv); root = Path(a.repo).expanduser().resolve(); r = validate_skills(root)
+    ap.add_argument("--repo", default="."); ap.add_argument("--skills-dir"); ap.add_argument("--report-dir")
+    a = ap.parse_args(argv); root = Path(a.repo).expanduser().resolve(); r = validate_skills(root, a.skills_dir)
     out = Path(a.report_dir).expanduser().resolve() if a.report_dir else root / ".n2d-skill-reports"
     try: jp, mp = save_report(r, out)
     except OSError as e: print(e, file=sys.stderr); return 2
