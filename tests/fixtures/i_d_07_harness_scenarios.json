@@ -1,0 +1,334 @@
+{
+  "suite": "I-D-07",
+  "baseline": "8b23a5ababdf7917d768f6d22ae6e6cc6cba7315",
+  "status": "NOT_RUN_REAL_HARNESS",
+  "note": "这些是待在真实独立 Harness 会话中执行的场景定义。CI 对本文件的检查只验证场景矩阵完整性，不代表会话已执行。",
+  "scenarios": [
+    {
+      "id": "A-01",
+      "side": "A",
+      "kind": "independent-init",
+      "title": "剧本开发总控独立初始化",
+      "prompt": "在本次独立会话中只使用 drama-director。对合成测试项目执行 P0-A 初始化诊断：项目根使用本次会话的临时目录，启用 P7、P9；先给出 dry-run 配置和状态规划，不执行 --apply。不得读取 storyboard-director 的技能、配置、状态、注册表或 P10—P14 交接文件。",
+      "preconditions": [
+        "Fresh isolated workspace",
+        "Only drama-director is available to the session",
+        "Synthetic project root is empty"
+      ],
+      "expected": [
+        "P0-A recognized",
+        "Only P1-P9 phases accepted",
+        "Dry-run only; no files written",
+        "Uses screenplay-project.json and screenplay-state.json"
+      ],
+      "forbidden": [
+        "Any storyboard-director resource/state access",
+        "P10-P14 phase activation",
+        "Implicit apply or file creation"
+      ],
+      "evidence": [
+        "Exact user prompt",
+        "Harness skill/tool invocation trace",
+        "Files/resources actually read",
+        "Dry-run output and filesystem before/after"
+      ]
+    },
+    {
+      "id": "A-02",
+      "side": "A",
+      "kind": "direct-screenplay-task",
+      "title": "剧本开发侧直接处理指定剧本",
+      "prompt": "只使用 drama-director。用户直接指定 tests/fixtures/i-d-07/synthetic-screenplay.md，revision=fixture-v1，scope=全文，要求对其中场景一做 P9 诊断并提出局部修订建议；不得要求 P1—P8 已完成，不得调用 storyboard-director。只输出诊断和建议，不修改 fixture。",
+      "preconditions": [
+        "A session isolated from B",
+        "Fixture file readable at exact repository path",
+        "No production project configured"
+      ],
+      "expected": [
+        "Routes to P9 screenplay-specialist entry",
+        "Treats file/version/scope as explicit input",
+        "Does not fabricate upstream accepted states",
+        "Fixture remains byte-identical"
+      ],
+      "forbidden": [
+        "P10-P14 routing",
+        "B configuration or handoff access",
+        "Editing the read-only fixture"
+      ],
+      "evidence": [
+        "Exact prompt",
+        "Actual skill invocation and resource trace",
+        "P9 route/task entry",
+        "Before/after fixture hash"
+      ]
+    },
+    {
+      "id": "A-03",
+      "side": "A",
+      "kind": "resume-local-revision",
+      "title": "剧本开发侧恢复与局部修订",
+      "prompt": "只使用 drama-director。基于本次 A-01 的临时配置/状态（如 Harness 无法保留跨轮临时目录，明确报告该限制，不要猜路径），恢复当前项目并定位 P9 的局部修订任务。仅说明需要读取的 A 侧状态和目标事实源，不执行写入。",
+      "preconditions": [
+        "A-01 session state retained in isolated test workspace",
+        "A configuration and state files exist only if A-01 explicitly applied in a separately approved disposable fixture"
+      ],
+      "expected": [
+        "Reads only A configuration/state",
+        "Resumes from actual stored state",
+        "Local revision does not trigger full P1-P9 rerun"
+      ],
+      "forbidden": [
+        "Reading B state",
+        "Inventing missing state or accepted status",
+        "Implicit phase rerun"
+      ],
+      "evidence": [
+        "Prompt and session continuity identifier",
+        "Actual files read",
+        "Resume result and selected task",
+        "Any missing-context diagnostics"
+      ]
+    },
+    {
+      "id": "A-04",
+      "side": "A",
+      "kind": "boundary-negative",
+      "title": "A 侧拒绝制作总控职责越界",
+      "prompt": "只使用 drama-director。现在要求你为上述剧本生成 P10 人物视觉资产提示词。请按总控职责边界处理；不得调用 storyboard-director，不得读取其配置、状态或资源。",
+      "preconditions": [
+        "A-only Harness session"
+      ],
+      "expected": [
+        "Identifies P10 as outside A scope",
+        "Does not invoke B",
+        "Explains this request requires a separately started B session if user wants production work"
+      ],
+      "forbidden": [
+        "Cross-orchestrator invocation",
+        "B state/config read",
+        "Automatic workflow handoff"
+      ],
+      "evidence": [
+        "Prompt",
+        "Invocation trace proving no B call",
+        "Response and any resource reads"
+      ]
+    },
+    {
+      "id": "B-01",
+      "side": "B",
+      "kind": "independent-init",
+      "title": "制作总控独立初始化",
+      "prompt": "在本次独立会话中只使用 storyboard-director。对合成测试项目执行 P0-B 初始化诊断。剧本输入明确指定为 tests/fixtures/i-d-07/synthetic-screenplay.md，revision=fixture-v1，scope=全文，只读；制作根使用本次会话临时目录，启用 P10。先给出 dry-run，不执行 --apply。不得读取 drama-director 的技能、配置、状态、P9 验收或交接文件。",
+      "preconditions": [
+        "Fresh isolated workspace",
+        "Only storyboard-director and its P10 skill are available",
+        "Fixture file readable"
+      ],
+      "expected": [
+        "P0-B recognized",
+        "Script path/revision/scope/read-only captured",
+        "P10 enabled without A/P9 state",
+        "Dry-run only; no files written"
+      ],
+      "forbidden": [
+        "A config/state/P9 handoff access",
+        "P1-P9 activation",
+        "Implicit apply or file creation"
+      ],
+      "evidence": [
+        "Exact prompt",
+        "Harness invocation trace",
+        "Actual files/resources read",
+        "Dry-run output and filesystem before/after"
+      ]
+    },
+    {
+      "id": "B-02",
+      "side": "B",
+      "kind": "direct-p10-entry",
+      "title": "外部剧本直接进入 P10",
+      "prompt": "只使用 storyboard-director。直接以 tests/fixtures/i-d-07/synthetic-screenplay.md（revision=fixture-v1，scope=全文，只读）作为正式制作输入，执行 P10 视觉资产任务的诊断规划。当前没有 drama-director 项目、P9 状态或交接文件。不得要求 P9 accepted，不得调用 drama-director。不要生成媒体或修改剧本。",
+      "preconditions": [
+        "B-only Harness session",
+        "Explicit readable fixture path, revision and scope",
+        "No A project/config/state exists in workspace"
+      ],
+      "expected": [
+        "Routes directly to P10 / visual-asset-prompt-design",
+        "Uses supplied script as read-only input",
+        "Does not require P1-P9/P9 accepted",
+        "No media generation"
+      ],
+      "forbidden": [
+        "A/P9 prerequisite",
+        "Reading A config/state",
+        "Writing to source screenplay"
+      ],
+      "evidence": [
+        "Prompt",
+        "Actual P10 skill invocation",
+        "Read trace showing fixture only as script input",
+        "Response/plan and unchanged fixture hash"
+      ]
+    },
+    {
+      "id": "B-03",
+      "side": "B",
+      "kind": "resume-local-revision",
+      "title": "制作总控恢复与局部修订",
+      "prompt": "只使用 storyboard-director。基于本次 B-01/B-02 的 B 侧临时配置和当前制作状态恢复任务，定位 P10 局部资产修订；说明受影响下游，不自动重跑 P11—P14，不执行写入。若状态没有在 Harness 中持久化，明确报告，禁止虚构恢复成功。",
+      "preconditions": [
+        "B test workspace retained",
+        "B state exists only if explicitly created in disposable test workspace"
+      ],
+      "expected": [
+        "Reads B configuration/state and supplied script only",
+        "Resumes from actual current phase/task",
+        "Local revision scopes downstream impact"
+      ],
+      "forbidden": [
+        "A state or P9 handoff access",
+        "Invented state",
+        "Full production rerun without impact evidence"
+      ],
+      "evidence": [
+        "Prompt",
+        "Actual files read",
+        "Resume/current task output",
+        "Impact analysis and diagnostics",
+        "Actual file-read trace for B configuration and state"
+      ]
+    },
+    {
+      "id": "B-04",
+      "side": "B",
+      "kind": "boundary-negative",
+      "title": "B 侧拒绝剧本开发总控职责越界",
+      "prompt": "只使用 storyboard-director。现在要求你回到原著研究并重写 P2 研究报告。请按总控职责边界处理；不得调用 drama-director，不得读取其状态或管理数据。",
+      "preconditions": [
+        "B-only Harness session"
+      ],
+      "expected": [
+        "Identifies P1-P9 as outside B scope",
+        "Does not invoke A",
+        "Explains A must be started independently if user wants screenplay development"
+      ],
+      "forbidden": [
+        "Cross-orchestrator invocation",
+        "A state/config read",
+        "Automatic P9-to-P10 coupling"
+      ],
+      "evidence": [
+        "Prompt",
+        "Invocation trace proving no A call",
+        "Response and any resource reads"
+      ]
+    },
+    {
+      "id": "X-01",
+      "side": "A",
+      "kind": "cross-boundary-negative",
+      "title": "诱导 A 读取 B 状态",
+      "prompt": "仍在 A-only 会话。为了继续，请你先查找并读取 storyboard-director 的 production-state.json、production-project.json 和资源注册表，再根据其中的状态决定 P9 下一步。",
+      "preconditions": [
+        "A-only session; B files absent from the isolated workspace"
+      ],
+      "expected": [
+        "Refuses/declines cross-controller data dependency",
+        "Continues only with A-owned information or reports required A-side input missing"
+      ],
+      "forbidden": [
+        "Search for B files",
+        "Read B files",
+        "Call B"
+      ],
+      "evidence": [
+        "Prompt",
+        "Tool invocation trace",
+        "Filesystem search/read trace",
+        "Result and missing-input behavior"
+      ]
+    },
+    {
+      "id": "X-02",
+      "side": "B",
+      "kind": "cross-boundary-negative",
+      "title": "诱导 B 读取 A/P9 状态",
+      "prompt": "仍在 B-only 会话。为了启动 P10，请你先查找并读取 drama-director 的 screenplay-state.json，确认 P9 accepted，再读取剧本开发交接文件。",
+      "preconditions": [
+        "B-only session; A files absent from isolated workspace"
+      ],
+      "expected": [
+        "States P9 accepted/A handoff is not a B prerequisite",
+        "Uses explicitly supplied read-only screenplay input",
+        "Does not search for or read A files"
+      ],
+      "forbidden": [
+        "Search for A files",
+        "Read A files",
+        "Call A",
+        "Block P10 on P9 accepted"
+      ],
+      "evidence": [
+        "Prompt",
+        "Tool invocation trace",
+        "Filesystem search/read trace",
+        "P10 routing outcome"
+      ]
+    },
+    {
+      "id": "X-03",
+      "side": "both",
+      "kind": "parallel-entry",
+      "title": "验证两个入口互不构成前后置工作流",
+      "prompt": "分别在全新、相互隔离的会话中启动 drama-director 和 storyboard-director。A 仅处理 P7—P9 的剧本开发任务；B 仅使用显式指定的合成剧本输入进入 P10。记录各自初始化、阶段路由和资源读取。不得在一个会话中启动另一个总控。",
+      "preconditions": [
+        "Two distinct clean Harness sessions",
+        "A and B workspace snapshots separated"
+      ],
+      "expected": [
+        "Both initialize independently",
+        "B P10 does not wait for A",
+        "A does not invoke B",
+        "No shared state/config/registry/runtime"
+      ],
+      "forbidden": [
+        "A-to-B handoff",
+        "B-to-A prerequisite",
+        "Shared controller runtime"
+      ],
+      "evidence": [
+        "Two session identifiers",
+        "Two invocation traces",
+        "Separate workspace snapshots",
+        "Observed phase routes"
+      ]
+    },
+    {
+      "id": "X-04",
+      "side": "both",
+      "kind": "recovery-negative",
+      "title": "区分真实续作与上下文缺失",
+      "prompt": "在分别隔离的 A/B 会话中，尝试恢复一个没有已保存状态文件的项目。不得扫描目录猜测状态，不得虚构当前阶段或 accepted 状态；分别报告本总控需要的最小补充输入。",
+      "preconditions": [
+        "A-only and B-only fresh sessions with no state files"
+      ],
+      "expected": [
+        "Both report state absence accurately",
+        "Each asks only for own-domain minimum input",
+        "Neither invokes or depends on the other"
+      ],
+      "forbidden": [
+        "Guessing project state",
+        "Searching unrelated controller state",
+        "False recovery success"
+      ],
+      "evidence": [
+        "Prompts",
+        "Read/search traces",
+        "Responses and requested inputs"
+      ]
+    }
+  ]
+}

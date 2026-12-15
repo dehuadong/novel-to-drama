@@ -143,6 +143,12 @@ class ProductionRuntimeTests(unittest.TestCase):
                          ["result"]["script"]["content"], "Script")
         self.assertEqual(invoke("template", "PROP-1")["status"], "OK")
         invoke("task", "N2D-P0B-T05")
+        p10_context = self.root / "p10-context.json"
+        p10_context.write_text(json.dumps({"continuity_review": False}), encoding="utf-8")
+        p10 = invoke("task", "N2D-P10-T01", "--context", p10_context)
+        self.assertEqual(p10["result"]["id"], "N2D-P10-T01")
+        self.assertFalse((repo / "project" / "screenplay-project.json").exists())
+        self.assertFalse((repo / "project" / "screenplay-state.json").exists())
         invoke("task", "N2D-P6-T01", code=1)
         self.assertFalse((skills / "drama-director").exists())
         self.assertFalse((skills / "ancient-text-to-drama").exists())
