@@ -157,7 +157,7 @@ class ModuleReferencePolicyTests(unittest.TestCase):
         for path in (ROOT / ".agents/skills").rglob("*.md"):
             for match in MODULE_DECLARATION.finditer(path.read_text(encoding="utf-8")):
                 anchor = match.group("comment") or match.group("label")
-                found.setdefault(anchor, []).append(str(path.relative_to(ROOT)))
+                found.setdefault(anchor, []).append(str(path.relative_to(ROOT / ".agents" / "skills")))
 
         # Registered vertical resources must resolve to their exact registered file.
         for anchor, path in registered.items():
@@ -182,7 +182,7 @@ class ModuleReferencePolicyTests(unittest.TestCase):
             self.assertTrue(package_anchors, f"{pack} must expose at least one real module anchor")
             for anchor, path in package_anchors:
                 self.assertTrue(
-                    path.startswith(f".agents/skills/{slug}/"),
+                    path.startswith(f"{slug}/"),
                     f"{anchor} must be owned by {slug}, found at {path}",
                 )
 
