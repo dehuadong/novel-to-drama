@@ -32,14 +32,14 @@ class SkillReferenceContractTests(unittest.TestCase):
         known = {"storyboard-director", "visual-asset-prompt-design"}
         text = (
             "storyboard-director/references/production-workflow-anchors.md#N2D-P10-M01\n"
-            "artifact: 06-production-prompts/characters/main.md\n"
-            "registry: .agents/skills/visual-asset-prompt-design/references/style-card.schema.json"
+            "artifact: 06-production-prompts/characters/main.md"
         )
         errors = VALIDATOR.inspect_reference_text(
             "storyboard-director", "fixture.md", text, known,
             lambda skill, filename: "<!-- N2D-P10-M01 -->" if filename == "production-workflow-anchors.md" else None,
         )
         self.assertEqual(errors, [])
+        self.assertEqual(VALIDATOR.validate_resource_registry_paths(ROOT), [])
 
     def test_negative_fixtures_report_each_boundary_with_source_line(self):
         fixtures = json.loads((ROOT / "tests/fixtures/skill_reference_policy_cases.json").read_text(encoding="utf-8"))
