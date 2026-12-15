@@ -1,6 +1,6 @@
 ---
 name: storyboard-director
-description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开发，包括视觉资产、导演分镜、七个P11专业包、镜头/生成段提示词、声音剪辑及最终覆盖审查验收。适用于制作项目独立初始化、直接接收外部只读剧本、阶段路由、局部修订、制作域跨专业回退与验收协调。
+description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开发，包括视觉资产、导演分镜、八个P11横向专业包（含DIR导演叙事）、镜头/生成段提示词、声音剪辑及最终覆盖审查验收。适用于制作项目独立初始化、直接接收外部只读剧本、阶段路由、局部修订、制作域跨专业回退与验收协调。
 ---
 
 # 导演分镜提示词总控（storyboard-director）
@@ -12,7 +12,7 @@ description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开
 本技能是 P10—P14 制作提示词开发的独立总控入口，负责本项目初始化、专业技能协调、状态管理与成果验收。
 
 - P10：`visual-asset-prompt-design`
-- P11：`storyboard-development`，并按任务事实调用七个专业技能：`acting-performance-design`、`cinematography-design`、`scene-blocking-design`、`editing-and-transition-design`、`realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design`。
+- P11：`storyboard-development` 是唯一整场导演协调主体；并按任务事实调用八个横向专业技能：`acting-performance-design`、`cinematography-design`、`scene-blocking-design`、`editing-and-transition-design`、`realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design`、`director-narrative-design`。
 - P12：`shot-prompt-design`
 - P13：`audio-editing-design`
 - P14：`ai-production-prompt-development`（阶段验收技能，不是总控）。
@@ -69,7 +69,7 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 | P13 | `audio-editing-design` | `N2D-ENTRY-P13` | 配音、环境/动作声、音乐、声桥及剪辑设计 |
 | P14 | `ai-production-prompt-development` | `N2D-ENTRY-P14` | 覆盖、连续性、引用展开、冲突审查与交付验收 |
 
-### P11 七个专业技能路由
+### P11 八个横向专业技能路由
 
 七个专业技能均属于 P11 横向专业能力，不构成额外阶段。依据实际修改对象调用，不因当前阶段或任务熟悉程度省略必需的专业模块。
 
@@ -82,10 +82,13 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 | 写实动作 | `realistic-combat-design` | 写实动作因果、接触、反馈与战术可读性 |
 | 武侠动作 | `martial-combat-design` | 武侠动作设计、武器/招式与动作节奏 |
 | 玄幻动作 | `fantasy-combat-design` | 术法、特效动作机制、视觉反馈及规则连续性 |
+| 导演叙事 | `director-narrative-design` | 导演剧本解读、叙事视角、观众信息与悬念、戏剧行动/节拍、观众情绪/张力、叙事时空、视觉修辞、类型媒介策略及 VO/OS 叙事功能 |
 
 完整专业任务分流及授权执行必须读取 `references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 与 `references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`。
 
 ### 路由执行规则
+
+先识别用户实际要求改变或判断的对象，不以“视角、情绪、节奏、镜头”等孤立关键词触发专业包。叙事焦点/观众知识/信息揭示/观众情绪张力/宏观叙事时间与空间/视觉母题含义/类型媒介叙事/VO-OS叙事功能归 DIR；摄影机观察位置、焦点、构图归 CAM；人物情绪与可见表演归 ACT；镜间组接和实际切点归 EDIT；真实空间站位与行动路径归 BLOCK；静态资产身份归 P10；正式台词事实归用户提供的正式剧本/P9；声音实现归 P13；生成段编译归 P12。混合问题按责任事实拆分，可并行路由并共享正式剧本定位。
 
 1. 先判定任务是新建、完整阶段执行、局部修订、诊断审查、专业事实回退或既有成果恢复。
 2. 只读取本制作项目配置、制作状态、用户授权剧本输入和本轮必要的上游资产/分镜成果。
