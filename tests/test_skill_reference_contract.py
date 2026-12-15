@@ -79,6 +79,23 @@ class SkillReferenceContractTests(unittest.TestCase):
         self.assertTrue(any("CROSS_ORCHESTRATOR_RUNTIME_DEPENDENCY" in e and ":1:" in e for e in errors))
         self.assertTrue(any("GLOBAL_SYS_PATH_MUTATION" in e and ":2:" in e for e in errors))
 
+    def test_registry_physical_paths_reject_missing_files_and_root_escape(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            refs = root / ".agents/skills/example-skill/references"
+            refs.mkdir(parents=True)
+            (refs / "resource-registry.json").write_text(
+                json.dumps({"resources": [
+                    {"id": "missing", "path": ".agents/skills/example-skill/references/missing.md"},
+                    {"id": "escape", "path": "../outside.md"}
+                ]}),
+                encoding="utf-8",
+            )
+            errors = VALIDATOR.validate_resource_registry_paths(root)
+            self.assertTrue(any("MISSING_RESOURCE_REGISTRY_PATH" in e and "resource[0]" in e for e in errors))
+            self.assertTrue(any("RESOURCE_REGISTRY_PATH_ESCAPE" in e and "resource[1]" in e for e in errors))
+
     def test_validator_cli_returns_actionable_source_location(self):
         result = subprocess.run(
             [sys.executable, str(VALIDATOR_PATH), "--repo", str(ROOT)],
