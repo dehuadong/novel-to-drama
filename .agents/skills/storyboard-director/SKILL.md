@@ -64,7 +64,7 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 | 阶段 | 专业技能/责任方 | 入口 | 主要交付 |
 |---|---|---|---|
 | P10 | `visual-asset-prompt-design` | `N2D-ENTRY-P10` | 视觉风格、人物/场景/道具/特效资产提示词 |
-| P11 | `storyboard-development` | `N2D-ENTRY-P11` | 导演节拍、逐镜分镜、空间/世界状态及按需故事板 |
+| P11 | `storyboard-development`（唯一整场协调）+ `director-narrative-design`（横向叙事专业） | `N2D-ENTRY-P11` / `N2D-ENTRY-P11-DIR` | 导演叙事依据、整场节拍、逐镜分镜、空间/世界状态及按范围确定的故事板 |
 | P12 | `shot-prompt-design` | `N2D-ENTRY-P12` | 生成段、时间轴、参考素材接线和视频提示词 |
 | P13 | `audio-editing-design` | `N2D-ENTRY-P13` | 配音、环境/动作声、音乐、声桥及剪辑设计 |
 | P14 | `ai-production-prompt-development` | `N2D-ENTRY-P14` | 覆盖、连续性、引用展开、冲突审查与交付验收 |
