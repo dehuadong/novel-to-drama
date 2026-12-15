@@ -47,8 +47,8 @@ class ModuleReferencePolicyTests(unittest.TestCase):
         self.assertEqual(violations, [], "Module references must use full phase-qualified anchors:\\n" + "\\n".join(violations))
 
     def test_workflow_anchor_task_ranges_are_fully_qualified(self):
-        path = ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md"
-        text = path.read_text(encoding="utf-8")
+        paths = (ROOT / ".agents/skills/drama-director/references/screenplay-workflow-anchors.md", ROOT / ".agents/skills/storyboard-director/references/production-workflow-anchors.md")
+        text = "\\n".join(path.read_text(encoding="utf-8") for path in paths)
         abbreviated_ranges = re.findall(r"N2D-P[0-9]+-T[0-9]{2}—T[0-9]{2}", text)
         self.assertIn("N2D-P9-T01—N2D-P9-T08", text)
         self.assertEqual(
@@ -84,7 +84,7 @@ class ModuleReferencePolicyTests(unittest.TestCase):
     def test_registered_task_ids_match_vertical_or_full_p11_horizontal_format(self):
         import json
 
-        registry = ROOT / ".agents/skills/ancient-text-to-drama/references/task-definitions.json"
+        registry = ROOT / ".agents/skills/storyboard-director/references/task-definitions.json"
         tasks = json.loads(registry.read_text(encoding="utf-8"))["tasks"]
         ids = [task["id"] for task in tasks]
         self.assertEqual(len(ids), len(set(ids)), "Task IDs must be unique")
@@ -143,7 +143,7 @@ class ModuleReferencePolicyTests(unittest.TestCase):
     def test_registered_module_anchor_definitions_are_unique(self):
         import json
 
-        registry = ROOT / ".agents/skills/ancient-text-to-drama/references/resource-registry.json"
+        registry = ROOT / ".agents/skills/storyboard-director/references/resource-registry.json"
         entries = json.loads(registry.read_text(encoding="utf-8"))["resources"]
         registered = {}
         for entry in entries:
