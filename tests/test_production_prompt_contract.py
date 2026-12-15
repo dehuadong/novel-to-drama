@@ -25,7 +25,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
             self.assertIn(anchor, controller + routing + workflow + registry)
         for skill in ("acting-performance-design", "cinematography-design", "scene-blocking-design",
                       "editing-and-transition-design", "realistic-combat-design", "martial-combat-design",
-                      "fantasy-combat-design"):
+                      "fantasy-combat-design", "director-narrative-design"):
             self.assertIn(skill, routing)
 
     def test_p10_visual_asset_references_are_wired(self):
