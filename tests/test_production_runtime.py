@@ -92,7 +92,7 @@ class ProductionRuntimeTests(unittest.TestCase):
                      open_questions=["source review"],
                      artifacts=[{"artifact_id": "assets", "workline": "line-a",
                                  "path": "assets.md", "revision": "r1", "version": "v1",
-                                 "kind": "asset_inventory", "phase_anchor": "N2D-P10",
+                                 "kind": "asset_inventory", "phase_anchor": "N2D-P12",
                                  "shared_with": ["line-b"], "depends_on": ["source",
                                      {"artifact_id": "source", "version": "v1"}]}])
         self.input.write_text(json.dumps(state))
@@ -266,7 +266,7 @@ class ProductionRuntimeTests(unittest.TestCase):
         keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",
                 "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
         context = dict.fromkeys(keys, False)
-        # A P10 artifact is not an authorized DIR revision source.
+        # A P12 artifact is not an authorized DIR revision source.
         (self.project / "asset.md").write_text("static asset", encoding="utf-8")
         state = json.loads(self.state.read_text())
         state["artifacts"].append({"artifact_id": "asset", "path": "asset.md",
