@@ -11,6 +11,8 @@ REGISTRY = skill_root() / "references"
 def _collection_for(root):
     """Use a supplied fixture/project skill collection when present."""
     root = Path(root).resolve()
+    if root == ROOT.resolve():
+        return skills_dir()
     for candidate in (root / "skills", root / ".agents" / "skills"):
         if candidate.is_dir():
             return candidate.resolve()
