@@ -28,6 +28,17 @@ LOGICAL_REFERENCE = re.compile(
 )
 
 
+def path_form_violations(source_skill, line):
+    errors = []
+    for match in RELATIVE_CROSS_SKILL.finditer(line):
+        if match.group("target") != source_skill:
+            errors.append("relative cross-skill path")
+    for match in PHYSICAL_CROSS_SKILL.finditer(line):
+        if match.group("target") != source_skill:
+            errors.append("physical cross-skill path")
+    return errors
+
+
 def validate_reference(source_skill, target_skill, target_path, anchor, exists, anchor_count):
     errors = []
     if source_skill != target_skill and not anchor:
@@ -57,14 +68,8 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                     continue
                 text = source.read_text(encoding="utf-8")
                 for number, line in enumerate(text.splitlines(), 1):
-                    for match in RELATIVE_CROSS_SKILL.finditer(line):
-                        target = match.group("target")
-                        if target != source_skill:
-                            violations.append(f"{source.relative_to(ROOT)}:{number}: relative cross-skill path to {target}")
-                    for match in PHYSICAL_CROSS_SKILL.finditer(line):
-                        target = match.group("target")
-                        if target != source_skill:
-                            violations.append(f"{source.relative_to(ROOT)}:{number}: physical cross-skill path to {target}")
+                    for error in path_form_violations(source_skill, line):
+                        violations.append(f"{source.relative_to(ROOT)}:{number}: {error}")
                     for match in LOGICAL_REFERENCE.finditer(line):
                         target = match.group("target")
                         if target not in REFERENCE_TARGETS or target == source_skill:
@@ -87,9 +92,9 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
         self.assertEqual(violations, [], "\\n".join(violations))
 
     def test_reference_validator_rejects_relative_physical_missing_and_ambiguous_targets(self):
-        self.assertIsNotNone(RELATIVE_CROSS_SKILL.search("../cinematography-design/references/camera-core.md"))
-        self.assertIsNotNone(PHYSICAL_CROSS_SKILL.search(".agents/skills/cinematography-design/references/camera-core.md"))
-        self.assertIsNone(RELATIVE_CROSS_SKILL.search("cinematography-design/references/camera-core.md#N2D-P11-CAM-M01"))
+        self.assertEqual(path_form_violations("acting-performance-design", "../cinematography-design/references/camera-core.md"), ["relative cross-skill path"])
+        self.assertEqual(path_form_violations("acting-performance-design", ".agents/skills/cinematography-design/references/camera-core.md"), ["physical cross-skill path"])
+        self.assertEqual(path_form_violations("acting-performance-design", "cinematography-design/references/camera-core.md#N2D-P11-CAM-M01"), [])
         self.assertEqual(
             validate_reference("acting-performance-design", "cinematography-design",
                                "references/camera-core.md", "", True, 0)[0],
