@@ -92,8 +92,8 @@ class SkillReferenceContractTests(unittest.TestCase):
             refs.mkdir(parents=True)
             (refs / "resource-registry.json").write_text(
                 json.dumps({"resources": [
-                    {"id": "missing", "path": ".agents/skills/example-skill/references/missing.md"},
-                    {"id": "escape", "path": "../outside.md"}
+                    {"id": "missing", "path": "example-skill/references/missing.md"},
+                    {"id": "escape", "path": "example-skill/../outside.md"}
                 ]}),
                 encoding="utf-8",
             )
