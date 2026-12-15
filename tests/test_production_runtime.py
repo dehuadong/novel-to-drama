@@ -283,6 +283,7 @@ class ProductionRuntimeTests(unittest.TestCase):
                                    "phase_anchor": "P10"})
         self.input.write_text(json.dumps(state))
         self.run_cli("update-state", "--input", str(self.input), "--apply")
+        origin = json.loads(self.state.read_text())
         invalid_source = self.horizontal_request(
             "N2D-P11-DIR-T02", "revision", "dir-invalid-source", context=context,
             revision_authorized=True, source_refs=[self.horizontal_ref("asset", "a1")],
