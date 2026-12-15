@@ -330,9 +330,12 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             if match:
                 mapping[match.group(3)] = match.group(2)
         for line in horizontal.splitlines():
-            match = __import__("re").match(r"^\\| [^|]+ \\| `([a-z0-9-]+)` \\| `?(N2D-ENTRY-P11-[A-Z]+)`?", line)
-            if match:
-                mapping[match.group(2)] = match.group(1)
+            columns = [part.strip() for part in line.strip().strip("|").split("|")]
+            if len(columns) >= 3:
+                skill_id = columns[1].strip("`")
+                entry = columns[2].strip("`")
+                if entry.startswith("N2D-ENTRY-P11-"):
+                    mapping[entry] = skill_id
         for case in self.cases:
             for route in case["routes"]:
                 self.assertEqual(mapping.get(route["entry"]), route["skill"], case["id"])
