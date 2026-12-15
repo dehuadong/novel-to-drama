@@ -279,6 +279,9 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertIn("SHA-256", body)
         self.assertIn("scene/beat/shot", body)
         self.assertIn("不新增", body)
+        self.assertIn("TASK_READONLY_EVIDENCE_REQUIRED", body)
+        self.assertIn("UNINDEXED_SOURCE", body)
+        self.assertIn("N2D-RECORD JSON 围栏之后", body)
         self.assertNotIn("generation_segment_id", body)
 
         decisions = (
