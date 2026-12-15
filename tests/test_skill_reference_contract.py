@@ -78,6 +78,11 @@ class SkillReferenceContractTests(unittest.TestCase):
         )
         self.assertTrue(any("CROSS_ORCHESTRATOR_RUNTIME_DEPENDENCY" in e and ":1:" in e for e in errors))
         self.assertTrue(any("GLOBAL_SYS_PATH_MUTATION" in e and ":2:" in e for e in errors))
+        reverse = VALIDATOR.inspect_orchestrator_script(
+            "storyboard-director", "fixture_b.py",
+            'controller_path = ".agents/skills/drama-director/scripts/drama.py"',
+        )
+        self.assertTrue(any("CROSS_ORCHESTRATOR_RUNTIME_DEPENDENCY" in e for e in reverse))
 
     def test_registry_physical_paths_reject_missing_files_and_root_escape(self):
         import tempfile
