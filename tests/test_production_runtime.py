@@ -266,15 +266,6 @@ class ProductionRuntimeTests(unittest.TestCase):
         keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",
                 "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
         context = dict.fromkeys(keys, False)
-        diagnosis = self.horizontal_request("N2D-P11-DIR-T02", "diagnosis", "dir-diagnosis", context=context)
-        unauthorized = self.horizontal_request("N2D-P11-DIR-T02", "revision", "dir-unauthorized", context=context)
-        self.assertEqual(self.horizontal_action("start", unauthorized, success=False)["code"],
-                         "TASK_REVISION_AUTHORIZATION_REQUIRED")
-        self.horizontal_action("start", diagnosis)
-        self.horizontal_action("pause", {"instance_id": "dir-diagnosis",
-                                          "completed_boundary": "scene-1/shot-2",
-                                          "question": "localized narrative issue"})
-
         # A P10 artifact is not an authorized DIR revision source.
         (self.project / "asset.md").write_text("static asset", encoding="utf-8")
         state = json.loads(self.state.read_text())
@@ -284,6 +275,15 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.input.write_text(json.dumps(state))
         self.run_cli("update-state", "--input", str(self.input), "--apply")
         origin = json.loads(self.state.read_text())
+        diagnosis = self.horizontal_request("N2D-P11-DIR-T02", "diagnosis", "dir-diagnosis", context=context)
+        unauthorized = self.horizontal_request("N2D-P11-DIR-T02", "revision", "dir-unauthorized", context=context)
+        self.assertEqual(self.horizontal_action("start", unauthorized, success=False)["code"],
+                         "TASK_REVISION_AUTHORIZATION_REQUIRED")
+        self.horizontal_action("start", diagnosis)
+        self.horizontal_action("pause", {"instance_id": "dir-diagnosis",
+                                          "completed_boundary": "scene-1/shot-2",
+                                          "question": "localized narrative issue"})
+
         invalid_source = self.horizontal_request(
             "N2D-P11-DIR-T02", "revision", "dir-invalid-source", context=context,
             revision_authorized=True, source_refs=[self.horizontal_ref("asset", "a1")],
