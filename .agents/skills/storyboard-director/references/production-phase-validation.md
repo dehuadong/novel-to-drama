@@ -38,4 +38,4 @@ P10维护静态视觉资产身份及计划素材事实；P11维护导演节拍�
 
 CI只用于技能包、开发脚本、测试和工作流维护。P10—P14创作内容不接入CI；手动辅助核验不是阶段门禁。交付为文字提示词、参考素材规划和必要的展开稿，不要求实际生图、生视频、配音或成片测试。
 
-手动辅助核验：使用 `python .agents/skills/storyboard-director/scripts/production.py check --config FILE --phase PHASE [--workline LINE]`；CI 未运行也不构成阶段阻塞。
+手动辅助核验：使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase PHASE [--workline LINE]`；CI 未运行也不构成阶段阻塞。
