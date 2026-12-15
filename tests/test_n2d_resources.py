@@ -1381,7 +1381,7 @@ class ResourceTests(unittest.TestCase):
     def test_p11_module_source_equality_rejects_truncation_and_boundary_leak(self):
         root = Path(__file__).resolve().parents[1]
         item = index(root, "resource-registry.json", "resources")["n2d-p11-act-m01"]
-        expected = (root / item["path"]).read_text(encoding="utf-8")
+        expected = (root / ".agents" / "skills" / item["path"]).read_text(encoding="utf-8")
         actual = resource(item["id"])["content"]
         self.assertEqual(actual, expected)
         with self.assertRaises(AssertionError):
@@ -1676,7 +1676,7 @@ class FantasyResourceTests(unittest.TestCase):
 
     def test_act_au_dictionary_covers_source_inventory_and_separates_non_au_signals(self):
         root = Path(__file__).resolve().parents[1]
-        path = root / ".agents/skills/acting-performance-design/references/facs-au-dictionary.md"
+        path = root / "acting-performance-design/references/facs-au-dictionary.md"
         self.assertTrue(path.is_file(), "ACT-M05 complete AU dictionary must exist")
         content = path.read_text(encoding="utf-8")
         for section in (
@@ -1723,7 +1723,7 @@ class ActM01ObjectiveActionContractTests(unittest.TestCase):
         self.assertEqual(entry["anchor"], "N2D-P11-ACT-M01")
         self.assertTrue(entry["include_nested_anchors"])
 
-        source = (root / entry["path"]).read_text(encoding="utf-8")
+        source = (root / ".agents" / "skills" / entry["path"]).read_text(encoding="utf-8")
         loaded = resource(rid, root=root)
         self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
         self.assertEqual(loaded["content"], source)
@@ -1938,7 +1938,7 @@ class P11LegacyModuleCutoverTests(unittest.TestCase):
         action_entry = registry["n2d-p11-tpl-action"]
         self.assertEqual(
             action_entry["path"],
-            ".agents/skills/storyboard-development/references/combat-construction-and-load.md",
+            "storyboard-development/references/combat-construction-and-load.md",
         )
         self.assertEqual(action_entry["anchor"], "N2D-P11-TPL-ACTION")
         self.assertEqual(sum(item.get("anchor") == "N2D-P11-TPL-ACTION" for item in registry.values()), 1)
@@ -1953,7 +1953,7 @@ class P11LegacyModuleCutoverTests(unittest.TestCase):
         vfx_entry = registry["n2d-p11-tpl-vfx"]
         self.assertEqual(
             vfx_entry["path"],
-            ".agents/skills/fantasy-combat-design/references/templates-and-review.md",
+            "fantasy-combat-design/references/templates-and-review.md",
         )
         self.assertEqual(vfx_entry["anchor"], "N2D-P11-TPL-VFX")
         self.assertFalse(vfx_entry.get("include_nested_anchors", False))
