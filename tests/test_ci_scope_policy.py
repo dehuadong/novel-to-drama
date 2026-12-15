@@ -63,14 +63,14 @@ class CIScopePolicyTests(unittest.TestCase):
 
     def test_project_phase_policy_explicitly_excludes_ci(self):
         policy = self.read(".agents/skills/storyboard-director/references/production-phase-validation.md")
-        self.assertIn("CI与创作阶段核验的边界", policy)
+        self.assertIn("CI 与媒体生成边界", policy)
         self.assertIn("P10—P14", policy)
         self.assertIn("不接入CI", policy)
-        self.assertIn("手动运行", policy)
+        self.assertIn("手动辅助核验", policy)
         self.assertIn("production.py check", policy)
         self.assertNotIn("validate_project.py", policy)
         self.assertNotIn("validate_artifacts.py", policy)
-        self.assertIn("CI未运行也不构成阶段阻塞", policy)
+        self.assertIn("CI 未运行也不构成阶段阻塞", policy)
 
     def test_phase_acceptance_depends_on_content_review_not_automated_checks(self):
         policy = self.read(".agents/skills/storyboard-director/references/production-phase-validation.md")
