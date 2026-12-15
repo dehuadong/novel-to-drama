@@ -117,6 +117,18 @@ class SkillReferenceContractTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("active skill IDs", result.stdout)
 
+    def test_reference_validator_accepts_custom_skills_dir(self):
+        import shutil
+        import tempfile
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "fixture-repo"
+            repo.mkdir()
+            skills = repo / "extensions" / "skill-packs"
+            skills.parent.mkdir()
+            shutil.copytree(ROOT / ".agents" / "skills", skills)
+            errors = VALIDATOR.validate_repository(repo, skills)
+            self.assertEqual(errors, [], "\\n".join(errors))
+
 
 if __name__ == "__main__":
     unittest.main()
