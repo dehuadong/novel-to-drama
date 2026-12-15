@@ -101,6 +101,7 @@ def validate_skills(root, skills_dir=None):
             "realistic-combat-design": "N2D-ENTRY-P11-REAL",
             "martial-combat-design": "N2D-ENTRY-P11-MARTIAL",
             "fantasy-combat-design": "N2D-ENTRY-P11-FANTASY",
+            "director-narrative-design": "N2D-ENTRY-P11-DIR",
         }
         specialist_entry = expected_specialist_entries.get(f.parent.name)
         if specialist_entry:

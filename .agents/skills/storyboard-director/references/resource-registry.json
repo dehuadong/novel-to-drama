@@ -1694,6 +1694,119 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P11-HORIZONTAL-CALL-CONTRACT"
+    },
+    {
+      "id": "n2d-p11-dir-t01",
+      "path": "director-narrative-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-DIR-T01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-dir-t02",
+      "path": "director-narrative-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-DIR-T02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-dir-t03",
+      "path": "director-narrative-design/SKILL.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-DIR-T03",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-dir-m01",
+      "path": "director-narrative-design/references/script-interpretation.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-DIR-M01",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-dir-m02",
+      "path": "director-narrative-design/references/narrative-perspective.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-DIR-M02",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-dir-m03",
+      "path": "director-narrative-design/references/audience-information-and-suspense.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-DIR-M03",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-dir-m02"
+      ]
+    },
+    {
+      "id": "n2d-p11-dir-m04",
+      "path": "director-narrative-design/references/dramatic-action-and-beats.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-DIR-M04",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-dir-m05",
+      "path": "director-narrative-design/references/audience-emotion-and-tension.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-DIR-M05",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-dir-m04"
+      ]
+    },
+    {
+      "id": "n2d-p11-dir-m06",
+      "path": "director-narrative-design/references/narrative-time-and-space.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-DIR-M06",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-dir-m07",
+      "path": "director-narrative-design/references/visual-narrative-and-rhetoric.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-DIR-M07",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-dir-m08",
+      "path": "director-narrative-design/references/genre-and-medium-strategy.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-DIR-M08",
+      "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-dir-m09",
+      "path": "director-narrative-design/references/vo-os-narrative-information.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-DIR-M09",
+      "include_nested_anchors": true,
+      "dependencies": [
+        "n2d-p11-dir-m03"
+      ]
+    },
+    {
+      "id": "n2d-p11-dir-m10",
+      "path": "director-narrative-design/references/narrative-review-and-cases.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-DIR-M10",
+      "include_nested_anchors": true
     }
   ],
   "model_capabilities": [

@@ -171,7 +171,7 @@ else:
                 "shot-prompt-design", "audio-editing-design", "ai-production-prompt-development",
                 "acting-performance-design", "cinematography-design", "scene-blocking-design",
                 "editing-and-transition-design", "realistic-combat-design",
-                "martial-combat-design", "fantasy-combat-design",
+                "martial-combat-design", "fantasy-combat-design", "director-narrative-design",
             )
             for skill_id in required:
                 shutil.copytree(ROOT / ".agents" / "skills" / skill_id, skills / skill_id)
@@ -184,6 +184,14 @@ else:
             payload = json.loads(result.stdout)
             self.assertEqual(payload["status"], "OK")
             self.assertIn("N2D-P11-WORLD-STATE-CONTRACT", payload["result"]["content"])
+            result = subprocess.run(
+                [sys.executable, str(cli), "resource", "n2d-p11-dir-m10"],
+                cwd=repo, text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(json.loads(result.stdout)["result"]["content"],
+                             (skills / "director-narrative-design/references/narrative-review-and-cases.md").read_text(encoding="utf-8"))
+
 
 
 if __name__ == "__main__":

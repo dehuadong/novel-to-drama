@@ -131,7 +131,7 @@ class ProductionRuntimeTests(unittest.TestCase):
                      "shot-prompt-design", "audio-editing-design", "ai-production-prompt-development",
                      "acting-performance-design", "cinematography-design", "scene-blocking-design",
                      "editing-and-transition-design", "realistic-combat-design",
-                     "martial-combat-design", "fantasy-combat-design"):
+                     "martial-combat-design", "fantasy-combat-design", "director-narrative-design"):
             shutil.copytree(original / name, skills / name)
         cli = skills / "storyboard-director/scripts/production.py"
         def invoke(*args, code=0):
@@ -207,17 +207,39 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.horizontal_setup()
         definitions = json.loads((ROOT / ".agents/skills/storyboard-director/references/task-definitions.json").read_text())
         tasks = [t for t in definitions["tasks"] if t["phase"] == "P11" and not t["dependencies"]]
-        self.assertEqual(len(tasks), 21)
+        self.assertEqual(len(tasks), 24)
+        self.assertEqual(len([t for t in tasks if not t["id"].startswith("N2D-P11-DIR-")]), 21)
         modes = {"T01": "design", "T02": "diagnosis", "T03": "review"}
         for task in tasks:
             with self.subTest(task=task["id"]):
-                req = self.horizontal_request(task["id"], modes[task["id"].rsplit("-", 1)[-1]])
+                required_context = {key: False for key in task.get("context_choices", {})}
+                req = self.horizontal_request(task["id"], modes[task["id"].rsplit("-", 1)[-1]],
+                                              context=required_context)
                 result = self.horizontal_action("start", req, apply=False)["result"]
                 self.assertEqual(result["state"]["current_task"], task["id"])
                 self.assertFalse(result["applied"])
         self.assertFalse((self.project / "task-log.json").exists())
         req = self.horizontal_request("N2D-P11-NOTREGISTERED-T99", "design")
         self.assertEqual(self.horizontal_action("start", req, success=False)["code"], "TASK_NOT_FOUND")
+
+    def test_dir_registered_instance_uses_unchanged_horizontal_lifecycle(self):
+        origin = self.horizontal_setup()
+        keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",
+                "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
+        context = dict.fromkeys(keys, False)
+        context["perspective"] = True
+        req = self.horizontal_request("N2D-P11-DIR-T03", "review", "dir-review", context=context)
+        self.assertEqual(self.horizontal_action("start", dict(req, context=dict(context, invented=True)),
+                                                success=False)["code"], "INVALID_TASK_CONTEXT")
+        self.horizontal_action("start", req)
+        self.assertEqual(self.horizontal_context()["task_id"], req["task_id"])
+        self.assertEqual(self.horizontal_context()["context"], context)
+        self.horizontal_action("pause", {"instance_id": "dir-review", "completed_boundary": "shot-1", "question": "check"})
+        self.assertEqual(self.horizontal_context()["lifecycle"], "blocked")
+        self.horizontal_action("resume", {"instance_id": "dir-review", "resolved": True})
+        self.horizontal_action("complete", {"instance_id": "dir-review", "reviewed": True,
+                                             "evidence": [self.horizontal_ref("review")]})
+        self.assertEqual(json.loads(self.state.read_text()), origin)
 
     def test_horizontal_design_lifecycle_and_no_silent_overwrite(self):
         origin = self.horizontal_setup()

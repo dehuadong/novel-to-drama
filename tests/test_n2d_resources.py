@@ -102,7 +102,7 @@ class ResourceTests(unittest.TestCase):
                 if fence is None:
                     visible.append(line)
             for index, line in enumerate(visible):
-                if not re.search(r"<!--\s*N2D-(?:P\d+-(?:T|M)\d+|P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-(?:T|M)\d+|ENTRY-P\d+-T\d+)\b", line):
+                if not re.search(r"<!--\s*N2D-(?:P\d+-(?:T|M)\d+|P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-(?:T|M)\d+|ENTRY-P\d+-T\d+)\b", line):
                     continue
                 following = next((item for item in visible[index + 1:] if item.strip() and not item.strip().startswith("<!--")), "")
                 self.assertRegex(following, r"^#{1,6}\s", str(path) + ": " + line)
@@ -122,7 +122,7 @@ class ResourceTests(unittest.TestCase):
         self.assertNotIn("Next module", complete)
 
     def test_horizontal_package_module_boundaries(self):
-        packages = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY")
+        packages = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY", "DIR")
         for package in packages:
             source = "\n".join([
                 f"<!-- N2D-P11-{package}-M01 -->",
@@ -139,7 +139,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertNotIn(f"N2D-P11-{package}-M02", result)
 
     def test_horizontal_package_task_boundaries(self):
-        packages = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY")
+        packages = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY", "DIR")
         for package in packages:
             source = "\n".join([
                 f"<!-- N2D-P11-{package}-T01 -->",

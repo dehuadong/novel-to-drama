@@ -10940,6 +10940,372 @@
         ]
       },
       "context_choices": {}
+    },
+    {
+      "id": "N2D-P11-DIR-T01",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-DIR",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-dir-t01",
+        "n2d-p11-dir-m01",
+        "n2d-p11-dir-m10",
+        "p11-horizontal-call-contract",
+        "n2d-p11-professional-review-contract"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-dir-m02",
+          "condition": {
+            "op": "eq",
+            "key": "perspective",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m03",
+          "condition": {
+            "op": "eq",
+            "key": "perspective",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m03",
+          "condition": {
+            "op": "eq",
+            "key": "audience_information",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m04",
+          "condition": {
+            "op": "eq",
+            "key": "dramatic_beats",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m05",
+          "condition": {
+            "op": "eq",
+            "key": "audience_tension",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m06",
+          "condition": {
+            "op": "eq",
+            "key": "narrative_time_space",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m07",
+          "condition": {
+            "op": "eq",
+            "key": "visual_rhetoric",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m08",
+          "condition": {
+            "op": "eq",
+            "key": "genre_medium",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m09",
+          "condition": {
+            "op": "eq",
+            "key": "vo_os",
+            "value": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "context_choices": {
+        "perspective": [
+          true,
+          false
+        ],
+        "audience_information": [
+          true,
+          false
+        ],
+        "dramatic_beats": [
+          true,
+          false
+        ],
+        "audience_tension": [
+          true,
+          false
+        ],
+        "narrative_time_space": [
+          true,
+          false
+        ],
+        "visual_rhetoric": [
+          true,
+          false
+        ],
+        "genre_medium": [
+          true,
+          false
+        ],
+        "vo_os": [
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "id": "N2D-P11-DIR-T02",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-DIR",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-dir-t02",
+        "n2d-p11-dir-m01",
+        "n2d-p11-dir-m10",
+        "p11-horizontal-call-contract",
+        "n2d-p11-professional-review-contract"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-dir-m02",
+          "condition": {
+            "op": "eq",
+            "key": "perspective",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m03",
+          "condition": {
+            "op": "eq",
+            "key": "perspective",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m03",
+          "condition": {
+            "op": "eq",
+            "key": "audience_information",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m04",
+          "condition": {
+            "op": "eq",
+            "key": "dramatic_beats",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m05",
+          "condition": {
+            "op": "eq",
+            "key": "audience_tension",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m06",
+          "condition": {
+            "op": "eq",
+            "key": "narrative_time_space",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m07",
+          "condition": {
+            "op": "eq",
+            "key": "visual_rhetoric",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m08",
+          "condition": {
+            "op": "eq",
+            "key": "genre_medium",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m09",
+          "condition": {
+            "op": "eq",
+            "key": "vo_os",
+            "value": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "context_choices": {
+        "perspective": [
+          true,
+          false
+        ],
+        "audience_information": [
+          true,
+          false
+        ],
+        "dramatic_beats": [
+          true,
+          false
+        ],
+        "audience_tension": [
+          true,
+          false
+        ],
+        "narrative_time_space": [
+          true,
+          false
+        ],
+        "visual_rhetoric": [
+          true,
+          false
+        ],
+        "genre_medium": [
+          true,
+          false
+        ],
+        "vo_os": [
+          true,
+          false
+        ]
+      }
+    },
+    {
+      "id": "N2D-P11-DIR-T03",
+      "phase": "P11",
+      "entry": "N2D-ENTRY-P11-DIR",
+      "definition_version": "1",
+      "required_resources": [
+        "n2d-p11-dir-t03",
+        "n2d-p11-dir-m01",
+        "n2d-p11-dir-m10",
+        "p11-horizontal-call-contract",
+        "n2d-p11-professional-review-contract"
+      ],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-dir-m02",
+          "condition": {
+            "op": "eq",
+            "key": "perspective",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m03",
+          "condition": {
+            "op": "eq",
+            "key": "perspective",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m03",
+          "condition": {
+            "op": "eq",
+            "key": "audience_information",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m04",
+          "condition": {
+            "op": "eq",
+            "key": "dramatic_beats",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m05",
+          "condition": {
+            "op": "eq",
+            "key": "audience_tension",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m06",
+          "condition": {
+            "op": "eq",
+            "key": "narrative_time_space",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m07",
+          "condition": {
+            "op": "eq",
+            "key": "visual_rhetoric",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m08",
+          "condition": {
+            "op": "eq",
+            "key": "genre_medium",
+            "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-dir-m09",
+          "condition": {
+            "op": "eq",
+            "key": "vo_os",
+            "value": true
+          }
+        }
+      ],
+      "dependencies": [],
+      "context_choices": {
+        "perspective": [
+          true,
+          false
+        ],
+        "audience_information": [
+          true,
+          false
+        ],
+        "dramatic_beats": [
+          true,
+          false
+        ],
+        "audience_tension": [
+          true,
+          false
+        ],
+        "narrative_time_space": [
+          true,
+          false
+        ],
+        "visual_rhetoric": [
+          true,
+          false
+        ],
+        "genre_medium": [
+          true,
+          false
+        ],
+        "vo_os": [
+          true,
+          false
+        ]
+      }
     }
   ]
 }
