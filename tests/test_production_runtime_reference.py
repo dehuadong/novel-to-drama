@@ -50,6 +50,17 @@ print(json.dumps({"loaded": sorted(expected), "sys_path_unchanged": True}))
         self.assertTrue(report["sys_path_unchanged"])
         self.assertIn("n2d_style_library", report["loaded"])
 
+    def test_production_cli_style_list_uses_registered_style_module(self):
+        cli = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
+        result = subprocess.run(
+            [sys.executable, str(cli), "style", "list"],
+            cwd=ROOT, text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["status"], "OK")
+        self.assertTrue(report["result"])
+
     def test_unknown_module_fails_explicitly(self):
         code = r"""
 import importlib.util
