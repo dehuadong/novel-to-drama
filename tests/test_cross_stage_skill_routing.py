@@ -150,15 +150,11 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 })
 
     def test_task_state_protocol_distinguishes_execution_validation_inheritance_and_revision(self):
-        for phrase in (
-            "需要执行前置任务",
-            "验证既有成果",
-            "继承必要上下文",
-            "局部修订与影响回归",
-            "任务依赖表示构建顺序，不自动表示每次修订都必须重跑",
-            "自然语言请求没有明确指定“完整重做”时",
-        ):
-            self.assertIn(phrase, self.controller)
+        self.assertIn("完整阶段执行", self.screenplay_controller)
+        self.assertIn("局部修订只执行必要任务", self.screenplay_controller)
+        self.assertIn("既有成果恢复", self.screenplay_controller)
+        self.assertIn("局部修订先修专业事实源", self.production_controller)
+        self.assertIn("既有制作项目", self.production_controller)
 
     def test_local_revision_does_not_escalate_to_full_phase_rerun(self):
         expected = {
@@ -179,25 +175,27 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 route = self.by_id[case_id]["routes"][0]
                 self.assertEqual(route["tasks"], [f"N2D-P{phase}-T{n:02d}" for n in numbers])
 
-    def test_p0_p9_local_index_resolves_real_task_and_editorial_resources(self):
-        import re
-        section = self.controller.split("### P0—P9局部任务定位", 1)[1].split("### P10—P14任务与模块定位", 1)[0]
-        task_ids = set(re.findall(r"`(N2D-P[0-9]-T\d{2})`", section))
-        self.assertTrue(task_ids)
-        skills = [(ROOT / path).read_text(encoding="utf-8") for path in SKILLS.values()]
-        for anchor in task_ids:
-            self.assertEqual(sum(t.count(f"<!-- {anchor} -->") for t in skills), 1, anchor)
+    def test_p1_p9_navigation_and_editorial_resources_are_owned_by_current_skills(self):
+        workflow = (ROOT / ".agents/skills/drama-director/references/screenplay-workflow-anchors.md").read_text(encoding="utf-8")
+        self.assertIn("P1", workflow)
+        self.assertIn("P9", workflow)
+        for case in self.cases:
+            for route in case["routes"]:
+                if route["entry"] in {f"N2D-ENTRY-P{i}" for i in range(1, 10)}:
+                    skill = (ROOT / SKILLS[route["skill"]]).read_text(encoding="utf-8")
+                    for task in route["tasks"]:
+                        self.assertIn(f"<!-- {task} -->", skill)
         root = ROOT / ".agents/skills/ai-screenplay-development/references"
+        skill = (ROOT / SKILLS["ai-screenplay-development"]).read_text(encoding="utf-8")
         editorial = {
             "N2D-EXEC-P9-T04": "p9-editorial-pipeline.md",
             **{f"N2D-P9-T04-M{i:02d}": "screenplay-writing.md" for i in range(1, 4)},
         }
         for anchor, filename in editorial.items():
-            self.assertIn(f"`{anchor}`", section)
+            self.assertIn(anchor, skill)
             content = (root / filename).read_text(encoding="utf-8")
             self.assertIn(f"<!-- {anchor}", content)
-        self.assertIn("screenplay-writing.md", section)
-        self.assertIn("P9-T04 专业写作方法：逐场精修", section)
+        self.assertIn("screenplay-writing.md", skill)
 
     def test_p9_professional_references_have_distinct_rule_ownership(self):
         root = ROOT / ".agents/skills/ai-screenplay-development/references"
@@ -242,9 +240,9 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             task = f"N2D-P9-T{n:02d}"
             execution = f"N2D-EXEC-P9-T{n:02d}"
             with self.subTest(task=task):
-                row = next(line for line in self.controller.splitlines() if line.startswith("| " + intent))
-                self.assertIn(task, row)
-                self.assertIn(execution, row)
+                self.assertIn(intent, skill)
+                self.assertIn(task, skill)
+                self.assertIn(execution, skill)
                 section = skill.split(f"<!-- {task} -->", 1)[1].split("<!-- N2D-P9-T", 1)[0]
                 self.assertIn(execution, section)
                 marker = f"<!-- {execution} | skill: ai-screenplay-development | task: {task} -->"
@@ -273,7 +271,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         self.assertIn("至少采用五个互相独立的阅读视角", pipeline)
         self.assertIn("T02单一编辑诊断者的阅读不计入五个岗位", pipeline)
         self.assertIn("模拟预审不能自动满足独立审稿门槛", pipeline)
-        self.assertIn("初稿编辑诊断、问题定位", controller)
+        self.assertIn("N2D-ENTRY-P9", controller)
 
     def test_p9_main_skill_maps_each_task_to_unique_execution_and_completion(self):
         skill = (ROOT / SKILLS["ai-screenplay-development"]).read_text(encoding="utf-8")
@@ -420,19 +418,13 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         self.assertIn("资产ID", checks)
         self.assertIn("不得凭文件名", checks)
         self.assertIn("不新建重复台账", checks)
-        self.assertIn("不凭文件名或当前阶段猜测", self.controller)
+        self.assertIn("不扫描项目目录猜测替代剧本", self.production_controller)
 
-    def test_controller_and_agents_enforce_professional_source_routing(self):
-        for phrase in (
-            "横向任务路由（任何阶段均适用）",
-            "当前阶段只提供上下文",
-            "完整重做",
-            "局部修订",
-            "先修事实源",
-            "读取其完整正文",
-            "新会话与既有产物恢复",
-        ):
-            self.assertIn(phrase, self.controller)
+    def test_independent_controllers_enforce_their_own_source_routing(self):
+        self.assertIn("P1—P9", self.screenplay_controller)
+        self.assertIn("P10—P14", self.production_controller)
+        self.assertIn("局部修订只执行必要任务", self.screenplay_controller)
+        self.assertIn("局部修订先修专业事实源", self.production_controller)
         self.assertIn("技能执行和修订必须从对应技能入口定位任务、模块和专业资源", self.agents)
         self.assertIn("先定位冲突来源并修正", self.agents)
 
@@ -449,7 +441,8 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
 
     def test_skill_descriptions_expose_revision_capabilities(self):
         required = {
-            "ancient-text-to-drama": ("配置局部调整", "具体任务"),
+            "drama-director": ("P1—P9", "独立初始化", "局部修订"),
+            "storyboard-director": ("P10—P14", "独立初始化", "只读剧本"),
             "original-work-research": ("正文缺段", "人物关系", "世界观"),
             "story-mining": ("边界/关联调整", "事件链", "局部修订"),
             "drama-adaptation-development": ("人物影视化", "奇幻视听", "局部修订"),
