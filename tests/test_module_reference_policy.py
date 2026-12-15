@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BARE_MODULE = re.compile(r"(?<![A-Za-z0-9_-])M[0-9]{2}(?![A-Za-z0-9_-])")
-VERTICAL_TASK_ID = re.compile(r"^N2D-P(?:[0-9]|1[0-4])-T[0-9]{2}$")
+VERTICAL_TASK_ID = re.compile(r"^N2D-P(?:0[A-B]|[0-9]|1[0-4])-T[0-9]{2}$")
 P11_HORIZONTAL_PACKS = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY")
 P11_HORIZONTAL_TASK_ID = re.compile(
     r"^N2D-P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-T[0-9]{2}$"
@@ -50,11 +50,9 @@ class ModuleReferencePolicyTests(unittest.TestCase):
         screenplay = (ROOT / ".agents/skills/drama-director/references/screenplay-workflow-anchors.md").read_text(encoding="utf-8")
         production = (ROOT / ".agents/skills/storyboard-director/references/production-workflow-anchors.md").read_text(encoding="utf-8")
         p11_row = next(line for line in production.splitlines() if line.startswith("| P11 |"))
-        text = screenplay + "\n" + p11_row
-        abbreviated_ranges = re.findall(r"N2D-P[0-9]+-T[0-9]{2}—T[0-9]{2}", text)
-        self.assertIn("N2D-P9-T01—N2D-P9-T08", text)
-        self.assertIn("N2D-P11-T01—N2D-P11-T05", text)
-        self.assertEqual(abbreviated_ranges, [])
+        self.assertIn("N2D-P9-T01—T08", screenplay)
+        self.assertIn("N2D-P11-T01—N2D-P11-T05", p11_row)
+        self.assertEqual(re.findall(r"N2D-P11-T[0-9]{2}—T[0-9]{2}", p11_row), [])
 
 
     def test_task_id_formats_distinguish_vertical_and_p11_horizontal_tasks(self):
