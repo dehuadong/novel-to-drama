@@ -105,7 +105,7 @@ R型需进一步明确何事触发反应及何时可感知；P型移动需真实
 
 用现有 N2D-P11-TPL-BEAT、N2D-P11-TPL-SPACE、N2D-P11-TPL-SHOT、N2D-P11-TPL-STATE 表达真实节拍、群体区域/人数/在场与入画、人物身份及行为、已发生状态变化；不新建群像表、Schema或平行状态账。使用现有角色/群体资产引用、blocking、camera、state_events及实际镜/相位版本。已有主产物足以承载的信息不重复复制一份世界状态。
 
-P12 七段式唯一来源为 shot-prompt-design/references/video-prompt-template.md（N2D-P12-M05、N2D-P12-TPL-VIDEO-7）。BLOCK只交接行为事实，不维护第二套槽位或编译规则。来源三个表达位置按本项目既有接口理解：
+P12 七段式唯一来源为 shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05 与 shot-prompt-design/references/video-prompt-template.md#N2D-P12-TPL-VIDEO-7。BLOCK只交接行为事实，不维护第二套槽位或编译规则。来源三个表达位置按本项目既有接口理解：
 
 | 交接维度 | P12已有位置与边界 |
 |---|---|
