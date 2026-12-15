@@ -121,9 +121,15 @@ def _read_resource(resource_id, root, entries):
     if resource_id not in entries:
         raise ConfigError("RESOURCE_NOT_FOUND", resource_id)
     entry = entries[resource_id]
+    reference = entry["path"]
+    parts = Path(reference).parts if isinstance(reference, str) else ()
     try:
-        path = resolve_skill_resource(entry["path"], collection=_collection_for(root))
-    except RuntimeError as exc:
+        if len(parts) >= 2 and parts[1] in ("references", "scripts", "SKILL.md"):
+            path = resolve_skill_resource(reference, collection=_collection_for(root))
+        else:
+            # Explicit registry-relative fixture/project resources remain supported.
+            path = inside(root, reference)
+    except (RuntimeError, ConfigError) as exc:
         raise ConfigError("RESOURCE_PATH_INVALID", str(exc)) from exc
     try:
         content = path.read_text(encoding="utf-8")
