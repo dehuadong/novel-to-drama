@@ -77,7 +77,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         registry = index(ROOT, "resource-registry.json", "resources")
         self.assertEqual({key for key in registry if key.startswith("n2d-p11-dir-")},
                          {f"n2d-p11-dir-m{n:02d}" for n in range(1, 11)}
-                         | {f"n2d-p11-dir-t{n:02d}" for n in range(1, 4)})
+                         | {f"n2d-p11-dir-t{n:02d}" for n in range(1, 4)}
+                         | {"n2d-p11-dir-output-templates"})
         for number, name in enumerate(names, 1):
             resource_id = f"n2d-p11-dir-m{number:02d}"
             entry = registry[resource_id]
