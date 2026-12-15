@@ -1404,7 +1404,7 @@ class ResourceTests(unittest.TestCase):
             self.assertEqual(re.findall(r"<!-- (N2D-P11-REAL-T\d+) -->", body), [tid])
         for n in range(1, 7):
             item = resource(f"n2d-p11-real-m{n:02d}")
-            source = (root / item["path"]).read_text(encoding="utf-8")
+            source = (root / ".agents" / "skills" / item["path"]).read_text(encoding="utf-8")
             self.assertEqual(item["content"].strip(), source.strip())
 
     def test_real_conditions_and_absent_branches(self):
@@ -1487,7 +1487,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertTrue({"n2d-p11-tpl-space", "n2d-p11-tpl-state"} <= resources.keys())
         for suffix in [f"m{i:02d}" for i in range(1, 7)] + ["character-styles", "scene-presets"]:
             item = resource("n2d-p11-martial-" + suffix)
-            self.assertEqual(item["content"].strip(), (root / item["path"]).read_text(encoding="utf-8").strip())
+            self.assertEqual(item["content"].strip(), (root / ".agents" / "skills" / item["path"]).read_text(encoding="utf-8").strip())
 
     def test_martial_preset_selection_is_independent_and_ordered(self):
         prefix = "n2d-p11-martial-"
