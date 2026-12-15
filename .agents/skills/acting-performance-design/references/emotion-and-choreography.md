@@ -18,7 +18,7 @@
 先确定人物此刻目标、障碍、行动手段和潜台词，再选择阶段及可见表现。新信息、目标达成、手段失败或关系变化可以成为节拍边界；阶段与节拍、镜头不必一一对应。身体四参（重心、节奏、开放度、呼吸）和实际手上事务共同承载变化；保留有意静止、无外显反应及合理反差。
 
 ## 3. 情绪弧线内部模板与变体
-在既有P11文字源稿中记录：场/节拍/角色ID；入口状态；刺激及信息获得时点；目标与阻碍；阶段选择及省略理由；可见行为、发声与事务变化；下一节拍触发；出口余态；镜头可见性及相关状态事件。使用 N2D-P11-TPL-BEAT（storyboard-development/references/director-decision-and-beats.md）和 N2D-P11-TPL-SHOT（storyboard-development/references/storyboard-and-state-templates.md）时读取模板正本。不新增情绪数据库或Schema。
+在既有P11文字源稿中记录：场/节拍/角色ID；入口状态；刺激及信息获得时点；目标与阻碍；阶段选择及省略理由；可见行为、发声与事务变化；下一节拍触发；出口余态；镜头可见性及相关状态事件。使用 N2D-P11-TPL-BEAT（storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01）和 N2D-P11-TPL-SHOT（storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07）时读取模板正本。不新增情绪数据库或Schema。
 | 变体 | 设计方法 |
 |---|---|
 | 突发冲击 | 刺激后直接进入可见反应，不补虚假铺垫 |
@@ -27,7 +27,7 @@
 | 反复控制 | 压力变化导致恢复、再次波动，保留连续余态 |
 | 正向情绪 | 喜悦、释然等可直接释放或逐渐展开，不强制痛苦和压抑 |
 | 情绪反差 | 台词与身体表现可不同，但须有剧本支持的目标或掩饰依据 |
-情绪余态不因切镜或生成段边界自动清零。实际姿态、持物、位置及其他动态状态变化须读取 .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07（storyboard-development/references/storyboard-and-state-templates.md）、N2D-P11-TPL-STATE（同文件）和实际状态源；正式状态由 N2D-P11-M07 维护。不可见不等于不存在；内部推断不自动成为世界事实。
+情绪余态不因切镜或生成段边界自动清零。实际姿态、持物、位置及其他动态状态变化须读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-M07（storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07）、N2D-P11-TPL-STATE（同文件）和实际状态源；正式状态由 N2D-P11-M07 维护。不可见不等于不存在；内部推断不自动成为世界事实。
 
 ## 4. 对白预算与情绪留白
 先按正式原文、实际发声方式、语义停顿、呼吸、行动与听者反应估算时间；没有实际朗读或测量时标为预算。已有计时证据优先，模型容量与时长以实际已确认契约为准。
@@ -71,4 +71,4 @@ P11保留必要的完整动作因果，P12按实际模型契约转译为可见�
 | 程式动作中突闻消息 | 原动作停止或延续须由角色目标及刺激决定，保持支撑与道具状态 |
 
 ## 8. 交付与审查
-逐项检查触发事实、人物目标、阶段选择、行为可见性、信息时序、原文保护、时间预算、四部位协调、旋转锚定、状态连续性及专业职责。纯诊断不写回；授权修订读取 .agents/skills/storyboard-development/references/professional-review-contract.md，定位责任源、project affected及原任务复验。未实拍或未运行模型不得宣称效果已验证。
+逐项检查触发事实、人物目标、阶段选择、行为可见性、信息时序、原文保护、时间预算、四部位协调、旋转锚定、状态连续性及专业职责。纯诊断不写回；授权修订读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT，定位责任源、project affected及原任务复验。未实拍或未运行模型不得宣称效果已验证。
