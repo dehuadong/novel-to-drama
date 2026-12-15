@@ -23,6 +23,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         registry = self.read(".agents/skills/storyboard-director/references/resource-registry.json")
         for anchor in ("N2D-P11-HORIZONTAL-ROUTING", "N2D-P11-HORIZONTAL-CALL-CONTRACT"):
             self.assertIn(anchor, controller + routing + workflow + registry)
+        self.assertIn("director-narrative-design", controller.split("| P11 |", 1)[1].splitlines()[0])
         for skill in ("acting-performance-design", "cinematography-design", "scene-blocking-design",
                       "editing-and-transition-design", "realistic-combat-design", "martial-combat-design",
                       "fantasy-combat-design", "director-narrative-design"):
