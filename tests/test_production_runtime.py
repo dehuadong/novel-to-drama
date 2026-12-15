@@ -247,6 +247,16 @@ class ProductionRuntimeTests(unittest.TestCase):
                 "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
         context = dict.fromkeys(keys, False)
         req = self.horizontal_request("N2D-P11-DIR-T01", "design", "dir-design", context=context)
+        for change, code in (
+            ({"workline": "line-b"}, "TASK_SCOPE_MISMATCH"),
+            ({"range": "scene-9"}, "TASK_SCOPE_MISMATCH"),
+            ({"script_revision": "stale"}, "TASK_SCRIPT_VERSION_MISMATCH"),
+            ({"definition_version": "1"}, "TASK_DEFINITION_VERSION_MISMATCH"),
+        ):
+            self.assertEqual(
+                self.horizontal_action("start", dict(req, **change), success=False)["code"],
+                code,
+            )
         self.horizontal_action("start", req)
         self.horizontal_action("checkpoint", {"instance_id": "dir-design",
                                                  "completed_boundary": "scene-1/beat-2"})
@@ -259,6 +269,12 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.horizontal_action("resume", {"instance_id": "dir-design", "resolved": True})
         self.horizontal_action("complete", {"instance_id": "dir-design", "reviewed": True,
                                              "evidence": [self.horizontal_ref("review")]})
+        self.assertEqual(
+            self.horizontal_action("complete", {"instance_id": "dir-design", "reviewed": True,
+                                                "evidence": [self.horizontal_ref("review")]},
+                                   success=False)["code"],
+            "HORIZONTAL_INSTANCE_MISMATCH",
+        )
         self.assertEqual(json.loads(self.state.read_text()), origin)
 
     def test_dir_t02_revision_requires_authorization_and_p11_source_then_restores_origin(self):
