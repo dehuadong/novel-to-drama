@@ -1882,7 +1882,8 @@ class HorizontalDispatchTests(unittest.TestCase):
         cases = {"ACT": ("dialogue_or_listening", "act-m03"), "CAM": ("optics_and_focus", "cam-m03"),
                  "BLOCK": ("spatial_layout", "block-m02"), "EDIT": ("shot_assembly", "edit-m02"),
                  "REAL": ("body_motion", "real-m02"), "MARTIAL": ("character_style", "martial-character-styles"),
-                 "FANTASY": ("protective_feedback", "fantasy-camera-feedback")}
+                 "FANTASY": ("protective_feedback", "fantasy-camera-feedback"),
+                  "DIR": ("perspective", "n2d-p11-dir-m02")}
         seen = set()
         for row in rows:
             for tid in re.findall(r"N2D-P11-[A-Z]+-T\d+", row):
@@ -1899,7 +1900,17 @@ class HorizontalDispatchTests(unittest.TestCase):
                     if key == "protective_feedback":
                         self.assertNotIn("n2d-p11-fantasy-camera-close", ids)
                     seen.add(tid)
-        self.assertEqual(len(seen), 21)
+        self.assertEqual(len(seen), 24)
+
+    def test_vertical_director_tasks_load_dir_handoffs_without_vertical_dependencies(self):
+        t01 = task("N2D-P11-T01")
+        self.assertIn("n2d-p11-dir-t01", [item["id"] for item in t01["resources"]])
+        t05 = task("N2D-P11-T05", context={"director_narrative_review": True})
+        self.assertIn("n2d-p11-dir-t03", [item["id"] for item in t05["resources"]])
+        without_review = task("N2D-P11-T05", context={"director_narrative_review": False})
+        self.assertNotIn("n2d-p11-dir-t03", [item["id"] for item in without_review["resources"]])
+        for assembled in (t01, t05, without_review):
+            self.assertEqual(assembled["dependency_order"], [])
 
     def test_extracted_director_tasks_preserve_specialist_handoffs(self):
         for number, packs in [(2, ("ACT", "BLOCK")), (3, ("CAM", "REAL", "MARTIAL", "FANTASY")),
