@@ -1,0 +1,10 @@
+{
+  "known_skills": ["drama-director", "storyboard-director", "cinematography-design"],
+  "negative": [
+    {"name":"relative sibling skill path","source_skill":"storyboard-director","source_path":"fixture.md","text":"first line\n../cinematography-design/references/camera-core.md#N2D-P11-CAM-M01","line":2,"expected_code":"CROSS_SKILL_RELATIVE_PATH"},
+    {"name":"physical sibling skill path","source_skill":"storyboard-director","source_path":"fixture.md","text":".agents/skills/cinematography-design/references/camera-core.md","line":1,"expected_code":"CROSS_SKILL_PHYSICAL_PATH"},
+    {"name":"missing cross-skill anchor","source_skill":"storyboard-director","source_path":"fixture.md","text":"cinematography-design/references/camera-core.md","line":1,"expected_code":"CROSS_SKILL_ANCHOR_REQUIRED"},
+    {"name":"A references sibling skill physical resource","source_skill":"drama-director","source_path":"fixture.md","text":".agents/skills/storyboard-director/references/production-cli.md","line":1,"expected_code":"CROSS_SKILL_PHYSICAL_PATH"},
+    {"name":"legacy controller runtime path","source_skill":"storyboard-director","source_path":"fixture.md","text":"ancient-text-to-drama/references/old-runtime.md#N2D-P10-M01","line":1,"expected_code":"LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE"}
+  ]
+}

@@ -32,6 +32,17 @@ class CIScopePolicyTests(unittest.TestCase):
         self.assertNotIn("validate_artifacts.py", workflow)
         self.assertNotIn("n2d-project-validation-reports", workflow)
 
+    def test_skill_reference_validator_is_a_push_and_pull_request_gate(self):
+        workflow = self.read(".github/workflows/validate.yml")
+        self.assertIn("push:", workflow)
+        self.assertIn("pull_request:", workflow)
+        self.assertIn("Validate active skill-ID references and orchestrator isolation", workflow)
+        self.assertIn("python scripts/validate_skill_references.py --repo .", workflow)
+        self.assertLess(
+            workflow.index("Validate active skill-ID references and orchestrator isolation"),
+            workflow.index("Run developer-tool and skill contract tests"),
+        )
+
     def test_developer_tests_do_not_read_real_project_directories(self):
         for path in (ROOT / "tests").rglob("*.py"):
             if path.resolve() == Path(__file__).resolve():

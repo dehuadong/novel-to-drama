@@ -1,0 +1,190 @@
+#!/usr/bin/env python3
+"""Validate active skill-ID resource references and parallel-orchestrator boundaries."""
+from __future__ import annotations
+import argparse
+import re
+from pathlib import Path
+
+SKILL_NAME = re.compile(r"(?m)^name: ([a-z0-9-]+)$")
+RELATIVE_CROSS_SKILL = re.compile(r"(?<![A-Za-z0-9_.-])(?:\.\./)+(?P<target>[a-z0-9-]+)/(?:references/|SKILL\.md)")
+PHYSICAL_CROSS_SKILL = re.compile(r"\.agents/skills/(?P<target>[a-z0-9-]+)/(?:references/|SKILL\.md)")
+LOGICAL_REFERENCE = re.compile(r"(?<![A-Za-z0-9_./-])(?P<target>[a-z0-9-]+)/references/(?P<file>[A-Za-z0-9._-]+\.md)(?:#(?P<anchor>[A-Za-z0-9_-]+))?")
+LEGACY_ORCHESTRATOR_PATH = re.compile(r"(?:\.agents/skills/)?ancient-text-to-drama/(?:references/|scripts/|SKILL\.md)")
+HISTORICAL_SOURCE_NAMESPACES = {"short-drama-director", "sd-combat-engine", "sd-real-engine", "sd-xuanhuan-engine"}
+ORCHESTRATORS = {"drama-director": "storyboard-director", "storyboard-director": "drama-director"}
+
+
+def skill_ids(skill_root: Path) -> set[str]:
+    found = set()
+    for skill_dir in skill_root.iterdir():
+        skill_file = skill_dir / "SKILL.md"
+        if skill_file.is_file():
+            match = SKILL_NAME.search(skill_file.read_text(encoding="utf-8"))
+            if match:
+                found.add(match.group(1))
+    return found
+
+
+def anchor_count(text: str, anchor: str) -> int:
+    comment = re.compile(rf"(?m)^<!--\s*{re.escape(anchor)}\s*-->\s*$")
+    labelled = re.compile(rf"(?m)^锚点：\`{re.escape(anchor)}\`\s*$")
+    return len(comment.findall(text)) + len(labelled.findall(text))
+
+
+def inspect_reference_text(source_skill, source_path, text, known_skills, read_target):
+    errors = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if LEGACY_ORCHESTRATOR_PATH.search(line):
+            errors.append(f"{source_path}:{number}: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE")
+        for match in RELATIVE_CROSS_SKILL.finditer(line):
+            if match.group("target") != source_skill:
+                errors.append(f"{source_path}:{number}: CROSS_SKILL_RELATIVE_PATH: {match.group(0)}")
+        for match in PHYSICAL_CROSS_SKILL.finditer(line):
+            if match.group("target") != source_skill:
+                errors.append(f"{source_path}:{number}: CROSS_SKILL_PHYSICAL_PATH: {match.group(0)}")
+        for match in LOGICAL_REFERENCE.finditer(line):
+            target, filename = match.group("target"), match.group("file")
+            anchor = match.group("anchor") or ""
+            if target not in known_skills:
+                if target not in HISTORICAL_SOURCE_NAMESPACES:
+                    errors.append(f"{source_path}:{number}: UNKNOWN_SKILL_ID: {target}")
+                continue
+            if source_skill != target and not anchor:
+                errors.append(f"{source_path}:{number}: CROSS_SKILL_ANCHOR_REQUIRED: {target}/references/{filename}")
+            target_rel = f".agents/skills/{target}/references/{filename}"
+            target_text = read_target(target, filename)
+            if target_text is None:
+                errors.append(f"{source_path}:{number}: MISSING_REFERENCE_TARGET: {target_rel}")
+            elif anchor:
+                count = anchor_count(target_text, anchor)
+                if count != 1:
+                    errors.append(f"{source_path}:{number}: REFERENCE_ANCHOR_COUNT_{count}: {target_rel}#{anchor}")
+    return errors
+
+
+def inspect_orchestrator_script(owner, source_path, text):
+    import ast
+
+    forbidden = ORCHESTRATORS[owner]
+    errors = []
+    try:
+        tree = ast.parse(text, filename=source_path)
+    except SyntaxError as exc:
+        return [f"{source_path}:{exc.lineno or 1}: PYTHON_SYNTAX_ERROR"]
+
+    docstrings = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            body = getattr(node, "body", [])
+            if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
+                docstrings.add(id(body[0].value))
+
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            imported = [item.name for item in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+            if any(forbidden in name for name in imported):
+                errors.append(f"{source_path}:{node.lineno}: CROSS_ORCHESTRATOR_RUNTIME_DEPENDENCY: {forbidden}")
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docstrings:
+            if forbidden in node.value:
+                errors.append(f"{source_path}:{node.lineno}: CROSS_ORCHESTRATOR_RUNTIME_DEPENDENCY: {forbidden}")
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            target = node.func.value
+            if (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name)
+                    and target.value.id == "sys" and target.attr == "path"
+                    and node.func.attr in {"insert", "append"}):
+                errors.append(f"{source_path}:{node.lineno}: GLOBAL_SYS_PATH_MUTATION")
+    return errors
+
+def validate_resource_registry_paths(root: Path):
+    import json
+
+    root = root.resolve()
+    errors = []
+    skill_root = root / ".agents" / "skills"
+    for registry in sorted(skill_root.glob("*/references/resource-registry.json")):
+        try:
+            payload = json.loads(registry.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"{registry.relative_to(root)}:1: RESOURCE_REGISTRY_INVALID: {exc}")
+            continue
+        for index, item in enumerate(payload.get("resources", [])):
+            raw_path = item.get("path")
+            if not isinstance(raw_path, str) or not raw_path:
+                continue
+            resolved = (root / raw_path).resolve()
+            try:
+                resolved.relative_to(root)
+            except ValueError:
+                errors.append(
+                    f"{registry.relative_to(root)}:resource[{index}]: RESOURCE_REGISTRY_PATH_ESCAPE: {raw_path}"
+                )
+                continue
+            if not resolved.is_file():
+                errors.append(
+                    f"{registry.relative_to(root)}:resource[{index}]: MISSING_RESOURCE_REGISTRY_PATH: {raw_path}"
+                )
+    return errors
+
+
+def validate_repository(root: Path):
+    root = root.resolve()
+    skill_root = root / ".agents" / "skills"
+    known, errors, cache = skill_ids(skill_root), [], {}
+    errors.extend(validate_resource_registry_paths(root))
+
+    def read_target(skill, filename):
+        key = (skill, filename)
+        if key not in cache:
+            path = skill_root / skill / "references" / filename
+            try:
+                cache[key] = path.read_text(encoding="utf-8") if path.is_file() else None
+            except OSError:
+                cache[key] = None
+        return cache[key]
+
+    # The legacy orchestrator is a migration archive until separately scoped I-E.
+    for skill_dir in sorted(skill_root.iterdir()):
+        if not skill_dir.is_dir() or skill_dir.name == "ancient-text-to-drama":
+            continue
+        skill_file = skill_dir / "SKILL.md"
+        if not skill_file.is_file():
+            continue
+        match = SKILL_NAME.search(skill_file.read_text(encoding="utf-8"))
+        if not match or match.group(1) != skill_dir.name:
+            errors.append(f"{skill_file.relative_to(root)}:1: SKILL_ID_DIRECTORY_MISMATCH")
+        sources = [skill_file]
+        refs = skill_dir / "references"
+        if refs.is_dir():
+            sources.extend(sorted(refs.glob("*.md")))
+        for source in sources:
+            errors.extend(inspect_reference_text(
+                skill_dir.name, str(source.relative_to(root)),
+                source.read_text(encoding="utf-8"), known, read_target
+            ))
+
+    # The two orchestrators may use their own phase skills, never each other.
+    for owner in ORCHESTRATORS:
+        scripts = skill_root / owner / "scripts"
+        if scripts.is_dir():
+            for source in sorted(scripts.rglob("*.py")):
+                errors.extend(inspect_orchestrator_script(
+                    owner, str(source.relative_to(root)), source.read_text(encoding="utf-8")
+                ))
+    return errors
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", type=Path, default=Path.cwd())
+    args = parser.parse_args()
+    errors = validate_repository(args.repo)
+    if errors:
+        print("\n".join(errors))
+        print(f"FAILED: {len(errors)} skill reference/isolation violation(s)")
+        return 1
+    print("PASS: active skill IDs, logical resource references, anchors, and A/B runtime isolation")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
