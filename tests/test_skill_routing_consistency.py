@@ -40,13 +40,14 @@ P11_HORIZONTAL_SKILLS = {
     "REAL": "realistic-combat-design",
     "MARTIAL": "martial-combat-design",
     "FANTASY": "fantasy-combat-design",
+    "DIR": "director-narrative-design",
 }
 P11_HORIZONTAL_TASK = re.compile(
-    r"N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-T([0-9]{2})"
+    r"N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-T([0-9]{2})"
 )
 P11_HORIZONTAL_MODULE = re.compile(
-    r"(?m)^(?:<!-- (N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-M[0-9]{2}) -->"
-    r"|锚点：\x60(N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)-M[0-9]{2})\x60)$"
+    r"(?m)^(?:<!-- (N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-M[0-9]{2}) -->"
+    r"|锚点：\x60(N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-M[0-9]{2})\x60)$"
 )
 
 
@@ -143,6 +144,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
             "realistic-combat-design": "N2D-ENTRY-P11-REAL",
             "martial-combat-design": "N2D-ENTRY-P11-MARTIAL",
             "fantasy-combat-design": "N2D-ENTRY-P11-FANTASY",
+            "director-narrative-design": "N2D-ENTRY-P11-DIR",
         }
         for slug, anchor in expected.items():
             path = SKILL_ROOT / slug / "SKILL.md"
@@ -241,7 +243,10 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         section = routing.split("### P11横向专业调用", 1)[1].split("## 资源装配与授权", 1)[0]
         rows = [line.strip("|").replace(chr(96), "").split("|") for line in section.splitlines()
                 if line.startswith("|") and "N2D-ENTRY-P11-" in line]
-        self.assertEqual(len(rows), len(P11_HORIZONTAL_SKILLS))
+        # I02 registers the independent DIR entry. I03 connects it to the controller.
+        routed_packs = set(P11_HORIZONTAL_SKILLS) - {"DIR"}
+        self.assertEqual(len(rows), len(routed_packs))
+        self.assertEqual({row[2].strip().removeprefix("N2D-ENTRY-P11-") for row in rows}, routed_packs)
         refs = SKILL_ROOT / "storyboard-director/references"
         tasks = {x["id"]: x for x in json.loads((refs / "task-definitions.json").read_text(encoding="utf-8"))["tasks"]}
         resources = {x["id"]: x for x in json.loads((refs / "resource-registry.json").read_text(encoding="utf-8"))["resources"]}
@@ -262,7 +267,16 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 self.assertEqual(source["anchor"], tid)
                 self.assertEqual(SKILL_ROOT / source["path"], SKILL_ROOT / slug / "SKILL.md")
                 seen.add(tid)
-        self.assertEqual(seen, {tid for tid in tasks if P11_HORIZONTAL_TASK.fullmatch(tid)})
+        registered = {tid for tid in tasks if P11_HORIZONTAL_TASK.fullmatch(tid)}
+        independent_dir = {f"N2D-P11-DIR-T{n:02d}" for n in range(1, 4)}
+        self.assertEqual(registered - seen, independent_dir)
+        self.assertEqual(seen, registered - independent_dir)
+        for tid in independent_dir:
+            self.assertEqual(tasks[tid]["entry"], "N2D-ENTRY-P11-DIR")
+            self.assertEqual(tasks[tid]["dependencies"], [])
+            self.assertIn(tid.lower(), tasks[tid]["required_resources"])
+            self.assertEqual(resources[tid.lower()]["anchor"], tid)
+            self.assertEqual(resources[tid.lower()]["path"], "director-narrative-design/SKILL.md")
 
     def test_p11_director_description_exposes_diagnosis_review_and_authorized_repair(self):
         director = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")

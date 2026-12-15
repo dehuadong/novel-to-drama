@@ -12,6 +12,7 @@ P11_SKILLS = {
     "realistic-combat-design",
     "martial-combat-design",
     "fantasy-combat-design",
+    "director-narrative-design",
     "storyboard-development",
 }
 REFERENCE_TARGETS = {path.name for path in SKILL_ROOT.iterdir() if path.is_dir()}

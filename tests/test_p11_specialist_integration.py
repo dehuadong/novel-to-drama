@@ -18,6 +18,75 @@ def ids(result):
 class P11SpecialistIntegrationTests(unittest.TestCase):
     """End-to-end contracts through the production task/resource assembler."""
 
+    def test_dir_all_three_tasks_load_exact_core_and_condition_closure(self):
+        # Expected module membership is explicit, independent of registry definitions.
+        cases = {
+            "perspective": {2, 3},
+            "audience_information": {2, 3},
+            "dramatic_beats": {4},
+            "audience_tension": {4, 5},
+            "narrative_time_space": {6},
+            "visual_rhetoric": {7},
+            "genre_medium": {8},
+            "vo_os": {2, 3, 9},
+        }
+        off = dict.fromkeys(cases, False)
+        def module_ids(nums):
+            return {f"n2d-p11-dir-m{n:02d}" for n in nums}
+        for n in range(1, 4):
+            tid = f"N2D-P11-DIR-T{n:02d}"
+            required = {tid.lower(), "p11-horizontal-call-contract",
+                        "n2d-p11-professional-review-contract"} | module_ids({1, 10})
+            with self.subTest(task=tid, case="all false"):
+                result = task(tid, context=off)
+                self.assertEqual(result["dependencies"], [])
+                self.assertEqual(result["dependency_order"], [])
+                self.assertEqual(ids(result), required)
+                text = next(r["content"] for r in result["resources"] if r["id"] == tid.lower())
+                self.assertEqual(re.findall(r"<!-- (N2D-P11-DIR-T\d+) -->", text), [tid])
+            for key, expected in cases.items():
+                with self.subTest(task=tid, case=key):
+                    result = task(tid, context=dict(off, **{key: True}))
+                    self.assertEqual(ids(result), required | module_ids(expected))
+                    self.assertEqual(len(result["resources"]), len(ids(result)))
+            for enabled in (("audience_information", "audience_tension"),
+                            ("perspective", "vo_os"), tuple(cases)):
+                with self.subTest(task=tid, case=enabled):
+                    result = task(tid, context=dict(off, **dict.fromkeys(enabled, True)))
+                    expected = set().union(*(cases[key] for key in enabled))
+                    self.assertEqual(ids(result), required | module_ids(expected))
+                    self.assertEqual(len(result["resources"]), len(ids(result)))
+            for key in cases:
+                with self.subTest(task=tid, missing=key):
+                    with self.assertRaises(ConfigError) as error:
+                        task(tid, context={k: v for k, v in off.items() if k != key})
+                    self.assertEqual(error.exception.code, "NEEDS_DECISION")
+                for invalid in (None, 1, "false"):
+                    with self.subTest(task=tid, invalid=key, value=invalid):
+                        with self.assertRaises(ConfigError) as error:
+                            task(tid, context=dict(off, **{key: invalid}))
+                        self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+
+    def test_dir_registered_method_payloads_match_i01_files(self):
+        names = ("script-interpretation.md", "narrative-perspective.md",
+                 "audience-information-and-suspense.md", "dramatic-action-and-beats.md",
+                 "audience-emotion-and-tension.md", "narrative-time-and-space.md",
+                 "visual-narrative-and-rhetoric.md", "genre-and-medium-strategy.md",
+                 "vo-os-narrative-information.md", "narrative-review-and-cases.md")
+        registry = index(ROOT, "resource-registry.json", "resources")
+        self.assertEqual({key for key in registry if key.startswith("n2d-p11-dir-")},
+                         {f"n2d-p11-dir-m{n:02d}" for n in range(1, 11)}
+                         | {f"n2d-p11-dir-t{n:02d}" for n in range(1, 4)})
+        for number, name in enumerate(names, 1):
+            resource_id = f"n2d-p11-dir-m{number:02d}"
+            entry = registry[resource_id]
+            source = ROOT / ".agents/skills/director-narrative-design/references" / name
+            with self.subTest(resource=resource_id):
+                self.assertEqual(entry["path"], f"director-narrative-design/references/{name}")
+                self.assertEqual(entry["anchor"], resource_id.upper())
+                self.assertIs(entry["include_nested_anchors"], True)
+                self.assertEqual(resource(resource_id)["content"], source.read_text(encoding="utf-8"))
+
     def test_vertical_t02_coordinates_block_and_act_and_complex_space_is_conditional(self):
         base = task("N2D-P11-T02", context={"complex_space": False})
         base_ids = ids(base)

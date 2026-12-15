@@ -22,6 +22,7 @@ P11_HORIZONTAL_ENTRY_ANCHORS = {
     "realistic-combat-design": "N2D-ENTRY-P11-REAL",
     "martial-combat-design": "N2D-ENTRY-P11-MARTIAL",
     "fantasy-combat-design": "N2D-ENTRY-P11-FANTASY",
+    "director-narrative-design": "N2D-ENTRY-P11-DIR",
 }
 
 
@@ -93,7 +94,7 @@ class SkillValidationTests(unittest.TestCase):
                     self.assertEqual(1, len(failed), report.markdown())
                     self.assertTrue(failed[0].subject.endswith(f"{missing_slug}/SKILL.md"))
                     self.assertIn(missing_anchor, failed[0].message)
-                    self.assertEqual(6, sum(c.status == "passed" for c in specialist))
+                    self.assertEqual(len(P11_HORIZONTAL_ENTRY_ANCHORS) - 1, sum(c.status == "passed" for c in specialist))
 
     def test_skills_validator_rejects_duplicate_horizontal_specialist_entry_globally(self):
         with tempfile.TemporaryDirectory() as tmp:
