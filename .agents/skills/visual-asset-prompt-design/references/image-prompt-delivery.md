@@ -8,9 +8,9 @@
 
 ### 1.1 输入与查询
 
-以P0确认的第二部分配置、实际工作线、获准剧本版本及本批范围为输入，不要求P9或固定目录。初建库盘点完整作品；增量读取本批完整场景、相邻衔接、已有资产及补充资产。
+以独立制作项目配置、实际工作线、用户明确指定的剧本路径及版本、本批范围为输入。初建库盘点完整作品；增量读取本批完整场景、相邻衔接、已有资产及补充资产。
 
-使用 storyboard-director 独立入口 `python .agents/skills/storyboard-director/scripts/production.py task N2D-P10-T01` 获取完整资源；需要连续性复核时传入明确的 continuity_review 条件。使用 `python .agents/skills/storyboard-director/scripts/production.py project context --config CONFIG --workline LINE` 读取实际剧本及已登记资产。当需要按稳定ID、别名或已确认场次查找既有资产时，必须使用同一入口的 project query，指定 --kind asset、alias、variant、image_target 或 required_assets；--id 指定实体或别名，--at 指定已确认场次。返回候选而非语义结论。未索引或歧义时读取实际相关源稿，不将空结果认作无资产。工具不可用时直接读取完整资源与实际源稿，注明机械查询未验证。
+使用 storyboard-director 独立入口 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P10-T01` 获取完整资源；需要连续性复核时传入明确的 continuity_review 条件。使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context --config CONFIG --workline LINE` 读取实际剧本及已登记资产。当需要按稳定ID、别名或已确认场次查找既有资产时，必须使用同一入口的 project query，指定 --kind asset、alias、variant、image_target 或 required_assets；--id 指定实体或别名，--at 指定已确认场次。返回候选而非语义结论。未索引或歧义时读取实际相关源稿，不将空结果认作无资产。工具不可用时直接读取完整资源与实际源稿，注明机械查询未验证。
 
 ### 1.2 六类扫描与实体匹配
 
@@ -35,7 +35,7 @@
 
 ### 1.4 增量记录与版本
 
-仅输出实际新增、变更、引用及必要关系，不重复旧库。实体、变体、图像目标、实际实例和计划参考分别表达；动态实例状态归P11。新可查询记录使用现有资产Markdown内的明确锚点及必要JSON围栏，事实只维护一次。当前查询识别 `<!-- N2D-RECORD: ID -->` 后紧接的json围栏，记录含id、kind（asset/variant/image_target）及必要事实；asset可含aliases、scene_refs，variant可含asset_ref。生产状态现有artifacts登记实际path、artifact_id、revision、kind（asset_inventory/asset_supplement）、workline，明确共享才登记shared_with。不新建平行台账；旧稿只读，未索引时人工核对。剧本版本变化仅复核实际受影响的资产及关系。直接消费剧本的记录使用项目级 Ref（scope 仅含 project，artifact_id=script-input，record_id=SCRIPT），revision、sha256 取自实际消费时的 project context；变更查询使用当前剧本 revision、sha256，不覆盖旧消费基线。未登记依赖不得视为无影响。资产源版本变化可使用 `python .agents/skills/storyboard-director/scripts/production.py project affected --config CONFIG --workline LINE --input CHANGE`，输入包含旧 artifact_id、revision、sha256；记录使用 uses 数组声明实际依赖。新记录采用统一 Ref：scope（project 必填、workline 按实际归属填写）、artifact_id、revision、sha256，以及可选 record_id、selector。revision 与 sha256 对应实际源版本及内容摘要；record_id 缺省表示产物级依赖。selector 仅在有明确稳定定位依据时登记；当前资产查询尚未验证细粒度选择器覆盖，按记录或产物保守处理并报告未验证。查询诊断过期、不可访问及产物身份不匹配的引用；错误身份不参与依赖传播。CHANGE 可选 record_id 限定明确记录，未选范围的变化仍未验证。查询沿已登记依赖传播，源文件摘要变化时保守返回该文件记录；未登记关系的影响仍需人工核查，不自动撤销历史验收。
+仅输出实际新增、变更、引用及必要关系，不重复旧库。实体、变体、图像目标、实际实例和计划参考分别表达；动态实例状态归P11。新可查询记录使用现有资产Markdown内的明确锚点及必要JSON围栏，事实只维护一次。当前查询识别 `<!-- N2D-RECORD: ID -->` 后紧接的json围栏，记录含id、kind（asset/variant/image_target）及必要事实；asset可含aliases、scene_refs，variant可含asset_ref。生产状态现有artifacts登记实际path、artifact_id、revision、kind（asset_inventory/asset_supplement）、workline，明确共享才登记shared_with。不新建平行台账；旧稿只读，未索引时人工核对。剧本版本变化仅复核实际受影响的资产及关系。直接消费剧本的记录使用项目级 Ref（scope 仅含 project，artifact_id=script-input，record_id=SCRIPT），revision、sha256 取自实际消费时的 project context；变更查询使用当前剧本 revision、sha256，不覆盖旧消费基线。未登记依赖不得视为无影响。资产源版本变化可使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project affected --config CONFIG --workline LINE --input CHANGE`，输入包含旧 artifact_id、revision、sha256；记录使用 uses 数组声明实际依赖。新记录采用统一 Ref：scope（project 必填、workline 按实际归属填写）、artifact_id、revision、sha256，以及可选 record_id、selector。revision 与 sha256 对应实际源版本及内容摘要；record_id 缺省表示产物级依赖。selector 仅在有明确稳定定位依据时登记；当前资产查询尚未验证细粒度选择器覆盖，按记录或产物保守处理并报告未验证。查询诊断过期、不可访问及产物身份不匹配的引用；错误身份不参与依赖传播。CHANGE 可选 record_id 限定明确记录，未选范围的变化仍未验证。查询沿已登记依赖传播，源文件摘要变化时保守返回该文件记录；未登记关系的影响仍需人工核查，不自动撤销历史验收。
 
 <!-- N2D-P10-M07 -->
 
@@ -57,7 +57,7 @@
 
 ### 文字阶段机械引用契约
 
-按需使用 storyboard-director 独立入口 `python .agents/skills/storyboard-director/scripts/production.py prompt-check --input <实际记录路径>` 检查独立正文及其引用映射。输入对象包含 prompt（正文字符串）和 references（引用数组）；每条引用包含 asset（稳定资产/变体标识）、role（继承职责）、status（planned、available 或 bound）。planned 不填写实际 file 或 slot；bound 须有实际 file 与 slot。母版引用只登记在 references 数组及图外接线表，不在 prompt 正文插入 `[REF:...]`、模板ID或资产ID。衍生正文直接以自然语言描述对所附参考图的变化要求；参考图尚未生成时，图外标记 planned，正文仍只保留差异描述。实际生成前将对应图像绑定到平台参考输入，再原样投喂差异正文。无需引用时 references 可为空。机械通过只表示已检查的结构条件成立，不证明素材存在、专业质量或自然语言事实正确；文字阶段媒体就绪检查不适用。不要求为每条提示词另建文件，可从现有记录提取检查输入。
+按需使用 storyboard-director 独立入口 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" prompt-check --input <实际记录路径>` 检查独立正文及其引用映射。输入对象包含 prompt（正文字符串）和 references（引用数组）；每条引用包含 asset（稳定资产/变体标识）、role（继承职责）、status（planned、available 或 bound）。planned 不填写实际 file 或 slot；bound 须有实际 file 与 slot。母版引用只登记在 references 数组及图外接线表，不在 prompt 正文插入 `[REF:...]`、模板ID或资产ID。衍生正文直接以自然语言描述对所附参考图的变化要求；参考图尚未生成时，图外标记 planned，正文仍只保留差异描述。实际生成前将对应图像绑定到平台参考输入，再原样投喂差异正文。无需引用时 references 可为空。机械通过只表示已检查的结构条件成立，不证明素材存在、专业质量或自然语言事实正确；文字阶段媒体就绪检查不适用。不要求为每条提示词另建文件，可从现有记录提取检查输入。
 
 ### 衍生目标的编译输入与母版依赖
 
@@ -85,7 +85,7 @@
 
 ### 八格细节板的身份依赖
 
-执行 `python .agents/skills/storyboard-director/scripts/production.py compile image --input <实际记录路径>` 时，八格目标使用 template_id=CHAR-8，输入 identity_id 为当前可见个体的稳定身份标识。references 中必须有且仅有一条同 identity_id、template_id=CHAR-4 的身份母版引用；asset 指向该母版的实际或明确规划的图像目标ID，role 写明身份继承及排除职责。planned 允许尚无图像，不允许虚构 file 或 slot。身份标识不得以叙事人物名称替代不同肉身的可见个体标识。
+执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile image --input <实际记录路径>` 时，八格目标使用 template_id=CHAR-8，输入 identity_id 为当前可见个体的稳定身份标识。references 中必须有且仅有一条同 identity_id、template_id=CHAR-4 的身份母版引用；asset 指向该母版的实际或明确规划的图像目标ID，role 写明身份继承及排除职责。planned 允许尚无图像，不允许虚构 file 或 slot。身份标识不得以叙事人物名称替代不同肉身的可见个体标识。
 
 先使用项目实际资产查询或读取源稿核对母版记录的身份、模板和目标ID；计划母版须先登记目标记录。实际项目编译必须使用现有公共入口 `compile image --input ... --config ... --workline ...`，输入 scope 与项目及工作线一致，图外引用使用正式 ref 记录定位及版本字段。编译器复用公共入口已完成授权及版本核验的 image_target 记录的 id、identity_id 和 template_id；返回 RECORD_MATCHED 时记录来源及版本，未传项目上下文时仅返回 DECLARED_ONLY，不得用于实际项目母版依赖验收。记录匹配不证明身份语义或图像质量正确。引用及身份字段留在图外，不进入正文。未完成项目记录核对时不得宣称母版依赖已验收。
 
