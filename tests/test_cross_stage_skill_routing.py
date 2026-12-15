@@ -155,7 +155,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         self.assertIn("局部修订只执行必要任务", self.screenplay_controller)
         self.assertIn("既有成果恢复", self.screenplay_controller)
         self.assertIn("局部修订先修专业事实源", self.production_controller)
-        self.assertIn("既有制作项目", self.production_controller)
+        self.assertIn("已存在制作项目", self.production_controller)
 
     def test_local_revision_does_not_escalate_to_full_phase_rerun(self):
         expected = {
