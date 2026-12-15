@@ -310,7 +310,8 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         self.assertIn("不得丢失原P11任务ID、场次范围和已完成边界", recovery["forbidden_actions"])
 
     def test_routes_follow_declared_stage_skill_mapping(self):
-        workflow = (ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
+        workflow_paths = (ROOT / ".agents/skills/drama-director/references/screenplay-workflow-anchors.md", ROOT / ".agents/skills/storyboard-director/references/production-workflow-anchors.md")
+        workflow = "\\n".join(path.read_text(encoding="utf-8") for path in workflow_paths)
         mapping = {}
         for line in workflow.splitlines():
             match = __import__("re").match(r"^\| (P\d+(?:-[A-Z]+)?) \| ([a-z0-9-]+) \| (N2D-ENTRY-P\d+(?:-[A-Z]+)?)", line)
