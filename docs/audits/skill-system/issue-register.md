@@ -619,7 +619,7 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 
 | AUD-D1-002 | D1 | `storyboard-development` frontmatter description现明确声明整场与分镜诊断、导演层专业审查、获授权局部修订及修订后复验；独立表演/摄影/调度/剪辑/动作请求仍直接分流对应横向专业技能，静态一致性测试保护入口声明与正文T05审查契约。此证据验证技能入口描述和静态路由边界，不代表真实模型盲测或运行时识别率 | resolved | S2 |
 
-| AUD-D2-002 | D2 | 七个P11横向专业包有21项独立任务定义，但默认`task-log.json`仅预置纵向T01—T05；权威规范未说明横向任务是否动态登记或由何种既有状态记录承载，跨会话状态恢复可能缺少明确承载依据；尚未证明实际状态丢失 | needs_research | S2 |
+| AUD-D2-002 | D2 | #563 专项研究确认：旧布局 task-log 非新版制作状态入口，缺横向预置项本身不是缺陷；21 项定义无纵向依赖，现行 production-state 可保存单一横向 current_task（隔离 CLI 实测），但缺一般横向实例身份、精确未完成位置/模式与返回关系的统一持久化、复验及关闭契约。既有 p11_task_recovery 仅覆盖 P12-T03→P11-T03/CAM-T02→P12-T03；未证明真实生产状态丢失。证据与待确认复用方案见 [#563专项研究](../../research/p11-horizontal-task-state-lifecycle-research.md) | confirmed | S2 |
 | AUD-D3-002 | D3 | 历史`P0-P14-routing-and-rule-matrix.md`仍记载自动化fixture只有14项；当前`cross_stage_skill_routing_cases.json`有34项RT-01—RT-34，历史审查说明仍记载33项且测试方法名仍为`test_thirty_three_scenarios_are_present_and_unique`（断言已检查34项），可能误导覆盖范围判断 | confirmed | S2 |
 
 

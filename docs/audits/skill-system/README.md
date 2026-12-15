@@ -57,6 +57,7 @@
 | P11-CLOSE-06 | P11-T04 storyboard_artifact 条件资源装配核验（Issue #526） | [P11-CLOSE-06验收报告](P11-CLOSE-06-p11-t04-storyboard-artifact-condition.md) |
 | P11-CLOSE-07 | ACT-M01目标—行为因果链方法文本契约回归（Issue #528） | [P11-CLOSE-07验收报告](P11-CLOSE-07-act-m01-objective-action-causality.md) |
 | P11-DIR-R01 | P11导演叙事专业能力专项研究与D1—D7全量审计（Issue #561） | [专项研究与设计提案](../../research/p11-director-narrative-capability-research.md)；[D1—D7全量审计报告](P11-director-narrative-seven-dimension-audit.md) |
+| P11 横向状态专项研究 | AUD-D2-002（Issue #563）；状态承载、返修与跨会话恢复 | [研究与设计提案](../../research/p11-horizontal-task-state-lifecycle-research.md) |
 | P11-CLOSE-03 | P12→P11→P12原任务暂停、回退与恢复闭环（Issue #520） | [P11-CLOSE-03验收报告](P11-CLOSE-03-p12-p11-p12-recovery-acceptance.md)（[PR #521](https://github.com/dehuadong/novel-to-drama/pull/521)） |
 | I11-P11-01 | P11导演总包入口诊断与专业审查能力描述收口（Issue #515） | [I11-P11-01整改报告](I11-P11-01-director-entry-capability-remediation.md) |
 | D7-PRE-01 | 三个S1事实复核及两个probable定性预研 | [D7-PRE-01独立研究报告](D7-PRE-01-s1-and-probable-issue-triage.md)（[#506](https://github.com/dehuadong/novel-to-drama/issues/506)） |
