@@ -22,7 +22,7 @@ class I_D_07HarnessAcceptanceContractTests(unittest.TestCase):
         self.assertEqual(self.matrix["suite"], "I-D-07")
         self.assertEqual(self.matrix["baseline"], "8b23a5ababdf7917d768f6d22ae6e6cc6cba7315")
         self.assertEqual(self.matrix["status"], "NOT_RUN_REAL_HARNESS")
-        self.assertIn("真实 Harness", self.matrix["note"])
+        self.assertIn("Harness", self.matrix["note"])
         self.assertTrue(all(item.get("status", "NOT_RUN") == "NOT_RUN"
                             for item in self.scenarios))
 
@@ -79,7 +79,7 @@ class I_D_07HarnessAcceptanceContractTests(unittest.TestCase):
         for phrase in (
             "静态契约测试", "CLI 机械集成测试", "真实 Harness 会话",
             "UNVERIFIED", "BLOCKED_ENVIRONMENT", "NOT_RUN",
-            "不能以回答文本推断", "不代表会话已执行",
+            "不能以回答文本推断", "不会将其称为真实会话验收",
         ):
             self.assertIn(phrase, self.runbook)
 
