@@ -378,19 +378,13 @@ N2D-P11-TPL-BEAT 继续是整场导演协调的节拍模板，字段和责任不
 - [ ] 已区分剧本事实、已批准设计、导演阐释、推断和待裁定。
 - [ ] T02/T03 只读权限、授权修订范围和原任务恢复边界清楚。
 - [ ] T01 正式内容写回现有 P11 storyboard Markdown，不创建平行主产物。
-- [ ] T02/T03 证据留在现有任务实例交付记录，不修改被审对象。
+- [ ] T02/T03 证据登记为独立 professional_review artifact，不修改被审对象。
 - [ ] 下游责任方、消费位置和必要证据明确。
 - [ ] 未将节拍/镜头/面板/相位/生成段混为同一单位。
 - [ ] 未把文本推演、CI 或资源装配写成真实媒体/观众验收。
 
 
-## 12. 已核实的只读审查证据登记缺口（本批不扩展运行时）
+## 12. 独立只读证据登记
 
-本批核对当前 main 的实际实现，发现 T02 只读 diagnosis 与 T03 review 的持久化完成路径存在结构缺口：
 
-- `production_state.py` 的横向 `complete` 对 `diagnosis`/`review` 模式要求提供 evidence artifact，并拒绝 evidence 与 source_refs 指向同一 artifact 或同一路径（`TASK_READONLY_EVIDENCE_REQUIRED`）。因此不能把被审 storyboard 源稿自身当作只读报告证据。
-- `production_project.py` 的 N2D-RECORD 解析 allowlist 当前只接受 `asset`、`variant`、`image_target`、`storyboard`、`generation_segment`、`reference_plan`、`voice_profile`、`utterance`、`sound_event`、`edit_link`、`bgm_cue`；不接受 `dir_diagnosis`、`professional_review` 或通用 `review`。
-- 将报告保存为没有受支持 N2D-RECORD 的普通 Markdown 并登记为 artifact，会在现有 `records()` 索引中产生 `UNINDEXED_SOURCE`；把报告伪装为 `storyboard` 或其他不匹配 kind 则破坏记录语义。将报告塞进 `open_questions` 也不成立：它是当前在途上下文，不是已完成证据，complete 会清除该上下文。
-- 因此当前既不能把 T02 只读诊断/T03 审查报告作为可检索、可由 complete 引用的正式 artifact，也不能声称仅有模板和 task lifecycle 状态就形成持久化审查闭环。
-
-本批已完成六类模板及 P11 主 storyboard 事实源映射；该缺口按 Issue #574 评论和验收报告提交，保持明确未解决。修复需要另行授权最小范围的通用 P11 review/diagnosis artifact 记录类型、索引/查询契约及测试；不得在 DIR-I04 擅自修改 production-state Schema、N2D-RECORD kind allowlist、查询运行时或创建旁路台账。T02 获准 revision 模式仍可按现行机制写回并复验 DIR 责任源；本缺口针对只读 diagnosis/review 的独立完成证据持久化。
+P11 独立只读诊断（T02）与专业审查（T03）须在既有 P11 输出路径登记独立 `professional_review` artifact（phase_anchor=`N2D-P11`），每文件恰一条同 kind 的 N2D-RECORD。记录包含 id、kind、instance_id、task_id、definition_version、mode、range、locator、script_revision、script_sha256、source_refs（artifact_id/revision/sha256）、findings（每项 locator/criterion/evidence/finding/responsibility，可空列表）、conclusion。项目及工作线由登记提供。使用 `project query --kind professional_review` 查询；完成时提交该证据 artifact 的版本及哈希，必须匹配当前任务及源稿。不得写回被审对象、建立生产构建依赖或将专业结论等同阶段验收。历史证据保留，不阻塞生产索引。
