@@ -20,6 +20,7 @@ from pathlib import Path
 runtime_path = Path(sys.argv[1])
 spec = importlib.util.spec_from_file_location("runtime_under_test", runtime_path)
 runtime = importlib.util.module_from_spec(spec)
+sys.modules["production_runtime"] = runtime
 spec.loader.exec_module(runtime)
 before = list(sys.path)
 runtime.load_registered_modules()
