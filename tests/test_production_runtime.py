@@ -240,6 +240,15 @@ class ProductionRuntimeTests(unittest.TestCase):
             ref = self.register_review_evidence("bad-" + str(index) + "-" + field, **{field: value})
             self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
                                                 "evidence": [ref]}, success=False)
+        duplicate = self.register_review_evidence("multiple-records")
+        path = self.project / "multiple-records.md"
+        path.write_text(path.read_text() * 2, encoding="utf-8")
+        self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
+                                            "evidence": [self.horizontal_ref("multiple-records")]},
+                               success=False)
+        foreign = self.run_cli("project", "query", "--kind", "professional_review",
+                               "--workline", "line-b", success=False)["result"]
+        self.assertEqual(foreign["records"], [])
         ref = self.register_review_evidence("valid-diagnosis")
         result = self.run_cli("project", "query", "--kind", "professional_review",
                               "--id", "valid-diagnosis", "--workline", "line-a", success=False)["result"]
