@@ -1,9 +1,9 @@
 """Resolve registered resources without guessing paths or anchors."""
 import re
-from pathlib import Path
 from production_state import Error as ConfigError, inside, read as read_json
+from production_runtime import repository_root
 
-ROOT = Path(__file__).resolve().parents[4]
+ROOT = repository_root()
 REGISTRY = ".agents/skills/storyboard-director/references"
 
 
