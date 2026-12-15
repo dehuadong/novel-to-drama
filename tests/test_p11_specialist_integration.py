@@ -295,6 +295,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 f"N2D-P11-DIR-T{number:02d}",
                 context=dict.fromkeys(decisions, False),
             )
+            self.assertEqual(assembled["definition_version"], "2")
             loaded = [item for item in assembled["resources"]
                       if item["id"] == "n2d-p11-dir-output-templates"]
             self.assertEqual(len(loaded), 1)
