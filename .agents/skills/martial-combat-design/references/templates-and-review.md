@@ -46,7 +46,7 @@
 | N2D-P11-TPL-SHOT，[分镜状态模板](storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07) | 设计、诊改、审查逐镜交付时必读：场/节拍/镜ID、预算、叙事任务、景别、机位/方向/高度、必要焦段/景深、构图、运镜、表演动作、原台词、声音意图、状态事件、切点/连续运动。 |
 | N2D-P11-TPL-STATE，[分镜状态模板](storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07) | 涉及状态变化或审查时必读：入口快照、实体、事件位置、前态、可见原因、后态、生效顺序、继承范围。无变化不登记；镜外不等于离场。 |
 | N2D-P11-TPL-PANEL，[分镜状态模板](storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07) | 用户要求面板或决定以预演核查复杂动作风险时必读：预演目的、源版本、面板与镜/相位映射、真实参考状态、逐格独立画面、身份/空间/道具/光线约束。 |
-| N2D-P11-TPL-VFX，[术法与特效](../../fantasy-combat-design/references/templates-and-review.md#N2D-P11-TPL-VFX) | 剧本明确存在术法/异象且需要设计时，调用N2D-ENTRY-P11-FANTASY并读取其适用模板；普通兵器轨迹不强制建立VFX记录。 |
+| N2D-P11-TPL-VFX，[术法与特效](fantasy-combat-design/references/templates-and-review.md#N2D-P11-TPL-VFX#N2D-P11-TPL-VFX) | 剧本明确存在术法/异象且需要设计时，调用N2D-ENTRY-P11-FANTASY并读取其适用模板；普通兵器轨迹不强制建立VFX记录。 |
 
 ## 4. 动作与镜头交付组织
 
