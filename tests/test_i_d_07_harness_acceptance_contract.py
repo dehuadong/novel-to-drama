@@ -47,7 +47,9 @@ class I_D_07HarnessAcceptanceContractTests(unittest.TestCase):
                 self.assertTrue(scenario["expected"])
                 self.assertTrue(scenario["forbidden"])
                 self.assertTrue(scenario["evidence"])
-                self.assertIn("Harness", " ".join(scenario["evidence"]))
+                evidence = " ".join(scenario["evidence"]).lower()
+                self.assertTrue(any(token in evidence for token in ("trace", "session", "workspace", "filesystem")),
+                                scenario["id"])
 
     def test_b_direct_p10_case_explicitly_excludes_a_and_p9_prerequisites(self):
         scenario = self.by_id["B-02"]
