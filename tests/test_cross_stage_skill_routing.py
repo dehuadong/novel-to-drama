@@ -51,6 +51,9 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         cls.cases = load_cases()
         cls.by_id = {case["id"]: case for case in cls.cases}
         cls.controller = (ROOT / SKILLS["ancient-text-to-drama"]).read_text(encoding="utf-8")
+        cls.screenplay_controller = (ROOT / SKILLS["drama-director"]).read_text(encoding="utf-8")
+        cls.production_controller = (ROOT / SKILLS["storyboard-director"]).read_text(encoding="utf-8")
+        cls.p11_routing = (ROOT / ".agents/skills/storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
         cls.agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 
     def test_thirty_three_scenarios_are_present_and_unique(self):
@@ -68,9 +71,17 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                     self.assertIn(route["skill"], SKILLS)
                     skill_text = (ROOT / SKILLS[route["skill"]]).read_text(encoding="utf-8")
                     self.assertIn(f"<!-- {route['entry']} ", skill_text)
-                    self.assertIn(route["skill"], self.controller)
+                    if route["skill"] == "ancient-text-to-drama":
+                        active_controller = self.controller
+                    elif route["skill"] in {"acting-performance-design", "cinematography-design", "scene-blocking-design", "editing-and-transition-design", "realistic-combat-design", "martial-combat-design", "fantasy-combat-design"}:
+                        active_controller = self.p11_routing
+                    elif route["entry"] in {f"N2D-ENTRY-P{i}" for i in range(1, 10)}:
+                        active_controller = self.screenplay_controller
+                    else:
+                        active_controller = self.production_controller
+                    self.assertIn(route["skill"], active_controller)
                     if route["skill"] != "ancient-text-to-drama":
-                        self.assertIn(f"`{route['entry']}`", self.controller)
+                        self.assertIn(f"`{route['entry']}`", active_controller)
                     for task in route["tasks"]:
                         self.assertIn(f"<!-- {task} -->", skill_text)
                     markers = reference_markers(route["skill"])
