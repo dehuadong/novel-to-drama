@@ -329,8 +329,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 self.assertIn(positive, body)
                 self.assertIn(negative, body)
                 self.assertIn(oracle, body)
-                self.assertRegex(body, r"(?m)^## 1\\.")
-                self.assertRegex(body, r"(?m)^## (?:[2-9]|10)\\.")
+                self.assertRegex(body, r"(?m)^## 1\.")
+                self.assertRegex(body, r"(?m)^## (?:[2-9]|10)\.")
 
     def test_dir_vertical_coordination_and_direct_local_routing_are_distinct(self):
         definitions = index(ROOT, "task-definitions.json", "tasks")
