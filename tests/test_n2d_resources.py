@@ -283,7 +283,7 @@ class ResourceTests(unittest.TestCase):
 
         for resource_id, entry in templates.items():
             with self.subTest(template=resource_id):
-                source = (root / entry["path"]).read_text(encoding="utf-8")
+                source = (root / ".agents" / "skills" / entry["path"]).read_text(encoding="utf-8")
                 extracted = resource(resource_id)["content"]
                 expected = extract(
                     source,
@@ -878,7 +878,7 @@ class ResourceTests(unittest.TestCase):
         registry = index(root, "resource-registry.json", "resources")
         task_registry = index(root, "task-definitions.json", "tasks")
         rid = "n2d-p11-act-au-dictionary"
-        path = ".agents/skills/acting-performance-design/references/facs-au-dictionary.md"
+        path = "acting-performance-design/references/facs-au-dictionary.md"
         self.assertIn(rid, registry)
         entry = registry[rid]
         self.assertEqual(entry["path"], path)
@@ -889,7 +889,7 @@ class ResourceTests(unittest.TestCase):
         self.assertEqual(sum(item.get("anchor") == "N2D-P11-ACT-AU-DICTIONARY"
                              for item in registry.values()), 1)
 
-        source = (root / path).read_text(encoding="utf-8")
+        source = (root / ".agents" / "skills" / path).read_text(encoding="utf-8")
         extracted = extract(source, "N2D-P11-ACT-AU-DICTIONARY")
         loaded = resource(rid, root=root)
         self.assertEqual(loaded["content"], extracted)
@@ -1359,7 +1359,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertIs(item.get("include_nested_anchors"), True)
                 anchor = item.get("anchor")
                 self.assertTrue(anchor)
-                source = (root / item["path"]).read_text(encoding="utf-8")
+                source = (root / ".agents" / "skills" / item["path"]).read_text(encoding="utf-8")
                 marker = f"<!-- {anchor} -->"
                 self.assertEqual(source.count(marker), 1)
                 self.assertEqual(len(re.findall(r"(?m)^# .+$", source)), 1)
@@ -1381,7 +1381,7 @@ class ResourceTests(unittest.TestCase):
     def test_p11_module_source_equality_rejects_truncation_and_boundary_leak(self):
         root = Path(__file__).resolve().parents[1]
         item = index(root, "resource-registry.json", "resources")["n2d-p11-act-m01"]
-        expected = (root / item["path"]).read_text(encoding="utf-8")
+        expected = (root / ".agents" / "skills" / item["path"]).read_text(encoding="utf-8")
         actual = resource(item["id"])["content"]
         self.assertEqual(actual, expected)
         with self.assertRaises(AssertionError):
@@ -1404,7 +1404,7 @@ class ResourceTests(unittest.TestCase):
             self.assertEqual(re.findall(r"<!-- (N2D-P11-REAL-T\d+) -->", body), [tid])
         for n in range(1, 7):
             item = resource(f"n2d-p11-real-m{n:02d}")
-            source = (root / item["path"]).read_text(encoding="utf-8")
+            source = (root / ".agents" / "skills" / item["path"]).read_text(encoding="utf-8")
             self.assertEqual(item["content"].strip(), source.strip())
 
     def test_real_conditions_and_absent_branches(self):
@@ -1487,7 +1487,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertTrue({"n2d-p11-tpl-space", "n2d-p11-tpl-state"} <= resources.keys())
         for suffix in [f"m{i:02d}" for i in range(1, 7)] + ["character-styles", "scene-presets"]:
             item = resource("n2d-p11-martial-" + suffix)
-            self.assertEqual(item["content"].strip(), (root / item["path"]).read_text(encoding="utf-8").strip())
+            self.assertEqual(item["content"].strip(), (root / ".agents" / "skills" / item["path"]).read_text(encoding="utf-8").strip())
 
     def test_martial_preset_selection_is_independent_and_ordered(self):
         prefix = "n2d-p11-martial-"
@@ -1601,7 +1601,7 @@ class FantasyResourceTests(unittest.TestCase):
                 files.setdefault(entry["path"], []).append(combined[rid])
         self.assertEqual(len(files), 11)
         for path, fragments in files.items():
-            source = (root / path).read_text(encoding="utf-8")
+            source = (root / ".agents" / "skills" / path).read_text(encoding="utf-8")
             self.assertEqual("".join(sorted(fragments, key=source.index)), source, path)
 
     def test_camera_section_boundaries(self):
@@ -1676,7 +1676,7 @@ class FantasyResourceTests(unittest.TestCase):
 
     def test_act_au_dictionary_covers_source_inventory_and_separates_non_au_signals(self):
         root = Path(__file__).resolve().parents[1]
-        path = root / ".agents/skills/acting-performance-design/references/facs-au-dictionary.md"
+        path = root / ".agents" / "skills" / "acting-performance-design/references/facs-au-dictionary.md"
         self.assertTrue(path.is_file(), "ACT-M05 complete AU dictionary must exist")
         content = path.read_text(encoding="utf-8")
         for section in (
@@ -1718,12 +1718,12 @@ class ActM01ObjectiveActionContractTests(unittest.TestCase):
         entry = registry[rid]
         self.assertEqual(
             entry["path"],
-            ".agents/skills/acting-performance-design/references/core.md",
+            "acting-performance-design/references/core.md",
         )
         self.assertEqual(entry["anchor"], "N2D-P11-ACT-M01")
         self.assertTrue(entry["include_nested_anchors"])
 
-        source = (root / entry["path"]).read_text(encoding="utf-8")
+        source = (root / ".agents" / "skills" / entry["path"]).read_text(encoding="utf-8")
         loaded = resource(rid, root=root)
         self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
         self.assertEqual(loaded["content"], source)
@@ -1789,7 +1789,7 @@ class ActEmotionRecipeTests(unittest.TestCase):
     def test_emotion_recipe_resource_preserves_source_inventory_and_license(self):
         root = Path(__file__).resolve().parents[1]
         rid = "n2d-p11-act-emotion-recipes"
-        path = ".agents/skills/acting-performance-design/references/facs-emotion-recipes.md"
+        path = "acting-performance-design/references/facs-emotion-recipes.md"
         registry = index(root, "resource-registry.json", "resources")
         self.assertIn(rid, registry)
         entry = registry[rid]
@@ -1800,7 +1800,7 @@ class ActEmotionRecipeTests(unittest.TestCase):
         self.assertEqual(sum(item["path"] == path for item in registry.values()), 1)
         self.assertEqual(sum(item.get("anchor") == entry["anchor"] for item in registry.values()), 1)
 
-        source = (root / path).read_text(encoding="utf-8")
+        source = (root / ".agents" / "skills" / path).read_text(encoding="utf-8")
         loaded = resource(rid, root=root)
         self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
         # Reconstruct the upstream source file (excluding our anchor marker and local provenance appendix)
@@ -1938,7 +1938,7 @@ class P11LegacyModuleCutoverTests(unittest.TestCase):
         action_entry = registry["n2d-p11-tpl-action"]
         self.assertEqual(
             action_entry["path"],
-            ".agents/skills/storyboard-development/references/combat-construction-and-load.md",
+            "storyboard-development/references/combat-construction-and-load.md",
         )
         self.assertEqual(action_entry["anchor"], "N2D-P11-TPL-ACTION")
         self.assertEqual(sum(item.get("anchor") == "N2D-P11-TPL-ACTION" for item in registry.values()), 1)
@@ -1953,7 +1953,7 @@ class P11LegacyModuleCutoverTests(unittest.TestCase):
         vfx_entry = registry["n2d-p11-tpl-vfx"]
         self.assertEqual(
             vfx_entry["path"],
-            ".agents/skills/fantasy-combat-design/references/templates-and-review.md",
+            "fantasy-combat-design/references/templates-and-review.md",
         )
         self.assertEqual(vfx_entry["anchor"], "N2D-P11-TPL-VFX")
         self.assertFalse(vfx_entry.get("include_nested_anchors", False))

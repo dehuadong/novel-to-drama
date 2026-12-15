@@ -21,7 +21,7 @@
 
 ## 阶段、技能与交付
 
-技能位于 `.agents/skills/`。总控负责独立初始化契约和阶段路由；阶段技能负责具体专业任务。总控与阶段技能身份不得混淆。独立 CLI 分别见 [剧本开发](.agents/skills/drama-director/references/screenplay-cli.md) 与 [制作提示词](.agents/skills/storyboard-director/references/production-cli.md)。
+当前仓库检出默认将技能安装在 `.agents/skills/`；这是本仓库的物理布局，不是技能运行时的固定要求。运行时通过技能自身位置发现 `SKILL_ROOT` 与 `SKILLS_DIR`。总控负责独立初始化契约和阶段路由；阶段技能负责具体专业任务。总控与阶段技能身份不得混淆。独立 CLI 分别见 [剧本开发](.agents/skills/drama-director/references/screenplay-cli.md) 与 [制作提示词](.agents/skills/storyboard-director/references/production-cli.md)。
 
 | 阶段 | 平行总控 | 阶段技能 | 核心交付 |
 |---|---|---|---|

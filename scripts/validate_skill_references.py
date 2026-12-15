@@ -15,6 +15,13 @@ HISTORICAL_SOURCE_NAMESPACES = {"short-drama-director", "sd-combat-engine", "sd-
 ORCHESTRATORS = {"drama-director": "storyboard-director", "storyboard-director": "drama-director"}
 
 
+def display_path(path: Path, root: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def skill_ids(skill_root: Path) -> set[str]:
     found = set()
     for skill_dir in skill_root.iterdir():
@@ -52,7 +59,7 @@ def inspect_reference_text(source_skill, source_path, text, known_skills, read_t
                 continue
             if source_skill != target and not anchor:
                 errors.append(f"{source_path}:{number}: CROSS_SKILL_ANCHOR_REQUIRED: {target}/references/{filename}")
-            target_rel = f".agents/skills/{target}/references/{filename}"
+            target_rel = f"{target}/references/{filename}"
             target_text = read_target(target, filename)
             if target_text is None:
                 errors.append(f"{source_path}:{number}: MISSING_REFERENCE_TARGET: {target_rel}")
@@ -96,17 +103,17 @@ def inspect_orchestrator_script(owner, source_path, text):
                 errors.append(f"{source_path}:{node.lineno}: GLOBAL_SYS_PATH_MUTATION")
     return errors
 
-def validate_resource_registry_paths(root: Path):
+def validate_resource_registry_paths(root: Path, skill_root: Path | None = None):
     import json
 
     root = root.resolve()
     errors = []
-    skill_root = root / ".agents" / "skills"
+    skill_root = (skill_root or (root / ".agents" / "skills")).resolve()
     for registry in sorted(skill_root.glob("*/references/resource-registry.json")):
         try:
             payload = json.loads(registry.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
-            errors.append(f"{registry.relative_to(root)}:1: RESOURCE_REGISTRY_INVALID: {exc}")
+            errors.append(f"{display_path(registry, root)}:1: RESOURCE_REGISTRY_INVALID: {exc}")
             continue
         for index, item in enumerate(payload.get("resources", [])):
             raw_path = item.get("path")
@@ -116,9 +123,30 @@ def validate_resource_registry_paths(root: Path):
                 errors.append(
                     f"{registry.relative_to(root)}:resource[{index}]: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE: {raw_path}"
                 )
-            resolved = (root / raw_path).resolve()
+            parts = Path(raw_path).parts
+            if Path(raw_path).is_absolute() or len(parts) < 2 or any(part in ("", ".", "..") for part in parts):
+                errors.append(
+                    f"{registry.relative_to(root)}:resource[{index}]: RESOURCE_REGISTRY_PATH_ESCAPE: {raw_path}"
+                )
+                continue
+            owner = (skill_root / parts[0]).resolve()
             try:
-                resolved.relative_to(root)
+                owner.relative_to(skill_root)
+            except ValueError:
+                errors.append(
+                    f"{registry.relative_to(root)}:resource[{index}]: RESOURCE_REGISTRY_PATH_ESCAPE: {raw_path}"
+                )
+                continue
+            skill_file = owner / "SKILL.md"
+            match = SKILL_NAME.search(skill_file.read_text(encoding="utf-8")) if skill_file.is_file() else None
+            if not match or match.group(1) != parts[0]:
+                errors.append(
+                    f"{registry.relative_to(root)}:resource[{index}]: RESOURCE_SKILL_ID_INVALID: {parts[0]}"
+                )
+                continue
+            resolved = (owner / Path(*parts[1:])).resolve()
+            try:
+                resolved.relative_to(owner)
             except ValueError:
                 errors.append(
                     f"{registry.relative_to(root)}:resource[{index}]: RESOURCE_REGISTRY_PATH_ESCAPE: {raw_path}"
@@ -131,11 +159,11 @@ def validate_resource_registry_paths(root: Path):
     return errors
 
 
-def validate_repository(root: Path):
+def validate_repository(root: Path, skills_dir: Path | None = None):
     root = root.resolve()
-    skill_root = root / ".agents" / "skills"
+    skill_root = (skills_dir or (root / ".agents" / "skills")).resolve()
     known, errors, cache = skill_ids(skill_root), [], {}
-    errors.extend(validate_resource_registry_paths(root))
+    errors.extend(validate_resource_registry_paths(root, skill_root))
 
     def read_target(skill, filename):
         key = (skill, filename)
@@ -149,7 +177,7 @@ def validate_repository(root: Path):
 
     legacy_dir = skill_root / LEGACY_ORCHESTRATOR_NAME
     if legacy_dir.exists():
-        errors.append(f"{legacy_dir.relative_to(root)}:1: RETIRED_ORCHESTRATOR_DIRECTORY_PRESENT")
+        errors.append(f"{display_path(legacy_dir, root)}:1: RETIRED_ORCHESTRATOR_DIRECTORY_PRESENT")
 
     for skill_dir in sorted(skill_root.iterdir()):
         if not skill_dir.is_dir():
@@ -159,7 +187,7 @@ def validate_repository(root: Path):
             continue
         match = SKILL_NAME.search(skill_file.read_text(encoding="utf-8"))
         if not match or match.group(1) != skill_dir.name:
-            errors.append(f"{skill_file.relative_to(root)}:1: SKILL_ID_DIRECTORY_MISMATCH")
+            errors.append(f"{display_path(skill_file, root)}:1: SKILL_ID_DIRECTORY_MISMATCH")
         sources = [skill_file]
         refs = skill_dir / "references"
         if refs.is_dir():
@@ -167,9 +195,9 @@ def validate_repository(root: Path):
         for source in sources:
             source_text = source.read_text(encoding="utf-8")
             if LEGACY_ORCHESTRATOR_NAME in source_text:
-                errors.append(f"{source.relative_to(root)}:1: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE")
+                errors.append(f"{display_path(source, root)}:1: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE")
             errors.extend(inspect_reference_text(
-                skill_dir.name, str(source.relative_to(root)),
+                skill_dir.name, display_path(source, root),
                 source_text, known, read_target
             ))
 
@@ -197,8 +225,10 @@ def validate_repository(root: Path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
+    parser.add_argument("--skills-dir", type=Path, help="技能集合目录；默认 <repo>/.agents/skills")
     args = parser.parse_args()
-    errors = validate_repository(args.repo)
+    skills_dir = args.skills_dir.expanduser().resolve() if args.skills_dir else None
+    errors = validate_repository(args.repo, skills_dir)
     if errors:
         print("\n".join(errors))
         print(f"FAILED: {len(errors)} skill reference/isolation violation(s)")

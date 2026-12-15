@@ -90,10 +90,13 @@ class SkillReferenceContractTests(unittest.TestCase):
             root = Path(temp)
             refs = root / ".agents/skills/example-skill/references"
             refs.mkdir(parents=True)
+            (root / ".agents/skills/example-skill/SKILL.md").write_text(
+                "---\nname: example-skill\ndescription: fixture\n---\n", encoding="utf-8"
+            )
             (refs / "resource-registry.json").write_text(
                 json.dumps({"resources": [
-                    {"id": "missing", "path": ".agents/skills/example-skill/references/missing.md"},
-                    {"id": "escape", "path": "../outside.md"}
+                    {"id": "missing", "path": "example-skill/references/missing.md"},
+                    {"id": "escape", "path": "example-skill/../outside.md"}
                 ]}),
                 encoding="utf-8",
             )
@@ -116,6 +119,18 @@ class SkillReferenceContractTests(unittest.TestCase):
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("active skill IDs", result.stdout)
+
+    def test_reference_validator_accepts_custom_skills_dir(self):
+        import shutil
+        import tempfile
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "fixture-repo"
+            repo.mkdir()
+            skills = repo / "extensions" / "skill-packs"
+            skills.parent.mkdir()
+            shutil.copytree(ROOT / ".agents" / "skills", skills)
+            errors = VALIDATOR.validate_repository(repo, skills)
+            self.assertEqual(errors, [], "\\n".join(errors))
 
 
 if __name__ == "__main__":

@@ -66,7 +66,7 @@ class ParallelDirectorContractTests(unittest.TestCase):
             for item in task.get("conditional_resources", []):
                 self.assertIn(item["resource_id"], resource_ids, f"{task['id']} missing {item['resource_id']}")
         for resource in registry["resources"]:
-            self.assertTrue((ROOT / resource["path"]).is_file(), resource["path"])
+            self.assertTrue((SKILLS / resource["path"]).is_file(), resource["path"])
 
     def test_p6_task_anchors_have_one_active_owner(self):
         for task in ("N2D-P6-T01", "N2D-P6-T02", "N2D-P6-T03", "N2D-P6-T04"):

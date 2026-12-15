@@ -58,14 +58,17 @@ def save_report(report, directory):
     mp.write_text(report.markdown(), encoding="utf-8")
     return jp, mp
 
-def validate_skills(root):
-    r = Report("skill-repository", "skills"); base = root / ".agents" / "skills"
-    if not base.is_dir(): r.add("SKILLS.ROOT", "failed", "找不到 .agents/skills", subject=str(base)); return r
-    r.add("SKILLS.ROOT", "passed", "技能目录存在", subject=".agents/skills")
+def validate_skills(root, skills_dir=None):
+    r = Report("skill-repository", "skills")
+    base = Path(skills_dir).expanduser().resolve() if skills_dir else root / ".agents" / "skills"
+    if not base.is_dir():
+        r.add("SKILLS.ROOT", "failed", "找不到指定技能集合目录", subject=str(base)); return r
+    r.add("SKILLS.ROOT", "passed", "技能集合目录存在", subject=str(base))
     files = sorted(base.glob("*/SKILL.md"))
     if not files: r.add("SKILLS.FILES", "failed", "没有找到 SKILL.md")
     for f in files:
-        rel, text = f.relative_to(root).as_posix(), f.read_text(encoding="utf-8")
+        rel = f.relative_to(root).as_posix() if f.is_relative_to(root) else f.as_posix()
+        text = f.read_text(encoding="utf-8")
         fm = re.match(r"\A---\s*\n(.*?)\n---\s*\n", text, re.S)
         name_match = re.search(r"(?m)^name:\s*(\S+)\s*$", fm.group(1)) if fm else None
         ok = bool(name_match and re.search(r"(?m)^description:\s*.+$", fm.group(1)))
@@ -119,7 +122,7 @@ def validate_skills(root):
         for target in re.findall(r"\[[^\]]*\]\(([^)]+\.md)(?:#[^)]*)?\)", text):
             if target.startswith(("http://", "https://")): continue
             p = (f.parent / target.split("#", 1)[0]).resolve()
-            ok = p.is_file() and (p == root or root in p.parents)
+            ok = p.is_file() and any(p == allowed or allowed in p.parents for allowed in (root, base))
             r.add("SKILLS.REFERENCE", "passed" if ok else "failed", f"引用 {'存在' if ok else '缺失/越界'}：{target}", subject=rel, evidence=target)
         anchors = re.findall(r"(?m)^###\s+(N2D-P\d+-T\d{2})(?:：|\s)", text); dup = sorted({a for a in anchors if anchors.count(a) > 1})
         r.add("SKILLS.TASK_ANCHOR.UNIQUE", "failed" if dup else "passed", f"重复任务锚点：{', '.join(dup)}" if dup else "任务锚点无重复", subject=rel)
@@ -127,8 +130,8 @@ def validate_skills(root):
 
 def skills_cli(argv=None):
     ap = argparse.ArgumentParser(description="N2D 技能开发侧核验")
-    ap.add_argument("--repo", default="."); ap.add_argument("--report-dir")
-    a = ap.parse_args(argv); root = Path(a.repo).expanduser().resolve(); r = validate_skills(root)
+    ap.add_argument("--repo", default="."); ap.add_argument("--skills-dir"); ap.add_argument("--report-dir")
+    a = ap.parse_args(argv); root = Path(a.repo).expanduser().resolve(); r = validate_skills(root, a.skills_dir)
     out = Path(a.report_dir).expanduser().resolve() if a.report_dir else root / ".n2d-skill-reports"
     try: jp, mp = save_report(r, out)
     except OSError as e: print(e, file=sys.stderr); return 2

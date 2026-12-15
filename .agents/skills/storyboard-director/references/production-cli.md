@@ -1,3 +1,6 @@
+> 将 `<SKILLS_DIR>` 替换为实际技能集合目录（包含各技能 ID 子目录的父目录）。它是文档占位符，不是字面目录名或环境变量；命令路径请整体保留引号。
+> 运行时从当前脚本位置发现技能集合目录；仓库根目录默认通过 Git worktree 向上发现。技能包脱离 Git worktree 独立安装时，需显式设置 `N2D_REPOSITORY_ROOT` 指向项目根目录。
+
 # storyboard-director 独立制作命令行
 
 仅使用 Python 标准库，要求 Python 3.10+，无需安装第三方依赖。
@@ -7,20 +10,20 @@
 以下命令从技能仓库根目录运行，FILE、INPUT均替换为实际路径，配置为制作根下 production-project.json，状态为 production-state.json。
 
 ```bash
-python .agents/skills/storyboard-director/scripts/production.py init --config FILE --input INPUT
-python .agents/skills/storyboard-director/scripts/production.py init --config FILE --input INPUT --apply
-python .agents/skills/storyboard-director/scripts/production.py config --config FILE
-python .agents/skills/storyboard-director/scripts/production.py task N2D-P0B-T01
-python .agents/skills/storyboard-director/scripts/production.py task N2D-P11-T01
-python .agents/skills/storyboard-director/scripts/production.py task N2D-P11-T03 --context CONTEXT_JSON
-python .agents/skills/storyboard-director/scripts/production.py resource p0b-entry
-python .agents/skills/storyboard-director/scripts/production.py storyboard validate --input STORYBOARD_JSON
-python .agents/skills/storyboard-director/scripts/production.py storyboard apply-events --input STATE_EVENTS_JSON
-python .agents/skills/storyboard-director/scripts/production.py project query --config FILE --workline LINE --kind storyboard --id STORYBOARD_ID
-python .agents/skills/storyboard-director/scripts/production.py project query --config FILE --workline LINE --kind sound_event --id SOUND_EVENT_ID
-python .agents/skills/storyboard-director/scripts/production.py compile package --input PACKAGE_JSON --config FILE --workline LINE
-python .agents/skills/storyboard-director/scripts/production.py check --config FILE --phase P10
-python .agents/skills/storyboard-director/scripts/production.py check --config FILE --phase P11 --workline LINE
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" init --config FILE --input INPUT
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" init --config FILE --input INPUT --apply
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config FILE
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P0B-T01
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P11-T01
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P11-T03 --context CONTEXT_JSON
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" resource p0b-entry
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" storyboard validate --input STORYBOARD_JSON
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" storyboard apply-events --input STATE_EVENTS_JSON
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project query --config FILE --workline LINE --kind storyboard --id STORYBOARD_ID
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project query --config FILE --workline LINE --kind sound_event --id SOUND_EVENT_ID
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile package --input PACKAGE_JSON --config FILE --workline LINE
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase P10
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase P11 --workline LINE
 ```
 
 当前独立文字编译入口支持 `compile image|preview|video|audio|package`。image复用九个锁定资产模板；preview按已确认面板映射逐页装配。既有template、storyboard及style-library入口保留。实际媒体生成不适用。
@@ -42,7 +45,7 @@ python .agents/skills/storyboard-director/scripts/production.py check --config F
 
 ## `check` 命令的实际范围
 
-`python .agents/skills/storyboard-director/scripts/production.py check --config FILE --phase PHASE [--workline LINE]` 是当前保留的按需项目检查入口。它读取配置指定的状态文件，检查项目/阶段范围一致性；制作部分检查剧本输入、用户授权与制作范围是否已提供；P11—P14可按工作线核对上游阶段已登记的accepted产物及依赖记录。缺少证据时返回UNVERIFIED或PARTIAL，不推断内容正确，也不自动推进阶段。
+`python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase PHASE [--workline LINE]` 是当前保留的按需项目检查入口。它读取配置指定的状态文件，检查项目/阶段范围一致性；制作部分检查剧本输入、用户授权与制作范围是否已提供；P11—P14可按工作线核对上游阶段已登记的accepted产物及依赖记录。缺少证据时返回UNVERIFIED或PARTIAL，不推断内容正确，也不自动推进阶段。
 
 该命令不是旧式全项目验收器，不执行以下工作：逐回正文校勘、完整剧本质量审稿、人物动机/因果判断、镜头空间与动作合理性判断、真实图像/视频/音频效果评价。此类事项由对应阶段专业技能完成。
 
@@ -51,7 +54,7 @@ python .agents/skills/storyboard-director/scripts/production.py check --config F
 仅当同一文件同时承担项目清单交付与生产查询职责时，在现有检查命令上同时提供两个选项。项目清单路径相对配置解析出的项目根目录，产物 ID 可重复指定。只核对所属工作线和当前阶段，不能用共享可见性代替所有权。
 
 ```bash
-python .agents/skills/storyboard-director/scripts/production.py check --config FILE --phase P11 --workline LINE --project-manifest PATH --paired-artifact BOARD_ID
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase P11 --workline LINE --project-manifest PATH --paired-artifact BOARD_ID
 ```
 
 检查按清单中的 `artifact_manifest` 读取登记，逐项返回 `PAIRED_REGISTRATION`。缺侧、重复、路径不一致、源文件缺失或共同字段冲突返回失败。用 `project query` 单独核实实际记录，登记检查不解析镜头内容，也不按文件名推断两处必需登记。默认命令不寻找额外清单。失败时按[登记与恢复规则](p0-production-contract.md)修复后复查。

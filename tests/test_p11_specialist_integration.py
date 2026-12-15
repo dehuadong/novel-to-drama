@@ -168,10 +168,10 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         action = resource("n2d-p11-tpl-action")
         vfx = resource("n2d-p11-tpl-vfx")
         self.assertEqual(registry["n2d-p11-tpl-action"]["path"],
-                         ".agents/skills/storyboard-development/references/combat-construction-and-load.md")
+                         "storyboard-development/references/combat-construction-and-load.md")
         self.assertEqual(registry["n2d-p11-tpl-action"]["anchor"], "N2D-P11-TPL-ACTION")
         self.assertEqual(registry["n2d-p11-tpl-vfx"]["path"],
-                         ".agents/skills/fantasy-combat-design/references/templates-and-review.md")
+                         "fantasy-combat-design/references/templates-and-review.md")
         self.assertEqual(registry["n2d-p11-tpl-vfx"]["anchor"], "N2D-P11-TPL-VFX")
         self.assertIn("N2D-P11-TPL-ACTION", action["content"])
         self.assertIn("N2D-P11-TPL-VFX", vfx["content"])

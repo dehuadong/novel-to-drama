@@ -205,7 +205,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         ]
         self.assertTrue(modules)
         for item in modules:
-            source = ROOT / item["path"]
+            source = SKILL_ROOT / item["path"]
             with self.subTest(anchor=item["anchor"]):
                 self.assertTrue(source.is_file(), item["path"])
                 self.assertIn(item["anchor"], source.read_text(encoding="utf-8"))
@@ -260,7 +260,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 self.assertIn(tid.lower(), tasks[tid]["required_resources"])
                 source = resources[tid.lower()]
                 self.assertEqual(source["anchor"], tid)
-                self.assertEqual(ROOT / source["path"], SKILL_ROOT / slug / "SKILL.md")
+                self.assertEqual(SKILL_ROOT / source["path"], SKILL_ROOT / slug / "SKILL.md")
                 seen.add(tid)
         self.assertEqual(seen, {tid for tid in tasks if P11_HORIZONTAL_TASK.fullmatch(tid)})
 

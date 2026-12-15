@@ -37,10 +37,10 @@ class FlatReferenceLayoutTests(unittest.TestCase):
 
     def test_flattened_resources_are_available_through_production_registry(self):
         registry = json.loads((SKILLS / "storyboard-director/references/resource-registry.json").read_text())
-        expected = {f".agents/skills/{skill}/references/{name}"
+        expected = {f"{skill}/references/{name}"
                     for skill, names in FLATTENED.items() for name in names}
         for path in expected:
-            self.assertTrue((ROOT / path).is_file(), path)
+            self.assertTrue((SKILLS / path).is_file(), path)
         entries = [row for row in registry["resources"] if row.get("path") in expected]
         self.assertEqual(len(entries), 22)
         for row in entries:
