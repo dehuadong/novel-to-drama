@@ -304,7 +304,7 @@ class StoryboardStructureTests(unittest.TestCase):
                        "scenes": [{"id": "S1"}], "beats": [], "shots": [], "phases": [],
                        "instances": [], "state_events": [], "panels": []}
             (root / "storyboard.md").write_text("<!-- N2D-RECORD: storyboard-v1 -->\n\n\x60\x60\x60json\n" +
-                json.dumps(payload, ensure_ascii=False) + "\n\x60\x60\x60\n", encoding="utf-8")
+                json.dumps(payload, ensure_ascii=False) + "\n\x60\x60\x60\n\n## DIR narrative notes\nA Markdown section after the canonical N2D-RECORD JSON fence.\n", encoding="utf-8")
             (root / "production-state.json").write_text(json.dumps({'artifacts': [{'artifact_id': 'p11-storyboard', 'path': 'storyboard.md', 'revision': '1', 'kind': 'storyboard', 'workline': 'line-a'}], 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-v1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
             proc = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "project", "query",
                 "--config", str(config), "--workline", "line-a", "--kind", "storyboard", "--id", "storyboard-v1"],

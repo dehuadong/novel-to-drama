@@ -10962,10 +10962,11 @@
       "id": "N2D-P11-DIR-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-DIR",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-dir-t01",
         "n2d-p11-dir-m01",
+        "n2d-p11-dir-output-templates",
         "n2d-p11-dir-m10",
         "p11-horizontal-call-contract",
         "n2d-p11-professional-review-contract"
@@ -11084,10 +11085,11 @@
       "id": "N2D-P11-DIR-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-DIR",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-dir-t02",
         "n2d-p11-dir-m01",
+        "n2d-p11-dir-output-templates",
         "n2d-p11-dir-m10",
         "p11-horizontal-call-contract",
         "n2d-p11-professional-review-contract"
@@ -11206,10 +11208,11 @@
       "id": "N2D-P11-DIR-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-DIR",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-dir-t03",
         "n2d-p11-dir-m01",
+        "n2d-p11-dir-output-templates",
         "n2d-p11-dir-m10",
         "p11-horizontal-call-contract",
         "n2d-p11-professional-review-contract"
