@@ -1,14 +1,39 @@
 """Resolve registered resources without guessing paths or anchors."""
 import re
 from production_state import Error as ConfigError, inside, read as read_json
-from production_runtime import repository_root
+from pathlib import Path
+from production_runtime import repository_root, skill_root, skills_dir, resolve_skill_resource
 
 ROOT = repository_root()
-REGISTRY = ".agents/skills/storyboard-director/references"
+REGISTRY = skill_root() / "references"
+
+
+def _collection_for(root):
+    """Use a supplied fixture/project skill collection when present."""
+    root = Path(root).resolve()
+    for candidate in (root / "skills", root / ".agents" / "skills"):
+        if candidate.is_dir():
+            return candidate.resolve()
+    return skills_dir()
+
+
+def _registry_path(root, filename):
+    collection = _collection_for(root)
+    owner = (collection / "storyboard-director").resolve()
+    try:
+        owner.relative_to(collection)
+    except ValueError as exc:
+        raise ConfigError("REGISTRY_PATH_ESCAPE", str(owner)) from exc
+    target = (owner / "references" / filename).resolve()
+    try:
+        target.relative_to(owner)
+    except ValueError as exc:
+        raise ConfigError("REGISTRY_PATH_ESCAPE", filename) from exc
+    return target
 
 
 def index(root, filename, key):
-    data = read_json(inside(root, REGISTRY + "/" + filename))
+    data = read_json(_registry_path(root, filename))
     if data.get("schema_version") != 1 or not isinstance(data.get(key), list):
         raise ConfigError("INVALID_REGISTRY", filename)
     result = {}
@@ -94,7 +119,10 @@ def _read_resource(resource_id, root, entries):
     if resource_id not in entries:
         raise ConfigError("RESOURCE_NOT_FOUND", resource_id)
     entry = entries[resource_id]
-    path = inside(root, entry["path"])
+    try:
+        path = resolve_skill_resource(entry["path"], collection=_collection_for(root))
+    except RuntimeError as exc:
+        raise ConfigError("RESOURCE_PATH_INVALID", str(exc)) from exc
     try:
         content = path.read_text(encoding="utf-8")
     except OSError as exc:
@@ -162,7 +190,7 @@ def condition(rule, context):
 
 def model_capability(key, root=ROOT):
     """Read one model's capacity without loading professional documents."""
-    data = read_json(inside(root, REGISTRY + "/resource-registry.json"))
+    data = read_json(_registry_path(root, "resource-registry.json"))
     models = {}
     for item in data.get("model_capabilities", []):
         if not isinstance(item, dict):
