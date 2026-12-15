@@ -497,6 +497,19 @@ class ResourceTests(unittest.TestCase):
                 loaded = resource(resource_id)
                 self.assertIn(resource_registry[resource_id]["anchor"], loaded["content"])
 
+    def test_p11_horizontal_routing_resources_are_registered_and_resolvable(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "resource-registry.json", "resources")
+        for resource_id, anchor in (
+            ("p11-horizontal-routing", "N2D-P11-HORIZONTAL-ROUTING"),
+            ("p11-horizontal-call-contract", "N2D-P11-HORIZONTAL-CALL-CONTRACT"),
+        ):
+            with self.subTest(resource=resource_id):
+                self.assertIn(resource_id, registry)
+                loaded = resource(resource_id)
+                self.assertIn(anchor, loaded["content"])
+                self.assertEqual(registry[resource_id]["anchor"], anchor)
+
     def test_p11_t04_storyboard_artifact_condition_loads_registered_m08(self):
         root = Path(__file__).resolve().parents[1]
         resource_registry = index(root, "resource-registry.json", "resources")
