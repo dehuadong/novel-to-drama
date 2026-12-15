@@ -6,11 +6,9 @@ import sys
 import tempfile
 import hashlib
 from pathlib import Path
-# Resolve only explicitly registered B specialist script directories.
-SKILLS = Path(__file__).resolve().parents[2]
-for owner in ("visual-asset-prompt-design", "storyboard-development", "shot-prompt-design",
-              "audio-editing-design", "ai-production-prompt-development"):
-    sys.path.insert(0, str(SKILLS / owner / "scripts"))
+# Resolve registered B-side modules by skill identity and internal module name.
+from production_runtime import load_registered_modules, load_registered_module
+load_registered_modules()
 from production_state import ConfigError, load_config, read_json, main as state_main
 from production_resources import resource, task
 
@@ -577,11 +575,7 @@ def main(argv=None):
             if any(c["status"] == "FAIL" for c in checks):
                 envelope["status"], code = "ERROR", 1
         elif args.operation == "style":
-            import importlib.util
-            path = Path(__file__).resolve().parents[2] / "visual-asset-prompt-design/scripts/style_library.py"
-            spec = importlib.util.spec_from_file_location("n2d_style_library", path)
-            module = importlib.util.module_from_spec(spec)
-            spec.loader.exec_module(module)
+            module = load_registered_module("n2d_style_library")
             envelope["scope"] = {"action": args.action, "phase": args.phase}
             if args.action == "recommend":
                 result = module.recommend(module.LIB, media=args.media, tags=args.prefer_tag,
