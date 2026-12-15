@@ -111,6 +111,10 @@ def validate_resource_registry_paths(root: Path):
             raw_path = item.get("path")
             if not isinstance(raw_path, str) or not raw_path:
                 continue
+            if LEGACY_ORCHESTRATOR_NAME in raw_path:
+                errors.append(
+                    f"{registry.relative_to(root)}:resource[{index}]: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE: {raw_path}"
+                )
             resolved = (root / raw_path).resolve()
             try:
                 resolved.relative_to(root)
@@ -142,9 +146,12 @@ def validate_repository(root: Path):
                 cache[key] = None
         return cache[key]
 
-    # The legacy orchestrator is a migration archive until separately scoped I-E.
+    legacy_dir = skill_root / LEGACY_ORCHESTRATOR_NAME
+    if legacy_dir.exists():
+        errors.append(f"{legacy_dir.relative_to(root)}:1: RETIRED_ORCHESTRATOR_DIRECTORY_PRESENT")
+
     for skill_dir in sorted(skill_root.iterdir()):
-        if not skill_dir.is_dir() or skill_dir.name == "ancient-text-to-drama":
+        if not skill_dir.is_dir():
             continue
         skill_file = skill_dir / "SKILL.md"
         if not skill_file.is_file():
@@ -157,10 +164,23 @@ def validate_repository(root: Path):
         if refs.is_dir():
             sources.extend(sorted(refs.glob("*.md")))
         for source in sources:
+            source_text = source.read_text(encoding="utf-8")
+            if LEGACY_ORCHESTRATOR_NAME in source_text:
+                errors.append(f"{source.relative_to(root)}:1: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE")
             errors.extend(inspect_reference_text(
                 skill_dir.name, str(source.relative_to(root)),
-                source.read_text(encoding="utf-8"), known, read_target
+                source_text, known, read_target
             ))
+
+        # Runtime manifests and code are not Markdown references, but must not
+        # retain the retired skill ID or any physical path into its directory.
+        runtime_suffixes = {".py", ".json", ".yaml", ".yml", ".toml", ".sh", ".ps1"}
+        for source in sorted(skill_dir.rglob("*")):
+            if not source.is_file() or source.suffix.lower() not in runtime_suffixes:
+                continue
+            source_text = source.read_text(encoding="utf-8")
+            if LEGACY_ORCHESTRATOR_NAME in source_text:
+                errors.append(f"{source.relative_to(root)}:1: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE")
 
     # The two orchestrators may use their own phase skills, never each other.
     for owner in ORCHESTRATORS:
