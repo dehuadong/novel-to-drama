@@ -1527,6 +1527,214 @@
         "不得扫描目录猜测替代剧本",
         "不得修改只读剧本输入"
       ]
+    },
+    {
+      "id": "RT-35",
+      "scenario": "P12阶段直接请求导演读本",
+      "current_phase": "P12",
+      "intent": "cross_stage_diagnosis",
+      "user_request": "我现在在P12，先帮我从导演角度解读这份剧本，梳理全剧主题、场次功能和核心戏剧命题，形成导演读本。",
+      "routes": [
+        {
+          "skill": "director-narrative-design",
+          "entry": "N2D-ENTRY-P11-DIR",
+          "tasks": [
+            "N2D-P11-DIR-T01"
+          ],
+          "modules": []
+        }
+      ],
+      "required_preconditions": [
+        "读取用户指定的正式剧本路径、版本和适用范围",
+        "确认本次要求新建设计而非只读诊断或独立审查"
+      ],
+      "preserve": [
+        "正式剧本与P10资产保持只读事实源",
+        "不重跑P11五项纵向任务"
+      ],
+      "downstream_review": [
+        "导演读本与正式剧本消费版本建立可追溯关系",
+        "仅协调实际受叙事依据影响的下游专业工作"
+      ],
+      "forbidden_actions": [
+        "不得因当前位于P12而强制重跑P11",
+        "不得改写正式剧本或建立第二套总控"
+      ],
+      "checks": [
+        "直接进入DIR-T01并装配对应完整专业方法",
+        "保持DIR为横向专业包，storyboard-development为唯一整场协调主体"
+      ]
+    },
+    {
+      "id": "RT-36",
+      "scenario": "视角关键词实际指摄影机观察位置",
+      "current_phase": "P11",
+      "intent": "local_revision",
+      "user_request": "这个镜头的视角太低了，摄影机应从人物肩后观察，只调整机位高度和焦点，不改观众知道的信息。",
+      "routes": [
+        {
+          "skill": "cinematography-design",
+          "entry": "N2D-ENTRY-P11-CAM",
+          "tasks": [
+            "N2D-P11-CAM-T02"
+          ],
+          "modules": []
+        }
+      ],
+      "required_preconditions": [
+        "读取当前镜头及相邻镜头的摄影事实",
+        "确认用户要求改变的是摄影机观察位置而非叙事聚焦"
+      ],
+      "preserve": [
+        "不改变人物知识和观众信息范围",
+        "不重跑整场P11"
+      ],
+      "downstream_review": [
+        "只复核实际受影响镜头的构图和连续性"
+      ],
+      "forbidden_actions": [
+        "不得仅因出现“视角”一词触发DIR",
+        "不得修改叙事视点或正式剧本"
+      ],
+      "checks": [
+        "路由至CAM-T02",
+        "不调用DIR任务"
+      ]
+    },
+    {
+      "id": "RT-37",
+      "scenario": "观众情绪张力与人物可见情绪混合请求",
+      "current_phase": "P11",
+      "intent": "mixed_cross_stage_revision",
+      "user_request": "这场戏希望观众先感到不安、随后逐渐紧张；同时女主表面仍要克制，只通过手部动作和停顿表现她的情绪。请分别处理观众张力和人物表演。",
+      "routes": [
+        {
+          "skill": "director-narrative-design",
+          "entry": "N2D-ENTRY-P11-DIR",
+          "tasks": [
+            "N2D-P11-DIR-T02"
+          ],
+          "modules": []
+        },
+        {
+          "skill": "acting-performance-design",
+          "entry": "N2D-ENTRY-P11-ACT",
+          "tasks": [
+            "N2D-P11-ACT-T02"
+          ],
+          "modules": []
+        }
+      ],
+      "required_preconditions": [
+        "读取同一正式剧本版本与场/节拍定位",
+        "区分观众情绪目标与人物可见表演事实"
+      ],
+      "preserve": [
+        "DIR不代替ACT设计身体表演",
+        "ACT不替代DIR决定观众张力结构"
+      ],
+      "downstream_review": [
+        "共享节拍定位并分别复核观众效果意图与可见行为可执行性"
+      ],
+      "forbidden_actions": [
+        "不得把人物情绪直接等同于观众情绪",
+        "不得因关键词情绪只调用单一专业"
+      ],
+      "checks": [
+        "DIR诊断/授权修订观众张力",
+        "ACT诊断/授权修订人物可见表演",
+        "混合问题按责任事实拆分"
+      ]
+    },
+    {
+      "id": "RT-38",
+      "scenario": "VO/OS叙事功能与声音制作混合请求",
+      "current_phase": "P13",
+      "intent": "mixed_cross_stage_revision",
+      "user_request": "这段画外旁白是否真正提供了画面没有的信息、是否改变观众对事件的理解？同时检查旁白音色、混音和声画衔接。",
+      "routes": [
+        {
+          "skill": "director-narrative-design",
+          "entry": "N2D-ENTRY-P11-DIR",
+          "tasks": [
+            "N2D-P11-DIR-T02"
+          ],
+          "modules": []
+        },
+        {
+          "skill": "audio-editing-design",
+          "entry": "N2D-ENTRY-P13",
+          "tasks": [
+            "N2D-P13-T02"
+          ],
+          "modules": []
+        }
+      ],
+      "required_preconditions": [
+        "读取正式剧本中的VO/OS原文和对应画面上下文",
+        "确认声音执行版本及P13当前产物"
+      ],
+      "preserve": [
+        "DIR只判断叙事功能与信息差，不写新台词",
+        "P13负责具体声音实现，不重定义叙事信息目的"
+      ],
+      "downstream_review": [
+        "共享VO/OS原文定位，分别复核叙事必要性与声音实现"
+      ],
+      "forbidden_actions": [
+        "不得把配音/混音问题交给DIR",
+        "不得由P13改写正式台词事实"
+      ],
+      "checks": [
+        "DIR判断VO/OS叙事功能",
+        "P13检查音色、混音和声画执行"
+      ]
+    },
+    {
+      "id": "RT-39",
+      "scenario": "P12发现悬念揭示时机问题并恢复原生成段任务",
+      "current_phase": "P12",
+      "intent": "cross_stage_diagnosis",
+      "user_request": "P12检查时发现，这个生成段把观众应当稍后才知道的身份提前揭示了。请回到DIR诊断叙事信息揭示时机，必要修订经授权后复验，再回到原P12生成段继续。",
+      "routes": [
+        {
+          "skill": "director-narrative-design",
+          "entry": "N2D-ENTRY-P11-DIR",
+          "tasks": [
+            "N2D-P11-DIR-T02"
+          ],
+          "modules": []
+        },
+        {
+          "skill": "shot-prompt-design",
+          "entry": "N2D-ENTRY-P12",
+          "tasks": [
+            "N2D-P12-T02"
+          ],
+          "modules": []
+        }
+      ],
+      "required_preconditions": [
+        "保留原P12任务ID、工作线、生成段ID、文件及精确位置",
+        "读取正式剧本版本、DIR叙事依据和P12消费版本"
+      ],
+      "preserve": [
+        "未经授权不修改叙事责任源",
+        "保留P12已完成边界与其他未受影响生成段"
+      ],
+      "downstream_review": [
+        "DIR诊断后仅在明确授权下修订",
+        "核对受影响生成段及原判据，复验后恢复原P12任务和位置"
+      ],
+      "forbidden_actions": [
+        "不得强制重跑P11五项纵向任务",
+        "不得新增状态台账或破坏P12专用handoff/resume"
+      ],
+      "checks": [
+        "直接调用DIR-T02",
+        "复用既有横向实例和恢复契约",
+        "按实际依赖复验后返回原P12任务"
+      ]
     }
   ]
 }
