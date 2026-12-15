@@ -49,9 +49,9 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
     def setUpClass(cls):
         cls.cases = load_cases()
         cls.by_id = {case["id"]: case for case in cls.cases}
-        cls.controller = cls.screenplay_controller + "\n" + cls.production_controller
         cls.screenplay_controller = (ROOT / SKILLS["drama-director"]).read_text(encoding="utf-8")
         cls.production_controller = (ROOT / SKILLS["storyboard-director"]).read_text(encoding="utf-8")
+        cls.controller = cls.screenplay_controller + "\n" + cls.production_controller
         cls.p11_routing = (ROOT / ".agents/skills/storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
         cls.agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 
@@ -139,8 +139,9 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 match = re.fullmatch(r"N2D-ENTRY-P(\d+)([A-Z]+)?(?:-([A-Z]+))?", route["entry"])
                 phase, p0_suffix, specialist = match.group(1), match.group(2), match.group(3)
                 for task in route["tasks"]:
-                    task_pattern = (rf"^N2D-P{phase}{p0_suffix}-{specialist}-T\d{{2}}$"
-                                    if specialist else rf"^N2D-P{phase}{p0_suffix}-T\d{{2}}$")
+                    phase_prefix = f"N2D-P{phase}{p0_suffix or ''}"
+                    task_pattern = (rf"^{phase_prefix}-{specialist}-T\d{{2}}$"
+                                    if specialist else rf"^{phase_prefix}-T\d{{2}}$")
                     self.assertRegex(task, task_pattern, case["id"])
             self.assertIn(case["intent"], {
                     "project_initialization", "full_phase_rerun", "local_revision",
