@@ -7,7 +7,7 @@ from pathlib import Path
 
 SKILL_NAME = re.compile(r"(?m)^name: ([a-z0-9-]+)$")
 RELATIVE_CROSS_SKILL = re.compile(r"(?<![A-Za-z0-9_.-])(?:\.\./)+(?P<target>[a-z0-9-]+)/(?:references/|SKILL\.md)")
-PHYSICAL_CROSS_SKILL = re.compile(r"\.agents/skills/(?P<target>[a-z0-9-]+)/(?:references/|SKILL\.md)")
+PHYSICAL_CROSS_SKILL = re.compile(r"\.agents/skills/(?P<target>[a-z0-9-]+)/(?:references/|scripts/|SKILL\.md)")
 LOGICAL_REFERENCE = re.compile(r"(?<![A-Za-z0-9_./-])(?P<target>[a-z0-9-]+)/references/(?P<file>[A-Za-z0-9._-]+\.md)(?:#(?P<anchor>[A-Za-z0-9_-]+))?")
 HISTORICAL_SOURCE_NAMESPACES = {"short-drama-director", "sd-combat-engine", "sd-real-engine", "sd-xuanhuan-engine"}
 ORCHESTRATORS = {"drama-director": "storyboard-director", "storyboard-director": "drama-director"}
@@ -92,10 +92,42 @@ def inspect_orchestrator_script(owner, source_path, text):
                 errors.append(f"{source_path}:{node.lineno}: GLOBAL_SYS_PATH_MUTATION")
     return errors
 
+def validate_resource_registry_paths(root: Path):
+    import json
+
+    root = root.resolve()
+    errors = []
+    skill_root = root / ".agents" / "skills"
+    for registry in sorted(skill_root.glob("*/references/resource-registry.json")):
+        try:
+            payload = json.loads(registry.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as exc:
+            errors.append(f"{registry.relative_to(root)}:1: RESOURCE_REGISTRY_INVALID: {exc}")
+            continue
+        for index, item in enumerate(payload.get("resources", [])):
+            raw_path = item.get("path")
+            if not isinstance(raw_path, str) or not raw_path:
+                continue
+            resolved = (root / raw_path).resolve()
+            try:
+                resolved.relative_to(root)
+            except ValueError:
+                errors.append(
+                    f"{registry.relative_to(root)}:resource[{index}]: RESOURCE_REGISTRY_PATH_ESCAPE: {raw_path}"
+                )
+                continue
+            if not resolved.is_file():
+                errors.append(
+                    f"{registry.relative_to(root)}:resource[{index}]: MISSING_RESOURCE_REGISTRY_PATH: {raw_path}"
+                )
+    return errors
+
+
 def validate_repository(root: Path):
     root = root.resolve()
     skill_root = root / ".agents" / "skills"
     known, errors, cache = skill_ids(skill_root), [], {}
+    errors.extend(validate_resource_registry_paths(root))
 
     def read_target(skill, filename):
         key = (skill, filename)
