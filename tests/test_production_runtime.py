@@ -205,6 +205,23 @@ class ProductionRuntimeTests(unittest.TestCase):
     def horizontal_context(self):
         return self.run_cli("recover")["result"]["horizontal_context"]
 
+    def register_review_evidence(self, ident, **changes):
+        item = self.horizontal_context()
+        payload = {k: item[k] for k in ("instance_id", "task_id", "definition_version", "mode",
+                   "range", "locator", "script_revision", "script_sha256", "source_refs")}
+        payload.update(id=ident, kind="professional_review", findings=[], conclusion="fixture reviewed")
+        payload.update(changes)
+        path = self.project / (ident + ".md")
+        path.write_text("<!-- N2D-RECORD: " + ident + " -->\n\x60\x60\x60json\n"
+                        + json.dumps(payload) + "\n\x60\x60\x60\n", encoding="utf-8")
+        state = json.loads(self.state.read_text())
+        state["artifacts"].append({"artifact_id": ident, "path": ident + ".md", "revision": "r1",
+                                   "workline": "line-a", "phase_anchor": "N2D-P11",
+                                   "kind": "professional_review"})
+        self.input.write_text(json.dumps(state))
+        self.run_cli("update-state", "--input", str(self.input), "--apply")
+        return self.horizontal_ref(ident)
+
     def test_horizontal_registered_tasks_and_dry_run(self):
         self.horizontal_setup()
         definitions = json.loads((ROOT / ".agents/skills/storyboard-director/references/task-definitions.json").read_text())
@@ -353,9 +370,11 @@ class ProductionRuntimeTests(unittest.TestCase):
                          "evidence": [self.horizontal_ref("board")]}, success=False)["code"],
             "TASK_READONLY_EVIDENCE_REQUIRED")
         self.horizontal_action("complete", {"instance_id": "dir-independent-review", "reviewed": True,
-                                             "evidence": [self.horizontal_ref("review")]})
+                                             "evidence": [self.register_review_evidence("dir-review")]})
         self.assertEqual((self.project / "board.md").read_bytes(), source_before)
-        self.assertEqual(json.loads(self.state.read_text()), origin)
+        restored = json.loads(self.state.read_text())
+        self.assertEqual(restored["artifacts"].pop()["artifact_id"], "dir-review")
+        self.assertEqual(restored, origin)
 
     def test_horizontal_design_lifecycle_and_no_silent_overwrite(self):
         origin = self.horizontal_setup()
@@ -429,7 +448,7 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.assertEqual(self.horizontal_action("resume", resume, success=False)["code"], "TASK_RECHECK_REQUIRED")
         self.horizontal_action("resume", dict(resume, impact_reviewed=True))
         self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
-                                            "evidence": [self.horizontal_ref("review")]})
+                                            "evidence": [self.register_review_evidence("camera-diagnosis")]})
         review = self.horizontal_request("N2D-P11-EDIT-T03", "review", "review-2",
                                          locator="scene-2/shot-1", source_refs=complete["source_refs"])
         self.horizontal_action("start", review)
@@ -439,7 +458,7 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.assertEqual(self.horizontal_action("complete", {"instance_id": "review-2", "reviewed": True,
                          "evidence": complete["source_refs"]}, success=False)["code"], "TASK_READONLY_EVIDENCE_REQUIRED")
         self.horizontal_action("complete", {"instance_id": "review-2", "reviewed": True,
-                                            "evidence": [self.horizontal_ref("review")]})
+                                            "evidence": [self.register_review_evidence("edit-review")]})
         state = json.loads(self.state.read_text())
         self.assertEqual(state["phases"], origin["phases"])
         self.assertEqual(state["open_questions"], origin["open_questions"])
