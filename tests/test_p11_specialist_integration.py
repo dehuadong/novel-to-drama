@@ -342,7 +342,11 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         conditional = [x for x in vertical["N2D-P11-T05"]["conditional_resources"]
                        if x["resource_id"] == "n2d-p11-dir-t03"]
         self.assertEqual(len(conditional), 1)
-        self.assertEqual(conditional[0]["condition"], {"op": "eq", "key": "director_narrative_review", "value": True})
+        self.assertEqual(
+            {key: conditional[0]["condition"][key] for key in ("op", "key", "value")},
+            {"op": "eq", "key": "director_narrative_review", "value": True},
+        )
+        self.assertIs(conditional[0]["condition"].get("optional"), True)
 
         t01 = resource("n2d-p11-t01")["content"]
         t05 = resource("n2d-p11-t05")["content"]
