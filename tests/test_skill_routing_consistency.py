@@ -115,7 +115,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("P10—P14", self.workflow)
         self.assertIn("production-workflow-anchors.md", self.production_controller)
         self.assertIn("P10—P14", self.validation)
-        self.assertIn("不另造冲突流程", self.validation)
+        self.assertIn("机械检查通过不等于内容审查通过或用户验收", self.validation)
         self.assertIn("技能名称用于调用", self.screenplay_controller)
         self.assertIn("锚点只定位，不替代技能调用", self.production_controller)
         self.assertIn("先修专业来源", (SKILL_ROOT / "ai-production-prompt-development/SKILL.md").read_text(encoding="utf-8"))
