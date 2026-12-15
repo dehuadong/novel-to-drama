@@ -30,6 +30,8 @@ jobs:
           python-version: "3.12"
       - name: Validate active skill-ID references and orchestrator isolation
         run: python scripts/validate_skill_references.py --repo .
+      - name: Run deterministic parallel orchestrator final audit
+        run: python scripts/audit_parallel_orchestrators.py
       - name: Run developer-tool and skill contract tests
         run: python -m unittest discover -s tests -v
       - name: Validate skill package structure
