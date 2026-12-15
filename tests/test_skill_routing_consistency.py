@@ -62,7 +62,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
 
     def _phase_rows(self):
         rows = []
-        combined = self.screenplay_workflow + "\n" + self.workflow
+        combined = self.screenplay_workflow + "\\n" + self.workflow
         for line in combined.splitlines():
             match = re.match(
                 r"^\\| (P(\\d+)) \\| ([a-z0-9-]+) \\| (N2D-ENTRY-P\\d+) \\| "
