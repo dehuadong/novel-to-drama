@@ -205,7 +205,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         ]
         self.assertTrue(modules)
         for item in modules:
-            source = ROOT / item["path"]
+            source = SKILL_ROOT / item["path"]
             with self.subTest(anchor=item["anchor"]):
                 self.assertTrue(source.is_file(), item["path"])
                 self.assertIn(item["anchor"], source.read_text(encoding="utf-8"))
