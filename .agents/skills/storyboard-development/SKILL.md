@@ -49,12 +49,12 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 ## 产物归档、查找与跨阶段回退
 
 ### 固定归档位置
-读取项目实际配置：`python .agents/skills/storyboard-director/scripts/production.py config --config FILE --part production`。P11分镜根目录优先使用 `parts.production.output_paths.storyboards`；未声明时使用项目根下 `P11-storyboards`。路径相对项目根解析，不得自行新建平行根目录。按实际集号保存为 `episode-001.md`、`episode-002.md`；非分集作品使用已确认的稳定场次号或批次号，不伪造集号。仅当本批交付范围包含预演附件时创建 `previews/`，纯文字分镜不创建空目录。
+读取项目实际配置：`python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config FILE --part production`。P11分镜根目录优先使用 `parts.production.output_paths.storyboards`；未声明时使用项目根下 `P11-storyboards`。路径相对项目根解析，不得自行新建平行根目录。按实际集号保存为 `episode-001.md`、`episode-002.md`；非分集作品使用已确认的稳定场次号或批次号，不伪造集号。仅当本批交付范围包含预演附件时创建 `previews/`，纯文字分镜不创建空目录。
 
 逐镜文字分镜、世界状态入口/事件/出口及面板映射写在同一源稿或既有文件内，不另建重复状态台账。管理头、素材接线与可复制预演提示词分区；N2D-RECORD及JSON围栏只放在用户正文之外，随P11源稿保存并登记到production状态文件 `artifacts`（kind=`storyboard`）。
 
 ### P10资产查找与缺失回退
-开始分镜前，从production状态文件 `artifacts` 读取P10资产的真实登记路径，再使用 `python .agents/skills/storyboard-director/scripts/production.py project query --config FILE --workline WORKLINE --kind asset --id ID` 或 `--kind alias --id ALIAS` 查找稳定ID、版本和来源路径。按返回的 `source_locator.path` 读取真实资产正文，核对本场适用性；不得扫描无关目录、按文件名猜路径或把查询失败直接解释为资产不存在。出现 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH`、路径错误或登记缺失时，先核对state artifacts、真实文件、N2D-RECORD锚点及JSON围栏。
+开始分镜前，从production状态文件 `artifacts` 读取P10资产的真实登记路径，再使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project query --config FILE --workline WORKLINE --kind asset --id ID` 或 `--kind alias --id ALIAS` 查找稳定ID、版本和来源路径。按返回的 `source_locator.path` 读取真实资产正文，核对本场适用性；不得扫描无关目录、按文件名猜路径或把查询失败直接解释为资产不存在。出现 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH`、路径错误或登记缺失时，先核对state artifacts、真实文件、N2D-RECORD锚点及JSON围栏。
 
 若人物造型、场景拓扑、道具实体/材质/静态状态缺失或错误，暂停当前P11任务并回到P10对应任务：人物回 `N2D-P10-T03`，场景/道具/静态特效回 `N2D-P10-T04`；按对象完整读取相应P10专业模块。P10修订写回配置指定资产根及所属类别文件，更新真实artifact登记后，调用 `project affected` 并审阅未验证覆盖诊断；返回原P11文件及原场/节拍/镜/状态事件位置，仅复核受影响范围。
 

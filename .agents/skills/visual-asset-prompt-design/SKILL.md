@@ -71,8 +71,8 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 
 每次进入N2D-P10-T01—N2D-P10-T05，先按本批对象确定触发事实，并执行：
 
-1. 使用 `python .agents/skills/storyboard-director/scripts/production.py task N2D-P10-Txx --context CONTEXT.json` 装配任务资源；CONTEXT.json必须填写该任务所列的对象/工作判定字段，不得省略条件字段以绕过资源装配。T01填写 `continuity_review`（当任务需要核对场景实体、数量、状态或跨场连续性时为true，否则为false）；T03填写 `character_board`、`group_board`、`appearance_variant`，八格时另填 `identity_master_state`；T04填写 `scene_master`、`scene_five`、`prop_single`、`prop_four`、`empty_white`、`scene_design`、`prop_design`、`static_vfx`、`continuity_review`、`state_variant`、`complex_space`、`derivative_variants`；T05填写 `character_board`、`group_board`、`scene_master`、`scene_five`、`prop_single`、`prop_four`、`empty_white`、`static_vfx`、`continuity_review`、`state_variant`、`scene_design`、`prop_design`、`complex_space`、`appearance_variant`、`derivative_variants`，八格时另填 `identity_master_state`。`appearance_variant=true`表示本批人物包含换装、年龄或状态造型变化；T04/T05的`state_variant=true`表示普通状态/连续性变化，`derivative_variants=true`表示昼夜、光照、天气、损毁、多视角等母版衍生设计。布尔值必须明确填写true或false。
-2. 任务返回的每个资源正文、被引用的必要模板及案例均须完整读取后，才可开始专业设计。资源输出被截断时，按资源ID逐项执行 `python .agents/skills/storyboard-director/scripts/production.py resource <资源ID>` 续读；仍不完整时读取其注册路径对应的完整正文，直至覆盖整个模块锚点。
+1. 使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P10-Txx --context CONTEXT.json` 装配任务资源；CONTEXT.json必须填写该任务所列的对象/工作判定字段，不得省略条件字段以绕过资源装配。T01填写 `continuity_review`（当任务需要核对场景实体、数量、状态或跨场连续性时为true，否则为false）；T03填写 `character_board`、`group_board`、`appearance_variant`，八格时另填 `identity_master_state`；T04填写 `scene_master`、`scene_five`、`prop_single`、`prop_four`、`empty_white`、`scene_design`、`prop_design`、`static_vfx`、`continuity_review`、`state_variant`、`complex_space`、`derivative_variants`；T05填写 `character_board`、`group_board`、`scene_master`、`scene_five`、`prop_single`、`prop_four`、`empty_white`、`static_vfx`、`continuity_review`、`state_variant`、`scene_design`、`prop_design`、`complex_space`、`appearance_variant`、`derivative_variants`，八格时另填 `identity_master_state`。`appearance_variant=true`表示本批人物包含换装、年龄或状态造型变化；T04/T05的`state_variant=true`表示普通状态/连续性变化，`derivative_variants=true`表示昼夜、光照、天气、损毁、多视角等母版衍生设计。布尔值必须明确填写true或false。
+2. 任务返回的每个资源正文、被引用的必要模板及案例均须完整读取后，才可开始专业设计。资源输出被截断时，按资源ID逐项执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" resource <资源ID>` 续读；仍不完整时读取其注册路径对应的完整正文，直至覆盖整个模块锚点。
 3. 执行前记录本批任务ID、无条件必读资源、已触发条件资源及触发事实。触发事实存在而资源未完整读取时，停止该对象的专业设计，不得以已掌握模板、摘要、机械变量契约或时间不足代替。
 4. 本批开始后增加人物变体、群像、状态连续性、复杂空间等新对象时，先装配并完整读取新增适用资源，再继续对应设计。
 
@@ -83,7 +83,7 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 先读取项目实际配置：
 
 ```bash
-python .agents/skills/storyboard-director/scripts/production.py config --config FILE --part production
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config FILE --part production
 ```
 
 以返回的 `root` 为项目根，以 `part.output_paths.assets` 为P10资产根；若未声明 `assets`，使用项目根下的 `P10-assets`。显式配置路径优先，不得自行改写或复制到另一目录。路径均相对项目根解析，并须位于项目根内。
@@ -109,9 +109,9 @@ python .agents/skills/storyboard-director/scripts/production.py config --config 
 ### 已有资产查找顺序
 
 1. 从production状态文件路径读取 `artifacts`，按当前workline过滤；不凭目录名或历史会话猜路径。
-2. 先用 `python .agents/skills/storyboard-director/scripts/production.py project query --config FILE --workline WORKLINE --kind asset --id ID` 查询资产；别名使用 `--kind alias --id ALIAS`，变体使用 `--kind variant --id ID`。需要正式剧本全文及工作线完整记录时使用 `project context`。
+2. 先用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project query --config FILE --workline WORKLINE --kind asset --id ID` 查询资产；别名使用 `--kind alias --id ALIAS`，变体使用 `--kind variant --id ID`。需要正式剧本全文及工作线完整记录时使用 `project context`。
 3. 按返回记录的 `source_locator.path` 读取真实文件正文，核对资产ID、名称、别名、版本、状态及本批适用性。命中且适用则复用，不重复制作。
-4. 返回 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH`、路径错误或登记缺失时，先核对状态文件artifacts、真实文件路径、N2D-RECORD锚点及其JSON围栏；查询失败不等于资产不存在。确认缺失后才新建，并同步登记。每次已登记P10资产文件发生修订并更新revision后，使用该artifact_id、最新revision及文件SHA-256构造CHANGE.json（包含 `artifact_id`、`revision`、`sha256`，并以 `scope: {project, workline}` 指明源工作线；局部记录变更可补充 `record_id`），运行 `python .agents/skills/storyboard-director/scripts/production.py project affected --config FILE --workline WORKLINE --input CHANGE.json` 核对显式依赖；审阅 `DEPENDENCY_COVERAGE_UNVERIFIED` 等诊断，不把结果当作语义影响自动推断。
+4. 返回 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH`、路径错误或登记缺失时，先核对状态文件artifacts、真实文件路径、N2D-RECORD锚点及其JSON围栏；查询失败不等于资产不存在。确认缺失后才新建，并同步登记。每次已登记P10资产文件发生修订并更新revision后，使用该artifact_id、最新revision及文件SHA-256构造CHANGE.json（包含 `artifact_id`、`revision`、`sha256`，并以 `scope: {project, workline}` 指明源工作线；局部记录变更可补充 `record_id`），运行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project affected --config FILE --workline WORKLINE --input CHANGE.json` 核对显式依赖；审阅 `DEPENDENCY_COVERAGE_UNVERIFIED` 等诊断，不把结果当作语义影响自动推断。
 5. 不扫描无关目录，不以搜索文件名替代项目索引，不另建平行index目录。
 
 ### 文件内容与状态登记
@@ -124,7 +124,7 @@ N2D-P10-T02、N2D-P10-T03、N2D-P10-T04、N2D-P10-T05 涉及风格选型、转�
 
 ## 机械装配入口
 
-N2D-P10-T03、N2D-P10-T04 对已选固定模板先执行仓库根目录的 `python .agents/skills/storyboard-director/scripts/production.py template <模板短ID>` 查询变量契约，再依据实际调用的专业模块填写变量 JSON，执行 `python .agents/skills/storyboard-director/scripts/production.py template <模板短ID> --input <变量文件>`。短ID为模板锚点去掉 N2D-P10-TPL- 前缀后的部分。统一文字编译入口为 `python .agents/skills/storyboard-director/scripts/production.py compile image --input FILE`，请求包含 schema_version=1、template_id、values及在已规划参考时提供的references（沿用prompt-check引用契约）；原template入口保持兼容。使用返回的 prompt 作为独立正文候选，模板摘要与变量记录留在正文外。可选参考句无参考时省略，有计划参考时不得声称实际素材已挂载。PROP-4 背面替换变量填写实际选定的右上或左下格位，不追加第五格；其他布局需求先按专业规范复核，不擅自扩大编译器支持范围。静态特效不强制使用固定模板；独立静态特效编译请求使用 schema_version=1、asset_type=static_vfx、prompt；仅在已规划参考时提供 references。风格选型、证据及来源字段按 N2D-STYLE-TRANSLATE 执行，均留在正文外。
+N2D-P10-T03、N2D-P10-T04 对已选固定模板先解析实际技能安装目录，再执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID>` 查询变量契约，再依据实际调用的专业模块填写变量 JSON，执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID> --input <变量文件>`。短ID为模板锚点去掉 N2D-P10-TPL- 前缀后的部分。统一文字编译入口为 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile image --input FILE`，请求包含 schema_version=1、template_id、values及在已规划参考时提供的references（沿用prompt-check引用契约）；原template入口保持兼容。使用返回的 prompt 作为独立正文候选，模板摘要与变量记录留在正文外。可选参考句无参考时省略，有计划参考时不得声称实际素材已挂载。PROP-4 背面替换变量填写实际选定的右上或左下格位，不追加第五格；其他布局需求先按专业规范复核，不擅自扩大编译器支持范围。静态特效不强制使用固定模板；独立静态特效编译请求使用 schema_version=1、asset_type=static_vfx、prompt；仅在已规划参考时提供 references。风格选型、证据及来源字段按 N2D-STYLE-TRANSLATE 执行，均留在正文外。
 
 N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实，执行 N2D-P10-M07 的引用与独立复制检查；机械成功不代表专业验收。WHITE-BLOCK 仍属于 P11，不在 P10 提前执行。
 

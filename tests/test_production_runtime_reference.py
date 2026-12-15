@@ -1,4 +1,6 @@
 import json
+import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -192,6 +194,41 @@ else:
             self.assertEqual(json.loads(result.stdout)["result"]["content"],
                              (skills / "director-narrative-design/references/narrative-review-and-cases.md").read_text(encoding="utf-8"))
 
+
+
+    def test_production_execution_documents_are_independent_and_portable(self):
+        skills = ROOT / ".agents" / "skills"
+        registry = json.loads((skills / "storyboard-director/references/resource-registry.json").read_text(encoding="utf-8"))
+        owners = {entry["path"].split("/")[0] for entry in registry["resources"]}
+        violations = []
+        for owner in sorted(owners):
+            for path in (skills / owner).rglob("*.md"):
+                for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                    if re.search(r"(?<![A-Za-z0-9])P[1-9](?![A-Za-z0-9])|\.agents[/\\]skills", line):
+                        violations.append(f"{path.relative_to(skills)}:{number}: {line}")
+        self.assertFalse(violations, "\n".join(violations))
+
+    def test_detached_installation_and_unrelated_working_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp)
+            skills = base / "installed packages"
+            project = base / "production project"
+            cwd = base / "unrelated"
+            project.mkdir()
+            cwd.mkdir()
+            source = ROOT / ".agents" / "skills"
+            registry = json.loads((source / "storyboard-director/references/resource-registry.json").read_text(encoding="utf-8"))
+            owners = {entry["path"].split("/")[0] for entry in registry["resources"]}
+            for owner in owners:
+                shutil.copytree(source / owner, skills / owner)
+            cli = skills / "storyboard-director/scripts/production.py"
+            env = dict(os.environ, N2D_REPOSITORY_ROOT=str(project))
+            for args in (["resource", "n2d-p11-dir-m10"], ["resource", "n2d-p11-world-state-contract"], ["style", "list"]):
+                with self.subTest(args=args):
+                    result = subprocess.run([sys.executable, str(cli), *args], cwd=cwd,
+                                            env=env, text=True, capture_output=True)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    self.assertEqual(json.loads(result.stdout)["status"], "OK")
 
 
 if __name__ == "__main__":
