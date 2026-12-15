@@ -344,18 +344,19 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertEqual(len(conditional), 1)
         self.assertEqual(conditional[0]["condition"], {"op": "eq", "key": "director_narrative_review", "value": True})
 
-        coordinator = (ROOT / ".agents/skills/storyboard-development/SKILL.md").read_text(encoding="utf-8")
-        mapping = (ROOT / ".agents/skills/storyboard-development/references/director-decision-and-beats.md").read_text(encoding="utf-8")
-        routing = (ROOT / ".agents/skills/storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
-        self.assertIn("N2D-P11-DIR-T01", coordinator)
-        self.assertIn("N2D-P11-DIR-T03", coordinator)
+        t01 = resource("n2d-p11-t01")["content"]
+        t05 = resource("n2d-p11-t05")["content"]
+        mapping = resource("n2d-p11-m01")["content"]
+        routing = resource("p11-horizontal-routing")["content"]
+        self.assertIn("N2D-P11-DIR-T01", t01)
+        self.assertIn("N2D-P11-DIR-T03", t05)
         self.assertIn("局部叙事问题直接进入 DIR-T02 或 DIR-T03", routing)
         self.assertIn("不要求先运行整场链", routing)
         self.assertIn("storyboard-development 保持唯一整场导演协调主体", mapping)
 
     def test_dir_cross_package_boundary_matrix_routes_by_object_not_keyword(self):
         routing = resource("n2d-p11-dir-m01")["content"]
-        horizontal = (ROOT / ".agents/skills/storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
+        horizontal = resource("p11-horizontal-routing")["content"]
         cases = (
             ("观众跟谁知道/感知", "DIR"),
             ("摄影机从哪里拍", "CAM"),
