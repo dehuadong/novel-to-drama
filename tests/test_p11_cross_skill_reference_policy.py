@@ -126,6 +126,24 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
         project_artifact = "03-storyboard/scene-01.md"
         self.assertFalse(LOGICAL_REFERENCE.search(project_artifact))
 
+    def test_p11_vertical_coordinator_pairs_each_specialist_task_with_canonical_skill_id(self):
+        coordinator = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
+        routing = (SKILL_ROOT / "storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
+        specialist_tasks = {
+            "acting-performance-design": "ACT",
+            "cinematography-design": "CAM",
+            "scene-blocking-design": "BLOCK",
+            "editing-and-transition-design": "EDIT",
+            "realistic-combat-design": "REAL",
+            "martial-combat-design": "MARTIAL",
+            "fantasy-combat-design": "FANTASY",
+        }
+        for skill_id, code in specialist_tasks.items():
+            with self.subTest(skill=skill_id):
+                self.assertIn(skill_id, coordinator)
+                self.assertIn(f"N2D-P11-{code}-T01", coordinator)
+                self.assertIn(skill_id, routing)
+
     def test_every_p11_task_resource_resolves_to_its_registered_file_and_anchor(self):
         import json
         task_path = SKILL_ROOT / "storyboard-director/references/task-definitions.json"
