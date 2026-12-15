@@ -6,7 +6,7 @@
 
 设计、诊断、授权修订或审查镜头光线、光源、阴影、曝光、光型、色温、气氛介质、反射、摄影质感及场次色彩关系，必须完整读取本模块与同目录 camera-core.md（N2D-P11-CAM-M01）。涉及光源投影、反打、遮挡及机位时必须读取 camera-geometry-and-axis.md（N2D-P11-CAM-M02）；涉及景深、光学反射及焦点必须读取 optics-and-focus.md（N2D-P11-CAM-M03）；涉及连续运动必须读取 camera-movement.md（N2D-P11-CAM-M04）；涉及画面层次、剪影及画幅必须读取 composition-and-framing.md（N2D-P11-CAM-M05）。交付、诊改与专业审查必须读取 N2D-P11-CAM-M07。设计、诊改、审查分别归 N2D-P11-CAM-T01、N2D-P11-CAM-T02、N2D-P11-CAM-T03；独立专项不依赖整场完成。
 
-先读取实际获准的镜头任务、场/节拍/镜/相位及版本、P10 已锁定媒介/风格与场景资产、固定光源/窗门/地标、时间天气、人物与道具材质和P11已确认的动态状态。涉及状态必须完整读取 .agents/skills/storyboard-development/references/world-state-contract.md 及 N2D-P11-M07、N2D-P11-TPL-STATE；跨专业诊改必须读取 .agents/skills/storyboard-development/references/professional-review-contract.md。涉及术法、动态发光或场景作用的既定视觉事实必须读取对应专业方法。
+先读取实际获准的镜头任务、场/节拍/镜/相位及版本、P10 已锁定媒介/风格与场景资产、固定光源/窗门/地标、时间天气、人物与道具材质和P11已确认的动态状态。涉及状态必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT 及 N2D-P11-M07、N2D-P11-TPL-STATE；跨专业诊改必须读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。涉及术法、动态发光或场景作用的既定视觉事实必须读取对应专业方法。
 
 摄影光影不重选P10风格、不修改场景固定结构、光源身份或材质，不替代P13声音设计或P12模型转译。没有真实素材仍可完成文字设计；不得虚构摄影器材、测量数据、渲染技术、已挂载参考、平台能力或成片实测。
 
