@@ -48,7 +48,7 @@ T02/T03 的启动、暂停、恢复及授权沿用 #565 已验收的 production-
 
 P11 的正式主产物仍是 storyboard-development 负责的文字分镜源稿。归档根目录读取项目配置的 `parts.production.output_paths.storyboards`；未声明时沿用既有默认目录 `P11-storyboards`。分集作品沿用 `episode-001.md` 等既有命名；非分集作品使用已确认的稳定场次号/批次号，不伪造集号。
 
-DIR 不建立第二个导演读本文件、信息矩阵数据库、情绪曲线文件、视觉母题台账或单独的“导演版本”。T01 的正式设计内容写入对应 P11 storyboard Markdown 源稿中既有 N2D-RECORD 管理区/JSON 记录之外的 Markdown 正文，使用下文定义的稳定标题和范围定位；不得把自然语言分析塞入结构化 JSON 字段。若当前项目尚未建立 P11 storyboard artifact，T01 先按现有 P11 项目配置/登记流程建立主产物，不自行另开目录。
+DIR 不建立第二个导演读本文件、信息矩阵数据库、情绪曲线文件、视觉母题台账或单独的“导演版本”。T01 的正式设计内容写入对应 P11 storyboard Markdown 源稿中 N2D-RECORD JSON 围栏之后的 Markdown 正文，使用下文定义的稳定标题和范围定位；不得把自然语言分析塞入结构化 JSON 字段。若当前项目尚未建立 P11 storyboard artifact，T01 先按现有 P11 项目配置/登记流程建立主产物，不自行另开目录。
 
 ### 2.2 结构化对象只按既有字段引用
 
