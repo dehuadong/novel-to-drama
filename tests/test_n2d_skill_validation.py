@@ -140,6 +140,21 @@ class SkillValidationTests(unittest.TestCase):
             self.assertEqual(1, len(duplicate_checks))
             self.assertEqual("passed", duplicate_checks[0].status)
 
+    def test_skills_validator_accepts_explicit_custom_skills_dir(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            skills = root / "extension-packs"
+            skill = skills / "story-mining"
+            skill.mkdir(parents=True)
+            (skill / "SKILL.md").write_text(
+                "---\\nname: story-mining\\ndescription: custom directory fixture\\n---\\n"
+                "<!-- N2D-ENTRY-P3 -->\\n<!-- N2D-ENTRY-P4 -->\\n",
+                encoding="utf-8",
+            )
+            report = validate_skills(root, skills)
+            self.assertFalse(any(c.check_id == "SKILLS.ROOT" and c.status == "failed" for c in report.checks))
+            self.assertTrue(any(c.check_id == "SKILLS.ROOT" and c.status == "passed" for c in report.checks))
+
 
 if __name__ == "__main__":
     unittest.main()
