@@ -1,41 +1,9 @@
 {
-  "known_skills": [
-    "drama-director",
-    "storyboard-director",
-    "cinematography-design"
-  ],
+  "known_skills": ["drama-director", "storyboard-director", "cinematography-design"],
   "negative": [
-    {
-      "name": "relative sibling skill path",
-      "source_skill": "storyboard-director",
-      "source_path": "fixture.md",
-      "text": "first line\\n../cinematography-design/references/camera-core.md#N2D-P11-CAM-M01",
-      "line": 2,
-      "expected_code": "CROSS_SKILL_RELATIVE_PATH"
-    },
-    {
-      "name": "physical sibling skill path",
-      "source_skill": "storyboard-director",
-      "source_path": "fixture.md",
-      "text": ".agents/skills/cinematography-design/references/camera-core.md",
-      "line": 1,
-      "expected_code": "CROSS_SKILL_PHYSICAL_PATH"
-    },
-    {
-      "name": "missing cross-skill anchor",
-      "source_skill": "storyboard-director",
-      "source_path": "fixture.md",
-      "text": "cinematography-design/references/camera-core.md",
-      "line": 1,
-      "expected_code": "CROSS_SKILL_ANCHOR_REQUIRED"
-    },
-    {
-      "name": "A calls B",
-      "source_skill": "drama-director",
-      "source_path": "fixture.md",
-      "text": "storyboard-director/scripts/production.py",
-      "line": 1,
-      "expected_code": "CROSS_SKILL_PHYSICAL_PATH"
-    }
+    {"name":"relative sibling skill path","source_skill":"storyboard-director","source_path":"fixture.md","text":"first line\n../cinematography-design/references/camera-core.md#N2D-P11-CAM-M01","line":2,"expected_code":"CROSS_SKILL_RELATIVE_PATH"},
+    {"name":"physical sibling skill path","source_skill":"storyboard-director","source_path":"fixture.md","text":".agents/skills/cinematography-design/references/camera-core.md","line":1,"expected_code":"CROSS_SKILL_PHYSICAL_PATH"},
+    {"name":"missing cross-skill anchor","source_skill":"storyboard-director","source_path":"fixture.md","text":"cinematography-design/references/camera-core.md","line":1,"expected_code":"CROSS_SKILL_ANCHOR_REQUIRED"},
+    {"name":"A calls B","source_skill":"drama-director","source_path":"fixture.md","text":".agents/skills/storyboard-director/scripts/production.py","line":1,"expected_code":"CROSS_SKILL_PHYSICAL_PATH"}
   ]
-}\n
+}
