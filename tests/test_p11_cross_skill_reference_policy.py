@@ -117,6 +117,9 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
 
     def test_shared_p11_contracts_are_registered_with_exact_anchors(self):
         import json
+        import sys
+        sys.path.insert(0, str(SKILL_ROOT / "storyboard-director/scripts"))
+        from production_resources import resource
         registry_path = SKILL_ROOT / "storyboard-director/references/resource-registry.json"
         registry = {item["id"]: item for item in json.loads(registry_path.read_text(encoding="utf-8"))["resources"]}
         expected = {
@@ -129,6 +132,8 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                 self.assertEqual(registry[resource_id]["path"], f".agents/skills/{path}")
                 target = SKILL_ROOT / path
                 self.assertEqual(anchor_count(target.read_text(encoding="utf-8"), anchor), 1)
+                assembled = resource(resource_id)["content"]
+                self.assertIn(anchor, assembled)
 
 
 if __name__ == "__main__":
