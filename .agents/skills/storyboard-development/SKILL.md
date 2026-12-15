@@ -1,6 +1,6 @@
 ---
 name: storyboard-development
-description: 依据获准剧本及P10视觉资产设计导演节拍、空间调度、人物站位与表演、动作/术法、摄影镜头、文字分镜及按明确交付范围决定的故事板预演（P11）。负责整场协调、镜头表现与取舍、世界状态及跨镜连续性，并承接整场与分镜诊断、导演层专业审查、获授权的局部修订及修订后复验；独立表演、摄影、调度、剪辑或动作请求直接分流至对应专业技能；不负责静态资产母版或P12视频生成段编译。
+description: 依据获准剧本及P10视觉资产设计导演节拍、空间调度、人物站位与表演、动作/术法、摄影镜头、文字分镜及按明确交付范围决定的故事板预演（P11）。负责整场协调、导演叙事专业方法调用、镜头表现与取舍、世界状态及跨镜连续性，并承接整场与分镜诊断、导演层专业审查、获授权的局部修订及修订后复验；独立表演、摄影、调度、剪辑或动作请求直接分流至对应专业技能；不负责静态资产母版或P12视频生成段编译。
 ---
 
 # P11 分镜与故事板设计
@@ -16,12 +16,12 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 
 从本技能直接进入时，先读取 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 及 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`。局部诊改、独立审查或单一专业设计按表直接调用，完成后返回发起任务，不要求运行整场五任务。直接指定多个专业问题时分别处理，共用剧本版本和场镜定位。
 
-整场由导演保留节拍、镜头取舍和最终整合权。以下任务中的专业设计入口用于新建；诊改或审查改选同一行对应任务。纵向注册资源仍按触发条件读取，用于核对纵向接口与模板，不能用概括方法替代专业调用。各包返回专业判据、证据、必要的状态提议与未决项，不另建分镜正本。
+整场由导演保留节拍、镜头取舍和最终整合权。导演叙事专业判断由 `director-narrative-design` 提供；本技能负责整场协调、专业间取舍与最终整合，不以 N2D-P11-M01 的既有概括内容替代 DIR 的完整方法。以下任务中的专业设计入口用于新建；诊改或审查改选同一行对应任务。纵向注册资源仍按触发条件读取，用于核对纵向接口与模板，不能用概括方法替代专业调用。各包返回专业判据、证据、必要的状态提议与未决项，不另建分镜正本。
 
 ## 任务入口与路由
 <!-- N2D-P11-T01 -->
 ### N2D-P11-T01｜场次与节拍
-读取获准剧本、P10资产及风格，确认场次目标、信息变化、节拍和导演意图；调用 N2D-P11-M01，复用 N2D-P10-M01、N2D-P10-M09。
+整场新建设计必须调用 `director-narrative-design` 的 `N2D-P11-DIR-T01`，按本场范围明确八项专业条件并装配对应完整方法资源，取得导演读本、视角/聚焦、观众信息与悬念、行动节拍、观众张力、叙事时空、视觉修辞、类型媒介及 VO/OS 的适用叙事依据；与获准剧本版本、P10资产及风格共同核对。随后由纵向导演协调将叙事依据转化为整场节拍目标，调用 N2D-P11-M01 及其他适用专业，复用 N2D-P10-M01、N2D-P10-M09。DIR 的专业设计任务是独立横向任务，不建立对五项纵向任务的依赖，也不替代整场协调。
 <!-- N2D-P11-T02 -->
 ### N2D-P11-T02｜空间、站位与表演
 局部回退先分流：站位、路径、群像或道具交接问题调用 `scene-blocking-design` 的 N2D-P11-BLOCK-T02；个体表演、对白、听戏或反应问题调用 `acting-performance-design` 的 N2D-P11-ACT-T02。纯诊断不写回；获准修订后按P11横向调用契约复验并恢复原任务，不重跑整场设计。
@@ -41,7 +41,7 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对面板风格与继承证据。完成逐镜文字分镜与状态增量，调用 N2D-P11-M07，并明确填写 storyboard_artifact。当交付范围包含生产故事板、剧情推演格、线稿卡或人工预演附件时，必须完整读取 N2D-P11-M08 及对应模板和验收要求；当交付仅包含文字分镜与状态记录时，明确填写 storyboard_artifact=false，不装配N2D-P11-M08、不制作故事板或预演附件。
 <!-- N2D-P11-T05 -->
 ### N2D-P11-T05｜专业审查与交接
-按实际覆盖范围调用对应专业技能审查：`acting-performance-design`（N2D-P11-ACT-T03）、`cinematography-design`（N2D-P11-CAM-T03）、`scene-blocking-design`（N2D-P11-BLOCK-T03）、`editing-and-transition-design`（N2D-P11-EDIT-T03）、`realistic-combat-design`（N2D-P11-REAL-T03）、`martial-combat-design`（N2D-P11-MARTIAL-T03）、`fantasy-combat-design`（N2D-P11-FANTASY-T03）。合并证据并核对跨镜冲突，不自动执行修订。获准返修时按总控表选责任包诊改任务，按横向调用契约复验并恢复原任务。
+按本次审查范围明确 `director_narrative_review`。覆盖导演叙事意图、聚焦、观众信息/悬念、节拍、观众张力、叙事时空、视觉修辞、类型媒介或 VO/OS 时，调用 `director-narrative-design` 的独立审查任务 `N2D-P11-DIR-T03`，按审查对象装配对应完整方法与审查资源；仅在明确授权修订时另行进入 DIR-T02，不由审查任务自行写回。随后按实际覆盖范围调用其他专业技能审查：`acting-performance-design`（N2D-P11-ACT-T03）、`cinematography-design`（N2D-P11-CAM-T03）、`scene-blocking-design`（N2D-P11-BLOCK-T03）、`editing-and-transition-design`（N2D-P11-EDIT-T03）、`realistic-combat-design`（N2D-P11-REAL-T03）、`martial-combat-design`（N2D-P11-MARTIAL-T03）、`fantasy-combat-design`（N2D-P11-FANTASY-T03）。合并 DIR 与其他专业证据并核对跨镜冲突，不自动执行修订。DIR 独立审查结论作为导演叙事维度证据，不替代整场综合判断，也不自动批准返修。获准返修时按总控表选责任包诊改任务，按横向调用契约复验并恢复原任务。
 读取 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`），审查风格基准及实际变化。审查剧情忠实、空间可拍性、动作因果、连续性、台词、映射及交接；调用 N2D-P11-M09，通过验收后交付P12。
 
 模块可按实际任务迭代，不是不可回退的机械瀑布。N2D-P11-T02必须明确填写 complex_space；N2D-P11-T03必须明确填写 real_action、martial_action、fantasy_action、style_fit；N2D-P11-T04必须明确填写 storyboard_artifact。触发事实存在时必须读取对应模块，不得因熟悉模板或时间限制省略；触发事实不存在时明确标记 false 并不装配该模块。故事板/预演是否制作按T04的交付范围决定，不得使用模糊措辞作为调用判断。P12生成段规划后可回填映射并复核受影响镜头，但不得反向改变已验收剧情。
