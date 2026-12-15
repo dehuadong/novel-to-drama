@@ -4,7 +4,7 @@
 
 本资源归属 `storyboard-director`，是 P11 八个横向专业技能的路由索引。它不建立新阶段，不改变现有专业包职责、任务 ID 或专业判据；`storyboard-development` 仍是唯一整场导演协调主体。
 
-### P11 横向专业调用
+### P11横向专业调用
 
 直接指定剧本、场镜或局部问题时，先判断实际问题对象及需要改变/审查的事实源，再按用户意图选行。调用目标技能，定位正式入口及任务，执行 [工作流的横向调用契约](references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT)。即使当前在 P12、P13 或 P14，也不要求先运行整场五任务。整场导演取舍或多镜统一交付由 `storyboard-development` 协调，再按事实调用相关专业包。
 
