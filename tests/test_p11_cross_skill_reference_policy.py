@@ -160,7 +160,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
             with self.subTest(resource=resource_id):
                 self.assertIn(resource_id, registry)
                 entry = registry[resource_id]
-                target = ROOT / entry["path"]
+                target = SKILL_ROOT / entry["path"]
                 self.assertTrue(target.is_file(), entry["path"])
                 anchor = entry.get("anchor")
                 if anchor:
@@ -180,7 +180,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
         for resource_id, (anchor, path) in expected.items():
             with self.subTest(resource=resource_id):
                 self.assertEqual(registry[resource_id]["anchor"], anchor)
-                self.assertEqual(registry[resource_id]["path"], f".agents/skills/{path}")
+                self.assertEqual(registry[resource_id]["path"], path)
                 target = SKILL_ROOT / path
                 self.assertEqual(anchor_count(target.read_text(encoding="utf-8"), anchor), 1)
                 assembled = resource(resource_id)["content"]
