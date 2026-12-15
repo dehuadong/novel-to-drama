@@ -316,7 +316,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("n2d-p11-dir-t01", t01["required_resources"])
         self.assertEqual(t01["dependencies"], ["N2D-P10-T05"])
         self.assertEqual(t05["dependencies"], ["N2D-P11-T04"])
-        self.assertEqual(t05["context_choices"]["director_narrative_review"], [True, False])
+        self.assertEqual(t05["optional_context_choices"]["director_narrative_review"], [True, False])
         self.assertEqual(t05["conditional_resources"][-1]["resource_id"], "n2d-p11-dir-t03")
         self.assertEqual(t05["conditional_resources"][-1]["condition"]["key"], "director_narrative_review")
 
