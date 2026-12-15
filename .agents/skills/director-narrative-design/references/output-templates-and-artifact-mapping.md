@@ -72,7 +72,7 @@ DIR 输出的矩阵和分析均是 Markdown 工作内容，以这些既有 ID �
 2. **局部设计**：仍写入该场所属的同一 P11 storyboard artifact，在局部 scene/beat 定位下追加或修订对应 DIR 叙事段；不得另建局部副本。
 3. **只读诊断/独立审查**：T02/T03 的判断和问题交付形成专业审查交付，必须引用被审 artifact 路径、revision、scene/beat/shot/panel ID 及原文定位。当前没有受支持的独立 review N2D-RECORD kind，因此不得将未索引 Markdown、open_questions 临时上下文或同一被审源稿当作已持久化的只读证据；具体限制见 §12。
 4. **授权修订**：T02 仅修改获准的 DIR 叙事段；若修订影响现有节拍/镜头结构对象，须由 storyboard-development 协调并由对象责任方按其专业权限处理。修订后更新 artifact 实际 revision、消费引用及既有 project affected 结果，复验原判据。
-5. **整场消费**：storyboard-development T01 读取 DIR 已批准叙事依据，结合 N2D-P11-M01 与其他专业包进行整场节拍/镜头取舍；T05 将 DIR-T03 专业审查结果作为独立专业证据汇总，不把它当作整场综合验收。
+5. **整场消费**：storyboard-development T01 读取 DIR 已批准叙事依据，结合 N2D-P11-M01 与其他专业包进行整场节拍/镜头取舍；T05 汇总 DIR-T03 专业审查结论；只有在现有产物索引可检索的独立 evidence artifact 存在时，才将其作为已持久化证据。当前缺口见本文件 §12；不得将临时文本或任务关闭状态当作正式审查证据，也不把 DIR 专业审查当作整场综合验收。
 6. **下游消费**：ACT/CAM/BLOCK/EDIT/REAL/MARTIAL/FANTASY 仅消费与其职责相关的已批准叙事意图及定位；P12 仅消费已批准镜头/相位/状态引用和必要的叙事意图，不将本模板复制为生成提示词；P13/P14 按其既有阶段契约读取所需引用。
 
 ## 3. 模板一：导演读本与叙事阐释
