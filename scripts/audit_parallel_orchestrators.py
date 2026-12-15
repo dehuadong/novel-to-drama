@@ -99,7 +99,7 @@ def main():
         "P10 task depends only on B P0-B T05": p10_t01.get("dependencies") == ["N2D-P0B-T05"],
         "B registry has no missing physical resource paths": not registry_missing,
         "B P10 test proves production-only workspace": "test_full_production_entry_without_a_or_legacy" in production_test and "N2D-P10-T01" in production_test and "screenplay-state.json" in production_test and "drama-director" in production_test,
-        "P14 remains stage acceptance skill": "N2D-ENTRY-P14" in p14_skill and "阶段验收" in p14_skill,
+        "P14 remains stage acceptance skill": "N2D-ENTRY-P14" in p14_skill and "P14负责P10—P13产物" in p14_skill and "不另建第二套路由表" in p14_skill,
         "CI retains one validation job and required gates": workflow.count("  validate:") == 1 and "validate_skill_references.py" in workflow and "unittest discover -s tests" in workflow and "validate_skills.py" in workflow and "style_library.py validate" in workflow,
         "A/B CLI entrypoints are distinct": "drama-director" in a_cli and "storyboard-director" not in a_cli and "storyboard-director" in b_cli and "drama-director" not in b_cli,
         "A/B runtime scripts do not reference each other": not refs.inspect_orchestrator_script("drama-director", "drama.py", a_cli) and not refs.inspect_orchestrator_script("storyboard-director", "production.py", b_cli) and not refs.inspect_orchestrator_script("storyboard-director", "production_runtime.py", b_runtime),
