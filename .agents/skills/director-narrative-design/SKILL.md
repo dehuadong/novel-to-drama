@@ -28,7 +28,7 @@ description: 从导演角度解读获准剧本，设计、诊断、获授权修�
 
 ## 专业资源与必读条件
 
-三种任务都必须完整读取 `references/script-interpretation.md#N2D-P11-DIR-M01` 和 `references/narrative-review-and-cases.md#N2D-P11-DIR-M10`。以下条件须根据当前获准文本、目标范围、现有源稿、专业判据逐项确认。先从实际工作对象判定全部八个布尔键，明确 true/false；不得将未知条件省略、猜成 false 或以空 context 启动。多个条件可同时成立，出现新事实须补齐条件、重新装配后再执行。
+三种任务都必须完整读取 `references/script-interpretation.md#N2D-P11-DIR-M01` 和 `references/narrative-review-and-cases.md#N2D-P11-DIR-M10`。 三种任务还必须完整读取 `references/output-templates-and-artifact-mapping.md#N2D-P11-DIR-OUTPUT-TEMPLATES`，按任务权限选用模板并遵守既有 P11 storyboard artifact 的正式落盘、版本引用和下游消费契约；不得另建平行文件或 Schema。以下条件须根据当前获准文本、目标范围、现有源稿、专业判据逐项确认。先从实际工作对象判定全部八个布尔键，明确 true/false；不得将未知条件省略、猜成 false 或以空 context 启动。多个条件可同时成立，出现新事实须补齐条件、重新装配后再执行。
 
 | 工作对象或触发条件 | 条件键及必读方法 |
 |---|---|
