@@ -100,5 +100,55 @@ else:
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
 
+    def test_preloaded_module_from_another_skill_is_rejected(self):
+        code = r"""
+import importlib.util
+import sys
+import types
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("runtime_under_test", Path(sys.argv[1]))
+runtime = importlib.util.module_from_spec(spec)
+sys.modules["production_runtime"] = runtime
+spec.loader.exec_module(runtime)
+spoofed = types.ModuleType("production_video")
+spoofed.__file__ = "/tmp/unrelated/production_video.py"
+sys.modules["production_video"] = spoofed
+try:
+    runtime.load_registered_module("production_video")
+except RuntimeError as exc:
+    assert str(exc).startswith("RUNTIME_MODULE_IDENTITY_CONFLICT:"), str(exc)
+else:
+    raise AssertionError("a module preloaded from another location must not be reused")
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", code, str(RUNTIME)],
+            cwd=ROOT, text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_registered_path_escape_is_rejected(self):
+        code = r"""
+import importlib.util
+import sys
+from pathlib import Path
+spec = importlib.util.spec_from_file_location("runtime_under_test", Path(sys.argv[1]))
+runtime = importlib.util.module_from_spec(spec)
+sys.modules["production_runtime"] = runtime
+spec.loader.exec_module(runtime)
+runtime._REGISTERED_MODULES["production_video"] = ("shot-prompt-design", "../outside.py")
+try:
+    runtime.load_registered_module("production_video")
+except RuntimeError as exc:
+    assert str(exc).startswith("RUNTIME_MODULE_PATH_ESCAPE:"), str(exc)
+else:
+    raise AssertionError("a path outside the owning scripts directory must be rejected")
+"""
+        result = subprocess.run(
+            [sys.executable, "-c", code, str(RUNTIME)],
+            cwd=ROOT, text=True, capture_output=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
