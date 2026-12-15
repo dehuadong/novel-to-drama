@@ -7,7 +7,7 @@
 
 ## 独立入口
 
-以下命令从技能仓库根目录运行，FILE、INPUT均替换为实际路径，配置为制作根下 production-project.json，状态为 production-state.json。
+以下命令使用实际技能安装目录（将 <SKILLS_DIR> 替换为实际目录），无需从技能仓库根目录运行，FILE、INPUT均替换为实际路径，配置为制作根下 production-project.json，状态为 production-state.json。
 
 ```bash
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" init --config FILE --input INPUT
