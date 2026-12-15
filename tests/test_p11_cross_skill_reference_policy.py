@@ -72,7 +72,10 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                         violations.append(f"{source.relative_to(ROOT)}:{number}: {error}")
                     for match in LOGICAL_REFERENCE.finditer(line):
                         target = match.group("target")
-                        if target not in REFERENCE_TARGETS or target == source_skill:
+                        if target == source_skill:
+                            continue
+                        if target not in REFERENCE_TARGETS:
+                            violations.append(f"{source.relative_to(ROOT)}:{number}: unknown target skill ID {target}")
                             continue
                         if target == "ancient-text-to-drama":
                             violations.append(f"{source.relative_to(ROOT)}:{number}: retired controller reference")
