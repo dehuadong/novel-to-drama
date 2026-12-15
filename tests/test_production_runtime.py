@@ -229,9 +229,14 @@ class ProductionRuntimeTests(unittest.TestCase):
         req = self.horizontal_request("N2D-P11-DIR-T02", "diagnosis", context=dict.fromkeys(keys, False))
         self.horizontal_action("start", req)
         before = (self.project / "board.md").read_bytes()
+        baseline = self.run_cli("project", "context", "--workline", "line-a", success=False)["result"]
         for field, value in (("instance_id", "wrong"), ("locator", "wrong"),
                              ("definition_version", "wrong"), ("range", "wrong"),
-                             ("script_revision", "wrong"), ("source_refs", [])):
+                             ("script_revision", "wrong"), ("source_refs", []),
+                             ("task_id", "N2D-P11-CAM-T02"),
+                             ("script_sha256", "0" * 64),
+                             ("source_refs", [dict(req["source_refs"][0], sha256="0" * 64)]),
+                             ("findings", [{}]), ("kind", "storyboard")):
             ref = self.register_review_evidence("bad-" + field, **{field: value})
             self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
                                                 "evidence": [ref]}, success=False)
@@ -242,7 +247,7 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.assertEqual(result["records"][0]["version"]["sha256"], ref["sha256"])
         normal = self.run_cli("project", "context", "--workline", "line-a", success=False)["result"]
         self.assertFalse(any(r["kind"] == "professional_review" for r in normal["records"]))
-        self.assertFalse(any("bad-" in str(d) for d in normal["diagnostics"]))
+        self.assertEqual(normal, baseline)
         self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
                                             "evidence": [ref]})
         self.assertEqual((self.project / "board.md").read_bytes(), before)
