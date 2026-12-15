@@ -3,7 +3,7 @@
 所属模块：N2D-P11-FANTASY-M06（模块定义见同目录 arsenal.md）。
 
 ## 1. 调用与选择
-设计、诊改、审查角色动作签名、场景表现或玄幻视觉风格时，必须读取 N2D-P11-FANTASY-M01、本文件对应类别及正式剧本、P10人物/兵器/场景母版与风格卡、当前P11状态。涉及法宝或招式必须同时读取 arsenal.md；涉及能量材质必读 N2D-P11-FANTASY-M02，摄影必读 N2D-P11-FANTASY-M03 和 cinematography-design/references/camera-core.md（含第10节）。
+设计、诊改、审查角色动作签名、场景表现或玄幻视觉风格时，必须读取 N2D-P11-FANTASY-M01、本文件对应类别及正式剧本、P10人物/兵器/场景母版与风格卡、当前P11状态。涉及法宝或招式必须同时读取 arsenal.md；涉及能量材质必读 N2D-P11-FANTASY-M02，摄影必读 N2D-P11-FANTASY-M03 和 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01（含第10节）。
 以下均为可选择、可组合、可舍弃的专业参考，不是项目角色、资产、默认风格或题材路由。先确定人物性格、行动意图、能力与空间，再选择动作节奏、视觉签名、环境反馈。物理武学交 N2D-ENTRY-P11-REAL 或 N2D-ENTRY-P11-MARTIAL，超自然部分交 N2D-ENTRY-P11-FANTASY；不由预设名称决定路由。
 
 <!-- N2D-P11-FANTASY-PRESET-CHARACTER -->
@@ -60,7 +60,7 @@
 
 <!-- N2D-P11-FANTASY-PRESET-REVIEW -->
 ## 5. 交付及审查
-输出须列明参考类别、选用元素、正式依据、排除元素、动作/能量/空间表现及状态影响。状态变化必读 .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE 和当前状态源及资产；正式写回由 N2D-P11-M07 负责。审查必读 N2D-P11-FANTASY-M07 与 .agents/skills/storyboard-development/references/professional-review-contract.md。纯诊断不写回；授权修订按责任源执行 project affected 并恢复原任务复验。不以文字预设宣称真实媒体已验收。
+输出须列明参考类别、选用元素、正式依据、排除元素、动作/能量/空间表现及状态影响。状态变化必读 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-M07、N2D-P11-TPL-STATE 和当前状态源及资产；正式写回由 N2D-P11-M07 负责。审查必读 N2D-P11-FANTASY-M07 与 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。纯诊断不写回；授权修订按责任源执行 project affected 并恢复原任务复验。不以文字预设宣称真实媒体已验收。
 
 <!-- N2D-P11-FANTASY-PRESET-EXAMPLES -->
 ## 6. 虚构应用案例
