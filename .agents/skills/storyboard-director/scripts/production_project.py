@@ -145,7 +145,7 @@ def review_records(config, workline):
                          "scope": {"project": data["production_project_id"], "workline": workline},
                          "access": {"requested_workline": workline, "shared": False},
                          "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
-                                            "line": raw.decode("utf-8").count("\\n", 0, offset) + 1},
+                                            "line": raw.decode("utf-8").count("\n", 0, offset) + 1},
                          "version": {"revision": artifact["revision"], "sha256": hashlib.sha256(raw).hexdigest()},
                          "payload": p})
         except (ConfigError, ValueError, OSError) as exc:
