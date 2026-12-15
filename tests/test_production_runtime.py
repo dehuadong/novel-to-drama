@@ -298,9 +298,11 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.assertEqual(self.horizontal_action("start", unauthorized, success=False)["code"],
                          "TASK_REVISION_AUTHORIZATION_REQUIRED")
         self.horizontal_action("start", diagnosis)
+        diagnosis_source_before = (self.project / "board.md").read_bytes()
         self.horizontal_action("pause", {"instance_id": "dir-diagnosis",
                                           "completed_boundary": "scene-1/shot-2",
                                           "question": "localized narrative issue"})
+        self.assertEqual((self.project / "board.md").read_bytes(), diagnosis_source_before)
 
         invalid_source = self.horizontal_request(
             "N2D-P11-DIR-T02", "revision", "dir-invalid-source", context=context,
@@ -340,6 +342,7 @@ class ProductionRuntimeTests(unittest.TestCase):
                 "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
         context = dict.fromkeys(keys, False)
         req = self.horizontal_request("N2D-P11-DIR-T03", "review", "dir-independent-review", context=context)
+        source_before = (self.project / "board.md").read_bytes()
         self.horizontal_action("start", req)
         self.horizontal_action("pause", {"instance_id": "dir-independent-review",
                                           "completed_boundary": "scene-1/shot-2",
@@ -351,6 +354,7 @@ class ProductionRuntimeTests(unittest.TestCase):
             "TASK_READONLY_EVIDENCE_REQUIRED")
         self.horizontal_action("complete", {"instance_id": "dir-independent-review", "reviewed": True,
                                              "evidence": [self.horizontal_ref("review")]})
+        self.assertEqual((self.project / "board.md").read_bytes(), source_before)
         self.assertEqual(json.loads(self.state.read_text()), origin)
 
     def test_horizontal_design_lifecycle_and_no_silent_overwrite(self):
