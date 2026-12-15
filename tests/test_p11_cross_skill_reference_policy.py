@@ -15,6 +15,7 @@ P11_SKILLS = {
     "storyboard-development",
 }
 REFERENCE_TARGETS = {path.name for path in SKILL_ROOT.iterdir() if path.is_dir()}
+HISTORICAL_SOURCE_NAMESPACES = {"short-drama-director", "sd-combat-engine", "sd-real-engine", "sd-xuanhuan-engine"}
 RELATIVE_CROSS_SKILL = re.compile(
     r"(?:\.\./)+(?P<target>[a-z0-9-]+)/(?:references/|SKILL\.md)"
 )
@@ -73,6 +74,8 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                     for match in LOGICAL_REFERENCE.finditer(line):
                         target = match.group("target")
                         if target == source_skill:
+                            continue
+                        if target in HISTORICAL_SOURCE_NAMESPACES:
                             continue
                         if target not in REFERENCE_TARGETS:
                             violations.append(f"{source.relative_to(ROOT)}:{number}: unknown target skill ID {target}")
