@@ -6,7 +6,7 @@
 
 出现多人互动、公共/半公共空间、群像、旁听/围观/知情者、背景人流、群众反应或用户要求调整群体行为时，必须完整读取本模块，以及同目录 core.md（N2D-P11-BLOCK-M01）、power-geometry-and-relationships.md（N2D-P11-BLOCK-M03）。涉及实际区域、站位、遮挡或路径必须读取 spatial-layout-and-paths.md（N2D-P11-BLOCK-M02）。交付、诊改、修订和复验必须读取 N2D-P11-BLOCK-M07。设计、诊改、审查分别归 N2D-P11-BLOCK-T01、N2D-P11-BLOCK-T02、N2D-P11-BLOCK-T03，独立专项不要求完成整场任务。
 
-先读获准剧本、导演场/节拍目标、真实角色和群体资产版本、场景空间/画幅、有效动态状态及授权范围。涉及世界状态必须读取 .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE；跨专业返修必须读取 .agents/skills/storyboard-development/references/professional-review-contract.md。涉及对白、听戏、具体反应及情绪时必须读取ACT对应完整方法；涉及画框及可见性必须读取CAM摄影几何与构图方法（N2D-P11-CAM-M02、N2D-P11-CAM-M05）。
+先读获准剧本、导演场/节拍目标、真实角色和群体资产版本、场景空间/画幅、有效动态状态及授权范围。涉及世界状态必须读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE；跨专业返修必须读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。涉及对白、听戏、具体反应及情绪时必须读取ACT对应完整方法；涉及画框及可见性必须读取CAM摄影几何与构图方法（N2D-P11-CAM-M02、N2D-P11-CAM-M05）。
 
 群像行为不是外观资产，也不是摄影投影、剪辑或模型编译。只依据已确认的在场、实际行为任务及世界空间组织画面群体；不新增角色身份、剧情事件、反应内容或无法核实的动作。纯诊断不写回。
 
