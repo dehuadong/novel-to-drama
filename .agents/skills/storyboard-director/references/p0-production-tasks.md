@@ -4,4 +4,4 @@
 - N2D-P0B-T03：规划独立制作根、输出路径、production-project.json 和 production-state.json。
 - N2D-P0B-T04：核对剧本输入可读、版本有效、外部输入只读及已有制作成果。
 - N2D-P0B-T05：交付 dry-run 初始化结果；用户确认后创建制作配置和状态。
-P0-B 不创建剧本开发配置/状态，不扫描 P1—P9 目录，不要求 P9 accepted 或内部交接文件。
+P0-B 仅初始化用户授权的制作配置、状态与目录。

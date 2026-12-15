@@ -7,7 +7,7 @@ description: 为当前获准使用的剧本设计人物、场景、道具、静�
 
 <!-- N2D-ENTRY-P10 | skill: visual-asset-prompt-design | phase: N2D-P10 -->
 
-**独立总控迁移约束：** 本技能现存的 `.agents/skills/storyboard-director/scripts/production.py`、`project context`、`task`、`resource` 等命令属于历史统一 CLI。I-A 尚未迁移其机械解析器；在 I-B 完成前不得调用这些旧命令或依赖旧总控注册表。当前可按本技能正文直接读取已列出的专业 references 并手动维护 storyboard-director 的 production-state；不得伪造机械装配、项目查询或核验已通过。
+本技能使用 `storyboard-director` 的独立制作 CLI 执行项目查询、任务资源装配及状态核验；不得伪造机械装配、项目查询或核验结果。
 
 直接消费剧本正文的本阶段产物，必须在读取正文时通过 `project context --config FILE --workline WORKLINE` 取得实际剧本 revision 和 SHA-256，并在对应 N2D-RECORD 的 `uses` 中登记 Ref：scope 为 {project: 实际项目ID}，artifact_id 为 script-input，record_id 为 SCRIPT，revision 和 sha256 为本产物实际消费值。仅间接消费剧本的产物沿既有 build_dependency 追踪。不得因查询或其他批次更新而刷新旧消费基线；只有实际复核或修订该产物后才更新其消费引用。剧本变更时以 script-input、当前 revision 和 sha256 构造 CHANGE.json，调用 project affected 核对受影响范围；来源或依赖未验证时不得宣称无影响。
 
@@ -24,7 +24,7 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 
 读取当前获准剧本、本批范围及已有资产。调用 `references/image-prompt-delivery.md` N2D-P10-M01 完成六类资产提取、匹配及变体判断；当本批需要核对场景实体、数量、状态或跨场连续性时，必须完整读取 `references/scene-prop-vfx-assets.md` N2D-P10-M06；本批不包含上述核对对象时，不调用N2D-P10-M06。
 
-输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取剧本开发侧状态。
+输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果。
 执行 N2D-P10-M01 的项目查询与逐场专业判断流程；查询候选不能代替实体判断，未索引源稿须人工读取。输出：本批增量资产清单、匹配及变体记录、必要关系和待核事项，保留实际剧本版本及范围。
 <!-- N2D-P10-T02 -->
 
@@ -33,7 +33,7 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 
 读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE）。调用 `references/visual-style-and-character-assets.md` N2D-P10-M09 建立或继承八维风格基准；调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 确定适用模板及固定版式、背景和纯净纪律。已确认选型不重复询问；未决参数不冒充冻结规则。
 
-输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取剧本开发侧状态。
+输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果。
 输出：已确认或待决定的风格与模板选型。
 <!-- N2D-P10-T03 -->
 ### N2D-P10-T03 人物资产提示词
@@ -43,7 +43,7 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 
 读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），按人物对象转译。调用 `references/visual-style-and-character-assets.md` N2D-P10-M02、N2D-P10-M09 完成人物分类、辨识、身份母版与造型变体；调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 确定版式。人物换装、年龄/状态变体必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，按对应案例编译成可直接复制投喂的完整差异正文；图像输入侧接线、引用状态及三层交付按 `references/image-prompt-delivery.md` N2D-P10-M07 执行。人物身份母版默认使用 N2D-P10-TPL-CHAR-4 四格；只有需要表现发丝、五官局部、手部、衣料/配饰等细节时，才额外使用 N2D-P10-TPL-CHAR-8 八格细节板。八格不是身份母版的备选方案，也不得因方便而将所有人物默认制作八格。当本批人物设计包含三人及以上需要统一站位/身份关系表达的群像板时，必须调用 N2D-P10-TPL-GROUP-3 与 `references/scene-prop-vfx-assets.md` N2D-P10-M06；本批只有独立人物母版或普通人物组合且不制作群像板时，不调用群像模板；最后调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付独立完整提示词。
 
-输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取剧本开发侧状态。
+输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果。
 输出：人物及适用群像独立提示词。
 <!-- N2D-P10-T04 -->
 ### N2D-P10-T04 场景道具及静态特效提示词
@@ -53,7 +53,7 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 
 读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），按实际对象转译。按对象调用 `references/scene-prop-vfx-assets.md`：场景调用 N2D-P10-M04，道具或静态特效调用 N2D-P10-M05，普通状态变体、静态特效或连续性复核调用 N2D-P10-M06（独立连续性复核传入 continuity_review=true）；昼夜/光照、天气/损毁、道具状态及多视角等衍生目标必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，按对应案例编译成可直接复制投喂的完整差异正文；图像输入侧接线、引用状态及三层交付按 `references/image-prompt-delivery.md` N2D-P10-M07 执行；当本批交付包含多层、多区、垂直关系或复杂空间拓扑的白模/轴测调度输入时，必须完整读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08；普通单空间母版且不交付白模调度输入时，不调用N2D-P10-M08。调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及适用 N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4、N2D-P10-TPL-WHITE-EMPTY；静态特效遵守 `references/asset-image-layout-and-purity.md` N2D-P10-M03 中的静态特效纪律。调用 `references/visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，再调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付。
 
-输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取剧本开发侧状态。
+输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果。
 输出：场景、道具及适用静态特效独立提示词。
 <!-- N2D-P10-T05 -->
 
@@ -64,7 +64,7 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 
 读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），核对实际风格证据。调用 `references/image-prompt-delivery.md` N2D-P10-M07 对实际成品逐条复制测试，重点检查图像输入侧与投喂正文分离、计划引用状态；当本批成品包含人物换装/年龄/状态造型变化或昼夜、天气、损毁、多视角等母版衍生变化时，必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，并核对差异正文是否已具体编译为可直接投喂的完整文本、是否遗漏变化细节或重复母版事实；读取 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及本条选定模板，按问题回查 `references/visual-style-and-character-assets.md` N2D-P10-M02、N2D-P10-M09、`references/scene-prop-vfx-assets.md` N2D-P10-M04、N2D-P10-M05、N2D-P10-M06、`references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08 或 `references/image-prompt-delivery.md` N2D-P10-M01。修正实际提示词并复测，用户验收后进入P11。
 
-输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果，不读取剧本开发侧状态。
+输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果。
 输出：实际正文复核及用户验收记录。
 
 ## 任务前资源完整读取阻断

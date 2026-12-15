@@ -1,5 +1,7 @@
 # P11跨专业审查协作契约
 
+<!-- N2D-P11-PROFESSIONAL-REVIEW-CONTRACT -->
+
 - 责任协调方：P11 N2D-P11-M09。
 - 适用消费者：ACT、CAM、BLOCK、EDIT、REAL、MARTIAL、FANTASY专业审查/诊改任务，以及P11整场跨专业审查。
 - 阶段接口：P12 N2D-P12-M08、P14跨阶段交付审查按各自阶段职责引用本契约。
@@ -197,8 +199,8 @@ P14发现执行稿中人物服装与P10资产不一致，或提示词中遗漏�
 本契约仅建立跨专业协作接口，以下资源仍是各自正本：
 
 - P11整场审查：storyboard-development/references/storyboard-and-state-templates.md 中N2D-P11-M09。
-- P11状态事实与事件：同文件N2D-P11-M07、N2D-P11-TPL-STATE；世界状态薄契约.agents/skills/storyboard-development/references/world-state-contract.md。
-- P11动作通用构思/影视负载：.agents/skills/storyboard-development/references/combat-construction-and-load.md。
+- P11状态事实与事件：同文件N2D-P11-M07、N2D-P11-TPL-STATE；世界状态薄契约world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT。
+- P11动作通用构思/影视负载：combat-construction-and-load.md。
 - 通用摄影核心：cinematography-design/references/camera-core.md。
 - ACT/CAM/BLOCK/EDIT/REAL/MARTIAL/FANTASY完整专业判据：各自技能入口、对应方法模块及专业审查模块；本契约不复制其全文。
 - P12提示词审查：shot-prompt-design/references/prompt-quality-review.md 中N2D-P12-M08。

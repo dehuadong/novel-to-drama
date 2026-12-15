@@ -230,11 +230,12 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertNotIn("按需", preview)
 
     def test_p11_controller_routes_all_intents_to_registered_sources(self):
-        section = self.controller.split("### P11横向专业调用", 1)[1].split("### P10—P14", 1)[0]
+        routing = (SKILL_ROOT / "storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
+        section = routing.split("### P11横向专业调用", 1)[1].split("## 资源装配与授权", 1)[0]
         rows = [line.strip("|").replace(chr(96), "").split("|") for line in section.splitlines()
                 if line.startswith("|") and "N2D-ENTRY-P11-" in line]
         self.assertEqual(len(rows), len(P11_HORIZONTAL_SKILLS))
-        refs = CONTROLLER.parent / "references"
+        refs = SKILL_ROOT / "storyboard-director/references"
         tasks = {x["id"]: x for x in json.loads((refs / "task-definitions.json").read_text(encoding="utf-8"))["tasks"]}
         resources = {x["id"]: x for x in json.loads((refs / "resource-registry.json").read_text(encoding="utf-8"))["resources"]}
         examples = {"ACT": "听到名字", "CAM": "跟拍方向", "BLOCK": "让出通道", "EDIT": "反应镜",
@@ -287,18 +288,20 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
 
     def test_p11_director_dispatch_and_recovery_boundaries(self):
         director = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
-        for title, source in (("P11横向专业调用", self.controller), ("P11横向调用契约", self.workflow)):
-            self.assertIn(title, director)
-            self.assertIn(title, source)
+        routing = (SKILL_ROOT / "storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
+        workflow = (SKILL_ROOT / "storyboard-director/references/production-workflow-anchors.md").read_text(encoding="utf-8")
+        self.assertIn("P11横向专业调用", routing)
+        self.assertIn("P11横向调用契约", workflow)
+        self.assertIn("storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING", director)
         self.assertIn("不能用概括方法替代专业调用", director)
-        self.assertIn("不要求先运行整场链", self.controller)
-        self.assertIn("两者不写回", self.controller)
-        self.assertIn("仅调整生成段边界归P12", self.controller)
-        self.assertIn("配音归P13", self.controller)
-        mixed = next(line for line in self.controller.splitlines() if "落地失衡" in line)
+        self.assertIn("不要求先运行整场链", routing)
+        self.assertIn("两者不写回", routing)
+        self.assertIn("仅调整生成段边界归P12", routing)
+        self.assertIn("配音归P13", routing)
+        mixed = next(line for line in routing.splitlines() if "落地失衡" in line)
         self.assertEqual(P11_HORIZONTAL_TASK.findall(mixed),
                          [("REAL", "02"), ("MARTIAL", "02"), ("FANTASY", "02")])
-        contract = self.workflow.split("## P11横向调用契约", 1)[1].split("## 阶段—", 1)[0]
+        contract = workflow.split("## P11横向调用契约", 1)[1]
         for term in ("纯诊断与审查", "professional-review-contract.md", "N2D-P11-BLOCK-T02",
                      "N2D-P11-CAM-T02", "仅编译错误留在P12", "project affected", "恢复原任务及原位置"):
             self.assertIn(term, contract)

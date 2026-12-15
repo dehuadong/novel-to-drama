@@ -9,6 +9,25 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
     def read(self, path):
         return (ROOT / path).read_text(encoding="utf-8")
 
+    def test_production_controller_defines_only_its_own_input_contract(self):
+        controller = self.read(".agents/skills/storyboard-director/SKILL.md")
+        for term in ("P10—P14 制作提示词开发", "用户明确指定的剧本文件", "只读制作输入", "production-project.json", "production-state.json"):
+            self.assertIn(term, controller)
+        for term in ("P1—P9", "P9 accepted", "READY_FOR_HANDOFF", "drama-director", "ancient-text-to-drama"):
+            self.assertNotIn(term, controller)
+
+    def test_production_controller_uses_registered_horizontal_routing_resources(self):
+        controller = self.read(".agents/skills/storyboard-director/SKILL.md")
+        routing = self.read(".agents/skills/storyboard-director/references/p11-horizontal-routing.md")
+        workflow = self.read(".agents/skills/storyboard-director/references/production-workflow-anchors.md")
+        registry = self.read(".agents/skills/storyboard-director/references/resource-registry.json")
+        for anchor in ("N2D-P11-HORIZONTAL-ROUTING", "N2D-P11-HORIZONTAL-CALL-CONTRACT"):
+            self.assertIn(anchor, controller + routing + workflow + registry)
+        for skill in ("acting-performance-design", "cinematography-design", "scene-blocking-design",
+                      "editing-and-transition-design", "realistic-combat-design", "martial-combat-design",
+                      "fantasy-combat-design"):
+            self.assertIn(skill, routing)
+
     def test_p10_visual_asset_references_are_wired(self):
         skill = self.read(".agents/skills/visual-asset-prompt-design/SKILL.md")
         for ref in ("visual-style-and-character-assets.md", "scene-prop-vfx-assets.md"):
@@ -41,7 +60,9 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn("<!-- N2D-P11-TPL-ACTION -->", action_template)
         self.assertIn("<!-- N2D-P11-TPL-VFX -->", vfx_template)
         self.assertIn("references/combat-construction-and-load.md", skill)
-        self.assertIn("../fantasy-combat-design/references/templates-and-review.md", skill)
+        self.assertIn("storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING", skill)
+        self.assertIn("storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT", skill)
+        self.assertIn("fantasy-combat-design/references/templates-and-review.md#N2D-P11-TPL-VFX", skill)
 
     def test_p12_shared_reference_method_and_asset_roles(self):
         skill = self.read(".agents/skills/shot-prompt-design/SKILL.md")

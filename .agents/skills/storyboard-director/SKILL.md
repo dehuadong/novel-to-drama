@@ -83,6 +83,8 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 | 武侠动作 | `martial-combat-design` | 武侠动作设计、武器/招式与动作节奏 |
 | 玄幻动作 | `fantasy-combat-design` | 术法、特效动作机制、视觉反馈及规则连续性 |
 
+完整专业任务分流及授权执行必须读取 `references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 与 `references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`。
+
 ### 路由执行规则
 
 1. 先判定任务是新建、完整阶段执行、局部修订、诊断审查、专业事实回退或既有成果恢复。

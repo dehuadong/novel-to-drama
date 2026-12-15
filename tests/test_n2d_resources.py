@@ -497,6 +497,19 @@ class ResourceTests(unittest.TestCase):
                 loaded = resource(resource_id)
                 self.assertIn(resource_registry[resource_id]["anchor"], loaded["content"])
 
+    def test_p11_horizontal_routing_resources_are_registered_and_resolvable(self):
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "resource-registry.json", "resources")
+        for resource_id, anchor in (
+            ("p11-horizontal-routing", "N2D-P11-HORIZONTAL-ROUTING"),
+            ("p11-horizontal-call-contract", "N2D-P11-HORIZONTAL-CALL-CONTRACT"),
+        ):
+            with self.subTest(resource=resource_id):
+                self.assertIn(resource_id, registry)
+                loaded = resource(resource_id)
+                self.assertIn(anchor, loaded["content"])
+                self.assertEqual(registry[resource_id]["anchor"], anchor)
+
     def test_p11_t04_storyboard_artifact_condition_loads_registered_m08(self):
         root = Path(__file__).resolve().parents[1]
         resource_registry = index(root, "resource-registry.json", "resources")
@@ -779,9 +792,10 @@ class ResourceTests(unittest.TestCase):
     def test_p14_entry_does_not_require_p9_phase_acceptance(self):
         root = Path(__file__).resolve().parents[1]
         skill = (root / ".agents/skills/ai-production-prompt-development/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("P0确认的可用剧本", skill)
-        self.assertIn("不要求P9阶段已启用、accepted或其管理文件", skill)
-        self.assertNotIn("P10以P9正式剧本为输入", skill)
+        self.assertIn("P0-B确认的可用只读剧本", skill)
+        self.assertIn("不擅自修改正式剧本", skill)
+        self.assertNotIn("P9", skill)
+        self.assertNotIn("READY_FOR_HANDOFF", skill)
 
 
     def test_act_tasks_are_registered_independently_with_complete_module_anchors(self):

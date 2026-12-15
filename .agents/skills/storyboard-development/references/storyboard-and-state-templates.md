@@ -552,8 +552,8 @@ N2D-P11-M09不拥有各专业方法的判据，不是统一评分器、专业方
 
 **所有N2D-P11-M09整场审查、跨专业协调、局部返工及复验任务，必须完整读取：**
 - 本节N2D-P11-M09全文；
-- `.agents/skills/storyboard-development/references/professional-review-contract.md` 全文；
-- `.agents/skills/visual-asset-prompt-design/references/style-library-translation.md`（N2D-STYLE-TRANSLATE），核对已确认风格基准及本次实际变化；
+- `professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 全文；
+- `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`（N2D-STYLE-TRANSLATE），核对已确认风格基准及本次实际变化；
 - 本次实际审查对象、源稿及其可验证版本。
 
 按实际审查范围补充以下必读资源，不得以熟悉模板或时间限制跳过已触发资源：
