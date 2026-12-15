@@ -241,6 +241,26 @@ class ProductionRuntimeTests(unittest.TestCase):
                                              "evidence": [self.horizontal_ref("review")]})
         self.assertEqual(json.loads(self.state.read_text()), origin)
 
+    def test_dir_t01_design_checkpoints_pauses_recovers_and_returns_to_origin(self):
+        origin = self.horizontal_setup()
+        keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",
+                "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
+        context = dict.fromkeys(keys, False)
+        req = self.horizontal_request("N2D-P11-DIR-T01", "design", "dir-design", context=context)
+        self.horizontal_action("start", req)
+        self.horizontal_action("checkpoint", {"instance_id": "dir-design",
+                                                 "completed_boundary": "scene-1/beat-2"})
+        self.horizontal_action("pause", {"instance_id": "dir-design",
+                                          "completed_boundary": "scene-1/beat-2",
+                                          "question": "confirm narrative intention"})
+        recovered = self.run_cli("recover")["result"]["horizontal_context"]
+        self.assertEqual(recovered["task_id"], "N2D-P11-DIR-T01")
+        self.assertEqual(recovered["completed_boundary"], "scene-1/beat-2")
+        self.horizontal_action("resume", {"instance_id": "dir-design", "resolved": True})
+        self.horizontal_action("complete", {"instance_id": "dir-design", "reviewed": True,
+                                             "evidence": [self.horizontal_ref("review")]})
+        self.assertEqual(json.loads(self.state.read_text()), origin)
+
     def test_dir_t02_revision_requires_authorization_and_p11_source_then_restores_origin(self):
         origin = self.horizontal_setup()
         keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",
