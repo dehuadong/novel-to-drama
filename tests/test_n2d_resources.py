@@ -779,9 +779,10 @@ class ResourceTests(unittest.TestCase):
     def test_p14_entry_does_not_require_p9_phase_acceptance(self):
         root = Path(__file__).resolve().parents[1]
         skill = (root / ".agents/skills/ai-production-prompt-development/SKILL.md").read_text(encoding="utf-8")
-        self.assertIn("P0确认的可用剧本", skill)
-        self.assertIn("不要求P9阶段已启用、accepted或其管理文件", skill)
-        self.assertNotIn("P10以P9正式剧本为输入", skill)
+        self.assertIn("P0-B确认的可用只读剧本", skill)
+        self.assertIn("不擅自修改正式剧本", skill)
+        self.assertNotIn("P9", skill)
+        self.assertNotIn("READY_FOR_HANDOFF", skill)
 
 
     def test_act_tasks_are_registered_independently_with_complete_module_anchors(self):
