@@ -164,6 +164,8 @@ class ProductionRuntimeTests(unittest.TestCase):
         state = json.loads(self.state.read_text())
         state.update(current_task="N2D-P11-T05", status="in_progress",
                      open_questions=["unrelated decision"])
+        # "review" is a pre-registered distinct evidence reference fixture for
+        # the state-layer contract only; this does not prove N2D-RECORD index/query support.
         for ident in ("board", "review"):
             (self.project / (ident + ".md")).write_text(ident, encoding="utf-8")
             state["artifacts"].append({"artifact_id": ident, "path": ident + ".md",
