@@ -29,7 +29,7 @@
 | AUD-D4-012 | D4/D5 | P10-T04在横向路由中按对象选择模块：场景母版RT-03不列M05道具模块，单独道具RT-04不列M04场景模块；但task-definitions将M04/M05/M06/M09全部设为T04必需资源，无法按对象缩小装配，存在过度加载与路由清单不一致 | resolved | S2 |
 | AUD-D4-013 | D4 | P10-T03允许character_board=char-8并只装配八格模板，但八格模板明文要求图像输入侧引用对应四格身份母版；任务定义没有要求验证该四格母版已存在或已规划。`tests/fixtures/p10_prompt_examples.json`的CHAR-8示例也标记planned但references为空、正文未说明四格母版引用，可能把补充细节板示范成独立身份板 | resolved | S1 |
 | AUD-D1-001 | D1 | 十个技能description逐项核对后，description本身的阶段范围/主要能力/边界总体准确；但总控SKILL第47行称“P10—P14由ai-production-prompt-development统筹”，与同一文件阶段路由表及P14技能正文不一致：P10—P13由各自专项技能执行，P14仅负责全量审查/交付，真正的全局统筹由ancient-text-to-drama承担。该措辞可能导致模型将P10—P13任务误路由至P14 | resolved | S1 |
-| AUD-D3-001 | D3 | P0—P14人工路由矩阵及当前33项RT-01—RT-33确定性自然语言fixture覆盖主要阶段/对象，测试断言阶段覆盖、入口/任务/模块解析、局部修订边界及部分回退恢复；仍未进行独立真实模型盲测，尤其局部修订、混合请求、跨阶段回源及新会话恢复的模型实际选择行为 | confirmed | S1 |
+| AUD-D3-001 | D3 | P0—P14人工路由矩阵及当前34项RT-01—RT-34确定性自然语言fixture覆盖主要阶段/对象（RT-34为用户直接提供现成剧本、独立进入production），测试断言阶段覆盖、入口/任务/模块解析、局部修订边界及部分回退恢复；仍未进行独立真实模型盲测，尤其局部修订、混合请求、跨阶段回源及新会话恢复的模型实际选择行为 | confirmed | S1 |
 | AUD-D5-002 | D5 | P11—P14全部正式模块（P11-M01—M09、P12-M01—M08、P13-M01—M04、P14-M01—M05）、对应模板、任务定义、资源注册和相关测试已完成静态交叉核对；未发现新的专业规则正文互相冲突。发现的调用漏载和测试覆盖缺口分别由AUD-D4-003、AUD-D4-015、AUD-D7-005、AUD-D7-017、AUD-D7-020追踪，不属于专业规则语义冲突 | not_an_issue | S1 |
 | AUD-D5-003 | D5/D6 | 旧布局`n2d_validation.py`仍保留来源登记及附属文档要求；该旧核验器已退役，不用于当前P1或任何新版项目验收，无需修复其历史规则，也不得将其要求带入新版技能 | not_an_issue | S1 |
 | AUD-D2-001 | D2 | 旧布局核验器的`UPSTREAM`图仍将P10依赖P9 accepted；该旧门禁属于已退役体系，不再用于新项目、既有项目续作或当前验收。无需修复或与新版规则兼容 | not_an_issue | S2 |
@@ -136,6 +136,11 @@
 | AUD-D7-021 | D7 | `test_ci_scope_policy.py::test_developer_tests_do_not_read_real_project_directories`只拦截`ROOT / "projects/"`和`ROOT / Path("projects/")`两种字面写法；`test_n2d_configured_validation.py::test_legacy_actual_records`使用`Path(__file__).resolve().parents[1] / "projects/san-sui-ping-yao"`访问真实作品目录，因此现有策略测试漏检，不能证明测试集与真实项目数据隔离 | resolved | S2 |
 | AUD-D4-016 | D4/D7 | 旧包装器、legacy子命令和--project别名已删除，但scripts/n2d_validation.py仍保留旧Validator类及旧cli(mode, argv)；tests/test_n2d_validation.py仍调用旧实现并被CI执行，旧体系未彻底退役 | confirmed | G01第四批：确认旧Validator与旧项目测试仍在活动源码/CI范围；新版validate_configured/check_prompt_references/validate_skills须保留 |
 | AUD-D4-008 | D4/D5 | 经重新读取当前`tests/fixtures/cross_stage_skill_routing_cases.json`，RT-13完整重做P11只列M01—M04、M07—M09，并未把M05/M06列为必需模块；task-definitions将M05/M06按动作复杂度/术法VFX条件加载，fixture与任务条件一致。原登记依据与当前文件不符，撤销该问题 | not_an_issue | S2 |
+
+
+| AUD-D1-003 | D1 | P11 的 `N2D-P11-M01` 已覆盖基础场次目标、人物目标/障碍/策略、观众/人物知识差、节拍和情绪锚点；但缺少系统的导演剧本解读、叙事视角/聚焦、观众信息控制、跨场观众情绪架构、叙事时空和视觉母题方法，且没有独立设计/诊改/审查任务入口 | confirmed | S2 |
+| AUD-D3-003 | D3 | 最新 main 的 P11 横向路由只有 ACT/CAM/BLOCK/EDIT/REAL/MARTIAL/FANTASY 七个专业入口；34 项自然语言 fixture 未覆盖导演读本、叙事视角/聚焦、观众信息揭示、跨场情绪张力、视觉母题或 VO/OS 叙事功能的独立请求，当前无法验证这些请求的稳定任务/资源路由 | confirmed | S2 |
+| AUD-D7-093 | D7 | 当前 P11 测试覆盖任务注册、资源装配、状态结构和七个横向包的部分专业方法，但没有导演叙事视角/聚焦、观众信息控制、悬念揭示、跨场情绪张力、叙事时空和视觉母题的语义正反例及跨包合成测试，无法证明导演叙事方法被正确执行 | confirmed | S2 |
 
 
 ## 2. 首轮证据位置与跨阶段核查记录
@@ -615,7 +620,7 @@ PR #183，核验提交 `b43c6141d961a6a1f4826dbef59596af4c6cef9c`；CI 481970871
 | AUD-D1-002 | D1 | `storyboard-development` frontmatter description现明确声明整场与分镜诊断、导演层专业审查、获授权局部修订及修订后复验；独立表演/摄影/调度/剪辑/动作请求仍直接分流对应横向专业技能，静态一致性测试保护入口声明与正文T05审查契约。此证据验证技能入口描述和静态路由边界，不代表真实模型盲测或运行时识别率 | resolved | S2 |
 
 | AUD-D2-002 | D2 | 七个P11横向专业包有21项独立任务定义，但默认`task-log.json`仅预置纵向T01—T05；权威规范未说明横向任务是否动态登记或由何种既有状态记录承载，跨会话状态恢复可能缺少明确承载依据；尚未证明实际状态丢失 | needs_research | S2 |
-| AUD-D3-002 | D3 | 历史`P0-P14-routing-and-rule-matrix.md`仍记载自动化fixture只有14项；当前`cross_stage_skill_routing_cases.json`及`test_cross_stage_skill_routing.py`已明确为33项RT-01—RT-33，历史审查说明过期，可能误导覆盖范围判断 | confirmed | S2 |
+| AUD-D3-002 | D3 | 历史`P0-P14-routing-and-rule-matrix.md`仍记载自动化fixture只有14项；当前`cross_stage_skill_routing_cases.json`有34项RT-01—RT-34，历史审查说明仍记载33项且测试方法名仍为`test_thirty_three_scenarios_are_present_and_unique`（断言已检查34项），可能误导覆盖范围判断 | confirmed | S2 |
 
 
 ### I11-06（D5）复核记录
