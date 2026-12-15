@@ -230,6 +230,12 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.horizontal_action("start", req)
         before = (self.project / "board.md").read_bytes()
         baseline = self.run_cli("project", "context", "--workline", "line-a", success=False)["result"]
+        change = self.root / "change.json"
+        change.write_text(json.dumps(self.horizontal_ref("board")))
+        def affected():
+            return self.run_cli("project", "affected", "--workline", "line-a",
+                                "--input", str(change), success=False)["result"]
+        baseline_affected = affected()
         for index, (field, value) in enumerate((("instance_id", "wrong"), ("locator", "wrong"),
                              ("definition_version", "wrong"), ("range", "wrong"),
                              ("script_revision", "wrong"), ("source_refs", []),
@@ -240,7 +246,7 @@ class ProductionRuntimeTests(unittest.TestCase):
             ref = self.register_review_evidence("bad-" + str(index) + "-" + field, **{field: value})
             self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
                                                 "evidence": [ref]}, success=False)
-        duplicate = self.register_review_evidence("multiple-records")
+        self.register_review_evidence("multiple-records")
         path = self.project / "multiple-records.md"
         path.write_text(path.read_text() * 2, encoding="utf-8")
         self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
@@ -257,6 +263,7 @@ class ProductionRuntimeTests(unittest.TestCase):
         normal = self.run_cli("project", "context", "--workline", "line-a", success=False)["result"]
         self.assertFalse(any(r["kind"] == "professional_review" for r in normal["records"]))
         self.assertEqual(normal, baseline)
+        self.assertEqual(affected(), baseline_affected)
         self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
                                             "evidence": [ref]})
         self.assertEqual((self.project / "board.md").read_bytes(), before)
