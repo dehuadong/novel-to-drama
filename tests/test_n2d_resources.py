@@ -785,7 +785,7 @@ class ResourceTests(unittest.TestCase):
 
     def test_workflow_navigation_lists_complete_task_ranges(self):
         root = Path(__file__).resolve().parents[1]
-        anchors = (root / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
+        anchors = (root / ".agents/skills/storyboard-director/references/production-workflow-anchors.md").read_text(encoding="utf-8")
         for phase, last in (("P12", 5), ("P13", 4), ("P14", 5)):
             self.assertIn(f"N2D-{phase}-T01—N2D-{phase}-T{last:02d}", anchors)
 
