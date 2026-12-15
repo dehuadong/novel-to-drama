@@ -356,7 +356,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertIn("N2D-P11-DIR-T03", t05)
         self.assertIn("局部叙事问题直接进入 DIR-T02 或 DIR-T03", routing)
         self.assertIn("不要求先运行整场链", routing)
-        self.assertIn("storyboard-development 保持唯一整场导演协调主体", mapping)
+        self.assertIn("整场导演将适用结论转化", mapping)
+        self.assertIn("T05 汇总 DIR-T03", mapping)
 
     def test_dir_cross_package_boundary_matrix_routes_by_object_not_keyword(self):
         routing = resource("n2d-p11-dir-m01")["content"]
