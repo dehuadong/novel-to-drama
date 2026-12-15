@@ -1569,7 +1569,7 @@
       "id": "RT-36",
       "scenario": "视角关键词实际指摄影机观察位置",
       "current_phase": "P11",
-      "intent": "local_revision",
+      "intent": "cross_stage_diagnosis",
       "user_request": "这个镜头的视角太低了，摄影机应从人物肩后观察，只调整机位高度和焦点，不改观众知道的信息。",
       "routes": [
         {
