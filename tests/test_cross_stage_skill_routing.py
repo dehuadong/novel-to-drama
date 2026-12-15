@@ -55,11 +55,11 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         cls.p11_routing = (ROOT / ".agents/skills/storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
         cls.agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 
-    def test_thirty_three_scenarios_are_present_and_unique(self):
-        self.assertEqual(len(self.cases), 34)
-        self.assertEqual(len(self.by_id), 34)
+    def test_thirty_nine_scenarios_are_present_and_unique(self):
+        self.assertEqual(len(self.cases), 39)
+        self.assertEqual(len(self.by_id), 39)
         self.assertEqual(
-            {f"RT-{i:02d}" for i in range(1, 35)},
+            {f"RT-{i:02d}" for i in range(1, 40)},
             set(self.by_id),
         )
 
@@ -74,7 +74,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                         active_controller = self.screenplay_controller
                     elif route["skill"] == "storyboard-director":
                         active_controller = self.production_controller
-                    elif route["skill"] in {"acting-performance-design", "cinematography-design", "scene-blocking-design", "editing-and-transition-design", "realistic-combat-design", "martial-combat-design", "fantasy-combat-design"}:
+                    elif route["skill"] in {"acting-performance-design", "cinematography-design", "scene-blocking-design", "editing-and-transition-design", "realistic-combat-design", "martial-combat-design", "fantasy-combat-design", "director-narrative-design"}:
                         active_controller = self.p11_routing
                     elif route["entry"] in {f"N2D-ENTRY-P{i}" for i in range(1, 10)}:
                         active_controller = self.screenplay_controller
