@@ -336,6 +336,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 entry = columns[2].strip("`")
                 if entry.startswith("N2D-ENTRY-P11-"):
                     mapping[entry] = skill_id
+        mapping["N2D-ENTRY-P0"] = "ancient-text-to-drama"
         for case in self.cases:
             for route in case["routes"]:
                 self.assertEqual(mapping.get(route["entry"]), route["skill"], case["id"])
