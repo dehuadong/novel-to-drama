@@ -1,4 +1,5 @@
 > 将 `<SKILLS_DIR>` 替换为实际技能集合目录（包含各技能 ID 子目录的父目录）。它是文档占位符，不是字面目录名或环境变量；命令路径请整体保留引号。
+> 运行时从当前脚本位置发现技能集合目录；仓库根目录默认通过 Git worktree 向上发现。技能包脱离 Git worktree 独立安装时，需显式设置 `N2D_REPOSITORY_ROOT` 指向项目根目录。
 
 # storyboard-director 独立制作命令行
 
