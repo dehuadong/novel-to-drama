@@ -1601,7 +1601,7 @@ class FantasyResourceTests(unittest.TestCase):
                 files.setdefault(entry["path"], []).append(combined[rid])
         self.assertEqual(len(files), 11)
         for path, fragments in files.items():
-            source = (root / path).read_text(encoding="utf-8")
+            source = (root / ".agents" / "skills" / path).read_text(encoding="utf-8")
             self.assertEqual("".join(sorted(fragments, key=source.index)), source, path)
 
     def test_camera_section_boundaries(self):
@@ -1676,7 +1676,7 @@ class FantasyResourceTests(unittest.TestCase):
 
     def test_act_au_dictionary_covers_source_inventory_and_separates_non_au_signals(self):
         root = Path(__file__).resolve().parents[1]
-        path = root / "acting-performance-design/references/facs-au-dictionary.md"
+        path = root / ".agents" / "skills" / "acting-performance-design/references/facs-au-dictionary.md"
         self.assertTrue(path.is_file(), "ACT-M05 complete AU dictionary must exist")
         content = path.read_text(encoding="utf-8")
         for section in (
@@ -1800,7 +1800,7 @@ class ActEmotionRecipeTests(unittest.TestCase):
         self.assertEqual(sum(item["path"] == path for item in registry.values()), 1)
         self.assertEqual(sum(item.get("anchor") == entry["anchor"] for item in registry.values()), 1)
 
-        source = (root / path).read_text(encoding="utf-8")
+        source = (root / ".agents" / "skills" / path).read_text(encoding="utf-8")
         loaded = resource(rid, root=root)
         self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
         # Reconstruct the upstream source file (excluding our anchor marker and local provenance appendix)
