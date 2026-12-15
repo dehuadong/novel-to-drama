@@ -19,14 +19,14 @@ REFERENCE_TARGETS = P11_SKILLS | {
     "shot-prompt-design",
 }
 RELATIVE_CROSS_SKILL = re.compile(
-    r"(?:\\.\\./)+(?P<target>[a-z0-9-]+)/(?:references/|SKILL\\.md)"
+    r"(?:\.\./)+(?P<target>[a-z0-9-]+)/(?:references/|SKILL\.md)"
 )
 PHYSICAL_CROSS_SKILL = re.compile(
-    r"\\.agents/skills/(?P<target>[a-z0-9-]+)/(?:references/|SKILL\\.md)"
+    r"\.agents/skills/(?P<target>[a-z0-9-]+)/(?:references/|SKILL\.md)"
 )
 LOGICAL_REFERENCE = re.compile(
     r"(?<![A-Za-z0-9_./-])(?P<target>[a-z0-9-]+)/"
-    r"(?:(?:references/(?P<file>[A-Za-z0-9._-]+\\.md))|(?P<skill_file>SKILL\\.md))"
+    r"(?:(?:references/(?P<file>[A-Za-z0-9._-]+\.md))|(?P<skill_file>SKILL\.md))"
     r"(?P<anchor>#[A-Za-z0-9_-]+)?"
 )
 
@@ -44,7 +44,7 @@ def validate_reference(source_skill, target_skill, target_path, anchor, exists, 
 
 def anchor_count(text, anchor):
     return len(re.findall(
-        rf"(?m)^<!--\\s*{re.escape(anchor)}(?:\\s*\\||\\s*-->)",
+        rf"(?m)^<!--\s*{re.escape(anchor)}(?:\s*\||\s*-->)",
         text,
     ))
 
@@ -87,8 +87,9 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
         self.assertEqual(violations, [], "\\n".join(violations))
 
     def test_reference_validator_rejects_relative_physical_missing_and_ambiguous_targets(self):
-        self.assertIn("../cinematography-design/references/camera-core.md", "../cinematography-design/references/camera-core.md")
-        self.assertIn(".agents/skills/cinematography-design/references/camera-core.md", ".agents/skills/cinematography-design/references/camera-core.md")
+        self.assertIsNotNone(RELATIVE_CROSS_SKILL.search("../cinematography-design/references/camera-core.md"))
+        self.assertIsNotNone(PHYSICAL_CROSS_SKILL.search(".agents/skills/cinematography-design/references/camera-core.md"))
+        self.assertIsNone(RELATIVE_CROSS_SKILL.search("cinematography-design/references/camera-core.md#N2D-P11-CAM-M01"))
         self.assertEqual(
             validate_reference("acting-performance-design", "cinematography-design",
                                "references/camera-core.md", "", True, 0)[0],
