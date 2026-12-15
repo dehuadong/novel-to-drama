@@ -38,9 +38,9 @@ description: 为获准剧本中的武侠身法、兵器表现、招式风格、�
 | 招式、角色武学风格、兵器或场景视觉预设 | 先完整读取 `references/martial-combat-index.md`（`N2D-P11-MARTIAL-M04`），再按索引读取 `references/character-martial-styles.md`、`references/scene-and-visual-style-presets.md`及明确对应资源 |
 | 多人交锋、群战、主行动线、群体焦点或跨段多人连续 | `references/group-action.md`（`N2D-P11-MARTIAL-M05`）；空间/群像分配同时调用 `../scene-blocking-design/SKILL.md` |
 | 所有交付、诊改、专业审查、授权修订及复验 | `references/templates-and-review.md`（`N2D-P11-MARTIAL-M06`） |
-| 涉及人物/兵器/道具动态状态、持有、位置、伤损或跨镜连续 | `.agents/skills/storyboard-development/references/world-state-contract.md`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源 |
-| 复杂动作构思、因果或负载 | `.agents/skills/storyboard-development/references/combat-construction-and-load.md`及共享资源中的 N2D-P11-TPL-ACTION |
-| 跨专业返修、授权、影响分析和原任务恢复 | `.agents/skills/storyboard-development/references/professional-review-contract.md` |
+| 涉及人物/兵器/道具动态状态、持有、位置、伤损或跨镜连续 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源 |
+| 复杂动作构思、因果或负载 | `storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`及共享资源中的 N2D-P11-TPL-ACTION |
+| 跨专业返修、授权、影响分析和原任务恢复 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 
 ## 独立任务装配
 
