@@ -40,7 +40,7 @@ description: 根据已确认的导演镜头任务、P10媒介与场景事实及P
 | 光源、阴影、曝光、色温、气氛介质、摄影质感或材质可读性 | `references/lighting-color-and-texture.md`（`N2D-P11-CAM-M06`） |
 | 涉及人物/道具/空间动态状态、路径、持物或跨镜继承 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源 |
 | 涉及真实空间位置、路径、出入口、站位或群像分配 | 调用 `scene-blocking-design` 并读取其对应完整空间/群像方法；摄影几何问题仍由CAM负责 |
-| 涉及动作机制或术法事实 | 调用对应REAL、MARTIAL或FANTASY专业方法；摄影不得推断动作结果或新增特效 |
+| 涉及动作机制或术法事实 | 调用 `realistic-combat-design`、`martial-combat-design` 或 `fantasy-combat-design` 对应专业方法；摄影不得推断动作结果或新增特效 |
 | 跨专业返修、影响分析、授权及原任务恢复 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 
 ## 独立任务资源装配与专业协作
