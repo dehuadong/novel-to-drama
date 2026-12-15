@@ -16,15 +16,11 @@ def compile_prompt(kind, payload, *, resolved_records=None):
     if isinstance(payload, dict) and "style_ref" in payload:
         import hashlib
         import json
-        import importlib.util
-        from pathlib import Path
+        from production_runtime import load_registered_module
         ref = payload["style_ref"]
         if not isinstance(ref, dict) or not isinstance(ref.get("id"), str) or not isinstance(ref.get("version"), str):
             raise ConfigError("INVALID_STYLE_REF", str(ref))
-        path = Path(__file__).resolve().parents[2] / "visual-asset-prompt-design/scripts/style_library.py"
-        spec = importlib.util.spec_from_file_location("n2d_style_library", path)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        module = load_registered_module("n2d_style_library")
         try:
             card = module.query(module.LIB, "get", key=ref["id"])["card"]
         except (ValueError, OSError, KeyError, TypeError) as exc:
