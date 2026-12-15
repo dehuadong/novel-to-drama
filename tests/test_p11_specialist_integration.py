@@ -385,6 +385,19 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertIn("ACT 提供可见反应", horizontal)
         self.assertIn("DIR 决定观众信息边界", horizontal)
 
+    def test_dir_i05_manual_harness_matrix_covers_methods_boundaries_and_lifecycle(self):
+        matrix = (ROOT / "tests/fixtures/p11-dir-i05-manual-harness-cases.md").read_text(encoding="utf-8")
+        for number in range(1, 11):
+            self.assertIn(f"DIR-M{number:02d}", matrix)
+        for task_id in ("DIR-T01", "DIR-T02", "DIR-T03"):
+            self.assertIn(task_id, matrix)
+        for owner in ("CAM", "ACT", "BLOCK", "EDIT", "P10", "P12", "P13",
+                      "REAL / MARTIAL / FANTASY", "DIR information boundary"):
+            self.assertIn(owner, matrix)
+        self.assertIn("not evidence that a Harness run occurred", matrix)
+        self.assertIn("does not execute or validate a model's judgment", matrix)
+        self.assertIn("distinct evidence reference", matrix)
+
     def test_retired_legacy_modules_are_not_registered_or_loadable(self):
         registry = index(ROOT, "resource-registry.json", "resources")
         for number in range(2, 7):
