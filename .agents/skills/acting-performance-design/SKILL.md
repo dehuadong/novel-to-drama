@@ -51,7 +51,7 @@ description: 为获准剧本中的角色设计可观察表演、身体事务、�
 
 - 纯诊断/审查只提交症状、证据、原因判断、影响和建议，不写回。
 - 只有明确授权修订才修改ACT责任源；使用既有版本与 `project affected` 分析实际影响，复验后恢复原任务位置。
-- 剧本事件、人物关系或对白需要改变时退回剧本责任方；静态身份/服饰错误回P10；空间站位/群像分配回 `../scene-blocking-design/SKILL.md`；摄影可见性回 `../cinematography-design/SKILL.md`；切点回 `../editing-and-transition-design/SKILL.md`；动作机制回 `../realistic-combat-design/SKILL.md`、`../martial-combat-design/SKILL.md` 或 `../fantasy-combat-design/SKILL.md`；声音身份与制作回P13。
+- 剧本事件、人物关系或对白需要改变时退回剧本责任方；静态身份/服饰错误回P10；空间站位/群像分配回 ``scene-blocking-design``；摄影可见性回 ``cinematography-design``；切点回 ``editing-and-transition-design``；动作机制回 ``realistic-combat-design``、``martial-combat-design`` 或 ``fantasy-combat-design``；声音身份与制作回P13。
 - 未取得真实媒体时，只能报告文本、结构和设计逻辑检查，不宣称面部、运动、口型或声音效果已验证。
 
 不得为制造戏剧性虚构人物动机、前史、伤病、台词或情绪结果；不得将FACS用于现实人物心理判断，也不得将虚构表演转成现实伤害操作教程。
