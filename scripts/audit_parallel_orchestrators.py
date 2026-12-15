@@ -2,6 +2,7 @@
 """Produce a reproducible final audit of the two independent orchestrators."""
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
@@ -50,7 +51,15 @@ def phase_enum(schema, *path):
     return node["enum"]
 
 
-def main():
+def main(argv=None):
+    global ROOT, SKILLS, A, B
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo", type=Path, default=ROOT)
+    parser.add_argument("--skills-dir", type=Path, help="技能集合目录；默认 <repo>/.agents/skills")
+    args = parser.parse_args(argv)
+    ROOT = args.repo.expanduser().resolve()
+    SKILLS = args.skills_dir.expanduser().resolve() if args.skills_dir else ROOT / ".agents" / "skills"
+    A, B = SKILLS / "drama-director", SKILLS / "storyboard-director"
     a_project = json_file(A / "references/screenplay-project.schema.json")
     a_state = json_file(A / "references/screenplay-state.schema.json")
     b_project = json_file(B / "references/production-project.schema.json")
