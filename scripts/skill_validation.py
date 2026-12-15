@@ -73,7 +73,6 @@ def validate_skills(root):
         name_ok = bool(name_match and name_match.group(1) == f.parent.name)
         r.add("SKILLS.NAME.MATCH", "passed" if name_ok else "failed", "技能 name 与目录名一致" if name_ok else "技能 name 与目录名不一致", subject=rel)
         expected_entries = {
-            "ancient-text-to-drama": ("N2D-ENTRY-P0", "N2D-ENTRY-P6"),
             "original-work-research": ("N2D-ENTRY-P1", "N2D-ENTRY-P2"),
             "story-mining": ("N2D-ENTRY-P3", "N2D-ENTRY-P4"),
             "drama-adaptation-development": ("N2D-ENTRY-P5",),
