@@ -1909,8 +1909,9 @@ class HorizontalDispatchTests(unittest.TestCase):
         self.assertIn("n2d-p11-dir-t03", [item["id"] for item in t05["resources"]])
         without_review = task("N2D-P11-T05", context={"director_narrative_review": False})
         self.assertNotIn("n2d-p11-dir-t03", [item["id"] for item in without_review["resources"]])
-        for assembled in (t01, t05, without_review):
-            self.assertEqual(assembled["dependency_order"], [])
+        self.assertEqual(t01["dependency_order"], ["N2D-P10-T05"])
+        self.assertEqual(t05["dependency_order"], ["N2D-P11-T04"])
+        self.assertEqual(without_review["dependency_order"], ["N2D-P11-T04"])
 
     def test_extracted_director_tasks_preserve_specialist_handoffs(self):
         for number, packs in [(2, ("ACT", "BLOCK")), (3, ("CAM", "REAL", "MARTIAL", "FANTASY")),
