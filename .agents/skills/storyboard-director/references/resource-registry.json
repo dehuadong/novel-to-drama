@@ -1807,6 +1807,14 @@
       "version": "1",
       "anchor": "N2D-P11-DIR-M10",
       "include_nested_anchors": true
+    },
+    {
+      "id": "n2d-p11-dir-output-templates",
+      "path": "director-narrative-design/references/output-templates-and-artifact-mapping.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P11-DIR-OUTPUT-TEMPLATES",
+      "include_nested_anchors": false
     }
   ],
   "model_capabilities": [
