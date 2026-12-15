@@ -292,7 +292,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         workflow = (SKILL_ROOT / "storyboard-director/references/production-workflow-anchors.md").read_text(encoding="utf-8")
         self.assertIn("P11横向专业调用", routing)
         self.assertIn("P11横向调用契约", workflow)
-        self.assertIn("P11横向专业调用", director)
+        self.assertIn("storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING", director)
         self.assertIn("不能用概括方法替代专业调用", director)
         self.assertIn("不要求先运行整场链", routing)
         self.assertIn("两者不写回", routing)
