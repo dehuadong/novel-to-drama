@@ -32,7 +32,7 @@ _REGISTERED_MODULES = {
 _LOAD_ORDER = tuple(_REGISTERED_MODULES)
 
 
-def _repository_root() -> Path:
+def repository_root() -> Path:
     current = Path(__file__).resolve()
     for candidate in current.parents:
         marker = candidate / ".agents" / "skills" / "storyboard-director" / "SKILL.md"
@@ -48,7 +48,7 @@ def _registered_path(module_name: str) -> Path:
     if registration is None:
         raise RuntimeError(f"UNKNOWN_RUNTIME_MODULE: {module_name}")
     skill_id, filename = registration
-    root = _repository_root()
+    root = repository_root()
     skill_root = (root / ".agents" / "skills" / skill_id).resolve()
     scripts_root = (skill_root / "scripts").resolve()
     target = (scripts_root / filename).resolve()
