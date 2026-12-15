@@ -306,6 +306,118 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertIn("output-templates-and-artifact-mapping.md#N2D-P11-DIR-OUTPUT-TEMPLATES", skill)
         self.assertIn("output-templates-and-artifact-mapping.md#N2D-P11-DIR-OUTPUT-TEMPLATES", coordinator)
 
+    def test_dir_method_modules_have_positive_negative_cases_and_decision_oracles(self):
+        # These are authored-method coverage contracts, not model execution.
+        cases = {
+            1: ("四层读本", "实际交钥匙", "重病", "任何拟定画面描述回到"),
+            2: ("限制性聚焦", "轻咳", "友人的脸", "同一观众能接触到的信息"),
+            3: ("事实命题", "管家把账册藏入箱中", "删除前场所有线索", "每个关键揭示做反向验证"),
+            4: ("行动入口、过程、有效结果和出口", "姐姐请求弟弟暂缓离家", "每句台词一拍", "每拍有原文定位"),
+            5: ("人物情绪", "老工匠临行前反复擦拭旧牌匾", "高分值曲线", "不能以固定数值"),
+            6: ("故事世界的事件时序", "来信触发主人公回忆", "钥匙交付的事件登记为当下又交一次", "故事时序、叙述顺序、观众理解可区分"),
+            7: ("母题", "兄弟两次围桌吃饭", "黑色乌鸦", "画面保持字面事实成立"),
+            8: ("用户确认的类型", "掌柜与学徒的关系变化", "反派登场、反转、打脸", "没有相应剧本证据"),
+            9: ("真实可听和仅观众可听", "第一次见到师傅", "他背叛了我", "每段声部有剧本定位"),
+            10: ("顺读与反读", "茶叶托给信使", "第一场插入拆包镜", "非缺陷反证"),
+        }
+        self.assertEqual(set(cases), set(range(1, 11)))
+        for number, (concept, positive, negative, oracle) in cases.items():
+            resource_id = f"n2d-p11-dir-m{number:02d}"
+            with self.subTest(method=resource_id):
+                body = resource(resource_id)["content"]
+                self.assertIn(concept, body)
+                self.assertIn(positive, body)
+                self.assertIn(negative, body)
+                self.assertIn(oracle, body)
+                self.assertRegex(body, r"(?m)^## 1\.")
+                self.assertRegex(body, r"(?m)^## (?:[2-9]|10)\.")
+
+    def test_dir_vertical_coordination_and_direct_local_routing_are_distinct(self):
+        definitions = index(ROOT, "task-definitions.json", "tasks")
+        vertical = {key: definitions[key] for key in ("N2D-P11-T01", "N2D-P11-T05")}
+        self.assertIn("n2d-p11-dir-t01", vertical["N2D-P11-T01"]["required_resources"])
+        self.assertEqual(vertical["N2D-P11-T01"]["dependencies"], ["N2D-P10-T05"])
+        self.assertEqual(vertical["N2D-P11-T05"]["dependencies"], ["N2D-P11-T04"])
+        self.assertEqual(vertical["N2D-P11-T05"]["optional_context_choices"]["director_narrative_review"], [True, False])
+        conditional = [x for x in vertical["N2D-P11-T05"]["conditional_resources"]
+                       if x["resource_id"] == "n2d-p11-dir-t03"]
+        self.assertEqual(len(conditional), 1)
+        self.assertEqual(
+            {key: conditional[0]["condition"][key] for key in ("op", "key", "value")},
+            {"op": "eq", "key": "director_narrative_review", "value": True},
+        )
+        self.assertIs(conditional[0]["condition"].get("optional"), True)
+
+        t01 = resource("n2d-p11-t01")["content"]
+        t05 = resource("n2d-p11-t05")["content"]
+        mapping = resource("n2d-p11-m01")["content"]
+        routing = resource("p11-horizontal-routing")["content"]
+        self.assertIn("N2D-P11-DIR-T01", t01)
+        self.assertIn("N2D-P11-DIR-T03", t05)
+        self.assertIn("局部叙事问题直接进入 DIR-T02 或 DIR-T03", routing)
+        self.assertIn("不要求先运行整场链", routing)
+        self.assertIn("整场导演将适用结论转化", mapping)
+        self.assertIn("T05 汇总 DIR-T03", mapping)
+
+    def test_dir_cross_package_boundary_matrix_routes_by_object_not_keyword(self):
+        routing = resource("n2d-p11-dir-m01")["content"]
+        horizontal = resource("p11-horizontal-routing")["content"]
+        cases = (
+            ("观众跟谁知道/感知", "DIR"),
+            ("摄影机从哪里拍", "CAM"),
+            ("人物情绪与实际可见表演", "ACT"),
+            ("真实空间、站位及行动路径", "BLOCK"),
+            ("镜头组接与实际切点", "EDIT"),
+            ("静态资产身份及实体事实", "P10"),
+            ("具体声音与后期执行", "P13"),
+            ("视频生成段及提示词编译", "P12"),
+            ("写实、武侠及玄幻动作机制", "REAL / MARTIAL / FANTASY"),
+        )
+        for object_name, owner in cases:
+            with self.subTest(object=object_name):
+                self.assertIn(object_name, horizontal)
+                self.assertIn(owner, horizontal)
+        self.assertIn("不得按关键词机械触发 DIR", horizontal)
+        self.assertIn("观众跟谁知道/感知，归 DIR", horizontal)
+        self.assertIn("摄影机从哪里拍，归 CAM", horizontal)
+        self.assertIn("ACT 形成可执行表演", routing)
+        self.assertIn("CAM 核实观察方式", routing)
+        self.assertIn("ACT 提供可见反应", horizontal)
+        self.assertIn("DIR 决定观众信息边界", horizontal)
+
+    def test_dir_fact_source_and_narrative_unit_boundaries_remain_canonical(self):
+        beat = resource("n2d-p11-dir-m04")["content"]
+        time_space = resource("n2d-p11-dir-m06")["content"]
+        mapping = resource("n2d-p11-dir-output-templates")["content"]
+        coordinator = resource("n2d-p11-m01")["content"]
+        review_contract = resource("n2d-p11-professional-review-contract")["content"]
+        self.assertIn("节拍也不是镜头或生成段", beat)
+        self.assertIn("视频生成段及后期剪辑的技术时码不同", time_space)
+        for unit in ("scene/beat/shot/phase/panel", "scenes[].id", "beats[].id",
+                     "shots[].id", "phases[].id", "panels[].id"):
+            self.assertIn(unit, mapping)
+        self.assertIn("节拍等于镜头、面板、动作相位或生成段", mapping)
+        self.assertIn("DIR 不直接决定 shot 的 camera", mapping)
+        self.assertIn("N2D-P11-M07", review_contract)
+        self.assertIn("P10资产ID", review_contract)
+        self.assertIn("不以P11推断覆盖P10", review_contract)
+        self.assertIn("不复制十大方法", coordinator)
+        self.assertIn("不建立第二套导演分析事实源", coordinator)
+        self.assertNotIn("generation_segment_id", mapping)
+
+    def test_dir_i05_manual_harness_matrix_covers_methods_boundaries_and_lifecycle(self):
+        matrix = (ROOT / "tests/fixtures/p11-dir-i05-manual-harness-cases.md").read_text(encoding="utf-8")
+        for number in range(1, 11):
+            self.assertIn(f"DIR-M{number:02d}", matrix)
+        for task_id in ("DIR-T01", "DIR-T02", "DIR-T03"):
+            self.assertIn(task_id, matrix)
+        for owner in ("CAM", "ACT", "BLOCK", "EDIT", "P10", "P12", "P13",
+                      "REAL / MARTIAL / FANTASY", "DIR information boundary"):
+            self.assertIn(owner, matrix)
+        self.assertIn("not evidence that a Harness run occurred", matrix)
+        self.assertIn("does not execute or validate a model's judgment", matrix)
+        self.assertIn("distinct evidence reference", matrix)
+
     def test_retired_legacy_modules_are_not_registered_or_loadable(self):
         registry = index(ROOT, "resource-registry.json", "resources")
         for number in range(2, 7):

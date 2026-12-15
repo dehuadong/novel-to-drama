@@ -164,6 +164,8 @@ class ProductionRuntimeTests(unittest.TestCase):
         state = json.loads(self.state.read_text())
         state.update(current_task="N2D-P11-T05", status="in_progress",
                      open_questions=["unrelated decision"])
+        # "review" is a pre-registered distinct evidence reference fixture for
+        # the state-layer contract only; this does not prove N2D-RECORD index/query support.
         for ident in ("board", "review"):
             (self.project / (ident + ".md")).write_text(ident, encoding="utf-8")
             state["artifacts"].append({"artifact_id": ident, "path": ident + ".md",
@@ -239,6 +241,120 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.horizontal_action("resume", {"instance_id": "dir-review", "resolved": True})
         self.horizontal_action("complete", {"instance_id": "dir-review", "reviewed": True,
                                              "evidence": [self.horizontal_ref("review")]})
+        self.assertEqual(json.loads(self.state.read_text()), origin)
+
+    def test_dir_t01_design_checkpoints_pauses_recovers_and_returns_to_origin(self):
+        origin = self.horizontal_setup()
+        keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",
+                "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
+        context = dict.fromkeys(keys, False)
+        req = self.horizontal_request("N2D-P11-DIR-T01", "design", "dir-design", context=context)
+        for change, code in (
+            ({"workline": "line-b"}, "TASK_SCOPE_MISMATCH"),
+            ({"range": "scene-9"}, "TASK_SCOPE_MISMATCH"),
+            ({"script_revision": "stale"}, "TASK_SCRIPT_VERSION_MISMATCH"),
+            ({"definition_version": "1"}, "TASK_DEFINITION_VERSION_MISMATCH"),
+        ):
+            self.assertEqual(
+                self.horizontal_action("start", dict(req, **change), success=False)["code"],
+                code,
+            )
+        self.horizontal_action("start", req)
+        self.horizontal_action("checkpoint", {"instance_id": "dir-design",
+                                                 "completed_boundary": "scene-1/beat-2"})
+        self.horizontal_action("pause", {"instance_id": "dir-design",
+                                          "completed_boundary": "scene-1/beat-2",
+                                          "question": "confirm narrative intention"})
+        recovered = self.run_cli("recover")["result"]["horizontal_context"]
+        self.assertEqual(recovered["task_id"], "N2D-P11-DIR-T01")
+        self.assertEqual(recovered["completed_boundary"], "scene-1/beat-2")
+        self.horizontal_action("resume", {"instance_id": "dir-design", "resolved": True})
+        self.horizontal_action("complete", {"instance_id": "dir-design", "reviewed": True,
+                                             "evidence": [self.horizontal_ref("review")]})
+        self.assertEqual(
+            self.horizontal_action("complete", {"instance_id": "dir-design", "reviewed": True,
+                                                "evidence": [self.horizontal_ref("review")]},
+                                   success=False)["code"],
+            "HORIZONTAL_INSTANCE_MISMATCH",
+        )
+        self.assertEqual(json.loads(self.state.read_text()), origin)
+
+    def test_dir_t02_revision_requires_authorization_and_p11_source_then_restores_origin(self):
+        origin = self.horizontal_setup()
+        keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",
+                "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
+        context = dict.fromkeys(keys, False)
+        # A P12 artifact is not an authorized DIR revision source.
+        (self.project / "asset.md").write_text("static asset", encoding="utf-8")
+        state = json.loads(self.state.read_text())
+        state["artifacts"].append({"artifact_id": "asset", "path": "asset.md",
+                                   "revision": "a1", "workline": "line-a",
+                                   "phase_anchor": "N2D-P12"})
+        self.input.write_text(json.dumps(state))
+        self.run_cli("update-state", "--input", str(self.input), "--apply")
+        origin = json.loads(self.state.read_text())
+        diagnosis = self.horizontal_request("N2D-P11-DIR-T02", "diagnosis", "dir-diagnosis", context=context)
+        unauthorized = self.horizontal_request("N2D-P11-DIR-T02", "revision", "dir-unauthorized", context=context)
+        self.assertEqual(self.horizontal_action("start", unauthorized, success=False)["code"],
+                         "TASK_REVISION_AUTHORIZATION_REQUIRED")
+        self.horizontal_action("start", diagnosis)
+        diagnosis_source_before = (self.project / "board.md").read_bytes()
+        self.horizontal_action("pause", {"instance_id": "dir-diagnosis",
+                                          "completed_boundary": "scene-1/shot-2",
+                                          "question": "localized narrative issue"})
+        self.assertEqual((self.project / "board.md").read_bytes(), diagnosis_source_before)
+
+        invalid_source = self.horizontal_request(
+            "N2D-P11-DIR-T02", "revision", "dir-invalid-source", context=context,
+            revision_authorized=True, source_refs=[self.horizontal_ref("asset", "a1")],
+        )
+        self.assertEqual(self.horizontal_action("repair", {"instance_id": "dir-diagnosis",
+                                                   "repair": invalid_source}, success=False)["code"],
+                         "TASK_REVISION_SOURCE_NOT_P11")
+
+        repair = self.horizontal_request("N2D-P11-DIR-T02", "revision", "dir-repair",
+                                         context=context, revision_authorized=True)
+        self.horizontal_action("repair", {"instance_id": "dir-diagnosis", "repair": repair})
+        self.assertEqual(self.horizontal_context()["parent"]["task_id"], "N2D-P11-DIR-T02")
+        (self.project / "board.md").write_text("DIR narrative revision", encoding="utf-8")
+        state = json.loads(self.state.read_text())
+        board = next(item for item in state["artifacts"] if item["artifact_id"] == "board")
+        board["revision"] = "r2"
+        self.input.write_text(json.dumps(state))
+        self.run_cli("update-state", "--input", str(self.input), "--apply")
+        revised = self.horizontal_ref("board", "r2")
+        self.horizontal_action("complete", {"instance_id": "dir-repair", "reviewed": True,
+                                             "impact_reviewed": True, "source_refs": [revised],
+                                             "evidence": [self.horizontal_ref("review")]})
+        self.assertTrue(self.horizontal_context()["needs_recheck"])
+        self.horizontal_action("resume", {"instance_id": "dir-diagnosis", "resolved": True,
+                                           "reviewed": True, "impact_reviewed": True,
+                                           "source_refs": [revised]})
+        self.horizontal_action("complete", {"instance_id": "dir-diagnosis", "reviewed": True,
+                                             "evidence": [self.horizontal_ref("review")]})
+        expected = json.loads(json.dumps(origin))
+        next(item for item in expected["artifacts"] if item["artifact_id"] == "board")["revision"] = "r2"
+        self.assertEqual(json.loads(self.state.read_text()), expected)
+
+    def test_dir_t03_readonly_review_rejects_source_as_evidence_and_restores_origin(self):
+        origin = self.horizontal_setup()
+        keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",
+                "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
+        context = dict.fromkeys(keys, False)
+        req = self.horizontal_request("N2D-P11-DIR-T03", "review", "dir-independent-review", context=context)
+        source_before = (self.project / "board.md").read_bytes()
+        self.horizontal_action("start", req)
+        self.horizontal_action("pause", {"instance_id": "dir-independent-review",
+                                          "completed_boundary": "scene-1/shot-2",
+                                          "question": "awaiting review input"})
+        self.horizontal_action("resume", {"instance_id": "dir-independent-review", "resolved": True})
+        self.assertEqual(self.horizontal_action(
+            "complete", {"instance_id": "dir-independent-review", "reviewed": True,
+                         "evidence": [self.horizontal_ref("board")]}, success=False)["code"],
+            "TASK_READONLY_EVIDENCE_REQUIRED")
+        self.horizontal_action("complete", {"instance_id": "dir-independent-review", "reviewed": True,
+                                             "evidence": [self.horizontal_ref("review")]})
+        self.assertEqual((self.project / "board.md").read_bytes(), source_before)
         self.assertEqual(json.loads(self.state.read_text()), origin)
 
     def test_horizontal_design_lifecycle_and_no_silent_overwrite(self):
