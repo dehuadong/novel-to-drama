@@ -1883,7 +1883,7 @@ class HorizontalDispatchTests(unittest.TestCase):
                  "BLOCK": ("spatial_layout", "block-m02"), "EDIT": ("shot_assembly", "edit-m02"),
                  "REAL": ("body_motion", "real-m02"), "MARTIAL": ("character_style", "martial-character-styles"),
                  "FANTASY": ("protective_feedback", "fantasy-camera-feedback"),
-                  "DIR": ("perspective", "n2d-p11-dir-m02")}
+                  "DIR": ("perspective", "dir-m02")}
         seen = set()
         for row in rows:
             for tid in re.findall(r"N2D-P11-[A-Z]+-T\d+", row):
