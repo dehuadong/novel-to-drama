@@ -36,7 +36,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         for n in range(1, 4):
             tid = f"N2D-P11-DIR-T{n:02d}"
             required = {tid.lower(), "p11-horizontal-call-contract",
-                        "n2d-p11-professional-review-contract"} | module_ids({1, 10})
+                        "n2d-p11-professional-review-contract",
+                        "n2d-p11-dir-output-templates"} | module_ids({1, 10})
             with self.subTest(task=tid, case="all false"):
                 result = task(tid, context=off)
                 self.assertEqual(result["dependencies"], [])
@@ -263,6 +264,42 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         fantasy_review = resource("n2d-p11-fantasy-m07")["content"]
         self.assertNotIn("<!-- N2D-P11-TPL-VFX -->", fantasy_review)
         self.assertNotEqual(vfx["content"], fantasy_review)
+
+    def test_dir_output_templates_are_canonical_and_assembled_for_all_tasks(self):
+        template = resource("n2d-p11-dir-output-templates")
+        body = template["content"]
+        self.assertIn("N2D-P11-DIR-OUTPUT-TEMPLATES", body)
+        for heading in (
+            "导演读本与叙事阐释", "叙事视角与聚焦", "观众信息矩阵与悬念/揭示",
+            "观众情绪与张力路径", "视觉母题与叙事修辞",
+            "DIR 诊断、授权修订与独立审查",
+        ):
+            self.assertIn(heading, body)
+        self.assertIn("N2D-RECORD", body)
+        self.assertIn("SHA-256", body)
+        self.assertIn("scene/beat/shot", body)
+        self.assertIn("不新增", body)
+        self.assertNotIn("generation_segment_id", body)
+
+        decisions = (
+            "perspective", "audience_information", "dramatic_beats",
+            "audience_tension", "narrative_time_space", "visual_rhetoric",
+            "genre_medium", "vo_os",
+        )
+        for number in range(1, 4):
+            assembled = task(
+                f"N2D-P11-DIR-T{number:02d}",
+                context=dict.fromkeys(decisions, False),
+            )
+            loaded = [item for item in assembled["resources"]
+                      if item["id"] == "n2d-p11-dir-output-templates"]
+            self.assertEqual(len(loaded), 1)
+            self.assertEqual(loaded[0]["content"], body)
+
+        skill = (ROOT / ".agents/skills/director-narrative-design/SKILL.md").read_text(encoding="utf-8")
+        coordinator = (ROOT / ".agents/skills/storyboard-development/references/director-decision-and-beats.md").read_text(encoding="utf-8")
+        self.assertIn("output-templates-and-artifact-mapping.md#N2D-P11-DIR-OUTPUT-TEMPLATES", skill)
+        self.assertIn("output-templates-and-artifact-mapping.md#N2D-P11-DIR-OUTPUT-TEMPLATES", coordinator)
 
     def test_retired_legacy_modules_are_not_registered_or_loadable(self):
         registry = index(ROOT, "resource-registry.json", "resources")
