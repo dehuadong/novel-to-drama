@@ -711,13 +711,15 @@
       "id": "n2d-p11-world-state-contract",
       "path": ".agents/skills/storyboard-development/references/world-state-contract.md",
       "kind": "markdown",
-      "version": "1"
+      "version": "1",
+      "anchor": "N2D-P11-WORLD-STATE-CONTRACT"
     },
     {
       "id": "n2d-p11-professional-review-contract",
       "path": ".agents/skills/storyboard-development/references/professional-review-contract.md",
       "kind": "markdown",
-      "version": "1"
+      "version": "1",
+      "anchor": "N2D-P11-PROFESSIONAL-REVIEW-CONTRACT"
     },
     {
       "id": "n2d-p11-block-m01",
