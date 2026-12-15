@@ -33,11 +33,11 @@ expected = {
     "production_preview": "storyboard-development",
     "n2d_style_library": "visual-asset-prompt-design",
 }
-root = runtime._repository_root()
+root = runtime.repository_root()
 for module_name, skill_id in expected.items():
     module = sys.modules[module_name]
     module_path = Path(module.__file__).resolve()
-    assert module_path.is_relative_to((root / ".agents/skills" / skill_id / "scripts").resolve()), module_path
+    assert module_path == (root / ".agents/skills" / skill_id / "scripts" / Path(module.__file__).name).resolve(), module_path
 print(json.dumps({"loaded": sorted(expected), "sys_path_unchanged": True}))
 """
         result = subprocess.run(
