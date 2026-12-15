@@ -160,6 +160,31 @@ else:
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_custom_skills_dir_loads_modules_and_resolves_registered_resources(self):
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "custom-repo"
+            skills = repo / "skills"
+            skills.mkdir(parents=True)
+            (repo / ".git").mkdir()
+            required = (
+                "storyboard-director", "visual-asset-prompt-design", "storyboard-development",
+                "shot-prompt-design", "audio-editing-design", "ai-production-prompt-development",
+                "acting-performance-design", "cinematography-design", "scene-blocking-design",
+                "editing-and-transition-design", "realistic-combat-design",
+                "martial-combat-design", "fantasy-combat-design",
+            )
+            for skill_id in required:
+                shutil.copytree(ROOT / ".agents" / "skills" / skill_id, skills / skill_id)
+            cli = skills / "storyboard-director" / "scripts" / "production.py"
+            result = subprocess.run(
+                [sys.executable, str(cli), "resource", "n2d-p11-world-state-contract"],
+                cwd=repo, text=True, capture_output=True,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            payload = json.loads(result.stdout)
+            self.assertEqual(payload["status"], "OK")
+            self.assertIn("N2D-P11-WORLD-STATE-CONTRACT", payload["result"]["content"])
+
 
 if __name__ == "__main__":
     unittest.main()
