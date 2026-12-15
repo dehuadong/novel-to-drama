@@ -280,7 +280,7 @@ class ProductionRuntimeTests(unittest.TestCase):
         state = json.loads(self.state.read_text())
         state["artifacts"].append({"artifact_id": "asset", "path": "asset.md",
                                    "revision": "a1", "workline": "line-a",
-                                   "phase_anchor": "P10"})
+                                   "phase_anchor": "N2D-P10"})
         self.input.write_text(json.dumps(state))
         self.run_cli("update-state", "--input", str(self.input), "--apply")
         origin = json.loads(self.state.read_text())
