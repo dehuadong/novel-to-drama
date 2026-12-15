@@ -63,7 +63,7 @@ def main():
         if path and not (ROOT / path).resolve().is_file():
             registry_missing.append((row.get("id"), path))
 
-    p6_anchors = [p for p in (A / "SKILL.md", B / "SKILL.md", SKILLS / "ancient-text-to-drama/SKILL.md")
+    p6_anchors = [p for p in (A / "SKILL.md", B / "SKILL.md")
                   if "N2D-P6-T01" in read(p)]
     p14_skill = read(SKILLS / "ai-production-prompt-development/SKILL.md")
     production_test = read(ROOT / "tests/test_production_runtime.py")
@@ -99,10 +99,10 @@ def main():
         "P10 task depends only on B P0-B T05": p10_t01.get("dependencies") == ["N2D-P0B-T05"],
         "B registry has no missing physical resource paths": not registry_missing,
         "B P10 test proves production-only workspace": "test_full_production_entry_without_a_or_legacy" in production_test and "N2D-P10-T01" in production_test and "screenplay-state.json" in production_test and "drama-director" in production_test,
-        "P14 remains stage acceptance skill": "N2D-ENTRY-P14" in p14_skill and "不是总控" in p14_skill,
+        "P14 remains stage acceptance skill": "N2D-ENTRY-P14" in p14_skill and "阶段验收" in p14_skill,
         "CI retains one validation job and required gates": workflow.count("  validate:") == 1 and "validate_skill_references.py" in workflow and "unittest discover -s tests" in workflow and "validate_skills.py" in workflow and "style_library.py validate" in workflow,
         "A/B CLI entrypoints are distinct": "drama-director" in a_cli and "storyboard-director" not in a_cli and "storyboard-director" in b_cli and "drama-director" not in b_cli,
-        "A/B runtime scripts do not reference each other": not refs.inspect_orchestrator_script("drama-director", "drama.py", a_cli) and not refs.inspect_orchestrator_script("storyboard-director", "production.py", b_cli + "\n" + b_runtime),
+        "A/B runtime scripts do not reference each other": not refs.inspect_orchestrator_script("drama-director", "drama.py", a_cli) and not refs.inspect_orchestrator_script("storyboard-director", "production.py", b_cli) and not refs.inspect_orchestrator_script("storyboard-director", "production_runtime.py", b_runtime),
         "Existing parallel contract tests assert separate schemas and ownership": "test_separate_schemas" in parallel_test and "test_p6_migration" in parallel_test and "test_production_registry_and_task_dependencies" in parallel_test,
     }
 
