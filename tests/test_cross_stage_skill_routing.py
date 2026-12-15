@@ -51,6 +51,9 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         cls.cases = load_cases()
         cls.by_id = {case["id"]: case for case in cls.cases}
         cls.controller = (ROOT / SKILLS["ancient-text-to-drama"]).read_text(encoding="utf-8")
+        cls.screenplay_controller = (ROOT / SKILLS["drama-director"]).read_text(encoding="utf-8")
+        cls.production_controller = (ROOT / SKILLS["storyboard-director"]).read_text(encoding="utf-8")
+        cls.p11_routing = (ROOT / ".agents/skills/storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
         cls.agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 
     def test_thirty_three_scenarios_are_present_and_unique(self):
@@ -68,9 +71,17 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                     self.assertIn(route["skill"], SKILLS)
                     skill_text = (ROOT / SKILLS[route["skill"]]).read_text(encoding="utf-8")
                     self.assertIn(f"<!-- {route['entry']} ", skill_text)
-                    self.assertIn(route["skill"], self.controller)
+                    if route["skill"] == "ancient-text-to-drama":
+                        active_controller = self.controller
+                    elif route["skill"] in {"acting-performance-design", "cinematography-design", "scene-blocking-design", "editing-and-transition-design", "realistic-combat-design", "martial-combat-design", "fantasy-combat-design"}:
+                        active_controller = self.p11_routing
+                    elif route["entry"] in {f"N2D-ENTRY-P{i}" for i in range(1, 10)}:
+                        active_controller = self.screenplay_controller
+                    else:
+                        active_controller = self.production_controller
+                    self.assertIn(route["skill"], active_controller)
                     if route["skill"] != "ancient-text-to-drama":
-                        self.assertIn(f"`{route['entry']}`", self.controller)
+                        self.assertIn(f"`{route['entry']}`", active_controller)
                     for task in route["tasks"]:
                         self.assertIn(f"<!-- {task} -->", skill_text)
                     markers = reference_markers(route["skill"])
@@ -310,12 +321,22 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         self.assertIn("不得丢失原P11任务ID、场次范围和已完成边界", recovery["forbidden_actions"])
 
     def test_routes_follow_declared_stage_skill_mapping(self):
-        workflow = (ROOT / ".agents/skills/ancient-text-to-drama/references/workflow-anchors.md").read_text(encoding="utf-8")
+        workflow_paths = (ROOT / ".agents/skills/drama-director/references/screenplay-workflow-anchors.md", ROOT / ".agents/skills/storyboard-director/references/production-workflow-anchors.md")
+        workflow = "\\n".join(path.read_text(encoding="utf-8") for path in workflow_paths)
+        horizontal = (ROOT / ".agents/skills/storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
         mapping = {}
         for line in workflow.splitlines():
             match = __import__("re").match(r"^\| (P\d+(?:-[A-Z]+)?) \| ([a-z0-9-]+) \| (N2D-ENTRY-P\d+(?:-[A-Z]+)?)", line)
             if match:
                 mapping[match.group(3)] = match.group(2)
+        for line in horizontal.splitlines():
+            columns = [part.strip() for part in line.strip().strip("|").split("|")]
+            if len(columns) >= 3:
+                skill_id = columns[1].strip("`")
+                entry = columns[2].strip("`")
+                if entry.startswith("N2D-ENTRY-P11-"):
+                    mapping[entry] = skill_id
+        mapping["N2D-ENTRY-P0"] = "ancient-text-to-drama"
         for case in self.cases:
             for route in case["routes"]:
                 self.assertEqual(mapping.get(route["entry"]), route["skill"], case["id"])

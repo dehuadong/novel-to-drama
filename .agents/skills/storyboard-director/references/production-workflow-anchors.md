@@ -5,7 +5,7 @@
 | 阶段 | 责任技能 | 入口 | 任务范围 | 核心退出条件 |
 |---|---|---|---|---|
 | P10 | visual-asset-prompt-design | N2D-ENTRY-P10 | N2D-P10-T01—T05 | 资产覆盖剧本，身份/造型/空间一致，内容审查及用户验收 |
-| P11 | storyboard-development | N2D-ENTRY-P11 | N2D-P11-T01—T05 | 逐镜覆盖、导演节拍、空间/表演/摄影/动作连续性及专业审查 |
+| P11 | storyboard-development | N2D-ENTRY-P11 | N2D-P11-T01—N2D-P11-T05 | 逐镜覆盖、导演节拍、空间/表演/摄影/动作连续性及专业审查 |
 | P12 | shot-prompt-design | N2D-ENTRY-P12 | N2D-P12-T01—T05 | 生成段/时间轴/素材接线可解析、动态可执行 |
 | P13 | audio-editing-design | N2D-ENTRY-P13 | N2D-P13-T01—T04 | 配音、音效、音乐、剪辑声桥与声画预算覆盖 |
 | P14 | ai-production-prompt-development | N2D-ENTRY-P14 | N2D-P14-T01—T05 | 覆盖、连续性、引用展开、冲突审查和最终交付验收 |

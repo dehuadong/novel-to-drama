@@ -110,7 +110,7 @@
 
 附着效果必须说明载体与锚点、触发与延伸路径、是否脱体、结果与残留；不允许无因漂移。独立法术实体、环境粒子、悬浮符纹和持续气场在机制成立时合法。保留面部与关键动作可读性，遮挡若有叙事目的则交摄影与表演核对。气流引起衣发运动须与方向一致，不强制身体消耗、爆闪、音爆或环境破坏。
 
-涉及持续术法、残留、对象变化或跨镜连续性，必须完整读取 .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE、当前源稿及相关P10资产。记录提议的实体、场镜/相位、前态、可见原因、后态、顺序、影响范围与依据；由 N2D-P11-M07 责任方确认并写回既有源稿。画外不等于消失，切镜不重置术法，不建立平行特效状态账。
+涉及持续术法、残留、对象变化或跨镜连续性，必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-M07、N2D-P11-TPL-STATE、当前源稿及相关P10资产。记录提议的实体、场镜/相位、前态、可见原因、后态、顺序、影响范围与依据；由 N2D-P11-M07 责任方确认并写回既有源稿。画外不等于消失，切镜不重置术法，不建立平行特效状态账。
 
 ## 7. 国漫CG案例与媒介适配
 
@@ -126,7 +126,7 @@
 
 ## 8. 诊改、交接与复验
 
-设计/诊改/审查分别遵循 N2D-P11-FANTASY-T01、N2D-P11-FANTASY-T02、N2D-P11-FANTASY-T03；输出与专业审查交 N2D-P11-FANTASY-M07。涉及复杂构思或负载必须读取 .agents/skills/storyboard-development/references/combat-construction-and-load.md；跨专业审查必须读取 .agents/skills/storyboard-development/references/professional-review-contract.md。法阵、巨物及水墨领域特效交 N2D-P11-FANTASY-M04，群战交 N2D-P11-FANTASY-M05 与 N2D-ENTRY-P11-BLOCK，法宝与预设交 N2D-P11-FANTASY-M06。
+设计/诊改/审查分别遵循 N2D-P11-FANTASY-T01、N2D-P11-FANTASY-T02、N2D-P11-FANTASY-T03；输出与专业审查交 N2D-P11-FANTASY-M07。涉及复杂构思或负载必须读取 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD；跨专业审查必须读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。法阵、巨物及水墨领域特效交 N2D-P11-FANTASY-M04，群战交 N2D-P11-FANTASY-M05 与 N2D-ENTRY-P11-BLOCK，法宝与预设交 N2D-P11-FANTASY-M06。
 
 核对来源版本、形态、材质、运动、作用对象、状态、可读性与媒介；区分缺陷、未知及优化建议。纯诊断不写回；授权修订只修改责任源，P10固定资产、P11状态、P12模型编译及P13声音问题分别回对应阶段。按既有版本及 project affected 机制核对实际影响并恢复原任务复验。无媒体只验收文本和设计逻辑。
 

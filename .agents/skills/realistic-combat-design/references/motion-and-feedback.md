@@ -33,13 +33,13 @@
 
 | 任务条件 | 必须读取 |
 |---|---|
-| 涉及复杂动作因果、关键叙事动作、动作节奏/负载或多个动作事件的组织 | `.agents/skills/storyboard-development/references/combat-construction-and-load.md`，并同时读取本模块 |
-| 运动会改变或依赖人物/道具/场景实例的位置、朝向、姿态、持有、穿戴、伤损、落点或持续效果 | `.agents/skills/storyboard-development/references/world-state-contract.md`、`N2D-P11-M07`、`N2D-P11-TPL-STATE` |
+| 涉及复杂动作因果、关键叙事动作、动作节奏/负载或多个动作事件的组织 | `storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`，并同时读取本模块 |
+| 运动会改变或依赖人物/道具/场景实例的位置、朝向、姿态、持有、穿戴、伤损、落点或持续效果 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE` |
 | 涉及摄影机可达性、景别、机位、运动方向、焦点、遮挡或画幅对运动可读性的影响 | `N2D-ENTRY-P11-CAM`及其被触发的摄影方法 |
 | 涉及角色意图、面部/身体反应、情绪、对白或听戏 | `N2D-ENTRY-P11-ACT`及其被触发的表演方法 |
 | 涉及人物路径、空间可达性、群像、多人关系或调度连续 | `N2D-ENTRY-P11-BLOCK`及其被触发的空间方法；多人动作同时读取`N2D-P11-REAL-M05` |
 | 涉及角色动作外观、动作风格或已绑定的动作视觉签名 | `N2D-P11-REAL-M04`及相关P10人物资产 |
-| 涉及跨专业审查、问题转交、授权写回、影响分析或修订后复验 | `.agents/skills/storyboard-development/references/professional-review-contract.md`及`N2D-P11-REAL-M06` |
+| 涉及跨专业审查、问题转交、授权写回、影响分析或修订后复验 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`及`N2D-P11-REAL-M06` |
 | 需要生成视频提示词、生成段或模型适配 | P12阶段当前有效的模型契约与提示词编译方法；本模块只提供已批准的可见运动意图 |
 
 普通走动、坐立、递物等日常表演若无复杂运动因果、状态变化或专项反馈问题，不强制装配共享动作构思与负载资源。执行中一旦出现对应触发条件，必须补读，不能以最初任务分类跳过。
@@ -288,7 +288,7 @@ P12阶段应按当前模型契约、生成段结构和提示词模板编译；�
 - 用户授权局部修订时，只修改明确授权且属于`N2D-P11-REAL-M02`责任范围的运动表现内容。
 - 涉及剧情结果、人物关系、伤损、持有物、道具落点、空间位置或环境状态时，先核对责任源；动态状态正式写回由`N2D-P11-M07`责任方维护。
 - 摄影问题交`N2D-P11-REAL-M03`/`N2D-ENTRY-P11-CAM`；表演问题交`N2D-ENTRY-P11-ACT`；空间/群像问题交`N2D-ENTRY-P11-BLOCK`；剪辑问题交`N2D-ENTRY-P11-EDIT`；戏剧节拍问题交`N2D-P11-REAL-M01`/`N2D-P11-M01`；模型编译问题交P12阶段。
-- 跨专业转交、授权确认、影响分析和原任务复验按`.agents/skills/storyboard-development/references/professional-review-contract.md`执行。
+- 跨专业转交、授权确认、影响分析和原任务复验按`storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`执行。
 
 ## 12. 安全迁移边界
 

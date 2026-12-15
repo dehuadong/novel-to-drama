@@ -1,0 +1,191 @@
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILL_ROOT = ROOT / ".agents/skills"
+P11_SKILLS = {
+    "acting-performance-design",
+    "cinematography-design",
+    "scene-blocking-design",
+    "editing-and-transition-design",
+    "realistic-combat-design",
+    "martial-combat-design",
+    "fantasy-combat-design",
+    "storyboard-development",
+}
+REFERENCE_TARGETS = {path.name for path in SKILL_ROOT.iterdir() if path.is_dir()}
+HISTORICAL_SOURCE_NAMESPACES = {"short-drama-director", "sd-combat-engine", "sd-real-engine", "sd-xuanhuan-engine"}
+RELATIVE_CROSS_SKILL = re.compile(
+    r"(?:\.\./)+(?P<target>[a-z0-9-]+)/(?:references/|SKILL\.md)"
+)
+PHYSICAL_CROSS_SKILL = re.compile(
+    r"\.agents/skills/(?P<target>[a-z0-9-]+)/(?:references/|SKILL\.md)"
+)
+LOGICAL_REFERENCE = re.compile(
+    r"(?<![A-Za-z0-9_./-])(?P<target>[a-z0-9-]+)/"
+    r"(?:(?:references/(?P<file>[A-Za-z0-9._-]+\.md))|(?P<skill_file>SKILL\.md))"
+    r"(?P<anchor>#[A-Za-z0-9_-]+)?"
+)
+
+
+def path_form_violations(source_skill, line):
+    errors = []
+    for match in RELATIVE_CROSS_SKILL.finditer(line):
+        if match.group("target") != source_skill:
+            errors.append("relative cross-skill path")
+    for match in PHYSICAL_CROSS_SKILL.finditer(line):
+        if match.group("target") != source_skill:
+            errors.append("physical cross-skill path")
+    return errors
+
+
+def validate_reference(source_skill, target_skill, target_path, anchor, exists, anchor_count):
+    errors = []
+    if source_skill != target_skill and not anchor:
+        errors.append("cross-skill reference requires an explicit anchor")
+    if not exists:
+        errors.append("target resource does not exist")
+    if anchor and anchor_count != 1:
+        errors.append("target anchor must resolve exactly once")
+    return errors
+
+
+def anchor_count(text, anchor):
+    return len(re.findall(
+        rf"(?m)^<!--\s*{re.escape(anchor)}(?:\s*\||\s*-->)",
+        text,
+    ))
+
+
+class P11CrossSkillReferencePolicyTests(unittest.TestCase):
+    def test_all_p11_skill_markdown_uses_logical_cross_skill_paths(self):
+        violations = []
+        cache = {}
+        for source_skill in sorted(P11_SKILLS):
+            skill_dir = SKILL_ROOT / source_skill
+            for source in sorted([skill_dir / "SKILL.md", *((skill_dir / "references").glob("*.md"))]):
+                if not source.is_file():
+                    continue
+                text = source.read_text(encoding="utf-8")
+                for number, line in enumerate(text.splitlines(), 1):
+                    for error in path_form_violations(source_skill, line):
+                        violations.append(f"{source.relative_to(ROOT)}:{number}: {error}")
+                    for match in LOGICAL_REFERENCE.finditer(line):
+                        target = match.group("target")
+                        if target == source_skill:
+                            continue
+                        if target in HISTORICAL_SOURCE_NAMESPACES:
+                            continue
+                        if target not in REFERENCE_TARGETS:
+                            violations.append(f"{source.relative_to(ROOT)}:{number}: unknown target skill ID {target}")
+                            continue
+                        if target == "ancient-text-to-drama":
+                            violations.append(f"{source.relative_to(ROOT)}:{number}: retired controller reference")
+                            continue
+                        filename = match.group("file") or "SKILL.md"
+                        target_path = SKILL_ROOT / target / filename if filename == "SKILL.md" else SKILL_ROOT / target / "references" / filename
+                        anchor = (match.group("anchor") or "").removeprefix("#")
+                        key = (target_path, anchor)
+                        if key not in cache:
+                            exists = target_path.is_file()
+                            target_text = target_path.read_text(encoding="utf-8") if exists else ""
+                            cache[key] = (exists, anchor_count(target_text, anchor) if anchor else 0)
+                        exists, count = cache[key]
+                        errors = validate_reference(source_skill, target, target_path, anchor, exists, count)
+                        for error in errors:
+                            violations.append(f"{source.relative_to(ROOT)}:{number}: {target}/{filename}{match.group('anchor') or ''}: {error}")
+        self.assertEqual(violations, [], "\\n".join(violations))
+
+    def test_reference_validator_rejects_relative_physical_missing_and_ambiguous_targets(self):
+        self.assertEqual(path_form_violations("acting-performance-design", "../cinematography-design/references/camera-core.md"), ["relative cross-skill path"])
+        self.assertEqual(path_form_violations("acting-performance-design", ".agents/skills/cinematography-design/references/camera-core.md"), ["physical cross-skill path"])
+        self.assertEqual(path_form_violations("acting-performance-design", "cinematography-design/references/camera-core.md#N2D-P11-CAM-M01"), [])
+        self.assertEqual(
+            validate_reference("acting-performance-design", "cinematography-design",
+                               "references/camera-core.md", "", True, 0)[0],
+            "cross-skill reference requires an explicit anchor",
+        )
+        self.assertEqual(
+            validate_reference("acting-performance-design", "cinematography-design",
+                               "references/missing.md", "N2D-P11-CAM-M01", False, 0)[0],
+            "target resource does not exist",
+        )
+        self.assertEqual(
+            validate_reference("acting-performance-design", "cinematography-design",
+                               "references/camera-core.md", "N2D-P11-CAM-M01", True, 2)[0],
+            "target anchor must resolve exactly once",
+        )
+
+    def test_same_skill_internal_reference_and_project_artifact_paths_are_not_cross_skill_violations(self):
+        self.assertEqual(
+            validate_reference("acting-performance-design", "acting-performance-design",
+                               "references/core.md", "", True, 0),
+            [],
+        )
+        project_artifact = "03-storyboard/scene-01.md"
+        self.assertFalse(LOGICAL_REFERENCE.search(project_artifact))
+
+    def test_p11_vertical_coordinator_pairs_each_specialist_task_with_canonical_skill_id(self):
+        coordinator = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
+        routing = (SKILL_ROOT / "storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
+        specialist_tasks = {
+            "acting-performance-design": "ACT",
+            "cinematography-design": "CAM",
+            "scene-blocking-design": "BLOCK",
+            "editing-and-transition-design": "EDIT",
+            "realistic-combat-design": "REAL",
+            "martial-combat-design": "MARTIAL",
+            "fantasy-combat-design": "FANTASY",
+        }
+        for skill_id, code in specialist_tasks.items():
+            with self.subTest(skill=skill_id):
+                self.assertIn(skill_id, coordinator)
+                self.assertIn(f"N2D-P11-{code}-T01", coordinator)
+                self.assertIn(skill_id, routing)
+
+    def test_every_p11_task_resource_resolves_to_its_registered_file_and_anchor(self):
+        import json
+        task_path = SKILL_ROOT / "storyboard-director/references/task-definitions.json"
+        registry_path = SKILL_ROOT / "storyboard-director/references/resource-registry.json"
+        tasks = json.loads(task_path.read_text(encoding="utf-8"))["tasks"]
+        registry = {item["id"]: item for item in json.loads(registry_path.read_text(encoding="utf-8"))["resources"]}
+        p11_tasks = [item for item in tasks if item["id"].startswith("N2D-P11-")]
+        self.assertTrue(p11_tasks)
+        used = set()
+        for task in p11_tasks:
+            used.update(task.get("required_resources", []))
+            used.update(item["resource_id"] for item in task.get("conditional_resources", []))
+        for resource_id in sorted(used):
+            with self.subTest(resource=resource_id):
+                self.assertIn(resource_id, registry)
+                entry = registry[resource_id]
+                target = ROOT / entry["path"]
+                self.assertTrue(target.is_file(), entry["path"])
+                anchor = entry.get("anchor")
+                if anchor:
+                    self.assertEqual(anchor_count(target.read_text(encoding="utf-8"), anchor), 1)
+
+    def test_shared_p11_contracts_are_registered_with_exact_anchors(self):
+        import json
+        import sys
+        sys.path.insert(0, str(SKILL_ROOT / "storyboard-director/scripts"))
+        from production_resources import resource
+        registry_path = SKILL_ROOT / "storyboard-director/references/resource-registry.json"
+        registry = {item["id"]: item for item in json.loads(registry_path.read_text(encoding="utf-8"))["resources"]}
+        expected = {
+            "n2d-p11-world-state-contract": ("N2D-P11-WORLD-STATE-CONTRACT", "storyboard-development/references/world-state-contract.md"),
+            "n2d-p11-professional-review-contract": ("N2D-P11-PROFESSIONAL-REVIEW-CONTRACT", "storyboard-development/references/professional-review-contract.md"),
+        }
+        for resource_id, (anchor, path) in expected.items():
+            with self.subTest(resource=resource_id):
+                self.assertEqual(registry[resource_id]["anchor"], anchor)
+                self.assertEqual(registry[resource_id]["path"], f".agents/skills/{path}")
+                target = SKILL_ROOT / path
+                self.assertEqual(anchor_count(target.read_text(encoding="utf-8"), anchor), 1)
+                assembled = resource(resource_id)["content"]
+                self.assertIn(anchor, assembled)
+
+
+if __name__ == "__main__":
+    unittest.main()

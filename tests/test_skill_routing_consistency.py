@@ -323,7 +323,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
     def test_p11_vertical_coordinator_and_horizontal_entries_remain_independently_routable(self):
         director = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
         definitions = json.loads(
-            (SKILL_ROOT / "ancient-text-to-drama/references/task-definitions.json").read_text(encoding="utf-8")
+            (SKILL_ROOT / "storyboard-director/references/task-definitions.json").read_text(encoding="utf-8")
         )
         tasks = {item["id"]: item for item in definitions["tasks"]}
         for task_id in ("N2D-P11-T02", "N2D-P11-T03"):

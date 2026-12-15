@@ -2,7 +2,7 @@
 # 玄幻群战、形态变化与长镜头
 
 ## 1. 调用范围与必读
-玄幻群战、兽潮、军阵、超自然武器形态变化或一镜到底群战的设计、诊改、审查必须读取 N2D-P11-FANTASY-M01 及本文件对应章节。普通双人对招、文戏、普通多镜剪辑不因题材自动触发本模块；纯物理战场按实际机制交 REAL/MARTIAL 与 BLOCK。群战必须调用 N2D-ENTRY-P11-BLOCK 并读取其群体空间调度资源；复杂动作必须完整读取 .agents/skills/storyboard-development/references/combat-construction-and-load.md 及 N2D-P11-TPL-ACTION。能量与形态表现必读 N2D-P11-FANTASY-M02；摄影必读 N2D-P11-FANTASY-M03 相关章节及 cinematography-design/references/camera-core.md；大尺度、法阵、巨物必读 N2D-P11-FANTASY-M04 对应资源。以正式剧本、P10资产和P11现有镜头、空间、状态为依据。不得因本模块改变导演已确定的戏剧任务。
+玄幻群战、兽潮、军阵、超自然武器形态变化或一镜到底群战的设计、诊改、审查必须读取 N2D-P11-FANTASY-M01 及本文件对应章节。普通双人对招、文戏、普通多镜剪辑不因题材自动触发本模块；纯物理战场按实际机制交 REAL/MARTIAL 与 BLOCK。群战必须调用 N2D-ENTRY-P11-BLOCK 并读取其群体空间调度资源；复杂动作必须完整读取 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD 及 N2D-P11-TPL-ACTION。能量与形态表现必读 N2D-P11-FANTASY-M02；摄影必读 N2D-P11-FANTASY-M03 相关章节及 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01；大尺度、法阵、巨物必读 N2D-P11-FANTASY-M04 对应资源。以正式剧本、P10资产和P11现有镜头、空间、状态为依据。不得因本模块改变导演已确定的戏剧任务。
 
 <!-- N2D-P11-FANTASY-BATTLE-COLOR -->
 ## 2. 阵营色彩与可读性
@@ -41,8 +41,8 @@
 | 武器形态 | 已有变形 | 原形、触发、过程、目标形及持有连续 |
 | 蓄力背景 | 已有蓄力 | 能量汇聚与背景状态均可解释 |
 | 收束/定格 | 已选相关镜头或剪辑方案 | 戏剧结果、运动状态及接口符合责任任务 |
-未触发项标记不适用并注明原因，不作为通用CI门禁。状态变化必须完整读取 .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源稿和相关资产；提议记录场镜/相位、实体、前态、可见原因、后态、顺序、影响及依据，正式写回由N2D-P11-M07负责，不建平行台账。空间记录使用 N2D-P11-TPL-SPACE，镜头使用 N2D-P11-TPL-SHOT，复杂预演有需要时读取 N2D-P11-TPL-PANEL。
-设计、诊改、审查分别使用 N2D-P11-FANTASY-T01、N2D-P11-FANTASY-T02、N2D-P11-FANTASY-T03；审查必读 N2D-P11-FANTASY-M07。跨专业审查与回退必读 .agents/skills/storyboard-development/references/professional-review-contract.md。CAM负责摄影、BLOCK负责空间、ACT负责表演、EDIT负责切点、P12负责生成段、P13负责声音实现；本模块只提出必要声音意图。纯诊断/审查不写回；授权修订仅改责任源，执行project affected并恢复原任务复验。无真实媒体不得宣称出片验证。
+未触发项标记不适用并注明原因，不作为通用CI门禁。状态变化必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源稿和相关资产；提议记录场镜/相位、实体、前态、可见原因、后态、顺序、影响及依据，正式写回由N2D-P11-M07负责，不建平行台账。空间记录使用 N2D-P11-TPL-SPACE，镜头使用 N2D-P11-TPL-SHOT，复杂预演有需要时读取 N2D-P11-TPL-PANEL。
+设计、诊改、审查分别使用 N2D-P11-FANTASY-T01、N2D-P11-FANTASY-T02、N2D-P11-FANTASY-T03；审查必读 N2D-P11-FANTASY-M07。跨专业审查与回退必读 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。CAM负责摄影、BLOCK负责空间、ACT负责表演、EDIT负责切点、P12负责生成段、P13负责声音实现；本模块只提出必要声音意图。纯诊断/审查不写回；授权修订仅改责任源，执行project affected并恢复原任务复验。无真实媒体不得宣称出片验证。
 
 <!-- N2D-P11-FANTASY-BATTLE-EXAMPLES -->
 ## 8. 虚构案例

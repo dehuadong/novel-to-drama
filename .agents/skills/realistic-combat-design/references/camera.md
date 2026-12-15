@@ -10,7 +10,7 @@
 本模块是动作包的摄影专项补充，不是通用摄影系统的替代品：
 - `N2D-P11-REAL-M01`负责整场动作的戏剧意图、节拍、情绪拐点和收束。
 - `N2D-P11-REAL-M02`负责身体运动、动作前后态、表演反馈、运动因果及已确认结果。
-- `N2D-ENTRY-P11-CAM`及`.agents/skills/cinematography-design/references/camera-core.md`负责通用景别体系、摄影几何、轴线、光学、通用运镜、构图、画幅、光影与摄影连续性；本模块只补充写实动作摄影的专属适配。
+- `N2D-ENTRY-P11-CAM`及`cinematography-design/references/camera-core.md#N2D-P11-CAM-M01`负责通用景别体系、摄影几何、轴线、光学、通用运镜、构图、画幅、光影与摄影连续性；本模块只补充写实动作摄影的专属适配。
 - `N2D-ENTRY-P11-BLOCK`负责空间基准、站位、朝向、人物路径、群像和调度事实。
 - `N2D-ENTRY-P11-ACT`负责角色意图、身体表演、表情、对白和反应。
 - `N2D-ENTRY-P11-EDIT`负责切点许可、镜头组接、转场、节奏、省略和剪辑连续。

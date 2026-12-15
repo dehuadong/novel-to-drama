@@ -9,8 +9,8 @@
 
 必须读取：
 - `core.md`（N2D-P11-MARTIAL-M01）及共享动作构思与负载资源：确定戏剧目标、代价、转折和主行动线。
-- 正式剧本、P10人物与场景资产、当前动态状态；世界状态契约见 `.agents/skills/storyboard-development/references/world-state-contract.md`。
-- `../../cinematography-design/references/camera-core.md`：多人空间关系、摄影轴线和构图。
+- 正式剧本、P10人物与场景资产、当前动态状态；世界状态契约见 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`。
+- `cinematography-design/references/camera-core.md#N2D-P11-CAM-M01`：多人空间关系、摄影轴线和构图。
 - 涉及个体动作编排必须读 `movement-and-weapon-choreography.md`；涉及武侠摄影与冲击必须读 `camera-and-impact.md`；涉及角色动作签名必须读 `martial-combat-index.md` 及其触发资源。
 - 涉及多人空间设计必须调用 N2D-ENTRY-P11-BLOCK；涉及剪辑接续必须调用 N2D-ENTRY-P11-EDIT；涉及人物反应必须调用 N2D-ENTRY-P11-ACT。
 - 诊断、审查及修订必须读共享专业审查契约；涉及生成段预算必须读P12当前有效模型契约。

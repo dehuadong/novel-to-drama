@@ -4,7 +4,7 @@
 
 ## 1. 适用范围、必读和事实输入
 
-新建或调整人物站位、出入口、行走路线、空间层级、遮挡、区域关系、垂直移动或复杂空间调度时，必须完整读取本模块与同目录 core.md（N2D-P11-BLOCK-M01）。涉及空间事实必须完整读取 .agents/skills/storyboard-development/references/world-state-contract.md 及 storyboard-development/references/storyboard-and-state-templates.md 的 N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE。涉及固定空间/白模必须读取实际P10资产，并按第7节调用 N2D-P10-M08 与唯一白模模板 N2D-P10-TPL-WHITE-BLOCK；摄影机位、过肩、轴线及投影可见性必须读取 cinematography-design/references/camera-geometry-and-axis.md（N2D-P11-CAM-M02）。交付、诊断、修订、审查必须读取 N2D-P11-BLOCK-M07，跨专业返修必须读取 shared/professional-review-contract.md（相对于 storyboard-development/references）。
+新建或调整人物站位、出入口、行走路线、空间层级、遮挡、区域关系、垂直移动或复杂空间调度时，必须完整读取本模块与同目录 core.md（N2D-P11-BLOCK-M01）。涉及空间事实必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT 及 storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07 的 N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE。涉及固定空间/白模必须读取实际P10资产，并按第7节调用 N2D-P10-M08 与唯一白模模板 N2D-P10-TPL-WHITE-BLOCK；摄影机位、过肩、轴线及投影可见性必须读取 cinematography-design/references/camera-geometry-and-axis.md#N2D-P11-CAM-M02（N2D-P11-CAM-M02）。交付、诊断、修订、审查必须读取 N2D-P11-BLOCK-M07，跨专业返修必须读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT（相对于 storyboard-development/references）。
 
 设计、诊改和审查分别由 N2D-P11-BLOCK-T01、N2D-P11-BLOCK-T02、N2D-P11-BLOCK-T03 承担；独立站位或路径任务无需先完成整场分镜。输入为获准剧本、导演节拍、实际场/镜/相位及版本、P10空间/资产、当前有效入口/状态事件及项目画幅。涉及人物表演、动作机制、术法、道具交互或群像时，进一步读取相应专业资源。纯诊断不写回。
 
@@ -117,7 +117,7 @@ S0—S4用于选择所需方法，不是新增项目字段、模型能力标签�
 
 ### 7.1 何时调用
 
-复杂多层/多区、群像路径、遮挡、道具交互或跨空间运动仅用文字难以可靠表达，或者用户明确需要白模辅助调度时，必须完整读取 P10 N2D-P10-M08（visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md）和 N2D-P10-TPL-WHITE-BLOCK（唯一模板来自 N2D-P10-M03 所属 asset-image-layout-and-purity.md）。不创建第二套白模格式、人物/场景宫格或图像模板。若文字基准已足够且没有交付辅助图的要求，明确可只完成文字设计。
+复杂多层/多区、群像路径、遮挡、道具交互或跨空间运动仅用文字难以可靠表达，或者用户明确需要白模辅助调度时，必须完整读取 P10 N2D-P10-M08（visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08）和 N2D-P10-TPL-WHITE-BLOCK（唯一模板来自 N2D-P10-M03 所属 asset-image-layout-and-purity.md）。不创建第二套白模格式、人物/场景宫格或图像模板。若文字基准已足够且没有交付辅助图的要求，明确可只完成文字设计。
 
 P10白模继承固定拓扑、固定物、可站立区及真实已提供/计划参考。具体站位白模只反映指定时刻的真实静态位置、朝向及道具落点；其几何表达、颜色身份映射、人数、剖切和正交投影完全由唯一P10模板负责。动态路径另写P11调度增量，不把移动路线、箭头或多个旧位人偶混入静态站位参考。已有/计划母版在输入侧引用，避免重复已承载事实。
 

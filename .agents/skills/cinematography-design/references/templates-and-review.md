@@ -17,7 +17,7 @@
 
 设计、诊改、审查分别由 N2D-P11-CAM-T01、N2D-P11-CAM-T02、N2D-P11-CAM-T03 承担；纯诊断/审查只输出结论、证据与建议，不写回作品。用户直接提出调机位、改运镜、诊断光影或审核画面，可独立专项处理，无需先完成整场或P0—P9。混合任务依真实对象拆分并协调，不按当前阶段自动选择专业。
 
-必须核对实际获准的剧本/导演镜头任务、场/节拍/镜/相位、资产/风格与状态版本、画幅及授权；涉及世界状态必须完整读取 .agents/skills/storyboard-development/references/world-state-contract.md 及 storyboard-development/references/storyboard-and-state-templates.md 中 N2D-P11-M07、N2D-P11-TPL-STATE 和适用空间模板。跨专业问题、责任源修订、影响分析或原任务恢复必须完整读取 .agents/skills/storyboard-development/references/professional-review-contract.md。真实动作、表演或术法依对应专业已确认事实，不由摄影推断或生成。
+必须核对实际获准的剧本/导演镜头任务、场/节拍/镜/相位、资产/风格与状态版本、画幅及授权；涉及世界状态必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT 及 storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07 中 N2D-P11-M07、N2D-P11-TPL-STATE 和适用空间模板。跨专业问题、责任源修订、影响分析或原任务恢复必须完整读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。真实动作、表演或术法依对应专业已确认事实，不由摄影推断或生成。
 
 ## 2. 摄影设计交付模板
 

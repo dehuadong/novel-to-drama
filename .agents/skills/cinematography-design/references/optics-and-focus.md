@@ -6,7 +6,7 @@
 
 涉及焦段、镜头视角、透视、近摄、景深、焦点控制、变焦或光学方案的设计、诊断、授权修订和专业审查，必须完整读取本模块与同目录 camera-core.md（N2D-P11-CAM-M01）。涉及机位距离、空间可达性、遮挡、过肩及画面投影，必须同时读取 camera-geometry-and-axis.md（N2D-P11-CAM-M02）；涉及复合运镜必须读取 N2D-P11-CAM-M04；交付、诊改、审查必须读取 N2D-P11-CAM-M07。摄影设计、诊改、审查分别由 N2D-P11-CAM-T01、N2D-P11-CAM-T02、N2D-P11-CAM-T03 承担。
 
-输入：当前获准镜头任务、场/镜/相位与版本、P10风格及画幅、实际场景限制、P11已确认的主体位置和动作/表演信息。涉及动态状态时必须读取 .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07 与 N2D-P11-TPL-STATE；涉及跨专业返修时必须读取 .agents/skills/storyboard-development/references/professional-review-contract.md。
+输入：当前获准镜头任务、场/镜/相位与版本、P10风格及画幅、实际场景限制、P11已确认的主体位置和动作/表演信息。涉及动态状态时必须读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-M07 与 N2D-P11-TPL-STATE；涉及跨专业返修时必须读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。
 
 核心问题不是选择一个“电影感”焦段，而是让观众在真实可达的机位上看到该看见的信息。光学设计不改人物世界位置、剧情、媒介基准、动作机制或剪辑点；具体器材是否存在、实际拍摄参数及P12模型能力必须有独立依据。独立摄影专项不依赖全场工作完成；纯诊断不写回。
 

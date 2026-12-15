@@ -3,7 +3,7 @@
 
 ## 1. 入口与摄影职责
 
-玄幻摄影、近身法武、冲击表现的设计、诊改和审查必须完整读取 N2D-P11-FANTASY-M01、本文第1—4节及第7—8节，并完整读取 cinematography-design/references/camera-core.md，调用 N2D-ENTRY-P11-CAM。近身法武必须完整读取第5—6节；远程、非战斗或持续术法仅在涉及超常气流或防护反馈时读取第6节对应方法，不触发近身节奏。涉及术法形态必须读取 N2D-P11-FANTASY-M02；复杂动作构思与负载必须读取 .agents/skills/storyboard-development/references/combat-construction-and-load.md 及 N2D-P11-TPL-ACTION。依据正式剧本、导演意图、P10资产风格和P11状态选择观察任务。摄影不决定人物世界位置或剧情结果。
+玄幻摄影、近身法武、冲击表现的设计、诊改和审查必须完整读取 N2D-P11-FANTASY-M01、本文第1—4节及第7—8节，并完整读取 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01，调用 N2D-ENTRY-P11-CAM。近身法武必须完整读取第5—6节；远程、非战斗或持续术法仅在涉及超常气流或防护反馈时读取第6节对应方法，不触发近身节奏。涉及术法形态必须读取 N2D-P11-FANTASY-M02；复杂动作构思与负载必须读取 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD 及 N2D-P11-TPL-ACTION。依据正式剧本、导演意图、P10资产风格和P11状态选择观察任务。摄影不决定人物世界位置或剧情结果。
 
 五项摄影意图检查：景别（关系或细节）、视角（观察者位置）、角度（高度及朝向）、运镜（摄影机实际运动）、跟随目标（真实存在的人物、兵器或术法实体）。不是强制五字段模板。景别应容纳需要理解的动作范围，侧拍可以揭示侧面信息，不禁止正侧机位。焦段、景深、构图、轴线及机位几何以CAM为准。摄影机路径与人物路径分别检查；人物调度调用 N2D-ENTRY-P11-BLOCK。
 
@@ -79,9 +79,9 @@
 <!-- N2D-P11-FANTASY-CAMERA-STATE -->
 ## 7. 状态、协作与诊改
 
-动态状态、持续效果或跨镜变化必须完整读取 .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源稿及相关P10资产。提议注明实体、场镜/相位、前态、可见原因、后态、顺序、影响与依据，由 N2D-P11-M07 责任方确认写回。切镜不重置状态，不另建账。
+动态状态、持续效果或跨镜变化必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源稿及相关P10资产。提议注明实体、场镜/相位、前态、可见原因、后态、顺序、影响与依据，由 N2D-P11-M07 责任方确认写回。切镜不重置状态，不另建账。
 
-设计、诊改、审查分别调用 N2D-P11-FANTASY-T01、N2D-P11-FANTASY-T02、N2D-P11-FANTASY-T03；审查必须读取 N2D-P11-FANTASY-M07。跨专业审查、授权及回退必须读取 .agents/skills/storyboard-development/references/professional-review-contract.md。摄影问题回CAM，空间回BLOCK，表演回ACT，切点回EDIT，模型时间与语法回P12。纯诊断不写回；授权修订只改责任源，按既有版本与 project affected 机制分析影响并恢复原任务复验。无媒体不宣称真实运动或渲染已验证。
+设计、诊改、审查分别调用 N2D-P11-FANTASY-T01、N2D-P11-FANTASY-T02、N2D-P11-FANTASY-T03；审查必须读取 N2D-P11-FANTASY-M07。跨专业审查、授权及回退必须读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。摄影问题回CAM，空间回BLOCK，表演回ACT，切点回EDIT，模型时间与语法回P12。纯诊断不写回；授权修订只改责任源，按既有版本与 project affected 机制分析影响并恢复原任务复验。无媒体不宣称真实运动或渲染已验证。
 
 <!-- N2D-P11-FANTASY-CAMERA-EXAMPLES -->
 ## 8. 虚构案例

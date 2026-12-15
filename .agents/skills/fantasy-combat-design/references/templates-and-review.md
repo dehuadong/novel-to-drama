@@ -9,15 +9,15 @@
 | N2D-P11-FANTASY-T02 | 诊改：定位证据、责任及影响，提出修复方案；纯诊断不写回，明确授权修订后执行第5节 |
 | N2D-P11-FANTASY-T03 | 审查：逐项检查实际交付及证据，报告覆盖范围、问题、建议与未验证项，不写回 |
 - 能量、术法、媒介设计或相关问题必读 N2D-P11-FANTASY-M02。
-- 玄幻摄影或近身表现必读 N2D-P11-FANTASY-M03 及 cinematography-design/references/camera-core.md（含第10节）。
+- 玄幻摄影或近身表现必读 N2D-P11-FANTASY-M03 及 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01（含第10节）。
 - 法阵、巨物、领域、群剑必读 N2D-P11-FANTASY-M04 的 scale-and-domains.md ；群剑或常规阵法必读 sword-swarms-and-formations.md，水墨特效必读 ink-vfx.md；大招级剑阵或法相组合必须同时读 ultimate-arrays.md。
 - 群战、武器变形与群体压力必读 N2D-P11-FANTASY-M05；群体空间与战线调度必须调用BLOCK完整对应方法；法宝、招式必读 arsenal.md，角色签名、场景或风格预设必读 presets.md，均属 N2D-P11-FANTASY-M06。
-- 复杂动作、因果或负载问题必读 .agents/skills/storyboard-development/references/combat-construction-and-load.md 与 N2D-P11-TPL-ACTION。
-- 状态触发必须完整读取 .agents/skills/storyboard-development/references/world-state-contract.md、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源与资产。
-- 跨专业审查、授权、回退、影响及复验必读 .agents/skills/storyboard-development/references/professional-review-contract.md；整场审查必读 N2D-P11-M09。单一专业审查不得以共享契约代替本文件。
+- 复杂动作、因果或负载问题必读 storyboard-development/references/combat-construction-and-load.md#N2D-P11-TPL-ACTION 与 N2D-P11-TPL-ACTION。
+- 状态触发必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源与资产。
+- 跨专业审查、授权、回退、影响及复验必读 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT；整场审查必读 N2D-P11-M09。单一专业审查不得以共享契约代替本文件。
 
 ## 2. 七类现有模板的玄幻专业映射
-以下是现有模板的专业填写方法，不新增字段schema、平行模板或台账。使用某模板时必须读取其完整正本；BEAT、ACTION分别见 storyboard-development/references/director-decision-and-beats.md、.agents/skills/storyboard-development/references/combat-construction-and-load.md（N2D-P11-TPL-ACTION）；SHOT、SPACE、STATE、PANEL见 storyboard-and-state-templates.md；VFX见本文件中的 N2D-P11-TPL-VFX 正本。
+以下是现有模板的专业填写方法，不新增字段schema、平行模板或台账。使用某模板时必须读取其完整正本；BEAT、ACTION分别见 storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01、storyboard-development/references/combat-construction-and-load.md#N2D-P11-TPL-ACTION（N2D-P11-TPL-ACTION）；SHOT、SPACE、STATE、PANEL见 storyboard-and-state-templates.md；VFX见本文件中的 N2D-P11-TPL-VFX 正本。
 | 模板 | 触发及填写方法 | 验收输出 |
 |---|---|---|
 | N2D-P11-TPL-BEAT | 场次或节拍设计：定位剧本、角色目标/障碍、术法的叙事作用、情绪与出口 | 不用大招替代剧情转折；非战斗术法也有明确叙事任务 |

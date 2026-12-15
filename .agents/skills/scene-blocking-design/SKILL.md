@@ -38,10 +38,10 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 | 多人互动、对话群像、旁听/围观、背景事务、群众反应或群体路径 | `references/crowd-behavior-direction.md`（`N2D-P11-BLOCK-M04`） |
 | 关键道具拾取、放置、递交、换手、持有、穿戴、承托、损毁或实例连续性 | `references/prop-interaction-and-state.md`（`N2D-P11-BLOCK-M05`） |
 | 跨镜/跨场空间连续性、站位漂移修订、P12空间反馈或跨段交接 | `references/spatial-continuity-and-review.md`（`N2D-P11-BLOCK-M06`）及实际场镜/状态源 |
-| 涉及人物、道具、场景实例动态变化 | `.agents/skills/storyboard-development/references/world-state-contract.md`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`、`N2D-P11-TPL-SPACE`和实际状态源 |
-| 固定空间/白模、多层多区或明确要求轴测调度输入 | `../visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md`（`N2D-P10-M08`）及唯一白模模板 `N2D-P10-TPL-WHITE-BLOCK` |
-| 机位侧、画框左右、过肩、轴线或摄影可见性 | 调用 `../cinematography-design/SKILL.md` 及其摄影几何方法；先复原真实站位再判断投影 |
-| 跨专业返修、影响分析和原任务恢复 | `.agents/skills/storyboard-development/references/professional-review-contract.md` |
+| 涉及人物、道具、场景实例动态变化 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`、`N2D-P11-TPL-SPACE`和实际状态源 |
+| 固定空间/白模、多层多区或明确要求轴测调度输入 | `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`（`N2D-P10-M08`）及唯一白模模板 `N2D-P10-TPL-WHITE-BLOCK` |
+| 机位侧、画框左右、过肩、轴线或摄影可见性 | 调用 `cinematography-design` 及其摄影几何方法；先复原真实站位再判断投影 |
+| 跨专业返修、影响分析和原任务恢复 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 
 ## 独立任务资源装配与专业协作
 
@@ -65,7 +65,7 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 | storyboard_previsualization | 面板预演或镜/相位映射，N2D-P11-M08、N2D-P11-TPL-PANEL |
 | segment_boundary | 跨生成段交接或P12空间反馈涉及段缝，N2D-P12-M06、N2D-P12-TPL-BOUNDARY、实际相邻段映射 |
 
-共享专业模块的传递依赖随资源装配读取，不等于已执行对应专业任务。需要改变摄影、表演、复杂动作或术法事实时，依实际问题调用对应CAM、ACT、REAL、MARTIAL、FANTASY专业方法；仅在获得相应授权后由责任源修订。涉及复杂影视动作须读取适用的共享动作构思方法。涉及剪辑与生成段策略分别交EDIT和P12；不在调度中另定切点、模型规则或生成边界。不得仅因机械条件未填写而跳过正文必读要求。
+共享专业模块的传递依赖随资源装配读取，不等于已执行对应专业任务。需要改变摄影、表演、复杂动作或术法事实时，依实际问题调用 `cinematography-design`、`acting-performance-design`、`realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design` 对应专业方法；仅在获得相应授权后由责任源修订。涉及复杂影视动作须读取适用的共享动作构思方法。涉及剪辑与生成段策略分别交 `editing-and-transition-design` 和 `shot-prompt-design`；不在调度中另定切点、模型规则或生成边界。不得仅因机械条件未填写而跳过正文必读要求。
 
 ## 输入、输出与职责边界
 
