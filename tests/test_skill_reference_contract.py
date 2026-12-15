@@ -101,6 +101,14 @@ class SkillReferenceContractTests(unittest.TestCase):
             self.assertTrue(any("MISSING_RESOURCE_REGISTRY_PATH" in e and "resource[0]" in e for e in errors))
             self.assertTrue(any("RESOURCE_REGISTRY_PATH_ESCAPE" in e and "resource[1]" in e for e in errors))
 
+    def test_retired_orchestrator_directory_and_registry_paths_are_absent(self):
+        legacy = ROOT / ".agents" / "skills" / "ancient-text-to-drama"
+        self.assertFalse(legacy.exists(), "retired orchestrator directory must not remain")
+        for registry in (ROOT / ".agents" / "skills").glob("*/references/resource-registry.json"):
+            payload = json.loads(registry.read_text(encoding="utf-8"))
+            for resource in payload.get("resources", []):
+                self.assertNotIn("ancient-text-to-drama", resource.get("path", ""), str(registry))
+
     def test_validator_cli_returns_actionable_source_location(self):
         result = subprocess.run(
             [sys.executable, str(VALIDATOR_PATH), "--repo", str(ROOT)],
