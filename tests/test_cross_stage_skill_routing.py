@@ -21,6 +21,7 @@ SKILLS = {
     "realistic-combat-design": ".agents/skills/realistic-combat-design/SKILL.md",
     "martial-combat-design": ".agents/skills/martial-combat-design/SKILL.md",
     "fantasy-combat-design": ".agents/skills/fantasy-combat-design/SKILL.md",
+    "director-narrative-design": ".agents/skills/director-narrative-design/SKILL.md",
     "shot-prompt-design": ".agents/skills/shot-prompt-design/SKILL.md",
     "audio-editing-design": ".agents/skills/audio-editing-design/SKILL.md",
     "ai-production-prompt-development": ".agents/skills/ai-production-prompt-development/SKILL.md",
