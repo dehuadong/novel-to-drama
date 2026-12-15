@@ -1882,13 +1882,21 @@ class HorizontalDispatchTests(unittest.TestCase):
         cases = {"ACT": ("dialogue_or_listening", "act-m03"), "CAM": ("optics_and_focus", "cam-m03"),
                  "BLOCK": ("spatial_layout", "block-m02"), "EDIT": ("shot_assembly", "edit-m02"),
                  "REAL": ("body_motion", "real-m02"), "MARTIAL": ("character_style", "martial-character-styles"),
-                 "FANTASY": ("protective_feedback", "fantasy-camera-feedback")}
+                 "FANTASY": ("protective_feedback", "fantasy-camera-feedback"),
+                  "DIR": ("perspective", "dir-m02")}
         seen = set()
         for row in rows:
             for tid in re.findall(r"N2D-P11-[A-Z]+-T\d+", row):
                 key, suffix = cases[tid.split("-")[2]]
+                context = {key: True}
+                if key == "perspective":
+                    context.update({
+                        "audience_information": True, "dramatic_beats": False,
+                        "audience_tension": False, "narrative_time_space": False,
+                        "visual_rhetoric": False, "genre_medium": False, "vo_os": False,
+                    })
                 with self.subTest(tid=tid):
-                    result = task(tid, context={key: True})
+                    result = task(tid, context=context)
                     self.assertEqual(result["dependency_order"], [])
                     ids = [x["id"] for x in result["resources"]]
                     self.assertIn("n2d-p11-" + suffix, ids)
@@ -1899,7 +1907,18 @@ class HorizontalDispatchTests(unittest.TestCase):
                     if key == "protective_feedback":
                         self.assertNotIn("n2d-p11-fantasy-camera-close", ids)
                     seen.add(tid)
-        self.assertEqual(len(seen), 21)
+        self.assertEqual(len(seen), 24)
+
+    def test_vertical_director_tasks_load_dir_handoffs_without_vertical_dependencies(self):
+        t01 = task("N2D-P11-T01")
+        self.assertIn("n2d-p11-dir-t01", [item["id"] for item in t01["resources"]])
+        t05 = task("N2D-P11-T05", context={"director_narrative_review": True})
+        self.assertIn("n2d-p11-dir-t03", [item["id"] for item in t05["resources"]])
+        without_review = task("N2D-P11-T05", context={"director_narrative_review": False})
+        self.assertNotIn("n2d-p11-dir-t03", [item["id"] for item in without_review["resources"]])
+        self.assertEqual(t01["dependencies"], ["N2D-P10-T05"])
+        self.assertEqual(t05["dependencies"], ["N2D-P11-T04"])
+        self.assertEqual(without_review["dependencies"], ["N2D-P11-T04"])
 
     def test_extracted_director_tasks_preserve_specialist_handoffs(self):
         for number, packs in [(2, ("ACT", "BLOCK")), (3, ("CAM", "REAL", "MARTIAL", "FANTASY")),

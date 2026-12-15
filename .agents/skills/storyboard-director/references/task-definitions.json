@@ -848,12 +848,13 @@
       "id": "N2D-P11-T01",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-t01",
         "n2d-p11-m01",
         "n2d-p10-m01",
-        "n2d-p10-m09"
+        "n2d-p10-m09",
+        "n2d-p11-dir-t01"
       ],
       "conditional_resources": [],
       "dependencies": [
@@ -1009,16 +1010,32 @@
       "id": "N2D-P11-T05",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "1",
+      "definition_version": "2",
       "required_resources": [
         "n2d-p11-t05",
         "n2d-p11-m09",
         "style-translation"
       ],
-      "conditional_resources": [],
+      "conditional_resources": [
+        {
+          "resource_id": "n2d-p11-dir-t03",
+          "condition": {
+            "op": "eq",
+            "key": "director_narrative_review",
+            "value": true,
+            "optional": true
+          }
+        }
+      ],
       "dependencies": [
         "N2D-P11-T04"
-      ]
+      ],
+      "optional_context_choices": {
+        "director_narrative_review": [
+          true,
+          false
+        ]
+      }
     },
     {
       "id": "N2D-P12-T01",

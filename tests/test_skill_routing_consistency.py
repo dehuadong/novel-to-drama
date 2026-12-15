@@ -243,15 +243,15 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         section = routing.split("### P11横向专业调用", 1)[1].split("## 资源装配与授权", 1)[0]
         rows = [line.strip("|").replace(chr(96), "").split("|") for line in section.splitlines()
                 if line.startswith("|") and "N2D-ENTRY-P11-" in line]
-        # I02 registers the independent DIR entry. I03 connects it to the controller.
-        routed_packs = set(P11_HORIZONTAL_SKILLS) - {"DIR"}
+        routed_packs = set(P11_HORIZONTAL_SKILLS)
         self.assertEqual(len(rows), len(routed_packs))
         self.assertEqual({row[2].strip().removeprefix("N2D-ENTRY-P11-") for row in rows}, routed_packs)
         refs = SKILL_ROOT / "storyboard-director/references"
         tasks = {x["id"]: x for x in json.loads((refs / "task-definitions.json").read_text(encoding="utf-8"))["tasks"]}
         resources = {x["id"]: x for x in json.loads((refs / "resource-registry.json").read_text(encoding="utf-8"))["resources"]}
         examples = {"ACT": "听到名字", "CAM": "跟拍方向", "BLOCK": "让出通道", "EDIT": "反应镜",
-                    "REAL": "失衡", "MARTIAL": "轻功", "FANTASY": "护符"}
+                    "REAL": "失衡", "MARTIAL": "轻功", "FANTASY": "护符",
+                    "DIR": "观众信息"}
         seen = set()
         for row in rows:
             example, slug, entry, design, diagnose, review = [x.strip() for x in row]
@@ -269,9 +269,9 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 seen.add(tid)
         registered = {tid for tid in tasks if P11_HORIZONTAL_TASK.fullmatch(tid)}
         independent_dir = {f"N2D-P11-DIR-T{n:02d}" for n in range(1, 4)}
-        self.assertEqual(registered - seen, independent_dir)
-        self.assertEqual(seen, registered - independent_dir)
-        for tid in independent_dir:
+        self.assertEqual(registered - seen, set())
+        self.assertEqual(seen, registered)
+        for tid in (f"N2D-P11-DIR-T{n:02d}" for n in range(1, 4)):
             self.assertEqual(tasks[tid]["entry"], "N2D-ENTRY-P11-DIR")
             self.assertEqual(tasks[tid]["dependencies"], [])
             self.assertIn(tid.lower(), tasks[tid]["required_resources"])
@@ -306,6 +306,19 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("N2D-P11-REAL-T03", tasks)
         self.assertIn("N2D-P11-MARTIAL-T03", tasks)
         self.assertIn("N2D-P11-FANTASY-T03", tasks)
+        self.assertIn("N2D-P11-DIR-T03", tasks)
+        self.assertIn("director-narrative-design", tasks)
+
+    def test_p11_vertical_tasks_wire_dir_design_and_scoped_review(self):
+        refs = SKILL_ROOT / "storyboard-director/references"
+        defs = {x["id"]: x for x in json.loads((refs / "task-definitions.json").read_text(encoding="utf-8"))["tasks"]}
+        t01, t05 = defs["N2D-P11-T01"], defs["N2D-P11-T05"]
+        self.assertIn("n2d-p11-dir-t01", t01["required_resources"])
+        self.assertEqual(t01["dependencies"], ["N2D-P10-T05"])
+        self.assertEqual(t05["dependencies"], ["N2D-P11-T04"])
+        self.assertEqual(t05["optional_context_choices"]["director_narrative_review"], [True, False])
+        self.assertEqual(t05["conditional_resources"][-1]["resource_id"], "n2d-p11-dir-t03")
+        self.assertEqual(t05["conditional_resources"][-1]["condition"]["key"], "director_narrative_review")
 
     def test_p11_director_dispatch_and_recovery_boundaries(self):
         director = (SKILL_ROOT / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
@@ -319,6 +332,13 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("两者不写回", routing)
         self.assertIn("仅调整生成段边界归P12", routing)
         self.assertIn("配音归P13", routing)
+        self.assertIn("不得按关键词机械触发 DIR", routing)
+        self.assertIn("摄影机从哪里拍，归 CAM", routing)
+        self.assertIn("观众跟谁知道/感知，归 DIR", routing)
+        self.assertIn("局部叙事问题直接进入 DIR-T02 或 DIR-T03", routing)
+        mapping = (ROOT / "docs/implementation/p11-dir-method-source-mapping.md").read_text(encoding="utf-8")
+        self.assertIn("DIR-I03 已完成 storyboard-director 横向路由与 P11 T01/T05 协调接线", mapping)
+        self.assertNotIn("未提前接线，DIR-I02", mapping)
         mixed = next(line for line in routing.splitlines() if "落地失衡" in line)
         self.assertEqual(P11_HORIZONTAL_TASK.findall(mixed),
                          [("REAL", "02"), ("MARTIAL", "02"), ("FANTASY", "02")])
