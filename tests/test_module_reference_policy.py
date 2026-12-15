@@ -98,7 +98,10 @@ class ModuleReferencePolicyTests(unittest.TestCase):
             if is_horizontal:
                 self.assertEqual(task["phase"], "P11", task_id)
             else:
-                self.assertEqual(task_id.split("-")[1], task["phase"], task_id)
+                phase = task_id.split("-")[1]
+                if phase in {"P0A", "P0B"}:
+                    phase = f"P0-{phase[-1]}"
+                self.assertEqual(phase, task["phase"], task_id)
             for dependency in task.get("dependencies", []):
                 self.assertIn(
                     dependency,
