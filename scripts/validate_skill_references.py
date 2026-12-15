@@ -60,15 +60,37 @@ def inspect_reference_text(source_skill, source_path, text, known_skills, read_t
 
 
 def inspect_orchestrator_script(owner, source_path, text):
+    import ast
+
     forbidden = ORCHESTRATORS[owner]
     errors = []
-    for number, line in enumerate(text.splitlines(), 1):
-        if forbidden in line:
-            errors.append(f"{source_path}:{number}: CROSS_ORCHESTRATOR_RUNTIME_DEPENDENCY: {forbidden}")
-        if re.search(r"sys\.path\.(?:insert|append)", line):
-            errors.append(f"{source_path}:{number}: GLOBAL_SYS_PATH_MUTATION")
-    return errors
+    try:
+        tree = ast.parse(text, filename=source_path)
+    except SyntaxError as exc:
+        return [f"{source_path}:{exc.lineno or 1}: PYTHON_SYNTAX_ERROR"]
 
+    docstrings = set()
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            body = getattr(node, "body", [])
+            if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
+                docstrings.add(id(body[0].value))
+
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            imported = [item.name for item in node.names] if isinstance(node, ast.Import) else [node.module or ""]
+            if any(forbidden in name for name in imported):
+                errors.append(f"{source_path}:{node.lineno}: CROSS_ORCHESTRATOR_RUNTIME_DEPENDENCY: {forbidden}")
+        elif isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docstrings:
+            if forbidden in node.value:
+                errors.append(f"{source_path}:{node.lineno}: CROSS_ORCHESTRATOR_RUNTIME_DEPENDENCY: {forbidden}")
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+            target = node.func.value
+            if (isinstance(target, ast.Attribute) and isinstance(target.value, ast.Name)
+                    and target.value.id == "sys" and target.attr == "path"
+                    and node.func.attr in {"insert", "append"}):
+                errors.append(f"{source_path}:{node.lineno}: GLOBAL_SYS_PATH_MUTATION")
+    return errors
 
 def validate_repository(root: Path):
     root = root.resolve()
