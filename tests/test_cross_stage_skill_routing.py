@@ -6,7 +6,6 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/cross_stage_skill_routing_cases.json"
 
 SKILLS = {
-    "ancient-text-to-drama": ".agents/skills/ancient-text-to-drama/SKILL.md",
     "drama-director": ".agents/skills/drama-director/SKILL.md",
     "storyboard-director": ".agents/skills/storyboard-director/SKILL.md",
     "original-work-research": ".agents/skills/original-work-research/SKILL.md",
@@ -50,17 +49,17 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
     def setUpClass(cls):
         cls.cases = load_cases()
         cls.by_id = {case["id"]: case for case in cls.cases}
-        cls.controller = (ROOT / SKILLS["ancient-text-to-drama"]).read_text(encoding="utf-8")
+        cls.controller = cls.screenplay_controller + "\n" + cls.production_controller
         cls.screenplay_controller = (ROOT / SKILLS["drama-director"]).read_text(encoding="utf-8")
         cls.production_controller = (ROOT / SKILLS["storyboard-director"]).read_text(encoding="utf-8")
         cls.p11_routing = (ROOT / ".agents/skills/storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
         cls.agents = (ROOT / "AGENTS.md").read_text(encoding="utf-8")
 
     def test_thirty_three_scenarios_are_present_and_unique(self):
-        self.assertEqual(len(self.cases), 33)
-        self.assertEqual(len(self.by_id), 33)
+        self.assertEqual(len(self.cases), 34)
+        self.assertEqual(len(self.by_id), 34)
         self.assertEqual(
-            {f"RT-{i:02d}" for i in range(1, 34)},
+            {f"RT-{i:02d}" for i in range(1, 35)},
             set(self.by_id),
         )
 
@@ -71,8 +70,10 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                     self.assertIn(route["skill"], SKILLS)
                     skill_text = (ROOT / SKILLS[route["skill"]]).read_text(encoding="utf-8")
                     self.assertIn(f"<!-- {route['entry']} ", skill_text)
-                    if route["skill"] == "ancient-text-to-drama":
-                        active_controller = self.controller
+                    if route["skill"] == "drama-director":
+                        active_controller = self.screenplay_controller
+                    elif route["skill"] == "storyboard-director":
+                        active_controller = self.production_controller
                     elif route["skill"] in {"acting-performance-design", "cinematography-design", "scene-blocking-design", "editing-and-transition-design", "realistic-combat-design", "martial-combat-design", "fantasy-combat-design"}:
                         active_controller = self.p11_routing
                     elif route["entry"] in {f"N2D-ENTRY-P{i}" for i in range(1, 10)}:
@@ -80,7 +81,9 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                     else:
                         active_controller = self.production_controller
                     self.assertIn(route["skill"], active_controller)
-                    if route["skill"] != "ancient-text-to-drama":
+                    if route["entry"] in {"N2D-ENTRY-P0A", "N2D-ENTRY-P0B"}:
+                        self.assertIn(f"<!-- {route['entry']}", skill_text)
+                    else:
                         self.assertIn(f"`{route['entry']}`", active_controller)
                     for task in route["tasks"]:
                         self.assertIn(f"<!-- {task} -->", skill_text)
@@ -124,7 +127,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             self.assertTrue(case.get("downstream_review"), case["id"])
             self.assertTrue(case.get("forbidden_actions"), case["id"])
             for route in case["routes"]:
-                match = __import__("re").fullmatch(r"N2D-ENTRY-P(\d+)(?:-[A-Z]+)?", route["entry"])
+                match = __import__("re").fullmatch(r"N2D-ENTRY-P(\d+)(?:[A-Z]+)?(?:-[A-Z]+)?", route["entry"])
                 self.assertIsNotNone(match, case["id"])
                 covered.add(int(match.group(1)))
         self.assertEqual(set(range(15)), covered)
@@ -133,11 +136,11 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         import re
         for case in self.cases:
             for route in case["routes"]:
-                match = re.fullmatch(r"N2D-ENTRY-P(\d+)(?:-([A-Z]+))?", route["entry"])
-                phase, specialist = match.group(1), match.group(2)
+                match = re.fullmatch(r"N2D-ENTRY-P(\d+)([A-Z]+)?(?:-([A-Z]+))?", route["entry"])
+                phase, p0_suffix, specialist = match.group(1), match.group(2), match.group(3)
                 for task in route["tasks"]:
-                    task_pattern = (rf"^N2D-P{phase}-{specialist}-T\d{{2}}$"
-                                    if specialist else rf"^N2D-P{phase}-T\d{{2}}$")
+                    task_pattern = (rf"^N2D-P{phase}{p0_suffix}-{specialist}-T\d{{2}}$"
+                                    if specialist else rf"^N2D-P{phase}{p0_suffix}-T\d{{2}}$")
                     self.assertRegex(task, task_pattern, case["id"])
             self.assertIn(case["intent"], {
                     "project_initialization", "full_phase_rerun", "local_revision",
@@ -336,7 +339,8 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 entry = columns[2].strip("`")
                 if entry.startswith("N2D-ENTRY-P11-"):
                     mapping[entry] = skill_id
-        mapping["N2D-ENTRY-P0"] = "ancient-text-to-drama"
+        mapping["N2D-ENTRY-P0A"] = "drama-director"
+        mapping["N2D-ENTRY-P0B"] = "storyboard-director"
         for case in self.cases:
             for route in case["routes"]:
                 self.assertEqual(mapping.get(route["entry"]), route["skill"], case["id"])
