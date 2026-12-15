@@ -67,10 +67,13 @@ def _registered_path(module_name: str) -> Path:
 
 def load_registered_module(module_name: str):
     """Load one explicitly registered module without modifying sys.path."""
+    path = _registered_path(module_name)
     existing = sys.modules.get(module_name)
     if existing is not None:
+        existing_file = getattr(existing, "__file__", None)
+        if not existing_file or Path(existing_file).resolve() != path:
+            raise RuntimeError(f"RUNTIME_MODULE_IDENTITY_CONFLICT: {module_name}")
         return existing
-    path = _registered_path(module_name)
     spec = importlib.util.spec_from_file_location(module_name, path)
     if spec is None or spec.loader is None:
         raise RuntimeError(f"RUNTIME_MODULE_UNLOADABLE: {module_name}")
