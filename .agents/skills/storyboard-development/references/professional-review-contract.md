@@ -201,9 +201,9 @@ P14发现执行稿中人物服装与P10资产不一致，或提示词中遗漏�
 - P11整场审查：storyboard-development/references/storyboard-and-state-templates.md 中N2D-P11-M09。
 - P11状态事实与事件：同文件N2D-P11-M07、N2D-P11-TPL-STATE；世界状态薄契约world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT。
 - P11动作通用构思/影视负载：combat-construction-and-load.md。
-- 通用摄影核心：cinematography-design/references/camera-core.md。
+- 通用摄影核心：cinematography-design/references/camera-core.md#N2D-P11-CAM-M01。
 - ACT/CAM/BLOCK/EDIT/REAL/MARTIAL/FANTASY完整专业判据：各自技能入口、对应方法模块及专业审查模块；本契约不复制其全文。
-- P12提示词审查：shot-prompt-design/references/prompt-quality-review.md 中N2D-P12-M08。
+- P12提示词审查：shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08 中N2D-P12-M08。
 - P14跨阶段交付审查：ai-production-prompt-development/references/prompt-assembly-and-review.md及其引用的P14模块。
 
 P11跨专业审查、P12提示词审查、P14交付验收可互相提供证据和问题引用，但不得共享/覆盖对方的判据、状态事实或写回权限。
