@@ -126,6 +126,7 @@ class ProductionRuntimeTests(unittest.TestCase):
         original = ROOT / ".agents/skills"
         skills = repo / ".agents/skills"
         skills.mkdir(parents=True)
+        (repo / ".git").mkdir()
         for name in ("storyboard-director", "visual-asset-prompt-design", "storyboard-development",
                      "shot-prompt-design", "audio-editing-design", "ai-production-prompt-development",
                      "acting-performance-design", "cinematography-design", "scene-blocking-design",
