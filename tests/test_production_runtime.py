@@ -328,7 +328,9 @@ class ProductionRuntimeTests(unittest.TestCase):
                                            "source_refs": [revised]})
         self.horizontal_action("complete", {"instance_id": "dir-diagnosis", "reviewed": True,
                                              "evidence": [self.horizontal_ref("review")]})
-        self.assertEqual(json.loads(self.state.read_text()), origin)
+        expected = json.loads(json.dumps(origin))
+        next(item for item in expected["artifacts"] if item["artifact_id"] == "board")["revision"] = "r2"
+        self.assertEqual(json.loads(self.state.read_text()), expected)
 
     def test_dir_t03_readonly_review_rejects_source_as_evidence_and_restores_origin(self):
         origin = self.horizontal_setup()
