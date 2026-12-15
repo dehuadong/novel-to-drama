@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "description": "Natural-language routing and task-state contract fixtures. They validate declared routes, preconditions, preservation, downstream impact and anchors; CI does not by itself prove model semantic understanding.",
+  "description": "Natural-language routing and task-state contract fixtures. They validate the two independent P0 entries and phase-specific routes, preconditions, preservation, downstream impact and anchors; CI does not by itself prove model semantic understanding.",
   "cases": [
     {
       "id": "RT-01",
@@ -738,20 +738,20 @@
     },
     {
       "id": "RT-15",
-      "scenario": "用户启动新项目并授权初始化",
+      "scenario": "新会话明确启动P1—P9剧本开发项目",
       "current_phase": null,
       "intent": "project_initialization",
-      "user_request": "我要开始一个新的古代小说改编项目，先帮我确定项目目录、输入和启用路线。",
+      "user_request": "我要开始一个新的古代小说剧本开发项目，先帮我确定项目目录、原著输入和启用路线。",
       "routes": [
         {
-          "skill": "ancient-text-to-drama",
-          "entry": "N2D-ENTRY-P0",
+          "skill": "drama-director",
+          "entry": "N2D-ENTRY-P0A",
           "tasks": [
-            "N2D-P0-T01",
-            "N2D-P0-T02",
-            "N2D-P0-T03",
-            "N2D-P0-T04",
-            "N2D-P0-T05"
+            "N2D-P0A-T01",
+            "N2D-P0A-T02",
+            "N2D-P0A-T03",
+            "N2D-P0A-T04",
+            "N2D-P0A-T05"
           ],
           "modules": []
         }
@@ -1482,6 +1482,50 @@
         "更新P9定稿版本及artifact-manifest登记（若已是正式交付）",
         "核对P11原任务引用的剧本版本与受影响场次",
         "返回原P11第2集第7场任务继续，不重做其他场次"
+      ]
+    },
+    {
+      "id": "RT-34",
+      "scenario": "用户提供现成剧本，独立启动P10—P14制作项目",
+      "current_phase": null,
+      "intent": "project_initialization",
+      "routes": [
+        {
+          "skill": "storyboard-director",
+          "entry": "N2D-ENTRY-P0B",
+          "tasks": [
+            "N2D-P0B-T01",
+            "N2D-P0B-T02",
+            "N2D-P0B-T03",
+            "N2D-P0B-T04",
+            "N2D-P0B-T05"
+          ],
+          "modules": []
+        }
+      ],
+      "checks": [
+        "只使用用户明确指定的剧本路径、版本和适用范围",
+        "独立创建制作配置与状态，不读取drama-director配置或P9状态",
+        "未经授权不修改只读剧本输入"
+      ],
+      "user_request": "我已经有一份完整剧本，想独立启动AI影视制作项目，先确认剧本路径、版本、制作范围和项目目录。",
+      "required_preconditions": [
+        "用户明确提供可读取剧本路径、非空版本标识及适用范围",
+        "确认制作媒介、规格、授权范围和项目根目录",
+        "只盘点用户明确指定的既有制作成果"
+      ],
+      "preserve": [
+        "剧本作为只读输入",
+        "不读取或依赖剧本开发总控的配置、状态或P9验收"
+      ],
+      "downstream_review": [
+        "只按制作项目自身配置与状态续作",
+        "不建立P9到P10自动交接"
+      ],
+      "forbidden_actions": [
+        "不得调用drama-director作为前置总控",
+        "不得扫描目录猜测替代剧本",
+        "不得修改只读剧本输入"
       ]
     }
   ]
