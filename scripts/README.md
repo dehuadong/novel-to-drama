@@ -38,7 +38,7 @@ python scripts/scan_suspect_glyphs.py --help
 1. `python scripts/validate_skill_references.py --repo .`
 2. `python -m unittest discover -s tests -v`
 3. `python scripts/validate_skills.py --repo . --report-dir "$RUNNER_TEMP/n2d-skill-report"`
-4. `python .agents/skills/visual-asset-prompt-design/scripts/style_library.py validate`
+4. `python "<SKILLS_DIR>/visual-asset-prompt-design/scripts/style_library.py" validate`
 
 引用检查失败时输出源文件、行号和规则代码。CI 仅验证技能包与开发工具，不验证 P0—P14 作品内容或真实对话执行。
 
