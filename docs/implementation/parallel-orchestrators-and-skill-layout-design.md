@@ -2,7 +2,7 @@
 
 - 对应研究 Issue：[#532](https://github.com/dehuadong/novel-to-drama/issues/532)
 - 依据：[现状研究报告](../research/parallel-orchestrators-and-skill-layout-research.md)
-- 状态：approved_name_and_entry_documentation_update; full_architecture_design_pending_user_review
+- 状态：approved; I-A— I-D merged; I-E retirement implemented and awaiting PR acceptance
 - 本文仅定义目标架构、迁移策略和验收契约；未经用户确认不实施。
 
 ## 1. 设计目标
@@ -272,4 +272,14 @@ visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRA
 
 ---
 
-**名称与入口文档决策：已获用户确认。** 正式技能 ID 为 `drama-director` 与 `storyboard-director`。本次授权仅覆盖名称定稿及 AGENTS.md、README.md、设计文档的同步更新；实际技能创建、P0/脚本/资源迁移及旧总控退役仍按独立实施批次执行。
+**名称与入口文档决策（历史记录）：已获用户确认。** 正式技能 ID 为 `drama-director` 与 `storyboard-director`。实际技能创建、P0/脚本/资源迁移及旧总控退役均已按独立实施批次完成；具体验收状态见下方 I-E 记录。
+
+
+### 8.4 I-E 退役实施记录（2026-12-15）
+
+- I-A—I-D 已合并，双总控独立验收通过后才启动 I-E。
+- 退役前核对旧任务定义 50 项：P10—P14 的 45 项均在 storyboard-director 新任务定义中存在；P0 五项分别由 drama-director 的 P0-A 与 storyboard-director 的 P0-B 独立承担。
+- 旧资源注册表 185 项：P10—P14 的 171 项均在 storyboard-director 新注册表中存在；旧 P0、工作流与阶段核验入口分别由 A/B 自有契约、阶段路由和独立核验规范承接。
+- P1 正文验收要求已在 original-work-research/SKILL.md 的 P1 验收中维护；P10—P14 阶段核验已由 storyboard-director/references/production-phase-validation.md 承接；P1—P9 状态、授权和验收由 drama-director 及对应阶段技能维护。
+- I-E 删除旧技能目录及其专属注册文件；更新活动技能引用检查器、技能结构校验、测试、CI策略文档、AGENTS 与 README。历史研究和审计文档保留，不作为当前入口。
+- 最终 PR 与 main CI 结果在 I-E 实施 PR 合并后补记。
