@@ -62,11 +62,11 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
 
     def _phase_rows(self):
         rows = []
-        combined = self.screenplay_workflow + "\\n" + self.workflow
+        combined = self.screenplay_workflow + "\n" + self.workflow
         for line in combined.splitlines():
             match = re.match(
-                r"^\\| (P(\\d+)) \\| ([a-z0-9-]+) \\| (N2D-ENTRY-P\\d+) \\| "
-                r"(N2D-P\\d+-T\\d+)—T(\\d+) \\|",
+                r"^\| (P(\d+)) \| ([a-z0-9-]+) \| (N2D-ENTRY-P\d+) \| "
+                r"(N2D-P\d+-T\d+)—T(\d+) \|",
                 line,
             )
             if match:
@@ -201,7 +201,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         )
         modules = [
             item for item in registry["resources"]
-            if re.fullmatch(r"n2d-p1[0-4]-m\\d{2}", item["id"]) and item.get("anchor")
+            if re.fullmatch(r"n2d-p1[0-4]-m\d{2}", item["id"]) and item.get("anchor")
         ]
         self.assertTrue(modules)
         for item in modules:
