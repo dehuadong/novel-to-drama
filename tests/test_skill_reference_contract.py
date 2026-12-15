@@ -2,7 +2,6 @@ import importlib.util
 import json
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
@@ -16,42 +15,34 @@ SPEC.loader.exec_module(VALIDATOR)
 class SkillReferenceContractTests(unittest.TestCase):
     def test_repository_active_references_and_orchestrator_isolation(self):
         errors = VALIDATOR.validate_repository(ROOT)
-        self.assertEqual(errors, [], "\\n".join(errors))
+        self.assertEqual(errors, [], "\n".join(errors))
 
     def test_logical_cross_skill_reference_requires_existing_target_and_unique_anchor(self):
         known = {"drama-director", "storyboard-director", "cinematography-design"}
-        target = "N2D-P11-CAM-M01"
-        source = "cinematography-design/references/camera-core.md#" + target
-
+        source = "cinematography-design/references/camera-core.md#N2D-P11-CAM-M01"
         def read_target(skill, filename):
             if (skill, filename) == ("cinematography-design", "camera-core.md"):
-                return "<!-- N2D-P11-CAM-M01 -->\\n# Camera core"
+                return "<!-- N2D-P11-CAM-M01 -->\n# Camera core"
             return None
-
-        self.assertEqual(
-            VALIDATOR.inspect_reference_text(
-                "storyboard-director", "fixture.md", source, known, read_target
-            ),
-            [],
-        )
+        self.assertEqual(VALIDATOR.inspect_reference_text(
+            "storyboard-director", "fixture.md", source, known, read_target
+        ), [])
 
     def test_same_skill_reference_project_artifact_and_physical_registry_path_are_legal(self):
         known = {"storyboard-director", "visual-asset-prompt-design"}
         text = (
-            "local: production-workflow-anchors.md#N2D-P10-M01\\n"
-            "artifact: 06-production-prompts/characters/main.md\\n"
+            "storyboard-director/references/production-workflow-anchors.md#N2D-P10-M01\n"
+            "artifact: 06-production-prompts/characters/main.md\n"
             "registry: .agents/skills/visual-asset-prompt-design/references/style-card.schema.json"
         )
         errors = VALIDATOR.inspect_reference_text(
             "storyboard-director", "fixture.md", text, known,
-            lambda skill, filename: None,
+            lambda skill, filename: "<!-- N2D-P10-M01 -->" if filename == "production-workflow-anchors.md" else None,
         )
         self.assertEqual(errors, [])
 
     def test_negative_fixtures_report_each_boundary_with_source_line(self):
-        fixtures = json.loads(
-            (ROOT / "tests/fixtures/skill_reference_policy_cases.json").read_text(encoding="utf-8")
-        )
+        fixtures = json.loads((ROOT / "tests/fixtures/skill_reference_policy_cases.json").read_text(encoding="utf-8"))
         known = set(fixtures["known_skills"])
         for case in fixtures["negative"]:
             with self.subTest(case=case["name"]):
@@ -67,18 +58,26 @@ class SkillReferenceContractTests(unittest.TestCase):
     def test_missing_target_and_duplicate_anchor_are_distinct_failures(self):
         known = {"storyboard-director", "cinematography-design"}
         text = (
-            "cinematography-design/references/missing.md#N2D-P11-CAM-M01\\n"
+            "cinematography-design/references/missing.md#N2D-P11-CAM-M01\n"
             "cinematography-design/references/camera-core.md#N2D-P11-CAM-M01"
         )
         def read_target(skill, filename):
             if filename == "camera-core.md":
-                return "<!-- N2D-P11-CAM-M01 -->\\n<!-- N2D-P11-CAM-M01 -->"
+                return "<!-- N2D-P11-CAM-M01 -->\n<!-- N2D-P11-CAM-M01 -->"
             return None
         errors = VALIDATOR.inspect_reference_text(
             "storyboard-director", "fixture.md", text, known, read_target
         )
         self.assertTrue(any("MISSING_REFERENCE_TARGET" in error for error in errors))
         self.assertTrue(any("REFERENCE_ANCHOR_COUNT_2" in error for error in errors))
+
+    def test_a_b_runtime_dependency_and_global_sys_path_mutation_are_rejected(self):
+        errors = VALIDATOR.inspect_orchestrator_script(
+            "drama-director", "fixture.py",
+            'from storyboard_director import main\nsys.path.insert(0, "../storyboard-director/scripts")',
+        )
+        self.assertTrue(any("CROSS_ORCHESTRATOR_RUNTIME_DEPENDENCY" in e and ":1:" in e for e in errors))
+        self.assertTrue(any("GLOBAL_SYS_PATH_MUTATION" in e and ":2:" in e for e in errors))
 
     def test_validator_cli_returns_actionable_source_location(self):
         result = subprocess.run(
