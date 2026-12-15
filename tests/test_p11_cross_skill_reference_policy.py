@@ -14,10 +14,7 @@ P11_SKILLS = {
     "fantasy-combat-design",
     "storyboard-development",
 }
-REFERENCE_TARGETS = P11_SKILLS | {
-    "visual-asset-prompt-design",
-    "shot-prompt-design",
-}
+REFERENCE_TARGETS = {path.name for path in SKILL_ROOT.iterdir() if path.is_dir()}
 RELATIVE_CROSS_SKILL = re.compile(
     r"(?:\.\./)+(?P<target>[a-z0-9-]+)/(?:references/|SKILL\.md)"
 )
@@ -71,6 +68,9 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                     for match in LOGICAL_REFERENCE.finditer(line):
                         target = match.group("target")
                         if target not in REFERENCE_TARGETS or target == source_skill:
+                            continue
+                        if target == "ancient-text-to-drama":
+                            violations.append(f"{source.relative_to(ROOT)}:{number}: retired controller reference")
                             continue
                         filename = match.group("file") or "SKILL.md"
                         target_path = SKILL_ROOT / target / filename if filename == "SKILL.md" else SKILL_ROOT / target / "references" / filename
