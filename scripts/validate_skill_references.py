@@ -9,7 +9,7 @@ SKILL_NAME = re.compile(r"(?m)^name: ([a-z0-9-]+)$")
 RELATIVE_CROSS_SKILL = re.compile(r"(?<![A-Za-z0-9_.-])(?:\.\./)+(?P<target>[a-z0-9-]+)/(?:references/|SKILL\.md)")
 PHYSICAL_CROSS_SKILL = re.compile(r"\.agents/skills/(?P<target>[a-z0-9-]+)/(?:references/|SKILL\.md)")
 LOGICAL_REFERENCE = re.compile(r"(?<![A-Za-z0-9_./-])(?P<target>[a-z0-9-]+)/references/(?P<file>[A-Za-z0-9._-]+\.md)(?:#(?P<anchor>[A-Za-z0-9_-]+))?")
-LEGACY_ORCHESTRATOR_PATH = re.compile(r"(?:\.agents/skills/)?ancient-text-to-drama/(?:references/|scripts/|SKILL\.md)")
+LEGACY_ORCHESTRATOR_NAME = "ancient-text-to-drama"\nLEGACY_ORCHESTRATOR_PATH = re.compile(r"(?:\.agents/skills/)?ancient-text-to-drama/(?:references/|scripts/|SKILL\.md)")
 HISTORICAL_SOURCE_NAMESPACES = {"short-drama-director", "sd-combat-engine", "sd-real-engine", "sd-xuanhuan-engine"}
 ORCHESTRATORS = {"drama-director": "storyboard-director", "storyboard-director": "drama-director"}
 
