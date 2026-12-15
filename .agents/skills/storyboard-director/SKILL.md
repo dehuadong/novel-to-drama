@@ -97,6 +97,8 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 ## 状态与验收
 
+P11 每次独立专业调用或整场协调中的专业执行前，必须执行 [横向调用契约](references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT) 的实例登记、暂停、返修、复验和恢复规则；使用既有制作状态，不新增任务台账。
+
 制作配置和状态分别使用 `production-project.json`、`production-state.json`，Schema 见本技能 references。阶段状态采用 `pending`、`in_progress`、`blocked`、`ready_for_review`、`accepted`；内容审查状态独立记录。机械检查不等于专业内容审查或用户验收。
 
 P10—P14 只交付文字提示词、参考素材规划和必要的提示词展开稿；不声称实际生成图像、视频或音频。模型参数只采用用户确认或已核实的能力资料，未确认字段留空，不得以旧 CLI 能力推断实际平台能力。

@@ -79,3 +79,24 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config F
 
 ### 编译资源版本（ME05-E-T16）
 `compile image` 可指定 `template_sha256`（锁定模板正文摘要）；图像、预演、视频、声音编译可声明 `style_ref: {"id":"01","version":"实际卡版本","sha256":"可选内容摘要"}`。风格摘要按完整卡 JSON 的 UTF-8、键排序、紧凑分隔符计算。版本不符拒绝编译；JSON 输出的 `input_versions.resources` 记录解析身份。未声明风格不推断，声明身份不证明专业参数已正确使用。未声明风格不推断；纯文本输出不包含管理封套。
+
+## P11 横向任务生命周期
+
+沿用 `update-state`；`--horizontal-action` 时 INPUT 为本次动作请求 JSON 而非完整状态。默认 dry-run，确认授权后 --apply。状态仍写唯一 production-state.json；在 open_questions 中保存一个带版本的 `p11_horizontal_task` 字符串上下文，不新增任务台账。未启用 P11 或未明确 workline 时不得启动。
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" update-state --config FILE --horizontal-action start --input REQUEST --apply
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" recover --config FILE
+```
+
+start 请求必需字段（以真实值填充）：instance_id（本次稳定且不同于另一执行的标识）、task_id（完整登记 ID）、mode（design/diagnosis/revision/review）、project、workline、range（制作授权范围）、locator（精确场/节拍/镜/相位）、completed_boundary（实际已完成边界，尚未执行可写明确起点）、return_condition、authorization（用户授权依据）、script_revision、script_sha256、definition_version、context（实际注册条件键）、source_refs（消费产物引用数组，单项 artifact_id/revision/sha256；设计无既有源可为空）。存在发起 current_task 时提供 origin_locator。revision 还必须有 revision_authorized=true，且源为同工作线已登记 P11 责任源。
+
+| 动作 | 请求额外字段与约束 |
+|---|---|
+| checkpoint | instance_id、completed_boundary；只在 in_progress |
+| pause | instance_id、completed_boundary、question；保存 blocked |
+| repair | instance_id、repair（完整 start 请求，独立 instance_id、mode=revision、明确授权；目标为原任务消费源子集，locator 相同或以 / 分隔的子位置，revision 本身不得再开返修）；只允许一个 blocked 父任务 |
+| resume | instance_id、resolved=true；返修返回还须 reviewed=true、impact_reviewed=true、source_refs（与返修更新后的实际源一致），并按原判据复验；revision 写源后中断可提供当前 source_refs 与 reviewed=true，但保留原版本作为完成基线 |
+| complete | instance_id、reviewed=true、evidence（真实登记且可读取的 artifact_id/revision/sha256 数组）；revision 还须 source_refs（实际更新后的同一组源）和 impact_reviewed=true；诊断/审查证据不能是被审源本身 |
+
+recover 返回 horizontal_context，包括实例、原任务、范围、条件、版本、未完成位置；horizontal_source_check=matched 才表示源版本匹配，unverified 时保留上下文并核对，不能继续猜测。返修完成返回父实例为 blocked，复验后 resume；一般任务完成时返回 resume_locator 并恢复原任务指针和状态，按定位继续原记录，不新增阶段。普通 update-state 可登记产物，但不能覆盖在途上下文、阶段状态、当前任务或工作线；既有 p11_task_recovery 同样受保护。禁止与既有 P12 专项恢复上下文同时创建一般实例。字段 reviewed、impact_reviewed、resolved、authorization 是调用方实际授权和人工专业检查的声明，不是机械自动评价。

@@ -327,6 +327,20 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             ]), 1)
             self.assertEqual(_recovery_entries[0], recovery)
             persisted_recovery = state["open_questions"][0]
+            # Ordinary full-state writes cannot erase the exact P12 recovery.
+            protected_snapshot = state_path.read_bytes()
+            overwrite = base / "unsafe-state.json"
+            for change in ({"open_questions": []}, {"current_task": "N2D-P11-CAM-T02"}):
+                overwrite.write_text(json.dumps(dict(state, **change)), encoding="utf-8")
+                denied = self.cli("update-state", "--config", config, "--input", overwrite, "--apply")
+                self.assertEqual(denied.returncode, 1, denied.stdout + denied.stderr)
+                self.assertIn("MANAGED_TASK_TRANSITION_REQUIRED", denied.stdout)
+                self.assertEqual(state_path.read_bytes(), protected_snapshot)
+            reused = self.cli("update-state", "--config", config, "--input", handoff_input,
+                              "--horizontal-action", "start", "--apply")
+            self.assertEqual(reused.returncode, 1, reused.stdout + reused.stderr)
+            self.assertIn("RECOVERY_ALREADY_PENDING", reused.stdout)
+            self.assertEqual(state_path.read_bytes(), protected_snapshot)
 
             # A premature resume must fail without changing the active P11 task or recovery context.
             premature = self.cli("project", "resume", "--config", config, "--workline", WORKLINE,

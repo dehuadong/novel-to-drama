@@ -294,6 +294,280 @@ def verify_source_guards(source_guards):
             raise ConfigError("PROJECT_SOURCE_CHANGED_DURING_COMPILE", str(path))
 
 
+# One live horizontal execution context in existing open_questions, not a ledger.
+HORIZONTAL_KIND = "p11_horizontal_task"
+RECOVERY_KIND = "p11_task_recovery"
+HORIZONTAL_ID = re.compile(r"^N2D-P11-[A-Z]+-T[0-9]+$")
+
+
+def _nonempty(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _managed(state):
+    found = {}
+    for raw in state["open_questions"]:
+        try:
+            item = json.loads(raw)
+        except ValueError:
+            continue
+        if isinstance(item, dict) and item.get("kind") in (HORIZONTAL_KIND, RECOVERY_KIND):
+            kind = item["kind"]
+            if kind in found:
+                raise Error("RECOVERY_CONTEXT_NOT_UNIQUE", kind)
+            found[kind] = (raw, item)
+    if len(found) > 1:
+        raise Error("RECOVERY_ALREADY_PENDING", "horizontal and P12 recovery cannot coexist")
+    return found
+
+
+def _horizontal_definition(task_id, context):
+    if not _nonempty(task_id) or not HORIZONTAL_ID.fullmatch(task_id):
+        raise Error("INVALID_HORIZONTAL_TASK", str(task_id))
+    if not isinstance(context, dict):
+        raise Error("INVALID_TASK_CONTEXT", "context")
+    from production_resources import task
+    result = task(task_id, context=context)
+    if result["phase"] != "P11" or result["dependencies"]:
+        raise Error("INVALID_HORIZONTAL_TASK", task_id)
+    choices = set(result.get("context_choices", {})) | set(result.get("optional_context_choices", {}))
+    if set(context) - choices:
+        raise Error("INVALID_TASK_CONTEXT", "unregistered context keys")
+    return result
+
+
+def _refs(root, state, refs, *, require=True):
+    if not isinstance(refs, list) or (require and not refs):
+        raise Error("TASK_SOURCE_REQUIRED", "registered artifact revisions and hashes")
+    result = []
+    seen = set()
+    for ref in refs:
+        if not isinstance(ref, dict) or set(ref) != {"artifact_id", "revision", "sha256"}:
+            raise Error("INVALID_TASK_SOURCE", str(ref))
+        ident = ref["artifact_id"]
+        if not _nonempty(ident) or ident in seen or not _nonempty(ref["revision"]):
+            raise Error("INVALID_TASK_SOURCE", str(ref))
+        seen.add(ident)
+        matches = [a for a in state["artifacts"] if a["artifact_id"] == ident
+                   and a["workline"] == state.get("workline")]
+        if len(matches) != 1 or matches[0].get("revision") != ref["revision"]:
+            raise Error("TASK_SOURCE_VERSION_MISMATCH", ident)
+        source = inside(root, matches[0]["path"])
+        if not source.is_file() or hashlib.sha256(source.read_bytes()).hexdigest() != ref["sha256"]:
+            raise Error("TASK_SOURCE_VERSION_MISMATCH", ident)
+        result.append(dict(ref))
+    return result
+
+
+def _same_sources(before, after):
+    return {r["artifact_id"] for r in before} == {r["artifact_id"] for r in after}
+
+
+def _context_identity(data, root, state, item):
+    if (item.get("project") != state["production_project_id"]
+            or item.get("workline") != state.get("workline")
+            or item.get("range") != state["range"]):
+        raise Error("TASK_SCOPE_MISMATCH", "project/workline/range")
+    script = read_script(root, data)
+    if (item.get("script_revision") != script["revision"]
+            or item.get("script_sha256") != script["sha256"]
+            or state["script_input"].get("sha256") != script["sha256"]):
+        raise Error("TASK_SCRIPT_VERSION_MISMATCH", "actual script")
+    definition = _horizontal_definition(item.get("task_id"), item.get("context"))
+    if item.get("definition_version") != definition["definition_version"]:
+        raise Error("TASK_DEFINITION_VERSION_MISMATCH", item["task_id"])
+
+
+def _new_horizontal(data, root, state, request):
+    fields = ("instance_id", "task_id", "mode", "project", "workline", "range",
+              "locator", "completed_boundary", "return_condition", "script_revision",
+              "script_sha256", "definition_version", "authorization")
+    if any(not _nonempty(request.get(k)) for k in fields):
+        raise Error("TASK_CONTEXT_INCOMPLETE", "identity, locator, boundary, return condition and authorization required")
+    item = {k: request[k] for k in fields}
+    item.update(kind=HORIZONTAL_KIND, schema_version=1, context=request.get("context"),
+                source_refs=request.get("source_refs"), lifecycle="in_progress")
+    _context_identity(data, root, state, item)
+    modes = {"T01": {"design"}, "T02": {"diagnosis", "revision"}, "T03": {"review"}}
+    if item["mode"] not in modes.get(item["task_id"].rsplit("-", 1)[-1], set()):
+        raise Error("TASK_MODE_MISMATCH", item["task_id"])
+    if item["mode"] == "revision" and request.get("revision_authorized") is not True:
+        raise Error("TASK_REVISION_AUTHORIZATION_REQUIRED", item["task_id"])
+    item["revision_authorized"] = item["mode"] == "revision"
+    item["source_refs"] = _refs(root, state, item["source_refs"], require=item["mode"] != "design")
+    if item["mode"] == "revision":
+        for ref in item["source_refs"]:
+            artifact = next(a for a in state["artifacts"] if a["artifact_id"] == ref["artifact_id"]
+                            and a["workline"] == item["workline"])
+            if artifact.get("phase_anchor") != "N2D-P11":
+                raise Error("TASK_REVISION_SOURCE_NOT_P11", ref["artifact_id"])
+    return item
+
+
+def _replace_context(state, previous, item):
+    if previous is not None:
+        state["open_questions"].remove(previous)
+    if item is not None:
+        state["open_questions"].append(json.dumps(item, ensure_ascii=False, sort_keys=True))
+        state["current_phase"] = "P11"
+        state["current_task"] = item["task_id"]
+        state["status"] = "in_progress" if item["lifecycle"] == "in_progress" else "blocked"
+
+
+def horizontal_transition(data, root, state, action, request):
+    """Explicit state-only transition. Professional execution/approval stays with caller."""
+    if not isinstance(request, dict):
+        raise Error("INVALID_TASK_CONTEXT", "request must be object")
+    for key, field in (("project", "production_project_id"), ("workline", "workline"), ("range", "range")):
+        if key in request and request[key] != state.get(field):
+            raise Error("TASK_SCOPE_MISMATCH", key)
+    managed = _managed(state)
+    if RECOVERY_KIND in managed:
+        raise Error("RECOVERY_ALREADY_PENDING", RECOVERY_KIND)
+    previous, item = managed.get(HORIZONTAL_KIND, (None, None))
+    if action == "start":
+        if item is not None:
+            raise Error("HORIZONTAL_TASK_ACTIVE", item["instance_id"])
+        if HORIZONTAL_ID.fullmatch(state.get("current_task", "")):
+            raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "untracked horizontal pointer")
+        if "P11" not in data["scope"]["enabled_phases"] or not _nonempty(state.get("workline")):
+            raise Error("TASK_SCOPE_MISMATCH", "P11 and explicit workline required")
+        item = _new_horizontal(data, root, state, request)
+        origin = {k: state[k] for k in ("current_phase", "current_task", "status") if k in state}
+        if origin.get("current_task"):
+            if not _nonempty(request.get("origin_locator")):
+                raise Error("TASK_CONTEXT_INCOMPLETE", "origin_locator")
+            origin["locator"] = request["origin_locator"]
+        item["origin"] = origin
+    else:
+        if item is None or request.get("instance_id") != item.get("instance_id"):
+            raise Error("HORIZONTAL_INSTANCE_MISMATCH", str(request.get("instance_id")))
+        if state.get("current_task") != item.get("task_id"):
+            raise Error("ACTIVE_TASK_MISMATCH", item["task_id"])
+        _context_identity(data, root, state, item)
+        if action in ("checkpoint", "pause"):
+            if item["lifecycle"] != "in_progress":
+                raise Error("TASK_NOT_ACTIVE", item["instance_id"])
+            if not _nonempty(request.get("completed_boundary")):
+                raise Error("TASK_CONTEXT_INCOMPLETE", "completed_boundary")
+            item["completed_boundary"] = request["completed_boundary"]
+            if action == "pause":
+                if not _nonempty(request.get("question")):
+                    raise Error("TASK_CONTEXT_INCOMPLETE", "question")
+                item.update(lifecycle="blocked", question=request["question"])
+        elif action == "repair":
+            if item["lifecycle"] != "blocked" or "parent" in item or item["mode"] == "revision":
+                raise Error("TASK_REPAIR_NOT_ALLOWED", "requires blocked parent; no nested repair")
+            if not isinstance(request.get("repair"), dict):
+                raise Error("INVALID_TASK_CONTEXT", "repair")
+            child = _new_horizontal(data, root, state, request["repair"])
+            if child["mode"] != "revision" or child["instance_id"] == item["instance_id"]:
+                raise Error("TASK_REPAIR_NOT_ALLOWED", "distinct authorized revision")
+            if child["locator"] != item["locator"] and not child["locator"].startswith(item["locator"].rstrip("/") + "/"):
+                raise Error("TASK_REPAIR_SCOPE_MISMATCH", "repair locator outside parent")
+            if not {r["artifact_id"] for r in child["source_refs"]} <= {r["artifact_id"] for r in item["source_refs"]}:
+                raise Error("TASK_REPAIR_SCOPE_MISMATCH", "repair target outside parent source")
+            child["parent"] = item
+            item = child
+        elif action == "resume":
+            if item["lifecycle"] != "blocked":
+                raise Error("TASK_NOT_BLOCKED", item["instance_id"])
+            if item.get("needs_recheck"):
+                if request.get("reviewed") is not True or request.get("impact_reviewed") is not True:
+                    raise Error("TASK_RECHECK_REQUIRED", item["instance_id"])
+                refreshed = _refs(root, state, request.get("source_refs"))
+                if refreshed != item["source_refs"]:
+                    raise Error("TASK_REPAIR_SCOPE_MISMATCH", "parent sources")
+                item["source_refs"] = refreshed
+                item.pop("needs_recheck")
+            elif item["mode"] == "revision" and "source_refs" in request:
+                if request.get("reviewed") is not True:
+                    raise Error("TASK_RECHECK_REQUIRED", item["instance_id"])
+                current = _refs(root, state, request["source_refs"])
+                if not _same_sources(item["source_refs"], current):
+                    raise Error("TASK_REPAIR_SCOPE_MISMATCH", "revision sources")
+                # Keep the pre-revision versions until completion.
+            else:
+                _refs(root, state, item["source_refs"], require=item["mode"] != "design")
+            if request.get("resolved") is not True:
+                raise Error("TASK_BLOCKER_UNRESOLVED", item["instance_id"])
+            item["lifecycle"] = "in_progress"
+            item.pop("question", None)
+        elif action == "complete":
+            if item["lifecycle"] != "in_progress" or request.get("reviewed") is not True:
+                raise Error("TASK_RECHECK_REQUIRED", item["instance_id"])
+            evidence = _refs(root, state, request.get("evidence"))
+            if item["mode"] == "revision":
+                updated = _refs(root, state, request.get("source_refs"))
+                if (not _same_sources(item["source_refs"], updated)
+                        or any(old["revision"] == new["revision"] or old["sha256"] == new["sha256"]
+                               for old in item["source_refs"] for new in updated if old["artifact_id"] == new["artifact_id"])
+                        or request.get("impact_reviewed") is not True):
+                    raise Error("TASK_REVISION_NOT_VERIFIED", item["instance_id"])
+            else:
+                _refs(root, state, item["source_refs"], require=item["mode"] != "design")
+                if item["mode"] in ("diagnosis", "review") and (
+                    {e["artifact_id"] for e in evidence} & {r["artifact_id"] for r in item["source_refs"]}):
+                    raise Error("TASK_READONLY_EVIDENCE_REQUIRED", item["instance_id"])
+                if item["mode"] in ("diagnosis", "review"):
+                    def paths(refs):
+                        return {inside(root, a["path"]) for a in state["artifacts"]
+                                if a["workline"] == item["workline"]
+                                and a["artifact_id"] in {r["artifact_id"] for r in refs}}
+                    if paths(evidence) & paths(item["source_refs"]):
+                        raise Error("TASK_READONLY_EVIDENCE_REQUIRED", item["instance_id"])
+            if "parent" in item:
+                parent = item["parent"]
+                updated_by_id = {r["artifact_id"]: r for r in updated}
+                parent["source_refs"] = [updated_by_id.get(r["artifact_id"], r) for r in parent["source_refs"]]
+                parent["needs_recheck"] = True
+                item = parent
+            else:
+                origin = item["origin"]
+                state["current_phase"] = origin["current_phase"]
+                state["status"] = origin["status"]
+                state.pop("current_task", None)
+                if "current_task" in origin:
+                    state["current_task"] = origin["current_task"]
+                item = None
+        else:
+            raise Error("INVALID_ARGUMENTS", action)
+    _replace_context(state, previous, item)
+    return checked_state(data, state, root)
+
+
+def protect_managed_context(old, new):
+    """Full-state replacement may register artifacts, not bypass managed transitions."""
+    before, after = _managed(old), _managed(new)
+    if before != after:
+        raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "use explicit lifecycle or recovery operation")
+    if before and any(old.get(k) != new.get(k) for k in
+                      ("current_phase", "current_task", "status", "workline", "range", "script_input", "phases")):
+        raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "active pointer or scope")
+    if HORIZONTAL_KIND in before:
+        item = before[HORIZONTAL_KIND][1]
+        # Artifact registration remains available, but an in-flight professional
+        # task cannot revise unrelated records or move a registered responsibility source.
+        def artifact_map(state):
+            rows = {(a["workline"], a["artifact_id"]): a for a in state["artifacts"]}
+            if len(rows) != len(state["artifacts"]):
+                raise Error("ARTIFACT_NOT_UNIQUE", item["instance_id"])
+            return rows
+        old_rows, new_rows = artifact_map(old), artifact_map(new)
+        writable = {(item["workline"], r["artifact_id"]) for r in item["source_refs"]} if item["mode"] == "revision" else set()
+        for key, row in old_rows.items():
+            candidate = new_rows.get(key)
+            if candidate != row and (key not in writable or candidate is None
+                                     or candidate["path"] != row["path"]
+                                     or candidate.get("phase_anchor") != row.get("phase_anchor")):
+                raise Error("TASK_ARTIFACT_SCOPE_MISMATCH", str(key))
+        for key in new_rows.keys() - old_rows.keys():
+            if key[0] != item["workline"] or new_rows[key].get("phase_anchor") != "N2D-P11":
+                raise Error("TASK_ARTIFACT_SCOPE_MISMATCH", str(key))
+    if HORIZONTAL_ID.fullmatch(new.get("current_task", "")) and HORIZONTAL_KIND not in after:
+        raise Error("MANAGED_TASK_TRANSITION_REQUIRED", "horizontal start required")
+
+
 class JsonParser(argparse.ArgumentParser):
     def error(self, message):
         raise Error("INVALID_ARGUMENTS", message)
@@ -308,6 +582,8 @@ def main(argv=None):
         if name in ("init", "update-state"):
             cmd.add_argument("--input", required=True)
             cmd.add_argument("--apply", action="store_true")
+        if name == "update-state":
+            cmd.add_argument("--horizontal-action", choices=("start", "checkpoint", "pause", "repair", "resume", "complete"))
     resource_command = sub.add_parser("resource")
     resource_command.add_argument("id")
     task_command = sub.add_parser("task")
@@ -332,7 +608,18 @@ def main(argv=None):
             elif args.operation == "update-state":
                 with lock(path):
                     old = checked_state(data, read(state_path), root)
-                    new = checked_state(data, read(args.input), root)
+                    resume_locator = None
+                    if args.horizontal_action:
+                        managed = _managed(old)
+                        if args.horizontal_action == "complete" and HORIZONTAL_KIND in managed:
+                            current = managed[HORIZONTAL_KIND][1]
+                            parent = current.get("parent")
+                            resume_locator = ({k: parent[k] for k in ("instance_id", "task_id", "locator", "completed_boundary")}
+                                              if parent else current.get("origin"))
+                        new = horizontal_transition(data, root, old, args.horizontal_action, read(args.input))
+                    else:
+                        new = checked_state(data, read(args.input), root)
+                        protect_managed_context(old, new)
                     # Accepted findings must not be silently reset.
                     accepted = {x["phase"]: x for x in old["phases"] if x["lifecycle"] == "accepted"}
                     if any(accepted.get(x["phase"], x) != x for x in new["phases"]):
@@ -340,9 +627,27 @@ def main(argv=None):
                     if args.apply:
                         atomic(state_path, new, replace=True)
                     result = {"state": new, "applied": args.apply}
+                    if resume_locator is not None:
+                        result["resume_locator"] = resume_locator
             else:
                 state = checked_state(data, read(state_path), root)
                 result = state if args.operation == "state" else {"configuration": data, "state": state}
+                if args.operation == "recover":
+                    managed = _managed(state)
+                    if HORIZONTAL_KIND in managed:
+                        item = managed[HORIZONTAL_KIND][1]
+                        _context_identity(data, root, state, item)
+                        if item["task_id"] != state.get("current_task"):
+                            raise Error("ACTIVE_TASK_MISMATCH", item["task_id"])
+                        result["horizontal_context"] = item
+                        try:
+                            _refs(root, state, item["source_refs"], require=item["mode"] != "design")
+                        except Error as exc:
+                            # A revision may be interrupted after writing its source.
+                            # Return the saved boundary and explicit unresolved version check.
+                            result["horizontal_source_check"] = {"status": "unverified", "code": exc.code}
+                        else:
+                            result["horizontal_source_check"] = {"status": "matched"}
         print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
         return 0
     except (Error, OSError, ValueError) as exc:
