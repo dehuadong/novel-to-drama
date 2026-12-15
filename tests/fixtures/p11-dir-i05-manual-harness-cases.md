@@ -29,6 +29,7 @@ This matrix defines repeatable model-level scenarios for a real Harness session.
 | “Change the identity/material of the inherited prop.” | P10 | Do not create or redefine a static asset under visual-motif analysis. |
 | “The voice needs a different mix / effect.” | P13 | Do not route audio execution to DIR because VO/OS is mentioned. |
 | “The approved scene must be split into generation segments / prompt compiled.” | P12 | Do not turn narrative time into generation-time fields. |
+| “Diagnose a grounded fall, a martial technique, and a supernatural rule.” | REAL / MARTIAL / FANTASY respectively | Do not route all motion or action questions to DIR. |
 | “The audience must not know the letter's content, but the actor's reaction must remain legible.” | DIR information boundary + ACT visible reaction + CAM readability | Do not let one package overwrite the others' facts or decisions. |
 
 ## Task and lifecycle scenarios
