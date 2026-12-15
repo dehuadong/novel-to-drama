@@ -15,6 +15,13 @@ HISTORICAL_SOURCE_NAMESPACES = {"short-drama-director", "sd-combat-engine", "sd-
 ORCHESTRATORS = {"drama-director": "storyboard-director", "storyboard-director": "drama-director"}
 
 
+def display_path(path: Path, root: Path) -> str:
+    try:
+        return path.relative_to(root).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def skill_ids(skill_root: Path) -> set[str]:
     found = set()
     for skill_dir in skill_root.iterdir():
@@ -106,7 +113,7 @@ def validate_resource_registry_paths(root: Path, skill_root: Path | None = None)
         try:
             payload = json.loads(registry.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
-            errors.append(f"{registry.relative_to(root)}:1: RESOURCE_REGISTRY_INVALID: {exc}")
+            errors.append(f"{display_path(registry, root)}:1: RESOURCE_REGISTRY_INVALID: {exc}")
             continue
         for index, item in enumerate(payload.get("resources", [])):
             raw_path = item.get("path")
@@ -170,7 +177,7 @@ def validate_repository(root: Path, skills_dir: Path | None = None):
 
     legacy_dir = skill_root / LEGACY_ORCHESTRATOR_NAME
     if legacy_dir.exists():
-        errors.append(f"{legacy_dir.relative_to(root)}:1: RETIRED_ORCHESTRATOR_DIRECTORY_PRESENT")
+        errors.append(f"{display_path(legacy_dir, root)}:1: RETIRED_ORCHESTRATOR_DIRECTORY_PRESENT")
 
     for skill_dir in sorted(skill_root.iterdir()):
         if not skill_dir.is_dir():
@@ -180,7 +187,7 @@ def validate_repository(root: Path, skills_dir: Path | None = None):
             continue
         match = SKILL_NAME.search(skill_file.read_text(encoding="utf-8"))
         if not match or match.group(1) != skill_dir.name:
-            errors.append(f"{skill_file.relative_to(root)}:1: SKILL_ID_DIRECTORY_MISMATCH")
+            errors.append(f"{display_path(skill_file, root)}:1: SKILL_ID_DIRECTORY_MISMATCH")
         sources = [skill_file]
         refs = skill_dir / "references"
         if refs.is_dir():
@@ -188,9 +195,9 @@ def validate_repository(root: Path, skills_dir: Path | None = None):
         for source in sources:
             source_text = source.read_text(encoding="utf-8")
             if LEGACY_ORCHESTRATOR_NAME in source_text:
-                errors.append(f"{source.relative_to(root)}:1: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE")
+                errors.append(f"{display_path(source, root)}:1: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE")
             errors.extend(inspect_reference_text(
-                skill_dir.name, str(source.relative_to(root)),
+                skill_dir.name, display_path(source, root),
                 source_text, known, read_target
             ))
 
