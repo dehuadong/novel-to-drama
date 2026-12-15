@@ -336,6 +336,9 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("摄影机从哪里拍，归 CAM", routing)
         self.assertIn("观众跟谁知道/感知，归 DIR", routing)
         self.assertIn("局部叙事问题直接进入 DIR-T02 或 DIR-T03", routing)
+        mapping = (ROOT / "docs/implementation/p11-dir-method-source-mapping.md").read_text(encoding="utf-8")
+        self.assertIn("DIR-I03 已完成 storyboard-director 横向路由与 P11 T01/T05 协调接线", mapping)
+        self.assertNotIn("未提前接线，DIR-I02", mapping)
         mixed = next(line for line in routing.splitlines() if "落地失衡" in line)
         self.assertEqual(P11_HORIZONTAL_TASK.findall(mixed),
                          [("REAL", "02"), ("MARTIAL", "02"), ("FANTASY", "02")])
