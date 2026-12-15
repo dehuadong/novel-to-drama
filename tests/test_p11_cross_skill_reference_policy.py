@@ -115,6 +115,28 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
         project_artifact = "03-storyboard/scene-01.md"
         self.assertFalse(LOGICAL_REFERENCE.search(project_artifact))
 
+    def test_every_p11_task_resource_resolves_to_its_registered_file_and_anchor(self):
+        import json
+        task_path = SKILL_ROOT / "storyboard-director/references/task-definitions.json"
+        registry_path = SKILL_ROOT / "storyboard-director/references/resource-registry.json"
+        tasks = json.loads(task_path.read_text(encoding="utf-8"))["tasks"]
+        registry = {item["id"]: item for item in json.loads(registry_path.read_text(encoding="utf-8"))["resources"]}
+        p11_tasks = [item for item in tasks if item["id"].startswith("N2D-P11-")]
+        self.assertTrue(p11_tasks)
+        used = set()
+        for task in p11_tasks:
+            used.update(task.get("required_resources", []))
+            used.update(item["resource_id"] for item in task.get("conditional_resources", []))
+        for resource_id in sorted(used):
+            with self.subTest(resource=resource_id):
+                self.assertIn(resource_id, registry)
+                entry = registry[resource_id]
+                target = ROOT / entry["path"]
+                self.assertTrue(target.is_file(), entry["path"])
+                anchor = entry.get("anchor")
+                if anchor:
+                    self.assertEqual(anchor_count(target.read_text(encoding="utf-8"), anchor), 1)
+
     def test_shared_p11_contracts_are_registered_with_exact_anchors(self):
         import json
         import sys
