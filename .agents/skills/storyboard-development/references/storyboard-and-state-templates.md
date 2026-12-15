@@ -106,7 +106,7 @@
 
 ### 现有结构化字段：支持边界与使用规则
 
-当前 .agents/skills/storyboard-development/scripts/production_storyboard.py 的结构校验实际识别以下顶层集合及引用字段。它只验证显式结构和引用，不推断专业语义：
+当前 <SKILLS_DIR>/storyboard-development/scripts/production_storyboard.py 的结构校验实际识别以下顶层集合及引用字段。它只验证显式结构和引用，不推断专业语义：
 
 | 对象 | 当前实际读取/校验的字段 | 当前检查内容 |
 |---|---|---|
@@ -121,7 +121,7 @@
 
 当前代码没有证明或保证以下内容：scene入口快照的内部字段语义；P10资产版本与实例身份的业务一致性；camera对象内部结构及摄影几何；changes中每个状态字段的业务类型/单位；实体实例在不同场景间的身份同一性；事件因果是否真实；story_order是否符合剧情；动作与事件的完整时间关系；跨场继承的正确性；投影是否忠实于世界状态；P12生成段映射或剪辑点批准。以上必须通过N2D-P11-M07文本源稿、专业方法和人工语义推演核验，不得宣称已由脚本验证。
 
-.agents/skills/storyboard-director/scripts/production_resources.py 的 extract 及当前资源注册只负责按锚点截取资源正文，不验证状态语义。N2D-P11-M07资源注册为 n2d-p11-m07，目标锚点为 N2D-P11-M07，include_nested_anchors=true；N2D-P11-M08与N2D-P11-M07位于同一文件但为独立注册项，必须分别提取并确认边界不串入相邻模块。当前本批不修改注册、schema、脚本、测试代码或机械装配。
+<SKILLS_DIR>/storyboard-director/scripts/production_resources.py 的 extract 及当前资源注册只负责按锚点截取资源正文，不验证状态语义。N2D-P11-M07资源注册为 n2d-p11-m07，目标锚点为 N2D-P11-M07，include_nested_anchors=true；N2D-P11-M08与N2D-P11-M07位于同一文件但为独立注册项，必须分别提取并确认边界不串入相邻模块。
 
 ### 逐镜主模板
 
@@ -361,7 +361,7 @@ N2D-P11-M08 不是所有 P11 任务的必经步骤。N2D-P11-T04 必须显式填
 - 禁止增加未在剧本、资产或已批准设计中出现的人物、道具、事件、动作结果或空间结构；
 - 面板内容与源镜/相位一致，摄影变化不改写世界状态。
 
-当前 `python .agents/skills/storyboard-director/scripts/production.py compile preview --input FILE` 编译的是专业人员已经选定的面板文字和版式，并返回可复制的提示词及映射；它不生成图片，也不验证图像内容。项目模式需要传入 `--config`、`--workline`，使用已登记的 `storyboard_ref` 和 canonical references。编译结果中的 `semantic_status=NEEDS_REVIEW`、`media_readiness=NOT_APPLICABLE`、`acceptance_status=NOT_ACCEPTED` 是状态提示，不得改写成语义已通过或媒体已生成。
+当前 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile preview --input FILE` 编译的是专业人员已经选定的面板文字和版式，并返回可复制的提示词及映射；它不生成图片，也不验证图像内容。项目模式需要传入 `--config`、`--workline`，使用已登记的 `storyboard_ref` 和 canonical references。编译结果中的 `semantic_status=NEEDS_REVIEW`、`media_readiness=NOT_APPLICABLE`、`acceptance_status=NOT_ACCEPTED` 是状态提示，不得改写成语义已通过或媒体已生成。
 
 ### 5. 剧情推演格：场级叙事概览
 
@@ -441,9 +441,9 @@ N2D-P11-M08 不是所有 P11 任务的必经步骤。N2D-P11-T04 必须显式填
 
 #### 10.1 编译器输入与输出边界
 
-当前 `python .agents/skills/storyboard-director/scripts/production.py compile preview --input FILE` 的输入契约为：
+当前 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile preview --input FILE` 的输入契约为：
 - `schema_version=1`；
-- `storyboard`：通过 `.agents/skills/storyboard-director/scripts/production.py storyboard validate` 的现有故事板结构；
+- `storyboard`：通过 `<SKILLS_DIR>/storyboard-director/scripts/production.py storyboard validate` 的现有故事板结构；
 - `source_versions.storyboard`：必填的源故事板版本；
 - `page_header`：`rows`、`columns` 为正整数；`reading_order`、`page_aspect`、`panel_aspect` 为非空文字；`cell_order` 可选，必须是与面板数量相同、无重复的整数列表；
 - `ordered_panels`：按 `cell_order` 排列，每项含已登记的 `panel_id`、有效且不重复的 `cell`、非空 `text`；
