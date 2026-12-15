@@ -11,10 +11,10 @@
 | DIR 任务 | 允许输出 | 写回权限 | 正式承载位置 |
 |---|---|---|---|
 | N2D-P11-DIR-T01 导演叙事设计 | 导演读本、视角/聚焦方案、观众信息与悬念分析、观众张力路径、视觉母题分析及下游叙事依据 | 可在用户授权的设计范围内建立/更新 P11 导演叙事设计内容；不得修改正式剧本或其他专业事实 | 当前 P11 正式文字分镜源稿（既有 storyboard artifact）的 Markdown 正文，紧接现有 N2D-RECORD JSON 围栏之后；以实际 scene/beat/shot/panel ID 回指结构化对象 |
-| N2D-P11-DIR-T02 只读诊断/授权修订 | 可定位的问题、证据、首因、影响、最小修订方案、待裁定项、复验结论 | 只读诊断绝不写回；只有用户明确授权的 DIR 责任范围修订才更新现有 P11 源稿。剧本事实或其他专业源须交其责任方 | 诊断结果需要作为与被审源不同的正式 evidence artifact 才能满足当前只读任务 complete 契约；但当前 N2D-RECORD 解析器没有 DIR diagnosis/review 类型，详见 §12，故不得伪造 kind 或宣称已完成持久化闭环。获准修订直接写回对应 P11 storyboard artifact 的现有叙事段落，并更新实际 artifact revision |
-| N2D-P11-DIR-T03 独立专业审查 | 审查范围、判据、证据、确认缺陷/待核实/优化建议、责任方、影响及未决项 | 只读，不修改被审对象或将审查意见直接写入被审稿 | 需要作为与被审 storyboard artifact 不同的正式 evidence artifact；当前记录索引不支持 review 类型，详见 §12。不得修改被审对象以“保存审查报告”，也不得将任务实例关闭/状态字符串伪装成持久审查报告 |
+| N2D-P11-DIR-T02 只读诊断/授权修订 | 可定位的问题、证据、首因、影响、最小修订方案、待裁定项、复验结论 | 只读诊断绝不写回；只有用户明确授权的 DIR 责任范围修订才更新现有 P11 源稿。剧本事实或其他专业源须交其责任方 | 诊断结果登记为独立 professional_review artifact（§12）。获准修订直接写回对应 P11 storyboard artifact 的现有叙事段落，并更新实际 artifact revision |
+| N2D-P11-DIR-T03 独立专业审查 | 审查范围、判据、证据、确认缺陷/待核实/优化建议、责任方、影响及未决项 | 只读，不修改被审对象或将审查意见直接写入被审稿 | 登记为与被审源不同的 professional_review artifact（§12）。不得修改被审对象以“保存审查报告”，也不得将任务实例关闭/状态字符串伪装成持久审查报告 |
 
-T02/T03 的启动、暂停、恢复及授权沿用 #565 已验收的 production-state.json 横向实例机制。当前 complete 对只读 diagnosis/review 要求独立 evidence artifact；证据 artifact 还必须能被现有产物索引识别。由于现有 N2D-RECORD kind allowlist 不含 review/diagnosis，持久化完成路径存在已证实缺口（§12）。本批不新增状态字段、Schema、artifact kind 或运行时支持；缺口未另行授权修复前，不得声称只读任务已完成持久化闭环。
+T02/T03 的启动、暂停、恢复及授权沿用 #565 已验收的 production-state.json 横向实例机制。只读 diagnosis/review complete 要求独立、已登记且与当前实例匹配的 professional_review evidence artifact（§12）；不新增状态 Schema。
 
 ### 1.2 每次交付必须先确认的来源信息
 
@@ -70,9 +70,9 @@ DIR 输出的矩阵和分析均是 Markdown 工作内容，以这些既有 ID �
 
 1. **整场/单集设计**：T01 的导演读本及实际触发的专业分析，落在对应 P11 episode/storyboard Markdown 源稿的 DIR 叙事段；段落以范围标题、剧本定位和 scene/beat ID 关联，不另建平行文件。
 2. **局部设计**：仍写入该场所属的同一 P11 storyboard artifact，在局部 scene/beat 定位下追加或修订对应 DIR 叙事段；不得另建局部副本。
-3. **只读诊断/独立审查**：T02/T03 的判断和问题交付形成专业审查交付，必须引用被审 artifact 路径、revision、scene/beat/shot/panel ID 及原文定位。当前没有受支持的独立 review N2D-RECORD kind，因此不得将未索引 Markdown、open_questions 临时上下文或同一被审源稿当作已持久化的只读证据；具体限制见 §12。
+3. **只读诊断/独立审查**：T02/T03 的判断和问题交付形成专业审查交付，必须引用被审 artifact 路径、revision、scene/beat/shot/panel ID 及原文定位。按 §12 登记 professional_review 记录；不得以普通 Markdown、open_questions 或被审源稿替代。
 4. **授权修订**：T02 仅修改获准的 DIR 叙事段；若修订影响现有节拍/镜头结构对象，须由 storyboard-development 协调并由对象责任方按其专业权限处理。修订后更新 artifact 实际 revision、消费引用及既有 project affected 结果，复验原判据。
-5. **整场消费**：storyboard-development T01 读取 DIR 已批准叙事依据，结合 N2D-P11-M01 与其他专业包进行整场节拍/镜头取舍；T05 汇总 DIR-T03 专业审查结论；只有在现有产物索引可检索的独立 evidence artifact 存在时，才将其作为已持久化证据。当前缺口见本文件 §12；不得将临时文本或任务关闭状态当作正式审查证据，也不把 DIR 专业审查当作整场综合验收。
+5. **整场消费**：storyboard-development T01 读取 DIR 已批准叙事依据，结合 N2D-P11-M01 与其他专业包进行整场节拍/镜头取舍；T05 汇总 DIR-T03 专业审查结论；只有在现有产物索引可检索的独立 evidence artifact 存在时，才将其作为已持久化证据。按本文件 §12 查询；不得将临时文本或任务关闭状态当作正式审查证据，也不把 DIR 专业审查当作整场综合验收。
 6. **下游消费**：ACT/CAM/BLOCK/EDIT/REAL/MARTIAL/FANTASY 仅消费与其职责相关的已批准叙事意图及定位；P12 仅消费已批准镜头/相位/状态引用和必要的叙事意图，不将本模板复制为生成提示词；P13/P14 按其既有阶段契约读取所需引用。
 
 ## 3. 模板一：导演读本与叙事阐释
@@ -388,3 +388,5 @@ N2D-P11-TPL-BEAT 继续是整场导演协调的节拍模板，字段和责任不
 
 
 P11 独立只读诊断（T02）与专业审查（T03）须在既有 P11 输出路径登记独立 `professional_review` artifact（phase_anchor=`N2D-P11`），每文件恰一条同 kind 的 N2D-RECORD。记录包含 id、kind、instance_id、task_id、definition_version、mode、range、locator、script_revision、script_sha256、source_refs（artifact_id/revision/sha256）、findings（每项 locator/criterion/evidence/finding/responsibility，可空列表）、conclusion。项目及工作线由登记提供。使用 `project query --kind professional_review` 查询；完成时提交该证据 artifact 的版本及哈希，必须匹配当前任务及源稿。不得写回被审对象、建立生产构建依赖或将专业结论等同阶段验收。历史证据保留，不阻塞生产索引。
+
+同源 artifact ID 或路径拒绝（`TASK_READONLY_EVIDENCE_REQUIRED`）；证据身份或版本不匹配不得完成。
