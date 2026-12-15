@@ -52,7 +52,7 @@ def inspect_reference_text(source_skill, source_path, text, known_skills, read_t
                 continue
             if source_skill != target and not anchor:
                 errors.append(f"{source_path}:{number}: CROSS_SKILL_ANCHOR_REQUIRED: {target}/references/{filename}")
-            target_rel = f".agents/skills/{target}/references/{filename}"
+            target_rel = f"{target}/references/{filename}"
             target_text = read_target(target, filename)
             if target_text is None:
                 errors.append(f"{source_path}:{number}: MISSING_REFERENCE_TARGET: {target_rel}")
@@ -96,12 +96,12 @@ def inspect_orchestrator_script(owner, source_path, text):
                 errors.append(f"{source_path}:{node.lineno}: GLOBAL_SYS_PATH_MUTATION")
     return errors
 
-def validate_resource_registry_paths(root: Path):
+def validate_resource_registry_paths(root: Path, skill_root: Path | None = None):
     import json
 
     root = root.resolve()
     errors = []
-    skill_root = root / ".agents" / "skills"
+    skill_root = (skill_root or (root / ".agents" / "skills")).resolve()
     for registry in sorted(skill_root.glob("*/references/resource-registry.json")):
         try:
             payload = json.loads(registry.read_text(encoding="utf-8"))
@@ -131,11 +131,11 @@ def validate_resource_registry_paths(root: Path):
     return errors
 
 
-def validate_repository(root: Path):
+def validate_repository(root: Path, skills_dir: Path | None = None):
     root = root.resolve()
-    skill_root = root / ".agents" / "skills"
+    skill_root = (skills_dir or (root / ".agents" / "skills")).resolve()
     known, errors, cache = skill_ids(skill_root), [], {}
-    errors.extend(validate_resource_registry_paths(root))
+    errors.extend(validate_resource_registry_paths(root, skill_root))
 
     def read_target(skill, filename):
         key = (skill, filename)
@@ -197,8 +197,10 @@ def validate_repository(root: Path):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
+    parser.add_argument("--skills-dir", type=Path, help="技能集合目录；默认 <repo>/.agents/skills")
     args = parser.parse_args()
-    errors = validate_repository(args.repo)
+    skills_dir = args.skills_dir.expanduser().resolve() if args.skills_dir else None
+    errors = validate_repository(args.repo, skills_dir)
     if errors:
         print("\n".join(errors))
         print(f"FAILED: {len(errors)} skill reference/isolation violation(s)")
