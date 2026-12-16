@@ -7,7 +7,7 @@ description: 根据已确认的导演镜头任务、P10媒介与场景事实及P
 
 <!-- N2D-ENTRY-P11-CAM -->
 
-本技能是纵向P11下的横向独立专业入口。用户可直接指定剧本、场次、镜头、摄影方案或画面可见性问题进入，不要求先完成整场分镜。CAM只决定摄影机如何观察已确认事实。
+本技能是纵向P11下的横向独立专业入口。用户可直接指定剧本、场次、镜头、摄影方案或画面可见性问题进入，不要求先完成整场分镜。CAM只决定摄影机如何观察已确认事实。专业任务执行前完整读取并遵循 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`，登记实例；资源装配不等于执行。
 
 ## 任务入口
 
@@ -19,41 +19,39 @@ description: 根据已确认的导演镜头任务、P10媒介与场景事实及P
 <!-- N2D-P11-CAM-T02 -->
 ### 摄影诊断与授权修订
 
-定位摄影设计中的物理可行性、空间投影、画面可见性、光影连续性或镜间视觉连续性问题。诊断本身不写回；取得明确授权后，仅修改摄影责任源，并按N2D-P11-CAM-M07规定完成影响分析、复验和原任务恢复。
+定位摄影设计中的物理可行性、空间投影、画面可见性、光影连续性或镜间视觉连续性问题。须启用 `cross_professional_review=true`；诊断不写回，获明确授权后仅修订摄影责任源，按N2D-P11-CAM-M07复验并恢复原任务。
 
 <!-- N2D-P11-CAM-T03 -->
 ### 摄影专业审查
 
-独立审查摄影方案及其与已确认事实的符合性，区分已确认缺陷、待核实疑点和优化建议。默认只读，不因审查意见自行修改上游事实或摄影源；文本审查不得冒充真实媒体验证。
+独立审查摄影方案及其与已确认事实的符合性，区分已确认缺陷、待核实疑点和优化建议。须启用 `cross_professional_review=true`；只读，不自行修改事实或摄影源，文本审查不冒充媒体验证。
 
 ## 必读资源与条件装配
 
-以下专项文件路径相对本技能的 `references/` 目录。所有CAM任务均必须完整读取N2D-P11-CAM-M01和N2D-P11-CAM-M07；再依据当前任务实际涉及的对象加载相应专项方法。多个条件可同时成立，不能以读取一个专项模块替代其他已触发模块。
+以下专项文件路径相对本技能的 `references/` 目录。全部任务必读下表通用资源。按实际对象逐项判断条件；多个条件可同时成立，未知不猜为false，发现新条件须补读并重新装配。
 
 | 触发条件 | 必读资源 |
 |---|---|
-| 所有摄影设计、诊断、修订、审查与复验（必需资源） | `camera-core.md#N2D-P11-CAM-M01`（`n2d-p11-cam-m01`）、`templates-and-review.md#N2D-P11-CAM-M07`（`n2d-p11-cam-m07`） |
+| 所有摄影设计、诊断、修订、审查与复验（必需资源） | `camera-core.md#N2D-P11-CAM-M01`（`n2d-p11-cam-m01`）、`templates-and-review.md#N2D-P11-CAM-M07`（`n2d-p11-cam-m07`）；N2D-P11-TPL-SHOT随交付资源装配 |
 | `camera_geometry=true`：机位、正反打、过肩、轴线、越轴、遮挡、摄影机可达性或复杂空间机位辅助 | `camera-geometry-and-axis.md#N2D-P11-CAM-M02`（`n2d-p11-cam-m02`） |
 | `optics_and_focus=true`：焦段、视角、透视、景深、焦点、近摄、推拉或变焦 | `optics-and-focus.md#N2D-P11-CAM-M03`（`n2d-p11-cam-m03`） |
 | `camera_movement=true`：跟拍、环绕、手持、连续路径或复合镜内运动 | `camera-movement.md#N2D-P11-CAM-M04`（`n2d-p11-cam-m04`） |
 | `composition_and_framing=true`：构图、画框层级、视觉重心、群像可见性或画幅适配 | `composition-and-framing.md#N2D-P11-CAM-M05`（`n2d-p11-cam-m05`） |
 | `lighting_color_and_texture=true`：光源、照明、阴影、曝光、色彩、材质或介质连续性 | `lighting-color-and-texture.md#N2D-P11-CAM-M06`（`n2d-p11-cam-m06`） |
 
-条件跨专业依赖只按任务定义中的条件键装配，不在CAM入口重述其他专业方法。以下条件可同时成立；T01/T02/T03使用相同的条件资源集合，具体装配以当前任务定义与资源注册为准。
+跨专业条件资源按任务定义及注册依赖装配；三项任务使用同一条件资源集合，诊断/审查的共享契约为必读。
 
 | 条件键 | 触发条件 | 条件资源与用途 |
 |---|---|---|
 | `world_state=true` | 摄影决定依赖人物、道具或场景实例的动态位置、姿态、持有、伤损、交接、持续效果或跨镜继承 | 完整读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`（资源 `n2d-p11-world-state-contract`）、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`（`n2d-p11-m07`）及 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`（`n2d-p11-tpl-state`）；核对实际状态源及版本。N2D-P11-M07维护动态世界状态事实，CAM只读取并表现其摄影可见性。 |
-| `spatial_layout=true` | 涉及真实空间拓扑、初始站位、路径、出入口、空间层级、遮挡或可达性判断 | 调用 `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`（`n2d-p11-block-m02`）。BLOCK负责空间事实；CAM负责摄影机位置、观察方向和画面投影。该资源在注册表中的依赖包含世界状态及 `N2D-P11-TPL-SPACE`；按注册依赖装配，不另建空间事实源。 |
-| `crowd_behavior=true` | 涉及多人互动、对话群像、旁听/围观、背景事务、群众反应或群体路径，并影响摄影取景/可见性 | 调用 `scene-blocking-design/references/crowd-behavior-direction.md#N2D-P11-BLOCK-M04`（`n2d-p11-block-m04`）。BLOCK负责群像行为和空间组织；CAM只负责群像的摄影呈现与画框可见性。 |
-| `cross_professional_review=true` | 需要跨专业问题归属、修订授权、影响分析、复验或原任务恢复契约 | 读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`（`n2d-p11-professional-review-contract`）；CAM自身摄影诊断、修订及复验细则仍以N2D-P11-CAM-M07为准。 |
+| `spatial_layout=true` | 涉及真实空间拓扑、初始站位、路径、出入口、空间层级、遮挡或可达性判断 | 读取 `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`（`n2d-p11-block-m02`）。BLOCK负责空间事实；CAM负责摄影机位置、观察方向和画面投影。该资源在注册表中的依赖包含世界状态及 `N2D-P11-TPL-SPACE`；按注册依赖装配，不另建空间事实源。 |
+| `crowd_behavior=true` | 涉及多人互动、对话群像、旁听/围观、背景事务、群众反应或群体路径，并影响摄影取景/可见性 | 读取 `scene-blocking-design/references/crowd-behavior-direction.md#N2D-P11-BLOCK-M04`（`n2d-p11-block-m04`）。BLOCK负责群像行为和空间组织；CAM只负责群像的摄影呈现与画框可见性。 |
+| `cross_professional_review=true` | 诊断/审查必启用；其他任务涉及跨专业问题归属、修订授权、影响分析、复验或原任务恢复 | 读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`（`n2d-p11-professional-review-contract`）；CAM自身摄影诊断、修订及复验细则仍以N2D-P11-CAM-M07为准。 |
 | `space_template=true` | 本任务需要读取或引用正式空间记录模板 | 读取 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`（`n2d-p11-tpl-space`）。该模板承载既有空间记录，不授予CAM修改BLOCK空间事实的权限。 |
 | `storyboard_previsualization=true` | 当前任务明确要求故事板/面板/预演映射，或任务上下文已显式将该条件设为true | 读取 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M08`（`n2d-p11-m08`）及 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-PANEL`（`n2d-p11-tpl-panel`）。N2D-P11-M08消费已批准镜头、相位、状态及资产引用；不重新设计镜头或创建事实。必须遵循N2D-P11-M08自身的 `storyboard_artifact` 显式选择：未获明确产物要求/选择时，不因空间复杂或风险建议自动制作预演；文字预演不得冒充实际图像/视频或媒体验证。 |
 | `world_state_space=true` | 同一任务需要联合核对动态世界状态与空间实例/空间记录，且条件上下文明确启用该组合 | 完整读取世界状态契约 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`（`n2d-p11-world-state-contract`）、状态方法 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`（`n2d-p11-m07`）、状态模板 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`（`n2d-p11-tpl-state`）及空间模板 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`（`n2d-p11-tpl-space`）；动态状态仍由N2D-P11-M07维护，空间事实仍由BLOCK维护。 |
 
-涉及表演行为时调用 `acting-performance-design`；涉及写实、武侠或超常动作机制时，分别调用 `realistic-combat-design`、`martial-combat-design` 或 `fantasy-combat-design`。CAM不推断动作结果、不创造术法机制或特效事实。专项方法的传递依赖按资源注册表递归装配；资源读取不等于对应专业任务已执行。
-
-资源被读取不等于对应专业任务已完成。发现事实冲突或上游依据缺失时，标明未决事实及责任源并回退核实；不得用摄影选择掩盖或改写事实。
+真实空间/群像需专业判断或修订时调用 `scene-blocking-design`；表演调用 `acting-performance-design`；写实/武侠/超常动作机制分别调用 `realistic-combat-design`、`martial-combat-design` 或 `fantasy-combat-design`。已确认结论只读引用；需要专业决定时调用相应任务，不以资源读取代替。事实冲突或缺失回责任源核实，不用摄影掩盖或补造。
 
 ## 最小输入与交付边界
 
@@ -64,9 +62,9 @@ description: 根据已确认的导演镜头任务、P10媒介与场景事实及P
 ## 职责边界与回退
 
 - CAM负责摄影机观察、画面投影和摄影可见性；不改变剧情、人物/道具世界位置、表演/动作机制、场景固定结构、剪辑切点、生成段或声音事实。
-- 人物真实位置、路径、群像及空间事实回BLOCK；表演行为回ACT；动作/术法机制回对应动作专业包；静态场景、资产、媒介及风格事实回P10；剪辑切点与组接回EDIT；生成段和模型编译问题回P12；声音事实回P13。
+- 人物真实位置、路径、群像及空间事实回BLOCK及N2D-P11-M07状态源；表演行为回ACT；动作/术法机制回对应动作专业包；静态场景、资产、媒介及风格事实回P10；剪辑切点与组接回EDIT；生成段和模型编译问题回P12；声音事实回P13。
 - 画外或遮挡只描述摄影可见性，不代表实体离场、状态变化或空间事实改变。画框位置不能替代世界空间位置。
-- T02只有在获得明确修订授权后才能修改摄影责任源；T03独立审查默认只读。诊断、修订、复验和原任务恢复均遵循N2D-P11-CAM-M07及既有跨专业审查契约。
+- 诊断、授权修订、复验和恢复按N2D-P11-CAM-M07及共享契约执行。
 - 没有真实媒体或实际生成结果时，只报告文本、几何、画面逻辑和引用层面的检查结果，不宣称摄影或生成效果已验证。
 
 不得把景别、焦段、运镜次数、镜头秒数、设备参数或固定比例设为跨项目硬门槛；选择应服务当前镜头任务与已确认媒介。
