@@ -78,7 +78,7 @@ class P11M01DirBoundaryTests(unittest.TestCase):
 
     def test_direct_specialist_request_does_not_force_vertical_m01_or_full_p11(self):
         self.assertIn("不要求重跑整场五项纵向任务", self.m01)
-        self.assertIn("不得因为用户提及“视角、情绪、节奏”等词就自动启动 M01 或整场 P11", self.m01)
+        self.assertIn("不得因为用户提及“视角、情绪、节奏”等词就自动启动 N2D-P11-M01 或整场 P11", self.m01)
         self.assertIn("用户只要求某镜表演、摄影、走位、动作或剪辑调整时，直接进入相应专业任务", self.m01)
 
 
