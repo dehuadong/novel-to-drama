@@ -488,6 +488,14 @@ class ProductionRuntimeTests(unittest.TestCase):
             self.assertEqual(result["code"], "TASK_DEFINITION_VERSION_MISMATCH")
             self.assertEqual(self.horizontal_action("start", req, apply=False)["result"]["state"]["current_task"],
                              task_id)
+            if mode == "review":
+                source_before = (self.project / "board.md").read_bytes()
+                self.horizontal_action("start", req)
+                self.assertEqual(self.horizontal_context()["context"], req["context"])
+                self.horizontal_action("complete", {"instance_id": req["instance_id"], "reviewed": True,
+                                                    "evidence": [self.register_review_evidence("cam-review")]})
+                self.assertEqual((self.project / "board.md").read_bytes(), source_before)
+                self.assertEqual(json.loads(self.state.read_text())["current_task"], "N2D-P11-T05")
 
     def test_horizontal_diagnosis_repair_and_review_readonly(self):
         origin = self.horizontal_setup()
