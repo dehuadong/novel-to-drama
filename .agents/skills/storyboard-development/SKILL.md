@@ -66,7 +66,7 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 
 ## P11正式协调模块与模板资源
 
-- N2D-P11-M01：`references/director-decision-and-beats.md`，负责导演意图与节拍。
+- N2D-P11-M01：`references/director-decision-and-beats.md`，负责整场导演决策、跨专业协调与节拍整合；消费 DIR 的导演叙事专业结论，不重复专业分析。
 - N2D-P11-M07、N2D-P11-M08、N2D-P11-M09：`references/storyboard-and-state-templates.md` 中三个独立锚点，分别负责分镜/状态、面板预演及整场审查。
 - N2D-P11-TPL-BEAT：`references/director-decision-and-beats.md`。
 - N2D-P11-TPL-SHOT、TPL-SPACE、TPL-STATE、TPL-PANEL：`references/storyboard-and-state-templates.md` 中各自独立锚点。
