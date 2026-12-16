@@ -7,7 +7,7 @@ description: 为获准剧本中的角色设计可观察表演、身体事务、�
 
 <!-- N2D-ENTRY-P11-ACT -->
 
-本技能是 P11 横向专业入口，可独立接收用户指定的剧本、场次、角色、节拍、镜头或表演问题。只处理人物表演责任范围；整场导演协调由 storyboard-development 负责。
+本技能是 P11 横向独立专业入口，可独立接收用户指定的剧本、场次、角色、节拍、镜头或表演问题。只处理人物表演责任范围；整场导演协调由 storyboard-development 负责。
 
 ## 任务入口
 
@@ -28,7 +28,7 @@ description: 为获准剧本中的角色设计可观察表演、身体事务、�
 
 ## 专业资源与强制阅读
 
-以下路径相对本技能目录。任何任务先读取核心方法 M01 和交付/审查契约 M06；其余资源按条件触发，触发后必须完整读取。
+以下路径相对本技能目录。任何任务先读取核心方法 N2D-P11-ACT-M01 和交付/审查契约 N2D-P11-ACT-M06；其余资源按条件触发，触发后必须完整读取。
 
 | 条件 | 必读资源 |
 |---|---|
@@ -39,7 +39,7 @@ description: 为获准剧本中的角色设计可观察表演、身体事务、�
 | 明确要求FACS/AU/微表情，或关键精细面部表现 | `references/facs-and-micro-expression.md#N2D-P11-ACT-M05`；由 `facs_detail=true` 触发 |
 | AU形态不确定、易混AU或用户要求完整字典 | `references/facs-au-dictionary.md`；由 `au_dictionary_lookup=true` 独立触发，不因普通FACS任务自动加载 |
 | 需要选择具体情绪配方 | `references/facs-emotion-recipes.md`；由 `emotion_recipe_lookup=true` 独立触发，配方仅为候选 |
-| 位置、姿态、持物、伤损或动态状态 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT` 及 M07、TPL-STATE 和实际状态源 |
+| 位置、姿态、持物、伤损或动态状态 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT` 及 N2D-P11-M07、N2D-P11-TPL-STATE 和实际状态源 |
 | 跨专业返修、影响分析或原任务恢复 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 | 使用节拍/动作/镜头/状态模板 | 读取 storyboard-development 中对应模板正本；通用动作记录引用 `N2D-P11-TPL-ACTION` |
 
@@ -47,10 +47,10 @@ description: 为获准剧本中的角色设计可观察表演、身体事务、�
 
 ## 输入、输出与协作契约
 
-输入核对获准剧本及revision、场/节拍/镜定位、角色ID与P10资产版本、既有表演源稿、入口状态、镜头可见条件及本次授权。正式剧本、P10资产、M07动态状态源分别维护事件/对白、静态身份、动态事实；ACT方法由本技能维护。
+输入核对获准剧本及revision、场/节拍/镜定位、角色ID与P10资产版本、既有表演源稿、入口状态、镜头可见条件及本次授权。正式剧本、P10资产、N2D-P11-M07动态状态源分别维护事件/对白、静态身份、动态事实；ACT方法由本技能维护。
 
 输出写入既有P11场/节拍/镜头源稿及其模板，不建立平行表演台账。内部目标分析、AU编号和诊断信息不复制进P12投喂正文。
 
-跨专业问题只向责任方提交必要证据和需求：剧本事实回剧本责任方；静态身份/造型回P10；动态状态回M07；空间/群像回 BLOCK；摄影可见性回 CAM；切点/组接回 EDIT；动作机制回 REAL、MARTIAL 或 FANTASY；叙事意图由 DIR 提供专业判断、M01整场协调。声音身份与制作沿用P10/P13事实及职责。
+跨专业问题只向责任方提交必要证据和需求：剧本事实回剧本责任方；静态身份/造型回P10；动态状态回 N2D-P11-M07；空间/群像回 BLOCK；摄影可见性回 CAM；切点/组接回 EDIT；动作机制回 REAL、MARTIAL 或 FANTASY；叙事意图由 DIR 提供专业判断、N2D-P11-M01整场协调。声音身份与制作沿用P10/P13事实及职责。
 
 纯诊断不写回；建议不构成授权。只有明确授权才修改ACT责任源，并按专业评审契约执行影响分析、复验和原任务恢复。没有真实媒体时，只报告文本、结构和设计逻辑检查，不宣称面部、运动、口型或声音效果已验证。
