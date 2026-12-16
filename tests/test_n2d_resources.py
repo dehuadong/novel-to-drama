@@ -25,6 +25,8 @@ def task_context(task_id, context=None):
             "prop_design": False, "static_vfx": False, "continuity_review": False,
             "state_variant": False, "complex_space": False, "derivative_variants": False,
         },
+        "N2D-P11-CAM-T02": {"cross_professional_review": True},
+        "N2D-P11-CAM-T03": {"cross_professional_review": True},
         "N2D-P12-T02": {"storyboard_previsualization": False},
         "N2D-P13-T03": {"bgm_cue_sheet": False, "music_search": False, "original_music_prompt": False},
         "N2D-P13-T04": {"segment_audio": False, "music_cue": False},
@@ -1015,7 +1017,7 @@ class ResourceTests(unittest.TestCase):
             self.assertIn(resource_id, definition["required_resources"])
             self.assertIn("n2d-p11-cam-m01", definition["required_resources"])
             self.assertIn("n2d-p11-cam-m07", definition["required_resources"])
-            assembled = task(task_id)
+            assembled = task_with_context(task_id)
             ids = {item["id"] for item in assembled["resources"]}
             self.assertTrue({resource_id, "n2d-p11-cam-m01", "n2d-p11-cam-m07", "n2d-p11-tpl-shot"} <= ids)
             task_body = next(item["content"] for item in assembled["resources"] if item["id"] == resource_id)
@@ -1044,14 +1046,37 @@ class ResourceTests(unittest.TestCase):
         for number in range(1, 4):
             task_id = f"N2D-P11-CAM-T{number:02d}"
             for key, resource_id in cases.items():
+                if number != 1 and key == "cross_professional_review":
+                    continue  # Mandatory for T02/T03; tested separately below.
                 with self.subTest(task=task_id, condition=key):
-                    off = {item["id"] for item in task(task_id, context={key: False})["resources"]}
-                    on = {item["id"] for item in task(task_id, context={key: True})["resources"]}
+                    off = {item["id"] for item in task_with_context(task_id, {key: False})["resources"]}
+                    on = {item["id"] for item in task_with_context(task_id, {key: True})["resources"]}
                     self.assertNotIn(resource_id, off)
                     self.assertIn(resource_id, on)
         with self.assertRaises(ConfigError) as error:
             task("N2D-P11-CAM-T01", context={"camera_geometry": "yes"})
         self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+
+    def test_cam_review_contract_is_required_for_diagnosis_and_review(self):
+        review_id = "n2d-p11-professional-review-contract"
+        for number in (2, 3):
+            task_id = f"N2D-P11-CAM-T{number:02d}"
+            for context, code in (
+                ({}, "NEEDS_DECISION"),
+                ({"cross_professional_review": False}, "INVALID_CONTEXT"),
+                ({"cross_professional_review": 1}, "INVALID_CONTEXT"),
+                ({"cross_professional_review": "true"}, "INVALID_CONTEXT"),
+            ):
+                with self.subTest(task=task_id, context=context):
+                    with self.assertRaises(ConfigError) as error:
+                        task(task_id, context=context)
+                    self.assertEqual(error.exception.code, code)
+            result = task(task_id, context={"cross_professional_review": True})
+            matches = [item for item in result["resources"] if item["id"] == review_id]
+            self.assertEqual(len(matches), 1)
+            self.assertEqual(matches[0]["content"], resource(review_id)["content"])
+            self.assertEqual(result["dependencies"], [])
+            self.assertNotIn(review_id, [item["id"] for item in task("N2D-P11-CAM-T01")["resources"]])
 
     def test_cam_crowd_resource_loads_its_declared_shared_dependencies(self):
         ids = {item["id"] for item in task(
@@ -1132,7 +1157,7 @@ class ResourceTests(unittest.TestCase):
                   "n2d-p11-tpl-state", "n2d-p11-tpl-space"}),
             ):
                 with self.subTest(task=task_id, context=context):
-                    result = task(task_id, context=context)
+                    result = task_with_context(task_id, context)
                     ids = [item["id"] for item in result["resources"]]
                     self.assertTrue(expected <= set(ids))
                     self.assertEqual(len(ids), len(set(ids)))
@@ -1140,7 +1165,7 @@ class ResourceTests(unittest.TestCase):
                 ("storyboard_previsualization", {"n2d-p11-m08", "n2d-p11-tpl-panel"}),
                 ("world_state_space", {"n2d-p11-world-state-contract", "n2d-p11-tpl-space"}),
             ):
-                ids = {item["id"] for item in task(task_id, context={key: False})["resources"]}
+                ids = {item["id"] for item in task_with_context(task_id, {key: False})["resources"]}
                 self.assertFalse(ids & absent)
 
     def test_cam_collaboration_does_not_execute_other_professional_tasks(self):
