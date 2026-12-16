@@ -16,6 +16,7 @@ class P11ActMethodConvergenceTests(unittest.TestCase):
             self.assertNotIn("来源与许可记录", text)
             self.assertNotIn("MIT License", text)
             self.assertNotIn("Copyright (c)", text)
+        self.assertNotIn("来源", au)
         self.assertIn("N2D-P11-ACT-AU-DICTIONARY", (SKILL / "SKILL.md").read_text(encoding="utf-8"))
         self.assertIn("N2D-P11-ACT-EMOTION-RECIPES", (SKILL / "SKILL.md").read_text(encoding="utf-8"))
 
