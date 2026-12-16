@@ -102,36 +102,3 @@
 4. 只设计镜头实际可见的面部区域；考虑景别、脸部朝向、遮挡、光线、焦点和分辨率。不可见区域明确不设计。
 5. AU、内部强度、英文 kernel 和分析表只用于内部分析；P11/P12 投喂正文只描述已确认、可见的动作语言。
 6. 不根据 AU 或非 AU 信号判断现实人物心理、诚实程度、人格或医学状态；不把虚构表演设计扩展为现实人物推断。
-
-## 来源与许可记录
-
-- 来源仓库：`lixiaoxiao9888-create/manju-laoli-skill`
-- 来源提交：`5b7befe9d5ecde9ee4e624adf4456d4fe89aca2f`
-- 来源文件：`short-drama-director/references/facs-au-dictionary.md`
-- 来源 Blob SHA：`fe56359963c38cefec0aa48ec1991eec3e2ad96d`
-- 来源许可文件：同一提交的 `LICENSE`，Blob SHA `af3d443ac2edc66dd0eb990c4a8fac2a604df222`
-- 许可：MIT；保留原版权声明与许可声明。
-- 原版权声明：Copyright (c) 2026 Short-Drama Director Suite contributors
-- 适配说明：保留来源 AU 条目覆盖、区域组织、非 AU 信号及易混对照；将可能被误读为心理判断或普遍生理规律的内容降为来源候选并明确排除诊断用途；本批未迁移情绪配方库。
-
-## MIT License
-
-Copyright (c) 2026 Short-Drama Director Suite contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
