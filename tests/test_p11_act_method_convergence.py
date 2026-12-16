@@ -17,8 +17,8 @@ class P11ActMethodConvergenceTests(unittest.TestCase):
             self.assertNotIn("MIT License", text)
             self.assertNotIn("Copyright (c)", text)
         self.assertNotIn("来源", au)
-        self.assertIn("N2D-P11-ACT-AU-DICTIONARY", (SKILL / "SKILL.md").read_text(encoding="utf-8"))
-        self.assertIn("N2D-P11-ACT-EMOTION-RECIPES", (SKILL / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("<!-- N2D-P11-ACT-AU-DICTIONARY -->", au)
+        self.assertIn("<!-- N2D-P11-ACT-EMOTION-RECIPES -->", recipes)
 
     def test_delivery_review_module_is_a_compact_contract_not_a_second_method_library(self):
         text = (SKILL / "references/templates-and-review.md").read_text(encoding="utf-8")
