@@ -893,9 +893,12 @@ class ResourceTests(unittest.TestCase):
         extracted = extract(source, "N2D-P11-ACT-AU-DICTIONARY")
         loaded = resource(rid, root=root)
         self.assertEqual(loaded["content"], extracted)
-        self.assertIn("## 来源与许可记录", loaded["content"])
-        self.assertIn("## MIT License", loaded["content"])
-        self.assertIn("fe56359963c38cefec0aa48ec1991eec3e2ad96d", loaded["content"])
+        self.assertIn("## 一、上半脸", loaded["content"])
+        self.assertIn("## 五、易混 AU 对照", loaded["content"])
+        self.assertNotIn("来源与许可记录", loaded["content"])
+        self.assertNotIn("MIT License", loaded["content"])
+        self.assertNotIn("lixiaoxiao9888-create", loaded["content"])
+        self.assertNotIn("Copyright (c)", loaded["content"])
 
         for number in range(1, 4):
             task_id = f"N2D-P11-ACT-T{number:02d}"
