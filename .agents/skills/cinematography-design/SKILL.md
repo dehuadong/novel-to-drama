@@ -32,12 +32,12 @@ description: 根据已确认的导演镜头任务、P10媒介与场景事实及P
 
 | 触发条件 | 必读资源 |
 |---|---|
-| 所有摄影设计、诊断、修订、审查与复验 | `camera-core.md#N2D-P11-CAM-M01`、`templates-and-review.md#N2D-P11-CAM-M07` |
-| 机位、正反打、过肩、轴线、越轴、遮挡、摄影机可达性或复杂空间机位辅助 | `camera-geometry-and-axis.md#N2D-P11-CAM-M02` |
-| 焦段、视角、透视、景深、焦点、近摄、推拉或变焦 | `optics-and-focus.md#N2D-P11-CAM-M03` |
-| 跟拍、环绕、手持、连续路径或复合镜内运动 | `camera-movement.md#N2D-P11-CAM-M04` |
-| 构图、画框层级、视觉重心、群像可见性或画幅适配 | `composition-and-framing.md#N2D-P11-CAM-M05` |
-| 光源、照明、阴影、曝光、色彩、材质或介质连续性 | `lighting-color-and-texture.md#N2D-P11-CAM-M06` |
+| 所有摄影设计、诊断、修订、审查与复验（必需资源） | `camera-core.md#N2D-P11-CAM-M01`（`n2d-p11-cam-m01`）、`templates-and-review.md#N2D-P11-CAM-M07`（`n2d-p11-cam-m07`） |
+| `camera_geometry=true`：机位、正反打、过肩、轴线、越轴、遮挡、摄影机可达性或复杂空间机位辅助 | `camera-geometry-and-axis.md#N2D-P11-CAM-M02`（`n2d-p11-cam-m02`） |
+| `optics_and_focus=true`：焦段、视角、透视、景深、焦点、近摄、推拉或变焦 | `optics-and-focus.md#N2D-P11-CAM-M03`（`n2d-p11-cam-m03`） |
+| `camera_movement=true`：跟拍、环绕、手持、连续路径或复合镜内运动 | `camera-movement.md#N2D-P11-CAM-M04`（`n2d-p11-cam-m04`） |
+| `composition_and_framing=true`：构图、画框层级、视觉重心、群像可见性或画幅适配 | `composition-and-framing.md#N2D-P11-CAM-M05`（`n2d-p11-cam-m05`） |
+| `lighting_color_and_texture=true`：光源、照明、阴影、曝光、色彩、材质或介质连续性 | `lighting-color-and-texture.md#N2D-P11-CAM-M06`（`n2d-p11-cam-m06`） |
 
 条件跨专业依赖只按任务定义中的条件键装配，不在CAM入口重述其他专业方法。以下条件可同时成立；T01/T02/T03使用相同的条件资源集合，具体装配以当前任务定义与资源注册为准。
 
