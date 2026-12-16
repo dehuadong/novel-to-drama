@@ -38,7 +38,7 @@ description: 根据已确认的导演镜头任务、P10媒介与场景事实及P
 | 跟拍、环绕、手持、连续路径、复合运镜或镜内运动 | `references/camera-movement.md`（M04） |
 | 构图、主体层级、前中后景、群像可见性、画幅、Eye-Trace或空间揭示 | `references/composition-and-framing.md`（M05） |
 | 光源、阴影、曝光、色温、气氛介质、摄影质感或材质可读性 | `references/lighting-color-and-texture.md`（M06） |
-| 人物/道具/空间动态状态、路径、持物或跨镜继承 | 读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、M07状态资源及实际状态源 |
+| 人物/道具/空间动态状态、路径、持物或跨镜继承 | 读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md` 中的 N2D-P11-M07、N2D-P11-TPL-STATE 及实际状态源 |
 | 真实空间位置、路径、出入口、站位或群像分配 | 调用 `scene-blocking-design` 对应空间/群像方法；摄影几何仍由CAM负责 |
 | 动作机制或术法事实 | 调用 `realistic-combat-design`、`martial-combat-design` 或 `fantasy-combat-design` 对应专业方法 |
 | 跨专业返修、影响分析、授权及原任务恢复 | 读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
