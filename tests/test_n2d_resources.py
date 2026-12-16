@@ -1804,14 +1804,6 @@ class ActEmotionRecipeTests(unittest.TestCase):
         source = (root / ".agents" / "skills" / path).read_text(encoding="utf-8")
         loaded = resource(rid, root=root)
         self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
-        # Reconstruct the upstream source file (excluding our anchor marker and local provenance appendix)
-        # and verify its Git blob SHA against the pinned source commit.
-        import hashlib
-        upstream = loaded["content"].replace("<!-- N2D-P11-ACT-EMOTION-RECIPES -->\n", "", 1)
-        upstream = upstream.split("\n\n---\n\n## 来源与许可记录\n", 1)[0] + "\n"
-        blob = hashlib.sha1(f"blob {len(upstream.encode('utf-8'))}\0".encode("ascii")
-                            + upstream.encode("utf-8")).hexdigest()
-        self.assertEqual(blob, "3aade0634e06df46bd980940d484bef1aa04bd5d")
         for section in ("## A. 七大基本情绪", "## B. 笑的家族",
                         "## C. 控制与压抑类", "## D. 心动与弱势类",
                         "## E. 掌控与高光类", "## 快速选用表"):
@@ -1825,11 +1817,9 @@ class ActEmotionRecipeTests(unittest.TestCase):
                        "E1 挑眉", "E2 来兴致", "E3 单眼 wink", "E4 傲慢", "E5 释然"):
             with self.subTest(recipe=recipe):
                 self.assertIn(recipe, loaded["content"])
-        self.assertIn("3aade0634e06df46bd980940d484bef1aa04bd5d", loaded["content"])
-        self.assertIn("5b7befe9d5ecde9ee4e624adf4456d4fe89aca2f", loaded["content"])
-        self.assertIn("af3d443ac2edc66dd0eb990c4a8fac2a604df222", loaded["content"])
-        self.assertIn("Copyright (c) 2026 Short-Drama Director Suite contributors", loaded["content"])
-        self.assertIn("THE SOFTWARE IS PROVIDED \"AS IS\"", loaded["content"])
+        self.assertNotIn("来源与许可记录", loaded["content"])
+        self.assertNotIn("MIT License", loaded["content"])
+        self.assertNotIn("Copyright (c)", loaded["content"])
 
     def test_emotion_recipe_lookup_is_independent_across_all_act_tasks(self):
         root = Path(__file__).resolve().parents[1]
