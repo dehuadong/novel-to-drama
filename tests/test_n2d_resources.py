@@ -316,9 +316,9 @@ class ResourceTests(unittest.TestCase):
                         "RESOURCE_NOT_FOUND",
                         "RESOURCE_DEPENDENCY_CYCLE",
                     ))
-                    choices = task(task_id)["optional_context_choices"]
+                    choices = task_with_context(task_id)["optional_context_choices"]
                     off_context = dict.fromkeys(choices, False)
-                    off_ids = {item["id"] for item in task(task_id, context=off_context)["resources"]}
+                    off_ids = {item["id"] for item in task_with_context(task_id, off_context)["resources"]}
 
                     if resource_id in required_closure:
                         # Required resources and their dependency closure remain present
@@ -334,7 +334,7 @@ class ResourceTests(unittest.TestCase):
                         key = condition["key"]
                         on_context = dict(off_context)
                         on_context[key] = condition["value"]
-                        on_ids = {item["id"] for item in task(task_id, context=on_context)["resources"]}
+                        on_ids = {item["id"] for item in task_with_context(task_id, on_context)["resources"]}
                         self.assertIn(resource_id, on_ids)
 
 
