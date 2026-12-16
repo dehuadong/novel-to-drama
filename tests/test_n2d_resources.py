@@ -893,9 +893,12 @@ class ResourceTests(unittest.TestCase):
         extracted = extract(source, "N2D-P11-ACT-AU-DICTIONARY")
         loaded = resource(rid, root=root)
         self.assertEqual(loaded["content"], extracted)
-        self.assertIn("## 来源与许可记录", loaded["content"])
-        self.assertIn("## MIT License", loaded["content"])
-        self.assertIn("fe56359963c38cefec0aa48ec1991eec3e2ad96d", loaded["content"])
+        self.assertIn("## 一、上半脸", loaded["content"])
+        self.assertIn("## 五、易混 AU 对照", loaded["content"])
+        self.assertNotIn("来源与许可记录", loaded["content"])
+        self.assertNotIn("MIT License", loaded["content"])
+        self.assertNotIn("lixiaoxiao9888-create", loaded["content"])
+        self.assertNotIn("Copyright (c)", loaded["content"])
 
         for number in range(1, 4):
             task_id = f"N2D-P11-ACT-T{number:02d}"
@@ -1674,7 +1677,7 @@ class FantasyResourceTests(unittest.TestCase):
             self.assertEqual(err.exception.code, code)
 
 
-    def test_act_au_dictionary_covers_source_inventory_and_separates_non_au_signals(self):
+    def test_act_au_dictionary_covers_au_inventory_without_provenance_material(self):
         root = Path(__file__).resolve().parents[1]
         path = root / ".agents" / "skills" / "acting-performance-design/references/facs-au-dictionary.md"
         self.assertTrue(path.is_file(), "ACT-M05 complete AU dictionary must exist")
@@ -1683,7 +1686,6 @@ class FantasyResourceTests(unittest.TestCase):
             "## 一、上半脸", "## 二、下半脸", "## 三、眼睑与眨眼补充",
             "## 四、头位、视线与自主神经信号（非 AU）",
             "## 五、易混 AU 对照", "## 查阅与使用规则",
-            "## 来源与许可记录", "## MIT License",
         ):
             with self.subTest(section=section):
                 self.assertIn(section, content)
@@ -1701,9 +1703,11 @@ class FantasyResourceTests(unittest.TestCase):
                 self.assertIn(pair, content)
         self.assertIn("不是 AU", content)
         self.assertIn("不得", content)
-        self.assertIn("不作为可验证的心理、生理规律", content)
-        self.assertIn("Copyright (c) 2026 Short-Drama Director Suite contributors", content)
-        self.assertIn("fe56359963c38cefec0aa48ec1991eec3e2ad96d", content)
+        self.assertIn("眨眼频率不得用于推断说谎、紧张或真实情绪", content)
+        self.assertNotIn("来源与许可记录", content)
+        self.assertNotIn("MIT License", content)
+        self.assertNotIn("lixiaoxiao9888-create", content)
+        self.assertNotIn("Copyright (c)", content)
         self.assertNotIn("<!-- N2D-P11-ACT-M06 -->", content)
 
 
@@ -1786,7 +1790,7 @@ class ActM01ObjectiveActionContractTests(unittest.TestCase):
 
 
 class ActEmotionRecipeTests(unittest.TestCase):
-    def test_emotion_recipe_resource_preserves_source_inventory_and_license(self):
+    def test_emotion_recipe_resource_preserves_recipe_inventory_without_provenance_material(self):
         root = Path(__file__).resolve().parents[1]
         rid = "n2d-p11-act-emotion-recipes"
         path = "acting-performance-design/references/facs-emotion-recipes.md"
@@ -1803,18 +1807,9 @@ class ActEmotionRecipeTests(unittest.TestCase):
         source = (root / ".agents" / "skills" / path).read_text(encoding="utf-8")
         loaded = resource(rid, root=root)
         self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
-        # Reconstruct the upstream source file (excluding our anchor marker and local provenance appendix)
-        # and verify its Git blob SHA against the pinned source commit.
-        import hashlib
-        upstream = loaded["content"].replace("<!-- N2D-P11-ACT-EMOTION-RECIPES -->\n", "", 1)
-        upstream = upstream.split("\n\n---\n\n## 来源与许可记录\n", 1)[0] + "\n"
-        blob = hashlib.sha1(f"blob {len(upstream.encode('utf-8'))}\0".encode("ascii")
-                            + upstream.encode("utf-8")).hexdigest()
-        self.assertEqual(blob, "3aade0634e06df46bd980940d484bef1aa04bd5d")
         for section in ("## A. 七大基本情绪", "## B. 笑的家族",
                         "## C. 控制与压抑类", "## D. 心动与弱势类",
-                        "## E. 掌控与高光类", "## 快速选用表",
-                        "## 来源与许可记录", "## MIT License"):
+                        "## E. 掌控与高光类", "## 快速选用表"):
             with self.subTest(section=section):
                 self.assertIn(section, loaded["content"])
         for recipe in ("A1 快乐", "A2 悲伤", "A3 愤怒", "A4 恐惧", "A5 惊讶",
@@ -1825,11 +1820,9 @@ class ActEmotionRecipeTests(unittest.TestCase):
                        "E1 挑眉", "E2 来兴致", "E3 单眼 wink", "E4 傲慢", "E5 释然"):
             with self.subTest(recipe=recipe):
                 self.assertIn(recipe, loaded["content"])
-        self.assertIn("3aade0634e06df46bd980940d484bef1aa04bd5d", loaded["content"])
-        self.assertIn("5b7befe9d5ecde9ee4e624adf4456d4fe89aca2f", loaded["content"])
-        self.assertIn("af3d443ac2edc66dd0eb990c4a8fac2a604df222", loaded["content"])
-        self.assertIn("Copyright (c) 2026 Short-Drama Director Suite contributors", loaded["content"])
-        self.assertIn("THE SOFTWARE IS PROVIDED \"AS IS\"", loaded["content"])
+        self.assertNotIn("来源与许可记录", loaded["content"])
+        self.assertNotIn("MIT License", loaded["content"])
+        self.assertNotIn("Copyright (c)", loaded["content"])
 
     def test_emotion_recipe_lookup_is_independent_across_all_act_tasks(self):
         root = Path(__file__).resolve().parents[1]
