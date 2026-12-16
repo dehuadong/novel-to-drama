@@ -1262,7 +1262,7 @@ class ResourceTests(unittest.TestCase):
                          [k for k in registry if re.fullmatch(r"N2D-P11-T\d{2}", k)])
         for package in ("ACT", "CAM", "BLOCK"):
             for n in range(1, 4):
-                self.assertEqual(task(f"N2D-P11-{package}-T{n:02d}")["dependencies"], [])
+                self.assertEqual(task_with_context(f"N2D-P11-{package}-T{n:02d}")["dependencies"], [])
 
 
     def test_edit_independent_tasks_and_full_module_extraction(self):
@@ -1367,7 +1367,7 @@ class ResourceTests(unittest.TestCase):
                          [k for k in registry if re.fullmatch(r"N2D-P11-T\d{2}", k)])
         for pack in ("ACT", "CAM", "BLOCK", "EDIT"):
             for n in range(1, 4):
-                self.assertEqual(task(f"N2D-P11-{pack}-T{n:02d}")["dependencies"], [])
+                self.assertEqual(task_with_context(f"N2D-P11-{pack}-T{n:02d}")["dependencies"], [])
 
     def test_p11_act_cam_block_edit_modules_match_complete_source_files(self):
         root = Path(__file__).resolve().parents[1]
@@ -1914,7 +1914,7 @@ class HorizontalDispatchTests(unittest.TestCase):
                         "visual_rhetoric": False, "genre_medium": False, "vo_os": False,
                     })
                 with self.subTest(tid=tid):
-                    result = task(tid, context=context)
+                    result = task_with_context(tid, context)
                     self.assertEqual(result["dependency_order"], [])
                     ids = [x["id"] for x in result["resources"]]
                     self.assertIn("n2d-p11-" + suffix, ids)
