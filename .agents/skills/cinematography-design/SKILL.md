@@ -32,19 +32,26 @@ description: 根据已确认的导演镜头任务、P10媒介与场景事实及P
 
 | 触发条件 | 必读资源 |
 |---|---|
-| 所有摄影设计、诊断、修订、审查与复验 | `camera-core.md#N2D-P11-CAM-M01`、`templates-and-review.md#N2D-P11-CAM-M07` |
-| 机位、正反打、过肩、轴线、越轴、遮挡、摄影机可达性或复杂空间机位辅助 | `camera-geometry-and-axis.md#N2D-P11-CAM-M02` |
-| 焦段、视角、透视、景深、焦点、近摄、推拉或变焦 | `optics-and-focus.md#N2D-P11-CAM-M03` |
-| 跟拍、环绕、手持、连续路径或复合镜内运动 | `camera-movement.md#N2D-P11-CAM-M04` |
-| 构图、画框层级、视觉重心、群像可见性或画幅适配 | `composition-and-framing.md#N2D-P11-CAM-M05` |
-| 光源、照明、阴影、曝光、色彩、材质或介质连续性 | `lighting-color-and-texture.md#N2D-P11-CAM-M06` |
+| 所有摄影设计、诊断、修订、审查与复验（必需资源） | `camera-core.md#N2D-P11-CAM-M01`（`n2d-p11-cam-m01`）、`templates-and-review.md#N2D-P11-CAM-M07`（`n2d-p11-cam-m07`） |
+| `camera_geometry=true`：机位、正反打、过肩、轴线、越轴、遮挡、摄影机可达性或复杂空间机位辅助 | `camera-geometry-and-axis.md#N2D-P11-CAM-M02`（`n2d-p11-cam-m02`） |
+| `optics_and_focus=true`：焦段、视角、透视、景深、焦点、近摄、推拉或变焦 | `optics-and-focus.md#N2D-P11-CAM-M03`（`n2d-p11-cam-m03`） |
+| `camera_movement=true`：跟拍、环绕、手持、连续路径或复合镜内运动 | `camera-movement.md#N2D-P11-CAM-M04`（`n2d-p11-cam-m04`） |
+| `composition_and_framing=true`：构图、画框层级、视觉重心、群像可见性或画幅适配 | `composition-and-framing.md#N2D-P11-CAM-M05`（`n2d-p11-cam-m05`） |
+| `lighting_color_and_texture=true`：光源、照明、阴影、曝光、色彩、材质或介质连续性 | `lighting-color-and-texture.md#N2D-P11-CAM-M06`（`n2d-p11-cam-m06`） |
 
-条件跨专业依赖只按事实来源调用，不在CAM入口重述其他专业方法：
+条件跨专业依赖只按任务定义中的条件键装配，不在CAM入口重述其他专业方法。以下条件可同时成立；T01/T02/T03使用相同的条件资源集合，具体装配以当前任务定义与资源注册为准。
 
-- 涉及人物、道具或空间的动态状态、路径、持物、交接及跨镜继承时，读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`，以及 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`；以既有P11状态源为事实依据。
-- 涉及真实空间拓扑、站位、路径、出入口、群像分配或空间可达性时，调用 `scene-blocking-design` 对应方法；BLOCK确认空间事实，CAM负责摄影机位与画面投影。
-- 涉及表演行为时调用 `acting-performance-design`；涉及写实、武侠或超常动作机制时，分别调用 `realistic-combat-design`、`martial-combat-design` 或 `fantasy-combat-design`。CAM不推断动作结果、不创造术法机制或特效事实。
-- 涉及跨专业问题归属、修订授权、影响分析、复验或原任务恢复时，读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`；CAM自身的摄影诊断与复验执行细则以N2D-P11-CAM-M07为准。
+| 条件键 | 触发条件 | 条件资源与用途 |
+|---|---|---|
+| `world_state=true` | 摄影决定依赖人物、道具或场景实例的动态位置、姿态、持有、伤损、交接、持续效果或跨镜继承 | 完整读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`（资源 `n2d-p11-world-state-contract`）、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`（`n2d-p11-m07`）及 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`（`n2d-p11-tpl-state`）；核对实际状态源及版本。N2D-P11-M07维护动态世界状态事实，CAM只读取并表现其摄影可见性。 |
+| `spatial_layout=true` | 涉及真实空间拓扑、初始站位、路径、出入口、空间层级、遮挡或可达性判断 | 调用 `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`（`n2d-p11-block-m02`）。BLOCK负责空间事实；CAM负责摄影机位置、观察方向和画面投影。该资源在注册表中的依赖包含世界状态及 `N2D-P11-TPL-SPACE`；按注册依赖装配，不另建空间事实源。 |
+| `crowd_behavior=true` | 涉及多人互动、对话群像、旁听/围观、背景事务、群众反应或群体路径，并影响摄影取景/可见性 | 调用 `scene-blocking-design/references/crowd-behavior-direction.md#N2D-P11-BLOCK-M04`（`n2d-p11-block-m04`）。BLOCK负责群像行为和空间组织；CAM只负责群像的摄影呈现与画框可见性。 |
+| `cross_professional_review=true` | 需要跨专业问题归属、修订授权、影响分析、复验或原任务恢复契约 | 读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`（`n2d-p11-professional-review-contract`）；CAM自身摄影诊断、修订及复验细则仍以N2D-P11-CAM-M07为准。 |
+| `space_template=true` | 本任务需要读取或引用正式空间记录模板 | 读取 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`（`n2d-p11-tpl-space`）。该模板承载既有空间记录，不授予CAM修改BLOCK空间事实的权限。 |
+| `storyboard_previsualization=true` | 当前任务明确要求故事板/面板/预演映射，或任务上下文已显式将该条件设为true | 读取 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M08`（`n2d-p11-m08`）及 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-PANEL`（`n2d-p11-tpl-panel`）。N2D-P11-M08消费已批准镜头、相位、状态及资产引用；不重新设计镜头或创建事实。必须遵循N2D-P11-M08自身的 `storyboard_artifact` 显式选择：未获明确产物要求/选择时，不因空间复杂或风险建议自动制作预演；文字预演不得冒充实际图像/视频或媒体验证。 |
+| `world_state_space=true` | 同一任务需要联合核对动态世界状态与空间实例/空间记录，且条件上下文明确启用该组合 | 完整读取世界状态契约 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`（`n2d-p11-world-state-contract`）、状态方法 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`（`n2d-p11-m07`）、状态模板 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`（`n2d-p11-tpl-state`）及空间模板 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`（`n2d-p11-tpl-space`）；动态状态仍由N2D-P11-M07维护，空间事实仍由BLOCK维护。 |
+
+涉及表演行为时调用 `acting-performance-design`；涉及写实、武侠或超常动作机制时，分别调用 `realistic-combat-design`、`martial-combat-design` 或 `fantasy-combat-design`。CAM不推断动作结果、不创造术法机制或特效事实。专项方法的传递依赖按资源注册表递归装配；资源读取不等于对应专业任务已执行。
 
 资源被读取不等于对应专业任务已完成。发现事实冲突或上游依据缺失时，标明未决事实及责任源并回退核实；不得用摄影选择掩盖或改写事实。
 
