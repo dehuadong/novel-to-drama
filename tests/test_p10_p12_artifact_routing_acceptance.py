@@ -304,7 +304,8 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                 handoff_input.write_text(json.dumps(handoff_request, ensure_ascii=False), encoding="utf-8")
                 rejected = self.cli("project", "handoff", "--config", config,
                                     "--workline", WORKLINE, "--input", handoff_input)
-                self.assertEqual(rejected.returncode, 1, rejected.stdout + rejected.stderr)
+                self.assertEqual(rejected.returncode, 2 if code == "NEEDS_DECISION" else 1,
+                                 rejected.stdout + rejected.stderr)
                 self.assertIn(code, rejected.stdout)
                 self.assertEqual(state_path.read_bytes(), before)
             handoff_request["specialist_task_context"] = original_context
