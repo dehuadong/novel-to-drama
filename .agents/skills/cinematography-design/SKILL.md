@@ -28,16 +28,16 @@ description: 根据已确认的导演镜头任务、P10媒介与场景事实及P
 
 ## 必读资源与条件装配
 
-以下路径相对本技能目录。**所有摄影任务必须完整读取M01与M07**；再按实际摄影对象读取对应专项方法。条件可以同时成立，不因已加载一个模块而跳过另一个模块正文要求。
+以下路径相对本技能目录。**所有摄影任务必须完整读取N2D-P11-CAM-M01与N2D-P11-CAM-M07**；再按实际摄影对象读取对应专项方法。条件可以同时成立，不因已加载一个模块而跳过另一个模块正文要求。
 
 | 任务/对象条件 | 必须读取或调用 |
 |---|---|
-| 任何摄影设计、诊断、修订、审查或复验 | `references/camera-core.md`（M01）及 `references/templates-and-review.md`（M07） |
-| 机位、正反打、过肩、轴线、越轴、顶视图、遮挡或摄影机可达性 | `references/camera-geometry-and-axis.md`（M02） |
-| 焦段、透视、景深、焦点、近摄、推拉或变焦 | `references/optics-and-focus.md`（M03） |
-| 跟拍、环绕、手持、连续路径、复合运镜或镜内运动 | `references/camera-movement.md`（M04） |
-| 构图、主体层级、前中后景、群像可见性、画幅、Eye-Trace或空间揭示 | `references/composition-and-framing.md`（M05） |
-| 光源、阴影、曝光、色温、气氛介质、摄影质感或材质可读性 | `references/lighting-color-and-texture.md`（M06） |
+| 任何摄影设计、诊断、修订、审查或复验 | `references/camera-core.md#N2D-P11-CAM-M01`（N2D-P11-CAM-M01）及 `references/templates-and-review.md#N2D-P11-CAM-M07`（N2D-P11-CAM-M07） |
+| 机位、正反打、过肩、轴线、越轴、顶视图、遮挡或摄影机可达性 | `references/camera-geometry-and-axis.md#N2D-P11-CAM-M02`（N2D-P11-CAM-M02） |
+| 焦段、透视、景深、焦点、近摄、推拉或变焦 | `references/optics-and-focus.md#N2D-P11-CAM-M03`（N2D-P11-CAM-M03） |
+| 跟拍、环绕、手持、连续路径、复合运镜或镜内运动 | `references/camera-movement.md#N2D-P11-CAM-M04`（N2D-P11-CAM-M04） |
+| 构图、主体层级、前中后景、群像可见性、画幅、Eye-Trace或空间揭示 | `references/composition-and-framing.md#N2D-P11-CAM-M05`（N2D-P11-CAM-M05） |
+| 光源、阴影、曝光、色温、气氛介质、摄影质感或材质可读性 | `references/lighting-color-and-texture.md#N2D-P11-CAM-M06`（N2D-P11-CAM-M06） |
 | 人物/道具/空间动态状态、路径、持物或跨镜继承 | 读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`（含 N2D-P11-TPL-STATE）及实际状态源 |
 | 真实空间位置、路径、出入口、站位或群像分配 | 调用 `scene-blocking-design` 对应空间/群像方法；摄影几何仍由CAM负责 |
 | 动作机制或术法事实 | 调用 `realistic-combat-design`、`martial-combat-design` 或 `fantasy-combat-design` 对应专业方法 |
