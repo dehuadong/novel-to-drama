@@ -1674,7 +1674,7 @@ class FantasyResourceTests(unittest.TestCase):
             self.assertEqual(err.exception.code, code)
 
 
-    def test_act_au_dictionary_covers_source_inventory_and_separates_non_au_signals(self):
+    def test_act_au_dictionary_covers_au_inventory_without_provenance_material(self):
         root = Path(__file__).resolve().parents[1]
         path = root / ".agents" / "skills" / "acting-performance-design/references/facs-au-dictionary.md"
         self.assertTrue(path.is_file(), "ACT-M05 complete AU dictionary must exist")
@@ -1683,7 +1683,6 @@ class FantasyResourceTests(unittest.TestCase):
             "## 一、上半脸", "## 二、下半脸", "## 三、眼睑与眨眼补充",
             "## 四、头位、视线与自主神经信号（非 AU）",
             "## 五、易混 AU 对照", "## 查阅与使用规则",
-            "## 来源与许可记录", "## MIT License",
         ):
             with self.subTest(section=section):
                 self.assertIn(section, content)
@@ -1701,9 +1700,11 @@ class FantasyResourceTests(unittest.TestCase):
                 self.assertIn(pair, content)
         self.assertIn("不是 AU", content)
         self.assertIn("不得", content)
-        self.assertIn("不作为可验证的心理、生理规律", content)
-        self.assertIn("Copyright (c) 2026 Short-Drama Director Suite contributors", content)
-        self.assertIn("fe56359963c38cefec0aa48ec1991eec3e2ad96d", content)
+        self.assertIn("眨眼频率不得用于推断说谎、紧张或真实情绪", content)
+        self.assertNotIn("来源与许可记录", content)
+        self.assertNotIn("MIT License", content)
+        self.assertNotIn("lixiaoxiao9888-create", content)
+        self.assertNotIn("Copyright (c)", content)
         self.assertNotIn("<!-- N2D-P11-ACT-M06 -->", content)
 
 
@@ -1786,7 +1787,7 @@ class ActM01ObjectiveActionContractTests(unittest.TestCase):
 
 
 class ActEmotionRecipeTests(unittest.TestCase):
-    def test_emotion_recipe_resource_preserves_source_inventory_and_license(self):
+    def test_emotion_recipe_resource_preserves_recipe_inventory_without_provenance_material(self):
         root = Path(__file__).resolve().parents[1]
         rid = "n2d-p11-act-emotion-recipes"
         path = "acting-performance-design/references/facs-emotion-recipes.md"
@@ -1813,8 +1814,7 @@ class ActEmotionRecipeTests(unittest.TestCase):
         self.assertEqual(blob, "3aade0634e06df46bd980940d484bef1aa04bd5d")
         for section in ("## A. 七大基本情绪", "## B. 笑的家族",
                         "## C. 控制与压抑类", "## D. 心动与弱势类",
-                        "## E. 掌控与高光类", "## 快速选用表",
-                        "## 来源与许可记录", "## MIT License"):
+                        "## E. 掌控与高光类", "## 快速选用表"):
             with self.subTest(section=section):
                 self.assertIn(section, loaded["content"])
         for recipe in ("A1 快乐", "A2 悲伤", "A3 愤怒", "A4 恐惧", "A5 惊讶",
