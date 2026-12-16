@@ -259,3 +259,22 @@ ACT 负责角色表演、身体/面部表现及其专业判断。FACS 字典和�
 - 保留有效锚点、注册、版本、授权、状态和运行时契约；必要变更有对应测试。
 - 八包及纵向协作层相关机械测试通过；真实模型 Harness/媒体创作验收单独标明，不以 CI 通过替代。
 - 全部批次合并并完成 main 核验后，专项才可宣告结束。
+
+
+## 9. 八包统一整改工单索引（取代第7节首轮四项索引）
+
+| 批次 | Issue | 工作范围 | 依赖 |
+|---|---|---|---|
+| I01 | [#587](https://github.com/dehuadong/novel-to-drama/issues/587) | ACT 全包审查及指定第三方内容直接移除 | 无 |
+| I02 | [#590](https://github.com/dehuadong/novel-to-drama/issues/590) | CAM 全包审查及摄影核心收敛 | 无 |
+| I03 | [#591](https://github.com/dehuadong/novel-to-drama/issues/591) | BLOCK 全包方法、空间事实源及协作契约 | 无 |
+| I04 | [#592](https://github.com/dehuadong/novel-to-drama/issues/592) | EDIT 全包方法、跨段/声画接口及协作契约 | 无 |
+| I05 | [#589](https://github.com/dehuadong/novel-to-drama/issues/589) | CAM 与 REAL/MARTIAL/FANTASY 的动作摄影职责去重 | I02 |
+| I06 | [#593](https://github.com/dehuadong/novel-to-drama/issues/593) | REAL 全包方法及摄影需求收敛 | I05、I10 |
+| I07 | [#594](https://github.com/dehuadong/novel-to-drama/issues/594) | MARTIAL 全包方法及摄影需求收敛 | I05、I10 |
+| I08 | [#595](https://github.com/dehuadong/novel-to-drama/issues/595) | FANTASY 全包机制、特效与摄影协作收敛 | I05、I10 |
+| I09 | [#596](https://github.com/dehuadong/novel-to-drama/issues/596) | DIR 全包叙事方法及与 M01/七包边界 | 保持 PR #585 已合并职责基线 |
+| I10 | [#588](https://github.com/dehuadong/novel-to-drama/issues/588) | 共享动作构思与影视负载方法收敛 | I06—I08 消费关系核对后 |
+| I11 | [#597](https://github.com/dehuadong/novel-to-drama/issues/597) | P11 纵向模块与八包调用接线/上下游契约统一收敛 | I01—I10 |
+
+第7节原四批为初始问题记录；第8节与本索引为八包扩展后的完整范围及批次安排。两者不一致时，以第8、9节为准。Issue #587—#590 已按新批次定位更新；新增 Issue #591—#597。各批开始前再次核对依赖和文件范围，避免同一文件被多个 PR 并行修改。
