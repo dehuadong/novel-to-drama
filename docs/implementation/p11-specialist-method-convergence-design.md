@@ -87,8 +87,8 @@ ACT 指定文件中的第三方来源说明、来源/许可记录及 MIT License
 | 批次 | Issue | 整改范围 | 依赖 |
 |---|---|---|---|
 | I01 | [#587](https://github.com/dehuadong/novel-to-drama/issues/587) | ACT 全包审查；FACS AU 字典第5—8行、第106—137行及情绪配方第160—194行指定第三方来源/许可内容直接移除 | 无 |
-| I02 | [#590](https://github.com/dehuadong/novel-to-drama/issues/590) | CAM 全包审查及通用摄影核心收敛，确立摄影方法唯一正本 | 无 |
-| I03 | [#591](https://github.com/dehuadong/novel-to-drama/issues/591) | BLOCK 全包方法、空间事实源、模板及协作契约 | 无 |
+| I02 | [#599](https://github.com/dehuadong/novel-to-drama/issues/599)（续项；[#590](https://github.com/dehuadong/novel-to-drama/pull/590) 为已合并的第一阶段） | CAM 全包审查与 M01—M07、SKILL.md 逐文件收敛，确立摄影方法唯一正本 | 无 |
+| I03 | [#591](https://github.com/dehuadong/novel-to-drama/issues/591) | BLOCK 全包方法、空间事实源、模板及协作契约 | I02（#599） |
 | I04 | [#592](https://github.com/dehuadong/novel-to-drama/issues/592) | EDIT 全包方法、跨段/声画接口及协作契约 | 无 |
 | I05 | [#589](https://github.com/dehuadong/novel-to-drama/issues/589) | CAM 与 REAL/MARTIAL/FANTASY 的动作摄影职责去重 | I02 |
 | I06 | [#593](https://github.com/dehuadong/novel-to-drama/issues/593) | REAL 全包方法及摄影需求收敛 | I05、I10 |
