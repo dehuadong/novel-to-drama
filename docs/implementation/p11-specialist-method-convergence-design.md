@@ -157,3 +157,17 @@ ACT 负责角色表演、身体/面部表现及其专业判断。FACS 字典和�
 - 不破坏有效资源锚点、注册、模板、状态事实源及运行时接口。
 - 相关技能结构检查、针对性测试及仓库 CI 通过。
 - 仅报告实际执行和验证结果；机械测试不替代真实专业创作验收。
+
+
+## 7. 工单索引
+
+设计文档 PR：[ #586｜P11 专业技能方法收敛与职责去重整改方案](https://github.com/dehuadong/novel-to-drama/pull/586)
+
+| 批次 | Issue | 状态 |
+|---|---|---|
+| I01｜ACT FACS 资源移除第三方来源与许可内容 | [#587](https://github.com/dehuadong/novel-to-drama/issues/587) | 待实施授权 |
+| I02｜收敛共享动作构思与影视负载方法 | [#588](https://github.com/dehuadong/novel-to-drama/issues/588) | 等待 I01 完成 |
+| I03｜去重 CAM、REAL、MARTIAL 摄影专业职责 | [#589](https://github.com/dehuadong/novel-to-drama/issues/589) | 等待 I02 完成 |
+| I04｜收敛 CAM 通用摄影核心方法 | [#590](https://github.com/dehuadong/novel-to-drama/issues/590) | 等待 I03 完成 |
+
+各 Issue 已引用本设计文档及对应批次章节。实施顺序固定为 I01 → I02 → I03 → I04；每批单独取得实施确认与合并确认。
