@@ -158,6 +158,30 @@ class StyleLibraryTests(unittest.TestCase):
         self.assertFalse(no_preference["decision_required"])
         with self.assertRaises(ValueError):
             style.recommend(style.LIB, media=None)
+    def test_recommend_cli_keeps_unranked_candidates_non_blocking(self):
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "recommend", "--media", "live_action",
+             "--task", "无打斗仙侠文戏"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "OK")
+        self.assertEqual(payload["result"]["recommendation_status"], "UNRANKED")
+        self.assertFalse(payload["result"]["decision_required"])
+        self.assertEqual(payload["diagnostics"], [])
+
+    def test_recommend_cli_marks_only_real_selection_conflicts(self):
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "recommend", "--media", "animation_2d",
+             "--selected-id", "09"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 2)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "NEEDS_DECISION")
+        self.assertEqual(payload["result"]["reason"], "SELECTED_MEDIA_CONFLICT")
+
     def test_shared_cards_have_no_phase_research_shorthand(self):
         for key, card in style.load_cards().items():
             self.assertNotRegex(json.dumps(card, ensure_ascii=False), r"\bM0[1-9]\b", key)
