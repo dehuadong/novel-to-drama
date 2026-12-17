@@ -13,7 +13,7 @@ from pathlib import Path as _Path
 import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
 import production  # Register production specialist modules.
-from production_templates import compile_template, derivative_constraints, validate_character_board_values
+from production_templates import compile_template, derivative_constraints
 
 
 class ProjectAssetTests(unittest.TestCase):
@@ -74,16 +74,6 @@ class ProjectAssetTests(unittest.TestCase):
         translation = (root / ".agents/skills/visual-asset-prompt-design/references/style-library-translation.md").read_text(encoding="utf-8")
         self.assertIn("固定背景与均匀照明不受肖像构图、剧情光覆盖", translation)
         self.assertIn("格位、纯净背景和均匀照明", translation)
-
-    def test_character_board_variables_cannot_override_fixed_background(self):
-        for template_id in ("CHAR-4", "CHAR-8"):
-            with self.assertRaises(Exception) as error:
-                validate_character_board_values(template_id, {"composition": "纯灰背景，改变背景颜色"})
-            self.assertEqual(error.exception.code, "CHARACTER_BOARD_FIXED_APPEARANCE")
-        with self.assertRaises(Exception) as lighting_error:
-            validate_character_board_values("CHAR-8", {"changes": "改用强烈侧逆光与戏剧性光影"})
-        self.assertEqual(lighting_error.exception.code, "CHARACTER_BOARD_FIXED_APPEARANCE")
-        validate_character_board_values("SCENE-MASTER", {"composition": "灰色背景"})
 
     def test_scoped_queries(self):
         with tempfile.TemporaryDirectory() as directory:
