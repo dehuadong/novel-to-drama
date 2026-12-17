@@ -1288,6 +1288,47 @@ class ResourceTests(unittest.TestCase):
         self.assertNotIn(evidence_id, design_on)
         self.assertIn(collaboration_id, design_on)
 
+    def test_block_skill_condition_matrix_matches_registered_task_resources(self):
+        root = Path(__file__).resolve().parents[1]
+        skill = (root / ".agents/skills/scene-blocking-design/SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn("\\n", skill)
+        start = skill.index("| 条件键 | T01 设计 |")
+        end = skill.index("\n\n共享专业模块的传递依赖", start)
+        matrix = {}
+        for line in skill[start:end].splitlines()[2:]:
+            if not line.startswith("|"):
+                continue
+            cells = [cell.strip() for cell in line.strip("|").split("|")]
+            if len(cells) >= 5 and cells[0].startswith("`") and cells[0].endswith("`"):
+                matrix[cells[0].strip("`")] = line
+        tasks = index(root, "task-definitions.json", "tasks")
+        resources = index(root, "resource-registry.json", "resources")
+        for number in range(1, 4):
+            task_id = f"N2D-P11-BLOCK-T{number:02d}"
+            for item in tasks[task_id]["conditional_resources"]:
+                key = item["condition"]["key"]
+                resource_id = item["resource_id"]
+                with self.subTest(task=task_id, condition=key, resource=resource_id):
+                    self.assertIn(key, matrix)
+                    self.assertIn(resource_id, matrix[key])
+                    anchor = resources[resource_id].get("anchor")
+                    if anchor:
+                        self.assertIn(anchor, matrix[key])
+        # Baseline-only requirements must be visible in the task matrix too.
+        for task_id, resource_id, anchor in (
+            ("N2D-P11-BLOCK-T01", "n2d-p11-block-m06", "N2D-P11-BLOCK-M06"),
+            ("N2D-P11-BLOCK-T02", "n2d-p11-m09", "N2D-P11-M09"),
+            ("N2D-P11-BLOCK-T03", "n2d-p11-block-m06", "N2D-P11-BLOCK-M06"),
+            ("N2D-P11-BLOCK-T03", "n2d-p11-m09", "N2D-P11-M09"),
+            ("N2D-P11-BLOCK-T02", "n2d-p11-professional-review-evidence",
+             "N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE"),
+            ("N2D-P11-BLOCK-T03", "n2d-p11-professional-review-evidence",
+             "N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE"),
+        ):
+            with self.subTest(task=task_id, required=resource_id):
+                self.assertIn(resource_id, tasks[task_id]["required_resources"])
+                self.assertIn(anchor, skill)
+
     def test_block_vertical_and_existing_professional_regression(self):
         root = Path(__file__).resolve().parents[1]
         registry = index(root, "task-definitions.json", "tasks")
