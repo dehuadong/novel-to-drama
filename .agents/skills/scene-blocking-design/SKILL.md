@@ -42,7 +42,7 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 | 固定空间/白模、多层多区或明确要求轴测调度输入 | `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`（`N2D-P10-M08`）及唯一白模模板 `N2D-P10-TPL-WHITE-BLOCK` |
 | 机位侧、画框左右、过肩、轴线或摄影可见性 | 调用 `cinematography-design` 及其摄影几何方法；先复原真实站位再判断投影 |
 | `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`（资源ID `n2d-p11-professional-review-contract`） |
-| `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务位置 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 与 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` |
+| `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务位置 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 
 ## 独立任务资源装配与专业协作
 
