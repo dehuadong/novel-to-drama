@@ -31,8 +31,16 @@
 1. 核对工作线、正式剧本与授权、场镜范围、当前产物版本和相关资产。记录发起任务、未完成位置、原验收判据及引用关系。新设计无既有镜号时以剧本定位，禁止虚构版本。
 2. 读取目标技能入口、完整任务及装配说明。按 `task-definitions.json` 的完整任务ID核对实际条件键和取值，依据正文逐项判定。仅对确认不适用的可选条件省略或传假；未知不得当作假。条件同时成立时合并，出现新事实立即补读。通过 `resource-registry.json` 和既有提取器解析依赖、完整章节及模板。不得把一个包的条件名原样套给另一个包。
 3. 例如“听者反应”在表演任务核对 `dialogue_or_listening`；“只看焦点”在摄影任务核对 `optics_and_focus`；“远程护罩反馈”在玄幻任务核对 `protective_feedback`，不因反馈自动开启 `close_action`。共享资源只提供依据。确需另一专业作出决定时，另选该包任务及本次权限，禁止借读取依赖扩大授权。
-4. 纯诊断与审查只交证据、影响及建议。跨专业交接、授权修订、影响分析与复验必须完整读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。涉及动态状态同时读取`storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`及实际状态源。只改获准的责任源，状态由其责任方确认。剧情或冻结设定冲突先交用户裁定。
+4. T02以 `diagnosis` 模式执行的独立只读诊断、T03以 `review` 模式执行的专业审查，只交证据、影响及建议，并登记独立 `professional_review` artifact；T02以 `revision` 模式执行授权修订时不登记为独立诊断证据。涉及动态状态同时读取`storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`及实际状态源。只改获准的责任源，状态由其责任方确认。剧情或冻结设定冲突先交用户裁定。
 5. 例如P12发现人物跨镜无因换位，先区分原站位、镜头投影或编译引用错误。原站位问题调用 `N2D-P11-BLOCK-T02`，投影问题调用 `N2D-P11-CAM-T02`，仅编译错误留在P12。获准修复后按版本与 `project affected` 核对影响，只更新受影响引用，按原判据复验后恢复原任务及原位置。未修复时保留阻塞原因，不宣称已恢复。
+
+### 横向条件资源的统一触发
+
+八个专业包的 T01/T02/T03 均必读本文件的 `N2D-P11-HORIZONTAL-CALL-CONTRACT` 锚点，使用同一实例、授权、暂停/恢复及完成契约。以下条件分别表达不同的资源需求，不得互相代替：
+
+- `cross_professional_review=true`：实际发生跨专业转交、跨责任源授权修订或影响分析时，装配完整 `professional-review-contract`；单专业诊断/审查本身不自动触发。
+- `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务时，装配完整 `professional-review-contract` 及本文件完整 `workflow-anchors` 内容；不能仅靠状态实例锚点推断上游恢复条件。
+- T02 `diagnosis` / T03 `review`：装配 `n2d-p11-professional-review-evidence` 并登记独立证据；T02 `revision` 模式不登记为只读诊断证据。
 
 ### DIR 跨阶段回退与原任务恢复
 
@@ -48,4 +56,4 @@ P12/P13/P14 或其他阶段发现导演叙事事实问题时，按实际问题�
 - 既有 P12 摄影 handoff/resume 使用其原专项上下文，不另建一般横向实例；两个恢复上下文不能同时存在。不得通过普通整状态替换绕过两类恢复保护。
 
 
-P11 独立只读诊断（T02）与专业审查（T03）须在既有 P11 输出路径登记独立 `professional_review` artifact（phase_anchor=`N2D-P11`），每文件恰一条同 kind 的 N2D-RECORD。记录包含 id、kind、instance_id、task_id、definition_version、mode、range、locator、script_revision、script_sha256、source_refs（artifact_id/revision/sha256）、findings（每项 locator/criterion/evidence/finding/responsibility，可空列表）、conclusion。项目及工作线由登记提供。使用 `project query --kind professional_review` 查询；完成时提交该证据 artifact 的版本及哈希，必须匹配当前任务及源稿。不得写回被审对象、建立生产构建依赖或将专业结论等同阶段验收。历史证据保留，不阻塞生产索引。
+P11 横向专业任务中，T02 `diagnosis` 模式的独立只读诊断与 T03 `review` 模式的专业审查须在既有 P11 输出路径登记独立 `professional_review` artifact（phase_anchor=`N2D-P11`），每文件恰一条同 kind 的 N2D-RECORD。T02 `revision` 模式执行获授权修订时，不登记为独立诊断证据。记录包含 id、kind、instance_id、task_id、definition_version、mode、range、locator、script_revision、script_sha256、source_refs（artifact_id/revision/sha256）、findings（每项 locator/criterion/evidence/finding/responsibility，可空列表）、conclusion。项目及工作线由登记提供。使用 `project query --kind professional_review` 查询；完成时提交该证据 artifact 的版本及哈希，必须匹配当前任务及源稿。不得写回被审对象、建立生产构建依赖或将专业结论等同阶段验收。历史证据保留，不阻塞生产索引。
