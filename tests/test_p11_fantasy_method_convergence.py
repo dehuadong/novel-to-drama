@@ -58,7 +58,7 @@ class FantasyMethodConvergenceTests(unittest.TestCase):
                 self.assertEqual(registry[resource_id]["anchor"], anchor)
                 source = (SKILLS / relative_path).read_text(encoding="utf-8")
                 self.assertEqual(len(re.findall(
-                    rf"(?m)^<!--\\s*{re.escape(anchor)}\\s*-->$", source
+                    rf"(?m)^<!--\s*{re.escape(anchor)}\s*-->$", source
                 )), 1)
 
     def test_review_module_dependencies_load_shared_contracts_but_not_conditional_vfx(self):
