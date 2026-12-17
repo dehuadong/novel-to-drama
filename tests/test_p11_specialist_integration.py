@@ -36,8 +36,9 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         for n in range(1, 4):
             tid = f"N2D-P11-DIR-T{n:02d}"
             required = {tid.lower(), "p11-horizontal-call-contract",
-                        "n2d-p11-professional-review-contract",
                         "n2d-p11-dir-output-templates"} | module_ids({1, 10})
+            if n >= 2:
+                required.add("n2d-p11-professional-review-evidence")
             with self.subTest(task=tid, case="all false"):
                 result = task(tid, context=off)
                 self.assertEqual(result["dependencies"], [])
@@ -67,6 +68,31 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                         with self.assertRaises(ConfigError) as error:
                             task(tid, context=dict(off, **{key: invalid}))
                         self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+
+    def test_all_eight_horizontal_tasks_share_review_evidence_and_recovery_contract(self):
+        definitions = index(ROOT, "task-definitions.json", "tasks")
+        packages = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY", "DIR")
+        for package in packages:
+            for number in range(1, 4):
+                task_id = f"N2D-P11-{package}-T{number:02d}"
+                definition = definitions[task_id]
+                context = {
+                    **{key: False for key in definition.get("context_choices", {})},
+                    **{key: False for key in definition.get("optional_context_choices", {})},
+                }
+                with self.subTest(task=task_id, mode="base"):
+                    base_ids = ids(task(task_id, context=context))
+                    self.assertEqual("n2d-p11-professional-review-evidence" in base_ids, number >= 2)
+                    self.assertNotIn("n2d-p11-professional-review-contract", base_ids)
+                    self.assertNotIn("workflow-anchors", base_ids)
+                with self.subTest(task=task_id, mode="cross-professional"):
+                    cross_ids = ids(task(task_id, context={**context, "cross_professional_review": True}))
+                    self.assertIn("n2d-p11-professional-review-contract", cross_ids)
+                    self.assertNotIn("workflow-anchors", cross_ids)
+                with self.subTest(task=task_id, mode="upstream-recovery"):
+                    recovery_ids = ids(task(task_id, context={**context, "upstream_recovery": True}))
+                    self.assertIn("n2d-p11-professional-review-contract", recovery_ids)
+                    self.assertIn("workflow-anchors", recovery_ids)
 
     def test_dir_registered_method_payloads_match_i01_files(self):
         names = ("script-interpretation.md", "narrative-perspective.md",
