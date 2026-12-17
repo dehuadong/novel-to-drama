@@ -61,6 +61,18 @@ class FantasyMethodConvergenceTests(unittest.TestCase):
                     rf"(?m)^<!--\s*{re.escape(anchor)}\s*-->$", source
                 )), 1)
 
+    def test_review_module_points_to_the_shared_action_method_not_its_template_anchor(self):
+        review = self.read("references/templates-and-review.md")
+        self.assertIn(
+            "combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD",
+            review,
+        )
+        self.assertIn("N2D-P11-TPL-ACTION", review)
+        self.assertNotIn(
+            "combat-construction-and-load.md#N2D-P11-TPL-ACTION",
+            review,
+        )
+
     def test_review_module_dependencies_load_shared_contracts_but_not_conditional_vfx(self):
         registry = index(ROOT, "resource-registry.json", "resources")
         dependencies = set(registry["n2d-p11-fantasy-m07"].get("dependencies", []))
