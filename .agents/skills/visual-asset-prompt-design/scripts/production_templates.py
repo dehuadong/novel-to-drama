@@ -5,19 +5,6 @@ from production_state import ConfigError
 from production_resources import resource
 
 SLOT = re.compile(r"〔([^〕]+)〕")
-CHARACTER_BOARD_FIXED_TERMS = re.compile(r"背景|底色|背板|照明|棚光|光线|光源|灯光|氛围光|逆光|侧光|背光|顶光|轮廓光|彩色光|暖光|冷光|强光|戏剧性光")
-
-
-def validate_character_board_values(template_id, values):
-    """Character board background and lighting are template constants, never caller variables."""
-    if template_id not in {"CHAR-4", "CHAR-8"}:
-        return
-    for key, value in values.items():
-        if isinstance(value, str) and CHARACTER_BOARD_FIXED_TERMS.search(value):
-            raise ConfigError(
-                "CHARACTER_BOARD_FIXED_APPEARANCE",
-                f"{key}: character-board background and lighting are fixed by template; remove background/light directives",
-            )
 OPTIONAL = {
     "WHITE-BLOCK": {"必要群体分区人数"},
     "PROP-4": {"若关键叙事信息在背面，将一个非必要格明确替换为背面完整视图；最终只保留确定四格，不增加格数"},
@@ -45,7 +32,6 @@ def compile_template(template_id, values=None):
         raise ConfigError("INVALID_TEMPLATE_VALUES", template_id)
     if set(values) - set(slots):
         raise ConfigError("UNKNOWN_TEMPLATE_SLOT", str(sorted(set(values) - set(slots))))
-    validate_character_board_values(template_id, values)
     for s in slots:
         v = values.get(s)
         if v is None and s in optional:
