@@ -816,6 +816,7 @@ class ResourceTests(unittest.TestCase):
             assembled = task(task_id)
             ids = {item["id"] for item in assembled["resources"]}
             self.assertTrue({resource_id, "n2d-p11-act-m01", "n2d-p11-act-m06"} <= ids)
+            self.assertEqual("n2d-p11-professional-review-evidence" in ids, number >= 2)
             task_body = next(item["content"] for item in assembled["resources"] if item["id"] == resource_id)
             self.assertIn(f"<!-- {task_id} -->", task_body)
             self.assertNotIn(f"N2D-P11-ACT-T{number + 1:02d}", task_body) if number < 3 else None
@@ -1356,6 +1357,8 @@ class ResourceTests(unittest.TestCase):
                              "n2d-p11-m07", "n2d-p11-tpl-state",
                              "n2d-p11-world-state-contract"} <= ids)
             self.assertEqual("n2d-p11-m09" in ids, n > 1)
+            self.assertEqual("n2d-p11-professional-review-evidence" in ids, n > 1)
+            self.assertNotIn("n2d-p11-professional-review-contract", ids)
             body = resource(tid.lower())["content"]
             self.assertIn(f"<!-- {tid} -->", body)
             if n < 3:
@@ -1586,6 +1589,7 @@ class ResourceTests(unittest.TestCase):
                              {tid.lower(), "n2d-p11-real-m01", "n2d-p11-real-m06"})
             self.assertIn("n2d-p11-tpl-shot", ids)
             self.assertEqual("n2d-p11-m09" in ids, n > 1)
+            self.assertEqual("n2d-p11-professional-review-evidence" in ids, n > 1)
             body = resource(tid.lower())["content"]
             self.assertEqual(re.findall(r"<!-- (N2D-P11-REAL-T\d+) -->", body), [tid])
         for n in range(1, 7):
@@ -1613,7 +1617,7 @@ class ResourceTests(unittest.TestCase):
         for key, names in cases.items():
             with self.subTest(key=key):
                 ids = {r["id"] for r in task(tid, context={key: True})["resources"]}
-                self.assertTrue({"n2d-p11-" + name for name in names.split()} <= ids - baseline)
+                self.assertTrue({("workflow-anchors" if name == "workflow-anchors" else "n2d-p11-" + name) for name in names.split()} <= ids - baseline)
                 self.assertEqual("n2d-p11-real-m05" in ids, key in {"multi_person", "crowd_layout"})
                 self.assertEqual("n2d-p11-real-m04" in ids, key == "style_signature")
         style = resource("n2d-p11-real-m04")
@@ -1715,7 +1719,7 @@ class ResourceTests(unittest.TestCase):
         for key, names in cases.items():
             with self.subTest(key=key):
                 ids = {r["id"] for r in task(tid, context={key: True})["resources"]}
-                self.assertTrue({"n2d-p11-" + name for name in names.split()} <= ids)
+                self.assertTrue({("workflow-anchors" if name == "workflow-anchors" else "n2d-p11-" + name) for name in names.split()} <= ids)
                 self.assertEqual("n2d-p11-martial-m05" in ids, key == "multi_person")
                 self.assertEqual("n2d-p11-martial-m04" in ids, key in {"character_style", "scene_preset", "mixed_mechanism"})
                 if key in {"multi_person", "action_camera"}:
