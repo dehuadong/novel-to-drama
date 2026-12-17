@@ -69,48 +69,36 @@ def _ref(value, name, diagnostics, expected_scope=None, allow_shared_workline=Fa
                 diagnostics.append(_diag("REFERENCE_WORKLINE_MISMATCH", name))
 
 
-def validate_model_capacity(segment, capabilities):
-    """Check planned media inputs against known limits without treating unknown as supported."""
-    diagnostics = []
-    if capabilities is None:
-        return [_diag("MODEL_CAPACITY_UNCONFIRMED", "model capacity not registered", "warning")]
-    limit = capabilities.get("max_duration_seconds")
+class VideoCapacityError(ConfigError):
+    """Keep the established error code while retaining the failed capacity report."""
+    def __init__(self, code, detail, capacity_match):
+        super().__init__(code, detail)
+        self.capacity_match = capacity_match
+
+
+def segment_model_requirements(segment, *, prompt_characters=None):
+    """Read only explicit segment-plan facts; text references are not media slots."""
     duration = segment.get("planned_generation_duration_ms")
-    if limit is None:
-        diagnostics.append(_diag("MODEL_DURATION_LIMIT_UNKNOWN", "duration limit unknown", "warning"))
-    elif type(duration) is int and duration > limit * 1000:
-        diagnostics.append(_diag("MODEL_DURATION_EXCEEDED", str(limit)))
-    counts = {}
-    for item in segment.get("reference_plan", []):
-        if not isinstance(item, dict):
-            continue
-        kind = item.get("media_type")
-        if kind not in ("image", "video", "audio"):
-            continue
-        counts[kind] = counts.get(kind, 0) + 1
-    total_limit = capabilities.get("max_total_references")
-    if total_limit is None and counts:
-        diagnostics.append(_diag("MODEL_TOTAL_REFERENCE_LIMIT_UNKNOWN",
-                                 "total reference limit unknown", "warning"))
-    elif total_limit is not None and sum(counts.values()) > total_limit:
-        diagnostics.append(_diag("MODEL_TOTAL_REFERENCES_EXCEEDED", str(total_limit)))
-    supported_types = capabilities.get("reference_types")
-    per_type_limits = capabilities.get("max_reference_counts")
-    if supported_types is None:
-        if counts:
-            diagnostics.append(_diag("MODEL_REFERENCE_TYPES_UNKNOWN",
-                                     "supported reference types unknown", "warning"))
-        return diagnostics
-    for kind, count in counts.items():
-        if kind not in supported_types:
-            diagnostics.append(_diag("MODEL_REFERENCE_TYPE_UNSUPPORTED", kind))
-            continue
-        maximum = per_type_limits.get(kind) if isinstance(per_type_limits, dict) else None
-        if maximum is None:
-            diagnostics.append(_diag("MODEL_REFERENCE_LIMIT_UNKNOWN", kind, "warning"))
-        elif count > maximum:
-            diagnostics.append(_diag("MODEL_REFERENCE_COUNT_EXCEEDED", f"{kind}: {count}/{maximum}"))
-    return diagnostics
+    references = segment.get("reference_plan")
+    counts = None
+    if isinstance(references, list) and all(isinstance(item, dict) and
+            item.get("media_type") in ("image", "video", "audio", "text") for item in references):
+        counts = {kind: sum(item["media_type"] == kind for item in references)
+                  for kind in ("image", "video", "audio")}
+    return {"planned_generation_duration_ms": duration if type(duration) is int and duration > 0 else None,
+            "reference_counts": counts, "prompt_characters": prompt_characters}
+
+
+def segment_capacity_match(segment, capabilities, *, prompt_characters=None):
+    from production_resources import match_video_requirements
+    return match_video_requirements(segment_model_requirements(segment, prompt_characters=prompt_characters),
+                                    capabilities, source="segment_plan", model_key=segment.get("model_key"))
+
+
+def validate_model_capacity(segment, capabilities):
+    """Compatibility diagnostic view of the single requirement matcher."""
+    return segment_capacity_match(segment, capabilities)["diagnostics"]
+
 
 def validate_segment(payload):
     """Validate explicit P12 segment, reference-plan, timeline and boundary structure."""
@@ -272,15 +260,14 @@ def validate_segment(payload):
             diagnostics.append(_diag("UNVERIFIED_MOUNT_CLAIM", label, ref=logical_id))
         if status == "mounted" and (not item.get("actual_slot") or not item.get("mount_evidence")):
             diagnostics.append(_diag("MOUNT_EVIDENCE_REQUIRED", label, ref=logical_id))
-    if "model_key" not in segment:
-        diagnostics.append(_diag("MODEL_CAPACITY_UNCONFIRMED", "model selection missing", "warning"))
+    capacity_match = None
+    if "model_key" in segment and (not isinstance(segment["model_key"], str) or not segment["model_key"].strip()):
+        diagnostics.append(_diag("INVALID_MODEL_KEY", "segment.model_key"))
     else:
         from production_resources import model_capability
-        key = segment["model_key"]
-        if not isinstance(key, str) or not key.strip():
-            diagnostics.append(_diag("INVALID_MODEL_KEY", "segment.model_key"))
-        else:
-            diagnostics.extend(validate_model_capacity({**segment, "reference_plan": references}, model_capability(key)))
+        key = segment.get("model_key")
+        capacity_match = segment_capacity_match(segment, model_capability(key) if key is not None else None)
+        diagnostics.extend(capacity_match["diagnostics"])
     bindings = segment.get("reference_bindings", [])
     if not isinstance(bindings, list):
         diagnostics.append(_diag("INVALID_REFERENCE_BINDINGS", "reference_bindings must be a list"))
@@ -317,7 +304,7 @@ def validate_segment(payload):
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
     status = "ERROR" if errors else "PARTIAL" if warnings else "OK"
-    return {"status": status, "diagnostics": diagnostics,
+    return {"status": status, "diagnostics": diagnostics, "capacity_match": capacity_match,
             "coverage": {"segments": 1 if segment.get("id") else 0, "spans": len(spans),
                          "references": len(references), "bindings": len(bindings)}}
 
@@ -385,7 +372,7 @@ def compile_video(payload):
     structure = validate_segment(payload)
     if structure["status"] == "ERROR":
         codes = ", ".join(d["code"] for d in structure["diagnostics"] if d["severity"] == "error")
-        raise ConfigError("VIDEO_STRUCTURE_INVALID", codes)
+        raise VideoCapacityError("VIDEO_STRUCTURE_INVALID", codes, structure.get("capacity_match"))
     sections = payload.get("sections")
     if not isinstance(sections, dict):
         raise ConfigError("MISSING_SECTIONS", "sections object is required")
@@ -405,13 +392,14 @@ def compile_video(payload):
             raise ConfigError("UNRESOLVED_TEMPLATE_SLOT", name)
         chunks.append(f"【{name}】\n{value.strip()}")
     prompt = "\n\n".join(chunks)
+    from production_resources import model_capability
     model_key = payload.get("segment", {}).get("model_key")
-    if model_key:
-        from production_resources import model_capability
-        caps = model_capability(model_key)
-        text_limit = caps.get("max_text_characters") if caps else None
-        if text_limit is not None and len(prompt) > text_limit:
-            raise ConfigError("MODEL_TEXT_LIMIT_EXCEEDED", f"{len(prompt)}/{text_limit}")
+    capacity_match = segment_capacity_match(payload["segment"],
+                                            model_capability(model_key) if model_key else None,
+                                            prompt_characters=len(prompt))
+    for item in capacity_match["diagnostics"]:
+        if item["code"] == "MODEL_TEXT_LIMIT_EXCEEDED":
+            raise VideoCapacityError(item["code"], item["detail"], capacity_match)
     # Exact token lookup: @图1 does not match @图10.
     segment = payload.get("segment", {})
     bindings = segment.get("reference_bindings", []) if isinstance(segment, dict) else []
@@ -431,7 +419,8 @@ def compile_video(payload):
     return {"prompt": prompt, "sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
             "section_order": list(SECTIONS), "semantic_status": "NEEDS_REVIEW",
             "media_readiness": "NOT_APPLICABLE", "declared_tokens": sorted(declared_set),
-            "used_tokens": sorted(used), "node_diagnostics": node_diagnostics}
+            "used_tokens": sorted(used), "node_diagnostics": node_diagnostics,
+            "capacity_match": capacity_match}
 
 
 def validate_video(payload):
@@ -441,23 +430,20 @@ def validate_video(payload):
                 "coverage": {}}
     segment_result = validate_segment(payload)
     diagnostics = list(segment_result["diagnostics"])
-    result = {"segment": segment_result}
+    result = {"segment": segment_result, "capacity_match": segment_result.get("capacity_match")}
     if "sections" in payload and segment_result["status"] != "ERROR":
         try:
             compiled = compile_video(payload)
             diagnostics.extend(compiled.get("node_diagnostics", []))
             result["compiled"] = {"sha256": compiled["sha256"], "section_order": compiled["section_order"],
                                   "semantic_status": compiled["semantic_status"]}
-            # Structural compilation is still valid when the selected model's
-            # text limit is unknown; only the complete capacity review is partial.
-            model_key = payload["segment"].get("model_key")
-            if model_key:
-                from production_resources import model_capability
-                caps = model_capability(model_key)
-                if caps is not None and caps.get("max_text_characters") is None:
-                    diagnostics.append(_diag("MODEL_TEXT_LIMIT_UNKNOWN",
-                                             "text character limit unconfirmed", "warning"))
+            result["capacity_match"] = compiled["capacity_match"]
+            for item in compiled["capacity_match"]["diagnostics"]:
+                if item not in diagnostics:
+                    diagnostics.append(item)
         except ConfigError as exc:
+            if getattr(exc, "capacity_match", None) is not None:
+                result["capacity_match"] = exc.capacity_match
             diagnostics.append(_diag(exc.code, str(exc)))
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]

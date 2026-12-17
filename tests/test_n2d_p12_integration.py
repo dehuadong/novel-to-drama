@@ -722,9 +722,72 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data["segment"]["planned_generation_duration_ms"] = 35000
         data["segment"]["ordered_spans"][0]["source_interval"]["end_ms"] = 35000
         data["segment"]["ordered_spans"][0]["local_interval"]["end_ms"] = 35000
-        for operation in (("compile", "video"), ("video-check",)):
-            result = self.assert_video_cli(operation, data, 1)
-            self.assertIn("MODEL_DURATION_EXCEEDED", json.dumps(result["diagnostics"]))
+        context = self.root / "requirements.json"
+        context.write_text(json.dumps({"video_requirements": {
+            "planned_generation_duration_ms": 35000,
+            "reference_counts": {"image": 1, "video": 0, "audio": 0}}}), encoding="utf-8")
+        task = self.invoke_cli("task", "N2D-P12-T01", "--config", self.config, "--context", context)
+        self.assertEqual(task.returncode, 0, task.stdout + task.stderr)
+        task_match = json.loads(task.stdout)["result"]["capacity_match"]
+        compiled = self.assert_video_cli(("compile", "video"), data, 1)
+        checked = self.assert_video_cli(("video-check",), data, 1)
+        self.assertEqual(compiled["capacity_match"], checked["result"]["capacity_match"])
+        self.assertEqual(task_match["status"], "unmet")
+        self.assertEqual(task_match["diagnostics"], compiled["capacity_match"]["diagnostics"])
+        self.assertIn("MODEL_DURATION_EXCEEDED", json.dumps(compiled["diagnostics"]))
+
+    def test_requirement_matching_three_cli_entries_use_same_registered_limits(self):
+        self.configure_video_model("seedance25")
+        config_before = self.config.read_bytes()
+        data = segment_payload()
+        del data["segment"]["model_key"]
+        length = len(compile_video(segment_payload())["prompt"])
+        context = self.root / "requirements.json"
+        for chars in (length, 15001):
+            with self.subTest(chars=chars):
+                demand = {"planned_generation_duration_ms": 6000,
+                          "reference_counts": {"image": 1, "video": 0, "audio": 0},
+                          "prompt_characters": chars}
+                context.write_text(json.dumps({"video_requirements": demand}), encoding="utf-8")
+                task = self.invoke_cli("task", "N2D-P12-T01", "--config", self.config,
+                                       "--context", context)
+                self.assertEqual(task.returncode, 0, task.stdout + task.stderr)
+                task_result = json.loads(task.stdout)["result"]
+                candidate = json.loads(json.dumps(data))
+                candidate["sections"]["画幅风格"] += "字" * (chars - length)
+                expected_code = 0 if chars == length else 1
+                compiled = self.assert_video_cli(("compile", "video"), candidate, expected_code)
+                checked = self.assert_video_cli(("video-check",), candidate, expected_code)
+                compiled_match = compiled["result"]["capacity_match"] if expected_code == 0 else compiled["capacity_match"]
+                checked_match = checked["result"]["capacity_match"]
+                self.assertEqual(compiled_match, checked_match)
+                self.assertEqual(task_result["capacity_match"]["status"], compiled_match["status"])
+                task_checks = [{k: v for k, v in row.items() if k != "requirement_source"}
+                               for row in task_result["capacity_match"]["checks"]]
+                compile_checks = [{k: v for k, v in row.items() if k != "requirement_source"}
+                                  for row in compiled_match["checks"]]
+                self.assertEqual(task_checks, compile_checks)
+                expected_sources = [{"source": "project_confirmed", "key": "seedance25"}]
+                self.assertEqual(task_result["adapter_selection"]["sources"], expected_sources)
+                self.assertEqual((compiled["result"] if expected_code == 0 else compiled)["adapter_selection"]["sources"],
+                                 expected_sources)
+                self.assertEqual(checked["result"]["adapter_selection"]["sources"], expected_sources)
+                self.assertEqual(compiled_match["status"], "satisfied" if expected_code == 0 else "unmet")
+        self.assertEqual(self.config.read_bytes(), config_before)
+
+    def test_requirement_match_unassessed_and_nonvideo_task(self):
+        result = self.invoke_cli("task", "N2D-P12-T01")
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(json.loads(result.stdout)["result"]["capacity_match"]["status"], "not_evaluated")
+        context = self.root / "requirements.json"
+        context.write_text(json.dumps({"model_adapter": "unregistered", "video_requirements":
+                                      {"planned_generation_duration_ms": 1000}}), encoding="utf-8")
+        result = self.invoke_cli("task", "N2D-P12-T01", "--context", context)
+        self.assertEqual(result.returncode, 0)
+        self.assertEqual(json.loads(result.stdout)["result"]["capacity_match"]["status"], "unknown")
+        result = self.invoke_cli("task", "N2D-P0B-T01", "--context", context)
+        self.assertEqual(result.returncode, 0)
+        self.assertNotIn("capacity_match", json.loads(result.stdout)["result"])
 
     def test_video_model_scope_and_config_read_only(self):
         self.configure_video_model("happywan")

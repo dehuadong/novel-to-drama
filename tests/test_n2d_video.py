@@ -13,7 +13,7 @@ import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
 import production  # Register production specialist modules.
 from production_video import SECTIONS, compile_video, validate_segment, validate_video, validate_model_capacity
-from production_resources import model_capability
+from production_resources import model_capability, match_video_requirements
 from production_compile import compile_prompt
 from production_state import ConfigError
 from production_project import query
@@ -65,6 +65,113 @@ def payload():
         },
         "declared_tokens": ["@图1"]
     }
+
+
+class VideoRequirementMatchingTests(unittest.TestCase):
+    def setUp(self):
+        self.caps = model_capability("seedance25")
+        self.requirements = {"planned_generation_duration_ms": 30000,
+                             "reference_counts": {"image": 30, "video": 10, "audio": 10},
+                             "prompt_characters": 15000}
+
+    @staticmethod
+    def check(result, field, media_type=None):
+        return next(row for row in result["checks"] if row["field"] == field
+                    and row.get("media_type") == media_type)
+
+    def test_exact_registered_edges_and_evidence(self):
+        result = match_video_requirements(self.requirements, self.caps, model_key="seedance25")
+        self.assertEqual(result["status"], "satisfied")
+        self.assertEqual(result["model_status"], "registered")
+        self.assertEqual(result["diagnostics"], [])
+        for field in ("max_duration_seconds", "max_total_references", "max_text_characters"):
+            row = self.check(result, field)
+            self.assertEqual(row["status"], "satisfied")
+            self.assertEqual(row["evidence"], self.caps["capability_evidence"][field])
+        self.assertEqual(self.check(result, "max_duration_seconds")["requirement"], 30000)
+        self.assertEqual(self.check(result, "max_duration_seconds")["limit"], 30)
+        self.assertEqual(self.check(result, "max_total_references")["requirement"], 50)
+        self.assertEqual(self.check(result, "max_text_characters")["requirement_source"], "task_context_estimate")
+
+    def test_overflow_and_unsupported_are_independent(self):
+        requirements = {"planned_generation_duration_ms": 30001,
+                        "reference_counts": {"image": 31, "video": 11, "audio": 11},
+                        "prompt_characters": 15001}
+        result = match_video_requirements(requirements, self.caps)
+        self.assertEqual(result["status"], "unmet")
+        self.assertEqual({d["code"] for d in result["diagnostics"]}, {
+            "MODEL_DURATION_EXCEEDED", "MODEL_REFERENCE_COUNT_EXCEEDED",
+            "MODEL_TOTAL_REFERENCES_EXCEEDED", "MODEL_TEXT_LIMIT_EXCEEDED"})
+        restricted = {**self.caps, "reference_types": ["image"], "max_reference_counts": {"image": 30}}
+        result = match_video_requirements({"reference_types": ["audio"]}, restricted)
+        self.assertEqual(self.check(result, "reference_types", "audio")["status"], "unsupported")
+        self.assertEqual(result["status"], "unmet")
+
+    def test_missing_demands_and_partial_counts_are_not_zero(self):
+        empty = match_video_requirements({}, self.caps)
+        self.assertEqual(empty["status"], "not_evaluated")
+        self.assertEqual(empty["diagnostics"], [])
+        partial = match_video_requirements({"reference_counts": {"image": 1}}, self.caps)
+        self.assertEqual(partial["status"], "partial")
+        self.assertIsNone(self.check(partial, "max_total_references")["requirement"])
+        self.assertEqual(self.check(partial, "max_total_references")["status"], "not_evaluated")
+        self.assertIsNone(self.check(partial, "max_reference_counts", "video")["requirement"])
+        exact_zero = match_video_requirements({"reference_counts": dict.fromkeys(("image", "video", "audio"), 0)}, self.caps)
+        self.assertEqual(self.check(exact_zero, "max_total_references")["requirement"], 0)
+        self.assertEqual(self.check(exact_zero, "max_total_references")["status"], "not_applicable")
+        lower = match_video_requirements({"reference_counts": {"image": 51}}, self.caps)
+        self.assertEqual(self.check(lower, "max_total_references")["status"], "exceeded")
+        self.assertEqual(self.check(lower, "max_total_references")["requirement_source"],
+                         "task_context_known_lower_bound")
+
+    def test_unknown_values_and_unverified_evidence_distinguished(self):
+        caps = dict(self.caps)
+        caps["max_text_characters"] = None
+        caps["capability_evidence"] = {**caps["capability_evidence"], "max_text_characters": {"status": "unknown"}}
+        result = match_video_requirements(self.requirements, caps)
+        self.assertEqual(result["status"], "unknown")
+        row = self.check(result, "max_text_characters")
+        self.assertEqual((row["status"], row["limit"], row["evidence_status"]), ("unknown", None, "unknown"))
+        self.assertEqual(row["evidence"], {"status": "unknown"})
+        happy = model_capability("happywan")
+        result = match_video_requirements(self.requirements, happy)
+        self.assertEqual(result["status"], "satisfied")
+        self.assertEqual(self.check(result, "max_duration_seconds")["evidence_status"],
+                         happy["capability_evidence"]["max_duration_seconds"]["status"])
+        for key, model_status in ((None, "unspecified"), ("unregistered", "unregistered")):
+            result = match_video_requirements(self.requirements, None, model_key=key)
+            self.assertEqual(result["model_status"], model_status)
+            self.assertEqual(result["status"], "unknown")
+            self.assertEqual({d["code"] for d in result["diagnostics"]}, {"MODEL_CAPACITY_UNCONFIRMED"})
+
+    def test_invalid_or_conflicting_requirements_fail_closed(self):
+        for demand in ([], {"prompt_characters": True}, {"planned_generation_duration_ms": 0},
+                       {"reference_counts": {"invalid": 1}}, {"reference_counts": {"image": -1}},
+                       {"reference_counts": {"image": 2}, "total_references": 1},
+                       {"reference_types": ["audio"], "reference_counts": {"audio": 0}},
+                       {"reference_types": ["audio"], "total_references": 0},
+                       {"reference_counts": {"image": 1, "video": 0, "audio": 0}, "total_references": 2},
+                       {"unknown_field": 1}):
+            with self.subTest(demand=demand), self.assertRaises(ConfigError) as error:
+                match_video_requirements(demand, self.caps)
+            self.assertEqual(error.exception.code, "INVALID_VIDEO_REQUIREMENTS")
+
+    def test_segment_missing_plan_is_not_empty_and_text_count_is_actual(self):
+        data = payload()
+        original = compile_video(data)
+        measured = self.check(original["capacity_match"], "max_text_characters")
+        self.assertEqual(measured["requirement"], len(original["prompt"]))
+        self.assertEqual(measured["requirement_source"], "compiled_text")
+        data["segment"].pop("reference_plan")
+        data["segment"]["reference_bindings"] = []
+        data["declared_tokens"] = []
+        missing = compile_video(data)["capacity_match"]
+        self.assertEqual(missing["status"], "partial")
+        self.assertIsNone(self.check(missing, "max_total_references")["requirement"])
+        data["segment"]["reference_plan"] = []
+        actual_empty = compile_video(data)["capacity_match"]
+        self.assertEqual(self.check(actual_empty, "max_total_references")["requirement"], 0)
+        self.assertEqual(actual_empty["status"], "satisfied")
 
 
 class SegmentValidationTests(unittest.TestCase):
@@ -125,6 +232,7 @@ class SegmentValidationTests(unittest.TestCase):
             self.assertEqual(validate_segment(data)["status"], "OK")
             checked = validate_video(data)
             self.assertEqual(checked["status"], "PARTIAL")
+            self.assertEqual(compiled["capacity_match"], checked["result"]["capacity_match"])
             self.assertEqual(
                 [(d["code"], d["severity"]) for d in checked["diagnostics"]],
                 [("MODEL_TEXT_LIMIT_UNKNOWN", "warning")],
