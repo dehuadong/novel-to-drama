@@ -617,6 +617,89 @@ class ResourceTests(unittest.TestCase):
                 self.assertIn("n2d-p10-tpl-char-8", loaded)
                 self.assertEqual("n2d-p10-tpl-char-4" in loaded, state == "planned")
 
+    def test_model_capability_field_evidence_contract(self):
+        from production_resources import model_capability, _validate_capability_evidence
+
+        seed = model_capability("seedance25")
+        happy = model_capability("happywan")
+        self.assertEqual(seed["max_text_characters"], 15000)
+        self.assertEqual(seed["capability_evidence"]["max_text_characters"]["status"], "user_confirmed")
+        self.assertEqual(seed["capability_evidence"]["max_duration_seconds"]["status"], "vendor_published")
+        self.assertEqual(seed["capability_evidence"]["max_reference_counts"]["status"], "vendor_published")
+        self.assertEqual(seed["capability_evidence"]["max_total_references"]["status"], "derived")
+        self.assertEqual(seed["max_total_references"], 50)
+        self.assertEqual(
+            seed["capability_evidence"]["max_total_references"]["derived_from"],
+            ["max_reference_counts.image", "max_reference_counts.video", "max_reference_counts.audio"],
+        )
+        for field in ("reference_types", "max_reference_counts", "max_duration_seconds",
+                      "max_total_references", "max_text_characters"):
+            self.assertEqual(happy["capability_evidence"][field]["status"], "user_provided_unverified")
+        self.assertIsNone(happy["evidence_url"])
+        self.assertIsNone(happy["verified_on"])
+
+        unknown = json.loads(json.dumps(happy))
+        unknown["max_duration_seconds"] = None
+        unknown["capability_evidence"]["max_duration_seconds"] = {
+            "status": "unknown", "note": "当前没有可用证据。"
+        }
+        _validate_capability_evidence(unknown)
+        from production_video import validate_model_capacity
+        unknown_limits = json.loads(json.dumps(unknown))
+        unknown_limits["reference_types"] = None
+        unknown_limits["max_reference_counts"] = None
+        unknown_limits["max_total_references"] = None
+        unknown_limits["capability_evidence"]["max_total_references"] = {
+            "status": "unknown", "note": "尚无证据。"
+        }
+        unknown_limits["capability_evidence"]["reference_types"] = {
+            "status": "unknown", "note": "尚无证据。"
+        }
+        unknown_limits["capability_evidence"]["max_reference_counts"] = {
+            "status": "unknown", "note": "尚无证据。"
+        }
+        _validate_capability_evidence(unknown_limits)
+        diagnostics = validate_model_capacity(
+            {"planned_generation_duration_ms": 10000,
+             "reference_plan": [{"media_type": "image"}]},
+            unknown_limits,
+        )
+        codes = {item["code"] for item in diagnostics}
+        self.assertIn("MODEL_REFERENCE_TYPES_UNKNOWN", codes)
+        self.assertIn("MODEL_DURATION_LIMIT_UNKNOWN", codes)
+        self.assertIn("MODEL_TOTAL_REFERENCE_LIMIT_UNKNOWN", codes)
+        self.assertNotIn("MODEL_REFERENCE_TYPE_UNSUPPORTED", codes)
+
+        invalid = json.loads(json.dumps(seed))
+        invalid["capability_evidence"]["max_duration_seconds"]["status"] = "unknown"
+        with self.assertRaises(ConfigError) as error:
+            _validate_capability_evidence(invalid)
+        self.assertEqual(error.exception.code, "UNKNOWN_MODEL_CAPABILITY_HAS_VALUE")
+
+        invalid = json.loads(json.dumps(seed))
+        del invalid["capability_evidence"]["max_text_characters"]
+        with self.assertRaises(ConfigError) as error:
+            _validate_capability_evidence(invalid)
+        self.assertEqual(error.exception.code, "INVALID_MODEL_EVIDENCE")
+
+        invalid = json.loads(json.dumps(seed))
+        invalid["capability_evidence"]["max_total_references"]["derived_from"] = []
+        with self.assertRaises(ConfigError) as error:
+            _validate_capability_evidence(invalid)
+        self.assertEqual(error.exception.code, "MODEL_DERIVATION_REQUIRED")
+
+        invalid = json.loads(json.dumps(seed))
+        invalid["capability_evidence"]["max_text_characters"]["status"] = "vendor_published"
+        with self.assertRaises(ConfigError) as error:
+            _validate_capability_evidence(invalid)
+        self.assertEqual(error.exception.code, "MODEL_EVIDENCE_SOURCE_REQUIRED")
+
+        invalid = json.loads(json.dumps(seed))
+        invalid["max_total_references"] = 49
+        with self.assertRaises(ConfigError) as error:
+            _validate_capability_evidence(invalid)
+        self.assertEqual(error.exception.code, "MODEL_DERIVATION_VALUE_MISMATCH")
+
     def test_model_capability_resolution(self):
         for task_id in ("N2D-P12-T01", "N2D-P12-T02", "N2D-P12-T03",
                         "N2D-P12-T04", "N2D-P12-T05", "N2D-P14-T04"):

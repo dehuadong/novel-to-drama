@@ -70,11 +70,11 @@ def _ref(value, name, diagnostics, expected_scope=None, allow_shared_workline=Fa
 
 
 def validate_model_capacity(segment, capabilities):
-    """Check planned media inputs and duration against the selected model."""
+    """Check planned media inputs against known limits without treating unknown as supported."""
     diagnostics = []
     if capabilities is None:
         return [_diag("MODEL_CAPACITY_UNCONFIRMED", "model capacity not registered", "warning")]
-    limit = capabilities["max_duration_seconds"]
+    limit = capabilities.get("max_duration_seconds")
     duration = segment.get("planned_generation_duration_ms")
     if limit is None:
         diagnostics.append(_diag("MODEL_DURATION_LIMIT_UNKNOWN", "duration limit unknown", "warning"))
@@ -89,19 +89,28 @@ def validate_model_capacity(segment, capabilities):
             continue
         counts[kind] = counts.get(kind, 0) + 1
     total_limit = capabilities.get("max_total_references")
-    if total_limit is not None and sum(counts.values()) > total_limit:
+    if total_limit is None and counts:
+        diagnostics.append(_diag("MODEL_TOTAL_REFERENCE_LIMIT_UNKNOWN",
+                                 "total reference limit unknown", "warning"))
+    elif total_limit is not None and sum(counts.values()) > total_limit:
         diagnostics.append(_diag("MODEL_TOTAL_REFERENCES_EXCEEDED", str(total_limit)))
+    supported_types = capabilities.get("reference_types")
+    per_type_limits = capabilities.get("max_reference_counts")
+    if supported_types is None:
+        if counts:
+            diagnostics.append(_diag("MODEL_REFERENCE_TYPES_UNKNOWN",
+                                     "supported reference types unknown", "warning"))
+        return diagnostics
     for kind, count in counts.items():
-        if kind not in capabilities["reference_types"]:
+        if kind not in supported_types:
             diagnostics.append(_diag("MODEL_REFERENCE_TYPE_UNSUPPORTED", kind))
             continue
-        maximum = capabilities["max_reference_counts"][kind]
+        maximum = per_type_limits.get(kind) if isinstance(per_type_limits, dict) else None
         if maximum is None:
             diagnostics.append(_diag("MODEL_REFERENCE_LIMIT_UNKNOWN", kind, "warning"))
         elif count > maximum:
             diagnostics.append(_diag("MODEL_REFERENCE_COUNT_EXCEEDED", f"{kind}: {count}/{maximum}"))
     return diagnostics
-
 
 def validate_segment(payload):
     """Validate explicit P12 segment, reference-plan, timeline and boundary structure."""
