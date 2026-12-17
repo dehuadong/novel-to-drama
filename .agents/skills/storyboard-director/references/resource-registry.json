@@ -1635,19 +1635,7 @@
       "version": "1",
       "anchor": "N2D-P11-FANTASY-M07",
       "include_nested_anchors": false,
-      "dependencies": [
-        "n2d-p11-fantasy-m01",
-        "n2d-p11-world-state-contract",
-        "n2d-p11-professional-review-contract",
-        "n2d-p11-tpl-beat",
-        "n2d-p11-tpl-action",
-        "n2d-p11-tpl-shot",
-        "n2d-p11-tpl-space",
-        "n2d-p11-tpl-state",
-        "n2d-p11-tpl-panel",
-        "n2d-p11-m08",
-        "n2d-p11-m09"
-      ]
+      "dependencies": []
     },
     {
       "id": "n2d-p11-fantasy-t01",
