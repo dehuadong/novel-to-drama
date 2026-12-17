@@ -648,6 +648,10 @@ class ResourceTests(unittest.TestCase):
         unknown_limits = json.loads(json.dumps(unknown))
         unknown_limits["reference_types"] = None
         unknown_limits["max_reference_counts"] = None
+        unknown_limits["max_total_references"] = None
+        unknown_limits["capability_evidence"]["max_total_references"] = {
+            "status": "unknown", "note": "尚无证据。"
+        }
         unknown_limits["capability_evidence"]["reference_types"] = {
             "status": "unknown", "note": "尚无证据。"
         }
