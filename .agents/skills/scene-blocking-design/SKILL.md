@@ -41,7 +41,7 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 | 涉及人物、道具、场景实例动态变化 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`、`N2D-P11-TPL-SPACE`和实际状态源 |
 | 固定空间/白模、多层多区或明确要求轴测调度输入 | `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`（`N2D-P10-M08`）及唯一白模模板 `N2D-P10-TPL-WHITE-BLOCK` |
 | 机位侧、画框左右、过肩、轴线或摄影可见性 | 调用 `cinematography-design` 及其摄影几何方法；先复原真实站位再判断投影 |
-| `cross_professional_review=true`：跨专业转交、跨责任源授权修订或影响分析 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`（资源ID `n2d-p11-professional-review-contract`） |
+| `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`（资源ID `n2d-p11-professional-review-contract`） |
 | `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务位置 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 与 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` |
 
 ## 独立任务资源装配与专业协作
@@ -62,7 +62,7 @@ T02以 `diagnosis` 模式执行只读诊断、T03执行 `review` 模式时，必
 | `camera_composition` | 条件 | 条件 | 条件 | `n2d-p11-cam-m05` → `N2D-P11-CAM-M05`（依赖`N2D-P11-CAM-M01` / `N2D-P11-CAM-M02`） | 构图、画幅、群像可见性；不把投影当空间事实 |
 | `acting_dialogue` | 条件 | 条件 | 条件 | `n2d-p11-act-m01` → `N2D-P11-ACT-M01`；`n2d-p11-act-m03` → `N2D-P11-ACT-M03` | 对白、听戏及具体反应；读取不等于代替ACT设计表演 |
 | `acting_emotion` | 条件 | 条件 | 条件 | `n2d-p11-act-m01` → `N2D-P11-ACT-M01`；`n2d-p11-act-m04` → `N2D-P11-ACT-M04` | 表演情绪及行为程式；具体表演仍归ACT |
-| `cross_professional_review` | 条件 | 条件 | 条件 | `n2d-p11-professional-review-contract` → `N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` | 仅在跨专业转交、跨责任源修订或影响分析时设为true；不等于自动执行其他专业任务或授予写回权 |
+| `cross_professional_review` | 条件 | 条件 | 条件 | `n2d-p11-professional-review-contract` → `N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` | 仅在跨专业转交、任何授权修订/影响分析或复验时设为true；不等于自动执行其他专业任务或授予写回权 |
 | `director_review` | 条件 `N2D-P11-M09` | 必需 `N2D-P11-M09` | 必需 `N2D-P11-M09` | `n2d-p11-m09` → `N2D-P11-M09` | T01仅在触发整场审查/局部返工时加载；T02/T03基线必需，用于严重度与审查流程 |
 | `beat_template` | 条件 | 条件 | 条件 | `n2d-p11-tpl-beat` → `N2D-P11-TPL-BEAT` | 正式节拍模板确实用于当前交付时 |
 | `shot_template` | 条件 | 条件 | 条件 | `n2d-p11-tpl-shot` → `N2D-P11-TPL-SHOT` | 正式镜头模板确实用于当前交付时 |
