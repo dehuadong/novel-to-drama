@@ -54,14 +54,16 @@ class P11ActMethodConvergenceTests(unittest.TestCase):
                     self.assertIn(f"<!-- {anchor} -->", body)
                 self.assertTrue(body.strip())
 
-    def test_act_task_resource_assembly_contract_is_unchanged(self):
+    def test_act_task_resource_assembly_includes_shared_call_and_review_evidence(self):
         tasks = {item["id"]: item for item in json.loads(TASKS.read_text(encoding="utf-8"))["tasks"]}
         for task_id in ("N2D-P11-ACT-T01", "N2D-P11-ACT-T02", "N2D-P11-ACT-T03"):
             with self.subTest(task=task_id):
                 task = tasks[task_id]
-                self.assertEqual(task["required_resources"], [
-                    task_id.lower(), "n2d-p11-act-m01", "n2d-p11-act-m06"
-                ])
+                expected = [task_id.lower(), "n2d-p11-act-m01", "n2d-p11-act-m06"]
+                if task_id != "N2D-P11-ACT-T01":
+                    expected.append("n2d-p11-professional-review-evidence")
+                expected.append("p11-horizontal-call-contract")
+                self.assertEqual(task["required_resources"], expected)
                 conditional_ids = {item["resource_id"] for item in task["conditional_resources"]}
                 self.assertTrue({
                     "n2d-p11-act-m02", "n2d-p11-act-m03", "n2d-p11-act-m04",
