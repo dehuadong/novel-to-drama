@@ -15,6 +15,26 @@ class FantasyMethodConvergenceTests(unittest.TestCase):
     def read(self, relative):
         return (FANTASY / relative).read_text(encoding="utf-8")
 
+    def test_core_is_a_decision_router_and_defers_detailed_methods_to_their_owners(self):
+        core = self.read("references/core.md")
+        for required in (
+            "戏剧任务", "机制依据", "因果关系", "可见证据", "空间与状态",
+            "镜头意图与协作", "N2D-P11-FANTASY-M02",
+            "N2D-P11-FANTASY-M03", "N2D-P11-FANTASY-M04",
+            "N2D-P11-FANTASY-M05", "N2D-P11-FANTASY-M06",
+            "N2D-P11-FANTASY-M07",
+            "N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD",
+            "N2D-P11-WORLD-STATE-CONTRACT",
+        ):
+            self.assertIn(required, core)
+        for duplicated_method in (
+            "十三类三层复合元素", "九类视觉签名", "八类剑气气质",
+            "五级参照", "七态动作相位",
+        ):
+            self.assertNotIn(duplicated_method, core)
+        self.assertIn("不强制补齐阶段", core)
+        self.assertIn("非战斗仪式", core)
+
     def test_camera_specialism_keeps_supernatural_visibility_and_defers_camera_grammar(self):
         camera = self.read("references/camera-and-close-action.md")
         for required in (
