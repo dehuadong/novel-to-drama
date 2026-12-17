@@ -40,7 +40,7 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 | 涉及动态实体、人物/道具状态及跨镜事实 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`和实际状态源 |
 | 涉及真实空间/机位、动作机制或表演事实 | 分别调用 `scene-blocking-design`、`cinematography-design`、`realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design` 或 `acting-performance-design` 对应完整方法；剪辑不代替其专业判据 |
 | `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | `n2d-p11-professional-review-contract`（`N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`） |
-| `upstream_recovery=true`：跨阶段/跨任务回退与原任务恢复 | `n2d-p11-professional-review-contract`；横向实例与恢复规则已由所有任务必读的 `N2D-P11-HORIZONTAL-CALL-CONTRACT` 提供 |
+| `upstream_recovery=true`：跨阶段/跨任务回退与原任务恢复 | `n2d-p11-professional-review-contract`；横向实例与恢复规则沿用基础必读契约 |
 | T02 diagnosis / T03 review | `n2d-p11-professional-review-evidence`（`N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`）；T02 revision 不登记为独立诊断证据 |
 
 ## 独立任务装配契约
@@ -67,7 +67,7 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 | white_block | 复杂空间确需白模方法，N2D-P10-M08、N2D-P10-TPL-WHITE-BLOCK |
 | director_review | 整场审查或局部返工，N2D-P11-M09 |
 | cross_professional_review | 跨专业转交、任何授权修订/影响分析或复验，`n2d-p11-professional-review-contract`（`N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`） |
-| upstream_recovery | 跨阶段回退或恢复，`n2d-p11-professional-review-contract`；横向实例/恢复规则沿用基础必读的 `N2D-P11-HORIZONTAL-CALL-CONTRACT` |
+| upstream_recovery | 跨阶段回退或恢复，`n2d-p11-professional-review-contract`；横向实例/恢复规则沿用基础必读契约 |
 
 普通硬切应核对基础转场方法，但无声音关系时不得新增声画方案。段界不能授予切点、重置世界状态或重复事件。具体转场涉及专项动作时必须调用 `realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design` 专业入口并完整读取其适用方法；不能用剪辑技巧代替专业动作判据。共享资源读取不等于执行其他专业任务，条件未填不能免除正文的必读要求。
 
