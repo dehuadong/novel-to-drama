@@ -158,6 +158,28 @@ class StyleLibraryTests(unittest.TestCase):
         self.assertFalse(no_preference["decision_required"])
         with self.assertRaises(ValueError):
             style.recommend(style.LIB, media=None)
+    def test_script_visual_profile_produces_explainable_style_candidates(self):
+        # Scenario: live-action historical court drama; court confrontation and
+        # psychological intrigue are present, while the script does not require
+        # combat or fantasy effects. The agent maps these facts to registered
+        # library metadata only after reading the script and P10-T01 inventory.
+        result = style.recommend(
+            style.LIB,
+            media="live_action",
+            tags=["史诗尺度", "类型/装饰/色彩"],
+            tasks=["宫廷权谋大戏", "历史朝堂对峙", "豪门/宫廷心理悬疑"],
+            limit=5,
+        )
+        self.assertEqual(result["recommendation_status"], "RANKED_CANDIDATES")
+        self.assertEqual(result["cards"][0]["id"], "01")
+        self.assertIn("宫廷权谋大戏", result["cards"][0]["matched_tasks"])
+        self.assertIn("历史朝堂对峙", result["cards"][0]["matched_tasks"])
+        self.assertIn("史诗尺度", result["cards"][0]["matched_tags"])
+        self.assertFalse(result["decision_required"])
+        # This is metadata evidence only; the complete card and its risks still
+        # require professional review before the agent states a final preference.
+        self.assertEqual(result["data_validation"]["card_schema"], "VALIDATED")
+
     def test_recommend_cli_keeps_unranked_candidates_non_blocking(self):
         result = subprocess.run(
             [sys.executable, str(SCRIPT), "recommend", "--media", "live_action",
