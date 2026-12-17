@@ -644,6 +644,27 @@ class ResourceTests(unittest.TestCase):
             "status": "unknown", "note": "当前没有可用证据。"
         }
         _validate_capability_evidence(unknown)
+        from production_video import validate_model_capacity
+        unknown_limits = json.loads(json.dumps(unknown))
+        unknown_limits["reference_types"] = None
+        unknown_limits["max_reference_counts"] = None
+        unknown_limits["capability_evidence"]["reference_types"] = {
+            "status": "unknown", "note": "尚无证据。"
+        }
+        unknown_limits["capability_evidence"]["max_reference_counts"] = {
+            "status": "unknown", "note": "尚无证据。"
+        }
+        _validate_capability_evidence(unknown_limits)
+        diagnostics = validate_model_capacity(
+            {"planned_generation_duration_ms": 10000,
+             "reference_plan": [{"media_type": "image"}]},
+            unknown_limits,
+        )
+        codes = {item["code"] for item in diagnostics}
+        self.assertIn("MODEL_REFERENCE_TYPES_UNKNOWN", codes)
+        self.assertIn("MODEL_DURATION_LIMIT_UNKNOWN", codes)
+        self.assertIn("MODEL_TOTAL_REFERENCE_LIMIT_UNKNOWN", codes)
+        self.assertNotIn("MODEL_REFERENCE_TYPE_UNSUPPORTED", codes)
 
         invalid = json.loads(json.dumps(seed))
         invalid["capability_evidence"]["max_duration_seconds"]["status"] = "unknown"
