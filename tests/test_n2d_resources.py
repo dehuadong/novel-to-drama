@@ -25,8 +25,6 @@ def task_context(task_id, context=None):
             "prop_design": False, "static_vfx": False, "continuity_review": False,
             "state_variant": False, "complex_space": False, "derivative_variants": False,
         },
-        "N2D-P11-CAM-T02": {"cross_professional_review": True},
-        "N2D-P11-CAM-T03": {"cross_professional_review": True},
         "N2D-P12-T02": {"storyboard_previsualization": False},
         "N2D-P13-T03": {"bgm_cue_sheet": False, "music_search": False, "original_music_prompt": False},
         "N2D-P13-T04": {"segment_audio": False, "music_cue": False},
@@ -1057,26 +1055,34 @@ class ResourceTests(unittest.TestCase):
             task("N2D-P11-CAM-T01", context={"camera_geometry": "yes"})
         self.assertEqual(error.exception.code, "INVALID_CONTEXT")
 
-    def test_cam_review_contract_is_required_for_diagnosis_and_review(self):
+    def test_cam_review_evidence_is_required_and_full_collaboration_is_conditional(self):
+        evidence_id = "n2d-p11-professional-review-evidence"
         review_id = "n2d-p11-professional-review-contract"
         for number in (2, 3):
             task_id = f"N2D-P11-CAM-T{number:02d}"
-            for context, code in (
-                ({}, "NEEDS_DECISION"),
-                ({"cross_professional_review": False}, "INVALID_CONTEXT"),
-                ({"cross_professional_review": 1}, "INVALID_CONTEXT"),
-                ({"cross_professional_review": "true"}, "INVALID_CONTEXT"),
-            ):
-                with self.subTest(task=task_id, context=context):
-                    with self.assertRaises(ConfigError) as error:
-                        task(task_id, context=context)
-                    self.assertEqual(error.exception.code, code)
+            for context in ({}, {"cross_professional_review": False}):
+                result = task(task_id, context=context)
+                ids = [item["id"] for item in result["resources"]]
+                self.assertEqual(ids.count(evidence_id), 1)
+                self.assertNotIn(review_id, ids)
+                self.assertEqual(result["dependencies"], [])
             result = task(task_id, context={"cross_professional_review": True})
-            matches = [item for item in result["resources"] if item["id"] == review_id]
-            self.assertEqual(len(matches), 1)
-            self.assertEqual(matches[0]["content"], resource(review_id)["content"])
-            self.assertEqual(result["dependencies"], [])
-            self.assertNotIn(review_id, [item["id"] for item in task("N2D-P11-CAM-T01")["resources"]])
+            ids = [item["id"] for item in result["resources"]]
+            self.assertEqual(ids.count(evidence_id), 1)
+            self.assertEqual(ids.count(review_id), 1)
+            self.assertEqual(result["resources"][[item["id"] for item in result["resources"]].index(review_id)]["content"],
+                             resource(review_id)["content"])
+            recovered = task(task_id, context={"upstream_recovery": True})
+            recovered_ids = [item["id"] for item in recovered["resources"]]
+            self.assertIn(review_id, recovered_ids)
+            self.assertIn("workflow-anchors", recovered_ids)
+        for invalid in (1, "true"):
+            with self.assertRaises(ConfigError) as error:
+                task("N2D-P11-CAM-T02", context={"cross_professional_review": invalid})
+            self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+        design_ids = [item["id"] for item in task("N2D-P11-CAM-T01")["resources"]]
+        self.assertNotIn(evidence_id, design_ids)
+        self.assertNotIn(review_id, design_ids)
 
     def test_cam_crowd_resource_loads_its_declared_shared_dependencies(self):
         ids = {item["id"] for item in task(
@@ -1599,7 +1605,7 @@ class ResourceTests(unittest.TestCase):
             "prop_interaction": "block-m05 real-m02", "shot_assembly": "edit-m02",
             "transition_design": "edit-m03", "continuity_boundary": "edit-m04",
             "cross_professional_review": "professional-review-contract",
-            "upstream_recovery": "professional-review-contract",
+            "upstream_recovery": "professional-review-contract workflow-anchors",
         }
         tid = "N2D-P11-REAL-T01"
         self.assertEqual(set(task(tid)["optional_context_choices"]), set(cases))
@@ -1662,7 +1668,8 @@ class ResourceTests(unittest.TestCase):
             self.assertIn("n2d-p11-tpl-shot", resources)
             self.assertEqual("n2d-p11-combat-construction-and-load" in resources, n == 1)
             self.assertEqual("n2d-p11-m09" in resources, n > 1)
-            self.assertEqual("n2d-p11-professional-review-contract" in resources, n > 1)
+            self.assertEqual("n2d-p11-professional-review-contract" in resources, False)
+            self.assertEqual("n2d-p11-professional-review-evidence" in resources, n > 1)
             if n == 3:
                 self.assertTrue({"n2d-p11-tpl-space", "n2d-p11-tpl-state"} <= resources.keys())
         for suffix in [f"m{i:02d}" for i in range(1, 7)] + ["character-styles", "scene-presets"]:
@@ -1700,7 +1707,7 @@ class ResourceTests(unittest.TestCase):
             "mixed_mechanism": "martial-m04", "vfx_handoff": "tpl-vfx",
             "storyboard_previsualization": "m08 tpl-panel", "character_style": "martial-character-styles",
             "scene_preset": "martial-scene-presets", "cross_professional_review": "professional-review-contract",
-            "upstream_recovery": "professional-review-contract",
+            "upstream_recovery": "professional-review-contract workflow-anchors",
         }
         tid = "N2D-P11-MARTIAL-T02"
         self.assertEqual(set(task(tid)["optional_context_choices"]), set(cases))
