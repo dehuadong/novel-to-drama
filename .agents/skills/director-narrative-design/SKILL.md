@@ -40,6 +40,9 @@ description: 从导演角度解读获准剧本，设计、诊断、获授权修�
 | 可见物证、环境/道具叙事、视觉母题、隐喻、重复变奏、对照或留白 | visual_rhetoric=true，`references/visual-narrative-and-rhetoric.md#N2D-P11-DIR-M07`；存在泄漏/揭示问题时同时设 audience_information=true |
 | 类型承诺、媒介策略、跨集/全片叙事尺度，或全剧导演读本 | genre_medium=true，`references/genre-and-medium-strategy.md#N2D-P11-DIR-M08`；全剧读本同时设 dramatic_beats=true；实际涉及张力、时空或信息时分别触发 |
 | 存在或者检查 VO、OS、画外对白、声画反差与叙述声部 | vo_os=true，`references/vo-os-narrative-information.md#N2D-P11-DIR-M09`，同时完整读 N2D-P11-DIR-M02 及 N2D-P11-DIR-M03 |
+| `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | 完整读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
+| `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务 | 完整读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
+| T02 diagnosis / T03 review | 完整读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`（`n2d-p11-professional-review-evidence`）；T02 revision 不登记为独立诊断证据 |
 
 机械资源装配将直接依赖一并返回（聚焦/信息互为必读组合，观众张力随戏剧节拍方法，VO/OS 随聚焦及信息方法）。上述键表示实际问题是否触发；伴随读取不要求伪造额外用户意图。除这些固定伴随方法外，需要其他条件的具体事实必须如实标记，未知时先核对材料/用户决定。不得把另一个包的条件复制给 DIR。仅核对摄影焦点、运镜、表演细节、空间或剪辑技术而不改变叙事意图时应按对象调用实际责任技能，不启动 DIR。
 
@@ -51,7 +54,7 @@ description: 从导演角度解读获准剧本，设计、诊断、获授权修�
 
 ## 实例登记、输入和交接
 
-正式执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`，按照现行任务实例 start/checkpoint/pause/repair/resume/complete 与 recover 使用 production-state.json；装配任务/资源本身不创建执行实例。跨专业返修、授权、影响和复验必须完整读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。保护正在执行的原任务、版本、范围及返回条件；不得接管既有专项 P12 恢复、另建状态源或把专业关闭等同 P11 accepted。
+正式执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`，按照现行任务实例 start/checkpoint/pause/repair/resume/complete 与 recover 使用 production-state.json；装配任务/资源本身不创建执行实例。只有实际跨专业转交、跨责任源修订/影响分析或上游恢复时才装配 `professional-review-contract`；分别使用 `cross_professional_review=true` 与 `upstream_recovery=true`。T02 diagnosis/T03 review 另须登记独立 `professional_review` evidence；T02 revision 不冒充只读审查。保护正在执行的原任务、版本、范围及返回条件；不得接管既有专项 P12 恢复、另建状态源或把专业关闭等同 P11 accepted。
 
 - 核对正式只读剧本实际路径、revision 与 SHA-256、workline、范围、场/节拍位置、既有批准的叙事意图、相关 P10 静态资产及实际产物版本；直接消费剧本必须按现有 P11 消费引用契约登记真实版本，不从文件名猜测。
 - 将导演叙事结论定位在现有 P11 场次/节拍源及既有审查交付，区分事实、导演阐释、推断和待裁定，明确观众信息、体验目的、证据与不应改变项。不要另建导演分析台账、主分镜或新 Schema。

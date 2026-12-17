@@ -7,7 +7,7 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 
 <!-- N2D-ENTRY-P11-BLOCK -->
 
-本技能是纵向 P11 下的横向独立专业入口，不是新的纵向阶段。用户可直接要求调整人物站位、走位、空间关系、群像、道具交接或跨镜连续性；不要求先完成P11整场T01—T05。整场导演意图由P11导演协调，本技能负责获准行为在真实空间中的可执行性与关系表达。
+本技能是纵向 P11 下的横向独立专业入口，不是新的纵向阶段。用户可直接要求调整人物站位、走位、空间关系、群像、道具交接或跨镜连续性；不要求先完成P11整场T01—T05。整场导演意图由P11导演协调，本技能负责获准行为在真实空间中的可执行性与关系表达。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
 
 ## 任务入口
 
@@ -41,7 +41,8 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 | 涉及人物、道具、场景实例动态变化 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`、`N2D-P11-TPL-SPACE`和实际状态源 |
 | 固定空间/白模、多层多区或明确要求轴测调度输入 | `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`（`N2D-P10-M08`）及唯一白模模板 `N2D-P10-TPL-WHITE-BLOCK` |
 | 机位侧、画框左右、过肩、轴线或摄影可见性 | 调用 `cinematography-design` 及其摄影几何方法；先复原真实站位再判断投影 |
-| 跨专业返修、影响分析和原任务恢复 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`（资源ID `n2d-p11-professional-review-contract`；按 `cross_professional_review=true` 条件装配） |
+| `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`（资源ID `n2d-p11-professional-review-contract`） |
+| `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务位置 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 
 ## 独立任务资源装配与专业协作
 
@@ -61,12 +62,13 @@ T02以 `diagnosis` 模式执行只读诊断、T03执行 `review` 模式时，必
 | `camera_composition` | 条件 | 条件 | 条件 | `n2d-p11-cam-m05` → `N2D-P11-CAM-M05`（依赖`N2D-P11-CAM-M01` / `N2D-P11-CAM-M02`） | 构图、画幅、群像可见性；不把投影当空间事实 |
 | `acting_dialogue` | 条件 | 条件 | 条件 | `n2d-p11-act-m01` → `N2D-P11-ACT-M01`；`n2d-p11-act-m03` → `N2D-P11-ACT-M03` | 对白、听戏及具体反应；读取不等于代替ACT设计表演 |
 | `acting_emotion` | 条件 | 条件 | 条件 | `n2d-p11-act-m01` → `N2D-P11-ACT-M01`；`n2d-p11-act-m04` → `N2D-P11-ACT-M04` | 表演情绪及行为程式；具体表演仍归ACT |
-| `cross_professional_review` | 条件 | 条件 | 条件 | `n2d-p11-professional-review-contract` → `N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` | 仅在跨专业转交、授权跨源修订、影响分析或原任务恢复时设为true；不等于自动执行其他专业任务或授予写回权 |
+| `cross_professional_review` | 条件 | 条件 | 条件 | `n2d-p11-professional-review-contract` → `N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` | 仅在跨专业转交、任何授权修订/影响分析或复验时设为true；不等于自动执行其他专业任务或授予写回权 |
 | `director_review` | 条件 `N2D-P11-M09` | 必需 `N2D-P11-M09` | 必需 `N2D-P11-M09` | `n2d-p11-m09` → `N2D-P11-M09` | T01仅在触发整场审查/局部返工时加载；T02/T03基线必需，用于严重度与审查流程 |
 | `beat_template` | 条件 | 条件 | 条件 | `n2d-p11-tpl-beat` → `N2D-P11-TPL-BEAT` | 正式节拍模板确实用于当前交付时 |
 | `shot_template` | 条件 | 条件 | 条件 | `n2d-p11-tpl-shot` → `N2D-P11-TPL-SHOT` | 正式镜头模板确实用于当前交付时 |
 | `storyboard_previsualization` | 条件 | 条件 | 条件 | `n2d-p11-m08` → `N2D-P11-M08`；`n2d-p11-tpl-panel` → `N2D-P11-TPL-PANEL` | 面板预演、镜头/相位映射确实进入任务时 |
 | `segment_boundary` | 条件P12 | 条件BLOCK+P12 | 条件P12 | `n2d-p11-block-m06` → `N2D-P11-BLOCK-M06`；`n2d-p12-m06` → `N2D-P12-M06`；`n2d-p12-tpl-boundary` → `N2D-P12-TPL-BOUNDARY` | 跨生成段交接或P12空间反馈涉及段缝；T01/T03的 `N2D-P11-BLOCK-M06`已基线加载，T02由此条件加载 |
+| `upstream_recovery` | 条件 | 条件 | 条件 | `n2d-p11-professional-review-contract`（`storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`） | 跨阶段/跨任务回退与原任务恢复；横向实例/恢复规则沿用基础必读契约 |
 | T02 `diagnosis` / T03 `review` | 不适用 | 必需证据规则 | 必需证据规则 | `n2d-p11-professional-review-evidence` → `N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE` | T02诊断与T03审查登记独立 `professional_review` artifact；T02 revision不冒充诊断/审查 |
 
 共享专业模块的传递依赖随资源装配读取，不等于已执行对应专业任务。需要改变摄影、表演、复杂动作或术法事实时，依实际问题调用 `cinematography-design`、`acting-performance-design`、`realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design` 对应专业方法；仅在获得相应授权后由责任源修订。涉及复杂影视动作须读取适用的共享动作构思方法。涉及剪辑与生成段策略分别交 `editing-and-transition-design` 和 `shot-prompt-design`；不在调度中另定切点、模型规则或生成边界。不得仅因机械条件未填写而跳过正文必读要求。

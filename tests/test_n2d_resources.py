@@ -25,8 +25,6 @@ def task_context(task_id, context=None):
             "prop_design": False, "static_vfx": False, "continuity_review": False,
             "state_variant": False, "complex_space": False, "derivative_variants": False,
         },
-        "N2D-P11-CAM-T02": {"cross_professional_review": True},
-        "N2D-P11-CAM-T03": {"cross_professional_review": True},
         "N2D-P12-T02": {"storyboard_previsualization": False},
         "N2D-P13-T03": {"bgm_cue_sheet": False, "music_search": False, "original_music_prompt": False},
         "N2D-P13-T04": {"segment_audio": False, "music_cue": False},
@@ -818,6 +816,7 @@ class ResourceTests(unittest.TestCase):
             assembled = task(task_id)
             ids = {item["id"] for item in assembled["resources"]}
             self.assertTrue({resource_id, "n2d-p11-act-m01", "n2d-p11-act-m06"} <= ids)
+            self.assertEqual("n2d-p11-professional-review-evidence" in ids, number >= 2)
             task_body = next(item["content"] for item in assembled["resources"] if item["id"] == resource_id)
             self.assertIn(f"<!-- {task_id} -->", task_body)
             self.assertNotIn(f"N2D-P11-ACT-T{number + 1:02d}", task_body) if number < 3 else None
@@ -1046,8 +1045,6 @@ class ResourceTests(unittest.TestCase):
         for number in range(1, 4):
             task_id = f"N2D-P11-CAM-T{number:02d}"
             for key, resource_id in cases.items():
-                if number != 1 and key == "cross_professional_review":
-                    continue  # Mandatory for T02/T03; tested separately below.
                 with self.subTest(task=task_id, condition=key):
                     off = {item["id"] for item in task_with_context(task_id, {key: False})["resources"]}
                     on = {item["id"] for item in task_with_context(task_id, {key: True})["resources"]}
@@ -1057,26 +1054,34 @@ class ResourceTests(unittest.TestCase):
             task("N2D-P11-CAM-T01", context={"camera_geometry": "yes"})
         self.assertEqual(error.exception.code, "INVALID_CONTEXT")
 
-    def test_cam_review_contract_is_required_for_diagnosis_and_review(self):
+    def test_cam_review_evidence_is_required_and_full_collaboration_is_conditional(self):
+        evidence_id = "n2d-p11-professional-review-evidence"
         review_id = "n2d-p11-professional-review-contract"
         for number in (2, 3):
             task_id = f"N2D-P11-CAM-T{number:02d}"
-            for context, code in (
-                ({}, "NEEDS_DECISION"),
-                ({"cross_professional_review": False}, "INVALID_CONTEXT"),
-                ({"cross_professional_review": 1}, "INVALID_CONTEXT"),
-                ({"cross_professional_review": "true"}, "INVALID_CONTEXT"),
-            ):
-                with self.subTest(task=task_id, context=context):
-                    with self.assertRaises(ConfigError) as error:
-                        task(task_id, context=context)
-                    self.assertEqual(error.exception.code, code)
+            for context in ({}, {"cross_professional_review": False}):
+                result = task(task_id, context=context)
+                ids = [item["id"] for item in result["resources"]]
+                self.assertEqual(ids.count(evidence_id), 1)
+                self.assertNotIn(review_id, ids)
+                self.assertEqual(result["dependencies"], [])
             result = task(task_id, context={"cross_professional_review": True})
-            matches = [item for item in result["resources"] if item["id"] == review_id]
-            self.assertEqual(len(matches), 1)
-            self.assertEqual(matches[0]["content"], resource(review_id)["content"])
-            self.assertEqual(result["dependencies"], [])
-            self.assertNotIn(review_id, [item["id"] for item in task("N2D-P11-CAM-T01")["resources"]])
+            ids = [item["id"] for item in result["resources"]]
+            self.assertEqual(ids.count(evidence_id), 1)
+            self.assertEqual(ids.count(review_id), 1)
+            self.assertEqual(result["resources"][[item["id"] for item in result["resources"]].index(review_id)]["content"],
+                             resource(review_id)["content"])
+            recovered = task(task_id, context={"upstream_recovery": True})
+            recovered_ids = [item["id"] for item in recovered["resources"]]
+            self.assertIn(review_id, recovered_ids)
+            self.assertNotIn("workflow-anchors", recovered_ids)
+        for invalid in (1, "true"):
+            with self.assertRaises(ConfigError) as error:
+                task("N2D-P11-CAM-T02", context={"cross_professional_review": invalid})
+            self.assertEqual(error.exception.code, "INVALID_CONTEXT")
+        design_ids = [item["id"] for item in task("N2D-P11-CAM-T01")["resources"]]
+        self.assertNotIn(evidence_id, design_ids)
+        self.assertNotIn(review_id, design_ids)
 
     def test_cam_crowd_resource_loads_its_declared_shared_dependencies(self):
         ids = {item["id"] for item in task(
@@ -1350,6 +1355,8 @@ class ResourceTests(unittest.TestCase):
                              "n2d-p11-m07", "n2d-p11-tpl-state",
                              "n2d-p11-world-state-contract"} <= ids)
             self.assertEqual("n2d-p11-m09" in ids, n > 1)
+            self.assertEqual("n2d-p11-professional-review-evidence" in ids, n > 1)
+            self.assertNotIn("n2d-p11-professional-review-contract", ids)
             body = resource(tid.lower())["content"]
             self.assertIn(f"<!-- {tid} -->", body)
             if n < 3:
@@ -1383,7 +1390,7 @@ class ResourceTests(unittest.TestCase):
             "white_block": {"n2d-p10-m08", "n2d-p10-tpl-white-block"},
             "director_review": {"n2d-p11-m09"},
             "cross_professional_review": {"n2d-p11-professional-review-contract"},
-            "upstream_recovery": {"n2d-p11-professional-review-contract", "workflow-anchors"},
+            "upstream_recovery": {"n2d-p11-professional-review-contract"},
         }
         root = Path(__file__).resolve().parents[1]
         registry = index(root, "resource-registry.json", "resources")
@@ -1505,7 +1512,9 @@ class ResourceTests(unittest.TestCase):
                              "n2d-p12-tpl-boundary", "n2d-p12-tpl-segment",
                              "n2d-p12-tpl-sound", "n2d-p13-t04",
                              "n2d-p11-block-m05", "n2d-p11-cam-m04",
-                             "n2d-p11-tpl-panel", "workflow-anchors"} <= set(ids))
+                             "n2d-p11-tpl-panel", "n2d-p11-professional-review-contract",
+                             "p11-horizontal-call-contract"} <= set(ids))
+            self.assertNotIn("workflow-anchors", ids)
             self.assertFalse(any(re.fullmatch(r"n2d-p11-(act|cam|block|real|martial|fantasy)-t[0-9]+", x)
                                  for x in ids))
             self.assertEqual(result["dependencies"], [])
@@ -1580,6 +1589,8 @@ class ResourceTests(unittest.TestCase):
                              {tid.lower(), "n2d-p11-real-m01", "n2d-p11-real-m06"})
             self.assertIn("n2d-p11-tpl-shot", ids)
             self.assertEqual("n2d-p11-m09" in ids, n > 1)
+            self.assertEqual("n2d-p11-professional-review-evidence" in ids, n > 1)
+            self.assertNotIn("n2d-p11-professional-review-contract", ids)
             body = resource(tid.lower())["content"]
             self.assertEqual(re.findall(r"<!-- (N2D-P11-REAL-T\d+) -->", body), [tid])
         for n in range(1, 7):
@@ -1607,7 +1618,7 @@ class ResourceTests(unittest.TestCase):
         for key, names in cases.items():
             with self.subTest(key=key):
                 ids = {r["id"] for r in task(tid, context={key: True})["resources"]}
-                self.assertTrue({"n2d-p11-" + name for name in names.split()} <= ids - baseline)
+                self.assertTrue({("workflow-anchors" if name == "workflow-anchors" else "n2d-p11-" + name) for name in names.split()} <= ids - baseline)
                 self.assertEqual("n2d-p11-real-m05" in ids, key in {"multi_person", "crowd_layout"})
                 self.assertEqual("n2d-p11-real-m04" in ids, key == "style_signature")
         style = resource("n2d-p11-real-m04")
@@ -1662,7 +1673,8 @@ class ResourceTests(unittest.TestCase):
             self.assertIn("n2d-p11-tpl-shot", resources)
             self.assertEqual("n2d-p11-combat-construction-and-load" in resources, n == 1)
             self.assertEqual("n2d-p11-m09" in resources, n > 1)
-            self.assertEqual("n2d-p11-professional-review-contract" in resources, n > 1)
+            self.assertEqual("n2d-p11-professional-review-contract" in resources, False)
+            self.assertEqual("n2d-p11-professional-review-evidence" in resources, n > 1)
             if n == 3:
                 self.assertTrue({"n2d-p11-tpl-space", "n2d-p11-tpl-state"} <= resources.keys())
         for suffix in [f"m{i:02d}" for i in range(1, 7)] + ["character-styles", "scene-presets"]:
@@ -1708,13 +1720,12 @@ class ResourceTests(unittest.TestCase):
         for key, names in cases.items():
             with self.subTest(key=key):
                 ids = {r["id"] for r in task(tid, context={key: True})["resources"]}
-                self.assertTrue({"n2d-p11-" + name for name in names.split()} <= ids)
+                self.assertTrue({("workflow-anchors" if name == "workflow-anchors" else "n2d-p11-" + name) for name in names.split()} <= ids)
                 self.assertEqual("n2d-p11-martial-m05" in ids, key == "multi_person")
                 self.assertEqual("n2d-p11-martial-m04" in ids, key in {"character_style", "scene_preset", "mixed_mechanism"})
                 if key in {"multi_person", "action_camera"}:
                     self.assertNotIn("n2d-p11-martial-m02", ids)
-                if key != "cross_professional_review":
-                    self.assertTrue(ids - base)
+                self.assertTrue(ids - base)
         for n in range(1, 4):
             tid = f"N2D-P11-MARTIAL-T{n:02d}"
             result = task(tid, context=dict.fromkeys(cases, True))
@@ -1767,7 +1778,11 @@ class FantasyResourceTests(unittest.TestCase):
         for n in range(1, 4):
             tid = f"N2D-P11-FANTASY-T{n:02d}"
             base = self.assemble(n)
-            self.assertEqual(set(base), {tid.lower(), self.prefix + "m01", self.prefix + "m07", "n2d-p11-m01"})
+            expected_base = {tid.lower(), self.prefix + "m01", self.prefix + "m07", "n2d-p11-m01",
+                             "p11-horizontal-call-contract"}
+            if n >= 2:
+                expected_base.add("n2d-p11-professional-review-evidence")
+            self.assertEqual(set(base), expected_base)
             self.assertEqual(re.findall(r"<!-- (N2D-P11-FANTASY-T\d+) -->", base[tid.lower()]), [tid])
             keys = task(tid)["optional_context_choices"]
             self.assertEqual(base, self.assemble(n, **dict.fromkeys(keys, False)))
@@ -1833,8 +1848,9 @@ class FantasyResourceTests(unittest.TestCase):
             self.assertTrue({"n2d-p11-m07", "n2d-p11-tpl-state", "n2d-p11-world-state-contract"} <= data.keys())
         data = self.assemble(3, upstream_recovery=True, director_review=True, complex_action=True,
                              dynamic_cast=True, storyboard_previsualization=True)
-        self.assertTrue({"workflow-anchors", "n2d-p11-professional-review-contract", "n2d-p11-m09",
-                         "n2d-p11-tpl-panel"} <= data.keys())
+        self.assertTrue({"n2d-p11-professional-review-contract", "n2d-p11-m09",
+                         "n2d-p11-tpl-panel", "p11-horizontal-call-contract"} <= data.keys())
+        self.assertNotIn("workflow-anchors", data)
 
     def test_invalid_decisions_and_broken_section_links(self):
         for invalid in (1, "true", None, []):

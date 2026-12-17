@@ -7,7 +7,7 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 
 <!-- N2D-ENTRY-P11-FANTASY -->
 
-本技能是纵向 P11 下的横向独立专业入口，不是新的纵向阶段。用户可直接指定剧本、场次、术法、异能、法宝、超自然效果或相关镜头进入；不要求先完成P11整场T01—T05。适用依据是动作/事件机制，而不是画风：真人写实仙侠也可调用；非战斗术法同样属于本技能。
+本技能是纵向 P11 下的横向独立专业入口，不是新的纵向阶段。用户可直接指定剧本、场次、术法、异能、法宝、超自然效果或相关镜头进入；不要求先完成P11整场T01—T05。适用依据是动作/事件机制，而不是画风：真人写实仙侠也可调用；非战斗术法同样属于本技能。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
 
 ## 任务入口
 
@@ -41,11 +41,13 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 | 角色动作签名、场景表现或玄幻视觉风格预设 | `references/presets.md`（`N2D-P11-FANTASY-M06`） |
 | 复杂动作构思、因果或负载 | `storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`及其中唯一模板 `N2D-P11-TPL-ACTION` |
 | 涉及动态术法/实体状态、持续效果或跨镜继承 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源、相关P10资产 |
-| 跨专业审查、授权、影响分析及原任务恢复 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
+| `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
+| `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
+| T02 diagnosis / T03 review | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`（`n2d-p11-professional-review-evidence`）；T02 revision 不登记为独立诊断证据 |
 
 ## 独立任务装配
 
-三个任务均读取核心与交付审查模块。调用方对照各模块必读条件逐项判断，所有符合条件的键同时传入布尔真值，省略表示未触发。执行中发现新事实时补读。共享方法不启动其他专业任务。
+三个任务均读取核心与交付审查模块。T02以 `diagnosis` 模式只读诊断、T03以 `review` 模式审查时，须登记独立 `professional_review` artifact；T02以 `revision` 模式授权修订时不登记为独立诊断证据。调用方对照各模块必读条件逐项判断，所有符合条件的键同时传入布尔真值，省略表示未触发。执行中发现新事实时补读。共享方法不启动其他专业任务。
 
 | 条件键 | 触发对象 |
 |---|---|
@@ -81,10 +83,10 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 | `spatial_layout` | 站位、路径、空间连续 |
 | `shot_assembly` | 切点、组接与节奏 |
 | `transition_design` | 转场 |
-| `cross_professional_review` | 跨专业交接、授权修订、影响分析或复验 |
+| `cross_professional_review` | 跨专业转交、任何授权修订/影响分析或复验 |
 | `upstream_recovery` | 上游回退与原任务恢复 |
 
-阵法与水墨共用尺度方法，单独水墨不建立领域事实。群战同时涉及持续位移、变形、摄影或复杂负载时叠加对应条件。预设按角色、场景、风格分别读取，共用选择、交付与案例章节；涉及法宝另选法宝资源。授权修订、影响分析和复验均须声明跨专业审查条件。项目剧本、资产及当前状态仍须核对实际版本。
+阵法与水墨共用尺度方法，单独水墨不建立领域事实。群战同时涉及持续位移、变形、摄影或复杂负载时叠加对应条件。预设按角色、场景、风格分别读取，共用选择、交付与案例章节；涉及法宝另选法宝资源。跨阶段/跨任务回退声明 `upstream_recovery=true`；跨专业审查条件只用于实际跨专业协作，不因单专业诊断/审查自动触发。项目剧本、资产及当前状态仍须核对实际版本。
 
 ## 机制分流、输入与事实边界
 

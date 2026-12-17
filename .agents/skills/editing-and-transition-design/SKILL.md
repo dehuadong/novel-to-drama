@@ -7,7 +7,7 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 
 <!-- N2D-ENTRY-P11-EDIT -->
 
-本技能是纵向 P11 下的横向独立专业入口，不是新的纵向阶段。用户可直接指定镜头顺序、切点、转场、节奏、连续性、生成段边界或声画剪辑问题进入；不要求先完成P11整场T01—T05。剪辑专业方法可跨P11/P12/P13/P14提供剪辑判断，但不因此接管这些阶段的交付职责。
+本技能是纵向 P11 下的横向独立专业入口，不是新的纵向阶段。用户可直接指定镜头顺序、切点、转场、节奏、连续性、生成段边界或声画剪辑问题进入；不要求先完成P11整场T01—T05。剪辑专业方法可跨P11/P12/P13/P14提供剪辑判断，但不因此接管这些阶段的交付职责。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
 
 ## 任务入口
 
@@ -39,7 +39,9 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 | J-cut、L-cut、声桥、对白/反应声剪辑、静默点、音乐入出或声画诊改 | `references/audiovisual-editing.md`（`N2D-P11-EDIT-M05`）；只调整画面硬切且无声音关系时，不新增声音方案 |
 | 涉及动态实体、人物/道具状态及跨镜事实 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`和实际状态源 |
 | 涉及真实空间/机位、动作机制或表演事实 | 分别调用 `scene-blocking-design`、`cinematography-design`、`realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design` 或 `acting-performance-design` 对应完整方法；剪辑不代替其专业判据 |
-| 跨专业审查、授权、影响分析和原任务恢复 | `n2d-p11-professional-review-contract`（`N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`）；跨阶段回退另读 `workflow-anchors`（`N2D-P11-HORIZONTAL-CALL-CONTRACT`）的回退与变更传播章节 |
+| `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | `n2d-p11-professional-review-contract`（`N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`） |
+| `upstream_recovery=true`：跨阶段/跨任务回退与原任务恢复 | `n2d-p11-professional-review-contract`（`storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`）；横向实例与恢复规则沿用基础必读契约 |
+| T02 diagnosis / T03 review | `n2d-p11-professional-review-evidence`（`N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`）；T02 revision 不登记为独立诊断证据 |
 
 ## 独立任务装配契约
 
@@ -64,8 +66,8 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 | storyboard_previsualization | 实际面板或相位映射，N2D-P11-M08、N2D-P11-TPL-PANEL |
 | white_block | 复杂空间确需白模方法，N2D-P10-M08、N2D-P10-TPL-WHITE-BLOCK |
 | director_review | 整场审查或局部返工，N2D-P11-M09 |
-| cross_professional_review | 跨专业审查、授权、影响分析及原任务恢复，`n2d-p11-professional-review-contract`（`N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`） |
-| upstream_recovery | 跨阶段回退或恢复，`n2d-p11-professional-review-contract`（`N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`）及 `workflow-anchors`（`N2D-P11-HORIZONTAL-CALL-CONTRACT`）的回退与变更传播章节 |
+| cross_professional_review | 跨专业转交、任何授权修订/影响分析或复验，`n2d-p11-professional-review-contract`（`N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`） |
+| upstream_recovery | 跨阶段回退或恢复，`n2d-p11-professional-review-contract`（`storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`）；横向实例/恢复规则沿用基础必读契约 |
 
 普通硬切应核对基础转场方法，但无声音关系时不得新增声画方案。段界不能授予切点、重置世界状态或重复事件。具体转场涉及专项动作时必须调用 `realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design` 专业入口并完整读取其适用方法；不能用剪辑技巧代替专业动作判据。共享资源读取不等于执行其他专业任务，条件未填不能免除正文的必读要求。
 

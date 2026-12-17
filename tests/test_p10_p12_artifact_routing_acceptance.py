@@ -297,8 +297,8 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             original_context = handoff_request["specialist_task_context"]
             before = state_path.read_bytes()
             for context, code in (
-                ({"camera_geometry": True}, "NEEDS_DECISION"),
-                ({"camera_geometry": True, "cross_professional_review": False}, "INVALID_CONTEXT"),
+                ({"camera_geometry": True, "cross_professional_review": "true"}, "INVALID_CONTEXT"),
+                ({"camera_geometry": True, "cross_professional_review": 1}, "INVALID_CONTEXT"),
             ):
                 handoff_request["specialist_task_context"] = context
                 handoff_input.write_text(json.dumps(handoff_request, ensure_ascii=False), encoding="utf-8")

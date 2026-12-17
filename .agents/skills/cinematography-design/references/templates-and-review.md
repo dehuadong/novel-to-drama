@@ -47,7 +47,7 @@
 
 摄影记录须定位场/节拍/镜/相位及源稿revision，引用获准镜头目标、直接症状、适用CAM方法和上游事实；给出最小处理建议、责任源、授权、影响与复验定位。区分摄影判据所有者与实际写回责任方。
 
-T02独立只读诊断与T03专业审查须启用 `cross_professional_review=true` 并完整读取共享契约，按其既有 `professional_review` artifact 要求登记证据、提交实际版本及哈希；不得写回被审对象或建立生产构建依赖。证据登记不等于阶段验收。
+T02以 `diagnosis` 模式执行独立只读诊断、T03以 `review` 模式执行专业审查时，须读取共享契约中的 `N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE` 并登记独立 `professional_review` artifact；T02以 `revision` 模式授权修订时不登记为独立诊断证据。只有实际跨专业转交、任何授权修订/影响分析或复验时才启用 `cross_professional_review=true` 并读取完整共享契约；跨阶段回退另启用 `upstream_recovery=true`。不得写回被审对象或建立生产构建依赖。证据登记不等于阶段验收。
 
 ## 4. 修订授权与责任转交
 

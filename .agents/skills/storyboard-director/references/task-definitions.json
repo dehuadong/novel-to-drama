@@ -1407,7 +1407,8 @@
       "required_resources": [
         "n2d-p11-act-t01",
         "n2d-p11-act-m01",
-        "n2d-p11-act-m06"
+        "n2d-p11-act-m06",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -1571,6 +1572,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -1636,6 +1646,10 @@
           false
         ],
         "emotion_recipe_lookup": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
           true,
           false
         ]
@@ -1650,7 +1664,9 @@
       "required_resources": [
         "n2d-p11-act-t02",
         "n2d-p11-act-m01",
-        "n2d-p11-act-m06"
+        "n2d-p11-act-m06",
+        "n2d-p11-professional-review-evidence",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -1814,6 +1830,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -1879,6 +1904,10 @@
           false
         ],
         "emotion_recipe_lookup": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
           true,
           false
         ]
@@ -1893,7 +1922,9 @@
       "required_resources": [
         "n2d-p11-act-t03",
         "n2d-p11-act-m01",
-        "n2d-p11-act-m06"
+        "n2d-p11-act-m06",
+        "n2d-p11-professional-review-evidence",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -2057,6 +2088,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -2124,6 +2164,10 @@
         "emotion_recipe_lookup": [
           true,
           false
+        ],
+        "upstream_recovery": [
+          true,
+          false
         ]
       },
       "context_choices": {}
@@ -2136,7 +2180,8 @@
       "required_resources": [
         "n2d-p11-cam-t01",
         "n2d-p11-cam-m01",
-        "n2d-p11-cam-m07"
+        "n2d-p11-cam-m07",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -2300,6 +2345,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -2349,6 +2403,10 @@
           false
         ],
         "world_state_space": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
           true,
           false
         ]
@@ -2364,7 +2422,8 @@
         "n2d-p11-cam-t02",
         "n2d-p11-cam-m01",
         "n2d-p11-cam-m07",
-        "n2d-p11-professional-review-contract"
+        "n2d-p11-professional-review-evidence",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -2519,6 +2578,24 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -2566,13 +2643,17 @@
         "world_state_space": [
           true,
           false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
+          true,
+          false
         ]
       },
-      "context_choices": {
-        "cross_professional_review": [
-          true
-        ]
-      }
+      "context_choices": {}
     },
     {
       "id": "N2D-P11-CAM-T03",
@@ -2583,7 +2664,8 @@
         "n2d-p11-cam-t03",
         "n2d-p11-cam-m01",
         "n2d-p11-cam-m07",
-        "n2d-p11-professional-review-contract"
+        "n2d-p11-professional-review-evidence",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -2738,6 +2820,24 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -2785,13 +2885,17 @@
         "world_state_space": [
           true,
           false
+        ],
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
+          true,
+          false
         ]
       },
-      "context_choices": {
-        "cross_professional_review": [
-          true
-        ]
-      }
+      "context_choices": {}
     },
     {
       "id": "N2D-P11-BLOCK-T01",
@@ -2802,7 +2906,8 @@
         "n2d-p11-block-t01",
         "n2d-p11-block-m01",
         "n2d-p11-block-m07",
-        "n2d-p11-block-m06"
+        "n2d-p11-block-m06",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -3002,6 +3107,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -3067,6 +3181,10 @@
           false
         ],
         "segment_boundary": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
           true,
           false
         ]
@@ -3083,7 +3201,8 @@
         "n2d-p11-block-m01",
         "n2d-p11-block-m07",
         "n2d-p11-m09",
-        "n2d-p11-professional-review-evidence"
+        "n2d-p11-professional-review-evidence",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -3283,6 +3402,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -3348,6 +3476,10 @@
           false
         ],
         "segment_boundary": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
           true,
           false
         ]
@@ -3365,7 +3497,8 @@
         "n2d-p11-block-m07",
         "n2d-p11-block-m06",
         "n2d-p11-m09",
-        "n2d-p11-professional-review-evidence"
+        "n2d-p11-professional-review-evidence",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -3565,6 +3698,15 @@
             "value": true,
             "optional": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -3632,6 +3774,10 @@
         "segment_boundary": [
           true,
           false
+        ],
+        "upstream_recovery": [
+          true,
+          false
         ]
       },
       "context_choices": {}
@@ -3644,7 +3790,8 @@
       "required_resources": [
         "n2d-p11-edit-t01",
         "n2d-p11-edit-m01",
-        "n2d-p11-edit-m06"
+        "n2d-p11-edit-m06",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -3937,15 +4084,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -4044,7 +4182,9 @@
         "n2d-p11-edit-t02",
         "n2d-p11-edit-m01",
         "n2d-p11-edit-m06",
-        "n2d-p11-m09"
+        "n2d-p11-m09",
+        "n2d-p11-professional-review-evidence",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -4337,15 +4477,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -4444,7 +4575,9 @@
         "n2d-p11-edit-t03",
         "n2d-p11-edit-m01",
         "n2d-p11-edit-m06",
-        "n2d-p11-m09"
+        "n2d-p11-m09",
+        "n2d-p11-professional-review-evidence",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -4743,15 +4876,6 @@
             "value": true,
             "optional": true
           }
-        },
-        {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
         }
       ],
       "dependencies": [],
@@ -4843,7 +4967,8 @@
       "required_resources": [
         "n2d-p11-real-t01",
         "n2d-p11-real-m01",
-        "n2d-p11-real-m06"
+        "n2d-p11-real-m06",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -5172,15 +5297,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -5306,7 +5422,8 @@
         "n2d-p11-real-m01",
         "n2d-p11-real-m06",
         "n2d-p11-m09",
-        "n2d-p11-professional-review-contract"
+        "n2d-p11-professional-review-evidence",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -5635,15 +5752,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -5769,7 +5877,8 @@
         "n2d-p11-real-m01",
         "n2d-p11-real-m06",
         "n2d-p11-m09",
-        "n2d-p11-professional-review-contract"
+        "n2d-p11-professional-review-evidence",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -6106,15 +6215,6 @@
           }
         },
         {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "p11-edit-entry",
           "condition": {
             "op": "eq",
@@ -6231,7 +6331,8 @@
         "n2d-p11-martial-t01",
         "n2d-p11-martial-m01",
         "n2d-p11-martial-m06",
-        "n2d-p11-combat-construction-and-load"
+        "n2d-p11-combat-construction-and-load",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -6677,15 +6778,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -6877,7 +6969,8 @@
         "n2d-p11-martial-m01",
         "n2d-p11-martial-m06",
         "n2d-p11-m09",
-        "n2d-p11-professional-review-contract"
+        "n2d-p11-professional-review-evidence",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -7323,15 +7416,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -7523,11 +7607,12 @@
         "n2d-p11-martial-m01",
         "n2d-p11-martial-m06",
         "n2d-p11-m09",
-        "n2d-p11-professional-review-contract",
         "n2d-p11-tpl-space",
         "n2d-p11-tpl-state",
         "n2d-p11-m07",
-        "n2d-p11-world-state-contract"
+        "n2d-p11-world-state-contract",
+        "n2d-p11-professional-review-evidence",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -7981,15 +8066,6 @@
           }
         },
         {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "n2d-p11-martial-character-styles",
           "condition": {
             "op": "eq",
@@ -8171,7 +8247,8 @@
       "required_resources": [
         "n2d-p11-fantasy-t01",
         "n2d-p11-fantasy-m01",
-        "n2d-p11-fantasy-m07"
+        "n2d-p11-fantasy-m07",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -8869,15 +8946,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -9098,7 +9166,9 @@
       "required_resources": [
         "n2d-p11-fantasy-t02",
         "n2d-p11-fantasy-m01",
-        "n2d-p11-fantasy-m07"
+        "n2d-p11-fantasy-m07",
+        "n2d-p11-professional-review-evidence",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -9796,15 +9866,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -10025,7 +10086,9 @@
       "required_resources": [
         "n2d-p11-fantasy-t03",
         "n2d-p11-fantasy-m01",
-        "n2d-p11-fantasy-m07"
+        "n2d-p11-fantasy-m07",
+        "n2d-p11-professional-review-evidence",
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -10723,15 +10786,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -10954,8 +11008,7 @@
         "n2d-p11-dir-m01",
         "n2d-p11-dir-output-templates",
         "n2d-p11-dir-m10",
-        "p11-horizontal-call-contract",
-        "n2d-p11-professional-review-contract"
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
@@ -11029,6 +11082,24 @@
             "key": "vo_os",
             "value": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -11062,6 +11133,16 @@
           false
         ],
         "vo_os": [
+          true,
+          false
+        ]
+      },
+      "optional_context_choices": {
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
           true,
           false
         ]
@@ -11078,7 +11159,7 @@
         "n2d-p11-dir-output-templates",
         "n2d-p11-dir-m10",
         "p11-horizontal-call-contract",
-        "n2d-p11-professional-review-contract"
+        "n2d-p11-professional-review-evidence"
       ],
       "conditional_resources": [
         {
@@ -11151,6 +11232,24 @@
             "op": "eq",
             "key": "vo_os",
             "value": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
           }
         }
       ],
@@ -11188,6 +11287,16 @@
           true,
           false
         ]
+      },
+      "optional_context_choices": {
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
+          true,
+          false
+        ]
       }
     },
     {
@@ -11201,7 +11310,7 @@
         "n2d-p11-dir-output-templates",
         "n2d-p11-dir-m10",
         "p11-horizontal-call-contract",
-        "n2d-p11-professional-review-contract"
+        "n2d-p11-professional-review-evidence"
       ],
       "conditional_resources": [
         {
@@ -11275,6 +11384,24 @@
             "key": "vo_os",
             "value": true
           }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "cross_professional_review",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p11-professional-review-contract",
+          "condition": {
+            "op": "eq",
+            "key": "upstream_recovery",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [],
@@ -11308,6 +11435,16 @@
           false
         ],
         "vo_os": [
+          true,
+          false
+        ]
+      },
+      "optional_context_choices": {
+        "cross_professional_review": [
+          true,
+          false
+        ],
+        "upstream_recovery": [
           true,
           false
         ]

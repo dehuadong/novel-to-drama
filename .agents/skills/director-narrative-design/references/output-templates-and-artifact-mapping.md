@@ -14,7 +14,7 @@
 | N2D-P11-DIR-T02 诊断/授权修订 | 可定位问题、证据、首因、影响、建议及复验结论 | 诊断只读；仅在明确授权后修订 DIR 责任范围 | 诊断登记为独立 professional_review artifact；获准修订写回原 storyboard artifact |
 | N2D-P11-DIR-T03 独立专业审查 | 审查范围、判据、证据、问题性质、责任方、影响及未决项 | 只读，不修改被审对象 | 与被审源不同的独立 professional_review artifact |
 
-T02/T03 的启动、暂停、恢复和授权沿用既有 production-state.json 横向实例机制。只读任务完成必须有独立、已登记且与当前实例匹配的 professional_review evidence artifact（§12）；不新增状态 Schema。
+T02/T03 的启动、暂停、恢复和授权沿用既有 production-state.json 横向实例机制。T02 以 `diagnosis` 模式只读诊断、T03 以 `review` 模式独立审查时，完成必须有独立、已登记且与当前实例匹配的 professional_review evidence artifact（§12）；T02 以 `revision` 模式获准修订时不登记为独立诊断证据，按共享专业审查契约记录修订与复验。不新增状态 Schema。
 
 ### 1.2 来源信息
 
@@ -245,9 +245,9 @@ DIR 不直接决定 shot 的 camera、planned_duration、切点或 state_event_r
 - [ ] P11 storyboard artifact 身份、revision 和落盘路径可核实。
 - [ ] scene/beat/shot/phase/panel 引用均为真实稳定 ID。
 - [ ] 剧本事实、已批准设计、导演阐释、推断和待裁定已区分。
-- [ ] T02/T03 保持只读；授权修订范围及原任务恢复边界清楚。
+- [ ] T02 diagnosis/T03 review 保持只读并登记独立证据；T02 revision 仅在授权范围写回，修订与原任务恢复边界清楚。
 - [ ] T01 写入现有 P11 storyboard Markdown，不创建平行主产物。
-- [ ] T02/T03 证据登记为独立 professional_review artifact。
+- [ ] T02 diagnosis/T03 review 证据登记为独立 professional_review artifact；T02 revision 不冒充只读审查。
 - [ ] 下游责任方及消费位置明确。
 - [ ] 未混淆节拍、镜头、面板、相位和生成段。
 - [ ] 未把文本推演、CI 或资源装配写成真实媒体/观众验收。

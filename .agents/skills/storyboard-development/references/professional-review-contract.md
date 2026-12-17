@@ -3,7 +3,7 @@
 <!-- N2D-P11-PROFESSIONAL-REVIEW-CONTRACT -->
 
 - 责任协调方：P11 N2D-P11-M09。
-- 适用消费者：ACT、CAM、BLOCK、EDIT、REAL、MARTIAL、FANTASY专业审查/诊改任务，以及P11整场跨专业审查。
+- 适用消费者：ACT、CAM、BLOCK、EDIT、REAL、MARTIAL、FANTASY、DIR专业审查/诊改任务，以及P11整场跨专业审查。
 - 阶段接口：P12 N2D-P12-M08、P14跨阶段交付审查按各自阶段职责引用本契约。
 - 唯一用途：规定审查对象、证据引用、判据归属、问题交接、修订授权、影响分析和原任务复验的协作方式。
 - 本契约不是专业审查清单、统一评分器、审查状态机或新的事实/问题数据库。
@@ -227,4 +227,4 @@ P11跨专业审查、P12提示词审查、P14交付验收可互相提供证据�
 <!-- N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE -->
 ## 12. 独立专业审查证据登记
 
-P11 独立只读诊断（T02）与专业审查（T03）须在既有 P11 输出路径登记独立 `professional_review` artifact（phase_anchor=`N2D-P11`），每文件恰一条同 kind 的 N2D-RECORD。记录包含 id、kind、instance_id、task_id、definition_version、mode、range、locator、script_revision、script_sha256、source_refs（artifact_id/revision/sha256）、findings（每项 locator/criterion/evidence/finding/responsibility，可空列表）、conclusion。项目及工作线由登记提供。使用 `project query --kind professional_review` 查询；完成时提交该证据 artifact 的版本及哈希，必须匹配当前任务及源稿。不得写回被审对象、建立生产构建依赖或将专业结论等同阶段验收。历史证据保留，不阻塞生产索引。
+P11 专业任务中，T02 以 `diagnosis` 模式执行的独立只读诊断，以及 T03 以 `review` 模式执行的专业审查，须在既有 P11 输出路径登记独立 `professional_review` artifact（phase_anchor=`N2D-P11`），每文件恰一条同 kind 的 N2D-RECORD。T02 以 `revision` 模式执行获授权修订时，不登记为独立诊断证据；修订及复验沿本契约第7—8节记录。\n\n证据记录包含 id、kind、instance_id、task_id、definition_version、mode、range、locator、script_revision、script_sha256、source_refs（artifact_id/revision/sha256）、findings（每项 locator/criterion/evidence/finding/responsibility，可空列表）、conclusion。项目及工作线由登记提供。使用 `project query --kind professional_review` 查询；完成时提交该证据 artifact 的版本及哈希，必须匹配当前任务及源稿。不得写回被审对象、建立生产构建依赖或将专业结论等同阶段验收。历史证据保留，不阻塞生产索引。

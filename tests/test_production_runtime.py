@@ -487,31 +487,24 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.horizontal_action("start", dict(req, instance_id="case-2", locator="scene-2/shot-1"))
         self.assertEqual(self.horizontal_context()["instance_id"], "case-2")
 
-    def test_cam_horizontal_review_contract_is_required(self):
+    def test_cam_readonly_evidence_is_independent_from_cross_professional_flag(self):
         self.horizontal_setup()
-        for task_id, mode in (("N2D-P11-CAM-T02", "diagnosis"), ("N2D-P11-CAM-T03", "review")):
-            req = self.horizontal_request(task_id, mode, context={"cross_professional_review": True})
-            for context, code in (
-                ({}, "NEEDS_DECISION"),
-                ({"cross_professional_review": False}, "INVALID_CONTEXT"),
-                ({"cross_professional_review": 1}, "INVALID_CONTEXT"),
-                ({"cross_professional_review": "true"}, "INVALID_CONTEXT"),
-            ):
+        for task_id, mode in (("N2D-P11-CAM-T02", "diagnosis"),
+                              ("N2D-P11-CAM-T03", "review")):
+            for index, context in enumerate(({}, {"cross_professional_review": False},
+                                             {"cross_professional_review": True})):
                 with self.subTest(task=task_id, context=context):
-                    result = self.horizontal_action("start", dict(req, context=context), success=False)
-                    self.assertEqual(result["code"], code)
-            result = self.horizontal_action("start", dict(req, definition_version="2"), success=False)
-            self.assertEqual(result["code"], "TASK_DEFINITION_VERSION_MISMATCH")
-            self.assertEqual(self.horizontal_action("start", req, apply=False)["result"]["state"]["current_task"],
-                             task_id)
-            if mode == "review":
-                source_before = (self.project / "board.md").read_bytes()
-                self.horizontal_action("start", req)
-                self.assertEqual(self.horizontal_context()["context"], req["context"])
-                self.horizontal_action("complete", {"instance_id": req["instance_id"], "reviewed": True,
-                                                    "evidence": [self.register_review_evidence("cam-review")]})
-                self.assertEqual((self.project / "board.md").read_bytes(), source_before)
-                self.assertEqual(json.loads(self.state.read_text())["current_task"], "N2D-P11-T05")
+                    instance = f"cam-review-{task_id[-3:]}-{index}"
+                    request = self.horizontal_request(task_id, mode, instance, context=context)
+                    source_before = (self.project / "board.md").read_bytes()
+                    self.horizontal_action("start", request)
+                    self.assertEqual(self.horizontal_context()["context"], context)
+                    evidence = self.register_review_evidence(instance + "-evidence")
+                    self.horizontal_action("complete", {
+                        "instance_id": instance, "reviewed": True, "evidence": [evidence],
+                    })
+                    self.assertEqual((self.project / "board.md").read_bytes(), source_before)
+                    self.assertEqual(json.loads(self.state.read_text())["current_task"], "N2D-P11-T05")
 
     def test_horizontal_diagnosis_repair_and_review_readonly(self):
         origin = self.horizontal_setup()

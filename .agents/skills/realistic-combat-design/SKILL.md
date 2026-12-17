@@ -7,7 +7,7 @@ description: 为获准剧本中的写实身体动作、非超自然对抗、运�
 
 <!-- N2D-ENTRY-P11-REAL -->
 
-本技能是纵向 P11 下的横向独立专业入口，不是新的纵向阶段。用户可直接指定剧本中的写实动作、身体运动、非超自然对抗、动作反馈或动作镜头问题进入；不要求先完成P11整场T01—T05。REAL以虚构影视表达为目标，不提供现实格斗或伤害操作教程。
+本技能是纵向 P11 下的横向独立专业入口，不是新的纵向阶段。用户可直接指定剧本中的写实动作、身体运动、非超自然对抗、动作反馈或动作镜头问题进入；不要求先完成P11整场T01—T05。REAL以虚构影视表达为目标，不提供现实格斗或伤害操作教程。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
 
 ## 任务入口
 
@@ -40,11 +40,13 @@ description: 为获准剧本中的写实身体动作、非超自然对抗、运�
 | 所有REAL交付、诊改、专业审查、授权修订与复验 | `references/templates-and-review.md`（`N2D-P11-REAL-M06`） |
 | 涉及动态状态/接触、持物、伤损或跨镜继承 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源 |
 | 复杂动作构思、因果或负载问题 | `storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`及共享资源中的 N2D-P11-TPL-ACTION |
-| 跨专业返修、授权、影响分析和原任务恢复 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
+| `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
+| `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
+| T02 diagnosis / T03 review | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`（`n2d-p11-professional-review-evidence`）；T02 revision 不登记为独立诊断证据 |
 
 ## 独立任务装配
 
-三个任务均完整读取核心和交付审查模块。调用方根据上述必读表和各模块第2节逐项判断，满足的条件同时传入布尔真值，省略表示未触发。共享入口只提供职责与方法，不执行其他任务。
+三个任务均完整读取核心和交付审查模块。T02以 `diagnosis` 模式只读诊断、T03以 `review` 模式审查时，须登记独立 `professional_review` artifact；T02以 `revision` 模式授权修订时不登记为独立诊断证据。调用方根据上述必读表和各模块第2节逐项判断，满足的条件同时传入布尔真值，省略表示未触发。共享入口只提供职责与方法，不执行其他任务。
 
 | 条件键 | 触发对象 |
 |---|---|
@@ -67,7 +69,7 @@ description: 为获准剧本中的写实身体动作、非超自然对抗、运�
 | `prop_interaction` | 持物及道具状态变化 |
 | `shot_assembly` | 切点、组接与节奏 |
 | `transition_design` | 转场 |
-| `cross_professional_review` | 跨专业交接、授权修订、影响分析或复验 |
+| `cross_professional_review` | 跨专业转交、任何授权修订/影响分析或复验 |
 | `upstream_recovery` | 上游回退与原任务恢复 |
 
 动作摄影同时读取运动反馈、导演决定和摄影核心。简单双人同场不自动触发多人模块。涉及群像空间与个人运动时同时声明各自条件。风格索引不代表存在独立卡片，缺失的角色记录须注明。
