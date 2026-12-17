@@ -26,7 +26,7 @@ class RealMethodBoundaryTests(unittest.TestCase):
             self.assertIn(required, motion)
         for owner in ("N2D-ENTRY-P11-ACT", "N2D-ENTRY-P11-BLOCK", "N2D-ENTRY-P11-CAM"):
             self.assertIn(owner, motion)
-        self.assertNotIn("现实格斗发力链", motion)
+        self.assertIn("不得提供、改写或迁移", motion)
 
     def test_camera_specialism_only_states_action_visibility_requirements(self):
         camera = self.read("references/camera.md")
@@ -62,7 +62,7 @@ class RealMethodBoundaryTests(unittest.TestCase):
                          "professional-review-contract.md", "N2D-P11-M07"):
             self.assertIn(required, review)
         self.assertNotIn("### 13.1", review)
-        self.assertIn("不建立REAL专属", review)
+        self.assertIn("不为REAL单独创建审查报告数据库", review)
 
     def test_entry_preserves_all_six_module_anchors_and_exact_trigger_resources(self):
         entry = (REAL / "SKILL.md").read_text(encoding="utf-8")
