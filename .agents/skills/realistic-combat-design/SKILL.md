@@ -34,7 +34,7 @@ description: 为获准剧本中的写实身体动作、非超自然对抗、运�
 |---|---|
 | 任何写实动作设计、诊断、修订 | `references/core.md`（`N2D-P11-REAL-M01`） |
 | 身体运动、接触反馈、动作前后态或跨镜连续性 | `references/motion-and-feedback.md`（`N2D-P11-REAL-M02`）及世界状态契约/实际状态源 |
-| 写实动作镜头、动作摄影、画幅适配、可见性或镜间视觉匹配 | `references/camera.md`（`N2D-P11-REAL-M03`）；需要通用摄影几何/光学/运镜时调用 `cinematography-design` 并读取对应方法 |
+| 写实动作的专项可见性、动作摄影诊断或镜间摄影条件 | `references/camera.md`（`N2D-P11-REAL-M03`）；实际景别、机位、光学、构图、运镜和画幅选择调用 `cinematography-design` 对应方法 |
 | 角色动作视觉签名、风格绑定、动作气质或一致性诊断 | `references/realistic-combat-style-index.md`（`N2D-P11-REAL-M04`）；仅选相关速查条目，角色专用详解按第9节结构引用已有记录，不把第12节迁移来源当成卡片 |
 | 小规模多人场面、多个行动主体、注意力锚点、多轴或多人状态轮转 | `references/multi-person-scene-design.md`（`N2D-P11-REAL-M05`）；真实群像空间分配同时调用 `scene-blocking-design` |
 | 所有REAL交付、诊改、专业审查、授权修订与复验 | `references/templates-and-review.md`（`N2D-P11-REAL-M06`） |
