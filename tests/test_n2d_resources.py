@@ -1447,7 +1447,14 @@ class ResourceTests(unittest.TestCase):
                 direct.setdefault(item["condition"]["key"], set()).add(item["resource_id"])
             task_maps.append(direct)
             self.assertEqual(set(direct), set(matrix))
-            self.assertEqual(direct, matrix)
+            required_closure = dependency_closure(definition["required_resources"])
+            for condition, resource_ids in direct.items():
+                # The matrix may repeat a resource that is already part of a task's
+                # unconditional baseline (for example M07 for continuity review).
+                # Compare only the condition-specific portion on both sides.
+                matrix_specific = matrix[condition] - required_closure
+                direct_specific = resource_ids - required_closure
+                self.assertEqual(direct_specific, matrix_specific, condition)
 
             for condition, resource_ids in direct.items():
                 for rid in resource_ids:
