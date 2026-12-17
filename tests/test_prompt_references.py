@@ -215,7 +215,7 @@ class PromptReferences(unittest.TestCase):
         from production_state import ConfigError
         cases = {
             "CHAR-4": {},
-            "CHAR-8": {"detail_layout": "上二中二下一", "detail_targets": "发簪、袖口、腰带、鞋面、衣领"},
+            "CHAR-8": {},
             "SCENE-MASTER": {"camera_position": "南门内侧", "view_direction": "朝北厅"},
             "SCENE-5": {"high_view": "南侧高角俯视", "front_view": "南门朝北", "rear_view": "北厅朝南", "left_view": "西廊朝东", "right_view": "东廊朝西", "physical_light": "东窗入光"},
             "PROP-1": {"camera_position": "水平平拍", "marking": "保留固有铭文"},
