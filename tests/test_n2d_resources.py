@@ -1045,8 +1045,6 @@ class ResourceTests(unittest.TestCase):
         for number in range(1, 4):
             task_id = f"N2D-P11-CAM-T{number:02d}"
             for key, resource_id in cases.items():
-                if number != 1 and key == "cross_professional_review":
-                    continue  # Mandatory for T02/T03; tested separately below.
                 with self.subTest(task=task_id, condition=key):
                     off = {item["id"] for item in task_with_context(task_id, {key: False})["resources"]}
                     on = {item["id"] for item in task_with_context(task_id, {key: True})["resources"]}
@@ -1590,6 +1588,7 @@ class ResourceTests(unittest.TestCase):
             self.assertIn("n2d-p11-tpl-shot", ids)
             self.assertEqual("n2d-p11-m09" in ids, n > 1)
             self.assertEqual("n2d-p11-professional-review-evidence" in ids, n > 1)
+            self.assertNotIn("n2d-p11-professional-review-contract", ids)
             body = resource(tid.lower())["content"]
             self.assertEqual(re.findall(r"<!-- (N2D-P11-REAL-T\d+) -->", body), [tid])
         for n in range(1, 7):
@@ -1778,7 +1777,10 @@ class FantasyResourceTests(unittest.TestCase):
         for n in range(1, 4):
             tid = f"N2D-P11-FANTASY-T{n:02d}"
             base = self.assemble(n)
-            self.assertEqual(set(base), {tid.lower(), self.prefix + "m01", self.prefix + "m07", "n2d-p11-m01"})
+            expected_base = {tid.lower(), self.prefix + "m01", self.prefix + "m07", "n2d-p11-m01"}
+            if n >= 2:
+                expected_base.add("n2d-p11-professional-review-evidence")
+            self.assertEqual(set(base), expected_base)
             self.assertEqual(re.findall(r"<!-- (N2D-P11-FANTASY-T\d+) -->", base[tid.lower()]), [tid])
             keys = task(tid)["optional_context_choices"]
             self.assertEqual(base, self.assemble(n, **dict.fromkeys(keys, False)))
