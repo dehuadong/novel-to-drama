@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import sys
@@ -587,6 +588,189 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 1)
         self.assertEqual(json.loads(proc.stdout)["diagnostics"][0]["code"], "MISSING_FIELD")
 
+
+    def configure_video_model(self, key=None, source="confirmed"):
+        data = json.loads(self.config.read_text(encoding="utf-8"))
+        if key is None:
+            data["production_spec"].pop("video_model", None)
+        else:
+            data["production_spec"]["video_model"] = {"model_key": key, "source": source}
+        self.config.write_text(json.dumps(data), encoding="utf-8")
+        return hashlib.sha256(self.config.read_bytes()).hexdigest()
+
+    def invoke_cli(self, *args, payload=None):
+        return subprocess.run(
+            [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"),
+             *map(str, args)], input=json.dumps(payload) if payload is not None else None,
+            capture_output=True, text=True, encoding="utf-8")
+
+    def assert_video_cli(self, operation, data, code, *, project=True, extra=()):
+        args = ("--config", self.config, "--workline", "line-a") if project else ()
+        proc = self.invoke_cli(*operation, "--input", "-", *args, *extra, payload=data)
+        self.assertEqual(proc.returncode, code, proc.stdout + proc.stderr)
+        return json.loads(proc.stdout)
+
+    def test_project_model_inheritance_across_all_three_entries(self):
+        from production_resources import model_capability
+        data = segment_payload()
+        del data["segment"]["model_key"]
+        state_bytes = (self.root / "production-state.json").read_bytes()
+        for source, key in (("confirmed", "seedance25"), ("default_execution_path", "happywan")):
+            with self.subTest(source=source):
+                digest = self.configure_video_model(key, source)
+                config_bytes = self.config.read_bytes()
+                args = ("--config", self.config, "--workline", "line-a")
+                task_result = self.invoke_cli("task", "N2D-P12-T01", *args)
+                self.assertEqual(task_result.returncode, 0, task_result.stdout + task_result.stderr)
+                result = json.loads(task_result.stdout)
+                expected = {"key": key, "status": "registered",
+                            "sources": [{"source": "project_" + source, "key": key}]}
+                selected = result["result"]["adapter_selection"]
+                resources = {r["id"]: r["content"] for r in result["result"]["resources"]}
+                self.assertIn("production_spec.video_model", resources["video-model-reference"])
+                self.assertIn("video-check", resources["video-model-cli"])
+                self.assertNotIn("## 制作状态登记与恢复", resources["video-model-reference"])
+                self.assertNotIn("## 初始化与状态命令", resources["video-model-cli"])
+                self.assertEqual(selected["capabilities"], model_capability(key))
+                self.assertEqual({k: v for k, v in selected.items() if k != "capabilities"}, expected)
+                self.assertEqual(result["scope"]["project"], "demo")
+                self.assertEqual(result["scope"]["workline"], "line-a")
+                self.assertEqual(result["input_versions"]["project_config_sha256"], digest)
+                for operation in (("compile", "video"), ("video-check",)):
+                    result = self.assert_video_cli(operation, data, 0)
+                    self.assertEqual(result["result"]["adapter_selection"], expected)
+                    self.assertEqual(result["input_versions"]["project_config_sha256"], digest)
+                self.assertEqual(self.config.read_bytes(), config_bytes)
+                self.assertEqual((self.root / "production-state.json").read_bytes(), state_bytes)
+                self.assertNotIn("model_key", data["segment"])
+
+    def test_model_explicit_agreement_and_conflict_in_all_entries(self):
+        self.configure_video_model("happywan", "default_execution_path")
+        context = self.root / "context.json"
+        for key, code in (("happywan", 0), ("seedance25", 1)):
+            with self.subTest(key=key):
+                context.write_text(json.dumps({"model_adapter": key}), encoding="utf-8")
+                task = self.invoke_cli("task", "N2D-P12-T01", "--config", self.config, "--context", context)
+                self.assertEqual(task.returncode, code, task.stdout + task.stderr)
+                data = segment_payload()
+                data["segment"]["model_key"] = key
+                for result, source in (
+                    (json.loads(task.stdout), "task_explicit"),
+                    *[(self.assert_video_cli(operation, data, code), "segment_explicit")
+                      for operation in (("compile", "video"), ("video-check",))]):
+                    if code:
+                        self.assertEqual(result["diagnostics"][0]["code"], "VIDEO_MODEL_CONFLICT")
+                        self.assertIn("happywan", result["diagnostics"][0]["message"])
+                        self.assertIn("seedance25", result["diagnostics"][0]["message"])
+                        self.assertIsNone(result["result"])
+                    else:
+                        self.assertEqual(result["result"]["adapter_selection"]["sources"], [
+                            {"source": "project_default_execution_path", "key": key},
+                            {"source": source, "key": key}])
+
+    def test_missing_and_unregistered_models_are_not_guessed(self):
+        data = segment_payload()
+        del data["segment"]["model_key"]
+        for key in (None, "existing-unregistered-model"):
+            self.configure_video_model(key)
+            status = "unspecified" if key is None else "unregistered"
+            task = self.invoke_cli("task", "N2D-P12-T01", "--config", self.config)
+            self.assertEqual(task.returncode, 0, task.stdout + task.stderr)
+            selection = json.loads(task.stdout)["result"]["adapter_selection"]
+            self.assertEqual(selection["status"], status)
+            self.assertEqual(selection["key"], key)
+            self.assertIsNone(selection["capabilities"])
+            for operation in (("compile", "video"), ("video-check",)):
+                result = self.assert_video_cli(operation, data, 2)
+                self.assertEqual(result["result"]["adapter_selection"]["status"], status)
+                self.assertEqual(result["result"]["adapter_selection"]["key"], key)
+                self.assertIn("MODEL_CAPACITY_UNCONFIRMED", {d["code"] for d in result["diagnostics"]})
+
+    def test_independent_explicit_model_and_project_without_reference(self):
+        self.configure_video_model()
+        context = self.root / "context.json"
+        context.write_text(json.dumps({"model_adapter": "happywan"}), encoding="utf-8")
+        for args in ((), ("--config", self.config)):
+            task = self.invoke_cli("task", "N2D-P12-T01", "--context", context, *args)
+            self.assertEqual(task.returncode, 0, task.stdout + task.stderr)
+            self.assertEqual(json.loads(task.stdout)["result"]["adapter_selection"]["sources"],
+                             [{"source": "task_explicit", "key": "happywan"}])
+        for project in (False, True):
+            for operation in (("compile", "video"), ("video-check",)):
+                result = self.assert_video_cli(operation, segment_payload(), 0, project=project)
+                self.assertEqual(result["result"]["adapter_selection"],
+                                 {"key": "happywan", "status": "registered",
+                                  "sources": [{"source": "segment_explicit", "key": "happywan"}]})
+
+    def test_inherited_model_capacity_really_enforced_in_compile_and_check(self):
+        self.configure_video_model("seedance25")
+        data = segment_payload()
+        del data["segment"]["model_key"]
+        # 15001 characters passes the other registered model but not the inherited one.
+        explicit = segment_payload()
+        length = len(compile_video(explicit)["prompt"])
+        data["sections"]["画幅风格"] += "字" * (15001 - length)
+        for operation in (("compile", "video"), ("video-check",)):
+            result = self.assert_video_cli(operation, data, 1)
+            self.assertIn("MODEL_TEXT_LIMIT_EXCEEDED", {d["code"] for d in result["diagnostics"]})
+        self.configure_video_model("happywan")
+        for operation in (("compile", "video"), ("video-check",)):
+            self.assert_video_cli(operation, data, 0)
+        self.configure_video_model("seedance25")
+        data = segment_payload()
+        del data["segment"]["model_key"]
+        data["segment"]["planned_generation_duration_ms"] = 35000
+        data["segment"]["ordered_spans"][0]["source_interval"]["end_ms"] = 35000
+        data["segment"]["ordered_spans"][0]["local_interval"]["end_ms"] = 35000
+        for operation in (("compile", "video"), ("video-check",)):
+            result = self.assert_video_cli(operation, data, 1)
+            self.assertIn("MODEL_DURATION_EXCEEDED", json.dumps(result["diagnostics"]))
+
+    def test_video_model_scope_and_config_read_only(self):
+        self.configure_video_model("happywan")
+        saved = self.config.read_bytes()
+        data = segment_payload()
+        for scope in ({"project": "other", "workline": "line-a"},
+                      {"project": "demo", "workline": "line-b"}):
+            data["scope"] = scope
+            for operation in (("compile", "video"), ("video-check",)):
+                result = self.assert_video_cli(operation, data, 1)
+                self.assertEqual(result["diagnostics"][0]["code"], "PACKAGE_SCOPE_MISMATCH")
+        data = segment_payload()
+        result = self.assert_video_cli(("compile", "video"), data, 1,
+                                       extra=("--output", self.config))
+        self.assertEqual(result["diagnostics"][0]["code"], "OUTPUT_OVERWRITES_PROJECT_SOURCE")
+        self.assertEqual(self.config.read_bytes(), saved)
+        config = json.loads(saved)
+        config["scope"]["workline"] = "line-b"
+        self.config.write_text(json.dumps(config), encoding="utf-8")
+        result = self.invoke_cli("task", "N2D-P12-T01", "--config", self.config, "--workline", "line-a")
+        self.assertEqual(result.returncode, 1)
+        self.assertEqual(json.loads(result.stdout)["diagnostics"][0]["code"], "PROJECT_SCOPE_MISMATCH")
+
+    def test_task_config_only_and_non_video_task_not_affected(self):
+        self.configure_video_model("happywan")
+        (self.root / "production-state.json").unlink()
+        result = self.invoke_cli("task", "N2D-P12-T01", "--config", self.config)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout)["result"]["adapter_selection"]["key"], "happywan")
+        baseline = self.invoke_cli("task", "N2D-P0B-T01")
+        with_config = self.invoke_cli("task", "N2D-P0B-T01", "--config", self.config)
+        self.assertEqual(with_config.returncode, 0, with_config.stdout + with_config.stderr)
+        self.assertEqual(json.loads(baseline.stdout)["result"], json.loads(with_config.stdout)["result"])
+        self.assertNotIn("adapter_selection", json.loads(with_config.stdout)["result"])
+
+    def test_invalid_video_model_reference_rejected_by_config_schema(self):
+        original = json.loads(self.config.read_text(encoding="utf-8"))
+        for value in (None, "happywan", {}, {"model_key": " ", "source": "confirmed"},
+                      {"model_key": "happywan", "source": "guessed"},
+                      {"model_key": "happywan", "source": "confirmed", "max_duration_seconds": 100}):
+            with self.subTest(value=value):
+                original["production_spec"]["video_model"] = value
+                self.config.write_text(json.dumps(original), encoding="utf-8")
+                result = self.invoke_cli("task", "N2D-P12-T01", "--config", self.config)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(json.loads(result.stdout)["diagnostics"][0]["code"], "SCHEMA_INVALID")
 
     def test_stale_dependency_inside_p11_source_is_not_discarded(self):
         diagnostics = [{"code": "STALE_REFERENCE", "id": "BOARD-001",

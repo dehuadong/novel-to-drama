@@ -92,7 +92,18 @@
     },
     "production_spec": {
       "type": "object",
-      "additionalProperties": true
+      "additionalProperties": true,
+      "properties": {
+        "video_model": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["model_key", "source"],
+          "properties": {
+            "model_key": {"type": "string", "pattern": "\\S"},
+            "source": {"enum": ["confirmed", "default_execution_path"]}
+          }
+        }
+      }
     },
     "output_paths": {
       "type": "object",

@@ -26,8 +26,23 @@
       "id": "n2d-p0b-t02",
       "path": "storyboard-director/SKILL.md",
       "kind": "markdown",
+      "version": "2",
+      "anchor": "N2D-P0B-T02",
+      "dependencies": ["video-model-reference"]
+    },
+    {
+      "id": "video-model-reference",
+      "path": "storyboard-director/references/p0-production-contract.md",
+      "kind": "markdown",
       "version": "1",
-      "anchor": "N2D-P0B-T02"
+      "anchor": "N2D-VIDEO-MODEL-REFERENCE"
+    },
+    {
+      "id": "video-model-cli",
+      "path": "storyboard-director/references/production-cli.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-VIDEO-MODEL-CLI"
     },
     {
       "id": "n2d-p0b-t03",
@@ -371,7 +386,7 @@
       "id": "n2d-p12-t01",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-T01"
     },
     {
@@ -406,9 +421,10 @@
       "id": "n2d-p12-m01",
       "path": "shot-prompt-design/references/model-adapters.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-M01",
-      "include_nested_anchors": true
+      "include_nested_anchors": true,
+      "dependencies": ["video-model-reference", "video-model-cli"]
     },
     {
       "id": "n2d-p12-m02",
@@ -560,7 +576,7 @@
       "id": "n2d-p14-t04",
       "path": "ai-production-prompt-development/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P14-T04"
     },
     {

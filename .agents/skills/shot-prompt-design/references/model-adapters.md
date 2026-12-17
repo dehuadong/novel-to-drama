@@ -8,7 +8,9 @@
 
 ## 能力配置
 
-从统一模型能力记录读取模型及版本、reference_types、max_reference_counts、max_duration_seconds、max_total_references、max_text_characters。新增模型采用相同配置结构。能力依据及核验日期随配置维护；未确认的参数留空并标记待核实。
+有制作项目时必须通过 storyboard-director 的 `task --config FILE` 读取当前项目已有视频模型引用；独立任务可传 `context.model_adapter`。生成段通过 `compile video`、`video-check` 的同一项目配置和工作线继承，或在独立输入中显式提供 `segment.model_key`。项目配置契约见 `storyboard-director/references/p0-production-contract.md#N2D-VIDEO-MODEL-REFERENCE`，命令见 `storyboard-director/references/production-cli.md#N2D-VIDEO-MODEL-CLI`。显式引用与项目引用一致时保留各来源，冲突即停止该次模型解析，不能自动换模型。
+
+从 task 返回的 adapter_selection.capabilities 读取统一模型注册记录中的模型及版本、reference_types、max_reference_counts、max_duration_seconds、max_total_references、max_text_characters 及字段证据。registered 表示存在对应注册记录，不等于全部字段已确认；unspecified 表示没有引用，unregistered 表示有引用但没有对应记录。未知能力不猜测，不能仅凭模型登记顺序选择模型，也不生成用户模型选型问卷。新增能力事实必须有对应证据并维护在统一注册表，不复制进项目配置。
 
 <!-- N2D-P12-TPL-MODEL -->
 模型标识及版本｜参考类型｜各类型数量上限｜单次生成时长上限｜综合参考数量上限｜文本字符上限｜能力依据及核验日期｜待确认项。
