@@ -164,16 +164,16 @@ def recommend(lib, *, media, tags=(), tasks=(), selected_id=None, limit=5):
                 "excluded": filtered["excluded"],
                 "data_validation": validation,
             }
-        requirements = []
-        if match["needs_branch_confirmation"]:
-            requirements.append("MEDIA_BRANCH_REQUIRED")
+        professional_requirements = []
+        resolved_branch = match.get("required_branch") if match["needs_branch_confirmation"] else None
         if match["needs_hybrid_roles"]:
-            requirements.append("HYBRID_ROLES_REQUIRED")
+            professional_requirements.append("HYBRID_RENDER_ROLES_MUST_BE_ASSIGNED")
         return {
             "cards": [{**match, "reasons": ["USER_SELECTED"],
-                       "decision_requirements": requirements}],
+                       "resolved_branch": resolved_branch,
+                       "professional_requirements": professional_requirements}],
             "selected_id": selected_id,
-            "decision_required": bool(requirements),
+            "decision_required": False,
             "recommendation_status": "USER_SELECTED",
             "excluded": filtered["excluded"],
             "data_validation": validation,
@@ -188,11 +188,10 @@ def recommend(lib, *, media, tags=(), tasks=(), selected_id=None, limit=5):
         score = len(tag_hits) + len(task_hits)
         if not score:
             continue
-        requirements = []
-        if entry["needs_branch_confirmation"]:
-            requirements.append("MEDIA_BRANCH_REQUIRED")
+        professional_requirements = []
+        resolved_branch = entry.get("required_branch") if entry["needs_branch_confirmation"] else None
         if entry["needs_hybrid_roles"]:
-            requirements.append("HYBRID_ROLES_REQUIRED")
+            professional_requirements.append("HYBRID_RENDER_ROLES_MUST_BE_ASSIGNED")
         ranked.append({
             **entry,
             "score": score,
@@ -200,7 +199,8 @@ def recommend(lib, *, media, tags=(), tasks=(), selected_id=None, limit=5):
             "matched_tasks": task_hits,
             "reasons": (["EXACT_TECHNIQUE_TAG_MATCH"] if tag_hits else [])
                        + (["EXACT_NARRATIVE_TASK_MATCH"] if task_hits else []),
-            "decision_requirements": requirements,
+            "resolved_branch": resolved_branch,
+            "professional_requirements": professional_requirements,
         })
 
     # Exact metadata matches are ranking evidence, not a quality score.
