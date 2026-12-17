@@ -34,7 +34,7 @@ P12消费P10已验收的视觉资产/风格及P11已验收的文字分镜、状�
 <!-- N2D-P12-T03 -->
 ### N2D-P12-T03｜视频提示词、连续性与声画同步
 
-按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）转译实际采用的风格技法，保留图外继承证据。调用 N2D-P12-M05、N2D-P12-M06、N2D-P12-M07。使用唯一七段式正文模板；段首写净初始态，状态变化写入时间轴，段末引用P11出口状态。对白逐字继承获准剧本；动作声、对白、环境声按时间并行组织。P12负责段内声画同步，P13负责独立配音/音乐提示词及跨段混音剪辑。不得强制一镜一提示词，不得擅自增加剧情动作或改变因果。
+按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）转译实际采用的风格技法，保留图外继承证据。调用 N2D-P12-M05、N2D-P12-M06、N2D-P12-M07。使用唯一七段式正文模板；段首写净初始态，状态变化写入时间轴，段末引用P11出口状态。对白逐字继承获准剧本；动作声、对白、环境声按时间并行组织。P12负责段内声画同步；P13负责独立配音/音乐提示词、声音桥、跨段声音剪辑与混音，不改变P11已批准的画面镜序、切点及转场。不得强制一镜一提示词，不得擅自增加剧情动作或改变因果。
 
 <!-- N2D-P12-T04 -->
 ### N2D-P12-T04｜专业审查与局部诊改
@@ -73,7 +73,7 @@ P12视频提示词根目录优先使用项目配置 `parts.production.output_pat
 - N2D-P12-M03：references/reference-asset-mapping.md；参考职责、逻辑槽及素材接线。
 - N2D-P12-M04：references/storyboard-previsualization.md；仅在本批交付包含故事板/预演生成段映射，或P11交接明确要求该段预演时调用。
 - N2D-P12-M05：references/video-prompt-template.md；唯一七段式正文与自然语言转译。
-- N2D-P12-M06：references/segment-continuity-and-editing.md；跨段状态、运镜组合、剪辑转场。
+- N2D-P12-M06：references/segment-continuity-and-editing.md；跨段状态、运镜组合、P11剪辑意图的生成段映射与实现约束。
 - N2D-P12-M07：references/audio-and-dialogue-sync.md；对白、表演、声音与时间同步。
 - N2D-P12-M08：references/prompt-quality-review.md；唯一质量控制路由、诊改及复验。
 
