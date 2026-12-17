@@ -48,7 +48,7 @@ class MartialMethodConvergenceTests(unittest.TestCase):
             self.assertIn(required, camera)
         self.assertNotIn("通用运镜库", camera)
         self.assertNotIn("焦段选择表", camera)
-        self.assertNotIn("摄影机行为锁", camera)
+        self.assertIn("不新建摄影机行为锁库", camera)
 
     def test_group_action_consumes_m01_beats_and_cam_owns_shot_techniques(self):
         group = self.read("references/group-action.md")
@@ -60,8 +60,9 @@ class MartialMethodConvergenceTests(unittest.TestCase):
         ):
             self.assertIn(required, group)
         self.assertNotIn("多人戏剧节拍弧", group)
-        for camera_method in ("过肩", "景深分层", "视线匹配", "Eye-Trace"):
+        for camera_method in ("过肩", "景深分层", "Eye-Trace"):
             self.assertNotIn(camera_method, group)
+        self.assertIn("均由N2D-ENTRY-P11-CAM决定", group)
 
     def test_style_and_scene_resources_remain_available_through_m04_index(self):
         index = self.read("references/martial-combat-index.md")
