@@ -40,7 +40,7 @@ description: 为获准剧本中的武侠身法、兵器表现、招式风格、�
 | 所有交付、诊改、专业审查、授权修订及复验 | `references/templates-and-review.md`（`N2D-P11-MARTIAL-M06`） |
 | 涉及人物/兵器/道具动态状态、持有、位置、伤损或跨镜连续 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源 |
 | 复杂动作构思、因果或负载 | `storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`及共享资源中的 N2D-P11-TPL-ACTION |
-| `cross_professional_review=true`：跨专业转交、跨责任源修订或影响分析 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
+| `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 | `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 与 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` |
 | T02 diagnosis / T03 review | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`（`n2d-p11-professional-review-evidence`）；T02 revision 不登记为独立诊断证据 |
 
@@ -66,7 +66,7 @@ description: 为获准剧本中的武侠身法、兵器表现、招式风格、�
 | `prop_interaction` | 持物连续与道具状态变化 |
 | `shot_assembly` | 切点、组接与节奏 |
 | `transition_design` | 转场 |
-| `cross_professional_review` | 跨专业转交、跨责任源修订或影响分析 |
+| `cross_professional_review` | 跨专业转交、任何授权修订/影响分析或复验 |
 | `upstream_recovery` | 上游回退与原任务恢复 |
 | `character_style` | 角色武学风格、动作签名或类别选择 |
 | `scene_preset` | 场景交互候选、环境或视觉风格预设 |
