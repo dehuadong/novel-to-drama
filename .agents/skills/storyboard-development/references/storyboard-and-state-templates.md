@@ -556,7 +556,7 @@ N2D-P11-M09负责P11整场审查的范围组织、九项审查域分配、专业
 - 涉及面板、线稿或预演时读取本文件 `N2D-P11-M08` 及 `N2D-P11-TPL-PANEL`。
 - 涉及ACT/CAM/BLOCK/EDIT/REAL/MARTIAL/FANTASY判据时，调用对应专业T03或诊断任务，并读取 `N2D-P11-ACT-M06`、`N2D-P11-CAM-M07`、`N2D-P11-BLOCK-M07`、`N2D-P11-EDIT-M06`、`N2D-P11-REAL-M06`、`N2D-P11-MARTIAL-M06`、`N2D-P11-FANTASY-M07`、`N2D-P11-DIR-M10` 中本次适用的方法；不得用 `N2D-P11-M09` 摘要替代。
 - 涉及生成段、模型契约或提示词质量时，交P12对应任务及 `N2D-P12-M08`；涉及配音、音效、音乐或混音时，读取 `N2D-P13-M01`—`N2D-P13-M04`。`N2D-P11-M09` 只核对P11交接事实，不代替P12/P13审查。
-- 直接消费剧本正文时，按P11入口取得真实revision/SHA-256，并沿既有N2D-RECORD uses登记；不得从会话摘要或文件名猜测版本。
+- 直接消费剧本正文时，按P11入口取得真实revision/SHA-256，并沿既有独立 records JSON uses登记；不得从会话摘要或文件名猜测版本。
 
 ### 2. N2D-P11-M09整场审查与协调流程
 

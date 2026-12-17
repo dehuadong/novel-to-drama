@@ -297,7 +297,7 @@ class StoryboardStructureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-v1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
+            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-v1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}), encoding="utf-8")
             (root / "script.md").write_text("场景甲。", encoding="utf-8")
             payload = {"id": "storyboard-v1", "kind": "storyboard", "schema_version": 1,
                        "scope": {"project": "demo", "workline": "line-a"},
@@ -305,7 +305,7 @@ class StoryboardStructureTests(unittest.TestCase):
                        "instances": [], "state_events": [], "panels": []}
             (root / "storyboard.md").write_text("<!-- N2D-RECORD: storyboard-v1 -->\n\n\x60\x60\x60json\n" +
                 json.dumps(payload, ensure_ascii=False) + "\n\x60\x60\x60\n\n## DIR narrative notes\nA Markdown section after the canonical N2D-RECORD JSON fence.\n", encoding="utf-8")
-            (root / "production-state.json").write_text(json.dumps({'artifacts': [{'artifact_id': 'p11-storyboard', 'path': 'storyboard.md', 'revision': '1', 'kind': 'storyboard', 'workline': 'line-a'}], 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-v1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
+            (root / "production-state.json").write_text(json.dumps({'artifacts': [{'artifact_id': 'p11-storyboard', 'path': 'storyboard.md', 'revision': '1', 'kind': 'storyboard', 'workline': 'line-a'}], 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-v1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
             proc = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "project", "query",
                 "--config", str(config), "--workline", "line-a", "--kind", "storyboard", "--id", "storyboard-v1"],
                 capture_output=True, text=True)

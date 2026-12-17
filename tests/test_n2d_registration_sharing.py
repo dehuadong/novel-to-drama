@@ -24,7 +24,7 @@ class RegistrationSharingTests(unittest.TestCase):
         self.root = Path(temp.name)
         self.config = self.root / "production-project.json"
         (self.root / "script.txt").write_text("scene", encoding="utf-8")
-        initialize(self.config, {'schema_version': 1, 'production_project_id': 'demo', 'title': 'demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'s1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short'}, 'output_paths': {}, 'state_file': 'production-state.json'}, apply=True)
+        initialize(self.config, {'schema_version': 2, 'production_project_id': 'demo', 'title': 'demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'s1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short'}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}, apply=True)
         self.state = json.loads((self.root / "production-state.json").read_text(encoding="utf-8"))
         self.asset = {"artifact_id": "assets", "workline": "a", "path": "a.md",
                       "phase_anchor": "N2D-P10", "artifact_type": "visual_asset_prompt_library",

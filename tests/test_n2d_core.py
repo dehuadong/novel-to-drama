@@ -18,10 +18,10 @@ class CoreTests(unittest.TestCase):
         self.root.mkdir()
         self.config = self.root / "production-project.json"
         (self.root / "script.txt").write_text("原稿", encoding="utf-8")
-        self.data = {"schema_version": 1, "production_project_id": "stable", "title": "作品",
+        self.data = {"schema_version": 2, "production_project_id": "stable", "title": "作品",
                      "production_root": ".", "scope": {"enabled_phases": ["P10"]},
                      "script_input": {"path": "script.txt", "revision": "v1", "scope": "all", "external_read_only": False},
-                     "output_paths": {"assets": "资产"}, "production_spec": {},
+                     "output_paths": {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", "production_spec": {},
                      "state_file": "production-state.json"}
 
     def load(self):

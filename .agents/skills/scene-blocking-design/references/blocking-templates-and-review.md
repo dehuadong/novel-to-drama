@@ -8,7 +8,7 @@
 
 ### T02/T03 独立审查证据登记
 
-- T02以 `diagnosis` 模式执行独立只读诊断、T03以 `review` 模式执行专业审查时，必须在既有P11输出路径登记独立 `professional_review` artifact；使用共享契约的唯一证据规则资源 `n2d-p11-professional-review-evidence`，按其中既定N2D-RECORD字段、任务/源稿版本和证据要求完成登记。
+- T02以 `diagnosis` 模式执行独立只读诊断、T03以 `review` 模式执行专业审查时，必须在既有P11输出路径登记独立 `professional_review` artifact；使用共享契约的唯一证据规则资源 `n2d-p11-professional-review-evidence`，按其中既定独立 records JSON 字段、任务/源稿版本和证据要求完成登记。
 - T02以 `revision` 模式执行获准修订时，按原任务的授权、写回、影响分析与复验规则处理；不得将修订过程冒充一次新的只读诊断。复验需要形成独立专业审查结论时，再按T03审查模式登记。
 - 独立证据规则子资源与完整跨专业协作契约来自同一共享契约文件，不构成第二套规则。只有实际发生跨专业转交、授权跨源修订、影响分析或原任务恢复等条件时，才额外装配完整的 `n2d-p11-professional-review-contract`。读取证据登记规则不代表已经执行跨专业审查，也不授予修改其他专业责任源的权限。
 

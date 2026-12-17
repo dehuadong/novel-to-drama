@@ -39,3 +39,7 @@ description: 为影视制作设计角色声音基准、逐句配音、环境声�
 P12段内声音/对白事实仍以P12专业源及剧本为准；P13只设计独立后期配音、声音、音乐及跨段剪辑，不复制或改写P12原对白与生成内声画事实。
 
 声音设计要服务场景和人物，不得每镜机械铺音乐或夸张音效。声音时长为文本估算，不是实测配音。只交付提示词和剪辑方案，不实际生成或录制音频。
+
+## 正式产物归档
+
+Schema 2 固定路径：P13-audio-prompts/<WL>/voice-profiles.md 与 <UNIT>-audio.md；对应 records/<WL>/P13/ 同名 JSON。 按 storyboard-director/references/p0-production-contract.md 一一配对登记，不内嵌机器 JSON 或建立第二套产物目录。

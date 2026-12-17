@@ -11,6 +11,8 @@ import re
 # earlier registrations. Values are (skill ID, internal module filename).
 _REGISTERED_MODULES = {
     "production_state": ("storyboard-director", "production_state.py"),
+    "production_records": ("storyboard-director", "production_records.py"),
+    "production_migration": ("storyboard-director", "production_migration.py"),
     "production_resources": ("storyboard-director", "production_resources.py"),
     "production_project": ("storyboard-director", "production_project.py"),
     "production_recovery": ("storyboard-director", "production_recovery.py"),

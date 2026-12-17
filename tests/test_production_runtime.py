@@ -24,12 +24,12 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.input = self.root / "input.json"
         self.script = self.root / "script.txt"
         self.script.write_text("Script", encoding="utf-8")
-        self.data = {"schema_version": 1, "production_project_id": "demo", "title": "Demo",
+        self.data = {"schema_version": 2, "production_project_id": "demo", "title": "Demo",
                      "production_root": ".", "scope": {"enabled_phases": ["P10", "P14"]},
                      "script_input": {"path": str(self.script), "revision": "v1", "scope": "all",
                                       "external_read_only": True,
                                       "sha256": hashlib.sha256(self.script.read_bytes()).hexdigest()},
-                     "production_spec": {}, "output_paths": {"P10": "assets"},
+                     "production_spec": {}, "output_paths": {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records",
                      "state_file": "production-state.json"}
         self.input.write_text(json.dumps(self.data))
 

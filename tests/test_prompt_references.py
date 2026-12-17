@@ -120,11 +120,11 @@ class PromptReferences(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
+            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}), encoding="utf-8")
             (root / "script.md").write_text("测试剧本", encoding="utf-8")
             artifact = {"artifact_id": "A1", "path": "assets.md", "revision": "1", "kind": "asset_inventory", "workline": "A"}
             def state():
-                (root / "production-state.json").write_text(json.dumps({'artifacts': [artifact], 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
+                (root / "production-state.json").write_text(json.dumps({'artifacts': [artifact], 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
             record = {"id": "master-1", "kind": "image_target", "identity_id": "person-1", "template_id": "CHAR-4"}
             def save():
                 (root / "assets.md").write_text("<!-- N2D-RECORD: master-1 -->\n\n```json\n" + json.dumps(record) + "\n```\n", encoding="utf-8")
@@ -271,10 +271,10 @@ class PromptReferences(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
+            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}), encoding="utf-8")
             (root / "script.md").write_text("测试剧本", encoding="utf-8")
             artifact = {"artifact_id": "A1", "path": "assets.md", "revision": "1", "kind": "asset_inventory", "workline": "A"}
-            (root / "production-state.json").write_text(json.dumps({'artifacts': [artifact], 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
+            (root / "production-state.json").write_text(json.dumps({'artifacts': [artifact], 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
             record = {"id": "room-master", "kind": "image_target", "asset_id": "room", "template_id": "SCENE-MASTER"}
             def save():
                 (root / "assets.md").write_text("<!-- N2D-RECORD: room-master -->\n\n```json\n" + json.dumps(record) + "\n```\n", encoding="utf-8")

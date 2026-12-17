@@ -72,7 +72,7 @@ class ProjectAssetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
+            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}), encoding="utf-8")
             (root / "script.md").write_text("甲将玉佩交给乙。", encoding="utf-8")
             artifacts = []
             for i, line, shared, kind in [(1, "A", [], "asset_inventory"), (2, "B", [], "asset_inventory"),
@@ -82,7 +82,7 @@ class ProjectAssetTests(unittest.TestCase):
                 (root / path).write_text(f"<!-- N2D-RECORD: P-{i} -->\n\n```json\n"+json.dumps(record)+"\n```\n", encoding="utf-8")
                 artifacts.append({"artifact_id": f"A{i}", "path": path, "revision": "1", "kind": kind,
                                   "workline": line, "shared_with": shared})
-            (root / "production-state.json").write_text(json.dumps({'artifacts': artifacts, 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
+            (root / "production-state.json").write_text(json.dumps({'artifacts': artifacts, 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
             before = {p.name: p.read_bytes() for p in root.iterdir()}
             def call(action, *args):
                 proc = subprocess.run([sys.executable, str(CLI), "project", action, "--config", str(config),
@@ -112,7 +112,7 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertEqual({r["id"] for r in result["result"]["records"]}, {"P-1"})
             self.assertIn("CROSS_WORKLINE_REFERENCE", [d["code"] for d in result["diagnostics"]])
             artifacts[0]["shared_with"] = ["B"]
-            (root / "production-state.json").write_text(json.dumps({'artifacts': artifacts, 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
+            (root / "production-state.json").write_text(json.dumps({'artifacts': artifacts, 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
             code, result = call("affected", "--input", str(change))
             self.assertEqual(code, 2)
             self.assertEqual({r["id"] for r in result["result"]["records"]}, {"P-1", "V-3"})
@@ -163,7 +163,7 @@ class ProjectAssetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
+            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}), encoding="utf-8")
             (root / "script.md").write_text("甲持玉佩。", encoding="utf-8")
             def write(name, entries):
                 (root / name).write_text("\n".join("<!-- N2D-RECORD: " + r["id"] + " -->\n\n```json\n" +
@@ -180,7 +180,7 @@ class ProjectAssetTests(unittest.TestCase):
                 {"id": "V-other", "kind": "variant", "uses": [{**ref, "record_id": "P-2"}]},
             ]
             write("derived.md", entries)
-            (root / "production-state.json").write_text(json.dumps({'artifacts': [{'artifact_id': name, 'path': name + '.md', 'revision': '1', 'kind': 'asset_inventory', 'workline': 'A'} for name in ('base', 'derived')], 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
+            (root / "production-state.json").write_text(json.dumps({'artifacts': [{'artifact_id': name, 'path': name + '.md', 'revision': '1', 'kind': 'asset_inventory', 'workline': 'A'} for name in ('base', 'derived')], 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
             def call(action, *args):
                 proc = subprocess.run([sys.executable, str(CLI), "project", action, "--config", str(config),
                     "--workline", "A", *args], capture_output=True, text=True)
@@ -211,7 +211,7 @@ class ProjectAssetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'demo-v1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
+            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'demo-v1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}), encoding="utf-8")
             (root / "script.md").write_text(script, encoding="utf-8")
             artifacts = []
             for name, kind, workline, entries in [
@@ -226,7 +226,7 @@ class ProjectAssetTests(unittest.TestCase):
                     blocks.append("<!-- N2D-RECORD: " + key + " -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
                 (root / path).write_text("\n".join(blocks), encoding="utf-8")
                 artifacts.append({"artifact_id": name, "path": path, "revision": "1", "kind": kind, "workline": workline})
-            (root / "production-state.json").write_text(json.dumps({'artifacts': artifacts, 'schema_version': 1, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'demo-v1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
+            (root / "production-state.json").write_text(json.dumps({'artifacts': artifacts, 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'demo-v1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
             def call(action, *args):
                 proc = subprocess.run([sys.executable, str(CLI), "project", action, "--config", str(config),
                                        "--workline", "A", *args], capture_output=True, text=True)

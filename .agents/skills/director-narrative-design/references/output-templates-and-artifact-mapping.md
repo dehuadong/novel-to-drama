@@ -18,7 +18,7 @@ T02/T03 的启动、暂停、恢复和授权沿用既有 production-state.json �
 
 ### 1.2 来源信息
 
-交付时优先引用已有生产配置、artifact 登记及 N2D-RECORD，不复制另一套元数据。必须能核实：
+交付时优先引用已有生产配置、artifact 登记及独立 records JSON，不复制另一套元数据。必须能核实：
 
 - 项目身份、workline、DIR 完整任务 ID 与任务定义版本；
 - 用户指定的正式剧本真实路径、revision、SHA-256 及实际覆盖范围；
@@ -27,7 +27,7 @@ T02/T03 的启动、暂停、恢复和授权沿用既有 production-state.json �
 - 仅在实际依赖时引用 P10 资产及其他专业源的 ID/版本；
 - 证据来自剧本、P11 结构对象、专业源稿、真实媒体还是推断。
 
-直接消费剧本时，按 storyboard-development 现行契约取得真实 script-input revision/SHA-256，并在 P11 N2D-RECORD 的既有 `uses` 中登记 Ref（scope、artifact_id、record_id、revision、sha256）。间接消费沿既有 build_dependency 追踪。不得猜版本、用文件名代替版本、刷新旧消费基线或发明新引用字段。
+直接消费剧本时，按 storyboard-development 现行契约取得真实 script-input revision/SHA-256，并在 P11 独立 records JSON 的 `uses` 中登记 Ref（scope、artifact_id、record_id、revision、sha256）。间接消费沿既有 build_dependency 追踪。不得猜版本、用文件名代替版本、刷新旧消费基线或发明新引用字段。
 
 ### 1.3 事实与解释
 
@@ -62,9 +62,9 @@ T02/T03 的启动、暂停、恢复和授权沿用既有 production-state.json �
 
 ### 2.1 唯一主产物
 
-P11 正式主产物仍是 storyboard-development 负责的文字分镜源稿。归档根目录读取项目配置的 `parts.production.output_paths.storyboards`；未声明时沿用既有默认目录 `P11-storyboards`。分集作品沿用既有命名；非分集作品使用已确认的稳定场次号/批次号，不伪造集号。
+P11 正式分镜固定为 P11-storyboards/<WL>/SC000001.md（一场一文件，SC六位稳定编号）；实际生产面板使用 panels/SC000001.md，独立审查使用 reviews/SC000001.md；每文件与 records/<WL>/P11/ 下同相对路径 JSON 一一对应，不使用分集源稿、批次号或旧路径回落。
 
-DIR 不建立第二个导演读本文件、信息矩阵数据库、情绪曲线文件、视觉母题台账或单独的导演版本。T01 正式设计写入对应 storyboard Markdown 源稿中 N2D-RECORD JSON 围栏之后的正文，以稳定标题、范围定位及 scene/beat ID 关联；不得把自然语言分析塞入结构化 JSON。项目尚无 P11 storyboard artifact 时，按现有 P11 项目配置/登记流程建立主产物，不另开目录。
+DIR 不建立第二个导演读本文件、信息矩阵数据库、情绪曲线文件、视觉母题台账或单独的导演版本。T01 正式设计写入对应 storyboard Markdown 源稿的稳定标题正文，以稳定标题、范围定位及 scene/beat ID 关联；不得把自然语言分析塞入结构化 JSON。项目尚无 P11 storyboard artifact 时，按现有 P11 项目配置/登记流程建立主产物，不另开目录。
 
 ### 2.2 既有结构对象的引用边界
 
@@ -254,6 +254,6 @@ DIR 不直接决定 shot 的 camera、planned_duration、切点或 state_event_r
 
 ## 12. 独立只读证据登记
 
-P11 独立只读诊断（T02）与专业审查（T03）须在既有 P11 输出路径登记独立 `professional_review` artifact（phase_anchor=`N2D-P11`），每文件恰一条同 kind 的 N2D-RECORD。记录包含 id、kind、instance_id、task_id、definition_version、mode、range、locator、script_revision、script_sha256、source_refs（artifact_id/revision/sha256）、findings（每项 locator/criterion/evidence/finding/responsibility，可空列表）、conclusion。项目及工作线由登记提供。使用 `project query --kind professional_review` 查询；完成时提交该证据 artifact 的版本及哈希，必须匹配当前任务及源稿。
+P11 独立只读诊断（T02）与专业审查（T03）须在既有 P11 输出路径登记独立 `professional_review` artifact（phase_anchor=`N2D-P11`），每工作线每场使用 reviews/SC000001.md 及独立 JSON 对，同一文件按 instance_id 保存各次正式审查记录。记录包含 id、kind、instance_id、task_id、definition_version、mode、range、locator、script_revision、script_sha256、source_refs（artifact_id/revision/sha256）、findings（每项 locator/criterion/evidence/finding/responsibility，可空列表）、conclusion。项目及工作线由登记提供。使用 `project query --kind professional_review` 查询；完成时提交该证据 artifact 的版本及哈希，必须匹配当前任务及源稿。
 
 不得写回被审对象、建立生产构建依赖或将专业结论等同阶段验收。历史证据保留，不阻塞生产索引。同源 artifact ID 或路径拒绝（`TASK_READONLY_EVIDENCE_REQUIRED`）；证据身份或版本不匹配不得完成。

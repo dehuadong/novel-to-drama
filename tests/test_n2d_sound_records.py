@@ -72,11 +72,11 @@ class P13SoundRecordIndexTests(unittest.TestCase):
         write_records(self.root / "other-line.md", [
             sound_record("VOICE-OTHER", "voice_profile")
         ])
-        state = {'artifacts': [{'artifact_id': 'p13-sound-source', 'path': 'p13-sound.md', 'revision': 'p13-r1', 'kind': 'audio_editing_plan', 'workline': 'line-a'}, {'artifact_id': 'p13-other-line', 'path': 'other-line.md', 'revision': 'other-r1', 'kind': 'audio_editing_plan', 'workline': 'line-b'}], 'schema_version': 1, 'production_project_id': 'synthetic-sound-project', 'script_input': {'path':'script.md','revision':'script-r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}
+        state = {'artifacts': [{'artifact_id': 'p13-sound-source', 'path': 'p13-sound.md', 'revision': 'p13-r1', 'kind': 'audio_editing_plan', 'workline': 'line-a'}, {'artifact_id': 'p13-other-line', 'path': 'other-line.md', 'revision': 'other-r1', 'kind': 'audio_editing_plan', 'workline': 'line-b'}], 'schema_version': 2, 'production_project_id': 'synthetic-sound-project', 'script_input': {'path':'script.md','revision':'script-r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}
         (self.root / "production-state.json").write_text(
             json.dumps(state, ensure_ascii=False), encoding="utf-8"
         )
-        config = {'schema_version': 1, 'production_project_id': 'synthetic-sound-project', 'title': 'Synthetic P13 sound records', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-r1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}
+        config = {'schema_version': 2, 'production_project_id': 'synthetic-sound-project', 'title': 'Synthetic P13 sound records', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-r1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}
         self.config = self.root / "production-project.json"
         self.config.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
 

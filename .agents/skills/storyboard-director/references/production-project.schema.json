@@ -12,11 +12,12 @@
     "script_input",
     "production_spec",
     "output_paths",
-    "state_file"
+    "state_file",
+    "records_root"
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 2
     },
     "production_project_id": {
       "type": "string",
@@ -52,7 +53,8 @@
           }
         },
         "workline": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$"
         },
         "authorization_note": {
           "type": "string"
@@ -97,22 +99,58 @@
         "video_model": {
           "type": "object",
           "additionalProperties": false,
-          "required": ["model_key", "source"],
+          "required": [
+            "model_key",
+            "source"
+          ],
           "properties": {
-            "model_key": {"type": "string", "pattern": "\\S"},
-            "source": {"enum": ["confirmed", "default_execution_path"]}
+            "model_key": {
+              "type": "string",
+              "pattern": "\\S"
+            },
+            "source": {
+              "enum": [
+                "confirmed",
+                "default_execution_path"
+              ]
+            }
           }
         }
       }
     },
     "output_paths": {
       "type": "object",
-      "additionalProperties": {
-        "type": "string"
+      "required": [
+        "assets",
+        "storyboards",
+        "video_prompts",
+        "audio_prompts",
+        "delivery"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "assets": {
+          "const": "P10-assets"
+        },
+        "storyboards": {
+          "const": "P11-storyboards"
+        },
+        "video_prompts": {
+          "const": "P12-video-prompts"
+        },
+        "audio_prompts": {
+          "const": "P13-audio-prompts"
+        },
+        "delivery": {
+          "const": "P14-delivery"
+        }
       }
     },
     "state_file": {
       "const": "production-state.json"
+    },
+    "records_root": {
+      "const": "records"
     }
   }
 }

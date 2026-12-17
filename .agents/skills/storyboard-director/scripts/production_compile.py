@@ -214,3 +214,47 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         from production_audio import compile_audio
         return compile_audio(payload)
     raise ConfigError("UNSUPPORTED_COMPILE_KIND", str(kind))
+
+
+def compile_registered(kind, config, workline, artifact, record):
+    """Read the frozen, registered professional text directly; I02 owns rendering policy."""
+    from pathlib import Path
+    from production_project import records
+    from production_records import locator_text, digest
+    from production_state import inside
+    data, root, rows, diagnostics = records(config, workline)
+    matches = [r for r in rows if r["scope"]["workline"] == workline
+               and r["source_locator"]["artifact_id"] == artifact and r["id"] == record]
+    if len(matches) != 1:
+        raise ConfigError("REGISTERED_RECORD_NOT_FOUND", record)
+    row = matches[0]
+    kinds = {"image": {"image_target"}, "preview": {"panel", "previs_prompt"},
+             "storyboard": {"storyboard"}, "video": {"generation_segment"},
+             "audio": {"soundscape", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"},
+             "package": {"delivery_manifest"}}
+    if row["kind"] not in kinds[kind]:
+        raise ConfigError("COMPILE_KIND_MISMATCH", record)
+    if any(d["code"] in ("CROSS_WORKLINE_REFERENCE", "UNRESOLVED_REFERENCE", "STALE_REFERENCE") for d in diagnostics):
+        raise ConfigError("UNVERIFIED_PROJECT_REFERENCES", str(diagnostics))
+    loc = row["source_locator"]
+    path = inside(root, loc["path"])
+    machine = inside(root, loc["record_path"])
+    if kind in ("image", "video") and loc["locator"]["block"] == 0:
+        raise ConfigError("PROMPT_BLOCK_REQUIRED", record)
+    prompt, _ = locator_text(path.read_text(encoding="utf-8"), loc["locator"])
+    guards = [{"path": str(path), "sha256": row["version"]["sha256"]},
+              {"path": str(machine), "sha256": row["record_sha256"]}]
+    # Guard every registered source, not only the selected prompt, against overwrite.
+    from production_state import read_json, script_path
+    state = read_json(root / data["state_file"])
+    for a in state["artifacts"]:
+        for field, sha in (("path","sha256"),("record_path","record_sha256")):
+            guard = {"path": str(inside(root,a[field])), "sha256": a[sha]}
+            if guard not in guards:
+                guards.append(guard)
+    script = script_path(root,data)
+    guards.append({"path":str(script),"sha256":digest(script.read_bytes())})
+    for file in (Path(config).resolve(), root / data["state_file"]):
+        guards.append({"path": str(file), "sha256": digest(file.read_bytes())})
+    return {"prompt": prompt, "scope": row["scope"], "sources": [loc | row["version"]],
+            "record_id": record, "kind": row["kind"]}, guards

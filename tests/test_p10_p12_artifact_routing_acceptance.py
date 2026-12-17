@@ -56,10 +56,9 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                 "店主仍在柜台后；两名巡夜差役进入大堂，旅客短暂停手后继续收拾行李。",
                 encoding="utf-8")
             config.write_text(json.dumps({
-                "schema_version": 1, "production_project_id": PROJECT, "title": "B04 isolated sample",
+                "schema_version": 2, "production_project_id": PROJECT, "title": "B04 isolated sample",
                 "production_root": ".", "state_file": "production-state.json",
-                "output_paths": {"assets": "P10-assets", "storyboards": "P11-storyboards",
-                                 "video_prompts": "P12-video-prompts"},
+                "output_paths": {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records",
                 "scope": {"enabled_phases": ["P10", "P11", "P12"], "workline": WORKLINE},
                 "script_input": {"path": str(script), "revision": "script-r1", "external_read_only": True,
                                  "scope": "episode-001"},
@@ -173,7 +172,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                               "revision": "r1", "kind": "generation_segments", "workline": WORKLINE})
 
             state_path.write_text(json.dumps({
-                "schema_version": 1, "production_project_id": PROJECT,
+                "schema_version": 2, "production_project_id": PROJECT,
                 "script_input": {"path": str(script), "revision": "script-r1", "read_only": True},
                 "phases": [{"phase": phase, "lifecycle": "pending", "review_status": "not_started"}
                            for phase in ("P10", "P11", "P12")],

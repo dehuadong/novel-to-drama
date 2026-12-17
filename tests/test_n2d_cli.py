@@ -22,10 +22,10 @@ class CLITests(unittest.TestCase):
             config = root / "production-project.json"
             source = root / "input.json"
             (root / "script.txt").write_text("script", encoding="utf-8")
-            source.write_text(json.dumps({"schema_version": 1, "production_project_id": "x", "title": "x",
+            source.write_text(json.dumps({"schema_version": 2, "production_project_id": "x", "title": "x",
                 "production_root": ".", "scope": {"enabled_phases": ["P10","P11"], "authorization_note": "test"},
                 "script_input": {"path": "script.txt", "revision": "1", "scope": "all", "external_read_only": False},
-                "production_spec": {"format": "short"}, "output_paths": {}, "state_file": "production-state.json"}), encoding="utf-8")
+                "production_spec": {"format": "short"}, "output_paths": {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", "state_file": "production-state.json"}), encoding="utf-8")
             args = ("init", "--config", config, "--input", source)
             self.assertFalse(self.invoke(*args)["result"]["applied"])
             self.assertFalse(config.exists())

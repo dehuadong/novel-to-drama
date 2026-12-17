@@ -20,7 +20,7 @@ class ConfiguredValidationTests(unittest.TestCase):
             script = root / "script.txt"
             script.write_text("script")
             config = root / "production-project.json"
-            data = {'schema_version': 1, 'production_project_id': 'x', 'title': 'x', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short'}, 'output_paths': {}, 'state_file': 'production-state.json'}
+            data = {'schema_version': 2, 'production_project_id': 'x', 'title': 'x', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short'}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}
             initialize(config, data, apply=True)
             result = validate_configured(config, "production", "P10")
             self.assertTrue(all(c["status"] == "PASS" for c in result["checks"]))
@@ -34,7 +34,7 @@ class ConfiguredValidationTests(unittest.TestCase):
             root = Path(directory)
             (root / "script.txt").write_text("script")
             config = root / "production-project.json"
-            data = {'schema_version': 1, 'production_project_id': 'x', 'title': 'x', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short'}, 'output_paths': {}, 'state_file': 'production-state.json'}
+            data = {'schema_version': 2, 'production_project_id': 'x', 'title': 'x', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short'}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}
             initialize(config, data, apply=True)
             state_path = root / "production-state.json"
             state = json.loads(state_path.read_text())

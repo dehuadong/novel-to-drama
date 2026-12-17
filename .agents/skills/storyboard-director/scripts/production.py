@@ -44,9 +44,10 @@ def main(argv=None):
     prompt = sub.add_parser("prompt-check")
     prompt.add_argument("--input", required=True)
     project = sub.add_parser("project")
-    project.add_argument("action", choices=["query", "context", "affected", "handoff", "resume"])
+    project.add_argument("action", choices=["query", "context", "affected", "handoff", "resume", "migrate-layout"])
     project.add_argument("--config", required=True)
-    project.add_argument("--workline", required=True)
+    project.add_argument("--workline")
+    project.add_argument("--apply", action="store_true")
     project.add_argument("--kind")
     project.add_argument("--id")
     project.add_argument("--at")
@@ -55,12 +56,14 @@ def main(argv=None):
     project.add_argument("--impact-reviewed", action="store_true")
     compile_command = sub.add_parser("compile")
     compile_sub = compile_command.add_subparsers(dest="compile_kind", required=True)
-    for compile_kind in ("image", "preview", "video", "audio", "package"):
+    for compile_kind in ("image", "preview", "storyboard", "video", "audio", "package"):
         command = compile_sub.add_parser(compile_kind)
-        command.add_argument("--input", required=True)
+        command.add_argument("--input")
+        command.add_argument("--artifact")
+        command.add_argument("--record")
         command.add_argument("--output")
         command.add_argument("--format", choices=["json", "text"], default="json")
-        if compile_kind in ("image", "preview", "video", "audio", "package"):
+        if compile_kind in ("image", "preview", "storyboard", "video", "audio", "package"):
             command.add_argument("--config")
             command.add_argument("--workline")
     video_check = sub.add_parser("video-check")
@@ -166,7 +169,38 @@ def main(argv=None):
             finally:
                 if temp is not None:
                     temp.unlink(missing_ok=True)
+        if args.operation == "project" and args.action == "migrate-layout":
+            from production_migration import migrate_layout
+            result = migrate_layout(args.config, args.apply)
+            envelope["result"] = result
+            if result["blockers"]:
+                envelope["status"], code = "PARTIAL", 2
+            print(json.dumps(envelope, ensure_ascii=False))
+            return code
+        if args.operation == "project" and not args.workline:
+            raise ConfigError("MISSING_FIELD", "workline")
+        if args.operation == "compile" and any((args.config, args.workline, args.artifact, args.record)):
+            if not all((args.config, args.workline, args.artifact, args.record)) or args.input:
+                raise ConfigError("INVALID_PROJECT_COMPILE", "registered config/workline/artifact/record required; no duplicate input")
+            from production_compile import compile_registered
+            result, guards = compile_registered(args.compile_kind, args.config, args.workline, args.artifact, args.record)
+            envelope["result"] = result
+            envelope["scope"] = result["scope"]
+            envelope["input_versions"] = {"resolved": result["sources"]}
+            from production_state import verify_source_guards
+            verify_source_guards(guards)
+            rendered = result["prompt"] if args.format == "text" else json.dumps(envelope, ensure_ascii=False)
+            if args.output:
+                from production_state import inside
+                target = Path(args.output).resolve()
+                if any(target == Path(g["path"]).resolve() for g in guards):
+                    raise ConfigError("OUTPUT_SOURCE_COLLISION", str(target))
+                atomic_write(args.output, rendered, None, None, guards)
+            print(rendered)
+            return 0
         if args.operation == "compile":
+            if not args.input:
+                raise ConfigError("MISSING_FIELD", "input")
             source_guards = []
             model_selection = None
             model_config_guard = None
