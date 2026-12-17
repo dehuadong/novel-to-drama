@@ -40,7 +40,7 @@ description: 从导演角度解读获准剧本，设计、诊断、获授权修�
 | 可见物证、环境/道具叙事、视觉母题、隐喻、重复变奏、对照或留白 | visual_rhetoric=true，`references/visual-narrative-and-rhetoric.md#N2D-P11-DIR-M07`；存在泄漏/揭示问题时同时设 audience_information=true |
 | 类型承诺、媒介策略、跨集/全片叙事尺度，或全剧导演读本 | genre_medium=true，`references/genre-and-medium-strategy.md#N2D-P11-DIR-M08`；全剧读本同时设 dramatic_beats=true；实际涉及张力、时空或信息时分别触发 |
 | 存在或者检查 VO、OS、画外对白、声画反差与叙述声部 | vo_os=true，`references/vo-os-narrative-information.md#N2D-P11-DIR-M09`，同时完整读 N2D-P11-DIR-M02 及 N2D-P11-DIR-M03 |
-| `cross_professional_review=true`：跨专业转交、跨责任源授权修订或影响分析 | 完整读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
+| `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | 完整读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 | `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务 | 完整读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 与 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` |
 | T02 diagnosis / T03 review | 完整读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`（`n2d-p11-professional-review-evidence`）；T02 revision 不登记为独立诊断证据 |
 
