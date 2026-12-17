@@ -1776,7 +1776,8 @@ class FantasyResourceTests(unittest.TestCase):
         for n in range(1, 4):
             tid = f"N2D-P11-FANTASY-T{n:02d}"
             base = self.assemble(n)
-            expected_base = {tid.lower(), self.prefix + "m01", self.prefix + "m07", "n2d-p11-m01"}
+            expected_base = {tid.lower(), self.prefix + "m01", self.prefix + "m07", "n2d-p11-m01",
+                             "p11-horizontal-call-contract"}
             if n >= 2:
                 expected_base.add("n2d-p11-professional-review-evidence")
             self.assertEqual(set(base), expected_base)
