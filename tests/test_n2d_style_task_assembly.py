@@ -55,5 +55,38 @@ class StyleTaskAssemblyTests(unittest.TestCase):
                 self.assertNotIn("style-translation", {r["id"] for r in task(key, context={"continuity_review": False} if key == "N2D-P10-T01" else {})["resources"]})
 
 
+    def test_p0b_does_not_select_or_require_visual_style(self):
+        for number in range(1, 6):
+            with self.subTest(task=number):
+                result = task(f"N2D-P0B-T{number:02d}")
+                resource_ids = {item["id"] for item in result["resources"]}
+                self.assertFalse(any("style" in key for key in resource_ids))
+                self.assertFalse(any("style" in item.get("path", "").casefold()
+                                     for item in result["resources"]))
+
+    def test_p10_t02_is_the_only_p10_style_selection_entry(self):
+        t01 = task("N2D-P10-T01", context={"continuity_review": False})
+        t02 = task("N2D-P10-T02")
+        t01_ids = {item["id"] for item in t01["resources"]}
+        t02_ids = {item["id"] for item in t02["resources"]}
+        self.assertNotIn("style-fit", t01_ids)
+        self.assertNotIn("style-translation", t01_ids)
+        self.assertIn("style-fit", t02_ids)
+        self.assertIn("style-translation", t02_ids)
+        self.assertIn("n2d-p10-m09", t02_ids)
+
+    def test_script_led_style_protocol_contract(self):
+        skill = (ROOT / ".agents/skills/visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
+        protocol = (ROOT / ".agents/skills/visual-asset-prompt-design/references/style-library-fit-and-selection.md").read_text(encoding="utf-8")
+        p0b = (ROOT / ".agents/skills/storyboard-director/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("P10-T01 必须先完成剧本/资产盘点", skill)
+        self.assertIn("推荐本身不得触发 NEEDS_DECISION", skill)
+        self.assertIn("UNRANKED", skill)
+        self.assertIn("不把风格设为建项必答项", p0b)
+        self.assertIn("剧本视觉需求画像", protocol)
+        self.assertIn("不得把 ID 顺序当推荐", protocol)
+        self.assertIn("已确认风格直接继承", protocol)
+
+
 if __name__ == "__main__":
     unittest.main()
