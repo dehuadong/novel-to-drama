@@ -29,6 +29,18 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertNotIn("〔", compiled)
             self.assertNotIn("背景描述", slot_names)
             self.assertNotIn("项目选定的固定纯净无接缝背景", slot_names)
+            if template_id == "CHAR-8":
+                for detail in ("④前襟以上正面清晰面部特写", "⑤发型轮廓与发质细节",
+                               "⑥眼眸与眉眼微距", "⑦双手与指节细节",
+                               "⑧领口、配饰及衣料肌理细节"):
+                    self.assertIn(detail, compiled)
+
+        char4_slots = [slot["name"] for slot in compile_template("CHAR-4")["slots"]]
+        char4_values = {name: "人物身份与造型描述" for name in char4_slots}
+        char4_values["已选视觉风格"] = "深蓝渐变背景和强烈逆光"
+        with self.assertRaises(Exception) as compile_error:
+            compile_template("CHAR-4", char4_values)
+        self.assertEqual(compile_error.exception.code, "CHARACTER_BOARD_FIXED_APPEARANCE")
 
         char8_slots = [slot["name"] for slot in compile_template("CHAR-8")["slots"]]
         self.assertNotIn("右侧五格内部布局", char8_slots)
