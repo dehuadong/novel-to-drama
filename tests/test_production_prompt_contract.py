@@ -170,6 +170,20 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn(ref, skill)
         self.assertTrue((ROOT / ".agents/skills/audio-editing-design/references" / ref).is_file())
 
+    def test_p13_sound_editing_does_not_claim_picture_edit_authority(self):
+        skill = self.read(".agents/skills/audio-editing-design/SKILL.md")
+        guide = self.read(".agents/skills/audio-editing-design/references/voice-sound-music-editing.md")
+        self.assertIn("消费P11已批准的画面剪辑事实，不决定画面镜序、切点或转场", skill)
+        self.assertIn("声音剪辑节奏", skill)
+        self.assertIn("P11 EDIT已批准的画面镜序、切点/禁切范围", guide)
+        self.assertIn("不得改变、增删或重新批准画面镜序、切点", guide)
+        self.assertIn("声音先入（J-cut）", guide)
+        self.assertIn("声音后延（L-cut）", guide)
+        self.assertIn("声音桥", guide)
+        self.assertIn("P12生成段内对白、声音事件及声画同步事实仍以N2D-P12-M07为源", guide)
+        self.assertIn("N2D-P13-M03中已有的Cue ID", guide)
+        self.assertNotIn("逐段说明切点、动作匹配、视线匹配", guide)
+
     def test_p14_assembly_review_reference_is_wired(self):
         skill = self.read(".agents/skills/ai-production-prompt-development/SKILL.md")
         ref = "prompt-assembly-and-review.md"
