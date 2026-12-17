@@ -68,7 +68,7 @@ T02以 `diagnosis` 模式执行只读诊断、T03执行 `review` 模式时，必
 | `shot_template` | 条件 | 条件 | 条件 | `n2d-p11-tpl-shot` → `N2D-P11-TPL-SHOT` | 正式镜头模板确实用于当前交付时 |
 | `storyboard_previsualization` | 条件 | 条件 | 条件 | `n2d-p11-m08` → `N2D-P11-M08`；`n2d-p11-tpl-panel` → `N2D-P11-TPL-PANEL` | 面板预演、镜头/相位映射确实进入任务时 |
 | `segment_boundary` | 条件P12 | 条件BLOCK+P12 | 条件P12 | `n2d-p11-block-m06` → `N2D-P11-BLOCK-M06`；`n2d-p12-m06` → `N2D-P12-M06`；`n2d-p12-tpl-boundary` → `N2D-P12-TPL-BOUNDARY` | 跨生成段交接或P12空间反馈涉及段缝；T01/T03的 `N2D-P11-BLOCK-M06`已基线加载，T02由此条件加载 |
-| `upstream_recovery` | 条件 | 条件 | 条件 | `n2d-p11-professional-review-contract` | 跨阶段/跨任务回退与原任务恢复；横向实例/恢复规则沿用基础必读契约 |
+| `upstream_recovery` | 条件 | 条件 | 条件 | `n2d-p11-professional-review-contract`（`storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`） | 跨阶段/跨任务回退与原任务恢复；横向实例/恢复规则沿用基础必读契约 |
 | T02 `diagnosis` / T03 `review` | 不适用 | 必需证据规则 | 必需证据规则 | `n2d-p11-professional-review-evidence` → `N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE` | T02诊断与T03审查登记独立 `professional_review` artifact；T02 revision不冒充诊断/审查 |
 
 共享专业模块的传递依赖随资源装配读取，不等于已执行对应专业任务。需要改变摄影、表演、复杂动作或术法事实时，依实际问题调用 `cinematography-design`、`acting-performance-design`、`realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design` 对应专业方法；仅在获得相应授权后由责任源修订。涉及复杂影视动作须读取适用的共享动作构思方法。涉及剪辑与生成段策略分别交 `editing-and-transition-design` 和 `shot-prompt-design`；不在调度中另定切点、模型规则或生成边界。不得仅因机械条件未填写而跳过正文必读要求。
