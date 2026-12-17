@@ -278,9 +278,11 @@ def model_capability(key, root=ROOT):
             if counts is not None:
                 raise ConfigError("INVALID_MODEL_CAPABILITIES", model_key + ": unknown reference_types requires unknown counts")
         elif (not isinstance(types, list) or any(t not in ("image", "video", "audio") for t in types)
-                or len(set(types)) != len(types) or not isinstance(counts, dict)
-                or set(counts) != set(types)
-                or any(v is not None and (type(v) is not int or v < 0) for v in counts.values())):
+                or len(set(types)) != len(types)
+                or (counts is not None and (
+                    not isinstance(counts, dict) or set(counts) != set(types)
+                    or any(v is not None and (type(v) is not int or v < 0) for v in counts.values())
+                ))):
             raise ConfigError("INVALID_MODEL_CAPABILITIES", model_key)
         if duration is not None and (type(duration) is not int or duration <= 0):
             raise ConfigError("INVALID_MODEL_CAPABILITIES", model_key + ".max_duration_seconds")
