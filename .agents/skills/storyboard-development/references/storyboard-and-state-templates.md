@@ -429,7 +429,7 @@ N2D-P11-M08 不是所有 P11 任务的必经步骤。N2D-P11-T04 必须显式填
 | P10身份、服装、道具/场景资产版本或风格基准变化 | 引用该资产的所有受影响面板/线稿/预演提示词 | 重新查询 canonical asset ref 和版本；不得沿用过期参考图 |
 | P12生成段、时间映射或参考接线变化 | 只复核P12实际消费的面板/素材映射 | P12拥有生成段和模型时间域；不反向改变N2D-P11-M08镜头/剪辑事实 |
 
-M08 派生产物的变更影响与原任务恢复统一遵循 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 第7—8节及横向调用契约。M08只补充本域定位：保留原T04实例、源稿revision、受影响的panel/line-art/previs artifact及其source_refs；责任源修订后回到原面板/附件位置，只复验实际受影响的映射和呈现。纯诊断不写回；授权修订不顺手改写M07、专业包或P12源稿。
+N2D-P11-M08 派生产物的变更影响与原任务恢复统一遵循 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 第7—8节及横向调用契约。M08只补充本域定位：保留原T04实例、源稿revision、受影响的panel/line-art/previs artifact及其source_refs；责任源修订后回到原面板/附件位置，只复验实际受影响的映射和呈现。纯诊断不写回；授权修订不顺手改写N2D-P11-M07、专业包或P12源稿。
 
 ### 10. 面板提示词模板｜生产故事板
 
@@ -549,7 +549,7 @@ M08 派生产物的变更影响与原任务恢复统一遵循 `storyboard-develo
 
 N2D-P11-M09负责P11整场审查的范围组织、九项审查域分配、专业结论汇总、跨专业冲突协调及局部返工编排。它不拥有各专业判据，不代替专业包执行诊断/审查，不是统一评分器、第二套问题数据库、状态机或事实台账。专业结论必须由对应责任包按自己的完整方法作出。
 
-所有M09整场审查、跨专业协调和局部返工任务必须完整读取本节、`storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 及本次实际被审对象和版本。按实际审查域读取下表指定的专业方法与事实源；不适用的审查域说明不触发依据，不无差别装配全部专业包。
+所有N2D-P11-M09整场审查、跨专业协调和局部返工任务必须完整读取本节、`storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 及本次实际被审对象和版本。按实际审查域读取下表指定的专业方法与事实源；不适用的审查域说明不触发依据，不无差别装配全部专业包。
 
 - 涉及导演叙事判断时，调用 `N2D-P11-DIR-T03`；涉及整场导演目标、节拍组织或切点授权时读取 `storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01`。
 - 涉及逐镜、动作相位、动态状态或实例时读取本文件 `N2D-P11-M07`、`N2D-P11-TPL-SHOT`、`N2D-P11-TPL-STATE`及 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`。
@@ -558,7 +558,7 @@ N2D-P11-M09负责P11整场审查的范围组织、九项审查域分配、专业
 - 涉及生成段、模型契约或提示词质量时，交P12对应任务及 `N2D-P12-M08`；涉及配音、音效、音乐或混音时，读取 `N2D-P13-M01`—`N2D-P13-M04`。`N2D-P11-M09` 只核对P11交接事实，不代替P12/P13审查。
 - 直接消费剧本正文时，按P11入口取得真实revision/SHA-256，并沿既有N2D-RECORD uses登记；不得从会话摘要或文件名猜测版本。
 
-### 2. M09整场审查与协调流程
+### 2. N2D-P11-M09整场审查与协调流程
 
 1. **固定范围与基线。** 确认项目/工作线、剧本和源稿版本、实际覆盖的集/场/节拍/镜/相位/状态事件/面板/生成段，以及未覆盖范围。
 2. **判定审查域。** 按下表逐项判断适用性，明确哪些需要专业包独立判断；不适用项写明理由，不把未执行的检查默认为通过。
