@@ -40,7 +40,7 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 | 涉及动态实体、人物/道具状态及跨镜事实 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`和实际状态源 |
 | 涉及真实空间/机位、动作机制或表演事实 | 分别调用 `scene-blocking-design`、`cinematography-design`、`realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design` 或 `acting-performance-design` 对应完整方法；剪辑不代替其专业判据 |
 | `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | `n2d-p11-professional-review-contract`（`N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`） |
-| `upstream_recovery=true`：跨阶段/跨任务回退与原任务恢复 | `n2d-p11-professional-review-contract`；横向实例与恢复规则沿用基础必读契约 |
+| `upstream_recovery=true`：跨阶段/跨任务回退与原任务恢复 | `n2d-p11-professional-review-contract`（`storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`）；横向实例与恢复规则沿用基础必读契约 |
 | T02 diagnosis / T03 review | `n2d-p11-professional-review-evidence`（`N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`）；T02 revision 不登记为独立诊断证据 |
 
 ## 独立任务装配契约
