@@ -363,7 +363,7 @@ N2D-P11-M08 不是所有 P11 任务的必经步骤。N2D-P11-T04 必须显式填
 - 禁止增加未在剧本、资产或已批准设计中出现的人物、道具、事件、动作结果或空间结构；
 - 面板内容与源镜/相位一致，摄影变化不改写世界状态。
 
-当前 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile preview --input FILE` 编译的是专业人员已经选定的面板文字和版式，并返回可复制的提示词及映射；它不生成图片，也不验证图像内容。项目模式需要传入 `--config`、`--workline`，使用已登记的 `storyboard_ref` 和 canonical references。编译结果中的 `semantic_status=NEEDS_REVIEW`、`media_readiness=NOT_APPLICABLE`、`acceptance_status=NOT_ACCEPTED` 是状态提示，不得改写成语义已通过或媒体已生成。
+项目模式使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile preview --config FILE --workline WL --artifact ARTIFACT_ID --record RECORD_ID`，读取已登记面板及其 Markdown 定位，不生成图片，也不验证图像内容。无配置的 `compile preview --input FILE` 仅用于纯数据开发夹具。编译结果中的 `semantic_status=NEEDS_REVIEW`、`media_readiness=NOT_APPLICABLE`、`acceptance_status=NOT_ACCEPTED` 是状态提示，不得改写成语义已通过或媒体已生成。
 
 ### 5. 剧情推演格：场级叙事概览
 
@@ -443,7 +443,7 @@ N2D-P11-M08 派生产物的变更影响与原任务恢复统一遵循 `storyboar
 
 #### 10.1 编译器输入与输出边界
 
-当前 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile preview --input FILE` 的输入契约为：
+纯数据开发夹具 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile preview --input FILE` 的输入契约为（作品项目以已登记 MD/JSON 对为准）：
 - `schema_version=1`；
 - `storyboard`：通过 `<SKILLS_DIR>/storyboard-director/scripts/production.py storyboard validate` 的现有故事板结构；
 - `source_versions.storyboard`：必填的源故事板版本；
