@@ -116,7 +116,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 with self.subTest(task=task_id, mode="upstream-recovery"):
                     recovery_ids = ids(task(task_id, context={**context, "upstream_recovery": True}))
                     self.assertIn("n2d-p11-professional-review-contract", recovery_ids)
-                    self.assertIn("workflow-anchors", recovery_ids)
+                    self.assertNotIn("workflow-anchors", recovery_ids)
 
     def test_dir_registered_method_payloads_match_i01_files(self):
         names = ("script-interpretation.md", "narrative-perspective.md",
