@@ -1074,7 +1074,7 @@ class ResourceTests(unittest.TestCase):
             recovered = task(task_id, context={"upstream_recovery": True})
             recovered_ids = [item["id"] for item in recovered["resources"]]
             self.assertIn(review_id, recovered_ids)
-            self.assertIn("workflow-anchors", recovered_ids)
+            self.assertNotIn("workflow-anchors", recovered_ids)
         for invalid in (1, "true"):
             with self.assertRaises(ConfigError) as error:
                 task("N2D-P11-CAM-T02", context={"cross_professional_review": invalid})
@@ -1390,7 +1390,7 @@ class ResourceTests(unittest.TestCase):
             "white_block": {"n2d-p10-m08", "n2d-p10-tpl-white-block"},
             "director_review": {"n2d-p11-m09"},
             "cross_professional_review": {"n2d-p11-professional-review-contract"},
-            "upstream_recovery": {"n2d-p11-professional-review-contract", "workflow-anchors"},
+            "upstream_recovery": {"n2d-p11-professional-review-contract"},
         }
         root = Path(__file__).resolve().parents[1]
         registry = index(root, "resource-registry.json", "resources")
@@ -1512,7 +1512,9 @@ class ResourceTests(unittest.TestCase):
                              "n2d-p12-tpl-boundary", "n2d-p12-tpl-segment",
                              "n2d-p12-tpl-sound", "n2d-p13-t04",
                              "n2d-p11-block-m05", "n2d-p11-cam-m04",
-                             "n2d-p11-tpl-panel", "workflow-anchors"} <= set(ids))
+                             "n2d-p11-tpl-panel", "n2d-p11-professional-review-contract",
+                             "p11-horizontal-call-contract"} <= set(ids))
+            self.assertNotIn("workflow-anchors", ids)
             self.assertFalse(any(re.fullmatch(r"n2d-p11-(act|cam|block|real|martial|fantasy)-t[0-9]+", x)
                                  for x in ids))
             self.assertEqual(result["dependencies"], [])
@@ -1608,7 +1610,7 @@ class ResourceTests(unittest.TestCase):
             "prop_interaction": "block-m05 real-m02", "shot_assembly": "edit-m02",
             "transition_design": "edit-m03", "continuity_boundary": "edit-m04",
             "cross_professional_review": "professional-review-contract",
-            "upstream_recovery": "professional-review-contract workflow-anchors",
+            "upstream_recovery": "professional-review-contract",
         }
         tid = "N2D-P11-REAL-T01"
         self.assertEqual(set(task(tid)["optional_context_choices"]), set(cases))
@@ -1846,8 +1848,9 @@ class FantasyResourceTests(unittest.TestCase):
             self.assertTrue({"n2d-p11-m07", "n2d-p11-tpl-state", "n2d-p11-world-state-contract"} <= data.keys())
         data = self.assemble(3, upstream_recovery=True, director_review=True, complex_action=True,
                              dynamic_cast=True, storyboard_previsualization=True)
-        self.assertTrue({"workflow-anchors", "n2d-p11-professional-review-contract", "n2d-p11-m09",
-                         "n2d-p11-tpl-panel"} <= data.keys())
+        self.assertTrue({"n2d-p11-professional-review-contract", "n2d-p11-m09",
+                         "n2d-p11-tpl-panel", "p11-horizontal-call-contract"} <= data.keys())
+        self.assertNotIn("workflow-anchors", data)
 
     def test_invalid_decisions_and_broken_section_links(self):
         for invalid in (1, "true", None, []):
