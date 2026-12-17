@@ -7,7 +7,7 @@ description: 为获准剧本中的角色设计可观察表演、身体事务、�
 
 <!-- N2D-ENTRY-P11-ACT -->
 
-本技能是 P11 横向独立专业入口，可独立接收用户指定的剧本、场次、角色、节拍、镜头或表演问题。只处理人物表演责任范围；整场导演协调由 storyboard-development 负责。
+本技能是 P11 横向独立专业入口，可独立接收用户指定的剧本、场次、角色、节拍、镜头或表演问题。只处理人物表演责任范围；整场导演协调由 storyboard-development 负责。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
 
 ## 任务入口
 
