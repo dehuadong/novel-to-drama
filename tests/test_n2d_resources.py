@@ -1293,7 +1293,7 @@ class ResourceTests(unittest.TestCase):
         skill = (root / ".agents/skills/scene-blocking-design/SKILL.md").read_text(encoding="utf-8")
         self.assertNotIn("\\n", skill)
         start = skill.index("| 条件键 | T01 设计 |")
-        end = skill.index("\\n\\n共享专业模块的传递依赖", start)
+        end = skill.index("\n\n共享专业模块的传递依赖", start)
         matrix = {}
         for line in skill[start:end].splitlines()[2:]:
             if not line.startswith("|"):
