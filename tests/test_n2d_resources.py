@@ -1385,19 +1385,97 @@ class ResourceTests(unittest.TestCase):
             "cross_professional_review": {"n2d-p11-professional-review-contract"},
             "upstream_recovery": {"n2d-p11-professional-review-contract", "workflow-anchors"},
         }
+        root = Path(__file__).resolve().parents[1]
+        registry = index(root, "resource-registry.json", "resources")
+
+        def dependency_closure(resource_ids):
+            closure = set()
+            pending = list(resource_ids)
+            while pending:
+                rid = pending.pop()
+                if rid in closure:
+                    continue
+                self.assertIn(rid, registry, f"unregistered resource: {rid}")
+                closure.add(rid)
+                pending.extend(registry[rid].get("dependencies", []))
+            return closure
+
         for n in range(1, 4):
             tid = f"N2D-P11-EDIT-T{n:02d}"
             baseline = {x["id"] for x in task(tid)["resources"]}
-            for condition, expected in cases.items():
+            for condition, expected_direct in cases.items():
                 with self.subTest(task=tid, condition=condition):
                     on = {x["id"] for x in task(tid, context={condition: True})["resources"]}
                     off = {x["id"] for x in task(tid, context={condition: False})["resources"]}
+                    expected = dependency_closure(expected_direct) - baseline
                     self.assertEqual(off, baseline)
-                    self.assertTrue(expected <= on)
-                    self.assertFalse((expected - baseline) & off)
+                    self.assertEqual(on - baseline, expected)
+                    self.assertEqual(on, baseline | expected)
             with self.assertRaises(ConfigError) as err:
                 task(tid, context={"transition_design": "yes"})
             self.assertEqual(err.exception.code, "INVALID_CONTEXT")
+
+    def test_edit_task_conditions_match_skill_matrix_and_registry(self):
+        root = Path(__file__).resolve().parents[1]
+        skill_path = root / ".agents/skills/editing-and-transition-design/SKILL.md"
+        skill = skill_path.read_text(encoding="utf-8")
+        registry = index(root, "resource-registry.json", "resources")
+        anchor_to_id = {
+            item["anchor"]: rid for rid, item in registry.items()
+            if item.get("anchor")
+        }
+
+        matrix = {}
+        for line in skill.splitlines():
+            cells = [cell.strip() for cell in line.split("|")]
+            if len(cells) < 3 or not re.fullmatch(r"[a-z_]+", cells[1]):
+                continue
+            condition = cells[1]
+            detail = cells[2]
+            anchors = set(re.findall(r"N2D-P(?:10|11|12|13|14)-[A-Z0-9-]+", detail))
+            ids = {
+                anchor_to_id[anchor] for anchor in anchors
+                if anchor in anchor_to_id
+                and not (
+                    anchor == "N2D-P11-HORIZONTAL-CALL-CONTRACT"
+                    and "workflow-anchors" in detail
+                )
+            }
+            if "workflow-anchors" in detail:
+                ids.add("workflow-anchors")
+            matrix[condition] = ids
+
+        task_maps = []
+        for n in range(1, 4):
+            tid = f"N2D-P11-EDIT-T{n:02d}"
+            definition = task(tid)
+            direct = {}
+            for item in definition["conditional_resources"]:
+                direct.setdefault(item["condition"]["key"], set()).add(item["resource_id"])
+            task_maps.append(direct)
+            self.assertEqual(set(direct), set(matrix))
+            for condition, resource_ids in direct.items():
+                # The SKILL matrix names condition-triggered entry resources.
+                # Transitive resources are supplied by the registry dependency graph
+                # and are checked separately by the exact-closure test above.
+                self.assertEqual(resource_ids, matrix[condition], condition)
+
+            for condition, resource_ids in direct.items():
+                for rid in resource_ids:
+                    self.assertIn(rid, registry)
+                    resource_item = registry[rid]
+                    anchor = resource_item.get("anchor")
+                    if rid == "workflow-anchors":
+                        anchor = "N2D-P11-HORIZONTAL-CALL-CONTRACT"
+                    if anchor:
+                        source_path = root / ".agents/skills" / resource_item["path"]
+                        source = source_path.read_text(encoding="utf-8")
+                        self.assertEqual(source.count(f"<!-- {anchor} -->"), 1, rid)
+                        self.assertIn(anchor, skill, f"{condition}: {rid} missing from SKILL matrix")
+
+        self.assertEqual(task_maps[0], task_maps[1])
+        self.assertEqual(task_maps[1], task_maps[2])
+        self.assertIn("同一矩阵适用于 T01 设计、T02 诊改、T03 独立审查", skill)
 
     def test_edit_hard_cut_does_not_require_audio_or_generation(self):
         for n in range(1, 4):

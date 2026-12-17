@@ -39,17 +39,17 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 | J-cut、L-cut、声桥、对白/反应声剪辑、静默点、音乐入出或声画诊改 | `references/audiovisual-editing.md`（`N2D-P11-EDIT-M05`）；只调整画面硬切且无声音关系时，不新增声音方案 |
 | 涉及动态实体、人物/道具状态及跨镜事实 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`和实际状态源 |
 | 涉及真实空间/机位、动作机制或表演事实 | 分别调用 `scene-blocking-design`、`cinematography-design`、`realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design` 或 `acting-performance-design` 对应完整方法；剪辑不代替其专业判据 |
-| 跨专业审查、授权、影响分析和原任务恢复 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`；跨阶段回退另读总控 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 的回退与变更传播章节 |
+| 跨专业审查、授权、影响分析和原任务恢复 | `n2d-p11-professional-review-contract`（`N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`）；跨阶段回退另读 `workflow-anchors`（`N2D-P11-HORIZONTAL-CALL-CONTRACT`）的回退与变更传播章节 |
 
 ## 独立任务装配契约
 
 所有任务必读 N2D-P11-EDIT-M01、N2D-P11-EDIT-M06、N2D-P11-M01、N2D-P11-TPL-BEAT、N2D-P11-TPL-SHOT、N2D-P11-M07、N2D-P11-TPL-STATE 与世界状态契约，并核对实际源稿；诊改与审查使用 N2D-P11-M09 的严重度约定。条件独立且可复合，发现新条件必须补读并重新装配。
 
-| 装配条件 | 成立依据及必须装配资源 |
+| 装配条件（同一矩阵适用于 T01 设计、T02 诊改、T03 独立审查） | 成立依据及必须装配资源 |
 |---|---|
 | shot_assembly | 镜序、相邻镜、节奏、省略、动作与反应组接，N2D-P11-EDIT-M02 |
 | transition_design | 转场设计、替换、诊断、风格审查或普通硬切基础选型，N2D-P11-EDIT-M03；涉及镜对取舍同时启用 shot_assembly |
-| continuity_boundary | 跨镜、跨场、跨集、跨生成段、隐藏缝、状态继承，N2D-P11-EDIT-M04、N2D-P11-EDIT-M02、N2D-P12-M02、N2D-P12-M06、N2D-P12-TPL-SEGMENT、N2D-P12-TPL-BOUNDARY |
+| continuity_boundary | 跨镜、跨场、跨集、跨生成段、隐藏缝、段界重排或状态继承，N2D-P11-EDIT-M04 |
 | audiovisual_editing | J/L切、声桥、对白、反应声、音乐、静默或声画诊改，N2D-P11-EDIT-M05 |
 | camera_geometry | 机位、轴线、视点与投影问题，N2D-P11-CAM-M02 |
 | camera_movement | 运镜及动势组接，N2D-P11-CAM-M04 |
@@ -64,8 +64,8 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 | storyboard_previsualization | 实际面板或相位映射，N2D-P11-M08、N2D-P11-TPL-PANEL |
 | white_block | 复杂空间确需白模方法，N2D-P10-M08、N2D-P10-TPL-WHITE-BLOCK |
 | director_review | 整场审查或局部返工，N2D-P11-M09 |
-| cross_professional_review | 跨专业审查、授权、影响及恢复，专业审查契约 |
-| upstream_recovery | 跨阶段回退或恢复，专业审查契约与 workflow-anchors.md 的回退与变更传播章节 |
+| cross_professional_review | 跨专业审查、授权、影响分析及原任务恢复，`n2d-p11-professional-review-contract`（`N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`） |
+| upstream_recovery | 跨阶段回退或恢复，`n2d-p11-professional-review-contract`（`N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`）及 `workflow-anchors`（`N2D-P11-HORIZONTAL-CALL-CONTRACT`）的回退与变更传播章节 |
 
 普通硬切应核对基础转场方法，但无声音关系时不得新增声画方案。段界不能授予切点、重置世界状态或重复事件。具体转场涉及专项动作时必须调用 `realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design` 专业入口并完整读取其适用方法；不能用剪辑技巧代替专业动作判据。共享资源读取不等于执行其他专业任务，条件未填不能免除正文的必读要求。
 
