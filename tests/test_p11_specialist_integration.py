@@ -105,6 +105,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 }
                 with self.subTest(task=task_id, mode="base"):
                     base_ids = ids(task(task_id, context=context))
+                    self.assertIn("p11-horizontal-call-contract", base_ids)
                     self.assertEqual("n2d-p11-professional-review-evidence" in base_ids, number >= 2)
                     self.assertNotIn("n2d-p11-professional-review-contract", base_ids)
                     self.assertNotIn("workflow-anchors", base_ids)
