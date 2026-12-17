@@ -69,19 +69,22 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
         if not workline:
             checks.append({"id": "UPSTREAM_WORKLINE", "status": "UNVERIFIED"})
         else:
-            records = state.get("artifacts", [])
-            view = scoped_artifacts(records, workline, {})
+            from production_project import records as read_records
+            _, _, indexed, diagnostics = read_records(config_path, workline)
+            enabled = {p["phase"]:p for p in state["phases"]}
             for number in range(10, int(phase[1:])):
                 upstream = f"P{number}"
-                candidates = [a for a in view["artifacts"]
-                              if a.get("phase_anchor") == "N2D-" + upstream
-                              and a.get("artifact_type") == PROMPT_OUTPUTS[upstream]
-                              and a.get("status") == "accepted" and a.get("version")]
-                valid = any(inside(root, a.get("path")).is_file() and
-                            inside(root, a.get("path")).stat().st_size for a in candidates)
-                checks.append({"id": "INPUT_" + upstream,
-                               "status": "PASS" if valid else "UNVERIFIED" if view["unresolved"] else "FAIL"})
-            checks.extend(dependency_checks(records, workline, {}))
+                if upstream not in enabled:
+                    continue
+                accepted = enabled[upstream]["lifecycle"]=="accepted" and enabled[upstream]["review_status"]=="accepted"
+                owned = [r for r in indexed if r["scope"]["workline"]==workline and
+                         r["source_locator"]["record_path"].startswith(f"records/{workline}/{upstream}/")]
+                checks.append({"id":"INPUT_"+upstream,"status":"PASS" if accepted and owned else "FAIL"})
+            blocking={"CROSS_WORKLINE_REFERENCE","UNRESOLVED_REFERENCE","STALE_REFERENCE",
+                      "REFERENCE_ARTIFACT_MISMATCH","AMBIGUOUS_REFERENCE"}
+            for issue in diagnostics:
+                checks.append({"id":issue["code"],"status":"FAIL" if issue["code"] in blocking else "UNVERIFIED",
+                               "diagnostic":issue})
     return {"project_id": data["production_project_id"], "part": part, "phase": phase, "checks": checks}
 
 

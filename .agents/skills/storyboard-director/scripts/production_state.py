@@ -584,7 +584,11 @@ def protect_managed_context(old, new):
         writable = {(item["workline"], r["artifact_id"]) for r in item["source_refs"]} if item["mode"] == "revision" else set()
         for key, row in old_rows.items():
             candidate = new_rows.get(key)
-            if candidate != row and (key not in writable or candidate is None
+            append_review = (candidate is not None and key[0] == item["workline"]
+                             and row.get("kind") == candidate.get("kind") == "professional_review"
+                             and item["mode"] in ("diagnosis", "review")
+                             and key[1] not in {r["artifact_id"] for r in item["source_refs"]})
+            if candidate != row and ((key not in writable and not append_review) or candidate is None
                                      or candidate["path"] != row["path"]
                                      or candidate.get("phase_anchor") != row.get("phase_anchor")):
                 raise Error("TASK_ARTIFACT_SCOPE_MISMATCH", str(key))

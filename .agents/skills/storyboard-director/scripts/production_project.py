@@ -81,11 +81,11 @@ def read_review_evidence(root, artifact):
 
 
 def review_records(config, workline):
-    data, root, rows, diagnostics = records(config, workline)
+    data, root, rows, diagnostics = records(config, workline, include_reviews=True)
     return data, root, [r for r in rows if r["kind"] == "professional_review"], diagnostics
 
 
-def records(config, workline, *, grants=None):
+def records(config, workline, *, grants=None, include_reviews=False):
     from production_records import read_pair, locator_text, workline as check_workline, validate_links
     check_workline(workline)
     data, root = load_config(config)
@@ -98,6 +98,8 @@ def records(config, workline, *, grants=None):
     for artifact in state["artifacts"]:
         shared = shared_with(artifact)
         if artifact["workline"] != workline and workline not in shared:
+            continue
+        if artifact["kind"] == "professional_review" and not include_reviews:
             continue
         grants[(artifact["workline"], artifact["artifact_id"])] = shared
         source, obj = read_pair(root, artifact)
@@ -153,7 +155,7 @@ def query(config, workline, kind, key=None, at=None):
         diagnostics.append({"code": "SCENE_COVERAGE_UNVERIFIED", "detail": "Only explicit scene mappings returned"})
     else:
         selected = [r for r in rows if r["kind"] == kind and (key is None or r["id"] == key or
-                    (kind == "variant" and r["payload"].get("asset_ref") == key))]
+                    (kind == "variant" and r["payload"].get("parent_asset_ref", {}).get("record_id") == key))]
     if not selected:
         diagnostics.append({"code": "NO_INDEXED_MATCH"})
     if kind in ("asset", "alias") and key and len(selected) > 1:
@@ -179,6 +181,9 @@ def build_refs(row):
               "image_target":("source_refs","asset_ref"),"storyboard":("style_ref",),
               "generation_segment":("style_ref","voice_refs","sound_refs"),
               "reference_plan":(),"previs_prompt":("style_ref","segment_ref"),
+              "soundscape":("style_ref",),"voice_profile":("script_ref","character_ref","parent_voice_ref","source_refs"),
+              "utterance":("script_ref","speaker_ref","voice_profile_ref","sound_event_ref"),
+              "edit_link":("sound_event_ref",),"bgm_cue":("sound_event_ref",),
               "delivery_manifest":("artifact_refs",),"delivery_review":("manifest_ref",)}
     for key in fields.get(row["kind"],()):
         value=payload.get(key)

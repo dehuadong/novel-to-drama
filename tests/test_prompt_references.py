@@ -111,58 +111,66 @@ class PromptReferences(unittest.TestCase):
             self.assertNotIn("master-1", result["prompt"])
             self.assertEqual(result["semantic_status"], "NEEDS_REVIEW")
 
-    def test_detail_board_resolves_project_master(self):
+    def project_fixture(self, root):
         import json
-        import tempfile
-        from production_compile import compile_prompt
-        from production_templates import compile_template
-        from production_state import ConfigError
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}), encoding="utf-8")
-            (root / "script.md").write_text("测试剧本", encoding="utf-8")
-            artifact = {"artifact_id": "A1", "path": "assets.md", "revision": "1", "kind": "asset_inventory", "workline": "A"}
-            def state():
-                (root / "production-state.json").write_text(json.dumps({'artifacts': [artifact], 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
-            record = {"id": "master-1", "kind": "image_target", "identity_id": "person-1", "template_id": "CHAR-4"}
-            def save():
-                (root / "assets.md").write_text("<!-- N2D-RECORD: master-1 -->\n\n```json\n" + json.dumps(record) + "\n```\n", encoding="utf-8")
-            state()
-            save()
-            values = {s["name"]: "明确细节" for s in compile_template("CHAR-8")["slots"] if s["required"]}
-            import subprocess
-            data = {"schema_version": 1, "scope": {"project": "demo", "workline": "A"}, "template_id": "CHAR-8", "identity_id": "person-1", "values": values,
-                    "references": [{"asset": "master-1", "role": "identity", "status": "planned", "template_id": "CHAR-4", "identity_id": "person-1",
-                                    "ref": {"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "master-1", "revision": "1"}}]}
-            def invoke():
-                run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "image", "--input", "-", "--config", str(config), "--workline", "A"], input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
-                return run.returncode, json.loads(run.stdout)
-            code, envelope = invoke()
-            self.assertEqual(code, 0, envelope)
-            self.assertEqual(envelope["result"]["identity_dependency_status"], "RECORD_MATCHED")
-            self.assertEqual(envelope["result"]["identity_master_source"]["source_locator"]["artifact_id"], "A1")
-            for key, wrong in (("identity_id", "person-2"), ("template_id", "CHAR-8")):
-                original = record[key]
-                record[key] = wrong
-                save()
-                code, envelope = invoke()
-                self.assertNotEqual(code, 0)
-                self.assertIn("IDENTITY_MASTER_MISMATCH", [d["code"] for d in envelope["diagnostics"]])
-                record[key] = original
-                save()
-            artifact["workline"] = "B"
-            data["references"][0]["ref"]["scope"]["workline"] = "B"
-            state()
-            self.assertNotEqual(invoke()[0], 0)
-            artifact["shared_with"] = ["A"]
-            state()
-            self.assertNotEqual(invoke()[0], 0)
-            data["references"][0]["shared"] = True
-            code, envelope = invoke()
-            self.assertEqual(code, 0, envelope)
-            self.assertEqual(envelope["result"]["identity_dependency_status"], "RECORD_MATCHED")
+        from test_production_layout_v2 import OUTPUTS
+        cfg=root/"production-project.json"
+        cfg.write_text(json.dumps({"schema_version":2,"production_project_id":"demo","title":"Demo",
+            "production_root":".","scope":{"enabled_phases":["P10","P11","P12","P13","P14"]},
+            "script_input":{"path":"script.md","revision":"1","scope":"all","external_read_only":False},
+            "production_spec":{},"output_paths":OUTPUTS,"records_root":"records","state_file":"production-state.json"}))
+        (root/"script.md").write_text("测试剧本",encoding="utf-8")
+        state={"artifacts":[],"schema_version":2,"production_project_id":"demo","script_input":{"path":"script.md",
+            "revision":"1","read_only":True},"phases":[{"phase":p,"lifecycle":"pending","review_status":"not_started"}
+            for p in ("P10","P11","P12","P13","P14")],"range":"all","current_phase":"P10","status":"pending","open_questions":[]}
+        return cfg,state
 
+    def test_detail_board_resolves_project_master(self):
+        import json,tempfile,subprocess
+        from test_production_layout_v2 import pair,rec,ref
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            config,state=self.project_fixture(root)
+            cat="protagonists"
+            def asset(ident):
+                return rec(ident,"asset",{"asset_id":"person-1","category":cat,"template_id":"CHAR-4",
+                    "reference_roles":["identity"],"source_refs":[]})
+            def target(ident,template,parent,sources):
+                return rec(ident,"image_target",{"asset_id":"person-1","category":cat,"template_id":template,
+                    "reference_roles":["identity"],"source_refs":sources,"asset_ref":parent})
+            parent=asset("person-a")
+            master=target("master-1","CHAR-4",ref("A1","person-a",wl="A"),[])
+            detail=target("detail","CHAR-8",ref("A2","person-b",wl="A"),[ref("A1","master-1",wl="A")])
+            def invoke(master_line="A",shared=False):
+                a=pair(root,"P10","asset_supplement","A1","characters/protagonists.md",[parent,master],wl=master_line)
+                if shared:
+                    a["shared_with"]=["A"]
+                b=pair(root,"P10","asset_supplement","A2","characters/recurring-supporting.md",
+                    [asset("person-b"),detail],wl="A")
+                state["artifacts"]=[a,b]
+                (root/"production-state.json").write_text(json.dumps(state))
+                result=subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/".agents/skills/storyboard-director/scripts/production.py"),
+                    "compile","image","--config",str(config),"--workline","A","--artifact","A2","--record","detail"],
+                    capture_output=True,text=True)
+                return result.returncode,json.loads(result.stdout)
+            code,e=invoke()
+            self.assertEqual(code,0,e)
+            self.assertIn("master-1",{r["record_id"] for r in e["result"]["sources"]})
+            master["data"]["template_id"]="PROP-4"
+            code,e=invoke()
+            self.assertNotEqual(code,0)
+            self.assertIn("IDENTITY_MASTER_MISMATCH",[d["code"] for d in e["diagnostics"]])
+            master["data"]["template_id"]="CHAR-4"
+            master["data"]["asset_id"]="person-2"
+            self.assertNotEqual(invoke()[0],0)
+            master["data"]["asset_id"]="person-1"
+            master["data"]["asset_ref"]["scope"]["workline"]="B"
+            detail["data"]["source_refs"][0]["scope"]["workline"]="B"
+            self.assertNotEqual(invoke("B")[0],0)
+            self.assertNotEqual(invoke("B",True)[0],0)
+            detail["data"]["source_refs"][0]["shared"]=True
+            code,e=invoke("B",True)
+            self.assertEqual(code,0,e)
 
     def test_derivative_contract_fingerprint(self):
         from unittest.mock import patch
@@ -265,46 +273,49 @@ class PromptReferences(unittest.TestCase):
 
 
     def test_white_block_derivative_project_cli(self):
-        import json
-        import tempfile
-        import subprocess
+        import json,tempfile,subprocess
+        from test_production_layout_v2 import pair,rec,ref
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}), encoding="utf-8")
-            (root / "script.md").write_text("测试剧本", encoding="utf-8")
-            artifact = {"artifact_id": "A1", "path": "assets.md", "revision": "1", "kind": "asset_inventory", "workline": "A"}
-            (root / "production-state.json").write_text(json.dumps({'artifacts': [artifact], 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
-            record = {"id": "room-master", "kind": "image_target", "asset_id": "room", "template_id": "SCENE-MASTER"}
-            def save():
-                (root / "assets.md").write_text("<!-- N2D-RECORD: room-master -->\n\n```json\n" + json.dumps(record) + "\n```\n", encoding="utf-8")
-            save()
-            data = {"schema_version": 1, "scope": {"project": "demo", "workline": "A"},
-                    "template_id": "WHITE-BLOCK", "creation_mode": "derivative", "asset_id": "room",
-                    "references": [{"asset": "room-master", "role": "geometry", "status": "planned",
-                                    "template_id": "SCENE-MASTER", "asset_id": "room",
-                                    "ref": {"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "room-master", "revision": "1"}}],
-                    "values": {"changes": "建筑与固定陈设改为灰白素模，增加两名站位人偶",
-                               "composition": "东南斜俯视，完整显示门至桌案的通道",
-                               "people_count": "恰好两名人偶",
-                               "blocking": "红色人偶站在南门内一米处，身体及头部朝北；蓝色人偶站在北侧桌案南缘，身体及头部朝南，两人相向站立",
-                               "prop_positions": "一卷文书平放于北侧桌案中央",
-                               "cutaway": "移除屋顶及南墙上部，保留门洞和其余墙体"}}
+            root=Path(directory)
+            config,state=self.project_fixture(root)
+            parent=rec("room","asset",{"asset_id":"room","category":"scenes","template_id":"SCENE-MASTER",
+                "reference_roles":["geometry"],"source_refs":[]})
+            parent_ref=ref("A1","room",wl="A")
+            scene_ref=ref("A1","room-master",wl="A")
+            master=rec("room-master","image_target",{"asset_id":"room","category":"scenes","template_id":"SCENE-MASTER",
+                "reference_roles":["geometry"],"source_refs":[],"asset_ref":parent_ref})
+            empty_ref=ref("WHITE","empty",wl="A")
+            base={"scene_ref":scene_ref,"prop_refs":[],"base_white_ref":None,"state_key":"geometry",
+                "geometry_anchors":["南门","北桌"],"occupants":[],"prop_positions":[]}
+            def target(ident,template,white):
+                return rec(ident,"image_target",{"asset_id":"room","category":"white-blocks","template_id":template,
+                    "reference_roles":["geometry"],"source_refs":[scene_ref],"asset_ref":parent_ref,"white_block":white})
+            empty=target("empty","WHITE-EMPTY",base)
+            person=rec("person","asset",{"asset_id":"person","category":"protagonists","template_id":"CHAR-4",
+                "reference_roles":["identity"],"source_refs":[]})
+            person_ref=ref("CHAR","person",wl="A")
+            occupant={"identity_ref":person_ref,"marker_color":"red","location_anchors":["南门","北桌"],
+                "facing":"北","head_facing":"北","gaze_target":"北桌","pose":"站立","held_prop_refs":[]}
+            standing=target("standing","WHITE-BLOCK",{**base,"base_white_ref":empty_ref,"state_key":"entry-1","occupants":[occupant]})
+            text="东南斜俯视，灰白空间，一名红色简化人偶面北站立在南门与北桌之间。"
             def invoke():
-                run = subprocess.run([sys.executable, str(Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "image", "--input", "-", "--config", str(config), "--workline", "A"], input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
-                return run.returncode, json.loads(run.stdout)
-            code, envelope = invoke()
-            self.assertEqual(code, 0, envelope)
-            result = envelope["result"]
-            self.assertEqual(result["master_dependency_status"], "RECORD_MATCHED")
-            self.assertEqual(result["master_sources"][0]["source_locator"]["artifact_id"], "A1")
-            self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
-            for value in data["values"].values():
-                self.assertIn(value, result["prompt"])
-            for token in ("room-master", "N2D-", "[REF:", "图像输入侧"):
-                self.assertNotIn(token, result["prompt"])
-            record["asset_id"] = "other-room"
-            save()
-            code, envelope = invoke()
-            self.assertNotEqual(code, 0)
-            self.assertIn("DERIVATIVE_MASTER_MISMATCH", [d["code"] for d in envelope["diagnostics"]])
+                state["artifacts"]=[pair(root,"P10","asset_supplement","A1","scenes.md",[parent,master],wl="A"),
+                    pair(root,"P10","asset_supplement","CHAR","characters/protagonists.md",[person],wl="A"),
+                    pair(root,"P10","asset_supplement","WHITE","white-blocks.md",[empty,standing],wl="A",prompt_text={"standing":text})]
+                (root/"production-state.json").write_text(json.dumps(state))
+                result=subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/".agents/skills/storyboard-director/scripts/production.py"),
+                    "compile","image","--config",str(config),"--workline","A","--artifact","WHITE","--record","standing"],
+                    capture_output=True,text=True)
+                return result.returncode,json.loads(result.stdout)
+            code,e=invoke()
+            self.assertEqual(code,0,e)
+            self.assertEqual(e["result"]["prompt"],text)
+            master["data"]["template_id"]="PROP-4"
+            code,e=invoke()
+            self.assertNotEqual(code,0)
+            self.assertIn("INVALID_WHITE_BLOCK_SOURCE",[d["code"] for d in e["diagnostics"]])
+            master["data"]["template_id"]="SCENE-MASTER"
+            standing["data"]["white_block"]["geometry_anchors"]=["西门","南桌"]
+            code,e=invoke()
+            self.assertNotEqual(code,0)
+            self.assertIn("WHITE_BLOCK_GEOMETRY_MISMATCH",[d["code"] for d in e["diagnostics"]])

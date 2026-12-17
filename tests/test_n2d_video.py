@@ -654,23 +654,15 @@ class VideoCompilationTests(unittest.TestCase):
 
 class ProjectQueryTests(unittest.TestCase):
     def test_query_reads_explicit_p12_record_types(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "script.txt").write_text("剧本", encoding="utf-8")
-            source = root / "segments.md"
-            source.write_text(
-                '<!-- N2D-RECORD: SEG-001 -->\n\n```json\n'
-                + json.dumps({"id": "SEG-001", "kind": "generation_segment"}, ensure_ascii=False)
-                + "\n```\n\n<!-- N2D-RECORD: REF-001 -->\n\n```json\n"
-                + json.dumps({"id": "REF-001", "kind": "reference_plan"}, ensure_ascii=False)
-                + "\n```\n", encoding="utf-8")
-            config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'demo', 'title': '测试', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.txt','revision':'r1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}, ensure_ascii=False), encoding="utf-8")
-            (root / "production-state.json").write_text(json.dumps({'artifacts': [{'artifact_id': 'p12-segments', 'kind': 'generation_segments', 'path': 'segments.md', 'revision': 'r1', 'workline': 'line-a'}], 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.txt','revision':'r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
-            result = query(config, "line-a", "generation_segment", "SEG-001")
-            self.assertEqual([row["id"] for row in result["records"]], ["SEG-001"])
-            refs = query(config, "line-a", "reference_plan", "REF-001")
-            self.assertEqual([row["id"] for row in refs["records"]], ["REF-001"])
+        from test_n2d_p12_integration import P10P11P12IntegrationTests
+        fixture=P10P11P12IntegrationTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        result=query(fixture.config,"line-a","generation_segment","SEG000001")
+        refs=query(fixture.config,"line-a","reference_plan","REFPLAN-001")
+        self.assertEqual([row["id"] for row in result["records"]],["SEG000001"])
+        self.assertEqual([row["id"] for row in refs["records"]],["REFPLAN-001"])
+        self.assertNotEqual(result["records"][0]["source_locator"]["record_path"],refs["records"][0]["source_locator"]["record_path"])
 
 
 class VideoCLITests(unittest.TestCase):
@@ -679,65 +671,39 @@ class VideoCLITests(unittest.TestCase):
                               input=stdin, capture_output=True, text=True, encoding="utf-8")
 
     def test_compile_video_resolves_p10_p11_sources_from_project_index(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            (root / "script.md").write_text("场景一：甲进入茶室。", encoding="utf-8")
-            storyboard = {
-                "schema_version": 1, "id": "SB-1", "kind": "storyboard",
-                "scope": {"project": "demo", "workline": "line-a"},
-                "scenes": [{"id": "S1"}],
-                "beats": [{"id": "B1", "scene_ref": "S1", "script_refs": ["script:scene:1"],
-                           "narrative_function": "advance", "decision": "hold", "action_refs": ["ACT-1"]}],
-                "actions": [{"id": "ACT-1"}],
-                "shots": [{"id": "SHOT-001", "scene_ref": "S1", "beat_refs": ["B1"],
-                           "edit_order": 1, "planned_duration": 3.0,
-                           "camera": {"world_direction": "toward-door",
-                                      "screen_left_right": "subject-on-screen-left", "distance": None},
-                           "state_event_refs": []},
-                          {"id": "SHOT-002", "scene_ref": "S1", "beat_refs": ["B1"],
-                           "edit_order": 2, "planned_duration": 3.0,
-                           "camera": {"world_direction": "toward-door",
-                                      "screen_left_right": "subject-on-screen-left", "distance": None},
-                           "state_event_refs": []}],
-                "phases": [{"id": "PHASE-001", "action_ref": "ACT-1", "shot_refs": ["SHOT-001"],
-                            "interval": {"start_ms": 0, "end_ms": 1200}}],
-                "instances": [], "state_events": [], "panels": []
-            }
-            asset = {"id": "A1", "kind": "asset", "aliases": [], "scene_refs": []}
-            ref_plan = {"id": "RP1", "kind": "reference_plan", "uses": []}
-            sources = [
-                ("storyboard.md", "SB-1", storyboard, "p11-board", "storyboard", "r2"),
-                ("asset.md", "A1", asset, "p10-assets", "asset_inventory", "r1"),
-                ("reference-plan.md", "RP1", ref_plan, "p12-reference-plan", "reference_plan", "r3")
-            ]
-            artifacts = []
-            for filename, ident, payload_data, artifact_id, kind, revision in sources:
-                (root / filename).write_text(
-                    f"<!-- N2D-RECORD: {ident} -->\n\n```json\n"
-                    + json.dumps(payload_data, ensure_ascii=False) + "\n```\n",
-                    encoding="utf-8")
-                artifacts.append({"artifact_id": artifact_id, "kind": kind, "path": filename,
-                                  "revision": revision, "workline": "line-a"})
-            (root / "production-state.json").write_text(json.dumps({'schema_version': 2, 'current_phase': 'P10', 'status': 'pending', 'open_questions': [], 'artifacts': artifacts, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all'}), encoding="utf-8")
-            config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-r1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}), encoding="utf-8")
-            data = payload()
-            data["segment"]["entry_state_ref"].update({"artifact_id": "p11-board", "record_id": "SB-1"})
-            data["segment"]["exit_state_ref"].update({"artifact_id": "p11-board", "record_id": "SB-1"})
-            data["segment"]["reference_plan_ref"].update({"revision": "r3", "record_id": "RP1"})
-            data["segment"]["reference_plan"][0]["ref"].update({
-                "artifact_id": "p10-assets", "revision": "r1", "record_id": "A1"})
-            source = root / "segment.json"
-            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-            result = self.run_cli("compile", "video", "--input", source,
-                                  "--config", config, "--workline", "line-a")
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            envelope = json.loads(result.stdout)
-            self.assertEqual(envelope["status"], "OK")
-            self.assertEqual(envelope["result"]["cross_stage"]["status"], "OK", envelope["diagnostics"])
-            self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["shots"], 2)
-            self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["assets"], 1)
-            self.assertEqual(len(envelope["input_versions"]["resolved"]), 3)
+        from test_n2d_p12_integration import P10P11P12IntegrationTests
+        from test_production_layout_v2 import pair
+        from copy import deepcopy
+        fixture=P10P11P12IntegrationTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        root,config=fixture.root,fixture.config
+        state_path=root/"production-state.json"
+        state=json.loads(state_path.read_text())
+        board=next(a for a in state["artifacts"] if a["artifact_id"]=="p11-storyboard")
+        video=next(a for a in state["artifacts"] if a["artifact_id"]=="p12-segments")
+        boards=json.loads((root/board["record_path"]).read_text())["records"]
+        segments=json.loads((root/video["record_path"]).read_text())["records"]
+        shots=boards[0]["data"]["ordered_shots"]
+        shots.append(dict(deepcopy(shots[0]),shot_id="SC000001-SH0002",phase_ids=[]))
+        spans=segments[0]["data"]["ordered_spans"]
+        spans[0]["source_interval"]["end_ms"]=3000
+        spans[0]["local_interval"]["end_ms"]=3000
+        spans.append({"span_id":"SP2","shot_ref":"SC000001-SH0002","source_domain":"shot:SC000001-SH0002",
+            "source_interval":{"domain":"shot:SC000001-SH0002","start_ms":0,"end_ms":3000},
+            "local_interval":{"domain":"segment","start_ms":3000,"end_ms":6000},"phase_refs":[]})
+        board.update(pair(root,"P11","storyboard","p11-storyboard","SC000001.md",boards,revision="story-r2"))
+        video.update(pair(root,"P12","generation_segments","p12-segments","SC000001-video.md",segments,revision="segment-r1"))
+        state_path.write_text(json.dumps(state))
+        result=self.run_cli("compile","video","--config",config,"--workline","line-a",
+                            "--artifact","p12-segments","--record","SEG000001")
+        self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+        envelope=json.loads(result.stdout)
+        self.assertEqual(envelope["result"]["cross_stage"]["status"],"OK")
+        self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["shots"],2)
+        self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["assets"],1)
+        self.assertTrue({"CHAR-001","BOARD-001","REFPLAN-001","SEG000001"} <=
+            {row["record_id"] for row in envelope["input_versions"]["resolved"]})
 
     def test_compile_video_json_envelope(self):
         with tempfile.TemporaryDirectory() as tmp:

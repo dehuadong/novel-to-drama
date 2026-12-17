@@ -56,4 +56,6 @@ SC 为六位稳定正整数，镜为 SC000001-SH0001，段为 SEG000001，UNIT �
 
 P11 空间白模匹配使用场分镜中的 entry_state（scene_ref、geometry_anchors、occupants、prop_positions）；角色 identity_ref、道具 prop_ref 的稳定 record_id 对应原 state_events.instance_ref，沿用 changes.from/to、story_order 和 shot_or_phase_ref。事件在完整镜/相位结束后进入下一入口状态；镜内切分必须有相位或明确 at_ms（镜内毫秒）作为证据，不能假定中途已完成事件。P12 按实际进入场的 span_id 检查触发覆盖，并与已登记白模几何、人和道具位置比较；缺失或不匹配拒绝使用旧站位图。文字和图片内容的语义一致性仍需专业验收。
 
-P14 coverage 使用 expected_target_ids 与 target_map（目标ID→引用记录ID数组），不复制提示词；artifact_refs 保存完整 canonical Ref，按实际引用登记及摘要核验。target_map 必须覆盖预期目标且不引用清单外记录；unverified_items 非空时输出部分验证，不能表示用户已验收。
+P14 coverage 使用 expected_target_ids 与 target_map（目标ID→完整 canonical Ref 数组），不复制提示词；artifact_refs 保存完整 canonical Ref，按实际引用登记及摘要核验。target_map 必须覆盖预期目标且不引用清单外记录或版本，并按项目/工作线/产物/记录完整身份比对，不能按同名记录匹配；unverified_items 非空时输出部分验证，不能表示用户已验收。
+
+P11 professional_review 数据的 target_locator 表示被审查的原任务定位，与外层 locator（本审查章节位置）分离。同场依次追加独立审查记录，发布前核对已有记录及原文前缀，不覆盖既有审查结果；专业审查查询与普通制作上下文分离。

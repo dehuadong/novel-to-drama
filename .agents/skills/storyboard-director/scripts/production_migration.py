@@ -79,9 +79,12 @@ def migrate_layout(config_path, apply=False):
         new_state["schema_version"] = 2
         config(path, new_config)
         plan, outputs, blockers = [], {}, []
+        digest_map = {}
         for a in new_state.get("artifacts", []):
             try:
                 old = inside(root, a["path"])
+                if old != root / a["path"]:
+                    raise Error("MIGRATION_PATH_ALIAS", str(old))
                 raw = old.read_bytes()
                 source = raw.decode("utf-8")
                 if a.get("sha256") and a["sha256"] != digest(raw):
@@ -113,7 +116,10 @@ def migrate_layout(config_path, apply=False):
                     validate_data(p["kind"], data)
                     items.append({"id": p["id"], "kind": p["kind"], "locator": locator,
                                   "uses": p.get("uses", []), "data": data})
+                old_digest=digest(raw)
                 a.update(path=md_path, record_path=record_path, sha256=digest(clean.encode()))
+                digest_map[(a["workline"],a["artifact_id"],a["revision"])]=(old_digest,a["sha256"])
+
                 obj = {"schema_version": 2, "artifact_id": a["artifact_id"], "workline": a["workline"],
                        "phase": a["phase_anchor"].removeprefix("N2D-"), "kind": a["kind"],
                        "revision": a["revision"], "document": {"path": md_path, "sha256": a["sha256"]},
@@ -132,6 +138,27 @@ def migrate_layout(config_path, apply=False):
             if apply:
                 raise Error("MIGRATION_BLOCKED", json.dumps(blockers, ensure_ascii=False))
             return result
+        # Removing the legacy record fences changes the MD checksum. Translate
+        # only refs proven to point at that exact legacy version, never stale refs.
+        def rebind(value):
+            if isinstance(value,list):
+                for item in value:
+                    rebind(item)
+            elif isinstance(value,dict):
+                scope=value.get("scope")
+                if (isinstance(scope,dict) and scope.get("project")==new_config["production_project_id"]
+                    and {"artifact_id","record_id","revision","sha256"} <= value.keys()):
+                    key=(scope.get("workline"),value["artifact_id"],value["revision"])
+                    if key in digest_map and value["sha256"]==digest_map[key][0]:
+                        value["sha256"]=digest_map[key][1]
+                for child in value.values():
+                    rebind(child)
+        for a in new_state.get("artifacts",[]):
+            obj=json.loads(outputs[a["record_path"]])
+            rebind(obj["records"])
+            rr=(json.dumps(obj,ensure_ascii=False,indent=2,allow_nan=False)+"\n").encode()
+            outputs[a["record_path"]]=rr
+            a["record_sha256"]=digest(rr)
         # Build and validate a complete sibling copy before moving the project root.
         # The original remains a recoverable backup; rename is on the same filesystem.
         with tempfile.TemporaryDirectory(prefix=".production-migrate-", dir=root.parent) as t:
@@ -157,7 +184,7 @@ def migrate_layout(config_path, apply=False):
             from production_project import records
             for wl in {a["workline"] for a in new_state["artifacts"]}:
                 _, _, _, diagnostics = records(stage / path.name, wl)
-                if any(x["code"] in ("CROSS_WORKLINE_REFERENCE", "UNRESOLVED_REFERENCE", "STALE_REFERENCE") for x in diagnostics):
+                if any(x["code"] in ("CROSS_WORKLINE_REFERENCE", "UNRESOLVED_REFERENCE", "STALE_REFERENCE","REFERENCE_ARTIFACT_MISMATCH","AMBIGUOUS_REFERENCE") for x in diagnostics):
                     raise Error("MIGRATION_REFERENCE_UNRESOLVED", str(diagnostics))
             backup = root.parent / (root.name + ".pre-layout-v2")
             if backup.exists():

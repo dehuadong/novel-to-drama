@@ -186,6 +186,13 @@ def validate_data(kind, data, record_id=None):
     for field in required_arrays.get(kind, ()):
         if not isinstance(data[field], list):
             fail("INVALID_RECORD_STRUCTURE", f"{kind}.{field}")
+    if kind in ("asset","variant","image_target"):
+        if data["category"] not in CATEGORIES or not isinstance(data["asset_id"],str) or not data["asset_id"].strip():
+            fail("INVALID_ASSET_IDENTITY",data)
+        for r in data["source_refs"]:
+            ref(r)
+        if kind in ("variant","image_target"):
+            ref(data["parent_asset_ref" if kind=="variant" else "asset_ref"])
     if kind == "professional_review":
         for field in ("instance_id","task_id","definition_version","mode","range","target_locator","script_revision","script_sha256","conclusion"):
             if not isinstance(data[field], str) or not data[field].strip():
@@ -281,6 +288,7 @@ def validate_data(kind, data, record_id=None):
         for item in data["white_block_checks"]:
             white_check(item, segment=True, scene=True)
     elif kind == "voice_profile":
+        ref(data["script_ref"])
         if data["speaker_kind"] not in ("character","narrator","group") or data["voice_state"] not in ("baseline","variant"):
             fail("INVALID_VOICE_PROFILE", data)
         if data["character_ref"] is not None:
@@ -319,8 +327,15 @@ def validate_data(kind, data, record_id=None):
             fail("INVALID_DELIVERY_COVERAGE",data["coverage"])
         if set(expected)!=set(mapping) or any(not isinstance(ids,list) or not ids for ids in mapping.values()):
             fail("DELIVERY_COVERAGE_MISSING",data["coverage"])
-        identities={r["record_id"] for r in data["artifact_refs"]}
-        if set().union(*map(set,mapping.values()))!=identities:
+        def identity(r):
+            ref(r)
+            return (r["scope"]["project"],r["scope"].get("workline"),r["artifact_id"],r["record_id"])
+        identities=[identity(r) for r in data["artifact_refs"]]
+        mapped=[identity(r) for refs in mapping.values() for r in refs]
+        if len(identities)!=len(set(identities)) or set(mapped)!=set(identities):
+            fail("DELIVERY_COVERAGE_MISMATCH",data["coverage"])
+        canonical={identity(r):r for r in data["artifact_refs"]}
+        if any(r!=canonical[identity(r)] for refs in mapping.values() for r in refs):
             fail("DELIVERY_COVERAGE_MISMATCH",data["coverage"])
     elif kind == "reference_plan":
         ref(data["segment_ref"])
@@ -579,10 +594,19 @@ def validate_links(rows, wl, grants=None, diagnostics=None):
                 target = resolve(item["ref"], owner, {"image_target", "panel"})
                 if figure["image_target_ref"]["revision"] != item["ref"]["revision"] and target["version"]["revision"] == item["ref"]["revision"]:
                     fail("IMAGE_FIGURE_MISMATCH", item)
-        elif owner["kind"] == "image_target" and p.get("white_block"):
+        elif owner["kind"] == "image_target":
+            parent = resolve(p["asset_ref"],owner,{"asset","variant"})
+            if parent["payload"]["asset_id"] != p["asset_id"]:
+                fail("IMAGE_TARGET_ASSET_MISMATCH", owner["id"])
+            if p["template_id"] == "CHAR-8":
+                masters = [resolve(r,owner,{"image_target"}) for r in p["source_refs"]]
+                if len(masters)!=1 or masters[0]["payload"]["template_id"]!="CHAR-4" or masters[0]["payload"]["asset_id"]!=p["asset_id"]:
+                    fail("IDENTITY_MASTER_MISMATCH",owner["id"])
+            if not p.get("white_block"):
+                continue
             w = p["white_block"]
             scene = resolve(w["scene_ref"], owner, {"image_target"})
-            if scene["payload"].get("template_id") != "SCENE-MASTER":
+            if scene["payload"].get("template_id") != "SCENE-MASTER" or scene["payload"]["asset_id"] != p["asset_id"]:
                 fail("INVALID_WHITE_BLOCK_SOURCE", w["scene_ref"])
             for r in w["prop_refs"]:
                 resolve(r, owner, {"image_target"})
@@ -590,7 +614,7 @@ def validate_links(rows, wl, grants=None, diagnostics=None):
                 base = resolve(w["base_white_ref"], owner, {"image_target"})
                 if base["payload"].get("template_id") != "WHITE-EMPTY" or identity(base["payload"]["white_block"]["scene_ref"]) != identity(w["scene_ref"]):
                     fail("INVALID_WHITE_BLOCK_SOURCE", w["base_white_ref"])
-                if set(base["payload"]["white_block"]["geometry_anchors"]) != set(w["geometry_anchors"]):
+                if base["payload"]["white_block"]["geometry_anchors"] != w["geometry_anchors"]:
                     fail("WHITE_BLOCK_GEOMETRY_MISMATCH", w["state_key"])
                 scene_id = identity(w["scene_ref"])
                 for occupant in w["occupants"]:
@@ -692,7 +716,14 @@ def publish_pairs(config_path, new, staging, apply=False):
                 for key in ("path","record_path"):
                     if (root / a[key]).exists() or (root / a[key]).is_symlink():
                         fail("UNREGISTERED_TARGET_EXISTS",a[key])
-            read_pair(staging, a)
+            source, obj = read_pair(staging, a)
+            # Review chapters share one scene file. An append may not change or
+            # delete any existing independently recorded review or its prose.
+            if previous and previous["kind"] == "professional_review":
+                prior_source, prior_obj = read_pair(root, previous)
+                if (not source.startswith(prior_source) or
+                    obj["records"][:len(prior_obj["records"])] != prior_obj["records"]):
+                    fail("REVIEW_HISTORY_CHANGED", a["artifact_id"])
         with tempfile.TemporaryDirectory(prefix=".production-publish-", dir=root.parent) as t:
             stage = type(root)(t) / root.name
             shutil.copytree(root, stage, symlinks=True)

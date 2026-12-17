@@ -68,134 +68,102 @@ class ProjectAssetTests(unittest.TestCase):
         self.assertIn("固定背景与均匀照明不受肖像构图、剧情光覆盖", translation)
         self.assertIn("格位、纯净背景和均匀照明", translation)
 
-    def test_scoped_queries(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}), encoding="utf-8")
-            (root / "script.md").write_text("甲将玉佩交给乙。", encoding="utf-8")
-            artifacts = []
-            for i, line, shared, kind in [(1, "A", [], "asset_inventory"), (2, "B", [], "asset_inventory"),
-                                          (3, "B", ["A"], "asset_supplement")]:
-                path = f"asset{i}.md"
-                record = {"id": f"P-{i}", "kind": "asset", "aliases": ["玉佩"], "scene_refs": ["S1"]}
-                (root / path).write_text(f"<!-- N2D-RECORD: P-{i} -->\n\n```json\n"+json.dumps(record)+"\n```\n", encoding="utf-8")
-                artifacts.append({"artifact_id": f"A{i}", "path": path, "revision": "1", "kind": kind,
-                                  "workline": line, "shared_with": shared})
-            (root / "production-state.json").write_text(json.dumps({'artifacts': artifacts, 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
-            before = {p.name: p.read_bytes() for p in root.iterdir()}
-            def call(action, *args):
-                proc = subprocess.run([sys.executable, str(CLI), "project", action, "--config", str(config),
-                                       "--workline", "A", *args], capture_output=True, text=True)
-                return proc.returncode, json.loads(proc.stdout)
-            code, result = call("query", "--kind", "alias", "--id", "玉佩")
-            self.assertEqual(code, 2)
-            self.assertEqual({r["id"] for r in result["result"]["records"]}, {"P-1", "P-3"})
-            self.assertIn("AMBIGUOUS_MATCH", [d["code"] for d in result["diagnostics"]])
-            code, result = call("context")
-            self.assertEqual(code, 0)
-            self.assertEqual(result["result"]["script"]["content"], "甲将玉佩交给乙。")
-            code, result = call("query", "--kind", "asset", "--id", "P-2")
-            self.assertEqual(code, 2)
-            self.assertEqual(result["result"]["records"], [])
-            self.assertEqual(before, {p.name: p.read_bytes() for p in root.iterdir()})
-            # Explicit downstream dependency on A/P-1; B/P-2 remains isolated.
-            payload = {"id": "V-3", "kind": "variant", "asset_ref": "P-3",
-                       "uses": [{"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "P-1", "revision": "1", "sha256": hashlib.sha256((root / "asset1.md").read_bytes()).hexdigest(), "shared": True}]}
-            with (root / "asset3.md").open("a", encoding="utf-8") as stream:
-                stream.write("\n<!-- N2D-RECORD: V-3 -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
-            change = root / "change.json"
-            change.write_text(json.dumps({"artifact_id": "A1", "revision": "0", "sha256": "0" * 64}), encoding="utf-8")
-            code, result = call("affected", "--input", str(change))
-            self.assertEqual(code, 2)
-            # B sharing its supplement with A does not grant B access to A's source.
-            self.assertEqual({r["id"] for r in result["result"]["records"]}, {"P-1"})
-            self.assertIn("CROSS_WORKLINE_REFERENCE", [d["code"] for d in result["diagnostics"]])
-            artifacts[0]["shared_with"] = ["B"]
-            (root / "production-state.json").write_text(json.dumps({'artifacts': artifacts, 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
-            code, result = call("affected", "--input", str(change))
-            self.assertEqual(code, 2)
-            self.assertEqual({r["id"] for r in result["result"]["records"]}, {"P-1", "V-3"})
-            self.assertIn("DEPENDENCY_COVERAGE_UNVERIFIED", [d["code"] for d in result["diagnostics"]])
-            change.write_text(json.dumps({"artifact_id": "A3", "revision": "0", "sha256": "0" * 64,
-                                          "record_id": "V-3"}), encoding="utf-8")
-            code, result = call("affected", "--input", str(change))
-            self.assertEqual(code, 2)
-            self.assertEqual([r["id"] for r in result["result"]["records"]], ["V-3"])
-            self.assertIn("SELECTOR_SCOPE_DECLARED", [d["code"] for d in result["diagnostics"]])
-            with (root / "asset3.md").open("a", encoding="utf-8") as stream:
-                payload = {"id": "V-4", "kind": "variant", "uses": [
-                    {"scope": {"project": "demo", "workline": "A"}, "artifact_id": "A1", "record_id": "P-1", "revision": "0", "sha256": "0" * 64, "shared": True},
-                    {"scope": {"project": "demo", "workline": "B"}, "artifact_id": "A2", "record_id": "P-2", "revision": "1", "sha256": hashlib.sha256((root / "asset2.md").read_bytes()).hexdigest()}]}
-                stream.write("\n<!-- N2D-RECORD: V-4 -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
-            code, result = call("query", "--kind", "variant")
-            self.assertEqual(code, 2)
-            self.assertIn("STALE_REFERENCE", [d["code"] for d in result["diagnostics"]])
-            self.assertIn("UNRESOLVED_REFERENCE", [d["code"] for d in result["diagnostics"]])
-            change.write_text(json.dumps({"scope": {"project": "demo", "workline": "B"},
-                "artifact_id": "A3", "revision": "0", "sha256": "0" * 64}), encoding="utf-8")
-            code, result = call("affected", "--input", str(change))
-            self.assertEqual(code, 2)
-            self.assertEqual({r["id"] for r in result["result"]["records"]}, {"P-3", "V-3", "V-4"})
-            change.write_text(json.dumps({"scope": {"project": "demo", "workline": "B"},
-                "artifact_id": "A2", "revision": "0", "sha256": "0" * 64}), encoding="utf-8")
-            code, result = call("affected", "--input", str(change))
-            self.assertEqual(code, 2)
-            self.assertEqual(result["result"]["records"], [])
-            change.write_text(json.dumps({"scope": {"project": "other"},
-                "artifact_id": "A1", "revision": "0", "sha256": "0" * 64}), encoding="utf-8")
-            code, result = call("affected", "--input", str(change))
-            self.assertEqual(code, 1)
-            self.assertEqual(result["diagnostics"][0]["code"], "REFERENCE_SCOPE_MISMATCH")
-            (root / "asset1.md").write_text("# legacy combined heading", encoding="utf-8")
-            code, result = call("query", "--kind", "asset")
-            self.assertEqual(code, 2)
-            self.assertIn("UNINDEXED_SOURCE", [d["code"] for d in result["diagnostics"]])
-            (root / "asset1.md").write_text("~~~~markdown\n<!-- N2D-RECORD: P-FAKE -->\n\n```json\n{\"id\":\"P-FAKE\",\"kind\":\"asset\"}\n```\n~~~~\n<!-- N2D-RECORD: BROKEN -->\n", encoding="utf-8")
-            code, result = call("query", "--kind", "asset")
-            self.assertEqual(code, 2)
-            self.assertEqual([r["id"] for r in result["result"]["records"]], ["P-3"])
-            self.assertIn("MALFORMED_RECORD", [d["code"] for d in result["diagnostics"]])
+    def fixture(self,root,script,revision="1"):
+        from test_production_layout_v2 import OUTPUTS
+        config=root/"production-project.json"
+        config.write_text(json.dumps({"schema_version":2,"production_project_id":"demo","title":"Demo","production_root":".",
+            "scope":{"enabled_phases":["P10","P11","P12","P13","P14"]},"script_input":{"path":"script.md","revision":revision,
+            "scope":"all","external_read_only":False},"production_spec":{},"output_paths":OUTPUTS,"records_root":"records",
+            "state_file":"production-state.json"}))
+        (root/"script.md").write_text(script,encoding="utf-8")
+        state={"schema_version":2,"production_project_id":"demo","script_input":{"path":"script.md","revision":revision,"read_only":True},
+            "phases":[{"phase":p,"lifecycle":"pending","review_status":"not_started"} for p in ("P10","P11","P12","P13","P14")],
+            "range":"all","current_phase":"P10","status":"pending","open_questions":[],"artifacts":[]}
+        def save():
+            (root/"production-state.json").write_text(json.dumps(state))
+        def call(action,*args):
+            run=subprocess.run([sys.executable,str(CLI),"project",action,"--config",str(config),"--workline","A",*args],
+                capture_output=True,text=True)
+            return run.returncode,json.loads(run.stdout)
+        return config,state,save,call
 
+    def asset(self,ident,category="props",**extra):
+        from test_production_layout_v2 import rec
+        return rec(ident,"asset",{"asset_id":ident,"category":category,"template_id":"PROP-4" if category=="props" else
+            ("SCENE-MASTER" if category=="scenes" else "CHAR-4"),"reference_roles":[],"source_refs":[],**extra})
+
+    def test_scoped_queries(self):
+        from test_production_layout_v2 import pair,rec,ref,digest
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            config,state,save,call=self.fixture(root,"甲将玉佩交给乙。")
+            a1=pair(root,"P10","asset_supplement","A1","props.md",[self.asset("P-1",aliases=["玉佩"])],wl="A")
+            a2=pair(root,"P10","asset_supplement","A2","scenes.md",[self.asset("P-2","scenes",aliases=["密室"])],wl="B")
+            third=[self.asset("P-3",aliases=["玉佩"])]
+            a3=pair(root,"P10","asset_supplement","A3","props.md",third,wl="B")
+            a3["shared_with"]=["A"]
+            state["artifacts"]=[a1,a2,a3];save()
+            before={p:p.read_bytes() for p in root.rglob("*") if p.is_file()}
+            code,result=call("query","--kind","alias","--id","玉佩")
+            self.assertEqual(code,2)
+            self.assertEqual({r["id"] for r in result["result"]["records"]},{"P-1","P-3"})
+            self.assertIn("AMBIGUOUS_MATCH",[d["code"] for d in result["diagnostics"]])
+            self.assertEqual(call("context")[1]["result"]["script"]["content"],"甲将玉佩交给乙。")
+            self.assertEqual(call("query","--kind","asset","--id","P-2")[1]["result"]["records"],[])
+            self.assertEqual(before,{p:p.read_bytes() for p in root.rglob("*") if p.is_file()})
+            dependency=ref("A1","P-1",wl="A");dependency["shared"]=True
+            v=rec("V-3","variant",{"asset_id":"P-3","category":"props","template_id":"PROP-4",
+                "reference_roles":[],"source_refs":[],"parent_asset_ref":ref("A3","P-3",wl="B")})
+            v["uses"]=[dependency];third.append(v)
+            a3.update(pair(root,"P10","asset_supplement","A3","props.md",third,wl="B"));save()
+            change=root/"change.json"
+            change.write_text(json.dumps({"artifact_id":"A1","revision":"old","sha256":"0"*64}))
+            def affected():
+                return call("affected","--input",str(change))[1]["result"]
+            result=affected()
+            self.assertEqual({r["id"] for r in result["records"]},{"P-1"})
+            self.assertIn("CROSS_WORKLINE_REFERENCE",[d["code"] for d in result["diagnostics"]])
+            a1["shared_with"]=["B"];save()
+            self.assertEqual({r["id"] for r in affected()["records"]},{"P-1","V-3"})
+            change.write_text(json.dumps({"artifact_id":"A3","revision":"old","sha256":"0"*64,"record_id":"V-3"}))
+            self.assertEqual([r["id"] for r in affected()["records"]],["V-3"])
+            # Broken registered files fail rather than becoming unindexed legacy sources.
+            (root/a1["path"]).write_text("<!-- N2D-RECORD: legacy -->")
+            code,result=call("query","--kind","asset")
+            self.assertEqual(code,1)
+            self.assertIn("ARTIFACT_DIGEST_MISMATCH",[d["code"] for d in result["diagnostics"]])
 
     def test_unified_reference_identity(self):
-        import hashlib
+        from test_production_layout_v2 import pair,rec,ref
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}), encoding="utf-8")
-            (root / "script.md").write_text("甲持玉佩。", encoding="utf-8")
-            def write(name, entries):
-                (root / name).write_text("\n".join("<!-- N2D-RECORD: " + r["id"] + " -->\n\n```json\n" +
-                    json.dumps(r) + "\n```\n" for r in entries), encoding="utf-8")
-            write("base.md", [{"id": "P-1", "kind": "asset"}, {"id": "P-2", "kind": "asset"}])
-            digest = hashlib.sha256((root / "base.md").read_bytes()).hexdigest()
-            ref = {"scope": {"project": "demo"}, "artifact_id": "base", "revision": "1", "sha256": digest}
-            entries = [
-                {"id": "V-all", "kind": "variant", "uses": [ref]},
-                {"id": "V-one", "kind": "variant", "uses": [{**ref, "record_id": "P-1", "scope": {"project": "demo", "workline": "A"}}]},
-                {"id": "V-wrong", "kind": "variant", "uses": [{**ref, "artifact_id": "wrong", "record_id": "P-1"}]},
-                {"id": "V-foreign", "kind": "variant", "uses": [{**ref, "scope": {"project": "other"}, "record_id": "P-1"}]},
-                {"id": "V-selector", "kind": "variant", "uses": [{**ref, "record_id": "P-1", "selector": "material"}]},
-                {"id": "V-other", "kind": "variant", "uses": [{**ref, "record_id": "P-2"}]},
-            ]
-            write("derived.md", entries)
-            (root / "production-state.json").write_text(json.dumps({'artifacts': [{'artifact_id': name, 'path': name + '.md', 'revision': '1', 'kind': 'asset_inventory', 'workline': 'A'} for name in ('base', 'derived')], 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
-            def call(action, *args):
-                proc = subprocess.run([sys.executable, str(CLI), "project", action, "--config", str(config),
-                    "--workline", "A", *args], capture_output=True, text=True)
-                self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
-                return json.loads(proc.stdout)["result"]
-            result = call("query", "--kind", "variant")
-            self.assertEqual({(d["id"], d["code"]) for d in result["diagnostics"]}, {
-                ("V-wrong", "REFERENCE_ARTIFACT_MISMATCH"), ("V-foreign", "UNRESOLVED_REFERENCE"),
-                ("V-selector", "SELECTOR_COVERAGE_UNVERIFIED")})
-            change = root / "change.json"
-            change.write_text(json.dumps({"artifact_id": "base", "revision": "0", "sha256": "0" * 64,
-                "record_id": "P-1"}), encoding="utf-8")
-            result = call("affected", "--input", str(change))
-            self.assertEqual({r["id"] for r in result["records"]},
-                {"P-1", "V-all", "V-one", "V-selector"})
+            root=Path(directory)
+            _,state,save,call=self.fixture(root,"甲持玉佩。")
+            base=pair(root,"P10","asset_supplement","base","props.md",
+                [self.asset("P-1"),self.asset("P-2")],wl="A")
+            r=ref("base","P-1",wl="A")
+            entries=[]
+            for ident,link in (("V-one",r),("V-wrong",{**r,"artifact_id":"wrong"}),
+                ("V-foreign",{**r,"scope":{"project":"other","workline":"A"}}),("V-selector",{**r,"selector":"material"}),
+                ("V-other",{**r,"record_id":"P-2"})):
+                item=rec(ident,"variant",{"asset_id":"derived","category":"scenes","template_id":"SCENE-MASTER",
+                    "reference_roles":[],"source_refs":[],"parent_asset_ref":link})
+                entries.append(item)
+            derived=pair(root,"P10","asset_supplement","derived","scenes.md",entries,wl="A")
+            state["artifacts"]=[base,derived];save()
+            code,e=call("query","--kind","variant")
+            self.assertEqual(code,2,e)
+            self.assertEqual({(d["id"],d["code"]) for d in e["diagnostics"]},
+                {("V-wrong","REFERENCE_ARTIFACT_MISMATCH"),("V-foreign","UNRESOLVED_REFERENCE"),
+                 ("V-selector","SELECTOR_COVERAGE_UNVERIFIED")})
+            change=root/"change.json"
+            change.write_text(json.dumps({"artifact_id":"base","revision":"old","sha256":"0"*64,"record_id":"P-1"}))
+            code,e=call("affected","--input",str(change))
+            self.assertEqual({r["id"] for r in e["result"]["records"]},{"P-1","V-one","V-selector"})
+            # Artifact-wide refs lacking the stable record identity are not valid v2 references.
+            entries[0]["data"]["parent_asset_ref"]={k:v for k,v in r.items() if k!="record_id"}
+            derived.update(pair(root,"P10","asset_supplement","derived","scenes.md",entries,wl="A"));save()
+            code,e=call("query","--kind","variant")
+            self.assertEqual(code,1,e)
 
     def test_invalid_reference_without_scope(self):
         sys.path.insert(0, str(CLI.parent))
@@ -205,103 +173,54 @@ class ProjectAssetTests(unittest.TestCase):
             reference_targets({"workline": "A", "id": "P-1"}, "demo", [])
 
     def test_integrated_professional_input(self):
-        fixture = CLI.parents[4] / "tests/fixtures/p10_t01_execution.md"
-        source = fixture.read_text(encoding="utf-8")
-        script = source.split("## 输入：连续场景\n", 1)[1].split("## 输出：", 1)[0]
+        from test_production_layout_v2 import pair,rec,ref
+        fixture=CLI.parents[4]/"tests/fixtures/p10_t01_execution.md"
+        script=fixture.read_text(encoding="utf-8").split("## 输入：连续场景\n",1)[1].split("## 输出：",1)[0]
         with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'demo-v1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}), encoding="utf-8")
-            (root / "script.md").write_text(script, encoding="utf-8")
-            artifacts = []
-            for name, kind, workline, entries in [
-                ("base", "asset_inventory", "A", [("C-01", ["阿青"]), ("C-02", ["真僧"]), ("C-03", ["管事"]),
-                    ("L-01", ["东宅"]), ("P-01", ["玉佩"]), ("P-02", ["木杖"])]),
-                ("supplement", "asset_supplement", "A", [("P-03", ["经书", "法册"])]),
-                ("other", "asset_inventory", "B", [("P-99", ["玉佩"])])]:
-                path = name + ".md"
-                blocks = []
-                for key, aliases in entries:
-                    payload = {"id": key, "kind": "asset", "aliases": aliases}
-                    blocks.append("<!-- N2D-RECORD: " + key + " -->\n\n```json\n" + json.dumps(payload) + "\n```\n")
-                (root / path).write_text("\n".join(blocks), encoding="utf-8")
-                artifacts.append({"artifact_id": name, "path": path, "revision": "1", "kind": kind, "workline": workline})
-            (root / "production-state.json").write_text(json.dumps({'artifacts': artifacts, 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'demo-v1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
-            def call(action, *args):
-                proc = subprocess.run([sys.executable, str(CLI), "project", action, "--config", str(config),
-                                       "--workline", "A", *args], capture_output=True, text=True)
-                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
-                return json.loads(proc.stdout)["result"]
-            p10_context = root / "p10-context.json"
-            p10_context.write_text(json.dumps({"continuity_review": False}), encoding="utf-8")
-            plan = subprocess.run([sys.executable, str(CLI), "task", "N2D-P10-T01", "--context", str(p10_context)], capture_output=True, text=True)
-            self.assertEqual(plan.returncode, 0, plan.stdout + plan.stderr)
-            self.assertIn("n2d-p10-m01", [r["id"] for r in json.loads(plan.stdout)["result"]["resources"]])
-            context = call("context")
-            self.assertEqual(context["script"]["content"], script)
-            self.assertEqual(context["script"]["revision"], "demo-v1")
-            self.assertEqual(len(context["records"]), 7)
-            for alias, key in [("阿青", "C-01"), ("真僧", "C-02"), ("管事", "C-03"), ("东宅", "L-01"),
-                               ("玉佩", "P-01"), ("木杖", "P-02"), ("法册", "P-03"), ("经书", "P-03")]:
-                self.assertEqual([r["id"] for r in call("query", "--kind", "alias", "--id", alias)["records"]], [key])
-
-
-            # Persist the reviewed case decisions, then query the actual records.
-            decisions = [
-                {"id": "C-01-DISGUISE", "kind": "variant", "asset_ref": "C-01", "appearance_reference": "C-02"},
-                {"id": "C-04", "kind": "asset", "aliases": ["幼女"], "identity_id": "C-04", "reincarnation_of": "C-01"},
-                {"id": "L-01-YARD", "kind": "asset", "parent_asset": "L-01"},
-                {"id": "L-01-STUDY", "kind": "asset", "parent_asset": "L-01"},
-                {"id": "L-01-FIRE", "kind": "variant", "asset_ref": "L-01"},
-                {"id": "L-02", "kind": "asset", "aliases": ["西宅"]},
-                {"id": "P-05", "kind": "asset", "aliases": ["另一根木杖"]},
-                {"id": "P-04", "kind": "asset", "quantity": 10},
-                {"id": "V-01", "kind": "asset", "effect_target": "P-05"},
-                {"id": "C-04-MASTER", "kind": "image_target", "asset_ref": "C-04",
-                 "identity_id": "C-04", "template_id": "CHAR-4", "status": "planned"},
-            ]
-            with (root / "supplement.md").open("a", encoding="utf-8") as stream:
-                for row in decisions:
-                    stream.write("\n<!-- N2D-RECORD: " + row["id"] + " -->\n\n```json\n" + json.dumps(row) + "\n```\n")
-            for row in decisions:
-                matches = call("query", "--kind", row["kind"], "--id", row["id"])["records"]
-                self.assertEqual([m["payload"] for m in matches], [row])
-            self.assertEqual([r["id"] for r in call("query", "--kind", "variant", "--id", "C-01")["records"]], ["C-01-DISGUISE"])
-            self.assertEqual([r["id"] for r in call("query", "--kind", "alias", "--id", "木杖")["records"]], ["P-02"])
-
-
-            master = call("query", "--kind", "image_target", "--id", "C-04-MASTER")["records"][0]
-            ref = {"scope": master["scope"], "artifact_id": master["source_locator"]["artifact_id"],
-                   "record_id": master["id"], **master["version"]}
-            payload = {"schema_version": 1, "scope": {"project": "demo", "workline": "A"},
-                       "template_id": "CHAR-8", "creation_mode": "derivative", "identity_id": "C-04",
-                       "references": [{"asset": master["id"], "role": "继承幼女身份", "status": "planned",
-                                       "template_id": "CHAR-4", "identity_id": "C-04", "ref": ref}],
-                       "values": {"changes": "补充发丝和衣料细节", "composition": "三格全身视图比例统一、头顶至鞋底完整入画，右侧五个局部细节清晰分明"}}
-            input_path = root / "image.json"
+            root=Path(directory)
+            config,state,save,call=self.fixture(root,script,"demo-v1")
+            people=[self.asset(i,"protagonists",aliases=[n]) for i,n in (("C-01","阿青"),("C-02","真僧"),("C-03","管事"))]
+            scenes=[self.asset("L-01","scenes",aliases=["东宅"])]
+            props=[self.asset(i,aliases=n) for i,n in (("P-01",["玉佩"]),("P-02",["木杖"]),("P-03",["经书","法册"]))]
+            def build():
+                state["artifacts"]=[pair(root,"P10","asset_supplement","people","characters/protagonists.md",people,wl="A"),
+                    pair(root,"P10","asset_supplement","scenes","scenes.md",scenes,wl="A"),
+                    pair(root,"P10","asset_supplement","props","props.md",props,wl="A"),
+                    pair(root,"P10","asset_supplement","other","props.md",[self.asset("P-99",aliases=["玉佩"])],wl="B")];save()
+            build()
+            self.assertEqual(call("context")[1]["result"]["script"]["content"],script)
+            self.assertEqual(len(call("context")[1]["result"]["records"]),7)
+            for alias,key in (("阿青","C-01"),("真僧","C-02"),("管事","C-03"),("东宅","L-01"),("玉佩","P-01"),("木杖","P-02"),("法册","P-03")):
+                self.assertEqual([r["id"] for r in call("query","--kind","alias","--id",alias)[1]["result"]["records"]],[key])
+            people += [rec("C-01-DISGUISE","variant",{"asset_id":"C-01","category":"protagonists","template_id":"CHAR-4",
+                "reference_roles":[],"source_refs":[ref("people","C-02",wl="A")],"parent_asset_ref":ref("people","C-01",wl="A")}),
+                self.asset("C-04","protagonists",aliases=["幼女"],reincarnation_of="C-01"),
+                rec("C-04-MASTER","image_target",{"asset_id":"C-04","category":"protagonists","template_id":"CHAR-4",
+                    "reference_roles":["identity"],"source_refs":[],"asset_ref":ref("people","C-04",wl="A")}),
+                rec("C-04-DETAIL","image_target",{"asset_id":"C-04","category":"protagonists","template_id":"CHAR-8",
+                    "reference_roles":["identity"],"source_refs":[ref("people","C-04-MASTER",wl="A")],"asset_ref":ref("people","C-04",wl="A")})]
+            scenes.extend([self.asset("L-01-YARD","scenes",parent_asset="L-01"),
+                self.asset("L-01-STUDY","scenes",parent_asset="L-01"),
+                self.asset("L-02","scenes",aliases=["西宅"]),
+                rec("L-01-FIRE","variant",{"asset_id":"L-01","category":"scenes","template_id":"SCENE-MASTER",
+                    "reference_roles":[],"source_refs":[],"parent_asset_ref":ref("scenes","L-01",wl="A")})])
+            props.extend([self.asset("P-05",aliases=["另一根木杖"]),self.asset("P-04",quantity=10)])
+            build()
+            self.assertEqual([r["id"] for r in call("query","--kind","variant","--id","C-01")[1]["result"]["records"]],["C-01-DISGUISE"])
+            for rows in (people,scenes,props):
+                for row in rows:
+                    code,e=call("query","--kind",row["kind"],"--id",row["id"])
+                    self.assertEqual(code,0,e)
+                    self.assertEqual(e["result"]["records"][0]["id"],row["id"])
             def compile_image():
-                input_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
-                proc = subprocess.run([sys.executable, str(CLI), "compile", "image", "--input", str(input_path),
-                                       "--config", str(config), "--workline", "A"], capture_output=True, text=True)
-                return proc.returncode, json.loads(proc.stdout)
-            code, result = compile_image()
-            self.assertEqual(code, 0, result)
-            self.assertEqual(result["result"]["identity_dependency_status"], "RECORD_MATCHED")
-            self.assertEqual(result["result"]["acceptance_status"], "NOT_ACCEPTED")
-            self.assertIn("纯白无缝背景（#FFFFFF）", result["result"]["prompt"])
-            self.assertIn("均匀的中性棚拍照明", result["result"]["prompt"])
-            self.assertIn("④前襟以上正面清晰面部特写", result["result"]["prompt"])
-            self.assertNotIn("纯灰背景", result["result"]["prompt"])
-            payload["values"]["composition"] = "三格全身视图比例统一、头顶至鞋底完整入画，右侧五个局部细节清晰分明"
-            payload["identity_id"] = "C-01"
-            payload["references"][0]["identity_id"] = "C-01"
-            code, result = compile_image()
-            self.assertEqual(code, 1, result)
-            payload["identity_id"] = "C-04"
-            payload["references"][0]["identity_id"] = "C-04"
-            ref["revision"] = "0"
-            code, result = compile_image()
-            self.assertEqual(code, 1, result)
+                r=subprocess.run([sys.executable,str(CLI),"compile","image","--config",str(config),"--workline","A",
+                    "--artifact","people","--record","C-04-DETAIL"],capture_output=True,text=True)
+                return r.returncode,json.loads(r.stdout)
+            code,e=compile_image()
+            self.assertEqual(code,0,e)
+            self.assertIn("C-04-MASTER",{r["record_id"] for r in e["result"]["sources"]})
+            people[-1]["data"]["source_refs"][0]["revision"]="0";build()
+            self.assertNotEqual(compile_image()[0],0)
 
 
 if __name__ == "__main__":

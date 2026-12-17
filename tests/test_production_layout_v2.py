@@ -141,6 +141,40 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual((self.root/"script.md").read_text(),"庭院。")
         self.assertEqual(digest(self.base/"root.pre-layout-v2"/"scenes.md"),before["scenes.md"])
 
+    def test_migration_rebinds_verified_old_document_hash_and_refuses_conflict(self):
+        from copy import deepcopy
+        cfg=dict(self.cfg,schema_version=1,output_paths={});cfg.pop("records_root")
+        state=json.loads(self.state.read_text());state["schema_version"]=1
+        artifacts=self.fixtures()
+        old=[]
+        # Write target first so inventory's old ref can contain a verified digest.
+        for a in reversed(artifacts):
+            obj=json.loads((self.staging/a["record_path"]).read_text())
+            md=(self.staging/a["path"]).read_text()
+            if a["artifact_id"]=="inventory":
+                obj["records"][0]["data"]["image_figures"][0]["image_target_ref"]["sha256"]=old[0]["sha256"]
+            path=self.root/(a["artifact_id"]+".md")
+            path.write_text(md+"".join("\n<!-- N2D-RECORD: "+r["id"]+" -->\n\n```json\n"+
+                json.dumps({"id":r["id"],"kind":r["kind"],"locator":r["locator"],"uses":r["uses"],**r["data"]},
+                           ensure_ascii=False)+"\n```\n" for r in obj["records"]))
+            old.append({k:v for k,v in a.items() if k not in ("record_path","record_sha256")}|
+                {"path":path.name,"sha256":digest(path)})
+        state["artifacts"]=old;dump(self.config,cfg);dump(self.state,state)
+        conflict=self.root/artifacts[0]["path"]
+        conflict.parent.mkdir(parents=True)
+        conflict.write_text("existing file")
+        before={p:digest(p) for p in self.root.rglob("*") if p.is_file()}
+        plan=self.run_cli("project","migrate-layout","--config",self.config,expected=2)
+        self.assertEqual(plan["result"]["blockers"][0]["code"],"MIGRATION_PATH_CONFLICT")
+        self.run_cli("project","migrate-layout","--config",self.config,"--apply",expected=1)
+        self.assertEqual(before,{p:digest(p) for p in self.root.rglob("*") if p.is_file()})
+        conflict.unlink()
+        self.run_cli("project","migrate-layout","--config",self.config,"--apply")
+        inv=json.loads((self.root/artifacts[0]["record_path"]).read_text())
+        new_ref=inv["records"][0]["data"]["image_figures"][0]["image_target_ref"]
+        self.assertEqual(new_ref["sha256"],digest(self.root/artifacts[1]["path"]))
+        self.assertNotEqual(new_ref["sha256"],old[0]["sha256"])
+
     def test_figure_renumbering_is_rejected_without_writes(self):
         artifacts=self.fixtures();self.publish(artifacts)
         prior=digest(self.state)
