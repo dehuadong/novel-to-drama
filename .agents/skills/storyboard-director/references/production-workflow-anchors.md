@@ -38,8 +38,8 @@
 
 八个专业包的 T01/T02/T03 均必读本文件的 `N2D-P11-HORIZONTAL-CALL-CONTRACT` 锚点，使用同一实例、授权、暂停/恢复及完成契约。以下条件分别表达不同的资源需求，不得互相代替：
 
-- `cross_professional_review=true`：实际发生跨专业转交，或任何授权修订、影响分析、复验需要共享协作契约时，设为true并装配完整 `professional-review-contract`；单专业只读诊断/审查本身不自动触发。
-- `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务时，装配完整 `professional-review-contract`；本文件的P11横向调用契约已是所有八包任务的基础必读资源，不再重复装配整份 `workflow-anchors`。
+- `cross_professional_review=true`：实际发生跨专业转交，或任何授权修订、影响分析、复验需要共享协作契约时，设为true并装配完整 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`（资源ID `n2d-p11-professional-review-contract`）；单专业只读诊断/审查本身不自动触发。
+- `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务时，装配完整 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`；本文件的P11横向调用契约已是所有八包任务的基础必读资源，不再重复装配整份 `workflow-anchors`。
 - T02 `diagnosis` / T03 `review`：装配 `n2d-p11-professional-review-evidence` 并登记独立证据；T02 `revision` 模式不登记为只读诊断证据。
 
 ### DIR 跨阶段回退与原任务恢复
