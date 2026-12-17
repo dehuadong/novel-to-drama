@@ -316,12 +316,19 @@ def main():
         if args.operation == "recommend":
             result = recommend(args.lib, media=args.media, tags=args.prefer_tag, tasks=args.task,
                                selected_id=args.selected_id, limit=args.limit)
-            conflict = result.get("reason") == "SELECTED_MEDIA_CONFLICT"
-            empty = not result["cards"]
-            status = "NEEDS_DECISION" if conflict else "PARTIAL" if empty else "OK"
+            needs_decision = bool(result.get("decision_required"))
+            no_candidates = result.get("recommendation_status") == "NO_MEDIA_CANDIDATES"
+            status = "NEEDS_DECISION" if needs_decision else "PARTIAL" if no_candidates else "OK"
+            diagnostics = []
+            if needs_decision:
+                requirements = (result.get("cards") or [{}])[0].get("decision_requirements", [])
+                diagnostics.append({"code": result.get("reason") or
+                                    (requirements[0] if requirements else "STYLE_DECISION_REQUIRED")})
+            elif no_candidates:
+                diagnostics.append({"code": result.get("reason", "NO_MEDIA_COMPATIBLE_CANDIDATES")})
             print(encode({"status": status, "operation": args.operation, "result": result,
-                          "diagnostics": [{"code": result.get("reason", "NO_MATCH")}] if empty else []}), end="")
-            return 2 if empty else 0
+                          "diagnostics": diagnostics}), end="")
+            return 2 if needs_decision or no_candidates else 0
         if args.operation in {"list", "search", "filter", "get"}:
             result = query(args.lib, args.operation, key=args.id, term=args.query, media=args.media, tag=args.tag)
             empty = "cards" in result and not result["cards"]
