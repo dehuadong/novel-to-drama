@@ -41,7 +41,7 @@ description: 从导演角度解读获准剧本，设计、诊断、获授权修�
 | 类型承诺、媒介策略、跨集/全片叙事尺度，或全剧导演读本 | genre_medium=true，`references/genre-and-medium-strategy.md#N2D-P11-DIR-M08`；全剧读本同时设 dramatic_beats=true；实际涉及张力、时空或信息时分别触发 |
 | 存在或者检查 VO、OS、画外对白、声画反差与叙述声部 | vo_os=true，`references/vo-os-narrative-information.md#N2D-P11-DIR-M09`，同时完整读 N2D-P11-DIR-M02 及 N2D-P11-DIR-M03 |
 | `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | 完整读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
-| `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务 | 完整读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 与 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` |
+| `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务 | 完整读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 | T02 diagnosis / T03 review | 完整读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`（`n2d-p11-professional-review-evidence`）；T02 revision 不登记为独立诊断证据 |
 
 机械资源装配将直接依赖一并返回（聚焦/信息互为必读组合，观众张力随戏剧节拍方法，VO/OS 随聚焦及信息方法）。上述键表示实际问题是否触发；伴随读取不要求伪造额外用户意图。除这些固定伴随方法外，需要其他条件的具体事实必须如实标记，未知时先核对材料/用户决定。不得把另一个包的条件复制给 DIR。仅核对摄影焦点、运镜、表演细节、空间或剪辑技术而不改变叙事意图时应按对象调用实际责任技能，不启动 DIR。
