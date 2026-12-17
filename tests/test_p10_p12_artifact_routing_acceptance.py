@@ -294,6 +294,21 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             self.assertEqual(state["current_task"], "N2D-P12-T03")
             self.assertEqual(state["open_questions"], [])
             handoff_request["upstream_authorized"] = True
+            original_context = handoff_request["specialist_task_context"]
+            before = state_path.read_bytes()
+            for context, code in (
+                ({"camera_geometry": True}, "NEEDS_DECISION"),
+                ({"camera_geometry": True, "cross_professional_review": False}, "INVALID_CONTEXT"),
+            ):
+                handoff_request["specialist_task_context"] = context
+                handoff_input.write_text(json.dumps(handoff_request, ensure_ascii=False), encoding="utf-8")
+                rejected = self.cli("project", "handoff", "--config", config,
+                                    "--workline", WORKLINE, "--input", handoff_input)
+                self.assertEqual(rejected.returncode, 2 if code == "NEEDS_DECISION" else 1,
+                                 rejected.stdout + rejected.stderr)
+                self.assertIn(code, rejected.stdout)
+                self.assertEqual(state_path.read_bytes(), before)
+            handoff_request["specialist_task_context"] = original_context
             handoff_input.write_text(json.dumps(handoff_request, ensure_ascii=False), encoding="utf-8")
             handed = self.cli("project", "handoff", "--config", config,
                               "--workline", WORKLINE, "--input", handoff_input)

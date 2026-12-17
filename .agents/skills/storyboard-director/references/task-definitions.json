@@ -2359,11 +2359,12 @@
       "id": "N2D-P11-CAM-T02",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-CAM",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p11-cam-t02",
         "n2d-p11-cam-m01",
-        "n2d-p11-cam-m07"
+        "n2d-p11-cam-m07",
+        "n2d-p11-professional-review-contract"
       ],
       "conditional_resources": [
         {
@@ -2452,15 +2453,6 @@
           "condition": {
             "op": "eq",
             "key": "crowd_behavior",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "cross_professional_review",
             "value": true,
             "optional": true
           }
@@ -2563,10 +2555,6 @@
           true,
           false
         ],
-        "cross_professional_review": [
-          true,
-          false
-        ],
         "space_template": [
           true,
           false
@@ -2580,17 +2568,22 @@
           false
         ]
       },
-      "context_choices": {}
+      "context_choices": {
+        "cross_professional_review": [
+          true
+        ]
+      }
     },
     {
       "id": "N2D-P11-CAM-T03",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11-CAM",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p11-cam-t03",
         "n2d-p11-cam-m01",
-        "n2d-p11-cam-m07"
+        "n2d-p11-cam-m07",
+        "n2d-p11-professional-review-contract"
       ],
       "conditional_resources": [
         {
@@ -2679,15 +2672,6 @@
           "condition": {
             "op": "eq",
             "key": "crowd_behavior",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "cross_professional_review",
             "value": true,
             "optional": true
           }
@@ -2790,10 +2774,6 @@
           true,
           false
         ],
-        "cross_professional_review": [
-          true,
-          false
-        ],
         "space_template": [
           true,
           false
@@ -2807,7 +2787,11 @@
           false
         ]
       },
-      "context_choices": {}
+      "context_choices": {
+        "cross_professional_review": [
+          true
+        ]
+      }
     },
     {
       "id": "N2D-P11-BLOCK-T01",
