@@ -33,17 +33,19 @@ description: 为获准剧本中的角色设计可观察表演、身体事务、�
 | 条件 | 必读资源 |
 |---|---|
 | 所有设计、诊断、修订、审查 | `references/core.md#N2D-P11-ACT-M01`、`references/templates-and-review.md#N2D-P11-ACT-M06` |
-| 重复角色档案、身体事务、步态或跨场行为漂移 | `references/character-performance.md#N2D-P11-ACT-M02` |
-| 对白、说话人/听者、重音、停顿或长台词 | `references/dialogue-and-reaction.md#N2D-P11-ACT-M03` 及正式剧本原文 |
-| 重大情绪转折、克制隐忍、连续舞蹈/演武/仪式 | `references/emotion-and-choreography.md#N2D-P11-ACT-M04` |
-| 明确要求FACS/AU/微表情，或关键精细面部表现 | `references/facs-and-micro-expression.md#N2D-P11-ACT-M05`；由 `facs_detail=true` 触发 |
-| AU形态不确定、易混AU或用户要求完整字典 | `references/facs-au-dictionary.md`；由 `au_dictionary_lookup=true` 独立触发，不因普通FACS任务自动加载 |
-| 需要选择具体情绪配方 | `references/facs-emotion-recipes.md`；由 `emotion_recipe_lookup=true` 独立触发，配方仅为候选 |
-| 位置、姿态、持物、伤损或动态状态 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT` 及 N2D-P11-M07、N2D-P11-TPL-STATE 和实际状态源 |
-| 跨专业返修、影响分析或原任务恢复 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
-| 使用节拍/动作/镜头/状态模板 | 读取 storyboard-development 中对应模板正本；通用动作记录引用 `N2D-P11-TPL-ACTION` |
+| `character_profile=true`：重复角色档案、身体事务、步态或跨场行为漂移 | `references/character-performance.md#N2D-P11-ACT-M02` |
+| `dialogue_or_listening=true`：对白、说话人/听者、重音、停顿或长台词 | `references/dialogue-and-reaction.md#N2D-P11-ACT-M03` 及正式剧本原文 |
+| `emotional_arc_or_choreography=true`：重大情绪转折、克制隐忍、连续舞蹈/演武/仪式 | `references/emotion-and-choreography.md#N2D-P11-ACT-M04` |
+| `facs_detail=true`：明确要求FACS/AU/微表情，或关键精细面部表现 | `references/facs-and-micro-expression.md#N2D-P11-ACT-M05`；由 `facs_detail=true` 触发 |
+| `au_dictionary_lookup=true`：AU形态不确定、易混AU或用户要求完整字典 | `references/facs-au-dictionary.md`；由 `au_dictionary_lookup=true` 独立触发，不因普通FACS任务自动加载 |
+| `emotion_recipe_lookup=true`：需要选择具体情绪配方 | `references/facs-emotion-recipes.md`；由 `emotion_recipe_lookup=true` 独立触发，配方仅为候选 |
+| `world_state=true`：位置、姿态、持物、伤损或动态状态 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT` 及 N2D-P11-M07、N2D-P11-TPL-STATE 和实际状态源 |
+| `cross_professional_review=true`：跨专业转交、跨责任源授权修订或影响分析 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
+| `upstream_recovery=true`：跨阶段/跨任务回退、恢复原任务 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 与 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` |
+| T02 diagnosis / T03 review | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`（`n2d-p11-professional-review-evidence`）；T02 revision 不登记为独立诊断证据 |
+| `beat_template=true` / `action_template=true` / `shot_template=true` / `state_template=true` / `space_template=true`：本任务实际使用对应模板时，读取 storyboard-development 中的唯一正本；动作记录引用 `N2D-P11-TPL-ACTION` | 读取 storyboard-development 中对应模板正本；通用动作记录引用 `N2D-P11-TPL-ACTION` |
 
-条件装配只加载实际触发的专业资源；资源读取不等于执行该专业任务。
+T02 以 `diagnosis` 模式只读诊断、T03 以 `review` 模式审查时，须读取 `n2d-p11-professional-review-evidence` 并登记独立 `professional_review` artifact；T02 以 `revision` 模式授权修订时不登记为独立诊断证据。条件装配只加载实际触发的专业资源；资源读取不等于执行该专业任务。
 
 ## 输入、输出与协作契约
 
