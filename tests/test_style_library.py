@@ -128,20 +128,86 @@ class StyleLibraryTests(unittest.TestCase):
         self.assertGreater(result["cards"][0]["score"], 0)
         groups = [e["author_group"] for e in result["cards"] if e["author_group"]]
         self.assertEqual(len(groups), len(set(groups)))
-        self.assertTrue(result["decision_required"])
+        self.assertFalse(result["decision_required"])
+        self.assertEqual(result["recommendation_status"], "RANKED_CANDIDATES")
+        self.assertEqual(result["data_validation"]["catalog"], "MATCHED")
+        self.assertEqual(result["data_validation"]["card_schema"], "VALIDATED")
         selected = style.recommend(style.LIB, media="live_action", selected_id="44")
         self.assertEqual([e["id"] for e in selected["cards"]], ["44"])
+        self.assertFalse(selected["decision_required"])
         conflict = style.recommend(style.LIB, media="animation_2d", selected_id="09")
         self.assertEqual(conflict["reason"], "SELECTED_MEDIA_CONFLICT")
         self.assertEqual(conflict["cards"], [])
-        hybrid = style.recommend(style.LIB, media="hybrid", limit=100)
-        self.assertEqual(len(hybrid["cards"]), 1)
-        self.assertEqual(len(hybrid["deduplicated"]), 1)
+        self.assertTrue(conflict["decision_required"])
+        hybrid_candidates = style.recommend(style.LIB, media="hybrid", tags=["动画/混合"], limit=100)
+        self.assertEqual(len(hybrid_candidates["cards"]), 1)
+        self.assertEqual(len(hybrid_candidates["deduplicated"]), 1)
+        self.assertFalse(hybrid_candidates["decision_required"])
+        self.assertIn("HYBRID_RENDER_ROLES_MUST_BE_ASSIGNED", hybrid_candidates["cards"][0]["professional_requirements"])
+        selected_hybrid = style.recommend(style.LIB, media="hybrid", selected_id="28")
+        self.assertFalse(selected_hybrid["decision_required"])
+        self.assertIn("HYBRID_RENDER_ROLES_MUST_BE_ASSIGNED",
+                      selected_hybrid["cards"][0]["professional_requirements"])
+        branch_candidates = style.recommend(style.LIB, media="live_action", tags=["史诗尺度"], limit=100)
+        branch = next(e for e in branch_candidates["cards"] if e["id"] == "47")
+        self.assertEqual(branch["resolved_branch"], "live_action")
+        self.assertFalse(branch_candidates["decision_required"])
+        selected_branch = style.recommend(style.LIB, media="live_action", selected_id="47")
+        self.assertFalse(selected_branch["decision_required"])
+        self.assertEqual(selected_branch["cards"][0]["resolved_branch"], "live_action")
         no_preference = style.recommend(style.LIB, media="live_action", tasks=["无打斗仙侠文戏"])
-        self.assertTrue(no_preference["cards"])
-        self.assertEqual(no_preference["preference_matches"], 0)
+        self.assertEqual(no_preference["cards"], [])
+        self.assertEqual(no_preference["recommendation_status"], "UNRANKED")
+        self.assertEqual(no_preference["reason"], "NO_EXPLICIT_METADATA_MATCH")
+        self.assertGreater(no_preference["candidate_count"], 0)
+        self.assertFalse(no_preference["decision_required"])
         with self.assertRaises(ValueError):
             style.recommend(style.LIB, media=None)
+    def test_script_visual_profile_produces_explainable_style_candidates(self):
+        # Scenario: live-action historical court drama; court confrontation and
+        # psychological intrigue are present, while the script does not require
+        # combat or fantasy effects. The agent maps these facts to registered
+        # library metadata only after reading the script and P10-T01 inventory.
+        result = style.recommend(
+            style.LIB,
+            media="live_action",
+            tags=["史诗尺度", "类型/装饰/色彩"],
+            tasks=["宫廷权谋大戏", "历史朝堂对峙", "豪门/宫廷心理悬疑"],
+            limit=5,
+        )
+        self.assertEqual(result["recommendation_status"], "RANKED_CANDIDATES")
+        self.assertEqual(result["cards"][0]["id"], "01")
+        self.assertIn("宫廷权谋大戏", result["cards"][0]["matched_tasks"])
+        self.assertIn("历史朝堂对峙", result["cards"][0]["matched_tasks"])
+        self.assertIn("史诗尺度", result["cards"][0]["matched_tags"])
+        self.assertFalse(result["decision_required"])
+        # This is metadata evidence only; the complete card and its risks still
+        # require professional review before the agent states a final preference.
+        self.assertEqual(result["data_validation"]["card_schema"], "VALIDATED")
+
+    def test_recommend_cli_keeps_unranked_candidates_non_blocking(self):
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "recommend", "--media", "live_action",
+             "--task", "无打斗仙侠文戏"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "OK")
+        self.assertEqual(payload["result"]["recommendation_status"], "UNRANKED")
+        self.assertFalse(payload["result"]["decision_required"])
+        self.assertEqual(payload["diagnostics"], [])
+
+    def test_recommend_cli_marks_only_real_selection_conflicts(self):
+        result = subprocess.run(
+            [sys.executable, str(SCRIPT), "recommend", "--media", "animation_2d",
+             "--selected-id", "09"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 2)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "NEEDS_DECISION")
+        self.assertEqual(payload["result"]["reason"], "SELECTED_MEDIA_CONFLICT")
 
     def test_shared_cards_have_no_phase_research_shorthand(self):
         for key, card in style.load_cards().items():

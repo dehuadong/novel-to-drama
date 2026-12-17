@@ -139,46 +139,118 @@ def query(lib, operation, *, key=None, term=None, media=None, tag=None):
 
 
 def recommend(lib, *, media, tags=(), tasks=(), selected_id=None, limit=5):
+    """Return metadata-grounded candidates without turning recommendations into user decisions."""
     if not 1 <= limit <= 100:
         raise ValueError("limit must be 1..100")
     if not media:
         raise ValueError("recommend requires explicit --media")
     filtered = query(lib, "filter", media=media)
     candidates = filtered["cards"]
+    validation = {
+        "catalog": "MATCHED",
+        "card_schema": "VALIDATED",
+        "media_filter": "APPLIED",
+    }
     if selected_id:
         chosen = query(lib, "get", key=selected_id)["card"]
         match = next((e for e in candidates if e["id"] == chosen["id"]), None)
         if match is None:
-            return {"cards": [], "selected_id": selected_id, "decision_required": True,
-                    "reason": "SELECTED_MEDIA_CONFLICT", "excluded": filtered["excluded"]}
-        return {"cards": [{**match, "reasons": ["USER_SELECTED"]}], "selected_id": selected_id,
-                "decision_required": match["needs_branch_confirmation"] or match["needs_hybrid_roles"],
-                "excluded": filtered["excluded"]}
-    wanted_tags = {v.strip().casefold() for v in tags if v.strip()}
-    wanted_tasks = {v.strip().casefold() for v in tasks if v.strip()}
+            return {
+                "cards": [],
+                "selected_id": selected_id,
+                "decision_required": True,
+                "recommendation_status": "CONFLICT",
+                "reason": "SELECTED_MEDIA_CONFLICT",
+                "excluded": filtered["excluded"],
+                "data_validation": validation,
+            }
+        professional_requirements = []
+        resolved_branch = media if match["needs_branch_confirmation"] else None
+        if match["needs_hybrid_roles"]:
+            professional_requirements.append("HYBRID_RENDER_ROLES_MUST_BE_ASSIGNED")
+        return {
+            "cards": [{**match, "reasons": ["USER_SELECTED"],
+                       "resolved_branch": resolved_branch,
+                       "professional_requirements": professional_requirements}],
+            "selected_id": selected_id,
+            "decision_required": False,
+            "recommendation_status": "USER_SELECTED",
+            "excluded": filtered["excluded"],
+            "data_validation": validation,
+        }
+
+    wanted_tags = {v.strip().casefold() for v in tags if isinstance(v, str) and v.strip()}
+    wanted_tasks = {v.strip().casefold() for v in tasks if isinstance(v, str) and v.strip()}
     ranked = []
     for entry in candidates:
         tag_hits = sorted(wanted_tags & {v.casefold() for v in entry["technique_tags"]})
         task_hits = sorted(wanted_tasks & {v.casefold() for v in entry["narrative_tasks"]})
-        ranked.append({**entry, "score": len(tag_hits) + len(task_hits),
-                       "matched_tags": tag_hits, "matched_tasks": task_hits,
-                       "reasons": ["MEDIA_COMPATIBLE"] + (["EXPLICIT_PREFERENCE_MATCH"] if tag_hits or task_hits else [])})
+        score = len(tag_hits) + len(task_hits)
+        if not score:
+            continue
+        professional_requirements = []
+        resolved_branch = media if entry["needs_branch_confirmation"] else None
+        if entry["needs_hybrid_roles"]:
+            professional_requirements.append("HYBRID_RENDER_ROLES_MUST_BE_ASSIGNED")
+        ranked.append({
+            **entry,
+            "score": score,
+            "matched_tags": tag_hits,
+            "matched_tasks": task_hits,
+            "reasons": (["EXACT_TECHNIQUE_TAG_MATCH"] if tag_hits else [])
+                       + (["EXACT_NARRATIVE_TASK_MATCH"] if task_hits else []),
+            "resolved_branch": resolved_branch,
+            "professional_requirements": professional_requirements,
+        })
+
+    # Exact metadata matches are ranking evidence, not a quality score.
     ranked.sort(key=lambda e: (-e["score"], e["id"]))
     groups, unique, duplicates = set(), [], []
     for entry in ranked:
         group = entry["author_group"]
         if group and group in groups:
-            duplicates.append({"id": entry["id"], "reason": "AUTHOR_GROUP_DUPLICATE", "author_group": group})
+            duplicates.append({"id": entry["id"], "reason": "AUTHOR_GROUP_DUPLICATE",
+                               "author_group": group})
             continue
         if group:
             groups.add(group)
         unique.append(entry)
-    return {"cards": unique[:limit], "decision_required": True,
-            "ranking_basis": "exact explicit tag/task matches; ties by ID, not quality",
-            "preference_matches": sum(e["score"] > 0 for e in ranked),
-            "excluded": filtered["excluded"], "deduplicated": duplicates,
-            "remaining": max(0, len(unique) - limit)}
 
+    if not candidates:
+        return {
+            "cards": [],
+            "decision_required": False,
+            "recommendation_status": "NO_MEDIA_CANDIDATES",
+            "reason": "NO_MEDIA_COMPATIBLE_CANDIDATES",
+            "candidate_count": 0,
+            "excluded": filtered["excluded"],
+            "data_validation": validation,
+        }
+    if not ranked:
+        # Do not expose ID order as a recommendation. The agent must continue
+        # with professional assessment of a deliberately selected small set.
+        return {
+            "cards": [],
+            "decision_required": False,
+            "recommendation_status": "UNRANKED",
+            "reason": "NO_EXPLICIT_METADATA_MATCH",
+            "candidate_count": len(candidates),
+            "matched_metadata_count": 0,
+            "excluded": filtered["excluded"],
+            "data_validation": validation,
+        }
+    return {
+        "cards": unique[:limit],
+        "decision_required": False,
+        "recommendation_status": "RANKED_CANDIDATES",
+        "ranking_basis": "exact technique-tag and narrative-task metadata matches; ties use stable ID only and do not indicate quality",
+        "preference_matches": len(ranked),
+        "candidate_count": len(candidates),
+        "excluded": filtered["excluded"],
+        "deduplicated": duplicates,
+        "remaining": max(0, len(unique) - limit),
+        "data_validation": validation,
+    }
 
 def extract(lib, *, key, phase, branch=None, hybrid_roles=None, version=None):
     rules = read(lib / "style-library-fit-rules.json")
@@ -244,12 +316,19 @@ def main():
         if args.operation == "recommend":
             result = recommend(args.lib, media=args.media, tags=args.prefer_tag, tasks=args.task,
                                selected_id=args.selected_id, limit=args.limit)
-            conflict = result.get("reason") == "SELECTED_MEDIA_CONFLICT"
-            empty = not result["cards"]
-            status = "NEEDS_DECISION" if conflict else "PARTIAL" if empty else "OK"
+            needs_decision = bool(result.get("decision_required"))
+            no_candidates = result.get("recommendation_status") == "NO_MEDIA_CANDIDATES"
+            status = "NEEDS_DECISION" if needs_decision else "PARTIAL" if no_candidates else "OK"
+            diagnostics = []
+            if needs_decision:
+                requirements = (result.get("cards") or [{}])[0].get("decision_requirements", [])
+                diagnostics.append({"code": result.get("reason") or
+                                    (requirements[0] if requirements else "STYLE_DECISION_REQUIRED")})
+            elif no_candidates:
+                diagnostics.append({"code": result.get("reason", "NO_MEDIA_COMPATIBLE_CANDIDATES")})
             print(encode({"status": status, "operation": args.operation, "result": result,
-                          "diagnostics": [{"code": result.get("reason", "NO_MATCH")}] if empty else []}), end="")
-            return 2 if empty else 0
+                          "diagnostics": diagnostics}), end="")
+            return 2 if needs_decision or no_candidates else 0
         if args.operation in {"list", "search", "filter", "get"}:
             result = query(args.lib, args.operation, key=args.id, term=args.query, media=args.media, tag=args.tag)
             empty = "cards" in result and not result["cards"]
