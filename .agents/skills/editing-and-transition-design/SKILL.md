@@ -49,7 +49,7 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 |---|---|
 | shot_assembly | 镜序、相邻镜、节奏、省略、动作与反应组接，N2D-P11-EDIT-M02 |
 | transition_design | 转场设计、替换、诊断、风格审查或普通硬切基础选型，N2D-P11-EDIT-M03；涉及镜对取舍同时启用 shot_assembly |
-| continuity_boundary | 跨镜、跨场、跨集、跨生成段、隐藏缝、状态继承，N2D-P11-EDIT-M04、N2D-P11-EDIT-M02、N2D-P12-M02、N2D-P12-M06、N2D-P12-TPL-SEGMENT、N2D-P12-TPL-BOUNDARY |
+| continuity_boundary | 跨镜、跨场、跨集、跨生成段、隐藏缝、段界重排或状态继承，N2D-P11-EDIT-M04 |
 | audiovisual_editing | J/L切、声桥、对白、反应声、音乐、静默或声画诊改，N2D-P11-EDIT-M05 |
 | camera_geometry | 机位、轴线、视点与投影问题，N2D-P11-CAM-M02 |
 | camera_movement | 运镜及动势组接，N2D-P11-CAM-M04 |
