@@ -98,7 +98,7 @@ N2D-P11-M08 仅在 T04 明确决定交付故事板、剧情推演格、线稿卡
 
 局部叙事问题直接进入 DIR-T02 或 DIR-T03；局部表演、摄影、调度、剪辑或动作机制问题直接进入相应专业包的诊断/审查任务。只有当问题改变整场节拍组织、跨专业方案、已批准导演意图或主产物整合时，才回到 N2D-P11-M01 协调；不因局部问题强制重跑 T01—T05。
 
-纯诊断和独立审查只读。只有用户明确授权具体责任源和修改范围后，责任专业方才修订其源稿。N2D-P11-M01 负责协调影响范围、专业依赖和导演决定复核；按既有 production-state.json 生命周期保存发起任务、原工作位置、源稿版本、责任方、待解决问题及恢复条件。修订后使用既有 project affected 和原专业判据复验，再恢复原任务；不新增状态机或台账。
+纯诊断/独立审查只读；授权写回、跨专业影响分析及原任务恢复统一遵循 `professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 与 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`。M01只判断局部问题是否影响整场节拍、已批准导演意图或跨专业整合；不代替责任包修订、不建立第二套任务状态或返修台账。
 
 ### 导演整合案例
 
