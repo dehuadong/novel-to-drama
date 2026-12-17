@@ -163,6 +163,7 @@ class FantasyMethodConvergenceTests(unittest.TestCase):
         self.assertEqual(plain, {
             "n2d-p11-fantasy-t01", "n2d-p11-fantasy-m01",
             "n2d-p11-fantasy-m07", "n2d-p11-m01",
+            "p11-horizontal-call-contract",
         })
         self.assertNotIn("n2d-p11-tpl-vfx", plain)
 
