@@ -52,6 +52,9 @@ class ProjectAssetTests(unittest.TestCase):
             with self.assertRaises(Exception) as error:
                 validate_character_board_values(template_id, {"composition": "纯灰背景，改变背景颜色"})
             self.assertEqual(error.exception.code, "CHARACTER_BOARD_FIXED_APPEARANCE")
+        with self.assertRaises(Exception) as lighting_error:
+            validate_character_board_values("CHAR-8", {"changes": "改用强烈侧逆光与戏剧性光影"})
+        self.assertEqual(lighting_error.exception.code, "CHARACTER_BOARD_FIXED_APPEARANCE")
         validate_character_board_values("SCENE-MASTER", {"composition": "灰色背景"})
 
     def test_scoped_queries(self):
