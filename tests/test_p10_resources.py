@@ -137,7 +137,7 @@ class P10Resources(unittest.TestCase):
 
     def test_style_public_query_operations(self):
         for args in (["search", "--query", "张艺谋"], ["filter", "--media", "live_action"],
-                     ["get", "--id", "09"], ["recommend", "--media", "live_action"]):
+                     ["get", "--id", "09"], ["recommend", "--media", "live_action", "--prefer-tag", "史诗尺度"]):
             with self.subTest(args=args):
                 run = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "style", *args],
                     capture_output=True, text=True)
