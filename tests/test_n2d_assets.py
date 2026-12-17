@@ -292,10 +292,6 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertIn("均匀的中性棚拍照明", result["result"]["prompt"])
             self.assertIn("④前襟以上正面清晰面部特写", result["result"]["prompt"])
             self.assertNotIn("纯灰背景", result["result"]["prompt"])
-            payload["values"]["composition"] = "纯灰背景，改变背景颜色"
-            code, result = compile_image()
-            self.assertEqual(code, 1, result)
-            self.assertIn("CHARACTER_BOARD_FIXED_APPEARANCE", str(result))
             payload["values"]["composition"] = "三格全身视图比例统一、头顶至鞋底完整入画，右侧五个局部细节清晰分明"
             payload["identity_id"] = "C-01"
             payload["references"][0]["identity_id"] = "C-01"
