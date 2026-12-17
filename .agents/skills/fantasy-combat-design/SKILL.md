@@ -34,7 +34,7 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 |---|---|
 | 任何玄幻/超自然设计、诊改或审查 | `references/core.md`（`N2D-P11-FANTASY-M01`）；交付、诊断和审查必读 `references/templates-and-review.md`（`N2D-P11-FANTASY-M07`） |
 | 术法、能量、元素材质、附着/释放/持续特效 | `references/spell-and-energy.md`（`N2D-P11-FANTASY-M02`） |
-| 玄幻摄影、近身法武或冲击表现 | `references/camera-and-close-action.md`（`N2D-P11-FANTASY-M03`）及 `cinematography-design/references/camera-core.md#N2D-P11-CAM-M01`；摄影任务调用 `cinematography-design/SKILL.md#N2D-ENTRY-P11-CAM`。通用摄影读第1—4、7—8节，近身法武加读第5—6节；非近身的超常气流或防护反馈只加读第6节 |
+| 超自然视觉呈现、近身法武可见性或防护反馈 | `references/camera-and-close-action.md`（`N2D-P11-FANTASY-M03`）；实际机位、景别、光学、构图、运镜和光影调用 `cinematography-design/SKILL.md#N2D-ENTRY-P11-CAM` 及对应CAM方法。近身法武只加读第4节；防护反馈按需读取第5节 |
 | 法阵、巨物、领域、群剑、宏观尺度 | `references/scale-and-domains.md`（`N2D-P11-FANTASY-M04`）；群剑/多层法阵另读 `references/sword-swarms-and-formations.md`，水墨表现另读 `references/ink-vfx.md`，大招级剑阵/法相组合另读 `references/ultimate-arrays.md` |
 | 玄幻群战、兽潮、军阵、超自然武器形态变化或一镜到底群战 | `references/battlefield.md`（`N2D-P11-FANTASY-M05`）及 `scene-blocking-design` 的群体空间调度方法 |
 | 法宝、超自然兵器、神通/招式 | `references/arsenal.md`（`N2D-P11-FANTASY-M06`） |
