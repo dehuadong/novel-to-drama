@@ -320,6 +320,174 @@ def resolve_video_model(explicit_key=None, *, explicit_source="task_explicit", p
             "status": "registered" if caps else "unregistered" if key else "unspecified"}
 
 
+_VIDEO_REFERENCE_TYPES = ("image", "video", "audio")
+
+
+def match_video_requirements(requirements, capabilities, *, source="task_context", model_key=None):
+    """Match explicit requirements against the one registered capacity record.
+
+    The result describes numerical compatibility, not verified media performance.
+    Missing demand is not zero; only a complete count map yields an exact total.
+    """
+    if not isinstance(requirements, dict) or set(requirements) - {
+            "planned_generation_duration_ms", "reference_types", "reference_counts", "total_references", "prompt_characters"}:
+        raise ConfigError("INVALID_VIDEO_REQUIREMENTS", "expected supported requirement fields")
+    for field in ("planned_generation_duration_ms", "total_references", "prompt_characters"):
+        value = requirements.get(field)
+        minimum = 1 if field == "planned_generation_duration_ms" else 0
+        if value is not None and (type(value) is not int or value < minimum):
+            raise ConfigError("INVALID_VIDEO_REQUIREMENTS", field)
+    counts = requirements.get("reference_counts")
+    if counts is None:
+        counts = {}
+    if not isinstance(counts, dict) or set(counts) - set(_VIDEO_REFERENCE_TYPES):
+        raise ConfigError("INVALID_VIDEO_REQUIREMENTS", "reference_counts")
+    if any(v is not None and (type(v) is not int or v < 0) for v in counts.values()):
+        raise ConfigError("INVALID_VIDEO_REQUIREMENTS", "reference_counts")
+    requested_types = requirements.get("reference_types")
+    if requested_types is None:
+        requested_types = []
+    if (not isinstance(requested_types, list) or
+            any(kind not in _VIDEO_REFERENCE_TYPES for kind in requested_types) or
+            len(set(requested_types)) != len(requested_types) or
+            any(counts.get(kind) == 0 for kind in requested_types)):
+        raise ConfigError("INVALID_VIDEO_REQUIREMENTS", "reference_types conflicts with reference_counts")
+    known_count = sum(v for v in counts.values() if v is not None)
+    complete_counts = all(counts.get(kind) is not None for kind in _VIDEO_REFERENCE_TYPES)
+    total = requirements.get("total_references")
+    total_source = source
+    minimum_total = known_count + sum(counts.get(kind) is None for kind in requested_types)
+    if total is not None and (total < minimum_total or complete_counts and total != known_count):
+        raise ConfigError("INVALID_VIDEO_REQUIREMENTS", "total_references conflicts with reference_counts")
+    if total is None and complete_counts:
+        total, total_source = known_count, source + "_count_sum"
+
+    registered = capabilities is not None
+    caps = capabilities or {}
+    evidence = caps.get("capability_evidence", {})
+    checks, diagnostics = [], []
+
+    def diag(code, detail, severity):
+        item = {"code": code, "detail": detail, "severity": severity}
+        if item not in diagnostics:
+            diagnostics.append(item)
+
+    def row(field, requirement, limit, status, reason, *, origin=source, media_type=None,
+            requirement_unit=None, limit_unit=None):
+        # A missing numeric value is unknown even when a partial registration has
+        # evidence for other values in the same field.
+        record = evidence.get(field, {})
+        item = {"field": field, "requirement": requirement, "limit": limit,
+                "requirement_source": origin, "status": status, "reason": reason,
+                "evidence_status": record.get("status", "unknown") if limit is not None else "unknown",
+                "evidence": record if limit is not None or record.get("status") == "unknown" else {}}
+        if media_type is not None:
+            item["media_type"] = media_type
+        if requirement_unit is not None:
+            item["requirement_unit"] = requirement_unit
+        if limit_unit is not None:
+            item["limit_unit"] = limit_unit
+        checks.append(item)
+
+    def bound(field, required, limit, unknown_code, unknown_detail, exceeded_code, exceeded_detail,
+              *, scale=1, origin=source, media_type=None, requirement_unit=None, limit_unit=None):
+        if required is None:
+            status, reason = "not_evaluated", "REQUIREMENT_UNSPECIFIED"
+        elif required == 0 and field in ("max_reference_counts", "max_total_references"):
+            status, reason = "not_applicable", "NO_REFERENCE_DEMAND"
+        elif limit is None:
+            status, reason = "unknown", unknown_code if registered else "MODEL_CAPACITY_UNCONFIRMED"
+            if registered:
+                diag(unknown_code, unknown_detail, "warning")
+        elif required > limit * scale:
+            status, reason = "exceeded", exceeded_code
+            diag(exceeded_code, exceeded_detail, "error")
+        else:
+            status, reason = "satisfied", "WITHIN_REGISTERED_LIMIT"
+        row(field, required, limit, status, reason, origin=origin, media_type=media_type,
+            requirement_unit=requirement_unit, limit_unit=limit_unit)
+
+    duration = requirements.get("planned_generation_duration_ms")
+    duration_limit = caps.get("max_duration_seconds")
+    bound("max_duration_seconds", duration, duration_limit,
+          "MODEL_DURATION_LIMIT_UNKNOWN", "duration limit unknown",
+          "MODEL_DURATION_EXCEEDED", str(duration_limit), scale=1000,
+          requirement_unit="ms", limit_unit="seconds")
+    # Preserve the existing segment warning when the registered duration limit
+    # is absent, including a segment whose own duration is still unspecified.
+    if source == "segment_plan" and registered and duration_limit is None:
+        diag("MODEL_DURATION_LIMIT_UNKNOWN", "duration limit unknown", "warning")
+
+    total_limit = caps.get("max_total_references")
+    if total is None and total_limit is not None and minimum_total > total_limit:
+        # Even if the exact total is unknown, a known subtotal can prove overflow.
+        total, total_source = minimum_total, source + "_known_lower_bound"
+    bound("max_total_references", total, total_limit,
+          "MODEL_TOTAL_REFERENCE_LIMIT_UNKNOWN", "total reference limit unknown",
+          "MODEL_TOTAL_REFERENCES_EXCEEDED", str(total_limit), origin=total_source,
+          requirement_unit="references", limit_unit="references")
+    if total is None and minimum_total and registered and total_limit is None:
+        diag("MODEL_TOTAL_REFERENCE_LIMIT_UNKNOWN", "total reference limit unknown", "warning")
+
+    supported = caps.get("reference_types")
+    per_type = caps.get("max_reference_counts")
+    for kind in _VIDEO_REFERENCE_TYPES:
+        count = counts.get(kind)
+        maximum = per_type.get(kind) if isinstance(per_type, dict) else None
+        demanded = kind in requested_types or (count is not None and count > 0)
+        if count is None and not demanded:
+            type_status, type_reason = "not_evaluated", "REQUIREMENT_UNSPECIFIED"
+        elif count == 0:
+            type_status, type_reason = "not_applicable", "NO_REFERENCE_DEMAND"
+        elif supported is None:
+            type_status, type_reason = "unknown", ("MODEL_REFERENCE_TYPES_UNKNOWN" if registered
+                                                  else "MODEL_CAPACITY_UNCONFIRMED")
+            if registered:
+                diag("MODEL_REFERENCE_TYPES_UNKNOWN", "supported reference types unknown", "warning")
+        elif kind not in supported:
+            type_status, type_reason = "unsupported", "MODEL_REFERENCE_TYPE_UNSUPPORTED"
+            diag(type_reason, kind, "error")
+        else:
+            type_status, type_reason = "satisfied", "REGISTERED_TYPE_SUPPORTED"
+        row("reference_types", kind if demanded else None, supported, type_status, type_reason, media_type=kind)
+        if count and type_status in ("unknown", "unsupported"):
+            row("max_reference_counts", count, maximum,
+                "unknown" if type_status == "unknown" else "not_evaluated", type_reason,
+                media_type=kind, requirement_unit="references", limit_unit="references")
+        else:
+            bound("max_reference_counts", count, maximum,
+                  "MODEL_REFERENCE_LIMIT_UNKNOWN", kind,
+                  "MODEL_REFERENCE_COUNT_EXCEEDED", f"{kind}: {count}/{maximum}",
+                  media_type=kind, requirement_unit="references", limit_unit="references")
+
+    characters = requirements.get("prompt_characters")
+    text_limit = caps.get("max_text_characters")
+    bound("max_text_characters", characters, text_limit,
+          "MODEL_TEXT_LIMIT_UNKNOWN", "text character limit unconfirmed",
+          "MODEL_TEXT_LIMIT_EXCEEDED", f"{characters}/{text_limit}",
+          origin="compiled_text" if source == "segment_plan" and characters is not None else
+                 "task_context_estimate" if source == "task_context" else source,
+          requirement_unit="characters", limit_unit="characters")
+
+    states = {item["status"] for item in checks}
+    if not registered and (source == "segment_plan" or "unknown" in states):
+        diag("MODEL_CAPACITY_UNCONFIRMED", "model capacity not registered" if model_key
+             else "model selection missing", "warning")
+    if states & {"exceeded", "unsupported"}:
+        status = "unmet"
+    elif "unknown" in states:
+        status = "unknown"
+    elif states <= {"not_evaluated", "not_applicable"}:
+        status = "not_evaluated"
+    elif "not_evaluated" in states:
+        status = "partial"
+    else:
+        status = "satisfied"
+    return {"status": status, "model_key": model_key or caps.get("model_key"),
+            "model_status": "registered" if registered else "unregistered" if model_key else "unspecified",
+            "checks": checks, "diagnostics": diagnostics}
+
+
 def resolve_video_payload(payload, *, project_config=None):
     """Inherit a model into an ephemeral segment, never into the caller's source data."""
     segment = payload.get("segment")
@@ -360,10 +528,13 @@ def task(task_id, root=ROOT, context=None, *, project_config=None):
             selected.append(item["resource_id"])
     order = dependency_order([task_id], entries, "TASK_DEPENDENCY_MISSING", "TASK_DEPENDENCY_CYCLE")
     registry = index(root, "resource-registry.json", "resources")
-    adapter_selection = None
+    model_result = {}
     if entry.get("resolve_model_adapter"):
-        adapter_selection = resolve_video_model(context.get("model_adapter"), project_config=project_config, root=root)
+        selection = resolve_video_model(context.get("model_adapter"), project_config=project_config, root=root)
+        model_result["adapter_selection"] = selection
+        model_result["capacity_match"] = match_video_requirements(
+            context.get("video_requirements", {}), selection["capabilities"], model_key=selection["key"])
     resources = dependency_order(selected, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
-    return {**entry, **({"adapter_selection": adapter_selection} if adapter_selection is not None else {}),
+    return {**entry, **model_result,
             "dependency_order": order[:-1],
             "resources": [_read_resource(r, root, registry) for r in resources]}

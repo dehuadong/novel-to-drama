@@ -41,7 +41,7 @@
       "id": "video-model-cli",
       "path": "storyboard-director/references/production-cli.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-VIDEO-MODEL-CLI"
     },
     {
@@ -386,7 +386,7 @@
       "id": "n2d-p12-t01",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P12-T01"
     },
     {
@@ -421,7 +421,7 @@
       "id": "n2d-p12-m01",
       "path": "shot-prompt-design/references/model-adapters.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P12-M01",
       "include_nested_anchors": true,
       "dependencies": ["video-model-reference", "video-model-cli"]

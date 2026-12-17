@@ -312,7 +312,7 @@ def main(argv=None):
             elif args.compile_kind == "video":
                 if "segment" not in data:
                     raise ConfigError("MISSING_SEGMENT", "P12 compile requires a generation segment")
-                from production_video import validate_segment
+                from production_video import validate_segment, VideoCapacityError
                 project_data = None
                 if args.config or args.workline:
                     project_data, indexed, index_diagnostics, model_config_guard = video_project_context(data)
@@ -320,7 +320,9 @@ def main(argv=None):
                 data, model_selection = resolve_video_payload(data, project_config=project_data)
                 validation = validate_segment(data)
                 if validation["status"] == "ERROR":
-                    raise ConfigError("VIDEO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
+                    raise VideoCapacityError("VIDEO_STRUCTURE_INVALID",
+                        ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"),
+                        validation.get("capacity_match"))
                 if project_data is not None:
                     from production_video import validate_segment_sources
                     integrated = validate_segment_sources(data, indexed, index_diagnostics)
@@ -456,7 +458,12 @@ def main(argv=None):
             for item in result.get("node_diagnostics", []):
                 if item not in envelope["diagnostics"]:
                     envelope["diagnostics"].append(item)
-            if result.get("node_diagnostics") and validation["status"] == "OK":
+            if args.compile_kind == "video":
+                for item in result["capacity_match"]["diagnostics"]:
+                    if item not in envelope["diagnostics"]:
+                        envelope["diagnostics"].append(item)
+            if (result.get("node_diagnostics") or
+                    args.compile_kind == "video" and result["capacity_match"]["diagnostics"]) and validation["status"] == "OK":
                 validation["status"] = "PARTIAL"
             if validation["status"] == "PARTIAL":
                 envelope["status"], code = "PARTIAL", 2
@@ -680,6 +687,13 @@ def main(argv=None):
         diagnostic = getattr(exc, "code", "EXECUTION_ERROR")
         envelope["status"] = "NEEDS_DECISION" if diagnostic == "NEEDS_DECISION" else "ERROR"
         envelope["diagnostics"].append({"code": diagnostic, "message": str(exc)})
+        if envelope["operation"] == "compile.video" and getattr(exc, "capacity_match", None) is not None:
+            envelope["capacity_match"] = exc.capacity_match
+            envelope["scope"] = data.get("scope", {})
+            if model_selection is not None:
+                envelope["adapter_selection"] = model_selection
+            if model_config_guard is not None:
+                envelope["input_versions"]["project_config_sha256"] = model_config_guard["sha256"]
         code = 2 if diagnostic == "NEEDS_DECISION" else 1
     print(output_text if output_text is not None else json.dumps(envelope, ensure_ascii=False))
     return code

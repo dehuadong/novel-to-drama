@@ -44,6 +44,26 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" video-check --in
 
 三入口返回 adapter_selection 的 key、status（registered/unregistered/unspecified）及 sources（project_confirmed、project_default_execution_path、task_explicit 或 segment_explicit）。无来源为 []；一致时保留所有来源，不一致返回 VIDEO_MODEL_CONFLICT。task 额外返回注册能力；编译/检查只返回模型引用及来源，不复制能力记录。项目 scope 及 input_versions.project_config_sha256 追踪实际读取配置。配置不回写，编译输出不能覆盖配置。无已知能力时视频容量检查保留 PARTIAL，仍可进行文字设计；不把未指定或未注册自动升级为必须用户选择的事项。
 
+### 视频任务需求匹配
+
+已取得分镜或明确需求时，在视频相关 task 的 --context JSON 中增加可选 `video_requirements`，例如：
+
+```json
+{
+  "video_requirements": {
+    "planned_generation_duration_ms": 12000,
+    "reference_types": ["image", "audio"],
+    "reference_counts": {"image": 3, "video": 0, "audio": 1},
+    "total_references": 4,
+    "prompt_characters": 2500
+  }
+}
+```
+
+仅使用真实已知需求；示例不代表默认值。字段均可省略或为 null，计数须为非负整数，计划时长须为正整数毫秒。reference_types 表示明确需要的媒体类型（image/video/audio），正数计数也表示该类型需求；类型已知但数量未知时可只声明类型。reference_counts 缺项/null 表示数量未知，显式 0 表示无该媒体需求；仅当三类数量都明确才自动求精确总量，否则只使用明确总量或能够证明超限的已知下界。矛盾、非法值返回 INVALID_VIDEO_REQUIREMENTS。task 的 prompt_characters 是预计/申报字符数；compile video 与 video-check 根据实际生成段（计划时间和媒体接线）及完整七段式正文重新计算，不取任务估算代替。尚无正文则文本容量未评估。
+
+三入口返回 capacity_match：model_key、model_status、总体 status、checks 逐项需求/来源、对应注册字段/限制、证据状态及具体原因、diagnostics。逐项状态为 satisfied / exceeded / unsupported / unknown / not_evaluated / not_applicable；总体状态为 satisfied / unmet / unknown / partial / not_evaluated。未评估或未知不能当作完整满足。task 是资源读取入口，退出成功不等于匹配满足，也不自动要求用户选择。编译保持原有硬错误码；失败无交付正文时在 JSON 封套外层返回 capacity_match 与模型来源，成功时在 result 中返回；video-check 在 result.capacity_match 返回实际检查报告。纯正文输出仍只含七段正文。未知注册限制继续文字设计，已知超限按既有诊断拒绝出稿，不自动更换模型或改写输入。
+
 ## 初始化与状态命令
 
 `init/config/state/update-state/recover` 的 JSON 结果使用 status、result 或 code/message；成功 0，失败 1。初始化和状态更新默认 dry-run，显式 --apply 才写入；recover 只读取配置与状态。其他制作命令保留 scope、input_versions、diagnostics 和 coverage 封套；0 成功、1 错误、2 未决或部分完成。
