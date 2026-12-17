@@ -196,8 +196,72 @@ def condition(rule, context):
     return context[key] in values
 
 
+_MODEL_CAPABILITY_FIELDS = (
+    "reference_types", "max_reference_counts", "max_duration_seconds",
+    "max_total_references", "max_text_characters",
+)
+_MODEL_EVIDENCE_STATUSES = {
+    "vendor_published", "user_confirmed", "user_provided_unverified",
+    "derived", "unknown",
+}
+
+
+def _validate_capability_evidence(item):
+    """Require explicit provenance for every registered video-model capability."""
+    key = item.get("model_key")
+    evidence = item.get("capability_evidence")
+    if not isinstance(evidence, dict) or set(evidence) != set(_MODEL_CAPABILITY_FIELDS):
+        raise ConfigError("INVALID_MODEL_EVIDENCE", key + ": capability_evidence fields")
+    for field in _MODEL_CAPABILITY_FIELDS:
+        record = evidence[field]
+        if not isinstance(record, dict):
+            raise ConfigError("INVALID_MODEL_EVIDENCE", key + "." + field)
+        status = record.get("status")
+        if status not in _MODEL_EVIDENCE_STATUSES:
+            raise ConfigError("INVALID_MODEL_EVIDENCE", key + "." + field + ".status")
+        value = item.get(field)
+        if status == "unknown":
+            if value is not None:
+                raise ConfigError("UNKNOWN_MODEL_CAPABILITY_HAS_VALUE", key + "." + field)
+            if any(name in record for name in ("source_url", "recorded_on", "derived_from", "method")):
+                raise ConfigError("INVALID_MODEL_EVIDENCE", key + "." + field + ": unknown has evidence claims")
+            continue
+        if value is None:
+            raise ConfigError("MODEL_CAPABILITY_VALUE_MISSING", key + "." + field)
+        if status == "vendor_published":
+            url = record.get("source_url")
+            if not isinstance(url, str) or not url.startswith(("https://", "http://")):
+                raise ConfigError("MODEL_EVIDENCE_SOURCE_REQUIRED", key + "." + field)
+            if not isinstance(record.get("recorded_on"), str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", record["recorded_on"]):
+                raise ConfigError("MODEL_EVIDENCE_DATE_REQUIRED", key + "." + field)
+        elif status in ("user_confirmed", "user_provided_unverified"):
+            if not isinstance(record.get("recorded_on"), str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", record["recorded_on"]):
+                raise ConfigError("MODEL_EVIDENCE_DATE_REQUIRED", key + "." + field)
+            if not isinstance(record.get("note"), str) or not record["note"].strip():
+                raise ConfigError("MODEL_EVIDENCE_NOTE_REQUIRED", key + "." + field)
+        elif status == "derived":
+            sources = record.get("derived_from")
+            if (not isinstance(sources, list) or not sources
+                    or any(not isinstance(source, str) or source not in _MODEL_CAPABILITY_FIELDS
+                           and not any(source.startswith(field + ".") for field in _MODEL_CAPABILITY_FIELDS)
+                           for source in sources)
+                    or not isinstance(record.get("method"), str) or not record["method"].strip()):
+                raise ConfigError("MODEL_DERIVATION_REQUIRED", key + "." + field)
+    total = evidence["max_total_references"]
+    if total.get("status") == "derived":
+        sources = total.get("derived_from", [])
+        if any(not source.startswith("max_reference_counts.") for source in sources):
+            raise ConfigError("MODEL_DERIVATION_SOURCE_INVALID", key + ".max_total_references")
+        if total.get("method") == "sum":
+            counts = item.get("max_reference_counts")
+            if not isinstance(counts, dict) or any(type(v) is not int for v in counts.values()):
+                raise ConfigError("MODEL_DERIVATION_INPUT_INVALID", key + ".max_total_references")
+            if item["max_total_references"] != sum(counts.values()):
+                raise ConfigError("MODEL_DERIVATION_VALUE_MISMATCH", key + ".max_total_references")
+
+
 def model_capability(key, root=ROOT):
-    """Read one model's capacity without loading professional documents."""
+    """Read one model's capacity and validate field-level evidence without loading professional documents."""
     data = read_json(_registry_path(root, "resource-registry.json"))
     models = {}
     for item in data.get("model_capabilities", []):
@@ -206,22 +270,26 @@ def model_capability(key, root=ROOT):
         model_key = item.get("model_key")
         if not isinstance(model_key, str) or not model_key.strip() or model_key in models:
             raise ConfigError("INVALID_MODEL_REGISTRY", str(model_key))
+        _validate_capability_evidence(item)
         types = item.get("reference_types")
         counts = item.get("max_reference_counts")
         duration = item.get("max_duration_seconds")
-        if (not isinstance(types, list) or any(t not in ("image", "video", "audio") for t in types)
+        if types is None:
+            if counts is not None:
+                raise ConfigError("INVALID_MODEL_CAPABILITIES", model_key + ": unknown reference_types requires unknown counts")
+        elif (not isinstance(types, list) or any(t not in ("image", "video", "audio") for t in types)
                 or len(set(types)) != len(types) or not isinstance(counts, dict)
                 or set(counts) != set(types)
-                or any(v is not None and (type(v) is not int or v < 0) for v in counts.values())
-                or (duration is not None and (type(duration) is not int or duration <= 0))):
+                or any(v is not None and (type(v) is not int or v < 0) for v in counts.values())):
             raise ConfigError("INVALID_MODEL_CAPABILITIES", model_key)
+        if duration is not None and (type(duration) is not int or duration <= 0):
+            raise ConfigError("INVALID_MODEL_CAPABILITIES", model_key + ".max_duration_seconds")
         for field in ("max_total_references", "max_text_characters"):
             value = item.get(field)
             if value is not None and (type(value) is not int or value <= 0):
                 raise ConfigError("INVALID_MODEL_CAPABILITIES", model_key + "." + field)
         models[model_key] = item
     return models.get(key)
-
 
 def task(task_id, root=ROOT, context=None):
     entries = index(root, "task-definitions.json", "tasks")
