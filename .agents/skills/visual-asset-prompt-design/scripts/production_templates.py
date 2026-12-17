@@ -5,6 +5,19 @@ from production_state import ConfigError
 from production_resources import resource
 
 SLOT = re.compile(r"〔([^〕]+)〕")
+CHARACTER_BOARD_FIXED_TERMS = re.compile(r"背景|底色|背板|照明|棚光|光线|光源|灯光|逆光|侧光|背光")
+
+
+def validate_character_board_values(template_id, values):
+    """Character board background and lighting are template constants, never caller variables."""
+    if template_id not in {"CHAR-4", "CHAR-8"}:
+        return
+    for key, value in values.items():
+        if isinstance(value, str) and CHARACTER_BOARD_FIXED_TERMS.search(value):
+            raise ConfigError(
+                "CHARACTER_BOARD_FIXED_APPEARANCE",
+                f"{key}: character-board background and lighting are fixed by template; remove background/light directives",
+            )
 OPTIONAL = {
     "WHITE-BLOCK": {"必要群体分区人数"},
     "PROP-4": {"若关键叙事信息在背面，将一个非必要格明确替换为背面完整视图；最终只保留确定四格，不增加格数"},
@@ -30,6 +43,7 @@ def compile_template(template_id, values=None):
         return result
     if not isinstance(values, dict):
         raise ConfigError("INVALID_TEMPLATE_VALUES", template_id)
+    validate_character_board_values(template_id, values)
     if set(values) - set(slots):
         raise ConfigError("UNKNOWN_TEMPLATE_SLOT", str(sorted(set(values) - set(slots))))
     for s in slots:
@@ -63,8 +77,8 @@ def compile_template(template_id, values=None):
 def derivative_constraints(template_id, back_view_slot=None):
     """Model-facing output constraints; reference roles remain external."""
     constraints = {
-        "CHAR-4": "16:9横版四格横向并排：面部特写、正面全身、90度侧面全身、背面全身。保持所附人物身份及未指定改变的体态和造型。仅面部特写清晰表现五官，正侧全身格自然弱化五官，背面不见脸；全身格等尺度、头鞋对齐、完整入画；继承所附参考的纯净背景及均匀中性照明，无其他人物、独立道具、文字或额外格。",
-        "CHAR-8": "3:2横版八格，左侧约58%为正面、90度侧面、背面三个等尺度完整全身视图，右侧约42%为五个不同局部特写，按指定内部布局排列，均来自同一人物本次造型。保持所附人物身份及未指定改变的造型，纯净背景、均匀照明，无其他人物、独立道具、文字或额外格。",
+        "CHAR-4": "16:9横版四格横向并排：面部特写、正面全身、90度侧面全身、背面全身。背景固定为纯白无缝背景（#FFFFFF），采用柔和、均匀的中性棚拍照明，不继承参考图中的其他背景颜色或光线。保持所附人物身份及未指定改变的体态和造型。仅面部特写清晰表现五官，正侧全身格自然弱化五官，背面不见脸；全身格等尺度、头鞋对齐、完整入画；无其他人物、独立道具、文字或额外格。",
+        "CHAR-8": "3:2横版八格，左侧约58%为正面、90度侧面、背面三个等尺度完整全身视图，右侧约42%固定为五格局部特写：④前襟以上正面清晰面部特写，⑤发型轮廓与发质细节，⑥眼眸与眉眼微距，⑦双手与指节细节，⑧领口、配饰及衣料肌理细节。背景固定为纯白无缝背景（#FFFFFF），采用柔和、均匀的中性棚拍照明，不继承参考图中的其他背景颜色或光线。保持所附人物身份及未指定改变的造型；无其他人物、独立道具、文字或额外格。",
         "SCENE-MASTER": "16:9横版单幅无人场景，保持所附空间的固定拓扑、地标及未指定改变的材质。从指定可实现的机位朝指定地标观察，自然空间比例，不为展示盲区改变结构，无人物、人影、动物、分格、标记或水印。",
         "SCENE-5": "16:9横版五格，左侧约2/3为高角全景，右侧约1/3纵排正、背、左、右四个等高视图。保持所附空间拓扑及未指定改变的地标和材质，逐格按指定真实机位、方向及遮挡关系表现；同一世界坐标物理光源及状态一致，画面投影随观察方向变化，无人物、镜像、额外格或任意增删移位。",
         "PROP-1": "16:9横版单幅，仅一件完整居中道具。保持所附物体未指定改变的结构、比例和材质，继承所附参考的纯净中性背景、均匀照明，按指定标注策略保留固有铭文，无人手、人物、额外物体或拼格。",
