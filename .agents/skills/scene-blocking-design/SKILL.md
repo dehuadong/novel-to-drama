@@ -45,9 +45,9 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 
 ## 独立任务资源装配与专业协作
 
-三个独立任务均完整读取 N2D-P11-BLOCK-M01、N2D-P11-BLOCK-M07、世界状态契约、N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE。调度设计交付与连续性审查必须读取 N2D-P11-BLOCK-M06；诊改涉及交付、跨镜、跨场、跨段或连续性时同样必读。条件可同时成立，不互斥，发现新触发条件时补齐并重新装配。
+三个独立任务均完整读取 N2D-P11-BLOCK-M01、N2D-P11-BLOCK-M07、世界状态契约、N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE。调度设计交付与连续性审查必须读取 N2D-P11-BLOCK-M06；诊改涉及交付、跨镜、跨场、跨段或连续性时同样必读。条件可同时成立，不互斥，发现新触发条件时补齐并重新装配。\n\nT02以 `diagnosis` 模式执行只读诊断、T03执行 `review` 模式时，另必读 `n2d-p11-professional-review-evidence`；T02以 `revision` 模式执行授权修订时不将修订过程误记为独立诊断。
 
-| 装配条件 | 成立依据及资源 |
+| 任务模式 / 装配条件 | 成立依据及资源 |
 |---|---|
 | spatial_layout | 空间布局、初态、路径、出入口、层级、遮挡或可达性，N2D-P11-BLOCK-M02 |
 | relationship_geometry | 权力、关系空间化、亲疏、压迫、对峙、通道控制，N2D-P11-BLOCK-M03 |
@@ -59,6 +59,7 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 | camera_composition | 构图、画幅及群像可见性，N2D-P11-CAM-M05 |
 | acting_dialogue | 对白、听戏及具体反应，N2D-P11-ACT-M01、N2D-P11-ACT-M03 |
 | acting_emotion | 表演情绪及行为程式，N2D-P11-ACT-M01、N2D-P11-ACT-M04 |
+| T02 diagnosis / T03 review | 必须读取共享契约中的独立证据登记子资源 `n2d-p11-professional-review-evidence`；按要求登记审查证据 |
 | cross_professional_review | 跨专业返修、影响与原任务恢复，专业审查契约 |
 | director_review | 整场审查或局部返工，N2D-P11-M09；本入口的诊改与审查任务因使用其严重度约定已强制加载 |
 | beat_template / shot_template | 使用正式节拍或镜头模板，N2D-P11-TPL-BEAT / N2D-P11-TPL-SHOT |

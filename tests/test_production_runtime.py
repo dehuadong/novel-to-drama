@@ -222,6 +222,22 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.run_cli("update-state", "--input", str(self.input), "--apply")
         return self.horizontal_ref(ident)
 
+    def test_block_diagnosis_and_review_accept_absent_false_and_true_collaboration_context(self):
+        self.horizontal_setup()
+        for task_id, mode in (("N2D-P11-BLOCK-T02", "diagnosis"),
+                              ("N2D-P11-BLOCK-T03", "review")):
+            for index, context in enumerate(({}, {"cross_professional_review": False},
+                                             {"cross_professional_review": True})):
+                with self.subTest(task=task_id, context=context):
+                    instance = f"block-review-{task_id[-3:]}-{index}"
+                    request = self.horizontal_request(task_id, mode, instance, context=context)
+                    self.horizontal_action("start", request)
+                    evidence = self.register_review_evidence(instance + "-evidence")
+                    self.horizontal_action("complete", {
+                        "instance_id": instance, "reviewed": True, "evidence": [evidence],
+                    })
+                    self.assertEqual(json.loads(self.state.read_text())["current_task"], "N2D-P11-T05")
+
     def test_dir_diagnosis_evidence_query_and_isolation(self):
         self.horizontal_setup()
         keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",

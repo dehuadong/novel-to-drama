@@ -1255,6 +1255,39 @@ class ResourceTests(unittest.TestCase):
                                  for x in ids))
             self.assertEqual(result["dependencies"], [])
 
+    def test_block_review_evidence_is_required_but_full_collaboration_is_conditional(self):
+        evidence_id = "n2d-p11-professional-review-evidence"
+        collaboration_id = "n2d-p11-professional-review-contract"
+        evidence = resource(evidence_id)["content"]
+        self.assertIn("N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE", evidence)
+        self.assertIn("professional_review", evidence)
+        self.assertNotIn("## 1. 触发与必读", evidence)
+        full_contract = resource(collaboration_id)["content"]
+        self.assertIn("## 1. 触发与必读", full_contract)
+        self.assertIn("N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE", full_contract)
+
+        for number in (2, 3):
+            task_id = f"N2D-P11-BLOCK-T{number:02d}"
+            for context in ({}, {"cross_professional_review": False},
+                            {"cross_professional_review": True}):
+                with self.subTest(task=task_id, context=context):
+                    result = task(task_id, context=context)
+                    ids = [item["id"] for item in result["resources"]]
+                    self.assertEqual(ids.count(evidence_id), 1)
+                    loaded = next(item for item in result["resources"] if item["id"] == evidence_id)
+                    self.assertEqual(loaded["content"], evidence)
+                    self.assertEqual(collaboration_id in ids, context.get("cross_professional_review") is True)
+                    self.assertEqual(ids.count(collaboration_id), int(context.get("cross_professional_review") is True))
+                    self.assertEqual(result["definition_version"], "3")
+
+        design_off = {item["id"] for item in task("N2D-P11-BLOCK-T01")["resources"]}
+        design_on = {item["id"] for item in task(
+            "N2D-P11-BLOCK-T01", context={"cross_professional_review": True})["resources"]}
+        self.assertNotIn(evidence_id, design_off)
+        self.assertNotIn(collaboration_id, design_off)
+        self.assertNotIn(evidence_id, design_on)
+        self.assertIn(collaboration_id, design_on)
+
     def test_block_vertical_and_existing_professional_regression(self):
         root = Path(__file__).resolve().parents[1]
         registry = index(root, "task-definitions.json", "tasks")
