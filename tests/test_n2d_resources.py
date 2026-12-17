@@ -1712,7 +1712,7 @@ class ResourceTests(unittest.TestCase):
             "mixed_mechanism": "martial-m04", "vfx_handoff": "tpl-vfx",
             "storyboard_previsualization": "m08 tpl-panel", "character_style": "martial-character-styles",
             "scene_preset": "martial-scene-presets", "cross_professional_review": "professional-review-contract",
-            "upstream_recovery": "professional-review-contract workflow-anchors",
+            "upstream_recovery": "professional-review-contract",
         }
         tid = "N2D-P11-MARTIAL-T02"
         self.assertEqual(set(task(tid)["optional_context_choices"]), set(cases))
