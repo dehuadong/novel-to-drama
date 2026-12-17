@@ -53,6 +53,17 @@ class FantasyMethodConvergenceTests(unittest.TestCase):
         self.assertIn("N2D-ENTRY-P11-ACT", camera)
         self.assertIn("N2D-ENTRY-P11-EDIT", camera)
 
+    def test_fantasy_skill_documents_use_fully_qualified_module_anchors(self):
+        bare_module = re.compile(r"(?<![A-Za-z0-9_-])M[0-9]{2}(?![A-Za-z0-9_-])")
+        violations = []
+        for path in sorted(FANTASY.rglob("*.md")):
+            for line_number, line in enumerate(
+                path.read_text(encoding="utf-8").splitlines(), 1
+            ):
+                if bare_module.search(line):
+                    violations.append(f"{path.relative_to(ROOT)}:{line_number}: {line}")
+        self.assertEqual(violations, [])
+
     def test_fantasy_module_references_are_well_formed_and_declared_once(self):
         malformed = []
         for path in sorted(FANTASY.rglob("*.md")):
