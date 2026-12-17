@@ -1453,8 +1453,10 @@ class ResourceTests(unittest.TestCase):
                 # unconditional baseline (for example M07 for continuity review).
                 # Compare only the condition-specific portion on both sides.
                 matrix_specific = matrix[condition] - required_closure
-                direct_specific = resource_ids - required_closure
-                self.assertEqual(direct_specific, matrix_specific, condition)
+                conditional_closure = set(dependency_order(
+                    resource_ids, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE"
+                )) - required_closure
+                self.assertEqual(conditional_closure, matrix_specific, condition)
 
             for condition, resource_ids in direct.items():
                 for rid in resource_ids:
