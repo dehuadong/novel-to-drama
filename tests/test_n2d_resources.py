@@ -1447,16 +1447,11 @@ class ResourceTests(unittest.TestCase):
                 direct.setdefault(item["condition"]["key"], set()).add(item["resource_id"])
             task_maps.append(direct)
             self.assertEqual(set(direct), set(matrix))
-            required_closure = set(dependency_order(definition["required_resources"], registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE"))
             for condition, resource_ids in direct.items():
-                # The matrix may repeat a resource that is already part of a task's
-                # unconditional baseline (for example M07 for continuity review).
-                # Compare only the condition-specific portion on both sides.
-                matrix_specific = matrix[condition] - required_closure
-                conditional_closure = set(dependency_order(
-                    resource_ids, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE"
-                )) - required_closure
-                self.assertEqual(conditional_closure, matrix_specific, condition)
+                # The SKILL matrix names condition-triggered entry resources.
+                # Transitive resources are supplied by the registry dependency graph
+                # and are checked separately by the exact-closure test above.
+                self.assertEqual(resource_ids, matrix[condition], condition)
 
             for condition, resource_ids in direct.items():
                 for rid in resource_ids:
