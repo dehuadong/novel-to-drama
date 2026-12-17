@@ -85,7 +85,7 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         from production_preview import compile_preview
         return compile_preview(payload)
     if kind == "image":
-        from production_templates import compile_template
+        from production_templates import compile_template, validate_character_board_values
         if not isinstance(payload, dict) or payload.get("schema_version") != 1:
             raise ConfigError("INVALID_SCHEMA", "schema_version must be 1")
         if payload.get("asset_type") == "static_vfx" and "template_id" not in payload:
@@ -112,7 +112,7 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
             values = payload["values"]
             specific = {
                 "CHAR-4": (),
-                "CHAR-8": ("detail_layout", "detail_targets"),
+                "CHAR-8": (),
                 "SCENE-MASTER": ("camera_position", "view_direction"),
                 "SCENE-5": ("high_view", "front_view", "rear_view", "left_view", "right_view", "physical_light"),
                 "PROP-1": ("camera_position", "marking"),
@@ -124,6 +124,7 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
             required = ("changes", "composition") + specific[payload["template_id"]]
             if set(values) != set(required) or any(not isinstance(v, str) or not v.strip() or "〔" in v or "〕" in v for v in values.values()):
                 raise ConfigError("INVALID_DERIVATIVE_VALUES", "required slots: " + ", ".join(required))
+            validate_character_board_values(payload["template_id"], values)
             result["slots"] = [{"name": key, "required": True} for key in required]
             from production_templates import derivative_constraints
             fixed = derivative_constraints(payload["template_id"], payload.get("back_view_slot"))
