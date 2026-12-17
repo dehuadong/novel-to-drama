@@ -27,7 +27,7 @@ class P11ActionCameraBoundaryTests(unittest.TestCase):
         self.assertIn("N2D-P11-MARTIAL-M03", guide)
         self.assertIn("武侠动作摄影专项与视觉冲击", guide)
         self.assertIn("冲击视觉权重", guide)
-        self.assertIn("武侠专项视觉目标", skill)
+        self.assertIn("武侠动作专项视觉目标", skill)
         for duplicated_topic in ("19种摄影机行为锁", "六类镜间匹配", "连续运镜、硬切与长镜头",
                                  "景别、机位、焦段、光学、构图、画幅、运镜"):
             self.assertNotIn(duplicated_topic, guide)
