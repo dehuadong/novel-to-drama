@@ -41,7 +41,7 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 | 角色动作签名、场景表现或玄幻视觉风格预设 | `references/presets.md`（`N2D-P11-FANTASY-M06`） |
 | 复杂动作构思、因果或负载 | `storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`及其中唯一模板 `N2D-P11-TPL-ACTION` |
 | 涉及动态术法/实体状态、持续效果或跨镜继承 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源、相关P10资产 |
-| `cross_professional_review=true`：跨专业转交、跨责任源修订或影响分析 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
+| `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 | `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 与 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` |
 | T02 diagnosis / T03 review | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`（`n2d-p11-professional-review-evidence`）；T02 revision 不登记为独立诊断证据 |
 
@@ -83,7 +83,7 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 | `spatial_layout` | 站位、路径、空间连续 |
 | `shot_assembly` | 切点、组接与节奏 |
 | `transition_design` | 转场 |
-| `cross_professional_review` | 跨专业转交、跨责任源修订或影响分析 |
+| `cross_professional_review` | 跨专业转交、任何授权修订/影响分析或复验 |
 | `upstream_recovery` | 上游回退与原任务恢复 |
 
 阵法与水墨共用尺度方法，单独水墨不建立领域事实。群战同时涉及持续位移、变形、摄影或复杂负载时叠加对应条件。预设按角色、场景、风格分别读取，共用选择、交付与案例章节；涉及法宝另选法宝资源。跨阶段/跨任务回退声明 `upstream_recovery=true`；跨专业审查条件只用于实际跨专业协作，不因单专业诊断/审查自动触发。项目剧本、资产及当前状态仍须核对实际版本。
