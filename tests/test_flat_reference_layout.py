@@ -42,7 +42,7 @@ class FlatReferenceLayoutTests(unittest.TestCase):
         for path in expected:
             self.assertTrue((SKILLS / path).is_file(), path)
         entries = [row for row in registry["resources"] if row.get("path") in expected]
-        self.assertEqual(len(entries), 22)
+        # The shared review contract has a full resource and a narrow evidence-only anchor resource.\n        self.assertEqual(len(entries), 23)
         for row in entries:
             with self.subTest(resource=row["id"]):
                 result = resource(row["id"], root=ROOT)

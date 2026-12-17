@@ -1262,6 +1262,9 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE", evidence)
         self.assertIn("professional_review", evidence)
         self.assertNotIn("## 1. 触发与必读", evidence)
+        full_contract = resource(collaboration_id)["content"]
+        self.assertIn("## 1. 触发与必读", full_contract)
+        self.assertIn("N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE", full_contract)
 
         for number in (2, 3):
             task_id = f"N2D-P11-BLOCK-T{number:02d}"
