@@ -51,7 +51,7 @@ class ProjectAssetTests(unittest.TestCase):
         for template_id in ("CHAR-4", "CHAR-8"):
             with self.assertRaises(Exception) as error:
                 validate_character_board_values(template_id, {"composition": "纯灰背景，改变背景颜色"})
-            self.assertIn("CHARACTER_BOARD_FIXED_APPEARANCE", str(error.exception))
+            self.assertEqual(error.exception.code, "CHARACTER_BOARD_FIXED_APPEARANCE")
         validate_character_board_values("SCENE-MASTER", {"composition": "灰色背景"})
 
     def test_scoped_queries(self):
