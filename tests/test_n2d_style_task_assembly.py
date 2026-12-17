@@ -1,3 +1,5 @@
+import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -74,6 +76,32 @@ class StyleTaskAssemblyTests(unittest.TestCase):
         self.assertIn("style-fit", t02_ids)
         self.assertIn("style-translation", t02_ids)
         self.assertIn("n2d-p10-m09", t02_ids)
+
+    def test_production_cli_keeps_unranked_recommendation_non_blocking(self):
+        cli = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
+        result = subprocess.run(
+            [sys.executable, str(cli), "style", "recommend", "--media", "live_action",
+             "--task", "无打斗仙侠文戏"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "OK")
+        self.assertEqual(payload["result"]["recommendation_status"], "UNRANKED")
+        self.assertFalse(payload["result"]["decision_required"])
+
+    def test_production_cli_does_not_block_ranked_recommendation(self):
+        cli = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
+        result = subprocess.run(
+            [sys.executable, str(cli), "style", "recommend", "--media", "live_action",
+             "--prefer-tag", "史诗尺度", "--task", "历史朝堂对峙"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "OK")
+        self.assertEqual(payload["result"]["recommendation_status"], "RANKED_CANDIDATES")
+        self.assertFalse(payload["result"]["decision_required"])
 
     def test_script_led_style_protocol_contract(self):
         skill = (ROOT / ".agents/skills/visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
