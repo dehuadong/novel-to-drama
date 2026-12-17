@@ -1844,7 +1844,42 @@
       "verified_on": "2026-12-06",
       "max_total_references": 50,
       "max_text_characters": 15000,
-      "source_note": "官方公告支持单次最高30秒、30图/10视频/10音频；综合数量50为各类型上限之和，并非独立核实的综合上限。文本字符上限15000为用户明确确认的Seedance 2.5项目能力配置（2026-12-14）；与官方时长/分类参考数量证据分别记录，不声称独立厂商核验文本上限。"
+      "source_note": "官方公告支持单次最高30秒、30图/10视频/10音频；综合数量50为各类型上限之和，并非独立核实的综合上限。文本字符上限15000为用户明确确认的Seedance 2.5项目能力配置（2026-12-14）；与官方时长/分类参考数量证据分别记录，不声称独立厂商核验文本上限。",
+      "capability_evidence": {
+        "reference_types": {
+          "status": "vendor_published",
+          "source_url": "https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
+          "recorded_on": "2026-12-06",
+          "note": "厂商公开资料声明支持图片、视频、音频参考类型。"
+        },
+        "max_reference_counts": {
+          "status": "vendor_published",
+          "source_url": "https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
+          "recorded_on": "2026-12-06",
+          "note": "厂商公开资料声明分类型参考数量上限。"
+        },
+        "max_duration_seconds": {
+          "status": "vendor_published",
+          "source_url": "https://seed.bytedance.com/zh/blog/one-take-creation-flexible-referencing-introducing-seedance-2-5",
+          "recorded_on": "2026-12-06",
+          "note": "厂商公开资料声明单次生成最高30秒。"
+        },
+        "max_total_references": {
+          "status": "derived",
+          "derived_from": [
+            "max_reference_counts.image",
+            "max_reference_counts.video",
+            "max_reference_counts.audio"
+          ],
+          "method": "sum",
+          "note": "50为30+10+10的分类上限之和，不是独立核实的综合参考上限。"
+        },
+        "max_text_characters": {
+          "status": "user_confirmed",
+          "recorded_on": "2026-12-14",
+          "note": "用户明确确认的 Seedance 2.5 项目能力配置；不是厂商公开声明。"
+        }
+      }
     },
     {
       "model_key": "happywan",
@@ -1864,7 +1899,34 @@
       "max_text_characters": 25000,
       "evidence_url": null,
       "verified_on": null,
-      "source_note": "用户提供的 HappyWan 模型参数速览（2026-12-09），尚未独立核验。"
+      "source_note": "用户提供的 HappyWan 模型参数速览（2026-12-09），尚未独立核验。",
+      "capability_evidence": {
+        "reference_types": {
+          "status": "user_provided_unverified",
+          "recorded_on": "2026-12-09",
+          "note": "来自用户提供的 HappyWan 模型参数速览，尚未独立核验。"
+        },
+        "max_reference_counts": {
+          "status": "user_provided_unverified",
+          "recorded_on": "2026-12-09",
+          "note": "来自用户提供的 HappyWan 模型参数速览，尚未独立核验。"
+        },
+        "max_duration_seconds": {
+          "status": "user_provided_unverified",
+          "recorded_on": "2026-12-09",
+          "note": "来自用户提供的 HappyWan 模型参数速览，尚未独立核验。"
+        },
+        "max_total_references": {
+          "status": "user_provided_unverified",
+          "recorded_on": "2026-12-09",
+          "note": "70为用户提供的综合参考数量参数，尚未独立核验。"
+        },
+        "max_text_characters": {
+          "status": "user_provided_unverified",
+          "recorded_on": "2026-12-09",
+          "note": "来自用户提供的 HappyWan 模型参数速览，尚未独立核验。"
+        }
+      }
     }
   ]
 }
