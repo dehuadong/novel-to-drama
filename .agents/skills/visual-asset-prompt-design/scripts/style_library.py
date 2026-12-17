@@ -165,7 +165,7 @@ def recommend(lib, *, media, tags=(), tasks=(), selected_id=None, limit=5):
                 "data_validation": validation,
             }
         professional_requirements = []
-        resolved_branch = match.get("required_branch") if match["needs_branch_confirmation"] else None
+        resolved_branch = media if match["needs_branch_confirmation"] else None
         if match["needs_hybrid_roles"]:
             professional_requirements.append("HYBRID_RENDER_ROLES_MUST_BE_ASSIGNED")
         return {
@@ -189,7 +189,7 @@ def recommend(lib, *, media, tags=(), tasks=(), selected_id=None, limit=5):
         if not score:
             continue
         professional_requirements = []
-        resolved_branch = entry.get("required_branch") if entry["needs_branch_confirmation"] else None
+        resolved_branch = media if entry["needs_branch_confirmation"] else None
         if entry["needs_hybrid_roles"]:
             professional_requirements.append("HYBRID_RENDER_ROLES_MUST_BE_ASSIGNED")
         ranked.append({
