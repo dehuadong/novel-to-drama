@@ -59,6 +59,22 @@ class ProjectAssetTests(unittest.TestCase):
         self.assertIn("⑦双手与指节细节", char8_constraints)
         self.assertIn("⑧领口、配饰及衣料肌理细节", char8_constraints)
 
+    def test_character_board_agent_entry_does_not_offer_frozen_choices(self):
+        root = Path(__file__).resolve().parents[1]
+        skill = (root / ".agents/skills/visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
+        start = skill.index("### N2D-P10-T03 人物资产提示词")
+        end = skill.index("### N2D-P10-T04", start)
+        t03 = skill[start:end]
+        for fixed_rule in ("16:9横版四格", "3:2横版八格", "纯白无缝背景（#FFFFFF）",
+                           "均匀中性棚拍照明", "不询问用户", "不从参考图或风格卡改色/改光"):
+            self.assertIn(fixed_rule, t03)
+        for obsolete_choice in ("项目选定的固定纯净无接缝背景", "背景颜色待确认", "八格右侧内部布局待确认"):
+            self.assertNotIn(obsolete_choice, t03)
+
+        translation = (root / ".agents/skills/visual-asset-prompt-design/references/style-library-translation.md").read_text(encoding="utf-8")
+        self.assertIn("固定背景与均匀照明不受肖像构图、剧情光覆盖", translation)
+        self.assertIn("格位、纯净背景和均匀照明", translation)
+
     def test_character_board_variables_cannot_override_fixed_background(self):
         for template_id in ("CHAR-4", "CHAR-8"):
             with self.assertRaises(Exception) as error:
