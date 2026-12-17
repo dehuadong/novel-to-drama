@@ -569,7 +569,7 @@ class TemplateTests(unittest.TestCase):
                     else:
                         self.assertIn("长30厘米、宽20厘米、高12厘米", prompt)
                         self.assertIn("闭合完好", prompt)
-                        self.assertIn("柔和、均匀的中性棚拍照明", prompt)
+                        self.assertIn("柔和均匀中性照明", prompt)
                     if key == "PROP-4":
                         self.assertIn("左下：背面完整视图", prompt)
                         self.assertNotIn("左下：顶部俯视", prompt)
@@ -637,7 +637,7 @@ class TemplateTests(unittest.TestCase):
             self.assertEqual(prompt, compiled["result"]["prompt"])
             for fact in values.values():
                 self.assertIn(fact, prompt)
-            self.assertIn("柔和均匀中性照明", prompt)
+            self.assertIn("柔和、均匀的中性棚拍照明", prompt)
             self.assertNotRegex(prompt, r"张艺谋|N2D-|M07|1:8|暴雨|120fps|玄甲|〔|〕")
             path.write_text(json.dumps({"prompt": prompt, "references": []}, ensure_ascii=False), encoding="utf-8")
             code, checked = cli("prompt-check", "--input", str(path))
