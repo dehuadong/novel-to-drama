@@ -43,9 +43,9 @@ def compile_template(template_id, values=None):
         return result
     if not isinstance(values, dict):
         raise ConfigError("INVALID_TEMPLATE_VALUES", template_id)
-    validate_character_board_values(template_id, values)
     if set(values) - set(slots):
         raise ConfigError("UNKNOWN_TEMPLATE_SLOT", str(sorted(set(values) - set(slots))))
+    validate_character_board_values(template_id, values)
     for s in slots:
         v = values.get(s)
         if v is None and s in optional:
