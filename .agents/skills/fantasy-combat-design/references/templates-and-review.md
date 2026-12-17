@@ -17,7 +17,7 @@
 - 跨专业审查、授权、回退、影响及复验必读 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT；整场审查必读 N2D-P11-M09。单一专业审查不得以共享契约代替本文件。
 
 ## 2. 七类现有模板的玄幻专业映射
-以下是现有模板的专业填写方法，不新增字段schema、平行模板或台账。使用某模板时必须读取其完整正本；BEAT、ACTION分别见 storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01、storyboard-development/references/combat-construction-and-load.md#N2D-P11-TPL-ACTION（N2D-P11-TPL-ACTION）；SHOT、SPACE、STATE、PANEL见 storyboard-and-state-templates.md；VFX见本文件中的 N2D-P11-TPL-VFX 正本。
+以下是现有模板的专业填写方法，不新增字段schema、平行模板或台账。使用某模板时必须读取其完整正本；BEAT、ACTION分别见 storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01、storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD（动作模板资源：N2D-P11-TPL-ACTION）；SHOT、SPACE、STATE、PANEL见 storyboard-and-state-templates.md；VFX见本文件中的 N2D-P11-TPL-VFX 正本。
 | 模板 | 触发及填写方法 | 验收输出 |
 |---|---|---|
 | N2D-P11-TPL-BEAT | 场次或节拍设计：定位剧本、角色目标/障碍、术法的叙事作用、情绪与出口 | 不用大招替代剧情转折；非战斗术法也有明确叙事任务 |
