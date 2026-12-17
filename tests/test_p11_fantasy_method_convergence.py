@@ -92,6 +92,31 @@ class FantasyMethodConvergenceTests(unittest.TestCase):
                     rf"(?m)^<!--\s*{re.escape(anchor)}\s*-->$", source
                 )), 1)
 
+    def test_specialist_resources_keep_distinct_mechanism_space_battle_asset_and_review_roles(self):
+        spell = self.read("references/spell-and-energy.md")
+        scale = self.read("references/scale-and-domains.md")
+        battlefield = self.read("references/battlefield.md")
+        arsenal = self.read("references/arsenal.md")
+        presets = self.read("references/presets.md")
+        review = self.read("references/templates-and-review.md")
+
+        self.assertIn("能量四态", spell)
+        self.assertIn("作用对象", spell)
+        self.assertIn("附着效果必须说明载体与锚点", spell)
+        self.assertIn("尺度四件套", scale)
+        self.assertIn("领域规则", scale)
+        self.assertIn("外部召唤与自身巨化", scale)
+        self.assertIn("阵营色彩与可读性", battlefield)
+        self.assertIn("超自然连续位移", battlefield)
+        self.assertIn("武器形态变化", battlefield)
+        self.assertIn("法宝机制设计", arsenal)
+        self.assertIn("超自然剑招索引", arsenal)
+        self.assertIn("九类角色动作签名", presets)
+        self.assertIn("二十类场景表现参考", presets)
+        self.assertIn("五类视觉风格构成", presets)
+        self.assertIn("授权修订与复验", review)
+        self.assertIn("N2D-P11-TPL-VFX", review)
+
     def test_review_module_points_to_the_shared_action_method_not_its_template_anchor(self):
         review = self.read("references/templates-and-review.md")
         self.assertIn(
