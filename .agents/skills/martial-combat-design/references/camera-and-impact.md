@@ -5,7 +5,7 @@
 
 本模块把已确认的武侠动作、角色武学签名及剧情权重转化为专项视觉目标，重点判断观众应看清什么、何处需要强调、何种视觉风格有依据。它不定义通用景别、机位、焦段、光学、构图、画幅、运镜、光影或镜间匹配方法。
 
-- 通用摄影方法唯一归N2D-ENTRY-P11-CAM（`cinematography-design`）；实际镜头选择、摄影机路径和画框组织按问题调用N2D-ENTRY-P11-N2D-ENTRY-P11-CAM对应方法。
+- 通用摄影方法唯一归N2D-ENTRY-P11-CAM（`cinematography-design`）；实际镜头选择、摄影机路径和画框组织按问题调用N2D-ENTRY-P11-CAM对应方法。
 - N2D-P11-MARTIAL-M01负责整场动作戏剧任务与节奏方向；N2D-P11-MARTIAL-M02负责身体/兵器动作事实、因果和连续性。
 - N2D-P11-MARTIAL-M04提供角色武学签名与视觉预设；N2D-P11-MARTIAL-M05负责群战组织；N2D-ENTRY-P11-BLOCK负责空间；N2D-ENTRY-P11-ACT负责表演；N2D-P11-M07负责动态状态。
 - N2D-ENTRY-P11-EDIT决定镜间组接、切点与转场；N2D-ENTRY-P11-FANTASY负责超自然机制及其特效；P12负责模型表达。
@@ -59,7 +59,7 @@
 |---|---|
 | 动作构思、招式因果、身体/兵器连续性 | N2D-P11-MARTIAL-M01/N2D-P11-MARTIAL-M02 |
 | 角色武学签名、兵器或视觉预设 | N2D-P11-MARTIAL-M04 / P10 |
-| 摄影观察、机位、画面范围、焦点或运动 | N2D-ENTRY-P11-N2D-ENTRY-P11-CAM对应方法 |
+| 摄影观察、机位、画面范围、焦点或运动 | N2D-ENTRY-P11-CAM对应方法 |
 | 多人主体、站位与空间关系 | N2D-P11-MARTIAL-M05 / N2D-ENTRY-P11-BLOCK |
 | 表演、视线与反应 | N2D-ENTRY-P11-ACT |
 | 镜间顺序、切点、转场与节奏 | N2D-ENTRY-P11-EDIT |
