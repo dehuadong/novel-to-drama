@@ -1723,8 +1723,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertEqual("n2d-p11-martial-m04" in ids, key in {"character_style", "scene_preset", "mixed_mechanism"})
                 if key in {"multi_person", "action_camera"}:
                     self.assertNotIn("n2d-p11-martial-m02", ids)
-                if key != "cross_professional_review":
-                    self.assertTrue(ids - base)
+                self.assertTrue(ids - base)
         for n in range(1, 4):
             tid = f"N2D-P11-MARTIAL-T{n:02d}"
             result = task(tid, context=dict.fromkeys(cases, True))
