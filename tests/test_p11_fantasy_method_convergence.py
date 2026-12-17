@@ -73,32 +73,16 @@ class FantasyMethodConvergenceTests(unittest.TestCase):
             review,
         )
 
-    def test_review_module_dependencies_load_shared_contracts_but_not_conditional_vfx(self):
+    def test_review_module_keeps_conditional_resources_out_of_base_assembly(self):
         registry = index(ROOT, "resource-registry.json", "resources")
-        dependencies = set(registry["n2d-p11-fantasy-m07"].get("dependencies", []))
-        required = {
-            "n2d-p11-fantasy-m01",
-            "n2d-p11-world-state-contract",
-            "n2d-p11-professional-review-contract",
-            "n2d-p11-tpl-beat",
-            "n2d-p11-tpl-action",
-            "n2d-p11-tpl-shot",
-            "n2d-p11-tpl-space",
-            "n2d-p11-tpl-state",
-            "n2d-p11-tpl-panel",
-            "n2d-p11-m08",
-            "n2d-p11-m09",
-        }
-        self.assertTrue(required <= dependencies)
-        self.assertNotIn("n2d-p11-tpl-vfx", dependencies)
+        self.assertEqual(registry["n2d-p11-fantasy-m07"].get("dependencies", []), [])
         self.assertIn("n2d-p11-tpl-vfx", registry)
         self.assertEqual(registry["n2d-p11-tpl-vfx"]["path"],
                          "fantasy-combat-design/references/templates-and-review.md")
 
         review = resource("n2d-p11-fantasy-m07")
-        resolved = {item["id"] for item in review["resolved_dependencies"]}
-        self.assertTrue(required <= resolved)
-        self.assertNotIn("n2d-p11-tpl-vfx", resolved)
+        self.assertNotIn("<!-- N2D-P11-TPL-VFX -->", review["content"])
+        self.assertEqual(review["resolved_dependencies"], [])
 
     def test_fantasy_task_assembly_keeps_base_and_conditional_resources_separate(self):
         plain = {item["id"] for item in task("N2D-P11-FANTASY-T01", context={
@@ -120,11 +104,10 @@ class FantasyMethodConvergenceTests(unittest.TestCase):
             "shot_assembly": False, "transition_design": False,
             "cross_professional_review": False, "upstream_recovery": False,
         })["resources"]}
-        self.assertTrue({
+        self.assertEqual(plain, {
             "n2d-p11-fantasy-t01", "n2d-p11-fantasy-m01",
-            "n2d-p11-fantasy-m07", "n2d-p11-world-state-contract",
-            "n2d-p11-professional-review-contract",
-        } <= plain)
+            "n2d-p11-fantasy-m07", "n2d-p11-m01",
+        })
         self.assertNotIn("n2d-p11-tpl-vfx", plain)
 
         vfx = {item["id"] for item in task("N2D-P11-FANTASY-T01", context={
