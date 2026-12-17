@@ -594,8 +594,10 @@ def main(argv=None):
                 envelope["status"], code = "NEEDS_DECISION", 2
                 decision = result["decision_required"]
                 requirements = (result.get("cards") or [{}])[0].get("decision_requirements", [])
-                diagnostic = (result.get("reason") or decision if isinstance(decision, str)
-                              else requirements[0] if requirements else "STYLE_DECISION_REQUIRED")
+                diagnostic = result.get("reason")
+                if diagnostic is None:
+                    diagnostic = decision if isinstance(decision, str) else (
+                        requirements[0] if requirements else "STYLE_DECISION_REQUIRED")
                 envelope["diagnostics"].append({"code": diagnostic})
             elif args.action == "recommend" and result.get("recommendation_status") == "NO_MEDIA_CANDIDATES":
                 envelope["status"], code = "PARTIAL", 2
