@@ -503,6 +503,25 @@ def resolve_video_payload(payload, *, project_config=None):
     return payload, {k: v for k, v in selection.items() if k != "capabilities"}
 
 
+def _capacity_review_resources(match):
+    """Load existing review methods from observed match rows; never choose an adjustment."""
+    methods = {
+        "max_duration_seconds": "n2d-p12-m02",
+        "reference_types": "n2d-p12-m03",
+        "max_reference_counts": "n2d-p12-m03",
+        "max_total_references": "n2d-p12-m03",
+        "max_text_characters": "n2d-p12-m05",
+    }
+    resources = []
+    for row in match["checks"]:
+        if row["status"] in ("exceeded", "unsupported"):
+            resources.extend(("n2d-p12-m01", methods[row["field"]], "n2d-p12-m08"))
+        elif row["status"] == "unknown":
+            # Read the evidence/assumption contract, not a presumed repair method.
+            resources.append("n2d-p12-m01")
+    return list(dict.fromkeys(resources))
+
+
 def task(task_id, root=ROOT, context=None, *, project_config=None):
     entries = index(root, "task-definitions.json", "tasks")
     if task_id not in entries:
@@ -534,6 +553,10 @@ def task(task_id, root=ROOT, context=None, *, project_config=None):
         model_result["adapter_selection"] = selection
         model_result["capacity_match"] = match_video_requirements(
             context.get("video_requirements", {}), selection["capabilities"], model_key=selection["key"])
+        if entry["phase"] == "P12":
+            # A newly observed deficit is a resource-loading fact, not permission
+            # to execute another task or change the supplied plan/context.
+            selected.extend(_capacity_review_resources(model_result["capacity_match"]))
     resources = dependency_order(selected, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
     return {**entry, **model_result,
             "dependency_order": order[:-1],

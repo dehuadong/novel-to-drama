@@ -17,12 +17,12 @@ P12消费P10已验收的视觉资产/风格及P11已验收的文字分镜、状�
 
 ## 任务入口
 
-各任务必须使用 N2D-P12-M01 的统一模型引用与能力读取契约；有项目时通过 task 的 --config 继承该项目已有已确认模型或默认执行路径，直接进入局部调整或诊改时同样适用。无模型引用或未注册时继续文字设计，容量核验标记 PARTIAL。
+各任务必须使用 N2D-P12-M01 的统一模型引用与能力读取契约；有项目时通过 task 的 --config 继承该项目已有已确认模型或默认执行路径，直接进入局部调整或诊改时同样适用。无模型引用或未注册时继续文字设计，容量核验标记 PARTIAL。若 capacity_match 出现不足，必须依 N2D-P12-M01 的调整与复核规则读取对应专业方法；保持项目既定模型，不将容量不足转为选型。
 
 <!-- N2D-P12-T01 -->
 ### N2D-P12-T01｜输入与模型契约、生成段规划
 
-通过 task --config 读取项目视频模型引用；独立任务可显式传入 context.model_adapter（模型注册标识）。按 N2D-P12-M01 读取统一能力配置、核对来源及冲突；已有实际分镜和明确生成需求时，传入 context.video_requirements，逐项读取 capacity_match 的需求、登记上限、证据及结论后再规划生成段。缺少需求时不虚构值、不将未评估视作满足。
+通过 task --config 读取项目视频模型引用；独立任务可显式传入 context.model_adapter（模型注册标识）。按 N2D-P12-M01 读取统一能力配置、核对来源及冲突；已有实际分镜和明确生成需求时，传入 context.video_requirements，逐项读取 capacity_match 的需求、登记上限、证据及结论后再规划生成段。缺少需求时不虚构值、不将未评估视作满足。已知不足按 N2D-P12-M01 的既定模型内调整与复核执行，读取匹配后补装配的责任方法。
 
 调用 N2D-P12-M01、N2D-P12-M02。继承用户已确认的模型、平台入口、画幅及P10/P11版本；已有选型不重复询问。记录能力依据及待确认项；生成段已有明确模型时保留 segment.model_key；未显式指定时通过同一项目配置继承，独立生成段可直接提供该标识。编译与审查使用同一有效引用。将P11场/节拍/镜/相位规划为生成段，允许单镜、多镜或镜内相位拆分；生成段边界不自动成为剪辑点。建立本地时间、全片计划时间、镜内相位与剪辑时间的独立映射。
 
@@ -39,7 +39,7 @@ P12消费P10已验收的视觉资产/风格及P11已验收的文字分镜、状�
 <!-- N2D-P12-T04 -->
 ### N2D-P12-T04｜专业审查与局部诊改
 
-读取 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对实际继承及局部变化。调用 N2D-P12-M08，执行六步检查、Q0/Q1/Q2分级、十二类反馈诊改及三步复验。开始诊改前，必须逐项明确填写 `model_capacity`、`segment_boundaries`、`reference_mapping`、`storyboard_previsualization`、`seven_section_body`、`cross_segment_continuity`、`audio_dialogue_sync` 七项判断；对应诊断对象/工作存在时填写 `true` 并必须完整读取对应模块：模型能力/容量→N2D-P12-M01；生成段边界/时间域→N2D-P12-M02；素材职责/引用接线→N2D-P12-M03；故事板/预演→N2D-P12-M04；七段式正文结构→N2D-P12-M05；跨段状态/剪辑→N2D-P12-M06；对白/声音同步→N2D-P12-M07。该类问题不存在时填写 `false`，不装配对应模块。区分结构检查、专业审查、用户验收和真实媒体效果；计划素材未生成不构成文本交付缺陷。问题回到对应责任源：P10静态资产、P11动态设计、P12转译/接线或剧本事实。未经授权不修改上游。
+读取 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对实际继承及局部变化。调用 N2D-P12-M08，执行六步检查、Q0/Q1/Q2分级、十二类反馈诊改及三步复验。开始诊改前，必须逐项明确填写 `model_capacity`、`segment_boundaries`、`reference_mapping`、`storyboard_previsualization`、`seven_section_body`、`cross_segment_continuity`、`audio_dialogue_sync` 七项判断；对应诊断对象/工作存在时填写 `true` 并必须完整读取对应模块：模型能力/容量→N2D-P12-M01；生成段边界/时间域→N2D-P12-M02；素材职责/引用接线→N2D-P12-M03；故事板/预演→N2D-P12-M04；七段式正文结构→N2D-P12-M05；跨段状态/剪辑→N2D-P12-M06；对白/声音同步→N2D-P12-M07。该类问题不存在时填写 `false`，不装配对应模块；若本次 capacity_match 新发现已知不足，必须补读 N2D-P12-M01 指向的对应方法及质量审查资源，即使先前判断未识别该问题；unknown 必须补读能力证据契约。资源装配不等于自动执行修订。区分结构检查、专业审查、用户验收和真实媒体效果；计划素材未生成不构成文本交付缺陷。问题回到对应责任源：P10静态资产、P11动态设计、P12转译/接线或剧本事实。未经授权不修改上游。
 
 <!-- N2D-P12-T05 -->
 ### N2D-P12-T05｜独立交付与P13/P14交接

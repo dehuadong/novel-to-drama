@@ -64,6 +64,12 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" video-check --in
 
 三入口返回 capacity_match：model_key、model_status、总体 status、checks 逐项需求/来源、对应注册字段/限制、证据状态及具体原因、diagnostics。逐项状态为 satisfied / exceeded / unsupported / unknown / not_evaluated / not_applicable；总体状态为 satisfied / unmet / unknown / partial / not_evaluated。未评估或未知不能当作完整满足。task 是资源读取入口，退出成功不等于匹配满足，也不自动要求用户选择。编译保持原有硬错误码；失败无交付正文时在 JSON 封套外层返回 capacity_match 与模型来源，成功时在 result 中返回；video-check 在 result.capacity_match 返回实际检查报告。纯正文输出仍只含七段正文。未知注册限制继续文字设计，已知超限按既有诊断拒绝出稿，不自动更换模型或改写输入。
 
+### 能力不足后的资源装配及复核
+
+P12 task 仍按原任务必需资源及显式条件装配。capacity_match 中出现已知 exceeded / unsupported 时，额外装配现有模型契约 N2D-P12-M01、质量复核 N2D-P12-M08 及对应责任方法（时长→N2D-P12-M02；参考类型、分类或综合数量→N2D-P12-M03；字符数→N2D-P12-M05）。这仅依据已有逐项匹配事实补充 resources，不修改输入判断、任务 ID、模型、生成段或状态；若初始条件未识别该不足，实际匹配证据仍必须触发资源读取。unknown 补装配 N2D-P12-M01 用于证据/假设处理，不自动选择调整方向；not_evaluated 不额外装配修订方法。P14 等其他任务保持既有装配。
+
+Agent 按上述责任方法和已有版本/记录机制形成经专业判断的修订输入；再次调用 task 提交修订后实际已知需求，再对各受影响段分别运行 compile video 与 video-check 核对实际计划及正文。复用原 capacity_match 与诊断，记录原方案/限制/调整依据和复核结果；无新命令、无自动拆段删改、无模型切换。机械检查通过仅代表文字结构和已登记能力契约，专业事实、语义与段缝仍按 N2D-P12-M08 复验。
+
 ## 初始化与状态命令
 
 `init/config/state/update-state/recover` 的 JSON 结果使用 status、result 或 code/message；成功 0，失败 1。初始化和状态更新默认 dry-run，显式 --apply 才写入；recover 只读取配置与状态。其他制作命令保留 scope、input_versions、diagnostics 和 coverage 封套；0 成功、1 错误、2 未决或部分完成。

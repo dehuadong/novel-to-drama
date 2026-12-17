@@ -41,7 +41,7 @@
       "id": "video-model-cli",
       "path": "storyboard-director/references/production-cli.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-VIDEO-MODEL-CLI"
     },
     {
@@ -379,14 +379,14 @@
       "id": "p12-entry",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-ENTRY-P12"
     },
     {
       "id": "n2d-p12-t01",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P12-T01"
     },
     {
@@ -407,7 +407,7 @@
       "id": "n2d-p12-t04",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-T04"
     },
     {
@@ -421,7 +421,7 @@
       "id": "n2d-p12-m01",
       "path": "shot-prompt-design/references/model-adapters.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P12-M01",
       "include_nested_anchors": true,
       "dependencies": ["video-model-reference", "video-model-cli"]
@@ -430,7 +430,7 @@
       "id": "n2d-p12-m02",
       "path": "shot-prompt-design/references/generation-segment-planning.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-M02",
       "include_nested_anchors": true
     },
@@ -438,7 +438,7 @@
       "id": "n2d-p12-m03",
       "path": "shot-prompt-design/references/reference-asset-mapping.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-M03",
       "include_nested_anchors": true
     },
@@ -453,7 +453,7 @@
       "id": "n2d-p12-m05",
       "path": "shot-prompt-design/references/video-prompt-template.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-M05",
       "include_nested_anchors": true
     },
@@ -477,7 +477,7 @@
       "id": "n2d-p12-m08",
       "path": "shot-prompt-design/references/prompt-quality-review.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-M08",
       "include_nested_anchors": true
     },
