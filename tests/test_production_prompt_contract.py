@@ -175,6 +175,8 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         guide = self.read(".agents/skills/audio-editing-design/references/voice-sound-music-editing.md")
         self.assertIn("消费P11已批准的画面剪辑事实，不决定画面镜序、切点或转场", skill)
         self.assertIn("声音剪辑节奏", skill)
+        self.assertIn("N2D-P13-T04｜声音剪辑、声桥与声画预算", skill)
+        self.assertIn("## 5. 声音剪辑与声画关系", guide)
         self.assertIn("P11 EDIT已批准的画面镜序、切点/禁切范围", guide)
         self.assertIn("不得改变、增删或重新批准画面镜序、切点", guide)
         self.assertIn("声音先入（J-cut）", guide)
