@@ -67,7 +67,7 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 | white_block | 复杂空间确需白模方法，N2D-P10-M08、N2D-P10-TPL-WHITE-BLOCK |
 | director_review | 整场审查或局部返工，N2D-P11-M09 |
 | cross_professional_review | 跨专业转交、任何授权修订/影响分析或复验，`n2d-p11-professional-review-contract`（`N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`） |
-| `upstream_recovery` | 跨阶段回退或恢复，`n2d-p11-professional-review-contract`；横向实例/恢复规则沿用基础必读契约 |
+| upstream_recovery | 跨阶段回退或恢复，`n2d-p11-professional-review-contract`；横向实例/恢复规则沿用基础必读契约 |
 
 普通硬切应核对基础转场方法，但无声音关系时不得新增声画方案。段界不能授予切点、重置世界状态或重复事件。具体转场涉及专项动作时必须调用 `realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design` 专业入口并完整读取其适用方法；不能用剪辑技巧代替专业动作判据。共享资源读取不等于执行其他专业任务，条件未填不能免除正文的必读要求。
 
