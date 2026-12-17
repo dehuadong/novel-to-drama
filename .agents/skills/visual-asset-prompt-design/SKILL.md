@@ -9,7 +9,7 @@ description: 为当前获准使用的剧本设计人物、场景、道具、静�
 
 本技能使用 `storyboard-director` 的独立制作 CLI 执行项目查询、任务资源装配及状态核验；不得伪造机械装配、项目查询或核验结果。
 
-直接消费剧本正文的本阶段产物，必须在读取正文时通过 `project context --config FILE --workline WORKLINE` 取得实际剧本 revision 和 SHA-256，并在对应 N2D-RECORD 的 `uses` 中登记 Ref：scope 为 {project: 实际项目ID}，artifact_id 为 script-input，record_id 为 SCRIPT，revision 和 sha256 为本产物实际消费值。仅间接消费剧本的产物沿既有 build_dependency 追踪。不得因查询或其他批次更新而刷新旧消费基线；只有实际复核或修订该产物后才更新其消费引用。剧本变更时以 script-input、当前 revision 和 sha256 构造 CHANGE.json，调用 project affected 核对受影响范围；来源或依赖未验证时不得宣称无影响。
+直接消费剧本正文的本阶段产物，必须在读取正文时通过 `project context --config FILE --workline WORKLINE` 取得实际剧本 revision 和 SHA-256，并在对应独立 records JSON 记录的 `uses` 中登记 Ref：scope 为 {project: 实际项目ID}，artifact_id 为 script-input，record_id 为 SCRIPT，revision 和 sha256 为本产物实际消费值。仅间接消费剧本的产物沿既有 build_dependency 追踪。不得因查询或其他批次更新而刷新旧消费基线；只有实际复核或修订该产物后才更新其消费引用。剧本变更时以 script-input、当前 revision 和 sha256 构造 CHANGE.json，调用 project affected 核对受影响范围；来源或依赖未验证时不得宣称无影响。
 
 P10只交付提示词文本及必要资产记录、参考职责，不实际生成图像、视频或音频。继承用户已确认风格和模板选型，不默认真人写实。发现剧本问题提交用户裁定，不自行修订剧本。
 
@@ -92,7 +92,7 @@ P0-B 只提供已确认媒介、画幅、平台、时长等制作规格，不执
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config FILE --part production
 ```
 
-以返回的 `root` 为项目根，以 `part.output_paths.assets` 为P10资产根；若未声明 `assets`，使用项目根下的 `P10-assets`。显式配置路径优先，不得自行改写或复制到另一目录。路径均相对项目根解析，并须位于项目根内。
+P10 固定根为项目根下 P10-assets/<WL>/，inventory.md、style.md 及实际类别文件按 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 配对登记；禁止配置覆盖或默认回落。
 
 新项目P10资产根按类别固定组织：
 
@@ -117,12 +117,12 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config 
 1. 从production状态文件路径读取 `artifacts`，按当前workline过滤；不凭目录名或历史会话猜路径。
 2. 先用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project query --config FILE --workline WORKLINE --kind asset --id ID` 查询资产；别名使用 `--kind alias --id ALIAS`，变体使用 `--kind variant --id ID`。需要正式剧本全文及工作线完整记录时使用 `project context`。
 3. 按返回记录的 `source_locator.path` 读取真实文件正文，核对资产ID、名称、别名、版本、状态及本批适用性。命中且适用则复用，不重复制作。
-4. 返回 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH`、路径错误或登记缺失时，先核对状态文件artifacts、真实文件路径、N2D-RECORD锚点及其JSON围栏；查询失败不等于资产不存在。确认缺失后才新建，并同步登记。每次已登记P10资产文件发生修订并更新revision后，使用该artifact_id、最新revision及文件SHA-256构造CHANGE.json（包含 `artifact_id`、`revision`、`sha256`，并以 `scope: {project, workline}` 指明源工作线；局部记录变更可补充 `record_id`），运行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project affected --config FILE --workline WORKLINE --input CHANGE.json` 核对显式依赖；审阅 `DEPENDENCY_COVERAGE_UNVERIFIED` 等诊断，不把结果当作语义影响自动推断。
+4. 返回 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH`、路径错误或登记缺失时，先核对状态文件artifacts、真实文件路径、独立 record_path、摘要与 locator；查询失败不等于资产不存在。确认缺失后才新建，并同步登记。每次已登记P10资产文件发生修订并更新revision后，使用该artifact_id、最新revision及文件SHA-256构造CHANGE.json（包含 `artifact_id`、`revision`、`sha256`，并以 `scope: {project, workline}` 指明源工作线；局部记录变更可补充 `record_id`），运行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project affected --config FILE --workline WORKLINE --input CHANGE.json` 核对显式依赖；审阅 `DEPENDENCY_COVERAGE_UNVERIFIED` 等诊断，不把结果当作语义影响自动推断。
 5. 不扫描无关目录，不以搜索文件名替代项目索引，不另建平行index目录。
 
 ### 文件内容与状态登记
 
-用户可复制提示词正文、图像输入/素材接线说明与内部机器记录必须分区；机器记录不得放入可投喂提示词正文。机器记录使用现有 `<!-- N2D-RECORD: ID -->` 锚点及紧随其后的JSON围栏，随所属资产文件保存。将真实文件路径、稳定artifact_id、revision、kind及workline写入production状态文件的 `artifacts`；资产清单使用 `asset_inventory`，类别补充文件使用 `asset_supplement`。不得新增平行索引、重复完整提示词正文或把机器JSON交付给用户。
+人读提示词与接线说明存放固定 Markdown 文件，机器记录只存 records/<WL>/P10/ 同相对路径 JSON。使用 schema 2 的 locator、uses、data，按 P0-B 契约登记 artifact_id、kind、workline、revision、path、record_path 及两文件摘要；inventory 为 asset_inventory，style 为 style_baseline、类别为 asset_supplement。禁止 Markdown 内嵌 JSON、平行索引及机器记录复制完整提示词。
 
 ## 风格转译调用
 
@@ -130,7 +130,7 @@ N2D-P10-T02、N2D-P10-T03、N2D-P10-T04、N2D-P10-T05 涉及风格选型、转�
 
 ## 机械装配入口
 
-N2D-P10-T03、N2D-P10-T04 对已选固定模板先解析实际技能安装目录，再执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID>` 查询变量契约，再依据实际调用的专业模块填写变量 JSON，执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID> --input <变量文件>`。短ID为模板锚点去掉 N2D-P10-TPL- 前缀后的部分。统一文字编译入口为 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile image --input FILE`，请求包含 schema_version=1、template_id、values及在已规划参考时提供的references（沿用prompt-check引用契约）；原template入口保持兼容。使用返回的 prompt 作为独立正文候选，模板摘要与变量记录留在正文外。可选参考句无参考时省略，有计划参考时不得声称实际素材已挂载。PROP-4 背面替换变量填写实际选定的右上或左下格位，不追加第五格；其他布局需求先按专业规范复核，不擅自扩大编译器支持范围。静态特效不强制使用固定模板；独立静态特效编译请求使用 schema_version=1、asset_type=static_vfx、prompt；仅在已规划参考时提供 references。风格选型、证据及来源字段按 N2D-STYLE-TRANSLATE 执行，均留在正文外。
+N2D-P10-T03、N2D-P10-T04 对已选固定模板先解析实际技能安装目录，再执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID>` 查询变量契约，再依据实际调用的专业模块填写变量 JSON，执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID> --input <变量文件>`。短ID为模板锚点去掉 N2D-P10-TPL- 前缀后的部分。纯数据开发夹具入口为 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile image --input FILE`；作品项目统一使用已登记的 MD/JSON 对，调用 `compile image --config FILE --workline WL --artifact ARTIFACT_ID --record TARGET_ID`。纯数据请求包含 schema_version=1、template_id、values及在已规划参考时提供的references（沿用prompt-check引用契约）；原template入口保持兼容。使用返回的 prompt 作为独立正文候选，模板摘要与变量记录留在正文外。可选参考句无参考时省略，有计划参考时不得声称实际素材已挂载。PROP-4 背面替换变量填写实际选定的右上或左下格位，不追加第五格；其他布局需求先按专业规范复核，不擅自扩大编译器支持范围。静态特效不强制使用固定模板；独立静态特效编译请求使用 schema_version=1、asset_type=static_vfx、prompt；仅在已规划参考时提供 references。风格选型、证据及来源字段按 N2D-STYLE-TRANSLATE 执行，均留在正文外。
 
 N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实，执行 N2D-P10-M07 的引用与独立复制检查；机械成功不代表专业验收。WHITE-BLOCK 仍属于 P11，不在 P10 提前执行。
 

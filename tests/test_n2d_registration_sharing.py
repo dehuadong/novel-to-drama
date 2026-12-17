@@ -15,6 +15,7 @@ import production  # Register production specialist modules.
 from production_state import ConfigError, initialize
 from production_project import affected, query
 from production_validation import validate_configured
+from test_production_layout_v2 import pair, rec
 
 
 class RegistrationSharingTests(unittest.TestCase):
@@ -24,12 +25,12 @@ class RegistrationSharingTests(unittest.TestCase):
         self.root = Path(temp.name)
         self.config = self.root / "production-project.json"
         (self.root / "script.txt").write_text("scene", encoding="utf-8")
-        initialize(self.config, {'schema_version': 1, 'production_project_id': 'demo', 'title': 'demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'s1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short'}, 'output_paths': {}, 'state_file': 'production-state.json'}, apply=True)
+        initialize(self.config, {'schema_version': 2, 'production_project_id': 'demo', 'title': 'demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'s1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short'}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}, apply=True)
         self.state = json.loads((self.root / "production-state.json").read_text(encoding="utf-8"))
         self.asset = {"artifact_id": "assets", "workline": "a", "path": "a.md",
                       "phase_anchor": "N2D-P10", "artifact_type": "visual_asset_prompt_library",
                       "status": "accepted", "version": "published-1", "revision": "file-7",
-                      "kind": "asset_inventory"}
+                      "kind": "asset_supplement"}
         self.board = {"artifact_id": "boards", "workline": "b", "path": "b.md",
                       "kind": "storyboard", "revision": "file-2"}
         self.ref = {"scope": {"project": "demo", "workline": "a"}, "artifact_id": "assets",
@@ -43,12 +44,22 @@ class RegistrationSharingTests(unittest.TestCase):
         (self.root / name).write_text(json.dumps(data), encoding="utf-8")
 
     def source(self, name, row):
-        fence = chr(96) * 3
-        text = f"<!-- N2D-RECORD: {row['id']} -->\n{fence}json\n{json.dumps(row)}\n{fence}\n"
-        (self.root / name).write_text(text, encoding="utf-8")
+        a = self.asset if name == "a.md" else self.board
+        data = {k:v for k,v in row.items() if k not in ("id","kind","uses")}
+        if name == "a.md":
+            data.update(asset_id=row["id"],category="scenes",template_id="SCENE-MASTER",reference_roles=[],source_refs=[])
+            phase, filename = "P10", "scenes.md"
+        else:
+            data.update(scene_id="SC000001",ordered_shots=[],entry_state={},state_events=[],exit_state={},
+                        style_ref={},white_block_check={"trigger_codes":[],"required":False,"evidence_locator":"B"})
+            phase, filename = "P11","SC000001.md"
+        r = rec(row["id"],row["kind"],data)
+        r["uses"] = row.get("uses",[])
+        a.update(pair(self.root,phase,a["kind"],a["artifact_id"],filename,[r],revision=a["revision"],wl=a["workline"]))
+        self.save("production-state.json",self.state)
 
     def snapshot(self):
-        return {p.name: p.read_bytes() for p in self.root.iterdir()}
+        return {str(p.relative_to(self.root)): p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
 
     def check(self, *options):
         proc = subprocess.run([sys.executable, str(SCRIPTS / "production.py"), "check", "--config",
@@ -79,8 +90,8 @@ class RegistrationSharingTests(unittest.TestCase):
                 issues = data["result"]["checks"][-1]["issues"]
                 self.assertEqual(issues, [problem] if problem else [])
                 self.assertEqual(before, self.snapshot())
-        (self.root / "a.md").unlink()
-        self.assertEqual(self.check(*opts)[1]["result"]["checks"][-1]["issues"], ["SOURCE_MISSING"])
+        (self.root / self.asset["path"]).unlink()
+        self.assertEqual(self.check(*opts)[1]["diagnostics"][0]["code"], "SOURCE_MISSING")
 
     def test_pair_requires_explicit_identity_and_project_boundary(self):
         self.assertEqual(self.check("--paired-artifact", "assets")[0], 1)
@@ -139,10 +150,10 @@ class RegistrationSharingTests(unittest.TestCase):
             checks = validate_configured(self.config, "production", "P11", "b")["checks"]
             self.assertEqual(next(c["status"] for c in checks if c["id"] == "ARTIFACT_DEPENDENCY"), status)
             self.assertEqual(next(c["status"] for c in checks if c["id"] == "INPUT_P10"),
-                             "PASS" if grants else "FAIL")
+                             "FAIL")  # A shared file is not acceptance of the entire upstream stage.
 
     def test_hidden_path_not_opened_and_invalid_grants_rejected(self):
-        (self.root / "a.md").unlink()
+        (self.root / self.asset["path"]).unlink()
         self.assertEqual(query(self.config, "b", "asset")["records"], [])
         for grants in ("b", [1], [" "]):
             self.asset["shared_with"] = grants

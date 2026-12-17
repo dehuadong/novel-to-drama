@@ -100,6 +100,9 @@ def config(path, data):
         target = inside(root, value)
         if target in (state, path) or target.is_relative_to(state) or target.is_relative_to(path):
             raise Error("PATH_COLLISION", str(target))
+    from production_records import workline
+    if "workline" in data["scope"]:
+        workline(data["scope"]["workline"])
     ref = data["script_input"]
     src = (root / ref["path"]).resolve()
     if not src.is_relative_to(root) and ref.get("external_read_only") is not True:
@@ -153,7 +156,7 @@ def atomic(path, data, *, replace=False):
 def initialize(path, data, apply=False):
     path = Path(path).absolute()
     root, state = config(path, data)
-    initial = {"schema_version": 1, "production_project_id": data["production_project_id"],
+    initial = {"schema_version": 2, "production_project_id": data["production_project_id"],
                "script_input": {"path": data["script_input"]["path"],
                                 "revision": data["script_input"]["revision"],
                                 "read_only": True},
@@ -207,7 +210,7 @@ def initialize(path, data, apply=False):
         return result
 
 
-def checked_state(data, state, root=None):
+def checked_state(data, state, root=None, requested_workline=None):
     schema(state, "state")
     if state["production_project_id"] != data["production_project_id"]:
         raise Error("STATE_SCOPE_MISMATCH", "project")
@@ -228,9 +231,12 @@ def checked_state(data, state, root=None):
         protected = {root / "production-project.json", root / "production-state.json",
                      (root / data["script_input"]["path"]).resolve()}
         for artifact in state["artifacts"]:
-            target = inside(root, artifact["path"])
-            if target in protected:
-                raise Error("PATH_COLLISION", str(target))
+            for field in ("path","record_path"):
+                target = inside(root, artifact[field])
+                if target in protected:
+                    raise Error("PATH_COLLISION", str(target))
+        from production_records import validate_state_pairs
+        validate_state_pairs(root, state["artifacts"], state, requested_workline)
     return state
 
 
@@ -522,12 +528,17 @@ def horizontal_transition(data, root, state, action, request):
                                         if a["workline"] == item["workline"]
                                         and a["artifact_id"] == ref["artifact_id"])
                         try:
-                            payload, raw, _ = read_review_evidence(root, artifact)
+                            payloads, raw, _ = read_review_evidence(root, artifact)
+                            matches = [p for p in payloads if p["instance_id"] == item["instance_id"]]
+                            if len(matches) != 1:
+                                raise Error("INVALID_REVIEW_EVIDENCE", item["instance_id"])
+                            payload = matches[0]
                         except (ValueError, OSError, Error) as exc:
                             raise Error("INVALID_REVIEW_EVIDENCE", str(exc)) from exc
                         fields = ("instance_id", "task_id", "definition_version", "mode", "range",
-                                  "locator", "script_revision", "script_sha256")
+                                  "script_revision", "script_sha256")
                         if (any(payload[k] != item[k] for k in fields)
+                                or payload["target_locator"] != item["locator"]
                                 or hashlib.sha256(raw).hexdigest() != ref["sha256"]
                                 or {r["artifact_id"]: r for r in payload["source_refs"]}
                                 != {r["artifact_id"]: r for r in item["source_refs"]}):
@@ -573,7 +584,11 @@ def protect_managed_context(old, new):
         writable = {(item["workline"], r["artifact_id"]) for r in item["source_refs"]} if item["mode"] == "revision" else set()
         for key, row in old_rows.items():
             candidate = new_rows.get(key)
-            if candidate != row and (key not in writable or candidate is None
+            append_review = (candidate is not None and key[0] == item["workline"]
+                             and row.get("kind") == candidate.get("kind") == "professional_review"
+                             and item["mode"] in ("diagnosis", "review")
+                             and key[1] not in {r["artifact_id"] for r in item["source_refs"]})
+            if candidate != row and ((key not in writable and not append_review) or candidate is None
                                      or candidate["path"] != row["path"]
                                      or candidate.get("phase_anchor") != row.get("phase_anchor")):
                 raise Error("TASK_ARTIFACT_SCOPE_MISMATCH", str(key))
@@ -599,6 +614,7 @@ def main(argv=None):
             cmd.add_argument("--input", required=True)
             cmd.add_argument("--apply", action="store_true")
         if name == "update-state":
+            cmd.add_argument("--staging-dir")
             cmd.add_argument("--horizontal-action", choices=("start", "checkpoint", "pause", "repair", "resume", "complete"))
     resource_command = sub.add_parser("resource")
     resource_command.add_argument("id")
@@ -621,6 +637,11 @@ def main(argv=None):
             root, state_path = config(path, data)
             if args.operation == "config":
                 result = data
+            elif args.operation == "update-state" and args.staging_dir:
+                if args.horizontal_action:
+                    raise Error("INVALID_ARGUMENTS", "staged publish and horizontal transition must be separate")
+                from production_records import publish_pairs
+                result = publish_pairs(path, read(args.input), args.staging_dir, args.apply)
             elif args.operation == "update-state":
                 with lock(path):
                     old = checked_state(data, read(state_path), root)
@@ -636,6 +657,8 @@ def main(argv=None):
                     else:
                         new = checked_state(data, read(args.input), root)
                         protect_managed_context(old, new)
+                        if new["artifacts"] != old["artifacts"]:
+                            raise Error("STAGED_PUBLICATION_REQUIRED", "use --staging-dir for delivery pairs")
                     # Accepted findings must not be silently reset.
                     accepted = {x["phase"]: x for x in old["phases"] if x["lifecycle"] == "accepted"}
                     if any(accepted.get(x["phase"], x) != x for x in new["phases"]):

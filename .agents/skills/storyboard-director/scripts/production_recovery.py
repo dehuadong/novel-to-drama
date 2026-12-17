@@ -26,7 +26,7 @@ def _state(config, workline):
     except OSError as exc:
         raise ConfigError("STATE_UNREADABLE", str(state_path)) from exc
     state = read_json(state_path)
-    checked_state(data, state, root)
+    checked_state(data, state, root, workline)
     if state.get("workline") != workline or not isinstance(state.get("range"), str) or not state["range"].strip():
         raise ConfigError("STATE_WORKLINE_MISMATCH", workline)
     if not isinstance(state.get("open_questions"), list):
@@ -74,8 +74,8 @@ def _row(rows, record_id, kind, artifact_id=None):
 
 def _storyboard_for_shot(rows, shot_id):
     matches = [row for row in rows if row["kind"] == "storyboard"
-               and any(isinstance(shot, dict) and shot.get("id") == shot_id
-                       for shot in row["payload"].get("shots", []))]
+               and any(isinstance(shot, dict) and shot.get("shot_id") == shot_id
+                       for shot in row["payload"].get("ordered_shots", []))]
     if len(matches) != 1:
         raise ConfigError("SOURCE_SHOT_NOT_UNIQUE", shot_id)
     return matches[0]
@@ -147,7 +147,7 @@ def handoff(config, workline, request):
     source = _storyboard_for_shot(rows, request["source_record"])
     source_artifact = _artifact(state, source["source_locator"]["artifact_id"], workline)
     segment_artifact = _artifact(state, segment["source_locator"]["artifact_id"], workline)
-    shot_ids = [shot.get("id") for shot in source["payload"].get("shots", []) if isinstance(shot, dict)]
+    shot_ids = [shot.get("shot_id") for shot in source["payload"].get("ordered_shots", []) if isinstance(shot, dict)]
     if request["source_record"] not in shot_ids:
         raise ConfigError("SOURCE_SHOT_NOT_FOUND", request["source_record"])
     if request["completed_boundary"] not in shot_ids:
@@ -173,6 +173,7 @@ def handoff(config, workline, request):
         "workline": workline,
         "range": state["range"],
         "path": p12_path,
+        "record_path": segment["source_locator"]["record_path"],
         "artifact_id": segment_artifact["artifact_id"],
         "segment_id": segment["id"],
         "completed_boundary": request["completed_boundary"],
@@ -181,6 +182,7 @@ def handoff(config, workline, request):
         "source_artifact_id": source_artifact["artifact_id"],
         "source_revision": source["version"]["revision"],
         "source_sha256": source["version"]["sha256"],
+        "source_record_sha256":source["record_sha256"],
         "source_record": request["source_record"],
         "question": request["question"],
         "return_condition": request["return_condition"],
@@ -193,7 +195,7 @@ def handoff(config, workline, request):
     state["current_phase"] = "P11"
     state["current_task"] = UPSTREAM_TASK
     state["status"] = "in_progress"
-    checked_state(data, state, root)
+    checked_state(data, state, root, workline)
     with lock(Path(config).absolute()):
         _write_state(state_path, raw, state)
     return {
@@ -231,7 +233,7 @@ def resume(config, workline, recovery_id, *, upstream_complete=False, impact_rev
         raise ConfigError("RECOVERY_CONTEXT_NOT_UNIQUE", recovery_id)
     serialized, recovery = matches[0]
     required = ("original_task", "workline", "range", "path", "artifact_id", "segment_id",
-                "completed_boundary", "source_task", "source_artifact_id", "source_revision",
+                "completed_boundary", "source_task", "source_artifact_id", "source_revision", "record_path", "source_record_sha256",
                 "source_sha256", "source_record", "return_condition", "p12_task_context")
     if any(key not in recovery or recovery[key] in (None, "") for key in required):
         raise ConfigError("RECOVERY_CONTEXT_INCOMPLETE", recovery_id)
@@ -249,15 +251,15 @@ def resume(config, workline, recovery_id, *, upstream_complete=False, impact_rev
     if source["source_locator"]["artifact_id"] != recovery["source_artifact_id"]:
         raise ConfigError("RECOVERY_SOURCE_MISMATCH", recovery["source_artifact_id"])
     segment = _row(rows, recovery["segment_id"], "generation_segment", recovery["artifact_id"])
-    if segment["source_locator"]["path"] != recovery["path"]:
+    if segment["source_locator"]["path"] != recovery["path"] or segment["source_locator"]["record_path"] != recovery["record_path"]:
         raise ConfigError("RECOVERY_PATH_MISMATCH", recovery["path"])
-    shot_ids = [shot.get("id") for shot in source["payload"].get("shots", []) if isinstance(shot, dict)]
+    shot_ids = [shot.get("shot_id") for shot in source["payload"].get("ordered_shots", []) if isinstance(shot, dict)]
     if recovery["source_record"] not in shot_ids or recovery["completed_boundary"] not in shot_ids:
         raise ConfigError("RECOVERY_RECORD_MISMATCH", recovery_id)
     if shot_ids.index(recovery["completed_boundary"]) >= shot_ids.index(recovery["source_record"]):
         raise ConfigError("RECOVERY_BOUNDARY_MISMATCH", recovery_id)
     if (source["version"]["revision"] == recovery["source_revision"]
-            and source["version"]["sha256"] == recovery["source_sha256"]):
+            and source["version"]["sha256"] == recovery["source_sha256"] and source["record_sha256"] == recovery["source_record_sha256"]):
         raise ConfigError("UPSTREAM_NOT_REVISED", recovery["source_artifact_id"])
 
     impact = affected(config, workline, recovery["source_artifact_id"],
@@ -278,7 +280,7 @@ def resume(config, workline, recovery_id, *, upstream_complete=False, impact_rev
     state["current_task"] = recovery["original_task"]
     state["status"] = "in_progress"
     state["open_questions"] = [value for value in state["open_questions"] if value != serialized]
-    checked_state(data, state, root)
+    checked_state(data, state, root, workline)
     with lock(Path(config).absolute()):
         _write_state(state_path, raw, state)
     return {

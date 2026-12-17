@@ -21,7 +21,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" storyboard valid
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" storyboard apply-events --input STATE_EVENTS_JSON
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project query --config FILE --workline LINE --kind storyboard --id STORYBOARD_ID
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project query --config FILE --workline LINE --kind sound_event --id SOUND_EVENT_ID
-python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile package --input PACKAGE_JSON --config FILE --workline LINE
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile package --config FILE --workline LINE --artifact DELIVERY_ARTIFACT --record DELIVERY_RECORD
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase P10
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase P11 --workline LINE
 ```
@@ -36,8 +36,8 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config F
 
 ```bash
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P12-T01 --config FILE --workline LINE
-python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile video --input SEGMENT_JSON --config FILE --workline LINE
-python "<SKILLS_DIR>/storyboard-director/scripts/production.py" video-check --input SEGMENT_JSON --config FILE --workline LINE
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile video --config FILE --workline LINE --artifact VIDEO_ARTIFACT --record SEGMENT_ID
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" video-check --config FILE --workline LINE --artifact VIDEO_ARTIFACT --record SEGMENT_ID
 ```
 
 `task --config` 只读取验证后的配置，不要求状态或产物索引；可选 `--workline` 必须与明确配置的工作线一致。P12 各任务及 P14-T04 读取 `production_spec.video_model`（可选，见 P0-B 契约），并核对 `--context` 中的 `model_adapter`。其他任务不装配模型能力。编译与检查的 `--config`、`--workline` 必须成对提供，生成段 scope 必须属于该项目及工作线；只在本次内存输入中继承模型，随后才作容量与正文检查。独立任务和独立生成段保留原有显式 model_adapter、segment.model_key 接口。
@@ -139,3 +139,7 @@ start 请求必需字段（以真实值填充）：instance_id（本次稳定且
 | complete | instance_id、reviewed=true、evidence（真实登记且可读取的 artifact_id/revision/sha256 数组）；revision 还须 source_refs（实际更新后的同一组源）和 impact_reviewed=true；诊断/审查证据不能是被审源本身 |
 
 recover 返回 horizontal_context，包括实例、原任务、范围、条件、版本、未完成位置；horizontal_source_check=matched 才表示源版本匹配，unverified 时保留上下文并核对，不能继续猜测。返修完成返回父实例为 blocked，复验后 resume；一般任务完成时返回 resume_locator 并恢复原任务指针和状态，按定位继续原记录，不新增阶段。普通 update-state 可登记产物，但不能覆盖在途上下文、阶段状态、当前任务或工作线；既有 p11_task_recovery 同样受保护。禁止与既有 P12 专项恢复上下文同时创建一般实例。字段 reviewed、impact_reviewed、resolved、authorization 是调用方实际授权和人工专业检查的声明，不是机械自动评价。
+
+## Schema 2 已登记产物执行入口
+
+正常作品项目使用 `compile image|preview|storyboard|video|audio|package --config FILE --workline WL --artifact ARTIFACT_ID --record RECORD_ID`，只读取已登记的独立 JSON 与定位的 Markdown 专业文字，禁止再次复制整份正文到独立 input.json。无配置的 --input 入口保留给开发纯数据夹具；不能作为作品发布路径。旧配置使用 `project migrate-layout --config FILE` 预检，明确授权后加 --apply。候选对的原子发布使用 `update-state --config FILE --input STATE --staging-dir STAGE`，默认 dry-run；授权后 --apply。路径、摘要、定位或结构失败不发布。

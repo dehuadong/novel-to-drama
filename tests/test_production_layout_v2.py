@@ -1,0 +1,256 @@
+"""I01 physical delivery contract: real CLI, explicit paired fixtures."""
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
+OUTPUTS = dict(assets="P10-assets", storyboards="P11-storyboards", video_prompts="P12-video-prompts",
+               audio_prompts="P13-audio-prompts", delivery="P14-delivery")
+CATEGORIES = ("protagonists", "recurring-supporting", "episodic-characters", "ensembles",
+              "extras", "scenes", "props", "static-vfx", "white-blocks")
+
+
+def dump(path, obj):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def pair(root, phase, kind, artifact, filename, records, revision="r1", wl="line-a", prompt_text=None):
+    folder = dict(zip(("P10","P11","P12","P13","P14"), OUTPUTS.values()))[phase]
+    md = f"{folder}/{wl}/{filename}"
+    rp = f"records/{wl}/{phase}/{filename[:-3]}.json"
+    doc = root / md
+    doc.parent.mkdir(parents=True, exist_ok=True)
+    doc.write_text("".join(f"## {record['locator']['heading']}\n\n```text\n{(prompt_text or {}).get(record['id'], '实际提示词 '+record['id'])}\n```\n\n" for record in records), encoding="utf-8")
+    dump(root / rp, {"schema_version":2, "artifact_id":artifact, "workline":wl, "phase":phase,
+                     "kind":kind, "revision":revision, "document":{"path":md,"sha256":digest(doc)}, "records":records})
+    return {"artifact_id":artifact,"phase_anchor":"N2D-"+phase,"path":md,"record_path":rp,"kind":kind,
+            "revision":revision,"workline":wl,"sha256":digest(doc),"record_sha256":digest(root/rp)}
+
+
+def rec(ident, kind, data):
+    return {"id":ident,"kind":kind,"locator":{"heading":ident,"block":1},"uses":[],"data":data}
+
+
+def ref(artifact, record, revision="r1", wl="line-a"):
+    return {"scope":{"project":"demo","workline":wl},"artifact_id":artifact,"record_id":record,"revision":revision}
+
+
+class LayoutTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name)
+        self.root = self.base / "root"
+        self.root.mkdir()
+        self.staging = self.base / "staging"
+        self.staging.mkdir()
+        (self.root / "script.md").write_text("庭院。")
+        self.config = self.root / "production-project.json"
+        self.state = self.root / "production-state.json"
+        self.input = self.base / "input.json"
+        self.cfg = {"schema_version":2,"production_project_id":"demo","title":"Demo","production_root":".",
+                    "scope":{"enabled_phases":["P10","P11","P12","P13","P14"],"workline":"line-a"},
+                    "script_input":{"path":"script.md","revision":"script-r1","scope":"all","external_read_only":False},
+                    "production_spec":{},"output_paths":OUTPUTS,"records_root":"records","state_file":"production-state.json"}
+        dump(self.input,self.cfg)
+        self.run_cli("init","--config",self.config,"--input",self.input,"--apply")
+    def run_cli(self,*args,expected=0):
+        p = subprocess.run([sys.executable,str(CLI),*map(str,args)],capture_output=True,text=True,
+                           env={**os.environ,"PYTHONDONTWRITEBYTECODE":"1"})
+        self.assertEqual(p.returncode,expected,p.stdout+p.stderr)
+        return json.loads(p.stdout)
+    def fixtures(self):
+        asset = rec("ASSET","asset",{"asset_id":"ASSET","category":"scenes","template_id":"SCENE-MASTER",
+                                "reference_roles":["geometry"],"source_refs":[]})
+        target = rec("TARGET","image_target",{"asset_id":"ASSET","category":"scenes","template_id":"SCENE-MASTER",
+                                 "reference_roles":["geometry"],"source_refs":[],"asset_ref":ref("scenes","ASSET")})
+        target["uses"] = [ref("scenes","ASSET")]
+        inv = rec("INV","inventory",{"unit_ids":["SC000001"],"scene_ids":["SC000001"],
+                 "category_counts":{x:int(x=="scenes") for x in CATEGORIES},"asset_ids":["ASSET"],
+                 "image_figures":[{"figure_number":1,"image_target_ref":ref("scenes","TARGET"),"state":"active"}],
+                 "white_block_checks":[{"scene_id":"SC000001","trigger_codes":[],"required":False,"evidence_locator":"INV"}]})
+        return [pair(self.staging,"P10","asset_inventory","inventory","inventory.md",[inv]),
+                pair(self.staging,"P10","asset_supplement","scenes","scenes.md",[asset,target])]
+    def publish(self,artifacts,apply=True,expected=0):
+        state=json.loads(self.state.read_text());state["artifacts"]=artifacts;dump(self.input,state)
+        args=["update-state","--config",self.config,"--input",self.input,"--staging-dir",self.staging]
+        return self.run_cli(*args,*(["--apply"] if apply else []),expected=expected)
+    def test_publish_dry_run_query_compile_and_tamper(self):
+        fixtures=self.fixtures()
+        self.publish(fixtures,False)
+        self.assertFalse((self.root/fixtures[0]["path"]).exists())
+        self.publish(fixtures)
+        q=self.run_cli("project","query","--config",self.config,"--workline","line-a","--kind","image_target")
+        self.assertEqual(q["result"]["records"][0]["source_locator"]["record_path"],fixtures[1]["record_path"])
+        c=self.run_cli("compile","image","--config",self.config,"--workline","line-a","--artifact","scenes","--record","TARGET")
+        self.assertEqual(c["result"]["prompt"],"实际提示词 TARGET")
+        self.run_cli("recover","--config",self.config)
+        f=self.root/fixtures[1]["record_path"]
+        f.write_text("{}")
+        self.run_cli("project","context","--config",self.config,"--workline","line-a",expected=1)
+    def test_reject_mixed_wrong_digest_and_config(self):
+        artifacts=self.fixtures()
+        md=self.staging/artifacts[0]["path"]
+        md.write_text(md.read_text()+"\n```json\n{}\n```\n")
+        self.publish(artifacts,expected=1)
+        self.assertEqual(json.loads(self.state.read_text())["artifacts"],[])
+        bad=dict(self.cfg,output_paths={"assets":"somewhere"})
+        dump(self.config,bad)
+        self.run_cli("config","--config",self.config,expected=1)
+    def test_legacy_gate_and_empty_migration(self):
+        cfg=dict(self.cfg,schema_version=1,output_paths={})
+        cfg.pop("records_root")
+        state=json.loads(self.state.read_text());state["schema_version"]=1
+        dump(self.config,cfg);dump(self.state,state)
+        self.run_cli("state","--config",self.config,expected=1)
+        plan=self.run_cli("project","migrate-layout","--config",self.config)
+        self.assertFalse(plan["result"]["applied"])
+        self.run_cli("project","migrate-layout","--config",self.config,"--apply")
+        self.assertEqual(json.loads(self.config.read_text())["schema_version"],2)
+        self.assertEqual((self.root/"script.md").read_text(),"庭院。")
+    def test_nonempty_migration_preserves_md_and_script(self):
+        artifacts=self.fixtures()
+        old_state=json.loads(self.state.read_text());old_state["schema_version"]=1
+        cfg=dict(self.cfg,schema_version=1,output_paths={});cfg.pop("records_root")
+        old_artifacts=[]
+        for a in artifacts:
+            obj=json.loads((self.staging/a["record_path"]).read_text())
+            src=(self.staging/a["path"]).read_text()
+            old_path=self.root/(a["artifact_id"]+".md")
+            old_path.write_text(src+"".join("\n<!-- N2D-RECORD: "+r["id"]+" -->\n\n```json\n"+json.dumps({"id":r["id"],"kind":r["kind"],"locator":r["locator"],"uses":r["uses"],**r["data"]},ensure_ascii=False)+"\n```\n" for r in obj["records"]))
+            old_artifacts.append({k:v for k,v in a.items() if k not in ("record_path","record_sha256")} | {"path":old_path.name,"sha256":digest(old_path)})
+        old_state["artifacts"]=old_artifacts;dump(self.config,cfg);dump(self.state,old_state)
+        before={p.name:digest(p) for p in self.root.iterdir() if p.is_file()}
+        result=self.run_cli("project","migrate-layout","--config",self.config)
+        self.assertEqual(result["result"]["blockers"],[])
+        self.assertEqual({p.name:digest(p) for p in self.root.iterdir() if p.is_file()},before)
+        self.run_cli("project","migrate-layout","--config",self.config,"--apply")
+        q=self.run_cli("project","query","--config",self.config,"--workline","line-a","--kind","image_target")
+        self.assertEqual(q["result"]["records"][0]["id"],"TARGET")
+        self.assertEqual((self.root/"script.md").read_text(),"庭院。")
+        self.assertEqual(digest(self.base/"root.pre-layout-v2"/"scenes.md"),before["scenes.md"])
+
+    def test_migration_rebinds_verified_old_document_hash_and_refuses_conflict(self):
+        from copy import deepcopy
+        cfg=dict(self.cfg,schema_version=1,output_paths={});cfg.pop("records_root")
+        state=json.loads(self.state.read_text());state["schema_version"]=1
+        artifacts=self.fixtures()
+        old=[]
+        # Write target first so inventory's old ref can contain a verified digest.
+        for a in reversed(artifacts):
+            obj=json.loads((self.staging/a["record_path"]).read_text())
+            md=(self.staging/a["path"]).read_text()
+            if a["artifact_id"]=="inventory":
+                obj["records"][0]["data"]["image_figures"][0]["image_target_ref"]["sha256"]=old[0]["sha256"]
+            path=self.root/(a["artifact_id"]+".md")
+            path.write_text(md+"".join("\n<!-- N2D-RECORD: "+r["id"]+" -->\n\n```json\n"+
+                json.dumps({"id":r["id"],"kind":r["kind"],"locator":r["locator"],"uses":r["uses"],**r["data"]},
+                           ensure_ascii=False)+"\n```\n" for r in obj["records"]))
+            old.append({k:v for k,v in a.items() if k not in ("record_path","record_sha256")}|
+                {"path":path.name,"sha256":digest(path)})
+        state["artifacts"]=old;dump(self.config,cfg);dump(self.state,state)
+        conflict=self.root/artifacts[0]["path"]
+        conflict.parent.mkdir(parents=True)
+        conflict.write_text("existing file")
+        before={p:digest(p) for p in self.root.rglob("*") if p.is_file()}
+        plan=self.run_cli("project","migrate-layout","--config",self.config,expected=2)
+        self.assertEqual(plan["result"]["blockers"][0]["code"],"MIGRATION_PATH_CONFLICT")
+        self.run_cli("project","migrate-layout","--config",self.config,"--apply",expected=1)
+        self.assertEqual(before,{p:digest(p) for p in self.root.rglob("*") if p.is_file()})
+        conflict.unlink()
+        self.run_cli("project","migrate-layout","--config",self.config,"--apply")
+        inv=json.loads((self.root/artifacts[0]["record_path"]).read_text())
+        new_ref=inv["records"][0]["data"]["image_figures"][0]["image_target_ref"]
+        self.assertEqual(new_ref["sha256"],digest(self.root/artifacts[1]["path"]))
+        self.assertNotEqual(new_ref["sha256"],old[0]["sha256"])
+
+    def test_figure_renumbering_is_rejected_without_writes(self):
+        artifacts=self.fixtures();self.publish(artifacts)
+        prior=digest(self.state)
+        p=self.staging/artifacts[0]["record_path"]
+        obj=json.loads(p.read_text());obj["records"][0]["data"]["image_figures"][0]["figure_number"]=2
+        obj["revision"]="r2";dump(p,obj);artifacts[0].update(record_sha256=digest(p),revision="r2")
+        self.publish(artifacts,expected=1)
+        self.assertEqual(digest(self.state),prior)
+
+    def test_registered_video_capacity_and_shot_integrity(self):
+        # Explicit P11 shot and P12 wiring fixture; no redundant input JSON prompt.
+        board = rec("BOARD","storyboard",{"scene_id":"SC000001","ordered_shots":[
+            {"shot_id":"SC000001-SH0001","duration_budget_ms":16000,"phase_ids":["PH1"],
+             "locator":{"heading":"BOARD","block":0},"professional_refs":[],"sound_refs":[],
+             "camera":{"shot_size":"中景","equivalent_focal_mm":50,"angle":"平视","movement":"固定","purpose":"交代位置"}}],
+            "entry_state":{},"exit_state":{},"state_events":[],"style_ref":{},
+            "white_block_check":{"required":False,"trigger_codes":[],"evidence_locator":{"heading":"BOARD","block":0}}})
+        plan=rec("WIRING","reference_plan",{"segment_ref":ref("video","SEG000001"),
+            "reference_plan":[],"reference_bindings":[]})
+        segment=rec("SEG000001","generation_segment",{"model_key":"seedance-2.5","planned_generation_duration_ms":6000,
+            "entry_state_ref":ref("board","BOARD"),"exit_state_ref":ref("board","BOARD"),
+            "reference_plan_ref":ref("wiring","WIRING"),"ordered_spans":[{"span_id":"S1","shot_ref":"SC000001-SH0001",
+            "source_domain":"shot:SC000001-SH0001","source_interval":{"domain":"shot:SC000001-SH0001","start_ms":0,"end_ms":6000},
+            "local_interval":{"domain":"segment","start_ms":0,"end_ms":6000},"phase_refs":["PH1"]}],
+            "white_block_checks":[{"scene_id":"SC000001","entry_span_id":"S1","trigger_codes":[],"required":False,"entry_white_ref":None}],
+            "sound_refs":[],"voice_refs":[],"style_ref":{},"shot_map":[]})
+        # Choose actual registered adapter in this repo.
+        segment["data"]["model_key"]="happywan"
+        fixtures=[pair(self.staging,"P11","storyboard","board","SC000001.md",[board]),
+                  pair(self.staging,"P12","reference_plan","wiring","SC000001-wiring.md",[plan]),
+                  pair(self.staging,"P12","generation_segments","video","SC000001-video.md",[segment])]
+        self.publish(fixtures)
+        result=self.run_cli("compile","video","--config",self.config,"--workline","line-a","--artifact","video","--record","SEG000001")
+        self.assertEqual(result["result"]["capacity_match"]["model_key"],"happywan")
+        self.assertEqual(result["result"]["prompt"],"实际提示词 SEG000001")
+        # Exceed confirmed 45-second limit while all other registered structure stays unchanged.
+        segment["data"]["planned_generation_duration_ms"]=46000
+        plan["data"]["segment_ref"]["revision"]="r2"
+        segment["data"]["reference_plan_ref"]["revision"]="r2"
+        fixtures[1]=pair(self.staging,"P12","reference_plan","wiring","SC000001-wiring.md",[plan],revision="r2")
+        fixtures[2]=pair(self.staging,"P12","generation_segments","video","SC000001-video.md",[segment],revision="r2")
+        self.publish(fixtures)
+        result=self.run_cli("compile","video","--config",self.config,"--workline","line-a","--artifact","video","--record","SEG000001",expected=1)
+        self.assertEqual(result["diagnostics"][0]["code"],"MODEL_DURATION_EXCEEDED")
+
+    def test_white_state_rejects_previous_holder(self):
+        import sys
+        sys.path.insert(0,str(CLI.parent))
+        import production
+        from production_records import white_state_at, require_matching_white
+        from production_state import Error
+        scene=ref("scenes","TARGET")
+        actor=ref("actors","ACTOR")
+        prop=ref("props","PROP")
+        occupant={"identity_ref":actor,"location_anchors":["steps","pillar"],"facing":"north","head_facing":"north",
+                  "gaze_target":"door","pose":"stand","held_prop_refs":[prop]}
+        held={"prop_ref":prop,"holder_ref":actor,"position":"hand","state":"closed"}
+        entry={"scene_ref":scene,"geometry_anchors":["steps","pillar"],"occupants":[occupant],"prop_positions":[held]}
+        board={"ordered_shots":[{"shot_id":"SC000001-SH0001","phase_ids":[]},{"shot_id":"SC000001-SH0002","phase_ids":[]}],
+               "entry_state":entry,"state_events":[{"id":"E1","instance_ref":"PROP","story_order":1,
+                   "shot_or_phase_ref":{"kind":"shot","id":"SC000001-SH0001"},"changes":{"position":{"from":"hand","to":"table"}}}]}
+        target={"template_id":"WHITE-BLOCK","white_block":{**entry,"state_key":"entry1","occupants":[dict(occupant,marker_color="blue")]}}
+        entry1=white_state_at(board,{"shot_ref":"SC000001-SH0001","source_interval":{"start_ms":0}})
+        require_matching_white(entry1,target)
+        entry2=white_state_at(board,{"shot_ref":"SC000001-SH0002","source_interval":{"start_ms":0}})
+        with self.assertRaises(Error) as error:
+            require_matching_white(entry2,target)
+        self.assertEqual(error.exception.code,"WHITE_BLOCK_ENTRY_STATE_MISMATCH")
+
+    def test_invalid_figure_target_blocks_publication(self):
+        artifacts=self.fixtures()
+        p=self.staging/artifacts[0]["record_path"]
+        obj=json.loads(p.read_text());obj["records"][0]["data"]["image_figures"][0]["image_target_ref"]["record_id"]="UNKNOWN"
+        dump(p,obj);artifacts[0]["record_sha256"]=digest(p)
+        self.publish(artifacts,expected=1)
+        self.assertEqual(json.loads(self.state.read_text())["artifacts"],[])
+
+if __name__=="__main__":
+    unittest.main()

@@ -31,3 +31,31 @@ P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格
 - `artifacts` 是本制作状态内的产物登记，记录真实路径、身份、所属工作线及适用的文件修订、交付版本、阶段和依赖；跨线共享须明确 `shared_with`。文件修订与交付版本不混用。
 - `open_questions` 保留未决事项及恢复所需的现有任务记录；不新增公共状态或额外台账。
 - 初始化产物和未决事项为空，当前阶段取启用的最早阶段，状态为 pending；未开始具体任务时不填 current_task。后续不得以当前执行位置推断阶段验收。
+
+<!-- N2D-PRODUCTION-DELIVERY-CONTRACT -->
+## Schema 2 正式文件与记录契约
+
+配置必须声明 schema_version=2，output_paths 固定恰为 assets=P10-assets、storyboards=P11-storyboards、video_prompts=P12-video-prompts、audio_prompts=P13-audio-prompts、delivery=P14-delivery；records_root=records。状态 schema_version=2。禁止路径覆盖、旧配置回落和目录扫描。工作线为 [A-Za-z0-9][A-Za-z0-9_-]*，禁止 shared。以下路径均相对制作根，WL 替换为真实工作线：
+
+| 人读目录 | 固定文件 |
+|---|---|
+| P10-assets/WL | inventory.md、style.md、characters/protagonists.md、characters/recurring-supporting.md、characters/episodic-characters.md、characters/ensembles.md、characters/extras.md、scenes.md、props.md、static-vfx.md、white-blocks.md |
+| P11-storyboards/WL | SC000001.md；生产面板 panels/SC000001.md；审查 reviews/SC000001.md |
+| P12-video-prompts/WL | UNIT-video.md、UNIT-wiring.md、UNIT-previs.md |
+| P13-audio-prompts/WL | voice-profiles.md、UNIT-audio.md |
+| P14-delivery/WL | delivery.md、review.md |
+
+SC 为六位稳定正整数，镜为 SC000001-SH0001，段为 SEG000001，UNIT 分集为 EP0001、非分集为 SC000001；新增不重排。每份 MD 对应 records/WL/阶段/同相对文件名.json，不创建第二份机器记录库。只创建实际授权对象。
+
+每个 artifact 登记 phase_anchor、kind、workline、artifact_id、revision、path、record_path、sha256、record_sha256，原 shared_with、depends_on、交付状态继续保持。JSON 顶层恰为 schema_version、artifact_id、workline、phase、kind、revision、document（path、sha256）、records。每记录恰为 id、kind、locator（heading、block）、uses、data；heading 是唯一真实标题文字，block=0 为章节，正整数为该节纯文本代码块序号。data 保存专业结构化事实，禁止复制完整长提示词或机器记录到 Markdown。稳定图号从 inventory.image_figures 查询对应 image_target_ref；不得更改旧号或停用后复用。白模目标使用明确的 white_block 结构及入口状态引用；专业触发与正文由对应阶段执行。
+
+发布前在项目根之外的临时目录按正式相对路径准备候选 MD/JSON 及新状态（两份文件摘要和 revision 一致）。使用现有 update-state --config FILE --input STATE --staging-dir STAGE 默认预检；用户授权写入后加 --apply。失败不替换现有正式对和状态。正常查询读取唯一已登记 record_path，检查摘要、locator 和引用。
+
+旧 schema 1 仅能通过 project migrate-layout --config FILE 迁移预检，明确授权后 --apply；冲突、缺少确定目录映射、专业字段或 locator 时报告阻塞，不能凭空补写。成功后原件保留为迁移备份，不作为正常读取路径。
+
+
+P11 空间白模匹配使用场分镜中的 entry_state（scene_ref、geometry_anchors、occupants、prop_positions）；角色 identity_ref、道具 prop_ref 的稳定 record_id 对应原 state_events.instance_ref，沿用 changes.from/to、story_order 和 shot_or_phase_ref。事件在完整镜/相位结束后进入下一入口状态；镜内切分必须有相位或明确 at_ms（镜内毫秒）作为证据，不能假定中途已完成事件。P12 按实际进入场的 span_id 检查触发覆盖，并与已登记白模几何、人和道具位置比较；缺失或不匹配拒绝使用旧站位图。文字和图片内容的语义一致性仍需专业验收。
+
+P14 coverage 使用 expected_target_ids 与 target_map（目标ID→完整 canonical Ref 数组），不复制提示词；artifact_refs 保存完整 canonical Ref，按实际引用登记及摘要核验。target_map 必须覆盖预期目标且不引用清单外记录或版本，并按项目/工作线/产物/记录完整身份比对，不能按同名记录匹配；unverified_items 非空时输出部分验证，不能表示用户已验收。
+
+P11 professional_review 数据的 target_locator 表示被审查的原任务定位，与外层 locator（本审查章节位置）分离。同场依次追加独立审查记录，发布前核对已有记录及原文前缀，不覆盖既有审查结果；专业审查查询与普通制作上下文分离。

@@ -7,7 +7,7 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 
 <!-- N2D-ENTRY-P12 | skill: shot-prompt-design | phase: N2D-P12 -->
 
-直接消费剧本正文的本阶段产物，必须在读取正文时通过 `project context --config FILE --workline WORKLINE` 取得实际剧本 revision 和 SHA-256，并在对应 N2D-RECORD 的 `uses` 中登记 Ref：scope 为 {project: 实际项目ID}，artifact_id 为 script-input，record_id 为 SCRIPT，revision 和 sha256 为本产物实际消费值。仅间接消费剧本的产物沿既有 build_dependency 追踪。不得因查询或其他批次更新而刷新旧消费基线；只有实际复核或修订该产物后才更新其消费引用。剧本变更时以 script-input、当前 revision 和 sha256 构造 CHANGE.json，调用 project affected 核对受影响范围；来源或依赖未验证时不得宣称无影响。
+直接消费剧本正文的本阶段产物，必须在读取正文时通过 `project context --config FILE --workline WORKLINE` 取得实际剧本 revision 和 SHA-256，并在对应独立 records JSON 记录的 `uses` 中登记 Ref：scope 为 {project: 实际项目ID}，artifact_id 为 script-input，record_id 为 SCRIPT，revision 和 sha256 为本产物实际消费值。仅间接消费剧本的产物沿既有 build_dependency 追踪。不得因查询或其他批次更新而刷新旧消费基线；只有实际复核或修订该产物后才更新其消费引用。剧本变更时以 script-input、当前 revision 和 sha256 构造 CHANGE.json，调用 project affected 核对受影响范围；来源或依赖未验证时不得宣称无影响。
 
 ## 阶段职责与边界
 
@@ -49,9 +49,10 @@ P12消费P10已验收的视觉资产/风格及P11已验收的文字分镜、状�
 ## 阶段产物归档、查找与专业回退
 
 ### 固定归档位置
-P12视频提示词根目录优先使用项目配置 `parts.production.output_paths.video_prompts`；未声明时使用当前制作工作线根目录下的 `P12-video-prompts/`。配置路径相对项目根解析；工作线根及production状态文件路径从当前项目配置读取。按实际集号保存为 `episode-001.md`、`episode-002.md` 等；非分集作品使用已确认的稳定场次号或批次号，不伪造集号。目录和文件按实际需要创建，不预建空文件；不得由模型临时造根目录或另建平行路径。
+执行本阶段产物登记、查询、编译或修订时，必须读取 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT。
+output_paths.video_prompts 固定为 P12-video-prompts；P12 固定目录 P12-video-prompts/<WL>/，每 UNIT 对应 <UNIT>-video.md、<UNIT>-wiring.md、<UNIT>-previs.md 及 records/<WL>/P12/ 同名 JSON；分集 UNIT 为 EP 四位编号，非分集为 SC 六位编号。禁止临时目录命名及旧路径回落。
 
-既有产物先从 production 状态文件 `artifacts` 登记读取真实路径，再通过现有 `project query` 查询稳定ID和版本；不得扫描无关目录、按文件名猜路径或把查询失败直接解释为素材不存在。出现未登记、无匹配或路径诊断时，先核对状态文件、真实文件路径、N2D-RECORD锚点及JSON围栏，再判断是否需要补充。更新时只改动P12所属文件及必要的既有产物登记。
+既有产物先从 production 状态文件 `artifacts` 登记读取真实路径，再通过现有 `project query` 查询稳定ID和版本；不得扫描无关目录、按文件名猜路径或把查询失败直接解释为素材不存在。出现未登记、无匹配或路径诊断时，先核对状态文件、真实文件路径、独立 record_path、摘要与 locator，再判断是否需要补充。更新时只改动P12所属文件及必要的既有产物登记。
 
 用户可复制的七段式提示词正文必须与管理头、接线计划、状态记录和内部机器记录分区。内部JSON、N2D-RECORD及查询字段不得混入模型投喂正文，也不得把后台JSON作为用户交付物。不得另建平行索引或复制完整提示词作为机器台账。
 

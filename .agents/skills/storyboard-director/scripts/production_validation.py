@@ -50,7 +50,7 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
     data, root = load_config(config_path)
     if part != "production" or phase not in data["scope"]["enabled_phases"]:
         raise ConfigError("PHASE_OUTSIDE_PART", phase)
-    state = checked_state(data, read_json(inside(root, data["state_file"])), root)
+    state = checked_state(data, read_json(inside(root, data["state_file"])), root, workline)
     checks = [{"id": "STATE_SCOPE", "status": "PASS"}]
     if part == "production":
         script = script_path(root, data)
@@ -69,19 +69,25 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
         if not workline:
             checks.append({"id": "UPSTREAM_WORKLINE", "status": "UNVERIFIED"})
         else:
-            records = state.get("artifacts", [])
-            view = scoped_artifacts(records, workline, {})
+            from production_project import records as read_records
+            _, _, indexed, diagnostics = read_records(config_path, workline)
+            enabled = {p["phase"]:p for p in state["phases"]}
             for number in range(10, int(phase[1:])):
                 upstream = f"P{number}"
-                candidates = [a for a in view["artifacts"]
-                              if a.get("phase_anchor") == "N2D-" + upstream
-                              and a.get("artifact_type") == PROMPT_OUTPUTS[upstream]
-                              and a.get("status") == "accepted" and a.get("version")]
-                valid = any(inside(root, a.get("path")).is_file() and
-                            inside(root, a.get("path")).stat().st_size for a in candidates)
-                checks.append({"id": "INPUT_" + upstream,
-                               "status": "PASS" if valid else "UNVERIFIED" if view["unresolved"] else "FAIL"})
-            checks.extend(dependency_checks(records, workline, {}))
+                if upstream not in enabled:
+                    continue
+                accepted = enabled[upstream]["lifecycle"]=="accepted" and enabled[upstream]["review_status"]=="accepted"
+                owned = [r for r in indexed if r["scope"]["workline"]==workline and
+                         r["source_locator"]["record_path"].startswith(f"records/{workline}/{upstream}/")]
+                checks.append({"id":"INPUT_"+upstream,"status":"PASS" if accepted and owned else "FAIL"})
+            # Artifact-level release/dependency gates remain separate from the
+            # record-level build graph; they do not select or read source files.
+            checks.extend(dependency_checks(state["artifacts"],workline,{}))
+            blocking={"CROSS_WORKLINE_REFERENCE","UNRESOLVED_REFERENCE","STALE_REFERENCE",
+                      "REFERENCE_ARTIFACT_MISMATCH","AMBIGUOUS_REFERENCE"}
+            for issue in diagnostics:
+                checks.append({"id":issue["code"],"status":"FAIL" if issue["code"] in blocking else "UNVERIFIED",
+                               "diagnostic":issue})
     return {"project_id": data["production_project_id"], "part": part, "phase": phase, "checks": checks}
 
 
@@ -143,13 +149,11 @@ def scoped_artifacts(records, workline, ownership):
 
 def dependency_checks(records, workline, ownership):
     from production_project import shared_with
-    view = scoped_artifacts(records, workline, ownership)
-    allowed = {a["artifact_id"]: a for a in view["artifacts"]}
     checks = []
-    for record in allowed.values():
-        owner = ownership.get(record["artifact_id"], record.get("workline"))
-        if owner not in (workline, "shared"):
-            continue  # Imported records do not impose their own stage gates on this line.
+    owners = [(a, ownership.get(a["artifact_id"],a.get("workline"))) for a in records]
+    for record, owner in owners:
+        if owner not in (workline,"shared"):
+            continue
         for dep in record.get("depends_on", []) or []:
             if isinstance(dep, str):
                 dep = {"artifact_id": dep}
@@ -160,15 +164,19 @@ def dependency_checks(records, workline, ownership):
             if dep.get("historical"):
                 continue
             key = dep["artifact_id"]
-            target = allowed.get(key)
-            target_owner = ownership.get(key, target.get("workline") if target else None)
-            cross = target_owner not in (owner, "shared")
-            status = ("UNVERIFIED" if key in view["unresolved"] else
-                      "FAIL" if cross and (dep.get("shared") is not True or not target
-                                           or owner not in shared_with(target)) else
-                      "FAIL" if not target or target.get("status") != "accepted" else
-                      "UNVERIFIED" if not dep.get("version") else
-                      "PASS" if target.get("version") == dep["version"] else "FAIL")
+            candidates=[(a,o) for a,o in owners if a["artifact_id"]==key]
+            local=[(a,o) for a,o in candidates if o in (owner,"shared")]
+            visible=[(a,o) for a,o in candidates if o and owner in shared_with(a)]
+            matches=local or visible
+            if len(matches)!=1:
+                status="UNVERIFIED" if not matches and any(o is None for _,o in candidates) else "FAIL"
+            else:
+                target,target_owner=matches[0]
+                cross=target_owner not in (owner,"shared")
+                status=("FAIL" if cross and (dep.get("shared") is not True or owner not in shared_with(target)) else
+                        "FAIL" if target.get("status")!="accepted" else
+                        "UNVERIFIED" if not dep.get("version") else
+                        "PASS" if target.get("version")==dep["version"] else "FAIL")
             checks.append({"id": "ARTIFACT_DEPENDENCY", "status": status,
                            "artifact_id": record["artifact_id"], "dependency": key})
     return checks

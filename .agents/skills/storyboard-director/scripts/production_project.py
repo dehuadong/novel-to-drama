@@ -71,149 +71,53 @@ def _edge_allowed(row, target, declared, grants):
     return access.get("requested_workline") == owner and access.get("shared") is True
 
 
-def parse_record_matches(source):
-    # Only explicit record anchors followed by a JSON fence are indexed.
-    pattern = r"(?m)^<!-- N2D-RECORD: ([A-Za-z0-9_.-]+) -->[ \t]*\n[ \t]*\n?\x60\x60\x60json[ \t]*\n([\s\S]*?)^\x60\x60\x60[ \t]*$"
-    matches = list(re.finditer(pattern, source))
-    # Ignore examples nested inside other fenced blocks.
-    visible, fence = set(), None
-    for i, line in enumerate(source.splitlines(), 1):
-        token = re.match(r"^\s*(`{3,}|~{3,})(.*)$", line)
-        if fence is None:
-            visible.add(i)
-            if token:
-                fence = token[1]
-        elif token and token[1][0] == fence[0] and len(token[1]) >= len(fence) and not token[2].strip():
-            fence = None
-    matches = [m for m in matches if source.count("\n", 0, m.start()) + 1 in visible]
-    anchors = [i for i, line in enumerate(source.splitlines(), 1) if i in visible and line.startswith("<!-- N2D-RECORD:")]
-    return matches, len(anchors) != len(matches)
-
 def read_review_evidence(root, artifact):
+    from production_records import read_pair
     if artifact.get("kind") != "professional_review" or artifact.get("phase_anchor") != "N2D-P11":
         raise ConfigError("INVALID_REVIEW_EVIDENCE", "artifact kind or phase")
-    raw = inside(root, artifact["path"]).read_bytes()
-    matches, malformed = parse_record_matches(raw.decode("utf-8"))
-    if malformed or len(matches) != 1:
-        raise ConfigError("INVALID_REVIEW_EVIDENCE", "expected one formal record")
-    match = matches[0]
-    p = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
-    fields = ("id", "kind", "instance_id", "task_id", "definition_version", "mode",
-              "range", "locator", "script_revision", "script_sha256", "conclusion")
-    if (not isinstance(p, dict) or any(not isinstance(p.get(k), str) or not p[k].strip() for k in fields)
-            or p["id"] != match[1] or p["kind"] != "professional_review"
-            or p["mode"] not in ("diagnosis", "review")
-            or not re.fullmatch(r"N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-T0[23]", p["task_id"])
-            or p["task_id"].rsplit("-", 1)[-1] != ("T02" if p["mode"] == "diagnosis" else "T03")
-            or not re.fullmatch(r"[0-9a-f]{64}", p["script_sha256"])
-            or "uses" in p or "relations" in p):
-        raise ConfigError("INVALID_REVIEW_EVIDENCE", "record identity or fields")
-    refs = p.get("source_refs")
-    if not isinstance(refs, list) or not refs:
-        raise ConfigError("INVALID_REVIEW_EVIDENCE", "source_refs")
-    seen = set()
-    for ref in refs:
-        if (not isinstance(ref, dict) or set(ref) != {"artifact_id", "revision", "sha256"}
-                or any(not isinstance(v, str) or not v.strip() for v in ref.values())
-                or not re.fullmatch(r"[0-9a-f]{64}", ref["sha256"]) or ref["artifact_id"] in seen):
-            raise ConfigError("INVALID_REVIEW_EVIDENCE", "source_refs")
-        seen.add(ref["artifact_id"])
-    findings = p.get("findings")
-    if not isinstance(findings, list) or any(
-            not isinstance(item, dict) or any(not isinstance(item.get(k), str) or not item[k].strip()
-            for k in ("locator", "criterion", "evidence", "finding", "responsibility")) for item in findings):
-        raise ConfigError("INVALID_REVIEW_EVIDENCE", "findings")
-    return p, raw, match.start()
+    source, obj = read_pair(root, artifact)
+    items = [{"id": item["id"], "kind": item["kind"], **item["data"]} for item in obj["records"]]
+    return items, source.encode(), 0
 
 
 def review_records(config, workline):
-    data, root = load_config(config)
-    state = read_json(inside(root, data["state_file"]))
-    checked_state(data, state, root)
-    if not workline.strip() or workline == "shared":
-        raise ConfigError("INVALID_WORKLINE", workline)
-    rows, diagnostics, seen = [], [], set()
-    for artifact in state["artifacts"]:
-        if artifact.get("workline") != workline or artifact.get("kind") != "professional_review":
-            continue
-        try:
-            p, raw, offset = read_review_evidence(root, artifact)
-            if p["id"] in seen:
-                raise ConfigError("DUPLICATE_RECORD", p["id"])
-            seen.add(p["id"])
-            rows.append({"id": p["id"], "kind": p["kind"],
-                         "scope": {"project": data["production_project_id"], "workline": workline},
-                         "access": {"requested_workline": workline, "shared": False},
-                         "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
-                                            "line": raw.decode("utf-8").count("\n", 0, offset) + 1},
-                         "version": {"revision": artifact["revision"], "sha256": hashlib.sha256(raw).hexdigest()},
-                         "payload": p})
-        except (ConfigError, ValueError, OSError) as exc:
-            diagnostics.append({"code": "INVALID_REVIEW_EVIDENCE", "path": artifact["path"], "detail": str(exc)})
-    return data, root, rows, diagnostics
+    data, root, rows, diagnostics = records(config, workline, include_reviews=True)
+    return data, root, [r for r in rows if r["kind"] == "professional_review"], diagnostics
 
 
-def records(config, workline, *, grants=None):
+def records(config, workline, *, grants=None, include_reviews=False):
+    from production_records import read_pair, locator_text, workline as check_workline, validate_links
+    check_workline(workline)
     data, root = load_config(config)
-    state = read_json(inside(root, data["state_file"]))
-    checked_state(data, state, root)
+    if data["scope"].get("workline") not in (None,workline):
+        raise ConfigError("PROJECT_SCOPE_MISMATCH",workline)
+    state = checked_state(data, read_json(inside(root, data["state_file"])), root, workline)
     result, diagnostics, seen = [], [], set()
-    if not workline.strip():
-        raise ConfigError("MISSING_FIELD", "workline")
-    if workline == "shared":
-        raise ConfigError("INVALID_WORKLINE", workline)
     if grants is None:
         grants = {}
-    for artifact in state.get("artifacts", []):
+    for artifact in state["artifacts"]:
         shared = shared_with(artifact)
-        if artifact.get("workline") != workline and workline not in shared:
+        if artifact["workline"] != workline and workline not in shared:
             continue
-        if artifact.get("kind") not in ("asset_inventory", "asset_supplement", "storyboard", "generation_segments", "reference_plan", "audio_editing_plan"):
+        if artifact["kind"] == "professional_review" and not include_reviews:
             continue
-        key = (artifact["workline"], artifact["artifact_id"])
-        if key in grants and grants[key] != shared:
-            raise ConfigError("INVALID_SHARED_SCOPE", str(key))
-        grants[key] = shared
-        path = inside(root, artifact["path"])
-        raw = path.read_bytes()
-        source = raw.decode("utf-8")
-        digest = hashlib.sha256(raw).hexdigest()
-        matches, malformed = parse_record_matches(source)
-        if malformed:
-            diagnostics.append({"code": "MALFORMED_RECORD", "path": artifact["path"]})
-        if not matches:
-            diagnostics.append({"code": "UNINDEXED_SOURCE", "path": artifact["path"]})
-        for match in matches:
-            payload = json.loads(match[2], object_pairs_hook=strict_object, parse_constant=reject_constant)
-            if not isinstance(payload, dict) or payload.get("id") != match[1] or payload.get("kind") not in ("asset", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"):
-                raise ConfigError("INVALID_RECORD", match[1])
-            # Validate only the minimum identity/source fields established by ME05-D1.
-            # Optional creative details remain open and are not inferred here.
-            required = {
-                "voice_profile": {"character_ref": str},
-                "utterance": {"script_locator": dict, "speaker_ref": str, "original_text": str},
-                "sound_event": {"source_ref": str, "interval": dict},
-                "edit_link": {"from_span": str, "to_span": str},
-            }.get(payload["kind"], {})
-            for field, expected_type in required.items():
-                value = payload.get(field)
-                if not isinstance(value, expected_type) or (expected_type is str and not value.strip()):
-                    raise ConfigError("INVALID_RECORD", f"{match[1]}: missing or invalid {field}")
-            if payload["kind"] == "bgm_cue":
-                from production_audio import validate_cue
-                errors = validate_cue(payload)
-                if errors:
-                    raise ConfigError("INVALID_RECORD", f"{match[1]}: {', '.join(errors)}")
-            key = (artifact["workline"], payload["id"])
+        grants[(artifact["workline"], artifact["artifact_id"])] = shared
+        source, obj = read_pair(root, artifact)
+        for item in obj["records"]:
+            key = (artifact["workline"], item["id"])
             if key in seen:
                 raise ConfigError("DUPLICATE_RECORD", str(key))
             seen.add(key)
-            result.append({"id": payload["id"], "kind": payload["kind"],
+            _, line = locator_text(source, item["locator"])
+            payload = {"id": item["id"], "kind": item["kind"], "uses": item["uses"], **item["data"]}
+            result.append({"id": item["id"], "kind": item["kind"],
                 "scope": {"project": data["production_project_id"], "workline": artifact["workline"]},
                 "access": {"requested_workline": workline, "shared": artifact["workline"] != workline},
                 "source_locator": {"artifact_id": artifact["artifact_id"], "path": artifact["path"],
-                                   "line": source.count("\n", 0, match.start()) + 1},
-                "version": {"revision": artifact["revision"], "sha256": digest}, "payload": payload})
+                                   "record_path": artifact["record_path"], "record_id": item["id"],
+                                   "locator": item["locator"], "line": line},
+                "version": {"revision": artifact["revision"], "sha256": artifact["sha256"]},
+                "record_sha256": artifact["record_sha256"], "payload": payload})
     for row in result:
         for ref, declared in _declared_refs(row):
             if is_script_ref(ref, data["production_project_id"]):
@@ -230,6 +134,7 @@ def records(config, workline, *, grants=None):
                 diagnostics.append({"code": "STALE_REFERENCE", "id": row["id"], "ref": ref})
             if "selector" in ref:
                 diagnostics.append({"code": "SELECTOR_COVERAGE_UNVERIFIED", "id": row["id"], "ref": ref})
+    validate_links(result, workline, grants, diagnostics)
     if not result:
         diagnostics.append({"code": "NO_INDEXED_RECORDS"})
     return data, root, result, diagnostics
@@ -237,7 +142,7 @@ def records(config, workline, *, grants=None):
 
 def query(config, workline, kind, key=None, at=None):
     data, root, rows, diagnostics = (review_records(config, workline) if kind == "professional_review" else records(config, workline))
-    if kind not in ("asset", "alias", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue", "professional_review", "required_assets"):
+    if kind not in ("asset", "alias", "variant", "image_target", "storyboard", "generation_segment", "reference_plan", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue", "professional_review", "required_assets", "inventory", "style", "panel", "previs_prompt", "soundscape", "delivery_manifest", "delivery_review"):
         raise ConfigError("INVALID_QUERY_KIND", kind)
     if kind == "alias":
         if not key:
@@ -250,7 +155,7 @@ def query(config, workline, kind, key=None, at=None):
         diagnostics.append({"code": "SCENE_COVERAGE_UNVERIFIED", "detail": "Only explicit scene mappings returned"})
     else:
         selected = [r for r in rows if r["kind"] == kind and (key is None or r["id"] == key or
-                    (kind == "variant" and r["payload"].get("asset_ref") == key))]
+                    (kind == "variant" and r["payload"].get("parent_asset_ref", {}).get("record_id") == key))]
     if not selected:
         diagnostics.append({"code": "NO_INDEXED_MATCH"})
     if kind in ("asset", "alias") and key and len(selected) > 1:
@@ -270,6 +175,29 @@ def build_refs(row):
     """Read existing explicit references; sound links are not implicit build edges."""
     payload = row["payload"]
     refs = list(payload.get("uses", []))
+    # Structured dependencies belong to their owning record; avoid importing
+    # identity/back-reference fields (e.g. wiring.segment_ref) as build cycles.
+    fields = {"asset":("source_refs",),"variant":("source_refs","parent_asset_ref"),
+              "image_target":("source_refs","asset_ref"),"storyboard":("style_ref",),
+              "generation_segment":("style_ref","voice_refs","sound_refs"),
+              "reference_plan":(),"previs_prompt":("style_ref","segment_ref"),
+              "soundscape":("style_ref",),"voice_profile":("script_ref","character_ref","parent_voice_ref","source_refs"),
+              "utterance":("script_ref","speaker_ref","voice_profile_ref","sound_event_ref"),
+              "edit_link":("sound_event_ref",),"bgm_cue":("sound_event_ref",),
+              "delivery_manifest":("artifact_refs",),"delivery_review":("manifest_ref",)}
+    for key in fields.get(row["kind"],()):
+        value=payload.get(key)
+        for item in value if isinstance(value,list) else [value]:
+            if isinstance(item,dict) and "artifact_id" in item:
+                refs.append(item)
+    if row["kind"] == "image_target" and isinstance(payload.get("white_block"), dict):
+        white = payload["white_block"]
+        refs.extend(r for r in [white.get("scene_ref"), white.get("base_white_ref"), *white.get("prop_refs", [])]
+                    if isinstance(r, dict))
+        refs.extend(item["identity_ref"] for item in white.get("occupants", [])
+                    if isinstance(item, dict) and isinstance(item.get("identity_ref"), dict))
+    if row["kind"] == "reference_plan":
+        refs.extend(item["ref"] for item in payload.get("reference_plan",[]) if isinstance(item,dict) and isinstance(item.get("ref"),dict))
     if row["kind"] == "generation_segment":
         segment = payload.get("segment", payload)
         if isinstance(segment, dict):
@@ -277,7 +205,7 @@ def build_refs(row):
                         if isinstance(segment.get(k), dict))
             refs.extend(item["ref"] for item in segment.get("reference_plan", [])
                         if isinstance(item, dict) and isinstance(item.get("ref"), dict))
-    return refs
+    return list({json.dumps(r,sort_keys=True,ensure_ascii=False):r for r in refs}.values())
 
 
 def _declared_refs(row):

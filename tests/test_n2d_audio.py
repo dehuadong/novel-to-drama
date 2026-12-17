@@ -222,54 +222,56 @@ class AudioCLITests(unittest.TestCase):
 
 class AudioProjectIntegrationTests(unittest.TestCase):
     def test_compile_audio_resolves_p13_records_and_p12_sound_refs(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            p13_rows = [
-                record("voice_profile", "VOICE-A", {"character_ref": "CHAR-A", "timbre": "温厚"}),
-                record("utterance", "UTT-1", {"script_locator": {"scene": "S1", "line": 1},
-                       "speaker_ref": "CHAR-A", "original_text": "请坐。", "delivery": "平静"}),
-                record("sound_event", "SOUND-1", {"source_ref": "SHOT-1",
-                       "interval": {"domain": "shot:SHOT-1", "start_ms": 0, "end_ms": 6000,
-                                    "status": "planned"},
-                       "event_kind": "environment", "description": "室内底噪"}),
-                record("edit_link", "EDIT-1", {"from_span": "SEG-1", "to_span": "SEG-2",
-                       "sound_bridge": "环境声延续"})
-            ]
-            audio_lines = []
-            for row in p13_rows:
-                audio_lines.extend([f"<!-- N2D-RECORD: {row['id']} -->", "", "```json",
-                                    json.dumps(row["payload"], ensure_ascii=False), "```", ""])
-            (root / "audio.md").write_text("\n".join(audio_lines), encoding="utf-8")
-            segment = {"id": "SEG-1", "kind": "generation_segment",
-                       "segment": {"sound_refs": [{"scope": {"project": "demo", "workline": "line-a"},
-                                       "artifact_id": "p13-audio", "revision": "r3"}]}}
-            (root / "segments.md").write_text(
-                "<!-- N2D-RECORD: SEG-1 -->\n\n```json\n"
-                + json.dumps(segment, ensure_ascii=False) + "\n```\n",
-                encoding="utf-8")
-            (root / "production-state.json").write_text(json.dumps({'schema_version': 1, 'current_phase': 'P10', 'status': 'pending', 'open_questions': [], 'artifacts': [{'artifact_id': 'p13-audio', 'kind': 'audio_editing_plan', 'path': 'audio.md', 'revision': 'r3', 'workline': 'line-a'}, {'artifact_id': 'p12-segments', 'kind': 'generation_segments', 'path': 'segments.md', 'revision': 'r2', 'workline': 'line-a'}], 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all'}), encoding="utf-8")
-            (root / "script.md").write_text("合成声音场景", encoding="utf-8")
-            config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-r1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
-            request = {"schema_version": 1,
-                       "scope": {"project": "demo", "workline": "line-a"},
-                       "records": []}
-            source = root / "audio-request.json"
-            source.write_text(json.dumps(request, ensure_ascii=False), encoding="utf-8")
-            result = subprocess.run(
-                [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "audio",
-                 "--input", str(source), "--config", str(config), "--workline", "line-a"],
-                capture_output=True, text=True, encoding="utf-8")
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            envelope = json.loads(result.stdout)
-            self.assertEqual(envelope["status"], "OK")
-            self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["records"], 4)
-            self.assertEqual(envelope["result"]["cross_stage"]["coverage"]["p12_segments"], 1)
-            self.assertEqual(len(envelope["input_versions"]["resolved"]), 5)
-            self.assertEqual({row["artifact_id"] for row in envelope["input_versions"]["resolved"]},
-                             {"p12-segments", "p13-audio"})
-            self.assertIn("室内底噪", envelope["result"]["prompt"])
-            self.assertIn("环境声延续", envelope["result"]["prompt"])
+        from test_n2d_p12_integration import P10P11P12IntegrationTests,ref
+        from test_production_layout_v2 import pair,rec,digest
+        fixture=P10P11P12IntegrationTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        root,config=fixture.root,fixture.config
+        state_path=root/"production-state.json"
+        state=json.loads(state_path.read_text())
+        script={"scope":{"project":"demo"},"artifact_id":"script-input","record_id":"SCRIPT",
+            "revision":"script-r1","sha256":digest(root/"script.md")}
+        voice=rec("VOICE-A","voice_profile",{"speaker_id":"narrator","speaker_kind":"narrator","character_ref":None,
+            "script_ref":script,"voice_state":"baseline","description_locator":{"heading":"VOICE-A","block":1},
+            "lock_locator":{"heading":"VOICE-A","block":1},"audio_refs":[]})
+        vr=ref("p13-voices","r1","VOICE-A")
+        sr=ref("p13-audio","r3","SOUND-1")
+        sound=rec("SOUND-1","sound_event",{"source_ref":"SC000001-SH0001","owner":"post",
+            "interval":{"domain":"segment","start_ms":0,"end_ms":6000,"status":"planned"}})
+        utterance=rec("UTT-1","utterance",{"sound_event_ref":sr,"speaker_ref":vr,"voice_profile_ref":vr,
+            "script_ref":script,"original_text":"请坐。","interval":{"domain":"segment","start_ms":0,"end_ms":1000},
+            "performance_locator":{"heading":"UTT-1","block":1}})
+        edit=rec("EDIT-1","edit_link",{"sound_event_ref":sr,"from_span":"SPAN-1","to_span":"SPAN-2","sound_bridge":"环境声延续"})
+        state["artifacts"] += [pair(root,"P13","audio_editing_plan","p13-voices","voice-profiles.md",[voice]),
+            pair(root,"P13","audio_editing_plan","p13-audio","SC000001-audio.md",[sound,utterance,edit],
+                 revision="r3",prompt_text={"SOUND-1":"室内底噪","EDIT-1":"环境声延续"})]
+        video=next(a for a in state["artifacts"] if a["artifact_id"]=="p12-segments")
+        entries=json.loads((root/video["record_path"]).read_text())["records"]
+        entries[0]["data"]["sound_refs"]=[sr]
+        video.update(pair(root,"P12","generation_segments","p12-segments","SC000001-video.md",
+            entries,revision="segment-r1"))
+        state_path.write_text(json.dumps(state))
+        def run(kind,artifact,ident):
+            return subprocess.run([sys.executable,str(ROOT/".agents/skills/storyboard-director/scripts/production.py"),
+                "compile",kind,"--config",str(config),"--workline","line-a","--artifact",artifact,"--record",ident],
+                capture_output=True,text=True)
+        for ident,text in (("SOUND-1","室内底噪"),("EDIT-1","环境声延续")):
+            r=run("audio","p13-audio",ident)
+            self.assertEqual(r.returncode,0,r.stdout)
+            self.assertEqual(json.loads(r.stdout)["result"]["prompt"],text)
+        r=run("audio","p13-audio","UTT-1")
+        self.assertEqual(r.returncode,0,r.stdout)
+        self.assertTrue({"UTT-1","VOICE-A","SOUND-1"} <=
+            {row["record_id"] for row in json.loads(r.stdout)["input_versions"]["resolved"]})
+        r=run("video","p12-segments","SEG000001")
+        self.assertEqual(r.returncode,0,r.stdout)
+        self.assertIn("SOUND-1",{row["record_id"] for row in json.loads(r.stdout)["input_versions"]["resolved"]})
+        entries[0]["data"]["sound_refs"][0]["revision"]="stale"
+        video.update(pair(root,"P12","generation_segments","p12-segments","SC000001-video.md",
+            entries,revision="segment-r2"))
+        state_path.write_text(json.dumps(state))
+        self.assertNotEqual(run("video","p12-segments","SEG000001").returncode,0)
 
     def test_p12_record_reference_selects_only_the_referenced_p13_record(self):
         data = audio_input()

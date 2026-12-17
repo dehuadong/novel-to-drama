@@ -6,6 +6,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from test_production_layout_v2 import pair, rec, ref, CATEGORIES
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -22,14 +23,16 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.config = self.project / "production-project.json"
         self.state = self.project / "production-state.json"
         self.input = self.root / "input.json"
+        self.staging = self.root / "staging"
+        self.staging.mkdir()
         self.script = self.root / "script.txt"
         self.script.write_text("Script", encoding="utf-8")
-        self.data = {"schema_version": 1, "production_project_id": "demo", "title": "Demo",
+        self.data = {"schema_version": 2, "production_project_id": "demo", "title": "Demo",
                      "production_root": ".", "scope": {"enabled_phases": ["P10", "P14"]},
                      "script_input": {"path": str(self.script), "revision": "v1", "scope": "all",
                                       "external_read_only": True,
                                       "sha256": hashlib.sha256(self.script.read_bytes()).hexdigest()},
-                     "production_spec": {}, "output_paths": {"P10": "assets"},
+                     "production_spec": {}, "output_paths": {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records",
                      "state_file": "production-state.json"}
         self.input.write_text(json.dumps(self.data))
 
@@ -88,15 +91,13 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.assertEqual(state["workline"], "line-a")
         self.assertEqual(state["artifacts"], [])
         self.assertEqual(state["open_questions"], [])
+        inventory = rec("INV", "inventory", {"unit_ids": [], "scene_ids": [],
+            "asset_ids": [], "category_counts": dict.fromkeys(CATEGORIES, 0), "image_figures": [], "white_block_checks": []})
+        artifact = pair(self.staging, "P10", "asset_inventory", "assets", "inventory.md", [inventory])
+        artifact["shared_with"] = ["line-b"]
         state.update(current_task="N2D-P10-T03", status="in_progress",
-                     open_questions=["source review"],
-                     artifacts=[{"artifact_id": "assets", "workline": "line-a",
-                                 "path": "assets.md", "revision": "r1", "version": "v1",
-                                 "kind": "asset_inventory", "phase_anchor": "N2D-P10",
-                                 "shared_with": ["line-b"], "depends_on": ["source",
-                                     {"artifact_id": "source", "version": "v1"}]}])
-        self.input.write_text(json.dumps(state))
-        self.run_cli("update-state", "--input", str(self.input), "--apply")
+                     open_questions=["source review"], artifacts=[artifact])
+        self.publish(state)
         self.assertEqual(self.run_cli("recover")["result"]["state"], state)
         for change in ({"current_phase": "P9"}, {"current_task": "N2D-P11-T03"},
                        {"screenplay_project_id": "other"}, {"workline": "line-b"},
@@ -158,26 +159,40 @@ class ProductionRuntimeTests(unittest.TestCase):
     def horizontal_setup(self):
         self.cli = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
         self.data["scope"] = {"enabled_phases": ["P11", "P12"], "workline": "line-a"}
-        self.data["output_paths"] = {"P11": "boards", "P12": "video"}
         self.input.write_text(json.dumps(self.data))
         self.run_cli("init", "--input", str(self.input), "--apply")
         state = json.loads(self.state.read_text())
         state.update(current_task="N2D-P11-T05", status="in_progress",
                      open_questions=["unrelated decision"])
-        # "review" is a pre-registered distinct evidence reference fixture for
-        # the state-layer contract only; this does not prove N2D-RECORD index/query support.
-        for ident in ("board", "review"):
-            (self.project / (ident + ".md")).write_text(ident, encoding="utf-8")
-            state["artifacts"].append({"artifact_id": ident, "path": ident + ".md",
-                                       "revision": "r1", "workline": "line-a",
-                                       "phase_anchor": "N2D-P11"})
-        self.input.write_text(json.dumps(state))
-        self.run_cli("update-state", "--input", str(self.input), "--apply")
+        # A board and a distinct production panel are actual registered evidence.
+        state["artifacts"] = [self.board_pair(), pair(self.staging, "P11", "storyboard_panels",
+            "review", "panels/SC000001.md", [rec("PANEL", "panel", {"panel_id":"PANEL",
+            "shot_ref":"SC000001-SH0001", "phase_refs":[], "purpose":"design evidence", "shot_size":"wide"})])]
+        self.publish(state)
         return state
 
-    def horizontal_ref(self, ident, revision="r1"):
-        return {"artifact_id": ident, "revision": revision,
-                "sha256": hashlib.sha256((self.project / (ident + ".md")).read_bytes()).hexdigest()}
+    def publish(self, state, *, success=True):
+        self.input.write_text(json.dumps(state))
+        return self.run_cli("update-state", "--input", str(self.input), "--staging-dir", str(self.staging),
+                            "--apply", success=success)
+
+    def board_pair(self, revision="r1", text="board"):
+        data={"scene_id":"SC000001", "ordered_shots":[{"shot_id":"SC000001-SH0001",
+            "duration_budget_ms":1000, "phase_ids":[], "locator":{"heading":"BOARD","block":1},
+            "professional_refs":[], "camera":{"shot_size":"wide","equivalent_focal_mm":35,"angle":"eye",
+            "movement":"static","purpose":"show space"}, "sound_refs":[]}],
+            "entry_state":{}, "state_events":[], "exit_state":{}, "style_ref":{},
+            "white_block_check":{"required":False,"trigger_codes":[],"evidence_locator":{"heading":"BOARD","block":0}}}
+        return pair(self.staging,"P11","storyboard","board","SC000001.md",[rec("BOARD","storyboard",data)],
+                    revision=revision,prompt_text={"BOARD":text})
+
+    def horizontal_ref(self, ident, revision=None):
+        state = json.loads(self.state.read_text())
+        a = next(a for a in state["artifacts"] if a["artifact_id"] == ident)
+        return {"artifact_id": ident, "revision": revision or a["revision"], "sha256": a["sha256"]}
+
+    def board_path(self):
+        return self.project / "P11-storyboards/line-a/SC000001.md"
 
     def horizontal_request(self, task, mode, instance="case-1", **extra):
         definitions = json.loads((ROOT / ".agents/skills/storyboard-director/references/task-definitions.json").read_text())
@@ -205,22 +220,23 @@ class ProductionRuntimeTests(unittest.TestCase):
     def horizontal_context(self):
         return self.run_cli("recover")["result"]["horizontal_context"]
 
-    def register_review_evidence(self, ident, **changes):
+    def register_review_evidence(self, ident, *, success=True, **changes):
         item = self.horizontal_context()
         payload = {k: item[k] for k in ("instance_id", "task_id", "definition_version", "mode",
-                   "range", "locator", "script_revision", "script_sha256", "source_refs")}
-        payload.update(id=ident, kind="professional_review", findings=[], conclusion="fixture reviewed")
+                   "range", "script_revision", "script_sha256", "source_refs")}
+        payload.update(target_locator=item["locator"], findings=[], conclusion="fixture reviewed")
         payload.update(changes)
-        path = self.project / (ident + ".md")
-        path.write_text("<!-- N2D-RECORD: " + ident + " -->\n\x60\x60\x60json\n"
-                        + json.dumps(payload) + "\n\x60\x60\x60\n", encoding="utf-8")
+        kind=payload.pop("kind", "professional_review")
         state = json.loads(self.state.read_text())
-        state["artifacts"].append({"artifact_id": ident, "path": ident + ".md", "revision": "r1",
-                                   "workline": "line-a", "phase_anchor": "N2D-P11",
-                                   "kind": "professional_review"})
-        self.input.write_text(json.dumps(state))
-        self.run_cli("update-state", "--input", str(self.input), "--apply")
-        return self.horizontal_ref(ident)
+        old=next((a for a in state["artifacts"] if a["artifact_id"]=="reviews"),None)
+        prior=[] if old is None else json.loads((self.project/old["record_path"]).read_text())["records"]
+        records=prior+[rec(ident, kind, payload)]
+        # pair generates identical existing headings/prose, and then the new chapter.
+        a=pair(self.staging,"P11","professional_review","reviews","reviews/SC000001.md",records,
+               revision="r"+str(len(records)))
+        state["artifacts"]=[item for item in state["artifacts"] if item["artifact_id"]!="reviews"]+[a]
+        self.publish(state,success=success)
+        return self.horizontal_ref("reviews") if success else None
 
     def test_block_diagnosis_and_review_accept_absent_false_and_true_collaboration_context(self):
         self.horizontal_setup()
@@ -244,45 +260,55 @@ class ProductionRuntimeTests(unittest.TestCase):
                 "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
         req = self.horizontal_request("N2D-P11-DIR-T02", "diagnosis", context=dict.fromkeys(keys, False))
         self.horizontal_action("start", req)
-        before = (self.project / "board.md").read_bytes()
-        baseline = self.run_cli("project", "context", "--workline", "line-a", success=False)["result"]
+        before = self.board_path().read_bytes()
+        baseline = self.run_cli("project", "context", "--workline", "line-a")["result"]
         change = self.root / "change.json"
         change.write_text(json.dumps(self.horizontal_ref("board")))
         def affected():
             return self.run_cli("project", "affected", "--workline", "line-a",
                                 "--input", str(change), success=False)["result"]
         baseline_affected = affected()
-        for index, (field, value) in enumerate((("instance_id", "wrong"), ("locator", "wrong"),
+        for index, (field, value) in enumerate((("instance_id", "wrong"), ("target_locator", "wrong"),
                              ("definition_version", "wrong"), ("range", "wrong"),
                              ("script_revision", "wrong"), ("source_refs", []),
                              ("task_id", "N2D-P11-CAM-T02"),
                              ("script_sha256", "0" * 64),
                              ("source_refs", [dict(req["source_refs"][0], sha256="0" * 64)]),
                              ("findings", [{}]), ("kind", "storyboard"))):
-            ref = self.register_review_evidence("bad-" + str(index) + "-" + field, **{field: value})
-            self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
-                                                "evidence": [ref]}, success=False)
+            # Bad structural evidence must fail publication. Well-formed but
+            # mismatched evidence must fail completion. Isolate each test case.
+            prior = self.state.read_bytes()
+            invalid_structure = (field in ("findings", "kind") or (field=="source_refs" and not value))
+            ref = self.register_review_evidence("bad-" + str(index) + "-" + field,
+                                                success=not invalid_structure, **{field: value})
+            if not invalid_structure:
+                self.horizontal_action("complete", {"instance_id":"case-1","reviewed":True,
+                                                    "evidence":[ref]}, success=False)
+                self.state.write_bytes(prior)
+                (self.project/"P11-storyboards/line-a/reviews/SC000001.md").unlink()
+                (self.project/"records/line-a/P11/reviews/SC000001.json").unlink()
         self.register_review_evidence("multiple-records")
-        path = self.project / "multiple-records.md"
-        path.write_text(path.read_text() * 2, encoding="utf-8")
-        self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
-                                            "evidence": [self.horizontal_ref("multiple-records")]},
-                               success=False)
+        duplicate = self.register_review_evidence("second-same-instance")
+        self.horizontal_action("complete", {"instance_id":"case-1","reviewed":True,
+                                            "evidence":[duplicate]}, success=False)
+        self.state.write_bytes(prior)
+        (self.project/"P11-storyboards/line-a/reviews/SC000001.md").unlink()
+        (self.project/"records/line-a/P11/reviews/SC000001.json").unlink()
         foreign = self.run_cli("project", "query", "--kind", "professional_review",
-                               "--workline", "line-b", success=False)["result"]
-        self.assertEqual(foreign["records"], [])
+                               "--workline", "line-b", success=False)
+        self.assertEqual(foreign["diagnostics"][0]["code"], "PROJECT_SCOPE_MISMATCH")
         ref = self.register_review_evidence("valid-diagnosis")
         result = self.run_cli("project", "query", "--kind", "professional_review",
-                              "--id", "valid-diagnosis", "--workline", "line-a", success=False)["result"]
+                              "--id", "valid-diagnosis", "--workline", "line-a")["result"]
         self.assertEqual(result["records"][0]["payload"]["instance_id"], "case-1")
         self.assertEqual(result["records"][0]["version"]["sha256"], ref["sha256"])
-        normal = self.run_cli("project", "context", "--workline", "line-a", success=False)["result"]
+        normal = self.run_cli("project", "context", "--workline", "line-a")["result"]
         self.assertFalse(any(r["kind"] == "professional_review" for r in normal["records"]))
         self.assertEqual(normal, baseline)
         self.assertEqual(affected(), baseline_affected)
         self.horizontal_action("complete", {"instance_id": "case-1", "reviewed": True,
                                             "evidence": [ref]})
-        self.assertEqual((self.project / "board.md").read_bytes(), before)
+        self.assertEqual(self.board_path().read_bytes(), before)
 
     def test_horizontal_registered_tasks_and_dry_run(self):
         self.horizontal_setup()
@@ -322,7 +348,7 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.horizontal_action("complete", {"instance_id": "dir-review", "reviewed": True,
                                              "evidence": [self.register_review_evidence("dir-lifecycle-review")]})
         restored = json.loads(self.state.read_text())
-        self.assertEqual(restored["artifacts"].pop()["artifact_id"], "dir-lifecycle-review")
+        self.assertEqual(restored["artifacts"].pop()["artifact_id"], "reviews")
         self.assertEqual(restored, origin)
 
     def test_dir_t01_design_checkpoints_pauses_recovers_and_returns_to_origin(self):
@@ -367,24 +393,22 @@ class ProductionRuntimeTests(unittest.TestCase):
                 "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
         context = dict.fromkeys(keys, False)
         # A P12 artifact is not an authorized DIR revision source.
-        (self.project / "asset.md").write_text("static asset", encoding="utf-8")
         state = json.loads(self.state.read_text())
-        state["artifacts"].append({"artifact_id": "asset", "path": "asset.md",
-                                   "revision": "a1", "workline": "line-a",
-                                   "phase_anchor": "N2D-P12"})
-        self.input.write_text(json.dumps(state))
-        self.run_cli("update-state", "--input", str(self.input), "--apply")
+        state["artifacts"].append(pair(self.staging,"P12","reference_plan","asset","SC000001-wiring.md",
+            [rec("WIRING","reference_plan",{"segment_ref":ref("video","SEG000001"),
+                "reference_plan":[],"reference_bindings":[]})], revision="a1"))
+        self.publish(state)
         origin = json.loads(self.state.read_text())
         diagnosis = self.horizontal_request("N2D-P11-DIR-T02", "diagnosis", "dir-diagnosis", context=context)
         unauthorized = self.horizontal_request("N2D-P11-DIR-T02", "revision", "dir-unauthorized", context=context)
         self.assertEqual(self.horizontal_action("start", unauthorized, success=False)["code"],
                          "TASK_REVISION_AUTHORIZATION_REQUIRED")
         self.horizontal_action("start", diagnosis)
-        diagnosis_source_before = (self.project / "board.md").read_bytes()
+        diagnosis_source_before = self.board_path().read_bytes()
         self.horizontal_action("pause", {"instance_id": "dir-diagnosis",
                                           "completed_boundary": "scene-1/shot-2",
                                           "question": "localized narrative issue"})
-        self.assertEqual((self.project / "board.md").read_bytes(), diagnosis_source_before)
+        self.assertEqual(self.board_path().read_bytes(), diagnosis_source_before)
 
         invalid_source = self.horizontal_request(
             "N2D-P11-DIR-T02", "revision", "dir-invalid-source", context=context,
@@ -398,12 +422,10 @@ class ProductionRuntimeTests(unittest.TestCase):
                                          context=context, revision_authorized=True)
         self.horizontal_action("repair", {"instance_id": "dir-diagnosis", "repair": repair})
         self.assertEqual(self.horizontal_context()["parent"]["task_id"], "N2D-P11-DIR-T02")
-        (self.project / "board.md").write_text("DIR narrative revision", encoding="utf-8")
         state = json.loads(self.state.read_text())
-        board = next(item for item in state["artifacts"] if item["artifact_id"] == "board")
-        board["revision"] = "r2"
-        self.input.write_text(json.dumps(state))
-        self.run_cli("update-state", "--input", str(self.input), "--apply")
+        updated_board = self.board_pair("r2", "DIR narrative revision")
+        state["artifacts"][0] = updated_board
+        self.publish(state)
         revised = self.horizontal_ref("board", "r2")
         self.horizontal_action("complete", {"instance_id": "dir-repair", "reviewed": True,
                                              "impact_reviewed": True, "source_refs": [revised],
@@ -415,9 +437,9 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.horizontal_action("complete", {"instance_id": "dir-diagnosis", "reviewed": True,
                                              "evidence": [self.register_review_evidence("dir-post-repair-diagnosis")]})
         expected = json.loads(json.dumps(origin))
-        next(item for item in expected["artifacts"] if item["artifact_id"] == "board")["revision"] = "r2"
+        expected["artifacts"][0] = updated_board
         restored = json.loads(self.state.read_text())
-        self.assertEqual(restored["artifacts"].pop()["artifact_id"], "dir-post-repair-diagnosis")
+        self.assertEqual(restored["artifacts"].pop()["artifact_id"], "reviews")
         self.assertEqual(restored, expected)
 
     def test_dir_t03_readonly_review_rejects_source_as_evidence_and_restores_origin(self):
@@ -426,7 +448,7 @@ class ProductionRuntimeTests(unittest.TestCase):
                 "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
         context = dict.fromkeys(keys, False)
         req = self.horizontal_request("N2D-P11-DIR-T03", "review", "dir-independent-review", context=context)
-        source_before = (self.project / "board.md").read_bytes()
+        source_before = self.board_path().read_bytes()
         self.horizontal_action("start", req)
         self.horizontal_action("pause", {"instance_id": "dir-independent-review",
                                           "completed_boundary": "scene-1/shot-2",
@@ -438,9 +460,9 @@ class ProductionRuntimeTests(unittest.TestCase):
             "TASK_READONLY_EVIDENCE_REQUIRED")
         self.horizontal_action("complete", {"instance_id": "dir-independent-review", "reviewed": True,
                                              "evidence": [self.register_review_evidence("dir-review")]})
-        self.assertEqual((self.project / "board.md").read_bytes(), source_before)
+        self.assertEqual(self.board_path().read_bytes(), source_before)
         restored = json.loads(self.state.read_text())
-        self.assertEqual(restored["artifacts"].pop()["artifact_id"], "dir-review")
+        self.assertEqual(restored["artifacts"].pop()["artifact_id"], "reviews")
         self.assertEqual(restored, origin)
 
     def test_horizontal_design_lifecycle_and_no_silent_overwrite(self):
@@ -461,7 +483,7 @@ class ProductionRuntimeTests(unittest.TestCase):
         before = self.state.read_bytes()
         self.input.write_text(json.dumps(state))
         self.assertEqual(self.run_cli("update-state", "--input", str(self.input), "--apply",
-                                     success=False)["code"], "TASK_ARTIFACT_SCOPE_MISMATCH")
+                                     success=False)["code"], "RECORD_DOCUMENT_MISMATCH")
         self.assertEqual(self.state.read_bytes(), before)
         self.assertEqual(self.horizontal_action("start", dict(req, instance_id="case-2"), success=False)["code"],
                          "HORIZONTAL_TASK_ACTIVE")
@@ -496,14 +518,14 @@ class ProductionRuntimeTests(unittest.TestCase):
                 with self.subTest(task=task_id, context=context):
                     instance = f"cam-review-{task_id[-3:]}-{index}"
                     request = self.horizontal_request(task_id, mode, instance, context=context)
-                    source_before = (self.project / "board.md").read_bytes()
+                    source_before = self.board_path().read_bytes()
                     self.horizontal_action("start", request)
                     self.assertEqual(self.horizontal_context()["context"], context)
                     evidence = self.register_review_evidence(instance + "-evidence")
                     self.horizontal_action("complete", {
                         "instance_id": instance, "reviewed": True, "evidence": [evidence],
                     })
-                    self.assertEqual((self.project / "board.md").read_bytes(), source_before)
+                    self.assertEqual(self.board_path().read_bytes(), source_before)
                     self.assertEqual(json.loads(self.state.read_text())["current_task"], "N2D-P11-T05")
 
     def test_horizontal_diagnosis_repair_and_review_readonly(self):
@@ -522,11 +544,9 @@ class ProductionRuntimeTests(unittest.TestCase):
         complete = {"instance_id": "repair-1", "reviewed": True, "impact_reviewed": True,
                     "source_refs": [self.horizontal_ref("board")], "evidence": [self.horizontal_ref("review")]}
         self.assertEqual(self.horizontal_action("complete", complete, success=False)["code"], "TASK_REVISION_NOT_VERIFIED")
-        (self.project / "board.md").write_text("revised board", encoding="utf-8")
         state = json.loads(self.state.read_text())
-        state["artifacts"][0]["revision"] = "r2"
-        self.input.write_text(json.dumps(state))
-        self.run_cli("update-state", "--input", str(self.input), "--apply")
+        state["artifacts"][0] = self.board_pair("r2", "revised board")
+        self.publish(state)
         self.assertEqual(self.run_cli("recover")["result"]["horizontal_source_check"]["status"], "unverified")
         complete["source_refs"] = [self.horizontal_ref("board", "r2")]
         self.horizontal_action("complete", complete)
@@ -577,6 +597,8 @@ class ProductionRuntimeTests(unittest.TestCase):
         from unittest.mock import patch
         spec = importlib.util.spec_from_file_location("production_runtime_case", self.cli)
         runtime = importlib.util.module_from_spec(spec)
+        sys.path.insert(0, str(self.cli.parent))
+        self.addCleanup(sys.path.remove, str(self.cli.parent))
         spec.loader.exec_module(runtime)
         original = runtime.atomic
         def fail_config(path, data, **kwargs):

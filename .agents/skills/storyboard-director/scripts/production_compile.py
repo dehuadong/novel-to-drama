@@ -214,3 +214,163 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         from production_audio import compile_audio
         return compile_audio(payload)
     raise ConfigError("UNSUPPORTED_COMPILE_KIND", str(kind))
+
+
+def registered_video_payload(row, rows, data, prompt):
+    """Build the existing segment validation input from the single registered wiring record.
+
+    Prompt text stays in the selected Markdown block: no copied sections or JSON prompt.
+    """
+    from production_project import reference_targets
+    from production_resources import resolve_video_model
+    from production_video import validate_segment, segment_capacity_match, VideoCapacityError
+    p = row["payload"]
+    wiring, error = reference_targets(p["reference_plan_ref"], data["production_project_id"], rows)
+    if error or len(wiring) != 1 or wiring[0]["kind"] != "reference_plan":
+        raise ConfigError("REFERENCE_PLAN_UNRESOLVED", row["id"])
+    plan = wiring[0]["payload"]
+    if plan["segment_ref"]["record_id"] != row["id"] or plan["segment_ref"]["artifact_id"] != row["source_locator"]["artifact_id"]:
+        raise ConfigError("REFERENCE_PLAN_SEGMENT_MISMATCH", row["id"])
+    segment = {**p, "reference_plan": plan["reference_plan"], "reference_bindings": plan["reference_bindings"]}
+    selection = resolve_video_model(segment.get("model_key"), explicit_source="segment_explicit", project_config=data)
+    if selection["key"] is not None:
+        segment["model_key"] = selection["key"]
+    elif segment.get("model_key") is None:
+        segment.pop("model_key",None)
+    payload = {"schema_version":1,"scope":row["scope"],"segment":segment}
+    validation = validate_segment(payload)
+    capacity = segment_capacity_match(segment, selection["capabilities"], prompt_characters=len(prompt))
+    if capacity["status"] == "unmet":
+        item=next(d for d in capacity["diagnostics"] if d["severity"]=="error")
+        error=VideoCapacityError(item["code"],item["detail"],capacity)
+        error.scope=row["scope"]
+        error.adapter_selection={k:v for k,v in selection.items() if k!="capabilities"}
+        raise error
+    if validation["status"] == "ERROR":
+        raise ConfigError("VIDEO_STRUCTURE_INVALID", str(validation["diagnostics"]))
+    # P11 may span scenes under the approved layout. Resolve by stable shot IDs, not a single-board restriction.
+    shots = {}
+    for board in rows:
+        if board["kind"] == "storyboard" and board["scope"] == row["scope"]:
+            for shot in board["payload"]["ordered_shots"]:
+                if shot["shot_id"] in shots:
+                    raise ConfigError("DUPLICATE_SHOT",shot["shot_id"])
+                shots[shot["shot_id"]] = shot
+    spans = segment["ordered_spans"]
+    for span in spans:
+        shot = shots.get(span["shot_ref"])
+        if not shot:
+            raise ConfigError("P11_SHOT_NOT_FOUND",span["shot_ref"])
+        if span["source_domain"] != "shot:" + span["shot_ref"] or span["source_interval"]["end_ms"] > shot["duration_budget_ms"]:
+            raise ConfigError("P11_SHOT_INTERVAL_MISMATCH",span["shot_ref"])
+        if not set(span.get("phase_refs",[])) <= set(shot["phase_ids"]):
+            raise ConfigError("P11_PHASE_MISMATCH",span["shot_ref"])
+    diagnostics = validation["diagnostics"] + [d for d in capacity["diagnostics"] if d not in validation["diagnostics"]]
+    return {"coverage":validation["coverage"],"cross_stage":{"status":"OK","coverage":{"shots":len(spans),"phases":sum(len(s.get("phase_refs",[])) for s in spans),"assets":len(plan["reference_plan"])}},"capacity_match":capacity,"adapter_selection":{k:v for k,v in selection.items() if k!="capabilities"},"diagnostics":diagnostics}
+
+
+def compile_registered(kind, config, workline, artifact, record):
+    """Read the frozen, registered professional text directly; I02 owns rendering policy."""
+    from pathlib import Path
+    from production_project import records, shared_with, build_graph, _declared_refs, is_script_ref
+    from production_records import locator_text, digest
+    from production_state import inside
+    data, root, rows, diagnostics = records(config, workline)
+    matches = [r for r in rows if r["scope"]["workline"] == workline
+               and r["source_locator"]["artifact_id"] == artifact and r["id"] == record]
+    if len(matches) != 1:
+        raise ConfigError("REGISTERED_RECORD_NOT_FOUND", record)
+    row = matches[0]
+    kinds = {"image": {"image_target"}, "preview": {"panel", "previs_prompt"},
+             "storyboard": {"storyboard"}, "video": {"generation_segment"},
+             "audio": {"soundscape", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"},
+             "package": {"delivery_manifest"}}
+    if row["kind"] not in kinds[kind]:
+        raise ConfigError("COMPILE_KIND_MISMATCH", record)
+    graph = build_graph(rows,data["production_project_id"],[])
+    closure={(workline,row["id"])}
+    pending=list(closure)
+    while pending:
+        for dep in graph.get(pending.pop(),()):
+            if dep not in closure:
+                closure.add(dep)
+                pending.append(dep)
+    relevant=[r for r in rows if (r["scope"]["workline"],r["id"]) in closure]
+    ids={r["id"] for r in relevant}
+    blocking=[d for d in diagnostics if d.get("id") in ids and d["code"] in
+              ("CROSS_WORKLINE_REFERENCE","UNRESOLVED_REFERENCE","STALE_REFERENCE","REFERENCE_ARTIFACT_MISMATCH","AMBIGUOUS_REFERENCE")]
+    if blocking:
+        raise ConfigError("UNVERIFIED_PROJECT_REFERENCES",str(blocking))
+    from production_state import read_script
+    script_record=read_script(root,data)
+    for source in relevant:
+        for r,_ in _declared_refs(source):
+            if is_script_ref(r,data["production_project_id"]) and (r["revision"]!=script_record["revision"] or r.get("sha256")!=script_record["sha256"]):
+                raise ConfigError("STALE_REFERENCE",str(r))
+    loc = row["source_locator"]
+    path = inside(root, loc["path"])
+    machine = inside(root, loc["record_path"])
+    if kind in ("image", "video") and loc["locator"]["block"] == 0:
+        raise ConfigError("PROMPT_BLOCK_REQUIRED", record)
+    prompt, _ = locator_text(path.read_text(encoding="utf-8"), loc["locator"])
+    guards = [{"path": str(path), "sha256": row["version"]["sha256"]},
+              {"path": str(machine), "sha256": row["record_sha256"]}]
+    # Guard every registered source, not only the selected prompt, against overwrite.
+    from production_state import read_json, script_path
+    state = read_json(root / data["state_file"])
+    for a in state["artifacts"]:
+        if a["workline"] != workline and workline not in shared_with(a):
+            continue
+        for field, sha in (("path","sha256"),("record_path","record_sha256")):
+            guard = {"path": str(inside(root,a[field])), "sha256": a[sha]}
+            if guard not in guards:
+                guards.append(guard)
+    script = script_path(root,data)
+    guards.append({"path":str(script),"sha256":digest(script.read_bytes())})
+    for file in (Path(config).resolve(), root / data["state_file"]):
+        guards.append({"path": str(file), "sha256": digest(file.read_bytes())})
+    source_list=[loc|row["version"]] + [r["source_locator"]|r["version"] for r in relevant if r is not row]
+    result = {"prompt": prompt, "scope": row["scope"], "sources": source_list,
+              "record_id": record, "kind": row["kind"]}
+    if kind in ("video","storyboard","preview") and row["payload"].get("style_ref"):
+        from production_project import reference_targets
+        r=row["payload"]["style_ref"]
+        matches,error=reference_targets(r,data["production_project_id"],rows)
+        if error or len(matches)!=1 or matches[0]["kind"]!="style" or matches[0]["scope"]!=row["scope"]:
+            raise ConfigError("STYLE_SOURCE_UNRESOLVED",str(r))
+        style=matches[0]
+        if r["revision"]!=style["version"]["revision"] or (r.get("sha256") and r["sha256"]!=style["version"]["sha256"]):
+            raise ConfigError("STALE_STYLE_SOURCE",str(r))
+        result["style_source"]=style["source_locator"]|style["version"]
+        result["style_inheritance_status"]="RECORD_MATCHED"
+    if kind in ("image","video"):
+        import re
+        if re.search(r"\[REF:|〔|〕|\{\{.*?\}\}|N2D-RECORD",prompt):
+            raise ConfigError("UNRESOLVED_TEMPLATE_SLOT",record)
+    if kind == "video":
+        result.update(registered_video_payload(row,rows,data,prompt))
+    if kind == "package":
+        from production_project import reference_targets,is_script_ref
+        from production_state import read_script
+        resolved=[]
+        for r in row["payload"]["artifact_refs"]:
+            if is_script_ref(r,data["production_project_id"]):
+                script=read_script(root,data)
+                if r["revision"]!=script["revision"] or r.get("sha256")!=script["sha256"]:
+                    raise ConfigError("STALE_REFERENCE",str(r))
+                resolved.append({"artifact_id":"script-input","record_id":"SCRIPT","revision":script["revision"],"sha256":script["sha256"],"path":script["path"]})
+                continue
+            matches,error=reference_targets(r,data["production_project_id"],rows)
+            if error or len(matches)!=1:
+                raise ConfigError(error or "REFERENCE_NOT_UNIQUE",str(r))
+            target=matches[0]
+            resolved.append(target["source_locator"]|target["version"])
+        for source in resolved:
+            if source not in result["sources"]:
+                result["sources"].append(source)
+        result["coverage"]={"referenced":len(resolved),"covered":len(row["payload"]["coverage"]["target_map"]),"declared":row["payload"]["coverage"]}
+        if row["payload"]["unverified_items"]:
+            result["diagnostics"]=[{"code":"DELIVERY_ITEMS_UNVERIFIED","severity":"warning","detail":row["payload"]["unverified_items"]}]
+        result.update(acceptance_status="NOT_ACCEPTED",semantic_status="NEEDS_REVIEW",media_readiness="NOT_APPLICABLE")
+
+    return result, guards

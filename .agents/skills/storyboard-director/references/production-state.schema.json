@@ -16,7 +16,7 @@
   ],
   "properties": {
     "schema_version": {
-      "const": 1
+      "const": 2
     },
     "production_project_id": {
       "type": "string",
@@ -148,7 +148,13 @@
         "required": [
           "artifact_id",
           "path",
-          "workline"
+          "workline",
+          "kind",
+          "revision",
+          "phase_anchor",
+          "record_path",
+          "sha256",
+          "record_sha256"
         ],
         "properties": {
           "artifact_id": {
@@ -235,6 +241,14 @@
             }
           },
           "sha256": {
+            "type": "string",
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "record_path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "record_sha256": {
             "type": "string",
             "pattern": "^[a-fA-F0-9]{64}$"
           }

@@ -363,7 +363,7 @@ N2D-P11-M08 不是所有 P11 任务的必经步骤。N2D-P11-T04 必须显式填
 - 禁止增加未在剧本、资产或已批准设计中出现的人物、道具、事件、动作结果或空间结构；
 - 面板内容与源镜/相位一致，摄影变化不改写世界状态。
 
-当前 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile preview --input FILE` 编译的是专业人员已经选定的面板文字和版式，并返回可复制的提示词及映射；它不生成图片，也不验证图像内容。项目模式需要传入 `--config`、`--workline`，使用已登记的 `storyboard_ref` 和 canonical references。编译结果中的 `semantic_status=NEEDS_REVIEW`、`media_readiness=NOT_APPLICABLE`、`acceptance_status=NOT_ACCEPTED` 是状态提示，不得改写成语义已通过或媒体已生成。
+项目模式使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile preview --config FILE --workline WL --artifact ARTIFACT_ID --record RECORD_ID`，读取已登记面板及其 Markdown 定位，不生成图片，也不验证图像内容。无配置的 `compile preview --input FILE` 仅用于纯数据开发夹具。编译结果中的 `semantic_status=NEEDS_REVIEW`、`media_readiness=NOT_APPLICABLE`、`acceptance_status=NOT_ACCEPTED` 是状态提示，不得改写成语义已通过或媒体已生成。
 
 ### 5. 剧情推演格：场级叙事概览
 
@@ -443,7 +443,7 @@ N2D-P11-M08 派生产物的变更影响与原任务恢复统一遵循 `storyboar
 
 #### 10.1 编译器输入与输出边界
 
-当前 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile preview --input FILE` 的输入契约为：
+纯数据开发夹具 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile preview --input FILE` 的输入契约为（作品项目以已登记 MD/JSON 对为准）：
 - `schema_version=1`；
 - `storyboard`：通过 `<SKILLS_DIR>/storyboard-director/scripts/production.py storyboard validate` 的现有故事板结构；
 - `source_versions.storyboard`：必填的源故事板版本；
@@ -556,7 +556,7 @@ N2D-P11-M09负责P11整场审查的范围组织、九项审查域分配、专业
 - 涉及面板、线稿或预演时读取本文件 `N2D-P11-M08` 及 `N2D-P11-TPL-PANEL`。
 - 涉及ACT/CAM/BLOCK/EDIT/REAL/MARTIAL/FANTASY判据时，调用对应专业T03或诊断任务，并读取 `N2D-P11-ACT-M06`、`N2D-P11-CAM-M07`、`N2D-P11-BLOCK-M07`、`N2D-P11-EDIT-M06`、`N2D-P11-REAL-M06`、`N2D-P11-MARTIAL-M06`、`N2D-P11-FANTASY-M07`、`N2D-P11-DIR-M10` 中本次适用的方法；不得用 `N2D-P11-M09` 摘要替代。
 - 涉及生成段、模型契约或提示词质量时，交P12对应任务及 `N2D-P12-M08`；涉及配音、音效、音乐或混音时，读取 `N2D-P13-M01`—`N2D-P13-M04`。`N2D-P11-M09` 只核对P11交接事实，不代替P12/P13审查。
-- 直接消费剧本正文时，按P11入口取得真实revision/SHA-256，并沿既有N2D-RECORD uses登记；不得从会话摘要或文件名猜测版本。
+- 直接消费剧本正文时，按P11入口取得真实revision/SHA-256，并沿既有独立 records JSON uses登记；不得从会话摘要或文件名猜测版本。
 
 ### 2. N2D-P11-M09整场审查与协调流程
 

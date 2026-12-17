@@ -1,0 +1,769 @@
+"""Schema-2 physical delivery pairs; never index embedded Markdown records."""
+import hashlib
+import json
+import re
+from production_state import Error, inside, read_json
+
+OUTPUT_PATHS = {"assets": "P10-assets", "storyboards": "P11-storyboards",
+                "video_prompts": "P12-video-prompts", "audio_prompts": "P13-audio-prompts",
+                "delivery": "P14-delivery"}
+ROOTS = dict(zip(("P10", "P11", "P12", "P13", "P14"), OUTPUT_PATHS.values()))
+CATEGORIES = ("protagonists", "recurring-supporting", "episodic-characters", "ensembles",
+              "extras", "scenes", "props", "static-vfx", "white-blocks")
+SCENE = r"SC(?!000000)[0-9]{6}"
+UNIT = rf"(?:EP(?!0000)[0-9]{{4}}|{SCENE})"
+KINDS = {
+    "P10": {"inventory.md": "asset_inventory", "style.md": "style_baseline",
+            **{f"characters/{x}.md": "asset_supplement" for x in CATEGORIES[:5]},
+            **{f"{x}.md": "asset_supplement" for x in CATEGORIES[5:]}},
+    "P11": {rf"{SCENE}\.md": "storyboard", rf"panels/{SCENE}\.md": "storyboard_panels",
+            rf"reviews/{SCENE}\.md": "professional_review"},
+    "P12": {rf"{UNIT}-video\.md": "generation_segments", rf"{UNIT}-wiring\.md": "reference_plan",
+            rf"{UNIT}-previs\.md": "previs_prompt"},
+    "P13": {"voice-profiles.md": "audio_editing_plan", rf"{UNIT}-audio\.md": "audio_editing_plan"},
+    "P14": {"delivery.md": "delivery_manifest", "review.md": "delivery_review"},
+}
+RECORD_KINDS = {
+    "asset_inventory": {"inventory"}, "style_baseline": {"style"},
+    "asset_supplement": {"asset", "variant", "image_target"},
+    "storyboard": {"storyboard"}, "storyboard_panels": {"panel"},
+    "professional_review": {"professional_review"}, "generation_segments": {"generation_segment"},
+    "reference_plan": {"reference_plan"}, "previs_prompt": {"previs_prompt"},
+    "audio_editing_plan": {"soundscape", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"},
+    "delivery_manifest": {"delivery_manifest"}, "delivery_review": {"delivery_review"},
+}
+REQUIRED = {
+    "inventory": "unit_ids scene_ids category_counts asset_ids image_figures white_block_checks",
+    "style": "style_ref slot_decisions",
+    "asset": "asset_id category template_id reference_roles source_refs",
+    "variant": "asset_id category template_id reference_roles source_refs parent_asset_ref",
+    "image_target": "asset_id category template_id reference_roles source_refs asset_ref",
+    "storyboard": "scene_id ordered_shots entry_state state_events exit_state style_ref white_block_check",
+    "panel": "panel_id shot_ref phase_refs purpose shot_size",
+    "professional_review": "instance_id task_id definition_version mode range target_locator script_revision script_sha256 conclusion source_refs findings",
+    "generation_segment": "model_key planned_generation_duration_ms entry_state_ref exit_state_ref reference_plan_ref ordered_spans sound_refs white_block_checks style_ref voice_refs shot_map",
+    "reference_plan": "segment_ref reference_plan reference_bindings",
+    "previs_prompt": "segment_ref panels style_ref",
+    "soundscape": "style_ref palette_locator",
+    "voice_profile": "speaker_id speaker_kind character_ref script_ref voice_state description_locator lock_locator audio_refs",
+    "utterance": "sound_event_ref speaker_ref voice_profile_ref script_ref original_text interval performance_locator",
+    "sound_event": "owner interval source_ref",
+    "edit_link": "sound_event_ref from_span to_span",
+    "bgm_cue": "sound_event_ref",
+    "delivery_manifest": "unit_ids artifact_refs coverage unverified_items",
+    "delivery_review": "manifest_ref items",
+}
+
+
+def fail(code, detail):
+    raise Error(code, str(detail))
+
+
+def workline(value):
+    if not isinstance(value, str) or value == "shared" or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]*", value):
+        fail("INVALID_WORKLINE", value)
+    return value
+
+
+def digest(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def layout(artifact):
+    phase = artifact["phase_anchor"].removeprefix("N2D-")
+    wl = workline(artifact["workline"])
+    path = artifact["path"]
+    prefix = f"{ROOTS[phase]}/{wl}/"
+    if not path.startswith(prefix):
+        fail("INVALID_DELIVERY_PATH", path)
+    relative = path[len(prefix):]
+    if not any((relative == pattern if phase in ("P10", "P14") or pattern == "voice-profiles.md"
+                else re.fullmatch(pattern, relative)) and artifact["kind"] == kind
+               for pattern, kind in KINDS[phase].items()):
+        fail("INVALID_DELIVERY_PATH", path)
+    expected = f"records/{wl}/{phase}/{relative[:-3]}.json"
+    if artifact["record_path"] != expected:
+        fail("INVALID_RECORD_PATH", expected)
+    return phase
+
+
+def exact(obj, fields, label):
+    if not isinstance(obj, dict) or set(obj) != set(fields.split()):
+        fail("INVALID_RECORD_STRUCTURE", label)
+
+
+def require(obj, fields, label):
+    if not isinstance(obj, dict) or set(fields.split()) - obj.keys():
+        fail("INVALID_RECORD_STRUCTURE", label)
+
+
+def locator_text(source, locator):
+    exact(locator, "heading block", "locator")
+    heading, block = locator["heading"], locator["block"]
+    if not isinstance(heading, str) or not heading.strip() or type(block) is not int or block < 0:
+        fail("INVALID_LOCATOR", locator)
+    lines, headings, blocks, fence = source.splitlines(keepends=True), [], [], None
+    for i, line in enumerate(lines):
+        token = re.match(r"^ {0,3}(`{3,}|~{3,})([^\n]*)", line)
+        if fence:
+            if token and token[1][0] == fence[0][0] and len(token[1]) >= len(fence[0]) and not token[2].strip():
+                blocks.append((fence[1], i, fence[2]))
+                fence = None
+        elif token:
+            fence = (token[1], i, token[2].strip())
+        else:
+            m = re.match(r"^ {0,3}(#{1,6})\s+(.+?)\s*$", line)
+            if m:
+                headings.append((i, len(m[1]), m[2]))
+    if fence:
+        fail("UNCLOSED_FENCE", heading)
+    matches = [h for h in headings if h[2] == heading]
+    if len(matches) != 1:
+        fail("INVALID_LOCATOR", heading)
+    start, level, _ = matches[0]
+    end = next((i for i, l, _ in headings if i > start and l <= level), len(lines))
+    if block == 0:
+        return "".join(lines[start:end]).strip(), start + 1
+    choices = [(a, b) for a, b, lang in blocks if start < a < end and lang in ("", "text", "plaintext")]
+    if block > len(choices):
+        fail("INVALID_LOCATOR", locator)
+    a, b = choices[block-1]
+    text = "".join(lines[a+1:b]).strip()
+    if not text:
+        fail("EMPTY_PROMPT", heading)
+    return text, a + 2
+
+
+def ref(value):
+    require(value, "scope artifact_id record_id revision", "canonical Ref")
+    scope = value["scope"]
+    if not isinstance(scope, dict) or not scope.get("project"):
+        fail("INVALID_REFERENCE", value)
+    if any(not isinstance(value[k], str) or not value[k].strip() for k in ("artifact_id", "record_id", "revision")):
+        fail("INVALID_REFERENCE", value)
+    if value["artifact_id"] != "script-input":
+        workline(scope.get("workline"))
+    elif not re.fullmatch("[0-9a-f]{64}", str(value.get("sha256", ""))):
+        fail("INVALID_REFERENCE", value)
+
+
+def white_check(value, segment=False, scene=False):
+    require(value, "trigger_codes required" + (" scene_id" if scene else "") +
+            (" entry_span_id entry_white_ref" if segment else " evidence_locator"), "white_block_check")
+    codes = value["trigger_codes"]
+    if not isinstance(codes, list) or any(c not in {f"WB{i:02d}" for i in range(1,8)} for c in codes) or len(set(codes)) != len(codes):
+        fail("INVALID_WHITE_BLOCK_CHECK", codes)
+    if type(value["required"]) is not bool or value["required"] != bool(codes):
+        fail("INVALID_WHITE_BLOCK_CHECK", value)
+    if segment:
+        if value["required"]:
+            ref(value["entry_white_ref"])
+        elif value["entry_white_ref"] is not None:
+            fail("INVALID_WHITE_BLOCK_CHECK", value)
+
+
+def interval(value):
+    require(value,"domain start_ms end_ms","interval")
+    if (not isinstance(value["domain"],str) or not value["domain"].strip() or
+        any(type(value[k]) is not int or value[k]<0 for k in ("start_ms","end_ms")) or
+        value["end_ms"] <= value["start_ms"]):
+        fail("INVALID_INTERVAL", value)
+
+
+def validate_data(kind, data, record_id=None):
+    require(data, REQUIRED[kind], kind)
+    if set(data) & {"id", "kind", "uses", "locator", "prompt", "markdown"}:
+        fail("DUPLICATED_RECORD_PAYLOAD", kind)
+    required_arrays = {
+        "inventory": ("unit_ids","scene_ids","asset_ids","image_figures","white_block_checks"),
+        "style": ("slot_decisions",), "asset": ("reference_roles","source_refs"),
+        "variant": ("reference_roles","source_refs"), "image_target": ("reference_roles","source_refs"),
+        "storyboard": ("ordered_shots","state_events"), "panel": ("phase_refs",),
+        "professional_review": ("source_refs","findings"), "generation_segment": ("ordered_spans","sound_refs","white_block_checks","voice_refs","shot_map"),
+        "reference_plan": ("reference_plan","reference_bindings"), "previs_prompt": ("panels",),
+        "voice_profile": ("audio_refs",), "delivery_manifest": ("unit_ids","artifact_refs","unverified_items"),
+        "delivery_review": ("items",)}
+    for field in required_arrays.get(kind, ()):
+        if not isinstance(data[field], list):
+            fail("INVALID_RECORD_STRUCTURE", f"{kind}.{field}")
+    if kind in ("asset","variant","image_target"):
+        if data["category"] not in CATEGORIES or not isinstance(data["asset_id"],str) or not data["asset_id"].strip():
+            fail("INVALID_ASSET_IDENTITY",data)
+        for r in data["source_refs"]:
+            ref(r)
+        if kind in ("variant","image_target"):
+            ref(data["parent_asset_ref" if kind=="variant" else "asset_ref"])
+    if kind == "professional_review":
+        for field in ("instance_id","task_id","definition_version","mode","range","target_locator","script_revision","script_sha256","conclusion"):
+            if not isinstance(data[field], str) or not data[field].strip():
+                fail("INVALID_REVIEW_EVIDENCE", field)
+        if (data["mode"] not in ("diagnosis","review") or
+            not re.fullmatch(r"N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-T0[23]", data["task_id"]) or
+            data["task_id"].rsplit("-",1)[-1] != ("T02" if data["mode"]=="diagnosis" else "T03") or
+            not re.fullmatch(r"[0-9a-f]{64}", data["script_sha256"])):
+            fail("INVALID_REVIEW_EVIDENCE", data["task_id"])
+        for finding in data["findings"]:
+            require(finding,"locator criterion evidence finding responsibility","findings")
+            if any(not isinstance(finding[k],str) or not finding[k].strip() for k in ("locator","criterion","evidence","finding","responsibility")):
+                fail("INVALID_REVIEW_EVIDENCE","findings")
+        refs = data["source_refs"]
+        if not refs or len({r.get("artifact_id") for r in refs if isinstance(r,dict)}) != len(refs):
+            fail("INVALID_REVIEW_EVIDENCE", "source_refs")
+        for r in refs:
+            exact(r,"artifact_id revision sha256","source_refs")
+            if any(not isinstance(v,str) or not v.strip() for v in r.values()) or not re.fullmatch("[0-9a-f]{64}",r["sha256"]):
+                fail("INVALID_REVIEW_EVIDENCE", "source_refs")
+    if kind == "inventory":
+        counts = data["category_counts"]
+        if not isinstance(counts, dict) or set(counts) != set(CATEGORIES) or any(type(n) is not int or n < 0 for n in counts.values()):
+            fail("INVALID_CATEGORY_COUNTS", counts)
+        numbers, targets = set(), set()
+        for item in data["image_figures"]:
+            exact(item, "figure_number image_target_ref state", "image_figures")
+            n, r = item["figure_number"], item["image_target_ref"]
+            ref(r)
+            key = (r["scope"].get("workline"), r["artifact_id"], r["record_id"])
+            if type(n) is not int or n < 1 or n in numbers or key in targets or item["state"] not in ("active", "retired"):
+                fail("INVALID_IMAGE_FIGURE", item)
+            numbers.add(n)
+            targets.add(key)
+        seen_scenes = set()
+        for item in data["white_block_checks"]:
+            white_check(item, scene=True)
+            if item["scene_id"] in seen_scenes or not re.fullmatch(SCENE, item["scene_id"]):
+                fail("INVALID_WHITE_BLOCK_CHECK", item)
+            seen_scenes.add(item["scene_id"])
+        if seen_scenes != set(data["scene_ids"]):
+            fail("WHITE_BLOCK_SCENE_COVERAGE", seen_scenes)
+    elif kind == "image_target" and data["template_id"] in ("WHITE-EMPTY", "WHITE-BLOCK"):
+        w = data.get("white_block")
+        require(w, "scene_ref prop_refs base_white_ref state_key geometry_anchors occupants prop_positions", "white_block")
+        if any(not isinstance(w[k],list) for k in ("prop_refs","geometry_anchors","occupants","prop_positions")) or not w["geometry_anchors"]:
+            fail("INVALID_WHITE_BLOCK", w)
+
+        ref(w["scene_ref"])
+        for r in w["prop_refs"]:
+            ref(r)
+        if data["template_id"] == "WHITE-EMPTY":
+            if w["base_white_ref"] is not None or w["state_key"] != "geometry" or w["occupants"] != []:
+                fail("INVALID_WHITE_BLOCK", w)
+        else:
+            ref(w["base_white_ref"])
+            if w["state_key"] == "geometry" or not w["state_key"]:
+                fail("INVALID_WHITE_BLOCK", w)
+            colors, identities = set(), set()
+            for o in w["occupants"]:
+                require(o, "identity_ref marker_color location_anchors facing head_facing gaze_target pose held_prop_refs", "occupant")
+                ref(o["identity_ref"])
+                ident = (o["identity_ref"]["scope"].get("workline"),o["identity_ref"]["artifact_id"],o["identity_ref"]["record_id"])
+                if ident in identities or not isinstance(o["marker_color"],str) or not o["marker_color"].strip():
+                    fail("INVALID_WHITE_BLOCK", o)
+                identities.add(ident)
+                if "group_count" not in o and o["marker_color"] in colors:
+                    fail("WHITE_BLOCK_COLOR_COLLISION", o)
+                colors.add(o["marker_color"])
+                if not isinstance(o["location_anchors"], list) or len(set(o["location_anchors"])) < 2:
+                    fail("INVALID_WHITE_BLOCK", o)
+    elif kind == "storyboard":
+        white_check(data["white_block_check"])
+        if not re.fullmatch(SCENE, data["scene_id"]):
+            fail("INVALID_SCENE_ID", data["scene_id"])
+        seen = set()
+        for shot in data["ordered_shots"]:
+            require(shot,"shot_id duration_budget_ms phase_ids locator professional_refs camera sound_refs","ordered_shots")
+            if shot["shot_id"] in seen or type(shot["duration_budget_ms"]) is not int or shot["duration_budget_ms"] <= 0:
+                fail("INVALID_SHOT",shot)
+            seen.add(shot["shot_id"])
+            require(shot["camera"],"shot_size equivalent_focal_mm angle movement purpose","camera")
+            for key in ("phase_ids","professional_refs","sound_refs"):
+                if not isinstance(shot[key],list):
+                    fail("INVALID_SHOT",key)
+            if not re.fullmatch(data["scene_id"] + r"-SH(?!0000)[0-9]{4}", shot.get("shot_id", "")):
+                fail("INVALID_SHOT_ID", shot)
+    elif kind == "generation_segment":
+        for key in ("entry_state_ref","exit_state_ref","reference_plan_ref"):
+            ref(data[key])
+        if not data["ordered_spans"]:
+            fail("MISSING_ORDERED_SPANS",kind)
+        for item in data["white_block_checks"]:
+            white_check(item, segment=True, scene=True)
+    elif kind == "voice_profile":
+        ref(data["script_ref"])
+        if data["speaker_kind"] not in ("character","narrator","group") or data["voice_state"] not in ("baseline","variant"):
+            fail("INVALID_VOICE_PROFILE", data)
+        if data["character_ref"] is not None:
+            ref(data["character_ref"])
+        if data["voice_state"] == "variant":
+            require(data,"parent_voice_ref variant_reason source_refs","voice variant")
+    elif kind == "utterance":
+        for field in ("sound_event_ref", "speaker_ref", "voice_profile_ref", "script_ref"):
+            ref(data[field])
+        if not isinstance(data["original_text"],str) or not data["original_text"].strip():
+            fail("INVALID_RECORD", "utterance.original_text")
+        interval(data["interval"])
+    elif kind == "edit_link":
+        ref(data["sound_event_ref"])
+        for key in ("from_span", "to_span"):
+            if not isinstance(data[key],str) or not data[key].strip():
+                fail("INVALID_RECORD", key)
+    elif kind == "bgm_cue":
+        ref(data["sound_event_ref"])
+        from production_audio import validate_cue
+        if errors := validate_cue(dict(data, id=record_id or data.get("cue_id"))):
+            fail("INVALID_RECORD", ", ".join(errors))
+    elif kind == "sound_event":
+        if not isinstance(data["source_ref"],str) or not data["source_ref"].strip():
+            fail("INVALID_RECORD", "sound_event.source_ref")
+        interval(data["interval"])
+        if data["owner"] not in ("generation","post"):
+            fail("INVALID_SOUND_OWNER", data["owner"])
+    elif kind == "delivery_manifest":
+        for r in data["artifact_refs"]:
+            ref(r)
+        require(data["coverage"],"expected_target_ids target_map","delivery.coverage")
+        expected=data["coverage"]["expected_target_ids"]
+        mapping=data["coverage"]["target_map"]
+        if not isinstance(expected,list) or not expected or len(set(expected))!=len(expected) or not isinstance(mapping,dict):
+            fail("INVALID_DELIVERY_COVERAGE",data["coverage"])
+        if set(expected)!=set(mapping) or any(not isinstance(ids,list) or not ids for ids in mapping.values()):
+            fail("DELIVERY_COVERAGE_MISSING",data["coverage"])
+        def identity(r):
+            ref(r)
+            return (r["scope"]["project"],r["scope"].get("workline"),r["artifact_id"],r["record_id"])
+        identities=[identity(r) for r in data["artifact_refs"]]
+        mapped=[identity(r) for refs in mapping.values() for r in refs]
+        if len(identities)!=len(set(identities)) or set(mapped)!=set(identities):
+            fail("DELIVERY_COVERAGE_MISMATCH",data["coverage"])
+        canonical={identity(r):r for r in data["artifact_refs"]}
+        if any(r!=canonical[identity(r)] for refs in mapping.values() for r in refs):
+            fail("DELIVERY_COVERAGE_MISMATCH",data["coverage"])
+    elif kind == "reference_plan":
+        ref(data["segment_ref"])
+        for item in data["reference_plan"]:
+            require(item, "logical_id ref representation media_type necessity roles excluded_roles status", "reference_plan")
+            ref(item["ref"])
+            if not isinstance(item["excluded_roles"],list):
+                fail("INVALID_REFERENCE_ROLES",item)
+            if item["status"] == "mounted" and not (item.get("actual_slot") and item.get("mount_evidence")):
+                fail("MOUNT_EVIDENCE_REQUIRED",item)
+            if item["status"] != "mounted" and ("actual_slot" in item or "mount_evidence" in item):
+                fail("UNVERIFIED_MOUNT_CLAIM",item)
+            if item["media_type"] == "image" and (type(item.get("figure_number")) is not int or item["figure_number"] < 1):
+                fail("INVALID_IMAGE_FIGURE", item)
+            if item["media_type"] != "image" and "figure_number" in item:
+                fail("INVALID_IMAGE_FIGURE", item)
+
+
+def read_pair(root, artifact):
+    phase = layout(artifact)
+    md, record = inside(root, artifact["path"]), inside(root, artifact["record_path"])
+    if md != root / artifact["path"] or record != root / artifact["record_path"]:
+        fail("PATH_ALIAS", artifact["path"])
+    if not md.is_file() or not record.is_file():
+        fail("SOURCE_MISSING", artifact["artifact_id"])
+    raw, rr = md.read_bytes(), record.read_bytes()
+    if digest(raw) != artifact["sha256"] or digest(rr) != artifact["record_sha256"]:
+        fail("ARTIFACT_DIGEST_MISMATCH", artifact["artifact_id"])
+    source = raw.decode("utf-8")
+    if "N2D-RECORD" in source or re.search(r"(?m)^\s*(?:`{3,}|~{3,})\s*json\b", source, re.I):
+        fail("MIXED_MARKDOWN_RECORD", artifact["path"])
+    from production_project import strict_object, reject_constant
+    def finite(value):
+        import math
+        result = float(value)
+        if not math.isfinite(result):
+            fail("INVALID_JSON", value)
+        return result
+    obj = json.loads(rr, object_pairs_hook=strict_object, parse_constant=reject_constant, parse_float=finite)
+    exact(obj, "schema_version artifact_id workline phase kind revision document records", artifact["record_path"])
+    expected = {"schema_version": 2, "artifact_id": artifact["artifact_id"], "workline": artifact["workline"],
+                "phase": phase, "kind": artifact["kind"], "revision": artifact["revision"],
+                "document": {"path": artifact["path"], "sha256": artifact["sha256"]}}
+    if any(obj[k] != v for k, v in expected.items()) or type(obj["schema_version"]) is not int:
+        fail("RECORD_DOCUMENT_MISMATCH", artifact["record_path"])
+    ids = set()
+    if not isinstance(obj["records"], list) or not obj["records"]:
+        fail("EMPTY_RECORDS", artifact["record_path"])
+    for item in obj["records"]:
+        exact(item, "id kind locator uses data", artifact["record_path"])
+        if not isinstance(item["id"], str) or not item["id"].strip() or item["id"] in ids or item["kind"] not in RECORD_KINDS[artifact["kind"]]:
+            fail("INVALID_RECORD", item["id"])
+        ids.add(item["id"])
+        if phase == "P13":
+            profile_kinds = {"voice_profile", "soundscape"}
+            profile_file = artifact["path"].endswith("/voice-profiles.md")
+            if (item["kind"] in profile_kinds) != profile_file:
+                fail("INVALID_RECORD_DELIVERY_PATH", item["id"])
+        if item["kind"] == "generation_segment" and not re.fullmatch(r"SEG(?!000000)[0-9]{6}", item["id"]):
+            fail("INVALID_SEGMENT_ID", item["id"])
+        locator_text(source, item["locator"])
+        if not isinstance(item["uses"], list):
+            fail("INVALID_REFERENCE", item["id"])
+        for r in item["uses"]:
+            ref(r)
+        validate_data(item["kind"], item["data"], item["id"])
+    return source, obj
+
+
+def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
+    ids, paths = set(), set()
+    for a in artifacts:
+        key = (a["workline"], a["artifact_id"])
+        if key in ids or a["path"] in paths or a["record_path"] in paths:
+            fail("DUPLICATE_ARTIFACT", key)
+        ids.add(key)
+        paths.update((a["path"], a["record_path"]))
+        layout(a)
+        from production_project import shared_with
+        allowed = shared_with(a)
+        if requested_workline is None or a["workline"] == requested_workline or requested_workline in allowed:
+            read_pair(root, a)
+    if state:
+        active = {x["phase"] for x in state["phases"] if x["lifecycle"] in ("ready_for_review","accepted")}
+        for wl in ({state["workline"]} if state.get("workline") else {a["workline"] for a in artifacts}):
+            if requested_workline is not None and requested_workline != wl:
+                continue
+            owned = [a for a in artifacts if a["workline"] == wl]
+            paths = {a["path"] for a in owned}
+            inv_artifact=next((a for a in owned if a["kind"]=="asset_inventory"),None)
+            inventory=None
+            if inv_artifact:
+                _,obj=read_pair(root,inv_artifact)
+                inventory=obj["records"][0]["data"]
+            if "P10" in active and inventory:
+                prefix=f"{ROOTS['P10']}/{wl}/"
+                for category,count in inventory["category_counts"].items():
+                    filename=("characters/" if category in CATEGORIES[:5] else "")+category+".md"
+                    if (prefix+filename in paths) != bool(count):
+                        fail("ASSET_CATEGORY_COVERAGE",category)
+                if any(c["required"] for c in inventory["white_block_checks"]) and prefix+"white-blocks.md" not in paths:
+                    fail("WHITE_BLOCK_REQUIRED",wl)
+            if inventory and "P11" in active:
+                for scene in inventory["scene_ids"]:
+                    if f"P11-storyboards/{wl}/{scene}.md" not in paths:
+                        fail("INCOMPLETE_PHASE_DELIVERY",scene)
+            if inventory and "P12" in active:
+                for unit in inventory["unit_ids"]:
+                    if any(f"P12-video-prompts/{wl}/{unit}-{suffix}.md" not in paths for suffix in ("video","wiring","previs")):
+                        fail("INCOMPLETE_PHASE_DELIVERY",unit)
+            if inventory and "P13" in active:
+                for unit in inventory["unit_ids"]:
+                    if f"P13-audio-prompts/{wl}/{unit}-audio.md" not in paths:
+                        fail("INCOMPLETE_PHASE_DELIVERY",unit)
+            for phase in active:
+                prefix = f"{ROOTS[phase]}/{wl}/"
+                mandatory = {"P10": ("inventory.md","style.md"), "P14": ("delivery.md","review.md"), "P13": ("voice-profiles.md",)}.get(phase, ())
+                if any(prefix + name not in paths for name in mandatory):
+                    fail("INCOMPLETE_PHASE_DELIVERY", phase)
+                if phase == "P12":
+                    units = {a["path"].split("/")[-1].rsplit("-",1)[0] for a in owned if a["phase_anchor"]=="N2D-P12"}
+                    if not units or any(prefix+u+"-"+suffix+".md" not in paths for u in units for suffix in ("video","wiring","previs")):
+                        fail("INCOMPLETE_PHASE_DELIVERY", phase)
+                if phase == "P11" and not any(a["kind"]=="storyboard" for a in owned):
+                    fail("INCOMPLETE_PHASE_DELIVERY", phase)
+
+
+def white_state_at(board, span):
+    """Project a P11 entry state through existing ordered, preconditioned events.
+
+    Events owned by an entire shot take effect after that shot, not at its start.
+    Within-shot cuts require an explicit phase boundary or a timed event.
+    """
+    from production_storyboard import apply_events
+    entry = board["entry_state"]
+    require(entry,"scene_ref geometry_anchors occupants prop_positions","entry_state")
+    shot_indices = {s["shot_id"]:i for i,s in enumerate(board["ordered_shots"])}
+    current_index = shot_indices[span["shot_ref"]]
+    shot = board["ordered_shots"][current_index]
+    phases = {pid:i for i,pid in enumerate(shot["phase_ids"])}
+    span_phases = span.get("phase_refs",[])
+    first_phase = phases.get(span_phases[0]) if span_phases else None
+    at = span["source_interval"]["start_ms"]
+    selected = []
+    for event in board["state_events"]:
+        view = event.get("shot_or_phase_ref",{})
+        ident = view.get("id")
+        if view.get("kind") == "shot":
+            owner_index = shot_indices.get(ident)
+            owner_phase = None
+        elif view.get("kind") == "phase":
+            owner_index = next((i for i,s in enumerate(board["ordered_shots"]) if ident in s["phase_ids"]),None)
+            owner_phase = phases.get(ident) if owner_index == current_index else None
+        else:
+            fail("WHITE_STATE_EVENT_UNLOCATED",event)
+        if owner_index is None:
+            fail("WHITE_STATE_EVENT_UNLOCATED",event)
+        if owner_index < current_index:
+            selected.append(event)
+        elif owner_index == current_index:
+            if type(event.get("at_ms")) is int:
+                if event["at_ms"] <= at:
+                    selected.append(event)
+            elif owner_phase is not None and first_phase is not None:
+                if owner_phase < first_phase:
+                    selected.append(event)
+                elif owner_phase == first_phase and at > 0:
+                    fail("WHITE_STATE_ENTRY_UNVERIFIED",event)
+            elif at > 0:
+                fail("WHITE_STATE_ENTRY_UNVERIFIED",event)
+    def entities(items,key):
+        out = {}
+        for item in items:
+            r = item[key]
+            ref(r)
+            if r["record_id"] in out:
+                fail("DUPLICATE_WHITE_ENTITY",r)
+            out[r["record_id"]] = item
+        return out
+    occupants = entities(entry["occupants"],"identity_ref")
+    props = entities(entry["prop_positions"],"prop_ref")
+    if occupants.keys() & props.keys():
+        fail("DUPLICATE_WHITE_ENTITY",span)
+    result = apply_events(occupants | props,selected)
+    if result["diagnostics"]:
+        fail("WHITE_STATE_EVENT_UNVERIFIED",result["diagnostics"])
+    return {"scene_ref":entry["scene_ref"],"geometry_anchors":entry["geometry_anchors"],
+            "occupants":[result["states"][k] for k in occupants],
+            "prop_positions":[result["states"][k] for k in props]}
+
+
+def require_matching_white(state, target):
+    w = target["white_block"]
+    if state["scene_ref"] != w["scene_ref"] or state["geometry_anchors"] != w["geometry_anchors"]:
+        fail("WHITE_BLOCK_GEOMETRY_MISMATCH",w["state_key"])
+    expected_template = "WHITE-BLOCK" if state["occupants"] or state["prop_positions"] else "WHITE-EMPTY"
+    if target["template_id"] != expected_template:
+        fail("WHITE_BLOCK_ENTRY_TYPE_MISMATCH",expected_template)
+    def keyed(items,key,ignored=()):
+        return {json.dumps(item[key],sort_keys=True):{k:v for k,v in item.items() if k not in ignored} for item in items}
+    if (keyed(state["occupants"],"identity_ref",("marker_color",)) != keyed(w["occupants"],"identity_ref",("marker_color",)) or
+        keyed(state["prop_positions"],"prop_ref") != keyed(w["prop_positions"],"prop_ref")):
+        fail("WHITE_BLOCK_ENTRY_STATE_MISMATCH",w["state_key"])
+
+
+def validate_links(rows, wl, grants=None, diagnostics=None):
+    """Cross-file figure/white-block identity checks, without semantic image claims."""
+    from production_project import reference_targets, _edge_allowed
+    diagnostics = diagnostics if diagnostics is not None else []
+    by_line = {}
+    for row in rows:
+        if row["kind"] == "inventory":
+            owner = row["scope"]["workline"]
+            if owner in by_line:
+                fail("DUPLICATE_INVENTORY", owner)
+            by_line[owner] = row
+
+    def resolve(r, owner, kinds):
+        ref(r)
+        targets, error = reference_targets(r, owner["scope"]["project"], rows)
+        if error or len(targets) != 1:
+            fail(error or "AMBIGUOUS_REFERENCE", r)
+        t = targets[0]
+        if not _edge_allowed(owner, t, r.get("shared"), grants):
+            fail("CROSS_WORKLINE_REFERENCE", r)
+        if t["kind"] not in kinds:
+            fail("INVALID_TARGET_REFERENCE",r)
+        if t["version"]["revision"] != r["revision"] or (r.get("sha256") and t["version"]["sha256"] != r["sha256"]):
+            issue={"code":"STALE_REFERENCE","id":owner["id"],"ref":r}
+            if issue not in diagnostics:
+                diagnostics.append(issue)
+        return t
+
+    def identity(r):
+        return (r["scope"].get("workline"), r["artifact_id"], r["record_id"])
+
+    marker_by_scene = {}
+    identities_by_color = {}
+    for owner in rows:
+        if owner["scope"]["workline"] != wl:
+            continue
+        p = owner["payload"]
+        if owner["kind"] == "inventory":
+            for item in p["image_figures"]:
+                if item["state"] == "active":
+                    resolve(item["image_target_ref"], owner, {"image_target", "panel"})
+        elif owner["kind"] == "reference_plan":
+            inv = by_line.get(wl)
+            figures = {i["figure_number"]: i for i in inv["payload"]["image_figures"]} if inv else {}
+            for item in p["reference_plan"]:
+                if item["media_type"] != "image":
+                    continue
+                figure = figures.get(item["figure_number"])
+                if not figure or figure["state"] != "active" or identity(figure["image_target_ref"]) != identity(item["ref"]):
+                    fail("IMAGE_FIGURE_MISMATCH", item)
+                target = resolve(item["ref"], owner, {"image_target", "panel"})
+                if figure["image_target_ref"]["revision"] != item["ref"]["revision"] and target["version"]["revision"] == item["ref"]["revision"]:
+                    fail("IMAGE_FIGURE_MISMATCH", item)
+        elif owner["kind"] == "image_target":
+            parent = resolve(p["asset_ref"],owner,{"asset","variant"})
+            if parent["payload"]["asset_id"] != p["asset_id"]:
+                fail("IMAGE_TARGET_ASSET_MISMATCH", owner["id"])
+            if p["template_id"] == "CHAR-8":
+                masters = [resolve(r,owner,{"image_target"}) for r in p["source_refs"]]
+                if len(masters)!=1 or masters[0]["payload"]["template_id"]!="CHAR-4" or masters[0]["payload"]["asset_id"]!=p["asset_id"]:
+                    fail("IDENTITY_MASTER_MISMATCH",owner["id"])
+            if not p.get("white_block"):
+                continue
+            w = p["white_block"]
+            scene = resolve(w["scene_ref"], owner, {"image_target"})
+            if scene["payload"].get("template_id") != "SCENE-MASTER" or scene["payload"]["asset_id"] != p["asset_id"]:
+                fail("INVALID_WHITE_BLOCK_SOURCE", w["scene_ref"])
+            for r in w["prop_refs"]:
+                resolve(r, owner, {"image_target"})
+            if w["base_white_ref"]:
+                base = resolve(w["base_white_ref"], owner, {"image_target"})
+                if base["payload"].get("template_id") != "WHITE-EMPTY" or identity(base["payload"]["white_block"]["scene_ref"]) != identity(w["scene_ref"]):
+                    fail("INVALID_WHITE_BLOCK_SOURCE", w["base_white_ref"])
+                if base["payload"]["white_block"]["geometry_anchors"] != w["geometry_anchors"]:
+                    fail("WHITE_BLOCK_GEOMETRY_MISMATCH", w["state_key"])
+                scene_id = identity(w["scene_ref"])
+                for occupant in w["occupants"]:
+                    resolve(occupant["identity_ref"], owner, {"asset", "variant"})
+                    ident = identity(occupant["identity_ref"])
+                    color = occupant["marker_color"]
+                    key = (scene_id, ident)
+                    if key in marker_by_scene and marker_by_scene[key] != color:
+                        fail("WHITE_BLOCK_COLOR_CHANGED", key)
+                    marker_by_scene[key] = color
+                    if "group_count" not in occupant:
+                        key = (scene_id, color)
+                        if key in identities_by_color and identities_by_color[key] != ident:
+                            fail("WHITE_BLOCK_COLOR_COLLISION", key)
+                        identities_by_color[key] = ident
+        elif owner["kind"] == "generation_segment":
+            boards = {r["payload"]["scene_id"]:r for r in rows if r["kind"]=="storyboard" and r["scope"]==owner["scope"]}
+            plan = resolve(p["reference_plan_ref"],owner,{"reference_plan"})
+            expected = []
+            spans = p["ordered_spans"]
+            last_scene = None
+            for span in spans:
+                scene = span.get("shot_ref","").split("-SH")[0]
+                if scene not in boards:
+                    fail("P11_SHOT_NOT_FOUND",span)
+                if scene != last_scene:
+                    expected.append((scene,span.get("span_id")))
+                last_scene = scene
+            checks = p["white_block_checks"]
+            if [(c["scene_id"],c["entry_span_id"]) for c in checks] != expected or any(not i for _,i in expected):
+                fail("WHITE_BLOCK_ENTRY_COVERAGE",expected)
+            for c in checks:
+                board = boards[c["scene_id"]]["payload"]
+                if not set(board["white_block_check"]["trigger_codes"]) <= set(c["trigger_codes"]):
+                    fail("WHITE_BLOCK_TRIGGER_LOST",c)
+                if c["required"]:
+                    target = resolve(c["entry_white_ref"], owner, {"image_target"})
+                    if target["payload"].get("template_id") not in ("WHITE-EMPTY", "WHITE-BLOCK"):
+                        fail("INVALID_WHITE_BLOCK_SOURCE", c["entry_white_ref"])
+                    span = next(s for s in spans if s["span_id"] == c["entry_span_id"])
+                    state = white_state_at(board,span)
+                    require_matching_white(state,target["payload"])
+                    if not any(item["ref"]==c["entry_white_ref"] for item in plan["payload"]["reference_plan"]):
+                        fail("WHITE_BLOCK_WIRING_MISSING",c)
+
+
+def verify_figure_history(old_root, old_artifacts, new_root, new_artifacts):
+    """A figure cannot be reused, removed, or renumbered after publication."""
+    old = {a["workline"]: a for a in old_artifacts if a["kind"] == "asset_inventory"}
+    new = {a["workline"]: a for a in new_artifacts if a["kind"] == "asset_inventory"}
+    for wl, artifact in old.items():
+        if wl not in new:
+            fail("FIGURE_HISTORY_LOST", wl)
+        def entries(root, a):
+            _, obj = read_pair(root, a)
+            return {f["figure_number"]: f for item in obj["records"] for f in item["data"]["image_figures"]}
+        before, after = entries(old_root, artifact), entries(new_root, new[wl])
+        for n, f in before.items():
+            def identity(x):
+                r = x["image_target_ref"]
+                return (r["scope"], r["artifact_id"], r["record_id"])
+            if n not in after or identity(after[n]) != identity(f) or (f["state"] == "retired" and after[n]["state"] != "retired"):
+                fail("FIGURE_HISTORY_LOST", n)
+        if before and any(n <= max(before) for n in after.keys() - before.keys()):
+            fail("FIGURE_NUMBER_REUSED", wl)
+
+
+def publish_pairs(config_path, new, staging, apply=False):
+    """Validate staged pairs and publish one project state transaction under the existing lock."""
+    import tempfile
+    import shutil
+    from pathlib import Path
+    from production_state import load_config, checked_state, protect_managed_context, lock
+    from production_project import records
+    path = Path(config_path).absolute()
+    staging = Path(staging).resolve()
+    with lock(path):
+        data, root = load_config(path)
+        if staging == root or staging.is_relative_to(root):
+            fail("STAGING_OUTSIDE_PROJECT_REQUIRED", staging)
+        old = checked_state(data, read_json(root / data["state_file"]), root)
+        checked_state(data, new)
+        protect_managed_context(old, new)
+        accepted = {x["phase"]: x for x in old["phases"] if x["lifecycle"] == "accepted"}
+        if any(accepted.get(x["phase"], x) != x for x in new["phases"]):
+            fail("ACCEPTED_STATE_CHANGED", "explicit review required")
+        old_by = {(a["workline"], a["artifact_id"]): a for a in old["artifacts"]}
+        new_by = {(a["workline"], a["artifact_id"]): a for a in new["artifacts"]}
+        if set(old_by) - set(new_by):
+            fail("ARTIFACT_REMOVAL_UNAUTHORIZED", "retain identities")
+        changed = [a for k, a in new_by.items() if a != old_by.get(k)]
+        for a in changed:
+            previous = old_by.get((a["workline"], a["artifact_id"]))
+            if previous and (a["path"], a["record_path"]) != (previous["path"], previous["record_path"]):
+                fail("ARTIFACT_PATH_CHANGED", a["artifact_id"])
+            if previous and (a["sha256"], a["record_sha256"]) != (previous["sha256"], previous["record_sha256"]) and a["revision"] == previous["revision"]:
+                fail("ARTIFACT_REVISION_REQUIRED", a["artifact_id"])
+            if not previous:
+                for key in ("path","record_path"):
+                    if (root / a[key]).exists() or (root / a[key]).is_symlink():
+                        fail("UNREGISTERED_TARGET_EXISTS",a[key])
+            source, obj = read_pair(staging, a)
+            # Review chapters share one scene file. An append may not change or
+            # delete any existing independently recorded review or its prose.
+            if previous and previous["kind"] == "professional_review":
+                prior_source, prior_obj = read_pair(root, previous)
+                if (not source.startswith(prior_source) or
+                    obj["records"][:len(prior_obj["records"])] != prior_obj["records"]):
+                    fail("REVIEW_HISTORY_CHANGED", a["artifact_id"])
+        with tempfile.TemporaryDirectory(prefix=".production-publish-", dir=root.parent) as t:
+            stage = type(root)(t) / root.name
+            shutil.copytree(root, stage, symlinks=True)
+            # Preserve an absolute in-project script path when validating the sibling copy.
+            for a in changed:
+                for key in ("path", "record_path"):
+                    target = inside(stage, a[key])
+                    if target != stage / a[key]:
+                        fail("PATH_ALIAS", a[key])
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(inside(staging, a[key]), target)
+            from production_state import atomic
+            atomic(stage / data["state_file"], new, replace=True)
+            checked_state(data, new, stage)
+            verify_figure_history(root, old["artifacts"], stage, new["artifacts"])
+            # Validate every workline using a config located in the staged root.
+            # Absolute read-only script refs remain identical; temporarily validate
+            # as an explicitly authorized external source if originally inside root.
+            script = (root / data["script_input"]["path"]).resolve()
+            staged_data = data
+            if script.is_relative_to(root) and Path(data["script_input"]["path"]).is_absolute():
+                import copy
+                staged_data = copy.deepcopy(data)
+                staged_data["script_input"]["external_read_only"] = True
+                atomic(stage / path.name, staged_data, replace=True)
+            for wl in {a["workline"] for a in new["artifacts"]}:
+                _, _, _, diags = records(stage / path.name, wl)
+                if any(d["code"] in ("CROSS_WORKLINE_REFERENCE", "UNRESOLVED_REFERENCE", "REFERENCE_ARTIFACT_MISMATCH", "AMBIGUOUS_REFERENCE") for d in diags):
+                    fail("UNAUTHORIZED_REFERENCE", diags)
+            if staged_data is not data:
+                atomic(stage / path.name, data, replace=True)
+            result = {"state": new, "applied": False, "changed_artifacts": [a["artifact_id"] for a in changed]}
+            if not apply:
+                return result
+            backup = Path(t) / "original"
+            root.rename(backup)
+            try:
+                stage.rename(root)
+            except BaseException:
+                backup.rename(root)
+                raise
+            result["applied"] = True
+            return result

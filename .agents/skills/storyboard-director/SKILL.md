@@ -47,7 +47,7 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 <!-- N2D-P0B-T03 -->
 ### N2D-P0B-T03：规划制作目录与初始文件
 
-依据用户确认的制作根目录和输出规划，生成 `production-project.json` 与 `production-state.json` 的 dry-run 内容。目录、配置和状态路径只按制作根解析，仅创建本次授权的制作目录与文件。
+依据用户确认的制作根目录，执行 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 中唯一固定目录与配对登记契约，生成 `production-project.json` 与 `production-state.json` 的 dry-run 内容。目录、配置和状态路径只按制作根解析，仅创建本次授权的制作目录与文件。
 
 <!-- N2D-P0B-T04 -->
 ### N2D-P0B-T04：核对剧本输入与制作成果

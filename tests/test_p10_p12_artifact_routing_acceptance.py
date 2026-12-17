@@ -5,6 +5,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from test_production_layout_v2 import pair,rec
+from copy import deepcopy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -56,10 +58,9 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                 "店主仍在柜台后；两名巡夜差役进入大堂，旅客短暂停手后继续收拾行李。",
                 encoding="utf-8")
             config.write_text(json.dumps({
-                "schema_version": 1, "production_project_id": PROJECT, "title": "B04 isolated sample",
+                "schema_version": 2, "production_project_id": PROJECT, "title": "B04 isolated sample",
                 "production_root": ".", "state_file": "production-state.json",
-                "output_paths": {"assets": "P10-assets", "storyboards": "P11-storyboards",
-                                 "video_prompts": "P12-video-prompts"},
+                "output_paths": {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records",
                 "scope": {"enabled_phases": ["P10", "P11", "P12"], "workline": WORKLINE},
                 "script_input": {"path": str(script), "revision": "script-r1", "external_read_only": True,
                                  "scope": "episode-001"},
@@ -68,43 +69,44 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
 
             # P10: five role levels are separate category files; all prompts are text-only.
             specs = [
-                ("P10-assets/characters/protagonists.md", "p10-protagonists", "CHAR-PROTAG-01",
+                ("P10-assets/line-a/characters/protagonists.md", "p10-protagonists", "CHAR-PROTAG-01",
                  "核心主角｜甲", "成年女子，面部略长，眉形平直，黑发低束，穿靛青交领长衫。四格身份母版：面部、正面全身、严格侧面全身、背面全身；浅灰纯净背景、均匀中性照明。"),
-                ("P10-assets/characters/recurring-supporting.md", "p10-recurring", "CHAR-RECUR-01",
+                ("P10-assets/line-a/characters/recurring-supporting.md", "p10-recurring", "CHAR-RECUR-01",
                  "常驻配角｜店主乙", "成年男子，肩背厚实，方圆脸，短须修整，发髻低束，穿褐色交领布袍。四格身份母版：面部、正面全身、严格侧面全身、背面全身；浅灰纯净背景、均匀中性照明。"),
-                ("P10-assets/characters/episodic-characters.md", "p10-episodic", "CHAR-EPISODIC-01",
+                ("P10-assets/line-a/characters/episodic-characters.md", "p10-episodic", "CHAR-EPISODIC-01",
                  "阶段角色｜驿卒丙", "成年男子，身形清瘦，面部略窄，黑发简洁短髻，穿灰褐短打、绑腿与旧布鞋。四格身份母版：面部、正面全身、严格侧面全身、背面全身；浅灰纯净背景、均匀中性照明。"),
-                ("P10-assets/characters/ensembles.md", "p10-ensembles", "GROUP-PATROL-01",
+                ("P10-assets/line-a/characters/ensembles.md", "p10-ensembles", "GROUP-PATROL-01",
                  "群像｜巡夜差役", "两名成年巡夜差役，统一深青短袍、皮革腰带与布靴；面貌、身形自然不同。三格群像参考表现服装制式、代表成员及整体密度，不复制同一张脸。"),
-                ("P10-assets/characters/extras.md", "p10-extras", "EXTRA-POOL-01",
+                ("P10-assets/line-a/characters/extras.md", "p10-extras", "EXTRA-POOL-01",
                  "群演｜客堂旅客", "客堂背景旅客使用群演池：成年男女混合，灰褐、土黄与暗蓝便服，体态面貌自然多样；只承担背景密度，不建立个人身份母版。"),
-                ("P10-assets/scenes.md", "p10-scenes", "SCENE-INN-01",
+                ("P10-assets/line-a/scenes.md", "p10-scenes", "SCENE-INN-01",
                  "场景｜驿站客堂", "架空古代驿站客堂，木梁、夯土地面、灰泥墙。入口在南侧，柜台固定于北墙，三张长桌沿东西排列，中央留通道。木格窗提供白日漫射光，靠窗长桌较亮，柜台区域自然偏暗。无人场景。"),
-                ("P10-assets/props.md", "p10-props", "PROP-OTHER-01",
+                ("P10-assets/line-a/props.md", "p10-props", "PROP-OTHER-01",
                  "道具｜柜台木算盘", "一只木制算盘，木框完整，算珠排列整齐，边角有使用磨痕；单体居中，浅灰纯净背景、均匀中性照明。"),
-                ("P10-assets/style.md", "p10-style", "STYLE-INN-01",
+                ("P10-assets/line-a/style.md", "p10-style", "STYLE-INN-01",
                  "风格｜测试项目明确选定真人写实", "真人写实成像；架空古代衣料、木石与纸张材质自然可信；灰褐、靛青、暗木色为主；人物板均匀中性照明，场景光源来自真实窗户；不使用无来源轮廓光或现代物件。"),
             ]
             artifacts, rows = [], {}
             for relative, artifact_id, ident, heading, prompt in specs:
-                row = {"id": ident, "kind": "asset", "aliases": [heading.split("｜", 1)[-1]],
-                       "scene_refs": ["SCENE-001"]}
-                rows[ident] = row
-                write_source(root, relative, "# " + heading + "\n\n" + prompt, [row])
-                artifacts.append({"artifact_id": artifact_id, "path": relative,
-                                  "revision": "r1", "kind": "asset_inventory", "workline": WORKLINE})
-
-            # The P10 sealed-letter record is absent at first; only an unrelated prop is indexed.
-            props_path = "P10-assets/props.md"
-            props_v1_sha = digest(root / props_path)
-            letter = {"id": "PROP-LETTER-01", "kind": "asset",
-                      "aliases": ["封缄信", "信件"], "scene_refs": ["SCENE-001"]}
-            props_v2_prose = (
-                "# 道具｜柜台木算盘与封缄信\n\n柜台木算盘沿用既有定义。新增封缄信："
-                "一封折叠的米白色厚纸信，纸边有自然纤维毛边，封口以暗红圆形火漆固定，"
-                "火漆只有压印纹理，不出现可读文字；单体居中，浅灰纯净背景、均匀中性照明。")
-            props_v2_text = props_v2_prose + "\n\n" + record_block([rows["PROP-OTHER-01"], letter])
-            props_v2_sha = hashlib.sha256(props_v2_text.encode("utf-8")).hexdigest()
+                filename=relative.split("line-a/",1)[1]
+                cat=Path(filename).stem
+                if cat=="style":
+                    row=rec(ident,"style",{"style_ref":{},"slot_decisions":[]})
+                    kind="style_baseline"
+                else:
+                    row=rec(ident,"asset",{"asset_id":ident,"category":cat,"template_id":"SCENE-MASTER" if cat=="scenes" else "PROP-1" if cat=="props" else "CHAR-4",
+                        "aliases":[heading.split("｜",1)[-1]],"scene_refs":["SC000001"],"reference_roles":[],"source_refs":[]})
+                    kind="asset_supplement"
+                rows[ident]=row
+                artifacts.append(pair(root,"P10",kind,artifact_id,filename,[row],prompt_text={ident:prompt}))
+            props_path="P10-assets/line-a/props.md"
+            props_v1_sha=digest(root/props_path)
+            letter=rec("PROP-LETTER-01","asset",{"asset_id":"PROP-LETTER-01","category":"props","template_id":"PROP-1",
+                "aliases":["封缄信","信件"],"scene_refs":["SC000001"],"reference_roles":[],"source_refs":[]})
+            staging=base/"staging";staging.mkdir()
+            props_v2=pair(staging,"P10","asset_supplement","p10-props","props.md",[rows["PROP-OTHER-01"],letter],
+                revision="r2",prompt_text={"PROP-OTHER-01":specs[6][4],"PROP-LETTER-01":"米白厚纸信，暗红火漆。"})
+            props_v2_sha=props_v2["sha256"]
 
             p10_refs = [
                 ref(root, "p10-protagonists", "r1", specs[0][0], "CHAR-PROTAG-01"),
@@ -121,17 +123,17 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             board_row = {
                 "id": "SB-001", "kind": "storyboard", "schema_version": 1,
                 "scope": {"project": PROJECT, "workline": WORKLINE}, "uses": p10_refs,
-                "scenes": [{"id": "SCENE-001", "asset_ref": "SCENE-INN-01"}],
-                "beats": [{"id": "BEAT-01", "scene_ref": "SCENE-001",
+                "scenes": [{"id": "SC000001", "asset_ref": "SCENE-INN-01"}],
+                "beats": [{"id": "BEAT-01", "scene_ref": "SC000001",
                            "narrative_function": "驿卒递信，主角接信并回应"}],
                 "shots": [
-                    {"id": "SHOT-01", "scene_ref": "SCENE-001", "beat_refs": ["BEAT-01"],
+                    {"id": "SC000001-SH0001", "scene_ref": "SC000001", "beat_refs": ["BEAT-01"],
                      "camera": {"world_direction": "入口朝柜台", "distance": "全景"},
                      "action": "驿卒沿中央通道走向主角。"},
-                    {"id": "SHOT-02", "scene_ref": "SCENE-001", "beat_refs": ["BEAT-01"],
+                    {"id": "SC000001-SH0002", "scene_ref": "SC000001", "beat_refs": ["BEAT-01"],
                      "camera": {"world_direction": "西侧朝东", "distance": "中景"},
                      "action": "驿卒递信，主角右手接稳后驿卒松手。"},
-                    {"id": "SHOT-03", "scene_ref": "SCENE-001", "beat_refs": ["BEAT-01"],
+                    {"id": "SC000001-SH0003", "scene_ref": "SC000001", "beat_refs": ["BEAT-01"],
                      "camera": {"world_direction": "主角斜前方", "distance": "近景"},
                      "action": "主角拆信阅读，抬头说“我知道了。”"},
                 ],
@@ -143,23 +145,43 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             board_prose = (
                 "# 第01集｜P11文字分镜\n\n"
                 "## 空间基准\n入口在南侧，柜台在北墙，中央通道连接入口与柜台；主角在中央长桌东侧，店主在柜台后。\n\n"
-                "## 逐镜分镜\nSHOT-01：全景建立入口、中央通道、主角、店主及背景旅客。固定机位。\n"
-                "SHOT-02：中景，机位在空间西侧朝东。驿卒递出信件，主角右手接稳后驿卒松手。\n"
-                "SHOT-03：近景，主角拆信阅读，抬眼平静说：“我知道了。”两名差役进入后景，旅客短暂停手后继续整理行李。\n\n"
+                "## 逐镜分镜\nSC000001-SH0001：全景建立入口、中央通道、主角、店主及背景旅客。固定机位。\n"
+                "SC000001-SH0002：中景，机位在空间西侧朝东。驿卒递出信件，主角右手接稳后驿卒松手。\n"
+                "SC000001-SH0003：近景，主角拆信阅读，抬眼平静说：“我知道了。”两名差役进入后景，旅客短暂停手后继续整理行李。\n\n"
                 "## 状态出口\n主角持有封缄信；驿卒双手空出；店主仍在柜台后；差役进入客堂，旅客仍在场。")
-            board_path = write_source(root, "P11-storyboards/episode-001.md", board_prose, [board_row])
-            artifacts.append({"artifact_id": "p11-board", "path": "P11-storyboards/episode-001.md",
-                              "revision": "r1", "kind": "storyboard", "workline": WORKLINE})
-
-            segment_row = {
-                "id": "SEG-001", "kind": "generation_segment",
-                "uses": p10_refs + [ref(root, "p11-board", "r1",
-                                         "P11-storyboards/episode-001.md", "SB-001")],
-            }
+            board_data={"scene_id":"SC000001","ordered_shots":[{"shot_id":shot["id"],"duration_budget_ms":[2000,3000,3000][i],
+                "phase_ids":[],"locator":{"heading":"SB-001","block":1},"professional_refs":[],"sound_refs":[],
+                "camera":{"shot_size":shot["camera"]["distance"],"equivalent_focal_mm":50,"angle":"平视","movement":"固定",
+                          "purpose":shot["action"],"world_direction":shot["camera"]["world_direction"]}} for i,shot in enumerate(board_row["shots"])],
+                "entry_state":{},"state_events":[],"exit_state":{},"style_ref":p10_refs[6],
+                "white_block_check":{"required":False,"trigger_codes":[],"evidence_locator":"SB-001"}}
+            board_record=rec("SB-001","storyboard",board_data);board_record["uses"]=p10_refs
+            board_artifact=pair(root,"P11","storyboard","p11-board","SC000001.md",[board_record],
+                prompt_text={"SB-001":board_prose})
+            artifacts.append(board_artifact)
+            board_path=root/board_artifact["path"]
+            board_ref=ref(root,"p11-board","r1",board_artifact["path"],"SB-001")
+            def canonical(artifact,revision,ident):
+                return {"scope":{"project":PROJECT,"workline":WORKLINE},"artifact_id":artifact,"revision":revision,"record_id":ident}
+            plan_ref=canonical("wiring","r1","WIRING")
+            artifacts.append(pair(root,"P12","reference_plan","wiring","EP0001-wiring.md",[rec("WIRING","reference_plan",{
+                "segment_ref":canonical("p12-segments","r1","SEG000001"),"reference_plan":[],"reference_bindings":[]})]))
+            spans=[];start=0
+            for i,shot in enumerate(board_data["ordered_shots"]):
+                duration=shot["duration_budget_ms"]
+                spans.append({"span_id":"S"+str(i+1),"shot_ref":shot["shot_id"],"source_domain":"shot:"+shot["shot_id"],
+                    "source_interval":{"domain":"shot:"+shot["shot_id"],"start_ms":0,"end_ms":duration},
+                    "local_interval":{"domain":"segment","start_ms":start,"end_ms":start+duration},"phase_refs":[]})
+                start+=duration
+            segment_row=rec("SEG000001","generation_segment",{"model_key":"seedance25","planned_generation_duration_ms":8000,
+                "entry_state_ref":board_ref,"exit_state_ref":board_ref,"reference_plan_ref":plan_ref,"ordered_spans":spans,
+                "sound_refs":[],"style_ref":p10_refs[6],"voice_refs":[],"shot_map":[],
+                "white_block_checks":[{"scene_id":"SC000001","entry_span_id":"S1","trigger_codes":[],"required":False,"entry_white_ref":None}]})
+            segment_row["uses"]=p10_refs+[board_ref]
             video_prose = (
                 "# 第01集｜P12视频提示词\n\n"
-                "## 管理头（不投喂）\n原任务ID：N2D-P12-T03；生成段ID：SEG-001；来源：SB-001/SHOT-01—SHOT-03。\n"
-                "待解决：封缄信资产缺失；回退任务：N2D-P10-T04/PROP-LETTER-01；恢复位置：本文件SEG-001。\n\n"
+                "## 管理头（不投喂）\n原任务ID：N2D-P12-T03；生成段ID：SEG000001；来源：SB-001/SC000001-SH0001—SC000001-SH0003。\n"
+                "待解决：封缄信资产缺失；回退任务：N2D-P10-T04/PROP-LETTER-01；恢复位置：本文件SEG000001。\n\n"
                 "## 七段式正文（独立复制投喂）\n"
                 "【画幅风格】9:16竖幅，真人写实，灰褐与靛青色彩，人物、木材和纸张保持自然材质。\n\n"
                 "【场景资产】沿用SCENE-INN-01固定布局；计划引用PROP-LETTER-01控制同一封信的纸张与火漆外观，尚未实际挂载。\n\n"
@@ -168,12 +190,13 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                 "【时间轴分镜】00:00–00:02：全景固定机位，驿卒沿中央通道走向主角。00:02–00:05：切至中景，驿卒将同一封信递向主角右手，主角接稳后驿卒松手，纸张轻响同步。00:05–00:08：切至主角斜前方近景，主角拆信阅读，抬眼平静说“我知道了。”两名差役进入后景，不遮挡主角。\n\n"
                 "【音效】客堂轻微人声底噪、脚步声与纸张摩擦声；无配乐。\n\n"
                 "【强制禁止项】不得复制或改变封缄信实例，不得让信件在交接后回到驿卒手中；不改变入口、柜台和中央通道关系；不增加对白或人物。")
-            video_path = write_source(root, "P12-video-prompts/episode-001.md", video_prose, [segment_row])
-            artifacts.append({"artifact_id": "p12-segments", "path": "P12-video-prompts/episode-001.md",
-                              "revision": "r1", "kind": "generation_segments", "workline": WORKLINE})
+            video_artifact=pair(root,"P12","generation_segments","p12-segments","EP0001-video.md",[segment_row],
+                prompt_text={"SEG000001":video_prose})
+            artifacts.append(video_artifact)
+            video_path=root/video_artifact["path"]
 
             state_path.write_text(json.dumps({
-                "schema_version": 1, "production_project_id": PROJECT,
+                "schema_version": 2, "production_project_id": PROJECT,
                 "script_input": {"path": str(script), "revision": "script-r1", "read_only": True},
                 "phases": [{"phase": phase, "lifecycle": "pending", "review_status": "not_started"}
                            for phase in ("P10", "P11", "P12")],
@@ -197,20 +220,20 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             char = query("asset", "CHAR-PROTAG-01")
             self.assertIn(char.returncode, (0, 2), char.stdout + char.stderr)
             self.assertEqual(json.loads(char.stdout)["result"]["records"][0]["source_locator"]["path"],
-                             "P10-assets/characters/protagonists.md")
+                             "P10-assets/line-a/characters/protagonists.md")
             board = query("storyboard", "SB-001")
             self.assertIn(board.returncode, (0, 2), board.stdout + board.stderr)
             self.assertEqual(json.loads(board.stdout)["result"]["records"][0]["source_locator"]["path"],
-                             "P11-storyboards/episode-001.md")
+                             "P11-storyboards/line-a/SC000001.md")
             video_body = video_path.read_text(encoding="utf-8").split("<!-- N2D-RECORD:", 1)[0]
             for section in ("【画幅风格】", "【场景资产】", "【核心人物】", "【站位声明】",
                             "【时间轴分镜】", "【音效】", "【强制禁止项】"):
                 self.assertIn(section, video_body)
             self.assertNotIn("N2D-RECORD", video_body)
-            segment = query("generation_segment", "SEG-001")
+            segment = query("generation_segment", "SEG000001")
             self.assertIn(segment.returncode, (0, 2), segment.stdout + segment.stderr)
             self.assertEqual(json.loads(segment.stdout)["result"]["records"][0]["source_locator"]["path"],
-                             "P12-video-prompts/episode-001.md")
+                             "P12-video-prompts/line-a/EP0001-video.md")
 
             missing = query("asset", "PROP-LETTER-01")
             self.assertEqual(missing.returncode, 2, missing.stdout + missing.stderr)
@@ -233,16 +256,18 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             # Add the new prop to its fixed category file; update the registered revision only.
             board_before_p10_repair = board_path.read_bytes()
             video_before_p10_repair = video_path.read_bytes()
-            (root / props_path).write_text(props_v2_text, encoding="utf-8")
+            import shutil
             state = json.loads(state_path.read_text(encoding="utf-8"))
             for item in state["artifacts"]:
-                if item["artifact_id"] == "p10-props":
-                    item["revision"] = "r2"
-            state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+                if item["artifact_id"]=="p10-props":
+                    item.update(props_v2)
+                    for key in ("path","record_path"):
+                        shutil.copyfile(staging/props_v2[key],root/props_v2[key])
+            state_path.write_text(json.dumps(state,ensure_ascii=False),encoding="utf-8")
             found = query("asset", "PROP-LETTER-01")
             self.assertEqual(found.returncode, 0, found.stdout + found.stderr)
             self.assertEqual(json.loads(found.stdout)["result"]["records"][0]["source_locator"]["path"],
-                             "P10-assets/props.md")
+                             "P10-assets/line-a/props.md")
             self.assertEqual(board_path.read_bytes(), board_before_p10_repair)
             self.assertEqual(video_path.read_bytes(), video_before_p10_repair)
             self.assertIn("回退任务：N2D-P10-T04/PROP-LETTER-01", video_path.read_text(encoding="utf-8"))
@@ -258,7 +283,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                                 "--workline", WORKLINE, "--input", change)
             self.assertEqual(affected.returncode, 2, affected.stdout + affected.stderr)
             affected_ids = {r["id"] for r in json.loads(affected.stdout)["result"]["records"]}
-            self.assertTrue({"PROP-LETTER-01", "SB-001", "SEG-001"} <= affected_ids)
+            self.assertTrue({"PROP-LETTER-01", "SB-001", "SEG000001"} <= affected_ids)
 
             # A camera-projection problem now performs a real P12 -> P11 -> P12
             # state transition through the project recovery entry points.
@@ -266,14 +291,14 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             p10_snapshot = {relative: (root / relative).read_bytes() for relative, *_ in specs}
             handoff_request = {
                 "original_task": "N2D-P12-T03",
-                "segment_id": "SEG-001",
+                "segment_id": "SEG000001",
                 "source_task": "N2D-P11-T03",
                 "upstream_authorized": False,
-                "source_record": "SHOT-02",
-                "completed_boundary": "SHOT-01",
-                "question": "SHOT-02 camera projection conflicts with the established room axis.",
+                "source_record": "SC000001-SH0002",
+                "completed_boundary": "SC000001-SH0001",
+                "question": "SC000001-SH0002 camera projection conflicts with the established room axis.",
                 "return_condition": "P11 camera correction is complete, its registered revision changed, "
-                                    "and project affected confirms SEG-001 for review.",
+                                    "and project affected confirms SEG000001 for review.",
                 "p11_task_context": {
                     "real_action": False, "martial_action": False,
                     "fantasy_action": False, "style_fit": False,
@@ -324,10 +349,10 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             self.assertIn("n2d-p11-professional-review-contract",
                           assembled["N2D-P11-CAM-T02"])
             self.assertIn("n2d-p12-m05", assembled["N2D-P12-T03"])
-            self.assertEqual(recovery["completed_boundary"], "SHOT-01")
-            self.assertEqual(recovery["source_record"], "SHOT-02")
-            self.assertEqual(recovery["path"], "P12-video-prompts/episode-001.md")
-            self.assertEqual(recovery["segment_id"], "SEG-001")
+            self.assertEqual(recovery["completed_boundary"], "SC000001-SH0001")
+            self.assertEqual(recovery["source_record"], "SC000001-SH0002")
+            self.assertEqual(recovery["path"], "P12-video-prompts/line-a/EP0001-video.md")
+            self.assertEqual(recovery["segment_id"], "SEG000001")
             self.assertEqual(recovery["source_revision"], "r1")
             self.assertEqual(root / recovery["path"], video_path)
 
@@ -370,16 +395,18 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             # Simulate the authorized P11 camera correction in the isolated fixture only.
             board_v2_prose = board_prose.replace(
                 "机位在空间西侧朝东。", "机位在主角斜前方，保持入口至柜台主轴。")
-            board_v2 = dict(board_row)
-            board_v2["shots"] = [dict(x) for x in board_row["shots"]]
-            board_v2["shots"][1]["camera"] = {
-                "world_direction": "主角斜前方", "distance": "中景"}
-            write_source(root, "P11-storyboards/episode-001.md", board_v2_prose, [board_v2])
-            state = json.loads(state_path.read_text(encoding="utf-8"))
+            board_v2=deepcopy(board_record)
+            board_v2["data"]["ordered_shots"][1]["camera"]["world_direction"]="主角斜前方"
+            updated_board=pair(staging,"P11","storyboard","p11-board","SC000001.md",[board_v2],
+                revision="r2",prompt_text={"SB-001":board_v2_prose})
+            state=json.loads(state_path.read_text())
             for item in state["artifacts"]:
-                if item["artifact_id"] == "p11-board":
-                    item["revision"] = "r2"
-            state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+                if item["artifact_id"]=="p11-board":
+                    item.update(updated_board)
+            publish_input=base/"publish-board.json"
+            publish_input.write_text(json.dumps(state))
+            publication=self.cli("update-state","--config",config,"--input",publish_input,"--staging-dir",staging,"--apply")
+            self.assertEqual(publication.returncode,0,publication.stdout+publication.stderr)
             for relative, contents in p10_snapshot.items():
                 self.assertEqual((root / relative).read_bytes(), contents)
 
@@ -398,7 +425,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             self.assertLessEqual(affected_codes, {
                 "STALE_REFERENCE", "DEPENDENCY_COVERAGE_UNVERIFIED", "SELECTOR_SCOPE_DECLARED"})
             p11_affected = {row["id"] for row in affected_payload["result"]["records"]}
-            self.assertTrue({"SB-001", "SEG-001"} <= p11_affected)
+            self.assertTrue({"SB-001", "SEG000001"} <= p11_affected)
 
             # A completed source revision is not enough without explicit P11 completion.
             uncompleted = self.cli("project", "resume", "--config", config, "--workline", WORKLINE,
@@ -454,36 +481,35 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             self.assertEqual(resume_result["active_task"],
                              {"phase": "P12", "task": "N2D-P12-T03"})
             self.assertEqual(resume_result["resume_locator"], {
-                "path": recovery["path"], "segment_id": "SEG-001",
-                "completed_boundary": "SHOT-01"})
-            self.assertTrue({"SB-001", "SEG-001"} <= set(resume_result["affected_records"]))
+                "path": recovery["path"], "segment_id": "SEG000001",
+                "completed_boundary": "SC000001-SH0001"})
+            self.assertTrue({"SB-001", "SEG000001"} <= set(resume_result["affected_records"]))
             self.assertIn("n2d-p12-m05", resume_result["assembled_resources"]["N2D-P12-T03"])
             self.assertEqual(resume_result["remaining_open_questions"], 0)
 
             # Continuing the resumed P12 task updates only the original segment's P11 Ref.
             board_v2_bytes = board_path.read_bytes()
-            video_text = video_path.read_text(encoding="utf-8")
-            video_text = video_text.replace(
-                "原任务ID：N2D-P12-T03；生成段ID：SEG-001；",
-                "原任务ID：N2D-P12-T03；生成段ID：SEG-001；恢复源：N2D-P11-T03/SHOT-02；")
-            video_text = video_text.replace("西侧朝东", "主角斜前方")
-            updated_segment = dict(segment_row)
-            updated_segment["uses"] = [
-                item for item in segment_row["uses"] if item["artifact_id"] != "p11-board"
-            ] + [ref(root, "p11-board", "r2", "P11-storyboards/episode-001.md", "SB-001")]
-            body = video_text.split("<!-- N2D-RECORD:", 1)[0].rstrip()
-            video_path.write_text(body + "\n\n" + record_block([updated_segment]), encoding="utf-8")
-            state = json.loads(state_path.read_text(encoding="utf-8"))
+            updated_text=video_prose.replace("原任务ID：N2D-P12-T03；生成段ID：SEG000001；",
+                "原任务ID：N2D-P12-T03；生成段ID：SEG000001；恢复源：N2D-P11-T03/SC000001-SH0002；").replace("西侧朝东","主角斜前方")
+            updated_segment=deepcopy(segment_row)
+            new_ref=ref(root,"p11-board","r2",board_artifact["path"],"SB-001")
+            updated_segment["uses"]=[item for item in segment_row["uses"] if item["artifact_id"]!="p11-board"]+[new_ref]
+            updated_segment["data"].update(entry_state_ref=new_ref,exit_state_ref=new_ref)
+            updated_video=pair(staging,"P12","generation_segments","p12-segments","EP0001-video.md",[updated_segment],
+                revision="r2",prompt_text={"SEG000001":updated_text})
+            state=json.loads(state_path.read_text())
             for item in state["artifacts"]:
-                if item["artifact_id"] == "p12-segments":
-                    item["revision"] = "r2"
-            state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+                if item["artifact_id"]=="p12-segments":
+                    item.update(updated_video)
+            publish_input.write_text(json.dumps(state))
+            publication=self.cli("update-state","--config",config,"--input",publish_input,"--staging-dir",staging,"--apply")
+            self.assertEqual(publication.returncode,0,publication.stdout+publication.stderr)
             self.assertEqual(board_path.read_bytes(), board_v2_bytes)
-            resumed_query = query("generation_segment", "SEG-001")
+            resumed_query = query("generation_segment", "SEG000001")
             self.assertEqual(resumed_query.returncode, 0, resumed_query.stdout + resumed_query.stderr)
             resumed_record = json.loads(resumed_query.stdout)["result"]["records"][0]
             self.assertIn("N2D-P12-T03", video_path.read_text(encoding="utf-8"))
-            self.assertIn("恢复源：N2D-P11-T03/SHOT-02", video_path.read_text(encoding="utf-8"))
+            self.assertIn("恢复源：N2D-P11-T03/SC000001-SH0002", video_path.read_text(encoding="utf-8"))
             self.assertEqual(resumed_record["payload"]["uses"][-1]["revision"], "r2")
             self.assertEqual(resumed_record["payload"]["uses"][-1]["sha256"],
                              hashlib.sha256(board_v2_bytes).hexdigest())

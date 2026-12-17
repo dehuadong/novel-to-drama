@@ -259,95 +259,70 @@ class PackageCoverageTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(result.stdout.startswith("## batch-01"))
 
+    def registered_package(self, root):
+        from test_production_layout_v2 import pair,rec,digest,OUTPUTS
+        (root/"script.md").write_text("第一场：甲进入茶室。",encoding="utf-8")
+        config=root/"production-project.json"
+        config.write_text(json.dumps({"schema_version":2,"production_project_id":"demo","title":"Demo",
+            "production_root":".","scope":{"enabled_phases":["P10","P11","P12","P13","P14"]},
+            "script_input":{"path":"script.md","revision":"script-v1","scope":"all","external_read_only":False},
+            "production_spec":{},"output_paths":OUTPUTS,"records_root":"records","state_file":"production-state.json"}))
+        asset=pair(root,"P10","asset_supplement","P10-ASSETS","scenes.md",[rec("A1","asset",
+            {"asset_id":"A1","category":"scenes","template_id":"SCENE-MASTER","reference_roles":[],"source_refs":[]})])
+        refs=[{"scope":{"project":"demo"},"artifact_id":"script-input","revision":"script-v1",
+            "record_id":"SCRIPT","sha256":digest(root/"script.md")},
+            {"scope":{"project":"demo","workline":"line-a"},"artifact_id":"P10-ASSETS","revision":"r1",
+             "record_id":"A1","sha256":asset["sha256"]}]
+        manifest=pair(root,"P14","delivery_manifest","DELIVERY","delivery.md",[rec("MANIFEST","delivery_manifest",
+            {"unit_ids":["SC000001"],"artifact_refs":refs,"coverage":{"expected_target_ids":["scene-1","asset-1"],
+             "target_map":{"scene-1":[refs[0]],"asset-1":[refs[1]]}},"unverified_items":[]})])
+        state={"schema_version":2,"current_phase":"P10","status":"pending","open_questions":[],
+            "artifacts":[asset,manifest],"production_project_id":"demo",
+            "script_input":{"path":"script.md","revision":"script-v1","read_only":True},
+            "phases":[{"phase":p,"lifecycle":"pending","review_status":"not_started"} for p in ("P10","P11","P12","P13","P14")],
+            "range":"all"}
+        (root/"production-state.json").write_text(json.dumps(state))
+        args=[sys.executable,str(ROOT/".agents/skills/storyboard-director/scripts/production.py"),"compile","package",
+            "--config",str(config),"--workline","line-a","--artifact","DELIVERY","--record","MANIFEST"]
+        return args,state,asset
+
     def test_cli_resolves_script_and_asset_refs_from_project_index(self):
+        from test_production_layout_v2 import pair,rec
         with tempfile.TemporaryDirectory() as tmp:
-            base = Path(tmp)
-            root = base / "project"
-            root.mkdir()
-            (root / "script.md").write_text("第一场：甲进入茶室。", encoding="utf-8")
-            (root / "assets.md").write_text(
-                '<!-- N2D-RECORD: A1 -->\n'
-                '```json\n'
-                '{"id":"A1","kind":"asset","uses":[]}\n'
-                '```\n', encoding="utf-8")
-            (root / "production-state.json").write_text(json.dumps({'schema_version': 1, 'current_phase': 'P10', 'status': 'pending', 'open_questions': [], 'artifacts': [{'artifact_id': 'P10-ASSETS', 'kind': 'asset_inventory', 'path': 'assets.md', 'revision': 'r1', 'workline': 'line-a'}], 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-v1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all'}), encoding="utf-8")
-            config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-v1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
-            data = {
-                "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
-                "expected_targets": [{"id": "scene-1"}, {"id": "asset-1"}],
-                "ordered_batches": [
-                    {"id": "batch-1", "target_ids": ["scene-1"], "artifact_refs": [{
-                        "covers_target_ids": ["scene-1"],
-                        "ref": {"scope": {"project": "demo"}, "artifact_id": "script-input",
-                                "revision": "script-v1", "record_id": "SCRIPT", "selector": "/text",
-                                "sha256": hashlib.sha256((root / "script.md").read_bytes()).hexdigest()},
-                        "execution_text": "第一场：甲进入茶室。"}]},
-                    {"id": "batch-2", "target_ids": ["asset-1"], "artifact_refs": [{
-                        "covers_target_ids": ["asset-1"],
-                        "ref": {"scope": {"project": "demo", "workline": "line-a"},
-                                "artifact_id": "P10-ASSETS", "revision": "r1",
-                                "record_id": "A1", "selector": "/id",
-                                "sha256": hashlib.sha256((root / "assets.md").read_bytes()).hexdigest()},
-                        "execution_text": "茶室资产引用。"}]}
-                ]
-            }
-            source = base / "package.json"
-            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-            result = subprocess.run(
-                [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "package",
-                 "--input", str(source), "--config", str(config), "--workline", "line-a"],
-                capture_output=True, text=True, encoding="utf-8")
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            envelope = json.loads(result.stdout)
-            self.assertEqual(envelope["status"], "OK")
-            self.assertEqual(len(envelope["input_versions"]["resolved"]), 2)
-            self.assertEqual(envelope["coverage"]["covered"], 2)
-            state_path = root / "production-state.json"
-            state = json.loads(state_path.read_text(encoding="utf-8"))
-            state["artifacts"].append({"artifact_id": "review", "kind": "professional_review",
-                                       "phase_anchor": "N2D-P11", "path": "review.md",
-                                       "revision": "r1", "workline": "line-a"})
-            (root / "review.md").write_text("<!-- N2D-RECORD: broken -->\n", encoding="utf-8")
-            state_path.write_text(json.dumps(state), encoding="utf-8")
-            repeated = subprocess.run(result.args, capture_output=True, text=True, encoding="utf-8")
-            self.assertEqual(repeated.returncode, 0, repeated.stdout + repeated.stderr)
-            self.assertEqual(json.loads(repeated.stdout), envelope)
+            root=Path(tmp)
+            args,state,asset=self.registered_package(root)
+            run=subprocess.run(args,capture_output=True,text=True)
+            self.assertEqual(run.returncode,0,run.stdout)
+            envelope=json.loads(run.stdout)
+            self.assertEqual(envelope["coverage"]["covered"],2)
+            self.assertEqual(envelope["coverage"]["referenced"],2)
+            evidence=pair(root,"P11","professional_review","review","reviews/SC000001.md",[rec("REVIEW",
+                "professional_review",{"instance_id":"case-1","task_id":"N2D-P11-CAM-T03","definition_version":"1",
+                "mode":"review","range":"all","target_locator":"scene-1","script_revision":"script-v1",
+                "script_sha256":hashlib.sha256((root/"script.md").read_bytes()).hexdigest(),
+                "conclusion":"checked","source_refs":[{"artifact_id":"P10-ASSETS","revision":"r1","sha256":asset["sha256"]}],
+                "findings":[]})])
+            state["artifacts"].append(evidence)
+            (root/"production-state.json").write_text(json.dumps(state))
+            repeat=subprocess.run(args,capture_output=True,text=True)
+            self.assertEqual(repeat.returncode,0,repeat.stdout)
+            self.assertEqual(json.loads(repeat.stdout),envelope)
+            (root/evidence["record_path"]).write_text("{}")
+            broken=subprocess.run(args,capture_output=True,text=True)
+            self.assertNotEqual(broken.returncode,0)
+            self.assertIn("ARTIFACT_DIGEST_MISMATCH",broken.stdout)
 
     def test_project_source_cannot_be_used_as_package_output(self):
         with tempfile.TemporaryDirectory() as tmp:
-            base = Path(tmp)
-            root = base / "project"
-            root.mkdir()
-            source_text = "\n".join(["<!-- N2D-RECORD: A1 -->", "```json", '{"id":"A1","kind":"asset","uses":[]}', "```", ""]) + "\n"
-            (root / "assets.md").write_text(source_text, encoding="utf-8")
-            (root / "script.md").write_text("剧本输入", encoding="utf-8")
-            (root / "production-state.json").write_text(json.dumps({'schema_version': 1, 'current_phase': 'P10', 'status': 'pending', 'open_questions': [], 'artifacts': [{'artifact_id': 'P10-ASSETS', 'kind': 'asset_inventory', 'path': 'assets.md', 'revision': 'r1', 'workline': 'line-a'}], 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-v1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all'}), encoding="utf-8")
-            config = root / "production-project.json"
-            config.write_text(json.dumps({'schema_version': 1, 'production_project_id': 'demo', 'title': 'Demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-v1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {}, 'state_file': 'production-state.json'}), encoding="utf-8")
-            data = {
-                "schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
-                "expected_targets": [{"id": "scene-1"}],
-                "ordered_batches": [{
-                    "id": "batch-1", "target_ids": ["scene-1"],
-                    "artifact_refs": [{
-                        "covers_target_ids": ["scene-1"],
-                        "ref": {"scope": {"project": "demo"}, "artifact_id": "script-input",
-                                "revision": "script-v1", "record_id": "SCRIPT", "selector": "/text",
-                                "sha256": hashlib.sha256((root / "script.md").read_bytes()).hexdigest()},
-                        "execution_text": "剧本输入。"}]
-                }]
-            }
-            source = base / "package.json"
-            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-            result = subprocess.run(
-                [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "package",
-                 "--input", str(source), "--config", str(config), "--workline", "line-a",
-                 "--output", str(root / "assets.md")],
-                capture_output=True, text=True, encoding="utf-8")
-            self.assertEqual(result.returncode, 1)
-            self.assertIn("OUTPUT_OVERWRITES_PROJECT_SOURCE", result.stdout)
-            self.assertEqual((root / "assets.md").read_text(encoding="utf-8"), source_text)
+            root=Path(tmp)
+            args,state,asset=self.registered_package(root)
+            for path in (asset["path"],asset["record_path"],"script.md","production-state.json","production-project.json"):
+                file=root/path
+                before=file.read_bytes()
+                result=subprocess.run(args+["--output",str(file)],capture_output=True,text=True)
+                self.assertEqual(result.returncode,1,result.stdout)
+                self.assertIn("OUTPUT_OVERWRITES_PROJECT_SOURCE",result.stdout)
+                self.assertEqual(file.read_bytes(),before)
 
     def test_failed_compile_preserves_existing_output(self):
         data = package_input()

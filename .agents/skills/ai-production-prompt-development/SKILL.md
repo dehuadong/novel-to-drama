@@ -54,3 +54,7 @@ P14负责P10—P13产物的覆盖、连续性、冲突与交付总审，不是�
 视频提示词按 N2D-P12-M05 审查；同时依据实际模型能力配置核对参考容量及生成时长。
 
 验收只覆盖文本准确性、完整性、一致性和可执行性；不声称实际生图、生视频、配音、混音或成片验证通过。创作阶段不运行CI；技能开发测试与作品创作验收分开。发现剧本事实问题须提交用户裁定。
+
+## 正式产物归档
+
+Schema 2 固定路径：P14-delivery/<WL>/delivery.md 与 review.md；对应 records/<WL>/P14/ 同名 JSON。 按 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 一一配对登记，不内嵌机器 JSON 或建立第二套产物目录。

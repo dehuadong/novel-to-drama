@@ -502,7 +502,7 @@ class ResourceTests(unittest.TestCase):
                              [f"N2D-P0B-T{j:02d}" for j in range(1, i)])
             expected = [f"n2d-p0b-t{i:02d}"]
             self.assertEqual(result["required_resources"], expected)
-            actual_expected = (["video-model-reference"] if i == 2 else []) + expected
+            actual_expected = ["production-delivery-contract"] + (["video-model-reference"] if i == 2 else []) + expected
             self.assertEqual([r["id"] for r in result["resources"]], actual_expected)
             if i == 2:
                 self.assertIn("可选引用对象", bodies["video-model-reference"])
@@ -1958,7 +1958,7 @@ class FantasyResourceTests(unittest.TestCase):
             tid = f"N2D-P11-FANTASY-T{n:02d}"
             base = self.assemble(n)
             expected_base = {tid.lower(), self.prefix + "m01", self.prefix + "m07", "n2d-p11-m01",
-                             "p11-horizontal-call-contract"}
+                             "p11-horizontal-call-contract", "production-delivery-contract"}
             if n >= 2:
                 expected_base.add("n2d-p11-professional-review-evidence")
             self.assertEqual(set(base), expected_base)
