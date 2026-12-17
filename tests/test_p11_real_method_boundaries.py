@@ -47,6 +47,8 @@ class RealMethodBoundaryTests(unittest.TestCase):
         self.assertNotIn("## 7. 多人场面的戏剧节拍弧", multi)
         self.assertNotIn("## 9. 多人空间关系记录", multi)
         self.assertNotIn("供专业审查使用的多人场面核验接口", multi)
+        for camera_method in ("过肩", "景深", "构图权重", "焦平面"):
+            self.assertNotIn(camera_method, multi)
 
     def test_style_index_is_role_bound_and_non_operational(self):
         styles = self.read("references/realistic-combat-style-index.md")
