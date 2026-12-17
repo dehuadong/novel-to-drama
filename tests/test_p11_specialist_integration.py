@@ -36,7 +36,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         for n in range(1, 4):
             tid = f"N2D-P11-DIR-T{n:02d}"
             required = {tid.lower(), "p11-horizontal-call-contract",
-                        "n2d-p11-dir-output-templates"} | module_ids({1, 10})
+                        "n2d-p11-dir-output-templates", "production-delivery-contract"} | module_ids({1, 10})
             if n >= 2:
                 required.add("n2d-p11-professional-review-evidence")
             with self.subTest(task=tid, case="all false"):
@@ -106,6 +106,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 with self.subTest(task=task_id, mode="base"):
                     base_ids = ids(task(task_id, context=context))
                     self.assertIn("p11-horizontal-call-contract", base_ids)
+                    self.assertIn("production-delivery-contract", base_ids)
                     self.assertEqual("n2d-p11-professional-review-evidence" in base_ids, number >= 2)
                     self.assertNotIn("n2d-p11-professional-review-contract", base_ids)
                     self.assertNotIn("workflow-anchors", base_ids)

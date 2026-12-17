@@ -150,7 +150,7 @@ class RegistrationSharingTests(unittest.TestCase):
             checks = validate_configured(self.config, "production", "P11", "b")["checks"]
             self.assertEqual(next(c["status"] for c in checks if c["id"] == "ARTIFACT_DEPENDENCY"), status)
             self.assertEqual(next(c["status"] for c in checks if c["id"] == "INPUT_P10"),
-                             "PASS" if grants else "FAIL")
+                             "FAIL")  # A shared file is not acceptance of the entire upstream stage.
 
     def test_hidden_path_not_opened_and_invalid_grants_rejected(self):
         (self.root / self.asset["path"]).unlink()

@@ -190,6 +190,12 @@ def build_refs(row):
         for item in value if isinstance(value,list) else [value]:
             if isinstance(item,dict) and "artifact_id" in item:
                 refs.append(item)
+    if row["kind"] == "image_target" and isinstance(payload.get("white_block"), dict):
+        white = payload["white_block"]
+        refs.extend(r for r in [white.get("scene_ref"), white.get("base_white_ref"), *white.get("prop_refs", [])]
+                    if isinstance(r, dict))
+        refs.extend(item["identity_ref"] for item in white.get("occupants", [])
+                    if isinstance(item, dict) and isinstance(item.get("identity_ref"), dict))
     if row["kind"] == "reference_plan":
         refs.extend(item["ref"] for item in payload.get("reference_plan",[]) if isinstance(item,dict) and isinstance(item.get("ref"),dict))
     if row["kind"] == "generation_segment":

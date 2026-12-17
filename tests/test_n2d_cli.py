@@ -80,8 +80,8 @@ class CLITests(unittest.TestCase):
         self.assertEqual(result["scope"]["phase"], "P0-B")
         self.assertEqual(result["input_versions"]["task"], "1")
         self.assertEqual([item["id"] for item in result["result"]["resources"]],
-                         ["n2d-p0b-t03"])
-        self.assertEqual(result["coverage"]["resources"], 1)
+                         ["production-delivery-contract", "n2d-p0b-t03"])
+        self.assertEqual(result["coverage"]["resources"], 2)
         self.assertEqual(result["coverage"]["task_dependencies"], 2)
         self.assertEqual(result["result"]["dependency_order"],
                          ["N2D-P0B-T01", "N2D-P0B-T02"])

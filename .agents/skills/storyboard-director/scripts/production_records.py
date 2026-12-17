@@ -751,7 +751,7 @@ def publish_pairs(config_path, new, staging, apply=False):
                 atomic(stage / path.name, staged_data, replace=True)
             for wl in {a["workline"] for a in new["artifacts"]}:
                 _, _, _, diags = records(stage / path.name, wl)
-                if any(d["code"] in ("CROSS_WORKLINE_REFERENCE", "UNRESOLVED_REFERENCE") for d in diags):
+                if any(d["code"] in ("CROSS_WORKLINE_REFERENCE", "UNRESOLVED_REFERENCE", "REFERENCE_ARTIFACT_MISMATCH", "AMBIGUOUS_REFERENCE") for d in diags):
                     fail("UNAUTHORIZED_REFERENCE", diags)
             if staged_data is not data:
                 atomic(stage / path.name, data, replace=True)
