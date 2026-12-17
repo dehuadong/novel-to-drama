@@ -1,4 +1,4 @@
-"""Deterministic text assembly; professional choices remain caller inputs."""
+"""Deterministic text assembly; asset facts vary, character-board constants do not."""
 import hashlib
 import re
 from production_state import ConfigError
