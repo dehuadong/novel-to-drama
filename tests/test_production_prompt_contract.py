@@ -100,6 +100,18 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn("事实冲突与责任路由", continuity)
         for term in ("真长镜", "隐藏缝长镜", "常规剪辑", "混合策略", "反应前切", "状态事件的生效区间", "事实冲突与责任路由"):
             self.assertIn(term, continuity)
+        # P12 maps the approved P11 edit design into generation segments; it
+        # must not independently authorize picture cuts or select transitions.
+        self.assertIn("P11 EDIT决定是否采用", continuity)
+        self.assertIn("P12只将已批准意图映射", continuity)
+        self.assertIn("不得按叙事信息、动作结果、反应或空间可读性重新决定画面切点", continuity)
+        self.assertNotIn("按叙事信息、动作结果、反应和空间可读性决定切点", continuity)
+        # P13 owns post-production sound editing, not picture-edit decisions.
+        self.assertIn("跨段声音剪辑与混音", continuity)
+        self.assertIn("跨段声音剪辑与混音", audio)
+        self.assertIn("不负责画面镜序、画面切点或画面转场决策", continuity)
+        self.assertNotIn("跨段整体混音/剪辑", continuity)
+        self.assertNotIn("跨段混音与整体剪辑方案", audio)
         for text in (model, audio, qc, continuity):
             self.assertNotIn(r"\n", text)
         for term in ("其他作品名称", "示例人物/道具", "旧模型", "后台管理码", "单场临时状态", "不采用固定6字/秒", "不得强制R1/R2/R3互斥"):
