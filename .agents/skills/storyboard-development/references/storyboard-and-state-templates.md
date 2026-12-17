@@ -429,7 +429,7 @@ N2D-P11-M08 不是所有 P11 任务的必经步骤。N2D-P11-T04 必须显式填
 | P10身份、服装、道具/场景资产版本或风格基准变化 | 引用该资产的所有受影响面板/线稿/预演提示词 | 重新查询 canonical asset ref 和版本；不得沿用过期参考图 |
 | P12生成段、时间映射或参考接线变化 | 只复核P12实际消费的面板/素材映射 | P12拥有生成段和模型时间域；不反向改变N2D-P11-M08镜头/剪辑事实 |
 
-N2D-P11-M08 派生产物的变更影响与原任务恢复统一遵循 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 第7—8节及横向调用契约。M08只补充本域定位：保留原T04实例、源稿revision、受影响的panel/line-art/previs artifact及其source_refs；责任源修订后回到原面板/附件位置，只复验实际受影响的映射和呈现。纯诊断不写回；授权修订不顺手改写N2D-P11-M07、专业包或P12源稿。
+N2D-P11-M08 派生产物的变更影响与原任务恢复统一遵循 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 第7—8节及横向调用契约。N2D-P11-M08只补充本域定位：保留原T04实例、源稿revision、受影响的panel/line-art/previs artifact及其source_refs；责任源修订后回到原面板/附件位置，只复验实际受影响的映射和呈现。纯诊断不写回；授权修订不顺手改写N2D-P11-M07、专业包或P12源稿。
 
 ### 10. 面板提示词模板｜生产故事板
 
