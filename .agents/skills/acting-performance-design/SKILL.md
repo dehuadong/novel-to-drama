@@ -40,7 +40,7 @@ description: 为获准剧本中的角色设计可观察表演、身体事务、�
 | `au_dictionary_lookup=true`：AU形态不确定、易混AU或用户要求完整字典 | `references/facs-au-dictionary.md`；由 `au_dictionary_lookup=true` 独立触发，不因普通FACS任务自动加载 |
 | `emotion_recipe_lookup=true`：需要选择具体情绪配方 | `references/facs-emotion-recipes.md`；由 `emotion_recipe_lookup=true` 独立触发，配方仅为候选 |
 | `world_state=true`：位置、姿态、持物、伤损或动态状态 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT` 及 N2D-P11-M07、N2D-P11-TPL-STATE 和实际状态源 |
-| `cross_professional_review=true`：跨专业转交、跨责任源授权修订或影响分析 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
+| `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 | `upstream_recovery=true`：跨阶段/跨任务回退、恢复原任务 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 与 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` |
 | `crowd_behavior=true`：表演设计涉及群像反应、旁听或背景行为 | `scene-blocking-design/references/crowd-behavior-direction.md#N2D-P11-BLOCK-M04` |
 | `camera_focus=true`：表演可见性依赖焦点/景深选择 | `cinematography-design/references/optics-and-focus.md#N2D-P11-CAM-M03` |
