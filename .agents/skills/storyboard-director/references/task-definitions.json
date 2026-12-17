@@ -1581,15 +1581,6 @@
             "value": true,
             "optional": true
           }
-        },
-        {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
         }
       ],
       "dependencies": [],
@@ -1842,15 +1833,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -2115,15 +2097,6 @@
             "value": true,
             "optional": true
           }
-        },
-        {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
         }
       ],
       "dependencies": [],
@@ -2381,15 +2354,6 @@
             "value": true,
             "optional": true
           }
-        },
-        {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
         }
       ],
       "dependencies": [],
@@ -2632,15 +2596,6 @@
             "value": true,
             "optional": true
           }
-        },
-        {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
         }
       ],
       "dependencies": [],
@@ -2877,15 +2832,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -3164,15 +3110,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -3474,15 +3411,6 @@
             "value": true,
             "optional": true
           }
-        },
-        {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
         }
       ],
       "dependencies": [],
@@ -3773,15 +3701,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -4165,15 +4084,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -4573,15 +4483,6 @@
             "value": true,
             "optional": true
           }
-        },
-        {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
         }
       ],
       "dependencies": [],
@@ -4969,15 +4870,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -5405,15 +5297,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -5877,15 +5760,6 @@
           }
         },
         {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "p11-edit-entry",
           "condition": {
             "op": "eq",
@@ -6333,15 +6207,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -6913,15 +6778,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -7568,15 +7424,6 @@
           }
         },
         {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "n2d-p11-martial-character-styles",
           "condition": {
             "op": "eq",
@@ -8211,15 +8058,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -9108,15 +8946,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
@@ -10045,15 +9874,6 @@
           }
         },
         {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "n2d-p11-tpl-vfx",
           "condition": {
             "op": "eq",
@@ -10974,15 +10794,6 @@
           }
         },
         {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
           "resource_id": "n2d-p11-tpl-vfx",
           "condition": {
             "op": "eq",
@@ -11289,15 +11100,6 @@
             "value": true,
             "optional": true
           }
-        },
-        {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
         }
       ],
       "dependencies": [],
@@ -11449,15 +11251,6 @@
             "value": true,
             "optional": true
           }
-        },
-        {
-          "resource_id": "workflow-anchors",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
         }
       ],
       "dependencies": [],
@@ -11603,15 +11396,6 @@
         },
         {
           "resource_id": "n2d-p11-professional-review-contract",
-          "condition": {
-            "op": "eq",
-            "key": "upstream_recovery",
-            "value": true,
-            "optional": true
-          }
-        },
-        {
-          "resource_id": "workflow-anchors",
           "condition": {
             "op": "eq",
             "key": "upstream_recovery",
