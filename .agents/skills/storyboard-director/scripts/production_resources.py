@@ -232,10 +232,10 @@ def _validate_capability_evidence(item):
             url = record.get("source_url")
             if not isinstance(url, str) or not url.startswith(("https://", "http://")):
                 raise ConfigError("MODEL_EVIDENCE_SOURCE_REQUIRED", key + "." + field)
-            if not isinstance(record.get("recorded_on"), str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", record["recorded_on"]):
+            if not isinstance(record.get("recorded_on"), str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", record["recorded_on"]):
                 raise ConfigError("MODEL_EVIDENCE_DATE_REQUIRED", key + "." + field)
         elif status in ("user_confirmed", "user_provided_unverified"):
-            if not isinstance(record.get("recorded_on"), str) or not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}", record["recorded_on"]):
+            if not isinstance(record.get("recorded_on"), str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", record["recorded_on"]):
                 raise ConfigError("MODEL_EVIDENCE_DATE_REQUIRED", key + "." + field)
             if not isinstance(record.get("note"), str) or not record["note"].strip():
                 raise ConfigError("MODEL_EVIDENCE_NOTE_REQUIRED", key + "." + field)
