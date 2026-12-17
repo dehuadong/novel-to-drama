@@ -103,6 +103,18 @@ class StyleTaskAssemblyTests(unittest.TestCase):
         self.assertEqual(payload["result"]["recommendation_status"], "RANKED_CANDIDATES")
         self.assertFalse(payload["result"]["decision_required"])
 
+    def test_production_cli_reports_only_explicit_media_conflict_as_decision(self):
+        cli = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
+        result = subprocess.run(
+            [sys.executable, str(cli), "style", "recommend", "--media", "animation_2d",
+             "--selected-id", "09"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertEqual(payload["status"], "NEEDS_DECISION")
+        self.assertEqual(payload["diagnostics"][0]["code"], "SELECTED_MEDIA_CONFLICT")
+
     def test_script_led_style_protocol_contract(self):
         skill = (ROOT / ".agents/skills/visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
         protocol = (ROOT / ".agents/skills/visual-asset-prompt-design/references/style-library-fit-and-selection.md").read_text(encoding="utf-8")
