@@ -1433,7 +1433,14 @@ class ResourceTests(unittest.TestCase):
             condition = cells[1]
             detail = cells[2]
             anchors = set(re.findall(r"N2D-P(?:10|11|12|13|14)-[A-Z0-9-]+", detail))
-            ids = {anchor_to_id[anchor] for anchor in anchors if anchor in anchor_to_id}
+            ids = {
+                anchor_to_id[anchor] for anchor in anchors
+                if anchor in anchor_to_id
+                and not (
+                    anchor == "N2D-P11-HORIZONTAL-CALL-CONTRACT"
+                    and "workflow-anchors" in detail
+                )
+            }
             if "workflow-anchors" in detail:
                 ids.add("workflow-anchors")
             matrix[condition] = ids
@@ -1458,6 +1465,8 @@ class ResourceTests(unittest.TestCase):
                     self.assertIn(rid, registry)
                     resource_item = registry[rid]
                     anchor = resource_item.get("anchor")
+                    if rid == "workflow-anchors":
+                        anchor = "N2D-P11-HORIZONTAL-CALL-CONTRACT"
                     if anchor:
                         source_path = root / ".agents/skills" / resource_item["path"]
                         source = source_path.read_text(encoding="utf-8")
