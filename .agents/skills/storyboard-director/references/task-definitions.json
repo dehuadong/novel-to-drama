@@ -11197,8 +11197,7 @@
         "n2d-p11-dir-m01",
         "n2d-p11-dir-output-templates",
         "n2d-p11-dir-m10",
-        "p11-horizontal-call-contract",
-        "n2d-p11-professional-review-contract"
+        "p11-horizontal-call-contract"
       ],
       "conditional_resources": [
         {
