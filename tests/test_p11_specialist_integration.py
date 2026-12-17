@@ -71,8 +71,31 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
 
     def test_all_eight_horizontal_tasks_share_review_evidence_and_recovery_contract(self):
         definitions = index(ROOT, "task-definitions.json", "tasks")
-        packages = ("ACT", "CAM", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY", "DIR")
-        for package in packages:
+        packages = {
+            "ACT": "acting-performance-design",
+            "CAM": "cinematography-design",
+            "BLOCK": "scene-blocking-design",
+            "EDIT": "editing-and-transition-design",
+            "REAL": "realistic-combat-design",
+            "MARTIAL": "martial-combat-design",
+            "FANTASY": "fantasy-combat-design",
+            "DIR": "director-narrative-design",
+        }
+        for package, slug in packages.items():
+            skill = (ROOT / ".agents" / "skills" / slug / "SKILL.md").read_text(encoding="utf-8")
+            task_definitions = [definitions[f"N2D-P11-{package}-T{number:02d}"] for number in range(1, 4)]
+            condition_keys = {
+                key
+                for definition in task_definitions
+                for key in (
+                    list(definition.get("context_choices", {}))
+                    + list(definition.get("optional_context_choices", {}))
+                )
+            }
+            self.assertTrue(condition_keys <= set(re.findall(r"[a-z][a-z0-9_]+", skill)))
+            self.assertIn("professional-review-evidence", skill)
+            self.assertIn("cross_professional_review", skill)
+            self.assertIn("upstream_recovery", skill)
             for number in range(1, 4):
                 task_id = f"N2D-P11-{package}-T{number:02d}"
                 definition = definitions[task_id]
