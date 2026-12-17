@@ -1,4 +1,5 @@
 import hashlib
+from copy import deepcopy
 import json
 import subprocess
 import sys
@@ -774,6 +775,66 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                 self.assertEqual(checked["result"]["adapter_selection"]["sources"], expected_sources)
                 self.assertEqual(compiled_match["status"], "satisfied" if expected_code == 0 else "unmet")
         self.assertEqual(self.config.read_bytes(), config_before)
+
+    def test_adjusted_reference_and_text_plan_recheck_same_project_sources(self):
+        self.configure_video_model("seedance25")
+        sources = ("script.md", "assets.md", "storyboard.md", "reference-plan.md",
+                   "segments.md", "production-project.json", "production-state.json")
+        source_bytes = {name: (self.root / name).read_bytes() for name in sources}
+        original = segment_payload()
+        del original["segment"]["model_key"]
+        required = original["segment"]["reference_plan"][0]
+        for i in range(30):
+            extra = deepcopy(required)
+            extra.update(logical_id=f"OPTIONAL-{i}", representation=f"redundant-view-{i}", necessity="optional")
+            original["segment"]["reference_plan"].append(extra)
+        original["sections"]["画幅风格"] += "低饱和自然光。" * 2400
+        snapshot = deepcopy(original)
+        context = self.root / "requirements.json"
+
+        def check_task(demand):
+            context.write_text(json.dumps({"video_requirements": demand}), encoding="utf-8")
+            run = self.invoke_cli("task", "N2D-P12-T01", "--context", context,
+                                  "--config", self.config, "--workline", "line-a")
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            return json.loads(run.stdout)["result"]
+
+        first = check_task({"planned_generation_duration_ms": 6000,
+                            "reference_counts": {"image": 31, "video": 0, "audio": 0},
+                            "prompt_characters": 16000})
+        self.assertEqual(first["capacity_match"]["status"], "unmet")
+        self.assertTrue({"n2d-p12-m03", "n2d-p12-m05", "n2d-p12-m08"} <=
+                        {r["id"] for r in first["resources"]})
+        # Remove only optional redundant views, then the known repeated text.
+        ref_revision = deepcopy(original)
+        ref_revision["segment"]["reference_plan"] = [deepcopy(required)]
+        for candidate, reason in ((original, "MODEL_REFERENCE_COUNT_EXCEEDED"),
+                                  (ref_revision, "MODEL_TEXT_LIMIT_EXCEEDED")):
+            compiled = self.assert_video_cli(("compile", "video"), candidate, 1)
+            checked = self.assert_video_cli(("video-check",), candidate, 1)
+            self.assertEqual(compiled["capacity_match"], checked["result"]["capacity_match"])
+            self.assertIn(reason, {d["code"] for d in compiled["capacity_match"]["diagnostics"]})
+            self.assertIsNone(compiled["result"])
+        revised = deepcopy(ref_revision)
+        revised["sections"]["画幅风格"] = segment_payload()["sections"]["画幅风格"]
+        estimated = len(compile_video(segment_payload())["prompt"])
+        second = check_task({"planned_generation_duration_ms": 6000,
+                             "reference_counts": {"image": 1, "video": 0, "audio": 0},
+                             "prompt_characters": estimated})
+        compiled = self.assert_video_cli(("compile", "video"), revised, 0)
+        checked = self.assert_video_cli(("video-check",), revised, 0)
+        self.assertEqual(second["capacity_match"]["status"], "satisfied")
+        self.assertEqual(compiled["result"]["capacity_match"], checked["result"]["capacity_match"])
+        self.assertEqual(compiled["result"]["capacity_match"]["status"], "satisfied")
+        self.assertEqual(first["adapter_selection"]["key"], second["adapter_selection"]["key"])
+        self.assertEqual(compiled["result"]["adapter_selection"]["sources"],
+                         [{"key": "seedance25", "source": "project_confirmed"}])
+        self.assertEqual(revised["segment"]["ordered_spans"], original["segment"]["ordered_spans"])
+        self.assertEqual(revised["segment"]["reference_plan"], [required])
+        self.assertEqual(revised["segment"]["reference_bindings"], original["segment"]["reference_bindings"])
+        self.assertEqual(revised["source_versions"], original["source_versions"])
+        self.assertEqual(original, snapshot)
+        self.assertEqual({name: (self.root / name).read_bytes() for name in sources}, source_bytes)
 
     def test_requirement_match_unassessed_and_nonvideo_task(self):
         result = self.invoke_cli("task", "N2D-P12-T01")

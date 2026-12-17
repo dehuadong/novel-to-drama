@@ -1,4 +1,5 @@
 import json
+from copy import deepcopy
 import subprocess
 import sys
 import tempfile
@@ -13,7 +14,7 @@ import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
 import production  # Register production specialist modules.
 from production_video import SECTIONS, compile_video, validate_segment, validate_video, validate_model_capacity
-from production_resources import model_capability, match_video_requirements
+from production_resources import model_capability, match_video_requirements, task
 from production_compile import compile_prompt
 from production_state import ConfigError
 from production_project import query
@@ -172,6 +173,113 @@ class VideoRequirementMatchingTests(unittest.TestCase):
         actual_empty = compile_video(data)["capacity_match"]
         self.assertEqual(self.check(actual_empty, "max_total_references")["requirement"], 0)
         self.assertEqual(actual_empty["status"], "satisfied")
+
+
+class VideoCapacityAdjustmentTests(unittest.TestCase):
+    """Explicit revised examples, not automated creative decisions or media tests."""
+
+    def match_plan(self, data, expected, reason=None):
+        from production_video import segment_model_requirements
+        before = deepcopy(data)
+        key = data["segment"]["model_key"]
+        match = task("N2D-P12-T01", context={"model_adapter": key,
+                    "video_requirements": segment_model_requirements(data["segment"])})["capacity_match"]
+        checked = validate_video(data)
+        if expected == "unmet":
+            self.assertEqual(match["status"], "unmet")
+            self.assertEqual(checked["status"], "ERROR")
+            with self.assertRaises(ConfigError) as error:
+                compile_video(data)
+            self.assertEqual(error.exception.capacity_match, checked["result"]["capacity_match"])
+            self.assertIn(reason, {d["code"] for d in match["diagnostics"]})
+        else:
+            compiled = compile_video(data)
+            self.assertEqual(checked["status"], "OK")
+            self.assertEqual(compiled["capacity_match"]["status"], expected)
+            self.assertEqual(compiled["capacity_match"], checked["result"]["capacity_match"])
+            actual = task("N2D-P12-T01", context={"model_adapter": key,
+                          "video_requirements": segment_model_requirements(data["segment"],
+                              prompt_characters=len(compiled["prompt"]))})["capacity_match"]
+            self.assertEqual(actual["status"], expected)
+        self.assertEqual(data, before)
+
+    def test_duration_adjustment_preserves_two_source_shots(self):
+        original = payload()
+        segment = original["segment"]
+        segment["model_key"] = "seedance25"
+        segment["planned_generation_duration_ms"] = 35000
+        for span, start, duration in zip(segment["ordered_spans"], (0, 18000), (18000, 17000)):
+            span["source_interval"]["end_ms"] = duration
+            span["local_interval"].update(start_ms=start, end_ms=start + duration)
+        original["sections"]["时间轴分镜"] = "00:00–00:18甲放下杯；00:18–00:35甲抬眼说：“请坐（停顿）。”"
+        self.match_plan(original, "unmet", "MODEL_DURATION_EXCEEDED")
+        original_snapshot = deepcopy(original)
+        candidates = []
+        # Two pre-existing source-shot boundaries are used here, not an algorithmic split.
+        for i, (span, direction, text) in enumerate(zip(segment["ordered_spans"],
+                ("00:00甲坐在桌旁，右手持杯。", "00:00杯已在桌上，甲坐在桌旁。"),
+                ("00:00–00:18甲放下杯。", "00:00–00:17甲抬眼说：“请坐（停顿）。”"))):
+            revised = deepcopy(original)
+            target = revised["segment"]
+            target["id"] = "SEG-00" + str(i + 2)
+            duration = span["source_interval"]["end_ms"]
+            target["planned_generation_duration_ms"] = duration
+            target["ordered_spans"] = [deepcopy(span)]
+            target["ordered_spans"][0]["local_interval"].update(start_ms=0, end_ms=duration)
+            target["reference_bindings"][0]["segment_id"] = target["id"]
+            revised["sections"]["站位声明"] = direction
+            revised["sections"]["时间轴分镜"] = text
+            self.match_plan(revised, "satisfied")
+            self.assertEqual(revised["source_versions"], original["source_versions"])
+            self.assertEqual(target["reference_plan"], segment["reference_plan"])
+            self.assertEqual(target["model_key"], segment["model_key"])
+            candidates.append(revised)
+        self.assertEqual([v["segment"]["ordered_spans"][0]["source_interval"] for v in candidates],
+                         [v["source_interval"] for v in segment["ordered_spans"]])
+        self.assertEqual([v["segment"]["ordered_spans"][0]["phase_refs"] for v in candidates],
+                         [v["phase_refs"] for v in segment["ordered_spans"]])
+        self.assertEqual(sum(v["segment"]["planned_generation_duration_ms"] for v in candidates), 35000)
+        self.assertIn("请坐（停顿）", candidates[1]["sections"]["时间轴分镜"])
+        self.assertEqual(original, original_snapshot)
+
+    def test_reference_type_and_total_adjustment_preserve_required_roles(self):
+        # Test-only capacity isolates unsupported type and independent total cap.
+        caps = {**model_capability("seedance25"), "model_key": "synthetic-image-only",
+                "reference_types": ["image"], "max_reference_counts": {"image": 3},
+                "max_total_references": 1}
+        caps["capability_evidence"] = {field: {"status": "user_provided_unverified",
+            "recorded_on": "2026-12-17", "note": "Synthetic test fixture only"}
+            for field in caps["capability_evidence"]}
+        original = payload()
+        original["segment"]["model_key"] = caps["model_key"]
+        required = original["segment"]["reference_plan"][0]
+        # The candidate ambience sample has no indispensable role: the
+        # independent soundtrack plan only calls for generic room ambience.
+        audio = {"logical_id": "OPTIONAL-audio", "media_type": "audio",
+                 "ref": ref("line-a", "sound-plan", "r1"),
+                 "necessity": "optional", "representation": "generic-room-ambience",
+                 "roles": [{"target": "environment_sound", "controls": ["room_ambience"],
+                            "excludes": ["dialogue"]}], "status": "planned"}
+        extra = deepcopy(required)
+        extra.update(logical_id="OPTIONAL-image", necessity="optional", representation="duplicate-image")
+        original["segment"]["reference_plan"].extend([audio, extra])
+        snapshot = deepcopy(original)
+        with patch("production_resources.model_capability", return_value=caps):
+            self.match_plan(original, "unmet", "MODEL_REFERENCE_TYPE_UNSUPPORTED")
+            self.match_plan(original, "unmet", "MODEL_TOTAL_REFERENCES_EXCEEDED")
+            # A required audio role is a real unresolved constraint, even if
+            # the optional redundant image is removed; no tool drops it.
+            blocked = deepcopy(original)
+            blocked["segment"]["reference_plan"] = [deepcopy(required), {**audio, "necessity": "required"}]
+            self.match_plan(blocked, "unmet", "MODEL_REFERENCE_TYPE_UNSUPPORTED")
+            revised = deepcopy(original)
+            revised["segment"]["reference_plan"] = [deepcopy(required)]
+            self.match_plan(revised, "satisfied")
+        self.assertEqual(revised["segment"]["reference_plan"], [required])
+        self.assertEqual(revised["segment"]["reference_bindings"], original["segment"]["reference_bindings"])
+        self.assertEqual(revised["sections"], original["sections"])
+        self.assertEqual(original, snapshot)
+        self.assertEqual(revised["segment"]["model_key"], caps["model_key"])
 
 
 class SegmentValidationTests(unittest.TestCase):

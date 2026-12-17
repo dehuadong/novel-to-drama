@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import sys as _sys
@@ -271,6 +272,80 @@ class ResourceTests(unittest.TestCase):
                 self.assertIn(expected[0], loaded)
                 self.assertIn(expected[1], loaded[expected[0]])
                 self.assertGreater(len(loaded[expected[0]]), 200)
+    def test_p12_capacity_findings_load_only_relevant_existing_methods(self):
+        # T04's initially false flags do not suppress a newly observed hard deficit.
+        task_id = "N2D-P12-T04"
+        for demand, method, reason in (
+            ({"planned_generation_duration_ms": 30001}, "n2d-p12-m02", "MODEL_DURATION_EXCEEDED"),
+            ({"reference_counts": {"image": 31}}, "n2d-p12-m03", "MODEL_REFERENCE_COUNT_EXCEEDED"),
+            ({"total_references": 51}, "n2d-p12-m03", "MODEL_TOTAL_REFERENCES_EXCEEDED"),
+            ({"prompt_characters": 15001}, "n2d-p12-m05", "MODEL_TEXT_LIMIT_EXCEEDED"),
+        ):
+            with self.subTest(demand=demand):
+                context = task_context(task_id, {"model_adapter": "seedance25", "video_requirements": demand})
+                before = json.dumps(context, sort_keys=True)
+                result = task(task_id, context=context)
+                loaded = {r["id"]: r["content"] for r in result["resources"]}
+                self.assertEqual(result["capacity_match"]["status"], "unmet")
+                self.assertIn(reason, {d["code"] for d in result["capacity_match"]["diagnostics"]})
+                self.assertEqual({k for k in loaded if k.startswith("n2d-p12-m")},
+                                 {"n2d-p12-m01", method, "n2d-p12-m08"})
+                self.assertIn("既定模型内的调整与复核", loaded["n2d-p12-m01"])
+                self.assertIn("三步复验", loaded["n2d-p12-m08"])
+                self.assertEqual(json.dumps(context, sort_keys=True), before)
+                self.assertEqual(result["adapter_selection"]["key"], "seedance25")
+
+    def test_p12_capacity_resources_respect_unknown_missing_and_nonvideo(self):
+        task_id = "N2D-P12-T04"
+        for model, demand, status, expected in (
+            ("seedance25", {}, "not_evaluated", {"n2d-p12-m08"}),
+            ("seedance25", {"planned_generation_duration_ms": 30000}, "partial", {"n2d-p12-m08"}),
+            ("unregistered", {"planned_generation_duration_ms": 90000}, "unknown",
+             {"n2d-p12-m01", "n2d-p12-m08"}),
+        ):
+            with self.subTest(status=status):
+                result = task_with_context(task_id, {"model_adapter": model, "video_requirements": demand})
+                self.assertEqual(result["capacity_match"]["status"], status)
+                self.assertEqual({r["id"] for r in result["resources"] if r["id"].startswith("n2d-p12-m")}, expected)
+        from production_resources import model_capability
+        caps = {**model_capability("seedance25"), "model_key": "synthetic-unknown-text",
+                "max_text_characters": None}
+        caps["capability_evidence"] = {**caps["capability_evidence"], "max_text_characters": {"status": "unknown"}}
+        with patch("production_resources.model_capability", return_value=caps):
+            result = task_with_context(task_id, {"model_adapter": caps["model_key"],
+                                                "video_requirements": {"prompt_characters": 15001}})
+        self.assertEqual(result["capacity_match"]["status"], "unknown")
+        self.assertEqual({r["id"] for r in result["resources"] if r["id"].startswith("n2d-p12-m")},
+                         {"n2d-p12-m01", "n2d-p12-m08"})
+        demand = {"model_adapter": "seedance25", "video_requirements": {"planned_generation_duration_ms": 30001}}
+        for task_id in ("N2D-P0B-T01", "N2D-P14-T04"):
+            original = task_with_context(task_id)
+            result = task_with_context(task_id, demand)
+            self.assertEqual([r["id"] for r in result["resources"]], [r["id"] for r in original["resources"]])
+        self.assertNotIn("capacity_match", task_with_context("N2D-P0B-T01", demand))
+
+    def test_p12_capacity_resources_cover_simultaneous_deficits_and_unsupported_type(self):
+        from production_resources import model_capability
+        # Synthetic restricted capability only, no alteration to registry facts.
+        caps = {**model_capability("seedance25"), "model_key": "synthetic-image-only",
+                "reference_types": ["image"], "max_reference_counts": {"image": 30},
+                "max_total_references": 30}
+        caps["capability_evidence"] = {field: {"status": "user_provided_unverified",
+            "recorded_on": "2026-12-17", "note": "Synthetic test fixture only"}
+            for field in caps["capability_evidence"]}
+        demand = {"model_adapter": caps["model_key"], "video_requirements": {
+            "reference_types": ["audio"], "planned_generation_duration_ms": 31000,
+            "prompt_characters": 15001}}
+        with patch("production_resources.model_capability", return_value=caps):
+            result = task_with_context("N2D-P12-T01", demand)
+        loaded = [r["id"] for r in result["resources"]]
+        self.assertEqual(len(loaded), len(set(loaded)))
+        self.assertIn("MODEL_REFERENCE_TYPE_UNSUPPORTED",
+                      {d["code"] for d in result["capacity_match"]["diagnostics"]})
+        self.assertEqual({k for k in loaded if k.startswith("n2d-p12-m")},
+                         {"n2d-p12-m01", "n2d-p12-m02", "n2d-p12-m03", "n2d-p12-m05", "n2d-p12-m08"})
+        self.assertNotIn("n2d-p12-m04", loaded)
+
     def test_registered_p11_templates_are_extracted_and_reachable_from_consumers(self):
         root = Path(__file__).resolve().parents[1]
         resource_registry = index(root, "resource-registry.json", "resources")
