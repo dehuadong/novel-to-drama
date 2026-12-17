@@ -1785,8 +1785,8 @@ class FantasyResourceTests(unittest.TestCase):
             self.assertEqual("".join(sorted(fragments, key=source.index)), source, path)
 
     def test_camera_section_boundaries(self):
-        for key, expected in (("action_camera", "123478"), ("protective_feedback", "1234678"),
-                              ("close_action", "12345678")):
+        for key, expected in (("action_camera", "12367"), ("protective_feedback", "123567"),
+                              ("close_action", "1234567")):
             data = self.assemble(**{key: True})
             self.assertTrue({"p11-cam-entry", "n2d-p11-cam-m01", "n2d-p11-tpl-shot"} <= data.keys())
             sections = [s for rid, body in data.items()
