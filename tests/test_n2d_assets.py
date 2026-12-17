@@ -13,7 +13,61 @@ from pathlib import Path as _Path
 import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
 import production  # Register production specialist modules.
+from production_templates import compile_template, derivative_constraints
+
+
 class ProjectAssetTests(unittest.TestCase):
+    def test_character_board_templates_freeze_background_and_layout(self):
+        for template_id in ("CHAR-4", "CHAR-8"):
+            definition = compile_template(template_id)
+            slot_names = [slot["name"] for slot in definition["slots"]]
+            values = {name: "人物身份与本次造型的具体可见描述" for name in slot_names}
+            compiled = compile_template(template_id, values)["prompt"]
+            self.assertIn("纯白无缝背景（#FFFFFF）", compiled)
+            self.assertIn("均匀", compiled)
+            self.assertNotIn("项目选定", compiled)
+            self.assertNotIn("〔", compiled)
+            self.assertNotIn("背景描述", slot_names)
+            self.assertNotIn("项目选定的固定纯净无接缝背景", slot_names)
+            if template_id == "CHAR-8":
+                for detail in ("④前襟以上正面清晰面部特写", "⑤发型轮廓与发质细节",
+                               "⑥眼眸与眉眼微距", "⑦双手与指节细节",
+                               "⑧领口、配饰及衣料肌理细节"):
+                    self.assertIn(detail, compiled)
+
+        char8_slots = [slot["name"] for slot in compile_template("CHAR-8")["slots"]]
+        self.assertNotIn("右侧五格内部布局", char8_slots)
+        self.assertNotIn("detail_layout", char8_slots)
+        self.assertNotIn("detail_targets", char8_slots)
+
+        char4_constraints = derivative_constraints("CHAR-4")
+        char8_constraints = derivative_constraints("CHAR-8")
+        for constraints in (char4_constraints, char8_constraints):
+            self.assertIn("纯白无缝背景（#FFFFFF）", constraints)
+            self.assertIn("均匀", constraints)
+            self.assertNotIn("继承所附参考的纯净背景", constraints)
+        self.assertIn("④前襟以上正面清晰面部特写", char8_constraints)
+        self.assertIn("⑤发型轮廓与发质细节", char8_constraints)
+        self.assertIn("⑥眼眸与眉眼微距", char8_constraints)
+        self.assertIn("⑦双手与指节细节", char8_constraints)
+        self.assertIn("⑧领口、配饰及衣料肌理细节", char8_constraints)
+
+    def test_character_board_agent_entry_does_not_offer_frozen_choices(self):
+        root = Path(__file__).resolve().parents[1]
+        skill = (root / ".agents/skills/visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
+        start = skill.index("### N2D-P10-T03 人物资产提示词")
+        end = skill.index("### N2D-P10-T04", start)
+        t03 = skill[start:end]
+        for fixed_rule in ("16:9横版四格", "3:2横版八格", "纯白无缝背景（#FFFFFF）",
+                           "均匀中性棚拍照明", "不询问用户", "不从参考图或风格卡改色/改光"):
+            self.assertIn(fixed_rule, t03)
+        for obsolete_choice in ("项目选定的固定纯净无接缝背景", "背景颜色待确认", "八格右侧内部布局待确认"):
+            self.assertNotIn(obsolete_choice, t03)
+
+        translation = (root / ".agents/skills/visual-asset-prompt-design/references/style-library-translation.md").read_text(encoding="utf-8")
+        self.assertIn("固定背景与均匀照明不受肖像构图、剧情光覆盖", translation)
+        self.assertIn("格位、纯净背景和均匀照明", translation)
+
     def test_scoped_queries(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
@@ -223,8 +277,7 @@ class ProjectAssetTests(unittest.TestCase):
                        "template_id": "CHAR-8", "creation_mode": "derivative", "identity_id": "C-04",
                        "references": [{"asset": master["id"], "role": "继承幼女身份", "status": "planned",
                                        "template_id": "CHAR-4", "identity_id": "C-04", "ref": ref}],
-                       "values": {"changes": "补充发丝和衣料细节", "composition": "纯灰背景，均匀中性光",
-                                  "detail_layout": "右侧五格上二中二下一", "detail_targets": "发丝、眉眼、手部、衣领、衣料"}}
+                       "values": {"changes": "补充发丝和衣料细节", "composition": "三格全身视图比例统一、头顶至鞋底完整入画，右侧五个局部细节清晰分明"}}
             input_path = root / "image.json"
             def compile_image():
                 input_path.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
@@ -235,6 +288,11 @@ class ProjectAssetTests(unittest.TestCase):
             self.assertEqual(code, 0, result)
             self.assertEqual(result["result"]["identity_dependency_status"], "RECORD_MATCHED")
             self.assertEqual(result["result"]["acceptance_status"], "NOT_ACCEPTED")
+            self.assertIn("纯白无缝背景（#FFFFFF）", result["result"]["prompt"])
+            self.assertIn("均匀的中性棚拍照明", result["result"]["prompt"])
+            self.assertIn("④前襟以上正面清晰面部特写", result["result"]["prompt"])
+            self.assertNotIn("纯灰背景", result["result"]["prompt"])
+            payload["values"]["composition"] = "三格全身视图比例统一、头顶至鞋底完整入画，右侧五个局部细节清晰分明"
             payload["identity_id"] = "C-01"
             payload["references"][0]["identity_id"] = "C-01"
             code, result = compile_image()

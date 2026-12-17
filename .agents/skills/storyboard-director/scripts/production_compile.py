@@ -112,7 +112,7 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
             values = payload["values"]
             specific = {
                 "CHAR-4": (),
-                "CHAR-8": ("detail_layout", "detail_targets"),
+                "CHAR-8": (),
                 "SCENE-MASTER": ("camera_position", "view_direction"),
                 "SCENE-5": ("high_view", "front_view", "rear_view", "left_view", "right_view", "physical_light"),
                 "PROP-1": ("camera_position", "marking"),

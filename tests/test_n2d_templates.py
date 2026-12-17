@@ -74,7 +74,7 @@ class TemplateTests(unittest.TestCase):
         role = "保持所附人物的脸型、发型及身份，不继承原图构图"
         exclusion = "避免塑胶质感与柔光美颜"
         values = {"changes": "换为深蓝交领棉布衣，保留原有身份。"+role,
-                  "composition": "四格身份板，纯灰背景，均匀中性照明。"+exclusion}
+                  "composition": "四格身份板，四个视图完整入画。"+exclusion}
         references = [{"asset": "CHAR-MASTER", "role": "身份、脸型、发型；不继承服饰或构图",
                        "status": "planned", "template_id": "CHAR-4", "identity_id": "PERSON-A"}]
         payload = {"schema_version": 1, "template_id": "CHAR-4", "creation_mode": "derivative",
@@ -418,10 +418,10 @@ class TemplateTests(unittest.TestCase):
         cases = [
             ("CHAR-4", "identity_id", "C-01", "C-02",
              {"changes": "改为僧人造型，保留所附人物面部身份。",
-              "composition": "纯灰背景，均匀中性光。"}),
+              "composition": "人物四格视图完整入画。"}),
             ("CHAR-4", "identity_id", "C-04", "C-01",
              {"changes": "幼女独立肉身，不继承成年面貌。",
-              "composition": "纯灰背景，均匀中性光。"}),
+              "composition": "人物四格视图完整入画。"}),
             ("SCENE-MASTER", "asset_id", "L-01-STUDY", "L-01-YARD",
              {"changes": "窗纸烧损，保留未受损空间。",
               "composition": "无人室内。", "camera_position": "门内",
@@ -454,15 +454,13 @@ class TemplateTests(unittest.TestCase):
         examples = [
             ("CHAR-4", "identity_id", "PERSON-A", "CHAR-4",
              {"changes": "换为深靛蓝交领长衣，浅灰内领，哑光棉布，布带束腰，素木簪。",
-              "composition": "纯灰无接缝背景，均匀中性光，保留原人物身份。"}),
+              "composition": "四格人物视图完整入画，保留原人物身份。"}),
             ("CHAR-8", "identity_id", "PERSON-A", "CHAR-4",
              {"changes": "仅补充深靛蓝棉布及木簪的细节。",
-              "composition": "纯灰无接缝背景，均匀中性光。",
-              "detail_layout": "右侧五格上二中二下一",
-              "detail_targets": "发丝、眉眼、手部、交领织纹、木簪连接细节"}),
+              "composition": "左侧三格全身视图完整，右侧五个固定细节位清晰呈现。"}),
             ("GROUP-3", "asset_id", "GROUP-A", "GROUP-3",
              {"changes": "同一群驿卒换为灰蓝交领棉衣，保留自然高矮胖瘦及不同面孔。",
-              "composition": "纯灰背景，均匀柔和明暗，整装待值。",
+              "composition": "群体完整入画，整装待值。",
               "group_size": "十二名成年驿卒"}),
         ]
         for template, field, entity, master, values in examples:
@@ -485,11 +483,10 @@ class TemplateTests(unittest.TestCase):
 
     def test_character_medium_and_identity(self):
         examples = {
-            "CHAR-4": ["二维水墨动画，细线勾勒与平涂", "纯灰无接缝背景",
+            "CHAR-4": ["二维水墨动画，细线勾勒与平涂",
                        "均匀墨色层次与布料线条", "成年男性驿卒，瘦长体态，七头身",
                        "长方脸、细眉、左眉尾小痣", "黑发束髻", "灰蓝交领布衣、布鞋"],
-            "CHAR-8": ["发丝细节、衣料织纹与银质发簪特写",
-                       "右侧五格上二中二下一"],
+            "CHAR-8": ["发丝细节、衣料织纹与银质发簪特写"],
             "GROUP-3": ["二维水墨动画，细线勾勒与平涂", "纯灰背景、均匀柔和明暗",
                         "古代驿卒，灰蓝交领布衣、束髻、布鞋",
                         "成年男性，体态高矮胖瘦自然不同", "整装待值状态", "十二名驿卒"],
@@ -502,7 +499,7 @@ class TemplateTests(unittest.TestCase):
                     self.assertEqual(code, 0, data)
                     slots = data["result"]["slots"]
                     self.assertEqual(len(slots), len(facts))
-                    values = dict(zip({"CHAR-4":["已选视觉风格","项目选定的固定纯净无接缝背景","适用媒介的静态材质表现","年龄、性别、身份可见特征、体态及头身比例","完整面部结构及识别点","发型发质","服装层次、材质、颜色、鞋袜及穿戴配饰"],"CHAR-8":["只写本次新增或变化的造型/细节目标及已选视觉风格中未被母版承载的部分","右侧五格内部布局"],"GROUP-3":["完整视觉风格","选定纯净背景及光影","群体身份、时代地域、统一服装制式、材质、发式、配饰","年龄性别构成、体态范围及自然个体差异","群体状态","实际需要的群体规模"]}[key], facts))
+                    values = dict(zip({"CHAR-4":["已选视觉风格","适用媒介的静态材质表现","年龄、性别、身份可见特征、体态及头身比例","完整面部结构及识别点","发型发质","服装层次、材质、颜色、鞋袜及穿戴配饰"],"CHAR-8":["只写本次新增或变化的造型/细节目标及已选视觉风格中未被母版承载的部分"],"GROUP-3":["完整视觉风格","选定纯净背景及光影","群体身份、时代地域、统一服装制式、材质、发式、配饰","年龄性别构成、体态范围及自然个体差异","群体状态","实际需要的群体规模"]}[key], facts))
                     self.assertEqual(set(values), {s["name"] for s in slots})
                     path.write_text(json.dumps(values, ensure_ascii=False), encoding="utf-8")
                     code, out = self.call(key, "--input", str(path))
@@ -616,8 +613,7 @@ class TemplateTests(unittest.TestCase):
         # costume substitutions, weather, or motion from the candidate card.
         values = {
             "已选视觉风格": "真人写实，大画幅胶片色彩观感，纯净黑位与清晰色块",
-            "项目选定的固定纯净无接缝背景": "纯灰无接缝背景",
-            "适用媒介的静态材质表现": "自然皮肤肌理与棉布纤维",
+                        "适用媒介的静态材质表现": "自然皮肤肌理与棉布纤维",
             "年龄、性别、身份可见特征、体态及头身比例": "成年男性驿卒，瘦长体态，七头身",
             "完整面部结构及识别点": "长方脸、细眉、左眉尾小痣",
             "发型发质": "黑发束髻",
@@ -641,7 +637,7 @@ class TemplateTests(unittest.TestCase):
             self.assertEqual(prompt, compiled["result"]["prompt"])
             for fact in values.values():
                 self.assertIn(fact, prompt)
-            self.assertIn("柔和均匀中性照明", prompt)
+            self.assertIn("柔和、均匀的中性棚拍照明", prompt)
             self.assertNotRegex(prompt, r"张艺谋|N2D-|M07|1:8|暴雨|120fps|玄甲|〔|〕")
             path.write_text(json.dumps({"prompt": prompt, "references": []}, ensure_ascii=False), encoding="utf-8")
             code, checked = cli("prompt-check", "--input", str(path))
