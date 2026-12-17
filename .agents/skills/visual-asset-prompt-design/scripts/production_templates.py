@@ -5,7 +5,7 @@ from production_state import ConfigError
 from production_resources import resource
 
 SLOT = re.compile(r"〔([^〕]+)〕")
-CHARACTER_BOARD_FIXED_TERMS = re.compile(r"背景|底色|背板|照明|棚光|光线|光源|灯光|光影|氛围光|逆光|侧光|背光|顶光|轮廓光")
+CHARACTER_BOARD_FIXED_TERMS = re.compile(r"背景|底色|背板|照明|棚光|光线|光源|灯光|氛围光|逆光|侧光|背光|顶光|轮廓光|彩色光|暖光|冷光|强光|戏剧性光")
 
 
 def validate_character_board_values(template_id, values):
