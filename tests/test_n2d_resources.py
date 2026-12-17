@@ -396,7 +396,8 @@ class ResourceTests(unittest.TestCase):
     def test_registered_p0(self):
         for i in range(1, 6):
             result = task(f"N2D-P0B-T{i:02d}")
-            self.assertIn(f"N2D-P0B-T{i:02d}", result["resources"][0]["content"])
+            bodies = {item["id"]: item["content"] for item in result["resources"]}
+            self.assertIn(f"N2D-P0B-T{i:02d}", bodies[f"n2d-p0b-t{i:02d}"])
 
     def test_recursive_dependencies(self):
         entries = {"a": {"dependencies": ["b", "c"]}, "b": {"dependencies": ["c"]}, "c": {}}
@@ -418,14 +419,19 @@ class ResourceTests(unittest.TestCase):
         for i in range(1, 6):
             key = f"N2D-P0B-T{i:02d}"
             result = task(key)
-            content = result["resources"][0]["content"]
+            bodies = {item["id"]: item["content"] for item in result["resources"]}
+            content = bodies[f"n2d-p0b-t{i:02d}"]
             self.assertIn(key, content)
             self.assertEqual(content.count("### N2D-P0B-T"), 1)
             self.assertEqual(result["dependency_order"],
                              [f"N2D-P0B-T{j:02d}" for j in range(1, i)])
             expected = [f"n2d-p0b-t{i:02d}"]
             self.assertEqual(result["required_resources"], expected)
-            self.assertEqual([r["id"] for r in result["resources"]], expected)
+            actual_expected = (["video-model-reference"] if i == 2 else []) + expected
+            self.assertEqual([r["id"] for r in result["resources"]], actual_expected)
+            if i == 2:
+                self.assertIn("可选引用对象", bodies["video-model-reference"])
+                self.assertNotIn("adapter_selection", result)
 
     def test_p10_actual_resource_selection(self):
         def selected(number, context=None):
@@ -719,6 +725,21 @@ class ResourceTests(unittest.TestCase):
                     self.assertNotIn("n2d-p12-adapter-seedance25", bodies)
             with self.assertRaises(ConfigError):
                 task(task_id, context={"model_adapter": 42})
+
+    def test_all_registered_video_tasks_inherit_project_model(self):
+        from production_resources import model_capability
+        project = {"production_spec": {"video_model": {
+            "model_key": "seedance25", "source": "confirmed"}}}
+        for task_id in ("N2D-P12-T01", "N2D-P12-T02", "N2D-P12-T03",
+                        "N2D-P12-T04", "N2D-P12-T05", "N2D-P14-T04"):
+            with self.subTest(task_id=task_id):
+                context = task_context(task_id, {"model_capacity": True} if task_id == "N2D-P12-T04" else {})
+                result = task(task_id, context=context, project_config=project)
+                self.assertEqual(result["adapter_selection"]["capabilities"], model_capability("seedance25"))
+                self.assertEqual(result["adapter_selection"]["sources"],
+                                 [{"source": "project_confirmed", "key": "seedance25"}])
+                ids = {r["id"] for r in result["resources"]}
+                self.assertTrue({"video-model-reference", "video-model-cli"} <= ids)
 
     def test_registered_models_share_methods_and_differ_in_capacity(self):
         from production_resources import model_capability

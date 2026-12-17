@@ -10,7 +10,7 @@ from pathlib import Path
 from production_runtime import load_registered_modules, load_registered_module
 load_registered_modules()
 from production_state import ConfigError, load_config, read_json, main as state_main
-from production_resources import resource, task
+from production_resources import resource, task, resolve_video_payload
 
 
 class JsonArgumentParser(argparse.ArgumentParser):
@@ -29,6 +29,8 @@ def main(argv=None):
         command.add_argument("id")
         if name == "task":
             command.add_argument("--context")
+            command.add_argument("--config")
+            command.add_argument("--workline")
     style = sub.add_parser("style")
     style.add_argument("action", choices=["list", "search", "filter", "get", "recommend", "extract"])
     for flag in ("id", "query", "media", "tag", "selected-id", "phase", "branch", "hybrid-roles", "version"):
@@ -103,6 +105,35 @@ def main(argv=None):
             if not isinstance(data, dict):
                 raise ConfigError("INVALID_JSON", "Expected a JSON object")
             return data
+        def project_model_context(config_data, workline):
+            configured_line = config_data["scope"].get("workline")
+            if workline is not None and (not workline.strip() or workline == "shared"):
+                raise ConfigError("INVALID_WORKLINE", str(workline))
+            if configured_line and workline is not None and configured_line != workline:
+                raise ConfigError("PROJECT_SCOPE_MISMATCH", "workline differs from project configuration")
+            scope = {"project": config_data["production_project_id"]}
+            if workline or configured_line:
+                scope["workline"] = workline or configured_line
+            return scope
+
+        def config_guard(path):
+            return {"path": str(Path(path).resolve()),
+                    "sha256": hashlib.sha256(Path(path).read_bytes()).hexdigest()}
+
+        def video_project_context(data):
+            if not args.config or not args.workline:
+                raise ConfigError("MISSING_FIELD", "video project resolution requires both --config and --workline")
+            from production_project import records
+            from production_state import verify_source_guards
+            guard = config_guard(args.config)
+            project_data, _, indexed, diagnostics = records(args.config, args.workline)
+            verify_source_guards([guard])
+            scope = project_model_context(project_data, args.workline)
+            actual_scope = data.get("scope")
+            if not isinstance(actual_scope, dict) or any(actual_scope.get(k) != v for k, v in scope.items()):
+                raise ConfigError("PACKAGE_SCOPE_MISMATCH", "video scope must match --config and --workline")
+            return project_data, indexed, diagnostics, guard
+
         def atomic_write(target, content, input_path, input_digest, source_guards=None):
             target = Path(target)
             if target.is_symlink():
@@ -137,6 +168,8 @@ def main(argv=None):
                     temp.unlink(missing_ok=True)
         if args.operation == "compile":
             source_guards = []
+            model_selection = None
+            model_config_guard = None
             from production_compile import compile_prompt
             raw = sys.stdin.read() if args.input == "-" else Path(args.input).read_text(encoding="utf-8")
             input_digest = hashlib.sha256(raw.encode("utf-8")).hexdigest()
@@ -280,16 +313,15 @@ def main(argv=None):
                 if "segment" not in data:
                     raise ConfigError("MISSING_SEGMENT", "P12 compile requires a generation segment")
                 from production_video import validate_segment
+                project_data = None
+                if args.config or args.workline:
+                    project_data, indexed, index_diagnostics, model_config_guard = video_project_context(data)
+                    source_guards.append(model_config_guard)
+                data, model_selection = resolve_video_payload(data, project_config=project_data)
                 validation = validate_segment(data)
                 if validation["status"] == "ERROR":
                     raise ConfigError("VIDEO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
-                if getattr(args, "config", None) or getattr(args, "workline", None):
-                    if not args.config or not args.workline:
-                        raise ConfigError("MISSING_FIELD", "video project resolution requires both --config and --workline")
-                    from production_project import records
-                    project_data, _, indexed, index_diagnostics = records(args.config, args.workline)
-                    if data.get("scope", {}).get("project") != project_data["production_project_id"] or data.get("scope", {}).get("workline") != args.workline:
-                        raise ConfigError("PACKAGE_SCOPE_MISMATCH", "video scope must match --config and --workline")
+                if project_data is not None:
                     from production_video import validate_segment_sources
                     integrated = validate_segment_sources(data, indexed, index_diagnostics)
                     validation["diagnostics"].extend(integrated["diagnostics"])
@@ -414,6 +446,8 @@ def main(argv=None):
                 result["coverage"] = validation["coverage"]
             else:
                 result = compile_prompt(args.compile_kind, data, resolved_records=resolved_image_records)
+            if model_selection is not None:
+                result["adapter_selection"] = model_selection
             if style_source is not None:
                 result["style_inheritance_status"] = "RECORD_MATCHED"
                 result["style_source"] = style_source
@@ -429,6 +463,10 @@ def main(argv=None):
             envelope["scope"] = data.get("scope", {})
             envelope["input_versions"] = {"declared": data.get("source_versions", {}),
                                           "resolved": data.get("resolved_source_versions", [])}
+            if model_config_guard is not None:
+                from production_state import verify_source_guards
+                verify_source_guards([model_config_guard])
+                envelope["input_versions"]["project_config_sha256"] = model_config_guard["sha256"]
             if "resource_versions" in result:
                 envelope["input_versions"]["resources"] = result["resource_versions"]
             if args.compile_kind in ("video", "audio") and "cross_stage" in validation:
@@ -450,13 +488,13 @@ def main(argv=None):
         elif args.operation == "video-check":
             from production_video import validate_video
             data = load_input(args.input)
-            result = validate_video(data)
+            project_data = None
             if args.config or args.workline:
-                if not args.config or not args.workline:
-                    raise ConfigError("MISSING_FIELD", "cross-stage video-check requires both --config and --workline")
-                from production_project import records
+                project_data, project_records, project_diagnostics, guard = video_project_context(data)
+            data, model_selection = resolve_video_payload(data, project_config=project_data)
+            result = validate_video(data)
+            if project_data is not None:
                 from production_video import validate_segment_sources
-                _, _, project_records, project_diagnostics = records(args.config, args.workline)
                 integrated = validate_segment_sources(data, project_records, project_diagnostics)
                 for item in integrated["diagnostics"]:
                     if item not in result["diagnostics"]:
@@ -466,6 +504,12 @@ def main(argv=None):
                 result["status"] = "ERROR" if errors else "PARTIAL" if warnings else "OK"
                 result["cross_stage"] = {"status": integrated["status"], "coverage": integrated["coverage"]}
             envelope["result"] = result.get("result", {})
+            if model_selection is not None:
+                envelope["result"]["adapter_selection"] = model_selection
+            if project_data is not None:
+                from production_state import verify_source_guards
+                verify_source_guards([guard])
+                envelope["input_versions"]["project_config_sha256"] = guard["sha256"]
             if "cross_stage" in result:
                 envelope["result"]["cross_stage"] = result["cross_stage"]
             envelope["scope"] = data.get("scope", {})
@@ -606,11 +650,23 @@ def main(argv=None):
                 envelope["status"], code = "PARTIAL", 2
                 envelope["diagnostics"].append({"code": "NO_MATCH"})
         elif args.operation == "task":
-            envelope["result"] = task(args.id, context=read_json(args.context) if args.context else {})
+            project_data, project_scope = None, {}
+            if args.workline is not None and not args.config:
+                raise ConfigError("MISSING_FIELD", "task --workline requires --config")
+            if args.config:
+                from production_state import verify_source_guards
+                guard = config_guard(args.config)
+                project_data, _ = load_config(args.config)
+                project_scope = project_model_context(project_data, args.workline)
+            envelope["result"] = task(args.id, context=read_json(args.context) if args.context else {},
+                                      project_config=project_data)
             result = envelope["result"]
-            envelope["scope"] = {"task": args.id, "phase": result["phase"]}
+            envelope["scope"] = {"task": args.id, "phase": result["phase"], **project_scope}
             envelope["input_versions"] = {"task": result["definition_version"],
                 "resources": {r["id"]: r.get("version") for r in result["resources"]}}
+            if args.config:
+                verify_source_guards([guard])
+                envelope["input_versions"]["project_config_sha256"] = guard["sha256"]
             envelope["coverage"] = {"resources": len(result["resources"]),
                                     "task_dependencies": len(result["dependency_order"])}
         else:

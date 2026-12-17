@@ -31,6 +31,19 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config F
 制作命令输出JSON；0表示本次机械操作成功，1表示检查失败，2表示未决或无法完成。PARTIAL/UNVERIFIED不是通过；参数解析错误输出INVALID_ARGUMENTS JSON诊断；--help仍输出帮助文本。scope、input_versions及coverage按实际操作返回任务、资源、配置契约版本、剧本版本及检查覆盖计数；未登记版本不推测。当前任务定义已登记P0-B、P10、P11、P12、P13、P14任务；P11条件资源按复杂空间、动作复杂度和术法/VFX实际需求调用。P13声音记录可通过共享项目查询索引；compile audio已支持基于显式P12/P13引用生成文字声音提示词；compile package已支持基于P10–P13显式来源与目标映射生成P14文字交付视图。不得把机械结果当内容验收或自动推进依据。
 
 
+<!-- N2D-VIDEO-MODEL-CLI -->
+## 视频模型引用与统一读取
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P12-T01 --config FILE --workline LINE
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile video --input SEGMENT_JSON --config FILE --workline LINE
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" video-check --input SEGMENT_JSON --config FILE --workline LINE
+```
+
+`task --config` 只读取验证后的配置，不要求状态或产物索引；可选 `--workline` 必须与明确配置的工作线一致。P12 各任务及 P14-T04 读取 `production_spec.video_model`（可选，见 P0-B 契约），并核对 `--context` 中的 `model_adapter`。其他任务不装配模型能力。编译与检查的 `--config`、`--workline` 必须成对提供，生成段 scope 必须属于该项目及工作线；只在本次内存输入中继承模型，随后才作容量与正文检查。独立任务和独立生成段保留原有显式 model_adapter、segment.model_key 接口。
+
+三入口返回 adapter_selection 的 key、status（registered/unregistered/unspecified）及 sources（project_confirmed、project_default_execution_path、task_explicit 或 segment_explicit）。无来源为 []；一致时保留所有来源，不一致返回 VIDEO_MODEL_CONFLICT。task 额外返回注册能力；编译/检查只返回模型引用及来源，不复制能力记录。项目 scope 及 input_versions.project_config_sha256 追踪实际读取配置。配置不回写，编译输出不能覆盖配置。无已知能力时视频容量检查保留 PARTIAL，仍可进行文字设计；不把未指定或未注册自动升级为必须用户选择的事项。
+
 ## 初始化与状态命令
 
 `init/config/state/update-state/recover` 的 JSON 结果使用 status、result 或 code/message；成功 0，失败 1。初始化和状态更新默认 dry-run，显式 --apply 才写入；recover 只读取配置与状态。其他制作命令保留 scope、input_versions、diagnostics 和 coverage 封套；0 成功、1 错误、2 未决或部分完成。

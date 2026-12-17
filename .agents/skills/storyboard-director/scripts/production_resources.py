@@ -293,7 +293,49 @@ def model_capability(key, root=ROOT):
         models[model_key] = item
     return models.get(key)
 
-def task(task_id, root=ROOT, context=None):
+def resolve_video_model(explicit_key=None, *, explicit_source="task_explicit", project_config=None,
+                        root=ROOT):
+    """Resolve references only; capability values remain in the registered model record."""
+    sources = []
+    if project_config is not None:
+        spec = project_config["production_spec"]
+        if "video_model" in spec:
+            reference = spec["video_model"]
+            if (not isinstance(reference, dict) or set(reference) != {"model_key", "source"}
+                    or not isinstance(reference["model_key"], str) or not reference["model_key"].strip()
+                    or reference["source"] not in ("confirmed", "default_execution_path")):
+                raise ConfigError("INVALID_PROJECT_VIDEO_MODEL", "production_spec.video_model")
+            sources.append({"source": "project_" + reference["source"], "key": reference["model_key"]})
+    if explicit_key is not None:
+        if not isinstance(explicit_key, str) or not explicit_key.strip():
+            raise ConfigError("INVALID_CONTEXT" if explicit_source == "task_explicit" else "INVALID_MODEL_KEY",
+                              "model_adapter" if explicit_source == "task_explicit" else "segment.model_key")
+        sources.append({"source": explicit_source, "key": explicit_key})
+    if len({item["key"] for item in sources}) > 1:
+        raise ConfigError("VIDEO_MODEL_CONFLICT", "; ".join(
+            f'{item["source"]}: {item["key"]}' for item in sources))
+    key = sources[0]["key"] if sources else None
+    caps = model_capability(key, root) if key is not None else None
+    return {"key": key, "capabilities": caps, "sources": sources,
+            "status": "registered" if caps else "unregistered" if key else "unspecified"}
+
+
+def resolve_video_payload(payload, *, project_config=None):
+    """Inherit a model into an ephemeral segment, never into the caller's source data."""
+    segment = payload.get("segment")
+    if not isinstance(segment, dict):
+        return payload, None  # The video validator owns malformed segment diagnostics.
+    if "model_key" in segment and segment["model_key"] is None:
+        raise ConfigError("INVALID_MODEL_KEY", "segment.model_key")
+    selection = resolve_video_model(segment.get("model_key"), explicit_source="segment_explicit",
+                                    project_config=project_config)
+    if selection["key"] is not None:
+        payload = {**payload, "segment": {**segment, "model_key": selection["key"]}}
+    # Compiled/checked delivery metadata needs provenance, not a second stored capability record.
+    return payload, {k: v for k, v in selection.items() if k != "capabilities"}
+
+
+def task(task_id, root=ROOT, context=None, *, project_config=None):
     entries = index(root, "task-definitions.json", "tasks")
     if task_id not in entries:
         raise ConfigError("TASK_NOT_FOUND", task_id)
@@ -320,12 +362,7 @@ def task(task_id, root=ROOT, context=None):
     registry = index(root, "resource-registry.json", "resources")
     adapter_selection = None
     if entry.get("resolve_model_adapter"):
-        key = context.get("model_adapter")
-        if key is not None and (not isinstance(key, str) or not key.strip()):
-            raise ConfigError("INVALID_CONTEXT", "model_adapter")
-        caps = model_capability(key, root)
-        adapter_selection = {"key": key, "capabilities": caps,
-                             "status": "registered" if caps else "unregistered" if key else "unspecified"}
+        adapter_selection = resolve_video_model(context.get("model_adapter"), project_config=project_config, root=root)
     resources = dependency_order(selected, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
     return {**entry, **({"adapter_selection": adapter_selection} if adapter_selection is not None else {}),
             "dependency_order": order[:-1],
