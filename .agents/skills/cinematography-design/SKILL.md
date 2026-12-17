@@ -19,7 +19,7 @@ description: 根据已确认的导演镜头任务、P10媒介与场景事实及P
 <!-- N2D-P11-CAM-T02 -->
 ### 摄影诊断与授权修订
 
-定位摄影设计中的物理可行性、空间投影、画面可见性、光影连续性或镜间视觉连续性问题。诊断只读；获明确授权后仅修订摄影责任源，按N2D-P11-CAM-M07复验。只有实际跨专业转交、跨责任源修订或影响分析时才启用 `cross_professional_review=true`；跨阶段回退时启用 `upstream_recovery=true`。
+定位摄影设计中的物理可行性、空间投影、画面可见性、光影连续性或镜间视觉连续性问题。诊断只读；获明确授权后仅修订摄影责任源，按N2D-P11-CAM-M07复验。只有实际跨专业转交、任何授权修订/影响分析或复验时才启用 `cross_professional_review=true`；跨阶段回退时启用 `upstream_recovery=true`。
 
 <!-- N2D-P11-CAM-T03 -->
 ### 摄影专业审查
@@ -39,14 +39,14 @@ description: 根据已确认的导演镜头任务、P10媒介与场景事实及P
 | `composition_and_framing=true`：构图、画框层级、视觉重心、群像可见性或画幅适配 | `composition-and-framing.md#N2D-P11-CAM-M05`（`n2d-p11-cam-m05`） |
 | `lighting_color_and_texture=true`：光源、照明、阴影、曝光、色彩、材质或介质连续性 | `lighting-color-and-texture.md#N2D-P11-CAM-M06`（`n2d-p11-cam-m06`） |
 
-跨专业协作与上游恢复资源按各任务实际条件装配。T02 diagnosis/T03 review 独立证据规则为必读；完整跨专业协作契约仅在实际跨专业转交、跨责任源修订或影响分析时装配。
+跨专业协作与上游恢复资源按各任务实际条件装配。T02 diagnosis/T03 review 独立证据规则为必读；完整跨专业协作契约仅在实际跨专业转交、任何授权修订/影响分析或复验时装配。
 
 | 条件键 | 触发条件 | 条件资源与用途 |
 |---|---|---|
 | `world_state=true` | 摄影决定依赖人物、道具或场景实例的动态位置、姿态、持有、伤损、交接、持续效果或跨镜继承 | 完整读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`（资源 `n2d-p11-world-state-contract`）、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`（`n2d-p11-m07`）及 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`（`n2d-p11-tpl-state`）；核对实际状态源及版本。N2D-P11-M07维护动态世界状态事实，CAM只读取并表现其摄影可见性。 |
 | `spatial_layout=true` | 涉及真实空间拓扑、初始站位、路径、出入口、空间层级、遮挡或可达性判断 | 读取 `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`（`n2d-p11-block-m02`）。BLOCK负责空间事实；CAM负责摄影机位置、观察方向和画面投影。该资源在注册表中的依赖包含世界状态及 `N2D-P11-TPL-SPACE`；按注册依赖装配，不另建空间事实源。 |
 | `crowd_behavior=true` | 涉及多人互动、对话群像、旁听/围观、背景事务、群众反应或群体路径，并影响摄影取景/可见性 | 读取 `scene-blocking-design/references/crowd-behavior-direction.md#N2D-P11-BLOCK-M04`（`n2d-p11-block-m04`）。BLOCK负责群像行为和空间组织；CAM只负责群像的摄影呈现与画框可见性。 |
-| `cross_professional_review=true` | 实际发生跨专业转交、跨责任源修订或影响分析 | 读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`（`n2d-p11-professional-review-contract`）；CAM自身摄影诊断、修订及复验细则仍以N2D-P11-CAM-M07为准。 |
+| `cross_professional_review=true` | 实际发生跨专业转交、任何授权修订/影响分析或复验 | 读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`（`n2d-p11-professional-review-contract`）；CAM自身摄影诊断、修订及复验细则仍以N2D-P11-CAM-M07为准。 |
 | `space_template=true` | 本任务需要读取或引用正式空间记录模板 | 读取 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`（`n2d-p11-tpl-space`）。该模板承载既有空间记录，不授予CAM修改BLOCK空间事实的权限。 |
 | `storyboard_previsualization=true` | 当前任务明确要求故事板/面板/预演映射，或任务上下文已显式将该条件设为true | 读取 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M08`（`n2d-p11-m08`）及 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-PANEL`（`n2d-p11-tpl-panel`）。N2D-P11-M08消费已批准镜头、相位、状态及资产引用；不重新设计镜头或创建事实。必须遵循N2D-P11-M08自身的 `storyboard_artifact` 显式选择：未获明确产物要求/选择时，不因空间复杂或风险建议自动制作预演；文字预演不得冒充实际图像/视频或媒体验证。 |
 | `world_state_space=true` | 同一任务需要联合核对动态世界状态与空间实例/空间记录，且条件上下文明确启用该组合 | 完整读取世界状态契约 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`（`n2d-p11-world-state-contract`）、状态方法 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`（`n2d-p11-m07`）、状态模板 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`（`n2d-p11-tpl-state`）及空间模板 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`（`n2d-p11-tpl-space`）；动态状态仍由N2D-P11-M07维护，空间事实仍由BLOCK维护。 |
