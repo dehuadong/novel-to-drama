@@ -57,4 +57,4 @@ P14负责P10—P13产物的覆盖、连续性、冲突与交付总审，不是�
 
 ## 正式产物归档
 
-Schema 2 固定路径：P14-delivery/<WL>/delivery.md 与 review.md；对应 records/<WL>/P14/ 同名 JSON。 按 storyboard-director/references/p0-production-contract.md 一一配对登记，不内嵌机器 JSON 或建立第二套产物目录。
+Schema 2 固定路径：P14-delivery/<WL>/delivery.md 与 review.md；对应 records/<WL>/P14/ 同名 JSON。 按 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 一一配对登记，不内嵌机器 JSON 或建立第二套产物目录。

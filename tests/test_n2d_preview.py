@@ -10,7 +10,7 @@ from production_state import ConfigError
 
 def payload():
     board = storyboard_payload()
-    board["panels"] = [{"id": f"PANEL-{i}", "source_refs": [{"kind": "shot", "id": "SHOT-001"}],
+    board["panels"] = [{"id": f"PANEL-{i}", "source_refs": [{"kind": "shot", "id": "SC000001-SH0001"}],
                         "selection_kind": "action_previs"} for i in (1, 2, 3)]
     return {"schema_version": 1, "storyboard": board, "source_versions": {"storyboard": "story-r2"},
             "page_header": {"rows": 1, "columns": 3, "reading_order": "从左到右",
@@ -28,7 +28,7 @@ class PreviewTests(unittest.TestCase):
         data = payload()
         result = compile_preview(data)
         self.assertEqual(result["coverage"]["panels"], 3)
-        self.assertEqual({p["source_refs"][0]["id"] for p in result["panel_mapping"]}, {"SHOT-001"})
+        self.assertEqual({p["source_refs"][0]["id"] for p in result["panel_mapping"]}, {"SC000001-SH0001"})
         self.assertNotIn("PANEL-1", result["prompt"])
         self.assertIn("[REF:room]", result["prompt"])
         self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
@@ -70,29 +70,30 @@ class PreviewTests(unittest.TestCase):
         fixture = P10P11P12IntegrationTests()
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
-        data = payload()
-        board = data.pop("storyboard")
-        source = fixture.root / "storyboard.md"
-        source.write_text("<!-- N2D-RECORD: BOARD-001 -->\n\n```json\n" +
-                          json.dumps(board) + "\n```\n", encoding="utf-8")
-        data["scope"] = {"project": "demo", "workline": "line-a"}
-        data["storyboard_ref"] = ref("p11-storyboard", "story-r2", "BOARD-001")
-        data["references"][0].update({"asset": "CHAR-001", "role": "identity",
-                                      "ref": ref("p10-assets", "asset-r1", "CHAR-001")})
-        data["shared_constraints"] = "参考[REF:CHAR-001]保持身份。"
+        from test_production_layout_v2 import pair,rec
+        data=payload()
+        prompt=compile_preview(data)["prompt"]
+        board=fixture.artifacts[2]
+        source=fixture.root/board["path"]
+        original=source.read_bytes()
+        state_path=fixture.root/"production-state.json"
+        state=json.loads(state_path.read_text())
+        def register(revision="story-r2"):
+            r=rec("PANEL-1","panel",{"panel_id":"PANEL-1","shot_ref":ref("p11-storyboard",revision,"BOARD-001"),
+                    "phase_refs":[],"purpose":"动作预演","shot_size":"中景"})
+            r["uses"]=[r["data"]["shot_ref"],ref("p10-assets","asset-r1","CHAR-001")]
+            panel=pair(fixture.root,"P11","storyboard_panels","panels","panels/SC000001.md",[r],
+                       prompt_text={"PANEL-1":prompt})
+            state["artifacts"]=[a for a in state["artifacts"] if a["artifact_id"]!="panels"]+[panel]
+            state_path.write_text(json.dumps(state))
+        register()
         def invoke(*extra):
-            return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "preview",
-                                   "--input", "-", "--config", str(fixture.config), "--workline", "line-a", *extra],
-                                  input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
-        original = source.read_bytes()
-        run = invoke()
-        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        self.assertEqual(len(json.loads(run.stdout)["input_versions"]["resolved"]), 2)
-        self.assertNotEqual(invoke("--output", str(source)).returncode, 0)
-        self.assertEqual(source.read_bytes(), original)
-        data["storyboard"] = copy.deepcopy(board)
-        data["storyboard"]["panels"].reverse()
-        self.assertNotEqual(invoke().returncode, 0)
-        del data["storyboard"]
-        data["storyboard_ref"]["revision"] = "old"
-        self.assertNotEqual(invoke().returncode, 0)
+            return fixture.invoke_cli("compile","preview","--config",fixture.config,"--workline","line-a","--artifact","panels","--record","PANEL-1",*extra)
+        run=invoke()
+        self.assertEqual(run.returncode,0,run.stdout+run.stderr)
+        self.assertEqual(json.loads(run.stdout)["result"]["prompt"],prompt)
+        self.assertTrue({"BOARD-001","CHAR-001"}<={r["record_id"] for r in json.loads(run.stdout)["input_versions"]["resolved"]})
+        self.assertNotEqual(invoke("--output",str(source)).returncode,0)
+        self.assertEqual(source.read_bytes(),original)
+        register("old")
+        self.assertNotEqual(invoke().returncode,0)

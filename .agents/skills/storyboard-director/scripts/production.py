@@ -67,7 +67,9 @@ def main(argv=None):
             command.add_argument("--config")
             command.add_argument("--workline")
     video_check = sub.add_parser("video-check")
-    video_check.add_argument("--input", required=True)
+    video_check.add_argument("--input")
+    video_check.add_argument("--artifact")
+    video_check.add_argument("--record")
     video_check.add_argument("--config")
     video_check.add_argument("--workline")
     storyboard = sub.add_parser("storyboard")
@@ -85,6 +87,8 @@ def main(argv=None):
                 "result": None, "diagnostics": [], "coverage": {}}
     code = 0
     output_text = None
+    model_selection = model_config_guard = None
+    data = {}
     try:
         args = parser.parse_args(argv)
         envelope["operation"] = f"compile.{args.compile_kind}" if args.operation == "compile" else args.operation
@@ -179,25 +183,33 @@ def main(argv=None):
             return code
         if args.operation == "project" and not args.workline:
             raise ConfigError("MISSING_FIELD", "workline")
-        if args.operation == "compile" and any((args.config, args.workline, args.artifact, args.record)):
+        if args.operation in ("compile","video-check") and any((args.config, args.workline, args.artifact, args.record)):
             if not all((args.config, args.workline, args.artifact, args.record)) or args.input:
                 raise ConfigError("INVALID_PROJECT_COMPILE", "registered config/workline/artifact/record required; no duplicate input")
             from production_compile import compile_registered
-            result, guards = compile_registered(args.compile_kind, args.config, args.workline, args.artifact, args.record)
+            result, guards = compile_registered(args.compile_kind if args.operation == "compile" else "video", args.config, args.workline, args.artifact, args.record)
             envelope["result"] = result
             envelope["scope"] = result["scope"]
             envelope["input_versions"] = {"resolved": result["sources"]}
+            envelope["diagnostics"] = result.get("diagnostics",[])
+            envelope["coverage"] = result.get("coverage",{})
+            if envelope["diagnostics"]:
+                envelope["status"], code = "PARTIAL", 2
+            envelope["input_versions"]["project_config_sha256"] = config_guard(args.config)["sha256"]
             from production_state import verify_source_guards
             verify_source_guards(guards)
-            rendered = result["prompt"] if args.format == "text" else json.dumps(envelope, ensure_ascii=False)
-            if args.output:
+            rendered = result["prompt"] if getattr(args,"format",None) == "text" else json.dumps(envelope, ensure_ascii=False)
+            if getattr(args,"output",None):
                 from production_state import inside
                 target = Path(args.output).resolve()
-                if any(target == Path(g["path"]).resolve() for g in guards):
-                    raise ConfigError("OUTPUT_SOURCE_COLLISION", str(target))
+                cfg,root=load_config(args.config)
+                state=read_json(root/cfg["state_file"])
+                protected={inside(root,a[k]) for a in state["artifacts"] for k in ("path","record_path")}
+                if target in protected or any(target == Path(g["path"]).resolve() for g in guards):
+                    raise ConfigError("OUTPUT_OVERWRITES_PROJECT_SOURCE", str(target))
                 atomic_write(args.output, rendered, None, None, guards)
             print(rendered)
-            return 0
+            return code
         if args.operation == "compile":
             if not args.input:
                 raise ConfigError("MISSING_FIELD", "input")
@@ -721,9 +733,16 @@ def main(argv=None):
         diagnostic = getattr(exc, "code", "EXECUTION_ERROR")
         envelope["status"] = "NEEDS_DECISION" if diagnostic == "NEEDS_DECISION" else "ERROR"
         envelope["diagnostics"].append({"code": diagnostic, "message": str(exc)})
-        if envelope["operation"] == "compile.video" and getattr(exc, "capacity_match", None) is not None:
+        if envelope["operation"] in ("compile.video","video-check") and getattr(exc, "capacity_match", None) is not None:
             envelope["capacity_match"] = exc.capacity_match
-            envelope["scope"] = data.get("scope", {})
+            envelope["scope"] = getattr(exc,"scope",data.get("scope", {}))
+            if getattr(exc,"adapter_selection",None):
+                envelope["adapter_selection"]=exc.adapter_selection
+            if envelope["operation"]=="video-check":
+                envelope["result"]={"capacity_match":exc.capacity_match,"adapter_selection":getattr(exc,"adapter_selection",None)}
+            for item in exc.capacity_match.get("diagnostics",[]):
+                if item not in envelope["diagnostics"]:
+                    envelope["diagnostics"].append(item)
             if model_selection is not None:
                 envelope["adapter_selection"] = model_selection
             if model_config_guard is not None:

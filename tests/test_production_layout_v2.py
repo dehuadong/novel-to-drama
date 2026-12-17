@@ -25,13 +25,13 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def pair(root, phase, kind, artifact, filename, records, revision="r1", wl="line-a"):
+def pair(root, phase, kind, artifact, filename, records, revision="r1", wl="line-a", prompt_text=None):
     folder = dict(zip(("P10","P11","P12","P13","P14"), OUTPUTS.values()))[phase]
     md = f"{folder}/{wl}/{filename}"
     rp = f"records/{wl}/{phase}/{filename[:-3]}.json"
     doc = root / md
     doc.parent.mkdir(parents=True, exist_ok=True)
-    doc.write_text("".join(f"## {record['locator']['heading']}\n\n```text\n实际提示词 {record['id']}\n```\n\n" for record in records), encoding="utf-8")
+    doc.write_text("".join(f"## {record['locator']['heading']}\n\n```text\n{(prompt_text or {}).get(record['id'], '实际提示词 '+record['id'])}\n```\n\n" for record in records), encoding="utf-8")
     dump(root / rp, {"schema_version":2, "artifact_id":artifact, "workline":wl, "phase":phase,
                      "kind":kind, "revision":revision, "document":{"path":md,"sha256":digest(doc)}, "records":records})
     return {"artifact_id":artifact,"phase_anchor":"N2D-"+phase,"path":md,"record_path":rp,"kind":kind,
@@ -149,6 +149,66 @@ class LayoutTests(unittest.TestCase):
         obj["revision"]="r2";dump(p,obj);artifacts[0].update(record_sha256=digest(p),revision="r2")
         self.publish(artifacts,expected=1)
         self.assertEqual(digest(self.state),prior)
+
+    def test_registered_video_capacity_and_shot_integrity(self):
+        # Explicit P11 shot and P12 wiring fixture; no redundant input JSON prompt.
+        board = rec("BOARD","storyboard",{"scene_id":"SC000001","ordered_shots":[
+            {"shot_id":"SC000001-SH0001","duration_budget_ms":16000,"phase_ids":["PH1"],
+             "locator":{"heading":"BOARD","block":0},"professional_refs":[],"sound_refs":[],
+             "camera":{"shot_size":"中景","equivalent_focal_mm":50,"angle":"平视","movement":"固定","purpose":"交代位置"}}],
+            "entry_state":{},"exit_state":{},"state_events":[],"style_ref":{},
+            "white_block_check":{"required":False,"trigger_codes":[],"evidence_locator":{"heading":"BOARD","block":0}}})
+        plan=rec("WIRING","reference_plan",{"segment_ref":ref("video","SEG000001"),
+            "reference_plan":[],"reference_bindings":[]})
+        segment=rec("SEG000001","generation_segment",{"model_key":"seedance-2.5","planned_generation_duration_ms":6000,
+            "entry_state_ref":ref("board","BOARD"),"exit_state_ref":ref("board","BOARD"),
+            "reference_plan_ref":ref("wiring","WIRING"),"ordered_spans":[{"span_id":"S1","shot_ref":"SC000001-SH0001",
+            "source_domain":"shot:SC000001-SH0001","source_interval":{"domain":"shot:SC000001-SH0001","start_ms":0,"end_ms":6000},
+            "local_interval":{"domain":"segment","start_ms":0,"end_ms":6000},"phase_refs":["PH1"]}],
+            "white_block_checks":[{"scene_id":"SC000001","entry_span_id":"S1","trigger_codes":[],"required":False,"entry_white_ref":None}],
+            "sound_refs":[],"voice_refs":[],"style_ref":{},"shot_map":[]})
+        # Choose actual registered adapter in this repo.
+        segment["data"]["model_key"]="happywan"
+        fixtures=[pair(self.staging,"P11","storyboard","board","SC000001.md",[board]),
+                  pair(self.staging,"P12","reference_plan","wiring","SC000001-wiring.md",[plan]),
+                  pair(self.staging,"P12","generation_segments","video","SC000001-video.md",[segment])]
+        self.publish(fixtures)
+        result=self.run_cli("compile","video","--config",self.config,"--workline","line-a","--artifact","video","--record","SEG000001")
+        self.assertEqual(result["result"]["capacity_match"]["model_key"],"happywan")
+        self.assertEqual(result["result"]["prompt"],"实际提示词 SEG000001")
+        # Exceed confirmed 45-second limit while all other registered structure stays unchanged.
+        segment["data"]["planned_generation_duration_ms"]=46000
+        plan["data"]["segment_ref"]["revision"]="r2"
+        segment["data"]["reference_plan_ref"]["revision"]="r2"
+        fixtures[1]=pair(self.staging,"P12","reference_plan","wiring","SC000001-wiring.md",[plan],revision="r2")
+        fixtures[2]=pair(self.staging,"P12","generation_segments","video","SC000001-video.md",[segment],revision="r2")
+        self.publish(fixtures)
+        result=self.run_cli("compile","video","--config",self.config,"--workline","line-a","--artifact","video","--record","SEG000001",expected=1)
+        self.assertEqual(result["diagnostics"][0]["code"],"MODEL_DURATION_EXCEEDED")
+
+    def test_white_state_rejects_previous_holder(self):
+        import sys
+        sys.path.insert(0,str(CLI.parent))
+        import production
+        from production_records import white_state_at, require_matching_white
+        from production_state import Error
+        scene=ref("scenes","TARGET")
+        actor=ref("actors","ACTOR")
+        prop=ref("props","PROP")
+        occupant={"identity_ref":actor,"location_anchors":["steps","pillar"],"facing":"north","head_facing":"north",
+                  "gaze_target":"door","pose":"stand","held_prop_refs":[prop]}
+        held={"prop_ref":prop,"holder_ref":actor,"position":"hand","state":"closed"}
+        entry={"scene_ref":scene,"geometry_anchors":["steps","pillar"],"occupants":[occupant],"prop_positions":[held]}
+        board={"ordered_shots":[{"shot_id":"SC000001-SH0001","phase_ids":[]},{"shot_id":"SC000001-SH0002","phase_ids":[]}],
+               "entry_state":entry,"state_events":[{"id":"E1","instance_ref":"PROP","story_order":1,
+                   "shot_or_phase_ref":{"kind":"shot","id":"SC000001-SH0001"},"changes":{"position":{"from":"hand","to":"table"}}}]}
+        target={"template_id":"WHITE-BLOCK","white_block":{**entry,"state_key":"entry1","occupants":[dict(occupant,marker_color="blue")]}}
+        entry1=white_state_at(board,{"shot_ref":"SC000001-SH0001","source_interval":{"start_ms":0}})
+        require_matching_white(entry1,target)
+        entry2=white_state_at(board,{"shot_ref":"SC000001-SH0002","source_interval":{"start_ms":0}})
+        with self.assertRaises(Error) as error:
+            require_matching_white(entry2,target)
+        self.assertEqual(error.exception.code,"WHITE_BLOCK_ENTRY_STATE_MISMATCH")
 
     def test_invalid_figure_target_blocks_publication(self):
         artifacts=self.fixtures()

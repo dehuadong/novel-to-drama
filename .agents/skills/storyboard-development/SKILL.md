@@ -49,7 +49,7 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 ## 产物归档、查找与跨阶段回退
 
 ### 固定归档位置
-P11 正式分镜固定为 P11-storyboards/<WL>/SC000001.md（一场一文件，SC六位稳定编号）；实际生产面板使用 panels/SC000001.md，独立审查使用 reviews/SC000001.md；每文件与 records/<WL>/P11/ 下同相对路径 JSON 一一对应，不使用分集源稿、批次号或旧路径回落。
+output_paths.storyboards 固定为 P11-storyboards；P11 正式分镜固定为 P11-storyboards/<WL>/SC000001.md（一场一文件，SC六位稳定编号）；实际生产面板使用 panels/SC000001.md，独立审查使用 reviews/SC000001.md；每文件与 records/<WL>/P11/ 下同相对路径 JSON 一一对应，不使用分集源稿、批次号或旧路径回落。
 
 逐镜文字分镜保存在固定场 Markdown，世界状态入口/事件/出口、面板映射及引用保存在对应独立 JSON；不另建状态台账。MD/JSON 对以同一 storyboard artifact 登记，禁止 Markdown 内嵌机器记录。
 

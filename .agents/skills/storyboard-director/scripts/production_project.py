@@ -89,7 +89,9 @@ def records(config, workline, *, grants=None):
     from production_records import read_pair, locator_text, workline as check_workline, validate_links
     check_workline(workline)
     data, root = load_config(config)
-    state = checked_state(data, read_json(inside(root, data["state_file"])), root)
+    if data["scope"].get("workline") not in (None,workline):
+        raise ConfigError("PROJECT_SCOPE_MISMATCH",workline)
+    state = checked_state(data, read_json(inside(root, data["state_file"])), root, workline)
     result, diagnostics, seen = [], [], set()
     if grants is None:
         grants = {}
@@ -130,7 +132,7 @@ def records(config, workline, *, grants=None):
                 diagnostics.append({"code": "STALE_REFERENCE", "id": row["id"], "ref": ref})
             if "selector" in ref:
                 diagnostics.append({"code": "SELECTOR_COVERAGE_UNVERIFIED", "id": row["id"], "ref": ref})
-    validate_links(result, workline, grants)
+    validate_links(result, workline, grants, diagnostics)
     if not result:
         diagnostics.append({"code": "NO_INDEXED_RECORDS"})
     return data, root, result, diagnostics
@@ -171,6 +173,20 @@ def build_refs(row):
     """Read existing explicit references; sound links are not implicit build edges."""
     payload = row["payload"]
     refs = list(payload.get("uses", []))
+    # Structured dependencies belong to their owning record; avoid importing
+    # identity/back-reference fields (e.g. wiring.segment_ref) as build cycles.
+    fields = {"asset":("source_refs",),"variant":("source_refs","parent_asset_ref"),
+              "image_target":("source_refs","asset_ref"),"storyboard":("style_ref",),
+              "generation_segment":("style_ref","voice_refs","sound_refs"),
+              "reference_plan":(),"previs_prompt":("style_ref","segment_ref"),
+              "delivery_manifest":("artifact_refs",),"delivery_review":("manifest_ref",)}
+    for key in fields.get(row["kind"],()):
+        value=payload.get(key)
+        for item in value if isinstance(value,list) else [value]:
+            if isinstance(item,dict) and "artifact_id" in item:
+                refs.append(item)
+    if row["kind"] == "reference_plan":
+        refs.extend(item["ref"] for item in payload.get("reference_plan",[]) if isinstance(item,dict) and isinstance(item.get("ref"),dict))
     if row["kind"] == "generation_segment":
         segment = payload.get("segment", payload)
         if isinstance(segment, dict):
@@ -178,7 +194,7 @@ def build_refs(row):
                         if isinstance(segment.get(k), dict))
             refs.extend(item["ref"] for item in segment.get("reference_plan", [])
                         if isinstance(item, dict) and isinstance(item.get("ref"), dict))
-    return refs
+    return list({json.dumps(r,sort_keys=True,ensure_ascii=False):r for r in refs}.values())
 
 
 def _declared_refs(row):

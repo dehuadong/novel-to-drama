@@ -49,7 +49,7 @@ P12消费P10已验收的视觉资产/风格及P11已验收的文字分镜、状�
 ## 阶段产物归档、查找与专业回退
 
 ### 固定归档位置
-P12 固定目录 P12-video-prompts/<WL>/，每 UNIT 对应 <UNIT>-video.md、<UNIT>-wiring.md、<UNIT>-previs.md 及 records/<WL>/P12/ 同名 JSON；分集 UNIT 为 EP 四位编号，非分集为 SC 六位编号。禁止临时目录命名及旧路径回落。
+output_paths.video_prompts 固定为 P12-video-prompts；P12 固定目录 P12-video-prompts/<WL>/，每 UNIT 对应 <UNIT>-video.md、<UNIT>-wiring.md、<UNIT>-previs.md 及 records/<WL>/P12/ 同名 JSON；分集 UNIT 为 EP 四位编号，非分集为 SC 六位编号。禁止临时目录命名及旧路径回落。
 
 既有产物先从 production 状态文件 `artifacts` 登记读取真实路径，再通过现有 `project query` 查询稳定ID和版本；不得扫描无关目录、按文件名猜路径或把查询失败直接解释为素材不存在。出现未登记、无匹配或路径诊断时，先核对状态文件、真实文件路径、独立 record_path、摘要与 locator，再判断是否需要补充。更新时只改动P12所属文件及必要的既有产物登记。
 

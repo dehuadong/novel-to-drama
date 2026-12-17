@@ -42,4 +42,4 @@ P12段内声音/对白事实仍以P12专业源及剧本为准；P13只设计独�
 
 ## 正式产物归档
 
-Schema 2 固定路径：P13-audio-prompts/<WL>/voice-profiles.md 与 <UNIT>-audio.md；对应 records/<WL>/P13/ 同名 JSON。 按 storyboard-director/references/p0-production-contract.md 一一配对登记，不内嵌机器 JSON 或建立第二套产物目录。
+Schema 2 固定路径：P13-audio-prompts/<WL>/voice-profiles.md 与 <UNIT>-audio.md；对应 records/<WL>/P13/ 同名 JSON。 按 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 一一配对登记，不内嵌机器 JSON 或建立第二套产物目录。

@@ -15,6 +15,7 @@ import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
 import production  # Register production specialist modules.
 from production_project import records
+from test_production_layout_v2 import pair, rec, CATEGORIES
 from production_video import compile_video, validate_segment, validate_segment_sources
 
 
@@ -27,34 +28,34 @@ def storyboard_payload():
     return {
         "id": "BOARD-001", "kind": "storyboard", "schema_version": 1,
         "scope": {"project": "demo", "workline": "line-a"},
-        "scenes": [{"id": "SCENE-001"}],
-        "beats": [{"id": "BEAT-001", "scene_ref": "SCENE-001",
+        "scenes": [{"id": "SC000001"}],
+        "beats": [{"id": "BEAT-001", "scene_ref": "SC000001",
                    "script_refs": ["script:scene:001"], "narrative_function": "advance"}],
         "actions": [],
-        "shots": [{"id": "SHOT-001", "scene_ref": "SCENE-001", "beat_refs": ["BEAT-001"],
+        "shots": [{"id": "SC000001-SH0001", "scene_ref": "SC000001", "beat_refs": ["BEAT-001"],
                    "edit_order": 1, "camera": {"world_direction": "toward-door",
                    "screen_left_right": "subject-on-screen-left", "distance": None},
                    "state_event_refs": []}],
-        "phases": [{"id": "PHASE-001", "shot_refs": ["SHOT-001"]}],
+        "phases": [{"id": "PHASE-001", "shot_refs": ["SC000001-SH0001"]}],
         "instances": [], "state_events": [], "panels": []
     }
 
 
 def segment_payload():
     return {
-        "id": "SEGMENT-001", "kind": "generation_segment", "schema_version": 1,
+        "id": "SEG000001", "kind": "generation_segment", "schema_version": 1,
         "scope": {"project": "demo", "workline": "line-a"},
         "source_versions": {"storyboard": "story-r2"},
         "segment": {
-            "id": "SEGMENT-001",
+            "id": "SEG000001",
             "model_key": "happywan",
             "planned_generation_duration_ms": 6000,
             "entry_state_ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
             "exit_state_ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
             "reference_plan_ref": ref("p12-reference-plan", "plan-r1", "REFPLAN-001"),
             "ordered_spans": [{
-                "shot_ref": "SHOT-001", "source_domain": "shot:SHOT-001",
-                "source_interval": {"domain": "shot:SHOT-001", "start_ms": 0, "end_ms": 6000},
+                "shot_ref": "SC000001-SH0001", "source_domain": "shot:SC000001-SH0001",
+                "source_interval": {"domain": "shot:SC000001-SH0001", "start_ms": 0, "end_ms": 6000},
                 "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 6000},
                 "phase_refs": ["PHASE-001"]
             }],
@@ -66,7 +67,7 @@ def segment_payload():
                 "status": "planned"
             }],
             "reference_bindings": [{
-                "segment_id": "SEGMENT-001", "logical_id": "CHAR-A", "local_token": "@图1", "order": 0
+                "segment_id": "SEG000001", "logical_id": "CHAR-A", "local_token": "@图1", "order": 0
             }],
             "sound_refs": []
         },
@@ -93,29 +94,42 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.config = self.root / "production-project.json"
         self.config.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
 
-        assets = [
-            {"id": "CHAR-001", "kind": "asset", "aliases": ["甲"]},
-            {"id": "PROP-001", "kind": "asset", "aliases": ["杯"]}
-        ]
-        board = storyboard_payload()
-        plan = {"id": "REFPLAN-001", "kind": "reference_plan",
-                "scope": {"project": "demo", "workline": "line-a"}}
-        segment = segment_payload()
-        other_asset = {"id": "CHAR-001", "kind": "asset", "aliases": ["other-line"]}
-
-        def write_records(filename, rows):
-            blocks = []
-            for row in rows:
-                blocks.append("<!-- N2D-RECORD: " + row["id"] + " -->\n\n"
-                              + "```json\n" + json.dumps(row, ensure_ascii=False) + "\n```\n")
-            (self.root / filename).write_text("\n".join(blocks), encoding="utf-8")
-
-        write_records("assets.md", assets)
-        write_records("storyboard.md", [board])
-        write_records("reference-plan.md", [plan])
-        write_records("segments.md", [segment])
-        write_records("other-assets.md", [other_asset])
-        state = {'artifacts': [{'artifact_id': 'p10-assets', 'path': 'assets.md', 'revision': 'asset-r1', 'kind': 'asset_inventory', 'workline': 'line-a'}, {'artifact_id': 'p11-storyboard', 'path': 'storyboard.md', 'revision': 'story-r2', 'kind': 'storyboard', 'workline': 'line-a'}, {'artifact_id': 'p12-reference-plan', 'path': 'reference-plan.md', 'revision': 'plan-r1', 'kind': 'reference_plan', 'workline': 'line-a'}, {'artifact_id': 'p12-segments', 'path': 'segments.md', 'revision': 'segment-r1', 'kind': 'generation_segments', 'workline': 'line-a'}, {'artifact_id': 'other-line-assets', 'path': 'other-assets.md', 'revision': 'other-r1', 'kind': 'asset_inventory', 'workline': 'line-b'}], 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}
+        def asset(ident, aliases, category="protagonists"):
+            return rec(ident,"asset",{"asset_id":ident,"category":category,"template_id":"CHAR-4","reference_roles":[],"source_refs":[],"aliases":aliases})
+        def target(ident, parent, wl="line-a", aid="p10-assets", rev="asset-r1"):
+            return rec(ident,"image_target",{"asset_id":parent,"category":"protagonists","template_id":"CHAR-4",
+                         "reference_roles":["identity"],"source_refs":[],"asset_ref":ref(aid,rev,parent,wl)})
+        board=storyboard_payload()
+        board_data={k:v for k,v in board.items() if k not in ("id","kind","uses")}
+        board_data.update(scene_id="SC000001",ordered_shots=[{"shot_id":"SC000001-SH0001","duration_budget_ms":45000,
+            "phase_ids":["PHASE-001"],"locator":{"heading":"BOARD-001","block":0},"professional_refs":[],"sound_refs":[],
+            "camera":{"shot_size":"中景","equivalent_focal_mm":50,"angle":"平视","movement":"固定","purpose":"人物动作"}}],
+            entry_state={},exit_state={},style_ref={},white_block_check={"trigger_codes":[],"required":False,"evidence_locator":"BOARD-001"})
+        segment=segment_payload()
+        seg_data=deepcopy(segment["segment"])
+        seg_data.pop("id")
+        refs=seg_data.pop("reference_plan")
+        bindings=seg_data.pop("reference_bindings")
+        # Planned image references use fixed figure mapping; mounting is not claimed.
+        refs[0].update(figure_number=1,excluded_roles=["pose"])
+        seg_data["ordered_spans"][0]["span_id"]="SP1"
+        seg_data.update(style_ref={},voice_refs=[],shot_map=[],white_block_checks=[{"scene_id":"SC000001","entry_span_id":"SP1",
+                       "trigger_codes":[],"required":False,"entry_white_ref":None}])
+        plan_data={"segment_ref":ref("p12-segments","segment-r1","SEG000001"),"reference_plan":refs,"reference_bindings":bindings}
+        inv=rec("INV","inventory",{"unit_ids":["SC000001"],"scene_ids":["SC000001"],
+                 "category_counts":{x:int(x=="protagonists") for x in CATEGORIES},"asset_ids":["CHAR-PARENT"],
+                 "image_figures":[{"figure_number":1,"image_target_ref":ref("p10-assets","asset-r1","CHAR-001"),"state":"active"}],
+                 "white_block_checks":[{"scene_id":"SC000001","trigger_codes":[],"required":False,"evidence_locator":"INV"}]})
+        articles=[asset("CHAR-PARENT",["甲"]),target("CHAR-001","CHAR-PARENT"),asset("PROP-001",["杯"])]
+        artifacts=[
+            pair(self.root,"P10","asset_supplement","p10-assets","characters/protagonists.md",articles,revision="asset-r1"),
+            pair(self.root,"P10","asset_inventory","p10-inventory","inventory.md",[inv],revision="asset-r1"),
+            pair(self.root,"P11","storyboard","p11-storyboard","SC000001.md",[rec("BOARD-001","storyboard",board_data)],revision="story-r2"),
+            pair(self.root,"P12","reference_plan","p12-reference-plan","SC000001-wiring.md",[rec("REFPLAN-001","reference_plan",plan_data)],revision="plan-r1"),
+            pair(self.root,"P12","generation_segments","p12-segments","SC000001-video.md",[rec("SEG000001","generation_segment",seg_data)],revision="segment-r1"),
+            pair(self.root,"P10","asset_supplement","other-line-assets","characters/protagonists.md",[asset("CHAR-001",["other-line"])],revision="other-r1",wl="line-b")]
+        self.artifacts=artifacts
+        state = {'artifacts': artifacts, 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}
         (self.root / "production-state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
         self.data, self.project_root, self.rows, self.project_diagnostics = records(self.config, "line-a")
         self.segment = segment
@@ -125,7 +139,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         from production_audio import compile_audio
         from production_storyboard import validate
         scope = {"project": "demo", "workline": "line-a"}
-        sound = {"id": "SOUND-001", "kind": "sound_event", "source_ref": "SHOT-001",
+        sound = {"id": "SOUND-001", "kind": "sound_event", "source_ref": "SC000001-SH0001",
                  "interval": {"domain": "segment", "start_ms": 0, "end_ms": 6000,
                               "status": "planned"}, "description": "室内环境声"}
         def write_record(path, row):
@@ -134,7 +148,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                             encoding="utf-8")
         write_record(self.root / "audio.md", sound)
         cue = {"id": "CUE-001", "kind": "bgm_cue", "cue_id": "CUE-001",
-               "cue_version": "1", "scope_ref": {"scene": "SCENE-001"},
+               "cue_version": "1", "scope_ref": {"scene": "SC000001"},
                "narrative_function": "场末收束", "music_state": "exit",
                "source_layer": "P13", "relation_to_p12": "none", "time_basis": "unset",
                "cue_design_status": "planned", "audio_asset_status": "not_created",
@@ -165,7 +179,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                   "revision": "script-r1", "record_id": "SCRIPT", "selector": "/text",
                   "sha256": hashlib.sha256((self.root / "script.md").read_bytes()).hexdigest()}, script)]
         for ident, body in (("CHAR-001", "甲的人物资产设计"), ("BOARD-001", "甲放下杯的分镜"),
-                            ("REFPLAN-001", "人物身份参考映射"), ("SEGMENT-001", video),
+                            ("REFPLAN-001", "人物身份参考映射"), ("SEG000001", video),
                             ("SOUND-001", audio),
                             ("CUE-001", compile_audio({"schema_version": 1, "scope": scope,
                                 "records": [by_id["CUE-001"]]})["prompt"])):
@@ -188,7 +202,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(result["status"], "OK")
         self.assertEqual(result["coverage"]["covered"], 7)
         self.assertEqual({r["record_id"] for r in result["input_versions"]["resolved"]},
-                         {"SCRIPT", "CHAR-001", "BOARD-001", "REFPLAN-001", "SEGMENT-001", "SOUND-001", "CUE-001"})
+                         {"SCRIPT", "CHAR-001", "BOARD-001", "REFPLAN-001", "SEG000001", "SOUND-001", "CUE-001"})
         self.assertEqual(result["result"]["acceptance_status"], "NOT_ACCEPTED")
         self.assertEqual(result["result"]["semantic_status"], "NEEDS_REVIEW")
         self.assertEqual(result["result"]["media_readiness"], "NOT_APPLICABLE")
@@ -223,59 +237,61 @@ class P10P11P12IntegrationTests(unittest.TestCase):
 
     def test_image_cli_project_reference_and_output_protection(self):
         from production_templates import compile_template
-        slots = compile_template("CHAR-4")["slots"]
-        values = {slot["name"]: "已确认描述" for slot in slots if slot["required"]}
-        values[next(iter(values))] = "保持所附人物的身份特征"
-        data = {"schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
-                "template_id": "CHAR-4", "values": values,
-                "references": [{"asset": "CHAR-001", "role": "identity", "status": "planned",
-                                "ref": ref("p10-assets", "asset-r1", "CHAR-001")}]}
+        from test_production_layout_v2 import digest
+        slots=compile_template("CHAR-4")["slots"]
+        values={slot["name"]:"已确认描述" for slot in slots if slot["required"]}
+        body=compile_template("CHAR-4",values)["prompt"]
+        a=self.artifacts[0]
+        doc=json.loads((self.root/a["record_path"]).read_text())
+        parent_ref=ref("p10-assets","asset-r1","CHAR-PARENT")
+        def register(source,body):
+            doc["records"][1]["uses"]=[source]
+            a.update(pair(self.root,"P10","asset_supplement","p10-assets","characters/protagonists.md",doc["records"],
+                          revision="asset-r1",prompt_text={"CHAR-001":body}))
+            state_path=self.root/"production-state.json"
+            state=json.loads(state_path.read_text());state["artifacts"][0]=a
+            state_path.write_text(json.dumps(state))
+        register(parent_ref,body)
         def invoke(*extra):
-            return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"),
-                                   "compile", "image", "--input", "-", "--config", str(self.config),
-                                   "--workline", "line-a", *extra], input=json.dumps(data),
-                                  capture_output=True, text=True, encoding="utf-8")
-        original = (self.root / "assets.md").read_bytes()
-        run = invoke()
-        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        result = json.loads(run.stdout)
-        self.assertEqual(result["input_versions"]["resolved"][0]["record_id"], "CHAR-001")
-        self.assertNotEqual(invoke("--output", str(self.root / "assets.md")).returncode, 0)
-        self.assertEqual((self.root / "assets.md").read_bytes(), original)
-        values[next(iter(values))] = "参考[REF:CHAR-001]"
-        self.assertNotEqual(invoke().returncode, 0)
-        values[next(iter(values))] = "保持所附人物的身份特征"
-        data["references"][0]["ref"]["revision"] = "old"
-        self.assertNotEqual(invoke().returncode, 0)
-        data["references"][0]["ref"] = ref("other-line-assets", "other-r1", "CHAR-001", "line-b")
-        self.assertNotEqual(invoke().returncode, 0)
+            return self.invoke_cli("compile","image","--config",self.config,"--workline","line-a","--artifact","p10-assets","--record","CHAR-001",*extra)
+        original=(self.root/a["path"]).read_bytes()
+        run=invoke()
+        self.assertEqual(run.returncode,0,run.stdout+run.stderr)
+        result=json.loads(run.stdout)
+        self.assertEqual({r["record_id"] for r in result["input_versions"]["resolved"]},{"CHAR-001","CHAR-PARENT"})
+        for key in ("path","record_path"):
+            prior=(self.root/a[key]).read_bytes()
+            self.assertNotEqual(invoke("--output",self.root/a[key]).returncode,0)
+            self.assertEqual((self.root/a[key]).read_bytes(),prior)
+        self.assertEqual((self.root/a["path"]).read_bytes(),original)
+        register(parent_ref,"参考[REF:CHAR-001]")
+        self.assertNotEqual(invoke().returncode,0)
+        register(dict(parent_ref,revision="old"),body)
+        self.assertNotEqual(invoke().returncode,0)
+        register(ref("other-line-assets","other-r1","CHAR-001","line-b"),body)
+        self.assertNotEqual(invoke().returncode,0)
 
     def test_project_style_source_resolution(self):
         from production_compile import compile_prompt
-        baseline = compile_prompt("image", {"schema_version": 1, "asset_type": "static_vfx",
-            "prompt": "真人写实静态光团。", "style_ref": {"id": "09", "version": "1"}})["style_baseline"]
-        source = self.root / "assets.md"
-        content = source.read_text(encoding="utf-8")
-        source.write_text(content.replace('"aliases": ["甲"]', '"aliases": ["甲"], "style_baseline": ' +
-            json.dumps(baseline, ensure_ascii=False)), encoding="utf-8")
-        data = segment_payload()
-        data["style_ref"] = {"id": "09", "version": "1"}
-        data["inherited_style"] = baseline
-        data["style_source_ref"] = ref("p10-assets", "asset-r1", "CHAR-001")
+        baseline=compile_prompt("image",{"schema_version":1,"asset_type":"static_vfx","prompt":"真人写实静态光团。","style_ref":{"id":"09","version":"1"}})["style_baseline"]
+        baseline["confirmation_source"]="fixture user confirmation"
+        style=rec("STYLE","style",{"style_ref":baseline,"slot_decisions":[]})
+        state_path=self.root/"production-state.json"
+        state=json.loads(state_path.read_text())
+        state["artifacts"].append(pair(self.root,"P10","style_baseline","p10-style","style.md",[style]))
+        state_path.write_text(json.dumps(state))
+        data=segment_payload()
+        data["style_ref"]=ref("p10-style","r1","STYLE")
         def invoke():
-            return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "compile", "video",
-                "--input", "-", "--config", str(self.config), "--workline", "line-a"],
-                input=json.dumps(data), capture_output=True, text=True, encoding="utf-8")
-        run = invoke()
-        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
-        result = json.loads(run.stdout)["result"]
-        self.assertEqual(result["style_inheritance_status"], "RECORD_MATCHED")
-        self.assertEqual(result["style_source"]["record_id"], "CHAR-001")
-        for bad in (ref("p10-assets", "old", "CHAR-001"),
-                    ref("other-line-assets", "other-r1", "CHAR-001", "line-b"),
-                    ref("p10-assets", "asset-r1", "PROP-001")):
-            data["style_source_ref"] = bad
-            self.assertNotEqual(invoke().returncode, 0)
+            return self.registered_video_cli(("compile","video"),data)
+        run=invoke()
+        self.assertEqual(run.returncode,0,run.stdout+run.stderr)
+        result=json.loads(run.stdout)["result"]
+        self.assertEqual(result["style_inheritance_status"],"RECORD_MATCHED")
+        self.assertEqual(result["style_source"]["record_id"],"STYLE")
+        for bad in (ref("p10-style","old","STYLE"),ref("other-line-assets","other-r1","CHAR-001","line-b"),ref("p10-assets","asset-r1","PROP-001")):
+            data["style_ref"]=bad
+            self.assertNotEqual(invoke().returncode,0)
 
     def test_compiled_style_baseline_inheritance(self):
         from production_compile import compile_prompt
@@ -285,7 +301,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             "style_ref": {"id": "09", "version": "1"}})
         baseline = image["style_baseline"]
         board = storyboard_payload()
-        board["panels"] = [{"id": "PANEL-001", "source_refs": [{"kind": "shot", "id": "SHOT-001"}],
+        board["panels"] = [{"id": "PANEL-001", "source_refs": [{"kind": "shot", "id": "SC000001-SH0001"}],
                             "selection_kind": "production"}]
         preview = {"schema_version": 1, "storyboard": board,
                    "source_versions": {"storyboard": "story-r2"},
@@ -345,8 +361,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         state_path.write_text(json.dumps(state), encoding="utf-8")
         first = self.segment
         second = segment_payload()
-        second["segment"]["id"] = "SEGMENT-002"
-        second["segment"]["reference_bindings"][0]["segment_id"] = "SEGMENT-002"
+        second["segment"]["id"] = "SEG000002"
+        second["segment"]["reference_bindings"][0]["segment_id"] = "SEG000002"
         second["segment"]["reference_plan"][0]["ref"] = ref(
             "p10-independent", "independent-r1", "CHAR-002")
         second["sections"]["核心人物"] = "乙，沿用已确认造型。"
@@ -380,7 +396,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         package = {"scope": {"project": "demo", "workline": "line-a"},
                    "ordered_batches": [
                        {"id": "video", "artifact_refs": [{
-                           "ref": ref("p12-segments", "segment-r1", "SEGMENT-001"),
+                           "ref": ref("p12-segments", "segment-r1", "SEG000001"),
                            "covers_target_ids": ["video-target"]}]},
                        {"id": "independent", "artifact_refs": [{
                            "ref": ref("p11-storyboard", "story-r2", "BOARD-001"),
@@ -396,7 +412,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                               capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
         result = json.loads(proc.stdout)["result"]
-        self.assertEqual({row["id"] for row in result["records"]}, {"CHAR-001", "SEGMENT-001"})
+        self.assertEqual({row["id"] for row in result["records"]}, {"CHAR-001", "SEG000001"})
         self.assertEqual(result["affected_batches"], [
             {"id": "video", "target_ids": ["video-target"]}])
         self.assertEqual(snapshots, {p: p.read_bytes() for p in snapshots})
@@ -560,6 +576,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
 
 
     def run_video_check(self, payload, *args):
+        if "--workline" in args:
+            return self.registered_video_cli(("video-check",),payload)
         source = self.root / "segment-input.json"
         source.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
         return subprocess.run([
@@ -587,7 +605,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
     def test_video_check_cli_requires_config_and_workline_together(self):
         proc = self.run_video_check(self.segment, "--config", self.config)
         self.assertEqual(proc.returncode, 1)
-        self.assertEqual(json.loads(proc.stdout)["diagnostics"][0]["code"], "MISSING_FIELD")
+        self.assertEqual(json.loads(proc.stdout)["diagnostics"][0]["code"], "INVALID_PROJECT_COMPILE")
 
 
     def configure_video_model(self, key=None, source="confirmed"):
@@ -605,9 +623,65 @@ class P10P11P12IntegrationTests(unittest.TestCase):
              *map(str, args)], input=json.dumps(payload) if payload is not None else None,
             capture_output=True, text=True, encoding="utf-8")
 
+    def registered_video_cli(self, operation, data, extra=()):
+        """Publish a frozen synthetic candidate in an isolated project, then exercise real CLI."""
+        import shutil
+        from production_video import SECTIONS, render_section
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)/"project"
+            shutil.copytree(self.root,root)
+            config=root/"production-project.json"
+            state_path=root/"production-state.json"
+            state=json.loads(state_path.read_text())
+            # A different requested workline may not consume the registered segment.
+            wl=data["scope"]["workline"]
+            cfg=json.loads(config.read_text())
+            if data["scope"]["project"] != cfg["production_project_id"]:
+                # Explicit config identity mismatch, not silently rewriting candidate scope.
+                cfg["production_project_id"]=data["scope"]["project"]
+                config.write_text(json.dumps(cfg))
+            segment=deepcopy(data["segment"])
+            segment.pop("id")
+            references=segment.pop("reference_plan")
+            segment.pop("reference_bindings")
+            segment.setdefault("model_key",None)
+            for i,span in enumerate(segment["ordered_spans"],1):
+                span.setdefault("span_id","SP"+str(i))
+            # Independent image targets are explicit synthetic evidence for multiple requested views.
+            assets=state["artifacts"][0]
+            inv=state["artifacts"][1]
+            asset_doc=json.loads((root/assets["record_path"]).read_text())
+            inv_doc=json.loads((root/inv["record_path"]).read_text())
+            for i,item in enumerate(references,1):
+                item["excluded_roles"]=["pose"]
+                item["figure_number"]=i
+                if i>1:
+                    target=deepcopy(asset_doc["records"][1])
+                    target["id"]="TARGET-"+str(i)
+                    target["locator"]["heading"]=target["id"]
+                    asset_doc["records"].append(target)
+                    item["ref"]=ref("p10-assets","asset-r1",target["id"])
+                    inv_doc["records"][0]["data"]["image_figures"].append(
+                        {"figure_number":i,"image_target_ref":item["ref"],"state":"active"})
+            state["artifacts"][0]=pair(root,"P10","asset_supplement","p10-assets","characters/protagonists.md",asset_doc["records"],revision="asset-r1")
+            state["artifacts"][1]=pair(root,"P10","asset_inventory","p10-inventory","inventory.md",inv_doc["records"],revision="asset-r1")
+            segment.update(style_ref=data.get("style_ref",{}),voice_refs=[],shot_map=[],white_block_checks=[{"scene_id":"SC000001",
+                           "entry_span_id":segment["ordered_spans"][0]["span_id"],"trigger_codes":[],"required":False,"entry_white_ref":None}])
+            plan=rec("REFPLAN-001","reference_plan",{"segment_ref":ref("p12-segments","segment-r1","SEG000001"),
+                     "reference_plan":references,"reference_bindings":[]})
+            state["artifacts"][3]=pair(root,"P12","reference_plan","p12-reference-plan","SC000001-wiring.md",[plan],revision="plan-r1")
+            prompt="\n\n".join(f"【{name}】\n{render_section(data['sections'][name],name,data['segment'],[]).strip()}" for name in SECTIONS)
+            state["artifacts"][4]=pair(root,"P12","generation_segments","p12-segments","SC000001-video.md",
+                [rec("SEG000001","generation_segment",segment)],revision="segment-r1",prompt_text={"SEG000001":prompt})
+            state_path.write_text(json.dumps(state))
+            options=tuple(config if str(x)==str(self.config) else x for x in extra)
+            snapshot={p:p.read_bytes() for p in root.rglob("*") if p.is_file()}
+            proc=self.invoke_cli(*operation,"--config",config,"--workline",wl,"--artifact","p12-segments","--record","SEG000001",*options)
+            self.assertEqual(snapshot,{p:p.read_bytes() for p in root.rglob("*") if p.is_file()})
+            return proc
+
     def assert_video_cli(self, operation, data, code, *, project=True, extra=()):
-        args = ("--config", self.config, "--workline", "line-a") if project else ()
-        proc = self.invoke_cli(*operation, "--input", "-", *args, *extra, payload=data)
+        proc = self.registered_video_cli(operation,data,extra) if project else self.invoke_cli(*operation,"--input","-",*extra,payload=data)
         self.assertEqual(proc.returncode, code, proc.stdout + proc.stderr)
         return json.loads(proc.stdout)
 
@@ -778,8 +852,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
 
     def test_adjusted_reference_and_text_plan_recheck_same_project_sources(self):
         self.configure_video_model("seedance25")
-        sources = ("script.md", "assets.md", "storyboard.md", "reference-plan.md",
-                   "segments.md", "production-project.json", "production-state.json")
+        sources = ("script.md", *(a["path"] for a in self.artifacts), *(a["record_path"] for a in self.artifacts), "production-project.json", "production-state.json")
         source_bytes = {name: (self.root / name).read_bytes() for name in sources}
         original = segment_payload()
         del original["segment"]["model_key"]
@@ -859,7 +932,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             data["scope"] = scope
             for operation in (("compile", "video"), ("video-check",)):
                 result = self.assert_video_cli(operation, data, 1)
-                self.assertEqual(result["diagnostics"][0]["code"], "PACKAGE_SCOPE_MISMATCH")
+                self.assertIn(result["diagnostics"][0]["code"], ("STATE_SCOPE_MISMATCH","REGISTERED_RECORD_NOT_FOUND"))
         data = segment_payload()
         result = self.assert_video_cli(("compile", "video"), data, 1,
                                        extra=("--output", self.config))

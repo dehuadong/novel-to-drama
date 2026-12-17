@@ -77,15 +77,13 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
 
             state = root / "production-state.json"
             state.parent.mkdir(parents=True, exist_ok=True)
-            asset_record = root / "06-production-prompts/assets.md"
-            asset_record.parent.mkdir(parents=True, exist_ok=True)
-            consumed = hashlib.sha256(final_path.read_bytes()).hexdigest()
-            asset_record.write_text(
-                "<!-- N2D-RECORD: CHAR-01 -->\n\n```json\n"
-                + json.dumps({"id": "CHAR-01", "kind": "asset", "aliases": ["主角"], "scene_refs": [], "uses": [{"scope": {"project": "p9-routing-sample"}, "artifact_id": "script-input", "record_id": "SCRIPT", "revision": "line-a-final-r1", "sha256": consumed}]}, ensure_ascii=False)
-                + "\n```\n", encoding="utf-8"
-            )
-            state.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'p9-routing-sample', 'script_input': {'path':'05-screenplay-development/line-a/定稿/完整剧本.md','revision':'line-a-final-r1','read_only':True}, 'phases': [{'phase':'P10','lifecycle':'pending','review_status':'not_started'}], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'artifacts': [{'artifact_id': 'sample-assets', 'path': '06-production-prompts/assets.md', 'revision': 'r1', 'kind': 'asset_inventory', 'workline': 'line-a'}], 'open_questions': []}), encoding="utf-8")
+            from test_production_layout_v2 import pair, rec
+            consumed=hashlib.sha256(final_path.read_bytes()).hexdigest()
+            r=rec("CHAR-01","asset",{"asset_id":"CHAR-01","category":"protagonists","template_id":"CHAR-4","reference_roles":[],"source_refs":[],"aliases":["主角"],"scene_refs":[]})
+            r["uses"]=[{"scope":{"project":"p9-routing-sample"},"artifact_id":"script-input","record_id":"SCRIPT","revision":"line-a-final-r1","sha256":consumed}]
+            a=pair(root,"P10","asset_supplement","sample-assets","characters/protagonists.md",[r])
+            asset_record=root/a["path"]
+            state.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'p9-routing-sample', 'script_input': {'path':'05-screenplay-development/line-a/定稿/完整剧本.md','revision':'line-a-final-r1','read_only':True}, 'phases': [{'phase':'P10','lifecycle':'pending','review_status':'not_started'}], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'artifacts': [a], 'open_questions': []}), encoding="utf-8")
             config = root / "production-project.json"
             config.write_text(json.dumps({'schema_version': 2, 'production_project_id': 'p9-routing-sample', 'title': 'P9 exact script routing sample', 'production_root': '.', 'scope': {'enabled_phases':['P10']}, 'script_input': {'path':'05-screenplay-development/line-a/定稿/完整剧本.md','revision':'line-a-final-r1','scope':'all','external_read_only':False}, 'state_file': 'production-state.json', 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'production_spec': {}}, ensure_ascii=False), encoding="utf-8")
 

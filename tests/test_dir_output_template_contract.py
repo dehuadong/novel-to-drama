@@ -33,7 +33,7 @@ class DirOutputTemplateContractTests(unittest.TestCase):
 
     def test_existing_artifact_and_readonly_evidence_contracts_remain(self):
         for marker in (
-            "N2D-RECORD",
+            "独立 JSON 对",
             "storyboard artifact",
             "professional_review",
             "TASK_READONLY_EVIDENCE_REQUIRED",

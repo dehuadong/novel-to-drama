@@ -50,7 +50,7 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
     data, root = load_config(config_path)
     if part != "production" or phase not in data["scope"]["enabled_phases"]:
         raise ConfigError("PHASE_OUTSIDE_PART", phase)
-    state = checked_state(data, read_json(inside(root, data["state_file"])), root)
+    state = checked_state(data, read_json(inside(root, data["state_file"])), root, workline)
     checks = [{"id": "STATE_SCOPE", "status": "PASS"}]
     if part == "production":
         script = script_path(root, data)

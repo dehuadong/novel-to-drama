@@ -303,9 +303,12 @@ class StoryboardStructureTests(unittest.TestCase):
                        "scope": {"project": "demo", "workline": "line-a"},
                        "scenes": [{"id": "S1"}], "beats": [], "shots": [], "phases": [],
                        "instances": [], "state_events": [], "panels": []}
-            (root / "storyboard.md").write_text("<!-- N2D-RECORD: storyboard-v1 -->\n\n\x60\x60\x60json\n" +
-                json.dumps(payload, ensure_ascii=False) + "\n\x60\x60\x60\n\n## DIR narrative notes\nA Markdown section after the canonical N2D-RECORD JSON fence.\n", encoding="utf-8")
-            (root / "production-state.json").write_text(json.dumps({'artifacts': [{'artifact_id': 'p11-storyboard', 'path': 'storyboard.md', 'revision': '1', 'kind': 'storyboard', 'workline': 'line-a'}], 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-v1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
+            from test_production_layout_v2 import pair, rec
+            data={k:v for k,v in payload.items() if k not in ("id","kind")}
+            data.update(scene_id="SC000001",ordered_shots=[],entry_state={},exit_state={},style_ref={},
+                        white_block_check={"required":False,"trigger_codes":[],"evidence_locator":"storyboard-v1"})
+            a=pair(root,"P11","storyboard","p11-storyboard","SC000001.md",[rec("storyboard-v1","storyboard",data)],revision="1")
+            (root / "production-state.json").write_text(json.dumps({'artifacts': [a], 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-v1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}), encoding="utf-8")
             proc = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), "project", "query",
                 "--config", str(config), "--workline", "line-a", "--kind", "storyboard", "--id", "storyboard-v1"],
                 capture_output=True, text=True)

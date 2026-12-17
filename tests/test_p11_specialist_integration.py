@@ -326,13 +326,13 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             "DIR 诊断、授权修订与独立审查",
         ):
             self.assertIn(heading, body)
-        self.assertIn("N2D-RECORD", body)
+        self.assertIn("独立 JSON 对", body)
         self.assertIn("SHA-256", body)
         self.assertIn("scene/beat/shot", body)
         self.assertIn("不新增", body)
         self.assertIn("TASK_READONLY_EVIDENCE_REQUIRED", body)
         self.assertIn("professional_review", body)
-        self.assertIn("N2D-RECORD JSON 围栏之后", body)
+        self.assertNotIn("N2D-RECORD JSON 围栏", body)
         self.assertNotIn("generation_segment_id", body)
 
         decisions = (

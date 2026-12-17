@@ -92,7 +92,7 @@ P0-B 只提供已确认媒介、画幅、平台、时长等制作规格，不执
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config FILE --part production
 ```
 
-P10 固定根为项目根下 P10-assets/<WL>/，inventory.md、style.md 及实际类别文件按 storyboard-director/references/p0-production-contract.md 配对登记；禁止配置覆盖或默认回落。
+P10 固定根为项目根下 P10-assets/<WL>/，inventory.md、style.md 及实际类别文件按 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 配对登记；禁止配置覆盖或默认回落。
 
 新项目P10资产根按类别固定组织：
 

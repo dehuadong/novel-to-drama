@@ -210,7 +210,7 @@ def initialize(path, data, apply=False):
         return result
 
 
-def checked_state(data, state, root=None):
+def checked_state(data, state, root=None, requested_workline=None):
     schema(state, "state")
     if state["production_project_id"] != data["production_project_id"]:
         raise Error("STATE_SCOPE_MISMATCH", "project")
@@ -231,11 +231,12 @@ def checked_state(data, state, root=None):
         protected = {root / "production-project.json", root / "production-state.json",
                      (root / data["script_input"]["path"]).resolve()}
         for artifact in state["artifacts"]:
-            target = inside(root, artifact["path"])
-            if target in protected:
-                raise Error("PATH_COLLISION", str(target))
+            for field in ("path","record_path"):
+                target = inside(root, artifact[field])
+                if target in protected:
+                    raise Error("PATH_COLLISION", str(target))
         from production_records import validate_state_pairs
-        validate_state_pairs(root, state["artifacts"], state)
+        validate_state_pairs(root, state["artifacts"], state, requested_workline)
     return state
 
 
@@ -537,6 +538,7 @@ def horizontal_transition(data, root, state, action, request):
                         fields = ("instance_id", "task_id", "definition_version", "mode", "range",
                                   "script_revision", "script_sha256")
                         if (any(payload[k] != item[k] for k in fields)
+                                or payload["target_locator"] != item["locator"]
                                 or hashlib.sha256(raw).hexdigest() != ref["sha256"]
                                 or {r["artifact_id"]: r for r in payload["source_refs"]}
                                 != {r["artifact_id"]: r for r in item["source_refs"]}):
