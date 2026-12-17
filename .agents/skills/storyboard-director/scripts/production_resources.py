@@ -217,7 +217,7 @@ def _validate_capability_evidence(item):
         if not isinstance(record, dict):
             raise ConfigError("INVALID_MODEL_EVIDENCE", key + "." + field)
         status = record.get("status")
-        if status not in _MODEL_EVIDENCE_STATUSES:
+        if not isinstance(status, str) or status not in _MODEL_EVIDENCE_STATUSES:
             raise ConfigError("INVALID_MODEL_EVIDENCE", key + "." + field + ".status")
         value = item.get(field)
         if status == "unknown":
