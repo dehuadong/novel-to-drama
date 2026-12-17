@@ -31,10 +31,16 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 ### N2D-P10-T02 风格与模板选型
 
 
-读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE）。调用 `references/visual-style-and-character-assets.md` N2D-P10-M09 建立或继承八维风格基准；调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 确定适用模板及固定版式、背景和纯净纪律。已确认选型不重复询问；未决参数不冒充冻结规则。
+P0-B 只提供已确认媒介、画幅、平台、时长等制作规格，不执行风格选型，也不把风格列为建项必答项。P10-T01 必须先完成剧本/资产盘点和视觉需求提取；本任务随后读取获准剧本、T01产物、P0-B规格、项目已有风格记录及用户明确表达的偏好。不得只凭书名或题材标签推荐。
 
-输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果。
-输出：已确认或待决定的风格与模板选型。
+完整读取 `references/style-library-fit-and-selection.md`（N2D-STYLE-FIT）、`references/style-library-translation.md`（N2D-STYLE-TRANSLATE）和 `references/visual-style-and-character-assets.md` N2D-P10-M09。按 N2D-STYLE-FIT 的专业分析顺序建立剧本视觉需求画像，读取 catalog，按确认媒介过滤；从剧本实际视觉目标提炼风格库已登记的 technique_tags / narrative_tasks，调用 `production.py style recommend` 做确定性元数据匹配。recommend 仅提供候选排序证据，不是质量评分或用户决策状态。对少量相关候选逐一读取完整卡片，结合条件、风险、替代方案、来源验证状态及真实资产需求进行专业适配判断。
+
+当工具返回 UNRANKED 时，不得按ID顺序伪装推荐，也不得要求用户挑选；按视觉需求画像进行定向检索，专业比较少量相关完整卡片。只有媒介、用户明确偏好或不可逆视觉方向存在无法内部消解的真实冲突时才请求裁定。推荐本身不得触发 NEEDS_DECISION。项目已有 confirmed 风格必须校验后直接继承，不重复询问、不被候选覆盖。无兼容候选时说明原因，按既定媒介提出有依据的自定义风格路径，不随机生成候选或擅改媒介。
+
+调用 N2D-P10-M09 建立或继承八维风格基准；调用 N2D-P10-M03 确定适用模板及固定版式、背景和纯净纪律。确认后按 N2D-STYLE-TRANSLATE 记录 style_ref、版本、媒介分支、八维基准、实际采用槽、转译证据及确认来源，写入项目 style.md 并登记 production-state artifacts；未确认的候选/推荐不得伪装成项目基准。输出首选推荐及必要备选、剧本依据、匹配/排除原因、适用风险、验证状态、状态分类和可继承基准。
+
+输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线、获准剧本、P10-T01资产/视觉需求提取及既有风格记录。
+输出：剧本视觉需求画像、可解释的风格专业推荐、完整卡片适配证据、必要用户裁定及已确认/待确认的风格基准。
 <!-- N2D-P10-T03 -->
 ### N2D-P10-T03 人物资产提示词
 
