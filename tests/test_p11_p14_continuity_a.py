@@ -75,7 +75,7 @@ class PriorSegmentSourceTests(unittest.TestCase):
         self.assertIn("STATIC_REFERENCE_CONTINUITY_MODE", self.codes(validate_segment(self.target)))
 
     def test_ranges_must_be_in_bounds_points_or_full_clip(self):
-        item = self.dynamic_item(end=5900)
+        item = self.dynamic_item(start=5900, end=6000)
         self.target["segment"]["reference_plan"].append(item)
         self.assertIn("FIRST_FRAME_RANGE_NOT_POINT", self.codes(validate_segment(self.target)))
         item["continuity_mode"] = "reference"; item["media_type"] = "video"; item["source"]["start_ms"] = 0
@@ -128,6 +128,25 @@ class PriorSegmentSourceTests(unittest.TestCase):
         self.target["segment"]["reference_plan"].append(item)
         self.assertEqual(validate_segment(self.target)["status"], "OK")
         self.assertEqual(validate_segment_sources(self.target, self.rows)["status"], "OK")
+
+    def test_planned_source_uses_logical_slot_without_real_media_fields(self):
+        item = self.dynamic_item()
+        item["source"] = {"ref": copy.deepcopy(self.source_ref)}
+        self.target["segment"]["reference_plan"].append(item)
+        self.assertEqual(validate_segment(self.target)["status"], "OK")
+        self.assertEqual(validate_segment_sources(self.target, self.rows)["status"], "OK")
+        self.assertEqual(compile_video(self.target)["semantic_status"], "NEEDS_REVIEW")
+
+    def test_planned_source_uses_logical_at_anchor_even_without_upload(self):
+        item = self.dynamic_item(mode="extension", media="video")
+        item["source"] = {"ref": copy.deepcopy(self.source_ref)}
+        self.target["segment"]["reference_plan"].append(item)
+        self.target["segment"]["reference_bindings"].append(
+            {"segment_id": "SEG000002", "logical_id": "CONT-1", "local_token": "@视频1", "order": 1})
+        self.target["sections"]["站位声明"] += " @视频1（前段视频，仅用于向后延长，素材待提供）"
+        self.assertEqual(compile_video(self.target)["semantic_status"], "NEEDS_REVIEW")
+        item["source"]["start_ms"] = 0
+        self.assertIn("INVALID_CONTINUITY_RANGE", self.codes(validate_segment(self.target)))
 
 
 if __name__ == "__main__":
