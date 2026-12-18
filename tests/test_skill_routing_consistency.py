@@ -314,7 +314,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         defs = {x["id"]: x for x in json.loads((refs / "task-definitions.json").read_text(encoding="utf-8"))["tasks"]}
         t01, t05 = defs["N2D-P11-T01"], defs["N2D-P11-T05"]
         self.assertIn("n2d-p11-dir-t01", t01["required_resources"])
-        self.assertEqual(t01["dependencies"], ["N2D-P10-T05"])
+        self.assertEqual(t01["dependencies"], ["N2D-P10-T05", "N2D-P13-T01"])
         self.assertEqual(t05["dependencies"], ["N2D-P11-T04"])
         self.assertEqual(t05["optional_context_choices"]["director_narrative_review"], [True, False])
         self.assertEqual(t05["conditional_resources"][-1]["resource_id"], "n2d-p11-dir-t03")
@@ -409,7 +409,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         defs = json.loads((SKILL_ROOT / "storyboard-director/references/task-definitions.json").read_text(encoding="utf-8"))
         by_id = {item["id"]: item for item in defs["tasks"]}
         self.assertEqual(set(by_id["N2D-P13-T03"]["context_choices"]),
-                         {"bgm_cue_sheet", "music_search", "original_music_prompt"})
+                         {"music_search", "original_music_prompt"})
         self.assertEqual(set(by_id["N2D-P13-T04"]["context_choices"]), {"segment_audio", "music_cue"})
         self.assertNotIn("optional_context_choices", by_id["N2D-P13-T04"])
 

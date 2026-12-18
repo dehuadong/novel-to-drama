@@ -25,10 +25,10 @@ class StyleTaskAssemblyTests(unittest.TestCase):
             "N2D-P10-T02": {},
             "N2D-P10-T03": {"character_board": "char-4", "group_board": False, "appearance_variant": False},
             "N2D-P10-T04": {"scene_master": True, "scene_five": False,
-                            "prop_single": False, "prop_four": False, "empty_white": False, "scene_design": False, "prop_design": False,
+                            "prop_single": False, "prop_four": False, "empty_white": False, "standing_white": False, "scene_design": False, "prop_design": False,
                             "static_vfx": False, "continuity_review": False, "state_variant": False, "complex_space": False, "appearance_variant": False, "derivative_variants": False},
             "N2D-P10-T05": {"character_board": "none", "group_board": False, "scene_master": False, "scene_five": False,
-                "prop_single": False, "prop_four": False, "empty_white": False, "static_vfx": False, "continuity_review": False,
+                "prop_single": False, "prop_four": False, "empty_white": False, "standing_white": False, "static_vfx": False, "continuity_review": False,
                 "state_variant": False, "scene_design": False, "prop_design": False, "complex_space": False, "appearance_variant": False, "derivative_variants": False},
         }
         contexts["N2D-P11-T03"] = {"real_action": False, "martial_action": False, "fantasy_action": False, "style_fit": False}

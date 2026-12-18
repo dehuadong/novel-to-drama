@@ -18,10 +18,10 @@ def p10_context(task_id, context=None):
         "N2D-P10-T01": {"continuity_review": False},
         "N2D-P10-T03": {"character_board": "none", "group_board": False, "appearance_variant": False},
         "N2D-P10-T04": {"scene_master": False, "scene_five": False, "prop_single": False, "prop_four": False,
-            "empty_white": False, "scene_design": False, "prop_design": False, "static_vfx": False,
+            "empty_white": False, "standing_white": False, "scene_design": False, "prop_design": False, "static_vfx": False,
             "continuity_review": False, "state_variant": False, "complex_space": False, "derivative_variants": False},
         "N2D-P10-T05": {"character_board": "none", "group_board": False, "scene_master": False, "scene_five": False,
-            "prop_single": False, "prop_four": False, "empty_white": False, "static_vfx": False,
+            "prop_single": False, "prop_four": False, "empty_white": False, "standing_white": False, "static_vfx": False,
             "continuity_review": False, "state_variant": False, "scene_design": False, "prop_design": False,
             "complex_space": False, "appearance_variant": False, "derivative_variants": False},
     }

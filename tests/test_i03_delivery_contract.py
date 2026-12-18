@@ -1,0 +1,73 @@
+"""I03 delivery contract: upstream style/white-block/P13 prerequisites and resource assembly."""
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
+import production  # noqa: F401
+from production_resources import task, resource
+from test_n2d_resources import task_context
+
+
+def ids(task_id, context=None):
+    ctx = task_context(task_id)
+    ctx.update(context or {})
+    return {item["id"] for item in task(task_id, context=ctx)["resources"]}
+
+
+class I03DeliveryContractTests(unittest.TestCase):
+    def test_p10_standing_white_assembly_owns_the_template(self):
+        base = task_context("N2D-P10-T04")
+        selected = ids("N2D-P10-T04", {"standing_white": True})
+        self.assertIn("n2d-p10-m08", selected)
+        self.assertIn("n2d-p10-tpl-white-block", selected)
+        self.assertNotIn("n2d-p10-tpl-white-empty", selected)
+        empty = ids("N2D-P10-T04", {"empty_white": True})
+        self.assertIn("n2d-p10-tpl-white-empty", empty)
+        self.assertNotIn("n2d-p10-tpl-white-block", empty)
+        self.assertIn("standing_white", task("N2D-P10-T04", context=base)["context_choices"])
+        self.assertIn("standing_white", task_context("N2D-P10-T05"))
+
+    def test_voice_profile_baseline_runs_before_p11_and_p12(self):
+        self.assertEqual(task("N2D-P13-T01")["dependencies"], ["N2D-P10-T03"])
+        self.assertNotIn("N2D-P12-T05", task("N2D-P13-T01")["dependencies"])
+        self.assertIn("N2D-P12-T05", task("N2D-P13-T02")["dependencies"])
+        for task_id in ("N2D-P11-T01", "N2D-P12-T01", "N2D-P12-T03", "N2D-P12-T05"):
+            self.assertIn("N2D-P13-T01", task(task_id, context={})["dependencies"]
+                          if task_id == "N2D-P11-T01" else task(task_id)["dependencies"])
+
+    def test_p13_new_resources_and_always_required_audiovisual_presets(self):
+        for key in ("n2d-p13-audiovisual-presets", "n2d-p13-dialect-voice-control-dictionary"):
+            self.assertTrue(resource(key)["content"].strip())
+        self.assertIn("n2d-p13-audiovisual-presets", ids("N2D-P13-T01"))
+        self.assertNotIn("n2d-p13-dialect-voice-control-dictionary", ids("N2D-P13-T01"))
+        accent = ids("N2D-P13-T01", {"confirmed_accent": True})
+        self.assertIn("n2d-p13-dialect-voice-control-dictionary", accent)
+        self.assertIn("n2d-p13-audiovisual-presets", ids("N2D-P13-T03",
+                                                        {"music_search": False,
+                                                         "original_music_prompt": False}))
+        t03 = task("N2D-P13-T03", context={"music_search": False, "original_music_prompt": False})
+        self.assertNotIn("bgm_cue_sheet", t03["context_choices"])
+
+    def test_i03_documents_use_the_new_contract_terms(self):
+        p10 = (ROOT / ".agents/skills/visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
+        for term in ("standing_white", "WB06", "成像与形体", "表演幅度与细节", "图N｜中文名称｜模板/造型名称",
+                     "图号｜资产类别｜中文资产名称｜模板/造型/状态名称｜目标状态｜出图提示词位置"):
+            self.assertIn(term, p10)
+        self.assertNotIn("WHITE-BLOCK 仍属于 P11", p10)
+        p11 = (ROOT / ".agents/skills/storyboard-development/SKILL.md").read_text(encoding="utf-8")
+        for term in ("时间预算：", "摄影：景别｜等效焦段｜机位与角度｜运镜及其用途", "构图：", "调度：", "光影：", "剪辑："):
+            self.assertIn(term, p11)
+        p13 = (ROOT / ".agents/skills/audio-editing-design/SKILL.md").read_text(encoding="utf-8")
+        for term in ("voice-profiles.md", "固定声线锁", "声音策略与生成/后期归属表", "声音验收及未验证事项",
+                     "N2D-P13-AUDIOVISUAL-PRESETS", "N2D-P13-DIALECT-VOICE"):
+            self.assertIn(term, p13)
+        p14 = (ROOT / ".agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md").read_text(encoding="utf-8")
+        for term in ("delivery.md", "review.md", "DLV-01", "DLV-09", "用户验收待确认状态"):
+            self.assertIn(term, p14)
+
+
+if __name__ == "__main__":
+    unittest.main()
