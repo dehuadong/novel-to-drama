@@ -32,6 +32,19 @@ _FIGURE = re.compile(r"图\s*(\d+)")
 _FULLWIDTH = re.compile(r"[\s\u3000]")
 TOKEN = re.compile(r"@(?:图|视频|音频)[0-9]+")
 UNRESOLVED = re.compile(r"\{\{[^{}]+\}\}|〔[^〕]+〕")
+_DIALOGUE_CATEGORIES = {"dialogue", "os", "vo", "voice", "voice_over", "monologue"}
+_WINDOW_TOLERANCE_MS = 50
+_CLOCK_WINDOW = re.compile(
+    r"(?<![\d:])(\d{1,2}):(\d{2})(?:\.(\d{3}))?\s*[–—\-~～至到]\s*"
+    r"(\d{1,2}):(\d{2})(?:\.(\d{3}))?")
+_SECOND_WINDOW = re.compile(
+    r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:s|秒)?\s*[–—\-~～至到]\s*"
+    r"(\d+(?:\.\d+)?)\s*(?:s|秒)")
+_DIALOGUE_PLACEHOLDER = re.compile(r"无台词|无对白|没有台词|没有对白")
+_EMPTY_SPEECH = re.compile(r"“\s*”|「\s*」|『\s*』|\{\s*\}|\[\s*\]")
+_SPEECH_VERB = re.compile(
+    r"(?:说|喊|道|问|答|叫|嚷|吼|低语|嘀咕|喃喃|开口|回应|念|读)[^。；\n]{0,24}[：:]")
+_QUOTED_SPEECH = re.compile(r"“[^“”]+”|「[^」]+」|『[^』]+』")
 
 
 def _diag(code, detail, severity="error", ref=None):
@@ -431,7 +444,9 @@ def compile_video(payload):
         segment = {}
     validate_timeline_mapping(timeline, segment.get("shot_map"),
                                segment.get("planned_generation_duration_ms"), None)
-    dialogue_stats = _validate_dialogue_budget(timeline, payload.get("script_text"))
+    # Dialogue budget and speaker/timing checks need the registered sound-event
+    # records; the registered delivery path below performs those checks.
+    dialogue_stats = []
     anchors = collect_prompt_anchors(body)
     anchor_figures = {figure for anchor in anchors for figure in anchor["figures"]}
     plan = segment.get("reference_plan") or []
@@ -799,8 +814,76 @@ def _parse_shot_header(header):
     return fields
 
 
-def parse_timeline_section(body):
-    """Parse the real local shot lines from 时间轴分镜."""
+def _protected_spans(text, protected_texts):
+    """Spans of recorded originals whose literal punctuation is never structure."""
+    spans = []
+    texts = {value for value in (protected_texts or [])
+             if isinstance(value, str) and value}
+    for original in sorted(texts, key=len, reverse=True):
+        start = 0
+        while True:
+            found = text.find(original, start)
+            if found < 0:
+                break
+            spans.append((found, found + len(original)))
+            start = found + len(original)
+    spans.sort()
+    merged = []
+    for start, end in spans:
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return merged
+
+
+def _mask_spans(text, spans):
+    masked = list(text)
+    for start, end in spans:
+        for index in range(max(0, start), min(len(masked), end)):
+            masked[index] = "\x00"
+    return "".join(masked)
+
+
+def _unprotected_positions(text, token, spans):
+    positions, start = [], 0
+    while True:
+        found = text.find(token, start)
+        if found < 0:
+            return positions
+        if not any(begin <= found < end for begin, end in spans):
+            positions.append(found)
+        start = found + 1
+
+
+def _scan_time_windows(text):
+    """Read segment-local time windows written as clock or decimal-second ranges."""
+    found = []
+    for match in _CLOCK_WINDOW.finditer(text):
+        if int(match.group(2)) >= 60 or int(match.group(5)) >= 60:
+            continue
+        start = (int(match.group(1)) * 60 + int(match.group(2))) * 1000 + int(match.group(3) or "0")
+        end = (int(match.group(4)) * 60 + int(match.group(5))) * 1000 + int(match.group(6) or "0")
+        found.append({"start_ms": start, "end_ms": end,
+                      "start": match.start(), "end": match.end()})
+    for match in _SECOND_WINDOW.finditer(text):
+        if any(item["start"] < match.end() and match.start() < item["end"] for item in found):
+            continue
+        start = int(round(float(match.group(1)) * 1000))
+        end = int(round(float(match.group(2)) * 1000))
+        found.append({"start_ms": start, "end_ms": end,
+                      "start": match.start(), "end": match.end()})
+    found.sort(key=lambda item: item["start"])
+    return [item for item in found if item["end_ms"] > item["start_ms"]]
+
+
+def _governing_window(windows, position):
+    preceding = [item for item in windows if item["end"] <= position]
+    return preceding[-1] if preceding else None
+
+
+def parse_timeline_section(body, protected_texts=None):
+    """Parse local shot lines and keep only 画面主体 / 声音 as the two inline fields."""
     lines = [line.strip() for line in body.splitlines() if line.strip()]
     if not lines:
         _p12("P12_TIMELINE_EMPTY", "时间轴分镜为空")
@@ -819,18 +902,31 @@ def parse_timeline_section(body):
             _p12("P12_SHOT_NUMBER_MISSING", "每行需有[镜头N]：" + line[:80])
         number = int(header_match.group(1))
         rest = rest[header_match.end():]
-        for marker in ("画面主体：", "声音：", "台词："):
-            if rest.count(marker) != 1:
-                _p12("P12_TIMELINE_FIELD_MISSING", "每镜需显式一次 " + marker + "：" + line[:80])
-        header, rest = rest.split("画面主体：", 1)
-        subject, rest = rest.split("声音：", 1)
-        sound, dialogue = rest.split("台词：", 1)
-        if not subject.strip() or not sound.strip() or not dialogue.strip():
-            _p12("P12_TIMELINE_FIELD_MISSING", "画面主体/声音/台词不得留空：" + line[:80])
+        protected = _protected_spans(rest, protected_texts)
+        legacy = (_unprotected_positions(rest, "台词：", protected)
+                  + _unprotected_positions(rest, "台词:", protected))
+        if legacy:
+            _p12("P12_LEGACY_DIALOGUE_FIELD",
+                 "独立台词栏已移除，发声拍内联在画面主体中：" + line[:80])
+        masked = _mask_spans(rest, protected)
+        if _DIALOGUE_PLACEHOLDER.search(masked) or _EMPTY_SPEECH.search(masked):
+            _p12("P12_DIALOGUE_PLACEHOLDER", "无对白直接省略发声拍，不得写空占位：" + line[:80])
+        subject_positions = _unprotected_positions(rest, "画面主体：", protected)
+        sound_positions = _unprotected_positions(rest, "声音：", protected)
+        if len(subject_positions) != 1:
+            _p12("P12_TIMELINE_FIELD_MISSING", "每镜需显式一次 画面主体：" + line[:80])
+        if len(sound_positions) != 1:
+            _p12("P12_TIMELINE_FIELD_MISSING", "每镜需显式一次 声音：" + line[:80])
+        if subject_positions[0] > sound_positions[0]:
+            _p12("P12_TIMELINE_FIELD_MISSING", "镜行须先写画面主体再写声音：" + line[:80])
+        header = rest[:subject_positions[0]]
+        subject = rest[subject_positions[0] + len("画面主体："):sound_positions[0]].strip()
+        sound = rest[sound_positions[0] + len("声音："):].strip()
+        if not subject or not sound:
+            _p12("P12_TIMELINE_FIELD_MISSING", "画面主体/声音不得留空：" + line[:80])
         fields = _parse_shot_header(header)
         shots.append({"number": number, "start_ms": start, "end_ms": end,
-                      "subject": subject.strip(), "sound": sound.strip(),
-                      "dialogue": dialogue.strip(), "raw": line, **fields})
+                      "subject": subject, "sound": sound, "raw": line, **fields})
     if [shot["number"] for shot in shots] != list(range(1, len(shots) + 1)):
         _p12("P12_SHOT_NUMBER_SEQUENCE", "段内镜号需从1连续递增")
     return shots
@@ -838,13 +934,6 @@ def parse_timeline_section(body):
 
 def _speech_char_count(text):
     return len(re.findall(r"[0-9A-Za-z\u4e00-\u9fff]", text))
-
-
-def _dialogue_quotes(text):
-    quotes = re.findall(r"“([^“”]+)”", text)
-    # An emphasized word inside the performance note (e.g. “终于”) is a
-    # substring of the full utterance; count each full utterance once.
-    return [q for q in quotes if not any(q != other and q in other for other in quotes)]
 
 
 def _normalise_compare(text):
@@ -895,7 +984,7 @@ def validate_timeline_mapping(timeline, shot_map, duration_ms, cameras=None):
         if shot["phase_refs"]:
             # A shot carrying local phases must show its explicit phase
             # sub-timecodes inside the same shot line, never as another shot.
-            if len(re.findall(_TIME, line.get("raw", ""))) <= 2:
+            if len(_scan_time_windows(line.get("raw", ""))) <= 1:
                 _p12("P12_PHASE_TIMECODE_MISSING", "镜内相位需写具体局部时码: " + str(shot["phase_refs"]))
         if cameras is not None:
             camera = cameras.get(shot["shot_ref"])
@@ -1206,39 +1295,100 @@ def _same_ref_target(left, right):
     return all(left.get(key) == right.get(key) for key in ("scope", "artifact_id", "record_id", "revision"))
 
 
-def _validate_dialogue_budget(timeline, script_text):
-    stats = []
-    for line in timeline:
-        dialogue = line["dialogue"].strip()
-        all_quotes = re.findall(r"“([^“”]+)”", dialogue)
-        quotes = _dialogue_quotes(dialogue)
-        if script_text:
-            for quote in all_quotes:
-                if quote not in script_text:
-                    _p12("P12_DIALOGUE_NOT_IN_SCRIPT", quote[:80])
-        if not quotes:
+def _dialogue_original_texts(segment, rows):
+    """Recorded originals shield their own quote/bracket/field-word content from structure."""
+    texts = []
+    refs = segment.get("sound_refs", [])
+    if not isinstance(refs, list):
+        return texts
+    for sound_ref in refs:
+        row = next((r for r in rows if r["kind"] == "sound_event"
+                    and _ref_points_to(sound_ref, r)), None)
+        if row is None:
             continue
-        chars = sum(_speech_char_count(quote) for quote in quotes)
-        seconds = (line["end_ms"] - line["start_ms"]) / 1000.0
-        if seconds <= 0:
-            _p12("P12_TIMELINE_INTERVAL", "shot has no duration")
-        rate = chars / seconds
-        if rate > 6.0 + 1e-9:
-            _p12("P12_DIALOGUE_BUDGET_EXCEEDED",
-                 "镜头 %d 对白约 %.2f 字超过时间预算（%d 字 / %.3f 秒）" % (line["number"], rate, chars, seconds))
-        if rate > 4.5 + 1e-9:
-            allowed = any(word in dialogue for word in
-                          ("6字/秒", "6字／秒", "6 字/秒", "次要对白", "次要", "无指定演法", "未指定演法"))
-            if not allowed:
-                _p12("P12_DIALOGUE_BUDGET_RATE", "超4.5字/秒的次要对白须写明<=6字/秒且无指定演法")
-        for found in re.finditer(r"([0-9]+(?:\.[0-9]+)?)\s*字\s*[/／]\s*秒", dialogue):
-            value = float(found.group(1))
-            if value < 4.5 - 1e-9 or value > 6.0 + 1e-9:
-                _p12("P12_DIALOGUE_BUDGET_RATE", "字/秒初估须在允许区间内：" + found.group(0))
-            if value > 4.5 + 1e-9 and not any(word in dialogue for word in ("次要对白", "次要", "无指定演法", "未指定演法")):
-                _p12("P12_DIALOGUE_BUDGET_RATE", "只有普通短促无指定演法的次要对白才可用6字/秒")
-        stats.append({"shot": line["number"], "characters": chars, "seconds": seconds})
-    return stats
+        payload = row.get("payload") or {}
+        category = str(payload.get("category") or payload.get("event_type")
+                       or payload.get("type") or "").lower()
+        if category not in _DIALOGUE_CATEGORIES:
+            continue
+        original = payload.get("original_text") or payload.get("text")
+        if isinstance(original, str) and original:
+            texts.append(original)
+    return texts
+
+
+def _speaker_names_for_profile(voice_row, rows):
+    payload = voice_row.get("payload") or {}
+    names = set()
+    for key in ("speaker_id", "speaker_name", "speaker", "name"):
+        value = payload.get(key)
+        if isinstance(value, str) and value.strip():
+            names.add(value.strip())
+    heading = ((voice_row.get("source_locator") or {}).get("locator") or {}).get("heading", "")
+    if isinstance(heading, str):
+        for separator in ("｜", "|"):
+            if separator in heading:
+                name = heading.split(separator, 1)[1].strip()
+                if name and "完整音色描述" not in name and "固定声线锁" not in name:
+                    names.add(name)
+    character_ref = payload.get("character_ref")
+    if isinstance(character_ref, dict):
+        for row in rows:
+            if row.get("kind") in ("asset", "variant") and _ref_points_to(character_ref, row):
+                data = row.get("payload") or {}
+                for key in ("asset_name", "name"):
+                    value = data.get(key)
+                    if isinstance(value, str) and value.strip():
+                        names.add(value.strip())
+                aliases = data.get("aliases") or []
+                if isinstance(aliases, list):
+                    names.update(item.strip() for item in aliases
+                                 if isinstance(item, str) and item.strip())
+    return names
+
+
+def _speaker_identities(rows):
+    identities = {}
+    for row in rows:
+        if row.get("kind") != "voice_profile":
+            continue
+        names = _speaker_names_for_profile(row, rows)
+        if names:
+            identities[row["id"]] = names
+    return identities
+
+
+def _speaker_at(prefix, identities):
+    candidates = []
+    for identity_id, names in identities.items():
+        for name in names:
+            position = prefix.find(name)
+            if position >= 0:
+                candidates.append((position, -len(name), identity_id))
+    if not candidates:
+        return None
+    candidates.sort()
+    best = candidates[0]
+    if any(item[0] == best[0] and item[1] == best[1] and item[2] != best[2]
+           for item in candidates[1:]):
+        return None
+    return best[2]
+
+
+def _expected_voice_row(payload, rows):
+    for key in ("voice_profile_ref", "speaker_ref"):
+        ref = payload.get(key)
+        if isinstance(ref, dict):
+            row = next((r for r in rows if r["kind"] == "voice_profile"
+                        and _ref_points_to(ref, r)), None)
+            if row is not None:
+                return row
+    speaker_id = payload.get("speaker_id")
+    if isinstance(speaker_id, str) and speaker_id.strip():
+        for row in rows:
+            if row["kind"] == "voice_profile" and (row.get("payload") or {}).get("speaker_id") == speaker_id:
+                return row
+    return None
 
 
 def validate_registered_delivery(root, config_data, state, workline, video_row, prompt, rows, script_text=None):
@@ -1291,7 +1441,7 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     _parse_slots(sections[SECTIONS[1]], STYLE_SLOTS, STYLE_ALIASES, "P12_STYLE_SLOTS")
     _parse_slots(sections[SECTIONS[4]], PERFORMANCE_SLOTS, PERFORMANCE_ALIASES, "P12_PERFORMANCE_SLOTS")
     lighting = parse_lighting_baselines(sections["场景资产"])
-    timeline = parse_timeline_section(sections["时间轴分镜"])
+    timeline = parse_timeline_section(sections["时间轴分镜"], _dialogue_original_texts(segment, rows))
     shot_map = segment.get("shot_map")
     cameras = {}
     for row in rows:
@@ -1301,11 +1451,9 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
                     cameras[shot["shot_id"]] = shot["camera"]
     validate_timeline_mapping(timeline, shot_map, segment.get("planned_generation_duration_ms"), cameras)
 
-    dialogue_stats = _validate_dialogue_budget(timeline, script_text)
-    sound_summary = _validate_sound_events(segment, rows, timeline, shot_map, script_text)
-    for line in timeline:
-        if "后期" in line["sound"] and "不生成" not in line["sound"]:
-            _p12("P12_POST_SOUND_OWNERSHIP", "后期声音须写明本段不生成：" + line["sound"][:80])
+    sound_summary = _validate_sound_events(segment, rows, timeline, shot_map, script_text,
+                                            prompt=prompt, segment_id=segment_id)
+    dialogue_stats = sound_summary.pop("dialogue")
 
     anchors = collect_prompt_anchors(sections)
     anchor_figures = sorted({figure for anchor in anchors for figure in anchor["figures"]})
@@ -1425,8 +1573,15 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
             "previs": previs_summary, "dialogue": dialogue_stats, "sound": sound_summary}
 
 
-def _validate_sound_events(segment, rows, timeline, shot_map, script_text=None):
-    """Check P12's owned sound-event ownership and dialogue event linkage."""
+def _validate_sound_events(segment, rows, timeline, shot_map, script_text=None,
+                            prompt=None, segment_id=None):
+    """Check sound-event ownership and ordered inline dialogue occurrences.
+
+    Every generation dialogue event is matched to one literal occurrence in
+    its own shot's 画面主体. An occurrence is consumed once; matching uses the
+    event's interval, its recorded speaker identity and the sentence narrator
+    beside the occurrence, never whole-prompt containment or text-set dedupe.
+    """
     sound_refs = segment.get("sound_refs", [])
     if not isinstance(sound_refs, list):
         _p12("P12_SOUND_REFS_INVALID", "sound_refs must be a list")
@@ -1449,37 +1604,208 @@ def _validate_sound_events(segment, rows, timeline, shot_map, script_text=None):
                 or interval["end_ms"] <= interval["start_ms"]):
             _p12("P12_SOUND_EVENT_INTERVAL", row["id"])
         category = str(payload.get("category") or payload.get("event_type") or payload.get("type") or "").lower()
-        events.append((row, payload, category))
-    dialogue_events = [(row, payload, category) for row, payload, category in events
-                       if category in ("dialogue", "os", "vo", "voice", "voice_over", "monologue")]
-    dialogue_originals = set()
-    for row, payload, category in dialogue_events:
-        original = payload.get("original_text") or payload.get("text")
+        events.append({"row": row, "payload": payload, "category": category,
+                       "owner": owner, "interval": interval,
+                       "original": payload.get("original_text") or payload.get("text")})
+
+    for line in timeline:
+        if "后期" in line["sound"] and "不生成" not in line["sound"]:
+            _p12("P12_POST_SOUND_OWNERSHIP", "后期声音须写明本段不生成：" + line["sound"][:80])
+
+    label = ("段 %s / " % segment_id) if segment_id else ""
+    dialogue_events = [event for event in events if event["category"] in _DIALOGUE_CATEGORIES]
+    generated, post = [], []
+    for event in dialogue_events:
+        original = event["original"]
         if not isinstance(original, str) or not original.strip():
-            _p12("P12_SOUND_EVENT_TEXT_MISSING", row["id"])
-        dialogue_originals.add(original)
-        shot_ref = payload.get("shot_ref") or payload.get("source_ref")
-        interval = payload["interval"]
-        matches = [(timeline[i], shot_map[i]) for i in range(len(shot_map))
+            _p12("P12_SOUND_EVENT_TEXT_MISSING", event["row"]["id"])
+        event_label = label + "事件 " + str(event["row"]["id"])
+        if script_text is not None and original not in script_text:
+            _p12("P12_DIALOGUE_NOT_IN_SCRIPT", event_label + "：原文不在正式剧本：" + original[:60])
+        shot_ref = event["payload"].get("shot_ref") or event["payload"].get("source_ref")
+        interval = event["interval"]
+        matches = [i for i in range(len(shot_map))
                    if shot_map[i]["shot_ref"] == shot_ref
                    and timeline[i]["start_ms"] <= interval["start_ms"]
                    and interval["end_ms"] <= timeline[i]["end_ms"]]
         if len(matches) != 1:
-            _p12("P12_SOUND_EVENT_UNLOCATED", row["id"])
-        line = matches[0][0]
-        if payload["owner"] == "generation":
-            if original not in line["dialogue"]:
-                _p12("P12_DIALOGUE_MISSING_FROM_PROMPT", original[:60])
-            if script_text is not None and original not in script_text:
-                _p12("P12_DIALOGUE_NOT_IN_SCRIPT", original[:60])
+            _p12("P12_SOUND_EVENT_UNLOCATED", event["row"]["id"])
+        event["shot"] = matches[0]
+        event["event_label"] = event_label
+        if event["owner"] == "generation":
+            generated.append(event)
         else:
-            if original in line["dialogue"]:
-                _p12("P12_POST_DIALOGUE_DUPLICATED", original[:60])
-            if "后期" not in line["sound"]:
-                _p12("P12_POST_SOUND_OWNERSHIP", "后期声音须在声音栏标明：" + original[:60])
-    if dialogue_events:
-        for line in timeline:
-            for quote in _dialogue_quotes(line["dialogue"]):
-                if quote not in dialogue_originals:
-                    _p12("P12_DIALOGUE_EVENT_MISSING", quote[:60])
-    return {"events": len(events), "dialogue_events": len(dialogue_events)}
+            post.append(event)
+
+    for event in post:
+        shot = event["shot"]
+        line = timeline[shot]
+        original = event["original"]
+        if prompt is not None and original in prompt:
+            _p12("P12_POST_DIALOGUE_DUPLICATED", event["event_label"] + "：后期原文不得进入投喂正文：" + original[:60])
+        if "后期" not in line["sound"]:
+            _p12("P12_POST_SOUND_OWNERSHIP", "后期声音须在声音栏标明：" + original[:60])
+        window_list = _scan_time_windows(line["sound"])
+        interval = event["interval"]
+        if not any(abs(item["start_ms"] - interval["start_ms"]) <= _WINDOW_TOLERANCE_MS
+                   and abs(item["end_ms"] - interval["end_ms"]) <= _WINDOW_TOLERANCE_MS
+                   for item in window_list):
+            _p12("P12_POST_DIALOGUE_WINDOW_MISSING",
+                 event["event_label"] + "：声音栏仅留时窗，须写出与记录一致的段内时窗")
+
+    occurrences = {}
+    for event in generated:
+        original = event["original"]
+        if original in occurrences:
+            continue
+        items = []
+        for index, line in enumerate(timeline):
+            position = 0
+            while True:
+                found = line["subject"].find(original, position)
+                if found < 0:
+                    break
+                items.append({"shot": index, "start": found, "end": found + len(original),
+                              "consumed": False})
+                position = found + len(original)
+        occurrences[original] = items
+
+    identities = _speaker_identities(rows)
+    for event in generated:
+        voice_row = _expected_voice_row(event["payload"], rows)
+        if voice_row is None or voice_row["id"] not in identities:
+            _p12("P12_DIALOGUE_SPEAKER_UNRESOLVED",
+                 event["event_label"] + "：发声事件须有可解析的说话身份")
+        event["speaker"] = voice_row["id"]
+        if event["original"] in timeline[event["shot"]]["sound"]:
+            _p12("P12_DIALOGUE_IN_SOUND_FIELD",
+                 event["event_label"] + "：声音栏不得复述对白原文")
+
+    windows_by_shot = [_scan_time_windows(line["subject"]) for line in timeline]
+    stats = []
+    ordered = sorted(generated, key=lambda item: (item["shot"], item["interval"]["start_ms"],
+                                                   item["interval"]["end_ms"], item["row"]["id"]))
+    for event in ordered:
+        available = occurrences.get(event["original"], [])
+        unconsumed = [item for item in available if not item["consumed"]]
+        viable = [item for item in unconsumed if item["shot"] == event["shot"]]
+        if not viable:
+            if unconsumed:
+                _p12("P12_DIALOGUE_SHOT_MISMATCH",
+                     event["event_label"] + "：原文出现在不属于该事件的镜头")
+            _p12("P12_DIALOGUE_MISSING_FROM_PROMPT",
+                 event["event_label"] + "：画面主体未找到记录原文（漏句或改词）：" + event["original"][:60])
+        for item in viable:
+            window = _governing_window(windows_by_shot[item["shot"]], item["start"])
+            item["window"] = window
+            item["window_match"] = bool(
+                window is not None
+                and abs(window["start_ms"] - event["interval"]["start_ms"]) <= _WINDOW_TOLERANCE_MS
+                and abs(window["end_ms"] - event["interval"]["end_ms"]) <= _WINDOW_TOLERANCE_MS)
+            subject = timeline[item["shot"]]["subject"]
+            prefix = subject[window["end"]:item["start"]] if window else subject[:item["start"]]
+            item["prefix"] = prefix
+            item["speaker"] = _speaker_at(prefix, identities)
+        good = [item for item in viable
+                if item["window_match"] and item["speaker"] == event["speaker"]]
+        if good:
+            chosen = sorted(good, key=lambda item: item["start"])[0]
+            window = chosen["window"]
+            shot_line = timeline[event["shot"]]
+            if window["start_ms"] < shot_line["start_ms"] or window["end_ms"] > shot_line["end_ms"]:
+                _p12("P12_DIALOGUE_WINDOW_OUT_OF_SHOT",
+                     event["event_label"] + "：发声窗越过本镜时域")
+            chosen["consumed"] = True
+            beat = chosen.get("prefix", "")
+            characters = _speech_char_count(event["original"])
+            seconds = (event["interval"]["end_ms"] - event["interval"]["start_ms"]) / 1000.0
+            rate = characters / seconds if seconds > 0 else 0.0
+            window_text = "%d–%dms" % (event["interval"]["start_ms"], event["interval"]["end_ms"])
+            if rate > 6.0 + 1e-9:
+                _p12("P12_DIALOGUE_BUDGET_EXCEEDED",
+                     event["event_label"] + "：发声窗 " + window_text + " 内 %d 字 / %.3fs（%.2f 字/秒）超过上限"
+                     % (characters, seconds, rate))
+            if rate > 4.5 + 1e-9:
+                allowed = any(word in beat for word in
+                              ("6字/秒", "6字／秒", "6 字/秒", "次要对白", "次要", "无指定演法", "未指定演法"))
+                if not allowed:
+                    _p12("P12_DIALOGUE_BUDGET_RATE",
+                         event["event_label"] + "：超过4.5字/秒须为普通短促且无指定演法的次要对白")
+            for found in re.finditer(r"([0-9]+(?:\.[0-9]+)?)\s*字\s*[/／]\s*秒", beat):
+                value = float(found.group(1))
+                if value < 4.5 - 1e-9 or value > 6.0 + 1e-9:
+                    _p12("P12_DIALOGUE_BUDGET_RATE", "字/秒初估须在允许区间内：" + found.group(0))
+                if value > 4.5 + 1e-9 and not any(word in beat for word in
+                                                  ("次要对白", "次要", "无指定演法", "未指定演法")):
+                    _p12("P12_DIALOGUE_BUDGET_RATE", "只有普通短促无指定演法的次要对白才可用6字/秒")
+            stats.append({"shot": shot_line["number"], "event": event["row"]["id"],
+                          "characters": characters, "window_ms": [event["interval"]["start_ms"],
+                                                                 event["interval"]["end_ms"]],
+                          "seconds": round(seconds, 3), "rate": round(rate, 2)})
+            continue
+        window_matched = [item for item in viable if item["window_match"]]
+        speaker_matched = [item for item in viable if item["speaker"] == event["speaker"]]
+        if window_matched:
+            if any(item["speaker"] is None for item in window_matched):
+                _p12("P12_DIALOGUE_SPEAKER_UNRESOLVED",
+                     event["event_label"] + "：发声窗已对上，但无法唯一定位说话人，需专业复核")
+            _p12("P12_DIALOGUE_SPEAKER_MISMATCH",
+                 event["event_label"] + "：发声窗已对上，但说话身份与记录不符")
+        if speaker_matched:
+            if all(item["window"] is None for item in speaker_matched):
+                _p12("P12_DIALOGUE_WINDOW_MISSING",
+                     event["event_label"] + "：说话人已对上，但正文缺少该发声拍的段内时码")
+            if any(item["window"] and (item["window"]["start_ms"] < timeline[event["shot"]]["start_ms"]
+                                       or item["window"]["end_ms"] > timeline[event["shot"]]["end_ms"])
+                   for item in speaker_matched):
+                _p12("P12_DIALOGUE_WINDOW_OUT_OF_SHOT",
+                     event["event_label"] + "：发声窗越过本镜时域")
+            _p12("P12_DIALOGUE_TIMING_MISMATCH",
+                 event["event_label"] + "：发声窗与记录不一致（错拍）")
+        if all(item["window"] is None for item in viable):
+            _p12("P12_DIALOGUE_WINDOW_MISSING",
+                 event["event_label"] + "：发声拍缺少段内时码，无法核对时段")
+        if all(item["speaker"] is None for item in viable):
+            _p12("P12_DIALOGUE_SPEAKER_UNRESOLVED",
+                 event["event_label"] + "：无法唯一定位说话人，需专业复核")
+        _p12("P12_DIALOGUE_TIMING_MISMATCH",
+             event["event_label"] + "：发声窗与记录不一致（错拍）")
+
+    leftovers = [item for items in occurrences.values() for item in items if not item["consumed"]]
+    if leftovers:
+        first = leftovers[0]
+        _p12("P12_DIALOGUE_DUPLICATED",
+             label + "镜头 %d：同一原文出现未消费的重复发声拍（%d 处）"
+             % (timeline[first["shot"]]["number"], len(leftovers)))
+
+    for index, line in enumerate(timeline):
+        consumed_spans = sorted((item["start"], item["end"]) for items in occurrences.values()
+                                for item in items if item["consumed"] and item["shot"] == index)
+        masked = _mask_spans(line["subject"], consumed_spans)
+        for match in _QUOTED_SPEECH.finditer(masked):
+            inner = match.group(0)[1:-1]
+            if not re.search(r"[^\s\x00]", inner):
+                continue
+            prefix = masked[max(0, match.start() - 40):match.start()]
+            if _SPEECH_VERB.search(prefix) or inner.rstrip().endswith(("。", "！", "？", "…", "!", "?")):
+                _p12("P12_DIALOGUE_UNVERIFIED",
+                     label + "镜头 %d：疑似额外发声无法定位到声音事件，交专业复核：%s"
+                     % (line["number"], match.group(0)[:40]))
+        for match in _SPEECH_VERB.finditer(masked):
+            after = masked[match.end():].lstrip()
+            if after.startswith("\x00"):
+                continue
+            openings = {"“": "”", "「": "」", "『": "』", "{": "}", "[": "]", "<": ">"}
+            if after[:1] in openings:
+                closing = after.find(openings[after[0]], 1)
+                if closing > 0 and not re.search(r"[^\s\x00]", after[1:closing]):
+                    continue
+            after = re.split(r"[。！？\n]", after, 1)[0]
+            if re.search(r"[A-Za-z0-9\u4e00-\u9fff]", after):
+                _p12("P12_DIALOGUE_UNVERIFIED",
+                     label + "镜头 %d：疑似额外发声无法定位到声音事件，交专业复核：%s"
+                     % (line["number"], match.group(0)[:60]))
+
+    return {"events": len(events), "dialogue_events": len(dialogue_events),
+            "dialogue": stats, "generation_dialogue": len(generated),
+            "post_dialogue": len(post)}

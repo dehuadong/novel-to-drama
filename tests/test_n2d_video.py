@@ -92,10 +92,10 @@ def payload():
                 "00:00-00:03 [镜头1] 中景 · 50mm等效 · 平视 · 固定（交代人物与桌面）。"
                 "画面主体：@甲坐在桌旁，把杯放向桌面。"
                 "镜内相位 00:01.000–00:02.000：@甲松手。"
-                "声音：室内环境声与杯底轻响同步。台词：无\n"
+                "声音：室内环境声与杯底轻响同步。\n"
                 "00:03-00:06 [镜头2] 近景 · 50mm等效 · 平视 · 固定（观察情绪）。"
-                "画面主体：@甲抬眼说：“请坐（停顿）。”。"
-                "声音：室内环境声。台词：甲（平静，4.5字/秒初估）：“请坐（停顿）。”"
+                "画面主体：@甲抬眼，3.2–5.6s 甲平静地对人说（4.5字/秒初估）：“请坐（停顿）。”"
+                "声音：室内环境声。"
             ),
             "音效": "室内环境声，无配乐。",
             "强制禁止项": "不增加额外人物或对白，不改变室内构图。"
@@ -246,7 +246,11 @@ class VideoCapacityAdjustmentTests(unittest.TestCase):
         for span, start, duration in zip(segment["ordered_spans"], (0, 18000), (18000, 17000)):
             span["source_interval"]["end_ms"] = duration
             span["local_interval"].update(start_ms=start, end_ms=start + duration)
-        original["sections"]["时间轴分镜"] = "00:00–00:18甲放下杯；00:18–00:35甲抬眼说：“请坐（停顿）。”"
+        original["sections"]["时间轴分镜"] = (
+            "00:00-00:18 [镜头1] 中景 · 50mm等效 · 平视 · 固定（人物动作）。"
+            "画面主体：甲坐在桌旁，右手持杯。声音：室内环境声。\n"
+            "00:18-00:35 [镜头2] 近景 · 50mm等效 · 平视 · 固定（人物动作）。"
+            "画面主体：甲抬眼，20–22s 甲平静地说（4.5字/秒初估）：“请坐（停顿）。”声音：室内环境声。")
         self.match_plan(original, "unmet", "MODEL_DURATION_EXCEEDED")
         original_snapshot = deepcopy(original)
         candidates = []
@@ -255,10 +259,10 @@ class VideoCapacityAdjustmentTests(unittest.TestCase):
                 ("甲坐在桌旁，右手持杯。", "杯已在桌上，甲坐在桌旁。"),
                 ("00:00-00:18 [镜头1] 中景 · 50mm等效 · 平视 · 固定（人物动作）。"
                  "画面主体：甲坐在桌旁，右手持杯。镜内相位 00:01.000–00:02.000：甲放下杯。"
-                 "声音：室内环境声。台词：无",
+                 "声音：室内环境声。",
                  "00:00-00:17 [镜头1] 近景 · 50mm等效 · 平视 · 固定（人物动作）。"
-                 "画面主体：甲抬眼说：“请坐（停顿）。”。声音：室内环境声。"
-                 "台词：甲（平静，4.5字/秒初估）：“请坐（停顿）。”"))):
+                 "画面主体：甲抬眼，1–2.5s 甲平静地说（4.5字/秒初估）：“请坐（停顿）。”"
+                 "声音：室内环境声。"))):
             revised = deepcopy(original)
             target = revised["segment"]
             target["id"] = "SEG-00" + str(i + 2)
@@ -747,9 +751,9 @@ class VideoCLITests(unittest.TestCase):
         base_sections["时间轴分镜"]=(
             "00:00-00:03 [镜头1] 中景 · 50mm等效 · 平视 · 固定（人物动作）。"
             "画面主体：@甲坐在桌旁，把杯放向桌面。镜内相位 00:01.000–00:02.000：@甲松手，杯落桌。"
-            "声音：室内环境声与杯底轻响同步。台词：无\n"
+            "声音：室内环境声与杯底轻响同步。\n"
             "00:03-00:06 [镜头2] 中景 · 50mm等效 · 平视 · 固定（人物动作）。"
-            "画面主体：@甲坐在桌旁，抬眼看向桌面。声音：室内环境声。台词：无"
+            "画面主体：@甲坐在桌旁，抬眼看向桌面。声音：室内环境声。"
         )
         prompt=_prompt_from_sections({"sections":base_sections,"segment":segdata})
         previs=_previs_artifact(root,prompt,segdata["style_ref"],segdata["shot_map"])

@@ -107,15 +107,15 @@ def video_body(style_extra=None):
         "00:00-00:05 [镜头1] 中景 · 35mm等效 · 南侧略低平视 · 固定（同时保留门口与林晚的等待）。"
         "画面主体：@林晚坐在木桌西侧抬眼看向门口，双手轻收；@周砚从北侧门口走进，沿桌东侧在桌前停住。"
         "门外细雨斜落，暖灰天光从门口透入，林晚脸侧有柔和天光。"
-        "镜内相位 00:01.500–00:03.500：@周砚由门内侧走到桌边；00:03.500–00:05：@林晚开口，@周砚站定。"
-        "声音：茶棚外细雨底声连续，两下脚步与衣料摩擦随动作同步。"
-        "台词：林晚（克制而急切，4.5字/秒初估，1.8–3.6秒）：“你总算来了。”\n"
+        "镜内相位 00:01.500–00:03.500：@周砚由门内侧走到桌边；00:03.500–00:05：@林晚抬眼看向@周砚。"
+        "1.8–3.6s @林晚克制而急切，朝周砚说（4.5字/秒初估）：“你总算来了。”@周砚在桌前站定。"
+        "声音：茶棚外细雨底声连续，两下脚步与衣料摩擦随动作同步。\n"
         "00:05-00:10 [镜头2] 中近景 · 50mm等效 · 南侧轴内略低视点 · 固定（观察周砚的回避与克制）。"
         "画面主体：@周砚站在木桌东侧，目光避开@林晚，右手伸向桌上的@油纸账簿又停在半空；"
         "@林晚的肩部在左前景虚化。门口天光映亮周砚脸侧，眼睑低垂令眼神光较弱。"
         "镜内相位 00:07.000–00:09.600：@周砚右手悬停在账簿上方，目光垂向桌面。"
-        "声音：衣料轻响随右手动作，茶棚雨声底声持续；7.8–9.6秒周砚内心声由后期加入，本段不生成该内心人声，周砚保持闭口。"
-        "台词：周砚（压低、沉稳，4.5字/秒初估，5.6–7.0秒）：“船家说今晚有雨。”\n"
+        "5.6–7.2s @周砚压下声音，沉稳地对林晚说（4.5字/秒初估）：“船家说今晚有雨。”"
+        "声音：衣料轻响随右手动作，茶棚雨声底声持续；7.8–9.6秒周砚内心声由后期加入，本段不生成该内心人声，周砚保持闭口。\n"
         "【音效】\n"
         "茶棚屋檐细雨连续底声，木地板受脚步轻颤，衣料声随动作；全段环境声与画内对白清晰优先，本段无生成背景音乐，"
         "周砚内心声与尾部音乐由后期处理。\n"
@@ -373,7 +373,7 @@ def build(root, *, extra_edit=None):
         make_record("SE-S02", "sound_event", "SE-S02", 0, {
             "owner": "generation", "category": "dialogue", "shot_ref": "SC000001-SH0002",
             "source_ref": "SC000001-SH0002",
-            "interval": {"domain": "segment", "start_ms": 5600, "end_ms": 7000},
+            "interval": {"domain": "segment", "start_ms": 5600, "end_ms": 7200},
             "original_text": "船家说今晚有雨。", "voice_profile_ref": ref("p13-voice", "VOICE-CHAR-2")}),
         make_record("SE-S03", "sound_event", "SE-S03", 0, {
             "owner": "post", "category": "os", "shot_ref": "SC000001-SH0002",
@@ -531,6 +531,15 @@ class P12DeliverableContractTests(unittest.TestCase):
         self.assertIn(prompt, md)
         self.rewrite("p12-video", md_text=md.replace(prompt, prompt.replace(old, new, 1), 1))
 
+    def update_sound_event(self, event_id, **changes):
+        def mutate(obj):
+            for record in obj["records"]:
+                if record["id"] == event_id and record["kind"] == "sound_event":
+                    record["data"].update(changes)
+                    return
+            raise AssertionError(event_id)
+        self.rewrite("p12-video", mutate=mutate)
+
     def test_old_seven_section_body_is_rejected(self):
         from production_video import SECTIONS, parse_prompt_sections
         prompt = self.compile_video()["result"]["prompt"]
@@ -575,15 +584,14 @@ class P12DeliverableContractTests(unittest.TestCase):
         self.assertEqual(out["diagnostics"][0]["code"], "P12_SHOT_SIZE_MISMATCH")
 
     def test_dialogue_over_budget_is_rejected(self):
-        old = "台词：林晚（克制而急切，4.5字/秒初估，1.8–3.6秒）：“你总算来了。”"
-        new = "台词：林晚（4.5字/秒初估）：“你总算来了。”" * 1 + "“你总算来了。”" * 6
-        self.edit_prompt(old, new)
+        self.edit_prompt("1.8–3.6s", "1.8–2.0s")
+        self.update_sound_event("SE-S01", interval={"domain": "segment", "start_ms": 1800, "end_ms": 2000})
         out = self.compile_video(expected=1)
         self.assertEqual(out["diagnostics"][0]["code"], "P12_DIALOGUE_BUDGET_EXCEEDED")
 
     def test_deleted_generated_dialogue_is_rejected(self):
-        self.edit_prompt("台词：林晚（克制而急切，4.5字/秒初估，1.8–3.6秒）：“你总算来了。”",
-                         "台词：无")
+        self.edit_prompt("1.8–3.6s @林晚克制而急切，朝周砚说（4.5字/秒初估）：“你总算来了。”",
+                         "")
         out = self.compile_video(expected=1)
         self.assertEqual(out["diagnostics"][0]["code"], "P12_DIALOGUE_MISSING_FROM_PROMPT")
 
