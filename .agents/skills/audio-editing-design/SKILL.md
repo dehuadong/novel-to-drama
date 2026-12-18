@@ -18,12 +18,12 @@ P13 分两类独立交付：**前置角色声音基准**（voice-profiles.md，T
 - **voice-profiles.md 固定两部分**：工作线声景基准，逐说话身份声音基准。声景基准写确认风格来源和媒介、叙事声音视点、空间与环境底声、拟音/动作反馈质感、人声距离及清晰度、音乐层次与静默原则；纯日常不凭空加音效；P10 style_ref 与场景事实决定采用哪些声景技法，P11 只做具体场镜化决定。
 - 每个说话身份使用唯一 ID 标题，外层字段（人读，不随同发送给模型）：身份与使用范围；声音年龄感与音域；音色与共鸣；咬字与语速；语言与口音；情绪变化边界；参考音频（无实际参考写“纯文本声线，无参考音频”）。其下有两条独立纯文本代码块，标题分别为 `VOICE-角色身份ID｜完整音色描述`（2—4 句英语 Voice Description，写实际可听特征，不写台词或外观）与 `VOICE-角色身份ID｜固定声线锁`（一条中文紧凑 Voice Lock）。记录用 description_locator / lock_locator 两个唯一标题定位；**完整描述与声线锁只在 MD，JSON 不复制文本**。
 - 仅有已提供或明确计划的授权声音参考才登记 audio_refs；计划存在但未产生或未挂载如实标记。没有样本不阻断文字声线设计，不伪造文件、声纹、参考音频编号或挂载。声音克隆/真人声音参考只用用户有权使用的声音。
-- 读取 N2D-P13-AUDIOVISUAL-PRESETS 声景方法（T01 必读）。只有角色已有已确认现代地域口音/方言或用户明确要求时，才读取 dialect-voice-control-dictionary 的 12 条通用控制和对应地区完整条目；无确认用自然标准普通话，不用籍贯推定，不把现代地方音当古代语音证据。口音只写进既有声线/演法，不改原台词、不新增字段。
+- 必读 N2D-P13-AUDIOVISUAL-PRESETS。角色已确认现代地域口音、方言或用户明确要求时，读取 N2D-P13-DIALECT-VOICE，将控制要求写入既有声线。否则中文使用自然标准普通话，不凭籍贯推定口音。
 
 <!-- N2D-P13-T02 -->
 ## N2D-P13-T02｜逐句后期配音提示词
 
-T01 已完成且 P12-T05 既定生成段/声音事件归属齐备后执行；逐句读取原文、说话者、段镜时间、voice_profile 版本及 ownership。调用 N2D-P13-M02。读取已确认 voice-profiles 对应完整描声与锁，并按需读 dialect reference。
+T01 已完成且 P12-T05 既定生成段/声音事件归属齐备后执行；逐句读取原文、说话者、段镜时间、voice_profile 版本及 ownership。调用 N2D-P13-M02。读取已确认 voice-profiles 对应完整描声与锁，并在角色已确认口音、方言或用户明确要求时读取 N2D-P13-DIALECT-VOICE，逐句继承固定声线锁。
 
 - 只为 P12 中 owner=post 的 VO/OS 及已获准独立后期配音建立逐句后期块；**P12 已生成的对白不重复生成一遍**。每句独立标题含事件 ID、人物、段镜及局部时间窗，写固定声线来源/版本、语言、说话对象、情绪/意图、语速、重音、换气、停顿及估算字数/秒；独立纯文本块含实际固定声线、演法、须朗读的原文；非朗读文字须明确分隔。后期 OS/VO 标明声学距离、不配画内口型。原文逐字保留，不擅改、不加词、不改说话者。
 - 复用真实参考时列来源职责/状态，不把接线表当朗读内容；无实际参考可标纯文本声线，不宣称音色一致已验证。逐句原文与表演要求来自 MD/结构化事实，不仅凭 JSON 文本拼接。
@@ -61,7 +61,7 @@ T01 已完成且 P12-T05 既定生成段/声音事件归属齐备后执行；逐
 - N2D-P13-M03：references/voice-sound-music-editing.md，环境声、动作音效与音乐 Cue / 检索 / 原创提示词。
 - N2D-P13-M04：references/voice-sound-music-editing.md，剪辑、声桥、静默与声画预算。
 - N2D-P13-AUDIOVISUAL-PRESETS：references/audiovisual-aesthetic-presets.md（T01/T03 必读）。
-- N2D-P13-DIALECT-VOICE：references/dialect-voice-control-dictionary.md（仅在已确认现代地域口音/方言或用户明确要求时读；T01 通用+对应条目，T02 对应条目）。
+- N2D-P13-DIALECT-VOICE：references/dialect-voice-control-dictionary.md（方言与地域口音配音控制方法）。
 
 ## 正式产物归档
 

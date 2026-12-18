@@ -42,9 +42,12 @@ class I03DeliveryContractTests(unittest.TestCase):
         for key in ("n2d-p13-audiovisual-presets", "n2d-p13-dialect-voice-control-dictionary"):
             self.assertTrue(resource(key)["content"].strip())
         self.assertIn("n2d-p13-audiovisual-presets", ids("N2D-P13-T01"))
-        self.assertNotIn("n2d-p13-dialect-voice-control-dictionary", ids("N2D-P13-T01"))
-        accent = ids("N2D-P13-T01", {"confirmed_accent": True})
-        self.assertIn("n2d-p13-dialect-voice-control-dictionary", accent)
+        dialect = "n2d-p13-dialect-voice-control-dictionary"
+        for stage in ("N2D-P13-T01", "N2D-P13-T02"):
+            with self.subTest(stage=stage):
+                self.assertNotIn(dialect, ids(stage))
+                self.assertNotIn(dialect, ids(stage, {"confirmed_accent": False}))
+                self.assertIn(dialect, ids(stage, {"confirmed_accent": True}))
         self.assertIn("n2d-p13-audiovisual-presets", ids("N2D-P13-T03",
                                                         {"music_search": False,
                                                          "original_music_prompt": False}))

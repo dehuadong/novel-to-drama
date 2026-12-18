@@ -164,4 +164,4 @@ P13只规划声音和音频提示词，不要求实际生成或录制音频。
 
 ### 8.4 两个补充专业资源
 - **N2D-P13-AUDIOVISUAL-PRESETS**（references/audiovisual-aesthetic-presets.md）：六套媒介/美学的具体声景、拟音质感、音乐与静默/画面风格关系和适用条件；适配 P10 已确认风格，不另选视觉风格，不把六套硬挂到 74 卡，不捏造天气/剧情。P13-T01/T03 必读。
-- **N2D-P13-DIALECT-VOICE**（references/dialect-voice-control-dictionary.md）：12 条通用控制 + 50 地区完整词典。仅在已确认现代地域口音/方言或用户明确要求时读通用控制及对应地区条目；无确认用自然标准普通话；不改原台词、不把现代地方音当古代语音证据。口音只写进既有声线与演法。
+- **N2D-P13-DIALECT-VOICE**（references/dialect-voice-control-dictionary.md）：仅在口音、方言已确认或用户明确要求时使用。将稳定特征写入声线，逐句只补演法，不改原台词。
