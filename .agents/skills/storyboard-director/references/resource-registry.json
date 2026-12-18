@@ -49,7 +49,7 @@
       "id": "video-model-cli",
       "path": "storyboard-director/references/production-cli.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-VIDEO-MODEL-CLI"
     },
     {
@@ -232,7 +232,7 @@
       "id": "style-translation",
       "path": "visual-asset-prompt-design/references/style-library-translation.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-STYLE-TRANSLATE"
     },
     {
@@ -303,7 +303,7 @@
       "id": "n2d-p11-t04",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-T04",
       "dependencies": ["production-delivery-contract"]
     },
@@ -400,14 +400,14 @@
       "id": "p12-entry",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-ENTRY-P12"
     },
     {
       "id": "n2d-p12-t01",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P12-T01",
       "dependencies": ["production-delivery-contract"]
     },
@@ -415,7 +415,7 @@
       "id": "n2d-p12-t02",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-T02",
       "dependencies": ["production-delivery-contract"]
     },
@@ -423,7 +423,7 @@
       "id": "n2d-p12-t03",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-T03",
       "dependencies": ["production-delivery-contract"]
     },
@@ -431,7 +431,7 @@
       "id": "n2d-p12-t04",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P12-T04",
       "dependencies": ["production-delivery-contract"]
     },
@@ -439,7 +439,7 @@
       "id": "n2d-p12-t05",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-T05",
       "dependencies": ["production-delivery-contract"]
     },
@@ -447,7 +447,7 @@
       "id": "n2d-p12-m01",
       "path": "shot-prompt-design/references/model-adapters.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P12-M01",
       "include_nested_anchors": true,
       "dependencies": ["video-model-reference", "video-model-cli"]
@@ -456,7 +456,7 @@
       "id": "n2d-p12-m02",
       "path": "shot-prompt-design/references/generation-segment-planning.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P12-M02",
       "include_nested_anchors": true
     },
@@ -464,7 +464,7 @@
       "id": "n2d-p12-m03",
       "path": "shot-prompt-design/references/reference-asset-mapping.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P12-M03",
       "include_nested_anchors": true
     },
@@ -472,14 +472,14 @@
       "id": "n2d-p12-m04",
       "path": "shot-prompt-design/references/storyboard-previsualization.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-M04"
     },
     {
       "id": "n2d-p12-m05",
       "path": "shot-prompt-design/references/video-prompt-template.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P12-M05",
       "include_nested_anchors": true
     },
@@ -487,7 +487,7 @@
       "id": "n2d-p12-m06",
       "path": "shot-prompt-design/references/segment-continuity-and-editing.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-M06",
       "include_nested_anchors": true
     },
@@ -495,7 +495,7 @@
       "id": "n2d-p12-m07",
       "path": "shot-prompt-design/references/audio-and-dialogue-sync.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-M07",
       "include_nested_anchors": true
     },
@@ -503,7 +503,7 @@
       "id": "n2d-p12-m08",
       "path": "shot-prompt-design/references/prompt-quality-review.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P12-M08",
       "include_nested_anchors": true
     },
@@ -1019,7 +1019,7 @@
       "id": "n2d-p12-tpl-boundary",
       "path": "shot-prompt-design/references/segment-continuity-and-editing.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-TPL-BOUNDARY"
     },
     {
@@ -1129,14 +1129,14 @@
       "id": "n2d-p12-tpl-segment",
       "path": "shot-prompt-design/references/generation-segment-planning.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-TPL-SEGMENT"
     },
     {
       "id": "n2d-p12-tpl-sound",
       "path": "shot-prompt-design/references/audio-and-dialogue-sync.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P12-TPL-SOUND"
     },
     {

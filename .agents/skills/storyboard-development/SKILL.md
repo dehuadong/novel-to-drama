@@ -39,6 +39,8 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 局部回退先分流：切点与组接调用 `editing-and-transition-design` 的 N2D-P11-EDIT-T02，纯状态登记问题由 N2D-P11-M07 责任方核对。纯诊断不写回，获准修订后按P11横向调用契约复验并恢复原任务，不重跑整场设计。
 涉及切点、组接、反应镜插入或转场时调用 `editing-and-transition-design` 的 N2D-P11-EDIT-T01。摄影与调度先核对相邻镜头的视线、方向与状态，再由导演确认镜头顺序。生成段边界转译交由 `shot-prompt-design`（P12），后期声桥与声画预算交由 `audio-editing-design`（P13）。
 按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对面板风格与继承证据。完成逐镜文字分镜与状态增量，调用 N2D-P11-M07，并明确填写 storyboard_artifact。当交付范围包含生产故事板、剧情推演格、线稿卡或人工预演附件时，必须完整读取 N2D-P11-M08 及对应模板和验收要求；当交付仅包含文字分镜与状态记录时，明确填写 storyboard_artifact=false，不装配N2D-P11-M08、不制作故事板或预演附件。
+
+I02 接口：N2D-P11-T04 在 P11 完成交付前必须形成逐镜关键帧/面板所需的主体、景别、机位、空间、动作相位、光影与声音事实，写入逐镜分镜正文及结构化记录；供 P12 从已批准镜头/相位直接编写默认人工预演。P12 默认人工预演不依赖可选 P11 制作故事板/面板（storyboard_artifact=false 也只表示不交付可选附件，不豁免上述逐镜事实）。
 <!-- N2D-P11-T05 -->
 ### N2D-P11-T05｜专业审查与交接
 按本次审查范围明确 `director_narrative_review`。覆盖导演叙事意图、聚焦、观众信息/悬念、节拍、观众张力、叙事时空、视觉修辞、类型媒介或 VO/OS 时，调用 `director-narrative-design` 的独立审查任务 `N2D-P11-DIR-T03`，按审查对象装配对应完整方法与审查资源；仅在明确授权修订时另行进入 DIR-T02，不由审查任务自行写回。随后按实际覆盖范围调用其他专业技能审查：`acting-performance-design`（N2D-P11-ACT-T03）、`cinematography-design`（N2D-P11-CAM-T03）、`scene-blocking-design`（N2D-P11-BLOCK-T03）、`editing-and-transition-design`（N2D-P11-EDIT-T03）、`realistic-combat-design`（N2D-P11-REAL-T03）、`martial-combat-design`（N2D-P11-MARTIAL-T03）、`fantasy-combat-design`（N2D-P11-FANTASY-T03）。合并 DIR 与其他专业证据并核对跨镜冲突，不自动执行修订。DIR 独立审查结论作为导演叙事维度证据，不替代整场综合判断，也不自动批准返修。获准返修时按总控表选责任包诊改任务，按横向调用契约复验并恢复原任务。

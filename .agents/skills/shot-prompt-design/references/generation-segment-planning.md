@@ -31,4 +31,19 @@
 段记录只保存P11入口/出口状态引用及本段镜/相位事件映射。段首净初态、段内状态事件的时间呈现、段末出口及跨段继承语义统一按 N2D-P12-M06 执行；本模块不重复定义状态连续性规则。
 
 ## 预算检查
-逐项核对：对白原文及语义气口、发声者和画内外属性；动作路径/接触/反馈；镜头相位和机位运动；环境及VFX动态；音效/音乐/声桥。只估算需要并行执行的内容，不使用固定字速、标点秒数、镜数或运镜配额。实际时长未经生成/测量不得称实测。
+逐项核对：对白原文及语义气口、发声者和画内外属性；动作路径/接触/反馈；镜头相位和机位运动；环境及VFX动态；音效/音乐/声桥。普通中文主要对白按 4.5 字/秒初估，只有普通短促未指定演法的次要对白可用 6 字/秒；演法停顿另计。只估算需要并行执行的内容，不使用统一固定字速、标点秒数、镜数或运镜配额。实际时长未经生成/测量不得称实测。
+
+## I02 生成段结构化事实与镜行时码
+
+generation_segment（外层 id 即段 ID，不再复制）必须含 model_key、planned_generation_duration_ms、entry_state_ref、exit_state_ref、reference_plan_ref、ordered_spans、sound_refs、white_block_checks、style_ref、voice_refs、shot_map。
+- shot_map 逐项含 local_shot_number（段内从 1 连续）、shot_ref、local_interval（domain=segment 的毫秒区间）、phase_refs、professional_refs；与 UNIT-video.md 的时间轴镜行逐镜同数、同序、同区间。
+- 段本地时轴从 00:00 起连续覆盖至 planned_generation_duration_ms。镜行格式为 `00:00-00:04 [镜头1] 景别 · 等效焦段 · 机位角度 · 运镜（用途）。画面主体：… 声音：… 台词：…`。分钟、秒各两位；非整秒写三位小数（如 00:01.500），整数不补 .000；镜号从 1 连续。
+- 镜内相位在同一镜行的正文里用具体局部时码展开，不另起镜号，也不暗示切点；真实剪切必须新镜行。镜行头五项景别、等效焦段、机位角度、运镜、用途均来自 P11 摄影决定，不得缺项或改成模板值。
+- white_block_checks 按实际进入的场/入口登记 scene_id、entry_span_id、trigger_codes、required、entry_white_ref；命中时 entry_white_ref 指向匹配入口状态的 WHITE-BLOCK／空场 WHITE-EMPTY；无触发为 null。触发规则及入口状态事实源按 N2D-P12-M06；不得用旧站位图代替新入口。
+- style_ref、voice_refs 指向已登记的有效版本；voice_refs 覆盖本段全部有声线的角色/叙述者及其固定声线档案（声线锁正文只在 P13 voice-profiles.md）；sound_refs 记录本段声音事件的归属；不得把完整专业正文复制到 JSON。
+- 视觉参考计划用 reference_plan 的 figure_number 精确指向 inventory.image_figures 的固定图号；每项 roles 与 excluded_roles 写清实际职责、不承担职责；reference_bindings 只在真实挂载后记录实际平台槽与证据。
+- 上述字段与 P11 镜/相位覆盖必须一致；任何缺口在 compile/video-check 前补原专业源，不由脚本猜测或补造。其他 P11 事实、顺序与合法性按原 schema；状态连续性统一按 N2D-P12-M06 执行。
+
+## I02 对白与动作声音的并行预算
+
+普通中文主要对白 4.5 字/秒初估；只有普通、短促且未指定演法的次要对白才可用 6 字/秒。慢说、换气、句中停顿、吞咽、拖长尾音等指定演法另留时间；标点不算发音字；其他语言按实际朗读估算，不机械套中文字速。逐句在镜头台词记录字数、估算语速、明确气口和预算；动作余量独立计入，同时发生的动作与对白按时间覆盖核算，不重复相加。预算不足时按 N2D-P12-M01 的既定模型内调整，先在 P11 已批准摄影与时间范围内重排，或按本模块评估生成段拆分；不得用删字、改原文、换词或加速演法硬塞。

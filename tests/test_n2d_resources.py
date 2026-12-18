@@ -289,7 +289,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertEqual(result["capacity_match"]["status"], "unmet")
                 self.assertIn(reason, {d["code"] for d in result["capacity_match"]["diagnostics"]})
                 self.assertEqual({k for k in loaded if k.startswith("n2d-p12-m")},
-                                 {"n2d-p12-m01", method, "n2d-p12-m08"})
+                                 {"n2d-p12-m01", method, "n2d-p12-m08", "n2d-p12-m04"})
                 self.assertIn("既定模型内的调整与复核", loaded["n2d-p12-m01"])
                 self.assertIn("三步复验", loaded["n2d-p12-m08"])
                 self.assertEqual(json.dumps(context, sort_keys=True), before)
@@ -298,10 +298,10 @@ class ResourceTests(unittest.TestCase):
     def test_p12_capacity_resources_respect_unknown_missing_and_nonvideo(self):
         task_id = "N2D-P12-T04"
         for model, demand, status, expected in (
-            ("seedance25", {}, "not_evaluated", {"n2d-p12-m08"}),
-            ("seedance25", {"planned_generation_duration_ms": 30000}, "partial", {"n2d-p12-m08"}),
+            ("seedance25", {}, "not_evaluated", {"n2d-p12-m08", "n2d-p12-m04"}),
+            ("seedance25", {"planned_generation_duration_ms": 30000}, "partial", {"n2d-p12-m08", "n2d-p12-m04"}),
             ("unregistered", {"planned_generation_duration_ms": 90000}, "unknown",
-             {"n2d-p12-m01", "n2d-p12-m08"}),
+             {"n2d-p12-m01", "n2d-p12-m08", "n2d-p12-m04"}),
         ):
             with self.subTest(status=status):
                 result = task_with_context(task_id, {"model_adapter": model, "video_requirements": demand})
@@ -316,7 +316,7 @@ class ResourceTests(unittest.TestCase):
                                                 "video_requirements": {"prompt_characters": 15001}})
         self.assertEqual(result["capacity_match"]["status"], "unknown")
         self.assertEqual({r["id"] for r in result["resources"] if r["id"].startswith("n2d-p12-m")},
-                         {"n2d-p12-m01", "n2d-p12-m08"})
+                         {"n2d-p12-m01", "n2d-p12-m08", "n2d-p12-m04"})
         demand = {"model_adapter": "seedance25", "video_requirements": {"planned_generation_duration_ms": 30001}}
         for task_id in ("N2D-P0B-T01", "N2D-P14-T04"):
             original = task_with_context(task_id)
@@ -852,23 +852,19 @@ class ResourceTests(unittest.TestCase):
         self.assertEqual({d["code"] for d in validate_model_capacity(segment, happy)},
                          {"MODEL_TOTAL_REFERENCES_EXCEEDED", "MODEL_REFERENCE_COUNT_EXCEEDED"})
 
-    def test_p12_previsualization_requires_explicit_decision(self):
-        with self.assertRaises(ConfigError) as error:
-            task("N2D-P12-T02", context={})
-        self.assertEqual(error.exception.code, "NEEDS_DECISION")
-        enabled = {item["id"] for item in task(
-            "N2D-P12-T02", context={"storyboard_previsualization": True})["resources"]}
-        disabled = {item["id"] for item in task(
-            "N2D-P12-T02", context={"storyboard_previsualization": False})["resources"]}
-        self.assertIn("n2d-p12-m04", enabled)
-        self.assertNotIn("n2d-p12-m04", disabled)
+    def test_p12_previsualization_module_is_always_required(self):
+        for context in ({}, {"storyboard_previsualization": False}):
+            ids = {item["id"] for item in task("N2D-P12-T02", context=context)["resources"]}
+            self.assertIn("n2d-p12-m04", ids)
+        for task_id in ("N2D-P12-T04", "N2D-P12-T05"):
+            ids = {item["id"] for item in task_with_context(task_id)["resources"]}
+            self.assertIn("n2d-p12-m04", ids)
 
     def test_p12_diagnostic_routes_require_explicit_object_decisions(self):
         choices = {
             "model_capacity": "n2d-p12-m01",
             "segment_boundaries": "n2d-p12-m02",
             "reference_mapping": "n2d-p12-m03",
-            "storyboard_previsualization": "n2d-p12-m04",
             "seven_section_body": "n2d-p12-m05",
             "cross_segment_continuity": "n2d-p12-m06",
             "audio_dialogue_sync": "n2d-p12-m07",

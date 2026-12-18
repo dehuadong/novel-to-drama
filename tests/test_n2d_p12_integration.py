@@ -16,12 +16,93 @@ _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/s
 import production  # Register production specialist modules.
 from production_project import records
 from test_production_layout_v2 import pair, rec, CATEGORIES
-from production_video import compile_video, validate_segment, validate_segment_sources
+from production_video import (compile_video, validate_segment, validate_segment_sources,
+                              SECTIONS, parse_prompt_sections, parse_timeline_section,
+                              collect_prompt_anchors, render_section)
 
 
 def ref(artifact_id, revision, record_id, workline="line-a", project="demo"):
     return {"scope": {"project": project, "workline": workline},
             "artifact_id": artifact_id, "revision": revision, "record_id": record_id}
+
+
+
+
+def _rec_at(ident, kind, heading, block, data):
+    return {"id": ident, "kind": kind, "locator": {"heading": heading, "block": block},
+            "uses": [], "data": data}
+
+
+_OUTPUT_FOLDERS = {"P10": "P10-assets", "P11": "P11-storyboards", "P12": "P12-video-prompts",
+                   "P13": "P13-audio-prompts", "P14": "P14-delivery"}
+
+
+def _write_pair(root, phase, kind, artifact, filename, records, md_text, revision="r1", wl="line-a"):
+    """Write a paired I02 MD/JSON artifact at the fixed layout (LF bytes on Windows).
+    """
+    import hashlib as _hashlib
+    md = "%s/%s/%s" % (_OUTPUT_FOLDERS[phase], wl, filename)
+    record_path = "records/%s/%s/%s.json" % (wl, phase, filename[:-3])
+    md_path, json_path = root / md, root / record_path
+    md_path.parent.mkdir(parents=True, exist_ok=True)
+    json_path.parent.mkdir(parents=True, exist_ok=True)
+    md_path.write_text(md_text, encoding="utf-8", newline="\n")
+    obj = {"schema_version": 2, "artifact_id": artifact, "workline": wl, "phase": phase,
+           "kind": kind, "revision": revision,
+           "document": {"path": md, "sha256": _hashlib.sha256(md_path.read_bytes()).hexdigest()},
+           "records": records}
+    text = json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
+    json_path.write_text(text, encoding="utf-8", newline="\n")
+    return {"artifact_id": artifact, "phase_anchor": "N2D-" + phase, "path": md,
+            "record_path": record_path, "kind": kind, "revision": revision, "workline": wl,
+            "sha256": _hashlib.sha256(md_path.read_bytes()).hexdigest(),
+            "record_sha256": _hashlib.sha256(json_path.read_bytes()).hexdigest()}
+
+
+def _prompt_from_sections(data):
+    return "\n\n".join(
+        "【%s】\n%s" % (name, render_section(data["sections"][name], name, data["segment"], []).strip())
+        for name in SECTIONS)
+
+
+def _wiring_markdown(prompt, references):
+    anchors = collect_prompt_anchors(parse_prompt_sections(prompt))
+    name_by_figure = {}
+    for anchor in anchors:
+        for figure in anchor["figures"]:
+            name_by_figure.setdefault(figure, anchor["name"])
+    rows = []
+    for item in references:
+        if item.get("media_type") != "image":
+            continue
+        figure = item["figure_number"]
+        name = name_by_figure.get(figure, "素材%d" % figure) + "参考"
+        rows.append("| 图%d | %s | 图 | 测试夹具 图%d | 身份与造型 | 剧情光影与动作 | 待制作 | 未挂载 |"
+                    % (figure, name, figure))
+    return ("## SEG000001｜素材接线\n\n"
+            "| 稳定参考号 | 素材中文名称 | 种类 | 实际来源/目标标题 | 只控制什么 | 不控制什么 | 状态 | 实际平台绑定 |\n"
+            "|---|---|---|---|---|---|---|---|\n" + "\n".join(rows) + "\n")
+
+
+def _previs_artifact(root, prompt, style_ref, shot_map, revision="segment-r1"):
+    sections = parse_prompt_sections(prompt)
+    timeline = parse_timeline_section(sections["时间轴分镜"])
+    panels, cells = [], []
+    for index, line in enumerate(timeline):
+        panels.append({"panel_number": index + 1, "local_shot_number": index + 1,
+                       "shot_ref": shot_map[index]["shot_ref"], "shot_size": line["size"],
+                       "page_number": index // 12 + 1})
+        cells.append("第%d格：〔镜%d %s〕测试预演画面。" % (index + 1, index + 1, line["size"]))
+    fence = chr(96) * 3
+    block = "生成一张%s格人工预演故事板，恰好%d格。\n%s\n格内不渲染文字、镜号或水印。\n" % (
+        "一" if len(panels) == 1 else "多", len(panels), "\n".join(cells))
+    md = ("## SEG000001｜预演\n\n核验重点：逐镜对应，保持真实空间与光影。\n\n"
+          "### SEG000001｜第01页\n\n" + fence + "text\n" + block + fence + "\n")
+    record = _rec_at("PREVIS-SEG000001", "previs_prompt", "SEG000001｜预演", 0,
+                     {"segment_ref": ref("p12-segments", revision, "SEG000001"),
+                      "panels": panels, "style_ref": style_ref})
+    return _write_pair(root, "P12", "previs_prompt", "p12-previs", "SC000001-previs.md",
+                       [record], md, revision="previs-r1")
 
 
 def storyboard_payload():
@@ -62,25 +143,58 @@ def segment_payload():
             "reference_plan": [{
                 "logical_id": "CHAR-A", "ref": ref("p10-assets", "asset-r1", "CHAR-001"),
                 "representation": "portrait-front", "media_type": "image",
-                "necessity": "required",
+                "necessity": "required", "figure_number": 1, "excluded_roles": ["pose"],
                 "roles": [{"target": "identity", "controls": ["face"], "excludes": ["pose"]}],
                 "status": "planned"
             }],
             "reference_bindings": [{
                 "segment_id": "SEG000001", "logical_id": "CHAR-A", "local_token": "@图1", "order": 0
             }],
-            "sound_refs": []
+            "sound_refs": [],
+            "style_ref": ref("p10-style", "r1", "STYLE-FIXTURE"),
+            "voice_refs": [],
+            "shot_map": [{
+                "local_shot_number": 1, "shot_ref": "SC000001-SH0001",
+                "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 6000},
+                "phase_refs": ["PHASE-001"], "professional_refs": []
+            }],
+            "white_block_checks": [{"scene_id": "SC000001", "entry_span_id": "SP1",
+                                    "trigger_codes": [], "required": False, "entry_white_ref": None}]
         },
         "sections": {
-            "画幅风格": "9:16真人写实，低饱和自然光。",
-            "场景资产": "@图1仅约束甲的人物身份，不约束姿态。",
-            "核心人物": "甲，沿用已确认造型。",
-            "站位声明": "甲坐在桌旁，右手持杯。",
-            "时间轴分镜": "00:00–00:06甲放下杯。",
-            "音效": "室内环境声，无配乐。",
-            "强制禁止项": "不增加额外人物或对白。"
-        },
-        "declared_tokens": ["@图1"]
+            "画幅风格": "9:16真人写实，低饱和自然光，model=happywan。",
+            "STYLE｜视觉风格 · 全片锁死": (
+                "成像与形体：真人摄影，成年人物自然比例，肤色与发丝细节真实。\n"
+                "影调：午后柔和自然光，暗部保有层次。\n"
+                "色彩：低饱和暖灰与木色。\n"
+                "空气介质：清晰干净的室内空气。\n"
+                "光学与构图：中景与近景自然衔接，浅景深。\n"
+                "材质：旧木、棉麻和纸张纹理真实。\n"
+                "特效语言：日常真实物理，无额外超自然特效。\n"
+                "视觉例外：室内人物保留自然肤色与真实空间。"
+            ),
+            "场景资产": (
+                "@甲（图1，身份与当前造型）为室内主体，木桌与长凳保持原位。\n"
+                "时段光影：主光从西窗斜入 · 柔和散射自然光 · 暖白偏中性 · 午后真实窗光 · 东墙木地反射补光。"
+            ),
+            "核心人物": "@甲（图1，身份与当前造型），神情克制。",
+            "PERFORMANCE｜表演与动作 · 全片锁死": (
+                "表演幅度与细节：克制观察，抬眼与手指轻收呈现反应。\n"
+                "动作动势与物理反馈：自然步幅、重心转换与布料轻微反馈。\n"
+                "节奏与运动表现：自然停顿，短句清楚。\n"
+                "摄影与表演配合：固定观察让眼神和手势可读。"
+            ),
+            "站位声明": "@甲坐在桌旁，面向西窗，右手持杯。",
+            "时间轴分镜": (
+                "00:00-00:06 [镜头1] 中景 · 50mm等效 · 平视 · 固定（人物动作）。"
+                "画面主体：@甲坐在桌旁，把杯放向桌面。"
+                "镜内相位 00:01.000–00:02.000：@甲松手，杯落桌。"
+                "声音：室内环境声与杯底轻响同步。"
+                "台词：甲（平静，4.5字/秒初估，00:03–00:05）：“请坐（停顿）。”"
+            ),
+            "音效": "室内轻微环境声；无配乐。",
+            "强制禁止项": "不增加额外人物或对白，不改变室内构图。"
+        }
     }
 
 
@@ -89,7 +203,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
-        (self.root / "script.md").write_text("合成场景：甲在桌旁放下杯。", encoding="utf-8")
+        (self.root / "script.md").write_text("合成场景：甲在桌旁放下杯。甲：“请坐（停顿）。”", encoding="utf-8", newline="\n")
         config = {'schema_version': 2, 'production_project_id': 'demo', 'title': 'Synthetic integration', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-r1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}
         self.config = self.root / "production-project.json"
         self.config.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
@@ -113,7 +227,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         # Planned image references use fixed figure mapping; mounting is not claimed.
         refs[0].update(figure_number=1,excluded_roles=["pose"])
         seg_data["ordered_spans"][0]["span_id"]="SP1"
-        seg_data.update(style_ref={},voice_refs=[],shot_map=[],white_block_checks=[{"scene_id":"SC000001","entry_span_id":"SP1",
+        seg_data.update(style_ref=ref("p10-style","r1","STYLE-FIXTURE"),voice_refs=[],
+                        white_block_checks=[{"scene_id":"SC000001","entry_span_id":"SP1",
                        "trigger_codes":[],"required":False,"entry_white_ref":None}])
         plan_data={"segment_ref":ref("p12-segments","segment-r1","SEG000001"),"reference_plan":refs,"reference_bindings":bindings}
         inv=rec("INV","inventory",{"unit_ids":["SC000001"],"scene_ids":["SC000001"],
@@ -121,13 +236,19 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                  "image_figures":[{"figure_number":1,"image_target_ref":ref("p10-assets","asset-r1","CHAR-001"),"state":"active"}],
                  "white_block_checks":[{"scene_id":"SC000001","trigger_codes":[],"required":False,"evidence_locator":"INV"}]})
         articles=[asset("CHAR-PARENT",["甲"]),target("CHAR-001","CHAR-PARENT"),asset("PROP-001",["杯"])]
+        prompt0=_prompt_from_sections(segment)
+        plan_rec=_rec_at("REFPLAN-001","reference_plan","SEG000001｜素材接线",0,plan_data)
         artifacts=[
             pair(self.root,"P10","asset_supplement","p10-assets","characters/protagonists.md",articles,revision="asset-r1"),
             pair(self.root,"P10","asset_inventory","p10-inventory","inventory.md",[inv],revision="asset-r1"),
             pair(self.root,"P11","storyboard","p11-storyboard","SC000001.md",[rec("BOARD-001","storyboard",board_data)],revision="story-r2"),
-            pair(self.root,"P12","reference_plan","p12-reference-plan","SC000001-wiring.md",[rec("REFPLAN-001","reference_plan",plan_data)],revision="plan-r1"),
-            pair(self.root,"P12","generation_segments","p12-segments","SC000001-video.md",[rec("SEG000001","generation_segment",seg_data)],revision="segment-r1"),
+            _write_pair(self.root,"P12","reference_plan","p12-reference-plan","SC000001-wiring.md",[plan_rec],_wiring_markdown(prompt0,refs),revision="plan-r1"),
+            _write_pair(self.root,"P12","generation_segments","p12-segments","SC000001-video.md",[rec("SEG000001","generation_segment",seg_data)],"## SEG000001\n\n"+chr(96)*3+"text\n"+prompt0+"\n"+chr(96)*3+"\n",revision="segment-r1"),
             pair(self.root,"P10","asset_supplement","other-line-assets","characters/protagonists.md",[asset("CHAR-001",["other-line"])],revision="other-r1",wl="line-b")]
+        style_rec=rec("STYLE-FIXTURE","style",{"style_ref":{},"slot_decisions":[]})
+        style_art=pair(self.root,"P10","style_baseline","p10-style","style.md",[style_rec])
+        previs_art=_previs_artifact(self.root,prompt0,segment["segment"]["style_ref"],segment["segment"]["shot_map"])
+        artifacts.extend([style_art,previs_art])
         self.artifacts=artifacts
         state = {'artifacts': artifacts, 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}
         (self.root / "production-state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
@@ -239,7 +360,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         style=rec("STYLE","style",{"style_ref":baseline,"slot_decisions":[]})
         state_path=self.root/"production-state.json"
         state=json.loads(state_path.read_text())
-        state["artifacts"].append(pair(self.root,"P10","style_baseline","p10-style","style.md",[style]))
+        new_style=pair(self.root,"P10","style_baseline","p10-style","style.md",[style])
+        state["artifacts"]=[new_style if a["artifact_id"]=="p10-style" else a for a in state["artifacts"]]
         state_path.write_text(json.dumps(state))
         data=segment_payload()
         data["style_ref"]=ref("p10-style","r1","STYLE")
@@ -284,7 +406,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         result = compile_prompt("video", data)
         self.assertEqual(result["style_baseline"], baseline)
         self.assertEqual(result["style_inheritance_status"], "DECLARED_MATCH")
-        self.assertIn("甲放下杯", result["prompt"])
+        self.assertIn("把杯放向桌面", result["prompt"])
         self.assertNotIn("球状光团", result["prompt"])
         for field, bad in (("id", "01"), ("version", "invalid"), ("sha256", "invalid"),
                            ("branch", "animation_2d"), ("hybrid_roles", {"character": "二维", "background": "三维"})):
@@ -303,10 +425,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(integrated["status"], "OK", integrated["diagnostics"])
         self.assertEqual(integrated["coverage"], {"shots": 1, "phases": 1, "assets": 1})
         compiled = compile_video(self.segment)
-        self.assertEqual(compiled["section_order"], [
-            "画幅风格", "场景资产", "核心人物", "站位声明", "时间轴分镜", "音效", "强制禁止项"
-        ])
-        self.assertIn("@图1", compiled["prompt"])
+        self.assertEqual(compiled["section_order"], list(SECTIONS))
+        self.assertIn("@甲（图1", compiled["prompt"])
         self.assertEqual(compiled["semantic_status"], "NEEDS_REVIEW")
 
     def test_revision_change_only_invalidates_segments_using_changed_artifact(self):
@@ -323,7 +443,9 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         second["segment"]["reference_bindings"][0]["segment_id"] = "SEG000002"
         second["segment"]["reference_plan"][0]["ref"] = ref(
             "p10-independent", "independent-r1", "CHAR-002")
-        second["sections"]["核心人物"] = "乙，沿用已确认造型。"
+        second["segment"]["reference_plan"][0]["figure_number"] = 2
+        second["sections"] = {k: (v.replace("@甲（图1", "@乙（图2") if isinstance(v, str) else v)
+                              for k, v in second["sections"].items()}
         # A separate registered reference plan, not a copy of the first plan.
         target_ref=ref("p10-independent","independent-r1","TARGET-002")
         parent=rec("CHAR-002","asset",{"asset_id":"CHAR-002","category":"recurring-supporting",
@@ -331,7 +453,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         target=rec("TARGET-002","image_target",{"asset_id":"CHAR-002","category":"recurring-supporting",
             "template_id":"CHAR-4","reference_roles":["identity"],"source_refs":[],
             "asset_ref":ref("p10-independent","independent-r1","CHAR-002")})
-        state["artifacts"][-1]=pair(self.root,"P10","asset_supplement","p10-independent",
+        independent_index=next(i for i,a in enumerate(state["artifacts"]) if a["artifact_id"]=="p10-independent")
+        state["artifacts"][independent_index]=pair(self.root,"P10","asset_supplement","p10-independent",
             "characters/recurring-supporting.md",[parent,target],revision="independent-r1")
         inv_art=next(x for x in state["artifacts"] if x["artifact_id"]=="p10-inventory")
         inv_records=json.loads((self.root/inv_art["record_path"]).read_text())["records"]
@@ -409,7 +532,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                               capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
         result = json.loads(proc.stdout)["result"]
-        self.assertEqual({row["id"] for row in result["records"]}, {"CHAR-001", "SEG000001", "REFPLAN-001"})
+        self.assertEqual({row["id"] for row in result["records"]}, {"CHAR-001", "SEG000001", "REFPLAN-001", "PREVIS-SEG000001"})
         self.assertEqual(result["affected_batches"], [
             {"id": "video", "target_ids": ["video-target"]}])
         self.assertEqual(snapshots, {p: p.read_bytes() for p in snapshots})
@@ -419,7 +542,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         from production_state import ConfigError
         state_path = self.root / "production-state.json"
         state = json.loads(state_path.read_text(encoding="utf-8"))
-        state["artifacts"][-1]["shared_with"] = ["line-a"]
+        next(a for a in state["artifacts"] if a["artifact_id"]=="other-line-assets")["shared_with"] = ["line-a"]
         state_path.write_text(json.dumps(state), encoding="utf-8")
         item = {"ref": ref("other-line-assets", "other-r1", "CHAR-001", "line-b"),
                 "covers_target_ids": ["target"]}
@@ -662,14 +785,23 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                         {"figure_number":i,"image_target_ref":item["ref"],"state":"active"})
             state["artifacts"][0]=pair(root,"P10","asset_supplement","p10-assets","characters/protagonists.md",asset_doc["records"],revision="asset-r1")
             state["artifacts"][1]=pair(root,"P10","asset_inventory","p10-inventory","inventory.md",inv_doc["records"],revision="asset-r1")
-            segment.update(style_ref=data.get("style_ref",{}),voice_refs=[],shot_map=[],white_block_checks=[{"scene_id":"SC000001",
+            style_ref=data.get("style_ref",segment.get("style_ref"))
+            segment.update(style_ref=style_ref,voice_refs=[],white_block_checks=[{"scene_id":"SC000001",
                            "entry_span_id":segment["ordered_spans"][0]["span_id"],"trigger_codes":[],"required":False,"entry_white_ref":None}])
-            plan=rec("REFPLAN-001","reference_plan",{"segment_ref":ref("p12-segments","segment-r1","SEG000001"),
+            segment.setdefault("shot_map",[{"local_shot_number":1,"shot_ref":"SC000001-SH0001",
+                "local_interval":{"domain":"segment","start_ms":0,"end_ms":6000},
+                "phase_refs":["PHASE-001"],"professional_refs":[]}])
+            plan=_rec_at("REFPLAN-001","reference_plan","SEG000001｜素材接线",0,{"segment_ref":ref("p12-segments","segment-r1","SEG000001"),
                      "reference_plan":references,"reference_bindings":[]})
-            state["artifacts"][3]=pair(root,"P12","reference_plan","p12-reference-plan","SC000001-wiring.md",[plan],revision="plan-r1")
-            prompt="\n\n".join(f"【{name}】\n{render_section(data['sections'][name],name,data['segment'],[]).strip()}" for name in SECTIONS)
-            state["artifacts"][4]=pair(root,"P12","generation_segments","p12-segments","SC000001-video.md",
-                [rec("SEG000001","generation_segment",segment)],revision="segment-r1",prompt_text={"SEG000001":prompt})
+            prompt=_prompt_from_sections(data)
+            state["artifacts"][3]=_write_pair(root,"P12","reference_plan","p12-reference-plan","SC000001-wiring.md",
+                [plan],_wiring_markdown(prompt,references),revision="plan-r1")
+            fence=chr(96)*3
+            video_md="## SEG000001\n\n"+fence+"text\n"+prompt+"\n"+fence+"\n"
+            state["artifacts"][4]=_write_pair(root,"P12","generation_segments","p12-segments","SC000001-video.md",
+                [rec("SEG000001","generation_segment",segment)],video_md,revision="segment-r1")
+            previs_index=next(i for i,a in enumerate(state["artifacts"]) if a["artifact_id"]=="p12-previs")
+            state["artifacts"][previs_index]=_previs_artifact(root,prompt,style_ref,segment["shot_map"])
             state_path.write_text(json.dumps(state))
             options=tuple(config if str(x)==str(self.config) else x for x in extra)
             snapshot={p:p.read_bytes() for p in root.rglob("*") if p.is_file()}

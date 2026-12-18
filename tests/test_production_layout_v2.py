@@ -185,37 +185,89 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(digest(self.state),prior)
 
     def test_registered_video_capacity_and_shot_integrity(self):
-        # Explicit P11 shot and P12 wiring fixture; no redundant input JSON prompt.
+        # Full I02 delivery: nine-title prompt + wiring table + manual previs.
+        from test_n2d_p12_integration import _write_pair, _rec_at
         board = rec("BOARD","storyboard",{"scene_id":"SC000001","ordered_shots":[
             {"shot_id":"SC000001-SH0001","duration_budget_ms":16000,"phase_ids":["PH1"],
              "locator":{"heading":"BOARD","block":0},"professional_refs":[],"sound_refs":[],
              "camera":{"shot_size":"中景","equivalent_focal_mm":50,"angle":"平视","movement":"固定","purpose":"交代位置"}}],
             "entry_state":{},"exit_state":{},"state_events":[],"style_ref":{},
             "white_block_check":{"required":False,"trigger_codes":[],"evidence_locator":{"heading":"BOARD","block":0}}})
+        style=rec("STYLE","style",{"style_ref":{},"slot_decisions":[]})
+        inv=rec("INV","inventory",{"unit_ids":["SC000001"],"scene_ids":["SC000001"],
+            "category_counts":{x:0 for x in CATEGORIES},"asset_ids":[],
+            "image_figures":[],"white_block_checks":[{"scene_id":"SC000001","trigger_codes":[],"required":False,"evidence_locator":"INV"}]})
         plan=rec("WIRING","reference_plan",{"segment_ref":ref("video","SEG000001"),
             "reference_plan":[],"reference_bindings":[]})
+        plan["locator"]["block"]=0
         segment=rec("SEG000001","generation_segment",{"model_key":"seedance-2.5","planned_generation_duration_ms":6000,
             "entry_state_ref":ref("board","BOARD"),"exit_state_ref":ref("board","BOARD"),
             "reference_plan_ref":ref("wiring","WIRING"),"ordered_spans":[{"span_id":"S1","shot_ref":"SC000001-SH0001",
             "source_domain":"shot:SC000001-SH0001","source_interval":{"domain":"shot:SC000001-SH0001","start_ms":0,"end_ms":6000},
             "local_interval":{"domain":"segment","start_ms":0,"end_ms":6000},"phase_refs":["PH1"]}],
             "white_block_checks":[{"scene_id":"SC000001","entry_span_id":"S1","trigger_codes":[],"required":False,"entry_white_ref":None}],
-            "sound_refs":[],"voice_refs":[],"style_ref":{},"shot_map":[]})
+            "sound_refs":[],"voice_refs":[],"style_ref":ref("style","STYLE"),
+            "shot_map":[{"local_shot_number":1,"shot_ref":"SC000001-SH0001",
+                "local_interval":{"domain":"segment","start_ms":0,"end_ms":6000},
+                "phase_refs":["PH1"],"professional_refs":[]}]})
         # Choose actual registered adapter in this repo.
         segment["data"]["model_key"]="happywan"
+        prompt=(
+            "【画幅风格】\n9:16真人写实，低饱和自然光。\n"
+            "【STYLE｜视觉风格 · 全片锁死】\n"
+            "成像与形体：真人摄影，成年人物比例自然，肤色与发丝细节真实。\n"
+            "影调：午后柔光，暗部保有层次。\n色彩：低饱和暖灰与木色。\n"
+            "空气介质：清晰干净的室内空气。\n光学与构图：中景自然透视。\n"
+            "材质：旧木、棉麻与纸张纹理真实。\n特效语言：日常真实物理。\n"
+            "视觉例外：室内人物保留自然肤色与真实空间。\n"
+            "【场景资产】\n木桌与木椅保持原位。\n"
+            "时段光影：主光从西窗斜入 · 柔和散射自然光 · 暖白偏中性 · 午后真实窗光 · 东墙木地反射补光。\n"
+            "【核心人物】\n甲坐在桌旁，身份造型沿用设定。\n"
+            "【PERFORMANCE｜表演与动作 · 全片锁死】\n"
+            "表演幅度与细节：克制观察，抬眼与手指轻收呈现反应。\n"
+            "动作动势与物理反馈：自然步幅、重心转换与布料轻微反馈。\n"
+            "节奏与运动表现：自然停顿，短句清楚。\n"
+            "摄影与表演配合：固定观察让眼神和手势可读。\n"
+            "【站位声明】\n甲坐在桌旁，右手持杯。\n"
+            "【时间轴分镜】\n"
+            "00:00-00:06 [镜头1] 中景 · 50mm等效 · 平视 · 固定（交代位置）。"
+            "画面主体：甲坐在桌旁，把杯放向桌面。镜内相位 00:01.000–00:02.000：甲松手。"
+            "声音：室内环境声。台词：无\n"
+            "【音效】\n室内环境声。\n"
+            "【强制禁止项】\n不增加额外人物或对白。"
+        )
+        wiring_md=("## WIRING\n\n| 稳定参考号 | 素材中文名称 | 种类 | 实际来源/目标标题 | 只控制什么 | 不控制什么 | 状态 | 实际平台绑定 |\n"
+                   "|---|---|---|---|---|---|---|---|\n")
+        previs_rec=_rec_at("PREVIS","previs_prompt","SEG000001｜预演",0,
+            {"segment_ref":ref("video","SEG000001"),
+             "panels":[{"panel_number":1,"local_shot_number":1,"shot_ref":"SC000001-SH0001",
+                        "shot_size":"中景","page_number":1}],
+             "style_ref":ref("style","STYLE")})
+        fence=chr(96)*3
+        previs_md=("## SEG000001｜预演\n\n核验重点：单镜一格的构图与灯光。\n\n"
+                   "### SEG000001｜第01页\n\n"+fence+"text\n"
+                   "生成一张单格人工预演故事板，恰好一格。\n"
+                   "第1格：〔镜1 中景〕甲坐在桌旁，杯在桌面。\n"
+                   "格内不渲染文字、镜号或水印。\n"+fence+"\n")
+        video_md="## SEG000001\n\n"+fence+"text\n"+prompt+"\n"+fence+"\n"
         fixtures=[pair(self.staging,"P11","storyboard","board","SC000001.md",[board]),
-                  pair(self.staging,"P12","reference_plan","wiring","SC000001-wiring.md",[plan]),
-                  pair(self.staging,"P12","generation_segments","video","SC000001-video.md",[segment])]
+                  _write_pair(self.staging,"P12","reference_plan","wiring","SC000001-wiring.md",[plan],wiring_md),
+                  _write_pair(self.staging,"P12","generation_segments","video","SC000001-video.md",[segment],video_md),
+                  pair(self.staging,"P10","style_baseline","style","style.md",[style]),
+                  pair(self.staging,"P10","asset_inventory","inv","inventory.md",[inv]),
+                  _write_pair(self.staging,"P12","previs_prompt","previs","SC000001-previs.md",[previs_rec],previs_md)]
         self.publish(fixtures)
         result=self.run_cli("compile","video","--config",self.config,"--workline","line-a","--artifact","video","--record","SEG000001")
         self.assertEqual(result["result"]["capacity_match"]["model_key"],"happywan")
-        self.assertEqual(result["result"]["prompt"],"实际提示词 SEG000001")
+        self.assertEqual(result["result"]["prompt"],prompt)
         # Exceed confirmed 45-second limit while all other registered structure stays unchanged.
         segment["data"]["planned_generation_duration_ms"]=46000
         plan["data"]["segment_ref"]["revision"]="r2"
         segment["data"]["reference_plan_ref"]["revision"]="r2"
-        fixtures[1]=pair(self.staging,"P12","reference_plan","wiring","SC000001-wiring.md",[plan],revision="r2")
-        fixtures[2]=pair(self.staging,"P12","generation_segments","video","SC000001-video.md",[segment],revision="r2")
+        previs_rec["data"]["segment_ref"]["revision"]="r2"
+        fixtures[1]=_write_pair(self.staging,"P12","reference_plan","wiring","SC000001-wiring.md",[plan],wiring_md,revision="r2")
+        fixtures[2]=_write_pair(self.staging,"P12","generation_segments","video","SC000001-video.md",[segment],video_md,revision="r2")
+        fixtures[5]=_write_pair(self.staging,"P12","previs_prompt","previs","SC000001-previs.md",[previs_rec],previs_md,revision="previs-r2")
         self.publish(fixtures)
         result=self.run_cli("compile","video","--config",self.config,"--workline","line-a","--artifact","video","--record","SEG000001",expected=1)
         self.assertEqual(result["diagnostics"][0]["code"],"MODEL_DURATION_EXCEEDED")
