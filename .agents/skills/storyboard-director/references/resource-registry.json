@@ -518,7 +518,7 @@
       "id": "n2d-p13-t01",
       "path": "audio-editing-design/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P13-T01",
       "dependencies": ["production-delivery-contract"]
     },
@@ -526,7 +526,7 @@
       "id": "n2d-p13-t02",
       "path": "audio-editing-design/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P13-T02",
       "dependencies": ["production-delivery-contract"]
     },
@@ -542,7 +542,7 @@
       "id": "n2d-p13-t04",
       "path": "audio-editing-design/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P13-T04",
       "dependencies": ["production-delivery-contract"]
     },
@@ -571,7 +571,7 @@
       "id": "n2d-p13-m04",
       "path": "audio-editing-design/references/voice-sound-music-editing.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P13-M04"
     },
     {
@@ -1910,7 +1910,7 @@
       "id": "n2d-p13-dialect-voice-control-dictionary",
       "path": "audio-editing-design/references/dialect-voice-control-dictionary.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P13-DIALECT-VOICE"
     }
   ],
