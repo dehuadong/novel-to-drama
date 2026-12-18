@@ -47,9 +47,18 @@ def payload():
                  "local_interval": {"domain": "segment", "start_ms": 3000, "end_ms": 6000},
                  "phase_refs": []}
             ],
+            "shot_map": [
+                {"local_shot_number": 1, "shot_ref": "SHOT-001",
+                 "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 3000},
+                 "phase_refs": ["PHASE-001"], "professional_refs": []},
+                {"local_shot_number": 2, "shot_ref": "SHOT-002",
+                 "local_interval": {"domain": "segment", "start_ms": 3000, "end_ms": 6000},
+                 "phase_refs": [], "professional_refs": []}
+            ],
             "reference_plan": [
                 {"logical_id": "CHAR-A", "ref": ref(), "representation": "portrait-front",
-                 "media_type": "image", "necessity": "required", "roles": [{"target": "identity", "controls": ["face"],
+                 "media_type": "image", "necessity": "required", "figure_number": 1,
+                 "excluded_roles": ["pose"], "roles": [{"target": "identity", "controls": ["face"],
                  "excludes": ["pose"]}], "status": "planned"}
             ],
             "reference_bindings": [{"segment_id": "SEG-001", "logical_id": "CHAR-A", "local_token": "@图1", "order": 0}],
@@ -57,14 +66,40 @@ def payload():
         },
         "sections": {
             "画幅风格": "9:16真人写实，低饱和自然光。",
-            "场景资产": "计划引用CHAR-A，仅控制人物身份。",
-            "核心人物": "甲，沿用已确认造型。",
-            "站位声明": "00:00甲坐在桌旁，右手持杯。",
-            "时间轴分镜": "00:00–00:03甲放下杯；00:03–00:06甲抬眼说：“请坐（停顿）。”",
+            "STYLE｜视觉风格 · 全片锁死": (
+                "成像与形体：真人摄影，成年人物自然比例，肤色与发丝细节真实。\n"
+                "影调：午后柔和自然光，暗部保有层次。\n"
+                "色彩：低饱和暖灰与木色。\n"
+                "空气介质：清晰干净的室内空气。\n"
+                "光学与构图：中景与近景自然衔接，浅景深。\n"
+                "材质：旧木、棉麻和纸张纹理真实。\n"
+                "特效语言：日常真实物理，无额外超自然特效。\n"
+                "视觉例外：室内人物保留自然肤色与真实空间。"
+            ),
+            "场景资产": (
+                "@甲（图1，身份与当前造型）为室内主体。\n"
+                "时段光影：主光从西窗斜入 · 柔和散射自然光 · 暖白偏中性 · 午后真实窗光 · 东墙木地反射补光。"
+            ),
+            "核心人物": "@甲（图1，身份与当前造型），神情克制。",
+            "PERFORMANCE｜表演与动作 · 全片锁死": (
+                "表演幅度与细节：克制观察，抬眼与手指轻收呈现反应。\n"
+                "动作动势与物理反馈：自然步幅、重心转换与布料轻微反馈。\n"
+                "节奏与运动表现：自然停顿，短句清楚。\n"
+                "摄影与表演配合：固定观察让眼神和手势可读。"
+            ),
+            "站位声明": "甲坐在桌旁，右手持杯。",
+            "时间轴分镜": (
+                "00:00-00:03 [镜头1] 中景 · 50mm等效 · 平视 · 固定（交代人物与桌面）。"
+                "画面主体：@甲坐在桌旁，把杯放向桌面。"
+                "镜内相位 00:01.000–00:02.000：@甲松手。"
+                "声音：室内环境声与杯底轻响同步。台词：无\n"
+                "00:03-00:06 [镜头2] 近景 · 50mm等效 · 平视 · 固定（观察情绪）。"
+                "画面主体：@甲抬眼说：“请坐（停顿）。”。"
+                "声音：室内环境声。台词：甲（平静，4.5字/秒初估）：“请坐（停顿）。”"
+            ),
             "音效": "室内环境声，无配乐。",
-            "强制禁止项": "不增加额外人物或对白。"
-        },
-        "declared_tokens": ["@图1"]
+            "强制禁止项": "不增加额外人物或对白，不改变室内构图。"
+        }
     }
 
 
@@ -217,8 +252,13 @@ class VideoCapacityAdjustmentTests(unittest.TestCase):
         candidates = []
         # Two pre-existing source-shot boundaries are used here, not an algorithmic split.
         for i, (span, direction, text) in enumerate(zip(segment["ordered_spans"],
-                ("00:00甲坐在桌旁，右手持杯。", "00:00杯已在桌上，甲坐在桌旁。"),
-                ("00:00–00:18甲放下杯。", "00:00–00:17甲抬眼说：“请坐（停顿）。”"))):
+                ("甲坐在桌旁，右手持杯。", "杯已在桌上，甲坐在桌旁。"),
+                ("00:00-00:18 [镜头1] 中景 · 50mm等效 · 平视 · 固定（人物动作）。"
+                 "画面主体：甲坐在桌旁，右手持杯。镜内相位 00:01.000–00:02.000：甲放下杯。"
+                 "声音：室内环境声。台词：无",
+                 "00:00-00:17 [镜头1] 近景 · 50mm等效 · 平视 · 固定（人物动作）。"
+                 "画面主体：甲抬眼说：“请坐（停顿）。”。声音：室内环境声。"
+                 "台词：甲（平静，4.5字/秒初估）：“请坐（停顿）。”"))):
             revised = deepcopy(original)
             target = revised["segment"]
             target["id"] = "SEG-00" + str(i + 2)
@@ -226,6 +266,9 @@ class VideoCapacityAdjustmentTests(unittest.TestCase):
             target["planned_generation_duration_ms"] = duration
             target["ordered_spans"] = [deepcopy(span)]
             target["ordered_spans"][0]["local_interval"].update(start_ms=0, end_ms=duration)
+            target["shot_map"] = [{"local_shot_number": 1, "shot_ref": span["shot_ref"],
+                "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": duration},
+                "phase_refs": list(span["phase_refs"]), "professional_refs": []}]
             target["reference_bindings"][0]["segment_id"] = target["id"]
             revised["sections"]["站位声明"] = direction
             revised["sections"]["时间轴分镜"] = text
@@ -491,12 +534,12 @@ class SegmentValidationTests(unittest.TestCase):
         result = validate_segment(data)
         self.assertIn("REFERENCE_PROJECT_MISMATCH", {d["code"] for d in result["diagnostics"]})
 
-    def test_declared_prompt_tokens_must_match_segment_bindings(self):
+    def test_anchor_figure_number_must_exist_in_reference_plan(self):
         data = payload()
-        data["declared_tokens"] = ["@图10"]
+        data["sections"]["核心人物"] = data["sections"]["核心人物"].replace("图1", "图10")
         with self.assertRaises(Exception) as caught:
             compile_video(data)
-        self.assertEqual(caught.exception.code, "REFERENCE_BINDING_TOKEN_MISMATCH")
+        self.assertEqual(caught.exception.code, "P12_ANCHOR_UNKNOWN_FIGURE")
 
     def test_unknown_generation_duration_is_unverified_not_fabricated(self):
         data = payload()
@@ -581,7 +624,8 @@ class VideoCompilationTests(unittest.TestCase):
         second["segment"]["reference_bindings"][0].update(
             segment_id="SEG-002", logical_id="CHAR-B")
         second["sections"]["核心人物"] = "乙，使用@图1保持身份。"
-        second["sections"]["场景资产"] = "计划引用CHAR-B。"
+        second["sections"]["场景资产"] = ("@甲（图1，身份与当前造型）为室内主体。\n"
+            "时段光影：主光从西窗斜入 · 柔和散射自然光 · 暖白偏中性 · 午后真实窗光 · 东墙木地反射补光。")
         first["sections"]["核心人物"] = "甲，使用@图1保持身份。"
         a = compile_video(first)
         b = compile_video(second)
@@ -596,12 +640,13 @@ class VideoCompilationTests(unittest.TestCase):
     def test_explicit_conditional_sentence_preserves_punctuation_and_planned_reference(self):
         data = payload()
         data["sections"]["场景资产"] = {"ordered_nodes": [
-            {"kind": "text", "text": "室内木桌。"},
+            {"kind": "text", "text": "室内木桌。\n时段光影：主光从西窗斜入 · 柔和散射自然光 · 暖白偏中性 · 午后真实窗光 · 东墙木地反射补光。"},
             {"kind": "conditional", "condition_status": "exclude", "text": "\n另有窗外人群。"},
-            {"kind": "conditional", "condition_status": "include", "text": "\n@图1为计划参考。"},
+            {"kind": "conditional", "condition_status": "include", "text": "\n@甲（图1，身份）为计划参考。"},
         ]}
         result = compile_video(data)
-        self.assertIn("室内木桌。\n@图1为计划参考。", result["prompt"])
+        self.assertIn("室内木桌。\n时段光影：主光从西窗斜入", result["prompt"])
+        self.assertIn("@甲（图1，身份）为计划参考。", result["prompt"])
         self.assertNotIn("窗外人群", result["prompt"])
         self.assertEqual(result["section_order"], list(SECTIONS))
         data["sections"]["场景资产"]["ordered_nodes"][1]["condition_status"] = "unknown"
@@ -630,12 +675,12 @@ class VideoCompilationTests(unittest.TestCase):
             compile_video(data)
         self.assertEqual(caught.exception.code, "UNRESOLVED_TEMPLATE_SLOT")
 
-    def test_local_tokens_are_matched_exactly(self):
+    def test_anchor_figures_are_matched_exactly(self):
         data = payload()
-        data["sections"]["场景资产"] = "使用@图10作为参考。"
+        data["sections"]["场景资产"] = data["sections"]["场景资产"].replace("图1", "图10")
         with self.assertRaises(Exception) as caught:
             compile_video(data)
-        self.assertEqual(caught.exception.code, "UNDECLARED_REFERENCE_TOKEN")
+        self.assertEqual(caught.exception.code, "P12_ANCHOR_UNKNOWN_FIGURE")
 
     def test_video_validation_does_not_claim_semantic_acceptance(self):
         result = validate_video(payload())
@@ -692,8 +737,25 @@ class VideoCLITests(unittest.TestCase):
         spans.append({"span_id":"SP2","shot_ref":"SC000001-SH0002","source_domain":"shot:SC000001-SH0002",
             "source_interval":{"domain":"shot:SC000001-SH0002","start_ms":0,"end_ms":3000},
             "local_interval":{"domain":"segment","start_ms":3000,"end_ms":6000},"phase_refs":[]})
+        segdata=segments[0]["data"]
+        segdata["shot_map"]=[
+            {"local_shot_number":1,"shot_ref":"SC000001-SH0001","local_interval":{"domain":"segment","start_ms":0,"end_ms":3000},"phase_refs":["PHASE-001"],"professional_refs":[]},
+            {"local_shot_number":2,"shot_ref":"SC000001-SH0002","local_interval":{"domain":"segment","start_ms":3000,"end_ms":6000},"phase_refs":[],"professional_refs":[]},
+        ]
+        from test_n2d_p12_integration import _prompt_from_sections, segment_payload, _previs_artifact
+        base_sections=deepcopy(segment_payload()["sections"])
+        base_sections["时间轴分镜"]=(
+            "00:00-00:03 [镜头1] 中景 · 50mm等效 · 平视 · 固定（人物动作）。"
+            "画面主体：@甲坐在桌旁，把杯放向桌面。镜内相位 00:01.000–00:02.000：@甲松手，杯落桌。"
+            "声音：室内环境声与杯底轻响同步。台词：无\n"
+            "00:03-00:06 [镜头2] 中景 · 50mm等效 · 平视 · 固定（人物动作）。"
+            "画面主体：@甲坐在桌旁，抬眼看向桌面。声音：室内环境声。台词：无"
+        )
+        prompt=_prompt_from_sections({"sections":base_sections,"segment":segdata})
+        previs=_previs_artifact(root,prompt,segdata["style_ref"],segdata["shot_map"])
+        state["artifacts"]=[previs if a["artifact_id"]=="p12-previs" else a for a in state["artifacts"]]
         board.update(pair(root,"P11","storyboard","p11-storyboard","SC000001.md",boards,revision="story-r2"))
-        video.update(pair(root,"P12","generation_segments","p12-segments","SC000001-video.md",segments,revision="segment-r1"))
+        video.update(pair(root,"P12","generation_segments","p12-segments","SC000001-video.md",segments,revision="segment-r1",prompt_text={"SEG000001":prompt}))
         state_path.write_text(json.dumps(state))
         result=self.run_cli("compile","video","--config",config,"--workline","line-a",
                             "--artifact","p12-segments","--record","SEG000001")

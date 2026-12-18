@@ -1057,33 +1057,19 @@
       "id": "N2D-P12-T02",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "4",
+      "definition_version": "5",
       "required_resources": [
         "n2d-p12-t02",
+        "n2d-p12-m04",
         "n2d-p12-m03",
         "n2d-p12-m01",
         "style-translation"
       ],
-      "conditional_resources": [
-        {
-          "resource_id": "n2d-p12-m04",
-          "condition": {
-            "op": "eq",
-            "key": "storyboard_previsualization",
-            "value": true
-          }
-        }
-      ],
+      "conditional_resources": [],
       "dependencies": [
         "N2D-P12-T01"
       ],
-      "resolve_model_adapter": true,
-      "context_choices": {
-        "storyboard_previsualization": [
-          true,
-          false
-        ]
-      }
+      "resolve_model_adapter": true
     },
     {
       "id": "N2D-P12-T03",
@@ -1108,11 +1094,12 @@
       "id": "N2D-P12-T04",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "4",
+      "definition_version": "5",
       "required_resources": [
         "n2d-p12-t04",
         "n2d-p12-m08",
-        "style-translation"
+        "style-translation",
+        "n2d-p12-m04"
       ],
       "conditional_resources": [
         {
@@ -1136,14 +1123,6 @@
           "condition": {
             "op": "eq",
             "key": "reference_mapping",
-            "value": true
-          }
-        },
-        {
-          "resource_id": "n2d-p12-m04",
-          "condition": {
-            "op": "eq",
-            "key": "storyboard_previsualization",
             "value": true
           }
         },
@@ -1189,10 +1168,6 @@
           true,
           false
         ],
-        "storyboard_previsualization": [
-          true,
-          false
-        ],
         "seven_section_body": [
           true,
           false
@@ -1211,13 +1186,14 @@
       "id": "N2D-P12-T05",
       "phase": "P12",
       "entry": "N2D-ENTRY-P12",
-      "definition_version": "4",
+      "definition_version": "5",
       "required_resources": [
         "n2d-p12-t05",
         "n2d-p12-m08",
         "n2d-p12-m05",
         "n2d-p12-m01",
-        "style-translation"
+        "style-translation",
+        "n2d-p12-m04"
       ],
       "conditional_resources": [],
       "dependencies": [

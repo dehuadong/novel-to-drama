@@ -249,8 +249,10 @@ class AudioProjectIntegrationTests(unittest.TestCase):
         video=next(a for a in state["artifacts"] if a["artifact_id"]=="p12-segments")
         entries=json.loads((root/video["record_path"]).read_text())["records"]
         entries[0]["data"]["sound_refs"]=[sr]
+        from test_n2d_p12_integration import _prompt_from_sections, segment_payload
+        video_prompt=_prompt_from_sections(segment_payload())
         video.update(pair(root,"P12","generation_segments","p12-segments","SC000001-video.md",
-            entries,revision="segment-r1"))
+            entries,revision="segment-r1",prompt_text={"SEG000001":video_prompt}))
         state_path.write_text(json.dumps(state))
         def run(kind,artifact,ident):
             return subprocess.run([sys.executable,str(ROOT/".agents/skills/storyboard-director/scripts/production.py"),
@@ -269,7 +271,7 @@ class AudioProjectIntegrationTests(unittest.TestCase):
         self.assertIn("SOUND-1",{row["record_id"] for row in json.loads(r.stdout)["input_versions"]["resolved"]})
         entries[0]["data"]["sound_refs"][0]["revision"]="stale"
         video.update(pair(root,"P12","generation_segments","p12-segments","SC000001-video.md",
-            entries,revision="segment-r2"))
+            entries,revision="segment-r2",prompt_text={"SEG000001":video_prompt}))
         state_path.write_text(json.dumps(state))
         self.assertNotEqual(run("video","p12-segments","SEG000001").returncode,0)
 

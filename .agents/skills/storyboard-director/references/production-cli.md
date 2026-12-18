@@ -40,6 +40,9 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile video --
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" video-check --config FILE --workline LINE --artifact VIDEO_ARTIFACT --record SEGMENT_ID
 ```
 
+
+`compile video` / `video-check` 使用 `--config --workline --artifact --record` 时，在既有登记、引用、容量检查之后执行 P12 完整交付校验：从登记读取同 UNIT 的 video/wiring/previs 三对独立 MD/JSON，校验九标题正文（STYLE 八项、PERFORMANCE 四项、时段光影五要素、逐镜时码/镜号/五项镜头头/画面主体·声音·台词、对白原文与 4.5/6 字/秒预算、固定图号与 @中文名、声线锁、画外/后期归属、白模入口与颜色身份）、固定八列接线表与逐镜人工预演。成功时 `result.p12_contract` 返回结构摘要；缺文件、错误 locator/版本/摘要或任一结构失败直接返回 ERROR。该摘要只代表机械结构检查，不是专业语义或媒体验收。
+
 `task --config` 只读取验证后的配置，不要求状态或产物索引；可选 `--workline` 必须与明确配置的工作线一致。P12 各任务及 P14-T04 读取 `production_spec.video_model`（可选，见 P0-B 契约），并核对 `--context` 中的 `model_adapter`。其他任务不装配模型能力。编译与检查的 `--config`、`--workline` 必须成对提供，生成段 scope 必须属于该项目及工作线；只在本次内存输入中继承模型，随后才作容量与正文检查。独立任务和独立生成段保留原有显式 model_adapter、segment.model_key 接口。
 
 三入口返回 adapter_selection 的 key、status（registered/unregistered/unspecified）及 sources（project_confirmed、project_default_execution_path、task_explicit 或 segment_explicit）。无来源为 []；一致时保留所有来源，不一致返回 VIDEO_MODEL_CONFLICT。task 额外返回注册能力；编译/检查只返回模型引用及来源，不复制能力记录。项目 scope 及 input_versions.project_config_sha256 追踪实际读取配置。配置不回写，编译输出不能覆盖配置。无已知能力时视频容量检查保留 PARTIAL，仍可进行文字设计；不把未指定或未注册自动升级为必须用户选择的事项。

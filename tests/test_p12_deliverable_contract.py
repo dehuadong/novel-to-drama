@@ -1,0 +1,878 @@
+"""I02 P12 full delivery contract: nine-title body, wiring table and manual previs."""
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from copy import deepcopy
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
+
+import production  # noqa: F401  registers specialist modules
+from production_state import ConfigError
+
+PROJECT = "i02-demo"
+WL = "line-a"
+OUTPUTS = {"assets": "P10-assets", "storyboards": "P11-storyboards",
+           "video_prompts": "P12-video-prompts", "audio_prompts": "P13-audio-prompts",
+           "delivery": "P14-delivery"}
+CATEGORIES = ("protagonists", "recurring-supporting", "episodic-characters", "ensembles",
+              "extras", "scenes", "props", "static-vfx", "white-blocks")
+FENCE = chr(96) * 3
+
+SCRIPT = (
+    "傍晚，渡口茶棚里，林晚坐在木桌西侧，见周砚从下雨的北门进来。\n"
+    "林晚：“你总算来了。”\n"
+    "周砚走到桌前：“船家说今晚有雨。”\n"
+    "周砚内心声：“账册不能给他看。”\n"
+)
+
+LOCK_LIN = "青年女中音，声音清亮偏暖，口腔共鸣饱满，标准普通话，语速从容，句尾收束干净。"
+LOCK_ZHOU = "成年男中低音，音色沉稳略带哑质感，胸腔共鸣充足，普通话清晰，短句收束利落。"
+DESC_LIN = "A clear, warm young adult female voice in a mid register, with bright oral resonance and steady breath. Standard Mandarin with unhurried, clean phrase endings."
+DESC_ZHOU = "A steady adult male voice in a mid-low register with a slight husky grain and strong chest resonance. Clear Mandarin consonants with compact sentence endings."
+
+
+def digest_text(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def ref(artifact, record, revision="r1"):
+    return {"scope": {"project": PROJECT, "workline": WL}, "artifact_id": artifact,
+            "record_id": record, "revision": revision}
+
+
+def script_ref():
+    return {"scope": {"project": PROJECT}, "artifact_id": "script-input", "record_id": "SCRIPT",
+            "revision": "script-r1", "sha256": hashlib.sha256(SCRIPT.encode("utf-8")).hexdigest()}
+
+
+def make_record(ident, kind, heading, block, data, uses=None):
+    return {"id": ident, "kind": kind, "locator": {"heading": heading, "block": block},
+            "uses": list(uses or []), "data": data}
+
+
+def write_pair(root, artifact_id, phase, kind, md_rel, records, md_text, revision="r1"):
+    md_rel = md_rel.replace(chr(92), "/")
+    record_rel = "records/%s/%s/%s.json" % (WL, phase, md_rel.split("/", 2)[2][:-3])
+    md_path, record_path = root / md_rel, root / record_rel
+    md_path.parent.mkdir(parents=True, exist_ok=True)
+    record_path.parent.mkdir(parents=True, exist_ok=True)
+    md_path.write_text(md_text, encoding="utf-8", newline="\n")
+    obj = {"schema_version": 2, "artifact_id": artifact_id, "workline": WL, "phase": phase,
+           "kind": kind, "revision": revision,
+           "document": {"path": md_rel, "sha256": digest_text(md_text)}, "records": records}
+    text = json.dumps(obj, ensure_ascii=False, indent=2) + "\n"
+    record_path.write_text(text, encoding="utf-8", newline="\n")
+    return {"artifact_id": artifact_id, "phase_anchor": "N2D-" + phase, "path": md_rel,
+            "record_path": record_rel, "kind": kind, "revision": revision, "workline": WL,
+            "sha256": digest_text(md_text), "record_sha256": digest_text(text)}
+
+
+def video_body(style_extra=None):
+    """The concrete nine-title prompt used as the I02 confirmation fixture."""
+    return (
+        "【画幅风格】\n"
+        "9:16竖屏，真人实景写实，傍晚渡口茶棚的安静观察，model=seedance25。\n"
+        "【STYLE｜视觉风格 · 全片锁死】\n"
+        "成像与形体：真实成年人物比例，自然发丝与皮肤纹理，棉布衣料形态可信。\n"
+        "影调：傍晚暖灰主调，暗部保留木纹和脸部层次，亮部不过曝。\n"
+        "色彩：暖木褐、茶青与米白色为主，颜色克制，肤色自然。\n"
+        "空气介质：雨前潮湿清楚的空气，门外细雨形成轻微雨丝，不遮蔽主体。\n"
+        "光学与构图：桌沿略低视点，中景与中近景相接，自然透视，主体清楚。\n"
+        "材质：旧木桌、粗陶茶碗、棉麻衣料和纸页纹理清晰可信。\n"
+        "特效语言：仅真实雨丝与水汽等自然物理，不添加超自然光效。\n"
+        "视觉例外：雨丝只在门口和窗外可见，室内人物与桌面保持清晰。\n"
+        "【场景资产】\n"
+        "@渡口茶棚（图1，空间结构、固定陈设与时段光影）；@油纸账簿（图4，实体形制，始终合拢）。"
+        "茶棚木柱、木桌、长凳与北侧门保持原位，账簿在桌面中央。\n"
+        "时段光影：主光从北侧门口斜入的傍晚天光 · 柔和的雨前散射光 · 暖灰中带冷青的环境色 · 傍晚、门外雨天 · 暗部由木墙与湿地面反射补光。\n"
+        "【核心人物】\n"
+        "@林晚（图2，身份与靛青布衫），当前无造型变化。" + LOCK_LIN + "\n"
+        "@周砚（图3，身份与灰褐短褂），当前无造型变化。" + LOCK_ZHOU + "\n"
+        "【PERFORMANCE｜表演与动作 · 全片锁死】\n"
+        "表演幅度与细节：安静观察，抬眼、手指轻收、目光回避与轻微呼吸传达期待和迟疑。\n"
+        "动作动势与物理反馈：自然步幅、重心转换和停步，衣料随手部动作产生轻微反馈，未触碰的账簿保持静止。\n"
+        "节奏与运动表现：等待保留真实停顿，短句清楚自然，两次说话之间留下听者反应的时间。\n"
+        "摄影与表演配合：略低视点让眼神和手势可读，固定观察保留人物距离，衔接维持同一空间。\n"
+        "【站位声明】\n"
+        "@林晚坐在木桌西侧长凳，面朝北门，双手放在桌沿；@周砚从北侧门进入，沿桌东侧走到桌前停住，面向@林晚。"
+        "@油纸账簿在桌面中央，未被触碰。机位沿桌南侧轴线观察。\n"
+        "【时间轴分镜】\n"
+        "00:00-00:05 [镜头1] 中景 · 35mm等效 · 南侧略低平视 · 固定（同时保留门口与林晚的等待）。"
+        "画面主体：@林晚坐在木桌西侧抬眼看向门口，双手轻收；@周砚从北侧门口走进，沿桌东侧在桌前停住。"
+        "门外细雨斜落，暖灰天光从门口透入，林晚脸侧有柔和天光。"
+        "镜内相位 00:01.500–00:03.500：@周砚由门内侧走到桌边；00:03.500–00:05：@林晚开口，@周砚站定。"
+        "声音：茶棚外细雨底声连续，两下脚步与衣料摩擦随动作同步。"
+        "台词：林晚（克制而急切，4.5字/秒初估，1.8–3.6秒）：“你总算来了。”\n"
+        "00:05-00:10 [镜头2] 中近景 · 50mm等效 · 南侧轴内略低视点 · 固定（观察周砚的回避与克制）。"
+        "画面主体：@周砚站在木桌东侧，目光避开@林晚，右手伸向桌上的@油纸账簿又停在半空；"
+        "@林晚的肩部在左前景虚化。门口天光映亮周砚脸侧，眼睑低垂令眼神光较弱。"
+        "镜内相位 00:07.000–00:09.600：@周砚右手悬停在账簿上方，目光垂向桌面。"
+        "声音：衣料轻响随右手动作，茶棚雨声底声持续；7.8–9.6秒周砚内心声由后期加入，本段不生成该内心人声，周砚保持闭口。"
+        "台词：周砚（压低、沉稳，4.5字/秒初估，5.6–7.0秒）：“船家说今晚有雨。”\n"
+        "【音效】\n"
+        "茶棚屋檐细雨连续底声，木地板受脚步轻颤，衣料声随动作；全段环境声与画内对白清晰优先，本段无生成背景音乐，"
+        "周砚内心声与尾部音乐由后期处理。\n"
+        "【强制禁止项】\n"
+        "禁止换脸换装、改变茶棚门窗与桌椅位置、账簿凭空移动或翻开、主光随反打翻转、重复生成周砚内心人声、"
+        "闭口时对口型、新增对白或额外人物、虚构雨声或特效。"
+    )
+
+
+def wiring_md():
+    return (
+        "# P12 接线\n\n"
+        "## SEG000001｜夜渡茶棚｜素材接线\n\n"
+        "| 稳定参考号 | 素材中文名称 | 种类 | 实际来源/目标标题 | 只控制什么 | 不控制什么 | 状态 | 实际平台绑定 |\n"
+        "|---|---|---|---|---|---|---|---|\n"
+        "| 图1 | 渡口茶棚母版 | 图 | scenes.md 图1 | 空间、固定陈设、时段光影 | 人物外貌、动作或镜头顺序 | 待制作 | 未挂载 |\n"
+        "| 图2 | 林晚四格身份母版 | 图 | protagonists.md 图2 | 身份、造型 | 剧情光影、动作、声线 | 待制作 | 未挂载 |\n"
+        "| 图3 | 周砚四格身份母版 | 图 | protagonists.md 图3 | 身份、造型 | 剧情光影、动作、声线 | 待制作 | 未挂载 |\n"
+        "| 图4 | 油纸账簿单幅道具 | 图 | props.md 图4 | 实体形制与材质 | 人物身份、位置动作 | 待制作 | 未挂载 |\n"
+    )
+
+
+def previs_md():
+    return (
+        "## SEG000001｜夜渡茶棚\n\n"
+        "核验重点：桌、门、账簿与两人相对位置；周砚手停在账簿上方不触碰，门口雨丝和室内暗部连续。\n\n"
+        "### SEG000001｜第01页\n\n"
+        + FENCE + "text\n"
+        "生成一张两格横向排列的人工预演故事板，恰好两格。真实傍晚摄影，林晚与周砚的衣着身份固定，"
+        "北侧门口天光与木墙反射保持同一世界光源。\n"
+        "第1格：〔镜1 中景〕南侧略低固定机位，林晚坐在木桌西侧抬眼，周砚由北门走到桌前，账册合拢在桌面；门外细雨，暖灰天光从门口透入。\n"
+        "第2格：〔镜2 中近景〕南侧轴内略低固定视点，周砚站在桌东侧，目光避开林晚，右手伸向账册上方不触碰，林晚肩部在左前虚化。\n"
+        "格内不渲染文字、镜号、台词、管理标识或水印；只有两格，无新增故事动作。\n"
+        + FENCE + "\n"
+    )
+
+
+def voice_md():
+    return (
+        "# 声音基准\n\n"
+        "## 工作线声景基准\n\n"
+        "温暖安静的室内静观，细雨与木屋底声克制，人声清晰优先。\n\n"
+        "## VOICE-CHAR-1｜林晚\n\n"
+        "身份与使用范围：林晚，标准普通话，本工作线基准。\n"
+        "参考音频：纯文本声线，无参考音频。\n\n"
+        "### VOICE-CHAR-1｜完整音色描述\n\n"
+        + FENCE + "text\n" + DESC_LIN + "\n" + FENCE + "\n\n"
+        "### VOICE-CHAR-1｜固定声线锁\n\n"
+        + FENCE + "text\n" + LOCK_LIN + "\n" + FENCE + "\n\n"
+        "## VOICE-CHAR-2｜周砚\n\n"
+        "身份与使用范围：周砚，标准普通话，本工作线基准。\n"
+        "参考音频：纯文本声线，无参考音频。\n\n"
+        "### VOICE-CHAR-2｜完整音色描述\n\n"
+        + FENCE + "text\n" + DESC_ZHOU + "\n" + FENCE + "\n\n"
+        "### VOICE-CHAR-2｜固定声线锁\n\n"
+        + FENCE + "text\n" + LOCK_ZHOU + "\n" + FENCE + "\n"
+    )
+
+
+def protagonist_md():
+    return (
+        "# 人物资产\n\n## 林晚\n\n身份与使用范围：成年女子，靛青布衫，渡口茶棚场。\n\n"
+        "## 图2｜林晚｜四格身份母版\n\n独立母版，无参考图。\n\n" + FENCE + "text\n"
+        "16:9横版四格人物身份母版，林晚，成年女子，乌发低束，靛青布衫。\n" + FENCE + "\n\n"
+        "## 周砚\n\n身份与使用范围：成年男子，灰褐短褂，渡口茶棚场。\n\n"
+        "## 图3｜周砚｜四格身份母版\n\n独立母版，无参考图。\n\n" + FENCE + "text\n"
+        "16:9横版四格人物身份母版，周砚，成年男子，灰褐短褂。\n" + FENCE + "\n"
+    )
+
+
+def scenes_md():
+    return (
+        "# 场景资产\n\n## 渡口茶棚\n\n身份与使用范围：渡口茶棚，傍晚雨天，SC000001。\n\n"
+        "## 图1｜渡口茶棚｜场景母版\n\n独立母版，无参考图。\n\n" + FENCE + "text\n"
+        "16:9横版单幅无人场景母版。木柱、木桌、长凳与北侧门，傍晚门口天光。\n" + FENCE + "\n"
+    )
+
+
+def props_md():
+    return (
+        "# 道具资产\n\n## 油纸账簿\n\n身份与使用范围：闭口账簿，SC000001。\n\n"
+        "## 图4｜油纸账簿｜单幅道具\n\n独立母版，无参考图。\n\n" + FENCE + "text\n"
+        "16:9横版单幅单体道具设定图，一只合拢的油纸账簿，纸页微黄。\n" + FENCE + "\n"
+    )
+
+
+def board_md():
+    return (
+        "## SC000001｜夜渡茶棚\n\n"
+        "场头：本场空间与初始站位沿用已确认设计。\n"
+    )
+
+
+def config_dict():
+    return {"schema_version": 2, "production_project_id": PROJECT, "title": "I02 fixture",
+            "production_root": ".", "scope": {"enabled_phases": ["P10", "P11", "P12", "P13", "P14"],
+                                               "workline": WL},
+            "script_input": {"path": "script.md", "revision": "script-r1", "scope": "all",
+                             "external_read_only": False},
+            "production_spec": {}, "output_paths": OUTPUTS, "records_root": "records",
+            "state_file": "production-state.json"}
+
+
+def build(root, *, extra_edit=None):
+    """Write one complete, registered P12 fixture (all three paired artifacts)."""
+    root.mkdir(parents=True, exist_ok=True)
+    (root / "script.md").write_text(SCRIPT, encoding="utf-8", newline="\n")
+    (root / "production-project.json").write_text(
+        json.dumps(config_dict(), ensure_ascii=False), encoding="utf-8", newline="\n")
+    artifacts = []
+
+    inv = make_record("INV", "inventory", "INV", 0, {
+        "unit_ids": ["SC000001"], "scene_ids": ["SC000001"],
+        "category_counts": {c: int(c in ("protagonists", "scenes", "props")) for c in CATEGORIES},
+        "asset_ids": ["SCENE-1", "CHAR-1", "CHAR-2", "PROP-1"],
+        "image_figures": [
+            {"figure_number": 1, "image_target_ref": ref("p10-scenes", "SCENE-1-T"), "state": "active"},
+            {"figure_number": 2, "image_target_ref": ref("p10-protagonists", "CHAR-1-T"), "state": "active"},
+            {"figure_number": 3, "image_target_ref": ref("p10-protagonists", "CHAR-2-T"), "state": "active"},
+            {"figure_number": 4, "image_target_ref": ref("p10-props", "PROP-1-T"), "state": "active"},
+        ],
+        "white_block_checks": [{"scene_id": "SC000001", "trigger_codes": [], "required": False,
+                                "evidence_locator": "INV"}],
+    })
+    artifacts.append(write_pair(root, "p10-inventory", "P10", "asset_inventory",
+                                "P10-assets/line-a/inventory.md", [inv],
+                                "## INV\n\nP10 inventory.\n"))
+    style = make_record("STYLE", "style", "STYLE", 0, {
+        "style_ref": {"id": "fixture-confirmed", "version": "1", "branch": "live-action",
+                      "confirmation_source": "user confirmed fixture"},
+        "slot_decisions": [{"slot": "成像与形体", "decision": "adopted", "locator": "STYLE",
+                            "reason": "用户确认"}],
+    })
+    artifacts.append(write_pair(root, "p10-style", "P10", "style_baseline",
+                                "P10-assets/line-a/style.md", [style],
+                                "## STYLE\n\n已确认风格：真人实景写实，傍晚暖灰调。\n"))
+    asset1 = make_record("CHAR-1", "asset", "林晚", 0, {
+        "asset_id": "CHAR-1", "asset_name": "林晚", "category": "protagonists",
+        "template_id": "CHAR-4", "aliases": ["林晚"], "reference_roles": ["identity"],
+        "source_refs": []})
+    target1 = make_record("CHAR-1-T", "image_target", "图2｜林晚｜四格身份母版", 0, {
+        "asset_id": "CHAR-1", "category": "protagonists", "template_id": "CHAR-4",
+        "reference_roles": ["identity"], "source_refs": [], "asset_ref": ref("p10-protagonists", "CHAR-1")})
+    asset2 = make_record("CHAR-2", "asset", "周砚", 0, {
+        "asset_id": "CHAR-2", "asset_name": "周砚", "category": "protagonists",
+        "template_id": "CHAR-4", "aliases": ["周砚"], "reference_roles": ["identity"],
+        "source_refs": []})
+    target2 = make_record("CHAR-2-T", "image_target", "图3｜周砚｜四格身份母版", 0, {
+        "asset_id": "CHAR-2", "category": "protagonists", "template_id": "CHAR-4",
+        "reference_roles": ["identity"], "source_refs": [], "asset_ref": ref("p10-protagonists", "CHAR-2")})
+    artifacts.append(write_pair(root, "p10-protagonists", "P10", "asset_supplement",
+                                "P10-assets/line-a/characters/protagonists.md",
+                                [asset1, target1, asset2, target2], protagonist_md()))
+    scene_asset = make_record("SCENE-1", "asset", "渡口茶棚", 0, {
+        "asset_id": "SCENE-1", "asset_name": "渡口茶棚", "category": "scenes",
+        "template_id": "SCENE-MASTER", "aliases": ["渡口茶棚"], "reference_roles": ["space"],
+        "source_refs": []})
+    scene_target = make_record("SCENE-1-T", "image_target", "图1｜渡口茶棚｜场景母版", 0, {
+        "asset_id": "SCENE-1", "category": "scenes", "template_id": "SCENE-MASTER",
+        "reference_roles": ["space"], "source_refs": [], "asset_ref": ref("p10-scenes", "SCENE-1")})
+    artifacts.append(write_pair(root, "p10-scenes", "P10", "asset_supplement",
+                                "P10-assets/line-a/scenes.md", [scene_asset, scene_target], scenes_md()))
+    prop_asset = make_record("PROP-1", "asset", "油纸账簿", 0, {
+        "asset_id": "PROP-1", "asset_name": "油纸账簿", "category": "props",
+        "template_id": "PROP-1", "aliases": ["油纸账簿"], "reference_roles": ["shape"],
+        "source_refs": []})
+    prop_target = make_record("PROP-1-T", "image_target", "图4｜油纸账簿｜单幅道具", 0, {
+        "asset_id": "PROP-1", "category": "props", "template_id": "PROP-1",
+        "reference_roles": ["shape"], "source_refs": [], "asset_ref": ref("p10-props", "PROP-1")})
+    artifacts.append(write_pair(root, "p10-props", "P10", "asset_supplement",
+                                "P10-assets/line-a/props.md", [prop_asset, prop_target], props_md()))
+
+    board = make_record("BOARD", "storyboard", "SC000001｜夜渡茶棚", 0, {
+        "scene_id": "SC000001",
+        "ordered_shots": [
+            {"shot_id": "SC000001-SH0001", "duration_budget_ms": 5000, "phase_ids": ["PH1", "PH2"],
+             "locator": {"heading": "SC000001｜夜渡茶棚", "block": 0}, "professional_refs": [],
+             "sound_refs": [],
+             "camera": {"shot_size": "中景", "equivalent_focal_mm": 35,
+                        "angle": "南侧略低平视", "movement": "固定",
+                        "purpose": "同时保留门口与林晚的等待"}},
+            {"shot_id": "SC000001-SH0002", "duration_budget_ms": 5000, "phase_ids": ["PH3"],
+             "locator": {"heading": "SC000001｜夜渡茶棚", "block": 0}, "professional_refs": [],
+             "sound_refs": [],
+             "camera": {"shot_size": "中近景", "equivalent_focal_mm": 50,
+                        "angle": "南侧轴内略低视点", "movement": "固定",
+                        "purpose": "观察周砚的回避与克制"}},
+        ],
+        "entry_state": {}, "state_events": [], "exit_state": {},
+        "style_ref": ref("p10-style", "STYLE"),
+        "white_block_check": {"trigger_codes": [], "required": False,
+                              "evidence_locator": {"heading": "SC000001｜夜渡茶棚", "block": 0}},
+    })
+    artifacts.append(write_pair(root, "p11-board", "P11", "storyboard",
+                                "P11-storyboards/line-a/SC000001.md", [board], board_md()))
+
+    vp1 = make_record("VOICE-CHAR-1", "voice_profile", "VOICE-CHAR-1｜林晚", 0, {
+        "speaker_id": "VOICE-CHAR-1", "speaker_kind": "character",
+        "character_ref": ref("p10-protagonists", "CHAR-1"), "script_ref": script_ref(),
+        "voice_state": "baseline",
+        "description_locator": {"heading": "VOICE-CHAR-1｜完整音色描述", "block": 1},
+        "lock_locator": {"heading": "VOICE-CHAR-1｜固定声线锁", "block": 1},
+        "audio_refs": [],
+    })
+    vp2 = make_record("VOICE-CHAR-2", "voice_profile", "VOICE-CHAR-2｜周砚", 0, {
+        "speaker_id": "VOICE-CHAR-2", "speaker_kind": "character",
+        "character_ref": ref("p10-protagonists", "CHAR-2"), "script_ref": script_ref(),
+        "voice_state": "baseline",
+        "description_locator": {"heading": "VOICE-CHAR-2｜完整音色描述", "block": 1},
+        "lock_locator": {"heading": "VOICE-CHAR-2｜固定声线锁", "block": 1},
+        "audio_refs": [],
+    })
+    artifacts.append(write_pair(root, "p13-voice", "P13", "audio_editing_plan",
+                                "P13-audio-prompts/line-a/voice-profiles.md",
+                                [vp1, vp2], voice_md()))
+
+    def image_item(logical_id, figure, target_artifact, target_record, controls, excludes,
+                   representation, rev="r1"):
+        return {"logical_id": logical_id, "ref": ref(target_artifact, target_record, rev),
+                "representation": representation, "media_type": "image", "necessity": "required",
+                "roles": [{"target": "reference", "controls": controls, "excludes": excludes}],
+                "excluded_roles": list(excludes), "status": "planned", "figure_number": figure}
+
+    plan_items = [
+        image_item("SCENE", 1, "p10-scenes", "SCENE-1-T", ["空间", "固定陈设"], ["人物外貌"], "场景母版"),
+        image_item("CHAR-LIN", 2, "p10-protagonists", "CHAR-1-T", ["身份", "造型"], ["光影"], "四格"),
+        image_item("CHAR-ZHOU", 3, "p10-protagonists", "CHAR-2-T", ["身份", "造型"], ["光影"], "四格"),
+        image_item("PROP-LEDGER", 4, "p10-props", "PROP-1-T", ["形制", "材质"], ["人物身份"], "单幅"),
+    ]
+    plan = make_record("SEG-PLAN", "reference_plan", "SEG000001｜夜渡茶棚｜素材接线", 0,
+                       {"segment_ref": ref("p12-video", "SEG000001"),
+                        "reference_plan": plan_items, "reference_bindings": []})
+    artifacts.append(write_pair(root, "p12-wiring", "P12", "reference_plan",
+                                "P12-video-prompts/line-a/SC000001-wiring.md", [plan], wiring_md()))
+
+    previs = make_record("SEG000001-PREVIS", "previs_prompt", "SEG000001｜夜渡茶棚", 0, {
+        "segment_ref": ref("p12-video", "SEG000001"),
+        "panels": [
+            {"panel_number": 1, "local_shot_number": 1, "shot_ref": "SC000001-SH0001",
+             "shot_size": "中景", "page_number": 1},
+            {"panel_number": 2, "local_shot_number": 2, "shot_ref": "SC000001-SH0002",
+             "shot_size": "中近景", "page_number": 1},
+        ],
+        "style_ref": ref("p10-style", "STYLE"),
+    })
+    artifacts.append(write_pair(root, "p12-previs", "P12", "previs_prompt",
+                                "P12-video-prompts/line-a/SC000001-previs.md", [previs], previs_md()))
+
+    sounds = [
+        make_record("SE-S01", "sound_event", "SE-S01", 0, {
+            "owner": "generation", "category": "dialogue", "shot_ref": "SC000001-SH0001",
+            "source_ref": "SC000001-SH0001",
+            "interval": {"domain": "segment", "start_ms": 1800, "end_ms": 3600},
+            "original_text": "你总算来了。", "voice_profile_ref": ref("p13-voice", "VOICE-CHAR-1")}),
+        make_record("SE-S02", "sound_event", "SE-S02", 0, {
+            "owner": "generation", "category": "dialogue", "shot_ref": "SC000001-SH0002",
+            "source_ref": "SC000001-SH0002",
+            "interval": {"domain": "segment", "start_ms": 5600, "end_ms": 7000},
+            "original_text": "船家说今晚有雨。", "voice_profile_ref": ref("p13-voice", "VOICE-CHAR-2")}),
+        make_record("SE-S03", "sound_event", "SE-S03", 0, {
+            "owner": "post", "category": "os", "shot_ref": "SC000001-SH0002",
+            "source_ref": "SC000001-SH0002",
+            "interval": {"domain": "segment", "start_ms": 7800, "end_ms": 9600},
+            "original_text": "账册不能给他看。", "voice_profile_ref": ref("p13-voice", "VOICE-CHAR-2")}),
+    ]
+    sound_records = "\n\n".join("## %s\n\n" % s["id"] + FENCE + "text\n音频事件语义条目。\n" + FENCE for s in sounds)
+    segment_data = {
+        "model_key": "seedance25", "planned_generation_duration_ms": 10000,
+        "entry_state_ref": ref("p11-board", "BOARD"),
+        "exit_state_ref": ref("p11-board", "BOARD"),
+        "reference_plan_ref": ref("p12-wiring", "SEG-PLAN"),
+        "ordered_spans": [
+            {"span_id": "SP1", "shot_ref": "SC000001-SH0001",
+             "source_domain": "shot:SC000001-SH0001",
+             "source_interval": {"domain": "shot:SC000001-SH0001", "start_ms": 0, "end_ms": 5000},
+             "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 5000},
+             "phase_refs": ["PH1", "PH2"]},
+            {"span_id": "SP2", "shot_ref": "SC000001-SH0002",
+             "source_domain": "shot:SC000001-SH0002",
+             "source_interval": {"domain": "shot:SC000001-SH0002", "start_ms": 0, "end_ms": 5000},
+             "local_interval": {"domain": "segment", "start_ms": 5000, "end_ms": 10000},
+             "phase_refs": ["PH3"]},
+        ],
+        "sound_refs": [ref("p12-video", s["id"]) for s in sounds],
+        "white_block_checks": [{"scene_id": "SC000001", "entry_span_id": "SP1",
+                                "trigger_codes": [], "required": False, "entry_white_ref": None}],
+        "style_ref": ref("p10-style", "STYLE"),
+        "voice_refs": [ref("p13-voice", "VOICE-CHAR-1"), ref("p13-voice", "VOICE-CHAR-2")],
+        "shot_map": [
+            {"local_shot_number": 1, "shot_ref": "SC000001-SH0001",
+             "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 5000},
+             "phase_refs": ["PH1", "PH2"], "professional_refs": []},
+            {"local_shot_number": 2, "shot_ref": "SC000001-SH0002",
+             "local_interval": {"domain": "segment", "start_ms": 5000, "end_ms": 10000},
+             "phase_refs": ["PH3"], "professional_refs": []},
+        ],
+    }
+    segment = make_record("SEG000001", "generation_segment", "SEG000001｜夜渡茶棚｜10秒", 1, segment_data)
+    video_md_text = (
+        "# 项目 P12 视频提示词\n\n"
+        "## SEG000001｜夜渡茶棚｜10秒\n\n"
+        + FENCE + "text\n" + video_body() + "\n" + FENCE + "\n\n"
+        + sound_records + "\n"
+    )
+    artifacts.append(write_pair(root, "p12-video", "P12", "generation_segments",
+                                "P12-video-prompts/line-a/SC000001-video.md",
+                                [segment] + sounds, video_md_text))
+
+    state = {
+        "schema_version": 2, "production_project_id": PROJECT,
+        "script_input": {"path": "script.md", "revision": "script-r1", "read_only": True},
+        "phases": [{"phase": p, "lifecycle": "pending", "review_status": "not_started"}
+                   for p in ("P10", "P11", "P12", "P13", "P14")],
+        "workline": WL, "range": "all", "current_phase": "P12", "status": "in_progress",
+        "open_questions": [], "artifacts": artifacts,
+    }
+    (root / "production-state.json").write_text(
+        json.dumps(state, ensure_ascii=False), encoding="utf-8", newline="\n")
+    if extra_edit is not None:
+        extra_edit(root, state, artifacts)
+        (root / "production-state.json").write_text(
+            json.dumps(state, ensure_ascii=False), encoding="utf-8", newline="\n")
+    return state
+
+
+def run_cli(*args):
+    return subprocess.run([sys.executable, str(CLI), *map(str, args)],
+                          capture_output=True, text=True, encoding="utf-8")
+
+
+class P12DeliverableContractTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.state = build(self.root)
+        self.config = self.root / "production-project.json"
+
+    def compile_video(self, expected=0):
+        proc = run_cli("compile", "video", "--config", self.config, "--workline", WL,
+                       "--artifact", "p12-video", "--record", "SEG000001")
+        self.assertEqual(proc.returncode, expected, proc.stdout + proc.stderr)
+        return json.loads(proc.stdout)
+
+    def test_registered_delivery_compiles_with_nine_titles(self):
+        out = self.compile_video()
+        result = out["result"]
+        self.assertEqual(result["p12_contract"]["status"], "OK")
+        self.assertEqual(result["p12_contract"]["sections"], 9)
+        self.assertEqual(result["p12_contract"]["style_slots"], 8)
+        self.assertEqual(result["p12_contract"]["performance_slots"], 4)
+        self.assertEqual(result["p12_contract"]["shots"], 2)
+        self.assertEqual(result["p12_contract"]["previs"], {"pages": 1, "cells": 2})
+        self.assertEqual(result["p12_contract"]["figure_numbers"], [1, 2, 3, 4])
+        self.assertEqual(result["p12_contract"]["voice_locks"], 2)
+        self.assertIn("【STYLE｜视觉风格 · 全片锁死】", result["prompt"])
+        self.assertIn("【PERFORMANCE｜表演与动作 · 全片锁死】", result["prompt"])
+        self.assertIn(LOCK_LIN, result["prompt"])
+        self.assertIn("你总算来了。", result["prompt"])
+        self.assertIn("本段不生成该内心人声", result["prompt"])
+
+    def test_video_check_registered_uses_same_delivery_contract(self):
+        proc = run_cli("video-check", "--config", self.config, "--workline", WL,
+                       "--artifact", "p12-video", "--record", "SEG000001")
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        out = json.loads(proc.stdout)
+        self.assertEqual(out["result"]["p12_contract"]["status"], "OK")
+
+    def test_query_and_registration_keep_three_independent_pairs(self):
+        state = json.loads((self.root / "production-state.json").read_text(encoding="utf-8"))
+        paths = {a["path"] for a in state["artifacts"] if a["phase_anchor"] == "N2D-P12"}
+        self.assertEqual(paths, {
+            "P12-video-prompts/line-a/SC000001-video.md",
+            "P12-video-prompts/line-a/SC000001-wiring.md",
+            "P12-video-prompts/line-a/SC000001-previs.md",
+        })
+
+
+    # -- mutation helpers and negative contract evidence ------------------
+    def artifact(self, aid):
+        return next(a for a in self.state["artifacts"] if a["artifact_id"] == aid)
+
+    def save_state(self):
+        (self.root / "production-state.json").write_text(
+            json.dumps(self.state, ensure_ascii=False), encoding="utf-8", newline="\n")
+
+    def md_text(self, aid):
+        return (self.root / self.artifact(aid)["path"]).read_text(encoding="utf-8")
+
+    def rewrite(self, aid, *, md_text=None, mutate=None, revision=None):
+        art = self.artifact(aid)
+        md_path = self.root / art["path"]
+        json_path = self.root / art["record_path"]
+        obj = json.loads(json_path.read_text(encoding="utf-8"))
+        if md_text is not None:
+            md_path.write_text(md_text, encoding="utf-8", newline="\n")
+            obj["document"]["sha256"] = digest_text(md_text)
+        if mutate is not None:
+            mutate(obj)
+        if revision is not None:
+            obj["revision"] = revision
+            art["revision"] = revision
+        json_path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n",
+                             encoding="utf-8", newline="\n")
+        art["sha256"] = digest_text(md_path.read_text(encoding="utf-8"))
+        art["record_sha256"] = digest_text(json_path.read_text(encoding="utf-8"))
+        self.save_state()
+
+    def edit_prompt(self, old, new):
+        prompt = self.compile_video()["result"]["prompt"]
+        self.assertIn(old, prompt)
+        md = self.md_text("p12-video")
+        self.assertIn(prompt, md)
+        self.rewrite("p12-video", md_text=md.replace(prompt, prompt.replace(old, new, 1), 1))
+
+    def test_old_seven_section_body_is_rejected(self):
+        from production_video import SECTIONS, parse_prompt_sections
+        prompt = self.compile_video()["result"]["prompt"]
+        sections = parse_prompt_sections(prompt)
+        old_body = "\n\n".join("【%s】\n%s" % (name, sections[name])
+                               for name in SECTIONS if name not in (SECTIONS[1], SECTIONS[4]))
+        self.rewrite("p12-video", md_text=self.md_text("p12-video").replace(prompt, old_body, 1))
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_SECTION_ORDER")
+
+    def test_missing_style_field_is_rejected(self):
+        self.edit_prompt("影调：傍晚暖灰主调，暗部保留木纹和脸部层次，亮部不过曝。\n", "")
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_STYLE_SLOTS")
+
+    def test_generic_style_wording_is_rejected(self):
+        self.edit_prompt("影调：傍晚暖灰主调，暗部保留木纹和脸部层次，亮部不过曝。",
+                         "影调：沿用风格")
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_STYLE_SLOTS")
+
+    def test_missing_lighting_baseline_is_rejected(self):
+        self.edit_prompt(
+            "时段光影：主光从北侧门口斜入的傍晚天光 · 柔和的雨前散射光 · 暖灰中带冷青的环境色 · 傍晚、门外雨天 · 暗部由木墙与湿地面反射补光。\n",
+            "")
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_LIGHTING_MISSING")
+
+    def test_shot_number_gap_is_rejected(self):
+        self.edit_prompt("[镜头2]", "[镜头3]")
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_SHOT_NUMBER_SEQUENCE")
+
+    def test_missing_sound_field_is_rejected(self):
+        self.edit_prompt("声音：茶棚外细雨底声连续，两下脚步与衣料摩擦随动作同步。", "")
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_TIMELINE_FIELD_MISSING")
+
+    def test_shot_size_must_match_p11_camera(self):
+        self.edit_prompt("00:00-00:05 [镜头1] 中景", "00:00-00:05 [镜头1] 近景")
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_SHOT_SIZE_MISMATCH")
+
+    def test_dialogue_over_budget_is_rejected(self):
+        old = "台词：林晚（克制而急切，4.5字/秒初估，1.8–3.6秒）：“你总算来了。”"
+        new = "台词：林晚（4.5字/秒初估）：“你总算来了。”" * 1 + "“你总算来了。”" * 6
+        self.edit_prompt(old, new)
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_DIALOGUE_BUDGET_EXCEEDED")
+
+    def test_deleted_generated_dialogue_is_rejected(self):
+        self.edit_prompt("台词：林晚（克制而急切，4.5字/秒初估，1.8–3.6秒）：“你总算来了。”",
+                         "台词：无")
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_DIALOGUE_MISSING_FROM_PROMPT")
+
+    def test_false_mount_claim_in_wiring_is_rejected(self):
+        old = "| 图2 | 林晚四格身份母版 | 图 | protagonists.md 图2 | 身份、造型 | 剧情光影、动作、声线 | 待制作 | 未挂载 |"
+        new = "| 图2 | 林晚四格身份母版 | 图 | protagonists.md 图2 | 身份、造型 | 剧情光影、动作、声线 | 待制作 | 已挂载 @图片1 |"
+        md = self.md_text("p12-wiring")
+        self.assertIn(old, md)
+        self.rewrite("p12-wiring", md_text=md.replace(old, new))
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_UNVERIFIED_MOUNT_CLAIM")
+
+    def test_missing_wiring_row_is_rejected(self):
+        md = self.md_text("p12-wiring")
+        lines = [line for line in md.splitlines() if not line.startswith("| 图3 |")]
+        self.rewrite("p12-wiring", md_text="\n".join(lines) + "\n")
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_WIRING_ROW_MISSING")
+
+    def test_anchor_name_figure_mismatch_is_rejected(self):
+        md = self.md_text("p12-wiring").replace("林晚四格身份母版", "无关人物板")
+        self.rewrite("p12-wiring", md_text=md)
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_ANCHOR_NAME_MISMATCH")
+
+    def test_previs_missing_cell_is_rejected(self):
+        md = self.md_text("p12-previs")
+        kept = [line for line in md.splitlines() if not line.startswith("第2格：")]
+        self.rewrite("p12-previs", md_text="\n".join(kept) + "\n")
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_PREVIS_CELL_COUNT")
+
+    def test_previs_wrong_shot_size_is_rejected(self):
+        md = self.md_text("p12-previs").replace("第1格：〔镜1 中景〕", "第1格：〔镜1 近景〕")
+        self.rewrite("p12-previs", md_text=md)
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_PREVIS_SHOT_SIZE_MISMATCH")
+
+    def test_missing_previs_record_is_rejected(self):
+        self.rewrite("p12-previs", mutate=lambda obj: obj["records"][0]["data"].update(
+            {"segment_ref": ref("p12-video", "MISSING-SEGMENT")}))
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_PREVIS_REQUIRED")
+
+    def test_missing_video_md_is_rejected(self):
+        (self.root / self.artifact("p12-video")["path"]).unlink()
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "SOURCE_MISSING")
+
+    def test_legal_md_only_text_change_and_revision_updates_compiled_prompt(self):
+        before_output = self.compile_video()["result"]
+        before_prompt = before_output["prompt"]
+        before_records = json.loads((self.root / self.artifact("p12-video")["record_path"])
+                                    .read_text(encoding="utf-8"))["records"]
+        old = "表演幅度与细节：安静观察，抬眼、手指轻收、目光回避与轻微呼吸传达期待和迟疑。"
+        new = ("表演幅度与细节：安静观察，抬眼、手指轻收、目光回避与轻微呼吸传达期待和迟疑；"
+               "拇指在杯沿轻停半拍。")
+        md = self.md_text("p12-video").replace(old, new, 1)
+        def bump_same_artifact_refs(obj):
+            for rec in obj["records"]:
+                if rec["kind"] == "generation_segment":
+                    for sound_ref in rec["data"]["sound_refs"]:
+                        sound_ref["revision"] = "r2"
+        self.rewrite("p12-video", md_text=md, revision="r2", mutate=bump_same_artifact_refs)
+        # The legal revision of the source record cascades to canonical segment_refs.
+        self.rewrite("p12-wiring", mutate=lambda obj: obj["records"][0]["data"]["segment_ref"].update(
+            {"revision": "r2"}))
+        self.rewrite("p12-previs", mutate=lambda obj: obj["records"][0]["data"]["segment_ref"].update(
+            {"revision": "r2"}))
+        after_output = self.compile_video()["result"]
+        self.assertNotEqual(before_prompt, after_output["prompt"])
+        self.assertIn(new, after_output["prompt"])
+        self.assertNotIn(old, after_output["prompt"])
+        after_records = json.loads((self.root / self.artifact("p12-video")["record_path"])
+                                   .read_text(encoding="utf-8"))["records"]
+        import re as _re
+        def norm(records):
+            return json.loads(_re.sub(r'"revision": "[^"]+"', '"revision": "x"',
+                                      json.dumps(records, ensure_ascii=False)))
+        self.assertEqual(norm([r["data"] for r in before_records]),
+                         norm([r["data"] for r in after_records]))
+        self.assertNotIn("拇指在杯沿轻停半拍", self.md_text("p12-wiring"))
+        self.assertNotIn("拇指在杯沿轻停半拍", json.dumps(after_records, ensure_ascii=False))
+
+
+
+
+def _mutate_pair(root, art, mutate=None, md_text=None):
+    md_path = root / art["path"]
+    json_path = root / art["record_path"]
+    obj = json.loads(json_path.read_text(encoding="utf-8"))
+    if md_text is not None:
+        md_path.write_text(md_text, encoding="utf-8", newline="\n")
+        obj["document"]["sha256"] = digest_text(md_text)
+    if mutate is not None:
+        mutate(obj)
+    json_path.write_text(json.dumps(obj, ensure_ascii=False, indent=2) + "\n",
+                         encoding="utf-8", newline="\n")
+    art["sha256"] = digest_text(md_path.read_text(encoding="utf-8"))
+    art["record_sha256"] = digest_text(json_path.read_text(encoding="utf-8"))
+
+
+def build_white(root):
+    """A WB02/WB03-triggered variant with one registered entry WHITE-BLOCK."""
+    state = build(root)
+    arts = {a["artifact_id"]: a for a in state["artifacts"]}
+    scene_ref = ref("p10-scenes", "SCENE-1-T")
+    geom = ["中央木桌", "北侧门", "西窗"]
+    occ_lin = {"identity_ref": ref("p10-protagonists", "CHAR-1"),
+               "location_anchors": ["中央木桌", "西窗"], "facing": "北侧门",
+               "head_facing": "北侧门", "gaze_target": "北侧门", "pose": "坐姿",
+               "held_prop_refs": []}
+    occ_zhou = {"identity_ref": ref("p10-protagonists", "CHAR-2"),
+                "location_anchors": ["北侧门", "中央木桌"], "facing": "中央木桌",
+                "head_facing": "中央木桌", "gaze_target": "林晚", "pose": "站姿",
+                "held_prop_refs": []}
+    props = [{"prop_ref": ref("p10-props", "PROP-1-T"), "holder_ref": None,
+              "position": "中央木桌桌面", "state": "合拢未动"}]
+    entry = {"scene_ref": scene_ref, "geometry_anchors": geom,
+             "occupants": [occ_lin, occ_zhou], "prop_positions": props}
+    empty_block = {"scene_ref": scene_ref, "prop_refs": [ref("p10-props", "PROP-1-T")],
+                   "base_white_ref": None, "state_key": "geometry",
+                   "geometry_anchors": geom, "occupants": [], "prop_positions": []}
+    standing_block = {"scene_ref": scene_ref, "prop_refs": [ref("p10-props", "PROP-1-T")],
+                      "base_white_ref": ref("p10-white", "SCENE-1-EMPTY"),
+                      "state_key": "entry-stand", "geometry_anchors": geom,
+                      "occupants": [dict(occ_lin, marker_color="青色"),
+                                    dict(occ_zhou, marker_color="灰褐色")],
+                      "prop_positions": props}
+    white_records = [
+        make_record("SCENE-1-EMPTY", "image_target", "图5｜渡口茶棚｜空间空场白模", 0, {
+            "asset_id": "SCENE-1", "category": "scenes", "template_id": "WHITE-EMPTY",
+            "reference_roles": ["geometry"], "source_refs": [],
+            "asset_ref": ref("p10-scenes", "SCENE-1"), "white_block": empty_block}),
+        make_record("SCENE-1-BLOCK", "image_target", "图6｜渡口茶棚｜初始站位白模", 0, {
+            "asset_id": "SCENE-1", "category": "scenes", "template_id": "WHITE-BLOCK",
+            "reference_roles": ["geometry", "blocking"], "source_refs": [],
+            "asset_ref": ref("p10-scenes", "SCENE-1"), "white_block": standing_block}),
+    ]
+    white_md = (
+        "## 图5｜渡口茶棚｜空间空场白模\n\n空间空场白模说明。\n\n"
+        "## 图6｜渡口茶棚｜初始站位白模\n\n初始站位白模说明。\n")
+    white_art = write_pair(root, "p10-white", "P10", "asset_supplement",
+                           "P10-assets/line-a/white-blocks.md", white_records, white_md)
+    state["artifacts"].append(white_art)
+
+    def update_inventory(obj):
+        data = obj["records"][0]["data"]
+        data["image_figures"].extend([
+            {"figure_number": 5, "image_target_ref": ref("p10-white", "SCENE-1-EMPTY"),
+             "state": "active"},
+            {"figure_number": 6, "image_target_ref": ref("p10-white", "SCENE-1-BLOCK"),
+             "state": "active"},
+        ])
+        data["white_block_checks"] = [{"scene_id": "SC000001", "trigger_codes": ["WB02"],
+                                       "required": True, "evidence_locator": "INV"}]
+        data["category_counts"]["white-blocks"] = 1
+    _mutate_pair(root, arts["p10-inventory"], mutate=update_inventory)
+
+    def update_board(obj):
+        data = obj["records"][0]["data"]
+        data["entry_state"] = entry
+        data["exit_state"] = entry
+        data["white_block_check"] = {"trigger_codes": ["WB02"], "required": True,
+                                      "evidence_locator": "BOARD"}
+    _mutate_pair(root, arts["p11-board"], mutate=update_board)
+
+    def update_plan(obj):
+        obj["records"][0]["data"]["reference_plan"].append({
+            "logical_id": "WHITE-ENTRY", "ref": ref("p10-white", "SCENE-1-BLOCK"),
+            "representation": "初始站位白模", "media_type": "image", "necessity": "required",
+            "roles": [{"target": "geometry", "controls": ["几何", "站位"],
+                       "excludes": ["材质", "外貌"]}],
+            "excluded_roles": ["材质", "外貌"], "status": "planned", "figure_number": 6,
+        })
+    _mutate_pair(root, arts["p12-wiring"], mutate=update_plan)
+    wiring_md = (root / arts["p12-wiring"]["path"]).read_text(encoding="utf-8")
+    wiring_md += ("| 图6 | 渡口茶棚初始站位白模 | 图 | white-blocks.md 图6 | "
+                  "几何、空间、初始站位 | 材质、外貌、服装、光影、动态 | 待制作 | 未挂载 |\n")
+    (root / arts["p12-wiring"]["path"]).write_text(wiring_md, encoding="utf-8", newline="\n")
+    wiring_json = root / arts["p12-wiring"]["record_path"]
+    wiring_obj = json.loads(wiring_json.read_text(encoding="utf-8"))
+    wiring_obj["document"]["sha256"] = digest_text(wiring_md)
+    wiring_json.write_text(json.dumps(wiring_obj, ensure_ascii=False, indent=2) + "\n",
+                           encoding="utf-8", newline="\n")
+    arts["p12-wiring"]["sha256"] = digest_text(wiring_md)
+    arts["p12-wiring"]["record_sha256"] = digest_text(wiring_json.read_text(encoding="utf-8"))
+
+    prompt = video_body()
+    assert prompt in (root / arts["p12-video"]["path"]).read_text(encoding="utf-8")
+    new_prompt = prompt.replace(
+        "账簿在桌面中央。\n时段光影",
+        "账簿在桌面中央。@渡口茶棚初始站位白模（图6，仅控制建筑几何及本段初始站位）。\n时段光影", 1)
+    new_prompt = new_prompt.replace(LOCK_LIN + "\n", LOCK_LIN + "白模图6中对应青色人偶。\n", 1)
+    new_prompt = new_prompt.replace(LOCK_ZHOU + "\n", LOCK_ZHOU + "白模图6中对应灰褐色人偶。\n", 1)
+    new_prompt = new_prompt.replace(
+        "虚构雨声或特效。",
+        "虚构雨声或特效。禁止灰白素模、人偶色块、沙盘剖面、分屏或串位泄漏到最终画面。", 1)
+    video_md = (root / arts["p12-video"]["path"]).read_text(encoding="utf-8").replace(prompt, new_prompt, 1)
+
+    def update_video(obj):
+        for record in obj["records"]:
+            if record["kind"] == "generation_segment":
+                record["data"]["white_block_checks"] = [{
+                    "scene_id": "SC000001", "entry_span_id": "SP1",
+                    "trigger_codes": ["WB02"], "required": True,
+                    "entry_white_ref": ref("p10-white", "SCENE-1-BLOCK")}]
+    _mutate_pair(root, arts["p12-video"], mutate=update_video, md_text=video_md)
+
+    (root / "production-state.json").write_text(
+        json.dumps(state, ensure_ascii=False), encoding="utf-8", newline="\n")
+    return state
+
+
+class WhiteBlockContractTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.state = build_white(self.root)
+        self.config = self.root / "production-project.json"
+
+    def compile_video(self, expected=0):
+        proc = run_cli("compile", "video", "--config", self.config, "--workline", WL,
+                       "--artifact", "p12-video", "--record", "SEG000001")
+        self.assertEqual(proc.returncode, expected, proc.stdout + proc.stderr)
+        return json.loads(proc.stdout)
+
+    def artifact(self, aid):
+        return next(a for a in self.state["artifacts"] if a["artifact_id"] == aid)
+
+    def edit_prompt(self, old, new):
+        prompt = self.compile_video()["result"]["prompt"]
+        self.assertIn(old, prompt)
+        art = self.artifact("p12-video")
+        md = (self.root / art["path"]).read_text(encoding="utf-8")
+        self.rewrite("p12-video", md_text=md.replace(prompt, prompt.replace(old, new, 1), 1))
+
+    def rewrite(self, aid, *, md_text=None, mutate=None):
+        art = self.artifact(aid)
+        _mutate_pair(self.root, art, mutate=mutate, md_text=md_text)
+        (self.root / "production-state.json").write_text(
+            json.dumps(self.state, ensure_ascii=False), encoding="utf-8", newline="\n")
+
+    def test_white_block_entry_compiles_with_stable_figure_and_color_binding(self):
+        out = self.compile_video()["result"]
+        self.assertEqual(out["p12_contract"]["status"], "OK")
+        self.assertEqual(out["p12_contract"]["figure_numbers"], [1, 2, 3, 4, 6])
+        self.assertIn("@渡口茶棚初始站位白模（图6，仅控制建筑几何及本段初始站位）", out["prompt"])
+        self.assertIn("白模图6中对应青色人偶", out["prompt"])
+        self.assertIn("白模图6中对应灰褐色人偶", out["prompt"])
+
+    def test_swapped_white_block_colors_are_rejected(self):
+        prompt = self.compile_video()["result"]["prompt"]
+        swapped = (prompt.replace("白模图6中对应青色人偶", "白模图6中对应暂代色")
+                   .replace("白模图6中对应灰褐色人偶", "白模图6中对应青色人偶")
+                   .replace("白模图6中对应暂代色", "白模图6中对应灰褐色人偶"))
+        art = self.artifact("p12-video")
+        md = (self.root / art["path"]).read_text(encoding="utf-8")
+        self.rewrite("p12-video", md_text=md.replace(prompt, swapped, 1))
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_WHITE_BLOCK_COLOR_BINDING")
+
+    def test_white_block_anchor_without_geometry_responsibility_is_rejected(self):
+        self.edit_prompt("图6，仅控制建筑几何及本段初始站位", "图6，供参考")
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "P12_WHITE_BLOCK_RESPONSIBILITY")
+
+    def test_white_block_hard_trigger_missing_entry_is_rejected(self):
+        # Replace the matching entry target with the empty-space white block.
+        self.rewrite("p12-video", mutate=lambda obj: [
+            r["data"]["white_block_checks"][0].update(
+                {"entry_white_ref": ref("p10-white", "SCENE-1-EMPTY")})
+            for r in obj["records"] if r["kind"] == "generation_segment"])
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "WHITE_BLOCK_ENTRY_TYPE_MISMATCH")
+
+
+
+
+    def test_white_block_wrong_entry_state_is_rejected(self):
+        def move(obj):
+            obj["records"][0]["data"]["entry_state"]["occupants"][0]["location_anchors"] = [
+                "中央木桌", "北侧门"]
+        self.rewrite("p11-board", mutate=move)
+        out = self.compile_video(expected=1)
+        self.assertEqual(out["diagnostics"][0]["code"], "WHITE_BLOCK_ENTRY_STATE_MISMATCH")
+
+
+
+if __name__ == "__main__":
+    unittest.main()

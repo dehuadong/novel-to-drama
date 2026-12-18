@@ -7,10 +7,29 @@ import hashlib
 import re
 from production_state import ConfigError
 
+# The single P12 body contract: seven main columns plus the STYLE and
+# PERFORMANCE extension slots fixed by the design (§6.1).
 SECTIONS = (
-    "画幅风格", "场景资产", "核心人物", "站位声明",
-    "时间轴分镜", "音效", "强制禁止项",
+    "画幅风格", "STYLE｜视觉风格 · 全片锁死", "场景资产", "核心人物",
+    "PERFORMANCE｜表演与动作 · 全片锁死", "站位声明", "时间轴分镜", "音效", "强制禁止项",
 )
+STYLE_SLOTS = ("成像与形体", "影调", "色彩", "空气介质", "光学与构图", "材质", "特效语言", "视觉例外")
+PERFORMANCE_SLOTS = ("表演幅度与细节", "动作动势与物理反馈", "节奏与运动表现", "摄影与表演配合")
+STYLE_ALIASES = {
+    "成像与形体": ("成像与形体", "成像/人物形体", "成像与人物形体", "成像、形体"),
+    "视觉例外": ("视觉例外", "真实视觉例外"),
+}
+PERFORMANCE_ALIASES = {
+    "动作动势与物理反馈": ("动作动势与物理反馈", "动作动势与反馈"),
+    "摄影与表演配合": ("摄影与表演配合", "表演和摄影配合", "表演与摄影配合"),
+}
+WIRING_HEADER = ("稳定参考号", "素材中文名称", "种类", "实际来源/目标标题",
+                 "只控制什么", "不控制什么", "状态", "实际平台绑定")
+_TIME = r"(\d{2}):(\d{2})(?:\.(\d{3}))?"
+_TIME_RANGE = re.compile("^" + _TIME + r"\s*[-–—~～]\s*" + _TIME)
+_ANCHOR = re.compile(r"@([\w\u4e00-\u9fff·]+)[（(]([^（）()]+)[）)]")
+_FIGURE = re.compile(r"图\s*(\d+)")
+_FULLWIDTH = re.compile(r"[\s\u3000]")
 TOKEN = re.compile(r"@(?:图|视频|音频)[0-9]+")
 UNRESOLVED = re.compile(r"\{\{[^{}]+\}\}|〔[^〕]+〕")
 
@@ -400,27 +419,34 @@ def compile_video(payload):
     for item in capacity_match["diagnostics"]:
         if item["code"] == "MODEL_TEXT_LIMIT_EXCEEDED":
             raise VideoCapacityError(item["code"], item["detail"], capacity_match)
-    # Exact token lookup: @图1 does not match @图10.
+    # The one nine-title body, its lighting, per-shot lines and @中文名 anchors
+    # are validated deterministically. No professional text is generated here.
+    body = parse_prompt_sections(prompt)
+    _parse_slots(body[SECTIONS[1]], STYLE_SLOTS, STYLE_ALIASES, "P12_STYLE_SLOTS")
+    _parse_slots(body[SECTIONS[4]], PERFORMANCE_SLOTS, PERFORMANCE_ALIASES, "P12_PERFORMANCE_SLOTS")
+    lighting = parse_lighting_baselines(body["场景资产"])
+    timeline = parse_timeline_section(body["时间轴分镜"])
     segment = payload.get("segment", {})
-    bindings = segment.get("reference_bindings", []) if isinstance(segment, dict) else []
-    if not isinstance(bindings, list):
-        raise ConfigError("INVALID_REFERENCE_BINDINGS", "segment.reference_bindings must be a list")
-    binding_tokens = [item.get("local_token") for item in bindings if isinstance(item, dict)]
-    declared = payload.get("declared_tokens", binding_tokens)
-    if not isinstance(declared, list) or any(not isinstance(x, str) for x in declared):
-        raise ConfigError("INVALID_DECLARED_TOKENS", "declared_tokens must be strings")
-    declared_set = set(declared)
-    if declared_set != set(binding_tokens):
-        raise ConfigError("REFERENCE_BINDING_TOKEN_MISMATCH", "declared_tokens must match segment.reference_bindings")
-    used = set(TOKEN.findall(prompt))
-    undeclared = sorted(used - declared_set)
-    if undeclared:
-        raise ConfigError("UNDECLARED_REFERENCE_TOKEN", ", ".join(undeclared))
+    if not isinstance(segment, dict):
+        segment = {}
+    validate_timeline_mapping(timeline, segment.get("shot_map"),
+                               segment.get("planned_generation_duration_ms"), None)
+    dialogue_stats = _validate_dialogue_budget(timeline, payload.get("script_text"))
+    anchors = collect_prompt_anchors(body)
+    anchor_figures = {figure for anchor in anchors for figure in anchor["figures"]}
+    plan = segment.get("reference_plan") or []
+    expected = {item["figure_number"] for item in plan if isinstance(item, dict)
+                and item.get("media_type") == "image" and type(item.get("figure_number")) is int}
+    if plan:
+        check_anchors_and_figures(anchors, expected, {})
     return {"prompt": prompt, "sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
             "section_order": list(SECTIONS), "semantic_status": "NEEDS_REVIEW",
-            "media_readiness": "NOT_APPLICABLE", "declared_tokens": sorted(declared_set),
-            "used_tokens": sorted(used), "node_diagnostics": node_diagnostics,
-            "capacity_match": capacity_match}
+            "media_readiness": "NOT_APPLICABLE", "node_diagnostics": node_diagnostics,
+            "capacity_match": capacity_match, "prompt_structure": {
+                "style_slots": len(STYLE_SLOTS), "performance_slots": len(PERFORMANCE_SLOTS),
+                "lighting_baselines": len(lighting), "shots": len(timeline),
+                "anchors": len(anchors), "figure_numbers": sorted(anchor_figures),
+            }, "dialogue_budget": dialogue_stats}
 
 
 def validate_video(payload):
@@ -636,3 +662,824 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
                                        if isinstance(x, dict)) if isinstance(segment, dict) else 0,
                          "assets": asset_count}}
 
+
+# ---------------------------------------------------------------------------
+# I02 P12 full-delivery contract validators
+# ---------------------------------------------------------------------------
+
+_PLACEHOLDER_VALUES = {
+    "同上", "无", "略", "略写", "待定", "待确认", "见前文", "见上", "沿用风格",
+    "沿用已确认风格", "n/a", "N/A", "—", "-",
+}
+
+
+def _p12(code, detail):
+    raise ConfigError(code, str(detail))
+
+
+def _compact(text):
+    return _FULLWIDTH.sub("", text or "")
+
+
+def _parse_slots(body, slots, aliases, code):
+    lookup = {slot: slot for slot in slots}
+    for slot, names in aliases.items():
+        for name in names:
+            lookup[name] = slot
+    found, current = {}, None
+    for raw in body.splitlines():
+        line = raw.strip()
+        if not line:
+            continue
+        match = re.match(r"^([^：:]{1,24})[：:]\s*(.*)$", line)
+        label = match.group(1).strip() if match else None
+        if label in lookup:
+            slot = lookup[label]
+            if slot in found:
+                _p12(code, "duplicate field: " + slot)
+            found[slot] = [match.group(2).strip()]
+            current = slot
+        elif current is not None:
+            found[current].append(line)
+        else:
+            _p12(code, "unexpected text before first field: " + line[:60])
+    missing = [slot for slot in slots if slot not in found]
+    if missing:
+        _p12(code, "missing fields: " + ", ".join(missing))
+    result = {}
+    for slot in slots:
+        value = "\n".join(found[slot]).strip()
+        compact = _compact(value)
+        if len(compact) < 4 or compact in _PLACEHOLDER_VALUES or "同上" in compact:
+            _p12(code, "field lacks concrete language: " + slot)
+        result[slot] = value
+    return result
+
+
+def parse_prompt_sections(prompt):
+    """Split the one P12 prompt body into the fixed nine ordered titles."""
+    if not isinstance(prompt, str) or not prompt.strip():
+        _p12("P12_BODY_EMPTY", "prompt body is empty")
+    lines = prompt.splitlines()
+    markers = []
+    for index, line in enumerate(lines):
+        stripped = line.strip()
+        if stripped.startswith("【") and stripped.endswith("】") and len(stripped) > 2:
+            markers.append((index, stripped[1:-1].strip()))
+    titles = [title for _, title in markers]
+    if titles != list(SECTIONS):
+        missing = [title for title in SECTIONS if title not in titles]
+        extra = [title for title in titles if title not in SECTIONS]
+        _p12("P12_SECTION_ORDER", {"missing": missing, "extra": extra, "actual": titles})
+    sections = {}
+    for position, (line_number, title) in enumerate(markers):
+        end = markers[position + 1][0] if position + 1 < len(markers) else len(lines)
+        body = "\n".join(lines[line_number + 1:end]).strip()
+        if not body:
+            _p12("P12_SECTION_EMPTY", title)
+        sections[title] = body
+    return sections
+
+
+def parse_lighting_baselines(scene_body):
+    """The scene section must state all five visible lighting elements."""
+    baselines = []
+    for raw in scene_body.splitlines():
+        match = re.match(r"^时段光影[：:]\s*(.+)$", raw.strip())
+        if not match:
+            continue
+        text = match.group(1).strip().rstrip("。").strip()
+        parts = [part.strip() for part in re.split(r"\s*·\s*", text)]
+        if len(parts) != 5 or any(not part.strip() for part in parts):
+            _p12("P12_LIGHTING_FIVE_ELEMENTS", "时段光影需要五个要素：" + text[:120])
+        if any(_compact(part) in _PLACEHOLDER_VALUES for part in parts):
+            _p12("P12_LIGHTING_FIVE_ELEMENTS", "时段光影要素不得留空：" + text[:120])
+        baselines.append(parts)
+    if not baselines:
+        _p12("P12_LIGHTING_MISSING", "场景资产缺少时段光影五要素")
+    return baselines
+
+
+def _time_ms(minute, second, fraction):
+    if int(second) >= 60:
+        _p12("P12_TIMECODE_INVALID", "seconds must be two digits below 60")
+    if fraction is not None and fraction == "000":
+        _p12("P12_TIMECODE_INVALID", "整数时间不得写 .000")
+    return (int(minute) * 60 + int(second)) * 1000 + int(fraction or "0")
+
+
+def _parse_shot_header(header):
+    text = header.strip()
+    while text.endswith("。"):
+        text = text[:-1].rstrip()
+    parts = [part.strip() for part in re.split(r"\s*·\s*", text)]
+    if len(parts) < 4:
+        _p12("P12_SHOT_HEADER_INVALID", "镜行头需五项：" + text[:120])
+    size, focal, angle = parts[0], parts[1], parts[2]
+    if len(parts) == 4:
+        tail = parts[3]
+        match = re.search(r"[（(]([^（）()]+)[）)]\s*$", tail)
+        if not match:
+            _p12("P12_SHOT_HEADER_INVALID", "镜行头需包含运镜（用途）：" + text[:120])
+        movement = tail[:match.start()].strip()
+        purpose = match.group(1).strip()
+    else:
+        movement = parts[3].strip()
+        purpose = "·".join(parts[4:]).strip()
+        match = re.search(r"[（(]([^（）()]+)[）)]\s*$", purpose)
+        if match:
+            purpose = match.group(1).strip()
+    fields = {"size": size, "focal": focal, "angle": angle, "movement": movement, "purpose": purpose}
+    if any(not value for value in fields.values()):
+        _p12("P12_SHOT_HEADER_INVALID", "镜行头五项不得留空：" + text[:120])
+    if any("同上" in value for value in fields.values()):
+        _p12("P12_SHOT_HEADER_INVALID", "镜行头不得使用同上")
+    if not re.search(r"\d", focal) or ("mm" not in focal and "毫米" not in focal):
+        _p12("P12_SHOT_HEADER_INVALID", "等效焦段需写明毫米：" + focal)
+    return fields
+
+
+def parse_timeline_section(body):
+    """Parse the real local shot lines from 时间轴分镜."""
+    lines = [line.strip() for line in body.splitlines() if line.strip()]
+    if not lines:
+        _p12("P12_TIMELINE_EMPTY", "时间轴分镜为空")
+    shots = []
+    for line in lines:
+        match = _TIME_RANGE.match(line)
+        if not match:
+            _p12("P12_TIMELINE_FORMAT", "每行需以 00:00-00:00 时码开始：" + line[:80])
+        start = _time_ms(match.group(1), match.group(2), match.group(3))
+        end = _time_ms(match.group(4), match.group(5), match.group(6))
+        if end <= start:
+            _p12("P12_TIMELINE_INTERVAL", "镜行结束时间需晚于起始：" + line[:80])
+        rest = line[match.end():].lstrip()
+        header_match = re.match(r"^\[镜头([0-9]+)\]\s*", rest)
+        if not header_match:
+            _p12("P12_SHOT_NUMBER_MISSING", "每行需有[镜头N]：" + line[:80])
+        number = int(header_match.group(1))
+        rest = rest[header_match.end():]
+        for marker in ("画面主体：", "声音：", "台词："):
+            if rest.count(marker) != 1:
+                _p12("P12_TIMELINE_FIELD_MISSING", "每镜需显式一次 " + marker + "：" + line[:80])
+        header, rest = rest.split("画面主体：", 1)
+        subject, rest = rest.split("声音：", 1)
+        sound, dialogue = rest.split("台词：", 1)
+        if not subject.strip() or not sound.strip() or not dialogue.strip():
+            _p12("P12_TIMELINE_FIELD_MISSING", "画面主体/声音/台词不得留空：" + line[:80])
+        fields = _parse_shot_header(header)
+        shots.append({"number": number, "start_ms": start, "end_ms": end,
+                      "subject": subject.strip(), "sound": sound.strip(),
+                      "dialogue": dialogue.strip(), "raw": line, **fields})
+    if [shot["number"] for shot in shots] != list(range(1, len(shots) + 1)):
+        _p12("P12_SHOT_NUMBER_SEQUENCE", "段内镜号需从1连续递增")
+    return shots
+
+
+def _speech_char_count(text):
+    return len(re.findall(r"[0-9A-Za-z\u4e00-\u9fff]", text))
+
+
+def _dialogue_quotes(text):
+    quotes = re.findall(r"“([^“”]+)”", text)
+    # An emphasized word inside the performance note (e.g. “终于”) is a
+    # substring of the full utterance; count each full utterance once.
+    return [q for q in quotes if not any(q != other and q in other for other in quotes)]
+
+
+def _normalise_compare(text):
+    return re.sub(r"[\s、，,。.;；:：（）()\[\]【】]", "", text or "")
+
+
+def _compare_either(actual, expected):
+    if not expected:
+        return True
+    left, right = _normalise_compare(actual), _normalise_compare(expected)
+    return bool(left) and (left in right or right in left)
+
+
+def validate_timeline_mapping(timeline, shot_map, duration_ms, cameras=None):
+    """Cross-check the timeline text against the registered shot_map."""
+    if not isinstance(shot_map, list) or not shot_map:
+        _p12("P12_SHOT_MAP_MISSING", "generation_segment.shot_map 必须逐镜登记")
+    if duration_ms is not None and (type(duration_ms) is not int or duration_ms <= 0):
+        _p12("P12_DURATION_INVALID", "planned_generation_duration_ms 必须为正整数")
+    if len(shot_map) != len(timeline):
+        _p12("P12_TIMELINE_SHOT_COUNT", "时间轴镜行数量须等于 shot_map")
+    cursor = 0
+    for index, (shot, line) in enumerate(zip(shot_map, timeline)):
+        if not isinstance(shot, dict):
+            _p12("P12_SHOT_MAP_INVALID", "shot_map 项须为对象")
+        missing = {"local_shot_number", "shot_ref", "local_interval",
+                   "phase_refs", "professional_refs"} - set(shot)
+        if missing:
+            _p12("P12_SHOT_MAP_INVALID", "shot_map 缺字段: " + ", ".join(sorted(missing)))
+        if type(shot["local_shot_number"]) is not int or shot["local_shot_number"] != index + 1:
+            _p12("P12_SHOT_NUMBER_SEQUENCE", "shot_map.local_shot_number 需从1连续递增")
+        if line["number"] != index + 1:
+            _p12("P12_SHOT_NUMBER_SEQUENCE", "镜行编号与 shot_map 不一致")
+        if not isinstance(shot.get("shot_ref"), str) or not shot["shot_ref"].strip():
+            _p12("P12_SHOT_MAP_INVALID", "shot_map.shot_ref 不得为空")
+        interval = shot["local_interval"]
+        if (not isinstance(interval, dict) or interval.get("domain") != "segment"
+                or type(interval.get("start_ms")) is not int or type(interval.get("end_ms")) is not int
+                or interval["end_ms"] <= interval["start_ms"]):
+            _p12("P12_SHOT_MAP_INTERVAL", "shot_map.local_interval 须为 segment 毫秒区间")
+        if interval["start_ms"] != line["start_ms"] or interval["end_ms"] != line["end_ms"]:
+            _p12("P12_TIMELINE_INTERVAL", "镜行时码须等于 shot_map.local_interval")
+        if interval["start_ms"] != cursor:
+            _p12("P12_TIMELINE_GAP", "镜行时码需从00:00连续覆盖")
+        cursor = interval["end_ms"]
+        if not isinstance(shot.get("phase_refs"), list) or not isinstance(shot.get("professional_refs"), list):
+            _p12("P12_SHOT_MAP_INVALID", "phase_refs / professional_refs 须为数组")
+        if shot["phase_refs"]:
+            # A shot carrying local phases must show its explicit phase
+            # sub-timecodes inside the same shot line, never as another shot.
+            if len(re.findall(_TIME, line.get("raw", ""))) <= 2:
+                _p12("P12_PHASE_TIMECODE_MISSING", "镜内相位需写具体局部时码: " + str(shot["phase_refs"]))
+        if cameras is not None:
+            camera = cameras.get(shot["shot_ref"])
+            if camera is None:
+                _p12("P11_SHOT_NOT_FOUND", shot["shot_ref"])
+            shot_size = str(camera.get("shot_size") or "").strip()
+            if shot_size and _compact(shot_size) != _compact(line["size"]):
+                _p12("P12_SHOT_SIZE_MISMATCH", shot["shot_ref"] + ": " + line["size"] + " != " + shot_size)
+            focal = camera.get("equivalent_focal_mm")
+            if isinstance(focal, (int, float)) and not isinstance(focal, bool):
+                number = str(int(focal)) if float(focal).is_integer() else str(focal)
+                if not re.search(r"(?<![0-9])" + re.escape(number) + r"(?![0-9])", line["focal"]):
+                    _p12("P12_SHOT_FOCAL_MISMATCH", shot["shot_ref"] + ": " + line["focal"])
+            if not _compare_either(line["angle"], str(camera.get("angle") or "")):
+                _p12("P12_SHOT_CAMERA_MISMATCH", shot["shot_ref"] + " angle")
+            if not _compare_either(line["movement"], str(camera.get("movement") or "")):
+                _p12("P12_SHOT_CAMERA_MISMATCH", shot["shot_ref"] + " movement")
+            if not _compare_either(line["purpose"], str(camera.get("purpose") or "")):
+                _p12("P12_SHOT_CAMERA_MISMATCH", shot["shot_ref"] + " purpose")
+    if duration_ms is not None and cursor != duration_ms:
+        _p12("P12_TIMELINE_DURATION", "本地时轴须连续覆盖到 planned_generation_duration_ms")
+    return {"shots": len(timeline), "duration_ms": duration_ms}
+
+
+def collect_prompt_anchors(sections):
+    anchors = []
+    for title in ("场景资产", "核心人物", "站位声明", "时间轴分镜"):
+        for match in _ANCHOR.finditer(sections[title]):
+            content = match.group(2)
+            figures = [int(value) for value in _FIGURE.findall(content)]
+            anchors.append({"name": match.group(1).strip(), "content": content,
+                            "figures": figures, "section": title})
+    return anchors
+
+
+def check_anchors_and_figures(anchors, expected_figures, name_by_figure):
+    """Bidirectional figure-number / Chinese @ anchor consistency."""
+    seen = set()
+    for anchor in anchors:
+        if not anchor["figures"]:
+            _p12("P12_ANCHOR_FIGURE_MISSING", anchor["name"])
+        for figure in anchor["figures"]:
+            if figure not in expected_figures:
+                _p12("P12_ANCHOR_UNKNOWN_FIGURE", str(figure))
+            name = anchor["name"]
+            expected_name = name_by_figure.get(figure)
+            if expected_name and not (name in expected_name or expected_name in name):
+                _p12("P12_ANCHOR_NAME_MISMATCH", name + " / " + expected_name)
+            seen.add(figure)
+    missing = sorted(set(expected_figures) - seen)
+    if missing:
+        _p12("P12_ANCHOR_MISSING", "参考图号未在正文 @中文名（图N）出现: " + ", ".join(map(str, missing)))
+    return seen
+
+
+
+def _split_table_row(line):
+    raw = line.strip()
+    if raw.startswith("|"):
+        raw = raw[1:]
+    if raw.endswith("|"):
+        raw = raw[:-1]
+    return [cell.strip() for cell in raw.split("|")]
+
+
+def parse_wiring_table(text):
+    lines = text.splitlines()
+    for index, line in enumerate(lines):
+        if "|" not in line:
+            continue
+        if tuple(_split_table_row(line)) != WIRING_HEADER:
+            continue
+        cursor = index + 1
+        while cursor < len(lines) and not lines[cursor].strip():
+            cursor += 1
+        if cursor >= len(lines):
+            _p12("P12_WIRING_TABLE_INVALID", "缺少表头分隔行")
+        separator = _split_table_row(lines[cursor])
+        if len(separator) != len(WIRING_HEADER) or not all(
+                cell and "-" in cell and set(cell) <= set("-: ") for cell in separator):
+            _p12("P12_WIRING_TABLE_INVALID", "表头分隔行不符合 Markdown 表格")
+        rows = []
+        cursor += 1
+        while cursor < len(lines):
+            stripped = lines[cursor].strip()
+            if not stripped.startswith("|"):
+                break
+            cells = _split_table_row(stripped)
+            if len(cells) != len(WIRING_HEADER):
+                _p12("P12_WIRING_TABLE_INVALID", "接线表行需要八列：第 %d 行" % (cursor + 1))
+            rows.append(dict(zip(WIRING_HEADER, cells)))
+            cursor += 1
+        return rows
+    _p12("P12_WIRING_TABLE_MISSING", "缺少固定表头的接线表")
+
+
+def _kind_cell_ok(media_type, cell):
+    if media_type == "image":
+        return "图" in cell
+    if media_type == "video":
+        return "视频" in cell
+    if media_type == "audio":
+        return "音频" in cell
+    return "文" in cell or "字" in cell
+
+
+def _status_cell_ok(status, cell):
+    value = _compact(cell).lower()
+    if status == "planned":
+        return any(word in value for word in ("待制作", "待生成", "计划", "未制作", "planned"))
+    if status == "provided_unverified":
+        return any(word in value for word in ("未核验", "待核验", "未验证", "provided"))
+    if status == "verified":
+        return any(word in value for word in ("已核验", "可核验", "已验证", "verified"))
+    return any(word in value for word in ("已挂载", "mounted", "挂载"))
+
+
+def validate_wiring_rows(table_rows, plan_items, anchor_figures):
+    """Check the human wiring table against the registered reference plan.
+
+    Returns figure_number -> material display name for @ anchor name checks.
+    """
+    lookup = {}
+    for row in table_rows:
+        key = row["稳定参考号"].strip()
+        if not key or key in lookup:
+            _p12("P12_WIRING_TABLE_INVALID", "稳定参考号必须唯一：" + key)
+        lookup[key] = row
+    matched = set()
+    name_by_figure = {}
+    for item in plan_items:
+        if not isinstance(item, dict):
+            _p12("P12_WIRING_TABLE_INVALID", "reference_plan item must be an object")
+        media = item.get("media_type")
+        if media == "image":
+            figure = item.get("figure_number")
+            if type(figure) is not int or figure < 1:
+                _p12("P12_WIRING_TABLE_INVALID", "image reference needs figure_number")
+            key = "图%d" % figure
+            row = lookup.get(key)
+        else:
+            key = str(item.get("logical_id") or "")
+            row = lookup.get(key)
+            if row is None:
+                candidates = [name for name, candidate in lookup.items()
+                              if name not in matched and _kind_cell_ok(media, candidate["种类"])]
+                if len(candidates) == 1:
+                    key = candidates[0]
+                    row = lookup[key]
+        if row is None:
+            _p12("P12_WIRING_ROW_MISSING", "参考计划项没有接线表行：" + str(key))
+        if key in matched:
+            _p12("P12_WIRING_TABLE_INVALID", "同一素材在接线表重复：" + key)
+        matched.add(key)
+        for column in ("素材中文名称", "实际来源/目标标题", "只控制什么", "不控制什么", "状态", "实际平台绑定"):
+            if not row[column].strip():
+                _p12("P12_WIRING_ROW_EMPTY", key + " / " + column)
+        if not _kind_cell_ok(media, row["种类"]):
+            _p12("P12_WIRING_KIND_MISMATCH", key)
+        status = item.get("status", "planned")
+        if status not in ("planned", "provided_unverified", "verified", "mounted"):
+            _p12("P12_WIRING_STATUS_INVALID", key)
+        if not _status_cell_ok(status, row["状态"]):
+            _p12("P12_WIRING_STATUS_MISMATCH", key + ": " + row["状态"])
+        binding = row["实际平台绑定"].strip()
+        if status == "mounted":
+            if "未挂载" in binding:
+                _p12("P12_WIRING_BINDING_MISMATCH", key)
+            slot = item.get("actual_slot")
+            if not isinstance(slot, str) or not slot.strip() or slot not in binding:
+                _p12("P12_WIRING_BINDING_MISMATCH", key + ": actual_slot missing from wiring cell")
+        else:
+            if not binding.startswith("未挂载") or "已挂载" in binding or "@图" in binding:
+                _p12("P12_UNVERIFIED_MOUNT_CLAIM", key + ": " + binding)
+        if media == "image":
+            figure = item["figure_number"]
+            name_by_figure[figure] = row["素材中文名称"].strip()
+    extra = sorted(set(lookup) - matched)
+    if extra:
+        _p12("P12_WIRING_ROW_UNUSED", "接线表行未对应参考计划项：" + ", ".join(extra))
+    if set(anchor_figures) - set(name_by_figure):
+        _p12("P12_WIRING_FIGURE_NOT_IN_PLAN", str(sorted(set(anchor_figures) - set(name_by_figure))))
+    return name_by_figure
+
+
+def _code_blocks(text):
+    blocks, current, fence = [], None, None
+    for raw in text.splitlines():
+        match = re.match(r"^\s*(\x60{3,}|~{3,})(.*)$", raw)
+        if fence is None:
+            if match:
+                fence = match.group(1)
+                current = []
+        elif match and match.group(1)[0] == fence[0] and len(match.group(1)) >= len(fence) and not match.group(2).strip():
+            blocks.append("\n".join(current).strip())
+            fence, current = None, None
+        elif current is not None:
+            current.append(raw)
+    if fence is not None:
+        _p12("P12_PREVIS_FENCE_UNCLOSED", "预演提示词代码块未闭合")
+    return blocks
+
+
+def _layout_ok(n, block):
+    compact = _compact(block)
+    if n == 1:
+        return any(word in compact for word in ("单格", "一格", "1格", "单图"))
+    if n == 2:
+        return any(word in compact for word in ("两格", "2格", "横向", "横排", "单行", "并排"))
+    if n == 3:
+        return any(word in compact for word in ("三格", "3格", "横向", "横排", "单行", "并排"))
+    matrix = {4: [("2×2", "2x2", "2*2", "两行两列", "二行二列", "2行2列", "2列2行")],
+              6: [("2×3", "3×2", "2x3", "3x2", "两行三列", "三行两列", "2行3列", "3行2列")],
+              8: [("2×4", "4×2", "2x4", "4x2", "两行四列", "四行两列")],
+              9: [("3×3", "3x3", "3*3", "三行三列", "3行3列")],
+              10: [("2×5", "5×2", "2x5", "5x2", "两行五列", "五行两列")],
+              12: [("3×4", "4×3", "3x4", "4x3", "三行四列", "四行三列")]}
+    if n == 5:
+        return any(word in compact for word in ("上3下2", "上三下二", "3上2下", "上排3", "上排三"))
+    if n == 7:
+        return any(word in compact for word in ("上4下3", "上四下三", "上排4", "上排四"))
+    if n == 11:
+        return any(word in compact for word in ("4、4、3", "4,4,3", "4 4 3", "依次4、4、3", "4/4/3"))
+    if n in matrix:
+        return any(word.replace(" ", "").lower() in compact.lower() for word in matrix[n])
+    return True
+
+
+def validate_previs_document(text, previs_payload, segment_id, timeline, shot_map):
+    """Check the registered previs prompt against per-shot manual previs rules."""
+    if not isinstance(previs_payload, dict):
+        _p12("P12_PREVIS_INVALID", "previs_prompt record must be an object")
+    panels = previs_payload.get("panels")
+    if not isinstance(panels, list) or not panels:
+        _p12("P12_PREVIS_PANELS_MISSING", "previs_prompt.panels 必须逐镜登记")
+    count = len(timeline)
+    if len(panels) != count:
+        _p12("P12_PREVIS_SHOT_COVERAGE", "人工预演必须每镜一格：%d vs %d" % (len(panels), count))
+    page_count = (count + 11) // 12 if count > 12 else 1
+    for index, panel in enumerate(panels):
+        if not isinstance(panel, dict):
+            _p12("P12_PREVIS_INVALID", "panel must be an object")
+        missing = {"panel_number", "local_shot_number", "shot_ref", "shot_size", "page_number"} - set(panel)
+        if missing:
+            _p12("P12_PREVIS_INVALID", "panel missing fields: " + ", ".join(sorted(missing)))
+        if panel["panel_number"] != index + 1 or panel["local_shot_number"] != index + 1:
+            _p12("P12_PREVIS_SHOT_COVERAGE", "panel_number/local_shot_number 需按镜序连续")
+        if panel["page_number"] != index // 12 + 1:
+            _p12("P12_PREVIS_PAGE_NUMBER", "跨12格需按连续镜序分页")
+        if panel["shot_ref"] != shot_map[index]["shot_ref"]:
+            _p12("P12_PREVIS_SHOT_MISMATCH", str(panel["shot_ref"]))
+        if _compact(str(panel["shot_size"])) != _compact(timeline[index]["size"]):
+            _p12("P12_PREVIS_SHOT_SIZE_MISMATCH", str(index + 1))
+    if page_count != (panels[-1]["page_number"] if panels else 0):
+        _p12("P12_PREVIS_PAGE_NUMBER", "page_count mismatch")
+    lines = text.splitlines()
+    heading = lines[0] if lines else ""
+    if not heading.startswith("#") or segment_id not in heading:
+        _p12("P12_PREVIS_HEADING", "预演段标题需含 " + segment_id)
+    headings = list(re.finditer(r"^###\s+(?P<sid>[^\s｜]+)\s*｜\s*第\s*(?P<page>[0-9]{1,2})\s*页\s*$", text, re.M))
+    if len(headings) != page_count:
+        _p12("P12_PREVIS_PAGE_HEADING", "按页唯一子标题数量须为 %d" % page_count)
+    if "核验重点" not in text[:headings[0].start()]:
+        _p12("P12_PREVIS_FOCUS_MISSING", "预演段需写核验重点")
+    for page_index, found in enumerate(headings):
+        page = page_index + 1
+        if found.group("sid") != segment_id or int(found.group("page")) != page:
+            _p12("P12_PREVIS_PAGE_HEADING", "分页标题需连续且属于本段")
+        start = found.end()
+        end = headings[page_index + 1].start() if page_index + 1 < len(headings) else len(text)
+        page_text = text[start:end]
+        blocks = _code_blocks(page_text)
+        if len(blocks) != 1:
+            _p12("P12_PREVIS_BLOCK_COUNT", "每页标题下恰一个预演纯文本块")
+        block = blocks[0]
+        expected = panels[(page - 1) * 12: page * 12]
+        cells = re.findall(r"第\s*([0-9]+)\s*格\s*[：:]\s*〔\s*镜\s*([0-9]+)\s+([^〕]+?)\s*〕", block)
+        if len(cells) != len(expected):
+            _p12("P12_PREVIS_CELL_COUNT", "第%d页格数须为 %d" % (page, len(expected)))
+        if len(re.findall(r"第\s*[0-9]+\s*格\s*[：:]", block)) != len(expected):
+            _p12("P12_PREVIS_CELL_COUNT", "页内存在无法识别的格标题")
+        for offset, (cell_number, shot_number, shot_size) in enumerate(cells):
+            target = expected[offset]
+            if int(cell_number) != target["panel_number"] or int(shot_number) != target["local_shot_number"]:
+                _p12("P12_PREVIS_SHOT_MISMATCH", "格号/镜号需按生成段连续编号")
+            if _compact(shot_size) != _compact(str(target["shot_size"])):
+                _p12("P12_PREVIS_SHOT_SIZE_MISMATCH", shot_number)
+        if not _layout_ok(len(expected), block):
+            _p12("P12_PREVIS_LAYOUT", "第%d页版式需符合 %d 格的固定行列" % (page, len(expected)))
+    return {"pages": page_count, "cells": len(panels)}
+
+
+
+def _ref_points_to(ref, row):
+    if not isinstance(ref, dict):
+        return False
+    scope = ref.get("scope") or {}
+    return (scope.get("project") == row["scope"].get("project")
+            and scope.get("workline") == row["scope"].get("workline")
+            and ref.get("artifact_id") == row["source_locator"]["artifact_id"]
+            and ref.get("record_id") == row["id"]
+            and ref.get("revision") == row["version"]["revision"])
+
+
+def _same_ref_target(left, right):
+    if not isinstance(left, dict) or not isinstance(right, dict):
+        return False
+    return all(left.get(key) == right.get(key) for key in ("scope", "artifact_id", "record_id", "revision"))
+
+
+def _validate_dialogue_budget(timeline, script_text):
+    stats = []
+    for line in timeline:
+        dialogue = line["dialogue"].strip()
+        all_quotes = re.findall(r"“([^“”]+)”", dialogue)
+        quotes = _dialogue_quotes(dialogue)
+        if script_text:
+            for quote in all_quotes:
+                if quote not in script_text:
+                    _p12("P12_DIALOGUE_NOT_IN_SCRIPT", quote[:80])
+        if not quotes:
+            continue
+        chars = sum(_speech_char_count(quote) for quote in quotes)
+        seconds = (line["end_ms"] - line["start_ms"]) / 1000.0
+        if seconds <= 0:
+            _p12("P12_TIMELINE_INTERVAL", "shot has no duration")
+        rate = chars / seconds
+        if rate > 6.0 + 1e-9:
+            _p12("P12_DIALOGUE_BUDGET_EXCEEDED",
+                 "镜头 %d 对白约 %.2f 字超过时间预算（%d 字 / %.3f 秒）" % (line["number"], rate, chars, seconds))
+        if rate > 4.5 + 1e-9:
+            allowed = any(word in dialogue for word in
+                          ("6字/秒", "6字／秒", "6 字/秒", "次要对白", "次要", "无指定演法", "未指定演法"))
+            if not allowed:
+                _p12("P12_DIALOGUE_BUDGET_RATE", "超4.5字/秒的次要对白须写明<=6字/秒且无指定演法")
+        for found in re.finditer(r"([0-9]+(?:\.[0-9]+)?)\s*字\s*[/／]\s*秒", dialogue):
+            value = float(found.group(1))
+            if value < 4.5 - 1e-9 or value > 6.0 + 1e-9:
+                _p12("P12_DIALOGUE_BUDGET_RATE", "字/秒初估须在允许区间内：" + found.group(0))
+            if value > 4.5 + 1e-9 and not any(word in dialogue for word in ("次要对白", "次要", "无指定演法", "未指定演法")):
+                _p12("P12_DIALOGUE_BUDGET_RATE", "只有普通短促无指定演法的次要对白才可用6字/秒")
+        stats.append({"shot": line["number"], "characters": chars, "seconds": seconds})
+    return stats
+
+
+def validate_registered_delivery(root, config_data, state, workline, video_row, prompt, rows, script_text=None):
+    """Validate the three registered P12 deliverables of one segment/UNIT.
+
+    The Markdown body is the single source of professional text; the JSON
+    records, locators and canonical references are the source of identities,
+    figure numbers, time domains and state. This validator is deterministic
+    only and does not create or infer artistic decisions.
+    """
+    from pathlib import Path as _Path
+    from production_records import locator_text
+
+    root = _Path(root)
+    segment = video_row["payload"]
+    segment_id = video_row["id"]
+    path = video_row["source_locator"]["path"]
+    filename = path.rsplit("/", 1)[-1]
+    if not filename.endswith("-video.md"):
+        _p12("P12_VIDEO_PATH_INVALID", path)
+    unit = filename[:-len("-video.md")]
+    folder = (config_data.get("output_paths") or {}).get("video_prompts", "P12-video-prompts")
+    wiring_path = "%s/%s/%s-wiring.md" % (folder, workline, unit)
+    previs_path = "%s/%s/%s-previs.md" % (folder, workline, unit)
+    artifacts = [a for a in state.get("artifacts", []) if a.get("workline") == workline]
+    for expected_kind, expected_path in (("reference_plan", wiring_path), ("previs_prompt", previs_path)):
+        found = [a for a in artifacts if a.get("path") == expected_path and a.get("kind") == expected_kind]
+        if len(found) != 1:
+            _p12("P12_UNIT_DELIVERY_INCOMPLETE", expected_path)
+        if not (root / expected_path).is_file() or not (root / found[0].get("record_path", "")).is_file():
+            _p12("P12_UNIT_DELIVERY_INCOMPLETE", expected_path)
+
+    plan_ref = segment.get("reference_plan_ref")
+    plan_row = next((r for r in rows if r["kind"] == "reference_plan" and _ref_points_to(plan_ref, r)), None)
+    if plan_row is None:
+        _p12("P12_WIRING_SEGMENT_MISMATCH", "reference_plan_ref 未解析到本段接线记录")
+    if plan_row["source_locator"]["path"] != wiring_path:
+        _p12("P12_WIRING_PATH_MISMATCH", wiring_path)
+    plan_payload = plan_row["payload"]
+    if not _ref_points_to(plan_payload.get("segment_ref"), video_row):
+        _p12("P12_WIRING_SEGMENT_MISMATCH", plan_payload.get("segment_ref"))
+    previs_rows = [r for r in rows if r["kind"] == "previs_prompt"
+                   and r["source_locator"]["path"] == previs_path
+                   and _ref_points_to(r["payload"].get("segment_ref"), video_row)]
+    if len(previs_rows) != 1:
+        _p12("P12_PREVIS_REQUIRED", "本段缺少唯一 previs_prompt 记录")
+    previs_row = previs_rows[0]
+
+    sections = parse_prompt_sections(prompt)
+    _parse_slots(sections[SECTIONS[1]], STYLE_SLOTS, STYLE_ALIASES, "P12_STYLE_SLOTS")
+    _parse_slots(sections[SECTIONS[4]], PERFORMANCE_SLOTS, PERFORMANCE_ALIASES, "P12_PERFORMANCE_SLOTS")
+    lighting = parse_lighting_baselines(sections["场景资产"])
+    timeline = parse_timeline_section(sections["时间轴分镜"])
+    shot_map = segment.get("shot_map")
+    cameras = {}
+    for row in rows:
+        if row["kind"] == "storyboard" and row["scope"].get("workline") == workline:
+            for shot in row["payload"].get("ordered_shots", []) or []:
+                if isinstance(shot, dict) and isinstance(shot.get("shot_id"), str) and isinstance(shot.get("camera"), dict):
+                    cameras[shot["shot_id"]] = shot["camera"]
+    validate_timeline_mapping(timeline, shot_map, segment.get("planned_generation_duration_ms"), cameras)
+
+    dialogue_stats = _validate_dialogue_budget(timeline, script_text)
+    sound_summary = _validate_sound_events(segment, rows, timeline, shot_map, script_text)
+    for line in timeline:
+        if "后期" in line["sound"] and "不生成" not in line["sound"]:
+            _p12("P12_POST_SOUND_OWNERSHIP", "后期声音须写明本段不生成：" + line["sound"][:80])
+
+    anchors = collect_prompt_anchors(sections)
+    anchor_figures = sorted({figure for anchor in anchors for figure in anchor["figures"]})
+    wiring_source = (root / wiring_path).read_text(encoding="utf-8")
+    wiring_section, _ = locator_text(wiring_source, plan_row["source_locator"]["locator"])
+    table_rows = parse_wiring_table(wiring_section)
+    plan_items = plan_payload.get("reference_plan", [])
+    name_by_figure = validate_wiring_rows(table_rows, plan_items, set(anchor_figures))
+    expected_figures = {item["figure_number"] for item in plan_items
+                        if item.get("media_type") == "image" and type(item.get("figure_number")) is int}
+    check_anchors_and_figures(anchors, expected_figures, name_by_figure)
+    wiring_by_figure = {row["稳定参考号"].strip(): row for row in table_rows}
+
+    style_ref = segment.get("style_ref")
+    if not isinstance(style_ref, dict) or not style_ref.get("artifact_id"):
+        _p12("P12_STYLE_REF_MISSING", "generation_segment.style_ref 必填")
+    if not _same_ref_target(previs_row["payload"].get("style_ref"), style_ref):
+        _p12("P12_PREVIS_STYLE_MISMATCH", "previs_prompt.style_ref 须与正文段同一风格基准")
+
+    voice_refs = segment.get("voice_refs", [])
+    if not isinstance(voice_refs, list):
+        _p12("P12_VOICE_REFS_INVALID", "voice_refs must be a list")
+    lock_count = 0
+    for voice_ref in voice_refs:
+        voice_row = next((r for r in rows if r["kind"] == "voice_profile" and _ref_points_to(voice_ref, r)), None)
+        if voice_row is None:
+            _p12("P12_VOICE_PROFILE_UNRESOLVED", str(voice_ref))
+        profile = voice_row["payload"]
+        voice_source = (root / voice_row["source_locator"]["path"]).read_text(encoding="utf-8")
+        lock, _ = locator_text(voice_source, profile.get("lock_locator") or {})
+        if _compact(lock) not in _compact(prompt):
+            _p12("P12_VOICE_LOCK_MISSING", profile.get("speaker_id", voice_row["id"]))
+        locator_text(voice_source, profile.get("description_locator") or {})
+        lock_count += 1
+
+    inventory = next((r for r in rows if r["kind"] == "inventory" and r["scope"].get("workline") == workline), None)
+    if inventory is None:
+        _p12("P12_INVENTORY_MISSING", workline)
+    figure_by_target = {}
+    for item in inventory["payload"].get("image_figures", []):
+        target = item.get("image_target_ref") or {}
+        figure_by_target[(target.get("artifact_id"), target.get("record_id"))] = item.get("figure_number")
+    white_figures = set()
+    for check in segment.get("white_block_checks", []) or []:
+        if not check.get("required"):
+            continue
+        white_ref = check.get("entry_white_ref") or {}
+        figure = figure_by_target.get((white_ref.get("artifact_id"), white_ref.get("record_id")))
+        if figure is None:
+            _p12("P12_WHITE_BLOCK_FIGURE_MISSING", str(white_ref))
+        white_figures.add(figure)
+        hits = [anchor for anchor in anchors if figure in anchor["figures"]]
+        if not any(any(word in anchor["content"] for word in ("只控", "仅控"))
+                   and any(word in anchor["content"] for word in ("几何", "站位", "拓扑", "空间"))
+                   for anchor in hits):
+            _p12("P12_WHITE_BLOCK_RESPONSIBILITY",
+                 "白模段需在场景资产写仅控制空间几何/初始站位的职责：图%d" % figure)
+        wired = wiring_by_figure.get("图%d" % figure)
+        if wired is None:
+            _p12("P12_WHITE_BLOCK_WIRING_MISSING", "图%d" % figure)
+        if not (any(word in wired["只控制什么"] for word in ("几何", "空间", "站位", "拓扑"))
+                and any(word in wired["不控制什么"] for word in ("材质", "外貌", "服装", "光影", "动态"))):
+            _p12("P12_WHITE_BLOCK_RESPONSIBILITY", "图%d 接线职责未区分几何/站位与材质/外貌/光影/动态" % figure)
+
+    if white_figures:
+        by_identity = {}
+        for row in rows:
+            key = (row["scope"].get("workline"), row["source_locator"]["artifact_id"], row["id"])
+            by_identity.setdefault(key, row)
+        asset_figures = {}
+        for item in plan_items:
+            if item.get("media_type") != "image":
+                continue
+            item_ref = item.get("ref") or {}
+            target_row = by_identity.get((workline, item_ref.get("artifact_id"), item_ref.get("record_id")))
+            if target_row is not None:
+                asset_figures.setdefault(target_row["payload"].get("asset_id"), []).append(item["figure_number"])
+        core_lines = sections["核心人物"].splitlines()
+        for check in segment.get("white_block_checks", []) or []:
+            if not check.get("required"):
+                continue
+            white_ref = check.get("entry_white_ref") or {}
+            white_row = by_identity.get((workline, white_ref.get("artifact_id"), white_ref.get("record_id")))
+            if white_row is None:
+                continue
+            white_block = white_row["payload"].get("white_block") or {}
+            for occupant in white_block.get("occupants", []) or []:
+                color = str(occupant.get("marker_color") or "")
+                if "group_count" in occupant:
+                    if not any(color and color in line for line in core_lines):
+                        _p12("P12_WHITE_BLOCK_COLOR_BINDING", "群像颜色绑定缺失：" + color)
+                    continue
+                ident = occupant.get("identity_ref") or {}
+                ident_row = by_identity.get((ident.get("scope", {}).get("workline"),
+                                             ident.get("artifact_id"), ident.get("record_id")))
+                asset_id = (ident_row or {}).get("payload", {}).get("asset_id")
+                candidates = asset_figures.get(asset_id, [])
+                if not any(color and color in line and any(("图%d" % figure) in line for figure in candidates)
+                           for line in core_lines):
+                    _p12("P12_WHITE_BLOCK_COLOR_BINDING",
+                         "核心人物需按白模人偶颜色绑定真实角色：" + str(ident))
+
+    if white_figures:
+        forbidden = sections["强制禁止项"]
+        if not (any(word in forbidden for word in ("白模", "灰白", "人偶", "素模"))
+                and any(word in forbidden for word in ("禁止", "不得", "勿"))):
+            _p12("P12_WHITE_BLOCK_LEAKAGE_GUARD", "白模段的强制禁止项需禁止灰白素模/人偶视觉泄漏")
+
+    previs_source = (root / previs_path).read_text(encoding="utf-8")
+    previs_section, _ = locator_text(previs_source, previs_row["source_locator"]["locator"])
+    previs_summary = validate_previs_document(previs_section, previs_row["payload"], segment_id, timeline, shot_map)
+
+    return {"status": "OK", "sections": len(sections), "style_slots": len(STYLE_SLOTS),
+            "performance_slots": len(PERFORMANCE_SLOTS), "lighting_baselines": len(lighting),
+            "shots": len(timeline), "anchors": len(anchors), "figure_numbers": anchor_figures,
+            "voice_locks": lock_count, "wiring_rows": len(table_rows),
+            "previs": previs_summary, "dialogue": dialogue_stats, "sound": sound_summary}
+
+
+def _validate_sound_events(segment, rows, timeline, shot_map, script_text=None):
+    """Check P12's owned sound-event ownership and dialogue event linkage."""
+    sound_refs = segment.get("sound_refs", [])
+    if not isinstance(sound_refs, list):
+        _p12("P12_SOUND_REFS_INVALID", "sound_refs must be a list")
+    seen_ids = set()
+    events = []
+    for sound_ref in sound_refs:
+        row = next((r for r in rows if r["kind"] == "sound_event" and _ref_points_to(sound_ref, r)), None)
+        if row is None:
+            _p12("P12_SOUND_EVENT_UNRESOLVED", str(sound_ref))
+        if row["id"] in seen_ids:
+            _p12("P12_SOUND_EVENT_DUPLICATED", row["id"])
+        seen_ids.add(row["id"])
+        payload = row["payload"]
+        owner = payload.get("owner")
+        if owner not in ("generation", "post"):
+            _p12("P12_SOUND_OWNERSHIP_INVALID", row["id"])
+        interval = payload.get("interval")
+        if (not isinstance(interval, dict) or interval.get("domain") != "segment"
+                or type(interval.get("start_ms")) is not int or type(interval.get("end_ms")) is not int
+                or interval["end_ms"] <= interval["start_ms"]):
+            _p12("P12_SOUND_EVENT_INTERVAL", row["id"])
+        category = str(payload.get("category") or payload.get("event_type") or payload.get("type") or "").lower()
+        events.append((row, payload, category))
+    dialogue_events = [(row, payload, category) for row, payload, category in events
+                       if category in ("dialogue", "os", "vo", "voice", "voice_over", "monologue")]
+    dialogue_originals = set()
+    for row, payload, category in dialogue_events:
+        original = payload.get("original_text") or payload.get("text")
+        if not isinstance(original, str) or not original.strip():
+            _p12("P12_SOUND_EVENT_TEXT_MISSING", row["id"])
+        dialogue_originals.add(original)
+        shot_ref = payload.get("shot_ref") or payload.get("source_ref")
+        interval = payload["interval"]
+        matches = [(timeline[i], shot_map[i]) for i in range(len(shot_map))
+                   if shot_map[i]["shot_ref"] == shot_ref
+                   and timeline[i]["start_ms"] <= interval["start_ms"]
+                   and interval["end_ms"] <= timeline[i]["end_ms"]]
+        if len(matches) != 1:
+            _p12("P12_SOUND_EVENT_UNLOCATED", row["id"])
+        line = matches[0][0]
+        if payload["owner"] == "generation":
+            if original not in line["dialogue"]:
+                _p12("P12_DIALOGUE_MISSING_FROM_PROMPT", original[:60])
+            if script_text is not None and original not in script_text:
+                _p12("P12_DIALOGUE_NOT_IN_SCRIPT", original[:60])
+        else:
+            if original in line["dialogue"]:
+                _p12("P12_POST_DIALOGUE_DUPLICATED", original[:60])
+            if "后期" not in line["sound"]:
+                _p12("P12_POST_SOUND_OWNERSHIP", "后期声音须在声音栏标明：" + original[:60])
+    if dialogue_events:
+        for line in timeline:
+            for quote in _dialogue_quotes(line["dialogue"]):
+                if quote not in dialogue_originals:
+                    _p12("P12_DIALOGUE_EVENT_MISSING", quote[:60])
+    return {"events": len(events), "dialogue_events": len(dialogue_events)}

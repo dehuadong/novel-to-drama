@@ -44,7 +44,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             root = base / "production"
             root.mkdir()
             script = (base if external else root) / "script.md"
-            script.write_text("第一场：甲在茶室放下瓷杯，说：请坐。", encoding="utf-8")
+            script.write_text("第一场：甲在茶室放下瓷杯，说：请坐。甲：“请坐（停顿）。”", encoding="utf-8", newline="\n")
             config = root / "production-project.json"
             init_input = root / "p0-init.json"
             init_input.write_text(json.dumps({
@@ -82,15 +82,11 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                     shutil.copyfile(fixture.root/artifact[key],path)
             script_ref={"scope":{"project":"demo"},"artifact_id":"script-input","revision":"script-r1",
                 "record_id":"SCRIPT","sha256":digest(script)}
-            style_ref=ref("style","r1","STYLE")
             voice_ref=ref("voices","r1","VOICE1")
             sound_ref=ref("audio","r1","SOUND1")
             artifacts += [
-                pair(stage,"P10","style_baseline","style","style.md",[rec("STYLE","style",{"style_ref":{},"slot_decisions":[]})]),
                 pair(stage,"P11","storyboard_panels","panels","panels/SC000001.md",[rec("PANEL","panel",{
                     "panel_id":"PANEL","shot_ref":"SC000001-SH0001","phase_refs":[],"purpose":"preview","shot_size":"medium"})]),
-                pair(stage,"P12","previs_prompt","previs","SC000001-previs.md",[rec("PREVIS","previs_prompt",{
-                    "segment_ref":ref("p12-segments","segment-r1","SEG000001"),"style_ref":style_ref,"panels":[]})]),
                 pair(stage,"P13","audio_editing_plan","voices","voice-profiles.md",[rec("VOICE1","voice_profile",{
                     "speaker_id":"甲","speaker_kind":"character","character_ref":ref("p10-assets","asset-r1","CHAR-PARENT"),
                     "script_ref":script_ref,"voice_state":"baseline","audio_refs":[],"description_locator":{"heading":"VOICE1","block":1},
@@ -105,7 +101,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                     prompt_text={"UTT1":"温和平静地说：请坐。","SOUND1":"室内环境底噪","EDIT1":"环境声连续"})]
             chosen=[("p10-assets","CHAR-001","asset"),("p11-storyboard","BOARD-001","board"),
                 ("panels","PANEL","panel"),("p12-segments","SEG000001","video"),("p12-reference-plan","REFPLAN-001","wiring"),
-                ("previs","PREVIS","previs"),("voices","VOICE1","voice"),("audio","UTT1","dialogue"),
+                ("p12-previs","PREVIS-SEG000001","previs"),("voices","VOICE1","voice"),("audio","UTT1","dialogue"),
                 ("audio","SOUND1","sound"),("audio","EDIT1","edit")]
             refs=[script_ref]; targets=["script"]
             for aid,rid,target in chosen:

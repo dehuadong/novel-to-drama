@@ -349,6 +349,9 @@ def compile_registered(kind, config, workline, artifact, record):
             raise ConfigError("UNRESOLVED_TEMPLATE_SLOT",record)
     if kind == "video":
         result.update(registered_video_payload(row,rows,data,prompt))
+        from production_video import validate_registered_delivery
+        result["p12_contract"] = validate_registered_delivery(
+            root, data, state, workline, row, prompt, rows, script_record.get("content"))
     if kind == "package":
         from production_project import reference_targets,is_script_ref
         from production_state import read_script

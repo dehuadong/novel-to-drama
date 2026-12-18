@@ -44,11 +44,8 @@ class ConfiguredValidationTests(unittest.TestCase):
         state["artifacts"]=[a for a in state["artifacts"] if a["workline"]=="line-a"]
         script_ref={"scope":{"project":"demo"},"artifact_id":"script-input","record_id":"SCRIPT",
             "revision":"script-r1","sha256":digest(root/"script.md")}
-        sr=ref("style","r1","STYLE")
+        sr=ref("p10-style","r1","STYLE-FIXTURE")
         state["artifacts"].extend([
-            pair(root,"P10","style_baseline","style","style.md",[rec("STYLE","style",{"style_ref":{},"slot_decisions":[]})]),
-            pair(root,"P12","previs_prompt","previs","SC000001-previs.md",[rec("PREVIS","previs_prompt",{
-                "segment_ref":ref("p12-segments","segment-r1","SEG000001"),"panels":[],"style_ref":sr})]),
             pair(root,"P13","audio_editing_plan","voices","voice-profiles.md",[rec("SOUNDSCAPE","soundscape",{
                 "style_ref":sr,"palette_locator":{"heading":"SOUNDSCAPE","block":1}})]),
             pair(root,"P13","audio_editing_plan","audio","SC000001-audio.md",[rec("SOUND","sound_event",{
@@ -63,7 +60,7 @@ class ConfiguredValidationTests(unittest.TestCase):
         # Same registered machine record supplies selector and version checks.
         board=next(a for a in state["artifacts"] if a["artifact_id"]=="p11-storyboard")
         entries=json.loads((root/board["record_path"]).read_text())["records"]
-        entries[0]["uses"]=[dict(ref("style","r1","STYLE"),selector="style")]
+        entries[0]["uses"]=[dict(sr,selector="style")]
         board.update(pair(root,"P11","storyboard","p11-storyboard","SC000001.md",entries,revision="story-r2"))
         state_path.write_text(json.dumps(state))
         result=validate_configured(config,"production","P14","line-a")
