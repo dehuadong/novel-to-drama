@@ -22,7 +22,7 @@ def task_context(task_id, context=None):
         "N2D-P10-T03": {"character_board": "none", "group_board": False, "appearance_variant": False},
         "N2D-P10-T04": {
             "scene_master": False, "scene_five": False, "prop_single": False,
-            "prop_four": False, "empty_white": False, "scene_design": False,
+            "prop_four": False, "empty_white": False, "standing_white": False, "scene_design": False,
             "prop_design": False, "static_vfx": False, "continuity_review": False,
             "state_variant": False, "complex_space": False, "derivative_variants": False,
         },
@@ -37,7 +37,7 @@ def task_context(task_id, context=None):
         "N2D-P10-T05": {
             "character_board": "none", "group_board": False, "scene_master": False,
             "scene_five": False, "prop_single": False, "prop_four": False,
-            "empty_white": False, "static_vfx": False, "continuity_review": False,
+            "empty_white": False, "standing_white": False, "static_vfx": False, "continuity_review": False,
             "state_variant": False, "scene_design": False, "prop_design": False,
             "complex_space": False, "appearance_variant": False, "derivative_variants": False,
         },
@@ -914,7 +914,7 @@ class ResourceTests(unittest.TestCase):
         ids = {item["id"] for item in result["resources"]}
         self.assertIn("n2d-p14-m04", ids)
         self.assertIn("n2d-p12-m08", ids)
-        self.assertEqual(task("N2D-P13-T01")["dependencies"], ["N2D-P12-T05"])
+        self.assertEqual(task("N2D-P13-T01")["dependencies"], ["N2D-P10-T03"])
         self.assertEqual(task("N2D-P14-T01")["dependencies"], ["N2D-P13-T04"])
 
     def test_all_registered_task_resource_references_resolve(self):
@@ -2277,7 +2277,7 @@ class HorizontalDispatchTests(unittest.TestCase):
         self.assertIn("n2d-p11-dir-t03", [item["id"] for item in t05["resources"]])
         without_review = task("N2D-P11-T05", context={"director_narrative_review": False})
         self.assertNotIn("n2d-p11-dir-t03", [item["id"] for item in without_review["resources"]])
-        self.assertEqual(t01["dependencies"], ["N2D-P10-T05"])
+        self.assertEqual(t01["dependencies"], ["N2D-P10-T05", "N2D-P13-T01"])
         self.assertEqual(t05["dependencies"], ["N2D-P11-T04"])
         self.assertEqual(without_review["dependencies"], ["N2D-P11-T04"])
 

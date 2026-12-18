@@ -267,7 +267,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         # dynamic supernatural mechanism in P11.
         p10_context = {
             "scene_master": False, "scene_five": False,
-            "prop_single": False, "prop_four": False, "empty_white": False,
+            "prop_single": False, "prop_four": False, "empty_white": False, "standing_white": False,
             "scene_design": False, "prop_design": False, "static_vfx": True,
             "continuity_review": False, "state_variant": False,
             "complex_space": False, "derivative_variants": False,
@@ -387,7 +387,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         definitions = index(ROOT, "task-definitions.json", "tasks")
         vertical = {key: definitions[key] for key in ("N2D-P11-T01", "N2D-P11-T05")}
         self.assertIn("n2d-p11-dir-t01", vertical["N2D-P11-T01"]["required_resources"])
-        self.assertEqual(vertical["N2D-P11-T01"]["dependencies"], ["N2D-P10-T05"])
+        self.assertEqual(vertical["N2D-P11-T01"]["dependencies"], ["N2D-P10-T05", "N2D-P13-T01"])
         self.assertEqual(vertical["N2D-P11-T05"]["dependencies"], ["N2D-P11-T04"])
         self.assertEqual(vertical["N2D-P11-T05"]["optional_context_choices"]["director_narrative_review"], [True, False])
         conditional = [x for x in vertical["N2D-P11-T05"]["conditional_resources"]

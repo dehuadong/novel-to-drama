@@ -1,0 +1,184 @@
+"""I03 full-chain continuation for the original controlled 文戏 fixture (P13 post audio + P14 delivery)."""
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CLI = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
+sys.path.insert(0, str(ROOT / "tests"))
+from test_p12_deliverable_contract import (ROOT as _ROOT, build, build_white, ref, script_ref,
+    make_record, write_pair, digest_text, WL)
+
+FENCE = chr(96) * 3
+
+
+def audio_md():
+    return (
+        "# P13 后期声音 · SC000001\n\n"
+        "## 声音策略与生成/后期归属表\n\n"
+        "单位 SC000001 的情绪曲线：等待—迟疑—隐瞒。人声清晰优先；雨声底声连续而克制，不新增画内发声。"
+        "P12 生成的两句画内对白保留，不重复配音；AUD-OS-1 为 P12 声明的后期内心声，"
+        "只在原 7.8—9.6 秒合成，不配口型；片尾仅一气口式的克制低弦，无歌词。\n\n"
+        + FENCE + "text\n" + "雨声连续；林晚与周砚的画内对白由 P12 生成，P13 保留；"
+        "周砚内心声 owner=post，保留后期；无其他后期环境音任务。\n" + FENCE + "\n\n"
+        "## AUD-OS-1｜周砚内心声\n\n"
+        "段镜：SC000001-SH0002，7.8—9.6 秒；P12 已声明 owner=post。"
+        "固定声线：VOICE-CHAR-2 周砚的固定声线锁（版本 r1）。"
+        "说给周砚自己听，压住音量，句尾短收，停顿在“账册”后；约 8 字 / 1.8 秒（估算），留气口 0.4 秒。"
+        "声学距离近场、贴耳但不贴嘴，无画内口型，闭口。\n\n"
+        + FENCE + "text\n"
+        + "周砚固定声线锁（VOICE-CHAR-2）：成年男中低音，音色沉稳略带哑质感，胸腔共鸣充足，普通话清晰，短句收束利落。\n"
+        + "表演：压低声量，像在心里迅速截住一个念头；“账册”后短停，“不能给他看”逐字压低，语速 4.5字/秒，句末收干。\n"
+        + "朗读原文：账册不能给他看。\n"
+        + FENCE + "\n\n"
+        "## AUD-MUSIC-EVENT｜片尾低弦\n\n"
+        "非剧情后期配乐，仅片尾 0.8 秒收束，留白优先，不盖住雨声。\n\n"
+        "## CUE-001｜片尾余疑\n\n"
+        "CUE-001｜UNIT SC000001 / SC000001-SH0002 尾部｜00:07.800—00:10.000（估算）｜"
+        "收住悬念，不解释剧情｜单支低音弦乐泛音，无鼓无人声｜缓起、短收、尾音留空｜"
+        "片尾淡入，不到对白｜避让内心声 7.8—9.6 秒，音量只作空气感｜来源策略：原创提示词。\n\n"
+        + FENCE + "text\n"
+        + "约十秒的克制原创悬念配乐尾部提示词：单一低音弦乐泛音从 7.8 秒极轻淡入，无人声无歌词，"
+        "不模仿具体歌曲或影视配乐；9.6 秒后迅速收束，留出雨声和室内余响，不遮盖对白或脚步。\n"
+        + FENCE + "\n\n"
+        "检索中文：悬疑留白、低音弦乐、无鼓、无人声。检索英文：tense minimalist low string drone, no drums, instrumental. "
+        "筛选：时长约 2—10 秒、纯音乐、无人声、授权待确认。\n\n"
+        "## 声音剪辑、声桥与混音\n\n"
+        "雨声底声从镜 1 延续到镜 2，切点不重置；周砚内心声在 7.8—9.6 秒后期加入，不要求 P12 生成；"
+        "CUE-001 在 9.6 秒后淡入至片尾收束，避让对白与内心声。J/L-cut 只作用于声音，不改 P11 画面切点；"
+        "未实测响度。\n\n"
+        "## AUD-EDIT-1\n\n"
+        "雨声底声跨切点延续；片尾低弦在 9.6 秒后进入，不对白切点改动作。\n\n"
+        "## 声音验收及未验证事项\n\n"
+        "原对白两句逐字保留并由 P12 生成，声线锁与 VOICE-CHAR-2 一致；AUD-OS-1 原文逐字保留且不配口型。"
+        "无重复生成对白；CUE-001 有明确入出及原创提示词；版权状态 unknown；未生成音频、未实际听审，"
+        "听觉与混音效果全部未验证。\n"
+    )
+
+
+def augment(root, state):
+    audio_records = [
+        make_record("AUD-OS-1", "utterance", "AUD-OS-1｜周砚内心声", 1, {
+            "sound_event_ref": ref("p12-video", "SE-S03"),
+            "speaker_ref": ref("p13-voice", "VOICE-CHAR-2"),
+            "voice_profile_ref": ref("p13-voice", "VOICE-CHAR-2"),
+            "script_ref": script_ref(), "original_text": "账册不能给他看。",
+            "interval": {"domain": "segment", "start_ms": 7800, "end_ms": 9600},
+            "performance_locator": {"heading": "AUD-OS-1｜周砚内心声", "block": 1}}),
+        make_record("AUD-MUSIC-EVENT", "sound_event", "AUD-MUSIC-EVENT｜片尾低弦", 0, {
+            "owner": "post", "category": "music", "source_ref": "SC000001-SH0002",
+            "interval": {"domain": "segment", "start_ms": 9600, "end_ms": 10000}}),
+        make_record("CUE-001", "bgm_cue", "CUE-001｜片尾余疑", 0, {
+            "cue_id": "CUE-001", "cue_version": "1", "scope_ref": {"unit": "SC000001"},
+            "narrative_function": "收住悬念", "music_state": "enter", "source_layer": "P13",
+            "relation_to_p12": "none", "p12_audio_refs": [], "time_basis": "estimated",
+            "cue_design_status": "approved", "audio_asset_status": "not_created",
+            "review_status": "text_reviewed", "rights_status": "unknown",
+            "original_music_prompt": "见 CUE-001 独立提示词",
+            "sound_event_ref": ref("p13-audio", "AUD-MUSIC-EVENT")}),
+        make_record("AUD-EDIT-1", "edit_link", "AUD-EDIT-1", 0, {
+            "sound_event_ref": ref("p13-audio", "AUD-MUSIC-EVENT"),
+            "from_span": "SC000001-SH0001", "to_span": "SC000001-SH0002",
+            "sound_bridge": "雨声底声跨切点延续；片尾低弦"}),
+    ]
+    audio_art = write_pair(root, "p13-audio", "P13", "audio_editing_plan",
+                           "P13-audio-prompts/line-a/SC000001-audio.md", audio_records, audio_md())
+    state["artifacts"].append(audio_art)
+
+    # manifest references script plus every existing artifact's primary record.
+    refs = [script_ref()]
+    for art in state["artifacts"]:
+        obj = json.loads((root / art["record_path"]).read_text(encoding="utf-8"))
+        rid = obj["records"][0]["id"]
+        r = ref(art["artifact_id"], rid)
+        r.update({"revision": art["revision"], "sha256": art["sha256"]})
+        refs.append(r)
+    targets = ["target-%02d" % i for i in range(len(refs))]
+    manifest_data = {"unit_ids": ["SC000001"], "artifact_refs": refs,
+                     "coverage": {"expected_target_ids": targets,
+                                  "target_map": dict(zip(targets, ([r] for r in refs)))},
+                     "unverified_items": []}
+    delivery_md = (
+        "# P14 交付索引\n\n## 1. 覆盖范围\nSC000001，工作线 line-a。\n"
+        "## 2. P10 资产与风格\n见 inventory.md、style.md 及 character/scene/prop 标题。\n"
+        "## 3. P11 导演分镜\n见 P11-storyboards/line-a/SC000001.md（BOARD）。\n"
+        "## 4. P12 视频/接线/预演\n见 P12-video-prompts/line-a/SC000001-video.md、wiring.md、previs.md。\n"
+        "## 5. P13 声音\n见 voice-profiles.md 与 SC000001-audio.md。\n"
+        "## 6. 实际缺失/未验证项\n真实图像/视频/音频未生成，未实际听审；不由本索引声明媒体验收通过。\n")
+    manifest = make_record("DELIVERY", "delivery_manifest", "P14 交付索引", 0, manifest_data)
+    delivery_art = write_pair(root, "p14-delivery", "P14", "delivery_manifest",
+                              "P14-delivery/line-a/delivery.md", [manifest], delivery_md)
+    state["artifacts"].append(delivery_art)
+    review_data = {"manifest_ref": ref("p14-delivery", "DELIVERY"), "items": [
+        {"criterion_id": "DLV-01", "status": "verified", "evidence": "inventory/style 双文件登记"},
+        {"criterion_id": "DLV-02", "status": "text_reviewed", "evidence": "四张图号与中文目标标题"},
+        {"criterion_id": "DLV-03", "status": "text_reviewed", "evidence": "style file 八项视觉与四项表演"},
+        {"criterion_id": "DLV-04", "status": "text_reviewed", "evidence": "P11 场头与逐镜十字段"},
+        {"criterion_id": "DLV-05", "status": "text_reviewed", "evidence": "P12 九标题与声线锁"},
+        {"criterion_id": "DLV-06", "status": "text_reviewed", "evidence": "固定图号接线与每镜预演"},
+        {"criterion_id": "DLV-07", "status": "text_reviewed", "evidence": "voice-profiles 前置"},
+        {"criterion_id": "DLV-08", "status": "text_reviewed", "evidence": "UNIT-audio 六节与 CUE-001"},
+        {"criterion_id": "DLV-09", "status": "needs_review", "evidence": "真实媒体验收未验证"}],
+        "review_status": "needs_user_review"}
+    review = make_record("REVIEW", "delivery_review", "P14 验收复核", 0, review_data)
+    review_art = write_pair(root, "p14-review", "P14", "delivery_review",
+                            "P14-delivery/line-a/review.md", [review], "# P14 验收复核\n\n见 REVIEW。\n")
+    state["artifacts"].append(review_art)
+    state["current_phase"] = "P14"
+    (root / "production-state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8", newline="\n")
+    return audio_art, delivery_art, review_art
+
+
+class I03WenxiChainTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.state = build(self.root)
+        self.audio, self.delivery, self.review = augment(self.root, self.state)
+        self.config = self.root / "production-project.json"
+
+    def run_cli(self, *args):
+        return subprocess.run([sys.executable, str(CLI), *map(str, args)], capture_output=True, text=True, encoding="utf-8")
+
+    def test_wenxi_full_chain_has_audio_and_delivery_review(self):
+        r = self.run_cli("compile", "audio", "--config", str(self.config), "--workline", WL,
+                         "--artifact", "p13-audio", "--record", "AUD-OS-1")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        out = json.loads(r.stdout)["result"]
+        full_audio = (self.root / self.audio["path"]).read_text(encoding="utf-8")
+        self.assertIn("声音策略与生成/后期归属表", full_audio)
+        self.assertIn("声音验收及未验证事项", full_audio)
+        self.assertIn("账册不能给他看。", out["prompt"])
+        p = self.run_cli("compile", "package", "--config", str(self.config), "--workline", WL,
+                         "--artifact", "p14-delivery", "--record", "DELIVERY")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(json.loads(p.stdout)["coverage"]["covered"], 12)
+        self.assertTrue((self.root / "P14-delivery/line-a/review.md").is_file())
+
+
+class I03WhiteBlockChainTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.state = build_white(self.root)
+        self.audio, self.delivery, self.review = augment(self.root, self.state)
+        self.config = self.root / "production-project.json"
+
+    def test_white_block_fixture_also_reaches_p14_with_audio(self):
+        p = subprocess.run([sys.executable, str(CLI), "compile", "package", "--config", str(self.config),
+                            "--workline", WL, "--artifact", "p14-delivery", "--record", "DELIVERY"],
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(json.loads(p.stdout)["coverage"]["covered"], 13)
+        self.assertTrue((self.root / self.audio["path"]).is_file())
+        self.assertTrue((self.root / self.delivery["path"]).is_file())
+        self.assertTrue((self.root / self.review["path"]).is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()

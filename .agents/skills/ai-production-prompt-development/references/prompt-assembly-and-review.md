@@ -127,3 +127,20 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile package 
 P14 的正式 delivery.md 与对应 records/WL/P14/delivery.json 登记为同一产物，机器记录 kind=delivery_manifest；artifact_refs 及 coverage.target_map 显式冻结上游已登记目标的 canonical Ref 和版本。人读交付索引链接原稿，不复制其提示词。编译从该记录及上游源对实时读取，不建立另一个 package.json 或执行正文副本。简单单条提示词交付不要求完成整包。
 
 先检查 JSON 输出的 status、diagnostics、coverage 和 input_versions.resolved，再进行本模块及 N2D-P14-M01、N2D-P14-M03 的专业内容审查。ERROR 或 PARTIAL 不得当作完整交付通过；OK 仅代表机械检查通过，NEEDS_REVIEW / NOT_ACCEPTED 仍须专业审查及实际验收。需要独立文本时可用 --format text 派生，保留 JSON 核验结果。输出路径不得覆盖源稿。
+
+## 8. I03 最终交付：delivery.md 与 review.md 固定结构
+
+**delivery.md** 固定六节（只链接冻结的人读源稿，不复制正文）：
+1. 覆盖范围（工作线、UNIT、场景、镜、生成段、范围边界）
+2. P10 资产与风格（链接实际 inventory、style.md 及各实际资产标题/图号）
+3. P11 导演分镜（链接场文件与实际场/镜标题）
+4. P12 视频/接线/预演（三个独立文件及每段标题）
+5. P13 声音（voice-profiles.md 与各 UNIT-audio.md）
+6. 实际缺失/未验证项（未生成媒体、未运行真实 Agent、未听审等不为通过）
+
+**review.md** 固定：逐项验收结果、问题与责任源、用户验收待确认状态；criteria_id 必须使用 DLV-01—DLV-09。每项分别给机械检查与专业内容证据（实际文件/标题/段镜/代码块定位及版本），不能以“已吸收/已读取/CI 通过”代替。任一专业失败不能被机械通过覆盖；缺少证据标未验证。未授权阶段明确标未授权，不列为完成。
+
+- P14 终审只引用已冻结的人读文件与它们的版本/摘要，不造第二份手工正文、不用第10节范例或模拟预期输出替代实际交付。delivery_manifest 的 artifact_refs / coverage.target_map 与真实状态登记一致；delivery/review 各自独立 MD/JSON。
+- I03 验收含两组真实自然语言 P10→P14 端到端：文戏（多人对白、空间反打、明确风格与光影连续）与混合动作/术法/群像（真实碰撞受力、武侠攻防身法、术法触发/反馈混合相位、跨生成段状态、白模入口更新和固定图号、画外音/跨段声桥及实际音乐 Cue）。不是每组各一段结构测试即可代替。
+- 真实 Agent 未运行时不得声称专业生成完成；I03 必须用实际自然语言端到端交付补足，并逐镜对照 P11 专业决定与 P12 正文是否真正落位。
+- P14 review 对 DLV-01—09 固定验收项逐条覆盖；用户验收待确认状态不能被自动标成 accepted。

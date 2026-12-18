@@ -4,9 +4,16 @@ Consumes explicit indexed records; it never infers missing creative facts.
 """
 from production_state import ConfigError
 
-KINDS = ("voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue")
-SECTIONS = (("voice_profile", "声音基准"), ("utterance", "逐句配音"),
-            ("sound_event", "声音事件"), ("edit_link", "剪辑关系"), ("bgm_cue", "配乐设计"))
+KINDS = ("voice_profile", "soundscape", "utterance", "sound_event", "edit_link", "bgm_cue")
+SECTION_TITLES = ("声音策略与生成/后期归属表", "逐句后期配音提示词",
+                  "后期环境、动作与特殊音效提示词",
+                  "音乐情绪曲线、BGM Cue Sheet 及提示词",
+                  "声音剪辑、声桥与混音", "声音验收及未验证事项")
+SECTIONS = (("voice_profile", "声音策略与生成/后期归属表"),
+            ("utterance", "逐句后期配音提示词"),
+            ("sound_event", "后期环境、动作与特殊音效提示词"),
+            ("bgm_cue", "音乐情绪曲线、BGM Cue Sheet 及提示词"),
+            ("edit_link", "声音剪辑、声桥与混音"))
 
 
 def _diag(code, location, detail=""):
@@ -101,6 +108,7 @@ def validate_audio(data):
         seen.add(key)
         required = {
             "voice_profile": {"character_ref": str},
+            "soundscape": {"style_ref": dict, "palette_locator": dict},
             "utterance": {"script_locator": dict, "speaker_ref": str, "original_text": str},
             "sound_event": {"source_ref": str, "interval": dict},
             "edit_link": {"from_span": str, "to_span": str},
@@ -128,6 +136,8 @@ def validate_audio(data):
 
 def _record_text(row):
     p = row["payload"]
+    if row["kind"] == "soundscape":
+        return "声景基准定位：" + str(p.get("palette_locator")) + "；风格引用：" + str(p.get("style_ref"))
     if row["kind"] == "voice_profile":
         facts = [f"{k}：{p[k]}" for k in ("timbre", "range", "articulation", "breath", "pace", "applicable_state", "exceptions") if p.get(k) not in (None, "", [], {})]
         return f"角色引用：{p['character_ref']}\n" + "\n".join(facts)
@@ -158,18 +168,35 @@ def compile_audio(data):
     if validation["status"] == "ERROR":
         raise ConfigError("AUDIO_STRUCTURE_INVALID", ", ".join(d["code"] for d in validation["diagnostics"]))
     rows = data["records"]
-    sections, rendered = [], []
-    for kind, title in SECTIONS:
-        selected = [r for r in rows if r["kind"] == kind]
-        if not selected:
-            continue
-        sections.append(title)
-        rendered.append(f"【{title}】")
+    by_kind = {kind: [r for r in rows if r["kind"] == kind] for kind in KINDS}
+    rendered = []
+
+    def block(title, selected, empty):
+        rendered.append("【%s】" % title)
         rendered.extend(_record_text(row) for row in selected)
-    if not rendered:
-        rendered = ["【声音设计】\n本批没有登记独立P13声音目标；不据此推断无声或无配乐。"]
+        if not selected:
+            rendered.append(empty)
+
+    baseline = by_kind.get("voice_profile", []) + by_kind.get("soundscape", [])
+    block(SECTION_TITLES[0], baseline,
+          "本范围无此后期任务：未登记角色声线/声景基准，不据此推断无声。")
+    if by_kind.get("sound_event"):
+        rendered.append("\n".join(
+            "声音事件 %s：%s，owner=%s" % (
+                row["id"], row["payload"].get("event_kind", row["payload"].get("type", "未指定")),
+                row["payload"].get("owner", "未指定"))
+            for row in by_kind["sound_event"]))
+    block(SECTION_TITLES[1], by_kind.get("utterance", []),
+          "本范围无此后期任务：无需独立后期配音的逐句记录。")
+    block(SECTION_TITLES[2], by_kind.get("sound_event", []),
+          "本范围无此后期任务：无独立后期环境/拟音/特殊音效记录。")
+    block(SECTION_TITLES[3], by_kind.get("bgm_cue", []),
+          "本范围无此后期任务：无 BGM Cue；如实际无配乐应写明确静默/环境声策略。")
+    block(SECTION_TITLES[4], by_kind.get("edit_link", []),
+          "本范围无此后期任务：无独立声音剪辑链接。")
+    rendered.append("【%s】\n逐项核对原台词与身份、固定声线、重复事件、同步点、时长估算、Cue 与画面节拍、声音版权依据、参考挂载及真实音频待验证；未生成即标记不可验证，不称已试听。" % SECTION_TITLES[5])
     return {"prompt": "\n\n".join(rendered),
-            "section_order": sections,
+            "section_order": list(SECTION_TITLES),
             "semantic_status": "NEEDS_REVIEW",
             "media_readiness": "NOT_APPLICABLE",
             "coverage": validation["coverage"],

@@ -245,7 +245,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             from production_resources import task
             p10 = task("N2D-P10-T04", context={
                 "scene_master": False, "scene_five": False, "prop_single": True,
-                "prop_four": False, "empty_white": False, "scene_design": False,
+                "prop_four": False, "empty_white": False, "standing_white": False, "scene_design": False,
                 "prop_design": True, "static_vfx": False, "continuity_review": False,
                 "state_variant": False, "complex_space": False, "derivative_variants": False,
             })
@@ -538,7 +538,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             p10_t05_context = {
                 "character_board": "char-4", "group_board": True, "scene_master": True,
                 "scene_five": False, "prop_single": True, "prop_four": False,
-                "empty_white": False, "static_vfx": False, "continuity_review": False,
+                "empty_white": False, "standing_white": False, "static_vfx": False, "continuity_review": False,
                 "state_variant": False, "scene_design": True, "prop_design": True,
                 "complex_space": False, "appearance_variant": False, "derivative_variants": False,
             }
@@ -558,7 +558,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                   "style-fit", "style-translation"}),
                 ("N2D-P10-T04", {
                     "scene_master": True, "scene_five": False, "prop_single": True,
-                    "prop_four": False, "empty_white": False, "scene_design": True,
+                    "prop_four": False, "empty_white": False, "standing_white": False, "scene_design": True,
                     "prop_design": True, "static_vfx": False, "continuity_review": False,
                     "state_variant": False, "complex_space": False, "derivative_variants": False,
                 }, {"n2d-p10-m03", "n2d-p10-m04", "n2d-p10-m05", "n2d-p10-m07",

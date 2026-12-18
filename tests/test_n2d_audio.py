@@ -46,7 +46,7 @@ def audio_input():
 class AudioCompilerTests(unittest.TestCase):
     def test_compiles_all_explicit_record_types_and_keeps_sources(self):
         result = compile_audio(audio_input())
-        self.assertEqual(result["section_order"], ["声音基准", "逐句配音", "声音事件", "剪辑关系"])
+        self.assertEqual(result["section_order"], ["声音策略与生成/后期归属表", "逐句后期配音提示词", "后期环境、动作与特殊音效提示词", "音乐情绪曲线、BGM Cue Sheet 及提示词", "声音剪辑、声桥与混音", "声音验收及未验证事项"])
         self.assertEqual(result["semantic_status"], "NEEDS_REVIEW")
         self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
         self.assertEqual(len(result["source_records"]), 6)
@@ -67,7 +67,7 @@ class AudioCompilerTests(unittest.TestCase):
         data = audio_input()
         data["records"] = []
         result = compile_audio(data)
-        self.assertEqual(result["section_order"], [])
+        self.assertEqual(result["section_order"], ["声音策略与生成/后期归属表", "逐句后期配音提示词", "后期环境、动作与特殊音效提示词", "音乐情绪曲线、BGM Cue Sheet 及提示词", "声音剪辑、声桥与混音", "声音验收及未验证事项"])
         self.assertIn("不据此推断无声", result["prompt"])
 
     def test_missing_required_utterance_field_fails(self):
@@ -193,7 +193,7 @@ class AudioCLITests(unittest.TestCase):
             source.write_text(json.dumps(audio_input(), ensure_ascii=False), encoding="utf-8")
             result = self.run_cli("compile", "audio", "--input", source, "--output", output, "--format", "text")
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn("【逐句配音】", output.read_text(encoding="utf-8"))
+            self.assertIn("【逐句后期配音提示词】", output.read_text(encoding="utf-8"))
 
     def test_audio_refuses_input_overwrite(self):
         with tempfile.TemporaryDirectory() as tmp:
