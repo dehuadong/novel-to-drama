@@ -68,6 +68,13 @@ class I03DeliveryContractTests(unittest.TestCase):
         for term in ("delivery.md", "review.md", "DLV-01", "DLV-09", "用户验收待确认状态"):
             self.assertIn(term, p14)
 
+    def test_mixed_action_review_contains_all_required_professional_layers(self):
+        doc = (ROOT / "docs/implementation/i03-mixed-action-review.md").read_text(encoding="utf-8")
+        for term in ("REAL-T01", "MARTIAL-T01", "FANTASY-T01", "CAM-T01", "BLOCK-T01",
+                     "ACT-T01", "EDIT-T01", "DIR-T01", "WB01", "WB02", "WB05", "WB06",
+                     "图7", "CUE-002", "声桥", "接触", "蹬地", "水幕", "五名脚夫"):
+            self.assertIn(term, doc)
+
 
 if __name__ == "__main__":
     unittest.main()
