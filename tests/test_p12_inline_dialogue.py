@@ -182,10 +182,10 @@ class InlineDialogueContractTests(unittest.TestCase):
         seedance = self.compile_video()["result"]["p12_contract"]
         self.assertEqual(seedance["dialogue"], baseline["dialogue"])
         self.assertEqual(seedance["sound"], baseline["sound"])
-        # HappyWan: square-bracket dialogue, curly-brace sound effects, a
+        # HappyWan: corner-bracket dialogue, curly-brace sound effects, a
         # positioned subtitle and [镜头N] markers must not become dialogue.
-        self.edit_prompt("{你总算来了。}", "[你总算来了。]")
-        self.edit_prompt("{船家说今晚有雨。}", "[船家说今晚有雨。]")
+        self.edit_prompt("{你总算来了。}", "「你总算来了。」")
+        self.edit_prompt("{船家说今晚有雨。}", "「船家说今晚有雨。」")
         self.edit_prompt("声音：茶棚外细雨底声连续，两下脚步与衣料摩擦随动作同步。",
                          "声音：{茶棚外细雨底声连续}，{两下脚步与衣料摩擦随动作同步}。"
                          "字幕位于画面下缘：“雨夜渡口”。")
@@ -198,8 +198,8 @@ class InlineDialogueContractTests(unittest.TestCase):
         self.assertIn("雨夜渡口", self.compile_video()["result"]["prompt"])
         # No-symbol natural language is also complete: strip wrappers and keep
         # the spoken original after its delivery note.
-        self.edit_prompt("[你总算来了。]", "你总算来了。")
-        self.edit_prompt("[船家说今晚有雨。]", "船家说今晚有雨。")
+        self.edit_prompt("「你总算来了。」", "你总算来了。")
+        self.edit_prompt("「船家说今晚有雨。」", "船家说今晚有雨。")
         self.edit_prompt("{茶棚外细雨底声连续}", "茶棚外细雨底声连续")
         self.edit_prompt("{两下脚步与衣料摩擦随动作同步}", "两下脚步与衣料摩擦随动作同步")
         self.edit_prompt("{衣料轻响随右手动作}", "衣料轻响随右手动作")
