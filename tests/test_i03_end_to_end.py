@@ -11,7 +11,7 @@ CLI = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
 sys.path.insert(0, str(ROOT / "scripts"))
 sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
 sys.path.insert(0, str(ROOT / "tests"))
-from test_p12_deliverable_contract import (ROOT as _ROOT, build, ref, script_ref,
+from test_p12_deliverable_contract import (ROOT as _ROOT, build, build_white, ref, script_ref,
     make_record, write_pair, digest_text, WL)
 
 FENCE = chr(96) * 3
@@ -159,6 +159,25 @@ class I03WenxiChainTests(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
         self.assertEqual(json.loads(p.stdout)["coverage"]["covered"], 12)
         self.assertTrue((self.root / "P14-delivery/line-a/review.md").is_file())
+
+
+class I03WhiteBlockChainTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.state = build_white(self.root)
+        self.audio, self.delivery, self.review = augment(self.root, self.state)
+        self.config = self.root / "production-project.json"
+
+    def test_white_block_fixture_also_reaches_p14_with_audio(self):
+        p = subprocess.run([sys.executable, str(CLI), "compile", "package", "--config", str(self.config),
+                            "--workline", WL, "--artifact", "p14-delivery", "--record", "DELIVERY"],
+                           capture_output=True, text=True, encoding="utf-8")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(json.loads(p.stdout)["coverage"]["covered"], 13)
+        self.assertTrue((self.root / self.audio["path"]).is_file())
+        self.assertTrue((self.root / self.delivery["path"]).is_file())
+        self.assertTrue((self.root / self.review["path"]).is_file())
 
 
 if __name__ == "__main__":
