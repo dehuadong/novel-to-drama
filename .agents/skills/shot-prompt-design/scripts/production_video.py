@@ -45,6 +45,7 @@ _EMPTY_SPEECH = re.compile(r"“\s*”|「\s*」|『\s*』|\{\s*\}|\[\s*\]")
 _SPEECH_VERB = re.compile(
     r"(?:说|喊|道|问|答|叫|嚷|吼|低语|嘀咕|喃喃|开口|回应|念|读)[^。；\n]{0,24}[：:]")
 _QUOTED_SPEECH = re.compile(r"“[^“”]+”|「[^」]+」|『[^』]+』")
+CONTINUITY_MODES = {"first_frame": "image", "reference": None, "extension": "video"}
 
 
 def _diag(code, detail, severity="error", ref=None):
@@ -264,7 +265,46 @@ def validate_segment(payload):
             diagnostics.append(_diag("DUPLICATE_LOGICAL_ID", label, ref=logical_id))
             continue
         logical[logical_id] = item
-        _ref(item.get("ref"), label + ".ref", diagnostics, scope, allow_shared_workline=True)
+        has_ref = "ref" in item
+        has_source = "source" in item
+        if has_ref == has_source:
+            diagnostics.append(_diag("REFERENCE_SOURCE_CONFLICT", label, ref=logical_id))
+        if has_ref:
+            _ref(item.get("ref"), label + ".ref", diagnostics, scope, allow_shared_workline=True)
+            if "continuity_mode" in item:
+                diagnostics.append(_diag("STATIC_REFERENCE_CONTINUITY_MODE", label, ref=logical_id))
+        if has_source:
+            source = item.get("source")
+            if not isinstance(source, dict):
+                diagnostics.append(_diag("INVALID_CONTINUITY_SOURCE", label))
+            else:
+                _ref(source.get("ref"), label + ".source.ref", diagnostics, scope)
+                status_value = item.get("status", "planned")
+                media_id = source.get("media_id")
+                if media_id is not None and (not isinstance(media_id, str) or not media_id.strip()):
+                    diagnostics.append(_diag("MISSING_CONTINUITY_MEDIA_ID", label))
+                elif media_id is None and status_value != "planned":
+                    diagnostics.append(_diag("MISSING_CONTINUITY_MEDIA_ID", label))
+                start, end = source.get("start_ms"), source.get("end_ms")
+                supplied_range = start is not None or end is not None
+                if supplied_range:
+                    if any(isinstance(x, bool) or not isinstance(x, int) or x < 0 for x in (start, end)) or end < start:
+                        diagnostics.append(_diag("INVALID_CONTINUITY_RANGE", label))
+                elif status_value != "planned":
+                    diagnostics.append(_diag("MISSING_CONTINUITY_MEDIA_BINDING", label))
+                mode = item.get("continuity_mode")
+                if not isinstance(mode, str) or mode not in CONTINUITY_MODES:
+                    diagnostics.append(_diag("INVALID_CONTINUITY_MODE", label))
+                else:
+                    if CONTINUITY_MODES[mode] is not None and item.get("media_type") != CONTINUITY_MODES[mode]:
+                        diagnostics.append(_diag("CONTINUITY_MODE_MEDIA_MISMATCH", label))
+                    numeric_range = supplied_range and all(type(x) is int and x >= 0 for x in (start, end)) and end >= start
+                    if numeric_range and mode == "first_frame" and start != end:
+                        diagnostics.append(_diag("FIRST_FRAME_RANGE_NOT_POINT", label))
+                    if numeric_range and mode == "extension" and start != 0:
+                        diagnostics.append(_diag("EXTENSION_RANGE_MUST_COVER_SOURCE", label))
+                    if "figure_number" in item:
+                        diagnostics.append(_diag("SOURCE_REFERENCE_HAS_FIGURE_NUMBER", label))
         if not isinstance(item.get("representation"), str) or not item["representation"].strip():
             diagnostics.append(_diag("MISSING_REPRESENTATION", label))
         if item.get("necessity") not in ("required", "optional"):
@@ -292,6 +332,15 @@ def validate_segment(payload):
             diagnostics.append(_diag("UNVERIFIED_MOUNT_CLAIM", label, ref=logical_id))
         if status == "mounted" and (not item.get("actual_slot") or not item.get("mount_evidence")):
             diagnostics.append(_diag("MOUNT_EVIDENCE_REQUIRED", label, ref=logical_id))
+    seen_slots = {}
+    for index, item in enumerate(references):
+        if not isinstance(item, dict) or item.get("status") != "mounted":
+            continue
+        slot = item.get("actual_slot")
+        if isinstance(slot, str) and slot.strip():
+            if slot in seen_slots:
+                diagnostics.append(_diag("REFERENCE_SLOT_CONFLICT", f"reference_plan[{index}].actual_slot", ref=slot))
+            seen_slots[slot] = index
     capacity_match = None
     if "model_key" in segment and (not isinstance(segment["model_key"], str) or not segment["model_key"].strip()):
         diagnostics.append(_diag("INVALID_MODEL_KEY", "segment.model_key"))
@@ -355,7 +404,8 @@ def render_section(value, name, segment=None, diagnostics=None):
     segment = segment or {}
     spans = segment.get("ordered_spans", [])
     allowed_refs = [segment.get(k) for k in ("entry_state_ref", "exit_state_ref", "reference_plan_ref", "adapter_ref")]
-    allowed_refs += [item.get("ref") for item in segment.get("reference_plan", [])]
+    for item in segment.get("reference_plan", []):
+        allowed_refs.append(item.get("ref") if "ref" in item else (item.get("source") or {}).get("ref"))
     allowed_refs += segment.get("sound_refs", [])
     for node in nodes:
         if not isinstance(node, dict) or node.get("kind") not in ("text", "conditional"):
@@ -453,7 +503,7 @@ def compile_video(payload):
     expected = {item["figure_number"] for item in plan if isinstance(item, dict)
                 and item.get("media_type") == "image" and type(item.get("figure_number")) is int}
     if plan:
-        check_anchors_and_figures(anchors, expected, {})
+        check_anchors_and_figures(anchors, expected, {}, _continuity_anchor_names(segment))
     return {"prompt": prompt, "sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
             "section_order": list(SECTIONS), "semantic_status": "NEEDS_REVIEW",
             "media_readiness": "NOT_APPLICABLE", "node_diagnostics": node_diagnostics,
@@ -664,10 +714,31 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
     for index, item in enumerate(references):
         if not isinstance(item, dict):
             continue
-        row = resolve(item.get("ref"), f"reference_plan[{index}].ref", {"asset", "variant", "image_target"}, allow_shared=True)
-        if row is not None:
-            asset_count += 1
-            propagate_index_diagnostics(row, "P10 referenced asset")
+        if "source" not in item:
+            row = resolve(item.get("ref"), f"reference_plan[{index}].ref", {"asset", "variant", "image_target"}, allow_shared=True)
+            if row is not None:
+                asset_count += 1
+                propagate_index_diagnostics(row, "P10 referenced asset")
+            continue
+        source = item.get("source")
+        if not isinstance(source, dict):
+            continue
+        row = resolve(source.get("ref"), f"reference_plan[{index}].source.ref", {"generation_segment"})
+        if row is None:
+            continue
+        propagate_index_diagnostics(row, "P12 continuity source")
+        src_duration = (row.get("payload") or {}).get("planned_generation_duration_ms") if isinstance(row.get("payload"), dict) else None
+        start, end = source.get("start_ms"), source.get("end_ms")
+        if not isinstance(src_duration, int) or isinstance(src_duration, bool):
+            diagnostics.append(_diag("SOURCE_DURATION_UNKNOWN", f"reference_plan[{index}].source", ref=row.get("id")))
+        elif isinstance(start, int) and isinstance(end, int) and end > src_duration:
+            diagnostics.append(_diag("SOURCE_RANGE_EXCEEDS_SEGMENT", f"reference_plan[{index}].source", ref=row.get("id")))
+        has_range = type(start) is int and type(end) is int
+        if item.get("continuity_mode") == "extension" and has_range and isinstance(src_duration, int) and end != src_duration:
+            diagnostics.append(_diag("EXTENSION_RANGE_MUST_COVER_SOURCE", f"reference_plan[{index}].source", ref=row.get("id")))
+        sm, tm = re.fullmatch(r"SEG(\d{6})", str(row.get("id"))), re.fullmatch(r"SEG(\d{6})", str(segment.get("id")))
+        if not sm or not tm or int(sm.group(1)) >= int(tm.group(1)):
+            diagnostics.append(_diag("SOURCE_SEGMENT_NOT_PRIOR", f"reference_plan[{index}].source.ref", ref=row.get("id")))
 
     errors = [item for item in diagnostics if item["severity"] == "error"]
     warnings = [item for item in diagnostics if item["severity"] == "warning"]
@@ -1009,6 +1080,14 @@ def validate_timeline_mapping(timeline, shot_map, duration_ms, cameras=None):
     return {"shots": len(timeline), "duration_ms": duration_ms}
 
 
+def _continuity_anchor_names(segment):
+    dynamic = {item.get("logical_id") for item in segment.get("reference_plan", [])
+               if isinstance(item, dict) and "source" in item}
+    return {str(binding.get("local_token", "")).lstrip("@")
+            for binding in segment.get("reference_bindings", [])
+            if isinstance(binding, dict) and binding.get("logical_id") in dynamic}
+
+
 def collect_prompt_anchors(sections):
     anchors = []
     for title in ("场景资产", "核心人物", "站位声明", "时间轴分镜"):
@@ -1020,11 +1099,12 @@ def collect_prompt_anchors(sections):
     return anchors
 
 
-def check_anchors_and_figures(anchors, expected_figures, name_by_figure):
+def check_anchors_and_figures(anchors, expected_figures, name_by_figure, continuity_names=None):
     """Bidirectional figure-number / Chinese @ anchor consistency."""
+    continuity_names = set(continuity_names or ())
     seen = set()
     for anchor in anchors:
-        if not anchor["figures"]:
+        if not anchor["figures"] and anchor["name"] not in continuity_names:
             _p12("P12_ANCHOR_FIGURE_MISSING", anchor["name"])
         for figure in anchor["figures"]:
             if figure not in expected_figures:
@@ -1119,7 +1199,10 @@ def validate_wiring_rows(table_rows, plan_items, anchor_figures):
         if not isinstance(item, dict):
             _p12("P12_WIRING_TABLE_INVALID", "reference_plan item must be an object")
         media = item.get("media_type")
-        if media == "image":
+        if "source" in item:
+            key = str(item.get("logical_id") or "")
+            row = lookup.get(key)
+        elif media == "image":
             figure = item.get("figure_number")
             if type(figure) is not int or figure < 1:
                 _p12("P12_WIRING_TABLE_INVALID", "image reference needs figure_number")
@@ -1159,7 +1242,7 @@ def validate_wiring_rows(table_rows, plan_items, anchor_figures):
         else:
             if not binding.startswith("未挂载") or "已挂载" in binding or "@图" in binding:
                 _p12("P12_UNVERIFIED_MOUNT_CLAIM", key + ": " + binding)
-        if media == "image":
+        if media == "image" and "source" not in item:
             figure = item["figure_number"]
             name_by_figure[figure] = row["素材中文名称"].strip()
     extra = sorted(set(lookup) - matched)
@@ -1464,7 +1547,7 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     name_by_figure = validate_wiring_rows(table_rows, plan_items, set(anchor_figures))
     expected_figures = {item["figure_number"] for item in plan_items
                         if item.get("media_type") == "image" and type(item.get("figure_number")) is int}
-    check_anchors_and_figures(anchors, expected_figures, name_by_figure)
+    check_anchors_and_figures(anchors, expected_figures, name_by_figure, _continuity_anchor_names(segment))
     wiring_by_figure = {row["稳定参考号"].strip(): row for row in table_rows}
 
     style_ref = segment.get("style_ref")

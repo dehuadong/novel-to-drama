@@ -341,18 +341,34 @@ def validate_data(kind, data, record_id=None):
     elif kind == "reference_plan":
         ref(data["segment_ref"])
         for item in data["reference_plan"]:
-            require(item, "logical_id ref representation media_type necessity roles excluded_roles status", "reference_plan")
-            ref(item["ref"])
+            basic = "logical_id representation media_type necessity roles excluded_roles status"
+            if "source" in item and "ref" not in item:
+                require(item, basic + " source continuity_mode", "reference_plan")
+                if not isinstance(item["source"], dict):
+                    fail("INVALID_CONTINUITY_SOURCE", item)
+                ref(item["source"]["ref"])
+                if item.get("continuity_mode") not in ("first_frame", "reference", "extension"):
+                    fail("INVALID_CONTINUITY_MODE", item)
+                if "figure_number" in item:
+                    fail("SOURCE_REFERENCE_HAS_FIGURE_NUMBER", item)
+            else:
+                require(item, basic + " ref", "reference_plan")
+                ref(item["ref"])
+                if "source" in item:
+                    fail("REFERENCE_SOURCE_CONFLICT", item)
+                if "continuity_mode" in item:
+                    fail("STATIC_REFERENCE_CONTINUITY_MODE", item)
             if not isinstance(item["excluded_roles"],list):
                 fail("INVALID_REFERENCE_ROLES",item)
             if item["status"] == "mounted" and not (item.get("actual_slot") and item.get("mount_evidence")):
                 fail("MOUNT_EVIDENCE_REQUIRED",item)
             if item["status"] != "mounted" and ("actual_slot" in item or "mount_evidence" in item):
                 fail("UNVERIFIED_MOUNT_CLAIM",item)
-            if item["media_type"] == "image" and (type(item.get("figure_number")) is not int or item["figure_number"] < 1):
-                fail("INVALID_IMAGE_FIGURE", item)
-            if item["media_type"] != "image" and "figure_number" in item:
-                fail("INVALID_IMAGE_FIGURE", item)
+            if "source" not in item:
+                if item["media_type"] == "image" and (type(item.get("figure_number")) is not int or item["figure_number"] < 1):
+                    fail("INVALID_IMAGE_FIGURE", item)
+                if item["media_type"] != "image" and "figure_number" in item:
+                    fail("INVALID_IMAGE_FIGURE", item)
 
 
 def read_pair(root, artifact):
@@ -587,7 +603,7 @@ def validate_links(rows, wl, grants=None, diagnostics=None):
             inv = by_line.get(wl)
             figures = {i["figure_number"]: i for i in inv["payload"]["image_figures"]} if inv else {}
             for item in p["reference_plan"]:
-                if item["media_type"] != "image":
+                if item["media_type"] != "image" or "source" in item:
                     continue
                 figure = figures.get(item["figure_number"])
                 if not figure or figure["state"] != "active" or identity(figure["image_target_ref"]) != identity(item["ref"]):

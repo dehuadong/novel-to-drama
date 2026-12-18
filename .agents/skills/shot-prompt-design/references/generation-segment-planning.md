@@ -43,6 +43,14 @@ generation_segment（外层 id 即段 ID，不再复制）必须含 model_key、
 - style_ref、voice_refs 指向已登记的有效版本；voice_refs 覆盖本段全部有声线的角色/叙述者及其固定声线档案（声线锁正文只在 P13 voice-profiles.md）；sound_refs 记录本段声音事件的归属；不得把完整专业正文复制到 JSON。
 - 视觉参考计划用 reference_plan 的 figure_number 精确指向 inventory.image_figures 的固定图号；每项 roles 与 excluded_roles 写清实际职责、不承担职责；reference_bindings 只在真实挂载后记录实际平台槽与证据。
 - 上述字段与 P11 镜/相位覆盖必须一致；任何缺口在 compile/video-check 前补原专业源，不由脚本猜测或补造。其他 P11 事实、顺序与合法性按原 schema；状态连续性统一按 N2D-P12-M06 执行。
+## 接续媒体来源（同一参考计划）
+
+同一段的 `reference_plan` 一项只能用 P10 资产的 `ref` 或前段接续媒体的 `source`，不能同时写。`source.ref` 引用较早的同工作线 `generation_segment`；不伪造 P10 image_target，也不填 `figure_number`。
+
+- 计划态只须写 `source.ref` 和 `continuity_mode: "first_frame" | "reference" | "extension"`，`media_id` 与起止时间可待实际媒体提供后填写。正文仍照常用 @逻辑引用及槽位职责（如 `@视频1（前段视频，仅用于向后延长，素材待提供）`）；@是逻辑引用，不是已上传或挂载证据。`reference_bindings.local_token` 可绑定该逻辑引用。
+- 媒体已提供（status 非 planned）时须有 `source.media_id` 与 `start_ms`/`end_ms`；`first_frame` 仅用 image 且为单点，`extension` 仅用 video 且须从 0 覆盖前段整段时长，普通 `reference` 可 image 或 video，取来源时长内范围。未提供前不得编造实际时间或媒体标识。
+- `ref` 的 revision、来源顺序（较早 SEG）、同项目同工作线必须成立；已提供的实际范围还须在来源时长内。前段版本、范围或绑定变化使原校验不成立时重验依赖该来源的段。
+- 接线表以 `logical_id` 作稳定参考号；首帧／普通参考／延长写实际职责。只有真实挂载才写 `actual_slot`/`mount_evidence`，且同段实际槽不得重复；计划态保持 planned／未挂载。参考职责按 N2D-P12-M03，段界意图按 N2D-P12-M06。
 
 ## I02 对白与动作声音的并行预算
 
