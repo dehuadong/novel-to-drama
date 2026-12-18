@@ -311,7 +311,7 @@
       "id": "n2d-p11-t05",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P11-T05",
       "dependencies": ["production-delivery-contract"]
     },
@@ -327,7 +327,7 @@
       "id": "n2d-p11-m07",
       "path": "storyboard-development/references/storyboard-and-state-templates.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-M07",
       "include_nested_anchors": true
     },
@@ -364,7 +364,7 @@
       "id": "n2d-p11-tpl-shot",
       "path": "storyboard-development/references/storyboard-and-state-templates.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P11-TPL-SHOT"
     },
     {
@@ -407,7 +407,7 @@
       "id": "n2d-p12-t01",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "6",
+      "version": "7",
       "anchor": "N2D-P12-T01",
       "dependencies": ["production-delivery-contract"]
     },
@@ -423,7 +423,7 @@
       "id": "n2d-p12-t03",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P12-T03",
       "dependencies": ["production-delivery-contract"]
     },
@@ -431,7 +431,7 @@
       "id": "n2d-p12-t04",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P12-T04",
       "dependencies": ["production-delivery-contract"]
     },
@@ -447,7 +447,7 @@
       "id": "n2d-p12-m01",
       "path": "shot-prompt-design/references/model-adapters.md",
       "kind": "markdown",
-      "version": "5",
+      "version": "6",
       "anchor": "N2D-P12-M01",
       "include_nested_anchors": true,
       "dependencies": ["video-model-reference", "video-model-cli"]
@@ -456,7 +456,7 @@
       "id": "n2d-p12-m02",
       "path": "shot-prompt-design/references/generation-segment-planning.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P12-M02",
       "include_nested_anchors": true
     },
@@ -479,7 +479,7 @@
       "id": "n2d-p12-m05",
       "path": "shot-prompt-design/references/video-prompt-template.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P12-M05",
       "include_nested_anchors": true
     },
@@ -495,7 +495,7 @@
       "id": "n2d-p12-m07",
       "path": "shot-prompt-design/references/audio-and-dialogue-sync.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P12-M07",
       "include_nested_anchors": true
     },
@@ -503,7 +503,7 @@
       "id": "n2d-p12-m08",
       "path": "shot-prompt-design/references/prompt-quality-review.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P12-M08",
       "include_nested_anchors": true
     },
@@ -571,7 +571,7 @@
       "id": "n2d-p13-m04",
       "path": "audio-editing-design/references/voice-sound-music-editing.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P13-M04"
     },
     {
@@ -609,7 +609,7 @@
       "id": "n2d-p14-t04",
       "path": "ai-production-prompt-development/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P14-T04",
       "dependencies": ["production-delivery-contract"]
     },
@@ -625,7 +625,7 @@
       "id": "n2d-p14-m01",
       "path": "ai-production-prompt-development/references/prompt-assembly-and-review.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P14-M01"
     },
     {
@@ -646,7 +646,7 @@
       "id": "n2d-p14-m04",
       "path": "ai-production-prompt-development/references/prompt-assembly-and-review.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P14-M04"
     },
     {
@@ -1129,14 +1129,14 @@
       "id": "n2d-p12-tpl-segment",
       "path": "shot-prompt-design/references/generation-segment-planning.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P12-TPL-SEGMENT"
     },
     {
       "id": "n2d-p12-tpl-sound",
       "path": "shot-prompt-design/references/audio-and-dialogue-sync.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P12-TPL-SOUND"
     },
     {
