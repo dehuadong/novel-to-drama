@@ -108,6 +108,27 @@ class PriorSegmentSourceTests(unittest.TestCase):
         with self.assertRaises(Exception):
             validate_wiring_rows(table, [item], set())
 
+    def test_missing_prior_source_media_id_and_slot_conflict_are_rejected(self):
+        item = self.dynamic_item()
+        self.target["segment"]["reference_plan"].append(item)
+        item["source"]["ref"]["record_id"] = "SEG999999"
+        self.assertIn("PROJECT_REFERENCE_NOT_FOUND", self.codes(validate_segment_sources(self.target, self.rows)))
+        item["source"]["ref"]["record_id"] = "SEG000001"
+        item["source"]["media_id"] = " "
+        self.assertIn("MISSING_CONTINUITY_MEDIA_ID", self.codes(validate_segment(self.target)))
+        item["source"]["media_id"] = "MEDIA-1"
+        item["status"] = "mounted"; item["actual_slot"] = "图槽1"; item["mount_evidence"] = "e1"
+        other = self.dynamic_item(mode="reference", media="image")
+        other["logical_id"] = "CONT-2"; other["status"] = "mounted"; other["actual_slot"] = "图槽1"; other["mount_evidence"] = "e2"
+        self.target["segment"]["reference_plan"].append(other)
+        self.assertIn("REFERENCE_SLOT_CONFLICT", self.codes(validate_segment(self.target)))
+
+    def test_ordinary_reference_to_prior_media_is_allowed(self):
+        item = self.dynamic_item(mode="reference", media="image", start=5900, end=6000)
+        self.target["segment"]["reference_plan"].append(item)
+        self.assertEqual(validate_segment(self.target)["status"], "OK")
+        self.assertEqual(validate_segment_sources(self.target, self.rows)["status"], "OK")
+
 
 if __name__ == "__main__":
     unittest.main()

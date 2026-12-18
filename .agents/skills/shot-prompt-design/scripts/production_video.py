@@ -323,6 +323,15 @@ def validate_segment(payload):
             diagnostics.append(_diag("UNVERIFIED_MOUNT_CLAIM", label, ref=logical_id))
         if status == "mounted" and (not item.get("actual_slot") or not item.get("mount_evidence")):
             diagnostics.append(_diag("MOUNT_EVIDENCE_REQUIRED", label, ref=logical_id))
+    seen_slots = {}
+    for index, item in enumerate(references):
+        if not isinstance(item, dict) or item.get("status") != "mounted":
+            continue
+        slot = item.get("actual_slot")
+        if isinstance(slot, str) and slot.strip():
+            if slot in seen_slots:
+                diagnostics.append(_diag("REFERENCE_SLOT_CONFLICT", f"reference_plan[{index}].actual_slot", ref=slot))
+            seen_slots[slot] = index
     capacity_match = None
     if "model_key" in segment and (not isinstance(segment["model_key"], str) or not segment["model_key"].strip()):
         diagnostics.append(_diag("INVALID_MODEL_KEY", "segment.model_key"))
