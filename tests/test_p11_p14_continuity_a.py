@@ -1,0 +1,113 @@
+"""P11–P14 continuity A: explicit prior-segment source references for P12."""
+import copy
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tests"))
+sys.path.insert(0, str(ROOT / "scripts"))
+sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
+import test_n2d_p12_integration as integration  # noqa: E402
+from production_video import compile_video, validate_segment, validate_segment_sources, validate_wiring_rows, WIRING_HEADER  # noqa: E402
+from production_records import validate_data  # noqa: E402
+
+
+class PriorSegmentSourceTests(unittest.TestCase):
+    def setUp(self):
+        self.base = integration.P10P11P12IntegrationTests(
+            "test_p14_package_consumes_all_production_source_families")
+        self.base.setUp()
+        self.addCleanup(self.base.doCleanups)
+        self.rows = self.base.rows
+        self.source_row = next(r for r in self.rows if r["kind"] == "generation_segment" and r["id"] == "SEG000001")
+        self.source_ref = {"scope": self.source_row["scope"],
+                           "artifact_id": self.source_row["source_locator"]["artifact_id"],
+                           "revision": self.source_row["version"]["revision"],
+                           "record_id": self.source_row["id"]}
+        self.target = copy.deepcopy(self.base.segment)
+        self.target["segment"]["id"] = "SEG000002"
+        for binding in self.target["segment"]["reference_bindings"]:
+            binding["segment_id"] = "SEG000002"
+
+    def dynamic_item(self, *, mode="first_frame", media="image", start=6000, end=6000):
+        return {"logical_id": "CONT-1",
+                "source": {"ref": copy.deepcopy(self.source_ref), "media_id": "MEDIA-SEG000001-END",
+                           "start_ms": start, "end_ms": end},
+                "continuity_mode": mode, "representation": "上一段实际尾帧",
+                "media_type": media, "necessity": "required",
+                "roles": [{"target": "continuity", "controls": ["pose"], "excludes": []}],
+                "excluded_roles": [], "status": "planned"}
+
+    def codes(self, result):
+        return {d["code"] for d in result["diagnostics"]}
+
+    def test_first_frame_source_compiles_without_a_p10_figure_number(self):
+        item = self.dynamic_item()
+        self.target["segment"]["reference_plan"].append(item)
+        self.assertEqual(validate_segment(self.target)["status"], "OK")
+        self.assertEqual(validate_segment_sources(self.target, self.rows)["status"], "OK")
+        self.assertNotIn("figure_number", item)
+        self.assertEqual(compile_video(self.target)["semantic_status"], "NEEDS_REVIEW")
+        plan = copy.deepcopy(next(r for r in self.rows if r["kind"] == "reference_plan")["payload"])
+        for extra in ("id", "kind", "uses", "locator"):
+            plan.pop(extra, None)
+        plan["reference_plan"].append(item)
+        validate_data("reference_plan", plan, "REFPLAN-001")
+
+    def test_extension_uses_entire_prior_video_and_must_match_media_type(self):
+        extension = self.dynamic_item(mode="extension", media="video", start=0, end=6000)
+        self.target["segment"]["reference_plan"].append(extension)
+        self.assertEqual(validate_segment_sources(self.target, self.rows)["status"], "OK")
+        extension["source"]["end_ms"] = 5500
+        self.assertIn("EXTENSION_RANGE_MUST_COVER_SOURCE",
+                      self.codes(validate_segment_sources(self.target, self.rows)))
+        extension["continuity_mode"] = "first_frame"
+        self.assertIn("CONTINUITY_MODE_MEDIA_MISMATCH", self.codes(validate_segment(self.target)))
+
+    def test_dynamic_source_and_static_asset_reference_are_mutually_exclusive(self):
+        item = self.dynamic_item()
+        item["ref"] = copy.deepcopy(self.target["segment"]["reference_plan"][0]["ref"])
+        self.target["segment"]["reference_plan"].append(item)
+        self.assertIn("REFERENCE_SOURCE_CONFLICT", self.codes(validate_segment(self.target)))
+        self.target["segment"]["reference_plan"].pop()
+        self.target["segment"]["reference_plan"][0]["continuity_mode"] = "reference"
+        self.assertIn("STATIC_REFERENCE_CONTINUITY_MODE", self.codes(validate_segment(self.target)))
+
+    def test_ranges_must_be_in_bounds_points_or_full_clip(self):
+        item = self.dynamic_item(end=5900)
+        self.target["segment"]["reference_plan"].append(item)
+        self.assertIn("FIRST_FRAME_RANGE_NOT_POINT", self.codes(validate_segment(self.target)))
+        item["continuity_mode"] = "reference"; item["media_type"] = "video"; item["source"]["start_ms"] = 0
+        item["source"]["end_ms"] = 6500
+        self.assertIn("SOURCE_RANGE_EXCEEDS_SEGMENT", self.codes(validate_segment_sources(self.target, self.rows)))
+
+    def test_source_must_be_an_earlier_matching_revision_and_workline(self):
+        item = self.dynamic_item()
+        self.target["segment"]["reference_plan"].append(item)
+        self.target["segment"]["id"] = "SEG000001"
+        for binding in self.target["segment"]["reference_bindings"]:
+            binding["segment_id"] = "SEG000001"
+        self.assertIn("SOURCE_SEGMENT_NOT_PRIOR", self.codes(validate_segment_sources(self.target, self.rows)))
+        self.target["segment"]["id"] = "SEG000002"
+        for binding in self.target["segment"]["reference_bindings"]:
+            binding["segment_id"] = "SEG000002"
+        item["source"]["ref"]["revision"] = "segment-r0"
+        self.assertIn("PROJECT_REFERENCE_STALE", self.codes(validate_segment_sources(self.target, self.rows)))
+        item["source"]["ref"]["revision"] = self.source_ref["revision"]
+        item["source"]["ref"]["scope"] = dict(self.source_ref["scope"], workline="line-b")
+        self.assertIn("REFERENCE_WORKLINE_MISMATCH", self.codes(validate_segment_sources(self.target, self.rows)))
+
+    def test_dynamic_image_wiring_uses_logical_id_without_stealing_a_figure(self):
+        item = self.dynamic_item()
+        cells = ["CONT-1", "上一段实际尾帧", "图（上一段媒体）", "SEG000001 的尾帧",
+                 "上一段姿态", "身份、场景、风格", "待生成", "未挂载"]
+        table = [dict(zip(WIRING_HEADER, cells))]
+        self.assertEqual(validate_wiring_rows(table, [item], set()), {})
+        table[0]["稳定参考号"] = "图99"
+        with self.assertRaises(Exception):
+            validate_wiring_rows(table, [item], set())
+
+
+if __name__ == "__main__":
+    unittest.main()

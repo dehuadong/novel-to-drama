@@ -447,7 +447,7 @@
       "id": "n2d-p12-m01",
       "path": "shot-prompt-design/references/model-adapters.md",
       "kind": "markdown",
-      "version": "6",
+      "version": "7",
       "anchor": "N2D-P12-M01",
       "include_nested_anchors": true,
       "dependencies": ["video-model-reference", "video-model-cli"]
@@ -456,7 +456,7 @@
       "id": "n2d-p12-m02",
       "path": "shot-prompt-design/references/generation-segment-planning.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P12-M02",
       "include_nested_anchors": true
     },
@@ -464,7 +464,7 @@
       "id": "n2d-p12-m03",
       "path": "shot-prompt-design/references/reference-asset-mapping.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P12-M03",
       "include_nested_anchors": true
     },
@@ -487,7 +487,7 @@
       "id": "n2d-p12-m06",
       "path": "shot-prompt-design/references/segment-continuity-and-editing.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P12-M06",
       "include_nested_anchors": true
     },
@@ -1019,7 +1019,7 @@
       "id": "n2d-p12-tpl-boundary",
       "path": "shot-prompt-design/references/segment-continuity-and-editing.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P12-TPL-BOUNDARY"
     },
     {
@@ -1091,7 +1091,7 @@
       "id": "n2d-p11-edit-m04",
       "path": "editing-and-transition-design/references/continuity-and-boundaries.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-EDIT-M04",
       "include_nested_anchors": true,
       "dependencies": [
@@ -1129,7 +1129,7 @@
       "id": "n2d-p12-tpl-segment",
       "path": "shot-prompt-design/references/generation-segment-planning.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P12-TPL-SEGMENT"
     },
     {
