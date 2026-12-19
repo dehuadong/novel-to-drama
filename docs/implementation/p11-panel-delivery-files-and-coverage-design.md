@@ -4,6 +4,8 @@
 
 ## 已证实的问题
 
+> 本节及[实施改动面／验收](#实施改动面)中的具体场、镜、节拍 ID 与格数，仅来自 `E:\story\story10` 的只读案例，用于说明问题，不是技能方法、默认值或固定验收门槛。技能通用规则只引用范围字段（如 `scope_refs`），不写这些项目编号。
+
 `E:\story\story10\P11-storyboards\main\panels\SC000001.md` 把五类附件全部放在一个文件：
 
 - P01 `production`（生产故事板，仅 SH0012）；
@@ -17,7 +19,7 @@
 
 ## 前次目录设计做到什么、没做到什么
 
-这不是目录设计没有落实。设计 #683（`docs/implementation/p10-p14-production-deliverable-contract-remediation.md`）§2.1 已把正式路径固定为 `P11-storyboards/<WL>/panels/SC000001.md` 与 `records/<WL>/P11/panels/SC000001.json`；`storyboard-development/SKILL.md`、`p0-production-contract.md` 和 `production_records.py` 的 `KINDS["P11"]` 都已照此执行，实际文件与设计一致。
+这不是目录设计没有落实。设计 #683（`docs/implementation/p10-p14-production-deliverable-contract-remediation.md`）§2.1 已把正式路径固定为 `P11-storyboards/<WL>/panels/<SC>.md` 与 `records/<WL>/P11/panels/<SC>.json`；`storyboard-development/SKILL.md`、`p0-production-contract.md` 和 `production_records.py` 的 `KINDS["P11"]` 都已照此执行，实际文件与设计一致。
 
 但该设计只分类到“阶段／工作线／场”，没有分类到五类 `selection_kind`；因此面板类型、覆盖范围、版本和加载边界全挤在一个文件里。现在需要的是**补上类型这一级**，不是把前次设计重新做一遍。
 
@@ -58,10 +60,10 @@ records/<WL>/P11/panels/<SC>/<同名>.json
 | production 生产故事板 | 按确认范围选关键画面/相位；若用户明确要求逐镜核对，把被核对镜头逐项列入 `scope_refs` 并全部覆盖。只选若干镜也可成立，须列明确选中对象及依据，不冒充全镜。 |
 | story_deduction 剧情推演格 | 按场/叙事范围中确认的节拍／叙事瞬间，不以镜头数当格数。`scope_refs` 写实际纳入的节拍，逐格引用；不自动要求整场所有节拍，也不以镜号代替节拍。 |
 | manual_previs 人工预演附件 | 按具体风险与要核对的问题取相关场/镜/相位；不要求每镜。覆盖声明同时写清要验什么、不能验什么、逐格源引用和未验图状态。 |
-| line_art 逐镜线稿卡 | 按确认的镜头范围交卡：可以一镜一卡，也可按明确目的组合；组合后其 `source_refs` 必须覆盖该范围内每一个镜，逐镜身份可查。是否只做几镜、做全场或分组，由 T04 确认，**不以“全 12 镜”为固定门槛**。 |
+| line_art 逐镜线稿卡 | 按确认的镜头范围交卡：可以一镜一卡，也可按明确目的组合；组合后其 `source_refs` 必须覆盖该范围内每一个镜，逐镜身份可查。是否只做几镜、做全场或分组，由 T04 确认，**不以固定镜数或“全场所有镜头”为门槛**。 |
 | action_previs 动作专项预演 | 按关键动作相位选格，不要求全镜；`scope_refs` 列清实际纳入的关键相位（可同时列所属 shot），每格逐格引用源相位/镜；不得声称覆盖未列出的动作阶段。 |
 
-这并不要求五类都是“一镜一格”，也不预设任何类型必须覆盖全场：线稿卡的单位是镜，剧情推演格是节拍／叙事瞬间，动作专项预演是关键相位，人工预演是风险，生产故事板按确认的关键画面或逐镜核对范围。**“逐镜线稿卡”约束的是已选范围内的镜级对应，不是固定 12 张、不是默认全镜。** 校验只对 `scope_refs` 声明的范围生效；是否只做 SH0001、做几组或全 12 镜，由该场的交付确认决定。若用户明确要“每类每个镜头都有”，则须记录各适用类型的覆盖方式，不能把推演格硬改成每镜。
+这并不要求五类都是“一镜一格”，也不预设任何类型必须覆盖全场：线稿卡的单位是镜，剧情推演格是节拍／叙事瞬间，动作专项预演是关键相位，人工预演是风险，生产故事板按确认的关键画面或逐镜核对范围。**“逐镜线稿卡”约束的是已选范围内的镜级对应，不是固定 12 张、不是默认全镜。** 校验只对 `scope_refs` 声明的范围生效；只做几镜、分几组或覆盖全场，由该场交付确认决定。若用户明确要“每类每个镜头都有”，则须记录各适用类型的覆盖方式，不能把推演格硬改成每镜。
 
 ## 流程与机械落点
 
@@ -75,18 +77,18 @@ records/<WL>/P11/panels/<SC>/<同名>.json
 
 - 技能与参考：`storyboard-development/SKILL.md` 的 N2D-P11-T04/T05；`references/storyboard-and-previs.md` N2D-P11-M08（§2/§4/§5/§6/§7/§8/§10/§11）；必要的 `references/storyboard-and-state-templates.md` N2D-P11-M09；`storyboard-director/references/p0-production-contract.md` 的 P11 固定路径表；`storyboard-director/SKILL.md` 的相关路径提醒。
 - 脚本：`storyboard-director/scripts/production_records.py`（KINDS、RECORD_KINDS、REQUIRED、layout/validate）、`storyboard-development/scripts/production_storyboard.py`（panel/source_refs/coverage validate）、`production_project.py`/`production_validation.py`/`production_migration.py` 中确受路径和记录类型影响的部分。先审计真实调用点，再改。
-- 测试：现有 `test_n2d_preview.py`、`test_n2d_integration.py`、`test_production_runtime.py` 里单面板文件的夹具要更新为分类型路径；`test_p11_storyboard_delivery_decision.py` 增覆盖确认断言；新增临时合成 fixture（12 镜、5 节拍、关键相位）覆盖：按类拆文件、一格一记录、逐类 scope 被满足、缺一镜/漏一个节拍/漏一个相位/混入另一类被拒、旧 story10 路径只读。不得用真实项目做写入测试。
+- 测试：现有 `test_n2d_preview.py`、`test_n2d_integration.py`、`test_production_runtime.py` 里单面板文件的夹具要更新为分类型路径；`test_p11_storyboard_delivery_decision.py` 增覆盖确认断言；新增临时合成 fixture（其中的镜数、节拍数、相位数量由夹具自行定义，不是技能配额）覆盖：按类拆文件、一格一记录、逐类 scope 被满足、已确认范围内缺一镜/漏一个节拍/漏一个相位/混入另一类被拒、旧路径只读。不得用真实项目做写入测试。
 
 ## 验收
 
-- 对一个模拟 SC000001 的新产物，五类按确认分别落到五个同绝对目录的 MD/JSON 对，每类内容只含本类，旧混合文件不再生成。
-- 某个 `scope_refs` 中的镜/节拍/相位未出现在同文件任一面板 `source_refs` 时失败；例如确认了 SH0001—SH0003 的线稿卡却漏 SH0002、确认 B1—B5 的推演格只引 B1/B5、动作预演声称 SH0010—SH0012 却漏 SH0011。不得脱离已确认范围，仅因没有覆盖全 12 镜或全部节拍就判失败。
-- 已确认范围完全覆盖即通过：逐镜线稿卡可一镜一卡或成组（按确认范围，不要求全 12 镜）；只选关键相位的动作预演、按风险的人工预演、按确认节拍范围的剧情推演格通过。
+- 对一个临时模拟场的新产物，已确认的类型分别落到各自同目录的 MD/JSON 对，每类内容只含本类，旧混合文件不再生成。
+- 某个 `scope_refs` 中的镜/节拍/相位未出现在同文件任一面板 `source_refs` 时失败；验证使用夹具自建的任意 ID：不得脱离已确认范围，仅因没有覆盖全场镜头、全部节拍或固定数量就判失败。
+- 已确认范围完全覆盖即通过：逐镜线稿卡可一镜一卡或成组（按确认范围，不要求固定数量或全场）；只选关键相位的动作预演、按风险的人工预演、按确认节拍范围的剧情推演格通过。
 - 一格一记录、每格 source_refs 精确可解析；MD 头、JSON source_refs、coverage 和用户确认一致。
 - 旧路径 artifact 仍可读取但任何新文件/复核不得依靠旧混合稿判通过；`E:\story\story05`、`E:\story\story10` 与本仓库已有作品产物均未被修改。
 
 ## 明确不做
 
-- 不在本次修改任何作品文件（包括 story10 的 SC000001 面板）。
-- 不把五类全部强制成 12 镜 12 格，不引入固定格数、版面或镜头配额。
+- 不在本次修改任何作品文件（包括只读样本的现有面板）。
+- 不把五类全部强制成固定镜数或格数，不引入固定格数、版面或镜头配额；B1—B5、SH0001—SH0012 等仅是本案例值。
 - 不新增 `selection_kind` 枚举，不重建第二套面板索引或状态机；不为没有触发的类型建空文件。
