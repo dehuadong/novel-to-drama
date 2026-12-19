@@ -871,23 +871,26 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                             {"source": "project_default_execution_path", "key": key},
                             {"source": source, "key": key}])
 
-    def test_missing_and_unregistered_models_are_not_guessed(self):
+    def test_missing_and_unregistered_models_need_decision(self):
         data = segment_payload()
         del data["segment"]["model_key"]
         for key in (None, "existing-unregistered-model"):
             self.configure_video_model(key)
             status = "unspecified" if key is None else "unregistered"
             task = self.invoke_cli("task", "N2D-P12-T01", "--config", self.config)
-            self.assertEqual(task.returncode, 0, task.stdout + task.stderr)
-            selection = json.loads(task.stdout)["result"]["adapter_selection"]
-            self.assertEqual(selection["status"], status)
-            self.assertEqual(selection["key"], key)
-            self.assertIsNone(selection["capabilities"])
+            self.assertEqual(task.returncode, 2, task.stdout + task.stderr)
+            body = json.loads(task.stdout)
+            self.assertEqual(body["status"], "NEEDS_DECISION")
+            self.assertIsNone(body["result"])
+            self.assertIn("video_model", body["diagnostics"][0]["message"])
             for operation in (("compile", "video"), ("video-check",)):
-                result = self.assert_video_cli(operation, data, 2)
-                self.assertEqual(result["result"]["adapter_selection"]["status"], status)
-                self.assertEqual(result["result"]["adapter_selection"]["key"], key)
+                result = self.assert_video_cli(operation, data, 1)
+                self.assertEqual(result["status"], "ERROR")
+                self.assertEqual(result["adapter_selection"]["status"], status)
+                self.assertEqual(result["adapter_selection"]["key"], key)
                 self.assertIn("MODEL_CAPACITY_UNCONFIRMED", {d["code"] for d in result["diagnostics"]})
+                self.assertIn("VIDEO_MODEL_SELECTION_REQUIRED" if key is None else "VIDEO_MODEL_UNREGISTERED",
+                              {d["code"] for d in result["diagnostics"]})
 
     def test_independent_explicit_model_and_project_without_reference(self):
         self.configure_video_model()
@@ -1038,16 +1041,18 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual({name: (self.root / name).read_bytes() for name in sources}, source_bytes)
 
     def test_requirement_match_unassessed_and_nonvideo_task(self):
-        result = self.invoke_cli("task", "N2D-P12-T01")
-        self.assertEqual(result.returncode, 0)
-        self.assertEqual(json.loads(result.stdout)["result"]["capacity_match"]["status"], "not_evaluated")
-        context = self.root / "requirements.json"
-        context.write_text(json.dumps({"model_adapter": "unregistered", "video_requirements":
-                                      {"planned_generation_duration_ms": 1000}}), encoding="utf-8")
+        context = self.root / "model.json"
+        context.write_text(json.dumps({"model_adapter": "seedance25"}), encoding="utf-8")
         result = self.invoke_cli("task", "N2D-P12-T01", "--context", context)
         self.assertEqual(result.returncode, 0)
-        self.assertEqual(json.loads(result.stdout)["result"]["capacity_match"]["status"], "unknown")
-        result = self.invoke_cli("task", "N2D-P0B-T01", "--context", context)
+        self.assertEqual(json.loads(result.stdout)["result"]["capacity_match"]["status"], "not_evaluated")
+        unregistered = self.root / "requirements.json"
+        unregistered.write_text(json.dumps({"model_adapter": "unregistered", "video_requirements":
+                                      {"planned_generation_duration_ms": 1000}}), encoding="utf-8")
+        result = self.invoke_cli("task", "N2D-P12-T01", "--context", unregistered)
+        self.assertEqual(result.returncode, 2)
+        self.assertEqual(json.loads(result.stdout)["status"], "NEEDS_DECISION")
+        result = self.invoke_cli("task", "N2D-P0B-T01", "--context", unregistered)
         self.assertEqual(result.returncode, 0)
         self.assertNotIn("capacity_match", json.loads(result.stdout)["result"])
 

@@ -240,11 +240,24 @@ def registered_video_payload(row, rows, data, prompt):
     payload = {"schema_version":1,"scope":row["scope"],"segment":segment}
     validation = validate_segment(payload)
     capacity = segment_capacity_match(segment, selection["capabilities"], prompt_characters=len(prompt))
+    adapter = {k: v for k, v in selection.items() if k != "capabilities"}
+    if selection["status"] != "registered":
+        code = "VIDEO_MODEL_SELECTION_REQUIRED" if selection["key"] is None else "VIDEO_MODEL_UNREGISTERED"
+        error = VideoCapacityError(code, "a confirmed registered video model is required", capacity)
+        error.scope = row["scope"]
+        error.adapter_selection = adapter
+        raise error
     if capacity["status"] == "unmet":
         item=next(d for d in capacity["diagnostics"] if d["severity"]=="error")
         error=VideoCapacityError(item["code"],item["detail"],capacity)
         error.scope=row["scope"]
-        error.adapter_selection={k:v for k,v in selection.items() if k!="capabilities"}
+        error.adapter_selection=adapter
+        raise error
+    if capacity["status"] != "satisfied":
+        error = VideoCapacityError("VIDEO_CAPACITY_NOT_SATISFIED",
+                                   "capacity_match.status=" + capacity["status"], capacity)
+        error.scope = row["scope"]
+        error.adapter_selection = adapter
         raise error
     if validation["status"] == "ERROR":
         raise ConfigError("VIDEO_STRUCTURE_INVALID", str(validation["diagnostics"]))

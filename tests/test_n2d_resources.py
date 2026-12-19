@@ -45,6 +45,9 @@ def task_context(task_id, context=None):
     }
     result = dict(values.get(task_id, {}))
     result.update(context or {})
+    if task_id in {"N2D-P12-T01", "N2D-P12-T02", "N2D-P12-T03", "N2D-P12-T04",
+                   "N2D-P12-T05", "N2D-P14-T04"}:
+        result.setdefault("model_adapter", "seedance25")
     return result
 
 
@@ -298,13 +301,15 @@ class ResourceTests(unittest.TestCase):
         for model, demand, status, expected in (
             ("seedance25", {}, "not_evaluated", {"n2d-p12-m08", "n2d-p12-m04"}),
             ("seedance25", {"planned_generation_duration_ms": 30000}, "partial", {"n2d-p12-m08", "n2d-p12-m04"}),
-            ("unregistered", {"planned_generation_duration_ms": 90000}, "unknown",
-             {"n2d-p12-m01", "n2d-p12-m08", "n2d-p12-m04"}),
         ):
             with self.subTest(status=status):
                 result = task_with_context(task_id, {"model_adapter": model, "video_requirements": demand})
                 self.assertEqual(result["capacity_match"]["status"], status)
                 self.assertEqual({r["id"] for r in result["resources"] if r["id"].startswith("n2d-p12-m")}, expected)
+        with self.assertRaises(ConfigError) as error:
+            task_with_context(task_id, {"model_adapter": "unregistered",
+                                        "video_requirements": {"planned_generation_duration_ms": 90000}})
+        self.assertEqual(error.exception.code, "NEEDS_DECISION")
         from production_resources import model_capability
         caps = {**model_capability("seedance25"), "model_key": "synthetic-unknown-text",
                 "max_text_characters": None}
@@ -503,7 +508,8 @@ class ResourceTests(unittest.TestCase):
             actual_expected = ["production-delivery-contract"] + (["video-model-reference"] if i == 2 else []) + expected
             self.assertEqual([r["id"] for r in result["resources"]], actual_expected)
             if i == 2:
-                self.assertIn("可选引用对象", bodies["video-model-reference"])
+                self.assertIn("进入 P12 前必须已登记的视频模型决策", bodies["video-model-reference"])
+                self.assertIn("NEEDS_DECISION", bodies["video-model-reference"])
                 self.assertNotIn("adapter_selection", result)
 
     def test_p10_actual_resource_selection(self):
@@ -782,20 +788,20 @@ class ResourceTests(unittest.TestCase):
     def test_model_capability_resolution(self):
         for task_id in ("N2D-P12-T01", "N2D-P12-T02", "N2D-P12-T03",
                         "N2D-P12-T04", "N2D-P12-T05", "N2D-P14-T04"):
-            for key, status in (("seedance25", "registered"),
-                                ("example-model", "unregistered"),
-                                (None, "unspecified")):
-                with self.subTest(task=task_id, key=key):
-                    result = task_with_context(task_id, context={"model_adapter": key} if key else {})
-                    self.assertEqual(result["adapter_selection"]["status"], status)
-                    if status == "registered":
-                        caps = result["adapter_selection"]["capabilities"]
-                        self.assertEqual(caps["max_duration_seconds"], 30)
-                        self.assertEqual(caps["max_reference_counts"], {"image": 30, "video": 10, "audio": 10})
-                        self.assertEqual(caps["max_text_characters"], 15000)
-                        self.assertIn("用户明确确认", caps["source_note"])
-                    bodies = {r["id"]: r["content"] for r in result["resources"]}
-                    self.assertNotIn("n2d-p12-adapter-seedance25", bodies)
+            with self.subTest(task=task_id):
+                result = task_with_context(task_id, context={"model_adapter": "seedance25"})
+                self.assertEqual(result["adapter_selection"]["status"], "registered")
+                caps = result["adapter_selection"]["capabilities"]
+                self.assertEqual(caps["max_duration_seconds"], 30)
+                self.assertEqual(caps["max_reference_counts"], {"image": 30, "video": 10, "audio": 10})
+                self.assertEqual(caps["max_text_characters"], 15000)
+                self.assertIn("用户明确确认", caps["source_note"])
+                bodies = {r["id"]: r["content"] for r in result["resources"]}
+                self.assertNotIn("n2d-p12-adapter-seedance25", bodies)
+            for key in ("example-model", None):
+                with self.subTest(task=task_id, key=key), self.assertRaises(ConfigError) as error:
+                    task_with_context(task_id, context={"model_adapter": key})
+                self.assertEqual(error.exception.code, "NEEDS_DECISION")
             with self.assertRaises(ConfigError):
                 task(task_id, context={"model_adapter": 42})
 
@@ -807,6 +813,7 @@ class ResourceTests(unittest.TestCase):
                         "N2D-P12-T04", "N2D-P12-T05", "N2D-P14-T04"):
             with self.subTest(task_id=task_id):
                 context = task_context(task_id, {"model_capacity": True} if task_id == "N2D-P12-T04" else {})
+                context.pop("model_adapter", None)
                 result = task(task_id, context=context, project_config=project)
                 self.assertEqual(result["adapter_selection"]["capabilities"], model_capability("seedance25"))
                 self.assertEqual(result["adapter_selection"]["sources"],
@@ -852,7 +859,7 @@ class ResourceTests(unittest.TestCase):
 
     def test_p12_previsualization_module_is_always_required(self):
         for context in ({}, {"storyboard_previsualization": False}):
-            ids = {item["id"] for item in task("N2D-P12-T02", context=context)["resources"]}
+            ids = {item["id"] for item in task_with_context("N2D-P12-T02", context)["resources"]}
             self.assertIn("n2d-p12-m04", ids)
         for task_id in ("N2D-P12-T04", "N2D-P12-T05"):
             ids = {item["id"] for item in task_with_context(task_id)["resources"]}
@@ -881,7 +888,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertNotIn(resource_id, disabled)
 
     def test_p12_delivery_always_reads_unique_seven_section_template(self):
-        ids = {item["id"] for item in task("N2D-P12-T05")["resources"]}
+        ids = {item["id"] for item in task_with_context("N2D-P12-T05")["resources"]}
         self.assertIn("n2d-p12-m05", ids)
         self.assertIn("n2d-p12-m08", ids)
     def test_p13_music_subtasks_require_explicit_decisions(self):
@@ -908,7 +915,7 @@ class ResourceTests(unittest.TestCase):
                 self.assertIn(resource_id, enabled)
                 self.assertNotIn(resource_id, disabled)
     def test_p14_quality_review_reuses_p12_single_source(self):
-        result = task("N2D-P14-T04")
+        result = task_with_context("N2D-P14-T04")
         ids = {item["id"] for item in result["resources"]}
         self.assertIn("n2d-p14-m04", ids)
         self.assertIn("n2d-p12-m08", ids)

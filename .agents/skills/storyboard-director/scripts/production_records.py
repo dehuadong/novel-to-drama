@@ -326,7 +326,7 @@ def validate_data(kind, data, record_id=None):
                 fail("INVALID_SCENE_UNIT_MAP", scene_unit_map)
             if set(scene_unit_map.values()) != set(units):
                 fail("INCOMPLETE_SCENE_UNIT_MAP", scene_unit_map)
-        elif len(units) > 1 or any(re.fullmatch(r"EP[0-9]{4}", u) for u in units):
+        elif len(units) > 1:
             fail("SCENE_UNIT_MAP_REQUIRED", scenes)
         numbers, targets = set(), set()
         for item in data["image_figures"]:

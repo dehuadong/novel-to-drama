@@ -108,6 +108,13 @@ class MultiEpisodeLayoutTests(unittest.TestCase):
             validate_state_pairs(self.root, art, state)
         self.assertEqual(raised.exception.code, "INCOMPLETE_PHASE_DELIVERY")
 
+    def test_single_ep_unit_without_scene_unit_map_keeps_legacy_layout(self):
+        inv = inventory_data(["EP0001"], ["SC000001", "SC000002"])
+        art = [pair(self.root, "P10", "asset_inventory", "inventory", "inventory.md", [inv], wl="main"),
+               pair(self.root, "P11", "storyboard", "legacy-board", "SC000001.md",
+                    [storyboard_record("SC000001")], wl="main")]
+        validate_state_pairs(self.root, art, {"workline": "main", "phases": []})
+
 
 if __name__ == "__main__":
     unittest.main()

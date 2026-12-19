@@ -42,7 +42,12 @@ class StyleTaskAssemblyTests(unittest.TestCase):
         for phase, numbers in ((11, (3, 4, 5)), (12, (2, 3, 4, 5)), (14, (2, 4, 5))):
             for number in numbers:
                 contexts.setdefault(f"N2D-P{phase}-T{number:02d}", {})
+        video_tasks = {"N2D-P12-T01", "N2D-P12-T02", "N2D-P12-T03", "N2D-P12-T04",
+                       "N2D-P12-T05", "N2D-P14-T04"}
         for key, context in contexts.items():
+            context = dict(context)
+            if key in video_tasks:
+                context.setdefault("model_adapter", "seedance25")
             with self.subTest(task=key):
                 result = task(key, context=context if key not in ("N2D-P10-T01",) else {"continuity_review": False})
                 resources = {item["id"]: item["content"] for item in result["resources"]}
