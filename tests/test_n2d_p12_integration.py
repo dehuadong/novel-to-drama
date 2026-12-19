@@ -569,6 +569,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         data["segment"]["ordered_spans"][0]["shot_ref"] = "SHOT-MISSING"
         data["segment"]["ordered_spans"][0]["source_domain"] = "shot:SHOT-MISSING"
         data["segment"]["ordered_spans"][0]["source_interval"]["domain"] = "shot:SHOT-MISSING"
+        data["segment"]["shot_map"][0]["shot_ref"] = "SHOT-MISSING"
         result = validate_segment_sources(data, self.rows)
         self.assertEqual(result["status"], "ERROR")
         self.assertIn("P11_SHOT_NOT_FOUND", {x["code"] for x in result["diagnostics"]})
@@ -1123,6 +1124,22 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         other = [row for row in self.rows if row["scope"]["workline"] == "line-b"]
         self.assertEqual(other, [])
 
+
+
+    def test_span_time_and_phases_must_match_shot_map(self):
+        from production_video import validate_segment
+        for field in ("interval", "phase"):
+            with self.subTest(field=field):
+                data = deepcopy(self.segment)
+                if field == "interval":
+                    data["segment"]["ordered_spans"][0]["local_interval"]["start_ms"] = 1000
+                    expected = "P12_SPAN_SHOT_MAP_INTERVAL"
+                else:
+                    data["segment"]["shot_map"][0]["phase_refs"] = []
+                    expected = "P12_SPAN_SHOT_MAP_PHASES"
+                result = validate_segment(data)
+                self.assertEqual(result["status"], "ERROR")
+                self.assertIn(expected, {d["code"] for d in result["diagnostics"]})
 
 
 if __name__ == "__main__":
