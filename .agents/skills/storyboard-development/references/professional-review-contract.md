@@ -16,7 +16,7 @@
 - 需要确认某项修改是否获准、应写回哪个责任源；
 - 需要分析某项修改对镜头、相位、状态事件、下游任务或派生产物的影响；
 - 修订完成后，需要恢复原专业任务并确定复验范围；
-- `shot-prompt-design`/`ai-production-prompt-development`审查发现P11专业事实问题，需要将问题交回P11。
+- `shot-prompt-design`/`ai-production-prompt-development`审查发现 P11 专业事实问题，需要将问题交回 `storyboard-development` 或对应横向专业责任方。
 
 单一专业内部设计、诊断、审查仍必须读取该专业包自己的完整方法和审查模块；本契约不能替代它们。P11整场审查还必须读取`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`现有审查方法。不得以本契约代替任何专业判据。
 
@@ -177,7 +177,7 @@ CAM认为机位可达，但BLOCK认为人物路径穿过固定墙体；MARTIAL�
 
 **错误**：由N2D-P11-M09用一份“综合评分”平均三方意见并宣布通过。正确做法是分别由BLOCK、CAM、MARTIAL按各自专业判据判断其责任问题；N2D-P11-M09只协调冲突、证据和处理顺序。若涉及剧本结果或用户冻结决定，提交用户裁定。
 
-### 案例D：`shot-prompt-design`模型问题不回P11动作包改写
+### 案例D：`shot-prompt-design` 模型问题不回动作专业包改写
 
 P12 N2D-P12-M08发现提示词在当前模型/生成段预算下无法表达已批准动作。
 
@@ -187,7 +187,7 @@ P12 N2D-P12-M08发现提示词在当前模型/生成段预算下无法表达已�
 
 P14发现执行稿中人物服装与P10资产不一致，或提示词中遗漏了P11已批准的动作后态。
 
-正确做法：服装事实回`visual-asset-prompt-design`；动作/状态事实回P11对应专业包与N2D-P11-M07；`shot-prompt-design`派生稿由`shot-prompt-design`重新编译并复验。`ai-production-prompt-development`不直接改写资产母版或专业动作设计，也不把执行稿修补当成源头修复。
+正确做法：服装事实回`visual-asset-prompt-design`；动作/状态事实回对应 P11 专业包与 N2D-P11-M07；`shot-prompt-design`派生稿由`shot-prompt-design`重新编译并复验。`ai-production-prompt-development`不直接改写资产母版或专业动作设计，也不把执行稿修补当成源头修复。
 
 ### 案例F：无证据或依赖不全时不得宣称通过
 

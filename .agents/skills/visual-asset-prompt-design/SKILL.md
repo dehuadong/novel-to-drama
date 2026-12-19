@@ -128,7 +128,7 @@ P10 固定根为项目根下 P10-assets/<WL>/，inventory.md、style.md 及实�
 
 N2D-P10-T03、N2D-P10-T04 对已选固定模板先解析实际技能安装目录，再执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID>` 查询变量契约，再依据实际调用的专业模块填写变量 JSON，执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID> --input <变量文件>`。短ID为模板锚点去掉 N2D-P10-TPL- 前缀后的部分。纯数据开发夹具入口为 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile image --input FILE`；作品项目统一使用已登记的 MD/JSON 对，调用 `compile image --config FILE --workline WL --artifact ARTIFACT_ID --record TARGET_ID`。纯数据请求包含 schema_version=1、template_id、values及在已规划参考时提供的references（沿用prompt-check引用契约）；原template入口保持兼容。使用返回的 prompt 作为独立正文候选，模板摘要与变量记录留在正文外。可选参考句无参考时省略，有计划参考时不得声称实际素材已挂载。PROP-4 背面替换变量填写实际选定的右上或左下格位，不追加第五格；其他布局需求先按专业规范复核，不擅自扩大编译器支持范围。静态特效不强制使用固定模板；独立静态特效编译请求使用 schema_version=1、asset_type=static_vfx、prompt；仅在已规划参考时提供 references。风格选型、证据及来源字段按 N2D-STYLE-TRANSLATE 执行，均留在正文外。
 
-N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实，执行 N2D-P10-M07 的引用与独立复制检查；机械成功不代表专业验收。WHITE-EMPTY 与 WHITE-BLOCK 均属 P10-T04/T05，P11 只提供空间调度与入口站位事实，不另写图像提示词。
+N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实，执行 N2D-P10-M07 的引用与独立复制检查；机械成功不代表专业验收。WHITE-EMPTY 与 WHITE-BLOCK 均属 P10-T04/T05，`storyboard-development`、`scene-blocking-design` 与 `cinematography-design` 只提供空间调度与入口站位事实，不另写图像提示词。
 
 ## 固定纪律
 
@@ -149,7 +149,7 @@ N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实�
 
 ### 风格与光影（style.md）
 - style.md 固定三部分：①确认风格来源与适用媒介（已选卡/版本、来源、适用媒介分支）；②视觉执行基准：成像与形体、影调、色彩、空气介质、光学与构图、材质、特效语言、视觉例外 八项；③表演与动作执行基准：表演幅度与细节、动作动势与物理反馈、节奏与运动表现、摄影与表演配合 四项。每项写本作品可执行的画面或动作语言，不以卡名/参数名/“同上”/一句“沿用风格”交付；不适用槽须有具体理由和替代技法，不能全槽排除或图方便排除。记录每已选卡候选槽采用结果与正文定位，选卡不因下游简写失效。
-- 场景母版出图正文需可见空间完整描述：可实现观察位置、近处地面、左右结构、出入口、近中远景、关键物件、纵深、尺度、材质与真实光源/暗部；不虚构不可见空间或额外物件。场景母版/五宫格无人；静态人物板固定纯白#FFFFFF无缝背景与均匀中性棚光，不被剧情光、构图或风格卡覆盖。8 项 STYLE/4 项 PERFORMANCE 由 P11/`shot-prompt-design` 实际逐段继承，`visual-asset-prompt-design` 不改选风格。
+- 场景母版出图正文需可见空间完整描述：可实现观察位置、近处地面、左右结构、出入口、近中远景、关键物件、纵深、尺度、材质与真实光源/暗部；不虚构不可见空间或额外物件。场景母版/五宫格无人；静态人物板固定纯白#FFFFFF无缝背景与均匀中性棚光，不被剧情光、构图或风格卡覆盖。8 项 STYLE/4 项 PERFORMANCE 由 `storyboard-development`/`shot-prompt-design` 实际逐段继承，`visual-asset-prompt-design` 不改选风格。
 
 ### §4.3 WB01—WB07 逐场强制筛查与白模
 对每场按剧本/场镜事实逐项判定，任一成立 required=true（证据写入既有 inventory 检查字段、场分镜/段记录，无独立台账）；不能以“文字足够”“已有五宫格”“没有现成图片”“槽位未知”取消：

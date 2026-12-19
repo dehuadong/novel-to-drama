@@ -67,6 +67,6 @@
 
 ## 4. 交付与检查
 
-调用 `visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，调用 `asset-image-layout-and-purity.md` N2D-P10-M03 选择唯一模板，`image-prompt-delivery.md` N2D-P10-M07 完成交付。复杂空间按需调用 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08；空场白模可在`visual-asset-prompt-design`设计，具体站位白模归P11。
+调用 `visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，调用 `asset-image-layout-and-purity.md` N2D-P10-M03 选择唯一模板，`image-prompt-delivery.md` N2D-P10-M07 完成交付。复杂空间按需调用 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08；空场白模可在`visual-asset-prompt-design`设计，具体站位白模归 `storyboard-development`。
 
 检查空间方向与数量、光源逻辑、时代依据、实体唯一性与实际数量、互斥状态、群像职责、静态与动态边界、提示词独立性。未生成图像只进行文本验证。

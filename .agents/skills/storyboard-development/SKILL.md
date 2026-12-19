@@ -122,7 +122,7 @@ P10提供人物/场景/道具/静态VFX身份与固定事实；P11只记录动�
 
 ### 前置声线与白模接口
 - **`storyboard-development/SKILL.md#N2D-P11-T01` 开始该场导演分镜前必检查所涉说话者及声景基准**（`audio-editing-design/SKILL.md#N2D-P13-T01` 已登记 voice-profiles.md/.json）：读取固定音色/声线锁版本；P11 场头声明本场角色声线来源，每句台词写该声音的实际演法（对象、情绪、语速、气息、停连、重音、听者反应、实际发声区间与相应动作相位），不每句重造音色；VO/OS 另写声源身份与声画关系。缺失先补 T01；新增已确认叙述身份或发现遗漏说话者回 T01，不跳原台词，不把独立旁白冒充画内人物。
-- **§4.3 白模触发逐场复查**：P11-T01/BLOCK/CAM 按导演调度方案逐项判断 WB01—WB07；任一命中 complex_space=true（普通同轴正反打不独立触发），按 P10-T04/T05 的 WHITE-EMPTY/WHITE-BLOCK 目标登记引用其固定图号；P11 只给入口、镜相位变化、出口和道具状态，**不另写白模出图稿**，缺匹配目标回 P10-T04 增补、缺导演事实在本场修，复验后恢复原任务。`shot-prompt-design` 只从相应镜相位构成实际段入口，不新造导演事实；同一入口状态复用同号，实质变化由 `visual-asset-prompt-design` 新号，不重走前段。
+- **§4.3 白模触发逐场复查**：`storyboard-development/SKILL.md#N2D-P11-T01`、`scene-blocking-design`、`cinematography-design` 按导演调度方案逐项判断 WB01—WB07；任一命中 complex_space=true（普通同轴正反打不独立触发），按 P10-T04/T05 的 WHITE-EMPTY/WHITE-BLOCK 目标登记引用其固定图号；`storyboard-development` 只给入口、镜相位变化、出口和道具状态，**不另写白模出图稿**，缺匹配目标回 P10-T04 增补、缺导演事实在本场修，复验后恢复原任务。`shot-prompt-design` 只从相应镜相位构成实际段入口，不新造导演事实；同一入口状态复用同号，实质变化由 `visual-asset-prompt-design` 新号，不重走前段。
 - P11-T04 在交付前形成逐镜主体、景别、机位、空间、动作相位、光影和声音事实（含 P12 默认人工预演所需），不依赖可选 P11 生产故事板/面板（storyboard_artifact=false 也不豁免）。P12 读取 `shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`、`shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07` 的输入以本场人读正文为专业源。
 - 发现上游 P10 视觉风格或 P11 导演事实冲突，按原任务责任源修正后恢复；不另建台账。
 
