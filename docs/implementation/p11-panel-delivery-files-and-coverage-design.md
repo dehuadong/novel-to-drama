@@ -1,6 +1,6 @@
 # P11 五类面板分文件交付与覆盖校验设计
 
-[工单 #714](https://github.com/dehuadong/novel-to-drama/issues/714) · [综合实施方案](production-delivery-remediation-implementation-plan.md) · 相关设计：#712 / PR #713（产物溯源与 Markdown 锚点）。本稿为待确认设计，不修改作品项目。
+[工单 #714](https://github.com/dehuadong/novel-to-drama/issues/714) · [综合实施方案](production-delivery-remediation-implementation-plan.md) · 相关设计：#712 / PR #713（产物溯源与 Markdown 锚点）。本稿于 2026-12-19 经用户确认（“确认，可以执行”）；A 批按本稿实施。
 
 ## 已证实的问题
 
