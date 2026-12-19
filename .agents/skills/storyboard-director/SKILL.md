@@ -98,6 +98,8 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 6. P14发现上游事实错误时，返回产生该事实的专业技能修正；P14不覆盖或重写上游专业决策。
 7. 更新本制作状态中的实际产物版本、验收状态和受影响依赖。
 
+进入 N2D-P11-T04 前，先按 `storyboard-development/SKILL.md#N2D-P11-T04` 的「交付范围先确认」流程读取已有用户决定；无决定时推荐并等待确认，未决保留在现有 `open_questions`，不得默认 `storyboard_artifact=false` 跳过。确认后只装配所选范围，交付时核对决定依据；总控不另设选择稿。
+
 ## 状态与验收
 
 P11 每次独立专业调用或整场协调中的专业执行前，必须执行 [横向调用契约](references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT) 的实例登记、暂停、返修、复验和恢复规则；使用既有制作状态，不新增任务台账。
