@@ -1,6 +1,5 @@
 # 母版引用式衍生提示词：编译方法与完整案例
 
-<!-- N2D-P10-M10 -->
 ## N2D-P10-M10 母版引用式衍生提示词编译方法与完整案例
 
 <!-- N2D-SKILL-REF: P10 | topic: master-reference-derivative-prompt-examples -->

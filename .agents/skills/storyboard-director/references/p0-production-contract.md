@@ -17,8 +17,7 @@
 
 P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格，不执行 P10 视觉风格专业选型，不把风格列为建项必答项。项目已有 confirmed 风格时只登记其来源供下游继承；没有 confirmed 风格时不在初始化阶段追问。P10-T01 先提取剧本与资产视觉需求，P10-T02 才执行正式风格分析、检索、适配和推荐，并向用户确认后才写 confirmed。推荐完成后须在 P10-T02 取得用户明确采纳、另选或授权代选；只确认画幅、授权全流程或未回复都不等于确认风格。推荐未确认时保留 recommended／待确认，不作为已确认基准供下游锁定。
 
-<!-- N2D-VIDEO-MODEL-REFERENCE -->
-## 已有视频模型引用
+## N2D-VIDEO-MODEL-REFERENCE｜已有视频模型引用
 
 `production_spec.video_model` 是可选引用对象，只在项目已确认视频模型或已有明确默认执行路径时登记，例如 `{"model_key":"实际注册标识","source":"confirmed"}`。source 为 `confirmed`（已确认）或 `default_execution_path`（已有默认执行路径），不是由注册表位置推断的默认值。无依据时省略整个字段，不要求新增模型选择或写入 open_questions；不在此字段复制能力、候选或平台参数。已确认来源的变更遵循原项目配置的授权规则。
 
@@ -32,8 +31,7 @@ P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格
 - `open_questions` 保留未决事项及恢复所需的现有任务记录；不新增公共状态或额外台账。
 - 初始化产物和未决事项为空，当前阶段取启用的最早阶段，状态为 pending；未开始具体任务时不填 current_task。后续不得以当前执行位置推断阶段验收。
 
-<!-- N2D-PRODUCTION-DELIVERY-CONTRACT -->
-## Schema 2 正式文件与记录契约
+## N2D-PRODUCTION-DELIVERY-CONTRACT｜Schema 2 正式文件与记录契约
 
 配置必须声明 schema_version=2，output_paths 固定恰为 assets=P10-assets、storyboards=P11-storyboards、video_prompts=P12-video-prompts、audio_prompts=P13-audio-prompts、delivery=P14-delivery；records_root=records。状态 schema_version=2。禁止路径覆盖、旧配置回落和目录扫描。工作线为 [A-Za-z0-9][A-Za-z0-9_-]*，禁止 shared。以下路径均相对制作根，WL 替换为真实工作线：
 

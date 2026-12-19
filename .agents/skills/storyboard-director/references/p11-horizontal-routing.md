@@ -1,6 +1,5 @@
-# P11 横向专业调用与事实源路由
+# N2D-P11-HORIZONTAL-ROUTING｜P11 横向专业调用与事实源路由
 
-<!-- N2D-P11-HORIZONTAL-ROUTING -->
 
 本资源归属 `storyboard-director`，是 P11 八个横向专业技能的路由索引。它不建立新阶段，不改变现有专业包职责、任务 ID 或专业判据；`storyboard-development` 仍是唯一整场导演协调主体。
 

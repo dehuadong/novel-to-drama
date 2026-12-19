@@ -36,8 +36,8 @@ def skill_ids(skill_root: Path) -> set[str]:
 def anchor_count(text: str, anchor: str) -> int:
     comment = re.compile(rf"(?m)^<!--\s*{re.escape(anchor)}\s*-->\s*$")
     labelled = re.compile(rf"(?m)^锚点：\`{re.escape(anchor)}\`\s*$")
-    return len(comment.findall(text)) + len(labelled.findall(text))
-
+    heading = re.compile(rf"(?m)^#{{1,6}}\s+{re.escape(anchor)}(?=$|[｜|:：\s])")
+    return len(comment.findall(text)) + len(labelled.findall(text)) + len(heading.findall(text))
 
 def inspect_reference_text(source_skill, source_path, text, known_skills, read_target):
     errors = []

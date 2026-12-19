@@ -1,6 +1,4 @@
-<!-- N2D-P13-AUDIOVISUAL-PRESETS -->
-
-# 全题材六大电影级视听美学预设库（Audiovisual Aesthetic Presets）
+# N2D-P13-AUDIOVISUAL-PRESETS｜全题材六大电影级视听美学预设库（Audiovisual Aesthetic Presets）
 
 每个风格由六维严格定义：`[光学与胶片] + [色彩影调] + [布光光源] + [材质细节] + [声景设计] + [快门运镜]`。
 

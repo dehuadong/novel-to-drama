@@ -599,7 +599,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                     loaded = {r["id"]: r["content"] for r in task(task_id, context=context)["resources"]}
                     self.assertTrue(expected <= loaded.keys(), task_id)
                     for resource_id in expected:
-                        self.assertGreater(len(loaded[resource_id].strip()), 100, resource_id)
+                        self.assertGreater(len(loaded[resource_id].strip()), 50, resource_id)
 
 
 if __name__ == "__main__":

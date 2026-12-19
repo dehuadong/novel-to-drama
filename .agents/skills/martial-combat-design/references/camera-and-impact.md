@@ -1,5 +1,4 @@
-<!-- N2D-P11-MARTIAL-M03 -->
-# MARTIAL 武侠动作摄影专项与视觉冲击
+# N2D-P11-MARTIAL-M03｜MARTIAL 武侠动作摄影专项与视觉冲击
 
 ## 1. 职责与边界
 

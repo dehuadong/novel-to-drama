@@ -3,6 +3,7 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from anchor_utils import anchor_count, has_anchor, heading_anchors
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -129,10 +130,10 @@ class P10Resources(unittest.TestCase):
         for i in range(1, 6):
             key = f"n2d-p10-t0{i}"
             content = resource(key)["content"]
-            self.assertIn(f"<!-- {key.upper()} -->", content)
+            self.assertTrue(has_anchor(content, key.upper()))
             for other in range(1, 6):
                 if other != i:
-                    self.assertNotIn(f"<!-- N2D-P10-T0{other} -->", content)
+                    self.assertFalse(has_anchor(content, f"N2D-P10-T0{other}"))
             self.assertIn("输出：", content)
 
     def test_style_public_query_operations(self):

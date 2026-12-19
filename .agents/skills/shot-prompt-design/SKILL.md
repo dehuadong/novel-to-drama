@@ -3,9 +3,8 @@ name: shot-prompt-design
 description: 将已验收的P11导演设计与分镜编译为视频生成提示词（P12），负责模型适配、生成段拆分、时间轴、参考素材接线、段间连续性及声画同步。适用于视频提示词新建、生成段/时间轴调整、素材映射修订、模型适配、九标题视频正文、段内声画及段间状态诊改；若改变导演设计先定位P11专业任务，不代替P10资产设计或P11导演/分镜决策。
 ---
 
-# 镜头生成提示词设计
+# N2D-ENTRY-P12｜镜头生成提示词设计
 
-<!-- N2D-ENTRY-P12 | skill: shot-prompt-design | phase: N2D-P12 -->
 
 直接消费剧本正文的本阶段产物，必须在读取正文时通过 `project context --config FILE --workline WORKLINE` 取得实际剧本 revision 和 SHA-256，并在对应独立 records JSON 记录的 `uses` 中登记 Ref：scope 为 {project: 实际项目ID}，artifact_id 为 script-input，record_id 为 SCRIPT，revision 和 sha256 为本产物实际消费值。仅间接消费剧本的产物沿既有 build_dependency 追踪。不得因查询或其他批次更新而刷新旧消费基线；只有实际复核或修订该产物后才更新其消费引用。剧本变更时以 script-input、当前 revision 和 sha256 构造 CHANGE.json，调用 project affected 核对受影响范围；来源或依赖未验证时不得宣称无影响。
 
@@ -32,7 +31,6 @@ P12 是 Agent 专业任务，不是 JSON 字段拼模板。先经 production-sta
 
 各任务必须使用 N2D-P12-M01 的统一模型引用与能力读取契约；有项目时通过 task 的 --config 继承该项目已有已确认模型或默认执行路径，直接进入局部调整或诊改时同样适用。无模型引用或未注册时继续文字设计，容量核验标记 PARTIAL。若 capacity_match 出现不足，必须依 N2D-P12-M01 的调整与复核规则读取对应专业方法；保持项目既定模型，不将容量不足转为选型。
 
-<!-- N2D-P12-T01 -->
 ### N2D-P12-T01｜输入与模型契约、生成段规划
 
 通过 task --config 读取项目视频模型引用；独立任务可显式传入 context.model_adapter（模型注册标识）。按 N2D-P12-M01 读取统一能力配置、核对来源及冲突；已有实际分镜和明确生成需求时，传入 context.video_requirements，逐项读取 capacity_match 的需求、登记上限、证据及结论后再规划生成段。缺少需求时不虚构值、不将未评估视作满足。已知不足按 N2D-P12-M01 的既定模型内调整与复核执行，读取匹配后补装配的责任方法。
@@ -41,7 +39,6 @@ P12 是 Agent 专业任务，不是 JSON 字段拼模板。先经 production-sta
 
 将 P11 场/节拍/镜/相位规划为生成段，允许单镜、多镜或镜内相位拆分；生成段边界不自动成为剪辑点。每个 generation_segment 记录至少含 model_key、planned_generation_duration_ms、entry_state_ref、exit_state_ref、reference_plan_ref、ordered_spans、sound_refs、white_block_checks、style_ref、voice_refs、shot_map；shot_map 逐项含 local_shot_number、shot_ref、local_interval、phase_refs、professional_refs。建立本地时间、全片计划时间、镜内相位与剪辑时间的独立映射；按 N2D-P12-M02 的本地时码语法（00:00-00:04；非整秒三位小数，整数不补 .000）与镜号规则输出。逐句对白按 P11 的实际发声区间核算预算：普通中文主要对白 4.5 字/秒初估，只有普通短促且未指定演法的次要对白才可用 6 字/秒；停顿、气口、拖长等演法另留时间，按发声窗计算而非整镜时长。超预算按 N2D-P12-M02 先重排生成段；涉及切点或表演变更回 P11；不删改原文。
 
-<!-- N2D-P12-T02 -->
 ### N2D-P12-T02｜参考素材接线与人工预演
 
 读取 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`（N2D-STYLE-TRANSLATE），继承已确认风格及参考职责。固定必读 N2D-P12-M04（人工预演）；旧 storyboard_previsualization 跳过开关已删除，不存在以 false 跳过完整预演或让预演等待可选 P11 面板的路径。调用 N2D-P12-M03，复用 P10 资产身份、版本、已登记固定图号及参考职责，复用 P11 镜头/相位映射。不得在 P12 重新分配或改写图号；正文默认使用逻辑语义锚点 `@中文名（图N，职责）`，不表示已上传；平台实际绑定仅在取得真实媒体并核实平台槽后按接线单登记，不将图号当平台上传顺序。区分逻辑槽、素材状态、计划引用和实际挂载；计划素材合法，不得虚构 `@图片N`、实际槽位、文件或已挂载状态；无真实音频参考不造音频号。
@@ -50,7 +47,6 @@ P12 是 Agent 专业任务，不是 JSON 字段拼模板。先经 production-sta
 
 按 N2D-P12-M04 为每真实镜编写人工预演：每段 N 镜恰 N 格，一镜一格；跨页与格号、镜号按段连续，分页与行列版式按 N2D-P12-M04 固定；每页标题下有恰一个预演纯文本代码块。预演从 P11 已批准镜头/相位直接编写，不新增导演决定；空镜也要一格。
 
-<!-- N2D-P12-T03 -->
 ### N2D-P12-T03｜视频提示词、连续性与声画同步
 
 按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）转译实际采用的风格技法，保留图外继承证据。调用 N2D-P12-M05、N2D-P12-M06、N2D-P12-M07。使用 N2D-P12-M05 唯一九标题正文，顺序固定：画幅风格、STYLE｜视觉风格 · 全片锁死、场景资产、核心人物、PERFORMANCE｜表演与动作 · 全片锁死、站位声明、时间轴分镜、音效、强制禁止项。STYLE 的八项（成像与形体、影调、色彩、空气介质、光学与构图、材质、特效语言、视觉例外）与 PERFORMANCE 的四项（表演幅度与细节、动作动势与物理反馈、节奏与运动表现、摄影与表演配合）全部写针对本作品的执行语言；场景资产逐场景写时段光影五要素；每镜严格按 `00:00-00:04 [镜头1] 景别 · 等效焦段 · 机位角度 · 运镜（用途）。画面主体：… 声音：…` 书写，并逐镜承接 P11 摄影与表演事实。镜头头部之后只保留 `画面主体：` 与 `声音：` 各一次，发声拍内联在画面主体；镜内相位写在同一镜行内的具体局部时码，不另编镜号；真实剪切才新镜行。
@@ -61,14 +57,12 @@ P12 是 Agent 专业任务，不是 JSON 字段拼模板。先经 production-sta
 
 对白与动作/声音可并行预算，同时完成的内容按时间覆盖核算；总正文超 Seedance 2.5 已确认 15000 字符上限时，先收敛无关重复，再按 N2D-P12-M01 调整与 N2D-P12-M02 评估分段，不截断、不删原文、不伪造能力或时长。
 
-<!-- N2D-P12-T04 -->
 ### N2D-P12-T04｜专业审查与局部诊改
 
 读取 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对实际继承及局部变化。调用 N2D-P12-M08，执行六步检查、Q0/Q1/Q2分级、十二类反馈诊改及三步复验。开始诊改前，必须逐项明确填写 model_capacity、segment_boundaries、reference_mapping、seven_section_body、cross_segment_continuity、audio_dialogue_sync 六项专业对象判断；storyboard_previsualization 不再作为可跳过开关，N2D-P12-M04 固定必读并视为本次人工预演诊断对象。对应诊断对象/工作存在时填写 true 并必须完整读取对应模块：模型能力/容量→N2D-P12-M01；生成段边界/时间域→N2D-P12-M02；素材职责/引用接线→N2D-P12-M03；七段式正文结构→N2D-P12-M05；跨段状态/剪辑→N2D-P12-M06；对白/声音同步→N2D-P12-M07。该类问题不存在时填写 false，不装配对应模块；若本次 capacity_match 新发现已知不足，必须补读 N2D-P12-M01 指向的对应方法及质量审查资源，即使先前判断未识别该问题；unknown 必须补读能力证据契约。资源装配不等于自动执行修订。区分结构检查、专业审查、用户验收和真实媒体效果；计划素材未生成不构成文本交付缺陷。问题回到对应责任源：P10静态资产、P11动态设计、P12转译/接线或剧本事实。未经授权不修改上游。
 
 复核必须同时读取 MD 与 JSON：确认九标题顺序、八项 STYLE、四项 PERFORMANCE、五要素光影、逐镜时码/镜号/五项镜头头、显式 `画面主体：` 与 `声音：`、发声拍的段内时码与说话人、P11 摄影一致性、对白原文与按发声窗计的 4.5/6 字/秒预算、固定图号与 @中文名、接线表双向对应、白模入口与颜色身份、每镜一格预演与页序、画外/后期声音归属、声线锁。旧七栏、缺扩展块、空栏、空泛风格、错景别/跳号、错图号、缺预演、错白模入口、虚假绑定、删对白、独立 `台词：` 栏、空占位或新旧混写均失败。合法只改 MD 专业文本时，同步更新 document.sha256、revision 与登记摘要，重新执行专业生成并复验正文；不得只改 JSON 字段或无证据重写。
 
-<!-- N2D-P12-T05 -->
 ### N2D-P12-T05｜独立交付与P13/P14交接
 
 按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）交接风格基准及证据，不混入正文。调用 N2D-P12-M08、N2D-P12-M05 完成交付复核，并必读 N2D-P12-M04 的人工预演交付规则；N2D-P12-M05 是九标题正文唯一来源，交付前必须逐节核对全部展开、无模板变量及“同上”。

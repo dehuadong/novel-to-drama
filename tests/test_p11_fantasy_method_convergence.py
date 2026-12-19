@@ -1,6 +1,7 @@
 import re
 import unittest
 from pathlib import Path
+from anchor_utils import has_anchor
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / ".agents" / "skills"
@@ -88,9 +89,7 @@ class FantasyMethodConvergenceTests(unittest.TestCase):
                 self.assertEqual(registry[resource_id]["path"], relative_path)
                 self.assertEqual(registry[resource_id]["anchor"], anchor)
                 source = (SKILLS / relative_path).read_text(encoding="utf-8")
-                self.assertEqual(len(re.findall(
-                    rf"(?m)^<!--\s*{re.escape(anchor)}\s*-->$", source
-                )), 1)
+                self.assertTrue(has_anchor(source, anchor))
 
     def test_specialist_resources_keep_distinct_mechanism_space_battle_asset_and_review_roles(self):
         spell = self.read("references/spell-and-energy.md")

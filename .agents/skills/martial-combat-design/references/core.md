@@ -1,5 +1,4 @@
-<!-- N2D-P11-MARTIAL-M01 -->
-# MARTIAL 武侠核心构思与法则
+# N2D-P11-MARTIAL-M01｜MARTIAL 武侠核心构思与法则
 
 ## 1. 模块职责与适用范围
 

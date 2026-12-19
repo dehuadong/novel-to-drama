@@ -1,5 +1,4 @@
-<!-- N2D-P11-FANTASY-M04 -->
-# 玄幻尺度、领域与巨物
+# N2D-P11-FANTASY-M04｜玄幻尺度、领域与巨物
 
 ## 1. 调用与依据
 法阵、巨物、群体术法及大尺度设计、诊改、审查必须读取 N2D-P11-FANTASY-M01 及本文件；群剑或多层法阵必须读取同目录 sword-swarms-and-formations.md；水墨表现必须读取 ink-vfx.md。动态能量必读 N2D-P11-FANTASY-M02；摄影必读 N2D-P11-FANTASY-M03 摄影部分及 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01，调用 N2D-ENTRY-P11-CAM。空间调度调用 N2D-ENTRY-P11-BLOCK。复杂动作必读 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD。以正式剧本、P10资产及已确认世界规则为依据。

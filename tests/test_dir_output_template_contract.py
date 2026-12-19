@@ -1,6 +1,7 @@
 import json
 import unittest
 from pathlib import Path
+from anchor_utils import anchor_count, has_anchor, heading_anchors
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -17,7 +18,7 @@ class DirOutputTemplateContractTests(unittest.TestCase):
 
     def test_template_anchor_and_registration_are_preserved(self):
         anchor = "N2D-P11-DIR-OUTPUT-TEMPLATES"
-        self.assertEqual(self.template.count(f"<!-- {anchor} -->"), 1)
+        self.assertEqual(anchor_count(self.template, anchor), 1)
         matches = [item for item in self.registry if item["id"] == "n2d-p11-dir-output-templates"]
         self.assertEqual(len(matches), 1)
         self.assertEqual(matches[0]["anchor"], anchor)
