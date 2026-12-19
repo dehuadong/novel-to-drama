@@ -1,11 +1,11 @@
 # N2D-P11-HORIZONTAL-ROUTING｜P11 横向专业调用与事实源路由
 
 
-本资源归属 `storyboard-director`，是 P11 八个横向专业技能的路由索引。它不建立新阶段，不改变现有专业包职责、任务 ID 或专业判据；`storyboard-development` 仍是唯一整场导演协调主体。
+本资源归属 `storyboard-director`，是 八个横向专业技能的路由索引。它不建立新阶段，不改变现有专业包职责、任务 ID 或专业判据；`storyboard-development` 仍是唯一整场导演协调主体。
 
 ### P11横向专业调用
 
-直接指定剧本、场镜或局部问题时，先判断实际问题对象及需要改变/审查的事实源，再按用户意图选行。调用目标技能，定位正式入口及任务，执行 [工作流的横向调用契约](references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT)。即使当前在 P12、P13 或 P14，也不要求先运行整场五任务。整场导演取舍或多镜统一交付由 `storyboard-development` 协调，再按事实调用相关专业包。
+直接指定剧本、场镜或局部问题时，先判断实际问题对象及需要改变/审查的事实源，再按用户意图选行。调用目标技能，定位正式入口及任务，执行 [工作流的横向调用契约](references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT)。即使当前在 `shot-prompt-design`、`audio-editing-design` 或 `ai-production-prompt-development`，也不要求先运行整场五任务。整场导演取舍或多镜统一交付由 `storyboard-development` 协调，再按事实调用相关专业包。
 
 **请求定位与修改层。** 用户用“故事板/情绪/光影/节奏/动作”等结果描述问题时，先读取当前制作状态和已有产物，确定所指的场、镜、相位、面板、生成段、版本及修改对象；不能按孤立词判专业，也不要求用户提供内部编号。目标或层不足以判断且会影响责任归属或授权时，只问可识别的对象、版本、结果或保留要求；能从记录确定的不要重复问。视频段配套预演漏写按 `shot-prompt-design` 的 `shot-prompt-design/SKILL.md#N2D-P12-T04` 处理，原分镜摄影事实回 `cinematography-design` 的 `cinematography-design/SKILL.md#N2D-P11-CAM-T02`；其余跨层对象按事实源回相应技能。
 
@@ -54,17 +54,17 @@
 | 镜头组接与实际切点 | EDIT |
 | 真实空间、站位及行动路径 | BLOCK |
 | 视觉母题的叙事含义 | DIR |
-| 静态资产身份及实体事实 | P10 |
+| 静态资产身份及实体事实 | `visual-asset-prompt-design` |
 | VO/OS 叙事功能 | DIR |
 | 正式剧本台词事实 | 用户明确指定的正式剧本及版本 |
-| 具体声音与后期执行 | P13 |
-| 视频生成段及提示词编译 | P12 |
+| 具体声音与后期执行 | `audio-editing-design` |
+| 视频生成段及提示词编译 | `shot-prompt-design` |
 | 写实、武侠及玄幻动作机制 | REAL / MARTIAL / FANTASY |
 
 多专业请求按实际问题拆分，例如“这个人物先看到信封，观众却不应知道信件内容；摄影还要保留他的反应”应分别由 DIR 决定观众信息边界、ACT 提供可见反应、CAM 验证可读机位；不把所有事项交给其中一个专业。共享同一正式剧本版本、场/节拍定位和未改变事实。只读取共享方法不等于执行其他包任务。
 
 - “只查原因”走诊断，“按判据验收”走审查，两者不写回。“把这段改好”核实明确授权范围后走诊改。设计、诊改、审查分别使用该行三项正式任务。
-- 局部叙事问题直接进入 DIR-T02 或 DIR-T03，不要求先运行整场链，也不强制重跑 P11 五项纵向任务；明确要求新建导演叙事设计时进入 DIR-T01。
+- 局部叙事问题直接进入 DIR-T02 或 DIR-T03，不要求先运行整场链，也不强制重跑 `storyboard-development` 五项纵向任务；明确要求新建导演叙事设计时进入 DIR-T01。
 - 混合动作场面仍分别调用 REAL、MARTIAL、FANTASY；例如“诊断落地失衡、轻功转身和法阵持续三处问题”分别调用 `N2D-P11-REAL-T02`、`N2D-P11-MARTIAL-T02`、`N2D-P11-FANTASY-T02`。普通听戏归 ACT，纯焦点调整归 CAM，镜间切点归 EDIT，真实站位归 BLOCK。
 - 仅调整生成段边界归`shot-prompt-design`；配音归`audio-editing-design`，音效、混音等声音执行同样由`audio-editing-design`负责。
 

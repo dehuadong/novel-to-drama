@@ -6,16 +6,16 @@ description: 为获准剧本中的角色设计可观察表演、身体事务、�
 # N2D-ENTRY-P11-ACT｜P11 人物表演专业技能
 
 
-本技能是 P11 横向独立专业入口，可独立接收用户指定的剧本、场次、角色、节拍、镜头或表演问题。只处理人物表演责任范围；整场导演协调由 storyboard-development 负责。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
+本技能是 横向独立专业入口，可独立接收用户指定的剧本、场次、角色、节拍、镜头或表演问题。只处理人物表演责任范围；整场导演协调由 storyboard-development 负责。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
 
 
-**自然语言局部修订入口。** 用户以结果或感受描述问题时，先按 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 从当前状态和已登记产物定位对象、版本及修改层，再选上面的任务；不凭孤立词定专业。只读诊断不写回；只改表达不改变批准事实；修改本专业责任源须明确授权，只复核实际受影响下游。对象或授权不足时只问能分流的问题，不向用户索要内部编号；责任不在本专业时说明依据并转对应技能。 人物情绪或“没演出来”先分导演叙事与观众张力、人物可见表演、镜头可见性、P12 转译和 P13 配音，不默认重做表演。
+**自然语言局部修订入口。** 用户以结果或感受描述问题时，先按 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 从当前状态和已登记产物定位对象、版本及修改层，再选上面的任务；不凭孤立词定专业。只读诊断不写回；只改表达不改变批准事实；修改本专业责任源须明确授权，只复核实际受影响下游。对象或授权不足时只问能分流的问题，不向用户索要内部编号；责任不在本专业时说明依据并转对应技能。 人物情绪或“没演出来”先分导演叙事与观众张力、人物可见表演、镜头可见性、`shot-prompt-design` 转译和 `audio-editing-design` 配音，不默认重做表演。
 
 ## N2D-P11-ACT-T01｜任务入口
 
 ### 人物表演设计
 
-依据正式剧本、人物设定、P10角色资产及现有P11产物，设计角色目标、行为策略、身体事务、对白、听者反应、情绪和镜头可见表演。不得改写剧本事实，不建立平行表演台账。
+依据正式剧本、人物设定、`visual-asset-prompt-design`角色资产及现有`storyboard-development`产物，设计角色目标、行为策略、身体事务、对白、听者反应、情绪和镜头可见表演。不得改写剧本事实，不建立平行表演台账。
 
 ### N2D-P11-ACT-T02｜既有表演诊断与授权修订
 
@@ -51,9 +51,9 @@ T02 以 `diagnosis` 模式只读诊断、T03 以 `review` 模式审查时，须�
 
 ## 输入、输出与协作契约
 
-输入核对获准剧本及revision、场/节拍/镜定位、角色ID与P10资产版本、既有表演源稿、入口状态、镜头可见条件及本次授权。正式剧本、P10资产、N2D-P11-M07动态状态源分别维护事件/对白、静态身份、动态事实；ACT方法由本技能维护。
+输入核对获准剧本及revision、场/节拍/镜定位、角色ID与`visual-asset-prompt-design`资产版本、既有表演源稿、入口状态、镜头可见条件及本次授权。正式剧本、`visual-asset-prompt-design`资产、N2D-P11-M07动态状态源分别维护事件/对白、静态身份、动态事实；ACT方法由本技能维护。
 
-输出写入既有P11场/节拍/镜头源稿及其模板，不建立平行表演台账。内部目标分析、AU编号和诊断信息不复制进P12投喂正文。
+输出写入既有`storyboard-development`场/节拍/镜头源稿及其模板，不建立平行表演台账。内部目标分析、AU编号和诊断信息不复制进`shot-prompt-design`投喂正文。
 
 跨专业问题只向责任方提交必要证据和需求：剧本事实回剧本责任方；静态身份/造型回`visual-asset-prompt-design`；动态状态回 N2D-P11-M07；空间/群像回 BLOCK；摄影可见性回 CAM；切点/组接回 EDIT；动作机制回 REAL、MARTIAL 或 FANTASY；叙事意图由 DIR 提供专业判断、N2D-P11-M01整场协调。声音身份与制作沿用`visual-asset-prompt-design`/`audio-editing-design`事实及职责。
 

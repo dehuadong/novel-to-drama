@@ -28,7 +28,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config F
 
 当前独立文字编译入口支持 `compile image|preview|video|audio|package`。image复用九个锁定资产模板；preview按已确认面板映射逐页装配。既有template、storyboard及style-library入口保留。实际媒体生成不适用。
 
-制作命令输出JSON；0表示本次机械操作成功，1表示检查失败，2表示未决或无法完成。PARTIAL/UNVERIFIED不是通过；参数解析错误输出INVALID_ARGUMENTS JSON诊断；--help仍输出帮助文本。scope、input_versions及coverage按实际操作返回任务、资源、配置契约版本、剧本版本及检查覆盖计数；未登记版本不推测。当前任务定义已登记P0-B、P10、P11、P12、P13、P14任务；P11条件资源按复杂空间、动作复杂度和术法/VFX实际需求调用。P13声音记录可通过共享项目查询索引；compile audio已支持基于显式P12/P13引用生成文字声音提示词；compile package已支持基于P10–P13显式来源与目标映射生成P14文字交付视图。不得把机械结果当内容验收或自动推进依据。
+制作命令输出JSON；0表示本次机械操作成功，1表示检查失败，2表示未决或无法完成。PARTIAL/UNVERIFIED不是通过；参数解析错误输出INVALID_ARGUMENTS JSON诊断；--help仍输出帮助文本。scope、input_versions及coverage按实际操作返回任务、资源、配置契约版本、剧本版本及检查覆盖计数；未登记版本不推测。当前任务定义已登记P0-B、`visual-asset-prompt-design`、`storyboard-development`、`shot-prompt-design`、`audio-editing-design`、`ai-production-prompt-development`任务；`storyboard-development`条件资源按复杂空间、动作复杂度和术法/VFX实际需求调用。`audio-editing-design`声音记录可通过共享项目查询索引；compile audio已支持基于显式`shot-prompt-design`/`audio-editing-design`引用生成文字声音提示词；compile package已支持基于`visual-asset-prompt-design`–`audio-editing-design`显式来源与目标映射生成`ai-production-prompt-development`文字交付视图。不得把机械结果当内容验收或自动推进依据。
 
 
 ## N2D-VIDEO-MODEL-CLI｜视频模型引用与统一读取
@@ -40,9 +40,9 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" video-check --co
 ```
 
 
-`compile video` / `video-check` 使用 `--config --workline --artifact --record` 时，在既有登记、引用、容量检查之后执行 P12 完整交付校验：从登记读取同 UNIT 的 video/wiring/previs 三对独立 MD/JSON，校验九标题正文（STYLE 八项、PERFORMANCE 四项、时段光影五要素、逐镜时码/镜号/五项镜头头/画面主体·声音·台词、对白原文与 4.5/6 字/秒预算、固定图号与 @中文名、声线锁、画外/后期归属、白模入口与颜色身份）、固定八列接线表与逐镜人工预演。成功时 `result.p12_contract` 返回结构摘要；缺文件、错误 locator/版本/摘要或任一结构失败直接返回 ERROR。该摘要只代表机械结构检查，不是专业语义或媒体验收。
+`compile video` / `video-check` 使用 `--config --workline --artifact --record` 时，在既有登记、引用、容量检查之后执行 `shot-prompt-design` 完整交付校验：从登记读取同 UNIT 的 video/wiring/previs 三对独立 MD/JSON，校验九标题正文（STYLE 八项、PERFORMANCE 四项、时段光影五要素、逐镜时码/镜号/五项镜头头/画面主体·声音·台词、对白原文与 4.5/6 字/秒预算、固定图号与 @中文名、声线锁、画外/后期归属、白模入口与颜色身份）、固定八列接线表与逐镜人工预演。成功时 `result.p12_contract` 返回结构摘要；缺文件、错误 locator/版本/摘要或任一结构失败直接返回 ERROR。该摘要只代表机械结构检查，不是专业语义或媒体验收。
 
-`task --config` 只读取验证后的配置，不要求状态或产物索引；可选 `--workline` 必须与明确配置的工作线一致。P12 各任务及 P14-T04 读取 `production_spec.video_model`（可选，见 P0-B 契约），并核对 `--context` 中的 `model_adapter`。其他任务不装配模型能力。编译与检查的 `--config`、`--workline` 必须成对提供，生成段 scope 必须属于该项目及工作线；只在本次内存输入中继承模型，随后才作容量与正文检查。独立任务和独立生成段保留原有显式 model_adapter、segment.model_key 接口。
+`task --config` 只读取验证后的配置，不要求状态或产物索引；可选 `--workline` 必须与明确配置的工作线一致。`shot-prompt-design` 各任务及 P14-T04 读取 `production_spec.video_model`（可选，见 P0-B 契约），并核对 `--context` 中的 `model_adapter`。其他任务不装配模型能力。编译与检查的 `--config`、`--workline` 必须成对提供，生成段 scope 必须属于该项目及工作线；只在本次内存输入中继承模型，随后才作容量与正文检查。独立任务和独立生成段保留原有显式 model_adapter、segment.model_key 接口。
 
 三入口返回 adapter_selection 的 key、status（registered/unregistered/unspecified）及 sources（project_confirmed、project_default_execution_path、task_explicit 或 segment_explicit）。无来源为 []；一致时保留所有来源，不一致返回 VIDEO_MODEL_CONFLICT。task 额外返回注册能力；编译/检查只返回模型引用及来源，不复制能力记录。项目 scope 及 input_versions.project_config_sha256 追踪实际读取配置。配置不回写，编译输出不能覆盖配置。无已知能力时视频容量检查保留 PARTIAL，仍可进行文字设计；不把未指定或未注册自动升级为必须用户选择的事项。
 
@@ -68,7 +68,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" video-check --co
 
 ### 能力不足后的资源装配及复核
 
-P12 task 仍按原任务必需资源及显式条件装配。capacity_match 中出现已知 exceeded / unsupported 时，额外装配现有模型契约 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01`、质量复核 `shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08` 及对应责任方法（时长→`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`；参考类型、分类或综合数量→`shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03`；字符数→`shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`）。这仅依据已有逐项匹配事实补充 resources，不修改输入判断、任务 ID、模型、生成段或状态；若初始条件未识别该不足，实际匹配证据仍必须触发资源读取。unknown 补装配 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 用于证据/假设处理，不自动选择调整方向；not_evaluated 不额外装配修订方法。P14 等其他任务保持既有装配。
+`shot-prompt-design` task 仍按原任务必需资源及显式条件装配。capacity_match 中出现已知 exceeded / unsupported 时，额外装配现有模型契约 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01`、质量复核 `shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08` 及对应责任方法（时长→`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`；参考类型、分类或综合数量→`shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03`；字符数→`shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`）。这仅依据已有逐项匹配事实补充 resources，不修改输入判断、任务 ID、模型、生成段或状态；若初始条件未识别该不足，实际匹配证据仍必须触发资源读取。unknown 补装配 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 用于证据/假设处理，不自动选择调整方向；not_evaluated 不额外装配修订方法。`ai-production-prompt-development` 等其他任务保持既有装配。
 
 Agent 按上述责任方法和已有版本/记录机制形成经专业判断的修订输入；再次调用 task 提交修订后实际已知需求，再对各受影响段分别运行 compile video 与 video-check 核对实际计划及正文。复用原 capacity_match 与诊断，记录原方案/限制/调整依据和复核结果；无新命令、无自动拆段删改、无模型切换。机械检查通过仅代表文字结构和已登记能力契约，专业事实、语义与段缝仍按 N2D-P12-M08 复验。
 
@@ -78,15 +78,15 @@ Agent 按上述责任方法和已有版本/记录机制形成经专业判断的�
 
 ### 任务资源锚点边界
 
-`resource-registry.json` 的资源项默认只读取其锚点所属的独立区段；遇到子锚点即停止。这用于让P10等按对象条件装配的模板继续独立控制，避免读取一个模块时顺带装配所有互斥模板。
+`resource-registry.json` 的资源项默认只读取其锚点所属的独立区段；遇到子锚点即停止。这用于让`visual-asset-prompt-design`等按对象条件装配的模板继续独立控制，避免读取一个模块时顺带装配所有互斥模板。
 
 当一个专业模块的内部子锚点属于该模块不可拆分的完整方法/模板内容，且调用模块就必须读取这些子章节时，资源项可声明 `include_nested_anchors: true`。此时读取器保留内部子锚点，直到下一个完整的阶段任务锚点或模块锚点才停止。只有模块自身确实包含的内部章节才使用该字段；条件调用的独立模板不得借此绕过资源路由，应继续作为独立资源登记。
 
-本次P11/P12完整模块使用该字段；P10对象模板仍由独立资源条件控制。
+本次`storyboard-development`/`shot-prompt-design`完整模块使用该字段；`visual-asset-prompt-design`对象模板仍由独立资源条件控制。
 
 ## `check` 命令的实际范围
 
-`python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase PHASE [--workline LINE]` 是当前保留的按需项目检查入口。它读取配置指定的状态文件，检查项目/阶段范围一致性；制作部分检查剧本输入、用户授权与制作范围是否已提供；P11—P14可按工作线核对上游阶段已登记的accepted产物及依赖记录。缺少证据时返回UNVERIFIED或PARTIAL，不推断内容正确，也不自动推进阶段。
+`python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase PHASE [--workline LINE]` 是当前保留的按需项目检查入口。它读取配置指定的状态文件，检查项目/阶段范围一致性；制作部分检查剧本输入、用户授权与制作范围是否已提供；`storyboard-development`—`ai-production-prompt-development`可按工作线核对上游阶段已登记的accepted产物及依赖记录。缺少证据时返回UNVERIFIED或PARTIAL，不推断内容正确，也不自动推进阶段。
 
 该命令不是旧式全项目验收器，不执行以下工作：逐回正文校勘、完整剧本质量审稿、人物动机/因果判断、镜头空间与动作合理性判断、真实图像/视频/音频效果评价。此类事项由对应阶段专业技能完成。
 
@@ -123,14 +123,14 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config F
 
 ## P11 横向任务生命周期
 
-沿用 `update-state`；`--horizontal-action` 时 INPUT 为本次动作请求 JSON 而非完整状态。默认 dry-run，确认授权后 --apply。状态仍写唯一 production-state.json；在 open_questions 中保存一个带版本的 `p11_horizontal_task` 字符串上下文，不新增任务台账。未启用 P11 或未明确 workline 时不得启动。
+沿用 `update-state`；`--horizontal-action` 时 INPUT 为本次动作请求 JSON 而非完整状态。默认 dry-run，确认授权后 --apply。状态仍写唯一 production-state.json；在 open_questions 中保存一个带版本的 `p11_horizontal_task` 字符串上下文，不新增任务台账。未启用 `storyboard-development` 或未明确 workline 时不得启动。
 
 ```bash
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" update-state --config FILE --horizontal-action start --input REQUEST --apply
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" recover --config FILE
 ```
 
-start 请求必需字段（以真实值填充）：instance_id（本次稳定且不同于另一执行的标识）、task_id（完整登记 ID）、mode（design/diagnosis/revision/review）、project、workline、range（制作授权范围）、locator（精确场/节拍/镜/相位）、completed_boundary（实际已完成边界，尚未执行可写明确起点）、return_condition、authorization（用户授权依据）、script_revision、script_sha256、definition_version、context（实际注册条件键）、source_refs（消费产物引用数组，单项 artifact_id/revision/sha256；设计无既有源可为空）。存在发起 current_task 时提供 origin_locator。revision 还必须有 revision_authorized=true，且源为同工作线已登记 P11 责任源。
+start 请求必需字段（以真实值填充）：instance_id（本次稳定且不同于另一执行的标识）、task_id（完整登记 ID）、mode（design/diagnosis/revision/review）、project、workline、range（制作授权范围）、locator（精确场/节拍/镜/相位）、completed_boundary（实际已完成边界，尚未执行可写明确起点）、return_condition、authorization（用户授权依据）、script_revision、script_sha256、definition_version、context（实际注册条件键）、source_refs（消费产物引用数组，单项 artifact_id/revision/sha256；设计无既有源可为空）。存在发起 current_task 时提供 origin_locator。revision 还必须有 revision_authorized=true，且源为同工作线已登记 `storyboard-development` 责任源。
 
 | 动作 | 请求额外字段与约束 |
 |---|---|
@@ -140,7 +140,7 @@ start 请求必需字段（以真实值填充）：instance_id（本次稳定且
 | resume | instance_id、resolved=true；返修返回还须 reviewed=true、impact_reviewed=true、source_refs（与返修更新后的实际源一致），并按原判据复验；revision 写源后中断可提供当前 source_refs 与 reviewed=true，但保留原版本作为完成基线 |
 | complete | instance_id、reviewed=true、evidence（真实登记且可读取的 artifact_id/revision/sha256 数组）；revision 还须 source_refs（实际更新后的同一组源）和 impact_reviewed=true；诊断/审查证据不能是被审源本身 |
 
-recover 返回 horizontal_context，包括实例、原任务、范围、条件、版本、未完成位置；horizontal_source_check=matched 才表示源版本匹配，unverified 时保留上下文并核对，不能继续猜测。返修完成返回父实例为 blocked，复验后 resume；一般任务完成时返回 resume_locator 并恢复原任务指针和状态，按定位继续原记录，不新增阶段。普通 update-state 可登记产物，但不能覆盖在途上下文、阶段状态、当前任务或工作线；既有 p11_task_recovery 同样受保护。禁止与既有 P12 专项恢复上下文同时创建一般实例。字段 reviewed、impact_reviewed、resolved、authorization 是调用方实际授权和人工专业检查的声明，不是机械自动评价。
+recover 返回 horizontal_context，包括实例、原任务、范围、条件、版本、未完成位置；horizontal_source_check=matched 才表示源版本匹配，unverified 时保留上下文并核对，不能继续猜测。返修完成返回父实例为 blocked，复验后 resume；一般任务完成时返回 resume_locator 并恢复原任务指针和状态，按定位继续原记录，不新增阶段。普通 update-state 可登记产物，但不能覆盖在途上下文、阶段状态、当前任务或工作线；既有 p11_task_recovery 同样受保护。禁止与既有 `shot-prompt-design` 专项恢复上下文同时创建一般实例。字段 reviewed、impact_reviewed、resolved、authorization 是调用方实际授权和人工专业检查的声明，不是机械自动评价。
 
 ## Schema 2 已登记产物执行入口
 

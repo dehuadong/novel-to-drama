@@ -2,7 +2,7 @@
 归属 N2D-P11-FANTASY-M04；模块定义见 scale-and-domains.md。
 
 ## 1. 触发与调用
-剑阵现世、多阵连续演化、法阵加持法相或大招收束的设计、诊改、审查必须读取 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`、本文件、scale-and-domains.md、sword-swarms-and-formations.md；动态能量必读 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`；摄影必读 `fantasy-combat-design/references/camera-and-close-action.md#N2D-P11-FANTASY-M03` 和 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01（含第10节）。以正式剧本、世界规则、P10资产与风格、当前P11状态为依据。基础阵法生命周期与尺度方法沿用同目录正本。本文件提供可选场面骨架，不强制每阵升级、爆发或收束。
+剑阵现世、多阵连续演化、法阵加持法相或大招收束的设计、诊改、审查必须读取 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`、本文件、scale-and-domains.md、sword-swarms-and-formations.md；动态能量必读 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`；摄影必读 `fantasy-combat-design/references/camera-and-close-action.md#N2D-P11-FANTASY-M03` 和 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01（含第10节）。以正式剧本、世界规则、`visual-asset-prompt-design`资产与风格、当前`storyboard-development`状态为依据。基础阵法生命周期与尺度方法沿用同目录正本。本文件提供可选场面骨架，不强制每阵升级、爆发或收束。
 
 ## 2. 五套符文剑阵场面模板
 下列颜色、数量、材质、环境、摄影和结果均为候选，不是默认设定。
@@ -46,7 +46,7 @@
 ## 6. 六步使用与审查
 1. 核对场面类型、剧本事实、阵法及法相机制。
 2. 选择单阵、多阵或阵相骨架，确定必需相位及可省略项。
-3. 继承P10材质、色彩、资产，按 N2D-P11-FANTASY-M02 选择能量层次。
+3. 继承`visual-asset-prompt-design`材质、色彩、资产，按 N2D-P11-FANTASY-M02 选择能量层次。
 4. 按第5节判断光柱与其他载体，保持功能。
 5. 按 scale-and-domains.md 尺度四件套与几何九要素检查空间，调用 N2D-ENTRY-P11-BLOCK 和 N2D-ENTRY-P11-CAM。
 6. 核对收束、持续状态、摄影与后续承接；审查必读 `fantasy-combat-design/references/templates-and-review.md#N2D-P11-FANTASY-M07` 和 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。

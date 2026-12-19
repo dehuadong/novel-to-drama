@@ -5,9 +5,9 @@
 人物表演设计、诊断、修订、专业审查均必须完整读取本文件，并核对正式剧本、人物设定、角色资产ID、实际场次/镜头、已确认表演特征与入口状态。表演是具体情境下有动机的可观察行为，不是情绪标签的展览。压力可以来自任务、关系、时间或自身矛盾，也允许平静、观察、独处、日常过渡等低压力场景。不得为制造戏剧性新增冲突或人物动机。
 | 层次 | 职责及接口 |
 |---|---|
-| 外观事实 | P10负责身份、体型、服饰、造型及已确认静态事实；表演引用，不覆盖 |
+| 外观事实 | `visual-asset-prompt-design`负责身份、体型、服饰、造型及已确认静态事实；表演引用，不覆盖 |
 | 面部精细表演 | 特写、大特写、明确微表情要求、口是心非、隐忍、关键情绪转折或表情稳定性问题必须读取 `acting-performance-design/references/facs-and-micro-expression.md#N2D-P11-ACT-M05`；普通表演不强制AU |
-| 神态与镜头纪律 | 具体可见神态、行为、克制及可见性服从既有P11分镜方法；对白和听戏必须读取 `acting-performance-design/references/dialogue-and-reaction.md#N2D-P11-ACT-M03` 与实际台词及通用分镜规则 |
+| 神态与镜头纪律 | 具体可见神态、行为、克制及可见性服从既有`storyboard-development`分镜方法；对白和听戏必须读取 `acting-performance-design/references/dialogue-and-reaction.md#N2D-P11-ACT-M03` 与实际台词及通用分镜规则 |
 | 行为与动机 | 本模块设计目标、障碍、战术、节拍、潜台词、身体与反应；不能用面部配方替代行动逻辑 |
 新建或调整稳定角色表演特征必读 `acting-performance-design/references/character-performance.md#N2D-P11-ACT-M02`；重大情绪变化、心理冲击、连续舞蹈、演武、仪式必读 `acting-performance-design/references/emotion-and-choreography.md#N2D-P11-ACT-M04`；所有表演交付、诊改、审查及复验必读 `acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`。群像启闭、空间占位及群体行为分配调用BLOCK，摄影可见性调用CAM，剪辑调用EDIT；实际战斗机制调用对应REAL、MARTIAL或FANTASY方法。专业包不替代整场导演。
 
@@ -43,9 +43,9 @@
 - 保留正式台词、说话人及标点。快慢、轻重、语气、重音和呼吸根据句义与目标设计，快而清晰，慢有实际意图。
 - 抢话、重叠、音量反差、停顿、碎句是表演候选；原文没有打断或重复时不得新增台词、吞掉关键词或擅改标点。需要改变文字时交剧本责任方及用户裁定。
 - 停顿承载评估、拒绝、决定、观察或实际事务；有意静默同样成立。声量反差服务情境，不把低声固定为强势或高声固定为弱势。
-- 表演发声意图与角色声线事实分离，P10/P13现有声音事实不得覆盖；P12负责生成同步与模型转译。
+- 表演发声意图与角色声线事实分离，`visual-asset-prompt-design`/`audio-editing-design`现有声音事实不得覆盖；`shot-prompt-design`负责生成同步与模型转译。
 - 从入口状态出发，按刺激、注意力/重心变化、行为/发声、反馈、余态组织必要因果。短促物理动作遵循真实物理或已确认世界机制，不为填时长拉长；主动慢动作不等于摄影升格。
-- P11保留必要行为过程、节拍及状态变化；P12可根据核实模型契约将过程转译为清楚的动作状态，但不得删除关键因果、改变事件顺序或套用未经确认的容量、时长及模型字段。
+- `storyboard-development`保留必要行为过程、节拍及状态变化；`shot-prompt-design`可根据核实模型契约将过程转译为清楚的动作状态，但不得删除关键因果、改变事件顺序或套用未经确认的容量、时长及模型字段。
 - 情绪、疲劳及身体状态具有连续性；切镜不自动重置。实际动态事实变化或连续性依赖必须读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE` 及实际状态源。仅提议有依据的变化，正式状态由 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 维护。
 
 ## 6. 设计交付与诊改接口
@@ -62,4 +62,4 @@
 | 两人隔案谈话，一人移近 | 距离变化由查看案上物件触发；BLOCK核对空间，不自动认定亲密或威胁 |
 | 奔跑后说原剧本短句 | 呼吸和发声符合已确认运动状态，保留原句，不新增喘息词 |
 | 角色说“好”，继续折衣 | 若剧本有掩饰意图，折衣停顿或力度变化可承载潜台词；无依据则仅设计日常行为 |
-| 争执结束后下一镜独坐 | 延续已确认余态；P12不得因生成段切换重置状态 |
+| 争执结束后下一镜独坐 | 延续已确认余态；`shot-prompt-design`不得因生成段切换重置状态 |

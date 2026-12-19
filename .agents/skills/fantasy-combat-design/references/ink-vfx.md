@@ -1,5 +1,5 @@
 # 国风水墨八种特效
-归属 N2D-P11-FANTASY-M04；必读 scale-and-domains.md。仅在P10风格适配或已确认局部水墨表现时使用。单一特效不自动触发领域；组合须逐项有剧情和风格依据。非水墨作品不默认加载本库。术法材质遵循 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`。
+归属 N2D-P11-FANTASY-M04；必读 scale-and-domains.md。仅在`visual-asset-prompt-design`风格适配或已确认局部水墨表现时使用。单一特效不自动触发领域；组合须逐项有剧情和风格依据。非水墨作品不默认加载本库。术法材质遵循 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`。
 
 | 特效 | 表现原理与可见证据 | 触发与限制 |
 |---|---|---|
@@ -17,5 +17,5 @@
 
 ## 虚构案例
 - 水墨双鱼游于已确认墨池：材质对比与V形尾迹即可，不自动展开太极领域。
-- 写实仙侠云海：按P10写实风格表现云层纵深，不加载墨色、飞白或书法。
+- 写实仙侠云海：按`visual-asset-prompt-design`写实风格表现云层纵深，不加载墨色、飞白或书法。
 - 已确认墨云转场：EDIT决定切点，墨云遮挡服务前后镜因果；若无转场需求，只保留画内云雾。

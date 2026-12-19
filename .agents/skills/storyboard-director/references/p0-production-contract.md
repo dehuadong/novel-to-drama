@@ -1,6 +1,6 @@
 # P0-B：导演分镜提示词独立初始化契约
 
-本契约只属于 storyboard-director，适用于 P10—P14。
+本契约只属于 storyboard-director，适用于 `visual-asset-prompt-design`—`ai-production-prompt-development`。
 
 ## 剧本输入契约
 剧本是只读制作内容输入。必须由用户明确指定可读文件路径、修订/版本标识和适用范围。项目外文件标记 external_read_only: true。只读输入不得被本技能修改。
@@ -8,14 +8,14 @@
 ## 配置与状态
 - 配置：制作根下 production-project.json，符合 production-project.schema.json。
 - 状态：制作根下 production-state.json，符合 production-state.schema.json。
-- 两个文件只描述 P10—P14。
+- 两个文件只描述 `visual-asset-prompt-design`—`ai-production-prompt-development`。
 - 制作根由用户明确确认。
 
 按 SKILL.md 的 N2D-P0B-T01—T05 执行。先生成 dry-run 内容，展示剧本输入引用、版本、只读属性、制作规格、启用阶段、输出目录和状态初始值；用户确认后才创建。已有文件必须先读取、比较和合并；不得覆盖或伪造 accepted 状态。
 
 ## P0-B 与 P10 风格职责边界
 
-P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格，不执行 P10 视觉风格专业选型，不把风格列为建项必答项。项目已有 confirmed 风格时只登记其来源供下游继承；没有 confirmed 风格时不在初始化阶段追问。P10-T01 先提取剧本与资产视觉需求，P10-T02 才执行正式风格分析、检索、适配和推荐，并向用户确认后才写 confirmed。推荐完成后须在 P10-T02 取得用户明确采纳、另选或授权代选；只确认画幅、授权全流程或未回复都不等于确认风格。推荐未确认时保留 recommended／待确认，不作为已确认基准供下游锁定。
+P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格，不执行 `visual-asset-prompt-design` 视觉风格专业选型，不把风格列为建项必答项。项目已有 confirmed 风格时只登记其来源供下游继承；没有 confirmed 风格时不在初始化阶段追问。P10-T01 先提取剧本与资产视觉需求，P10-T02 才执行正式风格分析、检索、适配和推荐，并向用户确认后才写 confirmed。推荐完成后须在 P10-T02 取得用户明确采纳、另选或授权代选；只确认画幅、授权全流程或未回复都不等于确认风格。推荐未确认时保留 recommended／待确认，不作为已确认基准供下游锁定。
 
 ## N2D-VIDEO-MODEL-REFERENCE｜已有视频模型引用
 
@@ -43,7 +43,7 @@ P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格
 | P13-audio-prompts/WL | voice-profiles.md、UNIT-audio.md |
 | P14-delivery/WL | delivery.md、review.md |
 
-P11 面板五类按 `selection_kind` 各成独立 MD/JSON 对：`P11-storyboards/<WL>/panels/<SC>/<selection_kind>.md` 与 `records/<WL>/P11/panels/<SC>/<selection_kind>.json`，`<selection_kind>` 仅取 `production`、`story_deduction`、`manual_previs`、`line_art`、`action_previs`；只建已确认类型。旧 `panels/<SC>.md` 不再作为正式或兼容输入，不自动迁移；需继续生产时按类型布局重建。每格一条 panel 记录；每文件恰一条 `panel_coverage`（同 artifact 的 JSON records，非新文件），`selection_kind` 与文件一致，`scope_refs` 为已确认必须覆盖的精确目标，同文件 `panel.source_refs` 并集须覆盖全部 `scope_refs`。`scope_refs` 按类型自身单位（镜头、节拍或相位），不设固定全镜或全场节拍数量。
+`storyboard-development` 面板五类按 `selection_kind` 各成独立 MD/JSON 对：`P11-storyboards/<WL>/panels/<SC>/<selection_kind>.md` 与 `records/<WL>/P11/panels/<SC>/<selection_kind>.json`，`<selection_kind>` 仅取 `production`、`story_deduction`、`manual_previs`、`line_art`、`action_previs`；只建已确认类型。旧 `panels/<SC>.md` 不再作为正式或兼容输入，不自动迁移；需继续生产时按类型布局重建。每格一条 panel 记录；每文件恰一条 `panel_coverage`（同 artifact 的 JSON records，非新文件），`selection_kind` 与文件一致，`scope_refs` 为已确认必须覆盖的精确目标，同文件 `panel.source_refs` 并集须覆盖全部 `scope_refs`。`scope_refs` 按类型自身单位（镜头、节拍或相位），不设固定全镜或全场节拍数量。
 
 SC 为六位稳定正整数，镜为 SC000001-SH0001，段为 SEG000001，UNIT 分集为 EP0001、非分集为 SC000001；新增不重排。每份 MD 对应 records/WL/阶段/同相对文件名.json，不创建第二份机器记录库。只创建实际授权对象。
 
@@ -54,11 +54,11 @@ SC 为六位稳定正整数，镜为 SC000001-SH0001，段为 SEG000001，UNIT �
 旧 schema 1 仅能通过 project migrate-layout --config FILE 迁移预检，明确授权后 --apply；冲突、缺少确定目录映射、专业字段或 locator 时报告阻塞，不能凭空补写。成功后原件保留为迁移备份，不作为正常读取路径。
 
 
-P11 空间白模匹配使用场分镜中的 entry_state（scene_ref、geometry_anchors、occupants、prop_positions）；角色 identity_ref、道具 prop_ref 的稳定 record_id 对应原 state_events.instance_ref，沿用 changes.from/to、story_order 和 shot_or_phase_ref。事件在完整镜/相位结束后进入下一入口状态；镜内切分必须有相位或明确 at_ms（镜内毫秒）作为证据，不能假定中途已完成事件。P12 按实际进入场的 span_id 检查触发覆盖，并与已登记白模几何、人和道具位置比较；缺失或不匹配拒绝使用旧站位图。文字和图片内容的语义一致性仍需专业验收。
+`storyboard-development` 空间白模匹配使用场分镜中的 entry_state（scene_ref、geometry_anchors、occupants、prop_positions）；角色 identity_ref、道具 prop_ref 的稳定 record_id 对应原 state_events.instance_ref，沿用 changes.from/to、story_order 和 shot_or_phase_ref。事件在完整镜/相位结束后进入下一入口状态；镜内切分必须有相位或明确 at_ms（镜内毫秒）作为证据，不能假定中途已完成事件。`shot-prompt-design` 按实际进入场的 span_id 检查触发覆盖，并与已登记白模几何、人和道具位置比较；缺失或不匹配拒绝使用旧站位图。文字和图片内容的语义一致性仍需专业验收。
 
-P14 coverage 使用 expected_target_ids 与 target_map（目标ID→完整 canonical Ref 数组），不复制提示词；artifact_refs 保存完整 canonical Ref，按实际引用登记及摘要核验。target_map 必须覆盖预期目标且不引用清单外记录或版本，并按项目/工作线/产物/记录完整身份比对，不能按同名记录匹配；unverified_items 非空时输出部分验证，不能表示用户已验收。
+`ai-production-prompt-development` coverage 使用 expected_target_ids 与 target_map（目标ID→完整 canonical Ref 数组），不复制提示词；artifact_refs 保存完整 canonical Ref，按实际引用登记及摘要核验。target_map 必须覆盖预期目标且不引用清单外记录或版本，并按项目/工作线/产物/记录完整身份比对，不能按同名记录匹配；unverified_items 非空时输出部分验证，不能表示用户已验收。
 
-P11 professional_review 数据的 target_locator 表示被审查的原任务定位，与外层 locator（本审查章节位置）分离。同场依次追加独立审查记录，发布前核对已有记录及原文前缀，不覆盖既有审查结果；专业审查查询与普通制作上下文分离。
+`storyboard-development` professional_review 数据的 target_locator 表示被审查的原任务定位，与外层 locator（本审查章节位置）分离。同场依次追加独立审查记录，发布前核对已有记录及原文前缀，不覆盖既有审查结果；专业审查查询与普通制作上下文分离。
 
 ### 制作产物文档头（人读）
 
@@ -68,18 +68,18 @@ P11 professional_review 数据的 target_locator 表示被审查的原任务定�
 
 | 产物 | 本类须补充的文档头信息 |
 |---|---|
-| P10 inventory | 批次/场次范围、剧本版本与取用规则、已有资产复用边界。 |
-| P10 style.md | N2D-P10-T02 选型/转译方法、已选卡与版本、适用媒介、确认来源、已批准例外。 |
-| P10 人物/场景/道具/静态特效出图稿 | 对应生成/设计方法与模板；剧本事实与专业设计补充分开；母版/变体继承关系；本目标的计划参考与绑定状态。 |
-| P10 白模目标 | WB 触发依据、来源场/镜与入口状态、继承与明确不继承的内容。 |
-| P11 场分镜 | 实际采用的 DIR/CAM/BLOCK/ACT/EDIT/REAL/MARTIAL/FANTASY 等任务与方法、剧本及上游版本；不同专业责任落在对应小节。 |
-| P11 面板与预演附件 | 附件类型、用途、来源场/镜/相位与版本；要验证什么、不能验证什么；是否进入投喂。按五类文件分别写本类的覆盖声明与 panel_coverage。 |
-| P11 专业审查 | 被审对象与当前版本、审查方法与判据、证据范围、结论、责任方与复验去向。 |
-| P12 UNIT-video.md | 对应生成段、P11 场/镜/相位版本与跨度、基础方法、已确认模型/画幅/模式约束；接线职责另见 wiring。 |
-| P12 UNIT-wiring.md | 所属 UNIT、上游 inventory/片段及版本、适用范围；逐素材职责、状态、实际绑定仍按现有接线表。 |
-| P12 UNIT-previs.md | 对应生成段/镜版本、人工预演用途、验证点与静态盲区、不进入视频参考输入。 |
-| P13 voice-profiles.md | N2D-P13-T01／N2D-P13-M01、说话身份覆盖范围、剧本与风格继承、纯文本/参考音频状态。 |
-| P13 UNIT-audio.md | 对应 UNIT/生成段版本、生成声与后期声归属、画面切点依据；不改 P11 EDIT；音乐/听审状态。 |
-| P14 delivery.md／review.md | 覆盖范围与冻结版本、被审对象、机械/专业语义/真实媒体三类证据边界、未决事项。 |
+| `visual-asset-prompt-design` inventory | 批次/场次范围、剧本版本与取用规则、已有资产复用边界。 |
+| `visual-asset-prompt-design` style.md | N2D-P10-T02 选型/转译方法、已选卡与版本、适用媒介、确认来源、已批准例外。 |
+| `visual-asset-prompt-design` 人物/场景/道具/静态特效出图稿 | 对应生成/设计方法与模板；剧本事实与专业设计补充分开；母版/变体继承关系；本目标的计划参考与绑定状态。 |
+| `visual-asset-prompt-design` 白模目标 | WB 触发依据、来源场/镜与入口状态、继承与明确不继承的内容。 |
+| `storyboard-development` 场分镜 | 实际采用的 DIR/CAM/BLOCK/ACT/EDIT/REAL/MARTIAL/FANTASY 等任务与方法、剧本及上游版本；不同专业责任落在对应小节。 |
+| `storyboard-development` 面板与预演附件 | 附件类型、用途、来源场/镜/相位与版本；要验证什么、不能验证什么；是否进入投喂。按五类文件分别写本类的覆盖声明与 panel_coverage。 |
+| 专业审查 | 被审对象与当前版本、审查方法与判据、证据范围、结论、责任方与复验去向。 |
+| `shot-prompt-design` UNIT-video.md | 对应生成段、`storyboard-development` 场/镜/相位版本与跨度、基础方法、已确认模型/画幅/模式约束；接线职责另见 wiring。 |
+| `shot-prompt-design` UNIT-wiring.md | 所属 UNIT、上游 inventory/片段及版本、适用范围；逐素材职责、状态、实际绑定仍按现有接线表。 |
+| `shot-prompt-design` UNIT-previs.md | 对应生成段/镜版本、人工预演用途、验证点与静态盲区、不进入视频参考输入。 |
+| `audio-editing-design` voice-profiles.md | N2D-P13-T01／N2D-P13-M01、说话身份覆盖范围、剧本与风格继承、纯文本/参考音频状态。 |
+| `audio-editing-design` UNIT-audio.md | 对应 UNIT/生成段版本、生成声与后期声归属、画面切点依据；不改 `editing-and-transition-design`；音乐/听审状态。 |
+| `ai-production-prompt-development` delivery.md／review.md | 覆盖范围与冻结版本、被审对象、机械/专业语义/真实媒体三类证据边界、未决事项。 |
 
 其他剧本开发域的产物不属于本契约的登记或资源范围；不得借用本目录契约。

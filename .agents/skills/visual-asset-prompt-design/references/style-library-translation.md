@@ -2,7 +2,7 @@
 
 extract 返回候选槽、卡版本、条件、风险、替代技法和适用分支；不是可直接投喂的成品。读取实际任务后逐槽取舍。导演名只用于选型；输出可见描述，不以姓名代替画面，不误删剧情人名。候选焦段、光比、帧率、天气、动作、特效不是固定要求或模型能力保证。示例不是剧情、素材或固定段号。
 
-|槽|P10静态资产|P11分镜|P12视频提示词|
+|槽|`visual-asset-prompt-design`静态资产|`storyboard-development`分镜|`shot-prompt-design`视频提示词|
 |---|---|---|---|
 |成像、形体|成像质感、身份比例|媒介及体态|画幅风格、核心人物|
 |影调、色彩、介质|实际光线、色彩、环境|空间、光源、摄影|风格、场景、时间轴增量|
@@ -13,7 +13,7 @@ extract 返回候选槽、卡版本、条件、风险、替代技法和适用分
 |参考职责|资产参考的实际继承与排除|空间及面板需求|生成段素材的实际接线|
 |针对禁项|必要排除项|风险判断|末尾必要禁项|
 
-P10固定资产模板：四格身份母版是基础；八格仅在确有造型或人物特征细节需求时追加，必须引用已有或明确规划的四格身份母版，固定背景与均匀照明不受肖像构图、剧情光覆盖；场景五格、母版、道具按既定模板；白模灰白，不继承最终材质或色彩。静态提示词不写动作过程、镜头运动。P11按实际动作、轴线、机位和光源选择技法，不设焦段或运镜配额；`storyboard-development/references/storyboard-and-previs.md#N2D-P11-TPL-PANEL`是面板事实源。P11按面板事实编译故事板预演提示词；P12按实际分镜及生成段编译视频提示词，`shot-prompt-design/references/video-prompt-template.md#N2D-P12-TPL-VIDEO-7`是唯一九标题视频正文：七主栏之间按固定位置嵌入 STYLE（八项）与 PERFORMANCE（四项）扩展槽，不能省略、另创第八/第九自由段或重排。P12 的 STYLE 八项（成像与形体、影调、色彩、空气介质、光学与构图、材质、特效语言、视觉例外）和 PERFORMANCE 四项（表演幅度与细节、动作动势与物理反馈、节奏与运动表现、摄影与表演配合）必须是从已确认 P10 基准转译的可执行正文，不得只写卡名或“沿用风格”；光影五要素、台词与声线锁同样按实际专业内容填写。实际台词、动作、道具优先于示例。参考职责由当前阶段的正式执行规范及实际素材用途确定，未挂载素材使用计划占位，不声称已经提供。P14按已确认基准及实际采用槽检查跨阶段一致性，不要求所有候选参数全部出现，不复制风格库或视频模板。
+`visual-asset-prompt-design`固定资产模板：四格身份母版是基础；八格仅在确有造型或人物特征细节需求时追加，必须引用已有或明确规划的四格身份母版，固定背景与均匀照明不受肖像构图、剧情光覆盖；场景五格、母版、道具按既定模板；白模灰白，不继承最终材质或色彩。静态提示词不写动作过程、镜头运动。`storyboard-development`按实际动作、轴线、机位和光源选择技法，不设焦段或运镜配额；`storyboard-development/references/storyboard-and-previs.md#N2D-P11-TPL-PANEL`是面板事实源。`storyboard-development`按面板事实编译故事板预演提示词；`shot-prompt-design`按实际分镜及生成段编译视频提示词，`shot-prompt-design/references/video-prompt-template.md#N2D-P12-TPL-VIDEO-7`是唯一九标题视频正文：七主栏之间按固定位置嵌入 STYLE（八项）与 PERFORMANCE（四项）扩展槽，不能省略、另创第八/第九自由段或重排。`shot-prompt-design` 的 STYLE 八项（成像与形体、影调、色彩、空气介质、光学与构图、材质、特效语言、视觉例外）和 PERFORMANCE 四项（表演幅度与细节、动作动势与物理反馈、节奏与运动表现、摄影与表演配合）必须是从已确认 `visual-asset-prompt-design` 基准转译的可执行正文，不得只写卡名或“沿用风格”；光影五要素、台词与声线锁同样按实际专业内容填写。实际台词、动作、道具优先于示例。参考职责由当前阶段的正式执行规范及实际素材用途确定，未挂载素材使用计划占位，不声称已经提供。`ai-production-prompt-development`按已确认基准及实际采用槽检查跨阶段一致性，不要求所有候选参数全部出现，不复制风格库或视频模板。
 
 ## P10 按专业资产对象转译
 
@@ -30,17 +30,17 @@ P10固定资产模板：四格身份母版是基础；八格仅在确有造型�
 
 ### 实际转译记录
 
-图外记录已确认卡标识及版本、适用媒介分支、资产对象、实际采用的候选槽、对应专业转译结果及正文落点；不适用项记录必要的取舍理由，不要求逐槽采用。转译结果必须结合真实资产事实写成可见描述，不能以导演名或卡片全文代替。衍生目标按 `visual-asset-prompt-design/references/master-reference-derivative-prompt-examples.md#N2D-P10-M10` 只补充母版未承载或本次改变的风格表现；稳定成像要求通过参考继承，不机械重复。`visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 负责交付与编译记录；P11—P14 按实际阶段职责继承已确认基准及有依据的变化，而非重新选择风格。
+图外记录已确认卡标识及版本、适用媒介分支、资产对象、实际采用的候选槽、对应专业转译结果及正文落点；不适用项记录必要的取舍理由，不要求逐槽采用。转译结果必须结合真实资产事实写成可见描述，不能以导演名或卡片全文代替。衍生目标按 `visual-asset-prompt-design/references/master-reference-derivative-prompt-examples.md#N2D-P10-M10` 只补充母版未承载或本次改变的风格表现；稳定成像要求通过参考继承，不机械重复。`visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 负责交付与编译记录；`storyboard-development`—`ai-production-prompt-development` 按实际阶段职责继承已确认基准及有依据的变化，而非重新选择风格。
 
 ## 跨阶段编译与验收接口
 
 - `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 交付编译使用 `style_ref`（id、version，适用时 branch、hybrid_roles，可选 sha256）；`style_translation` 为图外证据列表，每项包含 candidate_slot、candidate、translated_text、reason。转译证据必须具有明确 style_ref，且仅用于视觉编译；候选必须属于实际卡及阶段，转译文字必须出现在正文，理由不进入投喂正文。EVIDENCE_MATCHED 仅表示机械匹配；EVIDENCE_MISSING 不表示已验收。
-- P10、P11、P12 编译结果的 `style_baseline` 包含 id、version、sha256、branch、hybrid_roles。后续阶段以 `inherited_style` 声明继承，项目级编译以 `style_source_ref` 引用同工作线实际记录（scope、artifact_id、record_id、revision，可选 sha256）。DECLARED_MATCH 仅核对声明；RECORD_MATCHED 核对实际记录，不证明专业确认。专业执行须先核对来源是否为已确认基准，不得用任意记录替代。
-- P14 在交付来源引用中以 style_required 标明需要风格基准的视觉记录；默认同一风格范围，确有已确认的独立视觉范围才使用 style_group 和非空 style_group_reason。缺失、冲突、无效基线字段及无理由分组不得通过机械检查。专业验收仍核对实际采用项、变更依据及正文表现；非视觉记录不强制风格基准。
+- `visual-asset-prompt-design`、`storyboard-development`、`shot-prompt-design` 编译结果的 `style_baseline` 包含 id、version、sha256、branch、hybrid_roles。后续阶段以 `inherited_style` 声明继承，项目级编译以 `style_source_ref` 引用同工作线实际记录（scope、artifact_id、record_id、revision，可选 sha256）。DECLARED_MATCH 仅核对声明；RECORD_MATCHED 核对实际记录，不证明专业确认。专业执行须先核对来源是否为已确认基准，不得用任意记录替代。
+- `ai-production-prompt-development` 在交付来源引用中以 style_required 标明需要风格基准的视觉记录；默认同一风格范围，确有已确认的独立视觉范围才使用 style_group 和非空 style_group_reason。缺失、冲突、无效基线字段及无理由分组不得通过机械检查。专业验收仍核对实际采用项、变更依据及正文表现；非视觉记录不强制风格基准。
 - 上述记录、版本及证据均不进入投喂正文，不要求实际媒体已生成；白模仅允许参考职责与必要禁项的转译证据，不引入最终视觉风格。
 
 ## 可见语言组织
-先写适用目标、媒介与身份，再写实际光源方向、明暗关系、色彩、材质及必要空间关系；动作段补充主体、路径、接触、结果、机位及节奏；仅在剧情需要时写特效机制与反馈。禁项针对本任务的实际风险，不把源示例的固定事件或装饰带入。保留条件及例外；无法确定的参数由专业判断或用户确认，不虚构数值。P14核对实际采用项、版本及变更范围；机械通过不等于专业验收。
+先写适用目标、媒介与身份，再写实际光源方向、明暗关系、色彩、材质及必要空间关系；动作段补充主体、路径、接触、结果、机位及节奏；仅在剧情需要时写特效机制与反馈。禁项针对本任务的实际风险，不把源示例的固定事件或装饰带入。保留条件及例外；无法确定的参数由专业判断或用户确认，不虚构数值。`ai-production-prompt-development`核对实际采用项、版本及变更范围；机械通过不等于专业验收。
 
 ## 候选参数取舍与参考职责边界
 

@@ -420,9 +420,9 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             ("人物情绪与实际可见表演", "ACT"),
             ("真实空间、站位及行动路径", "BLOCK"),
             ("镜头组接与实际切点", "EDIT"),
-            ("静态资产身份及实体事实", "P10"),
-            ("具体声音与后期执行", "P13"),
-            ("视频生成段及提示词编译", "P12"),
+            ("静态资产身份及实体事实", "`visual-asset-prompt-design`"),
+            ("具体声音与后期执行", "`audio-editing-design`"),
+            ("视频生成段及提示词编译", "`shot-prompt-design`"),
             ("写实、武侠及玄幻动作机制", "REAL / MARTIAL / FANTASY"),
         )
         for object_name, owner in cases:
@@ -451,8 +451,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertIn("节拍等于镜头、面板、动作相位或生成段", mapping)
         self.assertIn("DIR 不直接决定 shot 的 camera", mapping)
         self.assertIn("N2D-P11-M07", review_contract)
-        self.assertIn("P10资产ID", review_contract)
-        self.assertIn("不以P11推断覆盖P10", review_contract)
+        self.assertIn("`visual-asset-prompt-design`资产ID", review_contract)
+        self.assertIn("不以`storyboard-development`推断覆盖`visual-asset-prompt-design`", review_contract)
         self.assertIn("不复制十大方法", coordinator)
         self.assertIn("不建立第二套导演分析事实源", coordinator)
         self.assertNotIn("generation_segment_id", mapping)

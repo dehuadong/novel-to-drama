@@ -53,7 +53,7 @@ class RealMethodBoundaryTests(unittest.TestCase):
     def test_style_index_is_role_bound_and_non_operational(self):
         styles = self.read("references/realistic-combat-style-index.md")
         for required in ("角色绑定优先", "主导身份与辅助特征", "风格详解卡：统一写作结构",
-                         "风格一致性诊断", "P10"):
+                         "风格一致性诊断", "visual-asset-prompt-design"):
             self.assertIn(required, styles)
         self.assertNotIn("### 12.1", styles)
         self.assertIn("不得提供、改写或迁移", styles)

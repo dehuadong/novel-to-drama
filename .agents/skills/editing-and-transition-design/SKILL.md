@@ -6,7 +6,7 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 # N2D-ENTRY-P11-EDIT｜P11 剪辑与转场专业技能
 
 
-本技能是纵向 P11 下的横向独立专业入口，不是新的纵向阶段。用户可直接指定镜头顺序、切点、转场、节奏、连续性、生成段边界或声画剪辑问题进入；不要求先完成P11整场T01—T05。剪辑专业方法可跨P11/P12/P13/P14提供剪辑判断，但不因此接管这些阶段的交付职责。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
+本技能是横向独立专业入口，不是新的纵向阶段。用户可直接指定镜头顺序、切点、转场、节奏、连续性、生成段边界或声画剪辑问题进入；不要求先完成`storyboard-development`整场T01—T05。剪辑专业方法可跨`storyboard-development`/`shot-prompt-design`/`audio-editing-design`/`ai-production-prompt-development`提供剪辑判断，但不因此接管这些阶段的交付职责。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
 
 **自然语言局部修订入口。** 用户以结果或感受描述问题时，先按 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 从当前状态和已登记产物定位对象、版本及修改层，再选上面的任务；不凭孤立词定专业。只读诊断不写回；只改表达不改变批准事实；修改本专业责任源须明确授权，只复核实际受影响下游。对象或授权不足时只问能分流的问题，不向用户索要内部编号；责任不在本专业时说明依据并转对应技能。 “转场突兀/节奏太拖”先核切点授权、相邻镜与段边界和声音意图；生成段边界或声桥不自动成为画面切点。
 
@@ -71,7 +71,7 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 
 ## 输入、输出与职责边界
 
-输入核对获准剧本与导演决定、镜头源稿及revision、镜/相位与实际生成段映射、有效状态事件、声音事实和本次授权。输出使用既有P11剪辑/镜头源稿及交接接口，不新建剪辑版世界状态账，也不将P12生成段等同于剪辑镜头或切点。
+输入核对获准剧本与导演决定、镜头源稿及revision、镜/相位与实际生成段映射、有效状态事件、声音事实和本次授权。输出使用既有`storyboard-development`剪辑/镜头源稿及交接接口，不新建剪辑版世界状态账，也不将`shot-prompt-design`生成段等同于剪辑镜头或切点。
 
 - 纯诊断/审查只提交证据、候选处理和影响，不写回。
 - 授权修订只修改剪辑责任源；涉及上游事实先回其专业责任方，使用既有版本与 `project affected` 追踪受影响成果，复验后恢复原任务。

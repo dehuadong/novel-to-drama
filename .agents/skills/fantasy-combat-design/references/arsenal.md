@@ -1,7 +1,7 @@
 # N2D-P11-FANTASY-M06｜法宝、武器与超自然招式
 
 ## 1. 调用与事实约束
-法宝、超自然兵器及招式设计、诊改、审查必须读取 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01` 和本文件；角色场景预设任务必须读取本目录对应预设资源。先核对正式剧本、角色能力、P10兵器母版、持有关系、风格及当前P11状态。名称只是索引，不赋予角色新能力。现实身体动作交 `realistic-combat-design/SKILL.md#N2D-ENTRY-P11-REAL`，武侠物理兵器与借力身法交 `martial-combat-design/SKILL.md#N2D-ENTRY-P11-MARTIAL`；同场超自然机制由 `fantasy-combat-design/SKILL.md#N2D-ENTRY-P11-FANTASY` 负责，不以题材或关键词整场单选。复杂动作必须完整读取 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD 和 N2D-P11-TPL-ACTION。现实伤害操作、要害、关节锁及绞技细节不进入招式设计。
+法宝、超自然兵器及招式设计、诊改、审查必须读取 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01` 和本文件；角色场景预设任务必须读取本目录对应预设资源。先核对正式剧本、角色能力、`visual-asset-prompt-design`兵器母版、持有关系、风格及当前`storyboard-development`状态。名称只是索引，不赋予角色新能力。现实身体动作交 `realistic-combat-design/SKILL.md#N2D-ENTRY-P11-REAL`，武侠物理兵器与借力身法交 `martial-combat-design/SKILL.md#N2D-ENTRY-P11-MARTIAL`；同场超自然机制由 `fantasy-combat-design/SKILL.md#N2D-ENTRY-P11-FANTASY` 负责，不以题材或关键词整场单选。复杂动作必须完整读取 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD 和 N2D-P11-TPL-ACTION。现实伤害操作、要害、关节锁及绞技细节不进入招式设计。
 
 ## 2. 法宝机制设计
 逐项确定实体身份、持有者、初始形态、能力依据、触发、可见能量载体、空间关系、作用对象、反馈、结束状态及后续承接。只在设定存在时描述消耗、冷却、变形、独立飞行、器灵、召回、损坏或修复。先确认实体运动和能量运动是否相同，再决定附着、脱体、聚集或移动气场；必须读取 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02` 对应方法。混合场景用已确认的符文、光效、材质或环境反馈表现能力开启和收敛，不强制发光、悬石或切镜。身体动作的意图、起势、过程、接触反馈、惯性与后续状态必须可解释，不复制现实攻击操作链。变形及群战必读 `fantasy-combat-design/references/battlefield.md#N2D-P11-FANTASY-M05`；法阵、巨物、群剑必读 `fantasy-combat-design/references/scale-and-domains.md#N2D-P11-FANTASY-M04` 对应资源。

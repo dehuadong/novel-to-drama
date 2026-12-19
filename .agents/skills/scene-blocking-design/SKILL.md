@@ -6,9 +6,9 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 # N2D-ENTRY-P11-BLOCK｜P11 场面调度专业技能
 
 
-本技能是纵向 P11 下的横向独立专业入口，不是新的纵向阶段。用户可直接要求调整人物站位、走位、空间关系、群像、道具交接或跨镜连续性；不要求先完成P11整场T01—T05。整场导演意图由 `storyboard-development` 整场导演协调，本技能负责获准行为在真实空间中的可执行性与关系表达。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
+本技能是横向独立专业入口，不是新的纵向阶段。用户可直接要求调整人物站位、走位、空间关系、群像、道具交接或跨镜连续性；不要求先完成`storyboard-development`整场T01—T05。整场导演意图由 `storyboard-development` 整场导演协调，本技能负责获准行为在真实空间中的可执行性与关系表达。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
 
-**自然语言局部修订入口。** 用户以结果或感受描述问题时，先按 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 从当前状态和已登记产物定位对象、版本及修改层，再选上面的任务；不凭孤立词定专业。只读诊断不写回；只改表达不改变批准事实；修改本专业责任源须明确授权，只复核实际受影响下游。对象或授权不足时只问能分流的问题，不向用户索要内部编号；责任不在本专业时说明依据并转对应技能。 “站位奇怪/交接没接稳”先核 P10 固定空间与道具、调度路径承托、表演动作与 CAM 投影，不把画框位置当世界位置。
+**自然语言局部修订入口。** 用户以结果或感受描述问题时，先按 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 从当前状态和已登记产物定位对象、版本及修改层，再选上面的任务；不凭孤立词定专业。只读诊断不写回；只改表达不改变批准事实；修改本专业责任源须明确授权，只复核实际受影响下游。对象或授权不足时只问能分流的问题，不向用户索要内部编号；责任不在本专业时说明依据并转对应技能。 “站位奇怪/交接没接稳”先核 `visual-asset-prompt-design` 固定空间与道具、调度路径承托、表演动作与 CAM 投影，不把画框位置当世界位置。
 
 ## N2D-P11-BLOCK-T01｜任务入口
 
@@ -35,7 +35,7 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 | 权力、亲疏、压迫、控制、对峙、逃避或关系空间化 | `references/power-geometry-and-relationships.md`（`N2D-P11-BLOCK-M03`） |
 | 多人互动、对话群像、旁听/围观、背景事务、群众反应或群体路径 | `references/crowd-behavior-direction.md`（`N2D-P11-BLOCK-M04`） |
 | 关键道具拾取、放置、递交、换手、持有、穿戴、承托、损毁或实例连续性 | `references/prop-interaction-and-state.md`（`N2D-P11-BLOCK-M05`） |
-| 跨镜/跨场空间连续性、站位漂移修订、P12空间反馈或跨段交接 | `references/spatial-continuity-and-review.md`（`N2D-P11-BLOCK-M06`）及实际场镜/状态源 |
+| 跨镜/跨场空间连续性、站位漂移修订、`shot-prompt-design`空间反馈或跨段交接 | `references/spatial-continuity-and-review.md`（`N2D-P11-BLOCK-M06`）及实际场镜/状态源 |
 | 涉及人物、道具、场景实例动态变化 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`、`N2D-P11-TPL-SPACE`和实际状态源 |
 | 固定空间/白模、多层多区或明确要求轴测调度输入 | `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`（`N2D-P10-M08`）及唯一白模模板 `N2D-P10-TPL-WHITE-BLOCK` |
 | 机位侧、画框左右、过肩、轴线或摄影可见性 | 调用 `cinematography-design` 及其摄影几何方法；先复原真实站位再判断投影 |
@@ -44,7 +44,7 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 
 ## 独立任务资源装配与专业协作
 
-三个独立任务均通过 ``scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`` 的资源依赖闭包读取 `scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`、`scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`、世界状态契约、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`。T01设计任务与T03专业审查将 ``scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06`` 作为必需资源；T02仅在实际涉及跨镜/跨场/跨段、空间连续性或调度交付时，将 `spatial_continuity=true` 并装配 ``scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06``。跨段交接另按 `segment_boundary=true` 装配 P12 边界方法与模板。条件可同时成立，不互斥；未提供的可选条件按未触发处理，布尔值以外的值由任务定义拒绝。
+三个独立任务均通过 ``scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`` 的资源依赖闭包读取 `scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`、`scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`、世界状态契约、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`。T01设计任务与T03专业审查将 ``scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06`` 作为必需资源；T02仅在实际涉及跨镜/跨场/跨段、空间连续性或调度交付时，将 `spatial_continuity=true` 并装配 ``scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06``。跨段交接另按 `segment_boundary=true` 装配 `shot-prompt-design` 边界方法与模板。条件可同时成立，不互斥；未提供的可选条件按未触发处理，布尔值以外的值由任务定义拒绝。
 
 T02以 `diagnosis` 模式执行只读诊断、T03执行 `review` 模式时，必须登记独立 `professional_review` 证据；两者必需读取 `n2d-p11-professional-review-evidence`。T02以 `revision` 模式执行授权修订时，该资源虽随T02任务装配，但修订过程不因此被记作一次独立诊断或审查。完整跨专业协作契约 `n2d-p11-professional-review-contract` 仍仅在 `cross_professional_review=true` 时装配。
 
@@ -65,7 +65,7 @@ T02以 `diagnosis` 模式执行只读诊断、T03执行 `review` 模式时，必
 | `beat_template` | 条件 | 条件 | 条件 | `n2d-p11-tpl-beat` → `N2D-P11-TPL-BEAT` | 正式节拍模板确实用于当前交付时 |
 | `shot_template` | 条件 | 条件 | 条件 | `n2d-p11-tpl-shot` → `N2D-P11-TPL-SHOT` | 正式镜头模板确实用于当前交付时 |
 | `storyboard_previsualization` | 条件 | 条件 | 条件 | `n2d-p11-m08` → `N2D-P11-M08`；`n2d-p11-tpl-panel` → `N2D-P11-TPL-PANEL` | 面板预演、镜头/相位映射确实进入任务时 |
-| `segment_boundary` | 条件P12 | 条件BLOCK+P12 | 条件P12 | `n2d-p11-block-m06` → `N2D-P11-BLOCK-M06`；`n2d-p12-m06` → `N2D-P12-M06`；`n2d-p12-tpl-boundary` → `N2D-P12-TPL-BOUNDARY` | 跨生成段交接或P12空间反馈涉及段缝；T01/T03的 `N2D-P11-BLOCK-M06`已基线加载，T02由此条件加载 |
+| `segment_boundary` | 条件`shot-prompt-design` | 条件BLOCK+`shot-prompt-design` | 条件`shot-prompt-design` | `n2d-p11-block-m06` → `N2D-P11-BLOCK-M06`；`n2d-p12-m06` → `N2D-P12-M06`；`n2d-p12-tpl-boundary` → `N2D-P12-TPL-BOUNDARY` | 跨生成段交接或`shot-prompt-design`空间反馈涉及段缝；T01/T03的 `N2D-P11-BLOCK-M06`已基线加载，T02由此条件加载 |
 | `upstream_recovery` | 条件 | 条件 | 条件 | `n2d-p11-professional-review-contract`（`storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`） | 跨阶段/跨任务回退与原任务恢复；横向实例/恢复规则沿用基础必读契约 |
 | T02 `diagnosis` / T03 `review` | 不适用 | 必需证据规则 | 必需证据规则 | `n2d-p11-professional-review-evidence` → `N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE` | T02诊断与T03审查登记独立 `professional_review` artifact；T02 revision不冒充诊断/审查 |
 
@@ -73,7 +73,7 @@ T02以 `diagnosis` 模式执行只读诊断、T03执行 `review` 模式时，必
 
 ## 输入、输出与职责边界
 
-输入核对正式剧本、导演场/节拍目标、P10人物/场景/道具资产版本及固定结构、画幅、P11有效入口状态与实际镜头源稿。输出沿用既有场/节拍/镜头、空间、状态事件和模板，不另建人物账、道具账、空间账或群像账。
+输入核对正式剧本、导演场/节拍目标、`visual-asset-prompt-design`人物/场景/道具资产版本及固定结构、画幅、`storyboard-development`有效入口状态与实际镜头源稿。输出沿用既有场/节拍/镜头、空间、状态事件和模板，不另建人物账、道具账、空间账或群像账。
 
 - 纯诊断/审查只报告事实证据、分歧、影响与建议，不写回。
 - 授权修订只修改调度责任源；正式动态状态由N2D-P11-M07维护，专业建议不得直接成为状态事实。使用 `project affected` 分析实际依赖，按原判据复验并恢复原任务。

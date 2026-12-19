@@ -235,7 +235,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("P12-video-prompts/", p12)
         self.assertIn("project query", p12)
         self.assertIn("project affected", p12)
-        self.assertIn("生成段重组不自动修改P11", p12)
+        self.assertIn("生成段重组不自动修改`storyboard-development`", p12)
         preview = (SKILL_ROOT / "shot-prompt-design/references/storyboard-previsualization.md").read_text(encoding="utf-8")
         self.assertIn("N2D-P12-T02", preview)
         self.assertNotIn("按需", preview)
@@ -346,7 +346,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                          [("REAL", "02"), ("MARTIAL", "02"), ("FANTASY", "02")])
         contract = workflow.split("## N2D-P11-HORIZONTAL-CALL-CONTRACT｜P11横向调用契约", 1)[1]
         for term in ("纯诊断与审查", "professional-review-contract.md", "N2D-P11-BLOCK-T02",
-                     "N2D-P11-CAM-T02", "仅编译错误留在P12", "project affected", "恢复原任务及原位置"):
+                     "N2D-P11-CAM-T02", "仅编译错误留在`shot-prompt-design`", "project affected", "恢复原任务及原位置"):
             self.assertIn(term, contract)
 
     def test_p11_resource_triggers_are_explicit_and_fail_closed(self):

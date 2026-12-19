@@ -14,4 +14,4 @@ python "<SKILLS_DIR>/drama-director/scripts/drama.py" update-state --config FILE
 python "<SKILLS_DIR>/drama-director/scripts/drama.py" recover --config FILE
 ```
 
-默认 dry-run，只有 --apply 写入；已有配置、状态与产物不覆盖。成功退出码 0，错误退出码 1，JSON status/result 或 code/message；--help 输出帮助。recover 只读取本总控配置和状态，不自动推进阶段。P1—P9 专业任务继续按各阶段技能正文和资源执行，无统一机械任务注册表。
+默认 dry-run，只有 --apply 写入；已有配置、状态与产物不覆盖。成功退出码 0，错误退出码 1，JSON status/result 或 code/message；--help 输出帮助。recover 只读取本总控配置和状态，不自动推进阶段。`original-work-research`—`ai-screenplay-development` 专业任务继续按各阶段技能正文和资源执行，无统一机械任务注册表。

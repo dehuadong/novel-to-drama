@@ -2,7 +2,7 @@
 
 ## 1. 适用条件与职责
 
-涉及关键道具拾放、递交、夺取、换手、持有、使用、穿戴增减，或物体接触、承托、损毁及其他跨镜持续状态时，使用本模块。先读取获准剧本、实际场/镜/相位及版本、P10资产引用、P11有效入口与状态事件；任何此类状态任务必须同时读取 `scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE` 及适用空间模板。涉及路径/可达性时完整读取 `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`；涉及跨镜/跨场/跨段连续性、交付或影响复验时完整读取 `scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06`；跨专业返修、影响分析和原任务恢复时读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`；涉及表演、动作机制、摄影投影、光影或术法时调用对应专业完整方法。
+涉及关键道具拾放、递交、夺取、换手、持有、使用、穿戴增减，或物体接触、承托、损毁及其他跨镜持续状态时，使用本模块。先读取获准剧本、实际场/镜/相位及版本、`visual-asset-prompt-design`资产引用、`storyboard-development`有效入口与状态事件；任何此类状态任务必须同时读取 `scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE` 及适用空间模板。涉及路径/可达性时完整读取 `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`；涉及跨镜/跨场/跨段连续性、交付或影响复验时完整读取 `scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06`；跨专业返修、影响分析和原任务恢复时读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`；涉及表演、动作机制、摄影投影、光影或术法时调用对应专业完整方法。
 
 | 责任源 | 本模块的边界 |
 |---|---|
@@ -19,7 +19,7 @@
 
 ### 2.1 先区分资产和实体实例
 
-通过项目现有资产/alias查询及真实 source_locator 定位P10资料，核对稳定资产身份、版本、外观、材质和固定形态；再从P11入口及有效事件确认本场实际实例、数量和当前态。
+通过项目现有资产/alias查询及真实 source_locator 定位`visual-asset-prompt-design`资料，核对稳定资产身份、版本、外观、材质和固定形态；再从`storyboard-development`入口及有效事件确认本场实际实例、数量和当前态。
 
 - 同一资产可以对应多个有依据的实体实例；同一实例的多角度图、场景图和道具参考不因此成为多个实例，未生成的计划素材也不构成第二实体或实际媒体证据。
 - 分别核对实际存在数量与当前可见数量；镜外、遮挡或未入画不等于不存在。
@@ -77,7 +77,7 @@
 
 ## 5. 穿戴及持续状态
 
-P10资产外观不意味着物品始终穿戴在人物身上。P11按真实穿戴关系、持有关系及有效状态事件承接；穿戴物脱离人物后，物件与人物本体分别核对。
+`visual-asset-prompt-design`资产外观不意味着物品始终穿戴在人物身上。`storyboard-development`按真实穿戴关系、持有关系及有效状态事件承接；穿戴物脱离人物后，物件与人物本体分别核对。
 
 | 状态类型 | 适用的前后态与依据 |
 |---|---|
@@ -101,23 +101,23 @@ P10资产外观不意味着物品始终穿戴在人物身上。P11按真实穿�
 - **烟雾/雨/尘等介质**：真实来源、位置/分布、运动、持续与解除；不无因产生或消失。
 - **持续特效/异常尺度**：对应专业确认机制、状态及参照物；BLOCK只承接空间条件，不新增能力、破坏或尺度事实。
 
-场初读取有效基准与当前状态，镜内只提出真实变化，出口由入口和有效事件推导；跨场继承仍有效事实，并核对新空间及时序。无状态变化不建空事件。固定光源、地标及尺度参照不能因画面清晰度变化而删除；需修改P10固定资产时回其责任源。
+场初读取有效基准与当前状态，镜内只提出真实变化，出口由入口和有效事件推导；跨场继承仍有效事实，并核对新空间及时序。无状态变化不建空事件。固定光源、地标及尺度参照不能因画面清晰度变化而删除；需修改`visual-asset-prompt-design`固定资产时回其责任源。
 
 ## 7. 交接、诊断与复验
 
-沿用现有P11场/节拍/镜/相位、blocking、camera、state_events及N2D-P11-TPL-STATE、N2D-P11-TPL-SHOT、N2D-P11-TPL-SPACE。只交接本任务需要的资产/实例引用、当前态、真实交互变化及有效事件引用；不复制人物账、场景账、道具账、JSON或状态字段。
+沿用现有`storyboard-development`场/节拍/镜/相位、blocking、camera、state_events及N2D-P11-TPL-STATE、N2D-P11-TPL-SHOT、N2D-P11-TPL-SPACE。只交接本任务需要的资产/实例引用、当前态、真实交互变化及有效事件引用；不复制人物账、场景账、道具账、JSON或状态字段。
 
 `shot-prompt-design`按N2D-P12-M05七段式及N2D-P12-M06连续性方法编译：净初态表达当前有效位置/持有/穿戴，时间轴表达真实变化，段末引用实际 `storyboard-development` 出口状态。不得把管理表或专业分析投喂，不提前写入段中状态，不把段界当作状态重置。具体素材接线、模型语法和参数归`shot-prompt-design`。
 
 定位真实场/镜/相位、资产/状态/源稿版本、获准任务、症状及直接证据；区分已确认缺陷、待核实、优化和不适用。按责任回退：
 
-- 资产身份、固定外观/结构/材质或必要变体→P10；
+- 资产身份、固定外观/结构/材质或必要变体→`visual-asset-prompt-design`；
 - 实例、持有、接触/承托及动态事实建议→BLOCK / N2D-P11-M07责任方确认；
 - 人物表演、动作机制、受力、伤损与结果→ACT / 对应动作专业；
 - 信息面、机位、遮挡及可见性→CAM；
 - 剧情事件、秘密信息或结果不明确→剧本责任方/用户；
 - 跨镜/跨场/跨段连续性、依赖影响及原任务恢复→N2D-P11-BLOCK-M06；
-- 七段式、素材接线与生成段编译→P12。
+- 七段式、素材接线与生成段编译→`shot-prompt-design`。
 
 纯诊断不写回。仅在明确授权后修改责任源中的指定对象；正式动态状态仍由N2D-P11-M07责任方写回。沿用现有 project affected、实际revision和依赖关系追踪受影响镜头/相位、状态事件及下游产物，修订后回原任务复验实例身份、承托顺序、前后态、持续状态、可见性和引用。未知依赖不得宣称无影响；文本检查不能证明真实接触、动力、材质或成片连续性。
 

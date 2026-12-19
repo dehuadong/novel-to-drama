@@ -2,7 +2,7 @@
 所属模块：N2D-P11-FANTASY-M06（模块定义见同目录 arsenal.md）。
 
 ## 1. 调用与选择
-设计、诊改、审查角色动作签名、场景表现或玄幻视觉风格时，必须读取 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`、本文件对应类别及正式剧本、P10人物/兵器/场景母版与风格卡、当前P11状态。涉及法宝或招式必须同时读取 arsenal.md；涉及能量材质必读 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`，摄影必读 `fantasy-combat-design/references/camera-and-close-action.md#N2D-P11-FANTASY-M03` 和 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01（含第10节）。
+设计、诊改、审查角色动作签名、场景表现或玄幻视觉风格时，必须读取 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`、本文件对应类别及正式剧本、`visual-asset-prompt-design`人物/兵器/场景母版与风格卡、当前`storyboard-development`状态。涉及法宝或招式必须同时读取 arsenal.md；涉及能量材质必读 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`，摄影必读 `fantasy-combat-design/references/camera-and-close-action.md#N2D-P11-FANTASY-M03` 和 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01（含第10节）。
 以下均为可选择、可组合、可舍弃的专业参考，不是项目角色、资产、默认风格或题材路由。先确定人物性格、行动意图、能力与空间，再选择动作节奏、视觉签名、环境反馈。物理武学交 N2D-ENTRY-P11-REAL 或 N2D-ENTRY-P11-MARTIAL，超自然部分交 N2D-ENTRY-P11-FANTASY；不由预设名称决定路由。
 
 ## N2D-P11-FANTASY-PRESET-CHARACTER｜2. 九类角色动作签名

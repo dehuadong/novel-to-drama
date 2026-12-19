@@ -2,11 +2,11 @@
 
 ## 适用条件与专业边界
 
-调度交付、跨镜/跨场/跨集连续性审查、站位漂移诊改及P12空间反馈，必须完整读取本模块、`scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`和`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`；按`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T01`设计、`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T02`诊改或`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T03`审查。纯诊断和审查只报告证据、影响及建议。
+调度交付、跨镜/跨场/跨集连续性审查、站位漂移诊改及`shot-prompt-design`空间反馈，必须完整读取本模块、`scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`和`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`；按`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T01`设计、`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T02`诊改或`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T03`审查。纯诊断和审查只报告证据、影响及建议。
 
 按问题补齐专业方法：空间拓扑、路径、出入口及可达性读取`scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`；关系意图读取`scene-blocking-design/references/power-geometry-and-relationships.md#N2D-P11-BLOCK-M03`；群像与信息接收读取`scene-blocking-design/references/crowd-behavior-direction.md#N2D-P11-BLOCK-M04`；道具实例、交接、承托、穿戴读取`scene-blocking-design/references/prop-interaction-and-state.md#N2D-P11-BLOCK-M05`。机位侧、画框方位、轴线和视线匹配读取`cinematography-design/references/camera-geometry-and-axis.md#N2D-P11-CAM-M02`，先复原世界站位再核摄影投影；静态结构和资产身份回`visual-asset-prompt-design`，白模条件读取`visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`。跨生成段交接读取`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-TPL-BOUNDARY`及实际相邻段映射。跨专业返修和影响分析沿用`storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。
 
-职责边界：N2D-P11-M07是动态世界状态事实源；本模块负责跨时刻推演、连续性判断及影响定位，不另建状态源或时间账。CAM负责摄影投影，不改变世界位置；EDIT负责实际剪辑切点、省略和转场决策，本模块判断空间因果是否成立，不擅自插切或改剧情。P12负责七段式、生成段映射和素材接线，本模块提供可核实的空间事实与边界交接，不重定生成策略、模型能力或段界规则。P10负责静态结构和资产身份；ACT/动作专业负责表演、动作机制及受力结果；剧本事实冲突回剧本责任方/用户裁定。
+职责边界：N2D-P11-M07是动态世界状态事实源；本模块负责跨时刻推演、连续性判断及影响定位，不另建状态源或时间账。CAM负责摄影投影，不改变世界位置；EDIT负责实际剪辑切点、省略和转场决策，本模块判断空间因果是否成立，不擅自插切或改剧情。`shot-prompt-design`负责七段式、生成段映射和素材接线，本模块提供可核实的空间事实与边界交接，不重定生成策略、模型能力或段界规则。`visual-asset-prompt-design`负责静态结构和资产身份；ACT/动作专业负责表演、动作机制及受力结果；剧本事实冲突回剧本责任方/用户裁定。
 
 ## 一、从最后可信状态回溯：入口—事件—出口
 
@@ -58,17 +58,17 @@
 - **在场者与路径：** 谁留在何处、面向何方、姿态和事务如何延续；谁经何处进退、画外人物如何再次出现，以及变化成立的依据。
 - **实体与持续状态：** 持有者、自身手位、接触面、落点、穿戴、伤损及剧情相关信息面的朝向/可读范围；持续声源只交代位置、变化和人物反应依据。
 
-后段开头须能用具体事实说明当前初态。P12负责段内事件时间和参考接线；EDIT负责剪辑实现，P13负责声音实现。独立生成的动作接缝只标为计划及风险，不能声称已匹配。没有实拍/生成素材时可完成文字设计，但未提供的尾帧、参考图及实际效果不得作为核验依据。
+后段开头须能用具体事实说明当前初态。`shot-prompt-design`负责段内事件时间和参考接线；EDIT负责剪辑实现，`audio-editing-design`负责声音实现。独立生成的动作接缝只标为计划及风险，不能声称已匹配。没有实拍/生成素材时可完成文字设计，但未提供的尾帧、参考图及实际效果不得作为核验依据。
 
 ## 五、诊断、授权修订与原任务复验
 
 先保留原请求、任务位置和版本，定位最早异常的场/镜/相位/实体及两侧证据，说明应有状态、实际描述、差异、影响和未决条件；先排除有意遮挡、误导、合法时间省略和换轴。
 
 按首个分歧回退责任源：
-- 静态门窗、固定结构或资产身份错误→P10；
-- 路径、站位、接触及动态事件错误→P11调度及N2D-P11-M07责任方；
+- 静态门窗、固定结构或资产身份错误→`visual-asset-prompt-design`；
+- 路径、站位、接触及动态事件错误→`storyboard-development`调度及N2D-P11-M07责任方；
 - 世界关系正确而画面可见侧/机位错误→CAM；
-- 仅段首文字、引用范围或素材映射错误→P12；
+- 仅段首文字、引用范围或素材映射错误→`shot-prompt-design`；
 - 实际切点、省略或转场决策→EDIT；
 - 表演、动作机制、受力与结果→ACT/对应动作专业；
 - 剧本事实冲突或冻结决定→剧本责任方/用户。

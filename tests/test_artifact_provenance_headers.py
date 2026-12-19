@@ -10,8 +10,8 @@ class ArtifactProvenanceHeaderContractTests(unittest.TestCase):
         content = resource("production-delivery-contract")["content"]
         self.assertIn("制作产物文档头（人读）", content)
         for phrase in ("权威源", "输入来源", "资产引用", "不写空栏", "可复制纯文本提示词块外",
-                       "P10 style.md", "P11 场分镜", "P12 UNIT-wiring.md",
-                       "P13 voice-profiles.md", "P14 delivery.md"):
+                       "`visual-asset-prompt-design` style.md", "`storyboard-development` 场分镜", "`shot-prompt-design` UNIT-wiring.md",
+                       "`audio-editing-design` voice-profiles.md", "`ai-production-prompt-development` delivery.md"):
             self.assertIn(phrase, content)
 
     def test_each_production_stage_skill_points_to_the_shared_header_contract(self):

@@ -2,7 +2,7 @@
 
 ## 1. 职责与调用
 
-本模块规定ACT交付、诊断、审查和复验的最小契约；不重复ACT核心及专项表演方法，也不替代P11整场审查。所有ACT任务必读 `acting-performance-design/references/core.md#N2D-P11-ACT-M01`、`acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`；其他方法按 SKILL.md 中的明确触发条件装配。
+本模块规定ACT交付、诊断、审查和复验的最小契约；不重复ACT核心及专项表演方法，也不替代`storyboard-development`整场审查。所有ACT任务必读 `acting-performance-design/references/core.md#N2D-P11-ACT-M01`、`acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`；其他方法按 SKILL.md 中的明确触发条件装配。
 
 涉及动态世界状态时读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`；涉及跨专业返修、授权、影响分析或原任务恢复时读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。
 
@@ -11,16 +11,16 @@
 开始任务前确认：
 
 - 正式剧本revision及场/段落定位、台词原文和说话人；
-- 角色稳定ID、P10资产版本及已确认身体事实；
+- 角色稳定ID、`visual-asset-prompt-design`资产版本及已确认身体事实；
 - 既有表演源稿、节拍/镜头ID及revision；
 - 实际入口状态、必要的动态状态源和镜头可见条件；
 - 本次任务类型、范围及修订授权。
 
-正式剧本维护事件、人物关系和对白事实；P10维护身份、外观及静态资产；N2D-P11-M07维护动态状态；ACT资源维护表演方法。诊断意见和交付摘要不是事实源。
+正式剧本维护事件、人物关系和对白事实；`visual-asset-prompt-design`维护身份、外观及静态资产；N2D-P11-M07维护动态状态；ACT资源维护表演方法。诊断意见和交付摘要不是事实源。
 
 ## 3. 交付方式
 
-沿用既有P11源稿和模板，不新增表演台账、机器Schema或重复字段。
+沿用既有`storyboard-development`源稿和模板，不新增表演台账、机器Schema或重复字段。
 
 **设计交付**只补充当前对象所需的可见表演：角色/镜头定位、行为目标或触发、身体/面部动作、发声与听者反应、必要的入口/出口余态及跨专业依赖。使用节拍、动作、镜头或状态模板时，引用 storyboard-development 对应模板正本，不复制其字段定义。
 
@@ -32,7 +32,7 @@
 - 责任源、影响范围和最小处理建议；
 - 验证状态、未验证项及所需授权。
 
-内部目标/战术分析、AU编号、强度标签、诊断代码和模板不进入P12投喂正文；P12只消费已批准的可见表演事实。
+内部目标/战术分析、AU编号、强度标签、诊断代码和模板不进入`shot-prompt-design`投喂正文；`shot-prompt-design`只消费已批准的可见表演事实。
 
 ## 4. 诊断与修订
 
@@ -63,15 +63,15 @@
 | 问题归属 | 交接对象 | ACT提供 |
 |---|---|---|
 | 剧本事件、关系、对白 | 剧本责任方 | 原文定位与冲突证据 |
-| 身份、外观、服饰 | P10 | 角色资产ID及受影响表演 |
+| 身份、外观、服饰 | `visual-asset-prompt-design` | 角色资产ID及受影响表演 |
 | 位置、姿态、持物等动态事实 | N2D-P11-M07 | 状态差异及因果证据 |
 | 叙事意图/整场节拍 | DIR / N2D-P11-M01 | 表演影响与必要需求 |
 | 空间、群像 | BLOCK | 个体反应与信息可达性需求 |
 | 机位、景别、运镜、可见性 | CAM | 表演细节及可见性约束 |
 | 切点、组接、剪辑节奏 | EDIT | 反应时机和承载证据 |
 | 写实/武侠/玄幻动作机制 | REAL / MARTIAL / FANTASY | 演员可见反应，不修改机制 |
-| 声音身份、配音及后期制作 | P10 / P13 | 逐场发声意图，不覆盖声音事实 |
-| 生成段、提示词和模型编译 | P12 | 已批准的可见表演事实 |
+| 声音身份、配音及后期制作 | `visual-asset-prompt-design` / `audio-editing-design` | 逐场发声意图，不覆盖声音事实 |
+| 生成段、提示词和模型编译 | `shot-prompt-design` | 已批准的可见表演事实 |
 
 跨专业变更遵循专业评审契约。资源读取、专业调用、结论消费和授权修改分别处理，不在本模块重复描述对方的工作流。
 

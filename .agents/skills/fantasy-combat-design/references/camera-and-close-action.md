@@ -4,7 +4,7 @@
 
 本模块把N2D-P11-FANTASY-M02已确认的超自然机制转化为观众可辨认的视觉信息：来源、作用对象、传播/变化过程、空间尺度、反馈及后态。它保留超自然现象和近身法武的专项观察要求，不定义通用景别、机位、焦段、构图、画幅、运镜、光影或镜间剪辑方法。
 
-通用摄影方法唯一归N2D-ENTRY-P11-CAM（`cinematography-design`）。本模块提出视觉信息需求；具体机位几何、摄影机路径、光学、画框与光影，按问题调用N2D-ENTRY-P11-CAM对应方法。N2D-ENTRY-P11-BLOCK提供空间与主体路径，N2D-ENTRY-P11-ACT提供表演反应，N2D-P11-M07维护动态状态；N2D-ENTRY-P11-EDIT决定镜间组接，P12负责模型表达，P13负责声音。
+通用摄影方法唯一归N2D-ENTRY-P11-CAM（`cinematography-design`）。本模块提出视觉信息需求；具体机位几何、摄影机路径、光学、画框与光影，按问题调用N2D-ENTRY-P11-CAM对应方法。N2D-ENTRY-P11-BLOCK提供空间与主体路径，N2D-ENTRY-P11-ACT提供表演反应，N2D-P11-M07维护动态状态；N2D-ENTRY-P11-EDIT决定镜间组接，`shot-prompt-design`负责模型表达，`audio-editing-design`负责声音。
 
 ## 2. 超自然视觉信息检查
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | 来源与作用对象 | 效果来自何处、作用于谁/何物 | N2D-P11-FANTASY-M02 / 剧本 |
 | 传播与范围 | 已确认的方向、覆盖范围、持续方式及空间关系 | N2D-P11-FANTASY-M02 / N2D-ENTRY-P11-BLOCK |
-| 可见变化 | 观众应辨认的形态、亮度、颜色、轮廓或阶段变化 | N2D-P11-FANTASY-M02 / P10资产 |
+| 可见变化 | 观众应辨认的形态、亮度、颜色、轮廓或阶段变化 | N2D-P11-FANTASY-M02 / `visual-asset-prompt-design`资产 |
 | 反馈与结果 | 对象、护罩、环境或人物出现了哪些已确认反应 | N2D-P11-FANTASY-M02 / N2D-ENTRY-P11-ACT / N2D-P11-M07 |
 | 后态与连续 | 效果是否持续、消散、失效或留有痕迹 | N2D-P11-M07 / 当前状态源 |
 
@@ -45,13 +45,13 @@
 | 失效态 | 剧本/机制已确认的失效表现及实际后果 | 不自动增加伤损、战败或环境破坏 |
 | 余效/消散态 | 持续、减弱、消失或残留的可见状态 | 不凭摄影效果新增实体或永久状态 |
 
-微反馈可以包括已确认的护具/服饰变化、能量轮廓、光照变化或人物反应；必须有对应机制、资产和状态依据。`acting-performance-design/SKILL.md#N2D-ENTRY-P11-ACT`负责表演，P10提供静态资产，`fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`确认机制，`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`确认状态。
+微反馈可以包括已确认的护具/服饰变化、能量轮廓、光照变化或人物反应；必须有对应机制、资产和状态依据。`acting-performance-design/SKILL.md#N2D-ENTRY-P11-ACT`负责表演，`visual-asset-prompt-design`提供静态资产，`fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`确认机制，`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`确认状态。
 
 超常气流、尾流或扩散前缘仅在机制明确支持且有可见原因时呈现；不得把空气扰动当作额外攻击或无源特效。声音反馈交`audio-editing-design`。
 
 ## N2D-P11-FANTASY-CAMERA-STATE｜6. 状态、协作与诊改
 
-涉及动态术法、实体状态、持续效果或跨镜继承时，读取`world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、当前状态源及相关P10资产。提议注明实体、场镜/相位、前态、可见原因、后态与依据，由`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`责任方确认写回；切镜不重置状态，不另建账。
+涉及动态术法、实体状态、持续效果或跨镜继承时，读取`world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、当前状态源及相关`visual-asset-prompt-design`资产。提议注明实体、场镜/相位、前态、可见原因、后态与依据，由`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`责任方确认写回；切镜不重置状态，不另建账。
 
 - 机制、作用对象、传播和反馈不成立：回N2D-P11-FANTASY-M02。
 - 空间、站位或路径不成立：回N2D-ENTRY-P11-BLOCK。

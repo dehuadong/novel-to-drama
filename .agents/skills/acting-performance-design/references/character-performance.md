@@ -2,14 +2,14 @@
 模块锚点：N2D-P11-ACT-M02
 
 ## 1. 调用与事实边界
-新建或调整重复角色稳定表演特征、诊断跨场行为漂移、设计个体身体事务或将档案转换为具体场景时，必须完整读取本文件及 `acting-performance-design/references/core.md#N2D-P11-ACT-M01`；核对正式剧本、人物设定、现有角色资产ID、既有P11表演文字源稿和实际入口状态。单次出场角色可直接设计场景行为，不强制独立档案。档案描述稳定的表演倾向而非不可改变的动作指令。角色经历或动机缺乏依据时标记待确认，不补写前史、旧伤或心理事实。
-稳定特征关联现有角色资产ID，维护在现有P11文字源稿；场景行为进入既有 scenes/beats/shots/actions，真实动态变化依 state_events 契约维护。不新增档案数据库、Schema、独立声线资产或外观副本。
+新建或调整重复角色稳定表演特征、诊断跨场行为漂移、设计个体身体事务或将档案转换为具体场景时，必须完整读取本文件及 `acting-performance-design/references/core.md#N2D-P11-ACT-M01`；核对正式剧本、人物设定、现有角色资产ID、既有`storyboard-development`表演文字源稿和实际入口状态。单次出场角色可直接设计场景行为，不强制独立档案。档案描述稳定的表演倾向而非不可改变的动作指令。角色经历或动机缺乏依据时标记待确认，不补写前史、旧伤或心理事实。
+稳定特征关联现有角色资产ID，维护在现有`storyboard-development`文字源稿；场景行为进入既有 scenes/beats/shots/actions，真实动态变化依 state_events 契约维护。不新增档案数据库、Schema、独立声线资产或外观副本。
 
 ## 2. 稳定表演档案模板
 下表是内部文字组织模板，不是新增机器字段或投喂格式；不限定字数或散文排版。重复角色须检查全部维度，无依据或不适用者明确留空理由。
 | 信息维度 | 填写方法 |
 |---|---|
-| 身份与依据 | 角色资产ID、正式人物设定/剧本版本及定位、已有表演记录；年龄体型等仅引用P10事实 |
+| 身份与依据 | 角色资产ID、正式人物设定/剧本版本及定位、已有表演记录；年龄体型等仅引用`visual-asset-prompt-design`事实 |
 | 身体履历 | 已知职业、训练、生活经历、身体限制如何影响姿态与动作；区别事实与导演设计提议 |
 | 驱动力 | 有依据的长期追求或稳定行动倾向；说明其与身体行为的联系，不发明超级目标 |
 | 身体四参 | 重心与支撑、动作节奏、开放度、呼吸；记录常态及有依据的变体 |
@@ -60,10 +60,10 @@
 4. 行为受物理限制时，先保留戏剧目标，再决定转换为其他可行表达、延迟或省略；不强制所谓能量恒定。
 5. 将刺激、行为、反馈及余态落实到既有节拍和镜头文字；保持台词原文，按镜头可见性调整表达。使用 `storyboard-development/references/director-decision-and-beats.md#N2D-P11-TPL-BEAT`、`storyboard-development/references/combat-construction-and-load.md#N2D-P11-TPL-ACTION`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT` 时必须读取相应模板正本。
 6. 检查与稳定档案的差异是否由当场情境或已确认人物变化解释。确有长期变化时提交档案修订建议，授权后维护原记录；不因单场变体自动覆盖稳定内核。
-有真实状态变化或连续性依赖必须读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE` 及实际状态源；正式状态由 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 维护。P12只转译本场实际可见行为及必要引用，不复制整份档案，不套用外部资产标记、固定字数或模型字段。
+有真实状态变化或连续性依赖必须读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE` 及实际状态源；正式状态由 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 维护。`shot-prompt-design`只转译本场实际可见行为及必要引用，不复制整份档案，不套用外部资产标记、固定字数或模型字段。
 
 ## 7. 声音与群像协作
-声音身份、音高音色、口音及参考音频事实引用既有角色声音资产或P13记录；P11负责逐场发声意图，按情绪色、力度、音质表现、节奏四维选择适用描述，不能改变正式声线身份。无台词时不虚构逐句语气或发声；有对白、听者或重音必须读取 `acting-performance-design/references/dialogue-and-reaction.md#N2D-P11-ACT-M03`。P12负责实际模型参考接线与语音同步，P13负责声音制作，不在本模块设定音频字段。
+声音身份、音高音色、口音及参考音频事实引用既有角色声音资产或`audio-editing-design`记录；`storyboard-development`负责逐场发声意图，按情绪色、力度、音质表现、节奏四维选择适用描述，不能改变正式声线身份。无台词时不虚构逐句语气或发声；有对白、听者或重音必须读取 `acting-performance-design/references/dialogue-and-reaction.md#N2D-P11-ACT-M03`。`shot-prompt-design`负责实际模型参考接线与语音同步，`audio-editing-design`负责声音制作，不在本模块设定音频字段。
 个体身体事务由本模块负责；多人背景行为、群像启闭、位置、细节层级、反应波次及群体事务必须调用BLOCK及 scene-blocking-design/references/crowd-behavior-direction.md#N2D-P11-BLOCK-M04 对应共享方法。根据角色获得信息的顺序与任务选择先后、同步、静止或恢复；不固定秒差，不强制全体冻结或每人持续动作。摄影决定可见细节，焦外只写可辨轮廓。累积疲劳及已确认损伤不能因切场重置。
 
 ## 8. 交付与复核

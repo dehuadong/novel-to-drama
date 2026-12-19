@@ -104,7 +104,7 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
         self.assertNotIn("<!-- N2D-P11-TPL-PANEL -->", text)
 
     def test_p12_default_manual_previs_is_still_independent(self):
-        self.assertIn("P12 默认人工预演", read(SKILLS / "storyboard-development/SKILL.md"))
+        self.assertIn("`shot-prompt-design` 默认人工预演", read(SKILLS / "storyboard-development/SKILL.md"))
         self.assertIn("人工预演", read(SKILLS / "shot-prompt-design/SKILL.md"))
 
 

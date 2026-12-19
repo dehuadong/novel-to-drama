@@ -2,7 +2,7 @@
 
 ## 1. 定位及输入要求
 
-涉及叙述时序、压缩/延展、省略、回忆、预叙、循环/重复叙述、平行叙事、画外空间和空间关系的叙事意义时完整读取本模块。以前置 `director-narrative-design/references/script-interpretation.md#N2D-P11-DIR-M01` 的已获准文本、情节因果和版本、现有世界状态与场次关系为输入；涉及谁何时知道信息需读 `director-narrative-design/references/narrative-perspective.md#N2D-P11-DIR-M02`、`director-narrative-design/references/audience-information-and-suspense.md#N2D-P11-DIR-M03`。区分故事世界的事件时序、影片叙述的呈现顺序、观众形成的时间理解，三者与 P12 视频生成段及后期剪辑的技术时码不同。
+涉及叙述时序、压缩/延展、省略、回忆、预叙、循环/重复叙述、平行叙事、画外空间和空间关系的叙事意义时完整读取本模块。以前置 `director-narrative-design/references/script-interpretation.md#N2D-P11-DIR-M01` 的已获准文本、情节因果和版本、现有世界状态与场次关系为输入；涉及谁何时知道信息需读 `director-narrative-design/references/narrative-perspective.md#N2D-P11-DIR-M02`、`director-narrative-design/references/audience-information-and-suspense.md#N2D-P11-DIR-M03`。区分故事世界的事件时序、影片叙述的呈现顺序、观众形成的时间理解，三者与 `shot-prompt-design` 视频生成段及后期剪辑的技术时码不同。
 
 空间也有两个层面：真实世界拓扑、位置及路径由 `visual-asset-prompt-design`/BLOCK/世界状态责任方维护；DIR 决定观众需要知道哪些区域及关系、何时了解、画外的空间怎样参与意义。画外不等于离场，记忆画面不等于当前状态实际发生。
 
@@ -13,7 +13,7 @@
 3. 逐个时间跳转做因果保全：省掉了哪些重复过程，是否漏掉必要原因、交接、改变选择的关键行动或后态证据；若省略重要过程，观众能从已有起点和结果合理推知吗？若存在多个可能解释，标记“意在保留多义”还是无意模糊。
 4. 明确压缩/延展的体验目的。压缩可让时间流逝或重复事务可被识别；延展可让观众等待、观察选择或理解代价。均不得让角色完成未经批准事件、改变剧本事件先后或用技术段缝替代叙事关系。
 5. 平行线先核对实际是否同时发生，还是先后/主题平行；若仅文本并列而无同步证据，不承诺绝对同时。逐线核对目标、信息限制、未决问题；回切时观众要接续哪条认知链、有无误导同步。明确相互因果或纯比较功能。
-6. 在跨段/回到现时时交整场协调验证当前世界状态、实际消费版本及回切条件。剪辑专业决定具体切点、转场、声画先后及组接，P12 实施模型时间域，DIR 只交叙事时序意图和必须保全的证据。
+6. 在跨段/回到现时时交整场协调验证当前世界状态、实际消费版本及回切条件。剪辑专业决定具体切点、转场、声画先后及组接，`shot-prompt-design` 实施模型时间域，DIR 只交叙事时序意图和必须保全的证据。
 
 ## 3. 时间策略选择表
 

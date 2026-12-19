@@ -4,7 +4,7 @@
 
 BLOCK 负责获准行为在真实空间中的可执行性与人物关系的空间表达：站位、朝向、路径、遮挡、接触、群像和空间连续性。整场导演协调由 N2D-P11-M01 承担；直接调度请求进入 N2D-ENTRY-P11-BLOCK，按设计、诊断/授权修订、专业审查分别选择 N2D-P11-BLOCK-T01、N2D-P11-BLOCK-T02、N2D-P11-BLOCK-T03，不要求先完成整场任务。
 
-任何调度任务必须完整读取本核心和 `scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`。核对实际获准剧本、场/节拍、源稿版本、导演目标、P10人物/场景/道具资产及固定结构、媒介/画幅、P11有效入口与事件。直接消费剧本遵循 storyboard-development/SKILL.md#N2D-ENTRY-P11 的 revision/SHA-256 引用契约。必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07 及 N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE；跨专业返修、影响分析和原任务恢复必须完整读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。
+任何调度任务必须完整读取本核心和 `scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`。核对实际获准剧本、场/节拍、源稿版本、导演目标、`visual-asset-prompt-design`人物/场景/道具资产及固定结构、媒介/画幅、`storyboard-development`有效入口与事件。直接消费剧本遵循 storyboard-development/SKILL.md#N2D-ENTRY-P11 的 revision/SHA-256 引用契约。必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07 及 N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE；跨专业返修、影响分析和原任务恢复必须完整读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。
 
 | 触发 | 必须完整读取 |
 |---|---|
@@ -29,9 +29,9 @@ BLOCK 负责获准行为在真实空间中的可执行性与人物关系的空�
 
 ## 3. 空间基准与逐拍增量
 
-从获准 P10 固定空间版本核对边界、尺度、垂直层级、门窗通道、刚性地标及可变物、可站立区/不可通行区、真实固定光源和遮挡。世界方向以实际地标为基准，人物自身左右与身体/头部朝向、视线分别核对，画面左右由摄影机投影确定；三者不得混用。未知方位或尺寸只用真实相对关系，不编造地理北、米数或结构。需要消歧时补第二地标。
+从获准 `visual-asset-prompt-design` 固定空间版本核对边界、尺度、垂直层级、门窗通道、刚性地标及可变物、可站立区/不可通行区、真实固定光源和遮挡。世界方向以实际地标为基准，人物自身左右与身体/头部朝向、视线分别核对，画面左右由摄影机投影确定；三者不得混用。未知方位或尺寸只用真实相对关系，不编造地理北、米数或结构。需要消歧时补第二地标。
 
-复杂多区、多层、多人路径或遮挡需要辅助推演时，用文字平面、二维示意或现有 P10 白模方法；不重建白模规范，不强制图形、坐标或生成图像。具体空间布局、可达性与辅助条件按 N2D-P11-BLOCK-M02 执行。
+复杂多区、多层、多人路径或遮挡需要辅助推演时，用文字平面、二维示意或现有 `visual-asset-prompt-design` 白模方法；不重建白模规范，不强制图形、坐标或生成图像。具体空间布局、可达性与辅助条件按 N2D-P11-BLOCK-M02 执行。
 
 | 核对项 | 最小调度事实 |
 |---|---|
@@ -40,7 +40,7 @@ BLOCK 负责获准行为在真实空间中的可执行性与人物关系的空�
 | 道具与环境 | 实际持有、承托、落点、开闭等可变物及有效光源、风雨烟雾等持续状态 |
 | 逐拍增量 | 起点、经由、终点、朝向/姿态及真实关系变化，引用生效事件；无变化不登记空事件 |
 
-空间基准全场共享，只记录实际变化和必要引用。镜或相位交接先核对故事时刻、获准行为与触发、实际地面和在场者、持物/支撑、持续光源与介质，再交CAM核对当前观察位置和可见朝向；未选机位标待定。需要看到正面、侧面或背影时，先核实身体朝向及目标地标，由CAM判断可见部分；不得因特写虚构过肩人物或离场，不因机位变化反转真实身体朝向。不把内部人物排列写成P12固定提示词格式。
+空间基准全场共享，只记录实际变化和必要引用。镜或相位交接先核对故事时刻、获准行为与触发、实际地面和在场者、持物/支撑、持续光源与介质，再交CAM核对当前观察位置和可见朝向；未选机位标待定。需要看到正面、侧面或背影时，先核实身体朝向及目标地标，由CAM判断可见部分；不得因特写虚构过肩人物或离场，不因机位变化反转真实身体朝向。不把内部人物排列写成`shot-prompt-design`固定提示词格式。
 
 正式逐镜与动态世界状态由纵向 N2D-P11-M07 责任方通过现有入口、事件及 N2D-P11-TPL-STATE 维护；BLOCK 提供有依据的前态、获准原因、后态及生效/继承建议。专业设计候选不是已发生事件。同一实例迁移不复制原位，场出口由入口和有效事件推导，不另建完整状态账。
 
@@ -81,16 +81,16 @@ BLOCK 负责获准行为在真实空间中的可执行性与人物关系的空�
 | 常规切镜 | 不同观察位置的同一世界事实、信息/反应、空间重建及合法省略条件 |
 | 混合 | 连续观察段与相邻获准镜组之间的状态承接 |
 
-比较策略时说明空间连续价值（路径/观众定位）、表演连续价值、信息分布、视角变化需求、时空压缩依据、实际摄影视域/路径与制作可行性（P12能力须已核实）。有可行备选时提供具体得失和限制；不虚构被淘汰方案。导演/EDIT承担镜组取舍与实际切点，P12承担生成段及编译；不新增剪辑规则或按固定时长、镜数、台词数量设门禁。
+比较策略时说明空间连续价值（路径/观众定位）、表演连续价值、信息分布、视角变化需求、时空压缩依据、实际摄影视域/路径与制作可行性（`shot-prompt-design`能力须已核实）。有可行备选时提供具体得失和限制；不虚构被淘汰方案。导演/EDIT承担镜组取舍与实际切点，`shot-prompt-design`承担生成段及编译；不新增剪辑规则或按固定时长、镜数、台词数量设门禁。
 
 ## 6. 交付、诊断与复验
 
-按照 N2D-P11-BLOCK-M07 将已确认调度写入既有P11源稿，复用 N2D-P11-TPL-SPACE、N2D-P11-TPL-BEAT、N2D-P11-TPL-SHOT、N2D-P11-TPL-STATE 的适用位置及版本引用。提供空间基准、初态、关系、逐拍路径/交互增量、实际在场与信息可达、镜头策略证据及未决项。不新建平行目录、状态账、字段或图形模板。
+按照 N2D-P11-BLOCK-M07 将已确认调度写入既有`storyboard-development`源稿，复用 N2D-P11-TPL-SPACE、N2D-P11-TPL-BEAT、N2D-P11-TPL-SHOT、N2D-P11-TPL-STATE 的适用位置及版本引用。提供空间基准、初态、关系、逐拍路径/交互增量、实际在场与信息可达、镜头策略证据及未决项。不新建平行目录、状态账、字段或图形模板。
 
 - 真实空间方案由 BLOCK 负责，固定拓扑/资产身份错误回`visual-asset-prompt-design`；动态状态由 N2D-P11-M07 维护。
 - CAM负责机位、画框、轴线与投影，ACT负责具体表演，动作专业确认机制及结果，DIR负责叙事分析；整场导演取舍归 N2D-P11-M01，实际切点归导演/EDIT。
 - 用户或获准任务明确选择预演交付时，完整读取 `storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08`、`storyboard-development/references/storyboard-and-previs.md#N2D-P11-TPL-PANEL`，保持镜/相位/面板映射。
-- P12仅转译已确认位置、路径、可见投影与状态引用；内部图表、坐标及专业说明不直接投喂。P13处理实际声音需要，P14进行综合验收，均不反改上游事实。
+- `shot-prompt-design`仅转译已确认位置、路径、可见投影与状态引用；内部图表、坐标及专业说明不直接投喂。`audio-editing-design`处理实际声音需要，`ai-production-prompt-development`进行综合验收，均不反改上游事实。
 
 诊断按实际场/节拍/镜/相位与版本→症状→直接证据→首次分歧→最小候选→责任/影响→复验。初态、路径、关系、接触、群像、实例、后态及投影分别核对。纯诊断/审查不写回；实际剧情或冻结事实有疑点交用户裁定。获准修订只改责任源和授权对象，更新实际 revision、使用既有 project affected 核对受影响镜、相位、状态、面板及下游引用；按原判据复验并恢复原任务。不重做无关成果，未知依赖明确未验证。
 
