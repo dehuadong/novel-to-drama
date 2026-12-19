@@ -528,7 +528,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
 
             # P13 resource reading is checked; no P13 artifact/archive system is added.
             p13_t03 = task("N2D-P13-T03", context={
-                "bgm_cue_sheet": False, "music_search": False, "original_music_prompt": False})
+                "music_search": False, "original_music_prompt": False})
             p13_t04 = task("N2D-P13-T04", context={"segment_audio": True, "music_cue": False})
             self.assertIn("n2d-p13-m03", {r["id"] for r in p13_t03["resources"]})
             self.assertIn("n2d-p13-m04", {r["id"] for r in p13_t04["resources"]})
@@ -544,7 +544,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             }
             p12_t04_context = {
                 "model_adapter": "seedance25", "model_capacity": True, "segment_boundaries": True,
-                "reference_mapping": True, "storyboard_previsualization": False,
+                "reference_mapping": True,
                 "seven_section_body": True, "cross_segment_continuity": True,
                 "audio_dialogue_sync": True,
             }
@@ -578,7 +578,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                  {"n2d-p11-m07", "style-translation"}),
                 ("N2D-P11-T05", {}, {"n2d-p11-m09", "style-translation"}),
                 ("N2D-P12-T01", {"model_adapter": "seedance25"}, {"n2d-p12-m01", "n2d-p12-m02"}),
-                ("N2D-P12-T02", {"model_adapter": "seedance25", "storyboard_previsualization": False},
+                ("N2D-P12-T02", {"model_adapter": "seedance25"},
                  {"n2d-p12-m01", "n2d-p12-m03", "style-translation"}),
                 ("N2D-P12-T03", {"model_adapter": "seedance25"},
                  {"n2d-p12-m01", "n2d-p12-m05", "n2d-p12-m06", "n2d-p12-m07", "style-translation"}),
@@ -589,7 +589,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                  {"n2d-p12-m01", "n2d-p12-m05", "n2d-p12-m08", "style-translation"}),
                 ("N2D-P13-T01", {}, {"n2d-p13-m01"}),
                 ("N2D-P13-T02", {}, {"n2d-p13-m02"}),
-                ("N2D-P13-T03", {"bgm_cue_sheet": False, "music_search": False,
+                ("N2D-P13-T03", {"music_search": False,
                                  "original_music_prompt": False}, {"n2d-p13-m03"}),
                 ("N2D-P13-T04", {"segment_audio": True, "music_cue": False},
                  {"n2d-p13-m04", "n2d-p12-m07"}),

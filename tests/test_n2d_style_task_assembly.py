@@ -26,18 +26,17 @@ class StyleTaskAssemblyTests(unittest.TestCase):
             "N2D-P10-T03": {"character_board": "char-4", "group_board": False, "appearance_variant": False},
             "N2D-P10-T04": {"scene_master": True, "scene_five": False,
                             "prop_single": False, "prop_four": False, "empty_white": False, "standing_white": False, "scene_design": False, "prop_design": False,
-                            "static_vfx": False, "continuity_review": False, "state_variant": False, "complex_space": False, "appearance_variant": False, "derivative_variants": False},
+                            "static_vfx": False, "continuity_review": False, "state_variant": False, "complex_space": False, "derivative_variants": False},
             "N2D-P10-T05": {"character_board": "none", "group_board": False, "scene_master": False, "scene_five": False,
                 "prop_single": False, "prop_four": False, "empty_white": False, "standing_white": False, "static_vfx": False, "continuity_review": False,
                 "state_variant": False, "scene_design": False, "prop_design": False, "complex_space": False, "appearance_variant": False, "derivative_variants": False},
         }
         contexts["N2D-P11-T03"] = {"real_action": False, "martial_action": False, "fantasy_action": False, "style_fit": False}
         contexts["N2D-P11-T04"] = {"storyboard_artifact": False}
-        contexts["N2D-P12-T02"] = {"storyboard_previsualization": False}
         contexts["N2D-P12-T04"] = {"model_capacity": False, "segment_boundaries": False, "reference_mapping": False,
-            "storyboard_previsualization": False, "seven_section_body": False,
+            "seven_section_body": False,
             "cross_segment_continuity": False, "audio_dialogue_sync": False}
-        contexts["N2D-P13-T03"] = {"bgm_cue_sheet": False, "music_search": False, "original_music_prompt": False}
+        contexts["N2D-P13-T03"] = {"music_search": False, "original_music_prompt": False}
         contexts["N2D-P13-T04"] = {"segment_audio": False, "music_cue": False}
         for phase, numbers in ((11, (3, 4, 5)), (12, (2, 3, 4, 5)), (14, (2, 4, 5))):
             for number in numbers:

@@ -535,6 +535,17 @@ def task(task_id, root=ROOT, context=None, *, project_config=None):
     context = {} if context is None else context
     if not isinstance(context, dict):
         raise ConfigError("INVALID_CONTEXT", "expected object")
+    def rule_keys(rule):
+        if isinstance(rule, dict) and rule.get("op") == "all":
+            return {key for child in rule.get("rules", []) for key in rule_keys(child)}
+        return {rule.get("key")} if isinstance(rule, dict) and isinstance(rule.get("key"), str) else set()
+    known_context = (set(entry.get("context_choices", {})) | set(entry.get("optional_context_choices", {}))
+                     | {"model_adapter", "video_requirements"})
+    for item in entry.get("conditional_resources", []):
+        known_context |= rule_keys(item.get("condition"))
+    unknown_context = sorted(set(context) - known_context)
+    if unknown_context:
+        raise ConfigError("INVALID_TASK_CONTEXT", ", ".join(unknown_context))
     for key, choices in entry.get("context_choices", {}).items():
         if key not in context:
             raise ConfigError("NEEDS_DECISION", key)
@@ -546,6 +557,12 @@ def task(task_id, root=ROOT, context=None, *, project_config=None):
     if task_id in {"N2D-P10-T03", "N2D-P10-T05"} and context.get("character_board") == "char-8":
         if context.get("identity_master_state") not in ("existing", "planned"):
             raise ConfigError("NEEDS_DECISION", "identity_master_state")
+    optional_unknown = sorted(key for key in entry.get("optional_context_choices", {}) if key not in context)
+    context_evaluations = [{"key": key, "status": "provided" if key in context else "unknown",
+                            "value": context.get(key)} for key in entry.get("optional_context_choices", {})]
+    context_warnings = [{"code": "OPTIONAL_CONTEXT_UNKNOWN", "key": key,
+                         "detail": "not supplied; related conditional resources were not loaded; only explicit false means no"}
+                        for key in optional_unknown]
     selected = list(entry["required_resources"])
     for item in entry.get("conditional_resources", []):
         if condition(item["condition"], context or {}):
@@ -570,4 +587,6 @@ def task(task_id, root=ROOT, context=None, *, project_config=None):
     resources = dependency_order(selected, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
     return {**entry, **model_result,
             "dependency_order": order[:-1],
+            "context_evaluations": context_evaluations,
+            "warnings": context_warnings,
             "resources": [_read_resource(r, root, registry) for r in resources]}
