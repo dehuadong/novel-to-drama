@@ -8,6 +8,12 @@ from pathlib import Path
 from typing import Any
 
 VERSION = "1.0.0"
+
+def anchor_definition_count(text, anchor):
+    escaped = re.escape(anchor)
+    heading = re.compile(rf"(?m)^#{{1,6}}\s+{escaped}(?=$|[｜|:：\s])")
+    comment = re.compile(rf"(?m)^<!--\s*{escaped}\s*-->\s*$")
+    return len(heading.findall(text)) + len(comment.findall(text))
 @dataclass
 class Check:
     check_id: str
@@ -105,10 +111,9 @@ def validate_skills(root, skills_dir=None):
         }
         specialist_entry = expected_specialist_entries.get(f.parent.name)
         if specialist_entry:
-            marker = f"<!-- {specialist_entry} -->"
-            local_count = text.count(marker)
+            local_count = anchor_definition_count(text, specialist_entry)
             global_count = sum(
-                candidate.read_text(encoding="utf-8").count(marker)
+                anchor_definition_count(candidate.read_text(encoding="utf-8"), specialist_entry)
                 for candidate in base.rglob("*.md")
             )
             ok = local_count == 1 and global_count == 1
@@ -125,7 +130,7 @@ def validate_skills(root, skills_dir=None):
             p = (f.parent / target.split("#", 1)[0]).resolve()
             ok = p.is_file() and any(p == allowed or allowed in p.parents for allowed in (root, base))
             r.add("SKILLS.REFERENCE", "passed" if ok else "failed", f"引用 {'存在' if ok else '缺失/越界'}：{target}", subject=rel, evidence=target)
-        anchors = re.findall(r"(?m)^###\s+(N2D-P\d+-T\d{2})(?:：|\s)", text); dup = sorted({a for a in anchors if anchors.count(a) > 1})
+        anchors = re.findall(r"(?m)^#{1,6}\s+(N2D-P\d+-T\d{2})(?=$|[｜|:：\s])", text); dup = sorted({a for a in anchors if anchors.count(a) > 1})
         r.add("SKILLS.TASK_ANCHOR.UNIQUE", "failed" if dup else "passed", f"重复任务锚点：{', '.join(dup)}" if dup else "任务锚点无重复", subject=rel)
     return r
 
