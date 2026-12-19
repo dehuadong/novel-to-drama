@@ -2,7 +2,7 @@
 
 ## 一、从具体边界进入
 
-跨镜、跨场、跨集、跨生成段衔接，段界重排、隐藏缝、连续镜头、状态继承或连续性诊断，必须完整读取本模块，并读取 N2D-P11-M07、N2D-P12-M02 和 N2D-P12-M06 对应的状态、范围与边界约定。先用 N2D-P11-EDIT-M01 核对导演意图和切点权限。交付、诊改及审查必读 N2D-P11-EDIT-M06。
+跨镜、跨场、跨集、跨生成段衔接，段界重排、隐藏缝、连续镜头、状态继承或连续性诊断，必须完整读取本模块，并读取 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`（分镜与世界状态）、`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`（生成段规划与时间预算）和 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`（跨段连续性与剪辑意图映射）对应的状态、范围与边界约定。先用 `editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01`（剪辑策略、导演授权与切点设计）核对导演意图和切点权限。交付、诊改及审查必读 `editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06`（剪辑模板、诊断、修订与复验）。
 
 先保留用户原问题和任务位置，查获准剧本、实际场与节拍、前后镜版本、镜内相位、状态事件和已有生成段引用。明确要判断的是画面应不应该切、两段能否接上、人物为何改变状态，还是实际素材存在偏差。仅有段号时回查映射，不能用文件排列猜镜序。
 
@@ -47,7 +47,7 @@
 
 连续镜头和纯生成续段可同时成立。跨场也可以使用已批准的可见切换。先说观众应感知的关系，再说 P12 在哪里划分工作区间。段界上没有画面切换时，同样要能说明两侧的连接证据。
 
-沿现有 N2D-P12-TPL-BOUNDARY 交接，每对相邻段只补实际需要的信息：
+沿现有 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-TPL-BOUNDARY`（段缝边界）交接，每对相邻段只补实际需要的信息：
 
 > 〔前段末镜或相位 → 后段首镜或相位〕〔同场顺延、省略、回切或换场及时间关系〕〔入口、事件与出口引用〕〔必须继承和准许改变的事实〕〔末幅到起幅、镜头与剪辑意图〕〔声音关系〕〔连续风险、参考选择、理由及必要余量〕。
 

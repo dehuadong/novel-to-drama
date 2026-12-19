@@ -132,6 +132,25 @@ class SkillReferenceContractTests(unittest.TestCase):
             errors = VALIDATOR.validate_repository(repo, skills)
             self.assertEqual(errors, [], "\\n".join(errors))
 
+    def test_continuity_required_methods_use_full_path_anchors(self):
+        path = ROOT / ".agents/skills/editing-and-transition-design/references/continuity-and-boundaries.md"
+        text = path.read_text(encoding="utf-8")
+        refs = {
+            "storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07": "分镜与世界状态",
+            "shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02": "生成段规划与时间预算",
+            "shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06": "跨段连续性与剪辑意图映射",
+            "editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01": "剪辑策略、导演授权与切点设计",
+            "editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06": "剪辑模板、诊断、修订与复验",
+            "shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-TPL-BOUNDARY": "段缝边界",
+        }
+        for ref, title in refs.items():
+            with self.subTest(ref=ref):
+                self.assertIn(ref, text)
+                self.assertIn(title, text)
+        self.assertNotIn("并读取 N2D-P11-M07、N2D-P12-M02 和 N2D-P12-M06", text)
+        errors = VALIDATOR.validate_repository(ROOT)
+        self.assertEqual(errors, [], "\n".join(errors))
+
 
 if __name__ == "__main__":
     unittest.main()
