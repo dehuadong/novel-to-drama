@@ -1,6 +1,8 @@
 # 制作全任务门禁与用户决策设计（#728）
 
-关联 [工单 #728](https://github.com/dehuadong/novel-to-drama/issues/728)。适用范围：`storyboard-director` 及其 P10—P14 阶段技能和全部辅助脚本。本文是后续全量审查/整改的设计基线，不修改任何作品项目；具体实施批次须另经确认。
+关联 [工单 #728](https://github.com/dehuadong/novel-to-drama/issues/728)。
+
+配套审查证据：[制作脚本机械门全量审查矩阵（#728）](production-mechanical-gates-audit-728.md)。设计规定门禁对象、责任方、用户决策与验收的应然规则；审查矩阵记录当前基线的实然缺口与严重度。实施按审查矩阵的发现 ID 进入，并回到本设计核验；矩阵不能降低本设计的门禁要求。适用范围：`storyboard-director` 及其 P10—P14 阶段技能和全部辅助脚本。本文是后续全量审查/整改的设计基线，不修改任何作品项目；具体实施批次须另经确认。
 
 ## 1. 目标与边界
 
