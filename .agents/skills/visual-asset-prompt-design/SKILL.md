@@ -88,7 +88,7 @@ P0-B 只提供已确认媒介、画幅、平台、时长等制作规格，不执
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config FILE --part production
 ```
 
-`visual-asset-prompt-design` 固定根为项目根下 P10-assets/<WL>/，inventory.md、style.md 及实际类别文件按 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 配对登记；禁止配置覆盖或默认回落。
+`visual-asset-prompt-design` 固定根为项目根下 P10-assets/<WL>/，inventory.md、style.md 及实际类别文件按 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 配对登记；禁止配置覆盖或默认回落。多集时 P10 仍是工作线共享层：`asset`／`variant`／`image_target` 可用 `unit_ids` 标注集内归属或本集新增，省略表示跨集共享；必须服从 `inventory.unit_ids`，后续集引用原稳定 asset_id、图号及版本，不按集复制母版或重排图号。
 
 新项目`visual-asset-prompt-design`资产根按类别固定组织：
 

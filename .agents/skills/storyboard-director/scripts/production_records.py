@@ -24,13 +24,13 @@ KINDS = {
     "P10": {"inventory.md": "asset_inventory", "style.md": "style_baseline",
             **{f"characters/{x}.md": "asset_supplement" for x in CATEGORIES[:5]},
             **{f"{x}.md": "asset_supplement" for x in CATEGORIES[5:]}},
-    "P11": {rf"{SCENE}\.md": "storyboard",
-            **{rf"panels/{SCENE}/{kind}\.md": "storyboard_panels" for kind in PANEL_SELECTION_KINDS},
-            rf"reviews/{SCENE}\.md": "professional_review"},
+    "P11": {rf"(?:{UNIT}/)?{SCENE}\.md": "storyboard",
+            **{rf"(?:{UNIT}/)?panels/{SCENE}/{kind}\.md": "storyboard_panels" for kind in PANEL_SELECTION_KINDS},
+            rf"(?:{UNIT}/)?reviews/{SCENE}\.md": "professional_review"},
     "P12": {rf"{UNIT}-video\.md": "generation_segments", rf"{UNIT}-wiring\.md": "reference_plan",
             rf"{UNIT}-previs\.md": "previs_prompt"},
-    "P13": {"voice-profiles.md": "audio_editing_plan", rf"{UNIT}-audio\.md": "audio_editing_plan"},
-    "P14": {"delivery.md": "delivery_manifest", "review.md": "delivery_review"},
+    "P13": {r"voice-profiles\.md": "audio_editing_plan", rf"{UNIT}-audio\.md": "audio_editing_plan"},
+    "P14": {rf"(?:{UNIT}/)?delivery\.md": "delivery_manifest", rf"(?:{UNIT}/)?review\.md": "delivery_review"},
 }
 RECORD_KINDS = {
     "asset_inventory": {"inventory"}, "style_baseline": {"style"},
@@ -88,9 +88,8 @@ def layout(artifact):
     if not path.startswith(prefix):
         fail("INVALID_DELIVERY_PATH", path)
     relative = path[len(prefix):]
-    if not any((relative == pattern if phase in ("P10", "P14") or pattern == "voice-profiles.md"
-                else re.fullmatch(pattern, relative)) and artifact["kind"] == kind
-               for pattern, kind in KINDS[phase].items()):
+    if not any((relative == pattern if phase == "P10" else re.fullmatch(pattern, relative))
+               and artifact["kind"] == kind for pattern, kind in KINDS[phase].items()):
         fail("INVALID_DELIVERY_PATH", path)
     expected = f"records/{wl}/{phase}/{relative[:-3]}.json"
     if artifact["record_path"] != expected:
@@ -278,6 +277,11 @@ def validate_data(kind, data, record_id=None):
     if kind in ("asset","variant","image_target"):
         if data["category"] not in CATEGORIES or not isinstance(data["asset_id"],str) or not data["asset_id"].strip():
             fail("INVALID_ASSET_IDENTITY",data)
+        if "unit_ids" in data:
+            scope = data["unit_ids"]
+            if (not isinstance(scope, list) or not scope or len(scope) != len(set(scope))
+                    or any(not isinstance(u, str) or not re.fullmatch(UNIT, u) for u in scope)):
+                fail("INVALID_ASSET_UNIT_SCOPE", scope)
         for r in data["source_refs"]:
             ref(r)
         if kind in ("variant","image_target"):
@@ -308,6 +312,22 @@ def validate_data(kind, data, record_id=None):
         counts = data["category_counts"]
         if not isinstance(counts, dict) or set(counts) != set(CATEGORIES) or any(type(n) is not int or n < 0 for n in counts.values()):
             fail("INVALID_CATEGORY_COUNTS", counts)
+        units, scenes = data["unit_ids"], data["scene_ids"]
+        if (not isinstance(units, list) or any(not isinstance(u, str) or not re.fullmatch(UNIT, u) for u in units)
+                or len(units) != len(set(units))):
+            fail("INVALID_UNIT_IDS", units)
+        if (not isinstance(scenes, list) or any(not isinstance(s, str) or not re.fullmatch(SCENE, s) for s in scenes)
+                or len(scenes) != len(set(scenes))):
+            fail("INVALID_SCENE_IDS", scenes)
+        scene_unit_map = data.get("scene_unit_map")
+        if scene_unit_map is not None:
+            if (not isinstance(scene_unit_map, dict) or set(scene_unit_map) != set(scenes)
+                    or any(v not in units for v in scene_unit_map.values())):
+                fail("INVALID_SCENE_UNIT_MAP", scene_unit_map)
+            if set(scene_unit_map.values()) != set(units):
+                fail("INCOMPLETE_SCENE_UNIT_MAP", scene_unit_map)
+        elif len(units) > 1 or any(re.fullmatch(r"EP[0-9]{4}", u) for u in units):
+            fail("SCENE_UNIT_MAP_REQUIRED", scenes)
         numbers, targets = set(), set()
         for item in data["image_figures"]:
             exact(item, "figure_number image_target_ref state", "image_figures")
@@ -324,7 +344,7 @@ def validate_data(kind, data, record_id=None):
             if item["scene_id"] in seen_scenes or not re.fullmatch(SCENE, item["scene_id"]):
                 fail("INVALID_WHITE_BLOCK_CHECK", item)
             seen_scenes.add(item["scene_id"])
-        if seen_scenes != set(data["scene_ids"]):
+        if seen_scenes != set(scenes):
             fail("WHITE_BLOCK_SCENE_COVERAGE", seen_scenes)
     elif kind == "image_target" and data["template_id"] in ("WHITE-EMPTY", "WHITE-BLOCK"):
         w = data.get("white_block")
@@ -518,7 +538,7 @@ def read_pair(root, artifact):
 
 def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
     ids, paths = set(), set()
-    boards, typed_panels = {}, []
+    boards, typed_panels, loaded = {}, [], {}
     for a in artifacts:
         key = (a["workline"], a["artifact_id"])
         if key in ids or a["path"] in paths or a["record_path"] in paths:
@@ -530,6 +550,7 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
         allowed = shared_with(a)
         if requested_workline is None or a["workline"] == requested_workline or requested_workline in allowed:
             _, obj = read_pair(root, a)
+            loaded[(a["workline"], a["artifact_id"])] = obj
             if a["kind"] == "storyboard":
                 for item in obj["records"]:
                     if item["kind"] == "storyboard":
@@ -592,6 +613,36 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
             if inv_artifact:
                 _,obj=read_pair(root,inv_artifact)
                 inventory=obj["records"][0]["data"]
+            scene_unit_map = inventory.get("scene_unit_map") if inventory else None
+            if inventory:
+                allowed_units = set(inventory["unit_ids"])
+                for a in owned:
+                    obj = loaded.get((wl, a["artifact_id"]))
+                    if not obj:
+                        continue
+                    for item in obj["records"]:
+                        if item["kind"] in ("asset", "variant", "image_target") and "unit_ids" in item["data"]:
+                            if set(item["data"]["unit_ids"]) - allowed_units:
+                                fail("ASSET_UNIT_SCOPE_UNKNOWN", item["id"])
+                if scene_unit_map is not None:
+                    for a in owned:
+                        if a["phase_anchor"] != "N2D-P11":
+                            continue
+                        relative = a["path"].split(f"{ROOTS['P11']}/{wl}/", 1)[1]
+                        matched = re.search(r"(?:^|/)(SC[0-9]{6})(?:\.md|/)", relative)
+                        if not matched or not relative.startswith(scene_unit_map.get(matched.group(1), "") + "/"):
+                            fail("P11_UNIT_PATH_MISMATCH", a["path"])
+                    for a in owned:
+                        if a["phase_anchor"] != "N2D-P14":
+                            continue
+                        relative = a["path"].split(f"{ROOTS['P14']}/{wl}/", 1)[1]
+                        head, _, rest = relative.partition("/")
+                        if not rest or head not in allowed_units:
+                            fail("P14_UNIT_VIEW_REQUIRED", a["path"])
+                        obj = loaded.get((wl, a["artifact_id"]))
+                        for item in (obj or {}).get("records", []):
+                            if item["kind"] == "delivery_manifest" and item["data"]["unit_ids"] != [head]:
+                                fail("P14_UNIT_VIEW_SCOPE", item["id"])
             if "P10" in active and inventory:
                 prefix=f"{ROOTS['P10']}/{wl}/"
                 for category,count in inventory["category_counts"].items():
@@ -602,7 +653,8 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
                     fail("WHITE_BLOCK_REQUIRED",wl)
             if inventory and "P11" in active:
                 for scene in inventory["scene_ids"]:
-                    if f"P11-storyboards/{wl}/{scene}.md" not in paths:
+                    unit_part = (scene_unit_map[scene] + "/") if scene_unit_map is not None else ""
+                    if f"P11-storyboards/{wl}/{unit_part}{scene}.md" not in paths:
                         fail("INCOMPLETE_PHASE_DELIVERY",scene)
             if inventory and "P12" in active:
                 for unit in inventory["unit_ids"]:
@@ -615,8 +667,14 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
             for phase in active:
                 prefix = f"{ROOTS[phase]}/{wl}/"
                 mandatory = {"P10": ("inventory.md","style.md"), "P14": ("delivery.md","review.md"), "P13": ("voice-profiles.md",)}.get(phase, ())
+                if phase == "P14" and scene_unit_map is not None:
+                    mandatory = ()
                 if any(prefix + name not in paths for name in mandatory):
                     fail("INCOMPLETE_PHASE_DELIVERY", phase)
+                if phase == "P14" and scene_unit_map is not None:
+                    for unit in inventory["unit_ids"]:
+                        if any(f"{prefix}{unit}/{name}" not in paths for name in ("delivery.md", "review.md")):
+                            fail("INCOMPLETE_PHASE_DELIVERY", unit)
                 if phase == "P12":
                     units = {a["path"].split("/")[-1].rsplit("-",1)[0] for a in owned if a["phase_anchor"]=="N2D-P12"}
                     if not units or any(prefix+u+"-"+suffix+".md" not in paths for u in units for suffix in ("video","wiring","previs")):

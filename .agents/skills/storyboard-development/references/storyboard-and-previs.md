@@ -30,7 +30,7 @@ N2D-P11-M08 是 `storyboard-development` 的条件调用视觉表达与人工预
 
 已确认后可执行对应专业方法：生产故事板（§4）、剧情推演格（§5）、人工预演附件（§6）、逐镜线稿卡（§7）、动作专项预演（§8）；各自用途与边界见阶段入口。不得因模板存在而额外交付。
 
-**分类型文件。** 五类附件按 `selection_kind` 各成独立 MD/JSON 对：`P11-storyboards/<WL>/panels/<SC>/<selection_kind>.md` 与 `records/<WL>/P11/panels/<SC>/<selection_kind>.json`；`<selection_kind>` 仅用已有枚举值。只创建经 T04 确认的类型，不建空文件；同一文件只含一种选择类型，其 panel 与覆盖声明的 `selection_kind` 必须与文件一致。旧 `panels/<SC>.md` 不再作为正式或兼容输入，不自动迁移；如需继续生产，必须按类型布局重建对应面板。
+**分类型文件。** 五类附件按 `selection_kind` 各成独立 MD/JSON 对：`P11-storyboards/<WL>/panels/<SC>/<selection_kind>.md` 与 `records/<WL>/P11/panels/<SC>/<selection_kind>.json`；多集 `scene_unit_map` 启用时在上述两个相对路径的 `<WL>/` 后加入所属 `<UNIT>/`，不得在工作线根混用平铺路径；`<selection_kind>` 仅用已有枚举值。只创建经 T04 确认的类型，不建空文件；同一文件只含一种选择类型，其 panel 与覆盖声明的 `selection_kind` 必须与文件一致。旧 `panels/<SC>.md` 不再作为正式或兼容输入，不自动迁移；如需继续生产，必须按类型布局重建对应面板。
 
 **覆盖声明与逐格记录（五类适用）。** 每个类型文件的 Markdown 开头（可复制提示词块之外）写可读的“覆盖声明”，列出选择类型、已确认覆盖范围与依据；机器事实是同文件 JSON `records` 内有且仅有一条 `kind=panel_coverage` 记录，`data` 含 `selection_kind`、`scope_refs`（`{kind,id}` 精确目标数组，非空且不写区间）、`basis`、`decision_ref`，二者范围一致。`scope_refs` 是本次 T04 确认必须覆盖的范围，取该类型自身单位（镜头/节拍/相位/风险所在源对象），不固定全镜、全场所有节拍或任何数量；覆盖单位可为 shot、phase、beat，校验与类型含义详见阶段入口。`decision_ref` 指向用户实际确认或明确授权代选的记录；模型可以依据实际剧本/分镜提出推荐范围，但不能把推荐、执行授权或沉默当成用户确认范围，也不能自己填“已确认”。T04 负责确认范围，T05 复核确认真实性；机械校验仅验证声明与 `source_refs` 覆盖一致，不能用机械通过代替真实确认。同文件所有 `panel.source_refs` 的并集必须覆盖每个 `scope_refs` 目标；缺失、失效或与声明不符不得通过。多格图/页中的每一格分别一条 `panel` 记录，有自己的 `panel_id`、`selection_kind`、`source_refs` 及摄影/表演/空间事实；不得以“一条 panel 代表整张五格图或三格图”省略逐格记录，也不得只凭 MD 中的来源文字代替 JSON 的 `source_refs`。同一格图提示词块可按既有 locator 由多个 panel 记录共用定位，但记录必须逐格。
 

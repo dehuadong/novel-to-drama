@@ -47,6 +47,14 @@ P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格
 
 SC 为六位稳定正整数，镜为 SC000001-SH0001，段为 SEG000001，UNIT 分集为 EP0001、非分集为 SC000001；新增不重排。每份 MD 对应 records/WL/阶段/同相对文件名.json，不创建第二份机器记录库。只创建实际授权对象。
 
+### 多集布局（`scene_unit_map`）
+
+`inventory.unit_ids` 承载工作线内的 UNIT（如 EP0001）。存在多个 UNIT、任一 UNIT 为 `EPxxxx`，或已提供 `scene_unit_map` 时，必须提供显式 `scene_unit_map`：对象键恰为 `inventory.scene_ids`，值为对应 `unit_ids` 之一，且全部 `unit_ids` 均被使用。不得从文件名反推集属，也不得把 workline 当集号或每集另建工作线。
+
+多集布局的 P11 每场按所属 UNIT 位于 `P11-storyboards/<WL>/<UNIT>/<SC>.md`，面板在 `<UNIT>/panels/<SC>/<selection_kind>.md`，审查在 `<UNIT>/reviews/<SC>.md`，机器记录在 `records/<WL>/P11/<UNIT>/...`；P11 路径必须与 `scene_unit_map` 一致。P14 按 UNIT 出交付视图：`P14-delivery/<WL>/<UNIT>/delivery.md`、`review.md`，机器记录在 `records/<WL>/P14/<UNIT>/...`；该 manifest 的 `unit_ids` 必须恰为对应的 `[UNIT]`。P12/P13 保留 `<UNIT>-...` 文件命名。未启用 `scene_unit_map` 的既有无分集单 UNIT 布局保留现行路径；同一工作线不混用两套路径。
+
+P10 仍以 `P10-assets/<WL>/...` 为工作线共享层，不按集复制身份母版或风格。`asset`、`variant`、`image_target` 可选 `unit_ids`（非空、唯一，且必须属于 `inventory.unit_ids`）标注集内归属或本集新增；省略表示工作线共享。后续集复用同一资产或变体时必须引用原稳定 asset_id、图号及版本，不新建同形目标或重排图号。首次出场或入口事实沿用既有 `source_refs`、场镜及 state／white_block 入口状态引用记录，不新增平行台账。
+
 每个 artifact 登记 phase_anchor、kind、workline、artifact_id、revision、path、record_path、sha256、record_sha256，原 shared_with、depends_on、交付状态继续保持。JSON 顶层恰为 schema_version、artifact_id、workline、phase、kind、revision、document（path、sha256）、records。每记录恰为 id、kind、locator（heading、block）、uses、data；heading 是唯一真实标题文字，block=0 为章节，正整数为该节纯文本代码块序号。data 保存专业结构化事实，禁止复制完整长提示词或机器记录到 Markdown。稳定图号从 inventory.image_figures 查询对应 image_target_ref；不得更改旧号或停用后复用。白模目标使用明确的 white_block 结构及入口状态引用；专业触发与正文由对应阶段执行。
 
 发布前在项目根之外的临时目录按正式相对路径准备候选 MD/JSON 及新状态（两份文件摘要和 revision 一致）。使用现有 update-state --config FILE --input STATE --staging-dir STAGE 默认预检；用户授权写入后加 --apply。失败不替换现有正式对和状态。正常查询读取唯一已登记 record_path，检查摘要、locator 和引用。
