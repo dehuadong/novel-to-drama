@@ -62,7 +62,7 @@ T02/T03 的启动、暂停、恢复和授权沿用既有 production-state.json �
 
 ### 2.1 唯一主产物
 
-P11 正式分镜固定为 P11-storyboards/<WL>/SC000001.md（一场一文件，SC六位稳定编号）；实际生产面板使用 panels/SC000001.md，独立审查使用 reviews/SC000001.md；每文件与 records/<WL>/P11/ 下同相对路径 JSON 一一对应，不使用分集源稿、批次号或旧路径回落。
+P11 正式分镜固定为 P11-storyboards/<WL>/SC000001.md（一场一文件，SC六位稳定编号）；实际生产面板按 selection_kind 分文件使用 panels/<SC>/<selection_kind>.md 与同相对 records JSON（只建所选类型），独立审查使用 reviews/SC000001.md；每文件与 records/<WL>/P11/ 下同相对路径 JSON 一一对应，不使用分集源稿、批次号或旧路径回落。
 
 DIR 不建立第二个导演读本文件、信息矩阵数据库、情绪曲线文件、视觉母题台账或单独的导演版本。T01 正式设计写入对应 storyboard Markdown 源稿的稳定标题正文，以稳定标题、范围定位及 scene/beat ID 关联；不得把自然语言分析塞入结构化 JSON。项目尚无 P11 storyboard artifact 时，按现有 P11 项目配置/登记流程建立主产物，不另开目录。
 

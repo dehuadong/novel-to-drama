@@ -40,10 +40,12 @@ P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格
 | 人读目录 | 固定文件 |
 |---|---|
 | P10-assets/WL | inventory.md、style.md、characters/protagonists.md、characters/recurring-supporting.md、characters/episodic-characters.md、characters/ensembles.md、characters/extras.md、scenes.md、props.md、static-vfx.md、white-blocks.md |
-| P11-storyboards/WL | SC000001.md；生产面板 panels/SC000001.md；审查 reviews/SC000001.md |
+| P11-storyboards/WL | SC000001.md；面板按 selection_kind 分为 panels/<SC>/production.md、panels/<SC>/story_deduction.md、panels/<SC>/manual_previs.md、panels/<SC>/line_art.md、panels/<SC>/action_previs.md（只建所选类型）；审查 reviews/SC000001.md |
 | P12-video-prompts/WL | UNIT-video.md、UNIT-wiring.md、UNIT-previs.md |
 | P13-audio-prompts/WL | voice-profiles.md、UNIT-audio.md |
 | P14-delivery/WL | delivery.md、review.md |
+
+P11 面板五类按 `selection_kind` 各成独立 MD/JSON 对：`P11-storyboards/<WL>/panels/<SC>/<selection_kind>.md` 与 `records/<WL>/P11/panels/<SC>/<selection_kind>.json`，`<selection_kind>` 仅取 `production`、`story_deduction`、`manual_previs`、`line_art`、`action_previs`；只建已确认类型。旧 `panels/<SC>.md` 不再作为正式或兼容输入，不自动迁移；需继续生产时按类型布局重建。每格一条 panel 记录；每文件恰一条 `panel_coverage`（同 artifact 的 JSON records，非新文件），`selection_kind` 与文件一致，`scope_refs` 为已确认必须覆盖的精确目标，同文件 `panel.source_refs` 并集须覆盖全部 `scope_refs`。`scope_refs` 按类型自身单位（镜头、节拍或相位），不设固定全镜或全场节拍数量。
 
 SC 为六位稳定正整数，镜为 SC000001-SH0001，段为 SEG000001，UNIT 分集为 EP0001、非分集为 SC000001；新增不重排。每份 MD 对应 records/WL/阶段/同相对文件名.json，不创建第二份机器记录库。只创建实际授权对象。
 

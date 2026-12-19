@@ -12,11 +12,20 @@ CATEGORIES = ("protagonists", "recurring-supporting", "episodic-characters", "en
               "extras", "scenes", "props", "static-vfx", "white-blocks")
 SCENE = r"SC(?!000000)[0-9]{6}"
 UNIT = rf"(?:EP(?!0000)[0-9]{{4}}|{SCENE})"
+PANEL_SELECTION_KINDS = ("production", "story_deduction", "manual_previs", "line_art", "action_previs")
+
+def panel_selection_kind(path):
+    """Return the typed panel kind for the split P11 layout, or None otherwise."""
+    match = re.search(r"(?:^|/)panels/" + SCENE + r"/(production|story_deduction|manual_previs|line_art|action_previs)\.md$",
+                      str(path).replace("\\", "/"))
+    return match.group(1) if match else None
+
 KINDS = {
     "P10": {"inventory.md": "asset_inventory", "style.md": "style_baseline",
             **{f"characters/{x}.md": "asset_supplement" for x in CATEGORIES[:5]},
             **{f"{x}.md": "asset_supplement" for x in CATEGORIES[5:]}},
-    "P11": {rf"{SCENE}\.md": "storyboard", rf"panels/{SCENE}\.md": "storyboard_panels",
+    "P11": {rf"{SCENE}\.md": "storyboard",
+            **{rf"panels/{SCENE}/{kind}\.md": "storyboard_panels" for kind in PANEL_SELECTION_KINDS},
             rf"reviews/{SCENE}\.md": "professional_review"},
     "P12": {rf"{UNIT}-video\.md": "generation_segments", rf"{UNIT}-wiring\.md": "reference_plan",
             rf"{UNIT}-previs\.md": "previs_prompt"},
@@ -26,7 +35,7 @@ KINDS = {
 RECORD_KINDS = {
     "asset_inventory": {"inventory"}, "style_baseline": {"style"},
     "asset_supplement": {"asset", "variant", "image_target"},
-    "storyboard": {"storyboard"}, "storyboard_panels": {"panel"},
+    "storyboard": {"storyboard"}, "storyboard_panels": {"panel", "panel_coverage"},
     "professional_review": {"professional_review"},
     "generation_segments": {"generation_segment", "sound_event"},
     "reference_plan": {"reference_plan"}, "previs_prompt": {"previs_prompt"},
@@ -41,6 +50,7 @@ REQUIRED = {
     "image_target": "asset_id category template_id reference_roles source_refs asset_ref",
     "storyboard": "scene_id ordered_shots entry_state state_events exit_state style_ref white_block_check",
     "panel": "panel_id shot_ref phase_refs purpose shot_size",
+    "panel_coverage": "selection_kind scope_refs basis decision_ref",
     "professional_review": "instance_id task_id definition_version mode range target_locator script_revision script_sha256 conclusion source_refs findings",
     "generation_segment": "model_key planned_generation_duration_ms entry_state_ref exit_state_ref reference_plan_ref ordered_spans sound_refs white_block_checks style_ref voice_refs shot_map",
     "reference_plan": "segment_ref reference_plan reference_bindings",
@@ -188,6 +198,55 @@ def validate_style_confirmation(data):
     if not isinstance(confirmation.get("source"), str) or not confirmation["source"].strip():
         fail("STYLE_CONFIRMATION_SOURCE_REQUIRED", "source")
 
+def _panel_ref_list(value, label):
+    """Validate local {{kind,id}} references used by P11 panels and coverage."""
+    if not isinstance(value, list) or not value:
+        fail("INVALID_PANEL_SOURCE", label)
+    seen = set()
+    for item in value:
+        if (not isinstance(item, dict) or set(item) != {"kind", "id"}
+                or item["kind"] not in ("shot", "phase", "beat")
+                or not isinstance(item["id"], str) or not item["id"].strip()):
+            fail("INVALID_PANEL_SOURCE", label)
+        key = (item["kind"], item["id"])
+        if key in seen:
+            fail("DUPLICATE_PANEL_SOURCE", label)
+        seen.add(key)
+    return value
+
+
+def _validate_typed_panel_records(records, selection_kind):
+    """A typed panel file has one coverage declaration and covers all declared targets."""
+    panels = [r for r in records if r["kind"] == "panel"]
+    coverage = [r for r in records if r["kind"] == "panel_coverage"]
+    if not panels:
+        fail("EMPTY_RECORDS", "typed panel file needs at least one panel")
+    if len(coverage) != 1:
+        fail("PANEL_COVERAGE_REQUIRED", selection_kind)
+    declared = coverage[0]["data"]
+    if declared["selection_kind"] != selection_kind:
+        fail("PANEL_COVERAGE_KIND_MISMATCH", selection_kind)
+    covered = set()
+    ids = set()
+    for item in panels:
+        data = item["data"]
+        if data.get("selection_kind") != selection_kind:
+            fail("PANEL_SELECTION_KIND_MISMATCH", item["id"])
+        refs = data.get("source_refs")
+        if not isinstance(refs, list) or not refs:
+            fail("MISSING_PANEL_SOURCE", item["id"])
+        _panel_ref_list(refs, item["id"])
+        covered.update((r["kind"], r["id"]) for r in refs)
+        panel_id = data["panel_id"]
+        if not isinstance(panel_id, str) or not panel_id.strip() or panel_id in ids:
+            fail("INVALID_PANEL_ID", item["id"])
+        ids.add(panel_id)
+    missing = [(r["kind"], r["id"]) for r in declared["scope_refs"]
+               if (r["kind"], r["id"]) not in covered]
+    if missing:
+        fail("PANEL_COVERAGE_UNMET", missing)
+
+
 def validate_data(kind, data, record_id=None):
     require(data, REQUIRED[kind], kind)
     if set(data) & {"id", "kind", "uses", "locator", "prompt", "markdown"}:
@@ -204,6 +263,18 @@ def validate_data(kind, data, record_id=None):
     for field in required_arrays.get(kind, ()):
         if not isinstance(data[field], list):
             fail("INVALID_RECORD_STRUCTURE", f"{kind}.{field}")
+    if kind == "panel":
+        if "selection_kind" in data and data["selection_kind"] not in PANEL_SELECTION_KINDS:
+            fail("INVALID_PANEL_KIND", data["selection_kind"])
+        if "source_refs" in data:
+            _panel_ref_list(data["source_refs"], record_id or "panel")
+    if kind == "panel_coverage":
+        if data["selection_kind"] not in PANEL_SELECTION_KINDS:
+            fail("INVALID_PANEL_KIND", data["selection_kind"])
+        for field in ("basis", "decision_ref"):
+            if not isinstance(data[field], str) or not data[field].strip():
+                fail("INVALID_PANEL_COVERAGE", field)
+        _panel_ref_list(data["scope_refs"], record_id or "panel_coverage")
     if kind in ("asset","variant","image_target"):
         if data["category"] not in CATEGORIES or not isinstance(data["asset_id"],str) or not data["asset_id"].strip():
             fail("INVALID_ASSET_IDENTITY",data)
@@ -438,11 +509,16 @@ def read_pair(root, artifact):
         for r in item["uses"]:
             ref(r)
         validate_data(item["kind"], item["data"], item["id"])
+    if artifact["kind"] == "storyboard_panels":
+        typed_kind = panel_selection_kind(artifact["path"])
+        if typed_kind:
+            _validate_typed_panel_records(obj["records"], typed_kind)
     return source, obj
 
 
 def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
     ids, paths = set(), set()
+    boards, typed_panels = {}, []
     for a in artifacts:
         key = (a["workline"], a["artifact_id"])
         if key in ids or a["path"] in paths or a["record_path"] in paths:
@@ -453,7 +529,57 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
         from production_project import shared_with
         allowed = shared_with(a)
         if requested_workline is None or a["workline"] == requested_workline or requested_workline in allowed:
-            read_pair(root, a)
+            _, obj = read_pair(root, a)
+            if a["kind"] == "storyboard":
+                for item in obj["records"]:
+                    if item["kind"] == "storyboard":
+                        boards[(a["workline"], item["data"].get("scene_id"))] = item["data"]
+            typed_kind = panel_selection_kind(a["path"]) if a["kind"] == "storyboard_panels" else None
+            if typed_kind:
+                typed_panels.append((a, obj))
+    panel_ids = set()
+    for artifact, obj in typed_panels:
+        parts = artifact["path"].replace("\\", "/").split("/")
+        scene = parts[-2] if len(parts) >= 2 else ""
+        board = boards.get((artifact["workline"], scene))
+        if board is None:
+            fail("PANEL_STORYBOARD_MISSING", artifact["path"])
+        shots = {s["shot_id"] for s in board.get("ordered_shots", [])
+                 if isinstance(s, dict) and isinstance(s.get("shot_id"), str)}
+        phases = set()
+        for shot in board.get("ordered_shots", []):
+            if isinstance(shot, dict):
+                phases.update(x for x in shot.get("phase_ids", []) if isinstance(x, str))
+        for phase in board.get("phases", []) or []:
+            if isinstance(phase, dict) and isinstance(phase.get("id"), str):
+                phases.add(phase["id"])
+        beats = set()
+        for beat in board.get("beats", []) or []:
+            if isinstance(beat, dict) and isinstance(beat.get("id"), str):
+                beats.add(beat["id"])
+            elif isinstance(beat, str):
+                beats.add(beat)
+        known = {"shot": shots, "phase": phases, "beat": beats}
+        for item in obj["records"]:
+            if item["kind"] not in ("panel", "panel_coverage"):
+                continue
+            data = item["data"]
+            if item["kind"] == "panel":
+                if data.get("shot_ref") not in shots:
+                    fail("UNRESOLVED_PANEL_SHOT", item["id"])
+                for phase_id in data.get("phase_refs", []):
+                    if phase_id not in phases:
+                        fail("UNRESOLVED_PANEL_PHASE", item["id"])
+                pid_key = (artifact["workline"], scene, data.get("panel_id"))
+                if pid_key in panel_ids:
+                    fail("DUPLICATE_PANEL_ID", item["id"])
+                panel_ids.add(pid_key)
+                refs = data.get("source_refs", [])
+            else:
+                refs = data.get("scope_refs", [])
+            for r in refs:
+                if r["id"] not in known.get(r["kind"], set()):
+                    fail("UNRESOLVED_PANEL_SOURCE", item["id"])
     if state:
         active = {x["phase"] for x in state["phases"] if x["lifecycle"] in ("ready_for_review","accepted")}
         for wl in ({state["workline"]} if state.get("workline") else {a["workline"] for a in artifacts}):

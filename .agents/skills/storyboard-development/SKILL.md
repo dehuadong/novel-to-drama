@@ -44,19 +44,19 @@ P11以已验收剧本为唯一剧情依据，以P10资产身份、场景固定�
 用户可用自然语言说要看故事板、走位预演或修改某张面板，不需要懂内部字段。进入本任务前，先在始终可读的本入口完成交付选择；不能先填 `storyboard_artifact`，再由条件读取的 N2D-P11-M08 决定是否制作。
 
 1. 查同工作线、批次、场次适用的已确认用户决定，须能追溯来源、适用对象/版本、选择和范围；已有适用决定（含用户明确只要文字或点名附件）直接执行，不重复询问；纯诊断不重开交付选择。P0-B 只继承用户明确提出的要求；历史缺件、旧布尔值、沉默或缺参数都不是“只要文字”。
-2. 无决定时，依据剧本、导演节拍、空间调度与动作设计，说明可选用途与风险，向用户推荐类型、覆盖范围及理由。五类用途：生产故事板衔接关键画面与动作相位；剧情推演格核对场级节拍与因果；人工预演附件检查空间、位置与视线；逐镜线稿卡沟通构图与机位；动作专项预演检查关键动作相位、接触与结果。即使推荐只交文字也要请用户确认；风险只支持推荐，动作专业方法触发不等于用户已选附件。
+2. 无决定时，依据剧本、导演节拍、空间调度与动作设计，说明可选用途与风险，向用户推荐类型、逐类型的覆盖单位与具体范围及理由（不预设任何类型的固定数量或全镜要求）。五类用途：生产故事板衔接关键画面与动作相位；剧情推演格核对场级节拍与因果；人工预演附件检查空间、位置与视线；逐镜线稿卡沟通构图与机位；动作专项预演检查关键动作相位、接触与结果。即使推荐只交文字也要请用户确认；风险只支持推荐，动作专业方法触发不等于用户已选附件。逐类范围至少明确：生产故事板是“逐镜核对”还是选定关键画面/相位及依据；剧情推演格是所选节拍／叙事瞬间；人工预演是具体风险及相关场/镜/相位；逐镜线稿卡是所选镜头（一镜一卡或按明确目的组合）；动作专项预演是所选关键相位。技术术法不因术语相似而扩大范围。
 3. 未回复或暂缓时，用现有 `open_questions` 保留待决对象、已有推荐、可选范围和恢复条件；不得传默认 `storyboard_artifact`，任务维持 NEEDS_DECISION。可继续不依赖该选择的准备，不宣布本任务交付。恢复沿用原问题，不重复建项。
-4. 用户可采纳推荐、明确只要文字、选择任意组合或明确授权你代选。决定后，在现有任务记录保存来源、适用场次/镜/版本范围、选择及用途；若是授权代选，另记授权边界和判断依据，并解决对应未决项。新批次、新工作线、范围扩大、改口或冲突只重开受影响部分，不跨范围沿用。
-5. 仅文字映射 `storyboard_artifact=false`；选中任一附件映射 `true`，只执行确认的类型和范围；明确授权代选则按实际选择映射。布尔合法或资源能装配都不是确认凭证。交付复核必须核对用户决定依据、实际范围和产物；缺依据或范围不一致时退回确认，不判交付通过。
+4. 用户可采纳推荐、明确只要文字、选择任意组合或明确授权你代选。决定后，在现有任务记录逐类保存来源、适用场次/镜/版本范围、`scope_refs`（精确目标 ID）、选择及用途；若是授权代选，另记授权边界和判断依据，并解决对应未决项。“都需要”只确认五类，逐一确定各类型的范围后才可制作；不得把一个类型或一张代表格的范围推广给其他类型。覆盖范围是用户决定：模型只能依实际剧本/分镜提出建议，只有用户明确采纳、另行指定或明确授权代选才可记录为已确认；模型不得自行确认。新批次、新工作线、范围扩大、改口或冲突只重开受影响部分，不跨范围沿用。
+5. 仅文字映射 `storyboard_artifact=false`；选中任一附件映射 `true`，只执行确认的类型和范围；明确授权代选则按实际选择映射。布尔合法或资源能装配都不是确认凭证。各类型 `scope_refs` 是必须被本类型面板 `source_refs` 覆盖的目标；校验只认确认范围，不设全镜、全场所有节拍或固定格数门槛。交付复核必须核对用户决定依据、实际范围和产物；缺依据或范围不一致时退回确认，不判交付通过。
 局部回退先分流：切点与组接调用 `editing-and-transition-design` 的 N2D-P11-EDIT-T02，纯状态登记问题由 N2D-P11-M07 责任方核对。纯诊断不写回，获准修订后按P11横向调用契约复验并恢复原任务，不重跑整场设计。
 涉及切点、组接、反应镜插入或转场时调用 `editing-and-transition-design` 的 N2D-P11-EDIT-T01。摄影与调度先核对相邻镜头的视线、方向与状态，再由导演确认镜头顺序。生成段边界转译交由 `shot-prompt-design`（P12），后期声桥与声画预算交由 `audio-editing-design`（P13）。
-按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对面板风格与继承证据。完成逐镜文字分镜与状态增量，调用 N2D-P11-M07；按已确认的交付范围填写 `storyboard_artifact`。选择生产故事板、剧情推演格、线稿卡、人工预演附件或动作专项预演中任一项时，完整读取 `references/storyboard-and-previs.md#N2D-P11-M08` 及所选小节、对应模板和验收要求；仅文字与状态记录时填 `storyboard_artifact=false`，不装配 N2D-P11-M08、不制作附件。
+按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对面板风格与继承证据。完成逐镜文字分镜与状态增量，调用 N2D-P11-M07；按已确认的交付范围填写 `storyboard_artifact`。五类附件以 `selection_kind` 分文件：生产故事板、剧情推演格、人工预演附件、逐镜线稿卡、动作专项预演分别在 `P11-storyboards/<WL>/panels/<SC>/<selection_kind>.md` 及同名 `records/<WL>/P11/panels/<SC>/<selection_kind>.json`，只建所选类型；每格一条 `panel` 记录，文件内有一条 `panel_coverage` 覆盖声明。选择生产故事板、剧情推演格、线稿卡、人工预演附件或动作专项预演中任一项时，完整读取 `references/storyboard-and-previs.md#N2D-P11-M08` 及所选小节、对应模板和验收要求；仅文字与状态记录时填 `storyboard_artifact=false`，不装配 N2D-P11-M08、不制作附件。
 
 I02 接口：N2D-P11-T04 在 P11 完成交付前必须形成逐镜关键帧/面板所需的主体、景别、机位、空间、动作相位、光影与声音事实，写入逐镜分镜正文及结构化记录；供 P12 从已批准镜头/相位直接编写默认人工预演。P12 默认人工预演不依赖可选 P11 制作故事板/面板（storyboard_artifact=false 也只表示不交付可选附件，不豁免上述逐镜事实）。
 <!-- N2D-P11-T05 -->
 ### N2D-P11-T05｜专业审查与交接
 按本次审查范围明确 `director_narrative_review`。覆盖导演叙事意图、聚焦、观众信息/悬念、节拍、观众张力、叙事时空、视觉修辞、类型媒介或 VO/OS 时，调用 `director-narrative-design` 的独立审查任务 `N2D-P11-DIR-T03`，按审查对象装配对应完整方法与审查资源；仅在明确授权修订时另行进入 DIR-T02，不由审查任务自行写回。随后按实际覆盖范围调用其他专业技能审查：`acting-performance-design`（N2D-P11-ACT-T03）、`cinematography-design`（N2D-P11-CAM-T03）、`scene-blocking-design`（N2D-P11-BLOCK-T03）、`editing-and-transition-design`（N2D-P11-EDIT-T03）、`realistic-combat-design`（N2D-P11-REAL-T03）、`martial-combat-design`（N2D-P11-MARTIAL-T03）、`fantasy-combat-design`（N2D-P11-FANTASY-T03）。合并 DIR 与其他专业证据并核对跨镜冲突，不自动执行修订。DIR 独立审查结论作为导演叙事维度证据，不替代整场综合判断，也不自动批准返修。获准返修时按总控表选责任包诊改任务，按横向调用契约复验并恢复原任务。
-读取 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`），审查风格基准及实际变化。审查剧情忠实、空间可拍性、动作因果、连续性、台词、映射及交接；调用 N2D-P11-M09，通过验收后交付P12。 交付复核时，核对 N2D-P11-T04 的用户决定来源、适用范围与实际交付产物；缺依据或超出确认范围时退回确认，不判交付通过，不以布尔值或资源装配替代。
+读取 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`），审查风格基准及实际变化。审查剧情忠实、空间可拍性、动作因果、连续性、台词、映射及交接；调用 N2D-P11-M09，通过验收后交付P12。 交付复核时，核对 N2D-P11-T04 的用户决定来源、适用范围与实际交付产物；逐类核对当前 artifact revision、`selection_kind` 与文件一致、`panel_coverage.scope_refs` 与用户确认一致、范围内每个目标被某格的 `source_refs` 覆盖、逐格记录与源镜/节拍/相位一致；旧 revision 的审查结论不能给当前版本放行。缺依据或超出确认范围时退回确认，不判交付通过，不以布尔值或资源装配替代。
 
 模块可按实际任务迭代，不是不可回退的机械瀑布。N2D-P11-T02必须明确填写 complex_space；N2D-P11-T03必须明确填写 real_action、martial_action、fantasy_action、style_fit；N2D-P11-T04的 `storyboard_artifact` 只能由上述已确认交付范围映射，不能作为代用户选择或跳过故事板的默认值。其他触发事实存在时必须读取对应模块，不得因熟悉模板或时间限制省略；确认不需要时标记 false 并不装配。风险或事实存在只支持推荐，不替代用户确认。P12生成段规划后可回填映射并复核受影响镜头，但不得反向改变已验收剧情。
 
@@ -64,7 +64,7 @@ I02 接口：N2D-P11-T04 在 P11 完成交付前必须形成逐镜关键帧/面�
 
 ### 固定归档位置
 执行本阶段产物登记、查询、编译或修订时，必须读取 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT。
-output_paths.storyboards 固定为 P11-storyboards；P11 正式分镜固定为 P11-storyboards/<WL>/SC000001.md（一场一文件，SC六位稳定编号）；实际生产面板使用 panels/SC000001.md，独立审查使用 reviews/SC000001.md；每文件与 records/<WL>/P11/ 下同相对路径 JSON 一一对应，不使用分集源稿、批次号或旧路径回落。
+output_paths.storyboards 固定为 P11-storyboards；P11 正式分镜固定为 P11-storyboards/<WL>/<SC>.md（一场一文件，SC六位稳定编号）；五类面板按 `selection_kind` 分文件使用 `P11-storyboards/<WL>/panels/<SC>/<selection_kind>.md`（`production`、`story_deduction`、`manual_previs`、`line_art`、`action_previs`，只用所选类型），独立审查使用 `reviews/<SC>.md`；每文件与 records/<WL>/P11/ 下同相对路径 JSON 一一对应，不使用分集源稿、批次号或旧路径回落。旧 `panels/<SC>.md` 不再作为正式或兼容输入，不自动迁移或改写既有文件；如需继续生产，必须按新的分类型布局重建对应面板。
 
 逐镜文字分镜保存在固定场 Markdown，世界状态入口/事件/出口、面板映射及引用保存在对应独立 JSON；不另建状态台账。MD/JSON 对以同一 storyboard artifact 登记，禁止 Markdown 内嵌机器记录。
 
