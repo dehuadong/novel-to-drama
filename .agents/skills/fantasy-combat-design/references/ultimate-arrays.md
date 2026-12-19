@@ -2,7 +2,7 @@
 归属 N2D-P11-FANTASY-M04；模块定义见 scale-and-domains.md。
 
 ## 1. 触发与调用
-剑阵现世、多阵连续演化、法阵加持法相或大招收束的设计、诊改、审查必须读取 N2D-P11-FANTASY-M01、本文件、scale-and-domains.md、sword-swarms-and-formations.md；动态能量必读 N2D-P11-FANTASY-M02；摄影必读 N2D-P11-FANTASY-M03 和 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01（含第10节）。以正式剧本、世界规则、P10资产与风格、当前P11状态为依据。基础阵法生命周期与尺度方法沿用同目录正本。本文件提供可选场面骨架，不强制每阵升级、爆发或收束。
+剑阵现世、多阵连续演化、法阵加持法相或大招收束的设计、诊改、审查必须读取 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`、本文件、scale-and-domains.md、sword-swarms-and-formations.md；动态能量必读 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`；摄影必读 `fantasy-combat-design/references/camera-and-close-action.md#N2D-P11-FANTASY-M03` 和 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01（含第10节）。以正式剧本、世界规则、P10资产与风格、当前P11状态为依据。基础阵法生命周期与尺度方法沿用同目录正本。本文件提供可选场面骨架，不强制每阵升级、爆发或收束。
 
 ## 2. 五套符文剑阵场面模板
 下列颜色、数量、材质、环境、摄影和结果均为候选，不是默认设定。
@@ -49,8 +49,8 @@
 3. 继承P10材质、色彩、资产，按 N2D-P11-FANTASY-M02 选择能量层次。
 4. 按第5节判断光柱与其他载体，保持功能。
 5. 按 scale-and-domains.md 尺度四件套与几何九要素检查空间，调用 N2D-ENTRY-P11-BLOCK 和 N2D-ENTRY-P11-CAM。
-6. 核对收束、持续状态、摄影与后续承接；审查必读 N2D-P11-FANTASY-M07 和 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。
-复杂动作必读 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD 与 N2D-P11-TPL-ACTION。状态变化必读 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源与资产；按 scale-and-domains.md 第6节提出状态事件，由 N2D-P11-M07 写回。纯诊断不写回，授权修订按责任源执行 project affected 并恢复原任务复验。
+6. 核对收束、持续状态、摄影与后续承接；审查必读 `fantasy-combat-design/references/templates-and-review.md#N2D-P11-FANTASY-M07` 和 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。
+复杂动作必读 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD 与 N2D-P11-TPL-ACTION。状态变化必读 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、当前状态源与资产；按 scale-and-domains.md 第6节提出状态事件，由 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 写回。纯诊断不写回，授权修订按责任源执行 project affected 并恢复原任务复验。
 剑体畸形、符文不可读、穿模、材质丢失、频闪、过曝、遮挡等作为可见质量问题审查；负面提示词、渲染技术栈、帧率、画质及模型参数交P12，不迁移为P11硬规则。声音意图交P13。不以文字案例宣称出片通过。
 
 ## 7. 虚构案例

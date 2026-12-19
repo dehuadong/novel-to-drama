@@ -9,7 +9,7 @@
 
 ## 2. 任务装配与必读条件
 
-三个任务均必须完整读取本模块、核心构思（`N2D-P11-MARTIAL-M01`）和实际对象及上游事实。
+三个任务均必须完整读取本模块、核心构思（``martial-combat-design/references/core.md#N2D-P11-MARTIAL-M01``）和实际对象及上游事实。
 
 | 任务 | 必须读取及输出 | 权限 |
 |---|---|---|
@@ -39,13 +39,13 @@
 
 | 模板与正本 | 触发与重点 |
 |---|---|
-| `N2D-P11-TPL-BEAT`（导演节拍） | 设计/调整节拍时读取：场/节拍、剧本定位、目标/障碍/策略、叙事任务、情绪、文武轨道、摄影意图和出口 |
-| `N2D-P11-TPL-ACTION`（共享动作记录） | 动作设计/诊改/审查读取：任务、依据、参与者/动机、机制/媒介、前态、可见运动、反馈、结果/恢复、摄影范围、节奏/声音和后态事件 |
-| `N2D-P11-TPL-SPACE`（空间/状态模板） | 涉及空间/多人/审查时读取：资产版本、人物位置/朝向/视线、群体区域、道具、轴线、路径/遮挡和场末变化 |
-| `N2D-P11-TPL-SHOT`（逐镜模板） | 逐镜交付时读取：场/节拍/镜ID、预算、叙事任务、摄影调用、表演动作、台词、声音意图、状态事件和切点 |
-| `N2D-P11-TPL-STATE`（状态模板） | 涉及状态变化时读取：入口快照、实体、事件位置、前态、可见原因、后态、生效顺序和继承范围 |
-| `N2D-P11-TPL-PANEL`（预演面板） | 用户要求面板或决定预演复杂动作风险时读取：预演目的、源版本、面板与镜/相位映射、参考状态及身份/空间/道具约束 |
-| `N2D-P11-TPL-VFX`（特效模板） | 剧本明确存在术法/异象且需要设计时调用N2D-ENTRY-P11-FANTASY并读取其模板；普通兵器轨迹不强制建立VFX记录 |
+| ``storyboard-development/references/director-decision-and-beats.md#N2D-P11-TPL-BEAT``（导演节拍） | 设计/调整节拍时读取：场/节拍、剧本定位、目标/障碍/策略、叙事任务、情绪、文武轨道、摄影意图和出口 |
+| ``storyboard-development/references/combat-construction-and-load.md#N2D-P11-TPL-ACTION``（共享动作记录） | 动作设计/诊改/审查读取：任务、依据、参与者/动机、机制/媒介、前态、可见运动、反馈、结果/恢复、摄影范围、节奏/声音和后态事件 |
+| ``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE``（空间/状态模板） | 涉及空间/多人/审查时读取：资产版本、人物位置/朝向/视线、群体区域、道具、轴线、路径/遮挡和场末变化 |
+| ``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT``（逐镜模板） | 逐镜交付时读取：场/节拍/镜ID、预算、叙事任务、摄影调用、表演动作、台词、声音意图、状态事件和切点 |
+| ``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE``（状态模板） | 涉及状态变化时读取：入口快照、实体、事件位置、前态、可见原因、后态、生效顺序和继承范围 |
+| ``storyboard-development/references/storyboard-and-previs.md#N2D-P11-TPL-PANEL``（预演面板） | 用户要求面板或决定预演复杂动作风险时读取：预演目的、源版本、面板与镜/相位映射、参考状态及身份/空间/道具约束 |
+| ``fantasy-combat-design/references/templates-and-review.md#N2D-P11-TPL-VFX``（特效模板） | 剧本明确存在术法/异象且需要设计时调用`fantasy-combat-design/SKILL.md#N2D-ENTRY-P11-FANTASY`并读取其模板；普通兵器轨迹不强制建立VFX记录 |
 
 ## 4. 动作与镜头交付组织
 

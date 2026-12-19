@@ -28,12 +28,12 @@
 | 当前任务 | 必须读取 |
 |---|---|
 | 角色武学风格设计/诊改/审查 | `character-martial-styles.md` 全文 |
-| 招式类别、武器风格或招式资源选择 | 本索引第4节及 `character-martial-styles.md` 第3节；具体动作结构同时读取N2D-P11-MARTIAL-M02 |
-| 场景交互候选或环境预设评估 | `scene-and-visual-style-presets.md` 全文；涉及真实空间/状态时读取P10及N2D-P11-M07 |
+| 招式类别、武器风格或招式资源选择 | 本索引第4节及 `character-martial-styles.md` 第3节；具体动作结构同时读取`martial-combat-design/references/movement-and-weapon-choreography.md#N2D-P11-MARTIAL-M02` |
+| 场景交互候选或环境预设评估 | `scene-and-visual-style-presets.md` 全文；涉及真实空间/状态时读取P10及`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` |
 | 视觉风格选择、风格一致性诊改 | `scene-and-visual-style-presets.md` 第4节及项目P10风格卡 |
-| 混合武侠/超自然机制 | 读取本索引第5节，并调用N2D-ENTRY-P11-FANTASY对应专业资源；不得仅凭题材名称分流 |
+| 混合武侠/超自然机制 | 读取本索引第5节，并调用`fantasy-combat-design/SKILL.md#N2D-ENTRY-P11-FANTASY`对应专业资源；不得仅凭题材名称分流 |
 
-不能因任务看似简单而跳过对应资源。若任务只涉及N2D-P11-MARTIAL-M02动作编排或N2D-P11-MARTIAL-M03摄影/冲击，仍按各自模块触发条件读取，不将N2D-P11-MARTIAL-M04当作替代方法。
+不能因任务看似简单而跳过对应资源。若任务只涉及`martial-combat-design/references/movement-and-weapon-choreography.md#N2D-P11-MARTIAL-M02`动作编排或`martial-combat-design/references/camera-and-impact.md#N2D-P11-MARTIAL-M03`摄影/冲击，仍按各自模块触发条件读取，不将`martial-combat-design/references/martial-combat-index.md#N2D-P11-MARTIAL-M04`当作替代方法。
 
 ## 3. 角色武学风格与场景预设索引
 
@@ -56,7 +56,7 @@ N2D-P11-MARTIAL-M04负责招式类别检索、角色风格匹配及资源选择�
 | 软兵器/伞/链类 | 兵器身份、柔性运动的画面识别、与服装/场景的连续性 | N2D-P11-MARTIAL-M02 |
 | 复合招式/跨兵器组合 | 是否有剧本和人物能力依据、是否保持角色风格一致 | N2D-P11-MARTIAL-M02；群体组织转N2D-P11-MARTIAL-M05，超自然机制转N2D-ENTRY-P11-FANTASY |
 
-N2D-P11-MARTIAL-M04不复制N2D-P11-MARTIAL-M02的动作节拍、起止姿态、运动轨迹、身体发力链、兵器连续性和接触反馈规则。选定类别后，必须交由N2D-P11-MARTIAL-M02完成动作构思；需要摄影表现时再调用N2D-P11-MARTIAL-M03与N2D-ENTRY-P11-CAM。
+`martial-combat-design/references/martial-combat-index.md#N2D-P11-MARTIAL-M04`不复制`martial-combat-design/references/movement-and-weapon-choreography.md#N2D-P11-MARTIAL-M02`的动作节拍、起止姿态、运动轨迹、身体发力链、兵器连续性和接触反馈规则。选定类别后，必须交由`martial-combat-design/references/movement-and-weapon-choreography.md#N2D-P11-MARTIAL-M02`完成动作构思；需要摄影表现时再调用`martial-combat-design/references/camera-and-impact.md#N2D-P11-MARTIAL-M03`与`cinematography-design/SKILL.md#N2D-ENTRY-P11-CAM`。
 
 ## 5. R1/R2/R3与风格分流
 
@@ -104,7 +104,7 @@ N2D-P11-MARTIAL-M04不复制N2D-P11-MARTIAL-M02的动作节拍、起止姿态、
 
 ## 9. 使用前自检
 
-- [ ] 已读取本索引及本任务触发的完整N2D-P11-MARTIAL-M04资源。
+- [ ] 已读取本索引及本任务触发的完整`martial-combat-design/references/martial-combat-index.md#N2D-P11-MARTIAL-M04`资源。
 - [ ] 已核对正式剧本、角色设定和P10资产版本。
 - [ ] 已区分动作机制R1/R2/R3与视觉媒介风格。
 - [ ] 招式类别选择没有替代N2D-P11-MARTIAL-M02动作编排。

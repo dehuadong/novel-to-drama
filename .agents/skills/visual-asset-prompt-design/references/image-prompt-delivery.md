@@ -9,7 +9,7 @@
 
 以独立制作项目配置、实际工作线、用户明确指定的剧本路径及版本、本批范围为输入。初建库盘点完整作品；增量读取本批完整场景、相邻衔接、已有资产及补充资产。
 
-使用 storyboard-director 独立入口 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P10-T01` 获取完整资源；需要连续性复核时传入明确的 continuity_review 条件。使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context --config CONFIG --workline LINE` 读取实际剧本及已登记资产。当需要按稳定ID、别名或已确认场次查找既有资产时，必须使用同一入口的 project query，指定 --kind asset、alias、variant、image_target 或 required_assets；--id 指定实体或别名，--at 指定已确认场次。返回候选而非语义结论。未索引或歧义时读取实际相关源稿，不将空结果认作无资产。工具不可用时直接读取完整资源与实际源稿，注明机械查询未验证。
+使用 storyboard-director 独立入口 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task `visual-asset-prompt-design/SKILL.md#N2D-P10-T01`` 获取完整资源；需要连续性复核时传入明确的 continuity_review 条件。使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context --config CONFIG --workline LINE` 读取实际剧本及已登记资产。当需要按稳定ID、别名或已确认场次查找既有资产时，必须使用同一入口的 project query，指定 --kind asset、alias、variant、image_target 或 required_assets；--id 指定实体或别名，--at 指定已确认场次。返回候选而非语义结论。未索引或歧义时读取实际相关源稿，不将空结果认作无资产。工具不可用时直接读取完整资源与实际源稿，注明机械查询未验证。
 
 ### 1.2 六类扫描与实体匹配
 
@@ -30,7 +30,7 @@
 
 人物从身份、年龄及经历提取可见外观依据；场景按观察位置、近景、左右中景、纵深及实际光源组织空间事实；道具从叙事功能确定结构、尺度、材质、交互及状态的设计需求。不固定俯角，不强求盲区可见。普通陈设不因可移动而独立出图；信物交接或关键特写可独立记录并关联穿戴。组合道具保留实际数量，独立实体不混为一条图像目标。失火、修复先核实同址，迁居不得误作原址状态；群体按阵营、制式及稳定参考需求拆分，不强制临时群演建库。
 
-检查穿戴、交接、落点、数量、特效对象、变形前后及有效区间；必要时读取 `scene-prop-vfx-assets.md` N2D-P10-M06。后续人物专业设计由 N2D-P10-T03 调用 N2D-P10-M02；场景、道具与静态特效设计由 N2D-P10-T04 分别调用 N2D-P10-M04、N2D-P10-M05、N2D-P10-M06。本任务不提前生成提示词。
+检查穿戴、交接、落点、数量、特效对象、变形前后及有效区间；必要时读取 `scene-prop-vfx-assets.md` N2D-P10-M06。后续人物专业设计由 `visual-asset-prompt-design/SKILL.md#N2D-P10-T03` 调用 `visual-asset-prompt-design/references/visual-style-and-character-assets.md#N2D-P10-M02`；场景、道具与静态特效设计由 `visual-asset-prompt-design/SKILL.md#N2D-P10-T04` 分别调用 N2D-P10-M04、N2D-P10-M05、N2D-P10-M06。本任务不提前生成提示词。
 
 ### 1.4 增量记录与版本
 
@@ -43,7 +43,7 @@
 
 ### 三层交付（复用现有文件）
 
-凡基于已有或已规划主资产制作衍生目标，图像输入侧负责引用参考并登记职责/状态，投喂正文只写本次变化、必要保持项及新构图；不得重复参考已承载的稳定事实。人物、场景、道具的具体变化分别由N2D-P10-M02、N2D-P10-M04、N2D-P10-M05确定，空间机位由N2D-P10-M08确定。将这些专业事实编译为完整、可直接复制投喂的差异正文时，必须读取 `master-reference-derivative-prompt-examples.md` N2D-P10-M10，按人物造型/年龄状态、场景光照/天气损毁、道具状态或场景多视角选择对应方法；不得把变化摘要、空泛指令或待用户补写的模板当作提示词交付。N2D-P10-M07负责引用接线、状态和交付验收，N2D-P10-M10负责具体编译方法与案例。
+凡基于已有或已规划主资产制作衍生目标，图像输入侧负责引用参考并登记职责/状态，投喂正文只写本次变化、必要保持项及新构图；不得重复参考已承载的稳定事实。人物、场景、道具的具体变化分别由`visual-asset-prompt-design/references/visual-style-and-character-assets.md#N2D-P10-M02`、`visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`、`visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M05`确定，空间机位由`visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`确定。将这些专业事实编译为完整、可直接复制投喂的差异正文时，必须读取 `master-reference-derivative-prompt-examples.md` N2D-P10-M10，按人物造型/年龄状态、场景光照/天气损毁、道具状态或场景多视角选择对应方法；不得把变化摘要、空泛指令或待用户补写的模板当作提示词交付。`visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07`负责引用接线、状态和交付验收，N2D-P10-M10负责具体编译方法与案例。
 
 1. 资产记录：稳定ID、变体、模板、图像目标、剧本版本与范围、关联、状态；设计补充与内部剧情信息留在此层。
 2. 生图正文：一个图像目标一个独立块。模板仅作内部设计依据，不把模板文件、骨架、名称或ID复制进投喂正文；只保留图像模型必须执行的视觉要求。独立基准图写完整视觉事实。基于已有母版/主资产的变体图，正文引用对应参考，只写本次变化（替换、增加、删除或状态变化）及必要的新构图，不重复参考中已稳定呈现的身份、空间、结构、材质和风格；在接线记录中分别列明继承不变项与本次差异。无内部ID、锚点、流程注释、同上、未填模板变量或未决选择；明确登记的计划参考引用位按下文处理。

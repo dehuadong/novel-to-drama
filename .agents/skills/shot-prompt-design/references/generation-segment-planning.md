@@ -39,7 +39,7 @@ generation_segment（外层 id 即段 ID，不再复制）必须含 model_key、
 - white_block_checks 按实际进入的场/入口登记 scene_id、entry_span_id、trigger_codes、required、entry_white_ref；命中时 entry_white_ref 指向匹配入口状态的 WHITE-BLOCK／空场 WHITE-EMPTY；无触发为 null。触发规则及入口状态事实源按 N2D-P12-M06；不得用旧站位图代替新入口。
 - style_ref、voice_refs 指向已登记的有效版本；voice_refs 覆盖本段全部有声线的角色/叙述者及其固定声线档案（声线锁正文只在 P13 voice-profiles.md）；sound_refs 记录本段声音事件的归属；不得把完整专业正文复制到 JSON。
 - 视觉参考计划用 reference_plan 的 figure_number 精确指向 inventory.image_figures 的固定图号；每项 roles 与 excluded_roles 写清实际职责、不承担职责；reference_bindings 只在真实挂载后记录实际平台槽与证据。
-- 上述字段与 P11 镜/相位覆盖必须一致；任何缺口在 compile/video-check 前补原专业源，不由脚本猜测或补造。其他 P11 事实、顺序与合法性按原 schema；状态连续性统一按 N2D-P12-M06 执行。
+- 上述字段与 P11 镜/相位覆盖必须一致；任何缺口在 compile/video-check 前补原专业源，不由脚本猜测或补造。其他 P11 事实、顺序与合法性按原 schema；状态连续性统一按 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06` 执行。
 ## 接续媒体来源（同一参考计划）
 
 同一段的 `reference_plan` 一项只能用 P10 资产的 `ref` 或前段接续媒体的 `source`，不能同时写。`source.ref` 引用较早的同工作线 `generation_segment`；不伪造 P10 image_target，也不填 `figure_number`。

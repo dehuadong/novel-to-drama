@@ -18,7 +18,7 @@
 - 修订完成后，需要恢复原专业任务并确定复验范围；
 - P12/P14审查发现P11专业事实问题，需要将问题交回P11。
 
-单一专业内部设计、诊断、审查仍必须读取该专业包自己的完整方法和审查模块；本契约不能替代它们。P11整场审查还必须读取N2D-P11-M09现有审查方法。不得以本契约代替任何专业判据。
+单一专业内部设计、诊断、审查仍必须读取该专业包自己的完整方法和审查模块；本契约不能替代它们。P11整场审查还必须读取`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`现有审查方法。不得以本契约代替任何专业判据。
 
 遇到独立审查、授权返修、暂停或复验时，必须执行 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 的当前实例及返回规则；只读审查不得通过状态接口绕过专业源写入权限。
 
@@ -59,17 +59,17 @@
 | 责任方 | 审查对象与判据所有权 | 典型问题回退 |
 |---|---|---|
 | P11 N2D-P11-M09 | P11整场内容审查的协调、范围汇总、跨专业问题排序与交接；沿用现有N2D-P11-M09九项审查内容 | 不取代专业判据，不越权修改专业事实 |
-| ACT | 人物意图的可见表演、身体事务、对白/听戏/反应、情绪与触发条件下的FACS；审查读取N2D-P11-ACT-M06及问题对应N2D-P11-ACT-M01—N2D-P11-ACT-M05 | 表演/行为/反应问题回ACT责任源；剪辑增删镜头建议交导演/EDIT |
-| CAM | 景别、摄影几何、机位可达性、光学、运镜、构图、光影、摄影连续性；审查读取N2D-P11-CAM-M07及问题对应N2D-P11-CAM-M01—N2D-P11-CAM-M06 | 摄影问题回CAM；人物世界位置回BLOCK；剪辑切点回EDIT/P11导演 |
-| BLOCK | 空间基准、站位/朝向/路径/可达性、群像空间组织、道具交接空间条件及调度连续；审查读取N2D-P11-BLOCK-M07及问题对应N2D-P11-BLOCK-M01—N2D-P11-BLOCK-M06 | 空间/群像/调度问题回BLOCK；个体表演回ACT；动态状态事实由N2D-P11-M07维护 |
-| EDIT | 导演授权范围内的切点、组接、节奏、转场、跨镜/跨场剪辑关系；审查读取N2D-P11-EDIT-M06及问题对应N2D-P11-EDIT-M01—N2D-P11-EDIT-M05 | 剪辑问题回EDIT；切点授权回P11导演；摄影/空间/动作事实回对应专业源 |
-| REAL | 写实身体动作的影视化构思、运动表现、连续性与安全非操作性呈现；审查读取N2D-P11-REAL-M06及问题对应REAL模块 | 写实动作机制/表现回REAL；摄影、空间、表演、模型问题分别回CAM/BLOCK/ACT/P12 |
-| MARTIAL | 武侠身法、兵器、招式、角色武学风格及武侠动作结果；审查读取N2D-P11-MARTIAL-M06及问题对应N2D-P11-MARTIAL-M01—N2D-P11-MARTIAL-M05 | 武侠机制问题回MARTIAL；术法转FANTASY、写实身体机制转REAL |
-| FANTASY | 术法/能量/VFX、法宝、法阵、法相/巨物、玄幻战场机制及媒介适配；审查读取N2D-P11-FANTASY-M07及问题对应N2D-P11-FANTASY-M01—N2D-P11-FANTASY-M06 | 超常机制/VFX问题回FANTASY；固定资产回P10、空间/群像回BLOCK、摄影回CAM |
+| ACT | 人物意图的可见表演、身体事务、对白/听戏/反应、情绪与触发条件下的FACS；审查读取`acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`及问题对应`acting-performance-design/references/core.md#N2D-P11-ACT-M01`—`acting-performance-design/references/facs-and-micro-expression.md#N2D-P11-ACT-M05` | 表演/行为/反应问题回ACT责任源；剪辑增删镜头建议交导演/EDIT |
+| CAM | 景别、摄影几何、机位可达性、光学、运镜、构图、光影、摄影连续性；审查读取`cinematography-design/references/templates-and-review.md#N2D-P11-CAM-M07`及问题对应`cinematography-design/references/camera-core.md#N2D-P11-CAM-M01`—`cinematography-design/references/lighting-color-and-texture.md#N2D-P11-CAM-M06` | 摄影问题回CAM；人物世界位置回BLOCK；剪辑切点回EDIT/P11导演 |
+| BLOCK | 空间基准、站位/朝向/路径/可达性、群像空间组织、道具交接空间条件及调度连续；审查读取`scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`及问题对应`scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`—`scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06` | 空间/群像/调度问题回BLOCK；个体表演回ACT；动态状态事实由`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`维护 |
+| EDIT | 导演授权范围内的切点、组接、节奏、转场、跨镜/跨场剪辑关系；审查读取`editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06`及问题对应`editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01`—`editing-and-transition-design/references/audiovisual-editing.md#N2D-P11-EDIT-M05` | 剪辑问题回EDIT；切点授权回P11导演；摄影/空间/动作事实回对应专业源 |
+| REAL | 写实身体动作的影视化构思、运动表现、连续性与安全非操作性呈现；审查读取`realistic-combat-design/references/templates-and-review.md#N2D-P11-REAL-M06`及问题对应REAL模块 | 写实动作机制/表现回REAL；摄影、空间、表演、模型问题分别回CAM/BLOCK/ACT/P12 |
+| MARTIAL | 武侠身法、兵器、招式、角色武学风格及武侠动作结果；审查读取`martial-combat-design/references/templates-and-review.md#N2D-P11-MARTIAL-M06`及问题对应`martial-combat-design/references/core.md#N2D-P11-MARTIAL-M01`—`martial-combat-design/references/group-action.md#N2D-P11-MARTIAL-M05` | 武侠机制问题回MARTIAL；术法转FANTASY、写实身体机制转REAL |
+| FANTASY | 术法/能量/VFX、法宝、法阵、法相/巨物、玄幻战场机制及媒介适配；审查读取`fantasy-combat-design/references/templates-and-review.md#N2D-P11-FANTASY-M07`及问题对应`fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`—`fantasy-combat-design/references/arsenal.md#N2D-P11-FANTASY-M06` | 超常机制/VFX问题回FANTASY；固定资产回P10、空间/群像回BLOCK、摄影回CAM |
 | P12 N2D-P12-M08 | 视频提示词/模型契约、生成段与时间预算、参考接线、声画同步及提示词质量；沿用P12现有六步检查、Q0/Q1/Q2、状态和三步复验 | 模型/提示词编译问题留P12；上游P11设计事实错误回对应P11专业责任方 |
 | P14 | 跨阶段交付包、源稿/执行稿可复制性、剧本覆盖、视觉连续、P12提示词、声音来源与版权证据的综合交付验收 | P14发现上游事实问题时回相应P10/P11/P12/P13责任源；涉及正式剧本事实时提出可定位问题，由用户确认并提供更新后的剧本；P14不代替专业设计或实际媒体制作 |
 
-表中只确定责任归属，不复制各专业方法和完整判据。专业判据的定义、例外、触发条件及验收方式始终以相应技能入口和专业审查模块为准。一个问题可能涉及多个专业，但必须区分主责任源与协作方，不能把所有问题都交给N2D-P11-M09“统一修复”。
+表中只确定责任归属，不复制各专业方法和完整判据。专业判据的定义、例外、触发条件及验收方式始终以相应技能入口和专业审查模块为准。一个问题可能涉及多个专业，但必须区分主责任源与协作方，不能把所有问题都交给`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`“统一修复”。
 
 ### 4.2 各层审查的输入/输出边界
 
@@ -116,7 +116,7 @@
 
 - **纯诊断/审查**：只输出问题、证据、责任源、影响和建议；不修改作品、专业源稿、资产、剧本或派生产物。
 - **建议/方案**：提出修复方案不等于用户授权；不得因用户要求“看看/评审/诊断”而默认可写回。
-- **授权局部修订**：只修改明确授权的对象、责任源和范围。修订者必须具备该专业任务所需的完整方法，不得由N2D-P11-M09或共享契约代替专业包直接写回。
+- **授权局部修订**：只修改明确授权的对象、责任源和范围。修订者必须具备该专业任务所需的完整方法，不得由`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`或共享契约代替专业包直接写回。
 - **用户保留决定**：涉及正式剧本事实、人物关系、对白、剧情因果、动作胜负/结果、能力变化、伤亡、用户已冻结决定或授权边界不清时，先提交用户裁定；不影响该决定的独立工作可继续。
 - **跨专业依赖**：一个专业可提出问题或建议，但不能自行改写另一个专业拥有的事实。需要修改多个责任源时，逐项确认授权及写回责任，不以一次“修复此问题”推定所有专业修改均已获准。
 

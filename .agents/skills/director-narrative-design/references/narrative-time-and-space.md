@@ -2,7 +2,7 @@
 
 ## 1. 定位及输入要求
 
-涉及叙述时序、压缩/延展、省略、回忆、预叙、循环/重复叙述、平行叙事、画外空间和空间关系的叙事意义时完整读取本模块。以前置 N2D-P11-DIR-M01 的已获准文本、情节因果和版本、现有世界状态与场次关系为输入；涉及谁何时知道信息需读 N2D-P11-DIR-M02、N2D-P11-DIR-M03。区分故事世界的事件时序、影片叙述的呈现顺序、观众形成的时间理解，三者与 P12 视频生成段及后期剪辑的技术时码不同。
+涉及叙述时序、压缩/延展、省略、回忆、预叙、循环/重复叙述、平行叙事、画外空间和空间关系的叙事意义时完整读取本模块。以前置 `director-narrative-design/references/script-interpretation.md#N2D-P11-DIR-M01` 的已获准文本、情节因果和版本、现有世界状态与场次关系为输入；涉及谁何时知道信息需读 `director-narrative-design/references/narrative-perspective.md#N2D-P11-DIR-M02`、`director-narrative-design/references/audience-information-and-suspense.md#N2D-P11-DIR-M03`。区分故事世界的事件时序、影片叙述的呈现顺序、观众形成的时间理解，三者与 P12 视频生成段及后期剪辑的技术时码不同。
 
 空间也有两个层面：真实世界拓扑、位置及路径由 P10/BLOCK/世界状态责任方维护；DIR 决定观众需要知道哪些区域及关系、何时了解、画外的空间怎样参与意义。画外不等于离场，记忆画面不等于当前状态实际发生。
 

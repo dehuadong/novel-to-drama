@@ -21,7 +21,7 @@ P14负责P10—P13产物的覆盖、连续性、冲突与交付总审，不是�
 
 ### N2D-P14-T02｜跨阶段连续性审查
 
-读取 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`（N2D-STYLE-TRANSLATE），核对已确认风格基准与实际变更范围。检查人物视觉身份、造型、场景空间、站位、动作、道具、光线和声音的连续性。调用 N2D-P14-M02。 跨镜、跨场、跨集和跨生成段的成对复核按 N2D-P14-M02：用 `continuity_review.ordered_nodes` 的批准顺序和 `pairs` 的逐对记录，合并同一边界的证据；`judgment` 仅由专业复核给出，文字有歧义时保持 `needs_review` 或 `not_verified`，不以合法性检查冒充内容通过。
+读取 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`（N2D-STYLE-TRANSLATE），核对已确认风格基准与实际变更范围。检查人物视觉身份、造型、场景空间、站位、动作、道具、光线和声音的连续性。调用 `ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M02`。 跨镜、跨场、跨集和跨生成段的成对复核按 `ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M02`：用 `continuity_review.ordered_nodes` 的批准顺序和 `pairs` 的逐对记录，合并同一边界的证据；`judgment` 仅由专业复核给出，文字有歧义时保持 `needs_review` 或 `not_verified`，不以合法性检查冒充内容通过。
 
 ### N2D-P14-T03｜提示词展开与可复制性
 
@@ -29,7 +29,7 @@ P14负责P10—P13产物的覆盖、连续性、冲突与交付总审，不是�
 
 ### N2D-P14-T04｜冲突与全量质量审查
 
-复用 N2D-P12-M05；视频提示词审查按 N2D-P12-M01 的统一模型引用契约，通过 task --config 继承当前制作项目模型，独立任务可显式提供 context.model_adapter。核对已有生成段的明确引用与项目是否一致，并读取统一能力配置；未指定或未注册时不推断能力。
+复用 `shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`；视频提示词审查按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的统一模型引用契约，通过 task --config 继承当前制作项目模型，独立任务可显式提供 context.model_adapter。核对已有生成段的明确引用与项目是否一致，并读取统一能力配置；未指定或未注册时不推断能力。
 
 按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）检查视觉记录的基准缺失、冲突及独立范围依据。检查不同提示词之间是否互相冲突，特别是场景母版是否无人、人物提示词是否混入剧情身份、视频提示词是否引入未经P11设计及P12生成段规划确认的切镜或机位变化（合法单镜、多镜及镜内相位拆分均可通过）、光线是否有来源、参考素材职责是否清楚。复用 N2D-P12-M08 的唯一质量审查规则，调用 N2D-P14-M04；不得复制第二套质量控制器。
 

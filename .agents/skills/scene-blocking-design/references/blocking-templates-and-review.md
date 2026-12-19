@@ -2,7 +2,7 @@
 
 ## 一、选择任务与依据
 
-所有场面调度交付、问题诊断、专业审查、授权修订与复验均须完整读取本模块。先读 N2D-P11-BLOCK-M01 确定场面意图和任务边界，依 N2D-P11-BLOCK-M02 核对既有调度要求，依 N2D-P11-M07 读取世界状态和实际镜头。交付及连续性审查必读 N2D-P11-BLOCK-M06。涉及整场审查或局部返工必读 N2D-P11-M09。
+所有场面调度交付、问题诊断、专业审查、授权修订与复验均须完整读取本模块。先读 `scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01` 确定场面意图和任务边界，依 `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02` 核对既有调度要求，依 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 读取世界状态和实际镜头。交付及连续性审查必读 `scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06`。涉及整场审查或局部返工必读 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`。
 
 ### T02/T03 独立审查证据登记
 
@@ -36,7 +36,7 @@
 | 道具与可变物 | 〔实例〕由〔人及自身手位或承托面〕支撑，〔开合、朝向、可见信息及限制〕 | 确认数量、可达性及场入口前已经生效的变化 |
 | 轴线与机位区 | 〔关系轴或运动轴两端〕〔摄影机可用侧、观察方向、障碍与退距〕〔需看清的接触或视线〕 | 由实际机位投影画面左右。越轴须说明如何重新建立关系 |
 
-空间布局和动线必读 N2D-P11-BLOCK-M02。涉及多层、多区、垂直关系，或明确要求白模、轴测输入时，必读 N2D-P10-M08 和 N2D-P10-TPL-WHITE-BLOCK。沿用 P10 唯一模板与参考依赖，只给出具体时刻的位置、朝向、路径和遮挡变化。普通单空间不强制白模；无图时以文字或二维空间关系继续，不声称核对过未提供的图。
+空间布局和动线必读 `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`。涉及多层、多区、垂直关系，或明确要求白模、轴测输入时，必读 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 和 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`。沿用 P10 唯一模板与参考依赖，只给出具体时刻的位置、朝向、路径和遮挡变化。普通单空间不强制白模；无图时以文字或二维空间关系继续，不声称核对过未提供的图。
 
 ### 节拍与关系
 
@@ -44,9 +44,9 @@
 
 > 〔起位、姿态与手中物〕因〔触发及意图〕沿〔路线、转向与让位〕到〔接触或受阻处〕，使〔人物、物件或通行条件〕发生〔结果〕。〔接收者〕依据〔可获得的信息〕作出〔反应或有意维持原行动〕。结束时〔站位、朝向、支撑和下一动作条件〕。
 
-涉及控制、亲疏和压迫时必读 N2D-P11-BLOCK-M03。对照场初和场末的通道控制、接近代价、距离、高低、遮挡与视线。说明谁可直达、谁要等待或绕行、哪次行动改变了条件。关系稳定时交代维持它的空间证据。不能为制造变化硬加走位或强制反转。
+涉及控制、亲疏和压迫时必读 `scene-blocking-design/references/power-geometry-and-relationships.md#N2D-P11-BLOCK-M03`。对照场初和场末的通道控制、接近代价、距离、高低、遮挡与视线。说明谁可直达、谁要等待或绕行、哪次行动改变了条件。关系稳定时交代维持它的空间证据。不能为制造变化硬加走位或强制反转。
 
-对话及群像必读 N2D-P11-BLOCK-M04。由说话者追到听者和有意义的反应者，注明谁获得了哪条信息、何时可见、是否需要切到反应。无第三人时由实际听者承接。不按发言轮次机械切镜。
+对话及群像必读 `scene-blocking-design/references/crowd-behavior-direction.md#N2D-P11-BLOCK-M04`。由说话者追到听者和有意义的反应者，注明谁获得了哪条信息、何时可见、是否需要切到反应。无第三人时由实际听者承接。不按发言轮次机械切镜。
 
 - A 类叙事相关个体，写触发、具体位置、反应或事务、停顿和恢复条件。区分反应者与持续办事者。
 - B 类环境群体，写区域、密度、流向及受影响范围。只在有共同刺激时安排同步变化。
@@ -56,10 +56,10 @@
 
 ### 逐镜增量、事件和出口
 
-1. 沿 N2D-P11-TPL-SHOT 写〔本镜要观众看到什么〕〔机位与起幅〕〔运动路径和接触〕〔结果与反应〕〔终幅、目光落点、切点或连续意图〕。摄影几何问题必读 N2D-P11-CAM-M02。若方案取舍影响可读性，说明保留什么证据、另一方案会遮掉什么，交导演统筹。
-2. 交接、穿戴、承托和落点必读 N2D-P11-BLOCK-M05。沿 N2D-P11-TPL-STATE 填〔镜或相位〕〔实体〕〔前态〕〔动作或获准原因〕〔后态〕〔生效顺序〕〔继承范围〕。先接触承托面再撤手，先接稳再松手。仅在信息有剧情作用时补充谁看见哪一面。
+1. 沿 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT` 写〔本镜要观众看到什么〕〔机位与起幅〕〔运动路径和接触〕〔结果与反应〕〔终幅、目光落点、切点或连续意图〕。摄影几何问题必读 `cinematography-design/references/camera-geometry-and-axis.md#N2D-P11-CAM-M02`。若方案取舍影响可读性，说明保留什么证据、另一方案会遮掉什么，交导演统筹。
+2. 交接、穿戴、承托和落点必读 `scene-blocking-design/references/prop-interaction-and-state.md#N2D-P11-BLOCK-M05`。沿 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE` 填〔镜或相位〕〔实体〕〔前态〕〔动作或获准原因〕〔后态〕〔生效顺序〕〔继承范围〕。先接触承托面再撤手，先接稳再松手。仅在信息有剧情作用时补充谁看见哪一面。
 3. 以入口叠加已生效事件推导出口。逐镜只记变化和必要引用，未变化的在场者、服饰、伤损、环境及物件继续有效。摄影机转向或遮挡只影响投影。切镜省略须能解释结果，连续运动仍需有完整可达路径。
-4. 需要面板时必读 N2D-P11-M08，核实镜与相位映射。跨生成段必读 N2D-P12-M06 和 N2D-P12-TPL-BOUNDARY，交付末首镜对应关系、必须继承项和合法变化。面板、动作相位和生成段边界均不自动授权切镜。没有对应映射时标明未核验。
+4. 需要面板时必读 `storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08`，核实镜与相位映射。跨生成段必读 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06` 和 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-TPL-BOUNDARY`，交付末首镜对应关系、必须继承项和合法变化。面板、动作相位和生成段边界均不自动授权切镜。没有对应映射时标明未核验。
 
 ## 三、填写示例：窗口退件
 

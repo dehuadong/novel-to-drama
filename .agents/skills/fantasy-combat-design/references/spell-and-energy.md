@@ -2,7 +2,7 @@
 
 ## 1. 入口与设计方法
 
-术法、能量、元素材质、附着特效的设计、诊改和审查必须完整读取本模块及 N2D-P11-FANTASY-M01。以正式剧本、已确认能力机制、P10资产与风格、P11镜头任务及状态为依据。未知属性留待确认；不得凭角色姓名、服饰、兵器或正邪身份推断。以下库是可选设计资源，不是人物设定或强制特效清单。
+术法、能量、元素材质、附着特效的设计、诊改和审查必须完整读取本模块及 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`。以正式剧本、已确认能力机制、P10资产与风格、P11镜头任务及状态为依据。未知属性留待确认；不得凭角色姓名、服饰、兵器或正邪身份推断。以下库是可选设计资源，不是人物设定或强制特效清单。
 
 先确定术法来源、作用对象、触发条件和实际结果，再选择可见形态、材质层次、运动方向、尺度参照、持续与结束方式。明确哪些是已确认事实、哪些是视觉设计建议。检查主体辨识、空间因果、遮挡、前后状态和镜头负载；无需把每个术法写成复杂三层效果。普通兵器与身体动作分别交 N2D-ENTRY-P11-MARTIAL、N2D-ENTRY-P11-REAL。
 
@@ -57,7 +57,7 @@
 | 金白羽 | 金色神圣光体 | 白炽光层 | 金色羽状光片、光轮 |
 | 暗绿毒瘴 | 墨绿流体 | 惨绿翻腾雾气 | 暗紫气泡 |
 
-三层是复杂材质的可复用组合，不要求每种术法使用全部层次。裂隙、腐蚀、净化、冻结、环境损坏等实际结果必须有剧情机制依据，视觉相似不证明能力相同。土系地貌变化、虚空空间及宏观尺度交 N2D-P11-FANTASY-M04；不得为体现材质自动改写环境。
+三层是复杂材质的可复用组合，不要求每种术法使用全部层次。裂隙、腐蚀、净化、冻结、环境损坏等实际结果必须有剧情机制依据，视觉相似不证明能力相同。土系地貌变化、虚空空间及宏观尺度交 `fantasy-combat-design/references/scale-and-domains.md#N2D-P11-FANTASY-M04`；不得为体现材质自动改写环境。
 
 ## 4. 九类视觉签名
 
@@ -109,23 +109,23 @@
 
 附着效果必须说明载体与锚点、触发与延伸路径、是否脱体、结果与残留；不允许无因漂移。独立法术实体、环境粒子、悬浮符纹和持续气场在机制成立时合法。保留面部与关键动作可读性，遮挡若有叙事目的则交摄影与表演核对。气流引起衣发运动须与方向一致，不强制身体消耗、爆闪、音爆或环境破坏。
 
-涉及持续术法、残留、对象变化或跨镜连续性，必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-M07、N2D-P11-TPL-STATE、当前源稿及相关P10资产。记录提议的实体、场镜/相位、前态、可见原因、后态、顺序、影响范围与依据；由 N2D-P11-M07 责任方确认并写回既有源稿。画外不等于消失，切镜不重置术法，不建立平行特效状态账。
+涉及持续术法、残留、对象变化或跨镜连续性，必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、当前源稿及相关P10资产。记录提议的实体、场镜/相位、前态、可见原因、后态、顺序、影响范围与依据；由 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 责任方确认并写回既有源稿。画外不等于消失，切镜不重置术法，不建立平行特效状态账。
 
 ## 7. 国漫CG案例与媒介适配
 
 仅在P10风格明确采用3D国漫时，可参考下列设计组合；真人写实、二维、水墨分别服从已选风格。手绘飞白适用于明确选择该表现的媒介，不强制所有玄幻采用手绘。
 
-- 摄影：交锋跟随、蓄势环绕、压迫低仰、释放后揭示全貌、关键细节局部慢动作均为候选，必须交 N2D-P11-FANTASY-M03 与 N2D-ENTRY-P11-CAM；切点交 N2D-ENTRY-P11-EDIT。
+- 摄影：交锋跟随、蓄势环绕、压迫低仰、释放后揭示全貌、关键细节局部慢动作均为候选，必须交 `fantasy-combat-design/references/camera-and-close-action.md#N2D-P11-FANTASY-M03` 与 `cinematography-design/SKILL.md#N2D-ENTRY-P11-CAM`；切点交 `editing-and-transition-design/SKILL.md#N2D-ENTRY-P11-EDIT`。
 - 动作：可见触发、传播、作用、反应形成因果；身体动作与站位交相应专业，不强制反击、命中或损伤。
 - 特效：依据事件选择粒子层次、环形/锥形/球面传播、体积光、热浪扰动及残像；轻重区别服从能力与叙事，持续护体不受瞬时爆发范例限制。
-- 表演：视线、神态、身体反应交 N2D-ENTRY-P11-ACT；消耗和伤损必须有依据。
+- 表演：视线、神态、身体反应交 `acting-performance-design/SKILL.md#N2D-ENTRY-P11-ACT`；消耗和伤损必须有依据。
 - 叙事：交锋、拉扯、转折、蓄势、爆发、收束可构成战斗案例，不是必经六段；非战斗仪式和静态异象无需套用。
 
 例如已确认火术在石庭释放时，可用金色火核、橙红火浪与热扰动显示传播；若剧情仅规定照亮庭院，反馈为光照变化而非石柱崩塌。摄影选择能看清来源与作用对象的机位，表演保持已确认反应。P12依据当前模型编译，不将技术栈、帧率、画幅、固定时长、负面词库、禁音乐/字幕或敌人粒子消散协议当作本模块规则。P13负责声音及音乐。
 
 ## 8. 诊改、交接与复验
 
-设计/诊改/审查分别遵循 N2D-P11-FANTASY-T01、N2D-P11-FANTASY-T02、N2D-P11-FANTASY-T03；输出与专业审查交 N2D-P11-FANTASY-M07。涉及复杂构思或负载必须读取 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD；跨专业审查必须读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。法阵、巨物及水墨领域特效交 N2D-P11-FANTASY-M04，群战交 N2D-P11-FANTASY-M05 与 N2D-ENTRY-P11-BLOCK，法宝与预设交 N2D-P11-FANTASY-M06。
+设计/诊改/审查分别遵循 `fantasy-combat-design/SKILL.md#N2D-P11-FANTASY-T01`、`fantasy-combat-design/SKILL.md#N2D-P11-FANTASY-T02`、`fantasy-combat-design/SKILL.md#N2D-P11-FANTASY-T03`；输出与专业审查交 `fantasy-combat-design/references/templates-and-review.md#N2D-P11-FANTASY-M07`。涉及复杂构思或负载必须读取 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD；跨专业审查必须读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。法阵、巨物及水墨领域特效交 `fantasy-combat-design/references/scale-and-domains.md#N2D-P11-FANTASY-M04`，群战交 `fantasy-combat-design/references/battlefield.md#N2D-P11-FANTASY-M05` 与 `scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK`，法宝与预设交 `fantasy-combat-design/references/arsenal.md#N2D-P11-FANTASY-M06`。
 
 核对来源版本、形态、材质、运动、作用对象、状态、可读性与媒介；区分缺陷、未知及优化建议。纯诊断不写回；授权修订只修改责任源，P10固定资产、P11状态、P12模型编译及P13声音问题分别回对应阶段。按既有版本及 project affected 机制核对实际影响并恢复原任务复验。无媒体只验收文本和设计逻辑。
 

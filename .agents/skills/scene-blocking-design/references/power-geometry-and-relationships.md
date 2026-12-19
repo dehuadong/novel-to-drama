@@ -2,11 +2,11 @@
 
 ## 1. 职责、输入与必读触发
 
-涉及权力、亲疏、压迫、控制、对峙、逃避、孤立、群体关系或人物关系空间化的设计、诊断、授权修订和审查，必须完整读取本模块、N2D-P11-BLOCK-M01、N2D-P11-BLOCK-M02。多人对话或群像必须完整读取 N2D-P11-BLOCK-M04，交付、诊改、审查与复验必读 N2D-P11-BLOCK-M07。独立任务按 N2D-P11-BLOCK-T01、N2D-P11-BLOCK-T02、N2D-P11-BLOCK-T03 执行，不要求先完成整场任务。
+涉及权力、亲疏、压迫、控制、对峙、逃避、孤立、群体关系或人物关系空间化的设计、诊断、授权修订和审查，必须完整读取本模块、`scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`、`scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`。多人对话或群像必须完整读取 `scene-blocking-design/references/crowd-behavior-direction.md#N2D-P11-BLOCK-M04`，交付、诊改、审查与复验必读 `scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`。独立任务按 `scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T01`、`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T02`、`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T03` 执行，不要求先完成整场任务。
 
-读取获准剧本、导演场/节拍目标（N2D-P11-M01）、适用DIR结论、人物关系与信息、P10空间/资产及有效动态状态。涉及世界状态必须完整读取 N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE；跨专业返修必须读取 N2D-P11-PROFESSIONAL-REVIEW-CONTRACT，连续性问题必读 N2D-P11-BLOCK-M06。涉及具体表演、对白/听戏、情绪分别调用 acting-performance-design 并读取 N2D-P11-ACT-M01、N2D-P11-ACT-M03、N2D-P11-ACT-M04 的适用完整方法；摄影几何/可见性及构图/画幅分别必读 N2D-P11-CAM-M02、N2D-P11-CAM-M05。
+读取获准剧本、导演场/节拍目标（`storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01`）、适用DIR结论、人物关系与信息、P10空间/资产及有效动态状态。涉及世界状态必须完整读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`；跨专业返修必须读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`，连续性问题必读 `scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06`。涉及具体表演、对白/听戏、情绪分别调用 acting-performance-design 并读取 `acting-performance-design/references/core.md#N2D-P11-ACT-M01`、`acting-performance-design/references/dialogue-and-reaction.md#N2D-P11-ACT-M03`、`acting-performance-design/references/emotion-and-choreography.md#N2D-P11-ACT-M04` 的适用完整方法；摄影几何/可见性及构图/画幅分别必读 `cinematography-design/references/camera-geometry-and-axis.md#N2D-P11-CAM-M02`、`cinematography-design/references/composition-and-framing.md#N2D-P11-CAM-M05`。
 
-BLOCK负责获准关系的空间表达及真实行动条件，不从机位、画幅或生成效果反推人物关系，不新增动机、心理事实、对白、剧情结果或出入口控制事实。需要改变叙事意图、人物关系解释或观众信息边界时交 director-narrative-design（入口必读 N2D-P11-DIR-M01），整场协调与取舍归 N2D-P11-M01；普通走位调整不强制启动DIR或整场任务。
+BLOCK负责获准关系的空间表达及真实行动条件，不从机位、画幅或生成效果反推人物关系，不新增动机、心理事实、对白、剧情结果或出入口控制事实。需要改变叙事意图、人物关系解释或观众信息边界时交 director-narrative-design（入口必读 `director-narrative-design/references/script-interpretation.md#N2D-P11-DIR-M01`），整场协调与取舍归 `storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01`；普通走位调整不强制启动DIR或整场任务。
 
 ## 2. 人物关系到空间决策
 

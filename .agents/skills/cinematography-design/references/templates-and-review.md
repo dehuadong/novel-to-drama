@@ -4,7 +4,7 @@
 
 本模块负责摄影专业交付组织、问题诊断、专业审查、授权修订控制、影响分析接口、复验及原任务恢复。它不重复教授摄影方法，也不建立第二套镜头事实源。
 
-- 摄影设计与专业判据：按对象读取唯一方法 `N2D-P11-CAM-M01` 至 `N2D-P11-CAM-M06`。
+- 摄影设计与专业判据：按对象读取唯一方法 ``cinematography-design/references/camera-core.md#N2D-P11-CAM-M01`` 至 ``cinematography-design/references/lighting-color-and-texture.md#N2D-P11-CAM-M06``。
 - 任务入口与条件装配：遵循 `N2D-ENTRY-P11-CAM`。
 - 动态状态事实：读取适用的世界状态契约及当前状态源。
 - 跨专业影响分析、返修协作及原任务恢复：遵循 `N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。
@@ -45,7 +45,7 @@
 
 摄影记录须定位场/节拍/镜/相位及源稿revision，引用获准镜头目标、直接症状、适用CAM方法和上游事实；给出最小处理建议、责任源、授权、影响与复验定位。区分摄影判据所有者与实际写回责任方。
 
-T02以 `diagnosis` 模式执行独立只读诊断、T03以 `review` 模式执行专业审查时，须读取共享契约中的 `N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE` 并登记独立 `professional_review` artifact；T02以 `revision` 模式授权修订时不登记为独立诊断证据。只有实际跨专业转交、任何授权修订/影响分析或复验时才启用 `cross_professional_review=true` 并读取完整共享契约；跨阶段回退另启用 `upstream_recovery=true`。不得写回被审对象或建立生产构建依赖。证据登记不等于阶段验收。
+T02以 `diagnosis` 模式执行独立只读诊断、T03以 `review` 模式执行专业审查时，须读取共享契约中的 ``storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`` 并登记独立 `professional_review` artifact；T02以 `revision` 模式授权修订时不登记为独立诊断证据。只有实际跨专业转交、任何授权修订/影响分析或复验时才启用 `cross_professional_review=true` 并读取完整共享契约；跨阶段回退另启用 `upstream_recovery=true`。不得写回被审对象或建立生产构建依赖。证据登记不等于阶段验收。
 
 ## 4. 修订授权与责任转交
 

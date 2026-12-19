@@ -20,7 +20,7 @@
 
 ## 3. 摄影协作与特殊情形
 
-- **空间尺度**：需要同时理解主体与大范围效果时，先明确观众必须辨认的空间关系；合法观察位置与画框由N2D-ENTRY-P11-CAM决定，空间范围由N2D-ENTRY-P11-BLOCK/N2D-P11-FANTASY-M02确认。
+- **空间尺度**：需要同时理解主体与大范围效果时，先明确观众必须辨认的空间关系；合法观察位置与画框由`cinematography-design/SKILL.md#N2D-ENTRY-P11-CAM`决定，空间范围由`scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK`/`fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`确认。
 - **能量路径**：只呈现N2D-P11-FANTASY-M02确认的传播方向、形态和作用过程；拖尾、流线或扩散前缘不是默认附加效果。
 - **摄影机响应**：只有当主观冲击或环境扰动已被剧情/机制确认时，才提出摄影机反馈需求；具体运动与幅度交CAM，不用震动替代事件结果。
 - **画面揭示**：局部细节、整体关系或反应观察按镜头任务选择；是否插入镜头、何时切换由N2D-ENTRY-P11-EDIT决定。
@@ -28,7 +28,7 @@
 
 ## N2D-P11-FANTASY-CAMERA-CLOSE｜4. 近身法武的专项可见性
 
-仅当剧本和N2D-P11-FANTASY-M02确认存在近身法武时读取本节。摄影需求应使观众能够理解：
+仅当剧本和`fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`确认存在近身法武时读取本节。摄影需求应使观众能够理解：
 - 参与主体及其已确认的空间关系；
 - 身体/兵器动作与超自然机制之间的因果联系；
 - 关键显现、反馈和结果；
@@ -45,13 +45,13 @@
 | 失效态 | 剧本/机制已确认的失效表现及实际后果 | 不自动增加伤损、战败或环境破坏 |
 | 余效/消散态 | 持续、减弱、消失或残留的可见状态 | 不凭摄影效果新增实体或永久状态 |
 
-微反馈可以包括已确认的护具/服饰变化、能量轮廓、光照变化或人物反应；必须有对应机制、资产和状态依据。N2D-ENTRY-P11-ACT负责表演，P10提供静态资产，N2D-P11-FANTASY-M02确认机制，N2D-P11-M07确认状态。
+微反馈可以包括已确认的护具/服饰变化、能量轮廓、光照变化或人物反应；必须有对应机制、资产和状态依据。`acting-performance-design/SKILL.md#N2D-ENTRY-P11-ACT`负责表演，P10提供静态资产，`fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`确认机制，`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`确认状态。
 
 超常气流、尾流或扩散前缘仅在机制明确支持且有可见原因时呈现；不得把空气扰动当作额外攻击或无源特效。声音反馈交P13。
 
 ## N2D-P11-FANTASY-CAMERA-STATE｜6. 状态、协作与诊改
 
-涉及动态术法、实体状态、持续效果或跨镜继承时，读取`world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源及相关P10资产。提议注明实体、场镜/相位、前态、可见原因、后态与依据，由N2D-P11-M07责任方确认写回；切镜不重置状态，不另建账。
+涉及动态术法、实体状态、持续效果或跨镜继承时，读取`world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、当前状态源及相关P10资产。提议注明实体、场镜/相位、前态、可见原因、后态与依据，由`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`责任方确认写回；切镜不重置状态，不另建账。
 
 - 机制、作用对象、传播和反馈不成立：回N2D-P11-FANTASY-M02。
 - 空间、站位或路径不成立：回N2D-ENTRY-P11-BLOCK。

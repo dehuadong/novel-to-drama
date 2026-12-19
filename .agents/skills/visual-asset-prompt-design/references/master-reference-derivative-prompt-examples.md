@@ -279,7 +279,7 @@
 
 ### 3.8 固定模板的机械编译实例
 
-前述六例展示差异正文的专业写法；单幅人物肖像、四视图场景等自由构图不等于已注册的固定模板。选用固定模板时必须遵守 N2D-P10-M03 的版式，并按 N2D-P10-M07 的接口契约组织输入，不把自由构图例直接当作固定模板成品。
+前述六例展示差异正文的专业写法；单幅人物肖像、四视图场景等自由构图不等于已注册的固定模板。选用固定模板时必须遵守 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-M03` 的版式，并按 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 的接口契约组织输入，不把自由构图例直接当作固定模板成品。
 
 例如同一院落扩展为 N2D-P10-TPL-SCENE-5：
 

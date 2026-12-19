@@ -2,9 +2,9 @@
 
 ## 一、确定声音与画面的关系
 
-涉及 J-cut、L-cut、声桥、跨场声音延续、对白或反应声剪辑、静默点、音乐入出及声画诊改时，必须完整读取本模块与 N2D-P11-EDIT-M01。交付、诊断、授权修订与审查必读 N2D-P11-EDIT-M06。仅调整画面硬切且无声音关系时，保留原有声音安排，不新增音乐、音效或静默方案。
+涉及 J-cut、L-cut、声桥、跨场声音延续、对白或反应声剪辑、静默点、音乐入出及声画诊改时，必须完整读取本模块与 `editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01`。交付、诊断、授权修订与审查必读 `editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06`。仅调整画面硬切且无声音关系时，保留原有声音安排，不新增音乐、音效或静默方案。
 
-先定位获准剧本版本、原句位置、场与节拍、切点前后镜、镜内相位及已有声音引用。核对 N2D-P11-M01 的信息揭示意图和 N2D-P11-TPL-SHOT 的表演、声音与切点意图。沿实际对象继续读取：
+先定位获准剧本版本、原句位置、场与节拍、切点前后镜、镜内相位及已有声音引用。核对 `storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01` 的信息揭示意图和 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT` 的表演、声音与切点意图。沿实际对象继续读取：
 
 | 涉及对象 | 必读依据 | 剪辑负责回答 |
 |---|---|---|
@@ -86,7 +86,7 @@
 
 ### 复用已有音乐 Cue
 
-需要音乐关系时读取 N2D-P13-M03 已有 Cue 的实际 ID、版本及作用范围。在剪辑方案只引用该范围与画面锚点的关系。没有 Cue 时可说明简单音乐意图或待上游确认的需求，不造编号、不补空表、不复制整张音乐曲线。
+需要音乐关系时读取 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03` 已有 Cue 的实际 ID、版本及作用范围。在剪辑方案只引用该范围与画面锚点的关系。没有 Cue 时可说明简单音乐意图或待上游确认的需求，不造编号、不补空表、不复制整张音乐曲线。
 
 先检查 N2D-P12-M07 已有音乐事件。对照声音功能、时间覆盖、声源身份和版本，判断 P13 的 relation_to_p12 是否有依据：
 

@@ -38,7 +38,7 @@
 
 ### BGM Cue Sheet（有非剧情配乐必交付）
 
-有非剧情配乐（**含单段音乐**）必须交付 BGM Cue Sheet 并写明每项入出、叙事功能、配器和来源策略；旧 bgm_cue_sheet=false 跳过逻辑已删除。无配乐时须写明确静默/环境声策略，不造空 Cue。BGM Cue Sheet 是 N2D-P13-M03 的固定交付格式，不分拆新模块。音乐检索词与原创音乐提示词按第7.4节来源策略分别提供，不要求同时走两条音乐。
+有非剧情配乐（**含单段音乐**）必须交付 BGM Cue Sheet 并写明每项入出、叙事功能、配器和来源策略；旧 bgm_cue_sheet=false 跳过逻辑已删除。无配乐时须写明确静默/环境声策略，不造空 Cue。BGM Cue Sheet 是 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03` 的固定交付格式，不分拆新模块。音乐检索词与原创音乐提示词按第7.4节来源策略分别提供，不要求同时走两条音乐。
 
 | 字段 | 记录内容 |
 |---|---|

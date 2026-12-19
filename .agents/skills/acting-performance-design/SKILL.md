@@ -27,7 +27,7 @@ description: 为获准剧本中的角色设计可观察表演、身体事务、�
 
 ## 专业资源与强制阅读
 
-以下路径相对本技能目录。任何任务先读取核心方法 N2D-P11-ACT-M01 和交付/审查契约 N2D-P11-ACT-M06；其余资源按条件触发，触发后必须完整读取。
+以下路径相对本技能目录。任何任务先读取核心方法 `acting-performance-design/references/core.md#N2D-P11-ACT-M01` 和交付/审查契约 `acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`；其余资源按条件触发，触发后必须完整读取。
 
 | 条件 | 必读资源 |
 |---|---|
@@ -45,7 +45,7 @@ description: 为获准剧本中的角色设计可观察表演、身体事务、�
 | `camera_focus=true`：表演可见性依赖焦点/景深选择 | `cinematography-design/references/optics-and-focus.md#N2D-P11-CAM-M03` |
 | `camera_movement=true`：表演行为依赖镜内摄影运动 | `cinematography-design/references/camera-movement.md#N2D-P11-CAM-M04` |
 | T02 diagnosis / T03 review | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`（`n2d-p11-professional-review-evidence`）；T02 revision 不登记为独立诊断证据 |
-| `beat_template=true` / `action_template=true` / `shot_template=true` / `state_template=true` / `space_template=true`：本任务实际使用对应模板时，读取 storyboard-development 中的唯一正本；动作记录引用 `N2D-P11-TPL-ACTION` | storyboard-development 中对应模板正本 |
+| `beat_template=true` / `action_template=true` / `shot_template=true` / `state_template=true` / `space_template=true`：本任务实际使用对应模板时，读取 storyboard-development 中的唯一正本；动作记录引用 ``storyboard-development/references/combat-construction-and-load.md#N2D-P11-TPL-ACTION`` | storyboard-development 中对应模板正本 |
 
 T02 以 `diagnosis` 模式只读诊断、T03 以 `review` 模式审查时，须读取 `n2d-p11-professional-review-evidence` 并登记独立 `professional_review` artifact；T02 以 `revision` 模式授权修订时不登记为独立诊断证据。条件装配只加载实际触发的专业资源；资源读取不等于执行该专业任务。
 

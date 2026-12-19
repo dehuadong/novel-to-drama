@@ -12,7 +12,7 @@ description: 为当前获准使用的剧本设计人物、场景、道具、静�
 
 P10只交付提示词文本及必要资产记录、参考职责，不实际生成图像、视频或音频。继承用户已确认风格和模板选型，不默认真人写实。发现剧本问题提交用户裁定，不自行修订剧本。
 
-**自然语言修改入口。** 用户说“女主八格图换发饰”“角色换装”“剑的纹样不对”“场景加俯视视角”“整体风格更偏古装”等结果描述时，先读取当前状态和已登记资产，确认对象、母版或变体、图号、版本及修改层。四格身份母版、八格细节板、人物及群像造型变体按 N2D-P10-T03；场景、道具、静态特效、状态或视角衍生及白模按 N2D-P10-T04；全局风格选型或继承按 N2D-P10-T02。不能凭关键词重做整套资产、改脸或全局风格、重新选型；只诊断不写回，局部修订或只改表达须按任务授权并保留未要求改动，跨到动态分镜、镜头、声音等转责任技能。对象版本不能由记录确定且会影响处理时才问可识别信息，不向用户索要内部编号。
+**自然语言修改入口。** 用户说“女主八格图换发饰”“角色换装”“剑的纹样不对”“场景加俯视视角”“整体风格更偏古装”等结果描述时，先读取当前状态和已登记资产，确认对象、母版或变体、图号、版本及修改层。四格身份母版、八格细节板、人物及群像造型变体按 `visual-asset-prompt-design/SKILL.md#N2D-P10-T03`；场景、道具、静态特效、状态或视角衍生及白模按 `visual-asset-prompt-design/SKILL.md#N2D-P10-T04`；全局风格选型或继承按 `visual-asset-prompt-design/SKILL.md#N2D-P10-T02`。不能凭关键词重做整套资产、改脸或全局风格、重新选型；只诊断不写回，局部修订或只改表达须按任务授权并保留未要求改动，跨到动态分镜、镜头、声音等转责任技能。对象版本不能由记录确定且会影响处理时才问可识别信息，不向用户索要内部编号。
 
 ## 执行入口与专业资源读取
 
@@ -25,7 +25,7 @@ P10只交付提示词文本及必要资产记录、参考职责，不实际生�
 读取当前获准剧本、本批范围及已有资产。调用 `references/image-prompt-delivery.md` N2D-P10-M01 完成六类资产提取、匹配及变体判断；当本批需要核对场景实体、数量、状态或跨场连续性时，必须完整读取 `references/scene-prop-vfx-assets.md` N2D-P10-M06；本批不包含上述核对对象时，不调用N2D-P10-M06。
 
 输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果。
-执行 N2D-P10-M01 的项目查询与逐场专业判断流程；查询候选不能代替实体判断，未索引源稿须人工读取。同时从真实剧本提取供后续风格适配使用的视觉需求画像，至少记录叙事类型/气质、时代地域、人物身份与造型差异、主要场景及空间、实际光源/时段/天气、动作与特效规模、特殊视觉需求、不可改变的剧本事实；每项标明剧本事实或专业观察。此处只提取事实与需求，不检索风格卡、不选择或推荐风格。输出：本批增量资产清单、匹配及变体记录、必要关系、视觉需求画像和待核事项，保留实际剧本版本及范围。
+执行 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M01` 的项目查询与逐场专业判断流程；查询候选不能代替实体判断，未索引源稿须人工读取。同时从真实剧本提取供后续风格适配使用的视觉需求画像，至少记录叙事类型/气质、时代地域、人物身份与造型差异、主要场景及空间、实际光源/时段/天气、动作与特效规模、特殊视觉需求、不可改变的剧本事实；每项标明剧本事实或专业观察。此处只提取事实与需求，不检索风格卡、不选择或推荐风格。输出：本批增量资产清单、匹配及变体记录、必要关系、视觉需求画像和待核事项，保留实际剧本版本及范围。
 
 ### N2D-P10-T02 风格与模板选型
 
@@ -42,7 +42,7 @@ P0-B 只提供已确认媒介、画幅、平台、时长等制作规格，不执
 输出：剧本视觉需求画像、可解释的风格专业推荐、完整卡片适配证据、必要用户裁定及已确认/待确认的风格基准。
 ### N2D-P10-T03 人物资产提示词
 
-资源装配选择 character_board=char-8 时须提供 identity_master_state=existing 或 planned；不要求真实图像已生成。planned 表示本次需设计四格身份母版，必须同时装配 N2D-P10-TPL-CHAR-4；existing 表示已有身份母版定义，不等于真实参考图已提供，实际引用状态按 N2D-P10-M07 独立判断。
+资源装配选择 character_board=char-8 时须提供 identity_master_state=existing 或 planned；不要求真实图像已生成。planned 表示本次需设计四格身份母版，必须同时装配 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-CHAR-4`；existing 表示已有身份母版定义，不等于真实参考图已提供，实际引用状态按 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 独立判断。
 
 
 读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），按人物对象转译。调用 `references/visual-style-and-character-assets.md` N2D-P10-M02、N2D-P10-M09 完成人物分类、辨识、身份母版与造型变体；调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 确定版式。人物四格身份母版固定为16:9横版四格，八格仅按需追加且固定为3:2横版八格；四格、八格及人物变体一律使用纯白无缝背景（#FFFFFF）和均匀中性棚拍照明。背景、照明及八格右侧五个细节内容位是模板固定项，不是风格或项目选型，不询问用户，不从参考图或风格卡改色/改光。人物换装、年龄/状态变体必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，按对应案例编译成可直接复制投喂的完整差异正文；图像输入侧接线、引用状态及三层交付按 `references/image-prompt-delivery.md` N2D-P10-M07 执行。人物身份母版默认使用 N2D-P10-TPL-CHAR-4 四格；只有需要表现发丝、五官局部、手部、衣料/配饰等细节时，才额外使用 N2D-P10-TPL-CHAR-8 八格细节板。八格不是身份母版的备选方案，也不得因方便而将所有人物默认制作八格。当本批人物设计包含三人及以上需要统一站位/身份关系表达的群像板时，必须调用 N2D-P10-TPL-GROUP-3 与 `references/scene-prop-vfx-assets.md` N2D-P10-M06；本批只有独立人物母版或普通人物组合且不制作群像板时，不调用群像模板；最后调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付独立完整提示词。
@@ -51,7 +51,7 @@ P0-B 只提供已确认媒介、画幅、平台、时长等制作规格，不执
 输出：人物及适用群像独立提示词。
 ### N2D-P10-T04 场景道具及静态特效提示词
 
-资源装配先判断实际设计对象，再独立选择输出模板：场景设计传入 scene_design=true，独立道具设计传入 prop_design=true；混合任务可同时启用。即使不使用固定模板，也须分别装配 N2D-P10-M04、N2D-P10-M05。**白模目标由 P10 负责：`empty_white=true` 装配 N2D-P10-TPL-WHITE-EMPTY；`standing_white=true` 装配 N2D-P10-M08 与 N2D-P10-TPL-WHITE-BLOCK（P11 只给入口状态与站位事实，不另写出图稿）**；任一为 true 必须装配 N2D-P10-M08 与 N2D-P10-M03，先读 §4.3 WB01—WB07 逐场筛查。复杂空间传入 complex_space=true，同时装配 N2D-P10-M04、N2D-P10-M08。模板布尔值仅按实际交付需要选择；static_vfx、continuity_review 按实际任务范围启用；普通场景或道具状态变体传入 state_variant=true，装配 N2D-P10-M06，不要求存在静态特效。
+资源装配先判断实际设计对象，再独立选择输出模板：场景设计传入 scene_design=true，独立道具设计传入 prop_design=true；混合任务可同时启用。即使不使用固定模板，也须分别装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`、`visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M05`。**白模目标由 P10 负责：`empty_white=true` 装配 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-EMPTY`；`standing_white=true` 装配 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 与 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`（P11 只给入口状态与站位事实，不另写出图稿）**；任一为 true 必须装配 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 与 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-M03`，先读 §4.3 WB01—WB07 逐场筛查。复杂空间传入 complex_space=true，同时装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`、`visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`。模板布尔值仅按实际交付需要选择；static_vfx、continuity_review 按实际任务范围启用；普通场景或道具状态变体传入 state_variant=true，装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M06`，不要求存在静态特效。
 
 
 读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），按实际对象转译。按对象调用 `references/scene-prop-vfx-assets.md`：场景调用 N2D-P10-M04，道具或静态特效调用 N2D-P10-M05，普通状态变体、静态特效或连续性复核调用 N2D-P10-M06（独立连续性复核传入 continuity_review=true）；昼夜/光照、天气/损毁、道具状态及多视角等衍生目标必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，按对应案例编译成可直接复制投喂的完整差异正文；图像输入侧接线、引用状态及三层交付按 `references/image-prompt-delivery.md` N2D-P10-M07 执行；当本批交付包含多层、多区、垂直关系或复杂空间拓扑的白模/轴测调度输入时，必须完整读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08；普通单空间母版且不交付白模调度输入时，不调用N2D-P10-M08。调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及适用 N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4、N2D-P10-TPL-WHITE-EMPTY、N2D-P10-TPL-WHITE-BLOCK；静态特效遵守 `references/asset-image-layout-and-purity.md` N2D-P10-M03 中的静态特效纪律。调用 `references/visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，再调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付。
@@ -122,7 +122,7 @@ P10 固定根为项目根下 P10-assets/<WL>/，inventory.md、style.md 及实�
 
 ## 风格转译调用
 
-N2D-P10-T02、N2D-P10-T03、N2D-P10-T04、N2D-P10-T05 涉及风格选型、转译、局部修订或验收时，必须读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），结合 N2D-P10-M09 及实际对象专业模块执行；已确认基准不重新选型。按该文档记录实际采用候选、转译证据及继承来源，不能只调用风格卡查询而跳过专业转译。局部修订仅处理实际变化及受影响依赖。
+`visual-asset-prompt-design/SKILL.md#N2D-P10-T02`、`visual-asset-prompt-design/SKILL.md#N2D-P10-T03`、`visual-asset-prompt-design/SKILL.md#N2D-P10-T04`、`visual-asset-prompt-design/SKILL.md#N2D-P10-T05` 涉及风格选型、转译、局部修订或验收时，必须读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），结合 `visual-asset-prompt-design/references/visual-style-and-character-assets.md#N2D-P10-M09` 及实际对象专业模块执行；已确认基准不重新选型。按该文档记录实际采用候选、转译证据及继承来源，不能只调用风格卡查询而跳过专业转译。局部修订仅处理实际变化及受影响依赖。
 
 ## 机械装配入口
 
@@ -132,11 +132,11 @@ N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实�
 
 ## 固定纪律
 
-唯一完整模板库为 `references/asset-image-layout-and-purity.md`。母版引用式衍生提示词的具体编译方法与六类案例统一见 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10；N2D-P10-M07定义交付与引用契约，N2D-P10-M10定义如何把专业变化编译成可投喂正文，两者职责互补，不得因N2D-P10-M07已有原则性描述而跳过N2D-P10-M10。人物身份母版默认四格；八格仅在本批需要表现发丝、五官局部、手部、衣料或配饰等身份细节时，作为四格身份母版之外的补充细节板，不能替代或与四格身份母版二选一。先继承确认的风格与模板选型，再锁定版式、背景及纯净纪律，填入资产事实和适用风格。模板是内部设计规范，不作为投喂文本；提示词不写模板名称、模板ID、模板骨架或制作流程，只保留图像模型必须执行的视觉要求。基于已有母版/主资产制作变体时，提示词只引用母版并写本次替换、新增或删除的差异，不重述母版已有的人物、空间、结构、材质和风格；明确继承不变项与本次差异。内部ID、剧情解释、流程注释及管理文字外置。每条仅一个图像目标；不混合互斥状态。场景母版及五格无人，不写人物站位。当资产结构超出固定模板可表达范围时，必须先读取N2D-P10-M03判断模板适配性，并依据专业方法确定表达方式；不存在超出情形时，不扩展模板或新增布局。无真实素材仍完成文字设计，明确依赖，不假称图像生成或验收。
+唯一完整模板库为 `references/asset-image-layout-and-purity.md`。母版引用式衍生提示词的具体编译方法与六类案例统一见 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10；`visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07`定义交付与引用契约，N2D-P10-M10定义如何把专业变化编译成可投喂正文，两者职责互补，不得因`visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07`已有原则性描述而跳过N2D-P10-M10。人物身份母版默认四格；八格仅在本批需要表现发丝、五官局部、手部、衣料或配饰等身份细节时，作为四格身份母版之外的补充细节板，不能替代或与四格身份母版二选一。先继承确认的风格与模板选型，再锁定版式、背景及纯净纪律，填入资产事实和适用风格。模板是内部设计规范，不作为投喂文本；提示词不写模板名称、模板ID、模板骨架或制作流程，只保留图像模型必须执行的视觉要求。基于已有母版/主资产制作变体时，提示词只引用母版并写本次替换、新增或删除的差异，不重述母版已有的人物、空间、结构、材质和风格；明确继承不变项与本次差异。内部ID、剧情解释、流程注释及管理文字外置。每条仅一个图像目标；不混合互斥状态。场景母版及五格无人，不写人物站位。当资产结构超出固定模板可表达范围时，必须先读取N2D-P10-M03判断模板适配性，并依据专业方法确定表达方式；不存在超出情形时，不扩展模板或新增布局。无真实素材仍完成文字设计，明确依赖，不假称图像生成或验收。
 
 ## 下游接线
 
-空间白模的图像目标登记、独立出图稿与验收统一由 **P10-T04/T05** 负责（WHITE-EMPTY 与 WHITE-BLOCK 均归 P10；P11 的 BLOCK/CAM 只提供空间调度与入口站位事实，不另写出图稿）。P10-T04/T05 用 `empty_white`、`standing_white` 明确布尔值装配 N2D-P10-M08、N2D-P10-M03 及对应模板；P11-T02 的 `complex_space` 按 §4.3 任一 WB01—WB07 命中为 true（普通同轴正反打不独立触发）。P12 读取 N2D-P10-M07，按实际生成段映射真实素材、参考职责及就绪状态；不在 P10 预占平台槽位或强制首尾帧。
+空间白模的图像目标登记、独立出图稿与验收统一由 **P10-T04/T05** 负责（WHITE-EMPTY 与 WHITE-BLOCK 均归 P10；P11 的 BLOCK/CAM 只提供空间调度与入口站位事实，不另写出图稿）。P10-T04/T05 用 `empty_white`、`standing_white` 明确布尔值装配 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`、`visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-M03` 及对应模板；P11-T02 的 `complex_space` 按 §4.3 任一 WB01—WB07 命中为 true（普通同轴正反打不独立触发）。P12 读取 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07`，按实际生成段映射真实素材、参考职责及就绪状态；不在 P10 预占平台槽位或强制首尾帧。
 
 
 ## I03 专业交付补编（§4.1—4.3）

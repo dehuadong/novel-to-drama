@@ -2,9 +2,9 @@
 
 ## 一、从两侧镜头确定转场任务
 
-设计、替换、诊断转场或审查风格时，必须完整读取本模块和 N2D-P11-EDIT-M01。普通硬切无专项问题时也要核对下列基础方法，交付只写选定方案及必要依据。涉及相邻镜的动作阶段、景别、节奏、省略或视点，必须读取 N2D-P11-EDIT-M02。交付、诊改和专业审查必读 N2D-P11-EDIT-M06。
+设计、替换、诊断转场或审查风格时，必须完整读取本模块和 `editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01`。普通硬切无专项问题时也要核对下列基础方法，交付只写选定方案及必要依据。涉及相邻镜的动作阶段、景别、节奏、省略或视点，必须读取 `editing-and-transition-design/references/shot-assembly-and-rhythm.md#N2D-P11-EDIT-M02`。交付、诊改和专业审查必读 `editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06`。
 
-先定位获准剧本、场次、节拍、相邻镜及版本。沿 N2D-P11-M01 和 N2D-P11-TPL-SHOT 核对导演指定切点、许可窗口、禁切范围、连续意图及观众必须见证的内容。再沿 N2D-P11-M07 核对两侧时空、人物位置、持物、视线、光源和有效事件。先读整段，再回到局部。单看两个漂亮画面，容易误判人物知情顺序。
+先定位获准剧本、场次、节拍、相邻镜及版本。沿 `storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01` 和 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT` 核对导演指定切点、许可窗口、禁切范围、连续意图及观众必须见证的内容。再沿 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 核对两侧时空、人物位置、持物、视线、光源和有效事件。先读整段，再回到局部。单看两个漂亮画面，容易误判人物知情顺序。
 
 将选择分成三层，逐层回答不同问题：
 
@@ -68,7 +68,7 @@
 
 ### 声音先入与延续
 
-声音关系必读 N2D-P11-EDIT-M05。先单独定位画面切点，再说明声音来自哪一侧、相对画面何时进入或退出、作用于谁。
+声音关系必读 `editing-and-transition-design/references/audiovisual-editing.md#N2D-P11-EDIT-M05`。先单独定位画面切点，再说明声音来自哪一侧、相对画面何时进入或退出、作用于谁。
 
 - J-cut：仍看着空教室，先听到下一场礼堂的掌声，再切礼堂。若两地不相通，掌声只引导观众，不能让教室里的人因此回头。
 - L-cut：画面已经切到听者，前镜说话者仍把最后一句说完。核实说话者、字序和反应时机，不能让听者在关键信息出现前抢先作答。
@@ -78,7 +78,7 @@
 
 ### 空间重建
 
-越轴、穿框、升降或横越遮挡时，必须读取 N2D-P11-CAM-M02、N2D-P11-CAM-M04、N2D-P11-BLOCK-M02 和 N2D-P11-BLOCK-M06。摄影核对镜头路径、视场、退距和终幅，调度核对真实位置、可行通道及遮挡，剪辑判断观众在切换后能否重新定位。
+越轴、穿框、升降或横越遮挡时，必须读取 `cinematography-design/references/camera-geometry-and-axis.md#N2D-P11-CAM-M02`、`cinematography-design/references/camera-movement.md#N2D-P11-CAM-M04`、`scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02` 和 `scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06`。摄影核对镜头路径、视场、退距和终幅，调度核对真实位置、可行通道及遮挡，剪辑判断观众在切换后能否重新定位。
 
 - 越轴可通过镜内运动展示关系如何翻转，或用沿轴视点配合后续关系重建。无关空镜不能单独解释人物换位。
 - 穿过门框时核实开口、层级和运动去向。门框形似可以连接不同建筑，但必须在新镜交代换地，不能暗示穿墙。
@@ -94,7 +94,7 @@
 
 动作专项转场按已确定的表现机制分别进入 N2D-ENTRY-P11-REAL、N2D-ENTRY-P11-MARTIAL 或 N2D-ENTRY-P11-FANTASY。动作专业判断专项甩镜、遮挡、爆闪、视线盲区或升降揭示是否成立。剪辑只在获准范围内选取动作前后可读节点，核对方向、结果、反应与下镜入口。若依赖的机制未获确认，保留明确的动作结果与基础切换，不能借转场创造新能力、位移或事件。
 
-跨生成段或隐藏缝必须读取 N2D-P11-EDIT-M04 和 N2D-P12-M06。核对实际镜头、相位和 N2D-P12-TPL-BOUNDARY。段内可以换镜，同镜可以跨段，面板数不能决定切点。禁止用技巧绕过禁切区或把模拟连续写成真实连续。
+跨生成段或隐藏缝必须读取 `editing-and-transition-design/references/continuity-and-boundaries.md#N2D-P11-EDIT-M04` 和 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`。核对实际镜头、相位和 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-TPL-BOUNDARY`。段内可以换镜，同镜可以跨段，面板数不能决定切点。禁止用技巧绕过禁切区或把模拟连续写成真实连续。
 
 交给 P12 时说明能看到和听到的变化，保留专业判断在剪辑方案中。例如方案说明采用形状匹配，画面描述可写“圆形光斑收至画面中央，边缘清晰。下一画面中央出现大小相近的钟面，背景显出空座。”不把技巧名称、审批说明或检查用语原样填进投喂正文。实际镜头顺序仍以获准方案为准。
 
@@ -110,6 +110,6 @@
 
 **诊断示例。** 用户问“为什么门帘一过就像换了一个人？”先核出帘前后镜的身份、服装事件、门帘运动方向和时间依据。若同一人同一时刻却变装，先找资产引用或状态错误。若是获准的多年跳转但新场缺少时间标志，建议露出已有地标变化。若只是两镜人物在画框中位置相近造成误认，可建议先给新主体的识别信息。只诊断时报告证据、缺口和建议，不改源稿。
 
-**授权替换。** 先写清必须保留的前镜事实、下一镜首个信息、对白与反应、当前许可及不能改变的状态。比较原方案、简化方案和拟替换方案。若用户只授权去掉闪白，且原切点直接相接即可读，保留原切点和声音关系。若必须新增镜头或移出许可窗口，按 N2D-P11-EDIT-M01 处理。仅 P12 转译错误时修正转译，不能反改获准镜序。
+**授权替换。** 先写清必须保留的前镜事实、下一镜首个信息、对白与反应、当前许可及不能改变的状态。比较原方案、简化方案和拟替换方案。若用户只授权去掉闪白，且原切点直接相接即可读，保留原切点和声音关系。若必须新增镜头或移出许可窗口，按 `editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01` 处理。仅 P12 转译错误时修正转译，不能反改获准镜序。
 
 **交付复验。** 从前镜必要信息出现之前读到后镜完成定位之后，再查回切及实际受影响的引用。确认意图可说明、物理依据可信、动作与状态连续、人物知情无越界、对白和接收反应未丢失、声音与画面归属清楚。对照删去技巧的版本检查收益，必要时回退到基础切换。返回原请求，列明已验证范围、剩余风险和待裁定事项。文字方案、真实素材效果和用户验收分开报告。

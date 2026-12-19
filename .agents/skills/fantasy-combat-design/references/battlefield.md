@@ -1,7 +1,7 @@
 # N2D-P11-FANTASY-M05｜玄幻群战、形态变化与长镜头
 
 ## 1. 调用范围与必读
-玄幻群战、兽潮、军阵、超自然武器形态变化或一镜到底群战的设计、诊改、审查必须读取 N2D-P11-FANTASY-M01 及本文件对应章节。普通双人对招、文戏、普通多镜剪辑不因题材自动触发本模块；纯物理战场按实际机制交 REAL/MARTIAL 与 BLOCK。群战必须调用 N2D-ENTRY-P11-BLOCK 并读取其群体空间调度资源；复杂动作必须完整读取 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD 及 N2D-P11-TPL-ACTION。能量与形态表现必读 N2D-P11-FANTASY-M02；摄影必读 N2D-P11-FANTASY-M03 相关章节及 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01；大尺度、法阵、巨物必读 N2D-P11-FANTASY-M04 对应资源。以正式剧本、P10资产和P11现有镜头、空间、状态为依据。不得因本模块改变导演已确定的戏剧任务。
+玄幻群战、兽潮、军阵、超自然武器形态变化或一镜到底群战的设计、诊改、审查必须读取 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01` 及本文件对应章节。普通双人对招、文戏、普通多镜剪辑不因题材自动触发本模块；纯物理战场按实际机制交 REAL/MARTIAL 与 BLOCK。群战必须调用 `scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK` 并读取其群体空间调度资源；复杂动作必须完整读取 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD 及 N2D-P11-TPL-ACTION。能量与形态表现必读 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`；摄影必读 `fantasy-combat-design/references/camera-and-close-action.md#N2D-P11-FANTASY-M03` 相关章节及 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01；大尺度、法阵、巨物必读 `fantasy-combat-design/references/scale-and-domains.md#N2D-P11-FANTASY-M04` 对应资源。以正式剧本、P10资产和P11现有镜头、空间、状态为依据。不得因本模块改变导演已确定的戏剧任务。
 
 ## N2D-P11-FANTASY-BATTLE-COLOR｜2. 阵营色彩与可读性
 当设定已有阵营色且群体辨识需要时，建立本场的视觉对应关系：角色本体、武器辉光、术法、残影、弹幕及消散粒子分别继承其来源资产和能量状态。接触处混色属于局部反馈，不等于阵营色互换；已有转化机制时须表现其原因和结果。对照各相位检查无依据的串色，不能以颜色替代身份判断。暖冷对照只是候选；若双方同色，使用已存在的轮廓、纹样、空间分区、动作节奏或光效形态辨识，不擅自改P10资产。
@@ -19,7 +19,7 @@
 3. 形态延展：目标轮廓逐步成立，材质和颜色服从资产。
 4. 配件变化：仅表现已有配件的展开、收束或位置变化。
 5. 成式：目标形态、持有关系及后续动作起始状态清楚。
-五步是可选骨架，不强制分裂、器灵、双刀、配件或特写。瞬时变化可用明确触发和结果证明；不以切镜掩盖必要因果，不强制变形次数、时长或冲击帧。变形后的资产身份、持有、数量与形态必须连续，若再次变形须有设定依据。法宝专属表现需读 N2D-P11-FANTASY-M06 对应资源；资产缺失回P10责任任务。
+五步是可选骨架，不强制分裂、器灵、双刀、配件或特写。瞬时变化可用明确触发和结果证明；不以切镜掩盖必要因果，不强制变形次数、时长或冲击帧。变形后的资产身份、持有、数量与形态必须连续，若再次变形须有设定依据。法宝专属表现需读 `fantasy-combat-design/references/arsenal.md#N2D-P11-FANTASY-M06` 对应资源；资产缺失回P10责任任务。
 
 ## N2D-P11-FANTASY-BATTLE-BACKGROUND｜6. 蓄力、群体背景与收束
 若存在蓄力，明确能量来源、汇聚方向、载体、可见聚集及释放或中止条件；涡旋只是可选表现。背景群体按既有行动持续、停顿或撤离，不因突出主角而无依据消失。保持前后空间关系、状态及能量连续，允许剧情所需停顿。
@@ -34,8 +34,8 @@
 | 武器形态 | 已有变形 | 原形、触发、过程、目标形及持有连续 |
 | 蓄力背景 | 已有蓄力 | 能量汇聚与背景状态均可解释 |
 | 收束/定格 | 已选相关镜头或剪辑方案 | 戏剧结果、运动状态及接口符合责任任务 |
-未触发项标记不适用并注明原因，不作为通用CI门禁。状态变化必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源稿和相关资产；提议记录场镜/相位、实体、前态、可见原因、后态、顺序、影响及依据，正式写回由N2D-P11-M07负责，不建平行台账。空间记录使用 N2D-P11-TPL-SPACE，镜头使用 N2D-P11-TPL-SHOT，复杂预演有需要时读取 N2D-P11-TPL-PANEL。
-设计、诊改、审查分别使用 N2D-P11-FANTASY-T01、N2D-P11-FANTASY-T02、N2D-P11-FANTASY-T03；审查必读 N2D-P11-FANTASY-M07。跨专业审查与回退必读 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。CAM负责摄影、BLOCK负责空间、ACT负责表演、EDIT负责切点、P12负责生成段、P13负责声音实现；本模块只提出必要声音意图。纯诊断/审查不写回；授权修订仅改责任源，执行project affected并恢复原任务复验。无真实媒体不得宣称出片验证。
+未触发项标记不适用并注明原因，不作为通用CI门禁。状态变化必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、当前状态源稿和相关资产；提议记录场镜/相位、实体、前态、可见原因、后态、顺序、影响及依据，正式写回由`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`负责，不建平行台账。空间记录使用 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`，镜头使用 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT`，复杂预演有需要时读取 `storyboard-development/references/storyboard-and-previs.md#N2D-P11-TPL-PANEL`。
+设计、诊改、审查分别使用 `fantasy-combat-design/SKILL.md#N2D-P11-FANTASY-T01`、`fantasy-combat-design/SKILL.md#N2D-P11-FANTASY-T02`、`fantasy-combat-design/SKILL.md#N2D-P11-FANTASY-T03`；审查必读 `fantasy-combat-design/references/templates-and-review.md#N2D-P11-FANTASY-M07`。跨专业审查与回退必读 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。CAM负责摄影、BLOCK负责空间、ACT负责表演、EDIT负责切点、P12负责生成段、P13负责声音实现；本模块只提出必要声音意图。纯诊断/审查不写回；授权修订仅改责任源，执行project affected并恢复原任务复验。无真实媒体不得宣称出片验证。
 
 ## N2D-P11-FANTASY-BATTLE-EXAMPLES｜8. 虚构案例
 - 同色阵营：双方均使用青色术法，借已确认纹样与空间分区辨识，不重设色彩。

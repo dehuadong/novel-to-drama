@@ -44,7 +44,7 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 
 ## 独立任务资源装配与专业协作
 
-三个独立任务均通过 `N2D-P11-BLOCK-M01` 的资源依赖闭包读取 N2D-P11-BLOCK-M01、N2D-P11-BLOCK-M07、世界状态契约、N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE。T01设计任务与T03专业审查将 `N2D-P11-BLOCK-M06` 作为必需资源；T02仅在实际涉及跨镜/跨场/跨段、空间连续性或调度交付时，将 `spatial_continuity=true` 并装配 `N2D-P11-BLOCK-M06`。跨段交接另按 `segment_boundary=true` 装配 P12 边界方法与模板。条件可同时成立，不互斥；未提供的可选条件按未触发处理，布尔值以外的值由任务定义拒绝。
+三个独立任务均通过 ``scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`` 的资源依赖闭包读取 `scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`、`scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`、世界状态契约、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`。T01设计任务与T03专业审查将 ``scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06`` 作为必需资源；T02仅在实际涉及跨镜/跨场/跨段、空间连续性或调度交付时，将 `spatial_continuity=true` 并装配 ``scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06``。跨段交接另按 `segment_boundary=true` 装配 P12 边界方法与模板。条件可同时成立，不互斥；未提供的可选条件按未触发处理，布尔值以外的值由任务定义拒绝。
 
 T02以 `diagnosis` 模式执行只读诊断、T03执行 `review` 模式时，必须登记独立 `professional_review` 证据；两者必需读取 `n2d-p11-professional-review-evidence`。T02以 `revision` 模式执行授权修订时，该资源虽随T02任务装配，但修订过程不因此被记作一次独立诊断或审查。完整跨专业协作契约 `n2d-p11-professional-review-contract` 仍仅在 `cross_professional_review=true` 时装配。
 
@@ -58,7 +58,7 @@ T02以 `diagnosis` 模式执行只读诊断、T03执行 `review` 模式时，必
 | `white_block` | 条件 | 条件 | 条件 | `n2d-p10-m08` → `N2D-P10-M08`；`n2d-p10-tpl-white-block` → `N2D-P10-TPL-WHITE-BLOCK` | 复杂空间/多层多区、文字不足或用户明确要求白模/轴测输入；不强制生成图像 |
 | `camera_geometry` | 条件 | 条件 | 条件 | `n2d-p11-cam-m02` → `N2D-P11-CAM-M02`（含摄影基础依赖） | 机位、过肩、轴线、画框方向、顶视图或摄影投影；BLOCK仍以真实空间为事实源 |
 | `camera_composition` | 条件 | 条件 | 条件 | `n2d-p11-cam-m05` → `N2D-P11-CAM-M05`（依赖`N2D-P11-CAM-M01` / `N2D-P11-CAM-M02`） | 构图、画幅、群像可见性；不把投影当空间事实 |
-| `acting_dialogue` | 条件 | 条件 | 条件 | `n2d-p11-act-m01` → `N2D-P11-ACT-M01`；`n2d-p11-act-m03` → `N2D-P11-ACT-M03` | 对白、听戏及具体反应；读取不等于代替ACT设计表演 |
+| `acting_dialogue` | 条件 | 条件 | 条件 | `n2d-p11-act-m01` → ``acting-performance-design/references/core.md#N2D-P11-ACT-M01``；`n2d-p11-act-m03` → ``acting-performance-design/references/dialogue-and-reaction.md#N2D-P11-ACT-M03`` | 对白、听戏及具体反应；读取不等于代替ACT设计表演 |
 | `acting_emotion` | 条件 | 条件 | 条件 | `n2d-p11-act-m01` → `N2D-P11-ACT-M01`；`n2d-p11-act-m04` → `N2D-P11-ACT-M04` | 表演情绪及行为程式；具体表演仍归ACT |
 | `cross_professional_review` | 条件 | 条件 | 条件 | `n2d-p11-professional-review-contract` → `N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` | 仅在跨专业转交、任何授权修订/影响分析或复验时设为true；不等于自动执行其他专业任务或授予写回权 |
 | `director_review` | 条件 `N2D-P11-M09` | 必需 `N2D-P11-M09` | 必需 `N2D-P11-M09` | `n2d-p11-m09` → `N2D-P11-M09` | T01仅在触发整场审查/局部返工时加载；T02/T03基线必需，用于严重度与审查流程 |

@@ -2,9 +2,9 @@
 
 ## 1. 适用范围、必读和事实输入
 
-新建或调整人物站位、出入口、路线、空间层级、遮挡、区域关系及复杂空间调度时，必须完整读取本模块与 N2D-P11-BLOCK-M01。涉及空间事实必须完整读取 N2D-P11-WORLD-STATE-CONTRACT 及 N2D-P11-M07、N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE；固定空间须读取实际P10资产，白模按第6节调用。涉及摄影机位、过肩、轴线及投影可见性必须完整读取 N2D-P11-CAM-M02。交付、诊断、修订、审查必须读取 N2D-P11-BLOCK-M07；跨专业返修必须读取 N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。
+新建或调整人物站位、出入口、路线、空间层级、遮挡、区域关系及复杂空间调度时，必须完整读取本模块与 `scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`。涉及空间事实必须完整读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT` 及 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`；固定空间须读取实际P10资产，白模按第6节调用。涉及摄影机位、过肩、轴线及投影可见性必须完整读取 `cinematography-design/references/camera-geometry-and-axis.md#N2D-P11-CAM-M02`。交付、诊断、修订、审查必须读取 `scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`；跨专业返修必须读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。
 
-设计、诊改、审查分别由 N2D-P11-BLOCK-T01、N2D-P11-BLOCK-T02、N2D-P11-BLOCK-T03 承担；独立站位/路径任务无需先完成整场分镜。读取获准剧本、导演节拍、实际场/镜/相位及版本、P10空间/资产、有效入口与状态事件、项目画幅；涉及表演、动作机制、术法、道具或群像时必读对应专业资源。空间事实缺失只隔离未确认对象，其他独立事项继续。
+设计、诊改、审查分别由 `scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T01`、`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T02`、`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T03` 承担；独立站位/路径任务无需先完成整场分镜。读取获准剧本、导演节拍、实际场/镜/相位及版本、P10空间/资产、有效入口与状态事件、项目画幅；涉及表演、动作机制、术法、道具或群像时必读对应专业资源。空间事实缺失只隔离未确认对象，其他独立事项继续。
 
 ## 2. 固定空间基准与人物初态
 
@@ -57,7 +57,7 @@ BLOCK交付实际关系轴的位置、方向、关联人物及状态；180°同�
 5. 核对实际接触、阻挡、支承、落点、结束姿态及视线，按 N2D-P11-TPL-STATE 写入真实变化。
 6. 核对相关人物的信息可达及获准反应；需表现全过程时CAM核对相位与可见性。镜组许可省略走动时，须有真实时空、因果和后态依据，由导演/EDIT决定，不在连续镜内瞬移。
 
-门槛应有真实层级及可通行宽度，门未发生状态变化不自动打开；垂直移动必须有真实连接和承托。道具交互、移动与落点依 N2D-P11-BLOCK-M05；影视动作机制、受力、伤损及结果归对应动作专业，本模块不提供现实伤害操作；特殊位移仅依获准FANTASY机制及真实起终状态，不擅增能力或效果。普通移动不得穿实体、无依据跨层、消失或重复出现。不强制机械坐标、速度数字或逐步拆镜。
+门槛应有真实层级及可通行宽度，门未发生状态变化不自动打开；垂直移动必须有真实连接和承托。道具交互、移动与落点依 `scene-blocking-design/references/prop-interaction-and-state.md#N2D-P11-BLOCK-M05`；影视动作机制、受力、伤损及结果归对应动作专业，本模块不提供现实伤害操作；特殊位移仅依获准FANTASY机制及真实起终状态，不擅增能力或效果。普通移动不得穿实体、无依据跨层、消失或重复出现。不强制机械坐标、速度数字或逐步拆镜。
 
 ### 4.2 物理条件与摄影协作
 
@@ -77,7 +77,7 @@ BLOCK交付实际关系轴的位置、方向、关联人物及状态；180°同�
 |---|---|---|
 | S0 单人简化 | 单人、稳定区、无复杂关系/路径 | 位置、朝向、姿态、必要动作；无轴/位移不硬填 |
 | S1 双人静态 | 双人同区、交流/对峙 | 双人初态、地标、相对关系、主视线轴；CAM核对投影 |
-| S2 多人静态 | 多人同区、位置/信息为主 | 实际在场、分区、主次关系、遮挡及反应；读 N2D-P11-BLOCK-M04 |
+| S2 多人静态 | 多人同区、位置/信息为主 | 实际在场、分区、主次关系、遮挡及反应；读 `scene-blocking-design/references/crowd-behavior-direction.md#N2D-P11-BLOCK-M04` |
 | S3 多人移动 | 走位、交叉、交接、关系轴变化 | S2加受影响主体逐拍起点—路径—终点、阻挡、状态增量与轴重建 |
 | S4 复杂空间 | 多区/多层、重大位移、复杂动作或文字难表达 | 完整基准、多相位推演、层级连接、路径冲突、遮挡、轴线；按第6节选辅助 |
 
@@ -87,7 +87,7 @@ BLOCK交付实际关系轴的位置、方向、关联人物及状态；180°同�
 
 ### 6.1 P10站位白模
 
-复杂多层/多区、群像路径、遮挡、道具交互或跨空间运动仅用文字难以可靠表达，或者用户明确要求白模辅助调度时，必须完整读取 N2D-P10-M08 与 N2D-P10-M03 所属的唯一 N2D-P10-TPL-WHITE-BLOCK，按其方法与模板执行；不另建白模格式或宫格。文字足够且无辅助图要求时可只做文字设计。
+复杂多层/多区、群像路径、遮挡、道具交互或跨空间运动仅用文字难以可靠表达，或者用户明确要求白模辅助调度时，必须完整读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 与 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-M03` 所属的唯一 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`，按其方法与模板执行；不另建白模格式或宫格。文字足够且无辅助图要求时可只做文字设计。
 
 白模继承固定拓扑、固定物、可站立区域及实际/计划参考，只表示指定时刻人物静态落位、朝向和道具状态；双地标、人数颜色、图像几何、剖切与投影遵循P10模板。动态路径另记P11增量，不画路线、箭头、残影或旧位置副本。母版在输入侧引用，不重写已承载事实。跨区或状态改变后更新/停用过时参考。
 
@@ -95,7 +95,7 @@ BLOCK交付实际关系轴的位置、方向、关联人物及状态；180°同�
 
 ### 6.2 顶视与坐标辅助
 
-复杂空间或用户明确要求顶视图/机位部署时，必须完整读取并复用 N2D-P11-CAM-M02 的平面辅助方法。BLOCK提供基准/版本、边界、出入口、固定物、层级/障碍、当前相位稳定身份、位置/朝向、道具落点、实际路径、主次轴和前后态变化；CAM核对可达机位、观察方向、高度、视域与轴侧。
+复杂空间或用户明确要求顶视图/机位部署时，必须完整读取并复用 `cinematography-design/references/camera-geometry-and-axis.md#N2D-P11-CAM-M02` 的平面辅助方法。BLOCK提供基准/版本、边界、出入口、固定物、层级/障碍、当前相位稳定身份、位置/朝向、道具落点、实际路径、主次轴和前后态变化；CAM核对可达机位、观察方向、高度、视域与轴侧。
 
 可使用既有源稿中的文字平面、局部示意、二维区域图或剖面，不新增平行事实源、全局机位注册或Schema。多相位图不等同剪辑镜头；二维顶视只辅助关系设计，垂直层级和遮挡另验，不证明真实摄影机存在。无需固定2×2网格、机位ID、图格数或实际生成图像。旧V3空间参考系统仅属LEGACY历史研究索引，不作常规资源或恢复旧投喂协议。
 

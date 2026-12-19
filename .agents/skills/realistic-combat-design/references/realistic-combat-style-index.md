@@ -26,7 +26,7 @@
 
 ### 2.1 必须读取本资源的任务
 
-以下任务必须读取本资源及`N2D-P11-REAL-M01`：
+以下任务必须读取本资源及``realistic-combat-design/references/core.md#N2D-P11-REAL-M01``：
 - 为角色建立、确认或调整写实动作视觉签名；
 - 用户点名某种搏击/武学文化风格，要求将其转化为银幕动作身份；
 - 需要区分多个角色的动作气质、姿态轮廓或运动节奏印象；
@@ -269,7 +269,7 @@
 ## 14. 使用前自检
 
 - [ ] 已确认任务确实需要角色动作风格或视觉签名；没有为普通角色/普通表演强制指定武学体系。
-- [ ] 已读取`N2D-P11-REAL-M01`及本资源，并按触发条件读取P10资产、N2D-ENTRY-P11-ACT、N2D-P11-REAL-M02、N2D-P11-REAL-M03或N2D-ENTRY-P11-BLOCK。
+- [ ] 已读取``realistic-combat-design/references/core.md#N2D-P11-REAL-M01``及本资源，并按触发条件读取P10资产、`acting-performance-design/SKILL.md#N2D-ENTRY-P11-ACT`、`realistic-combat-design/references/motion-and-feedback.md#N2D-P11-REAL-M02`、`realistic-combat-design/references/camera.md#N2D-P11-REAL-M03`或`scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK`。
 - [ ] 风格标签绑定具体角色身份和P10资产版本。
 - [ ] 主导风格清楚；辅助特征有角色/剧情/导演依据，不是无理由堆叠。
 - [ ] 描述只涉及文化标签、姿态轮廓、运动气质、节奏印象、空间观感和可辨识特征。

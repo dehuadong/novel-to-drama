@@ -12,7 +12,7 @@
 
 ## 2. 读取与输入
 
-动作摄影设计、诊断或审查必须读取本模块、`N2D-P11-REAL-M01`及`N2D-P11-REAL-M02`。根据问题读取N2D-ENTRY-P11-CAM对应方法、N2D-ENTRY-P11-ACT、N2D-ENTRY-P11-BLOCK、N2D-ENTRY-P11-EDIT、N2D-P11-M07和P10资产；涉及授权修订或跨专业回退时读取共享审查契约。
+动作摄影设计、诊断或审查必须读取本模块、``realistic-combat-design/references/core.md#N2D-P11-REAL-M01``及``realistic-combat-design/references/motion-and-feedback.md#N2D-P11-REAL-M02``。根据问题读取`cinematography-design/SKILL.md#N2D-ENTRY-P11-CAM`对应方法、`acting-performance-design/SKILL.md#N2D-ENTRY-P11-ACT`、`scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK`、`editing-and-transition-design/SKILL.md#N2D-ENTRY-P11-EDIT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`和P10资产；涉及授权修订或跨专业回退时读取共享审查契约。
 
 开始前核对获准剧本、镜头任务、动作版本、人物能力、空间路径、动态状态、资产和授权范围。将信息区分为：
 - **已确认动作事实**：来自剧本、N2D-P11-REAL-M02及相应事实源；
@@ -56,7 +56,7 @@
 
 ## 6. 交付与复验
 
-沿用既有P11镜头源稿和`N2D-P11-TPL-SHOT`，仅记录本任务必要的动作信息重点、必须可见的阶段/反馈、对应事实源、摄影需求、EDIT交接条件及未验证项。不新增摄影参数表、镜头台账或第二套动作记录。
+沿用既有P11镜头源稿和``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT``，仅记录本任务必要的动作信息重点、必须可见的阶段/反馈、对应事实源、摄影需求、EDIT交接条件及未验证项。不新增摄影参数表、镜头台账或第二套动作记录。
 
 复验原镜头任务：观众需要理解的动作信息是否有事实依据、是否可观察、是否保留主体关系与结果、摄影建议是否越权、镜间问题是否正确交N2D-ENTRY-P11-EDIT。真实媒体和模型效果单独验收。
 

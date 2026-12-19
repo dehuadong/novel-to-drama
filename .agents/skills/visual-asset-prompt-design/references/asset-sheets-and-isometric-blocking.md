@@ -26,7 +26,7 @@
 
 ### 3. 正交白模
 
-**两种白模均归 P10-T04/T05 的图像目标与独立出图稿**：`empty_white=true` 调用 N2D-P10-TPL-WHITE-EMPTY，`standing_white=true` 调用 N2D-P10-TPL-WHITE-BLOCK；P11 的 BLOCK/CAM 只提供空间调度与入口站位事实，不另写出图稿。任一为 true 必须装配 N2D-P10-M08、N2D-P10-M03（模板）与 N2D-P10-M07（接线）。使用约45度斜俯正交平行投影，灰白哑光无纹理、均匀中性光、纯白无缝背景；不将真实摄影透视直接继承到白模。建筑及固定陈设统一灰白哑光无纹理，均匀柔光。仅在遮挡必要时移除屋顶或局部剖开近侧墙，保留门洞、关键高墙和真实边界；室外不套用室内剖切。只有未建立任何可引用母版/参考、且本次任务首次创建独立白模基准时，才完整写出几何事实。若已有或已规划场景母版/几何参考，则在图像输入侧引用该参考（素材未生成时登记为 planned），正文只写本次白模需要的几何表达、剖切或站位差异，不重复已由参考承载的布局、比例及指定物件；始终不继承真实材质、摄影机或戏剧光。
+**两种白模均归 P10-T04/T05 的图像目标与独立出图稿**：`empty_white=true` 调用 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-EMPTY`，`standing_white=true` 调用 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`；P11 的 BLOCK/CAM 只提供空间调度与入口站位事实，不另写出图稿。任一为 true 必须装配 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`、`visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-M03`（模板）与 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07`（接线）。使用约45度斜俯正交平行投影，灰白哑光无纹理、均匀中性光、纯白无缝背景；不将真实摄影透视直接继承到白模。建筑及固定陈设统一灰白哑光无纹理，均匀柔光。仅在遮挡必要时移除屋顶或局部剖开近侧墙，保留门洞、关键高墙和真实边界；室外不套用室内剖切。只有未建立任何可引用母版/参考、且本次任务首次创建独立白模基准时，才完整写出几何事实。若已有或已规划场景母版/几何参考，则在图像输入侧引用该参考（素材未生成时登记为 planned），正文只写本次白模需要的几何表达、剖切或站位差异，不重复已由参考承载的布局、比例及指定物件；始终不继承真实材质、摄影机或戏剧光。
 
 ### 4. 双地标站位与初始状态
 

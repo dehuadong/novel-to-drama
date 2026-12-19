@@ -65,13 +65,13 @@
 
 每对必须有 `id`、`from_ref`、`to_ref`、`kinds`、`exit`（出口事实）、`entry`（入口事实及允许变化）、`allowed_changes`、`text_evidence`、`wiring_evidence`、`judgment` 与 `sound_bridge`。`kinds` 使用 same_shot_split、hidden_seam、reaction_cut、scene_change、episode_recap_then_scene、hard_cut；`judgment` 使用 passed、needs_review、not_verified。文字歧义必须待复核，不能由关键词自动通过；机械通过的 `passed` 仍只是提出的复核判断，不等于专业或媒体验收。
 
-`sound_bridge` 是 `{"required": false}` 时明确不用声桥／合法硬切；`{"required": true, "edit_link_ref": <P13 edit_link Ref>}` 时，链接必须解析到两端正是本对的 P13 edit_link，且该记录的 `bridge` 通过 N2D-P13-M04 的结构校验。缺端给出 BOUNDARY_ENDPOINT_MISSING；无匹配版给出 BOUNDARY_ENDPOINT_VERSION_MISMATCH；顺序不邻接、漏对或重复给 BOUNDARY_PAIR_NOT_ADJACENT／BOUNDARY_PAIR_MISSING／BOUNDARY_PAIR_DUPLICATE；指定声桥解析失败或两端不符给 BOUNDARY_SOUND_BRIDGE_BROKEN。跨 UNIT 两端均须 pin 实际 revision；范围外前件未提供时标依赖，不把边界记为已核。
+`sound_bridge` 是 `{"required": false}` 时明确不用声桥／合法硬切；`{"required": true, "edit_link_ref": <P13 edit_link Ref>}` 时，链接必须解析到两端正是本对的 P13 edit_link，且该记录的 `bridge` 通过 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04` 的结构校验。缺端给出 BOUNDARY_ENDPOINT_MISSING；无匹配版给出 BOUNDARY_ENDPOINT_VERSION_MISMATCH；顺序不邻接、漏对或重复给 BOUNDARY_PAIR_NOT_ADJACENT／BOUNDARY_PAIR_MISSING／BOUNDARY_PAIR_DUPLICATE；指定声桥解析失败或两端不符给 BOUNDARY_SOUND_BRIDGE_BROKEN。跨 UNIT 两端均须 pin 实际 revision；范围外前件未提供时标依赖，不把边界记为已核。
 
 计划、实际绑定、成片观看和听审分开报告。无真实媒体只核对计划／绑定；单张尾帧或文字 bridge 不能证明运动、声音连续。动作、轴线、遮挡恢复、情绪、信息与听感由专业复核判断。 “重放动作”、把回顾重复计入现实线、动作进度或手位与出口口径冲突等，不得靠关键词自动通过；须对照批准镜序、状态出口／入口和动作相位，能确认的写证据，不能确认的保持 needs_review 或 not_verified。
 ## N2D-P14-M04｜5. 视频提示词审查
 
 按已确认模型/模式及生成段实际需求检查；复用 N2D-P12-M05、N2D-P12-M08，不得因模型支持其他模式而自动切换：
-- 调用 N2D-P12-M01 读取已确认模型的统一能力配置，核对生成时长、参考类型及数量、完整正文字符容量；未知限制记录待确认项。
+- 调用 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 读取已确认模型的统一能力配置，核对生成时长、参考类型及数量、完整正文字符容量；未知限制记录待确认项。
 - 采用全能参考时，按需组合文字、图片、视频和音频参考，不等于纯文字输入；故事板预演图不天然是首帧或尾帧。
 - 图片/视频/音频参考分别承担什么职责；
 - 参考素材的继承范围和排除项是否明确；
@@ -86,7 +86,7 @@
 
 按来源引用检查，不复制P11/P12/P13的源数据：
 
-1. **来源与唯一归属**：P11声音意图引用N2D-P11-M07；P12生成段内声音事件引用N2D-P12-M07及其连续性依据；P13独立后期角色声音/配音引用N2D-P13-M01、N2D-P13-M02，环境声/动作音效/音乐Cue引用N2D-P13-M03，剪辑/声桥关系引用N2D-P13-M04。声音事件的来源阶段和引用对象必须明确。
+1. **来源与唯一归属**：P11声音意图引用`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`；P12生成段内声音事件引用`shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`及其连续性依据；P13独立后期角色声音/配音引用`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M01`、`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M02`，环境声/动作音效/音乐Cue引用`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03`，剪辑/声桥关系引用`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04`。声音事件的来源阶段和引用对象必须明确。
 2. **去重与替代**：同一雨声、脚步、对白或音乐不得在不同阶段无说明地重复登记或叠加。P13若补充/替代P12声音，必须有P12事件引用，并说明处理目的、覆盖范围、原因及相应确认/授权依据；仅有“优化声音”之类笼统表述不合格。
 3. **声画与连续性**：核对对白原文和说话人、角色声线继承、环境声空间关系、动作声同步、音乐进出/静默、声桥及跨镜/跨段延续；关键对白和动作信息不得被配乐遮蔽。不得默认每镜铺音乐或为每个动作添加夸张音效。
 4. **时间依据**：区分计划锚点、文本估算与实际时间线。没有实际粗剪/成片可核对时，不得填写或宣称actual时间码；分镜预算、提示词目标时长和生成模型计划时长均不能冒充实测。
