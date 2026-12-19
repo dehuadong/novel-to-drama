@@ -1,0 +1,90 @@
+# P11 五类面板分文件交付与覆盖校验设计
+
+[工单 #714](https://github.com/dehuadong/novel-to-drama/issues/714) · 相关设计：#712 / PR #713（产物溯源与 Markdown 锚点）。本稿为待确认设计，不修改作品项目。
+
+## 已证实的问题
+
+`E:\story\story10\P11-storyboards\main\panels\SC000001.md` 把五类附件全部放在一个文件：
+
+- P01 `production`（生产故事板，仅 SH0012）；
+- P02 `story_deduction`（剧情推演格，五格称 B1—B5，但 JSON `source_refs` 只有 B1、B5）；
+- P03 `manual_previs`（人工预演附件，仅 SH0003）；
+- P04 `line_art`（逐镜线稿卡，仅 SH0001，其余 11 镜没有或没有明确组合说明）；
+- P05 `action_previs`（动作专项预演，标题 SH0010—SH0012，JSON `source_refs` 只有 SH0010、SH0012，漏 SH0011）；
+- P02 五格、P05 三格各自只有一条 `panel` 记录，格级来源无法逐格核对。
+
+## 前次目录设计做到什么、没做到什么
+
+这不是目录设计没有落实。设计 #683（`docs/implementation/p10-p14-production-deliverable-contract-remediation.md`）§2.1 已把正式路径固定为 `P11-storyboards/<WL>/panels/SC000001.md` 与 `records/<WL>/P11/panels/SC000001.json`；`storyboard-development/SKILL.md`、`p0-production-contract.md` 和 `production_records.py` 的 `KINDS["P11"]` 都已照此执行，实际文件与设计一致。
+
+但该设计只分类到“阶段／工作线／场”，没有分类到五类 `selection_kind`；因此面板类型、覆盖范围、版本和加载边界全挤在一个文件里。现在需要的是**补上类型这一级**，不是把前次设计重新做一遍。
+
+## 目标文件契约
+
+按 `selection_kind` 分文件，一个类型一场一份 MD/JSON 对：
+
+```text
+P11-storyboards/<WL>/panels/<SC>/production.md
+P11-storyboards/<WL>/panels/<SC>/story_deduction.md
+P11-storyboards/<WL>/panels/<SC>/manual_previs.md
+P11-storyboards/<WL>/panels/<SC>/line_art.md
+P11-storyboards/<WL>/panels/<SC>/action_previs.md
+records/<WL>/P11/panels/<SC>/<同名>.json
+```
+
+- 只创建经 T04 确认交付的类型文件，不建空文件；文件名直接使用已有 `selection_kind` 枚举值，不自定义别名、不改枚举。
+- 每个 MD/JSON 对仍是同一个 `storyboard_panels` artifact（不新增 artifact kind）；状态登记各给独立 artifact_id、revision、sha256。旧 `panels/<SC>.md` 已被登记的项目只读兼容，不重写不迁移，特别是不改 `E:\story\story10`。
+- 新产物不使用旧的类型混合文件；校验拒绝同一文件混入多个 `selection_kind`。旧路径若须继续读取，按原登记读取，不把旧路径当新交付模板。
+- 每个面板提示词块仍在文件内可复制；标题、来源、计划/绑定状态和覆盖声明在块外。
+- 一格一条 `panel` 记录：同一张格图/同一页可只含一个提示词块，但块内每一格都有独立 `panel_id`、`selection_kind`、准确的 `source_refs`（shot／phase／beat 逐项）和自己的摄影/表演/空间事实。`panel_id` 在同一场跨五类不重复；不再以“一个五格图＝一条 panel 记录”代替逐格事实。
+
+## 按类型确认并校验覆盖
+
+“五类全做”只确认类型；T04 在制作前必须逐类确认覆盖范围。每类文件头有“覆盖声明”，同文件 JSON 有且仅有对应的一条 `panel_coverage` 记录（不是新台账，只在既有 records 数组内）。
+
+`panel_coverage.data` 至少含：
+
+- `selection_kind`：必须等于所在文件类型；
+- `scope_refs`：本次承诺必须被覆盖的精确目标 `{kind,id}`；不得写区间字符串；
+- `basis`：为何选择这一范围及为何不以其他单位衡量（例如剧情推演格按节拍、人工预演按风险）；
+- `decision_ref`：该范围在哪份用户确认／任务记录中（没有记录不能宣称已确认）。
+
+校验以同文件所有 `panel.source_refs` 的并集对照 `scope_refs`：每个目标都要有至少一格准确引用，缺项报错；引用不存在的 ID 也报错。`scope_refs` 是必须被覆盖的范围，不是可选清单。
+
+| 类型 | 覆盖单位与默认要求 |
+|---|---|
+| production 生产故事板 | 确认“逐镜核对型”时，`scope_refs` 为该场全部镜头，缺一不可；确认“关键画面型”时，列明确选中的镜头/相位及选镜依据，不能默认以一张 SH0012 代表全片，也不得自称逐镜覆盖。 |
+| story_deduction 剧情推演格 | 按场内节拍／叙事瞬间，不以镜头数当格数。交付场级推演时覆盖该场全部节拍（B1—B5），每格逐项引用；`scope_refs` 不写镜号代替节拍。 |
+| manual_previs 人工预演附件 | 按具体风险与要核对的问题取相关场/镜/相位；不要求每镜。覆盖声明同时写清要验什么、不能验什么、逐格源引用和未验图状态。 |
+| line_art 逐镜线稿卡 | 默认并必须覆盖该场全部镜头；可以一镜一卡，也可“按明确目的组合”，但组合后的 `source_refs` 并集必须覆盖全部镜且逐镜身份仍可查。当前只做 SH0001 不合规。 |
+| action_previs 动作专项预演 | 按关键动作相位选格，不要求全镜；`scope_refs` 列清实际纳入的关键相位（可同时列所属 shot），每格逐格引用源相位/镜；不得声称覆盖未列出的动作阶段。 |
+
+这并不要求五类都是“一镜一格”：只有以镜头为单位的线稿卡必须全镜；剧情推演格按节拍、动作专项预演按相位、人工预演按风险，生产故事板先明确是哪一种覆盖类型。若后续用户明确要“每类每个镜头都有”，则须记录各适用类型的覆盖方式，不能把推演格硬改成每镜。
+
+## 流程与机械落点
+
+1. **N2D-P11-T04 交付范围先确认。** 在现有交付决定登记中，除类型、用途外逐类记录 `覆盖单位／scope_refs／basis`；用户只答“都需要”时不能冒充已经确认具体镜头范围，先给出逐类覆盖建议并取得确认，或明确按推荐范围授权代选。`scope_refs` 与最终 `panel_coverage` 一致。
+2. **N2D-P11-M08 制作与自检。** 将分文件路径、逐格记录、覆盖声明写入方法；每类只做确认的范围，图格内容与 `source_refs` 一致。原“全部 source_refs 已在 MD 头部列了”不能替代 JSON `source_refs`；MD 中任何来源声明也必须能从 JSON 精确复现。
+3. **N2D-P11-M09/T05 当前版本复核。** 复核必须指向当前 artifact revision；不能审查 v1 后给 v2 放行。逐类核对类型文件存在、覆盖目标满足、`scope_refs` 与用户确认一致、逐格 source_refs 完整，再交由后续 P12。
+4. **机械校验。** `production_records.py` 增加分类型路径识别、旧路径兼容与 `panel_coverage` 记录类型/必填字段；`production_storyboard.py` 拒绝混合 selection_kind、重复 panel_id、缺失/未解析的逐格引用、未覆盖 scope_refs；读取与登记保持一 MD 一 JSON 的现有规则。具体校验位置以现有 `validate-links/storyboard validate/update-state` 分层为准，不新增平行状态机。
+5. **兼容与迁移。** 新规则只管本仓库以后生成的技能产物。不批量重写既有 story10；旧混文件通过原 artifact_id/revision 仍可读取。若以后用户明确授权迁移 story10，另按 T04 确认新覆盖范围后用受控迁移；不在本次授权中。
+
+## 实施改动面
+
+- 技能与参考：`storyboard-development/SKILL.md` 的 N2D-P11-T04/T05；`references/storyboard-and-previs.md` N2D-P11-M08（§2/§4/§5/§6/§7/§8/§10/§11）；必要的 `references/storyboard-and-state-templates.md` N2D-P11-M09；`storyboard-director/references/p0-production-contract.md` 的 P11 固定路径表；`storyboard-director/SKILL.md` 的相关路径提醒。
+- 脚本：`storyboard-director/scripts/production_records.py`（KINDS、RECORD_KINDS、REQUIRED、layout/validate）、`storyboard-development/scripts/production_storyboard.py`（panel/source_refs/coverage validate）、`production_project.py`/`production_validation.py`/`production_migration.py` 中确受路径和记录类型影响的部分。先审计真实调用点，再改。
+- 测试：现有 `test_n2d_preview.py`、`test_n2d_integration.py`、`test_production_runtime.py` 里单面板文件的夹具要更新为分类型路径；`test_p11_storyboard_delivery_decision.py` 增覆盖确认断言；新增临时合成 fixture（12 镜、5 节拍、关键相位）覆盖：按类拆文件、一格一记录、逐类 scope 被满足、缺一镜/漏一个节拍/漏一个相位/混入另一类被拒、旧 story10 路径只读。不得用真实项目做写入测试。
+
+## 验收
+
+- 对一个模拟 SC000001 的新产物，五类按确认分别落到五个同绝对目录的 MD/JSON 对，每类内容只含本类，旧混合文件不再生成。
+- 相同素材下，逐镜线稿卡缺 SH0002 即失败；剧情推演格只引 B1/B5 即失败；动作预演声称 3 镜但未引 SH0011 即失败；生产故事板只有 SH0012 且未记录为选镜范围即失败。
+- 正确的完整逐镜线稿卡（一镜一卡或成组但全覆盖）通过；只选关键相位的动作预演、按风险的人工预演、按全部节拍的剧情推演格通过。
+- 一格一记录、每格 source_refs 精确可解析；MD 头、JSON source_refs、coverage 和用户确认一致。
+- 旧路径 artifact 仍可读取但任何新文件/复核不得依靠旧混合稿判通过；`E:\story\story05`、`E:\story\story10` 与本仓库已有作品产物均未被修改。
+
+## 明确不做
+
+- 不在本次修改任何作品文件（包括 story10 的 SC000001 面板）。
+- 不把五类全部强制成 12 镜 12 格，不引入固定格数、版面或镜头配额。
+- 不新增 `selection_kind` 枚举，不重建第二套面板索引或状态机；不为没有触发的类型建空文件。
