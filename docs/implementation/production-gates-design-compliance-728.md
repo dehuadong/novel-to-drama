@@ -1,0 +1,31 @@
+# #728 已修项设计符合性核对与补齐
+
+依据：[全任务门禁与用户决策设计](production-gates-and-decision-rights-design.md)；[机械门全量审查矩阵](production-mechanical-gates-audit-728.md)。本记录只核对已合并的修复项是否按照设计的契约执行，不把未修项算作完成。
+
+## 结论
+
+此前修复按发现 ID 推进、方向正确，但**不能标为完整设计验收通过**：多数新增失败仍只有 code/detail，缺设计的结构化门禁字段；V-01 曾存在边界预检与 validate_segment_sources 两套判据；也未建立 gate_id→文档/实现/测试映射。以下为已确认偏差与本轮可执行的补齐。
+
+## 已合并项对照
+
+| 发现 | 主要设计依据 | 已实现 | 设计符合性结论 |
+|---|---|---|---|
+| G-04 项目模型绕过 | §3 用户保留决定不得代填 | project_config 有 production_spec.video_model 才可 task | 部分：未绑定 decision_id/source=user/evidence 决策记录 |
+| G-07 剧本摘要 | §4.1 输入版本、范围不可变 | checked_state 比较 state 记录的 sha 与实际文件 | 逻辑符合；诊断仍缺统一字段 |
+| V-02 声线覆盖 | §4.1 装配/接缝覆盖 | 从对白事件推出必要声线集合并核对 voice_refs | 部分：诊断缺 owner/method 等字段 |
+| V-03 span↔shot_map | §4.2 时间域与接缝 | 顺序/覆盖/区间/相位交叉核对 | 部分：诊断缺统一字段 |
+| R-08 畸形 P11 引用 | §2.1 输出可定位 | 不再 TypeError，改为 INVALID_REFERENCE_LIST | 部分：未补设计字段 |
+| V-01 登记视频跨阶段源校验 | §4.2, §5 唯一归属 | validate_segment_sources 接入并兼容 ordered_shots | 本轮移除重复边界预检后，判据唯一归属补齐 |
+| G-01 音乐锚点 | §4.1 必读方法确实装配 | M03 包含音乐设计四子节 | 符合（内容覆盖） |
+| G-03 context 来源 | §3 用户决定 vs 专业判断，§4.1 未知不当 false | 未注册 key 拒绝；未提供 optional 标 unknown + warning | 部分：unknown 警告缺 responsible_owner/required_method |
+
+## 本轮补齐与仍列待办
+
+1. **唯一归属（补齐）**：删除 registered_video_payload 的 entry/exit/source_versions 预检；只由 `validate_segment_sources` 判定。VIDEO_SOURCE_INVALID 的 detail 改带实际子诊断，保留定位。
+2. **R-03（本轮修复）**：多生成段交付缺 continuity_review → `CONTINUITY_REVIEW_REQUIRED`；ordered_nodes 不覆盖 catalog 全部生成段 → `BOUNDARY_NODE_COVERAGE`；节点 scope 不符 → `BOUNDARY_SCOPE_MISMATCH`。
+3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
+4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
+5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。
+6. **批次命名**：此前 PR“A批”指审查报告的 P1 优先组；设计 §7 的 A=只读审查，B=统一门禁输出，C=决策记录，D=阶段接缝，E=全量回归。后续改称发现 ID 与优先级组，避免与设计批次混淆。
+
+本记录不修改设计规范，只记录实际符合性和补齐；执行进展以 #728 工单与各 PR 为准。
