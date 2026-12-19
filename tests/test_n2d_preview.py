@@ -79,10 +79,16 @@ class PreviewTests(unittest.TestCase):
         state_path=fixture.root/"production-state.json"
         state=json.loads(state_path.read_text())
         def register(revision="story-r2"):
-            r=rec("PANEL-1","panel",{"panel_id":"PANEL-1","shot_ref":ref("p11-storyboard",revision,"BOARD-001"),
-                    "phase_refs":[],"purpose":"动作预演","shot_size":"中景"})
-            r["uses"]=[r["data"]["shot_ref"],ref("p10-assets","asset-r1","CHAR-001")]
-            panel=pair(fixture.root,"P11","storyboard_panels","panels","panels/SC000001.md",[r],
+            shot={"kind":"shot","id":"SC000001-SH0001"}
+            board_ref=ref("p11-storyboard",revision,"BOARD-001")
+            r=rec("PANEL-1","panel",{"panel_id":"PANEL-1","shot_ref":"SC000001-SH0001",
+                    "phase_refs":[],"purpose":"动作预演","shot_size":"中景",
+                    "selection_kind":"action_previs","source_refs":[shot]})
+            r["uses"]=[board_ref,ref("p10-assets","asset-r1","CHAR-001")]
+            coverage=rec("COVERAGE","panel_coverage",{"selection_kind":"action_previs",
+                "scope_refs":[shot],"basis":"测试确认范围","decision_ref":"测试用户确认"})
+            panel=pair(fixture.root,"P11","storyboard_panels","panels",
+                       "panels/SC000001/action_previs.md",[r,coverage],
                        prompt_text={"PANEL-1":prompt})
             state["artifacts"]=[a for a in state["artifacts"] if a["artifact_id"]!="panels"]+[panel]
             state_path.write_text(json.dumps(state))

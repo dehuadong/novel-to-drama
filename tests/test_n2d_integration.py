@@ -85,8 +85,9 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             voice_ref=ref("voices","r1","VOICE1")
             sound_ref=ref("audio","r1","SOUND1")
             artifacts += [
-                pair(stage,"P11","storyboard_panels","panels","panels/SC000001.md",[rec("PANEL","panel",{
-                    "panel_id":"PANEL","shot_ref":"SC000001-SH0001","phase_refs":[],"purpose":"preview","shot_size":"medium"})]),
+                pair(stage,"P11","storyboard_panels","panels","panels/SC000001/production.md",[
+                    rec("PANEL","panel",{"panel_id":"PANEL","shot_ref":"SC000001-SH0001","phase_refs":[],"purpose":"preview","shot_size":"medium","selection_kind":"production","source_refs":[{"kind":"shot","id":"SC000001-SH0001"}]}),
+                    rec("COVERAGE","panel_coverage",{"selection_kind":"production","scope_refs":[{"kind":"shot","id":"SC000001-SH0001"}],"basis":"测试确认范围","decision_ref":"测试用户确认"})]),
                 pair(stage,"P13","audio_editing_plan","voices","voice-profiles.md",[rec("VOICE1","voice_profile",{
                     "speaker_id":"甲","speaker_kind":"character","character_ref":ref("p10-assets","asset-r1","CHAR-PARENT"),
                     "script_ref":script_ref,"voice_state":"baseline","audio_refs":[],"description_locator":{"heading":"VOICE1","block":1},

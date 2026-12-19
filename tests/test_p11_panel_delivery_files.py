@@ -120,13 +120,12 @@ class TypedPanelFileTests(unittest.TestCase):
                                      panel("LA-1", "line_art", [shot, {"kind": "beat", "id": "BEAT-X"}])])
         self.rejected("UNRESOLVED_PANEL_SOURCE")
 
-    def test_legacy_single_file_path_remains_readable(self):
+    def test_legacy_single_file_path_is_rejected(self):
         a = pair(self.root, "P11", "storyboard_panels", "legacy-panels", "panels/SC000001.md", [
             panel("LEG-1", "production", [{"kind": "shot", "id": "SC000001-SH0001"}]),
-            panel("LEG-2", "line_art", [{"kind": "shot", "id": "SC000001-SH0002"}], shot="SC000001-SH0002"),
         ])
         self.artifacts.append(a)
-        validate_state_pairs(self.root, self.artifacts)
+        self.rejected("INVALID_DELIVERY_PATH")
 
     def test_all_declared_shots_must_be_covered_when_scope_is_all(self):
         shot1 = {"kind": "shot", "id": "SC000001-SH0001"}

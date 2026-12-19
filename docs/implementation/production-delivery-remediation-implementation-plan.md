@@ -24,11 +24,11 @@
 
 **依据**：`p11-panel-delivery-files-and-coverage-design.md`。这是当前最影响生产可用性的正确性问题，先于文档壳层改动。
 
-1. 改 N2D-P11-T04 交付确认：逐类记录 `selection_kind／覆盖单位／scope_refs／basis／decision_ref`；“都需要”不等于已接受任意抽样。先推荐并确认逐类范围（或明确授权代选），写到现有任务/状态记录，不新增第二套台账。
+1. 改 N2D-P11-T04 交付确认：逐类记录 `selection_kind／覆盖单位／scope_refs／basis／decision_ref`；“都需要”不等于已接受任意抽样。先推荐并确认逐类范围（或明确授权代选），写到现有任务/状态记录，不新增第二套台账。范围由用户确认；模型只能依据实际剧本/分镜提出建议，方案或执行授权不当作用户对具体范围的确认。机械校验能核对声明与覆盖一致，但不能单凭 `decision_ref` 文本证明用户真的确认过，仍由 T04/T05 阅读真实对话记录复核。
 2. 改 N2D-P11-M08、M09 与入口：五类按 `selection_kind` 各成 `panels/<SC>/<selection_kind>.md` 及同名 JSON，`records/<WL>/P11/panels/<SC>/<同名>.json`；只用已选类型、不建空文件；每格一条 panel 记录，`source_refs` 逐项精确，同一场 `panel_id` 跨类唯一；文件头/块外写覆盖声明，块内保持可复制正文。
 3. 在既有 JSON records 中增加 `panel_coverage` 记录（同 artifact 内，`selection_kind／scope_refs／basis／decision_ref`），不新增 artifact kind、不建平行索引。校验同文件 panel `source_refs` 并集必须覆盖 `scope_refs`，并检查 ID 可解析、无混类。
-4. 改路径/类型机械层：`production_records.py` 的 `KINDS["P11"]`、`RECORD_KINDS`、`REQUIRED`、layout/validate；`production_storyboard.py` 的 panel/source_refs/coverage 校验；按调用追踪 `production_project.py`、`production_validation.py`、`production_migration.py`。旧 `panels/<SC>.md` 继续只读兼容，尤其不改 story10；新产物不再写旧混合文件。
-5. 改测试与夹具：现有 `test_n2d_preview.py`、`test_n2d_integration.py`、`test_production_runtime.py` 改用分类型路径；`test_p11_storyboard_delivery_decision.py` 增范围确认；新增临时合成 fixture（镜数、节拍数与相位名由夹具定义，不照抄真实项目常量）验证**相对于已确认 scope_refs** 的缺镜/缺节拍/缺相位/混类/不实来源被拒，以及范围被覆盖时通过。不得预先断言“线稿全 12 镜”或任何类型固定全覆盖；只做已确认的若干镜是可成立的范围。只读回放旧 story10，不在真实项目上写入。
+4. 改路径/类型机械层：`production_records.py` 的 `KINDS["P11"]`、`RECORD_KINDS`、`REQUIRED`、layout/validate；`production_storyboard.py` 的 panel/source_refs/coverage 校验；按调用追踪 `production_project.py`、`production_validation.py`、`production_migration.py`。用户已明确无需旧路径兼容：`KINDS` 不再接受旧 `panels/<SC>.md`，新产物只走分类型路径；不改写 story10。
+5. 改测试与夹具：现有 `test_n2d_preview.py`、`test_n2d_integration.py`、`test_production_runtime.py` 改用分类型路径；`test_p11_storyboard_delivery_decision.py` 增范围确认；新增临时合成 fixture（镜数、节拍数与相位名由夹具定义，不照抄真实项目常量）验证**相对于已确认 scope_refs** 的缺镜/缺节拍/缺相位/混类/不实来源被拒，以及范围被覆盖时通过。不得预先断言“线稿全 12 镜”或任何类型固定全覆盖；只做已确认的若干镜是可成立的范围。只在临时夹具上测试；不改写或迁移旧 story10。
 
 **A 验收**：只创建已选类型文件；一格一记录；`scope_refs` 中有目标却未被任何 panel `source_refs` 覆盖时不通过。具体项目只交一镜时，仅在其确认范围包含其他镜才不通过；若确认范围就是该镜则可通过。面板自述的来源/范围与 `source_refs` 不一致时不通过；动作预演按关键相位、人工预演按风险、剧情推演格按已确认节拍范围校验。审查对象版本必须为当前 vN。
 
@@ -53,7 +53,7 @@
 
 ## 不做与不可变边界
 
-- 不修改 `E:\story\story05`、`E:\story\story10` 或任何已有作品产物；A 的测试全部用仓库临时夹具，只读旧项目验证兼容。
+- 不修改 `E:\story\story05`、`E:\story\story10` 或任何已有作品产物；A 的测试全部用仓库临时夹具。旧路径不再接受，用户已明确无需兼容。
 - 不把五类全强制成“一镜一格”；不引入老李的固定格数、固定镜头配额、旧 P0—P5 流程、外部“外挂”阅读回执、锁表或旧模型参数。
 - 不新增机器台账、第二套索引或平行状态机；不将管理头放入模型投喂代码块。
 - 不重做 P10—P14 专业方法；仅补交付归属、路径、覆盖、溯源和锚点。脚本与测试正常通过不等于内容专业验收或媒体已生成。

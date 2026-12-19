@@ -166,8 +166,14 @@ class ProductionRuntimeTests(unittest.TestCase):
                      open_questions=["unrelated decision"])
         # A board and a distinct production panel are actual registered evidence.
         state["artifacts"] = [self.board_pair(), pair(self.staging, "P11", "storyboard_panels",
-            "review", "panels/SC000001.md", [rec("PANEL", "panel", {"panel_id":"PANEL",
-            "shot_ref":"SC000001-SH0001", "phase_refs":[], "purpose":"design evidence", "shot_size":"wide"})])]
+            "review", "panels/SC000001/production.md", [
+                rec("PANEL", "panel", {"panel_id":"PANEL", "shot_ref":"SC000001-SH0001",
+                    "phase_refs":[], "purpose":"design evidence", "shot_size":"wide",
+                    "selection_kind":"production",
+                    "source_refs":[{"kind":"shot","id":"SC000001-SH0001"}]}),
+                rec("COVERAGE", "panel_coverage", {"selection_kind":"production",
+                    "scope_refs":[{"kind":"shot","id":"SC000001-SH0001"}],
+                    "basis":"测试确认范围", "decision_ref":"测试用户确认"})])]
         self.publish(state)
         return state
 

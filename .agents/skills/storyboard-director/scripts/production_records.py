@@ -15,7 +15,7 @@ UNIT = rf"(?:EP(?!0000)[0-9]{{4}}|{SCENE})"
 PANEL_SELECTION_KINDS = ("production", "story_deduction", "manual_previs", "line_art", "action_previs")
 
 def panel_selection_kind(path):
-    """Return the typed panel kind for the split P11 layout, or None for legacy paths."""
+    """Return the typed panel kind for the split P11 layout, or None otherwise."""
     match = re.search(r"(?:^|/)panels/" + SCENE + r"/(production|story_deduction|manual_previs|line_art|action_previs)\.md$",
                       str(path).replace("\\", "/"))
     return match.group(1) if match else None
@@ -24,7 +24,7 @@ KINDS = {
     "P10": {"inventory.md": "asset_inventory", "style.md": "style_baseline",
             **{f"characters/{x}.md": "asset_supplement" for x in CATEGORIES[:5]},
             **{f"{x}.md": "asset_supplement" for x in CATEGORIES[5:]}},
-    "P11": {rf"{SCENE}\.md": "storyboard", rf"panels/{SCENE}\.md": "storyboard_panels",
+    "P11": {rf"{SCENE}\.md": "storyboard",
             **{rf"panels/{SCENE}/{kind}\.md": "storyboard_panels" for kind in PANEL_SELECTION_KINDS},
             rf"reviews/{SCENE}\.md": "professional_review"},
     "P12": {rf"{UNIT}-video\.md": "generation_segments", rf"{UNIT}-wiring\.md": "reference_plan",
