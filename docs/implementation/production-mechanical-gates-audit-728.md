@@ -1,5 +1,7 @@
 # 制作脚本机械门全量审查矩阵（#728）
 
+规范设计：[制作全任务门禁与用户决策设计（#728）](production-gates-and-decision-rights-design.md)。本文是依该设计方法形成的只读发现清单，不替代规范设计或修复验收。
+
 只读审查基线：`main` / `d735f322`。覆盖 `.agents/skills/**/scripts/*.py` 18 个脚本及 task-definitions、resource-registry。本文是发现清单，不是已修结果；未修改任何脚本、作品项目或其他仓库。
 
 ## 结论摘要
