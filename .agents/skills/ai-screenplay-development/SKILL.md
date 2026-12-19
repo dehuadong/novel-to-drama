@@ -40,7 +40,7 @@ description: 将已确认的改编方向开发为故事大纲、人物弧线、�
 
 ## N2D-ENTRY-P9｜P9 剧本创作、编辑、审稿与定稿
 
-进入 `ai-screenplay-development` 时必须读取 references/screenplay-writing.md、references/p9-editorial-pipeline.md。完整改编工作链必须读取 `ai-screenplay-development`/`ai-screenplay-development` 已确认成果、原著事实依据和项目特有规范。用户直接指定已有剧本开展诊断、修订、润色或审稿时，以指定正文、版本、任务范围及用户授权为输入，不要求P0—P8产物或状态，不虚构前置验收；已有且与任务有关的结构或原著约束必须继承。
+进入 `ai-screenplay-development` 时必须读取 `references/screenplay-writing.md`、`references/p9-editorial-pipeline.md`。完整改编工作链必须读取 `ai-screenplay-development`/`ai-screenplay-development` 已确认成果、原著事实依据和项目特有规范。用户直接指定已有剧本开展诊断、修订、润色或审稿时，以指定正文、版本、任务范围及用户授权为输入，不要求P0—P8产物或状态，不虚构前置验收；已有且与任务有关的结构或原著约束必须继承。
 
 完整阶段执行按工作链推进；局部诊断、修订或审稿直接定位对应任务及专业执行锚点，验证或继承有效前置成果，不自动重跑初稿或其他无关任务。诊断请求只交付诊断，未获修订授权不直接改写正文；局部审查不得冒充全剧验收。
 
@@ -76,19 +76,19 @@ T02是初稿后的编辑诊断，不要求五岗位、多Agent或独立Agent派�
 
 #### N2D-P9-T03：结构与内容修订
 
-必须定位 `N2D-EXEC-P9-T03` 并执行完整专业细则。按 p9-editorial-pipeline.md 的T03修订顺序和问题优先级执行；具体专业写作表达方法见 screenplay-writing.md。
+必须定位 `N2D-EXEC-P9-T03` 并执行完整专业细则。按 `references/p9-editorial-pipeline.md` 的T03修订顺序和问题优先级执行；具体专业写作表达方法见 screenplay-writing.md。
 
 先处理影响故事成立的问题，再处理场景目标、冲突、行动、转折、人物关系与信息组织。在既有授权内主动修订；存在受影响的既有`ai-screenplay-development`结构时同步；仅超出授权或触及用户保留决定时请示。
 
 
 #### N2D-P9-T04：场景与对白润色
 
-定位 `N2D-EXEC-P9-T04`，读取 references/screenplay-writing.md 的“P9-T04 专业写作方法：逐场精修”章节及 `N2D-P9-T04-M01`、`N2D-P9-T04-M02`、`N2D-P9-T04-M03`，实际改写完整正文，完成角色声音、对白交锋、行动与反应、情绪及视听节拍的艺术加工；语体按人物、情境、时代和项目已确认风格选择。不得以措辞替换、诊断清单或表演标签覆盖率代替润色；实质剧情变化按内容修订处理。
+定位 `N2D-EXEC-P9-T04`，读取 `references/screenplay-writing.md` 的“P9-T04 专业写作方法：逐场精修”章节及 `N2D-P9-T04-M01`、`N2D-P9-T04-M02`、`N2D-P9-T04-M03`，实际改写完整正文，完成角色声音、对白交锋、行动与反应、情绪及视听节拍的艺术加工；语体按人物、情境、时代和项目已确认风格选择。不得以措辞替换、诊断清单或表演标签覆盖率代替润色；实质剧情变化按内容修订处理。
 
 
 #### N2D-P9-T05：连续性与制作适配审读
 
-必须定位 `N2D-EXEC-P9-T05` 并执行完整专业细则。连续性审读清单及执行要求以 p9-editorial-pipeline.md 的T05为准；screenplay-writing.md仅提供场景可视化与可表演性的创作原则。
+必须定位 `N2D-EXEC-P9-T05` 并执行完整专业细则。连续性审读清单及执行要求以 `references/p9-editorial-pipeline.md` 的T05为准；screenplay-writing.md仅提供场景可视化与可表演性的创作原则。
 
 检查时间、地点、人物知识、行动因果、道具/服装/伤势/法术状态、空间关系、出入场和上下场衔接；不在`ai-screenplay-development`展开分镜或生成提示词。
 
@@ -109,7 +109,7 @@ T02是初稿后的编辑诊断，不要求五岗位、多Agent或独立Agent派�
 
 #### N2D-P9-T08：定稿验收
 
-必须定位 `N2D-EXEC-P9-T08` 并执行完整专业细则。定稿门槛、批次/全剧两级验收及正式交付规则以p9-editorial-pipeline.md为准。
+必须定位 `N2D-EXEC-P9-T08` 并执行完整专业细则。定稿门槛、批次/全剧两级验收及正式交付规则以`references/p9-editorial-pipeline.md`为准。
 
 全剧连读、逐集独立理解检查、开场与结尾检查、关键事件/伏笔/人物弧线回收检查及连续性复核。T06/T07门槛满足、阻断项关闭并形成正式交付包后，才可标记READY_FOR_HANDOFF。
 
