@@ -225,6 +225,24 @@ def registered_video_payload(row, rows, data, prompt):
     from production_resources import resolve_video_model
     from production_video import validate_segment, segment_capacity_match, VideoCapacityError
     p = row["payload"]
+    boundary_targets = []
+    for key in ("entry_state_ref", "exit_state_ref"):
+        ref = p.get(key)
+        matches, error = reference_targets(ref, data["production_project_id"], rows) if isinstance(ref, dict) else ([], "invalid_ref")
+        if error or len(matches) != 1 or matches[0]["kind"] != "storyboard":
+            raise ConfigError("VIDEO_SOURCE_INVALID", key + ": must resolve to one storyboard record")
+        target = matches[0]
+        version = target["version"]
+        if (target["scope"] != row["scope"] or ref.get("revision") != version.get("revision")
+                or (ref.get("sha256") is not None and ref.get("sha256") != version.get("sha256"))):
+            raise ConfigError("VIDEO_SOURCE_INVALID", key + ": storyboard scope/revision mismatch")
+        boundary_targets.append(target)
+    boundary_ids = {(item["id"], item["version"]["revision"]) for item in boundary_targets}
+    if len(boundary_ids) != 1:
+        raise ConfigError("VIDEO_SOURCE_INVALID", "entry_state_ref and exit_state_ref must resolve to one storyboard source")
+    declared_sources = p.get("source_versions")
+    if isinstance(declared_sources, dict) and declared_sources.get("storyboard") != boundary_targets[0]["version"]["revision"]:
+        raise ConfigError("VIDEO_SOURCE_INVALID", "source_versions.storyboard must match the resolved storyboard revision")
     wiring, error = reference_targets(p["reference_plan_ref"], data["production_project_id"], rows)
     if error or len(wiring) != 1 or wiring[0]["kind"] != "reference_plan":
         raise ConfigError("REFERENCE_PLAN_UNRESOLVED", row["id"])
