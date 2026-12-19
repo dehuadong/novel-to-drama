@@ -11,7 +11,7 @@
 | 正式产物无方法级“权威源” | 全仓库技能无“权威源”规则；已有局部来源、范围、用途和 JSON uses。 | 需按产物类型补文档头，不统一成一张三栏表。 |
 | 技能资源用 HTML 注释锚点 | `production_resources.extract` 只认注释；201/210 个已注册资源带 anchor，110 个 Markdown 文件有 307 个 HTML 锚点、95 处标题含 ID。 | 需先兼容 Markdown 标题锚点，再迁移，不可删注释了事。 |
 | P11 五类面板混在一个文件 | #683 设计固定 `P11-storyboards/<WL>/panels/SC000001.md`，技能、contract 和脚本已按此实现。 | 原设计只分到阶段/工作线/场，未按 `selection_kind` 分类；现在新增类型级路径。不是未实现，而是原设计缺这一层。 |
-| P11 覆盖不足／映射不一致 | SC000001 中 P01 仅 SH0012、P04 仅 SH0001；P02 source_refs 仅 B1/B5、P05 仅 SH0010/SH0012；P02 五格、P05 三格各仅一条 panel 记录。校验只查引用非空可解析，不查覆盖。 | 需逐类确认 scope，逐格记录，机械校验 + T05 按当前版本复核。 |
+| P11 范围未经确认、映射不一致 | SC000001 中 P01 仅 SH0012、P04 仅 SH0001：是否覆盖不足取决于确认范围，但该范围没有记录；P02 自述 B1—B5 而 source_refs 仅 B1/B5，P05 标题 SH0010—SH0012 而 source_refs 仅 SH0010/SH0012；P02 五格、P05 三格各仅一条 panel 记录。校验只查引用非空可解析，不查声明覆盖。 | 需逐类确认 scope（不设全镜固定门槛），逐格记录，机械校验 + T05 按当前版本复核。 |
 | 人工预演／生产故事板等是否必须每镜 | 方法说它们并非以镜头数定格：剧情推演格按节拍、动作预演按关键相位、人工预演按风险；逐镜线稿卡每镜一张或按明确目的组合；逐镜核对型生产故事板须覆盖全镜。 | 不强制五类都一镜一格；按每类自身单位覆盖，并留下可核对的范围记录。 |
 
 ## 实施顺序与边界
@@ -26,9 +26,9 @@
 2. 改 N2D-P11-M08、M09 与入口：五类按 `selection_kind` 各成 `panels/<SC>/<selection_kind>.md` 及同名 JSON，`records/<WL>/P11/panels/<SC>/<同名>.json`；只用已选类型、不建空文件；每格一条 panel 记录，`source_refs` 逐项精确，同一场 `panel_id` 跨类唯一；文件头/块外写覆盖声明，块内保持可复制正文。
 3. 在既有 JSON records 中增加 `panel_coverage` 记录（同 artifact 内，`selection_kind／scope_refs／basis／decision_ref`），不新增 artifact kind、不建平行索引。校验同文件 panel `source_refs` 并集必须覆盖 `scope_refs`，并检查 ID 可解析、无混类。
 4. 改路径/类型机械层：`production_records.py` 的 `KINDS["P11"]`、`RECORD_KINDS`、`REQUIRED`、layout/validate；`production_storyboard.py` 的 panel/source_refs/coverage 校验；按调用追踪 `production_project.py`、`production_validation.py`、`production_migration.py`。旧 `panels/<SC>.md` 继续只读兼容，尤其不改 story10；新产物不再写旧混合文件。
-5. 改测试与夹具：现有 `test_n2d_preview.py`、`test_n2d_integration.py`、`test_production_runtime.py` 改用分类型路径；`test_p11_storyboard_delivery_decision.py` 增范围确认；新增临时合成 SC000001 fixture（12 镜、B1—B5、关键相位）验证缺镜/缺节拍/缺相位/混类/不实来源被拒，全覆盖及按风险/相位/节拍正确范围通过。只读回放旧 story10，不在真实项目上写入。
+5. 改测试与夹具：现有 `test_n2d_preview.py`、`test_n2d_integration.py`、`test_production_runtime.py` 改用分类型路径；`test_p11_storyboard_delivery_decision.py` 增范围确认；新增临时合成 SC000001 fixture（12 镜、B1—B5、关键相位）验证**相对于已确认 scope_refs** 的缺镜/缺节拍/缺相位/混类/不实来源被拒，以及范围被覆盖时通过。不得预先断言“线稿全 12 镜”或任何类型固定全覆盖；只做已确认的若干镜是可成立的范围。只读回放旧 story10，不在真实项目上写入。
 
-**A 验收**：只创建已选类型文件；一格一记录；P01 只有 SH0012 且未记选镜范围不通过，逐镜线稿仅 SH0001 不通过，P02 只引 B1/B5 不通过，P05 漏 SH0011 不通过；按节拍完整的推演格、按风险的人工预演、按关键相位的动作预演可通过；审查对象版本必须为当前 vN。
+**A 验收**：只创建已选类型文件；一格一记录；`scope_refs` 中有目标却未被任何 panel `source_refs` 覆盖时不通过。P01 只有 SH0012、P04 只有 SH0001 只有在其确认范围包含其他镜时才不通过；若确认范围就是这些镜则可通过（它们目前缺的是范围记录与依据）。P02 自述 B1—B5 只引 B1/B5、P05 标题 SH0010—SH0012 却漏 SH0011 属内部宣称不一致，仍不通过；动作预演按关键相位、人工预演按风险、剧情推演格按已确认节拍范围校验。审查对象版本必须为当前 vN。
 
 ### B｜分类产物溯源文档头（#712）
 
