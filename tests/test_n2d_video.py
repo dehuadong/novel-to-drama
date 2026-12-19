@@ -460,6 +460,7 @@ class SegmentValidationTests(unittest.TestCase):
     def test_undeclared_gap_is_partial_not_pass(self):
         data = payload()
         data["segment"]["ordered_spans"][1]["local_interval"]["start_ms"] = 3500
+        data["segment"]["shot_map"][1]["local_interval"]["start_ms"] = 3500
         result = validate_segment(data)
         self.assertEqual(result["status"], "PARTIAL")
         self.assertIn("UNDECLARED_TIMELINE_GAP", {d["code"] for d in result["diagnostics"]})
@@ -467,6 +468,7 @@ class SegmentValidationTests(unittest.TestCase):
     def test_intentional_gap_is_allowed(self):
         data = payload()
         data["segment"]["ordered_spans"][1]["local_interval"]["start_ms"] = 3500
+        data["segment"]["shot_map"][1]["local_interval"]["start_ms"] = 3500
         data["segment"]["intentional_gaps"] = [{"domain": "segment", "start_ms": 3000, "end_ms": 3500}]
         result = validate_segment(data)
         self.assertEqual(result["status"], "OK", result["diagnostics"])
@@ -494,6 +496,7 @@ class SegmentValidationTests(unittest.TestCase):
         del data["segment"]["model_key"]
         data["segment"]["planned_generation_duration_ms"] = 45000
         data["segment"]["ordered_spans"][-1]["local_interval"]["end_ms"] = 45000
+        data["segment"]["shot_map"][-1]["local_interval"]["end_ms"] = 45000
         result = validate_segment(data)
         self.assertEqual(result["status"], "PARTIAL")
         self.assertIn("MODEL_CAPACITY_UNCONFIRMED", {d["code"] for d in result["diagnostics"]})

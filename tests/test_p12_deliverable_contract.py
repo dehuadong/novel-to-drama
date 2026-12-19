@@ -540,6 +540,15 @@ class P12DeliverableContractTests(unittest.TestCase):
             raise AssertionError(event_id)
         self.rewrite("p12-video", mutate=mutate)
 
+    def test_voice_refs_must_cover_all_dialogue_speakers(self):
+        def mutate(obj):
+            for record in obj["records"]:
+                if record["kind"] == "generation_segment":
+                    record["data"]["voice_refs"] = record["data"]["voice_refs"][:1]
+        self.rewrite("p12-video", mutate=mutate)
+        out = self.compile_video(expected=1)
+        self.assertIn("P12_VOICE_REFS_COVERAGE", {d["code"] for d in out["diagnostics"]})
+
     def test_old_seven_section_body_is_rejected(self):
         from production_video import SECTIONS, parse_prompt_sections
         prompt = self.compile_video()["result"]["prompt"]

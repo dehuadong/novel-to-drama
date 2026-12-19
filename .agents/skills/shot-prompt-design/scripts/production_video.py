@@ -133,6 +133,52 @@ def validate_model_capacity(segment, capabilities):
     return segment_capacity_match(segment, capabilities)["diagnostics"]
 
 
+def _validate_span_shot_map(segment, spans, diagnostics):
+    """The shot map, ordered source spans and timeline must describe one plan."""
+    shot_map = segment.get("shot_map")
+    if not isinstance(shot_map, list) or not shot_map:
+        return
+    mapped = [item for item in shot_map if isinstance(item, dict)]
+    if len(mapped) != len(shot_map):
+        return
+    by_map = {}
+    for item in mapped:
+        shot_ref = item.get("shot_ref")
+        if isinstance(shot_ref, str):
+            by_map.setdefault(shot_ref, []).append(item)
+    by_span = {}
+    for span in spans:
+        if not isinstance(span, dict):
+            continue
+        shot_ref = span.get("shot_ref")
+        if isinstance(shot_ref, str):
+            by_span.setdefault(shot_ref, []).append(span)
+    map_order = [item.get("shot_ref") for item in mapped]
+    span_order = [shot for shot in dict.fromkeys(s.get("shot_ref") for s in spans if isinstance(s, dict))]
+    if map_order != span_order or any(len(v) != 1 for v in by_map.values()):
+        diagnostics.append(_diag("P12_SPAN_SHOT_MAP_ORDER", "shot_map shot_ref order must match ordered_spans"))
+    for shot_ref in sorted(set(by_map) | set(by_span)):
+        if shot_ref not in by_map or shot_ref not in by_span:
+            diagnostics.append(_diag("P12_SPAN_SHOT_MAP_COVERAGE", shot_ref))
+            continue
+        entry = by_map[shot_ref][0]
+        local = entry.get("local_interval")
+        ints = []
+        for span in by_span[shot_ref]:
+            value = span.get("local_interval")
+            if isinstance(value, dict) and type(value.get("start_ms")) is int and type(value.get("end_ms")) is int:
+                ints.append((value["start_ms"], value["end_ms"]))
+        if (isinstance(local, dict) and type(local.get("start_ms")) is int and type(local.get("end_ms")) is int
+                and ints and (min(a for a, _ in ints), max(b for _, b in ints))
+                != (local["start_ms"], local["end_ms"])):
+            diagnostics.append(_diag("P12_SPAN_SHOT_MAP_INTERVAL", shot_ref))
+        want_phases = {phase for span in by_span[shot_ref] for phase in (span.get("phase_refs") or []) if isinstance(phase, str)}
+        got_phases = {phase for phase in (entry.get("phase_refs") or []) if isinstance(phase, str)}
+        if want_phases != got_phases:
+            diagnostics.append(_diag("P12_SPAN_SHOT_MAP_PHASES", shot_ref))
+    return
+
+
 def validate_segment(payload):
     """Validate explicit P12 segment, reference-plan, timeline and boundary structure."""
     diagnostics = []
@@ -332,6 +378,7 @@ def validate_segment(payload):
             diagnostics.append(_diag("UNVERIFIED_MOUNT_CLAIM", label, ref=logical_id))
         if status == "mounted" and (not item.get("actual_slot") or not item.get("mount_evidence")):
             diagnostics.append(_diag("MOUNT_EVIDENCE_REQUIRED", label, ref=logical_id))
+    _validate_span_shot_map(segment, spans, diagnostics)
     seen_slots = {}
     for index, item in enumerate(references):
         if not isinstance(item, dict) or item.get("status") != "mounted":
@@ -1561,11 +1608,25 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     voice_refs = segment.get("voice_refs", [])
     if not isinstance(voice_refs, list):
         _p12("P12_VOICE_REFS_INVALID", "voice_refs must be a list")
+    expected_voices = set()
+    for sound_ref in segment.get("sound_refs", []) if isinstance(segment.get("sound_refs"), list) else []:
+        sound_row = next((r for r in rows if r["kind"] == "sound_event" and _ref_points_to(sound_ref, r)), None)
+        if sound_row is None:
+            continue
+        payload = sound_row.get("payload") or {}
+        category = str(payload.get("category") or payload.get("event_type") or payload.get("type") or "").lower()
+        if category in _DIALOGUE_CATEGORIES:
+            voice_row = _expected_voice_row(payload, rows)
+            if voice_row is not None:
+                expected_voices.add(voice_row["id"])
+    supplied_voices = set()
     lock_count = 0
     for voice_ref in voice_refs:
         voice_row = next((r for r in rows if r["kind"] == "voice_profile" and _ref_points_to(voice_ref, r)), None)
         if voice_row is None:
             _p12("P12_VOICE_PROFILE_UNRESOLVED", str(voice_ref))
+            continue
+        supplied_voices.add(voice_row["id"])
         profile = voice_row["payload"]
         voice_source = (root / voice_row["source_locator"]["path"]).read_text(encoding="utf-8")
         lock, _ = locator_text(voice_source, profile.get("lock_locator") or {})
@@ -1573,6 +1634,10 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
             _p12("P12_VOICE_LOCK_MISSING", profile.get("speaker_id", voice_row["id"]))
         locator_text(voice_source, profile.get("description_locator") or {})
         lock_count += 1
+    missing_voices = sorted(expected_voices - supplied_voices)
+    if missing_voices:
+        _p12("P12_VOICE_REFS_COVERAGE",
+             "voice_refs must cover every dialogue speaker: " + ", ".join(missing_voices))
 
     inventory = next((r for r in rows if r["kind"] == "inventory" and r["scope"].get("workline") == workline), None)
     if inventory is None:
