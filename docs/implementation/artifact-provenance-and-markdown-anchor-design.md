@@ -1,6 +1,6 @@
 # 制作产物分类溯源文档头与 Markdown 标题锚点设计
 
-[工单 #712](https://github.com/dehuadong/novel-to-drama/issues/712) · 对照证据：老李漫剧项目旁安装副本 `E:\story\story05\.workbuddy\skills`（与源仓库 `3907f5d` 逐文件一致）；只读样本 `E:\story\story05\狐女永儿-短剧\第01集_母女分途`、`E:\story\story10` 的 P10/P11/P13 产物。
+[工单 #712](https://github.com/dehuadong/novel-to-drama/issues/712) · [综合实施方案](https://github.com/dehuadong/novel-to-drama/blob/design/p11-panel-delivery-files-coverage/docs/implementation/production-delivery-remediation-implementation-plan.md) · 对照证据：老李漫剧项目旁安装副本 `E:\story\story05\.workbuddy\skills`（与源仓库 `3907f5d` 逐文件一致）；只读样本 `E:\story\story05\狐女永儿-短剧\第01集_母女分途`、`E:\story\story10` 的 P10/P11/P13 产物。
 
 本稿为待用户审阅的设计。确认前不改技能执行行为，不改任何作品项目。实施只改本仓库技能、参考、必要脚本和测试。
 
