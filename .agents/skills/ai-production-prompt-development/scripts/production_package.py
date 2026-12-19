@@ -5,6 +5,7 @@ fact store. It validates declared targets and batch order without inferring
 creative completeness or media readiness.
 """
 from production_state import ConfigError
+import json
 
 STATUSES = ("planned", "reviewed", "accepted", "not_provided", "not_applicable")
 REQUIRED_REF = ("scope", "artifact_id", "revision")
@@ -44,6 +45,117 @@ def _selector_exists(payload, selector):
             return False
     return True
 
+
+BOUNDARY_JUDGMENTS = ("passed", "needs_review", "not_verified")
+BOUNDARY_KINDS = ("same_shot_split", "hidden_seam", "reaction_cut", "scene_change", "episode_recap_then_scene", "hard_cut")
+
+
+def _ref_piece(ref):
+    return (json.dumps(ref.get("scope"), ensure_ascii=False, sort_keys=True), ref.get("artifact_id"), ref.get("record_id"), ref.get("revision"))
+
+
+def _boundary_ref_ok(ref):
+    return (isinstance(ref, dict) and isinstance(ref.get("scope"), dict)
+            and all(isinstance(ref.get(k), str) and ref[k].strip() for k in ("artifact_id", "record_id", "revision")))
+
+
+def _catalog_entry_for(ref, catalog, *, exact=True):
+    ref_key = _ref_piece(ref)
+    for entry in catalog:
+        if not isinstance(entry, dict) or _ref_piece(entry)[:3] != ref_key[:3]:
+            continue
+        same_version = entry.get("revision") == ref.get("revision")
+        if same_version == exact:
+            return entry
+    return None
+
+
+def _entry_kind(entry):
+    return entry.get("kind") or ((entry.get("payload") or {}).get("kind") if isinstance(entry.get("payload"), dict) else None)
+
+
+def validate_continuity_review(review, catalog, scope):
+    """Mechanical checks for an explicit, ordered pair review; not artistic judgement."""
+    diagnostics = []
+    if not isinstance(review, dict):
+        return [_diagnostic("INVALID_CONTINUITY_REVIEW", "continuity_review")]
+    order = review.get("ordered_nodes")
+    pairs = review.get("pairs")
+    if not isinstance(order, list) or len(order) < 2:
+        diagnostics.append(_diagnostic("CONTINUITY_ORDER_REQUIRED", "continuity_review.ordered_nodes"))
+        order = []
+    if not isinstance(pairs, list):
+        diagnostics.append(_diagnostic("INVALID_CONTINUITY_PAIRS", "continuity_review.pairs"))
+        pairs = []
+    node_keys = []
+    for index, node in enumerate(order):
+        name = f"continuity_review.ordered_nodes[{index}]"
+        if not _boundary_ref_ok(node):
+            diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_MISSING", name, "canonical ref with record_id and revision required"))
+            node_keys.append(None)
+            continue
+        node_keys.append(_ref_piece(node))
+        entry = _catalog_entry_for(node, catalog)
+        if entry is None:
+            older = _catalog_entry_for(node, catalog, exact=False)
+            diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_VERSION_MISMATCH" if older else "BOUNDARY_ENDPOINT_MISSING", name, "from approved generation-segment order"))
+        elif _entry_kind(entry) != "generation_segment":
+            diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_NOT_SEGMENT", name, str(_entry_kind(entry))))
+    valid_keys = [key for key in node_keys if key is not None]
+    if len(set(valid_keys)) != len(valid_keys):
+        diagnostics.append(_diagnostic("BOUNDARY_ORDER_DUPLICATE", "continuity_review.ordered_nodes"))
+    expected = {(node_keys[i], node_keys[i + 1]) for i in range(len(node_keys) - 1)}
+    seen, ids = {}, set()
+    for index, pair in enumerate(pairs):
+        loc = f"continuity_review.pairs[{index}]"
+        if not isinstance(pair, dict):
+            diagnostics.append(_diagnostic("INVALID_BOUNDARY_PAIR", loc))
+            continue
+        pair_id = pair.get("id")
+        if not isinstance(pair_id, str) or not pair_id.strip() or pair_id in ids:
+            diagnostics.append(_diagnostic("INVALID_BOUNDARY_PAIR", loc, "unique nonempty id required"))
+        else:
+            ids.add(pair_id)
+        from_ref, to_ref = pair.get("from_ref"), pair.get("to_ref")
+        if not _boundary_ref_ok(from_ref) or not _boundary_ref_ok(to_ref):
+            diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_MISSING", loc))
+            continue
+        key = (_ref_piece(from_ref), _ref_piece(to_ref))
+        seen[key] = seen.get(key, 0) + 1
+        if key not in expected:
+            diagnostics.append(_diagnostic("BOUNDARY_PAIR_NOT_ADJACENT", loc, f"{pair_id}: endpoints are not adjacent in approved order"))
+        for field in ("exit", "entry", "text_evidence", "wiring_evidence"):
+            if not isinstance(pair.get(field), str) or not pair[field].strip():
+                diagnostics.append(_diagnostic("BOUNDARY_REVIEW_FIELD_MISSING", f"{loc}.{field}", str(pair_id)))
+        allowed = pair.get("allowed_changes")
+        if not isinstance(allowed, list) or any(not isinstance(x, str) or not x.strip() for x in allowed):
+            diagnostics.append(_diagnostic("BOUNDARY_REVIEW_FIELD_MISSING", f"{loc}.allowed_changes", str(pair_id)))
+        if pair.get("judgment") not in BOUNDARY_JUDGMENTS:
+            diagnostics.append(_diagnostic("INVALID_BOUNDARY_JUDGMENT", f"{loc}.judgment", str(pair_id)))
+        kinds = pair.get("kinds")
+        if not isinstance(kinds, list) or not kinds or any(kind not in BOUNDARY_KINDS for kind in kinds) or len(set(kinds)) != len(kinds):
+            diagnostics.append(_diagnostic("INVALID_BOUNDARY_KINDS", f"{loc}.kinds", str(pair_id)))
+        bridge = pair.get("sound_bridge")
+        if not isinstance(bridge, dict) or type(bridge.get("required")) is not bool:
+            diagnostics.append(_diagnostic("BOUNDARY_SOUND_BRIDGE_STATE_INVALID", f"{loc}.sound_bridge", str(pair_id)))
+        elif bridge["required"]:
+            edit_ref = bridge.get("edit_link_ref")
+            entry = _catalog_entry_for(edit_ref, catalog) if _boundary_ref_ok(edit_ref) else None
+            if entry is None or _entry_kind(entry) != "edit_link":
+                diagnostics.append(_diagnostic("BOUNDARY_SOUND_BRIDGE_BROKEN", f"{loc}.sound_bridge.edit_link_ref", str(pair_id)))
+            else:
+                payload = entry.get("payload") if isinstance(entry.get("payload"), dict) else {}
+                if payload.get("from_span") != from_ref.get("record_id") or payload.get("to_span") != to_ref.get("record_id"):
+                    diagnostics.append(_diagnostic("BOUNDARY_SOUND_BRIDGE_BROKEN", f"{loc}.sound_bridge.edit_link_ref", "edit_link endpoints differ from pair"))
+                from production_audio import bridge_structure_errors
+                if bridge_structure_errors(payload):
+                    diagnostics.append(_diagnostic("BOUNDARY_SOUND_BRIDGE_BROKEN", f"{loc}.sound_bridge.edit_link_ref", str(pair_id)))
+    for left, right in expected:
+        if seen.get((left, right), 0) == 0:
+            diagnostics.append(_diagnostic("BOUNDARY_PAIR_MISSING", "continuity_review.pairs", f"{left[2]} → {right[2]}"))
+        elif seen[(left, right)] > 1:
+            diagnostics.append(_diagnostic("BOUNDARY_PAIR_DUPLICATE", "continuity_review.pairs", f"{left[2]} → {right[2]}"))
+    return diagnostics
 
 def validate_package(data):
     diagnostics = []
@@ -251,6 +363,8 @@ def validate_package(data):
         for location, baseline in group[1:]:
             if baseline != first:
                 diagnostics.append(_diagnostic("STYLE_INHERITANCE_MISMATCH", location, "Referenced visual style baselines differ"))
+    if "continuity_review" in data:
+        diagnostics.extend(validate_continuity_review(data.get("continuity_review"), catalog_entries, scope))
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
     return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK",

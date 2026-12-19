@@ -61,6 +61,16 @@
 
 连续性信息优先写在已有分镜和提示词中，不为每个字段另建重复台账。声音连续性同样引用既有源记录：核对持续环境声是否跨镜/跨段合理延续、声源移动是否与空间及听者反应一致、对白/关键动作声是否被音乐遮蔽；不得仅因镜头或生成段切换就假定声音自动重置，也不得无依据延长或新增声源。
 
+
+### 4.1 成对边界复核（连续性的最小结构）
+
+按批准的镜序与生成段顺序列出 `continuity_review.ordered_nodes`（canonical segment refs），再为每相邻两项提交一条 `pairs` 记录；不能按文件名或段号排序。一个位置同时跨镜、跨段或跨集时，把重合证据写在同一 `kinds` 数组中，不重复计边界。
+
+每对必须有 `id`、`from_ref`、`to_ref`、`kinds`、`exit`（出口事实）、`entry`（入口事实及允许变化）、`allowed_changes`、`text_evidence`、`wiring_evidence`、`judgment` 与 `sound_bridge`。`kinds` 使用 same_shot_split、hidden_seam、reaction_cut、scene_change、episode_recap_then_scene、hard_cut；`judgment` 使用 passed、needs_review、not_verified。文字歧义必须待复核，不能由关键词自动通过；机械通过的 `passed` 仍只是提出的复核判断，不等于专业或媒体验收。
+
+`sound_bridge` 是 `{"required": false}` 时明确不用声桥／合法硬切；`{"required": true, "edit_link_ref": <P13 edit_link Ref>}` 时，链接必须解析到两端正是本对的 P13 edit_link，且该记录的 `bridge` 通过 N2D-P13-M04 的结构校验。缺端给出 BOUNDARY_ENDPOINT_MISSING；无匹配版给出 BOUNDARY_ENDPOINT_VERSION_MISMATCH；顺序不邻接、漏对或重复给 BOUNDARY_PAIR_NOT_ADJACENT／BOUNDARY_PAIR_MISSING／BOUNDARY_PAIR_DUPLICATE；指定声桥解析失败或两端不符给 BOUNDARY_SOUND_BRIDGE_BROKEN。跨 UNIT 两端均须 pin 实际 revision；范围外前件未提供时标依赖，不把边界记为已核。
+
+计划、实际绑定、成片观看和听审分开报告。无真实媒体只核对计划／绑定；单张尾帧或文字 bridge 不能证明运动、声音连续。动作、轴线、遮挡恢复、情绪、信息与听感由专业复核判断。
 <!-- N2D-P14-M04 -->
 ## 5. 视频提示词审查
 
