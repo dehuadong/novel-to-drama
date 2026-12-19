@@ -11,6 +11,7 @@ class P11M01DirBoundaryTests(unittest.TestCase):
     def setUpClass(cls):
         cls.m01 = (SKILLS / "storyboard-development/references/director-decision-and-beats.md").read_text(encoding="utf-8")
         cls.m07 = (SKILLS / "storyboard-development/references/storyboard-and-state-templates.md").read_text(encoding="utf-8")
+        cls.m08 = (SKILLS / "storyboard-development/references/storyboard-and-previs.md").read_text(encoding="utf-8")
         cls.coordinator = (SKILLS / "storyboard-development/SKILL.md").read_text(encoding="utf-8")
         cls.dir_skill = (SKILLS / "director-narrative-design/SKILL.md").read_text(encoding="utf-8")
 
@@ -73,8 +74,8 @@ class P11M01DirBoundaryTests(unittest.TestCase):
     def test_m07_and_m08_distinguish_dir_analysis_from_m01_integration(self):
         self.assertIn("导演叙事专业依据（读本、视角/聚焦、观众信息/悬念", self.m07)
         self.assertIn("整场导演目标、节拍组织、跨专业协调与获准切点", self.m07)
-        self.assertIn("导演叙事依据与观众信息边界", self.m07)
-        self.assertIn("整场导演目标、节拍组织及获准切点", self.m07)
+        self.assertIn("导演叙事依据与观众信息边界", self.m08)
+        self.assertIn("整场导演目标、节拍组织及获准切点", self.m08)
 
     def test_direct_specialist_request_does_not_force_vertical_m01_or_full_p11(self):
         self.assertIn("不要求重跑整场五项纵向任务", self.m01)
