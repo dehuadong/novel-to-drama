@@ -228,6 +228,13 @@ def checked_state(data, state, root=None, requested_workline=None):
     if data["scope"].get("workline") and state.get("workline") != data["scope"]["workline"]:
         raise Error("STATE_SCOPE_MISMATCH", "workline")
     if root is not None:
+        recorded_script_sha = state["script_input"].get("sha256")
+        if recorded_script_sha:
+            actual_script = Path(data["script_input"]["path"])
+            if not actual_script.is_absolute():
+                actual_script = (root / actual_script).resolve()
+            if actual_script.is_file() and hashlib.sha256(actual_script.read_bytes()).hexdigest() != recorded_script_sha:
+                raise Error("SCRIPT_CHANGED", str(actual_script))
         protected = {root / "production-project.json", root / "production-state.json",
                      (root / data["script_input"]["path"]).resolve()}
         for artifact in state["artifacts"]:

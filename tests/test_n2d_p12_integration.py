@@ -896,11 +896,14 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.configure_video_model()
         context = self.root / "context.json"
         context.write_text(json.dumps({"model_adapter": "happywan"}), encoding="utf-8")
-        for args in ((), ("--config", self.config)):
-            task = self.invoke_cli("task", "N2D-P12-T01", "--context", context, *args)
-            self.assertEqual(task.returncode, 0, task.stdout + task.stderr)
-            self.assertEqual(json.loads(task.stdout)["result"]["adapter_selection"]["sources"],
-                             [{"source": "task_explicit", "key": "happywan"}])
+        task = self.invoke_cli("task", "N2D-P12-T01", "--context", context)
+        self.assertEqual(task.returncode, 0, task.stdout + task.stderr)
+        self.assertEqual(json.loads(task.stdout)["result"]["adapter_selection"]["sources"],
+                         [{"source": "task_explicit", "key": "happywan"}])
+        task = self.invoke_cli("task", "N2D-P12-T01", "--context", context, "--config", self.config)
+        self.assertEqual(task.returncode, 2, task.stdout + task.stderr)
+        self.assertEqual(json.loads(task.stdout)["status"], "NEEDS_DECISION")
+        self.assertIn("project model", json.loads(task.stdout)["diagnostics"][0]["message"])
         for project in (False, True):
             for operation in (("compile", "video"), ("video-check",)):
                 result = self.assert_video_cli(operation, segment_payload(), 0, project=project)
@@ -1119,6 +1122,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
     def test_project_query_does_not_leak_other_workline_records(self):
         other = [row for row in self.rows if row["scope"]["workline"] == "line-b"]
         self.assertEqual(other, [])
+
 
 
 if __name__ == "__main__":
