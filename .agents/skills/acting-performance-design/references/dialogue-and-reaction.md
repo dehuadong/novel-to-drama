@@ -80,7 +80,7 @@
 台词前、中、后三拍作为可选分析：开口前的生理准备与注意力，中段的重音及呼吸联动，句末的余态与下一次回应；不强制每句吸气、吞咽或固定静默时长。潜台词依据剧本或用户确认的人物意图，选择语言与行为一致或反差；不凭神态反推新剧情。P11记录完整行为因果，P12只转译实际可见动作、语气与必要时序，不把内部分析当投喂台词。
 
 ## 8. 交付与诊改
-使用 N2D-P11-TPL-BEAT、N2D-P11-TPL-SHOT 时必须读取相应模板正本。动作设计同时核对 N2D-P11-M03 的现有行为接口。逐句核对原文、说话人、语义焦点、神态/动作依据、听者信息时序、画面可见性、声线、事务及余态；逐段核对镜头承载、回合节奏、切点功能、状态连续性及实际模型约束。重大情绪递进必读 N2D-P11-ACT-M04；精细表情触发必读 N2D-P11-ACT-M05。纯诊断不写回，授权修订必读 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT，按责任源、project affected及原任务复验处理。不得将专业候选库或原创案例宣称为实拍结果。
+使用 N2D-P11-TPL-BEAT、N2D-P11-TPL-SHOT 时必须读取相应模板正本。动作设计同时核对 `acting-performance-design/references/core.md#N2D-P11-ACT-M01`（人物表演核心方法）中的现有行为接口。逐句核对原文、说话人、语义焦点、神态/动作依据、听者信息时序、画面可见性、声线、事务及余态；逐段核对镜头承载、回合节奏、切点功能、状态连续性及实际模型约束。重大情绪递进必读 N2D-P11-ACT-M04；精细表情触发必读 N2D-P11-ACT-M05。纯诊断不写回，授权修订必读 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT，按责任源、project affected及原任务复验处理。不得将专业候选库或原创案例宣称为实拍结果。
 
 ## 9. 原创虚构文本案例
 
