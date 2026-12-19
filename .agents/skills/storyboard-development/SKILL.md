@@ -58,7 +58,7 @@ I02 接口：`storyboard-development/SKILL.md#N2D-P11-T04` 在 `storyboard-devel
 
 ### 固定归档位置
 执行本阶段产物登记、查询、编译或修订时，必须读取 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT。
-output_paths.storyboards 固定为 P11-storyboards；`storyboard-development` 正式分镜固定为 P11-storyboards/<WL>/<SC>.md（一场一文件，SC六位稳定编号）；五类面板按 `selection_kind` 分文件使用 `P11-storyboards/<WL>/panels/<SC>/<selection_kind>.md`（`production`、`story_deduction`、`manual_previs`、`line_art`、`action_previs`，只用所选类型），独立审查使用 `reviews/<SC>.md`；每文件与 records/<WL>/P11/ 下同相对路径 JSON 一一对应，不使用分集源稿、批次号或旧路径回落。旧 `panels/<SC>.md` 不再作为正式或兼容输入，不自动迁移或改写既有文件；如需继续生产，必须按新的分类型布局重建对应面板。
+output_paths.storyboards 固定为 P11-storyboards；`storyboard-development` 正式分镜固定为 P11-storyboards/<WL>/<SC>.md（一场一文件，SC六位稳定编号）；多集 `inventory.scene_unit_map` 启用时，场分镜、面板和审查改按所属 UNIT 归入 `P11-storyboards/<WL>/<UNIT>/`，并遵守 contract 的 UNIT 路径规则；五类面板按 `selection_kind` 分文件使用 `P11-storyboards/<WL>/panels/<SC>/<selection_kind>.md`（`production`、`story_deduction`、`manual_previs`、`line_art`、`action_previs`，只用所选类型），独立审查使用 `reviews/<SC>.md`；每文件与 records/<WL>/P11/ 下同相对路径 JSON 一一对应，不使用分集源稿、批次号或旧路径回落。旧 `panels/<SC>.md` 不再作为正式或兼容输入，不自动迁移或改写既有文件；如需继续生产，必须按新的分类型布局重建对应面板。
 
 逐镜文字分镜保存在固定场 Markdown，世界状态入口/事件/出口、面板映射及引用保存在对应独立 JSON；不另建状态台账。MD/JSON 对以同一 storyboard artifact 登记，禁止 Markdown 内嵌机器记录。
 

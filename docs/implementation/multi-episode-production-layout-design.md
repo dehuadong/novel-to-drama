@@ -1,8 +1,8 @@
-# 多集制作的分集工作区与跨集资产复用设计（提案）
+# 多集制作的分集工作区与跨集资产复用设计（已确认）
 
-[工单 #717](https://github.com/dehuadong/novel-to-drama/issues/717) · 关联 [#714](https://github.com/dehuadong/novel-to-drama/issues/714) / [#712](https://github.com/dehuadong/novel-to-drama/issues/712)。本稿仅设计，不改作品项目。
+[工单 #717](https://github.com/dehuadong/novel-to-drama/issues/717) · 关联 [#714](https://github.com/dehuadong/novel-to-drama/issues/714) / [#712](https://github.com/dehuadong/novel-to-drama/issues/712)。本稿经用户确认，作为 #717 实施与验收依据；不改作品项目。
 
-## 已核实的当前边界
+## 设计前边界
 
 - 现行 `P10-assets/<WL>/` 是**整条工作线**一个范围：`characters/`、`scenes.md`、`props.md`、`static-vfx.md`、`white-blocks.md`、`inventory.md`、`style.md` 都按类别汇总在各工作线目录下，没有 episode 层。多集确实会继续汇总到同一个 `main` 下。
 - `P11-storyboards/<WL>/<SC>.md` 与 `panels/<SC>/<selection_kind>.md` 按场号平铺，`SC` 是工作线稳定场号，不是集号；没有按集分目录。
@@ -18,16 +18,18 @@
 3. **按集的归集只归“集内单位”，不复制跨集事实。** 新增造型变体、场景状态、白模入口状态、场次分镜、面板等可归属某 UNIT；若同一实体/场景/道具在后续集复用，引用它的稳定 asset ID 和原图号，不新建同形目标。变体若跨集复用，也复用同一个变体目标。
 4. **编号不按集重排。** P10 图号仍是工作线稳定编号；SC/SEG 等既有稳定性继续保留；分集只是分组，不重置编号。
 
-## 建议方向（待评审）
+## 确认方案
 
 - P10 共享层保持人物身份母版、风格等跨集资产（`P10-assets/<WL>/characters/...` 等）。按集的资产归属只放在明确的分集工作区或范围字段中，避免出现同一角色每集一份母版。
 - P10 按集可拆的是：**集内新增/首次使用的造型变体、场景状态、道具、静态特效、白模入口状态**；每项有稳定资产 ID、所属 UNIT、首次场镜/入口状态及引用关系，后续集直接引用，不复制。
-- P11 场分镜与五类面板建议归入集目录（具体路径形如 `P11-storyboards/<WL>/<UNIT>/SCxxxxxx.md`、其下 `panels/<SC>/...`）；仍需一份从 `SC` 到 UNIT 的显式映射，避免靠文件名推测。
-- P12/P13 已具备 UNIT 级文件，保留现行命名；P14 需确认是每 UNIT 一份交付视图还是工作线总册加分集引用。
+- P11 场分镜、五类面板与审查按 UNIT 归入集目录：`P11-storyboards/<WL>/<UNIT>/SCxxxxxx.md`、`<UNIT>/panels/<SC>/<selection_kind>.md`、`<UNIT>/reviews/<SC>.md`；机器记录在 `records/<WL>/P11/<UNIT>/` 同相对路径。`inventory.scene_unit_map` 是显式 SC→UNIT 映射，键恰为 `scene_ids`、值属于 `unit_ids` 且覆盖全部 `unit_ids`；多 UNIT 或 EP UNIT 时必填，不从文件名反推。
+- P12/P13 已具备 UNIT 级文件，保留现行命名；P14 确认采用**每 UNIT 一份交付视图**：`P14-delivery/<WL>/<UNIT>/delivery.md`、`review.md` 与 `records/<WL>/P14/<UNIT>/` 同名 JSON，manifest 的 `unit_ids` 恰为该 UNIT。不另建工作线总册。
 - `unit_ids`/`scene_ids` 等范围信息与分集工作区实际文件、资产图号必须相互一致；不新建平行台账。
 
-## 待确认（不先改动技能或脚本）
+## 实施约束与验收
 
-1. 是否接受“全局资产母版仅一份 + 每集工作区引用 + 集内新增变体/状态/白模”的分层？还是要求所有道具/场景也一律每集独立文件（这会复制跨集同一实体，需明确是否要）？
-2. P11 场分镜与面板是否确定迁入 `.../<UNIT>/`；P14 是否按集出交付视图？
-3. 本次只做设计确认后，另立实施批次；不并入 A 批 #716，不改 `E:\story\story05` / `E:\story\story10`。旧混合路径已按用户确认不做兼容。
+1. 采用“全局资产母版仅一份 + 集内范围字段 + 集内新增变体/状态/白模”的分层，不接受每集复制全部道具/场景/母版。P10 的 `asset`/`variant`/`image_target` 可选 `unit_ids` 标识集内归属或本集新增；省略即工作线共享，`unit_ids` 必须属于 inventory 的 `unit_ids`。
+2. 启用 `scene_unit_map` 后，P11 与 P14 必须走上述 UNIT 路径，不得混用工作线平铺路径；无映射的既有单 UNIT 布局沿用现行路径。P12/P13 保持 `<UNIT>-...` 命名。
+3. 图号、asset ID、变体 ID 及 SC/SEG 等稳定编号不得按集重排；跨集复用引用原记录、原图号及版本。
+4. 验收：正例同时包含至少两个 EP UNIT、共享母版与一个有 `unit_ids` 的集内资产、显式 SC→UNIT 映射、P11 UNIT 目录、P12/P13 UNIT 文件与 P14 每 UNIT 交付视图；反例拒绝缺映射、错集 P11 路径、未知资产 UNIT 范围、跨集复用重编号或混用平铺路径。
+5. 本次不改 `E:\story\story05` / `E:\story\story10` 或任何作品项目；不并入 A 批 #716，不提供旧混合路径兼容。
