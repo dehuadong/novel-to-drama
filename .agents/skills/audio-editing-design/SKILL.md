@@ -68,3 +68,7 @@ T01 已完成且 P12-T05 既定生成段/声音事件归属齐备后执行；逐
 ## 正式产物归档
 
 Schema 2 固定路径：P13-audio-prompts/<WL>/voice-profiles.md 与 <UNIT>-audio.md；对应 records/<WL>/P13/ 同名 JSON。按 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 一一配对登记，不内嵌机器 JSON 或建立第二套产物目录。所有时间为文本估算，不是实测；不实际生成或录制音频。声音设计服务场景与人物，不每镜机械铺音乐或夸张音效。
+
+## 正式产物文档头
+
+P13 正式交付 Markdown 按 `storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT`「制作产物文档头（人读）」及 P13 对应行写：voice-profiles 写 N2D-P13-T01／N2D-P13-M01、说话身份覆盖、剧本与风格继承、纯文本/参考音频状态；UNIT-audio 写对应 UNIT/生成段版本、生成声与后期声归属、P11 EDIT 画面切点依据及音乐/听审状态。权威源列实际采用的任务与方法；无参考音频或无后期任务照实写，不把计划写成已试听。

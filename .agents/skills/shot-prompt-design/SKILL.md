@@ -123,3 +123,7 @@ output_paths.video_prompts 固定为 P12-video-prompts；P12 固定目录 P12-vi
 ## 交付原则
 
 普通场景简洁；复杂空间、群像、动作、术法及跨段风险根据镜头实际复杂度确定详略。不要为展示模型能力堆叠镜头运动、VFX、背景动态或参考素材。模型上限不是创作目标。未实际生成/测量的内容不得称为生成成功、媒体验收通过或实测时长。每 UNIT 的 video/wiring/previs 三对文件必须齐全；不把预演或接线放进 video，不把完整专业文本复制进 JSON，不用机械测试结果冒充专业验收。
+
+## 正式产物文档头
+
+P12 正式交付 Markdown 按 `storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT`「制作产物文档头（人读）」及 P12 对应行写：权威源列实际采用的模型适配/提示词方法、完整任务 ID 及 Markdown 标题标识；输入来源写 P11 场镜/相位和上游版本；video 写对应生成段与已确认模型/画幅/模式，wiring 写所属 UNIT 与上游版本及现有表内逐图职责，previs 写段镜版本、用途、验证点与静态盲区。管理头不进入九标题正文和可复制预演块。

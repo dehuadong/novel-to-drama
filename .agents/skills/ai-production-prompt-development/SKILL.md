@@ -62,3 +62,7 @@ P14负责P10—P13产物的覆盖、连续性、冲突与交付总审，不是�
 ## 正式产物归档
 
 Schema 2 固定路径：P14-delivery/<WL>/delivery.md 与 review.md；对应 records/<WL>/P14/ 同名 JSON。 按 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 一一配对登记，不内嵌机器 JSON 或建立第二套产物目录。delivery.md 固定六节（覆盖范围、P10 资产与风格、P11 导演分镜、P12 视频/接线/预演、P13 声音、实际缺失/未验证项）；review.md 固定（逐项验收结果、问题与责任源、用户验收待确认状态），逐条对应 DLV-01—09 并给实际冻结文件/定位证据。终审只引用冻结的人读源稿，不复制第二份正文；真实 Agent 未运行不得冒充，I03 两组自然语言端到端必须真实完成。
+
+## 正式产物文档头
+
+P14 正式交付 Markdown 按 `storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT`「制作产物文档头（人读）」及 P14 对应行写：权威源列实际采用的审查/汇编方法、完整任务 ID 与 Markdown 标题标识；delivery/review 写覆盖范围与冻结版本、被审对象、机械/专业语义/真实媒体证据边界及未决事项。不能把机械通过写成专业验收或媒体验证。
