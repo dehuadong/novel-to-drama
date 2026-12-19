@@ -714,22 +714,38 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
         if not isinstance(p11, dict):
             diagnostics.append(_diag("INVALID_P11_PAYLOAD", "indexed storyboard payload must be an object"))
             p11 = {}
-        if p11.get("scope") != storyboard.get("scope"):
+        if "scope" in p11 and p11.get("scope") != storyboard.get("scope"):
             diagnostics.append(_diag("P11_RECORD_SCOPE_MISMATCH",
                                      "P11 payload scope must match its indexed record scope"))
-        p11_result = validate_storyboard(p11)
-        if p11_result["status"] != "OK":
-            for item in p11_result["diagnostics"]:
-                diagnostics.append(_diag("UPSTREAM_STORYBOARD_" + item["code"],
-                                         item.get("detail", "P11 structure invalid"), ref=item.get("ref")))
-        shot_rows = p11.get("shots", [])
-        phase_rows = p11.get("phases", [])
-        if not isinstance(shot_rows, list):
-            shot_rows = []
-        if not isinstance(phase_rows, list):
+        legacy_storyboard = any(key in p11 for key in ("shots", "phases", "schema_version"))
+        if legacy_storyboard:
+            # Legacy full-storyboard payloads still receive their original structural validator.
+            p11_result = validate_storyboard(p11)
+            if p11_result["status"] != "OK":
+                for item in p11_result["diagnostics"]:
+                    diagnostics.append(_diag("UPSTREAM_STORYBOARD_" + item["code"],
+                                             item.get("detail", "P11 structure invalid"), ref=item.get("ref")))
+        if isinstance(p11.get("ordered_shots"), list):
+            # Indexed production records use ordered_shots/phase_ids; authoritative when both shapes exist.
+            shot_rows = p11["ordered_shots"]
             phase_rows = []
-        shots = {item.get("id"): item for item in shot_rows if isinstance(item, dict)}
-        phases = {item.get("id"): item for item in phase_rows if isinstance(item, dict)}
+            shots = {item.get("shot_id"): item for item in shot_rows if isinstance(item, dict)}
+            phases = {}
+            for shot in shot_rows:
+                if not isinstance(shot, dict):
+                    continue
+                for phase_id in shot.get("phase_ids", []) or []:
+                    phases.setdefault(phase_id, {"id": phase_id, "shot_refs": []})["shot_refs"].append(
+                        shot.get("shot_id"))
+        else:
+            shot_rows = p11.get("shots", [])
+            phase_rows = p11.get("phases", [])
+            if not isinstance(shot_rows, list):
+                shot_rows = []
+            if not isinstance(phase_rows, list):
+                phase_rows = []
+            shots = {item.get("id"): item for item in shot_rows if isinstance(item, dict)}
+            phases = {item.get("id"): item for item in phase_rows if isinstance(item, dict)}
         for index, span in enumerate(segment.get("ordered_spans", []) if isinstance(segment, dict) else []):
             if not isinstance(span, dict):
                 continue
