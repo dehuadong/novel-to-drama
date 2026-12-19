@@ -1,5 +1,6 @@
 import json
 import re
+from anchor_utils import anchor_count, has_anchor, heading_anchors
 import sys
 import tempfile
 import unittest
@@ -63,10 +64,8 @@ class ResourceTests(unittest.TestCase):
     def test_anchor_before_child_heading_stops_at_next_anchor(self):
         text = (
             "## Task entry\n"
-            "<!-- N2D-P10-T01 -->\n"
             "### N2D-P10-T01｜First task\n"
             "first body\n"
-            "<!-- N2D-P10-T02 -->\n"
             "### N2D-P10-T02｜Second task\n"
             "second body\n"
         )
@@ -85,12 +84,14 @@ class ResourceTests(unittest.TestCase):
             with self.assertRaises(ConfigError):
                 extract(text, "A")
 
-    def test_skill_task_and_module_anchors_precede_headings(self):
+    def test_skill_task_and_module_anchors_are_markdown_headings(self):
         root = Path(__file__).resolve().parents[1]
+        anchor_id = (r"N2D-(?:P\d+-(?:T|M)\d+"
+                     r"|P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-(?:T|M)\d+"
+                     r"|ENTRY-P\d+-T\d+)\b")
         for path in (root / ".agents/skills").rglob("*.md"):
             lines = path.read_text(encoding="utf-8").splitlines()
             fence = None
-            visible = []
             for line in lines:
                 match = re.match(r"^\s*(`{3,}|~{3,})", line)
                 if match:
@@ -100,13 +101,10 @@ class ResourceTests(unittest.TestCase):
                     elif token[0] == fence[0] and len(token) >= len(fence):
                         fence = None
                     continue
-                if fence is None:
-                    visible.append(line)
-            for index, line in enumerate(visible):
-                if not re.search(r"<!--\s*N2D-(?:P\d+-(?:T|M)\d+|P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-(?:T|M)\d+|ENTRY-P\d+-T\d+)\b", line):
+                if fence is not None:
                     continue
-                following = next((item for item in visible[index + 1:] if item.strip() and not item.strip().startswith("<!--")), "")
-                self.assertRegex(following, r"^#{1,6}\s", str(path) + ": " + line)
+                self.assertNotRegex(line, r"^\s*<!--\s*" + anchor_id, str(path) + ": " + line)
+                self.assertNotRegex(line, r"^\s*锚点：\s*`?" + anchor_id, str(path) + ": " + line)
 
     def test_nested_module_anchors_are_included_only_when_declared(self):
         source = chr(10).join([
@@ -993,13 +991,13 @@ class ResourceTests(unittest.TestCase):
             self.assertTrue({resource_id, "n2d-p11-act-m01", "n2d-p11-act-m06"} <= ids)
             self.assertEqual("n2d-p11-professional-review-evidence" in ids, number >= 2)
             task_body = next(item["content"] for item in assembled["resources"] if item["id"] == resource_id)
-            self.assertIn(f"<!-- {task_id} -->", task_body)
+            self.assertTrue(has_anchor(task_body, task_id))
             self.assertNotIn(f"N2D-P11-ACT-T{number + 1:02d}", task_body) if number < 3 else None
         for number in range(1, 7):
             resource_id = f"n2d-p11-act-m{number:02d}"
             self.assertIn(resource_id, resource_registry)
             body = resource(resource_id)["content"]
-            self.assertIn(f"<!-- N2D-P11-ACT-M{number:02d} -->", body)
+            self.assertTrue(has_anchor(body, f"N2D-P11-ACT-M{number:02d}"))
             self.assertGreater(len(body), 500)
 
     def test_act_conditional_resources_have_trigger_and_nontrigger_paths(self):
@@ -1195,13 +1193,13 @@ class ResourceTests(unittest.TestCase):
             ids = {item["id"] for item in assembled["resources"]}
             self.assertTrue({resource_id, "n2d-p11-cam-m01", "n2d-p11-cam-m07", "n2d-p11-tpl-shot"} <= ids)
             task_body = next(item["content"] for item in assembled["resources"] if item["id"] == resource_id)
-            self.assertIn(f"<!-- {task_id} -->", task_body)
+            self.assertTrue(has_anchor(task_body, task_id))
             self.assertNotIn(f"N2D-P11-CAM-T{number + 1:02d}", task_body) if number < 3 else None
         for number in range(1, 8):
             resource_id = f"n2d-p11-cam-m{number:02d}"
             self.assertIn(resource_id, resource_registry)
             body = resource(resource_id)["content"]
-            self.assertIn(f"<!-- N2D-P11-CAM-M{number:02d} -->", body)
+            self.assertTrue(has_anchor(body, f"N2D-P11-CAM-M{number:02d}"))
             self.assertGreater(len(body), 500)
 
     def test_cam_conditional_resources_have_trigger_and_nontrigger_paths(self):
@@ -1373,13 +1371,13 @@ class ResourceTests(unittest.TestCase):
                              "n2d-p11-m07", "n2d-p11-tpl-state", "n2d-p11-tpl-space"} <= ids)
             self.assertEqual("n2d-p11-block-m06" in ids, n in (1, 3))
             self.assertEqual("n2d-p11-m09" in ids, n in (2, 3))
-            self.assertIn(f"<!-- {task_id} -->", resource(task_id.lower())["content"])
+            self.assertTrue(has_anchor(resource(task_id.lower())["content"], task_id))
             if n < 3:
-                self.assertNotIn(f"<!-- N2D-P11-BLOCK-T{n+1:02d} -->", resource(task_id.lower())["content"])
+                self.assertFalse(has_anchor(resource(task_id.lower())["content"], f"N2D-P11-BLOCK-T{n+1:02d}"))
         for n in range(1, 8):
             rid = f"n2d-p11-block-m{n:02d}"
             body = resource(rid)["content"]
-            self.assertIn(f"<!-- {rid.upper()} -->", body)
+            self.assertTrue(has_anchor(body, rid.upper()))
             self.assertGreater(len(body), 500)
 
     def test_block_conditional_assembly_and_inherited_dependencies(self):
@@ -1533,13 +1531,13 @@ class ResourceTests(unittest.TestCase):
             self.assertEqual("n2d-p11-professional-review-evidence" in ids, n > 1)
             self.assertNotIn("n2d-p11-professional-review-contract", ids)
             body = resource(tid.lower())["content"]
-            self.assertIn(f"<!-- {tid} -->", body)
+            self.assertTrue(has_anchor(body, tid))
             if n < 3:
-                self.assertNotIn(f"<!-- N2D-P11-EDIT-T{n+1:02d} -->", body)
+                self.assertFalse(has_anchor(body, f"N2D-P11-EDIT-T{n+1:02d}"))
         for n in range(1, 7):
             rid = f"n2d-p11-edit-m{n:02d}"
             body = resource(rid)["content"]
-            self.assertIn(f"<!-- {rid.upper()} -->", body)
+            self.assertTrue(has_anchor(body, rid.upper()))
             self.assertGreater(len(body), 500)
 
     def test_edit_conditional_assembly_and_inherited_dependencies(self):
@@ -1652,7 +1650,7 @@ class ResourceTests(unittest.TestCase):
                     if anchor:
                         source_path = root / ".agents/skills" / resource_item["path"]
                         source = source_path.read_text(encoding="utf-8")
-                        self.assertEqual(source.count(f"<!-- {anchor} -->"), 1, rid)
+                        self.assertEqual(anchor_count(source, anchor), 1, rid)
                         self.assertIn(anchor, skill, f"{condition}: {rid} missing from SKILL matrix")
 
         self.assertEqual(task_maps[0], task_maps[1])
@@ -1694,7 +1692,7 @@ class ResourceTests(unittest.TestCase):
                                  for x in ids))
             self.assertEqual(result["dependencies"], [])
         for rid in ("n2d-p12-tpl-segment", "n2d-p12-tpl-sound", "n2d-p12-tpl-boundary"):
-            self.assertIn(f"<!-- {rid.upper()} -->", resource(rid)["content"])
+            self.assertTrue(has_anchor(resource(rid)["content"], rid.upper()))
 
     def test_edit_preserves_existing_p11_task_chains(self):
         root = Path(__file__).resolve().parents[1]
@@ -1724,13 +1722,10 @@ class ResourceTests(unittest.TestCase):
                 anchor = item.get("anchor")
                 self.assertTrue(anchor)
                 source = (root / ".agents" / "skills" / item["path"]).read_text(encoding="utf-8")
-                marker = f"<!-- {anchor} -->"
-                self.assertEqual(source.count(marker), 1)
+                self.assertEqual(anchor_count(source, anchor), 1)
                 self.assertEqual(len(re.findall(r"(?m)^# .+$", source)), 1)
-                module_markers = re.findall(
-                    r"(?m)^<!--\s*(N2D-P11-(?:ACT|CAM|BLOCK|EDIT)-M\d{2})\s*-->\s*$",
-                    source,
-                )
+                module_markers = [x for x in heading_anchors(source)
+                                  if re.fullmatch(r"N2D-P11-(?:ACT|CAM|BLOCK|EDIT)-M\d{2}", x)]
                 self.assertEqual(module_markers, [anchor])
                 # These 26 registered module files each contain exactly one module
                 # anchor and no following registered module/task boundary. The
@@ -1767,7 +1762,7 @@ class ResourceTests(unittest.TestCase):
             self.assertEqual("n2d-p11-professional-review-evidence" in ids, n > 1)
             self.assertNotIn("n2d-p11-professional-review-contract", ids)
             body = resource(tid.lower())["content"]
-            self.assertEqual(re.findall(r"<!-- (N2D-P11-REAL-T\d+) -->", body), [tid])
+            self.assertEqual([x for x in heading_anchors(body) if re.fullmatch(r"N2D-P11-REAL-T\d+", x)], [tid])
         for n in range(1, 7):
             item = resource(f"n2d-p11-real-m{n:02d}")
             source = (root / ".agents" / "skills" / item["path"]).read_text(encoding="utf-8")
@@ -1842,7 +1837,7 @@ class ResourceTests(unittest.TestCase):
             result = task(tid)
             self.assertEqual(result["dependency_order"], [])
             resources = {r["id"]: r["content"] for r in result["resources"]}
-            self.assertEqual(re.findall(r"<!-- (N2D-P11-MARTIAL-T\d+) -->", resources[tid.lower()]), [tid])
+            self.assertEqual([x for x in heading_anchors(resources[tid.lower()]) if re.fullmatch(r"N2D-P11-MARTIAL-T\d+", x)], [tid])
             self.assertEqual({i for i in resources if "-martial-" in i},
                              {tid.lower(), "n2d-p11-martial-m01", "n2d-p11-martial-m06"})
             self.assertIn("n2d-p11-tpl-shot", resources)
@@ -1958,7 +1953,7 @@ class FantasyResourceTests(unittest.TestCase):
             if n >= 2:
                 expected_base.add("n2d-p11-professional-review-evidence")
             self.assertEqual(set(base), expected_base)
-            self.assertEqual(re.findall(r"<!-- (N2D-P11-FANTASY-T\d+) -->", base[tid.lower()]), [tid])
+            self.assertEqual([x for x in heading_anchors(base[tid.lower()]) if re.fullmatch(r"N2D-P11-FANTASY-T\d+", x)], [tid])
             keys = task(tid)["optional_context_choices"]
             self.assertEqual(base, self.assemble(n, **dict.fromkeys(keys, False)))
             combined = self.assemble(n, **dict.fromkeys(keys, True))
@@ -1981,7 +1976,7 @@ class FantasyResourceTests(unittest.TestCase):
             self.assertTrue({"p11-cam-entry", "n2d-p11-cam-m01", "n2d-p11-tpl-shot"} <= data.keys())
             sections = [s for rid, body in data.items()
                         if rid == self.prefix + "m03" or rid.startswith(self.prefix + "camera-")
-                        for s in re.findall(r"^## (\d+)\.", body, re.M)]
+                        for s in re.findall(r"^#{2,3}\s+(?:N2D-[A-Za-z0-9-]+｜)?(\d+)\.", body, re.M)]
             self.assertEqual(sorted(sections), list(expected))
         remote = self.assemble(2, persistent_effect=True, camera_optics=True)
         self.assertNotIn(self.prefix + "camera-close", remote)

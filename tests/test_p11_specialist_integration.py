@@ -1,6 +1,7 @@
 import re
 import unittest
 from pathlib import Path
+from anchor_utils import anchor_count, has_anchor, heading_anchors
 
 import sys as _sys
 from pathlib import Path as _Path
@@ -45,7 +46,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 self.assertEqual(result["dependency_order"], [])
                 self.assertEqual(ids(result), required)
                 text = next(r["content"] for r in result["resources"] if r["id"] == tid.lower())
-                self.assertEqual(re.findall(r"<!-- (N2D-P11-DIR-T\d+) -->", text), [tid])
+                self.assertEqual([x for x in heading_anchors(text) if re.fullmatch(r"N2D-P11-DIR-T\d+", x)], [tid])
             for key, expected in cases.items():
                 with self.subTest(task=tid, case=key):
                     result = task(tid, context=dict(off, **{key: True}))
@@ -314,7 +315,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         # The template is a separately extracted section, not a duplicate of
         # the surrounding review module.
         fantasy_review = resource("n2d-p11-fantasy-m07")["content"]
-        self.assertNotIn("<!-- N2D-P11-TPL-VFX -->", fantasy_review)
+        self.assertEqual(anchor_count(fantasy_review, "N2D-P11-TPL-VFX"), 0)
         self.assertNotEqual(vfx["content"], fantasy_review)
 
     def test_dir_output_templates_are_canonical_and_assembled_for_all_tasks(self):

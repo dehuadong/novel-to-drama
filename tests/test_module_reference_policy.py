@@ -1,6 +1,7 @@
 import re
 import unittest
 from pathlib import Path
+from anchor_utils import heading_anchors
 
 ROOT = Path(__file__).resolve().parents[1]
 BARE_MODULE = re.compile(r"(?<![A-Za-z0-9_-])M[0-9]{2}(?![A-Za-z0-9_-])")
@@ -156,9 +157,13 @@ class ModuleReferencePolicyTests(unittest.TestCase):
 
         found = {}
         for path in (ROOT / ".agents/skills").rglob("*.md"):
-            for match in MODULE_DECLARATION.finditer(path.read_text(encoding="utf-8")):
+            text = path.read_text(encoding="utf-8")
+            for match in MODULE_DECLARATION.finditer(text):
                 anchor = match.group("comment") or match.group("label")
-                found.setdefault(anchor, []).append(str(path.relative_to(ROOT / ".agents" / "skills")))
+                found.setdefault(anchor, []).append(path.relative_to(ROOT / ".agents" / "skills").as_posix())
+            for anchor in heading_anchors(text):
+                if VERTICAL_MODULE_ANCHOR.fullmatch(anchor) or P11_HORIZONTAL_MODULE_ANCHOR.fullmatch(anchor):
+                    found.setdefault(anchor, []).append(path.relative_to(ROOT / ".agents" / "skills").as_posix())
 
         # Registered vertical resources must resolve to their exact registered file.
         for anchor, path in registered.items():

@@ -2,6 +2,7 @@ import json
 import re
 import unittest
 from pathlib import Path
+from anchor_utils import anchor_count, has_anchor, heading_anchors
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/p10_prompt_examples.json"
@@ -11,7 +12,7 @@ TEMPLATES = ROOT / ".agents/skills/visual-asset-prompt-design/references/asset-i
 class P10PromptExamples(unittest.TestCase):
     def test_all_nine_templates_have_independent_examples(self):
         cases = json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]
-        anchors = set(re.findall(r"<!-- (N2D-P10-TPL-[A-Z0-9-]+) -->", TEMPLATES.read_text(encoding="utf-8")))
+        anchors = {x for x in heading_anchors(TEMPLATES.read_text(encoding="utf-8")) if x.startswith("N2D-P10-TPL-")}
         self.assertEqual(len(cases), 9)
         self.assertEqual({c["template"] for c in cases}, anchors)
         for case in cases:

@@ -1,5 +1,6 @@
 import json
 import pathlib
+from anchor_utils import anchor_count, has_anchor
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -40,8 +41,8 @@ class ParallelDirectorContractTests(unittest.TestCase):
         a = (A / "SKILL.md").read_text(encoding="utf-8")
         b = (B / "SKILL.md").read_text(encoding="utf-8")
         for i in range(1, 6):
-            self.assertEqual(a.count(f"<!-- N2D-P0A-T0{i} -->"), 1)
-            self.assertEqual(b.count(f"<!-- N2D-P0B-T0{i} -->"), 1)
+            self.assertEqual(anchor_count(a, f"N2D-P0A-T0{i}"), 1)
+            self.assertEqual(anchor_count(b, f"N2D-P0B-T0{i}"), 1)
 
     def test_p6_migration(self):
         a = (A / "SKILL.md").read_text(encoding="utf-8")
@@ -72,7 +73,7 @@ class ParallelDirectorContractTests(unittest.TestCase):
         for task in ("N2D-P6-T01", "N2D-P6-T02", "N2D-P6-T03", "N2D-P6-T04"):
             owners = []
             for skill_file in SKILLS.rglob("SKILL.md"):
-                if f"<!-- {task} -->" in skill_file.read_text(encoding="utf-8"):
+                if has_anchor(skill_file.read_text(encoding="utf-8"), task):
                     owners.append(skill_file)
             self.assertEqual(owners, [A / "SKILL.md"], f"{task} must be owned only by drama-director")
 

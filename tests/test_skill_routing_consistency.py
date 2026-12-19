@@ -2,6 +2,7 @@ import json
 import re
 import unittest
 from pathlib import Path
+from anchor_utils import anchor_count, has_anchor
 
 ROOT = Path(__file__).resolve().parents[1]
 SCREENPLAY_CONTROLLER = ROOT / ".agents/skills/drama-director/SKILL.md"
@@ -47,7 +48,8 @@ P11_HORIZONTAL_TASK = re.compile(
 )
 P11_HORIZONTAL_MODULE = re.compile(
     r"(?m)^(?:<!-- (N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-M[0-9]{2}) -->"
-    r"|锚点：\x60(N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-M[0-9]{2})\x60)$"
+    r"|锚点：\x60(N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-M[0-9]{2})\x60"
+    r"|#{1,6} (N2D-P11-(ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-M[0-9]{2})｜.*)$"
 )
 
 
@@ -84,15 +86,15 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         for phase_key, (slug, entry) in P0_ROUTES.items():
             controller = SCREENPLAY_CONTROLLER if phase_key == "P0A" else PRODUCTION_CONTROLLER
             content = controller.read_text(encoding="utf-8")
-            self.assertEqual(content.count(f"<!-- N2D-ENTRY-{phase_key} "), 1)
+            self.assertEqual(anchor_count(content, f"N2D-ENTRY-{phase_key}"), 1)
             for number in range(1, 6):
-                self.assertEqual(content.count(f"<!-- N2D-{phase_key}-T{number:02d} -->"), 1)
+                self.assertEqual(anchor_count(content, f"N2D-{phase_key}-T{number:02d}"), 1)
         for phase, slug, entry, _, _ in rows:
             with self.subTest(phase=phase):
                 skill = SKILL_ROOT / slug / "SKILL.md"
                 self.assertTrue(skill.is_file(), f"missing skill for P{phase}: {slug}")
                 content = skill.read_text(encoding="utf-8")
-                self.assertEqual(content.count(f"<!-- {entry} "), 1)
+                self.assertEqual(anchor_count(content, entry), 1)
         self.assertFalse((SKILL_ROOT / "ancient-text-to-drama").exists())
 
     def test_every_declared_task_anchor_exists_once_in_its_skill(self):
@@ -106,7 +108,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 anchor = f"N2D-P{phase}-T{number:02d}"
                 with self.subTest(anchor=anchor):
                     self.assertEqual(
-                        content.count(f"<!-- {anchor} -->"),
+                        anchor_count(content, anchor),
                         1,
                         f"{anchor} must be a unique, real task anchor in {skill}",
                     )
@@ -152,13 +154,13 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                 self.assertTrue(path.is_file(), f"missing horizontal skill entry: {slug}")
                 content = path.read_text(encoding="utf-8")
                 self.assertRegex(content, rf"(?m)^name: {re.escape(slug)}$")
-                self.assertEqual(content.count(f"<!-- {anchor} -->"), 1)
+                self.assertEqual(anchor_count(content, anchor), 1)
                 occurrences = sum(
-                    candidate.read_text(encoding="utf-8").count(f"<!-- {anchor} -->")
+                    anchor_count(candidate.read_text(encoding="utf-8"), anchor)
                     for candidate in SKILL_ROOT.rglob("*.md")
                 )
                 self.assertEqual(occurrences, 1, f"{anchor} must be unique across the skill tree")
-                self.assertNotIn("<!-- N2D-ENTRY-P11 -->", content)
+                self.assertEqual(anchor_count(content, "N2D-ENTRY-P11"), 0)
                 self.assertIn("横向独立专业入口", content)
                 self.assertRegex(content, r"(?m)^description: [^\n]+$")
 
@@ -180,8 +182,8 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         for path in SKILL_ROOT.rglob("*.md"):
             content = path.read_text(encoding="utf-8")
             for match in P11_HORIZONTAL_MODULE.finditer(content):
-                anchor = match.group(1) or match.group(3)
-                pack = match.group(2) or match.group(4)
+                anchor = match.group(5) or match.group(1) or match.group(3)
+                pack = match.group(6) or match.group(2) or match.group(4)
                 with self.subTest(anchor=anchor):
                     self.assertNotIn(anchor, seen, f"duplicate module anchor {anchor}: {seen.get(anchor)} and {path}")
                     seen[anchor] = path
@@ -342,7 +344,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         mixed = next(line for line in routing.splitlines() if "落地失衡" in line)
         self.assertEqual(P11_HORIZONTAL_TASK.findall(mixed),
                          [("REAL", "02"), ("MARTIAL", "02"), ("FANTASY", "02")])
-        contract = workflow.split("## P11横向调用契约", 1)[1]
+        contract = workflow.split("## N2D-P11-HORIZONTAL-CALL-CONTRACT｜P11横向调用契约", 1)[1]
         for term in ("纯诊断与审查", "professional-review-contract.md", "N2D-P11-BLOCK-T02",
                      "N2D-P11-CAM-T02", "仅编译错误留在P12", "project affected", "恢复原任务及原位置"):
             self.assertIn(term, contract)
@@ -369,12 +371,12 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         tasks = {item["id"]: item for item in definitions["tasks"]}
         for task_id in ("N2D-P11-T02", "N2D-P11-T03"):
             self.assertIn(task_id, tasks)
-            self.assertIn(f"<!-- {task_id} -->", director)
+            self.assertTrue(has_anchor(director, task_id))
 
         for pack, slug in P11_HORIZONTAL_SKILLS.items():
             with self.subTest(pack=pack):
                 skill = (SKILL_ROOT / slug / "SKILL.md").read_text(encoding="utf-8")
-                self.assertIn(f"<!-- N2D-ENTRY-P11-{pack} -->", skill)
+                self.assertTrue(has_anchor(skill, f"N2D-ENTRY-P11-{pack}"))
                 for number in range(1, 4):
                     task_id = f"N2D-P11-{pack}-T{number:02d}"
                     self.assertIn(task_id, tasks)

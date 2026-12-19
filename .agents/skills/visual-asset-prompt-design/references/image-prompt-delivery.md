@@ -2,9 +2,8 @@
 
 <!-- N2D-SKILL-REF: P10 | topic: image-prompt-delivery -->
 
-<!-- N2D-P10-M01 -->
 
-## 1. 资产提取与匹配
+## N2D-P10-M01｜1. 资产提取与匹配
 
 ### 1.1 输入与查询
 
@@ -37,9 +36,8 @@
 
 仅输出实际新增、变更、引用及必要关系，不重复旧库。实体、变体、图像目标、实际实例和计划参考分别表达；动态实例状态归P11。新可查询记录使用独立 records/<WL>/P10/ JSON，记录 id、kind、locator、uses、data；状态登记真实 path、record_path、revision、artifact_id、kind、workline、sha256、record_sha256。禁止 Markdown 内嵌机器 JSON 或重复完整提示词。剧本版本变化仅复核实际受影响的资产及关系。直接消费剧本的记录使用项目级 Ref（scope 仅含 project，artifact_id=script-input，record_id=SCRIPT），revision、sha256 取自实际消费时的 project context；变更查询使用当前剧本 revision、sha256，不覆盖旧消费基线。未登记依赖不得视为无影响。资产源版本变化可使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project affected --config CONFIG --workline LINE --input CHANGE`，输入包含旧 artifact_id、revision、sha256；记录使用 uses 数组声明实际依赖。新记录采用统一 Ref：scope（project 必填、workline 按实际归属填写）、artifact_id、revision、sha256，以及可选 record_id、selector。revision 与 sha256 对应实际源版本及内容摘要；record_id 缺省表示产物级依赖。selector 仅在有明确稳定定位依据时登记；当前资产查询尚未验证细粒度选择器覆盖，按记录或产物保守处理并报告未验证。查询诊断过期、不可访问及产物身份不匹配的引用；错误身份不参与依赖传播。CHANGE 可选 record_id 限定明确记录，未选范围的变化仍未验证。查询沿已登记依赖传播，源文件摘要变化时保守返回该文件记录；未登记关系的影响仍需人工核查，不自动撤销历史验收。
 
-<!-- N2D-P10-M07 -->
 
-## 2. 独立提示词交付
+## N2D-P10-M07｜2. 独立提示词交付
 
 交付任务与素材实际状态分开：资产生图、故事板、视频提示词是任务；待生成、外部已生成未核验、已取得可核验素材是状态。文字完成不等于图片完成或验收通过。
 

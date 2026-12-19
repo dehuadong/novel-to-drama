@@ -1,5 +1,4 @@
-<!-- N2D-P11-FANTASY-M06 -->
-# 法宝、武器与超自然招式
+# N2D-P11-FANTASY-M06｜法宝、武器与超自然招式
 
 ## 1. 调用与事实约束
 法宝、超自然兵器及招式设计、诊改、审查必须读取 N2D-P11-FANTASY-M01 和本文件；角色场景预设任务必须读取本目录对应预设资源。先核对正式剧本、角色能力、P10兵器母版、持有关系、风格及当前P11状态。名称只是索引，不赋予角色新能力。现实身体动作交 N2D-ENTRY-P11-REAL，武侠物理兵器与借力身法交 N2D-ENTRY-P11-MARTIAL；同场超自然机制由 N2D-ENTRY-P11-FANTASY 负责，不以题材或关键词整场单选。复杂动作必须完整读取 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD 和 N2D-P11-TPL-ACTION。现实伤害操作、要害、关节锁及绞技细节不进入招式设计。

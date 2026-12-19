@@ -53,8 +53,9 @@ def validate_reference(source_skill, target_skill, target_path, anchor, exists, 
 
 
 def anchor_count(text, anchor):
+    escaped = re.escape(anchor)
     return len(re.findall(
-        rf"(?m)^<!--\s*{re.escape(anchor)}(?:\s*\||\s*-->)",
+        rf"(?m)^(?:<!--\s*{escaped}(?:\s*\||\s*-->)|#{{1,6}}\s+{escaped}(?=$|[｜|:：\s]))",
         text,
     ))
 

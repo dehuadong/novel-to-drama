@@ -1,6 +1,7 @@
 import re
 import unittest
 from pathlib import Path
+from anchor_utils import anchor_count, has_anchor, heading_anchors
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / ".agents" / "skills"
@@ -16,8 +17,8 @@ class P11M01DirBoundaryTests(unittest.TestCase):
         cls.dir_skill = (SKILLS / "director-narrative-design/SKILL.md").read_text(encoding="utf-8")
 
     def test_existing_m01_and_beat_template_anchors_are_preserved_once(self):
-        self.assertEqual(self.m01.count("<!-- N2D-P11-M01 -->"), 1)
-        self.assertEqual(self.m01.count("<!-- N2D-P11-TPL-BEAT -->"), 1)
+        self.assertEqual(anchor_count(self.m01, "N2D-P11-M01"), 1)
+        self.assertEqual(anchor_count(self.m01, "N2D-P11-TPL-BEAT"), 1)
 
     def test_m01_is_a_vertical_integration_module_not_a_parallel_narrative_method(self):
         for legacy_heading in (

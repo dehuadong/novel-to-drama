@@ -2,6 +2,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from anchor_utils import anchor_count, section_by_anchor
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / ".agents/skills"
@@ -17,7 +18,7 @@ def read(path):
 class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
     def test_stage_entry_owns_decision_before_conditional_resources(self):
         text = read(SKILLS / "storyboard-development/SKILL.md")
-        block = text[text.index("### N2D-P11-T04"):text.index("<!-- N2D-P11-T05 -->")]
+        block = section_by_anchor(text, "N2D-P11-T04")
         for phrase in (
             "交付范围先确认", "同工作线、批次、场次", "P0-B 只继承用户明确提出的要求",
             "历史缺件、旧布尔值、沉默或缺参数都不是", "纯诊断不重开交付选择",
@@ -48,8 +49,8 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
 
     def test_conditional_previs_document_has_no_self_selection_authority(self):
         text = read(SKILLS / "storyboard-development/references/storyboard-and-previs.md")
-        self.assertEqual(text.count("<!-- N2D-P11-M08 -->"), 1)
-        self.assertEqual(text.count("<!-- N2D-P11-TPL-PANEL -->"), 1)
+        self.assertEqual(anchor_count(text, "N2D-P11-M08"), 1)
+        self.assertEqual(anchor_count(text, "N2D-P11-TPL-PANEL"), 1)
         for phrase in ("### 2. 已确认的交付范围", "无可追溯的确认记录", "不是用户选择的证据",
                        "不得根据风险、格数或资源存在重新选择", "生产故事板", "剧情推演格",
                        "人工预演附件", "逐镜线稿卡", "动作专项预演"):
@@ -57,7 +58,7 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
                 self.assertIn(phrase, text)
         self.assertNotIn("调用裁决与产物选择", text)
         self.assertNotIn("必须显式填写 storyboard_artifact true/false", text)
-        self.assertNotIn("<!-- N2D-P11-M09 -->", text)
+        self.assertEqual(anchor_count(text, "N2D-P11-M09"), 0)
 
     def test_registry_paths_versions_and_extracted_boundaries(self):
         registry = {item["id"]: item for item in json.loads(
@@ -74,7 +75,7 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
         by_id = {item["id"]: item["content"] for item in enabled["resources"]}
         self.assertIn("n2d-p11-m08", by_id)
         self.assertIn("N2D-P11-TPL-PANEL", by_id["n2d-p11-m08"])
-        self.assertNotIn("<!-- N2D-P11-M09 -->", by_id["n2d-p11-m08"])
+        self.assertEqual(anchor_count(by_id["n2d-p11-m08"], "N2D-P11-M09"), 0)
         self.assertIn("动作专项预演", by_id["n2d-p11-m08"])
         self.assertNotIn("### 2. 调用裁决与产物选择", by_id["n2d-p11-m08"])
 
@@ -82,7 +83,7 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
         self.assertNotIn("n2d-p11-m08", {item["id"] for item in disabled["resources"]})
 
         m07 = resource("n2d-p11-m07")["content"]
-        self.assertNotIn("<!-- N2D-P11-M08 -->", m07)
+        self.assertEqual(anchor_count(m07, "N2D-P11-M08"), 0)
         self.assertNotIn("N2D-P11-TPL-PANEL", m07)
         self.assertIn("N2D-P11-TPL-SHOT", m07)
         self.assertIn("N2D-P11-TPL-STATE", m07)

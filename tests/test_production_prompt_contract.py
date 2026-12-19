@@ -1,4 +1,5 @@
 from pathlib import Path
+from anchor_utils import has_anchor
 import unittest
 
 
@@ -49,7 +50,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         for name, (path, anchor) in specialists.items():
             with self.subTest(specialist=name):
                 content = self.read(path)
-                self.assertIn(f"<!-- {anchor} -->", content)
+                self.assertTrue(has_anchor(content, anchor))
                 self.assertIn(name, skill)
 
         action_template = self.read(
@@ -58,8 +59,8 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         vfx_template = self.read(
             ".agents/skills/fantasy-combat-design/references/templates-and-review.md"
         )
-        self.assertIn("<!-- N2D-P11-TPL-ACTION -->", action_template)
-        self.assertIn("<!-- N2D-P11-TPL-VFX -->", vfx_template)
+        self.assertTrue(has_anchor(action_template, "N2D-P11-TPL-ACTION"))
+        self.assertTrue(has_anchor(vfx_template, "N2D-P11-TPL-VFX"))
         self.assertIn("references/combat-construction-and-load.md", skill)
         self.assertIn("storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING", skill)
         self.assertIn("storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT", skill)
@@ -176,7 +177,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn("消费P11已批准的画面剪辑事实，不决定画面镜序、切点或转场", skill)
         self.assertIn("声音剪辑节奏", skill)
         self.assertIn("N2D-P13-T04｜声音剪辑、声桥与声画预算", skill)
-        self.assertIn("## 5. 声音剪辑与声画关系", guide)
+        self.assertIn("N2D-P13-M04｜5. 声音剪辑与声画关系", guide)
         self.assertIn("P11 EDIT已批准的画面镜序、切点/禁切范围", guide)
         self.assertIn("不得改变、增删或重新批准画面镜序、切点", guide)
         self.assertIn("声音先入（J-cut）", guide)

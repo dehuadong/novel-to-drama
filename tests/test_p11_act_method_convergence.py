@@ -1,6 +1,7 @@
 import json
 import unittest
 from pathlib import Path
+from anchor_utils import has_anchor
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / ".agents/skills/acting-performance-design"
@@ -17,12 +18,12 @@ class P11ActMethodConvergenceTests(unittest.TestCase):
             self.assertNotIn("MIT License", text)
             self.assertNotIn("Copyright (c)", text)
         self.assertNotIn("来源", au)
-        self.assertIn("<!-- N2D-P11-ACT-AU-DICTIONARY -->", au)
-        self.assertIn("<!-- N2D-P11-ACT-EMOTION-RECIPES -->", recipes)
+        self.assertTrue(has_anchor(au, "N2D-P11-ACT-AU-DICTIONARY"))
+        self.assertTrue(has_anchor(recipes, "N2D-P11-ACT-EMOTION-RECIPES"))
 
     def test_delivery_review_module_is_a_compact_contract_not_a_second_method_library(self):
         text = (SKILL / "references/templates-and-review.md").read_text(encoding="utf-8")
-        self.assertIn("<!-- N2D-P11-ACT-M06 -->", text)
+        self.assertTrue(has_anchor(text, "N2D-P11-ACT-M06"))
         self.assertLessEqual(len(text.splitlines()), 110)
         for heading in ("## 1. 职责与调用", "## 2. 事实与输入", "## 3. 交付方式",
                         "## 4. 诊断与修订", "## 5. 审查判据", "## 6. 最小协作路由",
@@ -51,7 +52,7 @@ class P11ActMethodConvergenceTests(unittest.TestCase):
                 self.assertEqual(registry[resource_id]["path"], path)
                 body = (ROOT / ".agents/skills" / path).read_text(encoding="utf-8")
                 if resource_id.startswith("n2d-p11-act-m0"):
-                    self.assertIn(f"<!-- {anchor} -->", body)
+                    self.assertTrue(has_anchor(body, anchor))
                 self.assertTrue(body.strip())
 
     def test_act_task_resource_assembly_includes_shared_call_and_review_evidence(self):

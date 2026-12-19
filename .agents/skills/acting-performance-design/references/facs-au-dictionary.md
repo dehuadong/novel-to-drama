@@ -1,6 +1,5 @@
-# FACS 动作单元（AU）查阅字典
+# N2D-P11-ACT-AU-DICTIONARY｜FACS 动作单元（AU）查阅字典
 
-<!-- N2D-P11-ACT-AU-DICTIONARY -->
 
 > **适用范围与证据等级**
 >

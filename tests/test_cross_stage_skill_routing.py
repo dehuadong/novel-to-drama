@@ -1,4 +1,6 @@
 import json
+import re
+from anchor_utils import anchor_count, has_anchor, heading_anchors, section_by_anchor
 import unittest
 from pathlib import Path
 
@@ -37,6 +39,7 @@ def reference_markers(skill_slug):
     markers = set()
     for path in root.rglob("*.md"):
         text = path.read_text(encoding="utf-8")
+        markers.update(heading_anchors(text))
         markers.update(
             line.strip()[5:-4].strip()
             for line in text.splitlines()
@@ -70,7 +73,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 with self.subTest(case=case["id"], skill=route["skill"]):
                     self.assertIn(route["skill"], SKILLS)
                     skill_text = (ROOT / SKILLS[route["skill"]]).read_text(encoding="utf-8")
-                    self.assertIn(f"<!-- {route['entry']} ", skill_text)
+                    self.assertTrue(has_anchor(skill_text, route["entry"]))
                     if route["skill"] == "drama-director":
                         active_controller = self.screenplay_controller
                     elif route["skill"] == "storyboard-director":
@@ -83,11 +86,11 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                         active_controller = self.production_controller
                     self.assertIn(route["skill"], active_controller)
                     if route["entry"] in {"N2D-ENTRY-P0A", "N2D-ENTRY-P0B"}:
-                        self.assertIn(f"<!-- {route['entry']}", skill_text)
+                        self.assertTrue(has_anchor(skill_text, route["entry"]))
                     else:
                         self.assertIn(f"`{route['entry']}`", active_controller)
                     for task in route["tasks"]:
-                        self.assertIn(f"<!-- {task} -->", skill_text)
+                        self.assertTrue(has_anchor(skill_text, task))
                     markers = reference_markers(route["skill"])
                     for module in route["modules"]:
                         self.assertIn(module, skill_text)
@@ -188,7 +191,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 if route["entry"] in {f"N2D-ENTRY-P{i}" for i in range(1, 10)}:
                     skill = (ROOT / SKILLS[route["skill"]]).read_text(encoding="utf-8")
                     for task in route["tasks"]:
-                        self.assertIn(f"<!-- {task} -->", skill)
+                        self.assertTrue(has_anchor(skill, task))
         root = ROOT / ".agents/skills/ai-screenplay-development/references"
         skill = (ROOT / SKILLS["ai-screenplay-development"]).read_text(encoding="utf-8")
         editorial = {
@@ -198,7 +201,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         for anchor, filename in editorial.items():
             self.assertIn(anchor, skill)
             content = (root / filename).read_text(encoding="utf-8")
-            self.assertIn(f"<!-- {anchor}", content)
+            self.assertTrue(has_anchor(content, anchor))
         self.assertIn("screenplay-writing.md", skill)
 
     def test_p9_professional_references_have_distinct_rule_ownership(self):
@@ -208,19 +211,19 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
 
         # Writing reference owns craft methods, not editorial lifecycle or acceptance.
         for module in ("N2D-P9-T04-M01", "N2D-P9-T04-M02", "N2D-P9-T04-M03"):
-            self.assertIn(f"<!-- {module} -->", writing)
+            self.assertTrue(has_anchor(writing, module))
         for section in ("## 编辑与修订顺序", "## 连续性与影视可执行性", "## 验收"):
             self.assertNotIn(section, writing)
 
         # Editorial reference owns diagnosis, revision, continuity, review and handoff.
         for section in (
-            "## 3. 初稿编辑诊断（EDITORIAL_DIAGNOSIS）",
-            "## 4. 结构与内容修订",
-            "## 6. 连续性与制作适配审读",
-            "## 7. 多视角独立审稿",
-            "## 8. 修订复审与关闭",
-            "## 9. P9 定稿验收",
-            "## 12. P9产物归档与正式交付",
+            "N2D-P9-T02｜3. 初稿编辑诊断（EDITORIAL_DIAGNOSIS）",
+            "N2D-P9-T03｜4. 结构与内容修订（SUBSTANTIVE_REVISION）",
+            "N2D-P9-T05｜6. 连续性与制作适配审读（SCRIPT_SUPERVISION）",
+            "N2D-P9-T06｜7. 多视角独立审稿（EDITORIAL_ROUND）",
+            "N2D-P9-T07｜8. 修订复审与关闭",
+            "N2D-P9-T08｜9. P9 定稿验收",
+            "12. P9产物归档与正式交付",
         ):
             self.assertIn(section, pipeline)
         self.assertNotIn("改编尺度由用户决定", pipeline)
@@ -246,11 +249,11 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
             with self.subTest(task=task):
                 self.assertIn(task, skill)
                 self.assertIn(execution, skill)
-                section = skill.split(f"<!-- {task} -->", 1)[1].split("<!-- N2D-P9-T", 1)[0]
+                section = section_by_anchor(skill, task)
                 self.assertIn(execution, section)
                 marker = f"<!-- {execution} | skill: ai-screenplay-development | task: {task} -->"
                 self.assertEqual(pipeline.count(marker), 1)
-                body = pipeline.split(marker, 1)[1].split("<!-- N2D-P9-T", 1)[0]
+                body = section_by_anchor(pipeline, task)
                 self.assertIn(method, body)
                 self.assertGreater(len(body.strip()), 100)
         self.assertIn("诊断请求只交付诊断", skill)
@@ -266,7 +269,7 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
         self.assertIn("T02是初稿后的编辑诊断", skill)
         self.assertIn("不要求五岗位、多Agent或独立Agent派发", skill)
         self.assertIn("只诊断、不直接改写正文", skill)
-        self.assertIn("## 3. 初稿编辑诊断（EDITORIAL_DIAGNOSIS）", pipeline)
+        self.assertIn("N2D-P9-T02｜3. 初稿编辑诊断（EDITORIAL_DIAGNOSIS）", pipeline)
         self.assertNotIn("## 3. 独立编辑诊断", pipeline)
 
         self.assertIn("T06是针对冻结修订版本的五岗位独立审稿", skill)
@@ -293,8 +296,8 @@ class CrossStageSkillRoutingTests(unittest.TestCase):
                 row = next(line for line in skill.splitlines() if line.startswith("| " + task))
                 for value in values:
                     self.assertIn(value, row)
-        self.assertEqual(skill.count("<!-- N2D-P9-T02 -->"), 1)
-        self.assertEqual(skill.count("<!-- N2D-P9-T06 -->"), 1)
+        self.assertEqual(anchor_count(skill, "N2D-P9-T02"), 1)
+        self.assertEqual(anchor_count(skill, "N2D-P9-T06"), 1)
 
     def test_p9_natural_language_fixtures_cover_each_task_and_handoff_recovery(self):
         expected = {

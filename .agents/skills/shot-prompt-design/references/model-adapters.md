@@ -1,6 +1,4 @@
-<!-- N2D-P12-M01 -->
-
-# 视频模型能力配置与全能素材参考
+# N2D-P12-M01｜视频模型能力配置与全能素材参考
 
 ## 专业方法
 
@@ -18,7 +16,7 @@
 
 读取 capacity_match.checks，逐项核对 field、requirement、requirement_source、limit、evidence_status、evidence、status 与 reason。satisfied 仅表示满足登记能力值，不是媒体效果或厂商能力实测；exceeded / unsupported 为明确硬约束不足，unknown 为已知需求缺少可用能力，not_evaluated 为需求或前置检查未完成，not_applicable 为明确无该类型的参考需求。总匹配状态 unmet / unknown / partial / not_evaluated 均不得称为完整满足；不因未知生成模型候选或常规选型问题。对影响实际任务的不足说明具体超限字段及依据，保留已有模型引用，不自动切换、不改变剧本或导演事实。后续编译与审查必须使用同一硬约束匹配规则，按实际段计划与已展开正文重新核验，不能拿任务估算代替最终检查。
 
-<!-- N2D-P12-TPL-MODEL -->
+### N2D-P12-TPL-MODEL｜模型能力记录字段
 模型标识及版本｜参考类型｜各类型数量上限｜单次生成时长上限｜综合参考数量上限｜文本字符上限｜能力依据及核验日期｜待确认项。
 
 ## 能力应用

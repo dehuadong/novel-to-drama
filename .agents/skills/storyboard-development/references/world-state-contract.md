@@ -1,6 +1,5 @@
-# P11世界状态接口薄契约
+# N2D-P11-WORLD-STATE-CONTRACT｜P11世界状态接口薄契约
 
-<!-- N2D-P11-WORLD-STATE-CONTRACT -->
 
 - 资源：I02启动前共享资源 1/4
 - 唯一责任方：P11导演/故事板阶段的 N2D-P11-M07

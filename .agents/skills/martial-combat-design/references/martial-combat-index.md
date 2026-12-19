@@ -1,5 +1,4 @@
-<!-- N2D-P11-MARTIAL-M04 -->
-# MARTIAL 招式、武学风格与预设资源索引
+# N2D-P11-MARTIAL-M04｜MARTIAL 招式、武学风格与预设资源索引
 
 ## 1. 模块职责
 

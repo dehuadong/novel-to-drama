@@ -1,5 +1,4 @@
-<!-- N2D-P11-FANTASY-M01 -->
-# FANTASY 玄幻核心构思与法则
+# N2D-P11-FANTASY-M01｜FANTASY 玄幻核心构思与法则
 
 ## 1. 机制判定与入口
 

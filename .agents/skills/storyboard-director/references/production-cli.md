@@ -31,8 +31,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config F
 制作命令输出JSON；0表示本次机械操作成功，1表示检查失败，2表示未决或无法完成。PARTIAL/UNVERIFIED不是通过；参数解析错误输出INVALID_ARGUMENTS JSON诊断；--help仍输出帮助文本。scope、input_versions及coverage按实际操作返回任务、资源、配置契约版本、剧本版本及检查覆盖计数；未登记版本不推测。当前任务定义已登记P0-B、P10、P11、P12、P13、P14任务；P11条件资源按复杂空间、动作复杂度和术法/VFX实际需求调用。P13声音记录可通过共享项目查询索引；compile audio已支持基于显式P12/P13引用生成文字声音提示词；compile package已支持基于P10–P13显式来源与目标映射生成P14文字交付视图。不得把机械结果当内容验收或自动推进依据。
 
 
-<!-- N2D-VIDEO-MODEL-CLI -->
-## 视频模型引用与统一读取
+## N2D-VIDEO-MODEL-CLI｜视频模型引用与统一读取
 
 ```bash
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P12-T01 --config FILE --workline LINE

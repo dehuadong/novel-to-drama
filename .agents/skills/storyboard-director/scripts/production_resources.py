@@ -63,59 +63,64 @@ def extract(text, anchor, include_nested_anchors=False):
             continue
         if fence is None:
             visible.append(i)
-    pattern = re.compile(r"^\s*<!--\s*" + re.escape(anchor) + r"(?=\s|\||-->)")
-    hits = [i for i in visible if pattern.search(lines[i])]
-    if len(hits) != 1:
-        raise ConfigError("ANCHOR_MISSING" if not hits else "ANCHOR_AMBIGUOUS", anchor)
-    pos = hits[0]
     headings = [(i, len(re.match(r"^(#{1,6})\s", lines[i]).group(1)))
                 for i in visible if re.match(r"^(#{1,6})\s", lines[i])]
-    before = [(i, n) for i, n in headings if i < pos]
-    after = [(i, n) for i, n in headings if i > pos]
-    # Prefer the heading after the anchor when it is a child of the preceding
-    # section heading. This supports anchor-before-heading task/module sections.
-    anchor_id = re.search(r"<!--\s*([^\s|]+)", lines[pos]).group(1)
-    heading_matches_anchor = bool(after) and anchor_id in lines[after[0][0]]
-    use_after = bool(after) and (
-        not before
-        or heading_matches_anchor
-        or any(line.strip() for line in lines[before[-1][0]+1:pos])
-    )
-    if use_after:
-        start, level = pos, after[0][1]
-        end = next((i for i, n in after[1:] if n <= level), len(lines))
-    elif before:
-        start, level = before[-1]
-        end = next((i for i, n in after if n <= level), len(lines))
-    elif after:
-        start, level = pos, after[0][1]
-        end = next((i for i, n in after[1:] if n <= level), len(lines))
+    # A stable ID may be carried by a Markdown heading (canonical since the C batch)
+    # or by the legacy HTML comment (retained for parsing older documents).
+    comment_pattern = re.compile(r"^\s*<!--\s*" + re.escape(anchor) + r"(?=\s|\||-->)")
+    comment_hits = [i for i in visible if comment_pattern.search(lines[i])]
+    token_pattern = re.compile(r"(?<![A-Za-z0-9_-])" + re.escape(anchor) + r"(?![A-Za-z0-9_-])")
+    heading_hits = [(i, level) for i, level in headings
+                    if re.match(re.escape(anchor) + r"(?=$|[｜|:：\s])", re.match(r"^#{1,6}\s+(.+?)\s*$", lines[i]).group(1))]
+    if len(comment_hits) + len(heading_hits) != 1:
+        raise ConfigError("ANCHOR_MISSING" if not comment_hits and not heading_hits else "ANCHOR_AMBIGUOUS", anchor)
+    if heading_hits:
+        # The stable ID lives in the heading itself: extract that section through
+        # the next same/higher heading, then apply the existing nested-anchor stop.
+        start, level = heading_hits[0]
+        end = next((i for i, n in headings if i > start and n <= level), len(lines))
     else:
-        start, end = pos, len(lines)
-
-    # With anchors before headings, the next section's anchor appears before
-    # its heading. Stop at that anchor to avoid leaking the next task/module.
+        pos = comment_hits[0]
+        before = [(i, n) for i, n in headings if i < pos]
+        after = [(i, n) for i, n in headings if i > pos]
+        # Prefer the heading after the anchor when it is a child of the preceding
+        # section heading. This supports anchor-before-heading task/module sections.
+        anchor_id = re.search(r"<!--\s*([^\s|]+)", lines[pos]).group(1)
+        heading_matches_anchor = bool(after) and anchor_id in lines[after[0][0]]
+        use_after = bool(after) and (
+            not before
+            or heading_matches_anchor
+            or any(line.strip() for line in lines[before[-1][0]+1:pos])
+        )
+        if use_after:
+            start, level = pos, after[0][1]
+            end = next((i for i, n in after[1:] if n <= level), len(lines))
+        elif before:
+            start, level = before[-1]
+            end = next((i for i, n in after if n <= level), len(lines))
+        elif after:
+            start, level = pos, after[0][1]
+            end = next((i for i, n in after[1:] if n <= level), len(lines))
+        else:
+            start, end = pos, len(lines)
     if include_nested_anchors:
         # Keep package-local templates/subanchors, but stop at the next
         # vertical task/module or horizontal P11 package task/module.
-        next_anchor = re.compile(
-            r"^\s*<!--\s*N2D-(?:"
-            r"ENTRY-P\d+(?:-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR))?"
-            r"|P\d+-(?:T|M)\d+"
-            r"|P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-(?:T|M)\d+"
-            r")\b"
-        )
+        ids = (r"N2D-(?:"
+               r"ENTRY-P\d+(?:-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR))?"
+               r"|P\d+-(?:T|M)\d+"
+               r"|P11-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR)-(?:T|M)\d+"
+               r")\b")
+        next_anchor = re.compile(r"^\s*(?:<!--\s*" + ids + r"|#{1,6}\s+" + ids + r")")
     else:
         # Non-nested extraction stops at the next visible anchor, including
         # package-local subanchors, preserving the legacy false-mode behavior.
-        next_anchor = re.compile(
-            r"^\s*<!--\s*N2D-(?:ENTRY-P\d+(?:-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR))?|P\d+)\b"
-        )
-    later_anchors = [i for i in visible if i > pos and next_anchor.search(lines[i])]
+        ids = r"N2D-(?:ENTRY-P\d+(?:-(?:ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|DIR))?|P\d+)\b"
+        next_anchor = re.compile(r"^\s*(?:<!--\s*" + ids + r"|#{1,6}\s+" + ids + r")")
+    later_anchors = [i for i in visible if i > (heading_hits[0][0] if heading_hits else comment_hits[0]) and next_anchor.search(lines[i])]
     if later_anchors:
         end = min(end, later_anchors[0])
     return "".join(lines[start:end])
-
 
 def _read_resource(resource_id, root, entries):
     if resource_id not in entries:

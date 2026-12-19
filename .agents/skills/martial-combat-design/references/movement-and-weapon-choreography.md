@@ -1,5 +1,4 @@
-<!-- N2D-P11-MARTIAL-M02 -->
-# MARTIAL 武侠身法、兵器与动作编排
+# N2D-P11-MARTIAL-M02｜MARTIAL 武侠身法、兵器与动作编排
 
 ## 1. 模块职责与边界
 
