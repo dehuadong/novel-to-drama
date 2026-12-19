@@ -110,3 +110,19 @@ class ConfiguredValidationTests(unittest.TestCase):
         capacity = next(c for c in result["checks"] if c["id"] == "VIDEO_CAPACITY")
         self.assertEqual(capacity["status"], "FAIL")
         self.assertEqual(capacity["diagnostic"]["code"], "MODEL_DURATION_EXCEEDED")
+
+    def test_script_digest_in_state_blocks_same_revision_change(self):
+        from test_n2d_p12_integration import P10P11P12IntegrationTests
+        from production_state import ConfigError
+        fixture = P10P11P12IntegrationTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        state_path = fixture.root / "production-state.json"
+        state = json.loads(state_path.read_text())
+        state["script_input"]["sha256"] = __import__("hashlib").sha256(
+            (fixture.root / "script.md").read_bytes()).hexdigest()
+        state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        (fixture.root / "script.md").write_text("脚本内容已变。", encoding="utf-8")
+        with self.assertRaises(ConfigError) as error:
+            validate_configured(fixture.config, "production", "P10")
+        self.assertEqual(error.exception.code, "SCRIPT_CHANGED")
