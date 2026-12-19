@@ -14,7 +14,7 @@ P12消费P10已验收的视觉资产/风格及P11已验收的文字分镜、状�
 
 采用全能素材参考方法，依据生成段的叙事、表演、动作、摄影及声音需求组织文字、图片、视频和音频参考及其职责，按照唯一九标题正文编写视频生成提示词。交付文字提示词及计划引用，不要求实际生成图像、视频或音频，不虚构素材挂载状态。
 
-**自然语言修改入口。** 用户说“这段视频提示词改一下”“预演第二格漏了左侧光”“换成另一模型的写法”时，先从当前状态和已登记的 video、wiring、previs 和记录定位对象、段、页或镜及版本，并核对实际上游事实。原分镜检查/调度/表演/摄影事实错回 `storyboard-development` 或对应 P11 横向专业；资产事实回 `visual-asset-prompt-design`；独立配音、音效或音乐回 `audio-editing-design`；仅当前提示词表达、接线、模型适配、段界或人工预演漏写在 `shot-prompt-design` 对应任务内处理（局部诊改 N2D-P12-T04）。不能凭“镜头、情绪、光影”等词重写批准设计。只诊断不写回，改写限于授权范围并只复核受影响段；歧义会改变对象或授权时只问可识别的对象、版本或保留项。
+**自然语言修改入口。** 用户说“这段视频提示词改一下”“预演第二格漏了左侧光”“换成另一模型的写法”时，先从当前状态和已登记的 video、wiring、previs 和记录定位对象、段、页或镜及版本，并核对实际上游事实。原分镜检查/调度/表演/摄影事实错回 `storyboard-development` 或对应横向专业；资产事实回 `visual-asset-prompt-design`；独立配音、音效或音乐回 `audio-editing-design`；仅当前提示词表达、接线、模型适配、段界或人工预演漏写在 `shot-prompt-design` 对应任务内处理（局部诊改 N2D-P12-T04）。不能凭“镜头、情绪、光影”等词重写批准设计。只诊断不写回，改写限于授权范围并只复核受影响段；歧义会改变对象或授权时只问可识别的对象、版本或保留项。
 
 ## 双格式读取契约（§3.2.1）
 
@@ -35,7 +35,7 @@ P12 是 Agent 专业任务，不是 JSON 字段拼模板。先经 production-sta
 
 通过 task --config 读取项目视频模型引用；独立任务可显式传入 context.model_adapter（模型注册标识）。按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 读取统一能力配置、核对来源及冲突；已有实际分镜和明确生成需求时，传入 context.video_requirements，逐项读取 capacity_match 的需求、登记上限、证据及结论后再规划生成段。缺少需求时不虚构值、不将未评估视作满足。已知不足按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的既定模型内调整与复核执行，读取匹配后补装配的责任方法。
 
-调用 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01`、`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`。先按双格式读取契约读取 `visual-asset-prompt-design` 已确认风格、P11 场头与逐镜导演事实、`audio-editing-design` 前置声线版本和固定锁，再登记并规划生成段。继承用户已确认的模型、平台入口、画幅及 `visual-asset-prompt-design`/P11 版本；已有选型不重复询问。记录能力依据及待确认项；生成段已有明确模型时保留 segment.model_key；未显式指定时通过同一项目配置继承，独立生成段可直接提供该标识。编译与审查使用同一有效引用。
+调用 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01`、`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`。先按双格式读取契约读取 `visual-asset-prompt-design` 已确认风格、`storyboard-development` 场头与逐镜导演事实、`audio-editing-design` 前置声线版本和固定锁，再登记并规划生成段。继承用户已确认的模型、平台入口、画幅及 `visual-asset-prompt-design`/`storyboard-development` 版本；已有选型不重复询问。记录能力依据及待确认项；生成段已有明确模型时保留 segment.model_key；未显式指定时通过同一项目配置继承，独立生成段可直接提供该标识。编译与审查使用同一有效引用。
 
 将 `storyboard-development` 场/节拍/镜/相位规划为生成段，允许单镜、多镜或镜内相位拆分；生成段边界不自动成为剪辑点。每个 generation_segment 记录至少含 model_key、planned_generation_duration_ms、entry_state_ref、exit_state_ref、reference_plan_ref、ordered_spans、sound_refs、white_block_checks、style_ref、voice_refs、shot_map；shot_map 逐项含 local_shot_number、shot_ref、local_interval、phase_refs、professional_refs。建立本地时间、全片计划时间、镜内相位与剪辑时间的独立映射；按 N2D-P12-M02 的本地时码语法（00:00-00:04；非整秒三位小数，整数不补 .000）与镜号规则输出。逐句对白按 `storyboard-development` 的实际发声区间核算预算：普通中文主要对白 4.5 字/秒初估，只有普通短促且未指定演法的次要对白才可用 6 字/秒；停顿、气口、拖长等演法另留时间，按发声窗计算而非整镜时长。超预算按 N2D-P12-M02 先重排生成段；涉及切点或表演变更回 `storyboard-development`；不删改原文。
 

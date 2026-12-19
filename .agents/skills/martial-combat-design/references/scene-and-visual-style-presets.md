@@ -9,7 +9,7 @@
 必须区分：
 
 - **场景候选：** 描述可供创作考虑的环境气质、空间类型或潜在交互线索；
-- **场景事实：** 实际存在的拓扑、地标、材质、天气、光照、物件、通道及可破坏/可交互状态，由`visual-asset-prompt-design`资产、正式剧本及P11 N2D-P11-M07提供；
+- **场景事实：** 实际存在的拓扑、地标、材质、天气、光照、物件、通道及可破坏/可交互状态，由`visual-asset-prompt-design`资产、正式剧本及`storyboard-development` 的 N2D-P11-M07提供；
 - **视觉风格候选：** 表现媒介和美术气质的参考；
 - **项目风格事实：** 用户已确认的P10风格卡及作品统一视觉基准。
 
@@ -127,7 +127,7 @@
 | 预设中的场景元素在`visual-asset-prompt-design`不存在 | 回`visual-asset-prompt-design`场景资产核对；未经授权不新增 |
 | 场景物件被写成可破坏/可攀爬但无依据 | 回`visual-asset-prompt-design`与N2D-P11-M07核实资产/状态；空间路径由N2D-ENTRY-P11-BLOCK判断 |
 | 预设改变了场景拓扑或地标 | 回`visual-asset-prompt-design`固定空间事实；N2D-P11-MARTIAL-M04删除越界推断 |
-| 风格候选与项目统一风格冲突 | 回`visual-asset-prompt-design`风格卡，不在P11局部另定风格 |
+| 风格候选与项目统一风格冲突 | 回`visual-asset-prompt-design`风格卡，不在本阶段局部另定风格 |
 | 场景氛围暗示法术或超自然效果 | 核对剧本能力设定；机制归N2D-ENTRY-P11-FANTASY |
 | 摄影方案因预设而失去可拍性 | 回N2D-ENTRY-P11-CAM/N2D-P11-MARTIAL-M03核对摄影几何和动作摄影任务 |
 | 模型提示词需要改写风格表达 | 回`shot-prompt-design`按当前模型契约编译，不由N2D-P11-MARTIAL-M04创建模型参数 |

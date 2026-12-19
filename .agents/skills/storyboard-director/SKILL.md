@@ -85,7 +85,7 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 1. 先判定任务是新建、完整阶段执行、局部修订、诊断审查、专业事实回退或既有成果恢复。
 2. 只读取本制作项目配置、制作状态、用户授权剧本输入和本轮必要的上游资产/分镜成果。
-3. 按事实源路由：`visual-asset-prompt-design`资产身份归`visual-asset-prompt-design`；导演节拍、空间、表演、摄影、动作及分镜状态归 `storyboard-development` 或对应 P11 横向技能；生成段与视频提示词归`shot-prompt-design`；独立后期声音归`audio-editing-design`；`ai-production-prompt-development`只做覆盖、连续性、展开、冲突和交付审查。
+3. 按事实源路由：`visual-asset-prompt-design`资产身份归`visual-asset-prompt-design`；导演节拍、空间、表演、摄影、动作及分镜状态归 `storyboard-development` 或对应横向技能；生成段与视频提示词归`shot-prompt-design`；独立后期声音归`audio-editing-design`；`ai-production-prompt-development`只做覆盖、连续性、展开、冲突和交付审查。
 4. 调用规范技能名并进入指定阶段入口；P11专业任务调用对应专业技能入口。锚点只定位，不替代技能调用。
 5. 局部修订先修专业事实源，再依据真实引用关系复核受影响下游；不机械重跑整个制作阶段。
 6. P14发现上游事实错误时，返回产生该事实的专业技能修正；P14不覆盖或重写上游专业决策。

@@ -176,7 +176,7 @@ N2D-P11-M08 派生产物的变更影响与原任务恢复统一遵循 `storyboar
 
 编译器还要求面板数不超过网格容量；它输出可复制 `prompt`、`panel_mapping`、`reference_checks`、`coverage`，并把 `semantic_status` 置为 `NEEDS_REVIEW`、`media_readiness` 置为 `NOT_APPLICABLE`、`acceptance_status` 置为 `NOT_ACCEPTED`。因此编译成功只证明输入结构、面板引用/格位和素材引用检查通过；不证明面板语义正确、不证明图像已生成、不证明看图审查通过。项目模式使用 `--config` 与 `--workline`，必须提供 `scope` 和 canonical `storyboard_ref`；输出记录实际解析的输入版本。`--output` 不得覆盖源稿。
 
-非规则布局、额外人工图外标注或当前编译器不支持的交付形态，按本模板人工完整装配并明确说明，不伪称机械编译器已支持。生产故事板最终由`shot-prompt-design`按实际生成段与参考接线需要消费；P11不重复制作同一正文，也不让编译器推断`shot-prompt-design`时间域。
+非规则布局、额外人工图外标注或当前编译器不支持的交付形态，按本模板人工完整装配并明确说明，不伪称机械编译器已支持。生产故事板最终由`shot-prompt-design`按实际生成段与参考接线需要消费；`storyboard-development` 不重复制作同一正文，也不让编译器推断`shot-prompt-design`时间域。
 
 ### 11. 视觉表达与交付验收
 

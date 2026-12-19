@@ -2,7 +2,7 @@
 
 ## 1. 触发条件与边界
 
-当任务涉及关键环境、物件和动作如何承载信息、视觉母题、象征、隐喻、重复、对照、留白及观众如何通过画面理解关系时完整读取。本模块以获准剧本、`director-narrative-design/references/script-interpretation.md#N2D-P11-DIR-M01` 的场次命题、已确认 `visual-asset-prompt-design` 资产与风格及现有 P11 表达范围为依据。视觉叙事目的不等于布景事实、角色造型、摄影参数或特效机制；不能为了视觉母题生成新道具或未经批准的服装/世界事实。纯画面美观、镜头构图或风格参数问题回 `visual-asset-prompt-design`/CAM 的实际责任。
+当任务涉及关键环境、物件和动作如何承载信息、视觉母题、象征、隐喻、重复、对照、留白及观众如何通过画面理解关系时完整读取。本模块以获准剧本、`director-narrative-design/references/script-interpretation.md#N2D-P11-DIR-M01` 的场次命题、已确认 `visual-asset-prompt-design` 资产与风格及现有上游表达范围为依据。视觉叙事目的不等于布景事实、角色造型、摄影参数或特效机制；不能为了视觉母题生成新道具或未经批准的服装/世界事实。纯画面美观、镜头构图或风格参数问题回 `visual-asset-prompt-design`/CAM 的实际责任。
 
 ## 2. 从叙事意义提取可见证据
 

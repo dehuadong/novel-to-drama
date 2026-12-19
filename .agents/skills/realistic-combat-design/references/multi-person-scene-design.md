@@ -218,7 +218,7 @@
 
 服装统一或群像外观相近时，只有在P10/导演允许的情况下才增加可区分细节。不得擅自更改服饰、添加配件、创建武器或重写角色资产。
 
-不要默认堆叠负面提示词来解决身份混淆。若实际生成出现复制人、换脸、服饰互换或人物融合，先记录可观察症状，再由`visual-asset-prompt-design`资产、P11调度/摄影和`shot-prompt-design`模型适配责任方分别处理。
+不要默认堆叠负面提示词来解决身份混淆。若实际生成出现复制人、换脸、服饰互换或人物融合，先记录可观察症状，再由`visual-asset-prompt-design`资产、`scene-blocking-design` 调度、`cinematography-design` 摄影和 `shot-prompt-design` 模型适配责任方分别处理。
 
 ## 10. 复杂场面拆分与跨段连续
 
