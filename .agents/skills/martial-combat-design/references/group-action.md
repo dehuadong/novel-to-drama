@@ -2,11 +2,11 @@
 
 ## 1. 职责与必读条件
 
-多人武侠交锋、群体兵器场面、多人焦点转换或群战连续性复杂时调用本模块。三名及以上重要人物同场参与武侠动作，或人数虽少但存在复杂空间关系、并行事件和频繁焦点转移时，必须读取。普通对话群像由N2D-ENTRY-P11-BLOCK与N2D-ENTRY-P11-ACT负责。
+多人武侠交锋、群体兵器场面、多人焦点转换或群战连续性复杂时调用本模块。三名及以上重要人物同场参与武侠动作，或人数虽少但存在复杂空间关系、并行事件和频繁焦点转移时，必须读取。普通对话群像由`scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK`与`acting-performance-design/SKILL.md#N2D-ENTRY-P11-ACT`负责。
 
 本模块组织虚构武侠场面的戏剧关系、群体动作可读性、注意力和节奏，不设计现实多人对抗战术。写实身体机制归N2D-ENTRY-P11-REAL；超自然机制归N2D-ENTRY-P11-FANTASY；混合场面按实际机制分段协作。
 
-必须读取N2D-P11-MARTIAL-M01及共享动作构思与负载资源、正式剧本、P10人物/场景资产和当前动态状态。个体动作编排触发N2D-P11-MARTIAL-M02；武侠专项视觉目标触发N2D-P11-MARTIAL-M03；角色动作签名触发N2D-P11-MARTIAL-M04。多人空间调用N2D-ENTRY-P11-BLOCK，摄影调用N2D-ENTRY-P11-CAM，剪辑调用N2D-ENTRY-P11-EDIT，人物反应调用N2D-ENTRY-P11-ACT；诊断/审查/修订读取共享专业审查契约，生成段预算读取P12当前有效契约。
+必须读取`martial-combat-design/references/core.md#N2D-P11-MARTIAL-M01`及共享动作构思与负载资源、正式剧本、P10人物/场景资产和当前动态状态。个体动作编排触发`martial-combat-design/references/movement-and-weapon-choreography.md#N2D-P11-MARTIAL-M02`；武侠专项视觉目标触发`martial-combat-design/references/camera-and-impact.md#N2D-P11-MARTIAL-M03`；角色动作签名触发`martial-combat-design/references/martial-combat-index.md#N2D-P11-MARTIAL-M04`。多人空间调用`scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK`，摄影调用`cinematography-design/SKILL.md#N2D-ENTRY-P11-CAM`，剪辑调用`editing-and-transition-design/SKILL.md#N2D-ENTRY-P11-EDIT`，人物反应调用`acting-performance-design/SKILL.md#N2D-ENTRY-P11-ACT`；诊断/审查/修订读取共享专业审查契约，生成段预算读取P12当前有效契约。
 
 ## 2. 复杂度判断与组织策略
 
@@ -33,7 +33,7 @@
 
 主行动关系不等于唯一摄影轴。N2D-ENTRY-P11-BLOCK核实人物区域、朝向、路径及场景锚点；N2D-ENTRY-P11-CAM确定摄影轴与机位可见性。
 
-当新人物介入、主体关系改变或空间区域转换时，检查旧关系是否仍成立、新关系是否已被观众理解。镜头中的左右、前后景及视线必须与选定机位相容；合法越轴和切镜省略可以成立，但不得掩盖无因果位置变化。复杂空间需要平面图时，由N2D-ENTRY-P11-BLOCK/N2D-ENTRY-P11-CAM提供，不另建空间事实账。
+当新人物介入、主体关系改变或空间区域转换时，检查旧关系是否仍成立、新关系是否已被观众理解。镜头中的左右、前后景及视线必须与选定机位相容；合法越轴和切镜省略可以成立，但不得掩盖无因果位置变化。复杂空间需要平面图时，由`scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK`/`cinematography-design/SKILL.md#N2D-ENTRY-P11-CAM`提供，不另建空间事实账。
 
 ## 5. 重要人物状态与群体节奏
 
@@ -50,7 +50,7 @@
 - 哪个已确认事件改变多人关系或当前主行动线？
 - 事件影响了哪些重要人物，他们的行动/观察/等待/受阻/反应状态如何变化？
 - 观众理解该变化需要哪些必要信息，哪些次要行为可以省略？
-- 场面结束时，哪些人物关系、持物和动态状态必须由N2D-P11-M07继承？
+- 场面结束时，哪些人物关系、持物和动态状态必须由`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`继承？
 
 多人事件可以合并、交错或省略，不要求固定五段弧线，也不生成现实多人对抗战术。
 

@@ -2,7 +2,7 @@
 
 ## 1. 适用条件与职责
 
-涉及关键道具拾放、递交、夺取、换手、持有、使用、穿戴增减，或物体接触、承托、损毁及其他跨镜持续状态时，使用本模块。先读取获准剧本、实际场/镜/相位及版本、P10资产引用、P11有效入口与状态事件；任何此类状态任务必须同时读取 N2D-P11-BLOCK-M01、N2D-P11-M07、N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-TPL-STATE 及适用空间模板。涉及路径/可达性时完整读取 N2D-P11-BLOCK-M02；涉及跨镜/跨场/跨段连续性、交付或影响复验时完整读取 N2D-P11-BLOCK-M06；跨专业返修、影响分析和原任务恢复时读取 N2D-P11-PROFESSIONAL-REVIEW-CONTRACT；涉及表演、动作机制、摄影投影、光影或术法时调用对应专业完整方法。
+涉及关键道具拾放、递交、夺取、换手、持有、使用、穿戴增减，或物体接触、承托、损毁及其他跨镜持续状态时，使用本模块。先读取获准剧本、实际场/镜/相位及版本、P10资产引用、P11有效入口与状态事件；任何此类状态任务必须同时读取 `scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE` 及适用空间模板。涉及路径/可达性时完整读取 `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`；涉及跨镜/跨场/跨段连续性、交付或影响复验时完整读取 `scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06`；跨专业返修、影响分析和原任务恢复时读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`；涉及表演、动作机制、摄影投影、光影或术法时调用对应专业完整方法。
 
 | 责任源 | 本模块的边界 |
 |---|---|

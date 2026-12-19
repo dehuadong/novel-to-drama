@@ -2,7 +2,7 @@
 
 ## 1. 审查对象和权限
 
-设计交付前、局部诊断、授权修订后复验和独立评审必须完整读取本模块及 N2D-P11-DIR-M01，按实际涉及的视角、信息、戏剧行动、跨场张力、时空、视觉修辞、类型媒介、VO/OS 读取对应专业模块正文（N2D-P11-DIR-M02、N2D-P11-DIR-M03、N2D-P11-DIR-M04、N2D-P11-DIR-M05、N2D-P11-DIR-M06、N2D-P11-DIR-M07、N2D-P11-DIR-M08、N2D-P11-DIR-M09）。依据批准剧本及实际消费版本、指定工作线、范围、现有导演意图和真实 P11 产物；局部问题采用最小可判定范围，未读范围不宣称通过。整场协调与最终交接归 storyboard-development，审查不取代其综合验收。
+设计交付前、局部诊断、授权修订后复验和独立评审必须完整读取本模块及 `director-narrative-design/references/script-interpretation.md#N2D-P11-DIR-M01`，按实际涉及的视角、信息、戏剧行动、跨场张力、时空、视觉修辞、类型媒介、VO/OS 读取对应专业模块正文（`director-narrative-design/references/narrative-perspective.md#N2D-P11-DIR-M02`、`director-narrative-design/references/audience-information-and-suspense.md#N2D-P11-DIR-M03`、`director-narrative-design/references/dramatic-action-and-beats.md#N2D-P11-DIR-M04`、`director-narrative-design/references/audience-emotion-and-tension.md#N2D-P11-DIR-M05`、`director-narrative-design/references/narrative-time-and-space.md#N2D-P11-DIR-M06`、`director-narrative-design/references/visual-narrative-and-rhetoric.md#N2D-P11-DIR-M07`、`director-narrative-design/references/genre-and-medium-strategy.md#N2D-P11-DIR-M08`、`director-narrative-design/references/vo-os-narrative-information.md#N2D-P11-DIR-M09`）。依据批准剧本及实际消费版本、指定工作线、范围、现有导演意图和真实 P11 产物；局部问题采用最小可判定范围，未读范围不宣称通过。整场协调与最终交接归 storyboard-development，审查不取代其综合验收。
 
 设计可提出叙事方案，诊断/独立审查默认只读；授权修订仅针对获准的 DIR 叙事责任内容，若要改剧本事实或其他专业源须由实际责任方获准。影视观众体验是设计和推断，不以文字检查宣称真实成片或真实观众反应通过。
 

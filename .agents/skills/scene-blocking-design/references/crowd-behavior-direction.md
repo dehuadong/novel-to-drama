@@ -2,7 +2,7 @@
 
 ## 1. 适用条件与专业边界
 
-多人互动、旁听/围观、群体反应、背景人流，或需要判断群像是否入画及如何组织时，使用本模块。读取获准剧本、导演场/节拍目标、实际在场角色与群体、P10资产版本、场景空间/画幅、有效状态及当前镜头/相位。涉及站位、区域、遮挡或路径，完整读取 N2D-P11-BLOCK-M02；涉及人物关系、信息链、注意力分层及停顿—恢复，复用 N2D-P11-BLOCK-M03；交付、诊改与复验按 N2D-P11-BLOCK-M07 及共享审查契约执行。具体表演/听戏由ACT负责，画框与可见性由CAM负责。
+多人互动、旁听/围观、群体反应、背景人流，或需要判断群像是否入画及如何组织时，使用本模块。读取获准剧本、导演场/节拍目标、实际在场角色与群体、P10资产版本、场景空间/画幅、有效状态及当前镜头/相位。涉及站位、区域、遮挡或路径，完整读取 `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`；涉及人物关系、信息链、注意力分层及停顿—恢复，复用 `scene-blocking-design/references/power-geometry-and-relationships.md#N2D-P11-BLOCK-M03`；交付、诊改与复验按 `scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07` 及共享审查契约执行。具体表演/听戏由ACT负责，画框与可见性由CAM负责。
 
 | 责任 | 本模块边界 |
 |---|---|

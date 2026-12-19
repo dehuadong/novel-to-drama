@@ -32,7 +32,7 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 |---|---|
 | 任何剪辑设计、诊断、授权修订、审查或复验 | `references/core.md`（`N2D-P11-EDIT-M01`）及 `references/editing-templates-and-review.md`（`N2D-P11-EDIT-M06`） |
 | 镜头排序、相邻镜衔接、节奏曲线、动作/反应组接、叙事省略或蒙太奇 | `references/shot-assembly-and-rhythm.md`（`N2D-P11-EDIT-M02`）及当前获准镜头源稿 |
-| 转场设计、替换、诊断或风格审查 | `references/transition-library.md`（`N2D-P11-EDIT-M03`）；涉及相邻镜取舍时同时读取 N2D-P11-EDIT-M02 |
+| 转场设计、替换、诊断或风格审查 | `references/transition-library.md`（`N2D-P11-EDIT-M03`）；涉及相邻镜取舍时同时读取 `editing-and-transition-design/references/shot-assembly-and-rhythm.md#N2D-P11-EDIT-M02` |
 | 跨镜、跨场、跨集、跨生成段、隐藏缝、段界重排或状态继承 | `references/continuity-and-boundaries.md#N2D-P11-EDIT-M04`（`N2D-P11-EDIT-M04`）、`N2D-P11-M07`、`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`（`N2D-P12-M02`）、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`（`N2D-P12-M06`）及实际边界映射 |
 | J-cut、L-cut、声桥、对白/反应声剪辑、静默点、音乐入出或声画诊改 | `references/audiovisual-editing.md`（`N2D-P11-EDIT-M05`）；只调整画面硬切且无声音关系时，不新增声音方案 |
 | 涉及动态实体、人物/道具状态及跨镜事实 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`和实际状态源 |
@@ -43,7 +43,7 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 
 ## 独立任务装配契约
 
-所有任务必读 N2D-P11-EDIT-M01、N2D-P11-EDIT-M06、N2D-P11-M01、N2D-P11-TPL-BEAT、N2D-P11-TPL-SHOT、N2D-P11-M07、N2D-P11-TPL-STATE 与世界状态契约，并核对实际源稿；诊改与审查使用 N2D-P11-M09 的严重度约定。条件独立且可复合，发现新条件必须补读并重新装配。
+所有任务必读 `editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01`、`editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06`、`storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01`、`storyboard-development/references/director-decision-and-beats.md#N2D-P11-TPL-BEAT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE` 与世界状态契约，并核对实际源稿；诊改与审查使用 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09` 的严重度约定。条件独立且可复合，发现新条件必须补读并重新装配。
 
 | 装配条件（同一矩阵适用于 T01 设计、T02 诊改、T03 独立审查） | 成立依据及必须装配资源 |
 |---|---|
@@ -60,7 +60,7 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 | acting_emotion | 具体情绪与行为程式，N2D-P11-ACT-M01、N2D-P11-ACT-M04 |
 | segment_audio | 段内同步声音或跨段对白切片，N2D-P11-EDIT-M05、N2D-P12-M07、N2D-P12-TPL-SOUND |
 | music_cue | 独立音乐、Cue、音乐入出与静默，N2D-P11-EDIT-M05、N2D-P12-M07、N2D-P13-M03 |
-| post_audio | 后期声桥、独立声音剪辑及混音，N2D-P11-EDIT-M05、N2D-P13-M04、N2D-P13-T04（读取其交接契约，不自动执行） |
+| post_audio | 后期声桥、独立声音剪辑及混音，`editing-and-transition-design/references/audiovisual-editing.md#N2D-P11-EDIT-M05`、`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04`、`audio-editing-design/SKILL.md#N2D-P13-T04`（读取其交接契约，不自动执行） |
 | storyboard_previsualization | 实际面板或相位映射，N2D-P11-M08、N2D-P11-TPL-PANEL |
 | white_block | 复杂空间确需白模方法，N2D-P10-M08、N2D-P10-TPL-WHITE-BLOCK |
 | director_review | 整场审查或局部返工，N2D-P11-M09 |

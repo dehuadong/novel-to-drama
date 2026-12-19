@@ -26,7 +26,7 @@
 
 ### 2.1 本模块必读
 
-以下任务必须完整读取本模块及`N2D-P11-REAL-M01`：
+以下任务必须完整读取本模块及``realistic-combat-design/references/core.md#N2D-P11-REAL-M01``：
 - 三名及以上重要人物同场，且焦点、空间关系或行动状态存在复杂变化；
 - 两组及以上人物关系在同一场景中交错；
 - 需要设计或修订多人同场的主要行动线、注意力锚点或空间轴线；
@@ -39,9 +39,9 @@
 
 | 任务条件 | 必须读取 |
 |---|---|
-| 需要确认人物身份、外观、服饰、发型或道具差异 | P10对应人物/道具资产；需要角色动作视觉身份时读取`N2D-P11-REAL-M04` |
+| 需要确认人物身份、外观、服饰、发型或道具差异 | P10对应人物/道具资产；需要角色动作视觉身份时读取``realistic-combat-design/references/realistic-combat-style-index.md#N2D-P11-REAL-M04`` |
 | 需要明确每个人物的行动、观察、受阻、反应、援助或撤离状态 | `N2D-ENTRY-P11-ACT`及`N2D-P11-REAL-M02` |
-| 需要建立站位、空间区域、方向、路径、出入口或群像层级 | `N2D-ENTRY-P11-BLOCK`；涉及动态位置/持有/状态变化时同时读取`N2D-P11-M07`与`N2D-P11-TPL-STATE` |
+| 需要建立站位、空间区域、方向、路径、出入口或群像层级 | ``scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK``；涉及动态位置/持有/状态变化时同时读取``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07``与``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`` |
 | 需要群像建立镜头、过肩、遮挡、景别、焦点或Eye-Trace | `N2D-P11-REAL-M03`及`N2D-ENTRY-P11-CAM` |
 | 需要切换行动主体、插入反应镜、拆分镜头或安排转场 | `N2D-ENTRY-P11-EDIT`；本模块不决定切点 |
 | 涉及多个连续动作事件、复杂因果或场面负载 | `combat-construction-and-load.md`及`N2D-P11-REAL-M02` |

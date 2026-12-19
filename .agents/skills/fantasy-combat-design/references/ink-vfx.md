@@ -1,5 +1,5 @@
 # 国风水墨八种特效
-归属 N2D-P11-FANTASY-M04；必读 scale-and-domains.md。仅在P10风格适配或已确认局部水墨表现时使用。单一特效不自动触发领域；组合须逐项有剧情和风格依据。非水墨作品不默认加载本库。术法材质遵循 N2D-P11-FANTASY-M02。
+归属 N2D-P11-FANTASY-M04；必读 scale-and-domains.md。仅在P10风格适配或已确认局部水墨表现时使用。单一特效不自动触发领域；组合须逐项有剧情和风格依据。非水墨作品不默认加载本库。术法材质遵循 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`。
 
 | 特效 | 表现原理与可见证据 | 触发与限制 |
 |---|---|---|

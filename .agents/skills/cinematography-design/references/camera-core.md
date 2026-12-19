@@ -111,8 +111,8 @@
 
 ## 6. 方法使用与验证边界
 
-- 所有摄影任务必须读取本核心和N2D-P11-CAM-M07；再按实际对象读取N2D-P11-CAM-M02—N2D-P11-CAM-M06中对应的完整方法。不能只凭参数表或审查摘要代替方法正文。
-- 涉及人物/道具/空间动态状态、路径、持物或跨镜继承时，读取世界状态契约、N2D-P11-M07及实际状态源；涉及真实空间站位/路径时调用BLOCK；涉及动作机制或术法事实时调用相应动作专业包。
+- 所有摄影任务必须读取本核心和`cinematography-design/references/templates-and-review.md#N2D-P11-CAM-M07`；再按实际对象读取`cinematography-design/references/camera-geometry-and-axis.md#N2D-P11-CAM-M02`—`cinematography-design/references/lighting-color-and-texture.md#N2D-P11-CAM-M06`中对应的完整方法。不能只凭参数表或审查摘要代替方法正文。
+- 涉及人物/道具/空间动态状态、路径、持物或跨镜继承时，读取世界状态契约、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`及实际状态源；涉及真实空间站位/路径时调用BLOCK；涉及动作机制或术法事实时调用相应动作专业包。
 - 涉及跨专业返修、影响分析、授权及原任务恢复时，读取专业审查契约；资源读取不等同专业任务调用，专业建议不等于已确认事实，专业任务调用不等于修改授权。
 - 纯诊断/审查只报告证据、风险、责任方和建议，不写回。只有取得明确授权后，才修改摄影责任源；其他专业事实退回其责任方。
 - 没有真实媒体时，只能验收文本、机位几何、画面逻辑和引用，不宣称实际摄影或生成效果已验证。

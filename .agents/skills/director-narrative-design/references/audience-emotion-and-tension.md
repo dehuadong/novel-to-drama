@@ -2,7 +2,7 @@
 
 ## 1. 适用范围及区分
 
-处理跨场、单集或全片情绪起伏、压力、等待、高潮、释放、余韵以及局部场面的情绪目的。输入为获准剧本、既有场次/节拍分析及观众知识、前后情境、人物选择和结局。读 N2D-P11-DIR-M01、N2D-P11-DIR-M04；信息差驱动张力时完整读取 N2D-P11-DIR-M03。不能以固定数值、规定峰谷次数或平台结构评价质量。
+处理跨场、单集或全片情绪起伏、压力、等待、高潮、释放、余韵以及局部场面的情绪目的。输入为获准剧本、既有场次/节拍分析及观众知识、前后情境、人物选择和结局。读 `director-narrative-design/references/script-interpretation.md#N2D-P11-DIR-M01`、`director-narrative-design/references/dramatic-action-and-beats.md#N2D-P11-DIR-M04`；信息差驱动张力时完整读取 `director-narrative-design/references/audience-information-and-suspense.md#N2D-P11-DIR-M03`。不能以固定数值、规定峰谷次数或平台结构评价质量。
 
 **人物情绪**是角色实际经历或表演的内在变化；**观众情绪**是叙事希望引发的体验（担心、期待、同情、嫌恶、松一口气等）；**张力**来自重要目标及不确定性、时限、代价、价值冲突或隐含信息关系。三者可以相反：人物得意时观众担忧其误判；人物平静时观众因后果先知而感到压力。
 

@@ -2,21 +2,21 @@
 
 ## 一、先确定要解决的剪辑问题
 
-任何剪辑方案设计、策略诊断、切点审查和授权修订均须完整读取本模块、N2D-P11-EDIT-M06、N2D-P11-M01 与实际镜头源稿。整场任务由 P11 导演协调。用户直接提出“这里太慢”“要不要切到听者”“两镜接不上”“换一个转场”时，可独立进入 N2D-ENTRY-P11-EDIT。只处理请求涉及的区间及判断它所必需的上下文。
+任何剪辑方案设计、策略诊断、切点审查和授权修订均须完整读取本模块、`editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06`、`storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01` 与实际镜头源稿。整场任务由 P11 导演协调。用户直接提出“这里太慢”“要不要切到听者”“两镜接不上”“换一个转场”时，可独立进入 `editing-and-transition-design/SKILL.md#N2D-ENTRY-P11-EDIT`。只处理请求涉及的区间及判断它所必需的上下文。
 
 | 请求对象 | 必须补读与分工 |
 |---|---|
-| 排序、节奏、动作或反应切、视线匹配、省略 | N2D-P11-EDIT-M02。机位与轴线问题同时读 N2D-P11-CAM-M02，实际路径与位置问题同时读 N2D-P11-BLOCK-M02、N2D-P11-BLOCK-M06 |
+| 排序、节奏、动作或反应切、视线匹配、省略 | `editing-and-transition-design/references/shot-assembly-and-rhythm.md#N2D-P11-EDIT-M02`。机位与轴线问题同时读 `cinematography-design/references/camera-geometry-and-axis.md#N2D-P11-CAM-M02`，实际路径与位置问题同时读 `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`、`scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06` |
 | 具体切换手法或创意转场 | N2D-P11-EDIT-M03。涉及专项动作时同时核对对应动作专业方案，不为接镜改变动作结果 |
 | 连续性、隐藏缝、跨场跨集、生成段边界 | N2D-P11-EDIT-M04、N2D-P11-M07、N2D-P12-M02、N2D-P12-M06 |
-| 声音先入或延续、对白、静默、音乐入出 | N2D-P11-EDIT-M05。生成段内声音读 N2D-P12-M07，独立后期读 N2D-P13-M03、N2D-P13-M04 |
+| 声音先入或延续、对白、静默、音乐入出 | `editing-and-transition-design/references/audiovisual-editing.md#N2D-P11-EDIT-M05`。生成段内声音读 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`，独立后期读 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03`、`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04` |
 
 先区分问题、提案与执行。询问“能否切”只返回判断和依据。“给几个方案”可比较候选，但不改已验收源稿。明确要求在指定位置修改时，按用户授权的对象和范围执行。上游事实有冲突时保留冲突两侧，不把模糊的节奏偏好解释成删除对白、改写剧情或解除所有禁切约束的许可。
 
 ### 还原判断现场
 
 1. 确认作品、版本、剧本定位、场与节拍、目标镜和相邻镜。沿 N2D-P11-TPL-BEAT 找出人物目标、障碍、信息差、可见转折、节拍出口及下一拍任务。局部修订保留原请求、来源版本与返回位置。
-2. 读取 N2D-P11-TPL-SHOT 中实际镜序、机位与运动、关键动作、对白及气口、声音意图、时长预算和切点或连续意图。找出导演明确要求观众必须见证的过程和暂时不能知道的结果。
+2. 读取 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT` 中实际镜序、机位与运动、关键动作、对白及气口、声音意图、时长预算和切点或连续意图。找出导演明确要求观众必须见证的过程和暂时不能知道的结果。
 3. 按 N2D-P11-TPL-STATE 还原前镜出口及后镜入口。区分在场与入画、真实位置与画框方向、实体与投影。检查谁已看见、听见、拿到或放下什么。回切先对齐故事时间，不能把插入镜的末态直接赋给原场。
 4. 核对已有批准决定及其适用区间。涉及下游时取得实际面板、相位、生成段和声音 Cue 引用。只有文字源稿时可以完整设计，时间标为预算或估算。没有画面或音轨时不报告帧级实测、无缝拼接或听审通过。
 

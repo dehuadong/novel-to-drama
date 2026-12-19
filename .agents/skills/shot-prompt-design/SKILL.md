@@ -29,19 +29,19 @@ P12 是 Agent 专业任务，不是 JSON 字段拼模板。先经 production-sta
 
 ## 任务入口
 
-各任务必须使用 N2D-P12-M01 的统一模型引用与能力读取契约；有项目时通过 task 的 --config 继承该项目已有已确认模型或默认执行路径，直接进入局部调整或诊改时同样适用。无模型引用或未注册时继续文字设计，容量核验标记 PARTIAL。若 capacity_match 出现不足，必须依 N2D-P12-M01 的调整与复核规则读取对应专业方法；保持项目既定模型，不将容量不足转为选型。
+各任务必须使用 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的统一模型引用与能力读取契约；有项目时通过 task 的 --config 继承该项目已有已确认模型或默认执行路径，直接进入局部调整或诊改时同样适用。无模型引用或未注册时继续文字设计，容量核验标记 PARTIAL。若 capacity_match 出现不足，必须依 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的调整与复核规则读取对应专业方法；保持项目既定模型，不将容量不足转为选型。
 
 ### N2D-P12-T01｜输入与模型契约、生成段规划
 
-通过 task --config 读取项目视频模型引用；独立任务可显式传入 context.model_adapter（模型注册标识）。按 N2D-P12-M01 读取统一能力配置、核对来源及冲突；已有实际分镜和明确生成需求时，传入 context.video_requirements，逐项读取 capacity_match 的需求、登记上限、证据及结论后再规划生成段。缺少需求时不虚构值、不将未评估视作满足。已知不足按 N2D-P12-M01 的既定模型内调整与复核执行，读取匹配后补装配的责任方法。
+通过 task --config 读取项目视频模型引用；独立任务可显式传入 context.model_adapter（模型注册标识）。按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 读取统一能力配置、核对来源及冲突；已有实际分镜和明确生成需求时，传入 context.video_requirements，逐项读取 capacity_match 的需求、登记上限、证据及结论后再规划生成段。缺少需求时不虚构值、不将未评估视作满足。已知不足按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的既定模型内调整与复核执行，读取匹配后补装配的责任方法。
 
-调用 N2D-P12-M01、N2D-P12-M02。先按双格式读取契约读取 P10 已确认风格、P11 场头与逐镜导演事实、P13 前置声线版本和固定锁，再登记并规划生成段。继承用户已确认的模型、平台入口、画幅及 P10/P11 版本；已有选型不重复询问。记录能力依据及待确认项；生成段已有明确模型时保留 segment.model_key；未显式指定时通过同一项目配置继承，独立生成段可直接提供该标识。编译与审查使用同一有效引用。
+调用 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01`、`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`。先按双格式读取契约读取 P10 已确认风格、P11 场头与逐镜导演事实、P13 前置声线版本和固定锁，再登记并规划生成段。继承用户已确认的模型、平台入口、画幅及 P10/P11 版本；已有选型不重复询问。记录能力依据及待确认项；生成段已有明确模型时保留 segment.model_key；未显式指定时通过同一项目配置继承，独立生成段可直接提供该标识。编译与审查使用同一有效引用。
 
 将 P11 场/节拍/镜/相位规划为生成段，允许单镜、多镜或镜内相位拆分；生成段边界不自动成为剪辑点。每个 generation_segment 记录至少含 model_key、planned_generation_duration_ms、entry_state_ref、exit_state_ref、reference_plan_ref、ordered_spans、sound_refs、white_block_checks、style_ref、voice_refs、shot_map；shot_map 逐项含 local_shot_number、shot_ref、local_interval、phase_refs、professional_refs。建立本地时间、全片计划时间、镜内相位与剪辑时间的独立映射；按 N2D-P12-M02 的本地时码语法（00:00-00:04；非整秒三位小数，整数不补 .000）与镜号规则输出。逐句对白按 P11 的实际发声区间核算预算：普通中文主要对白 4.5 字/秒初估，只有普通短促且未指定演法的次要对白才可用 6 字/秒；停顿、气口、拖长等演法另留时间，按发声窗计算而非整镜时长。超预算按 N2D-P12-M02 先重排生成段；涉及切点或表演变更回 P11；不删改原文。
 
 ### N2D-P12-T02｜参考素材接线与人工预演
 
-读取 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`（N2D-STYLE-TRANSLATE），继承已确认风格及参考职责。固定必读 N2D-P12-M04（人工预演）；旧 storyboard_previsualization 跳过开关已删除，不存在以 false 跳过完整预演或让预演等待可选 P11 面板的路径。调用 N2D-P12-M03，复用 P10 资产身份、版本、已登记固定图号及参考职责，复用 P11 镜头/相位映射。不得在 P12 重新分配或改写图号；正文默认使用逻辑语义锚点 `@中文名（图N，职责）`，不表示已上传；平台实际绑定仅在取得真实媒体并核实平台槽后按接线单登记，不将图号当平台上传顺序。区分逻辑槽、素材状态、计划引用和实际挂载；计划素材合法，不得虚构 `@图片N`、实际槽位、文件或已挂载状态；无真实音频参考不造音频号。
+读取 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`（N2D-STYLE-TRANSLATE），继承已确认风格及参考职责。固定必读 `shot-prompt-design/references/storyboard-previsualization.md#N2D-P12-M04`（人工预演）；旧 storyboard_previsualization 跳过开关已删除，不存在以 false 跳过完整预演或让预演等待可选 P11 面板的路径。调用 `shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03`，复用 P10 资产身份、版本、已登记固定图号及参考职责，复用 P11 镜头/相位映射。不得在 P12 重新分配或改写图号；正文默认使用逻辑语义锚点 `@中文名（图N，职责）`，不表示已上传；平台实际绑定仅在取得真实媒体并核实平台槽后按接线单登记，不将图号当平台上传顺序。区分逻辑槽、素材状态、计划引用和实际挂载；计划素材合法，不得虚构 `@图片N`、实际槽位、文件或已挂载状态；无真实音频参考不造音频号。
 
 按 N2D-P12-M03 的表头生成 `UNIT-wiring.md`：`稳定参考号｜素材中文名称｜种类｜实际来源/目标标题｜只控制什么｜不控制什么｜状态｜实际平台绑定`。每素材逐段一行、每项写明具体职责和不承担职责、与正文图号双向核对；图像图号精确承接 inventory 的 image_target；未挂载写“未挂载”。空间白模按 N2D-P12-M06 核对入口状态及固定图号；引用的白模行只控制几何与初始站位，不控制材质、人物外貌、服装、光影或后续动态；不将预演故事板自动作为首尾帧或视频输入。
 
@@ -59,13 +59,13 @@ P12 是 Agent 专业任务，不是 JSON 字段拼模板。先经 production-sta
 
 ### N2D-P12-T04｜专业审查与局部诊改
 
-读取 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对实际继承及局部变化。调用 N2D-P12-M08，执行六步检查、Q0/Q1/Q2分级、十二类反馈诊改及三步复验。开始诊改前，必须逐项明确填写 model_capacity、segment_boundaries、reference_mapping、seven_section_body、cross_segment_continuity、audio_dialogue_sync 六项专业对象判断；storyboard_previsualization 不再作为可跳过开关，N2D-P12-M04 固定必读并视为本次人工预演诊断对象。对应诊断对象/工作存在时填写 true 并必须完整读取对应模块：模型能力/容量→N2D-P12-M01；生成段边界/时间域→N2D-P12-M02；素材职责/引用接线→N2D-P12-M03；七段式正文结构→N2D-P12-M05；跨段状态/剪辑→N2D-P12-M06；对白/声音同步→N2D-P12-M07。该类问题不存在时填写 false，不装配对应模块；若本次 capacity_match 新发现已知不足，必须补读 N2D-P12-M01 指向的对应方法及质量审查资源，即使先前判断未识别该问题；unknown 必须补读能力证据契约。资源装配不等于自动执行修订。区分结构检查、专业审查、用户验收和真实媒体效果；计划素材未生成不构成文本交付缺陷。问题回到对应责任源：P10静态资产、P11动态设计、P12转译/接线或剧本事实。未经授权不修改上游。
+读取 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对实际继承及局部变化。调用 `shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08`，执行六步检查、Q0/Q1/Q2分级、十二类反馈诊改及三步复验。开始诊改前，必须逐项明确填写 model_capacity、segment_boundaries、reference_mapping、seven_section_body、cross_segment_continuity、audio_dialogue_sync 六项专业对象判断；storyboard_previsualization 不再作为可跳过开关，`shot-prompt-design/references/storyboard-previsualization.md#N2D-P12-M04` 固定必读并视为本次人工预演诊断对象。对应诊断对象/工作存在时填写 true 并必须完整读取对应模块：模型能力/容量→`shot-prompt-design/references/model-adapters.md#N2D-P12-M01`；生成段边界/时间域→`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`；素材职责/引用接线→`shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03`；七段式正文结构→`shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`；跨段状态/剪辑→`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`；对白/声音同步→`shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`。该类问题不存在时填写 false，不装配对应模块；若本次 capacity_match 新发现已知不足，必须补读 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 指向的对应方法及质量审查资源，即使先前判断未识别该问题；unknown 必须补读能力证据契约。资源装配不等于自动执行修订。区分结构检查、专业审查、用户验收和真实媒体效果；计划素材未生成不构成文本交付缺陷。问题回到对应责任源：P10静态资产、P11动态设计、P12转译/接线或剧本事实。未经授权不修改上游。
 
 复核必须同时读取 MD 与 JSON：确认九标题顺序、八项 STYLE、四项 PERFORMANCE、五要素光影、逐镜时码/镜号/五项镜头头、显式 `画面主体：` 与 `声音：`、发声拍的段内时码与说话人、P11 摄影一致性、对白原文与按发声窗计的 4.5/6 字/秒预算、固定图号与 @中文名、接线表双向对应、白模入口与颜色身份、每镜一格预演与页序、画外/后期声音归属、声线锁。旧七栏、缺扩展块、空栏、空泛风格、错景别/跳号、错图号、缺预演、错白模入口、虚假绑定、删对白、独立 `台词：` 栏、空占位或新旧混写均失败。合法只改 MD 专业文本时，同步更新 document.sha256、revision 与登记摘要，重新执行专业生成并复验正文；不得只改 JSON 字段或无证据重写。
 
 ### N2D-P12-T05｜独立交付与P13/P14交接
 
-按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）交接风格基准及证据，不混入正文。调用 N2D-P12-M08、N2D-P12-M05 完成交付复核，并必读 N2D-P12-M04 的人工预演交付规则；N2D-P12-M05 是九标题正文唯一来源，交付前必须逐节核对全部展开、无模板变量及“同上”。
+按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）交接风格基准及证据，不混入正文。调用 `shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08`、`shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05` 完成交付复核，并必读 `shot-prompt-design/references/storyboard-previsualization.md#N2D-P12-M04` 的人工预演交付规则；`shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05` 是九标题正文唯一来源，交付前必须逐节核对全部展开、无模板变量及“同上”。
 
 每 UNIT 同时交付并登记 video、wiring、previs 三对独立 MD/JSON：视频逐段独立可复制正文（题名 `SEG000001｜剧情名称｜目标时长`，其下恰一个纯文本代码块）；接线表逐段列实际使用素材及职责/排除职责/状态/实际绑定；每段人工预演按页子标题 `SEG000001｜第01页` 给出逐镜格。生成段与 P11 镜/相位映射、素材计划、跨段边界/剪辑意图及待确认项随对应 JSON 登记；管理说明和台账不混入模型正文。计划素材引用合法，不要求真实媒体。P13只接收声线基准、段内声音事件与归属及必要后期接口，不重复维护原对白；P14复用P12唯一质量审查规则。
 
@@ -88,7 +88,7 @@ output_paths.video_prompts 固定为 P12-video-prompts；P12 固定目录 P12-vi
 - 未获授权不得直接修改P10/P11事实源；需要用户决定的正式剧本或冻结事实冲突应保留阻塞。
 
 ### 执行前资源核验
-开始任何P12专业设计前，按当前任务入口列出无条件必读资源与条件资源；对每项条件资源明确记录本批可观察触发事实及true/false判断。触发事实存在即完整读取对应模块正文及必要模板/案例，缺少判断不得开始对应专业工作；工具输出截断时必须续读。新增诊断对象或工作范围时，先补读新增适用模块。N2D-P12-M04 人工预演模块已在 T02/T04/T05 无条件必读，不再是条件资源。模块编号、标题或摘要不能代替完整方法正文。
+开始任何P12专业设计前，按当前任务入口列出无条件必读资源与条件资源；对每项条件资源明确记录本批可观察触发事实及true/false判断。触发事实存在即完整读取对应模块正文及必要模板/案例，缺少判断不得开始对应专业工作；工具输出截断时必须续读。新增诊断对象或工作范围时，先补读新增适用模块。`shot-prompt-design/references/storyboard-previsualization.md#N2D-P12-M04` 人工预演模块已在 T02/T04/T05 无条件必读，不再是条件资源。模块编号、标题或摘要不能代替完整方法正文。
 
 ## 唯一正文与模块导航
 

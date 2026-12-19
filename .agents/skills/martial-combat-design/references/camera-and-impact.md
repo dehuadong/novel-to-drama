@@ -14,7 +14,7 @@
 
 ## 2. 专项视觉目标
 
-摄影设计先读取N2D-P11-MARTIAL-M01的镜头任务及N2D-P11-MARTIAL-M02已确认的动作事实，再选择当前真正需要强调的视觉信息：
+摄影设计先读取`martial-combat-design/references/core.md#N2D-P11-MARTIAL-M01`的镜头任务及`martial-combat-design/references/movement-and-weapon-choreography.md#N2D-P11-MARTIAL-M02`已确认的动作事实，再选择当前真正需要强调的视觉信息：
 
 | 视觉目标 | 观众需要理解的内容 | 依据与限制 |
 |---|---|---|

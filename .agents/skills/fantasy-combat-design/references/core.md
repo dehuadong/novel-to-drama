@@ -29,7 +29,7 @@
 | 问题 | 唯一方法归属 | 本模块的工作 |
 |---|---|---|
 | 术法、能量、元素材质、附着/脱体/持续效果 | N2D-P11-FANTASY-M02 | 确认机制与设计任务，调用对应方法 |
-| 超自然视觉证据、近身法武可见性、防护反馈 | N2D-P11-FANTASY-M03；摄影语法归 CAM | 提出观众必须看清的事实，不设计通用运镜 |
+| 超自然视觉证据、近身法武可见性、防护反馈 | `fantasy-combat-design/references/camera-and-close-action.md#N2D-P11-FANTASY-M03`；摄影语法归 CAM | 提出观众必须看清的事实，不设计通用运镜 |
 | 法阵、领域、巨物、群剑与宏观尺度 | N2D-P11-FANTASY-M04 | 明确尺度问题及已知空间事实 |
 | 玄幻群战、兽潮、超自然连续位移/形态变化 | N2D-P11-FANTASY-M05 | 判断是否触发专项方法，不接管群体空间 |
 | 法宝、超自然兵器、神通/招式与预设资源 | N2D-P11-FANTASY-M06 | 核对资产身份、能力依据及资源适用性 |
@@ -47,9 +47,9 @@
 
 ## 5. 状态、结果与责任源
 
-动态术法、实体变化、持续效果或跨镜继承，必须读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、共享状态模块 `N2D-P11-M07`、模板 `N2D-P11-TPL-STATE`、当前状态源稿及相关P10资产。专业包只提出有依据的状态事件；正式状态由 N2D-P11-M07 责任方确认并写回既有源稿。画外不可见不等于消失，切镜不重置状态，不另建术法状态账。
+动态术法、实体变化、持续效果或跨镜继承，必须读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、共享状态模块 ``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07``、模板 ``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE``、当前状态源稿及相关P10资产。专业包只提出有依据的状态事件；正式状态由 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 责任方确认并写回既有源稿。画外不可见不等于消失，切镜不重置状态，不另建术法状态账。
 
-外部召唤实体与人物自身巨化必须区分：前者保留施术者和实体的独立身份、位置及关系；后者由人物继承其已确认形态。具体尺度与领域方法交 N2D-P11-FANTASY-M04。任何永久环境变化、伤亡、胜负或能力升级均须有剧本/世界规则依据。
+外部召唤实体与人物自身巨化必须区分：前者保留施术者和实体的独立身份、位置及关系；后者由人物继承其已确认形态。具体尺度与领域方法交 `fantasy-combat-design/references/scale-and-domains.md#N2D-P11-FANTASY-M04`。任何永久环境变化、伤亡、胜负或能力升级均须有剧本/世界规则依据。
 
 ## 6. 诊改与审查边界
 

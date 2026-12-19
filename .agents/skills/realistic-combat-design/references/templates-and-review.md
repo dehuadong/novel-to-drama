@@ -28,7 +28,7 @@
 - 涉及REAL与N2D-ENTRY-P11-ACT/N2D-ENTRY-P11-BLOCK/N2D-ENTRY-P11-CAM/N2D-ENTRY-P11-EDIT/P10/N2D-P11-M07/P12之间的跨专业交接；
 - 检查REAL设计是否能正确映射到P11既有分镜、状态和空间记录。
 
-本模块是REAL设计输出和审查的必读资源；跨专业协作时同时遵循`N2D-P11-M09`及`professional-review-contract.md`；不意味着每次任务都要无条件装配N2D-P11-REAL-M01—N2D-P11-REAL-M05全部扩展内容。各模块按实际任务触发。
+本模块是REAL设计输出和审查的必读资源；跨专业协作时同时遵循``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09``及`professional-review-contract.md`；不意味着每次任务都要无条件装配`realistic-combat-design/references/core.md#N2D-P11-REAL-M01`—`realistic-combat-design/references/multi-person-scene-design.md#N2D-P11-REAL-M05`全部扩展内容。各模块按实际任务触发。
 
 ### 2.2 任务模式必须明确区分
 
@@ -107,7 +107,7 @@ P11完整文字分镜及其既有模板仍是设计源正本。REAL输出按任�
 | `N2D-P11-TPL-SPACE` | 多人或复杂空间任务按需引用场ID/资产版本、固定方位/垂直层级、门窗/通道/障碍/固定物/真实光源、人物初始位置/双地标/朝向/视线/姿态/事务、群体区域/实际人数密度、道具实例/承托、主要轴线/机位可用区及节拍路径/阻挡/接触/落点/场末变化 | 不把完整空间模板复制成REAL资产/调度正本；未知距离不编造测绘数值 |
 | `N2D-P11-TPL-PANEL`及`N2D-P11-M08` | 需要故事板/预演时引用真实panel_id→镜ID/相位/时刻映射、预演用途/风险、源版本和实际参考素材状态 | 不把面板边界当作切点，也不在REAL另造故事板模板 |
 | 现有场/节拍/镜/相位/动作对象 | 引用实际存在的稳定ID和既有映射 | 不创建平行镜头ID、动作ID或状态事件ID |
-| P11现有结构化对象字段 | 按已确认项目结构使用`scenes`、`beats`、`shots`、`phases`、`instances`、`state_events`、`panels`、`actions`及`camera`、`beat_refs`、`state_event_refs`、`source_refs`、`projection_ref`等现有字段；仅在当前schema和实际对象确实定义/提供时引用 | 不新增同义字段，不假设每个对象/任务都必须填写全部字段；自然语言模板栏目仍按`N2D-P11-TPL-SHOT`等现有正本填写 |
+| P11现有结构化对象字段 | 按已确认项目结构使用`scenes`、`beats`、`shots`、`phases`、`instances`、`state_events`、`panels`、`actions`及`camera`、`beat_refs`、`state_event_refs`、`source_refs`、`projection_ref`等现有字段；仅在当前schema和实际对象确实定义/提供时引用 | 不新增同义字段，不假设每个对象/任务都必须填写全部字段；自然语言模板栏目仍按``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT``等现有正本填写 |
 
 字段是否适用取决于实际任务。没有台词、动作、声音或状态变化时不虚构；模板中的预算时长未经测量不得称为实测。
 
@@ -231,7 +231,7 @@ N2D-P11-REAL-M06组织审查入口和责任归属，不以通用勾选表替代�
 | `N2D-P11-REAL-M04` | 角色视觉签名是否绑定具体角色，风格是否清晰、连贯且有变化依据 | 角色视觉签名、P10资产版本、导演决定 | N2D-P11-REAL-M04；静态外观问题回P10 |
 | `N2D-P11-REAL-M05` | 多人注意力锚点、主/次行动线、多轴空间、角色状态、辨识度和跨段关系是否清楚 | 多人场面设计、N2D-ENTRY-P11-BLOCK空间/群像、N2D-ENTRY-P11-ACT状态、N2D-P11-M07事件 | N2D-P11-REAL-M05；空间回N2D-ENTRY-P11-BLOCK、表演回N2D-ENTRY-P11-ACT、状态回N2D-P11-M07 |
 
-审查N2D-P11-REAL-M02/N2D-P11-REAL-M03/N2D-P11-REAL-M04/N2D-P11-REAL-M05时，必须先判断该类方法是否被当前任务触发。不得要求普通文戏补做无关格斗摄影、风格标签或多人调度检查。
+审查`realistic-combat-design/references/motion-and-feedback.md#N2D-P11-REAL-M02`/`realistic-combat-design/references/camera.md#N2D-P11-REAL-M03`/`realistic-combat-design/references/realistic-combat-style-index.md#N2D-P11-REAL-M04`/`realistic-combat-design/references/multi-person-scene-design.md#N2D-P11-REAL-M05`时，必须先判断该类方法是否被当前任务触发。不得要求普通文戏补做无关格斗摄影、风格标签或多人调度检查。
 
 ## 9. REAL诊断分类与责任回退
 

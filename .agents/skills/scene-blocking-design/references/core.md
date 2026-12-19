@@ -4,11 +4,11 @@
 
 BLOCK 负责获准行为在真实空间中的可执行性与人物关系的空间表达：站位、朝向、路径、遮挡、接触、群像和空间连续性。整场导演协调由 N2D-P11-M01 承担；直接调度请求进入 N2D-ENTRY-P11-BLOCK，按设计、诊断/授权修订、专业审查分别选择 N2D-P11-BLOCK-T01、N2D-P11-BLOCK-T02、N2D-P11-BLOCK-T03，不要求先完成整场任务。
 
-任何调度任务必须完整读取本核心和 N2D-P11-BLOCK-M07。核对实际获准剧本、场/节拍、源稿版本、导演目标、P10人物/场景/道具资产及固定结构、媒介/画幅、P11有效入口与事件。直接消费剧本遵循 storyboard-development/SKILL.md#N2D-ENTRY-P11 的 revision/SHA-256 引用契约。必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07 及 N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE；跨专业返修、影响分析和原任务恢复必须完整读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。
+任何调度任务必须完整读取本核心和 `scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`。核对实际获准剧本、场/节拍、源稿版本、导演目标、P10人物/场景/道具资产及固定结构、媒介/画幅、P11有效入口与事件。直接消费剧本遵循 storyboard-development/SKILL.md#N2D-ENTRY-P11 的 revision/SHA-256 引用契约。必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07 及 N2D-P11-TPL-STATE、N2D-P11-TPL-SPACE；跨专业返修、影响分析和原任务恢复必须完整读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。
 
 | 触发 | 必须完整读取 |
 |---|---|
-| 空间基准、初始站位、路径、可达性与复杂空间 | N2D-P11-BLOCK-M02；复杂空间文字不足或明确要求白模时必须读取 N2D-P10-M08 和 N2D-P10-TPL-WHITE-BLOCK |
+| 空间基准、初始站位、路径、可达性与复杂空间 | `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`；复杂空间文字不足或明确要求白模时必须读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 和 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK` |
 | 权力、亲疏、距离、对峙或空间控制 | N2D-P11-BLOCK-M03 |
 | 多人对话、群像、行为与事务 | N2D-P11-BLOCK-M04 |
 | 关键道具实例、持有、承托、转交与落点 | N2D-P11-BLOCK-M05 |
@@ -48,7 +48,7 @@ BLOCK 负责获准行为在真实空间中的可执行性与人物关系的空�
 
 ### 4.1 关系空间化
 
-按 N2D-P11-BLOCK-M03 用真实层级、中心与边缘、遮挡、距离、朝向、通道与实际行动条件外化既有关系。场初格局、实际变化及场末格局必须有依据；高位不天然代表强者，不凭台词情绪或摄影仰俯推断世界位置，不强制每场产生走位或权力逆转。向CAM提供需表达的关系，而非替它设计画框。
+按 `scene-blocking-design/references/power-geometry-and-relationships.md#N2D-P11-BLOCK-M03` 用真实层级、中心与边缘、遮挡、距离、朝向、通道与实际行动条件外化既有关系。场初格局、实际变化及场末格局必须有依据；高位不天然代表强者，不凭台词情绪或摄影仰俯推断世界位置，不强制每场产生走位或权力逆转。向CAM提供需表达的关系，而非替它设计画框。
 
 ### 4.2 动作节拍的空间因果
 
@@ -62,13 +62,13 @@ BLOCK 负责获准行为在真实空间中的可执行性与人物关系的空�
 
 按实际复杂度取用，不将五项强拆为五镜、不为静态节拍虚构路径或接触。复杂影视动作必须读取相应 REAL/MARTIAL/FANTASY 专业方法及必要共享动作构思方法；BLOCK 只处理空间条件和结果承接。普通行动不可穿越固定实体、无因瞬移或悬浮；超常位移依获准机制和实际起终事实，不擅加效果。不提供现实伤害操作方法。
 
-涉及道具持有、换手、交接、穿戴、拾放及损毁，完整读取 N2D-P11-BLOCK-M05：同一实例、实际手位/承托、前后态和落点有依据，接稳后才能松手，放置先接触支承面再释放；容器真实可进入，画外不等于消失。落点受阻回责任方，不擅移物件；残损状态和实际部件依有效事件继承，具体机制及结果交对应专业。
+涉及道具持有、换手、交接、穿戴、拾放及损毁，完整读取 `scene-blocking-design/references/prop-interaction-and-state.md#N2D-P11-BLOCK-M05`：同一实例、实际手位/承托、前后态和落点有依据，接稳后才能松手，放置先接触支承面再释放；容器真实可进入，画外不等于消失。落点受阻回责任方，不擅移物件；残损状态和实际部件依有效事件继承，具体机制及结果交对应专业。
 
 ### 4.3 对话与群像
 
 按说话者→实际接收者→反应者核实谁听得见、看得到、何时知情；无第三方不增人，反应可在画外、同框或获准反应镜表达，不强制每句切镜。ACT 确认具体表演，CAM 确认实际取景，导演/EDIT 决定镜组及切点。
 
-按当前节拍区分主要信息/行动主体、必要次级反应和背景活动；不限定固定人数、逐人独立动作或错峰。涉及群像须完整读取 N2D-P11-BLOCK-M04 的 A/B/C、R/P/S、事务及停顿恢复方法。群体已确认在场与当前不入画必须分别处理，不能因公共空间、动作戏、竖屏或特写默认有人或无人；有依据的静止、同步或持续事务均成立。
+按当前节拍区分主要信息/行动主体、必要次级反应和背景活动；不限定固定人数、逐人独立动作或错峰。涉及群像须完整读取 `scene-blocking-design/references/crowd-behavior-direction.md#N2D-P11-BLOCK-M04` 的 A/B/C、R/P/S、事务及停顿恢复方法。群体已确认在场与当前不入画必须分别处理，不能因公共空间、动作戏、竖屏或特写默认有人或无人；有依据的静止、同步或持续事务均成立。
 
 ## 5. 连续性与镜头策略证据
 
@@ -89,7 +89,7 @@ BLOCK 负责获准行为在真实空间中的可执行性与人物关系的空�
 
 - 真实空间方案由 BLOCK 负责，固定拓扑/资产身份错误回P10；动态状态由 N2D-P11-M07 维护。
 - CAM负责机位、画框、轴线与投影，ACT负责具体表演，动作专业确认机制及结果，DIR负责叙事分析；整场导演取舍归 N2D-P11-M01，实际切点归导演/EDIT。
-- 用户或获准任务明确选择预演交付时，完整读取 N2D-P11-M08、N2D-P11-TPL-PANEL，保持镜/相位/面板映射。
+- 用户或获准任务明确选择预演交付时，完整读取 `storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08`、`storyboard-development/references/storyboard-and-previs.md#N2D-P11-TPL-PANEL`，保持镜/相位/面板映射。
 - P12仅转译已确认位置、路径、可见投影与状态引用；内部图表、坐标及专业说明不直接投喂。P13处理实际声音需要，P14进行综合验收，均不反改上游事实。
 
 诊断按实际场/节拍/镜/相位与版本→症状→直接证据→首次分歧→最小候选→责任/影响→复验。初态、路径、关系、接触、群像、实例、后态及投影分别核对。纯诊断/审查不写回；实际剧情或冻结事实有疑点交用户裁定。获准修订只改责任源和授权对象，更新实际 revision、使用既有 project affected 核对受影响镜、相位、状态、面板及下游引用；按原判据复验并恢复原任务。不重做无关成果，未知依赖明确未验证。

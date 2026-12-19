@@ -112,7 +112,7 @@ P11 主产物：artifact_id｜record_id｜revision｜真实路径
 
 ## 4. 叙事视角与聚焦
 
-方法正本：`N2D-P11-DIR-M02`；涉及观众/人物知识差时同时读取 `N2D-P11-DIR-M03`。摄影观察位置与镜间视点实现分别归 CAM/EDIT，不在此模板中设计摄影参数或切点。
+方法正本：``director-narrative-design/references/narrative-perspective.md#N2D-P11-DIR-M02``；涉及观众/人物知识差时同时读取 ``director-narrative-design/references/audience-information-and-suspense.md#N2D-P11-DIR-M03``。摄影观察位置与镜间视点实现分别归 CAM/EDIT，不在此模板中设计摄影参数或切点。
 
 ```text
 ## DIR｜叙事视角与聚焦
@@ -154,7 +154,7 @@ P11 主产物：artifact_id｜record_id｜revision｜真实路径
 
 ## 6. 观众情绪与张力路径
 
-方法正本：`N2D-P11-DIR-M05`；需要分析戏剧行动时读取 `N2D-P11-DIR-M04`，信息差驱动时读取 `N2D-P11-DIR-M03`。不得评分或把人物情绪等同观众体验。
+方法正本：``director-narrative-design/references/audience-emotion-and-tension.md#N2D-P11-DIR-M05``；需要分析戏剧行动时读取 ``director-narrative-design/references/dramatic-action-and-beats.md#N2D-P11-DIR-M04``，信息差驱动时读取 ``director-narrative-design/references/audience-information-and-suspense.md#N2D-P11-DIR-M03``。不得评分或把人物情绪等同观众体验。
 
 ```text
 ## DIR｜观众情绪与张力路径

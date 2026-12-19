@@ -2,7 +2,7 @@
 
 ## 1. 职责与调用
 
-本模块规定ACT交付、诊断、审查和复验的最小契约；不重复ACT核心及专项表演方法，也不替代P11整场审查。所有ACT任务必读 N2D-P11-ACT-M01、N2D-P11-ACT-M06；其他方法按 SKILL.md 中的明确触发条件装配。
+本模块规定ACT交付、诊断、审查和复验的最小契约；不重复ACT核心及专项表演方法，也不替代P11整场审查。所有ACT任务必读 `acting-performance-design/references/core.md#N2D-P11-ACT-M01`、`acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`；其他方法按 SKILL.md 中的明确触发条件装配。
 
 涉及动态世界状态时读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`；涉及跨专业返修、授权、影响分析或原任务恢复时读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。
 

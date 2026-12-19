@@ -36,7 +36,7 @@
 | 涉及人物/道具位置、朝向、姿态、持有、伤损、环境变化或跨镜状态继承 | N2D-P11-M07、N2D-P11-TPL-STATE及 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT` |
 | 涉及机位、景别、摄影几何、光学、运镜、构图、画幅或摄影连续性 | N2D-ENTRY-P11-CAM对应方法及 `cinematography-design/references/camera-core.md#N2D-P11-CAM-M01` |
 | 涉及人物意图、表情、对白、听戏或反应表演 | N2D-ENTRY-P11-ACT对应方法 |
-| 涉及空间路径、可达性、群像位置或多人关系 | N2D-ENTRY-P11-BLOCK对应方法；多人动作另读N2D-P11-REAL-M05 |
+| 涉及空间路径、可达性、群像位置或多人关系 | `scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK`对应方法；多人动作另读`realistic-combat-design/references/multi-person-scene-design.md#N2D-P11-REAL-M05` |
 | 涉及角色动作视觉签名或风格一致性 | N2D-P11-REAL-M04及相关P10人物资产 |
 | 涉及动作镜头专业审查、跨专业转交或授权修订后的复验 | N2D-P11-REAL-M06及 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 | 需要生成提示词或模型适配 | P12对应模型契约与提示词方法；P11只提供已批准的动作/镜头意图 |

@@ -1,22 +1,22 @@
 # N2D-P11-FANTASY-M07｜玄幻专业模板、诊改与审查
 
 ## 1. 任务装配
-设计交付、诊断、修订和审查必须完整读取本文件、N2D-P11-FANTASY-M01、实际对象及其正式剧本定位、P10资产/风格版本和相关P11源稿。三类任务可独立调用，不要求从项目初始阶段重跑。
+设计交付、诊断、修订和审查必须完整读取本文件、`fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`、实际对象及其正式剧本定位、P10资产/风格版本和相关P11源稿。三类任务可独立调用，不要求从项目初始阶段重跑。
 | 任务 | 执行与权限 |
 |---|---|
-| N2D-P11-FANTASY-T01 | 设计：先确定戏剧任务与机制，按下述触发读取专业资源，完成现有模板字段；仅写授权的专业设计 |
+| `fantasy-combat-design/SKILL.md#N2D-P11-FANTASY-T01` | 设计：先确定戏剧任务与机制，按下述触发读取专业资源，完成现有模板字段；仅写授权的专业设计 |
 | N2D-P11-FANTASY-T02 | 诊改：定位证据、责任及影响，提出修复方案；纯诊断不写回，明确授权修订后执行第5节 |
 | N2D-P11-FANTASY-T03 | 审查：逐项检查实际交付及证据，报告覆盖范围、问题、建议与未验证项，不写回 |
-- 能量、术法、媒介设计或相关问题必读 N2D-P11-FANTASY-M02。
-- 玄幻摄影或近身表现必读 N2D-P11-FANTASY-M03 及 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01（含第10节）。
+- 能量、术法、媒介设计或相关问题必读 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`。
+- 玄幻摄影或近身表现必读 `fantasy-combat-design/references/camera-and-close-action.md#N2D-P11-FANTASY-M03` 及 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01（含第10节）。
 - 法阵、巨物、领域、群剑必读 N2D-P11-FANTASY-M04 的 scale-and-domains.md ；群剑或常规阵法必读 sword-swarms-and-formations.md，水墨特效必读 ink-vfx.md；大招级剑阵或法相组合必须同时读 ultimate-arrays.md。
-- 群战、武器变形与群体压力必读 N2D-P11-FANTASY-M05；群体空间与战线调度必须调用BLOCK完整对应方法；法宝、招式必读 arsenal.md，角色签名、场景或风格预设必读 presets.md，均属 N2D-P11-FANTASY-M06。
+- 群战、武器变形与群体压力必读 `fantasy-combat-design/references/battlefield.md#N2D-P11-FANTASY-M05`；群体空间与战线调度必须调用BLOCK完整对应方法；法宝、招式必读 arsenal.md，角色签名、场景或风格预设必读 presets.md，均属 N2D-P11-FANTASY-M06。
 - 复杂动作、因果或负载问题必读 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD，以及独立模板资源 N2D-P11-TPL-ACTION。
-- 状态触发必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-M07、N2D-P11-TPL-STATE、当前状态源与资产。
-- 跨专业审查、授权、回退、影响及复验必读 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT；整场审查必读 N2D-P11-M09。单一专业审查不得以共享契约代替本文件。
+- 状态触发必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、当前状态源与资产。
+- 跨专业审查、授权、回退、影响及复验必读 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT；整场审查必读 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`。单一专业审查不得以共享契约代替本文件。
 
 ## 2. 七类现有模板的玄幻专业映射
-以下是现有模板的专业填写方法，不新增字段schema、平行模板或台账。使用某模板时必须读取其完整正本；BEAT、ACTION分别见 storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01、storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD（动作模板资源：N2D-P11-TPL-ACTION）；SHOT、SPACE、STATE、PANEL见 storyboard-and-state-templates.md；VFX见本文件中的 N2D-P11-TPL-VFX 正本。
+以下是现有模板的专业填写方法，不新增字段schema、平行模板或台账。使用某模板时必须读取其完整正本；BEAT、ACTION分别见 storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01、storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD（动作模板资源：N2D-P11-TPL-ACTION）；SHOT、SPACE、STATE、PANEL见 storyboard-and-state-templates.md；VFX见本文件中的 `fantasy-combat-design/references/templates-and-review.md#N2D-P11-TPL-VFX` 正本。
 | 模板 | 触发及填写方法 | 验收输出 |
 |---|---|---|
 | N2D-P11-TPL-BEAT | 场次或节拍设计：定位剧本、角色目标/障碍、术法的叙事作用、情绪与出口 | 不用大招替代剧情转折；非战斗术法也有明确叙事任务 |
@@ -25,8 +25,8 @@
 | N2D-P11-TPL-SPACE | 法阵、领域、巨物、群战或空间依赖：固定基准、阵眼/边界/层级、实体位置/朝向、路径、遮挡、参照物、群体区域 | 世界位置与画面位置分离；不虚构地标、数量、尺寸或破坏 |
 | N2D-P11-TPL-STATE | 有状态变化或连续性依赖：引用入口、实体、前态、原因、后态、顺序、继承范围 | 仅提议实际变化；正式事件由 N2D-P11-M07 确认维护 |
 | N2D-P11-TPL-PANEL | 用户要求预演或复杂空间/动作风险需可视化：记录用途、源版本、格到镜/相位映射、真实参考状态；逐格独立表达 | 不强制格数；不把面板变成切点；未提供图可用文字，不虚称挂载 |
-| N2D-P11-TPL-VFX | 有明确术法/异象/VFX事件时，读取本文件下方的唯一模板正本；静态VFX资产仍归P10 | 概念/结构/渲染分离；普通物理动作不强制VFX；未知能力不补数值 |
-静态光点、幻象等只填写适用字段；复杂特效才选择多层结构。七态动作相位是候选词汇，不是七镜配额。剧情推演格、人工预演、线稿及动作专项预演均复用现有面板映射；需要这些产物时必读 N2D-P11-M08 对应方法。P11不建立P12生成段ID或模型时间域。
+| `fantasy-combat-design/references/templates-and-review.md#N2D-P11-TPL-VFX` | 有明确术法/异象/VFX事件时，读取本文件下方的唯一模板正本；静态VFX资产仍归P10 | 概念/结构/渲染分离；普通物理动作不强制VFX；未知能力不补数值 |
+静态光点、幻象等只填写适用字段；复杂特效才选择多层结构。七态动作相位是候选词汇，不是七镜配额。剧情推演格、人工预演、线稿及动作专项预演均复用现有面板映射；需要这些产物时必读 `storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08` 对应方法。P11不建立P12生成段ID或模型时间域。
 
 ## 3. 十二项玄幻专业审查
 每项按实际对象标记通过、已确认缺陷、待核实疑点、优化建议、用户裁定或不适用，并附证据；不得将未验证当通过。

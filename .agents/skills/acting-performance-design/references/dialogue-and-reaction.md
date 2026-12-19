@@ -2,7 +2,7 @@
 模块锚点：N2D-P11-ACT-M03
 
 ## 1. 入口与原文保护
-存在对白、听者、多人对话、台词重音或听戏反应时必须完整读取本文件、N2D-P11-ACT-M01、正式剧本原文及通用分镜台词和镜头规则。涉及稳定表演档案或身体事务时必读 N2D-P11-ACT-M02；所有交付与诊改审查必读 N2D-P11-ACT-M06。先核对说话人、听者、在场与入画关系、台词顺序、标点、既有声线事实、入口姿态及道具状态。
+存在对白、听者、多人对话、台词重音或听戏反应时必须完整读取本文件、`acting-performance-design/references/core.md#N2D-P11-ACT-M01`、正式剧本原文及通用分镜台词和镜头规则。涉及稳定表演档案或身体事务时必读 `acting-performance-design/references/character-performance.md#N2D-P11-ACT-M02`；所有交付与诊改审查必读 `acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`。先核对说话人、听者、在场与入画关系、台词顺序、标点、既有声线事实、入口姿态及道具状态。
 台词逐字保留，包括标点、称谓、重复、断句、语种和说话人。无台词不补词。原有OS、旁白、画外对白与现场发声分开，画外声音不等于新增内心独白。允许同一发言跨镜承载，按原文位置分配，合并核对后必须恢复完整原文；不能将切镜误作说话人变化或额外停顿。新增、删改、重排台词须回剧本责任源取得授权。台词分配使用既有P11 scenes/beats/shots/actions及正式模板，不新增重音字段或独立台词库。
 
 ## 2. 标点到表演与重音
@@ -62,7 +62,7 @@
 | 环境空镜 | 实际环境提供留白、信息或声桥 |
 | 光影变化 | 已确认光源及变化承担叙事，不凭空重打光 |
 | 反应局部 | 肩部、背影或持物变化比正脸更适合当前意图 |
-优先选择有叙事功能的人物承载，非人物镜头不按比例插入。长独白、宣判、静场、空间调度或连续行动可保留长镜，说明保留理由及持续表演状态；静止本身有戏剧意义时不强加微运镜。切换镜头必须有信息、关系、情绪或空间功能。已完成动作不因切镜重演；真实状态变化或连续性依赖必读 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、N2D-P11-M07、N2D-P11-TPL-STATE 及实际状态源。
+优先选择有叙事功能的人物承载，非人物镜头不按比例插入。长独白、宣判、静场、空间调度或连续行动可保留长镜，说明保留理由及持续表演状态；静止本身有戏剧意义时不强加微运镜。切换镜头必须有信息、关系、情绪或空间功能。已完成动作不因切镜重演；真实状态变化或连续性依赖必读 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE` 及实际状态源。
 
 ## 6. 对话回合与节奏
 | 段落性质 | 选择方法 |
@@ -80,7 +80,7 @@
 台词前、中、后三拍作为可选分析：开口前的生理准备与注意力，中段的重音及呼吸联动，句末的余态与下一次回应；不强制每句吸气、吞咽或固定静默时长。潜台词依据剧本或用户确认的人物意图，选择语言与行为一致或反差；不凭神态反推新剧情。P11记录完整行为因果，P12只转译实际可见动作、语气与必要时序，不把内部分析当投喂台词。
 
 ## 8. 交付与诊改
-使用 N2D-P11-TPL-BEAT、N2D-P11-TPL-SHOT 时必须读取相应模板正本。动作设计同时核对 `acting-performance-design/references/core.md#N2D-P11-ACT-M01`（人物表演核心方法）中的现有行为接口。逐句核对原文、说话人、语义焦点、神态/动作依据、听者信息时序、画面可见性、声线、事务及余态；逐段核对镜头承载、回合节奏、切点功能、状态连续性及实际模型约束。重大情绪递进必读 N2D-P11-ACT-M04；精细表情触发必读 N2D-P11-ACT-M05。纯诊断不写回，授权修订必读 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT，按责任源、project affected及原任务复验处理。不得将专业候选库或原创案例宣称为实拍结果。
+使用 `storyboard-development/references/director-decision-and-beats.md#N2D-P11-TPL-BEAT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT` 时必须读取相应模板正本。动作设计同时核对 `acting-performance-design/references/core.md#N2D-P11-ACT-M01`（人物表演核心方法）中的现有行为接口。逐句核对原文、说话人、语义焦点、神态/动作依据、听者信息时序、画面可见性、声线、事务及余态；逐段核对镜头承载、回合节奏、切点功能、状态连续性及实际模型约束。重大情绪递进必读 `acting-performance-design/references/emotion-and-choreography.md#N2D-P11-ACT-M04`；精细表情触发必读 `acting-performance-design/references/facs-and-micro-expression.md#N2D-P11-ACT-M05`。纯诊断不写回，授权修订必读 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT，按责任源、project affected及原任务复验处理。不得将专业候选库或原创案例宣称为实拍结果。
 
 ## 9. 原创虚构文本案例
 

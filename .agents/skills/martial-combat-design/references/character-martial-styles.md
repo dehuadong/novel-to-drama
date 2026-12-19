@@ -117,7 +117,7 @@
 
 | 来源类别 | 覆盖范围 | N2D-P11-MARTIAL-M04处理 |
 |---|---|---|
-| 基础兵器/徒手动作 | 剑、刀、枪、拳掌/体术、锁链/软兵、拔刀/居合 | 作为类别检索入口；具体动作因果、节拍与连续性读取N2D-P11-MARTIAL-M02 |
+| 基础兵器/徒手动作 | 剑、刀、枪、拳掌/体术、锁链/软兵、拔刀/居合 | 作为类别检索入口；具体动作因果、节拍与连续性读取`martial-combat-design/references/movement-and-weapon-choreography.md#N2D-P11-MARTIAL-M02` |
 | 基础法术 | 雷、火、冰、风、土、空间、神识及体修法术等超自然类别 | 不纳入普通武侠招式资源；调用N2D-ENTRY-P11-FANTASY |
 | 大型法阵 | 符文阵、领域、超自然剑阵等 | 调用N2D-ENTRY-P11-FANTASY；物理多人兵器队形由N2D-P11-MARTIAL-M05/N2D-ENTRY-P11-BLOCK处理 |
 | 扩展兵器动作 | 刀、剑、枪、徒手、软兵/伞等扩展动作范例 | 只提取类别、动作意图和风格适配线索；不复刻具体现实伤害步骤 |
@@ -155,7 +155,7 @@
 
 ### 案例B：沉重压迫型刀客
 
-角色持有的刀及其外观已由P10确定。N2D-P11-MARTIAL-M04选择“沉重压迫型”候选，关注动作轮廓、停顿和兵器重量感；N2D-P11-MARTIAL-M02负责动作短语和连续性。场景是否留下痕迹、物件是否破坏，必须有剧本和N2D-P11-M07状态依据，不因“重”而自动增加破坏。
+角色持有的刀及其外观已由P10确定。`martial-combat-design/references/martial-combat-index.md#N2D-P11-MARTIAL-M04`选择“沉重压迫型”候选，关注动作轮廓、停顿和兵器重量感；`martial-combat-design/references/movement-and-weapon-choreography.md#N2D-P11-MARTIAL-M02`负责动作短语和连续性。场景是否留下痕迹、物件是否破坏，必须有剧本和`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`状态依据，不因“重”而自动增加破坏。
 
 ### 案例C：灵巧控制型软兵器角色
 

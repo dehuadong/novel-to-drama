@@ -103,7 +103,7 @@
 3. 四件套中哪些内容有事实依据？
 4. 属于试探、对峙、追逐、保护、压制、撤离、群体行动或其他戏型？
 5. 各镜头/镜组向观众交代什么？
-6. 哪些动作结果必须可见，哪些可以省略？具体动作细节交N2D-P11-MARTIAL-M02。
+6. 哪些动作结果必须可见，哪些可以省略？具体动作细节交`martial-combat-design/references/movement-and-weapon-choreography.md#N2D-P11-MARTIAL-M02`。
 7. 结果、人物反应、空间/状态是否连续？摄影交N2D-P11-MARTIAL-M03/N2D-ENTRY-P11-CAM，剪辑交N2D-ENTRY-P11-EDIT。
 8. 未知事实、护栏适用、模型依赖、P10资产和下游影响是否已标记？
 
@@ -158,7 +158,7 @@
 | 生成段/模型能力/提示词编译 | P12当前有效模型契约 |
 | 声音制作 | P13对应专业方法 |
 
-涉及复杂动作因果、多个事件、节奏/负载时读取共享`combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`；涉及动态状态读取`world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`及`N2D-P11-TPL-STATE`；涉及跨专业审查、授权、影响分析和复验读取`professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。不复制共享方法、模板或事实源。
+涉及复杂动作因果、多个事件、节奏/负载时读取共享`combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`；涉及动态状态读取`world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`及``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE``；涉及跨专业审查、授权、影响分析和复验读取`professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。不复制共享方法、模板或事实源。
 
 ## 10. 诊断、修订与审查闭环
 
