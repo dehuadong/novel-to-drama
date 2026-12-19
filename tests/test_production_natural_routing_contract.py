@@ -1,0 +1,69 @@
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SKILLS = ROOT / ".agents" / "skills"
+
+PROFESSIONAL = (
+    "acting-performance-design", "cinematography-design", "scene-blocking-design",
+    "editing-and-transition-design", "realistic-combat-design", "martial-combat-design",
+    "fantasy-combat-design", "director-narrative-design",
+)
+STAGES = (
+    "visual-asset-prompt-design", "storyboard-development", "shot-prompt-design",
+    "audio-editing-design", "ai-production-prompt-development",
+)
+
+
+class ProductionNaturalLanguageRoutingContractTests(unittest.TestCase):
+    def test_all_professional_entries_route_results_through_object_and_layer(self):
+        for name in PROFESSIONAL:
+            text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+            with self.subTest(skill=name):
+                self.assertIn("**自然语言局部修订入口。**", text)
+                self.assertIn("p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING", text)
+                self.assertIn("对象、版本及修改层", text)
+                self.assertIn("只读诊断不写回", text)
+                self.assertIn("明确授权", text)
+                self.assertIn("对象或授权不足", text)
+                self.assertIn("责任不在本专业", text)
+
+    def test_all_stage_entries_route_results_without_keyword_dispatch(self):
+        for name in STAGES:
+            text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+            with self.subTest(skill=name):
+                self.assertIn("**自然语言", text)
+                self.assertIn("对象", text)
+                self.assertTrue("只诊断" in text or "只做审查" in text)
+                self.assertIn("授权", text)
+
+    def test_controller_and_shared_routing_define_scope_and_clarification(self):
+        controller = (SKILLS / "storyboard-director/SKILL.md").read_text(encoding="utf-8")
+        routing = (SKILLS / "storyboard-director/references/p11-horizontal-routing.md").read_text(encoding="utf-8")
+        self.assertIn("**从结果描述定位修改层。**", controller)
+        self.assertIn("对象或修改层歧义", controller)
+        self.assertIn("不要求内部编号", controller)
+        self.assertIn("**请求定位与修改层。**", routing)
+        self.assertIn("N2D-P12-T04", routing)
+        self.assertIn("N2D-P11-CAM-T02", routing)
+        self.assertIn("只诊断、问原因或“先看看”只读", routing)
+        self.assertIn("只复核实际受影响下游", routing)
+        self.assertIn("专业入口直接受理", routing)
+
+    def test_five_stage_entries_name_their_specific_fact_sources(self):
+        expected = {
+            "visual-asset-prompt-design": ("四格身份母版", "八格细节板", "N2D-P10-T03", "N2D-P10-T04", "N2D-P10-T02"),
+            "storyboard-development": ("N2D-P12-T04", "N2D-P11-CAM-T02", "BLOCK", "EDIT"),
+            "shot-prompt-design": ("N2D-P12-T04", "P13", "P10"),
+            "audio-editing-design": ("voice-profile", "P11 EDIT", "P12"),
+            "ai-production-prompt-development": ("P10/P11/P12/P13", "不能由 P14 直接改上游"),
+        }
+        for name, needles in expected.items():
+            text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")
+            for needle in needles:
+                with self.subTest(skill=name, needle=needle):
+                    self.assertIn(needle, text)
+
+
+if __name__ == "__main__":
+    unittest.main()
