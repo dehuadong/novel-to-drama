@@ -5,7 +5,7 @@
       "id": "storyboard-director-entry",
       "path": "storyboard-director/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-ENTRY-STORYBOARD-DIRECTOR"
     },
     {
@@ -92,7 +92,7 @@
       "id": "p10-entry",
       "path": "visual-asset-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-ENTRY-P10"
     },
     {
@@ -303,7 +303,7 @@
       "id": "n2d-p11-t04",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P11-T04",
       "dependencies": ["production-delivery-contract"]
     },
@@ -311,7 +311,7 @@
       "id": "n2d-p11-t05",
       "path": "storyboard-development/SKILL.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P11-T05",
       "dependencies": ["production-delivery-contract"]
     },
@@ -400,7 +400,7 @@
       "id": "p12-entry",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-ENTRY-P12"
     },
     {
@@ -511,7 +511,7 @@
       "id": "p13-entry",
       "path": "audio-editing-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-ENTRY-P13"
     },
     {
@@ -578,7 +578,7 @@
       "id": "p14-entry",
       "path": "ai-production-prompt-development/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-ENTRY-P14"
     },
     {
@@ -667,7 +667,7 @@
       "id": "p11-act-entry",
       "path": "acting-performance-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-ENTRY-P11-ACT",
       "include_nested_anchors": true
     },
@@ -1143,7 +1143,7 @@
       "id": "p11-cam-entry",
       "path": "cinematography-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-ENTRY-P11-CAM",
       "include_nested_anchors": true
     },
@@ -1151,7 +1151,7 @@
       "id": "p11-block-entry",
       "path": "scene-blocking-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-ENTRY-P11-BLOCK",
       "include_nested_anchors": true
     },
@@ -1159,7 +1159,7 @@
       "id": "p11-edit-entry",
       "path": "editing-and-transition-design/SKILL.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-ENTRY-P11-EDIT",
       "include_nested_anchors": true
     },
@@ -1765,7 +1765,7 @@
       "id": "p11-horizontal-routing",
       "path": "storyboard-director/references/p11-horizontal-routing.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
       "anchor": "N2D-P11-HORIZONTAL-ROUTING"
     },
     {
