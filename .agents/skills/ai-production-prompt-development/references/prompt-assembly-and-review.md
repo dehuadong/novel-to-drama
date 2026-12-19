@@ -70,7 +70,7 @@
 
 `sound_bridge` 是 `{"required": false}` 时明确不用声桥／合法硬切；`{"required": true, "edit_link_ref": <P13 edit_link Ref>}` 时，链接必须解析到两端正是本对的 P13 edit_link，且该记录的 `bridge` 通过 N2D-P13-M04 的结构校验。缺端给出 BOUNDARY_ENDPOINT_MISSING；无匹配版给出 BOUNDARY_ENDPOINT_VERSION_MISMATCH；顺序不邻接、漏对或重复给 BOUNDARY_PAIR_NOT_ADJACENT／BOUNDARY_PAIR_MISSING／BOUNDARY_PAIR_DUPLICATE；指定声桥解析失败或两端不符给 BOUNDARY_SOUND_BRIDGE_BROKEN。跨 UNIT 两端均须 pin 实际 revision；范围外前件未提供时标依赖，不把边界记为已核。
 
-计划、实际绑定、成片观看和听审分开报告。无真实媒体只核对计划／绑定；单张尾帧或文字 bridge 不能证明运动、声音连续。动作、轴线、遮挡恢复、情绪、信息与听感由专业复核判断。
+计划、实际绑定、成片观看和听审分开报告。无真实媒体只核对计划／绑定；单张尾帧或文字 bridge 不能证明运动、声音连续。动作、轴线、遮挡恢复、情绪、信息与听感由专业复核判断。 “重放动作”、把回顾重复计入现实线、动作进度或手位与出口口径冲突等，不得靠关键词自动通过；须对照批准镜序、状态出口／入口和动作相位，能确认的写证据，不能确认的保持 needs_review 或 not_verified。
 <!-- N2D-P14-M04 -->
 ## 5. 视频提示词审查
 
