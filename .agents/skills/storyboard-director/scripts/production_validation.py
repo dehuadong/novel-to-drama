@@ -45,6 +45,54 @@ def paired_registration_checks(root, project, state, phase, workline, manifest_p
     return checks
 
 
+
+def video_release_checks(config_path, data, workline, phase):
+    """Recompute the P12 model/capacity gate from actual registered segments."""
+    if int(phase[1:]) < 12 or "P12" not in data["scope"]["enabled_phases"]:
+        return []
+    from production_state import ConfigError
+    checks = []
+    reference = data.get("production_spec", {}).get("video_model")
+    if not isinstance(reference, dict):
+        checks.append({"id": "VIDEO_MODEL_CONFIRMED", "status": "FAIL",
+                       "diagnostic": {"code": "VIDEO_MODEL_CONFIRMATION_REQUIRED",
+                                      "detail": "production_spec.video_model must record user confirmation or an explicit default execution path"}})
+    else:
+        from production_resources import resolve_video_model
+        try:
+            selection = resolve_video_model(project_config=data)
+        except ConfigError as exc:
+            checks.append({"id": "VIDEO_MODEL_CONFIRMED", "status": "FAIL",
+                           "diagnostic": {"code": exc.code, "detail": str(exc)}})
+        else:
+            checks.append({"id": "VIDEO_MODEL_CONFIRMED",
+                           "status": "PASS" if selection["status"] == "registered" else "FAIL",
+                           "model_key": selection["key"], "model_status": selection["status"]})
+    from production_project import records as read_records
+    from production_compile import compile_registered
+    _, _, rows, _ = read_records(config_path, workline)
+    segments = [r for r in rows if r["kind"] == "generation_segment"
+                and r["scope"].get("workline") == workline]
+    if not segments:
+        checks.append({"id": "VIDEO_CAPACITY", "status": "UNVERIFIED",
+                       "diagnostic": {"code": "NO_GENERATION_SEGMENTS",
+                                      "detail": "no registered P12 generation_segment to evaluate"}})
+    for row in segments:
+        try:
+            result, _ = compile_registered("video", config_path, workline,
+                                            row["source_locator"]["artifact_id"], row["id"])
+        except (ConfigError, ValueError, KeyError, TypeError) as exc:
+            checks.append({"id": "VIDEO_CAPACITY", "status": "FAIL", "record_id": row["id"],
+                           "diagnostic": {"code": getattr(exc, "code", "VIDEO_CAPACITY_FAILED"),
+                                          "detail": str(exc)},
+                           **({"capacity_match": exc.capacity_match}
+                              if getattr(exc, "capacity_match", None) is not None else {})})
+        else:
+            capacity = result.get("capacity_match", {})
+            checks.append({"id": "VIDEO_CAPACITY",
+                           "status": "PASS" if capacity.get("status") == "satisfied" else "FAIL",
+                           "record_id": row["id"], "capacity_match": capacity})
+    return checks
 def validate_configured(config_path, part, phase, workline=None, *, project_manifest=None, paired_artifacts=None):
     from production_state import ConfigError, inside, load_config, read_json, script_path, checked_state
     data, root = load_config(config_path)
@@ -88,6 +136,8 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
             for issue in diagnostics:
                 checks.append({"id":issue["code"],"status":"FAIL" if issue["code"] in blocking else "UNVERIFIED",
                                "diagnostic":issue})
+    if part == "production" and phase not in ("P10", "P11") and workline:
+        checks.extend(video_release_checks(config_path, data, workline, phase))
     return {"project_id": data["production_project_id"], "part": part, "phase": phase, "checks": checks}
 
 

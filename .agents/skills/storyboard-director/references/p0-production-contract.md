@@ -19,7 +19,7 @@ P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格
 
 ## N2D-VIDEO-MODEL-REFERENCE｜已有视频模型引用
 
-`production_spec.video_model` 是可选引用对象，只在项目已确认视频模型或已有明确默认执行路径时登记，例如 `{"model_key":"实际注册标识","source":"confirmed"}`。source 为 `confirmed`（已确认）或 `default_execution_path`（已有默认执行路径），不是由注册表位置推断的默认值。无依据时省略整个字段，不要求新增模型选择或写入 open_questions；不在此字段复制能力、候选或平台参数。已确认来源的变更遵循原项目配置的授权规则。
+`production_spec.video_model` 是进入 P12 前必须已登记的视频模型决策，例如 `{"model_key":"实际注册标识","source":"confirmed"}`。source 为 `confirmed`（用户确认）或 `default_execution_path`（已有明确且经用户授权的默认执行路径）；它不是由注册表位置或能力排序推断的默认值。P0-B 可在用户未决定时暂不写该字段，但 N2D-P12-T01 开始前必须向用户确认一个已注册模型并回写配置；未登记时 task 必须返回 NEEDS_DECISION，不得自行代选，不得把容量未知当作可继续出投喂稿。不在此字段复制能力、候选或平台参数；已确认来源的变更遵循原项目配置的授权规则。
 
 视频任务使用当前项目配置中的引用，与 task context.model_adapter 或生成段 segment.model_key 的显式引用核对；一致时保留两项来源，不一致报告冲突，不静默覆盖。非视频任务不解析视频模型。能力由统一注册表读取，未指定或未注册均不得推断能力。下游只读继承，不回写项目配置。
 
@@ -49,9 +49,9 @@ SC 为六位稳定正整数，镜为 SC000001-SH0001，段为 SEG000001，UNIT �
 
 ### 多集布局（`scene_unit_map`）
 
-`inventory.unit_ids` 承载工作线内的 UNIT（如 EP0001）。存在多个 UNIT、任一 UNIT 为 `EPxxxx`，或已提供 `scene_unit_map` 时，必须提供显式 `scene_unit_map`：对象键恰为 `inventory.scene_ids`，值为对应 `unit_ids` 之一，且全部 `unit_ids` 均被使用。不得从文件名反推集属，也不得把 workline 当集号或每集另建工作线。
+`inventory.unit_ids` 承载工作线内的 UNIT（如 EP0001）。存在多个 UNIT，或已提供 `scene_unit_map` 时，必须提供显式映射：对象键恰为 `inventory.scene_ids`，值为对应 `unit_ids` 之一，且全部 `unit_ids` 均被使用。不得从文件名反推集属，也不得把 workline 当集号或每集另建工作线。
 
-多集布局的 P11 每场按所属 UNIT 位于 `P11-storyboards/<WL>/<UNIT>/<SC>.md`，面板在 `<UNIT>/panels/<SC>/<selection_kind>.md`，审查在 `<UNIT>/reviews/<SC>.md`，机器记录在 `records/<WL>/P11/<UNIT>/...`；P11 路径必须与 `scene_unit_map` 一致。P14 按 UNIT 出交付视图：`P14-delivery/<WL>/<UNIT>/delivery.md`、`review.md`，机器记录在 `records/<WL>/P14/<UNIT>/...`；该 manifest 的 `unit_ids` 必须恰为对应的 `[UNIT]`。P12/P13 保留 `<UNIT>-...` 文件命名。未启用 `scene_unit_map` 的既有无分集单 UNIT 布局保留现行路径；同一工作线不混用两套路径。
+多集布局的 P11 每场按所属 UNIT 位于 `P11-storyboards/<WL>/<UNIT>/<SC>.md`，面板在 `<UNIT>/panels/<SC>/<selection_kind>.md`，审查在 `<UNIT>/reviews/<SC>.md`，机器记录在 `records/<WL>/P11/<UNIT>/...`；P11 路径必须与 `scene_unit_map` 一致。P14 按 UNIT 出交付视图：`P14-delivery/<WL>/<UNIT>/delivery.md`、`review.md`，机器记录在 `records/<WL>/P14/<UNIT>/...`；该 manifest 的 `unit_ids` 必须恰为对应的 `[UNIT]`。P12/P13 保留 `<UNIT>-...` 文件命名。未启用 `scene_unit_map` 的既有单 UNIT 布局（含只有一个 `EP` 集的旧项目）保留现行工作线平铺路径；同一工作线不混用两套路径。
 
 P10 仍以 `P10-assets/<WL>/...` 为工作线共享层，不按集复制身份母版或风格。`asset`、`variant`、`image_target` 可选 `unit_ids`（非空、唯一，且必须属于 `inventory.unit_ids`）标注集内归属或本集新增；省略表示工作线共享。后续集复用同一资产或变体时必须引用原稳定 asset_id、图号及版本，不新建同形目标或重排图号。首次出场或入口事实沿用既有 `source_refs`、场镜及 state／white_block 入口状态引用记录，不新增平行台账。
 

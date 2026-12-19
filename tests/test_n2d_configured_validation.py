@@ -37,7 +37,7 @@ class ConfiguredValidationTests(unittest.TestCase):
         root,config=fixture.root,fixture.config
         data=json.loads(config.read_text())
         data["scope"].update(authorization_note="test authorization")
-        data["production_spec"]={"format":"short"}
+        data["production_spec"]={"format":"short","video_model":{"model_key":"happywan","source":"confirmed"}}
         config.write_text(json.dumps(data))
         state_path=root/"production-state.json"
         state=json.loads(state_path.read_text())
@@ -70,3 +70,43 @@ class ConfiguredValidationTests(unittest.TestCase):
         state_path.write_text(json.dumps(state))
         result=validate_configured(config,"production","P14","line-a")
         self.assertIn("FAIL",[c["status"] for c in result["checks"]])
+
+    def test_p12_check_requires_confirmed_model_and_satisfied_capacity(self):
+        from test_n2d_p12_integration import P10P11P12IntegrationTests
+        from test_production_layout_v2 import digest
+        fixture = P10P11P12IntegrationTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        root, config = fixture.root, fixture.config
+        data = json.loads(config.read_text())
+        data["scope"].update(authorization_note="test authorization")
+        data["production_spec"] = {"format": "short"}
+        config.write_text(json.dumps(data))
+        result = validate_configured(config, "production", "P12", "line-a")
+        by_id = {c["id"]: c for c in result["checks"] if c["id"].startswith("VIDEO_")}
+        self.assertEqual(by_id["VIDEO_MODEL_CONFIRMED"]["status"], "FAIL")
+        # The fixture segment carries an explicit happywan key: its numeric capacity
+        # is checked, while the missing project-level model confirmation still fails.
+        self.assertEqual(by_id["VIDEO_CAPACITY"]["status"], "PASS")
+        self.assertEqual(by_id["VIDEO_CAPACITY"]["capacity_match"]["status"], "satisfied")
+        data["production_spec"]["video_model"] = {"model_key": "happywan", "source": "confirmed"}
+        config.write_text(json.dumps(data))
+        result = validate_configured(config, "production", "P12", "line-a")
+        by_id = {c["id"]: c for c in result["checks"] if c["id"].startswith("VIDEO_")}
+        self.assertEqual(by_id["VIDEO_MODEL_CONFIRMED"]["status"], "PASS")
+        self.assertEqual(by_id["VIDEO_CAPACITY"]["status"], "PASS")
+        self.assertEqual(by_id["VIDEO_CAPACITY"]["capacity_match"]["status"], "satisfied")
+        state_path = root / "production-state.json"
+        state = json.loads(state_path.read_text())
+        artifact = next(a for a in state["artifacts"] if a["artifact_id"] == "p12-segments")
+        record_path = root / artifact["record_path"]
+        obj = json.loads(record_path.read_text())
+        segment = next(r for r in obj["records"] if r["kind"] == "generation_segment")
+        segment["data"]["planned_generation_duration_ms"] = 46000
+        record_path.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
+        artifact["record_sha256"] = digest(record_path)
+        state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        result = validate_configured(config, "production", "P12", "line-a")
+        capacity = next(c for c in result["checks"] if c["id"] == "VIDEO_CAPACITY")
+        self.assertEqual(capacity["status"], "FAIL")
+        self.assertEqual(capacity["diagnostic"]["code"], "MODEL_DURATION_EXCEEDED")

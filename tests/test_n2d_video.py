@@ -201,7 +201,9 @@ class VideoRequirementMatchingTests(unittest.TestCase):
         data["segment"].pop("reference_plan")
         data["segment"]["reference_bindings"] = []
         data["declared_tokens"] = []
-        missing = compile_video(data)["capacity_match"]
+        with self.assertRaises(ConfigError) as error:
+            compile_video(data)
+        missing = error.exception.capacity_match
         self.assertEqual(missing["status"], "partial")
         self.assertIsNone(self.check(missing, "max_total_references")["requirement"])
         data["segment"]["reference_plan"] = []
@@ -372,27 +374,22 @@ class SegmentValidationTests(unittest.TestCase):
                 self.assertEqual(error.exception.code, "MODEL_TEXT_LIMIT_EXCEEDED")
                 self.assertEqual(validate_video(exceeded)["status"], "ERROR")
 
-    def test_unconfirmed_text_capacity_does_not_block_compilation(self):
-        # An explicit synthetic registered model with an unknown text limit,
-        # not a claim about the real models' confirmed capacity.
+    def test_unconfirmed_text_capacity_blocks_compilation(self):
+        # An unknown registered model limit is not permission to ship a body.
         caps = {**model_capability("seedance25"), "model_key": "synthetic-unknown-limit",
                 "max_text_characters": None}
         data = payload()
         data["segment"]["model_key"] = caps["model_key"]
         with patch("production_resources.model_capability", return_value=caps):
-            base = len(compile_video(data)["prompt"])
-            data["sections"]["画幅风格"] += "字" * (25001 - base)
-            compiled = compile_video(data)
-            self.assertEqual(len(compiled["prompt"]), 25001)
-            self.assertEqual(validate_segment(data)["status"], "OK")
+            with self.assertRaises(ConfigError) as error:
+                compile_video(data)
+            self.assertEqual(error.exception.code, "VIDEO_CAPACITY_NOT_SATISFIED")
+            self.assertEqual(error.exception.capacity_match["status"], "unknown")
             checked = validate_video(data)
-            self.assertEqual(checked["status"], "PARTIAL")
-            self.assertEqual(compiled["capacity_match"], checked["result"]["capacity_match"])
-            self.assertEqual(
-                [(d["code"], d["severity"]) for d in checked["diagnostics"]],
-                [("MODEL_TEXT_LIMIT_UNKNOWN", "warning")],
-            )
-            self.assertEqual(checked["result"]["compiled"]["sha256"], compiled["sha256"])
+            self.assertEqual(checked["status"], "ERROR")
+            self.assertIn("MODEL_TEXT_LIMIT_UNKNOWN", {d["code"] for d in checked["result"]["capacity_match"]["diagnostics"]})
+            self.assertIn("VIDEO_CAPACITY_NOT_SATISFIED", {d["code"] for d in checked["diagnostics"]})
+            self.assertNotIn("compiled", checked["result"])
 
     def test_known_model_media_and_duration_limits_remain_independent(self):
         for key, duration, images, total in (
@@ -859,15 +856,17 @@ class VideoCLITests(unittest.TestCase):
         data["schema_version"] = True
         self.assertEqual(validate_segment(data)["status"], "ERROR")
 
-    def test_compile_preserves_partial_status_for_unestimated_duration(self):
+    def test_compile_blocks_when_duration_is_not_evaluated(self):
         with tempfile.TemporaryDirectory() as tmp:
             source = Path(tmp) / "input.json"
             data = payload()
             del data["segment"]["planned_generation_duration_ms"]
             source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             result = self.run_cli("compile", "video", "--input", source)
-            self.assertEqual(result.returncode, 2)
-            self.assertEqual(json.loads(result.stdout)["status"], "PARTIAL")
+            self.assertEqual(result.returncode, 1)
+            body = json.loads(result.stdout)
+            self.assertEqual(body["status"], "ERROR")
+            self.assertIn("VIDEO_CAPACITY_NOT_SATISFIED", {d["code"] for d in body["diagnostics"]})
 
     def test_compile_reports_duplicate_json_key(self):
         result = self.run_cli("compile", "video", "--input", "-",

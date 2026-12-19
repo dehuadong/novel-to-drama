@@ -555,6 +555,8 @@ def task(task_id, root=ROOT, context=None, *, project_config=None):
     model_result = {}
     if entry.get("resolve_model_adapter"):
         selection = resolve_video_model(context.get("model_adapter"), project_config=project_config, root=root)
+        if selection["status"] != "registered":
+            raise ConfigError("NEEDS_DECISION", "video_model: confirm and register a video model before this task")
         model_result["adapter_selection"] = selection
         model_result["capacity_match"] = match_video_requirements(
             context.get("video_requirements", {}), selection["capabilities"], model_key=selection["key"])

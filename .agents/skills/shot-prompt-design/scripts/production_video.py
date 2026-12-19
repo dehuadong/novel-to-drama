@@ -479,9 +479,11 @@ def compile_video(payload):
     capacity_match = segment_capacity_match(payload["segment"],
                                             model_capability(model_key) if model_key else None,
                                             prompt_characters=len(prompt))
-    for item in capacity_match["diagnostics"]:
-        if item["code"] == "MODEL_TEXT_LIMIT_EXCEEDED":
-            raise VideoCapacityError(item["code"], item["detail"], capacity_match)
+    if capacity_match["status"] != "satisfied":
+        item = next((d for d in capacity_match["diagnostics"] if d["severity"] == "error"), None)
+        code = item["code"] if item else "VIDEO_CAPACITY_NOT_SATISFIED"
+        detail = item["detail"] if item else "capacity_match.status=" + capacity_match["status"]
+        raise VideoCapacityError(code, detail, capacity_match)
     # The one nine-title body, its lighting, per-shot lines and @中文名 anchors
     # are validated deterministically. No professional text is generated here.
     body = parse_prompt_sections(prompt)

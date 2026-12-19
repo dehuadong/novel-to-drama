@@ -35,8 +35,8 @@ class I03DeliveryContractTests(unittest.TestCase):
         self.assertNotIn("N2D-P12-T05", task("N2D-P13-T01")["dependencies"])
         self.assertIn("N2D-P12-T05", task("N2D-P13-T02")["dependencies"])
         for task_id in ("N2D-P11-T01", "N2D-P12-T01", "N2D-P12-T03", "N2D-P12-T05"):
-            self.assertIn("N2D-P13-T01", task(task_id, context={})["dependencies"]
-                          if task_id == "N2D-P11-T01" else task(task_id)["dependencies"])
+            context = {} if task_id == "N2D-P11-T01" else {"model_adapter": "seedance25"}
+            self.assertIn("N2D-P13-T01", task(task_id, context=context)["dependencies"])
 
     def test_p13_new_resources_and_always_required_audiovisual_presets(self):
         for key in ("n2d-p13-audiovisual-presets", "n2d-p13-dialect-voice-control-dictionary"):
