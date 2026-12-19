@@ -171,6 +171,23 @@ def interval(value):
         fail("INVALID_INTERVAL", value)
 
 
+STYLE_USER_CONFIRMATION_BASES = ("user_confirmed_recommendation", "user_selected_card", "user_delegated_agent_selection", "existing_user_confirmation")
+
+
+def validate_style_confirmation(data):
+    """Only a traced user decision can make a style recommended by the Agent confirmed."""
+    confirmation = data.get("confirmation") if isinstance(data, dict) else None
+    if confirmation is None:
+        return
+    if not isinstance(confirmation, dict):
+        fail("INVALID_STYLE_CONFIRMATION", "confirmation must be an object")
+    if confirmation.get("status") != "confirmed":
+        return
+    if confirmation.get("basis") not in STYLE_USER_CONFIRMATION_BASES:
+        fail("STYLE_CONFIRMATION_REQUIRES_USER", confirmation.get("basis"))
+    if not isinstance(confirmation.get("source"), str) or not confirmation["source"].strip():
+        fail("STYLE_CONFIRMATION_SOURCE_REQUIRED", "source")
+
 def validate_data(kind, data, record_id=None):
     require(data, REQUIRED[kind], kind)
     if set(data) & {"id", "kind", "uses", "locator", "prompt", "markdown"}:
@@ -194,6 +211,8 @@ def validate_data(kind, data, record_id=None):
             ref(r)
         if kind in ("variant","image_target"):
             ref(data["parent_asset_ref" if kind=="variant" else "asset_ref"])
+    if kind == "style":
+        validate_style_confirmation(data)
     if kind == "professional_review":
         for field in ("instance_id","task_id","definition_version","mode","range","target_locator","script_revision","script_sha256","conclusion"):
             if not isinstance(data[field], str) or not data[field].strip():
