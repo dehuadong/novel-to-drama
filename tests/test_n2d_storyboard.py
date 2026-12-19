@@ -318,5 +318,18 @@ class StoryboardStructureTests(unittest.TestCase):
             self.assertEqual(result["scope"], {"project": "demo", "workline": "line-a"})
 
 
+    def test_malformed_state_event_refs_return_diagnostics_not_typeerror(self):
+        payload = self.build_payload()
+        payload["shots"][0]["state_event_refs"] = None
+        result = validate(payload)
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("INVALID_REFERENCE_LIST", {d["code"] for d in result["diagnostics"]})
+        payload = self.build_payload()
+        payload["state_events"][0]["instance_ref"] = []
+        result = validate(payload)
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("INVALID_REFERENCE_LIST", {d["code"] for d in result["diagnostics"]})
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -142,7 +142,9 @@ def validate(payload):
             diagnostics.append(_diag("INVALID_INTERVAL", "interval must be an object", phase["id"]))
 
     for event in events.values():
-        if event.get("instance_ref") not in instances:
+        if not isinstance(event.get("instance_ref"), str):
+            diagnostics.append(_diag("INVALID_REFERENCE_LIST", "state event instance_ref", event["id"]))
+        elif event.get("instance_ref") not in instances:
             diagnostics.append(_diag("UNRESOLVED_INSTANCE", "state event instance_ref", event["id"]))
         if not isinstance(event.get("changes"), dict) or not event["changes"]:
             diagnostics.append(_diag("INVALID_STATE_EVENT", "changes must be a nonempty object", event["id"]))
@@ -159,7 +161,10 @@ def validate(payload):
             diagnostics.append(_diag("UNRESOLVED_EVENT_VIEW_REF", "state event view reference", event["id"]))
         else:
             owner = shots[view["id"]] if view["kind"] == "shot" else phases[view["id"]]
-            if event["id"] not in owner.get("state_event_refs", []):
+            backrefs = owner.get("state_event_refs", [])
+            if not isinstance(backrefs, list):
+                diagnostics.append(_diag("INVALID_REFERENCE_LIST", "state_event_refs must be a list", event["id"]))
+            elif event["id"] not in backrefs:
                 diagnostics.append(_diag("EVENT_VIEW_BACKREF_MISSING", "shot/phase must reference the state event", event["id"]))
 
     for panel in panels.values():
