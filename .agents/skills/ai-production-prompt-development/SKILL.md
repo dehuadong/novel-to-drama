@@ -24,7 +24,7 @@ P14负责P10—P13产物的覆盖、连续性、冲突与交付总审，不是�
 <!-- N2D-P14-T02 -->
 ### N2D-P14-T02｜跨阶段连续性审查
 
-读取 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`（N2D-STYLE-TRANSLATE），核对已确认风格基准与实际变更范围。检查人物视觉身份、造型、场景空间、站位、动作、道具、光线和声音的连续性。调用 N2D-P14-M02。
+读取 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`（N2D-STYLE-TRANSLATE），核对已确认风格基准与实际变更范围。检查人物视觉身份、造型、场景空间、站位、动作、道具、光线和声音的连续性。调用 N2D-P14-M02。 跨镜、跨场、跨集和跨生成段的成对复核按 N2D-P14-M02：用 `continuity_review.ordered_nodes` 的批准顺序和 `pairs` 的逐对记录，合并同一边界的证据；`judgment` 仅由专业复核给出，文字有歧义时保持 `needs_review` 或 `not_verified`，不以合法性检查冒充内容通过。
 
 <!-- N2D-P14-T03 -->
 ### N2D-P14-T03｜提示词展开与可复制性

@@ -16,6 +16,62 @@ SECTIONS = (("voice_profile", "声音策略与生成/后期归属表"),
             ("edit_link", "声音剪辑、声桥与混音"))
 
 
+BRIDGE_MODES = ("j_cut", "l_cut", "continuous_bed", "hard_cut")
+
+
+def _bridge_ref_shape(value):
+    return isinstance(value, dict) and isinstance(value.get("scope"), dict) and all(
+        isinstance(value.get(k), str) and value[k].strip()
+        for k in ("artifact_id", "record_id", "revision"))
+
+
+def bridge_structure_errors(payload):
+    """Validate the optional structured bridge on an edit_link payload.
+
+    Legacy free-text sound_bridge remains legal. Structured bridge is explicit;
+    a hard cut or other intentional absence never requires invented endpoints.
+    """
+    bridge = payload.get("bridge")
+    if bridge is None:
+        return []
+    if not isinstance(bridge, dict):
+        return ["INVALID_SOUND_BRIDGE"]
+    errors = []
+    mode = bridge.get("mode")
+    if mode not in BRIDGE_MODES:
+        errors.append("INVALID_SOUND_BRIDGE")
+    if mode == "hard_cut":
+        return errors
+    if bridge.get("owner") != "post":
+        errors.append("SOUND_BRIDGE_OWNER_CONFLICT")
+    if mode == "j_cut" and (type(bridge.get("lead_ms")) is not int or bridge.get("lead_ms", 0) <= 0):
+        errors.append("INVALID_SOUND_BRIDGE")
+    if mode == "l_cut" and (type(bridge.get("tail_ms")) is not int or bridge.get("tail_ms", 0) <= 0):
+        errors.append("INVALID_SOUND_BRIDGE")
+    if mode == "continuous_bed":
+        continuity = bridge.get("continuity")
+        if not isinstance(continuity, dict) or any(
+                not isinstance(continuity.get(k), str) or not continuity[k].strip()
+                for k in ("soundfield", "loudness", "join")):
+            errors.append("INVALID_SOUND_BRIDGE")
+    for side in ("from", "to"):
+        endpoint = bridge.get(side)
+        if not isinstance(endpoint, dict):
+            errors.append("SOUND_BRIDGE_ENDPOINT_MISSING")
+            continue
+        for field in ("segment_ref", "sound_event_ref"):
+            if not _bridge_ref_shape(endpoint.get(field)):
+                errors.append("SOUND_BRIDGE_ENDPOINT_MISSING")
+        if not isinstance(endpoint.get("shot_ref"), str) or not endpoint["shot_ref"].strip():
+            errors.append("SOUND_BRIDGE_ENDPOINT_MISSING")
+        window = endpoint.get("window")
+        if (not isinstance(window, dict) or not isinstance(window.get("domain"), str) or not window["domain"].strip()
+                or type(window.get("start_ms")) is not int or type(window.get("end_ms")) is not int
+                or window.get("start_ms", -1) < 0 or window.get("end_ms", 0) <= window.get("start_ms", 0)):
+            errors.append("SOUND_BRIDGE_RANGE_INVALID")
+    return errors
+
+
 def _diag(code, location, detail=""):
     return {"code": code, "location": location, "detail": detail}
 
@@ -120,6 +176,8 @@ def validate_audio(data):
                 diagnostics.append(_diag("MISSING_OR_INVALID_FIELD", f"{loc}.{field}"))
         if row["kind"] == "bgm_cue":
             diagnostics.extend(_diag("INVALID_CUE_FIELD", f"{loc}.{field}") for field in validate_cue(payload))
+        if row["kind"] == "edit_link":
+            diagnostics.extend(_diag(code, f"{loc}.bridge", "structured bridge") for code in bridge_structure_errors(payload))
         if row["kind"] == "sound_event" and isinstance(payload.get("interval"), dict):
             interval = payload["interval"]
             start, end = interval.get("start_ms"), interval.get("end_ms")
@@ -128,6 +186,18 @@ def validate_audio(data):
                 diagnostics.append(_diag("INVALID_INTERVAL", f"{loc}.interval"))
             if interval.get("status") not in (None, "planned", "unknown", "measured"):
                 diagnostics.append(_diag("INVALID_INTERVAL_STATUS", f"{loc}.interval.status"))
+    seen_bridges = {}
+    for index, row in enumerate(rows):
+        if not isinstance(row, dict) or row.get("kind") != "edit_link":
+            continue
+        payload = row.get("payload", {})
+        bridge = payload.get("bridge") if isinstance(payload, dict) else None
+        if not isinstance(bridge, dict) or bridge.get("mode") == "hard_cut":
+            continue
+        signature = (row.get("scope", {}).get("workline"), payload.get("from_span"), payload.get("to_span"), bridge.get("mode"))
+        if signature in seen_bridges:
+            diagnostics.append(_diag("SOUND_BRIDGE_DUPLICATE_BINDING", f"records[{index}].bridge", str(signature)))
+        seen_bridges[signature] = index
     errors = diagnostics
     return {"status": "ERROR" if errors else "OK", "diagnostics": diagnostics,
             "coverage": {"records": len(rows), **{kind: sum(isinstance(r, dict) and r.get("kind") == kind for r in rows)
@@ -158,8 +228,18 @@ def _record_text(row):
                   "relation_to_p12", "relation_basis", "cue_design_status", "audio_asset_status",
                   "review_status", "rights_status")
         return "\n".join(f"{k}：{p[k]}" for k in fields if p.get(k) not in (None, "", [], {}))
+    if isinstance(p.get('bridge'), dict):
+        bridge = p['bridge']
+        if bridge.get('mode') == 'hard_cut':
+            bridge_text = '硬切（无需声桥）'
+        else:
+            bridge_text = '%s：%s → %s，owner=%s' % (
+                bridge.get('mode', '未指定'), bridge.get('from', {}).get('shot_ref', '未指定'),
+                bridge.get('to', {}).get('shot_ref', '未指定'), bridge.get('owner', '未指定'))
+    else:
+        bridge_text = p.get('sound_bridge', '未指定')
     return (f"剪辑关系：{p['from_span']} → {p['to_span']}\n"
-            f"切换方式：{p.get('cut_kind', '未指定')}\n声桥：{p.get('sound_bridge', '未指定')}\n"
+            f"切换方式：{p.get('cut_kind', '未指定')}\n声桥：{bridge_text}\n"
             f"依据：{p.get('rationale', '未指定')}")
 
 
@@ -202,6 +282,68 @@ def compile_audio(data):
             "coverage": validation["coverage"],
             "source_records": [{"id": r["id"], "kind": r["kind"],
                 "source_locator": r.get("source_locator"), "version": r.get("version")} for r in rows]}
+
+
+def _bridge_ref_match(ref, kind, indexed_records):
+    """Return (matched row or None, version_mismatch flag)."""
+    if not isinstance(ref, dict):
+        return None, False
+    candidates = [row for row in indexed_records if isinstance(row, dict) and row.get("kind") == kind]
+    matches = [row for row in candidates if row.get("scope") == ref.get("scope")
+               and row.get("source_locator", {}).get("artifact_id") == ref.get("artifact_id")
+               and row.get("id") == ref.get("record_id")
+               and row.get("version", {}).get("revision") == ref.get("revision")]
+    if len(matches) == 1:
+        return matches[0], False
+    any_version = [row for row in candidates if row.get("scope") == ref.get("scope")
+                   and row.get("source_locator", {}).get("artifact_id") == ref.get("artifact_id")
+                   and row.get("id") == ref.get("record_id")]
+    return None, bool(any_version)
+
+
+def validate_audio_bridges(payload, indexed_records):
+    """Resolve structured P13 sound bridges to the actual segment, shot and event endpoints."""
+    diagnostics = []
+    if not isinstance(payload, dict) or not isinstance(indexed_records, list):
+        return diagnostics
+    for index, row in enumerate(payload.get("records", [])):
+        if not isinstance(row, dict) or row.get("kind") != "edit_link":
+            continue
+        item = row.get("payload", {})
+        bridge = item.get("bridge") if isinstance(item, dict) else None
+        if not isinstance(bridge, dict) or bridge.get("mode") == "hard_cut":
+            continue
+        for side in ("from", "to"):
+            endpoint = bridge.get(side)
+            if not isinstance(endpoint, dict):
+                continue
+            loc = f"records[{index}].bridge.{side}"
+            segment, stale = _bridge_ref_match(endpoint.get("segment_ref"), "generation_segment", indexed_records)
+            if segment is None:
+                diagnostics.append(_diag("SOUND_BRIDGE_SOURCE_VERSION_MISMATCH" if stale else "SOUND_BRIDGE_SOURCE_UNRESOLVED", loc + ".segment_ref"))
+            else:
+                segment_data = segment.get("payload", {}).get("segment", {})
+                shot_refs = set()
+                for shot in segment_data.get("shot_map", []) or []:
+                    if isinstance(shot, dict) and isinstance(shot.get("shot_ref"), str):
+                        shot_refs.add(shot["shot_ref"])
+                for shot in segment_data.get("ordered_spans", []) or []:
+                    if isinstance(shot, dict) and isinstance(shot.get("shot_ref"), str):
+                        shot_refs.add(shot["shot_ref"])
+                if endpoint.get("shot_ref") not in shot_refs:
+                    diagnostics.append(_diag("SOUND_BRIDGE_SHOT_UNRESOLVED", loc + ".shot_ref", str(endpoint.get("shot_ref"))))
+                duration = segment_data.get("planned_generation_duration_ms")
+                window = endpoint.get("window")
+                if type(duration) is not int:
+                    diagnostics.append(_diag("SOUND_BRIDGE_RANGE_UNVERIFIED", loc + ".window"))
+                elif isinstance(window, dict) and type(window.get("start_ms")) is int and type(window.get("end_ms")) is int and window["end_ms"] > duration:
+                    diagnostics.append(_diag("SOUND_BRIDGE_RANGE_OUT_OF_BOUNDS", loc + ".window", "segment duration %s" % duration))
+            event, stale_event = _bridge_ref_match(endpoint.get("sound_event_ref"), "sound_event", indexed_records)
+            if event is None:
+                diagnostics.append(_diag("SOUND_BRIDGE_SOURCE_VERSION_MISMATCH" if stale_event else "SOUND_BRIDGE_SOUND_EVENT_UNRESOLVED", loc + ".sound_event_ref"))
+            elif event.get("payload", {}).get("owner") not in (None, "post"):
+                diagnostics.append(_diag("SOUND_BRIDGE_OWNER_CONFLICT", loc + ".sound_event_ref", str(event.get("payload", {}).get("owner"))))
+    return diagnostics
 
 
 def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
@@ -300,6 +442,7 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
             diagnostics.append(_diag("PROJECT_INDEX_" + str(item.get("code", "UNKNOWN")),
                                      str(item.get("detail", item.get("path", "indexed source issue")))))
             diagnostics[-1]["severity"] = severity
+    diagnostics.extend(validate_audio_bridges(payload, indexed_records))
     errors = [item for item in diagnostics if item.get("severity", "error") == "error"]
     warnings = [item for item in diagnostics if item.get("severity") == "warning"]
     return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK",
