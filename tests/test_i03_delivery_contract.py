@@ -53,6 +53,9 @@ class I03DeliveryContractTests(unittest.TestCase):
                                                          "original_music_prompt": False}))
         t03 = task("N2D-P13-T03", context={"music_search": False, "original_music_prompt": False})
         self.assertNotIn("bgm_cue_sheet", t03["context_choices"])
+        m03 = next(r for r in t03["resources"] if r["id"] == "n2d-p13-m03")["content"]
+        for term in ("BGM Cue Sheet", "音乐检索与筛选", "AI原创音乐提示词", "Cue结构化记录接口"):
+            self.assertIn(term, m03)
 
     def test_i03_documents_use_the_new_contract_terms(self):
         p10 = (ROOT / ".agents/skills/visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")

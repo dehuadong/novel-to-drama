@@ -27,12 +27,11 @@ def task_context(task_id, context=None):
             "prop_design": False, "static_vfx": False, "continuity_review": False,
             "state_variant": False, "complex_space": False, "derivative_variants": False,
         },
-        "N2D-P12-T02": {"storyboard_previsualization": False},
-        "N2D-P13-T03": {"bgm_cue_sheet": False, "music_search": False, "original_music_prompt": False},
+        "N2D-P13-T03": {"music_search": False, "original_music_prompt": False},
         "N2D-P13-T04": {"segment_audio": False, "music_cue": False},
         "N2D-P12-T04": {
             "model_capacity": False, "segment_boundaries": False, "reference_mapping": False,
-            "storyboard_previsualization": False, "seven_section_body": False,
+            "seven_section_body": False,
             "cross_segment_continuity": False, "audio_dialogue_sync": False,
         },
         "N2D-P10-T05": {
@@ -261,10 +260,10 @@ class ResourceTests(unittest.TestCase):
             ("N2D-P11-T01", {}, ("n2d-p11-m01", "N2D-P11-TPL-BEAT")),
             ("N2D-P11-T04", {"storyboard_artifact": False}, ("n2d-p11-m07", "N2D-P11-TPL-SHOT")),
             ("N2D-P12-T01", {"model_adapter": "seedance25"}, ("n2d-p12-m01", "N2D-P12-TPL-MODEL")),
-            ("N2D-P12-T02", {"model_adapter": "seedance25", "storyboard_previsualization": False}, ("n2d-p12-m03", "N2D-P12-TPL-WIRING")),
+            ("N2D-P12-T02", {"model_adapter": "seedance25"}, ("n2d-p12-m03", "N2D-P12-TPL-WIRING")),
             ("N2D-P12-T03", {"model_adapter": "seedance25"}, ("n2d-p12-m05", "N2D-P12-TPL-VIDEO-7")),
             ("N2D-P12-T04", {"model_adapter": "seedance25", "model_capacity": False,
-             "segment_boundaries": False, "reference_mapping": False, "storyboard_previsualization": False,
+             "segment_boundaries": False, "reference_mapping": False,
              "seven_section_body": True, "cross_segment_continuity": False, "audio_dialogue_sync": False},
              ("n2d-p12-m08", "N2D-P12-CHECK-INPUT")),
         ):
@@ -450,7 +449,7 @@ class ResourceTests(unittest.TestCase):
                     self.assertGreater(len(loaded[resource_id]), 200)
         qc = task_with_context("N2D-P12-T04", context={
             "model_capacity": False, "segment_boundaries": False, "reference_mapping": False,
-            "storyboard_previsualization": False, "seven_section_body": True,
+            "seven_section_body": True,
             "cross_segment_continuity": False, "audio_dialogue_sync": False,
         })
         qc_body = {r["id"]: r["content"] for r in qc["resources"]}["n2d-p12-m08"]
@@ -464,6 +463,15 @@ class ResourceTests(unittest.TestCase):
                        "N2D-P12-CHECK-ACTION", "N2D-P12-CHECK-DELIVERY",
                        "N2D-P12-QC-GATE", "N2D-P12-QC-RECHECK", "N2D-P12-QC-DIAGNOSE"):
             self.assertIn(anchor, qc_body)
+    def test_unknown_context_key_rejected_and_missing_optional_is_unknown(self):
+        with self.assertRaises(ConfigError) as error:
+            task("N2D-P11-T05", context={"unregistered_extra_key": 1})
+        self.assertEqual(error.exception.code, "INVALID_TASK_CONTEXT")
+        result = task("N2D-P11-T05", context={})
+        self.assertEqual(result["warnings"][0]["code"], "OPTIONAL_CONTEXT_UNKNOWN")
+        self.assertEqual(result["context_evaluations"][0]["status"], "unknown")
+        self.assertFalse(result["context_evaluations"][0]["value"])
+
     def test_conditions(self):
         self.assertTrue(condition({"op": "eq", "key": "mode", "value": "r2v"}, {"mode": "r2v"}))
         self.assertFalse(condition({"op": "exists", "key": "mode"}, {}))
@@ -858,9 +866,11 @@ class ResourceTests(unittest.TestCase):
                          {"MODEL_TOTAL_REFERENCES_EXCEEDED", "MODEL_REFERENCE_COUNT_EXCEEDED"})
 
     def test_p12_previsualization_module_is_always_required(self):
-        for context in ({}, {"storyboard_previsualization": False}):
-            ids = {item["id"] for item in task_with_context("N2D-P12-T02", context)["resources"]}
-            self.assertIn("n2d-p12-m04", ids)
+        ids = {item["id"] for item in task_with_context("N2D-P12-T02")["resources"]}
+        self.assertIn("n2d-p12-m04", ids)
+        with self.assertRaises(ConfigError) as error:
+            task_with_context("N2D-P12-T02", {"storyboard_previsualization": False})
+        self.assertEqual(error.exception.code, "INVALID_TASK_CONTEXT")
         for task_id in ("N2D-P12-T04", "N2D-P12-T05"):
             ids = {item["id"] for item in task_with_context(task_id)["resources"]}
             self.assertIn("n2d-p12-m04", ids)
@@ -892,7 +902,7 @@ class ResourceTests(unittest.TestCase):
         self.assertIn("n2d-p12-m05", ids)
         self.assertIn("n2d-p12-m08", ids)
     def test_p13_music_subtasks_require_explicit_decisions(self):
-        choices = {"bgm_cue_sheet", "music_search", "original_music_prompt"}
+        choices = {"music_search", "original_music_prompt"}
         with self.assertRaises(ConfigError) as error:
             task("N2D-P13-T03", context={})
         self.assertEqual(error.exception.code, "NEEDS_DECISION")
