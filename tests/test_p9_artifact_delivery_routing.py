@@ -25,7 +25,7 @@ class P9ArtifactDeliveryRoutingTests(unittest.TestCase):
             anchor = f"N2D-EXEC-P9-T{number:02}"
             self.assertIn(anchor, skill)
             self.assertEqual(pipeline.count(f"<!-- {anchor} |"), 1)
-        self.assertIn("不要求补建P6成果", writing)
+        self.assertIn("不要求补建`drama-director`成果", writing)
         self.assertIn("用户实际授权", pipeline)
         self.assertIn("独立剧本无此依赖时不要求补建", pipeline)
         self.assertIn("只诊断、不直接改写剧本", pipeline)

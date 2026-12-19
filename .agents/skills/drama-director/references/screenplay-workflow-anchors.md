@@ -15,10 +15,10 @@
 | P9 | ai-screenplay-development | N2D-ENTRY-P9 | N2D-P9-T01—T08 | 正式剧本完成编辑、审稿、修订、内容审查和用户验收 |
 
 ## 依赖与回退
-- P1 accepted 后才开放 P2；P1正文版本变化时复核 P2—P5 中实际受影响成果。
-- P2整体结构/人物关系变化时复核P3—P5；P3故事边界变化时复核相关P4/P5；P4档案变化时复核对应P5。
-- P5方向由用户确认；P6记录用户决定与授权，不能代替用户选择。
-- P7/P8/P9 按各阶段自身已确认成果和用户授权推进；局部修订只复核真实受影响范围。
-- P9 验收后登记正式剧本及版本。
+- `original-work-research` accepted 后才开放 `original-work-research`；`original-work-research`正文版本变化时复核 `original-work-research`—`drama-adaptation-development` 中实际受影响成果。
+- `original-work-research`整体结构/人物关系变化时复核`story-mining`—`drama-adaptation-development`；`story-mining`故事边界变化时复核相关`story-mining`/`drama-adaptation-development`；`story-mining`档案变化时复核对应`drama-adaptation-development`。
+- `drama-adaptation-development`方向由用户确认；`drama-director`记录用户决定与授权，不能代替用户选择。
+- `ai-screenplay-development`/`ai-screenplay-development`/`ai-screenplay-development` 按各阶段自身已确认成果和用户授权推进；局部修订只复核真实受影响范围。
+- `ai-screenplay-development` 验收后登记正式剧本及版本。
 
 阶段状态：pending、in_progress、blocked、ready_for_review、accepted。内容审查状态独立记录：not_started、in_review、changes_requested、accepted。

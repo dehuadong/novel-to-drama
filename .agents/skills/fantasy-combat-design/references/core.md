@@ -9,7 +9,7 @@
 - 普通身体动作：REAL；物理武侠身法与兵器：MARTIAL。
 - 混合场面按机制和镜头任务协作，不整场互斥归类。真人写实仙侠仍可使用超自然机制。
 
-用户可直接指定正式剧本、场次或局部术法问题进入本专业任务。核对剧本版本、已确认世界规则与人物能力、P10资产/风格、P11现有场镜/状态及授权范围。未知属性、消耗、冷却、尺度、伤亡或结果须标记待确认；不得凭姓名、服饰、色彩或视觉预设补造事实。
+用户可直接指定正式剧本、场次或局部术法问题进入本专业任务。核对剧本版本、已确认世界规则与人物能力、`visual-asset-prompt-design`资产/风格、`storyboard-development`现有场镜/状态及授权范围。未知属性、消耗、冷却、尺度、伤亡或结果须标记待确认；不得凭姓名、服饰、色彩或视觉预设补造事实。
 
 ## 2. 核心决策链
 
@@ -20,7 +20,7 @@
 3. **因果关系**：建立必要的触发、传播/变化、作用、反馈和结果；允许瞬发、被动、持续、静态、中断或无结果，不强制补齐阶段。
 4. **可见证据**：确定观众必须辨认的关键变化及人物/环境反应；视觉效果不能替代机制，也不能凭强度推断伤害、破坏或胜负。
 5. **空间与状态**：核对实体身份、位置、路径、范围、遮挡、前后态及跨镜继承；世界空间交 BLOCK，正式动态状态交 N2D-P11-M07 维护。
-6. **镜头意图与协作**：说明需要展示的主体、作用关系和信息；通用摄影交 CAM，表演交 ACT，镜间组接交 EDIT，模型生成表达交 P12，声音制作交 P13。
+6. **镜头意图与协作**：说明需要展示的主体、作用关系和信息；通用摄影交 CAM，表演交 ACT，镜间组接交 EDIT，模型生成表达交 `shot-prompt-design`，声音制作交 `audio-editing-design`。
 
 涉及动作构思、动作因果、焦点或影视负载时，必须完整读取 `storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`；使用其唯一动作记录模板 `N2D-P11-TPL-ACTION`。本模块不复制共享动作方法。
 
@@ -35,7 +35,7 @@
 | 法宝、超自然兵器、神通/招式与预设资源 | N2D-P11-FANTASY-M06 | 核对资产身份、能力依据及资源适用性 |
 | 模板映射、诊改、审查、授权修订与复验 | N2D-P11-FANTASY-M07 | 使用既有模板与审查闭环，不建平行台账 |
 
-协作边界：P10维护静态资产、造型、材质和风格事实；BLOCK维护世界空间、站位和路径；N2D-P11-M07 责任方确认动态状态写回；CAM维护摄影方法；ACT维护表演；EDIT维护镜间组接；P12维护生成段、模型容量、时间语法与投喂编译；P13维护声音与音乐。
+协作边界：`visual-asset-prompt-design`维护静态资产、造型、材质和风格事实；BLOCK维护世界空间、站位和路径；N2D-P11-M07 责任方确认动态状态写回；CAM维护摄影方法；ACT维护表演；EDIT维护镜间组接；`shot-prompt-design`维护生成段、模型容量、时间语法与投喂编译；`audio-editing-design`维护声音与音乐。
 
 ## 4. 节奏、负载与适用豁免
 
@@ -43,11 +43,11 @@
 
 以下均可合法成立，不得强制套用战斗模板：远程斗法、单方压制、闪避、守护、撤离、相持、瞬发术法、被动护体、持续异象、静态符咒、非战斗仪式、宏观法阵及慢节奏场面。只有确有近身法武时才加载近身动作判据；没有攻击就不补目标，没有变化就不造结果。
 
-不使用固定贴身比例、攻守轮次、镜头频次、动作数量、秒数、伤害等级、消耗百分比或未经验证的模型阈值作为通用门禁。P11设计预算与P12模型容量分别判断；模型限制不得擅自改写剧情事实。
+不使用固定贴身比例、攻守轮次、镜头频次、动作数量、秒数、伤害等级、消耗百分比或未经验证的模型阈值作为通用门禁。`storyboard-development`设计预算与`shot-prompt-design`模型容量分别判断；模型限制不得擅自改写剧情事实。
 
 ## 5. 状态、结果与责任源
 
-动态术法、实体变化、持续效果或跨镜继承，必须读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、共享状态模块 ``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07``、模板 ``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE``、当前状态源稿及相关P10资产。专业包只提出有依据的状态事件；正式状态由 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 责任方确认并写回既有源稿。画外不可见不等于消失，切镜不重置状态，不另建术法状态账。
+动态术法、实体变化、持续效果或跨镜继承，必须读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、共享状态模块 ``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07``、模板 ``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE``、当前状态源稿及相关`visual-asset-prompt-design`资产。专业包只提出有依据的状态事件；正式状态由 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 责任方确认并写回既有源稿。画外不可见不等于消失，切镜不重置状态，不另建术法状态账。
 
 外部召唤实体与人物自身巨化必须区分：前者保留施术者和实体的独立身份、位置及关系；后者由人物继承其已确认形态。具体尺度与领域方法交 `fantasy-combat-design/references/scale-and-domains.md#N2D-P11-FANTASY-M04`。任何永久环境变化、伤亡、胜负或能力升级均须有剧本/世界规则依据。
 

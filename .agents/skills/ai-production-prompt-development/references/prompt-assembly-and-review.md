@@ -23,7 +23,7 @@
 - 场景母版明确无人，不包含书吏站位、差役站位或剧情人物动作；
 - 道具、特效和场景各有清晰的图像目标；
 - 每条图像提示词都包含必要的主体、构图、背景和光线；
-- 每条视频提示词都与P11镜头对应，默认一个连续镜头，不暗含多机位剪辑；
+- 每条视频提示词都与`storyboard-development`镜头对应，默认一个连续镜头，不暗含多机位剪辑；
 - 光线有明确来源、方向和明暗关系；
 - 参考素材编号确实存在或明确标记为待提供；执行稿不残留待定素材；
 - 不存在“同上”“见前文”“参考上条”“按资产ID生成”等未展开指令；
@@ -43,14 +43,14 @@
 
 ### 声音来源与事实归属核对
 
-对声音相关内容采用引用式审查，不在P14重新登记或改写声音事实：
+对声音相关内容采用引用式审查，不在`ai-production-prompt-development`重新登记或改写声音事实：
 
-- P11镜头/场景需要观众听见什么、声源及空间关系，回查N2D-P11-M07。
-- P12生成段内对白、环境声、动作声及生成内音乐事件，回查N2D-P12-M07；跨段状态与连续性按P12既有连续性记录核对。
-- P13独立后期角色声音基准/配音提示回查N2D-P13-M01、N2D-P13-M02；环境声、动作音效及音乐Cue回查N2D-P13-M03；剪辑、音乐进出、声桥与静默关系回查N2D-P13-M04。
+- `storyboard-development`镜头/场景需要观众听见什么、声源及空间关系，回查N2D-P11-M07。
+- `shot-prompt-design`生成段内对白、环境声、动作声及生成内音乐事件，回查N2D-P12-M07；跨段状态与连续性按`shot-prompt-design`既有连续性记录核对。
+- `audio-editing-design`独立后期角色声音基准/配音提示回查N2D-P13-M01、N2D-P13-M02；环境声、动作音效及音乐Cue回查N2D-P13-M03；剪辑、音乐进出、声桥与静默关系回查N2D-P13-M04。
 - 每项声音事实应能识别其来源阶段和引用对象。跨阶段引用不等于新建一份同内容记录；来源缺失、引用失效或归属不明时，标记需补证/返工，不自行推定。
 
-导演可以调整声画组织，但不得把P11的镜头意图误报为已生成声音，也不得把P12生成内声音默认复制为P13后期音轨。
+导演可以调整声画组织，但不得把`storyboard-development`的镜头意图误报为已生成声音，也不得把`shot-prompt-design`生成内声音默认复制为`audio-editing-design`后期音轨。
 
 ## N2D-P14-M02｜4. 视觉连续性
 
@@ -65,7 +65,7 @@
 
 每对必须有 `id`、`from_ref`、`to_ref`、`kinds`、`exit`（出口事实）、`entry`（入口事实及允许变化）、`allowed_changes`、`text_evidence`、`wiring_evidence`、`judgment` 与 `sound_bridge`。`kinds` 使用 same_shot_split、hidden_seam、reaction_cut、scene_change、episode_recap_then_scene、hard_cut；`judgment` 使用 passed、needs_review、not_verified。文字歧义必须待复核，不能由关键词自动通过；机械通过的 `passed` 仍只是提出的复核判断，不等于专业或媒体验收。
 
-`sound_bridge` 是 `{"required": false}` 时明确不用声桥／合法硬切；`{"required": true, "edit_link_ref": <P13 edit_link Ref>}` 时，链接必须解析到两端正是本对的 P13 edit_link，且该记录的 `bridge` 通过 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04` 的结构校验。缺端给出 BOUNDARY_ENDPOINT_MISSING；无匹配版给出 BOUNDARY_ENDPOINT_VERSION_MISMATCH；顺序不邻接、漏对或重复给 BOUNDARY_PAIR_NOT_ADJACENT／BOUNDARY_PAIR_MISSING／BOUNDARY_PAIR_DUPLICATE；指定声桥解析失败或两端不符给 BOUNDARY_SOUND_BRIDGE_BROKEN。跨 UNIT 两端均须 pin 实际 revision；范围外前件未提供时标依赖，不把边界记为已核。
+`sound_bridge` 是 `{"required": false}` 时明确不用声桥／合法硬切；`{"required": true, "edit_link_ref": <`audio-editing-design` edit_link Ref>}` 时，链接必须解析到两端正是本对的 `audio-editing-design` edit_link，且该记录的 `bridge` 通过 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04` 的结构校验。缺端给出 BOUNDARY_ENDPOINT_MISSING；无匹配版给出 BOUNDARY_ENDPOINT_VERSION_MISMATCH；顺序不邻接、漏对或重复给 BOUNDARY_PAIR_NOT_ADJACENT／BOUNDARY_PAIR_MISSING／BOUNDARY_PAIR_DUPLICATE；指定声桥解析失败或两端不符给 BOUNDARY_SOUND_BRIDGE_BROKEN。跨 UNIT 两端均须 pin 实际 revision；范围外前件未提供时标依赖，不把边界记为已核。
 
 计划、实际绑定、成片观看和听审分开报告。无真实媒体只核对计划／绑定；单张尾帧或文字 bridge 不能证明运动、声音连续。动作、轴线、遮挡恢复、情绪、信息与听感由专业复核判断。 “重放动作”、把回顾重复计入现实线、动作进度或手位与出口口径冲突等，不得靠关键词自动通过；须对照批准镜序、状态出口／入口和动作相位，能确认的写证据，不能确认的保持 needs_review 或 not_verified。
 ## N2D-P14-M04｜5. 视频提示词审查
@@ -84,22 +84,22 @@
 
 ### 5.1 跨阶段声音与剪辑终审
 
-按来源引用检查，不复制P11/P12/P13的源数据：
+按来源引用检查，不复制`storyboard-development`/`shot-prompt-design`/`audio-editing-design`的源数据：
 
-1. **来源与唯一归属**：P11声音意图引用`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`；P12生成段内声音事件引用`shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`及其连续性依据；P13独立后期角色声音/配音引用`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M01`、`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M02`，环境声/动作音效/音乐Cue引用`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03`，剪辑/声桥关系引用`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04`。声音事件的来源阶段和引用对象必须明确。
-2. **去重与替代**：同一雨声、脚步、对白或音乐不得在不同阶段无说明地重复登记或叠加。P13若补充/替代P12声音，必须有P12事件引用，并说明处理目的、覆盖范围、原因及相应确认/授权依据；仅有“优化声音”之类笼统表述不合格。
+1. **来源与唯一归属**：`storyboard-development`声音意图引用`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`；`shot-prompt-design`生成段内声音事件引用`shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`及其连续性依据；`audio-editing-design`独立后期角色声音/配音引用`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M01`、`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M02`，环境声/动作音效/音乐Cue引用`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03`，剪辑/声桥关系引用`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04`。声音事件的来源阶段和引用对象必须明确。
+2. **去重与替代**：同一雨声、脚步、对白或音乐不得在不同阶段无说明地重复登记或叠加。`audio-editing-design`若补充/替代`shot-prompt-design`声音，必须有`shot-prompt-design`事件引用，并说明处理目的、覆盖范围、原因及相应确认/授权依据；仅有“优化声音”之类笼统表述不合格。
 3. **声画与连续性**：核对对白原文和说话人、角色声线继承、环境声空间关系、动作声同步、音乐进出/静默、声桥及跨镜/跨段延续；关键对白和动作信息不得被配乐遮蔽。不得默认每镜铺音乐或为每个动作添加夸张音效。
 4. **时间依据**：区分计划锚点、文本估算与实际时间线。没有实际粗剪/成片可核对时，不得填写或宣称actual时间码；分镜预算、提示词目标时长和生成模型计划时长均不能冒充实测。
 5. **音频素材状态**：区分尚未创建、已生成/取得、已选取和已剪入。只有实际存在的素材及对应证据才能进入相应状态；Cue或提示词写完不代表音频已经生成、取得或剪入。
 6. **审查状态**：区分未审查、文字审查和实际听审。text_reviewed只表示文本结构与提示词经过检查；audio_reviewed必须有真实音频听审记录，不能从文字审查推断音质合格。
 7. **版权证据**：rights_status为verified时必须能引用实际素材来源、适用服务条款或授权文件。未知或待核验应如实保留；不得因为素材来自AI生成就默认其可商用或已取得完整授权。
 
-以上状态分别审查，不得以Cue设计已确认替代音频素材存在、以素材已剪入替代实际听审，或以听审通过替代版权核验。P14只给出引用完整性和证据充分性结论，不代替专业音频制作、实际听审或法律判断。
+以上状态分别审查，不得以Cue设计已确认替代音频素材存在、以素材已剪入替代实际听审，或以听审通过替代版权核验。`ai-production-prompt-development`只给出引用完整性和证据充分性结论，不代替专业音频制作、实际听审或法律判断。
 
 
 ### 5.2 逐拍对白与声画同步复核
 
-P14 对每张实际交付的 P12 投喂正文逐拍对照 P11 镜头/台词依据、实际编译正文与 P13 的声音事件归属，不以声音事件存在、关键词命中或摘要代替全文。逐拍记录：实际文件与段镜；该拍段内时段；原文与说话人、对象；对应 P11 的表演、动作相位与听者反应；停顿、主次与声源；归属（generation/post）及判断依据。
+`ai-production-prompt-development` 对每张实际交付的 `shot-prompt-design` 投喂正文逐拍对照 `storyboard-development` 镜头/台词依据、实际编译正文与 `audio-editing-design` 的声音事件归属，不以声音事件存在、关键词命中或摘要代替全文。逐拍记录：实际文件与段镜；该拍段内时段；原文与说话人、对象；对应 `storyboard-development` 的表演、动作相位与听者反应；停顿、主次与声源；归属（generation/post）及判断依据。
 
 - 确认每句原文只被消费一次，发声拍时段、说话身份和归属逐次对应声音事件；持续动作与环境声可以和发声窗并行，不误判成对白冲突；整镜足时但发声窗不足仍须拒绝。
 - 确认说话对象、听者反应、气口/停顿和后续动作在正文中可读；画外生成人声标明声源且画内人物不对口型；后期 VO/OS 只留时窗、反应与不生成人声说明，不在投喂正文出现原文。
@@ -124,7 +124,7 @@ P14 对每张实际交付的 P12 投喂正文逐拍对照 P11 镜头/台词依�
 - 先在临时输出生成并验证；确认源版本未变化后再发布。失败时保留原有效稿，不部分覆盖，也不报告发布成功。
 - 局部修订只重编译实际受影响的依赖和汇编索引；不自动撤销未受影响的历史验收。新版本须关联对应审查证据。
 - 审查问题定位到具体源、正文位置、影响范围及责任阶段；修复源，不只修改派生执行稿。正式剧本事实或用户保留决定交用户裁定。
-- 声音终审结果引用P11/P12/P13既有源记录及证据位置；分别报告来源/去重、计划或实际时间、音频素材、文字审查/实际听审、版权核验状态。缺少证据时标记未核验或需补充，不创建P14自己的声音状态台账。
+- 声音终审结果引用`storyboard-development`/`shot-prompt-design`/`audio-editing-design`既有源记录及证据位置；分别报告来源/去重、计划或实际时间、音频素材、文字审查/实际听审、版权核验状态。缺少证据时标记未核验或需补充，不创建`ai-production-prompt-development`自己的声音状态台账。
 - 独立执行稿应把实际需要模型执行的声音指令展开为完整描述；Cue ID、事件ID只作源稿追踪，不能成为未解释的唯一指令。尚未提供的音频参考可在规划源稿中保留占位，不能在执行稿中伪装成已存在素材。
 - 计划素材占位可保留；未生成或未挂载的媒体不得虚构为实际可用。当前交付只验收文本，不声称真实媒体或平台执行已就绪。
 
@@ -137,7 +137,7 @@ P14 对每张实际交付的 P12 投喂正文逐拍对照 P11 镜头/台词依�
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile package --config production-project.json --workline WL --artifact DELIVERY_ARTIFACT --record DELIVERY_RECORD
 ```
 
-P14 的正式 delivery.md 与对应 records/WL/P14/delivery.json 登记为同一产物，机器记录 kind=delivery_manifest；artifact_refs 及 coverage.target_map 显式冻结上游已登记目标的 canonical Ref 和版本。人读交付索引链接原稿，不复制其提示词。编译从该记录及上游源对实时读取，不建立另一个 package.json 或执行正文副本。简单单条提示词交付不要求完成整包。
+`ai-production-prompt-development` 的正式 delivery.md 与对应 records/WL/P14/delivery.json 登记为同一产物，机器记录 kind=delivery_manifest；artifact_refs 及 coverage.target_map 显式冻结上游已登记目标的 canonical Ref 和版本。人读交付索引链接原稿，不复制其提示词。编译从该记录及上游源对实时读取，不建立另一个 package.json 或执行正文副本。简单单条提示词交付不要求完成整包。
 
 先检查 JSON 输出的 status、diagnostics、coverage 和 input_versions.resolved，再进行本模块及 N2D-P14-M01、N2D-P14-M03 的专业内容审查。ERROR 或 PARTIAL 不得当作完整交付通过；OK 仅代表机械检查通过，NEEDS_REVIEW / NOT_ACCEPTED 仍须专业审查及实际验收。需要独立文本时可用 --format text 派生，保留 JSON 核验结果。输出路径不得覆盖源稿。
 
@@ -145,15 +145,15 @@ P14 的正式 delivery.md 与对应 records/WL/P14/delivery.json 登记为同一
 
 **delivery.md** 固定六节（只链接冻结的人读源稿，不复制正文）：
 1. 覆盖范围（工作线、UNIT、场景、镜、生成段、范围边界）
-2. P10 资产与风格（链接实际 inventory、style.md 及各实际资产标题/图号）
-3. P11 导演分镜（链接场文件与实际场/镜标题）
-4. P12 视频/接线/预演（三个独立文件及每段标题）
-5. P13 声音（voice-profiles.md 与各 UNIT-audio.md）
+2. `visual-asset-prompt-design` 资产与风格（链接实际 inventory、style.md 及各实际资产标题/图号）
+3. `storyboard-development` 导演分镜（链接场文件与实际场/镜标题）
+4. `shot-prompt-design` 视频/接线/预演（三个独立文件及每段标题）
+5. `audio-editing-design` 声音（voice-profiles.md 与各 UNIT-audio.md）
 6. 实际缺失/未验证项（未生成媒体、未运行真实 Agent、未听审等不为通过）
 
 **review.md** 固定：逐项验收结果、问题与责任源、用户验收待确认状态；criteria_id 必须使用 DLV-01—DLV-09。每项分别给机械检查与专业内容证据（实际文件/标题/段镜/代码块定位及版本），不能以“已吸收/已读取/CI 通过”代替。任一专业失败不能被机械通过覆盖；缺少证据标未验证。未授权阶段明确标未授权，不列为完成。
 
-- P14 终审只引用已冻结的人读文件与它们的版本/摘要，不造第二份手工正文、不用第10节范例或模拟预期输出替代实际交付。delivery_manifest 的 artifact_refs / coverage.target_map 与真实状态登记一致；delivery/review 各自独立 MD/JSON。
-- I03 验收含两组真实自然语言 P10→P14 端到端：文戏（多人对白、空间反打、明确风格与光影连续）与混合动作/术法/群像（真实碰撞受力、武侠攻防身法、术法触发/反馈混合相位、跨生成段状态、白模入口更新和固定图号、画外音/跨段声桥及实际音乐 Cue）。不是每组各一段结构测试即可代替。
-- 真实 Agent 未运行时不得声称专业生成完成；I03 必须用实际自然语言端到端交付补足，并逐镜对照 P11 专业决定与 P12 正文是否真正落位。
-- P14 review 对 DLV-01—09 固定验收项逐条覆盖；用户验收待确认状态不能被自动标成 accepted。
+- `ai-production-prompt-development` 终审只引用已冻结的人读文件与它们的版本/摘要，不造第二份手工正文、不用第10节范例或模拟预期输出替代实际交付。delivery_manifest 的 artifact_refs / coverage.target_map 与真实状态登记一致；delivery/review 各自独立 MD/JSON。
+- I03 验收含两组真实自然语言 `visual-asset-prompt-design`→`ai-production-prompt-development` 端到端：文戏（多人对白、空间反打、明确风格与光影连续）与混合动作/术法/群像（真实碰撞受力、武侠攻防身法、术法触发/反馈混合相位、跨生成段状态、白模入口更新和固定图号、画外音/跨段声桥及实际音乐 Cue）。不是每组各一段结构测试即可代替。
+- 真实 Agent 未运行时不得声称专业生成完成；I03 必须用实际自然语言端到端交付补足，并逐镜对照 专业决定与 `shot-prompt-design` 正文是否真正落位。
+- `ai-production-prompt-development` review 对 DLV-01—09 固定验收项逐条覆盖；用户验收待确认状态不能被自动标成 accepted。

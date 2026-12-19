@@ -47,8 +47,8 @@
 | narrative_function | 音乐承担的叙事任务，以及不应遮盖的信息 |
 | emotional_curve | 音乐随场景推进的情绪变化与转折 |
 | music_state | enter / continue / change / exit / silence |
-| source_layer | 标明这是P13独立后期音乐层 |
-| p12_audio_refs | 如有关联，引用P12的N2D-P12-M07声音事件或音乐事件 |
+| source_layer | 标明这是`audio-editing-design`独立后期音乐层 |
+| p12_audio_refs | 如有关联，引用`shot-prompt-design`的N2D-P12-M07声音事件或音乐事件 |
 | relation_to_p12 | none / supplement / replace；补充或替代时写明原因、范围及获准依据 |
 | planned_in_out | 计划入点/出点，可用动作、对白间隙、镜头或段落锚点表达 |
 | time_basis | unset / estimated / actual，说明时间依据 |
@@ -71,14 +71,14 @@
 - `planned_in_out`可以在没有视频或粗剪时按叙事节点规划；若只能估算，标记`time_basis=estimated`。只有实际粗剪/成片时间线可核对时才标记`actual`并填写`actual_in_out`。
 - Cue设计、时间依据、音频素材、听审和版权核验是不同状态维度，不得压成一个“完成状态”。`text_reviewed`只代表文字审查，不能替代实际听审；`audio_reviewed`必须有真实听审记录。
 - `rights_status`使用`not_applicable / unknown / pending_check / verified / restricted`。只有存在可追溯的素材来源、服务条款或授权文件证据时才可标记`verified`；AI生成本身不自动证明拥有商用授权。
-- 若P12已经包含可用的生成内音乐，P13不得默认再叠加相同功能的BGM。需要补充或替代时，必须引用P12事件，说明补充/替代目的、处理范围和获准依据；不把P12原始声音事件复制进Cue Sheet。
+- 若`shot-prompt-design`已经包含可用的生成内音乐，`audio-editing-design`不得默认再叠加相同功能的BGM。需要补充或替代时，必须引用`shot-prompt-design`事件，说明补充/替代目的、处理范围和获准依据；不把`shot-prompt-design`原始声音事件复制进Cue Sheet。
 - Cue ID用于源稿追踪。交付给生成或制作环节的音乐提示词必须展开为完整描述，不得只留下内部ID或“同上”。
 
 ### Cue结构化记录接口
 
-采用Cue Sheet时，使用 `kind=bgm_cue`，记录id与cue_id一致，cue_version为非空字符串，source_layer=P13。scope_ref为可定位范围对象。通过 project query --kind bgm_cue --id 查询；引用使用项目记录的scope、artifact_id、record_id、revision及sha256。
+采用Cue Sheet时，使用 `kind=bgm_cue`，记录id与cue_id一致，cue_version为非空字符串，source_layer=`audio-editing-design`。scope_ref为可定位范围对象。通过 project query --kind bgm_cue --id 查询；引用使用项目记录的scope、artifact_id、record_id、revision及sha256。
 
-补充或替代P12音乐时，p12_audio_refs使用上述版本引用并附JSON Pointer selector定位原事件；relation_basis记录reason、range、approval。实际时间使用actual_in_out的domain、start_ms、end_ms，并提供actual_time_evidence；实际听审提供audio_review_evidence，版权verified提供rights_source。机械检查仅核对声明与引用，不代替证据真实性、专业听审及授权判断。未创建Cue时不要求空记录。
+补充或替代`shot-prompt-design`音乐时，p12_audio_refs使用上述版本引用并附JSON Pointer selector定位原事件；relation_basis记录reason、range、approval。实际时间使用actual_in_out的domain、start_ms、end_ms，并提供actual_time_evidence；实际听审提供audio_review_evidence，版权verified提供rights_source。机械检查仅核对声明与引用，不代替证据真实性、专业听审及授权判断。未创建Cue时不要求空记录。
 
 ### 音乐检索与筛选（`music_search=true` 时读取）
 
@@ -109,9 +109,9 @@
 
 ## N2D-P13-M04｜5. 声音剪辑与声画关系
 
-以P11 EDIT已批准的画面镜序、切点/禁切范围、动作匹配切、视线匹配切及画面转场为只读依据，逐段规划声音与画面边界的关系：声音桥、环境声延续、音乐进入/退出、声音先入（J-cut）、声音后延（L-cut）及必要静默。P13可以决定声音何时先于画面进入、何时延续到下一画面或场景，但这些声音时序安排不得改变、增删或重新批准画面镜序、切点、动作匹配切点、视线匹配切点或画面转场。动作匹配、视线匹配等画面剪辑事实只引用P11已批准的设计；P13只设计其对应的声音衔接，不决定画面是否匹配或在哪里切换。
+以`editing-and-transition-design`已批准的画面镜序、切点/禁切范围、动作匹配切、视线匹配切及画面转场为只读依据，逐段规划声音与画面边界的关系：声音桥、环境声延续、音乐进入/退出、声音先入（J-cut）、声音后延（L-cut）及必要静默。`audio-editing-design`可以决定声音何时先于画面进入、何时延续到下一画面或场景，但这些声音时序安排不得改变、增删或重新批准画面镜序、切点、动作匹配切点、视线匹配切点或画面转场。动作匹配、视线匹配等画面剪辑事实只引用`storyboard-development`已批准的设计；`audio-editing-design`只设计其对应的声音衔接，不决定画面是否匹配或在哪里切换。
 
-声音剪辑节奏服从人物行为、对白信息和剧情信息，不套固定秒数公式。不得为每个镜头机械添加转场特效、音效或音乐Cue。P12生成段内对白、声音事件及声画同步事实仍以N2D-P12-M07为源；P13不复制、改写或重新维护这些事实，只规划独立后期配音、声音、音乐及跨段声音处理。需要统筹音乐时，引用N2D-P13-M03中已有的Cue ID及其范围，不在本模块重复维护Cue内容，也不无说明地重复叠加或替代P12已有音乐。剪辑时码仍区分计划/估算与实际时间线。
+声音剪辑节奏服从人物行为、对白信息和剧情信息，不套固定秒数公式。不得为每个镜头机械添加转场特效、音效或音乐Cue。`shot-prompt-design`生成段内对白、声音事件及声画同步事实仍以N2D-P12-M07为源；`audio-editing-design`不复制、改写或重新维护这些事实，只规划独立后期配音、声音、音乐及跨段声音处理。需要统筹音乐时，引用N2D-P13-M03中已有的Cue ID及其范围，不在本模块重复维护Cue内容，也不无说明地重复叠加或替代`shot-prompt-design`已有音乐。剪辑时码仍区分计划/估算与实际时间线。
 
 
 ### 5.1 跨段声桥的结构化记录
@@ -127,13 +127,13 @@
 - 引用对象用同一项目工作线的真实段、镜、声音事件及 revision；`window` 是段内毫秒区间，须在来源段的真实计划时长内。仅校验计划，不代表已经有音频或已听审。
 - `j_cut` 用正 `lead_ms` 表示声音提前进入，`l_cut` 用正 `tail_ms` 表示画面切后延续；`continuous_bed` 必须写 `continuity.soundfield`、`continuity.loudness`、`continuity.join`（声场、响度关系、接合点）。
 - `owner` 只能是负责跨段后期的 `post`；同一声音事件不得有两个执行归属。沿用 `sound_bridge` 文本或未给 `bridge` 的旧记录不因此自动升级成结构化声桥；明确 `mode="hard_cut"` 或无桥时不要求编造两端声桥。
-- P13 机械校验拒绝缺端、越界、错版段／事件、错镜、重复绑定和归属冲突；能解析只证明计划引用关系，不证明声音自然、连续或听感通过，后者仍由专业审查判断。
+- `audio-editing-design` 机械校验拒绝缺端、越界、错版段／事件、错镜、重复绑定和归属冲突；能解析只证明计划引用关系，不证明声音自然、连续或听感通过，后者仍由专业审查判断。
 
 ## 6. Seedance 2.5全能参考衔接
 
-未来如果用户提供或外部制作了合适的音频，可以在P12按镜头绑定为全能参考中的音频素材。必须说明该素材只控制哪一个人物的声线、哪段对白、何种语气或音乐节奏，以及不继承什么内容。
+未来如果用户提供或外部制作了合适的音频，可以在`shot-prompt-design`按镜头绑定为全能参考中的音频素材。必须说明该素材只控制哪一个人物的声线、哪段对白、何种语气或音乐节奏，以及不继承什么内容。
 
-P13只规划声音和音频提示词，不要求实际生成或录制音频。
+`audio-editing-design`只规划声音和音频提示词，不要求实际生成或录制音频。
 
 ## 7. 验收
 
@@ -153,27 +153,27 @@ P13只规划声音和音频提示词，不要求实际生成或录制音频。
 - `### VOICE-角色身份ID｜完整音色描述`：2—4 句英语 Voice Description，写实际可听特征，不写台词或外观；
 - `### VOICE-角色身份ID｜固定声线锁`：一条中文紧凑 Voice Lock，足以区分同场角色并保持核心声音参数稳定。
 
-实际记录使用 description_locator、lock_locator 指向这两个唯一标题；JSON 只保存 speaker/voice_state/引用/locator，不重复文本。工作线声景基准要写确认风格来源和媒介、叙事声音视点、空间与环境底声、拟音/动作反馈质感、人声距离及清晰度、音乐层次与静默原则。无台词人物不虚构音色；群体声按对象与构成登记，不拆假个体；独立旁白不设图像资产。声线与外观造型分离，换装不换声；年龄/生理状态实质变化另建变体并继承。只有已获授权且实际提供或明确计划的音频参考才登记 audio_refs；纯文本声线不占音频号，不虚构文件/声纹/挂载。P11/P12 读取并具体落实该基准，T01 不等待 P11/P12 或有声音样本。
+实际记录使用 description_locator、lock_locator 指向这两个唯一标题；JSON 只保存 speaker/voice_state/引用/locator，不重复文本。工作线声景基准要写确认风格来源和媒介、叙事声音视点、空间与环境底声、拟音/动作反馈质感、人声距离及清晰度、音乐层次与静默原则。无台词人物不虚构音色；群体声按对象与构成登记，不拆假个体；独立旁白不设图像资产。声线与外观造型分离，换装不换声；年龄/生理状态实质变化另建变体并继承。只有已获授权且实际提供或明确计划的音频参考才登记 audio_refs；纯文本声线不占音频号，不虚构文件/声纹/挂载。`storyboard-development`/`shot-prompt-design` 读取并具体落实该基准，T01 不等待 `storyboard-development`/`shot-prompt-design` 或有声音样本。
 
 ### 8.2 声音唯一执行归属
 | 声音类型 | 默认 owner | 执行边界 |
 |---|---|---|
-| 画内人物开口原对白 | generation | P12 画面主体内联发声拍的原文、声线/演法、可见口型；P13 保留不再配音 |
-| 与画面同步的场内环境、动作拟音、剧情音效 | generation | P12 时间轴/音效栏写源与同步点；P13 保留，只有独立补充/获准替换另设计 |
-| 画外 VO、内心/画外 OS | post | P12 声音栏写身份/时机/“后期加入，本段不生成”，不造口型；P13 逐句按原文配音 |
+| 画内人物开口原对白 | generation | `shot-prompt-design` 画面主体内联发声拍的原文、声线/演法、可见口型；`audio-editing-design` 保留不再配音 |
+| 与画面同步的场内环境、动作拟音、剧情音效 | generation | `shot-prompt-design` 时间轴/音效栏写源与同步点；`audio-editing-design` 保留，只有独立补充/获准替换另设计 |
+| 画外 VO、内心/画外 OS | post | `shot-prompt-design` 声音栏写身份/时机/“后期加入，本段不生成”，不造口型；`audio-editing-design` 逐句按原文配音 |
 | 画内真实音乐/歌声/乐器/剧情广播 | generation | 保留声源、同步与叙事作用，不误当全段配乐 |
-| 非剧情配乐、跨段声桥、后期补充音效、独立混音 | post | P12 不要求生成，P13 统筹全 UNIT 与相邻段实际进出、避让与剪辑 |
+| 非剧情配乐、跨段声桥、后期补充音效、独立混音 | post | `shot-prompt-design` 不要求生成，`audio-editing-design` 统筹全 UNIT 与相邻段实际进出、避让与剪辑 |
 
-用户已批准的明确方案优先；每事件始终只有一个 owner。不得把后期 VO/OS 原文复制进 P12 投喂正文（声音栏只留时窗、反应与不生成人声说明），不得把同一事件拆成两份提示词或重复生成。P12 已把发声拍内联在画面主体，P13 引用其声音事件与时间域，不另设 P12 台词栏。
+用户已批准的明确方案优先；每事件始终只有一个 owner。不得把后期 VO/OS 原文复制进 `shot-prompt-design` 投喂正文（声音栏只留时窗、反应与不生成人声说明），不得把同一事件拆成两份提示词或重复生成。`shot-prompt-design` 已把发声拍内联在画面主体，`audio-editing-design` 引用其声音事件与时间域，不另设 `shot-prompt-design` 台词栏。
 
 ### 8.3 UNIT-audio.md 固定六节（某类为零也写“本范围无此后期任务”及保留的生成事实）
 1. **声音策略与生成/后期归属表**：情绪曲线、声景层次、优先关系、静默转折；逐事件列声音 ID、源段/镜、身份/类别、时间域入出点、归属及保留/补充/替换结论。计划估算/实际测量分开；结构化事实来自 JSON 引用，不另建账本。
 2. **逐句后期配音提示词**：每句独立标题含事件 ID、人物、段镜及局部时间窗；固定声线来源、语言、说话对象、情绪/意图、语速、重音、换气、停顿及估算字数/秒；独立纯文本块含实际固定声线、演法和须朗读原文，非朗读文字明确分隔；后期 OS/VO 指明声学距离、不配画内口型。
-3. **后期环境、动作与特殊音效提示词**：按事件 ID 写声源材质/动作机制、方位距离、室内外、响度层次、起音/持续/尾音、入出点及与画面接触点关系；不重复 P12 已生成的同一同步音效，替换需证据及原声处理。
+3. **后期环境、动作与特殊音效提示词**：按事件 ID 写声源材质/动作机制、方位距离、室内外、响度层次、起音/持续/尾音、入出点及与画面接触点关系；不重复 `shot-prompt-design` 已生成的同一同步音效，替换需证据及原声处理。
 4. **音乐情绪曲线、BGM Cue Sheet 及提示词**：有非剧情配乐必交 Cue；每 Cue 固定“Cue ID｜段镜/UNIT 时间域｜入点—出点（估算/实测）｜情绪/叙事功能｜乐器与声部｜节奏与力度曲线｜入出及静默/转场｜对白避让与混音关系｜来源策略”。未指定曲目时给出中英文检索关键词及筛选条件，并另提供独立原创音乐提示词（情绪目标、速度/律动、器乐音色、和声/空间、结构变化、入出与对白避让）；有批准曲目则登记来源/许可待确认及剪辑方式。无乐时明确静默/环境声策略，不造空 Cue。
-5. **声音剪辑、声桥与混音**：按 P11 剪辑边界与 P12 段间时间映射设计先入/后出、淡入淡出、环境底声延续、对白清晰优先、动作同步、音乐动态避让、静默；J/L-cut 不改画面切点。替换原声写处理方式与能力待验；只有可核实测量才写实际响度/电平。
+5. **声音剪辑、声桥与混音**：按 `storyboard-development` 剪辑边界与 `shot-prompt-design` 段间时间映射设计先入/后出、淡入淡出、环境底声延续、对白清晰优先、动作同步、音乐动态避让、静默；J/L-cut 不改画面切点。替换原声写处理方式与能力待验；只有可核实测量才写实际响度/电平。
 6. **声音验收及未验证事项**：逐项核对台词与身份、固定声线、重复事件、同步点、时长估算、Cue 与画面节拍、版权/商用依据、参考挂载及真实音频待验；未生成即标不可验证，不称已试听。
 
 ### 8.4 两个补充专业资源
-- **N2D-P13-AUDIOVISUAL-PRESETS**（references/audiovisual-aesthetic-presets.md）：六套媒介/美学的具体声景、拟音质感、音乐与静默/画面风格关系和适用条件；适配 P10 已确认风格，不另选视觉风格，不把六套硬挂到 74 卡，不捏造天气/剧情。P13-T01/T03 必读。
+- **N2D-P13-AUDIOVISUAL-PRESETS**（references/audiovisual-aesthetic-presets.md）：六套媒介/美学的具体声景、拟音质感、音乐与静默/画面风格关系和适用条件；适配 `visual-asset-prompt-design` 已确认风格，不另选视觉风格，不把六套硬挂到 74 卡，不捏造天气/剧情。P13-T01/T03 必读。
 - **N2D-P13-DIALECT-VOICE**（references/dialect-voice-control-dictionary.md）：仅在口音、方言已确认或用户明确要求时使用。将稳定特征写入声线，逐句只补演法，不改原台词。

@@ -6,7 +6,7 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 # N2D-ENTRY-P11-FANTASY｜P11 玄幻与超自然表现专业技能
 
 
-本技能是纵向 P11 下的横向独立专业入口，不是新的纵向阶段。用户可直接指定剧本、场次、术法、异能、法宝、超自然效果或相关镜头进入；不要求先完成P11整场T01—T05。适用依据是动作/事件机制，而不是画风：真人写实仙侠也可调用；非战斗术法同样属于本技能。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
+本技能是横向独立专业入口，不是新的纵向阶段。用户可直接指定剧本、场次、术法、异能、法宝、超自然效果或相关镜头进入；不要求先完成`storyboard-development`整场T01—T05。适用依据是动作/事件机制，而不是画风：真人写实仙侠也可调用；非战斗术法同样属于本技能。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
 
 **自然语言局部修订入口。** 用户以结果或感受描述问题时，先按 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 从当前状态和已登记产物定位对象、版本及修改层，再选上面的任务；不凭孤立词定专业。只读诊断不写回；只改表达不改变批准事实；修改本专业责任源须明确授权，只复核实际受影响下游。对象或授权不足时只问能分流的问题，不向用户索要内部编号；责任不在本专业时说明依据并转对应技能。 “法术没层次/法阵单薄”先分静态资产、术法动态机制、反馈、摄影与转译；不把静态 VFX 自动当动态机制。
 
@@ -38,7 +38,7 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 | 法宝、超自然兵器、神通/招式 | `references/arsenal.md`（`N2D-P11-FANTASY-M06`） |
 | 角色动作签名、场景表现或玄幻视觉风格预设 | `references/presets.md`（`N2D-P11-FANTASY-M06`） |
 | 复杂动作构思、因果或负载 | `storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD`及其中唯一模板 `N2D-P11-TPL-ACTION` |
-| 涉及动态术法/实体状态、持续效果或跨镜继承 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源、相关P10资产 |
+| 涉及动态术法/实体状态、持续效果或跨镜继承 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`及实际状态源、相关`visual-asset-prompt-design`资产 |
 | `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 | `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
 | T02 diagnosis / T03 review | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`（`n2d-p11-professional-review-evidence`）；T02 revision 不登记为独立诊断证据 |
@@ -90,8 +90,8 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 
 按实际机制分流：常规身体行为/非超自然动作归REAL；物理武侠身法和兵器归MARTIAL；术法、异能、法宝、法阵、领域、幻象、召唤、变形等超自然机制归FANTASY。混合场面按机制与镜头任务协作，不强制整场互斥归类。
 
-输入核对正式剧本revision、已确认人物能力与世界规则、P10资产/媒介/风格、P11场镜和状态、导演意图及授权范围。未知属性、等级、消耗、冷却、尺度、伤害或环境结果必须留待确认，不凭姓名、服饰、色彩或视觉预设补造。
+输入核对正式剧本revision、已确认人物能力与世界规则、`visual-asset-prompt-design`资产/媒介/风格、`storyboard-development`场镜和状态、导演意图及授权范围。未知属性、等级、消耗、冷却、尺度、伤害或环境结果必须留待确认，不凭姓名、服饰、色彩或视觉预设补造。
 
-输出写入既有P11专业源稿和正式模板，不另建术法状态账或模型提示词副本。P11负责机制、可见事件、空间状态和镜头意图；P12负责生成段、模型容量、时间语法与投喂编译；P13负责声音制作。
+输出写入既有专业源稿和正式模板，不另建术法状态账或模型提示词副本。`storyboard-development`负责机制、可见事件、空间状态和镜头意图；`shot-prompt-design`负责生成段、模型容量、时间语法与投喂编译；`audio-editing-design`负责声音制作。
 
 纯诊断/审查不写回。授权修订仅修改对应专业责任源；动态状态提议由N2D-P11-M07责任方确认写回。使用既有版本与 `project affected` 分析影响，复验并恢复原任务。剧本、世界规则、人物能力或剧情结果不明确时提交用户裁定。未有真实媒体时不宣称术法渲染、运动或成片效果已验证；不提供现实伤害操作方法。

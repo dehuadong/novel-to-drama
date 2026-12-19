@@ -12,7 +12,7 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
 
     def test_production_controller_defines_only_its_own_input_contract(self):
         controller = self.read(".agents/skills/storyboard-director/SKILL.md")
-        for term in ("P10—P14 制作提示词开发", "用户明确指定的剧本文件", "只读制作输入", "production-project.json", "production-state.json"):
+        for term in ("`visual-asset-prompt-design`—`ai-production-prompt-development` 制作提示词开发", "用户明确指定的剧本文件", "只读制作输入", "production-project.json", "production-state.json"):
             self.assertIn(term, controller)
         for term in ("P1—P9", "P9 accepted", "READY_FOR_HANDOFF", "drama-director", "ancient-text-to-drama"):
             self.assertNotIn(term, controller)
@@ -103,8 +103,8 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
             self.assertIn(term, continuity)
         # P12 maps the approved P11 edit design into generation segments; it
         # must not independently authorize picture cuts or select transitions.
-        self.assertIn("P11 EDIT决定是否采用", continuity)
-        self.assertIn("P12只将已批准意图映射", continuity)
+        self.assertIn("`editing-and-transition-design`决定是否采用", continuity)
+        self.assertIn("`shot-prompt-design`只将已批准意图映射", continuity)
         self.assertIn("不得按叙事信息、动作结果、反应或空间可读性重新决定画面切点", continuity)
         self.assertNotIn("按叙事信息、动作结果、反应和空间可读性决定切点", continuity)
         # P13 owns post-production sound editing, not picture-edit decisions.
@@ -178,12 +178,12 @@ class ProductionPromptSkillContractTests(unittest.TestCase):
         self.assertIn("声音剪辑节奏", skill)
         self.assertIn("N2D-P13-T04｜声音剪辑、声桥与声画预算", skill)
         self.assertIn("N2D-P13-M04｜5. 声音剪辑与声画关系", guide)
-        self.assertIn("P11 EDIT已批准的画面镜序、切点/禁切范围", guide)
+        self.assertIn("`editing-and-transition-design`已批准的画面镜序、切点/禁切范围", guide)
         self.assertIn("不得改变、增删或重新批准画面镜序、切点", guide)
         self.assertIn("声音先入（J-cut）", guide)
         self.assertIn("声音后延（L-cut）", guide)
         self.assertIn("声音桥", guide)
-        self.assertIn("P12生成段内对白、声音事件及声画同步事实仍以N2D-P12-M07为源", guide)
+        self.assertIn("`shot-prompt-design`生成段内对白、声音事件及声画同步事实仍以N2D-P12-M07为源", guide)
         self.assertIn("N2D-P13-M03中已有的Cue ID", guide)
         self.assertNotIn("逐段说明切点、动作匹配、视线匹配", guide)
 

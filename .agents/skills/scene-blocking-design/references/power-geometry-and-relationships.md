@@ -4,7 +4,7 @@
 
 涉及权力、亲疏、压迫、控制、对峙、逃避、孤立、群体关系或人物关系空间化的设计、诊断、授权修订和审查，必须完整读取本模块、`scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`、`scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`。多人对话或群像必须完整读取 `scene-blocking-design/references/crowd-behavior-direction.md#N2D-P11-BLOCK-M04`，交付、诊改、审查与复验必读 `scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`。独立任务按 `scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T01`、`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T02`、`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T03` 执行，不要求先完成整场任务。
 
-读取获准剧本、导演场/节拍目标（`storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01`）、适用DIR结论、人物关系与信息、P10空间/资产及有效动态状态。涉及世界状态必须完整读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`；跨专业返修必须读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`，连续性问题必读 `scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06`。涉及具体表演、对白/听戏、情绪分别调用 acting-performance-design 并读取 `acting-performance-design/references/core.md#N2D-P11-ACT-M01`、`acting-performance-design/references/dialogue-and-reaction.md#N2D-P11-ACT-M03`、`acting-performance-design/references/emotion-and-choreography.md#N2D-P11-ACT-M04` 的适用完整方法；摄影几何/可见性及构图/画幅分别必读 `cinematography-design/references/camera-geometry-and-axis.md#N2D-P11-CAM-M02`、`cinematography-design/references/composition-and-framing.md#N2D-P11-CAM-M05`。
+读取获准剧本、导演场/节拍目标（`storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01`）、适用DIR结论、人物关系与信息、`visual-asset-prompt-design`空间/资产及有效动态状态。涉及世界状态必须完整读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`；跨专业返修必须读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`，连续性问题必读 `scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06`。涉及具体表演、对白/听戏、情绪分别调用 acting-performance-design 并读取 `acting-performance-design/references/core.md#N2D-P11-ACT-M01`、`acting-performance-design/references/dialogue-and-reaction.md#N2D-P11-ACT-M03`、`acting-performance-design/references/emotion-and-choreography.md#N2D-P11-ACT-M04` 的适用完整方法；摄影几何/可见性及构图/画幅分别必读 `cinematography-design/references/camera-geometry-and-axis.md#N2D-P11-CAM-M02`、`cinematography-design/references/composition-and-framing.md#N2D-P11-CAM-M05`。
 
 BLOCK负责获准关系的空间表达及真实行动条件，不从机位、画幅或生成效果反推人物关系，不新增动机、心理事实、对白、剧情结果或出入口控制事实。需要改变叙事意图、人物关系解释或观众信息边界时交 director-narrative-design（入口必读 `director-narrative-design/references/script-interpretation.md#N2D-P11-DIR-M01`），整场协调与取舍归 `storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01`；普通走位调整不强制启动DIR或整场任务。
 
@@ -26,7 +26,7 @@ BLOCK负责获准关系的空间表达及真实行动条件，不从机位、画
 | 层次 | 判断对象与责任 |
 |---|---|
 | 剧情关系 | 实际身份、立场、目标、信任/冲突、信息差、已确认结果及适用DIR结论；表演交ACT |
-| 世界空间关系 | 相对位置、层级、方向、出入口、路径、遮挡、可观察/接触条件；BLOCK与 N2D-P11-M07，固定拓扑归P10 |
+| 世界空间关系 | 相对位置、层级、方向、出入口、路径、遮挡、可观察/接触条件；BLOCK与 N2D-P11-M07，固定拓扑归`visual-asset-prompt-design` |
 | 摄影表达 | 画框内高低、主体比例、负空间、视线落点、明暗及可见范围由CAM核对；呈现顺序交导演/EDIT |
 
 低处坐着的人也可掌握决定权，站在高处的人可能因礼仪处于下位。仰拍不代表人物实际升高，画框负空间不表示其他角色离场。
@@ -71,7 +71,7 @@ BLOCK负责获准关系的空间表达及真实行动条件，不从机位、画
 2. 区分有意传达对象、可能旁听者、暂未察觉者、确实无法接收者；实际知情须有获准剧情及信息来源，摄影机看到不证明人物知情。
 3. 确定需要哪位角色回应何种信息、何时获得信息；实际行为、停顿、继续事务或无明显反应由ACT确认。
 4. 提供需观察对象的实际空间条件；同框、过肩、画外声音及获准后续反应镜均可成立，不按发言强制切镜。
-5. 核对前后场信息继承与有效状态；画外接收仍可成立，未获信息者不可无因同步反应。呈现顺序、切点与声音表达交导演/EDIT及P13。
+5. 核对前后场信息继承与有效状态；画外接收仍可成立，未获信息者不可无因同步反应。呈现顺序、切点与声音表达交导演/EDIT及`audio-editing-design`。
 
 私密交谈核对门窗/隔挡和实际旁听条件；公开陈述核对真实听众区域及范围，不默认全员知情；隔区/远程交流按实际渠道，不要求同处或同框；第三方后知须有真实传递原因、时点及位置，不规定延迟秒差。
 
@@ -102,15 +102,15 @@ BLOCK负责获准关系的空间表达及真实行动条件，不从机位、画
 | 注意力转移/停顿 | 事件是否实际打断原事务，谁转移注意、谁保持；局部停顿、整体静止或继续均需实际依据 |
 | 恢复或持续 | 事件后谁恢复事务、逐步恢复、同步恢复或维持原/新状态；不强制恢复，不重置位置 |
 
-不以固定秒差、人数、百分比或次数判定停顿与恢复。共同提示且实际可达时全体同时反应可成立；不同区域先后得知时按真实传播核对，未获信息者不得提前反应。仪式原本静立无需先制造动作。具体事务、行为幅度及执行由 N2D-P11-BLOCK-M04 与ACT落实；CAM、导演/EDIT及P12处理实际可见性、呈现与时间映射。
+不以固定秒差、人数、百分比或次数判定停顿与恢复。共同提示且实际可达时全体同时反应可成立；不同区域先后得知时按真实传播核对，未获信息者不得提前反应。仪式原本静立无需先制造动作。具体事务、行为幅度及执行由 N2D-P11-BLOCK-M04 与ACT落实；CAM、导演/EDIT及`shot-prompt-design`处理实际可见性、呈现与时间映射。
 
 ## 7. 交付与诊改
 
 沿用 N2D-P11-TPL-BEAT、N2D-P11-TPL-SPACE、N2D-P11-TPL-SHOT、N2D-P11-TPL-STATE，实际场/镜/相位、blocking、camera、state_events 与版本引用；无对应字段使用现有文字段，不建独立关系台账、状态系统、Schema或群像事实副本。
 
-交导演真实关系、可达信息及状态变化/候选；ACT接收实际位置、朝向、信息对象和需表现的反应；CAM接收层级、视线、遮挡、关系轴及必要可见证据；群像、连续性由相应BLOCK模块处理。EDIT接收已确认前后态及呈现约束，P12转译可见位置/行为及已有引用，P13负责声音表达，P14综合审查。内部图表、关系链及分析不直接复制投喂；保持正式对白原文与既定语义，不为画框/生成便利改变人物立场或事实。
+交导演真实关系、可达信息及状态变化/候选；ACT接收实际位置、朝向、信息对象和需表现的反应；CAM接收层级、视线、遮挡、关系轴及必要可见证据；群像、连续性由相应BLOCK模块处理。EDIT接收已确认前后态及呈现约束，`shot-prompt-design`转译可见位置/行为及已有引用，`audio-editing-design`负责声音表达，`ai-production-prompt-development`综合审查。内部图表、关系链及分析不直接复制投喂；保持正式对白原文与既定语义，不为画框/生成便利改变人物立场或事实。
 
-纯诊断不写回；按 N2D-P11-BLOCK-M07 与共享审查契约定位首处分歧、证据、最小候选、责任及影响。关系或信息事实错误回剧本/导演或DIR责任源；路径、动态条件错误回BLOCK/状态源，固定结构错误回P10；表演反应归ACT，摄影表达归CAM，群像执行归 N2D-P11-BLOCK-M04，切点/编译归EDIT/P12。获准修订只改指定对象与责任源，按 project affected 和实际revision追踪影响，恢复原任务复验关系、可达性、信息、可见性、前后态与下游引用。未授权或未知部分保留未决，独立事项继续；未生成媒体仅核验文字和静态推演。
+纯诊断不写回；按 N2D-P11-BLOCK-M07 与共享审查契约定位首处分歧、证据、最小候选、责任及影响。关系或信息事实错误回剧本/导演或DIR责任源；路径、动态条件错误回BLOCK/状态源，固定结构错误回`visual-asset-prompt-design`；表演反应归ACT，摄影表达归CAM，群像执行归 N2D-P11-BLOCK-M04，切点/编译归EDIT/`shot-prompt-design`。获准修订只改指定对象与责任源，按 project affected 和实际revision追踪影响，恢复原任务复验关系、可达性、信息、可见性、前后态与下游引用。未授权或未知部分保留未决，独立事项继续；未生成媒体仅核验文字和静态推演。
 
 ## 8. 核对案例
 

@@ -8,13 +8,13 @@ description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开
 
 ## 唯一职责边界
 
-本技能是 P10—P14 制作提示词开发的独立总控入口，负责本项目初始化、专业技能协调、状态管理与成果验收。
+本技能是 `visual-asset-prompt-design`—`ai-production-prompt-development` 制作提示词开发的独立总控入口，负责本项目初始化、专业技能协调、状态管理与成果验收。
 
-- P10：`visual-asset-prompt-design`
-- P11：`storyboard-development` 是唯一整场导演协调主体；并按任务事实调用八个横向专业技能：`acting-performance-design`、`cinematography-design`、`scene-blocking-design`、`editing-and-transition-design`、`realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design`、`director-narrative-design`。
-- P12：`shot-prompt-design`
-- P13：`audio-editing-design`
-- P14：`ai-production-prompt-development`（阶段验收技能，不是总控）。
+- `visual-asset-prompt-design`：`visual-asset-prompt-design`
+- `storyboard-development`：`storyboard-development` 是唯一整场导演协调主体；并按任务事实调用八个横向专业技能：`acting-performance-design`、`cinematography-design`、`scene-blocking-design`、`editing-and-transition-design`、`realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design`、`director-narrative-design`。
+- `shot-prompt-design`：`shot-prompt-design`
+- `audio-editing-design`：`audio-editing-design`
+- `ai-production-prompt-development`：`ai-production-prompt-development`（阶段验收技能，不是总控）。
 
 用户明确指定的剧本文件作为只读制作输入，可以是仓库内文件或外部文件。输入必须明确路径、版本及适用范围。
 
@@ -27,7 +27,7 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 - `references/production-project.schema.json`
 - `references/production-state.schema.json`
 
-独立机械入口为 `scripts/production.py`，使用方法见 `references/production-cli.md`。配置、状态和任务/资源注册表由本技能持有。初始化默认 dry-run，用户确认后显式 apply。P10—P14 通过规范阶段技能入口及独立制作 CLI 执行。
+独立机械入口为 `scripts/production.py`，使用方法见 `references/production-cli.md`。配置、状态和任务/资源注册表由本技能持有。初始化默认 dry-run，用户确认后显式 apply。`visual-asset-prompt-design`—`ai-production-prompt-development` 通过规范阶段技能入口及独立制作 CLI 执行。
 
 ## N2D-ENTRY-P0B｜P0-B：制作项目独立初始化
 
@@ -38,7 +38,7 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 ### N2D-P0B-T02：确认制作范围、规格与授权
 
-确认启用阶段、工作线、目标媒介/画幅/时长及用户明确要求的制作规格。未知或未确认字段不以旧项目值填充。已有已确认视频模型或明确的默认执行路径时，按 P0-B 契约登记可选引用；没有则省略，不把模型列为建项必答项。P0-B 不执行 P10 视觉风格专业选型，不把风格设为建项必答项；项目已有已确认风格仅登记其来源并供 P10 继承，没有已确认风格时也不在建项阶段追问，由 P10-T02 在读取剧本与资产需求后完成专业分析和推荐，再经用户确认才可写成已确认风格基准。
+确认启用阶段、工作线、目标媒介/画幅/时长及用户明确要求的制作规格。未知或未确认字段不以旧项目值填充。已有已确认视频模型或明确的默认执行路径时，按 P0-B 契约登记可选引用；没有则省略，不把模型列为建项必答项。P0-B 不执行 `visual-asset-prompt-design` 视觉风格专业选型，不把风格设为建项必答项；项目已有已确认风格仅登记其来源并供 `visual-asset-prompt-design` 继承，没有已确认风格时也不在建项阶段追问，由 P10-T02 在读取剧本与资产需求后完成专业分析和推荐，再经用户确认才可写成已确认风格基准。
 
 ### N2D-P0B-T03：规划制作目录与初始文件
 
@@ -64,7 +64,7 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 ### P11 八个横向专业技能路由
 
-八个横向专业技能均属于 P11 专业能力，不构成额外阶段。依据实际修改对象调用，不因当前阶段或任务熟悉程度省略必需的专业模块。
+八个横向专业技能均属于 专业能力，不构成额外阶段。依据实际修改对象调用，不因当前阶段或任务熟悉程度省略必需的专业模块。
 
 | 专业对象 | 技能 | 责任范围 |
 |---|---|---|
@@ -81,14 +81,14 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 ### 路由执行规则
 
-先依据当前状态、已有产物和最近交付定位用户指代的实际对象及版本，再判断其要求改变或判断的对象，不以“视角、情绪、节奏、镜头”等孤立关键词触发专业包。叙事焦点/观众知识/信息揭示/观众情绪张力/宏观叙事时间与空间/视觉母题含义/类型媒介叙事/VO-OS叙事功能归 DIR；摄影机观察位置、焦点、构图归 CAM；人物情绪与可见表演归 ACT；镜间组接和实际切点归 EDIT；真实空间站位与行动路径归 BLOCK；静态资产身份归 P10；正式台词事实归用户明确指定的正式剧本及版本；声音实现归 P13；生成段编译归 P12。混合问题按责任事实拆分，可并行路由并共享正式剧本定位。
+先依据当前状态、已有产物和最近交付定位用户指代的实际对象及版本，再判断其要求改变或判断的对象，不以“视角、情绪、节奏、镜头”等孤立关键词触发专业包。叙事焦点/观众知识/信息揭示/观众情绪张力/宏观叙事时间与空间/视觉母题含义/类型媒介叙事/VO-OS叙事功能归 DIR；摄影机观察位置、焦点、构图归 CAM；人物情绪与可见表演归 ACT；镜间组接和实际切点归 EDIT；真实空间站位与行动路径归 BLOCK；静态资产身份归 `visual-asset-prompt-design`；正式台词事实归用户明确指定的正式剧本及版本；声音实现归 `audio-editing-design`；生成段编译归 `shot-prompt-design`。混合问题按责任事实拆分，可并行路由并共享正式剧本定位。
 
 1. 先判定任务是新建、完整阶段执行、局部修订、诊断审查、专业事实回退或既有成果恢复。
 2. 只读取本制作项目配置、制作状态、用户授权剧本输入和本轮必要的上游资产/分镜成果。
-3. 按事实源路由：P10资产身份归P10；导演节拍、空间、表演、摄影、动作及分镜状态归P11相应技能；生成段与视频提示词归P12；独立后期声音归P13；P14只做覆盖、连续性、展开、冲突和交付审查。
-4. 调用规范技能名并进入指定阶段入口；P11专业任务调用对应专业技能入口。锚点只定位，不替代技能调用。
+3. 按事实源路由：`visual-asset-prompt-design`资产身份归`visual-asset-prompt-design`；导演节拍、空间、表演、摄影、动作及分镜状态归 `storyboard-development` 或对应横向技能；生成段与视频提示词归`shot-prompt-design`；独立后期声音归`audio-editing-design`；`ai-production-prompt-development`只做覆盖、连续性、展开、冲突和交付审查。
+4. 调用规范技能名并进入指定阶段入口；专业任务调用对应专业技能入口。锚点只定位，不替代技能调用。
 5. 局部修订先修专业事实源，再依据真实引用关系复核受影响下游；不机械重跑整个制作阶段。
-6. P14发现上游事实错误时，返回产生该事实的专业技能修正；P14不覆盖或重写上游专业决策。
+6. `ai-production-prompt-development`发现上游事实错误时，返回产生该事实的专业技能修正；`ai-production-prompt-development`不覆盖或重写上游专业决策。
 7. 更新本制作状态中的实际产物版本、验收状态和受影响依赖。
 
 **从结果描述定位修改层。** 用户以“故事板不对、情绪不够、镜头太平、光影没层次”等结果或感受提出问题或要求时，先读取当前制作状态和已有产物，确定指代的场、镜、相位、面板、生成段及版本，再判断是诊断、改表达还是改专业事实。只诊断或“先看看/为什么”只读；改表达留在该产物所属阶段，不改已批准的设计事实；改导演、摄影、表演、调度、剪辑、动作或状态事实才进入对应专业技能的授权修订。不能凭孤立词直接定专业，也不凭一句评价重做整场。能从状态或产物确定的对象、版本和未提及范围不重复问；对象或修改层歧义会影响专业或授权时，才问用户可识别的对象、范围、保留项，不要求内部编号。专业入口可直接受理，不要求先回总控。
@@ -97,11 +97,11 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 ## 状态与验收
 
-P11 每次独立专业调用或整场协调中的专业执行前，必须执行 [横向调用契约](references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT) 的实例登记、暂停、返修、复验和恢复规则；使用既有制作状态，不新增任务台账。
+`storyboard-development` 每次独立专业调用或整场协调中的专业执行前，必须执行 [横向调用契约](references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT) 的实例登记、暂停、返修、复验和恢复规则；使用既有制作状态，不新增任务台账。
 
 制作配置和状态分别使用 `production-project.json`、`production-state.json`，Schema 见本技能 references。阶段状态采用 `pending`、`in_progress`、`blocked`、`ready_for_review`、`accepted`；内容审查状态独立记录。机械检查不等于专业内容审查或用户验收。
 
-P10—P14 只交付文字提示词、参考素材规划和必要的提示词展开稿；不声称实际生成图像、视频或音频。模型参数只采用用户确认或已核实的能力资料，未确认字段留空，不得以旧 CLI 能力推断实际平台能力。
+`visual-asset-prompt-design`—`ai-production-prompt-development` 只交付文字提示词、参考素材规划和必要的提示词展开稿；不声称实际生成图像、视频或音频。模型参数只采用用户确认或已核实的能力资料，未确认字段留空，不得以旧 CLI 能力推断实际平台能力。
 
 ## 禁止事项
 

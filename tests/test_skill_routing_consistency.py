@@ -123,7 +123,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("锚点只定位，不替代技能调用", self.production_controller)
         self.assertIn("先修专业来源", (SKILL_ROOT / "ai-production-prompt-development/SKILL.md").read_text(encoding="utf-8"))
         self.assertNotIn("P10—P14由 ai-production-prompt-development 统筹", self.screenplay_controller + self.production_controller)
-        self.assertIn("P14只做覆盖、连续性、展开、冲突和交付审查", self.production_controller)
+        self.assertIn("只做覆盖、连续性、展开、冲突和交付审查", self.production_controller)
 
     def test_all_skill_descriptions_are_single_line_and_nonempty(self):
         skill_files = sorted(SKILL_ROOT.glob("*/SKILL.md"))
@@ -235,7 +235,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("P12-video-prompts/", p12)
         self.assertIn("project query", p12)
         self.assertIn("project affected", p12)
-        self.assertIn("生成段重组不自动修改P11", p12)
+        self.assertIn("生成段重组不自动修改`storyboard-development`", p12)
         preview = (SKILL_ROOT / "shot-prompt-design/references/storyboard-previsualization.md").read_text(encoding="utf-8")
         self.assertIn("N2D-P12-T02", preview)
         self.assertNotIn("按需", preview)
@@ -332,8 +332,8 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
         self.assertIn("不能用概括方法替代专业调用", director)
         self.assertIn("不要求先运行整场链", routing)
         self.assertIn("两者不写回", routing)
-        self.assertIn("仅调整生成段边界归P12", routing)
-        self.assertIn("配音归P13", routing)
+        self.assertIn("仅调整生成段边界归`shot-prompt-design`", routing)
+        self.assertIn("配音归`audio-editing-design`", routing)
         self.assertIn("不得按关键词机械触发 DIR", routing)
         self.assertIn("摄影机从哪里拍，归 CAM", routing)
         self.assertIn("观众跟谁知道/感知，归 DIR", routing)
@@ -346,7 +346,7 @@ class SkillRoutingConsistencyTests(unittest.TestCase):
                          [("REAL", "02"), ("MARTIAL", "02"), ("FANTASY", "02")])
         contract = workflow.split("## N2D-P11-HORIZONTAL-CALL-CONTRACT｜P11横向调用契约", 1)[1]
         for term in ("纯诊断与审查", "professional-review-contract.md", "N2D-P11-BLOCK-T02",
-                     "N2D-P11-CAM-T02", "仅编译错误留在P12", "project affected", "恢复原任务及原位置"):
+                     "N2D-P11-CAM-T02", "仅编译错误留在`shot-prompt-design`", "project affected", "恢复原任务及原位置"):
             self.assertIn(term, contract)
 
     def test_p11_resource_triggers_are_explicit_and_fail_closed(self):

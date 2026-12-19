@@ -2,7 +2,7 @@
 所属模块：N2D-P11-FANTASY-M06（模块定义见同目录 arsenal.md）。
 
 ## 1. 调用与选择
-设计、诊改、审查角色动作签名、场景表现或玄幻视觉风格时，必须读取 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`、本文件对应类别及正式剧本、P10人物/兵器/场景母版与风格卡、当前P11状态。涉及法宝或招式必须同时读取 arsenal.md；涉及能量材质必读 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`，摄影必读 `fantasy-combat-design/references/camera-and-close-action.md#N2D-P11-FANTASY-M03` 和 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01（含第10节）。
+设计、诊改、审查角色动作签名、场景表现或玄幻视觉风格时，必须读取 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`、本文件对应类别及正式剧本、`visual-asset-prompt-design`人物/兵器/场景母版与风格卡、当前`storyboard-development`状态。涉及法宝或招式必须同时读取 arsenal.md；涉及能量材质必读 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`，摄影必读 `fantasy-combat-design/references/camera-and-close-action.md#N2D-P11-FANTASY-M03` 和 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01（含第10节）。
 以下均为可选择、可组合、可舍弃的专业参考，不是项目角色、资产、默认风格或题材路由。先确定人物性格、行动意图、能力与空间，再选择动作节奏、视觉签名、环境反馈。物理武学交 N2D-ENTRY-P11-REAL 或 N2D-ENTRY-P11-MARTIAL，超自然部分交 N2D-ENTRY-P11-FANTASY；不由预设名称决定路由。
 
 ## N2D-P11-FANTASY-PRESET-CHARACTER｜2. 九类角色动作签名
@@ -17,7 +17,7 @@
 | 冰女 | 泰拳、八极、空手道、洪拳、擒拿 | 刚劲节奏、明确接触与收束 | 蓝白硬冰晶、局部冰甲与扩展边缘；冻结状态必须有依据 |
 | 剑神 | 武当玄门、独孤九剑、华山、玉女、峨眉子午 | 剑术风格切换、简洁收势 | 红紫瞬闪光轨、白芒、紫铜火星、满月剑波；专属剑仅为参考 |
 | 绯雪 | 单太刀、火焰刀、焚樱刀禅、身法 | 连续推进、强烈节奏与方向 | 火红熔金刀焰、厚弯月与暗赤尾焰；单柄刀身份须继承资产 |
-不得复制原型姓名、兵器名称、武学绑定、固定胜负或伤害操作为项目事实。动作签名可提议给P10角色设计，但不得直接改人物母版。物理动作只保留影视表现意图，不提供现实伤害操作。
+不得复制原型姓名、兵器名称、武学绑定、固定胜负或伤害操作为项目事实。动作签名可提议给`visual-asset-prompt-design`角色设计，但不得直接改人物母版。物理动作只保留影视表现意图，不提供现实伤害操作。
 
 ## N2D-P11-FANTASY-PRESET-SCENE｜3. 二十类场景表现参考
 | 场景参考 | 空间与地标候选 | 氛围、材质及可见反馈候选 |
@@ -52,7 +52,7 @@
 | 二次元热血动画 | 赛璐珞色块、干净锐利线条 | 边缘高光、速度线、夸张冲击波 |
 | 暗黑赛博朋克 | 机械金属、发光线路、湿润表面 | 高反差霓虹、体积雾、全息扫描纹 |
 | 国风泼墨仙侠 | 飞白笔触、宣纸质感、浓淡干湿 | 负空间、黑白墨层、可选金色符文 |
-没有默认首选。继承P10风格卡，按镜头意图选用相容元素，不擅自切换媒介。不得把渲染器、版本、分辨率、HDR、胶片型号、帧率或固定画幅写成模型能力或强制提示词。模型参数由P12核实，摄影表达由摄影专业决定。
+没有默认首选。继承`visual-asset-prompt-design`风格卡，按镜头意图选用相容元素，不擅自切换媒介。不得把渲染器、版本、分辨率、HDR、胶片型号、帧率或固定画幅写成模型能力或强制提示词。模型参数由`shot-prompt-design`核实，摄影表达由摄影专业决定。
 
 ## N2D-P11-FANTASY-PRESET-REVIEW｜5. 交付及审查
 输出须列明参考类别、选用元素、正式依据、排除元素、动作/能量/空间表现及状态影响。状态变化必读 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE` 和当前状态源及资产；正式写回由 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 负责。审查必读 `fantasy-combat-design/references/templates-and-review.md#N2D-P11-FANTASY-M07` 与 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。纯诊断不写回；授权修订按责任源执行 project affected 并恢复原任务复验。不以文字预设宣称真实媒体已验收。

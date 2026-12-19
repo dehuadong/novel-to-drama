@@ -73,7 +73,7 @@ class MartialMethodConvergenceTests(unittest.TestCase):
         for required in ("角色动作签名", "招式类别选择索引", "九类角色动作签名候选"):
             self.assertIn(required, styles)
         for required in ("场景候选选择步骤", "二十类场景氛围候选索引",
-                         "五类视觉风格候选", "P10"):
+                         "五类视觉风格候选", "visual-asset-prompt-design"):
             self.assertIn(required, presets)
 
     def test_review_template_keeps_authorization_recovery_and_media_limits(self):

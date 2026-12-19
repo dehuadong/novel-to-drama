@@ -2,7 +2,7 @@
 
 ## 1. 审查对象和权限
 
-设计交付前、局部诊断、授权修订后复验和独立评审必须完整读取本模块及 `director-narrative-design/references/script-interpretation.md#N2D-P11-DIR-M01`，按实际涉及的视角、信息、戏剧行动、跨场张力、时空、视觉修辞、类型媒介、VO/OS 读取对应专业模块正文（`director-narrative-design/references/narrative-perspective.md#N2D-P11-DIR-M02`、`director-narrative-design/references/audience-information-and-suspense.md#N2D-P11-DIR-M03`、`director-narrative-design/references/dramatic-action-and-beats.md#N2D-P11-DIR-M04`、`director-narrative-design/references/audience-emotion-and-tension.md#N2D-P11-DIR-M05`、`director-narrative-design/references/narrative-time-and-space.md#N2D-P11-DIR-M06`、`director-narrative-design/references/visual-narrative-and-rhetoric.md#N2D-P11-DIR-M07`、`director-narrative-design/references/genre-and-medium-strategy.md#N2D-P11-DIR-M08`、`director-narrative-design/references/vo-os-narrative-information.md#N2D-P11-DIR-M09`）。依据批准剧本及实际消费版本、指定工作线、范围、现有导演意图和真实 P11 产物；局部问题采用最小可判定范围，未读范围不宣称通过。整场协调与最终交接归 storyboard-development，审查不取代其综合验收。
+设计交付前、局部诊断、授权修订后复验和独立评审必须完整读取本模块及 `director-narrative-design/references/script-interpretation.md#N2D-P11-DIR-M01`，按实际涉及的视角、信息、戏剧行动、跨场张力、时空、视觉修辞、类型媒介、VO/OS 读取对应专业模块正文（`director-narrative-design/references/narrative-perspective.md#N2D-P11-DIR-M02`、`director-narrative-design/references/audience-information-and-suspense.md#N2D-P11-DIR-M03`、`director-narrative-design/references/dramatic-action-and-beats.md#N2D-P11-DIR-M04`、`director-narrative-design/references/audience-emotion-and-tension.md#N2D-P11-DIR-M05`、`director-narrative-design/references/narrative-time-and-space.md#N2D-P11-DIR-M06`、`director-narrative-design/references/visual-narrative-and-rhetoric.md#N2D-P11-DIR-M07`、`director-narrative-design/references/genre-and-medium-strategy.md#N2D-P11-DIR-M08`、`director-narrative-design/references/vo-os-narrative-information.md#N2D-P11-DIR-M09`）。依据批准剧本及实际消费版本、指定工作线、范围、现有导演意图和真实 `storyboard-development` 产物；局部问题采用最小可判定范围，未读范围不宣称通过。整场协调与最终交接归 storyboard-development，审查不取代其综合验收。
 
 设计可提出叙事方案，诊断/独立审查默认只读；授权修订仅针对获准的 DIR 叙事责任内容，若要改剧本事实或其他专业源须由实际责任方获准。影视观众体验是设计和推断，不以文字检查宣称真实成片或真实观众反应通过。
 
@@ -13,7 +13,7 @@
 1. **复现批准目标**：定位实际文本/版本/场节拍及已有表达意图，核对审查范围和真实读取内容。记录获取信息的线索以及所根据的专业判据，不以模板存在或字段完整证明内容正确。
 2. **顺读与反读**：顺读考察观众逐步接触的事实与体验；反读核对结局、揭示、选择是否有足够前因。不把反读发现提前赋予人物或观众。逐个关键因果处比较是否保留了必须见证的证据。
 3. **定位首因**：发现缺陷时分别查剧本事实、导演意图本身、专业实现方案、版本依赖与实际呈现，判定哪个首先偏离；不能见到一个错误画面就认定导演叙事错误。已有镜头只按文本可证部分检查。
-4. **判定问题性质**：依据现行 P11 综合审查约定区分确认缺陷、待核实问题、优化建议及用户保留裁定；引用已有严重度约定，不新增评分体系。明确观众可能误认的事实、丢掉的体验或后续影响，而非只写“不够电影感”。
+4. **判定问题性质**：依据现行 `storyboard-development` 综合审查约定区分确认缺陷、待核实问题、优化建议及用户保留裁定；引用已有严重度约定，不新增评分体系。明确观众可能误认的事实、丢掉的体验或后续影响，而非只写“不够电影感”。
 5. **选择最小反馈**：叙事意图错误回 DIR；世界空间/演员认知落实/观察可读性/组接错误回 BLOCK/ACT/CAM/EDIT；动作或术法表现回对应责任方；事实不明回剧本/用户裁定。保留已成立的局部专业决定。
 6. **复验**：获准修订后检查修改前后源差异、实际消费版本及影响关系，审阅现有 project affected 的真实依赖与未验证覆盖项。以原判据复核原问题和受影响的前后伏笔/回收/状态；若下游尚未落实、版本不匹配或读不到证据，不能报告已解决。保留原任务定位，按现有状态契约关闭在途上下文。
 
@@ -50,4 +50,4 @@
 
 ## 5. 可交接的审查结论
 
-在既有审查交付和 P11 源定位中记录判断对象/版本、原判据、事实证据、问题性质、责任方、建议、影响范围和复验依据。未核实项说清阻塞原因、缺何证据、何时复查；通过只适用于已实际检查的设计范围。不另定模板字段、写回路径、JSON 或评分制度。正式输出模板、事实源结构及接线由相应现有契约承担。
+在既有审查交付和 `storyboard-development` 源定位中记录判断对象/版本、原判据、事实证据、问题性质、责任方、建议、影响范围和复验依据。未核实项说清阻塞原因、缺何证据、何时复查；通过只适用于已实际检查的设计范围。不另定模板字段、写回路径、JSON 或评分制度。正式输出模板、事实源结构及接线由相应现有契约承担。

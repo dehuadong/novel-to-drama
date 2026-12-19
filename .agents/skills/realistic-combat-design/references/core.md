@@ -18,7 +18,7 @@
 - BLOCK：空间基准、人物位置、路径及群像调度；
 - ACT：个体表演、情绪、反应与对白；
 - EDIT：切点、组接及转场；
-- P12：模型契约、生成段和提示词编译。
+- `shot-prompt-design`：模型契约、生成段和提示词编译。
 
 本模块不建立第四个动作包，不复制共享方法或其他专业包的完整流程。
 
@@ -26,7 +26,7 @@
 
 ### 2.1 每次必读
 
-执行 REAL 写实动作设计、诊断或修订时，必须完整读取本模块。任务入口还必须核对实际剧本、P11导演意图、人物/场景/道具资产及当前世界状态；缺少的输入应标明，不得自行补造剧情事实。
+执行 REAL 写实动作设计、诊断或修订时，必须完整读取本模块。任务入口还必须核对实际剧本、`storyboard-development`导演意图、人物/场景/道具资产及当前世界状态；缺少的输入应标明，不得自行补造剧情事实。
 
 ### 2.2 按任务触发的必读资源
 
@@ -37,11 +37,11 @@
 | 涉及机位、景别、摄影几何、光学、运镜、构图、画幅或摄影连续性 | N2D-ENTRY-P11-CAM对应方法及 `cinematography-design/references/camera-core.md#N2D-P11-CAM-M01` |
 | 涉及人物意图、表情、对白、听戏或反应表演 | N2D-ENTRY-P11-ACT对应方法 |
 | 涉及空间路径、可达性、群像位置或多人关系 | `scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK`对应方法；多人动作另读`realistic-combat-design/references/multi-person-scene-design.md#N2D-P11-REAL-M05` |
-| 涉及角色动作视觉签名或风格一致性 | N2D-P11-REAL-M04及相关P10人物资产 |
+| 涉及角色动作视觉签名或风格一致性 | N2D-P11-REAL-M04及相关`visual-asset-prompt-design`人物资产 |
 | 涉及动作镜头专业审查、跨专业转交或授权修订后的复验 | N2D-P11-REAL-M06及 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
-| 需要生成提示词或模型适配 | P12对应模型契约与提示词方法；P11只提供已批准的动作/镜头意图 |
+| 需要生成提示词或模型适配 | `shot-prompt-design`对应模型契约与提示词方法；`storyboard-development`只提供已批准的动作/镜头意图 |
 
-共享资源的触发条件按其正本执行。不得因为任务属于REAL，就无条件装配CAM、BLOCK、ACT、EDIT或P12全部扩展资源。
+共享资源的触发条件按其正本执行。不得因为任务属于REAL，就无条件装配CAM、BLOCK、ACT、EDIT或`shot-prompt-design`全部扩展资源。
 
 ## 3. 写实动作的叙事定位
 
@@ -137,7 +137,7 @@
 - 用户授权局部修订时，只修改授权范围内的责任源；涉及正式剧情事实、人物关系、对白、动作结果、伤亡或用户冻结决定时，先取得用户裁定。
 - 摄影问题交N2D-ENTRY-P11-CAM，空间/群像问题交N2D-ENTRY-P11-BLOCK，个体表演问题交N2D-ENTRY-P11-ACT，剪辑问题交N2D-ENTRY-P11-EDIT，身体运动/反馈问题交N2D-P11-REAL-M02；不由N2D-P11-REAL-M01越权代改。
 - 跨专业交接、授权、影响分析和原任务复验按共享专业审查契约执行。
-- 提示词容量、模型语法、生成段及媒体生成问题归P12；不得为适配模型擅自改变已批准的剧情或动作结果。
+- 提示词容量、模型语法、生成段及媒体生成问题归`shot-prompt-design`；不得为适配模型擅自改变已批准的剧情或动作结果。
 
 ## 9. 安全与迁移边界
 

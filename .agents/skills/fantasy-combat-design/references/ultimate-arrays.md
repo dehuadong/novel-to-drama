@@ -2,7 +2,7 @@
 归属 N2D-P11-FANTASY-M04；模块定义见 scale-and-domains.md。
 
 ## 1. 触发与调用
-剑阵现世、多阵连续演化、法阵加持法相或大招收束的设计、诊改、审查必须读取 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`、本文件、scale-and-domains.md、sword-swarms-and-formations.md；动态能量必读 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`；摄影必读 `fantasy-combat-design/references/camera-and-close-action.md#N2D-P11-FANTASY-M03` 和 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01（含第10节）。以正式剧本、世界规则、P10资产与风格、当前P11状态为依据。基础阵法生命周期与尺度方法沿用同目录正本。本文件提供可选场面骨架，不强制每阵升级、爆发或收束。
+剑阵现世、多阵连续演化、法阵加持法相或大招收束的设计、诊改、审查必须读取 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`、本文件、scale-and-domains.md、sword-swarms-and-formations.md；动态能量必读 `fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`；摄影必读 `fantasy-combat-design/references/camera-and-close-action.md#N2D-P11-FANTASY-M03` 和 cinematography-design/references/camera-core.md#N2D-P11-CAM-M01（含第10节）。以正式剧本、世界规则、`visual-asset-prompt-design`资产与风格、当前`storyboard-development`状态为依据。基础阵法生命周期与尺度方法沿用同目录正本。本文件提供可选场面骨架，不强制每阵升级、爆发或收束。
 
 ## 2. 五套符文剑阵场面模板
 下列颜色、数量、材质、环境、摄影和结果均为候选，不是默认设定。
@@ -24,7 +24,7 @@
 | 暗黑血纹魔阵降临 | 建立异质阵的来源、螺旋与视觉对照 | 压制、并存或隔离由剧情决定 |
 | 北斗星纹剑阵制衡 | 展示星位、连线及聚能方向 | 星轨与前阵关系、作用对象可读 |
 | 两仪太极剑阵收官 | 展示双流咬合、聚合与结果 | 只有明确融合机制才合阵；保留持续阵与余态 |
-使用已确认相位的前后状态衔接，不强制首尾帧、固定时长、胜负、全屏爆发或切点。剪辑交 N2D-ENTRY-P11-EDIT，生成段交P12。
+使用已确认相位的前后状态衔接，不强制首尾帧、固定时长、胜负、全屏爆发或切点。剪辑交 N2D-ENTRY-P11-EDIT，生成段交`shot-prompt-design`。
 
 ## 4. 法相加持五阶段模板
 先区分外部独立法相、自身显化或巨化，确定施法者、阵法、法相的空间、能量关系及控制权。同步姿态、独立行为、能量灌注均须有依据。
@@ -46,12 +46,12 @@
 ## 6. 六步使用与审查
 1. 核对场面类型、剧本事实、阵法及法相机制。
 2. 选择单阵、多阵或阵相骨架，确定必需相位及可省略项。
-3. 继承P10材质、色彩、资产，按 N2D-P11-FANTASY-M02 选择能量层次。
+3. 继承`visual-asset-prompt-design`材质、色彩、资产，按 N2D-P11-FANTASY-M02 选择能量层次。
 4. 按第5节判断光柱与其他载体，保持功能。
 5. 按 scale-and-domains.md 尺度四件套与几何九要素检查空间，调用 N2D-ENTRY-P11-BLOCK 和 N2D-ENTRY-P11-CAM。
 6. 核对收束、持续状态、摄影与后续承接；审查必读 `fantasy-combat-design/references/templates-and-review.md#N2D-P11-FANTASY-M07` 和 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。
 复杂动作必读 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD 与 N2D-P11-TPL-ACTION。状态变化必读 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、当前状态源与资产；按 scale-and-domains.md 第6节提出状态事件，由 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 写回。纯诊断不写回，授权修订按责任源执行 project affected 并恢复原任务复验。
-剑体畸形、符文不可读、穿模、材质丢失、频闪、过曝、遮挡等作为可见质量问题审查；负面提示词、渲染技术栈、帧率、画质及模型参数交P12，不迁移为P11硬规则。声音意图交P13。不以文字案例宣称出片通过。
+剑体畸形、符文不可读、穿模、材质丢失、频闪、过曝、遮挡等作为可见质量问题审查；负面提示词、渲染技术栈、帧率、画质及模型参数交`shot-prompt-design`，不迁移为上游阶段硬规则。声音意图交`audio-editing-design`。不以文字案例宣称出片通过。
 
 ## 7. 虚构案例
 - 单环守护阵仅有六柄剑：保持数量与闭环，不自动升级莲阵。

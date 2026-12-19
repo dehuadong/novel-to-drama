@@ -6,9 +6,9 @@ description: 从导演角度解读获准剧本，设计、诊断、获授权修�
 # N2D-ENTRY-P11-DIR｜P11 导演叙事专业技能
 
 
-本技能是 P11 横向独立专业入口，负责叙事表达决策与专业审查。用户直接指定获准剧本、单集、场次、节拍或局部叙事问题时可独立启动，不要求先完成纵向整场任务或取得剧本开发交接。整场分镜协调、最终镜头取舍和主产物验收仍归 storyboard-development。用户明确指定的正式剧本、P10 静态资产以及其他 P11 专业事实源只读引用。
+本技能是 横向独立专业入口，负责叙事表达决策与专业审查。用户直接指定获准剧本、单集、场次、节拍或局部叙事问题时可独立启动，不要求先完成纵向整场任务或取得剧本开发交接。整场分镜协调、最终镜头取舍和主产物验收仍归 storyboard-development。用户明确指定的正式剧本、`visual-asset-prompt-design` 静态资产以及其他 专业事实源只读引用。
 
-**自然语言局部修订入口。** 用户以结果或感受描述问题时，先按 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 从当前状态和已登记产物定位对象、版本及修改层，再选上面的任务；不凭孤立词定专业。只读诊断不写回；只改表达不改变批准事实；修改本专业责任源须明确授权，只复核实际受影响下游。对象或授权不足时只问能分流的问题，不向用户索要内部编号；责任不在本专业时说明依据并转对应技能。 “整场情绪不够/悬念没建立”先核叙事信息、节拍、观众张力与可见表演、镜头、声音各自负责的事；不代替 ACT/CAM/EDIT/P13 写方案。
+**自然语言局部修订入口。** 用户以结果或感受描述问题时，先按 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 从当前状态和已登记产物定位对象、版本及修改层，再选上面的任务；不凭孤立词定专业。只读诊断不写回；只改表达不改变批准事实；修改本专业责任源须明确授权，只复核实际受影响下游。对象或授权不足时只问能分流的问题，不向用户索要内部编号；责任不在本专业时说明依据并转对应技能。 “整场情绪不够/悬念没建立”先核叙事信息、节拍、观众张力与可见表演、镜头、声音各自负责的事；不代替 ACT/CAM/EDIT/`audio-editing-design` 写方案。
 
 ## N2D-P11-DIR-T01｜任务入口
 
@@ -18,7 +18,7 @@ description: 从导演角度解读获准剧本，设计、诊断、获授权修�
 
 ### N2D-P11-DIR-T02｜导演叙事诊断与授权修订
 
-按实际源版本、原批准叙事意图及场/节拍定位，判断首个问题源：剧本事实、叙事决策、人物/空间/摄影/剪辑等专业实现、声音或版本依赖。纯诊断只读，报告可定位症状、证据、影响、最小修订方案和责任方；证明存在缺口而非只以偏好评价。只有用户明确授权修订，才在现有 P11 源中变更 DIR 责任范围；其他责任源由对应专业获准修订，核对真实影响及原判据后复验并恢复原任务。正式剧本事实变更交用户裁定，不擅自修改。
+按实际源版本、原批准叙事意图及场/节拍定位，判断首个问题源：剧本事实、叙事决策、人物/空间/摄影/剪辑等专业实现、声音或版本依赖。纯诊断只读，报告可定位症状、证据、影响、最小修订方案和责任方；证明存在缺口而非只以偏好评价。只有用户明确授权修订，才在现有 `storyboard-development` 源中变更 DIR 责任范围；其他责任源由对应专业获准修订，核对真实影响及原判据后复验并恢复原任务。正式剧本事实变更交用户裁定，不擅自修改。
 
 ### N2D-P11-DIR-T03｜导演叙事独立专业审查
 
@@ -26,7 +26,7 @@ description: 从导演角度解读获准剧本，设计、诊断、获授权修�
 
 ## 专业资源与必读条件
 
-三种任务都必须完整读取 `references/script-interpretation.md#N2D-P11-DIR-M01` 和 `references/narrative-review-and-cases.md#N2D-P11-DIR-M10`。 三种任务还必须完整读取 `references/output-templates-and-artifact-mapping.md#N2D-P11-DIR-OUTPUT-TEMPLATES`，按任务权限选用模板并遵守既有 P11 storyboard artifact 的正式落盘、版本引用和下游消费契约；不得另建平行文件或 Schema。以下条件须根据当前获准文本、目标范围、现有源稿、专业判据逐项确认。先从实际工作对象判定全部八个布尔键，明确 true/false；不得将未知条件省略、猜成 false 或以空 context 启动。多个条件可同时成立，出现新事实须补齐条件、重新装配后再执行。
+三种任务都必须完整读取 `references/script-interpretation.md#N2D-P11-DIR-M01` 和 `references/narrative-review-and-cases.md#N2D-P11-DIR-M10`。 三种任务还必须完整读取 `references/output-templates-and-artifact-mapping.md#N2D-P11-DIR-OUTPUT-TEMPLATES`，按任务权限选用模板并遵守既有 `storyboard-development` storyboard artifact 的正式落盘、版本引用和下游消费契约；不得另建平行文件或 Schema。以下条件须根据当前获准文本、目标范围、现有源稿、专业判据逐项确认。先从实际工作对象判定全部八个布尔键，明确 true/false；不得将未知条件省略、猜成 false 或以空 context 启动。多个条件可同时成立，出现新事实须补齐条件、重新装配后再执行。
 
 | 工作对象或触发条件 | 条件键及必读方法 |
 |---|---|
@@ -52,9 +52,9 @@ description: 从导演角度解读获准剧本，设计、诊断、获授权修�
 
 ## 实例登记、输入和交接
 
-正式执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`，按照现行任务实例 start/checkpoint/pause/repair/resume/complete 与 recover 使用 production-state.json；装配任务/资源本身不创建执行实例。只有实际跨专业转交、跨责任源修订/影响分析或上游恢复时才装配 `professional-review-contract`；分别使用 `cross_professional_review=true` 与 `upstream_recovery=true`。T02 diagnosis/T03 review 另须登记独立 `professional_review` evidence；T02 revision 不冒充只读审查。保护正在执行的原任务、版本、范围及返回条件；不得接管既有专项 P12 恢复、另建状态源或把专业关闭等同 P11 accepted。
+正式执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`，按照现行任务实例 start/checkpoint/pause/repair/resume/complete 与 recover 使用 production-state.json；装配任务/资源本身不创建执行实例。只有实际跨专业转交、跨责任源修订/影响分析或上游恢复时才装配 `professional-review-contract`；分别使用 `cross_professional_review=true` 与 `upstream_recovery=true`。T02 diagnosis/T03 review 另须登记独立 `professional_review` evidence；T02 revision 不冒充只读审查。保护正在执行的原任务、版本、范围及返回条件；不得接管既有专项 `shot-prompt-design` 恢复、另建状态源或把专业关闭等同 `storyboard-development` accepted。
 
-- 核对正式只读剧本实际路径、revision 与 SHA-256、workline、范围、场/节拍位置、既有批准的叙事意图、相关 P10 静态资产及实际产物版本；直接消费剧本必须按现有 P11 消费引用契约登记真实版本，不从文件名猜测。
-- 将导演叙事结论定位在现有 P11 场次/节拍源及既有审查交付，区分事实、导演阐释、推断和待裁定，明确观众信息、体验目的、证据与不应改变项。不要另建导演分析台账、主分镜或新 Schema。
-- 表演由 acting-performance-design、真实空间由 scene-blocking-design、摄影可见性由 cinematography-design、镜头组接由 editing-and-transition-design 负责；复杂动作与超自然事实由对应机制专业负责。引用其既有结论，确需改变时交实际责任方且核对授权。P12 技术分段/提示词与 P13 声音落实不属 DIR。
+- 核对正式只读剧本实际路径、revision 与 SHA-256、workline、范围、场/节拍位置、既有批准的叙事意图、相关 `visual-asset-prompt-design` 静态资产及实际产物版本；直接消费剧本必须按现有 `storyboard-development` 消费引用契约登记真实版本，不从文件名猜测。
+- 将导演叙事结论定位在现有 `storyboard-development` 场次/节拍源及既有审查交付，区分事实、导演阐释、推断和待裁定，明确观众信息、体验目的、证据与不应改变项。不要另建导演分析台账、主分镜或新 Schema。
+- 表演由 acting-performance-design、真实空间由 scene-blocking-design、摄影可见性由 cinematography-design、镜头组接由 editing-and-transition-design 负责；复杂动作与超自然事实由对应机制专业负责。引用其既有结论，确需改变时交实际责任方且核对授权。`shot-prompt-design` 技术分段/提示词与 `audio-editing-design` 声音落实不属 DIR。
 - 不强制配镜、节拍/镜长/情绪评分/镜数比例、平台钩子和 VO 字数；不新增未获准事件、台词、人物动机、世界事实或资产。真实媒体与用户验收未验证时分别报告实际范围。

@@ -8,13 +8,13 @@ description: 统筹用户已选定中国古代作品的 P1—P9 剧本开发，�
 
 ## 唯一职责边界
 
-本技能是 P1—P9 剧本开发的独立总控入口。负责本项目的初始化、专业技能协调、状态管理与成果验收。
+本技能是 `original-work-research`—`ai-screenplay-development` 剧本开发的独立总控入口。负责本项目的初始化、专业技能协调、状态管理与成果验收。
 
-- P1—P2：`original-work-research`
-- P3—P4：`story-mining`
-- P5：`drama-adaptation-development`
-- P6：本总控内部的用户决策、开发授权与剧本开发交接。
-- P7—P9：`ai-screenplay-development`
+- `original-work-research`—`original-work-research`：`original-work-research`
+- `story-mining`—`story-mining`：`story-mining`
+- `drama-adaptation-development`：`drama-adaptation-development`
+- `drama-director`：本总控内部的用户决策、开发授权与剧本开发交接。
+- `ai-screenplay-development`—`ai-screenplay-development`：`ai-screenplay-development`
 
 技能名称用于调用，阶段入口锚点用于定位。不得只提及技能名而不读取对应阶段技能的完整入口和必要 references；也不得把锚点当成技能调用。
 
@@ -38,7 +38,7 @@ P0-A 的契约、JSON Schema 和状态 Schema 分别位于：
 
 ### N2D-P0A-T02：确认 P1—P9 范围与授权
 
-确认本次启用的阶段、工作线、目标、用户授权和保留决定。P1—P9 可按实际授权分阶段启用。
+确认本次启用的阶段、工作线、目标、用户授权和保留决定。`original-work-research`—`ai-screenplay-development` 可按实际授权分阶段启用。
 
 ### N2D-P0A-T03：规划剧本项目目录与初始文件
 
@@ -70,20 +70,20 @@ P0-A 的契约、JSON Schema 和状态 Schema 分别位于：
 
 1. 先判定用户意图：新建/初始化、完整阶段执行、局部修订、诊断审查、上游事实修订或既有成果恢复。
 2. 读取剧本开发配置、目标产物版本/验收状态及必要上游事实。
-3. 按修改对象定位事实源：原著正文与研究归 P1/P2；故事边界与事件链归 P3/P4；改编判断归 P5；剧本结构与正文归 P7/P8/P9。
+3. 按修改对象定位事实源：原著正文与研究归 `original-work-research`/`original-work-research`；故事边界与事件链归 `story-mining`/`story-mining`；改编判断归 `drama-adaptation-development`；剧本结构与正文归 `ai-screenplay-development`/`ai-screenplay-development`/`ai-screenplay-development`。
 4. 调用表中专业技能的规范名称，并从对应阶段入口进入；一个技能覆盖多个阶段时只执行本次指定阶段。
 5. 局部修订只执行必要任务和受影响下游回归；不因阶段顺序而机械重跑全部前置阶段。
-6. P1 未完成内容审查和用户验收，不得启动 P2；P5 只以已验收故事档案为正式依据；P7/P8/P9 的用户确认及授权边界由对应阶段技能执行。
+6. `original-work-research` 未完成内容审查和用户验收，不得启动 `original-work-research`；`drama-adaptation-development` 只以已验收故事档案为正式依据；`ai-screenplay-development`/`ai-screenplay-development`/`ai-screenplay-development` 的用户确认及授权边界由对应阶段技能执行。
 7. 完成后更新本总控自己的状态文件，报告实际执行技能、任务、产物版本、审查结果、阻塞和下游影响。
 
 ### 独立剧本专项处理
 
-用户直接指定已有剧本开展诊断、修订、润色或审稿时，按明确的正文、版本、范围和授权调用 `ai-screenplay-development` 的 `N2D-ENTRY-P9`，不要求 P0—P8 产物或状态，不虚构前置验收。具体任务入口及专业方法由该技能定义；不将专项处理冒充正式定稿验收。
+用户直接指定已有剧本开展诊断、修订、润色或审稿时，按明确的正文、版本、范围和授权调用 `ai-screenplay-development` 的 `N2D-ENTRY-P9`，不要求P0—P8产物或状态，不虚构前置验收。具体任务入口及专业方法由该技能定义；不将专项处理冒充正式定稿验收。
 
 ## N2D-ENTRY-P6｜P6：用户决策与剧本开发授权
 
 
-P6 是 P1—P9 总控内部职责，不另造阶段技能。包含以下四项任务。
+`drama-director` 是 `original-work-research`—`ai-screenplay-development` 总控内部职责，不另造阶段技能。包含以下四项任务。
 
 ### N2D-P6-T01：汇总已验收成果
 
@@ -99,7 +99,7 @@ P6 是 P1—P9 总控内部职责，不另造阶段技能。包含以下四项�
 
 ### N2D-P6-T04：建立剧本开发交接
 
-只有用户明确授权时，建立后续剧本创作交接说明；不在本阶段自动创作剧本。交接应包含已确认的开发方向、输入成果及版本、故事/人物边界、形式规格、风格要求、保留决定、未决问题和授权范围。交接用于进入 P7。
+只有用户明确授权时，建立后续剧本创作交接说明；不在本阶段自动创作剧本。交接应包含已确认的开发方向、输入成果及版本、故事/人物边界、形式规格、风格要求、保留决定、未决问题和授权范围。交接用于进入 `ai-screenplay-development`。
 
 ## 状态与验收
 
@@ -110,5 +110,5 @@ P6 是 P1—P9 总控内部职责，不另造阶段技能。包含以下四项�
 ## 禁止事项
 
 - 项目初始化、配置与状态管理仅使用本技能定义的契约与机械入口。
-- 不将 P6 的用户选择或授权虚构为已发生。
+- 不将 `drama-director` 的用户选择或授权虚构为已发生。
 - 不擅自选书、改变原著事实或越过用户保留决定。

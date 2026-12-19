@@ -2,22 +2,22 @@
 
 ## 1. 适用范围、必读和事实输入
 
-新建或调整人物站位、出入口、路线、空间层级、遮挡、区域关系及复杂空间调度时，必须完整读取本模块与 `scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`。涉及空间事实必须完整读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT` 及 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`；固定空间须读取实际P10资产，白模按第6节调用。涉及摄影机位、过肩、轴线及投影可见性必须完整读取 `cinematography-design/references/camera-geometry-and-axis.md#N2D-P11-CAM-M02`。交付、诊断、修订、审查必须读取 `scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`；跨专业返修必须读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。
+新建或调整人物站位、出入口、路线、空间层级、遮挡、区域关系及复杂空间调度时，必须完整读取本模块与 `scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`。涉及空间事实必须完整读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT` 及 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`；固定空间须读取实际`visual-asset-prompt-design`资产，白模按第6节调用。涉及摄影机位、过肩、轴线及投影可见性必须完整读取 `cinematography-design/references/camera-geometry-and-axis.md#N2D-P11-CAM-M02`。交付、诊断、修订、审查必须读取 `scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`；跨专业返修必须读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。
 
-设计、诊改、审查分别由 `scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T01`、`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T02`、`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T03` 承担；独立站位/路径任务无需先完成整场分镜。读取获准剧本、导演节拍、实际场/镜/相位及版本、P10空间/资产、有效入口与状态事件、项目画幅；涉及表演、动作机制、术法、道具或群像时必读对应专业资源。空间事实缺失只隔离未确认对象，其他独立事项继续。
+设计、诊改、审查分别由 `scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T01`、`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T02`、`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T03` 承担；独立站位/路径任务无需先完成整场分镜。读取获准剧本、导演节拍、实际场/镜/相位及版本、`visual-asset-prompt-design`空间/资产、有效入口与状态事件、项目画幅；涉及表演、动作机制、术法、道具或群像时必读对应专业资源。空间事实缺失只隔离未确认对象，其他独立事项继续。
 
 ## 2. 固定空间基准与人物初态
 
 ### 2.1 建立可复用的空间框架
 
-以实际P10场景版本建立局部方向基准，再设计人物。使用 N2D-P11-TPL-SPACE 或既有源稿，确认：
+以实际`visual-asset-prompt-design`场景版本建立局部方向基准，再设计人物。使用 N2D-P11-TPL-SPACE 或既有源稿，确认：
 
 - 固定主门、窗、道路、建筑立面或稳定地标，明确局部方向、边界与相对尺度；无测绘依据不编造地理方位或精确尺寸。
 - 地面、台阶、平台、楼层、坡道、高差与真实承托面；主次出入口及实际连接、通行状态。
 - 固定物、可移动物的当前状态、障碍及有效通道；主次行动区、等待/观察区、实际可站立区域及退让空间。
 - 遮挡物、可见方向及固定光源位置；实际摄影投影与受光由CAM判断。
 
-场内共享此基准，后续只记录真实变化；跨区/跨层引用对应场景与连接。固定几何错误回P10，不以镜头画框反推建筑或移动固定陈设。
+场内共享此基准，后续只记录真实变化；跨区/跨层引用对应场景与连接。固定几何错误回`visual-asset-prompt-design`，不以镜头画框反推建筑或移动固定陈设。
 
 ### 2.2 三种方向
 
@@ -25,7 +25,7 @@
 - 人物自身方向：身体、头部、视线和自身左右手分别确定。
 - 画面方向：由CAM依据机位、光轴及投影判断，反打不改变世界位置与左右手身份。
 
-以真实可辨识地标锚定人物；单地标足够时不硬凑两个，存在歧义用第二地标消歧。必须有实际投影依据才使用画面左右，不混用世界、自身与画面方向。实际站位白模遵守第6节的P10模板。
+以真实可辨识地标锚定人物；单地标足够时不硬凑两个，存在歧义用第二地标消歧。必须有实际投影依据才使用画面左右，不混用世界、自身与画面方向。实际站位白模遵守第6节的`visual-asset-prompt-design`模板。
 
 ### 2.3 还原并继承人物初态
 
@@ -89,7 +89,7 @@ BLOCK交付实际关系轴的位置、方向、关联人物及状态；180°同�
 
 复杂多层/多区、群像路径、遮挡、道具交互或跨空间运动仅用文字难以可靠表达，或者用户明确要求白模辅助调度时，必须完整读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 与 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-M03` 所属的唯一 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`，按其方法与模板执行；不另建白模格式或宫格。文字足够且无辅助图要求时可只做文字设计。
 
-白模继承固定拓扑、固定物、可站立区域及实际/计划参考，只表示指定时刻人物静态落位、朝向和道具状态；双地标、人数颜色、图像几何、剖切与投影遵循P10模板。动态路径另记P11增量，不画路线、箭头、残影或旧位置副本。母版在输入侧引用，不重写已承载事实。跨区或状态改变后更新/停用过时参考。
+白模继承固定拓扑、固定物、可站立区域及实际/计划参考，只表示指定时刻人物静态落位、朝向和道具状态；双地标、人数颜色、图像几何、剖切与投影遵循`visual-asset-prompt-design`模板。动态路径另记`storyboard-development`增量，不画路线、箭头、残影或旧位置副本。母版在输入侧引用，不重写已承载事实。跨区或状态改变后更新/停用过时参考。
 
 无实际白模不阻断文字/二维设计；计划引用真实登记planned，不冒充已生成或绑定。几何、人数或位置错误时停用错误图，核对事实并以文字/二维降级；不以示意图证明测绘、真实运动或接触。
 
@@ -101,9 +101,9 @@ BLOCK交付实际关系轴的位置、方向、关联人物及状态；180°同�
 
 ## 7. 交付、诊改与复验
 
-使用既有 N2D-P11-TPL-SPACE、N2D-P11-TPL-STATE、N2D-P11-TPL-SHOT、blocking、camera、state_events 及版本引用；N2D-P11-M07 维护动态初态与事件。仅明确选定预演交付时使用 N2D-P11-M08 与 N2D-P11-TPL-PANEL，保持场/镜/相位/面板映射。P12接收已确认可见站位、依托物、方向、路径及状态引用，不复制内部坐标、平面图表或管理记录。
+使用既有 N2D-P11-TPL-SPACE、N2D-P11-TPL-STATE、N2D-P11-TPL-SHOT、blocking、camera、state_events 及版本引用；N2D-P11-M07 维护动态初态与事件。仅明确选定预演交付时使用 N2D-P11-M08 与 N2D-P11-TPL-PANEL，保持场/镜/相位/面板映射。`shot-prompt-design`接收已确认可见站位、依托物、方向、路径及状态引用，不复制内部坐标、平面图表或管理记录。
 
-诊改、授权、project affected、实际revision、责任路由与返回原任务复验统一遵循 N2D-P11-BLOCK-M07 及跨专业审查契约。重点区分固定结构错误（P10）、动态位置/路径错误（BLOCK/状态源）、实际位置成立但过肩/退距/可见性错误（CAM）、表演/机制/道具行为（对应专业）、省略与切点（导演/EDIT）、参数/编译（P12）。纯诊断不写回；复验确认受影响前后态、路径、关系轴、可见性及道具，未知影响不宣称已排除。未生成媒体仅作文本/图示逻辑核验。
+诊改、授权、project affected、实际revision、责任路由与返回原任务复验统一遵循 N2D-P11-BLOCK-M07 及跨专业审查契约。重点区分固定结构错误（`visual-asset-prompt-design`）、动态位置/路径错误（BLOCK/状态源）、实际位置成立但过肩/退距/可见性错误（CAM）、表演/机制/道具行为（对应专业）、省略与切点（导演/EDIT）、参数/编译（`shot-prompt-design`）。纯诊断不写回；复验确认受影响前后态、路径、关系轴、可见性及道具，未知影响不宣称已排除。未生成媒体仅作文本/图示逻辑核验。
 
 ## 8. 核对案例
 
@@ -117,4 +117,4 @@ BLOCK交付实际关系轴的位置、方向、关联人物及状态；180°同�
 | 正反打左右互换，第三人未入画 | 世界位置、自身手位及在场不变；CAM重新投影 |
 | 贴墙人物后肩退距不足，或室内要求鸟瞰 | 保留真实站位与结构；CAM改合法观察位，平面图不证明机位 |
 | S4白模未生成或显示一个人物两个旧新位置 | 如实登记引用，以文字/二维降级；静态白模与动态路径分离 |
-| 仅诊断发现墙体位置错误 | 提交证据及P10责任源，获准后复验并回原任务 |
+| 仅诊断发现墙体位置错误 | 提交证据及`visual-asset-prompt-design`责任源，获准后复验并回原任务 |

@@ -6,13 +6,13 @@ description: 对P10—P13制作提示词进行全范围覆盖、跨阶段连续�
 # N2D-ENTRY-P14｜AI影视制作提示词审查与验收
 
 
-P10—P13分别调用视觉资产、故事板导演、镜头生成提示词和声音剪辑技能。P10以P0-B确认的可用只读剧本、实际范围、制作规格及授权为输入；后续阶段消费各自实际需要且已验收的上游成果。只生产文字、参考素材规划和必要的提示词展开稿，不实际生成媒体，不擅自修改正式剧本。
+`visual-asset-prompt-design`—`audio-editing-design`分别调用视觉资产、故事板导演、镜头生成提示词和声音剪辑技能。`visual-asset-prompt-design`以P0-B确认的可用只读剧本、实际范围、制作规格及授权为输入；后续阶段消费各自实际需要且已验收的上游成果。只生产文字、参考素材规划和必要的提示词展开稿，不实际生成媒体，不擅自修改正式剧本。
 
 ## 制作域跨阶段任务分流
 
-P14负责P10—P13产物的覆盖、连续性、冲突与交付总审，不是上游专业设计的替代执行方。用户在P14或其他制作阶段要求修改人物/场景/道具资产时，回到 `visual-asset-prompt-design`；修改导演节拍、站位、表演、动作或镜头时，回到 `storyboard-development`；修改生成段、时间轴或素材接线时，调用 `shot-prompt-design`；修改独立配音、音效、音乐或声桥时，调用 `audio-editing-design`。读取对应任务锚点和完整模块后，先修专业来源，再复核受影响的P11/P12/P13引用及本技能相关审查项。全局制作阶段路由与跨阶段任务对象路由由 `storyboard-director` 负责；本技能不另建第二套路由表。
+`ai-production-prompt-development`负责`visual-asset-prompt-design`—`audio-editing-design`产物的覆盖、连续性、冲突与交付总审，不是上游专业设计的替代执行方。用户在`ai-production-prompt-development`或其他制作阶段要求修改人物/场景/道具资产时，回到 `visual-asset-prompt-design`；修改导演节拍、站位、表演、动作或镜头时，回到 `storyboard-development`；修改生成段、时间轴或素材接线时，调用 `shot-prompt-design`；修改独立配音、音效、音乐或声桥时，调用 `audio-editing-design`。读取对应任务锚点和完整模块后，先修专业来源，再复核受影响的`storyboard-development`/`shot-prompt-design`/`audio-editing-design`引用及本技能相关审查项。全局制作阶段路由与跨阶段任务对象路由由 `storyboard-director` 负责；本技能不另建第二套路由表。
 
-**自然语言修改入口：从结果描述回源。** 用户说“第三段提示词不连贯、人物衣着前后不一、声音对不上”时，先定位实际交付、段镜、源版本和责任事实，判断是 P10/P11/P12/P13 源错误，还是 P14 的覆盖、引用或回归遗漏；先从责任技能完整方法修正源，再只复核受影响的交付与审查项，不能由 P14 直接改上游。只做审查或“为什么”不写回；证据不足标注未验证，必要澄清只问可识别对象、范围或保留项。
+**自然语言修改入口：从结果描述回源。** 用户说“第三段提示词不连贯、人物衣着前后不一、声音对不上”时，先定位实际交付、段镜、源版本和责任事实，判断是 `visual-asset-prompt-design`/`storyboard-development` 及对应横向专业/`shot-prompt-design`/`audio-editing-design` 源错误，还是 `ai-production-prompt-development` 的覆盖、引用或回归遗漏；先从责任技能完整方法修正源，再只复核受影响的交付与审查项，不能由 `ai-production-prompt-development` 直接改上游。只做审查或“为什么”不写回；证据不足标注未验证，必要澄清只问可识别对象、范围或保留项。
 
 
 ### N2D-P14-T01｜全范围内容与目标覆盖
@@ -31,9 +31,9 @@ P14负责P10—P13产物的覆盖、连续性、冲突与交付总审，不是�
 
 复用 `shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`；视频提示词审查按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的统一模型引用契约，通过 task --config 继承当前制作项目模型，独立任务可显式提供 context.model_adapter。核对已有生成段的明确引用与项目是否一致，并读取统一能力配置；未指定或未注册时不推断能力。
 
-按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）检查视觉记录的基准缺失、冲突及独立范围依据。检查不同提示词之间是否互相冲突，特别是场景母版是否无人、人物提示词是否混入剧情身份、视频提示词是否引入未经P11设计及P12生成段规划确认的切镜或机位变化（合法单镜、多镜及镜内相位拆分均可通过）、光线是否有来源、参考素材职责是否清楚。复用 N2D-P12-M08 的唯一质量审查规则，调用 N2D-P14-M04；不得复制第二套质量控制器。
+按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）检查视觉记录的基准缺失、冲突及独立范围依据。检查不同提示词之间是否互相冲突，特别是场景母版是否无人、人物提示词是否混入剧情身份、视频提示词是否引入未经`storyboard-development`设计及`shot-prompt-design`生成段规划确认的切镜或机位变化（合法单镜、多镜及镜内相位拆分均可通过）、光线是否有来源、参考素材职责是否清楚。复用 N2D-P12-M08 的唯一质量审查规则，调用 N2D-P14-M04；不得复制第二套质量控制器。
 
-对白与声画同步须逐拍复核：对照 P11 镜头/台词依据、实际编译的 P12 正文和 P13 声音事件归属，逐拍核对说话人、对象、原文、时段与动作相位、听者反应、停顿、主次及声源；在审查记录中写明实际文件、段镜、时段与判断依据。文本检查通过不代表已验证成片同步。
+对白与声画同步须逐拍复核：对照 `storyboard-development` 镜头/台词依据、实际编译的 `shot-prompt-design` 正文和 `audio-editing-design` 声音事件归属，逐拍核对说话人、对象、原文、时段与动作相位、听者反应、停顿、主次及声源；在审查记录中写明实际文件、段镜、时段与判断依据。文本检查通过不代表已验证成片同步。
 
 ### N2D-P14-T05｜汇编交付与用户验收
 
@@ -55,8 +55,8 @@ P14负责P10—P13产物的覆盖、连续性、冲突与交付总审，不是�
 
 ## 正式产物归档
 
-Schema 2 固定路径：P14-delivery/<WL>/delivery.md 与 review.md；对应 records/<WL>/P14/ 同名 JSON。 按 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 一一配对登记，不内嵌机器 JSON 或建立第二套产物目录。delivery.md 固定六节（覆盖范围、P10 资产与风格、P11 导演分镜、P12 视频/接线/预演、P13 声音、实际缺失/未验证项）；review.md 固定（逐项验收结果、问题与责任源、用户验收待确认状态），逐条对应 DLV-01—09 并给实际冻结文件/定位证据。终审只引用冻结的人读源稿，不复制第二份正文；真实 Agent 未运行不得冒充，I03 两组自然语言端到端必须真实完成。
+Schema 2 固定路径：P14-delivery/<WL>/delivery.md 与 review.md；对应 records/<WL>/P14/ 同名 JSON。 按 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 一一配对登记，不内嵌机器 JSON 或建立第二套产物目录。delivery.md 固定六节（覆盖范围、`visual-asset-prompt-design` 资产与风格、`storyboard-development` 导演分镜、`shot-prompt-design` 视频/接线/预演、`audio-editing-design` 声音、实际缺失/未验证项）；review.md 固定（逐项验收结果、问题与责任源、用户验收待确认状态），逐条对应 DLV-01—09 并给实际冻结文件/定位证据。终审只引用冻结的人读源稿，不复制第二份正文；真实 Agent 未运行不得冒充，I03 两组自然语言端到端必须真实完成。
 
 ## 正式产物文档头
 
-P14 正式交付 Markdown 按 `storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT`「制作产物文档头（人读）」及 P14 对应行写：权威源列实际采用的审查/汇编方法、完整任务 ID 与 Markdown 标题标识；delivery/review 写覆盖范围与冻结版本、被审对象、机械/专业语义/真实媒体证据边界及未决事项。不能把机械通过写成专业验收或媒体验证。
+`ai-production-prompt-development` 正式交付 Markdown 按 `storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT`「制作产物文档头（人读）」及 `ai-production-prompt-development` 对应行写：权威源列实际采用的审查/汇编方法、完整任务 ID 与 Markdown 标题标识；delivery/review 写覆盖范围与冻结版本、被审对象、机械/专业语义/真实媒体证据边界及未决事项。不能把机械通过写成专业验收或媒体验证。

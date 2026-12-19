@@ -2,22 +2,22 @@
 
 
 ## 职责
-把已验收P11分镜编排为生成段；不把每个镜头强制变成独立提示词。生成段可包含单镜、多镜、一个镜头的多个相位，或在必要时拆分单镜内部的可执行区间。段记录必须引用P11入口/出口状态；段本地、全片故事、源分镜及剪辑区间使用不同domain，不得混用。划分依据是叙事节拍、动作/对白容量、空间与状态交接、模型适配能力及后期剪辑意图。
+把已验收`storyboard-development`分镜编排为生成段；不把每个镜头强制变成独立提示词。生成段可包含单镜、多镜、一个镜头的多个相位，或在必要时拆分单镜内部的可执行区间。段记录必须引用`storyboard-development`入口/出口状态；段本地、全片故事、源分镜及剪辑区间使用不同domain，不得混用。划分依据是叙事节拍、动作/对白容量、空间与状态交接、模型适配能力及后期剪辑意图。
 
 ## 输入与输出
-输入：P11场/节拍/镜/相位版本、状态入口/出口、P10资产及风格版本、已确认模型适配、剧本对白定位。
+输入：`storyboard-development`场/节拍/镜/相位版本、状态入口/出口、`visual-asset-prompt-design`资产及风格版本、已确认模型适配、剧本对白定位。
 输出：生成段映射、段内ordered_spans、全片计划时间映射、剪辑边界意图、对白/动作/声音并行预算及风险说明。
 
 ## N2D-P12-TPL-SEGMENT｜生成段记录
 直接消费剧本的记录使用项目级 Ref（scope 仅含 project，artifact_id=script-input，record_id=SCRIPT），revision、sha256 取自实际消费时的 project context；变更查询使用当前剧本 revision、sha256，不覆盖旧消费基线。未登记依赖不得视为无影响。
 
-段ID｜模型注册标识（segment.model_key）｜P10/P11/剧本完整Ref及版本｜源场/节拍/镜ID及镜内相位区间｜本地起止时间（从零）｜全片计划时间｜动作及对白并行预算｜切点/连续意图｜入口/出口状态引用｜参考需求｜风险。
+段ID｜模型注册标识（segment.model_key）｜`visual-asset-prompt-design`/`storyboard-development`/剧本完整Ref及版本｜源场/节拍/镜ID及镜内相位区间｜本地起止时间（从零）｜全片计划时间｜动作及对白并行预算｜切点/连续意图｜入口/出口状态引用｜参考需求｜风险。
 
 - 每段本地时间从00:00起；全片计划时间单独记录，不把二者混成一个时间码。
 - 镜头时间、镜内相位、生成段本地时间、全片计划时间、剪辑时间是不同域。
 - 一个生成段可映射多个镜头；一个镜头也可按必要相位映射到多个生成段。映射必须显式，不能由文件顺序猜测。
 - 生成段边界不自动成为剪辑点；故事板面板边界也不自动成为剪辑点。
-- 段内明确连续运动还是切镜；不得用“镜头切换”暗示不存在于P11的机位。
+- 段内明确连续运动还是切镜；不得用“镜头切换”暗示不存在于`storyboard-development`的机位。
 - 对白、动作和声音可并行发生；按语义、角色语速和动作持续时间估算，不把所有时长机械相加。
 - 预算超出叙事可读范围或单次生成时长上限时，按 N2D-P12-M01 的调整与复核执行：重核实际动作、对白及声音并行预算，再评估段分组和可执行时长，必要时在合理动作结果或语义边界拆段。不得仅缩短数字、机械均分、删剧情、擅改对白或伪造快语速；无法保留获准导演设计时按责任源回退。重组后逐段核对源镜/相位覆盖无无意遗漏或重叠、本地时间重新从零、入口/出口状态及剪辑意图，并重核各段参考与正文容量。
 - 根据 N2D-P12-M01 交付的模型能力配置中的 max_duration_seconds，结合内容、动作/对白预算、剪辑意图确定段长；能力尚待确认时标记预算假设及待核项。
@@ -25,7 +25,7 @@
 - 生成时长与最终剪辑时长分离；后期余量仅按实际转场/声音需求规划。硬切可以不留余量。
 
 ## 状态引用边界
-段记录只保存P11入口/出口状态引用及本段镜/相位事件映射。段首净初态、段内状态事件的时间呈现、段末出口及跨段继承语义统一按 N2D-P12-M06 执行；本模块不重复定义状态连续性规则。
+段记录只保存`storyboard-development`入口/出口状态引用及本段镜/相位事件映射。段首净初态、段内状态事件的时间呈现、段末出口及跨段继承语义统一按 N2D-P12-M06 执行；本模块不重复定义状态连续性规则。
 
 ## 预算检查
 逐项核对：对白原文及语义气口、发声者和画内外属性；动作路径/接触/反馈；镜头相位和机位运动；环境及VFX动态；音效/音乐/声桥。普通中文主要对白按 4.5 字/秒初估，只有普通短促未指定演法的次要对白可用 6 字/秒；演法停顿另计。只估算需要并行执行的内容，不使用统一固定字速、标点秒数、镜数或运镜配额。实际时长未经生成/测量不得称实测。
@@ -35,14 +35,14 @@
 generation_segment（外层 id 即段 ID，不再复制）必须含 model_key、planned_generation_duration_ms、entry_state_ref、exit_state_ref、reference_plan_ref、ordered_spans、sound_refs、white_block_checks、style_ref、voice_refs、shot_map。
 - shot_map 逐项含 local_shot_number（段内从 1 连续）、shot_ref、local_interval（domain=segment 的毫秒区间）、phase_refs、professional_refs；与 UNIT-video.md 的时间轴镜行逐镜同数、同序、同区间。
 - 段本地时轴从 00:00 起连续覆盖至 planned_generation_duration_ms。镜行格式为 `00:00-00:04 [镜头1] 景别 · 等效焦段 · 机位角度 · 运镜（用途）。画面主体：… 声音：…`，镜头头部之后只保留这两个字段各一次。发声拍用段内时码内联在画面主体（见 N2D-P12-M05、N2D-P12-M07），不设独立台词栏；发声窗须与 sound_event 的 segment 区间一致。分钟、秒各两位；非整秒写三位小数（如 00:01.500），整数不补 .000；镜号从 1 连续。
-- 镜内相位在同一镜行的正文里用具体局部时码展开，不另起镜号，也不暗示切点；真实剪切必须新镜行。镜行头五项景别、等效焦段、机位角度、运镜、用途均来自 P11 摄影决定，不得缺项或改成模板值。
+- 镜内相位在同一镜行的正文里用具体局部时码展开，不另起镜号，也不暗示切点；真实剪切必须新镜行。镜行头五项景别、等效焦段、机位角度、运镜、用途均来自 `storyboard-development` 摄影决定，不得缺项或改成模板值。
 - white_block_checks 按实际进入的场/入口登记 scene_id、entry_span_id、trigger_codes、required、entry_white_ref；命中时 entry_white_ref 指向匹配入口状态的 WHITE-BLOCK／空场 WHITE-EMPTY；无触发为 null。触发规则及入口状态事实源按 N2D-P12-M06；不得用旧站位图代替新入口。
-- style_ref、voice_refs 指向已登记的有效版本；voice_refs 覆盖本段全部有声线的角色/叙述者及其固定声线档案（声线锁正文只在 P13 voice-profiles.md）；sound_refs 记录本段声音事件的归属；不得把完整专业正文复制到 JSON。
+- style_ref、voice_refs 指向已登记的有效版本；voice_refs 覆盖本段全部有声线的角色/叙述者及其固定声线档案（声线锁正文只在 `audio-editing-design` voice-profiles.md）；sound_refs 记录本段声音事件的归属；不得把完整专业正文复制到 JSON。
 - 视觉参考计划用 reference_plan 的 figure_number 精确指向 inventory.image_figures 的固定图号；每项 roles 与 excluded_roles 写清实际职责、不承担职责；reference_bindings 只在真实挂载后记录实际平台槽与证据。
-- 上述字段与 P11 镜/相位覆盖必须一致；任何缺口在 compile/video-check 前补原专业源，不由脚本猜测或补造。其他 P11 事实、顺序与合法性按原 schema；状态连续性统一按 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06` 执行。
+- 上述字段与 `storyboard-development` 镜/相位覆盖必须一致；任何缺口在 compile/video-check 前补原专业源，不由脚本猜测或补造。其他 `storyboard-development` 事实、顺序与合法性按原 schema；状态连续性统一按 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06` 执行。
 ## 接续媒体来源（同一参考计划）
 
-同一段的 `reference_plan` 一项只能用 P10 资产的 `ref` 或前段接续媒体的 `source`，不能同时写。`source.ref` 引用较早的同工作线 `generation_segment`；不伪造 P10 image_target，也不填 `figure_number`。
+同一段的 `reference_plan` 一项只能用 `visual-asset-prompt-design` 资产的 `ref` 或前段接续媒体的 `source`，不能同时写。`source.ref` 引用较早的同工作线 `generation_segment`；不伪造 `visual-asset-prompt-design` image_target，也不填 `figure_number`。
 
 - 计划态只须写 `source.ref` 和 `continuity_mode: "first_frame" | "reference" | "extension"`，`media_id` 与起止时间可待实际媒体提供后填写。正文仍照常用 @逻辑引用及槽位职责（如 `@视频1（前段视频，仅用于向后延长，素材待提供）`）；@是逻辑引用，不是已上传或挂载证据。`reference_bindings.local_token` 可绑定该逻辑引用。
 - 媒体已提供（status 非 planned）时须有 `source.media_id` 与 `start_ms`/`end_ms`；`first_frame` 仅用 image 且为单点，`extension` 仅用 video 且须从 0 覆盖前段整段时长，普通 `reference` 可 image 或 video，取来源时长内范围。未提供前不得编造实际时间或媒体标识。
@@ -51,4 +51,4 @@ generation_segment（外层 id 即段 ID，不再复制）必须含 model_key、
 
 ## I02 对白与动作声音的并行预算
 
-普通中文主要对白 4.5 字/秒初估；只有普通、短促且未指定演法的次要对白才可用 6 字/秒。慢说、换气、句中停顿、吞咽、拖长尾音等指定演法另留时间；标点不算发音字；其他语言按实际朗读估算，不机械套中文字速。逐句按实际发声窗记录字数、估算语速、气口和预算，不以整镜时长替代发声窗；动作余量独立计入，同时发生的动作与对白按时间覆盖核算，不重复相加。整镜足时但发声窗不足不得放行；预算不足时按 N2D-P12-M01 的既定模型内调整，先在 P11 已批准摄影与时间范围内重排，或按本模块评估生成段拆分；涉及切点或表演变更回 P11，不得用删字、改原文、换词或加速演法硬塞。
+普通中文主要对白 4.5 字/秒初估；只有普通、短促且未指定演法的次要对白才可用 6 字/秒。慢说、换气、句中停顿、吞咽、拖长尾音等指定演法另留时间；标点不算发音字；其他语言按实际朗读估算，不机械套中文字速。逐句按实际发声窗记录字数、估算语速、气口和预算，不以整镜时长替代发声窗；动作余量独立计入，同时发生的动作与对白按时间覆盖核算，不重复相加。整镜足时但发声窗不足不得放行；预算不足时按 N2D-P12-M01 的既定模型内调整，先在 `storyboard-development` 已批准摄影与时间范围内重排，或按本模块评估生成段拆分；涉及切点或表演变更回 `storyboard-development`，不得用删字、改原文、换词或加速演法硬塞。

@@ -45,7 +45,7 @@
 
 确定一个可见瞬间：形态、颜色、亮度、透明度、边缘、空间范围、作用对象及环境反馈。雾写来源和分布，光写照亮区域，尘土写悬浮范围，火写当前燃烧形态。需要环境参照时只纳入必要对象，不擅加人物。
 
-调用 N2D-P10-M03 静态特效纪律及 `visual-style-and-character-assets.md` N2D-P10-M09。出现过程、持续时间、运动轨迹、施法表演、摄影机变化及结束结果由P11/P12处理；P10仅登记有依据的状态及效果边界，不新增能力或结果。
+调用 N2D-P10-M03 静态特效纪律及 `visual-style-and-character-assets.md` N2D-P10-M09。出现过程、持续时间、运动轨迹、施法表演、摄影机变化及结束结果由 `storyboard-development`/`shot-prompt-design` 处理；`visual-asset-prompt-design`仅登记有依据的状态及效果边界，不新增能力或结果。
 
 
 ## N2D-P10-M06｜3. 状态连续性与群像
@@ -63,10 +63,10 @@
 
 固定且需要跨镜辨识的群体才资产化；背景路人不因重复出现而自动建资产。记录统一服装制式、发式、配饰、年龄性别构成、体态范围、自然个体差异、实际规模与状态。承担独立叙事且需要稳定辨识者另用人物资产，不因一句临时台词机械升格。
 
-调用 N2D-P10-TPL-GROUP-3：代表成员展示制式及构成，远景体现实际群体规模，不要求各格人数机械一致；少于三人的固定组合不硬套群像板。群像参考只控制外观体系及密度，不等于具体镜头人数、位置、动作或反应。P11处理分布、遮挡、事务和调度，P12转译为可投喂语言。
+调用 N2D-P10-TPL-GROUP-3：代表成员展示制式及构成，远景体现实际群体规模，不要求各格人数机械一致；少于三人的固定组合不硬套群像板。群像参考只控制外观体系及密度，不等于具体镜头人数、位置、动作或反应。`storyboard-development`处理分布、遮挡、事务和调度，`shot-prompt-design`转译为可投喂语言。
 
 ## 4. 交付与检查
 
-调用 `visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，调用 `asset-image-layout-and-purity.md` N2D-P10-M03 选择唯一模板，`image-prompt-delivery.md` N2D-P10-M07 完成交付。复杂空间按需调用 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08；空场白模可在P10设计，具体站位白模归P11。
+调用 `visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，调用 `asset-image-layout-and-purity.md` N2D-P10-M03 选择唯一模板，`image-prompt-delivery.md` N2D-P10-M07 完成交付。复杂空间按需调用 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08；空场白模可在`visual-asset-prompt-design`设计，具体站位白模归 `storyboard-development`。
 
 检查空间方向与数量、光源逻辑、时代依据、实体唯一性与实际数量、互斥状态、群像职责、静态与动态边界、提示词独立性。未生成图像只进行文本验证。

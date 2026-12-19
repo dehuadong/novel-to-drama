@@ -6,7 +6,7 @@
 
 本模块组织虚构武侠场面的戏剧关系、群体动作可读性、注意力和节奏，不设计现实多人对抗战术。写实身体机制归N2D-ENTRY-P11-REAL；超自然机制归N2D-ENTRY-P11-FANTASY；混合场面按实际机制分段协作。
 
-必须读取`martial-combat-design/references/core.md#N2D-P11-MARTIAL-M01`及共享动作构思与负载资源、正式剧本、P10人物/场景资产和当前动态状态。个体动作编排触发`martial-combat-design/references/movement-and-weapon-choreography.md#N2D-P11-MARTIAL-M02`；武侠专项视觉目标触发`martial-combat-design/references/camera-and-impact.md#N2D-P11-MARTIAL-M03`；角色动作签名触发`martial-combat-design/references/martial-combat-index.md#N2D-P11-MARTIAL-M04`。多人空间调用`scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK`，摄影调用`cinematography-design/SKILL.md#N2D-ENTRY-P11-CAM`，剪辑调用`editing-and-transition-design/SKILL.md#N2D-ENTRY-P11-EDIT`，人物反应调用`acting-performance-design/SKILL.md#N2D-ENTRY-P11-ACT`；诊断/审查/修订读取共享专业审查契约，生成段预算读取P12当前有效契约。
+必须读取`martial-combat-design/references/core.md#N2D-P11-MARTIAL-M01`及共享动作构思与负载资源、正式剧本、`visual-asset-prompt-design`人物/场景资产和当前动态状态。个体动作编排触发`martial-combat-design/references/movement-and-weapon-choreography.md#N2D-P11-MARTIAL-M02`；武侠专项视觉目标触发`martial-combat-design/references/camera-and-impact.md#N2D-P11-MARTIAL-M03`；角色动作签名触发`martial-combat-design/references/martial-combat-index.md#N2D-P11-MARTIAL-M04`。多人空间调用`scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK`，摄影调用`cinematography-design/SKILL.md#N2D-ENTRY-P11-CAM`，剪辑调用`editing-and-transition-design/SKILL.md#N2D-ENTRY-P11-EDIT`，人物反应调用`acting-performance-design/SKILL.md#N2D-ENTRY-P11-ACT`；诊断/审查/修订读取共享专业审查契约，生成段预算读取`shot-prompt-design`当前有效契约。
 
 ## 2. 复杂度判断与组织策略
 
@@ -71,9 +71,9 @@
 
 ## 8. 角色辨识与防复制
 
-引用P10稳定人物资产标识。优先利用既有体型轮廓、发型、服饰层次、配件、兵器身份和动作签名建立辨识。统一服饰群像可通过已确认姿态、表演、区域关系和角色标识区分，不擅自改造服装或新增颜色。
+引用`visual-asset-prompt-design`稳定人物资产标识。优先利用既有体型轮廓、发型、服饰层次、配件、兵器身份和动作签名建立辨识。统一服饰群像可通过已确认姿态、表演、区域关系和角色标识区分，不擅自改造服装或新增颜色。
 
-检查角色是否重复实例化、不同角色是否错误共享身份、画外角色是否被误判离场、持物是否被错误复制。群众按现有群体资产及场景事实表达，不强制为每名背景人物创建独立角色卡。生成失败的专项约束由P12按当前模型契约处理，不默认堆叠负面词。
+检查角色是否重复实例化、不同角色是否错误共享身份、画外角色是否被误判离场、持物是否被错误复制。群众按现有群体资产及场景事实表达，不强制为每名背景人物创建独立角色卡。生成失败的专项约束由`shot-prompt-design`按当前模型契约处理，不默认堆叠负面词。
 
 ## 9. 结构化表达与交接
 
@@ -81,10 +81,10 @@
 
 | 表达对象 | 最小信息 | 事实来源 |
 |---|---|---|
-| 人物辨识 | 人物资产ID、可见特征、戏剧目标、主行动线关系 | P10、正式剧本、N2D-P11-MARTIAL-M04 |
-| 空间关系 | 初始区域、朝向、视线、相对关系、场景锚点、已确认路径 | N2D-ENTRY-P11-BLOCK、P10 |
+| 人物辨识 | 人物资产ID、可见特征、戏剧目标、主行动线关系 | `visual-asset-prompt-design`、正式剧本、N2D-P11-MARTIAL-M04 |
+| 空间关系 | 初始区域、朝向、视线、相对关系、场景锚点、已确认路径 | N2D-ENTRY-P11-BLOCK、`visual-asset-prompt-design` |
 | 状态变化 | 人物ID、前状态、变化事件、后状态、依据 | N2D-P11-M07 |
-| 镜头组织 | 镜头任务、主体、焦点转换依据、可见事件、镜末状态引用 | P11现有场镜产物 |
+| 镜头组织 | 镜头任务、主体、焦点转换依据、可见事件、镜末状态引用 | `storyboard-development`现有场镜产物 |
 | 跨段接续 | 前段末状态、后段初状态、合法变化依据、未决事件 | N2D-P11-M07及N2D-ENTRY-P11-EDIT |
 
 引用现有记录，不复制独立空间或状态账。状态变化提议按共享世界状态契约提交，不将提议当作正式事实。纯诊断不得写回。
@@ -95,7 +95,7 @@
 
 拆组优先选择事件完成、信息揭示完成、人物决定成立或场面关系明确改变的节点。不得仅因样例人数或镜数达到阈值就拆组。拆组后核对前段结果、后段起始状态及未完成事件；不得自动复位人物、恢复已改变物件或重复已经完成的剧情。
 
-P11负责戏剧与镜头任务组织，P12负责模型容量、生成段编译、参考素材及提示词语法。生成负载不足时，先由P12提供具体失败证据；需要改变分镜时回到P11责任源，修订后恢复原任务。声音事件设计交P13，不复制模型音效标记或旧版适配器参数。
+`storyboard-development` 负责戏剧与镜头任务组织，`shot-prompt-design`负责模型容量、生成段编译、参考素材及提示词语法。生成负载不足时，先由`shot-prompt-design`提供具体失败证据；需要改变分镜时回到 `storyboard-development` 责任源，修订后恢复原任务。声音事件设计交`audio-editing-design`，不复制模型音效标记或旧版适配器参数。
 
 ## 11. 诊断与专业回退
 
@@ -103,7 +103,7 @@ P11负责戏剧与镜头任务组织，P12负责模型容量、生成段编译�
 |---|---|---|
 | 主体丢失、焦点跳跃 | 主行动线与事件依据 | N2D-P11-MARTIAL-M05 |
 | 群像堆叠、位置不明 | 资产、区域、可见性 | N2D-ENTRY-P11-BLOCK、N2D-ENTRY-P11-CAM |
-| 人物复制或身份混淆 | 稳定资产ID与动作签名 | P10、N2D-P11-MARTIAL-M04；生成问题交P12 |
+| 人物复制或身份混淆 | 稳定资产ID与动作签名 | `visual-asset-prompt-design`、N2D-P11-MARTIAL-M04；生成问题交`shot-prompt-design` |
 | 重要人物状态无解释 | 剧本、表演与状态事件 | N2D-ENTRY-P11-ACT、N2D-P11-M07 |
 | 个体动作不连贯 | 动作起止及兵器状态 | N2D-P11-MARTIAL-M02 |
 | 摄影遮挡关键事件 | 镜头任务与实际可见性 | N2D-P11-MARTIAL-M03、N2D-ENTRY-P11-CAM |

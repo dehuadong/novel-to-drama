@@ -2,7 +2,7 @@
 
 ## 1. 入口与设计方法
 
-术法、能量、元素材质、附着特效的设计、诊改和审查必须完整读取本模块及 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`。以正式剧本、已确认能力机制、P10资产与风格、P11镜头任务及状态为依据。未知属性留待确认；不得凭角色姓名、服饰、兵器或正邪身份推断。以下库是可选设计资源，不是人物设定或强制特效清单。
+术法、能量、元素材质、附着特效的设计、诊改和审查必须完整读取本模块及 `fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`。以正式剧本、已确认能力机制、`visual-asset-prompt-design`资产与风格、`storyboard-development`镜头任务及状态为依据。未知属性留待确认；不得凭角色姓名、服饰、兵器或正邪身份推断。以下库是可选设计资源，不是人物设定或强制特效清单。
 
 先确定术法来源、作用对象、触发条件和实际结果，再选择可见形态、材质层次、运动方向、尺度参照、持续与结束方式。明确哪些是已确认事实、哪些是视觉设计建议。检查主体辨识、空间因果、遮挡、前后状态和镜头负载；无需把每个术法写成复杂三层效果。普通兵器与身体动作分别交 N2D-ENTRY-P11-MARTIAL、N2D-ENTRY-P11-REAL。
 
@@ -19,7 +19,7 @@
 
 ## 3. 材质混合与元素库
 
-三种可组合的视觉维度：硬质能量体（清晰轮廓、光核、晶体或金属质感）、水墨飞白（晕染、枯笔、墨滴与留白）、流体及颗粒（烟雾、沙尘、浪涌、液滴）。依据P10媒介选择主次，以定性描述替代固定百分比。写实或3D可用真实材质、体积雾与光照替代不适用的笔触。
+三种可组合的视觉维度：硬质能量体（清晰轮廓、光核、晶体或金属质感）、水墨飞白（晕染、枯笔、墨滴与留白）、流体及颗粒（烟雾、沙尘、浪涌、液滴）。依据`visual-asset-prompt-design`媒介选择主次，以定性描述替代固定百分比。写实或3D可用真实材质、体积雾与光照替代不适用的笔触。
 
 | 混合范例 | 主次与质感方向 |
 |---|---|
@@ -79,7 +79,7 @@
 
 ### 色彩可读性
 
-检查主体色、对手色、场景基底的分离度；同色时可用明度、饱和度、材质、轮廓、空间层次及光照区分。冷暖对照只是候选，不强制双方异色或每场对撞。保持已确认颜色连续；有依据的变色、变形合法。P10维护颜色与风格事实，本模块不另建色彩主档。
+检查主体色、对手色、场景基底的分离度；同色时可用明度、饱和度、材质、轮廓、空间层次及光照区分。冷暖对照只是候选，不强制双方异色或每场对撞。保持已确认颜色连续；有依据的变色、变形合法。`visual-asset-prompt-design`维护颜色与风格事实，本模块不另建色彩主档。
 
 ## 5. 八类剑气气质
 
@@ -96,7 +96,7 @@
 | 纯金帝王 | 金色龙形流动、鳞纹、金色碎光 | 已确认龙形剑意；身份不证明能力 |
 | 血色杀伐 | 暗红液态光流、红雾与颗粒 | 已确认对应术法；不默认真实血液或伤害 |
 
-不采用固定米数、粒子频率、拖尾长度或每击必填尺寸。尺度影响理解时交 N2D-P11-FANTASY-M04；声音意图交P13。命中、扩散、冻结、腐蚀等反馈以实际事件为准。
+不采用固定米数、粒子频率、拖尾长度或每击必填尺寸。尺度影响理解时交 N2D-P11-FANTASY-M04；声音意图交`audio-editing-design`。命中、扩散、冻结、腐蚀等反馈以实际事件为准。
 
 ## 6. 附着、释放与持续
 
@@ -109,11 +109,11 @@
 
 附着效果必须说明载体与锚点、触发与延伸路径、是否脱体、结果与残留；不允许无因漂移。独立法术实体、环境粒子、悬浮符纹和持续气场在机制成立时合法。保留面部与关键动作可读性，遮挡若有叙事目的则交摄影与表演核对。气流引起衣发运动须与方向一致，不强制身体消耗、爆闪、音爆或环境破坏。
 
-涉及持续术法、残留、对象变化或跨镜连续性，必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、当前源稿及相关P10资产。记录提议的实体、场镜/相位、前态、可见原因、后态、顺序、影响范围与依据；由 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 责任方确认并写回既有源稿。画外不等于消失，切镜不重置术法，不建立平行特效状态账。
+涉及持续术法、残留、对象变化或跨镜连续性，必须完整读取 storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`、当前源稿及相关`visual-asset-prompt-design`资产。记录提议的实体、场镜/相位、前态、可见原因、后态、顺序、影响范围与依据；由 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 责任方确认并写回既有源稿。画外不等于消失，切镜不重置术法，不建立平行特效状态账。
 
 ## 7. 国漫CG案例与媒介适配
 
-仅在P10风格明确采用3D国漫时，可参考下列设计组合；真人写实、二维、水墨分别服从已选风格。手绘飞白适用于明确选择该表现的媒介，不强制所有玄幻采用手绘。
+仅在`visual-asset-prompt-design`风格明确采用3D国漫时，可参考下列设计组合；真人写实、二维、水墨分别服从已选风格。手绘飞白适用于明确选择该表现的媒介，不强制所有玄幻采用手绘。
 
 - 摄影：交锋跟随、蓄势环绕、压迫低仰、释放后揭示全貌、关键细节局部慢动作均为候选，必须交 `fantasy-combat-design/references/camera-and-close-action.md#N2D-P11-FANTASY-M03` 与 `cinematography-design/SKILL.md#N2D-ENTRY-P11-CAM`；切点交 `editing-and-transition-design/SKILL.md#N2D-ENTRY-P11-EDIT`。
 - 动作：可见触发、传播、作用、反应形成因果；身体动作与站位交相应专业，不强制反击、命中或损伤。
@@ -121,13 +121,13 @@
 - 表演：视线、神态、身体反应交 `acting-performance-design/SKILL.md#N2D-ENTRY-P11-ACT`；消耗和伤损必须有依据。
 - 叙事：交锋、拉扯、转折、蓄势、爆发、收束可构成战斗案例，不是必经六段；非战斗仪式和静态异象无需套用。
 
-例如已确认火术在石庭释放时，可用金色火核、橙红火浪与热扰动显示传播；若剧情仅规定照亮庭院，反馈为光照变化而非石柱崩塌。摄影选择能看清来源与作用对象的机位，表演保持已确认反应。P12依据当前模型编译，不将技术栈、帧率、画幅、固定时长、负面词库、禁音乐/字幕或敌人粒子消散协议当作本模块规则。P13负责声音及音乐。
+例如已确认火术在石庭释放时，可用金色火核、橙红火浪与热扰动显示传播；若剧情仅规定照亮庭院，反馈为光照变化而非石柱崩塌。摄影选择能看清来源与作用对象的机位，表演保持已确认反应。`shot-prompt-design`依据当前模型编译，不将技术栈、帧率、画幅、固定时长、负面词库、禁音乐/字幕或敌人粒子消散协议当作本模块规则。`audio-editing-design`负责声音及音乐。
 
 ## 8. 诊改、交接与复验
 
 设计/诊改/审查分别遵循 `fantasy-combat-design/SKILL.md#N2D-P11-FANTASY-T01`、`fantasy-combat-design/SKILL.md#N2D-P11-FANTASY-T02`、`fantasy-combat-design/SKILL.md#N2D-P11-FANTASY-T03`；输出与专业审查交 `fantasy-combat-design/references/templates-and-review.md#N2D-P11-FANTASY-M07`。涉及复杂构思或负载必须读取 storyboard-development/references/combat-construction-and-load.md#N2D-P11-COMBAT-CONSTRUCTION-AND-LOAD；跨专业审查必须读取 storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT。法阵、巨物及水墨领域特效交 `fantasy-combat-design/references/scale-and-domains.md#N2D-P11-FANTASY-M04`，群战交 `fantasy-combat-design/references/battlefield.md#N2D-P11-FANTASY-M05` 与 `scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK`，法宝与预设交 `fantasy-combat-design/references/arsenal.md#N2D-P11-FANTASY-M06`。
 
-核对来源版本、形态、材质、运动、作用对象、状态、可读性与媒介；区分缺陷、未知及优化建议。纯诊断不写回；授权修订只修改责任源，P10固定资产、P11状态、P12模型编译及P13声音问题分别回对应阶段。按既有版本及 project affected 机制核对实际影响并恢复原任务复验。无媒体只验收文本和设计逻辑。
+核对来源版本、形态、材质、运动、作用对象、状态、可读性与媒介；区分缺陷、未知及优化建议。纯诊断不写回；授权修订只修改责任源，`visual-asset-prompt-design`固定资产、`storyboard-development`状态、`shot-prompt-design`模型编译及`audio-editing-design`声音问题分别回对应阶段。按既有版本及 project affected 机制核对实际影响并恢复原任务复验。无媒体只验收文本和设计逻辑。
 
 ## 9. 虚构案例与自检
 
