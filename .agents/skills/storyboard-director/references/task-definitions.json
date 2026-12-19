@@ -1021,7 +1021,7 @@
       "id": "N2D-P11-T04",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p11-t04",
         "n2d-p11-m07",
@@ -1051,7 +1051,7 @@
       "id": "N2D-P11-T05",
       "phase": "P11",
       "entry": "N2D-ENTRY-P11",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p11-t05",
         "n2d-p11-m09",
