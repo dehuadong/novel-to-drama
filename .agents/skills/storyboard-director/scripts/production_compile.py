@@ -216,15 +216,33 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
     raise ConfigError("UNSUPPORTED_COMPILE_KIND", str(kind))
 
 
-def registered_video_payload(row, rows, data, prompt):
+def registered_video_payload(row, rows, data, prompt, index_diagnostics=None):
     """Build the existing segment validation input from the single registered wiring record.
 
     Prompt text stays in the selected Markdown block: no copied sections or JSON prompt.
     """
     from production_project import reference_targets
     from production_resources import resolve_video_model
-    from production_video import validate_segment, segment_capacity_match, VideoCapacityError
+    from production_video import validate_segment, validate_segment_sources, segment_capacity_match, VideoCapacityError
     p = row["payload"]
+    boundary_targets = []
+    for key in ("entry_state_ref", "exit_state_ref"):
+        ref = p.get(key)
+        matches, error = reference_targets(ref, data["production_project_id"], rows) if isinstance(ref, dict) else ([], "invalid_ref")
+        if error or len(matches) != 1 or matches[0]["kind"] != "storyboard":
+            raise ConfigError("VIDEO_SOURCE_INVALID", key + ": must resolve to one storyboard record")
+        target = matches[0]
+        version = target["version"]
+        if (target["scope"] != row["scope"] or ref.get("revision") != version.get("revision")
+                or (ref.get("sha256") is not None and ref.get("sha256") != version.get("sha256"))):
+            raise ConfigError("VIDEO_SOURCE_INVALID", key + ": storyboard scope/revision mismatch")
+        boundary_targets.append(target)
+    boundary_ids = {(item["id"], item["version"]["revision"]) for item in boundary_targets}
+    if len(boundary_ids) != 1:
+        raise ConfigError("VIDEO_SOURCE_INVALID", "entry_state_ref and exit_state_ref must resolve to one storyboard source")
+    declared_sources = p.get("source_versions")
+    if isinstance(declared_sources, dict) and declared_sources.get("storyboard") != boundary_targets[0]["version"]["revision"]:
+        raise ConfigError("VIDEO_SOURCE_INVALID", "source_versions.storyboard must match the resolved storyboard revision")
     wiring, error = reference_targets(p["reference_plan_ref"], data["production_project_id"], rows)
     if error or len(wiring) != 1 or wiring[0]["kind"] != "reference_plan":
         raise ConfigError("REFERENCE_PLAN_UNRESOLVED", row["id"])
@@ -238,6 +256,10 @@ def registered_video_payload(row, rows, data, prompt):
     elif segment.get("model_key") is None:
         segment.pop("model_key",None)
     payload = {"schema_version":1,"scope":row["scope"],"segment":segment}
+    if isinstance(p.get("source_versions"), dict):
+        payload["source_versions"] = p["source_versions"]
+    else:
+        payload["source_versions"] = {"storyboard": boundary_targets[0]["version"]["revision"]}
     validation = validate_segment(payload)
     capacity = segment_capacity_match(segment, selection["capabilities"], prompt_characters=len(prompt))
     adapter = {k: v for k, v in selection.items() if k != "capabilities"}
@@ -261,6 +283,10 @@ def registered_video_payload(row, rows, data, prompt):
         raise error
     if validation["status"] == "ERROR":
         raise ConfigError("VIDEO_STRUCTURE_INVALID", str(validation["diagnostics"]))
+    source_check = validate_segment_sources(payload, rows, index_diagnostics)
+    if source_check["status"] == "ERROR":
+        raise ConfigError("VIDEO_SOURCE_INVALID", ", ".join(
+            d["code"] for d in source_check["diagnostics"] if d.get("severity") == "error"))
     # P11 may span scenes under the approved layout. Resolve by stable shot IDs, not a single-board restriction.
     shots = {}
     for board in rows:
@@ -279,7 +305,10 @@ def registered_video_payload(row, rows, data, prompt):
         if not set(span.get("phase_refs",[])) <= set(shot["phase_ids"]):
             raise ConfigError("P11_PHASE_MISMATCH",span["shot_ref"])
     diagnostics = validation["diagnostics"] + [d for d in capacity["diagnostics"] if d not in validation["diagnostics"]]
-    return {"coverage":validation["coverage"],"cross_stage":{"status":"OK","coverage":{"shots":len(spans),"phases":sum(len(s.get("phase_refs",[])) for s in spans),"assets":len(plan["reference_plan"])}},"capacity_match":capacity,"adapter_selection":{k:v for k,v in selection.items() if k!="capabilities"},"diagnostics":diagnostics}
+    for item in source_check["diagnostics"]:
+        if item not in diagnostics:
+            diagnostics.append(item)
+    return {"coverage":validation["coverage"],"cross_stage":{"status":source_check["status"],"coverage":source_check["coverage"]},"capacity_match":capacity,"adapter_selection":{k:v for k,v in selection.items() if k!="capabilities"},"diagnostics":diagnostics}
 
 
 def compile_registered(kind, config, workline, artifact, record):
@@ -361,7 +390,7 @@ def compile_registered(kind, config, workline, artifact, record):
         if re.search(r"\[REF:|〔|〕|\{\{.*?\}\}|N2D-RECORD",prompt):
             raise ConfigError("UNRESOLVED_TEMPLATE_SLOT",record)
     if kind == "video":
-        result.update(registered_video_payload(row,rows,data,prompt))
+        result.update(registered_video_payload(row,rows,data,prompt, diagnostics))
         from production_video import validate_registered_delivery
         result["p12_contract"] = validate_registered_delivery(
             root, data, state, workline, row, prompt, rows, script_record.get("content"))

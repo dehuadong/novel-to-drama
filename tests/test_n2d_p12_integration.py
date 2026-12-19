@@ -1142,5 +1142,26 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                 self.assertIn(expected, {d["code"] for d in result["diagnostics"]})
 
 
+    def test_registered_video_rejects_non_storyboard_boundary_and_stale_source_version(self):
+        for label in ("wrong_kind", "stale_version"):
+            with self.subTest(label=label):
+                data = deepcopy(self.segment)
+                if label == "wrong_kind":
+                    style = next(row for row in self.rows if row["kind"] == "style")
+                    bad_ref = {"scope": style["scope"],
+                               "artifact_id": style["source_locator"]["artifact_id"],
+                               "record_id": style["id"],
+                               "revision": style["version"]["revision"]}
+                    data["segment"]["entry_state_ref"] = bad_ref
+                    data["segment"]["exit_state_ref"] = bad_ref
+                    needle = "entry_state_ref"
+                else:
+                    data["segment"]["source_versions"] = {"storyboard": "story-old"}
+                    needle = "source_versions.storyboard"
+                result = self.assert_video_cli(("compile", "video"), data, 1)
+                self.assertEqual(result["diagnostics"][0]["code"], "VIDEO_SOURCE_INVALID")
+                self.assertIn(needle, result["diagnostics"][0]["message"])
+
+
 if __name__ == "__main__":
     unittest.main()
