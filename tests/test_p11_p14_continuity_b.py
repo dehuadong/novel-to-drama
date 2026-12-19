@@ -145,6 +145,15 @@ class BoundaryReviewTests(unittest.TestCase):
         data = boundary_setup(); data["continuity_review"]["pairs"][0]["from_ref"]=data["continuity_review"]["ordered_nodes"][1]
         self.assertIn("BOUNDARY_PAIR_NOT_ADJACENT", {d["code"] for d in validate_package(data)["diagnostics"]})
 
+    def test_missing_multi_segment_review_and_partial_nodes_are_rejected(self):
+        data = boundary_setup(); data.pop("continuity_review")
+        codes = {d["code"] for d in validate_package(data)["diagnostics"]}
+        self.assertIn("CONTINUITY_REVIEW_REQUIRED", codes)
+        data = boundary_setup()
+        data["continuity_review"]["ordered_nodes"].pop()
+        codes = {d["code"] for d in validate_package(data)["diagnostics"]}
+        self.assertIn("BOUNDARY_NODE_COVERAGE", codes)
+
     def test_missing_endpoint_and_wrong_version_are_rejected(self):
         data = boundary_setup(); del data["continuity_review"]["pairs"][0]["to_ref"]
         self.assertIn("BOUNDARY_ENDPOINT_MISSING", {d["code"] for d in validate_package(data)["diagnostics"]})

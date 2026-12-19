@@ -102,6 +102,13 @@ def validate_continuity_review(review, catalog, scope):
         elif _entry_kind(entry) != "generation_segment":
             diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_NOT_SEGMENT", name, str(_entry_kind(entry))))
     valid_keys = [key for key in node_keys if key is not None]
+    for index, node in enumerate(order):
+        if _boundary_ref_ok(node) and node.get("scope") != scope:
+            diagnostics.append(_diagnostic("BOUNDARY_SCOPE_MISMATCH", f"continuity_review.ordered_nodes[{index}]"))
+    segment_keys = {_ref_piece(entry) for entry in catalog if _entry_kind(entry) == "generation_segment"}
+    if segment_keys and set(valid_keys) != segment_keys:
+        diagnostics.append(_diagnostic("BOUNDARY_NODE_COVERAGE", "continuity_review.ordered_nodes",
+                                       "ordered_nodes must cover every generation segment in the package source catalog"))
     if len(set(valid_keys)) != len(valid_keys):
         diagnostics.append(_diagnostic("BOUNDARY_ORDER_DUPLICATE", "continuity_review.ordered_nodes"))
     expected = {(node_keys[i], node_keys[i + 1]) for i in range(len(node_keys) - 1)}
@@ -363,6 +370,10 @@ def validate_package(data):
         for location, baseline in group[1:]:
             if baseline != first:
                 diagnostics.append(_diagnostic("STYLE_INHERITANCE_MISMATCH", location, "Referenced visual style baselines differ"))
+    segment_entries = [entry for entry in catalog_entries if _entry_kind(entry) == "generation_segment"]
+    if len(segment_entries) > 1 and "continuity_review" not in data:
+        diagnostics.append(_diagnostic("CONTINUITY_REVIEW_REQUIRED", "continuity_review",
+                                       "multiple generation segments require an explicit ordered boundary review"))
     if "continuity_review" in data:
         diagnostics.extend(validate_continuity_review(data.get("continuity_review"), catalog_entries, scope))
     errors = [d for d in diagnostics if d["severity"] == "error"]
