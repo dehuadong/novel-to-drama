@@ -87,7 +87,7 @@ BLOCK 负责获准行为在真实空间中的可执行性与人物关系的空�
 
 按照 N2D-P11-BLOCK-M07 将已确认调度写入既有P11源稿，复用 N2D-P11-TPL-SPACE、N2D-P11-TPL-BEAT、N2D-P11-TPL-SHOT、N2D-P11-TPL-STATE 的适用位置及版本引用。提供空间基准、初态、关系、逐拍路径/交互增量、实际在场与信息可达、镜头策略证据及未决项。不新建平行目录、状态账、字段或图形模板。
 
-- 真实空间方案由 BLOCK 负责，固定拓扑/资产身份错误回P10；动态状态由 N2D-P11-M07 维护。
+- 真实空间方案由 BLOCK 负责，固定拓扑/资产身份错误回`visual-asset-prompt-design`；动态状态由 N2D-P11-M07 维护。
 - CAM负责机位、画框、轴线与投影，ACT负责具体表演，动作专业确认机制及结果，DIR负责叙事分析；整场导演取舍归 N2D-P11-M01，实际切点归导演/EDIT。
 - 用户或获准任务明确选择预演交付时，完整读取 `storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08`、`storyboard-development/references/storyboard-and-previs.md#N2D-P11-TPL-PANEL`，保持镜/相位/面板映射。
 - P12仅转译已确认位置、路径、可见投影与状态引用；内部图表、坐标及专业说明不直接投喂。P13处理实际声音需要，P14进行综合验收，均不反改上游事实。

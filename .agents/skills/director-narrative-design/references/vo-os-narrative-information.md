@@ -4,7 +4,7 @@
 
 凡已有内心独白、旁白、画外对白、叙述声部与画面信息关系、声画叙事反差或“这一句是否必要”的问题，完整读取本模块，依据 `director-narrative-design/references/script-interpretation.md#N2D-P11-DIR-M01` 的读本、`director-narrative-design/references/narrative-perspective.md#N2D-P11-DIR-M02` 聚焦、`director-narrative-design/references/audience-information-and-suspense.md#N2D-P11-DIR-M03` 观众信息。以获准剧本的原始声部、话者、台词文本、发生时刻与知情范围为准；不从缩写推断所有声音都属于角色思维。项目可能使用不同术语：VO 指非当下可见说话者的叙述声、角色叙述或非场内声部；OS 可能标示内心独白，也可能标示场内画外对白。先依项目约定及语境明确功能，区分真实可听和仅观众可听，出现歧义应提交裁定，不擅自改类别或文本。
 
-DIR 决定声部的叙事功能和相对信息顺序，不写新增对白、音色规格、混音、入点秒数或投喂格式；正式台词以用户明确指定的剧本及其版本为准，不得擅自改写，表演及画内可见行为交 ACT，镜间关系交 EDIT，声音执行交 P13。P12 按批准方案编译，不由 DIR 规定模型语法。
+DIR 决定声部的叙事功能和相对信息顺序，不写新增对白、音色规格、混音、入点秒数或投喂格式；正式台词以用户明确指定的剧本及其版本为准，不得擅自改写，表演及画内可见行为交 ACT，镜间关系交 EDIT，声音执行交 `audio-editing-design`。`shot-prompt-design` 按批准方案编译，不由 DIR 规定模型语法。
 
 ## 2. 功能判断与声画关系
 

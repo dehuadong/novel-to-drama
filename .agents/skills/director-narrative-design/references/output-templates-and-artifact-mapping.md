@@ -173,7 +173,7 @@ P11 主产物：artifact_id｜record_id｜revision｜真实路径
 
 ## 7. 视觉母题与叙事修辞
 
-方法正本：`N2D-P11-DIR-M07`；只引用已存在或已确认的资产、行为和空间事实。资产、空间、摄影及组接分别由 P10、BLOCK、CAM、EDIT 负责。
+方法正本：`N2D-P11-DIR-M07`；只引用已存在或已确认的资产、行为和空间事实。资产、空间、摄影及组接分别由 `visual-asset-prompt-design`、BLOCK、CAM、EDIT 负责。
 
 ```text
 ## DIR｜视觉母题与叙事修辞

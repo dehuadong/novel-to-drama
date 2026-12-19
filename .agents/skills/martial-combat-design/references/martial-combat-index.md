@@ -29,7 +29,7 @@
 |---|---|
 | 角色武学风格设计/诊改/审查 | `character-martial-styles.md` 全文 |
 | 招式类别、武器风格或招式资源选择 | 本索引第4节及 `character-martial-styles.md` 第3节；具体动作结构同时读取`martial-combat-design/references/movement-and-weapon-choreography.md#N2D-P11-MARTIAL-M02` |
-| 场景交互候选或环境预设评估 | `scene-and-visual-style-presets.md` 全文；涉及真实空间/状态时读取P10及`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` |
+| 场景交互候选或环境预设评估 | `scene-and-visual-style-presets.md` 全文；涉及真实空间/状态时读取`visual-asset-prompt-design`及`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` |
 | 视觉风格选择、风格一致性诊改 | `scene-and-visual-style-presets.md` 第4节及项目P10风格卡 |
 | 混合武侠/超自然机制 | 读取本索引第5节，并调用`fantasy-combat-design/SKILL.md#N2D-ENTRY-P11-FANTASY`对应专业资源；不得仅凭题材名称分流 |
 

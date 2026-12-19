@@ -25,7 +25,7 @@
 | 武学/动作来源 | 剧本或人物设定明确了何种流派、训练背景或能力吗？ | 未明确时只提出候选，不把候选写成角色履历 |
 | 主导动作气质 | 更偏沉稳、灵动、直接、克制、迅捷、连续、借势或压迫？ | 气质是表现总结，不等于每招固定动作 |
 | 身体线条 | 画面中更常呈现舒展、收束、直进、弧转、低重心或垂直变化？ | 仅描述可见轮廓，不提供现实身体操作步骤 |
-| 兵器关系 | 兵器是角色身份标志、情绪表达、距离媒介还是剧情道具？ | 兵器种类、外观、持有状态由P10/剧本确定 |
+| 兵器关系 | 兵器是角色身份标志、情绪表达、距离媒介还是剧情道具？ | 兵器种类、外观、持有状态由`visual-asset-prompt-design`/剧本确定 |
 | 节奏倾向 | 动作更偏试探、停顿、连续、顿挫、延迟或突然转换？ | 不设固定速度、连击数、时长或配额 |
 | 空间倾向 | 更常通过直线推进、侧向转移、绕行、保持距离或借环境形成画面差异？ | 实际路径与空间可行性由N2D-P11-MARTIAL-M02/N2D-ENTRY-P11-BLOCK确认 |
 | 可见识别特征 | 观众通过哪些稳定的动作轮廓、兵器使用习惯或节奏识别角色？ | 只能来自既有设定或经用户确认的设计 |
@@ -155,7 +155,7 @@
 
 ### 案例B：沉重压迫型刀客
 
-角色持有的刀及其外观已由P10确定。`martial-combat-design/references/martial-combat-index.md#N2D-P11-MARTIAL-M04`选择“沉重压迫型”候选，关注动作轮廓、停顿和兵器重量感；`martial-combat-design/references/movement-and-weapon-choreography.md#N2D-P11-MARTIAL-M02`负责动作短语和连续性。场景是否留下痕迹、物件是否破坏，必须有剧本和`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`状态依据，不因“重”而自动增加破坏。
+角色持有的刀及其外观已由`visual-asset-prompt-design`确定。`martial-combat-design/references/martial-combat-index.md#N2D-P11-MARTIAL-M04`选择“沉重压迫型”候选，关注动作轮廓、停顿和兵器重量感；`martial-combat-design/references/movement-and-weapon-choreography.md#N2D-P11-MARTIAL-M02`负责动作短语和连续性。场景是否留下痕迹、物件是否破坏，必须有剧本和`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`状态依据，不因“重”而自动增加破坏。
 
 ### 案例C：灵巧控制型软兵器角色
 
@@ -165,12 +165,12 @@
 
 | 发现的问题 | 判断与回退 |
 |---|---|
-| 角色动作签名与既有设定冲突 | 核对剧本/角色设定；未经授权不改人物事实。武学设计问题回MARTIAL，资产事实回P10 |
-| 角色兵器与P10资产不一致 | 回P10核对兵器身份、外观及版本；N2D-P11-MARTIAL-M04不得自行重建兵器 |
+| 角色动作签名与既有设定冲突 | 核对剧本/角色设定；未经授权不改人物事实。武学设计问题回MARTIAL，资产事实回`visual-asset-prompt-design` |
+| 角色兵器与`visual-asset-prompt-design`资产不一致 | 回`visual-asset-prompt-design`核对兵器身份、外观及版本；N2D-P11-MARTIAL-M04不得自行重建兵器 |
 | 招式类别与具体动作连续性不符 | N2D-P11-MARTIAL-M04只确认选择是否合理；动作路径/起止/兵器连续性回N2D-P11-MARTIAL-M02 |
 | 角色风格靠固定颜色、光效区分 | 回到人物动作意图和P10风格基准；超自然效果需N2D-ENTRY-P11-FANTASY依据 |
-| 风格选择与作品整体媒介不一致 | 回P10风格卡确认；N2D-ENTRY-P11-CAM/N2D-P11-MARTIAL-M03处理摄影表达，不在N2D-P11-MARTIAL-M04改变全片风格 |
-| 场景/预设暗示不存在的交互物 | 回P10场景母版与N2D-P11-M07状态核对；N2D-ENTRY-P11-BLOCK负责空间/路径/交互可行性 |
+| 风格选择与作品整体媒介不一致 | 回`visual-asset-prompt-design`风格卡确认；N2D-ENTRY-P11-CAM/N2D-P11-MARTIAL-M03处理摄影表达，不在N2D-P11-MARTIAL-M04改变全片风格 |
+| 场景/预设暗示不存在的交互物 | 回`visual-asset-prompt-design`场景母版与N2D-P11-M07状态核对；N2D-ENTRY-P11-BLOCK负责空间/路径/交互可行性 |
 | 普通武侠动作混入法术/法阵 | 按实际机制分流N2D-ENTRY-P11-FANTASY，不以招式名称或颜色判断 |
 | 群体动作中角色风格辨识不清 | 提供角色风格输入给N2D-P11-MARTIAL-M05/N2D-ENTRY-P11-BLOCK；本模块不自行重排群体站位 |
 

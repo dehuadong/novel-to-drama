@@ -16,7 +16,7 @@
 - 需要确认某项修改是否获准、应写回哪个责任源；
 - 需要分析某项修改对镜头、相位、状态事件、下游任务或派生产物的影响；
 - 修订完成后，需要恢复原专业任务并确定复验范围；
-- P12/P14审查发现P11专业事实问题，需要将问题交回P11。
+- `shot-prompt-design`/`ai-production-prompt-development`审查发现P11专业事实问题，需要将问题交回P11。
 
 单一专业内部设计、诊断、审查仍必须读取该专业包自己的完整方法和审查模块；本契约不能替代它们。P11整场审查还必须读取`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`现有审查方法。不得以本契约代替任何专业判据。
 
@@ -62,10 +62,10 @@
 | ACT | 人物意图的可见表演、身体事务、对白/听戏/反应、情绪与触发条件下的FACS；审查读取`acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`及问题对应`acting-performance-design/references/core.md#N2D-P11-ACT-M01`—`acting-performance-design/references/facs-and-micro-expression.md#N2D-P11-ACT-M05` | 表演/行为/反应问题回ACT责任源；剪辑增删镜头建议交导演/EDIT |
 | CAM | 景别、摄影几何、机位可达性、光学、运镜、构图、光影、摄影连续性；审查读取`cinematography-design/references/templates-and-review.md#N2D-P11-CAM-M07`及问题对应`cinematography-design/references/camera-core.md#N2D-P11-CAM-M01`—`cinematography-design/references/lighting-color-and-texture.md#N2D-P11-CAM-M06` | 摄影问题回CAM；人物世界位置回BLOCK；剪辑切点回EDIT/P11导演 |
 | BLOCK | 空间基准、站位/朝向/路径/可达性、群像空间组织、道具交接空间条件及调度连续；审查读取`scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`及问题对应`scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`—`scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06` | 空间/群像/调度问题回BLOCK；个体表演回ACT；动态状态事实由`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`维护 |
-| EDIT | 导演授权范围内的切点、组接、节奏、转场、跨镜/跨场剪辑关系；审查读取`editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06`及问题对应`editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01`—`editing-and-transition-design/references/audiovisual-editing.md#N2D-P11-EDIT-M05` | 剪辑问题回EDIT；切点授权回P11导演；摄影/空间/动作事实回对应专业源 |
+| EDIT | 导演授权范围内的切点、组接、节奏、转场、跨镜/跨场剪辑关系；审查读取`editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06`及问题对应`editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01`—`editing-and-transition-design/references/audiovisual-editing.md#N2D-P11-EDIT-M05` | 剪辑问题回EDIT；切点授权回 `storyboard-development` 导演；摄影/空间/动作事实回对应专业源 |
 | REAL | 写实身体动作的影视化构思、运动表现、连续性与安全非操作性呈现；审查读取`realistic-combat-design/references/templates-and-review.md#N2D-P11-REAL-M06`及问题对应REAL模块 | 写实动作机制/表现回REAL；摄影、空间、表演、模型问题分别回CAM/BLOCK/ACT/P12 |
 | MARTIAL | 武侠身法、兵器、招式、角色武学风格及武侠动作结果；审查读取`martial-combat-design/references/templates-and-review.md#N2D-P11-MARTIAL-M06`及问题对应`martial-combat-design/references/core.md#N2D-P11-MARTIAL-M01`—`martial-combat-design/references/group-action.md#N2D-P11-MARTIAL-M05` | 武侠机制问题回MARTIAL；术法转FANTASY、写实身体机制转REAL |
-| FANTASY | 术法/能量/VFX、法宝、法阵、法相/巨物、玄幻战场机制及媒介适配；审查读取`fantasy-combat-design/references/templates-and-review.md#N2D-P11-FANTASY-M07`及问题对应`fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`—`fantasy-combat-design/references/arsenal.md#N2D-P11-FANTASY-M06` | 超常机制/VFX问题回FANTASY；固定资产回P10、空间/群像回BLOCK、摄影回CAM |
+| FANTASY | 术法/能量/VFX、法宝、法阵、法相/巨物、玄幻战场机制及媒介适配；审查读取`fantasy-combat-design/references/templates-and-review.md#N2D-P11-FANTASY-M07`及问题对应`fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`—`fantasy-combat-design/references/arsenal.md#N2D-P11-FANTASY-M06` | 超常机制/VFX问题回FANTASY；固定资产回`visual-asset-prompt-design`、空间/群像回BLOCK、摄影回CAM |
 | P12 N2D-P12-M08 | 视频提示词/模型契约、生成段与时间预算、参考接线、声画同步及提示词质量；沿用P12现有六步检查、Q0/Q1/Q2、状态和三步复验 | 模型/提示词编译问题留P12；上游P11设计事实错误回对应P11专业责任方 |
 | P14 | 跨阶段交付包、源稿/执行稿可复制性、剧本覆盖、视觉连续、P12提示词、声音来源与版权证据的综合交付验收 | P14发现上游事实问题时回相应P10/P11/P12/P13责任源；涉及正式剧本事实时提出可定位问题，由用户确认并提供更新后的剧本；P14不代替专业设计或实际媒体制作 |
 
@@ -76,7 +76,7 @@
 - **专业包内部审查**：读取本专业完整方法、专业审查模块和被审查对象；输出专业结论、证据、责任归属及建议。纯审查不写回。
 - **跨专业问题交接**：交接发现问题及证据，指出判据归属、问题责任源、需协作的专业和修订授权状态；接收方使用自身判据独立判断，不接受共享契约替它作专业结论。
 - **P11 N2D-P11-M09整场协调**：核对剧本忠实、节拍/镜头功能、空间/摄影、表演/动作、状态/资产、术法/VFX、台词/声音/预算、面板映射和P12交接等现有审查范围；汇总跨专业冲突并安排回退，不复制各包清单或代替专业审查。
-- **P12 N2D-P12-M08提示词审查**：在P11已批准事实基础上检查输入契约、生成段/预算、画面连续、对白声音、动作/VFX及交付全稿；P12模型表达问题由P12处理，不能借提示词审查擅改P11已验收剧情。
+- **`shot-prompt-design` N2D-P12-M08提示词审查**：在P11已批准事实基础上检查输入契约、生成段/预算、画面连续、对白声音、动作/VFX及交付全稿；`shot-prompt-design`模型表达问题由`shot-prompt-design`处理，不能借提示词审查擅改P11已验收剧情。
 - **P14跨阶段验收**：检查完整交付稿、剧本覆盖、资产与视觉连续、P12提示词、声音事实来源及证据状态；引用上游源记录，不创建第二份专业审查、状态或声音台账。
 
 这些审查可按实际任务独立调用或往返协作，不构成必须从P11到P12再到P14的单向流水线。用户可直接指定一个专业任务、局部诊断或既有提示词审查；不得强制补做无关阶段。
@@ -122,9 +122,9 @@
 
 ### 7.2 责任源写回
 
-- 静态人物/场景/道具/风格资产问题回P10对应责任任务；动态位置、姿态、持有、伤损、持续效果等世界状态事实由P11 N2D-P11-M07及既有TPL-STATE维护。
+- 静态人物/场景/道具/风格资产问题回`visual-asset-prompt-design`对应责任任务；动态位置、姿态、持有、伤损、持续效果等世界状态事实由 `storyboard-development` 的 N2D-P11-M07及既有TPL-STATE维护。
 - P11导演节拍/切点授权回N2D-P11-M01；表演回ACT；空间/群像/路径回BLOCK；摄影回CAM；剪辑回EDIT；写实/武侠/玄幻动作机制分别回REAL/MARTIAL/FANTASY。
-- 生成段、模型能力、时间域、提示词语法/编译问题回P12；后期声音、配音、音效、音乐Cue/混音问题回P13；跨阶段交付包和汇编问题由P14按自身职责处理。
+- 生成段、模型能力、时间域、提示词语法/编译问题回`shot-prompt-design`；后期声音、配音、音效、音乐Cue/混音问题回`audio-editing-design`；跨阶段交付包和汇编问题由`ai-production-prompt-development`按自身职责处理。
 - 不将审查报告、评论、提示词执行稿或临时交接文字当成正式事实源。写回后更新责任源自身版本及其既有登记/引用；不另建审查者维护的平行副本。
 
 ### 7.3 影响范围
@@ -149,7 +149,7 @@
 3. **依赖复验**：核对project affected结果及实际受影响下游引用；检查状态、镜头/相位映射、资产/风格、摄影/剪辑或提示词接口中真实受影响的部分。
 4. **版本记录**：引用修订后责任源revision、复验对象revision、判据来源、证据定位和结论；不覆盖旧版本曾经审查的历史事实。
 5. **未解决项**：仍有问题、证据缺失或需用户裁定时，明确保留其原定位、责任方、阻塞原因及下一步恢复条件。
-6. **恢复下游**：只有原专业复验及必要依赖复验完成后，才恢复被暂停的下游任务；P12生成段问题仍由P12自身N2D-P12-M08/N2D-P12-M02/N2D-P12-M06方法复验。
+6. **恢复下游**：只有原专业复验及必要依赖复验完成后，才恢复被暂停的下游任务；`shot-prompt-design`生成段问题仍由`shot-prompt-design`自身N2D-P12-M08/N2D-P12-M02/N2D-P12-M06方法复验。
 
 复验范围只覆盖本次实际变更及其已验证依赖，不要求无差别重审所有无关内容。真实媒体验证仅在媒体确实存在且已检查时成立。
 
@@ -177,7 +177,7 @@ CAM认为机位可达，但BLOCK认为人物路径穿过固定墙体；MARTIAL�
 
 **错误**：由N2D-P11-M09用一份“综合评分”平均三方意见并宣布通过。正确做法是分别由BLOCK、CAM、MARTIAL按各自专业判据判断其责任问题；N2D-P11-M09只协调冲突、证据和处理顺序。若涉及剧本结果或用户冻结决定，提交用户裁定。
 
-### 案例D：P12模型问题不回P11动作包改写
+### 案例D：`shot-prompt-design`模型问题不回P11动作包改写
 
 P12 N2D-P12-M08发现提示词在当前模型/生成段预算下无法表达已批准动作。
 
@@ -187,7 +187,7 @@ P12 N2D-P12-M08发现提示词在当前模型/生成段预算下无法表达已�
 
 P14发现执行稿中人物服装与P10资产不一致，或提示词中遗漏了P11已批准的动作后态。
 
-正确做法：服装事实回P10；动作/状态事实回P11对应专业包与N2D-P11-M07；P12派生稿由P12重新编译并复验。P14不直接改写资产母版或专业动作设计，也不把执行稿修补当成源头修复。
+正确做法：服装事实回`visual-asset-prompt-design`；动作/状态事实回P11对应专业包与N2D-P11-M07；`shot-prompt-design`派生稿由`shot-prompt-design`重新编译并复验。`ai-production-prompt-development`不直接改写资产母版或专业动作设计，也不把执行稿修补当成源头修复。
 
 ### 案例F：无证据或依赖不全时不得宣称通过
 

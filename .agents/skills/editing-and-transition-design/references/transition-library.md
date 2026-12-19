@@ -96,7 +96,7 @@
 
 跨生成段或隐藏缝必须读取 `editing-and-transition-design/references/continuity-and-boundaries.md#N2D-P11-EDIT-M04` 和 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`。核对实际镜头、相位和 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-TPL-BOUNDARY`。段内可以换镜，同镜可以跨段，面板数不能决定切点。禁止用技巧绕过禁切区或把模拟连续写成真实连续。
 
-交给 P12 时说明能看到和听到的变化，保留专业判断在剪辑方案中。例如方案说明采用形状匹配，画面描述可写“圆形光斑收至画面中央，边缘清晰。下一画面中央出现大小相近的钟面，背景显出空座。”不把技巧名称、审批说明或检查用语原样填进投喂正文。实际镜头顺序仍以获准方案为准。
+交给 `shot-prompt-design` 时说明能看到和听到的变化，保留专业判断在剪辑方案中。例如方案说明采用形状匹配，画面描述可写“圆形光斑收至画面中央，边缘清晰。下一画面中央出现大小相近的钟面，背景显出空座。”不把技巧名称、审批说明或检查用语原样填进投喂正文。实际镜头顺序仍以获准方案为准。
 
 ## 六、选型、替换与复验
 

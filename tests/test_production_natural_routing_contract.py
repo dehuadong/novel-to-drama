@@ -56,7 +56,7 @@ class ProductionNaturalLanguageRoutingContractTests(unittest.TestCase):
             "storyboard-development": ("N2D-P12-T04", "N2D-P11-CAM-T02", "BLOCK", "EDIT"),
             "shot-prompt-design": ("N2D-P12-T04", "P13", "P10"),
             "audio-editing-design": ("voice-profile", "P11 EDIT", "P12"),
-            "ai-production-prompt-development": ("P10/P11/P12/P13", "不能由 P14 直接改上游"),
+            "ai-production-prompt-development": ("P10/P11/P12/P13", "不能由 `ai-production-prompt-development` 直接改上游"),
         }
         for name, needles in expected.items():
             text = (SKILLS / name / "SKILL.md").read_text(encoding="utf-8")

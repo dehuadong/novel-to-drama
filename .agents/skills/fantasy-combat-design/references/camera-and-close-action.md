@@ -47,7 +47,7 @@
 
 微反馈可以包括已确认的护具/服饰变化、能量轮廓、光照变化或人物反应；必须有对应机制、资产和状态依据。`acting-performance-design/SKILL.md#N2D-ENTRY-P11-ACT`负责表演，P10提供静态资产，`fantasy-combat-design/references/spell-and-energy.md#N2D-P11-FANTASY-M02`确认机制，`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`确认状态。
 
-超常气流、尾流或扩散前缘仅在机制明确支持且有可见原因时呈现；不得把空气扰动当作额外攻击或无源特效。声音反馈交P13。
+超常气流、尾流或扩散前缘仅在机制明确支持且有可见原因时呈现；不得把空气扰动当作额外攻击或无源特效。声音反馈交`audio-editing-design`。
 
 ## N2D-P11-FANTASY-CAMERA-STATE｜6. 状态、协作与诊改
 
@@ -58,7 +58,7 @@
 - 人物反应不成立：回N2D-ENTRY-P11-ACT。
 - 摄影观察条件不成立：调用N2D-ENTRY-P11-CAM对应方法。
 - 镜间顺序、切点或转场不成立：回N2D-ENTRY-P11-EDIT。
-- 模型语法、生成段或媒体瑕疵：回P12。
+- 模型语法、生成段或媒体瑕疵：回`shot-prompt-design`。
 
 设计、诊改、审查及授权修订沿用FANTASY既有任务和共享审查契约。纯诊断不写回；授权修订只修改对应责任源，按既有版本分析影响并复验。无真实媒体时不宣称术法渲染、摄影运动或成片效果已验证。
 

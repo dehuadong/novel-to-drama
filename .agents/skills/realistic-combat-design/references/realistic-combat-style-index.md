@@ -166,7 +166,7 @@
 - 角色持有、携带、放置或交接状态：引用`N2D-P11-M07`及`N2D-P11-TPL-STATE`；
 - 兵器在画面中的可读性、景别、遮挡和运动方向：交`N2D-P11-REAL-M03`及`N2D-ENTRY-P11-CAM`。
 
-可以使用“圆融/利落/沉稳/轻灵/简洁/装饰性强”等整体视觉标签帮助辨认不同角色的文化身份，但不得据此描述兵器操作轨迹、接触点、攻击方式、格挡、缴械或伤害结果。具体兵器的轮廓、材质、装饰和时代样式仍由P10资产确认。
+可以使用“圆融/利落/沉稳/轻灵/简洁/装饰性强”等整体视觉标签帮助辨认不同角色的文化身份，但不得据此描述兵器操作轨迹、接触点、攻击方式、格挡、缴械或伤害结果。具体兵器的轮廓、材质、装饰和时代样式仍由`visual-asset-prompt-design`资产确认。
 
 来源中的剑法/长柄兵器定位名称只可作为文化/资产检索标签，例如武当太乙玄门剑、华山基础剑法、杨式太极剑；这些名称本身不证明历史准确性，也不提供兵器使用方式。若P10没有对应资产或用户未确认，不得自动创建兵器、改变其形制或推定人物会使用该兵器。
 
@@ -246,7 +246,7 @@
 | 风格混杂 | 多个风格标签同时出现，但没有主导身份或可辨识差异 | 精简为清晰主导身份；辅助特征需说明依据 |
 | 角色趋同 | 不同角色使用相同轮廓、节奏和空间观感，缺少可辨识差异 | 分别核对人物身份、P10资产和已确认角色视觉签名 |
 | 标签替代动作 | 设计只写“使用某某风格”，没有说明画面可见的表演结果 | 转N2D-ENTRY-P11-ACT/N2D-P11-REAL-M02/N2D-P11-REAL-M03补充各自责任范围内的方法 |
-| 风格替代资产 | 用风格名称自动改变服饰、发型、兵器或场景 | 回P10资产责任源核实 |
+| 风格替代资产 | 用风格名称自动改变服饰、发型、兵器或场景 | 回`visual-asset-prompt-design`资产责任源核实 |
 | 风格替代摄影 | 仅写风格名，未说明画面如何呈现动作和主体 | 交N2D-P11-REAL-M03/N2D-ENTRY-P11-CAM选择摄影表达 |
 | 风格索引变顺序 | 按目录顺序生成动作或镜头 | 停止按索引排动作，回N2D-P11-REAL-M01/N2D-P11-REAL-M02恢复剧情和动作因果 |
 | 文化标签误判 | 将文化名称直接当成历史真实性、人物能力或服饰证据 | 标记未核实，回查用户设定/可靠研究/P10资产 |
@@ -269,7 +269,7 @@
 ## 14. 使用前自检
 
 - [ ] 已确认任务确实需要角色动作风格或视觉签名；没有为普通角色/普通表演强制指定武学体系。
-- [ ] 已读取``realistic-combat-design/references/core.md#N2D-P11-REAL-M01``及本资源，并按触发条件读取P10资产、`acting-performance-design/SKILL.md#N2D-ENTRY-P11-ACT`、`realistic-combat-design/references/motion-and-feedback.md#N2D-P11-REAL-M02`、`realistic-combat-design/references/camera.md#N2D-P11-REAL-M03`或`scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK`。
+- [ ] 已读取``realistic-combat-design/references/core.md#N2D-P11-REAL-M01``及本资源，并按触发条件读取`visual-asset-prompt-design`资产、`acting-performance-design/SKILL.md#N2D-ENTRY-P11-ACT`、`realistic-combat-design/references/motion-and-feedback.md#N2D-P11-REAL-M02`、`realistic-combat-design/references/camera.md#N2D-P11-REAL-M03`或`scene-blocking-design/SKILL.md#N2D-ENTRY-P11-BLOCK`。
 - [ ] 风格标签绑定具体角色身份和P10资产版本。
 - [ ] 主导风格清楚；辅助特征有角色/剧情/导演依据，不是无理由堆叠。
 - [ ] 描述只涉及文化标签、姿态轮廓、运动气质、节奏印象、空间观感和可辨识特征。

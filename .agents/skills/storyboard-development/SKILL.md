@@ -63,7 +63,7 @@ output_paths.storyboards 固定为 P11-storyboards；P11 正式分镜固定为 P
 逐镜文字分镜保存在固定场 Markdown，世界状态入口/事件/出口、面板映射及引用保存在对应独立 JSON；不另建状态台账。MD/JSON 对以同一 storyboard artifact 登记，禁止 Markdown 内嵌机器记录。
 
 ### P10资产查找与缺失回退
-开始分镜前，从production状态文件 `artifacts` 读取P10资产的真实登记路径，再使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project query --config FILE --workline WORKLINE --kind asset --id ID` 或 `--kind alias --id ALIAS` 查找稳定ID、版本和来源路径。按返回的 `source_locator.path` 读取真实资产正文，核对本场适用性；不得扫描无关目录、按文件名猜路径或把查询失败直接解释为资产不存在。出现 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH`、路径错误或登记缺失时，先核对state artifacts、真实文件、独立 record_path、摘要与 locator。
+开始分镜前，从production状态文件 `artifacts` 读取`visual-asset-prompt-design`资产的真实登记路径，再使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project query --config FILE --workline WORKLINE --kind asset --id ID` 或 `--kind alias --id ALIAS` 查找稳定ID、版本和来源路径。按返回的 `source_locator.path` 读取真实资产正文，核对本场适用性；不得扫描无关目录、按文件名猜路径或把查询失败直接解释为资产不存在。出现 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH`、路径错误或登记缺失时，先核对state artifacts、真实文件、独立 record_path、摘要与 locator。
 
 若人物造型、场景拓扑、道具实体/材质/静态状态缺失或错误，暂停当前P11任务并回到P10对应任务：人物回 ``visual-asset-prompt-design/SKILL.md#N2D-P10-T03``，场景/道具/静态特效回 ``visual-asset-prompt-design/SKILL.md#N2D-P10-T04``；按对象完整读取相应P10专业模块。P10修订写回配置指定资产根及所属类别文件，更新真实artifact登记后，调用 `project affected` 并审阅未验证覆盖诊断；返回原P11文件及原场/节拍/镜/状态事件位置，仅复核受影响范围。
 
@@ -82,7 +82,7 @@ output_paths.storyboards 固定为 P11-storyboards；P11 正式分镜固定为 P
 - N2D-P11-TPL-SHOT、TPL-SPACE、TPL-STATE：`references/storyboard-and-state-templates.md` 中各自独立锚点。
 - N2D-P11-TPL-PANEL：`references/storyboard-and-previs.md` 中的面板模板。
 - N2D-P11-TPL-ACTION：`references/combat-construction-and-load.md` 中唯一通用动作记录模板；REAL/MARTIAL/FANTASY及实际消费者引用同一正本。
-- N2D-P11-TPL-VFX：`fantasy-combat-design/references/templates-and-review.md#N2D-P11-TPL-VFX` 中FANTASY专业模板正本；动态机制归FANTASY，静态VFX资产仍归P10。
+- N2D-P11-TPL-VFX：`fantasy-combat-design/references/templates-and-review.md#N2D-P11-TPL-VFX` 中FANTASY专业模板正本；动态机制归FANTASY，静态VFX资产仍归`visual-asset-prompt-design`。
 - 空间/群像、人物表演、摄影、剪辑及动作/术法机制分别由BLOCK、ACT、CAM、EDIT、REAL、MARTIAL、FANTASY横向专业入口负责；P11纵向任务保留协调、导演裁决、主分镜/状态和整场审查职责。
 
 ## 跨阶段接口
@@ -116,13 +116,13 @@ P10提供人物/场景/道具/静态VFX身份与固定事实；P11只记录动�
 剪辑：与上镜关系、本镜出口与下一镜关系
 ```
 - 焦段由 CAM 决定不是一律某值，固定镜写固定，静态写原位，空镜写环境主体与无人，无台词写“无”，无光变写明确继承光源与可见影调。镜头预算为估算，未制作不称实测；不设固定镜数/秒数/焦段/运镜比例。
-- 对白原文逐字保留；每句写说话人、对象、原文、演法（语气/语速/语言/口音/停顿）、实际发声区间及相应动作相位，按需交代听者反应、气口和后续动作。普通中文主要对白 4.5 字/秒初估，普通短促未指定演法的次要对白才可用 6 字/秒，指定演法/停顿另计，标点不算发音字；逐句记字数/语速/气口/发声窗预算，时间和动作并行覆盖核算不重复相加；不足回 P11 调整预算或生成段划分，不删改原文。
+- 对白原文逐字保留；每句写说话人、对象、原文、演法（语气/语速/语言/口音/停顿）、实际发声区间及相应动作相位，按需交代听者反应、气口和后续动作。普通中文主要对白 4.5 字/秒初估，普通短促未指定演法的次要对白才可用 6 字/秒，指定演法/停顿另计，标点不算发音字；逐句记字数/语速/气口/发声窗预算，时间和动作并行覆盖核算不重复相加；不足回 `storyboard-development` 调整预算或生成段划分，不删改原文。
 - 每场必调用 DIR/CAM，按实际调用 BLOCK/ACT/EDIT 与 REAL/MARTIAL/FANTASY（逐镜相位判断，混合可同时命中，不题材互斥）。所有必调用成果须在正文有定位，JSON 记录专业来源引用和正文定位，不只记“已调用”。专项最低决定见设计 §5.3：DIR 信息焦点/节拍/VO；ACT 视线/微动作/演法/听者反应；CAM 景别焦段机位构图/光影投影；BLOCK 空间锚/位移/遮挡/群像/道具与白模入口；EDIT 切点/接续/声桥；REAL 动力链受力；MARTIAL 身法兵器攻防；FANTASY 触发/路径/作用/反馈。P11 不写最终 P12 模型语法，P12 不改已确认的导演、表演、摄影、剪辑、动作或因果。
 
 
 ### 前置声线与白模接口
 - **`storyboard-development/SKILL.md#N2D-P11-T01` 开始该场导演分镜前必检查所涉说话者及声景基准**（`audio-editing-design/SKILL.md#N2D-P13-T01` 已登记 voice-profiles.md/.json）：读取固定音色/声线锁版本；P11 场头声明本场角色声线来源，每句台词写该声音的实际演法（对象、情绪、语速、气息、停连、重音、听者反应、实际发声区间与相应动作相位），不每句重造音色；VO/OS 另写声源身份与声画关系。缺失先补 T01；新增已确认叙述身份或发现遗漏说话者回 T01，不跳原台词，不把独立旁白冒充画内人物。
-- **§4.3 白模触发逐场复查**：P11-T01/BLOCK/CAM 按导演调度方案逐项判断 WB01—WB07；任一命中 complex_space=true（普通同轴正反打不独立触发），按 P10-T04/T05 的 WHITE-EMPTY/WHITE-BLOCK 目标登记引用其固定图号；P11 只给入口、镜相位变化、出口和道具状态，**不另写白模出图稿**，缺匹配目标回 P10-T04 增补、缺导演事实在本场修，复验后恢复原任务。P12 只从相应镜相位构成实际段入口，不新造导演事实；同一入口状态复用同号，实质变化由 P10 新号，不重走前段。
+- **§4.3 白模触发逐场复查**：P11-T01/BLOCK/CAM 按导演调度方案逐项判断 WB01—WB07；任一命中 complex_space=true（普通同轴正反打不独立触发），按 P10-T04/T05 的 WHITE-EMPTY/WHITE-BLOCK 目标登记引用其固定图号；P11 只给入口、镜相位变化、出口和道具状态，**不另写白模出图稿**，缺匹配目标回 P10-T04 增补、缺导演事实在本场修，复验后恢复原任务。`shot-prompt-design` 只从相应镜相位构成实际段入口，不新造导演事实；同一入口状态复用同号，实质变化由 `visual-asset-prompt-design` 新号，不重走前段。
 - P11-T04 在交付前形成逐镜主体、景别、机位、空间、动作相位、光影和声音事实（含 P12 默认人工预演所需），不依赖可选 P11 生产故事板/面板（storyboard_artifact=false 也不豁免）。P12 读取 `shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`、`shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07` 的输入以本场人读正文为专业源。
 - 发现上游 P10 视觉风格或 P11 导演事实冲突，按原任务责任源修正后恢复；不另建台账。
 
