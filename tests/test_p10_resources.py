@@ -32,6 +32,60 @@ def p10_context(task_id, context=None):
 
 
 class P10Resources(unittest.TestCase):
+    def test_white_check_before_context_and_trigger_boundaries(self):
+        # Inspect the standalone payload, not the whole Markdown file.
+        check = resource("n2d-p10-white-check")["content"]
+        rows = [line.split("|")[1:3] for line in check.splitlines() if line.startswith("| WB")]
+        boundaries = [
+            ("少于三名但同等复杂交叉/围堵亦命中", "普通双人静止对话不单独触发"),
+            ("至少五名", "不含远景不可辨纯背景纹理人群"),
+            ("直接影响动作/叙事", "纯布景分区不算"),
+            ("改变交流轴", "常规同轴正反打不独立触发"),
+            ("目标空间变化", "仅静态特效不算"),
+            ("关键道具落点/持有者改变", "仅镜头观看角度不算"),
+            ("用户明确要求空间白模", "未要求仍须核对前六项"),
+        ]
+        self.assertEqual(len(rows), len(boundaries))
+        for i, ((code, rule), (positive, negative)) in enumerate(zip(rows, boundaries), 1):
+            with self.subTest(code=code):
+                self.assertEqual(code.strip(), f"WB{i:02d}")
+                self.assertIn(positive, rule)
+                self.assertIn(negative, rule)
+        for term in ("required=false、trigger_codes=[]", "不能以文字足够",
+                     "只交空场时按请求交 WHITE-EMPTY", "完整场段同时命中站位仍须 WHITE-BLOCK",
+                     "同一入口复用", "关键道具换手须匹配新入口", "缺导演事实回",
+                     "N2D-P10-T04 增补并登记，复验后恢复原任务"):
+            self.assertIn(term, check)
+        self.assertNotIn("正交平行投影", check)
+        self.assertNotIn("WB06", resource("n2d-p10-m08")["content"])
+
+    def test_white_check_is_available_without_selecting_a_template(self):
+        rid = "n2d-p10-white-check"
+        for n in range(1, 6):
+            key = f"N2D-P10-T0{n}"
+            result = task(key, context=p10_context(key))
+            bodies = {x["id"]: x["content"] for x in result["resources"]}
+            self.assertEqual(rid in bodies, n >= 4)
+            if n < 4:
+                continue
+            self.assertIn(rid, result["required_resources"])
+            self.assertIn("resource " + rid, bodies[key.lower()])
+            self.assertNotIn("n2d-p10-m08", bodies)
+            self.assertFalse(any("tpl-white" in i for i in bodies))
+            for flags, targets in [
+                ({"scene_five": True}, set()),
+                ({"empty_white": True}, {"empty"}),
+                ({"standing_white": True}, {"block"}),
+                ({"empty_white": True, "standing_white": True}, {"empty", "block"}),
+            ]:
+                with self.subTest(task=key, flags=flags):
+                    selected = task(key, context=p10_context(key, flags))["resources"]
+                    self.assertEqual([x["content"] for x in selected if x["id"] == rid], [bodies[rid]])
+                    ids = {x["id"] for x in selected}
+                    self.assertIn("n2d-p10-m08", ids)
+                    self.assertEqual({i for i in ids if "tpl-white" in i},
+                                     {"n2d-p10-tpl-white-" + t for t in targets})
+
     def test_registered_resources(self):
         for key in index(ROOT, "resource-registry.json", "resources"):
             with self.subTest(key=key):

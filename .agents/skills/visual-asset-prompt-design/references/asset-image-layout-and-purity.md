@@ -96,7 +96,7 @@
 
 ### 白模编译规则
 
-两种白模（WHITE-EMPTY / WHITE-BLOCK）的图像目标、独立提示词与验收归 **P10-T04/T05**；`scene-blocking-design` / `cinematography-design` 只提供入口站位与调度事实。白模只表达空间几何或指定时刻站位；约45度斜俯视正交轴测、灰白哑光无纹理、均匀中性光、纯白无缝背景。无可引用的实际或计划参考时完整写出已确认空间事实及必要道具事实，计划参考在 `image-prompt-delivery.md` N2D-P10-M07 的接线层登记；不保留声称已提供图片的句子。真实或计划参考均须明确继承职责（先场景母版/关键道具→WHITE-EMPTY→WHITE-BLOCK），计划引用不冒充实际素材。剖切只为显示必要空间，不能改变真实边界；空场不加人偶，站位按实际人数及状态，动态路径图外记录。灰白无纹理材质和均匀照明不受风格卡覆盖。WB01—WB07 任一命中即必须交付（详见 asset-sheets-and-isometric-blocking.md N2D-P10-M08）。
+两种白模（WHITE-EMPTY / WHITE-BLOCK）的图像目标、独立提示词与验收归 **P10-T04/T05**；`scene-blocking-design` / `cinematography-design` 只提供入口站位与调度事实。白模只表达空间几何或指定时刻站位；约45度斜俯视正交轴测、灰白哑光无纹理、均匀中性光、纯白无缝背景。无可引用的实际或计划参考时完整写出已确认空间事实及必要道具事实，计划参考在 `image-prompt-delivery.md` N2D-P10-M07 的接线层登记；不保留声称已提供图片的句子。真实或计划参考均须明确继承职责（先场景母版/关键道具→WHITE-EMPTY→WHITE-BLOCK），计划引用不冒充实际素材。剖切只为显示必要空间，不能改变真实边界；空场不加人偶，站位按实际人数及状态，动态路径图外记录。灰白无纹理材质和均匀照明不受风格卡覆盖。按 `asset-sheets-and-isometric-blocking.md` N2D-P10-WHITE-CHECK 的 WB01—WB07 及空场例外确定交付目标。
 
 ## N2D-P10-TPL-WHITE-EMPTY｜空场白模
 

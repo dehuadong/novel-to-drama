@@ -55,6 +55,35 @@ def task_with_context(task_id, context=None):
 
 
 class ResourceTests(unittest.TestCase):
+    def test_white_check_shared_by_director_and_independent_block(self):
+        rid = "n2d-p10-white-check"
+        check = resource(rid)["content"]
+        self.assertIn("WB06", check)
+        self.assertIn(rid, task("N2D-P11-T01")["required_resources"])
+        for key, flag in [("N2D-P11-T02", "complex_space")] + [
+                (f"N2D-P11-BLOCK-T0{n}", "white_block") for n in range(1, 4)]:
+            for value in (False, True):
+                with self.subTest(task=key, enabled=value):
+                    result = task(key, context={flag: value})
+                    self.assertIn(rid, result["required_resources"])
+                    items = result["resources"]
+                    self.assertEqual([i["content"] for i in items if i["id"] == rid], [check])
+                    ids = {i["id"] for i in items}
+                    for conditional in ("n2d-p10-m08", "n2d-p10-tpl-white-block"):
+                        self.assertEqual(conditional in ids, value)
+        root = Path(__file__).resolve().parents[1] / ".agents/skills"
+        for skill, flag in [("storyboard-development", "complex_space"),
+                            ("scene-blocking-design", "white_block")]:
+            entry = (root / skill / "SKILL.md").read_text(encoding="utf-8")
+            self.assertLess(entry.index("resource " + rid), entry.index("再填 " + flag))
+            self.assertNotIn("否则明确记录本场不需要白模", entry)
+        self.assertNotIn("文字足够且无辅助图要求时可只做文字设计",
+                         resource("n2d-p11-block-m02")["content"])
+        for n in range(1, 4):
+            for value in (False, True):
+                edit = task(f"N2D-P11-EDIT-T0{n}", context={"white_block": value})
+                self.assertNotIn(rid, {x["id"] for x in edit["resources"]})
+
     def test_heading_before_anchor(self):
         text = "## Title\n<!-- A -->\nbody\n### Child\nmore\n## Next\nend\n"
         self.assertEqual(extract(text, "A"), text.split("## Next")[0])

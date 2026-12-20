@@ -87,7 +87,7 @@ BLOCK交付实际关系轴的位置、方向、关联人物及状态；180°同�
 
 ### 6.1 P10站位白模
 
-复杂多层/多区、群像路径、遮挡、道具交互或跨空间运动仅用文字难以可靠表达，或者用户明确要求白模辅助调度时，必须完整读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 与 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-M03` 所属的唯一 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`，按其方法与模板执行；不另建白模格式或宫格。文字足够且无辅助图要求时可只做文字设计。
+按 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK` 命中，或多层多区等另需辅助推演时，必须完整读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 与 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-M03` 所属的唯一 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`，按其方法与模板执行；不另建白模格式或宫格。无触发且无需辅助时可只做文字设计。
 
 白模继承固定拓扑、固定物、可站立区域及实际/计划参考，只表示指定时刻人物静态落位、朝向和道具状态；双地标、人数颜色、图像几何、剖切与投影遵循`visual-asset-prompt-design`模板。动态路径另记`storyboard-development`增量，不画路线、箭头、残影或旧位置副本。母版在输入侧引用，不重写已承载事实。跨区或状态改变后更新/停用过时参考。
 

@@ -10,6 +10,8 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 
 **自然语言局部修订入口。** 用户以结果或感受描述问题时，先按 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 从当前状态和已登记产物定位对象、版本及修改层，再选上面的任务；不凭孤立词定专业。只读诊断不写回；只改表达不改变批准事实；修改本专业责任源须明确授权，只复核实际受影响下游。对象或授权不足时只问能分流的问题，不向用户索要内部编号；责任不在本专业时说明依据并转对应技能。 “站位奇怪/交接没接稳”先核 `visual-asset-prompt-design` 固定空间与道具、调度路径承托、表演动作与 CAM 投影，不把画框位置当世界位置。
 
+先用 `resource n2d-p10-white-check` 读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`，按 WB01—WB07 逐场筛查，再填 white_block。设计、诊断和审查均须核对，纯诊断和审查只报告缺项。
+
 ## N2D-P11-BLOCK-T01｜任务入口
 
 ### 场面调度设计
@@ -37,7 +39,7 @@ description: 依据获准剧本、P10固定空间与资产及P11有效状态，�
 | 关键道具拾取、放置、递交、换手、持有、穿戴、承托、损毁或实例连续性 | `references/prop-interaction-and-state.md`（`N2D-P11-BLOCK-M05`） |
 | 跨镜/跨场空间连续性、站位漂移修订、`shot-prompt-design`空间反馈或跨段交接 | `references/spatial-continuity-and-review.md`（`N2D-P11-BLOCK-M06`）及实际场镜/状态源 |
 | 涉及人物、道具、场景实例动态变化 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`N2D-P11-M07`、`N2D-P11-TPL-STATE`、`N2D-P11-TPL-SPACE`和实际状态源 |
-| 固定空间/白模、多层多区或明确要求轴测调度输入 | `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`（`N2D-P10-M08`）及唯一白模模板 `N2D-P10-TPL-WHITE-BLOCK` |
+| 白模筛查命中或独立空间辅助需要 | `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`（`N2D-P10-M08`）及唯一白模模板 `N2D-P10-TPL-WHITE-BLOCK` |
 | 机位侧、画框左右、过肩、轴线或摄影可见性 | 调用 `cinematography-design` 及其摄影几何方法；先复原真实站位再判断投影 |
 | `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`（资源ID `n2d-p11-professional-review-contract`） |
 | `upstream_recovery=true`：跨阶段/跨任务回退并恢复原任务位置 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
@@ -55,7 +57,7 @@ T02以 `diagnosis` 模式执行只读诊断、T03执行 `review` 模式时，必
 | `crowd_behavior` | 条件 | 条件 | 条件 | `n2d-p11-block-m04` → `N2D-P11-BLOCK-M04`（依赖 `N2D-P11-BLOCK-M03` / `N2D-P11-BLOCK-M02`） | 多人互动、旁听/围观、背景事务或群体路径 |
 | `prop_interaction` | 条件 | 条件 | 条件 | `n2d-p11-block-m05` → `N2D-P11-BLOCK-M05` | 道具持有、拾放、交接、承托、穿戴、损毁或实例连续性 |
 | `spatial_continuity` | 必需 `N2D-P11-BLOCK-M06` | 条件 `N2D-P11-BLOCK-M06` | 必需 `N2D-P11-BLOCK-M06` | `n2d-p11-block-m06` → `N2D-P11-BLOCK-M06` | T02涉及跨镜/跨场/跨段、站位漂移、空间反馈或调度交付时设为true；T01/T03已由基线装配 `N2D-P11-BLOCK-M06` |
-| `white_block` | 条件 | 条件 | 条件 | `n2d-p10-m08` → `N2D-P10-M08`；`n2d-p10-tpl-white-block` → `N2D-P10-TPL-WHITE-BLOCK` | 复杂空间/多层多区、文字不足或用户明确要求白模/轴测输入；不强制生成图像 |
+| `white_block` | 条件 | 条件 | 条件 | `n2d-p10-m08` → `N2D-P10-M08`；`n2d-p10-tpl-white-block` → `N2D-P10-TPL-WHITE-BLOCK` | 任一判据命中必须开启；多层多区等独立辅助需求仍可开启；不强制生成图像 |
 | `camera_geometry` | 条件 | 条件 | 条件 | `n2d-p11-cam-m02` → `N2D-P11-CAM-M02`（含摄影基础依赖） | 机位、过肩、轴线、画框方向、顶视图或摄影投影；BLOCK仍以真实空间为事实源 |
 | `camera_composition` | 条件 | 条件 | 条件 | `n2d-p11-cam-m05` → `N2D-P11-CAM-M05`（依赖`N2D-P11-CAM-M01` / `N2D-P11-CAM-M02`） | 构图、画幅、群像可见性；不把投影当空间事实 |
 | `acting_dialogue` | 条件 | 条件 | 条件 | `n2d-p11-act-m01` → ``acting-performance-design/references/core.md#N2D-P11-ACT-M01``；`n2d-p11-act-m03` → ``acting-performance-design/references/dialogue-and-reaction.md#N2D-P11-ACT-M03`` | 对白、听戏及具体反应；读取不等于代替ACT设计表演 |
@@ -78,7 +80,7 @@ T02以 `diagnosis` 模式执行只读诊断、T03执行 `review` 模式时，必
 - 纯诊断/审查只报告事实证据、分歧、影响与建议，不写回。
 - 授权修订只修改调度责任源；正式动态状态由N2D-P11-M07维护，专业建议不得直接成为状态事实。使用 `project affected` 分析实际依赖，按原判据复验并恢复原任务。
 - 静态拓扑、资产身份、材质错误回`visual-asset-prompt-design`；表演行为回ACT；摄影机位/画框可见性回CAM；剪辑切点回EDIT；动作机制/结果回REAL/MARTIAL/FANTASY；剧本事件不明确时提交用户裁定。
-- 复杂空间辅助图仅在文字不足、真实空间复杂或用户明确要求时调用，不强制白模或图像生成。
+- 白模目标由 `visual-asset-prompt-design` 登记。无图可用文字或二维图继续推演，不能取消已命中的目标。
 - 没有真实媒体时，只能验证文字路径、空间关系、状态引用和逻辑，不能声称实拍/生成连续性已验证。
 
 不得为构图便利移动世界实体，不得把画外误判为离场，不得因镜头或生成段边界重置状态，也不得把调度说明转成现实伤害操作教程。
