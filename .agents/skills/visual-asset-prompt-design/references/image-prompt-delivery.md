@@ -43,15 +43,15 @@
 
 ### 三层交付（复用现有文件）
 
-凡基于已有或已规划主资产制作衍生目标，图像输入侧负责引用参考并登记职责/状态，投喂正文只写本次变化、必要保持项及新构图；不得重复参考已承载的稳定事实。人物、场景、道具的具体变化分别由`visual-asset-prompt-design/references/visual-style-and-character-assets.md#N2D-P10-M02`、`visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`、`visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M05`确定，空间机位由`visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`确定。将这些专业事实编译为完整、可直接复制投喂的差异正文时，必须读取 `master-reference-derivative-prompt-examples.md` N2D-P10-M10，按人物造型/年龄状态、场景光照/天气损毁、道具状态或场景多视角选择对应方法；不得把变化摘要、空泛指令或待用户补写的模板当作提示词交付。`visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07`负责引用接线、状态和交付验收，N2D-P10-M10负责具体编译方法与案例。
+人物、场景、道具的具体变化分别由`visual-asset-prompt-design/references/visual-style-and-character-assets.md#N2D-P10-M02`、`visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`、`visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M05`确定，空间机位由`visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`确定。将这些专业事实编译为完整、可直接复制投喂的差异正文时，必须读取 `master-reference-derivative-prompt-examples.md` N2D-P10-M10，按人物造型/年龄状态、场景光照/天气损毁、道具状态或场景多视角选择对应方法；不得把变化摘要、空泛指令或待用户补写的模板当作提示词交付。本节负责引用接线、状态和交付验收。
 
 1. 资产记录：稳定ID、变体、模板、图像目标、剧本版本与范围、关联、状态；设计补充与内部剧情信息留在此层。
-2. 生图正文：一个图像目标一个独立块。模板仅作内部设计依据，不把模板文件、骨架、名称或ID复制进投喂正文；只保留图像模型必须执行的视觉要求。独立基准图写完整视觉事实。基于已有母版/主资产的变体图，正文引用对应参考，只写本次变化（替换、增加、删除或状态变化）及必要的新构图，不重复参考中已稳定呈现的身份、空间、结构、材质和风格；在接线记录中分别列明继承不变项与本次差异。无内部ID、锚点、流程注释、同上、未填模板变量或未决选择；明确登记的计划参考引用位按下文处理。
+2. 生图正文：一个图像目标一个独立块。只写模型须执行的视觉要求。独立基准图写完整视觉事实。基于已有或已规划母版/主资产的衍生图，输入侧登记参考职责与状态，正文引用对应参考，只写本次变化（替换、增加、删除或状态变化）、必要保持项及新构图，不重复参考中已稳定呈现的身份、空间、结构、材质和风格；在接线记录中分别列明继承不变项与本次差异。无内部ID、锚点、流程注释、同上、未填模板变量或未决选择；明确登记的计划参考引用位按下文处理。
 3. 参考接线：资产ID/变体｜实际素材名称及模板｜对应提示词位置｜继承职责/排除｜前置参考｜实际状态。无图仍交付完整生图文字；真实依赖须注明，不能保证无图同脸或同空间。不强制新建接线文件。
 
 ### 计划引用与实际素材
 
-接线记录区分计划引用标识与实际素材标识：计划引用可使用稳定资产ID/变体及明确用途，实际文件名、平台槽位及就绪状态仅在已取得或实际挂载时填写。计划引用允许贯穿`visual-asset-prompt-design`—`ai-production-prompt-development`提示词设计，不要求先生成媒体，也不要求额外授权才能用完整文字事实。实际素材尚未取得时，不将计划标识伪装成已挂载图号；需要参考的最终投喂版本可保留明确待绑定引用位，图外登记替换条件，正文其余视觉事实完整。独立复制检查区分模板未填变量（错误）与有明确职责及映射的计划引用位（允许）；只有实际生成阶段才检查素材就绪及绑定，不把该检查作为文字阶段验收门槛。
+计划引用可用稳定资产ID/变体标明用途，可贯穿 `visual-asset-prompt-design` 至 `ai-production-prompt-development`，无需先生成媒体或另获授权才能写完整文字事实。未取得素材时，投喂正文可保留职责和映射明确的待绑定引用位，图外登记替换条件，其余视觉事实写全。复制检查拒绝未填模板变量，允许上述计划位。实际文件名、平台槽位和就绪状态仅按真实取得或挂载情况填写，严禁假挂载。素材就绪与绑定只在实际生成阶段检查。
 
 ### 文字阶段机械引用契约
 
