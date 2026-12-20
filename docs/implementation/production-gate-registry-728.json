@@ -403,6 +403,19 @@
       "judgement": "hard",
       "responsible_owner": "storyboard-director",
       "required_method": "read the CLI diagnostic contract and keep all required diagnostic fields, explicit null markers and the owning skill method"
+    },
+    {
+      "gate_id": "P12-PROVENANCE-HEADER",
+      "codes": [
+        "P12_PROVENANCE_HEADER_INVALID"
+      ],
+      "requirement_source": "docs/implementation/artifact-provenance-and-markdown-anchor-design.md; p0-production-contract.md 制作产物文档头",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read p0-production-contract and put the sourced formal header outside the prompt block before delivery",
+      "judgement": "hard",
+      "audit_id": "#740",
+      "implementation": "production_provenance.artifact_provenance_issues -> production_video.validate_registered_delivery",
+      "tests": "tests/test_artifact_header_gate_740.py::test_registered_cli_passes_with_header_and_rejects_missing_video_header; tests/test_artifact_header_gate_740.py::test_registered_cli_rejects_missing_wiring_and_previs_headers; tests/test_artifact_header_gate_740.py::test_unit_check_rejects_prompt_only_or_unresolved_authority"
     }
   ]
 }

@@ -320,6 +320,16 @@
       "responsible_owner": "storyboard-director",
       "required_method": "read the CLI diagnostic contract and keep all required diagnostic fields, explicit null markers and the owning skill method",
       "judgement": "hard"
+    },
+    {
+      "gate_id": "P12-PROVENANCE-HEADER",
+      "codes": [
+        "P12_PROVENANCE_HEADER_INVALID"
+      ],
+      "requirement_source": "shot-prompt-design/SKILL.md#正式产物文档头",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read p0-production-contract and put the sourced formal header outside the prompt block before delivery",
+      "judgement": "hard"
     }
   ]
 }

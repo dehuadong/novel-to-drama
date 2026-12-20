@@ -24,6 +24,11 @@ OUTPUTS = {"assets": "P10-assets", "storyboards": "P11-storyboards",
 CATEGORIES = ("protagonists", "recurring-supporting", "episodic-characters", "ensembles",
               "extras", "scenes", "props", "static-vfx", "white-blocks")
 FENCE = chr(96) * 3
+PROVENANCE_HEADER = (
+    "> 权威源：shot-prompt-design / N2D-P12-T05 \u2192 `shot-prompt-design/references/video-prompt-template.md\u0060 §N2D-P12-M05\n"
+    "> 输入来源：storyboard-development SC000001 revision r1；P10 已确认风格与资产\n"
+    "> 资产引用：图1 渡口茶棚；图2 林晚；图3 周砚；图4 油纸账簿\n\n"
+)
 
 SCRIPT = (
     "傍晚，渡口茶棚里，林晚坐在木桌西侧，见周砚从下雨的北门进来。\n"
@@ -128,6 +133,7 @@ def video_body(style_extra=None):
 def wiring_md():
     return (
         "# P12 接线\n\n"
+        + PROVENANCE_HEADER +
         "## SEG000001｜夜渡茶棚｜素材接线\n\n"
         "| 稳定参考号 | 素材中文名称 | 种类 | 实际来源/目标标题 | 只控制什么 | 不控制什么 | 状态 | 实际平台绑定 |\n"
         "|---|---|---|---|---|---|---|---|\n"
@@ -140,7 +146,9 @@ def wiring_md():
 
 def previs_md():
     return (
-        "## SEG000001｜夜渡茶棚\n\n"
+        "# P12 人工预演\n\n"
+        + PROVENANCE_HEADER
+        + "## SEG000001｜夜渡茶棚\n\n"
         "核验重点：桌、门、账簿与两人相对位置；周砚手停在账簿上方不触碰，门口雨丝和室内暗部连续。\n\n"
         "### SEG000001｜第01页\n\n"
         + FENCE + "text\n"
@@ -416,6 +424,7 @@ def build(root, *, extra_edit=None):
     segment = make_record("SEG000001", "generation_segment", "SEG000001｜夜渡茶棚｜10秒", 1, segment_data)
     video_md_text = (
         "# 项目 P12 视频提示词\n\n"
+        + PROVENANCE_HEADER +
         "## SEG000001｜夜渡茶棚｜10秒\n\n"
         + FENCE + "text\n" + video_body() + "\n" + FENCE + "\n\n"
         + sound_records + "\n"

@@ -46,6 +46,8 @@ def _write_pair(root, phase, kind, artifact, filename, records, md_text, revisio
     md_path, json_path = root / md, root / record_path
     md_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.parent.mkdir(parents=True, exist_ok=True)
+    if phase == "P12" and "权威源" not in md_text:
+        md_text = _P12_TEST_HEADER + md_text
     md_path.write_text(md_text, encoding="utf-8", newline="\n")
     obj = {"schema_version": 2, "artifact_id": artifact, "workline": wl, "phase": phase,
            "kind": kind, "revision": revision,
@@ -58,6 +60,12 @@ def _write_pair(root, phase, kind, artifact, filename, records, md_text, revisio
             "sha256": _hashlib.sha256(md_path.read_bytes()).hexdigest(),
             "record_sha256": _hashlib.sha256(json_path.read_bytes()).hexdigest()}
 
+
+_P12_TEST_HEADER = (
+    "> 权威源：shot-prompt-design / N2D-P12-T05 → `shot-prompt-design/references/video-prompt-template.md` §N2D-P12-M05\n"
+    "> 输入来源：storyboard-development SC000001 revision r1；P10 已确认风格与资产\n"
+    "> 资产引用：图1 渡口茶棚；图2 林晚；图3 周砚；图4 油纸账簿\n\n"
+)
 
 def _prompt_from_sections(data):
     return "\n\n".join(
