@@ -125,4 +125,4 @@
 
 - `production_video.validate_feed_translation` 同时用于 `compile_video` 与最终登记正文校验；对执行指令做 NFKC 归一，依来源屏蔽正式对白原文后再查阶段代号、内部字段、旧锚点、模板占位和无阶段代号的流程转指。诊断码为 `P12_INTERNAL_STAGE_REFERENCE`、`P12_LEGACY_ANCHOR_SYNTAX`、`P12_FEED_PLACEHOLDER`、`P12_FEED_PROCESS_LANGUAGE`，登记为 gate `P12-FEED-TRANSLATION`。
 - `collect_prompt_anchors` / `check_anchors_and_figures` 只接受 `@图片N`，按既有固定图号校验必用覆盖、未知图号与相邻中文名；`@图N` 与旧 `@中文名（图N，职责）` 显式拒绝。无效别名不会计入覆盖。中文名、用途与控制范围仍按 N2D-P12-M05 专业审查；机械检查不判断“画面是否好看”或“文字是否已充分展开”。
-- 模板、M03、M05、M08、P11 输出方法及 P14 独立执行稿验收已同步使用 稳定 ID／用户别名／中文名称三分法；“按图规则转译”保留为专业方法而不是字段填槽。回归见 `tests/test_feed_translation_738.py` 及迁移后的 P12 正例。
+- 模板、M03、M05、M08、M01、CLI、P11 输出方法及 P14 独立执行稿验收已同步使用 稳定 ID／用户别名／中文名称三分法，并明确两种模型共用一套中立语义稿；“按图规则转译”保留为专业方法而不是字段填槽。回归见 `tests/test_feed_translation_738.py` 及迁移后的 P12 正例。
