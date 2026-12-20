@@ -42,6 +42,8 @@ P0-B 只提供已确认媒介、画幅、平台、时长等制作规格，不执
 输出：剧本视觉需求画像、可解释的风格专业推荐、完整卡片适配证据、必要用户裁定及已确认/待确认的风格基准。
 ### N2D-P10-T03 人物资产提示词
 
+人物出图提示词前，先读 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER，核对全批登记，缺号先按本页「固定图号、中文名称与目标标题」补登。
+
 资源装配选择 character_board=char-8 时须提供 identity_master_state=existing 或 planned；不要求真实图像已生成。planned 表示本次需设计四格身份母版，必须同时装配 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-CHAR-4`；existing 表示已有身份母版定义，不等于真实参考图已提供，实际引用状态按 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 独立判断。
 
 
@@ -50,6 +52,8 @@ P0-B 只提供已确认媒介、画幅、平台、时长等制作规格，不执
 输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果。
 输出：人物及适用群像独立提示词。
 ### N2D-P10-T04 场景道具及静态特效提示词
+
+确定场景、道具、静态特效及白模目标后，出图提示词前，先读 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER，核对全批登记，缺号先按本页「固定图号、中文名称与目标标题」补登。
 
 先用 `resource n2d-p10-white-check` 读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`，按 WB01—WB07 逐场筛查，再填模板与空间条件。资源装配先判断实际设计对象，再独立选择输出模板：场景设计传入 scene_design=true，独立道具设计传入 prop_design=true；混合任务可同时启用。即使不使用固定模板，也须分别装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`、`visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M05`。**白模目标由 `visual-asset-prompt-design` 负责：`empty_white=true` 装配 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-EMPTY`；`standing_white=true` 装配 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 与 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`（`storyboard-development` 只给入口状态与站位事实，不另写出图稿）**；任一为 true 必须装配 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 与 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-M03`。复杂空间传入 complex_space=true，同时装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`、`visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`。模板布尔值仅按实际交付需要选择；static_vfx、continuity_review 按实际任务范围启用；普通场景或道具状态变体传入 state_variant=true，装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M06`，不要求存在静态特效。
 
@@ -60,6 +64,8 @@ P0-B 只提供已确认媒介、画幅、平台、时长等制作规格，不执
 输出：场景、道具及适用静态特效独立提示词。
 
 ### N2D-P10-T05 提示词验收
+
+验收时，先读 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER，对照清单与正文逐项核验图号和参考源。
 
 先用 `resource n2d-p10-white-check` 读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`，按 WB01—WB07 逐场筛查，再核对目标与模板选择。按实际验收对象传入 scene_design、prop_design、complex_space、state_variant、group_board 等条件，加载相应专业方法，不以固定模板代替对象判断。验收八格细节板须提供 identity_master_state=existing 或 planned；planned 同时加载四格身份母版模板并核对设计是否完整，existing 核对已有母版定义；真实参考素材状态另按 N2D-P10-M07 判断。
 
@@ -142,10 +148,9 @@ N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实�
 ## 资产图号与白模交付规则
 
 ### 固定图号、中文名称与目标标题
-- 每个实际需要生成、提供或挂载的独立视觉参考目标恰一个图号。P10-T01/T02 确定资产身份、风格和实际图像目标后、在出图前，于唯一 inventory 一次登记：先场景母版与五宫格、再人（主角→常驻配角→单集→群像→龙套；同人四格→八格→已知造型变体）、道具、静态特效、白模；同类按剧本首现及已确认顺序，从图1连续。已有确认图号沿用；后续增补只用大于最大已分配号的新号；停用/删除不复用旧号；不因分集、生成段、插入目标或同名重排。既有有效目标修订沿用原号；新独立造型/视图另给新号；不同图不共号，同一四格/八格内每小格不分别编号。
-- inventory.md 一行一个图像目标：`图号｜资产类别｜中文资产名称｜模板/造型/状态名称｜目标状态｜出图提示词位置`；机器侧用 inventory JSON 的 image_figures 指向唯一 image_target Ref（确认作为模型参考的 `storyboard-development` panel 对应其唯一 panel Ref），英文资产 ID/变体 ID/目标 ID 只供引用、版本、更新、恢复，不替代人读图号。该映射是唯一图号登记，不另建资产册/编号册。
-- 每个类别文件内正式标题固定 `### 图N｜中文名称｜模板/造型名称`（资产标题 `## 中文资产名称`，同名不同实体加确认的限定名，不用英文 ID 代替）；图目标标题下列生成状态、建议图像保存基本名 `图N-中文名称-目标名称`（不是已有文件路径）、参考源图号与职责/排除职责、计划/绑定状态。紧随恰一个可复制纯文本代码块。实际引用其他图时用已登记图号与中文名。
-- 默认制作模式为「出图提示词+稳定图号+`shot-prompt-design`逐段接线」，没有本次图片/未上传/平台未绑定都不是省略图号或接线的理由。只有用户明确声明本工作线本次仅做不引用任何图像的纯文生视频时，才可 `shot-prompt-design` 不出现图号/挂载（用完整可见外观描述），且不删除已有 `visual-asset-prompt-design` 正式目标与图号。建议保存名不是已存在文件路径；图号不要求模型在图面渲染。不得只付英文资产 ID/后台名称、漏图号、重复号、重排旧号或补目标重排。
+- N2D-P10-T01、N2D-P10-T02 确认身份、风格和本批实际图像目标后，首次分号、增补或修订前必读 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER。未装配时执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" resource n2d-p10-figure-register`。先登记全批，再写出图提示词。修订沿号、增补只用新号、停用不复用。
+- 唯一 inventory.md 一行一个目标：`图号｜资产类别｜中文资产名称｜模板/造型/状态名称｜目标状态｜出图提示词位置`。JSON 的 image_figures 负责映射，英文资产、变体和目标 ID 只供引用、版本、更新与恢复。
+- 按 `references/image-prompt-delivery.md` N2D-P10-M07 交付 `### 图N｜中文名称｜模板/造型名称` 及独立正文。未上传仍保留图号和计划接线。仅用户明确本次纯文生视频且不引用图像时省去视频挂载，不删除已有目标与图号。
 
 ### 风格与光影（style.md）
 - style.md 固定三部分：①确认风格来源与适用媒介（已选卡/版本、来源、适用媒介分支）；②视觉执行基准：成像与形体、影调、色彩、空气介质、光学与构图、材质、特效语言、视觉例外 八项；③表演与动作执行基准：表演幅度与细节、动作动势与物理反馈、节奏与运动表现、摄影与表演配合 四项。每项写本作品可执行的画面或动作语言，不以卡名/参数名/“同上”/一句“沿用风格”交付；不适用槽须有具体理由和替代技法，不能全槽排除或图方便排除。记录每已选卡候选槽采用结果与正文定位，选卡不因下游简写失效。

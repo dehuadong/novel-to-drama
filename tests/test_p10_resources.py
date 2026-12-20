@@ -32,6 +32,81 @@ def p10_context(task_id, context=None):
 
 
 class P10Resources(unittest.TestCase):
+    def test_figure_register_is_separate_from_delivery_and_style(self):
+        rid = "n2d-p10-figure-register"
+        rules = resource(rid)["content"]
+        delivery = resource("n2d-p10-m07")["content"]
+        for rule in ("先匹配已有目标", "场景母版及五宫格→人物", "同人四格→八格→已知造型变体",
+                     "四格/八格不按小格编号", "同名不同实体", "修订沿用原号",
+                     "大于历史最大已分配号", "停用或删除不回收", "image_figures",
+                     "唯一 image_target Ref", "唯一 panel Ref",
+                     "图号｜资产类别｜中文资产名称｜模板/造型/状态名称｜目标状态｜出图提示词位置"):
+            self.assertIn(rule, rules)
+        self.assertNotIn("独立母版，无参考图", rules)
+        self.assertNotIn("同人四格→八格", delivery)
+        for n in (1, 2):
+            key = f"N2D-P10-T0{n}"
+            items = task(key, context=p10_context(key))["resources"]
+            self.assertFalse({rid, "n2d-p10-m07"} & {x["id"] for x in items})
+            self.assertNotIn("独立母版，无参考图", "".join(x["content"] for x in items))
+
+    def test_figure_and_reference_rules_reach_each_delivery_branch(self):
+        rid = "n2d-p10-figure-register"
+        register = resource(rid)["content"]
+        for n in (3, 4, 5):
+            key = f"N2D-P10-T0{n}"
+            cases = [{}]
+            if n != 4:
+                cases += [{"character_board": "char-4"}, {"character_board": "char-8",
+                          "identity_master_state": "planned"}]
+            if n != 3:
+                cases += [{"scene_five": True}, {"empty_white": True, "standing_white": True}]
+            for context in cases:
+                with self.subTest(task=key, context=context):
+                    items = task(key, context=p10_context(key, context))["resources"]
+                    ids = [x["id"] for x in items]
+                    self.assertEqual(ids.count(rid), 1)
+                    self.assertLess(ids.index(rid), ids.index("n2d-p10-m07"))
+                    bodies = {x["id"]: x["content"] for x in items}
+                    self.assertEqual(bodies[rid], register)
+                    self.assertIn("N2D-P10-FIGURE-REGISTER", bodies[key.lower()])
+                    for rule in ("### 图N｜中文名称｜模板/造型名称", "目标图号与参考源图号分列",
+                                 "独立母版，无参考图", "未上传仍属计划参考", "母版变体按源图号锁定身份",
+                                 "同号 `@图片N`", "未挂载也保留别名", "核实平台语法和实际挂载槽后登记 actual_slot",
+                                 "纯文生视频且不引用任何图像", "保留已有正式目标和图号"):
+                        self.assertIn(rule, bodies["n2d-p10-m07"])
+
+    def test_published_figure_identity_retirement_and_append(self):
+        from unittest.mock import patch
+        import production_records as records
+
+        def figure(number, target, state="active", revision="r1"):
+            return {"figure_number": number, "state": state,
+                    "image_target_ref": {"scope": {"workline": "A"}, "artifact_id": "cast",
+                                         "record_id": target, "revision": revision}}
+
+        def pair(figures):
+            return ("", {"records": [{"data": {"image_figures": figures}}]})
+
+        old = [figure(1, "master"), figure(3, "costume", "retired")]
+        artifacts = [{"workline": "A", "kind": "asset_inventory"}]
+
+        def verify(new):
+            with patch.object(records, "read_pair", side_effect=[pair(old), pair(new)]):
+                records.verify_figure_history("old", artifacts, "new", artifacts)
+
+        verify([figure(1, "master", revision="r2"), old[1], figure(4, "detail")])
+        verify([figure(1, "master", "retired"), old[1]])
+        for new, code in [
+            ([old[0]], "FIGURE_HISTORY_LOST"),
+            ([old[0], figure(3, "costume")], "FIGURE_HISTORY_LOST"),
+            ([figure(1, "other"), old[1]], "FIGURE_HISTORY_LOST"),
+            (old + [figure(2, "detail")], "FIGURE_NUMBER_REUSED"),
+        ]:
+            with self.subTest(new=new), self.assertRaises(records.Error) as error:
+                verify(new)
+            self.assertEqual(error.exception.code, code)
+
     def test_white_check_before_context_and_trigger_boundaries(self):
         # Inspect the standalone payload, not the whole Markdown file.
         check = resource("n2d-p10-white-check")["content"]
