@@ -184,6 +184,8 @@ def checked_state(data, state):
     for item in state["phases"]:
         if (item["lifecycle"] == "accepted") != (item["review_status"] == "accepted"):
             raise Error("ACCEPTED_REVIEW_STATUS_MISMATCH", item["phase"])
+        if item["lifecycle"] == "accepted" and not item.get("artifact_refs"):
+            raise Error("ACCEPTED_WITHOUT_ARTIFACTS", item["phase"])
     if sorted(phases) != sorted(data["scope"]["enabled_phases"]):
         raise Error("STATE_SCOPE_MISMATCH", "phases")
     return state

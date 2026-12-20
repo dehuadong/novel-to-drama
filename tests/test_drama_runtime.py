@@ -107,3 +107,17 @@ class DramaRuntimeTests(unittest.TestCase):
         self.assertFalse(self.project.exists())
         self.assertFalse(self.state.exists())
         self.assertFalse(self.config.exists())
+
+    def test_accepted_drama_phase_requires_artifact_refs(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("drama_state_guard", self.cli)
+        runtime = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runtime)
+        data = {"screenplay_project_id": "demo", "scope": {"enabled_phases": ["P1"]}}
+        state = {"schema_version": 1, "screenplay_project_id": "demo",
+                 "phases": [{"phase": "P1", "lifecycle": "accepted", "review_status": "accepted"}]}
+        with self.assertRaises(runtime.Error) as error:
+            runtime.checked_state(data, state)
+        self.assertEqual(error.exception.code, "ACCEPTED_WITHOUT_ARTIFACTS")
+        state["phases"][0]["artifact_refs"] = ["artifact-1"]
+        self.assertEqual(runtime.checked_state(data, state)["phases"][0]["phase"], "P1")

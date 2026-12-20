@@ -25,7 +25,7 @@
 2. **R-03（本轮修复）**：多生成段交付缺 continuity_review → `CONTINUITY_REVIEW_REQUIRED`；ordered_nodes 不覆盖 catalog 全部生成段 → `BOUNDARY_NODE_COVERAGE`；节点 scope 不符 → `BOUNDARY_SCOPE_MISMATCH`。
 
 2a. **G-02（本轮修复）**：必填 context 缺项从 `NEEDS_DECISION` 改为 `CONTEXT_REQUIRED`（不再把专业 context 误报成用户决定）；已知用户保留的 `storyboard_artifact` 缺项仍返回 `NEEDS_DECISION`。允许值/责任方的结构化诊断字段仍属下文第3项未达标项。
-2b. **G-05/R-04 部分守卫（本轮）**：生产与剧本 total state 的 phase 若 lifecycle=accepted 而 review_status 非 accepted（或反之），直接报 `ACCEPTED_REVIEW_STATUS_MISMATCH`。另加入 `ACCEPTED_WITHOUT_ARTIFACTS`: 任何accepted phase须有同phase登记的 artifacts（无artifact不能用accepted自述）。这只关掉最明显的自述矛盾；check 按真实记录重算 accepted、当前 P10 验收、合法撤回仍待完整 D 批实施。
+2b. **G-05/R-04 部分守卫（本轮）**：生产与剧本 total state 的 phase 若 lifecycle=accepted 而 review_status 非 accepted（或反之），直接报 `ACCEPTED_REVIEW_STATUS_MISMATCH`；drama accepted 还须有非空 artifact_refs，否则 `ACCEPTED_WITHOUT_ARTIFACTS`。另加入 `ACCEPTED_WITHOUT_ARTIFACTS`: 任何accepted phase须有同phase登记的 artifacts（无artifact不能用accepted自述）。这只关掉最明显的自述矛盾；check 按真实记录重算 accepted、当前 P10 验收、合法撤回仍待完整 D 批实施。
 
 2c. **R-01 audio 半部（本轮）**：`validate_audio` 必填字段删除旧 `script_locator/speaker_ref` 字符串契约，改为现行 record schema（sound_event_ref/speaker_ref/voice_profile_ref/script_ref/interval/performance_locator 等），同步更新 audio_input 夹具；登记 audio compile 已调用 `validate_audio_sources`，新增陈旧 sound_ref 回归。package 半部（登记 package 路径未调用 validate_package）因 manifest record 与 package payload 仍不同形，待后续统一后接入。
 
