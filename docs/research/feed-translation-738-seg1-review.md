@@ -20,7 +20,7 @@
 | SEG000003 | 46000 | 超限16s | 超限1s |
 | SEG000004 | 56000 | 超限26s | 超限11s |
 
-上限来源为 `storyboard-director/references/resource-registry.json` 的 `model_capabilities`（Seedance 2.5 条目的 `max_duration_seconds=30`，HappyWan 条目的 `45` 并标未独立核验）。**四段对两个已登记模型都超限**。单元文本里的“目标时长01:07”等是规划值，不使其合法；模型未确认也不是无上限或可豁免。应先由用户确认模型并登记决策，再按 N2D-P12-M02 在合法镜/相位边界重分段到逐项满足时长与素材容量，重算时码、对白窗、参考接线、声画边界后，重新做文字盲读。不得用截短正文、删对白或只改时长数字来过门。本记录不修改 story10。
+上限来源为 `storyboard-director/references/resource-registry.json` 的 `model_capabilities`（Seedance 2.5 条目的 `max_duration_seconds=30`，HappyWan 条目的 `45` 并标未独立核验）。**四段对两个已登记模型都超限**。单元文本里的“目标时长01:07”等是规划值，不使其合法；模型未确认也不是无上限或可豁免。按照 [AGENTS](../../AGENTS.md)「Agent 判断」和 N2D-P12-M01「既定模型内的调整与复核」，失败后应先读 N2D-P12-M01、N2D-P12-M02 与 N2D-P12-M08 的实际方法：模型未确认走 NEEDS_DECISION，由用户确认并登记 source=user 决策；确认模型后按故事节拍、完整镜头/相位、动作和对白预算在合法边界重分段，重算时码、对白窗、参考接线、声画边界；需要改镜头/表演则回 P11 专业源。不能以脚本 FAIL 或“unknown”直接停在机械层，也不能截正文、删对白、只改时长数字。完整方法路径见[设计](../implementation/feed-translation-738.md)。本记录不修改 story10。
 
 ## 盲读得到的理解
 
