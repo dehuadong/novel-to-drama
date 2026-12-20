@@ -143,7 +143,7 @@ class PriorSegmentSourceTests(unittest.TestCase):
         self.target["segment"]["reference_plan"].append(item)
         self.target["segment"]["reference_bindings"].append(
             {"segment_id": "SEG000002", "logical_id": "CONT-1", "local_token": "@视频1", "order": 1})
-        self.target["sections"]["站位声明"] += " @视频1（前段视频，仅用于向后延长，素材待提供）"
+        self.target["sections"]["站位声明"] += " 前段视频的末尾动作仅作向后延长参考 @视频1，素材待提供。"
         self.assertEqual(compile_video(self.target)["semantic_status"], "NEEDS_REVIEW")
         item["source"]["start_ms"] = 0
         self.assertIn("INVALID_CONTINUITY_RANGE", self.codes(validate_segment(self.target)))

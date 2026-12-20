@@ -403,6 +403,26 @@
       "judgement": "hard",
       "responsible_owner": "storyboard-director",
       "required_method": "read the CLI diagnostic contract and keep all required diagnostic fields, explicit null markers and the owning skill method"
+    },
+    {
+      "gate_id": "P12-FEED-TRANSLATION",
+      "audit_id": "#738",
+      "codes": [
+        "P12_LEGACY_ANCHOR_SYNTAX",
+        "P12_INTERNAL_STAGE_REFERENCE",
+        "P12_FEED_PLACEHOLDER",
+        "P12_FEED_PROCESS_LANGUAGE",
+        "P12_ANCHOR_MISSING",
+        "P12_ANCHOR_UNKNOWN_FIGURE",
+        "P12_ANCHOR_NAME_MISMATCH",
+        "P12_ANCHOR_FIGURE_MISSING"
+      ],
+      "requirement_source": "docs/implementation/feed-translation-738.md §端到端检查设计; docs/research/feed-translation-738.md",
+      "implementation": "production_video.validate_feed_translation; production_video.collect_prompt_anchors; production_video.check_anchors_and_figures",
+      "tests": "tests/test_feed_translation_738.py::test_stage_references_rejected_including_fullwidth; tests/test_feed_translation_738.py::test_old_anchors_and_old_image_tokens_are_explicitly_rejected; tests/test_feed_translation_738.py::test_template_labels_and_missing_aliases_do_not_pass_as_prose; tests/test_feed_translation_738.py::test_generic_instruction_without_stage_code_is_rejected; tests/test_feed_translation_738.py::test_sourced_dialogue_is_protected_but_prose_delegation_is_not; tests/test_feed_translation_738.py::test_image_alias_uses_fixed_figure_number_and_requires_name_consistency; tests/test_feed_translation_738.py::test_alias_in_sourced_dialogue_does_not_count_as_reference; tests/test_feed_translation_738.py::test_direct_compile_rejects_process_language_before_output; tests/test_feed_translation_738.py::test_registered_final_text_runs_the_same_gate",
+      "judgement": "hard",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M05 and translate source facts using @图片N aliases; preserve sourced dialogue and review the delivered text independently"
     }
   ]
 }

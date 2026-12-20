@@ -44,7 +44,7 @@ generation_segment（外层 id 即段 ID，不再复制）必须含 model_key、
 
 同一段的 `reference_plan` 一项只能用 `visual-asset-prompt-design` 资产的 `ref` 或前段接续媒体的 `source`，不能同时写。`source.ref` 引用较早的同工作线 `generation_segment`；不伪造 `visual-asset-prompt-design` image_target，也不填 `figure_number`。
 
-- 计划态只须写 `source.ref` 和 `continuity_mode: "first_frame" | "reference" | "extension"`，`media_id` 与起止时间可待实际媒体提供后填写。正文仍照常用 @逻辑引用及槽位职责（如 `@视频1（前段视频，仅用于向后延长，素材待提供）`）；@是逻辑引用，不是已上传或挂载证据。`reference_bindings.local_token` 可绑定该逻辑引用。
+- 计划态只须写 `source.ref` 和 `continuity_mode: "first_frame" | "reference" | "extension"`，`media_id` 与起止时间可待实际媒体提供后填写。正文照常用 reference_bindings 已登记的别名与中文用途，例如「前段视频的末尾动作仅作向后延长参考 @视频1，素材待提供」；别名不是已上传或挂载证据，也不按本段图数重编号。`reference_bindings.local_token` 可绑定该逻辑引用。
 - 媒体已提供（status 非 planned）时须有 `source.media_id` 与 `start_ms`/`end_ms`；`first_frame` 仅用 image 且为单点，`extension` 仅用 video 且须从 0 覆盖前段整段时长，普通 `reference` 可 image 或 video，取来源时长内范围。未提供前不得编造实际时间或媒体标识。
 - `ref` 的 revision、来源顺序（较早 SEG）、同项目同工作线必须成立；已提供的实际范围还须在来源时长内。前段版本、范围或绑定变化使原校验不成立时重验依赖该来源的段。
 - 接线表以 `logical_id` 作稳定参考号；首帧／普通参考／延长写实际职责。只有真实挂载才写 `actual_slot`/`mount_evidence`，且同段实际槽不得重复；计划态保持 planned／未挂载。参考职责按 N2D-P12-M03，段界意图按 N2D-P12-M06。
