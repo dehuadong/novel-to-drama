@@ -24,24 +24,38 @@ def record(kind, ident, payload):
 
 
 def audio_input():
-    return {"schema_version": 1, "scope": {"project": "demo", "workline": "line-a"},
+    scope = {"project": "demo", "workline": "line-a"}
+    def rf(artifact_id, record_id, revision="r1"):
+        return {"scope": scope, "artifact_id": artifact_id, "record_id": record_id, "revision": revision}
+    voice_ref = rf("p13-source", "VOICE-A")
+    script_ref = rf("script-input", "S2", "script-r1")
+    return {"schema_version": 1, "scope": scope,
             "source_versions": {"p13": "r1"},
             "records": [
-                record("voice_profile", "VOICE-A", {"character_ref": "CHAR-A", "timbre": "温厚"}),
-                record("utterance", "UTT-1", {"script_locator": {"scene": "S1", "line": 1},
-                    "speaker_ref": "CHAR-A", "original_text": "请坐。", "delivery": "平静"}),
-                record("utterance", "UTT-2", {"script_locator": {"scene": "S2", "line": 3},
-                    "speaker_ref": "CHAR-A", "original_text": "请坐。", "delivery": "迟疑"}),
-                record("sound_event", "SOUND-1", {"source_ref": "SHOT-1",
+                record("voice_profile", "VOICE-A", {"speaker_id": "CHAR-A", "speaker_kind": "character",
+                    "character_ref": rf("p10-assets", "CHAR-A"), "script_ref": script_ref,
+                    "voice_state": "baseline", "description_locator": {"heading": "VOICE-A", "block": 0},
+                    "lock_locator": {"heading": "VOICE-A", "block": 0}, "audio_refs": [], "timbre": "温厚"}),
+                record("utterance", "UTT-1", {"sound_event_ref": rf("p13-source", "SOUND-1"),
+                    "speaker_ref": voice_ref, "voice_profile_ref": voice_ref, "script_ref": script_ref,
+                    "original_text": "请坐。", "interval": {"domain": "segment", "start_ms": 0, "end_ms": 1000},
+                    "performance_locator": {"heading": "UTT-1", "block": 0}, "delivery": "平静",
+                    "script_locator": {"scene": "S1", "line": 1}}),
+                record("utterance", "UTT-2", {"sound_event_ref": rf("p13-source", "SOUND-2"),
+                    "speaker_ref": voice_ref, "voice_profile_ref": voice_ref, "script_ref": script_ref,
+                    "original_text": "请坐。", "interval": {"domain": "segment", "start_ms": 1200, "end_ms": 2400},
+                    "performance_locator": {"heading": "UTT-2", "block": 0}, "delivery": "迟疑",
+                    "script_locator": {"scene": "S2", "line": 3}}),
+                record("sound_event", "SOUND-1", {"source_ref": "SHOT-1", "owner": "post",
                     "interval": {"domain": "shot:SHOT-1", "start_ms": 0, "end_ms": 6000, "status": "planned"},
                     "event_kind": "environment", "description": "室内底噪"}),
-                record("sound_event", "SOUND-2", {"source_ref": "SHOT-2",
+                record("sound_event", "SOUND-2", {"source_ref": "SHOT-2", "owner": "post",
                     "interval": {"domain": "shot:SHOT-2", "start_ms": 0, "end_ms": 6000, "status": "planned"},
                     "event_kind": "music", "description": "原创低弦铺底"}),
-                record("edit_link", "EDIT-1", {"from_span": "SEG-1", "to_span": "SEG-2",
+                record("edit_link", "EDIT-1", {"sound_event_ref": rf("p13-source", "SOUND-1"),
+                    "from_span": "SEG-1", "to_span": "SEG-2",
                     "cut_kind": "match_cut", "sound_bridge": "环境声跨切点延续"})
             ]}
-
 
 class AudioCompilerTests(unittest.TestCase):
     def test_compiles_all_explicit_record_types_and_keeps_sources(self):
@@ -95,6 +109,7 @@ class AudioCompilerTests(unittest.TestCase):
                "selector": "/music/0"}
         cue = record("bgm_cue", "CUE-1", {
             "cue_id": "CUE-1", "cue_version": "1", "scope_ref": {"scene": "S1"},
+            "sound_event_ref": {"scope": data["scope"], "artifact_id": "p13-source", "record_id": "SOUND-1", "revision": "r1"},
             "narrative_function": "收束悬念", "music_state": "exit", "source_layer": "P13",
             "relation_to_p12": "replace", "p12_audio_refs": [ref],
             "relation_basis": {"reason": "避让对白", "range": "S1", "approval": "设计确认"},
@@ -119,6 +134,7 @@ class AudioCompilerTests(unittest.TestCase):
         data = audio_input()
         cue = record("bgm_cue", "CUE-1", {
             "cue_id": "CUE-1", "cue_version": "1", "scope_ref": {"scene": "S1"},
+            "sound_event_ref": {"scope": data["scope"], "artifact_id": "p13-source", "record_id": "SOUND-1", "revision": "r1"},
             "narrative_function": "门外动静前收束", "music_state": "exit",
             "source_layer": "P13", "relation_to_p12": "none", "time_basis": "estimated",
             "cue_design_status": "approved", "audio_asset_status": "not_created",
@@ -274,6 +290,7 @@ class AudioProjectIntegrationTests(unittest.TestCase):
             entries,revision="segment-r2",prompt_text={"SEG000001":video_prompt}))
         state_path.write_text(json.dumps(state))
         self.assertNotEqual(run("video","p12-segments","SEG000001").returncode,0)
+        self.assertNotEqual(run("audio","p13-audio","SOUND-1").returncode,0)
 
     def test_p12_record_reference_selects_only_the_referenced_p13_record(self):
         data = audio_input()
@@ -287,6 +304,7 @@ class AudioProjectIntegrationTests(unittest.TestCase):
         self.assertEqual([row["id"] for row in result["records"]], ["SOUND-1"])
         cue = record("bgm_cue", "CUE-1", {
             "cue_id": "CUE-1", "cue_version": "1", "scope_ref": {"scene": "S1"},
+            "sound_event_ref": {"scope": data["scope"], "artifact_id": "p13-source", "record_id": "SOUND-1", "revision": "r1"},
             "narrative_function": "场末收束", "music_state": "exit",
             "source_layer": "P13", "relation_to_p12": "none", "time_basis": "unset",
             "cue_design_status": "planned", "audio_asset_status": "not_created",

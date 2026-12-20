@@ -378,6 +378,17 @@ def compile_registered(kind, config, workline, artifact, record):
         from production_video import validate_registered_delivery
         result["p12_contract"] = validate_registered_delivery(
             root, data, state, workline, row, prompt, rows, script_record.get("content"))
+    if kind == "audio":
+        from production_audio import validate_audio_sources
+        p13_rows = [r for r in rows if r.get("kind") in
+                    {"soundscape", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"}]
+        audio_payload = {"schema_version": 1, "scope": row["scope"], "records": p13_rows}
+        audio_check = validate_audio_sources(audio_payload, rows, diagnostics)
+        if audio_check["status"] == "ERROR":
+            raise ConfigError("AUDIO_SOURCE_INVALID", "; ".join(
+                "%s@%s: %s" % (d.get("code"), d.get("location", ""), d.get("detail", ""))
+                for d in audio_check["diagnostics"]))
+        result["audio_validation"] = audio_check
     if kind == "package":
         from production_project import reference_targets,is_script_ref
         from production_state import read_script

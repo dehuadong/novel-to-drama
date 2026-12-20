@@ -163,12 +163,15 @@ def validate_audio(data):
             diagnostics.append(_diag("DUPLICATE_RECORD", loc, str(key)))
         seen.add(key)
         required = {
-            "voice_profile": {"character_ref": str},
+            "voice_profile": {"script_ref": dict, "speaker_kind": str, "voice_state": str,
+                              "description_locator": dict, "lock_locator": dict, "audio_refs": list},
             "soundscape": {"style_ref": dict, "palette_locator": dict},
-            "utterance": {"script_locator": dict, "speaker_ref": str, "original_text": str},
-            "sound_event": {"source_ref": str, "interval": dict},
-            "edit_link": {"from_span": str, "to_span": str},
-            "bgm_cue": {},
+            "utterance": {"sound_event_ref": dict, "speaker_ref": dict, "voice_profile_ref": dict,
+                          "script_ref": dict, "original_text": str, "interval": dict,
+                          "performance_locator": dict},
+            "sound_event": {"owner": str, "source_ref": str, "interval": dict},
+            "edit_link": {"sound_event_ref": dict, "from_span": str, "to_span": str},
+            "bgm_cue": {"sound_event_ref": dict},
         }[row["kind"]]
         for field, expected in required.items():
             value = payload.get(field)
