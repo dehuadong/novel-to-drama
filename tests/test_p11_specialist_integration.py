@@ -63,7 +63,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 with self.subTest(task=tid, missing=key):
                     with self.assertRaises(ConfigError) as error:
                         task(tid, context={k: v for k, v in off.items() if k != key})
-                    self.assertEqual(error.exception.code, "NEEDS_DECISION")
+                    self.assertEqual(error.exception.code, "CONTEXT_REQUIRED")
                 for invalid in (None, 1, "false"):
                     with self.subTest(task=tid, invalid=key, value=invalid):
                         with self.assertRaises(ConfigError) as error:

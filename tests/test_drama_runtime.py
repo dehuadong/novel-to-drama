@@ -107,3 +107,91 @@ class DramaRuntimeTests(unittest.TestCase):
         self.assertFalse(self.project.exists())
         self.assertFalse(self.state.exists())
         self.assertFalse(self.config.exists())
+
+    def test_accepted_drama_phase_requires_artifact_refs(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("drama_state_guard", self.cli)
+        runtime = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runtime)
+        data = {"screenplay_project_id": "demo", "scope": {"enabled_phases": ["P1"]}}
+        state = {"schema_version": 1, "screenplay_project_id": "demo",
+                 "phases": [{"phase": "P1", "lifecycle": "accepted", "review_status": "accepted"}]}
+        with self.assertRaises(runtime.Error) as error:
+            runtime.checked_state(data, state)
+        self.assertEqual(error.exception.code, "ACCEPTED_WITHOUT_ARTIFACTS")
+        state["phases"][0]["artifact_refs"] = ["artifact-1"]
+        self.assertEqual(runtime.checked_state(data, state)["phases"][0]["phase"], "P1")
+
+    def test_accepted_drama_phase_change_requires_fresh_user_reopen_decision(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("drama_reopen_guard", self.cli)
+        runtime = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runtime)
+        before = {"phase": "P1", "lifecycle": "accepted", "review_status": "accepted",
+                  "artifact_refs": ["artifact-1"]}
+        after = {"phase": "P1", "lifecycle": "in_progress", "review_status": "not_started",
+                 "artifact_refs": ["artifact-1"]}
+        old = {"schema_version": 1, "screenplay_project_id": "demo", "phases": [before], "decisions": []}
+        new = {"schema_version": 1, "screenplay_project_id": "demo", "phases": [after], "decisions": []}
+        with self.assertRaises(runtime.Error) as error:
+            runtime.authorize_accepted_changes(old, new)
+        self.assertEqual(error.exception.code, "ACCEPTED_STATE_CHANGED")
+        decision = {"decision_id": "D-REOPEN-P1", "key": "reopen_P1",
+                    "value": {"phase": "P1", "from": before, "to": after},
+                    "scope": {"project": "demo", "phase": "P1"}, "source": "user",
+                    "evidence": "用户明确要求重开 P1", "decided_at": "2026-12-20T00:00:00Z",
+                    "revision": "1"}
+        new["decisions"] = [decision]
+        runtime.checked_state({"screenplay_project_id": "demo", "scope": {"enabled_phases": ["P1"]}}, new)
+        runtime.authorize_accepted_changes(old, new)
+        invalid = {"schema_version": 1, "screenplay_project_id": "demo", "phases": [after],
+                   "decisions": [dict(decision, source="agent")]}
+        with self.assertRaises(runtime.Error) as error:
+            runtime.checked_state({"screenplay_project_id": "demo", "scope": {"enabled_phases": ["P1"]}}, invalid)
+        self.assertEqual(error.exception.code, "DECISION_SOURCE_NOT_USER")
+
+    def test_accepted_phase_requires_real_artifacts_and_user_acceptance_gate(self):
+        self.run_cli("init", "--input", str(self.input), "--apply")
+        artifact = self.project / "artifacts" / "P1.md"
+        artifact.parent.mkdir()
+        artifact.write_text("P1 verified text", encoding="utf-8")
+        state = json.loads(self.state.read_text(encoding="utf-8"))
+        phase = state["phases"][0]
+        phase.update(lifecycle="accepted", review_status="accepted", revision="r1",
+                     artifact_refs=["artifacts/P1.md"], blockers=[])
+        self.input.write_text(json.dumps(state), encoding="utf-8")
+        missing = self.run_cli("update-state", "--input", str(self.input), "--apply", success=False)
+        self.assertEqual(missing["code"], "ACCEPTANCE_GATE_FAILED")
+        self.assertEqual(json.loads(self.state.read_text())["phases"][0]["lifecycle"], "pending")
+        decision = {"decision_id": "D-ACCEPT-P1", "key": "accept_P1",
+                    "value": {"phase": "P1", "revision": "r1", "artifact_refs": ["artifacts/P1.md"]},
+                    "scope": {"project": "demo", "phase": "P1"}, "source": "user",
+                    "evidence": "用户确认 P1 验收通过", "decided_at": "2026-12-20T00:00:00Z", "revision": "1"}
+        state["decisions"] = [decision]
+        self.input.write_text(json.dumps(state), encoding="utf-8")
+        applied = self.run_cli("update-state", "--input", str(self.input), "--apply")
+        self.assertEqual(applied["result"]["state"]["phases"][0]["lifecycle"], "accepted")
+        checked = self.run_cli("check", "--phase", "P1")
+        self.assertEqual(checked["result"]["gates"][0]["status"], "PASS")
+        artifact.write_text("", encoding="utf-8")
+        broken = self.run_cli("check", "--phase", "P1", success=False)
+        self.assertEqual(broken["status"], "ERROR")
+        codes = [c.get("diagnostic", {}).get("code") for c in broken["result"]["gates"][0]["checks"]]
+        self.assertIn("ACCEPTED_ARTIFACT_MISSING", codes)
+
+    def test_acceptance_decision_is_bound_to_current_revision_and_artifacts(self):
+        self.run_cli("init", "--input", str(self.input), "--apply")
+        artifact = self.project / "artifacts" / "P1.md"
+        artifact.parent.mkdir()
+        artifact.write_text("P1 verified text", encoding="utf-8")
+        state = json.loads(self.state.read_text(encoding="utf-8"))
+        phase = state["phases"][0]
+        phase.update(lifecycle="accepted", review_status="accepted", revision="r2",
+                     artifact_refs=["artifacts/P1.md"], blockers=[])
+        state["decisions"] = [{"decision_id": "D-ACCEPT-P1", "key": "accept_P1",
+            "value": {"phase": "P1", "revision": "r1", "artifact_refs": ["artifacts/P1.md"]},
+            "scope": {"project": "demo", "phase": "P1"}, "source": "user",
+            "evidence": "用户确认 P1 验收通过", "decided_at": "2026-12-20T00:00:00Z", "revision": "1"}]
+        self.input.write_text(json.dumps(state), encoding="utf-8")
+        rejected = self.run_cli("update-state", "--input", str(self.input), "--apply", success=False)
+        self.assertEqual(rejected["code"], "ACCEPTANCE_GATE_FAILED")

@@ -212,11 +212,19 @@ def initialize(path, data, apply=False):
 
 def checked_state(data, state, root=None, requested_workline=None):
     schema(state, "state")
+    from production_decisions import validate_decisions
+    validate_decisions(state.get("decisions", []), state["production_project_id"])
     if state["production_project_id"] != data["production_project_id"]:
         raise Error("STATE_SCOPE_MISMATCH", "project")
     if any(state["script_input"][key] != data["script_input"][key] for key in ("path", "revision")):
         raise Error("STATE_SCOPE_MISMATCH", "script")
     phases = [item["phase"] for item in state["phases"]]
+    for item in state["phases"]:
+        if (item["lifecycle"] == "accepted") != (item["review_status"] == "accepted"):
+            raise Error("ACCEPTED_REVIEW_STATUS_MISMATCH", item["phase"])
+        if item["lifecycle"] == "accepted" and not any(
+                artifact.get("phase_anchor") == "N2D-" + item["phase"] for artifact in state["artifacts"]):
+            raise Error("ACCEPTED_WITHOUT_ARTIFACTS", item["phase"])
     if sorted(phases) != sorted(data["scope"]["enabled_phases"]):
         raise Error("STATE_SCOPE_MISMATCH", "phases")
     if state["current_phase"] not in phases:
@@ -245,6 +253,44 @@ def checked_state(data, state, root=None, requested_workline=None):
         from production_records import validate_state_pairs
         validate_state_pairs(root, state["artifacts"], state, requested_workline)
     return state
+
+
+
+def authorize_accepted_changes(old, new):
+    """Only a fresh source=user reopen decision may change accepted phase state.
+
+    Accepted phases are part of the frozen approval record.  Withdrawal/reopen
+    is permitted only when the new state adds a decision whose key is
+    reopen_<PHASE>, whose scope names the project and phase, and whose value
+    exactly names both the previous accepted phase object and the new phase
+    object.  Reusing an old decision id is not a new authorization.
+    """
+    old_phases = {x["phase"]: x for x in old.get("phases", [])}
+    new_phases = {x["phase"]: x for x in new.get("phases", [])}
+    old_ids = {d.get("decision_id") for d in old.get("decisions", []) if isinstance(d, dict)}
+    for phase, before in old_phases.items():
+        if before.get("lifecycle") != "accepted":
+            continue
+        after = new_phases.get(phase)
+        if after == before:
+            continue
+        allowed = False
+        if isinstance(after, dict):
+            for decision in new.get("decisions", []):
+                if not isinstance(decision, dict) or decision.get("decision_id") in old_ids:
+                    continue
+                scope = decision.get("scope")
+                if (decision.get("key") == "reopen_" + phase
+                        and isinstance(scope, dict)
+                        and scope.get("project") == new.get("production_project_id")
+                        and scope.get("phase") == phase
+                        and decision.get("source") == "user"
+                        and decision.get("value") == {"phase": phase, "from": before, "to": after}):
+                    allowed = True
+                    break
+        if not allowed:
+            raise Error("ACCEPTED_STATE_CHANGED", "explicit user reopen decision required for " + phase)
+    return new
 
 
 # B-only helpers consumed by production query and compiler modules.
@@ -666,10 +712,20 @@ def main(argv=None):
                         protect_managed_context(old, new)
                         if new["artifacts"] != old["artifacts"]:
                             raise Error("STAGED_PUBLICATION_REQUIRED", "use --staging-dir for delivery pairs")
-                    # Accepted findings must not be silently reset.
-                    accepted = {x["phase"]: x for x in old["phases"] if x["lifecycle"] == "accepted"}
-                    if any(accepted.get(x["phase"], x) != x for x in new["phases"]):
-                        raise Error("ACCEPTED_STATE_CHANGED", "explicit review required")
+                    # Accepted findings stay frozen unless a fresh user reopen
+                    # decision names this exact before/after phase state.
+                    authorize_accepted_changes(old, new)
+                    old_phases = {item["phase"]: item for item in old["phases"]}
+                    newly_accepted = [item["phase"] for item in new["phases"]
+                                      if item["lifecycle"] == "accepted"
+                                      and old_phases.get(item["phase"], {}).get("lifecycle") != "accepted"]
+                    if newly_accepted:
+                        from production_validation import phase_acceptance_failures, acceptance_failure_detail
+                        failures = []
+                        for accepted_phase in newly_accepted:
+                            failures.extend(phase_acceptance_failures(path, data, new, accepted_phase))
+                        if failures:
+                            raise Error("ACCEPTANCE_GATE_FAILED", acceptance_failure_detail(failures))
                     if args.apply:
                         atomic(state_path, new, replace=True)
                     result = {"state": new, "applied": args.apply}

@@ -27,6 +27,17 @@ class RegistrationSharingTests(unittest.TestCase):
         (self.root / "script.txt").write_text("scene", encoding="utf-8")
         initialize(self.config, {'schema_version': 2, 'production_project_id': 'demo', 'title': 'demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'s1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short'}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}, apply=True)
         self.state = json.loads((self.root / "production-state.json").read_text(encoding="utf-8"))
+        self.state["decisions"] = [
+            {"decision_id": "D-SCOPE", "key": "scope", "value": "all",
+             "scope": {"project": "demo"}, "source": "user", "evidence": "用户授权全部范围",
+             "decided_at": "2026-12-20T00:00:00Z", "revision": "1"},
+            {"decision_id": "D-REQ", "key": "production_requirements", "value": {"format": "short"},
+             "scope": {"project": "demo"}, "source": "user", "evidence": "用户确认制作要求",
+             "decided_at": "2026-12-20T00:00:00Z", "revision": "1"},
+            {"decision_id": "D-AUTH", "key": "authorization", "value": "test authorization",
+             "scope": {"project": "demo"}, "source": "user", "evidence": "用户授权说明",
+             "decided_at": "2026-12-20T00:00:00Z", "revision": "1"},
+        ]
         self.asset = {"artifact_id": "assets", "workline": "a", "path": "a.md",
                       "phase_anchor": "N2D-P10", "artifact_type": "visual_asset_prompt_library",
                       "status": "accepted", "version": "published-1", "revision": "file-7",
@@ -87,7 +98,8 @@ class RegistrationSharingTests(unittest.TestCase):
                 before = self.snapshot()
                 code, data = self.check(*opts)
                 self.assertEqual(code, 1 if problem else 0, data)
-                issues = data["result"]["checks"][-1]["issues"]
+                issues = next(item["issues"] for item in data["result"]["checks"]
+                              if item["id"] == "PAIRED_REGISTRATION")
                 self.assertEqual(issues, [problem] if problem else [])
                 self.assertEqual(before, self.snapshot())
         (self.root / self.asset["path"]).unlink()

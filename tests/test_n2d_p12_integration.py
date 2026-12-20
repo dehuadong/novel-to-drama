@@ -730,10 +730,24 @@ class P10P11P12IntegrationTests(unittest.TestCase):
 
     def configure_video_model(self, key=None, source="confirmed"):
         data = json.loads(self.config.read_text(encoding="utf-8"))
+        state_path = self.root / "production-state.json"
+        state = json.loads(state_path.read_text(encoding="utf-8")) if state_path.is_file() else {}
+        decisions = [item for item in state.get("decisions", []) if item.get("key") != "video_model"]
         if key is None:
             data["production_spec"].pop("video_model", None)
         else:
-            data["production_spec"]["video_model"] = {"model_key": key, "source": source}
+            decision_id = "D-VIDEO-MODEL-%d" % (len(state.get("decisions", [])) + 1)
+            decision = {"decision_id": decision_id, "key": "video_model",
+                        "value": {"model_key": key, "source": source},
+                        "scope": {"project": data["production_project_id"], "phase": "P12"},
+                        "source": "user", "evidence": "用户确认本项目视频模型：" + key,
+                        "decided_at": "2026-12-20T00:00:00Z", "revision": str(len(state.get("decisions", [])) + 1)}
+            decisions.append(decision)
+            data["production_spec"]["video_model"] = {"model_key": key, "source": source,
+                                                        "decision_id": decision_id}
+        if state_path.is_file():
+            state["decisions"] = decisions
+            state_path.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
         self.config.write_text(json.dumps(data), encoding="utf-8")
         return hashlib.sha256(self.config.read_bytes()).hexdigest()
 
@@ -818,10 +832,10 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         from production_resources import model_capability
         data = segment_payload()
         del data["segment"]["model_key"]
-        state_bytes = (self.root / "production-state.json").read_bytes()
         for source, key in (("confirmed", "seedance25"), ("default_execution_path", "happywan")):
             with self.subTest(source=source):
                 digest = self.configure_video_model(key, source)
+                state_bytes = (self.root / "production-state.json").read_bytes()
                 config_bytes = self.config.read_bytes()
                 args = ("--config", self.config, "--workline", "line-a")
                 task_result = self.invoke_cli("task", "N2D-P12-T01", *args)
@@ -1084,7 +1098,13 @@ class P10P11P12IntegrationTests(unittest.TestCase):
 
     def test_task_config_only_and_non_video_task_not_affected(self):
         self.configure_video_model("happywan")
-        (self.root / "production-state.json").unlink()
+        state_path = self.root / "production-state.json"
+        saved_state = state_path.read_bytes()
+        state_path.unlink()
+        without_state = self.invoke_cli("task", "N2D-P12-T01", "--config", self.config)
+        self.assertEqual(without_state.returncode, 2, without_state.stdout + without_state.stderr)
+        self.assertEqual(json.loads(without_state.stdout)["status"], "NEEDS_DECISION")
+        state_path.write_bytes(saved_state)
         result = self.invoke_cli("task", "N2D-P12-T01", "--config", self.config)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(json.loads(result.stdout)["result"]["adapter_selection"]["key"], "happywan")
@@ -1140,6 +1160,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                 result = validate_segment(data)
                 self.assertEqual(result["status"], "ERROR")
                 self.assertIn(expected, {d["code"] for d in result["diagnostics"]})
+                self.assertTrue(all(d.get("gate_id") == "P12-SPAN-SHOTMAP"
+                                    for d in result["diagnostics"] if d["code"] == expected))
 
 
     def test_registered_video_rejects_non_storyboard_boundary_and_stale_source_version(self):

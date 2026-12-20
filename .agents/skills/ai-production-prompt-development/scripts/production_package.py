@@ -7,6 +7,14 @@ creative completeness or media readiness.
 from production_state import ConfigError
 import json
 
+try:
+    from production_gate_contract import contract_result
+except ImportError:
+    def contract_result(function):
+        return function
+
+
+
 STATUSES = ("planned", "reviewed", "accepted", "not_provided", "not_applicable")
 REQUIRED_REF = ("scope", "artifact_id", "revision")
 
@@ -74,6 +82,7 @@ def _entry_kind(entry):
     return entry.get("kind") or ((entry.get("payload") or {}).get("kind") if isinstance(entry.get("payload"), dict) else None)
 
 
+@contract_result
 def validate_continuity_review(review, catalog, scope):
     """Mechanical checks for an explicit, ordered pair review; not artistic judgement."""
     diagnostics = []
@@ -102,6 +111,13 @@ def validate_continuity_review(review, catalog, scope):
         elif _entry_kind(entry) != "generation_segment":
             diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_NOT_SEGMENT", name, str(_entry_kind(entry))))
     valid_keys = [key for key in node_keys if key is not None]
+    for index, node in enumerate(order):
+        if _boundary_ref_ok(node) and node.get("scope") != scope:
+            diagnostics.append(_diagnostic("BOUNDARY_SCOPE_MISMATCH", f"continuity_review.ordered_nodes[{index}]"))
+    segment_keys = {_ref_piece(entry) for entry in catalog if _entry_kind(entry) == "generation_segment"}
+    if segment_keys and set(valid_keys) != segment_keys:
+        diagnostics.append(_diagnostic("BOUNDARY_NODE_COVERAGE", "continuity_review.ordered_nodes",
+                                       "ordered_nodes must cover every generation segment in the package source catalog"))
     if len(set(valid_keys)) != len(valid_keys):
         diagnostics.append(_diagnostic("BOUNDARY_ORDER_DUPLICATE", "continuity_review.ordered_nodes"))
     expected = {(node_keys[i], node_keys[i + 1]) for i in range(len(node_keys) - 1)}
@@ -157,6 +173,7 @@ def validate_continuity_review(review, catalog, scope):
             diagnostics.append(_diagnostic("BOUNDARY_PAIR_DUPLICATE", "continuity_review.pairs", f"{left[2]} → {right[2]}"))
     return diagnostics
 
+@contract_result
 def validate_package(data):
     diagnostics = []
     if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data.get("schema_version") != 1:
@@ -358,13 +375,29 @@ def validate_package(data):
     covered = [key for key in applicable_targets if key in seen_targets and key in mapped_targets]
     not_applicable = [key for key in target_ids if target_status.get(key) == "not_applicable"]
     not_provided = [key for key in target_ids if target_status.get(key) == "not_provided"]
+    for key in not_provided:
+        diagnostics.append(_diagnostic("TARGET_NOT_PROVIDED", "expected_targets", key, "warning"))
     for group in style_baselines.values():
         first = group[0][1]
         for location, baseline in group[1:]:
             if baseline != first:
                 diagnostics.append(_diagnostic("STYLE_INHERITANCE_MISMATCH", location, "Referenced visual style baselines differ"))
+    segment_entries = [entry for entry in catalog_entries if _entry_kind(entry) == "generation_segment"]
+    if len(segment_entries) > 1 and "continuity_review" not in data:
+        diagnostics.append(_diagnostic("CONTINUITY_REVIEW_REQUIRED", "continuity_review",
+                                       "multiple generation segments require an explicit ordered boundary review"))
     if "continuity_review" in data:
         diagnostics.extend(validate_continuity_review(data.get("continuity_review"), catalog_entries, scope))
+        from production_audio import validate_audio_bridges
+        bridge_index = [{**entry, "id": entry.get("record_id", entry.get("id")),
+                         "kind": entry.get("kind") or (entry.get("payload") or {}).get("kind"),
+                         "version": entry.get("version") or {"revision": entry.get("revision"),
+                                                               "sha256": entry.get("sha256")},
+                         "source_locator": entry.get("source_locator") or {"artifact_id": entry.get("artifact_id")}}
+                        for entry in catalog_entries]
+        for bridge_diag in validate_audio_bridges({"records": bridge_index}, bridge_index):
+            bridge_diag.setdefault("severity", "error")
+            diagnostics.append(bridge_diag)
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
     return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK",

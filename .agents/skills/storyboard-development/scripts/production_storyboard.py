@@ -5,6 +5,14 @@ infer story facts, camera geometry, blocking quality, or creative correctness.
 """
 from copy import deepcopy
 
+try:
+    from production_gate_contract import contract_result
+except ImportError:
+    def contract_result(function):
+        return function
+
+
+
 
 def _diag(code, detail, ref=None):
     item = {"code": code, "detail": detail}
@@ -39,6 +47,7 @@ def _refs(row, field, known, kind, diagnostics):
             diagnostics.append(_diag("UNRESOLVED_REFERENCE", kind, {"owner": row.get("id"), "value": value}))
 
 
+@contract_result
 def validate(payload):
     """Return deterministic structure diagnostics without mutating payload."""
     diagnostics = []
@@ -77,6 +86,8 @@ def validate(payload):
         refs = beat.get("script_refs", [])
         if not isinstance(refs, list) or not refs:
             diagnostics.append(_diag("MISSING_SCRIPT_MAPPING", "beat requires explicit script_refs", beat["id"]))
+        elif any(not isinstance(ref, str) or not ref.strip() for ref in refs):
+            diagnostics.append(_diag("INVALID_SCRIPT_MAPPING", "beat script_refs must be nonempty strings", beat["id"]))
         if not isinstance(beat.get("narrative_function"), str) or not beat["narrative_function"].strip():
             diagnostics.append(_diag("MISSING_NARRATIVE_FUNCTION", "beat requires a narrative task", beat["id"]))
         _refs(beat, "action_refs", action_ids, "action", diagnostics)

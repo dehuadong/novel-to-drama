@@ -117,7 +117,7 @@ class InlineDialogueContractTests(unittest.TestCase):
         timeline = (
             "00:00-00:05 [镜头1] 中景 · 35mm等效 · 南侧略低平视 · 固定（同时保留门口与林晚的等待）。"
             "画面主体：@林晚静止坐在木桌西侧，目光落在北门，双手放在桌沿，呼吸轻缓。"
-            "镜内相位 00:01.500–00:02.500：@周砚由北门走到桌边站定。"
+            "镜内相位 00:01.500–00:02.500：@周砚由北门走到桌边站定；00:03.000–00:04.500：@林晚轻轻呼出一口气。"
             "声音：茶棚外细雨底声连续。\n"
             "00:05-00:10 [镜头2] 中近景 · 50mm等效 · 南侧轴内略低视点 · 固定（观察周砚的回避与克制）。"
             "画面主体：@周砚静止站在木桌东侧，目光避开@林晚，右手停在账簿上方。"
@@ -248,7 +248,7 @@ class InlineDialogueContractTests(unittest.TestCase):
         self.rewrite("p12-video", md_text=self.md_text("p12-video").replace(prompt, new_prompt, 1))
         out = self.compile_video()["result"]
         self.assertEqual(out["p12_contract"]["status"], "OK")
-        self.assertEqual(out["p12_contract"]["dialogue"][0]["characters"], 11)
+        self.assertEqual(out["p12_contract"]["dialogue"][0]["characters"], 5)
         self.assertIn(original, out["prompt"])
 
     def test_i3_non_chinese_dialogue_passes(self):
@@ -259,7 +259,7 @@ class InlineDialogueContractTests(unittest.TestCase):
         out = self.compile_video()["result"]
         self.assertEqual(out["p12_contract"]["status"], "OK")
         stats = {row["event"]: row for row in out["p12_contract"]["dialogue"]}
-        self.assertEqual(stats["SE-S02"]["characters"], 3)
+        self.assertEqual(stats["SE-S02"]["characters"], 1)
 
     def test_i3_approved_generated_off_screen_voice_passes(self):
         self.replace_prompt(
@@ -346,7 +346,7 @@ class InlineDialogueContractTests(unittest.TestCase):
             "衣摆随步幅摆动，脚步不停；@林晚随即起身伸手去拉他。门外细雨斜落，暖灰天光从门口透入，林晚脸侧有柔和天光。")
         self.replace_prompt(
             "镜内相位 00:01.500–00:03.500：@周砚由门内侧走到桌边；00:03.500–00:05：@林晚抬眼看向@周砚。",
-            "镜内相位 00:00.500–00:04.500：@周砚从北门沿桌东侧持续快步走向东通道口，脚步不停；@林晚伸手去拉他，手停在半空。")
+            "镜内相位 00:00.500–00:04.500：@周砚从北门沿桌东侧持续快步走向东通道口，脚步不停；00:04.500–00:05.000：@林晚伸手去拉他，手停在半空。")
         self.replace_prompt("@林晚克制而急切，朝周砚说（4.5字/秒初估）",
                             "@林晚伸手去拉周砚，急声朝他喊（4.5字/秒初估）")
         self.replace_prompt("“等等我！”@周砚在桌前站定。", "“等等我！”周砚没有回头，脚步仍不停。")

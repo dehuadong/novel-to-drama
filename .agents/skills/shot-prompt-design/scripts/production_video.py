@@ -55,6 +55,15 @@ def _diag(code, detail, severity="error", ref=None):
     return item
 
 
+def _contract_video_result(result):
+    """Enrich every returned validator result, including early fail-closed returns."""
+    try:
+        from production_gate_contract import enrich_envelope
+    except ImportError:
+        return result
+    return enrich_envelope(result, owner_hint="shot-prompt-design")
+
+
 
 def _integer(value, name, minimum=0):
     if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
@@ -183,8 +192,9 @@ def validate_segment(payload):
     """Validate explicit P12 segment, reference-plan, timeline and boundary structure."""
     diagnostics = []
     if not isinstance(payload, dict) or isinstance(payload.get("schema_version"), bool) or payload.get("schema_version") != 1:
-        return {"status": "ERROR", "diagnostics": [_diag("INVALID_SCHEMA", "schema_version must be 1")],
-                "coverage": {"segments": 0, "spans": 0, "references": 0}}
+        return _contract_video_result({
+            "status": "ERROR", "diagnostics": [_diag("INVALID_SCHEMA", "schema_version must be 1")],
+            "coverage": {"segments": 0, "spans": 0, "references": 0}})
     scope = payload.get("scope")
     if not isinstance(scope, dict) or not all(isinstance(scope.get(k), str) and scope[k].strip()
                                               for k in ("project", "workline")):
@@ -432,9 +442,16 @@ def validate_segment(payload):
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
     status = "ERROR" if errors else "PARTIAL" if warnings else "OK"
-    return {"status": status, "diagnostics": diagnostics, "capacity_match": capacity_match,
-            "coverage": {"segments": 1 if segment.get("id") else 0, "spans": len(spans),
-                         "references": len(references), "bindings": len(bindings)}}
+    result = {"status": status, "diagnostics": diagnostics, "capacity_match": capacity_match,
+              "capacity_gate": capacity_gate(capacity_match),
+              "coverage": {"segments": 1 if segment.get("id") else 0, "spans": len(spans),
+                           "references": len(references), "bindings": len(bindings)}}
+    try:
+        from production_gate_contract import enrich_envelope
+        enrich_envelope(result, owner_hint="shot-prompt-design")
+    except ImportError:
+        pass
+    return result
 
 
 def render_section(value, name, segment=None, diagnostics=None):
@@ -528,7 +545,7 @@ def compile_video(payload):
                                             prompt_characters=len(prompt))
     if capacity_match["status"] != "satisfied":
         item = next((d for d in capacity_match["diagnostics"] if d["severity"] == "error"), None)
-        code = item["code"] if item else "VIDEO_CAPACITY_NOT_SATISFIED"
+        code = item["code"] if item else capacity_failure_code(capacity_match["status"])
         detail = item["detail"] if item else "capacity_match.status=" + capacity_match["status"]
         raise VideoCapacityError(code, detail, capacity_match)
     # The one nine-title body, its lighting, per-shot lines and @中文名 anchors
@@ -556,18 +573,34 @@ def compile_video(payload):
     return {"prompt": prompt, "sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
             "section_order": list(SECTIONS), "semantic_status": "NEEDS_REVIEW",
             "media_readiness": "NOT_APPLICABLE", "node_diagnostics": node_diagnostics,
-            "capacity_match": capacity_match, "prompt_structure": {
+            "capacity_match": capacity_match, "capacity_gate": capacity_gate(capacity_match), "prompt_structure": {
                 "style_slots": len(STYLE_SLOTS), "performance_slots": len(PERFORMANCE_SLOTS),
                 "lighting_baselines": len(lighting), "shots": len(timeline),
                 "anchors": len(anchors), "figure_numbers": sorted(anchor_figures),
             }, "dialogue_budget": dialogue_stats}
 
 
+def capacity_failure_code(status):
+    return {"unknown": "VIDEO_CAPACITY_UNKNOWN",
+            "not_evaluated": "VIDEO_CAPACITY_NOT_EVALUATED",
+            "partial": "VIDEO_CAPACITY_PARTIAL"}.get(status, "VIDEO_CAPACITY_NOT_SATISFIED")
+
+
+def capacity_gate(capacity_match):
+    """One top-level verdict: only capacity_match.status=satisfied counts as PASS."""
+    status = capacity_match.get("status") if isinstance(capacity_match, dict) else None
+    return {"status": {"satisfied": "PASS", "unmet": "FAIL", "unknown": "UNKNOWN",
+                        "not_evaluated": "NOT_EVALUATED", "partial": "PARTIAL"}.get(status, "NOT_EVALUATED"),
+            "capacity_status": status or "not_evaluated",
+            "passed": status == "satisfied", "blocking": status != "satisfied"}
+
+
 def validate_video(payload):
     """Validate segment structure and, when present, the compiled seven-section body."""
     if not isinstance(payload, dict):
-        return {"status": "ERROR", "diagnostics": [_diag("INVALID_INPUT", "object required")],
-                "coverage": {}}
+        return _contract_video_result({
+            "status": "ERROR", "diagnostics": [_diag("INVALID_INPUT", "object required")],
+            "coverage": {}})
     segment_result = validate_segment(payload)
     diagnostics = list(segment_result["diagnostics"])
     result = {"segment": segment_result, "capacity_match": segment_result.get("capacity_match")}
@@ -588,6 +621,7 @@ def validate_video(payload):
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
     return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK",
+            "capacity_gate": capacity_gate(result.get("capacity_match")),
             "result": result, "diagnostics": diagnostics,
             "coverage": {"segments": segment_result["coverage"].get("segments", 0),
                          "spans": segment_result["coverage"].get("spans", 0),
@@ -604,21 +638,25 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
 
     diagnostics = []
     if not isinstance(payload, dict) or not isinstance(payload.get("scope"), dict):
-        return {"status": "ERROR", "diagnostics": [_diag("MISSING_SCOPE", "P12 scope is required")],
-                "coverage": {"shots": 0, "phases": 0, "assets": 0}}
+        return _contract_video_result({
+            "status": "ERROR", "diagnostics": [_diag("MISSING_SCOPE", "P12 scope is required")],
+            "coverage": {"shots": 0, "phases": 0, "assets": 0}})
     scope = payload["scope"]
     segment = payload.get("segment")
     if not isinstance(segment, dict):
-        return {"status": "ERROR", "diagnostics": [_diag("MISSING_SEGMENT", "P12 segment object is required")],
-                "coverage": {"shots": 0, "phases": 0, "assets": 0}}
+        return _contract_video_result({
+            "status": "ERROR", "diagnostics": [_diag("MISSING_SEGMENT", "P12 segment object is required")],
+            "coverage": {"shots": 0, "phases": 0, "assets": 0}})
     base_result = validate_segment(payload)
     if base_result["status"] == "ERROR":
-        return {"status": "ERROR", "diagnostics": base_result["diagnostics"],
-                "coverage": {"shots": 0, "phases": 0, "assets": 0}}
+        return _contract_video_result({
+            "status": "ERROR", "diagnostics": base_result["diagnostics"],
+            "coverage": {"shots": 0, "phases": 0, "assets": 0}})
     diagnostics.extend(base_result["diagnostics"])
     if not isinstance(records, list):
-        return {"status": "ERROR", "diagnostics": [_diag("INVALID_PROJECT_RECORDS", "records must be a list")],
-                "coverage": {"shots": 0, "phases": 0, "assets": 0}}
+        return _contract_video_result({
+            "status": "ERROR", "diagnostics": [_diag("INVALID_PROJECT_RECORDS", "records must be a list")],
+            "coverage": {"shots": 0, "phases": 0, "assets": 0}})
 
     def resolve(ref, label, kinds, allow_shared=False):
         if not isinstance(ref, dict):
@@ -807,11 +845,17 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
 
     errors = [item for item in diagnostics if item["severity"] == "error"]
     warnings = [item for item in diagnostics if item["severity"] == "warning"]
-    return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK", "diagnostics": diagnostics,
-            "coverage": {"shots": len(segment.get("ordered_spans", [])) if isinstance(segment, dict) else 0,
-                         "phases": sum(len(x.get("phase_refs", [])) for x in segment.get("ordered_spans", [])
-                                       if isinstance(x, dict)) if isinstance(segment, dict) else 0,
-                         "assets": asset_count}}
+    result = {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK", "diagnostics": diagnostics,
+              "coverage": {"shots": len(segment.get("ordered_spans", [])) if isinstance(segment, dict) else 0,
+                           "phases": sum(len(x.get("phase_refs", [])) for x in segment.get("ordered_spans", [])
+                                         if isinstance(x, dict)) if isinstance(segment, dict) else 0,
+                           "assets": asset_count}}
+    try:
+        from production_gate_contract import enrich_envelope
+        enrich_envelope(result, owner_hint="shot-prompt-design")
+    except ImportError:
+        pass
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -992,6 +1036,35 @@ def _unprotected_positions(text, token, spans):
         start = found + 1
 
 
+def _phase_time_windows(subject_text):
+    """Return only time windows declared as shot phases, not dialogue windows.
+
+    Phase syntax is the window directly after 镜内相位, followed by a colon and
+    text; further phase windows continue after a semicolon with the same
+    time-window-colon shape. A dialogue beat has its speaker text between the
+    window and the quote colon, so it cannot be counted as a phase.
+    """
+    marker = subject_text.find("镜内相位")
+    if marker < 0:
+        return []
+    text = subject_text[marker + len("镜内相位"):]
+    found, cursor = [], 0
+    for window in _scan_time_windows(text):
+        between = text[cursor:window["start"]]
+        after = text[window["end"]:].lstrip()
+        if not found:
+            if between.strip() or not after.startswith(("：", ":")):
+                continue
+        else:
+            if not between.strip().startswith(("：", ":")) or not between.rstrip().endswith(("；", ";")):
+                continue
+            if not after.startswith(("：", ":")):
+                continue
+        found.append(window)
+        cursor = window["end"]
+    return found
+
+
 def _scan_time_windows(text):
     """Read segment-local time windows written as clock or decimal-second ranges."""
     found = []
@@ -1068,8 +1141,24 @@ def parse_timeline_section(body, protected_texts=None):
     return shots
 
 
+_SPEECH_STAGE_DIRECTION = re.compile(r"[（(【\[][^（）()【】\[\]]*[）)】\]]")
+
 def _speech_char_count(text):
-    return len(re.findall(r"[0-9A-Za-z\u4e00-\u9fff]", text))
+    """Count spoken units: CJK/kana/hangul characters and non-CJK word tokens.
+
+    Bracketed stage directions are not spoken text. Non-CJK languages must not
+    be measured per Latin letter (which falsely inflates words-per-rate checks).
+    """
+    text = _SPEECH_STAGE_DIRECTION.sub("", text or "")
+    units = 0
+    for token in re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)*", text):
+        cjk = sum(1 for ch in token if ("\u3040" <= ch <= "\u30ff" or "\u3400" <= ch <= "\u9fff"
+                                              or "\uac00" <= ch <= "\ud7af" or "\uf900" <= ch <= "\ufaff"))
+        units += cjk if cjk else 1
+        if cjk and cjk < len(token):
+            units += 1
+    units += len(re.findall(r"\d+(?:[.,]\d+)?", text))
+    return units
 
 
 def _normalise_compare(text):
@@ -1080,7 +1169,7 @@ def _compare_either(actual, expected):
     if not expected:
         return True
     left, right = _normalise_compare(actual), _normalise_compare(expected)
-    return bool(left) and (left in right or right in left)
+    return bool(left) and left == right
 
 
 def validate_timeline_mapping(timeline, shot_map, duration_ms, cameras=None):
@@ -1118,10 +1207,16 @@ def validate_timeline_mapping(timeline, shot_map, duration_ms, cameras=None):
         if not isinstance(shot.get("phase_refs"), list) or not isinstance(shot.get("professional_refs"), list):
             _p12("P12_SHOT_MAP_INVALID", "phase_refs / professional_refs 须为数组")
         if shot["phase_refs"]:
-            # A shot carrying local phases must show its explicit phase
-            # sub-timecodes inside the same shot line, never as another shot.
-            if len(_scan_time_windows(line.get("raw", ""))) <= 1:
+            # A shot carrying local phases must show its explicit phase sub-timecodes
+            # after the 镜内相位 marker inside this shot; dialogue windows do not count.
+            subject_text = line.get("subject") or line.get("raw", "")
+            phase_windows = _phase_time_windows(subject_text)
+            if len(phase_windows) < len(shot["phase_refs"]):
                 _p12("P12_PHASE_TIMECODE_MISSING", "镜内相位需写具体局部时码: " + str(shot["phase_refs"]))
+            elif any(window["start_ms"] < line["start_ms"] or window["end_ms"] > line["end_ms"]
+                     for window in phase_windows):
+                _p12("P12_PHASE_TIMECODE_OUT_OF_SHOT",
+                     "镜内相位时码须落在本镜本地时域内: " + shot["shot_ref"])
         if cameras is not None:
             camera = cameras.get(shot["shot_ref"])
             if camera is None:
@@ -1506,22 +1601,114 @@ def _speaker_identities(rows):
     return identities
 
 
+def _allows_six_rate(beat):
+    """Allow the 6-character rate only for an explicitly declared ordinary, terse,
+    performance-unspecified minor line. Keywords alone (or negated claims) cannot
+    grant the higher rate; the read-aloud beat must state all three attributes."""
+    if (not isinstance(beat, str) or "次要对白" not in beat or "短促" not in beat
+            or "普通" not in beat):
+        return False
+    if not any(term in beat for term in ("无指定演法", "未指定演法", "无指定表演", "未指定表演")):
+        return False
+    for match in re.finditer("次要对白", beat):
+        before = beat[max(0, match.start() - 8):match.start()]
+        if re.search(r"(?:不是|并非|不属于|不算|非)\s*$", before):
+            return False
+    if re.search(r"(?:不|非|并非|不是|未)\s*(?:是)?(?:普通|短促)", beat):
+        return False
+    return True
+
+
 def _speaker_at(prefix, identities):
+    """Prefer the named speaker in the last clause; ignore named addressees.
+
+    Inline beats say e.g. "林晚……朝周砚说：". The addressee after 朝/向/对
+    is not the speaker; a different name in the last clause (e.g. "A看B，B说：")
+    is. If the last clause has no eligible name, fall back to the earliest
+    eligible name rather than a later listener mention.
+    """
+    import re
     candidates = []
     for identity_id, names in identities.items():
         for name in names:
-            position = prefix.find(name)
-            if position >= 0:
-                candidates.append((position, -len(name), identity_id))
+            for match in re.finditer(re.escape(name), prefix):
+                before = prefix[max(0, match.start() - 6):match.start()]
+                if re.search(r"(?:朝|向|对|跟|同|冲|望着|望向|看向|看着|盯着)\s*$", before):
+                    continue
+                candidates.append((match.start(), len(name), identity_id))
     if not candidates:
         return None
-    candidates.sort()
-    best = candidates[0]
-    if any(item[0] == best[0] and item[1] == best[1] and item[2] != best[2]
-           for item in candidates[1:]):
+    last_boundary = max((prefix.rfind(ch) for ch in "。；！？，,;！？\n"), default=-1)
+    local = [item for item in candidates if item[0] > last_boundary]
+    pool = local or candidates
+    best = min(pool, key=lambda item: (item[0], -item[1]))
+    if any(item[0] == best[0] and item[1] == best[1] and item[2] != best[2] for item in pool):
         return None
     return best[2]
 
+
+def _script_quote_spans(text):
+    """Find outer quoted spans, allowing nested quoted speech inside a line."""
+    pairs = {"“": "”", "「": "」", "『": "』"}
+    opened, spans, ascii_start = [], [], None
+    for index, char in enumerate(text):
+        if char in pairs:
+            opened.append((char, pairs[char], index))
+        elif opened and char == opened[-1][1]:
+            _, _, start = opened.pop()
+            if not opened:
+                spans.append((start, index))
+        elif char == '"' and not opened:
+            if ascii_start is None:
+                ascii_start = index
+            else:
+                spans.append((ascii_start, index))
+                ascii_start = None
+    return spans
+
+
+def _script_dialogue_sources(script_text, identities):
+    """Return quoted/unquoted script utterances paired with their local speaker.
+
+    A raw substring or a name anywhere in the prompt is not source evidence.
+    The speaker comes from the local narration immediately before the quote;
+    an unattributed or wrong-speaker occurrence cannot authenticate dialogue.
+    """
+    if not isinstance(script_text, str) or not script_text.strip():
+        return []
+    found = []
+    for start, end in sorted(_script_quote_spans(script_text)):
+        body = script_text[start + 1:end]
+        line_start = script_text.rfind("\n", 0, start) + 1
+        prefix = script_text[line_start:start]
+        if not re.search(r"[：:]\s*$", prefix):
+            continue
+        found.append((_speaker_at(prefix, identities), body))
+    for line in script_text.splitlines():
+        plain = re.match(r"^\s*(?P<prefix>[^：:]{1,80})[：:]\s*(?P<body>.+?)\s*$", line)
+        if plain is None or re.match(r"^[\"“「『]", plain.group("body")):
+            continue
+        speaker = _speaker_at(plain.group("prefix"), identities)
+        if speaker is not None:
+            found.append((speaker, plain.group("body")))
+    return found
+
+
+def _validate_dialogue_source(dialogue_sources, original, speaker_id, event_label):
+    def compact(text):
+        return re.sub(r"\s+", "", text or "")
+    wanted = compact(original)
+    hits = [speaker for speaker, body in dialogue_sources if wanted and wanted in compact(body)]
+    if not hits:
+        _p12("P12_DIALOGUE_NOT_IN_SCRIPT", event_label + "：原文不在正式剧本的对白中：" + original[:60])
+    elif speaker_id is not None and speaker_id in hits:
+        return
+    elif any(speaker is not None for speaker in hits):
+        _p12("P12_DIALOGUE_SOURCE_SPEAKER_MISMATCH",
+             event_label + "：正式剧本对白的说话人与声音记录不符")
+    else:
+        _p12("P12_DIALOGUE_SOURCE_UNVERIFIED",
+             event_label + "：正式剧本中的对白无法唯一定位说话人")
 
 def _expected_voice_row(payload, rows):
     for key in ("voice_profile_ref", "speaker_ref"):
@@ -1780,14 +1967,18 @@ def _validate_sound_events(segment, rows, timeline, shot_map, script_text=None,
 
     label = ("段 %s / " % segment_id) if segment_id else ""
     dialogue_events = [event for event in events if event["category"] in _DIALOGUE_CATEGORIES]
+    identities = _speaker_identities(rows)
+    dialogue_sources = _script_dialogue_sources(script_text, identities) if script_text is not None else None
     generated, post = [], []
     for event in dialogue_events:
         original = event["original"]
         if not isinstance(original, str) or not original.strip():
             _p12("P12_SOUND_EVENT_TEXT_MISSING", event["row"]["id"])
         event_label = label + "事件 " + str(event["row"]["id"])
-        if script_text is not None and original not in script_text:
-            _p12("P12_DIALOGUE_NOT_IN_SCRIPT", event_label + "：原文不在正式剧本：" + original[:60])
+        if dialogue_sources is not None:
+            voice_row = _expected_voice_row(event["payload"], rows)
+            _validate_dialogue_source(dialogue_sources, original,
+                                      voice_row["id"] if voice_row is not None else None, event_label)
         shot_ref = event["payload"].get("shot_ref") or event["payload"].get("source_ref")
         interval = event["interval"]
         matches = [i for i in range(len(shot_map))
@@ -1836,7 +2027,6 @@ def _validate_sound_events(segment, rows, timeline, shot_map, script_text=None,
                 position = found + len(original)
         occurrences[original] = items
 
-    identities = _speaker_identities(rows)
     for event in generated:
         voice_row = _expected_voice_row(event["payload"], rows)
         if voice_row is None or voice_row["id"] not in identities:
@@ -1892,18 +2082,16 @@ def _validate_sound_events(segment, rows, timeline, shot_map, script_text=None,
                      event["event_label"] + "：发声窗 " + window_text + " 内 %d 字 / %.3fs（%.2f 字/秒）超过上限"
                      % (characters, seconds, rate))
             if rate > 4.5 + 1e-9:
-                allowed = any(word in beat for word in
-                              ("6字/秒", "6字／秒", "6 字/秒", "次要对白", "次要", "无指定演法", "未指定演法"))
+                allowed = _allows_six_rate(beat)
                 if not allowed:
                     _p12("P12_DIALOGUE_BUDGET_RATE",
-                         event["event_label"] + "：超过4.5字/秒须为普通短促且无指定演法的次要对白")
+                         event["event_label"] + "：超过4.5字/秒须明确写普通、短促且未指定演法的次要对白；关键词不能豁免")
             for found in re.finditer(r"([0-9]+(?:\.[0-9]+)?)\s*字\s*[/／]\s*秒", beat):
                 value = float(found.group(1))
                 if value < 4.5 - 1e-9 or value > 6.0 + 1e-9:
                     _p12("P12_DIALOGUE_BUDGET_RATE", "字/秒初估须在允许区间内：" + found.group(0))
-                if value > 4.5 + 1e-9 and not any(word in beat for word in
-                                                  ("次要对白", "次要", "无指定演法", "未指定演法")):
-                    _p12("P12_DIALOGUE_BUDGET_RATE", "只有普通短促无指定演法的次要对白才可用6字/秒")
+                if value > 4.5 + 1e-9 and not _allows_six_rate(beat):
+                    _p12("P12_DIALOGUE_BUDGET_RATE", "只有明确普通、短促且未指定演法的次要对白才可用6字/秒")
             stats.append({"shot": shot_line["number"], "event": event["row"]["id"],
                           "characters": characters, "window_ms": [event["interval"]["start_ms"],
                                                                  event["interval"]["end_ms"]],

@@ -110,11 +110,13 @@ def boundary_setup():
     refs = [{"scope": scope, "artifact_id": node["artifact_id"], "revision": node["revision"], "record_id": node["record_id"]} for node in nodes]
     def endpoint(which):
         return {"segment_ref": refs[which], "shot_ref": nodes[which]["payload"]["segment"]["shot_map"][0]["shot_ref"],
-                "sound_event_ref": sound_ref(scope, "SOUND-1"), "window": {"domain": "segment:x", "start_ms": 0, "end_ms": 6000}}
+                "sound_event_ref": sound_ref(scope, "SOUND-1"), "window": {"domain": "segment:" + nodes[which]["record_id"], "start_ms": 0, "end_ms": 6000}}
     bridge = {"mode": "j_cut", "owner": "post", "lead_ms": 500, "from": endpoint(0), "to": endpoint(1)}
     edit = {"scope": scope, "artifact_id": "p13-boundaries", "revision": "boundary-r1", "record_id": "EDIT-B1",
             "payload": {"kind": "edit_link", "from_span": "SEG000101", "to_span": "SEG000102", "sound_event_ref": sound_ref(scope, "SOUND-1"), "bridge": bridge}}
-    data["source_catalog"].extend(nodes + [edit])
+    sound_event = {"scope": scope, "artifact_id": "p13-source", "revision": "r1", "record_id": "SOUND-1",
+                   "kind": "sound_event", "payload": {"owner": "post"}}
+    data["source_catalog"].extend(nodes + [edit, sound_event])
     pair1 = {"id": "B1", "from_ref": refs[0], "to_ref": refs[1], "kinds": ["hidden_seam", "reaction_cut"],
         "exit": "门开三分之一，右手仍握门环。", "entry": "同一门态，右手未换；从该进度续推。",
         "allowed_changes": ["换到更近景别", "不要重放动作"], "text_evidence": "两段正文与批准镜序一致。",
@@ -127,6 +129,20 @@ def boundary_setup():
     data["continuity_review"] = {"ordered_nodes": refs, "pairs": [pair1, pair2]}
     return data
 
+
+
+class BridgeEndpointContractTests(unittest.TestCase):
+    def test_bridge_endpoints_must_match_edit_link_spans_and_window_domain(self):
+        data, indexed = bridge_setup()
+        edit = next(row for row in data["records"] if row["id"] == "EDIT-1")
+        edit["payload"]["from_span"] = "SEG-3"
+        codes = {d["code"] for d in validate_audio_sources(data, indexed)["diagnostics"]}
+        self.assertIn("SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH", codes)
+        data, indexed = bridge_setup()
+        edit = next(row for row in data["records"] if row["id"] == "EDIT-1")
+        edit["payload"]["bridge"]["from"]["window"]["domain"] = "segment:SEG-2"
+        codes = {d["code"] for d in validate_audio_sources(data, indexed)["diagnostics"]}
+        self.assertIn("SOUND_BRIDGE_WINDOW_DOMAIN_MISMATCH", codes)
 
 class BoundaryReviewTests(unittest.TestCase):
     def test_ordered_pair_review_and_no_bridge_hard_cut_pass_compile(self):
@@ -144,6 +160,19 @@ class BoundaryReviewTests(unittest.TestCase):
         self.assertIn("BOUNDARY_PAIR_DUPLICATE", {d["code"] for d in validate_package(data)["diagnostics"]})
         data = boundary_setup(); data["continuity_review"]["pairs"][0]["from_ref"]=data["continuity_review"]["ordered_nodes"][1]
         self.assertIn("BOUNDARY_PAIR_NOT_ADJACENT", {d["code"] for d in validate_package(data)["diagnostics"]})
+
+    def test_missing_multi_segment_review_and_partial_nodes_are_rejected(self):
+        data = boundary_setup(); data.pop("continuity_review")
+        result = validate_package(data)
+        codes = {d["code"] for d in result["diagnostics"]}
+        self.assertIn("CONTINUITY_REVIEW_REQUIRED", codes)
+        diagnostic = next(d for d in result["diagnostics"] if d["code"] == "CONTINUITY_REVIEW_REQUIRED")
+        self.assertEqual(diagnostic["gate_id"], "P14-CONTINUITY-REVIEW")
+        self.assertIn("required_method", diagnostic)
+        data = boundary_setup()
+        data["continuity_review"]["ordered_nodes"].pop()
+        codes = {d["code"] for d in validate_package(data)["diagnostics"]}
+        self.assertIn("BOUNDARY_NODE_COVERAGE", codes)
 
     def test_missing_endpoint_and_wrong_version_are_rejected(self):
         data = boundary_setup(); del data["continuity_review"]["pairs"][0]["to_ref"]
@@ -163,6 +192,15 @@ class BoundaryReviewTests(unittest.TestCase):
         data["continuity_review"]["pairs"][0]["judgment"]="automatic_pass"
         self.assertIn("INVALID_BOUNDARY_JUDGMENT", {d["code"] for d in validate_package(data)["diagnostics"]})
 
+
+
+class PackageBridgeResolutionTests(unittest.TestCase):
+    def test_package_required_bridge_endpoints_are_resolved_not_only_shape_checked(self):
+        data = boundary_setup()
+        edit = next(row for row in data["source_catalog"] if row.get("record_id") == "EDIT-B1")
+        edit["payload"]["bridge"]["from"]["window"]["end_ms"] = 6500
+        codes = {d["code"] for d in validate_package(data)["diagnostics"]}
+        self.assertIn("SOUND_BRIDGE_RANGE_OUT_OF_BOUNDS", codes)
 
 if __name__ == "__main__":
     unittest.main()

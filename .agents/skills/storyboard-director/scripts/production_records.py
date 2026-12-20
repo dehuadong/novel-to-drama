@@ -907,7 +907,7 @@ def publish_pairs(config_path, new, staging, apply=False):
     import tempfile
     import shutil
     from pathlib import Path
-    from production_state import load_config, checked_state, protect_managed_context, lock
+    from production_state import load_config, checked_state, protect_managed_context, lock, authorize_accepted_changes
     from production_project import records
     path = Path(config_path).absolute()
     staging = Path(staging).resolve()
@@ -918,9 +918,7 @@ def publish_pairs(config_path, new, staging, apply=False):
         old = checked_state(data, read_json(root / data["state_file"]), root)
         checked_state(data, new)
         protect_managed_context(old, new)
-        accepted = {x["phase"]: x for x in old["phases"] if x["lifecycle"] == "accepted"}
-        if any(accepted.get(x["phase"], x) != x for x in new["phases"]):
-            fail("ACCEPTED_STATE_CHANGED", "explicit review required")
+        authorize_accepted_changes(old, new)
         old_by = {(a["workline"], a["artifact_id"]): a for a in old["artifacts"]}
         new_by = {(a["workline"], a["artifact_id"]): a for a in new["artifacts"]}
         if set(old_by) - set(new_by):
@@ -958,6 +956,17 @@ def publish_pairs(config_path, new, staging, apply=False):
             from production_state import atomic
             atomic(stage / data["state_file"], new, replace=True)
             checked_state(data, new, stage)
+            old_phases = {item["phase"]: item for item in old["phases"]}
+            newly_accepted = [item["phase"] for item in new["phases"]
+                              if item["lifecycle"] == "accepted"
+                              and old_phases.get(item["phase"], {}).get("lifecycle") != "accepted"]
+            if newly_accepted:
+                from production_validation import phase_acceptance_failures, acceptance_failure_detail
+                failures = []
+                for accepted_phase in newly_accepted:
+                    failures.extend(phase_acceptance_failures(stage / path.name, data, new, accepted_phase))
+                if failures:
+                    fail("ACCEPTANCE_GATE_FAILED", acceptance_failure_detail(failures))
             verify_figure_history(root, old["artifacts"], stage, new["artifacts"])
             # Validate every workline using a config located in the staged root.
             # Absolute read-only script refs remain identical; temporarily validate

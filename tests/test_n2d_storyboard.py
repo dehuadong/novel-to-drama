@@ -324,6 +324,9 @@ class StoryboardStructureTests(unittest.TestCase):
         result = validate(payload)
         self.assertEqual(result["status"], "ERROR")
         self.assertIn("INVALID_REFERENCE_LIST", {d["code"] for d in result["diagnostics"]})
+        diagnostic = next(d for d in result["diagnostics"] if d["code"] == "INVALID_REFERENCE_LIST")
+        self.assertEqual(diagnostic["gate_id"], "P11-REFERENCE-SHAPES")
+        self.assertIn("required_method", diagnostic)
         payload = self.build_payload()
         payload["state_events"][0]["instance_ref"] = []
         result = validate(payload)
@@ -333,3 +336,12 @@ class StoryboardStructureTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StoryboardScriptRefsCase(unittest.TestCase):
+    def test_blank_script_refs_are_rejected(self):
+        payload = StoryboardStructureTests().build_payload()
+        payload["beats"][0]["script_refs"] = [""]
+        result = validate(payload)
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("INVALID_SCRIPT_MAPPING", {d["code"] for d in result["diagnostics"]})

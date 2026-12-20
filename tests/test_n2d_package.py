@@ -157,10 +157,11 @@ class PackageCoverageTests(unittest.TestCase):
             {"id": "excluded", "status": "not_applicable"}
         ])
         result = validate_package(data)
-        self.assertEqual(result["status"], "OK")
+        self.assertEqual(result["status"], "PARTIAL")
         self.assertEqual(result["coverage"]["not_provided"], 1)
         self.assertEqual(result["coverage"]["not_applicable"], 1)
         self.assertEqual(result["coverage"]["missing"], 0)
+        self.assertIn("TARGET_NOT_PROVIDED", {d["code"] for d in result["diagnostics"]})
 
     def test_unindexed_source_is_partial_not_missing_or_not_applicable(self):
         validation = validate_package(package_input())
@@ -294,6 +295,7 @@ class PackageCoverageTests(unittest.TestCase):
             run=subprocess.run(args,capture_output=True,text=True)
             self.assertEqual(run.returncode,0,run.stdout)
             envelope=json.loads(run.stdout)
+            self.assertEqual(envelope["result"]["package_validation"]["status"], "OK")
             self.assertEqual(envelope["coverage"]["covered"],2)
             self.assertEqual(envelope["coverage"]["referenced"],2)
             evidence=pair(root,"P11","professional_review","review","reviews/SC000001.md",[rec("REVIEW",
@@ -339,6 +341,25 @@ class PackageCoverageTests(unittest.TestCase):
             self.assertEqual(output.read_text(encoding="utf-8"), "previous valid package")
             self.assertEqual({p.name for p in Path(tmp).iterdir()}, {"in.json", "out.txt"})
 
+
+
+    def test_registered_package_path_calls_validate_package_and_rejects_its_error(self):
+        from unittest.mock import patch
+        from production_state import ConfigError
+        from production_compile import compile_registered
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args, state, asset = self.registered_package(root)
+            config = args[args.index("--config") + 1]
+            result, _ = compile_registered("package", config, "line-a", "DELIVERY", "MANIFEST")
+            self.assertEqual(result["package_validation"]["status"], "OK")
+            error = {"status": "ERROR", "coverage": {},
+                     "diagnostics": [{"code": "TEST_COVERAGE_GAP", "severity": "error"}]}
+            with patch("production_package.validate_package", return_value=error):
+                with self.assertRaises(ConfigError) as raised:
+                    compile_registered("package", config, "line-a", "DELIVERY", "MANIFEST")
+            self.assertEqual(raised.exception.code, "PACKAGE_STRUCTURE_INVALID")
+            self.assertIn("TEST_COVERAGE_GAP", str(raised.exception))
 
 if __name__ == "__main__":
     unittest.main()

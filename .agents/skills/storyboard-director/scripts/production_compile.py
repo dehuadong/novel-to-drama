@@ -216,33 +216,16 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
     raise ConfigError("UNSUPPORTED_COMPILE_KIND", str(kind))
 
 
-def registered_video_payload(row, rows, data, prompt, index_diagnostics=None):
+def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *, decisions=None):
     """Build the existing segment validation input from the single registered wiring record.
 
     Prompt text stays in the selected Markdown block: no copied sections or JSON prompt.
     """
     from production_project import reference_targets
     from production_resources import resolve_video_model
-    from production_video import validate_segment, validate_segment_sources, segment_capacity_match, VideoCapacityError
+    from production_decisions import require_video_model_decision
+    from production_video import validate_segment, validate_segment_sources, segment_capacity_match, VideoCapacityError, capacity_failure_code, capacity_gate
     p = row["payload"]
-    boundary_targets = []
-    for key in ("entry_state_ref", "exit_state_ref"):
-        ref = p.get(key)
-        matches, error = reference_targets(ref, data["production_project_id"], rows) if isinstance(ref, dict) else ([], "invalid_ref")
-        if error or len(matches) != 1 or matches[0]["kind"] != "storyboard":
-            raise ConfigError("VIDEO_SOURCE_INVALID", key + ": must resolve to one storyboard record")
-        target = matches[0]
-        version = target["version"]
-        if (target["scope"] != row["scope"] or ref.get("revision") != version.get("revision")
-                or (ref.get("sha256") is not None and ref.get("sha256") != version.get("sha256"))):
-            raise ConfigError("VIDEO_SOURCE_INVALID", key + ": storyboard scope/revision mismatch")
-        boundary_targets.append(target)
-    boundary_ids = {(item["id"], item["version"]["revision"]) for item in boundary_targets}
-    if len(boundary_ids) != 1:
-        raise ConfigError("VIDEO_SOURCE_INVALID", "entry_state_ref and exit_state_ref must resolve to one storyboard source")
-    declared_sources = p.get("source_versions")
-    if isinstance(declared_sources, dict) and declared_sources.get("storyboard") != boundary_targets[0]["version"]["revision"]:
-        raise ConfigError("VIDEO_SOURCE_INVALID", "source_versions.storyboard must match the resolved storyboard revision")
     wiring, error = reference_targets(p["reference_plan_ref"], data["production_project_id"], rows)
     if error or len(wiring) != 1 or wiring[0]["kind"] != "reference_plan":
         raise ConfigError("REFERENCE_PLAN_UNRESOLVED", row["id"])
@@ -251,6 +234,8 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None):
         raise ConfigError("REFERENCE_PLAN_SEGMENT_MISMATCH", row["id"])
     segment = {**p, "reference_plan": plan["reference_plan"], "reference_bindings": plan["reference_bindings"]}
     selection = resolve_video_model(segment.get("model_key"), explicit_source="segment_explicit", project_config=data)
+    if isinstance((data.get("production_spec") or {}).get("video_model"), dict):
+        require_video_model_decision(data, decisions)
     if selection["key"] is not None:
         segment["model_key"] = selection["key"]
     elif segment.get("model_key") is None:
@@ -259,7 +244,8 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None):
     if isinstance(p.get("source_versions"), dict):
         payload["source_versions"] = p["source_versions"]
     else:
-        payload["source_versions"] = {"storyboard": boundary_targets[0]["version"]["revision"]}
+        entry_ref = p.get("entry_state_ref")
+        payload["source_versions"] = {"storyboard": entry_ref.get("revision") if isinstance(entry_ref, dict) else None}
     validation = validate_segment(payload)
     capacity = segment_capacity_match(segment, selection["capabilities"], prompt_characters=len(prompt))
     adapter = {k: v for k, v in selection.items() if k != "capabilities"}
@@ -276,7 +262,7 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None):
         error.adapter_selection=adapter
         raise error
     if capacity["status"] != "satisfied":
-        error = VideoCapacityError("VIDEO_CAPACITY_NOT_SATISFIED",
+        error = VideoCapacityError(capacity_failure_code(capacity["status"]),
                                    "capacity_match.status=" + capacity["status"], capacity)
         error.scope = row["scope"]
         error.adapter_selection = adapter
@@ -285,8 +271,9 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None):
         raise ConfigError("VIDEO_STRUCTURE_INVALID", str(validation["diagnostics"]))
     source_check = validate_segment_sources(payload, rows, index_diagnostics)
     if source_check["status"] == "ERROR":
-        raise ConfigError("VIDEO_SOURCE_INVALID", ", ".join(
-            d["code"] for d in source_check["diagnostics"] if d.get("severity") == "error"))
+        raise ConfigError("VIDEO_SOURCE_INVALID", "; ".join(
+            "%s: %s" % (d["code"], d.get("detail", "")) for d in source_check["diagnostics"]
+            if d.get("severity") == "error"))
     # P11 may span scenes under the approved layout. Resolve by stable shot IDs, not a single-board restriction.
     shots = {}
     for board in rows:
@@ -308,16 +295,16 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None):
     for item in source_check["diagnostics"]:
         if item not in diagnostics:
             diagnostics.append(item)
-    return {"coverage":validation["coverage"],"cross_stage":{"status":source_check["status"],"coverage":source_check["coverage"]},"capacity_match":capacity,"adapter_selection":{k:v for k,v in selection.items() if k!="capabilities"},"diagnostics":diagnostics}
+    return {"coverage":validation["coverage"],"cross_stage":{"status":source_check["status"],"coverage":source_check["coverage"]},"capacity_match":capacity,"capacity_gate":capacity_gate(capacity),"adapter_selection":{k:v for k,v in selection.items() if k!="capabilities"},"diagnostics":diagnostics}
 
 
-def compile_registered(kind, config, workline, artifact, record):
+def compile_registered(kind, config, workline, artifact, record, *, state_override=None):
     """Read the frozen, registered professional text directly; I02 owns rendering policy."""
     from pathlib import Path
     from production_project import records, shared_with, build_graph, _declared_refs, is_script_ref
     from production_records import locator_text, digest
     from production_state import inside
-    data, root, rows, diagnostics = records(config, workline)
+    data, root, rows, diagnostics = records(config, workline, state_override=state_override)
     matches = [r for r in rows if r["scope"]["workline"] == workline
                and r["source_locator"]["artifact_id"] == artifact and r["id"] == record]
     if len(matches) != 1:
@@ -359,7 +346,7 @@ def compile_registered(kind, config, workline, artifact, record):
               {"path": str(machine), "sha256": row["record_sha256"]}]
     # Guard every registered source, not only the selected prompt, against overwrite.
     from production_state import read_json, script_path
-    state = read_json(root / data["state_file"])
+    state = state_override if state_override is not None else read_json(root / data["state_file"])
     for a in state["artifacts"]:
         if a["workline"] != workline and workline not in shared_with(a):
             continue
@@ -390,17 +377,31 @@ def compile_registered(kind, config, workline, artifact, record):
         if re.search(r"\[REF:|〔|〕|\{\{.*?\}\}|N2D-RECORD",prompt):
             raise ConfigError("UNRESOLVED_TEMPLATE_SLOT",record)
     if kind == "video":
-        result.update(registered_video_payload(row,rows,data,prompt, diagnostics))
+        result.update(registered_video_payload(row,rows,data,prompt, diagnostics,
+                                               decisions=state.get("decisions", [])))
         from production_video import validate_registered_delivery
         result["p12_contract"] = validate_registered_delivery(
             root, data, state, workline, row, prompt, rows, script_record.get("content"))
+    if kind == "audio":
+        from production_audio import validate_audio_sources
+        p13_rows = [r for r in rows if r.get("kind") in
+                    {"soundscape", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"}]
+        audio_payload = {"schema_version": 1, "scope": row["scope"], "records": p13_rows}
+        audio_check = validate_audio_sources(audio_payload, rows, diagnostics)
+        if audio_check["status"] == "ERROR":
+            raise ConfigError("AUDIO_SOURCE_INVALID", "; ".join(
+                "%s@%s: %s" % (d.get("code"), d.get("location", ""), d.get("detail", ""))
+                for d in audio_check["diagnostics"]))
+        result["audio_validation"] = audio_check
     if kind == "package":
         from production_project import reference_targets,is_script_ref
         from production_state import read_script
+        import json
+        script=read_script(root,data)
         resolved=[]
+        target_by_ref={}
         for r in row["payload"]["artifact_refs"]:
             if is_script_ref(r,data["production_project_id"]):
-                script=read_script(root,data)
                 if r["revision"]!=script["revision"] or r.get("sha256")!=script["sha256"]:
                     raise ConfigError("STALE_REFERENCE",str(r))
                 resolved.append({"artifact_id":"script-input","record_id":"SCRIPT","revision":script["revision"],"sha256":script["sha256"],"path":script["path"]})
@@ -409,13 +410,68 @@ def compile_registered(kind, config, workline, artifact, record):
             if error or len(matches)!=1:
                 raise ConfigError(error or "REFERENCE_NOT_UNIQUE",str(r))
             target=matches[0]
+            target_by_ref[json.dumps(r,sort_keys=True,ensure_ascii=False)]=target
             resolved.append(target["source_locator"]|target["version"])
         for source in resolved:
             if source not in result["sources"]:
                 result["sources"].append(source)
         result["coverage"]={"referenced":len(resolved),"covered":len(row["payload"]["coverage"]["target_map"]),"declared":row["payload"]["coverage"]}
+        # R-01 package half: recompute the actual coverage/manifest gate from the
+        # registered record through the one package validator. The delivery
+        # manifest is a flat ref list; normalize it into validate_package's
+        # explicit target/batch/source view without inventing target statuses.
+        from production_package import validate_package
+        import json as _json
+        expected=row["payload"]["coverage"]["expected_target_ids"]
+        mapping=row["payload"]["coverage"]["target_map"]
+        grouped={}
+        for target_id in expected:
+            for ref in mapping.get(target_id, []):
+                key=_json.dumps(ref,sort_keys=True,ensure_ascii=False)
+                slot=grouped.setdefault(key,{"ref":ref,"targets":[],"text":None})
+                if target_id not in slot["targets"]:
+                    slot["targets"].append(target_id)
+                if slot["text"] is None:
+                    if is_script_ref(ref,data["production_project_id"]):
+                        slot["text"]=script.get("content") or ""
+                    else:
+                        target=target_by_ref.get(key)
+                        if target is not None:
+                            path=inside(root,target["source_locator"]["path"])
+                            slot["text"]=locator_text(path.read_text(encoding="utf-8"),
+                                                      target["source_locator"]["locator"])[0]
+        catalog=[]
+        for key,slot in grouped.items():
+            ref=slot["ref"]
+            if is_script_ref(ref,data["production_project_id"]):
+                catalog.append({"scope":ref["scope"],"artifact_id":ref["artifact_id"],
+                                "revision":ref["revision"],"record_id":ref.get("record_id"),
+                                "sha256":ref.get("sha256",script["sha256"]),
+                                "kind":"script_input","payload":{"kind":"script_input"},
+                                "access":{"shared":False}})
+                continue
+            target=target_by_ref.get(key)
+            if target is None:
+                continue
+            catalog.append({"scope":ref["scope"],"artifact_id":ref["artifact_id"],
+                            "revision":ref["revision"],"record_id":ref.get("record_id"),
+                            "sha256":ref.get("sha256"),"kind":target["kind"],
+                            "payload":target["payload"],"access":target.get("access",{})})
+        package_input={"schema_version":1,"scope":row["scope"],"source_catalog":catalog,
+                       "expected_targets":[{"id":target_id,"status":"planned"} for target_id in expected],
+                       "ordered_batches":[{"id":"registered-delivery","target_ids":expected,
+                                           "artifact_refs":[{"covers_target_ids":slot["targets"],"ref":slot["ref"],
+                                                             "execution_text":slot["text"]}
+                                                            for slot in grouped.values()]}]}
+        package_validation=validate_package(package_input)
+        result["package_validation"]=package_validation
+        if package_validation["status"]=="ERROR":
+            raise ConfigError("PACKAGE_STRUCTURE_INVALID", ", ".join(
+                d["code"] for d in package_validation["diagnostics"] if d["severity"]=="error"))
+        if package_validation["diagnostics"]:
+            result["diagnostics"]=list(package_validation["diagnostics"])
         if row["payload"]["unverified_items"]:
-            result["diagnostics"]=[{"code":"DELIVERY_ITEMS_UNVERIFIED","severity":"warning","detail":row["payload"]["unverified_items"]}]
+            result.setdefault("diagnostics",[]).append({"code":"DELIVERY_ITEMS_UNVERIFIED","severity":"warning","detail":row["payload"]["unverified_items"]})
         result.update(acceptance_status="NOT_ACCEPTED",semantic_status="NEEDS_REVIEW",media_readiness="NOT_APPLICABLE")
 
     return result, guards

@@ -113,6 +113,10 @@
                 "confirmed",
                 "default_execution_path"
               ]
+            },
+            "decision_id": {
+              "type": "string",
+              "minLength": 1
             }
           }
         }

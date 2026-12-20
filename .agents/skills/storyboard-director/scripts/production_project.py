@@ -85,13 +85,14 @@ def review_records(config, workline):
     return data, root, [r for r in rows if r["kind"] == "professional_review"], diagnostics
 
 
-def records(config, workline, *, grants=None, include_reviews=False):
+def records(config, workline, *, grants=None, include_reviews=False, state_override=None):
     from production_records import read_pair, locator_text, workline as check_workline, validate_links
     check_workline(workline)
     data, root = load_config(config)
     if data["scope"].get("workline") not in (None,workline):
         raise ConfigError("PROJECT_SCOPE_MISMATCH",workline)
-    state = checked_state(data, read_json(inside(root, data["state_file"])), root, workline)
+    state = checked_state(data, state_override if state_override is not None else
+                          read_json(inside(root, data["state_file"])), root, workline)
     result, diagnostics, seen = [], [], set()
     if grants is None:
         grants = {}

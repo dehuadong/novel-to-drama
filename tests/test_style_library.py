@@ -191,12 +191,14 @@ class StyleLibraryTests(unittest.TestCase):
              "--task", "无打斗仙侠文戏"],
             capture_output=True, text=True,
         )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         payload = json.loads(result.stdout)
-        self.assertEqual(payload["status"], "OK")
+        self.assertEqual(payload["status"], "PARTIAL")
         self.assertEqual(payload["result"]["recommendation_status"], "UNRANKED")
         self.assertFalse(payload["result"]["decision_required"])
-        self.assertEqual(payload["diagnostics"], [])
+        self.assertEqual(payload["diagnostics"][0]["code"], "NO_EXPLICIT_METADATA_MATCH")
+        self.assertEqual(payload["diagnostics"][0]["gate_id"], "STYLE-RECOMMEND-UNRANKED")
+        self.assertIn("required_method", payload["diagnostics"][0])
 
     def test_recommend_cli_marks_only_real_selection_conflicts(self):
         result = subprocess.run(

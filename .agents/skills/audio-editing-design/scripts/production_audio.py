@@ -4,6 +4,14 @@ Consumes explicit indexed records; it never infers missing creative facts.
 """
 from production_state import ConfigError
 
+try:
+    from production_gate_contract import contract_result
+except ImportError:
+    def contract_result(function):
+        return function
+
+
+
 KINDS = ("voice_profile", "soundscape", "utterance", "sound_event", "edit_link", "bgm_cue")
 SECTION_TITLES = ("声音策略与生成/后期归属表", "逐句后期配音提示词",
                   "后期环境、动作与特殊音效提示词",
@@ -128,6 +136,7 @@ def validate_cue(p):
     return errors
 
 
+@contract_result
 def validate_audio(data):
     diagnostics = []
     if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data["schema_version"] != 1:
@@ -163,12 +172,15 @@ def validate_audio(data):
             diagnostics.append(_diag("DUPLICATE_RECORD", loc, str(key)))
         seen.add(key)
         required = {
-            "voice_profile": {"character_ref": str},
+            "voice_profile": {"script_ref": dict, "speaker_kind": str, "voice_state": str,
+                              "description_locator": dict, "lock_locator": dict, "audio_refs": list},
             "soundscape": {"style_ref": dict, "palette_locator": dict},
-            "utterance": {"script_locator": dict, "speaker_ref": str, "original_text": str},
-            "sound_event": {"source_ref": str, "interval": dict},
-            "edit_link": {"from_span": str, "to_span": str},
-            "bgm_cue": {},
+            "utterance": {"sound_event_ref": dict, "speaker_ref": dict, "voice_profile_ref": dict,
+                          "script_ref": dict, "original_text": str, "interval": dict,
+                          "performance_locator": dict},
+            "sound_event": {"owner": str, "source_ref": str, "interval": dict},
+            "edit_link": {"sound_event_ref": dict, "from_span": str, "to_span": str},
+            "bgm_cue": {"sound_event_ref": dict},
         }[row["kind"]]
         for field, expected in required.items():
             value = payload.get(field)
@@ -188,7 +200,7 @@ def validate_audio(data):
                 diagnostics.append(_diag("INVALID_INTERVAL_STATUS", f"{loc}.interval.status"))
     seen_bridges = {}
     for index, row in enumerate(rows):
-        if not isinstance(row, dict) or row.get("kind") != "edit_link":
+        if not isinstance(row, dict) or (row.get("kind") or (row.get("payload") or {}).get("kind")) != "edit_link":
             continue
         payload = row.get("payload", {})
         bridge = payload.get("bridge") if isinstance(payload, dict) else None
@@ -288,7 +300,8 @@ def _bridge_ref_match(ref, kind, indexed_records):
     """Return (matched row or None, version_mismatch flag)."""
     if not isinstance(ref, dict):
         return None, False
-    candidates = [row for row in indexed_records if isinstance(row, dict) and row.get("kind") == kind]
+    candidates = [row for row in indexed_records if isinstance(row, dict)
+                  and (row.get("kind") or (row.get("payload") or {}).get("kind")) == kind]
     matches = [row for row in candidates if row.get("scope") == ref.get("scope")
                and row.get("source_locator", {}).get("artifact_id") == ref.get("artifact_id")
                and row.get("id") == ref.get("record_id")
@@ -301,13 +314,14 @@ def _bridge_ref_match(ref, kind, indexed_records):
     return None, bool(any_version)
 
 
+@contract_result
 def validate_audio_bridges(payload, indexed_records):
     """Resolve structured P13 sound bridges to the actual segment, shot and event endpoints."""
     diagnostics = []
     if not isinstance(payload, dict) or not isinstance(indexed_records, list):
         return diagnostics
     for index, row in enumerate(payload.get("records", [])):
-        if not isinstance(row, dict) or row.get("kind") != "edit_link":
+        if not isinstance(row, dict) or (row.get("kind") or (row.get("payload") or {}).get("kind")) != "edit_link":
             continue
         item = row.get("payload", {})
         bridge = item.get("bridge") if isinstance(item, dict) else None
@@ -322,6 +336,14 @@ def validate_audio_bridges(payload, indexed_records):
             if segment is None:
                 diagnostics.append(_diag("SOUND_BRIDGE_SOURCE_VERSION_MISMATCH" if stale else "SOUND_BRIDGE_SOURCE_UNRESOLVED", loc + ".segment_ref"))
             else:
+                segment_ref = endpoint.get("segment_ref", {})
+                if segment_ref.get("scope") != row.get("scope"):
+                    diagnostics.append(_diag("SOUND_BRIDGE_SCOPE_MISMATCH", loc + ".segment_ref"))
+                if segment_ref.get("record_id") != item.get("from_span" if side == "from" else "to_span"):
+                    diagnostics.append(_diag("SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH", loc + ".segment_ref", str(segment_ref.get("record_id"))))
+                window = endpoint.get("window")
+                if isinstance(window, dict) and window.get("domain") != "segment:" + str(segment_ref.get("record_id")):
+                    diagnostics.append(_diag("SOUND_BRIDGE_WINDOW_DOMAIN_MISMATCH", loc + ".window", str(window.get("domain"))))
                 segment_data = segment.get("payload", {}).get("segment", {})
                 shot_refs = set()
                 for shot in segment_data.get("shot_map", []) or []:
@@ -346,6 +368,7 @@ def validate_audio_bridges(payload, indexed_records):
     return diagnostics
 
 
+@contract_result
 def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
     """Validate P13 audio records against explicit P12 sound_refs in the scoped project index.
 
@@ -410,7 +433,8 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
                     continue
                 if row not in linked:
                     linked.append(row)
-    selected = list(linked) if has_refs else list(audio_rows)
+    same_workline_audio = [row for row in audio_rows if row.get("scope") == scope]
+    selected = list(linked) if has_refs else list(same_workline_audio)
     if has_refs:
         selected.extend(row for row in audio_rows if row.get("kind") == "bgm_cue"
                         and row.get("scope") == scope and row not in selected)

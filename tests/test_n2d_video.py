@@ -383,12 +383,12 @@ class SegmentValidationTests(unittest.TestCase):
         with patch("production_resources.model_capability", return_value=caps):
             with self.assertRaises(ConfigError) as error:
                 compile_video(data)
-            self.assertEqual(error.exception.code, "VIDEO_CAPACITY_NOT_SATISFIED")
+            self.assertEqual(error.exception.code, "VIDEO_CAPACITY_UNKNOWN")
             self.assertEqual(error.exception.capacity_match["status"], "unknown")
             checked = validate_video(data)
             self.assertEqual(checked["status"], "ERROR")
             self.assertIn("MODEL_TEXT_LIMIT_UNKNOWN", {d["code"] for d in checked["result"]["capacity_match"]["diagnostics"]})
-            self.assertIn("VIDEO_CAPACITY_NOT_SATISFIED", {d["code"] for d in checked["diagnostics"]})
+            self.assertIn("VIDEO_CAPACITY_UNKNOWN", {d["code"] for d in checked["diagnostics"]})
             self.assertNotIn("compiled", checked["result"])
 
     def test_known_model_media_and_duration_limits_remain_independent(self):
@@ -780,6 +780,24 @@ class VideoCLITests(unittest.TestCase):
             envelope = json.loads(result.stdout)
             self.assertEqual(envelope["operation"], "compile.video")
             self.assertEqual(envelope["result"]["semantic_status"], "NEEDS_REVIEW")
+            self.assertEqual(envelope["capacity_gate"]["status"], "PASS")
+            self.assertTrue(envelope["capacity_gate"]["passed"])
+
+    def test_failed_capacity_envelope_is_not_a_passing_top_level_verdict(self):
+        data = payload()
+        data["segment"]["model_key"] = "seedance25"
+        base = len(compile_video(data)["prompt"])
+        data["sections"]["画幅风格"] += "字" * (15001 - base)
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "segment.json"
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            result = self.run_cli("compile", "video", "--input", source)
+            self.assertEqual(result.returncode, 1)
+            envelope = json.loads(result.stdout)
+            self.assertEqual(envelope["capacity_gate"]["status"], "FAIL")
+            self.assertFalse(envelope["capacity_gate"]["passed"])
+            self.assertTrue(envelope["capacity_gate"]["blocking"])
+            self.assertIsNone(envelope["result"])
 
     def test_compile_video_stdin_text_output(self):
         result = self.run_cli("compile", "video", "--input", "-", "--format", "text",
@@ -869,7 +887,7 @@ class VideoCLITests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             body = json.loads(result.stdout)
             self.assertEqual(body["status"], "ERROR")
-            self.assertIn("VIDEO_CAPACITY_NOT_SATISFIED", {d["code"] for d in body["diagnostics"]})
+            self.assertIn("VIDEO_CAPACITY_PARTIAL", {d["code"] for d in body["diagnostics"]})
 
     def test_compile_reports_duplicate_json_key(self):
         result = self.run_cli("compile", "video", "--input", "-",
@@ -880,3 +898,117 @@ class VideoCLITests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class SpeechRateUnitTests(unittest.TestCase):
+    def test_speech_count_handles_languages_and_stage_directions(self):
+        from production_video import _speech_char_count
+        self.assertEqual(_speech_char_count("请坐（停顿）。"), 2)
+        self.assertEqual(_speech_char_count("Please sit down."), 3)
+        self.assertEqual(_speech_char_count("こんにちは"), 5)
+        self.assertEqual(_speech_char_count("안녕하세요"), 5)
+
+
+
+class CameraTextEqualityTests(unittest.TestCase):
+    def test_camera_fields_require_full_normalized_equality_not_substrings(self):
+        from production_video import validate_timeline_mapping
+        from production_state import ConfigError
+        shot_map = [{"local_shot_number": 1, "shot_ref": "SHOT-001",
+                     "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 1000},
+                     "phase_refs": [], "professional_refs": []}]
+        line = {"number": 1, "start_ms": 0, "end_ms": 1000, "size": "中景",
+                "focal": "50mm等效", "angle": "平视", "movement": "固定",
+                "purpose": "交代", "raw": ""}
+        cameras = {"SHOT-001": {"shot_size": "中景", "equivalent_focal_mm": 50,
+                                 "angle": "南侧略低平视", "movement": "固定", "purpose": "交代"}}
+        with self.assertRaises(ConfigError) as error:
+            validate_timeline_mapping([line], shot_map, 1000, cameras)
+        self.assertEqual(error.exception.code, "P12_SHOT_CAMERA_MISMATCH")
+
+
+
+class PhaseTimecodeTests(unittest.TestCase):
+    def test_phase_timecode_must_come_from_phase_marker_and_cover_phase_refs(self):
+        from production_video import validate_timeline_mapping
+        from production_state import ConfigError
+        shot_map = [{"local_shot_number": 1, "shot_ref": "SHOT-001",
+                     "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 6000},
+                     "phase_refs": ["PH1"], "professional_refs": []}]
+        line = {"number": 1, "start_ms": 0, "end_ms": 6000,
+                "size": "中景", "focal": "50mm等效", "angle": "平视", "movement": "固定",
+                "purpose": "交代", "raw": "",
+                "subject": "@甲说话 3.2–5.6s：“请坐。”"}
+        with self.assertRaises(ConfigError) as error:
+            validate_timeline_mapping([line], shot_map, 6000)
+        self.assertEqual(error.exception.code, "P12_PHASE_TIMECODE_MISSING")
+        line["subject"] = "镜内相位 00:01.000–00:02.000：@甲松手。@甲说话 3.2–5.6s：“请坐。”"
+        self.assertEqual(validate_timeline_mapping([line], shot_map, 6000)["shots"], 1)
+        line["subject"] = "镜内相位 00:00.200–00:06.200：@甲松手。"
+        with self.assertRaises(ConfigError) as error:
+            validate_timeline_mapping([line], shot_map, 6000)
+        self.assertEqual(error.exception.code, "P12_PHASE_TIMECODE_OUT_OF_SHOT")
+        line["subject"] = "镜内相位：@甲说话 3.2–5.6s：“请坐。”"
+        with self.assertRaises(ConfigError) as error:
+            validate_timeline_mapping([line], shot_map, 6000)
+        self.assertEqual(error.exception.code, "P12_PHASE_TIMECODE_MISSING")
+
+
+
+class SpeakerAttributionTests(unittest.TestCase):
+    def test_named_addressee_does_not_steal_dialogue(self):
+        from production_video import _speaker_at
+        identities = {"v1": {"林晚"}, "v2": {"周砚"}}
+        self.assertEqual(_speaker_at("林晚克制而急切，朝周砚说：", identities), "v1")
+        self.assertEqual(_speaker_at("林晚伸手去拉周砚，急声朝他喊：", identities), "v1")
+
+    def test_last_clause_named_speaker_wins_over_earlier_listener(self):
+        from production_video import _speaker_at
+        identities = {"v1": {"林晚"}, "v2": {"周砚"}}
+        self.assertEqual(_speaker_at("林晚先看向周砚，周砚接着说：", identities), "v2")
+        self.assertEqual(_speaker_at("林晚看周砚，周砚低声说：", identities), "v2")
+
+
+class SixRateEligibilityTests(unittest.TestCase):
+    def test_six_rate_requires_explicit_ordinary_terse_unspecified_minor_line(self):
+        from production_video import _allows_six_rate
+        self.assertTrue(_allows_six_rate("普通短促、未指定演法的次要对白（6字/秒初估）"))
+        self.assertFalse(_allows_six_rate("不是次要对白"))
+        self.assertFalse(_allows_six_rate("次要对白，6字/秒初估"))
+        self.assertFalse(_allows_six_rate("普通、短促、次要对白"))
+        self.assertFalse(_allows_six_rate("普通短促、未指定演法的次要对白，但不短促"))
+        self.assertFalse(_allows_six_rate("普通短促、未指定演法的次要对白，非普通"))
+
+
+class CapacityGateSummaryTests(unittest.TestCase):
+    def test_only_satisfied_capacity_is_a_passing_top_level_verdict(self):
+        from production_video import capacity_gate
+        expected = {"satisfied": "PASS", "unmet": "FAIL", "unknown": "UNKNOWN",
+                    "partial": "PARTIAL", "not_evaluated": "NOT_EVALUATED"}
+        for capacity_status, verdict in expected.items():
+            with self.subTest(capacity_status=capacity_status):
+                gate = capacity_gate({"status": capacity_status})
+                self.assertEqual(gate["status"], verdict)
+                self.assertEqual(gate["passed"], capacity_status == "satisfied")
+                self.assertEqual(gate["blocking"], capacity_status != "satisfied")
+
+    def test_validate_segment_unknown_capacity_is_visible_as_nonpassing_gate(self):
+        from production_video import validate_segment
+        data = payload()
+        del data["segment"]["model_key"]
+        result = validate_segment(data)
+        self.assertEqual(result["capacity_match"]["status"], "unknown")
+        self.assertEqual(result["capacity_gate"]["status"], "UNKNOWN")
+        self.assertFalse(result["capacity_gate"]["passed"])
+        self.assertTrue(result["capacity_gate"]["blocking"])
+
+    def test_validate_video_and_compile_publish_the_same_passing_verdict(self):
+        from production_video import compile_video, validate_video
+        data = payload()
+        checked = validate_video(data)
+        compiled = compile_video(data)
+        self.assertEqual(checked["status"], "OK")
+        self.assertEqual(checked["capacity_gate"]["status"], "PASS")
+        self.assertEqual(checked["capacity_gate"], compiled["capacity_gate"])
+        self.assertTrue(compiled["capacity_gate"]["passed"])

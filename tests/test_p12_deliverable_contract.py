@@ -685,6 +685,36 @@ class P12DeliverableContractTests(unittest.TestCase):
         self.assertNotIn("拇指在杯沿轻停半拍", self.md_text("p12-wiring"))
         self.assertNotIn("拇指在杯沿轻停半拍", json.dumps(after_records, ensure_ascii=False))
 
+    def change_script(self, old, new):
+        text = SCRIPT.replace(old, new, 1)
+        self.assertNotEqual(text, SCRIPT)
+        (self.root / "script.md").write_text(text, encoding="utf-8", newline="\n")
+        new_sha = digest_text(text)
+
+        def update_voice_ref(obj):
+            for record in obj["records"]:
+                if record["kind"] == "voice_profile":
+                    record["data"]["script_ref"]["sha256"] = new_sha
+
+        self.rewrite("p13-voice", mutate=update_voice_ref)
+
+    def test_source_dialogue_under_another_speaker_is_rejected(self):
+        self.change_script('林晚：“你总算来了。”', '周砚：“你总算来了。”')
+        out = self.compile_video(expected=1)
+        self.assertIn("P12_DIALOGUE_SOURCE_SPEAKER_MISMATCH",
+                      {d["code"] for d in out["diagnostics"]})
+
+    def test_unattributed_quote_is_not_a_verified_source(self):
+        self.change_script('林晚：“你总算来了。”', '有人转述：“你总算来了。”')
+        out = self.compile_video(expected=1)
+        self.assertIn("P12_DIALOGUE_SOURCE_UNVERIFIED",
+                      {d["code"] for d in out["diagnostics"]})
+
+    def test_source_line_break_inside_quoted_dialogue_still_matches(self):
+        self.change_script('林晚：“你总算来了。”', '林晚：“你总算\n来了。”')
+        out = self.compile_video(expected=0)
+        self.assertIn("你总算来了。", out["result"]["prompt"])
+
 
 
 

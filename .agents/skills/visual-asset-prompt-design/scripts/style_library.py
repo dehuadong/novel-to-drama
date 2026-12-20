@@ -82,6 +82,12 @@ def derive(cards):
 
 
 def encode(value):
+    if isinstance(value, dict) and "operation" in value:
+        gate_scripts = Path(__file__).resolve().parents[2] / "storyboard-director" / "scripts"
+        if str(gate_scripts) not in sys.path:
+            sys.path.insert(0, str(gate_scripts))
+        from production_gate_contract import enrich_envelope
+        enrich_envelope(value, owner_hint="visual-asset-prompt-design")
     return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
 
 
@@ -318,7 +324,9 @@ def main():
                                selected_id=args.selected_id, limit=args.limit)
             needs_decision = bool(result.get("decision_required"))
             no_candidates = result.get("recommendation_status") == "NO_MEDIA_CANDIDATES"
-            status = "NEEDS_DECISION" if needs_decision else "PARTIAL" if no_candidates else "OK"
+            unranked = result.get("recommendation_status") == "UNRANKED"
+            partial = no_candidates or unranked
+            status = "NEEDS_DECISION" if needs_decision else "PARTIAL" if partial else "OK"
             diagnostics = []
             if needs_decision:
                 requirements = (result.get("cards") or [{}])[0].get("decision_requirements", [])
@@ -326,9 +334,11 @@ def main():
                                     (requirements[0] if requirements else "STYLE_DECISION_REQUIRED")})
             elif no_candidates:
                 diagnostics.append({"code": result.get("reason", "NO_MEDIA_COMPATIBLE_CANDIDATES")})
+            elif unranked:
+                diagnostics.append({"code": result.get("reason", "NO_EXPLICIT_METADATA_MATCH")})
             print(encode({"status": status, "operation": args.operation, "result": result,
                           "diagnostics": diagnostics}), end="")
-            return 2 if needs_decision or no_candidates else 0
+            return 2 if needs_decision or partial else 0
         if args.operation in {"list", "search", "filter", "get"}:
             result = query(args.lib, args.operation, key=args.id, term=args.query, media=args.media, tag=args.tag)
             empty = "cards" in result and not result["cards"]

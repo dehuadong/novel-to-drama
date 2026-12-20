@@ -29,6 +29,7 @@ class PreviewTests(unittest.TestCase):
         result = compile_preview(data)
         self.assertEqual(result["coverage"]["panels"], 3)
         self.assertEqual({p["source_refs"][0]["id"] for p in result["panel_mapping"]}, {"SC000001-SH0001"})
+        self.assertTrue(all("projection_ref" in p for p in result["panel_mapping"]))
         self.assertNotIn("PANEL-1", result["prompt"])
         self.assertIn("[REF:room]", result["prompt"])
         self.assertEqual(result["media_readiness"], "NOT_APPLICABLE")
