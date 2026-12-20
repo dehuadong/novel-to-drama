@@ -14,6 +14,27 @@ from production_resources import task, resource
 
 
 class StyleTaskAssemblyTests(unittest.TestCase):
+    def test_t02_translates_analysis_into_m09_delivery(self):
+        path = ROOT / ".agents/skills/visual-asset-prompt-design/references/style-library-fit-and-selection.md"
+        items = {r["id"]: r["content"] for r in task("N2D-P10-T02", context={})["resources"]}
+        protocol = items["style-fit"]
+        self.assertEqual(protocol.strip(), path.read_text(encoding="utf-8").strip())
+        self.assertNotIn("、八维基准、", protocol)
+        self.assertNotIn("风格基准只描述静态", protocol)
+        self.assertIn("不另交八维表", protocol)
+        m09 = items["n2d-p10-m09"].split("确认后 style.md 的固定三部分", 1)[1]
+        sections = ("确认风格来源与适用媒介", "视觉执行基准（八项）", "表演与动作执行基准（四项）")
+        self.assertIn("、".join(sections), protocol)
+        translation = protocol.split("## 八维风格基准与专业转译", 1)[1]
+        for title, count in zip(sections[1:], (8, 4)):
+            names = m09.split(f"**{title}**：", 1)[1].split("。", 1)[0].split("、")
+            self.assertEqual(len(names), count)
+            positions = [translation.index(f"**{name}**") for name in names]
+            self.assertEqual(positions, sorted(positions))
+        for marker in ("时代与地域", "排除项", "不默认加雾", "普通写实", "已确认的特殊效果",
+                       "剧本", "实际采用", "静态资产提示词不写动作过程"):
+            self.assertIn(marker, translation)
+
     def test_complete_shared_resource(self):
         content = resource("style-translation")["content"]
         for marker in ("P10 按专业资产对象转译", "跨阶段编译与验收接口",
