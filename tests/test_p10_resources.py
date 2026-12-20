@@ -32,6 +32,26 @@ def p10_context(task_id, context=None):
 
 
 class P10Resources(unittest.TestCase):
+    def test_scene_file_delivery_keeps_white_targets_in_p10(self):
+        path = ROOT / ".agents/skills/visual-asset-prompt-design/references/scene-prop-vfx-assets.md"
+        source = path.read_text(encoding="utf-8")
+        self.assertNotIn("站位白模归 `storyboard-development`", source)
+        self.assertNotIn("选择唯一模板", source)
+        delivery = source.split("## 4. 交付与检查", 1)[1]
+        for rule in (
+            "N2D-P10-M09", "N2D-P10-M03", "N2D-P10-M07", "N2D-P10-M08",
+            "无适用模板时不强制宫格", "逐场按 N2D-P10-WHITE-CHECK 筛查",
+            "只交空场时交 WHITE-EMPTY", "完整场段命中站位条件仍须 WHITE-BLOCK",
+            "空场白模与站位白模均由 P10-T04/T05 负责目标登记、独立提示词与验收",
+            "P11 只提供空间调度与入口站位事实",
+            "空间方向与数量", "光源逻辑", "时代依据", "实体唯一性与实际数量",
+            "互斥状态", "群像职责", "静态与动态边界", "提示词独立性", "未生成图像只进行文本验证",
+        ):
+            with self.subTest(rule=rule):
+                self.assertIn(rule, delivery)
+        for module in ("m04", "m05", "m06"):
+            self.assertNotIn("交付与检查", resource("n2d-p10-" + module)["content"])
+
     def test_template_rules_belong_to_the_selected_object(self):
         import production  # Register specialist modules for standalone test discovery.
         from production_templates import IDS, compile_template

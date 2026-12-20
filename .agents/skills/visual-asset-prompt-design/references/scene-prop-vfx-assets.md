@@ -67,6 +67,8 @@
 
 ## 4. 交付与检查
 
-调用 `visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，调用 `asset-image-layout-and-purity.md` N2D-P10-M03 选择唯一模板，`image-prompt-delivery.md` N2D-P10-M07 完成交付。复杂空间按需调用 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08；空场白模可在`visual-asset-prompt-design`设计，具体站位白模归 `storyboard-development`。
+调用 `visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，按 `asset-image-layout-and-purity.md` N2D-P10-M03 为每个图像目标选用适用模板，无适用模板时不强制宫格。按 `image-prompt-delivery.md` N2D-P10-M07 完成交付。
+
+复杂空间按需调用 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08。无论空间复杂程度，逐场按 N2D-P10-WHITE-CHECK 筛查。用户明确只交空场时交 WHITE-EMPTY，完整场段命中站位条件仍须 WHITE-BLOCK。空场白模与站位白模均由 P10-T04/T05 负责目标登记、独立提示词与验收。制作白模时，P11 只提供空间调度与入口站位事实，缺少导演事实时回 `storyboard-development` 补齐。
 
 检查空间方向与数量、光源逻辑、时代依据、实体唯一性与实际数量、互斥状态、群像职责、静态与动态边界、提示词独立性。未生成图像只进行文本验证。
