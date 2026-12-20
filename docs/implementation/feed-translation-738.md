@@ -99,7 +99,7 @@
 
 ### 判据归属与拒绝条件
 
-以下为拟议判据，实施时复用已有检查，不并建第二套解析器。
+以下判据复用现有 `production_video` 检查，不另建解析器；机械诊断覆盖下列确定性失败，语义质量仍由 N2D-P12-M08 与 P14 独立复读判定。
 
 | 判据 | 唯一判定位置与证据 | 反例及处置 |
 |---|---|---|
@@ -119,3 +119,10 @@
 ## 方法来源
 
 [原工单 #687](https://github.com/dehuadong/novel-to-drama/issues/687) 要求独立投喂。对照 shot-prompt-design 的 references/video-prompt-template.md:23–27、53–57 与 scripts/production_video.py:865–910，标签和字段非空均不能证明动作已展开。参考 sd-feed-engine 的 SKILL.md:20、30，scripts/gate_check.py:72–83、428 和 scripts/script_feed_diff.py:55–65、123–145，采用独立复核、整段预算与双向查漏，不照搬数量或以相似度验收。
+
+
+### 实现映射
+
+- `production_video.validate_feed_translation` 同时用于 `compile_video` 与最终登记正文校验；对执行指令做 NFKC 归一，依来源屏蔽正式对白原文后再查阶段代号、内部字段、旧锚点、模板占位和无阶段代号的流程转指。诊断码为 `P12_INTERNAL_STAGE_REFERENCE`、`P12_LEGACY_ANCHOR_SYNTAX`、`P12_FEED_PLACEHOLDER`、`P12_FEED_PROCESS_LANGUAGE`，登记为 gate `P12-FEED-TRANSLATION`。
+- `collect_prompt_anchors` / `check_anchors_and_figures` 只接受 `@图片N`，按既有固定图号校验必用覆盖、未知图号与相邻中文名；`@图N` 与旧 `@中文名（图N，职责）` 显式拒绝。无效别名不会计入覆盖。中文名、用途与控制范围仍按 N2D-P12-M05 专业审查；机械检查不判断“画面是否好看”或“文字是否已充分展开”。
+- 模板、M03、M05、M08、P11 输出方法及 P14 独立执行稿验收已同步使用 稳定 ID／用户别名／中文名称三分法；“按图规则转译”保留为专业方法而不是字段填槽。回归见 `tests/test_feed_translation_738.py` 及迁移后的 P12 正例。

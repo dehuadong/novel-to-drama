@@ -89,32 +89,32 @@ def video_body(style_extra=None):
         "特效语言：仅真实雨丝与水汽等自然物理，不添加超自然光效。\n"
         "视觉例外：雨丝只在门口和窗外可见，室内人物与桌面保持清晰。\n"
         "【场景资产】\n"
-        "@渡口茶棚（图1，空间结构、固定陈设与时段光影）；@油纸账簿（图4，实体形制，始终合拢）。"
+        "渡口茶棚的空间结构、固定木柱、木桌、长凳、北侧门与时段光影参考 @图片1；油纸账簿的合拢形制与材质参考 @图片4，不固定账簿在桌上的位置。"
         "茶棚木柱、木桌、长凳与北侧门保持原位，账簿在桌面中央。\n"
         "时段光影：主光从北侧门口斜入的傍晚天光 · 柔和的雨前散射光 · 暖灰中带冷青的环境色 · 傍晚、门外雨天 · 暗部由木墙与湿地面反射补光。\n"
         "【核心人物】\n"
-        "@林晚（图2，身份与靛青布衫），当前无造型变化。" + LOCK_LIN + "\n"
-        "@周砚（图3，身份与灰褐短褂），当前无造型变化。" + LOCK_ZHOU + "\n"
+        "林晚的面貌、发型与靛青布衫参考 @图片2，不沿用参考图中的姿势；当前无造型变化。" + LOCK_LIN + "\n"
+        "周砚的面貌、发型与灰褐短褂参考 @图片3，不沿用参考图中的姿势；当前无造型变化。" + LOCK_ZHOU + "\n"
         "【PERFORMANCE｜表演与动作 · 全片锁死】\n"
         "表演幅度与细节：安静观察，抬眼、手指轻收、目光回避与轻微呼吸传达期待和迟疑。\n"
         "动作动势与物理反馈：自然步幅、重心转换和停步，衣料随手部动作产生轻微反馈，未触碰的账簿保持静止。\n"
         "节奏与运动表现：等待保留真实停顿，短句清楚自然，两次说话之间留下听者反应的时间。\n"
         "摄影与表演配合：略低视点让眼神和手势可读，固定观察保留人物距离，衔接维持同一空间。\n"
         "【站位声明】\n"
-        "@林晚坐在木桌西侧长凳，面朝北门，双手放在桌沿；@周砚从北侧门进入，沿桌东侧走到桌前停住，面向@林晚。"
-        "@油纸账簿在桌面中央，未被触碰。机位沿桌南侧轴线观察。\n"
+        "林晚坐在木桌西侧长凳，面朝北门，双手放在桌沿；周砚从北侧门进入，沿桌东侧走到桌前停住，面向林晚。"
+        "油纸账簿在桌面中央，未被触碰。机位沿桌南侧轴线观察。\n"
         "【时间轴分镜】\n"
         "00:00-00:05 [镜头1] 中景 · 35mm等效 · 南侧略低平视 · 固定（同时保留门口与林晚的等待）。"
-        "画面主体：@林晚坐在木桌西侧抬眼看向门口，双手轻收；@周砚从北侧门口走进，沿桌东侧在桌前停住。"
+        "画面主体：林晚坐在木桌西侧抬眼看向门口，双手轻收；周砚从北侧门口走进，沿桌东侧在桌前停住。"
         "门外细雨斜落，暖灰天光从门口透入，林晚脸侧有柔和天光。"
-        "镜内相位 00:01.500–00:03.500：@周砚由门内侧走到桌边；00:03.500–00:05：@林晚抬眼看向@周砚。"
-        "1.8–3.6s @林晚克制而急切，朝周砚说（4.5字/秒初估）：“你总算来了。”@周砚在桌前站定。"
+        "镜内相位 00:01.500–00:03.500：周砚由门内侧走到桌边；00:03.500–00:05：林晚抬眼看向周砚。"
+        "1.8–3.6s 林晚克制而急切，朝周砚说（4.5字/秒初估）：“你总算来了。”周砚在桌前站定。"
         "声音：茶棚外细雨底声连续，两下脚步与衣料摩擦随动作同步。\n"
         "00:05-00:10 [镜头2] 中近景 · 50mm等效 · 南侧轴内略低视点 · 固定（观察周砚的回避与克制）。"
-        "画面主体：@周砚站在木桌东侧，目光避开@林晚，右手伸向桌上的@油纸账簿又停在半空；"
-        "@林晚的肩部在左前景虚化。门口天光映亮周砚脸侧，眼睑低垂令眼神光较弱。"
-        "镜内相位 00:07.000–00:09.600：@周砚右手悬停在账簿上方，目光垂向桌面。"
-        "5.6–7.2s @周砚压下声音，沉稳地对林晚说（4.5字/秒初估）：“船家说今晚有雨。”"
+        "画面主体：周砚站在木桌东侧，目光避开林晚，右手伸向桌上的油纸账簿又停在半空；"
+        "林晚的肩部在左前景虚化。门口天光映亮周砚脸侧，眼睑低垂令眼神光较弱。"
+        "镜内相位 00:07.000–00:09.600：周砚右手悬停在账簿上方，目光垂向桌面。"
+        "5.6–7.2s 周砚压下声音，沉稳地对林晚说（4.5字/秒初估）：“船家说今晚有雨。”"
         "声音：衣料轻响随右手动作，茶棚雨声底声持续；7.8–9.6秒周砚内心声由后期加入，本段不生成该内心人声，周砚保持闭口。\n"
         "【音效】\n"
         "茶棚屋檐细雨连续底声，木地板受脚步轻颤，衣料声随动作；全段环境声与画内对白清晰优先，本段无生成背景音乐，"
@@ -599,7 +599,7 @@ class P12DeliverableContractTests(unittest.TestCase):
         self.assertEqual(out["diagnostics"][0]["code"], "P12_DIALOGUE_BUDGET_EXCEEDED")
 
     def test_deleted_generated_dialogue_is_rejected(self):
-        self.edit_prompt("1.8–3.6s @林晚克制而急切，朝周砚说（4.5字/秒初估）：“你总算来了。”",
+        self.edit_prompt("1.8–3.6s 林晚克制而急切，朝周砚说（4.5字/秒初估）：“你总算来了。”",
                          "")
         out = self.compile_video(expected=1)
         self.assertEqual(out["diagnostics"][0]["code"], "P12_DIALOGUE_MISSING_FROM_PROMPT")
@@ -823,9 +823,9 @@ def build_white(root):
     assert prompt in (root / arts["p12-video"]["path"]).read_text(encoding="utf-8")
     new_prompt = prompt.replace(
         "账簿在桌面中央。\n时段光影",
-        "账簿在桌面中央。@渡口茶棚初始站位白模（图6，仅控制建筑几何及本段初始站位）。\n时段光影", 1)
-    new_prompt = new_prompt.replace(LOCK_LIN + "\n", LOCK_LIN + "白模图6中对应青色人偶。\n", 1)
-    new_prompt = new_prompt.replace(LOCK_ZHOU + "\n", LOCK_ZHOU + "白模图6中对应灰褐色人偶。\n", 1)
+        "账簿在桌面中央。渡口茶棚初始站位白模参考 @图片6，仅控制建筑几何及本段初始站位。\n时段光影", 1)
+    new_prompt = new_prompt.replace(LOCK_LIN + "\n", LOCK_LIN + "@图片6 白模中对应青色人偶。\n", 1)
+    new_prompt = new_prompt.replace(LOCK_ZHOU + "\n", LOCK_ZHOU + "@图片6 白模中对应灰褐色人偶。\n", 1)
     new_prompt = new_prompt.replace(
         "虚构雨声或特效。",
         "虚构雨声或特效。禁止灰白素模、人偶色块、沙盘剖面、分屏或串位泄漏到最终画面。", 1)
@@ -879,15 +879,15 @@ class WhiteBlockContractTests(unittest.TestCase):
         out = self.compile_video()["result"]
         self.assertEqual(out["p12_contract"]["status"], "OK")
         self.assertEqual(out["p12_contract"]["figure_numbers"], [1, 2, 3, 4, 6])
-        self.assertIn("@渡口茶棚初始站位白模（图6，仅控制建筑几何及本段初始站位）", out["prompt"])
-        self.assertIn("白模图6中对应青色人偶", out["prompt"])
-        self.assertIn("白模图6中对应灰褐色人偶", out["prompt"])
+        self.assertIn("渡口茶棚初始站位白模参考 @图片6，仅控制建筑几何及本段初始站位", out["prompt"])
+        self.assertIn("@图片6 白模中对应青色人偶", out["prompt"])
+        self.assertIn("@图片6 白模中对应灰褐色人偶", out["prompt"])
 
     def test_swapped_white_block_colors_are_rejected(self):
         prompt = self.compile_video()["result"]["prompt"]
-        swapped = (prompt.replace("白模图6中对应青色人偶", "白模图6中对应暂代色")
-                   .replace("白模图6中对应灰褐色人偶", "白模图6中对应青色人偶")
-                   .replace("白模图6中对应暂代色", "白模图6中对应灰褐色人偶"))
+        swapped = (prompt.replace("@图片6 白模中对应青色人偶", "白模图6中对应暂代色")
+                   .replace("@图片6 白模中对应灰褐色人偶", "@图片6 白模中对应青色人偶")
+                   .replace("白模图6中对应暂代色", "@图片6 白模中对应灰褐色人偶"))
         art = self.artifact("p12-video")
         md = (self.root / art["path"]).read_text(encoding="utf-8")
         self.rewrite("p12-video", md_text=md.replace(prompt, swapped, 1))
@@ -895,7 +895,7 @@ class WhiteBlockContractTests(unittest.TestCase):
         self.assertEqual(out["diagnostics"][0]["code"], "P12_WHITE_BLOCK_COLOR_BINDING")
 
     def test_white_block_anchor_without_geometry_responsibility_is_rejected(self):
-        self.edit_prompt("图6，仅控制建筑几何及本段初始站位", "图6，供参考")
+        self.edit_prompt("@图片6，仅控制建筑几何及本段初始站位", "@图片6，供参考")
         out = self.compile_video(expected=1)
         self.assertEqual(out["diagnostics"][0]["code"], "P12_WHITE_BLOCK_RESPONSIBILITY")
 

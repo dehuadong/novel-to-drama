@@ -32,7 +32,7 @@
 3. 创意转场：形状/动作匹配、遮挡、甩镜、闪黑白、框中框、反差、定格。
 `editing-and-transition-design`决定是否采用及具体画面切点/转场。`shot-prompt-design`只将已批准意图映射为生成段边界、段首段尾状态、提示词表达和实现风险；核对遮挡来源、匹配对象及模型可实现性。缺少依据或生成条件不满足时，记录风险并回报`storyboard-development`确认，不自行替换转场或增删画面切点。声音桥只描述声音跨越画面边界的计划关系，不据此改变画面剪辑。生成边界、面板边界不自动成为剪辑点。
 
-若选择前段接续媒体，按 N2D-P12-M02 在 reference_plan 用 source 和 continuity_mode 登记首帧／普通参考／延长，引用同工作线较早生成段并核对 revision 与时间范围；它不冒充 `visual-asset-prompt-design` 图号。没有实际媒体时仍可完成文字初态和计划参考，正文照常用 @逻辑引用槽位并说明职责；@不是已上传证据，不得伪写 actual_slot 或 mount_evidence。
+若选择前段接续媒体，按 N2D-P12-M02 在 reference_plan 用 source 和 continuity_mode 登记首帧／普通参考／延长，引用同工作线较早生成段并核对 revision 与时间范围；它不冒充 `visual-asset-prompt-design` 的图号。没有实际媒体时仍可完成文字初态和计划参考，正文照常使用该引用在 reference_bindings 已登记的别名（如 `@视频1`）并说明用途；别名不是已上传证据，不得伪写 actual_slot 或 mount_evidence。
 
 ## 镜头策略与剪辑接口
 继承 `editing-and-transition-design` 已确认的镜头策略：真长镜、隐藏缝长镜、常规剪辑或混合策略，并引用其镜序、画面切点/禁切范围及转场意图。`shot-prompt-design`将这些已批准事实映射到生成段规划、段缝承接、提示词表达和实现约束；不得按叙事信息、动作结果、反应或空间可读性重新决定画面切点。若生成段拆分与已批准切点/策略不兼容，记录冲突、影响范围及实现风险，回 `editing-and-transition-design` 原任务确认，不自行移动切点、替换转场或改变镜序。允许的动作匹配切、反应前切、声音跨切及有意省略均以 `editing-and-transition-design` 已批准的剪辑设计为准。长台词按自然语义分句，保持原字序、说话者及语气连续；无法安全拆分时回 `editing-and-transition-design`/上游调整，不擅改台词。
@@ -48,6 +48,6 @@
 - 空间白模的触发判定以 `storyboard-development` 场/镜/状态事实为源：WB01—WB07 命中即 required=true；不得以文字足够、已有五宫格、没有现成图片或槽位未知取消。`storyboard-development` 的 white_block_check 与 generation_segment.white_block_checks 的 trigger_codes 必须覆盖实际触发；required 时 entry_white_ref 必须指向与入口状态匹配的 `visual-asset-prompt-design` image_target。
 - 入口状态以该场 entry_state、前置状态事件以及当前 span 的相位/时间区间为事实；通过已登记的 white_state_at 逻辑求当前状态（几何锚、occupants 的身份/位置锚/朝向/姿态/关键道具持有、prop_positions）。匹配比较忽略 marker_color，但颜色身份必须与 `visual-asset-prompt-design` WHITE-BLOCK 一致并跨场一致。
 - 不同入口状态不得复用旧 WHITE-BLOCK 图：实质变化（位置、持有者、姿态/锚点改变等）必须由 P10-T04 新出独立 WHITE-BLOCK 目标并分配大于当前最大图号的新号；同一状态跨段继续引用同一图；旧目标仍用于它匹配的旧段。只改镜头观看方向或眼睛/表情微差不算入口状态变化。
-- `shot-prompt-design` 正文用 `@场景中文名站位白模（图N，仅控制建筑几何及本段初始站位）`；核心人物把角色图与白模人偶 marker_color/身份一对一绑定；站位声明与时间轴沿用 `storyboard-development` 的具体入口位置/朝向和动态路线，不把白模当新导演事实。强制禁止项须禁止灰白素模、彩色人偶、沙盘剖面、分屏、重复人物或道具串位等视觉泄漏。
+- `shot-prompt-design` 正文写「场景中文名 + 初始站位白模参考 @图片N，仅控制建筑几何及本段初始站位」；核心人物把角色图与白模人偶 marker_color/身份一对一绑定，站位声明与时间轴沿用 `storyboard-development` 的具体入口位置/朝向（写成可见事实，不写“按P11入口站位”）。
 - 跨场生成段按每个实际进入的场分别核验几何/入口状态与对应固定图号；空场只用 WHITE-EMPTY；站位版已承载空间几何时默认不再重复挂同场空场白模。不得用旧段末状态的白模重走前段动作，不得漏挂、串色或伪造挂载。
 - 入口不符/缺目标时：缺导演事实回 `storyboard-development`（补/修场镜状态事实）；缺 `visual-asset-prompt-design` 目标回 P10-T04 增补并登记；复验后用原段/原任务继续，不新建平行状态或台账。

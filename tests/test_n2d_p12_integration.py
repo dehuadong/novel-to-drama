@@ -70,7 +70,7 @@ def _wiring_markdown(prompt, references):
     name_by_figure = {}
     for anchor in anchors:
         for figure in anchor["figures"]:
-            name_by_figure.setdefault(figure, anchor["name"])
+            name_by_figure.setdefault(figure, anchor.get("display_name") or anchor["name"])
     rows = []
     for item in references:
         if item.get("media_type") != "image":
@@ -174,10 +174,10 @@ def segment_payload():
                 "视觉例外：室内人物保留自然肤色与真实空间。"
             ),
             "场景资产": (
-                "@甲（图1，身份与当前造型）为室内主体，木桌与长凳保持原位。\n"
+                "甲的外貌与当前造型参考 @图片1；木桌与长凳保持原位。\n"
                 "时段光影：主光从西窗斜入 · 柔和散射自然光 · 暖白偏中性 · 午后真实窗光 · 东墙木地反射补光。"
             ),
-            "核心人物": "@甲（图1，身份与当前造型），神情克制。",
+            "核心人物": "甲的面貌与造型参考 @图片1；神情克制。",
             "PERFORMANCE｜表演与动作 · 全片锁死": (
                 "表演幅度与细节：克制观察，抬眼与手指轻收呈现反应。\n"
                 "动作动势与物理反馈：自然步幅、重心转换与布料轻微反馈。\n"
@@ -425,7 +425,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(integrated["coverage"], {"shots": 1, "phases": 1, "assets": 1})
         compiled = compile_video(self.segment)
         self.assertEqual(compiled["section_order"], list(SECTIONS))
-        self.assertIn("@甲（图1", compiled["prompt"])
+        self.assertIn("@图片1", compiled["prompt"])
         self.assertEqual(compiled["semantic_status"], "NEEDS_REVIEW")
 
     def test_revision_change_only_invalidates_segments_using_changed_artifact(self):
@@ -443,7 +443,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         second["segment"]["reference_plan"][0]["ref"] = ref(
             "p10-independent", "independent-r1", "CHAR-002")
         second["segment"]["reference_plan"][0]["figure_number"] = 2
-        second["sections"] = {k: (v.replace("@甲（图1", "@乙（图2") if isinstance(v, str) else v)
+        second["sections"] = {k: (v.replace("@图片1", "@图片2").replace("甲", "乙") if isinstance(v, str) else v)
                               for k, v in second["sections"].items()}
         # A separate registered reference plan, not a copy of the first plan.
         target_ref=ref("p10-independent","independent-r1","TARGET-002")

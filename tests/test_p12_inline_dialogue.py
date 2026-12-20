@@ -18,8 +18,8 @@ CLI = base.CLI
 WL = base.WL
 ORIGINAL_SCRIPT = base.SCRIPT
 
-BEAT_LIN = "1.8–3.6s @林晚克制而急切，朝周砚说（4.5字/秒初估）：“你总算来了。”"
-BEAT_ZHOU = "5.6–7.2s @周砚压下声音，沉稳地对林晚说（4.5字/秒初估）：“船家说今晚有雨。”"
+BEAT_LIN = "1.8–3.6s 林晚克制而急切，朝周砚说（4.5字/秒初估）：“你总算来了。”"
+BEAT_ZHOU = "5.6–7.2s 周砚压下声音，沉稳地对林晚说（4.5字/秒初估）：“船家说今晚有雨。”"
 
 
 class InlineDialogueContractTests(unittest.TestCase):
@@ -116,12 +116,12 @@ class InlineDialogueContractTests(unittest.TestCase):
         old = prompt.split("【时间轴分镜】\n", 1)[1].split("\n【音效】", 1)[0]
         timeline = (
             "00:00-00:05 [镜头1] 中景 · 35mm等效 · 南侧略低平视 · 固定（同时保留门口与林晚的等待）。"
-            "画面主体：@林晚静止坐在木桌西侧，目光落在北门，双手放在桌沿，呼吸轻缓。"
-            "镜内相位 00:01.500–00:02.500：@周砚由北门走到桌边站定；00:03.000–00:04.500：@林晚轻轻呼出一口气。"
+            "画面主体：林晚静止坐在木桌西侧，目光落在北门，双手放在桌沿，呼吸轻缓。"
+            "镜内相位 00:01.500–00:02.500：周砚由北门走到桌边站定；00:03.000–00:04.500：林晚轻轻呼出一口气。"
             "声音：茶棚外细雨底声连续。\n"
             "00:05-00:10 [镜头2] 中近景 · 50mm等效 · 南侧轴内略低视点 · 固定（观察周砚的回避与克制）。"
-            "画面主体：@周砚静止站在木桌东侧，目光避开@林晚，右手停在账簿上方。"
-            "镜内相位 00:06.000–00:07.000：@周砚手指轻颤后停稳。"
+            "画面主体：周砚静止站在木桌东侧，目光避开林晚，右手停在账簿上方。"
+            "镜内相位 00:06.000–00:07.000：周砚手指轻颤后停稳。"
             "声音：衣料轻响随右手动作，茶棚雨声底声持续；7.8–9.6秒周砚内心声由后期加入，本段不生成该内心人声，周砚保持闭口。"
         )
         def drop_generated_refs(obj):
@@ -152,8 +152,8 @@ class InlineDialogueContractTests(unittest.TestCase):
         self.assertEqual(out["diagnostics"][0]["code"], "P12_LEGACY_DIALOGUE_FIELD")
 
     def test_i1_empty_dialogue_placeholder_is_rejected(self):
-        self.edit_prompt("画面主体：@林晚坐在木桌西侧抬眼看向门口，双手轻收；",
-                         "画面主体：本镜无对白。@林晚坐在木桌西侧抬眼看向门口，双手轻收；")
+        self.edit_prompt("画面主体：林晚坐在木桌西侧抬眼看向门口，双手轻收；",
+                         "画面主体：本镜无对白。林晚坐在木桌西侧抬眼看向门口，双手轻收；")
         out = self.compile_video(expected=1)
         self.assertEqual(out["diagnostics"][0]["code"], "P12_DIALOGUE_PLACEHOLDER")
 
@@ -213,8 +213,8 @@ class InlineDialogueContractTests(unittest.TestCase):
     def test_i3_same_text_twice_in_one_shot_and_two_speakers_pass(self):
         script = ORIGINAL_SCRIPT + "周砚：“你总算来了。”\n"
         self.reset(script_text=script)
-        self.edit_prompt("@周砚在桌前站定。",
-                         "@周砚在桌前站定。3.6–5.0s 周砚低声重复了一遍（4.5字/秒初估）：“你总算来了。”")
+        self.edit_prompt("周砚在桌前站定。",
+                         "周砚在桌前站定。3.6–5.0s 周砚低声重复了一遍（4.5字/秒初估）：“你总算来了。”")
         extra = {
             "id": "SE-S04", "kind": "sound_event", "locator": {"heading": "SE-S04", "block": 0},
             "uses": [], "data": {
@@ -265,8 +265,8 @@ class InlineDialogueContractTests(unittest.TestCase):
         self.replace_prompt(
             "声音：衣料轻响随右手动作，茶棚雨声底声持续；7.8–9.6秒周砚内心声由后期加入，本段不生成该内心人声，周砚保持闭口。",
             "声音：衣料轻响随右手动作，茶棚雨声底声持续；7.8–9.6秒周砚的内心声按获准段内生成处理，画内周砚保持闭口。")
-        self.replace_prompt("@周砚右手悬停在账簿上方，目光垂向桌面。",
-                         "@周砚右手悬停在账簿上方，目光垂向桌面。"
+        self.replace_prompt("周砚右手悬停在账簿上方，目光垂向桌面。",
+                         "周砚右手悬停在账簿上方，目光垂向桌面。"
                          "7.8–9.6s 画外周砚内心声，画内周砚闭口不对口型：“账册不能给他看。”")
         self.update_sound_event("SE-S03", owner="generation")
         out = self.compile_video()["result"]
@@ -275,8 +275,8 @@ class InlineDialogueContractTests(unittest.TestCase):
         self.assertEqual(len(out["p12_contract"]["dialogue"]), 3)
 
     def test_i3_wrong_speaker_is_rejected(self):
-        self.edit_prompt("@林晚克制而急切，朝周砚说（4.5字/秒初估）",
-                         "@周砚克制而急切，朝周砚说（4.5字/秒初估）")
+        self.edit_prompt("林晚克制而急切，朝周砚说（4.5字/秒初估）",
+                         "周砚克制而急切，朝周砚说（4.5字/秒初估）")
         out = self.compile_video(expected=1)
         self.assertEqual(out["diagnostics"][0]["code"], "P12_DIALOGUE_SPEAKER_MISMATCH")
 
@@ -291,8 +291,8 @@ class InlineDialogueContractTests(unittest.TestCase):
         self.assertEqual(out["diagnostics"][0]["code"], "P12_DIALOGUE_MISSING_FROM_PROMPT")
 
     def test_i3_duplicate_occurrence_is_rejected(self):
-        self.edit_prompt("“你总算来了。”@周砚在桌前站定。",
-                         "“你总算来了。”“你总算来了。”@周砚在桌前站定。")
+        self.edit_prompt("“你总算来了。”周砚在桌前站定。",
+                         "“你总算来了。”“你总算来了。”周砚在桌前站定。")
         out = self.compile_video(expected=1)
         self.assertEqual(out["diagnostics"][0]["code"], "P12_DIALOGUE_DUPLICATED")
 
@@ -340,16 +340,16 @@ class InlineDialogueContractTests(unittest.TestCase):
         self.reset(script_text=script)
         self.replace_prompt("“你总算来了。”", "“等等我！”")
         self.replace_prompt(
-            "@林晚坐在木桌西侧抬眼看向门口，双手轻收；@周砚从北侧门口走进，沿桌东侧在桌前停住。"
+            "林晚坐在木桌西侧抬眼看向门口，双手轻收；周砚从北侧门口走进，沿桌东侧在桌前停住。"
             "门外细雨斜落，暖灰天光从门口透入，林晚脸侧有柔和天光。",
-            "@林晚坐在木桌西侧，伸手朝@周砚的方向急招；@周砚从北门跨进茶棚后一路快步沿桌东侧向东通道口穿行，"
-            "衣摆随步幅摆动，脚步不停；@林晚随即起身伸手去拉他。门外细雨斜落，暖灰天光从门口透入，林晚脸侧有柔和天光。")
+            "林晚坐在木桌西侧，伸手朝周砚的方向急招；周砚从北门跨进茶棚后一路快步沿桌东侧向东通道口穿行，"
+            "衣摆随步幅摆动，脚步不停；林晚随即起身伸手去拉他。门外细雨斜落，暖灰天光从门口透入，林晚脸侧有柔和天光。")
         self.replace_prompt(
-            "镜内相位 00:01.500–00:03.500：@周砚由门内侧走到桌边；00:03.500–00:05：@林晚抬眼看向@周砚。",
-            "镜内相位 00:00.500–00:04.500：@周砚从北门沿桌东侧持续快步走向东通道口，脚步不停；00:04.500–00:05.000：@林晚伸手去拉他，手停在半空。")
-        self.replace_prompt("@林晚克制而急切，朝周砚说（4.5字/秒初估）",
-                            "@林晚伸手去拉周砚，急声朝他喊（4.5字/秒初估）")
-        self.replace_prompt("“等等我！”@周砚在桌前站定。", "“等等我！”周砚没有回头，脚步仍不停。")
+            "镜内相位 00:01.500–00:03.500：周砚由门内侧走到桌边；00:03.500–00:05：林晚抬眼看向周砚。",
+            "镜内相位 00:00.500–00:04.500：周砚从北门沿桌东侧持续快步走向东通道口，脚步不停；00:04.500–00:05.000：林晚伸手去拉他，手停在半空。")
+        self.replace_prompt("林晚克制而急切，朝周砚说（4.5字/秒初估）",
+                            "林晚伸手去拉周砚，急声朝他喊（4.5字/秒初估）")
+        self.replace_prompt("“等等我！”周砚在桌前站定。", "“等等我！”周砚没有回头，脚步仍不停。")
         self.update_sound_event("SE-S01", original_text="等等我！")
         out = self.compile_video()["result"]
         contract = out["p12_contract"]
