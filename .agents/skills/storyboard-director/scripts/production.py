@@ -706,6 +706,7 @@ def main(argv=None):
             project_data, project_scope = None, {}
             task_context = read_json(args.context) if args.context else {}
             decisions = None
+            decision_scope = None
             if args.workline is not None and not args.config:
                 raise ConfigError("MISSING_FIELD", "task --workline requires --config")
             if args.config:
@@ -719,8 +720,12 @@ def main(argv=None):
                     from production_decisions import validate_decisions
                     validate_decisions(state_data.get("decisions", []), project_data["production_project_id"])
                     decisions = state_data.get("decisions", [])
+                    decision_scope = {"phase": "P11"}
+                    if args.workline:
+                        decision_scope["workline"] = args.workline
             envelope["result"] = task(args.id, context=task_context,
-                                      project_config=project_data, decisions=decisions)
+                                      project_config=project_data, decisions=decisions,
+                                      decision_scope=decision_scope)
             result = envelope["result"]
             envelope["scope"] = {"task": args.id, "phase": result["phase"], **project_scope}
             envelope["input_versions"] = {"task": result["definition_version"],
