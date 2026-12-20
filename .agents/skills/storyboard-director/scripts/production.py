@@ -696,7 +696,7 @@ def main(argv=None):
                     diagnostic = decision if isinstance(decision, str) else (
                         requirements[0] if requirements else "STYLE_DECISION_REQUIRED")
                 envelope["diagnostics"].append({"code": diagnostic})
-            elif args.action == "recommend" and result.get("recommendation_status") == "NO_MEDIA_CANDIDATES":
+            elif args.action == "recommend" and result.get("recommendation_status") in ("NO_MEDIA_CANDIDATES", "UNRANKED"):
                 envelope["status"], code = "PARTIAL", 2
                 envelope["diagnostics"].append({"code": result.get("reason", "NO_MEDIA_COMPATIBLE_CANDIDATES")})
             elif not cards and args.action != "recommend":

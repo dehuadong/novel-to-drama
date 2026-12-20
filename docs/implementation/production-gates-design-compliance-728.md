@@ -31,6 +31,8 @@
 
 2d. **R-02（本轮）**：`validate_audio_bridges` 补 endpoint.segment_ref.record_id 与 edit_link.from_span/to_span 一致、endpoint scope 与 edit_link scope 一致、window.domain 等于 `segment:<record_id>`，新增两个负例。字段仍只有旧 code/location/detail，统一诊断契约仍未完成。
 
+2e. **R-07（本轮）**：style recommend 的 UNRANKED 不再顶层 OK/空诊断；style_library CLI 与 storyboard style recommend 均返回 PARTIAL、退出2、诊断 `NO_EXPLICIT_METADATA_MATCH`，保留 recommendation_status 与 candidate_count，不误判为无候选。
+
 3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
 4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
 5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。

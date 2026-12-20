@@ -88,11 +88,12 @@ class StyleTaskAssemblyTests(unittest.TestCase):
              "--task", "无打斗仙侠文戏"],
             capture_output=True, text=True,
         )
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         payload = json.loads(result.stdout)
-        self.assertEqual(payload["status"], "OK")
+        self.assertEqual(payload["status"], "PARTIAL")
         self.assertEqual(payload["result"]["recommendation_status"], "UNRANKED")
         self.assertFalse(payload["result"]["decision_required"])
+        self.assertEqual(payload["diagnostics"][0]["code"], "NO_EXPLICIT_METADATA_MATCH")
 
     def test_production_cli_does_not_block_ranked_recommendation(self):
         cli = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
