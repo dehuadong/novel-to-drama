@@ -32,6 +32,56 @@ def p10_context(task_id, context=None):
 
 
 class P10Resources(unittest.TestCase):
+    def test_style_and_identity_sections_reach_their_own_end(self):
+        path = ROOT / ".agents/skills/visual-asset-prompt-design/references/visual-style-and-character-assets.md"
+        source = path.read_text(encoding="utf-8")
+        start = source.index("## N2D-P10-M09")
+        split = source.index("## N2D-P10-M02")
+        for rid, expected, terms in [
+            ("n2d-p10-m09", source[start:split],
+             ("光线的写法", "确认风格来源与适用媒介", "视觉执行基准（八项）",
+              "表演与动作执行基准（四项）", "白模：独立灰白", "二维水墨示范")),
+            ("n2d-p10-m02", source[split:],
+             ("专业设计顺序", "核心主角", "常驻重要配角", "阶段性/单集功能角色",
+              "群像角色", "群演/背景角色", "四格是人物身份母版", "八格是补充细节板",
+              "服饰/造型变体", "角色年龄、服装与特殊形态", "每条人物图像提示词的结构",
+              "模板调用", "实际图像缺失只做文本验证")),
+        ]:
+            with self.subTest(resource=rid):
+                body = resource(rid)["content"]
+                self.assertEqual(body, expected)
+                for term in terms:
+                    self.assertIn(term, body)
+
+    def test_style_and_identity_are_independently_routed(self):
+        style, identity = "n2d-p10-m09", "n2d-p10-m02"
+
+        def check(key, context, expected):
+            with self.subTest(task=key, context=context):
+                items = task(key, context=context)["resources"]
+                selected = [x for x in items if x["id"] in (style, identity)]
+                self.assertCountEqual([x["id"] for x in selected], expected)
+                for item in selected:
+                    self.assertEqual(item["content"], resource(item["id"])["content"])
+                if identity not in expected:
+                    self.assertFalse(any("人物资产等级与母版建立策略" in x["content"] for x in items))
+
+        check("N2D-P10-T02", {}, [style])
+        check("N2D-P10-T03", p10_context("N2D-P10-T03"), [style, identity])
+        check("N2D-P10-T04", p10_context("N2D-P10-T04", {"scene_design": True}), [style])
+        review = "N2D-P10-T05"
+        check(review, p10_context(review), [])
+        for flags in [{"character_board": "char-4"}, {"group_board": True},
+                      {"character_board": "char-8", "identity_master_state": "existing"},
+                      {"character_board": "char-4", "group_board": True, "scene_design": True}]:
+            check(review, p10_context(review, flags), [style, identity])
+        check("N2D-P11-T01", {}, [style])
+        actions = dict(real_action=False, martial_action=False, fantasy_action=False)
+        for enabled in (False, True):
+            check("N2D-P11-T03", dict(actions, style_fit=enabled), [style] if enabled else [])
+        with self.assertRaises(ConfigError):
+            task("N2D-P11-T03", context=actions)
+
     def test_derivative_resource_contains_methods_examples_and_review(self):
         body = resource("n2d-p10-m10")["content"]
         path = ROOT / ".agents/skills/visual-asset-prompt-design/references/master-reference-derivative-prompt-examples.md"
