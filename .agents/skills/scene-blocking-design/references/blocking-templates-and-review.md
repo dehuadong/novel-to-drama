@@ -36,7 +36,7 @@
 | 道具与可变物 | 〔实例〕由〔人及自身手位或承托面〕支撑，〔开合、朝向、可见信息及限制〕 | 确认数量、可达性及场入口前已经生效的变化 |
 | 轴线与机位区 | 〔关系轴或运动轴两端〕〔摄影机可用侧、观察方向、障碍与退距〕〔需看清的接触或视线〕 | 由实际机位投影画面左右。越轴须说明如何重新建立关系 |
 
-空间布局和动线必读 `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`。涉及多层、多区、垂直关系，或明确要求白模、轴测输入时，必读 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 和 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`。沿用 `visual-asset-prompt-design` 唯一模板与参考依赖，只给出具体时刻的位置、朝向、路径和遮挡变化。普通单空间不强制白模；无图时以文字或二维空间关系继续，不声称核对过未提供的图。
+空间布局和动线必读 `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`。按 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK` 命中、涉及多层、多区、垂直关系，或明确要求白模、轴测输入时，必读 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 和 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`。沿用 `visual-asset-prompt-design` 唯一模板与参考依赖，只给出具体时刻的位置、朝向、路径和遮挡变化。单空间也须复查跨段持有者变化；无图时以文字或二维空间关系继续，不声称核对过未提供的图。
 
 ### 节拍与关系
 

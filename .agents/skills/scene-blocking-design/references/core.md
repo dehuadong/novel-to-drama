@@ -8,7 +8,7 @@ BLOCK 负责获准行为在真实空间中的可执行性与人物关系的空�
 
 | 触发 | 必须完整读取 |
 |---|---|
-| 空间基准、初始站位、路径、可达性与复杂空间 | `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`；复杂空间文字不足或明确要求白模时必须读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 和 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK` |
+| 空间基准、初始站位、路径、可达性与复杂空间 | `scene-blocking-design/references/spatial-layout-and-paths.md#N2D-P11-BLOCK-M02`；按 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK` 命中或独立需要空间辅助时必须读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 和 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK` |
 | 权力、亲疏、距离、对峙或空间控制 | N2D-P11-BLOCK-M03 |
 | 多人对话、群像、行为与事务 | N2D-P11-BLOCK-M04 |
 | 关键道具实例、持有、承托、转交与落点 | N2D-P11-BLOCK-M05 |
@@ -31,7 +31,7 @@ BLOCK 负责获准行为在真实空间中的可执行性与人物关系的空�
 
 从获准 `visual-asset-prompt-design` 固定空间版本核对边界、尺度、垂直层级、门窗通道、刚性地标及可变物、可站立区/不可通行区、真实固定光源和遮挡。世界方向以实际地标为基准，人物自身左右与身体/头部朝向、视线分别核对，画面左右由摄影机投影确定；三者不得混用。未知方位或尺寸只用真实相对关系，不编造地理北、米数或结构。需要消歧时补第二地标。
 
-复杂多区、多层、多人路径或遮挡需要辅助推演时，用文字平面、二维示意或现有 `visual-asset-prompt-design` 白模方法；不重建白模规范，不强制图形、坐标或生成图像。具体空间布局、可达性与辅助条件按 N2D-P11-BLOCK-M02 执行。
+复杂多区、多层、多人路径或遮挡需要辅助推演时，可用文字平面、二维示意辅助推演，不得替代已命中的白模目标；不重建白模规范，不强制图形、坐标或生成图像。具体空间布局、可达性与辅助条件按 N2D-P11-BLOCK-M02 执行。
 
 | 核对项 | 最小调度事实 |
 |---|---|

@@ -152,6 +152,13 @@
       "anchor": "N2D-P10-M08"
     },
     {
+      "id": "n2d-p10-white-check",
+      "path": "visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-WHITE-CHECK"
+    },
+    {
       "id": "n2d-p10-m09",
       "path": "visual-asset-prompt-design/references/visual-style-and-character-assets.md",
       "kind": "markdown",

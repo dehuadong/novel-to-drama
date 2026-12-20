@@ -219,6 +219,7 @@
       "entry": "N2D-ENTRY-P10",
       "definition_version": "6",
       "required_resources": [
+        "n2d-p10-white-check",
         "n2d-p10-t04",
         "n2d-p10-m03",
         "n2d-p10-m09",
@@ -490,6 +491,7 @@
       "entry": "N2D-ENTRY-P10",
       "definition_version": "8",
       "required_resources": [
+        "n2d-p10-white-check",
         "n2d-p10-t05",
         "n2d-p10-m07",
         "n2d-p10-m03",
@@ -890,6 +892,7 @@
       "entry": "N2D-ENTRY-P11",
       "definition_version": "3",
       "required_resources": [
+        "n2d-p10-white-check",
         "n2d-p11-t01",
         "n2d-p11-m01",
         "n2d-p10-m01",
@@ -908,6 +911,7 @@
       "entry": "N2D-ENTRY-P11",
       "definition_version": "4",
       "required_resources": [
+        "n2d-p10-white-check",
         "n2d-p11-t02",
         "n2d-p11-block-t01",
         "n2d-p11-act-t01",
@@ -2954,6 +2958,7 @@
       "entry": "N2D-ENTRY-P11-BLOCK",
       "definition_version": "2",
       "required_resources": [
+        "n2d-p10-white-check",
         "n2d-p11-block-t01",
         "n2d-p11-block-m01",
         "n2d-p11-block-m07",
@@ -3248,6 +3253,7 @@
       "entry": "N2D-ENTRY-P11-BLOCK",
       "definition_version": "3",
       "required_resources": [
+        "n2d-p10-white-check",
         "n2d-p11-block-t02",
         "n2d-p11-block-m01",
         "n2d-p11-block-m07",
@@ -3543,6 +3549,7 @@
       "entry": "N2D-ENTRY-P11-BLOCK",
       "definition_version": "3",
       "required_resources": [
+        "n2d-p10-white-check",
         "n2d-p11-block-t03",
         "n2d-p11-block-m01",
         "n2d-p11-block-m07",
