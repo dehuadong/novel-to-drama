@@ -1140,7 +1140,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                 result = validate_segment(data)
                 self.assertEqual(result["status"], "ERROR")
                 self.assertIn(expected, {d["code"] for d in result["diagnostics"]})
-                self.assertTrue(all(d.get("gate_id") == "G728-V03-SPAN-SHOTMAP"
+                self.assertTrue(all(d.get("gate_id") == "P12-SPAN-SHOTMAP"
                                     for d in result["diagnostics"] if d["code"] == expected))
 
 

@@ -1,0 +1,263 @@
+{
+  "schema_version": 1,
+  "gates": [
+    {
+      "gate_id": "P13-M03-MUSIC-COVERAGE",
+      "codes": [
+        "ANCHOR_COVERAGE"
+      ],
+      "requirement_source": "audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P13-M03 resource",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "TASK-CONTEXT-REQUIRED",
+      "codes": [
+        "CONTEXT_REQUIRED",
+        "NEEDS_DECISION"
+      ],
+      "requirement_source": "storyboard-director/SKILL.md task context contract",
+      "responsible_owner": "storyboard-director",
+      "required_method": "ask only storyboard_artifact; other missing context CONTEXT_REQUIRED",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "TASK-CONTEXT-KEY",
+      "codes": [
+        "INVALID_TASK_CONTEXT",
+        "OPTIONAL_CONTEXT_UNKNOWN"
+      ],
+      "requirement_source": "storyboard-director/SKILL.md task context contract",
+      "responsible_owner": "storyboard-director",
+      "required_method": "provide registered context keys; omitted optional reports unknown",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P12-PROJECT-MODEL",
+      "codes": [
+        "NEEDS_DECISION"
+      ],
+      "requirement_source": "shot-prompt-design/references/model-adapters.md#N2D-P12-M01",
+      "responsible_owner": "storyboard-director",
+      "required_method": "read N2D-P12-M01 and confirm production_spec.video_model",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P12-SCRIPT-DIGEST",
+      "codes": [
+        "SCRIPT_CHANGED"
+      ],
+      "requirement_source": "storyboard-director/SKILL.md script input and state",
+      "responsible_owner": "storyboard-director",
+      "required_method": "re-read script / re-init after content change",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P12-REGISTERED-SOURCES",
+      "codes": [
+        "VIDEO_SOURCE_INVALID"
+      ],
+      "requirement_source": "shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M03",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M03/M06 source refs",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P12-VOICE-COVERAGE",
+      "codes": [
+        "P12_VOICE_REFS_COVERAGE"
+      ],
+      "requirement_source": "shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M07",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M07 and add missing voice profile refs",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P12-SPAN-SHOTMAP",
+      "codes": [
+        "P12_SPAN_SHOT_MAP_ORDER",
+        "P12_SPAN_SHOT_MAP_COVERAGE",
+        "P12_SPAN_SHOT_MAP_INTERVAL",
+        "P12_SPAN_SHOT_MAP_PHASES"
+      ],
+      "requirement_source": "shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M02/M03 and align shot_map/ordered_spans",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P12-SPEECH-UNITS",
+      "codes": [
+        "P12_DIALOGUE_BUDGET_EXCEEDED",
+        "P12_DIALOGUE_BUDGET_RATE"
+      ],
+      "requirement_source": "shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M07",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M07 speech-rate rules",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P12-CAMERA-EQUALITY",
+      "codes": [
+        "P12_SHOT_CAMERA_MISMATCH"
+      ],
+      "requirement_source": "shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M03",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M03 and copy recorded camera values exactly",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P13-AUDIO-SCHEMA",
+      "codes": [
+        "AUDIO_SOURCE_INVALID"
+      ],
+      "requirement_source": "audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04",
+      "responsible_owner": "audio-editing-design",
+      "required_method": "read N2D-P13-M04 and update current record fields",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P13-BRIDGE-ENDPOINTS",
+      "codes": [
+        "SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH",
+        "SOUND_BRIDGE_WINDOW_DOMAIN_MISMATCH",
+        "SOUND_BRIDGE_SCOPE_MISMATCH"
+      ],
+      "requirement_source": "audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04",
+      "responsible_owner": "audio-editing-design",
+      "required_method": "read N2D-P13-M04 sound bridge endpoints",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P14-CONTINUITY-REVIEW",
+      "codes": [
+        "CONTINUITY_REVIEW_REQUIRED",
+        "BOUNDARY_NODE_COVERAGE",
+        "BOUNDARY_SCOPE_MISMATCH"
+      ],
+      "requirement_source": "ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M02",
+      "responsible_owner": "ai-production-prompt-development",
+      "required_method": "read N2D-P14-M02 and supply ordered pair review covering all segments",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P14-NOT-PROVIDED",
+      "codes": [
+        "TARGET_NOT_PROVIDED"
+      ],
+      "requirement_source": "ai-production-prompt-development/references/prompt-assembly-and-review.md",
+      "responsible_owner": "ai-production-prompt-development",
+      "required_method": "report not_provided gap and request input",
+      "judgement": "warning->PARTIAL"
+    },
+    {
+      "gate_id": "P13-AUDIO-WORKLINE",
+      "codes": [
+        "P13_AUDIO_NOT_LINKED"
+      ],
+      "requirement_source": "audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04",
+      "responsible_owner": "audio-editing-design",
+      "required_method": "read N2D-P13-M04 and supply explicit shared refs for cross-workline audio",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "STYLE-RECOMMEND-UNRANKED",
+      "codes": [
+        "NO_EXPLICIT_METADATA_MATCH"
+      ],
+      "requirement_source": "visual-asset-prompt-design/references/style-library-fit-and-selection.md",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "read style-library-fit-and-selection and continue with professional assessment",
+      "judgement": "PARTIAL"
+    },
+    {
+      "gate_id": "P11-REFERENCE-SHAPES",
+      "codes": [
+        "INVALID_REFERENCE_LIST"
+      ],
+      "requirement_source": "storyboard-development/references/storyboard-and-state-templates.md",
+      "responsible_owner": "storyboard-development",
+      "required_method": "read storyboard-and-state-templates and fix shape",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P11-SCRIPT-REFS-PREVIEW-PROJECTION",
+      "codes": [
+        "INVALID_SCRIPT_MAPPING"
+      ],
+      "requirement_source": "storyboard-development/SKILL.md",
+      "responsible_owner": "storyboard-development",
+      "required_method": "use nonempty script references; preserve projection_ref in preview mapping",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "PHASE-ACCEPTANCE-GUARD",
+      "codes": [
+        "ACCEPTED_REVIEW_STATUS_MISMATCH",
+        "ACCEPTED_WITHOUT_ARTIFACTS",
+        "ACCEPTED_RECHECK_REQUIRED"
+      ],
+      "requirement_source": "storyboard-director/SKILL.md phase acceptance",
+      "responsible_owner": "storyboard-director/drama-director",
+      "required_method": "complete accepted recomputation and authorized reopen still pending",
+      "judgement": "partial"
+    },
+    {
+      "gate_id": "HISTORICAL-DEPENDENCY",
+      "codes": [
+        "HISTORICAL_DEPENDENCY_NOT_RECHECKED"
+      ],
+      "requirement_source": "storyboard-director/SKILL.md dependency checks",
+      "responsible_owner": "storyboard-director",
+      "required_method": "recheck historical dependency or record authorized exception",
+      "judgement": "UNVERIFIED"
+    },
+    {
+      "gate_id": "P11-STORYBOARD-DECISION",
+      "codes": [
+        "NEEDS_DECISION"
+      ],
+      "requirement_source": "storyboard-development/SKILL.md#N2D-P11-T04",
+      "responsible_owner": "storyboard-director",
+      "required_method": "read N2D-P11-T04 delivery-scope confirmation and use recorded source=user evidence",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "USER-DECISIONS-SCOPE-AUTH",
+      "codes": [
+        "USER_DECISION_RECORD_REQUIRED"
+      ],
+      "requirement_source": "storyboard-director/SKILL.md user decisions",
+      "responsible_owner": "user",
+      "required_method": "record matching source=user decision for scope/production_requirements/authorization",
+      "judgement": "UNVERIFIED"
+    },
+    {
+      "gate_id": "P14-PACKAGE-BRIDGE",
+      "codes": [
+        "SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH",
+        "SOUND_BRIDGE_WINDOW_DOMAIN_MISMATCH",
+        "SOUND_BRIDGE_SCOPE_MISMATCH",
+        "SOUND_BRIDGE_RANGE_OUT_OF_BOUNDS",
+        "SOUND_BRIDGE_SOURCE_UNRESOLVED"
+      ],
+      "requirement_source": "ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M02",
+      "responsible_owner": "ai-production-prompt-development",
+      "required_method": "read N2D-P14-M02 and resolve required sound bridge endpoints against the package catalog",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P12-CAPACITY-OUTCOME",
+      "codes": [
+        "VIDEO_CAPACITY_UNKNOWN",
+        "VIDEO_CAPACITY_NOT_EVALUATED",
+        "VIDEO_CAPACITY_PARTIAL"
+      ],
+      "requirement_source": "shot-prompt-design/references/model-adapters.md#N2D-P12-M01",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M01/M02 capacity evidence and complete required facts",
+      "judgement": "hard"
+    }
+  ]
+}

@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 
-REGISTRY = Path(__file__).resolve().parents[1] / "references" / "production-gate-registry-728.json"
+REGISTRY = Path(__file__).resolve().parents[1] / "references" / "mechanical-gate-contract.json"
 
 @lru_cache(maxsize=1)
 def registry():

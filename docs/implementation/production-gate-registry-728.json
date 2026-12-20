@@ -4,7 +4,7 @@
   "note": "Initial registry for completed or partially completed gate changes only. audit unresolved items remain outside this file and must not be treated as passed.",
   "gates": [
     {
-      "gate_id": "G728-G01-M03-MUSIC",
+      "gate_id": "P13-M03-MUSIC-COVERAGE",
       "audit_id": "G-01",
       "codes": [
         "ANCHOR_COVERAGE"
@@ -17,7 +17,7 @@
       "required_method": "read N2D-P13-M03 resource"
     },
     {
-      "gate_id": "G728-G02-CONTEXT",
+      "gate_id": "TASK-CONTEXT-REQUIRED",
       "audit_id": "G-02",
       "codes": [
         "CONTEXT_REQUIRED",
@@ -31,7 +31,7 @@
       "required_method": "ask only storyboard_artifact; other missing context CONTEXT_REQUIRED"
     },
     {
-      "gate_id": "G728-G03-CONTEXT-UNKNOWN",
+      "gate_id": "TASK-CONTEXT-KEY",
       "audit_id": "G-03",
       "codes": [
         "INVALID_TASK_CONTEXT",
@@ -45,7 +45,7 @@
       "required_method": "provide registered context keys; omitted optional reports unknown"
     },
     {
-      "gate_id": "G728-G04-PROJECT-MODEL",
+      "gate_id": "P12-PROJECT-MODEL",
       "audit_id": "G-04",
       "codes": [
         "NEEDS_DECISION"
@@ -58,7 +58,7 @@
       "required_method": "read N2D-P12-M01 and confirm production_spec.video_model"
     },
     {
-      "gate_id": "G728-G07-SCRIPT-SHA",
+      "gate_id": "P12-SCRIPT-DIGEST",
       "audit_id": "G-07",
       "codes": [
         "SCRIPT_CHANGED"
@@ -71,7 +71,7 @@
       "required_method": "re-read script / re-init after content change"
     },
     {
-      "gate_id": "G728-V01-VIDEO-SOURCES",
+      "gate_id": "P12-REGISTERED-SOURCES",
       "audit_id": "V-01",
       "codes": [
         "VIDEO_SOURCE_INVALID"
@@ -84,7 +84,7 @@
       "required_method": "read N2D-P12-M03/M06 source refs"
     },
     {
-      "gate_id": "G728-V02-VOICE-COVERAGE",
+      "gate_id": "P12-VOICE-COVERAGE",
       "audit_id": "V-02",
       "codes": [
         "P12_VOICE_REFS_COVERAGE"
@@ -97,7 +97,7 @@
       "required_method": "read N2D-P12-M07 and add missing voice profile refs"
     },
     {
-      "gate_id": "G728-V03-SPAN-SHOTMAP",
+      "gate_id": "P12-SPAN-SHOTMAP",
       "audit_id": "V-03",
       "codes": [
         "P12_SPAN_SHOT_MAP_ORDER",
@@ -113,7 +113,7 @@
       "required_method": "read N2D-P12-M02/M03 and align shot_map/ordered_spans"
     },
     {
-      "gate_id": "G728-V06-SPEECH-UNITS",
+      "gate_id": "P12-SPEECH-UNITS",
       "audit_id": "V-06",
       "codes": [
         "P12_DIALOGUE_BUDGET_EXCEEDED",
@@ -127,7 +127,7 @@
       "required_method": "read N2D-P12-M07 speech-rate rules"
     },
     {
-      "gate_id": "G728-V09-CAMERA-EQ",
+      "gate_id": "P12-CAMERA-EQUALITY",
       "audit_id": "V-09",
       "codes": [
         "P12_SHOT_CAMERA_MISMATCH"
@@ -140,7 +140,7 @@
       "required_method": "read N2D-P12-M03 and copy recorded camera values exactly"
     },
     {
-      "gate_id": "G728-R01-AUDIO-SCHEMA",
+      "gate_id": "P13-AUDIO-SCHEMA",
       "audit_id": "R-01 (audio half)",
       "codes": [
         "AUDIO_SOURCE_INVALID"
@@ -153,7 +153,7 @@
       "required_method": "read N2D-P13-M04 and update current record fields; package half open"
     },
     {
-      "gate_id": "G728-R02-BRIDGE-ENDPOINTS",
+      "gate_id": "P13-BRIDGE-ENDPOINTS",
       "audit_id": "R-02",
       "codes": [
         "SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH",
@@ -168,7 +168,7 @@
       "required_method": "read N2D-P13-M04 sound bridge endpoints"
     },
     {
-      "gate_id": "G728-R03-CONTINUITY",
+      "gate_id": "P14-CONTINUITY-REVIEW",
       "audit_id": "R-03",
       "codes": [
         "CONTINUITY_REVIEW_REQUIRED",
@@ -183,7 +183,7 @@
       "required_method": "read N2D-P14-M02 and supply ordered pair review covering all segments"
     },
     {
-      "gate_id": "G728-R05-NOT-PROVIDED",
+      "gate_id": "P14-NOT-PROVIDED",
       "audit_id": "R-05",
       "codes": [
         "TARGET_NOT_PROVIDED"
@@ -196,7 +196,7 @@
       "required_method": "report not_provided gap and request input"
     },
     {
-      "gate_id": "G728-R06-AUDIO-WORKLINE",
+      "gate_id": "P13-AUDIO-WORKLINE",
       "audit_id": "R-06",
       "codes": [
         "P13_AUDIO_NOT_LINKED"
@@ -209,7 +209,7 @@
       "required_method": "read N2D-P13-M04 and supply explicit shared refs for cross-workline audio"
     },
     {
-      "gate_id": "G728-R07-UNRANKED",
+      "gate_id": "STYLE-RECOMMEND-UNRANKED",
       "audit_id": "R-07",
       "codes": [
         "NO_EXPLICIT_METADATA_MATCH"
@@ -222,7 +222,7 @@
       "required_method": "read style-library-fit-and-selection and continue with professional assessment"
     },
     {
-      "gate_id": "G728-R08-P11-REFS",
+      "gate_id": "P11-REFERENCE-SHAPES",
       "audit_id": "R-08",
       "codes": [
         "INVALID_REFERENCE_LIST"
@@ -235,7 +235,7 @@
       "required_method": "read storyboard-and-state-templates and fix shape"
     },
     {
-      "gate_id": "G728-R10-SCRIPTREFS-PREVIEW",
+      "gate_id": "P11-SCRIPT-REFS-PREVIEW-PROJECTION",
       "audit_id": "R-10",
       "codes": [
         "INVALID_SCRIPT_MAPPING"
@@ -248,7 +248,7 @@
       "required_method": "use nonempty script references; preserve projection_ref in preview mapping"
     },
     {
-      "gate_id": "G728-G08-R04-ACCEPTED-GUARD",
+      "gate_id": "PHASE-ACCEPTANCE-GUARD",
       "audit_id": "G-05/R-04(partial)",
       "codes": [
         "ACCEPTED_REVIEW_STATUS_MISMATCH",
@@ -263,7 +263,7 @@
       "required_method": "complete accepted recomputation and authorized reopen still pending"
     },
     {
-      "gate_id": "G728-G09-HISTORICAL",
+      "gate_id": "HISTORICAL-DEPENDENCY",
       "audit_id": "G-09(partial)",
       "codes": [
         "HISTORICAL_DEPENDENCY_NOT_RECHECKED"
@@ -276,7 +276,7 @@
       "required_method": "recheck historical dependency or record authorized exception"
     },
     {
-      "gate_id": "G728-G06-STORYBOARD-ARTIFACT-DECISION",
+      "gate_id": "P11-STORYBOARD-DECISION",
       "audit_id": "G-06(partial)",
       "codes": [
         "NEEDS_DECISION"
@@ -289,7 +289,7 @@
       "required_method": "read N2D-P11-T04 delivery-scope confirmation and use recorded source=user evidence"
     },
     {
-      "gate_id": "G728-G10-USER-SCOPE-DECISIONS",
+      "gate_id": "USER-DECISIONS-SCOPE-AUTH",
       "audit_id": "G-10",
       "codes": [
         "USER_DECISION_RECORD_REQUIRED"
@@ -302,7 +302,7 @@
       "required_method": "record matching source=user decision for scope/production_requirements/authorization"
     },
     {
-      "gate_id": "G728-R09-PACKAGE-BRIDGE",
+      "gate_id": "P14-PACKAGE-BRIDGE",
       "audit_id": "R-09",
       "codes": [
         "SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH",
@@ -319,7 +319,7 @@
       "required_method": "read N2D-P14-M02 and resolve required sound bridge endpoints against the package catalog"
     },
     {
-      "gate_id": "G728-V05-CAPACITY-STATUS",
+      "gate_id": "P12-CAPACITY-OUTCOME",
       "audit_id": "V-05",
       "codes": [
         "VIDEO_CAPACITY_UNKNOWN",

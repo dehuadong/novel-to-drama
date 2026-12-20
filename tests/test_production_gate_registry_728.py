@@ -3,7 +3,8 @@ from pathlib import Path
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = ROOT / ".agents/skills/storyboard-director/references/production-gate-registry-728.json"
+REGISTRY = ROOT / "docs/implementation/production-gate-registry-728.json"
+RUNTIME = ROOT / ".agents/skills/storyboard-director/references/mechanical-gate-contract.json"
 
 class ProductionGateRegistryTests(unittest.TestCase):
     def test_registry_entries_are_complete_and_trace_to_tests(self):
@@ -22,6 +23,20 @@ class ProductionGateRegistryTests(unittest.TestCase):
                 source = (ROOT / path).read_text(encoding="utf-8")
                 self.assertIn("def " + name + "(", source, spec)
 
+class RuntimeContractSeparationTests(unittest.TestCase):
+    def test_runtime_contract_has_no_development_metadata(self):
+        runtime = json.loads(RUNTIME.read_text(encoding="utf-8"))
+        dev = json.loads(REGISTRY.read_text(encoding="utf-8"))
+        allowed = {"gate_id", "codes", "requirement_source", "responsible_owner", "required_method", "judgement"}
+        for gate in runtime["gates"]:
+            self.assertEqual(set(gate), allowed)
+            blob = json.dumps(gate, ensure_ascii=False)
+            for marker in ("docs/implementation", "tests/", "audit", "#728", "G728-"):
+                self.assertNotIn(marker, blob)
+        self.assertEqual({g["gate_id"] for g in runtime["gates"]},
+                         {g["gate_id"] for g in dev["gates"]})
+
+
 class ProductionGateContractOutputTests(unittest.TestCase):
     def test_cli_diagnostic_carries_registered_contract_fields(self):
         import subprocess
@@ -32,7 +47,7 @@ class ProductionGateContractOutputTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 1, proc.stdout + proc.stderr)
         diagnostic = json.loads(proc.stdout)["diagnostics"][0]
         self.assertEqual(diagnostic["code"], "CONTEXT_REQUIRED")
-        self.assertEqual(diagnostic["gate_id"], "G728-G02-CONTEXT")
+        self.assertEqual(diagnostic["gate_id"], "TASK-CONTEXT-REQUIRED")
         for key in ("field", "actual", "limit", "requirement_source", "evidence",
                     "reason", "status", "responsible_owner", "required_method"):
             self.assertIn(key, diagnostic)

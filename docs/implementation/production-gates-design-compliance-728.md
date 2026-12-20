@@ -76,8 +76,10 @@
 
 验收：矩阵ID → 设计条款 → gate_id → 实现 → 正反例测试；覆盖假PASS方向；全量回归通过、#728逐项勾清后，才对PR #737一次性请求合并确认。
 
-## 门禁登记表（初始）
+## 门禁登记表（开发登记与运行时分離）
 
-已新增运行时登记表 [production-gate-registry-728.json](../../.agents/skills/storyboard-director/references/production-gate-registry-728.json)，覆盖已修/部分守卫的当前规则，逐项含 gate_id、audit_id、codes、requirement_source、implementation、tests、judgement、responsible_owner、required_method。已由 `tests/test_production_gate_registry_728.py` 验证唯一性与测试名称可追溯。
+开发侧的审查登记保留在 [production-gate-registry-728.json](production-gate-registry-728.json)：含 gate_id、audit_id、codes、requirement_source（设计/审查依据）、implementation、tests、judgement、responsible_owner、required_method，供开发验收追溯。
 
-这仅完成设计 §5 登记的初始骨架。已开始 **production.py CLI 输出**的统一诊断字段回填（`production_gate_contract.py` 为登记表中唯一匹配 code 的顶层/result 内 diagnostics 补 gate_id、field、actual、limit、requirement_source、evidence、reason、status、responsible_owner、required_method；actual/limit 无结构化值时用 null+*_status=not_structured 明说）。style_library 自有 CLI 的 encode 输出也已接入同一补全器（UNRANKED 诊断带 G728-R07-UNRANKED 契约字段）。底层 `validate_segment` / `validate_segment_sources` 的返回也已接入同一补全器并有 gate_id 断言。仍未完成：其他 validator 直接返回值、多匹配 code（如 NEEDS_DECISION）、全部旧诊断的全量回填；用户决策记录、accepted 重算与完整重开均未做，因此第2步不能视为完成。
+技能运行时的最小契约单独放在 [mechanical-gate-contract.json](../../.agents/skills/storyboard-director/references/mechanical-gate-contract.json)，只含 gate_id、codes、requirement_source（技能文档/锚点）、responsible_owner、required_method、judgement；不含 docs/implementation、tests、audit、issue 编号或实现函数信息。gate_id 用语义名（如 P12-SPAN-SHOTMAP）而非工单号。runtime 契约与开发登记的 gate_id 一致，并由 tests/test_production_gate_registry_728.py 断言 runtime 不含开发字段。production_gate_contract.py 只读 runtime 契约。
+
+这完成了设计 §5 登记的初始骨架（诊断补全仅覆盖 registered codes 的 CLI 输出与部分 validator；多匹配 code、旧诊断全量回填仍未完成；用户决策记录、accepted 真实重算与完整重开仍未完成），因此第2步不能视为完成。

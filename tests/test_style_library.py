@@ -197,7 +197,7 @@ class StyleLibraryTests(unittest.TestCase):
         self.assertEqual(payload["result"]["recommendation_status"], "UNRANKED")
         self.assertFalse(payload["result"]["decision_required"])
         self.assertEqual(payload["diagnostics"][0]["code"], "NO_EXPLICIT_METADATA_MATCH")
-        self.assertEqual(payload["diagnostics"][0]["gate_id"], "G728-R07-UNRANKED")
+        self.assertEqual(payload["diagnostics"][0]["gate_id"], "STYLE-RECOMMEND-UNRANKED")
         self.assertIn("required_method", payload["diagnostics"][0])
 
     def test_recommend_cli_marks_only_real_selection_conflicts(self):
