@@ -142,3 +142,7 @@
 3. 若已读方法后仍不能保留必要事实，保留具体字段、原需求、登记上限、证据、已读方法和可行选项，确认阻塞或请求用户对真正的保留项决定；修正后重跑相关门和回归，再继续文字盲读。
 
 2026-12-20 对 story10 的 SEG000001 盲读首轮漏了容量门，补核结果见 [首段验收记录](../research/feed-translation-738-seg1-review.md)。
+
+### 文档头与真实执行链路
+
+正式 UNIT-video/wiring/previs 交付须按 `storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT` 在模型代码块外写正式产物文档头（权威源、输入来源、适用时资产引用）。只在内存把正文交给 `validate_feed_translation` 仅是单元试验，不等于通过技能入口与登记编译链。当前仓库的 `tests/test_artifact_provenance_headers.py` 只检查合同/SKILL 文本，尚无对实际交付文档头的机械检查；story10 现成文档也未带该头。需单独补该门禁与任务装配/正式产物级的端到端回归，不能用验收样稿替代。
