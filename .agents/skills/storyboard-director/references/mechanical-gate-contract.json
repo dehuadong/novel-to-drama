@@ -119,15 +119,17 @@
       "judgement": "hard"
     },
     {
-      "gate_id": "P13-BRIDGE-ENDPOINTS",
+      "gate_id": "SOUND-BRIDGE-ENDPOINTS",
       "codes": [
         "SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH",
         "SOUND_BRIDGE_WINDOW_DOMAIN_MISMATCH",
-        "SOUND_BRIDGE_SCOPE_MISMATCH"
+        "SOUND_BRIDGE_SCOPE_MISMATCH",
+        "SOUND_BRIDGE_RANGE_OUT_OF_BOUNDS",
+        "SOUND_BRIDGE_SOURCE_UNRESOLVED"
       ],
-      "requirement_source": "audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04",
-      "responsible_owner": "audio-editing-design",
-      "required_method": "read N2D-P13-M04 sound bridge endpoints",
+      "requirement_source": "audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04; ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M02",
+      "responsible_owner": "audio-editing-design / ai-production-prompt-development",
+      "required_method": "read N2D-P13-M04 and N2D-P14-M02; resolve bridge endpoints through the shared audio bridge validator",
       "judgement": "hard"
     },
     {
@@ -234,20 +236,6 @@
       "responsible_owner": "user",
       "required_method": "record matching source=user decision for scope/production_requirements/authorization",
       "judgement": "UNVERIFIED"
-    },
-    {
-      "gate_id": "P14-PACKAGE-BRIDGE",
-      "codes": [
-        "SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH",
-        "SOUND_BRIDGE_WINDOW_DOMAIN_MISMATCH",
-        "SOUND_BRIDGE_SCOPE_MISMATCH",
-        "SOUND_BRIDGE_RANGE_OUT_OF_BOUNDS",
-        "SOUND_BRIDGE_SOURCE_UNRESOLVED"
-      ],
-      "requirement_source": "ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M02",
-      "responsible_owner": "ai-production-prompt-development",
-      "required_method": "read N2D-P14-M02 and resolve required sound bridge endpoints against the package catalog",
-      "judgement": "hard"
     },
     {
       "gate_id": "P12-CAPACITY-OUTCOME",

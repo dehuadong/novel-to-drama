@@ -14,15 +14,36 @@ REGISTRY = Path(__file__).resolve().parents[1] / "references" / "mechanical-gate
 def registry():
     return json.loads(REGISTRY.read_text(encoding="utf-8"))
 
+def _matches_for_code(code):
+    return [g for g in registry()["gates"] if isinstance(g.get("codes"), list) and code in g["codes"]]
+
 def metadata_for_code(code):
-    matches = [g for g in registry()["gates"] if isinstance(g.get("codes"), list) and code in g["codes"]]
+    matches = _matches_for_code(code)
     return matches[0] if len(matches) == 1 else None
+
+def metadata_for_diag(diag):
+    """Resolve a unique gate; NEEDS_DECISION is routed by its actual message."""
+    if not isinstance(diag, dict) or not isinstance(diag.get("code"), str):
+        return None
+    matches = _matches_for_code(diag["code"])
+    if len(matches) == 1:
+        return matches[0]
+    if diag["code"] == "NEEDS_DECISION":
+        message = str(diag.get("message") or diag.get("detail") or diag.get("reason") or "")
+        if "storyboard_artifact" in message:
+            wanted = "P11-STORYBOARD-DECISION"
+        elif "video_model" in message or "model_adapter" in message:
+            wanted = "P12-PROJECT-MODEL"
+        else:
+            wanted = "TASK-CONTEXT-REQUIRED"
+        return next((g for g in matches if g.get("gate_id") == wanted), None)
+    return None
 
 def _decorate(diag):
     code = diag.get("code") if isinstance(diag, dict) else None
     if not isinstance(code, str):
         return
-    gate = metadata_for_code(code)
+    gate = metadata_for_diag(diag)
     if gate is None:
         return
     # Preserve the existing diagnostic fields; add the design-mandated ones.

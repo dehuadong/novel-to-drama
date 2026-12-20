@@ -80,5 +80,16 @@ class UserDecisionEnforcementTests(unittest.TestCase):
                  project_config=project, decisions=[decision])
 
 
+
+class DiagnosticMetadataRoutingTests(unittest.TestCase):
+    def test_needs_decision_routes_by_message_and_sound_bridge_is_unique(self):
+        import sys
+        sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
+        from production_gate_contract import metadata_for_code, metadata_for_diag
+        self.assertEqual(metadata_for_diag({"code": "NEEDS_DECISION", "message": "storyboard_artifact: recorded source=user decision required"})["gate_id"], "P11-STORYBOARD-DECISION")
+        self.assertEqual(metadata_for_diag({"code": "NEEDS_DECISION", "message": "video_model: confirm and register a video model before this task"})["gate_id"], "P12-PROJECT-MODEL")
+        self.assertEqual(metadata_for_diag({"code": "NEEDS_DECISION", "message": "identity_master_state"})["gate_id"], "TASK-CONTEXT-REQUIRED")
+        self.assertEqual(metadata_for_code("SOUND_BRIDGE_RANGE_OUT_OF_BOUNDS")["gate_id"], "SOUND-BRIDGE-ENDPOINTS")
+
 if __name__ == "__main__":
     unittest.main()

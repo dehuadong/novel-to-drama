@@ -154,19 +154,21 @@
       "required_method": "read N2D-P13-M04 and update current record fields; package half open"
     },
     {
-      "gate_id": "P13-BRIDGE-ENDPOINTS",
-      "audit_id": "R-02",
+      "gate_id": "SOUND-BRIDGE-ENDPOINTS",
+      "audit_id": "R-02/R-09",
       "codes": [
         "SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH",
         "SOUND_BRIDGE_WINDOW_DOMAIN_MISMATCH",
-        "SOUND_BRIDGE_SCOPE_MISMATCH"
+        "SOUND_BRIDGE_SCOPE_MISMATCH",
+        "SOUND_BRIDGE_RANGE_OUT_OF_BOUNDS",
+        "SOUND_BRIDGE_SOURCE_UNRESOLVED"
       ],
-      "requirement_source": "design §4.2; audit R-02",
-      "implementation": "production_audio.validate_audio_bridges",
-      "tests": "tests/test_p11_p14_continuity_b.py::test_bridge_endpoints_must_match_edit_link_spans_and_window_domain",
+      "requirement_source": "design §4.2; audit R-02/R-09",
+      "implementation": "production_audio.validate_audio_bridges -> production_package.validate_package",
+      "tests": "tests/test_p11_p14_continuity_b.py::test_bridge_endpoints_must_match_edit_link_spans_and_window_domain; tests/test_p11_p14_continuity_b.py::test_package_required_bridge_endpoints_are_resolved_not_only_shape_checked",
       "judgement": "hard",
-      "responsible_owner": "audio-editing-design",
-      "required_method": "read N2D-P13-M04 sound bridge endpoints"
+      "responsible_owner": "audio-editing-design / ai-production-prompt-development",
+      "required_method": "read N2D-P13-M04 and N2D-P14-M02; resolve bridge endpoints through the shared audio bridge validator"
     },
     {
       "gate_id": "P14-CONTINUITY-REVIEW",
@@ -302,23 +304,6 @@
       "judgement": "UNVERIFIED",
       "responsible_owner": "user",
       "required_method": "record matching source=user decision for scope/production_requirements/authorization"
-    },
-    {
-      "gate_id": "P14-PACKAGE-BRIDGE",
-      "audit_id": "R-09",
-      "codes": [
-        "SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH",
-        "SOUND_BRIDGE_WINDOW_DOMAIN_MISMATCH",
-        "SOUND_BRIDGE_SCOPE_MISMATCH",
-        "SOUND_BRIDGE_RANGE_OUT_OF_BOUNDS",
-        "SOUND_BRIDGE_SOURCE_UNRESOLVED"
-      ],
-      "requirement_source": "design §4.2; audit R-09",
-      "implementation": "production_package.validate_package -> production_audio.validate_audio_bridges",
-      "tests": "tests/test_p11_p14_continuity_b.py::test_package_required_bridge_endpoints_are_resolved_not_only_shape_checked",
-      "judgement": "hard",
-      "responsible_owner": "ai-production-prompt-development",
-      "required_method": "read N2D-P14-M02 and resolve required sound bridge endpoints against the package catalog"
     },
     {
       "gate_id": "P12-CAPACITY-OUTCOME",
