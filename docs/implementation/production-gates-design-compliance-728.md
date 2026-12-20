@@ -47,6 +47,8 @@
 
 2l. **G-06 部分（本轮）**：P11-T04 带 project_config 的 task 现在要匹配 state.decisions 中 key=storyboard_artifact、source=user 且 value 与 context 一致的记录；CLI 读取并验证 state decisions 后传入 task；无记录/值不符返回 NEEDS_DECISION。新增回归。尚未覆盖无 config mode、workline/time/scope 失效、panel_coverage 与完整范围验证。
 
+2m. **G-05 部分（本轮）**：上游accepted不再只因state自述就标PASS；`validate_configured` 的 INPUT_Pxx 改为 UNVERIFIED + ACCEPTED_RECHECK_REQUIRED，直到真实门禁重算实现。这是fail-closed占位，不等于完成重算。
+
 3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
 4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
 5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。

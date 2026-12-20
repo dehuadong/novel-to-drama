@@ -252,7 +252,8 @@
       "audit_id": "G-05/R-04(partial)",
       "codes": [
         "ACCEPTED_REVIEW_STATUS_MISMATCH",
-        "ACCEPTED_WITHOUT_ARTIFACTS"
+        "ACCEPTED_WITHOUT_ARTIFACTS",
+        "ACCEPTED_RECHECK_REQUIRED"
       ],
       "requirement_source": "design §4.2 accepted gate; audit G-05/G-08/R-04",
       "implementation": "production_state.checked_state; drama.checked_state",

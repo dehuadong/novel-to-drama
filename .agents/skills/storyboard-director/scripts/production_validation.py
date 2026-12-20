@@ -127,7 +127,11 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                 accepted = enabled[upstream]["lifecycle"]=="accepted" and enabled[upstream]["review_status"]=="accepted"
                 owned = [r for r in indexed if r["scope"]["workline"]==workline and
                          r["source_locator"]["record_path"].startswith(f"records/{workline}/{upstream}/")]
-                checks.append({"id":"INPUT_"+upstream,"status":"PASS" if accepted and owned else "FAIL"})
+                checks.append({"id":"INPUT_"+upstream,
+                               "status": "UNVERIFIED" if accepted and owned else "FAIL",
+                               "diagnostic": ({"code":"ACCEPTED_RECHECK_REQUIRED",
+                                               "detail":"state says accepted; actual gate recomputation is not implemented"}
+                                              if accepted and owned else None)})
             # Artifact-level release/dependency gates remain separate from the
             # record-level build graph; they do not select or read source files.
             checks.extend(dependency_checks(state["artifacts"],workline,{}))

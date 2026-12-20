@@ -55,7 +55,11 @@ class ConfiguredValidationTests(unittest.TestCase):
                 p.update(lifecycle="accepted",review_status="accepted")
         state_path.write_text(json.dumps(state))
         result=validate_configured(config,"production","P14","line-a")
-        self.assertTrue(all(c["status"]=="PASS" for c in result["checks"]),result)
+        by_id={c["id"]:c for c in result["checks"]}
+        for upstream in ("INPUT_P10","INPUT_P11","INPUT_P12","INPUT_P13"):
+            self.assertEqual(by_id[upstream]["status"], "UNVERIFIED")
+            self.assertEqual(by_id[upstream]["diagnostic"]["code"], "ACCEPTED_RECHECK_REQUIRED")
+        self.assertTrue(all(c["status"]=="PASS" for c in result["checks"] if not c["id"].startswith("INPUT_")),result)
         self.assertFalse((root/"00-project").exists())
         # Same registered machine record supplies selector and version checks.
         board=next(a for a in state["artifacts"] if a["artifact_id"]=="p11-storyboard")
