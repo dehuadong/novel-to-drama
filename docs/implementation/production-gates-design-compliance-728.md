@@ -51,6 +51,8 @@
 
 2n. **V-08（本轮）**：相位时码不再用所有时码总数，只统计同一镜`subject`中`镜内相位`标记之后的窗口，数量必须≥shot_map.phase_refs数量；台词时窗不能冒充相位时码。修正一个旧夹具（登记PH1+PH2却只有1个相位窗）。
 
+2o. **G-10（本轮）**：SCOPE/PRODUCTION_REQUIREMENTS/AUTHORIZATION不再以config truthy判PASS；必须匹配state.decisions中同key、同value且source=user的记录才PASS，否则UNVERIFIED+USER_DECISION_RECORD_REQUIRED。新增匹配正例；更新旧all PASS断言。
+
 3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
 4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
 5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。

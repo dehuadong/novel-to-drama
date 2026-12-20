@@ -287,6 +287,19 @@
       "judgement": "hard",
       "responsible_owner": "storyboard-director",
       "required_method": "read N2D-P11-T04 delivery-scope confirmation and use recorded source=user evidence"
+    },
+    {
+      "gate_id": "G728-G10-USER-SCOPE-DECISIONS",
+      "audit_id": "G-10",
+      "codes": [
+        "USER_DECISION_RECORD_REQUIRED"
+      ],
+      "requirement_source": "design §3; audit G-10",
+      "implementation": "production_validation.validate_configured",
+      "tests": "tests/test_n2d_configured_validation.py::test_user_decision_records_unlock_scope_requirements_authorization",
+      "judgement": "UNVERIFIED",
+      "responsible_owner": "user",
+      "required_method": "record matching source=user decision for scope/production_requirements/authorization"
     }
   ]
 }

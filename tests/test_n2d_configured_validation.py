@@ -23,7 +23,12 @@ class ConfiguredValidationTests(unittest.TestCase):
             data = {'schema_version': 2, 'production_project_id': 'x', 'title': 'x', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short'}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}
             initialize(config, data, apply=True)
             result = validate_configured(config, "production", "P10")
-            self.assertTrue(all(c["status"] == "PASS" for c in result["checks"]))
+            by_id = {c["id"]: c for c in result["checks"]}
+            for check_id in ("SCOPE", "PRODUCTION_REQUIREMENTS", "AUTHORIZATION"):
+                self.assertEqual(by_id[check_id]["status"], "UNVERIFIED")
+                self.assertEqual(by_id[check_id]["diagnostic"]["code"], "USER_DECISION_RECORD_REQUIRED")
+            self.assertTrue(all(c["status"] == "PASS" for c in result["checks"]
+                                if c["id"] not in ("SCOPE", "PRODUCTION_REQUIREMENTS", "AUTHORIZATION")))
             self.assertFalse((root / "00-project").exists())
             result = validate_configured(config, "production", "P11", "one")
             self.assertIn("FAIL", [c["status"] for c in result["checks"]])
@@ -59,7 +64,12 @@ class ConfiguredValidationTests(unittest.TestCase):
         for upstream in ("INPUT_P10","INPUT_P11","INPUT_P12","INPUT_P13"):
             self.assertEqual(by_id[upstream]["status"], "UNVERIFIED")
             self.assertEqual(by_id[upstream]["diagnostic"]["code"], "ACCEPTED_RECHECK_REQUIRED")
-        self.assertTrue(all(c["status"]=="PASS" for c in result["checks"] if not c["id"].startswith("INPUT_")),result)
+        user_checks = {"SCOPE", "PRODUCTION_REQUIREMENTS", "AUTHORIZATION"}
+        for check_id in user_checks:
+            self.assertEqual(by_id[check_id]["status"], "UNVERIFIED")
+            self.assertEqual(by_id[check_id]["diagnostic"]["code"], "USER_DECISION_RECORD_REQUIRED")
+        self.assertTrue(all(c["status"]=="PASS" for c in result["checks"]
+                            if not c["id"].startswith("INPUT_") and c["id"] not in user_checks),result)
         self.assertFalse((root/"00-project").exists())
         # Same registered machine record supplies selector and version checks.
         board=next(a for a in state["artifacts"] if a["artifact_id"]=="p11-storyboard")
@@ -195,3 +205,28 @@ class ConfiguredValidationTests(unittest.TestCase):
         with self.assertRaises(ConfigError) as error:
             validate_configured(fixture.config, "production", "P10")
         self.assertEqual(error.exception.code, "DECISION_ID_DUPLICATE")
+
+    def test_user_decision_records_unlock_scope_requirements_authorization(self):
+        from test_n2d_p12_integration import P10P11P12IntegrationTests
+        fixture = P10P11P12IntegrationTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        config = json.loads(fixture.config.read_text())
+        config["scope"]["authorization_note"] = "test authorization"
+        config["production_spec"] = {"format": "short"}
+        fixture.config.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
+        sp = fixture.root / "production-state.json"
+        state = json.loads(sp.read_text())
+        values = {"scope": config["script_input"]["scope"],
+                  "production_requirements": config["production_spec"],
+                  "authorization": config["scope"]["authorization_note"]}
+        state["decisions"] = [
+            {"decision_id": "D-" + key, "key": key, "value": value,
+             "scope": {"project": config["production_project_id"]}, "source": "user",
+             "evidence": "用户原文：" + key, "decided_at": "2026-12-20T00:00:00Z", "revision": "1"}
+            for key, value in values.items()]
+        sp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        result = validate_configured(fixture.config, "production", "P10")
+        by_id = {c["id"]: c for c in result["checks"]}
+        for check_id in ("SCOPE", "PRODUCTION_REQUIREMENTS", "AUTHORIZATION"):
+            self.assertEqual(by_id[check_id]["status"], "PASS", by_id[check_id])

@@ -32,7 +32,7 @@ class CLITests(unittest.TestCase):
             self.assertTrue(self.invoke(*args, "--apply")["result"]["applied"])
             self.assertEqual(self.invoke(*args, "--apply", code=1)["code"], "TARGET_EXISTS")
             check = ("check", "--config", config, "--phase")
-            self.assertEqual(self.invoke(*check, "P10")["status"], "OK")
+            self.assertEqual(self.invoke(*check, "P10", code=2)["status"], "PARTIAL")
             self.assertEqual(self.invoke(*check, "P11", code=2)["status"], "PARTIAL")
             self.assertEqual(self.invoke(*check, "P11", "--workline", "x", code=1)["status"], "ERROR")
             context = root / "context.json"

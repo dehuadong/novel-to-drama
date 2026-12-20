@@ -104,9 +104,20 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
         script = script_path(root, data)
         checks.append({"id": "SCRIPT_INPUT", "status": "PASS" if script.stat().st_size else "FAIL",
                        "path": str(script)})
-        # Authorization and scope are user decisions, not inferred from file existence.
-        for key in ("scope", "production_requirements", "authorization"):
-            checks.append({"id": key.upper(), "status": "PASS" if {"scope": data["script_input"]["scope"], "production_requirements": data["production_spec"], "authorization": data["scope"].get("authorization_note")}.get(key) else "UNVERIFIED"})
+        # Authorization and scope are user decisions, not inferred from truthy config text.
+        from production_decisions import decision_for
+        decision_values = {"scope": data["script_input"]["scope"],
+                           "production_requirements": data["production_spec"],
+                           "authorization": data["scope"].get("authorization_note")}
+        for key, value in decision_values.items():
+            decision = decision_for(state.get("decisions", []), key,
+                                    {"project": data["production_project_id"]})
+            if value and decision is not None and decision.get("value") == value:
+                checks.append({"id": key.upper(), "status": "PASS"})
+            else:
+                checks.append({"id": key.upper(), "status": "UNVERIFIED",
+                               "diagnostic": {"code": "USER_DECISION_RECORD_REQUIRED",
+                                              "detail": key + " requires a matching source=user decision record"}})
     if project_manifest is not None or paired_artifacts is not None:
         if (part != "production" or not workline or not workline.strip() or workline == "shared"
                 or not project_manifest or not paired_artifacts or any(not key.strip() for key in paired_artifacts)):
