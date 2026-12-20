@@ -248,7 +248,7 @@ class InlineDialogueContractTests(unittest.TestCase):
         self.rewrite("p12-video", md_text=self.md_text("p12-video").replace(prompt, new_prompt, 1))
         out = self.compile_video()["result"]
         self.assertEqual(out["p12_contract"]["status"], "OK")
-        self.assertEqual(out["p12_contract"]["dialogue"][0]["characters"], 11)
+        self.assertEqual(out["p12_contract"]["dialogue"][0]["characters"], 5)
         self.assertIn(original, out["prompt"])
 
     def test_i3_non_chinese_dialogue_passes(self):
@@ -259,7 +259,7 @@ class InlineDialogueContractTests(unittest.TestCase):
         out = self.compile_video()["result"]
         self.assertEqual(out["p12_contract"]["status"], "OK")
         stats = {row["event"]: row for row in out["p12_contract"]["dialogue"]}
-        self.assertEqual(stats["SE-S02"]["characters"], 3)
+        self.assertEqual(stats["SE-S02"]["characters"], 1)
 
     def test_i3_approved_generated_off_screen_voice_passes(self):
         self.replace_prompt(

@@ -1068,8 +1068,24 @@ def parse_timeline_section(body, protected_texts=None):
     return shots
 
 
+_SPEECH_STAGE_DIRECTION = re.compile(r"[（(【\[][^（）()【】\[\]]*[）)】\]]")
+
 def _speech_char_count(text):
-    return len(re.findall(r"[0-9A-Za-z\u4e00-\u9fff]", text))
+    """Count spoken units: CJK/kana/hangul characters and non-CJK word tokens.
+
+    Bracketed stage directions are not spoken text. Non-CJK languages must not
+    be measured per Latin letter (which falsely inflates words-per-rate checks).
+    """
+    text = _SPEECH_STAGE_DIRECTION.sub("", text or "")
+    units = 0
+    for token in re.findall(r"[^\W\d_]+(?:['’][^\W\d_]+)*", text):
+        cjk = sum(1 for ch in token if ("\u3040" <= ch <= "\u30ff" or "\u3400" <= ch <= "\u9fff"
+                                              or "\uac00" <= ch <= "\ud7af" or "\uf900" <= ch <= "\ufaff"))
+        units += cjk if cjk else 1
+        if cjk and cjk < len(token):
+            units += 1
+    units += len(re.findall(r"\d+(?:[.,]\d+)?", text))
+    return units
 
 
 def _normalise_compare(text):

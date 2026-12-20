@@ -880,3 +880,13 @@ class VideoCLITests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class SpeechRateUnitTests(unittest.TestCase):
+    def test_speech_count_handles_languages_and_stage_directions(self):
+        from production_video import _speech_char_count
+        self.assertEqual(_speech_char_count("请坐（停顿）。"), 2)
+        self.assertEqual(_speech_char_count("Please sit down."), 3)
+        self.assertEqual(_speech_char_count("こんにちは"), 5)
+        self.assertEqual(_speech_char_count("안녕하세요"), 5)
