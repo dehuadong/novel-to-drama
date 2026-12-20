@@ -1146,9 +1146,12 @@ def validate_timeline_mapping(timeline, shot_map, duration_ms, cameras=None):
         if not isinstance(shot.get("phase_refs"), list) or not isinstance(shot.get("professional_refs"), list):
             _p12("P12_SHOT_MAP_INVALID", "phase_refs / professional_refs 须为数组")
         if shot["phase_refs"]:
-            # A shot carrying local phases must show its explicit phase
-            # sub-timecodes inside the same shot line, never as another shot.
-            if len(_scan_time_windows(line.get("raw", ""))) <= 1:
+            # A shot carrying local phases must show its explicit phase sub-timecodes
+            # after the 镜内相位 marker inside this shot; dialogue windows do not count.
+            subject_text = line.get("subject") or line.get("raw", "")
+            marker = subject_text.find("镜内相位")
+            phase_text = subject_text[marker:] if marker >= 0 else ""
+            if len(_scan_time_windows(phase_text)) < len(shot["phase_refs"]):
                 _p12("P12_PHASE_TIMECODE_MISSING", "镜内相位需写具体局部时码: " + str(shot["phase_refs"]))
         if cameras is not None:
             camera = cameras.get(shot["shot_ref"])

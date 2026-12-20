@@ -908,3 +908,22 @@ class CameraTextEqualityTests(unittest.TestCase):
         with self.assertRaises(ConfigError) as error:
             validate_timeline_mapping([line], shot_map, 1000, cameras)
         self.assertEqual(error.exception.code, "P12_SHOT_CAMERA_MISMATCH")
+
+
+
+class PhaseTimecodeTests(unittest.TestCase):
+    def test_phase_timecode_must_come_from_phase_marker_and_cover_phase_refs(self):
+        from production_video import validate_timeline_mapping
+        from production_state import ConfigError
+        shot_map = [{"local_shot_number": 1, "shot_ref": "SHOT-001",
+                     "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 6000},
+                     "phase_refs": ["PH1"], "professional_refs": []}]
+        line = {"number": 1, "start_ms": 0, "end_ms": 6000,
+                "size": "中景", "focal": "50mm等效", "angle": "平视", "movement": "固定",
+                "purpose": "交代", "raw": "",
+                "subject": "@甲说话 3.2–5.6s：“请坐。”"}
+        with self.assertRaises(ConfigError) as error:
+            validate_timeline_mapping([line], shot_map, 6000)
+        self.assertEqual(error.exception.code, "P12_PHASE_TIMECODE_MISSING")
+        line["subject"] = "镜内相位 00:01.000–00:02.000：@甲松手。@甲说话 3.2–5.6s：“请坐。”"
+        self.assertEqual(validate_timeline_mapping([line], shot_map, 6000)["shots"], 1)
