@@ -79,7 +79,9 @@
         "P12_SPAN_SHOT_MAP_ORDER",
         "P12_SPAN_SHOT_MAP_COVERAGE",
         "P12_SPAN_SHOT_MAP_INTERVAL",
-        "P12_SPAN_SHOT_MAP_PHASES"
+        "P12_SPAN_SHOT_MAP_PHASES",
+        "P12_PHASE_TIMECODE_MISSING",
+        "P12_PHASE_TIMECODE_OUT_OF_SHOT"
       ],
       "requirement_source": "shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02",
       "responsible_owner": "shot-prompt-design",

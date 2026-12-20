@@ -103,7 +103,9 @@
         "P12_SPAN_SHOT_MAP_ORDER",
         "P12_SPAN_SHOT_MAP_COVERAGE",
         "P12_SPAN_SHOT_MAP_INTERVAL",
-        "P12_SPAN_SHOT_MAP_PHASES"
+        "P12_SPAN_SHOT_MAP_PHASES",
+        "P12_PHASE_TIMECODE_MISSING",
+        "P12_PHASE_TIMECODE_OUT_OF_SHOT"
       ],
       "requirement_source": "design §4.2; audit V-03",
       "implementation": "production_video._validate_span_shot_map",

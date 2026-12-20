@@ -927,6 +927,10 @@ class PhaseTimecodeTests(unittest.TestCase):
         self.assertEqual(error.exception.code, "P12_PHASE_TIMECODE_MISSING")
         line["subject"] = "镜内相位 00:01.000–00:02.000：@甲松手。@甲说话 3.2–5.6s：“请坐。”"
         self.assertEqual(validate_timeline_mapping([line], shot_map, 6000)["shots"], 1)
+        line["subject"] = "镜内相位 00:00.200–00:06.200：@甲松手。"
+        with self.assertRaises(ConfigError) as error:
+            validate_timeline_mapping([line], shot_map, 6000)
+        self.assertEqual(error.exception.code, "P12_PHASE_TIMECODE_OUT_OF_SHOT")
 
 
 

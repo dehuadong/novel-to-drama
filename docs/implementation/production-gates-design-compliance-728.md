@@ -73,6 +73,8 @@
 
 2y. **V-07（本轮）**：6字/秒豁免不再靠任意关键词；必须同拍明确写全普通+短促+未指定演法+次要对白，并拒绝“不是/并非/不短促/非普通”等否定。独立关键词如“6字/秒”“次要”“无指定演法”不再豁免。新增6项判定回归。
 
+2z. **V-08相位区间（本轮补齐）**：除标记后窗口数量≥phase_refs外，新增每个相位窗口须落在本镜local_interval时域内，越界报P12_PHASE_TIMECODE_OUT_OF_SHOT；两个相位诊断码登记入P12-SPAN-SHOTMAP。新增越界负例。
+
 3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
 4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
 5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。

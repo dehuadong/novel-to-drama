@@ -1157,8 +1157,13 @@ def validate_timeline_mapping(timeline, shot_map, duration_ms, cameras=None):
             subject_text = line.get("subject") or line.get("raw", "")
             marker = subject_text.find("镜内相位")
             phase_text = subject_text[marker:] if marker >= 0 else ""
-            if len(_scan_time_windows(phase_text)) < len(shot["phase_refs"]):
+            phase_windows = _scan_time_windows(phase_text)
+            if len(phase_windows) < len(shot["phase_refs"]):
                 _p12("P12_PHASE_TIMECODE_MISSING", "镜内相位需写具体局部时码: " + str(shot["phase_refs"]))
+            elif any(window["start_ms"] < line["start_ms"] or window["end_ms"] > line["end_ms"]
+                     for window in phase_windows):
+                _p12("P12_PHASE_TIMECODE_OUT_OF_SHOT",
+                     "镜内相位时码须落在本镜本地时域内: " + shot["shot_ref"])
         if cameras is not None:
             camera = cameras.get(shot["shot_ref"])
             if camera is None:
