@@ -35,6 +35,8 @@
 
 2f. **R-05（本轮）**：`not_provided` 目标不再静默计作 OK；每项产生 warning `TARGET_NOT_PROVIDED`，包状态为 PARTIAL，coverage仍保留not_provided计数，不混入not_applicable/missing。
 
+2g. **R-06 / G-09（本轮）**：无 sound_refs 时 validate_audio_sources 默认只选本 workline 音频，不再混入他线共享 record；historical=true 不再静默跳过，而产出 `UNVERIFIED` + `HISTORICAL_DEPENDENCY_NOT_RECHECKED`。
+
 3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
 4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
 5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。

@@ -211,9 +211,12 @@ def dependency_checks(records, workline, ownership):
                 checks.append({"id": "ARTIFACT_DEPENDENCY", "status": "FAIL",
                                "artifact_id": record["artifact_id"], "dependency": None})
                 continue
-            if dep.get("historical"):
-                continue
             key = dep["artifact_id"]
+            if dep.get("historical"):
+                checks.append({"id": "ARTIFACT_DEPENDENCY", "status": "UNVERIFIED",
+                               "artifact_id": record["artifact_id"], "dependency": key,
+                               "reason": "HISTORICAL_DEPENDENCY_NOT_RECHECKED"})
+                continue
             candidates=[(a,o) for a,o in owners if a["artifact_id"]==key]
             local=[(a,o) for a,o in candidates if o in (owner,"shared")]
             visible=[(a,o) for a,o in candidates if o and owner in shared_with(a)]

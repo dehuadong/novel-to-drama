@@ -190,6 +190,18 @@ class AudioCompilerTests(unittest.TestCase):
         self.assertEqual(compile_prompt("audio", audio_input())["semantic_status"], "NEEDS_REVIEW")
 
 
+
+    def test_audio_sources_default_selection_does_not_leak_other_workline(self):
+        from copy import deepcopy
+        data = audio_input()
+        other = deepcopy(data["records"][0])
+        other["id"] = "VOICE-B"
+        other["payload"]["id"] = "VOICE-B"
+        other["scope"] = {"project": "demo", "workline": "line-b"}
+        data["records"].append(other)
+        result = validate_audio_sources(data, data["records"])
+        self.assertNotIn("VOICE-B", {row["id"] for row in result["records"]})
+
 class AudioCLITests(unittest.TestCase):
     def run_cli(self, *args, stdin=None):
         return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), *map(str, args)],

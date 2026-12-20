@@ -158,3 +158,10 @@ class ConfiguredValidationTests(unittest.TestCase):
         with self.assertRaises(ConfigError) as error:
             validate_configured(fixture.config, "production", "P10")
         self.assertEqual(error.exception.code, "ACCEPTED_WITHOUT_ARTIFACTS")
+
+    def test_historical_dependency_is_not_silently_skipped(self):
+        from production_validation import dependency_checks
+        checks = dependency_checks([{"artifact_id": "A", "workline": "w",
+                                     "depends_on": [{"artifact_id": "B", "historical": True}]}], "w", {})
+        self.assertEqual(checks[0]["status"], "UNVERIFIED")
+        self.assertEqual(checks[0]["reason"], "HISTORICAL_DEPENDENCY_NOT_RECHECKED")

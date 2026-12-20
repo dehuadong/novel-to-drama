@@ -421,7 +421,8 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
                     continue
                 if row not in linked:
                     linked.append(row)
-    selected = list(linked) if has_refs else list(audio_rows)
+    same_workline_audio = [row for row in audio_rows if row.get("scope") == scope]
+    selected = list(linked) if has_refs else list(same_workline_audio)
     if has_refs:
         selected.extend(row for row in audio_rows if row.get("kind") == "bgm_cue"
                         and row.get("scope") == scope and row not in selected)
