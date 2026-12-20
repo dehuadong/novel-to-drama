@@ -1842,6 +1842,15 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
         _p12("P12_PREVIS_REQUIRED", "本段缺少唯一 previs_prompt 记录")
     previs_row = previs_rows[0]
 
+    from production_provenance import artifact_provenance_issues
+    for label, relative in (("video", path), ("wiring", wiring_path), ("previs", previs_path)):
+        header_path = root / relative
+        if not header_path.is_file():
+            _p12("P12_UNIT_DELIVERY_INCOMPLETE", relative)
+        problems = artifact_provenance_issues(header_path.read_text(encoding="utf-8"), label, relative)
+        if problems:
+            _p12("P12_PROVENANCE_HEADER_INVALID", label + ": " + "; ".join(problems[:6]))
+
     sections = parse_prompt_sections(prompt)
     protected_dialogue = _dialogue_original_texts(segment, rows)
     validate_feed_translation(sections, protected_dialogue)

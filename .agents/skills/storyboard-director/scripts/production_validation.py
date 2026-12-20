@@ -385,6 +385,9 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                 checks.extend(audio_release_checks(config_path, data, workline, phase, state=state))
             if int(phase[1:]) >= 14:
                 checks.extend(package_release_checks(config_path, data, workline, phase, state=state))
+    if part == "production" and workline:
+        from production_provenance import artifact_header_checks
+        checks.extend(artifact_header_checks(root, state, workline, phase))
     return {"project_id": data["production_project_id"], "part": part, "phase": phase, "checks": checks}
 
 

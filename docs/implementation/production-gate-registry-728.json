@@ -405,6 +405,20 @@
       "required_method": "read the CLI diagnostic contract and keep all required diagnostic fields, explicit null markers and the owning skill method"
     },
     {
+      "gate_id": "ARTIFACT-PROVENANCE-HEADER",
+      "codes": [
+        "P12_PROVENANCE_HEADER_INVALID",
+        "ARTIFACT_PROVENANCE_HEADER_INVALID"
+      ],
+      "requirement_source": "docs/implementation/artifact-provenance-and-markdown-anchor-design.md; docs/implementation/artifact-provenance-header-gate-740.md; p0-production-contract.md 制作产物文档头",
+      "responsible_owner": "storyboard-director",
+      "required_method": "read p0-production-contract and put the sourced formal header outside the prompt block before delivery",
+      "judgement": "hard",
+      "audit_id": "#740",
+      "implementation": "production_provenance.artifact_provenance_issues/artifact_header_checks -> production_video.validate_registered_delivery, production_validation.validate_configured; production_provenance.artifact_type_category/_TYPE_REQUIREMENTS",
+      "tests": "tests/test_artifact_header_gate_740.py::test_registered_cli_passes_with_header_and_rejects_missing_video_header; tests/test_artifact_header_gate_740.py::test_registered_cli_rejects_missing_wiring_and_previs_headers; tests/test_artifact_header_gate_740.py::test_unit_check_rejects_prompt_only_or_unresolved_authority; tests/test_artifact_header_gate_740.py::test_configured_check_enforces_header_on_other_phase_artifacts; tests/test_artifact_header_gate_740.py::test_every_artifact_category_requires_its_own_type_information; tests/test_artifact_header_gate_740.py::test_cli_check_rejects_missing_type_specific_information"
+    },
+    {
       "gate_id": "P12-FEED-TRANSLATION",
       "audit_id": "#738",
       "codes": [
