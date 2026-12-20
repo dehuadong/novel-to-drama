@@ -1010,6 +1010,35 @@ def _unprotected_positions(text, token, spans):
         start = found + 1
 
 
+def _phase_time_windows(subject_text):
+    """Return only time windows declared as shot phases, not dialogue windows.
+
+    Phase syntax is the window directly after 镜内相位, followed by a colon and
+    text; further phase windows continue after a semicolon with the same
+    time-window-colon shape. A dialogue beat has its speaker text between the
+    window and the quote colon, so it cannot be counted as a phase.
+    """
+    marker = subject_text.find("镜内相位")
+    if marker < 0:
+        return []
+    text = subject_text[marker + len("镜内相位"):]
+    found, cursor = [], 0
+    for window in _scan_time_windows(text):
+        between = text[cursor:window["start"]]
+        after = text[window["end"]:].lstrip()
+        if not found:
+            if between.strip() or not after.startswith(("：", ":")):
+                continue
+        else:
+            if not between.strip().startswith(("：", ":")) or not between.rstrip().endswith(("；", ";")):
+                continue
+            if not after.startswith(("：", ":")):
+                continue
+        found.append(window)
+        cursor = window["end"]
+    return found
+
+
 def _scan_time_windows(text):
     """Read segment-local time windows written as clock or decimal-second ranges."""
     found = []
@@ -1155,9 +1184,7 @@ def validate_timeline_mapping(timeline, shot_map, duration_ms, cameras=None):
             # A shot carrying local phases must show its explicit phase sub-timecodes
             # after the 镜内相位 marker inside this shot; dialogue windows do not count.
             subject_text = line.get("subject") or line.get("raw", "")
-            marker = subject_text.find("镜内相位")
-            phase_text = subject_text[marker:] if marker >= 0 else ""
-            phase_windows = _scan_time_windows(phase_text)
+            phase_windows = _phase_time_windows(subject_text)
             if len(phase_windows) < len(shot["phase_refs"]):
                 _p12("P12_PHASE_TIMECODE_MISSING", "镜内相位需写具体局部时码: " + str(shot["phase_refs"]))
             elif any(window["start_ms"] < line["start_ms"] or window["end_ms"] > line["end_ms"]
