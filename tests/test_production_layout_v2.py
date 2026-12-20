@@ -32,7 +32,7 @@ def pair(root, phase, kind, artifact, filename, records, revision="r1", wl="line
     doc = root / md
     doc.parent.mkdir(parents=True, exist_ok=True)
     body = "".join(f"## {record['locator']['heading']}\n\n```text\n{(prompt_text or {}).get(record['id'], '实际提示词 '+record['id'])}\n```\n\n" for record in records)
-    if phase == "P12":
+    if "权威源" not in body:
         body = ("> 权威源：shot-prompt-design / N2D-P12-T05 → `shot-prompt-design/references/video-prompt-template.md` §N2D-P12-M05\n"
                 "> 输入来源：storyboard-development SC000001 revision r1；P10 已确认风格与资产\n\n" + body)
     doc.write_text(body, encoding="utf-8")

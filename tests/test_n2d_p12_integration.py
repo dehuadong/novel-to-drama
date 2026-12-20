@@ -46,7 +46,7 @@ def _write_pair(root, phase, kind, artifact, filename, records, md_text, revisio
     md_path, json_path = root / md, root / record_path
     md_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.parent.mkdir(parents=True, exist_ok=True)
-    if phase == "P12" and "权威源" not in md_text:
+    if "权威源" not in md_text:
         md_text = _P12_TEST_HEADER + md_text
     md_path.write_text(md_text, encoding="utf-8", newline="\n")
     obj = {"schema_version": 2, "artifact_id": artifact, "workline": wl, "phase": phase,

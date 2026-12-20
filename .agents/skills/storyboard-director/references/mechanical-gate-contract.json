@@ -322,12 +322,13 @@
       "judgement": "hard"
     },
     {
-      "gate_id": "P12-PROVENANCE-HEADER",
+      "gate_id": "ARTIFACT-PROVENANCE-HEADER",
       "codes": [
-        "P12_PROVENANCE_HEADER_INVALID"
+        "P12_PROVENANCE_HEADER_INVALID",
+        "ARTIFACT_PROVENANCE_HEADER_INVALID"
       ],
-      "requirement_source": "shot-prompt-design/SKILL.md#正式产物文档头",
-      "responsible_owner": "shot-prompt-design",
+      "requirement_source": "storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT",
+      "responsible_owner": "storyboard-director",
       "required_method": "read p0-production-contract and put the sourced formal header outside the prompt block before delivery",
       "judgement": "hard"
     }

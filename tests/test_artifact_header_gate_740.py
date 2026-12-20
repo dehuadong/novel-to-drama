@@ -78,6 +78,20 @@ class ProvenanceHeaderGateTests(unittest.TestCase):
         missing_input = "# 题\n\n> 权威源：shot-prompt-design / N2D-P12-T05 → shot-prompt-design/references/video-prompt-template.md 的 N2D-P12-M05\n"
         self.assertTrue(any("输入来源" in issue for issue in artifact_provenance_issues(missing_input)))
 
+    def test_configured_check_enforces_header_on_other_phase_artifacts(self):
+        def phase_check():
+            proc = base.run_cli("check", "--config", self.config, "--phase", "P10", "--workline", base.WL)
+            return json.loads(proc.stdout)["result"]["checks"]
+        checks = [c for c in phase_check() if c["id"] == "ARTIFACT_PROVENANCE_HEADER"]
+        self.assertEqual(len(checks), 1)
+        self.assertEqual(checks[0]["status"], "PASS")
+        self.edit_document("p10-style", lambda text: "\n".join(
+            line for line in text.splitlines() if not line.startswith("> 权威源") and not line.startswith("> 输入来源")))
+        checks = [c for c in phase_check() if c["id"] == "ARTIFACT_PROVENANCE_HEADER"]
+        self.assertEqual(checks[0]["status"], "FAIL")
+        self.assertEqual(checks[0]["diagnostic"]["code"], "ARTIFACT_PROVENANCE_HEADER_INVALID")
+        self.assertIn("p10-style", checks[0]["artifacts"])
+
 
 if __name__ == "__main__":
     unittest.main()

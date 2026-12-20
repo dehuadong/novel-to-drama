@@ -64,3 +64,30 @@ def artifact_provenance_issues(text):
     if re.search(r"@(?:图片|视频|音频)\d+", text) and "资产引用" not in fields:
         issues.append("actual media alias is used but 资产引用 is absent from the header")
     return issues
+
+
+def artifact_header_checks(root, state, workline, phase):
+    """Return one phase/workline provenance-header check for all formal Markdown artifacts."""
+    from production_state import inside
+    artifacts = [item for item in state.get("artifacts", [])
+                 if item.get("workline") == workline
+                 and item.get("phase_anchor") == "N2D-" + phase
+                 and str(item.get("path", "")).endswith(".md")]
+    if not artifacts:
+        return []
+    failures = []
+    for artifact in artifacts:
+        path = inside(root, artifact.get("path"))
+        if not path.is_file():
+            failures.append({"artifact_id": artifact.get("artifact_id"), "problems": ["document file missing"]})
+            continue
+        problems = artifact_provenance_issues(path.read_text(encoding="utf-8"))
+        if problems:
+            failures.append({"artifact_id": artifact.get("artifact_id"), "problems": problems})
+    if failures:
+        detail = "; ".join("%s: %s" % (item["artifact_id"], "; ".join(item["problems"][:4]))
+                           for item in failures[:8])
+        return [{"id": "ARTIFACT_PROVENANCE_HEADER", "status": "FAIL",
+                 "diagnostic": {"code": "ARTIFACT_PROVENANCE_HEADER_INVALID", "detail": detail[:1600]},
+                 "artifacts": [item["artifact_id"] for item in failures]}]
+    return [{"id": "ARTIFACT_PROVENANCE_HEADER", "status": "PASS", "artifacts": len(artifacts)}]

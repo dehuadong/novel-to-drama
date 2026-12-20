@@ -68,6 +68,8 @@ def write_pair(root, artifact_id, phase, kind, md_rel, records, md_text, revisio
     md_path, record_path = root / md_rel, root / record_rel
     md_path.parent.mkdir(parents=True, exist_ok=True)
     record_path.parent.mkdir(parents=True, exist_ok=True)
+    if "权威源" not in md_text:
+        md_text = PROVENANCE_HEADER + md_text
     md_path.write_text(md_text, encoding="utf-8", newline="\n")
     obj = {"schema_version": 2, "artifact_id": artifact_id, "workline": WL, "phase": phase,
            "kind": kind, "revision": revision,
