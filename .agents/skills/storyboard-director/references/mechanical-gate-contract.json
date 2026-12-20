@@ -331,6 +331,23 @@
       "responsible_owner": "storyboard-director",
       "required_method": "read p0-production-contract and put the sourced formal header outside the prompt block before delivery",
       "judgement": "hard"
+    },
+    {
+      "gate_id": "P12-FEED-TRANSLATION",
+      "codes": [
+        "P12_LEGACY_ANCHOR_SYNTAX",
+        "P12_INTERNAL_STAGE_REFERENCE",
+        "P12_FEED_PLACEHOLDER",
+        "P12_FEED_PROCESS_LANGUAGE",
+        "P12_ANCHOR_MISSING",
+        "P12_ANCHOR_UNKNOWN_FIGURE",
+        "P12_ANCHOR_NAME_MISMATCH",
+        "P12_ANCHOR_FIGURE_MISSING"
+      ],
+      "requirement_source": "shot-prompt-design/SKILL.md#N2D-P12-T03",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M05 and translate source facts using @图片N aliases; preserve sourced dialogue and review the delivered text independently",
+      "judgement": "hard"
     }
   ]
 }

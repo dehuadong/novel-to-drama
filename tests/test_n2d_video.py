@@ -77,10 +77,10 @@ def payload():
                 "视觉例外：室内人物保留自然肤色与真实空间。"
             ),
             "场景资产": (
-                "@甲（图1，身份与当前造型）为室内主体。\n"
+                "甲的外貌与当前造型参考 @图片1，不沿用参考图中的姿势。\n"
                 "时段光影：主光从西窗斜入 · 柔和散射自然光 · 暖白偏中性 · 午后真实窗光 · 东墙木地反射补光。"
             ),
-            "核心人物": "@甲（图1，身份与当前造型），神情克制。",
+            "核心人物": "甲的面貌与造型参考 @图片1；神情克制。",
             "PERFORMANCE｜表演与动作 · 全片锁死": (
                 "表演幅度与细节：克制观察，抬眼与手指轻收呈现反应。\n"
                 "动作动势与物理反馈：自然步幅、重心转换与布料轻微反馈。\n"
@@ -540,7 +540,7 @@ class SegmentValidationTests(unittest.TestCase):
 
     def test_anchor_figure_number_must_exist_in_reference_plan(self):
         data = payload()
-        data["sections"]["核心人物"] = data["sections"]["核心人物"].replace("图1", "图10")
+        data["sections"]["核心人物"] = data["sections"]["核心人物"].replace("@图片1", "@图片10")
         with self.assertRaises(Exception) as caught:
             compile_video(data)
         self.assertEqual(caught.exception.code, "P12_ANCHOR_UNKNOWN_FIGURE")
@@ -627,17 +627,17 @@ class VideoCompilationTests(unittest.TestCase):
         second["segment"]["reference_plan"][0]["logical_id"] = "CHAR-B"
         second["segment"]["reference_bindings"][0].update(
             segment_id="SEG-002", logical_id="CHAR-B")
-        second["sections"]["核心人物"] = "乙，使用@图1保持身份。"
-        second["sections"]["场景资产"] = ("@甲（图1，身份与当前造型）为室内主体。\n"
+        second["sections"]["核心人物"] = "乙，使用@图片1保持身份。"
+        second["sections"]["场景资产"] = ("甲的外貌与当前造型参考 @图片1，不沿用参考图中的姿势。\n"
             "时段光影：主光从西窗斜入 · 柔和散射自然光 · 暖白偏中性 · 午后真实窗光 · 东墙木地反射补光。")
-        first["sections"]["核心人物"] = "甲，使用@图1保持身份。"
+        first["sections"]["核心人物"] = "甲，使用@图片1保持身份。"
         a = compile_video(first)
         b = compile_video(second)
         self.assertNotEqual(a["sha256"], b["sha256"])
         self.assertNotIn("CHAR-A", b["prompt"])
         self.assertNotIn("CHAR-B", a["prompt"])
         self.assertEqual(a, compile_video(first))
-        second["sections"]["核心人物"] = "乙，使用@图1保持身份，神情平静。"
+        second["sections"]["核心人物"] = "乙，使用@图片1保持身份，神情平静。"
         self.assertNotEqual(b["sha256"], compile_video(second)["sha256"])
         self.assertEqual(a, compile_video(first))
 
@@ -646,11 +646,11 @@ class VideoCompilationTests(unittest.TestCase):
         data["sections"]["场景资产"] = {"ordered_nodes": [
             {"kind": "text", "text": "室内木桌。\n时段光影：主光从西窗斜入 · 柔和散射自然光 · 暖白偏中性 · 午后真实窗光 · 东墙木地反射补光。"},
             {"kind": "conditional", "condition_status": "exclude", "text": "\n另有窗外人群。"},
-            {"kind": "conditional", "condition_status": "include", "text": "\n@甲（图1，身份）为计划参考。"},
+            {"kind": "conditional", "condition_status": "include", "text": "\n甲的外貌与造型参考 @图片1，为计划参考。"},
         ]}
         result = compile_video(data)
         self.assertIn("室内木桌。\n时段光影：主光从西窗斜入", result["prompt"])
-        self.assertIn("@甲（图1，身份）为计划参考。", result["prompt"])
+        self.assertIn("甲的外貌与造型参考 @图片1，为计划参考。", result["prompt"])
         self.assertNotIn("窗外人群", result["prompt"])
         self.assertEqual(result["section_order"], list(SECTIONS))
         data["sections"]["场景资产"]["ordered_nodes"][1]["condition_status"] = "unknown"
@@ -681,7 +681,7 @@ class VideoCompilationTests(unittest.TestCase):
 
     def test_anchor_figures_are_matched_exactly(self):
         data = payload()
-        data["sections"]["场景资产"] = data["sections"]["场景资产"].replace("图1", "图10")
+        data["sections"]["场景资产"] = data["sections"]["场景资产"].replace("@图片1", "@图片10")
         with self.assertRaises(Exception) as caught:
             compile_video(data)
         self.assertEqual(caught.exception.code, "P12_ANCHOR_UNKNOWN_FIGURE")

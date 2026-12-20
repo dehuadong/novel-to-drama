@@ -5,6 +5,7 @@ platform capability, media readiness, or semantic quality.
 """
 import hashlib
 import re
+import unicodedata
 from production_state import ConfigError
 
 # The single P12 body contract: seven main columns plus the STYLE and
@@ -29,6 +30,8 @@ _TIME = r"(\d{2}):(\d{2})(?:\.(\d{3}))?"
 _TIME_RANGE = re.compile("^" + _TIME + r"\s*[-–—~～]\s*" + _TIME)
 _ANCHOR = re.compile(r"@([\w\u4e00-\u9fff·]+)[（(]([^（）()]+)[）)]")
 _FIGURE = re.compile(r"图\s*(\d+)")
+_IMAGE_ALIAS = re.compile(r"@图片\s*(\d+)")
+_LEGACY_MEDIA_TOKEN = re.compile(r"@图\s*\d+")
 _FULLWIDTH = re.compile(r"[\s\u3000]")
 TOKEN = re.compile(r"@(?:图|视频|音频)[0-9]+")
 UNRESOLVED = re.compile(r"\{\{[^{}]+\}\}|〔[^〕]+〕")
@@ -45,6 +48,19 @@ _EMPTY_SPEECH = re.compile(r"“\s*”|「\s*」|『\s*』|\{\s*\}|\[\s*\]")
 _SPEECH_VERB = re.compile(
     r"(?:说|喊|道|问|答|叫|嚷|吼|低语|嘀咕|喃喃|开口|回应|念|读)[^。；\n]{0,24}[：:]")
 _QUOTED_SPEECH = re.compile(r"“[^“”]+”|「[^」]+」|『[^』]+』")
+_FEED_STAGE_REFERENCE = re.compile(r"(?i)(?<![A-Za-z0-9])P(?:0[0-9]|1[0-4])(?![0-9])")
+_FEED_INTERNAL_TOKEN = re.compile(
+    r"(?i)(?<![A-Za-z0-9])(?:N2D[-_][A-Za-z0-9-]+|shot_map|gate_id|requirement_source|"
+    r"decision_id|workline|artifact_id|record_id|continuity_mode|reference_plan|"
+    r"reference_bindings|source_ref|schema_version|entry_state_ref|exit_state_ref|"
+    r"sound_refs|professional_refs|voice_refs|white_block_checks|actual_slot|mount_evidence)(?![A-Za-z0-9])")
+_FEED_PLACEHOLDER = re.compile(
+    r"场景中文名|角色中文名|关键道具中文名|场景/空间职责|身份[/与]当前造型职责|道具职责|"
+    r"站位身份|具体描述(?:即可)?|必要状态|待补(?:充|全)?|待完善|留空|自行发挥|图[NMK](?![A-Za-z])")
+_FEED_DELEGATION = re.compile(
+    r"(?:按|依|根据|遵照|遵循|参照|沿用)[^。\n]{0,16}"
+    r"(?:既定|已确认|上游|原定|原有|先前|上述|前文|上文|原设计|已批准|已验收)"
+    r"[^。\n]{0,24}(?:执行|生成|处理|就位|完成|安排|展开|继承|书写|填写|呈现|组织|照做|行动|移动|表演|拍摄|发声)")
 CONTINUITY_MODES = {"first_frame": "image", "reference": None, "extension": "video"}
 
 
@@ -548,9 +564,10 @@ def compile_video(payload):
         code = item["code"] if item else capacity_failure_code(capacity_match["status"])
         detail = item["detail"] if item else "capacity_match.status=" + capacity_match["status"]
         raise VideoCapacityError(code, detail, capacity_match)
-    # The one nine-title body, its lighting, per-shot lines and @中文名 anchors
+    # The one nine-title body, its lighting, per-shot lines and @图片N aliases
     # are validated deterministically. No professional text is generated here.
     body = parse_prompt_sections(prompt)
+    validate_feed_translation(body)
     _parse_slots(body[SECTIONS[1]], STYLE_SLOTS, STYLE_ALIASES, "P12_STYLE_SLOTS")
     _parse_slots(body[SECTIONS[4]], PERFORMANCE_SLOTS, PERFORMANCE_ALIASES, "P12_PERFORMANCE_SLOTS")
     lighting = parse_lighting_baselines(body["场景资产"])
@@ -1248,38 +1265,91 @@ def _continuity_anchor_names(segment):
             if isinstance(binding, dict) and binding.get("logical_id") in dynamic}
 
 
-def collect_prompt_anchors(sections):
+def _anchor_context(text, start, end):
+    left = max(text.rfind("\n", 0, start), text.rfind("。", 0, start), text.rfind("；", 0, start))
+    right_candidates = [index for mark in ("\n", "。", "；")
+                        if (index := text.find(mark, end)) >= 0]
+    right = min(right_candidates) if right_candidates else len(text)
+    return text[left + 1:right].strip()
+
+
+def collect_prompt_anchors(sections, protected_texts=None):
+    """Collect readable image aliases, and retain legacy anchors for explicit rejection."""
     anchors = []
     for title in ("场景资产", "核心人物", "站位声明", "时间轴分镜"):
-        for match in _ANCHOR.finditer(sections[title]):
+        original = sections[title]
+        masked = _mask_spans(original, _protected_spans(original, protected_texts))
+        for match in _ANCHOR.finditer(masked):
             content = match.group(2)
             figures = [int(value) for value in _FIGURE.findall(content)]
             anchors.append({"name": match.group(1).strip(), "content": content,
-                            "figures": figures, "section": title})
+                            "figures": figures, "section": title, "legacy": True})
+        for match in _IMAGE_ALIAS.finditer(masked):
+            figure = int(match.group(1))
+            context = _anchor_context(masked, match.start(), match.end())
+            display = re.match(r"^([\u4e00-\u9fff·]{1,24}?)(?:的|参考|[，,。；;\s])", context)
+            anchors.append({"name": match.group(0), "alias": match.group(0), "content": context,
+                            "display_name": display.group(1) if display else "",
+                            "figures": [figure], "section": title, "legacy": False})
     return anchors
 
 
+def validate_feed_translation(sections, protected_texts=None):
+    """Reject process-specific wording in executable prose, without censoring sourced dialogue."""
+    for title, text in sections.items():
+        masked = _mask_spans(text, _protected_spans(text, protected_texts))
+        normal = unicodedata.normalize("NFKC", masked)
+        compact = _compact(normal)
+        if compact in _PLACEHOLDER_VALUES:
+            _p12("P12_FEED_PLACEHOLDER", title + " 只有空占位")
+        for pattern, code, message in (
+                (_FEED_STAGE_REFERENCE, "P12_INTERNAL_STAGE_REFERENCE", "正文包含阶段编号或流程指代"),
+                (_FEED_INTERNAL_TOKEN, "P12_INTERNAL_STAGE_REFERENCE", "正文包含内部标识或字段名"),
+                (_LEGACY_MEDIA_TOKEN, "P12_LEGACY_ANCHOR_SYNTAX", "旧 @图N 需改为 @图片N"),
+                (_ANCHOR, "P12_LEGACY_ANCHOR_SYNTAX", "旧 @中文名（图N，职责）需改为 @图片N 与独立自然语言"),
+                (_FEED_PLACEHOLDER, "P12_FEED_PLACEHOLDER", "正文含模板占位或空泛职责标签"),
+                (_FEED_DELEGATION, "P12_FEED_PROCESS_LANGUAGE", "正文把视听事实转交给设计、计划或前文")):
+            for match in pattern.finditer(normal):
+                excerpt = normal[max(0, match.start() - 24):match.end() + 24].replace("\n", " ")
+                _p12(code, title + "：" + message + "：" + excerpt)
+
+
 def check_anchors_and_figures(anchors, expected_figures, name_by_figure, continuity_names=None):
-    """Bidirectional figure-number / Chinese @ anchor consistency."""
+    """Check readable image aliases against fixed figure numbers and wiring names."""
     continuity_names = set(continuity_names or ())
-    seen = set()
+    seen, name_matched, shown_names = set(), set(), {}
     for anchor in anchors:
+        if anchor.get("legacy"):
+            _p12("P12_LEGACY_ANCHOR_SYNTAX",
+                  "旧 @中文名（图N）不是投喂别名；改用 @图片N 并在接线表对应: " + anchor["name"])
         if not anchor["figures"] and anchor["name"] not in continuity_names:
             _p12("P12_ANCHOR_FIGURE_MISSING", anchor["name"])
         for figure in anchor["figures"]:
             if figure not in expected_figures:
                 _p12("P12_ANCHOR_UNKNOWN_FIGURE", str(figure))
-            name = anchor["name"]
             expected_name = name_by_figure.get(figure)
-            if expected_name and not (name in expected_name or expected_name in name):
-                _p12("P12_ANCHOR_NAME_MISMATCH", name + " / " + expected_name)
+            if expected_name:
+                name_key = "".join(re.findall(r"[\u4e00-\u9fff]", expected_name))[:2]
+                if anchor.get("legacy"):
+                    shown = anchor["name"]
+                    if shown in expected_name or expected_name in shown:
+                        name_matched.add(figure)
+                else:
+                    shown = anchor.get("display_name") or anchor["name"]
+                    shown_names.setdefault(figure, shown)
+                    if ((shown and (shown in expected_name or expected_name in shown))
+                            or (name_key and name_key in anchor.get("content", ""))):
+                        name_matched.add(figure)
             seen.add(figure)
+    for figure in sorted(seen):
+        expected_name = name_by_figure.get(figure)
+        if expected_name and figure not in name_matched:
+            _p12("P12_ANCHOR_NAME_MISMATCH",
+                  shown_names.get(figure, "@图片%d" % figure) + " / " + expected_name)
     missing = sorted(set(expected_figures) - seen)
     if missing:
-        _p12("P12_ANCHOR_MISSING", "参考图号未在正文 @中文名（图N）出现: " + ", ".join(map(str, missing)))
+        _p12("P12_ANCHOR_MISSING", "参考素材未在正文以 @图片N 出现: " + ", ".join(map(str, missing)))
     return seen
-
-
 
 def _split_table_row(line):
     raw = line.strip()
@@ -1782,10 +1852,12 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
             _p12("P12_PROVENANCE_HEADER_INVALID", label + ": " + "; ".join(problems[:6]))
 
     sections = parse_prompt_sections(prompt)
+    protected_dialogue = _dialogue_original_texts(segment, rows)
+    validate_feed_translation(sections, protected_dialogue)
     _parse_slots(sections[SECTIONS[1]], STYLE_SLOTS, STYLE_ALIASES, "P12_STYLE_SLOTS")
     _parse_slots(sections[SECTIONS[4]], PERFORMANCE_SLOTS, PERFORMANCE_ALIASES, "P12_PERFORMANCE_SLOTS")
     lighting = parse_lighting_baselines(sections["场景资产"])
-    timeline = parse_timeline_section(sections["时间轴分镜"], _dialogue_original_texts(segment, rows))
+    timeline = parse_timeline_section(sections["时间轴分镜"], protected_dialogue)
     shot_map = segment.get("shot_map")
     cameras = {}
     for row in rows:
@@ -1799,7 +1871,7 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
                                             prompt=prompt, segment_id=segment_id)
     dialogue_stats = sound_summary.pop("dialogue")
 
-    anchors = collect_prompt_anchors(sections)
+    anchors = collect_prompt_anchors(sections, protected_dialogue)
     anchor_figures = sorted({figure for anchor in anchors for figure in anchor["figures"]})
     wiring_source = (root / wiring_path).read_text(encoding="utf-8")
     wiring_section, _ = locator_text(wiring_source, plan_row["source_locator"]["locator"])
@@ -1913,7 +1985,8 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
                                              ident.get("artifact_id"), ident.get("record_id")))
                 asset_id = (ident_row or {}).get("payload", {}).get("asset_id")
                 candidates = asset_figures.get(asset_id, [])
-                if not any(color and color in line and any(("图%d" % figure) in line for figure in candidates)
+                if not any(color and color in line and any(("@图片%d" % figure) in line or ("图%d" % figure) in line
+                                                           for figure in candidates)
                            for line in core_lines):
                     _p12("P12_WHITE_BLOCK_COLOR_BINDING",
                          "核心人物需按白模人偶颜色绑定真实角色：" + str(ident))
