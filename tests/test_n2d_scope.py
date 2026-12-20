@@ -26,3 +26,18 @@ class ScopeTests(unittest.TestCase):
         self.assertEqual(view["excluded"], ["b"])
         self.assertEqual([c["status"] for c in dependency_checks(records, "current", ownership)],
                          ["PASS", "FAIL", "UNVERIFIED"])
+
+
+class StringDependencyTests(unittest.TestCase):
+    def test_string_dependency_resolves_accepted_target_version(self):
+        records = [{"artifact_id": "a", "workline": "w", "version": "1", "status": "accepted"},
+                   {"artifact_id": "b", "workline": "w", "depends_on": ["a"]}]
+        check = dependency_checks(records, "w", {})[0]
+        self.assertEqual(check["status"], "PASS")
+        self.assertTrue(check["version_unpinned"])
+        self.assertEqual(check["reason"], "UNPINNED_VERSION_RESOLVED_TO_ACCEPTED")
+        records[0]["status"] = "ready_for_review"
+        self.assertEqual(dependency_checks(records, "w", {})[0]["status"], "FAIL")
+        records[0]["status"] = "accepted"
+        records[1]["depends_on"] = [{"artifact_id": "a", "version": "0"}]
+        self.assertEqual(dependency_checks(records, "w", {})[0]["status"], "FAIL")

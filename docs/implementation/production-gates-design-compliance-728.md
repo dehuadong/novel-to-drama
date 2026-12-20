@@ -63,6 +63,8 @@
 
 2t. **R-04 drama授权重开（本轮部分）**：screenplay-state schema增加decisions并校验source=user/唯一decision id等（drama自带实现，不导入storyboard runtime）；drama.py update-state改为authorize_accepted_changes，accepted变更需新decision_id、key=reopen_<PHASE>、scope含project+phase、value精确{phase,from,to}，旧decision id复用/缺失仍ACCEPTED_STATE_CHANGED。新增正反例。仍欠accepted真实重算等。
 
+2u. **G-09字符串依赖（本轮）**：depends_on的字符串/无version条目不再永远UNVERIFIED；当唯一可解析目标确为accepted且有version时，按目标已接受版本重算为PASS并标version_unpinned/reason=UNPINNED_VERSION_RESOLVED_TO_ACCEPTED；未accepted或显式版本不符仍FAIL。新增正反例。
+
 3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
 4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
 5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。

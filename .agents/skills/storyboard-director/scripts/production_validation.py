@@ -241,11 +241,22 @@ def dependency_checks(records, workline, ownership):
             else:
                 target,target_owner=matches[0]
                 cross=target_owner not in (owner,"shared")
-                status=("FAIL" if cross and (dep.get("shared") is not True or owner not in shared_with(target)) else
-                        "FAIL" if target.get("status")!="accepted" else
-                        "UNVERIFIED" if not dep.get("version") else
-                        "PASS" if target.get("version")==dep["version"] else "FAIL")
-            checks.append({"id": "ARTIFACT_DEPENDENCY", "status": status,
-                           "artifact_id": record["artifact_id"], "dependency": key})
+                if cross and (dep.get("shared") is not True or owner not in shared_with(target)):
+                    status = "FAIL"
+                elif target.get("status") != "accepted":
+                    status = "FAIL"
+                elif dep.get("version") and target.get("version") != dep["version"]:
+                    status = "FAIL"
+                elif not dep.get("version") and not target.get("version"):
+                    status = "UNVERIFIED"
+                else:
+                    status = "PASS"
+            result={"id": "ARTIFACT_DEPENDENCY", "status": status,
+                    "artifact_id": record["artifact_id"], "dependency": key}
+            if not dep.get("version"):
+                result["version_unpinned"] = True
+                if status == "PASS":
+                    result["reason"] = "UNPINNED_VERSION_RESOLVED_TO_ACCEPTED"
+            checks.append(result)
     return checks
 
