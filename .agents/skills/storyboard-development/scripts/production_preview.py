@@ -48,7 +48,8 @@ def compile_preview(data):
         cells.add(cell)
         descriptions.append("第" + str(cell) + "格：" + body(item.get("text"), pid))
         mapping.append({"panel_id": pid, "cell": cell, "source_refs": known[pid]["source_refs"],
-                        "selection_kind": known[pid]["selection_kind"]})
+                        "selection_kind": known[pid]["selection_kind"],
+                        "projection_ref": known[pid].get("projection_ref")})
     prompt = "\n".join([
         f"生成一张由{len(panels)}个独立电影画面组成的故事板，{header['rows']}行{header['columns']}列，"
         f"阅读顺序：{header['reading_order']}；整图画幅：{header['page_aspect']}；单格画幅：{header['panel_aspect']}。各格边界清晰。",

@@ -333,3 +333,12 @@ class StoryboardStructureTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class StoryboardScriptRefsCase(unittest.TestCase):
+    def test_blank_script_refs_are_rejected(self):
+        payload = StoryboardStructureTests().build_payload()
+        payload["beats"][0]["script_refs"] = [""]
+        result = validate(payload)
+        self.assertEqual(result["status"], "ERROR")
+        self.assertIn("INVALID_SCRIPT_MAPPING", {d["code"] for d in result["diagnostics"]})

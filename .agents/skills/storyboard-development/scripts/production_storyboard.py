@@ -77,6 +77,8 @@ def validate(payload):
         refs = beat.get("script_refs", [])
         if not isinstance(refs, list) or not refs:
             diagnostics.append(_diag("MISSING_SCRIPT_MAPPING", "beat requires explicit script_refs", beat["id"]))
+        elif any(not isinstance(ref, str) or not ref.strip() for ref in refs):
+            diagnostics.append(_diag("INVALID_SCRIPT_MAPPING", "beat script_refs must be nonempty strings", beat["id"]))
         if not isinstance(beat.get("narrative_function"), str) or not beat["narrative_function"].strip():
             diagnostics.append(_diag("MISSING_NARRATIVE_FUNCTION", "beat requires a narrative task", beat["id"]))
         _refs(beat, "action_refs", action_ids, "action", diagnostics)
