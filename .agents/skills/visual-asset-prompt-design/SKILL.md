@@ -42,7 +42,7 @@ P0-B 只提供已确认媒介、画幅、平台、时长等制作规格，不执
 输出：剧本视觉需求画像、可解释的风格专业推荐、完整卡片适配证据、必要用户裁定及已确认/待确认的风格基准。
 ### N2D-P10-T03 人物资产提示词
 
-人物出图提示词前，先读 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER，核对全批登记，缺号先按本页「固定图号、中文名称与目标标题」补登。
+人物出图前按 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER 核对全批登记，缺号先补登。
 
 资源装配选择 character_board=char-8 时须提供 identity_master_state=existing 或 planned；不要求真实图像已生成。planned 表示本次需设计四格身份母版，必须同时装配 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-CHAR-4`；existing 表示已有身份母版定义，不等于真实参考图已提供，实际引用状态按 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 独立判断。
 
@@ -53,9 +53,9 @@ P0-B 只提供已确认媒介、画幅、平台、时长等制作规格，不执
 输出：人物及适用群像独立提示词。
 ### N2D-P10-T04 场景道具及静态特效提示词
 
-确定场景、道具、静态特效及白模目标后，出图提示词前，先读 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER，核对全批登记，缺号先按本页「固定图号、中文名称与目标标题」补登。
+场景、道具、静态特效和白模目标确定后，出图前按 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER 核对全批登记，缺号先补登。
 
-先用 `resource n2d-p10-white-check` 读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`，按 WB01—WB07 逐场筛查，再填模板与空间条件。资源装配先判断实际设计对象，再独立选择输出模板：场景设计传入 scene_design=true，独立道具设计传入 prop_design=true；混合任务可同时启用。即使不使用固定模板，也须分别装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`、`visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M05`。**白模目标由 `visual-asset-prompt-design` 负责：`empty_white=true` 装配 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-EMPTY`；`standing_white=true` 装配 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 与 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`（`storyboard-development` 只给入口状态与站位事实，不另写出图稿）**；任一为 true 必须装配 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 与 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-M03`。复杂空间传入 complex_space=true，同时装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`、`visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`。模板布尔值仅按实际交付需要选择；static_vfx、continuity_review 按实际任务范围启用；普通场景或道具状态变体传入 state_variant=true，装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M06`，不要求存在静态特效。
+先用 `resource n2d-p10-white-check` 读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-WHITE-CHECK，按 WB01—WB07 逐场筛查，再填模板与空间条件。资源装配先判断实际设计对象，再独立选择输出模板：场景设计传入 scene_design=true，独立道具设计传入 prop_design=true；混合任务可同时启用。即使不使用固定模板，也须分别装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`、`visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M05`。**白模目标由 `visual-asset-prompt-design` 负责：`empty_white=true` 装配 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-EMPTY`；`standing_white=true` 装配 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 与 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`（`storyboard-development` 只给入口状态与站位事实，不另写出图稿）**；任一为 true 必须装配 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 与 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-M03`。复杂空间传入 complex_space=true，同时装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`、`visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`。模板布尔值仅按实际交付需要选择；static_vfx、continuity_review 按实际任务范围启用；普通场景或道具状态变体传入 state_variant=true，装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M06`，不要求存在静态特效。
 
 
 读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），按实际对象转译。按对象调用 `references/scene-prop-vfx-assets.md`：场景调用 N2D-P10-M04，道具或静态特效调用 N2D-P10-M05，普通状态变体、静态特效或连续性复核调用 N2D-P10-M06（独立连续性复核传入 continuity_review=true）；昼夜/光照、天气/损毁、道具状态及多视角等衍生目标必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，按对应案例编译成可直接复制投喂的完整差异正文；图像输入侧接线、引用状态及三层交付按 `references/image-prompt-delivery.md` N2D-P10-M07 执行；当本批交付包含多层、多区、垂直关系或复杂空间拓扑的白模/轴测调度输入时，必须完整读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08；普通单空间仅做母版且未触发白模时，不调用N2D-P10-M08。调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及适用 N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4、N2D-P10-TPL-WHITE-EMPTY、N2D-P10-TPL-WHITE-BLOCK；静态特效遵守 `references/asset-image-layout-and-purity.md` N2D-P10-M03 中的静态特效纪律。调用 `references/visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，再调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付。
@@ -65,9 +65,9 @@ P0-B 只提供已确认媒介、画幅、平台、时长等制作规格，不执
 
 ### N2D-P10-T05 提示词验收
 
-验收时，先读 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER，对照清单与正文逐项核验图号和参考源。
+验收时按 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER 核对全批登记与参考源。
 
-先用 `resource n2d-p10-white-check` 读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`，按 WB01—WB07 逐场筛查，再核对目标与模板选择。按实际验收对象传入 scene_design、prop_design、complex_space、state_variant、group_board 等条件，加载相应专业方法，不以固定模板代替对象判断。验收八格细节板须提供 identity_master_state=existing 或 planned；planned 同时加载四格身份母版模板并核对设计是否完整，existing 核对已有母版定义；真实参考素材状态另按 N2D-P10-M07 判断。
+先用 `resource n2d-p10-white-check` 读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-WHITE-CHECK，按 WB01—WB07 逐场筛查，再核对目标与模板选择。按实际验收对象传入 scene_design、prop_design、complex_space、state_variant、group_board 等条件，加载相应专业方法，不以固定模板代替对象判断。验收八格细节板须提供 identity_master_state=existing 或 planned；planned 同时加载四格身份母版模板并核对设计是否完整，existing 核对已有母版定义；真实参考素材状态另按 N2D-P10-M07 判断。
 
 
 读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），核对实际风格证据。调用 `references/image-prompt-delivery.md` N2D-P10-M07 对实际成品逐条复制测试，重点检查图像输入侧与投喂正文分离、计划引用状态；当本批成品包含人物换装/年龄/状态造型变化或昼夜、天气、损毁、多视角等母版衍生变化时，必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，并核对差异正文是否已具体编译为可直接投喂的完整文本、是否遗漏变化细节或重复母版事实；读取 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及本条选定模板，按问题回查 `references/visual-style-and-character-assets.md` N2D-P10-M02、N2D-P10-M09、`references/scene-prop-vfx-assets.md` N2D-P10-M04、N2D-P10-M05、N2D-P10-M06、`references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08 或 `references/image-prompt-delivery.md` N2D-P10-M01。修正实际提示词并复测，用户验收后进入`storyboard-development`。
@@ -157,12 +157,12 @@ N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实�
 - 场景母版出图正文需可见空间完整描述：可实现观察位置、近处地面、左右结构、出入口、近中远景、关键物件、纵深、尺度、材质与真实光源/暗部；不虚构不可见空间或额外物件。场景母版/五宫格无人；静态人物板固定纯白#FFFFFF无缝背景与均匀中性棚光，不被剧情光、构图或风格卡覆盖。8 项 STYLE/4 项 PERFORMANCE 由 `storyboard-development`/`shot-prompt-design` 实际逐段继承，`visual-asset-prompt-design` 不改选风格。
 
 ### 白模触发条件的逐场筛查
-填写条件前执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" resource n2d-p10-white-check`，完整读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`。每场按剧本与场镜事实逐项判断，记录触发码与依据。新增场镜事实须复查，尤其是跨段入口变化（WB06）。
+填写条件前若尚未读取，执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" resource n2d-p10-white-check`，完整读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`。每场按剧本与场镜事实逐项判断，记录触发码与依据。新增场镜事实须复查，尤其是跨段入口变化（WB06）。
 按判定选择 empty_white、standing_white，按实际空间复杂度填写 complex_space。五宫格等独立方法需求仍按原条件装配。命中时不因文字清楚或素材未生成取消登记。
 - 无触发不建白模目标。命中时按固定几何匹配 WHITE-EMPTY；有角色、群像或关键道具初始位置需求时按入口状态匹配 WHITE-BLOCK。用户明确只交空场时仅交 WHITE-EMPTY，完整场段仍复核站位需求。
-- 固定图像表达与参考：**WHITE-EMPTY** 16:9 单幅、约45°斜俯视正交轴测、灰白哑光无纹理、均匀中性光、纯白无缝背景；沿场景母版及五宫格保建筑比例、墙门窗、出入口、通道、固定家具、转折/高低差、关键道具形制；仅白模按真实几何必要剖切（真实母版不剖切）；空场无人物。**WHITE-BLOCK** 同角度及比例，灰白建筑+简化无五官哑光人偶；每一独立核心角色用可区分、优先与戏服主色相近的纯色，群体区分组色/灰白按实际人数分区；逐人按真实初始站位、至少两个可见空间锚、面向、姿态与持有物指定；关键道具位置/持有明确；不是动作过程图，不写路线箭头、标签、编号、UI、多格。纯白空场、均匀光与无色透受 `visual-asset-prompt-design` 模板约束，不受风格卡影响。
-- **生成顺序固定**：场景母版（需五宫格先完成）→已登记关键道具参考→WHITE-EMPTY（锁建筑几何与道具比例）→WHITE-BLOCK（继承 WHITE-EMPTY、同场景及关键道具）；后续站位变体还引前一有效 WHITE-BLOCK 只改变已确认新状态。每独立提示词参考说明列各源固定图号、职责、计划/实际状态；正文用中文名称与固定图号，不脱离母版/道具盲生；所有待制作稿可在同一授权任务完整交付，不假称已生成或挂载。
-- 状态与增补：`storyboard-development` 场分镜是唯一导演空间事实（入口/镜相位变化/出口、身份、位置锚、朝向、姿态、关键道具）；`shot-prompt-design` 只从相应镜相位构成段入口，不新造导演事实。P10-T04/T05 按已确认入口状态制作 WHITE-BLOCK，写明源场/镜相位与入口事实证据；相同几何、人物集合、初始区位/锚、朝向/姿态、道具持有与落点一致时复用有效目标；相机方向/眼神微差/衣着表面/光色变化不触发变体；上述入口事实实质变化须新增独立目标并分配大于最大已分配号的新图号（修正同一目标描述沿用号及新版本）。旧目标仍用于匹配旧段，不得新入口用旧图重走前段；建筑布局实质变化另建场景/空场目标。跨场段逐场核验图号归属。缺导演事实回 `storyboard-development`；缺目标由原任务调用 P10-T04 局部增补并登记，复验后恢复原任务；不得由 `storyboard-development`/`shot-prompt-design` 直接写假白模或分号。
+- 制作或核验白模时，完整读取 `references/asset-sheets-and-isometric-blocking.md` 的「白模参考与状态增补」及 N2D-P10-M08。WHITE-EMPTY 用16:9单幅无人空场，约45°斜俯正交轴测；WHITE-BLOCK 同角度同比例，用分色人偶和至少两个可见空间锚表示初态，不画动作过程。两图按模板锁定灰白哑光材质、均匀中性光与纯白无缝背景，禁止色透，风格卡不得覆盖。沿场景母版及五宫格保留墙门窗、出入口、通道、固定家具、转折/高低差及关键道具形制，真实母版不剖切。
+- 场景母版及所需五宫格→已登记关键道具→WHITE-EMPTY→按需 WHITE-BLOCK，站位变体引用前一有效站位图，只改已确认的新状态。同一授权任务可交齐全部待制作稿，不假称已生成或挂载。
+- `storyboard-development` 场分镜是唯一导演空间事实。按身份、位置锚、朝向、姿态及关键道具核对入口、镜相位变化与出口。`shot-prompt-design` 只从相应镜相位构成段入口。N2D-P10-T04、N2D-P10-T05 按确认入口制作与验收 WHITE-BLOCK，写明源场、镜相位与事实证据。复用、增补、跨场核验和缺项回补按该节执行，下游不得代写白模或分号。
 - `visual-asset-prompt-design` 图像目标的 canonical uses 仅指真实视觉源（母版、道具、空场、前版站位），下游状态证据用场镜相位与事实定位，不建 `visual-asset-prompt-design`→`storyboard-development`/`shot-prompt-design`→`visual-asset-prompt-design` 循环 Ref。机械检查不评价图象空间正确性；无媒体时只验收提示词与接线。
 
 ## 正式产物文档头

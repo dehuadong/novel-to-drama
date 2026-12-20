@@ -26,7 +26,7 @@
 
 ### 3. 正交白模
 
-**两种白模均归 P10-T04/T05 的图像目标与独立出图稿**：`empty_white=true` 调用 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-EMPTY`，`standing_white=true` 调用 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`；`scene-blocking-design` / `cinematography-design` 只提供空间调度与入口站位事实，不另写出图稿。任一为 true 必须装配 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`、`visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-M03`（模板）与 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07`（接线）。使用约45度斜俯正交平行投影，灰白哑光无纹理、均匀中性光、纯白无缝背景；不将真实摄影透视直接继承到白模。建筑及固定陈设统一灰白哑光无纹理，均匀柔光。仅在遮挡必要时移除屋顶或局部剖开近侧墙，保留门洞、关键高墙和真实边界；室外不套用室内剖切。只有未建立任何可引用母版/参考、且本次任务首次创建独立白模基准时，才完整写出几何事实。若已有或已规划场景母版/几何参考，则在图像输入侧引用该参考（素材未生成时登记为 planned），正文只写本次白模需要的几何表达、剖切或站位差异，不重复已由参考承载的布局、比例及指定物件；始终不继承真实材质、摄影机或戏剧光。
+**两种白模均归 P10-T04/T05 的图像目标与独立出图稿**：`empty_white=true` 调用 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-EMPTY`，`standing_white=true` 调用 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`；`scene-blocking-design` / `cinematography-design` 只提供空间调度与入口站位事实，不另写出图稿。任一为 true 必须装配 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`、`visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-M03`（模板）与 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07`（接线）。约45度斜俯正交平行投影，建筑与固定陈设统一灰白哑光无纹理，均匀中性柔光、纯白无缝背景。仅在遮挡必要时移除屋顶或局部剖开近侧墙，保留门洞、关键高墙和真实边界；室外不套用室内剖切。只有未建立任何可引用母版/参考、且本次任务首次创建独立白模基准时，才完整写出几何事实。若已有或已规划场景母版/几何参考，则在图像输入侧引用该参考（素材未生成时登记为 planned），正文只写本次白模需要的几何表达、剖切或站位差异，不重复已由参考承载的布局、比例及指定物件；始终不继承真实材质、摄影机及其透视或戏剧光。
 
 ### 4. 双地标站位与初始状态
 
@@ -36,7 +36,7 @@
 
 ### 5. 参考依赖与降级
 
-实际生成建议先确认场景母版及必要道具，再按需多视图、空场白模、具体站位图。文字设计可先完成，未取得素材须在 `image-prompt-delivery.md` N2D-P10-M07 登记计划引用及实际状态，不假称已生成。计划引用不构成文字任务阻塞；无图不要求额外专业确认才能采用完整几何描述。具体站位须依据已确认剧本及场景事实，缺少关键空间事实时只隔离该项设计疑问，不停止其他提示词。若几何、人数或站位不准确，改用二维俯视平面、区域图或文字位置说明，不使用错误白模作为依据。
+生成顺序：场景母版及所需五宫格→已登记关键道具→空场白模→按需站位图。无图仍可完成文字设计，在 `image-prompt-delivery.md` N2D-P10-M07 登记计划引用及实际状态，不假称已生成。无图时完整几何描述无需额外专业确认。具体站位须依据已确认剧本及场景事实，缺少关键空间事实时只隔离该项设计疑问，不停止其他提示词。若几何、人数或站位不准确，改用二维俯视平面、区域图或文字位置说明，不使用错误白模作为依据。
 
 `shot-prompt-design`按 `image-prompt-delivery.md` N2D-P10-M07 逐一声明实际参考职责。白模仅控制几何或站位，不控制演员面貌、服装、真实材质或摄影光影；成片不得残留白模、人偶色块或示意线。具体平台素材槽位由`shot-prompt-design`按实际能力处理，不在通用`visual-asset-prompt-design`强制平台规则。
 
@@ -64,6 +64,6 @@
 
 ## 白模参考与状态增补
 
-**固定顺序与参考**：场景母版（需五宫格先完成）→已登记关键道具→WHITE-EMPTY（锁真实建筑与道具比例）→WHITE-BLOCK（继承 WHITE-EMPTY、同场景与关键道具）；后续站位变体还引前一有效 WHITE-BLOCK。每独立提示词参考说明列源图号、职责、计划/实际状态；正文用中文名与固定图号，不脱离母版/道具盲生。两模板合计要点：WHITE-EMPTY 16:9 单幅、约45°斜俯正交轴测、灰白哑光无纹理、均匀中性光、纯白无缝背景、空场无人、必要剖切只在白模按真实几何；WHITE-BLOCK 同几何同角度 + 简化无五官哑光人偶，独立核心角色每个用可区分（优先戏服主色相近）的确定纯色，群体用灰白/组色按实际人数分区；逐人写真实初始站位、≥2 可见锚点、面向、姿态、持有物；关键道具位置/持有明确；不是动作过程图，无路线箭头、标签、编号、UI、多格。灰白材质/均匀光/纯白不受风格卡影响。
+**固定顺序与参考**：按「5. 参考依赖与降级」顺序，WHITE-EMPTY 锁真实建筑与道具比例，WHITE-BLOCK 继承 WHITE-EMPTY、同场景与关键道具；后续站位变体还引前一有效 WHITE-BLOCK。每独立提示词参考说明列源图号、职责、计划/实际状态；正文用中文名与固定图号，不脱离母版/道具盲生。按「3. 正交白模」投影与用光，WHITE-EMPTY 为 16:9 单幅无人空场，仅白模依真实几何必要剖切；WHITE-BLOCK 同几何同角度 + 简化无五官哑光人偶，独立核心角色每个用可区分（优先戏服主色相近）的确定纯色，群体用灰白/组色按实际人数分区；逐人写真实初始站位、≥2 可见锚点、面向、姿态、持有物；关键道具位置/持有明确；不是动作过程图，无路线箭头、标签、编号、UI、多格。灰白材质/均匀光/纯白不受风格卡影响。
 
-**状态与跨段增补**：`storyboard-development` 场分镜是唯一导演空间事实；`visual-asset-prompt-design` 只按已确认入口制作 WHITE-BLOCK 并记证据。相同几何、人物集合、初始区位/锚、朝向/姿态、道具持有与落点一致时复用有效目标；相机方向/眼神微差/衣着表面/光色变化不触发变体；上述入口事实实质变化须新增独立目标及大于最大已分配号的新号（修同一目标描述沿用号+新版本）。旧目标仍供匹配旧段；新入口不用旧图重走前段。建筑布局实质变化另建场景/空场目标；跨场段逐场核验图号归属。同一入口复用有效目标；跨段关键道具换手须匹配新入口，缺匹配时新增站位目标。缺导演事实回 `storyboard-development`，缺目标回 P10-T04 局部增补并登记，复验后回原任务；不得由 `storyboard-development`/`shot-prompt-design` 直接写假白模或分图号。
+**状态与跨段增补**：`storyboard-development` 场分镜是唯一导演空间事实；`visual-asset-prompt-design` 只按已确认入口制作 WHITE-BLOCK 并记证据。相同几何、人物集合、初始区位/锚、朝向/姿态、道具持有与落点一致时复用有效目标；相机方向/眼神微差/衣着表面/光色变化不触发变体；上述入口事实实质变化须新增独立目标及大于最大已分配号的新号（修同一目标描述沿用号+新版本）。旧目标仍供匹配旧段；新入口不用旧图重走前段。建筑布局实质变化另建场景/空场目标；跨场段逐场核验图号归属。缺导演事实回 `storyboard-development`，缺目标回 P10-T04 局部增补并登记，复验后回原任务；不得由 `storyboard-development`/`shot-prompt-design` 直接写假白模或分图号。
