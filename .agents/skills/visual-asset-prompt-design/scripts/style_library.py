@@ -82,6 +82,12 @@ def derive(cards):
 
 
 def encode(value):
+    if isinstance(value, dict) and "operation" in value:
+        gate_scripts = Path(__file__).resolve().parents[2] / "storyboard-director" / "scripts"
+        if str(gate_scripts) not in sys.path:
+            sys.path.insert(0, str(gate_scripts))
+        from production_gate_contract import enrich_envelope
+        enrich_envelope(value)
     return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
 
 
