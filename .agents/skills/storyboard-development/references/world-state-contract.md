@@ -1,7 +1,6 @@
 # N2D-P11-WORLD-STATE-CONTRACT｜P11世界状态接口薄契约
 
 
-- 资源：I02启动前共享资源 1/4
 - 唯一责任方：`storyboard-development`导演/故事板阶段的 N2D-P11-M07
 - 唯一事实源：`storyboard-and-state-templates.md` 中的 N2D-P11-M07 与 N2D-P11-TPL-STATE
 - 本文件性质：跨专业包读取、提议、授权写回和交接的接口约定；不是状态数据文件、第二套模板或状态系统。

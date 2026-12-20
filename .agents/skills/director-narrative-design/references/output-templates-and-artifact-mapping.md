@@ -12,7 +12,7 @@
 | N2D-P11-DIR-T02 诊断/授权修订 | 可定位问题、证据、首因、影响、建议及复验结论 | 诊断只读；仅在明确授权后修订 DIR 责任范围 | 诊断登记为独立 professional_review artifact；获准修订写回原 storyboard artifact |
 | N2D-P11-DIR-T03 独立专业审查 | 审查范围、判据、证据、问题性质、责任方、影响及未决项 | 只读，不修改被审对象 | 与被审源不同的独立 professional_review artifact |
 
-T02/T03 的启动、暂停、恢复和授权沿用既有 production-state.json 横向实例机制。T02 以 `diagnosis` 模式只读诊断、T03 以 `review` 模式独立审查时，完成必须有独立、已登记且与当前实例匹配的 professional_review evidence artifact（§12）；T02 以 `revision` 模式获准修订时不登记为独立诊断证据，按共享专业审查契约记录修订与复验。不新增状态 Schema。
+T02/T03 的启动、暂停、恢复和授权沿用既有 production-state.json 横向实例机制。T02 以 `diagnosis` 模式只读诊断、T03 以 `review` 模式独立审查时，完成必须有独立、已登记且与当前实例匹配的 professional_review evidence artifact；T02 以 `revision` 模式获准修订时不登记为独立诊断证据，按共享专业审查契约记录修订与复验。不新增状态 Schema。
 
 ### 1.2 来源信息
 
@@ -193,7 +193,7 @@ P11 主产物：artifact_id｜record_id｜revision｜真实路径
 
 ## 8. DIR 诊断、授权修订与独立审查
 
-方法正本：`N2D-P11-DIR-M10`。本模板只收集审查证据与交付信息，不重复该方法的诊断步骤、判据矩阵或跨专业返修流程。T02/T03 的只读证据按 §12 登记。
+方法正本：`N2D-P11-DIR-M10`。本模板只收集审查证据与交付信息，不重复该方法的诊断步骤、判据矩阵或跨专业返修流程。T02/T03 的只读证据按本模块的审查模板登记。
 
 ```text
 ## DIR｜专业诊断/修订/独立审查

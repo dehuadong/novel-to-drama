@@ -299,7 +299,7 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *,
 
 
 def compile_registered(kind, config, workline, artifact, record, *, state_override=None):
-    """Read the frozen, registered professional text directly; I02 owns rendering policy."""
+    """Read the frozen, registered professional text directly and keep its registered shape."""
     from pathlib import Path
     from production_project import records, shared_with, build_graph, _declared_refs, is_script_ref
     from production_records import locator_text, digest

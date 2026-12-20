@@ -55,7 +55,7 @@ description: 对P10—P13制作提示词进行全范围覆盖、跨阶段连续�
 
 ## 正式产物归档
 
-Schema 2 固定路径：P14-delivery/<WL>/delivery.md 与 review.md；对应 records/<WL>/P14/ 同名 JSON。多集启用 `inventory.scene_unit_map` 时，交付和审查均按 UNIT 放在 `P14-delivery/<WL>/<UNIT>/delivery.md`、`review.md`，对应 `records/<WL>/P14/<UNIT>/` 同名 JSON，manifest 的 `unit_ids` 恰为该单元。 按 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 一一配对登记，不内嵌机器 JSON 或建立第二套产物目录。delivery.md 固定六节（覆盖范围、`visual-asset-prompt-design` 资产与风格、`storyboard-development` 导演分镜、`shot-prompt-design` 视频/接线/预演、`audio-editing-design` 声音、实际缺失/未验证项）；review.md 固定（逐项验收结果、问题与责任源、用户验收待确认状态），逐条对应 DLV-01—09 并给实际冻结文件/定位证据。终审只引用冻结的人读源稿，不复制第二份正文；真实 Agent 未运行不得冒充，I03 两组自然语言端到端必须真实完成。
+Schema 2 固定路径：P14-delivery/<WL>/delivery.md 与 review.md；对应 records/<WL>/P14/ 同名 JSON。多集启用 `inventory.scene_unit_map` 时，交付和审查均按 UNIT 放在 `P14-delivery/<WL>/<UNIT>/delivery.md`、`review.md`，对应 `records/<WL>/P14/<UNIT>/` 同名 JSON，manifest 的 `unit_ids` 恰为该单元。 按 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 一一配对登记，不内嵌机器 JSON 或建立第二套产物目录。delivery.md 固定六节（覆盖范围、`visual-asset-prompt-design` 资产与风格、`storyboard-development` 导演分镜、`shot-prompt-design` 视频/接线/预演、`audio-editing-design` 声音、实际缺失/未验证项）；review.md 固定（逐项验收结果、问题与责任源、用户验收待确认状态），逐条对应 DLV-01—09 并给实际冻结文件/定位证据。终审只引用冻结的人读源稿，不复制第二份正文；真实 Agent 未运行不得冒充，最终交付验收的两组真实自然语言端到端必须真实完成。
 
 ## 正式产物文档头
 

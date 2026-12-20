@@ -30,7 +30,7 @@
 ## 预算检查
 逐项核对：对白原文及语义气口、发声者和画内外属性；动作路径/接触/反馈；镜头相位和机位运动；环境及VFX动态；音效/音乐/声桥。普通中文主要对白按 4.5 字/秒初估，只有普通短促未指定演法的次要对白可用 6 字/秒；演法停顿另计。只估算需要并行执行的内容，不使用统一固定字速、标点秒数、镜数或运镜配额。实际时长未经生成/测量不得称实测。
 
-## I02 生成段结构化事实与镜行时码
+## 生成段结构化事实与镜行时码
 
 generation_segment（外层 id 即段 ID，不再复制）必须含 model_key、planned_generation_duration_ms、entry_state_ref、exit_state_ref、reference_plan_ref、ordered_spans、sound_refs、white_block_checks、style_ref、voice_refs、shot_map。
 - shot_map 逐项含 local_shot_number（段内从 1 连续）、shot_ref、local_interval（domain=segment 的毫秒区间）、phase_refs、professional_refs；与 UNIT-video.md 的时间轴镜行逐镜同数、同序、同区间。
@@ -49,6 +49,6 @@ generation_segment（外层 id 即段 ID，不再复制）必须含 model_key、
 - `ref` 的 revision、来源顺序（较早 SEG）、同项目同工作线必须成立；已提供的实际范围还须在来源时长内。前段版本、范围或绑定变化使原校验不成立时重验依赖该来源的段。
 - 接线表以 `logical_id` 作稳定参考号；首帧／普通参考／延长写实际职责。只有真实挂载才写 `actual_slot`/`mount_evidence`，且同段实际槽不得重复；计划态保持 planned／未挂载。参考职责按 N2D-P12-M03，段界意图按 N2D-P12-M06。
 
-## I02 对白与动作声音的并行预算
+## 对白与动作声音的并行预算
 
 普通中文主要对白 4.5 字/秒初估；只有普通、短促且未指定演法的次要对白才可用 6 字/秒。慢说、换气、句中停顿、吞咽、拖长尾音等指定演法另留时间；标点不算发音字；其他语言按实际朗读估算，不机械套中文字速。逐句按实际发声窗记录字数、估算语速、气口和预算，不以整镜时长替代发声窗；动作余量独立计入，同时发生的动作与对白按时间覆盖核算，不重复相加。整镜足时但发声窗不足不得放行；预算不足时按 N2D-P12-M01 的既定模型内调整，先在 `storyboard-development` 已批准摄影与时间范围内重排，或按本模块评估生成段拆分；涉及切点或表演变更回 `storyboard-development`，不得用删字、改原文、换词或加速演法硬塞。

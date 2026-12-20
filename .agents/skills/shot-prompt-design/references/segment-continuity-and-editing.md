@@ -43,7 +43,7 @@
 ## P11状态引用约定
 `shot-prompt-design`只引用`storyboard-development`已验收状态，不建立第二套状态控制器。`storyboard-development`的 `STATE-ENTRY`、`STATE-CHANGE`、`STATE-EXIT`、`STATE-CARRY` 属于N2D-P11-TPL-STATE内部职责；`shot-prompt-design`生成段只登记入口状态引用、段内镜/相位事件范围及出口状态引用。段首净初态、段内事件时间呈现及段末出口均按本模块“连续性规则”执行。道具信息面（正反面、可见面、朝向对象、遮挡及允许显示内容）仅在剧情信息或穿帮风险相关时记录，不扩成每个道具必填台账。
 
-## I02 白模入口状态、固定图号与回归
+## 白模入口状态、固定图号与回归
 
 - 空间白模的触发判定以 `storyboard-development` 场/镜/状态事实为源：WB01—WB07 命中即 required=true；不得以文字足够、已有五宫格、没有现成图片或槽位未知取消。`storyboard-development` 的 white_block_check 与 generation_segment.white_block_checks 的 trigger_codes 必须覆盖实际触发；required 时 entry_white_ref 必须指向与入口状态匹配的 `visual-asset-prompt-design` image_target。
 - 入口状态以该场 entry_state、前置状态事件以及当前 span 的相位/时间区间为事实；通过已登记的 white_state_at 逻辑求当前状态（几何锚、occupants 的身份/位置锚/朝向/姿态/关键道具持有、prop_positions）。匹配比较忽略 marker_color，但颜色身份必须与 `visual-asset-prompt-design` WHITE-BLOCK 一致并跨场一致。

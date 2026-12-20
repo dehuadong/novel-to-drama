@@ -1,4 +1,4 @@
-"""Deterministic checks for formal artifact provenance headers (#740).
+"""Deterministic checks for formal artifact provenance headers.
 
 This checks only document-level provenance facts: required labels outside
 fenced prompt blocks, non-placeholder values, and references to known tasks and

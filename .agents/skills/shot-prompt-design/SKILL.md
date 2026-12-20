@@ -16,7 +16,7 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 
 **自然语言修改入口。** 用户说“这段视频提示词改一下”“预演第二格漏了左侧光”“换成另一模型的写法”时，先从当前状态和已登记的 video、wiring、previs 和记录定位对象、段、页或镜及版本，并核对实际上游事实。原分镜检查/调度/表演/摄影事实错回 `storyboard-development` 或对应横向专业；资产事实回 `visual-asset-prompt-design`；独立配音、音效或音乐回 `audio-editing-design`；仅当前提示词表达、接线、模型适配、段界或人工预演漏写在 `shot-prompt-design` 对应任务内处理（局部诊改 N2D-P12-T04）。不能凭“镜头、情绪、光影”等词重写批准设计。只诊断不写回，改写限于授权范围并只复核受影响段；歧义会改变对象或授权时只问可识别的对象、版本或保留项。
 
-## 双格式读取契约（§3.2.1）
+## 双格式读取契约
 
 `shot-prompt-design` 是 Agent 专业任务，不是 JSON 字段拼模板。先经 production-state 登记取得有效版本、`record_path`、`document.path`、`locator` 及 canonical `uses`，再同时读取本次任务依赖的结构化事实与完整专业内容；`human-read` 不表示 Agent 只能读 JSON，也不表示 MD 仅供人工使用。
 
