@@ -141,9 +141,10 @@
     },
     {
       "gate_id": "P13-AUDIO-SCHEMA",
-      "audit_id": "R-01 (audio half)",
+      "audit_id": "R-01",
       "codes": [
-        "AUDIO_SOURCE_INVALID"
+        "AUDIO_SOURCE_INVALID",
+        "PACKAGE_STRUCTURE_INVALID"
       ],
       "requirement_source": "design §5; audit R-01",
       "implementation": "production_audio.validate_audio/validate_audio_sources + production_compile.compile_registered audio",

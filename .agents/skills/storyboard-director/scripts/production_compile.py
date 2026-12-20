@@ -392,10 +392,12 @@ def compile_registered(kind, config, workline, artifact, record):
     if kind == "package":
         from production_project import reference_targets,is_script_ref
         from production_state import read_script
+        import json
+        script=read_script(root,data)
         resolved=[]
+        target_by_ref={}
         for r in row["payload"]["artifact_refs"]:
             if is_script_ref(r,data["production_project_id"]):
-                script=read_script(root,data)
                 if r["revision"]!=script["revision"] or r.get("sha256")!=script["sha256"]:
                     raise ConfigError("STALE_REFERENCE",str(r))
                 resolved.append({"artifact_id":"script-input","record_id":"SCRIPT","revision":script["revision"],"sha256":script["sha256"],"path":script["path"]})
@@ -404,13 +406,68 @@ def compile_registered(kind, config, workline, artifact, record):
             if error or len(matches)!=1:
                 raise ConfigError(error or "REFERENCE_NOT_UNIQUE",str(r))
             target=matches[0]
+            target_by_ref[json.dumps(r,sort_keys=True,ensure_ascii=False)]=target
             resolved.append(target["source_locator"]|target["version"])
         for source in resolved:
             if source not in result["sources"]:
                 result["sources"].append(source)
         result["coverage"]={"referenced":len(resolved),"covered":len(row["payload"]["coverage"]["target_map"]),"declared":row["payload"]["coverage"]}
+        # R-01 package half: recompute the actual coverage/manifest gate from the
+        # registered record through the one package validator. The delivery
+        # manifest is a flat ref list; normalize it into validate_package's
+        # explicit target/batch/source view without inventing target statuses.
+        from production_package import validate_package
+        import json as _json
+        expected=row["payload"]["coverage"]["expected_target_ids"]
+        mapping=row["payload"]["coverage"]["target_map"]
+        grouped={}
+        for target_id in expected:
+            for ref in mapping.get(target_id, []):
+                key=_json.dumps(ref,sort_keys=True,ensure_ascii=False)
+                slot=grouped.setdefault(key,{"ref":ref,"targets":[],"text":None})
+                if target_id not in slot["targets"]:
+                    slot["targets"].append(target_id)
+                if slot["text"] is None:
+                    if is_script_ref(ref,data["production_project_id"]):
+                        slot["text"]=script.get("content") or ""
+                    else:
+                        target=target_by_ref.get(key)
+                        if target is not None:
+                            path=inside(root,target["source_locator"]["path"])
+                            slot["text"]=locator_text(path.read_text(encoding="utf-8"),
+                                                      target["source_locator"]["locator"])[0]
+        catalog=[]
+        for key,slot in grouped.items():
+            ref=slot["ref"]
+            if is_script_ref(ref,data["production_project_id"]):
+                catalog.append({"scope":ref["scope"],"artifact_id":ref["artifact_id"],
+                                "revision":ref["revision"],"record_id":ref.get("record_id"),
+                                "sha256":ref.get("sha256",script["sha256"]),
+                                "kind":"script_input","payload":{"kind":"script_input"},
+                                "access":{"shared":False}})
+                continue
+            target=target_by_ref.get(key)
+            if target is None:
+                continue
+            catalog.append({"scope":ref["scope"],"artifact_id":ref["artifact_id"],
+                            "revision":ref["revision"],"record_id":ref.get("record_id"),
+                            "sha256":ref.get("sha256"),"kind":target["kind"],
+                            "payload":target["payload"],"access":target.get("access",{})})
+        package_input={"schema_version":1,"scope":row["scope"],"source_catalog":catalog,
+                       "expected_targets":[{"id":target_id,"status":"planned"} for target_id in expected],
+                       "ordered_batches":[{"id":"registered-delivery","target_ids":expected,
+                                           "artifact_refs":[{"covers_target_ids":slot["targets"],"ref":slot["ref"],
+                                                             "execution_text":slot["text"]}
+                                                            for slot in grouped.values()]}]}
+        package_validation=validate_package(package_input)
+        result["package_validation"]=package_validation
+        if package_validation["status"]=="ERROR":
+            raise ConfigError("PACKAGE_STRUCTURE_INVALID", ", ".join(
+                d["code"] for d in package_validation["diagnostics"] if d["severity"]=="error"))
+        if package_validation["diagnostics"]:
+            result["diagnostics"]=list(package_validation["diagnostics"])
         if row["payload"]["unverified_items"]:
-            result["diagnostics"]=[{"code":"DELIVERY_ITEMS_UNVERIFIED","severity":"warning","detail":row["payload"]["unverified_items"]}]
+            result.setdefault("diagnostics",[]).append({"code":"DELIVERY_ITEMS_UNVERIFIED","severity":"warning","detail":row["payload"]["unverified_items"]})
         result.update(acceptance_status="NOT_ACCEPTED",semantic_status="NEEDS_REVIEW",media_readiness="NOT_APPLICABLE")
 
     return result, guards

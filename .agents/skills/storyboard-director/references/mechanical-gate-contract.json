@@ -110,7 +110,8 @@
     {
       "gate_id": "P13-AUDIO-SCHEMA",
       "codes": [
-        "AUDIO_SOURCE_INVALID"
+        "AUDIO_SOURCE_INVALID",
+        "PACKAGE_STRUCTURE_INVALID"
       ],
       "requirement_source": "audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04",
       "responsible_owner": "audio-editing-design",
