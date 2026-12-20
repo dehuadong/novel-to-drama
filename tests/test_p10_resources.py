@@ -32,6 +32,51 @@ def p10_context(task_id, context=None):
 
 
 class P10Resources(unittest.TestCase):
+    def test_derivative_resource_contains_methods_examples_and_review(self):
+        body = resource("n2d-p10-m10")["content"]
+        path = ROOT / ".agents/skills/visual-asset-prompt-design/references/master-reference-derivative-prompt-examples.md"
+        source = path.read_text(encoding="utf-8")
+        self.assertIn("不重新抄写整份母版", body)
+        self.assertEqual(body, source[source.index("## N2D-P10-M10 "):])
+        for n, topic in enumerate(("人物造型", "人物年龄阶段", "场景昼夜", "场景天气",
+                                   "道具状态", "场景多视角"), 1):
+            self.assertIn(f"3.{n} {topic}", body)
+        for letter in "ABCDEF":
+            section = body.split(f"示例{letter}：", 1)[1].split("\n#", 1)[0]
+            self.assertIn("图外接线", section)
+            self.assertIn("最终投喂正文", section)
+            self.assertIn("```text\n", section)
+        examples = [json.loads(block.split("```", 1)[0]) for block in body.split("```json\n")[1:]]
+        self.assertEqual(examples[0]["status"], "planned")
+        self.assertEqual(examples[0]["template_id"], "CHAR-4")
+        self.assertEqual(examples[1]["template_id"], "SCENE-5")
+        self.assertEqual(examples[1]["references"][0]["template_id"], "SCENE-MASTER")
+        self.assertIn("多参考图的职责分配", body)
+        self.assertIn("planned/available/bound状态、独立复制", body)
+
+    def test_derivative_tasks_return_complete_resource_once_only_when_selected(self):
+        body = resource("n2d-p10-m10")["content"]
+        for n, base, flags in [
+            (3, {"character_board": "char-4"}, ["appearance_variant"]),
+            (3, {"character_board": "char-8", "identity_master_state": "existing"}, ["appearance_variant"]),
+            (4, {"scene_five": True}, ["derivative_variants"]),
+            (4, {"prop_four": True}, ["derivative_variants"]),
+            (5, {}, ["appearance_variant", "derivative_variants"]),
+        ]:
+            key = f"N2D-P10-T0{n}"
+            for mask in range(1 << len(flags)):
+                ctx = p10_context(key, base)
+                ctx.update({flag: bool(mask & (1 << i)) for i, flag in enumerate(flags)})
+                with self.subTest(task=key, context=ctx):
+                    items = task(key, context=ctx)["resources"]
+                    self.assertEqual([i["content"] for i in items if i["id"] == "n2d-p10-m10"],
+                                     [body] if mask else [])
+            for flag in flags:
+                ctx = p10_context(key, base)
+                del ctx[flag]
+                with self.subTest(task=key, missing=flag), self.assertRaises(ConfigError):
+                    task(key, context=ctx)
+
     def test_figure_register_is_separate_from_delivery_and_style(self):
         rid = "n2d-p10-figure-register"
         rules = resource(rid)["content"]
