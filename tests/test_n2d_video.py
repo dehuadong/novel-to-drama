@@ -890,3 +890,21 @@ class SpeechRateUnitTests(unittest.TestCase):
         self.assertEqual(_speech_char_count("Please sit down."), 3)
         self.assertEqual(_speech_char_count("こんにちは"), 5)
         self.assertEqual(_speech_char_count("안녕하세요"), 5)
+
+
+
+class CameraTextEqualityTests(unittest.TestCase):
+    def test_camera_fields_require_full_normalized_equality_not_substrings(self):
+        from production_video import validate_timeline_mapping
+        from production_state import ConfigError
+        shot_map = [{"local_shot_number": 1, "shot_ref": "SHOT-001",
+                     "local_interval": {"domain": "segment", "start_ms": 0, "end_ms": 1000},
+                     "phase_refs": [], "professional_refs": []}]
+        line = {"number": 1, "start_ms": 0, "end_ms": 1000, "size": "中景",
+                "focal": "50mm等效", "angle": "平视", "movement": "固定",
+                "purpose": "交代", "raw": ""}
+        cameras = {"SHOT-001": {"shot_size": "中景", "equivalent_focal_mm": 50,
+                                 "angle": "南侧略低平视", "movement": "固定", "purpose": "交代"}}
+        with self.assertRaises(ConfigError) as error:
+            validate_timeline_mapping([line], shot_map, 1000, cameras)
+        self.assertEqual(error.exception.code, "P12_SHOT_CAMERA_MISMATCH")

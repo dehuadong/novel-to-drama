@@ -1096,7 +1096,7 @@ def _compare_either(actual, expected):
     if not expected:
         return True
     left, right = _normalise_compare(actual), _normalise_compare(expected)
-    return bool(left) and (left in right or right in left)
+    return bool(left) and left == right
 
 
 def validate_timeline_mapping(timeline, shot_map, duration_ms, cameras=None):
