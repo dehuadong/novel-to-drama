@@ -126,3 +126,19 @@ class ConfiguredValidationTests(unittest.TestCase):
         with self.assertRaises(ConfigError) as error:
             validate_configured(fixture.config, "production", "P10")
         self.assertEqual(error.exception.code, "SCRIPT_CHANGED")
+
+    def test_accepted_lifecycle_requires_accepted_review_status(self):
+        from test_n2d_p12_integration import P10P11P12IntegrationTests
+        from production_state import ConfigError
+        fixture = P10P11P12IntegrationTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        sp = fixture.root / "production-state.json"
+        state = json.loads(sp.read_text())
+        phase = next(p for p in state["phases"] if p["phase"] == "P10")
+        phase["lifecycle"] = "accepted"
+        phase["review_status"] = "not_started"
+        sp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        with self.assertRaises(ConfigError) as error:
+            validate_configured(fixture.config, "production", "P10")
+        self.assertEqual(error.exception.code, "ACCEPTED_REVIEW_STATUS_MISMATCH")

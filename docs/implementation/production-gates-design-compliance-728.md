@@ -25,6 +25,8 @@
 2. **R-03（本轮修复）**：多生成段交付缺 continuity_review → `CONTINUITY_REVIEW_REQUIRED`；ordered_nodes 不覆盖 catalog 全部生成段 → `BOUNDARY_NODE_COVERAGE`；节点 scope 不符 → `BOUNDARY_SCOPE_MISMATCH`。
 
 2a. **G-02（本轮修复）**：必填 context 缺项从 `NEEDS_DECISION` 改为 `CONTEXT_REQUIRED`（不再把专业 context 误报成用户决定）；已知用户保留的 `storyboard_artifact` 缺项仍返回 `NEEDS_DECISION`。允许值/责任方的结构化诊断字段仍属下文第3项未达标项。
+2b. **G-05/R-04 部分守卫（本轮）**：生产与剧本 total state 的 phase 若 lifecycle=accepted 而 review_status 非 accepted（或反之），直接报 `ACCEPTED_REVIEW_STATUS_MISMATCH`。这只关掉最明显的自述矛盾；check 按真实记录重算 accepted、当前 P10 验收、合法撤回仍待完整 D 批实施。
+
 3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
 4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
 5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。

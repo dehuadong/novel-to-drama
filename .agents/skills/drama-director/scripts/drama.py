@@ -181,6 +181,9 @@ def checked_state(data, state):
     if state["screenplay_project_id"] != data["screenplay_project_id"]:
         raise Error("STATE_SCOPE_MISMATCH", "project")
     phases = [item["phase"] for item in state["phases"]]
+    for item in state["phases"]:
+        if (item["lifecycle"] == "accepted") != (item["review_status"] == "accepted"):
+            raise Error("ACCEPTED_REVIEW_STATUS_MISMATCH", item["phase"])
     if sorted(phases) != sorted(data["scope"]["enabled_phases"]):
         raise Error("STATE_SCOPE_MISMATCH", "phases")
     return state

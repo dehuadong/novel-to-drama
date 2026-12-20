@@ -217,6 +217,9 @@ def checked_state(data, state, root=None, requested_workline=None):
     if any(state["script_input"][key] != data["script_input"][key] for key in ("path", "revision")):
         raise Error("STATE_SCOPE_MISMATCH", "script")
     phases = [item["phase"] for item in state["phases"]]
+    for item in state["phases"]:
+        if (item["lifecycle"] == "accepted") != (item["review_status"] == "accepted"):
+            raise Error("ACCEPTED_REVIEW_STATUS_MISMATCH", item["phase"])
     if sorted(phases) != sorted(data["scope"]["enabled_phases"]):
         raise Error("STATE_SCOPE_MISMATCH", "phases")
     if state["current_phase"] not in phases:
