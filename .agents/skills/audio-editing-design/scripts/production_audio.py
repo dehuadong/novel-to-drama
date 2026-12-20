@@ -191,7 +191,7 @@ def validate_audio(data):
                 diagnostics.append(_diag("INVALID_INTERVAL_STATUS", f"{loc}.interval.status"))
     seen_bridges = {}
     for index, row in enumerate(rows):
-        if not isinstance(row, dict) or row.get("kind") != "edit_link":
+        if not isinstance(row, dict) or (row.get("kind") or (row.get("payload") or {}).get("kind")) != "edit_link":
             continue
         payload = row.get("payload", {})
         bridge = payload.get("bridge") if isinstance(payload, dict) else None
@@ -291,7 +291,8 @@ def _bridge_ref_match(ref, kind, indexed_records):
     """Return (matched row or None, version_mismatch flag)."""
     if not isinstance(ref, dict):
         return None, False
-    candidates = [row for row in indexed_records if isinstance(row, dict) and row.get("kind") == kind]
+    candidates = [row for row in indexed_records if isinstance(row, dict)
+                  and (row.get("kind") or (row.get("payload") or {}).get("kind")) == kind]
     matches = [row for row in candidates if row.get("scope") == ref.get("scope")
                and row.get("source_locator", {}).get("artifact_id") == ref.get("artifact_id")
                and row.get("id") == ref.get("record_id")
@@ -310,7 +311,7 @@ def validate_audio_bridges(payload, indexed_records):
     if not isinstance(payload, dict) or not isinstance(indexed_records, list):
         return diagnostics
     for index, row in enumerate(payload.get("records", [])):
-        if not isinstance(row, dict) or row.get("kind") != "edit_link":
+        if not isinstance(row, dict) or (row.get("kind") or (row.get("payload") or {}).get("kind")) != "edit_link":
             continue
         item = row.get("payload", {})
         bridge = item.get("bridge") if isinstance(item, dict) else None

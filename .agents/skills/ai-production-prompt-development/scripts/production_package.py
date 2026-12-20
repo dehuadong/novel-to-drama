@@ -378,6 +378,16 @@ def validate_package(data):
                                        "multiple generation segments require an explicit ordered boundary review"))
     if "continuity_review" in data:
         diagnostics.extend(validate_continuity_review(data.get("continuity_review"), catalog_entries, scope))
+        from production_audio import validate_audio_bridges
+        bridge_index = [{**entry, "id": entry.get("record_id", entry.get("id")),
+                         "kind": entry.get("kind") or (entry.get("payload") or {}).get("kind"),
+                         "version": entry.get("version") or {"revision": entry.get("revision"),
+                                                               "sha256": entry.get("sha256")},
+                         "source_locator": entry.get("source_locator") or {"artifact_id": entry.get("artifact_id")}}
+                        for entry in catalog_entries]
+        for bridge_diag in validate_audio_bridges({"records": bridge_index}, bridge_index):
+            bridge_diag.setdefault("severity", "error")
+            diagnostics.append(bridge_diag)
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
     return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK",
