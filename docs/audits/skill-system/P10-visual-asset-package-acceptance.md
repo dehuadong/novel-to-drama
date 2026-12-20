@@ -8,13 +8,37 @@
 
 |优先级与判定|断点和影响|修复位置及通过条件|
 |---|---|---|
-|#769 · S1 confirmed · D4/D5/D7|SKILL.md:163、asset-sheets-and-isometric-blocking.md:29、asset-image-layout-and-purity.md:111–127 锁定纯白无缝背景与均匀中性光。scripts/production_templates.py:73–74 的衍生约束中，空场只写纯净背景、均匀照明，站位两项都没固定。下游只复制正文时无法取得完整约束。|修双白模衍生常量及 tests/test_n2d_templates.py。不给可变字段补光和背景也应满足两项；核对旧摘要拒绝、基础版与另七模板不漂移。|
+|#769 · S1 confirmed · D4/D5/D7|SKILL.md:163、asset-sheets-and-isometric-blocking.md:29、asset-image-layout-and-purity.md:111–127 锁定纯白无缝背景与均匀中性光。scripts/production_templates.py:73–74 的衍生约束中，空场只写纯净背景、均匀照明，站位两项都没固定。下游只复制正文时无法取得完整约束。|先统一模板固定项来源，见下节。禁止在 Python 另补一套画面文案或用关键词判断专业合格。|
 |#770 · S2 confirmed · D3/D4/D5|SKILL.md:61 明定普通单空间仅母版且无白模不读 M08，asset-image-layout-and-purity.md:51 却指向 M08 核对轴线和机位。相同任务同时要求读和不读。|限定 SCENE-MASTER 围栏外说明。普通母版沿用 M04，保留五宫格、复杂空间和白模的 M08 核对；同时断言返回规则和资源清单。|
 |#771 · S2 probable · D5/D6|asset-sheets-and-isometric-blocking.md:33 要求逐人唯一色，:67 群体可用灰白或组色分区。与 asset-image-layout-and-purity.md:125、style-library-translation.md:29 及衍生常量逐人唯一色并读时，组内区分不清。|在白模增补段明确组色只约束色系，保留个体辨识和图外映射。验证多人分组、独立角色、无人空场。未观测到实际图片错误。|
 
 **复现 #769。** 取 tests/test_n2d_templates.py:269 的 test_white_derivative_professional_fields，按原样调用 compile_prompt("image", payload)，检查两次成功返回的 prompt。两者均不含“纯白”。站位例中的“均匀照明”来自 composition，将该字段改为“正交轴测。”后仍能编译且无均匀照明。storyboard-director/scripts/production_compile.py:128–138 组合衍生常量与本次变量，基础模板的摘要不会把正文带入。原测试查投影、排除项、字段和依赖状态，未查这两项。返回 NOT_ACCEPTED，不能据此推断已经错误放行作品。
 
 **复现 #770、#771。** 用 tests/test_n2d_resources.py 的 task_with_context，T04、T05 仅开启 scene_design 和 scene_master。实测各有 M04、场景母版，无 M08。test_scene_prop_resource_condition_combinations 穷举八开关 256 组，支持现有装配，但未对照模板说明。另取 WB02 五名可辨成员分两组，开启 standing_white，对照 M08、WHITE-BLOCK、共享风格转译与入口指示另读的增补段。后者在 WHITE-CHECK 结束之后，仅测 task 返回不能覆盖。若全组同色则与逐人唯一色冲突，需消除这种解读。
+
+### #769 补充审查：谁定义最终画面
+
+**结论。** 模板负责可复用的固定画面要求。脚本只解析、选择、装配和检查结构。Agent 根据母版和本次任务填写差异并复核画面语义。双白模已证实丢项；其余七种存在独立维护路径，不能据此判定七种均出错。
+
+基础路径从 asset-image-layout-and-purity.md 各锚点唯一 text 围栏提取正文。衍生路径先取基础模板摘要，再按 storyboard-director/scripts/production_compile.py:109–138 拼接 production_templates.py:63–84 的独立文本与 changes、composition 及专用变量。这样可省去已由参考承载的事实，但要求两处手工保持一致。M07/M10 要求差异表达，未要求 Python 保存第二套画面文案。仅凭当前代码无法推定最初作者意图。
+
+**隔离实验。** 仅在测试进程内包装 production_templates.resource，在每个 text 围栏首行插入“审查标记。”，退出后还原。九种基础模板以非空合成值渲染均含标记，九个 derivative_constraints 返回值均无标记。另用 test_white_derivative_professional_fields 两组有效输入对照 compile_prompt，均为 sha256 变化、prompt 逐字不变。此实验只证明路径分离，具体遗漏由原始输出与专业规定比对确认。未改真实模板。
+
+|模板与 Markdown 行号|两路径保留的共同要求|差异及处置|
+|---|---|---|
+|CHAR-4 42–47|四格、单脸、全身对齐、纯白与中性光|身份细节由参考承载；保留不遮头、不出现异常无脸的约束。|
+|CHAR-8 31–36|3:2、左右比例、三全身及五个局部|基础稿本身依赖四格；衍生 detail_layout 不得重排固定格位。|
+|SCENE-MASTER 53–59|单幅无人、真实机位、固定拓扑|空间事实可继承，机位和方向按本次填写。M08 调用条件另归 #770。|
+|SCENE-5 65–75|左高角、右四向、物理光源一致|逐格描述是变量；无黑边、无额外留白未在衍生常量明写，需核对最终构图。|
+|PROP-1 81–86|单体、居中、无手持|基础填选定中性背景，衍生直接继承参考背景。参考不符合模板时应以确认的模板要求为准。|
+|PROP-4 92–98|同物同状态、四格、可替换一个背面|基础与衍生各用不同自然语言字符串替换格位。改为按格位键选择模板片段，保留右上或左下互斥。|
+|GROUP-3 102–107|穿戴、代表成员、群体远景|规模为变量；衍生常量未重述选定背景与光影。核对继承依据，不能按人物板直接套用纯白。|
+|WHITE-EMPTY 113–117|无人、正交轴测、剖切与边界|“纯净”未限定纯白无缝，均匀照明未明示中性。|
+|WHITE-BLOCK 123–128|正交轴测、逐人分色、站位和道具|未固定纯白无缝与均匀中性光，不能依赖 composition 偶然补齐。|
+
+**建议设计，待独立授权。** 在原 Markdown 模板锚点下，按共用固定片段、基础专用片段、衍生专用片段组织，两个模式显式引用相同固定片段。片段标识不进入投喂正文。每条固定要求只维护一份，模式差异仅保留继承指令、字段和编排差异。不要直接复用整份基础稿，也不要从自然语言猜测哪些句子可删。M03 定义适用条件，M07 定义引用与交付，M10 指导 Agent 写变化；脚本不决定人物画幅、光线、构图或内容是否充分。
+
+**迁移与验收。** 现有解析器只接受一个 text 围栏，不能直接增加第二个。先明确片段标识、顺序、缺失与重复拒绝策略及原有查询接口兼容性，再同步修改解析与装配。优先双白模验证，随后按对象分批迁移其他七种。保留现有模板 ID、外部变量、引用状态和旧版本拒绝。测试须覆盖改一处共享片段后两个模式正文均随之变化、仅改专用片段不串入另一模式、未解析标记不泄漏、衍生稿不重写母版事实。版本摘要覆盖实际使用的片段与变量契约。以基准输出对照和专业审阅核对画面，不在生产脚本中检索“纯白”等词作语义验收。具体迁移批次在设计确认后另立工单。
 
 ## 2. 七维追踪与反向核查
 
