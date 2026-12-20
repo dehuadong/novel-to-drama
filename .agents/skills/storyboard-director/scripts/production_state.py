@@ -220,6 +220,9 @@ def checked_state(data, state, root=None, requested_workline=None):
     for item in state["phases"]:
         if (item["lifecycle"] == "accepted") != (item["review_status"] == "accepted"):
             raise Error("ACCEPTED_REVIEW_STATUS_MISMATCH", item["phase"])
+        if item["lifecycle"] == "accepted" and not any(
+                artifact.get("phase_anchor") == "N2D-" + item["phase"] for artifact in state["artifacts"]):
+            raise Error("ACCEPTED_WITHOUT_ARTIFACTS", item["phase"])
     if sorted(phases) != sorted(data["scope"]["enabled_phases"]):
         raise Error("STATE_SCOPE_MISMATCH", "phases")
     if state["current_phase"] not in phases:
