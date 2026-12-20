@@ -1543,6 +1543,24 @@ def _speaker_identities(rows):
     return identities
 
 
+def _allows_six_rate(beat):
+    """Allow the 6-character rate only for an explicitly declared ordinary, terse,
+    performance-unspecified minor line. Keywords alone (or negated claims) cannot
+    grant the higher rate; the read-aloud beat must state all three attributes."""
+    if (not isinstance(beat, str) or "次要对白" not in beat or "短促" not in beat
+            or "普通" not in beat):
+        return False
+    if not any(term in beat for term in ("无指定演法", "未指定演法", "无指定表演", "未指定表演")):
+        return False
+    for match in re.finditer("次要对白", beat):
+        before = beat[max(0, match.start() - 8):match.start()]
+        if re.search(r"(?:不是|并非|不属于|不算|非)\s*$", before):
+            return False
+    if re.search(r"(?:不|非|并非|不是|未)\s*(?:是)?(?:普通|短促)", beat):
+        return False
+    return True
+
+
 def _speaker_at(prefix, identities):
     """Prefer the named speaker in the last clause; ignore named addressees.
 
@@ -1939,18 +1957,16 @@ def _validate_sound_events(segment, rows, timeline, shot_map, script_text=None,
                      event["event_label"] + "：发声窗 " + window_text + " 内 %d 字 / %.3fs（%.2f 字/秒）超过上限"
                      % (characters, seconds, rate))
             if rate > 4.5 + 1e-9:
-                allowed = any(word in beat for word in
-                              ("6字/秒", "6字／秒", "6 字/秒", "次要对白", "次要", "无指定演法", "未指定演法"))
+                allowed = _allows_six_rate(beat)
                 if not allowed:
                     _p12("P12_DIALOGUE_BUDGET_RATE",
-                         event["event_label"] + "：超过4.5字/秒须为普通短促且无指定演法的次要对白")
+                         event["event_label"] + "：超过4.5字/秒须明确写普通、短促且未指定演法的次要对白；关键词不能豁免")
             for found in re.finditer(r"([0-9]+(?:\.[0-9]+)?)\s*字\s*[/／]\s*秒", beat):
                 value = float(found.group(1))
                 if value < 4.5 - 1e-9 or value > 6.0 + 1e-9:
                     _p12("P12_DIALOGUE_BUDGET_RATE", "字/秒初估须在允许区间内：" + found.group(0))
-                if value > 4.5 + 1e-9 and not any(word in beat for word in
-                                                  ("次要对白", "次要", "无指定演法", "未指定演法")):
-                    _p12("P12_DIALOGUE_BUDGET_RATE", "只有普通短促无指定演法的次要对白才可用6字/秒")
+                if value > 4.5 + 1e-9 and not _allows_six_rate(beat):
+                    _p12("P12_DIALOGUE_BUDGET_RATE", "只有明确普通、短促且未指定演法的次要对白才可用6字/秒")
             stats.append({"shot": shot_line["number"], "event": event["row"]["id"],
                           "characters": characters, "window_ms": [event["interval"]["start_ms"],
                                                                  event["interval"]["end_ms"]],

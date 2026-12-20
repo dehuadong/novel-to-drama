@@ -942,3 +942,14 @@ class SpeakerAttributionTests(unittest.TestCase):
         identities = {"v1": {"林晚"}, "v2": {"周砚"}}
         self.assertEqual(_speaker_at("林晚先看向周砚，周砚接着说：", identities), "v2")
         self.assertEqual(_speaker_at("林晚看周砚，周砚低声说：", identities), "v2")
+
+
+class SixRateEligibilityTests(unittest.TestCase):
+    def test_six_rate_requires_explicit_ordinary_terse_unspecified_minor_line(self):
+        from production_video import _allows_six_rate
+        self.assertTrue(_allows_six_rate("普通短促、未指定演法的次要对白（6字/秒初估）"))
+        self.assertFalse(_allows_six_rate("不是次要对白"))
+        self.assertFalse(_allows_six_rate("次要对白，6字/秒初估"))
+        self.assertFalse(_allows_six_rate("普通、短促、次要对白"))
+        self.assertFalse(_allows_six_rate("普通短促、未指定演法的次要对白，但不短促"))
+        self.assertFalse(_allows_six_rate("普通短促、未指定演法的次要对白，非普通"))

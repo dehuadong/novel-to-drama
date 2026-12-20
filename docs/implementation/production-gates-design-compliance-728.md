@@ -71,6 +71,8 @@
 
 2x. **V-04 多匹配code（本轮）**：合并同一sound-bridge判据为唯一gate_id SOUND-BRIDGE-ENDPOINTS（R-02/R-09同实现，保留两测试）；NEEDS_DECISION多匹配改为metadata_for_diag按message路由：storyboard_artifact→P11-STORYBOARD-DECISION、video_model→P12-PROJECT-MODEL、其余→TASK-CONTEXT-REQUIRED；无法确定仍不猜。新增路由回归。
 
+2y. **V-07（本轮）**：6字/秒豁免不再靠任意关键词；必须同拍明确写全普通+短促+未指定演法+次要对白，并拒绝“不是/并非/不短促/非普通”等否定。独立关键词如“6字/秒”“次要”“无指定演法”不再豁免。新增6项判定回归。
+
 3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
 4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
 5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。
