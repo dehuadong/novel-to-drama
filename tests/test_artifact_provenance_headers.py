@@ -1,4 +1,4 @@
-import sys, unittest
+import re, sys, unittest
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
@@ -21,6 +21,24 @@ class ArtifactProvenanceHeaderContractTests(unittest.TestCase):
             with self.subTest(skill=skill):
                 self.assertIn("正式产物文档头", text)
                 self.assertIn("p0-production-contract.md", text)
+
+    def test_runtime_skill_package_has_no_development_batch_metadata(self):
+        patterns = [
+            re.compile(r"(?<![A-Za-z0-9])I0\d(?![0-9A-Za-z])"),
+            re.compile(r"docs/implementation|tests/"),
+            re.compile(r"#(?:690|712|723|738|740)(?![0-9])"),
+            re.compile(r"§(?:3\.2\.1|4\.3|5\.1|5\.3|6\.1|12)(?![0-9])"),
+        ]
+        for path in sorted((ROOT / ".agents/skills").rglob("*")):
+            if not path.is_file() or path.suffix not in (".md", ".py", ".json"):
+                continue
+            for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+                if "指南 §" in line:  # external model guide citations are not development labels
+                    continue
+                for pattern in patterns:
+                    found = pattern.search(line)
+                    self.assertIsNone(found, "%s:%d has development metadata %r" %
+                                      (path.relative_to(ROOT), line_number, found.group(0) if found else None))
 
 
 if __name__ == "__main__":

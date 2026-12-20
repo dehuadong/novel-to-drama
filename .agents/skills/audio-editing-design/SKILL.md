@@ -6,7 +6,7 @@ description: 为影视制作设计角色声音基准、逐句配音、环境声�
 # N2D-ENTRY-P13｜声音、配音与剪辑设计
 
 
-`audio-editing-design` 分两类独立交付：**前置角色声音基准**（voice-profiles.md，T01）和**同 UNIT 的完整后期声音**（<UNIT>-audio.md，T02—T04）。T01 在 `storyboard-development` 分镜和 `shot-prompt-design` 视频提示词之前完成，不依赖实际人物图、声音样本或 `shot-prompt-design`；T02—T04 在 P12-T05 完成且生成段/声音事件归属齐备后执行。两者均使用 I01 固定路径与唯一登记，不建平行目录、索引或迁移旧路径。
+`audio-editing-design` 分两类独立交付：**前置角色声音基准**（voice-profiles.md，T01）和**同 UNIT 的完整后期声音**（<UNIT>-audio.md，T02—T04）。T01 在 `storyboard-development` 分镜和 `shot-prompt-design` 视频提示词之前完成，不依赖实际人物图、声音样本或 `shot-prompt-design`；T02—T04 在 P12-T05 完成且生成段/声音事件归属齐备后执行。两者均使用固定路径与唯一登记，不建平行目录、索引或迁移旧路径。
 
 **自然语言修改入口。** 用户说“这句配音太平”“这里音乐不合适”“声桥听不出来”时，先从已登记 `shot-prompt-design` 声音归属、voice-profile 和当前后期声音方案定位对象、句或段及版本，分清 `shot-prompt-design` 生成声、`audio-editing-design` 后期配音、环境拟音、音乐和声桥；只诊断不写回，修改配音表达不擅改对白原文或画面切点。若改画面镜序、切点回 `editing-and-transition-design`，段内声画事实回 `shot-prompt-design`，剧情原文回正式剧本；对象不足且会影响责任或授权时，只问可识别的对象、句段或保留项。
 

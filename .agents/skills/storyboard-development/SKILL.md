@@ -49,7 +49,7 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 **正文写可转译的可见、可听事实。** 人读分镜的调度、表演与动作、摄影、光影及声音写清对象、位置、朝向、起势—变化—落点、光源与可听见的结果；不把“由P11/P12处理”“按P11声音计划”“按既定站位就位”“见前文”等阶段分工或流程指代当专业内容，这类管理说明只留在版本、交接或记录区。静态特效如确定没有独立目标，就直说无需独立静态特效，并写出风、叶、衣摆、光等实际可见的动态表现；不把下游阶段名当答案。下游据这些事实按 N2D-P12-M05 转译为模型正文，P11 不代写九栏提示词，也不能省掉其应转译的可见事实。
 
-I02 接口：`storyboard-development/SKILL.md#N2D-P11-T04` 在 `storyboard-development` 完成交付前必须形成逐镜关键帧/面板所需的主体、景别、机位、空间、动作相位、光影与声音事实，写入逐镜分镜正文及结构化记录；供 `shot-prompt-design` 从已批准镜头/相位直接编写默认人工预演。`shot-prompt-design` 默认人工预演不依赖可选 `storyboard-development` 制作故事板/面板（storyboard_artifact=false 也只表示不交付可选附件，不豁免上述逐镜事实）。
+跨阶段交付接口：`storyboard-development/SKILL.md#N2D-P11-T04` 在 `storyboard-development` 完成交付前必须形成逐镜关键帧/面板所需的主体、景别、机位、空间、动作相位、光影与声音事实，写入逐镜分镜正文及结构化记录；供 `shot-prompt-design` 从已批准镜头/相位直接编写默认人工预演。`shot-prompt-design` 默认人工预演不依赖可选 `storyboard-development` 制作故事板/面板（storyboard_artifact=false 也只表示不交付可选附件，不豁免上述逐镜事实）。
 ### N2D-P11-T05｜专业审查与交接
 按本次审查范围明确 `director_narrative_review`。覆盖导演叙事意图、聚焦、观众信息/悬念、节拍、观众张力、叙事时空、视觉修辞、类型媒介或 VO/OS 时，调用 `director-narrative-design` 的独立审查任务 `N2D-P11-DIR-T03`，按审查对象装配对应完整方法与审查资源；仅在明确授权修订时另行进入 DIR-T02，不由审查任务自行写回。随后按实际覆盖范围调用其他专业技能审查：`acting-performance-design`（N2D-P11-ACT-T03）、`cinematography-design`（N2D-P11-CAM-T03）、`scene-blocking-design`（N2D-P11-BLOCK-T03）、`editing-and-transition-design`（N2D-P11-EDIT-T03）、`realistic-combat-design`（N2D-P11-REAL-T03）、`martial-combat-design`（N2D-P11-MARTIAL-T03）、`fantasy-combat-design`（N2D-P11-FANTASY-T03）。合并 DIR 与其他专业证据并核对跨镜冲突，不自动执行修订。DIR 独立审查结论作为导演叙事维度证据，不替代整场综合判断，也不自动批准返修。获准返修时按总控表选责任包诊改任务，按横向调用契约复验并恢复原任务。
 读取 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`），审查风格基准及实际变化。审查剧情忠实、空间可拍性、动作因果、连续性、台词、映射及交接；调用 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`，通过验收后交付`shot-prompt-design`。 交付复核时，核对 `storyboard-development/SKILL.md#N2D-P11-T04` 的用户决定来源、适用范围与实际交付产物；逐类核对当前 artifact revision、`selection_kind` 与文件一致、`panel_coverage.scope_refs` 与用户确认一致、范围内每个目标被某格的 `source_refs` 覆盖、逐格记录与源镜/节拍/相位一致；旧 revision 的审查结论不能给当前版本放行。缺依据或超出确认范围时退回确认，不判交付通过，不以布尔值或资源装配替代。
@@ -99,10 +99,10 @@ output_paths.storyboards 固定为 P11-storyboards；`storyboard-development` �
 ## 交付与验证边界
 输出文字分镜、必要的空间调度说明以及在交付范围明确包含故事板/预演时提供可复制提示词。不得声称生成或查看不存在的图像/视频；静态预演不能证明真实运动、口型同步、接触动力学或视频连续性。技能开发测试与作品创作分离；不把CI写入创作流程。
 
-## I03 专业交付补编（§5）
+## 场分镜交付规范
 
 ### 场头与逐镜唯一人读格式
-每场 MD 固定：场标题（SC ID、剧情标题）→导演意图与节拍→场景/人物/道具实际使用的 `visual-asset-prompt-design` 固定图号与中文名称清单（唯一映射，不新增号）→空间与初始站位（含 §4.3 白模触发逐项结果、角色/道具状态及适用白模固定图号）→场景光影基准→按顺序连续编号的逐镜分镜→场出口与衔接。机器 ID 映射/事件/引用在 JSON；正文写可见事实。
+每场 MD 固定：场标题（SC ID、剧情标题）→导演意图与节拍→场景/人物/道具实际使用的 `visual-asset-prompt-design` 固定图号与中文名称清单（唯一映射，不新增号）→空间与初始站位（含白模触发逐项结果、角色/道具状态及适用白模固定图号）→场景光影基准→按顺序连续编号的逐镜分镜→场出口与衔接。机器 ID 映射/事件/引用在 JSON；正文写可见事实。
 每镜必须存在以下字段且顺序固定，不得删栏、以“按需/自由发挥/见专业包/同上”代替决定；不知/无事件写明确“无”，不捏造：
 ```text
 ## SC000001-SH0001｜镜头 01
@@ -119,12 +119,12 @@ output_paths.storyboards 固定为 P11-storyboards；`storyboard-development` �
 ```
 - 焦段由 CAM 决定不是一律某值，固定镜写固定，静态写原位，空镜写环境主体与无人，无台词写“无”，无光变写明确继承光源与可见影调。镜头预算为估算，未制作不称实测；不设固定镜数/秒数/焦段/运镜比例。
 - 对白原文逐字保留；每句写说话人、对象、原文、演法（语气/语速/语言/口音/停顿）、实际发声区间及相应动作相位，按需交代听者反应、气口和后续动作。普通中文主要对白 4.5 字/秒初估，普通短促未指定演法的次要对白才可用 6 字/秒，指定演法/停顿另计，标点不算发音字；逐句记字数/语速/气口/发声窗预算，时间和动作并行覆盖核算不重复相加；不足回 `storyboard-development` 调整预算或生成段划分，不删改原文。
-- 每场必调用 DIR/CAM，按实际调用 BLOCK/ACT/EDIT 与 REAL/MARTIAL/FANTASY（逐镜相位判断，混合可同时命中，不题材互斥）。所有必调用成果须在正文有定位，JSON 记录专业来源引用和正文定位，不只记“已调用”。专项最低决定见设计 §5.3：DIR 信息焦点/节拍/VO；ACT 视线/微动作/演法/听者反应；CAM 景别焦段机位构图/光影投影；BLOCK 空间锚/位移/遮挡/群像/道具与白模入口；EDIT 切点/接续/声桥；REAL 动力链受力；MARTIAL 身法兵器攻防；FANTASY 触发/路径/作用/反馈。`storyboard-development` 不写最终 `shot-prompt-design` 模型语法，`shot-prompt-design` 不改已确认的导演、表演、摄影、剪辑、动作或因果。
+- 每场必调用 DIR/CAM，按实际调用 BLOCK/ACT/EDIT 与 REAL/MARTIAL/FANTASY（逐镜相位判断，混合可同时命中，不题材互斥）。所有必调用成果须在正文有定位，JSON 记录专业来源引用和正文定位，不只记“已调用”。专项最低决定：DIR 信息焦点/节拍/VO；ACT 视线/微动作/演法/听者反应；CAM 景别焦段机位构图/光影投影；BLOCK 空间锚/位移/遮挡/群像/道具与白模入口；EDIT 切点/接续/声桥；REAL 动力链受力；MARTIAL 身法兵器攻防；FANTASY 触发/路径/作用/反馈。`storyboard-development` 不写最终 `shot-prompt-design` 模型语法，`shot-prompt-design` 不改已确认的导演、表演、摄影、剪辑、动作或因果。
 
 
 ### 前置声线与白模接口
 - **`storyboard-development/SKILL.md#N2D-P11-T01` 开始该场导演分镜前必检查所涉说话者及声景基准**（`audio-editing-design/SKILL.md#N2D-P13-T01` 已登记 voice-profiles.md/.json）：读取固定音色/声线锁版本；`storyboard-development` 场头声明本场角色声线来源，每句台词写该声音的实际演法（对象、情绪、语速、气息、停连、重音、听者反应、实际发声区间与相应动作相位），不每句重造音色；VO/OS 另写声源身份与声画关系。缺失先补 T01；新增已确认叙述身份或发现遗漏说话者回 T01，不跳原台词，不把独立旁白冒充画内人物。
-- **§4.3 白模触发逐场复查**：`storyboard-development/SKILL.md#N2D-P11-T01`、`scene-blocking-design`、`cinematography-design` 按导演调度方案逐项判断 WB01—WB07；任一命中 complex_space=true（普通同轴正反打不独立触发），按 P10-T04/T05 的 WHITE-EMPTY/WHITE-BLOCK 目标登记引用其固定图号；`storyboard-development` 只给入口、镜相位变化、出口和道具状态，**不另写白模出图稿**，缺匹配目标回 P10-T04 增补、缺导演事实在本场修，复验后恢复原任务。`shot-prompt-design` 只从相应镜相位构成实际段入口，不新造导演事实；同一入口状态复用同号，实质变化由 `visual-asset-prompt-design` 新号，不重走前段。
+- **白模触发逐场复查**：`storyboard-development/SKILL.md#N2D-P11-T01`、`scene-blocking-design`、`cinematography-design` 按导演调度方案逐项判断 WB01—WB07；任一命中 complex_space=true（普通同轴正反打不独立触发），按 P10-T04/T05 的 WHITE-EMPTY/WHITE-BLOCK 目标登记引用其固定图号；`storyboard-development` 只给入口、镜相位变化、出口和道具状态，**不另写白模出图稿**，缺匹配目标回 P10-T04 增补、缺导演事实在本场修，复验后恢复原任务。`shot-prompt-design` 只从相应镜相位构成实际段入口，不新造导演事实；同一入口状态复用同号，实质变化由 `visual-asset-prompt-design` 新号，不重走前段。
 - P11-T04 在交付前形成逐镜主体、景别、机位、空间、动作相位、光影和声音事实（含 `shot-prompt-design` 默认人工预演所需），不依赖可选 `storyboard-development` 生产故事板/面板（storyboard_artifact=false 也不豁免）。`shot-prompt-design` 读取 `shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`、`shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07` 的输入以本场人读正文为专业源。
 - 发现上游 `visual-asset-prompt-design` 视觉风格或 `storyboard-development` 导演事实冲突，按原任务责任源修正后恢复；不另建台账。
 

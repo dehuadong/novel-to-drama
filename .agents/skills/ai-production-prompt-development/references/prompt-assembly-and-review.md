@@ -142,7 +142,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile package 
 
 先检查 JSON 输出的 status、diagnostics、coverage 和 input_versions.resolved，再进行本模块及 N2D-P14-M01、N2D-P14-M03 的专业内容审查。ERROR 或 PARTIAL 不得当作完整交付通过；OK 仅代表机械检查通过，NEEDS_REVIEW / NOT_ACCEPTED 仍须专业审查及实际验收。需要独立文本时可用 --format text 派生，保留 JSON 核验结果。输出路径不得覆盖源稿。
 
-## 8. I03 最终交付：delivery.md 与 review.md 固定结构
+## 8. 最终交付：delivery.md 与 review.md 固定结构
 
 **delivery.md** 固定六节（只链接冻结的人读源稿，不复制正文）：
 1. 覆盖范围（工作线、UNIT、场景、镜、生成段、范围边界）
@@ -155,6 +155,6 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile package 
 **review.md** 固定：逐项验收结果、问题与责任源、用户验收待确认状态；criteria_id 必须使用 DLV-01—DLV-09。每项分别给机械检查与专业内容证据（实际文件/标题/段镜/代码块定位及版本），不能以“已吸收/已读取/CI 通过”代替。任一专业失败不能被机械通过覆盖；缺少证据标未验证。未授权阶段明确标未授权，不列为完成。
 
 - `ai-production-prompt-development` 终审只引用已冻结的人读文件与它们的版本/摘要，不造第二份手工正文、不用第10节范例或模拟预期输出替代实际交付。delivery_manifest 的 artifact_refs / coverage.target_map 与真实状态登记一致；delivery/review 各自独立 MD/JSON。
-- I03 验收含两组真实自然语言 `visual-asset-prompt-design`→`ai-production-prompt-development` 端到端：文戏（多人对白、空间反打、明确风格与光影连续）与混合动作/术法/群像（真实碰撞受力、武侠攻防身法、术法触发/反馈混合相位、跨生成段状态、白模入口更新和固定图号、画外音/跨段声桥及实际音乐 Cue）。不是每组各一段结构测试即可代替。
-- 真实 Agent 未运行时不得声称专业生成完成；I03 必须用实际自然语言端到端交付补足，并逐镜对照 专业决定与 `shot-prompt-design` 正文是否真正落位。
+- 最终交付验收含两组真实自然语言 `visual-asset-prompt-design`→`ai-production-prompt-development` 端到端：文戏（多人对白、空间反打、明确风格与光影连续）与混合动作/术法/群像（真实碰撞受力、武侠攻防身法、术法触发/反馈混合相位、跨生成段状态、白模入口更新和固定图号、画外音/跨段声桥及实际音乐 Cue）。不是每组各一段结构测试即可代替。
+- 真实 Agent 未运行时不得声称专业生成完成；最终交付必须用实际自然语言端到端交付补足，并逐镜对照 专业决定与 `shot-prompt-design` 正文是否真正落位。
 - `ai-production-prompt-development` review 对 DLV-01—09 固定验收项逐条覆盖；用户验收待确认状态不能被自动标成 accepted。

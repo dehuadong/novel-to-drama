@@ -153,7 +153,7 @@
 
 本共享方法已对固定参考库37份来源完成逐项映射：5份来源贡献通用构思、因果、负载和协作原则；其余32份分别归入REAL、MARTIAL、FANTASY、CAM、`visual-asset-prompt-design`、`shot-prompt-design`或专业表达资源，不在共享层复制。具体机制、摄影目录、招式/术法库、模型参数和渲染语法均由对应专业正本维护。来源明细与Blob SHA属于研究/迁移审计记录，不在执行方法正文重复维护。
 
-来源项目：`dehuadong/manju-laoli-skill`。其来源文件的逐项Blob SHA、归属判断及排除理由由I01迁移矩阵和研究记录维护；本文件只保留共享方法吸收范围及责任边界，不复制历史清单。
+来源项目：`dehuadong/manju-laoli-skill`。本文件只保留共享方法吸收范围及责任边界。
 
 ## 13. 使用检查表
 

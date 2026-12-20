@@ -9,7 +9,7 @@ import unicodedata
 from production_state import ConfigError
 
 # The single P12 body contract: seven main columns plus the STYLE and
-# PERFORMANCE extension slots fixed by the design (§6.1).
+# PERFORMANCE extension slots fixed by the public P12 format.
 SECTIONS = (
     "画幅风格", "STYLE｜视觉风格 · 全片锁死", "场景资产", "核心人物",
     "PERFORMANCE｜表演与动作 · 全片锁死", "站位声明", "时间轴分镜", "音效", "强制禁止项",
@@ -876,7 +876,7 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
 
 
 # ---------------------------------------------------------------------------
-# I02 P12 full-delivery contract validators
+# P12 full-delivery contract validators
 # ---------------------------------------------------------------------------
 
 _PLACEHOLDER_VALUES = {
