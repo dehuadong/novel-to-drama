@@ -61,3 +61,9 @@
 5. 完成剩余P2/P3：G-10、V-04、V-05、V-07、V-08、V-10、R-09，以及G-09字符串依赖。
 
 验收：矩阵ID → 设计条款 → gate_id → 实现 → 正反例测试；覆盖假PASS方向；全量回归通过、#728逐项勾清后，才对PR #737一次性请求合并确认。
+
+## 门禁登记表（初始）
+
+已新增 [production-gate-registry-728.json](production-gate-registry-728.json)，覆盖已修/部分守卫的当前规则，逐项含 gate_id、audit_id、codes、requirement_source、implementation、tests、judgement、responsible_owner、required_method。已由 `tests/test_production_gate_registry_728.py` 验证唯一性与测试名称可追溯。
+
+这仅完成设计 §5 登记的初始骨架：**统一诊断字段尚未回填，用户决策记录、accepted 重算与完整重开仍未完成**；因此设计符合性第2步不能视为完成。

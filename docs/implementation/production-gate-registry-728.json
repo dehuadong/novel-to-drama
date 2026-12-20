@@ -1,0 +1,278 @@
+{
+  "schema_version": 1,
+  "working_issue": 728,
+  "note": "Initial registry for completed or partially completed gate changes only. audit unresolved items remain outside this file and must not be treated as passed.",
+  "gates": [
+    {
+      "gate_id": "G728-G01-M03-MUSIC",
+      "audit_id": "G-01",
+      "codes": [
+        "ANCHOR_COVERAGE"
+      ],
+      "requirement_source": "docs/implementation/production-mechanical-gates-audit-728.md#G-01; production-gates-and-decision-rights-design.md §4.1",
+      "implementation": "production_resources.extract + audio-editing-design/references/voice-sound-music-editing.md",
+      "tests": "tests/test_i03_delivery_contract.py::test_p13_new_resources_and_always_required_audiovisual_presets",
+      "judgement": "hard",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P13-M03 resource"
+    },
+    {
+      "gate_id": "G728-G02-CONTEXT",
+      "audit_id": "G-02",
+      "codes": [
+        "CONTEXT_REQUIRED",
+        "NEEDS_DECISION"
+      ],
+      "requirement_source": "design §3; review G-02",
+      "implementation": "production_resources.task",
+      "tests": "tests/test_n2d_resources.py::test_c_resource_assembly; tests/test_p11_storyboard_delivery_decision.py::test_storyboard_artifact_requires_valid_explicit_boolean",
+      "judgement": "hard",
+      "responsible_owner": "storyboard-director",
+      "required_method": "ask only storyboard_artifact; other missing context CONTEXT_REQUIRED"
+    },
+    {
+      "gate_id": "G728-G03-CONTEXT-UNKNOWN",
+      "audit_id": "G-03",
+      "codes": [
+        "INVALID_TASK_CONTEXT",
+        "OPTIONAL_CONTEXT_UNKNOWN"
+      ],
+      "requirement_source": "design §3/§4.1; audit G-03",
+      "implementation": "production_resources.task",
+      "tests": "tests/test_n2d_resources.py::test_unknown_context_key_rejected_and_missing_optional_is_unknown",
+      "judgement": "hard",
+      "responsible_owner": "storyboard-director",
+      "required_method": "provide registered context keys; omitted optional reports unknown"
+    },
+    {
+      "gate_id": "G728-G04-PROJECT-MODEL",
+      "audit_id": "G-04",
+      "codes": [
+        "NEEDS_DECISION"
+      ],
+      "requirement_source": "design §3; audit G-04",
+      "implementation": "production_resources.task resolve_video_model",
+      "tests": "tests/test_n2d_p12_integration.py::test_independent_explicit_model_and_project_without_reference",
+      "judgement": "hard",
+      "responsible_owner": "storyboard-director",
+      "required_method": "read N2D-P12-M01 and confirm production_spec.video_model"
+    },
+    {
+      "gate_id": "G728-G07-SCRIPT-SHA",
+      "audit_id": "G-07",
+      "codes": [
+        "SCRIPT_CHANGED"
+      ],
+      "requirement_source": "design §4.1; audit G-07",
+      "implementation": "production_state.checked_state",
+      "tests": "tests/test_n2d_configured_validation.py::test_script_digest_in_state_blocks_same_revision_change",
+      "judgement": "hard",
+      "responsible_owner": "storyboard-director",
+      "required_method": "re-read script / re-init after content change"
+    },
+    {
+      "gate_id": "G728-V01-VIDEO-SOURCES",
+      "audit_id": "V-01",
+      "codes": [
+        "VIDEO_SOURCE_INVALID"
+      ],
+      "requirement_source": "design §4.2/§5; audit V-01",
+      "implementation": "production_compile.registered_video_payload -> production_video.validate_segment_sources",
+      "tests": "tests/test_n2d_p12_integration.py::test_registered_video_rejects_non_storyboard_boundary_and_stale_source_version; tests/test_n2d_video.py::test_compile_video_resolves_p10_p11_sources_from_project_index",
+      "judgement": "hard",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M03/M06 source refs"
+    },
+    {
+      "gate_id": "G728-V02-VOICE-COVERAGE",
+      "audit_id": "V-02",
+      "codes": [
+        "P12_VOICE_REFS_COVERAGE"
+      ],
+      "requirement_source": "design §4.1; audit V-02",
+      "implementation": "production_video.validate_registered_delivery",
+      "tests": "tests/test_p12_deliverable_contract.py::test_voice_refs_must_cover_all_dialogue_speakers",
+      "judgement": "hard",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M07 and add missing voice profile refs"
+    },
+    {
+      "gate_id": "G728-V03-SPAN-SHOTMAP",
+      "audit_id": "V-03",
+      "codes": [
+        "P12_SPAN_SHOT_MAP_ORDER",
+        "P12_SPAN_SHOT_MAP_COVERAGE",
+        "P12_SPAN_SHOT_MAP_INTERVAL",
+        "P12_SPAN_SHOT_MAP_PHASES"
+      ],
+      "requirement_source": "design §4.2; audit V-03",
+      "implementation": "production_video._validate_span_shot_map",
+      "tests": "tests/test_n2d_p12_integration.py::test_span_time_and_phases_must_match_shot_map",
+      "judgement": "hard",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M02/M03 and align shot_map/ordered_spans"
+    },
+    {
+      "gate_id": "G728-V06-SPEECH-UNITS",
+      "audit_id": "V-06",
+      "codes": [
+        "P12_DIALOGUE_BUDGET_EXCEEDED",
+        "P12_DIALOGUE_BUDGET_RATE"
+      ],
+      "requirement_source": "design §2.1; audit V-06",
+      "implementation": "production_video._speech_char_count",
+      "tests": "tests/test_n2d_video.py::test_speech_count_handles_languages_and_stage_directions",
+      "judgement": "hard",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M07 speech-rate rules"
+    },
+    {
+      "gate_id": "G728-V09-CAMERA-EQ",
+      "audit_id": "V-09",
+      "codes": [
+        "P12_SHOT_CAMERA_MISMATCH"
+      ],
+      "requirement_source": "design §4.2; audit V-09",
+      "implementation": "production_video.validate_timeline_mapping._compare_either",
+      "tests": "tests/test_n2d_video.py::test_camera_fields_require_full_normalized_equality_not_substrings",
+      "judgement": "hard",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M03 and copy recorded camera values exactly"
+    },
+    {
+      "gate_id": "G728-R01-AUDIO-SCHEMA",
+      "audit_id": "R-01 (audio half)",
+      "codes": [
+        "AUDIO_SOURCE_INVALID"
+      ],
+      "requirement_source": "design §5; audit R-01",
+      "implementation": "production_audio.validate_audio/validate_audio_sources + production_compile.compile_registered audio",
+      "tests": "tests/test_n2d_audio.py::test_compile_audio_resolves_p13_records_and_p12_sound_refs",
+      "judgement": "hard",
+      "responsible_owner": "audio-editing-design",
+      "required_method": "read N2D-P13-M04 and update current record fields; package half open"
+    },
+    {
+      "gate_id": "G728-R02-BRIDGE-ENDPOINTS",
+      "audit_id": "R-02",
+      "codes": [
+        "SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH",
+        "SOUND_BRIDGE_WINDOW_DOMAIN_MISMATCH",
+        "SOUND_BRIDGE_SCOPE_MISMATCH"
+      ],
+      "requirement_source": "design §4.2; audit R-02",
+      "implementation": "production_audio.validate_audio_bridges",
+      "tests": "tests/test_p11_p14_continuity_b.py::test_bridge_endpoints_must_match_edit_link_spans_and_window_domain",
+      "judgement": "hard",
+      "responsible_owner": "audio-editing-design",
+      "required_method": "read N2D-P13-M04 sound bridge endpoints"
+    },
+    {
+      "gate_id": "G728-R03-CONTINUITY",
+      "audit_id": "R-03",
+      "codes": [
+        "CONTINUITY_REVIEW_REQUIRED",
+        "BOUNDARY_NODE_COVERAGE",
+        "BOUNDARY_SCOPE_MISMATCH"
+      ],
+      "requirement_source": "design §4.2; audit R-03",
+      "implementation": "production_package.validate_continuity_review/validate_package",
+      "tests": "tests/test_p11_p14_continuity_b.py::test_missing_multi_segment_review_and_partial_nodes_are_rejected",
+      "judgement": "hard",
+      "responsible_owner": "ai-production-prompt-development",
+      "required_method": "read N2D-P14-M02 and supply ordered pair review covering all segments"
+    },
+    {
+      "gate_id": "G728-R05-NOT-PROVIDED",
+      "audit_id": "R-05",
+      "codes": [
+        "TARGET_NOT_PROVIDED"
+      ],
+      "requirement_source": "design §2.1; audit R-05",
+      "implementation": "production_package.validate_package",
+      "tests": "tests/test_n2d_package.py::test_not_provided_target_is_distinct_from_not_applicable_and_missing",
+      "judgement": "warning->PARTIAL",
+      "responsible_owner": "ai-production-prompt-development",
+      "required_method": "report not_provided gap and request input"
+    },
+    {
+      "gate_id": "G728-R06-AUDIO-WORKLINE",
+      "audit_id": "R-06",
+      "codes": [
+        "P13_AUDIO_NOT_LINKED"
+      ],
+      "requirement_source": "design §4.1; audit R-06",
+      "implementation": "production_audio.validate_audio_sources",
+      "tests": "tests/test_n2d_audio.py::test_audio_sources_default_selection_does_not_leak_other_workline",
+      "judgement": "hard",
+      "responsible_owner": "audio-editing-design",
+      "required_method": "read N2D-P13-M04 and supply explicit shared refs for cross-workline audio"
+    },
+    {
+      "gate_id": "G728-R07-UNRANKED",
+      "audit_id": "R-07",
+      "codes": [
+        "NO_EXPLICIT_METADATA_MATCH"
+      ],
+      "requirement_source": "design §2.1; audit R-07",
+      "implementation": "style_library.main recommend; production.main style recommend",
+      "tests": "tests/test_style_library.py::test_recommend_cli_keeps_unranked_candidates_non_blocking",
+      "judgement": "PARTIAL",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "read style-library-fit-and-selection and continue with professional assessment"
+    },
+    {
+      "gate_id": "G728-R08-P11-REFS",
+      "audit_id": "R-08",
+      "codes": [
+        "INVALID_REFERENCE_LIST"
+      ],
+      "requirement_source": "design §2.1; audit R-08",
+      "implementation": "production_storyboard.validate",
+      "tests": "tests/test_n2d_storyboard.py::test_malformed_state_event_refs_return_diagnostics_not_typeerror",
+      "judgement": "hard",
+      "responsible_owner": "storyboard-development",
+      "required_method": "read storyboard-and-state-templates and fix shape"
+    },
+    {
+      "gate_id": "G728-R10-SCRIPTREFS-PREVIEW",
+      "audit_id": "R-10",
+      "codes": [
+        "INVALID_SCRIPT_MAPPING"
+      ],
+      "requirement_source": "design §4.1; audit R-10",
+      "implementation": "production_storyboard.validate; production_preview.compile_preview",
+      "tests": "tests/test_n2d_storyboard.py::test_blank_script_refs_are_rejected; tests/test_n2d_preview.py::test_three_panels_one_shot",
+      "judgement": "hard",
+      "responsible_owner": "storyboard-development",
+      "required_method": "use nonempty script references; preserve projection_ref in preview mapping"
+    },
+    {
+      "gate_id": "G728-G08-R04-ACCEPTED-GUARD",
+      "audit_id": "G-05/R-04(partial)",
+      "codes": [
+        "ACCEPTED_REVIEW_STATUS_MISMATCH",
+        "ACCEPTED_WITHOUT_ARTIFACTS"
+      ],
+      "requirement_source": "design §4.2 accepted gate; audit G-05/G-08/R-04",
+      "implementation": "production_state.checked_state; drama.checked_state",
+      "tests": "tests/test_n2d_configured_validation.py::test_accepted_lifecycle_requires_accepted_review_status; tests/test_drama_runtime.py::test_accepted_drama_phase_requires_artifact_refs",
+      "judgement": "partial",
+      "responsible_owner": "storyboard-director/drama-director",
+      "required_method": "complete accepted recomputation and authorized reopen still pending"
+    },
+    {
+      "gate_id": "G728-G09-HISTORICAL",
+      "audit_id": "G-09(partial)",
+      "codes": [
+        "HISTORICAL_DEPENDENCY_NOT_RECHECKED"
+      ],
+      "requirement_source": "design §4.1; audit G-09",
+      "implementation": "production_validation.dependency_checks",
+      "tests": "tests/test_n2d_configured_validation.py::test_historical_dependency_is_not_silently_skipped",
+      "judgement": "UNVERIFIED",
+      "responsible_owner": "storyboard-director",
+      "required_method": "recheck historical dependency or record authorized exception"
+    }
+  ]
+}
