@@ -1140,6 +1140,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                 result = validate_segment(data)
                 self.assertEqual(result["status"], "ERROR")
                 self.assertIn(expected, {d["code"] for d in result["diagnostics"]})
+                self.assertTrue(all(d.get("gate_id") == "G728-V03-SPAN-SHOTMAP"
+                                    for d in result["diagnostics"] if d["code"] == expected))
 
 
     def test_registered_video_rejects_non_storyboard_boundary_and_stale_source_version(self):

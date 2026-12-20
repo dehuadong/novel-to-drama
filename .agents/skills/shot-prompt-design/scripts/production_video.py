@@ -432,9 +432,15 @@ def validate_segment(payload):
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
     status = "ERROR" if errors else "PARTIAL" if warnings else "OK"
-    return {"status": status, "diagnostics": diagnostics, "capacity_match": capacity_match,
-            "coverage": {"segments": 1 if segment.get("id") else 0, "spans": len(spans),
-                         "references": len(references), "bindings": len(bindings)}}
+    result = {"status": status, "diagnostics": diagnostics, "capacity_match": capacity_match,
+              "coverage": {"segments": 1 if segment.get("id") else 0, "spans": len(spans),
+                           "references": len(references), "bindings": len(bindings)}}
+    try:
+        from production_gate_contract import enrich_envelope
+        enrich_envelope(result)
+    except ImportError:
+        pass
+    return result
 
 
 def render_section(value, name, segment=None, diagnostics=None):
@@ -807,11 +813,17 @@ def validate_segment_sources(payload, records, index_diagnostics=None):
 
     errors = [item for item in diagnostics if item["severity"] == "error"]
     warnings = [item for item in diagnostics if item["severity"] == "warning"]
-    return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK", "diagnostics": diagnostics,
-            "coverage": {"shots": len(segment.get("ordered_spans", [])) if isinstance(segment, dict) else 0,
-                         "phases": sum(len(x.get("phase_refs", [])) for x in segment.get("ordered_spans", [])
-                                       if isinstance(x, dict)) if isinstance(segment, dict) else 0,
-                         "assets": asset_count}}
+    result = {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK", "diagnostics": diagnostics,
+              "coverage": {"shots": len(segment.get("ordered_spans", [])) if isinstance(segment, dict) else 0,
+                           "phases": sum(len(x.get("phase_refs", [])) for x in segment.get("ordered_spans", [])
+                                         if isinstance(x, dict)) if isinstance(segment, dict) else 0,
+                           "assets": asset_count}}
+    try:
+        from production_gate_contract import enrich_envelope
+        enrich_envelope(result)
+    except ImportError:
+        pass
+    return result
 
 
 # ---------------------------------------------------------------------------
