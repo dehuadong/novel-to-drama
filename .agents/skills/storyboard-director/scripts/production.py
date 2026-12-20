@@ -748,6 +748,8 @@ def main(argv=None):
             if model_config_guard is not None:
                 envelope["input_versions"]["project_config_sha256"] = model_config_guard["sha256"]
         code = 2 if diagnostic == "NEEDS_DECISION" else 1
+    from production_gate_contract import enrich_envelope
+    enrich_envelope(envelope)
     print(output_text if output_text is not None else json.dumps(envelope, ensure_ascii=False))
     return code
 

@@ -64,6 +64,6 @@
 
 ## 门禁登记表（初始）
 
-已新增 [production-gate-registry-728.json](production-gate-registry-728.json)，覆盖已修/部分守卫的当前规则，逐项含 gate_id、audit_id、codes、requirement_source、implementation、tests、judgement、responsible_owner、required_method。已由 `tests/test_production_gate_registry_728.py` 验证唯一性与测试名称可追溯。
+已新增运行时登记表 [production-gate-registry-728.json](../../.agents/skills/storyboard-director/references/production-gate-registry-728.json)，覆盖已修/部分守卫的当前规则，逐项含 gate_id、audit_id、codes、requirement_source、implementation、tests、judgement、responsible_owner、required_method。已由 `tests/test_production_gate_registry_728.py` 验证唯一性与测试名称可追溯。
 
-这仅完成设计 §5 登记的初始骨架：**统一诊断字段尚未回填，用户决策记录、accepted 重算与完整重开仍未完成**；因此设计符合性第2步不能视为完成。
+这仅完成设计 §5 登记的初始骨架。已开始 **production.py CLI 输出**的统一诊断字段回填（`production_gate_contract.py` 为登记表中唯一匹配 code 的顶层/result 内 diagnostics 补 gate_id、field、actual、limit、requirement_source、evidence、reason、status、responsible_owner、required_method；actual/limit 无结构化值时用 null+*_status=not_structured 明说）。仍未完成：style_library 自有CLI/底层 validator 返回、多匹配 code（如 NEEDS_DECISION）、全部旧诊断的全量回填；用户决策记录、accepted 重算与完整重开均未做，因此第2步不能视为完成。
