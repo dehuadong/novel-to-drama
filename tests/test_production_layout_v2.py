@@ -35,7 +35,8 @@ def pair(root, phase, kind, artifact, filename, records, revision="r1", wl="line
     if "权威源" not in body:
         body = ("> 权威源：shot-prompt-design / N2D-P12-T05 → `shot-prompt-design/references/video-prompt-template.md` §N2D-P12-M05\n"
                 "> 输入来源：storyboard-development SC000001 revision r1；P10 已确认风格与资产\n"
-                "> 类型信息：批次/场次范围 剧本版本 取用规则 已有资产复用边界 选型 转译 已选卡 版本 适用媒介 确认来源 例外 模板 方法 设计 继承 母版 变体 参考 状态 WB 触发依据 入口状态 不继承 DIR CAM BLOCK ACT EDIT REAL MARTIAL FANTASY 导演 摄影 调度 表演 剪辑 动作 类型 用途 验证 不能验证 盲区 投喂 被审 对象 判据 证据 结论 责任 复验 生成段 场 镜 相位 模型 画幅 模式 UNIT inventory 上游 范围 不进入 说话身份 覆盖 风格 音频 N2D-P13-T01 N2D-P13-M01 生成声 后期 切点 音乐 听审 冻结 机械 专业 媒体 未决事项\n\n" + body)
+                "> 类型信息：批次/场次范围 剧本版本 取用规则 已有资产复用边界 选型 转译 已选卡 版本 适用媒介 确认来源 例外 模板 方法 设计 继承 母版 变体 参考 状态 WB 触发依据 入口状态 不继承 DIR CAM BLOCK ACT EDIT REAL MARTIAL FANTASY 导演 摄影 调度 表演 剪辑 动作 类型 用途 验证 不能验证 盲区 投喂 被审 对象 判据 证据 结论 责任 复验 生成段 场 镜 相位 模型 画幅 模式 UNIT inventory 上游 范围 不进入 说话身份 覆盖 风格 音频 N2D-P13-T01 N2D-P13-M01 生成声 后期 切点 音乐 听审 冻结 机械 专业 媒体 未决事项\n"
+                "> 资产引用：图1 渡口茶棚；图2 林晚；图3 周砚；图4 油纸账簿\n\n" + body)
     doc.write_text(body, encoding="utf-8")
     dump(root / rp, {"schema_version":2, "artifact_id":artifact, "workline":wl, "phase":phase,
                      "kind":kind, "revision":revision, "document":{"path":md,"sha256":digest(doc)}, "records":records})
