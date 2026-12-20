@@ -212,6 +212,8 @@ def initialize(path, data, apply=False):
 
 def checked_state(data, state, root=None, requested_workline=None):
     schema(state, "state")
+    from production_decisions import validate_decisions
+    validate_decisions(state.get("decisions", []), state["production_project_id"])
     if state["production_project_id"] != data["production_project_id"]:
         raise Error("STATE_SCOPE_MISMATCH", "project")
     if any(state["script_input"][key] != data["script_input"][key] for key in ("path", "revision")):

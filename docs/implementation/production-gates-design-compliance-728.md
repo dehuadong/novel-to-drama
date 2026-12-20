@@ -43,6 +43,8 @@
 
 2j. **V-09（本轮）**：摄影 angle/movement/purpose 的比对由双向子串包含改为规范化后严格相等，不再允许“平视”冒充“南侧略低平视”；新增负例。
 
+2k. **用户决策记录（本轮基础）**：state schema 增加可选 decisions；production_decisions.validate_decisions 验证 decision_id/key/value/scope/source/evidence/decided_at/revision，decision_id唯一且source只能是user，并接入 checked_state；新增有效user/agent伪造/重复ID回归。仍未接入 task 消费/决策失效/与G-04/G-06/G-08联动。
+
 3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
 4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
 5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。

@@ -165,3 +165,29 @@ class ConfiguredValidationTests(unittest.TestCase):
                                      "depends_on": [{"artifact_id": "B", "historical": True}]}], "w", {})
         self.assertEqual(checks[0]["status"], "UNVERIFIED")
         self.assertEqual(checks[0]["reason"], "HISTORICAL_DEPENDENCY_NOT_RECHECKED")
+
+    def test_decision_records_validate_user_source_and_unique_ids(self):
+        from test_n2d_p12_integration import P10P11P12IntegrationTests
+        from production_state import ConfigError
+        fixture = P10P11P12IntegrationTests()
+        fixture.setUp()
+        self.addCleanup(fixture.doCleanups)
+        sp = fixture.root / "production-state.json"
+        state = json.loads(sp.read_text())
+        valid = {"decision_id": "D-1", "key": "storyboard_artifact", "value": True,
+                 "scope": {"project": "demo", "workline": "line-a"},
+                 "source": "user", "evidence": "用户原话：本场只做文字分镜",
+                 "decided_at": "2026-12-20T00:00:00Z", "revision": "1"}
+        state["decisions"] = [valid]
+        sp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        self.assertIn("checks", validate_configured(fixture.config, "production", "P10"))
+        state["decisions"][0]["source"] = "agent"
+        sp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        with self.assertRaises(ConfigError) as error:
+            validate_configured(fixture.config, "production", "P10")
+        self.assertEqual(error.exception.code, "DECISION_SOURCE_NOT_USER")
+        state["decisions"] = [dict(valid, source="user"), dict(valid, source="user")]
+        sp.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
+        with self.assertRaises(ConfigError) as error:
+            validate_configured(fixture.config, "production", "P10")
+        self.assertEqual(error.exception.code, "DECISION_ID_DUPLICATE")
