@@ -79,3 +79,12 @@ def enrich_envelope(envelope):
         _walk(envelope.get("diagnostics", []))
         _walk(envelope.get("result", {}))
     return envelope
+
+
+def contract_result(function):
+    """Decorator for public validators returning a diagnostics-bearing dict."""
+    from functools import wraps
+    @wraps(function)
+    def wrapped(*args, **kwargs):
+        return enrich_envelope(function(*args, **kwargs))
+    return wrapped

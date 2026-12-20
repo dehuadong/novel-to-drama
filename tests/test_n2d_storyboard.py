@@ -324,6 +324,9 @@ class StoryboardStructureTests(unittest.TestCase):
         result = validate(payload)
         self.assertEqual(result["status"], "ERROR")
         self.assertIn("INVALID_REFERENCE_LIST", {d["code"] for d in result["diagnostics"]})
+        diagnostic = next(d for d in result["diagnostics"] if d["code"] == "INVALID_REFERENCE_LIST")
+        self.assertEqual(diagnostic["gate_id"], "P11-REFERENCE-SHAPES")
+        self.assertIn("required_method", diagnostic)
         payload = self.build_payload()
         payload["state_events"][0]["instance_ref"] = []
         result = validate(payload)

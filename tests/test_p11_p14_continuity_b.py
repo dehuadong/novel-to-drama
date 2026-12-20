@@ -163,8 +163,12 @@ class BoundaryReviewTests(unittest.TestCase):
 
     def test_missing_multi_segment_review_and_partial_nodes_are_rejected(self):
         data = boundary_setup(); data.pop("continuity_review")
-        codes = {d["code"] for d in validate_package(data)["diagnostics"]}
+        result = validate_package(data)
+        codes = {d["code"] for d in result["diagnostics"]}
         self.assertIn("CONTINUITY_REVIEW_REQUIRED", codes)
+        diagnostic = next(d for d in result["diagnostics"] if d["code"] == "CONTINUITY_REVIEW_REQUIRED")
+        self.assertEqual(diagnostic["gate_id"], "P14-CONTINUITY-REVIEW")
+        self.assertIn("required_method", diagnostic)
         data = boundary_setup()
         data["continuity_review"]["ordered_nodes"].pop()
         codes = {d["code"] for d in validate_package(data)["diagnostics"]}

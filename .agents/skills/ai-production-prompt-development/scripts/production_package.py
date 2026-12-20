@@ -7,6 +7,14 @@ creative completeness or media readiness.
 from production_state import ConfigError
 import json
 
+try:
+    from production_gate_contract import contract_result
+except ImportError:
+    def contract_result(function):
+        return function
+
+
+
 STATUSES = ("planned", "reviewed", "accepted", "not_provided", "not_applicable")
 REQUIRED_REF = ("scope", "artifact_id", "revision")
 
@@ -164,6 +172,7 @@ def validate_continuity_review(review, catalog, scope):
             diagnostics.append(_diagnostic("BOUNDARY_PAIR_DUPLICATE", "continuity_review.pairs", f"{left[2]} → {right[2]}"))
     return diagnostics
 
+@contract_result
 def validate_package(data):
     diagnostics = []
     if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data.get("schema_version") != 1:

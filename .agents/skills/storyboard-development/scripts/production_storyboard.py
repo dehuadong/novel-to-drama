@@ -5,6 +5,14 @@ infer story facts, camera geometry, blocking quality, or creative correctness.
 """
 from copy import deepcopy
 
+try:
+    from production_gate_contract import contract_result
+except ImportError:
+    def contract_result(function):
+        return function
+
+
+
 
 def _diag(code, detail, ref=None):
     item = {"code": code, "detail": detail}
@@ -39,6 +47,7 @@ def _refs(row, field, known, kind, diagnostics):
             diagnostics.append(_diag("UNRESOLVED_REFERENCE", kind, {"owner": row.get("id"), "value": value}))
 
 
+@contract_result
 def validate(payload):
     """Return deterministic structure diagnostics without mutating payload."""
     diagnostics = []

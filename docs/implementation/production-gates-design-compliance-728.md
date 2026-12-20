@@ -75,6 +75,8 @@
 
 2z. **V-08相位语法/区间（本轮补齐）**：新增_phase_time_windows，只认镜内相位后直接“时窗+冒号”或分号续接的相位窗；标记后说话者文本未在时窗后直接冒号的对白时窗不再冒充相位窗。窗口数量须≥phase_refs、每个须落在本镜local_interval内，越界报P12_PHASE_TIMECODE_OUT_OF_SHOT；两个码登记入P12-SPAN-SHOTMAP。新增越界与标记后对白负例；并修正i4旧fixture（原先只有1个真实相位窗，靠对白时窗凑数，已补第2个真相位窗）。
 
+2aa. **V-04 底层validator覆盖（本轮）**：新增contract_result装饰器，production_storyboard.validate / production_audio.validate_audio / validate_audio_sources / production_package.validate_package的直接返回也接enrich_envelope；新增storyboard INVALID_REFERENCE_LIST→P11-REFERENCE-SHAPES、package CONTINUITY_REVIEW_REQUIRED→P14-CONTINUITY-REVIEW字段断言。仍未全量覆盖。
+
 3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
 4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
 5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。

@@ -4,6 +4,14 @@ Consumes explicit indexed records; it never infers missing creative facts.
 """
 from production_state import ConfigError
 
+try:
+    from production_gate_contract import contract_result
+except ImportError:
+    def contract_result(function):
+        return function
+
+
+
 KINDS = ("voice_profile", "soundscape", "utterance", "sound_event", "edit_link", "bgm_cue")
 SECTION_TITLES = ("声音策略与生成/后期归属表", "逐句后期配音提示词",
                   "后期环境、动作与特殊音效提示词",
@@ -128,6 +136,7 @@ def validate_cue(p):
     return errors
 
 
+@contract_result
 def validate_audio(data):
     diagnostics = []
     if not isinstance(data, dict) or type(data.get("schema_version")) is not int or data["schema_version"] != 1:
@@ -358,6 +367,7 @@ def validate_audio_bridges(payload, indexed_records):
     return diagnostics
 
 
+@contract_result
 def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
     """Validate P13 audio records against explicit P12 sound_refs in the scoped project index.
 
