@@ -568,7 +568,7 @@ class ResourceTests(unittest.TestCase):
             with self.subTest(task=task_id):
                 with self.assertRaises(ConfigError) as error:
                     task(task_id, context={})
-                self.assertEqual(error.exception.code, "NEEDS_DECISION")
+                self.assertEqual(error.exception.code, "CONTEXT_REQUIRED")
 
     def test_p12_p13_p14_task_and_module_registration(self):
         expected = {"P12": (5, 8), "P13": (4, 4), "P14": (5, 5)}
@@ -642,7 +642,7 @@ class ResourceTests(unittest.TestCase):
             with self.subTest(task=task_id):
                 with self.assertRaises(ConfigError) as error:
                     task(task_id, context={})
-                self.assertEqual(error.exception.code, "NEEDS_DECISION")
+                self.assertEqual(error.exception.code, "NEEDS_DECISION" if task_id == "N2D-P11-T04" else "CONTEXT_REQUIRED")
         for key in ("N2D-P12-T01", "N2D-P14-T04"):
             self.assertEqual(task(key, context={"model_adapter": "seedance25"})["adapter_selection"]["status"], "registered")
         self.assertIn("n2d-p12-m05", ids("N2D-P14-T04"))
@@ -886,7 +886,7 @@ class ResourceTests(unittest.TestCase):
         }
         with self.assertRaises(ConfigError) as error:
             task("N2D-P12-T04", context={})
-        self.assertEqual(error.exception.code, "NEEDS_DECISION")
+        self.assertEqual(error.exception.code, "CONTEXT_REQUIRED")
         base = task_context("N2D-P12-T04")
         for key, resource_id in choices.items():
             with self.subTest(trigger=key):
@@ -905,7 +905,7 @@ class ResourceTests(unittest.TestCase):
         choices = {"music_search", "original_music_prompt"}
         with self.assertRaises(ConfigError) as error:
             task("N2D-P13-T03", context={})
-        self.assertEqual(error.exception.code, "NEEDS_DECISION")
+        self.assertEqual(error.exception.code, "CONTEXT_REQUIRED")
         for key in choices:
             with self.subTest(trigger=key):
                 enabled = task_with_context("N2D-P13-T03", context={key: True})
@@ -916,7 +916,7 @@ class ResourceTests(unittest.TestCase):
     def test_p13_editing_cross_stage_resources_fail_closed(self):
         with self.assertRaises(ConfigError) as error:
             task("N2D-P13-T04", context={})
-        self.assertEqual(error.exception.code, "NEEDS_DECISION")
+        self.assertEqual(error.exception.code, "CONTEXT_REQUIRED")
         for key, resource_id in (("segment_audio", "n2d-p12-m07"),
                                  ("music_cue", "n2d-p13-m03")):
             with self.subTest(trigger=key):

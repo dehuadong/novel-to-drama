@@ -548,7 +548,10 @@ def task(task_id, root=ROOT, context=None, *, project_config=None):
         raise ConfigError("INVALID_TASK_CONTEXT", ", ".join(unknown_context))
     for key, choices in entry.get("context_choices", {}).items():
         if key not in context:
-            raise ConfigError("NEEDS_DECISION", key)
+            # Only explicitly reserved user choices keep the user-decision state.
+            if key == "storyboard_artifact":
+                raise ConfigError("NEEDS_DECISION", key)
+            raise ConfigError("CONTEXT_REQUIRED", key)
         if not any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
             raise ConfigError("INVALID_CONTEXT", key)
     for key, choices in entry.get("optional_context_choices", {}).items():
