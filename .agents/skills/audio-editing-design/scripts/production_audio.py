@@ -325,6 +325,14 @@ def validate_audio_bridges(payload, indexed_records):
             if segment is None:
                 diagnostics.append(_diag("SOUND_BRIDGE_SOURCE_VERSION_MISMATCH" if stale else "SOUND_BRIDGE_SOURCE_UNRESOLVED", loc + ".segment_ref"))
             else:
+                segment_ref = endpoint.get("segment_ref", {})
+                if segment_ref.get("scope") != row.get("scope"):
+                    diagnostics.append(_diag("SOUND_BRIDGE_SCOPE_MISMATCH", loc + ".segment_ref"))
+                if segment_ref.get("record_id") != item.get("from_span" if side == "from" else "to_span"):
+                    diagnostics.append(_diag("SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH", loc + ".segment_ref", str(segment_ref.get("record_id"))))
+                window = endpoint.get("window")
+                if isinstance(window, dict) and window.get("domain") != "segment:" + str(segment_ref.get("record_id")):
+                    diagnostics.append(_diag("SOUND_BRIDGE_WINDOW_DOMAIN_MISMATCH", loc + ".window", str(window.get("domain"))))
                 segment_data = segment.get("payload", {}).get("segment", {})
                 shot_refs = set()
                 for shot in segment_data.get("shot_map", []) or []:

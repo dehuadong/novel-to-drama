@@ -29,6 +29,8 @@
 
 2c. **R-01 audio 半部（本轮）**：`validate_audio` 必填字段删除旧 `script_locator/speaker_ref` 字符串契约，改为现行 record schema（sound_event_ref/speaker_ref/voice_profile_ref/script_ref/interval/performance_locator 等），同步更新 audio_input 夹具；登记 audio compile 已调用 `validate_audio_sources`，新增陈旧 sound_ref 回归。package 半部（登记 package 路径未调用 validate_package）因 manifest record 与 package payload 仍不同形，待后续统一后接入。
 
+2d. **R-02（本轮）**：`validate_audio_bridges` 补 endpoint.segment_ref.record_id 与 edit_link.from_span/to_span 一致、endpoint scope 与 edit_link scope 一致、window.domain 等于 `segment:<record_id>`，新增两个负例。字段仍只有旧 code/location/detail，统一诊断契约仍未完成。
+
 3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
 4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
 5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。

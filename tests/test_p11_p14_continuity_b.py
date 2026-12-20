@@ -128,6 +128,20 @@ def boundary_setup():
     return data
 
 
+
+class BridgeEndpointContractTests(unittest.TestCase):
+    def test_bridge_endpoints_must_match_edit_link_spans_and_window_domain(self):
+        data, indexed = bridge_setup()
+        edit = next(row for row in data["records"] if row["id"] == "EDIT-1")
+        edit["payload"]["from_span"] = "SEG-3"
+        codes = {d["code"] for d in validate_audio_sources(data, indexed)["diagnostics"]}
+        self.assertIn("SOUND_BRIDGE_ENDPOINT_SPAN_MISMATCH", codes)
+        data, indexed = bridge_setup()
+        edit = next(row for row in data["records"] if row["id"] == "EDIT-1")
+        edit["payload"]["bridge"]["from"]["window"]["domain"] = "segment:SEG-2"
+        codes = {d["code"] for d in validate_audio_sources(data, indexed)["diagnostics"]}
+        self.assertIn("SOUND_BRIDGE_WINDOW_DOMAIN_MISMATCH", codes)
+
 class BoundaryReviewTests(unittest.TestCase):
     def test_ordered_pair_review_and_no_bridge_hard_cut_pass_compile(self):
         result = validate_package(boundary_setup())
