@@ -176,8 +176,66 @@ def initialize(path, data, apply=False):
         return result
 
 
+def validate_decisions(decisions, project_id):
+    """Validate screenplay user decisions without importing the other orchestrator."""
+    if not isinstance(decisions, list):
+        raise Error("DECISIONS_INVALID", "decisions must be a list")
+    seen = set()
+    for index, decision in enumerate(decisions):
+        if not isinstance(decision, dict):
+            raise Error("DECISIONS_INVALID", f"decisions[{index}]")
+        decision_id = decision.get("decision_id")
+        if not isinstance(decision_id, str) or not decision_id.strip():
+            raise Error("DECISION_ID_REQUIRED", f"decisions[{index}]")
+        if decision_id in seen:
+            raise Error("DECISION_ID_DUPLICATE", decision_id)
+        seen.add(decision_id)
+        if decision.get("source") != "user":
+            raise Error("DECISION_SOURCE_NOT_USER", decision_id)
+        scope = decision.get("scope")
+        if not isinstance(scope, dict) or not scope:
+            raise Error("DECISION_SCOPE_REQUIRED", decision_id)
+        if scope.get("project") not in (None, project_id):
+            raise Error("DECISION_SCOPE_MISMATCH", decision_id)
+        if not isinstance(decision.get("evidence"), str) or not decision["evidence"].strip():
+            raise Error("DECISION_EVIDENCE_REQUIRED", decision_id)
+    return decisions
+
+
+def authorize_accepted_changes(old, new):
+    """Only a fresh source=user reopen decision may change an accepted phase."""
+    old_phases = {x["phase"]: x for x in old.get("phases", [])}
+    new_phases = {x["phase"]: x for x in new.get("phases", [])}
+    old_ids = {d.get("decision_id") for d in old.get("decisions", []) if isinstance(d, dict)}
+    for phase, before in old_phases.items():
+        if before.get("lifecycle") != "accepted":
+            continue
+        after = new_phases.get(phase)
+        if after == before:
+            continue
+        allowed = False
+        if isinstance(after, dict):
+            for decision in new.get("decisions", []):
+                if not isinstance(decision, dict) or decision.get("decision_id") in old_ids:
+                    continue
+                scope = decision.get("scope")
+                if (decision.get("key") == "reopen_" + phase
+                        and isinstance(scope, dict)
+                        and scope.get("project") == new.get("screenplay_project_id")
+                        and scope.get("phase") == phase
+                        and decision.get("source") == "user"
+                        and decision.get("value") == {"phase": phase, "from": before, "to": after}):
+                    allowed = True
+                    break
+        if not allowed:
+            raise Error("ACCEPTED_STATE_CHANGED", "explicit user reopen decision required for " + phase)
+    return new
+
+
+
 def checked_state(data, state):
     schema(state, "state")
+    validate_decisions(state.get("decisions", []), state["screenplay_project_id"])
     if state["screenplay_project_id"] != data["screenplay_project_id"]:
         raise Error("STATE_SCOPE_MISMATCH", "project")
     phases = [item["phase"] for item in state["phases"]]
@@ -219,10 +277,9 @@ def main(argv=None):
                 with lock(path):
                     old = checked_state(data, read(state_path))
                     new = checked_state(data, read(args.input))
-                    # Accepted findings must not be silently reset.
-                    accepted = {x["phase"]: x for x in old["phases"] if x["lifecycle"] == "accepted"}
-                    if any(accepted.get(x["phase"], x) != x for x in new["phases"]):
-                        raise Error("ACCEPTED_STATE_CHANGED", "explicit review required")
+                    # Accepted findings stay frozen unless a fresh user reopen
+                    # decision names this exact before/after phase state.
+                    authorize_accepted_changes(old, new)
                     if args.apply:
                         atomic(state_path, new, replace=True)
                     result = {"state": new, "applied": args.apply}

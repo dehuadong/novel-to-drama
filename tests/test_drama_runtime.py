@@ -121,3 +121,31 @@ class DramaRuntimeTests(unittest.TestCase):
         self.assertEqual(error.exception.code, "ACCEPTED_WITHOUT_ARTIFACTS")
         state["phases"][0]["artifact_refs"] = ["artifact-1"]
         self.assertEqual(runtime.checked_state(data, state)["phases"][0]["phase"], "P1")
+
+    def test_accepted_drama_phase_change_requires_fresh_user_reopen_decision(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("drama_reopen_guard", self.cli)
+        runtime = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(runtime)
+        before = {"phase": "P1", "lifecycle": "accepted", "review_status": "accepted",
+                  "artifact_refs": ["artifact-1"]}
+        after = {"phase": "P1", "lifecycle": "in_progress", "review_status": "not_started",
+                 "artifact_refs": ["artifact-1"]}
+        old = {"schema_version": 1, "screenplay_project_id": "demo", "phases": [before], "decisions": []}
+        new = {"schema_version": 1, "screenplay_project_id": "demo", "phases": [after], "decisions": []}
+        with self.assertRaises(runtime.Error) as error:
+            runtime.authorize_accepted_changes(old, new)
+        self.assertEqual(error.exception.code, "ACCEPTED_STATE_CHANGED")
+        decision = {"decision_id": "D-REOPEN-P1", "key": "reopen_P1",
+                    "value": {"phase": "P1", "from": before, "to": after},
+                    "scope": {"project": "demo", "phase": "P1"}, "source": "user",
+                    "evidence": "用户明确要求重开 P1", "decided_at": "2026-12-20T00:00:00Z",
+                    "revision": "1"}
+        new["decisions"] = [decision]
+        runtime.checked_state({"screenplay_project_id": "demo", "scope": {"enabled_phases": ["P1"]}}, new)
+        runtime.authorize_accepted_changes(old, new)
+        invalid = {"schema_version": 1, "screenplay_project_id": "demo", "phases": [after],
+                   "decisions": [dict(decision, source="agent")]}
+        with self.assertRaises(runtime.Error) as error:
+            runtime.checked_state({"screenplay_project_id": "demo", "scope": {"enabled_phases": ["P1"]}}, invalid)
+        self.assertEqual(error.exception.code, "DECISION_SOURCE_NOT_USER")

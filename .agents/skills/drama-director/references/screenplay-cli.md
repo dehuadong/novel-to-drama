@@ -15,3 +15,5 @@ python "<SKILLS_DIR>/drama-director/scripts/drama.py" recover --config FILE
 ```
 
 默认 dry-run，只有 --apply 写入；已有配置、状态与产物不覆盖。成功退出码 0，错误退出码 1，JSON status/result 或 code/message；--help 输出帮助。recover 只读取本总控配置和状态，不自动推进阶段。`original-work-research`—`ai-screenplay-development` 专业任务继续按各阶段技能正文和资源执行，无统一机械任务注册表。
+
+accepted 阶段是冻结的验收记录，普通 update-state 不能修改。若用户明确授权撤回或重开，提交的新 state.decisions 必须增加一条 source=user、key=reopen_<PHASE>、scope 含 project 与 phase、value 精确为 `{phase,from:原phase对象,to:新phase对象}` 的决策记录（新 decision_id、evidence 写明用户依据）；update-state 仅在精确授权时允许该阶段变更，否则返回 ACCEPTED_STATE_CHANGED。此授权路径不等于 accepted 前的真实门禁重算。
