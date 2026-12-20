@@ -55,6 +55,8 @@
 
 2p. **R-09（本轮）**：validate_package在continuity_review有内容时，将catalog规范化为bridge索引并调用validate_audio_bridges，required桥不再只验形状，端点/窗口/scope/版本缺口会被实际解析；bridge诊断补severity。修正boundary_setup为合法窗口域与sound_event目录并新增window越界负例。
 
+2q. **V-05（本轮，部分）**：capacity非satisfied不再一律VIDEO_CAPACITY_NOT_SATISFIED：unknown→VIDEO_CAPACITY_UNKNOWN，not_evaluated→VIDEO_CAPACITY_NOT_EVALUATED，partial→VIDEO_CAPACITY_PARTIAL（unmet仍保留具体diagnostic code）；compile与registered video两路共用capacity_failure_code。其余状态汇总仍待审。
+
 3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
 4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
 5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。

@@ -534,7 +534,7 @@ def compile_video(payload):
                                             prompt_characters=len(prompt))
     if capacity_match["status"] != "satisfied":
         item = next((d for d in capacity_match["diagnostics"] if d["severity"] == "error"), None)
-        code = item["code"] if item else "VIDEO_CAPACITY_NOT_SATISFIED"
+        code = item["code"] if item else capacity_failure_code(capacity_match["status"])
         detail = item["detail"] if item else "capacity_match.status=" + capacity_match["status"]
         raise VideoCapacityError(code, detail, capacity_match)
     # The one nine-title body, its lighting, per-shot lines and @中文名 anchors
@@ -567,6 +567,12 @@ def compile_video(payload):
                 "lighting_baselines": len(lighting), "shots": len(timeline),
                 "anchors": len(anchors), "figure_numbers": sorted(anchor_figures),
             }, "dialogue_budget": dialogue_stats}
+
+
+def capacity_failure_code(status):
+    return {"unknown": "VIDEO_CAPACITY_UNKNOWN",
+            "not_evaluated": "VIDEO_CAPACITY_NOT_EVALUATED",
+            "partial": "VIDEO_CAPACITY_PARTIAL"}.get(status, "VIDEO_CAPACITY_NOT_SATISFIED")
 
 
 def validate_video(payload):

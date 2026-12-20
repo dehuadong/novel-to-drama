@@ -317,6 +317,21 @@
       "judgement": "hard",
       "responsible_owner": "ai-production-prompt-development",
       "required_method": "read N2D-P14-M02 and resolve required sound bridge endpoints against the package catalog"
+    },
+    {
+      "gate_id": "G728-V05-CAPACITY-STATUS",
+      "audit_id": "V-05",
+      "codes": [
+        "VIDEO_CAPACITY_UNKNOWN",
+        "VIDEO_CAPACITY_NOT_EVALUATED",
+        "VIDEO_CAPACITY_PARTIAL"
+      ],
+      "requirement_source": "design §2.1; audit V-05",
+      "implementation": "production_video.capacity_failure_code / compile_video / registered_video_payload",
+      "tests": "tests/test_n2d_video.py::test_unconfirmed_text_capacity_blocks_compilation; tests/test_n2d_video.py::test_compile_blocks_when_duration_is_not_evaluated",
+      "judgement": "hard",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M01/M02 capacity evidence and complete required facts"
     }
   ]
 }

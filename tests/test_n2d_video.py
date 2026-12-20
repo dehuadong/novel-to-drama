@@ -383,12 +383,12 @@ class SegmentValidationTests(unittest.TestCase):
         with patch("production_resources.model_capability", return_value=caps):
             with self.assertRaises(ConfigError) as error:
                 compile_video(data)
-            self.assertEqual(error.exception.code, "VIDEO_CAPACITY_NOT_SATISFIED")
+            self.assertEqual(error.exception.code, "VIDEO_CAPACITY_UNKNOWN")
             self.assertEqual(error.exception.capacity_match["status"], "unknown")
             checked = validate_video(data)
             self.assertEqual(checked["status"], "ERROR")
             self.assertIn("MODEL_TEXT_LIMIT_UNKNOWN", {d["code"] for d in checked["result"]["capacity_match"]["diagnostics"]})
-            self.assertIn("VIDEO_CAPACITY_NOT_SATISFIED", {d["code"] for d in checked["diagnostics"]})
+            self.assertIn("VIDEO_CAPACITY_UNKNOWN", {d["code"] for d in checked["diagnostics"]})
             self.assertNotIn("compiled", checked["result"])
 
     def test_known_model_media_and_duration_limits_remain_independent(self):
@@ -869,7 +869,7 @@ class VideoCLITests(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             body = json.loads(result.stdout)
             self.assertEqual(body["status"], "ERROR")
-            self.assertIn("VIDEO_CAPACITY_NOT_SATISFIED", {d["code"] for d in body["diagnostics"]})
+            self.assertIn("VIDEO_CAPACITY_PARTIAL", {d["code"] for d in body["diagnostics"]})
 
     def test_compile_reports_duplicate_json_key(self):
         result = self.run_cli("compile", "video", "--input", "-",

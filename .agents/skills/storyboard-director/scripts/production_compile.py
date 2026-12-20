@@ -223,7 +223,7 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None):
     """
     from production_project import reference_targets
     from production_resources import resolve_video_model
-    from production_video import validate_segment, validate_segment_sources, segment_capacity_match, VideoCapacityError
+    from production_video import validate_segment, validate_segment_sources, segment_capacity_match, VideoCapacityError, capacity_failure_code
     p = row["payload"]
     wiring, error = reference_targets(p["reference_plan_ref"], data["production_project_id"], rows)
     if error or len(wiring) != 1 or wiring[0]["kind"] != "reference_plan":
@@ -259,7 +259,7 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None):
         error.adapter_selection=adapter
         raise error
     if capacity["status"] != "satisfied":
-        error = VideoCapacityError("VIDEO_CAPACITY_NOT_SATISFIED",
+        error = VideoCapacityError(capacity_failure_code(capacity["status"]),
                                    "capacity_match.status=" + capacity["status"], capacity)
         error.scope = row["scope"]
         error.adapter_selection = adapter
