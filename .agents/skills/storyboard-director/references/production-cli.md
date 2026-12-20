@@ -76,6 +76,8 @@ Agent 按上述责任方法和已有版本/记录机制形成经专业判断的�
 
 `init/config/state/update-state/recover` 的 JSON 结果使用 status、result 或 code/message；成功 0，失败 1。初始化和状态更新默认 dry-run，显式 --apply 才写入；recover 只读取配置与状态。其他制作命令保留 scope、input_versions、diagnostics 和 coverage 封套；0 成功、1 错误、2 未决或部分完成。
 
+状态中的 accepted 阶段是冻结的验收记录，普通 update-state 不能修改。若用户明确授权撤回或重开，提交的新 state.decisions 必须增加一条 source=user、key=reopen_<PHASE>、scope 含 project 与 phase、value 精确为 `{phase,from:原phase对象,to:新phase对象}` 的决策记录（新 decision_id、evidence 写明用户依据）；update-state 与 staged publish 仅在精确授权时允许该阶段变更，否则返回 ACCEPTED_STATE_CHANGED。此授权路径不等于 accepted 前的真实门禁重算。
+
 ### 任务资源锚点边界
 
 `resource-registry.json` 的资源项默认只读取其锚点所属的独立区段；遇到子锚点即停止。这用于让`visual-asset-prompt-design`等按对象条件装配的模板继续独立控制，避免读取一个模块时顺带装配所有互斥模板。

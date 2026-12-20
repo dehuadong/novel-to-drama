@@ -254,14 +254,15 @@
       "codes": [
         "ACCEPTED_REVIEW_STATUS_MISMATCH",
         "ACCEPTED_WITHOUT_ARTIFACTS",
-        "ACCEPTED_RECHECK_REQUIRED"
+        "ACCEPTED_RECHECK_REQUIRED",
+        "ACCEPTED_STATE_CHANGED"
       ],
       "requirement_source": "design §4.2 accepted gate; audit G-05/G-08/R-04",
       "implementation": "production_state.checked_state; drama.checked_state",
       "tests": "tests/test_n2d_configured_validation.py::test_accepted_lifecycle_requires_accepted_review_status; tests/test_drama_runtime.py::test_accepted_drama_phase_requires_artifact_refs",
       "judgement": "partial",
       "responsible_owner": "storyboard-director/drama-director",
-      "required_method": "complete accepted recomputation and authorized reopen still pending"
+      "required_method": "validate accepted/evidence pairing; for accepted withdrawal/reopen require fresh source=user reopen_<phase> decision with exact from/to"
     },
     {
       "gate_id": "HISTORICAL-DEPENDENCY",

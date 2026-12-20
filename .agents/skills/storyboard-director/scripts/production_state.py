@@ -255,6 +255,44 @@ def checked_state(data, state, root=None, requested_workline=None):
     return state
 
 
+
+def authorize_accepted_changes(old, new):
+    """Only a fresh source=user reopen decision may change accepted phase state.
+
+    Accepted phases are part of the frozen approval record.  Withdrawal/reopen
+    is permitted only when the new state adds a decision whose key is
+    reopen_<PHASE>, whose scope names the project and phase, and whose value
+    exactly names both the previous accepted phase object and the new phase
+    object.  Reusing an old decision id is not a new authorization.
+    """
+    old_phases = {x["phase"]: x for x in old.get("phases", [])}
+    new_phases = {x["phase"]: x for x in new.get("phases", [])}
+    old_ids = {d.get("decision_id") for d in old.get("decisions", []) if isinstance(d, dict)}
+    for phase, before in old_phases.items():
+        if before.get("lifecycle") != "accepted":
+            continue
+        after = new_phases.get(phase)
+        if after == before:
+            continue
+        allowed = False
+        if isinstance(after, dict):
+            for decision in new.get("decisions", []):
+                if not isinstance(decision, dict) or decision.get("decision_id") in old_ids:
+                    continue
+                scope = decision.get("scope")
+                if (decision.get("key") == "reopen_" + phase
+                        and isinstance(scope, dict)
+                        and scope.get("project") == new.get("production_project_id")
+                        and scope.get("phase") == phase
+                        and decision.get("source") == "user"
+                        and decision.get("value") == {"phase": phase, "from": before, "to": after}):
+                    allowed = True
+                    break
+        if not allowed:
+            raise Error("ACCEPTED_STATE_CHANGED", "explicit user reopen decision required for " + phase)
+    return new
+
+
 # B-only helpers consumed by production query and compiler modules.
 ConfigError = Error
 
@@ -674,10 +712,9 @@ def main(argv=None):
                         protect_managed_context(old, new)
                         if new["artifacts"] != old["artifacts"]:
                             raise Error("STAGED_PUBLICATION_REQUIRED", "use --staging-dir for delivery pairs")
-                    # Accepted findings must not be silently reset.
-                    accepted = {x["phase"]: x for x in old["phases"] if x["lifecycle"] == "accepted"}
-                    if any(accepted.get(x["phase"], x) != x for x in new["phases"]):
-                        raise Error("ACCEPTED_STATE_CHANGED", "explicit review required")
+                    # Accepted findings stay frozen unless a fresh user reopen
+                    # decision names this exact before/after phase state.
+                    authorize_accepted_changes(old, new)
                     if args.apply:
                         atomic(state_path, new, replace=True)
                     result = {"state": new, "applied": args.apply}

@@ -230,3 +230,37 @@ class ConfiguredValidationTests(unittest.TestCase):
         by_id = {c["id"]: c for c in result["checks"]}
         for check_id in ("SCOPE", "PRODUCTION_REQUIREMENTS", "AUTHORIZATION"):
             self.assertEqual(by_id[check_id]["status"], "PASS", by_id[check_id])
+
+
+class AcceptedReopenContractTests(unittest.TestCase):
+    def test_accepted_phase_change_requires_fresh_user_reopen_decision(self):
+        from copy import deepcopy
+        from production_state import authorize_accepted_changes, Error
+        before = {"phase": "P10", "lifecycle": "accepted", "review_status": "accepted"}
+        after = dict(before, lifecycle="in_progress", review_status="not_started")
+        old = {"production_project_id": "demo", "phases": [before], "decisions": []}
+        new = {"production_project_id": "demo", "phases": [after], "decisions": []}
+        with self.assertRaises(Error) as error:
+            authorize_accepted_changes(old, new)
+        self.assertEqual(error.exception.code, "ACCEPTED_STATE_CHANGED")
+        decision = {"decision_id": "D-REOPEN-P10", "key": "reopen_P10",
+                    "value": {"phase": "P10", "from": before, "to": after},
+                    "scope": {"project": "demo", "phase": "P10"}, "source": "user",
+                    "evidence": "用户明确要求撤回并重开本阶段", "decided_at": "2026-12-20T00:00:00Z",
+                    "revision": "1"}
+        new["decisions"] = [decision]
+        authorize_accepted_changes(old, new)
+        reused_new = deepcopy(new)
+        reused_new["phases"] = [dict(after, lifecycle="blocked")]
+        reused_new["decisions"][0]["value"]["to"] = reused_new["phases"][0]
+        self.assertEqual(authorize_accepted_changes(old, reused_new), reused_new)
+        old["decisions"] = [decision]
+        old_with_reused = {"production_project_id": "demo", "phases": [before],
+                           "decisions": [decision]}
+        reused_new["decisions"] = [deepcopy(decision)]
+        with self.assertRaises(Error) as error:
+            authorize_accepted_changes(old_with_reused, reused_new)
+        self.assertEqual(error.exception.code, "ACCEPTED_STATE_CHANGED")
+        deleted = {"production_project_id": "demo", "phases": [], "decisions": [decision]}
+        with self.assertRaises(Error):
+            authorize_accepted_changes(old, deleted)

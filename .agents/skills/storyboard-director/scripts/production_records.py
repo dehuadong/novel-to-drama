@@ -907,7 +907,7 @@ def publish_pairs(config_path, new, staging, apply=False):
     import tempfile
     import shutil
     from pathlib import Path
-    from production_state import load_config, checked_state, protect_managed_context, lock
+    from production_state import load_config, checked_state, protect_managed_context, lock, authorize_accepted_changes
     from production_project import records
     path = Path(config_path).absolute()
     staging = Path(staging).resolve()
@@ -918,9 +918,7 @@ def publish_pairs(config_path, new, staging, apply=False):
         old = checked_state(data, read_json(root / data["state_file"]), root)
         checked_state(data, new)
         protect_managed_context(old, new)
-        accepted = {x["phase"]: x for x in old["phases"] if x["lifecycle"] == "accepted"}
-        if any(accepted.get(x["phase"], x) != x for x in new["phases"]):
-            fail("ACCEPTED_STATE_CHANGED", "explicit review required")
+        authorize_accepted_changes(old, new)
         old_by = {(a["workline"], a["artifact_id"]): a for a in old["artifacts"]}
         new_by = {(a["workline"], a["artifact_id"]): a for a in new["artifacts"]}
         if set(old_by) - set(new_by):

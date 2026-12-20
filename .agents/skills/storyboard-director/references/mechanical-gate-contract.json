@@ -197,11 +197,12 @@
       "codes": [
         "ACCEPTED_REVIEW_STATUS_MISMATCH",
         "ACCEPTED_WITHOUT_ARTIFACTS",
-        "ACCEPTED_RECHECK_REQUIRED"
+        "ACCEPTED_RECHECK_REQUIRED",
+        "ACCEPTED_STATE_CHANGED"
       ],
       "requirement_source": "storyboard-director/SKILL.md phase acceptance",
       "responsible_owner": "storyboard-director/drama-director",
-      "required_method": "complete accepted recomputation and authorized reopen still pending",
+      "required_method": "validate accepted/evidence pairing; for accepted withdrawal/reopen require fresh source=user reopen_<phase> decision with exact from/to",
       "judgement": "partial"
     },
     {

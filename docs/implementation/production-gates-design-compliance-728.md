@@ -59,6 +59,8 @@
 
 2r. **R-01 package半部（本轮）**：注册compile package路径把delivery_manifest的coverage/target_map/artifact_refs适配为validate_package的source_catalog/expected_targets/ordered_batches并在主路径实际调用；ERROR→PACKAGE_STRUCTURE_INVALID，valid返回package_validation。新增主路径OK和错误拒绝回归。R01中audio路径此前已修，现两半都有实调。
 
+2s. **G-08 授权重开（本轮部分）**：accepted 阶段变更不再只有一刀切拒绝：新 state.decisions 必须有新 decision_id、source=user、key=reopen_<PHASE>、scope含project+phase、value精确为{phase,from:原phase对象,to:新phase对象}，update-state与publish_pairs共用authorize_accepted_changes；无此授权/复用旧decision_id/删除旧accepted阶段仍 ACCEPTED_STATE_CHANGED。仍欠accepted前真实门禁重算、R04(drama)、P10分支等。
+
 3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
 4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
 5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。
