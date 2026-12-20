@@ -527,7 +527,7 @@ def _capacity_review_resources(match):
     return list(dict.fromkeys(resources))
 
 
-def task(task_id, root=ROOT, context=None, *, project_config=None):
+def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=None):
     entries = index(root, "task-definitions.json", "tasks")
     if task_id not in entries:
         raise ConfigError("TASK_NOT_FOUND", task_id)
@@ -557,6 +557,12 @@ def task(task_id, root=ROOT, context=None, *, project_config=None):
     for key, choices in entry.get("optional_context_choices", {}).items():
         if key in context and not any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
             raise ConfigError("INVALID_CONTEXT", key)
+    if task_id == "N2D-P11-T04" and project_config is not None:
+        from production_decisions import decision_for
+        decision = decision_for(decisions or [], "storyboard_artifact",
+                                {"project": project_config.get("production_project_id")})
+        if decision is None or decision.get("value") is not context.get("storyboard_artifact"):
+            raise ConfigError("NEEDS_DECISION", "storyboard_artifact: recorded source=user decision required")
     if task_id in {"N2D-P10-T03", "N2D-P10-T05"} and context.get("character_board") == "char-8":
         if context.get("identity_master_state") not in ("existing", "planned"):
             raise ConfigError("NEEDS_DECISION", "identity_master_state")

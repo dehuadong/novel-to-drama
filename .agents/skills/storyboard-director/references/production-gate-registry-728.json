@@ -273,6 +273,19 @@
       "judgement": "UNVERIFIED",
       "responsible_owner": "storyboard-director",
       "required_method": "recheck historical dependency or record authorized exception"
+    },
+    {
+      "gate_id": "G728-G06-STORYBOARD-ARTIFACT-DECISION",
+      "audit_id": "G-06(partial)",
+      "codes": [
+        "NEEDS_DECISION"
+      ],
+      "requirement_source": "design §3; audit G-06; storyboard-development/SKILL.md#N2D-P11-T04",
+      "implementation": "production_resources.task + production.py task CLI decisions",
+      "tests": "tests/test_production_gate_registry_728.py::test_p11_t04_project_mode_requires_matching_user_decision",
+      "judgement": "hard",
+      "responsible_owner": "storyboard-director",
+      "required_method": "read N2D-P11-T04 delivery-scope confirmation and use recorded source=user evidence"
     }
   ]
 }

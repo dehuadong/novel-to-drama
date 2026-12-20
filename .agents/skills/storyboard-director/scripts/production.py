@@ -704,15 +704,23 @@ def main(argv=None):
                 envelope["diagnostics"].append({"code": "NO_MATCH"})
         elif args.operation == "task":
             project_data, project_scope = None, {}
+            task_context = read_json(args.context) if args.context else {}
+            decisions = None
             if args.workline is not None and not args.config:
                 raise ConfigError("MISSING_FIELD", "task --workline requires --config")
             if args.config:
-                from production_state import verify_source_guards
+                from production_state import verify_source_guards, inside
                 guard = config_guard(args.config)
-                project_data, _ = load_config(args.config)
+                project_data, project_root = load_config(args.config)
                 project_scope = project_model_context(project_data, args.workline)
-            envelope["result"] = task(args.id, context=read_json(args.context) if args.context else {},
-                                      project_config=project_data)
+                if args.id == "N2D-P11-T04":
+                    state_path = inside(project_root, project_data["state_file"])
+                    state_data = read_json(state_path) if state_path.is_file() else {}
+                    from production_decisions import validate_decisions
+                    validate_decisions(state_data.get("decisions", []), project_data["production_project_id"])
+                    decisions = state_data.get("decisions", [])
+            envelope["result"] = task(args.id, context=task_context,
+                                      project_config=project_data, decisions=decisions)
             result = envelope["result"]
             envelope["scope"] = {"task": args.id, "phase": result["phase"], **project_scope}
             envelope["input_versions"] = {"task": result["definition_version"],

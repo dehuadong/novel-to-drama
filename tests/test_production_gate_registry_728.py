@@ -38,5 +38,27 @@ class ProductionGateContractOutputTests(unittest.TestCase):
             self.assertIn(key, diagnostic)
 
 
+class UserDecisionEnforcementTests(unittest.TestCase):
+    def test_p11_t04_project_mode_requires_matching_user_decision(self):
+        import sys
+        sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
+        from production_resources import task
+        from production_state import ConfigError
+        context = {"storyboard_artifact": True}
+        project = {"production_project_id": "demo"}
+        decision = {"decision_id": "D-1", "key": "storyboard_artifact", "value": True,
+                    "scope": {"project": "demo"}, "source": "user",
+                    "evidence": "用户原话：本次交付生产故事板", "decided_at": "2026-12-20T00:00:00Z",
+                    "revision": "1"}
+        with self.assertRaises(ConfigError) as error:
+            task("N2D-P11-T04", context=context, project_config=project)
+        self.assertEqual(error.exception.code, "NEEDS_DECISION")
+        result = task("N2D-P11-T04", context=context, project_config=project, decisions=[decision])
+        self.assertIn("n2d-p11-m08", {r["id"] for r in result["resources"]})
+        with self.assertRaises(ConfigError):
+            task("N2D-P11-T04", context={"storyboard_artifact": False},
+                 project_config=project, decisions=[decision])
+
+
 if __name__ == "__main__":
     unittest.main()
