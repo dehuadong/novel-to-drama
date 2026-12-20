@@ -815,14 +815,19 @@ class ResourceTests(unittest.TestCase):
 
     def test_all_registered_video_tasks_inherit_project_model(self):
         from production_resources import model_capability
-        project = {"production_spec": {"video_model": {
-            "model_key": "seedance25", "source": "confirmed"}}}
+        project = {"production_project_id": "demo", "production_spec": {"video_model": {
+            "model_key": "seedance25", "source": "confirmed", "decision_id": "D-VIDEO-MODEL"}}}
+        decisions = [{"decision_id": "D-VIDEO-MODEL", "key": "video_model",
+                      "value": {"model_key": "seedance25", "source": "confirmed"},
+                      "scope": {"project": "demo"}, "source": "user",
+                      "evidence": "用户确认使用 seedance25", "decided_at": "2026-12-20T00:00:00Z",
+                      "revision": "1"}]
         for task_id in ("N2D-P12-T01", "N2D-P12-T02", "N2D-P12-T03",
                         "N2D-P12-T04", "N2D-P12-T05", "N2D-P14-T04"):
             with self.subTest(task_id=task_id):
                 context = task_context(task_id, {"model_capacity": True} if task_id == "N2D-P12-T04" else {})
                 context.pop("model_adapter", None)
-                result = task(task_id, context=context, project_config=project)
+                result = task(task_id, context=context, project_config=project, decisions=decisions)
                 self.assertEqual(result["adapter_selection"]["capabilities"], model_capability("seedance25"))
                 self.assertEqual(result["adapter_selection"]["sources"],
                                  [{"source": "project_confirmed", "key": "seedance25"}])

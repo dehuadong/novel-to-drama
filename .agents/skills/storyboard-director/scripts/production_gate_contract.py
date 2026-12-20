@@ -39,13 +39,61 @@ def metadata_for_diag(diag):
         return next((g for g in matches if g.get("gate_id") == wanted), None)
     return None
 
-def _decorate(diag):
+
+_OWNER_PREFIXES = (
+    (("P12_", "MODEL_", "VIDEO_"), "shot-prompt-design"),
+    (("P13_", "AUDIO_", "SOUND_", "CUE_"), "audio-editing-design"),
+    (("P14_", "PACKAGE_", "BOUNDARY_", "CONTINUITY_", "TARGET_" ), "ai-production-prompt-development"),
+    (("P11_", "STORYBOARD_", "PANEL_", "WHITE_", "SHOT_", "PHASE_"), "storyboard-development"),
+)
+_OPERATION_OWNERS = (
+    (("compile.video", "video-check"), "shot-prompt-design"),
+    (("compile.audio",), "audio-editing-design"),
+    (("compile.package",), "ai-production-prompt-development"),
+    (("compile.preview", "compile.storyboard", "storyboard"), "storyboard-development"),
+    (("compile.image", "style"), "visual-asset-prompt-design"),
+)
+_MODULE_OWNERS = {
+    "production_video": "shot-prompt-design",
+    "production_audio": "audio-editing-design",
+    "production_package": "ai-production-prompt-development",
+    "production_storyboard": "storyboard-development",
+    "production_preview": "storyboard-development",
+    "style_library": "visual-asset-prompt-design",
+}
+
+
+def owner_for_diag(diag, hint=None):
+    """Route an unregistered diagnostic to the owner that must read the method."""
+    code = str(diag.get("code", ""))
+    for prefixes, owner in _OWNER_PREFIXES:
+        if code.startswith(prefixes):
+            return owner
+    return hint or "storyboard-director"
+
+
+def _fallback_gate(diag, hint=None):
+    """Keep every diagnostic field-complete even before a unique criterion is registered.
+
+    The synthetic gate id is per diagnostic code and is intentionally not
+    presented as a reviewed named gate in mechanical-gate-contract.json.
+    """
+    code = str(diag.get("code"))
+    owner = owner_for_diag(diag, hint)
+    return {"gate_id": "RUNTIME-DIAG-" + code, "codes": [code],
+            "requirement_source": owner + "/SKILL.md",
+            "responsible_owner": owner,
+            "required_method": "read " + owner + "/SKILL.md and apply the method for " + code,
+            "judgement": "hard"}
+
+
+def _decorate(diag, hint=None):
     code = diag.get("code") if isinstance(diag, dict) else None
     if not isinstance(code, str):
         return
     gate = metadata_for_diag(diag)
     if gate is None:
-        return
+        gate = _fallback_gate(diag, hint)
     # Preserve the existing diagnostic fields; add the design-mandated ones.
     detail = diag.get("detail") or diag.get("message") or ""
     diag.setdefault("gate_id", gate["gate_id"])
@@ -60,24 +108,33 @@ def _decorate(diag):
     if "status" not in diag:
         diag["status"] = ("WARN" if diag.get("severity") == "warning" else
                           "UNVERIFIED" if "UNVERIFIED" in str(gate.get("judgement", "")) else "FAIL")
-    diag.setdefault("responsible_owner", gate["responsible_owner"])
+    diag.setdefault("responsible_owner", diag.get("responsible_owner") or gate["responsible_owner"])
     diag.setdefault("required_method", gate["required_method"])
 
-def _walk(value):
+def _walk(value, hint=None):
     if isinstance(value, dict):
         if "code" in value:
-            _decorate(value)
+            _decorate(value, hint)
         for child in value.values():
-            _walk(child)
+            _walk(child, hint)
     elif isinstance(value, list):
         for child in value:
-            _walk(child)
+            _walk(child, hint)
 
-def enrich_envelope(envelope):
+def enrich_envelope(envelope, *, owner_hint=None):
     """Return the envelope after adding contract fields to registered diagnostics."""
+    if isinstance(envelope, list):
+        _walk(envelope, owner_hint)
+        return envelope
     if isinstance(envelope, dict):
-        _walk(envelope.get("diagnostics", []))
-        _walk(envelope.get("result", {}))
+        if owner_hint is None:
+            operation = str(envelope.get("operation") or "")
+            for prefixes, owner in _OPERATION_OWNERS:
+                if operation.startswith(prefixes):
+                    owner_hint = owner
+                    break
+        _walk(envelope.get("diagnostics", []), owner_hint)
+        _walk(envelope.get("result", {}), owner_hint)
     return envelope
 
 
@@ -86,5 +143,6 @@ def contract_result(function):
     from functools import wraps
     @wraps(function)
     def wrapped(*args, **kwargs):
-        return enrich_envelope(function(*args, **kwargs))
+        owner = _MODULE_OWNERS.get(function.__module__.rsplit(".", 1)[-1])
+        return enrich_envelope(function(*args, **kwargs), owner_hint=owner)
     return wrapped

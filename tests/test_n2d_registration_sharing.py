@@ -98,7 +98,8 @@ class RegistrationSharingTests(unittest.TestCase):
                 before = self.snapshot()
                 code, data = self.check(*opts)
                 self.assertEqual(code, 1 if problem else 0, data)
-                issues = data["result"]["checks"][-1]["issues"]
+                issues = next(item["issues"] for item in data["result"]["checks"]
+                              if item["id"] == "PAIRED_REGISTRATION")
                 self.assertEqual(issues, [problem] if problem else [])
                 self.assertEqual(before, self.snapshot())
         (self.root / self.asset["path"]).unlink()

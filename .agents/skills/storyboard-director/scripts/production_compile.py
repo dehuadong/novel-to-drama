@@ -216,14 +216,15 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
     raise ConfigError("UNSUPPORTED_COMPILE_KIND", str(kind))
 
 
-def registered_video_payload(row, rows, data, prompt, index_diagnostics=None):
+def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *, decisions=None):
     """Build the existing segment validation input from the single registered wiring record.
 
     Prompt text stays in the selected Markdown block: no copied sections or JSON prompt.
     """
     from production_project import reference_targets
     from production_resources import resolve_video_model
-    from production_video import validate_segment, validate_segment_sources, segment_capacity_match, VideoCapacityError, capacity_failure_code
+    from production_decisions import require_video_model_decision
+    from production_video import validate_segment, validate_segment_sources, segment_capacity_match, VideoCapacityError, capacity_failure_code, capacity_gate
     p = row["payload"]
     wiring, error = reference_targets(p["reference_plan_ref"], data["production_project_id"], rows)
     if error or len(wiring) != 1 or wiring[0]["kind"] != "reference_plan":
@@ -233,6 +234,8 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None):
         raise ConfigError("REFERENCE_PLAN_SEGMENT_MISMATCH", row["id"])
     segment = {**p, "reference_plan": plan["reference_plan"], "reference_bindings": plan["reference_bindings"]}
     selection = resolve_video_model(segment.get("model_key"), explicit_source="segment_explicit", project_config=data)
+    if isinstance((data.get("production_spec") or {}).get("video_model"), dict):
+        require_video_model_decision(data, decisions)
     if selection["key"] is not None:
         segment["model_key"] = selection["key"]
     elif segment.get("model_key") is None:
@@ -292,16 +295,16 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None):
     for item in source_check["diagnostics"]:
         if item not in diagnostics:
             diagnostics.append(item)
-    return {"coverage":validation["coverage"],"cross_stage":{"status":source_check["status"],"coverage":source_check["coverage"]},"capacity_match":capacity,"adapter_selection":{k:v for k,v in selection.items() if k!="capabilities"},"diagnostics":diagnostics}
+    return {"coverage":validation["coverage"],"cross_stage":{"status":source_check["status"],"coverage":source_check["coverage"]},"capacity_match":capacity,"capacity_gate":capacity_gate(capacity),"adapter_selection":{k:v for k,v in selection.items() if k!="capabilities"},"diagnostics":diagnostics}
 
 
-def compile_registered(kind, config, workline, artifact, record):
+def compile_registered(kind, config, workline, artifact, record, *, state_override=None):
     """Read the frozen, registered professional text directly; I02 owns rendering policy."""
     from pathlib import Path
     from production_project import records, shared_with, build_graph, _declared_refs, is_script_ref
     from production_records import locator_text, digest
     from production_state import inside
-    data, root, rows, diagnostics = records(config, workline)
+    data, root, rows, diagnostics = records(config, workline, state_override=state_override)
     matches = [r for r in rows if r["scope"]["workline"] == workline
                and r["source_locator"]["artifact_id"] == artifact and r["id"] == record]
     if len(matches) != 1:
@@ -343,7 +346,7 @@ def compile_registered(kind, config, workline, artifact, record):
               {"path": str(machine), "sha256": row["record_sha256"]}]
     # Guard every registered source, not only the selected prompt, against overwrite.
     from production_state import read_json, script_path
-    state = read_json(root / data["state_file"])
+    state = state_override if state_override is not None else read_json(root / data["state_file"])
     for a in state["artifacts"]:
         if a["workline"] != workline and workline not in shared_with(a):
             continue
@@ -374,7 +377,8 @@ def compile_registered(kind, config, workline, artifact, record):
         if re.search(r"\[REF:|〔|〕|\{\{.*?\}\}|N2D-RECORD",prompt):
             raise ConfigError("UNRESOLVED_TEMPLATE_SLOT",record)
     if kind == "video":
-        result.update(registered_video_payload(row,rows,data,prompt, diagnostics))
+        result.update(registered_video_payload(row,rows,data,prompt, diagnostics,
+                                               decisions=state.get("decisions", [])))
         from production_video import validate_registered_delivery
         result["p12_contract"] = validate_registered_delivery(
             root, data, state, workline, row, prompt, rows, script_record.get("content"))

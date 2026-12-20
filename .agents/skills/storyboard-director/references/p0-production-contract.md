@@ -19,7 +19,7 @@ P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格
 
 ## N2D-VIDEO-MODEL-REFERENCE｜已有视频模型引用
 
-`production_spec.video_model` 是进入 P12 前必须已登记的视频模型决策，例如 `{"model_key":"实际注册标识","source":"confirmed"}`。source 为 `confirmed`（用户确认）或 `default_execution_path`（已有明确且经用户授权的默认执行路径）；它不是由注册表位置或能力排序推断的默认值。P0-B 可在用户未决定时暂不写该字段，但 N2D-P12-T01 开始前必须向用户确认一个已注册模型并回写配置；未登记时 task 必须返回 NEEDS_DECISION，不得自行代选，不得把容量未知当作可继续出投喂稿。不在此字段复制能力、候选或平台参数；已确认来源的变更遵循原项目配置的授权规则。
+`production_spec.video_model` 是进入 P12 前必须已登记的视频模型决策，例如 `{"model_key":"实际注册标识","source":"confirmed","decision_id":"D-VIDEO-MODEL"}`。source 为 `confirmed`（用户确认）或 `default_execution_path`（已有明确且经用户授权的默认执行路径）；它不是由注册表位置或能力排序推断的默认值。`decision_id` 必须指向 `state.decisions` 中 `key=video_model`、`source=user`、`value={model_key,source}` 的最新项目记录并保留 evidence/decided_at/revision；缺少或只有旧双字段的确认不作为凭证。P0-B 可在用户未决定时暂不写该字段，但 N2D-P12-T01 开始前必须向用户确认一个已注册模型并登记匹配决策与配置；未登记时 task 必须返回 NEEDS_DECISION，不得自行代选，不得把容量未知当作可继续出投喂稿。不在此字段复制能力、候选或平台参数；已确认来源的变更遵循原项目配置的授权规则。
 
 视频任务使用当前项目配置中的引用，与 task context.model_adapter 或生成段 segment.model_key 的显式引用核对；一致时保留两项来源，不一致报告冲突，不静默覆盖。非视频任务不解析视频模型。能力由统一注册表读取，未指定或未注册均不得推断能力。下游只读继承，不回写项目配置。
 
@@ -44,6 +44,8 @@ P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格
 | P14-delivery/WL | delivery.md、review.md |
 
 `storyboard-development` 面板五类按 `selection_kind` 各成独立 MD/JSON 对：`P11-storyboards/<WL>/panels/<SC>/<selection_kind>.md` 与 `records/<WL>/P11/panels/<SC>/<selection_kind>.json`，`<selection_kind>` 仅取 `production`、`story_deduction`、`manual_previs`、`line_art`、`action_previs`；只建已确认类型。旧 `panels/<SC>.md` 不再作为正式或兼容输入，不自动迁移；需继续生产时按类型布局重建。每格一条 panel 记录；每文件恰一条 `panel_coverage`（同 artifact 的 JSON records，非新文件），`selection_kind` 与文件一致，`scope_refs` 为已确认必须覆盖的精确目标，同文件 `panel.source_refs` 并集须覆盖全部 `scope_refs`。`scope_refs` 按类型自身单位（镜头、节拍或相位），不设固定全镜或全场节拍数量。
+
+`panel_coverage.decision_ref` 必须指向当前 P11 的 `storyboard_artifact` 用户决策 `decision_id`；`basis` 必须等于确认记录中的 `user_confirmed` 或 `user_delegated`；`selection_kind`/`scope_refs` 必须与确认记录 `value.selections` 的对应条目精确一致（`value` 同时带 `basis`、`storyboard_artifact:true`）。只写文字时 `value=false` 且不得存在已确认范围之外的面板文件；`true` 却缺已确认范围文件、引用假 decision_id、范围不一致或 revision 已失效均不通过。
 
 SC 为六位稳定正整数，镜为 SC000001-SH0001，段为 SEG000001，UNIT 分集为 EP0001、非分集为 SC000001；新增不重排。每份 MD 对应 records/WL/阶段/同相对文件名.json，不创建第二份机器记录库。只创建实际授权对象。
 

@@ -23,6 +23,17 @@ class ProductionGateRegistryTests(unittest.TestCase):
                 source = (ROOT / path).read_text(encoding="utf-8")
                 self.assertIn("def " + name + "(", source, spec)
 
+    def test_every_audit_matrix_id_maps_to_a_registered_gate(self):
+        import re
+        audit = (ROOT / "docs/implementation/production-mechanical-gates-audit-728.md").read_text(encoding="utf-8")
+        expected = set(re.findall(r"^\| ((?:G|V|R)-\d{2}) \|", audit, re.M))
+        data = json.loads(REGISTRY.read_text(encoding="utf-8"))
+        covered = set()
+        for gate in data["gates"]:
+            covered.update(re.findall(r"(?:G|V|R)-\d{2}", gate["audit_id"]))
+        self.assertEqual(len(expected), 30)
+        self.assertEqual(expected, covered)
+
 class RuntimeContractSeparationTests(unittest.TestCase):
     def test_runtime_contract_has_no_development_metadata(self):
         runtime = json.loads(RUNTIME.read_text(encoding="utf-8"))
@@ -51,6 +62,31 @@ class ProductionGateContractOutputTests(unittest.TestCase):
         for key in ("field", "actual", "limit", "requirement_source", "evidence",
                     "reason", "status", "responsible_owner", "required_method"):
             self.assertIn(key, diagnostic)
+
+    def test_early_returns_and_list_validators_enforce_the_same_diagnostic_contract(self):
+        import sys
+        sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
+        sys.path.insert(0, str(ROOT / ".agents/skills/shot-prompt-design/scripts"))
+        sys.path.insert(0, str(ROOT / ".agents/skills/ai-production-prompt-development/scripts"))
+        sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-development/scripts"))
+        sys.path.insert(0, str(ROOT / ".agents/skills/audio-editing-design/scripts"))
+        from production_video import validate_segment, validate_video, validate_segment_sources
+        from production_package import validate_continuity_review
+        results = [validate_segment({"schema_version": 2}), validate_video(None),
+                   validate_segment_sources({"scope": {}}, []),
+                   validate_continuity_review(None, [], {})]
+        seen = 0
+        for result in results:
+            diagnostics = result["diagnostics"] if isinstance(result, dict) else result
+            self.assertTrue(diagnostics)
+            for diagnostic in diagnostics:
+                seen += 1
+                for key in ("gate_id", "field", "actual", "limit", "requirement_source",
+                            "evidence", "reason", "status", "responsible_owner", "required_method"):
+                    self.assertIn(key, diagnostic, diagnostic.get("code"))
+                self.assertNotIn(diagnostic["gate_id"], (None, ""))
+                self.assertNotIn(diagnostic["status"], (None, ""))
+        self.assertGreaterEqual(seen, 4)
 
 
 class UserDecisionEnforcementTests(unittest.TestCase):

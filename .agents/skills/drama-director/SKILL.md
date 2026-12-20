@@ -105,7 +105,7 @@ P0-A 的契约、JSON Schema 和状态 Schema 分别位于：
 
 剧本开发配置与状态分别使用 `screenplay-project.json`、`screenplay-state.json`，Schema 见本技能 references。阶段状态采用 `pending`、`in_progress`、`blocked`、`ready_for_review`、`accepted`；内容审查状态单独记录，不等同于机械检查。未执行项目辅助核验时不补造通过状态。
 
-不得因为文件存在就标记 accepted。只有专业内容审查通过并完成必要的用户确认，才能验收。状态只保留当前有效阶段、真实产物引用、版本、验收与阻塞，不追加过程流水账。
+不得因为文件存在就标记 accepted。只有专业内容审查通过并完成必要的用户确认，才能验收。机械登记还须经 `drama.py check` / `update-state` 重算：accepted 阶段需真实存在且非空的 `artifact_refs`（相对项目根路径）、revision、无 blockers，并有匹配当前 revision 与 artifact_refs 的最新 source=user `accept_<PHASE>` 决策；任一项不匹配或文件改变即不得验收，不得以布尔或状态自述放行。该门不替代剧本内容审查。状态只保留当前有效阶段、真实产物引用、版本、验收与阻塞，不追加过程流水账。
 
 ## 禁止事项
 

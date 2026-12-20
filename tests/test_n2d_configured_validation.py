@@ -42,10 +42,29 @@ class ConfiguredValidationTests(unittest.TestCase):
         root,config=fixture.root,fixture.config
         data=json.loads(config.read_text())
         data["scope"].update(authorization_note="test authorization")
-        data["production_spec"]={"format":"short","video_model":{"model_key":"happywan","source":"confirmed"}}
+        data["production_spec"]={"format":"short","video_model":{"model_key":"happywan","source":"confirmed",
+                                                                "decision_id":"D-VIDEO-MODEL"}}
         config.write_text(json.dumps(data))
         state_path=root/"production-state.json"
         state=json.loads(state_path.read_text())
+        state["decisions"] = [
+            {"decision_id": "D-SCOPE", "key": "scope", "value": data["script_input"]["scope"],
+             "scope": {"project": "demo"}, "source": "user", "evidence": "用户确认剧本范围",
+             "decided_at": "2026-12-20T00:00:00Z", "revision": "1"},
+            {"decision_id": "D-REQ", "key": "production_requirements", "value": data["production_spec"],
+             "scope": {"project": "demo"}, "source": "user", "evidence": "用户确认制作规格",
+             "decided_at": "2026-12-20T00:00:00Z", "revision": "1"},
+            {"decision_id": "D-AUTH", "key": "authorization", "value": data["scope"]["authorization_note"],
+             "scope": {"project": "demo"}, "source": "user", "evidence": "用户授权说明",
+             "decided_at": "2026-12-20T00:00:00Z", "revision": "1"},
+            {"decision_id": "D-VIDEO-MODEL", "key": "video_model",
+             "value": {"model_key": "happywan", "source": "confirmed"},
+             "scope": {"project": "demo", "phase": "P12"}, "source": "user",
+             "evidence": "用户确认使用 happywan", "decided_at": "2026-12-20T00:00:00Z", "revision": "1"},
+            {"decision_id": "D-STORYBOARD", "key": "storyboard_artifact", "value": False,
+             "scope": {"project": "demo", "phase": "P11", "workline": "line-a"}, "source": "user",
+             "evidence": "用户确认本工作线只交文字", "decided_at": "2026-12-20T00:00:00Z", "revision": "1"},
+        ]
         state["artifacts"]=[a for a in state["artifacts"] if a["workline"]=="line-a"]
         script_ref={"scope":{"project":"demo"},"artifact_id":"script-input","record_id":"SCRIPT",
             "revision":"script-r1","sha256":digest(root/"script.md")}
@@ -62,14 +81,16 @@ class ConfiguredValidationTests(unittest.TestCase):
         result=validate_configured(config,"production","P14","line-a")
         by_id={c["id"]:c for c in result["checks"]}
         for upstream in ("INPUT_P10","INPUT_P11","INPUT_P12","INPUT_P13"):
-            self.assertEqual(by_id[upstream]["status"], "UNVERIFIED")
-            self.assertEqual(by_id[upstream]["diagnostic"]["code"], "ACCEPTED_RECHECK_REQUIRED")
+            self.assertEqual(by_id[upstream]["status"], "PASS", by_id[upstream])
+            self.assertTrue(by_id[upstream]["recomputed"])
         user_checks = {"SCOPE", "PRODUCTION_REQUIREMENTS", "AUTHORIZATION"}
         for check_id in user_checks:
-            self.assertEqual(by_id[check_id]["status"], "UNVERIFIED")
-            self.assertEqual(by_id[check_id]["diagnostic"]["code"], "USER_DECISION_RECORD_REQUIRED")
+            self.assertEqual(by_id[check_id]["status"], "PASS")
+        self.assertEqual(by_id["P14_DELIVERY_PACKAGE"]["status"], "UNVERIFIED")
+        self.assertEqual(by_id["P14_DELIVERY_PACKAGE"]["diagnostic"]["code"], "NO_DELIVERY_MANIFESTS")
         self.assertTrue(all(c["status"]=="PASS" for c in result["checks"]
-                            if not c["id"].startswith("INPUT_") and c["id"] not in user_checks),result)
+                            if not c["id"].startswith("INPUT_") and c["id"] not in user_checks
+                            and c["id"] != "P14_DELIVERY_PACKAGE"),result)
         self.assertFalse((root/"00-project").exists())
         # Same registered machine record supplies selector and version checks.
         board=next(a for a in state["artifacts"] if a["artifact_id"]=="p11-storyboard")
@@ -103,8 +124,7 @@ class ConfiguredValidationTests(unittest.TestCase):
         # is checked, while the missing project-level model confirmation still fails.
         self.assertEqual(by_id["VIDEO_CAPACITY"]["status"], "PASS")
         self.assertEqual(by_id["VIDEO_CAPACITY"]["capacity_match"]["status"], "satisfied")
-        data["production_spec"]["video_model"] = {"model_key": "happywan", "source": "confirmed"}
-        config.write_text(json.dumps(data))
+        fixture.configure_video_model("happywan", "confirmed")
         result = validate_configured(config, "production", "P12", "line-a")
         by_id = {c["id"]: c for c in result["checks"] if c["id"].startswith("VIDEO_")}
         self.assertEqual(by_id["VIDEO_MODEL_CONFIRMED"]["status"], "PASS")

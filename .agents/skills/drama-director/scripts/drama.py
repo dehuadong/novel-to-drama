@@ -1,5 +1,6 @@
 """Independent screenplay project initialization and state operations."""
 import argparse
+from datetime import datetime
 import hashlib
 import json
 import os
@@ -192,6 +193,8 @@ def validate_decisions(decisions, project_id):
         seen.add(decision_id)
         if decision.get("source") != "user":
             raise Error("DECISION_SOURCE_NOT_USER", decision_id)
+        if not isinstance(decision.get("key"), str) or not decision["key"].strip():
+            raise Error("DECISION_KEY_REQUIRED", decision_id)
         scope = decision.get("scope")
         if not isinstance(scope, dict) or not scope:
             raise Error("DECISION_SCOPE_REQUIRED", decision_id)
@@ -199,6 +202,14 @@ def validate_decisions(decisions, project_id):
             raise Error("DECISION_SCOPE_MISMATCH", decision_id)
         if not isinstance(decision.get("evidence"), str) or not decision["evidence"].strip():
             raise Error("DECISION_EVIDENCE_REQUIRED", decision_id)
+        try:
+            stamp = datetime.fromisoformat(str(decision.get("decided_at", "")).replace("Z", "+00:00"))
+        except ValueError:
+            raise Error("DECISION_TIME_INVALID", decision_id) from None
+        if stamp.tzinfo is None:
+            raise Error("DECISION_TIME_INVALID", decision_id)
+        if not isinstance(decision.get("revision"), str) or not decision["revision"].strip():
+            raise Error("DECISION_REVISION_REQUIRED", decision_id)
     return decisions
 
 
@@ -232,6 +243,100 @@ def authorize_accepted_changes(old, new):
     return new
 
 
+def _latest_decision(decisions, key, scope):
+    matches = [(index, item) for index, item in enumerate(decisions or [])
+               if isinstance(item, dict) and item.get("key") == key
+               and all(item.get("scope", {}).get(k) == v for k, v in scope.items())]
+    if not matches:
+        return None
+    def stamp(decision):
+        try:
+            return datetime.fromisoformat(str(decision.get("decided_at", "")).replace("Z", "+00:00")).timestamp()
+        except (TypeError, ValueError):
+            return float("-inf")
+    return max(matches, key=lambda pair: (stamp(pair[1]), pair[0]))[1]
+
+
+def phase_gate(data, root, state, phase):
+    """Recompute the mechanical facts behind an accepted screenplay phase.
+
+    Drama has no stage-content validator: content review stays a professional
+    judgement.  This gate verifies only registered paths, nonempty files,
+    revision/blocker facts and a matching source=user acceptance decision.
+    """
+    item = next((entry for entry in state.get("phases", []) if entry.get("phase") == phase), None)
+    checks = []
+
+    def add(check_id, status, code=None, detail=""):
+        value = {"id": check_id, "status": status}
+        if code:
+            value["diagnostic"] = {"code": code, "detail": detail}
+        checks.append(value)
+
+    if item is None:
+        add("PHASE_STATE", "FAIL", "PHASE_NOT_FOUND", phase)
+        return {"phase": phase, "status": "FAIL", "checks": checks}
+    if (item.get("lifecycle") == "accepted") != (item.get("review_status") == "accepted"):
+        add("ACCEPTED_PAIR", "FAIL", "ACCEPTED_REVIEW_STATUS_MISMATCH", phase)
+    else:
+        add("ACCEPTED_PAIR", "PASS")
+    revision = item.get("revision")
+    if not isinstance(revision, str) or not revision.strip():
+        add("PHASE_REVISION", "FAIL", "PHASE_REVISION_REQUIRED", phase)
+    else:
+        add("PHASE_REVISION", "PASS")
+    if item.get("blockers"):
+        add("PHASE_BLOCKERS", "FAIL", "PHASE_BLOCKERS_PRESENT", phase)
+    else:
+        add("PHASE_BLOCKERS", "PASS")
+    refs = item.get("artifact_refs")
+    if not isinstance(refs, list) or not refs:
+        add("PHASE_ARTIFACTS", "FAIL", "ACCEPTED_WITHOUT_ARTIFACTS", phase)
+    else:
+        seen, broken = set(), []
+        for ref in refs:
+            if not isinstance(ref, str) or not ref.strip() or ref in seen:
+                broken.append(str(ref))
+                continue
+            seen.add(ref)
+            try:
+                path = inside(root, ref)
+            except Error:
+                broken.append(ref)
+                continue
+            if not path.is_file() or path.stat().st_size == 0:
+                broken.append(ref)
+        if broken:
+            add("PHASE_ARTIFACTS", "FAIL", "ACCEPTED_ARTIFACT_MISSING", ", ".join(broken[:8]))
+        else:
+            add("PHASE_ARTIFACTS", "PASS")
+    expected = {"phase": phase, "revision": revision, "artifact_refs": refs}
+    decision = _latest_decision(state.get("decisions", []), "accept_" + phase,
+                                {"project": data["screenplay_project_id"], "phase": phase})
+    if decision is None:
+        add("PHASE_ACCEPTANCE_DECISION", "FAIL", "PHASE_ACCEPTANCE_DECISION_REQUIRED", phase)
+    elif decision.get("value") != expected:
+        add("PHASE_ACCEPTANCE_DECISION", "FAIL", "PHASE_ACCEPTANCE_DECISION_MISMATCH", phase)
+    else:
+        add("PHASE_ACCEPTANCE_DECISION", "PASS")
+    failed = [check for check in checks if check["status"] != "PASS"]
+    return {"phase": phase, "status": "FAIL" if failed else "PASS", "checks": checks}
+
+
+def acceptance_failures(data, root, state, old):
+    before = {item.get("phase"): item for item in old.get("phases", [])}
+    failures = []
+    for item in state.get("phases", []):
+        if item.get("lifecycle") != "accepted":
+            continue
+        if before.get(item.get("phase"), {}).get("lifecycle") == "accepted":
+            continue
+        gate = phase_gate(data, root, state, item["phase"])
+        if gate["status"] != "PASS":
+            failures.append(gate)
+    return failures
+
+
 
 def checked_state(data, state):
     schema(state, "state")
@@ -263,6 +368,9 @@ def main(argv=None):
         if name in ("init", "update-state"):
             cmd.add_argument("--input", required=True)
             cmd.add_argument("--apply", action="store_true")
+    check_cmd = sub.add_parser("check")
+    check_cmd.add_argument("--config", required=True)
+    check_cmd.add_argument("--phase")
     try:
         args = parser.parse_args(argv)
         path = Path(args.config).absolute()
@@ -270,7 +378,7 @@ def main(argv=None):
             result = initialize(path, read(args.input), args.apply)
         else:
             data = read(path)
-            _, state_path = config(path, data)
+            root, state_path = config(path, data)
             if args.operation == "config":
                 result = data
             elif args.operation == "update-state":
@@ -280,9 +388,22 @@ def main(argv=None):
                     # Accepted findings stay frozen unless a fresh user reopen
                     # decision names this exact before/after phase state.
                     authorize_accepted_changes(old, new)
+                    failures = acceptance_failures(data, root, new, old)
+                    if failures:
+                        raise Error("ACCEPTANCE_GATE_FAILED", json.dumps(failures, ensure_ascii=False))
                     if args.apply:
                         atomic(state_path, new, replace=True)
                     result = {"state": new, "applied": args.apply}
+            elif args.operation == "check":
+                state = checked_state(data, read(state_path))
+                phases = [args.phase] if args.phase else [item["phase"] for item in state["phases"]]
+                if any(phase not in data["scope"]["enabled_phases"] for phase in phases):
+                    raise Error("PHASE_OUTSIDE_PROJECT", str(args.phase))
+                gates = [phase_gate(data, root, state, phase) for phase in phases]
+                failed = any(gate["status"] != "PASS" for gate in gates)
+                print(json.dumps({"status": "ERROR" if failed else "OK",
+                                  "result": {"gates": gates}}, ensure_ascii=False))
+                return 1 if failed else 0
             else:
                 state = checked_state(data, read(state_path))
                 result = state if args.operation == "state" else {"configuration": data, "state": state}

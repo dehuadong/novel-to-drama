@@ -46,7 +46,7 @@ def paired_registration_checks(root, project, state, phase, workline, manifest_p
 
 
 
-def video_release_checks(config_path, data, workline, phase):
+def video_release_checks(config_path, data, workline, phase, *, state=None):
     """Recompute the P12 model/capacity gate from actual registered segments."""
     if int(phase[1:]) < 12 or "P12" not in data["scope"]["enabled_phases"]:
         return []
@@ -59,8 +59,10 @@ def video_release_checks(config_path, data, workline, phase):
                                       "detail": "production_spec.video_model must record user confirmation or an explicit default execution path"}})
     else:
         from production_resources import resolve_video_model
+        from production_decisions import require_video_model_decision
         try:
             selection = resolve_video_model(project_config=data)
+            require_video_model_decision(data, (state or {}).get("decisions", []))
         except ConfigError as exc:
             checks.append({"id": "VIDEO_MODEL_CONFIRMED", "status": "FAIL",
                            "diagnostic": {"code": exc.code, "detail": str(exc)}})
@@ -70,7 +72,7 @@ def video_release_checks(config_path, data, workline, phase):
                            "model_key": selection["key"], "model_status": selection["status"]})
     from production_project import records as read_records
     from production_compile import compile_registered
-    _, _, rows, _ = read_records(config_path, workline)
+    _, _, rows, _ = read_records(config_path, workline, state_override=state)
     segments = [r for r in rows if r["kind"] == "generation_segment"
                 and r["scope"].get("workline") == workline]
     if not segments:
@@ -80,7 +82,8 @@ def video_release_checks(config_path, data, workline, phase):
     for row in segments:
         try:
             result, _ = compile_registered("video", config_path, workline,
-                                            row["source_locator"]["artifact_id"], row["id"])
+                                            row["source_locator"]["artifact_id"], row["id"],
+                                            state_override=state)
         except (ConfigError, ValueError, KeyError, TypeError) as exc:
             checks.append({"id": "VIDEO_CAPACITY", "status": "FAIL", "record_id": row["id"],
                            "diagnostic": {"code": getattr(exc, "code", "VIDEO_CAPACITY_FAILED"),
@@ -93,12 +96,210 @@ def video_release_checks(config_path, data, workline, phase):
                            "status": "PASS" if capacity.get("status") == "satisfied" else "FAIL",
                            "record_id": row["id"], "capacity_match": capacity})
     return checks
-def validate_configured(config_path, part, phase, workline=None, *, project_manifest=None, paired_artifacts=None):
+
+
+def audio_release_checks(config_path, data, workline, phase, *, state=None):
+    """Recompute P13 audio/source gates from actual registered records."""
+    if int(phase[1:]) < 13 or "P13" not in data["scope"]["enabled_phases"]:
+        return []
+    from production_project import records as read_records
+    from production_audio import validate_audio_sources
+    _, _, rows, diagnostics = read_records(config_path, workline, state_override=state)
+    kinds = {"soundscape", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"}
+    audio_rows = [row for row in rows if row.get("kind") in kinds]
+    if not audio_rows:
+        return [{"id": "P13_AUDIO_SOURCES", "status": "UNVERIFIED",
+                 "diagnostic": {"code": "NO_AUDIO_RECORDS",
+                                "detail": "no registered P13 audio records to recompute"}}]
+    payload = {"schema_version": 1,
+               "scope": {"project": data["production_project_id"], "workline": workline},
+               "records": audio_rows}
+    result = validate_audio_sources(payload, rows, diagnostics)
+    if result["status"] == "OK":
+        return [{"id": "P13_AUDIO_SOURCES", "status": "PASS",
+                 "coverage": result.get("coverage", {})}]
+    errors = [item for item in result["diagnostics"]
+              if item.get("severity", "error") == "error"]
+    if errors:
+        first = errors[0]
+        return [{"id": "P13_AUDIO_SOURCES", "status": "FAIL",
+                 "diagnostic": {"code": "AUDIO_SOURCE_INVALID",
+                                "detail": str(first.get("code")) + ": " + str(first.get("detail", "")),
+                                "errors": [{"code": item.get("code"), "detail": item.get("detail")}
+                                           for item in errors[:12]]}}]
+    return [{"id": "P13_AUDIO_SOURCES", "status": "UNVERIFIED",
+             "diagnostic": {"code": "AUDIO_SOURCE_UNVERIFIED",
+                            "detail": "registered P13 audio sources produced warnings only",
+                            "warnings": [{"code": item.get("code"), "detail": item.get("detail")}
+                                         for item in result["diagnostics"][:12]]}}]
+
+
+def package_release_checks(config_path, data, workline, phase, *, state=None):
+    """Recompute P14 delivery package gates from each registered manifest."""
+    if int(phase[1:]) < 14 or "P14" not in data["scope"]["enabled_phases"]:
+        return []
+    from production_project import records as read_records
+    from production_compile import compile_registered
+    _, _, rows, _ = read_records(config_path, workline, state_override=state)
+    manifests = [row for row in rows if row.get("kind") == "delivery_manifest"
+                 and row.get("scope", {}).get("workline") == workline]
+    if not manifests:
+        return [{"id": "P14_DELIVERY_PACKAGE", "status": "UNVERIFIED",
+                 "diagnostic": {"code": "NO_DELIVERY_MANIFESTS",
+                                "detail": "no registered P14 delivery_manifest to recompute"}}]
+    checks = []
+    for row in manifests:
+        try:
+            result, _ = compile_registered("package", config_path, workline,
+                                           row["source_locator"]["artifact_id"], row["id"],
+                                           state_override=state)
+        except (ValueError, KeyError, TypeError) as exc:
+            checks.append({"id": "P14_DELIVERY_PACKAGE", "status": "FAIL", "record_id": row["id"],
+                           "diagnostic": {"code": getattr(exc, "code", "PACKAGE_STRUCTURE_INVALID"),
+                                          "detail": str(exc)}})
+            continue
+        diagnostics = result.get("diagnostics", [])
+        if diagnostics:
+            checks.append({"id": "P14_DELIVERY_PACKAGE", "status": "UNVERIFIED", "record_id": row["id"],
+                           "diagnostic": {"code": "PACKAGE_GATE_UNVERIFIED",
+                                          "detail": "; ".join(str(item.get("code")) for item in diagnostics[:12])}})
+        else:
+            validation = result.get("package_validation", {})
+            checks.append({"id": "P14_DELIVERY_PACKAGE",
+                           "status": "PASS" if validation.get("status") == "OK" else "UNVERIFIED",
+                           "record_id": row["id"], "coverage": validation.get("coverage", {})})
+    return checks
+
+
+_STORYBOARD_SELECTION_KINDS = ("production", "story_deduction", "manual_previs", "line_art", "action_previs")
+_STORYBOARD_BASES = ("user_confirmed", "user_delegated")
+
+
+def _scope_ref_key(refs):
+    if not isinstance(refs, list) or not refs:
+        return None
+    result = []
+    for item in refs:
+        if (not isinstance(item, dict) or set(item) != {"kind", "id"}
+                or item.get("kind") not in ("shot", "phase", "beat")
+                or not isinstance(item.get("id"), str) or not item["id"].strip()):
+            return None
+        result.append((item["kind"], item["id"]))
+    if len(set(result)) != len(result):
+        return None
+    return tuple(sorted(result))
+
+
+def storyboard_acceptance_checks(data, state, workline, rows):
+    """Check the recorded P11 delivery decision and per-kind panel scope coverage."""
+    from production_decisions import decision_for
+    decision = decision_for(state.get("decisions", []), "storyboard_artifact",
+                            {"project": data["production_project_id"], "phase": "P11", "workline": workline})
+    if decision is None:
+        return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "UNVERIFIED",
+                 "diagnostic": {"code": "STORYBOARD_DECISION_REQUIRED",
+                                "detail": "a source=user storyboard_artifact decision for this project/phase/workline is required"}}]
+    value = decision.get("value")
+    phase_record = next((item for item in state.get("phases", []) if item.get("phase") == "P11"), {})
+    scoped_revision = (decision.get("scope") or {}).get("revision")
+    if scoped_revision is not None and scoped_revision != phase_record.get("revision"):
+        return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
+                 "diagnostic": {"code": "STORYBOARD_DECISION_REVISION_STALE",
+                                "detail": "the recorded storyboard_artifact decision predates the current phase revision"}}]
+    if value is None or value == "withdrawn" or (isinstance(value, dict) and value.get("status") == "withdrawn"):
+        return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "UNVERIFIED",
+                 "diagnostic": {"code": "STORYBOARD_DECISION_REQUIRED",
+                                "detail": "the latest storyboard_artifact decision withdrew confirmation"}}]
+    choice = value.get("storyboard_artifact") if isinstance(value, dict) else value
+    if type(choice) is not bool:
+        return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
+                 "diagnostic": {"code": "STORYBOARD_DECISION_INVALID",
+                                "detail": "storyboard_artifact decision value must be a boolean or boolean-bearing object"}}]
+    panel_artifacts = [artifact for artifact in state.get("artifacts", [])
+                       if artifact.get("workline") == workline and artifact.get("kind") == "storyboard_panels"]
+    if choice is False:
+        if panel_artifacts:
+            return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
+                     "diagnostic": {"code": "STORYBOARD_ARTIFACT_UNCONFIRMED",
+                                    "detail": "the current user decision selects text only, but panel artifacts exist"}}]
+        return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "PASS",
+                 "decision_id": decision["decision_id"], "selected": False}]
+    basis = value.get("basis") if isinstance(value, dict) else None
+    selections = value.get("selections") if isinstance(value, dict) else None
+    if basis not in _STORYBOARD_BASES or not isinstance(selections, list) or not selections:
+        return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
+                 "diagnostic": {"code": "STORYBOARD_SCOPE_REQUIRED",
+                                "detail": "storyboard_artifact=true requires basis (user_confirmed/user_delegated) and nonempty selections"}}]
+    expected = {}
+    for index, selection in enumerate(selections):
+        if not isinstance(selection, dict) or set(selection) != {"selection_kind", "scope_refs"}:
+            return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
+                     "diagnostic": {"code": "STORYBOARD_DECISION_INVALID",
+                                    "detail": "selections[%d] must contain selection_kind and scope_refs" % index}}]
+        kind, refs = selection.get("selection_kind"), _scope_ref_key(selection.get("scope_refs"))
+        if kind not in _STORYBOARD_SELECTION_KINDS or refs is None:
+            return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
+                     "diagnostic": {"code": "STORYBOARD_DECISION_INVALID",
+                                    "detail": "selections[%d] has an invalid selection kind or scope_refs" % index}}]
+        expected[(kind, refs)] = expected.get((kind, refs), 0) + 1
+    checks = []
+    rows_by_artifact = {}
+    for row in rows:
+        rows_by_artifact.setdefault(row.get("source_locator", {}).get("artifact_id"), []).append(row)
+    seen = {}
+    for artifact in panel_artifacts:
+        covered = [row for row in rows_by_artifact.get(artifact.get("artifact_id"), [])
+                   if row.get("kind") == "panel_coverage"]
+        if len(covered) != 1:
+            checks.append({"id": "PANEL_COVERAGE_RECORD", "status": "FAIL",
+                           "artifact_id": artifact["artifact_id"],
+                           "diagnostic": {"code": "PANEL_COVERAGE_REQUIRED",
+                                          "detail": "each registered panel artifact needs exactly one panel_coverage record"}})
+            continue
+        payload = covered[0].get("payload") or {}
+        kind = payload.get("selection_kind")
+        refs = _scope_ref_key(payload.get("scope_refs"))
+        key = (kind, refs) if refs is not None else None
+        if payload.get("decision_ref") != decision["decision_id"]:
+            checks.append({"id": "PANEL_COVERAGE_DECISION", "status": "FAIL",
+                           "artifact_id": artifact["artifact_id"],
+                           "diagnostic": {"code": "PANEL_COVERAGE_DECISION_MISMATCH",
+                                          "detail": "panel_coverage.decision_ref must resolve to the live storyboard_artifact user decision"}})
+        if payload.get("basis") != basis:
+            checks.append({"id": "PANEL_COVERAGE_BASIS", "status": "FAIL",
+                           "artifact_id": artifact["artifact_id"],
+                           "diagnostic": {"code": "PANEL_COVERAGE_BASIS_MISMATCH",
+                                          "detail": "panel_coverage.basis must equal the confirmed decision basis"}})
+        if key not in expected:
+            checks.append({"id": "PANEL_COVERAGE_SCOPE", "status": "FAIL",
+                           "artifact_id": artifact["artifact_id"],
+                           "diagnostic": {"code": "PANEL_COVERAGE_SCOPE_MISMATCH",
+                                          "detail": "panel_coverage selection_kind/scope_refs is outside the confirmed range"}})
+        else:
+            seen[key] = seen.get(key, 0) + 1
+    missing = sorted("%s:%s" % (key[0], key[1]) for key, count in expected.items() if seen.get(key, 0) < count)
+    duplicate = sorted("%s:%s" % (key[0], key[1]) for key, count in seen.items() if count > expected.get(key, 0))
+    if missing:
+        checks.append({"id": "PANEL_COVERAGE_SCOPE", "status": "FAIL",
+                       "diagnostic": {"code": "PANEL_COVERAGE_FILE_MISSING",
+                                      "detail": "no registered panel file covers confirmed selections: " + "; ".join(missing)[:600]}})
+    if duplicate:
+        checks.append({"id": "PANEL_COVERAGE_SCOPE", "status": "FAIL",
+                       "diagnostic": {"code": "PANEL_COVERAGE_DUPLICATED",
+                                      "detail": "more panel files than confirmed selections: " + "; ".join(duplicate)[:600]}})
+    if checks:
+        return checks
+    return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "PASS",
+             "decision_id": decision["decision_id"], "selected": True,
+             "coverage": {"selections": len(expected), "panel_files": len(panel_artifacts)}}]
+def validate_configured(config_path, part, phase, workline=None, *, project_manifest=None, paired_artifacts=None,
+                        state_override=None):
     from production_state import ConfigError, inside, load_config, read_json, script_path, checked_state
     data, root = load_config(config_path)
     if part != "production" or phase not in data["scope"]["enabled_phases"]:
         raise ConfigError("PHASE_OUTSIDE_PART", phase)
-    state = checked_state(data, read_json(inside(root, data["state_file"])), root, workline)
+    state = checked_state(data, state_override if state_override is not None else
+                          read_json(inside(root, data["state_file"])), root, workline)
     checks = [{"id": "STATE_SCOPE", "status": "PASS"}]
     if part == "production":
         script = script_path(root, data)
@@ -124,36 +325,103 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
             raise ConfigError("INVALID_REGISTRATION_SCOPE", "production workline, project manifest and artifact IDs required")
         checks.extend(paired_registration_checks(root, data["production_project_id"], state, phase, workline,
                                                  project_manifest, paired_artifacts))
-    if part == "production" and phase != "P10":
+    if part == "production":
         if not workline:
-            checks.append({"id": "UPSTREAM_WORKLINE", "status": "UNVERIFIED"})
+            if phase != "P10":
+                checks.append({"id": "UPSTREAM_WORKLINE", "status": "UNVERIFIED"})
         else:
             from production_project import records as read_records
-            _, _, indexed, diagnostics = read_records(config_path, workline)
-            enabled = {p["phase"]:p for p in state["phases"]}
+            _, _, indexed, diagnostics = read_records(config_path, workline, state_override=state)
+            enabled = {p["phase"]: p for p in state["phases"]}
             for number in range(10, int(phase[1:])):
                 upstream = f"P{number}"
                 if upstream not in enabled:
                     continue
-                accepted = enabled[upstream]["lifecycle"]=="accepted" and enabled[upstream]["review_status"]=="accepted"
-                owned = [r for r in indexed if r["scope"]["workline"]==workline and
+                accepted = (enabled[upstream]["lifecycle"] == "accepted"
+                            and enabled[upstream]["review_status"] == "accepted")
+                owned = [r for r in indexed if r["scope"]["workline"] == workline and
                          r["source_locator"]["record_path"].startswith(f"records/{workline}/{upstream}/")]
-                checks.append({"id":"INPUT_"+upstream,
-                               "status": "UNVERIFIED" if accepted and owned else "FAIL",
-                               "diagnostic": ({"code":"ACCEPTED_RECHECK_REQUIRED",
-                                               "detail":"state says accepted; actual gate recomputation is not implemented"}
-                                              if accepted and owned else None)})
+                if not accepted or not owned:
+                    checks.append({"id": "INPUT_" + upstream, "status": "FAIL",
+                                   "diagnostic": {"code": "UPSTREAM_NOT_ACCEPTED",
+                                                  "detail": upstream + " must be accepted with registered records"}})
+                    continue
+                # The state flag is not evidence. Recompute the full gate set
+                # for the upstream phase from its actual registered records.
+                sub = validate_configured(config_path, part, upstream, workline, state_override=state)
+                failed = [item for item in sub["checks"] if item["status"] != "PASS"]
+                if not failed:
+                    checks.append({"id": "INPUT_" + upstream, "status": "PASS",
+                                   "recomputed": True, "coverage": {"checks": len(sub["checks"])}})
+                else:
+                    status = "FAIL" if any(item["status"] == "FAIL" for item in failed) else "UNVERIFIED"
+                    codes = []
+                    for item in failed:
+                        diag = item.get("diagnostic")
+                        if isinstance(diag, dict) and diag.get("code"):
+                            codes.append(str(diag["code"]))
+                        else:
+                            codes.append(str(item.get("id", "UNKNOWN")))
+                    checks.append({"id": "INPUT_" + upstream, "status": status,
+                                   "recomputed": True,
+                                   "diagnostic": {"code": "UPSTREAM_GATE_" + status,
+                                                  "detail": "; ".join(codes[:12]),
+                                                  "failed_checks": [{"id": item["id"], "status": item["status"]}
+                                                                    for item in failed]}})
             # Artifact-level release/dependency gates remain separate from the
             # record-level build graph; they do not select or read source files.
-            checks.extend(dependency_checks(state["artifacts"],workline,{}))
-            blocking={"CROSS_WORKLINE_REFERENCE","UNRESOLVED_REFERENCE","STALE_REFERENCE",
-                      "REFERENCE_ARTIFACT_MISMATCH","AMBIGUOUS_REFERENCE"}
+            checks.extend(dependency_checks(state["artifacts"], workline, {}))
+            blocking = {"CROSS_WORKLINE_REFERENCE", "UNRESOLVED_REFERENCE", "STALE_REFERENCE",
+                        "REFERENCE_ARTIFACT_MISMATCH", "AMBIGUOUS_REFERENCE"}
             for issue in diagnostics:
-                checks.append({"id":issue["code"],"status":"FAIL" if issue["code"] in blocking else "UNVERIFIED",
-                               "diagnostic":issue})
-    if part == "production" and phase not in ("P10", "P11") and workline:
-        checks.extend(video_release_checks(config_path, data, workline, phase))
+                checks.append({"id": issue["code"],
+                               "status": "FAIL" if issue["code"] in blocking else "UNVERIFIED",
+                               "diagnostic": issue})
+            if phase == "P11":
+                checks.extend(storyboard_acceptance_checks(data, state, workline, indexed))
+            if phase not in ("P10", "P11"):
+                checks.extend(video_release_checks(config_path, data, workline, phase, state=state))
+            if int(phase[1:]) >= 13:
+                checks.extend(audio_release_checks(config_path, data, workline, phase, state=state))
+            if int(phase[1:]) >= 14:
+                checks.extend(package_release_checks(config_path, data, workline, phase, state=state))
     return {"project_id": data["production_project_id"], "part": part, "phase": phase, "checks": checks}
+
+
+def acceptance_worklines(data, state, phase):
+    """Worklines whose gates are entailed by a phase-level acceptance claim."""
+    configured = data.get("scope", {}).get("workline") or state.get("workline")
+    if configured:
+        return [configured]
+    return sorted({item["workline"] for item in state.get("artifacts", [])
+                   if item.get("phase_anchor") == "N2D-" + phase and item.get("workline")})
+
+
+def phase_acceptance_failures(config_path, data, state, phase):
+    """Recompute an acceptance claim from real records and return blocking gates."""
+    worklines = acceptance_worklines(data, state, phase)
+    if not worklines:
+        return [{"phase": phase, "workline": None, "code": "ACCEPTANCE_WORKLINE_REQUIRED",
+                 "checks": [], "detail": "accepted phase requires at least one governed workline"}]
+    failures = []
+    for workline in worklines:
+        result = validate_configured(config_path, "production", phase, workline, state_override=state)
+        failed = [item for item in result["checks"] if item["status"] != "PASS"]
+        if failed:
+            failures.append({"phase": phase, "workline": workline, "code": "ACCEPTANCE_GATE_FAILED",
+                             "checks": failed})
+    return failures
+
+
+def acceptance_failure_detail(failures):
+    parts = []
+    for failure in failures:
+        codes = []
+        for item in failure["checks"]:
+            diagnostic = item.get("diagnostic") or {}
+            codes.append(str(item.get("id", "?")) + ":" + str(diagnostic.get("code", item.get("status", "?"))))
+        parts.append("%s/%s [%s]" % (failure["phase"], failure["workline"], ", ".join(codes[:12])))
+    return "; ".join(parts)
 
 
 def check_prompt_references(prompt, references):
@@ -259,4 +527,3 @@ def dependency_checks(records, workline, ownership):
                     result["reason"] = "UNPINNED_VERSION_RESOLVED_TO_ACCEPTED"
             checks.append(result)
     return checks
-

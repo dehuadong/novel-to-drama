@@ -31,6 +31,8 @@ def main(argv=None):
             command.add_argument("--context")
             command.add_argument("--config")
             command.add_argument("--workline")
+            command.add_argument("--decisions",
+                                 help="JSON list or {decisions:[...]} user decisions for no-config tasks")
     style = sub.add_parser("style")
     style.add_argument("action", choices=["list", "search", "filter", "get", "recommend", "extract"])
     for flag in ("id", "query", "media", "tag", "selected-id", "phase", "branch", "hybrid-roles", "version"):
@@ -139,7 +141,9 @@ def main(argv=None):
             actual_scope = data.get("scope")
             if not isinstance(actual_scope, dict) or any(actual_scope.get(k) != v for k, v in scope.items()):
                 raise ConfigError("PACKAGE_SCOPE_MISMATCH", "video scope must match --config and --workline")
-            return project_data, indexed, diagnostics, guard
+            _, project_root = load_config(args.config)
+            state_data = read_json(project_root / project_data["state_file"])
+            return project_data, indexed, diagnostics, guard, state_data
 
         def atomic_write(target, content, input_path, input_digest, source_guards=None):
             target = Path(target)
@@ -189,6 +193,8 @@ def main(argv=None):
             from production_compile import compile_registered
             result, guards = compile_registered(args.compile_kind if args.operation == "compile" else "video", args.config, args.workline, args.artifact, args.record)
             envelope["result"] = result
+            if result.get("capacity_gate") is not None:
+                envelope["capacity_gate"] = result["capacity_gate"]
             envelope["scope"] = result["scope"]
             envelope["input_versions"] = {"resolved": result["sources"]}
             envelope["diagnostics"] = result.get("diagnostics",[])
@@ -361,9 +367,11 @@ def main(argv=None):
                 from production_video import validate_segment, VideoCapacityError
                 project_data = None
                 if args.config or args.workline:
-                    project_data, indexed, index_diagnostics, model_config_guard = video_project_context(data)
+                    project_data, indexed, index_diagnostics, model_config_guard, project_state = video_project_context(data)
                     source_guards.append(model_config_guard)
-                data, model_selection = resolve_video_payload(data, project_config=project_data)
+                data, model_selection = resolve_video_payload(
+                    data, project_config=project_data,
+                    decisions=project_state.get("decisions", []) if project_data is not None else None)
                 validation = validate_segment(data)
                 if validation["status"] == "ERROR":
                     raise VideoCapacityError("VIDEO_STRUCTURE_INVALID",
@@ -501,6 +509,8 @@ def main(argv=None):
                 result["style_source"] = style_source
             envelope["result"] = result
             envelope["diagnostics"] = validation["diagnostics"]
+            if result.get("capacity_gate") is not None:
+                envelope["capacity_gate"] = result["capacity_gate"]
             for item in result.get("node_diagnostics", []):
                 if item not in envelope["diagnostics"]:
                     envelope["diagnostics"].append(item)
@@ -543,8 +553,10 @@ def main(argv=None):
             data = load_input(args.input)
             project_data = None
             if args.config or args.workline:
-                project_data, project_records, project_diagnostics, guard = video_project_context(data)
-            data, model_selection = resolve_video_payload(data, project_config=project_data)
+                project_data, project_records, project_diagnostics, guard, project_state = video_project_context(data)
+            data, model_selection = resolve_video_payload(
+                data, project_config=project_data,
+                decisions=project_state.get("decisions", []) if project_data is not None else None)
             result = validate_video(data)
             if project_data is not None:
                 from production_video import validate_segment_sources
@@ -557,6 +569,8 @@ def main(argv=None):
                 result["status"] = "ERROR" if errors else "PARTIAL" if warnings else "OK"
                 result["cross_stage"] = {"status": integrated["status"], "coverage": integrated["coverage"]}
             envelope["result"] = result.get("result", {})
+            if result.get("capacity_gate") is not None:
+                envelope["capacity_gate"] = result["capacity_gate"]
             if model_selection is not None:
                 envelope["result"]["adapter_selection"] = model_selection
             if project_data is not None:
@@ -705,24 +719,34 @@ def main(argv=None):
         elif args.operation == "task":
             project_data, project_scope = None, {}
             task_context = read_json(args.context) if args.context else {}
-            decisions = None
+            decisions = []
             decision_scope = None
             if args.workline is not None and not args.config:
                 raise ConfigError("MISSING_FIELD", "task --workline requires --config")
+            if args.decisions and args.config:
+                raise ConfigError("INVALID_ARGUMENTS", "task --decisions is only for no-config tasks; project tasks read state.decisions")
             if args.config:
                 from production_state import verify_source_guards, inside
                 guard = config_guard(args.config)
                 project_data, project_root = load_config(args.config)
                 project_scope = project_model_context(project_data, args.workline)
+                state_path = inside(project_root, project_data["state_file"])
+                state_data = read_json(state_path) if state_path.is_file() else {}
+                from production_decisions import validate_decisions
+                validate_decisions(state_data.get("decisions", []), project_data["production_project_id"])
+                decisions = state_data.get("decisions", [])
                 if args.id == "N2D-P11-T04":
-                    state_path = inside(project_root, project_data["state_file"])
-                    state_data = read_json(state_path) if state_path.is_file() else {}
-                    from production_decisions import validate_decisions
-                    validate_decisions(state_data.get("decisions", []), project_data["production_project_id"])
-                    decisions = state_data.get("decisions", [])
                     decision_scope = {"phase": "P11"}
                     if args.workline:
                         decision_scope["workline"] = args.workline
+            elif args.decisions:
+                from production_state import read as read_json_any
+                payload = read_json_any(args.decisions)
+                decisions = payload.get("decisions") if isinstance(payload, dict) else payload
+                from production_decisions import validate_decisions
+                validate_decisions(decisions)
+            if args.id == "N2D-P11-T04":
+                decision_scope = decision_scope or {"phase": "P11"}
             envelope["result"] = task(args.id, context=task_context,
                                       project_config=project_data, decisions=decisions,
                                       decision_scope=decision_scope)
@@ -748,6 +772,8 @@ def main(argv=None):
         envelope["diagnostics"].append({"code": diagnostic, "message": str(exc)})
         if envelope["operation"] in ("compile.video","video-check") and getattr(exc, "capacity_match", None) is not None:
             envelope["capacity_match"] = exc.capacity_match
+            from production_video import capacity_gate
+            envelope["capacity_gate"] = capacity_gate(exc.capacity_match)
             envelope["scope"] = getattr(exc,"scope",data.get("scope", {}))
             if getattr(exc,"adapter_selection",None):
                 envelope["adapter_selection"]=exc.adapter_selection

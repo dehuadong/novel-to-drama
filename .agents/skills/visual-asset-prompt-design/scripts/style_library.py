@@ -87,7 +87,7 @@ def encode(value):
         if str(gate_scripts) not in sys.path:
             sys.path.insert(0, str(gate_scripts))
         from production_gate_contract import enrich_envelope
-        enrich_envelope(value)
+        enrich_envelope(value, owner_hint="visual-asset-prompt-design")
     return json.dumps(value, ensure_ascii=False, indent=2) + "\n"
 
 

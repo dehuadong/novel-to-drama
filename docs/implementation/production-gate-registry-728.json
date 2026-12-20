@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "working_issue": 728,
-  "note": "Initial registry for completed or partially completed gate changes only. audit unresolved items remain outside this file and must not be treated as passed.",
+  "note": "Current traceability registry for all audit findings addressed under #728; each entry names a runtime gate and real regression tests. Unregistered low-level codes still receive RUNTIME-DIAG-<code> fallback fields through the diagnostic contract.",
   "gates": [
     {
       "gate_id": "P13-M03-MUSIC-COVERAGE",
@@ -98,7 +98,7 @@
     },
     {
       "gate_id": "P12-SPAN-SHOTMAP",
-      "audit_id": "V-03",
+      "audit_id": "V-03/V-08",
       "codes": [
         "P12_SPAN_SHOT_MAP_ORDER",
         "P12_SPAN_SHOT_MAP_COVERAGE",
@@ -109,24 +109,24 @@
       ],
       "requirement_source": "design §4.2; audit V-03",
       "implementation": "production_video._validate_span_shot_map",
-      "tests": "tests/test_n2d_p12_integration.py::test_span_time_and_phases_must_match_shot_map",
+      "tests": "tests/test_n2d_p12_integration.py::test_span_time_and_phases_must_match_shot_map; tests/test_n2d_video.py::test_phase_timecode_must_come_from_phase_marker_and_cover_phase_refs",
       "judgement": "hard",
       "responsible_owner": "shot-prompt-design",
       "required_method": "read N2D-P12-M02/M03 and align shot_map/ordered_spans"
     },
     {
       "gate_id": "P12-SPEECH-UNITS",
-      "audit_id": "V-06",
+      "audit_id": "V-06/V-07",
       "codes": [
         "P12_DIALOGUE_BUDGET_EXCEEDED",
         "P12_DIALOGUE_BUDGET_RATE"
       ],
       "requirement_source": "design §2.1; audit V-06",
       "implementation": "production_video._speech_char_count",
-      "tests": "tests/test_n2d_video.py::test_speech_count_handles_languages_and_stage_directions",
+      "tests": "tests/test_n2d_video.py::test_speech_count_handles_languages_and_stage_directions; tests/test_n2d_video.py::test_six_rate_requires_explicit_ordinary_terse_unspecified_minor_line",
       "judgement": "hard",
       "responsible_owner": "shot-prompt-design",
-      "required_method": "read N2D-P12-M07 speech-rate rules"
+      "required_method": "read N2D-P12-M07 speech-rate rules; measure language-appropriate units and allow 6/s only for explicitly ordinary, terse, performance-unspecified minor dialogue"
     },
     {
       "gate_id": "P12-CAMERA-EQUALITY",
@@ -146,14 +146,16 @@
       "audit_id": "R-01",
       "codes": [
         "AUDIO_SOURCE_INVALID",
-        "PACKAGE_STRUCTURE_INVALID"
+        "PACKAGE_STRUCTURE_INVALID",
+        "AUDIO_SOURCE_UNVERIFIED",
+        "NO_AUDIO_RECORDS"
       ],
       "requirement_source": "design §5; audit R-01",
-      "implementation": "production_audio.validate_audio/validate_audio_sources + production_compile.compile_registered audio",
-      "tests": "tests/test_n2d_audio.py::test_compile_audio_resolves_p13_records_and_p12_sound_refs",
+      "implementation": "production_audio.validate_audio/validate_audio_sources + production_compile.compile_registered audio + production_validation.audio_release_checks",
+      "tests": "tests/test_n2d_audio.py::test_compile_audio_resolves_p13_records_and_p12_sound_refs; tests/test_n2d_configured_validation.py::test_complete_production_upstream_without_p9",
       "judgement": "hard",
       "responsible_owner": "audio-editing-design",
-      "required_method": "read N2D-P13-M04 and update current record fields; package half open"
+      "required_method": "read N2D-P13-M04 and update current record fields; recompute the P13 audio source gate from registered rows"
     },
     {
       "gate_id": "SOUND-BRIDGE-ENDPOINTS",
@@ -254,19 +256,24 @@
     },
     {
       "gate_id": "PHASE-ACCEPTANCE-GUARD",
-      "audit_id": "G-05/R-04(partial)",
+      "audit_id": "G-05/G-08/R-04",
       "codes": [
         "ACCEPTED_REVIEW_STATUS_MISMATCH",
         "ACCEPTED_WITHOUT_ARTIFACTS",
         "ACCEPTED_RECHECK_REQUIRED",
-        "ACCEPTED_STATE_CHANGED"
+        "ACCEPTED_STATE_CHANGED",
+        "UPSTREAM_NOT_ACCEPTED",
+        "UPSTREAM_GATE_FAIL",
+        "UPSTREAM_GATE_UNVERIFIED",
+        "ACCEPTANCE_GATE_FAILED",
+        "ACCEPTANCE_WORKLINE_REQUIRED"
       ],
       "requirement_source": "design §4.2 accepted gate; audit G-05/G-08/R-04",
-      "implementation": "production_state.checked_state; drama.checked_state",
-      "tests": "tests/test_n2d_configured_validation.py::test_accepted_lifecycle_requires_accepted_review_status; tests/test_drama_runtime.py::test_accepted_drama_phase_requires_artifact_refs",
-      "judgement": "partial",
+      "implementation": "production_validation.validate_configured + phase_acceptance_failures; production_state update-state; production_records.publish_pairs; drama.phase_gate/acceptance_failures",
+      "tests": "tests/test_n2d_configured_validation.py::test_complete_production_upstream_without_p9; tests/test_production_acceptance_gates_728.py::test_update_state_accepts_only_after_recomputing_real_gates; tests/test_production_acceptance_gates_728.py::test_state_flags_alone_cannot_accept_pending_phase; tests/test_drama_runtime.py::test_accepted_phase_requires_real_artifacts_and_user_acceptance_gate",
+      "judgement": "hard",
       "responsible_owner": "storyboard-director/drama-director",
-      "required_method": "validate accepted/evidence pairing; for accepted withdrawal/reopen require fresh source=user reopen_<phase> decision with exact from/to"
+      "required_method": "recompute the phase and every accepted upstream from registered records and passed gates; reject non-PASS acceptance; allow accepted changes only through a fresh source=user reopen decision"
     },
     {
       "gate_id": "HISTORICAL-DEPENDENCY",
@@ -283,16 +290,27 @@
     },
     {
       "gate_id": "P11-STORYBOARD-DECISION",
-      "audit_id": "G-06(partial)",
+      "audit_id": "G-06",
       "codes": [
-        "NEEDS_DECISION"
+        "NEEDS_DECISION",
+        "STORYBOARD_DECISION_REQUIRED",
+        "STORYBOARD_DECISION_INVALID",
+        "STORYBOARD_SCOPE_REQUIRED",
+        "STORYBOARD_ARTIFACT_UNCONFIRMED",
+        "STORYBOARD_DECISION_REVISION_STALE",
+        "PANEL_COVERAGE_DECISION_MISMATCH",
+        "PANEL_COVERAGE_BASIS_MISMATCH",
+        "PANEL_COVERAGE_SCOPE_MISMATCH",
+        "PANEL_COVERAGE_FILE_MISSING",
+        "PANEL_COVERAGE_DUPLICATED",
+        "PANEL_COVERAGE_REQUIRED"
       ],
       "requirement_source": "design §3; audit G-06; storyboard-development/SKILL.md#N2D-P11-T04",
-      "implementation": "production_resources.task + production.py task CLI decisions",
-      "tests": "tests/test_production_gate_registry_728.py::test_p11_t04_project_mode_requires_matching_user_decision",
+      "implementation": "production_resources.task (project and --decisions no-config modes) + production_validation.storyboard_acceptance_checks",
+      "tests": "tests/test_production_gate_registry_728.py::test_p11_t04_project_mode_requires_matching_user_decision; tests/test_production_acceptance_gates_728.py::test_structured_confirmation_and_panel_coverage_pass; tests/test_production_acceptance_gates_728.py::test_coverage_must_bind_real_decision_basis_and_exact_range; tests/test_production_acceptance_gates_728.py::test_true_confirmation_without_delivered_panel_is_not_accepted",
       "judgement": "hard",
       "responsible_owner": "storyboard-director",
-      "required_method": "read N2D-P11-T04 delivery-scope confirmation and use recorded source=user evidence"
+      "required_method": "read N2D-P11-T04 delivery-scope confirmation; bind each panel_coverage.decision_ref/basis/scope_refs to the live source=user decision and exact range"
     },
     {
       "gate_id": "USER-DECISIONS-SCOPE-AUTH",
@@ -321,6 +339,70 @@
       "judgement": "hard",
       "responsible_owner": "shot-prompt-design",
       "required_method": "read N2D-P12-M01/M02 capacity evidence and complete required facts"
+    },
+    {
+      "gate_id": "P14-DELIVERY-PACKAGE-RELEASE",
+      "audit_id": "G-05",
+      "codes": [
+        "NO_DELIVERY_MANIFESTS",
+        "PACKAGE_GATE_UNVERIFIED"
+      ],
+      "requirement_source": "docs/implementation/production-gates-and-decision-rights-design.md §4.2; audit G-05",
+      "implementation": "production_validation.package_release_checks -> production_compile.compile_registered package",
+      "tests": "tests/test_n2d_configured_validation.py::test_complete_production_upstream_without_p9; tests/test_n2d_p12_integration.py::test_p14_package_consumes_all_production_source_families",
+      "judgement": "hard",
+      "responsible_owner": "ai-production-prompt-development",
+      "required_method": "read N2D-P14-M05 and supply a registered delivery_manifest whose package gates pass"
+    },
+    {
+      "gate_id": "DECISION-RECORD-SCHEMA",
+      "audit_id": "G-10/G-04/G-06",
+      "codes": [
+        "DECISIONS_INVALID",
+        "DECISION_ID_REQUIRED",
+        "DECISION_ID_DUPLICATE",
+        "DECISION_SOURCE_NOT_USER",
+        "DECISION_KEY_REQUIRED",
+        "DECISION_SCOPE_REQUIRED",
+        "DECISION_SCOPE_MISMATCH",
+        "DECISION_EVIDENCE_REQUIRED",
+        "DECISION_TIME_INVALID",
+        "DECISION_REVISION_REQUIRED"
+      ],
+      "requirement_source": "docs/implementation/production-gates-and-decision-rights-design.md §3; audit G-06/G-10/G-04",
+      "implementation": "production_decisions.validate_decisions + production_state.checked_state",
+      "tests": "tests/test_n2d_configured_validation.py::test_decision_records_validate_user_source_and_unique_ids; tests/test_production_acceptance_gates_728.py::test_scope_revision_or_withdrawal_invalidates_old_confirmation",
+      "judgement": "hard",
+      "responsible_owner": "storyboard-director",
+      "required_method": "read the user-decision record contract and record actual source=user evidence, scoped by project/phase/workline and the current revision"
+    },
+    {
+      "gate_id": "P12-DIALOGUE-SOURCE",
+      "audit_id": "V-10",
+      "codes": [
+        "P12_DIALOGUE_NOT_IN_SCRIPT",
+        "P12_DIALOGUE_SOURCE_SPEAKER_MISMATCH",
+        "P12_DIALOGUE_SOURCE_UNVERIFIED"
+      ],
+      "requirement_source": "docs/implementation/production-gates-and-decision-rights-design.md §2.2/§4.2; audit V-10",
+      "implementation": "production_video._script_dialogue_sources/_validate_dialogue_source/_validate_sound_events",
+      "tests": "tests/test_p12_deliverable_contract.py::test_source_dialogue_under_another_speaker_is_rejected; tests/test_p12_deliverable_contract.py::test_unattributed_quote_is_not_a_verified_source; tests/test_p12_deliverable_contract.py::test_source_line_break_inside_quoted_dialogue_still_matches",
+      "judgement": "hard",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M07 and preserve original dialogue attributed to the same speaker in the approved script"
+    },
+    {
+      "gate_id": "DIAGNOSTIC-FIELD-CONTRACT",
+      "audit_id": "V-04",
+      "codes": [
+        "DIAGNOSTIC_FIELD_CONTRACT"
+      ],
+      "requirement_source": "docs/implementation/production-gates-and-decision-rights-design.md §2.1; audit V-04",
+      "implementation": "production_gate_contract.enrich_envelope/_decorate/_fallback_gate/contract_result; early returns in production_video; list validators",
+      "tests": "tests/test_production_gate_registry_728.py::test_early_returns_and_list_validators_enforce_the_same_diagnostic_contract; tests/test_production_gate_registry_728.py::test_cli_diagnostic_carries_registered_contract_fields",
+      "judgement": "hard",
+      "responsible_owner": "storyboard-director",
+      "required_method": "read the CLI diagnostic contract and keep all required diagnostic fields, explicit null markers and the owning skill method"
     }
   ]
 }

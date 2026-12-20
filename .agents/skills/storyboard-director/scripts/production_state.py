@@ -715,6 +715,17 @@ def main(argv=None):
                     # Accepted findings stay frozen unless a fresh user reopen
                     # decision names this exact before/after phase state.
                     authorize_accepted_changes(old, new)
+                    old_phases = {item["phase"]: item for item in old["phases"]}
+                    newly_accepted = [item["phase"] for item in new["phases"]
+                                      if item["lifecycle"] == "accepted"
+                                      and old_phases.get(item["phase"], {}).get("lifecycle") != "accepted"]
+                    if newly_accepted:
+                        from production_validation import phase_acceptance_failures, acceptance_failure_detail
+                        failures = []
+                        for accepted_phase in newly_accepted:
+                            failures.extend(phase_acceptance_failures(path, data, new, accepted_phase))
+                        if failures:
+                            raise Error("ACCEPTANCE_GATE_FAILED", acceptance_failure_detail(failures))
                     if args.apply:
                         atomic(state_path, new, replace=True)
                     result = {"state": new, "applied": args.apply}

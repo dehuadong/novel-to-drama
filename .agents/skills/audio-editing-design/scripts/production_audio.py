@@ -314,6 +314,7 @@ def _bridge_ref_match(ref, kind, indexed_records):
     return None, bool(any_version)
 
 
+@contract_result
 def validate_audio_bridges(payload, indexed_records):
     """Resolve structured P13 sound bridges to the actual segment, shot and event endpoints."""
     diagnostics = []

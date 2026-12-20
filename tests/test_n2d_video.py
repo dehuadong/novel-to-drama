@@ -780,6 +780,24 @@ class VideoCLITests(unittest.TestCase):
             envelope = json.loads(result.stdout)
             self.assertEqual(envelope["operation"], "compile.video")
             self.assertEqual(envelope["result"]["semantic_status"], "NEEDS_REVIEW")
+            self.assertEqual(envelope["capacity_gate"]["status"], "PASS")
+            self.assertTrue(envelope["capacity_gate"]["passed"])
+
+    def test_failed_capacity_envelope_is_not_a_passing_top_level_verdict(self):
+        data = payload()
+        data["segment"]["model_key"] = "seedance25"
+        base = len(compile_video(data)["prompt"])
+        data["sections"]["画幅风格"] += "字" * (15001 - base)
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "segment.json"
+            source.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            result = self.run_cli("compile", "video", "--input", source)
+            self.assertEqual(result.returncode, 1)
+            envelope = json.loads(result.stdout)
+            self.assertEqual(envelope["capacity_gate"]["status"], "FAIL")
+            self.assertFalse(envelope["capacity_gate"]["passed"])
+            self.assertTrue(envelope["capacity_gate"]["blocking"])
+            self.assertIsNone(envelope["result"])
 
     def test_compile_video_stdin_text_output(self):
         result = self.run_cli("compile", "video", "--input", "-", "--format", "text",
@@ -961,3 +979,36 @@ class SixRateEligibilityTests(unittest.TestCase):
         self.assertFalse(_allows_six_rate("普通、短促、次要对白"))
         self.assertFalse(_allows_six_rate("普通短促、未指定演法的次要对白，但不短促"))
         self.assertFalse(_allows_six_rate("普通短促、未指定演法的次要对白，非普通"))
+
+
+class CapacityGateSummaryTests(unittest.TestCase):
+    def test_only_satisfied_capacity_is_a_passing_top_level_verdict(self):
+        from production_video import capacity_gate
+        expected = {"satisfied": "PASS", "unmet": "FAIL", "unknown": "UNKNOWN",
+                    "partial": "PARTIAL", "not_evaluated": "NOT_EVALUATED"}
+        for capacity_status, verdict in expected.items():
+            with self.subTest(capacity_status=capacity_status):
+                gate = capacity_gate({"status": capacity_status})
+                self.assertEqual(gate["status"], verdict)
+                self.assertEqual(gate["passed"], capacity_status == "satisfied")
+                self.assertEqual(gate["blocking"], capacity_status != "satisfied")
+
+    def test_validate_segment_unknown_capacity_is_visible_as_nonpassing_gate(self):
+        from production_video import validate_segment
+        data = payload()
+        del data["segment"]["model_key"]
+        result = validate_segment(data)
+        self.assertEqual(result["capacity_match"]["status"], "unknown")
+        self.assertEqual(result["capacity_gate"]["status"], "UNKNOWN")
+        self.assertFalse(result["capacity_gate"]["passed"])
+        self.assertTrue(result["capacity_gate"]["blocking"])
+
+    def test_validate_video_and_compile_publish_the_same_passing_verdict(self):
+        from production_video import compile_video, validate_video
+        data = payload()
+        checked = validate_video(data)
+        compiled = compile_video(data)
+        self.assertEqual(checked["status"], "OK")
+        self.assertEqual(checked["capacity_gate"]["status"], "PASS")
+        self.assertEqual(checked["capacity_gate"], compiled["capacity_gate"])
+        self.assertTrue(compiled["capacity_gate"]["passed"])

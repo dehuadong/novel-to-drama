@@ -6,6 +6,8 @@
 
 此前修复按发现 ID 推进、方向正确，但**不能标为完整设计验收通过**：多数新增失败仍只有 code/detail，缺设计的结构化门禁字段；V-01 曾存在边界预检与 validate_segment_sources 两套判据；也未建立 gate_id→文档/实现/测试映射。以下为已确认偏差与本轮可执行的补齐。
 
+**续记（2ab—2aj）：** 上文列出的未完成项已在本轮补齐：G-04/G-05/G-06/G-08/R-04 的凭证绑定、accepted 真实重算和门禁拒绝路径已实施；V-04 的诊断字段回退与早返回、V-05 的 capacity_gate、V-10 的正式剧本对白来源定位也已实施。审查矩阵 30 项均已映射到开发登记 gate 且登记测试为真实方法。全量回归 814 项仍保留同样的 7 项既有 Windows 基线失败（3 项 symlink 创建权限、3 项 CRLF/path 相关旧测试、1 项 ACT 旧锚点）；其余 807 项通过，本轮新增/修改回归均通过，未用修改掩盖这 7 项。
+
 ## 已合并项对照
 
 | 发现 | 主要设计依据 | 已实现 | 设计符合性结论 |
@@ -77,9 +79,19 @@
 
 2aa. **V-04 底层validator覆盖（本轮）**：新增contract_result装饰器，production_storyboard.validate / production_audio.validate_audio / validate_audio_sources / production_package.validate_package的直接返回也接enrich_envelope；新增storyboard INVALID_REFERENCE_LIST→P11-REFERENCE-SHAPES、package CONTINUITY_REVIEW_REQUIRED→P14-CONTINUITY-REVIEW字段断言。仍未全量覆盖。
 
-3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
-4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
-5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。
+2ab. **G-04 项目模型决策绑定（本轮补齐）**：`production_spec.video_model` 允许且实际要求 `decision_id`；它必须指向 `state.decisions` 中 key=video_model、source=user、value 精确等于 `{model_key,source}` 的最新项目记录，scope 必须同项目。task 读取已有状态决策，compile/video-check 的 `resolve_video_payload` 与注册编译路径同样验证；旧式只有 `model_key/source` 的写法在 task/check/compile 返回 NEEDS_DECISION。无项目模型时的独立显式 model_adapter/segment.model_key 兼容路径不变。同步更新 production-project schema 与 CLI/P0 文档，夹具改为同时写决策；新增无状态时 NEEDS_DECISION 断言。
+2ac. **G-05 accepted 真实重算（本轮补齐）**：`validate_configured` 接收候选状态 `state_override`；对每个已 accepted 的上游阶段，用实际登记记录递归重算其整套门禁并生成 `INPUT_Pxx`，只有子门全 PASS 才 PASS，FAIL/UNVERIFIED 传播。P10 也纳入工作线记录诊断与 ARTIFACT_DEPENDENCY（空状态 P10 + workline 不再全 PASS）。新增当前阶段门禁：P11 分镜交付决定与面板范围、P12 模型/容量、P13 音频源、P14 交付包门禁。测试 `test_complete_production_upstream_without_p9` 改为真实决策+accepted 上游四阶段全部 PASS；缺少/错误决策或断摘要的负例仍不得 PASS。
+2ad. **G-06 完整（本轮补齐）**：移除 task 只有带 project_config 才查用户决定的例外；CLI 无配置模式新增 `--decisions FILE`，始终传入决策数组（空数组也会 NEEDS_DECISION），所以只传 context 布尔不能自证。`storyboard_acceptance_checks` 验证每个 panel_coverage 的 decision_ref 等于 live decision_id、basis 在 user_confirmed/user_delegated 且与确认值一致、selection_kind/scope_refs 与确认 selections 精确一致、每个确认范围都有对应文件且无超范围/重复文件；false 时存在 panels 失败；true 但布尔式值缺 selections 或未交 panel 失败。scope.revision 与当前 P11 revision 不符、后续同 key 撤回/更新，旧确认失效。新增 8 组正反例与无配置 CLI 回归，文档写入机器值结构。
+2ae. **G-08 accepted 前真实门禁（本轮补齐）**：`phase_acceptance_failures` 用候选状态递归重算当前阶段及已 accepted 上游；`update-state` 与 staged publish 在任何新 accepted 转换前调用，任一非 PASS 返回 ACCEPTANCE_GATE_FAILED 且不写状态。无决定/坏摘要/不完整交付的 pending→accepted 尝试均拒绝；满足真实门禁的 P10 转换成功。
+2af. **R-04 drama 独立门禁重算（本轮补齐）**：drama 不导入制作运行时，新增自己的 `phase_gate` / `acceptance_failures` 与 `check` 命令。accept 要求 accepted/review_status 配对、非空 revision、无 blockers、每个 artifact_refs 为项目根内存在且非空文件、最新 `accept_<PHASE>` source=user decision 的 value 精确匹配 {phase,revision,artifact_refs}；update-state 新 accepted 转换前重算，失败 ACCEPTANCE_GATE_FAILED 不写状态；revision 或文件变化旧决定失效。新增 update-state/check/旧版本负例回归。
+2ag. **V-04 全量诊断字段收口（本轮补齐）**：未单独登记命名的诊断由 `production_gate_contract` 按当前 owner/操作与 code 回退补齐全部 §2.1 字段（gate_id=RUNTIME-DIAG-<code>、owner 技能 SKILL.md/需读方法），字段缺失以 null + *_status=not_structured 明示；已命名门仍优先使用运行时 mechanical-gate-contract.json。补齐 validate_segment/validate_video/validate_segment_sources 的早返回、audio bridge 与 continuity_review 列表返回的 enrichment（contract_result 支持 list）。新增早返回/列表 validator 的十字段断言；此前注册表中已修的 code 仍走唯一命名 gate。
+2ah. **V-05 容量顶层判态（本轮补齐）**：新增 capacity_gate 判定（PASS/FAIL/UNKNOWN/NOT_EVALUATED/PARTIAL 与 passed/blocking）：仅总体 satisfied 才 passed=true 且 status=PASS，其余均为 blocking，不再用 PARTIAL 模糊通过。validate_segment/compile_video/validate_video/注册编译结果和 production.py 顶层封套（含失败容量异常路径）均携带该判定；容量结果仍保留原 capacity_match 逐项证据。新增未知/超限/成功三向及 CLI 封套断言。
+2ai. **V-10 原文来源定位（本轮补齐）**：原先的 `original in script_text` 改为逐条正式剧本对白来源验证：扫描外层引号（允许对白内嵌引号、跨行）、或逐行 “说话人：原文” 无引号写法；用本地分句/受话者排除规则归因到唯一说话身份，再要求事件原文出现在该身份的对白中。同名/受话者误抢不通过，对白在旁人名下或无归属引语报 P12_DIALOGUE_SOURCE_SPEAKER_MISMATCH / P12_DIALOGUE_SOURCE_UNVERIFIED，原文不在对白报 P12_DIALOGUE_NOT_IN_SCRIPT；规范化换行空白后比较以支持跨行。新增错说话人、无归属引语、跨行正例三条回归，原 i3 嵌入引号用例继续通过。
+2aj. **登记表同步**：新增/更新的 PHASE-ACCEPTANCE-GUARD、P11-STORYBOARD-DECISION、P13-AUDIO-SCHEMA、P14-DELIVERY-PACKAGE-RELEASE、DECISION-RECORD-SCHEMA、P12-DIALOGUE-SOURCE 等 gate 与 runtime 契约一致，新增测试引用均为实际 test 方法；runtime 仍不含开发登记字段。
+
+3. **统一诊断字段（原记录为未完成，现由2ag补齐）**：已修项新增的错误/警告按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method；未命名旧 code 使用 RUNTIME-DIAG-<code> 的运行时回退，不冒充已审命名门。
+4. **门禁登记表（已扩充，见2aj）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；旧 code 的 RUNTIME-DIAG-<code> 回退字段已补齐，后续可按风险把高频旧 code 升为具名注册项。
+5. **用户决策凭证（现由2ab—2af补齐）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision、模型与storyboard范围绑定、accepted 递归重算与 legal reopen 已实施；本轮不再以缺此凭证的旧夹具作为通过例。
 6. **批次命名**：此前 PR“A批”指审查报告的 P1 优先组；设计 §7 的 A=只读审查，B=统一门禁输出，C=决策记录，D=阶段接缝，E=全量回归。后续改称发现 ID 与优先级组，避免与设计批次混淆。
 
 本记录不修改设计规范，只记录实际符合性和补齐；执行进展以 #728 工单与各 PR 为准。

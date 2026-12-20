@@ -16,6 +16,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config 
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P0B-T01
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P11-T01
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P11-T03 --context CONTEXT_JSON
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P11-T04 --context CONTEXT_JSON --decisions DECISIONS_JSON
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" resource p0b-entry
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" storyboard validate --input STORYBOARD_JSON
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" storyboard apply-events --input STATE_EVENTS_JSON
@@ -42,9 +43,11 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" video-check --co
 
 `compile video` / `video-check` 使用 `--config --workline --artifact --record` 时，在既有登记、引用、容量检查之后执行 `shot-prompt-design` 完整交付校验：从登记读取同 UNIT 的 video/wiring/previs 三对独立 MD/JSON，校验九标题正文（STYLE 八项、PERFORMANCE 四项、时段光影五要素、逐镜时码/镜号/五项镜头头/画面主体·声音·台词、对白原文与 4.5/6 字/秒预算、固定图号与 @中文名、声线锁、画外/后期归属、白模入口与颜色身份）、固定八列接线表与逐镜人工预演。成功时 `result.p12_contract` 返回结构摘要；缺文件、错误 locator/版本/摘要或任一结构失败直接返回 ERROR。该摘要只代表机械结构检查，不是专业语义或媒体验收。
 
-`task --config` 只读取验证后的配置，不要求状态或产物索引；可选 `--workline` 必须与明确配置的工作线一致。`shot-prompt-design` 各任务及 P14-T04 读取 `production_spec.video_model`（进入 P12 前必须已登记，见 P0-B 契约），并核对 `--context` 中的 `model_adapter`。模型未确认/未注册时 task 返回 NEEDS_DECISION；不得自行代选。其他任务不装配模型能力。编译与检查的 `--config`、`--workline` 必须成对提供，生成段 scope 必须属于该项目及工作线；只在本次内存输入中继承模型，随后才作容量与正文检查。独立任务和独立生成段保留原有显式 model_adapter、segment.model_key 接口。
+`task --config` 读取验证后的配置和存在的 `state.decisions`（先验证用户决策记录）；可选 `--workline` 必须与明确配置的工作线一致。`shot-prompt-design` 各任务及 P14-T04 读取 `production_spec.video_model`（进入 P12 前必须已登记，见 P0-B 契约），并核对 `--context` 中的 `model_adapter`。模型未确认/未注册/未绑定用户决策时 task 返回 NEEDS_DECISION；不得自行代选。无配置的 `task N2D-P11-T04` 必须通过 `--decisions DECISIONS_JSON` 提供决策数组（或 `{decisions:[...]}`）；仅 `--context` 的布尔值不是确认证据。其他任务不装配模型能力。编译与检查的 `--config`、`--workline` 必须成对提供，生成段 scope 必须属于该项目及工作线；只在本次内存输入中继承模型，随后才作容量与正文检查。独立任务和独立生成段保留原有显式 model_adapter、segment.model_key 接口。
 
 三入口返回 adapter_selection 的 key、status（registered/unregistered/unspecified）及 sources（project_confirmed、project_default_execution_path、task_explicit 或 segment_explicit）。无来源为 []；一致时保留所有来源，不一致返回 VIDEO_MODEL_CONFLICT。task 额外返回注册能力；编译/检查只返回模型引用及来源，不复制能力记录。项目 scope 及 input_versions.project_config_sha256 追踪实际读取配置。配置不回写，编译输出不能覆盖配置。无模型引用、未注册或容量 unknown/partial/not_evaluated 时不得生成可投喂正文：task 返回 NEEDS_DECISION 先让用户确认并登记，compile/video-check 返回 ERROR；只有逐项 satisfied 才可交付。
+
+项目级 `production_spec.video_model` 还必须带 `decision_id`，指向 `state.decisions` 中 `key=video_model`、`source=user` 且 `value` 精确为 `{model_key, source}` 的最新项目记录；记录 scope 必须属于同项目（可再限定 phase/workline）。只有 `model_key`/`source`、没有决策记录绑定的旧写法在任务/检查/编译中按 NEEDS_DECISION 拒绝；后续同 key 决策覆盖或撤回旧 `decision_id` 后，旧确认失效。未声明项目模型时，独立显式 `model_adapter`/`segment.model_key` 的兼容路径不变。
 
 ### 视频任务需求匹配
 
@@ -66,6 +69,8 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" video-check --co
 
 三入口返回 capacity_match：model_key、model_status、总体 status、checks 逐项需求/来源、对应注册字段/限制、证据状态及具体原因、diagnostics。逐项状态为 satisfied / exceeded / unsupported / unknown / not_evaluated / not_applicable；总体状态为 satisfied / unmet / unknown / partial / not_evaluated。未评估、未知或部分完成不能当作完整满足。task 对模型未确认/未注册返回 NEEDS_DECISION；成功读取资源也不等于匹配满足。编译对有项目视频段只以逐项 satisfied 放行；unknown/partial/not_evaluated/unmet 均拒绝出稿。失败无交付正文时在 JSON 封套外层返回 capacity_match 与模型来源，成功时在 result 中返回；video-check 在 result.capacity_match 返回实际检查报告。纯正文输出仍只含七段正文。不自动更换模型或改写输入。
 
+结构检查与编译结果同时携带顶层 `capacity_gate`：`status` 为 PASS / FAIL / UNKNOWN / NOT_EVALUATED / PARTIAL（分别对应 satisfied / unmet / unknown / not_evaluated / partial），并带 `capacity_status`、`passed` 与 `blocking`。只有 satisfied 时 `passed=true`；它不替代总体 `status`，而让调用方可以直接判断能力结果未通过，不能把 PARTIAL、UNKNOWN 或已评估通过当作放行。
+
 ### 能力不足后的资源装配及复核
 
 `shot-prompt-design` task 仍按原任务必需资源及显式条件装配。capacity_match 中出现已知 exceeded / unsupported 时，额外装配现有模型契约 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01`、质量复核 `shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08` 及对应责任方法（时长→`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`；参考类型、分类或综合数量→`shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03`；字符数→`shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`）。这仅依据已有逐项匹配事实补充 resources，不修改输入判断、任务 ID、模型、生成段或状态；若初始条件未识别该不足，实际匹配证据仍必须触发资源读取。unknown 补装配 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 仅用于补齐能力证据，不自动选择调整方向，也不允许交付；not_evaluated 不额外装配修订方法。`ai-production-prompt-development` 等其他任务保持既有装配。
@@ -76,7 +81,11 @@ Agent 按上述责任方法和已有版本/记录机制形成经专业判断的�
 
 `init/config/state/update-state/recover` 的 JSON 结果使用 status、result 或 code/message；成功 0，失败 1。初始化和状态更新默认 dry-run，显式 --apply 才写入；recover 只读取配置与状态。其他制作命令保留 scope、input_versions、diagnostics 和 coverage 封套；0 成功、1 错误、2 未决或部分完成。
 
-状态中的 accepted 阶段是冻结的验收记录，普通 update-state 不能修改。若用户明确授权撤回或重开，提交的新 state.decisions 必须增加一条 source=user、key=reopen_<PHASE>、scope 含 project 与 phase、value 精确为 `{phase,from:原phase对象,to:新phase对象}` 的决策记录（新 decision_id、evidence 写明用户依据）；update-state 与 staged publish 仅在精确授权时允许该阶段变更，否则返回 ACCEPTED_STATE_CHANGED。此授权路径不等于 accepted 前的真实门禁重算。
+状态中的 accepted 阶段是冻结的验收记录，普通 update-state 不能修改。若用户明确授权撤回或重开，提交的新 state.decisions 必须增加一条 source=user、key=reopen_<PHASE>、scope 含 project 与 phase、value 精确为 `{phase,from:原phase对象,to:新phase对象}` 的决策记录（新 decision_id、evidence 写明用户依据）；update-state 与 staged publish 仅在精确授权时允许该阶段变更，否则返回 ACCEPTED_STATE_CHANGED。
+
+任何新写成 accepted 的阶段都先按真实登记记录重算门禁：`update-state` 用候选状态重跑该阶段检查及其已 accepted 上游，staged publish 在临时发布副本中重跑同一入口；任何非 PASS 检查返回 `ACCEPTANCE_GATE_FAILED` 且不写状态。`state.decisions` 每条记录必须有 decision_id、key、value、scope、source=user、evidence、带时区的 decided_at 与 revision；同 key 按 decided_at 取最新（同刻按记录顺序），值变为空/`withdrawn` 即撤回。`video_model`、`scope/production_requirements/authorization` 与 `storyboard_artifact` 都从这些记录取值；证据字段不能由默认、推测或“继续”代填。
+
+`storyboard_artifact` 的 `value=false` 只确认文字分镜，登记中不得有 `storyboard_panels`。`value=true` 时 `value` 必须是 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`；每个已登记分类型面板的 `panel_coverage.decision_ref` 必须等于该 decision_id，`basis` 必须等于已确认 basis，`selection_kind` 与 `scope_refs` 必须与该记录 selections 中的一项精确一致；确认了范围却没有对应面板文件即失败。决策 scope 可含 `revision`；它与当前 P11 阶段 revision 不符，或同 key 出现更晚的撤回记录时，旧确认失效。
 
 ### 任务资源锚点边界
 
@@ -88,7 +97,9 @@ Agent 按上述责任方法和已有版本/记录机制形成经专业判断的�
 
 ## `check` 命令的实际范围
 
-`python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase PHASE [--workline LINE]` 是当前保留的按需项目检查入口。它读取配置指定的状态文件，检查项目/阶段范围一致性；制作部分检查剧本输入、用户授权与制作范围是否已提供；`storyboard-development`—`ai-production-prompt-development`可按工作线核对上游阶段已登记的accepted产物及依赖记录。缺少证据时返回UNVERIFIED或PARTIAL，不推断内容正确，也不自动推进阶段。
+`python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase PHASE [--workline LINE]` 是当前保留的按需项目检查入口。它读取配置指定的状态文件，检查项目/阶段范围一致性、剧本输入、用户授权与制作范围。对每个已 accepted 的上游阶段（`INPUT_P10`…）不再凭状态自述给 PASS：用实际登记记录递归重算该阶段全部门禁，全部 PASS 才为 PASS，任一 FAIL/UNVERIFIED 传播到下游。当前阶段的工作线检查还包含 P10 记录诊断/依赖、P11 分镜交付决定与面板范围、P12 模型确认与逐段容量、P13 音频源、P14 交付包门禁。缺少证据时返回UNVERIFIED或PARTIAL，不推断内容正确，也不自动推进阶段。
+
+所有返回的诊断至少带 `gate_id`、`field`、`actual`、`limit`、`requirement_source`、`evidence`、`status`、`reason`、`responsible_owner`、`required_method`；缺失事实以 null 和 `*_status:not_structured` 标明，不编造实际值或上限。命名门按运行时机械契约定位；尚未单独命名的旧 code 使用 `RUNTIME-DIAG-<code>` 并由诊断 owner/当前操作技能负责，给出对应 SKILL.md 的阅读要求，不能因此当作通过。
 
 该命令不是旧式全项目验收器，不执行以下工作：逐回正文校勘、完整剧本质量审稿、人物动机/因果判断、镜头空间与动作合理性判断、真实图像/视频/音频效果评价。此类事项由对应阶段专业技能完成。
 

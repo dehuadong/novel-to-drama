@@ -113,11 +113,13 @@
       "gate_id": "P13-AUDIO-SCHEMA",
       "codes": [
         "AUDIO_SOURCE_INVALID",
-        "PACKAGE_STRUCTURE_INVALID"
+        "PACKAGE_STRUCTURE_INVALID",
+        "AUDIO_SOURCE_UNVERIFIED",
+        "NO_AUDIO_RECORDS"
       ],
       "requirement_source": "audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04",
       "responsible_owner": "audio-editing-design",
-      "required_method": "read N2D-P13-M04 and update current record fields",
+      "required_method": "read N2D-P13-M04 and update current audio records; P13 audio release is recomputed from registered sources",
       "judgement": "hard"
     },
     {
@@ -202,11 +204,16 @@
         "ACCEPTED_REVIEW_STATUS_MISMATCH",
         "ACCEPTED_WITHOUT_ARTIFACTS",
         "ACCEPTED_RECHECK_REQUIRED",
-        "ACCEPTED_STATE_CHANGED"
+        "ACCEPTED_STATE_CHANGED",
+        "UPSTREAM_NOT_ACCEPTED",
+        "UPSTREAM_GATE_FAIL",
+        "UPSTREAM_GATE_UNVERIFIED",
+        "ACCEPTANCE_GATE_FAILED",
+        "ACCEPTANCE_WORKLINE_REQUIRED"
       ],
       "requirement_source": "storyboard-director/SKILL.md phase acceptance",
       "responsible_owner": "storyboard-director/drama-director",
-      "required_method": "validate accepted/evidence pairing; for accepted withdrawal/reopen require fresh source=user reopen_<phase> decision with exact from/to",
+      "required_method": "recompute each upstream phase from actual registered records; only PASS unlocks; withdrawn authorization is required to change accepted state",
       "judgement": "partial"
     },
     {
@@ -222,11 +229,22 @@
     {
       "gate_id": "P11-STORYBOARD-DECISION",
       "codes": [
-        "NEEDS_DECISION"
+        "NEEDS_DECISION",
+        "STORYBOARD_DECISION_REQUIRED",
+        "STORYBOARD_DECISION_INVALID",
+        "STORYBOARD_SCOPE_REQUIRED",
+        "STORYBOARD_ARTIFACT_UNCONFIRMED",
+        "STORYBOARD_DECISION_REVISION_STALE",
+        "PANEL_COVERAGE_DECISION_MISMATCH",
+        "PANEL_COVERAGE_BASIS_MISMATCH",
+        "PANEL_COVERAGE_SCOPE_MISMATCH",
+        "PANEL_COVERAGE_FILE_MISSING",
+        "PANEL_COVERAGE_DUPLICATED",
+        "PANEL_COVERAGE_REQUIRED"
       ],
       "requirement_source": "storyboard-development/SKILL.md#N2D-P11-T04",
       "responsible_owner": "storyboard-director",
-      "required_method": "read N2D-P11-T04 delivery-scope confirmation and use recorded source=user evidence",
+      "required_method": "read N2D-P11-T04 delivery-scope confirmation; match each panel_coverage decision_ref/basis/scope_refs to the live source=user decision",
       "judgement": "hard"
     },
     {
@@ -249,6 +267,58 @@
       "requirement_source": "shot-prompt-design/references/model-adapters.md#N2D-P12-M01",
       "responsible_owner": "shot-prompt-design",
       "required_method": "read N2D-P12-M01/M02 capacity evidence and complete required facts",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P14-DELIVERY-PACKAGE-RELEASE",
+      "codes": [
+        "NO_DELIVERY_MANIFESTS",
+        "PACKAGE_GATE_UNVERIFIED"
+      ],
+      "requirement_source": "ai-production-prompt-development/SKILL.md#N2D-P14-T05",
+      "responsible_owner": "ai-production-prompt-development",
+      "required_method": "read N2D-P14-M05 and supply a registered delivery_manifest whose package gates pass",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "DECISION-RECORD-SCHEMA",
+      "codes": [
+        "DECISIONS_INVALID",
+        "DECISION_ID_REQUIRED",
+        "DECISION_ID_DUPLICATE",
+        "DECISION_SOURCE_NOT_USER",
+        "DECISION_KEY_REQUIRED",
+        "DECISION_SCOPE_REQUIRED",
+        "DECISION_SCOPE_MISMATCH",
+        "DECISION_EVIDENCE_REQUIRED",
+        "DECISION_TIME_INVALID",
+        "DECISION_REVISION_REQUIRED"
+      ],
+      "requirement_source": "storyboard-director/SKILL.md#用户决策记录",
+      "responsible_owner": "storyboard-director",
+      "required_method": "read the user-decision record contract and record the actual source=user evidence, project/phase/workline scope and revision",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "P12-DIALOGUE-SOURCE",
+      "codes": [
+        "P12_DIALOGUE_NOT_IN_SCRIPT",
+        "P12_DIALOGUE_SOURCE_SPEAKER_MISMATCH",
+        "P12_DIALOGUE_SOURCE_UNVERIFIED"
+      ],
+      "requirement_source": "shot-prompt-design/SKILL.md#N2D-P12-T03",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "read N2D-P12-M07 and preserve original dialogue attributed to the same speaker in the approved script",
+      "judgement": "hard"
+    },
+    {
+      "gate_id": "DIAGNOSTIC-FIELD-CONTRACT",
+      "codes": [
+        "DIAGNOSTIC_FIELD_CONTRACT"
+      ],
+      "requirement_source": "storyboard-director/references/production-cli.md#check-命令的实际范围",
+      "responsible_owner": "storyboard-director",
+      "required_method": "read the CLI diagnostic contract and keep all required diagnostic fields, explicit null markers and the owning skill method",
       "judgement": "hard"
     }
   ]

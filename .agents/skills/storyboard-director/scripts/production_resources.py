@@ -306,9 +306,13 @@ def resolve_video_model(explicit_key=None, *, explicit_source="task_explicit", p
         spec = project_config["production_spec"]
         if "video_model" in spec:
             reference = spec["video_model"]
-            if (not isinstance(reference, dict) or set(reference) != {"model_key", "source"}
+            if (not isinstance(reference, dict)
+                    or not {"model_key", "source"} <= set(reference)
+                    or set(reference) - {"model_key", "source", "decision_id"}
                     or not isinstance(reference["model_key"], str) or not reference["model_key"].strip()
-                    or reference["source"] not in ("confirmed", "default_execution_path")):
+                    or reference["source"] not in ("confirmed", "default_execution_path")
+                    or ("decision_id" in reference and (
+                        not isinstance(reference["decision_id"], str) or not reference["decision_id"].strip()))):
                 raise ConfigError("INVALID_PROJECT_VIDEO_MODEL", "production_spec.video_model")
             sources.append({"source": "project_" + reference["source"], "key": reference["model_key"]})
     if explicit_key is not None:
@@ -493,7 +497,7 @@ def match_video_requirements(requirements, capabilities, *, source="task_context
             "checks": checks, "diagnostics": diagnostics}
 
 
-def resolve_video_payload(payload, *, project_config=None):
+def resolve_video_payload(payload, *, project_config=None, decisions=None):
     """Inherit a model into an ephemeral segment, never into the caller's source data."""
     segment = payload.get("segment")
     if not isinstance(segment, dict):
@@ -502,6 +506,9 @@ def resolve_video_payload(payload, *, project_config=None):
         raise ConfigError("INVALID_MODEL_KEY", "segment.model_key")
     selection = resolve_video_model(segment.get("model_key"), explicit_source="segment_explicit",
                                     project_config=project_config)
+    if project_config is not None and isinstance((project_config.get("production_spec") or {}).get("video_model"), dict):
+        from production_decisions import require_video_model_decision
+        require_video_model_decision(project_config, decisions)
     if selection["key"] is not None:
         payload = {**payload, "segment": {**segment, "model_key": selection["key"]}}
     # Compiled/checked delivery metadata needs provenance, not a second stored capability record.
@@ -557,12 +564,19 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     for key, choices in entry.get("optional_context_choices", {}).items():
         if key in context and not any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
             raise ConfigError("INVALID_CONTEXT", key)
-    if task_id == "N2D-P11-T04" and project_config is not None:
+    # The CLI always supplies a decision list (possibly empty), so this also
+    # covers invocations without a project config: a direct boolean in
+    # --context is never sufficient user-confirmation evidence.
+    if task_id == "N2D-P11-T04" and (project_config is not None or decisions is not None or decision_scope is not None):
         from production_decisions import decision_for
-        scope_filter = {"project": project_config.get("production_project_id")}
+        scope_filter = {"phase": "P11"}
+        if project_config is not None:
+            scope_filter["project"] = project_config.get("production_project_id")
         scope_filter.update(decision_scope or {})
         decision = decision_for(decisions or [], "storyboard_artifact", scope_filter)
-        if decision is None or decision.get("value") is not context.get("storyboard_artifact"):
+        value = decision.get("value") if decision is not None else None
+        choice = value.get("storyboard_artifact") if isinstance(value, dict) else value
+        if decision is None or choice is not context.get("storyboard_artifact"):
             raise ConfigError("NEEDS_DECISION", "storyboard_artifact: recorded source=user decision required")
     if task_id in {"N2D-P10-T03", "N2D-P10-T05"} and context.get("character_board") == "char-8":
         if context.get("identity_master_state") not in ("existing", "planned"):
@@ -587,6 +601,9 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
         if project_config is not None and not isinstance(
                 project_config.get("production_spec", {}).get("video_model"), dict):
             raise ConfigError("NEEDS_DECISION", "video_model: record the user-confirmed project model in production_spec.video_model")
+        if project_config is not None:
+            from production_decisions import require_video_model_decision
+            require_video_model_decision(project_config, decisions)
         model_result["adapter_selection"] = selection
         model_result["capacity_match"] = match_video_requirements(
             context.get("video_requirements", {}), selection["capabilities"], model_key=selection["key"])

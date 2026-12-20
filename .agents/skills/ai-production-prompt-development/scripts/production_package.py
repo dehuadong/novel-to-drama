@@ -82,6 +82,7 @@ def _entry_kind(entry):
     return entry.get("kind") or ((entry.get("payload") or {}).get("kind") if isinstance(entry.get("payload"), dict) else None)
 
 
+@contract_result
 def validate_continuity_review(review, catalog, scope):
     """Mechanical checks for an explicit, ordered pair review; not artistic judgement."""
     diagnostics = []
