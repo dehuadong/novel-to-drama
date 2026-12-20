@@ -76,6 +76,26 @@ P10 仍以 `P10-assets/<WL>/...` 为工作线共享层，不按集复制身份�
 
 `权威源` 写实际采用的规范技能 ID、完整任务 ID、资源相对路径与 Markdown 标题中的稳定章节标识（如 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M01`，标题为角色声音基准）。全篇共用的方法写文件头，某一节/对象单独用了其他方法就在该节旁写；不登记未用过的专业或整场协调，不用裸编号或当前工作目录的物理路径。`输入来源` 写实际读到的剧本/上游对象与 revision、范围（不重抄机器 uses）。`资产引用` 只写确实使用/计划的稳定图号、名称、职责及状态。
 
+
+
+**类型信息的机械检查词项。** 下文每类产物另在文档头的 `类型信息：` 行写明本类专属信息。脚本只核对可确定的词项存在（同组任一词可表达），不判专业充分性；缺失或整行只在模型提示词块内不得通过。
+
+| 产物类别的 kind | 类型信息行至少涵盖的词项组（每组需出现一个） |
+|---|---|
+| asset_inventory | 范围/批次/场次；剧本；版本；复用/取用 |
+| style_baseline | 选型/转译；已选/卡；版本；媒介；确认；例外 |
+| asset_supplement | 模板/方法；剧本；设计；继承/母版/变体；参考；状态 |
+| asset_supplement 白模 | 触发/WB；入口/来源；继承/不继承 |
+| storyboard | DIR/CAM/BLOCK/ACT/EDIT/REAL/MARTIAL/FANTASY 等专业；剧本；版本 |
+| storyboard_panels | 类型；用途；验证/核验；不能验证/不验证/盲区；投喂 |
+| professional_review | 被审；版本；判据/方法；证据；结论；责任/复验 |
+| generation_segments | 生成段；场/镜/相位；版本；模型；画幅；模式 |
+| reference_plan | UNIT；inventory/上游；版本；范围 |
+| previs_prompt | 生成段；镜；版本；用途；验证；盲区；不进入 |
+| audio_editing_plan voice-profiles | N2D-P13-T01；N2D-P13-M01；说话身份；覆盖；剧本；风格；音频 |
+| audio_editing_plan UNIT-audio | UNIT/段；版本；生成声；后期；切点；音乐；听审 |
+| delivery_manifest/delivery_review | 范围；冻结；被审；机械；专业；媒体；未决 |
+
 | 产物 | 本类须补充的文档头信息 |
 |---|---|
 | `visual-asset-prompt-design` inventory | 批次/场次范围、剧本版本与取用规则、已有资产复用边界。 |

@@ -1777,7 +1777,7 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
         header_path = root / relative
         if not header_path.is_file():
             _p12("P12_UNIT_DELIVERY_INCOMPLETE", relative)
-        problems = artifact_provenance_issues(header_path.read_text(encoding="utf-8"))
+        problems = artifact_provenance_issues(header_path.read_text(encoding="utf-8"), label, relative)
         if problems:
             _p12("P12_PROVENANCE_HEADER_INVALID", label + ": " + "; ".join(problems[:6]))
 

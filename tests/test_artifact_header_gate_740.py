@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tests"))
 sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
 import test_p12_deliverable_contract as base
-from production_provenance import artifact_provenance_issues
+from production_provenance import artifact_provenance_issues, _TYPE_REQUIREMENTS
 
 
 def sha(text):
@@ -91,6 +91,50 @@ class ProvenanceHeaderGateTests(unittest.TestCase):
         self.assertEqual(checks[0]["status"], "FAIL")
         self.assertEqual(checks[0]["diagnostic"]["code"], "ARTIFACT_PROVENANCE_HEADER_INVALID")
         self.assertIn("p10-style", checks[0]["artifacts"])
+
+
+class TypedProvenanceRequirementTests(unittest.TestCase):
+    def test_every_artifact_category_requires_its_own_type_information(self):
+        cases = [
+            ("asset_inventory", "", "inventory"),
+            ("style_baseline", "", "style"),
+            ("asset_supplement", "P10-assets/a/scenes.md", "asset_prompt"),
+            ("asset_supplement", "P10-assets/a/white-blocks.md", "white_block"),
+            ("storyboard", "", "storyboard"),
+            ("storyboard_panels", "", "panels"),
+            ("professional_review", "", "review"),
+            ("generation_segments", "", "video"),
+            ("reference_plan", "", "wiring"),
+            ("previs_prompt", "", "previs"),
+            ("audio_editing_plan", "P13-audio-prompts/a/voice-profiles.md", "voice"),
+            ("audio_editing_plan", "P13-audio-prompts/a/EP0001-audio.md", "unit_audio"),
+            ("delivery_manifest", "", "delivery"),
+            ("delivery_review", "", "delivery"),
+        ]
+        base = ("> 权威源：shot-prompt-design / N2D-P12-T05 → "
+                "shot-prompt-design/references/video-prompt-template.md 的 N2D-P12-M05\n"
+                "> 输入来源：storyboard-development SC000001 revision r1\n")
+        for kind, path, category in cases:
+            with self.subTest(category=category):
+                typed = " ".join(group[0] for group in _TYPE_REQUIREMENTS[category])
+                text = base + "> 类型信息：" + typed + "\n"
+                self.assertEqual(artifact_provenance_issues("# 题\n\n" + text, kind, path), [])
+                issues = artifact_provenance_issues("# 题\n\n" + base, kind, path)
+                self.assertTrue(any("类型信息" in issue for issue in issues), issues)
+                removed = artifact_provenance_issues("# 题\n\n" + base + "> 类型信息：范围 版本\n", kind, path)
+                self.assertTrue(removed, (kind, category))
+
+    def test_cli_check_rejects_missing_type_specific_information(self):
+        case = ProvenanceHeaderGateTests()
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        case.edit_document("p10-style", lambda text: "\n".join(
+            line for line in text.splitlines() if not line.startswith("> 类型信息")))
+        proc = base.run_cli("check", "--config", case.config, "--phase", "P10", "--workline", base.WL)
+        out = json.loads(proc.stdout)
+        check = next(c for c in out["result"]["checks"] if c["id"] == "ARTIFACT_PROVENANCE_HEADER")
+        self.assertEqual(check["status"], "FAIL")
+        self.assertIn("类型信息", check["diagnostic"]["detail"])
 
 
 if __name__ == "__main__":

@@ -16,3 +16,7 @@
 ## 范围与未覆盖
 
 已接入 P12 注册最终交付和 production check 的 P10—P14 工作线 artifact 文档；只验证共用头字段、引用任务及锚点，不逐类验证此前的类型专属字段或专业内容充分性。旧项目不回写；story10 未改。文档头是交付合规门，不等于专业质量或媒体验收通过。
+
+### 类型专属信息（已接入）
+
+`artifact_provenance_issues(text, artifact_kind, path)` 按 artifact kind/path（包括 voice-profiles 与 UNIT-audio、白模与普通出图）检查必需的 `类型信息` 行及词项组；完整词项表在 p0-production-contract 的「类型信息的机械检查词项」。覆盖五技能全部正式类别：P10 inventory/style/asset/白模；P11 场分镜/panel/专业审查；P12 video/wiring/previs；P13 voice-profiles/UNIT-audio；P14 delivery/review。此处仍是词项存在性检查，不替代专业判断。
