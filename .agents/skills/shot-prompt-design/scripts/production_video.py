@@ -1544,21 +1544,31 @@ def _speaker_identities(rows):
 
 
 def _speaker_at(prefix, identities):
+    """Prefer the named speaker in the last clause; ignore named addressees.
+
+    Inline beats say e.g. "林晚……朝周砚说：". The addressee after 朝/向/对
+    is not the speaker; a different name in the last clause (e.g. "A看B，B说：")
+    is. If the last clause has no eligible name, fall back to the earliest
+    eligible name rather than a later listener mention.
+    """
+    import re
     candidates = []
     for identity_id, names in identities.items():
         for name in names:
-            position = prefix.find(name)
-            if position >= 0:
-                candidates.append((position, -len(name), identity_id))
+            for match in re.finditer(re.escape(name), prefix):
+                before = prefix[max(0, match.start() - 6):match.start()]
+                if re.search(r"(?:朝|向|对|跟|同|冲|望着|望向|看向|看着|盯着)\s*$", before):
+                    continue
+                candidates.append((match.start(), len(name), identity_id))
     if not candidates:
         return None
-    candidates.sort()
-    best = candidates[0]
-    if any(item[0] == best[0] and item[1] == best[1] and item[2] != best[2]
-           for item in candidates[1:]):
+    last_boundary = max((prefix.rfind(ch) for ch in "。；！？，,;！？\n"), default=-1)
+    local = [item for item in candidates if item[0] > last_boundary]
+    pool = local or candidates
+    best = min(pool, key=lambda item: (item[0], -item[1]))
+    if any(item[0] == best[0] and item[1] == best[1] and item[2] != best[2] for item in pool):
         return None
     return best[2]
-
 
 def _expected_voice_row(payload, rows):
     for key in ("voice_profile_ref", "speaker_ref"):

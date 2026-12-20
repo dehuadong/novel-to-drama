@@ -67,6 +67,8 @@
 
 2v. **G-06 scope（本轮）**：task的storyboard_artifact决策匹配从项目级扩大到decision_scope；CLI读state decisions时传phase=P11和有值时workline。决策scope不含或不匹配phase/workline即NEEDS_DECISION，新增workline不符负例。
 
+2w. **V-10 说话人归因（本轮部分）**：_speaker_at不再取全文最早名字；先排除“朝/向/对/跟/同/冲/望着/望向/看向/看着/盯着”后的受话者，优先最后分句的候选说话人，最后分句无候选时回退最早候选；并加“朝周砚说仍算林晚”“A看B，B说选B”正反例。原文仅查substring及source定位仍待。
+
 3. **统一诊断字段（仍未完成）**：已修项新增的错误/警告需按设计 §2.1 补 gate_id、field、actual、limit、requirement_source、evidence、responsible_owner、required_method。不得把旧 {code,detail} 当达标。
 4. **门禁登记表（仍未完成）**：逐 gate 记录权威文档锚点、实现函数、阈值/算法来源、测试名称与判定层级；解决设计 §5 的防漂移。
 5. **用户决策凭证（仍未完成）**：decision_id/key/value/scope/source=user/evidence/decided_at/revision 与 accepted 重算属尚未实施的 G-02/G-05/G-06/G-08/R-04；目前不能称用户锁已完成。

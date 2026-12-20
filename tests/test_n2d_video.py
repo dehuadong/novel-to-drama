@@ -927,3 +927,18 @@ class PhaseTimecodeTests(unittest.TestCase):
         self.assertEqual(error.exception.code, "P12_PHASE_TIMECODE_MISSING")
         line["subject"] = "镜内相位 00:01.000–00:02.000：@甲松手。@甲说话 3.2–5.6s：“请坐。”"
         self.assertEqual(validate_timeline_mapping([line], shot_map, 6000)["shots"], 1)
+
+
+
+class SpeakerAttributionTests(unittest.TestCase):
+    def test_named_addressee_does_not_steal_dialogue(self):
+        from production_video import _speaker_at
+        identities = {"v1": {"林晚"}, "v2": {"周砚"}}
+        self.assertEqual(_speaker_at("林晚克制而急切，朝周砚说：", identities), "v1")
+        self.assertEqual(_speaker_at("林晚伸手去拉周砚，急声朝他喊：", identities), "v1")
+
+    def test_last_clause_named_speaker_wins_over_earlier_listener(self):
+        from production_video import _speaker_at
+        identities = {"v1": {"林晚"}, "v2": {"周砚"}}
+        self.assertEqual(_speaker_at("林晚先看向周砚，周砚接着说：", identities), "v2")
+        self.assertEqual(_speaker_at("林晚看周砚，周砚低声说：", identities), "v2")
