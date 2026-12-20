@@ -886,6 +886,123 @@ class WhiteBlockContractTests(unittest.TestCase):
         (self.root / "production-state.json").write_text(
             json.dumps(self.state, ensure_ascii=False), encoding="utf-8", newline="\n")
 
+    def paired_text(self, aid):
+        return (self.root / self.artifact(aid)["path"]).read_text(encoding="utf-8")
+
+    def test_planned_and_mounted_slots_do_not_change_figure_six(self):
+        def set_mount(**fields):
+            def update(obj):
+                plan = obj["records"][0]["data"]["reference_plan"]
+                item = next(i for i in plan if i["logical_id"] == "WHITE-ENTRY")
+                item.update(fields)
+            self.rewrite("p12-wiring", mutate=update)
+
+        planned = self.compile_video()["result"]["prompt"]
+        self.assertIn("@图片6", planned)
+        set_mount(actual_slot="slot-2")
+        self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "UNVERIFIED_MOUNT_CLAIM")
+        set_mount(status="mounted")
+        self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "MOUNT_EVIDENCE_REQUIRED")
+        set_mount(mount_evidence="fixture:slot-2")
+        text = self.paired_text("p12-wiring").replace("动态 | 待制作 | 未挂载 |", "动态 | 已挂载 | slot-3 |")
+        self.rewrite("p12-wiring", md_text=text)
+        self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "P12_WIRING_BINDING_MISMATCH")
+        text = text.replace("slot-3", "slot-2")
+        self.rewrite("p12-wiring", md_text=text)
+        self.assertEqual(self.compile_video()["result"]["prompt"], planned)
+
+    def test_wb06_handoff_invalidates_old_target_only_after_event(self):
+        from production_records import require_matching_white, white_state_at
+        from production_state import Error
+
+        path = self.root / self.artifact("p10-white")["record_path"]
+        empty, standing = [r["data"] for r in json.loads(path.read_text(encoding="utf-8"))["records"]]
+        white = standing["white_block"]
+        prop = white["prop_positions"][0]
+        first, second = white["occupants"]
+        prop["holder_ref"] = first["identity_ref"]
+        prop["position"] = "手中"
+        first["held_prop_refs"] = [prop["prop_ref"]]
+        entry = {k: deepcopy(white[k]) for k in ("scene_ref", "geometry_anchors", "occupants", "prop_positions")}
+        for actor in entry["occupants"]:
+            del actor["marker_color"]
+        require_matching_white(dict(entry, occupants=[], prop_positions=[]), empty)
+        board = {"entry_state": entry, "ordered_shots": [
+            {"shot_id": shot, "phase_ids": []} for shot in ("wide", "reverse", "after")],
+            "state_events": []}
+        for order, (subject, field, before, after) in enumerate([
+            (prop["prop_ref"], "holder_ref", first["identity_ref"], second["identity_ref"]),
+            (first["identity_ref"], "held_prop_refs", [prop["prop_ref"]], []),
+            (second["identity_ref"], "held_prop_refs", [], [prop["prop_ref"]]),
+        ]):
+            board["state_events"].append({
+                "shot_or_phase_ref": {"kind": "shot", "id": "reverse"}, "story_order": order,
+                "instance_ref": subject["record_id"], "changes": {field: {"from": before, "to": after}}})
+
+        def state(shot):
+            return white_state_at(board, {"shot_ref": shot, "source_interval": {"start_ms": 0}})
+
+        for shot in ("wide", "reverse"):
+            require_matching_white(state(shot), standing)
+        changed = state("after")
+        self.assertEqual(changed["prop_positions"][0]["holder_ref"], second["identity_ref"])
+        with self.assertRaises(Error) as error:
+            require_matching_white(changed, standing)
+        self.assertEqual(error.exception.code, "WHITE_BLOCK_ENTRY_STATE_MISMATCH")
+        require_matching_white(state("wide"), standing)
+
+    def test_wb06_supplement_and_resume_original_segment(self):
+        def change_entry(obj):
+            board = obj["records"][0]["data"]
+            board["white_block_check"]["trigger_codes"] = ["WB06"]
+            for key in ("entry_state", "exit_state"):
+                board[key]["prop_positions"][0]["position"] = "中央木桌东侧"
+
+        self.rewrite("p11-board", mutate=change_entry)
+        self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "WHITE_BLOCK_TRIGGER_LOST")
+
+        def update_segment(obj, target):
+            segment = next(r["data"] for r in obj["records"] if r["kind"] == "generation_segment")
+            segment["white_block_checks"][0].update(trigger_codes=["WB06"], entry_white_ref=target)
+
+        self.rewrite("p12-video", mutate=lambda obj: update_segment(obj, ref("p10-white", "SCENE-1-BLOCK")))
+        self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "WHITE_BLOCK_ENTRY_STATE_MISMATCH")
+        new_ref = ref("p10-white", "SCENE-1-EAST")
+        heading = "图7｜渡口茶棚｜初始站位白模"
+
+        def add_target(obj):
+            target = deepcopy(obj["records"][-1])
+            target["id"] = new_ref["record_id"]
+            target["locator"]["heading"] = heading
+            block = target["data"]["white_block"]
+            block["state_key"] = "entry-east"
+            block["prop_positions"][0]["position"] = "中央木桌东侧"
+            obj["records"].append(target)
+
+        def register(obj):
+            inventory = obj["records"][0]["data"]
+            inventory["white_block_checks"][0]["trigger_codes"] = ["WB06"]
+            inventory["image_figures"].append({"figure_number": 7, "image_target_ref": new_ref, "state": "active"})
+
+        old = self.paired_text("p10-white")
+        self.rewrite("p10-white", mutate=add_target, md_text=old + f"\n## {heading}\n\n账簿在中央木桌东侧。\n")
+        self.rewrite("p10-inventory", mutate=register,
+                     md_text=self.paired_text("p10-inventory") + "\n图7｜渡口茶棚｜初始站位白模\n")
+        video = self.paired_text("p12-video").replace("@图片6", "@图片7").replace("账簿在桌面中央", "账簿在中央木桌东侧")
+        self.rewrite("p12-video", mutate=lambda obj: update_segment(obj, new_ref), md_text=video)
+        self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "WHITE_BLOCK_WIRING_MISSING")
+
+        def rewire(obj):
+            item = next(i for i in obj["records"][0]["data"]["reference_plan"] if i["logical_id"] == "WHITE-ENTRY")
+            item.update(ref=new_ref, figure_number=7)
+
+        self.rewrite("p12-wiring", mutate=rewire, md_text=self.paired_text("p12-wiring").replace("图6", "图7"))
+        result = self.compile_video()["result"]
+        self.assertEqual(result["p12_contract"]["figure_numbers"], [1, 2, 3, 4, 7])
+        self.assertIn("@图片7", result["prompt"])
+        self.assertNotIn("@图片6", result["prompt"])
+        self.assertTrue(self.paired_text("p10-white").startswith(old))
+
     def test_white_block_entry_compiles_with_stable_figure_and_color_binding(self):
         out = self.compile_video()["result"]
         self.assertEqual(out["p12_contract"]["status"], "OK")

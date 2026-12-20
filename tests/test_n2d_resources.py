@@ -55,6 +55,27 @@ def task_with_context(task_id, context=None):
 
 
 class ResourceTests(unittest.TestCase):
+    def test_figure_supplement_and_video_handoff_resources(self):
+        def bodies(key, **context):
+            return {item["id"]: item["content"] for item in task_with_context(key, context)["resources"]}
+
+        assets = bodies("N2D-P10-T04", scene_design=True, empty_white=True, standing_white=True)
+        board = bodies("N2D-P11-T02", complex_space=True)
+        wiring = bodies("N2D-P12-T02")["n2d-p12-m03"]
+        video = bodies("N2D-P12-T03")
+        check = assets["n2d-p10-white-check"]
+        self.assertEqual(check, board["n2d-p10-white-check"])
+        self.assertIn("缺匹配目标由原任务调用 N2D-P10-T04 增补并登记", check)
+        self.assertIn("大于历史最大已分配号", assets["n2d-p10-figure-register"])
+        self.assertIn("entry_white_ref", video["n2d-p12-m06"])
+        for body in (assets["n2d-p10-m07"], wiring, video["n2d-p12-m05"]):
+            for term in ("@图片N", "actual_slot", "未挂载"):
+                self.assertIn(term, body)
+        self.assertIn("独立母版，无参考图", assets["n2d-p10-m07"])
+        self.assertIn("仅当用户明确本工作线本次纯文生视频且不引用任何图像", assets["n2d-p10-m07"])
+        self.assertIn("仅用户明确批准纯文生视频", video["n2d-p12-m05"])
+        self.assertIn("已有图号不删除", video["n2d-p12-m05"])
+
     def test_white_check_shared_by_director_and_independent_block(self):
         rid = "n2d-p10-white-check"
         check = resource(rid)["content"]
