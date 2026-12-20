@@ -130,3 +130,7 @@
 ## 首段盲读记录
 
 按 [SEG000001 样稿与盲读验收](../research/feed-translation-738-seg1-review.md)，重译样稿通过机械门禁，可独立复述 12 镜；盲读者同时发现风向、步距、机位措辞等源稿歧义。该段内容验收未通过，按专业源回退；不修改 story10。样稿仅作研究证据，不是作品产物。
+
+### 验收前置：模型与时长容量
+
+文本盲读前必须先按已确认 `model_key` 核对逐项 capacity_match：模型未确认、容量 unknown/not_evaluated 或 `planned_generation_duration_ms` 超过 `max_duration_seconds`，均不得标内容验收通过。Seedance 2.5 登记上限30s（HappyWan 登记45s，来源待独立核验）；超限时按 N2D-P12-M02 在合法镜/相位边界重分段并重算时码、对白窗、接线与声画边界，不截正文或删事实。2026-12-20 对 story10 的 SEG000001 盲读首轮漏了此项，补核详见 [首段验收记录](../research/feed-translation-738-seg1-review.md)。
