@@ -32,6 +32,80 @@ def p10_context(task_id, context=None):
 
 
 class P10Resources(unittest.TestCase):
+    def test_template_rules_belong_to_the_selected_object(self):
+        import production  # Register specialist modules for standalone test discovery.
+        from production_templates import IDS, compile_template
+        rules = {
+            "CHAR-4": "四格单脸规则", "CHAR-8": "八格右侧五格",
+            "GROUP-3": "不复制同一张脸",
+            "SCENE-MASTER": "场景模板编译规则", "SCENE-5": "场景模板编译规则",
+            "PROP-1": "道具模板编译规则", "PROP-4": "道具模板编译规则",
+            "WHITE-EMPTY": "白模编译规则", "WHITE-BLOCK": "白模编译规则",
+        }
+        details = {
+            "CHAR-4": "不刻画清晰五官", "CHAR-8": "⑦双手与指节",
+            "GROUP-3": "群像三格", "SCENE-MASTER": "单幅空间",
+            "SCENE-5": "可见范围及遮挡", "PROP-1": "按结构和信息面选单幅",
+            "PROP-4": "关键背面替换一个格位", "WHITE-EMPTY": "空场无人",
+            "WHITE-BLOCK": "动态路径图外记录",
+        }
+        self.assertEqual(set(rules), IDS)
+        for name, own in rules.items():
+            with self.subTest(template=name):
+                body = resource("n2d-p10-tpl-" + name.lower())["content"]
+                for marker in set(rules.values()) - {own}:
+                    self.assertNotIn(marker, body)
+                self.assertIn(own, body)
+                self.assertIn(details[name], body)
+                self.assertEqual(body.count("```text"), 1)
+                self.assertTrue(compile_template(name)["slots"])
+                if name.startswith("WHITE"):
+                    self.assertIn("N2D-P10-WHITE-CHECK", body)
+                    self.assertIn("P10-T04/T05", body)
+
+    def test_p11_white_block_reads_standing_rules_directly(self):
+        cases = [("N2D-P11-T02", "complex_space")]
+        cases.extend((f"N2D-P11-{pack}-T0{n}", "white_block")
+                     for pack in ("BLOCK", "EDIT") for n in (1, 2, 3))
+        for key, flag in cases:
+            for enabled in (False, True):
+                with self.subTest(task=key, enabled=enabled):
+                    items = task(key, context={flag: enabled})["resources"]
+                    bodies = {i["id"]: i["content"] for i in items if i["id"].startswith("n2d-p10-tpl-")}
+                    self.assertEqual(set(bodies), {"n2d-p10-tpl-white-block"} if enabled else set())
+                    if enabled:
+                        self.assertIn("动态路径图外记录", bodies["n2d-p10-tpl-white-block"])
+
+    def test_layout_review_static_and_mixed_routes(self):
+        for n in (4, 5):
+            key = f"N2D-P10-T0{n}"
+            for flags, templates in [
+                ({}, set()), ({"static_vfx": True}, set()),
+                ({"scene_master": True}, {"scene-master"}),
+                ({"prop_single": True}, {"prop-1"}),
+                ({"prop_four": True}, {"prop-4"}),
+                ({"empty_white": True}, {"white-empty"}),
+                ({"standing_white": True}, {"white-block"}),
+                ({"scene_five": True, "prop_four": True, "empty_white": True, "standing_white": True},
+                 {"scene-5", "prop-4", "white-empty", "white-block"}),
+            ]:
+                with self.subTest(task=key, flags=flags):
+                    items = task(key, context=p10_context(key, flags))["resources"]
+                    prefix = "n2d-p10-tpl-"
+                    self.assertCountEqual([i["id"][len(prefix):] for i in items if i["id"].startswith(prefix)],
+                                          templates)
+                    bodies = {i["id"]: i["content"] for i in items}
+                    common = bodies["n2d-p10-m03"]
+                    self.assertIn("出稿核对", common)
+                    self.assertNotIn("八格右侧五格", common)
+                    if flags.get("static_vfx"):
+                        self.assertIn("不强制宫格", common)
+                        self.assertIn("环境反馈", bodies["n2d-p10-m05"])
+            ctx = p10_context(key)
+            del ctx["prop_single"]
+            with self.assertRaises(ConfigError):
+                task(key, context=ctx)
+
     def test_style_and_identity_sections_reach_their_own_end(self):
         path = ROOT / ".agents/skills/visual-asset-prompt-design/references/visual-style-and-character-assets.md"
         source = path.read_text(encoding="utf-8")
