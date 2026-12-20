@@ -26,18 +26,20 @@ extract 返回候选槽、卡版本、条件、风险、替代技法和适用分
 |道具：N2D-P10-M05|媒介成像、工艺与材质表现、固有色彩及细节清晰度|用途、实体结构、连接、比例、铭文、当前状态；N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4 的中性背景、照明与格位|
 |静态特效：N2D-P10-M05、N2D-P10-M06|已确认特效的静态形态、色彩、透明度、边缘与环境光反馈|剧情机制、作用对象、范围及状态；不把候选特效当作剧情事实，不写运动过程|
 |群像：N2D-P10-M02、N2D-P10-M03|统一媒介、制式材质表现及自然个体差异|群体身份、人数、服装制式；N2D-P10-TPL-GROUP-3 的版式|
-|白模：N2D-P10-M08|仅采用有助于几何辨识的表达方法|N2D-P10-TPL-WHITE-EMPTY、N2D-P10-TPL-WHITE-BLOCK 的正交轴测、灰白素模、几何及角色识别色；不继承最终成像、剧情光、纹理及色彩|
+|白模：N2D-P10-M08|几何与照明服从模板，空场无人，站位人偶用逐人唯一识别色|N2D-P10-TPL-WHITE-EMPTY、N2D-P10-TPL-WHITE-BLOCK 的正交轴测、灰白素模、几何与均匀照明；不继承最终成像、剧情光、纹理及色彩|
 
 ### 实际转译记录
 
-图外记录已确认卡标识及版本、适用媒介分支、资产对象、实际采用的候选槽、对应专业转译结果及正文落点；不适用项记录必要的取舍理由，不要求逐槽采用。转译结果必须结合真实资产事实写成可见描述，不能以导演名或卡片全文代替。衍生目标按 `visual-asset-prompt-design/references/master-reference-derivative-prompt-examples.md#N2D-P10-M10` 只补充母版未承载或本次改变的风格表现；稳定成像要求通过参考继承，不机械重复。`visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 负责交付与编译记录；`storyboard-development`—`ai-production-prompt-development` 按实际阶段职责继承已确认基准及有依据的变化，而非重新选择风格。
+P10-T02 确认选卡后，按 N2D-P10-M09 在 `style.md` 记录卡标识、版本、适用媒介分支及每个候选槽的取舍。采用项标明正文定位，不适用项写具体理由与替代技法。逐槽评估不要求全部采用。
+
+单次编译按资产或生成目标取用已确认基准，图外证据仅记录本次实际采用且在正文落地的候选槽，不复制选卡清单。转译结果必须结合真实资产事实写成可见描述，不能以导演名或卡片全文代替。衍生目标按 `visual-asset-prompt-design/references/master-reference-derivative-prompt-examples.md#N2D-P10-M10` 只补充母版未承载或本次改变的风格表现；稳定成像要求通过参考继承，不机械重复。`visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 负责交付与编译记录；`storyboard-development`—`ai-production-prompt-development` 按实际阶段职责继承已确认基准及有依据的变化，而非重新选择风格。
 
 ## 跨阶段编译与验收接口
 
-- `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 交付编译使用 `style_ref`（id、version，适用时 branch、hybrid_roles，可选 sha256）；`style_translation` 为图外证据列表，每项包含 candidate_slot、candidate、translated_text、reason。转译证据必须具有明确 style_ref，且仅用于视觉编译；候选必须属于实际卡及阶段，转译文字必须出现在正文，理由不进入投喂正文。EVIDENCE_MATCHED 仅表示机械匹配；EVIDENCE_MISSING 不表示已验收。
+- `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 交付编译使用 `style_ref`（id、version，适用时 branch、hybrid_roles，可选 sha256）；`style_translation` 为图外证据列表，每项包含 candidate_slot、candidate、translated_text、reason。转译证据必须具有明确 style_ref，且仅用于视觉编译；候选必须属于实际卡及阶段，转译文字必须出现在正文，理由不进入投喂正文。已指定 `style_ref` 的图像、预演、视频编译中，提交证据须用非空列表。EVIDENCE_MATCHED 仅表示机械匹配，未提交证据为 EVIDENCE_MISSING。两者的 `semantic_status` 均为 NEEDS_REVIEW，须专业复核技法与实际目标是否相符。
 - `visual-asset-prompt-design`、`storyboard-development`、`shot-prompt-design` 编译结果的 `style_baseline` 包含 id、version、sha256、branch、hybrid_roles。后续阶段以 `inherited_style` 声明继承，项目级编译以 `style_source_ref` 引用同工作线实际记录（scope、artifact_id、record_id、revision，可选 sha256）。DECLARED_MATCH 仅核对声明；RECORD_MATCHED 核对实际记录，不证明专业确认。专业执行须先核对来源是否为已确认基准，不得用任意记录替代。
 - `ai-production-prompt-development` 在交付来源引用中以 style_required 标明需要风格基准的视觉记录；默认同一风格范围，确有已确认的独立视觉范围才使用 style_group 和非空 style_group_reason。缺失、冲突、无效基线字段及无理由分组不得通过机械检查。专业验收仍核对实际采用项、变更依据及正文表现；非视觉记录不强制风格基准。
-- 上述记录、版本及证据均不进入投喂正文，不要求实际媒体已生成；白模仅允许参考职责与必要禁项的转译证据，不引入最终视觉风格。
+- 上述记录、版本及证据均不进入投喂正文，不要求实际媒体已生成；两类白模仅允许参考职责（`reference_roles`）与必要禁项（`negative_constraints`）的转译证据，不引入最终视觉风格。
 
 ## 可见语言组织
 先写适用目标、媒介与身份，再写实际光源方向、明暗关系、色彩、材质及必要空间关系；动作段补充主体、路径、接触、结果、机位及节奏；仅在剧情需要时写特效机制与反馈。禁项针对本任务的实际风险，不把源示例的固定事件或装饰带入。保留条件及例外；无法确定的参数由专业判断或用户确认，不虚构数值。`ai-production-prompt-development`核对实际采用项、版本及变更范围；机械通过不等于专业验收。

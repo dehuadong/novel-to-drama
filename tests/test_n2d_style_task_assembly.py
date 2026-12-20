@@ -41,6 +41,32 @@ class StyleTaskAssemblyTests(unittest.TestCase):
                        "候选参数取舍与参考职责边界", "style_group_reason"):
             self.assertIn(marker, content)
 
+    def test_shared_translation_separates_selection_from_prompt_evidence(self):
+        path = ROOT / ".agents/skills/visual-asset-prompt-design/references/style-library-translation.md"
+        content = resource("style-translation")["content"]
+        self.assertEqual(content.strip(), path.read_text(encoding="utf-8").strip())
+        for marker in ("P10-T02", "每个候选槽", "具体理由与替代技法", "仅记录本次实际采用",
+                       "母版未承载或本次改变", "空场无人", "站位人偶", "reference_roles",
+                       "negative_constraints", "style_source_ref", "style_required", "NEEDS_REVIEW"):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, content)
+
+    def test_style_evidence_never_grants_semantic_acceptance(self):
+        from production_compile import compile_prompt
+        cases = json.loads((ROOT / "tests/fixtures/p10_style_translation_execution.json").read_text(
+            encoding="utf-8"))["cases"]
+        for case in cases:
+            payload = dict(case["payload"])
+            matched = compile_prompt("image", payload)
+            payload.pop("style_translation")
+            missing = compile_prompt("image", payload)
+            self.assertEqual(matched["prompt"], missing["prompt"])
+            for result, status in ((matched, "EVIDENCE_MATCHED"), (missing, "EVIDENCE_MISSING")):
+                with self.subTest(asset=case["id"], status=status):
+                    self.assertEqual(result["style_translation"]["status"], status)
+                    self.assertEqual(result["style_translation"]["semantic_status"], "NEEDS_REVIEW")
+                    self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+
     def test_independent_task_entry_without_style_reselection(self):
         contexts = {
             "N2D-P10-T02": {},
@@ -75,6 +101,8 @@ class StyleTaskAssemblyTests(unittest.TestCase):
                     self.assertIn("N2D-STYLE-TRANSLATE", resources[key.lower()])
                 if key not in ("N2D-P13-T03", "N2D-P13-T04"):
                     self.assertEqual(resources["style-translation"], resource("style-translation")["content"])
+                else:
+                    self.assertNotIn("style-translation", resources)
 
     def test_unrelated_coverage_does_not_force_style(self):
         for key in ("N2D-P10-T01", "N2D-P14-T01"):
