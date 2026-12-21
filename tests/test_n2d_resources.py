@@ -2375,6 +2375,17 @@ class HorizontalDispatchTests(unittest.TestCase):
         self.assertEqual(t05["dependencies"], ["N2D-P11-T04"])
         self.assertEqual(without_review["dependencies"], ["N2D-P11-T04"])
 
+    def test_scene_entry_prechecks_voice_before_direction(self):
+        rows = {r["id"]: r["content"] for r in task("N2D-P11-T01")["resources"]}
+        entry = rows["n2d-p11-t01"]
+        preflight, design = entry.split("整场新建", 1)
+        for required in ("声景", "固定声线锁版本", "空镜", "不造说话人", "回原场",
+                         "调用 `audio-editing-design`", "audio-editing-design/SKILL.md#N2D-P13-T01"):
+            self.assertIn(required, preflight)
+        self.assertIn("director-narrative-design/SKILL.md#N2D-P11-DIR-T01", design)
+        self.assertIn("WB01—WB07", design)
+        self.assertIn("N2D-P11-TPL-BEAT", rows["n2d-p11-m01"])
+
     def test_extracted_director_tasks_preserve_specialist_handoffs(self):
         for number, packs in [(2, ("ACT", "BLOCK")), (3, ("CAM", "REAL", "MARTIAL", "FANTASY")),
                               (4, ("EDIT",)), (5, ("ACT", "BLOCK", "CAM", "REAL", "MARTIAL", "FANTASY", "EDIT"))]:
@@ -2402,9 +2413,11 @@ class SharedActionResourceTests(unittest.TestCase):
         self.assertNotIn("### N2D-P11-TPL-ACTION", body)
         self.assertNotRegex(source, r"来源迁移|覆盖追溯|Blob SHA|固定参考库")
         # Pin the independent template including its LF terminator.
-        self.assertEqual(len(template["content"]), 614)
+        self.assertIn("N2D-P11-TPL-STATE", template["content"])
+        self.assertIn("摄影与镜头语言", template["content"])
+        self.assertEqual(len(template["content"]), 470)
         self.assertEqual(hashlib.sha256(template["content"].encode()).hexdigest(),
-                         "2c43a3c4a1c154d432306655914acb0ae576123d5984073a069911cc36f24398")
+                         "f93317bcee7e48551e04bb2ee5756a2a37dff335b4a4a04b8413bd145c20ce03")
 
 
 class P11LegacyModuleCutoverTests(unittest.TestCase):

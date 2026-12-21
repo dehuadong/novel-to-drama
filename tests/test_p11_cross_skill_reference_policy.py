@@ -146,6 +146,50 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                 self.assertIn(f"N2D-P11-{code}-T01", coordinator)
                 self.assertIn(skill_id, routing)
 
+    def test_vertical_calls_bind_skill_to_its_actual_task(self):
+        from anchor_utils import section_by_anchor
+
+        package = SKILL_ROOT / "storyboard-development"
+        entry = (package / "SKILL.md").read_text(encoding="utf-8")
+        director = (package / "references/director-decision-and-beats.md").read_text(encoding="utf-8")
+        targets = (
+            (1, "director-narrative-design", "DIR"),
+            (2, "scene-blocking-design", "BLOCK"),
+            (2, "acting-performance-design", "ACT"),
+            (3, "cinematography-design", "CAM"),
+            (3, "realistic-combat-design", "REAL"),
+            (3, "martial-combat-design", "MARTIAL"),
+            (3, "fantasy-combat-design", "FANTASY"),
+            (4, "editing-and-transition-design", "EDIT"),
+        )
+
+        def bound(text, skill, target):
+            # A call can name both design and correction in the same parentheses.
+            return bool(re.search(
+                rf"调用 `{re.escape(skill)}`（[^）\n]*`{re.escape(skill)}/SKILL\.md#{target}`", text
+            ))
+
+        for number, skill, code in targets:
+            for mode in (1, 2, 3):
+                target = f"N2D-P11-{code}-T0{mode}"
+                block = section_by_anchor(entry, f"N2D-P11-T0{5 if mode == 3 else number}")
+                if number == 1 and mode == 2:
+                    block = director
+                with self.subTest(target=target):
+                    self.assertTrue(bound(block, skill, target))
+                    self.assertFalse(bound(block.replace(f"调用 `{skill}`", ""), skill, target))
+                    misplaced = block.replace(f"{skill}/SKILL.md#", "storyboard-development/SKILL.md#")
+                    self.assertFalse(bound(misplaced, skill, target))
+
+    def test_revised_guidance_uses_no_standalone_shorthand_or_external_ids(self):
+        package = SKILL_ROOT / "storyboard-development"
+        for path in (package / "SKILL.md", package / "references/director-decision-and-beats.md",
+                     package / "references/combat-construction-and-load.md"):
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(path=path.name):
+                self.assertNotRegex(text, r"(?<![a-zA-Z0-9_-])(?:DIR|ACT|BLOCK|CAM|EDIT|REAL|MARTIAL|FANTASY|[TM]\d\d|TPL-[A-Z]+)(?![a-zA-Z0-9_])")
+                self.assertNotRegex(text, r"(?<![#a-zA-Z0-9_-])N2D-(?:P11-[A-Z]+-[TM]\d\d|P1[0234]-|STYLE-TRANSLATE)")
+
     def test_every_p11_task_resource_resolves_to_its_registered_file_and_anchor(self):
         import json
         task_path = SKILL_ROOT / "storyboard-director/references/task-definitions.json"

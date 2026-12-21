@@ -53,7 +53,12 @@ class ProductionNaturalLanguageRoutingContractTests(unittest.TestCase):
     def test_five_stage_entries_name_their_specific_fact_sources(self):
         expected = {
             "visual-asset-prompt-design": ("四格身份母版", "八格细节板", "N2D-P10-T03", "N2D-P10-T04", "N2D-P10-T02"),
-            "storyboard-development": ("N2D-P12-T04", "N2D-P11-CAM-T02", "BLOCK", "EDIT"),
+            "storyboard-development": (
+                "shot-prompt-design/SKILL.md#N2D-P12-T04",
+                "cinematography-design/SKILL.md#N2D-P11-CAM-T02",
+                "scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T02",
+                "editing-and-transition-design/SKILL.md#N2D-P11-EDIT-T02",
+            ),
             "shot-prompt-design": ("N2D-P12-T04", "P13", "P10"),
             "audio-editing-design": ("voice-profile", "editing-and-transition-design", "shot-prompt-design"),
             "ai-production-prompt-development": ("P10/P11/P12/P13", "不能由 `ai-production-prompt-development` 直接改上游"),

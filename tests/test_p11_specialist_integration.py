@@ -446,8 +446,13 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertIn("N2D-P11-DIR-T03", t05)
         self.assertIn("局部叙事问题直接进入 DIR-T02 或 DIR-T03", routing)
         self.assertIn("不要求先运行整场链", routing)
-        self.assertIn("整场导演将适用结论转化", mapping)
-        self.assertIn("T05 汇总 DIR-T03", mapping)
+        self.assertIn("整场导演将适用结论转化为节拍组织和观察任务", mapping)
+        review = "director-narrative-design/SKILL.md#N2D-P11-DIR-T03"
+        self.assertIn(f"调用 `director-narrative-design`（`{review}`）", t05)
+        summary = next(line for line in mapping.splitlines() if "N2D-P11-T05 汇总" in line)
+        self.assertIn(review, summary)
+        self.assertIn("N2D-P11-M09", summary)
+        self.assertIn("不覆盖专业结论", summary)
 
     def test_dir_cross_package_boundary_matrix_routes_by_object_not_keyword(self):
         routing = resource("n2d-p11-dir-m01")["content"]
@@ -491,7 +496,8 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertIn("N2D-P11-M07", review_contract)
         self.assertIn("`visual-asset-prompt-design`资产ID", review_contract)
         self.assertIn("不以`storyboard-development`推断覆盖`visual-asset-prompt-design`", review_contract)
-        self.assertIn("不复制十大方法", coordinator)
+        self.assertIn("导演叙事专业判断归 `director-narrative-design`", coordinator)
+        self.assertIn("只引用专业结论", coordinator)
         self.assertIn("不建立第二套导演分析事实源", coordinator)
         self.assertNotIn("generation_segment_id", mapping)
 
