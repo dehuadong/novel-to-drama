@@ -353,6 +353,20 @@ class LayoutTests(unittest.TestCase):
                 self.assertEqual(diag["field"], "state_events[0].shot_or_phase_ref")
                 self.assertEqual(diag["status"], "UNKNOWN" if view is None else "FAIL")
 
+    def test_registered_shot_requires_positive_integer_milliseconds(self):
+        from production_records import validate_data
+        from production_state import Error
+
+        data = event_board()["data"]
+        shot = data["ordered_shots"][0]
+        for value in (0, -1, 1.5, True):
+            with self.subTest(value=value), self.assertRaises(Error) as caught:
+                shot["duration_budget_ms"] = value
+                validate_data("storyboard", data)
+            self.assertEqual(caught.exception.code, "INVALID_SHOT")
+        shot["duration_budget_ms"] = 1
+        validate_data("storyboard", data)
+
     def test_event_preconditions_are_atomic_across_adjacent_shots(self):
         from production_state import Error as ConfigError
         from production_records import validate_data, white_state_at

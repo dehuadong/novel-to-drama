@@ -29,10 +29,10 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 ### N2D-P11-T02｜空间、站位与表演
 
-先引用已验收的场景、道具与风格版本，读取 N2D-P11-M07。涉及动态状态须补读世界状态接口和事件模板。取 `resource n2d-p10-white-check`（`visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`），逐场核对 WB01—WB07，再填 complex_space。任一命中填 true，读 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 和 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`。否则填 false 并记依据。查阅不新增交付目标。
+引用已验收的场景、道具及风格版本，读 N2D-P11-M07 和 N2D-P11-TPL-SPACE。涉及动态事实必读 N2D-P11-WORLD-STATE-CONTRACT 和 N2D-P11-TPL-STATE。取 `resource n2d-p10-white-check`（`visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`），逐场核对 WB01—WB07，再填 complex_space。任一命中填 true，读 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 和 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`。否则填 false 并记依据。查阅不新增交付目标。
 
-- 站位、朝向、路径、遮挡、群像、道具承托与交接，设计调用 `scene-blocking-design`（`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T01`），局部诊改调用 `scene-blocking-design`（`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T02`）。
-- 具名人物目标、策略、身体事务、对白、听戏、情绪和反应，设计调用 `acting-performance-design`（`acting-performance-design/SKILL.md#N2D-P11-ACT-T01`），局部诊改调用 `acting-performance-design`（`acting-performance-design/SKILL.md#N2D-P11-ACT-T02`）。
+- 站位、朝向、路径、遮挡、群像、道具承托与交接，调用 `scene-blocking-design`（设计 `scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T01`，局部诊改 `scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T02`）。
+- 具名人物目标、策略、身体事务、对白、听戏、情绪和反应，调用 `acting-performance-design`（设计 `acting-performance-design/SKILL.md#N2D-P11-ACT-T01`，局部诊改 `acting-performance-design/SKILL.md#N2D-P11-ACT-T02`）。
 
 两者并存先定空间约束，再设计可见表演。群像不能替代个体反应，表演不改世界坐标。纯诊断不写回，获准修订按横向调用契约复验并恢复原任务。
 
@@ -62,7 +62,7 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 4. 用户可选文字、采纳推荐、自定组合或明确授权你代选。只执行确认的类型和范围。“都要”仍须逐类确定范围，代选记录授权边界及理由。新批次、工作线、版本变化、扩围、撤回或冲突只重开受影响部分。
 5. 在任务记录和 `state.decisions` 保存 decision_id、key、source=user、evidence、decided_at、revision、scope（project/phase/workline）、value 及场镜版本依据。解决对应未决项。仅文字时 value=false、storyboard_artifact=false，不得有 storyboard_panels。选附件时由实际决定映射 true，value 为 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`。布尔值或资源可读不能代替确认。
 
-逐镜写主稿及状态增量，必读 N2D-P11-M07 和 N2D-P11-TPL-SHOT。写出主体、景别、机位、位置朝向、起势至落点、光影与声音结果，不能用“同上”、岗位分工或下游指代。无独立静态特效时据实说明，只写确有的可见变化。结构记录与正文一致，供 `shot-prompt-design` 默认人工预演使用，仅文字也不得省略。确认无事件才写“无”，未知留末次事实与待核区间。镜内对白不足调镜头预算，段内不足回生成段规划，保留原词。分镜不代写视频提示词。下游读取 `shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06` 和 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07` 转译，不反改源镜。生成段转译交 `shot-prompt-design`，后期声桥和声画预算交 `audio-editing-design`。
+逐镜写主稿及状态增量，必读 N2D-P11-M07 和 N2D-P11-TPL-SHOT。动态事实须合读 N2D-P11-WORLD-STATE-CONTRACT 与 N2D-P11-TPL-STATE。按模板写可见可听结果。无独立静态特效时据实说明，只写确有的可见变化。结构记录与正文一致，供 `shot-prompt-design` 默认人工预演使用，仅文字也不得省略。确认无事件才写“无”，未知留末次事实与待核区间。镜内对白不足调镜头预算，段内不足回生成段规划，保留原词。分镜不代写视频提示词。下游读取 `shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06` 和 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07` 转译，不反改源镜。后期声桥和声画预算交 `audio-editing-design`。
 
 涉及切点、组接、反应镜或转场时调用 `editing-and-transition-design`（`editing-and-transition-design/SKILL.md#N2D-P11-EDIT-T01`），局部诊改调用 `editing-and-transition-design`（`editing-and-transition-design/SKILL.md#N2D-P11-EDIT-T02`）。先核相邻镜视线、方向和状态，镜序由导演确认。纯状态登记回 N2D-P11-M07。纯诊断不写回，获准修订按横向调用契约复验并恢复原任务。
 
@@ -102,26 +102,13 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 ## 场分镜交付规范
 
-按 N2D-P11-TPL-SHOT 交付。场标题（SC ID、剧情标题）→导演意图与节拍→实际资产固定图号和中文名称（沿用唯一映射）→空间与初始站位（角色、道具状态、白模逐项结论及适用图号）→光影基准→连续编号逐镜→场出口与衔接。场头列声线来源，逐句沿用固定音色。VO/OS 区分声源身份与声画关系。
+逐镜交付必读 `storyboard-and-state-templates.md#N2D-P11-TPL-SHOT`，按其中的场头、固定栏序和对白算法填写。场头列声线来源，逐句沿用固定音色。VO/OS 区分声源身份与声画关系。必要事实未核实不得交付，保留末次确认事实、未知区间及待查来源。
 
-逐镜保留以下顺序和全部栏位，不写“同上”。确认无台词或无相应事件才写“无”。未知须保留末次确认事实、未知区间及待查来源，必要事实未核实不得交付。
+交付前跨栏核对，发现矛盾回原镜处理。
 
-```text
-## SC000001-SH0001｜镜头 01
-时间预算：X 秒（估算）
-叙事任务：
-摄影：景别｜等效焦段｜机位与角度｜运镜及其用途
-构图：起幅、终幅、可见主体、背景与空间层次
-调度：起始位置、朝向、视线、位移及终态
-表演与动作：可见行为、神态、动作因果/接触/反馈
-光影：继承场基准的具体可见表现及该镜真实变化
-声音：环境、拟音、画外声及实际叙事作用
-台词：说话者、对象、原文、演法（语气/语速/语言/口音/停顿）、实际发声区间与相应动作相位
-剪辑：与上镜关系、本镜出口与下一镜关系
-```
-
-- 写可见行为与可听结果，心理落实到表演，动作交代方向、接触、反馈与结果。固定镜写固定，静态写原位，空镜写环境与无人，无光变写继承的光源与可见影调。不虚构距离或变化。
-- 台词逐字保留，逐句记发音字数、语速、气口与发声窗，标点不计。普通中文主对白按 4.5 字/秒初估，仅普通短促且无指定演法的次要对白可按 6 字/秒。换气、停顿、拖音依演法另留时间，重叠动作不重复计时。按需写听者反应与后续动作的实际关系。镜内不足回分镜调预算，段内不足交 `shot-prompt-design` 调整生成段划分。
+- 时间预算：对照逐句发声窗与动作相位，确认停顿、反应和后续动作放得下。生成段不足交 `shot-prompt-design`，不删改原词。
+- 摄影：景别｜等效焦段｜机位与角度｜运镜及其用途。构图：沿机位路径检查起幅与终幅能否看清叙事目标。光影：核对真实光源、主体受光与场基准。
+- 调度：从双地标与通道复核表演动作、接触和持物。剪辑：前镜出口与后镜入口按同一实例和生效顺序衔接，遮挡不能代替离场。
 - 每场落实导演叙事的信息焦点、节拍与适用旁白，以及摄影的景别、焦段、机位、构图、光影与投影。按触发补齐视线与微动作、路径遮挡与群像、道具承托、切点与声桥、受力、兵器攻防或超自然作用与反馈。涉及白模时记录入口状态。正文可定位，JSON 记专业来源与正文位置，不能只记已调用。
 - 按场次任务的白模判据与调度、摄影方案逐场复查。普通同轴反打不独立触发。命中时按实际入口、相位、出口及道具状态引用 WHITE-EMPTY/WHITE-BLOCK 固定图号。同入口复用，实质变化或缺目标调用 `visual-asset-prompt-design`（`visual-asset-prompt-design/SKILL.md#N2D-P10-T04`）增补并按 `visual-asset-prompt-design/SKILL.md#N2D-P10-T05` 验收。缺导演事实在本场修，复验后回原处。分镜不另写白模出图稿。
 - 不设镜数、时长、焦段、运动、反应、反转、动作阶段或格数配额。允许留白、画外音和有依据的越轴重建。时长未经测量只记预算。按确认范围提供附件与可复制提示词。未见媒体不声称已验图，静态预演不能证明运动、口型、接触动力学或视频连续性。
