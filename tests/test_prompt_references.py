@@ -69,6 +69,11 @@ class PromptReferences(unittest.TestCase):
         ref = dict(asset="face", role="identity", status="planned", template_id="CHAR-4", identity_id="B")
         data = dict(schema_version=1, template_id="CHAR-8", identity_id="A", creation_mode="derivative",
                     values=dict(changes="局部", composition="八格"), references=[ref])
+        self.image_cli(dict(data, references=[]), "DERIVATIVE_REFERENCE_REQUIRED")
+        self.image_cli(dict(data, references=[dict(ref, template_id="CHAR-8", identity_id="A")]),
+                       "IDENTITY_MASTER_REQUIRED")
+        self.image_cli(dict(data, values=dict(data["values"], detail_layout="任意重排")),
+                       "INVALID_DERIVATIVE_VALUES")
         diag = self.image_cli(data, "IDENTITY_MASTER_REQUIRED")
         self.assertEqual(diag["field"], "references[0].identity_id")
         ref["identity_id"] = "A"

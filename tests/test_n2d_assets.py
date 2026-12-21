@@ -4,6 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 CLI = Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts/production.py"
@@ -14,6 +15,9 @@ import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
 import production  # Register production specialist modules.
 from production_templates import compile_template, derivative_constraints
+from production_compile import compile_prompt
+from production_resources import resource
+from production_state import ConfigError
 
 
 class ProjectAssetTests(unittest.TestCase):
@@ -51,6 +55,75 @@ class ProjectAssetTests(unittest.TestCase):
         self.assertIn("⑥眼眸与眉眼微距", char8_constraints)
         self.assertIn("⑦双手与指节细节", char8_constraints)
         self.assertIn("⑧领口、配饰及衣料肌理细节", char8_constraints)
+
+    def test_character_modes_share_only_fixed_fragments(self):
+        master = dict(asset="face", template_id="CHAR-4", role="identity", status="planned", identity_id="A")
+        for name in ("CHAR-4", "CHAR-8"):
+            rid = "n2d-p10-tpl-" + name.lower()
+            entry = resource(rid)
+            self.assertFalse(entry["resolved_dependencies"])
+            orders = [line for line in entry["content"].splitlines() if line.startswith("@order ")]
+            self.assertEqual(orders, {
+                "CHAR-4": ["@order base view studio style identity face exclusions",
+                           "@order derivative view studio inherit face exclusions"],
+                "CHAR-8": ["@order base view studio target full details exclusions",
+                           "@order derivative view studio inherit full details exclusions"],
+            }[name])
+            slots = compile_template(name)["slots"]
+            for mode in ("base", "derivative"):
+                values = ({slot["name"]: "青灰交领布衣" for slot in slots} if mode == "base"
+                          else dict(changes="仅换成青灰交领布衣", composition="完整入画"))
+                payload = dict(schema_version=1, template_id=name, creation_mode=mode,
+                               identity_id="A", values=values,
+                               references=[] if name == "CHAR-4" and mode == "base" else [master])
+                orig = compile_prompt("image", payload)
+                prompt = orig["prompt"]
+                self.assertEqual(prompt.count("纯白无缝背景（#FFFFFF）"), 1)
+                self.assertIn("均匀的中性棚拍照明", prompt)
+                self.assertNotRegex(prompt, r"@|N2D-|〔|〕|浅灰白模型|纯灰")
+                self.assertEqual(orig["acceptance_status"], "NOT_ACCEPTED")
+                if name == "CHAR-4":
+                    self.assertIn("不遮挡、抹除头部或制造无脸怪异效果", prompt)
+                    self.assertIn("头顶及鞋底基准对齐", prompt)
+                    self.assertNotIn("五个局部特写", prompt)
+                else:
+                    self.assertIn("3:2", prompt)
+                    self.assertNotIn("不刻画清晰五官", prompt)
+                    self.assertEqual(orig["identity_dependency_status"], "DECLARED_ONLY")
+                    marks = [prompt.index(c) for c in "①②③④⑤⑥⑦⑧"]
+                    self.assertEqual(marks, sorted(marks))
+
+                for prefix, applies in (("@fixed studio ", True), ("@derive inherit ", mode == "derivative"),
+                                        ("@base style " if name == "CHAR-4" else "@base target ", mode == "base")):
+                    with self.subTest(name=name, mode=mode, prefix=prefix):
+                        content = entry["content"].replace(prefix, prefix + "隔离标记。")
+                        with patch("production_templates.resource", return_value=dict(entry, content=content)) as read:
+                            changed = compile_prompt("image", payload)
+                            read.assert_called_once_with(rid)
+                            self.assertEqual(changed["prompt"].count("隔离标记。"), int(applies))
+                            self.assertEqual(changed["prompt"].replace("隔离标记。", ""), prompt)
+                            self.assertEqual(changed["sha256"] != orig["sha256"], applies)
+                            if applies:
+                                with self.assertRaises(ConfigError) as err:
+                                    compile_prompt("image", dict(payload, template_sha256=orig["sha256"]))
+                                self.assertEqual(err.exception.code, "STALE_TEMPLATE_VERSION")
+                            fixed = compile_prompt("image", dict(payload, template_sha256=changed["sha256"]))
+                            self.assertEqual(fixed["prompt"], changed["prompt"])
+
+    def test_character_layout_rejects_damaged_or_foreign_fragments(self):
+        for name in ("CHAR-4", "CHAR-8"):
+            entry = resource("n2d-p10-tpl-" + name.lower())
+            for old, new in (("@layout 1", ""), ("@fixed studio ", "@fixed studio dup\n@fixed studio "),
+                             ("view studio inherit", "view inherit"),
+                             ("@fixed studio ", "@use studio n2d-p10-white-fixed "),
+                             ("@order derivative", "@order derivative unknown")):
+                with self.subTest(name=name, change=new):
+                    damaged = dict(entry, content=entry["content"].replace(old, new))
+                    with patch("production_templates.resource", return_value=damaged):
+                        for render in (compile_template, derivative_constraints):
+                            with self.assertRaises(ConfigError) as error:
+                                render(name)
+                            self.assertEqual(error.exception.code, "TEMPLATE_CONTRACT_DRIFT")
 
     def test_character_board_agent_entry_does_not_offer_frozen_choices(self):
         root = Path(__file__).resolve().parents[1]

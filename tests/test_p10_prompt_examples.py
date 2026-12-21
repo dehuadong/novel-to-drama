@@ -28,7 +28,11 @@ class P10PromptExamples(unittest.TestCase):
                 if "WHITE-" in case["template"]:
                     for phrase in ("正交轴测", "平行投影", "浅灰白", "无纹理"):
                         self.assertIn(phrase, prompt)
-                if "CHAR-" in case["template"] or "PROP-" in case["template"]:
+                if "CHAR-" in case["template"]:
+                    self.assertIn("纯白无缝背景（#FFFFFF）", prompt)
+                    self.assertIn("均匀中性棚拍照明", prompt)
+                    self.assertNotIn("纯灰", prompt)
+                if "PROP-" in case["template"]:
                     self.assertIn("纯灰无接缝背景", prompt)
                     self.assertIn("柔和均匀中性照明", prompt)
 
@@ -77,7 +81,7 @@ class P10PromptExamples(unittest.TestCase):
 
     def test_template_specific_details(self):
         cases = {c["template"]: c["prompt"] for c in json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]}
-        required = {"CHAR-4": ("弱化五官细节", "完整头型"), "CHAR-8": ("前襟以上正面面部", "不裁头裁鞋"),
+        required = {"CHAR-4": ("弱化五官细节", "完整头型"), "CHAR-8": ("前襟以上正面清晰面部", "不裁头裁鞋"),
                     "SCENE-5": ("无黑边", "无额外留白"), "GROUP-3": ("不复制同一张脸", "整装待值状态"),
                     "WHITE-EMPTY": ("从东南方向",), "WHITE-BLOCK": ("从东南方向", "双臂垂放", "不强制消除真实遮挡")}
         for suffix, phrases in required.items():
