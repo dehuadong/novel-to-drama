@@ -246,6 +246,117 @@ def _validate_typed_panel_records(records, selection_kind):
         fail("PANEL_COVERAGE_UNMET", missing)
 
 
+def _validate_storyboard_events(board, record_id, shots):
+    """Resolve event ownership within this scene, including optional reverse links."""
+    events = board["state_events"]
+    phases = {pid for shot in board["ordered_shots"] for pid in shot["phase_ids"]
+              if isinstance(pid, str) and pid.strip()}
+    owners = {}
+
+    def reject(code, field, actual, limit, reason, event_id=None, status="FAIL"):
+        evidence = {"scene_id": board["scene_id"], "record_id": record_id, "event_id": event_id}
+        diagnostic = {
+            "gate_id": code, "status": status, "field": field, "actual": actual, "limit": limit,
+            "evidence": evidence, "reason": reason, "responsible_owner": "storyboard-development",
+            "requirement_source": "storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07",
+            "required_method": "按故事顺序核对场入口、事件归属和前后态，按授权修正后复验原场与相邻镜头。"
+        }
+        message = f"{record_id} {board['scene_id']} {event_id or ''} {field}={actual!r}: {reason}，要求 {limit}"
+        raise Error(code, message, diagnostic=diagnostic)
+
+    for i, event in enumerate(events):
+        path = f"state_events[{i}]"
+        if not isinstance(event, dict):
+            reject("INVALID_STATE_EVENT", path, event, "object", "状态事件格式错误")
+        ident = event.get("id")
+        if "id" in event and (not isinstance(ident, str) or not ident.strip() or ident in owners):
+            reject("INVALID_STATE_EVENT_ID", path + ".id", ident, "场内唯一非空 ID", "无法唯一定位事件")
+        view = event.get("shot_or_phase_ref")
+        if (not isinstance(view, dict) or view.get("kind") not in ("shot", "phase")
+                or not isinstance(view.get("id"), str) or not view["id"].strip()):
+            reject("INVALID_EVENT_VIEW_REF", path + ".shot_or_phase_ref", view, "shot/phase + ID",
+                   "事件归属缺失或格式错误", ident, "UNKNOWN" if view is None else "FAIL")
+        kind, target = view["kind"], view["id"]
+        if target not in (shots if kind == "shot" else phases):
+            reject("UNRESOLVED_EVENT_VIEW_REF", path + ".shot_or_phase_ref", view,
+                   "同场已登记的镜头或镜内相位", "事件归属不存在", ident)
+        if ident is not None:
+            owners[ident] = (kind, target)
+
+    # The registered format need not duplicate the standalone storyboard's index.
+    for kind, rows, key in (("shot", board["ordered_shots"], "shot_id"),
+                            ("phase", board.get("phases") or [], "id")):
+        for row in rows:
+            if not isinstance(row, dict) or "state_event_refs" not in row:
+                continue
+            refs = row["state_event_refs"]
+            field = f"{kind}[{row.get(key)}].state_event_refs"
+            if not isinstance(refs, list):
+                reject("INVALID_REFERENCE_LIST", field, refs, "list", "事件引用须为列表")
+            for ident in refs:
+                if not isinstance(ident, str) or ident not in owners:
+                    reject("UNRESOLVED_STATE_EVENT", field, ident, "同场事件 ID", "事件引用悬空")
+                if owners[ident] != (kind, row.get(key)):
+                    reject("EVENT_OWNER_MISMATCH", field, ident, owners[ident], "引用与事件归属冲突", ident)
+
+    if events:
+        _check_event_transitions(board["entry_state"], events, reject)
+
+
+def _check_event_transitions(entry, events, reject):
+    """Check declared transitions without changing the source or deriving an exit snapshot."""
+    current = {}
+    # Text-only scenes need not provide white-block geometry. Only compare
+    # declared values, never fill a missing entrance from the event itself.
+    for collection, key in (("occupants", "identity_ref"), ("prop_positions", "prop_ref")):
+        items = entry.get(collection, []) if isinstance(entry, dict) else []
+        if not isinstance(items, list):
+            reject("INVALID_RECORD_STRUCTURE", "entry_state." + collection, items, "list", "入口记录格式错误")
+        for item in items:
+            reference = item.get(key) if isinstance(item, dict) else None
+            ident = reference.get("record_id") if isinstance(reference, dict) else None
+            if isinstance(ident, str):
+                if ident in current:
+                    reject("DUPLICATE_WHITE_ENTITY", collection, ident, "唯一实例", "场入口实例不唯一")
+                current[ident] = dict(item)
+
+    last_order = -1
+    for i, event in enumerate(events):
+        path = f"state_events[{i}]"
+        ident = event.get("id")
+        instance, changes = event.get("instance_ref"), event.get("changes")
+        if not isinstance(instance, str) or not instance.strip() or not isinstance(changes, dict) or not changes:
+            reject("INVALID_STATE_EVENT", path, instance, "instance_ref + changes", "事件缺少实例或变化", ident)
+        order = event.get("story_order")
+        if type(order) is not int or order < 0:
+            reject("INVALID_STORY_ORDER", path + ".story_order", order, "非负整数", "缺少有效生效顺序", ident)
+        if order < last_order:
+            reject("EVENT_ORDER_MISMATCH", path + ".story_order", order, last_order, "事件顺序倒置", ident)
+        last_order = order
+        prior = current.setdefault(instance, {})
+        pending = {}
+        unverified = []
+        for field, change in changes.items():
+            location = f"{path}.changes.{field}"
+            if not isinstance(change, dict) or "to" not in change:
+                reject("INVALID_STATE_EVENT", location, change, "to", "缺少后态", ident)
+            if field in prior and prior[field] is None:
+                unverified.append(field)
+            elif field in prior:
+                if "from" not in change:
+                    reject("STATE_PRECONDITION_MISSING", location, None, prior[field], "缺少已知前态", ident, "UNKNOWN")
+                if prior[field] != change["from"]:
+                    reject("STATE_PRECONDITION_CONFLICT", location + ".from", change["from"],
+                           prior[field], "前态与场入口或上一事件冲突", ident)
+            elif change.get("from") is None:
+                unverified.append(field)
+            pending[field] = change["to"]
+        if unverified:
+            reject("STATE_PRECONDITION_UNVERIFIED", path + ".changes", unverified,
+                   "可核对的变化前态", "事件前态未知，不能确认变化", ident, "UNKNOWN")
+        prior.update(pending)
+
+
 def validate_data(kind, data, record_id=None):
     require(data, REQUIRED[kind], kind)
     if set(data) & {"id", "kind", "uses", "locator", "prompt", "markdown"}:
@@ -391,6 +502,7 @@ def validate_data(kind, data, record_id=None):
                     fail("INVALID_SHOT",key)
             if not re.fullmatch(data["scene_id"] + r"-SH(?!0000)[0-9]{4}", shot.get("shot_id", "")):
                 fail("INVALID_SHOT_ID", shot)
+        _validate_storyboard_events(data, record_id, seen)
     elif kind == "generation_segment":
         for key in ("entry_state_ref","exit_state_ref","reference_plan_ref"):
             ref(data[key])

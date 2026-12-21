@@ -136,6 +136,59 @@ class AcceptanceTransitionTests(unittest.TestCase):
         ]
         return data, state
 
+    def test_text_only_state_events_reject_bad_publication_then_resume(self):
+        from test_production_layout_v2 import event_board, pair
+
+        for fault, code in [('shot', 'UNRESOLVED_EVENT_VIEW_REF'), ('phase', 'UNRESOLVED_EVENT_VIEW_REF'),
+                            ('reverse', 'UNRESOLVED_STATE_EVENT'), ('conflict', 'STATE_PRECONDITION_CONFLICT')]:
+            with self.subTest(fault=fault):
+                fixture = self.fixture()
+                data, state = self.authorized_project(fixture)
+                state['phases'][0].update(lifecycle='accepted', review_status='accepted')
+                state['phases'][1]['revision'] = 'r2'
+                state['artifacts'] = [a for a in state['artifacts'] if a['phase_anchor'] in ('N2D-P10', 'N2D-P11')]
+                state['decisions'].append(user_decision('D-TEXT', 'storyboard_artifact', False,
+                    {'project': 'demo', 'workline': 'line-a', 'phase': 'P11', 'revision': 'r2'}))
+                state_path = fixture.root / 'production-state.json'
+                state_path.write_text(json.dumps(state), encoding='utf-8')
+                source = next(a for a in state['artifacts'] if a['kind'] == 'storyboard')
+                protected = [state_path, fixture.root / source['path'], fixture.root / source['record_path']]
+                before = [p.read_bytes() for p in protected]
+                self.assertEqual(phase_acceptance_failures(fixture.config, data, state, 'P10'), [])
+
+                def publish(board):
+                    with tempfile.TemporaryDirectory() as staging:
+                        candidate = copy.deepcopy(state)
+                        candidate['phases'][1].update(lifecycle='accepted', review_status='accepted')
+                        updated = pair(Path(staging), 'P11', 'storyboard', source['artifact_id'], 'SC000001.md',
+                                       [board], revision='story-r3')
+                        candidate['artifacts'][state['artifacts'].index(source)] = updated
+                        return self.run_update(fixture, candidate, '--staging-dir', staging)
+
+                board = event_board()
+                record = board['data']
+                event = record['state_events'][0]
+                if fault == 'reverse':
+                    record['ordered_shots'][0]['state_event_refs'] = ['DEAD']
+                elif fault == 'conflict':
+                    event['changes']['position']['from'] = 'floor'
+                else:
+                    event['shot_or_phase_ref'] = shot(fault, 'DEAD')
+                proc, body = publish(board)
+                self.assertEqual(proc.returncode, 1, proc.stderr)
+                self.assertEqual(body['code'], code, body)
+                self.assertIn('BOARD-001', body['message'])
+                self.assertIn('E1' if fault == 'conflict' else 'DEAD', body['message'])
+                self.assertEqual([p.read_bytes() for p in protected], before)
+                self.assertEqual(json.loads(state_path.read_text())['phases'][1]['lifecycle'], 'pending')
+
+                proc, body = publish(event_board())
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                saved = json.loads(state_path.read_text(encoding='utf-8'))
+                self.assertEqual(saved['phases'][1]['lifecycle'], 'accepted')
+                self.assertEqual(phase_acceptance_failures(fixture.config, data, saved, 'P11'), [])
+                self.assertFalse(any(a['kind'] == 'storyboard_panels' for a in saved['artifacts']))
+
     def test_panel_relations_block_publication_and_allow_corrected_retry(self):
         from test_p11_panel_delivery_files import board_record, coverage, panel
         from test_production_layout_v2 import pair, ref

@@ -52,7 +52,29 @@ def ref(artifact, record, revision="r1", wl="line-a"):
     return {"scope":{"project":"demo","workline":wl},"artifact_id":artifact,"record_id":record,"revision":revision}
 
 
+def event_board():
+    from test_p11_panel_delivery_files import board_record
+    board = board_record()
+    board["id"] = "BOARD-001"
+    data = board["data"]
+    data["entry_state"] = {"scene_ref": ref("scenes", "ROOM"), "geometry_anchors": ["door", "table"],
+                           "prop_positions": [{"prop_ref": ref("props", "CUP"), "position": "hand",
+                                               "condition": "intact"}], "occupants": []}
+    data["state_events"] = [{
+        "id": "E1", "story_order": 0, "instance_ref": "CUP",
+        "shot_or_phase_ref": {"kind": "shot", "id": "SC000001-SH0001"},
+        "changes": {"position": {"from": "hand", "to": "table"}}}]
+    return board
+
+
 class LayoutTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        sys.path.insert(0, str(CLI.parent))
+        cls.addClassCleanup(sys.path.remove, str(CLI.parent))
+        import production  # Register the installed production modules.
+
+
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
@@ -278,10 +300,119 @@ class LayoutTests(unittest.TestCase):
         result=self.run_cli("compile","video","--config",self.config,"--workline","line-a","--artifact","video","--record","SEG000001",expected=1)
         self.assertEqual(result["diagnostics"][0]["code"],"MODEL_DURATION_EXCEEDED")
 
+    def test_registered_event_view_and_optional_reverse_links(self):
+        from production_records import validate_state_pairs
+        from production_state import Error as ConfigError
+
+        def check(board):
+            artifact = pair(self.root, "P11", "storyboard", "board", "SC000001.md", [board])
+            validate_state_pairs(self.root, [artifact])
+
+        board = event_board()
+        data = board["data"]
+        check(board)
+        data["ordered_shots"][0]["state_event_refs"] = ["E1"]
+        check(board)
+        data["ordered_shots"][1]["state_event_refs"] = ["E1"]
+        with self.assertRaises(ConfigError) as caught:
+            check(board)
+        self.assertEqual(caught.exception.code, "EVENT_OWNER_MISMATCH")
+
+        board = event_board()
+        data = board["data"]
+        event = data["state_events"][0]
+        event["shot_or_phase_ref"] = {"kind": "phase", "id": "PHASE-1"}
+        data["ordered_shots"][1]["phase_ids"].append("PHASE-1")
+        data["phases"][0]["state_event_refs"] = ["E1"]
+        check(board)
+        data["phases"][0]["state_event_refs"] = ["MISSING"]
+        with self.assertRaises(ConfigError) as caught:
+            check(board)
+        self.assertEqual(caught.exception.code, "UNRESOLVED_STATE_EVENT")
+
+    def test_registered_event_needs_a_real_local_owner(self):
+        from production_records import validate_state_pairs
+        from production_state import Error as ConfigError
+
+        for view, code in (
+            (None, "INVALID_EVENT_VIEW_REF"),
+            ({"kind": "phase", "id": []}, "INVALID_EVENT_VIEW_REF"),
+            ({"kind": "shot", "id": "SC000002-SH0001"}, "UNRESOLVED_EVENT_VIEW_REF"),
+            ({"kind": "phase", "id": "ORPHAN"}, "UNRESOLVED_EVENT_VIEW_REF"),
+        ):
+            with self.subTest(view=view):
+                board = event_board()
+                board["data"]["phases"].append({"id": "ORPHAN"})
+                board["data"]["state_events"][0]["shot_or_phase_ref"] = view
+                artifact = pair(self.root, "P11", "storyboard", "board", "SC000001.md", [board])
+                with self.assertRaises(ConfigError) as caught:
+                    validate_state_pairs(self.root, [artifact])
+                self.assertEqual(caught.exception.code, code)
+                diag = caught.exception.diagnostic
+                self.assertEqual(diag["evidence"]["event_id"], "E1")
+                self.assertEqual(diag["field"], "state_events[0].shot_or_phase_ref")
+                self.assertEqual(diag["status"], "UNKNOWN" if view is None else "FAIL")
+
+    def test_event_preconditions_are_atomic_across_adjacent_shots(self):
+        from production_state import Error as ConfigError
+        from production_records import validate_data, white_state_at
+
+        data = event_board()["data"]
+        data["state_events"].append({
+            "id": "E2", "story_order": 1, "instance_ref": "CUP",
+            "shot_or_phase_ref": {"kind": "shot", "id": "SC000001-SH0002"},
+            "changes": {"condition": {"from": "intact", "to": "broken"},
+                        "position": {"from": "hand", "to": "floor"}}})
+        original = json.dumps(data)
+        with self.assertRaises(ConfigError) as caught:
+            validate_data("storyboard", data, "BOARD-001")
+        self.assertEqual(caught.exception.code, "STATE_PRECONDITION_CONFLICT")
+        diag = caught.exception.diagnostic
+        self.assertEqual((diag["actual"], diag["limit"]), ("hand", "table"))
+        self.assertEqual(diag["evidence"]["event_id"], "E2")
+        self.assertEqual(json.dumps(data), original)
+        data["state_events"][1]["changes"]["position"]["from"] = "table"
+        validate_data("storyboard", data, "BOARD-001")
+        entry = white_state_at(data, {"shot_ref": "SC000001-SH0002", "source_interval": {"start_ms": 0}})
+        self.assertEqual(entry["prop_positions"][0]["position"], "table")
+        self.assertEqual(entry["prop_positions"][0]["condition"], "intact")
+
+    def test_event_unknown_is_not_confirmation_and_does_not_mask_conflict(self):
+        from production_records import validate_data
+        from production_state import Error
+
+        data = event_board()["data"]
+        data["entry_state"]["prop_positions"][0]["condition"] = None
+        event = data["state_events"][0]
+        event["changes"] = {"condition": {"from": "intact", "to": "broken"},
+                            "position": {"from": "floor", "to": "table"}}
+        with self.assertRaises(Error) as caught:
+            validate_data("storyboard", data)
+        self.assertEqual(caught.exception.code, "STATE_PRECONDITION_CONFLICT")
+        event["changes"]["position"]["from"] = "hand"
+        with self.assertRaises(Error) as caught:
+            validate_data("storyboard", data)
+        self.assertEqual(caught.exception.code, "STATE_PRECONDITION_UNVERIFIED")
+        self.assertEqual(caught.exception.diagnostic["status"], "UNKNOWN")
+        self.assertEqual(data["entry_state"]["prop_positions"][0]["position"], "hand")
+        del event["changes"]["condition"]
+        del event["id"]
+        validate_data("storyboard", data)
+
+    def test_text_only_no_change_unknown_and_offscreen_continuation(self):
+        from production_records import validate_state_pairs
+
+        board = event_board()
+        data = board["data"]
+        data["state_events"] = []
+        data["entry_state"] = {"occupants": [{"identity_ref": ref("actors", "A"),
+                                              "visibility": "offscreen", "gaze_target": None}]}
+        data["exit_state"] = data["entry_state"]
+        artifact = pair(self.root, "P11", "storyboard", "board", "SC000001.md", [board])
+        validate_state_pairs(self.root, [artifact])
+        self.assertEqual(data["state_events"], [])
+
     def test_white_state_rejects_previous_holder(self):
-        import sys
-        sys.path.insert(0,str(CLI.parent))
-        import production
         from production_records import white_state_at, require_matching_white
         from production_state import Error
         scene=ref("scenes","TARGET")
