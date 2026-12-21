@@ -121,70 +121,49 @@
 
 按可见变化选起始、过程、接触、顶点、结果、反应、出口。静止可无相位，长镜可含多个相位，不设动作步骤或镜数配额。
 
-## N2D-P11-M09｜内容审查与局部返工
+## N2D-P11-M09｜整场审查与局部返工
 
-### 1. 职责、入口与必读规则
+### 先定对象和覆盖范围
 
-`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`负责`storyboard-development`整场审查的范围组织、九项审查域分配、专业结论汇总、跨专业冲突协调及局部返工编排。它不拥有各专业判据，不代替专业包执行诊断/审查，不是统一评分器、第二套问题数据库、状态机或事实台账。专业结论必须由对应责任包按自己的完整方法作出。
+整场审查、跨专业协调或局部返工，必读本节与 `professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。未随任务返回时先取 `resource n2d-p11-professional-review-contract`。单专业任务即使附带本节，也只查委托范围。
 
-所有`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`整场审查、跨专业协调和局部返工任务必须完整读取本节、`storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 及本次实际被审对象和版本。按实际审查域读取下表指定的专业方法与事实源；不适用的审查域说明不触发依据，不无差别装配全部专业包。
+1. 核实项目、工作线、集场、被审源稿及实际 revision，标出节拍、镜、相位、事件、面板或生成段的具体位置。直接消费获准剧本时按入口取得 revision、SHA-256 并在配对 records JSON 的 uses 登记。旧版结论不能放行新版。
+2. 对照九域逐项标明本次对象、需判断的问题与证据。区分明确不适用、范围外未评估、已触发但证据不足。只审一域就只报告该域，不能宣称整场通过。
+3. 按九域表将同版定位、证据和待判问题交对应专业。凡涉及导演叙事，director_narrative_review 填 true；确定无关才填 false，省略仍未知。收到专业入口后还须执行独立审查，取回判据、版本和原始结论。整场负责比较可行方案、协调冲突及返工顺序，不覆盖专业判断。
 
-- 涉及导演叙事判断时，调用 ``director-narrative-design/SKILL.md#N2D-P11-DIR-T03``；涉及整场导演目标、节拍组织或切点授权时读取 `storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01`。
-- 涉及逐镜、动作相位、动态状态或实例时读取本文件 ``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07``、``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT``、``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE``及 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`。
-- 涉及面板、线稿或预演时读取 `storyboard-and-previs.md#N2D-P11-M08` 及 `storyboard-and-previs.md#N2D-P11-TPL-PANEL`。
-- 涉及ACT/CAM/BLOCK/EDIT/REAL/MARTIAL/FANTASY判据时，调用对应专业T03或诊断任务，并读取 ``acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06``、``cinematography-design/references/templates-and-review.md#N2D-P11-CAM-M07``、``scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07``、``editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06``、``realistic-combat-design/references/templates-and-review.md#N2D-P11-REAL-M06``、``martial-combat-design/references/templates-and-review.md#N2D-P11-MARTIAL-M06``、``fantasy-combat-design/references/templates-and-review.md#N2D-P11-FANTASY-M07``、``director-narrative-design/references/narrative-review-and-cases.md#N2D-P11-DIR-M10`` 中本次适用的方法；不得用 ``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`` 摘要替代。
-- 涉及生成段、模型契约或提示词质量时，交`shot-prompt-design`对应任务及 ``shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08``；涉及配音、音效、音乐或混音时，读取 ``audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M01``—``audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04``。``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`` 只核对 `storyboard-development` 交接事实，不代替`shot-prompt-design`/`audio-editing-design`审查。
-- 直接消费剧本正文时，按`storyboard-development`入口取得真实revision/SHA-256，并沿既有独立 records JSON uses登记；不得从会话摘要或文件名猜测版本。
+### 专业调用与方法
 
-### 2. N2D-P11-M09整场审查与协调流程
+下列各行由九域中的相应问题触发。调用后逐项判断该任务的全部条件，完整读取审查模块及所有命中的方法。下列定位用于核实重点依据，其他触发方法同样必读。若只载入入口，继续按专业任务装配。缺失时标未验证，不能据摘要裁定。
 
-1. **固定范围与基线。** 确认项目/工作线、剧本和源稿版本、当前被审 artifact revision、实际覆盖的集/场/节拍/镜/相位/状态事件/面板/生成段，以及未覆盖范围。审查结论必须指向当前版本；旧 v1 的审查不能给当前 v2 放行。
-2. **判定审查域。** 按下表逐项判断适用性，明确哪些需要专业包独立判断；不适用项写明理由，不把未执行的检查默认为通过。
-3. **调用专业责任方。** 为实际触发的对象装配对应T02/T03和专业方法，传递稳定对象ID、版本、证据定位及待判断问题。读取资源不等于执行任务；``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`` 不代替专业包得出结论。
-4. **汇总与协调。** 区分已确认事实、专业判断、推断和待裁定；明确判据责任方、问题责任源、主责与协作方。专业冲突由各自责任方按专业判据复核，`N2D-P11-M09` 只协调证据、处理顺序和导演/用户裁定点。
-5. **交付与回退。** 汇总覆盖范围、专业结论及其源版本、未验证项、责任分配和下一步。纯诊断/审查只读；获准修订、影响分析、原任务恢复及复验统一遵循共享专业审查契约第7—8节，不在 `N2D-P11-M09` 复制第二套流程。
+- 导演叙事调用 `director-narrative-design`（`director-narrative-design/SKILL.md#N2D-P11-DIR-T03`），读 `director-narrative-design/references/narrative-review-and-cases.md#N2D-P11-DIR-M10`。按读本逐项核视角与聚焦、观众信息、行动节拍、张力、叙事时空、视觉修辞、类型媒介、旁白与画外信息。提前揭示须追到观众首次获得信息的镜或声音。若观众只能认出信封标记，比较调整取景和延后切换能否保留反应且不泄露内文。
+- 人物表演调用 `acting-performance-design`（`acting-performance-design/SKILL.md#N2D-P11-ACT-T03`），读 `acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`、`acting-performance-design/references/core.md#N2D-P11-ACT-M01`。按人物档案、身体事务、情绪与程式化表演取对应方法，涉及对白、听戏或反应读 `acting-performance-design/references/dialogue-and-reaction.md#N2D-P11-ACT-M03`，精细微表情读 `acting-performance-design/references/facs-and-micro-expression.md#N2D-P11-ACT-M05`。
+- 摄影与镜头语言调用 `cinematography-design`（`cinematography-design/SKILL.md#N2D-P11-CAM-T03`），读 `cinematography-design/references/templates-and-review.md#N2D-P11-CAM-M07`、`cinematography-design/references/camera-core.md#N2D-P11-CAM-M01`。按问题分别取摄影几何、光学焦点、运镜和构图方法，光色材质读 `cinematography-design/references/lighting-color-and-texture.md#N2D-P11-CAM-M06`。
+- 场面调度与空间站位调用 `scene-blocking-design`（`scene-blocking-design/SKILL.md#N2D-P11-BLOCK-T03`），读 `scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`、`scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01` 和 `scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06`。按需核布局、路径、人物关系及群像，交接与承托读 `scene-blocking-design/references/prop-interaction-and-state.md#N2D-P11-BLOCK-M05`。
+- 剪辑与连续性调用 `editing-and-transition-design`（`editing-and-transition-design/SKILL.md#N2D-P11-EDIT-T03`），读 `editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06`、`editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01`。组接与节奏读 `editing-and-transition-design/references/shot-assembly-and-rhythm.md#N2D-P11-EDIT-M02`，转场读 `editing-and-transition-design/references/transition-library.md#N2D-P11-EDIT-M03`，跨镜、跨场或跨段读 `editing-and-transition-design/references/continuity-and-boundaries.md#N2D-P11-EDIT-M04`，声桥、静默与声画剪辑读 `editing-and-transition-design/references/audiovisual-editing.md#N2D-P11-EDIT-M05`。
+- 写实动作调用 `realistic-combat-design`（`realistic-combat-design/SKILL.md#N2D-P11-REAL-T03`），读 `realistic-combat-design/references/templates-and-review.md#N2D-P11-REAL-M06`、`realistic-combat-design/references/core.md#N2D-P11-REAL-M01`。按身体运动、动作摄影和视觉风格取方法，多人交锋读 `realistic-combat-design/references/multi-person-scene-design.md#N2D-P11-REAL-M05`。
+- 武侠动作调用 `martial-combat-design`（`martial-combat-design/SKILL.md#N2D-P11-MARTIAL-T03`），读 `martial-combat-design/references/templates-and-review.md#N2D-P11-MARTIAL-M06`、`martial-combat-design/references/core.md#N2D-P11-MARTIAL-M01`。按身法兵器、动作摄影与招式风格取方法，群战读 `martial-combat-design/references/group-action.md#N2D-P11-MARTIAL-M05`。
+- 玄幻与超自然调用 `fantasy-combat-design`（`fantasy-combat-design/SKILL.md#N2D-P11-FANTASY-T03`），读 `fantasy-combat-design/references/templates-and-review.md#N2D-P11-FANTASY-M07`、`fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`。按能量机制、摄影、尺度、群战与形态变化取方法，法宝兵器与超自然招式读 `fantasy-combat-design/references/arsenal.md#N2D-P11-FANTASY-M06`。
 
-### 3. 九项整场审查域与专业责任路由
+### 九项审查域与责任回退
 
-每项都必须依据实际交付检查。表中“必读”是触发后必须完整读取的资源；它不是把所有专业包无差别装配到每一场戏的要求。某域不适用时明确说明原因。审查面板交付前，逐类核对已确认 `scope_refs` 与当前文件 `panel_coverage` 一致、逐格 `source_refs` 覆盖全部 scope、MD来源声明与JSON一致；不因某类型未覆盖全场而先验判错，也不因只交了一张代表性面板而放行“逐镜核对型”范围。
+整场目标、节拍组织与获准切点查 `director-decision-and-beats.md#N2D-P11-M01`。涉及逐镜、相位、状态或实例须读 `storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-and-state-templates.md#N2D-P11-TPL-SHOT`、`storyboard-and-state-templates.md#N2D-P11-TPL-STATE` 和 `world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`。下表指明各域的判断依据与回源对象，不要求无关专业参加。
 
-| 审查域 | 必须核对的对象与证据 | 触发后必须读取的专业方法/事实源 | 常见问题与责任回退 |
-|---|---|---|---|
-| **1. 剧本忠实** | 获准剧本revision/SHA、集/场/段落定位；事件顺序、人物身份与关系、对白原文/说话人、行动、因果及结果；与`storyboard-development`节拍/镜头实际表达逐项对照 | 获准剧本；DIR-T03（涉及叙事解读/专业判据时）；N2D-P11-M01（整场导演整合决定）；涉及状态时N2D-P11-M07/N2D-P11-TPL-STATE；涉及对白表演时N2D-P11-ACT-M03/N2D-P11-ACT-M06 | 擅改事件、关系、台词或结果，回剧本责任方并提交用户裁定；N2D-P11-M09不得补写剧本缺口 |
-| **2. 节拍与镜头功能** | 场/节拍目标、信息变化、镜头叙事任务、重复信息、留白/静止、不同主体反应、镜头经济和获准切点 | DIR-T03（叙事节拍、信息控制及观众体验专业判断）；`storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01`（整场节拍组织与导演取舍）；`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`/`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT`；涉及表演反应读`acting-performance-design/references/dialogue-and-reaction.md#N2D-P11-ACT-M03`/`acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`；涉及镜头冗余、组接或切点读`editing-and-transition-design/references/editing-templates-and-review.md#N2D-P11-EDIT-M06`及触发的`editing-and-transition-design/references/core.md#N2D-P11-EDIT-M01`/`editing-and-transition-design/references/shot-assembly-and-rhythm.md#N2D-P11-EDIT-M02`；涉及转场读`editing-and-transition-design/references/transition-library.md#N2D-P11-EDIT-M03`，跨镜/跨场/跨段边界读`editing-and-transition-design/references/continuity-and-boundaries.md#N2D-P11-EDIT-M04`，声画剪辑/声桥/静默读`editing-and-transition-design/references/audiovisual-editing.md#N2D-P11-EDIT-M05`；摄影功能问题读`cinematography-design/references/templates-and-review.md#N2D-P11-CAM-M07` | 节拍无叙事任务、镜头无增量、反应重复或错误删减；导演目标/切点回`storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01`，表演回ACT，剪辑回EDIT，摄影回CAM。不得强制镜数、反应切或固定节奏配额 |
-| **3. 空间与摄影** | `visual-asset-prompt-design`固定拓扑/场景版本、人物位置/朝向/路径/可达性、轴线、机位、观察方向、画框左右、遮挡、视线、焦点和光源连续 | 涉及空间/路径/群像读`scene-blocking-design/references/blocking-templates-and-review.md#N2D-P11-BLOCK-M07`、`scene-blocking-design/references/spatial-continuity-and-review.md#N2D-P11-BLOCK-M06`及触发的`scene-blocking-design/references/core.md#N2D-P11-BLOCK-M01`—`scene-blocking-design/references/prop-interaction-and-state.md#N2D-P11-BLOCK-M05`；涉及机位/摄影几何/光学/运镜/构图/光影读`cinematography-design/references/templates-and-review.md#N2D-P11-CAM-M07`及触发的`cinematography-design/references/camera-core.md#N2D-P11-CAM-M01`—`cinematography-design/references/lighting-color-and-texture.md#N2D-P11-CAM-M06`；固定结构回查`visual-asset-prompt-design` | 穿越固定结构、路径不可达、机位不可达、反打投影错误、把画外误判离场；空间/路径回BLOCK，摄影投影回CAM，固定资产回`visual-asset-prompt-design`，动态状态由`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`维护 |
-| **4. 表演与动作** | 角色意图的可见行为、身体事务、对白/听戏/反应、情绪/精细表情触发、动作前态—过程—接触/作用—反馈—结果、接触承重及群体信息可达性 | 表演读`acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`及触发的`acting-performance-design/references/core.md#N2D-P11-ACT-M01`—`acting-performance-design/references/facs-and-micro-expression.md#N2D-P11-ACT-M05`；写实动作读`realistic-combat-design/references/templates-and-review.md#N2D-P11-REAL-M06`及触发的`realistic-combat-design/references/core.md#N2D-P11-REAL-M01`—`realistic-combat-design/references/multi-person-scene-design.md#N2D-P11-REAL-M05`；武侠动作读`martial-combat-design/references/templates-and-review.md#N2D-P11-MARTIAL-M06`及触发的`martial-combat-design/references/core.md#N2D-P11-MARTIAL-M01`—`martial-combat-design/references/group-action.md#N2D-P11-MARTIAL-M05`；超常机制读`fantasy-combat-design/references/templates-and-review.md#N2D-P11-FANTASY-M07`及触发的`fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`—`fantasy-combat-design/references/arsenal.md#N2D-P11-FANTASY-M06`；空间/状态另读BLOCK/`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` | 心理未转为可观察行为、动作因果/反馈不成立、机制混淆、群体反应无信息来源；分别回ACT、REAL、MARTIAL、FANTASY或BLOCK，不由`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`代写专业方案 |
-| **5. 状态与资产** | 人物/道具实例身份、持有者与手位、位置/姿态/伤损、交接/承托/落点、持续效果、场入口与出口推导、`visual-asset-prompt-design`资产身份/外观/固定拓扑/材质/风格版本 | 必须读取`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`及`storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`；静态资产问题读取`visual-asset-prompt-design`对应资产源与任务 | 实例复制、状态无因跳变、接稳/松手顺序错误、镜外等于离场、动态状态写回静态资产；动态事实回`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`，静态身份/拓扑/材质回`visual-asset-prompt-design` |
-| **6. 术法与特效** | 已确认机制、施术者/媒介/触发、作用对象、形态/尺度/空间位置、遮挡、环境反馈、持续/终止状态及媒介/风格兼容；区分静态资产与动态事件 | 动态术法/VFX读`fantasy-combat-design/references/templates-and-review.md#N2D-P11-FANTASY-M07`及触发的`fantasy-combat-design/references/core.md#N2D-P11-FANTASY-M01`—`fantasy-combat-design/references/arsenal.md#N2D-P11-FANTASY-M06`；静态符咒/法阵/特效资产读取`visual-asset-prompt-design`对应资产源；涉及状态时`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`/`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE` | 未授权新增能力/目标/破坏、机制与结果不符、静态/动态混淆、空间尺度或遮挡不成立；动态机制回FANTASY，静态资产回`visual-asset-prompt-design`，空间回BLOCK，摄影回CAM，状态回`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` |
-| **7. 台词、声音与预算** | 原对白、说话人、顺序、画内外属性、语义气口/发声时点；声音意图的声源/空间/物理反馈/跨镜延续；时长预算依据及计划/实测区别 | 原文回获准剧本；对白/听戏读`acting-performance-design/references/dialogue-and-reaction.md#N2D-P11-ACT-M03`/`acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`；镜头预算与声音意图核对`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`/`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT`；段内同步读`shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`；提示词中声音质量读`shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08`；后期配音/音效/音乐/混音读`audio-editing-design`对应`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M01`—`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04` | 台词被改写、声音来源不明、声画时间冲突、虚构Cue/音轨或把预算当实测；台词回剧本/ACT，段内生成同步回`shot-prompt-design`，后期声音回`audio-editing-design`，时长无实测不写实际时间码 |
-| **8. 面板与映射** | 五类是否按 selection_kind 分文件且只含本类；每格一条 panel 记录、panel ID、逐格 source_refs/projection_ref、面板与shot/phase/beat映射、面板顺序；每文件一条 panel_coverage，scope_refs 与T04确认一致且被本文件 panel.source_refs 并集覆盖（不预设全镜/全部节拍）；预演素材真实状态及镜头/相位/剪辑点边界 | 必须读取`storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08`及`storyboard-development/references/storyboard-and-previs.md#N2D-P11-TPL-PANEL`；逐镜/相位/状态依据读`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`/`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT`/`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`；摄影投影问题读CAM | 面板ID失效/猜测映射、一镜多相位误判多镜、面板边界被当切点、无素材却声称看图；映射/面板回`storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08`，镜头/状态回`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`，摄影回CAM，剪辑授权回`storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01`/EDIT |
-| **9. 交接`shot-prompt-design`** | `storyboard-development` 已批准的镜头/相位/状态引用、生成段实际覆盖与时间区间、素材引用状态、未决问题、风格/资产版本和交接边界；核对`shot-prompt-design`未反向改写剧情/镜头事实 | 必须读取 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`及对应镜/状态源；涉及段界读`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`/`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`；涉及提示词审查、模型契约或生成质量读`shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08`及当前模型契约 | 镜/相位映射缺失、生成段与镜头/切点混淆、未批准事实进入提示词、`shot-prompt-design`派生文本错误回写 `storyboard-development`；上游事实回对应责任方，生成段/编译/模型问题留`shot-prompt-design`。`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`不替代`shot-prompt-design`质量审查 |
+| 审查域 | 对照实际交付判断 | 触发与回源 |
+|---|---|---|
+| **1. 剧本忠实** | 逐段对照事件次序、身份关系、原对白和说话者、行动因果与结果。 | 叙事解读交导演叙事，台词表达交人物表演。擅改或源义未决须标明原文与差异交用户裁定，不能补写剧本。 |
+| **2. 节拍与镜头功能** | 每镜给观众什么新信息，或为何保留停顿与持续观察？区分不同主体反应与无效重复，不设镜数和反应切配额。 | 信息控制交导演叙事，听戏交表演，视点交摄影，冗余、组接、切点、转场、跨镜边界与声桥交剪辑。整场比较删留代价，冻结切点须另获授权。 |
+| **3. 空间与摄影** | 用同版固定拓扑核站位、朝向、通道、轴线与路径，再验机位可达性、观察方向、画框左右、遮挡、视线、焦点和光源连续。 | 固定结构回视觉资产，人物路径与群像回调度，机位及投影回摄影。两者独立复核，不能因机位可达放过穿墙路径。 |
+| **4. 表演与动作** | 从目标、事务、对白和听戏核情绪及可见反应。沿前态、过程、接触或作用、承重、反馈追到结果，核群体是否能感知。 | 个体回表演，路径回调度。逐相位按真实机制分别交写实、武侠或超自然专业，可同时触发，不能按题材互斥。 |
+| **5. 状态与资产** | 以场入口和生效事件推到出口，核同一实例的手位、持有、接稳、松手、落点、伤损及持续效果。遮挡不等于离场。 | 动态状态回分镜主稿。身份、造型、拓扑、材质与风格版本有误，查原件并调用 `visual-asset-prompt-design`，不将动态事实写回母版。 |
+| **6. 术法与特效** | 对照获准能力、施术者、媒介、触发与对象，核形态、尺度、位置、遮挡、环境反馈、持续与终止及风格兼容。 | 静态法阵回资产，动态作用回超自然专业，空间和投影分别回调度与摄影。新增能力、目标或破坏结果交用户。 |
+| **7. 台词、声音与预算** | 核原词、顺序、对象、画内外、演法、气口、发声窗、声源方位、接触反馈与跨镜延续。预算不可写成实测时间码。 | 听戏回表演，镜内时间回逐镜模板，声桥回剪辑。段内同步查 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`。后期调用 `audio-editing-design`，声线查 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M01`，逐句配音查 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M02`，音效音乐查 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03`，声画剪辑与混音查 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04`。 |
+| **8. 面板与映射** | 读 `storyboard-and-previs.md#N2D-P11-M08` 和 `storyboard-and-previs.md#N2D-P11-TPL-PANEL`。按 N2D-P11-T04 的有效决定逐类查 selection_kind 分文件、每文件一条 panel_coverage、每格一条 panel。每格查标识、顺序、source_refs 指向的真实镜、相位或节拍及适用的 projection_ref。 | 人读声明与 JSON 一致，scope_refs 对齐确认范围，文件内来源并集覆盖该范围，每格按自身来源核对，不得越界，不要求单格覆盖全范围。部分选镜不要求全场，单格不能代替缺失范围。一镜多格不等于多镜。错映射回附件，投影回摄影，源镜回分镜。面板不产生切点，无素材不称已验图。 |
+| **9. 视频交接** | 查已批准的镜、相位、状态、素材、风格与资产版本、未决项。生成段已规划时核实际覆盖和时间区间，段界不重置状态或改变切点。 | 调用 `shot-prompt-design`，拆段与段间衔接读 `shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`，模型契约、提示词质量及声音表达读 `shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08` 和当前模型约束。派生错误留在视频任务，源事实错才回相应责任方。 |
 
-**判据分层：** ``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`` 可指出“需要由某专业包判断”的问题，但不能仅凭整场清单宣布该专业通过。ACT/CAM/BLOCK/EDIT/REAL/MARTIAL/FANTASY的完整判据、例外和触发条件始终以对应专业入口和审查模块为准。一个问题可有多个协作方，但必须明确一个主问题责任源；如多个责任源确需修改，逐项确认授权和写回范围。
+### 汇总、返修与退出
 
-### 4. 证据、授权与回退的唯一规则来源
+逐域交付实际覆盖范围、结论、专业任务及版本、独立证据定位和未验证项。分别说明文本结构、专业语义、真实媒体及用户验收进度。没有媒体保留验证缺口。未执行、来源失效或证据不足均不能计通过。
 
-审查对象定位、证据层级、严重度/验证状态、问题交接字段、授权写回、`project affected`、原任务恢复及复验规则，统一遵循 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` 第2—8节。`N2D-P11-M09` 不重述字段清单、严重度定义或通用恢复步骤，不创建新的问题ID、报告Schema或依赖台账。
+争议分列事实、判断、推断和待裁定事项。每项指定主责任源、协作方、处理次序与候选方案代价，保留各方原结论。不得综合打分抵消缺陷。仅在适用项均有有效结论、阻断问题已解决且必要决定齐备时放行对应范围。
 
-``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`` 仅补充`storyboard-development`整场协调所需的信息：每个适用审查域的结论和覆盖范围、被调用专业任务及其证据/版本引用、主问题责任源与协作方、跨专业冲突及裁定状态、未验证范围和恢复条件。任何专业结论必须能回到责任包的独立证据；``storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M09`` 汇总不能覆盖或改写原结论。
-
-### 5. 审查交付与退出条件
-
-沿用现有分镜产物、任务记录及对应版本的审查证据。交付至少说明：
-
-- 本次审查模式、对象/版本、实际覆盖范围及未覆盖范围；
-- 九项审查域逐项结论，或明确标记不适用/未验证及理由；
-- 每项专业判断的责任包、任务ID、源版本和证据定位；
-- 跨专业冲突、主责任源、协作方、用户/导演裁定事项；
-- 已确认影响、未知依赖、修订授权状态和原任务恢复条件；
-- 文本/结构、专业语义、真实媒体及用户验收各自实际覆盖到哪里。
-
-退出条件：
-
-- 适用审查域均有可追溯结论，未执行或不适用项未伪装成通过；
-- 专业问题已由判据所有者判断，跨专业冲突有明确责任源和处理顺序；
-- 纯诊断/审查没有写回；用户保留决定没有被擅自补全；
-- 授权修订按共享契约完成影响分析及原任务复验，未知覆盖明确保留；
-- 没有真实媒体时明确保留媒体验证缺口，不把CI、PR合并或资源装配当成专业验收。
-
-本模块不规定固定镜头数、秒数、焦段、景别/反应/音乐配额、动作相位数或评分权重；不复制专业包判据、`shot-prompt-design`质量审查规则或`ai-production-prompt-development`跨阶段交付清单。
+诊断和审查只读。按协作契约第 5、7、8 节交接授权、已知影响、未知依赖和恢复条件。获准后调用各责任专业的局部诊改任务，修后按原证据复验同一实例与受影响引用，再回原位置继续。

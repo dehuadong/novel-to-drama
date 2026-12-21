@@ -50,6 +50,31 @@ class MultiEpisodeLayoutTests(unittest.TestCase):
             {"phase": "P11", "lifecycle": "ready_for_review", "review_status": "not_started"}]}
         validate_state_pairs(self.root, art, state)
 
+    def test_review_evidence_follows_its_scene_in_both_files(self):
+        mapping = {"SC000001": "EP0001", "SC000002": "EP0002"}
+        inv = inventory_data(list(mapping.values()), list(mapping), mapping)
+        inventory = pair(self.root, "P10", "asset_inventory", "inventory", "inventory.md", [inv], wl="main")
+        review = rec("REV", "professional_review", {
+            "instance_id": "review-1", "task_id": "N2D-P11-CAM-T03", "mode": "review",
+            "definition_version": "1", "range": "shot", "target_locator": "SC000002-SH0001",
+            "script_revision": "v1", "script_sha256": "a" * 64, "conclusion": "checked",
+            "source_refs": [{"artifact_id": "board", "revision": "r1", "sha256": "b" * 64}],
+            "findings": [],
+        })
+        state = {"workline": "main", "phases": []}
+        for prefix in ("", "EP0001/", "EP0002/"):
+            with self.subTest(prefix=prefix):
+                path = prefix + "reviews/SC000002"
+                artifact = pair(self.root, "P11", "professional_review", "reviews",
+                                path + ".md", [review], wl="main")
+                self.assertEqual(artifact["record_path"], "records/main/P11/" + path + ".json")
+                if prefix == "EP0002/":
+                    validate_state_pairs(self.root, [inventory, artifact], state)
+                else:
+                    with self.assertRaises(Error) as caught:
+                        validate_state_pairs(self.root, [inventory, artifact], state)
+                    self.assertEqual(caught.exception.code, "P11_UNIT_PATH_MISMATCH")
+
     def test_multi_unit_inventory_requires_scene_unit_map(self):
         inv = inventory_data(["EP0001", "EP0002"], ["SC000001", "SC000002"]).get("data", {})
         with self.assertRaises(Error) as raised:

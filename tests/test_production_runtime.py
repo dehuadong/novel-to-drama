@@ -253,6 +253,14 @@ class ProductionRuntimeTests(unittest.TestCase):
                               "--workline", "line-a")["result"]
         texts = {r["id"]: r["content"] for r in result["resources"]}
         evidence = texts["n2d-p11-professional-review-evidence"]
+        self.input.write_text(json.dumps({}))
+        single = self.run_cli("task", req["task_id"], "--context", str(self.input),
+                              "--workline", "line-a")["result"]
+        single_texts = {r["id"]: r["content"] for r in single["resources"]}
+        self.assertNotIn("n2d-p11-professional-review-contract", single_texts)
+        self.assertEqual(single_texts["n2d-p11-professional-review-evidence"], evidence)
+        for requirement in ("审查章节", "被审位置", "问题位置", "不得重复", "旧版", "reviews/<SC>.md"):
+            self.assertIn(requirement, evidence)
         self.assertIn(evidence, texts["n2d-p11-professional-review-contract"])
         for field in ("data.target_locator", "findings", "scene_unit_map", "origin_locator"):
             self.assertIn(field, evidence)
