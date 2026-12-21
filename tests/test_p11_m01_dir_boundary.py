@@ -34,19 +34,10 @@ class P11M01DirBoundaryTests(unittest.TestCase):
                 self.assertNotIn(legacy_heading, self.m01)
         for required in (
             "纵向导演协调模块",
-            "导演叙事专业方法的唯一主体",
-            "N2D-P11-DIR-T01",
-            "DIR-T02",
-            "DIR-T03",
-            "专业方案冲突与导演取舍",
-            "M07",
-            "ACT",
-            "CAM",
-            "BLOCK",
-            "EDIT",
-            "REAL",
-            "MARTIAL",
-            "FANTASY",
+            "专业方案冲突与导演取舍", "N2D-P11-M07",
+            "事实冲突", "专业可行性冲突", "表达取舍冲突", "权限冲突",
+            "导演叙事专业判断归 `director-narrative-design`",
+            "realistic-combat-design", "martial-combat-design", "fantasy-combat-design",
         ):
             with self.subTest(required=required):
                 self.assertIn(required, self.m01)
@@ -61,12 +52,23 @@ class P11M01DirBoundaryTests(unittest.TestCase):
         ):
             with self.subTest(forbidden=forbidden):
                 self.assertNotIn(forbidden, self.m01)
-        self.assertIn("CAM 判断", self.m01)
-        self.assertIn("EDIT 判断", self.m01)
-        self.assertIn("ACT 负责表演", self.m01)
+        for skill, evidence in (
+            ("cinematography-design", "机位、光学"),
+            ("editing-and-transition-design", "组接、切点"),
+            ("acting-performance-design", "对白、听戏"),
+            ("scene-blocking-design", "路径、遮挡"),
+        ):
+            with self.subTest(skill=skill):
+                rows = [line for line in self.m01.splitlines() if f"调用 `{skill}`" in line]
+                self.assertTrue(any(evidence in line for line in rows))
+        self.assertIn("不替专业包裁定技术可行性", self.m01)
+        self.assertIn("未授权切点须交用户裁定", self.m01)
+        self.assertIn("内文不得提前可见", self.m01)
 
     def test_dir_owns_analysis_and_vertical_t01_t05_consume_distinct_results(self):
-        self.assertIn("导演叙事专业方法的唯一主体", self.m01)
+        for mode in ("T01", "T02", "T03"):
+            target = f"director-narrative-design/SKILL.md#N2D-P11-DIR-{mode}"
+            self.assertIn(f"调用 `director-narrative-design`（`{target}`）", self.m01)
         self.assertIn("导演叙事专业判断由 `director-narrative-design` 提供", self.coordinator)
         self.assertIn("N2D-P11-DIR-T01", self.coordinator)
         self.assertIn("N2D-P11-DIR-T03", self.coordinator)
@@ -79,9 +81,13 @@ class P11M01DirBoundaryTests(unittest.TestCase):
         self.assertIn("整场导演目标、节拍组织及获准切点", self.m08)
 
     def test_direct_specialist_request_does_not_force_vertical_m01_or_full_p11(self):
-        self.assertIn("不要求重跑整场五项纵向任务", self.m01)
-        self.assertIn("不得因为用户提及“视角、情绪、节奏”等词就自动启动 N2D-P11-M01 或整场 `storyboard-development`", self.m01)
-        self.assertIn("用户只要求某镜表演、摄影、走位、动作或剪辑调整时，直接进入相应专业任务", self.m01)
+        rule = next(line for line in self.m01.splitlines() if "单镜表演" in line)
+        self.assertIn("直达相应专业", rule)
+        self.assertIn("不重跑整场", rule)
+        self.assertIn("不得凭", rule)
+        self.assertIn("孤立词", rule)
+        self.assertIn("纯诊断和独立审查只读", self.m01)
+        self.assertIn("按原判据复验并恢复原任务", self.m01)
 
 
 if __name__ == "__main__":

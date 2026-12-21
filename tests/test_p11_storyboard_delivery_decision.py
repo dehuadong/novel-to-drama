@@ -30,6 +30,32 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
                 self.assertIn(phrase, block)
         self.assertLess(block.index("交付范围先确认"), block.index("storyboard-and-previs.md#N2D-P11-M08"))
 
+    def test_no_default_or_unconfirmed_boolean_before_assembly(self):
+        content = resource("n2d-p11-t04")["content"]
+        pending = next(line for line in content.splitlines() if "NEEDS_DECISION" in line)
+        self.assertIn("未答或暂缓时不得传默认值", pending)
+        self.assertIn("open_questions", pending)
+        self.assertLess(content.index(pending), content.index("storyboard-and-previs.md#"))
+        for selected in (True, False):
+            with self.subTest(selected=selected), self.assertRaises(ConfigError) as error:
+                task("N2D-P11-T04", context={"storyboard_artifact": selected}, decisions=[])
+            self.assertEqual(error.exception.code, "NEEDS_DECISION")
+
+    def test_shot_guidance_preserves_unknown_and_splits_budget_ownership(self):
+        text = read(SKILLS / "storyboard-development/SKILL.md")
+        self.assertNotIn("不知/无事件", text)
+        for fact in ("末次确认事实", "未知区间", "待查来源", "必要事实未核实不得交付"):
+            self.assertIn(fact, text)
+        budget = next(line for line in text.splitlines() if "4.5 字/秒" in line)
+        self.assertIn("仅普通短促且无指定演法的次要对白", budget)
+        self.assertIn("重叠动作不重复计时", budget)
+        self.assertIn("镜内不足回分镜调预算", budget)
+        self.assertIn("段内不足交 `shot-prompt-design`", budget)
+        delivery = resource("n2d-p11-t04")["content"]
+        self.assertIn("未知留末次事实与待核区间", delivery)
+        self.assertIn("段内不足回生成段规划", delivery)
+        self.assertIn("scene_unit_map", delivery)
+
     def test_storyboard_artifact_requires_valid_explicit_boolean(self):
         with self.assertRaises(ConfigError) as missing:
             task("N2D-P11-T04", context={})
