@@ -194,6 +194,7 @@ class AcceptanceTransitionTests(unittest.TestCase):
         from test_production_layout_v2 import pair, ref
 
         for code, invalid in (
+            ('PANEL_STORYBOARD_DEPENDENCY_MISSING', {}),
             ('PANEL_IMPLICIT_CUT', {'creates_cut': True}),
             ('UNRESOLVED_PROJECTION_REF', {'projection_ref': shot(id='DEAD')}),
             ('PANEL_PHASE_SHOT_MISMATCH', {'shot_ref': 'SC000001-SH0001'}),
@@ -237,9 +238,15 @@ class AcceptanceTransitionTests(unittest.TestCase):
 
                 bad = copy.deepcopy(item)
                 bad['data'].update(invalid)
+                if code == 'PANEL_STORYBOARD_DEPENDENCY_MISSING':
+                    bad['uses'] = []
                 proc, body, artifact = publish(bad)
                 self.assertEqual(proc.returncode, 1, proc.stderr)
-                self.assertEqual(body['code'], code)
+                if code == 'PANEL_STORYBOARD_DEPENDENCY_MISSING':
+                    self.assertEqual(body['code'], 'ACCEPTANCE_GATE_FAILED')
+                    self.assertIn(code, body['message'])
+                else:
+                    self.assertEqual(body['code'], code)
                 self.assertIn('PANEL-1', body['message'])
                 self.assertEqual([p.read_bytes() for p in protected], before)
                 for key in ('path', 'record_path'):
@@ -251,6 +258,19 @@ class AcceptanceTransitionTests(unittest.TestCase):
                 self.assertEqual(saved['phases'][1]['lifecycle'], 'accepted')
                 self.assertIn(artifact, saved['artifacts'])
                 self.assertEqual(phase_acceptance_failures(fixture.config, data, saved, 'P11'), [])
+
+                if code == 'PANEL_STORYBOARD_DEPENDENCY_MISSING':
+                    change = fixture.root / 'change.json'
+                    change.write_text(json.dumps(dict(artifact_id=source['artifact_id'],
+                        revision='story-r1', sha256=source['sha256'])), encoding='utf-8')
+                    run = fixture.invoke_cli('project', 'affected', '--config', fixture.config,
+                                             '--workline', 'line-a', '--input', str(change))
+                    self.assertEqual(run.returncode, 2, run.stdout)
+                    result = json.loads(run.stdout)['result']
+                    self.assertIn('PANEL-1', [row['id'] for row in result['records']])
+                    self.assertEqual([d['code'] for d in result['diagnostics']],
+                                     ['DEPENDENCY_COVERAGE_UNVERIFIED'])
+                    self.assertEqual([p.read_bytes() for p in protected[1:]], before[1:])
 
     def test_update_state_accepts_only_after_recomputing_real_gates(self):
         fixture = self.fixture()
