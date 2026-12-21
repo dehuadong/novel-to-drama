@@ -363,7 +363,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         for heading in (
             "导演读本与叙事阐释", "叙事视角与聚焦", "观众信息矩阵与悬念/揭示",
             "观众情绪与张力路径", "视觉母题与叙事修辞",
-            "DIR 诊断、授权修订与独立审查",
+            "诊断、授权修订与独立审查",
         ):
             self.assertIn(heading, body)
         self.assertIn("独立 JSON 对", body)
@@ -390,6 +390,10 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                       if item["id"] == "n2d-p11-dir-output-templates"]
             self.assertEqual(len(loaded), 1)
             self.assertEqual(loaded[0]["content"], body)
+            self.assertEqual(
+                [item["id"] for item in assembled["resources"]].count("n2d-p11-professional-review-evidence"),
+                int(number in (2, 3)),
+            )
 
         skill = (ROOT / ".agents/skills/director-narrative-design/SKILL.md").read_text(encoding="utf-8")
         coordinator = (ROOT / ".agents/skills/storyboard-development/references/director-decision-and-beats.md").read_text(encoding="utf-8")
@@ -491,8 +495,10 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         for unit in ("scene/beat/shot/phase/panel", "scenes[].id", "beats[].id",
                      "shots[].id", "phases[].id", "panels[].id"):
             self.assertIn(unit, mapping)
-        self.assertIn("节拍等于镜头、面板、动作相位或生成段", mapping)
-        self.assertIn("DIR 不直接决定 shot 的 camera", mapping)
+        self.assertIn("节拍不等于镜头、面板、动作相位或生成段", mapping)
+        self.assertRegex(mapping, r"导演叙事不直接决定.*camera.*切点")
+        self.assertRegex(mapping, r"editing-and-transition-design.*切点.*storyboard-development.*授权")
+        self.assertIn("storyboard-development/references/director-decision-and-beats.md#N2D-P11-TPL-BEAT", mapping)
         self.assertIn("N2D-P11-M07", review_contract)
         self.assertIn("`visual-asset-prompt-design`资产ID", review_contract)
         self.assertIn("不以`storyboard-development`推断覆盖`visual-asset-prompt-design`", review_contract)
