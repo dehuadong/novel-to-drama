@@ -381,6 +381,88 @@ class TemplateTests(unittest.TestCase):
                 with self.assertRaises(ConfigError):
                     compile_prompt("image", payload)
 
+    def test_scene_layout_shared_and_private_edits(self):
+        from unittest.mock import patch
+        from production_compile import compile_prompt
+        from production_resources import resource
+        from production_state import ConfigError
+        from production_templates import compile_template
+
+        for name, fields in (
+            ("SCENE-MASTER", dict(camera_position="南门内侧", view_direction="朝北桌观察")),
+            ("SCENE-5", dict(high_view="南侧高位俯看北桌和中央通道", front_view="南门向北，北桌在后",
+                             rear_view="北桌前向南，北桌在机后", left_view="东侧向西，木架遮住部分西墙",
+                             right_view="西侧向东，窗在远处，木架在机后", physical_light="东窗入光，桌影向西")),
+        ):
+            rid = "n2d-p10-tpl-" + name.lower()
+            entry = resource(rid)
+            self.assertFalse(entry["resolved_dependencies"])
+            orders = [line for line in entry["content"].splitlines() if line.startswith("@order ")]
+            self.assertEqual(orders, {
+                "SCENE-MASTER": ["@order base view style space camera light geometry exclusions",
+                                 "@order derivative view inherit geometry exclusions"],
+                "SCENE-5": ["@order base view style space high front rear left right light geometry lighting exclusions marking",
+                            "@order derivative view inherit geometry lighting exclusions"],
+            }[name])
+            for mode in ("base", "derivative"):
+                data = dict(schema_version=1, template_id=name, creation_mode=mode, asset_id="ROOM-A")
+                if mode == "base":
+                    data["values"] = {s["name"]: "值房" for s in compile_template(name)["slots"]}
+                else:
+                    data["values"] = dict(changes="午后转为清晨", composition="保留门洞和通道", **fields)
+                    data["references"] = [dict(asset="room", role="structure", status="planned",
+                                               template_id="SCENE-MASTER", asset_id="ROOM-A")]
+                orig = compile_prompt("image", data)
+                prompt = orig["prompt"]
+                self.assertNotRegex(prompt, r"@|N2D-|〔|〕|纯白无缝背景|人偶|ROOM-A")
+                self.assertEqual(orig["acceptance_status"], "NOT_ACCEPTED")
+                self.assertEqual(orig["semantic_status"], "NEEDS_REVIEW")
+                if name == "SCENE-MASTER":
+                    self.assertIn("单幅无人场景母版，不分格", prompt)
+                    self.assertIn("不为展示盲区而改变空间结构", prompt)
+                    self.assertNotIn("五格", prompt)
+                else:
+                    for text in ("无黑边、无额外留白", "不随摄影机移动", "镜像翻转", "地标数量", "遮挡"):
+                        self.assertEqual(prompt.count(text), 1)
+                    if mode == "derivative":
+                        offsets = [prompt.index(value) for value in fields.values()]
+                        self.assertEqual(offsets, sorted(offsets))
+                for prefix, applies in (("@fixed geometry ", True), ("@base style ", mode == "base"),
+                                        ("@derive inherit ", mode == "derivative")):
+                    with self.subTest(name=name, mode=mode, prefix=prefix):
+                        edited = entry["content"].replace(prefix, prefix + "隔离标记。")
+                        with patch("production_templates.resource", return_value=dict(entry, content=edited)) as read:
+                            new = compile_prompt("image", data)
+                            read.assert_called_once_with(rid)
+                            self.assertEqual(new["prompt"].count("隔离标记。"), int(applies))
+                            self.assertEqual(new["prompt"].replace("隔离标记。", ""), prompt)
+                            self.assertEqual(new["sha256"] != orig["sha256"], applies)
+                            if applies:
+                                with self.assertRaises(ConfigError) as error:
+                                    compile_prompt("image", dict(data, template_sha256=orig["sha256"]))
+                                self.assertEqual(error.exception.code, "STALE_TEMPLATE_VERSION")
+                            fixed = compile_prompt("image", dict(data, template_sha256=new["sha256"]))
+                            self.assertEqual(fixed["prompt"], new["prompt"])
+
+    def test_scene_contract_damage_is_not_repaired_by_variables(self):
+        from unittest.mock import patch
+        from production_resources import resource
+        from production_state import ConfigError
+        from production_templates import compile_template, derivative_constraints
+        for name in ("SCENE-MASTER", "SCENE-5"):
+            entry = resource("n2d-p10-tpl-" + name.lower())
+            lines = entry["content"].splitlines()
+            for key in (("geometry", "lighting") if name == "SCENE-5" else ("geometry",)):
+                removed = "\n".join(line.replace(" " + key, "") if line.startswith("@order") else line
+                                    for line in lines if not line.startswith("@fixed " + key + " "))
+                for content in (removed, entry["content"].replace("@fixed view ", "@fixed view dup\n@fixed view "),
+                                entry["content"].replace("view inherit", "view style")):
+                    with patch("production_templates.resource", return_value=dict(entry, content=content)):
+                        for render in (compile_template, derivative_constraints):
+                            with self.assertRaises(ConfigError) as error:
+                                render(name)
+                            self.assertEqual(error.exception.code, "TEMPLATE_CONTRACT_DRIFT")
+
     def test_scene_derivative_professional_fields(self):
         sys.path.insert(0, str(ROOT / "scripts"))
         from production_compile import compile_prompt
@@ -417,9 +499,13 @@ class TemplateTests(unittest.TestCase):
                     del incomplete[key]
                     with self.assertRaises(ConfigError):
                         compile_prompt("image", dict(payload, values=incomplete))
-                ref["template_id"] = "PROP-1"
-                with self.assertRaises(ConfigError):
-                    compile_prompt("image", payload)
+                for refs, expected in (([], "DERIVATIVE_REFERENCE_REQUIRED"),
+                                       ([dict(ref, asset_id="OTHER")], "DERIVATIVE_MASTER_REQUIRED"),
+                                       ([dict(ref, template_id="PROP-1")], "DERIVATIVE_MASTER_REQUIRED")):
+                    with self.assertRaises(ConfigError) as error:
+                        compile_prompt("image", dict(payload, references=refs))
+                    self.assertEqual(error.exception.code, expected)
+                    self.assertEqual(compile_prompt("image", payload)["prompt"], result["prompt"])
 
     def test_independent_professional_style_execution(self):
         sys.path.insert(0, str(ROOT / "scripts"))

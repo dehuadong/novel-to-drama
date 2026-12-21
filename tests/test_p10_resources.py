@@ -117,6 +117,8 @@ class P10Resources(unittest.TestCase):
             for flags, templates in [
                 ({}, set()), ({"static_vfx": True}, set()),
                 ({"scene_master": True}, {"scene-master"}),
+                ({"scene_five": True}, {"scene-5"}),
+                ({"scene_master": True, "scene_five": True}, {"scene-master", "scene-5"}),
                 ({"prop_single": True}, {"prop-1"}),
                 ({"prop_four": True}, {"prop-4"}),
                 ({"empty_white": True}, {"white-empty"}),
