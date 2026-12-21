@@ -19,6 +19,34 @@ def ids(result):
 class P11SpecialistIntegrationTests(unittest.TestCase):
     """End-to-end contracts through the production task/resource assembler."""
 
+    def test_act_core_and_profile_reach_direct_and_external_consumers_intact(self):
+        root = ROOT / ".agents/skills/acting-performance-design/references"
+        core, profile = "n2d-p11-act-m01", "n2d-p11-act-m02"
+        sources = {core: (root / "core.md").read_text(encoding="utf-8"),
+                   profile: (root / "character-performance.md").read_text(encoding="utf-8")}
+        for rid, body in sources.items():
+            self.assertTrue(body.strip())
+            self.assertEqual(resource(rid)["content"], body)
+
+        def check(tid, context, expected):
+            with self.subTest(task=tid, context=context):
+                items = task(tid, context=context)["resources"]
+                self.assertEqual([(r["id"], r["content"]) for r in items if r["id"] in sources],
+                                 [(rid, sources[rid]) for rid in expected])
+
+        for number in range(1, 4):
+            tid = f"N2D-P11-ACT-T{number:02d}"
+            check(tid, {}, [core])
+            check(tid, {"character_profile": True}, [core, profile])
+            for owner in ("BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY"):
+                external = f"N2D-P11-{owner}-T{number:02d}"
+                check(external, {"acting_dialogue": True}, [core])
+                if owner in ("BLOCK", "EDIT"):
+                    check(external, {"acting_emotion": True}, [core])
+                else:
+                    check(external, {"acting_reaction": True}, [core, profile])
+
+
     def test_dir_all_three_tasks_load_exact_core_and_condition_closure(self):
         # Expected module membership is explicit, independent of registry definitions.
         cases = {
