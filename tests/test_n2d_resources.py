@@ -1,4 +1,5 @@
 import hashlib
+import itertools
 import json
 import re
 from anchor_utils import anchor_count, has_anchor, heading_anchors
@@ -1165,11 +1166,38 @@ class ResourceTests(unittest.TestCase):
             self.assertIn("n2d-p11-act-m05", on_ids)
 
         facs = resource("n2d-p11-act-m05")["content"]
-        self.assertIn("非完整字典", facs)
-        self.assertIn("不代替固定来源AU字典的完整定义", facs)
-        self.assertIn("正式配方源核验", facs)
-        self.assertIn("AU编号、内部强度档、英文kernel和分析表不得混入投喂正文", facs)
+        for target in ("facs-au-dictionary.md#N2D-P11-ACT-AU-DICTIONARY",
+                       "facs-emotion-recipes.md#N2D-P11-ACT-EMOTION-RECIPES"):
+            self.assertIn(target, facs)
+        compact = "".join(facs.split())
+        self.assertRegex(compact, r"逐(?:码|项)核对.{0,20}兼容")
+        self.assertRegex(compact, r"禁止.{0,10}AU编号.{0,30}强度.{0,30}分析表.{0,15}投喂")
 
+    def test_act_facial_lookup_content_and_unknown_conditions(self):
+        keys = ("facs_detail", "au_dictionary_lookup", "emotion_recipe_lookup")
+        ids = ("n2d-p11-act-m05", "n2d-p11-act-au-dictionary", "n2d-p11-act-emotion-recipes")
+        root = Path(__file__).resolve().parents[1] / ".agents/skills"
+        sources = {}
+        for rid in ids:
+            item = resource(rid)
+            sources[rid] = (root / item["path"]).read_text(encoding="utf-8")
+            self.assertTrue(sources[rid].strip())
+            self.assertEqual(item["content"], sources[rid])
+        for number in range(1, 4):
+            tid = f"N2D-P11-ACT-T{number:02d}"
+            defaults = dict.fromkeys(task(tid)["optional_context_choices"], False)
+            for values in itertools.product((True, False, None), repeat=3):
+                with self.subTest(task=tid, values=values):
+                    context = {**defaults, **dict(zip(keys, values))}
+                    result = task(tid, context={k: v for k, v in context.items() if v is not None})
+                    expected = [rid for rid, value in zip(ids, values) if value]
+                    actual = [r for r in result["resources"] if r["id"] in ids]
+                    self.assertEqual([r["id"] for r in actual], expected)
+                    for item in actual:
+                        self.assertEqual(item["content"], sources[item["id"]])
+                    missing = sorted(k for k, v in context.items() if v is None)
+                    self.assertEqual([(w["key"], w["code"]) for w in result["warnings"]],
+                                     [(k, "OPTIONAL_CONTEXT_UNKNOWN") for k in missing])
 
     def test_act_au_dictionary_is_registered_and_conditionally_assembled(self):
         root = Path(__file__).resolve().parents[1]
@@ -2339,19 +2367,17 @@ class ActEmotionRecipeTests(unittest.TestCase):
         source = (root / ".agents" / "skills" / path).read_text(encoding="utf-8")
         loaded = resource(rid, root=root)
         self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
-        for section in ("## A. 七大基本情绪", "## B. 笑的家族",
-                        "## C. 控制与压抑类", "## D. 心动与弱势类",
-                        "## E. 掌控与高光类", "## 快速选用表"):
-            with self.subTest(section=section):
-                self.assertIn(section, loaded["content"])
-        for recipe in ("A1 快乐", "A2 悲伤", "A3 愤怒", "A4 恐惧", "A5 惊讶",
-                       "A6 厌恶", "A7 轻蔑", "B1 杜乡真笑", "B2 社交假笑",
-                       "B3 玩味", "B4 苦笑", "C1 抿唇决心", "C2 高度隐忍",
-                       "C3 紧张", "C4 口是心非", "C5 撒谎", "D1 害羞",
-                       "D2 愣住", "D3 痛苦", "D4 哭", "D5 疲惫",
-                       "E1 挑眉", "E2 来兴致", "E3 单眼 wink", "E4 傲慢", "E5 释然"):
-            with self.subTest(recipe=recipe):
-                self.assertIn(recipe, loaded["content"])
+        text = loaded["content"]
+        self.assertIn("## 按条件查找", text)
+        sections = re.split(r"(?m)^## ", text)[1:]
+        self.assertEqual(len(sections), 6)
+        for group, count, section in zip("ABCDE", (7, 4, 5, 5, 5), sections):
+            with self.subTest(group=group):
+                self.assertTrue(section.startswith(group + "."))
+                rows = re.findall(r"^\|\s*([A-E]\d+)\s+[^|]+\|([^|]+)\|([^|]+)\|", section, re.M)
+                self.assertEqual([key for key, _, _ in rows], [f"{group}{i+1}" for i in range(count)])
+                for key, action, alternative in rows:
+                    self.assertTrue(action.strip() and alternative.strip(), key)
         self.assertNotIn("来源与许可记录", loaded["content"])
         self.assertNotIn("MIT License", loaded["content"])
         self.assertNotIn("Copyright (c)", loaded["content"])
