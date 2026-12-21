@@ -61,6 +61,23 @@ def anchor_count(text, anchor):
 
 
 class P11CrossSkillReferencePolicyTests(unittest.TestCase):
+    def test_act_facial_methods_resolve_each_other_and_both_review_callers(self):
+        root = SKILL_ROOT / "acting-performance-design/references"
+        targets = {
+            "facs-and-micro-expression.md": "N2D-P11-ACT-M05",
+            "facs-au-dictionary.md": "N2D-P11-ACT-AU-DICTIONARY",
+            "facs-emotion-recipes.md": "N2D-P11-ACT-EMOTION-RECIPES",
+        }
+        for name, anchor in targets.items():
+            source = (root / name).read_text(encoding="utf-8")
+            self.assertEqual(anchor_count(source, anchor), 1)
+            links = re.findall(r"(facs-[a-z-]+\.md)(?:#([A-Z0-9-]+))?", source)
+            self.assertEqual(set(links), {(path, key) for path, key in targets.items() if path != name})
+        for caller in ("professional-review-contract.md", "storyboard-and-state-templates.md"):
+            body = (SKILL_ROOT / "storyboard-development/references" / caller).read_text(encoding="utf-8")
+            self.assertIn("acting-performance-design/references/facs-and-micro-expression.md#N2D-P11-ACT-M05",
+                          body)
+
     def test_director_condition_methods_link_to_their_actual_sources(self):
         root = SKILL_ROOT / "director-narrative-design" / "references"
         required = {
