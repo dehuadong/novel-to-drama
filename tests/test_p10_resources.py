@@ -72,6 +72,74 @@ class P10Resources(unittest.TestCase):
                                                "resource", rid], capture_output=True, encoding="utf-8", check=True)
                         self.assertEqual(json.loads(proc.stdout)["result"]["content"], method)
 
+    def test_visual_context_diagnostics_and_same_task_recovery(self):
+        import tempfile
+
+        entries = index(ROOT, "task-definitions.json", "tasks")
+        methods = {
+            "M02": ("character_board",),
+            "M03": ("scene_master", "scene_five", "prop_single", "prop_four"),
+            "M04": ("scene_design",),
+            "M05": ("prop_design", "static_vfx"),
+            "M06": ("group_board", "continuity_review", "state_variant"),
+            "M08": ("complex_space",),
+            "M10": ("appearance_variant", "derivative_variants"),
+            "WHITE-CHECK": ("empty_white", "standing_white"),
+        }
+        sources = {key: resource("n2d-p10-" + method.lower())
+                   for method, keys in methods.items() for key in keys}
+        cli = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "CONTEXT.json"
+
+            def invoke(tid, context, expected):
+                path.write_text(json.dumps(context), encoding="utf-8")
+                proc = subprocess.run([sys.executable, str(cli), "task", tid, "--context", path.name],
+                                      cwd=tmp, capture_output=True, encoding="utf-8")
+                self.assertEqual(proc.returncode, expected, proc.stderr or proc.stdout[:500])
+                return json.loads(proc.stdout)
+
+            for tid in ("N2D-P10-T03", "N2D-P10-T04", "N2D-P10-T05"):
+                base = p10_context(tid)
+                choices = entries[tid]["context_choices"]
+                self.assertEqual(base.keys(), choices.keys())
+                for key, allowed in choices.items():
+                    source = sources[key]
+                    for missing in (True, False):
+                        with self.subTest(task=tid, key=key, missing=missing):
+                            context = dict(base)
+                            if missing:
+                                del context[key]
+                            else:
+                                context[key] = "invalid"
+                            diag, = invoke(tid, context, 1)["diagnostics"]
+                            self.assertEqual(diag["code"], "CONTEXT_REQUIRED" if missing else "INVALID_CONTEXT")
+                            self.assertEqual(diag["status"], "FAIL")
+                            self.assertEqual(diag["field"], "context." + key)
+                            self.assertEqual(diag["actual_status"], "missing" if missing else "reported")
+                            self.assertEqual(diag["actual"], context.get(key))
+                            self.assertEqual(diag["limit"], allowed)
+                            self.assertEqual(diag["evidence"]["task_id"], tid)
+                            self.assertEqual(diag["responsible_owner"], "visual-asset-prompt-design")
+                            self.assertTrue(diag["gate_id"])
+                            self.assertIn(key, diag["reason"])
+                            self.assertEqual(diag["requirement_source"], source["path"] + "#" + source["anchor"])
+                            method = diag["required_method"]
+                            self.assertIn("resource " + source["id"], method)
+                            self.assertIn(f"task {tid} --context CONTEXT.json", method)
+                            self.assertNotIn("storyboard_artifact", method)
+                    fixed = {**base, key: "char-4" if key == "character_board" else True}
+                    result = invoke(tid, fixed, 0)["result"]
+                    self.assertEqual(result["resources"], task(tid, context=fixed)["resources"], (tid, key))
+
+            tid = "N2D-P10-T03"
+            for invalid in (None, 0, "false", {"code": "invalid"}):
+                context = p10_context(tid, {"group_board": invalid})
+                diag, = invoke(tid, context, 1)["diagnostics"]
+                self.assertEqual(diag["code"], "INVALID_CONTEXT")
+                self.assertEqual(diag["actual_status"], "reported")
+                self.assertEqual(diag["actual"], invalid)
+
     def test_m01_documented_task_and_continuity_repair(self):
         import re
         import shlex
