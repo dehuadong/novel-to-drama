@@ -16,6 +16,19 @@ spec.loader.exec_module(style)
 
 
 class StyleLibraryTests(unittest.TestCase):
+    def test_empty_media_recommendation(self):
+        from unittest.mock import patch
+        with patch.object(style, "query", return_value={"cards": [], "excluded": []}):
+            result = style.recommend(style.LIB, media="live_action")
+        status, diagnostics, code = style.recommendation_outcome(result, "live_action")
+        self.assertEqual((status, code), ("PARTIAL", 2))
+        self.assertFalse(result["decision_required"])
+        diag, = json.loads(style.encode({"operation": "recommend", "diagnostics": diagnostics}))["diagnostics"]
+        self.assertEqual(diag["status"], status)
+        self.assertEqual(diag["gate_id"], "STYLE-RECOMMEND-NO-MEDIA")
+        self.assertEqual(diag["actual"]["candidate_count"], 0)
+        self.assertIn("live_action", diag["reason"])
+
     def test_baseline(self):
         cards = style.load_cards()
         self.assertEqual(set(cards), {f"{i:02d}" for i in range(1, 77)} - {"67", "70"})

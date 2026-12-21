@@ -229,6 +229,32 @@
       "required_method": "read style-library-fit-and-selection and continue with professional assessment"
     },
     {
+      "gate_id": "STYLE-RECOMMEND-CONFLICT",
+      "audit_id": "R-07",
+      "codes": [
+        "SELECTED_MEDIA_CONFLICT"
+      ],
+      "requirement_source": "design §2.1; audit R-07",
+      "implementation": "style_library.main recommend; production.main style recommend",
+      "tests": "tests/test_n2d_style_task_assembly.py::test_recommend_diagnostics_across_both_entries",
+      "judgement": "NEEDS_DECISION",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "read style-library-fit-and-selection and verify selection and medium against prior decisions before requesting a choice"
+    },
+    {
+      "gate_id": "STYLE-RECOMMEND-NO-MEDIA",
+      "audit_id": "R-07",
+      "codes": [
+        "NO_MEDIA_COMPATIBLE_CANDIDATES"
+      ],
+      "requirement_source": "design §2.1; audit R-07",
+      "implementation": "style_library.main recommend; production.main style recommend",
+      "tests": "tests/test_style_library.py::test_empty_media_recommendation",
+      "judgement": "PARTIAL",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "read style-library-fit-and-selection and verify medium and report the library gap without changing medium"
+    },
+    {
       "gate_id": "P11-REFERENCE-SHAPES",
       "audit_id": "R-08",
       "codes": [

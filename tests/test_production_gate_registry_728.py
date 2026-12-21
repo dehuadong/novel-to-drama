@@ -35,6 +35,18 @@ class ProductionGateRegistryTests(unittest.TestCase):
         self.assertEqual(expected, covered)
 
 class RuntimeContractSeparationTests(unittest.TestCase):
+    def test_recommend_gates_are_unique_and_actionable(self):
+        gates = json.loads(RUNTIME.read_text(encoding="utf-8"))["gates"]
+        for code, status in (("NO_EXPLICIT_METADATA_MATCH", "PARTIAL"),
+                             ("NO_MEDIA_COMPATIBLE_CANDIDATES", "PARTIAL"),
+                             ("SELECTED_MEDIA_CONFLICT", "NEEDS_DECISION")):
+            gate, = [g for g in gates if code in g["codes"]]
+            self.assertEqual(gate["judgement"], status)
+            self.assertEqual(gate["responsible_owner"], "visual-asset-prompt-design")
+            method = ROOT / ".agents/skills" / gate["requirement_source"]
+            self.assertIn(code, method.read_text(encoding="utf-8"))
+            self.assertIn("style-library-fit-and-selection", gate["required_method"])
+
     def test_runtime_contract_has_no_development_metadata(self):
         runtime = json.loads(RUNTIME.read_text(encoding="utf-8"))
         dev = json.loads(REGISTRY.read_text(encoding="utf-8"))
