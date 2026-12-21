@@ -13,7 +13,7 @@ OPTIONAL = {
 IDS = {"CHAR-8", "CHAR-4", "SCENE-MASTER", "SCENE-5", "PROP-1", "PROP-4", "GROUP-3", "WHITE-EMPTY", "WHITE-BLOCK"}
 
 
-LEGACY = {"SCENE-MASTER", "SCENE-5", "PROP-1", "PROP-4", "GROUP-3"}
+LEGACY = {"PROP-1", "PROP-4", "GROUP-3"}
 SURFACE = "n2d-p10-white-fixed"
 CONTROL = re.compile(r"@(?:layout|order|base|derive|fixed|use|choice|back)(?![a-z0-9-])")
 
@@ -105,8 +105,15 @@ def _layout(template_id):
         parts[key] = (kind, value)
     if surface is not None and parts.get("surface", (None,))[0] != "use":
         reject("surface")
-    if template_id in ("CHAR-4", "CHAR-8") and parts.get("studio", (None,))[0] != "fixed":
-        reject("studio")
+    required_fixed = {
+        "CHAR-4": ("studio",),
+        "CHAR-8": ("studio",),
+        "SCENE-MASTER": ("view", "geometry", "exclusions"),
+        "SCENE-5": ("view", "geometry", "lighting", "exclusions"),
+    }
+    for key in required_fixed.get(template_id, ()):
+        if key not in parts or parts[key][0] != "fixed":
+            reject(key)
     result = {}
     for mode, private in (("base", "base"), ("derivative", "derive")):
         keys = orders.get(mode, [])
@@ -189,8 +196,6 @@ def derivative_constraints(template_id, back_view_slot=None):
             raise ConfigError("INVALID_BACK_VIEW_SLOT", str(back_view_slot))
         return "\n".join(text for _, text in _layout(template_id)["derivative"])
     constraints = {
-        "SCENE-MASTER": "16:9横版单幅无人场景，保持所附空间的固定拓扑、地标及未指定改变的材质。从指定可实现的机位朝指定地标观察，自然空间比例，不为展示盲区改变结构，无人物、人影、动物、分格、标记或水印。",
-        "SCENE-5": "16:9横版五格，左侧约2/3为高角全景，右侧约1/3纵排正、背、左、右四个等高视图。保持所附空间拓扑及未指定改变的地标和材质，逐格按指定真实机位、方向及遮挡关系表现；同一世界坐标物理光源及状态一致，画面投影随观察方向变化，无人物、镜像、额外格或任意增删移位。",
         "PROP-1": "16:9横版单幅，仅一件完整居中道具。保持所附物体未指定改变的结构、比例和材质，继承所附参考的纯净中性背景、均匀照明，按指定标注策略保留固有铭文，无人手、人物、额外物体或拼格。",
         "PROP-4": "16:9横版2×2四个等大格，同一物体同一状态，保持所附物体未指定改变的结构、比例及材质。左上正面完整视图，右上45度侧向完整视图，左下顶部俯视，右下指定关键结构特写。纯净中性背景、均匀照明，无人物、人手、额外物体或第五格。",
         "GROUP-3": "16:9横版三格横排：代表成员穿戴细节、3至5名代表成员完整体态、群体远景。保持所附群体未指定改变的制式特征，远景按指定实际群体规模表现，成员自然不同，不复制同一张脸，无剧情背景、额外格或文字。",

@@ -199,14 +199,16 @@
       "id": "n2d-p10-tpl-scene-master",
       "path": "visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
+      "layout": 1,
       "anchor": "N2D-P10-TPL-SCENE-MASTER"
     },
     {
       "id": "n2d-p10-tpl-scene-5",
       "path": "visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
+      "layout": 1,
       "anchor": "N2D-P10-TPL-SCENE-5"
     },
     {
