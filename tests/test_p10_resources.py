@@ -32,6 +32,57 @@ def p10_context(task_id, context=None):
 
 
 class P10Resources(unittest.TestCase):
+    def test_m01_documented_task_and_continuity_repair(self):
+        import re
+        import shlex
+        import tempfile
+
+        method = resource("n2d-p10-m01")["content"]
+        command, = re.findall(r'`(python "[^"]+" task [^`]+)`', method)
+        args = shlex.split(command)
+        self.assertEqual(args, ["python", "<SKILLS_DIR>/storyboard-director/scripts/production.py",
+                                "task", "N2D-P10-T01", "--context", "CONTEXT.json"])
+        args[0] = sys.executable
+        args[1] = args[1].replace("<SKILLS_DIR>", str(ROOT / ".agents/skills"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / args[-1]
+
+            def run(argv, error=None):
+                proc = subprocess.run(argv, cwd=tmp, capture_output=True, encoding="utf-8")
+                self.assertEqual(proc.returncode, 1 if error else 0, proc.stderr or proc.stdout[:500])
+                out = json.loads(proc.stdout)
+                if not error:
+                    return {i["id"]: i["content"] for i in out["result"]["resources"]}
+                diag, = out["diagnostics"]
+                self.assertEqual((diag["code"], diag["status"]), (error, "FAIL"))
+                self.assertEqual(diag["responsible_owner"], "visual-asset-prompt-design")
+                self.assertIn("N2D-P10-M01", diag["requirement_source"])
+                self.assertIn("task N2D-P10-T01 --context CONTEXT.json", diag["required_method"])
+                self.assertIn("continuity_review", diag["required_method"])
+                self.assertNotIn("storyboard_artifact", diag["required_method"])
+                return diag
+
+            wrong = "visual-asset-prompt-design/SKILL.md#N2D-P10-T01"
+            path.write_text("{}", encoding="utf-8")
+            for argv in (args[:-2], args):
+                diag = run([*argv[:3], wrong, *argv[4:]], "TASK_NOT_FOUND")
+                self.assertEqual((diag["field"], diag["actual"], diag["limit"]), ("task_id", wrong, args[3]))
+                diag = run(argv, "CONTEXT_REQUIRED")
+                self.assertEqual(diag["field"], "context.continuity_review")
+                self.assertEqual(diag["actual_status"], "missing")
+                self.assertIsNone(diag["actual"])
+                self.assertCountEqual(diag["limit"], [True, False])
+            path.write_text('{"continuity_review":"false"}', encoding="utf-8")
+            diag = run(args, "INVALID_CONTEXT")
+            self.assertEqual(diag["actual"], "false")
+            for flag in (True, False):
+                path.write_text(json.dumps({"continuity_review": flag}), encoding="utf-8")
+                bodies = run(args)
+                self.assertEqual(bodies["n2d-p10-m01"], method)
+                self.assertEqual("n2d-p10-m06" in bodies, flag)
+                if flag:
+                    self.assertEqual(bodies["n2d-p10-m06"], resource("n2d-p10-m06")["content"])
+
     def test_standing_color_method_reaches_design_and_review(self):
         for key in ("N2D-P10-T04", "N2D-P10-T05"):
             items = task(key, context=p10_context(key, dict(standing_white=True)))["resources"]
