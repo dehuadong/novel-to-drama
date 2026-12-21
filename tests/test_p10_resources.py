@@ -32,6 +32,30 @@ def p10_context(task_id, context=None):
 
 
 class P10Resources(unittest.TestCase):
+    def test_scene_master_method_conditions_in_design_and_review(self):
+        master = "n2d-p10-tpl-scene-master"
+        for key in ("N2D-P10-T04", "N2D-P10-T05"):
+            for trigger, extra in [(None, None), ("scene_five", "scene-5"), ("complex_space", None),
+                                   ("empty_white", "white-empty"), ("standing_white", "white-block")]:
+                with self.subTest(task=key, trigger=trigger):
+                    flags = dict(scene_design=True, scene_master=True)
+                    if trigger:
+                        flags[trigger] = True
+                    items = task(key, context=p10_context(key, flags))["resources"]
+                    bodies = {i["id"]: i["content"] for i in items}
+                    self.assertIn("resource n2d-p10-white-check", bodies[key.lower()])
+                    self.assertIn("n2d-p10-white-check", bodies)
+                    self.assertIn("n2d-p10-m04", bodies)
+                    self.assertEqual("n2d-p10-m08" in bodies, bool(trigger))
+                    expected = [master] + (["n2d-p10-tpl-" + extra] if extra else [])
+                    self.assertCountEqual([i["id"] for i in items if i["id"].startswith("n2d-p10-tpl-")], expected)
+                    for rid in expected:
+                        self.assertEqual(bodies[rid], resource(rid)["content"])
+                    rules = bodies[master].split("```text", 1)[0]
+                    self.assertIn("普通单空间仅做母版且未触发白模时，不调用 N2D-P10-M08", rules)
+                    self.assertIn("制作五宫格、涉及复杂空间或触发白模时，必须", rules)
+                    self.assertIn("N2D-P10-M08 核对轴线与机位", rules)
+
     def test_group_board_loads_exact_source_on_demand(self):
         group = "n2d-p10-tpl-group-3"
         for key in ("N2D-P10-T03", "N2D-P10-T05"):
