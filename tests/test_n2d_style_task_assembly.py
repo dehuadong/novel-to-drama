@@ -130,6 +130,50 @@ class StyleTaskAssemblyTests(unittest.TestCase):
         self.assertIn("style-translation", t02_ids)
         self.assertIn("n2d-p10-m09", t02_ids)
 
+    def test_recommend_diagnostics_across_both_entries(self):
+        skills = ROOT / ".agents/skills"
+        for entry in ([str(skills / "storyboard-director/scripts/production.py"), "style"],
+                      [str(skills / "visual-asset-prompt-design/scripts/style_library.py")]):
+            def run(media, *args, expected):
+                proc = subprocess.run([sys.executable, *entry, "recommend", "--media", media, *args],
+                                      capture_output=True, text=True, encoding="utf-8")
+                payload = json.loads(proc.stdout)
+                self.assertEqual((proc.returncode, payload["status"]), expected)
+                return payload
+
+            with self.subTest(entry=entry):
+                for media, args, status, gate in (
+                    ("live_action", ["--task", "无打斗仙侠文戏"], "PARTIAL", "UNRANKED"),
+                    ("animation_2d", ["--selected-id", "09"], "NEEDS_DECISION", "CONFLICT"),
+                ):
+                    payload = run(media, *args, expected=(2, status))
+                    diag, = payload["diagnostics"]
+                    result = payload["result"]
+                    self.assertEqual(diag["code"], result["reason"])
+                    self.assertEqual(diag["status"], status)
+                    self.assertEqual(diag["gate_id"], "STYLE-RECOMMEND-" + gate)
+                    self.assertEqual(diag["actual"]["media"], media)
+                    self.assertIn(media, diag["reason"])
+                    self.assertEqual(diag["evidence"]["diagnostic"], diag["reason"])
+                    self.assertEqual(result["decision_required"], gate == "CONFLICT")
+                    self.assertFalse(result["cards"])
+                    if gate == "CONFLICT":
+                        self.assertEqual(diag["actual"]["selected_id"], "09")
+                        self.assertIn("MEDIA_MISMATCH", diag["actual"]["excluded_reasons"])
+                    else:
+                        self.assertGreater(diag["actual"]["candidate_count"], 0)
+                        self.assertEqual(diag["actual"]["matched_metadata_count"], 0)
+                error = run("live_action", "--selected-id", "999", expected=(1, "ERROR"))
+                diag, = error["diagnostics"]
+                self.assertEqual(diag["status"], "FAIL")
+                self.assertIn("999", diag["reason"])
+                self.assertEqual(diag["code"], "EXECUTION_ERROR" if len(entry) == 2 else "STYLE_LIBRARY_INVALID")
+                fixed = run("live_action", "--selected-id", "09", expected=(0, "OK"))
+                self.assertEqual(fixed["result"]["recommendation_status"], "USER_SELECTED")
+                self.assertFalse(fixed["diagnostics"])
+                ranked = run("live_action", "--prefer-tag", "史诗尺度", expected=(0, "OK"))
+                self.assertEqual(ranked["result"]["recommendation_status"], "RANKED_CANDIDATES")
+
     def test_production_cli_keeps_unranked_recommendation_non_blocking(self):
         cli = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
         result = subprocess.run(

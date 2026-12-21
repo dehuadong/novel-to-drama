@@ -258,6 +258,38 @@ def recommend(lib, *, media, tags=(), tasks=(), selected_id=None, limit=5):
         "data_validation": validation,
     }
 
+def recommendation_outcome(result, media):
+    """Map recommendation evidence to the same diagnostic and exit code in both CLIs."""
+    kind = result["recommendation_status"]
+    if kind in {"USER_SELECTED", "RANKED_CANDIDATES"}:
+        return "OK", [], 0
+
+    actual = {"media": media}
+    field = "media"
+    if kind == "CONFLICT":
+        status = "NEEDS_DECISION"
+        field = "selected_id"
+        selected = result["selected_id"]
+        excluded = next(row for row in result["excluded"] if row["id"] == selected)
+        actual.update(selected_id=selected, excluded_reasons=excluded["reasons"])
+        reason = f"所选风格卡 {selected} 与媒介 {media} 不兼容。先核实输入和已有授权，确有冲突才请用户取舍。"
+    elif kind == "UNRANKED":
+        status = "PARTIAL"
+        field = "matched_metadata_count"
+        count = result["candidate_count"]
+        matches = result["matched_metadata_count"]
+        actual.update(candidate_count=count, matched_metadata_count=matches)
+        reason = f"媒介 {media} 有 {count} 张兼容卡，元数据匹配 {matches} 张，无法排序。按画像检索并阅读完整卡片后比较。"
+    elif kind == "NO_MEDIA_CANDIDATES":
+        status = "PARTIAL"
+        actual["candidate_count"] = result["candidate_count"]
+        reason = f"媒介 {media} 下没有兼容卡。核实媒介登记，正确时说明库内缺口，不得自动更换媒介。"
+    else:
+        raise ValueError("unknown recommendation status: " + str(kind))
+    return status, [{"code": result["reason"], "status": status, "field": field,
+                     "actual": actual, "detail": reason}], 2
+
+
 def extract(lib, *, key, phase, branch=None, hybrid_roles=None, version=None):
     rules = read(lib / "style-library-fit-rules.json")
     if phase not in rules["phase_slots"]:
@@ -322,23 +354,10 @@ def main():
         if args.operation == "recommend":
             result = recommend(args.lib, media=args.media, tags=args.prefer_tag, tasks=args.task,
                                selected_id=args.selected_id, limit=args.limit)
-            needs_decision = bool(result.get("decision_required"))
-            no_candidates = result.get("recommendation_status") == "NO_MEDIA_CANDIDATES"
-            unranked = result.get("recommendation_status") == "UNRANKED"
-            partial = no_candidates or unranked
-            status = "NEEDS_DECISION" if needs_decision else "PARTIAL" if partial else "OK"
-            diagnostics = []
-            if needs_decision:
-                requirements = (result.get("cards") or [{}])[0].get("decision_requirements", [])
-                diagnostics.append({"code": result.get("reason") or
-                                    (requirements[0] if requirements else "STYLE_DECISION_REQUIRED")})
-            elif no_candidates:
-                diagnostics.append({"code": result.get("reason", "NO_MEDIA_COMPATIBLE_CANDIDATES")})
-            elif unranked:
-                diagnostics.append({"code": result.get("reason", "NO_EXPLICIT_METADATA_MATCH")})
+            status, diagnostics, exit_code = recommendation_outcome(result, args.media)
             print(encode({"status": status, "operation": args.operation, "result": result,
                           "diagnostics": diagnostics}), end="")
-            return 2 if needs_decision or partial else 0
+            return exit_code
         if args.operation in {"list", "search", "filter", "get"}:
             result = query(args.lib, args.operation, key=args.id, term=args.query, media=args.media, tag=args.tag)
             empty = "cards" in result and not result["cards"]

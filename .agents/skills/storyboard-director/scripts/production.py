@@ -701,7 +701,9 @@ def main(argv=None):
             cards = result.get("cards", [result.get("card", result)] if "id" in result or "card" in result else [])
             envelope["input_versions"] = {"cards": {card["id"]: card["version"] for card in cards}}
             envelope["coverage"] = {"cards": len(cards)}
-            if result.get("decision_required"):
+            if args.action == "recommend":
+                envelope["status"], envelope["diagnostics"], code = module.recommendation_outcome(result, args.media)
+            elif result.get("decision_required"):
                 envelope["status"], code = "NEEDS_DECISION", 2
                 decision = result["decision_required"]
                 requirements = (result.get("cards") or [{}])[0].get("decision_requirements", [])
@@ -710,10 +712,7 @@ def main(argv=None):
                     diagnostic = decision if isinstance(decision, str) else (
                         requirements[0] if requirements else "STYLE_DECISION_REQUIRED")
                 envelope["diagnostics"].append({"code": diagnostic})
-            elif args.action == "recommend" and result.get("recommendation_status") in ("NO_MEDIA_CANDIDATES", "UNRANKED"):
-                envelope["status"], code = "PARTIAL", 2
-                envelope["diagnostics"].append({"code": result.get("reason", "NO_MEDIA_COMPATIBLE_CANDIDATES")})
-            elif not cards and args.action != "recommend":
+            elif not cards:
                 envelope["status"], code = "PARTIAL", 2
                 envelope["diagnostics"].append({"code": "NO_MATCH"})
         elif args.operation == "task":

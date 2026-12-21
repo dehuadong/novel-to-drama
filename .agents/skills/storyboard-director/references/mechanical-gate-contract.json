@@ -179,6 +179,26 @@
       "judgement": "PARTIAL"
     },
     {
+      "gate_id": "STYLE-RECOMMEND-CONFLICT",
+      "codes": [
+        "SELECTED_MEDIA_CONFLICT"
+      ],
+      "requirement_source": "visual-asset-prompt-design/references/style-library-fit-and-selection.md",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "read style-library-fit-and-selection and verify selection and medium against prior decisions before requesting a choice",
+      "judgement": "NEEDS_DECISION"
+    },
+    {
+      "gate_id": "STYLE-RECOMMEND-NO-MEDIA",
+      "codes": [
+        "NO_MEDIA_COMPATIBLE_CANDIDATES"
+      ],
+      "requirement_source": "visual-asset-prompt-design/references/style-library-fit-and-selection.md",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "read style-library-fit-and-selection and verify medium and report the library gap without changing medium",
+      "judgement": "PARTIAL"
+    },
+    {
       "gate_id": "P11-REFERENCE-SHAPES",
       "codes": [
         "INVALID_REFERENCE_LIST"
