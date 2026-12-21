@@ -61,6 +61,24 @@ def anchor_count(text, anchor):
 
 
 class P11CrossSkillReferencePolicyTests(unittest.TestCase):
+    def test_director_condition_methods_link_to_their_actual_sources(self):
+        root = SKILL_ROOT / "director-narrative-design" / "references"
+        required = {
+            "narrative-perspective.md": {1, 3, 6},
+            "audience-information-and-suspense.md": {1, 2},
+            "audience-emotion-and-tension.md": {1, 2, 3, 4},
+            "vo-os-narrative-information.md": {1, 2, 3},
+        }
+        for name, numbers in required.items():
+            with self.subTest(source=name):
+                text = (root / name).read_text(encoding="utf-8")
+                links = re.findall(r"references/([a-z-]+\.md)#(N2D-P11-DIR-M\d+)", text)
+                targets = {anchor for _, anchor in links}
+                self.assertTrue({f"N2D-P11-DIR-M{n:02d}" for n in numbers} <= targets)
+                for filename, anchor in links:
+                    source = (root / filename).read_text(encoding="utf-8")
+                    self.assertEqual(anchor_count(source, anchor), 1, (filename, anchor))
+
     def test_all_p11_skill_markdown_uses_logical_cross_skill_paths(self):
         violations = []
         cache = {}
