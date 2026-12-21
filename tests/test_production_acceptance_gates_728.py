@@ -50,6 +50,27 @@ class StoryboardDecisionScopeTests(unittest.TestCase):
         self.assertEqual(checks[0]['status'], 'PASS', checks)
         self.assertEqual(checks[0]['decision_id'], 'D-PANEL')
 
+    def test_delegated_attachments_do_not_share_coverage(self):
+        decision = self.structured(basis='user_delegated')
+        self.state['decisions'] = [decision]
+        self.rows[0]['payload']['basis'] = 'user_delegated'
+        for kind, target in [('story_deduction', shot('beat', 'BEAT-1')),
+                             ('manual_previs', shot('phase', 'PHASE-2')),
+                             ('line_art', shot(id='SC000001-SH0002')),
+                             ('action_previs', shot('phase', 'PHASE-3'))]:
+            selection = {'selection_kind': kind, 'scope_refs': [target]}
+            decision['value']['selections'].append(selection)
+            self.state['artifacts'].append(dict(self.state['artifacts'][0], artifact_id=kind))
+            self.rows.append({'kind': 'panel_coverage', 'source_locator': {'artifact_id': kind},
+                              'payload': dict(self.rows[0]['payload'], **selection)})
+        checks = storyboard_acceptance_checks(self.data, self.state, 'main', self.rows)
+        self.assertEqual(checks[0]['status'], 'PASS', checks)
+        # Same union, wrong type-specific assignments.
+        risk, action = self.rows[2]['payload'], self.rows[4]['payload']
+        risk['scope_refs'], action['scope_refs'] = action['scope_refs'], risk['scope_refs']
+        checks = storyboard_acceptance_checks(self.data, self.state, 'main', self.rows)
+        self.assertIn('PANEL_COVERAGE_SCOPE_MISMATCH', self.codes(checks))
+
     def test_bool_true_without_recorded_scope_is_not_a_passing_confirmation(self):
         self.state['decisions'] = [user_decision('D-ONLY', 'storyboard_artifact', True, self.scope)]
         checks = storyboard_acceptance_checks(self.data, self.state, 'main', self.rows)
@@ -188,6 +209,71 @@ class AcceptanceTransitionTests(unittest.TestCase):
                 self.assertEqual(saved['phases'][1]['lifecycle'], 'accepted')
                 self.assertEqual(phase_acceptance_failures(fixture.config, data, saved, 'P11'), [])
                 self.assertFalse(any(a['kind'] == 'storyboard_panels' for a in saved['artifacts']))
+
+    def test_registered_panels_share_only_the_visual_block(self):
+        from production_resources import resource
+        from production_records import locator_text
+        from test_p11_panel_delivery_files import board_record, coverage, panel
+        from test_production_layout_v2 import digest, dump, pair, ref
+
+        fixture = self.fixture()
+        _, state = self.authorized_project(fixture)
+        board = board_record()
+        board['id'] = 'BOARD-001'
+        source = pair(fixture.root, 'P11', 'storyboard', 'p11-storyboard',
+                      'SC000001.md', [board], revision='story-r2')
+        state['artifacts'] = [a for a in state['artifacts'] if a['kind'] != 'storyboard'] + [source]
+        target = shot(id='SC000001-SH0002')
+        state['phases'][1]['revision'] = 'r2'
+        state['decisions'].append(user_decision('D', 'storyboard_artifact', {
+            'storyboard_artifact': True, 'basis': 'user_confirmed',
+            'selections': [{'selection_kind': 'production', 'scope_refs': [target]}]},
+            {'project': 'demo', 'workline': 'line-a', 'phase': 'P11', 'revision': 'r2'}))
+        declaration = coverage('production', [target])
+        declaration['data'].update(basis='user_confirmed', decision_ref='D')
+        declaration['locator']['block'] = 0
+        template = resource('n2d-p11-tpl-panel')['content']
+        locator = {'heading': template.splitlines()[0].lstrip('# '), 'block': 1}
+        cells = []
+        for n in (2, 3):
+            phase = shot('phase', f'PHASE-{n}')
+            cell = panel(f'PANEL-{n}', 'production', [target, phase],
+                         shot=target['id'], phases=[phase['id']])
+            cell['locator'] = locator
+            cell['uses'] = [ref('p11-storyboard', 'BOARD-001', 'story-r2')]
+            cells.append(cell)
+        artifact = pair(fixture.root, 'P11', 'storyboard_panels', 'panels',
+                        'panels/SC000001/production.md', [declaration, *cells])
+        doc, records = (fixture.root / artifact[key] for key in ('path', 'record_path'))
+        doc.write_text('## COVERAGE\n覆盖声明：生产故事板，用户确认第二镜。\n\n' + template, encoding='utf-8')
+        machine = json.loads(records.read_text(encoding='utf-8'))
+        machine['document']['sha256'] = artifact['sha256'] = digest(doc)
+        dump(records, machine)
+        artifact['record_sha256'] = digest(records)
+        state['artifacts'].append(artifact)
+        dump(fixture.root / 'production-state.json', state)
+
+        expected, _ = locator_text(template, locator)
+        args = ('compile', 'preview', '--config', fixture.config, '--workline', 'line-a',
+                '--artifact', 'panels', '--record')
+        for cell in cells:
+            run = fixture.invoke_cli(*args, cell['id'])
+            self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+            body = json.loads(run.stdout)
+            self.assertEqual(body['result']['prompt'], expected)
+            resolved = body['input_versions']['resolved']
+            for item, ident in ((artifact, cell['id']), (source, board['id'])):
+                self.assertIn((item['artifact_id'], ident, item['revision'], item['sha256']),
+                              [(v['artifact_id'], v['record_id'], v['revision'], v['sha256']) for v in resolved])
+        for path in (doc, records):
+            before = path.read_bytes()
+            run = fixture.invoke_cli(*args, cells[0]['id'], '--output', path)
+            self.assertEqual(run.returncode, 1)
+            self.assertEqual(json.loads(run.stdout)['diagnostics'][0]['code'], 'OUTPUT_OVERWRITES_PROJECT_SOURCE')
+            self.assertEqual(path.read_bytes(), before)
+        self.assertNotRegex(expected, r'管理头|覆盖声明|逐格写|同上|[{}]|source_refs|panel_id|N2D-|(?:SH|PH|PN)-[0-9]')
+        self.assertRegex(expected, r'左格.+[手掌]')
+        self.assertRegex(expected, r'右格.+[手掌]')
 
     def test_panel_relations_block_publication_and_allow_corrected_retry(self):
         from test_p11_panel_delivery_files import board_record, coverage, panel

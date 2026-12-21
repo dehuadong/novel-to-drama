@@ -139,9 +139,11 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
             self.assertEqual(method.count(panel), 1)
             if name == "N2D-P11-CAM-T02":
                 self.assertEqual(texts["n2d-p11-tpl-panel"], panel)
-            example = method.split("#### 案例 A", 1)[1].split("#### 案例 B", 1)[0]
+            example = method.split("### 12.", 1)[1]
             self.assertIn("局部", example)
             self.assertIn("逐格", example)
+            self.assertRegex(example, r"source_refs.*同一长镜.*递出相位.*接稳相位")
+            self.assertRegex(example, r"缺接触相位引用.*不能交付.*重取原格.*前格.*后格")
 
     def test_registered_guidance_in_tasks_and_standalone_templates(self):
         def assembled(name, **context):
