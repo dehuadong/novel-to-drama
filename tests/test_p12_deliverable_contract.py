@@ -951,6 +951,34 @@ class WhiteBlockContractTests(unittest.TestCase):
         self.assertEqual(error.exception.code, "WHITE_BLOCK_ENTRY_STATE_MISMATCH")
         require_matching_white(state("wide"), standing)
 
+    def assert_white_route(self, code, owner, method):
+        diag = self.compile_video(expected=1)["diagnostics"][0]
+        self.assertEqual(diag["code"], code)
+        self.assertEqual(diag["status"], "FAIL")
+        self.assertEqual(diag["responsible_owner"], owner)
+        self.assertIn(method, diag["required_method"])
+        self.assertNotIn("RUNTIME-DIAG-", diag["gate_id"])
+
+    def test_missing_required_white_delivery_routes_to_p10(self):
+        from production_gate_contract import enrich_envelope
+        from production_records import validate_state_pairs
+        from production_state import Error
+
+        def remove_targets(obj):
+            data = obj["records"][0]["data"]
+            data["category_counts"]["white-blocks"] = 0
+            data["image_figures"] = data["image_figures"][:-2]
+
+        self.state["artifacts"].remove(self.artifact("p10-white"))
+        self.rewrite("p10-inventory", mutate=remove_targets)
+        next(p for p in self.state["phases"] if p["phase"] == "P10")["lifecycle"] = "ready_for_review"
+        with self.assertRaises(Error) as failure:
+            validate_state_pairs(self.root, self.state["artifacts"], self.state)
+        self.assertEqual(failure.exception.code, "WHITE_BLOCK_REQUIRED")
+        diag = enrich_envelope([{"code": failure.exception.code}])[0]
+        self.assertEqual(diag["responsible_owner"], "visual-asset-prompt-design")
+        self.assertIn("N2D-P10-T04", diag["required_method"])
+
     def test_wb06_supplement_and_resume_original_segment(self):
         def change_entry(obj):
             board = obj["records"][0]["data"]
@@ -959,14 +987,14 @@ class WhiteBlockContractTests(unittest.TestCase):
                 board[key]["prop_positions"][0]["position"] = "中央木桌东侧"
 
         self.rewrite("p11-board", mutate=change_entry)
-        self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "WHITE_BLOCK_TRIGGER_LOST")
+        self.assert_white_route("WHITE_BLOCK_TRIGGER_LOST", "shot-prompt-design", "trigger_codes")
 
         def update_segment(obj, target):
             segment = next(r["data"] for r in obj["records"] if r["kind"] == "generation_segment")
             segment["white_block_checks"][0].update(trigger_codes=["WB06"], entry_white_ref=target)
 
         self.rewrite("p12-video", mutate=lambda obj: update_segment(obj, ref("p10-white", "SCENE-1-BLOCK")))
-        self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "WHITE_BLOCK_ENTRY_STATE_MISMATCH")
+        self.assert_white_route("WHITE_BLOCK_ENTRY_STATE_MISMATCH", "storyboard-development", "N2D-P10-T04")
         new_ref = ref("p10-white", "SCENE-1-EAST")
         heading = "图7｜渡口茶棚｜初始站位白模"
 
@@ -990,7 +1018,7 @@ class WhiteBlockContractTests(unittest.TestCase):
                      md_text=self.paired_text("p10-inventory") + "\n图7｜渡口茶棚｜初始站位白模\n")
         video = self.paired_text("p12-video").replace("@图片6", "@图片7").replace("账簿在桌面中央", "账簿在中央木桌东侧")
         self.rewrite("p12-video", mutate=lambda obj: update_segment(obj, new_ref), md_text=video)
-        self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "WHITE_BLOCK_WIRING_MISSING")
+        self.assert_white_route("WHITE_BLOCK_WIRING_MISSING", "shot-prompt-design", "reference_plan")
 
         def rewire(obj):
             item = next(i for i in obj["records"][0]["data"]["reference_plan"] if i["logical_id"] == "WHITE-ENTRY")
@@ -1028,24 +1056,31 @@ class WhiteBlockContractTests(unittest.TestCase):
         self.assertEqual(out["diagnostics"][0]["code"], "P12_WHITE_BLOCK_RESPONSIBILITY")
 
     def test_white_block_hard_trigger_missing_entry_is_rejected(self):
-        # Replace the matching entry target with the empty-space white block.
-        self.rewrite("p12-video", mutate=lambda obj: [
-            r["data"]["white_block_checks"][0].update(
-                {"entry_white_ref": ref("p10-white", "SCENE-1-EMPTY")})
-            for r in obj["records"] if r["kind"] == "generation_segment"])
-        out = self.compile_video(expected=1)
-        self.assertEqual(out["diagnostics"][0]["code"], "WHITE_BLOCK_ENTRY_TYPE_MISMATCH")
+        baseline = self.compile_video()["result"]["prompt"]
 
+        def point_to(target):
+            def update(obj):
+                segment = next(r["data"] for r in obj["records"] if r["kind"] == "generation_segment")
+                segment["white_block_checks"][0]["entry_white_ref"] = ref("p10-white", target)
+            self.rewrite("p12-video", mutate=update)
 
-
+        point_to("SCENE-1-EMPTY")
+        self.assert_white_route("WHITE_BLOCK_ENTRY_TYPE_MISMATCH", "shot-prompt-design", "entry_white_ref")
+        point_to("SCENE-1-BLOCK")
+        self.assertEqual(self.compile_video()["result"]["prompt"], baseline)
 
     def test_white_block_wrong_entry_state_is_rejected(self):
-        def move(obj):
-            obj["records"][0]["data"]["entry_state"]["occupants"][0]["location_anchors"] = [
-                "中央木桌", "北侧门"]
-        self.rewrite("p11-board", mutate=move)
-        out = self.compile_video(expected=1)
-        self.assertEqual(out["diagnostics"][0]["code"], "WHITE_BLOCK_ENTRY_STATE_MISMATCH")
+        baseline = self.compile_video()["result"]["prompt"]
+
+        def set_position(anchors):
+            def update(obj):
+                obj["records"][0]["data"]["entry_state"]["occupants"][0]["location_anchors"] = anchors
+            self.rewrite("p11-board", mutate=update)
+
+        set_position(["中央木桌", "北侧门"])
+        self.assert_white_route("WHITE_BLOCK_ENTRY_STATE_MISMATCH", "storyboard-development", "N2D-P11-M07")
+        set_position(["中央木桌", "西窗"])
+        self.assertEqual(self.compile_video()["result"]["prompt"], baseline)
 
 
 

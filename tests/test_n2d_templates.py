@@ -244,6 +244,38 @@ class TemplateTests(unittest.TestCase):
                 "translated_text": "保留实际空间几何", "reason": "仅验证允许的证据类型，语义另审"}]
             self.assertEqual(compile_prompt("image", payload)["style_translation"]["status"], "EVIDENCE_MATCHED")
 
+    def test_white_style_failure_routes_to_asset_method_and_recompiles(self):
+        from production_templates import compile_template
+        cli = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
+        code, extracted = self.style_extract_09()
+        self.assertEqual(code, 0)
+        parameters = extracted["result"]["parameters"]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "image.json"
+            for template in ("WHITE-EMPTY", "WHITE-BLOCK"):
+                values = {s["name"]: "保持空间几何" for s in compile_template(template)["slots"]
+                          if s["required"]}
+                for slot, expected in (("color", 1), ("negative_constraints", 0)):
+                    evidence = {"candidate_slot": slot, "candidate": parameters[slot]["baseline_candidate"],
+                                "translated_text": "保持空间几何", "reason": "仅测试诊断与修后复验"}
+                    payload = {"schema_version": 1, "template_id": template, "values": values,
+                               "style_ref": {"id": "09", "version": "1"}, "style_translation": [evidence]}
+                    path.write_text(json.dumps(payload), encoding="utf-8")
+                    proc = subprocess.run([sys.executable, str(cli), "compile", "image", "--input", str(path)],
+                                          capture_output=True, text=True, encoding="utf-8")
+                    self.assertEqual(proc.returncode, expected, proc.stderr)
+                    out = json.loads(proc.stdout)
+                    if expected:
+                        diag = out["diagnostics"][0]
+                        self.assertEqual(diag["code"], "WHITE_MODEL_STYLE_TRANSLATION")
+                        self.assertEqual(diag["responsible_owner"], "visual-asset-prompt-design")
+                        self.assertIn("N2D-STYLE-TRANSLATE", diag["requirement_source"])
+                        self.assertIn("N2D-P10-M08", diag["required_method"])
+                    else:
+                        result = out["result"]
+                        self.assertEqual(result["style_translation"]["status"], "EVIDENCE_MATCHED")
+                        self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+
     def test_white_model_base_geometry(self):
         for template in ("WHITE-EMPTY", "WHITE-BLOCK"):
             with self.subTest(template=template):
