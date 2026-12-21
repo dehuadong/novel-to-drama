@@ -121,6 +121,35 @@ class P11ActMethodConvergenceTests(unittest.TestCase):
             self.assertIn(owner, entry)
         self.assertIn("人物行为归本技能", entry)
 
+    def test_act_profile_connects_stable_traits_to_scene_constraints(self):
+        profile = (SKILL / "references/character-performance.md").read_text(encoding="utf-8")
+        rows = dict(re.findall(r"^\|\s*([^|]+?)\s*\|([^|]+)\|", profile, re.M))
+        for key, pattern in {
+            "身份与依据": "版本.*服饰.*换装", "身体履历": "训练.*不凭.*疾病",
+            "驱动力": "长期.*可观察", "身体四参": "重心.*节奏.*开放度.*呼吸",
+            "声音表现": "声线.*当场", "标志习惯": "触发.*幅度.*停止.*不逐镜",
+            "掩饰与裂缝": "追求.*策略.*维持.*不强求", "步态": "支撑.*步幅.*速度.*躯干.*摆臂.*头部",
+            "眼戏": "注视.*眨眼.*不设机位", "情境变体": "恢复.*放松.*没有",
+            "连续性": "常态.*暂态.*长期.*疲劳不改常态",
+        }.items():
+            with self.subTest(key=key):
+                self.assertRegex("".join(rows.get(key, "").split()), pattern)
+        text = "".join(profile.split())
+        for pattern in ("双手受限.*保留目标.*静候.*不加道具", "起步.*行进.*转向.*停步.*负重.*恢复",
+                        "微扫视.*眨眼.*眼神光.*不增设光源.*静止.*眼头.*节拍.*不抢演",
+                        "焦外.*不可辨就省略", "情绪色.*力度.*音质表现.*节奏",
+                        "同时听令.*同时静止.*先后听见不能无因齐动"):
+            self.assertRegex(text, pattern)
+
+    def test_act_methods_preserve_authority_recovery_and_visibility(self):
+        for filename in ("core.md", "character-performance.md"):
+            text = "".join((SKILL / "references" / filename).read_text(encoding="utf-8").split())
+            with self.subTest(filename=filename):
+                self.assertRegex(text, "面部为重点的近摄.*隐忍.*跨镜表情不稳.*物件特写本身不触发")
+                self.assertRegex(text, "诊断与独审只读原稿.*另登记证据.*明确授权修订必读")
+                self.assertRegex(text, "版本.*projectaffected.*相邻连续性.*原判据复验.*返回原任务")
+
+
     def test_act_method_anchors_and_resource_registry_contract_are_preserved(self):
         expected = {
             "n2d-p11-act-m01": ("N2D-P11-ACT-M01", "acting-performance-design/references/core.md"),

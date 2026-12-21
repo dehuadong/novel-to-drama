@@ -2318,61 +2318,38 @@ class ActM01ObjectiveActionContractTests(unittest.TestCase):
         self.assertEqual(loaded["content"], extract(source, entry["anchor"]))
         self.assertEqual(loaded["content"], source)
 
-    def test_act_m01_five_pillars_retain_grounding_and_observable_action_constraints(self):
+    def test_act_m01_five_pillars_ground_choices_in_script_and_visible_results(self):
         content = resource("n2d-p11-act-m01")["content"]
-        required_contracts = (
-            "此刻想达成什么",
-            "目标区别于情绪",
-            "以剧本及人物事实为依据",
-            "无高代价不虚构威胁",
-            "通过声量、停顿、姿态、视线或事务改变表现策略",
-            "记录触发、变化前后及可见标记",
-            "没有依据时不臆造隐藏动机，不改台词",
-            "最后落实镜头可见动作与余态",
-            "不能提前演出角色尚不知道的结局",
-            "不要求每个背景人物都有独立冲突、超级目标或隐秘动机",
-        )
-        for clause in required_contracts:
-            with self.subTest(clause=clause):
-                self.assertIn(clause, content)
+        rows = dict(re.findall(r"^\|\s*([^|]+?)\s*\|([^|]+)\|", content, re.M))
+        for key, pattern in {
+            "目标": r"动作.*情绪.*长期.*剧本依据",
+            "障碍与代价": r"妨碍.*失去.*已知.*待核.*不虚构威胁",
+            "战术": r"声量.*姿态.*视线.*反馈.*坚持.*调整.*放弃",
+            "节拍": r"达成.*失效.*新信息.*关系.*触发.*前后.*可见",
+            "潜台词": r"原话.*追求.*掩饰.*无据不.*不改原词",
+        }.items():
+            with self.subTest(key=key):
+                self.assertRegex("".join(rows.get(key, "").split()), pattern)
+        text = "".join(content.split())
+        self.assertRegex(text, r"获准剧本.*设定.*角色.*入口状态")
+        self.assertRegex(text, r"刺激.*行动.*反馈.*余态")
+        self.assertRegex(text, r"不.{0,5}背景人物强加冲突")
 
-    def test_act_m01_synthetic_positive_cases_preserve_script_grounded_behavior(self):
-        content = resource("n2d-p11-act-m01")["content"]
-        # Positive examples are sourced only from the module's original fictional examples.
-        positive_cases = {
-            "店主请求客人延期付款": (
-                "目标明确，先解释账目，听到拒绝后停止翻账",
-                "若剧本仍坚持原请求，不强制改策略",
-            ),
-            "独处抄书": (
-                "目标是完成抄写，手部事务与注意力成立",
-                "不补对手、危机或潜台词",
-            ),
-            "侍者保持静立等待": (
-                "礼仪和任务支持静止",
-                "不强加搓手或低头，不凭姿态推断恐惧",
-            ),
-        }
-        for scene, clauses in positive_cases.items():
-            with self.subTest(scene=scene):
-                self.assertIn(scene, content)
-                for clause in clauses:
-                    self.assertIn(clause, content)
+    def test_act_m01_low_pressure_and_listener_alternatives(self):
+        text = "".join(resource("n2d-p11-act-m01")["content"].split())
+        for pattern in (r"独处抄[书写].{0,16}不补对手", r"延期.{0,18}遭拒.{0,16}仍可坚持",
+                        r"静候.{0,12}不添小动作.{0,10}不.{0,10}恐惧",
+                        r"未辨清不能先认人.{0,10}听清.{0,6}停笔",
+                        r"已有知情依据可提前准备.{0,6}不能预演未知结局",
+                        r"评估.*继续手中事.*消化.*延后反应.*保持不动.*保持节奏"):
+            self.assertRegex(text, pattern)
 
-    def test_act_m01_synthetic_negative_cases_keep_unsupported_inference_out(self):
-        content = resource("n2d-p11-act-m01")["content"]
-        # Negative boundaries: do not invent pressure, motives, readable signals or foreknowledge.
-        forbidden_inferences = (
-            "无高代价不虚构威胁",
-            "没有依据时不臆造隐藏动机，不改台词",
-            "不能由抱臂推断敌意",
-            "不能提前演出角色尚不知道的结局",
-            "不把单一呼吸当心理证据",
-        )
-        for clause in forbidden_inferences:
-            with self.subTest(clause=clause):
-                self.assertIn(clause, content)
-
+    def test_act_m01_body_signals_do_not_determine_intent_or_status(self):
+        text = "".join(resource("n2d-p11-act-m01")["content"].split())
+        for pattern in (r"低重心不等于服从", r"快未必紧张", r"不能由抱臂推断敌意",
+                        r"不凭.{0,5}呼吸判断心理", r"移近.{0,12}不能.{0,6}认定亲密",
+                        r"低声.{0,10}不足以定地位"):
+            self.assertRegex(text, pattern)
 
 
 class ActEmotionRecipeTests(unittest.TestCase):

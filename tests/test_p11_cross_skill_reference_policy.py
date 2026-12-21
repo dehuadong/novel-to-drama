@@ -62,6 +62,25 @@ def anchor_count(text, anchor):
 
 
 class P11CrossSkillReferencePolicyTests(unittest.TestCase):
+    def test_act_core_and_profile_link_to_the_registered_methods(self):
+        root = SKILL_ROOT / "acting-performance-design/references"
+        refs = SKILL_ROOT / "storyboard-director/references"
+        registry = json.loads((refs / "resource-registry.json").read_text(encoding="utf-8"))
+        targets = {r["id"]: r["path"] + "#" + r["anchor"] for r in registry["resources"] if r.get("anchor")}
+        for number in (1, 2):
+            path = targets[f"n2d-p11-act-m{number:02d}"].split("#")[0]
+            text = (SKILL_ROOT / path).read_text(encoding="utf-8")
+            for other in set(range(1, 7)) - {number}:
+                target = targets[f"n2d-p11-act-m{other:02d}"].removeprefix("acting-performance-design/references/")
+                self.assertIn(target, text)
+                filename, anchor = target.split("#")
+                self.assertEqual(anchor_count((root / filename).read_text(encoding="utf-8"), anchor), 1)
+            extra = ("tpl-beat", "tpl-action", "tpl-shot") if number == 1 else ("block-m04",)
+            for suffix in ("world-state-contract", "m07", "tpl-state", "professional-review-contract", *extra):
+                self.assertIn(targets["n2d-p11-" + suffix], text)
+            self.assertNotRegex(text, r"(?<![\w-])(?:DIR|ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY)\b")
+
+
     def test_act_condition_targets_match_their_registered_owners(self):
         root = SKILL_ROOT / "acting-performance-design"
         refs = SKILL_ROOT / "storyboard-director/references"
