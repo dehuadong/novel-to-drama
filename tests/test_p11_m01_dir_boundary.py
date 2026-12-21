@@ -72,7 +72,15 @@ class P11M01DirBoundaryTests(unittest.TestCase):
         self.assertIn("导演叙事专业判断由 `director-narrative-design` 提供", self.coordinator)
         self.assertIn("N2D-P11-DIR-T01", self.coordinator)
         self.assertIn("N2D-P11-DIR-T03", self.coordinator)
-        self.assertIn("整场分镜协调、最终镜头取舍和主产物验收仍归 storyboard-development", self.dir_skill)
+        entry = re.sub(r"\s+", "", self.dir_skill)
+        self.assertRegex(entry, r"整场分镜协调、最终镜头取舍和主产物验收(?:交|归|仍归)`storyboard-development`")
+        self.assertRegex(entry, r"局部[^|]*张力[^|]*[|]audience_tension=true")
+        self.assertRegex(entry, r"(任何|所有)授权修订[^。]*cross_professional_review=true")
+        self.assertRegex(entry, r"跨阶段或跨任务[^。]*upstream_recovery=true")
+        self.assertNotIn("只有实际跨专业转交、跨责任源修订", entry)
+        for anchor in ("CONTRACT", "EVIDENCE"):
+            target = f"storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-{anchor}"
+            self.assertIn(target, entry)
 
     def test_m07_and_m08_distinguish_dir_analysis_from_m01_integration(self):
         self.assertIn("导演叙事专业依据（读本、视角/聚焦、观众信息/悬念", self.m07)
