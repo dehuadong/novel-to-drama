@@ -32,6 +32,16 @@ def p10_context(task_id, context=None):
 
 
 class P10Resources(unittest.TestCase):
+    def test_group_board_loads_exact_source_on_demand(self):
+        group = "n2d-p10-tpl-group-3"
+        for key in ("N2D-P10-T03", "N2D-P10-T05"):
+            for enabled in (False, True):
+                items = task(key, context=p10_context(key, dict(group_board=enabled)))["resources"]
+                self.assertEqual([i["content"] for i in items if i["id"] == group],
+                                 [resource(group)["content"]] if enabled else [])
+                if enabled:
+                    self.assertIn("n2d-p10-m06", [i["id"] for i in items])
+
     def test_scene_file_delivery_keeps_white_targets_in_p10(self):
         path = ROOT / ".agents/skills/visual-asset-prompt-design/references/scene-prop-vfx-assets.md"
         source = path.read_text(encoding="utf-8")
