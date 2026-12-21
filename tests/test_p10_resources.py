@@ -299,11 +299,25 @@ class P10Resources(unittest.TestCase):
         for n, topic in enumerate(("人物造型", "人物年龄阶段", "场景昼夜", "场景天气",
                                    "道具状态", "场景多视角"), 1):
             self.assertIn(f"3.{n} {topic}", body)
+        guide = body.split("#### 3.7 ", 1)[1].split("##### 示例A：", 1)[0]
+        for marker in ("单幅", "四格", "八格", "changes", "composition", "prompt"):
+            self.assertIn(marker, guide)
         for letter in "ABCDEF":
             section = body.split(f"示例{letter}：", 1)[1].split("\n#", 1)[0]
-            self.assertIn("图外接线", section)
-            self.assertIn("最终投喂正文", section)
-            self.assertIn("```text\n", section)
+            before, fence, rest = section.partition("```text\n")
+            self.assertTrue(fence)
+            self.assertIn("图外接线", before)
+            if letter in "AB":
+                self.assertNotIn("最终投喂正文", before)
+                self.assertIn("不作资产板交付", before)
+                prompt, end, _ = rest.partition("```")
+                self.assertTrue(end)
+                self.assertTrue(prompt.strip())
+                self.assertNotRegex(prompt, r"图外接线|CHAR-|N2D-|planned|changes|composition|〔|〕")
+                if letter == "B":
+                    self.assertIn("不同肉身", before)
+            else:
+                self.assertIn("最终投喂正文", before)
         examples = [json.loads(block.split("```", 1)[0]) for block in body.split("```json\n")[1:]]
         self.assertEqual(examples[0]["status"], "planned")
         self.assertEqual(examples[0]["template_id"], "CHAR-4")
@@ -319,6 +333,8 @@ class P10Resources(unittest.TestCase):
             (3, {"character_board": "char-8", "identity_master_state": "existing"}, ["appearance_variant"]),
             (4, {"scene_five": True}, ["derivative_variants"]),
             (4, {"prop_four": True}, ["derivative_variants"]),
+            (5, {"character_board": "char-4"}, ["appearance_variant"]),
+            (5, {"character_board": "char-8", "identity_master_state": "existing"}, ["appearance_variant"]),
             (5, {}, ["appearance_variant", "derivative_variants"]),
         ]:
             key = f"N2D-P10-T0{n}"
