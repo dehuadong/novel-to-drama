@@ -544,9 +544,14 @@ class ProductionRuntimeTests(unittest.TestCase):
                          "TASK_REVISION_SOURCE_NOT_P11")
 
         repair = self.horizontal_request("N2D-P11-DIR-T02", "revision", "dir-repair",
-                                         context=context, revision_authorized=True)
+                                         context=dict(context, cross_professional_review=True,
+                                                      upstream_recovery=True), revision_authorized=True)
         self.horizontal_action("repair", {"instance_id": "dir-diagnosis", "repair": repair})
-        self.assertEqual(self.horizontal_context()["parent"]["task_id"], "N2D-P11-DIR-T02")
+        active = self.horizontal_context()
+        self.assertEqual(active["parent"]["task_id"], "N2D-P11-DIR-T02")
+        self.assertEqual(active["context"], repair["context"])
+        self.assertTrue(active["context"]["cross_professional_review"])
+        self.assertTrue(active["context"]["upstream_recovery"])
         state = json.loads(self.state.read_text())
         updated_board = self.board_pair("r2", "DIR narrative revision")
         state["artifacts"][0] = updated_board

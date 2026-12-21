@@ -31,6 +31,11 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             "genre_medium": {8},
             "vo_os": {2, 3, 9},
         }
+        def check_contents(result):
+            for item in result["resources"]:
+                self.assertTrue(item["content"].strip(), item["id"])
+                self.assertEqual(item["content"], resource(item["id"])["content"], item["id"])
+
         off = dict.fromkeys(cases, False)
         def module_ids(nums):
             return {f"n2d-p11-dir-m{n:02d}" for n in nums}
@@ -45,6 +50,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 self.assertEqual(result["dependencies"], [])
                 self.assertEqual(result["dependency_order"], [])
                 self.assertEqual(ids(result), required)
+                check_contents(result)
                 text = next(r["content"] for r in result["resources"] if r["id"] == tid.lower())
                 self.assertEqual([x for x in heading_anchors(text) if re.fullmatch(r"N2D-P11-DIR-T\d+", x)], [tid])
             for key, expected in cases.items():
@@ -52,6 +58,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     result = task(tid, context=dict(off, **{key: True}))
                     self.assertEqual(ids(result), required | module_ids(expected))
                     self.assertEqual(len(result["resources"]), len(ids(result)))
+                    check_contents(result)
             for enabled in (("audience_information", "audience_tension"),
                             ("perspective", "vo_os"), tuple(cases)):
                 with self.subTest(task=tid, case=enabled):
@@ -59,6 +66,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                     expected = set().union(*(cases[key] for key in enabled))
                     self.assertEqual(ids(result), required | module_ids(expected))
                     self.assertEqual(len(result["resources"]), len(ids(result)))
+                    check_contents(result)
             for key in cases:
                 with self.subTest(task=tid, missing=key):
                     with self.assertRaises(ConfigError) as error:
@@ -94,7 +102,11 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 )
             }
             self.assertTrue(condition_keys <= set(re.findall(r"[a-z][a-z0-9_]+", skill)))
-            self.assertIn("professional-review-evidence", skill)
+            if slug == "director-narrative-design":
+                evidence = index(ROOT, "resource-registry.json", "resources")["n2d-p11-professional-review-evidence"]
+                self.assertIn(f"{evidence['path']}#{evidence['anchor']}", skill)
+            else:
+                self.assertIn("professional-review-evidence", skill)
             self.assertIn("cross_professional_review", skill)
             self.assertIn("upstream_recovery", skill)
             for number in range(1, 4):
@@ -403,10 +415,10 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
     def test_dir_method_modules_have_positive_negative_cases_and_decision_oracles(self):
         # These are authored-method coverage contracts, not model execution.
         cases = {
-            1: ("四层读本", "实际交钥匙", "重病", "任何拟定画面描述回到"),
+            1: ("四层读本", "钥匙", "待证推断", "反证"),
             2: ("限制性聚焦", "轻咳", "友人的脸", "同一观众能接触到的信息"),
             3: ("事实命题", "管家把账册藏入箱中", "删除前场所有线索", "每个关键揭示做反向验证"),
-            4: ("行动入口、过程、有效结果和出口", "姐姐请求弟弟暂缓离家", "每句台词一拍", "每拍有原文定位"),
+            4: ("行动入口、过程、有效结果和出口", "继续收拾", "新条件", "原文定位"),
             5: ("人物情绪", "老工匠临行前反复擦拭旧牌匾", "高分值曲线", "不能以固定数值"),
             6: ("故事世界的事件时序", "来信触发主人公回忆", "钥匙交付的事件登记为当下又交一次", "故事时序、叙述顺序、观众理解可区分"),
             7: ("母题", "兄弟两次围桌吃饭", "黑色乌鸦", "画面保持字面事实成立"),
@@ -425,6 +437,32 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 self.assertIn(oracle, body)
                 self.assertRegex(body, r"(?m)^## 1\.")
                 self.assertRegex(body, r"(?m)^## (?:[2-9]|10)\.")
+
+    def test_dir_entry_slices_keep_permissions_and_repair_contract(self):
+        design, diagnosis, review = (re.sub(r"\s+", "", resource(f"n2d-p11-dir-t0{i}")["content"])
+                                     for i in (1, 2, 3))
+        self.assertRegex(design, r"无镜号.*原文.*storyboard-development.*授权.*场稿")
+        self.assertRegex(diagnosis, r"首因.*诊断只读.*独立登记.*仅经用户明确授权.*原场稿.*复验.*恢复")
+        self.assertRegex(review, r"只读.*原判据.*独立登记.*未验证.*storyboard-development.*不替代")
+        tid = "N2D-P11-DIR-T02"
+        keys = index(ROOT, "task-definitions.json", "tasks")[tid]["context_choices"]
+        contract = "n2d-p11-professional-review-contract"
+        for recovery in (False, True):
+            context = dict.fromkeys(keys, False)
+            context.update(dramatic_beats=True, cross_professional_review=True, upstream_recovery=recovery)
+            result = task(tid, context=context)
+            loaded = [item["content"] for item in result["resources"] if item["id"] == contract]
+            self.assertEqual(loaded, [resource(contract)["content"]])
+
+    def test_dir_reading_and_action_keep_evidence_limits(self):
+        reading, action = (re.sub(r"\s+", "", resource(f"n2d-p11-dir-m{n}")["content"])
+                           for n in ("01", "04"))
+        self.assertRegex(reading, r"钥匙[^。]*开门")
+        self.assertRegex(reading, r"(不能|不得|不可)[^。]*动机[^。]*知情")
+        self.assertRegex(action, r"继续收拾[^。]*(一拍|同拍)")
+        self.assertRegex(action, r"新条件[^。]*(选择|可选方案)[^。]*划")
+        self.assertRegex(action, r"未写[^。]*(不可|不得|不能)[^。]*补")
+        self.assertRegex(action, r"storyboard-development[^。]*授权[^。]*不自行改镜序")
 
     def test_dir_vertical_coordination_and_direct_local_routing_are_distinct(self):
         definitions = index(ROOT, "task-definitions.json", "tasks")
@@ -479,8 +517,9 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertIn("不得按关键词机械触发 DIR", horizontal)
         self.assertIn("观众跟谁知道/感知，归 DIR", horizontal)
         self.assertIn("摄影机从哪里拍，归 CAM", horizontal)
-        self.assertIn("ACT 形成可执行表演", routing)
-        self.assertIn("CAM 核实观察方式", routing)
+        for name, purpose in (("acting-performance-design", "表演"), ("cinematography-design", "观察"),
+                              ("scene-blocking-design", "交接"), ("editing-and-transition-design", "镜间")):
+            self.assertRegex(routing, rf"调用\s*`{name}`[^。]*?{purpose}")
         self.assertIn("ACT 提供可见反应", horizontal)
         self.assertIn("DIR 决定观众信息边界", horizontal)
 
