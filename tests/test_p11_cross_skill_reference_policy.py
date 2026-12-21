@@ -1,3 +1,4 @@
+import json
 import re
 import unittest
 from pathlib import Path
@@ -61,6 +62,31 @@ def anchor_count(text, anchor):
 
 
 class P11CrossSkillReferencePolicyTests(unittest.TestCase):
+    def test_act_condition_targets_match_their_registered_owners(self):
+        root = SKILL_ROOT / "acting-performance-design"
+        refs = SKILL_ROOT / "storyboard-director/references"
+        registry = json.loads((refs / "resource-registry.json").read_text(encoding="utf-8"))
+        targets = {r["id"]: r["path"] + "#" + r["anchor"] for r in registry["resources"] if r.get("anchor")}
+        skill = (root / "SKILL.md").read_text(encoding="utf-8")
+        contract = (root / "references/templates-and-review.md").read_text(encoding="utf-8")
+        for source in (skill, contract):
+            for suffix in ("world-state-contract", "m07", "professional-review-contract",
+                           "professional-review-evidence"):
+                self.assertIn(targets["n2d-p11-" + suffix], source)
+            self.assertNotRegex(source, r"(?<![\w-])(?:DIR|ACT|CAM|BLOCK|EDIT|REAL|MARTIAL|FANTASY|[TM]\d{2})\b")
+            self.assertNotRegex(source, r"(?<!#)N2D-P11-(?:M\d+|TPL-[A-Z]+)\b")
+        rows = dict(re.findall(r"(?m)^\|\s*`([a-z_]+)(?:=true)?`\s*\|([^|]+)\|", skill))
+        for key in ("beat", "action", "shot", "state", "space"):
+            self.assertIn(targets["n2d-p11-tpl-" + key], rows.get(key + "_template", ""))
+        for key, suffix in {"crowd_behavior": "block-m04", "camera_focus": "cam-m03",
+                            "camera_movement": "cam-m04"}.items():
+            self.assertIn(targets["n2d-p11-" + suffix], rows.get(key, ""))
+        for key, suffix in {"character_profile": "m02", "dialogue_or_listening": "m03",
+                            "emotional_arc_or_choreography": "m04", "facs_detail": "m05",
+                            "au_dictionary_lookup": "au-dictionary",
+                            "emotion_recipe_lookup": "emotion-recipes"}.items():
+            self.assertIn(targets["n2d-p11-act-" + suffix].removeprefix(root.name + "/"), rows.get(key, ""))
+
     def test_act_facial_methods_resolve_each_other_and_both_review_callers(self):
         root = SKILL_ROOT / "acting-performance-design/references"
         targets = {

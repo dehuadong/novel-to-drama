@@ -2,87 +2,54 @@
 
 ## 1. 职责与调用
 
-本模块规定ACT交付、诊断、审查和复验的最小契约；不重复ACT核心及专项表演方法，也不替代`storyboard-development`整场审查。所有ACT任务必读 `acting-performance-design/references/core.md#N2D-P11-ACT-M01`、`acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`；其他方法按 SKILL.md 中的明确触发条件装配。
-
-涉及动态世界状态时读取 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`；涉及跨专业返修、授权、影响分析或原任务恢复时读取 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。
+从 `SKILL.md#N2D-ENTRY-P11-ACT` 进入，通读条件，必读 `core.md#N2D-P11-ACT-M01` 和命中的方法。取到资源不等于已调用责任专业或获准修改。跨专业转交、授权修订、影响分析、复验或跨任务恢复必读 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。
 
 ## 2. 事实与输入
 
-开始任务前确认：
-
-- 正式剧本revision及场/段落定位、台词原文和说话人；
-- 角色稳定ID、`visual-asset-prompt-design`资产版本及已确认身体事实；
-- 既有表演源稿、节拍/镜头ID及revision；
-- 实际入口状态、必要的动态状态源和镜头可见条件；
-- 本次任务类型、范围及修订授权。
-
-正式剧本维护事件、人物关系和对白事实；`visual-asset-prompt-design`维护身份、外观及静态资产；N2D-P11-M07维护动态状态；ACT资源维护表演方法。诊断意见和交付摘要不是事实源。
+核项目、工作线、实例、范围、模式与授权，保留发起位置、完成边界和原判据。按获准剧本版本、摘要与场段核事件、关系、原词和说话人。初建无镜号先用剧本定位，不虚构版本。已有源稿须核目标场、节拍或镜、实际版本和摘要。核角色标识、资产版本、身体限制、入口余态和镜头可见性。涉及动态事实必读 `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT` 及入口指定的状态方法、模板和实际源。
 
 ## 3. 交付方式
 
-沿用既有`storyboard-development`源稿和模板，不新增表演台账、机器Schema或重复字段。
+设计写回所属场稿的节拍、动作或逐镜文字。按实际需要交角色与位置、目标或触发、可见行为或保持、发声与听者反应、出入余态及依赖。不建平行台账。内部战术、AU 编号、强度档、诊断和模板不进入投喂正文。
 
-**设计交付**只补充当前对象所需的可见表演：角色/镜头定位、行为目标或触发、身体/面部动作、发声与听者反应、必要的入口/出口余态及跨专业依赖。使用节拍、动作、镜头或状态模板时，引用 storyboard-development 对应模板正本，不复制其字段定义。
+诊断与独审分别说明对象和版本、症状与直接证据、所用方法锚点、候选原因和可信度、责任与影响及最小建议、验证范围和所需授权。另按 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE` 登记：
 
-**诊断/审查交付**只记录：
-- 对象与revision；
-- 可定位症状及直接证据；
-- 实际采用的ACT方法锚点；
-- 候选原因及其证据强度；
-- 责任源、影响范围和最小处理建议；
-- 验证状态、未验证项及所需授权。
-
-内部目标/战术分析、AU编号、强度标签、诊断代码和模板不进入`shot-prompt-design`投喂正文；`shot-prompt-design`只消费已批准的可见表演事实。
+- `diagnosis`、`review` 只读被审稿，不改其内容和版本。按工作线、场和实例追加独立 `professional_review` 到 `reviews/<SC>.md` 和配对 JSON。启用 `scene_unit_map` 时归所属 UNIT。保留历史，同一实例不得重复登记，`uses` 为空数组，不建生产依赖。
+- 外层 `locator` 指审查章节，`data.target_locator` 取当前实例的被审位置，`findings[].locator` 指具体问题位置。无问题时 `findings` 可为空数组，目标仍必填。`origin_locator` 仅用于返回发起位置。
+- 用 `project query --kind professional_review` 核实例、范围、模式、任务定义版本、剧本和源稿引用及摘要，提交匹配的证据版本与哈希。拒绝错位、过期或以源稿充当证据。`revision` 不作独立诊断登记。
 
 ## 4. 诊断与修订
 
-按以下顺序处理，不扩写成重复专业方法：
+按同版事实复现首个偏差，区分已证缺陷、疑点和偏好。表述或接线错误在现有写权内自修。事实错误回责任源，建议不授写权。改剧情、冻结项或重开已验收范围交用户决定。缺有效源或权限只暂停依赖部分，写明解除条件。
 
-1. 固定对象、版本、范围和授权。
-2. 描述可观察症状，避免只写“假”“僵”“AI味”。
-3. 对照实际触发的 N2D-P11-ACT-M01 至 N2D-P11-ACT-M05 方法、正式剧本、人物资产、镜头可见性和状态事实。
-4. 区分直接证据、候选原因及待核实假设，定位唯一责任源。
-5. 纯诊断提交建议，不写回；明确授权后才修订责任源。
-6. 更新实际revision，按既有依赖做影响分析，回原任务按原判据复验。
-
-不要在本模块重述目标/战术、对白/听戏、情绪递进、FACS编码或身体事务的具体方法；这些分别由 N2D-P11-ACT-M01 至 N2D-P11-ACT-M05 提供。
+仅明确授权后才修订原表演段。实际修订后更新源版本和登记引用，运行 `project affected`，沿真实依赖核相邻镜头的知情、持物、口型、余态与下游映射。未登记依赖另查，不能推定无影响。
 
 ## 5. 审查判据
 
-按任务触发项检查，不要求每项任务填满全部维度：
+按触发项逐一核验：
 
-- **表演逻辑**：目标、行为选择及节拍有剧本依据；
-- **可见呈现**：动作、姿态、神态、呼吸及事务符合当前镜头可见条件；
-- **对白与反应**：原文、说话人、信息获得时点及听者反应准确；
-- **角色连续性**：稳定特征、场景变体、入口/出口余态及动态状态一致；
-- **精细面部表现**：仅在FACS触发时核对AU定义、组合、时序和可见性；
-- **专业边界**：ACT不修改摄影、空间、剪辑、战斗机制、声音资产或剧本事实。
+- 表演逻辑。目标、策略与节拍有剧本依据，允许静止。
+- 可见呈现。动作、神态、呼吸与身体事务符合镜头条件。
+- 对白与反应。保留原词和说话人，反应不早于有据知情。
+- 角色连续性。常态与临时变化分开，出口接得上下一镜。
+- 精细面部表现。核可见区域、侧别和时序，使用编码才核形态与组合。
+- 专业边界。只交表演依据和需求，不代改其他事实源。
 
 ## 6. 最小协作路由
 
-| 问题归属 | 交接对象 | ACT提供 |
-|---|---|---|
-| 剧本事件、关系、对白 | 剧本责任方 | 原文定位与冲突证据 |
-| 身份、外观、服饰 | `visual-asset-prompt-design` | 角色资产ID及受影响表演 |
-| 位置、姿态、持物等动态事实 | N2D-P11-M07 | 状态差异及因果证据 |
-| 叙事意图/整场节拍 | DIR / N2D-P11-M01 | 表演影响与必要需求 |
-| 空间、群像 | BLOCK | 个体反应与信息可达性需求 |
-| 机位、景别、运镜、可见性 | CAM | 表演细节及可见性约束 |
-| 切点、组接、剪辑节奏 | EDIT | 反应时机和承载证据 |
-| 写实/武侠/玄幻动作机制 | REAL / MARTIAL / FANTASY | 演员可见反应，不修改机制 |
-| 声音身份、配音及后期制作 | `visual-asset-prompt-design` / `audio-editing-design` | 逐场发声意图，不覆盖声音事实 |
-| 生成段、提示词和模型编译 | `shot-prompt-design` | 已批准的可见表演事实 |
-
-跨专业变更遵循专业评审契约。资源读取、专业调用、结论消费和授权修改分别处理，不在本模块重复描述对方的工作流。
+|首个偏差|交接对象与证据|
+|---|---|
+|事件、关系或原词|按获准原文定位冲突，需改变事实交用户裁定。|
+|身份与服饰|`visual-asset-prompt-design` 核角色资产及限制。|
+|动态状态|`storyboard-development` 核持物、位置与事件，定位 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`。|
+|叙事与节拍|`director-narrative-design` 核意图，`storyboard-development` 协调整场取舍。|
+|空间与群像|`scene-blocking-design` 核站位和信息可达性。|
+|画面可见性|`cinematography-design` 核遮挡、焦点和运动。|
+|切点与组接|`editing-and-transition-design` 核反应窗口。|
+|对抗机制|按写实、武侠、玄幻分别交 `realistic-combat-design`、`martial-combat-design`、`fantasy-combat-design`，只提供可见反应。|
+|声音|`visual-asset-prompt-design` 核身份，`audio-editing-design` 核配音制作，表演只给发声意图。|
+|生成段转译|`shot-prompt-design` 核批准的可见行为是否漏写。|
 
 ## 7. 验证与结论
 
-验收结论至少区分：
-
-- **文本已核对**：剧本、版本、模板及引用已检查；
-- **专业逻辑已核对**：已按触发的ACT方法完成判断；
-- **跨专业依赖已核对**：责任方、状态事实和影响范围已核实；
-- **真实媒体已检查**：仅在实际检查图像/视频/音频后使用；
-- **未验证/待补证**：缺少版本、镜头、状态、依赖或真实媒体证据。
-
-报告写明对象、revision、范围、证据、通过项、问题项、未验证项、授权及复验结果。CI和结构检查不替代专业语义或真实媒体验收。
+按对象、版本和范围分列文本、专业逻辑、跨专业依赖、真实媒体和未验证项，给出证据与剩余问题。未查媒体不得宣称效果通过。修后重跑原检查与受影响阶段全套检查，按原判据专业复验。通过后用有效版本重新装配，返回原工作线、实例、对象、位置和完成边界续接。专业结论不替代阶段验收。

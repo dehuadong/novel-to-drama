@@ -1125,6 +1125,32 @@ class ResourceTests(unittest.TestCase):
             self.assertTrue(has_anchor(body, f"N2D-P11-ACT-M{number:02d}"))
             self.assertGreater(len(body), 500)
 
+    def test_act_entry_slices_and_delivery_match_actual_consumers(self):
+        root = Path(__file__).resolve().parents[1] / ".agents/skills/acting-performance-design"
+        skill = (root / "SKILL.md").read_text(encoding="utf-8")
+        delivery = (root / "references/templates-and-review.md").read_text(encoding="utf-8")
+        self.assertEqual(resource("n2d-p11-act-m06")["content"], delivery)
+        self.assertEqual(resource("p11-act-entry")["content"],
+                         skill[skill.index("# N2D-ENTRY-P11-ACT"):].split("\n## ", 1)[0] + "\n")
+        for number, criteria in enumerate((
+            ("剧本定位", "场稿", "可见"),
+            ("诊断只读", "明确授权", "复验"),
+            ("只读", "独立登记", "未验"),
+        ), 1):
+            tid = f"N2D-P11-ACT-T{number:02d}"
+            rid = tid.lower()
+            expected = skill[skill.index("## " + tid):].split("\n## ", 1)[0] + "\n"
+            self.assertEqual(resource(rid)["content"], expected)
+            for criterion in criteria:
+                self.assertIn(criterion, "".join(expected.split()))
+            result = task(tid)
+            for key, body in ((rid, expected), ("n2d-p11-act-m06", delivery)):
+                self.assertEqual([r["content"] for r in result["resources"] if r["id"] == key], [body])
+            if number == 1:
+                for complex_space in (False, True):
+                    scene = task("N2D-P11-T02", context={"complex_space": complex_space})
+                    self.assertEqual([r["content"] for r in scene["resources"] if r["id"] == rid], [expected])
+
     def test_act_conditional_resources_have_trigger_and_nontrigger_paths(self):
         cases = {
             "character_profile": "n2d-p11-act-m02",
