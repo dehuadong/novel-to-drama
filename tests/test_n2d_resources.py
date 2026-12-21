@@ -1420,15 +1420,34 @@ class ResourceTests(unittest.TestCase):
             "crowd_behavior": "n2d-p11-block-m04",
             "cross_professional_review": "n2d-p11-professional-review-contract",
             "space_template": "n2d-p11-tpl-space",
+            "world_state_space": "n2d-p11-tpl-state",
+            "storyboard_previsualization": "n2d-p11-tpl-panel",
+            "upstream_recovery": "n2d-p11-professional-review-contract",
         }
+        root = Path(__file__).resolve().parents[1]
+        definitions = index(root, "task-definitions.json", "tasks")
+        folder = root / ".agents/skills/cinematography-design/references"
+        methods = {f"n2d-p11-cam-m{i:02d}": (folder / (name + ".md")).read_text(encoding="utf-8")
+                   for i, name in enumerate(("camera-core", "camera-geometry-and-axis", "optics-and-focus",
+                                             "camera-movement", "composition-and-framing",
+                                             "lighting-color-and-texture", "templates-and-review"), 1)}
         for number in range(1, 4):
             task_id = f"N2D-P11-CAM-T{number:02d}"
+            self.assertEqual(set(definitions[task_id]["optional_context_choices"]), set(cases))
             for key, resource_id in cases.items():
                 with self.subTest(task=task_id, condition=key):
                     off = {item["id"] for item in task_with_context(task_id, {key: False})["resources"]}
-                    on = {item["id"] for item in task_with_context(task_id, {key: True})["resources"]}
+                    rows = task_with_context(task_id, {key: True})["resources"]
+                    on = [row["id"] for row in rows]
                     self.assertNotIn(resource_id, off)
                     self.assertIn(resource_id, on)
+                    self.assertEqual(len(on), len(set(on)))
+                    for row in rows:
+                        if row["id"] in methods:
+                            self.assertEqual(row["content"], methods[row["id"]])
+                    if key == "camera_movement":
+                        expected = [f"n2d-p11-cam-m{i:02d}" for i in range(1, 5)]
+                        self.assertEqual([item for item in on if item in expected], expected)
         with self.assertRaises(ConfigError) as error:
             task("N2D-P11-CAM-T01", context={"camera_geometry": "yes"})
         self.assertEqual(error.exception.code, "INVALID_CONTEXT")

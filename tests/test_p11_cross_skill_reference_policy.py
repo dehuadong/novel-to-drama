@@ -62,6 +62,24 @@ def anchor_count(text, anchor):
 
 
 class P11CrossSkillReferencePolicyTests(unittest.TestCase):
+    def test_camera_conditions_bind_the_actual_template_and_evidence_sections(self):
+        package = SKILL_ROOT / "cinematography-design"
+        entry = (package / "SKILL.md").read_text(encoding="utf-8")
+        delivery = (package / "references/templates-and-review.md").read_text(encoding="utf-8")
+        registry = json.loads((SKILL_ROOT / "storyboard-director/references/resource-registry.json")
+                              .read_text(encoding="utf-8"))["resources"]
+        targets = {r["id"]: r["path"] + "#" + r["anchor"] for r in registry if r.get("anchor")}
+        for key, suffix in (("world_state", "tpl-state"), ("space_template", "tpl-space"),
+                            ("storyboard_previsualization", "tpl-panel"),
+                            ("cross_professional_review", "professional-review-contract")):
+            row, = [line for line in entry.splitlines() if f"`{key}`" in line]
+            self.assertIn(targets["n2d-p11-" + suffix], row)
+        self.assertIn(targets["n2d-p11-tpl-shot"], delivery)
+        for body in (entry, delivery):
+            self.assertIn(targets["n2d-p11-professional-review-evidence"], body)
+            self.assertNotRegex(body, r"(?<![-\w])(?:CAM|BLOCK|ACT|DIR|EDIT|[MT]\d\d)\b")
+            self.assertNotRegex(body, r"(?<!#)N2D-P11-(?!CAM-)")
+
     def test_act_dialogue_and_emotion_bind_budget_to_shot_not_parent(self):
         refs = SKILL_ROOT / "storyboard-director/references"
         registry = json.loads((refs / "resource-registry.json").read_text(encoding="utf-8"))
