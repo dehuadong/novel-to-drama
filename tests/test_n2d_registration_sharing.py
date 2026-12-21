@@ -118,6 +118,98 @@ class RegistrationSharingTests(unittest.TestCase):
     def impact(self, line="b"):
         return affected(self.config, line, "assets", "prior", "old", source_workline="a")
 
+    def panel_impact(self, uses, relations=(), extra=()):
+        from test_p11_panel_delivery_files import coverage, panel
+        scope = [{"kind": "shot", "id": "SC000001-SH0001"}]
+        item = panel("CELL", "production", scope)
+        item["uses"] = uses
+        item["data"]["relations"] = list(relations)
+        panels = pair(self.root, "P11", "storyboard_panels", "panels", "panels/SC000001/production.md",
+                      [item, coverage("production", scope), *extra], wl="b")
+        self.save("production-state.json", dict(self.state, artifacts=[*self.state["artifacts"], panels]))
+        before = self.snapshot()
+        result = affected(self.config, "b", "boards", "prior", "old", source_workline="b")
+        checks = validate_configured(self.config, "production", "P11", "b")["checks"]
+        self.assertEqual(before, self.snapshot())
+        issues = [d for d in result["diagnostics"] if d["code"].startswith("PANEL_STORYBOARD_DEPENDENCY")]
+        self.assertEqual(issues, [c["diagnostic"] for c in checks if c["status"] == "FAIL"
+                                  and c["id"].startswith("PANEL_STORYBOARD_DEPENDENCY")])
+        for issue in issues:
+            self.assertEqual(issue["evidence"]["record_id"], "CELL")
+            self.assertEqual(issue["evidence"]["boards"][0]["record_id"], "BOARD")
+            self.assertEqual(issue["responsible_owner"], "storyboard-development")
+        self.assertIn("DEPENDENCY_COVERAGE_UNVERIFIED", {d["code"] for d in result["diagnostics"]})
+        return {r["id"] for r in result["records"]}, {d["code"] for d in result["diagnostics"]}
+
+    def test_panel_needs_a_current_path_to_its_own_board(self):
+        from test_p11_panel_delivery_files import board_record, panel
+        from test_production_layout_v2 import ref
+        board = board_record()
+        self.board.update(pair(self.root, "P11", "storyboard", "boards", "SC000001.md", [board], wl="b"))
+        other = json.loads(json.dumps(board).replace("SC000001", "SC000002").replace("BOARD", "OTHER"))
+        self.state["artifacts"].append(pair(self.root, "P11", "storyboard", "other", "SC000002.md", [other], wl="b"))
+        self.asset["shared_with"] = ["b"]
+        twin = pair(self.root, "P11", "storyboard", "boards", "SC000001.md", [board_record()], wl="a")
+        self.state["artifacts"].append(dict(twin, shared_with=["b"]))
+        target = ref("boards", "BOARD", wl="b")
+        missing = "PANEL_STORYBOARD_DEPENDENCY_MISSING"
+        invalid = "PANEL_STORYBOARD_DEPENDENCY_INVALID"
+        for uses, relations, expected, hit in (
+            ([], [], {missing}, False),
+            ([dict(self.ref, shared=True)], [], {missing}, False),
+            ([dict(ref("boards", "BOARD", wl="a"), shared=True)], [], {missing}, False),
+            ([ref("other", "OTHER", wl="b")], [], {missing}, False),
+            ([], [{"role": "fact_reference", "to": target}], {missing}, False),
+            ([dict(target, revision="old")], [], {invalid, "STALE_REFERENCE"}, True),
+            ([dict(target, sha256="0" * 64)], [], {invalid, "STALE_REFERENCE"}, True),
+            ([dict(target, artifact_id="other")], [], {invalid, "REFERENCE_ARTIFACT_MISMATCH"}, False),
+            ([dict(target, scope={"project": "other", "workline": "b"})], [], {invalid, "UNRESOLVED_REFERENCE"}, False),
+            ([target], [], set(), True),
+            ([], [{"role": "build_dependency", "to": target}], set(), True),
+        ):
+            with self.subTest(uses=uses, relations=relations):
+                ids, codes = self.panel_impact(uses, relations)
+                self.assertEqual("CELL" in ids, hit)
+                self.assertEqual(codes - {"DEPENDENCY_COVERAGE_UNVERIFIED"}, expected)
+        sibling = panel("SIBLING", "production", [{"kind": "shot", "id": "SC000001-SH0001"}])
+        sibling["uses"] = [target]
+        ids, codes = self.panel_impact([], extra=[sibling])
+        self.assertIn(missing, codes)
+        self.assertNotIn("CELL", ids)
+        self.assertIn("SIBLING", ids)
+        ids, codes = self.panel_impact([ref("panels", "SIBLING", wl="b")], extra=[sibling])
+        self.assertIn("CELL", ids)
+        self.assertEqual(codes, {"DEPENDENCY_COVERAGE_UNVERIFIED"})
+
+        sibling["uses"].append(ref("panels", "CELL", wl="b"))
+        with self.assertRaises(ConfigError) as caught:
+            self.panel_impact([ref("panels", "SIBLING", wl="b")], extra=[sibling])
+        self.assertEqual(caught.exception.code, "BUILD_DEPENDENCY_CYCLE")
+        with self.assertRaises(ConfigError) as caught:
+            validate_configured(self.config, "production", "P11", "b")
+        self.assertEqual(caught.exception.code, "BUILD_DEPENDENCY_CYCLE")
+
+    def test_panel_indirect_chain_checks_both_workline_grants_and_versions(self):
+        from test_p11_panel_delivery_files import board_record
+        from test_production_layout_v2 import ref
+        self.board.update(pair(self.root, "P11", "storyboard", "boards", "SC000001.md", [board_record()], wl="b"))
+        self.asset["shared_with"] = ["b"]
+        for grant, declared, revision, error in (
+            (False, True, "r1", "CROSS_WORKLINE_REFERENCE"),
+            (True, False, "r1", "CROSS_WORKLINE_REFERENCE"),
+            (True, True, "old", "STALE_REFERENCE"),
+            (True, True, "r1", None),
+        ):
+            with self.subTest(grant=grant, declared=declared, revision=revision):
+                self.board["shared_with"] = ["a"] if grant else []
+                self.source("a.md", {"id": "A", "kind": "asset", "relations": [
+                    {"role": "build_dependency", "shared": declared,
+                     "to": ref("boards", "BOARD", revision, "b")}]})
+                ids, codes = self.panel_impact([dict(self.ref, shared=True)])
+                self.assertEqual("CELL" in ids, error != "CROSS_WORKLINE_REFERENCE")
+                self.assertEqual(codes - {"DEPENDENCY_COVERAGE_UNVERIFIED"},
+                                 {error, "PANEL_STORYBOARD_DEPENDENCY_INVALID"} if error else set())
+
     def test_visibility_does_not_grant_build_permission(self):
         for visible in (False, True):
             for declared in (None, False, 1, True):

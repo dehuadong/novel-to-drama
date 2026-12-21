@@ -331,7 +331,8 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                 checks.append({"id": "UPSTREAM_WORKLINE", "status": "UNVERIFIED"})
         else:
             from production_project import records as read_records
-            _, _, indexed, diagnostics = read_records(config_path, workline, state_override=state)
+            _, _, indexed, diagnostics = read_records(config_path, workline, state_override=state,
+                                                      check_panels=phase == "P11")
             enabled = {p["phase"]: p for p in state["phases"]}
             for number in range(10, int(phase[1:])):
                 upstream = f"P{number}"
@@ -371,7 +372,8 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
             # Artifact-level release/dependency gates remain separate from the
             # record-level build graph; they do not select or read source files.
             checks.extend(dependency_checks(state["artifacts"], workline, {}))
-            blocking = {"CROSS_WORKLINE_REFERENCE", "UNRESOLVED_REFERENCE", "STALE_REFERENCE",
+            blocking = {"PANEL_STORYBOARD_DEPENDENCY_MISSING", "PANEL_STORYBOARD_DEPENDENCY_INVALID",
+                        "CROSS_WORKLINE_REFERENCE", "UNRESOLVED_REFERENCE", "STALE_REFERENCE",
                         "REFERENCE_ARTIFACT_MISMATCH", "AMBIGUOUS_REFERENCE"}
             for issue in diagnostics:
                 checks.append({"id": issue["code"],
@@ -422,6 +424,9 @@ def acceptance_failure_detail(failures):
         codes = []
         for item in failure["checks"]:
             diagnostic = item.get("diagnostic") or {}
+            if diagnostic.get("code", "").startswith("PANEL_STORYBOARD_DEPENDENCY_"):
+                codes.append(diagnostic["id"] + ":" + diagnostic["code"])
+                continue
             codes.append(str(item.get("id", "?")) + ":" + str(diagnostic.get("code", item.get("status", "?"))))
         parts.append("%s/%s [%s]" % (failure["phase"], failure["workline"], ", ".join(codes[:12])))
     return "; ".join(parts)

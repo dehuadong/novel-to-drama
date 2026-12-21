@@ -85,7 +85,7 @@ def review_records(config, workline):
     return data, root, [r for r in rows if r["kind"] == "professional_review"], diagnostics
 
 
-def records(config, workline, *, grants=None, include_reviews=False, state_override=None):
+def records(config, workline, *, grants=None, include_reviews=False, state_override=None, check_panels=False):
     from production_records import read_pair, locator_text, workline as check_workline, validate_links
     check_workline(workline)
     data, root = load_config(config)
@@ -119,23 +119,37 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
                                    "locator": item["locator"], "line": line},
                 "version": {"revision": artifact["revision"], "sha256": artifact["sha256"]},
                 "record_sha256": artifact["record_sha256"], "payload": payload})
+    # Keep stale edges in impact traversal, but never use them as current evidence.
+    current = {(r["scope"]["workline"], r["id"]): set() for r in result} if check_panels else None
+    invalid = set()
     for row in result:
+        key = (row["scope"]["workline"], row["id"])
         for ref, declared in _declared_refs(row):
             if is_script_ref(ref, data["production_project_id"]):
                 continue
             targets, error = reference_targets(ref, data["production_project_id"], result)
             if error:
+                invalid.add(key)
                 diagnostics.append({"code": error, "id": row["id"], "ref": ref})
                 continue
             if any(not _edge_allowed(row, target, declared, grants) for target in targets):
+                invalid.add(key)
                 diagnostics.append({"code": "CROSS_WORKLINE_REFERENCE", "id": row["id"], "ref": ref})
                 continue
             if any(any(ref[k] != target["version"][k] for k in ("revision", "sha256") if k in ref)
                    for target in targets):
+                invalid.add(key)
                 diagnostics.append({"code": "STALE_REFERENCE", "id": row["id"], "ref": ref})
+            elif current is not None:
+                if ref["scope"].get("workline") and ref.get("record_id"):
+                    current[key].add((ref["scope"]["workline"], ref["record_id"]))
+                else:
+                    invalid.add(key)
             if "selector" in ref:
                 diagnostics.append({"code": "SELECTOR_COVERAGE_UNVERIFIED", "id": row["id"], "ref": ref})
     validate_links(result, workline, grants, diagnostics)
+    if current is not None:
+        _panel_dependencies(result, workline, current, invalid, diagnostics)
     if not result:
         diagnostics.append({"code": "NO_INDEXED_RECORDS"})
     return data, root, result, diagnostics
@@ -229,6 +243,49 @@ def _declared_refs(row):
     return refs
 
 
+def _panel_dependencies(rows, workline, current, invalid, diagnostics):
+    """Require each owned panel to reach the registered board containing its shot."""
+    boards = {}
+    reachable = set()
+    for row in rows:
+        if row["kind"] == "storyboard" and row["scope"]["workline"] == workline:
+            for shot in row["payload"]["ordered_shots"]:
+                boards.setdefault(shot["shot_id"], []).append(row)
+    for row in rows:
+        if row["kind"] != "panel" or row["scope"]["workline"] != workline:
+            continue
+        panel = row["payload"]
+        candidates = boards.get(panel["shot_ref"], [])
+        pending = [(workline, row["id"])]
+        seen = set()
+        while pending:
+            node = pending.pop()
+            if node not in seen:
+                seen.add(node)
+                pending.extend(current[node] - seen)
+        reachable.update(seen)
+        if len(candidates) == 1 and (workline, candidates[0]["id"]) in seen:
+            continue
+        bad = bool(seen & invalid) or len(candidates) != 1
+        code = "PANEL_STORYBOARD_DEPENDENCY_INVALID" if bad else "PANEL_STORYBOARD_DEPENDENCY_MISSING"
+        diagnostics.append({
+            "code": code, "gate_id": code, "status": "FAIL", "id": row["id"],
+            "field": "uses / relations.build_dependency",
+            "actual": {"current_dependencies": sorted(current[(workline, row["id"])]),
+                       "invalid_at": sorted(seen & invalid)},
+            "limit": "可沿有效构建依赖追到包含该镜头的唯一同线同场分镜源稿当前版本",
+            "evidence": {**row["scope"], **row["source_locator"], **row["version"],
+                         "panel_id": panel["panel_id"], "shot_ref": panel["shot_ref"],
+                         "boards": [{"scene_id": b["payload"]["scene_id"], **b["source_locator"],
+                                     **b["version"]} for b in candidates]},
+            "reason": "引用无效或源稿无法唯一确定" if bad else "面板缺少到对应源稿的构建依赖",
+            "responsible_owner": "storyboard-development",
+            "requirement_source": "storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08",
+            "required_method": "核对逐格来源，按授权修正依赖，复验原面板、重算影响并复核相邻连续性后返回原任务。"
+        })
+    _check_cycles({key: current[key] for key in reachable})
+
+
 def build_graph(rows, project, diagnostics, edge_selectors=None, *, grants=None):
     """Only explicit build dependencies participate in cycle detection."""
     def key(row):
@@ -250,6 +307,11 @@ def build_graph(rows, project, diagnostics, edge_selectors=None, *, grants=None)
                 graph[key(row)].add(key(target))
                 if edge_selectors is not None:
                     edge_selectors.setdefault((key(row), key(target)), []).append(ref.get("selector"))
+    _check_cycles(graph)
+    return graph
+
+
+def _check_cycles(graph):
     # Kahn elimination: remaining nodes include cycles and their consumers.
     remaining = {k: set(v) for k, v in graph.items()}
     ready = [k for k, v in remaining.items() if not v]
@@ -263,7 +325,6 @@ def build_graph(rows, project, diagnostics, edge_selectors=None, *, grants=None)
                     ready.append(k)
     if remaining:
         raise ConfigError("BUILD_DEPENDENCY_CYCLE", str(sorted(remaining)))
-    return graph
 
 
 def selector_overlap(change, selectors):
@@ -288,7 +349,7 @@ def selector_overlap(change, selectors):
 def affected(config, workline, artifact_id, revision, sha256, record_id=None, source_workline=None,
              package=None, selector=None):
     grants = {}
-    data, root, rows, diagnostics = records(config, workline, grants=grants)
+    data, root, rows, diagnostics = records(config, workline, grants=grants, check_panels=True)
     candidates = [r for r in rows if r["source_locator"]["artifact_id"] == artifact_id
                   and (source_workline is None or r["scope"]["workline"] == source_workline)]
     if record_id is not None:
