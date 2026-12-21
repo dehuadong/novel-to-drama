@@ -87,6 +87,27 @@ def _fallback_gate(diag, hint=None):
             "judgement": "hard"}
 
 
+# Each field points to a decision method. Allowed values come from the task entry.
+_VISUAL_CONTEXT_METHODS = {
+    "character_board": ("M02", "核实可见个体和身份母版，按 M03 选板，八格另核对 identity_master_state"),
+    "group_board": ("M06", "按群体归属和本批群像板需求判断，不凭人数推断身份"),
+    "appearance_variant": ("M10", "核对人物或群体持续造型变化，单改群像规模或构图按 M06 补读"),
+    "scene_master": ("M03", "核对是否交付场景母版，独立判断场景设计需求"),
+    "scene_five": ("M03", "核对是否交付同一空间五宫格，不把自由多视图当五宫格"),
+    "prop_single": ("M03", "核对是否交付道具单图，独立判断道具设计需求"),
+    "prop_four": ("M03", "核对是否交付同件道具四格，背面替换不增加格位"),
+    "empty_white": ("WHITE-CHECK", "逐场筛查空景白模，几何依据见 N2D-P10-M08"),
+    "standing_white": ("WHITE-CHECK", "逐场筛查站位白模，按 N2D-P10-M08 核对几何与入口站位"),
+    "scene_design": ("M04", "核对实际场景空间设计需求，不依赖模板开关"),
+    "prop_design": ("M05", "核对独立道具设计需求，不依赖模板开关"),
+    "static_vfx": ("M05", "核对是否需要独立静态特效资产"),
+    "continuity_review": ("M06", "核对实体、数量、状态和跨场连续性复核需求"),
+    "state_variant": ("M06", "核对普通状态或连续性变化，不以静态特效为前提"),
+    "complex_space": ("M08", "结合 M04 核对复杂空间、机位和遮挡关系"),
+    "derivative_variants": ("M10", "核对母版衍生目标，区分普通状态和光照、天气、损毁、多视角变化"),
+}
+
+
 def error_diagnostic(operation, exc, data):
     """Add repair guidance only to the originating task or image operation."""
     code = getattr(exc, "code", "EXECUTION_ERROR")
@@ -104,14 +125,29 @@ def error_diagnostic(operation, exc, data):
                     "required_method": "按 N2D-P10-M01 核对本批事实，在 CONTEXT.json 中显式填写 "
                                        "continuity_review，不默认关闭。重跑 task N2D-P10-T01 --context CONTEXT.json，"
                                        "核对 N2D-P10-M06 是否按条件装配并完整读取适用资源。"}
-    if operation == "task" and code == "CONTEXT_REQUIRED" and facts.get("field") in (
-            "context.standing_white", "context.empty_white"):
-        task_id = facts["evidence"]["task_id"]
+    evidence = facts.get("evidence", {}) if operation == "task" else {}
+    task_id, key = evidence.get("task_id"), evidence.get("key")
+    if (operation == "task" and code in ("CONTEXT_REQUIRED", "INVALID_CONTEXT")
+            and task_id in ("N2D-P10-T03", "N2D-P10-T04", "N2D-P10-T05")
+            and key in _VISUAL_CONTEXT_METHODS):
+        from production_resources import ROOT, ConfigError, index
+        method, check = _VISUAL_CONTEXT_METHODS[key]
+        rid = "n2d-p10-" + method.lower()
+        try:
+            source = index(ROOT, "resource-registry.json", "resources")[rid]
+            requirement = source["path"] + "#" + source["anchor"]
+        except (ConfigError, OSError, ValueError, KeyError, TypeError):
+            # A damaged registry must not hide the original task error.
+            requirement = owner + "/SKILL.md#" + task_id
+        problem = "缺少必填值" if code == "CONTEXT_REQUIRED" else "取值不在允许范围内"
         return {**diag, **facts, "responsible_owner": owner,
-                "requirement_source": refs + "asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK",
-                "reason": f"{task_id} 缺少 {facts['field']}，尚不能确定白模资源装配范围。",
-                "required_method": "先用 resource n2d-p10-white-check 逐场筛查，几何依据见 N2D-P10-M08。"
-                                   f"按证据填写，禁止默认 false；重跑 task {task_id} 并核对实际装配。"}
+                "requirement_source": requirement,
+                "reason": f"{task_id} {facts['field']} {problem}，无法判定资源装配范围。",
+                "required_method": f"先用 resource {rid} 完整读取方法，{check}。按证据修正 {key}，"
+                                   "不得默认关闭或删引用。缺事实回责任源，仅用户保留事项请用户裁定。"
+                                   "重复失败核查根因，确实受阻保留现场与续接点。"
+                                   f"重跑 task {task_id} --context CONTEXT.json，核对实际装配，"
+                                   "按入口复核引用、连续性和阶段门禁后恢复原任务。"}
     if operation != "compile.image" or not isinstance(data, dict):
         return diag
 
@@ -181,7 +217,10 @@ def _walk(value, hint=None):
     if isinstance(value, dict):
         if "code" in value:
             _decorate(value, hint)
-        for child in value.values():
+        for name, child in value.items():
+            # Invalid context can itself contain a "code" key. Preserve the supplied value verbatim.
+            if name == "actual" and value.get("code") == "INVALID_CONTEXT" and value.get("responsible_owner") == "visual-asset-prompt-design":
+                continue
             _walk(child, hint)
     elif isinstance(value, list):
         for child in value:

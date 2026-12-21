@@ -560,20 +560,20 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     for key, choices in entry.get("context_choices", {}).items():
         if key in context and any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
             continue
-        if task_id == "N2D-P10-T01" and key == "continuity_review":
+        if ((task_id == "N2D-P10-T01" and key == "continuity_review")
+                or task_id in ("N2D-P10-T03", "N2D-P10-T04", "N2D-P10-T05")):
             missing = key not in context
+            evidence = {"task_id": task_id, "key": key}
+            if missing and key in ("standing_white", "empty_white"):
+                evidence["missing"] = key
             raise ConfigError("CONTEXT_REQUIRED" if missing else "INVALID_CONTEXT", key, diagnostic={
                 "field": "context." + key, "actual": context.get(key), "limit": choices,
                 "actual_status": "missing" if missing else "reported",
-                "evidence": {"task_id": task_id, "key": key}})
+                "evidence": evidence})
         if key not in context:
             # Only explicitly reserved user choices keep the user-decision state.
             if key == "storyboard_artifact":
                 raise ConfigError("NEEDS_DECISION", key)
-            if task_id in ("N2D-P10-T04", "N2D-P10-T05") and key in ("standing_white", "empty_white"):
-                raise ConfigError("CONTEXT_REQUIRED", key, diagnostic={
-                    "field": "context." + key, "actual_status": "missing", "limit": choices,
-                    "evidence": {"task_id": task_id, "missing": key}})
             raise ConfigError("CONTEXT_REQUIRED", key)
         raise ConfigError("INVALID_CONTEXT", key)
     for key, choices in entry.get("optional_context_choices", {}).items():
