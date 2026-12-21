@@ -56,7 +56,7 @@ def compile_prompt(kind, payload, *, resolved_records=None):
             if not isinstance(evidence, list) or not evidence:
                 raise ConfigError("INVALID_STYLE_TRANSLATION", "nonempty evidence list required")
             checked = []
-            for item in evidence:
+            for index, item in enumerate(evidence):
                 if not isinstance(item, dict) or set(item) != {"candidate_slot", "candidate", "translated_text", "reason"}:
                     raise ConfigError("INVALID_STYLE_TRANSLATION", "invalid evidence fields")
                 if any(not isinstance(v, str) or not v.strip() for v in item.values()):
@@ -69,6 +69,14 @@ def compile_prompt(kind, payload, *, resolved_records=None):
                 if item["candidate"] != parameter["baseline_candidate"] and item["candidate"] not in parameter["optional_techniques"]:
                     raise ConfigError("INVALID_STYLE_TRANSLATION", "candidate not in selected card")
                 if item["translated_text"] not in result.get("prompt", ""):
+                    if kind == "image":
+                        field = f"style_translation[{index}].translated_text"
+                        raise ConfigError("STYLE_TRANSLATION_NOT_IN_PROMPT",
+                                          f"{field} ({item['candidate_slot']}) 未在实际图像提示词中找到",
+                                          diagnostic={"field": field, "actual": item["translated_text"],
+                                                      "limit": "译文须在实际正文中出现",
+                                                      "evidence": {"candidate_slot": item["candidate_slot"],
+                                                                   "style_id": ref["id"], "style_version": card["version"]}})
                     raise ConfigError("STYLE_TRANSLATION_NOT_IN_PROMPT", item["candidate_slot"])
                 checked.append(dict(item))
             result["style_translation"] = {"status": "EVIDENCE_MATCHED", "semantic_status": "NEEDS_REVIEW", "items": checked}
@@ -78,6 +86,54 @@ def compile_prompt(kind, payload, *, resolved_records=None):
     if isinstance(payload, dict) and "inherited_style" in payload and "style_ref" not in payload:
         raise ConfigError("STYLE_INHERITANCE_MISMATCH", "style_ref required for inherited baseline")
     return result
+
+
+def master_contract(template_id):
+    allowed = {
+        "CHAR-4": {"CHAR-4"},
+        "CHAR-8": {"CHAR-4"},
+        "SCENE-MASTER": {"SCENE-MASTER", "SCENE-5"},
+        "SCENE-5": {"SCENE-MASTER", "SCENE-5"},
+        "PROP-1": {"PROP-1", "PROP-4"},
+        "PROP-4": {"PROP-1", "PROP-4"},
+        "GROUP-3": {"GROUP-3"},
+        "WHITE-EMPTY": {"SCENE-MASTER", "SCENE-5", "WHITE-EMPTY"},
+        "WHITE-BLOCK": {"SCENE-MASTER", "SCENE-5", "WHITE-EMPTY", "WHITE-BLOCK"},
+    }[template_id]
+    field = "identity_id" if template_id in ("CHAR-4", "CHAR-8") else "asset_id"
+    return field, allowed
+
+
+def master_error(code, payload, references):
+    field, allowed = master_contract(payload["template_id"])
+    entity = payload.get(field)
+    limit = {"templates": sorted(allowed), field: entity}
+    if payload["template_id"] == "CHAR-8":
+        limit["matching_count"] = 1
+    actual = []
+    paths = []
+    matches = []
+    for index, ref in enumerate(references):
+        row = {"index": index, "template_id": ref.get("template_id"), field: ref.get(field)}
+        actual.append(row)
+        if row["template_id"] in allowed and row[field] == entity:
+            matches.append(index)
+        if row["template_id"] not in allowed:
+            paths.append(f"references[{index}].template_id")
+        if row[field] != entity:
+            paths.append(f"references[{index}].{field}")
+    if not isinstance(entity, str) or not entity.strip():
+        location, reason = field, f"缺少有效的目标 {field}"
+        limit[field] = "非空目标标识"
+        actual = entity
+    elif not references:
+        location, reason = "references", "缺少外部母版引用"
+    elif len(matches) > 1:
+        location, reason = "references", f"同一身份仅允许一个四格母版，重复引用索引为 {matches}"
+    else:
+        location = paths[0] if len(paths) == 1 else "references"
+        reason = f"未满足同一 {field} 的母版要求：" + ", ".join(paths)
+    return ConfigError(code, reason, diagnostic={"field": location, "actual": actual, "limit": limit})
 
 
 def _compile_prompt(kind, payload, *, resolved_records=None):
@@ -122,10 +178,9 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
                 "WHITE-BLOCK": ("people_count", "blocking", "prop_positions", "cutaway"),
             }
             required = ("changes", "composition") + specific[payload["template_id"]]
-            if set(values) != set(required) or any(not isinstance(v, str) or not v.strip() or "〔" in v or "〕" in v for v in values.values()):
-                raise ConfigError("INVALID_DERIVATIVE_VALUES", "required slots: " + ", ".join(required))
+            from production_templates import validate_slots, derivative_constraints
+            validate_slots(values, required, derivative=True)
             result["slots"] = [{"name": key, "required": True} for key in required]
-            from production_templates import derivative_constraints
             fixed = derivative_constraints(payload["template_id"], payload.get("back_view_slot"))
             import hashlib
             import json
@@ -141,11 +196,12 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         result["creation_mode"] = mode
         expected = payload.get("template_sha256")
         if expected is not None and expected != result["sha256"]:
-            raise ConfigError("STALE_TEMPLATE_VERSION", payload["template_id"])
+            raise ConfigError("STALE_TEMPLATE_VERSION", f"{payload['template_id']} ({mode}) 模板摘要不匹配",
+                              diagnostic={"field": "template_sha256", "actual": expected, "limit": result["sha256"]})
         from production_validation import check_prompt_references
         references = payload.get("references", [])
         if mode == "derivative" and not references:
-            raise ConfigError("DERIVATIVE_REFERENCE_REQUIRED", "derivative requires an external reference")
+            raise master_error("DERIVATIVE_REFERENCE_REQUIRED", payload, [])
         checks = check_prompt_references(result["prompt"], references)
         # Image references are external wiring, never model-facing tokens.
         import re
@@ -155,22 +211,12 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         if failed:
             raise ConfigError("IMAGE_REFERENCE_INVALID", ", ".join(failed))
         if mode == "derivative" and payload["template_id"] != "CHAR-8":
-            allowed = {
-                "CHAR-4": {"CHAR-4"},
-                "SCENE-MASTER": {"SCENE-MASTER", "SCENE-5"},
-                "SCENE-5": {"SCENE-MASTER", "SCENE-5"},
-                "PROP-1": {"PROP-1", "PROP-4"},
-                "PROP-4": {"PROP-1", "PROP-4"},
-                "GROUP-3": {"GROUP-3"},
-                "WHITE-EMPTY": {"SCENE-MASTER", "SCENE-5", "WHITE-EMPTY"},
-                "WHITE-BLOCK": {"SCENE-MASTER", "SCENE-5", "WHITE-EMPTY", "WHITE-BLOCK"},
-            }[payload["template_id"]]
-            field = "identity_id" if payload["template_id"] == "CHAR-4" else "asset_id"
+            field, allowed = master_contract(payload["template_id"])
             entity = payload.get(field)
             masters = [ref for ref in references if ref.get("template_id") in allowed
                        and ref.get(field) == entity]
             if not isinstance(entity, str) or not entity.strip() or not masters:
-                raise ConfigError("DERIVATIVE_MASTER_REQUIRED", "matching master template and " + field + " required")
+                raise master_error("DERIVATIVE_MASTER_REQUIRED", payload, references)
             result["master_dependency_status"] = "DECLARED_ONLY"
             if resolved_records is not None:
                 sources = []
@@ -186,11 +232,12 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
                 result["master_dependency_status"] = "RECORD_MATCHED"
                 result["master_sources"] = sources
         if payload["template_id"] == "CHAR-8":
-            identity = payload.get("identity_id")
-            masters = [ref for ref in references if ref.get("template_id") == "CHAR-4"
-                       and ref.get("identity_id") == identity]
+            field, allowed = master_contract(payload["template_id"])
+            identity = payload.get(field)
+            masters = [ref for ref in references if ref.get("template_id") in allowed
+                       and ref.get(field) == identity]
             if not isinstance(identity, str) or not identity.strip() or len(masters) != 1:
-                raise ConfigError("IDENTITY_MASTER_REQUIRED", "CHAR-8 requires one declared CHAR-4 reference for the same identity_id")
+                raise master_error("IDENTITY_MASTER_REQUIRED", payload, references)
             result["identity_dependency_status"] = "DECLARED_ONLY"
             if resolved_records is not None:
                 rows = [row for item, row in resolved_records if item == masters[0]]

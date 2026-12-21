@@ -12,6 +12,34 @@ OPTIONAL = {
 IDS = {"CHAR-8", "CHAR-4", "SCENE-MASTER", "SCENE-5", "PROP-1", "PROP-4", "GROUP-3", "WHITE-EMPTY", "WHITE-BLOCK"}
 
 
+def validate_slots(values, slots, optional=(), *, derivative=False):
+    """Report only differences from the active template or derivative contract."""
+    issues = {}
+    for key in slots:
+        value = values.get(key)
+        if value is None and key in optional:
+            continue
+        if key not in values:
+            issues[key] = "missing"
+        elif not isinstance(value, str):
+            issues[key] = "type"
+        elif not value.strip():
+            issues[key] = "blank"
+        elif "〔" in value or "〕" in value:
+            issues[key] = "placeholder"
+    extra = sorted(set(values) - set(slots))
+    issues.update(dict.fromkeys(extra, "unexpected"))
+    if not issues:
+        return
+    code = "UNKNOWN_TEMPLATE_SLOT" if extra else "INVALID_OR_MISSING_SLOT"
+    if derivative:
+        code = "INVALID_DERIVATIVE_VALUES"
+    field = "values." + next(iter(issues)) if len(issues) == 1 else "values"
+    detail = ", ".join(f"{key}: {problem}" for key, problem in issues.items())
+    raise ConfigError(code, detail, diagnostic={"field": field, "actual": issues,
+                                              "limit": "仅填写模板定义的槽，必填值为无未替换占位符的非空文本"})
+
+
 def compile_template(template_id, values=None):
     if template_id not in IDS:
         raise ConfigError("UNKNOWN_TEMPLATE", template_id)
@@ -30,14 +58,7 @@ def compile_template(template_id, values=None):
         return result
     if not isinstance(values, dict):
         raise ConfigError("INVALID_TEMPLATE_VALUES", template_id)
-    if set(values) - set(slots):
-        raise ConfigError("UNKNOWN_TEMPLATE_SLOT", str(sorted(set(values) - set(slots))))
-    for s in slots:
-        v = values.get(s)
-        if v is None and s in optional:
-            continue
-        if not isinstance(v, str) or not v.strip() or "〔" in v or "〕" in v:
-            raise ConfigError("INVALID_OR_MISSING_SLOT", s)
+    validate_slots(values, slots, optional)
     control_slot = None
     if template_id == "PROP-4":
         control_slot = next(iter(optional))

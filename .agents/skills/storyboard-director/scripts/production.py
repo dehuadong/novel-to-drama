@@ -768,7 +768,8 @@ def main(argv=None):
     except (ConfigError, OSError, ValueError, KeyError, TypeError) as exc:
         diagnostic = getattr(exc, "code", "EXECUTION_ERROR")
         envelope["status"] = "NEEDS_DECISION" if diagnostic == "NEEDS_DECISION" else "ERROR"
-        envelope["diagnostics"].append({"code": diagnostic, "message": str(exc)})
+        from production_gate_contract import error_diagnostic
+        envelope["diagnostics"].append(error_diagnostic(envelope["operation"], exc, data))
         if envelope["operation"] in ("compile.video","video-check") and getattr(exc, "capacity_match", None) is not None:
             envelope["capacity_match"] = exc.capacity_match
             from production_video import capacity_gate

@@ -75,6 +75,28 @@ class ProductionGateContractOutputTests(unittest.TestCase):
                     "reason", "status", "responsible_owner", "required_method"):
             self.assertIn(key, diagnostic)
 
+    def test_image_repair_is_scoped_and_template_damage_is_not_a_slot_error(self):
+        import sys
+        from unittest.mock import patch
+        sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
+        import production
+        from production_gate_contract import error_diagnostic
+        from production_state import ConfigError
+        from production_templates import compile_template
+        payload = {"template_id": "WHITE-BLOCK"}
+        for content, code in (("broken", "INVALID_TEMPLATE"),
+                              ("```text\nmissing control\n```", "TEMPLATE_CONTRACT_DRIFT")):
+            with patch("production_templates.resource", return_value={"content": content}):
+                with self.assertRaises(ConfigError) as caught:
+                    compile_template("WHITE-BLOCK", {})
+            diag = error_diagnostic("compile.image", caught.exception, payload)
+            self.assertEqual(diag["code"], code)
+            self.assertIn("模板维护", diag["required_method"])
+            self.assertNotIn("M08", diag["required_method"])
+        for op in ("compile.preview", "compile.video"):
+            exc = ConfigError("STYLE_TRANSLATION_NOT_IN_PROMPT", "form")
+            self.assertEqual(error_diagnostic(op, exc, payload), {"code": exc.code, "message": "form"})
+
     def test_early_returns_and_list_validators_enforce_the_same_diagnostic_contract(self):
         import sys
         sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))

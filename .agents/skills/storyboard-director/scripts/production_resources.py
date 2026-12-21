@@ -558,6 +558,10 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
             # Only explicitly reserved user choices keep the user-decision state.
             if key == "storyboard_artifact":
                 raise ConfigError("NEEDS_DECISION", key)
+            if task_id in ("N2D-P10-T04", "N2D-P10-T05") and key in ("standing_white", "empty_white"):
+                raise ConfigError("CONTEXT_REQUIRED", key, diagnostic={
+                    "field": "context." + key, "actual_status": "missing", "limit": choices,
+                    "evidence": {"task_id": task_id, "missing": key}})
             raise ConfigError("CONTEXT_REQUIRED", key)
         if not any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
             raise ConfigError("INVALID_CONTEXT", key)
