@@ -420,9 +420,9 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             3: ("事实命题", "账册", "误信", "回收"),
             4: ("行动入口、过程、有效结果和出口", "继续收拾", "新条件", "原文定位"),
             5: ("人物情绪", "等待", "低压", "未验证"),
-            6: ("故事世界的事件时序", "来信触发主人公回忆", "钥匙交付的事件登记为当下又交一次", "故事时序、叙述顺序、观众理解可区分"),
-            7: ("母题", "兄弟两次围桌吃饭", "黑色乌鸦", "画面保持字面事实成立"),
-            8: ("用户确认的类型", "掌柜与学徒的关系变化", "反派登场、反转、打脸", "没有相应剧本证据"),
+            6: ("时序", "回忆", "未知时距", "退出依据"),
+            7: ("母题", "变奏", "连续性错误", "字面事实"),
+            8: ("类型混合", "平静收束", "漂移", "兑现"),
             9: ("可听范围", "呼唤", "误判", "合读"),
             10: ("顺读与反读", "茶叶托给信使", "第一场插入拆包镜", "非缺陷反证"),
         }
@@ -462,6 +462,45 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         self.assertRegex(voice, r"空盒[^。]*(?:不能|不得|不可)补独白")
         self.assertRegex(voice, r"(?:不得|不能|禁止)擅改原词")
         self.assertRegex(voice, r"听觉关系交`audio-editing-design`")
+
+    def test_dir_time_jumps_preserve_state_and_cut_authority(self):
+        body = re.sub(r"\s+", "", resource("n2d-p11-dir-m06")["content"])
+        self.assertRegex(body, r"(?:没有|缺少)同步证据(?:不得|不能)认定同时")
+        self.assertRegex(body, r"(?:不能|不得|不可)(?:略去|省略|跳过)唯一交接证据")
+        self.assertRegex(body, r"重述[^。]*不重复结算")
+        self.assertRegex(body, r"回切(?:不再|不得重复)登记[^。]*交付")
+        self.assertRegex(body, r"遮挡(?:不能|不足以)证明易手[^。]*不能[^。]*未变")
+        self.assertRegex(body, r"editing-and-transition-design[^。]*切点方案[^。]*storyboard-development[^。]*授权")
+        self.assertRegex(body, r"建议(?:不等于|不能代替|不代表)批准")
+        registry = index(ROOT, "resource-registry.json", "resources")
+        for key in ("n2d-p11-world-state-contract", "n2d-p11-m07", "n2d-p11-tpl-state"):
+            entry = registry[key]
+            self.assertIn(f"{entry['path']}#{entry['anchor']}", body)
+            self.assertIn(entry["anchor"], heading_anchors(resource(key)["content"]))
+
+    def test_dir_motif_and_medium_conditions_keep_their_scope(self):
+        motif, medium = (re.sub(r"\s+", "", resource(f"n2d-p11-dir-m{n:02d}")["content"])
+                         for n in (7, 8))
+        self.assertRegex(motif, r"(?:不能|不得|不可)为母题新增道具")
+        self.assertRegex(motif, r"泄漏[^。]*audience_information=true")
+        self.assertRegex(motif, r"留白[^。]*(?:保留|守住)[^。]*因果")
+        self.assertRegex(medium, r"全剧读本[^。]*dramatic_beats=true")
+        self.assertRegex(medium, r"省略[^。]*narrative_time_space=true")
+        self.assertRegex(medium, r"画幅[^。]*(?:不能|不得)改写既定关系")
+        self.assertRegex(medium, r"竖屏(?:不要求|无需|不强制)尾钩")
+        self.assertRegex(medium, r"变更定位[^。]*用户裁定")
+        tid = "N2D-P11-DIR-T01"
+        keys = index(ROOT, "task-definitions.json", "tasks")[tid]["context_choices"]
+        context = dict.fromkeys(keys, False)
+        context["visual_rhetoric"] = True
+        plain = ids(task(tid, context=context))
+        with_risk = ids(task(tid, context=dict(context, audience_information=True)))
+        self.assertIn("n2d-p11-dir-m07", plain)
+        self.assertEqual(with_risk, plain | {"n2d-p11-dir-m02", "n2d-p11-dir-m03"})
+        self.assertEqual(len(with_risk - plain), 2)
+        with self.assertRaises(ConfigError) as error:
+            task(tid, context=dict(context, world_state=True))
+        self.assertEqual(error.exception.code, "INVALID_TASK_CONTEXT")
 
     def test_dir_entry_slices_keep_permissions_and_repair_contract(self):
         design, diagnosis, review = (re.sub(r"\s+", "", resource(f"n2d-p11-dir-t0{i}")["content"])
