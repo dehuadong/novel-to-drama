@@ -84,7 +84,11 @@ N2D-P11-M08 是 `storyboard-development` 的条件调用视觉表达与人工预
 - 禁止增加未在剧本、资产或已批准设计中出现的人物、道具、事件、动作结果或空间结构；
 - 面板内容与源镜/相位一致，摄影变化不改写世界状态。
 
-项目模式使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile preview --config FILE --workline WL --artifact ARTIFACT_ID --record RECORD_ID`，读取已登记面板及其 Markdown 定位，不生成图片，也不验证图像内容。无配置的 `compile preview --input FILE` 仅用于纯数据开发夹具。编译结果中的 `semantic_status=NEEDS_REVIEW`、`media_readiness=NOT_APPLICABLE`、`acceptance_status=NOT_ACCEPTED` 是状态提示，不得改写成语义已通过或媒体已生成。
+交付选择未定时回 `storyboard-development/SKILL.md#N2D-P11-T04` 确认。已选附件按工作线、产物和面板记录取文，核对登记版本与 Markdown 定位，不另传输入文件。
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile preview --config FILE --workline WL --artifact ARTIFACT_ID --record RECORD_ID
+```
 
 ### 5. 剧情推演格：场级叙事概览
 
@@ -163,18 +167,12 @@ N2D-P11-M08 派生产物的变更影响与原任务恢复统一遵循 `storyboar
 版式按本次内容选择，不为套版式增删面板。整图与单格画幅分别设计，不统一强制16:9。图外批注可选；不得要求干净画面同时渲染文字。
 ```
 
-#### 10.1 编译器输入与输出边界
+#### 10.1 登记面板取文与复核
 
-纯数据开发夹具 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile preview --input FILE` 的输入契约为（作品项目以已登记 MD/JSON 对为准）：
-- `schema_version=1`；
-- `storyboard`：通过 `<SKILLS_DIR>/storyboard-director/scripts/production.py storyboard validate` 的现有故事板结构；
-- `source_versions.storyboard`：必填的源故事板版本；
-- `page_header`：`rows`、`columns` 为正整数；`reading_order`、`page_aspect`、`panel_aspect` 为非空文字；`cell_order` 可选，必须是与面板数量相同、无重复的整数列表；
-- `ordered_panels`：按 `cell_order` 排列，每项含已登记的 `panel_id`、有效且不重复的 `cell`、非空 `text`；
-- `shared_constraints`、`continuity_constraints`、`negative_constraints`：非空文字；
-- `references`：按现有 canonical reference 契约提供，校验器会核对提示词中的引用。
-
-编译器还要求面板数不超过网格容量；它输出可复制 `prompt`、`panel_mapping`、`reference_checks`、`coverage`，并把 `semantic_status` 置为 `NEEDS_REVIEW`、`media_readiness` 置为 `NOT_APPLICABLE`、`acceptance_status` 置为 `NOT_ACCEPTED`。因此编译成功只证明输入结构、面板引用/格位和素材引用检查通过；不证明面板语义正确、不证明图像已生成、不证明看图审查通过。项目模式使用 `--config` 与 `--workline`，必须提供 `scope` 和 canonical `storyboard_ref`；输出记录实际解析的输入版本。`--output` 不得覆盖源稿。
+1. 核实当前工作线、用户确认的类型与范围、分镜版本。逐格登记 `panel`，用 `source_refs` 指明源镜、相位或节拍，核对相位确属该镜、投影目标有效，逐项对照覆盖声明。不得由面板新增切点。
+2. 规则网格的行列取正整数，格数不超过容量。按阅读方向逐格核对顺序、格位唯一且在网格内、整图和单格画幅。每格用 `locator` 定位独立的 Markdown 文字块，管理头留在块外。核对实际挂载素材、共用约束、连续性和禁项。
+3. 以配置、工作线、产物和记录调用 `compile preview`。对照 `input_versions.resolved` 核实实际来源与版本，逐字比对 `result.prompt` 与定位原文。`--output` 不得覆盖源稿或登记文件。引用过期先核实源稿变化，修正后重取原格。
+4. 编译只取登记文字，不重排版、不补映射、不生成或检查图像。逐格复核内容、布局、素材、相邻动作与状态，缺项退回责任源，复验后再交付。
 
 非规则布局、额外人工图外标注或当前编译器不支持的交付形态，按本模板人工完整装配并明确说明，不伪称机械编译器已支持。生产故事板最终由`shot-prompt-design`按实际生成段与参考接线需要消费；`storyboard-development` 不重复制作同一正文，也不让编译器推断`shot-prompt-design`时间域。
 
@@ -238,11 +236,11 @@ N2D-P11-M08 派生产物的变更影响与原任务恢复统一遵循 `storyboar
 
 **反例：** 因为一个镜头机位变化就重写整场剧本、所有N2D-P11-M07状态事件或`shot-prompt-design`生成段；或不更新面板源版本，继续把旧面板当作当前生产参考。
 
-#### 案例 F：结构化编译字段的真实边界（正确）
+#### 案例 F：取回文字后核对映射
 
-编译请求使用现有 `schema_version`、`storyboard`、`source_versions.storyboard`、`page_header`、`ordered_panels`、`shared_constraints`、`continuity_constraints`、`negative_constraints` 和 `references`。每个 `ordered_panels` 项只使用 `panel_id`、`cell`、`text`；面板映射从故事板既有 `panels` 中读取 `id`、`source_refs`、`projection_ref`、`selection_kind`。编译器返回提示词、映射、引用检查和状态标记，仍需人工语义审查。
+**正确**：用户选定放杯的接触相位。按面板登记位置取回“杯底刚触桌面，手指仍扣住杯沿”，核对同版源镜确有该相位，前格持杯、后格松手，动作衔接成立。
 
-**反例：** 把 `panel_caption`、`phase_label`、`asset_ids`、`cut_id` 或 `generation_segment_id` 当作已支持的新增字段写入 schema；宣称编译器已经检查人物身份、摄影几何或真实媒体质量。
+**反例**：同一格能取回原文，但缺少接触相位映射。退回核对源稿，按授权补正引用，重取该格并复查相邻格。不得自造字段补缺或据此宣称真实媒体已通过验收。
 
 #### 案例 G：未经授权新增切点/生成段（错误）
 
