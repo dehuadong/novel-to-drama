@@ -225,4 +225,10 @@ CAM认为机位可达，但BLOCK认为人物路径穿过固定墙体；MARTIAL�
 
 ## N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE｜12. 独立专业审查证据登记
 
-专业任务中，T02 以 `diagnosis` 模式执行的独立只读诊断，以及 T03 以 `review` 模式执行的专业审查，须在既有 `storyboard-development` 输出路径登记独立 `professional_review` artifact（phase_anchor=`N2D-P11`），每工作线每场使用 reviews/SC000001.md 及独立 JSON 对，同一文件按 instance_id 保存各次正式审查记录。T02 以 `revision` 模式执行获授权修订时，不登记为独立诊断证据；修订及复验沿本契约第7—8节记录。\n\n证据记录包含 id、kind、instance_id、task_id、definition_version、mode、range、locator、script_revision、script_sha256、source_refs（artifact_id/revision/sha256）、findings（每项 locator/criterion/evidence/finding/responsibility，可空列表）、conclusion。项目及工作线由登记提供。使用 `project query --kind professional_review` 查询；完成时提交该证据 artifact 的版本及哈希，必须匹配当前任务及源稿。不得写回被审对象、建立生产构建依赖或将专业结论等同阶段验收。历史证据保留，不阻塞生产索引。
+只读诊断 `diagnosis` 和审查 `review` 在 `storyboard-development` 登记独立 `professional_review`（phase_anchor=N2D-P11）。每工作线每场按实例追加至 `reviews/<SC>.md` 和配对 JSON，启用 scene_unit_map 时归所属 UNIT。授权修订 `revision` 按第7–8节复验，不作诊断登记。
+
+- 外层 id、kind、locator（审查章节）、uses（空数组）、data。
+- `data.target_locator` 取实例 locator（被审位置）。data 另含 instance_id、task_id、definition_version、mode、range、script_revision、script_sha256、source_refs（artifact_id/revision/sha256）、conclusion、findings。
+- findings 可为空数组，每项含 locator（问题位置）、criterion、evidence、finding、responsibility。
+
+用 `project query --kind professional_review` 核对实例与源稿。提交证据版本和哈希后，按 origin_locator 和完成边界续接原任务。保留历史，不改被审稿、不建生产依赖、不阻塞生产索引、不代替阶段验收。

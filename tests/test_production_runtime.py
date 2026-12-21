@@ -244,6 +244,60 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.publish(state,success=success)
         return self.horizontal_ref("reviews") if success else None
 
+    def test_review_guidance_distinguishes_record_target_and_finding_locations(self):
+        origin = self.horizontal_setup()
+        context = {"cross_professional_review": True}
+        req = self.horizontal_request("N2D-P11-CAM-T02", "diagnosis", context=context)
+        self.input.write_text(json.dumps(context))
+        result = self.run_cli("task", req["task_id"], "--context", str(self.input),
+                              "--workline", "line-a")["result"]
+        texts = {r["id"]: r["content"] for r in result["resources"]}
+        evidence = texts["n2d-p11-professional-review-evidence"]
+        self.assertIn(evidence, texts["n2d-p11-professional-review-contract"])
+        for field in ("data.target_locator", "findings", "scene_unit_map", "origin_locator"):
+            self.assertIn(field, evidence)
+        self.assertNotIn(r"\n", evidence)
+
+        self.horizontal_action("start", req)
+        active = self.horizontal_context()
+        self.assertEqual(active["origin"]["locator"], req["origin_locator"])
+        self.assertNotEqual(active["locator"], req["origin_locator"])
+        before = self.state.read_bytes(), self.board_path().read_bytes()
+        payload = {k: req[k] for k in ("instance_id", "task_id", "definition_version", "mode",
+                                       "range", "script_revision", "script_sha256", "source_refs")}
+        finding = dict(locator="shot-2/frame", criterion="visibility", evidence="board",
+                       finding="occluded", responsibility="cinematography-design")
+        payload.update(findings=[finding], conclusion="reviewed")
+        for fields, code in (
+            ({}, "INVALID_RECORD_STRUCTURE"),
+            ({"locator": req["locator"]}, "INVALID_RECORD_STRUCTURE"),
+            ({"locator": req["locator"], "target_locator": req["locator"]}, "DUPLICATED_RECORD_PAYLOAD"),
+        ):
+            with self.subTest(fields=fields):
+                state = json.loads(self.state.read_text())
+                record = rec("REV", "professional_review", dict(payload, **fields))
+                artifact = pair(self.staging, "P11", "professional_review", "reviews",
+                                "reviews/SC000001.md", [record])
+                state["artifacts"].append(artifact)
+                self.assertEqual(self.publish(state, success=False)["code"], code)
+                self.assertEqual((self.state.read_bytes(), self.board_path().read_bytes()), before)
+                for key in ("path", "record_path"):
+                    self.assertFalse((self.project / artifact[key]).exists())
+
+        ref = self.register_review_evidence("REV", findings=[finding])
+        result = self.run_cli("project", "query", "--kind", "professional_review",
+                              "--id", "REV", "--workline", req["workline"])["result"]
+        row, = result["records"]
+        self.assertEqual(row["source_locator"]["locator"]["heading"], "REV")
+        self.assertEqual(row["payload"]["target_locator"], req["locator"])
+        self.assertEqual(row["payload"]["findings"], [finding])
+        self.horizontal_action("complete", {"instance_id": req["instance_id"],
+                                            "reviewed": True, "evidence": [ref]})
+        restored = json.loads(self.state.read_text())
+        self.assertEqual(restored["artifacts"].pop()["artifact_id"], "reviews")
+        self.assertEqual(restored, origin)
+        self.assertEqual(self.board_path().read_bytes(), before[1])
+
     def test_block_diagnosis_and_review_accept_absent_false_and_true_collaboration_context(self):
         self.horizontal_setup()
         for task_id, mode in (("N2D-P11-BLOCK-T02", "diagnosis"),

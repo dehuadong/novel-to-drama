@@ -92,6 +92,24 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
         self.assertIn("storyboard-and-previs.md#N2D-P11-M08", m09)
         self.assertIn("storyboard-and-previs.md#N2D-P11-TPL-PANEL", m09)
 
+    def test_panel_guidance_separates_mapping_from_build_dependencies(self):
+        panel = resource("n2d-p11-tpl-panel")["content"]
+        guidance = panel.split("#### 10.1", 1)[1]
+        for field in ("source_refs", "uses", "build_dependency", "revision", "sha256"):
+            self.assertIn(field, guidance)
+        self.assertIn("间接", guidance)
+        self.assertIn("逐格", guidance)
+        for name, context in (("N2D-P11-T04", {"storyboard_artifact": True}),
+                              ("N2D-P11-CAM-T02", {"storyboard_previsualization": True})):
+            texts = {r["id"]: r["content"] for r in task(name, context=context)["resources"]}
+            method = texts["n2d-p11-m08"]
+            self.assertEqual(method.count(panel), 1)
+            if name == "N2D-P11-CAM-T02":
+                self.assertEqual(texts["n2d-p11-tpl-panel"], panel)
+            example = method.split("#### 案例 A", 1)[1].split("#### 案例 B", 1)[0]
+            self.assertIn("局部", example)
+            self.assertIn("逐格", example)
+
     def test_registered_guidance_in_tasks_and_standalone_templates(self):
         def assembled(name, **context):
             return {r["id"]: r["content"] for r in task(name, context=context)["resources"]}
