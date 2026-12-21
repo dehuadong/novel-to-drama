@@ -536,6 +536,53 @@ def read_pair(root, artifact):
     return source, obj
 
 
+def _validate_panel_relations(artifact, item, known, phase_owners):
+    """Check explicit panel links against the selected workline and scene."""
+    data = item["data"]
+
+    def reject(code, field, actual, limit, reason, *, status="FAIL"):
+        evidence = {"workline": artifact["workline"], "path": artifact["record_path"],
+                    "record_id": item["id"], "panel_id": data["panel_id"], "revision": artifact["revision"]}
+        diagnostic = {
+            "gate_id": code, "status": status, "field": field, "actual": actual, "limit": limit,
+            "evidence": evidence, "reason": reason, "responsible_owner": "storyboard-development",
+            "requirement_source": "storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08",
+            "required_method": "核对同场分镜与逐格来源，按授权修正后复验原面板及相邻连续性。"
+        }
+        message = (f"{artifact['record_path']} {item['id']} ({data['panel_id']}) "
+                   f"{field}={actual!r}: {reason}，要求 {limit}")
+        raise Error(code, message, diagnostic=diagnostic)
+
+    if data.get("creates_cut", False) is not False:
+        reject("PANEL_IMPLICIT_CUT" if data["creates_cut"] is True else "INVALID_PANEL_CUT",
+               "creates_cut", data["creates_cut"], False, "面板不能新增切点")
+
+    if "projection_ref" in data:
+        projection = data["projection_ref"]
+        if (not isinstance(projection, dict) or projection.get("kind") not in ("shot", "phase")
+                or not isinstance(projection.get("id"), str) or not projection["id"].strip()):
+            reject("INVALID_PROJECTION_REF", "projection_ref", projection,
+                   "shot/phase + ID", "投影引用格式错误")
+        if projection["id"] not in known[projection["kind"]]:
+            reject("UNRESOLVED_PROJECTION_REF", "projection_ref", projection,
+                   "同场有效镜头或相位", "投影目标不存在")
+
+    # A composite panel may explicitly cite several shots. A beat or a
+    # projection alone does not authorize inferring another source shot.
+    sources = data["source_refs"]
+    shots = {data["shot_ref"]} | {r["id"] for r in sources if r["kind"] == "shot"}
+    phases = [(f"phase_refs[{i}]", phase) for i, phase in enumerate(data["phase_refs"])]
+    phases.extend((f"source_refs[{i}]", r["id"]) for i, r in enumerate(sources) if r["kind"] == "phase")
+    for field, phase in phases:
+        owners = phase_owners.get(phase)
+        if not owners:
+            reject("PANEL_PHASE_OWNER_UNKNOWN", field, phase, sorted(shots),
+                   "分镜未登记该相位的所属镜头", status="UNKNOWN")
+        if owners.isdisjoint(shots):
+            reject("PANEL_PHASE_SHOT_MISMATCH", field, phase, sorted(shots),
+                   f"相位所属镜头 {sorted(owners)} 与面板来源不符")
+
+
 def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
     ids, paths = set(), set()
     boards, typed_panels, loaded = {}, [], {}
@@ -565,12 +612,13 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
         board = boards.get((artifact["workline"], scene))
         if board is None:
             fail("PANEL_STORYBOARD_MISSING", artifact["path"])
-        shots = {s["shot_id"] for s in board.get("ordered_shots", [])
-                 if isinstance(s, dict) and isinstance(s.get("shot_id"), str)}
-        phases = set()
-        for shot in board.get("ordered_shots", []):
-            if isinstance(shot, dict):
-                phases.update(x for x in shot.get("phase_ids", []) if isinstance(x, str))
+        shots = {shot["shot_id"] for shot in board["ordered_shots"]}
+        phase_owners = {}
+        for shot in board["ordered_shots"]:
+            for phase_id in shot["phase_ids"]:
+                if isinstance(phase_id, str):
+                    phase_owners.setdefault(phase_id, set()).add(shot["shot_id"])
+        phases = set(phase_owners)
         for phase in board.get("phases", []) or []:
             if isinstance(phase, dict) and isinstance(phase.get("id"), str):
                 phases.add(phase["id"])
@@ -586,10 +634,10 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
                 continue
             data = item["data"]
             if item["kind"] == "panel":
-                if data.get("shot_ref") not in shots:
+                if not isinstance(data["shot_ref"], str) or data["shot_ref"] not in shots:
                     fail("UNRESOLVED_PANEL_SHOT", item["id"])
                 for phase_id in data.get("phase_refs", []):
-                    if phase_id not in phases:
+                    if not isinstance(phase_id, str) or phase_id not in phases:
                         fail("UNRESOLVED_PANEL_PHASE", item["id"])
                 pid_key = (artifact["workline"], scene, data.get("panel_id"))
                 if pid_key in panel_ids:
@@ -601,6 +649,8 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
             for r in refs:
                 if r["id"] not in known.get(r["kind"], set()):
                     fail("UNRESOLVED_PANEL_SOURCE", item["id"])
+            if item["kind"] == "panel":
+                _validate_panel_relations(artifact, item, known, phase_owners)
     if state:
         active = {x["phase"] for x in state["phases"] if x["lifecycle"] in ("ready_for_review","accepted")}
         for wl in ({state["workline"]} if state.get("workline") else {a["workline"] for a in artifacts}):
