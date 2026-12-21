@@ -32,6 +32,18 @@ def p10_context(task_id, context=None):
 
 
 class P10Resources(unittest.TestCase):
+    def test_project_image_compile_guidance_reaches_design_and_delivery(self):
+        entry = (ROOT / ".agents/skills/visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
+        method = resource("n2d-p10-m07")["content"]
+        for guide in (entry, method):
+            self.assertNotIn("开发夹具", guide)
+            self.assertNotIn("compile image --input", guide)
+        self.assertIn("template <模板短ID> --input", entry)
+        self.assertIn("compile image --config FILE --workline WL --artifact ARTIFACT_ID --record TARGET_ID", method)
+        for tid in ("N2D-P10-T03", "N2D-P10-T04", "N2D-P10-T05"):
+            items = task(tid, context=p10_context(tid))["resources"]
+            self.assertEqual([item["content"] for item in items if item["id"] == "n2d-p10-m07"], [method], tid)
+
     def test_group_derivative_method_is_reachable_without_false_appearance_flag(self):
         import re
 

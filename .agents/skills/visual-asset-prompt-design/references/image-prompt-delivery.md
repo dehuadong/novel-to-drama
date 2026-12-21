@@ -59,6 +59,10 @@
 
 按需使用 storyboard-director 独立入口 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" prompt-check --input <实际记录路径>` 检查独立正文及其引用映射。输入对象包含 prompt（正文字符串）和 references（引用数组）；每条引用包含 asset（稳定资产/变体标识）、role（继承职责）、status（planned、available 或 bound）。planned 不填写实际 file 或 slot；bound 须有实际 file 与 slot。母版引用只登记在 references 数组及图外接线表，不在 prompt 正文插入 `[REF:...]`、模板ID或资产ID。衍生正文直接以自然语言描述对所附参考图的变化要求；参考图尚未生成时，图外标记 planned，正文仍只保留差异描述。实际生成前将对应图像绑定到平台参考输入，再原样投喂差异正文。无需引用时 references 可为空。机械通过只表示已检查的结构条件成立，不证明素材存在、专业质量或自然语言事实正确；文字阶段媒体就绪检查不适用。不要求为每条提示词另建文件，可从现有记录提取检查输入。
 
+### 正式项目编译
+
+对已登记的 MD/JSON 对执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile image --config FILE --workline WL --artifact ARTIFACT_ID --record TARGET_ID`。按工作线、产物及唯一 image_target 记录定位 Markdown 正文块，核对图外 Ref 与来源版本。缺证或冲突时回源补正，复查受影响引用与连续性，重跑原命令及阶段门禁，专业验收通过后恢复原任务。
+
 ### 衍生目标的编译输入与母版依赖
 
 使用 storyboard-director 独立入口 compile image，creation_mode=derivative。values 中 changes 写实际替换、增加、删除或状态差异，composition 写本次输出构图；按下表补充专业设计结果，所有字段均为可直接进入正文的非空视觉描述，而非内部任务指令。
@@ -85,9 +89,9 @@
 
 ### 八格细节板的身份依赖
 
-编写八格目标候选并使用无项目配置的纯数据开发夹具时，八格目标使用 template_id=CHAR-8，输入 identity_id 为当前可见个体的稳定身份标识。references 中必须有且仅有一条同 identity_id、template_id=CHAR-4 的身份母版引用；asset 指向该母版的实际或明确规划的图像目标ID，role 写明身份继承及排除职责。planned 允许尚无图像，不允许虚构 file 或 slot。身份标识不得以叙事人物名称替代不同肉身的可见个体标识。
+CHAR-8 的 identity_id 标识稳定可见个体，同名不同肉身不得共用。references 中必须有且仅有一条同 identity_id 的 CHAR-4 身份母版引用，asset 指向已登记的母版图像目标ID，role 写明继承与排除职责。planned 可无图，须先登记目标，不填 file 或 slot。
 
-先使用项目实际资产查询或读取源稿核对母版记录的身份、模板和目标ID；计划母版须先登记目标记录。实际项目编译必须使用公共入口 `compile image --config FILE --workline WL --artifact ARTIFACT_ID --record TARGET_ID`，从唯一登记的图像目标记录和对应 Markdown 正文定位读取；图外引用使用正式 Ref 与版本字段。编译器核对 CHAR-8 真实同资产 CHAR-4 母版来源、登记身份和版本；未传项目上下文的纯数据夹具不能用于实际项目母版依赖验收。记录匹配不证明身份语义或图像质量正确。引用及身份字段留在图外，不进入正文。未完成项目记录核对时不得宣称母版依赖已验收。
+项目编译核对同资产母版的目标、模板、身份与来源版本。无项目上下文不得判定依赖已验收。身份与引用字段留在图外，记录匹配后仍须专业复核身份与画面质量。
 
 ### 参考职责
 
