@@ -134,6 +134,37 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                             task(tid, context=dict(off, **{key: invalid}))
                         self.assertEqual(error.exception.code, "INVALID_CONTEXT")
 
+    def test_camera_slices_match_source_across_direct_and_external_calls(self):
+        source = (ROOT / ".agents/skills/cinematography-design/SKILL.md").read_text(encoding="utf-8")
+        # Use independent source boundaries, including any nested headings.
+        starts = [source.index("# N2D-ENTRY-P11-CAM")]
+        starts.extend(source.index(f"## N2D-P11-CAM-T{i:02d}") for i in range(1, 4))
+        starts.append(source.index("\n## ", starts[-1]) + 1)
+        entry, *slices = [source[a:b] for a, b in zip(starts, starts[1:])]
+        self.assertEqual(resource("p11-cam-entry")["content"], entry)
+        for i, expected in enumerate(slices, 1):
+            rows = task(f"N2D-P11-CAM-T{i:02d}")["resources"]
+            self.assertEqual([r["content"] for r in rows if r["id"] == f"n2d-p11-cam-t{i:02d}"], [expected])
+        vertical = task("N2D-P11-T03", context=dict(real_action=False, martial_action=False,
+                                                    fantasy_action=False, style_fit=False))
+        self.assertEqual([r["content"] for r in vertical["resources"] if r["id"] == "n2d-p11-cam-t01"],
+                         [slices[0]])
+        for owner in ("REAL", "MARTIAL", "FANTASY"):
+            rows = task(f"N2D-P11-{owner}-T01", context={"action_camera": True})["resources"]
+            self.assertEqual([r["content"] for r in rows if r["id"] == "p11-cam-entry"], [entry])
+
+    def test_camera_review_permissions_and_recovery_in_assembled_delivery(self):
+        for i in (2, 3):
+            rows = task(f"N2D-P11-CAM-T{i:02d}")["resources"]
+            body = next(row["content"] for row in rows if row["id"] == "n2d-p11-cam-m07")
+            sections = re.split(r"(?m)^## ", body)
+            review, repair = [re.sub(r"\s+", "", part) for part in sections[-2:]]
+            self.assertRegex(review, r"diagnosis.{1,12}review[`均都]*(?:不得|禁止|不可)(?:改写|修改|写回)被审稿")
+            self.assertRegex(review, r"追加.{0,8}professional_review[`，、并]*(?:保留|保全|保存)历史")
+            self.assertRegex(repair, r"(?:只在|仅在|须获)明确授权后[才方可以`]*revision[`可]*(?:修改|修订)指定摄影源")
+            self.assertRegex(repair, r"[，。](?:保留|保存)原版")
+            self.assertRegex(repair, r"projectaffected.*[，。后](?:重跑|重新执行)原失败检查.*通过后[，才方可]*(?:恢复|续接)原任务")
+
     def test_all_eight_horizontal_tasks_share_review_evidence_and_recovery_contract(self):
         definitions = index(ROOT, "task-definitions.json", "tasks")
         packages = {
@@ -158,7 +189,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 )
             }
             self.assertTrue(condition_keys <= set(re.findall(r"[a-z][a-z0-9_]+", skill)))
-            if slug == "director-narrative-design":
+            if slug in ("director-narrative-design", "cinematography-design"):
                 evidence = index(ROOT, "resource-registry.json", "resources")["n2d-p11-professional-review-evidence"]
                 self.assertIn(f"{evidence['path']}#{evidence['anchor']}", skill)
             else:

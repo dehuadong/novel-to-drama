@@ -322,6 +322,12 @@ class ProductionRuntimeTests(unittest.TestCase):
                     })
                     self.assertEqual(json.loads(self.state.read_text())["current_task"], "N2D-P11-T05")
 
+    def test_camera_review_locations_survive_failed_registration_and_retry(self):
+        finding = dict(locator="SC000001-SH0001/交接", criterion="双方手位同时可辨",
+                       evidence="前肩挡住接信手", finding="交接不可见", responsibility="cinematography-design")
+        self._check_review_locations("N2D-P11-CAM-T02", "N2D-P11-CAM-T03",
+                                     {"camera_geometry": True, "composition_and_framing": True}, finding)
+
     def test_director_review_locations_survive_failed_registration_and_retry(self):
         keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",
                 "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
@@ -355,13 +361,13 @@ class ProductionRuntimeTests(unittest.TestCase):
                 before = self.state.read_bytes(), self.board_path().read_bytes()
                 target = request["locator"]
 
-                def publish_candidate(fields, success):
+                def publish_candidate(fields, success, *, keep_history=True):
                     row = rec(mode, "professional_review", dict(payload, **fields))
                     candidate = json.loads(self.state.read_text())
                     candidate["artifacts"] = [a for a in candidate["artifacts"] if a["artifact_id"] != "reviews"]
                     candidate["artifacts"].append(pair(
                         self.staging, "P11", "professional_review", "reviews", "reviews/SC000001.md",
-                        history + [row], revision=f"r{len(history) + 1}"))
+                        (history if keep_history else []) + [row], revision=f"r{len(history) + 1}"))
                     result = self.publish(candidate, success=success)
                     if success:
                         history.append(row)
@@ -373,6 +379,10 @@ class ProductionRuntimeTests(unittest.TestCase):
                     self.assertEqual(publish_candidate(fields, False)["code"], code)
                     self.assertEqual((self.state.read_bytes(), self.board_path().read_bytes()), before)
 
+                if history:
+                    rejected = publish_candidate({"target_locator": target}, False, keep_history=False)
+                    self.assertEqual(rejected["code"], "REVIEW_HISTORY_CHANGED")
+                    self.assertEqual((self.state.read_bytes(), self.board_path().read_bytes()), before)
                 publish_candidate({"target_locator": target}, True)
                 row, = self.run_cli("project", "query", "--workline", "line-a", "--kind",
                                     "professional_review", "--id", mode)["result"]["records"]
@@ -605,16 +615,22 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.assertEqual(restored, origin)
 
     def test_act_new_design_can_use_script_location_without_existing_shot(self):
+        self._start_script_design("N2D-P11-ACT-T01", "1", {"character_profile": True})
+
+    def test_cam_new_design_can_use_script_location_without_existing_shot(self):
+        self._start_script_design("N2D-P11-CAM-T01", "2", {"camera_geometry": True})
+
+    def _start_script_design(self, task_id, version, context):
         self.cli = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
         self.data["scope"] = {"enabled_phases": ["P11"], "workline": "line-a"}
         self.input.write_text(json.dumps(self.data))
         self.run_cli("init", "--input", str(self.input), "--apply")
-        request = dict(instance_id="new-performance", task_id="N2D-P11-ACT-T01", mode="design",
+        request = dict(instance_id="new-design", task_id=task_id, mode="design",
                        project="demo", workline="line-a", range="all", locator="script/paragraph-1",
                        origin_locator="script/start", completed_boundary="script/start",
                        return_condition="review the proposal", authorization="fixture design only",
                        script_revision="v1", script_sha256=self.data["script_input"]["sha256"],
-                       definition_version="1", context={"character_profile": True}, source_refs=[])
+                       definition_version=version, context=context, source_refs=[])
         self.horizontal_action("start", request)
         active = self.horizontal_context()
         self.assertEqual(active["locator"], request["locator"])
