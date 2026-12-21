@@ -73,13 +73,53 @@ class P11ActMethodConvergenceTests(unittest.TestCase):
         text = (SKILL / "references/templates-and-review.md").read_text(encoding="utf-8")
         self.assertTrue(has_anchor(text, "N2D-P11-ACT-M06"))
         self.assertLessEqual(len(text.splitlines()), 110)
-        for heading in ("## 1. 职责与调用", "## 2. 事实与输入", "## 3. 交付方式",
-                        "## 4. 诊断与修订", "## 5. 审查判据", "## 6. 最小协作路由",
-                        "## 7. 验证与结论"):
-            self.assertIn(heading, text)
+        sections = re.split(r"(?m)^##\s+\d+\.\s*", text)[1:]
+        self.assertEqual(len(sections), 7)
+        call, inputs, delivery, repair, _, _, resume = (
+            re.sub(r"[\s`]", "", section) for section in sections
+        )
+        self.assertRegex(call, r"授权修订.{0,25}必读")
+        self.assertRegex(inputs, r"无镜号.{0,12}剧本定位")
+        self.assertRegex(inputs, r"已有源稿.{0,30}版本.{0,5}摘要")
+        for pattern in (r"diagnosis、review只读被审稿.{0,6}不改.{0,10}版本",
+                        r"追加独立professional_review", r"保留历史", r"不建生产依赖",
+                        r"外层locator.{0,5}审查章节", r"data\.target_locator.{0,12}被审位置",
+                        r"findings\[\]\.locator.{0,8}问题位置", r"origin_locator.{0,8}发起位置",
+                        r"findings可为空数组", r"revision不作独立诊断登记"):
+            self.assertRegex(delivery, pattern)
+        self.assertRegex(repair, r"明确授权后才修订.{0,12}表演段")
+        self.assertRegex(repair, r"实际修订后.{0,8}源版本.{0,15}projectaffected")
+        self.assertRegex(resume, r"原判据.{0,6}复验.*返回原工作线.*实例.*位置.*完成边界")
+        self.assertIn("不替代阶段验收", resume)
+        self.assertEqual(len(re.findall(r"(?m)^- ", sections[4])), 6)
+        self.assertEqual(len(re.findall(r"(?m)^\|", sections[5])), 12)
         self.assertNotIn("案例10", text)
         self.assertNotIn("AU编号和形态是否来自正式字典条目", text)
         self.assertNotIn("沿实际镜头顺序逐项核对", text)
+
+    def test_act_entry_decides_conditions_before_assembly(self):
+        text = (SKILL / "SKILL.md").read_text(encoding="utf-8")
+        rows = dict(re.findall(r"(?m)^\|\s*`([a-z_]+)(?:=true)?`\s*\|([^|]+)\|", text))
+        definitions = json.loads(TASKS.read_text(encoding="utf-8"))["tasks"]
+        for definition in definitions:
+            if definition["id"].startswith("N2D-P11-ACT-"):
+                self.assertEqual(rows.keys(), definition["optional_context_choices"].keys())
+        for key, criteria in {
+            "emotional_arc_or_choreography": ("高压对峙", "隐忍", "仪式"),
+            "facs_detail": ("近摄", "关键转折", "跨镜表情", "物件特写不触发"),
+            "au_dictionary_lookup": ("易混", "用码"),
+            "emotion_recipe_lookup": ("候选", "逐码"),
+            "crowd_behavior": ("群像", "单人听戏不自动触发"),
+            "cross_professional_review": ("任何授权修订", "影响分析", "复验"),
+            "upstream_recovery": ("跨任务", "跨阶段", "恢复原任务"),
+        }.items():
+            for criterion in criteria:
+                self.assertIn(criterion, "".join(rows[key].split()))
+        entry = text.split("## ", 1)[0]
+        for owner in ("director-narrative-design", "cinematography-design",
+                      "shot-prompt-design", "audio-editing-design"):
+            self.assertIn(owner, entry)
+        self.assertIn("人物行为归本技能", entry)
 
     def test_act_method_anchors_and_resource_registry_contract_are_preserved(self):
         expected = {

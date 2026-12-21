@@ -323,15 +323,26 @@ class ProductionRuntimeTests(unittest.TestCase):
                     self.assertEqual(json.loads(self.state.read_text())["current_task"], "N2D-P11-T05")
 
     def test_director_review_locations_survive_failed_registration_and_retry(self):
-        # Build the candidate directly. The success helper supplies target_locator itself.
-        origin = self.horizontal_setup()
         keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",
                 "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
+        context = dict.fromkeys(keys, False)
+        context["audience_information"] = True
+        finding = dict(locator="SC000001-SH0001/封口", criterion="揭示顺序", evidence="封口可辨",
+                       finding="提前揭示", responsibility="director-narrative-design")
+        self._check_review_locations("N2D-P11-DIR-T02", "N2D-P11-DIR-T03", context, finding)
+
+    def test_act_review_locations_survive_failed_registration_and_retry(self):
+        finding = dict(locator="SC000001-SH0001/停笔", criterion="听者反应时点", evidence="尚未听清名字",
+                       finding="无依据提前认人", responsibility="acting-performance-design")
+        self._check_review_locations("N2D-P11-ACT-T02", "N2D-P11-ACT-T03",
+                                     {"dialogue_or_listening": True, "character_profile": True}, finding)
+
+    def _check_review_locations(self, diagnosis_task, review_task, context, finding):
+        # Build the candidate directly. The success helper supplies target_locator itself.
+        origin = self.horizontal_setup()
         history = []
-        for task_id, mode in (("N2D-P11-DIR-T02", "diagnosis"), ("N2D-P11-DIR-T03", "review")):
+        for task_id, mode in ((diagnosis_task, "diagnosis"), (review_task, "review")):
             with self.subTest(mode=mode):
-                context = dict.fromkeys(keys, False)
-                context["audience_information"] = True
                 request = self.horizontal_request(task_id, mode, instance=mode, context=context,
                                                   locator="SC000001-SH0001")
                 self.horizontal_action("start", request)
@@ -340,8 +351,6 @@ class ProductionRuntimeTests(unittest.TestCase):
                 self.assertEqual(active["completed_boundary"], request["completed_boundary"])
                 payload = {k: request[k] for k in ("instance_id", "task_id", "definition_version",
                            "mode", "range", "script_revision", "script_sha256", "source_refs")}
-                finding = dict(locator="SC000001-SH0001/封口", criterion="揭示顺序", evidence="封口可辨",
-                               finding="提前揭示", responsibility="director-narrative-design")
                 payload.update(findings=[finding] if mode == "diagnosis" else [], conclusion="已核对")
                 before = self.state.read_bytes(), self.board_path().read_bytes()
                 target = request["locator"]
@@ -594,6 +603,24 @@ class ProductionRuntimeTests(unittest.TestCase):
         restored = json.loads(self.state.read_text())
         self.assertEqual(restored["artifacts"].pop()["artifact_id"], "reviews")
         self.assertEqual(restored, origin)
+
+    def test_act_new_design_can_use_script_location_without_existing_shot(self):
+        self.cli = ROOT / ".agents/skills/storyboard-director/scripts/production.py"
+        self.data["scope"] = {"enabled_phases": ["P11"], "workline": "line-a"}
+        self.input.write_text(json.dumps(self.data))
+        self.run_cli("init", "--input", str(self.input), "--apply")
+        request = dict(instance_id="new-performance", task_id="N2D-P11-ACT-T01", mode="design",
+                       project="demo", workline="line-a", range="all", locator="script/paragraph-1",
+                       origin_locator="script/start", completed_boundary="script/start",
+                       return_condition="review the proposal", authorization="fixture design only",
+                       script_revision="v1", script_sha256=self.data["script_input"]["sha256"],
+                       definition_version="1", context={"character_profile": True}, source_refs=[])
+        self.horizontal_action("start", request)
+        active = self.horizontal_context()
+        self.assertEqual(active["locator"], request["locator"])
+        self.assertEqual(active["source_refs"], [])
+        self.assertFalse(active["revision_authorized"])
+        self.assertFalse(self.board_path().exists())
 
     def test_horizontal_design_lifecycle_and_no_silent_overwrite(self):
         origin = self.horizontal_setup()

@@ -1,60 +1,52 @@
 ---
 name: acting-performance-design
-description: 为获准剧本中的角色设计可观察表演、身体事务、对白听戏、情绪递进与精细面部表现，并诊断、审查和修订既有表演设计；不负责摄影、群像空间、动作机制或剧本改写。
+description: 依据获准剧本设计角色可见行为、身体事务、对白听戏、情绪递进与精细表情，承接局部诊断、授权修订和独立审查。整场协调、镜头、群像站位、对抗机制和剧本改写另行分流。
 ---
 
-# N2D-ENTRY-P11-ACT｜P11 人物表演专业技能
+# N2D-ENTRY-P11-ACT｜人物表演
 
+横向独立专业入口。可从剧本、场次、角色、节拍、镜头或局部问题进入。执行前必读 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`，通读本入口任务和条件，登记横向实例。装配不授写权。
 
-本技能是 横向独立专业入口，可独立接收用户指定的剧本、场次、角色、节拍、镜头或表演问题。只处理人物表演责任范围；整场导演协调由 storyboard-development 负责。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
+**自然语言局部修订入口。** 先读 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING`，据工作线、状态与已登记产物核对象、版本及修改层。“没演出来”先找首个偏差：观众张力或叙事意图交 `director-narrative-design`，人物行为归本技能，画面看不清交 `cinematography-design`，仅转译漏写交 `shot-prompt-design`，配音执行交 `audio-editing-design`。责任不在本专业时带证据转交。只读诊断不写回，修改责任源须明确授权。对象或授权不足时只问影响分流的事项，不索取内部编号。
 
+## N2D-P11-ACT-T01｜人物表演设计
 
-**自然语言局部修订入口。** 用户以结果或感受描述问题时，先按 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 从当前状态和已登记产物定位对象、版本及修改层，再选上面的任务；不凭孤立词定专业。只读诊断不写回；只改表达不改变批准事实；修改本专业责任源须明确授权，只复核实际受影响下游。对象或授权不足时只问能分流的问题，不向用户索要内部编号；责任不在本专业时说明依据并转对应技能。 人物情绪或“没演出来”先分导演叙事与观众张力、人物可见表演、镜头可见性、`shot-prompt-design` 转译和 `audio-editing-design` 配音，不默认重做表演。
+依据获准剧本、角色设定、资产和入口状态，按目标与策略设计可见行动、对白、听戏及余态。未建镜先用剧本定位，正式设计落回 `storyboard-development` 对应场稿，不改剧情或另建台账。
 
-## N2D-P11-ACT-T01｜任务入口
+## N2D-P11-ACT-T02｜诊断与授权修订
 
-### 人物表演设计
+查症状、证据、首因和影响。诊断只读，独立登记建议。明确授权后才改原表演段，更新版本、查影响并复验。
 
-依据正式剧本、人物设定、`visual-asset-prompt-design`角色资产及现有`storyboard-development`产物，设计角色目标、行为策略、身体事务、对白、听者反应、情绪和镜头可见表演。不得改写剧本事实，不建立平行表演台账。
+## N2D-P11-ACT-T03｜人物表演独审
 
-### N2D-P11-ACT-T02｜既有表演诊断与授权修订
+按原判据核表演因果、连续性、原词、反应时点和可见性。只读被审稿，独立登记缺陷、疑点、建议及未验项。
 
-定位症状、证据、候选原因、影响及最小修订建议。纯诊断不写回；只有获得明确修订授权后，才修改ACT责任源，并按既有版本依赖复验。
+## 执行前的必读条件
 
-### N2D-P11-ACT-T03｜人物表演专业审查
+各任务必读 `references/core.md#N2D-P11-ACT-M01` 和 `references/templates-and-review.md#N2D-P11-ACT-M06`。逐项判定下表，命中设为真并完整读取，多个条件合并。仅确认不适用才能传假或省略，未知先查证，新事实触发时重新装配。
 
-按ACT专业判据检查角色一致性、表演因果、台词原文、听戏时序、情绪余态及面部动作可见性。区分已确认缺陷、待核实疑点和优化建议；文本审查不冒充真实媒体验证。
-
-## 专业资源与强制阅读
-
-以下路径相对本技能目录。任何任务先读取核心方法 `acting-performance-design/references/core.md#N2D-P11-ACT-M01` 和交付/审查契约 `acting-performance-design/references/templates-and-review.md#N2D-P11-ACT-M06`；其余资源按条件触发，触发后必须完整读取。
-
-| 条件 | 必读资源 |
+|条件|触发依据与必读正本|
 |---|---|
-| 所有设计、诊断、修订、审查 | `references/core.md#N2D-P11-ACT-M01`、`references/templates-and-review.md#N2D-P11-ACT-M06` |
-| `character_profile=true`：重复角色档案、身体事务、步态或跨场行为漂移 | `references/character-performance.md#N2D-P11-ACT-M02` |
-| `dialogue_or_listening=true`：对白、说话人/听者、重音、停顿或长台词 | `references/dialogue-and-reaction.md#N2D-P11-ACT-M03` 及正式剧本原文 |
-| `emotional_arc_or_choreography=true`：重大情绪转折、克制隐忍、连续舞蹈/演武/仪式 | `references/emotion-and-choreography.md#N2D-P11-ACT-M04` |
-| `facs_detail=true`：明确要求FACS/AU/微表情，或关键精细面部表现 | `references/facs-and-micro-expression.md#N2D-P11-ACT-M05` |
-| `au_dictionary_lookup=true`：AU形态不确定、易混AU或用户要求完整字典 | `references/facs-au-dictionary.md`；由 `au_dictionary_lookup=true` 独立触发，不因普通FACS任务自动加载 |
-| `emotion_recipe_lookup=true`：需要选择具体情绪配方 | `references/facs-emotion-recipes.md`；由 `emotion_recipe_lookup=true` 独立触发，配方仅为候选 |
-| `world_state=true`：位置、姿态、持物、伤损或动态状态 | `storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT` 及 N2D-P11-M07、N2D-P11-TPL-STATE 和实际状态源 |
-| `cross_professional_review=true`：跨专业转交、任何授权修订/影响分析或复验 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
-| `upstream_recovery=true`：跨阶段/跨任务回退、恢复原任务 | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT` |
-| `crowd_behavior=true`：表演设计涉及群像反应、旁听或背景行为 | `scene-blocking-design/references/crowd-behavior-direction.md#N2D-P11-BLOCK-M04` |
-| `camera_focus=true`：表演可见性依赖焦点/景深选择 | `cinematography-design/references/optics-and-focus.md#N2D-P11-CAM-M03` |
-| `camera_movement=true`：表演行为依赖镜内摄影运动 | `cinematography-design/references/camera-movement.md#N2D-P11-CAM-M04` |
-| T02 diagnosis / T03 review | `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`（`n2d-p11-professional-review-evidence`）；T02 revision 不登记为独立诊断证据 |
-| `beat_template=true` / `action_template=true` / `shot_template=true` / `state_template=true` / `space_template=true`：本任务实际使用对应模板时，读取 storyboard-development 中的唯一正本；动作记录引用 ``storyboard-development/references/combat-construction-and-load.md#N2D-P11-TPL-ACTION`` | storyboard-development 中对应模板正本 |
+|`character_profile`|稳定特征、身体事务、步态或跨场漂移，读 `references/character-performance.md#N2D-P11-ACT-M02`。|
+|`dialogue_or_listening`|对白、听戏、重音、停顿或长句，读正式原文和 `references/dialogue-and-reaction.md#N2D-P11-ACT-M03`。|
+|`emotional_arc_or_choreography`|重大冲击或转折、隐忍、高压对峙、连续舞蹈、演武或仪式，读 `references/emotion-and-choreography.md#N2D-P11-ACT-M04`。|
+|`facs_detail`|明确要求 FACS、AU、精细表情或微表情，面部为重点的近摄、口是心非、隐忍、关键转折或跨镜表情不稳，读 `references/facs-and-micro-expression.md#N2D-P11-ACT-M05`。单凭物件特写不触发。|
+|`au_dictionary_lookup=true`|查表、易混、形态存疑或实际用码，读 `references/facs-au-dictionary.md#N2D-P11-ACT-AU-DICTIONARY`。|
+|`emotion_recipe_lookup=true`|选择组合时读 `references/facs-emotion-recipes.md#N2D-P11-ACT-EMOTION-RECIPES`。配方仅为候选，采用前逐码核实。精细、查表、选配方分别判断。|
+|`world_state`|位置、姿态、持物、伤损等动态变化或连续性依赖，读实际状态源、`storyboard-development/references/world-state-contract.md#N2D-P11-WORLD-STATE-CONTRACT`、`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07` 和下列状态模板。|
+|`crowd_behavior`|群像反应、多人旁听或背景行为分配，读 `scene-blocking-design/references/crowd-behavior-direction.md#N2D-P11-BLOCK-M04`。单人听戏不自动触发。|
+|`camera_focus`|可见性依赖焦点或景深，读 `cinematography-design/references/optics-and-focus.md#N2D-P11-CAM-M03`。|
+|`camera_movement`|表演依赖镜内摄影运动，读 `cinematography-design/references/camera-movement.md#N2D-P11-CAM-M04`。|
+|`beat_template`|使用节拍模板，读 `storyboard-development/references/director-decision-and-beats.md#N2D-P11-TPL-BEAT`。|
+|`action_template`|展开动作记录，读 `storyboard-development/references/combat-construction-and-load.md#N2D-P11-TPL-ACTION`。|
+|`shot_template`|使用逐镜模板，读 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT`。|
+|`state_template`|使用状态事件模板，读 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-STATE`。|
+|`space_template`|使用空间与群像模板，读 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SPACE`。|
+|`cross_professional_review`|跨专业转交、任何授权修订（含本专业）、影响分析或复验，必读下方协作契约。|
+|`upstream_recovery`|跨任务或跨阶段回退并恢复原任务时另开，必读同一协作契约。|
 
-T02 以 `diagnosis` 模式只读诊断、T03 以 `review` 模式审查时，须读取 `n2d-p11-professional-review-evidence` 并登记独立 `professional_review` artifact；T02 以 `revision` 模式授权修订时不登记为独立诊断证据。条件装配只加载实际触发的专业资源；资源读取不等于执行该专业任务。
+## 交付和返回
 
-## 输入、输出与协作契约
+协作契约为 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-CONTRACT`。单专业只读本身不触发全文。`diagnosis` 和 `review` 必读其中 `storyboard-development/references/professional-review-contract.md#N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE`（`n2d-p11-professional-review-evidence`），登记独立 `professional_review`。`revision` 不作诊断登记。
 
-输入核对获准剧本及revision、场/节拍/镜定位、角色ID与`visual-asset-prompt-design`资产版本、既有表演源稿、入口状态、镜头可见条件及本次授权。正式剧本、`visual-asset-prompt-design`资产、N2D-P11-M07动态状态源分别维护事件/对白、静态身份、动态事实；ACT方法由本技能维护。
-
-输出写入既有`storyboard-development`场/节拍/镜头源稿及其模板，不建立平行表演台账。内部目标分析、AU编号和诊断信息不复制进`shot-prompt-design`投喂正文。
-
-跨专业问题只向责任方提交必要证据和需求：剧本事实回剧本责任方；静态身份/造型回`visual-asset-prompt-design`；动态状态回 N2D-P11-M07；空间/群像回 BLOCK；摄影可见性回 CAM；切点/组接回 EDIT；动作机制回 REAL、MARTIAL 或 FANTASY；叙事意图由 DIR 提供专业判断、N2D-P11-M01整场协调。声音身份与制作沿用`visual-asset-prompt-design`/`audio-editing-design`事实及职责。
-
-纯诊断不写回；建议不构成授权。只有明确授权才修改ACT责任源，并按专业评审契约执行影响分析、复验和原任务恢复。没有真实媒体时，只报告文本、结构和设计逻辑检查，不宣称面部、运动、口型或声音效果已验证。
+核实际版本、范围和授权。按交付方法复核受影响的引用与连续性，用有效版本回原实例和未完成位置。未检查媒体只报告设计结论，整场取舍归 `storyboard-development`。
