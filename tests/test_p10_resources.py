@@ -32,6 +32,34 @@ def p10_context(task_id, context=None):
 
 
 class P10Resources(unittest.TestCase):
+    def test_group_derivative_method_is_reachable_without_false_appearance_flag(self):
+        import re
+
+        method = resource("n2d-p10-m10")["content"]
+        for key in ("N2D-P10-T03", "N2D-P10-T05"):
+            cases = [({}, False), ({"appearance_variant": True}, True),
+                     ({"character_board": "char-4", "appearance_variant": True}, True)]
+            if key == "N2D-P10-T05":
+                cases.extend([({"derivative_variants": True}, True),
+                              ({"appearance_variant": True, "derivative_variants": True}, True)])
+            for flags, automatic in cases:
+                with self.subTest(task=key, flags=flags):
+                    ctx = p10_context(key, dict(group_board=True, **flags))
+                    items = task(key, context=ctx)["resources"]
+                    group, = [i["content"] for i in items if i["id"] == "n2d-p10-m06"]
+                    self.assertIn("n2d-p10-tpl-group-3", [i["id"] for i in items])
+                    self.assertEqual([i["content"] for i in items if i["id"] == "n2d-p10-m10"],
+                                     [method] if automatic else [])
+                    self.assertIn("仅改变规模或构图", group)
+                    self.assertIn("appearance_variant", group)
+                    self.assertIn("group_size", group)
+                    if not automatic:
+                        # Follow the documented supplement only for a derivative, never for the base.
+                        rid, = re.findall(r"`resource (n2d-p10-m10)`", group)
+                        proc = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"),
+                                               "resource", rid], capture_output=True, encoding="utf-8", check=True)
+                        self.assertEqual(json.loads(proc.stdout)["result"]["content"], method)
+
     def test_m01_documented_task_and_continuity_repair(self):
         import re
         import shlex
