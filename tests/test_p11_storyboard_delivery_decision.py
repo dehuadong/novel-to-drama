@@ -181,10 +181,19 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
     def test_m07_retains_essential_boundaries_after_compression(self):
         text = read(SKILLS / "storyboard-development/references/storyboard-and-state-templates.md")
         self.assertIn("### 原创正反判例：状态边界", text)
-        for phrase in ("道具交接", "跨生成段推门", "画外人物", "摄影投影改变", "未知、解除、不变",
+        for phrase in ("道具交接", "跨生成段推门", "画外人物", "摄影投影改变",
                        "跨场继承", "合法省略"):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, text)
+        # A change in panel visibility cannot end an effect or prove unchanged state.
+        rows = [line.strip("|").split("|") for line in text.splitlines()
+                if line.startswith("|未知、解除、不变|")]
+        self.assertEqual(len(rows), 1)
+        _, valid, invalid = rows[0]
+        self.assertRegex(valid, r"遮挡只影响观察.*熄灭须有证据")
+        self.assertIn("无记录即判不变", invalid)
+        method = resource("n2d-p11-m08")["content"]
+        self.assertRegex(method, r"遮挡不等于离场.*画外人位置未知.*不补站位")
         self.assertNotIn("### 故事板产物路由", text)
         self.assertNotIn("<!-- N2D-P11-M08 -->", text)
         self.assertNotIn("<!-- N2D-P11-TPL-PANEL -->", text)
