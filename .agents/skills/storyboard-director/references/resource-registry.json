@@ -215,14 +215,16 @@
       "id": "n2d-p10-tpl-prop-1",
       "path": "visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
+      "layout": 1,
       "anchor": "N2D-P10-TPL-PROP-1"
     },
     {
       "id": "n2d-p10-tpl-prop-4",
       "path": "visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
       "kind": "markdown",
-      "version": "1",
+      "version": "2",
+      "layout": 1,
       "anchor": "N2D-P10-TPL-PROP-4"
     },
     {

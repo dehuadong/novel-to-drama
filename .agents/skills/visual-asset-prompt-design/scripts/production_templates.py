@@ -13,7 +13,9 @@ OPTIONAL = {
 IDS = {"CHAR-8", "CHAR-4", "SCENE-MASTER", "SCENE-5", "PROP-1", "PROP-4", "GROUP-3", "WHITE-EMPTY", "WHITE-BLOCK"}
 
 
-LEGACY = {"PROP-1", "PROP-4", "GROUP-3"}
+LEGACY = {"GROUP-3"}
+BACK_POSITIONS = ("右上", "左下")
+BACK_CONTROL = next(iter(OPTIONAL["PROP-4"]))
 SURFACE = "n2d-p10-white-fixed"
 CONTROL = re.compile(r"@(?:layout|order|base|derive|fixed|use|choice|back)(?![a-z0-9-])")
 
@@ -80,11 +82,19 @@ def _layout(template_id):
             reject(SURFACE)
     elif entry.get("dependencies") or deps:
         reject("unexpected dependency")
-    parts, orders = {}, {}
+    parts, orders, choices = {}, {}, {}
+    back = None
     for line in lines[1:]:
         if not line.strip():
             continue
-        match = re.fullmatch(r"@(fixed|base|derive|use|order) ([a-z][a-z0-9-]*) (.+)", line)
+        if line.startswith("@back "):
+            if template_id != "PROP-4" or back is not None:
+                reject("back")
+            back = line[len("@back "):].strip()
+            if not back or any(mark in back for mark in "@〔〕"):
+                reject("back")
+            continue
+        match = re.fullmatch(r"@(fixed|base|derive|use|choice|order) ([a-z][a-z0-9-]*) (.+)", line)
         if not match:
             reject(line)
         kind, key, value = match.groups()
@@ -95,6 +105,11 @@ def _layout(template_id):
             continue
         if key in parts:
             reject(key)
+        if kind == "choice":
+            position, _, value = value.partition(" ")
+            if template_id != "PROP-4" or position not in BACK_POSITIONS or position in choices.values():
+                reject(key)
+            choices[key] = position
         if kind == "use":
             if surface is None or key != "surface" or value != SURFACE:
                 reject(key)
@@ -103,9 +118,16 @@ def _layout(template_id):
         if not value.strip() or "@" in value or "〔" in literal or "〕" in literal:
             reject(key)
         parts[key] = (kind, value)
+    if template_id == "PROP-4":
+        if back is None or choices != dict(zip(("side", "top"), BACK_POSITIONS)):
+            reject("choice/back")
+        for key, position in choices.items():
+            parts[key] = ("choice", {"position": position, "default": parts[key][1], "back": back})
     if surface is not None and parts.get("surface", (None,))[0] != "use":
         reject("surface")
     required_fixed = {
+        "PROP-1": ("view", "studio", "framing", "exclusions"),
+        "PROP-4": ("view", "studio", "front", "consistency", "exclusions"),
         "CHAR-4": ("studio",),
         "CHAR-8": ("studio",),
         "SCENE-MASTER": ("view", "geometry", "exclusions"),
@@ -117,9 +139,13 @@ def _layout(template_id):
     result = {}
     for mode, private in (("base", "base"), ("derivative", "derive")):
         keys = orders.get(mode, [])
-        expected = {k for k, (kind, _) in parts.items() if kind in ("fixed", "use", private)}
+        expected = {k for k, (kind, _) in parts.items() if kind in ("fixed", "use", "choice", private)}
         if set(keys) != expected or len(keys) != len(expected):
             reject(mode + " order")
+        if template_id == "PROP-4":
+            grid = ["front", "side", "top", "detail" if mode == "base" else "focus"]
+            if [key for key in keys if key in grid] != grid:
+                reject(mode + " grid")
         result[mode] = [(key, parts[key][1]) for key in keys]
     return result
 
@@ -129,14 +155,39 @@ def _digest(contract):
     return hashlib.sha256(raw.encode()).hexdigest()
 
 
+def _render(parts, target=None):
+    lines = []
+    for _, value in parts:
+        if isinstance(value, dict):
+            position = value["position"]
+            value = position + "：" + value["back" if target == position else "default"]
+        lines.append(value)
+    return "\n".join(lines)
+
+
+def invalid_back_view(field, value, allowed=()):
+    return ConfigError("INVALID_BACK_VIEW_SLOT", f"{field}: {value!r}",
+                       diagnostic={"field": field, "actual": value, "limit": list(allowed)})
+
+
+def _select(template_id, target, field):
+    allowed = BACK_POSITIONS if template_id == "PROP-4" else ()
+    if target is not None and target not in allowed:
+        raise invalid_back_view(field, target, allowed)
+    return target
+
+
 def _layout_digest(template_id, mode, parts, slots):
+    controls = {}
+    if template_id == "PROP-4":
+        controls[BACK_CONTROL if mode == "base" else "back_view_slot"] = BACK_POSITIONS
     return _digest({"layout": 1, "template_id": template_id, "mode": mode, "parts": parts,
-                    "slots": slots, "optional_controls": {}})
+                    "slots": slots, "optional_controls": controls})
 
 
 def _base(template_id, layout):
     if layout:
-        body = "\n".join(text for _, text in layout["base"])
+        body = _render(layout["base"])
     else:
         body = _body(resource("n2d-p10-tpl-" + template_id.lower()))
     slots = SLOT.findall(body)
@@ -167,17 +218,10 @@ def compile_template(template_id, values=None):
     if not isinstance(values, dict):
         raise ConfigError("INVALID_TEMPLATE_VALUES", template_id)
     validate_slots(values, slots, optional, layout=bool(layout))
-    control_slot = None
-    if template_id == "PROP-4":
-        control_slot = next(iter(optional))
-        target = values.get(control_slot)
-        if target is not None:
-            views = {"右上": "右上：45度侧向完整视图", "左下": "左下：顶部俯视"}
-            if target not in views:
-                raise ConfigError("INVALID_BACK_VIEW_SLOT", target)
-            if body.count(views[target]) != 1:
-                raise ConfigError("TEMPLATE_CONTRACT_DRIFT", target)
-            body = body.replace(views[target], target + "：背面完整视图", 1)
+    control_slot = BACK_CONTROL if template_id == "PROP-4" else None
+    if control_slot:
+        target = _select(template_id, values.get(control_slot), "values." + control_slot)
+        body = _render(layout["base"], target)
     pattern = re.compile(r"〔([^〕]+)〕(。?)")
     def replace(match):
         v = values.get(match[1])
@@ -191,41 +235,33 @@ def compile_template(template_id, values=None):
 
 def derivative_constraints(template_id, back_view_slot=None):
     """Model-facing output constraints; reference roles remain external."""
-    if template_id in IDS and template_id not in LEGACY:
-        if back_view_slot is not None:
-            raise ConfigError("INVALID_BACK_VIEW_SLOT", str(back_view_slot))
-        return "\n".join(text for _, text in _layout(template_id)["derivative"])
+    if template_id not in IDS:
+        raise ConfigError("UNKNOWN_TEMPLATE", template_id)
+    target = _select(template_id, back_view_slot, "back_view_slot")
+    if template_id not in LEGACY:
+        return _render(_layout(template_id)["derivative"], target)
     constraints = {
-        "PROP-1": "16:9横版单幅，仅一件完整居中道具。保持所附物体未指定改变的结构、比例和材质，继承所附参考的纯净中性背景、均匀照明，按指定标注策略保留固有铭文，无人手、人物、额外物体或拼格。",
-        "PROP-4": "16:9横版2×2四个等大格，同一物体同一状态，保持所附物体未指定改变的结构、比例及材质。左上正面完整视图，右上45度侧向完整视图，左下顶部俯视，右下指定关键结构特写。纯净中性背景、均匀照明，无人物、人手、额外物体或第五格。",
         "GROUP-3": "16:9横版三格横排：代表成员穿戴细节、3至5名代表成员完整体态、群体远景。保持所附群体未指定改变的制式特征，远景按指定实际群体规模表现，成员自然不同，不复制同一张脸，无剧情背景、额外格或文字。",
     }
-    if template_id not in constraints:
-        raise ConfigError("UNKNOWN_TEMPLATE", template_id)
-    fixed = constraints[template_id]
-    if back_view_slot is not None:
-        views = {"右上": "右上45度侧向完整视图", "左下": "左下顶部俯视"}
-        if template_id != "PROP-4" or not isinstance(back_view_slot, str) or back_view_slot not in views:
-            raise ConfigError("INVALID_BACK_VIEW_SLOT", str(back_view_slot))
-        fixed = fixed.replace(views[back_view_slot], back_view_slot + "背面完整视图", 1)
-    return fixed
+    return constraints[template_id]
 
 
 def compile_derivative(template_id, required, values, back_view_slot):
     layout = None if template_id in LEGACY else _layout(template_id)
     base, _ = _base(template_id, layout)
+    if BACK_CONTROL in values:
+        raise invalid_back_view("values." + BACK_CONTROL, values[BACK_CONTROL])
     validate_slots(values, required, derivative=True, layout=bool(layout))
     slots = [{"name": key, "required": True} for key in required]
     if layout:
-        if back_view_slot is not None:
-            raise ConfigError("INVALID_BACK_VIEW_SLOT", str(back_view_slot))
-        fixed = "\n".join(text for _, text in layout["derivative"])
+        target = _select(template_id, back_view_slot, "back_view_slot")
+        fixed = _render(layout["derivative"], target)
         digest = _layout_digest(template_id, "derivative", layout["derivative"], slots)
     else:
         fixed = derivative_constraints(template_id, back_view_slot)
         digest = _digest({"base_template_sha256": base["sha256"],
                           "constraints": derivative_constraints(template_id), "slots": slots,
-                          "optional_controls": {"back_view_slot": ["右上", "左下"]} if template_id == "PROP-4" else {}})
+                          "optional_controls": {}})
     prompt = "\n".join((fixed, *(values[key].strip() for key in required)))
     return {"template_id": template_id, "base_template_sha256": base["sha256"], "sha256": digest,
             "slots": slots, "prompt": _checked_prompt(template_id, prompt), "semantic_status": "NEEDS_REVIEW"}

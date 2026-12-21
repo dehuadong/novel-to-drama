@@ -369,12 +369,12 @@ class TemplateTests(unittest.TestCase):
                     with self.assertRaises(ConfigError):
                         compile_prompt("image", dict(payload, values=incomplete))
                 if template == "PROP-4":
-                    for slot, removed in (("右上", "右上45度侧向完整视图"), ("左下", "左下顶部俯视")):
+                    for slot, removed in (("右上", "右上：45度侧向完整视图"), ("左下", "左下：顶部俯视")):
                         prompt = compile_prompt("image", dict(payload, back_view_slot=slot))["prompt"]
-                        self.assertIn(slot + "背面完整视图", prompt)
+                        self.assertIn(slot + "：背面完整视图", prompt)
                         self.assertNotIn(removed, prompt)
-                        self.assertIn("左上正面完整视图", prompt)
-                        self.assertIn("右下指定关键结构特写", prompt)
+                        self.assertIn("左上：正面完整视图", prompt)
+                        self.assertIn("右下：指定关键结构特写", prompt)
                     with self.assertRaises(ConfigError):
                         compile_prompt("image", dict(payload, back_view_slot="右下"))
                 ref["asset_id"] = "OTHER-BOX"
@@ -691,6 +691,96 @@ class TemplateTests(unittest.TestCase):
                     if key == "PROP-4":
                         self.assertIn("左下：背面完整视图", prompt)
                         self.assertNotIn("左下：顶部俯视", prompt)
+
+    def test_prop_modes_and_unselected_options_are_versioned(self):
+        from unittest.mock import patch
+        from production_compile import compile_prompt
+        from production_resources import resource
+        from production_state import ConfigError
+        from production_templates import compile_template
+        for name in ("PROP-1", "PROP-4"):
+            entry = resource("n2d-p10-tpl-" + name.lower())
+            self.assertFalse(entry["resolved_dependencies"])
+            fields = compile_template(name)["slots"]
+            for mode in ("base", "derivative"):
+                data = dict(schema_version=1, template_id=name, creation_mode=mode, asset_id="BOX")
+                if mode == "base":
+                    data["values"] = {slot["name"]: "闭合木匣" for slot in fields if slot["required"]}
+                else:
+                    data["references"] = [dict(asset="master", template_id="PROP-1", asset_id="BOX",
+                                               role="structure", status="planned")]
+                    data["values"] = dict(changes="铜扣弯曲", composition="完整入画", marking="保留铭文")
+                    data["values"]["camera_position" if name == "PROP-1" else "detail_target"] = "正面铜扣"
+                original = compile_prompt("image", data)
+                self.assertIn("柔和均匀中性照明", original["prompt"])
+                self.assertNotRegex(original["prompt"], "纯白无缝背景|@|〔|〕|N2D-")
+                self.assertEqual(original["acceptance_status"], "NOT_ACCEPTED")
+                edits = [("@fixed studio ", True, True), ("@base style ", mode == "base", mode == "base"),
+                         ("@derive inherit ", mode == "derivative", mode == "derivative")]
+                if name == "PROP-4":
+                    edits += [("@back ", True, False), ("@choice side 右上 ", True, True),
+                              ("@choice top 左下 ", True, True)]
+                for token, versioned, visible in edits:
+                    with self.subTest(template=name, mode=mode, token=token):
+                        content = entry["content"].replace(token, token + "隔离标记。")
+                        with patch("production_templates.resource", return_value=dict(entry, content=content)) as read:
+                            result = compile_prompt("image", data)
+                            read.assert_called_once()
+                            self.assertEqual(result["prompt"].count("隔离标记。"), int(visible))
+                            self.assertEqual(result["prompt"].replace("隔离标记。", ""), original["prompt"])
+                            self.assertEqual(result["sha256"] != original["sha256"], versioned)
+                            if versioned:
+                                with self.assertRaises(ConfigError) as error:
+                                    compile_prompt("image", dict(data, template_sha256=original["sha256"]))
+                                self.assertEqual(error.exception.code, "STALE_TEMPLATE_VERSION")
+                            restored = compile_prompt("image", dict(data, template_sha256=result["sha256"]))
+                            self.assertEqual(restored["prompt"], result["prompt"])
+
+    def test_prop_grid_controls_and_contract_failures(self):
+        from unittest.mock import patch
+        from production_compile import compile_prompt
+        from production_resources import resource
+        from production_state import ConfigError
+        from production_templates import compile_template, derivative_constraints
+        entry = resource("n2d-p10-tpl-prop-4")
+        slots = compile_template("PROP-4")["slots"]
+        control, = [s["name"] for s in slots if not s["required"]]
+        base = dict(schema_version=1, template_id="PROP-4",
+                    values={s["name"]: "铜扣" for s in slots if s["required"]})
+        derived = dict(schema_version=1, template_id="PROP-4", creation_mode="derivative", asset_id="BOX",
+                       references=[dict(asset="master", role="structure", status="planned",
+                                        template_id="PROP-1", asset_id="BOX")],
+                       values=dict(changes="铜扣弯曲", composition="完整入画", detail_target="铜扣", marking="保留铭文"))
+        for target in (None, "右上", "左下"):
+            for data in (dict(base, values={**base["values"], control: target}), dict(derived, back_view_slot=target)):
+                result = compile_prompt("image", data)
+                prompt = result["prompt"]
+                for pos in ("左上", "右上", "左下", "右下"):
+                    self.assertEqual(prompt.count(pos + "："), 1)
+                self.assertEqual(prompt.count("背面完整视图"), int(target is not None))
+                self.assertIn("左上：正面完整视图", prompt)
+                self.assertIn("右上：" + ("背面完整视图" if target == "右上" else "45度侧向完整视图"), prompt)
+                self.assertIn("左下：" + ("背面完整视图" if target == "左下" else "顶部俯视"), prompt)
+                original = derived if "creation_mode" in data else base
+                self.assertEqual(result["sha256"], compile_prompt("image", original)["sha256"])
+        for invalid in (dict(base, back_view_slot="左下", values={**base["values"], control: "右上"}),
+                        dict(derived, back_view_slot="左下", values={**derived["values"], control: "右上"}),
+                        dict(base, template_id="PROP-1", back_view_slot="右上"),
+                        dict(derived, back_view_slot=["右上", "左下"]),
+                        dict(base, values={**base["values"], control: "左上"})):
+            with self.assertRaises(ConfigError) as err:
+                compile_prompt("image", invalid)
+            self.assertEqual(err.exception.code, "INVALID_BACK_VIEW_SLOT")
+        for old, new in (("@back ", "@back 重复\n@back "), ("@back 背面完整视图。", ""),
+                         ("@choice side 右上", "@choice side 左下"), ("@choice top 左下", "@choice top 右下"),
+                         ("@choice side 右上", "@choice side 右上 重复\n@choice side 右上"),
+                         ("side top", "side side"), ("side top", "top side")):
+            damaged = dict(entry, content=entry["content"].replace(old, new))
+            with patch("production_templates.resource", return_value=damaged):
+                for render in (compile_template, derivative_constraints):
+                    with self.assertRaises(ConfigError) as err:
+                        render("PROP-4")
+                    self.assertEqual(err.exception.code, "TEMPLATE_CONTRACT_DRIFT")
 
     def test_back_view_preserves_interpolated_facts(self):
         _, data = self.call("PROP-4")
