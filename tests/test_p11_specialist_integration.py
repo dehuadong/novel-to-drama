@@ -416,14 +416,14 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
         # These are authored-method coverage contracts, not model execution.
         cases = {
             1: ("四层读本", "钥匙", "待证推断", "反证"),
-            2: ("限制性聚焦", "轻咳", "友人的脸", "同一观众能接触到的信息"),
-            3: ("事实命题", "管家把账册藏入箱中", "删除前场所有线索", "每个关键揭示做反向验证"),
+            2: ("限制性聚焦", "轻咳", "首次", "转换"),
+            3: ("事实命题", "账册", "误信", "回收"),
             4: ("行动入口、过程、有效结果和出口", "继续收拾", "新条件", "原文定位"),
-            5: ("人物情绪", "老工匠临行前反复擦拭旧牌匾", "高分值曲线", "不能以固定数值"),
+            5: ("人物情绪", "等待", "低压", "未验证"),
             6: ("故事世界的事件时序", "来信触发主人公回忆", "钥匙交付的事件登记为当下又交一次", "故事时序、叙述顺序、观众理解可区分"),
             7: ("母题", "兄弟两次围桌吃饭", "黑色乌鸦", "画面保持字面事实成立"),
             8: ("用户确认的类型", "掌柜与学徒的关系变化", "反派登场、反转、打脸", "没有相应剧本证据"),
-            9: ("真实可听和仅观众可听", "第一次见到师傅", "他背叛了我", "每段声部有剧本定位"),
+            9: ("可听范围", "呼唤", "误判", "合读"),
             10: ("顺读与反读", "茶叶托给信使", "第一场插入拆包镜", "非缺陷反证"),
         }
         self.assertEqual(set(cases), set(range(1, 11)))
@@ -437,6 +437,31 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 self.assertIn(oracle, body)
                 self.assertRegex(body, r"(?m)^## 1\.")
                 self.assertRegex(body, r"(?m)^## (?:[2-9]|10)\.")
+
+    def test_dir_knowledge_changes_require_evidence_for_each_observer(self):
+        focus, info, tension = (re.sub(r"\s+", "", resource(f"n2d-p11-dir-m{n:02d}")["content"])
+                                for n in (2, 3, 5))
+        self.assertRegex(focus, r"第一人称[^。]*(?:不强制|不要求|不等于)主观镜头")
+        self.assertRegex(focus, r"轻咳[^。]*。?[^。]*(?:不能|不足以|不可)(?:确认|确定|证实)[^。]*身份")
+        self.assertRegex(focus, r"前场[^。]*观众[^。]*先知[^。]*听者[^。]*(?:依据|证据)")
+        self.assertRegex(info, r"信封[^。]*(?:不能|不足以|不可)[^。]*文字")
+        self.assertRegex(info, r"最早可推知[^。]*正式证实[^。]*人物获知")
+        self.assertRegex(info, r"搜寻者未见[^。]*(?:不能|不得|不可)[^。]*直奔")
+        self.assertRegex(info, r"(?:不要求|不必|无需)每场反转")
+        self.assertRegex(tension, r"观众已知危险[^。]*人物平静[^。]*观众[^。]*(?:担忧|担心)")
+        self.assertRegex(tension, r"低压[^。]*(?:不强加|不要求|无需)[^。]*反转")
+        self.assertRegex(tension, r"无观众实测[^。]*未验证")
+
+    def test_dir_voice_distinguishes_audibility_from_visibility(self):
+        voice = re.sub(r"\s+", "", resource("n2d-p11-dir-m09")["content"])
+        self.assertRegex(voice, r"内心声[^。]*不让[^。]*开口[^。]*(?:不能|不得|不可)据此反应")
+        self.assertRegex(voice, r"真实画外对白(?:不要求|无需|不强制)(?:全员|所有人)闭口")
+        self.assertRegex(voice, r"呼唤[^。]*听见[^。]*听者可[^。]*听到后反应")
+        self.assertRegex(voice, r"忆述[^。]*(?:不能|不得|不可)[^。]*预知")
+        self.assertRegex(voice, r"无声空镜(?:不增|不添|不得新增)话者")
+        self.assertRegex(voice, r"空盒[^。]*(?:不能|不得|不可)补独白")
+        self.assertRegex(voice, r"(?:不得|不能|禁止)擅改原词")
+        self.assertRegex(voice, r"听觉关系交`audio-editing-design`")
 
     def test_dir_entry_slices_keep_permissions_and_repair_contract(self):
         design, diagnosis, review = (re.sub(r"\s+", "", resource(f"n2d-p11-dir-t0{i}")["content"])
