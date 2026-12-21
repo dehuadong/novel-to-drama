@@ -64,7 +64,7 @@
 | 模板 | 额外必要字段 | 适用母版模板 |
 |---|---|---|
 | N2D-P10-TPL-CHAR-4 | 无 | N2D-P10-TPL-CHAR-4 |
-| N2D-P10-TPL-CHAR-8 | detail_layout、detail_targets | N2D-P10-TPL-CHAR-4 |
+| N2D-P10-TPL-CHAR-8 | 无 | N2D-P10-TPL-CHAR-4 |
 | N2D-P10-TPL-SCENE-MASTER | camera_position、view_direction | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5 |
 | N2D-P10-TPL-SCENE-5 | high_view、front_view、rear_view、left_view、right_view、physical_light | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5 |
 | N2D-P10-TPL-PROP-1 | camera_position、marking | N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4 |
@@ -75,7 +75,7 @@
 
 编译接口 template_id 使用上表完整标识去掉固定前缀 N2D-P10-TPL- 后的接口枚举值。复杂道具需要背面视图时，在 values 外提供 back_view_slot（右上或左下），由编译器直接替换对应格位。无剖切或无关键道具时填写实际画面要求，例如保留完整边界、无新增道具，不填内部占位语。
 
-人物使用 identity_id 核对可见个体；其他目标使用 asset_id 核对同一实体，白模使用所属空间实体。references 中登记母版图像目标、template_id、对应实体字段及参考职责。项目上下文解析后核对实际 image_target 记录及来源版本，返回 master_dependency_status=RECORD_MATCHED；未解析仅为 DECLARED_ONLY。八格沿用下节独立身份依赖契约。计划参考不要求真实图片。专业判断仍需按 N2D-P10-M10 及各资产设计模块完成，机械通过不等于视觉验收。
+人物使用 identity_id 核对可见个体；其他目标使用 asset_id 核对同一实体，白模使用所属空间实体。references 中登记母版图像目标、template_id、对应实体字段及参考职责。项目上下文解析后核对实际 image_target 记录及来源版本，返回 master_dependency_status=RECORD_MATCHED；未解析仅为 DECLARED_ONLY。八格只填上述两项通用值，构图遵守固定格位和特写部位，身份依赖见下节。计划参考不要求真实图片。专业判断仍需按 N2D-P10-M10 及各资产设计模块完成，机械通过不等于视觉验收。
 
 ### 无固定模板的静态特效
 
