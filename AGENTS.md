@@ -44,14 +44,14 @@
 - 本框架是审查方法与验收范围的权威文档；本文件只保留执行要求和链接，不复制七维细则。
 
 ### 机械门禁与用户决定（设计摘要）
-- **目的**：把「文档必须」「脚本检查」「Agent 判断」「用户决策」接成可核对闭环，适用于 P10—P14 制作任务与机械门禁。规则不能只停在长文，脚本不能替代专业判断，Agent 不能代用户决定，验收不能靠状态自述。
+- **技能开发必读**：新建、修改或审查技能包时，先读[机械门禁与专业方法协同四层规范](docs/standards/skill-gate-method-collaboration.md)。涉及判据、装配、模板、返修或交接时，按该规范逐项定义和验收。脚本不能替代专业判断，Agent 不能代用户决定，验收不能靠状态自述。
 - **文档必须**：专业规则、约束和裁判依据有权威文档/锚点；task 必须实际装配对应方法；阈值和算法只有一个权威来源且文档与脚本一致。区分硬约束、条件约束和创作建议；能读方法不等于允许执行或交付。
 - **脚本检查**：只计算可机械验证的事实、约束和证据，区分 PASS/WARN/FAIL/UNKNOWN/NOT_EVALUATED；UNKNOWN、未评估、PARTIAL 不得计 PASS。诊断须可定位且含 gate_id、field、actual、limit、requirement_source、evidence、reason、responsible_owner、required_method；缺值说明不可评，不编造。
 - **Agent 判断**：读实际专业方法后解释失败并按职责修改。失败归四类：当前任务自修、回上游专业源、请求用户决定、确认阻塞；修正后重跑同一门，不把 FAIL 直接当停做或追问。
 - **用户决策**：用户保留选择须有 source=user 的决策记录（decision_id、key、value、scope、evidence、decided_at、revision）；default/agent/infer/preset 不能代填，“继续/跑完全部”不等于回答未答选项。能依事实和规范判定的专业字段不冒充用户项。
 - **闭环与接缝**：上游依赖须真实 accepted 且版本有效；accepted 不能靠改状态自述，check 按实际登记记录重算并保留授权撤回/重开。每条判据有唯一 gate_id、权威锚点、实现、阈值来源、测试和判定层级；变更后重跑受影响门与全量门。
 - **在位规范与分隔**：技能开发整改先按本文件的工单确认、设计确认、分支/PR、分批和验收规则执行；任务设计/审查矩阵只补充本任务，冲突以本文件为准。运行时技能包不得含 docs/implementation、审查/工单号、测试路径、实现函数或开发登记；这些只留在开发区。
-- 完整设计及验收见 [全任务门禁与用户决策设计](docs/implementation/production-gates-and-decision-rights-design.md)；本文件保留上位原则，不复制全部细则。
+- P10—P14 的专项依据见[全任务门禁与用户决策设计](docs/implementation/production-gates-and-decision-rights-design.md)；本文件保留上位原则，不复制全部细则。
 
 #### 分支与PR
 - 不直接向 `main` 提交技能开发变更；从最新 `main` 建立有明确任务含义的开发分支，通过独立PR合并。
