@@ -322,6 +322,63 @@ class ProductionRuntimeTests(unittest.TestCase):
                     })
                     self.assertEqual(json.loads(self.state.read_text())["current_task"], "N2D-P11-T05")
 
+    def test_director_review_locations_survive_failed_registration_and_retry(self):
+        # Build the candidate directly. The success helper supplies target_locator itself.
+        origin = self.horizontal_setup()
+        keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",
+                "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
+        history = []
+        for task_id, mode in (("N2D-P11-DIR-T02", "diagnosis"), ("N2D-P11-DIR-T03", "review")):
+            with self.subTest(mode=mode):
+                context = dict.fromkeys(keys, False)
+                context["audience_information"] = True
+                request = self.horizontal_request(task_id, mode, instance=mode, context=context,
+                                                  locator="SC000001-SH0001")
+                self.horizontal_action("start", request)
+                active = self.horizontal_context()
+                self.assertEqual(active["origin"]["locator"], request["origin_locator"])
+                self.assertEqual(active["completed_boundary"], request["completed_boundary"])
+                payload = {k: request[k] for k in ("instance_id", "task_id", "definition_version",
+                           "mode", "range", "script_revision", "script_sha256", "source_refs")}
+                finding = dict(locator="SC000001-SH0001/封口", criterion="揭示顺序", evidence="封口可辨",
+                               finding="提前揭示", responsibility="director-narrative-design")
+                payload.update(findings=[finding] if mode == "diagnosis" else [], conclusion="已核对")
+                before = self.state.read_bytes(), self.board_path().read_bytes()
+                target = request["locator"]
+
+                def publish_candidate(fields, success):
+                    row = rec(mode, "professional_review", dict(payload, **fields))
+                    candidate = json.loads(self.state.read_text())
+                    candidate["artifacts"] = [a for a in candidate["artifacts"] if a["artifact_id"] != "reviews"]
+                    candidate["artifacts"].append(pair(
+                        self.staging, "P11", "professional_review", "reviews", "reviews/SC000001.md",
+                        history + [row], revision=f"r{len(history) + 1}"))
+                    result = self.publish(candidate, success=success)
+                    if success:
+                        history.append(row)
+                    return result
+
+                for fields, code in (({}, "INVALID_RECORD_STRUCTURE"),
+                                     ({"locator": target}, "INVALID_RECORD_STRUCTURE"),
+                                     ({"locator": target, "target_locator": target}, "DUPLICATED_RECORD_PAYLOAD")):
+                    self.assertEqual(publish_candidate(fields, False)["code"], code)
+                    self.assertEqual((self.state.read_bytes(), self.board_path().read_bytes()), before)
+
+                publish_candidate({"target_locator": target}, True)
+                row, = self.run_cli("project", "query", "--workline", "line-a", "--kind",
+                                    "professional_review", "--id", mode)["result"]["records"]
+                self.assertEqual(row["source_locator"]["locator"]["heading"], mode)
+                self.assertEqual(row["payload"]["target_locator"], target)
+                self.assertEqual(row["payload"]["findings"], payload["findings"])
+                self.horizontal_action("complete", {"instance_id": mode, "reviewed": True,
+                                                    "evidence": [self.horizontal_ref("reviews")]})
+                restored = json.loads(self.state.read_text())
+                artifact = restored["artifacts"].pop()
+                saved = json.loads((self.project / artifact["record_path"]).read_text(encoding="utf-8"))
+                self.assertEqual(saved["records"], history)
+                self.assertEqual(restored, origin)
+                self.assertEqual(self.board_path().read_bytes(), before[1])
+
     def test_dir_diagnosis_evidence_query_and_isolation(self):
         self.horizontal_setup()
         keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",
