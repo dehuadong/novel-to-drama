@@ -399,6 +399,31 @@ class ResourceTests(unittest.TestCase):
                          {"n2d-p12-m01", "n2d-p12-m02", "n2d-p12-m03", "n2d-p12-m05", "n2d-p12-m08"})
         self.assertNotIn("n2d-p12-m04", loaded)
 
+    def test_p11_standalone_templates_match_assembled_methods(self):
+        parent = resource("n2d-p11-m07")["content"]
+        for suffix, checks in {
+            "shot": ("标点不计", "重叠动作不重复计时", "未知区间", "WHITE-EMPTY", "WHITE-BLOCK"),
+            "state": ("接稳未松手", "不得部分应用", "承托面", "落点", "跨场"),
+            "space": ("双地标", "真实光源", "遮挡", "未知", "不等于离场"),
+        }.items():
+            with self.subTest(suffix=suffix):
+                standalone = resource("n2d-p11-tpl-" + suffix)["content"]
+                self.assertEqual(parent.count(standalone), 1)
+                for check in checks:
+                    self.assertIn(check, standalone)
+        shot = resource("n2d-p11-tpl-shot")["content"]
+        headings = re.findall(r"^(\S+?)：", shot.split("```text", 1)[1].split("```", 1)[0], re.M)
+        self.assertEqual(headings, "时间预算 叙事任务 摄影 构图 调度 表演与动作 光影 声音 台词 剪辑".split())
+        for key, option in (("N2D-P11-T02", "complex_space"), ("N2D-P11-T04", "storyboard_artifact")):
+            for enabled in (False, True):
+                assembled = {r["id"]: r["content"] for r in task(key, context={option: enabled})["resources"]}
+                self.assertEqual(assembled["n2d-p11-m07"], parent)
+                self.assertIn("N2D-P11-WORLD-STATE-CONTRACT", assembled[key.lower()])
+                self.assertIn("N2D-P11-TPL-STATE", assembled[key.lower()])
+        contract = resource("n2d-p11-world-state-contract")["content"]
+        for check in ("N2D-P11-M07", "N2D-P11-TPL-STATE", "无确认渠道", "project affected", "原镜"):
+            self.assertIn(check, contract)
+
     def test_registered_p11_templates_are_extracted_and_reachable_from_consumers(self):
         root = Path(__file__).resolve().parents[1]
         resource_registry = index(root, "resource-registry.json", "resources")

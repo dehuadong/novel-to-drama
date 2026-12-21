@@ -46,7 +46,14 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
         self.assertNotIn("不知/无事件", text)
         for fact in ("末次确认事实", "未知区间", "待查来源", "必要事实未核实不得交付"):
             self.assertIn(fact, text)
-        budget = next(line for line in text.splitlines() if "4.5 字/秒" in line)
+        self.assertIn("必读 N2D-P11-M07 和 N2D-P11-TPL-SHOT", text)
+        shot = resource("n2d-p11-tpl-shot")["content"]
+        self.assertEqual(shot.count("4.5 字/秒"), 1)
+        self.assertNotIn("4.5 字/秒", text)
+        budget = next(line for line in shot.splitlines() if "4.5 字/秒" in line)
+        self.assertIn("标点不计", budget)
+        self.assertIn("可按 6 字/秒", budget)
+        self.assertIn("换气、停顿、拖音", budget)
         self.assertIn("仅普通短促且无指定演法的次要对白", budget)
         self.assertIn("重叠动作不重复计时", budget)
         self.assertIn("镜内不足回分镜调预算", budget)

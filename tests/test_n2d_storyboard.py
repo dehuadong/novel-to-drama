@@ -193,6 +193,32 @@ class StoryboardStructureTests(unittest.TestCase):
         result = validate(payload)
         self.assertIn("PANEL_IMPLICIT_CUT", {d["code"] for d in result["diagnostics"]})
 
+    def test_same_asset_instances_do_not_share_event_history(self):
+        payload = self.build_payload()
+        payload["instances"].append(dict(payload["instances"][0], id="BOX-2"))
+        event = payload["state_events"][0]
+        event["instance_ref"] = "BOX-2"
+        self.assertEqual(validate(payload)["status"], "OK")
+        # The reference exists, but its actual holder does not match the proposed transfer.
+        initial = {"BOX-1": {"holder": "A"}, "BOX-2": {"holder": "C"}}
+        rejected = apply_events(initial, [event])
+        self.assertEqual(rejected["diagnostics"][0]["code"], "STATE_PRECONDITION_CONFLICT")
+        self.assertEqual(rejected["states"], initial)
+        event["instance_ref"] = "BOX-1"
+        result = apply_events(initial, [event])
+        self.assertEqual(result["diagnostics"], [])
+        self.assertEqual(result["states"], {"BOX-1": {"holder": "B"}, "BOX-2": {"holder": "C"}})
+
+    def test_standalone_duration_is_optional_and_nonnegative(self):
+        payload = self.build_payload()
+        shot = payload["shots"][0]
+        del shot["planned_duration"]
+        self.assertEqual(validate(payload)["status"], "OK")
+        shot["planned_duration"] = 0
+        self.assertEqual(validate(payload)["status"], "OK")
+        shot["planned_duration"] = -1
+        self.assertIn("INVALID_DURATION", [d["code"] for d in validate(payload)["diagnostics"]])
+
     def test_atomic_state_event_preconditions(self):
         initial = {"BOX-1": {"holder": "A", "location": "table", "condition": "intact"}}
         events = [
