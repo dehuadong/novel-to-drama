@@ -1351,6 +1351,45 @@ class ResourceTests(unittest.TestCase):
             task("N2D-P11-CAM-T01", context={"camera_geometry": "yes"})
         self.assertEqual(error.exception.code, "INVALID_CONTEXT")
 
+    def test_scene_review_requires_more_than_a_narrative_entry(self):
+        key = "director_narrative_review"
+        for flag in (None, False, True):
+            result = task("N2D-P11-T05", context={} if flag is None else {key: flag})
+            parts = {item["id"]: item["content"] for item in result["resources"]}
+            self.assertEqual("n2d-p11-dir-t03" in parts, flag is True)
+            self.assertEqual([w["key"] for w in result["warnings"]], [key] if flag is None else [])
+            review = parts["n2d-p11-m09"]
+            self.assertIn("resource n2d-p11-professional-review-contract", review)
+            self.assertIn("director-narrative-design/references/narrative-review-and-cases.md#N2D-P11-DIR-M10", review)
+            domains = re.findall(r"^\| \*\*(\d+)\.", review, re.M)
+            self.assertEqual(domains, list("123456789"))
+            panel = next(line for line in review.splitlines() if "8. 面板与映射" in line)
+            self.assertIn("并集", panel)
+            self.assertIn("每格", panel)
+            self.assertNotIn("逐格 `source_refs` 覆盖全部", review)
+        with self.assertRaises(ConfigError) as caught:
+            task("N2D-P11-T05", context={"cross_professional_review": True})
+        self.assertEqual(caught.exception.code, "INVALID_TASK_CONTEXT")
+
+    def test_audience_information_review_loads_method_and_preserves_read_only_boundary(self):
+        flags = dict.fromkeys(("perspective", "dramatic_beats", "audience_tension", "narrative_time_space",
+                               "visual_rhetoric", "genre_medium", "vo_os"), False)
+        for trigger in ({}, {"cross_professional_review": True}, {"upstream_recovery": True}):
+            result = task("N2D-P11-DIR-T03", context=dict(flags, audience_information=True, **trigger))
+            parts = {item["id"]: item["content"] for item in result["resources"]}
+            for suffix in ("m03", "m10"):
+                rid = "n2d-p11-dir-" + suffix
+                self.assertEqual(parts[rid], resource(rid)["content"])
+            full = "n2d-p11-professional-review-contract"
+            self.assertEqual(full in parts, bool(trigger))
+            if trigger:
+                contract = parts[full]
+                self.assertIn("调用 `director-narrative-design`", contract)
+                self.assertIn("project affected", contract)
+                self.assertNotIn("使用前自检", contract)
+                self.assertIn("只读", contract)
+                self.assertIn(parts["n2d-p11-professional-review-evidence"], contract)
+
     def test_cam_review_evidence_is_required_and_full_collaboration_is_conditional(self):
         evidence_id = "n2d-p11-professional-review-evidence"
         review_id = "n2d-p11-professional-review-contract"

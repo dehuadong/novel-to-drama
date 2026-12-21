@@ -212,6 +212,28 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
                 if anchor:
                     self.assertEqual(anchor_count(target.read_text(encoding="utf-8"), anchor), 1)
 
+    def test_review_calls_and_criteria_belong_to_the_same_specialist(self):
+        from anchor_utils import section_by_anchor
+
+        root = SKILL_ROOT / "storyboard-development/references"
+        source = (root / "storyboard-and-state-templates.md").read_text(encoding="utf-8")
+        scene = section_by_anchor(source, "N2D-P11-M09")
+        contract = (root / "professional-review-contract.md").read_text(encoding="utf-8")
+        for text in (scene, contract):
+            self.assertNotRegex(text, r"(?<![A-Za-z0-9_-])(?:DIR|ACT|BLOCK|CAM|EDIT|REAL|MARTIAL|FANTASY|[TM]\d\d)(?![A-Za-z0-9_-])")
+            for skill in sorted(P11_SKILLS - {"storyboard-development"}):
+                with self.subTest(skill=skill):
+                    calls = [line for line in text.splitlines() if f"调用 `{skill}`" in line]
+                    self.assertEqual(len(calls), 1)
+                    refs = [m for m in LOGICAL_REFERENCE.finditer(calls[0]) if m["target"] == skill]
+                    entries = [m["anchor"] for m in refs if m["skill_file"]]
+                    self.assertEqual(len(entries), 1)
+                    self.assertRegex(entries[0] or "", r"^#N2D-P11-[A-Z]+-T03$")
+                    self.assertTrue(any(m["file"] and "review" in m["file"] for m in refs))
+                    for ref in refs:
+                        target = SKILL_ROOT / skill / ("references/" + ref["file"] if ref["file"] else "SKILL.md")
+                        self.assertEqual(anchor_count(target.read_text(encoding="utf-8"), ref["anchor"][1:]), 1)
+
     def test_shared_p11_contracts_are_registered_with_exact_anchors(self):
         import json
         import sys
