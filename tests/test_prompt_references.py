@@ -272,7 +272,8 @@ class PromptReferences(unittest.TestCase):
     def test_derivative_contract_fingerprint(self):
         from unittest.mock import patch
         from production_compile import compile_prompt
-        from production_templates import compile_template, derivative_constraints
+        from production_templates import compile_template
+        from production_resources import resource
         from production_state import ConfigError
         data = {"schema_version": 1, "template_id": "PROP-4",
                 "creation_mode": "derivative",
@@ -282,9 +283,11 @@ class PromptReferences(unittest.TestCase):
         self.assertEqual(first["base_template_sha256"], compile_template("PROP-4")["sha256"])
         self.assertNotEqual(first["sha256"], first["base_template_sha256"])
         self.assertEqual(first["resource_versions"][0]["sha256"], first["sha256"])
-        fixed = derivative_constraints("PROP-4")
-        with patch("production_templates.derivative_constraints", return_value=fixed + "新增确定性约束"):
+        entry = resource("n2d-p10-tpl-prop-4")
+        edited = entry["content"].replace("@back ", "@back 新增确定性约束")
+        with patch("production_templates.resource", return_value=dict(entry, content=edited)):
             changed = compile_prompt("image", data)
+            self.assertEqual(first["prompt"], changed["prompt"])
             self.assertNotEqual(first["sha256"], changed["sha256"])
             with self.assertRaises(ConfigError) as error:
                 compile_prompt("image", {**data, "template_sha256": first["sha256"]})
@@ -298,14 +301,14 @@ class PromptReferences(unittest.TestCase):
                 "values": {"changes": "铜扣改为银扣", "composition": "完整四格", "detail_target": "右下展示扣件连接", "marking": "无管理文字"},
                 "asset_id": "prop", "references": [{"asset": "prop-master", "role": "structure", "status": "planned", "template_id": "PROP-4", "asset_id": "prop"}]}
         base = compile_prompt("image", data)
-        for slot, removed, retained in (("右上", "右上45度侧向完整视图", "左下顶部俯视"),
-                                        ("左下", "左下顶部俯视", "右上45度侧向完整视图")):
+        for slot, removed, retained in (("右上", "右上：45度侧向完整视图", "左下：顶部俯视"),
+                                        ("左下", "左下：顶部俯视", "右上：45度侧向完整视图")):
             result = compile_prompt("image", {**data, "back_view_slot": slot})
-            self.assertIn(slot + "背面完整视图", result["prompt"])
+            self.assertIn(slot + "：背面完整视图", result["prompt"])
             self.assertNotIn(removed, result["prompt"])
             self.assertIn(retained, result["prompt"])
-            self.assertIn("左上正面完整视图", result["prompt"])
-            self.assertIn("右下指定关键结构特写", result["prompt"])
+            self.assertIn("左上：正面完整视图", result["prompt"])
+            self.assertIn("右下：指定关键结构特写", result["prompt"])
             self.assertEqual(result["sha256"], base["sha256"])
         for request in ({**data, "back_view_slot": "左上"},
                         {**data, "template_id": "PROP-1", "back_view_slot": "右上",

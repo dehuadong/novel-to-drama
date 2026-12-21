@@ -113,6 +113,9 @@ def error_diagnostic(operation, exc, data):
         action = "交模板维护方核对模板结构与版本，禁止在变量中补抄固定文案。"
     elif code in {"INVALID_OR_MISSING_SLOT", "UNKNOWN_TEMPLATE_SLOT", "INVALID_DERIVATIVE_VALUES"}:
         action = "仅修正列出的槽，按模板和对象方法核实缺项，缺上游事实先回源。"
+    elif code == "INVALID_BACK_VIEW_SLOT":
+        source = "asset-image-layout-and-purity.md#N2D-P10-TPL-PROP-4"
+        action = "仅道具四格可选背面。基础稿用中文可选槽，衍生稿用顶层 back_view_slot，二者不得混用。核对信息面后单选右上、左下或省略。"
     elif code == "STALE_TEMPLATE_VERSION":
         action = "对照提交与当前摘要，核对模板差异及重开权限，显式提交适用模式的新摘要，不得删除摘要。"
     elif code in {"DERIVATIVE_REFERENCE_REQUIRED", "DERIVATIVE_MASTER_REQUIRED", "IDENTITY_MASTER_REQUIRED"}:

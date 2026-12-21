@@ -144,6 +144,10 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         from production_templates import compile_template
         if not isinstance(payload, dict) or payload.get("schema_version") != 1:
             raise ConfigError("INVALID_SCHEMA", "schema_version must be 1")
+        if "back_view_slot" in payload and (payload.get("creation_mode") != "derivative"
+                                            or payload.get("template_id") != "PROP-4"):
+            from production_templates import invalid_back_view
+            raise invalid_back_view("back_view_slot", payload["back_view_slot"])
         if payload.get("asset_type") == "static_vfx" and "template_id" not in payload:
             from production_validation import check_prompt_references
             import re
