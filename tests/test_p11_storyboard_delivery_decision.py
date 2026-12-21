@@ -92,6 +92,39 @@ class StoryboardDeliveryDecisionContractTests(unittest.TestCase):
         self.assertIn("storyboard-and-previs.md#N2D-P11-M08", m09)
         self.assertIn("storyboard-and-previs.md#N2D-P11-TPL-PANEL", m09)
 
+    def test_registered_guidance_in_tasks_and_standalone_templates(self):
+        def assembled(name, **context):
+            return {r["id"]: r["content"] for r in task(name, context=context)["resources"]}
+
+        m07 = resource("n2d-p11-m07")["content"]
+        for name, switch in (("N2D-P11-T02", "complex_space"), ("N2D-P11-T04", "storyboard_artifact")):
+            for value in (False, True):
+                parts = assembled(name, **{switch: value})
+                self.assertEqual(parts["n2d-p11-m07"], m07)
+                self.assertEqual("n2d-p11-m08" in parts, name == "N2D-P11-T04" and value)
+                self.assertNotIn("n2d-p11-tpl-panel", parts)
+        for field in ("planned_duration", "ordered_shots", "duration_budget_ms", "phase_ids"):
+            self.assertIn(field, m07)
+        for internal in ("production_storyboard.py", "production_resources.py", "include_nested_anchors"):
+            self.assertNotIn(internal, m07)
+        for suffix in ("shot", "space", "state"):
+            template = resource("n2d-p11-tpl-" + suffix)["content"]
+            self.assertEqual(m07.count(template), 1)
+            self.assertNotIn("N2D-P11-TPL-PANEL", template)
+        self.assertNotIn("Issue", resource("n2d-p11-m09")["content"])
+
+        method = assembled("N2D-P11-T04", storyboard_artifact=True)["n2d-p11-m08"]
+        panel = resource("n2d-p11-tpl-panel")["content"]
+        self.assertEqual(method.count(panel), 1)
+        self.assertIn("compile preview --config FILE --workline WL --artifact ARTIFACT_ID --record RECORD_ID", method)
+        for field in ("source_refs", "locator", "result.prompt", "input_versions.resolved", "--output"):
+            self.assertIn(field, panel)
+        for internal in ("--input", "开发夹具", "ordered_panels", "page_header", "storyboard_ref",
+                         "semantic_status", "media_readiness", "acceptance_status"):
+            self.assertNotIn(internal, method)
+        self.assertNotIn("### 11.", panel)
+        self.assertNotIn("案例 F", panel)
+
     def test_m07_retains_essential_boundaries_after_compression(self):
         text = read(SKILLS / "storyboard-development/references/storyboard-and-state-templates.md")
         self.assertIn("### 原创正反判例：状态边界", text)

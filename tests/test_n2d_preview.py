@@ -73,13 +73,14 @@ class PreviewTests(unittest.TestCase):
         self.addCleanup(fixture.doCleanups)
         from test_production_layout_v2 import pair,rec
         data=payload()
-        prompt=compile_preview(data)["prompt"]
+        standalone = compile_preview(data)
+        prompt = standalone["prompt"]
         board=fixture.artifacts[2]
         source=fixture.root/board["path"]
         original=source.read_bytes()
         state_path=fixture.root/"production-state.json"
         state=json.loads(state_path.read_text())
-        def register(revision="story-r2"):
+        def register(revision="story-r2", *, text=prompt):
             shot={"kind":"shot","id":"SC000001-SH0001"}
             board_ref=ref("p11-storyboard",revision,"BOARD-001")
             r=rec("PANEL-1","panel",{"panel_id":"PANEL-1","shot_ref":"SC000001-SH0001",
@@ -89,10 +90,11 @@ class PreviewTests(unittest.TestCase):
             coverage=rec("COVERAGE","panel_coverage",{"selection_kind":"action_previs",
                 "scope_refs":[shot],"basis":"测试确认范围","decision_ref":"测试用户确认"})
             panel=pair(fixture.root,"P11","storyboard_panels","panels",
-                       "panels/SC000001/action_previs.md",[r,coverage],
-                       prompt_text={"PANEL-1":prompt})
+                       "panels/SC000001/action_previs.md",[coverage,r],
+                       prompt_text={"PANEL-1":text})
             state["artifacts"]=[a for a in state["artifacts"] if a["artifact_id"]!="panels"]+[panel]
             state_path.write_text(json.dumps(state))
+            return panel
         register()
         def invoke(*extra):
             return fixture.invoke_cli("compile","preview","--config",fixture.config,"--workline","line-a","--artifact","panels","--record","PANEL-1",*extra)
@@ -102,5 +104,41 @@ class PreviewTests(unittest.TestCase):
         self.assertTrue({"BOARD-001","CHAR-001"}<={r["record_id"] for r in json.loads(run.stdout)["input_versions"]["resolved"]})
         self.assertNotEqual(invoke("--output",str(source)).returncode,0)
         self.assertEqual(source.read_bytes(),original)
-        register("old")
-        self.assertNotEqual(invoke().returncode,0)
+        # Use a separate hand-written block after the coverage section.
+        text = "中景，甲右手握杯，杯底刚触及木桌，手指仍扣住杯沿。"
+        panel = register(text=text)
+        run = invoke()
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        response = json.loads(run.stdout)
+        result = response["result"]
+        self.assertEqual((result["kind"], result["record_id"], result["prompt"]),
+                         ("panel", "PANEL-1", text))
+        self.assertEqual(result["sources"], response["input_versions"]["resolved"])
+        sources = {row["record_id"]: row for row in result["sources"]}
+        self.assertEqual(sources["PANEL-1"]["locator"], {"heading": "PANEL-1", "block": 1})
+        self.assertEqual(sources["PANEL-1"]["path"], panel["path"])
+        self.assertEqual(sources["BOARD-001"]["revision"], "story-r2")
+        self.assertEqual(sources["CHAR-001"]["revision"], "asset-r1")
+        for key in ("panel_mapping", "reference_checks", "coverage", "semantic_status",
+                    "media_readiness", "acceptance_status"):
+            with self.subTest(key=key):
+                self.assertIn(key, standalone)
+                self.assertNotIn(key, result)
+
+        def rejected(code, *extra):
+            run = invoke(*extra)
+            self.assertNotEqual(run.returncode, 0)
+            self.assertEqual(json.loads(run.stdout)["diagnostics"][0]["code"], code)
+
+        rejected("INVALID_PROJECT_COMPILE", "--input", "-")
+        for field in ("path", "record_path"):
+            target = fixture.root / panel[field]
+            before = target.read_bytes()
+            rejected("OUTPUT_OVERWRITES_PROJECT_SOURCE", "--output", str(target))
+            self.assertEqual(target.read_bytes(), before)
+        register("old", text=text)
+        rejected("UNVERIFIED_PROJECT_REFERENCES")
+        register(text=text)
+        restored = invoke()
+        self.assertEqual(restored.returncode, 0, restored.stdout + restored.stderr)
+        self.assertEqual(json.loads(restored.stdout)["result"]["prompt"], text)

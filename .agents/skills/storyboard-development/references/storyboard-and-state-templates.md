@@ -104,24 +104,24 @@
 
 同一动作跨镜时，前镜出口与后镜入口必须在故事事实层连续；如两镜之间存在省略，说明其依据及可确认边界。不得以“下一镜画面如此”反向补造上一镜未发生的事件。
 
-### 现有结构化字段：支持边界与使用规则
+### 登记分镜与独立结构校验
 
-当前 <SKILLS_DIR>/storyboard-development/scripts/production_storyboard.py 的结构校验实际识别以下顶层集合及引用字段。它只验证显式结构和引用，不推断专业语义：
+正式分镜按场登记，在 `ordered_shots` 中逐镜填写 `shot_id`、时长预算 `duration_budget_ms`（正整数，毫秒）、所属相位列表 `phase_ids`、正文定位 `locator`、专业依据 `professional_refs`、摄影 `camera` 和声音引用 `sound_refs`。逐镜核对相位归属、事件前提、因果及出入口状态。
+
+下表仅适用于独立故事板结构校验，检查显式字段与引用。勿把八类集合并入登记分镜或用 `planned_duration` 替代毫秒预算。
 
 | 对象 | 当前实际读取/校验的字段 | 当前检查内容 |
 |---|---|---|
 | scenes | id | 场对象ID唯一；当前校验器不校验场入口快照的内部字段 |
 | beats | id、scene_ref、script_refs、narrative_function、action_refs | 场引用存在；剧本定位非空；叙事任务非空；动作引用可解析 |
-| shots | id、scene_ref、beat_refs、camera、planned_duration、state_event_refs | 场/节拍/事件引用可解析；必须有节拍映射和非空camera对象；时长为非负数 |
+| shots | id、scene_ref、beat_refs、camera、planned_duration、state_event_refs | 场/节拍/事件引用可解析；必须有节拍映射和非空camera对象；时长如提供须为非负数 |
 | phases | id、shot_refs、state_event_refs、action_ref、interval | 镜头/事件/动作引用可解析；必须映射镜头；interval若存在须为对象；允许相位时间区间重叠 |
 | actions | 字符串ID，或含字符串id的对象 | 只收集/校验动作ID；不校验动作对象的其他语义字段 |
 | instances | id | 实体实例ID唯一；当前校验器不校验实例状态快照的内部字段 |
 | state_events | id、instance_ref、changes、source_locator、story_order、shot_or_phase_ref | 实例引用存在；changes为非空对象；来源定位非空对象；story_order为非负整数；镜头/相位引用有效且存在反向事件引用 |
 | panels | id、source_refs、projection_ref、selection_kind、creates_cut | 来源必须明确引用shot/phase/beat；投影引用若提供须有效；selection_kind限已实现枚举；creates_cut=true会报隐式切点错误 |
 
-当前代码没有证明或保证以下内容：scene入口快照的内部字段语义；`visual-asset-prompt-design`资产版本与实例身份的业务一致性；camera对象内部结构及摄影几何；changes中每个状态字段的业务类型/单位；实体实例在不同场景间的身份同一性；事件因果是否真实；story_order是否符合剧情；动作与事件的完整时间关系；跨场继承的正确性；投影是否忠实于世界状态；`shot-prompt-design`生成段映射或剪辑点批准。以上必须通过`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`文本源稿、专业方法和人工语义推演核验，不得宣称已由脚本验证。
-
-<SKILLS_DIR>/storyboard-director/scripts/production_resources.py 的 extract 及当前资源注册只负责按锚点截取资源正文，不验证状态语义。`storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`资源注册为 n2d-p11-m07，目标锚点为 `storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07`，include_nested_anchors=true；N2D-P11-M08为独立注册项，位于 `storyboard-development/references/storyboard-and-previs.md`；两者必须分别提取并确认边界不串入相邻模块。
+分镜责任人须对照逐镜源稿与专业依据推演场入口快照、资产版本与跨场实例身份、状态变化的类型和单位、事件顺序与动作时序、跨场继承。结合摄影依据核对机位几何和投影是否忠实于世界状态。结构通过不能代替上述复核，也不批准生成段映射或剪辑点。
 
 ### N2D-P11-TPL-SHOT｜逐镜主模板
 
@@ -251,7 +251,7 @@
 
 ### 5. 审查交付与退出条件
 
-沿用现有`storyboard-development` storyboard artifact、任务记录和Issue，不新建审查报告数据库。交付至少说明：
+沿用现有分镜产物、任务记录及对应版本的审查证据。交付至少说明：
 
 - 本次审查模式、对象/版本、实际覆盖范围及未覆盖范围；
 - 九项审查域逐项结论，或明确标记不适用/未验证及理由；
