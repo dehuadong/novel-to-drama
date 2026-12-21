@@ -1358,6 +1358,9 @@ class ResourceTests(unittest.TestCase):
             parts = {item["id"]: item["content"] for item in result["resources"]}
             self.assertEqual("n2d-p11-dir-t03" in parts, flag is True)
             self.assertEqual([w["key"] for w in result["warnings"]], [key] if flag is None else [])
+            self.assertNotIn("n2d-p11-dir-m10", parts)
+            if flag is True:
+                self.assertEqual(parts["n2d-p11-dir-t03"], resource("n2d-p11-dir-t03")["content"])
             review = parts["n2d-p11-m09"]
             self.assertIn("resource n2d-p11-professional-review-contract", review)
             self.assertIn("director-narrative-design/references/narrative-review-and-cases.md#N2D-P11-DIR-M10", review)
@@ -1377,12 +1380,15 @@ class ResourceTests(unittest.TestCase):
         for trigger in ({}, {"cross_professional_review": True}, {"upstream_recovery": True}):
             result = task("N2D-P11-DIR-T03", context=dict(flags, audience_information=True, **trigger))
             parts = {item["id"]: item["content"] for item in result["resources"]}
-            for suffix in ("m03", "m10"):
+            for suffix in ("m02", "m03", "m10"):
                 rid = "n2d-p11-dir-" + suffix
                 self.assertEqual(parts[rid], resource(rid)["content"])
             full = "n2d-p11-professional-review-contract"
             self.assertEqual(full in parts, bool(trigger))
             if trigger:
+                self.assertIn("director-narrative-design/references/narrative-review-and-cases.md#N2D-P11-DIR-M10",
+                              parts[full])
+                self.assertEqual(parts[full], resource(full)["content"])
                 contract = parts[full]
                 self.assertIn("调用 `director-narrative-design`", contract)
                 self.assertIn("project affected", contract)
