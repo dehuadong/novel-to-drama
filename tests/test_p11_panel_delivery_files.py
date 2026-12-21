@@ -103,6 +103,89 @@ class TypedPanelFileTests(unittest.TestCase):
         self.add_panels("action_previs", other)
         self.rejected("PANEL_COVERAGE_UNMET")
 
+    def test_panel_cut_and_projection_contract(self):
+        shot = {"kind": "shot", "id": "SC000001-SH0001"}
+        for changes, code in (
+            ({"creates_cut": True}, "PANEL_IMPLICIT_CUT"),
+            ({"creates_cut": "false"}, "INVALID_PANEL_CUT"),
+            ({"projection_ref": None}, "INVALID_PROJECTION_REF"),
+            ({"projection_ref": {"kind": "beat", "id": "BEAT-1"}}, "INVALID_PROJECTION_REF"),
+            ({"projection_ref": {"kind": "shot", "id": []}}, "INVALID_PROJECTION_REF"),
+            ({"projection_ref": {"kind": "phase", "id": " "}}, "INVALID_PROJECTION_REF"),
+            ({"projection_ref": {"kind": "shot", "id": "DEAD"}}, "UNRESOLVED_PROJECTION_REF"),
+            ({"projection_ref": {"kind": "phase", "id": "DEAD"}}, "UNRESOLVED_PROJECTION_REF"),
+        ):
+            with self.subTest(changes=changes):
+                item = panel("P1", "manual_previs", [shot])
+                item["data"].update(changes)
+                self.add_panels("manual_previs", [coverage("manual_previs", [shot]), item])
+                self.rejected(code)
+                self.artifacts.pop()
+
+    def test_projection_does_not_resolve_in_another_scene_or_workline(self):
+        shot = {"kind": "shot", "id": "SC000001-SH0001"}
+        for scene, line in (("SC000002", "line-a"), ("SC000001", "line-b")):
+            board = board_record()
+            board["data"]["scene_id"] = scene
+            for row in board["data"]["ordered_shots"]:
+                row["shot_id"] = row["shot_id"].replace("SC000001", scene)
+            board["data"]["ordered_shots"][0]["phase_ids"].append(line)
+            self.artifacts.append(pair(self.root, "P11", "storyboard", "board-" + line,
+                                       scene + ".md", [board], wl=line))
+        for phase in ("line-a", "line-b"):
+            with self.subTest(phase=phase):
+                item = panel("P1", "line_art", [shot])
+                item["data"]["projection_ref"] = {"kind": "phase", "id": phase}
+                self.add_panels("line_art", [coverage("line_art", [shot]), item])
+                self.rejected("UNRESOLVED_PROJECTION_REF")
+                self.artifacts.pop()
+
+    def test_each_declared_phase_needs_a_source_shot(self):
+        shot = {"kind": "shot", "id": "SC000001-SH0001"}
+        phase = {"kind": "phase", "id": "PHASE-2"}
+        for refs, phases, field in (([shot], ["PHASE-1", "PHASE-2"], "phase_refs[1]"),
+                                    ([shot, phase], [], "source_refs[1]")):
+            with self.subTest(field=field):
+                item = panel("P1", "production", refs, phases=phases)
+                item["data"]["projection_ref"] = {"kind": "shot", "id": "SC000001-SH0002"}
+                self.add_panels("production", [coverage("production", [shot]), item])
+                with self.assertRaises(ConfigError) as error:
+                    validate_state_pairs(self.root, self.artifacts)
+                self.assertEqual(error.exception.code, "PANEL_PHASE_SHOT_MISMATCH")
+                diag = error.exception.diagnostic
+                self.assertEqual((diag["field"], diag["actual"], diag["limit"]),
+                                 (field, "PHASE-2", [shot["id"]]))
+                self.assertEqual(diag["evidence"]["panel_id"], "P1")
+                self.assertIn("SC000001-SH0002", diag["reason"])
+                self.artifacts.pop()
+
+    def test_orphan_phase_differs_from_unknown_id(self):
+        board = board_record()
+        board["data"]["phases"].append({"id": "ORPHAN"})
+        self.artifacts[0] = pair(self.root, "P11", "storyboard", "board", "SC000001.md", [board])
+        shot = {"kind": "shot", "id": "SC000001-SH0001"}
+        for phase, code in (("ORPHAN", "PANEL_PHASE_OWNER_UNKNOWN"), ("DEAD", "UNRESOLVED_PANEL_PHASE")):
+            with self.subTest(phase=phase):
+                self.add_panels("production", [coverage("production", [shot]),
+                                               panel("P1", "production", [shot], phases=[phase])])
+                self.rejected(code)
+                self.artifacts.pop()
+
+    def test_multiple_panels_shared_phase_and_explicit_composite_sources(self):
+        board = board_record()
+        board["data"]["ordered_shots"][1]["phase_ids"].append("PHASE-1")
+        self.artifacts[0] = pair(self.root, "P11", "storyboard", "board", "SC000001.md", [board])
+        first = {"kind": "shot", "id": "SC000001-SH0001"}
+        second = {"kind": "shot", "id": "SC000001-SH0002"}
+        phase = {"kind": "phase", "id": "PHASE-2"}
+        a = panel("P1", "production", [first], phases=["PHASE-1"])
+        a["data"].update(creates_cut=False, projection_ref=first)
+        b = panel("P2", "production", [first, second, phase], phases=["PHASE-1", "PHASE-2"])
+        b["data"]["projection_ref"] = phase
+        c = panel("P3", "production", [second], shot=second["id"], phases=["PHASE-1"])
+        self.add_panels("production", [coverage("production", [first, second]), a, b, c])
+        validate_state_pairs(self.root, self.artifacts)
+
     def test_mixed_selection_kind_in_one_typed_file_is_rejected(self):
         shot = {"kind": "shot", "id": "SC000001-SH0001"}
         self.add_panels("line_art", [coverage("line_art", [shot]),

@@ -101,11 +101,11 @@ class AcceptanceTransitionTests(unittest.TestCase):
         self.addCleanup(fixture.doCleanups)
         return fixture
 
-    def run_update(self, fixture, state):
+    def run_update(self, fixture, state, *extra):
         target = fixture.root / 'candidate-state.json'
         target.write_text(json.dumps(state, ensure_ascii=False), encoding='utf-8')
         proc = subprocess.run([sys.executable, str(CLI), 'update-state', '--config', str(fixture.config),
-                               '--input', str(target), '--apply'], capture_output=True, text=True)
+                               '--input', str(target), '--apply', *extra], capture_output=True, text=True)
         return proc, json.loads(proc.stdout)
 
     def test_state_flags_alone_cannot_accept_pending_phase(self):
@@ -121,8 +121,7 @@ class AcceptanceTransitionTests(unittest.TestCase):
         self.assertEqual(body['code'], 'ACCEPTANCE_GATE_FAILED')
         self.assertEqual(json.loads(state_path.read_text(encoding='utf-8'))['phases'][0]['lifecycle'], 'pending')
 
-    def test_update_state_accepts_only_after_recomputing_real_gates(self):
-        fixture = self.fixture()
+    def authorized_project(self, fixture):
         data = json.loads(fixture.config.read_text(encoding='utf-8'))
         data['scope']['authorization_note'] = 'test authorization'
         data['production_spec'] = {'format': 'short'}
@@ -135,6 +134,75 @@ class AcceptanceTransitionTests(unittest.TestCase):
             user_decision('D-REQ', 'production_requirements', data['production_spec'], {'project': 'demo'}),
             user_decision('D-AUTH', 'authorization', data['scope']['authorization_note'], {'project': 'demo'}),
         ]
+        return data, state
+
+    def test_panel_relations_block_publication_and_allow_corrected_retry(self):
+        from test_p11_panel_delivery_files import board_record, coverage, panel
+        from test_production_layout_v2 import pair, ref
+
+        for code, invalid in (
+            ('PANEL_IMPLICIT_CUT', {'creates_cut': True}),
+            ('UNRESOLVED_PROJECTION_REF', {'projection_ref': shot(id='DEAD')}),
+            ('PANEL_PHASE_SHOT_MISMATCH', {'shot_ref': 'SC000001-SH0001'}),
+        ):
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as staging:
+                fixture = self.fixture()
+                data, state = self.authorized_project(fixture)
+                state['phases'][0].update(lifecycle='accepted', review_status='accepted')
+                state['phases'][1]['revision'] = 'r2'
+                board = board_record()
+                board['id'] = 'BOARD-001'
+                source = pair(fixture.root, 'P11', 'storyboard', 'p11-storyboard',
+                              'SC000001.md', [board], revision='story-r2')
+                state['artifacts'] = [a for a in state['artifacts'] if a['kind'] != 'storyboard'] + [source]
+                self.assertEqual(phase_acceptance_failures(fixture.config, data, state, 'P10'), [])
+                targets = [shot('phase', 'PHASE-2')]
+                kind = 'action_previs'
+                state['decisions'].append(user_decision('D', 'storyboard_artifact', {
+                    'storyboard_artifact': True, 'basis': 'user_confirmed',
+                    'selections': [{'selection_kind': kind, 'scope_refs': targets}]},
+                    {'project': 'demo', 'workline': 'line-a', 'phase': 'P11', 'revision': 'r2'}))
+                state_path = fixture.root / 'production-state.json'
+                state_path.write_text(json.dumps(state), encoding='utf-8')
+                protected = [state_path, fixture.root / source['path'], fixture.root / source['record_path']]
+                before = [p.read_bytes() for p in protected]
+                declaration = coverage(kind, targets)
+                declaration['data'].update(basis='user_confirmed', decision_ref='D')
+                item = panel('PANEL-1', kind, targets, shot='SC000001-SH0002', phases=['PHASE-2'])
+                item['uses'] = [ref('p11-storyboard', 'BOARD-001', 'story-r2'),
+                                ref('p10-assets', 'CHAR-001', 'asset-r1')]
+
+                def publish(record):
+                    candidate = copy.deepcopy(state)
+                    candidate['phases'][1].update(lifecycle='accepted', review_status='accepted')
+                    artifact = pair(Path(staging), 'P11', 'storyboard_panels', 'panels',
+                                    'panels/SC000001/action_previs.md', [record, declaration],
+                                    prompt_text={'PANEL-1': '杯底接触桌面，手指仍扣住杯沿。'})
+                    candidate['artifacts'].append(artifact)
+                    proc, body = self.run_update(fixture, candidate, '--staging-dir', staging)
+                    return proc, body, artifact
+
+                bad = copy.deepcopy(item)
+                bad['data'].update(invalid)
+                proc, body, artifact = publish(bad)
+                self.assertEqual(proc.returncode, 1, proc.stderr)
+                self.assertEqual(body['code'], code)
+                self.assertIn('PANEL-1', body['message'])
+                self.assertEqual([p.read_bytes() for p in protected], before)
+                for key in ('path', 'record_path'):
+                    self.assertFalse((fixture.root / artifact[key]).exists())
+
+                proc, body, artifact = publish(item)
+                self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+                saved = json.loads(state_path.read_text(encoding='utf-8'))
+                self.assertEqual(saved['phases'][1]['lifecycle'], 'accepted')
+                self.assertIn(artifact, saved['artifacts'])
+                self.assertEqual(phase_acceptance_failures(fixture.config, data, saved, 'P11'), [])
+
+    def test_update_state_accepts_only_after_recomputing_real_gates(self):
+        fixture = self.fixture()
+        data, state = self.authorized_project(fixture)
+        state_path = fixture.root / 'production-state.json'
         state_path.write_text(json.dumps(state, ensure_ascii=False), encoding='utf-8')
         candidate = copy.deepcopy(state)
         candidate['phases'][0].update(lifecycle='accepted', review_status='accepted')
