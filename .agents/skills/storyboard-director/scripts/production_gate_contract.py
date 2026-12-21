@@ -87,6 +87,59 @@ def _fallback_gate(diag, hint=None):
             "judgement": "hard"}
 
 
+def error_diagnostic(operation, exc, data):
+    """Add repair guidance only to the originating task or image operation."""
+    code = getattr(exc, "code", "EXECUTION_ERROR")
+    diag = {"code": code, "message": str(exc)}
+    owner = "visual-asset-prompt-design"
+    refs = owner + "/references/"
+    facts = getattr(exc, "diagnostic", {})
+    if operation == "task" and code == "CONTEXT_REQUIRED" and facts.get("field") in (
+            "context.standing_white", "context.empty_white"):
+        task_id = facts["evidence"]["task_id"]
+        return {**diag, **facts, "responsible_owner": owner,
+                "requirement_source": refs + "asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK",
+                "reason": f"{task_id} 缺少 {facts['field']}，尚不能确定白模资源装配范围。",
+                "required_method": "先用 resource n2d-p10-white-check 逐场筛查，几何依据见 N2D-P10-M08。"
+                                   f"按证据填写，禁止默认 false；重跑 task {task_id} 并核对实际装配。"}
+    if operation != "compile.image" or not isinstance(data, dict):
+        return diag
+
+    template = data.get("template_id")
+    mode = data.get("creation_mode", "base")
+    source = f"asset-image-layout-and-purity.md#N2D-P10-TPL-{template}"
+    if code in {"INVALID_TEMPLATE", "TEMPLATE_CONTRACT_DRIFT"}:
+        diag.update(field="template_id", actual=template, reason="模板正文结构或控制槽与契约不一致")
+        action = "交模板维护方核对模板结构与版本，禁止在变量中补抄固定文案。"
+    elif code in {"INVALID_OR_MISSING_SLOT", "UNKNOWN_TEMPLATE_SLOT", "INVALID_DERIVATIVE_VALUES"}:
+        action = "仅修正列出的槽，按模板和对象方法核实缺项，缺上游事实先回源。"
+    elif code == "STALE_TEMPLATE_VERSION":
+        action = "对照提交与当前摘要，核对模板差异及重开权限，显式提交适用模式的新摘要，不得删除摘要。"
+    elif code in {"DERIVATIVE_REFERENCE_REQUIRED", "DERIVATIVE_MASTER_REQUIRED", "IDENTITY_MASTER_REQUIRED"}:
+        source = "image-prompt-delivery.md#N2D-P10-M07"
+        action = "按 M07 核对引用索引、母版模板及同一实体，回源补齐有效引用；声明不等于绑定。"
+    elif code == "STYLE_TRANSLATION_NOT_IN_PROMPT":
+        source = "style-library-translation.md#N2D-STYLE-TRANSLATE"
+        action = "核对选卡版本、候选槽与实际正文，按专业取舍修正正文或译文证据，不得删证据消错。"
+    else:
+        return diag
+
+    methods = {"CHAR": "M02", "SCENE": "M04", "PROP": "M05", "GROUP": "M06", "WHITE": "M08"}
+    method = methods.get(str(template).split("-")[0], "M05" if data.get("asset_type") == "static_vfx" else None)
+    if method and code not in {"INVALID_TEMPLATE", "TEMPLATE_CONTRACT_DRIFT"}:
+        action += f"对象方法 N2D-P10-{method}（resource n2d-p10-{method.lower()}）。"
+    if mode == "derivative" and code not in {"INVALID_TEMPLATE", "TEMPLATE_CONTRACT_DRIFT"}:
+        action += "衍生模式另核 N2D-P10-M10（resource n2d-p10-m10）。"
+    evidence = {"template_id": template, "creation_mode": mode, "diagnostic": str(exc),
+                **facts.get("evidence", {})}
+    for key in ("asset_id", "identity_id", "template_sha256"):
+        if key in data:
+            evidence[key] = data[key]
+    return {**diag, **facts, "evidence": evidence, "responsible_owner": owner,
+            "requirement_source": refs + source,
+            "required_method": action + "保留原对象和范围重跑 compile image，通过后专业复核。"}
+
+
 def _decorate(diag, hint=None):
     code = diag.get("code") if isinstance(diag, dict) else None
     if not isinstance(code, str):

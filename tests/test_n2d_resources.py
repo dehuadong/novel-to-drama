@@ -513,6 +513,31 @@ class ResourceTests(unittest.TestCase):
                        "N2D-P12-CHECK-ACTION", "N2D-P12-CHECK-DELIVERY",
                        "N2D-P12-QC-GATE", "N2D-P12-QC-RECHECK", "N2D-P12-QC-DIAGNOSE"):
             self.assertIn(anchor, qc_body)
+    def test_white_context_repair_and_resume(self):
+        import subprocess
+        for tid in ("N2D-P10-T04", "N2D-P10-T05"):
+            context = task_context(tid)
+            del context["standing_white"]
+            with tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "context.json"
+                def invoke(code):
+                    path.write_text(json.dumps(context), encoding="utf-8")
+                    proc = subprocess.run([sys.executable, production.__file__, "task", tid, "--context", str(path)],
+                                          capture_output=True, encoding="utf-8")
+                    self.assertEqual(proc.returncode, code, proc.stderr)
+                    return json.loads(proc.stdout)
+                diag, = invoke(1)["diagnostics"]
+                self.assertEqual(diag["code"], "CONTEXT_REQUIRED")
+                self.assertEqual(diag["field"], "context.standing_white")
+                self.assertIn("N2D-P10-WHITE-CHECK", diag["requirement_source"])
+                self.assertIn(tid, diag["required_method"])
+                self.assertNotIn("storyboard_artifact", diag["required_method"])
+                for flag in (True, False):
+                    context["standing_white"] = flag
+                    ids = {row["id"] for row in invoke(0)["result"]["resources"]}
+                    self.assertIn("n2d-p10-white-check", ids)
+                    self.assertEqual("n2d-p10-tpl-white-block" in ids, flag)
+
     def test_unknown_context_key_rejected_and_missing_optional_is_unknown(self):
         with self.assertRaises(ConfigError) as error:
             task("N2D-P11-T05", context={"unregistered_extra_key": 1})

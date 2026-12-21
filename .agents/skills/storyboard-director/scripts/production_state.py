@@ -10,9 +10,10 @@ from contextlib import contextmanager
 
 
 class Error(ValueError):
-    def __init__(self, code, detail):
+    def __init__(self, code, detail, *, diagnostic=None):
         super().__init__(detail)
         self.code = code
+        self.diagnostic = diagnostic or {}
 
 
 def read(path):

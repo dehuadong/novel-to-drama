@@ -10,6 +10,98 @@ from production_validation import check_prompt_references
 
 
 class PromptReferences(unittest.TestCase):
+    def image_cli(self, payload, error=None):
+        import json
+        import subprocess
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "image.json"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            proc = subprocess.run([sys.executable, production.__file__, "compile", "image", "--input", str(path)],
+                                  capture_output=True, encoding="utf-8")
+        self.assertEqual(proc.returncode, 1 if error else 0, proc.stdout + proc.stderr)
+        data = json.loads(proc.stdout)
+        if not error:
+            self.assertEqual(data["result"]["acceptance_status"], "NOT_ACCEPTED")
+            return data["result"]
+        diag, = data["diagnostics"]
+        self.assertEqual((diag["code"], diag["status"]), (error, "FAIL"))
+        self.assertIn("compile image", diag["required_method"])
+        self.assertEqual(diag["responsible_owner"], "visual-asset-prompt-design")
+        self.assertEqual(diag["evidence"]["template_id"], payload["template_id"])
+        source, anchor = diag["requirement_source"].split("#")
+        self.assertIn(anchor, (Path(__file__).resolve().parents[1] / ".agents/skills" / source).read_text(encoding="utf-8"))
+        return diag
+
+    def test_derivative_repair_and_resume(self):
+        values = dict(changes="站位", composition="全景", people_count="两人", prop_positions="一桌", cutaway="去顶")
+        ref = dict(asset="master", role="structure", status="planned", template_id="WHITE-EMPTY", asset_id="ROOM-A")
+        data = dict(schema_version=1, template_id="WHITE-BLOCK", asset_id="ROOM-A",
+                    creation_mode="derivative", values=values, references=[ref])
+        diag = self.image_cli(data, "INVALID_DERIVATIVE_VALUES")
+        self.assertEqual(diag, self.image_cli(data, "INVALID_DERIVATIVE_VALUES"))
+        self.assertEqual(diag["actual"], {"blocking": "missing"})
+        self.assertEqual(diag["field"], "values.blocking")
+        self.assertIn("M08", diag["required_method"])
+        self.assertNotIn("composition", diag["message"])
+        bad = dict(data, values=dict(values, blocking=" ", changes=0, cutaway="〔未填〕", extra="x"))
+        self.assertEqual(self.image_cli(bad, "INVALID_DERIVATIVE_VALUES")["actual"],
+                         dict(changes="type", blocking="blank", cutaway="placeholder", extra="unexpected"))
+        values["blocking"] = "两人站在门内"
+        empty = self.image_cli(dict(data, references=[]), "DERIVATIVE_REFERENCE_REQUIRED")
+        self.assertIn("WHITE-EMPTY", empty["limit"]["templates"])
+        self.assertIn("M07", empty["required_method"])
+        wrong = self.image_cli(dict(data, references=[dict(ref, asset_id="ROOM-B")]), "DERIVATIVE_MASTER_REQUIRED")
+        self.assertEqual(wrong["actual"][0]["asset_id"], "ROOM-B")
+        self.assertEqual(wrong["limit"]["asset_id"], "ROOM-A")
+        self.assertEqual(wrong["field"], "references[0].asset_id")
+        other = self.image_cli(dict(data, references=[dict(ref, template_id="PROP-1")]), "DERIVATIVE_MASTER_REQUIRED")
+        self.assertEqual(other["field"], "references[0].template_id")
+        missing = self.image_cli(dict(data, asset_id=""), "DERIVATIVE_MASTER_REQUIRED")
+        self.assertEqual(missing["field"], "asset_id")
+        result = self.image_cli(data)
+        self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
+        stale = self.image_cli(dict(data, template_sha256=result["base_template_sha256"]), "STALE_TEMPLATE_VERSION")
+        self.assertEqual(stale["limit"], result["sha256"])
+        self.image_cli(dict(data, template_sha256=stale["limit"]))
+
+    def test_identity_repair_locates_wrong_or_duplicate_master(self):
+        ref = dict(asset="face", role="identity", status="planned", template_id="CHAR-4", identity_id="B")
+        data = dict(schema_version=1, template_id="CHAR-8", identity_id="A", creation_mode="derivative",
+                    values=dict(changes="局部", composition="八格"), references=[ref])
+        diag = self.image_cli(data, "IDENTITY_MASTER_REQUIRED")
+        self.assertEqual(diag["field"], "references[0].identity_id")
+        ref["identity_id"] = "A"
+        other = dict(ref, asset="face2")
+        duplicate = self.image_cli(dict(data, references=[ref, other]), "IDENTITY_MASTER_REQUIRED")
+        self.assertEqual(duplicate["limit"]["matching_count"], 1)
+        self.assertIn("重复", duplicate["reason"])
+        self.assertEqual(self.image_cli(data)["identity_dependency_status"], "DECLARED_ONLY")
+
+    def test_base_slot_repair(self):
+        from production_templates import compile_template
+        meta = compile_template("WHITE-BLOCK")
+        data = dict(schema_version=1, template_id="WHITE-BLOCK", values={})
+        keys = [s["name"] for s in meta["slots"] if s["required"]]
+        diag = self.image_cli(data, "INVALID_OR_MISSING_SLOT")
+        self.assertEqual(diag["actual"], dict.fromkeys(keys, "missing"))
+        data["values"] = dict.fromkeys(keys, "空间示例")
+        self.image_cli(data)
+
+    def test_translation_repair_cannot_drop_evidence(self):
+        import json
+        path = Path(__file__).parent / "fixtures/p10_style_translation_execution.json"
+        data = json.loads(path.read_text(encoding="utf-8"))["cases"][0]["payload"]
+        items = data.pop("style_translation")
+        bad = dict(data, style_translation=[dict(items[0], translated_text="未进入正文")])
+        diag = self.image_cli(bad, "STYLE_TRANSLATION_NOT_IN_PROMPT")
+        self.assertEqual(diag["field"], "style_translation[0].translated_text")
+        self.assertEqual(diag["actual"], "未进入正文")
+        self.assertEqual(diag["evidence"]["candidate_slot"], items[0]["candidate_slot"])
+        self.assertEqual(diag["evidence"]["style_version"], data["style_ref"]["version"])
+        self.assertEqual(self.image_cli(data)["style_translation"]["status"], "EVIDENCE_MISSING")
+        self.assertEqual(self.image_cli(dict(data, style_translation=items))["style_translation"]["status"], "EVIDENCE_MATCHED")
+
     def test_planned_reference(self):
         ref = {"asset": "room", "role": "geometry", "status": "planned"}
         self.assertTrue(all(c["status"] == "PASS" for c in check_prompt_references("空间布局参考[REF:room]", [ref])))
