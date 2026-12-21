@@ -47,7 +47,7 @@ P0-B 只提供已确认媒介、画幅、平台、时长等制作规格，不执
 资源装配选择 character_board=char-8 时须提供 identity_master_state=existing 或 planned；不要求真实图像已生成。planned 表示本次需设计四格身份母版，必须同时装配 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-CHAR-4`；existing 表示已有身份母版定义，不等于真实参考图已提供，实际引用状态按 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 独立判断。
 
 
-读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），按人物对象转译。调用 `references/visual-style-and-character-assets.md` N2D-P10-M02、N2D-P10-M09 完成人物分类、辨识、身份母版与造型变体；调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 确定版式。人物四格身份母版固定为16:9横版四格，八格仅按需追加且固定为3:2横版八格；四格、八格及人物变体一律使用纯白无缝背景（#FFFFFF）和均匀中性棚拍照明。背景、照明及八格右侧五个细节内容位是模板固定项，不是风格或项目选型，不询问用户，不从参考图或风格卡改色/改光。人物换装、年龄/状态变体必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，按对应案例编译成可直接复制投喂的完整差异正文；图像输入侧接线、引用状态及三层交付按 `references/image-prompt-delivery.md` N2D-P10-M07 执行。人物身份母版默认使用 N2D-P10-TPL-CHAR-4 四格；只有需要表现发丝、五官局部、手部、衣料/配饰等细节时，才额外使用 N2D-P10-TPL-CHAR-8 八格细节板。八格不是身份母版的备选方案，也不得因方便而将所有人物默认制作八格。当本批人物设计包含三人及以上需要统一站位/身份关系表达的群像板时，必须调用 N2D-P10-TPL-GROUP-3 与 `references/scene-prop-vfx-assets.md` N2D-P10-M06；本批只有独立人物母版或普通人物组合且不制作群像板时，不调用群像模板；最后调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付独立完整提示词。
+读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），按人物对象转译。调用 `references/visual-style-and-character-assets.md` N2D-P10-M02、N2D-P10-M09 完成人物分类、辨识、身份母版与造型变体；调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 确定版式。人物四格身份母版固定为16:9横版四格，八格仅按需追加且固定为3:2横版八格；四格、八格及人物变体一律使用纯白无缝背景（#FFFFFF）和均匀中性棚拍照明。背景、照明及八格右侧五个细节内容位是模板固定项，不是风格或项目选型，不询问用户，不从参考图或风格卡改色/改光。人物换装、年龄/状态变体必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，按对应案例编译成可直接复制投喂的完整差异正文；图像输入侧接线、引用状态及三层交付按 `references/image-prompt-delivery.md` N2D-P10-M07 执行。人物身份母版默认使用 N2D-P10-TPL-CHAR-4 四格；只有需要表现发丝、五官局部、手部、衣料/配饰等细节时，才额外使用 N2D-P10-TPL-CHAR-8 八格细节板。八格不是身份母版的备选方案，也不得因方便而将所有人物默认制作八格。当本批为三人及以上、需跨镜辨识且统一外观制式的固定群体制作群像板时，必须调用 N2D-P10-TPL-GROUP-3 与 `references/scene-prop-vfx-assets.md` N2D-P10-M06；本批只有独立人物母版或普通人物组合且不制作群像板时，不调用群像模板；最后调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付独立完整提示词。
 
 输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果。
 输出：人物及适用群像独立提示词。
@@ -138,7 +138,9 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config 
 
 ## 机械装配入口
 
-人物板、场景图与道具图按所选模板读取，白模模板与共用依赖必须一并读取。以 `@layout` 开头的围栏是装配源码，基础稿与衍生稿均只复制编译结果的 prompt。核对实际正文是否呈现共用要求、所选模式及本次对象事实。缺片段、登记不一致或残留指令时回模板维护方，禁止用变量补写固定项或退回旧稿。变更后按原模式和目标复验摘要与正文，保留版本证据。
+人物板、群像板、场景图与道具图按所选模板读取，白模模板与共用依赖必须一并读取。以 `@layout` 开头的围栏是装配源码，基础稿与衍生稿均只复制编译结果的 prompt。核对实际正文是否呈现共用要求、所选模式及本次对象事实。缺片段、登记不一致或残留指令时回模板维护方，禁止用变量补写固定项或退回旧稿。变更后按原模式和目标复验摘要与正文，保留版本证据。
+
+群像板按 N2D-P10-M06 区分代表人数与实际规模，核实制式、背景与光影的来源，不套用独立人物板的固定背景。衍生稿按 N2D-P10-M10 在 `changes` 写变化，在 `composition` 明确本次构图和不能继承的背景、光影，在 `group_size` 写右格实际规模。具体镜头中的站位和调度另由分镜处理。
 
 道具按已确认的中性背景与照明核对参考，不继承冲突的布景或剧情光。道具四格仅在背面有关键叙事信息时替换一个非必要视图。基础稿用模板返回的中文可选槽，衍生稿用输入顶层 `back_view_slot`，只填“右上”或“左下”，默认省略。不得混用；保留左上正面与右下特写，核对四格同一实体、同一状态以及实际铭文，管理标签留在图外。
 

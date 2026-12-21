@@ -15,6 +15,78 @@ import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
 import production  # Register explicit production specialist module paths.
 class TemplateTests(unittest.TestCase):
+    def test_all_layouts_require_source_for_both_modes(self):
+        from unittest.mock import patch
+        from production_resources import resource
+        from production_state import ConfigError
+        from production_templates import compile_template, derivative_constraints
+
+        for name in IDS:
+            with self.subTest(template=name):
+                entry = resource("n2d-p10-tpl-" + name.lower())
+                source = entry["content"]
+                broken = source.replace("@layout 1", "")
+                with patch("production_templates.resource", return_value=dict(entry, content=broken)):
+                    for read in (compile_template, derivative_constraints):
+                        with self.assertRaises(ConfigError) as error:
+                            read(name)
+                        self.assertEqual(error.exception.code, "TEMPLATE_CONTRACT_DRIFT")
+                changed = source.replace("@fixed view ", "@fixed view 同源探针。")
+                values = {s["name"]: "测试" for s in compile_template(name)["slots"] if s["required"]}
+                with patch("production_templates.resource", return_value=dict(entry, content=changed)):
+                    for prompt in (compile_template(name, values)["prompt"], derivative_constraints(name)):
+                        self.assertEqual(prompt.count("同源探针"), 1)
+                        self.assertNotRegex(prompt, r"@\w|〔|〕")
+
+    def test_group_layout_scope_and_recovery(self):
+        from unittest.mock import patch
+        from production_compile import compile_prompt
+        from production_resources import resource
+        from production_state import ConfigError
+        from production_templates import compile_template
+
+        entry = resource("n2d-p10-tpl-group-3")
+        source = entry["content"]
+        common = dict(schema_version=1, template_id="GROUP-3", asset_id="驿卒")
+        slots = [s["name"] for s in compile_template("GROUP-3")["slots"]]
+        base = dict(common, creation_mode="base", values=dict(zip(slots, [
+            "写实", "浅灰背景与柔光", "宋代驿卒青布衣", "高矮胖瘦不同", "待命", "十二人"], strict=True)))
+        ref = dict(asset="master", role="structure", status="planned", template_id="GROUP-3", asset_id="驿卒")
+        variant = dict(common, creation_mode="derivative", references=[ref],
+                       values=dict(changes="改穿冬衣", composition="完整入画", group_size="十二人"))
+        for request in (base, variant):
+            initial = compile_prompt("image", request)
+            prompt = initial["prompt"]
+            self.assertRegex(prompt, r"(?s)左格：.*穿戴.*中格：3至5名.*完整体态.*右格：.*远景")
+            self.assertIn("十二人", prompt)
+            self.assertNotRegex(prompt, r"纯白|#FFFFFF")
+            self.assertEqual(initial["acceptance_status"], "NOT_ACCEPTED")
+            if request is variant:
+                self.assertEqual(initial["master_dependency_status"], "DECLARED_ONLY")
+                self.assertIn("沿用其背景和光影", prompt)
+            else:
+                self.assertIn("浅灰背景与柔光", prompt)
+            for prefix, active in (("@fixed middle ", True), ("@base style ", request is base),
+                                   ("@derive inherit ", request is variant)):
+                changed = source.replace(prefix, prefix + "探针。")
+                with patch("production_templates.resource", return_value=dict(entry, content=changed)):
+                    result = compile_prompt("image", request)
+                    self.assertEqual(result["prompt"].count("探针"), int(active))
+                    self.assertEqual(result["sha256"] != initial["sha256"], active)
+            broken = "\n".join(line.replace(" left middle right", " left right")
+                               for line in source.splitlines() if not line.startswith("@fixed middle "))
+            with patch("production_templates.resource", return_value=dict(entry, content=broken)):
+                with self.assertRaises(ConfigError) as error:
+                    compile_prompt("image", request)
+                self.assertEqual(error.exception.code, "TEMPLATE_CONTRACT_DRIFT")
+            self.assertEqual(compile_prompt("image", request), initial)
+        for refs, code in [([], "DERIVATIVE_REFERENCE_REQUIRED"),
+                           ([dict(ref, asset_id="其他")], "DERIVATIVE_MASTER_REQUIRED")]:
+            with self.assertRaises(ConfigError) as error:
+                compile_prompt("image", dict(variant, references=refs))
+            self.assertEqual(error.exception.code, code)
+        self.assertEqual(compile_prompt("image", variant), initial)
+
     def call(self, *args):
         p = subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"),
                             "template", *args], capture_output=True, text=True, encoding="utf-8")

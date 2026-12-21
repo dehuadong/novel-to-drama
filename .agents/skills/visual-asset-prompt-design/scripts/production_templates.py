@@ -13,14 +13,13 @@ OPTIONAL = {
 IDS = {"CHAR-8", "CHAR-4", "SCENE-MASTER", "SCENE-5", "PROP-1", "PROP-4", "GROUP-3", "WHITE-EMPTY", "WHITE-BLOCK"}
 
 
-LEGACY = {"GROUP-3"}
 BACK_POSITIONS = ("右上", "左下")
 BACK_CONTROL = next(iter(OPTIONAL["PROP-4"]))
 SURFACE = "n2d-p10-white-fixed"
 CONTROL = re.compile(r"@(?:layout|order|base|derive|fixed|use|choice|back)(?![a-z0-9-])")
 
 
-def validate_slots(values, slots, optional=(), *, derivative=False, layout=False):
+def validate_slots(values, slots, optional=(), *, derivative=False):
     """Report only differences from the active template or derivative contract."""
     issues = {}
     for key in slots:
@@ -35,7 +34,7 @@ def validate_slots(values, slots, optional=(), *, derivative=False, layout=False
             issues[key] = "blank"
         elif "〔" in value or "〕" in value:
             issues[key] = "placeholder"
-        elif layout and CONTROL.search(value):
+        elif CONTROL.search(value):
             issues[key] = "layout-control"
     extra = sorted(set(values) - set(slots))
     issues.update(dict.fromkeys(extra, "unexpected"))
@@ -128,6 +127,7 @@ def _layout(template_id):
     required_fixed = {
         "PROP-1": ("view", "studio", "framing", "exclusions"),
         "PROP-4": ("view", "studio", "front", "consistency", "exclusions"),
+        "GROUP-3": ("view", "left", "middle", "right", "exclusions"),
         "CHAR-4": ("studio",),
         "CHAR-8": ("studio",),
         "SCENE-MASTER": ("view", "geometry", "exclusions"),
@@ -186,22 +186,18 @@ def _layout_digest(template_id, mode, parts, slots):
 
 
 def _base(template_id, layout):
-    if layout:
-        body = _render(layout["base"])
-    else:
-        body = _body(resource("n2d-p10-tpl-" + template_id.lower()))
+    body = _render(layout["base"])
     slots = SLOT.findall(body)
     optional = OPTIONAL.get(template_id, set())
-    if not optional.issubset(slots) or (layout and (not slots or len(slots) != len(set(slots)))):
+    if not optional.issubset(slots) or not slots or len(slots) != len(set(slots)):
         raise ConfigError("TEMPLATE_CONTRACT_DRIFT", template_id)
-    fields = [{"name": s, "required": s not in optional} for s in dict.fromkeys(slots)]
-    digest = (_layout_digest(template_id, "base", layout["base"], fields) if layout
-              else hashlib.sha256(body.encode()).hexdigest())
+    fields = [{"name": s, "required": s not in optional} for s in slots]
+    digest = _layout_digest(template_id, "base", layout["base"], fields)
     return {"template_id": template_id, "sha256": digest, "slots": fields}, body
 
 
 def _checked_prompt(template_id, prompt):
-    if template_id not in LEGACY and (CONTROL.search(prompt) or "〔" in prompt or "〕" in prompt):
+    if CONTROL.search(prompt) or "〔" in prompt or "〕" in prompt:
         raise ConfigError("TEMPLATE_CONTRACT_DRIFT", template_id + ": unresolved control")
     return prompt
 
@@ -209,7 +205,7 @@ def _checked_prompt(template_id, prompt):
 def compile_template(template_id, values=None):
     if template_id not in IDS:
         raise ConfigError("UNKNOWN_TEMPLATE", template_id)
-    layout = None if template_id in LEGACY else _layout(template_id)
+    layout = _layout(template_id)
     result, body = _base(template_id, layout)
     slots = [field["name"] for field in result["slots"]]
     optional = OPTIONAL.get(template_id, set())
@@ -217,7 +213,7 @@ def compile_template(template_id, values=None):
         return result
     if not isinstance(values, dict):
         raise ConfigError("INVALID_TEMPLATE_VALUES", template_id)
-    validate_slots(values, slots, optional, layout=bool(layout))
+    validate_slots(values, slots, optional)
     control_slot = BACK_CONTROL if template_id == "PROP-4" else None
     if control_slot:
         target = _select(template_id, values.get(control_slot), "values." + control_slot)
@@ -238,30 +234,19 @@ def derivative_constraints(template_id, back_view_slot=None):
     if template_id not in IDS:
         raise ConfigError("UNKNOWN_TEMPLATE", template_id)
     target = _select(template_id, back_view_slot, "back_view_slot")
-    if template_id not in LEGACY:
-        return _render(_layout(template_id)["derivative"], target)
-    constraints = {
-        "GROUP-3": "16:9横版三格横排：代表成员穿戴细节、3至5名代表成员完整体态、群体远景。保持所附群体未指定改变的制式特征，远景按指定实际群体规模表现，成员自然不同，不复制同一张脸，无剧情背景、额外格或文字。",
-    }
-    return constraints[template_id]
+    return _render(_layout(template_id)["derivative"], target)
 
 
 def compile_derivative(template_id, required, values, back_view_slot):
-    layout = None if template_id in LEGACY else _layout(template_id)
+    layout = _layout(template_id)
     base, _ = _base(template_id, layout)
     if BACK_CONTROL in values:
         raise invalid_back_view("values." + BACK_CONTROL, values[BACK_CONTROL])
-    validate_slots(values, required, derivative=True, layout=bool(layout))
+    validate_slots(values, required, derivative=True)
     slots = [{"name": key, "required": True} for key in required]
-    if layout:
-        target = _select(template_id, back_view_slot, "back_view_slot")
-        fixed = _render(layout["derivative"], target)
-        digest = _layout_digest(template_id, "derivative", layout["derivative"], slots)
-    else:
-        fixed = derivative_constraints(template_id, back_view_slot)
-        digest = _digest({"base_template_sha256": base["sha256"],
-                          "constraints": derivative_constraints(template_id), "slots": slots,
-                          "optional_controls": {}})
+    target = _select(template_id, back_view_slot, "back_view_slot")
+    fixed = _render(layout["derivative"], target)
+    digest = _layout_digest(template_id, "derivative", layout["derivative"], slots)
     prompt = "\n".join((fixed, *(values[key].strip() for key in required)))
     return {"template_id": template_id, "base_template_sha256": base["sha256"], "sha256": digest,
             "slots": slots, "prompt": _checked_prompt(template_id, prompt), "semantic_status": "NEEDS_REVIEW"}
