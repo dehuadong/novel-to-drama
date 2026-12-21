@@ -424,7 +424,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             7: ("母题", "变奏", "连续性错误", "字面事实"),
             8: ("类型混合", "平静收束", "漂移", "兑现"),
             9: ("可听范围", "呼唤", "误判", "合读"),
-            10: ("顺读与反读", "茶叶托给信使", "第一场插入拆包镜", "非缺陷反证"),
+            10: ("顺读与反读", "封包", "擅加拆包", "非缺陷反证"),
         }
         self.assertEqual(set(cases), set(range(1, 11)))
         for number, (concept, positive, negative, oracle) in cases.items():
@@ -437,6 +437,36 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 self.assertIn(oracle, body)
                 self.assertRegex(body, r"(?m)^## 1\.")
                 self.assertRegex(body, r"(?m)^## (?:[2-9]|10)\.")
+
+    def test_dir_review_distinguishes_access_to_contents_from_purpose(self):
+        review = re.sub(r"\s+", "", resource("n2d-p11-dir-m10")["content"])
+        header = "|前场可见证据|观众对内物的认识|信使对内物的认识|"
+        self.assertIn(header, review)
+        cases = review.split(header, 1)[1].split("##", 1)[0]
+        self.assertRegex(cases, r"\|仅见封包[^|]*均未见装包\|未知\|未知\|")
+        self.assertRegex(cases, r"\|仅观众[^|]*装入[^|]*同一包[^|]*信使随后才到\|已知\|未知\|")
+        self.assertRegex(cases, r"用途[^。]*(?:不能|不得|不可)反推内物未知")
+        self.assertRegex(cases, r"伙计没有读条依据[^。]*(?:不能|不得|不可)认定他知道条件")
+        self.assertRegex(review, r"辨认[^。]*印记后交付")
+        self.assertRegex(review, r"不可提前易手")
+        self.assertRegex(review, r"画外呼唤[^。]*听者有反应")
+
+    def test_dir_review_keeps_readonly_evidence_and_repair_separate(self):
+        review = resource("n2d-p11-dir-m10")["content"]
+        matrix = review.partition("## 3.")[2].partition("## 4.")[0]
+        criteria = [row for row in matrix.splitlines() if row.startswith("|")][2:]
+        self.assertEqual(len(criteria), 8)
+        for row in criteria:
+            self.assertEqual(row.count("|"), 3)
+            self.assertTrue(all(cell.strip() for cell in row.strip("|").split("|")))
+        flat = re.sub(r"\s+", "", review)
+        self.assertRegex(flat, r"诊断与独审只读[^。]*(?:不改|禁止修改|不得修改)被审稿")
+        self.assertIn("独立`professional_review`", flat)
+        self.assertRegex(flat, r"仅经用户明确授权才改原场稿[^。]*重开权")
+        self.assertIn("修订不登记为只读证据", flat)
+        self.assertRegex(flat, r"origin_locator`返回原任务")
+        self.assertRegex(flat, r"projectaffected.*原判据复验.*完成边界续接")
+        self.assertIn("references/output-templates-and-artifact-mapping.md#N2D-P11-DIR-OUTPUT-TEMPLATES", flat)
 
     def test_dir_knowledge_changes_require_evidence_for_each_observer(self):
         focus, info, tension = (re.sub(r"\s+", "", resource(f"n2d-p11-dir-m{n:02d}")["content"])

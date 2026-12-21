@@ -71,6 +71,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
             "narrative-time-and-space.md": {1, 2, 3},
             "visual-narrative-and-rhetoric.md": {1, 2, 3, 5, 6},
             "genre-and-medium-strategy.md": {1, 4, 6},
+            "narrative-review-and-cases.md": set(range(1, 10)),
         }
         for name, numbers in required.items():
             with self.subTest(source=name):
