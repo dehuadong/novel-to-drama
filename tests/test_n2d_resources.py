@@ -784,6 +784,7 @@ class ResourceTests(unittest.TestCase):
                     "identity_master_state": state})["resources"]}
                 self.assertIn("n2d-p10-tpl-char-8", loaded)
                 self.assertEqual("n2d-p10-tpl-char-4" in loaded, state == "planned")
+                self.assertNotIn("n2d-p10-white-fixed", loaded)
 
     def test_model_capability_field_evidence_contract(self):
         from production_resources import model_capability, _validate_capability_evidence

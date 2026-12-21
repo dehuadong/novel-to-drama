@@ -13,7 +13,7 @@ OPTIONAL = {
 IDS = {"CHAR-8", "CHAR-4", "SCENE-MASTER", "SCENE-5", "PROP-1", "PROP-4", "GROUP-3", "WHITE-EMPTY", "WHITE-BLOCK"}
 
 
-LEGACY = {"CHAR-4", "CHAR-8", "SCENE-MASTER", "SCENE-5", "PROP-1", "PROP-4", "GROUP-3"}
+LEGACY = {"SCENE-MASTER", "SCENE-5", "PROP-1", "PROP-4", "GROUP-3"}
 SURFACE = "n2d-p10-white-fixed"
 CONTROL = re.compile(r"@(?:layout|order|base|derive|fixed|use|choice|back)(?![a-z0-9-])")
 
@@ -56,7 +56,7 @@ def _body(entry):
 
 
 def _layout(template_id):
-    """Resolve both modes once. The registry supplies a single leaf dependency."""
+    """Resolve both modes once, using only the dependencies for the selected template."""
     def reject(detail):
         raise ConfigError("TEMPLATE_CONTRACT_DRIFT", f"{template_id}: {detail}")
 
@@ -69,13 +69,17 @@ def _layout(template_id):
             or entry.get("anchor") != "N2D-P10-TPL-" + template_id):
         reject("layout version or anchor")
     deps = entry.get("resolved_dependencies", [])
-    if (entry.get("dependencies") != [SURFACE] or len(deps) != 1
-            or deps[0].get("id") != SURFACE or deps[0].get("dependencies")
-            or deps[0].get("anchor") != "N2D-P10-WHITE-FIXED"):
-        reject(SURFACE)
-    surface = _body(deps[0]).strip()
-    if len(surface.splitlines()) != 1 or surface.startswith("@"):
-        reject(SURFACE)
+    surface = None
+    if template_id in ("WHITE-EMPTY", "WHITE-BLOCK"):
+        if (entry.get("dependencies") != [SURFACE] or len(deps) != 1
+                or deps[0].get("id") != SURFACE or deps[0].get("dependencies")
+                or deps[0].get("anchor") != "N2D-P10-WHITE-FIXED"):
+            reject(SURFACE)
+        surface = _body(deps[0]).strip()
+        if len(surface.splitlines()) != 1 or surface.startswith("@"):
+            reject(SURFACE)
+    elif entry.get("dependencies") or deps:
+        reject("unexpected dependency")
     parts, orders = {}, {}
     for line in lines[1:]:
         if not line.strip():
@@ -92,15 +96,17 @@ def _layout(template_id):
         if key in parts:
             reject(key)
         if kind == "use":
-            if key != "surface" or value != SURFACE:
+            if surface is None or key != "surface" or value != SURFACE:
                 reject(key)
             value = surface
         literal = SLOT.sub("", value) if kind == "base" else value
         if not value.strip() or "@" in value or "〔" in literal or "〕" in literal:
             reject(key)
         parts[key] = (kind, value)
-    if "surface" not in parts or parts["surface"][0] != "use":
+    if surface is not None and parts.get("surface", (None,))[0] != "use":
         reject("surface")
+    if template_id in ("CHAR-4", "CHAR-8") and parts.get("studio", (None,))[0] != "fixed":
+        reject("studio")
     result = {}
     for mode, private in (("base", "base"), ("derivative", "derive")):
         keys = orders.get(mode, [])
@@ -183,8 +189,6 @@ def derivative_constraints(template_id, back_view_slot=None):
             raise ConfigError("INVALID_BACK_VIEW_SLOT", str(back_view_slot))
         return "\n".join(text for _, text in _layout(template_id)["derivative"])
     constraints = {
-        "CHAR-4": "16:9横版四格横向并排：面部特写、正面全身、90度侧面全身、背面全身。背景固定为纯白无缝背景（#FFFFFF），采用柔和、均匀的中性棚拍照明，不继承参考图中的其他背景颜色或光线。保持所附人物身份及未指定改变的体态和造型。仅面部特写清晰表现五官，正侧全身格自然弱化五官，背面不见脸；全身格等尺度、头鞋对齐、完整入画；无其他人物、独立道具、文字或额外格。",
-        "CHAR-8": "3:2横版八格，左侧约58%为正面、90度侧面、背面三个等尺度完整全身视图，右侧约42%固定为五格局部特写：④前襟以上正面清晰面部特写，⑤发型轮廓与发质细节，⑥眼眸与眉眼微距，⑦双手与指节细节，⑧领口、配饰及衣料肌理细节。背景固定为纯白无缝背景（#FFFFFF），采用柔和、均匀的中性棚拍照明，不继承参考图中的其他背景颜色或光线。保持所附人物身份及未指定改变的造型；无其他人物、独立道具、文字或额外格。",
         "SCENE-MASTER": "16:9横版单幅无人场景，保持所附空间的固定拓扑、地标及未指定改变的材质。从指定可实现的机位朝指定地标观察，自然空间比例，不为展示盲区改变结构，无人物、人影、动物、分格、标记或水印。",
         "SCENE-5": "16:9横版五格，左侧约2/3为高角全景，右侧约1/3纵排正、背、左、右四个等高视图。保持所附空间拓扑及未指定改变的地标和材质，逐格按指定真实机位、方向及遮挡关系表现；同一世界坐标物理光源及状态一致，画面投影随观察方向变化，无人物、镜像、额外格或任意增删移位。",
         "PROP-1": "16:9横版单幅，仅一件完整居中道具。保持所附物体未指定改变的结构、比例和材质，继承所附参考的纯净中性背景、均匀照明，按指定标注策略保留固有铭文，无人手、人物、额外物体或拼格。",
