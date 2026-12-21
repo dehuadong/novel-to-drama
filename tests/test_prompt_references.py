@@ -10,6 +10,61 @@ from production_validation import check_prompt_references
 
 
 class PromptReferences(unittest.TestCase):
+    def test_m07_derivative_table_matches_compiler(self):
+        from production_compile import compile_prompt, master_contract
+        from production_resources import resource
+        from production_state import ConfigError
+        from production_templates import IDS
+
+        body = resource("n2d-p10-m07")["content"]
+        prefix = "N2D-P10-TPL-"
+        rows = [line.strip("|").split("|") for line in body.splitlines() if line.startswith("| " + prefix)]
+        self.assertCountEqual([row[0].strip() for row in rows], [prefix + name for name in IDS])
+        for row in rows:
+            name, extra, sources = (cell.strip() for cell in row)
+            template = name.removeprefix(prefix)
+            with self.subTest(template=template):
+                field, allowed = master_contract(template)
+                self.assertCountEqual(sources.split("、"), [prefix + key for key in allowed])
+                keys = [] if extra == "无" else extra.split("、")
+                values = dict(changes="局部变化", composition="完整入画")
+                values.update(dict.fromkeys(keys, "测试内容"))
+                self.assertEqual(len(values), 2 + len(keys))
+                ref = dict(asset="master", status="planned", template_id=sorted(allowed)[0],
+                           role="identity" if field == "identity_id" else "structure")
+                data = dict(schema_version=1, template_id=template, creation_mode="derivative",
+                            asset_id="entity", identity_id="person", references=[ref])
+                ref[field] = data[field]
+                compile_prompt("image", dict(data, values=values))
+                for key in values:
+                    incomplete = values.copy()
+                    del incomplete[key]
+                    with self.assertRaises(ConfigError) as error:
+                        compile_prompt("image", dict(data, values=incomplete))
+                    self.assertEqual(error.exception.code, "INVALID_DERIVATIVE_VALUES")
+                    self.assertEqual(error.exception.diagnostic["field"], "values." + key)
+
+    def test_char8_repair_preserves_identity_and_fixed_layout(self):
+        ref = dict(asset="face", role="identity", status="planned", template_id="CHAR-4", identity_id="A")
+        values = dict(changes="领口改为青布包边", composition="全身完整入画")
+        data = dict(schema_version=1, template_id="CHAR-8", creation_mode="derivative",
+                    identity_id="A", references=[ref], values=values)
+        for keys in [("detail_layout",), ("detail_targets",), ("detail_layout", "detail_targets")]:
+            with self.subTest(keys=keys):
+                bad = dict(values, **dict.fromkeys(keys, "指定特写"))
+                diag = self.image_cli(dict(data, values=bad), "INVALID_DERIVATIVE_VALUES")
+                self.assertEqual(diag["actual"], dict.fromkeys(keys, "unexpected"))
+                self.assertIn("N2D-P10-M02", diag["required_method"])
+                self.assertIn("N2D-P10-M10", diag["required_method"])
+        wrong = self.image_cli(dict(data, references=[dict(ref, identity_id="B")]), "IDENTITY_MASTER_REQUIRED")
+        self.assertIn("M07", wrong["required_method"])
+        result = self.image_cli(data)
+        self.assertEqual(result["identity_dependency_status"], "DECLARED_ONLY")
+        self.assertEqual(result["semantic_status"], "NEEDS_REVIEW")
+        self.assertIn(values["changes"], result["prompt"])
+        self.assertIn(values["composition"], result["prompt"])
+        self.assertEqual([c for c in result["prompt"] if c in "①②③④⑤⑥⑦⑧"], list("①②③④⑤⑥⑦⑧"))
+
     def image_cli(self, payload, error=None):
         import json
         import subprocess
