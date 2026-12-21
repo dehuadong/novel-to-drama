@@ -1,3 +1,4 @@
+import hashlib
 import json
 import re
 from anchor_utils import anchor_count, has_anchor, heading_anchors
@@ -2385,6 +2386,25 @@ class HorizontalDispatchTests(unittest.TestCase):
                     self.assertIn(f"N2D-P11-{pack}-T02", content)
                     self.assertIn("纯诊断不写回", content)
                     self.assertIn("恢复原任务", content)
+
+
+class SharedActionResourceTests(unittest.TestCase):
+    def test_method_and_template_cover_the_source_without_overlap(self):
+        method = resource("n2d-p11-combat-construction-and-load")
+        template = resource("n2d-p11-tpl-action")
+        source = (Path(__file__).resolve().parents[1] / ".agents/skills" / method["path"]).read_text(
+            encoding="utf-8")
+        body = method["content"]
+        self.assertEqual(method["path"], template["path"])
+        self.assertEqual(len(body + template["content"]), len(source))
+        self.assertEqual(body + template["content"], source)
+        self.assertLessEqual(len(body), 3998)
+        self.assertNotIn("### N2D-P11-TPL-ACTION", body)
+        self.assertNotRegex(source, r"来源迁移|覆盖追溯|Blob SHA|固定参考库")
+        # Pin the independent template including its LF terminator.
+        self.assertEqual(len(template["content"]), 614)
+        self.assertEqual(hashlib.sha256(template["content"].encode()).hexdigest(),
+                         "2c43a3c4a1c154d432306655914acb0ae576123d5984073a069911cc36f24398")
 
 
 class P11LegacyModuleCutoverTests(unittest.TestCase):
