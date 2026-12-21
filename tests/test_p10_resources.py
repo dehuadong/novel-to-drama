@@ -32,6 +32,18 @@ def p10_context(task_id, context=None):
 
 
 class P10Resources(unittest.TestCase):
+    def test_standing_color_method_reaches_design_and_review(self):
+        for key in ("N2D-P10-T04", "N2D-P10-T05"):
+            items = task(key, context=p10_context(key, dict(standing_white=True)))["resources"]
+            method, = [i["content"] for i in items if i["id"] == "n2d-p10-m08"]
+            self.assertIn("组色只限定分区色系", method)
+            self.assertIn("全图逐人唯一", method)
+            self.assertIn("图外逐人登记颜色、身份与所属分组", method)
+        path = ROOT / ".agents/skills/visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md"
+        supplement = path.read_text(encoding="utf-8").split("## 白模参考与状态增补", 1)[1]
+        self.assertIn("按 N2D-P10-M08", supplement)
+        self.assertNotIn("群体用灰白/组色", supplement)
+
     def test_scene_master_method_conditions_in_design_and_review(self):
         master = "n2d-p10-tpl-scene-master"
         for key in ("N2D-P10-T04", "N2D-P10-T05"):

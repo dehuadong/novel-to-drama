@@ -34,6 +34,36 @@ def inputs(name, mode):
 
 
 class WhiteLayoutTests(unittest.TestCase):
+    def test_empty_individual_and_grouped_positions(self):
+        groups = "西区两人，东区三人"
+        members = [("深蓝", "西门与西柱之间"), ("天蓝", "西柱与西窗之间"),
+                   ("朱红", "东门与东柱之间"), ("橙黄", "东柱与东窗之间"), ("玫红", "东窗与北桌之间")]
+        for mode in ("base", "derivative"):
+            empty = compile_prompt("image", inputs("WHITE-EMPTY", mode))["prompt"]
+            self.assertIn("无人偶", empty)
+            self.assertNotIn("逐人唯一颜色", empty)
+            for count, number in [(1, "一"), (5, "五")]:
+                with self.subTest(mode=mode, count=count):
+                    data = inputs("WHITE-BLOCK", mode)
+                    values = data["values"]
+                    positions = "，".join(f"{color}人偶站在{place}，身体与头朝北，望向北桌"
+                                         for color, place in members[:count])
+                    if mode == "base":
+                        values["总人数"] = number
+                        values[next(k for k in values if k.startswith("逐人唯一颜色"))] = positions
+                        if count == 5:
+                            values["必要群体分区人数"] = groups
+                    else:
+                        values.update(people_count=number + "人", blocking=positions + ("。" + groups if count == 5 else ""))
+                    result = compile_prompt("image", data)
+                    prompt = result["prompt"]
+                    self.assertIn(positions, prompt)
+                    self.assertEqual(groups in prompt, count == 5)
+                    self.assertIn(number + ("名" if mode == "base" else "人"), prompt)
+                    self.assertIn("纯白无缝背景", prompt)
+                    self.assertNotIn("图外", prompt)
+                    self.assertEqual(result["semantic_status"], "NEEDS_REVIEW")
+
     def test_render_and_mode_contracts(self):
         for name in WHITE:
             rid = "n2d-p10-tpl-" + name.lower()
