@@ -95,16 +95,7 @@ class StoryboardResourceTests(unittest.TestCase):
         for path in paths:
             text = path.read_text(encoding="utf-8")
             for name in forbidden:
-                checked = text
-                # Preserve the existing explicit source-attribution section after
-                # moving the formerly nested shared resource into references/.
-                if path.name == "combat-construction-and-load.md" and name == "dehuadong/manju-laoli-skill":
-                    before, marker, remainder = text.partition("## 12. 来源迁移与覆盖追溯")
-                    provenance, end, after = remainder.partition("## 13. 使用检查表")
-                    self.assertTrue(marker and end)
-                    self.assertIn(name, provenance)
-                    checked = before + after
-                self.assertNotIn(name, checked, f"{path.relative_to(ROOT)} contains {name}")
+                self.assertNotIn(name, text, f"{path.relative_to(ROOT)} contains {name}")
 
 
 class StoryboardStructureTests(unittest.TestCase):

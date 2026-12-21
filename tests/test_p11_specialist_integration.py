@@ -286,6 +286,44 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             "n2d-p11-fantasy-t01",
         } & ids(ordinary))
 
+    def test_shared_action_consumers_receive_the_method_and_only_one_template(self):
+        method = "n2d-p11-combat-construction-and-load"
+        template = "n2d-p11-tpl-action"
+        body = resource(method)["content"]
+        fields = resource(template)["content"]
+
+        def check(task_id, context, needs_method, needs_template):
+            with self.subTest(task=task_id, context=context):
+                rows = task(task_id, context=context)["resources"]
+                selected = [(r["id"], r["content"]) for r in rows if r["id"] in (method, template)]
+                expected = [(template, fields)] if needs_template else []
+                if needs_method:
+                    expected.append((method, body))
+                self.assertEqual(selected, expected)
+                if needs_method:
+                    self.assertEqual(body.count("- [ ] "), 7)
+                    for rule in ("不能省略唯一能解释结果的原因", "面板不授权切镜", "切镜不重置状态",
+                                 "不依赖该事实的工作继续", "按原判据复验", "恢复原任务"):
+                        self.assertIn(rule, body)
+
+        for number in (1, 2, 3):
+            for package in ("REAL", "MARTIAL", "FANTASY"):
+                task_id = f"N2D-P11-{package}-T{number:02}"
+                required = task_id == "N2D-P11-MARTIAL-T01"
+                for ctx in ({}, {"complex_action": False}):
+                    check(task_id, ctx, required, package != "FANTASY")
+                check(task_id, {"complex_action": True}, True, True)
+                if package == "MARTIAL":
+                    check(task_id, {"mixed_mechanism": True}, required, True)
+                    check(task_id, {"multi_person": True}, True, True)
+                elif package == "FANTASY":
+                    check(task_id, {"dynamic_cast": True}, False, True)
+                    check(task_id, {"long_take_battle": True}, True, True)
+                    check(task_id, {"protective_feedback": True}, False, False)
+                else:
+                    check(task_id, {"multi_person": True}, False, True)
+            check(f"N2D-P11-ACT-T{number:02}", {"action_template": True}, False, True)
+
     def test_action_and_vfx_templates_have_single_extractable_sources_and_real_consumers(self):
         registry = index(ROOT, "resource-registry.json", "resources")
         action = resource("n2d-p11-tpl-action")
