@@ -164,7 +164,7 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         if mode not in ("base", "derivative"):
             raise ConfigError("INVALID_CREATION_MODE", str(mode))
         if mode == "derivative":
-            result = compile_template(payload["template_id"])
+            from production_templates import compile_derivative
             values = payload["values"]
             specific = {
                 "CHAR-4": (),
@@ -177,20 +177,10 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
                 "WHITE-EMPTY": ("cutaway",),
                 "WHITE-BLOCK": ("people_count", "blocking", "prop_positions", "cutaway"),
             }
+            if payload["template_id"] not in specific:
+                raise ConfigError("UNKNOWN_TEMPLATE", payload["template_id"])
             required = ("changes", "composition") + specific[payload["template_id"]]
-            from production_templates import validate_slots, derivative_constraints
-            validate_slots(values, required, derivative=True)
-            result["slots"] = [{"name": key, "required": True} for key in required]
-            fixed = derivative_constraints(payload["template_id"], payload.get("back_view_slot"))
-            import hashlib
-            import json
-            result["base_template_sha256"] = result["sha256"]
-            contract = {"base_template_sha256": result["base_template_sha256"],
-                        "constraints": derivative_constraints(payload["template_id"]), "slots": result["slots"],
-                        "optional_controls": {"back_view_slot": ["右上", "左下"]} if payload["template_id"] == "PROP-4" else {}}
-            result["sha256"] = hashlib.sha256(json.dumps(contract, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
-            result["prompt"] = "\n".join((fixed, *(values[key].strip() for key in required)))
-            result["semantic_status"] = "NEEDS_REVIEW"
+            result = compile_derivative(payload["template_id"], required, values, payload.get("back_view_slot"))
         else:
             result = compile_template(payload["template_id"], payload["values"])
         result["creation_mode"] = mode

@@ -138,6 +138,8 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config 
 
 ## 机械装配入口
 
+白模模板与共用依赖必须一并读取。以 `@layout` 开头的围栏是装配源码，基础稿与衍生稿均只复制编译结果的 prompt。核对实际正文是否呈现共用要求、所选模式与本次空间事实。缺片段、登记不一致或残留指令时回模板维护方，禁止用变量补写固定项或退回旧稿。变更后按原模式和目标复验摘要与正文，保留版本证据。
+
 N2D-P10-T03、N2D-P10-T04 对已选固定模板先解析实际技能安装目录，再执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID>` 查询变量契约，再依据实际调用的专业模块填写变量 JSON，执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID> --input <变量文件>`。短ID为模板锚点去掉 N2D-P10-TPL- 前缀后的部分。纯数据开发夹具入口为 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile image --input FILE`；作品项目统一使用已登记的 MD/JSON 对，调用 `compile image --config FILE --workline WL --artifact ARTIFACT_ID --record TARGET_ID`。纯数据请求包含 schema_version=1、template_id、values及在已规划参考时提供的references（沿用prompt-check引用契约）；原template入口保持兼容。使用返回的 prompt 作为独立正文候选，模板摘要与变量记录留在正文外。可选参考句无参考时省略，有计划参考时不得声称实际素材已挂载。PROP-4 背面替换变量填写实际选定的右上或左下格位，不追加第五格；其他布局需求先按专业规范复核，不擅自扩大编译器支持范围。静态特效不强制使用固定模板；独立静态特效编译请求使用 schema_version=1、asset_type=static_vfx、prompt；仅在已规划参考时提供 references。风格选型、证据及来源字段按 N2D-STYLE-TRANSLATE 执行，均留在正文外。
 
 N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实，执行 N2D-P10-M07 的引用与独立复制检查；机械成功不代表专业验收。WHITE-EMPTY 与 WHITE-BLOCK 均属 P10-T04/T05，`storyboard-development`、`scene-blocking-design` 与 `cinematography-design` 只提供空间调度与入口站位事实，不另写图像提示词。
