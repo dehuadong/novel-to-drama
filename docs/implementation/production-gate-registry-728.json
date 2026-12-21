@@ -437,6 +437,84 @@
       "judgement": "hard",
       "responsible_owner": "shot-prompt-design",
       "required_method": "read N2D-P12-M05 and translate source facts using @图片N aliases; preserve sourced dialogue and review the delivered text independently"
+    },
+    {
+      "gate_id": "P10-WHITE-STYLE",
+      "codes": [
+        "WHITE_MODEL_STYLE_TRANSLATION"
+      ],
+      "requirement_source": "visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "按 N2D-P10-M08 和所选白模模板核对 style_translation，仅保留有正文依据的 reference_roles 或 negative_constraints，修正原目标后重跑图像编译并专业复核。",
+      "judgement": "hard",
+      "audit_id": "P10-774",
+      "implementation": "production_compile.compile_prompt",
+      "tests": "tests/test_n2d_templates.py::test_white_style_failure_routes_to_asset_method_and_recompiles"
+    },
+    {
+      "gate_id": "P10-WHITE-DELIVERY",
+      "codes": [
+        "WHITE_BLOCK_REQUIRED"
+      ],
+      "requirement_source": "visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "按 N2D-P10-T04 核对触发场和已登记目标，缺导演事实回 N2D-P11-T02，缺目标按 N2D-P10-M08 补稿登记。不得取消触发，按 N2D-P10-T05 复验后恢复原任务。",
+      "judgement": "hard",
+      "audit_id": "P10-774",
+      "implementation": "production_records.validate_state_pairs",
+      "tests": "tests/test_p12_deliverable_contract.py::test_missing_required_white_delivery_routes_to_p10"
+    },
+    {
+      "gate_id": "P12-WHITE-ENTRY-TYPE",
+      "codes": [
+        "WHITE_BLOCK_ENTRY_TYPE_MISMATCH"
+      ],
+      "requirement_source": "shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "按 N2D-P12-M06 核对该段 entry_span_id 和 entry_white_ref，已登记匹配目标时修正本段引用及接线。缺目标回 N2D-P10-T04，缺导演事实回 N2D-P11-T02，复验后重编原段。",
+      "judgement": "hard",
+      "audit_id": "P10-774",
+      "implementation": "production_records.require_matching_white",
+      "tests": "tests/test_p12_deliverable_contract.py::test_white_block_hard_trigger_missing_entry_is_rejected"
+    },
+    {
+      "gate_id": "P11-WHITE-ENTRY-STATE",
+      "codes": [
+        "WHITE_BLOCK_ENTRY_STATE_MISMATCH"
+      ],
+      "requirement_source": "storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07",
+      "responsible_owner": "storyboard-development",
+      "required_method": "先按 N2D-P11-M07 核对入口、前置事件与镜相位，仅确认导演事实有误才按授权回 N2D-P11-T02 修正。事实有效时按 N2D-P12-M06 查错引；缺匹配目标回 N2D-P10-T04 增补登记。不得回改有效事实迁就旧图，复验后重编原段。",
+      "judgement": "hard",
+      "audit_id": "P10-774",
+      "implementation": "production_records.require_matching_white",
+      "tests": "tests/test_p12_deliverable_contract.py::test_white_block_wrong_entry_state_is_rejected; tests/test_p12_deliverable_contract.py::test_wb06_supplement_and_resume_original_segment"
+    },
+    {
+      "gate_id": "P12-WHITE-TRIGGERS",
+      "codes": [
+        "WHITE_BLOCK_TRIGGER_LOST"
+      ],
+      "requirement_source": "shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "按 N2D-P12-M06 核对原场已确认的 trigger_codes 与各段入口，补齐遗漏的触发依据和匹配引用，禁止关闭触发，重编原段。",
+      "judgement": "hard",
+      "audit_id": "P10-774",
+      "implementation": "production_records.validate_links",
+      "tests": "tests/test_p12_deliverable_contract.py::test_wb06_supplement_and_resume_original_segment"
+    },
+    {
+      "gate_id": "P12-WHITE-WIRING",
+      "codes": [
+        "WHITE_BLOCK_WIRING_MISSING"
+      ],
+      "requirement_source": "shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "按 N2D-P12-M06 核实 entry_white_ref，再按 N2D-P12-M03 同步 reference_plan 和人读接线单的实际目标、图号与职责，重编原段。",
+      "judgement": "hard",
+      "audit_id": "P10-774",
+      "implementation": "production_records.validate_links",
+      "tests": "tests/test_p12_deliverable_contract.py::test_wb06_supplement_and_resume_original_segment"
     }
   ]
 }
