@@ -83,6 +83,21 @@ class P10Resources(unittest.TestCase):
                     self.assertIn("N2D-P10-WHITE-CHECK", body)
                     self.assertIn("P10-T04/T05", body)
 
+    def test_white_surface_is_loaded_once_and_only_with_white_templates(self):
+        key = "n2d-p10-white-fixed"
+        surface = resource(key)["content"]
+        for tid in ("N2D-P10-T04", "N2D-P10-T05"):
+            for empty, standing in ((False, False), (True, False), (False, True), (True, True)):
+                context = p10_context(tid, dict(empty_white=empty, standing_white=standing))
+                rows = task(tid, context=context)["resources"]
+                self.assertEqual([r["content"] for r in rows if r["id"] == key],
+                                 [surface] if empty or standing else [])
+                ids = [r["id"] for r in rows]
+                for row in rows:
+                    if row["id"].startswith("n2d-p10-tpl-white-"):
+                        self.assertLess(ids.index(key), ids.index(row["id"]))
+                        self.assertEqual(row["content"], resource(row["id"])["content"])
+
     def test_p11_white_block_reads_standing_rules_directly(self):
         cases = [("N2D-P11-T02", "complex_space")]
         cases.extend((f"N2D-P11-{pack}-T0{n}", "white_block")

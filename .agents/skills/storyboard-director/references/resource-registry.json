@@ -222,17 +222,28 @@
       "anchor": "N2D-P10-TPL-PROP-4"
     },
     {
+      "id": "n2d-p10-white-fixed",
+      "path": "visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "1",
+      "anchor": "N2D-P10-WHITE-FIXED"
+    },
+    {
       "id": "n2d-p10-tpl-white-empty",
       "path": "visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
+      "layout": 1,
+      "dependencies": ["n2d-p10-white-fixed"],
       "anchor": "N2D-P10-TPL-WHITE-EMPTY"
     },
     {
       "id": "n2d-p10-tpl-white-block",
       "path": "visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
+      "layout": 1,
+      "dependencies": ["n2d-p10-white-fixed"],
       "anchor": "N2D-P10-TPL-WHITE-BLOCK"
     },
     {
