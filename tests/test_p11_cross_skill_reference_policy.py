@@ -62,6 +62,27 @@ def anchor_count(text, anchor):
 
 
 class P11CrossSkillReferencePolicyTests(unittest.TestCase):
+    def test_act_dialogue_and_emotion_bind_budget_to_shot_not_parent(self):
+        refs = SKILL_ROOT / "storyboard-director/references"
+        registry = json.loads((refs / "resource-registry.json").read_text(encoding="utf-8"))
+        targets = {r["id"]: r["path"] + "#" + r["anchor"] for r in registry["resources"] if r.get("anchor")}
+        prefix = "acting-performance-design/references/"
+        for number in (3, 4):
+            path = targets[f"n2d-p11-act-m{number:02d}"].split("#")[0]
+            text = (SKILL_ROOT / path).read_text(encoding="utf-8")
+            for other in set(range(1, 7)) - {number}:
+                self.assertIn(targets[f"n2d-p11-act-m{other:02d}"].removeprefix(prefix), text)
+            extra = "block-m04" if number == 3 else "tpl-action"
+            for key in ("tpl-beat", "tpl-state", "world-state-contract", "m07",
+                        "professional-review-contract", extra):
+                self.assertIn(targets["n2d-p11-" + key], text)
+            budget = [part for part in text.split("\n\n") if "shot_template" in part]
+            self.assertEqual(len(budget), 1)
+            self.assertIn(targets["n2d-p11-tpl-shot"], budget[0])
+            self.assertIn("外部单取", budget[0])
+            self.assertNotRegex(text, r"(?<!#)N2D-P11-(?:M\d+|TPL-[A-Z]+)\b")
+
+
     def test_act_core_and_profile_link_to_the_registered_methods(self):
         root = SKILL_ROOT / "acting-performance-design/references"
         refs = SKILL_ROOT / "storyboard-director/references"

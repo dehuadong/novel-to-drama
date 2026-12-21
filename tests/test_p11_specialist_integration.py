@@ -19,6 +19,34 @@ def ids(result):
 class P11SpecialistIntegrationTests(unittest.TestCase):
     """End-to-end contracts through the production task/resource assembler."""
 
+    def test_act_dialogue_and_emotion_content_across_consumers(self):
+        dialogue, emotion = "n2d-p11-act-m03", "n2d-p11-act-m04"
+        shot = "n2d-p11-tpl-shot"
+        sources = {key: resource(key)["content"] for key in (dialogue, emotion, shot)}
+        self.assertIn("发音字数", sources[shot])
+        self.assertIn("重叠动作不重复计时", sources[shot])
+        for owner in ("ACT", "BLOCK", "EDIT", "REAL", "MARTIAL", "FANTASY"):
+            if owner == "ACT":
+                keys = ("dialogue_or_listening", "emotional_arc_or_choreography")
+            else:
+                keys = ("acting_dialogue", "acting_emotion" if owner in ("BLOCK", "EDIT") else "acting_reaction")
+            for number in range(1, 4):
+                tid = f"N2D-P11-{owner}-T{number:02d}"
+                for flags in ((False, False), (True, False), (False, True), (True, True)):
+                    context = dict(zip(keys, flags))
+                    expected = dict(zip((dialogue, emotion), flags))
+                    expected[shot] = owner in ("BLOCK", "EDIT", "REAL", "MARTIAL")
+                    for budget in ((False, True) if owner == "ACT" else (False,)):
+                        if budget:
+                            context["shot_template"] = True
+                            expected[shot] = True
+                        with self.subTest(task=tid, flags=flags, budget=budget):
+                            items = task(tid, context=context)["resources"]
+                            for key, required in expected.items():
+                                actual = [r["content"] for r in items if r["id"] == key]
+                                self.assertEqual(actual, [sources[key]] if required else [], key)
+
+
     def test_act_core_and_profile_reach_direct_and_external_consumers_intact(self):
         root = ROOT / ".agents/skills/acting-performance-design/references"
         core, profile = "n2d-p11-act-m01", "n2d-p11-act-m02"

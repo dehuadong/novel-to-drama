@@ -1151,6 +1151,34 @@ class ResourceTests(unittest.TestCase):
                     scene = task("N2D-P11-T02", context={"complex_space": complex_space})
                     self.assertEqual([r["content"] for r in scene["resources"] if r["id"] == rid], [expected])
 
+    def test_act_dialogue_and_emotion_keep_decision_boundaries(self):
+        for suffix, filename, criteria in (
+            ("m03", "dialogue-and-reaction.md", (
+                "说话人.*逐字保留.*标点.*复拼必须与原文一致", "内心声不能.*旁人听到",
+                "沉默不补词", "此前知情依据.*最早.*辨清姓名后才可.*已知来者可先准备",
+                "评估.*消化.*无外显.*保持", "听者不做说话人口型.*画外.*只接连续性",
+                "抢话.*原文.*关键词.*不添.*吞字", "并行动作不重复计时", "不删词",
+            )),
+            ("m04", "emotion-and-choreography.md", (
+                "高压对峙.*通读", "触发.*初反.*掩饰.*泄露.*控制变化.*余韵",
+                "突发冲击.*延迟消化.*克制到底.*反复控制.*喜悦.*反差",
+                "重叠区间只计一次.*转身另留时间.*急答不强插留白",
+                "非对抗演武.*实际交锋", "支撑脚.*眼神.*头颈.*躯干.*四肢",
+                "旋转.*轴.*支撑.*方向.*角度.*速度.*出口朝向.*间距",
+                "未换手.*仍由角色右手持灯.*不重举", "切镜.*不重置余态",
+            )),
+        ):
+            path = Path(__file__).resolve().parents[1] / ".agents/skills/acting-performance-design/references"
+            body = resource("n2d-p11-act-" + suffix)["content"]
+            self.assertEqual(body, (path / filename).read_text(encoding="utf-8"))
+            text = "".join(body.split())
+            for pattern in (*criteria, "未测只报预算", "镜内不足交.*storyboard-development",
+                            "诊断与独审只读原稿.*另登记证据.*明确授权修订必读",
+                            "更新版本.*projectaffected.*邻镜.*复验后返回原任务"):
+                with self.subTest(method=suffix, criterion=pattern):
+                    self.assertRegex(text, pattern)
+
+
     def test_act_conditional_resources_have_trigger_and_nontrigger_paths(self):
         cases = {
             "character_profile": "n2d-p11-act-m02",
