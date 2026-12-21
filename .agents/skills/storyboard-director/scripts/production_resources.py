@@ -537,6 +537,10 @@ def _capacity_review_resources(match):
 def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=None, decision_scope=None):
     entries = index(root, "task-definitions.json", "tasks")
     if task_id not in entries:
+        if isinstance(task_id, str) and task_id.endswith("#N2D-P10-T01") and "N2D-P10-T01" in entries:
+            raise ConfigError("TASK_NOT_FOUND", task_id, diagnostic={
+                "field": "task_id", "actual": task_id, "limit": "N2D-P10-T01",
+                "evidence": {"task_id": "N2D-P10-T01", "supplied": task_id}})
         raise ConfigError("TASK_NOT_FOUND", task_id)
     entry = entries[task_id]
     context = {} if context is None else context
@@ -554,6 +558,14 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     if unknown_context:
         raise ConfigError("INVALID_TASK_CONTEXT", ", ".join(unknown_context))
     for key, choices in entry.get("context_choices", {}).items():
+        if key in context and any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
+            continue
+        if task_id == "N2D-P10-T01" and key == "continuity_review":
+            missing = key not in context
+            raise ConfigError("CONTEXT_REQUIRED" if missing else "INVALID_CONTEXT", key, diagnostic={
+                "field": "context." + key, "actual": context.get(key), "limit": choices,
+                "actual_status": "missing" if missing else "reported",
+                "evidence": {"task_id": task_id, "key": key}})
         if key not in context:
             # Only explicitly reserved user choices keep the user-decision state.
             if key == "storyboard_artifact":
@@ -563,8 +575,7 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
                     "field": "context." + key, "actual_status": "missing", "limit": choices,
                     "evidence": {"task_id": task_id, "missing": key}})
             raise ConfigError("CONTEXT_REQUIRED", key)
-        if not any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
-            raise ConfigError("INVALID_CONTEXT", key)
+        raise ConfigError("INVALID_CONTEXT", key)
     for key, choices in entry.get("optional_context_choices", {}).items():
         if key in context and not any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
             raise ConfigError("INVALID_CONTEXT", key)

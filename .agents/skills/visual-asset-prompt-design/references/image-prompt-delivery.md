@@ -9,7 +9,9 @@
 
 以独立制作项目配置、实际工作线、用户明确指定的剧本路径及版本、本批范围为输入。初建库盘点完整作品；增量读取本批完整场景、相邻衔接、已有资产及补充资产。
 
-使用 storyboard-director 独立入口 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task `visual-asset-prompt-design/SKILL.md#N2D-P10-T01`` 获取完整资源；需要连续性复核时传入明确的 continuity_review 条件。使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context --config CONFIG --workline LINE` 读取实际剧本及已登记资产。当需要按稳定ID、别名或已确认场次查找既有资产时，必须使用同一入口的 project query，指定 --kind asset、alias、variant、image_target 或 required_assets；--id 指定实体或别名，--at 指定已确认场次。返回候选而非语义结论。未索引或歧义时读取实际相关源稿，不将空结果认作无资产。工具不可用时直接读取完整资源与实际源稿，注明机械查询未验证。
+先在 CONTEXT.json 中显式填写布尔值 continuity_review。需核对场景实体、数量、状态或跨场连续性时填 true，完整读取 N2D-P10-M06；确认均不涉及才填 false。执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P10-T01 --context CONTEXT.json`，核对并完整读取返回资源。
+
+使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context --config CONFIG --workline LINE` 读取实际剧本及已登记资产。当需要按稳定ID、别名或已确认场次查找既有资产时，必须使用同一入口的 project query，指定 --kind asset、alias、variant、image_target 或 required_assets；--id 指定实体或别名，--at 指定已确认场次。返回候选而非语义结论。未索引或歧义时读取实际相关源稿，不将空结果认作无资产。工具不可用时可手工查源，标记机械检查未验证。恢复后重跑原命令并核对结果，不得跳过必读资源或验收。
 
 ### 1.2 六类扫描与实体匹配
 

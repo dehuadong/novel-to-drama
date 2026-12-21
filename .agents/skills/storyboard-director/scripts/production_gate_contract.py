@@ -94,6 +94,16 @@ def error_diagnostic(operation, exc, data):
     owner = "visual-asset-prompt-design"
     refs = owner + "/references/"
     facts = getattr(exc, "diagnostic", {})
+    if operation == "task" and facts.get("evidence", {}).get("task_id") == "N2D-P10-T01":
+        reason = {"TASK_NOT_FOUND": "文档路径和锚点不能作为任务 ID。",
+                  "CONTEXT_REQUIRED": "缺少 continuity_review，无法确定是否装配连续性方法。",
+                  "INVALID_CONTEXT": "continuity_review 必须是布尔值。"}.get(code)
+        if reason:
+            return {**diag, **facts, "responsible_owner": owner, "reason": reason,
+                    "requirement_source": refs + "image-prompt-delivery.md#N2D-P10-M01",
+                    "required_method": "按 N2D-P10-M01 核对本批事实，在 CONTEXT.json 中显式填写 "
+                                       "continuity_review，不默认关闭。重跑 task N2D-P10-T01 --context CONTEXT.json，"
+                                       "核对 N2D-P10-M06 是否按条件装配并完整读取适用资源。"}
     if operation == "task" and code == "CONTEXT_REQUIRED" and facts.get("field") in (
             "context.standing_white", "context.empty_white"):
         task_id = facts["evidence"]["task_id"]
