@@ -60,7 +60,7 @@
 
 ## N2D-P10-TPL-SCENE-MASTER｜场景母版
 
-**场景模板编译规则**：空间事实、地标、材质及状态按 `scene-prop-vfx-assets.md` N2D-P10-M04，参考接线、差异正文及计划状态按 `image-prompt-delivery.md` N2D-P10-M07。按 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08 核对轴线与机位，母版按可实现的机位组织单幅空间。
+**场景模板编译规则**：空间事实、地标、材质及状态按 `scene-prop-vfx-assets.md` N2D-P10-M04，参考接线、差异正文及计划状态按 `image-prompt-delivery.md` N2D-P10-M07。母版按可实现的机位组织单幅空间。普通单空间仅做母版且未触发白模时，不调用 N2D-P10-M08。制作五宫格、涉及复杂空间或触发白模时，必须按 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08 核对轴线与机位。
 
 ```text
 @layout 1
