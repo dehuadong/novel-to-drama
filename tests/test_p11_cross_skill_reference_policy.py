@@ -62,12 +62,14 @@ def anchor_count(text, anchor):
 
 
 class P11CrossSkillReferencePolicyTests(unittest.TestCase):
-    def test_optics_and_motion_bind_each_other_and_the_shot_template(self):
+    def test_camera_specialties_bind_related_methods_and_the_shot_template(self):
         folder = SKILL_ROOT / "cinematography-design/references"
         registry = json.loads((SKILL_ROOT / "storyboard-director/references/resource-registry.json")
                               .read_text(encoding="utf-8"))["resources"]
         targets = {r["id"]: r for r in registry}
-        for number, links in ((3, (1, 2, 4, 5, 6, 7)), (4, (1, 2, 3, 5, 7))):
+        links_by_method = {3: (1, 2, 4, 5, 6, 7), 4: (1, 2, 3, 5, 7),
+                           5: (1, 2, 3, 4, 6, 7), 6: (2, 3, 5, 7)}
+        for number, links in links_by_method.items():
             source = targets[f"n2d-p11-cam-m{number:02d}"]
             body = (SKILL_ROOT / source["path"]).read_text(encoding="utf-8")
             for key in ["n2d-p11-tpl-shot", *(f"n2d-p11-cam-m{i:02d}" for i in links)]:

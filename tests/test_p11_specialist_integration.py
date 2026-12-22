@@ -134,6 +134,44 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                             task(tid, context=dict(off, **{key: invalid}))
                         self.assertEqual(error.exception.code, "INVALID_CONTEXT")
 
+    def test_framing_through_crowd_and_action_tasks(self):
+        folder = ROOT / ".agents/skills/cinematography-design/references"
+        framing = (folder / "composition-and-framing.md").read_text(encoding="utf-8")
+        cases = {"CAM": ("crowd_behavior",), "ACT": ("crowd_behavior",),
+                 "BLOCK": ("relationship_geometry", "crowd_behavior", "camera_composition"),
+                 "REAL": ("crowd_layout", "camera_framing"), "MARTIAL": ("multi_person", "camera_framing"),
+                 "FANTASY": ("battlefield", "long_take_battle", "camera_framing")}
+        for owner, keys in cases.items():
+            for key in keys:
+                for number in range(1, 4):
+                    with self.subTest(owner=owner, key=key, number=number):
+                        rows = task(f"N2D-P11-{owner}-T{number:02d}", context={key: True})["resources"]
+                        self.assertEqual([r["content"] for r in rows if r["id"] == "n2d-p11-cam-m05"], [framing])
+                        self.assertNotIn("n2d-p11-cam-m06", [r["id"] for r in rows])
+
+    def test_framing_and_light_preserve_conditional_exceptions(self):
+        context = {"composition_and_framing": True, "lighting_color_and_texture": True}
+        rows = task("N2D-P11-CAM-T03", context=context)["resources"]
+        bodies = {r["id"]: re.sub(r"\s+", "", r["content"]) for r in rows}
+        # Check selected directions in the assembled methods, not whether a shot actually works.
+        for rule in (
+            r"被挡(?:不等于|不代表|不能视为)离场",
+            r"前肩挡[^。]*?先[^。]*?(?:侧移|升降)",
+            r"遮罩未知[^。]*?(?:待证|待核)",
+            r"全程[^。]*?安全区[^。]*?可辨时(?:允许|可以|可)裁切",
+        ):
+            with self.subTest(rule=rule):
+                self.assertRegex(bodies["n2d-p11-cam-m05"], rule)
+        for rule in (
+            r"仅换机位[^。]*?世界光源(?:不动|不变|保持原位)",
+            r"只辨姿态[^。]*?可(?:以)?留黑",
+            r"须读眼神[^。]*?眼区无细节[^。]*?(?:不成立|不可用)",
+            r"(?:不得|禁止|不能)无源增灯",
+            r"切镜(?:不|不能|不得)重置介质",
+        ):
+            with self.subTest(rule=rule):
+                self.assertRegex(bodies["n2d-p11-cam-m06"], rule)
+
     def test_focus_and_motion_payloads_through_external_tasks(self):
         folder = ROOT / ".agents/skills/cinematography-design/references"
         optics = (folder / "optics-and-focus.md").read_text(encoding="utf-8")
