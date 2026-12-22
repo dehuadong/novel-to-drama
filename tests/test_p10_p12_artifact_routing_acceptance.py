@@ -117,6 +117,180 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
         f.rewrite("p12-video", md_text=f.md_text("p12-video").replace("茶棚木柱", "湿青砖、茶棚木柱"))
         return f, prompts
 
+    def signed_project(self):
+        import shutil
+        from test_production_acceptance_gates_728 import user_decision
+        f, prompts = self.figure_project()
+        config = json.loads(f.config.read_text(encoding="utf-8"))
+        config["scope"]["authorization_note"] = "fixture P10"
+        config["production_spec"]["video_model"] = dict(
+            model_key="seedance25", source="default_execution_path",
+            policy_ref="seedance25-v1", authorization_id="A")
+        f.config.write_text(json.dumps(config), encoding="utf-8")
+        scope = {"project": config["production_project_id"]}
+        f.state["decisions"].extend([
+            user_decision("A", "authorization", "fixture P10", scope),
+            user_decision("S", "scope", "all", scope),
+            user_decision("T", "storyboard_artifact", False, dict(scope, phase="P11", workline=WORKLINE)),
+        ])
+        f.save_state()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        live = Path(tmp.name) / "live"
+        shutil.copytree(f.root, live)
+        for phase in f.state["phases"][:3]:
+            phase.update(lifecycle="accepted", review_status="accepted")
+        self.update_project(f, live, staged=False)
+        return f, live, prompts
+
+    def update_project(self, f, live, *, staged=True, apply=True, error=None):
+        def snapshot():
+            return {p.relative_to(live): p.read_bytes() for p in live.rglob("*") if p.is_file()}
+        candidate = live.parent / "candidate.json"
+        candidate.write_text(json.dumps(f.state), encoding="utf-8")
+        before = snapshot()
+        proc = self.cli("update-state", "--config", live / f.config.name, "--input", candidate,
+                        *(["--staging-dir", f.root] if staged else []), *(["--apply"] if apply else []))
+        result = json.loads(proc.stdout)
+        self.assertEqual(proc.returncode, int(bool(error)), str(result)[:500])
+        if error:
+            self.assertEqual(result["code"], error, result)
+        if error or not apply:
+            self.assertEqual(before, snapshot())
+        else:
+            self.assertEqual(json.loads((live / "production-state.json").read_text(encoding="utf-8")), f.state)
+        return result
+
+    def revise_cast(self, f, revision, change=""):
+        cast = "p10-protagonists"
+        if change == "block":
+            f.rewrite(cast, mutate=lambda obj: obj["records"][1]["locator"].update(block=0))
+        elif change:
+            f.rewrite(cast, md_text=f.md_text(cast).replace("窄颌", change, 1))
+
+        # Keep even indirect consumers current so no stale edge masks the freeze check.
+        touched = {cast, "p10-inventory", "p13-voice", "p12-wiring", "p12-previs", "p12-video"}
+
+        def sync(value):
+            if isinstance(value, list):
+                for item in value:
+                    sync(item)
+            elif isinstance(value, dict):
+                if value.get("artifact_id") in touched and "scope" in value and "revision" in value:
+                    value["revision"] = revision
+                    if "sha256" in value:
+                        value["sha256"] = f.artifact(value["artifact_id"])["sha256"]
+                for item in value.values():
+                    sync(item)
+
+        for aid in sorted(touched):
+            f.rewrite(aid, mutate=sync, revision=revision)
+
+    def reopen(self, f, *phases):
+        from test_production_acceptance_gates_728 import user_decision
+        for item in f.state["phases"]:
+            phase = item["phase"]
+            if phase in phases:
+                before = deepcopy(item)
+                item.update(lifecycle="in_progress", review_status="not_started")
+                scope = dict(project=f.state["production_project_id"], workline=WORKLINE, phase=phase)
+                f.state["decisions"].append(user_decision(
+                    "R-" + phase, "reopen_" + phase, {"phase": phase, "from": before, "to": deepcopy(item)}, scope))
+
+    def test_frozen_consumer_protects_voice_but_not_an_unrelated_workline(self):
+        f, live, _ = self.signed_project()
+        # The voice producer is pending, but the signed segment consumes its records.
+        baseline = deepcopy(f.state)
+        f.rewrite("p13-voice", revision="r2")
+        refusal = self.update_project(f, live, error="ACCEPTED_STATE_CHANGED")
+        evidence = refusal["diagnostics"][0]["evidence"]
+        self.assertEqual(evidence["protected_phases"], ["P12"])
+        self.assertIn("p12-video", [item["artifact_id"] for item in evidence["affected"]])
+
+        # A multi-line config with a line-specific acceptance claim.
+        f.state = baseline
+        config = live / f.config.name
+        data = json.loads(config.read_text(encoding="utf-8"))
+        del data["scope"]["workline"]
+        config.write_text(json.dumps(data), encoding="utf-8")
+        scene = f.artifact("p10-scenes")
+        original = (live / scene["path"]).read_bytes()
+        asset = rec("OTHER", "asset", dict(asset_id="OTHER", category="scenes",
+                    template_id="SCENE-MASTER", reference_roles=[], source_refs=[]))
+        other = pair(f.root, "P10", scene["kind"], scene["artifact_id"], "scenes.md",
+                     [asset], wl="line-b")
+        f.state["artifacts"].append(other)
+        result = self.update_project(f, live)
+        self.assertEqual(result["result"]["change_plan"]["affected"],
+                         [{"workline": "line-b", "artifact_id": scene["artifact_id"]}])
+        self.assertEqual((live / scene["path"]).read_bytes(), original)
+        self.assertEqual((live / other["path"]).read_bytes(), (f.root / other["path"]).read_bytes())
+
+    def test_frozen_revision_matrix(self):
+        for change in ("", "〔脸型〕", "block", "窄颌，按@图99的场景母版绘制", "窄颌，按@图片99的场景母版绘制"):
+            with self.subTest(change=change):
+                f, live, _ = self.signed_project()
+                if change:
+                    self.revise_cast(f, "r1", change)
+                    self.update_project(f, live, error="ARTIFACT_REVISION_REQUIRED")
+                self.revise_cast(f, "r2")
+                for apply in (False, True):
+                    with self.subTest(apply=apply):
+                        result = self.update_project(f, live, apply=apply, error="ACCEPTED_STATE_CHANGED")
+                        evidence = result["diagnostics"][0]["evidence"]
+                        self.assertEqual(evidence["protected_phases"], ["P10", "P12"])
+                        self.assertEqual(len(evidence["changed"]), 6)
+                        for token in (WORKLINE, "p10-protagonists", "r1", "r2", "P12"):
+                            self.assertIn(token, result["message"])
+                self.update_project(f, live, staged=False, error="STAGED_PUBLICATION_REQUIRED")
+
+    def test_reopen_before_publication_and_recover_exact_deliverables(self):
+        f, live, prompts = self.signed_project()
+        from production_compile import compile_registered
+        config = live / f.config.name
+
+        def render(kind, artifact, record):
+            return compile_registered(kind, config, WORKLINE, artifact, record)[0]["prompt"]
+
+        video = render("video", "p12-video", "SEG000001")
+        original = f.md_text("p10-protagonists")
+        board = live / f.artifact("p11-board")["path"]
+        board_bytes = board.read_bytes()
+        registered = deepcopy(f.state["artifacts"])
+        self.reopen(f, "P10")
+        self.revise_cast(f, "r2", "〔脸型〕")
+        self.update_project(f, live, error="ACCEPTED_STATE_CHANGED")
+        # Reopen separately, using the live registration, not the candidate.
+        revised = f.state["artifacts"]
+        f.state["artifacts"] = registered
+        self.update_project(f, live, staged=False)
+        f.state["artifacts"] = revised
+        self.update_project(f, live, error="ACCEPTED_STATE_CHANGED")  # P12 still frozen
+        self.reopen(f, "P12")
+        self.update_project(f, live, error="ACCEPTED_STATE_CHANGED")
+        f.state["artifacts"] = registered
+        self.update_project(f, live, staged=False)
+        f.state["artifacts"] = revised
+        self.update_project(f, live, apply=False)
+        self.update_project(f, live)
+        pending = deepcopy(f.state["phases"])
+        for phase in f.state["phases"][:3]:
+            phase.update(lifecycle="accepted", review_status="accepted")
+        self.update_project(f, live, staged=False, error="ACCEPTANCE_GATE_FAILED")
+        f.state["phases"] = pending
+        f.rewrite("p10-protagonists", md_text=original)
+        self.revise_cast(f, "r3")
+        self.update_project(f, live)
+        for phase in f.state["phases"][:3]:
+            phase.update(lifecycle="accepted", review_status="accepted")
+        self.update_project(f, live, staged=False)
+        self.assertEqual(board.read_bytes(), board_bytes)
+        for expected, (aid, rid) in zip(prompts.values(), [
+                ("p10-scenes", "SCENE-1-T"), ("p10-protagonists", "CHAR-1-T"),
+                ("p10-protagonists", "CHAR-2-T"), ("p10-props", "PROP-1-T")], strict=True):
+            self.assertEqual(render("image", aid, rid), expected)
+        self.assertEqual(render("video", "p12-video", "SEG000001"), video)
+
     def test_four_figures_round_trip(self):
         f, prompts = self.figure_project()
         from production_compile import compile_registered

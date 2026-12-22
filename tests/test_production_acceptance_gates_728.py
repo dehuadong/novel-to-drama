@@ -538,6 +538,89 @@ class AcceptanceTransitionTests(unittest.TestCase):
                          'pending')
 
 
+    def test_change_plan_follows_old_and_new_grants_without_cross_line_leakage(self):
+        import shutil
+        from production_project import publication_impact
+        from production_state import Error
+        from test_n2d_registration_sharing import RegistrationSharingTests
+        f = RegistrationSharingTests()
+        self.addCleanup(f.doCleanups)
+        f.setUp()
+        f.asset["shared_with"] = ["b"]
+        f.source("b.md", {"id": "B", "kind": "storyboard", "uses": [dict(f.ref, shared=True)]})
+        original = copy.deepcopy(f.state)
+        with tempfile.TemporaryDirectory() as tmp:
+            backup = Path(tmp) / "old"
+            shutil.copytree(f.root, backup)
+            old_config = backup / f.config.name
+            f.source("b.md", {"id": "B", "kind": "storyboard", "uses": []})
+            f.asset["shared_with"] = []
+            source, consumer = ("a", "assets"), ("b", "boards")
+            isolated = (f.config, f.state)
+            linked = (old_config, original)
+            for left, right in ((linked, isolated), (isolated, linked), (isolated, isolated)):
+                with self.subTest(old=left[0], new=right[0]):
+                    expected = {source} if left == right else {source, consumer}
+                    self.assertEqual(publication_impact(*left, *right, {source}), expected)
+            f.board["depends_on"] = [{"artifact_id": "assets", "shared": True}]
+            with self.assertRaises(Error):
+                publication_impact(*isolated, *isolated, {source})
+            f.asset["shared_with"] = ["b"]
+            self.assertEqual(publication_impact(*isolated, *isolated, {source}), {source, consumer})
+
+    def test_reopened_publication_rechecks_live_source_and_rolls_back_failed_swap(self):
+        from unittest.mock import patch
+        from production_records import publish_pairs
+        from test_p10_p12_artifact_routing_acceptance import P10P12ArtifactRoutingAcceptanceTests
+        sample = P10P12ArtifactRoutingAcceptanceTests()
+        self.addCleanup(sample.doCleanups)
+        f, live, _ = sample.signed_project()
+        sample.reopen(f, "P10", "P12")
+        sample.update_project(f, live, staged=False)
+        sample.revise_cast(f, "r2")
+        preview = sample.update_project(f, live, apply=False)
+        self.assertFalse(preview["result"]["applied"])
+        md = live / f.artifact("p10-protagonists")["path"]
+        original = md.read_bytes()
+        md.write_bytes(original + b"changed")
+        sample.update_project(f, live, error="ARTIFACT_DIGEST_MISMATCH")
+        md.write_bytes(original)
+
+        def snapshot():
+            return {p.relative_to(live): p.read_bytes() for p in live.rglob("*") if p.is_file()}
+
+        before = snapshot()
+        rename = Path.rename
+        def fail_swap(path, target):
+            if target == live and path.name == live.name:
+                raise OSError("failed directory swap")
+            return rename(path, target)
+
+        with patch.object(Path, "rename", fail_swap), self.assertRaisesRegex(OSError, "failed directory swap"):
+            publish_pairs(live / f.config.name, f.state, f.root, apply=True)
+        self.assertEqual(snapshot(), before)
+        sample.update_project(f, live)
+
+    def test_withdrawal_after_reopen_is_saved_and_prevents_revision(self):
+        from test_p10_p12_artifact_routing_acceptance import P10P12ArtifactRoutingAcceptanceTests
+        sample = P10P12ArtifactRoutingAcceptanceTests()
+        self.addCleanup(sample.doCleanups)
+        f, live, _ = sample.signed_project()
+        sample.reopen(f, "P10", "P11", "P12")
+        sample.update_project(f, live, staged=False)
+        grant = next(d for d in f.state["decisions"] if d["key"] == "reopen_P10")
+        f.state["decisions"].append(dict(grant, decision_id="withdraw", value=None,
+                                         decided_at="2026-12-21T00:00:00Z"))
+        sample.update_project(f, live, staged=False)
+        sample.revise_cast(f, "r2")
+        refusal = sample.update_project(f, live, error="ACCEPTED_STATE_CHANGED")
+        self.assertIn("withdrawn", refusal["message"])
+        self.assertEqual(refusal["diagnostics"][0]["gate_id"], "PHASE-ACCEPTANCE-GUARD")
+        f.state["decisions"].append(dict(grant, decision_id="withdraw-text", value="withdrawn",
+                                         decided_at="2026-12-22T00:00:00Z"))
+        sample.update_project(f, live, error="ACCEPTED_STATE_CHANGED")
+
+
 class NoConfigDecisionTests(unittest.TestCase):
     def test_task_without_config_requires_recorded_user_decision(self):
         with tempfile.TemporaryDirectory() as directory:
