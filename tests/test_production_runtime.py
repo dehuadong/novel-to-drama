@@ -322,6 +322,15 @@ class ProductionRuntimeTests(unittest.TestCase):
                     })
                     self.assertEqual(json.loads(self.state.read_text())["current_task"], "N2D-P11-T05")
 
+    def test_block_review_locations_survive_failed_registration_and_retry(self):
+        finding = dict(locator="SC000001-SH0001/交接", criterion="接稳之后才能松手",
+                       evidence="来客尚未接触信封", finding="原手提前松开", responsibility="scene-blocking-design")
+        self._check_review_locations("N2D-P11-BLOCK-T02", "N2D-P11-BLOCK-T03",
+                                     {"prop_interaction": True, "spatial_continuity": True}, finding)
+
+    def test_block_initial_design_uses_script_without_old_shot(self):
+        self._start_script_design("N2D-P11-BLOCK-T01", "2", {"spatial_layout": True})
+
     def test_camera_review_locations_survive_failed_registration_and_retry(self):
         finding = dict(locator="SC000001-SH0001/交接", criterion="双方手位同时可辨",
                        evidence="前肩挡住接信手", finding="交接不可见", responsibility="cinematography-design")

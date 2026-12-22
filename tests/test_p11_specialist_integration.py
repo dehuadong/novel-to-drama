@@ -281,6 +281,31 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             self.assertRegex(repair, r"[，。](?:保留|保存)原版")
             self.assertRegex(repair, r"projectaffected.*[，。后](?:重跑|重新执行)原失败检查.*通过后[，才方可]*(?:恢复|续接)原任务")
 
+    def test_block_delivery_permissions_and_handoff_in_assembled_methods(self):
+        entry = (ROOT / ".agents/skills/scene-blocking-design/SKILL.md").read_text(encoding="utf-8")
+        self.assertRegex(entry, r"任一(?:成立|触发)(?:即读|必读|就读)完整协作契约")
+        self.assertRegex(entry, r"(?:只读|纯)诊断(?:不|不得|禁止)写回")
+        self.assertRegex(entry, r"(?:诊断只读|只读诊断)[^。]*?登记证据")
+        for number in range(1, 4):
+            context = {"prop_interaction": True, "segment_boundary": True}
+            rows = task(f"N2D-P11-BLOCK-T{number:02d}", context=context)["resources"]
+            methods = [r["content"] for r in rows if r["id"] == "n2d-p11-block-m07"]
+            self.assertEqual(len(methods), 1)
+            body = re.sub(r"\s+", "", methods[0])
+            for rule in (
+                r"诊断与独审均(?:不得|禁止|不能)(?:改写|修改)被审稿",
+                r"追加`professional_review`，(?:保留|保存)历史",
+                r"`revision`(?:只|仅)改明确授权的调度责任源",
+                r"递交先接稳(?:再|后才)松手",
+                r"双方共持同一信封\|从办事员撤手继续，(?:不|不得)重演接取",
+                r"仅段首错译，交`shot-prompt-design`核权修正",
+                r"用旧引用执行`projectaffected`",
+                r"(?:重跑|重新执行)原失败检查",
+                r"通过后[^。]*回父实例[^。]*从保存位置(?:恢复|续接)原任务",
+            ):
+                with self.subTest(task=number, rule=rule):
+                    self.assertRegex(body, rule)
+
     def test_all_eight_horizontal_tasks_share_review_evidence_and_recovery_contract(self):
         definitions = index(ROOT, "task-definitions.json", "tasks")
         packages = {
@@ -305,7 +330,7 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                 )
             }
             self.assertTrue(condition_keys <= set(re.findall(r"[a-z][a-z0-9_]+", skill)))
-            if slug in ("director-narrative-design", "cinematography-design"):
+            if slug in ("director-narrative-design", "cinematography-design", "scene-blocking-design"):
                 evidence = index(ROOT, "resource-registry.json", "resources")["n2d-p11-professional-review-evidence"]
                 self.assertIn(f"{evidence['path']}#{evidence['anchor']}", skill)
             else:

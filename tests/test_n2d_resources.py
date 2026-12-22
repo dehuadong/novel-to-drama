@@ -1726,19 +1726,38 @@ class ResourceTests(unittest.TestCase):
             "acting_dialogue": {"n2d-p11-act-m01", "n2d-p11-act-m03"},
             "acting_emotion": {"n2d-p11-act-m01", "n2d-p11-act-m04"},
             "cross_professional_review": {"n2d-p11-professional-review-contract"},
+            "upstream_recovery": {"n2d-p11-professional-review-contract"},
             "director_review": {"n2d-p11-m09"},
             "beat_template": {"n2d-p11-tpl-beat"},
             "shot_template": {"n2d-p11-tpl-shot"},
             "storyboard_previsualization": {"n2d-p11-m08", "n2d-p11-tpl-panel"},
             "segment_boundary": {"n2d-p11-block-m06", "n2d-p12-m06", "n2d-p12-tpl-boundary"},
         }
+        folder = Path(__file__).resolve().parents[1] / ".agents/skills/scene-blocking-design/references"
+        files = ("core", "spatial-layout-and-paths", "power-geometry-and-relationships",
+                 "crowd-behavior-direction", "prop-interaction-and-state",
+                 "spatial-continuity-and-review", "blocking-templates-and-review")
+        bodies = {f"n2d-p11-block-m{i:02d}": (folder / (name + ".md")).read_text(encoding="utf-8")
+                  for i, name in enumerate(files, 1)}
+
+        def checked_ids(result):
+            rows = result["resources"]
+            ids = [row["id"] for row in rows]
+            self.assertEqual(len(ids), len(set(ids)))
+            for row in rows:
+                if row["id"] in bodies:
+                    self.assertEqual(row["content"], bodies[row["id"]])
+                for dependency in row.get("dependencies", []):
+                    self.assertLess(ids.index(dependency), ids.index(row["id"]))
+            return set(ids)
+
         for n in range(1, 4):
             task_id = f"N2D-P11-BLOCK-T{n:02d}"
             baseline = {x["id"] for x in task(task_id)["resources"]}
             for key, expected in cases.items():
                 with self.subTest(task=task_id, condition=key):
-                    off = {x["id"] for x in task(task_id, context={key: False})["resources"]}
-                    on = {x["id"] for x in task(task_id, context={key: True})["resources"]}
+                    off = checked_ids(task(task_id, context={key: False}))
+                    on = checked_ids(task(task_id, context={key: True}))
                     self.assertEqual(off, baseline)
                     self.assertTrue(expected <= on)
                     self.assertFalse((expected - baseline) & off)
@@ -1801,44 +1820,44 @@ class ResourceTests(unittest.TestCase):
 
     def test_block_skill_condition_matrix_matches_registered_task_resources(self):
         root = Path(__file__).resolve().parents[1]
-        skill = (root / ".agents/skills/scene-blocking-design/SKILL.md").read_text(encoding="utf-8")
-        self.assertNotIn("\\n", skill)
-        start = skill.index("| 条件键 | T01 设计 |")
-        end = skill.index("\n\n共享专业模块的传递依赖", start)
-        matrix = {}
-        for line in skill[start:end].splitlines()[2:]:
-            if not line.startswith("|"):
-                continue
-            cells = [cell.strip() for cell in line.strip("|").split("|")]
-            if len(cells) >= 5 and cells[0].startswith("`") and cells[0].endswith("`"):
-                matrix[cells[0].strip("`")] = line
+        entry = (root / ".agents/skills/scene-blocking-design/SKILL.md").read_text(encoding="utf-8")
+        self.assertNotIn("\\n", entry)
+        # Keyed rows, independent of table captions, column labels and following prose.
+        rows = re.findall(r"^\|\s*`([a-z_]+)`\s*\|(.+)$", entry, re.M)
+        matrix = dict(rows)
+        self.assertEqual(len(rows), len(matrix))
         tasks = index(root, "task-definitions.json", "tasks")
         resources = index(root, "resource-registry.json", "resources")
         for number in range(1, 4):
-            task_id = f"N2D-P11-BLOCK-T{number:02d}"
-            for item in tasks[task_id]["conditional_resources"]:
+            tid = f"N2D-P11-BLOCK-T{number:02d}"
+            definition = tasks[tid]
+            self.assertEqual(set(matrix), set(definition["optional_context_choices"]))
+            for item in definition["conditional_resources"]:
                 key = item["condition"]["key"]
-                resource_id = item["resource_id"]
-                with self.subTest(task=task_id, condition=key, resource=resource_id):
-                    self.assertIn(key, matrix)
-                    self.assertIn(resource_id, matrix[key])
-                    anchor = resources[resource_id].get("anchor")
-                    if anchor:
-                        self.assertIn(anchor, matrix[key])
-        # Baseline-only requirements must be visible in the task matrix too.
-        for task_id, resource_id, anchor in (
-            ("N2D-P11-BLOCK-T01", "n2d-p11-block-m06", "N2D-P11-BLOCK-M06"),
-            ("N2D-P11-BLOCK-T02", "n2d-p11-m09", "N2D-P11-M09"),
-            ("N2D-P11-BLOCK-T03", "n2d-p11-block-m06", "N2D-P11-BLOCK-M06"),
-            ("N2D-P11-BLOCK-T03", "n2d-p11-m09", "N2D-P11-M09"),
-            ("N2D-P11-BLOCK-T02", "n2d-p11-professional-review-evidence",
-             "N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE"),
-            ("N2D-P11-BLOCK-T03", "n2d-p11-professional-review-evidence",
-             "N2D-P11-PROFESSIONAL-REVIEW-EVIDENCE"),
-        ):
-            with self.subTest(task=task_id, required=resource_id):
-                self.assertIn(resource_id, tasks[task_id]["required_resources"])
-                self.assertIn(anchor, skill)
+                target = resources[item["resource_id"]]
+                path = target["path"].removeprefix("scene-blocking-design/")
+                with self.subTest(task=tid, key=key, path=path):
+                    self.assertIn(f"`{path}#{target['anchor']}`", matrix[key])
+            for rid, required in (("n2d-p11-block-m06", number != 2),
+                                  ("n2d-p11-m09", number != 1),
+                                  ("n2d-p11-professional-review-evidence", number != 1)):
+                self.assertEqual(rid in definition["required_resources"], required)
+                self.assertIn(resources[rid]["anchor"], entry)
+        self.assertRegex(matrix["spatial_continuity"], r"设计与独审(?:常读|必读)")
+        self.assertRegex(matrix["director_review"], r"诊改及独审(?:常读|必读)")
+
+    def test_block_collaboration_and_recovery_are_independent(self):
+        contract = "n2d-p11-professional-review-contract"
+        keys = ("cross_professional_review", "upstream_recovery")
+        for number in range(1, 4):
+            for values in itertools.product((None, False, True), repeat=2):
+                context = {k: v for k, v in zip(keys, values) if v is not None}
+                with self.subTest(number=number, context=context):
+                    result = task(f"N2D-P11-BLOCK-T{number:02d}", context=context)
+                    ids = [r["id"] for r in result["resources"]]
+                    self.assertEqual(ids.count(contract), int(any(values)))
+                    self.assertEqual(ids.count("n2d-p11-professional-review-evidence"), int(number != 1))
+                    self.assertEqual({w["key"] for w in result["warnings"]} & set(keys), set(keys) - context.keys())
 
     def test_block_vertical_and_existing_professional_regression(self):
         root = Path(__file__).resolve().parents[1]
