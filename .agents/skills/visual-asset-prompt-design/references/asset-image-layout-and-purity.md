@@ -60,7 +60,7 @@
 
 ## N2D-P10-TPL-SCENE-MASTER｜场景母版
 
-**场景模板编译规则**：空间事实、地标、材质及状态按 `scene-prop-vfx-assets.md` N2D-P10-M04，参考接线、差异正文及计划状态按 `image-prompt-delivery.md` N2D-P10-M07。母版按可实现的机位组织单幅空间。普通单空间仅做母版且未触发白模时，不调用 N2D-P10-M08。制作五宫格、涉及复杂空间或触发白模时，必须按 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08 核对轴线与机位。
+**场景模板编译规则**：按 `scene-prop-vfx-assets.md` N2D-P10-M04 定单幅空间和可实现机位，按 `image-prompt-delivery.md` N2D-P10-M07 核参考、计划和差异稿。普通单空间仅做母版且未触发白模时，不调用 N2D-P10-M08。制作五宫格、涉及复杂空间或触发白模时，必须按 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08 核对轴线与机位。
 
 ```text
 @layout 1
@@ -78,7 +78,7 @@
 
 ## N2D-P10-TPL-SCENE-5｜场景五宫格
 
-**场景模板编译规则**：空间事实、地标、材质及状态按 `scene-prop-vfx-assets.md` N2D-P10-M04，参考接线、差异正文及计划状态按 `image-prompt-delivery.md` N2D-P10-M07。按 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08 核对轴线与机位。逐格填写观察位置、方向、可见范围及遮挡，不为填格虚构盲区。图面标注按确认策略，未确认时可用图外格位对照。
+**场景模板编译规则**：按 `scene-prop-vfx-assets.md` N2D-P10-M04 定事实，按 `image-prompt-delivery.md` N2D-P10-M07 核参考、计划和差异稿。按 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08 核轴线。逐格写机位、方向、可见范围及遮挡，反打重算投影，不虚构盲区。未确认图面标注用图外对照。
 
 ```text
 @layout 1
@@ -102,7 +102,7 @@
 
 ## N2D-P10-TPL-PROP-1｜单体道具
 
-**道具模板编译规则**：按 `scene-prop-vfx-assets.md` N2D-P10-M05 判定实体、结构和状态，按 `image-prompt-delivery.md` N2D-P10-M07 接线及编译差异。固定背景、均匀中性光，开启与闭合等互斥状态分别出稿。按需保留固有铭文，管理标签按选型图外登记。按结构和信息面选单幅，不因复用频率强制四格。
+**道具模板编译规则**：按 `scene-prop-vfx-assets.md` N2D-P10-M05 核实体，按结构和信息面选单幅。同款共用外观不合并实例。按 `image-prompt-delivery.md` N2D-P10-M07 接线、编译差异。互斥状态分稿，固定背景与均匀中性光，仅留必要固有铭文，管理标签在图外。
 
 ```text
 @layout 1
@@ -122,7 +122,7 @@
 
 ## N2D-P10-TPL-PROP-4｜复杂道具
 
-**道具模板编译规则**：按 `scene-prop-vfx-assets.md` N2D-P10-M05 判定实体、结构和状态，按 `image-prompt-delivery.md` N2D-P10-M07 接线及编译差异。固定背景、均匀中性光，开启与闭合等互斥状态分别出稿。按需保留固有铭文，管理标签按选型图外登记。结构与信息面需要多视角时采用，复用频率不决定格数。四格观察同一实体同一状态，不增加实体数量。关键背面替换一个格位。组合资产按实际成员数调整视图，不误删或复制成员。
+**道具模板编译规则**：按 `scene-prop-vfx-assets.md` N2D-P10-M05 核多视角必要性。四格同体同态，组合按实数保留成员。关键背面替换一个格位，保留正面、特写。固定背景与均匀中性光，仅留必要固有铭文，管理标签在图外。按 `image-prompt-delivery.md` N2D-P10-M07 接线、编译差异。
 
 ```text
 @layout 1
