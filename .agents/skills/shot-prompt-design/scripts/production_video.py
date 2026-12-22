@@ -1796,6 +1796,69 @@ def _expected_voice_row(payload, rows):
     return None
 
 
+_FRAME_RATIO = re.compile(r"(?<![\d.+:/\-])([1-9][0-9]*)\s*:\s*([1-9][0-9]*)(?![\d.:/])")
+_FRAME_MEDIA = {"真人": "live_action", "二维": "animation_2d", "2D": "animation_2d",
+                "三维": "animation_3d", "3D": "animation_3d", "混合": "hybrid"}
+
+
+def _validate_frame(header, config, state, workline, video, rows):
+    """Check the registered segment's own declaration, never the aspect of reference boards."""
+    from production_decisions import VISUAL_FIELDS, creative_spec, project_readiness
+    from production_records import confirmed_style_medium
+
+    segment = video["id"]
+    spec = project_readiness(config, state, "P12", workline)["confirmed_spec"]
+
+    def reject(code, field, actual, expected):
+        detail = f"{workline}/{segment}【画幅风格】{field} 当前 {actual}，要求 {expected}。按 N2D-P12-M05 核对本线决定和原段。"
+        raise ConfigError(code, detail, diagnostic={
+            "gate_id": code, "field": field, "actual": actual, "limit": expected,
+            "evidence": {"segment": segment, "source": video["source_locator"]},
+            "requirement_source": "shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05",
+            "required_method": "核实对应用户决定与风格来源，复查原段和相邻段后重新编译"})
+
+    fields = list(VISUAL_FIELDS)
+    if "hybrid_roles" in config["production_spec"]:
+        fields.append("hybrid_roles")
+    for field in fields:
+        if field not in spec:
+            reject("P12_SPEC_UNCONFIRMED", field, "未确认或已失效", "当前范围有效的用户确认")
+
+    text = unicodedata.normalize("NFKC", header)
+    ratios = list(_FRAME_RATIO.finditer(text))
+    if len(ratios) != 1 or not re.fullmatch(
+            r"(?:成片|视频)?(?:画幅|宽高比|比例|画幅比例)?[ :=]*", text[:ratios[0].start()].strip()):
+        reject("P12_FRAME_DECLARATION", "aspect_ratio", [m.group() for m in ratios], "栏首唯一成片宽高比")
+    width, height = ratios[0].groups()
+    ratio = creative_spec({"aspect_ratio": width + ":" + height})["aspect_ratio"]
+    if ratio != spec["aspect_ratio"]:
+        reject("P12_FRAME_MISMATCH", "aspect_ratio", ratio, spec["aspect_ratio"])
+    if ((int(width) >= int(height) and re.search("竖[版幅屏]", text)) or
+            (int(width) <= int(height) and re.search("横[版幅屏]", text))):
+        reject("P12_FRAME_MISMATCH", "orientation", "横竖方向冲突", ratio)
+
+    # A hybrid declaration may name its component media after the declaration.
+    declaration = text[ratios[0].end():].lstrip(" ,、;:，")
+    declaration = re.sub(r"^(?:横|竖)[版幅屏][ ,、;:]*", "", declaration)
+    declaration = re.sub(r"^(?:表现形式|媒介)[ :=]*", "", declaration)
+    tokens = "|".join(_FRAME_MEDIA)
+    media = [_FRAME_MEDIA[m.upper()] for m in re.findall(tokens, declaration, re.I)]
+    if not re.match(tokens, declaration, re.I):
+        reject("P12_MEDIUM_MISMATCH", "medium", declaration[:16], spec["medium"])
+    if not media or media[0] != spec["medium"] or (media[0] != "hybrid" and len(set(media)) != 1):
+        reject("P12_MEDIUM_MISMATCH", "medium", media, spec["medium"])
+    style = next((r["payload"] for r in rows if r["kind"] == "style"
+                  and _ref_points_to(video["payload"]["style_ref"], r)), None)
+    if style is None:
+        reject("P12_STYLE_REF_MISSING", "style_ref", None, "本线同版风格")
+    branch = confirmed_style_medium(style)
+    if branch != spec["medium"]:
+        reject("P12_STYLE_MEDIUM_MISMATCH", "style_ref", branch, spec["medium"])
+    if "hybrid_roles" in spec and style["style_ref"].get("hybrid_roles") != spec["hybrid_roles"]:
+        reject("P12_HYBRID_MISMATCH", "hybrid_roles", style["style_ref"].get("hybrid_roles"), spec["hybrid_roles"])
+    return {"aspect_ratio": ratio, "medium": branch}
+
+
 def validate_registered_delivery(root, config_data, state, workline, video_row, prompt, rows, script_text=None):
     """Validate the three registered P12 deliverables of one segment/UNIT.
 
@@ -1889,6 +1952,7 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     if not _same_ref_target(previs_row["payload"].get("style_ref"), style_ref):
         _p12("P12_PREVIS_STYLE_MISMATCH", "previs_prompt.style_ref 须与正文段同一风格基准")
 
+    frame = _validate_frame(sections["画幅风格"], config_data, state, workline, video_row, rows)
     voice_refs = segment.get("voice_refs", [])
     if not isinstance(voice_refs, list):
         _p12("P12_VOICE_REFS_INVALID", "voice_refs must be a list")
@@ -2001,7 +2065,7 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     previs_section, _ = locator_text(previs_source, previs_row["source_locator"]["locator"])
     previs_summary = validate_previs_document(previs_section, previs_row["payload"], segment_id, timeline, shot_map)
 
-    return {"status": "OK", "sections": len(sections), "style_slots": len(STYLE_SLOTS),
+    return {"status": "OK", "frame": frame, "sections": len(sections), "style_slots": len(STYLE_SLOTS),
             "performance_slots": len(PERFORMANCE_SLOTS), "lighting_baselines": len(lighting),
             "shots": len(timeline), "anchors": len(anchors), "figure_numbers": anchor_figures,
             "voice_locks": lock_count, "wiring_rows": len(table_rows),

@@ -233,8 +233,11 @@ def build(root, *, extra_edit=None):
     """Write one complete, registered P12 fixture (all three paired artifacts)."""
     root.mkdir(parents=True, exist_ok=True)
     (root / "script.md").write_text(SCRIPT, encoding="utf-8", newline="\n")
+    from test_production_acceptance_gates_728 import user_decision
+    config = config_dict()
+    config["production_spec"] = {"aspect_ratio": "9:16", "medium": "live_action"}
     (root / "production-project.json").write_text(
-        json.dumps(config_dict(), ensure_ascii=False), encoding="utf-8", newline="\n")
+        json.dumps(config, ensure_ascii=False), encoding="utf-8", newline="\n")
     artifacts = []
 
     inv = make_record("INV", "inventory", "INV", 0, {
@@ -442,6 +445,8 @@ def build(root, *, extra_edit=None):
                    for p in ("P10", "P11", "P12", "P13", "P14")],
         "workline": WL, "range": "all", "current_phase": "P12", "status": "in_progress",
         "open_questions": [], "artifacts": artifacts,
+        "decisions": [user_decision("FRAME", "production_requirements", config["production_spec"],
+                                    {"project": PROJECT})],
     }
     (root / "production-state.json").write_text(
         json.dumps(state, ensure_ascii=False), encoding="utf-8", newline="\n")
@@ -561,6 +566,85 @@ class P12DeliverableContractTests(unittest.TestCase):
                        "--artifact", "p12-video", "--record", "SEG000001")
         self.assertEqual(proc.returncode, expected, proc.stdout + proc.stderr)
         return json.loads(proc.stdout)
+
+    def set_frame(self, ratio, medium="live_action"):
+        config = json.loads(self.config.read_text(encoding="utf-8"))
+        config["production_spec"].update(aspect_ratio=ratio, medium=medium)
+        self.config.write_text(json.dumps(config), encoding="utf-8")
+        self.state["decisions"][0]["value"] = config["production_spec"]
+        self.save_state()
+
+    def test_changed_frame_rejects_old_segment_and_resumes_without_touching_boards(self):
+        from production_validation import video_release_checks
+
+        original = self.md_text("p12-video")
+        boards = self.md_text("p10-protagonists")
+        self.assertIn("16:9横版四格", boards)
+        self.assertEqual(self.compile_video()["result"]["p12_contract"]["frame"]["aspect_ratio"], "9:16")
+        self.set_frame("16:9")
+        snapshot = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        failure = self.compile_video(1)
+        self.assertIsNone(failure["result"])
+        self.assertEqual(failure["diagnostics"][0]["code"], "P12_FRAME_MISMATCH")
+        self.assertIn("SEG000001", failure["diagnostics"][0]["message"])
+        cfg = json.loads(self.config.read_text(encoding="utf-8"))
+        for phase in ("P12", "P14"):
+            checks = video_release_checks(self.config, cfg, WL, phase, state=self.state)
+            segment = next(c for c in checks if c.get("record_id") == "SEG000001")
+            self.assertEqual(segment["diagnostic"]["code"], "P12_FRAME_MISMATCH")
+        self.assertEqual(snapshot, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
+        self.rewrite("p12-video", md_text=original.replace("9:16竖屏", "32：18横屏"))
+        fixed = self.compile_video()["result"]
+        self.assertEqual(fixed["p12_contract"]["frame"]["aspect_ratio"], "16:9")
+        self.assertIn("32：18横屏", fixed["prompt"])
+        self.assertEqual(self.md_text("p10-protagonists"), boards)
+
+    def test_segment_requires_current_scoped_user_evidence(self):
+        decision = self.state["decisions"][0]
+        next(p for p in self.state["phases"] if p["phase"] == "P12")["revision"] = "r2"
+        for extra in ({"workline": "other"}, {"phase": "P11"}, {"revision": "r1"}):
+            decision["scope"] = {"project": PROJECT, **extra}
+            self.save_state()
+            self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "P12_SPEC_UNCONFIRMED")
+        decision["scope"] = {"project": PROJECT, "workline": WL, "phase": "P12", "revision": "r2"}
+        self.save_state()
+        self.compile_video()
+        self.state["decisions"].append(dict(decision, decision_id="withdraw", value=None,
+                                            decided_at="2026-12-21T00:00:00Z"))
+        self.save_state()
+        self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "P12_SPEC_UNCONFIRMED")
+
+    def test_frame_is_local_to_the_selected_segment_and_section(self):
+        original = self.md_text("p12-video")
+        other = "\n## SEG000002｜归途｜10秒\n\n" + FENCE + "text\n" + video_body() + "\n" + FENCE + "\n"
+        # An adjacent block and a different section cannot supply a missing declaration.
+        text = original.replace("木纹和脸部", "16:9参考板的木纹和脸部")
+        self.rewrite("p12-video", md_text=text)
+        self.compile_video()
+        text = text.replace("9:16竖屏，真人实景写实", "真人实景写实")
+        self.rewrite("p12-video", md_text=text + other)
+        self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "P12_FRAME_DECLARATION")
+
+    def test_only_the_segment_frame_declaration_controls_release(self):
+        original = self.md_text("p12-video")
+        for declaration, code in (
+                ("真人写实", "P12_FRAME_DECLARATION"),
+                ("仅参考图9:16真人", "P12_FRAME_DECLARATION"),
+                ("9:16，不是真人", "P12_MEDIUM_MISMATCH"),
+                ("9:16 或 16:9 真人写实", "P12_FRAME_DECLARATION"),
+                ("9:16横屏真人写实", "P12_FRAME_MISMATCH"),
+                ("9:16竖屏", "P12_MEDIUM_MISMATCH"),
+                ("9:16竖屏，真人或三维", "P12_MEDIUM_MISMATCH")):
+            with self.subTest(declaration=declaration):
+                text = original.replace("9:16竖屏，真人实景写实", declaration)
+                self.rewrite("p12-video", md_text=text.replace("木纹和脸部", "9:16画框的木纹和脸部"))
+                self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], code)
+        self.set_frame("16:9", "animation_2d")
+        self.rewrite("p12-video", md_text=original.replace("9:16竖屏，真人实景写实", "16:9横屏，二维动画"))
+        self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "P12_STYLE_MEDIUM_MISMATCH")
+        self.rewrite("p10-style", mutate=lambda obj: obj["records"][0]["data"].update(
+            style_ref={"id": "29", "version": "1", "confirmation_source": "用户确认二维风格"}))
+        self.assertEqual(self.compile_video()["result"]["p12_contract"]["frame"]["medium"], "animation_2d")
 
     def test_registered_delivery_compiles_with_nine_titles(self):
         out = self.compile_video()

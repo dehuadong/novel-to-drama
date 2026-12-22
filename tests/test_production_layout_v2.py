@@ -221,7 +221,17 @@ class LayoutTests(unittest.TestCase):
              "camera":{"shot_size":"中景","equivalent_focal_mm":50,"angle":"平视","movement":"固定","purpose":"交代位置"}}],
             "entry_state":{},"exit_state":{},"state_events":[],"style_ref":{},
             "white_block_check":{"required":False,"trigger_codes":[],"evidence_locator":{"heading":"BOARD","block":0}}})
-        style=rec("STYLE","style",{"style_ref":{},"slot_decisions":[]})
+        from test_production_acceptance_gates_728 import user_decision
+        spec = {"aspect_ratio": "9:16", "medium": "live_action"}
+        config = json.loads(self.config.read_text())
+        config["production_spec"] = spec
+        dump(self.config, config)
+        state = json.loads(self.state.read_text())
+        state["decisions"] = [user_decision("FRAME", "production_requirements", spec, {"project": "demo"})]
+        dump(self.state, state)
+        style = rec("STYLE", "style", {"style_ref": {
+            "id": "01", "version": "1", "branch": "live_action",
+            "confirmation_source": "用户确认真人写实风格"}, "slot_decisions": []})
         inv=rec("INV","inventory",{"unit_ids":["SC000001"],"scene_ids":["SC000001"],
             "category_counts":{x:0 for x in CATEGORIES},"asset_ids":[],
             "image_figures":[],"white_block_checks":[{"scene_id":"SC000001","trigger_codes":[],"required":False,"evidence_locator":"INV"}]})

@@ -53,7 +53,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 "scope": {"enabled_phases": ["P10","P11","P12","P13","P14"],
                           "authorization_note": "test authorization"},
                 "script_input": {"path": str(script), "revision": "script-r1", "external_read_only": external, "scope": "all"},
-                "production_spec": {"format": "prompt"}, "output_paths": {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records",
+                "production_spec": {"format": "prompt", "aspect_ratio": "9:16", "medium": "live_action"}, "output_paths": {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records",
             }, ensure_ascii=False), encoding="utf-8")
             initialized = self.run_cli("init", "--config", config, 
                                        "--input", init_input, "--apply")
@@ -115,6 +115,10 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 prompt_text={"MANIFEST":"交付索引：依次引用剧本、人物图、分镜、视频、接线、预演及声音。"}))
             state_path=root/"production-state.json"
             state=json.loads(state_path.read_text())
+            from test_production_acceptance_gates_728 import user_decision
+            state["decisions"] = [user_decision("FRAME", "production_requirements",
+                                                {"aspect_ratio": "9:16", "medium": "live_action"},
+                                                {"project": "demo"})]
             state.update(current_phase="P14",artifacts=artifacts)
             request=base/"publish.json";request.write_text(json.dumps(state))
             publish=self.run_cli("update-state","--config",config,"--input",request,"--staging-dir",stage,"--apply")

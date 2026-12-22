@@ -212,6 +212,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         (self.root / "script.md").write_text("合成场景：甲在桌旁放下杯。甲：“请坐（停顿）。”", encoding="utf-8", newline="\n")
         config = {'schema_version': 2, 'production_project_id': 'demo', 'title': 'Synthetic integration', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14']}, 'script_input': {'path':'script.md','revision':'script-r1','scope':'all','external_read_only':False}, 'production_spec': {}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}
+        from test_production_acceptance_gates_728 import user_decision
+        config["production_spec"].update(aspect_ratio="9:16", medium="live_action")
         self.config = self.root / "production-project.json"
         self.config.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
 
@@ -258,6 +260,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         artifacts.extend([style_art,previs_art])
         self.artifacts=artifacts
         state = {'artifacts': artifacts, 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}
+        state["decisions"] = [user_decision("FRAME", "production_requirements",
+                                             config["production_spec"], {"project": "demo"})]
         (self.root / "production-state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
         self.data, self.project_root, self.rows, self.project_diagnostics = records(self.config, "line-a")
         self.segment = segment
@@ -750,7 +754,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                         "scope": {"project": data["production_project_id"], "phase": "P12"},
                         "source": "user", "evidence": "用户确认本项目视频模型：" + key,
                         "decided_at": "2026-12-20T00:00:00Z", "revision": str(len(state.get("decisions", [])) + 1)}
-            decisions.append(decision)
+            decisions.insert(0, decision)
             data["production_spec"]["video_model"] = {"model_key": key, "source": source,
                                                         "decision_id": decision_id}
         if state_path.is_file():
@@ -845,7 +849,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             "policy_ref": "seedance25-v1", "authorization_id": "A"}
         state = json.loads((self.root / "production-state.json").read_text())
         state["decisions"] = [user_decision("A", "authorization", cfg["scope"]["authorization_note"],
-                                            {"project": "demo", "workline": "line-a"})]
+                                            {"project": "demo", "workline": "line-a"})] + state["decisions"]
         return cfg, state
 
     def test_default_path_reuses_authorization_without_model_signature(self):
@@ -1068,6 +1072,23 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                 self.assertEqual(result["result"]["adapter_selection"],
                                  {"key": "happywan", "status": "registered",
                                   "sources": [{"source": "segment_explicit", "key": "happywan"}]})
+
+    def test_long_shot_source_clock_continues_past_single_generation_limit(self):
+        self.configure_video_model("seedance25")
+        data = segment_payload()
+        del data["segment"]["model_key"]
+        span = data["segment"]["ordered_spans"][0]
+        # Two adjacent six-second windows in one 45-second source shot.
+        for start in (27000, 33000):
+            span["source_interval"].update(start_ms=start, end_ms=start + 6000)
+            result = self.assert_video_cli(("compile", "video"), data, 0)["result"]
+            self.assertEqual(result["p12_contract"]["shots"], 1)
+            self.assertEqual(result["p12_contract"]["frame"]["aspect_ratio"], "9:16")
+        span["source_interval"].update(start_ms=39001, end_ms=45001)
+        rejected = self.assert_video_cli(("compile", "video"), data, 1)
+        self.assertEqual(rejected["diagnostics"][0]["code"], "P11_SHOT_INTERVAL_MISMATCH")
+        span["source_interval"].update(start_ms=39000, end_ms=45000)
+        self.assert_video_cli(("video-check",), data, 0)
 
     def test_inherited_model_capacity_really_enforced_in_compile_and_check(self):
         self.configure_video_model("seedance25")
