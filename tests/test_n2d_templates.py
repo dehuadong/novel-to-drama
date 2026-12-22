@@ -15,6 +15,33 @@ import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
 import production  # Register explicit production specialist module paths.
 class TemplateTests(unittest.TestCase):
+    def test_detail_variant_tracks_the_identity_source_separately(self):
+        from production_compile import compile_prompt
+        from production_state import ConfigError
+        from production_templates import compile_template
+
+        source = dict(asset="face", role="identity", status="planned", template_id="CHAR-4", identity_id="A")
+        values = dict(changes="保留眉尾短痣，袖口改为靛蓝布面", composition="按固定格位展示袖口与手部")
+        data = dict(schema_version=1, template_id="CHAR-8", creation_mode="derivative",
+                    identity_id="A", references=[source], values=values)
+        declared = compile_prompt("image", data)
+        self.assertEqual(declared["identity_dependency_status"], "DECLARED_ONLY")
+        self.assertNotIn("master_dependency_status", declared)
+        self.assertNotEqual(declared["sha256"], compile_template("CHAR-8")["sha256"])
+        row = dict(kind="image_target", payload=dict(template_id="CHAR-4", identity_id="A"),
+                   scope=dict(project="test", workline="line-a"),
+                   source_locator=dict(artifact_id="cast", record_id="face"), version=dict(revision="r2"))
+        matched = compile_prompt("image", data, resolved_records=[(source, row)])
+        self.assertEqual(matched["identity_dependency_status"], "RECORD_MATCHED")
+        self.assertEqual(matched["identity_master_source"]["version"], row["version"])
+        self.assertEqual(matched["prompt"], declared["prompt"])
+        for other in (dict(identity_id="B"), dict(template_id="CHAR-8")):
+            with self.subTest(other=other), self.assertRaises(ConfigError) as failure:
+                bad = dict(row, payload={**row["payload"], **other})
+                compile_prompt("image", data, resolved_records=[(source, bad)])
+            self.assertEqual(failure.exception.code, "IDENTITY_MASTER_MISMATCH")
+        self.assertEqual(compile_prompt("image", data, resolved_records=[(source, row)]), matched)
+
     def test_ledger_back_seal_replaces_top_and_recovers_without_a_fifth_cell(self):
         from production_compile import compile_prompt
         from production_state import ConfigError

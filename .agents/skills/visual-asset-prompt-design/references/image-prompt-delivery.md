@@ -80,7 +80,7 @@ uses 数组按实际消费登记 Ref：scope、artifact_id、revision、sha256�
 
 ### 衍生目标的编译输入与母版依赖
 
-使用 storyboard-director 独立入口 compile image，creation_mode=derivative。values 中 changes 写实际替换、增加、删除或状态差异，composition 写本次输出构图；按下表补充专业设计结果，所有字段均为可直接进入正文的非空视觉描述，而非内部任务指令。
+独立输入用 `compile image` 的 `--input` 参数传文件，填 schema_version=1、creation_mode=derivative 和 template_id。values.changes 写可见增删替换，composition 定构图，按表补齐非空视觉描述。不得混用基础槽。正式登记按上节四参数读取 prompt 与 sources，不带独立输入，不重算变量。
 
 | 模板 | 额外必要字段 | 适用母版模板 |
 |---|---|---|
@@ -94,19 +94,19 @@ uses 数组按实际消费登记 Ref：scope、artifact_id、revision、sha256�
 | N2D-P10-TPL-WHITE-EMPTY | cutaway | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-WHITE-EMPTY |
 | N2D-P10-TPL-WHITE-BLOCK | people_count、blocking、prop_positions、cutaway | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-WHITE-EMPTY、N2D-P10-TPL-WHITE-BLOCK |
 
-编译接口 template_id 使用上表完整标识去掉固定前缀 N2D-P10-TPL- 后的接口枚举值。复杂道具需要背面视图时，在 values 外提供 back_view_slot（右上或左下），由编译器直接替换对应格位。无剖切或无关键道具时填写实际画面要求，例如保留完整边界、无新增道具，不填内部占位语。
+template_id 去掉 N2D-P10-TPL- 前缀。PROP-4 换背面只填顶层 back_view_slot（右上或左下），保留关键面。无剖切、无新增道具写实际画面要求。
 
-人物使用 identity_id 核对可见个体；其他目标使用 asset_id 核对同一实体，白模使用所属空间实体。references 中登记母版图像目标、template_id、对应实体字段及参考职责。项目上下文解析后核对实际 image_target 记录及来源版本，返回 master_dependency_status=RECORD_MATCHED；未解析仅为 DECLARED_ONLY。八格只填上述两项通用值，构图遵守固定格位和特写部位，身份依赖见下节。计划参考不要求真实图片。专业判断仍需按 N2D-P10-M10 及各资产设计模块完成，机械通过不等于视觉验收。
+references 逐项填 asset、template_id、role、status 和实体键。人物核 identity_id，其他核 asset_id，白模核空间。除 CHAR-8 外，衍生稿查 master_dependency_status。独立输入的 DECLARED_ONLY 仅核声明。只有解析实际 image_target、模板和实体相符才可据 RECORD_MATCHED 追查 master_sources 的范围、定位与版本。登记回读核 sources 中的目标、来源和版本，不返回此依赖状态。按 N2D-P10-M10 复核差异。
 
 ### 无固定模板的静态特效
 
-按 N2D-P10-M05、N2D-P10-M06 设计单一可见瞬间，按 N2D-P10-M03 检查纯净纪律。公共 compile image 输入 schema_version=1、asset_type=static_vfx、prompt（完整独立正文）、references（图外引用数组），不填 template_id。采用风格卡时提供 style_ref（id、version、适用 branch 或 hybrid_roles）及 style_translation 数组，每项记录 candidate_slot、candidate（原候选）、translated_text（实际正文片段）、reason（采用理由）。机械证据匹配不代替专业验收。
+按 N2D-P10-M05、N2D-P10-M06 定单一可见瞬间，按 N2D-P10-M03 核纯净。独立输入填 schema_version=1、asset_type=static_vfx、完整 prompt 和 references 数组，省略 template_id。用卡按 N2D-STYLE-TRANSLATE 提交 style_ref 与 style_translation。
 
 ### 八格细节板的身份依赖
 
-CHAR-8 的 identity_id 标识稳定可见个体，同名不同肉身不得共用。references 中必须有且仅有一条同 identity_id 的 CHAR-4 身份母版引用，asset 指向已登记的母版图像目标ID，role 写明继承与排除职责。planned 可无图，须先登记目标，不填 file 或 slot。
+CHAR-8 衍生稿的 values 只填 changes 与 composition，遵守固定细节格位。基础与衍生均须唯一同 identity_id 的 CHAR-4，asset 指向已登记目标，role 写继承与排除。不同肉身不共用。planned 可无图，不填 file 或 slot。
 
-项目编译核对同资产母版的目标、模板、身份与来源版本。无项目上下文不得判定依赖已验收。身份与引用字段留在图外，记录匹配后仍须专业复核身份与画面质量。
+查 identity_dependency_status，DECLARED_ONLY 不证明已核。RECORD_MATCHED 时查 identity_master_source。登记稿另核同资产四格来源及版本。身份连续性须逐稿复核。
 
 ### 参考职责
 
@@ -122,9 +122,9 @@ CHAR-8 的 identity_id 标识稳定可见个体，同名不同肉身不得共用
 | 动作视频（按需） | 指定动作节奏、运镜 | 无关身份、场景、风格 |
 | 音频（按需） | 指定音色、节奏或声音内容 | 无关视觉属性 |
 
-一图一明确主要职责，必要时可复合；同实体多图说明关系。真实参考或明确登记的计划参考用于承载已存在的稳定视觉事实；正文只写引用及变化指令，不复述母版。首次创建且无可用母版时才写完整事实。计划引用不得冒充实际挂载。音色文字与真实音频分开，声纹图不证明声音一致。
+逐图明确继承与排除，同实体多图注明分工。实际或计划参考承载稳定事实，正文只写变化与必要保持项。首次无母版才写全。计划不冒充挂载，声纹图不证明声音一致。
 
-`visual-asset-prompt-design`登记稳定资产与依赖；`storyboard-development`确定场次使用、空间和动作；`shot-prompt-design`按生成段实际映射素材槽位：段号｜实际槽位及资产/变体｜职责｜就绪状态。正文引用与挂载表双向对应，仅挂本段所需素材，不预占全剧图号。无图不写虚假平台引用；实际投喂依赖未就绪时明确条件，不阻塞文字创作。平台能力及限制按`shot-prompt-design`实际选型处理，不引入通用首尾帧要求。
+`visual-asset-prompt-design` 登记资产及依赖，`storyboard-development` 定场次、空间和动作，`shot-prompt-design` 逐段核段号、实际槽位、资产或变体、职责和就绪状态。正文与挂载表双向对应，不预占全剧图号。无图不虚构槽位，注明投喂条件后继续文字设计。平台能力按实际选型，不强制首尾帧。
 
 ### 正文写法
 
