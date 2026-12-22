@@ -349,33 +349,9 @@ def checked_state(data, state, root=None, requested_workline=None):
 
 
 def authorize_accepted_changes(old, new):
-    """Only a fresh source=user reopen decision may change accepted phase state.
-
-    Accepted phases are part of the frozen approval record.  Withdrawal/reopen
-    is permitted only when the new state adds a decision whose key is
-    reopen_<PHASE>, whose scope names the project and phase, and whose value
-    exactly names both the previous accepted phase object and the new phase
-    object.  Reusing an old decision id is not a new authorization.
-    """
-    from production_decisions import decision_for
-    old_phases = {x["phase"]: x for x in old.get("phases", [])}
-    new_phases = {x["phase"]: x for x in new.get("phases", [])}
-    old_ids = {d.get("decision_id") for d in old.get("decisions", []) if isinstance(d, dict)}
-    for phase, before in old_phases.items():
-        if before.get("lifecycle") != "accepted":
-            continue
-        after = new_phases.get(phase)
-        if after == before:
-            continue
-        target = {"project": old["production_project_id"], "phase": phase,
-                  "workline": old.get("workline"), "revision": before.get("revision")}
-        if old.get("workline") != new.get("workline"):
-            target["workline"] = None  # a local grant cannot move a frozen phase
-        decision = decision_for(new.get("decisions", []), "reopen_" + phase, target)
-        if (not isinstance(after, dict) or not decision or decision["decision_id"] in old_ids
-                or decision["source"] != "user"
-                or decision["value"] != {"phase": phase, "from": before, "to": after}):
-            raise Error("ACCEPTED_STATE_CHANGED", "explicit user reopen decision required for " + phase)
+    """Compatibility entry for callers validating a phase-only transition."""
+    from production_acceptance import plan_change
+    plan_change(old, new)
     return new
 
 
@@ -808,29 +784,26 @@ def main(argv=None):
                                               if parent else current.get("origin"))
                         new = horizontal_transition(data, root, old, args.horizontal_action, read(args.input))
                     else:
-                        new = checked_state(data, read(args.input), root)
+                        candidate = read(args.input)
+                        # A replacement pair cannot be verified against the old files.
+                        # Keep first-acceptance validation of the registered inputs.
+                        frozen = any(p["lifecycle"] == "accepted" for p in old["phases"])
+                        replacing = isinstance(candidate, dict) and candidate.get("artifacts") != old["artifacts"]
+                        new = checked_state(data, candidate, None if frozen and replacing else root)
                         protect_managed_context(old, new)
-                        if new["artifacts"] != old["artifacts"]:
+                        if replacing:
                             raise Error("STAGED_PUBLICATION_REQUIRED", "use --staging-dir for delivery pairs")
                     # Accepted findings stay frozen unless a fresh user reopen
                     # decision names this exact before/after phase state.
                     if old.get("decisions") != new.get("decisions"):
                         _refresh_questions(data, new)
-                    authorize_accepted_changes(old, new)
-                    old_phases = {item["phase"]: item for item in old["phases"]}
-                    newly_accepted = [item["phase"] for item in new["phases"]
-                                      if item["lifecycle"] == "accepted"
-                                      and old_phases.get(item["phase"], {}).get("lifecycle") != "accepted"]
-                    if newly_accepted:
-                        from production_validation import phase_acceptance_failures, acceptance_failure_detail
-                        failures = []
-                        for accepted_phase in newly_accepted:
-                            failures.extend(phase_acceptance_failures(path, data, new, accepted_phase))
-                        if failures:
-                            raise Error("ACCEPTANCE_GATE_FAILED", acceptance_failure_detail(failures))
+                    from production_acceptance import plan_change
+                    change_plan = plan_change(old, new)
+                    from production_validation import require_new_acceptances
+                    require_new_acceptances(path, data, old, new)
                     if args.apply:
                         atomic(state_path, new, replace=True)
-                    result = {"state": new, "applied": args.apply}
+                    result = {"state": new, "applied": args.apply, "change_plan": change_plan}
                     if resume_locator is not None:
                         result["resume_locator"] = resume_locator
             else:
@@ -857,8 +830,13 @@ def main(argv=None):
         print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
         return 0
     except (Error, OSError, ValueError) as exc:
-        print(json.dumps({"status": "ERROR", "code": getattr(exc, "code", "INVALID_INPUT"),
-                          "message": str(exc)}, ensure_ascii=False))
+        response = {"status": "ERROR", "code": getattr(exc, "code", "INVALID_INPUT"),
+                    "message": str(exc)}
+        if getattr(exc, "diagnostic", None):
+            from production_gate_contract import enrich_envelope
+            response["diagnostics"] = [exc.diagnostic]
+            enrich_envelope(response)
+        print(json.dumps(response, ensure_ascii=False))
         return 1
 
 
