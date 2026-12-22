@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import json
+import math
 import os
 import re
 from pathlib import Path
@@ -26,8 +27,11 @@ def read(path):
         return result
     def invalid(value):
         raise Error("INVALID_JSON_CONSTANT", value)
+    def finite(value):
+        number = float(value)
+        return number if math.isfinite(number) else invalid(value)
     return json.loads(Path(path).read_text(encoding="utf-8"),
-                      object_pairs_hook=unique, parse_constant=invalid)
+                      object_pairs_hook=unique, parse_constant=invalid, parse_float=finite)
 
 
 def validate(value, schema, path="$"):
@@ -42,7 +46,9 @@ def validate(value, schema, path="$"):
         else:
             raise Error("SCHEMA_INVALID", path)
     typ = schema.get("type")
-    types = {"object": dict, "array": list, "string": str, "boolean": bool}
+    types = {"object": dict, "array": list, "string": str, "boolean": bool, "integer": int}
+    if typ == "integer" and (type(value) is not int or value < schema.get("minimum", value)):
+        raise Error("INVALID_STATE", path + " invalid integer")
     if typ and not isinstance(value, types[typ]):
         raise Error("SCHEMA_INVALID", path)
     if "const" in schema and (type(value) is not type(schema["const"]) or value != schema["const"]):
@@ -122,6 +128,12 @@ def config(path, data):
 
 @contextmanager
 def lock(path):
+    from production_acceptance import _authority, publisher_lock
+    home = _authority(path)
+    if home is not None:
+        with publisher_lock(home):
+            yield
+        return
     digest = hashlib.sha256(os.fsencode(path.resolve())).hexdigest()
     file = Path(tempfile.gettempdir()) / ("storyboard-director-" + digest + ".lock")
     try:
@@ -273,6 +285,8 @@ def complete_spec(path, additions, apply, preview_id):
         data, root = load_config(path)
         state_path = root / data["state_file"]
         old = checked_state(data, read(state_path), root)
+        from production_acceptance import verify
+        verify(path, data, old)
         if not isinstance(additions, list) or not additions:
             raise Error("DECISIONS_INVALID", "expected new decision records")
         new = dict(old, decisions=old.get("decisions", []) + additions)
@@ -731,7 +745,15 @@ def main(argv=None):
             cmd.add_argument("--preview-id")
         if name == "init":
             cmd.add_argument("--decisions")
+        if name == "recover":
+            operations = cmd.add_mutually_exclusive_group()
+            operations.add_argument("--transaction", action="store_true")
+            operations.add_argument("--restore-latest", action="store_true")
+            cmd.add_argument("--apply", action="store_true")
+            cmd.add_argument("--transaction-id")
         if name == "update-state":
+            cmd.add_argument("--transaction-id")
+            cmd.add_argument("--backfill", action="store_true")
             cmd.add_argument("--complete-spec", action="store_true")
             cmd.add_argument("--staging-dir")
             cmd.add_argument("--horizontal-action", choices=("start", "checkpoint", "pause", "repair", "resume", "complete"))
@@ -749,6 +771,23 @@ def main(argv=None):
             print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
             return 0
         path = Path(args.config).absolute()
+        if args.operation == "recover" and args.restore_latest:
+            from production_acceptance import restore_latest
+            with lock(path):
+                result = restore_latest(path, args.apply, args.transaction_id)
+            print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
+            return 0
+        if args.operation == "recover" and (args.apply or args.transaction_id):
+            raise Error("INVALID_ARGUMENTS", "use --restore-latest")
+        if args.operation == "recover" and args.transaction:
+            from production_acceptance import recover_transaction
+            with lock(path):
+                result = recover_transaction(path)
+            print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
+            return 0
+        if args.operation == "update-state" and (args.transaction_id or args.backfill):
+            if args.complete_spec or args.horizontal_action or (args.backfill and args.staging_dir):
+                raise Error("INVALID_ARGUMENTS", "incompatible transaction options")
         if args.operation == "init":
             decisions = read(args.decisions) if args.decisions is not None else None
             if args.decisions is not None and not isinstance(decisions, list):
@@ -770,10 +809,21 @@ def main(argv=None):
                 if args.horizontal_action:
                     raise Error("INVALID_ARGUMENTS", "staged publish and horizontal transition must be separate")
                 from production_records import publish_pairs
-                result = publish_pairs(path, read(args.input), args.staging_dir, args.apply)
+                result = publish_pairs(path, read(args.input), args.staging_dir, args.apply,
+                                       transaction_id=args.transaction_id)
             elif args.operation == "update-state":
                 with lock(path):
+                    from production_acceptance import commit_change, plan_change, replay, verify, _hash
+                    data, root = load_config(path)
                     old = checked_state(data, read(state_path), root)
+                    request = read(args.input)
+                    if args.apply:
+                        previous = replay(path, data, old, request, args.transaction_id, backfill=args.backfill)
+                        if previous:
+                            print(json.dumps({"status": "OK", "result": previous}, ensure_ascii=False))
+                            return 0
+                    verify(path, data, old, backfill=args.backfill)
+                    request_hash = _hash(request)
                     resume_locator = None
                     if args.horizontal_action:
                         managed = _managed(old)
@@ -782,9 +832,9 @@ def main(argv=None):
                             parent = current.get("parent")
                             resume_locator = ({k: parent[k] for k in ("instance_id", "task_id", "locator", "completed_boundary")}
                                               if parent else current.get("origin"))
-                        new = horizontal_transition(data, root, old, args.horizontal_action, read(args.input))
+                        new = horizontal_transition(data, root, old, args.horizontal_action, request)
                     else:
-                        candidate = read(args.input)
+                        candidate = request
                         # A replacement pair cannot be verified against the old files.
                         # Keep first-acceptance validation of the registered inputs.
                         frozen = any(p["lifecycle"] == "accepted" for p in old["phases"])
@@ -797,13 +847,17 @@ def main(argv=None):
                     # decision names this exact before/after phase state.
                     if old.get("decisions") != new.get("decisions"):
                         _refresh_questions(data, new)
-                    from production_acceptance import plan_change
                     change_plan = plan_change(old, new)
                     from production_validation import require_new_acceptances
                     require_new_acceptances(path, data, old, new)
-                    if args.apply:
-                        atomic(state_path, new, replace=True)
-                    result = {"state": new, "applied": args.apply, "change_plan": change_plan}
+                    result = commit_change(path, data, old, new, change_plan, args.apply,
+                                           transaction_id=args.transaction_id, request=request_hash,
+                                           backfill=args.backfill)
+                    if result is None:
+                        if args.apply:
+                            atomic(state_path, new, replace=True)
+                        result = {"state": new, "applied": args.apply}
+                    result["change_plan"] = change_plan
                     if resume_locator is not None:
                         result["resume_locator"] = resume_locator
             else:
@@ -827,11 +881,24 @@ def main(argv=None):
                             result["horizontal_source_check"] = {"status": "unverified", "code": exc.code}
                         else:
                             result["horizontal_source_check"] = {"status": "matched"}
+        if args.operation in ("state", "recover"):
+            from production_acceptance import verify
+            try:
+                receipt = verify(path, data, state)
+                evidence = {"status": "VERIFIED" if receipt else "UNSIGNED"}
+                if receipt and receipt["scope"]["invalidated"]:
+                    evidence.update(status="UNVERIFIED", invalidated=receipt["scope"]["invalidated"])
+            except (Error, OSError, ValueError) as exc:
+                evidence = {"status": "UNVERIFIED", "reason": str(exc)}
+            print(json.dumps({"status": "OK", "result": result, "acceptance": evidence}, ensure_ascii=False))
+            return 0
         print(json.dumps({"status": "OK", "result": result}, ensure_ascii=False))
         return 0
     except (Error, OSError, ValueError) as exc:
         response = {"status": "ERROR", "code": getattr(exc, "code", "INVALID_INPUT"),
                     "message": str(exc)}
+        if getattr(locals().get("args"), "operation", None) in ("recover", "state"):
+            response["acceptance"] = {"status": "UNVERIFIED", "reason": str(exc)}
         if getattr(exc, "diagnostic", None):
             from production_gate_contract import enrich_envelope
             response["diagnostics"] = [exc.diagnostic]

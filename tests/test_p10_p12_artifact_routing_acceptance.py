@@ -117,11 +117,13 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
         f.rewrite("p12-video", md_text=f.md_text("p12-video").replace("茶棚木柱", "湿青砖、茶棚木柱"))
         return f, prompts
 
-    def signed_project(self):
+    def signed_project(self, *, multi=False, sign=True):
         import shutil
         from test_production_acceptance_gates_728 import user_decision
         f, prompts = self.figure_project()
         config = json.loads(f.config.read_text(encoding="utf-8"))
+        if multi:
+            del config["scope"]["workline"]
         config["scope"]["authorization_note"] = "fixture P10"
         config["production_spec"]["video_model"] = dict(
             model_key="seedance25", source="default_execution_path",
@@ -138,9 +140,12 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         live = Path(tmp.name) / "live"
         shutil.copytree(f.root, live)
+        from test_production_acceptance_snapshot import Publisher
+        f.publisher = Publisher(self, live / f.config.name)
         for phase in f.state["phases"][:3]:
             phase.update(lifecycle="accepted", review_status="accepted")
-        self.update_project(f, live, staged=False)
+        if sign:
+            self.update_project(f, live, staged=False)
         return f, live, prompts
 
     def update_project(self, f, live, *, staged=True, apply=True, error=None):
@@ -149,8 +154,8 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
         candidate = live.parent / "candidate.json"
         candidate.write_text(json.dumps(f.state), encoding="utf-8")
         before = snapshot()
-        proc = self.cli("update-state", "--config", live / f.config.name, "--input", candidate,
-                        *(["--staging-dir", f.root] if staged else []), *(["--apply"] if apply else []))
+        proc = f.publisher.run("update-state", "--config", live / f.config.name, "--input", candidate,
+                        *(["--staging-dir", f.root] if staged else []), *(["--apply"] if apply else []), authorize=not error)
         result = json.loads(proc.stdout)
         self.assertEqual(proc.returncode, int(bool(error)), str(result)[:500])
         if error:
@@ -158,7 +163,12 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
         if error or not apply:
             self.assertEqual(before, snapshot())
         else:
-            self.assertEqual(json.loads((live / "production-state.json").read_text(encoding="utf-8")), f.state)
+            saved = json.loads((live / "production-state.json").read_text(encoding="utf-8"))
+            pointer = saved["acceptance_ref"]
+            self.assertEqual(pointer["generation"], f.state.get("acceptance_ref", {}).get("generation", 0) + 1)
+            self.assertEqual(pointer["acceptance_id"], f.publisher.entry(pointer["generation"])["transaction_id"])
+            self.assertEqual(saved, dict(f.state, acceptance_ref=pointer))
+            f.state["acceptance_ref"] = pointer
         return result
 
     def revise_cast(self, f, revision, change=""):
@@ -198,7 +208,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                     "R-" + phase, "reopen_" + phase, {"phase": phase, "from": before, "to": deepcopy(item)}, scope))
 
     def test_frozen_consumer_protects_voice_but_not_an_unrelated_workline(self):
-        f, live, _ = self.signed_project()
+        f, live, _ = self.signed_project(multi=True)
         # The voice producer is pending, but the signed segment consumes its records.
         baseline = deepcopy(f.state)
         f.rewrite("p13-voice", revision="r2")
@@ -209,10 +219,6 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
 
         # A multi-line config with a line-specific acceptance claim.
         f.state = baseline
-        config = live / f.config.name
-        data = json.loads(config.read_text(encoding="utf-8"))
-        del data["scope"]["workline"]
-        config.write_text(json.dumps(data), encoding="utf-8")
         scene = f.artifact("p10-scenes")
         original = (live / scene["path"]).read_bytes()
         asset = rec("OTHER", "asset", dict(asset_id="OTHER", category="scenes",

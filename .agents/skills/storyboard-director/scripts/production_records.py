@@ -1122,13 +1122,13 @@ def verify_figure_history(old_root, old_artifacts, new_root, new_artifacts):
             fail("FIGURE_NUMBER_REUSED", wl)
 
 
-def publish_pairs(config_path, new, staging, apply=False):
+def publish_pairs(config_path, new, staging, apply=False, *, transaction_id=None):
     """Validate staged pairs and publish one project state transaction under the existing lock."""
     import tempfile
     import shutil
     from pathlib import Path
     from production_state import load_config, checked_state, protect_managed_context, lock
-    from production_acceptance import plan_change
+    from production_acceptance import plan_change, replay, commit_change, _coverage, verify
     from production_project import records
     path = Path(config_path).absolute()
     staging = Path(staging).resolve()
@@ -1137,7 +1137,12 @@ def publish_pairs(config_path, new, staging, apply=False):
         if staging == root or staging.is_relative_to(root):
             fail("STAGING_OUTSIDE_PROJECT_REQUIRED", staging)
         old = checked_state(data, read_json(root / data["state_file"]), root)
+        verify(path, data, old)
         checked_state(data, new)
+        if apply:
+            prior = replay(path, data, old, new, transaction_id, staging=staging)
+            if prior:
+                return prior
         protect_managed_context(old, new)
         old_by = {(a["workline"], a["artifact_id"]): a for a in old["artifacts"]}
         new_by = {(a["workline"], a["artifact_id"]): a for a in new["artifacts"]}
@@ -1194,10 +1199,17 @@ def publish_pairs(config_path, new, staging, apply=False):
                 _, _, _, diags = records(stage / path.name, wl)
                 if any(d["code"] in ("CROSS_WORKLINE_REFERENCE", "UNRESOLVED_REFERENCE", "REFERENCE_ARTIFACT_MISMATCH", "AMBIGUOUS_REFERENCE") for d in diags):
                     fail("UNAUTHORIZED_REFERENCE", diags)
+            prior_accepted = {p["phase"] for p in old["phases"] if p["lifecycle"] == "accepted"}
+            signed = {p["phase"] for p in new["phases"] if p["lifecycle"] == "accepted"} - prior_accepted
+            coverage = _coverage(stage / path.name, staged_data, new, signed)
             if staged_data is not data:
                 atomic(stage / path.name, data, replace=True)
             result = {"state": new, "applied": False, "change_plan": change_plan,
                       "changed_artifacts": [a["artifact_id"] for a in changed]}
+            protected = commit_change(path, data, old, new, change_plan, apply,
+                                      stage=stage, transaction_id=transaction_id, coverage=coverage)
+            if protected is not None:
+                return {**result, **protected}
             if not apply:
                 return result
             backup = Path(t) / "original"

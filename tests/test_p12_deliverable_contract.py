@@ -506,7 +506,9 @@ class P12DeliverableContractTests(unittest.TestCase):
             candidate["phases"][0].update(lifecycle="accepted", review_status="accepted")
             path = self.root / "candidate.json"
             path.write_text(json.dumps(candidate))
-            return run_cli("update-state", "--config", self.config, "--input", path, "--apply")
+            from test_production_acceptance_snapshot import Publisher
+            return Publisher(self, self.config).run("update-state", "--config", self.config,
+                                                    "--input", path, "--apply", authorize=True)
 
         for art in state["artifacts"]:
             if art is not scene:

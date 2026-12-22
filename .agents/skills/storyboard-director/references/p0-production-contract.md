@@ -47,8 +47,21 @@ P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格
 - `phases` 记录各启用阶段的生命周期和独立内容审查状态；`current_phase`、`current_task`、`status` 记载当前执行位置，不等同于阶段验收。
 - `range` 继承已确认的剧本适用范围；`workline` 仅在已明确工作线时登记，不凭空生成。涉及工作线的查询、恢复或跨线引用必须有明确工作线。
 - `artifacts` 是本制作状态内的产物登记，记录真实路径、身份、所属工作线及适用的文件修订、交付版本、阶段和依赖；跨线共享须明确 `shared_with`。文件修订与交付版本不混用。
-- `open_questions` 保留未决事项及恢复所需的现有任务记录；不新增公共状态或额外台账。
+- `open_questions` 保留未决事项及恢复所需的现有任务记录；不在项目中新增公共状态或额外台账。
 - 初始化产物为空，当前阶段取启用的最早阶段，状态为 pending，不填 current_task。open_questions 中 P0-B: 前缀只标记缺项。解决后移除对应标记，保留其他任务的未决和恢复记录。以实际决定和当前范围重算，不凭问题列表签收。
+
+### 签收凭据与受控发布
+
+使用 `<SKILLS_DIR>/storyboard-director/scripts/production.py`。普通 `update-state` 和带 `--staging-dir` 的暂存发布共用签收服务。首次未签项目仍可制作候选。签收后，项目状态仅增可选 `acceptance_ref`，其中 `acceptance_id` 为提交事务的 64 位小写十六进制标识，`generation` 从 1 递增。禁止手工创建、替换或删除引用。阶段凭据按阶段独立保留，未重签阶段沿用原签收身份。
+
+**部署与写权。** 在支持目录锁、硬链接、目录同步与同卷重命名的 POSIX 发布端执行。部署方控制程序、项目父目录、注册、批准渠道和历史保留。发布期间禁止旁路写入。编辑者只提交输入，不能以发布账户运行任意代码、改注册、写批准记录或删除历史。注册根固定为 `/var/lib/storyboard-director`，其下以规范绝对配置路径的文件系统字节计算 SHA-256 十六进制目录名。两级目录在项目外，由发布账户独占，权限 0700，禁止链接。管理员核实项目身份唯一后建立 `registration.json`，含 config（规范绝对配置路径）、project（项目 ID）、publisher_uid（执行账户数字 UID）和 editor_uid（另一非特权编辑账户数字 UID）。禁止按项目请求指定库、自动注册、复制注册或重置既有代次。同权限副本仅供诊断。独立权限或存储不成立时禁止正式签收。脚本无法阻止未经过它的编辑，也无法检测整个可信存储被特权方回滚。
+
+1. 预演 `update-state --config <配置> --input <候选状态>`，换稿时加 `--staging-dir <项目外候选目录>`。核对 change_plan、intent 中的项目、工作线、范围、阶段、前驱、期望代次、来源与候选摘要、门禁覆盖，按实际登记逐项复核原文、配对、剧本、图号、声音和使用关系。专业判断由对应阶段完成，Agent 说明差异、失效对象、修正与原任务复验位置。未触达或缺少证据不得签收。
+2. 用户明确决定后，由受控批准渠道在注册目录写入 `approval-<transaction_id>.json`。decision_id 必须独立且未用，source 固定 user，subject 为决定主体，evidence 为可核实的原始决定依据，review 记录同版专业复核证据，decided_at 带时区。key、value、scope、revision 分别取 intent 的 action、transaction_id、完整 scope、expected_generation 的十进制字符串。工作区自填决定不能替代独立批准。撤销待用批准须由批准方在同一发布锁下撤去对应授权。
+3. 原命令追加 `--apply --transaction-id <transaction_id>`。锁内重新取证，预演不消费授权。重开先以新的 reopen_阶段决定单独提交原版和阶段转换，再暂存升版，最后独立重签。撤回和替代追加决定，保留历史，受影响阶段标为 UNVERIFIED，重开并重新验收后才能恢复资格。未变更时不重复签收。
+4. 无凭据旧项目保留原标志。先查可信历史，确无历史才可用原状态加 `--backfill` 完整复验、展示版本与范围，取得新的 backfill 决定后应用。打开、普通更新和预演均不自动补签。库不可读、代次冲突、原件不一致或未完成事务时冻结发布，检查 state 或 recover 的 acceptance，禁止仅凭 accepted 放行。
+5. 注册目录内 pending.json 记录待提交证据。正式读回后独占创建 generation-加二十位代次的 JSON 文件是唯一激活点。发布端按 `history(config, generation)` 取回决定、覆盖、前驱及 snapshot.files 中以相对路径索引的 Base64 原始字节。响应丢失用原事务和同一输入重试。进程中断时运行 `recover --config <配置> --transaction`，激活前还原旧版，激活后核验当前代次。证据冲突时保留两版和日志，禁止猜测或清锁。
+6. 已激活的登记或配对损坏时，先核对原配置与剧本，用 `recover --config <配置> --restore-latest` 预演，仅允许从当前可信代次恢复。用户另行批准 restore 后追加 `--apply --transaction-id <transaction_id>`，保存损坏证据并追加新代次。禁止回拨历史。恢复后按原工作线、场、段和任务定位复验。
 
 ## N2D-PRODUCTION-DELIVERY-CONTRACT｜Schema 2 正式文件与记录契约
 
