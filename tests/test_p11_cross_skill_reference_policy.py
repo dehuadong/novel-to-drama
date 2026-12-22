@@ -62,6 +62,27 @@ def anchor_count(text, anchor):
 
 
 class P11CrossSkillReferencePolicyTests(unittest.TestCase):
+    def test_camera_core_and_geometry_bind_methods_and_formal_records(self):
+        folder = SKILL_ROOT / "cinematography-design/references"
+        core = (folder / "camera-core.md").read_text(encoding="utf-8")
+        geometry = (folder / "camera-geometry-and-axis.md").read_text(encoding="utf-8")
+        registry = json.loads((SKILL_ROOT / "storyboard-director/references/resource-registry.json")
+                              .read_text(encoding="utf-8"))["resources"]
+        targets = {r["id"]: r for r in registry}
+        for number, topic in enumerate(("轴线", "变焦", "推拉", "群像", "曝光", "交付"), 2):
+            target = targets[f"n2d-p11-cam-m{number:02d}"]
+            path = SKILL_ROOT / target["path"]
+            self.assertEqual(path.parent, folder)
+            anchor = target["anchor"]
+            self.assertEqual(anchor_count(path.read_text(encoding="utf-8"), anchor), 1)
+            line, = [line for line in core.splitlines() if f"{path.name}#{anchor}" in line]
+            self.assertIn(topic, line.split("|")[1])
+        for body, key in ((core, "n2d-p11-tpl-shot"), (geometry, "n2d-p11-m07")):
+            target = targets[key]
+            self.assertIn(target["path"] + "#" + target["anchor"], body)
+            self.assertNotRegex(body, r"(?<![-\w])(?:CAM|BLOCK|ACT|DIR|EDIT|REAL|MARTIAL|FANTASY)\b")
+            self.assertNotRegex(body, r"(?<!#)N2D-P11-(?!CAM-)")
+
     def test_camera_conditions_bind_the_actual_template_and_evidence_sections(self):
         package = SKILL_ROOT / "cinematography-design"
         entry = (package / "SKILL.md").read_text(encoding="utf-8")

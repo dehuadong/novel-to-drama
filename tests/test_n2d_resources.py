@@ -1408,6 +1408,29 @@ class ResourceTests(unittest.TestCase):
             self.assertTrue(has_anchor(body, f"N2D-P11-CAM-M{number:02d}"))
             self.assertGreater(len(body), 500)
 
+    def test_camera_geometry_dependency_order_and_payload_through_indirect_routes(self):
+        root = Path(__file__).resolve().parents[1] / ".agents/skills/cinematography-design/references"
+        core = "n2d-p11-cam-m01"
+        geometry = "n2d-p11-cam-m02"
+        dependencies = [core, "n2d-p11-world-state-contract", "n2d-p11-m07",
+                        "n2d-p11-tpl-state", "n2d-p11-tpl-space"]
+        single = resource(geometry)
+        self.assertEqual([r["id"] for r in single["resolved_dependencies"]], dependencies)
+        chain = dependencies + [geometry]
+        expected = {key: resource(key)["content"] for key in chain}
+        expected[core] = (root / "camera-core.md").read_text(encoding="utf-8")
+        expected[geometry] = (root / "camera-geometry-and-axis.md").read_text(encoding="utf-8")
+        for number in range(1, 4):
+            name = f"N2D-P11-CAM-T{number:02d}"
+            for key in ("camera_geometry", "optics_and_focus", "camera_movement",
+                        "composition_and_framing", "spatial_layout", "crowd_behavior"):
+                with self.subTest(task=name, trigger=key):
+                    rows = task(name, context={key: True})["resources"]
+                    self.assertEqual([(r["id"], r["content"]) for r in rows if r["id"] in chain],
+                                     [(k, expected[k]) for k in chain])
+            light = task(name, context={"lighting_color_and_texture": True})
+            self.assertNotIn(geometry, [r["id"] for r in light["resources"]])
+
     def test_cam_conditional_resources_have_trigger_and_nontrigger_paths(self):
         cases = {
             "camera_geometry": "n2d-p11-cam-m02",
