@@ -11,13 +11,13 @@
 
 先在 CONTEXT.json 中显式填写布尔值 continuity_review。需核对场景实体、数量、状态或跨场连续性时填 true，完整读取 N2D-P10-M06；确认均不涉及才填 false。执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P10-T01 --context CONTEXT.json`，核对并完整读取返回资源。
 
-使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context --config CONFIG --workline LINE` 读取实际剧本及已登记资产。当需要按稳定ID、别名或已确认场次查找既有资产时，必须使用同一入口的 project query，指定 --kind asset、alias、variant、image_target 或 required_assets；--id 指定实体或别名，--at 指定已确认场次。返回候选而非语义结论。未索引或歧义时读取实际相关源稿，不将空结果认作无资产。工具不可用时可手工查源，标记机械检查未验证。恢复后重跑原命令并核对结果，不得跳过必读资源或验收。
+用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context --config CONFIG --workline LINE` 读剧本与登记。查既有资产必用同入口、同配置和工作线的 project query：--kind required_assets --at 已确认场次，或 --kind asset、alias、variant、image_target 配 --id 实体或别名。逐场核候选与源稿，查场次只返回显式映射。未索引、歧义或空结果不证明缺失。工具不可用时手查并标未验证，恢复后重跑核对，不跳过必读或验收。
 
 ### 1.2 六类扫描与实体匹配
 
-沿用C/G/L/P/V/M六族，按项目既有定义识别人物、群像、场景、道具、特效及特殊形态。逐场扫描显性及动作隐含需求，包括称谓、年龄与肉身、换装、交接、子空间、环境变化、特效结果及变形。事实、合理推导与授权设计分清，关键依据按需记录。
+按项目 C/G/L/P/V/M 六族逐场查人物、群像、场景、道具、特效和特殊形态。由称谓和动作追年龄、肉身、换装、交接、子空间、环境变化、特效结果及变形。分记剧本事实、推导和授权设计，说明复用、变体、免建或补写的依据。category_counts 按类别数不同实体，两位主角计2，同人多图只计1。
 
-先匹配实体，再判断变化。依据已确认的身份关系、地点、持有者、外观特征、物理连续性与时间，优先复用已有ID，归并确认的别名；同名不必同物，异名不必异物。角色在不同阶段、状态或呈现方式下的身份关联与可见个体应分别判断；替身、扮演者、伪装者及被表现对象不得仅凭叙事关联自动合并。未决且影响下游时待核，不强行合并。
+先匹配实体，再判变化。按身份、地点、持有者、外观、物理连续性和时间核同名对象，确认别名才归并；跨集核 unit_ids，沿用适用的稳定 ID、版本与图号。分辨身份与各阶段可见个体，替身、扮演者、伪装者及被表现对象不自动合并。影响创作的歧义交用户确认。
 
 | 判断 | 处理 |
 |---|---|
@@ -32,7 +32,7 @@
 
 人物从身份、年龄及经历提取可见外观依据；场景按观察位置、近景、左右中景、纵深及实际光源组织空间事实；道具从叙事功能确定结构、尺度、材质、交互及状态的设计需求。不固定俯角，不强求盲区可见。普通陈设不因可移动而独立出图；信物交接或关键特写可独立记录并关联穿戴。组合道具保留实际数量，独立实体不混为一条图像目标。失火、修复先核实同址，迁居不得误作原址状态；群体按阵营、制式及稳定参考需求拆分，不强制临时群演建库。
 
-检查穿戴、交接、落点、数量、特效对象、变形前后及有效区间；必要时读取 `scene-prop-vfx-assets.md` N2D-P10-M06。后续人物专业设计由 `visual-asset-prompt-design/SKILL.md#N2D-P10-T03` 调用 `visual-asset-prompt-design/references/visual-style-and-character-assets.md#N2D-P10-M02`；场景、道具与静态特效设计由 `visual-asset-prompt-design/SKILL.md#N2D-P10-T04` 分别调用 N2D-P10-M04、N2D-P10-M05、N2D-P10-M06。本任务不提前生成提示词。
+核穿戴、交接、落点、数量、特效对象、变形前后及有效区间时必读 `scene-prop-vfx-assets.md#N2D-P10-M06`。人物由 N2D-P10-T03 调用 `visual-style-and-character-assets.md#N2D-P10-M02`；场景、道具与静态特效由 N2D-P10-T04 分别调用 N2D-P10-M04、N2D-P10-M05、N2D-P10-M06。本任务不提前生成提示词。
 
 ### 1.4 增量记录与版本
 
@@ -58,23 +58,25 @@ uses 数组按实际消费登记 Ref：scope、artifact_id、revision、sha256�
 
 ### 三层交付（复用现有文件）
 
-人物、场景、道具的具体变化分别由`visual-asset-prompt-design/references/visual-style-and-character-assets.md#N2D-P10-M02`、`visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`、`visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M05`确定，空间机位由`visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`确定。将这些专业事实编译为完整、可直接复制投喂的差异正文时，必须读取 `master-reference-derivative-prompt-examples.md` N2D-P10-M10，按人物造型/年龄状态、场景光照/天气损毁、道具状态或场景多视角选择对应方法；不得把变化摘要、空泛指令或待用户补写的模板当作提示词交付。本节负责引用接线、状态和交付验收。
+人物查 `visual-style-and-character-assets.md#N2D-P10-M02`，场景、道具查 `scene-prop-vfx-assets.md#N2D-P10-M04`、`scene-prop-vfx-assets.md#N2D-P10-M05`，空间机位查 `asset-sheets-and-isometric-blocking.md#N2D-P10-M08`。写差异正文必读 `master-reference-derivative-prompt-examples.md#N2D-P10-M10`，按人物造型/年龄状态、场景光照/天气损毁、道具状态或场景多视角选法。交付完整可复制正文，不交摘要、空泛指令或空模板。
 
 1. 资产记录：稳定ID、变体、模板、图像目标、剧本版本与范围、关联、状态；设计补充与内部剧情信息留在此层。
-2. 生图正文：一个图像目标一个独立块。只写模型须执行的视觉要求。独立基准图写完整视觉事实。基于已有或已规划母版/主资产的衍生图，输入侧登记参考职责与状态，正文引用对应参考，只写本次变化（替换、增加、删除或状态变化）、必要保持项及新构图，不重复参考中已稳定呈现的身份、空间、结构、材质和风格；在接线记录中分别列明继承不变项与本次差异。无内部ID、锚点、流程注释、同上、未填模板变量或未决选择；明确登记的计划参考引用位按下文处理。
+2. 生图正文：一个图像目标一个独立块。独立基准图写完整视觉事实。已有或已规划母版的衍生图只写替换、增加、删除或状态变化、必要保持项及新构图，不重复参考中已稳定呈现的身份、空间、结构、材质和风格。接线分列继承项和差异。正文无内部ID、锚点、流程注释、同上、未填模板变量或未决选择。
 3. 参考接线：资产ID/变体｜实际素材名称及模板｜对应提示词位置｜继承职责/排除｜前置参考｜实际状态。无图仍交付完整生图文字；真实依赖须注明，不能保证无图同脸或同空间。不强制新建接线文件。
 
 ### 计划引用与实际素材
 
-计划引用可用稳定资产ID/变体标明用途，可贯穿 `visual-asset-prompt-design` 至 `ai-production-prompt-development`，无需先生成媒体或另获授权才能写完整文字事实。未取得素材时，投喂正文可保留职责和映射明确的待绑定引用位，图外登记替换条件，其余视觉事实写全。复制检查拒绝未填模板变量，允许上述计划位。实际文件名、平台槽位和就绪状态仅按真实取得或挂载情况填写，严禁假挂载。素材就绪与绑定只在实际生成阶段检查。
+计划引用用稳定资产ID/变体标用途，贯穿 `visual-asset-prompt-design` 至 `ai-production-prompt-development`，无需先生成媒体。已设计未取得素材时，图外注明替换条件，视频可留映射明确的待绑定引用位，其余视觉事实写全。实际文件名、平台槽位和就绪状态据实填，严禁假挂载。实际生成时才核素材就绪与绑定。
 
 ### 文字阶段机械引用契约
 
-按需使用 storyboard-director 独立入口 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" prompt-check --input <实际记录路径>` 检查独立正文及其引用映射。输入对象包含 prompt（正文字符串）和 references（引用数组）；每条引用包含 asset（稳定资产/变体标识）、role（继承职责）、status（planned、available 或 bound）。planned 不填写实际 file 或 slot；bound 须有实际 file 与 slot。母版引用只登记在 references 数组及图外接线表，不在 prompt 正文插入 `[REF:...]`、模板ID或资产ID。衍生正文直接以自然语言描述对所附参考图的变化要求；参考图尚未生成时，图外标记 planned，正文仍只保留差异描述。实际生成前将对应图像绑定到平台参考输入，再原样投喂差异正文。无需引用时 references 可为空。机械通过只表示已检查的结构条件成立，不证明素材存在、专业质量或自然语言事实正确；文字阶段媒体就绪检查不适用。不要求为每条提示词另建文件，可从现有记录提取检查输入。
+交付前从现有记录提取 prompt 字符串和 references 数组，执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" prompt-check --input <实际记录路径>`。每项填 asset（稳定资产/变体）、role（继承职责）、status（planned、available 或 bound）。planned 不填 file 或 slot；bound 须有实际 file 与 slot。无需引用时 references 可为空。母版引用只登记在 references 数组及图外接线表，不在 prompt 正文插入 `[REF:...]`、模板ID或资产ID。衍生正文用自然语言写差异，实际生成前绑定对应参考。结构通过不证明素材存在、专业质量或事实正确。
 
 ### 正式项目编译
 
-对已登记的 MD/JSON 对执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile image --config FILE --workline WL --artifact ARTIFACT_ID --record TARGET_ID`。按工作线、产物及唯一 image_target 记录定位 Markdown 正文块，核对图外 Ref 与来源版本。缺证或冲突时回源补正，复查受影响引用与连续性，重跑原命令及阶段门禁，专业验收通过后恢复原任务。
+逐行对读六列与同工作线 inventory 的 image_figures。出图只取 active 的 image_target_ref，按 artifact_id 和 record_id 查 image_target，核项目、范围、revision、两文件摘要及来源 Ref。按 source_locator.path 打开类别稿，核名称、状态与完整标题。实体章节可用 block=0；出图目标 locator.heading 须等于目标标题，block=1 指向其下唯一 text 块。
+
+执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile image --config FILE --workline WL --artifact ARTIFACT_ID --record TARGET_ID`，逐字比对该块。缺件、错版、错块先停交，获权修复后重跑原命令和阶段门禁，复查连续性，专业验收后恢复原任务。
 
 ### 衍生目标的编译输入与母版依赖
 
@@ -126,11 +128,11 @@ CHAR-8 的 identity_id 标识稳定可见个体，同名不同肉身不得共用
 
 ### 正文写法
 
-使用自然、可见、可执行的语言，不依赖未经确认的模型参数、权重语法或平台标签。模板仅作为编写约束；提取必要的画幅、构图、背景及图面文字要求自然表述。模板名称、ID、原始骨架、变量标记及模板说明不进入投喂正文。负向约束针对目标，不复制长黑名单；先写主体、构图、光线和材质，再写必要成像质量。
+用可见事实自然表达画幅、主体、构图、背景、光线、材质、图面文字及成像要求。模板名称、ID、骨架、变量和说明不进正文。不用未确认的模型参数、权重或平台标签，负向约束只写本目标。
 
 ### 复制测试（文本审查）
 
-逐条独立阅读实际成品提示词：母版提示词须包含完整视觉事实；衍生提示词须有明确对应的图像参考，并仅描述必要变化及保持项，结合参考后信息完整。确认没有把图外引用ID写进正文，也没有因母版尚未生成而重复母版事实。目标唯一、数量与状态明确、选定风格与模板要求一致、机位可实现、光源合理、无未展开模板变量、无内部说明、无互斥要求、无静态/动态混淆。核对真实参考依赖及职责。发现问题直接修正文案并复测；文本未通过不得标为文字交付完成；计划引用尚待绑定时可标文字完成、实际投喂待绑定。无实际图像只能报告文本审查结果。
+独立读母版，结合指定参考读衍生稿。核目标、数量、状态、风格、模板、机位、光源和静态要求，拒绝未填槽、内部说明和矛盾指令。逐镜逐段对读分镜、接线、视频与预演，核用途、继承、排除及挂载。逐个反查图外映射，拒绝悬空或停用图号。生图块出现“按@图99绘制”即退回，视频 @图片N 必须对应本段计划，不以图号代替视觉描述。失败回责任源复测，未通过不得标文字完成。计划引用可标文字完成、实际投喂待绑定。无图只报文本审查，风格变化及重开已验收版本由用户决定。
 
 ### 图像目标标题与参考接线
 
@@ -141,8 +143,8 @@ CHAR-8 的 identity_id 标识稳定可见个体，同名不同肉身不得共用
 
 ## N2D-P10-FIGURE-REGISTER｜固定图号与 inventory 登记
 
-确认本批资产身份、风格和实际目标后，出图提示词前读取工作线唯一 inventory。先匹配已有目标，再一次登记全批独立目标，不能按当前任务执行顺序抢号。
+身份、风格和目标确认后，出稿前查工作线唯一 inventory。先匹配已有目标，再统一登记全批，不按任务抢号。
 
 - 初次从图1连续分配：场景母版及五宫格→人物（主角→常驻配角→单集角色→群像→龙套，同人四格→八格→已知造型变体）→道具→静态特效→白模。同类按剧本首现及已确认顺序。
-- 每个需生成、提供或挂载的独立目标独占一号，四格/八格不按小格编号。同名不同实体加已确认的限定名。修订沿用原号，新独立造型/视图等增补只取大于历史最大已分配号的新号。停用或删除不回收，不因分集、分段、同名或插入重排。
-- inventory.md 按图号顺序一行一目标：`图号｜资产类别｜中文资产名称｜模板/造型/状态名称｜目标状态｜出图提示词位置`。JSON 的 image_figures 将图号映射到唯一 image_target Ref；确认作为模型参考的 `storyboard-development` 生产 panel 对应唯一 panel Ref。机器 ID 不替代人读图号，不另建编号册。
+- 每个独立目标独占一号，四格/八格不按小格编号。同名不同实体加已确认的限定名。修订沿用原号，新造型或视图只取大于历史最大已分配号的新号。停用或删除不回收，不因分集、分段、同名或插入重排。
+- inventory.md 按图号顺序一行一目标：`图号｜资产类别｜中文资产名称｜模板/造型/状态名称｜目标状态｜出图提示词位置`。位置填类别相对路径和完整目标标题。JSON 的 image_figures 按号映射唯一 image_target Ref；获准作模型参考的 `storyboard-development` 生产 panel 对应唯一 panel Ref。机器 ID 不替代图号，不另建编号册。

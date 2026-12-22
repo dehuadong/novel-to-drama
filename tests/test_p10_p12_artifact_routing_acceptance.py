@@ -52,6 +52,211 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
         fixture.setUp()
         return fixture
 
+    def figure_project(self, *, extend_cast=None):
+        f = self.impact_fixture()
+        from production_templates import compile_template
+        from test_p12_deliverable_contract import script_ref, ref
+
+        designs = [
+            ("场景", "渡口茶棚", "场景母版", "scenes.md", "SCENE-MASTER",
+             ["真人实景暖灰，暗部保留木纹", "渡口旧木构茶棚", "单开间平层，北侧门",
+              "门侧两木柱，中央一张木桌，西侧长凳，东侧留通道", "粗木墙、湿青砖",
+              "南墙内齐眼", "向北", "由地砖越过木桌看向门外雨帘", "左右木墙连至顶梁",
+              "傍晚北门天光，桌影向南，湿地反光", "木褐与冷青"]),
+            ("主角", "林晚", "四格身份母版", "characters/protagonists.md", "CHAR-4",
+             ["真人写实", "自然肤质与棉纤维", "成年女子，清瘦七头身", "窄颌平眉杏眼小鼻薄唇",
+              "乌发低束", "靛青棉布衫，素色中衣、黑布鞋白袜，无饰物"]),
+            ("主角", "周砚", "四格身份母版", "characters/protagonists.md", "CHAR-4",
+             ["真人写实", "保留皮肤与棉纤维", "成年男子，壮实七头身", "方颌浓眉深目直鼻厚唇",
+              "短硬黑发", "灰褐短褂，棉布里衫、深色布鞋袜，无饰物"]),
+            ("道具", "油纸账簿", "单幅道具", "props.md", "PROP-1",
+             ["真人写实", "渡口记账用油纸账簿", "掌宽，长为宽两倍", "长方形，左缘穿线",
+              "棕黄油纸封面磨起毛", "合拢，右下角轻微卷起", "纯白无缝背景", "轻微俯视", "无标注"]),
+        ]
+        lines = ["| 图号 | 资产类别 | 中文资产名称 | 模板/造型/状态名称 | 目标状态 | 出图提示词位置 |",
+                 "|---|---|---|---|---|---|"]
+        prompts = {}
+        for n, (category, name, view, path, template, values) in enumerate(designs, 1):
+            heading = f"图{n}｜{name}｜{view}"
+            lines.append(f"| 图{n} | {category} | {name} | {view} | 待制作 | {path}#{heading} |")
+            keys = [slot["name"] for slot in compile_template(template)["slots"]]
+            self.assertEqual(len(keys), len(values))
+            prompts[heading] = compile_template(template, dict(zip(keys, values)))["prompt"]
+
+        def locate(pair):
+            for row in pair["records"]:
+                row["data"]["source_refs"] = [script_ref()]
+                if row["kind"] == "image_target":
+                    row["locator"]["block"] = 1
+
+        for aid in ("p10-scenes", "p10-protagonists", "p10-props"):
+            md = f.md_text(aid)
+            for heading, body in prompts.items():
+                if "## " + heading in md:
+                    before, rest = md.split("## " + heading)
+                    after = rest.split("```", 2)[2]
+                    md = (before + "### " + heading + "\n\n待制作，建议保存基本名 " + heading.replace("｜", "-")
+                          + "。独立母版，无参考图。\n\n```text\n" + body + "\n```" + after)
+            f.rewrite(aid, md_text=md, mutate=locate)
+
+        if extend_cast:
+            cast = "p10-protagonists"
+            f.rewrite(cast, mutate=extend_cast, md_text=f.md_text(cast) + "\n## 林晚雨披\n\n保留面貌，仅加雨披。\n")
+
+        def inventory(pair):
+            data = pair["records"][0]["data"]
+            data["category_counts"]["protagonists"] = 2
+            for item in data["image_figures"]:
+                target = item["image_target_ref"]
+                target["sha256"] = f.artifact(target["artifact_id"])["sha256"]
+
+        f.rewrite("p10-inventory", mutate=inventory,
+                  md_text=f.md_text("p10-inventory").replace("P10 inventory.", "\n".join(lines)))
+        f.rewrite("p11-board", mutate=lambda p: p["records"][0]["uses"].append(ref("p10-scenes", "SCENE-1-T")),
+                  md_text=f.md_text("p11-board").replace("场头：", "场头：北侧门、湿青砖、木桌西侧长凳。"))
+        f.rewrite("p12-video", md_text=f.md_text("p12-video").replace("茶棚木柱", "湿青砖、茶棚木柱"))
+        return f, prompts
+
+    def test_four_figures_round_trip(self):
+        f, prompts = self.figure_project()
+        from production_compile import compile_registered
+        from production_project import query
+        from production_records import locator_text
+
+        def get(kind, key=None):
+            row, = query(f.config, WORKLINE, kind, key)["records"]
+            return row
+
+        from production_validation import validate_configured
+        checks = validate_configured(f.config, "production", "P10", WORKLINE)["checks"]
+        self.assertCountEqual([(r["figure_number"], r["status"]) for r in checks if r["id"] == "P10_IMAGE_PROMPT"],
+                              [(n, "PASS") for n in range(1, 5)])
+        inv = get("inventory")["payload"]
+        figures = inv["image_figures"]
+        self.assertEqual(inv["category_counts"]["protagonists"], 2)
+        plan = get("reference_plan")["payload"]
+        self.assertEqual(plan["reference_bindings"], [])
+        rows = [line.strip("|").split(" | ") for line in f.md_text("p10-inventory").splitlines()
+                if line.startswith("| 图") and not line.startswith("| 图号")]
+        self.assertEqual(len(rows), 4)
+        self.assertEqual([x["figure_number"] for x in figures], [1, 2, 3, 4])
+        self.assertEqual(len(plan["reference_plan"]), 4)
+        video = f.compile_video()["result"]["prompt"]
+        for n, (cells, item, use) in enumerate(zip(rows, figures, plan["reference_plan"]), 1):
+            number, category, name, view, status, position = map(str.strip, cells)
+            path, heading = position.split("#")
+            self.assertEqual((number, heading, status), (f"图{n}", f"图{n}｜{name}｜{view}", "待制作"))
+            target = item["image_target_ref"]
+            row = get("image_target", target["record_id"])
+            loc = row["source_locator"]
+            self.assertEqual(target, dict(scope=row["scope"], artifact_id=loc["artifact_id"],
+                                          record_id=row["id"], **row["version"]))
+            self.assertEqual(loc["path"], f"P10-assets/{WORKLINE}/{path}")
+            self.assertEqual(loc["locator"], {"heading": heading, "block": 1})
+            self.assertEqual(row["record_sha256"], digest(f.root / loc["record_path"]))
+            self.assertEqual(target["sha256"], digest(f.root / loc["path"]))
+            entity = get("asset", row["payload"]["asset_id"])
+            self.assertEqual(entity["source_locator"]["locator"], {"heading": name, "block": 0})
+            self.assertEqual(entity["payload"]["category"], {"场景": "scenes", "主角": "protagonists",
+                                                            "道具": "props"}[category])
+            md = f.md_text(loc["artifact_id"])
+            self.assertIn("### " + heading + "\n\n" + status, md)
+            body, _ = locator_text(md, loc["locator"])
+            self.assertEqual(body, prompts[heading])
+            result, _ = compile_registered("image", f.config, WORKLINE, loc["artifact_id"], row["id"])
+            self.assertEqual(result["prompt"], body)
+            self.assertEqual((item["state"], use["figure_number"], use["status"]), ("active", n, "planned"))
+            self.assertEqual(use["ref"], {k: v for k, v in target.items() if k != "sha256"})
+            line, = [s for s in f.md_text("p12-wiring").splitlines() if s.startswith(f"| 图{n} |")]
+            fields = [s.strip() for s in line.strip("|").split("|")]
+            self.assertIn(name, fields[1])
+            self.assertEqual(fields[6:], [status, "未挂载"])
+            for key, field in (("controls", fields[4]), ("excludes", fields[5])):
+                for term in use["roles"][0][key]:
+                    self.assertIn(term, field)
+            self.assertEqual(fields[3], f"{Path(path).name} 图{n}")
+            self.assertTrue(any(name in part and f"@图片{n}" in part
+                                for line in video.splitlines() for part in line.split("；")))
+        self.assertIn("湿青砖", f.md_text("p11-board"))
+        self.assertIn("湿青砖", video)
+        self.assertIn("账册上方不触碰", f.md_text("p12-previs"))
+
+    def test_four_figures_fault_recovery(self):
+        f, prompts = self.figure_project()
+        from production_compile import compile_registered
+        from production_state import ConfigError
+        aid = "p10-protagonists"
+        md = f.md_text(aid)
+        video = f.compile_video()["result"]["prompt"]
+        heading = "图2｜林晚｜四格身份母版"
+
+        def image():
+            return compile_registered("image", f.config, WORKLINE, aid, "CHAR-1-T")[0]["prompt"]
+
+        for block, title, text, code in [
+            (0, heading, md, "PROMPT_BLOCK_REQUIRED"),
+            (1, "图3｜周砚｜四格身份母版", md, "IMAGE_FIGURE_MISMATCH"),
+            (1, heading, md.replace("窄颌", "〔脸型〕"), "UNRESOLVED_TEMPLATE_SLOT"),
+        ]:
+            with self.subTest(code=code):
+                f.rewrite(aid, md_text=text, mutate=lambda p: p["records"][1]["locator"].update(
+                    block=block, heading=title))
+                with self.assertRaises(ConfigError) as err:
+                    image()
+                self.assertEqual(err.exception.code, code)
+                f.rewrite(aid, md_text=md, mutate=lambda p: p["records"][1]["locator"].update(
+                    block=1, heading=heading))
+                self.assertEqual(image(), prompts[heading])
+                self.assertEqual(f.compile_video()["result"]["prompt"], video)
+
+        with self.assertRaises(ConfigError) as wrong_line:
+            compile_registered("image", f.config, "line-b", aid, "CHAR-1-T")
+        self.assertEqual(wrong_line.exception.code, "PROJECT_SCOPE_MISMATCH")
+
+        def figure_state(state):
+            f.rewrite("p10-inventory", mutate=lambda p: p["records"][0]["data"]["image_figures"][1].update(
+                state=state))
+
+        figure_state("retired")
+        self.assertEqual(f.compile_video(1)["diagnostics"][0]["code"], "IMAGE_FIGURE_MISMATCH")
+        figure_state("active")
+        self.assertEqual(f.compile_video()["result"]["prompt"], video)
+        source = f.md_text("p12-video")
+        for anchor, code in [("@图99", "P12_LEGACY_ANCHOR_SYNTAX"),
+                             ("@图片99", "P12_WIRING_FIGURE_NOT_IN_PLAN"),
+                             ("〔空值〕", "UNRESOLVED_TEMPLATE_SLOT")]:
+            with self.subTest(anchor=anchor):
+                f.rewrite("p12-video", md_text=source.replace("湿青砖", anchor))
+                self.assertEqual(f.compile_video(1)["diagnostics"][0]["code"], code)
+                f.rewrite("p12-video", md_text=source)
+                self.assertEqual(f.compile_video()["result"]["prompt"], video)
+
+    def test_figure_alias_candidates_do_not_change_the_register(self):
+        from test_p12_deliverable_contract import make_record, ref
+        from production_project import query
+
+        def extend(pair):
+            for row in pair["records"]:
+                if row["kind"] == "asset":
+                    row["data"]["aliases"].append("客人")
+            variant = dict(pair["records"][1]["data"])
+            variant["parent_asset_ref"] = variant.pop("asset_ref")
+            pair["records"].append(make_record("LIN-RAIN", "variant", "林晚雨披", 0, variant))
+
+        aid = "p10-protagonists"
+        f, _ = self.figure_project(extend_cast=extend)
+        before = {p: digest(p) for p in f.root.rglob("*") if p.is_file()}
+        for alias, ids, code in [("客人", ["CHAR-1", "CHAR-2"], "AMBIGUOUS_MATCH"),
+                                 ("掌柜", [], "NO_INDEXED_MATCH")]:
+            result = query(f.config, WORKLINE, "alias", alias)
+            self.assertCountEqual([r["id"] for r in result["records"]], ids)
+            self.assertIn(code, [d["code"] for d in result["diagnostics"]])
+        lin, = query(f.config, WORKLINE, "alias", "林晚")["records"]
+        rain, = query(f.config, WORKLINE, "variant", lin["id"])["records"]
+        self.assertEqual(rain["payload"]["parent_asset_ref"], ref(aid, "CHAR-1"))
+        self.assertEqual(rain["id"], "LIN-RAIN")
+        self.assertEqual({p: digest(p) for p in f.root.rglob("*") if p.is_file()}, before)
+
     def check_impact(self, fixture, change):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "change.json"

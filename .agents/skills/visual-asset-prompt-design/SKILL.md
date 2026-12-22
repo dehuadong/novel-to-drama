@@ -94,7 +94,7 @@ P10-T01 必须先完成剧本/资产盘点和视觉需求提取。随后读取�
 
 ### 固定归档位置
 
-先读取项目实际配置：
+先核项目、授权范围、工作线和剧本版本，盘点及补写前必读 `references/image-prompt-delivery.md#N2D-P10-M01`。读取实际配置：
 
 ```bash
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config FILE --part production
@@ -102,10 +102,11 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config 
 
 `visual-asset-prompt-design` 固定根为项目根下 P10-assets/<WL>/，inventory.md、style.md 及实际类别文件按 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 配对登记；禁止配置覆盖或默认回落。多集时 P10 仍是工作线共享层：`asset`／`variant`／`image_target` 可用 `unit_ids` 标注集内归属或本集新增，省略表示跨集共享；必须服从 `inventory.unit_ids`，后续集引用原稳定 asset_id、图号及版本，不按集复制母版或重排图号。
 
-新项目`visual-asset-prompt-design`资产根按类别固定组织：
+新建分类文件按下列结构归档：
 
 ```text
 <assets-root>/
+  inventory.md
   characters/
     protagonists.md
     recurring-supporting.md
@@ -118,7 +119,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config 
   style.md
 ```
 
-同一资产类别持续写回对应文件；人物分别写入 `characters/protagonists.md`、`characters/recurring-supporting.md`、`characters/episodic-characters.md`、`characters/ensembles.md`、`characters/extras.md` 五类文件。补充和变体写回所属人物类别文件，不另建随机批次文件。场景、道具、静态特效及风格分别写入独立文件。只有实际存在对应资产类别时才创建文件。已有作品中的既有文件继续按production状态 `artifacts` 登记的真实路径读取和复用，不批量迁移旧文件；本结构约束新建产物及新增分类文件。
+只建实际类别。人物补充和变体写回所属人物类别文件，场景、道具、静态特效及风格各归原文件，不另建随机批次文件。已有作品按 production 状态 `artifacts` 登记的真实路径读取和复用，不批量迁移旧文件。
 
 ### 已有资产查找顺序
 
@@ -126,7 +127,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config 
 2. 需要分析影响时必读 `references/image-prompt-delivery.md#N2D-P10-M01`。用 `project query --config FILE --workline WORKLINE --kind asset --id ID` 查资产，查别名或变体将 kind 换为 alias 或 variant。需完整剧本与工作线记录用 project context。
 3. 按 `source_locator.path` 和定位块实读正文，核资产 ID、名称、别名、版本、状态及适用范围。命中且适用就复用。
 4. 遇 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH` 或路径、登记异常，回查源稿、record_path、摘要及 locator。确认缺失且获授权才新建并登记。按上述方法第 1.4 节查影响：普通资产升版后传变更前版本与摘要，剧本传当前获准版本与摘要。缺旧值回查，空集不能证明无影响。
-5. 不扫描无关目录，不以搜索文件名替代项目索引，不另建平行index目录。
+5. 不扫描无关目录，不用文件名代替索引。无权只列缺口。登记、正文或下游取用出错，获权后只修责任源，按影响逐项复查，回同图、原镜、原段。
 
 ### 文件内容与状态登记
 
@@ -160,9 +161,9 @@ N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实�
 ## 资产图号与白模交付规则
 
 ### 固定图号、中文名称与目标标题
-- N2D-P10-T01、N2D-P10-T02 确认身份、风格和本批实际图像目标后，首次分号、增补或修订前必读 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER。未装配时执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" resource n2d-p10-figure-register`。先登记全批，再写出图提示词。修订沿号、增补只用新号、停用不复用。
+- N2D-P10-T01、N2D-P10-T02 确认身份、风格和目标后，分号、增补或修订前必读 `references/image-prompt-delivery.md#N2D-P10-FIGURE-REGISTER`。未装配时执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" resource n2d-p10-figure-register`。先登记全批，再写出图提示词。修订沿号、增补只用新号、停用不复用。
 - 唯一 inventory.md 一行一个目标：`图号｜资产类别｜中文资产名称｜模板/造型/状态名称｜目标状态｜出图提示词位置`。JSON 的 image_figures 负责映射，英文资产、变体和目标 ID 只供引用、版本、更新与恢复。
-- 按 `references/image-prompt-delivery.md` N2D-P10-M07 交付 `### 图N｜中文名称｜模板/造型名称` 及独立正文。未上传仍保留图号和计划接线。仅用户明确本次纯文生视频且不引用图像时省去视频挂载，不删除已有目标与图号。
+- 交付前必读 `references/image-prompt-delivery.md#N2D-P10-M07`，逐行核 `### 图N｜中文名称｜模板/造型名称`、独立正文与图外接线。未上传保留图号和计划接线。仅用户明确本次纯文生视频且不引用图像时省去视频挂载，保留原目标与图号。
 
 ### 风格与光影（style.md）
 - style.md 固定三部分：①确认风格来源与适用媒介（已选卡/版本、来源、适用媒介分支）；②视觉执行基准：成像与形体、影调、色彩、空气介质、光学与构图、材质、特效语言、视觉例外 八项；③表演与动作执行基准：表演幅度与细节、动作动势与物理反馈、节奏与运动表现、摄影与表演配合 四项。每项写本作品可执行的画面或动作语言，不以卡名/参数名/“同上”/一句“沿用风格”交付；不适用槽须有具体理由和替代技法，不能全槽排除或图方便排除。记录每已选卡候选槽采用结果与正文定位，选卡不因下游简写失效。
