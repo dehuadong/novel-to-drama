@@ -1408,6 +1408,27 @@ class ResourceTests(unittest.TestCase):
             self.assertTrue(has_anchor(body, f"N2D-P11-CAM-M{number:02d}"))
             self.assertGreater(len(body), 500)
 
+    def test_camera_framing_and_light_have_independent_triggers(self):
+        folder = Path(__file__).resolve().parents[1] / ".agents/skills/cinematography-design/references"
+        modules = {1: "camera-core", 2: "camera-geometry-and-axis",
+                   5: "composition-and-framing", 6: "lighting-color-and-texture"}
+        expected = {f"n2d-p11-cam-m{i:02d}": (folder / (name + ".md")).read_text(encoding="utf-8")
+                    for i, name in modules.items()}
+
+        def check(rows, numbers):
+            ids = [f"n2d-p11-cam-m{i:02d}" for i in numbers]
+            self.assertEqual([(r["id"], r["content"]) for r in rows if r["id"] in expected],
+                             [(key, expected[key]) for key in ids])
+
+        for number, order in ((5, [1, 2, 5]), (6, [1, 6])):
+            single = resource(f"n2d-p11-cam-m{number:02d}")
+            check(single["resolved_dependencies"] + [single], order)
+        for number, framing, light in itertools.product(range(1, 4), (False, True), (False, True)):
+            context = {"composition_and_framing": framing, "lighting_color_and_texture": light}
+            with self.subTest(task=number, context=context):
+                rows = task(f"N2D-P11-CAM-T{number:02d}", context=context)["resources"]
+                check(rows, [1] + ([2, 5] if framing else []) + ([6] if light else []))
+
     def test_camera_optics_and_movement_are_directional_dependencies(self):
         folder = Path(__file__).resolve().parents[1] / ".agents/skills/cinematography-design/references"
         names = ("camera-geometry-and-axis", "optics-and-focus", "camera-movement")
