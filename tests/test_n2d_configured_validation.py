@@ -126,7 +126,7 @@ class ConfiguredValidationTests(unittest.TestCase):
         root, config = fixture.root, fixture.config
         data = json.loads(config.read_text())
         data["scope"].update(authorization_note="test authorization")
-        data["production_spec"] = {"format": "short"}
+        data["production_spec"].update(format="short")
         config.write_text(json.dumps(data))
         result = validate_configured(config, "production", "P12", "line-a")
         by_id = {c["id"]: c for c in result["checks"] if c["id"].startswith("VIDEO_")}

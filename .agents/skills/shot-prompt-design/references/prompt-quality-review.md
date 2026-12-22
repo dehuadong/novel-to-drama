@@ -4,7 +4,9 @@
 本模块是`shot-prompt-design`唯一质量审查路由；`ai-production-prompt-development`复用，不复制第二套质量控制器。
 
 ## N2D-P12-CHECK-INPUT｜六步检查
-1. **输入与契约**：核对用户已确认模型/入口/模式/画幅、`storyboard-development`版本、`visual-asset-prompt-design`风格/资产版本、素材计划状态。已有选型不重复询问；模型未确认或容量 unknown/partial/not_evaluated 必须阻断编译与交付，不假装已核实或已通过。
+1. **输入与契约**：核对有效模型路径、用户确认的成片画幅和表现形式、`storyboard-development`版本、`visual-asset-prompt-design`风格/资产版本、素材计划状态。已有选型不重复询问；模型引用无效或容量 unknown/partial/not_evaluated 必须阻断编译与交付，不假装已核实或已通过。
+
+逐段打开同版 video、wiring、previs 三对文件，按定位取真实正文。按 N2D-P12-M05 只核【画幅风格】的成片声明，核对决定范围和风格版本，再逐镜比对原分镜、图号、声线、预演构图及段缝。改画幅后旧段不得放行。保留原稿，无写权只报差异。有权先修来源，再修受影响段，复核邻段、重跑原段编译与阶段检查后回原任务。
 
 ### N2D-P12-CHECK-SEGMENT｜生成段与预算
 2. **生成段与预算**：核对生成段映射、时间域、本地时间从零、镜/相位覆盖、对白/动作/声音并行预算、切点和剪辑意图。

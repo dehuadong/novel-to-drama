@@ -29,15 +29,15 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 
 ## 任务入口
 
-各任务必须使用 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的统一模型引用与能力读取契约；有项目时通过 task 的 --config 继承该项目已有已确认模型或默认执行路径，直接进入局部调整或诊改时同样适用。模型未确认或未注册时 task 返回 NEEDS_DECISION，必须先向用户确认已注册模型并写入 production_spec.video_model；不得先规划生成段或输出可投喂正文。容量核验为 unknown、partial、not_evaluated 时同样不得视为满足或交付，只有逐项 satisfied 才能编译。若 capacity_match 出现不足，必须依 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的调整与复核规则读取对应专业方法；保持项目既定模型，不将容量不足转为选型。
+各任务必须使用 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的统一模型引用与能力读取契约；有项目时通过 task 的 --config 继承该项目已有已确认模型或默认执行路径，直接进入局部调整或诊改时同样适用。无有效引用时按 NEEDS_DECISION 回查 production_spec.video_model 的登记、来源和授权，不要求用户另选模型；不得先规划生成段或输出可投喂正文。容量核验为 unknown、partial、not_evaluated 时同样不得视为满足或交付，只有逐项 satisfied 才能编译。若 capacity_match 出现不足，必须依 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的调整与复核规则读取对应专业方法；保持项目既定模型，不将容量不足转为选型。
 
 ### N2D-P12-T01｜输入与模型契约、生成段规划
 
-通过 task --config 读取项目视频模型引用；独立任务可显式传入 context.model_adapter（模型注册标识）。必须先有用户确认并登记在项目的已注册模型；未确认或未注册时 task 返回 NEEDS_DECISION，不得规划生成段。按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 读取统一能力配置、核对来源及冲突；已有实际分镜和明确生成需求时，传入 context.video_requirements，逐项读取 capacity_match 的需求、登记上限、证据及结论后再规划生成段。缺少需求时不虚构值、不将未评估视作满足。已知不足按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的既定模型内调整与复核执行，读取匹配后补装配的责任方法。
+通过 task --config 读取项目视频模型引用；独立任务可显式传入 context.model_adapter（模型注册标识）。项目接受已登记的显式选择或获授权的 default_execution_path。缺有效路径时处理 NEEDS_DECISION，不得规划生成段。按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 读取统一能力配置、核对来源及冲突；已有实际分镜和明确生成需求时，传入 context.video_requirements，逐项读取 capacity_match 的需求、登记上限、证据及结论后再规划生成段。缺少需求时不虚构值、不将未评估视作满足。已知不足按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的既定模型内调整与复核执行，读取匹配后补装配的责任方法。
 
-调用 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01`、`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`。先按双格式读取契约读取 `visual-asset-prompt-design` 已确认风格、`storyboard-development` 场头与逐镜导演事实、`audio-editing-design` 前置声线版本和固定锁，再登记并规划生成段。继承用户已确认的模型、平台入口、画幅及 `visual-asset-prompt-design`/`storyboard-development` 版本；已有选型不重复询问。必须按用户确认的模型能力依据规划，不得以“待确认”代替模型决策；生成段 model_key 必须等于有效确认的已注册模型。显式 segment.model_key 与项目引用不一致时报告 VIDEO_MODEL_CONFLICT，不静默覆盖；未显式指定时继承同一项目配置。编译与审查使用同一有效引用。
+调用 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01`、`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`。先按双格式读取契约读取 `visual-asset-prompt-design` 已确认风格、`storyboard-development` 场头与逐镜导演事实、`audio-editing-design` 前置声线版本和固定锁，再登记并规划生成段。对照 production-project.json 与 production-state.json，按本线 P12 有效范围和版本逐项核 production_requirements 与 production_spec 的 aspect_ratio、medium。默认真人写实也须用户确认，缺失或冲突只回查对应项。按已登记路径读取模型能力，生成段 model_key 必须等于有效确认的已注册模型。显式 segment.model_key 与项目引用不一致时报告 VIDEO_MODEL_CONFLICT，不静默覆盖；未显式指定时继承同一项目配置。编译与审查使用同一有效引用。
 
-在已确认模型及其 max_duration_seconds 内，将 `storyboard-development` 场/节拍/镜/相位规划为生成段，允许单镜、多镜或镜内相位拆分；每段 planned_generation_duration_ms 不得超过该上限。生成段边界不自动成为剪辑点。每个 generation_segment 记录至少含 model_key、planned_generation_duration_ms、entry_state_ref、exit_state_ref、reference_plan_ref、ordered_spans、sound_refs、white_block_checks、style_ref、voice_refs、shot_map；shot_map 逐项含 local_shot_number、shot_ref、local_interval、phase_refs、professional_refs。建立本地时间、全片计划时间、镜内相位与剪辑时间的独立映射；按 N2D-P12-M02 的本地时码语法（00:00-00:04；非整秒三位小数，整数不补 .000）与镜号规则输出。逐句对白按 `storyboard-development` 的实际发声区间核算预算：普通中文主要对白 4.5 字/秒初估，只有普通短促且未指定演法的次要对白才可用 6 字/秒；停顿、气口、拖长等演法另留时间，按发声窗计算而非整镜时长。超预算按 N2D-P12-M02 先重排生成段；涉及切点或表演变更回 `storyboard-development`；不删改原文。
+在有效模型及其 max_duration_seconds 内，将 `storyboard-development` 场/节拍/镜/相位规划为生成段，允许单镜、多镜或镜内相位拆分；每段 planned_generation_duration_ms 不得超过该上限。生成段边界不自动成为剪辑点。每个 generation_segment 记录至少含 model_key、planned_generation_duration_ms、entry_state_ref、exit_state_ref、reference_plan_ref、ordered_spans、sound_refs、white_block_checks、style_ref、voice_refs、shot_map；shot_map 逐项含 local_shot_number、shot_ref、local_interval、phase_refs、professional_refs。建立本地时间、全片计划时间、镜内相位与剪辑时间的独立映射；按 N2D-P12-M02 的本地时码语法（00:00-00:04；非整秒三位小数，整数不补 .000）与镜号规则输出。逐句对白按 `storyboard-development` 的实际发声区间核算预算：普通中文主要对白 4.5 字/秒初估，只有普通短促且未指定演法的次要对白才可用 6 字/秒；停顿、气口、拖长等演法另留时间，按发声窗计算而非整镜时长。超预算按 N2D-P12-M02 先重排生成段；涉及切点或表演变更回 `storyboard-development`；不删改原文。
 
 ### N2D-P12-T02｜参考素材接线与人工预演
 
@@ -53,11 +53,11 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 
 原对白逐字保留在画面主体的发声拍里：用段内时码标出实际发声区间，说话人、对象、语气、语言、口音、停顿与演法写在朗读原文外；画内生成对白按拍对口型。获准生成的画外人声按拍标明声源与画内人物不对口型；画外 VO/OS 默认后期，只在声音栏留时窗、反应与“后期加入，本段不生成人声”，原文由 `audio-editing-design` 执行，不复制进投喂正文；仅已获准段内生成时才作为发声拍写入画面主体。声音栏描述同步音效、环境和层次，不复述对白。无对白直接省略发声拍，不写空占位、独立 `台词：` 栏或新旧混写。每段核心人物按 `audio-editing-design` 已确认声线原样继承紧凑固定声线锁（即使暂不说话也锁声线，不因此造台词），画外说话者在核心人物另列不入画声音身份；有真实音频参考才写参考音频号及职责。STYLE/PERFORMANCE 是固定扩展槽，不重排或省略。空白、占位、仅卡名、「同上」、泛泛风格词不得交付；默认人工预演按 T02，不后置。
 
-每次起草九栏正文，先按 N2D-P12-M05「从已确认事实转译正文」：从已确认源稿写清首帧站位、动作变化、光影与声画，不把专业说明原文或栏目名直接当模型指令。正文不得出现阶段代号、任务 ID、字段名、工作线、流程安排，不得以“按P11”“按既定设计”“见前文”等代指本应写出的视听事实，也不得把“身份与当前造型职责”“站位身份”等空泛标签当用途。正式对白原文按来源保留。完稿遮住源稿独立复读，确认能复述首帧、动作、持物、声源与末态，再逐镜对照源稿查漏增；遗漏或无依据新增回源核实后重写，不靠增删无关字词通过机械检查。
+每段先按 N2D-P12-M05 核成片画幅和表现形式，再对照接线与人工预演复查实际构图。每次起草九栏正文，先按 N2D-P12-M05「从已确认事实转译正文」：从已确认源稿写清首帧站位、动作变化、光影与声画，不把专业说明原文或栏目名直接当模型指令。正文不得出现阶段代号、任务 ID、字段名、工作线、流程安排，不得以“按P11”“按既定设计”“见前文”等代指本应写出的视听事实，也不得把“身份与当前造型职责”“站位身份”等空泛标签当用途。正式对白原文按来源保留。完稿遮住源稿独立复读，确认能复述首帧、动作、持物、声源与末态，再逐镜对照源稿查漏增；遗漏或无依据新增回源核实后重写，不靠增删无关字词通过机械检查。
 
 空间白模已命中时，场景资产写 「场景中文名 + 初始站位白模参考 @图片N，仅控制建筑几何及初始段初始站位」；核心人物将角色图与白模人偶颜色/身份一对一绑定；站位声明写空间锚、朝向与位移；强制禁止项禁止灰白素模、人偶色块、沙盘剖面、分屏、串位等视觉泄漏。入口状态匹配按 N2D-P12-M06；旧状态图、错色、漏挂、错误引用不得通过；缺导演事实回 `storyboard-development`、缺目标回 `visual-asset-prompt-design`，复验后返回原任务。
 
-对白与动作/声音可并行预算，同时完成的内容按时间覆盖核算；按已确认模型的实际 max_text_characters（如 Seedance 2.5 已确认的 15000）核对整段正文字符数，超出时，先收敛无关重复，再按 N2D-P12-M01 调整与 N2D-P12-M02 评估分段，不截断、不删原文、不伪造能力或时长。
+对白与动作/声音可并行预算，同时完成的内容按时间覆盖核算；按有效模型的实际 max_text_characters（如 Seedance 2.5 已确认的 15000）核对整段正文字符数，超出时，先收敛无关重复，再按 N2D-P12-M01 调整与 N2D-P12-M02 评估分段，不截断、不删原文、不伪造能力或时长。
 
 ### N2D-P12-T04｜专业审查与局部诊改
 
