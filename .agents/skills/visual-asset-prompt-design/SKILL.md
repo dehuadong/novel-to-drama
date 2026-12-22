@@ -56,10 +56,13 @@ P10-T01 必须先完成剧本/资产盘点和视觉需求提取。核获准剧�
 
 场景、道具、静态特效和白模目标确定后，出图前按 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER 核对全批登记，缺号先补登。
 
-先用 `resource n2d-p10-white-check` 读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-WHITE-CHECK，按 WB01—WB07 逐场筛查，再填模板与空间条件。资源装配先判断实际设计对象，再独立选择输出模板：场景设计传入 scene_design=true，独立道具设计传入 prop_design=true；混合任务可同时启用。即使不使用固定模板，也须分别装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`、`visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M05`。**白模目标由 `visual-asset-prompt-design` 负责：`empty_white=true` 装配 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-EMPTY`；`standing_white=true` 装配 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 与 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-WHITE-BLOCK`（`storyboard-development` 只给入口状态与站位事实，不另写出图稿）**；任一为 true 必须装配 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 与 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-M03`。复杂空间传入 complex_space=true，同时装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04`、`visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08`。模板布尔值仅按实际交付需要选择；static_vfx、continuity_review 按实际任务范围启用；普通场景或道具状态变体传入 state_variant=true，装配 `visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M06`，不要求存在静态特效。
+先用 `resource n2d-p10-white-check` 读取 `references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`，按 WB01—WB07 逐场筛查。设计与出图分开选。场景设计填 scene_design=true，道具设计填 prop_design=true，可并用。即使不选模板也必读 `references/scene-prop-vfx-assets.md` 对应的 N2D-P10-M04、N2D-P10-M05。选板前先读对应方法，未装配用 `resource n2d-p10-m04` 或 `resource n2d-p10-m05` 单取。核同场信息方向、遮挡与复用，再决定是否追加五宫格。道具先分外观与实际件数，再按结构和信息面选单幅或四格。
 
+按 `references/visual-style-and-character-assets.md#N2D-P10-M09` 与 `references/style-library-translation.md#N2D-STYLE-TRANSLATE` 展开已确认风格。静态特效填 static_vfx=true，读 N2D-P10-M05 和 N2D-P10-M06，按 N2D-P10-M03 核单态，不强套宫格。普通场景或道具状态变体填 state_variant=true，无需勾选特效。核多件同款、交接或独立连续性时填 continuity_review=true。两者均必读 N2D-P10-M06。
 
-读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），按实际对象转译。按对象调用 `references/scene-prop-vfx-assets.md`：场景调用 N2D-P10-M04，道具或静态特效调用 N2D-P10-M05，普通状态变体、静态特效或连续性复核调用 N2D-P10-M06（独立连续性复核传入 continuity_review=true）；昼夜/光照、天气/损毁、道具状态及多视角等衍生目标必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，按对应案例编译成可直接复制投喂的完整差异正文；图像输入侧接线、引用状态及三层交付按 `references/image-prompt-delivery.md` N2D-P10-M07 执行；当本批交付包含多层、多区、垂直关系或复杂空间拓扑的白模/轴测调度输入时，必须完整读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08；普通单空间仅做母版且未触发白模时，不调用N2D-P10-M08。调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及适用 N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5、N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4、N2D-P10-TPL-WHITE-EMPTY、N2D-P10-TPL-WHITE-BLOCK；静态特效遵守 `references/asset-image-layout-and-purity.md` N2D-P10-M03 中的静态特效纪律。调用 `references/visual-style-and-character-assets.md` N2D-P10-M09 展开适用风格，再调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付。
+按实际出图目标调用 `references/asset-image-layout-and-purity.md#N2D-P10-M03` 和对应模板。场景母版、五宫格分别为 N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5，单幅与四格道具分别为 N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4。普通单空间仅做母版且未触发白模时，不调用 N2D-P10-M08。五宫格、复杂空间或白模必读 `references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08` 全文。复杂空间填 complex_space=true 并读 N2D-P10-M04。空场填 empty_white=true 读 N2D-P10-TPL-WHITE-EMPTY，站位填 standing_white=true 读 N2D-P10-TPL-WHITE-BLOCK。两类白模均由本技能出稿，`storyboard-development` 提供入口状态与站位事实。
+
+昼夜、光照、天气、损毁、道具状态及多视角等衍生目标填 derivative_variants=true，必读 `references/master-reference-derivative-prompt-examples.md#N2D-P10-M10`，编译可独立复制的完整差异稿。按 `references/image-prompt-delivery.md#N2D-P10-M07` 核图像输入侧接线、引用状态及三层交付。
 
 输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果。
 输出：场景、道具及适用静态特效独立提示词。
@@ -143,7 +146,7 @@ N2D-P10-T02 至 N2D-P10-T05 涉及风格选型、转译、局部修订或验收�
 
 制作或验收群像板填 `group_board=true`，按 N2D-P10-M06 核群体与规模。换装等持续造型变化填 `appearance_variant=true`，仅改规模或构图填 false。衍生仍必读 N2D-P10-M10，未返回用 `resource n2d-p10-m10` 补读。
 
-道具按已确认的中性背景与照明核对参考，不继承冲突的布景或剧情光。道具四格仅在背面有关键叙事信息时替换一个非必要视图。基础稿用模板返回的中文可选槽，衍生稿用输入顶层 `back_view_slot`，只填“右上”或“左下”，默认省略。不得混用；保留左上正面与右下特写，核对四格同一实体、同一状态以及实际铭文，管理标签留在图外。
+道具固定已确认的中性背景与照明，剔除冲突布景与剧情光。关键背面才替换非必要格，基础稿用模板中文可选槽，衍生稿用顶层 `back_view_slot`，二者不混用，只填“右上”或“左下”，默认省略。保留左上正面、右下特写。核同一实体、同一状态及实际铭文，管理标签留在图外。
 
 N2D-P10-T03、N2D-P10-T04 选定固定模板后，解析实际技能目录，短ID取模板锚点去掉 N2D-P10-TPL- 前缀的部分。执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID>` 查询变量契约，按专业模块填写基础稿变量 JSON，再执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID> --input <变量文件>`。仅取返回的 prompt 作正文候选，无参考时省略可选参考句。模板摘要、变量记录及 N2D-STYLE-TRANSLATE 风格选型、证据与来源留在图外。衍生稿、无固定模板的静态特效及正式项目编译必读 N2D-P10-M07。
 

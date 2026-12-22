@@ -41,6 +41,37 @@ def impact_versions():
 
 
 class P10Resources(unittest.TestCase):
+    def test_scene_selection_precedes_layout_and_cup_transfer_tracks_instances(self):
+        def decisions(body, columns):
+            rows = {}
+            for line in body.splitlines():
+                fields = tuple(cell.strip() for cell in line.strip("|").split("|"))
+                if line.startswith("|") and len(fields) == 3 and fields[0] in columns:
+                    self.assertNotIn(fields[0], rows)
+                    rows[fields[0]] = fields[1:]
+            return rows
+
+        scenes = {"单向空镜": "否", "单场门后揭示": "是", "非核心楼梯追逐": "是"}
+        transfers = {"中断": ("桌角", "原持者"), "完成": ("桌角", "接收者")}
+        for key in ("N2D-P10-T04", "N2D-P10-T05"):
+            def assemble(**flags):
+                return {i["id"]: i["content"] for i in task(key, context=p10_context(key, flags))["resources"]}
+
+            initial = assemble(scene_design=True)
+            self.assertNotIn("n2d-p10-m08", initial)
+            rows = decisions(initial["n2d-p10-m04"], scenes)
+            self.assertEqual({k: result for k, (result, _) in rows.items()}, scenes)
+            self.assertTrue(all(reason for _, reason in rows.values()))
+            for case, choice in scenes.items():
+                with self.subTest(task=key, case=case):
+                    selected = assemble(scene_design=True, scene_master=True, scene_five=choice == "是")
+                    self.assertEqual("n2d-p10-m08" in selected, choice == "是")
+                    self.assertEqual("n2d-p10-tpl-scene-5" in selected, choice == "是")
+            cups = assemble(prop_design=True, prop_single=True, continuity_review=True)
+            self.assertIn("n2d-p10-tpl-prop-1", cups)
+            self.assertNotIn("n2d-p10-tpl-prop-4", cups)
+            self.assertEqual(decisions(cups["n2d-p10-m06"], transfers), transfers)
+
     def test_impact_source_scope_and_missing_baseline(self):
         import re
         import shlex

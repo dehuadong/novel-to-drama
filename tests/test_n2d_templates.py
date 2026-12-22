@@ -15,6 +15,39 @@ import sys as _sys
 _sys.path.insert(0, str(_Path(__file__).resolve().parents[1] / ".agents/skills/storyboard-director/scripts"))
 import production  # Register explicit production specialist module paths.
 class TemplateTests(unittest.TestCase):
+    def test_ledger_back_seal_replaces_top_and_recovers_without_a_fifth_cell(self):
+        from production_compile import compile_prompt
+        from production_state import ConfigError
+        from production_templates import compile_template
+
+        slots = [s["name"] for s in compile_template("PROP-4")["slots"]]
+        values = dict(zip(slots, ["真人写实", "浅灰", "合拢的棕黄油纸账簿，左缘穿线，背面有朱印",
+                                  "封底朱印右缘缺口", "左下", "无标注"], strict=True))
+        payload = dict(schema_version=1, template_id="PROP-4", values=values)
+        result = compile_prompt("image", payload)
+        body = result["prompt"]
+        self.assertIn("左下：背面完整视图", body)
+        self.assertNotIn("顶部俯视", body)
+        self.assertIn("右下：封底朱印右缘缺口", body)
+        for invalid in ("第五格", "右下"):
+            with self.assertRaises(ConfigError) as error:
+                compile_prompt("image", dict(payload, values={**values, slots[4]: invalid}))
+            self.assertEqual(error.exception.code, "INVALID_BACK_VIEW_SLOT")
+            self.assertEqual(compile_prompt("image", payload), result)
+
+    def test_cold_halo_without_layout_keeps_local_reflection(self):
+        from production_compile import compile_prompt
+        from production_state import ConfigError
+
+        prompt = "单幅静态特效。桌沿上方半透明冷蓝微光，中心略亮，边缘渐淡，仅相邻木纹泛蓝。"
+        payload = dict(schema_version=1, asset_type="static_vfx", prompt=prompt, references=[])
+        result = compile_prompt("image", payload)
+        self.assertNotIn("template_id", result)
+        self.assertEqual(result["prompt"], prompt)
+        with self.assertRaises(ConfigError):
+            compile_prompt("image", dict(payload, prompt=prompt.replace("木纹", "〔受光面〕")))
+        self.assertEqual(compile_prompt("image", payload), result)
+
     def test_all_layouts_require_source_for_both_modes(self):
         from unittest.mock import patch
         from production_resources import resource

@@ -16,6 +16,24 @@ from production_templates import compile_template
 
 
 class P10PromptExamples(unittest.TestCase):
+    def test_tea_shed_reverse_view_preserves_world_axis_and_shadow(self):
+        keys = [s["name"] for s in compile_template("SCENE-5")["slots"]]
+        facts = ["真人实景暖灰，暗部留木纹", "宋代渡口单间茶棚，北门两柱，中央木桌，西凳东通道，湿砖地",
+                 "南墙内梁下向北斜俯，桌与北门之间留出通路",
+                 "南墙向北，左凳右通道，桌遮门槛下沿", "北门向南，左通道右凳，桌后见南墙",
+                 "东墙向西，隔桌见长凳，桌沿遮凳脚", "西墙向东，越凳见桌，通道靠东墙",
+                 "傍晚北门天光，桌影向南，湿地冷青反光", "无标注"]
+        values = dict(zip(keys, facts, strict=True))
+        body = compile_template("SCENE-5", values)["prompt"]
+        for number, fact in enumerate(facts[2:7], 1):
+            self.assertIn(f"第{number}格：{fact}。", body)
+        self.assertEqual(body.count("桌影向南"), 1)
+        # A wrong reverse view is a professional review failure, not a syntax error.
+        mirrored = compile_template("SCENE-5", {**values, keys[4]: facts[3]})["prompt"]
+        self.assertNotIn(facts[4], mirrored)
+        self.assertEqual(mirrored.count(facts[3]), 2)
+        self.assertEqual(compile_template("SCENE-5", values)["prompt"], body)
+
     def test_all_nine_templates_have_independent_examples(self):
         cases = json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]
         anchors = {x for x in heading_anchors(TEMPLATES.read_text(encoding="utf-8")) if x.startswith("N2D-P10-TPL-")}
