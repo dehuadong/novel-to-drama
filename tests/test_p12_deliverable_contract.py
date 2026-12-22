@@ -920,7 +920,7 @@ def _mutate_pair(root, art, mutate=None, md_text=None):
 
 
 def build_white(root):
-    """A WB02/WB03-triggered variant with one registered entry WHITE-BLOCK."""
+    """WB07 fixture request: deliver both the empty tea shed and its two-person entry."""
     state = build(root)
     arts = {a["artifact_id"]: a for a in state["artifacts"]}
     scene_ref = ref("p10-scenes", "SCENE-1-T")
@@ -971,7 +971,7 @@ def build_white(root):
             {"figure_number": 6, "image_target_ref": ref("p10-white", "SCENE-1-BLOCK"),
              "state": "active"},
         ])
-        data["white_block_checks"] = [{"scene_id": "SC000001", "trigger_codes": ["WB02"],
+        data["white_block_checks"] = [{"scene_id": "SC000001", "trigger_codes": ["WB07"],
                                        "required": True, "evidence_locator": "INV"}]
         data["category_counts"]["white-blocks"] = 1
     _mutate_pair(root, arts["p10-inventory"], mutate=update_inventory)
@@ -980,7 +980,7 @@ def build_white(root):
         data = obj["records"][0]["data"]
         data["entry_state"] = entry
         data["exit_state"] = entry
-        data["white_block_check"] = {"trigger_codes": ["WB02"], "required": True,
+        data["white_block_check"] = {"trigger_codes": ["WB07"], "required": True,
                                       "evidence_locator": "BOARD"}
     _mutate_pair(root, arts["p11-board"], mutate=update_board)
 
@@ -1022,7 +1022,7 @@ def build_white(root):
             if record["kind"] == "generation_segment":
                 record["data"]["white_block_checks"] = [{
                     "scene_id": "SC000001", "entry_span_id": "SP1",
-                    "trigger_codes": ["WB02"], "required": True,
+                    "trigger_codes": ["WB07"], "required": True,
                     "entry_white_ref": ref("p10-white", "SCENE-1-BLOCK")}]
     _mutate_pair(root, arts["p12-video"], mutate=update_video, md_text=video_md)
 
@@ -1086,6 +1086,26 @@ class WhiteBlockContractTests(unittest.TestCase):
         self.rewrite("p12-wiring", md_text=text)
         self.assertEqual(self.compile_video()["result"]["prompt"], planned)
 
+    def test_white_binding_faults_recover_the_same_segment_and_figures(self):
+        baseline = self.compile_video()["result"]
+        path = self.root / self.artifact("p10-white")["record_path"]
+        original = json.loads(path.read_text(encoding="utf-8"))["records"]
+        for field, bad, code in (
+            ("location_anchors", ["西窗", "西窗"], "INVALID_WHITE_BLOCK"),
+            ("marker_color", "灰褐色", "WHITE_BLOCK_COLOR_COLLISION"),
+            ("identity_ref", ref("p10-protagonists", "CHAR-2"), "INVALID_WHITE_BLOCK"),
+            ("pose", "站姿", "WHITE_BLOCK_ENTRY_STATE_MISMATCH"),
+        ):
+            with self.subTest(field=field):
+                def damage(obj):
+                    obj["records"][1]["data"]["white_block"]["occupants"][0][field] = bad
+                self.rewrite("p10-white", mutate=damage)
+                self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], code)
+                self.rewrite("p10-white", mutate=lambda obj: obj.update(records=original))
+                restored = self.compile_video()["result"]
+                self.assertEqual(restored["prompt"], baseline["prompt"])
+                self.assertEqual(restored["p12_contract"], baseline["p12_contract"])
+
     def test_wb06_handoff_invalidates_old_target_only_after_event(self):
         from production_records import require_matching_white, white_state_at
         from production_state import Error
@@ -1125,6 +1145,18 @@ class WhiteBlockContractTests(unittest.TestCase):
             require_matching_white(changed, standing)
         self.assertEqual(error.exception.code, "WHITE_BLOCK_ENTRY_STATE_MISMATCH")
         require_matching_white(state("wide"), standing)
+
+        # Only an independently bound successor can serve the later phase.
+        successor = deepcopy(standing)
+        successor["white_block"]["state_key"] = "after-transfer"
+        successor["white_block"]["prop_positions"] = deepcopy(changed["prop_positions"])
+        for occupant, current in zip(successor["white_block"]["occupants"], changed["occupants"]):
+            occupant["held_prop_refs"] = deepcopy(current["held_prop_refs"])
+        require_matching_white(changed, successor)
+        with self.assertRaises(Error) as prior:
+            require_matching_white(state("reverse"), successor)
+        self.assertEqual(prior.exception.code, "WHITE_BLOCK_ENTRY_STATE_MISMATCH")
+        require_matching_white(state("reverse"), standing)
 
     def assert_white_route(self, code, owner, method):
         diag = self.compile_video(expected=1)["diagnostics"][0]
@@ -1205,6 +1237,8 @@ class WhiteBlockContractTests(unittest.TestCase):
         self.assertIn("@图片7", result["prompt"])
         self.assertNotIn("@图片6", result["prompt"])
         self.assertTrue(self.paired_text("p10-white").startswith(old))
+        self.assertEqual(result["p12_contract"]["previs"], {"pages": 1, "cells": 2})
+        self.assertEqual(self.paired_text("p12-previs"), previs_md())
 
     def test_white_block_entry_compiles_with_stable_figure_and_color_binding(self):
         out = self.compile_video()["result"]

@@ -34,6 +34,30 @@ def inputs(name, mode):
 
 
 class WhiteLayoutTests(unittest.TestCase):
+    def test_handoff_keeps_geometry_and_renders_only_the_selected_entry(self):
+        for mode in ("base", "derivative"):
+            data = inputs("WHITE-BLOCK", mode)
+            values = data["values"]
+            if mode == "base":
+                values[next(k for k in values if k.startswith("逐人唯一颜色"))] = (
+                    "青色坐在西窗与木桌之间，灰褐色站在北门与木桌之间，两人相向对视")
+                key = next(k for k in values if k.startswith("关键道具"))
+            else:
+                values["blocking"] = "青色坐在西窗与木桌之间，灰褐色站在北门与木桌之间，两人相向对视"
+                key = "prop_positions"
+
+            def render(holder):
+                values[key] = f"唯一一本合拢账簿由{holder}人偶双手托住"
+                text = compile_prompt("image", data)["prompt"]
+                self.assertEqual(text.count(values[key]), 1)
+                return text
+
+            old = render("青色")
+            new = render("灰褐色")
+            self.assertNotIn("由青色人偶", new)
+            self.assertEqual(old, new.replace("由灰褐色人偶", "由青色人偶"))
+            self.assertEqual(render("青色"), old)
+
     def test_empty_individual_and_grouped_positions(self):
         groups = "西区两人，东区三人"
         members = [("深蓝", "西门与西柱之间"), ("天蓝", "西柱与西窗之间"),

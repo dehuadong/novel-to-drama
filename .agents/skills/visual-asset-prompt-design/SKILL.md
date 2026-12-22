@@ -173,13 +173,12 @@ N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实�
 - 场景母版出图正文需可见空间完整描述：可实现观察位置、近处地面、左右结构、出入口、近中远景、关键物件、纵深、尺度、材质与真实光源/暗部；不虚构不可见空间或额外物件。场景母版/五宫格无人；静态人物板固定纯白#FFFFFF无缝背景与均匀中性棚光，不被剧情光、构图或风格卡覆盖。8 项 STYLE/4 项 PERFORMANCE 由 `storyboard-development`/`shot-prompt-design` 实际逐段继承，`visual-asset-prompt-design` 不改选风格。
 
 ### 白模触发条件的逐场筛查
-填写条件前若尚未读取，执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" resource n2d-p10-white-check`，完整读取 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`。每场按剧本与场镜事实逐项判断，记录触发码与依据。新增场镜事实须复查，尤其是跨段入口变化（WB06）。
-按判定选择 empty_white、standing_white，按实际空间复杂度填写 complex_space。五宫格等独立方法需求仍按原条件装配。命中时不因文字清楚或素材未生成取消登记。
-- 无触发不建白模目标。命中时按固定几何匹配 WHITE-EMPTY；有角色、群像或关键道具初始位置需求时按入口状态匹配 WHITE-BLOCK。用户明确只交空场时仅交 WHITE-EMPTY，完整场段仍复核站位需求。
-- 制作或核验白模时，完整读取 `references/asset-sheets-and-isometric-blocking.md` 的「白模参考与状态增补」及 N2D-P10-M08。WHITE-EMPTY 用16:9单幅无人空场，约45°斜俯正交轴测；WHITE-BLOCK 同角度同比例，用分色人偶和至少两个可见空间锚表示初态，不画动作过程。两图按模板锁定灰白哑光材质、均匀中性光与纯白无缝背景，禁止色透，风格卡不得覆盖。沿场景母版及五宫格保留墙门窗、出入口、通道、固定家具、转折/高低差及关键道具形制，真实母版不剖切。
-- 场景母版及所需五宫格→已登记关键道具→WHITE-EMPTY→按需 WHITE-BLOCK，站位变体引用前一有效站位图，只改已确认的新状态。同一授权任务可交齐全部待制作稿，不假称已生成或挂载。
-- `storyboard-development` 场分镜是唯一导演空间事实。按身份、位置锚、朝向、姿态及关键道具核对入口、镜相位变化与出口。`shot-prompt-design` 只从相应镜相位构成段入口。N2D-P10-T04、N2D-P10-T05 按确认入口制作与验收 WHITE-BLOCK，写明源场、镜相位与事实证据。复用、增补、跨场核验和缺项回补按该节执行，下游不得代写白模或分号。
-- `visual-asset-prompt-design` 图像目标的 canonical uses 仅指真实视觉源（母版、道具、空场、前版站位），下游状态证据用场镜相位与事实定位，不建 `visual-asset-prompt-design`→`storyboard-development`/`shot-prompt-design`→`visual-asset-prompt-design` 循环 Ref。机械检查不评价图象空间正确性；无媒体时只验收提示词与接线。
+填条件前若未读，执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" resource n2d-p10-white-check`，完整读取 `references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`。逐场对照剧本与场镜，记触发码与依据。新增事实须复查 WB01—WB07，跨段换手、换位或落点变化重点复查 WB06。
+
+- 未命中不建白模。命中先查同版场景、关键道具与匹配空场。按本次制作或验收目标填 empty_white、standing_white，已有有效空场只补站位时仅开后者。complex_space 按实际复杂度填，五宫格独立判断。
+- 制作、补齐或核验任一白模，必读同文件 N2D-P10-M08 并直读末节「白模参考与状态增补」，再核 N2D-P10-M03、所选模板、共用表面和 N2D-P10-M07。仅筛查不读增补。切片未带出末节时按上述路径直读，缺正文只暂停受影响的目标。
+- `storyboard-development` 场分镜是唯一导演空间事实。`shot-prompt-design` 按对应镜相位取段入口。N2D-P10-T04 制作登记，N2D-P10-T05 验收。缺事实退回场分镜，缺目标局部补齐，复验后重接原镜原段并返回原任务。
+- canonical uses 只列实际依赖的视觉源（母版、道具、空场、前版站位），场镜相位只作证据，不建下游循环 Ref。计划引用不冒充已挂载。无媒体只验提示词与接线，空间正确性须专业复核。
 
 ## 正式产物文档头
 
