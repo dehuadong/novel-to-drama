@@ -23,9 +23,12 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 ### N2D-P11-T01｜场次与节拍
 
+先对照 production-project.json 与 production-state.json，核本工作线获准的只读剧本路径、版本、场次范围和授权。逐项比对 production_spec 的 aspect_ratio、medium 与有效 production_requirements 决定及用户确认依据。真人写实默认值也须用户确认。缺失或冲突时保留已确认项，只请用户裁定受影响项，禁止从剧本、风格或母版推断。
 分镜前核对实际剧本版本、声景与全部说话者的固定声线锁版本（voice-profiles.md 与配对 JSON）。缺失、遗漏或新增已确认叙述身份时调用 `audio-editing-design`（`audio-editing-design/SKILL.md#N2D-P13-T01`），补齐复验后回原场。空镜核声景，不造说话人。
 整场新建必须调用 `director-narrative-design`（`director-narrative-design/SKILL.md#N2D-P11-DIR-T01`），逐项判断八项专业条件，装配完整适用方法。将导演读本、视角与聚焦、信息与悬念、行动节拍、张力、时空、修辞、类型媒介和 VO/OS 的适用结论按 N2D-P11-M01 转成整场目标。局部叙事问题直接交导演叙事专业，不强制整场重做。
 核对已确认资产与风格，读 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M01`、`visual-asset-prompt-design/references/visual-style-and-character-assets.md#N2D-P10-M09`。先取 `resource n2d-p10-white-check`（`visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`），按 WB01—WB07 逐场筛查，调度或入口改变后复查。
+
+沿本线 artifacts 取已验收且仍有效的当前 revision 的 record_path 和 document.path，验两侧摘要，按 locator 实读对应正文块。先查 inventory 的场、实体与固定图号，核 style 的 style_ref、版本、分支、确认依据与风格演法，再追本场实体、适用变体、image_target 至图号、中文名和提示正文。白模命中时同查对应空场与站位图。方法页不能代替实物。缺损保留原稿，有写权才回资产包同号修复或回声音包补锁，无权只报缺口。复验后回原线、场、镜和相位。
 
 ### N2D-P11-T02｜空间、站位与表演
 
@@ -70,6 +73,9 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 ### N2D-P11-T05｜专业审查与交接
 
+先按 N2D-P11-T01 复核场头来源。只变画幅也须逐镜看起幅、关键相位和终幅，复查框内站位、视线、运动、遮挡、构图与邻镜连续性。保留合法横版人物板和原图号。标出受影响的镜号、相位与生成段，保留旧稿，复核前不交接。局部只回相关对象与方法。
+必取 `resource n2d-p11-tpl-shot`（N2D-P11-TPL-SHOT），按同版 ordered_shots 核时间窗、场集小计及交接区间。特殊片长诉求保留用户原意，无法兼顾剧情和演法时列出差额与影响交用户决定，不擅改剧本或倒推初始化时长。
+
 按实际范围逐域调用独立审查，读取对应完整方法和证据，未触发说明依据。
 
 - 明确 director_narrative_review。涉及意图、聚焦、观众信息与悬念、节拍、张力、时空、修辞、类型媒介或 VO/OS 时填 true，调用 `director-narrative-design`（`director-narrative-design/SKILL.md#N2D-P11-DIR-T03`）。明确不涉及填 false，省略仍未知。
@@ -102,11 +108,11 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 ## 场分镜交付规范
 
-逐镜交付必读 `storyboard-and-state-templates.md#N2D-P11-TPL-SHOT`，按其中的场头、固定栏序和对白算法填写。场头列声线来源，逐句沿用固定音色。VO/OS 区分声源身份与声画关系。必要事实未核实不得交付，保留末次确认事实、未知区间及待查来源。
+逐镜交付必读 `storyboard-and-state-templates.md#N2D-P11-TPL-SHOT`，按其中的场头、固定栏序和对白算法填写。场头核对本线剧本版本、成片画幅、表现形式、资产与风格来源，列声线来源，逐句沿用固定音色。VO/OS 区分声源身份与声画关系。必要事实未核实不得交付，保留末次确认事实、未知区间及待查来源。
 
 交付前跨栏核对，发现矛盾回原镜处理。
 
-- 时间预算：对照逐句发声窗与动作相位，确认停顿、反应和后续动作放得下。生成段不足交 `shot-prompt-design`，不删改原词。
+- 时间预算：对照逐句发声窗与动作相位，确认停顿、反应和后续动作放得下。按同版镜号、相位和镜内区间交接。生成段不足交 `shot-prompt-design`，不删改原词。
 - 摄影：景别｜等效焦段｜机位与角度｜运镜及其用途。构图：沿机位路径检查起幅与终幅能否看清叙事目标。光影：核对真实光源、主体受光与场基准。
 - 调度：从双地标与通道复核表演动作、接触和持物。剪辑：前镜出口与后镜入口按同一实例和生效顺序衔接，遮挡不能代替离场。
 - 每场落实导演叙事的信息焦点、节拍与适用旁白，以及摄影的景别、焦段、机位、构图、光影与投影。按触发补齐视线与微动作、路径遮挡与群像、道具承托、切点与声桥、受力、兵器攻防或超自然作用与反馈。涉及白模时记录入口状态。正文可定位，JSON 记专业来源与正文位置，不能只记已调用。

@@ -41,8 +41,8 @@
 |scenes、instances|场与实例可定位，内部快照未经此检查验证。|
 |actions|非空字符串或含非空字符串 id 的对象，只取动作标识。|
 |beats|scene_ref 有效，script_refs 与 narrative_function 非空，action_refs 可解析。|
-|shots|scene_ref 有效，beat_refs 映射同场节拍，camera 为非空对象。planned_duration 可缺，提供时为非负数。|
-|phases|shot_refs 须映射镜头。action_ref 如有须有效，interval 如有须为对象，允许重叠。|
+|shots|scene_ref 有效，beat_refs 映射同场节拍，camera 为非空对象。planned_duration 可缺，提供时为有限非负秒数。|
+|phases|shot_refs 须映射镜头。action_ref 如有须有效，interval 如有须为对象，允许重叠。毫秒窗须为整数且 0 ≤ start_ms < end_ms。单镜无域或明确归属 shot:<镜号> 时核对该镜正时长上界。跨镜未分配的区间不逐镜套用。|
 |state_events|instance_ref 有效，changes、source_locator 为非空对象，story_order 为非负整数。shot_or_phase_ref 与所属镜或相位的 state_event_refs 双向一致。|
 |panels|source_refs 逐项定位镜、相位或节拍，projection_ref 如有须定位镜或相位。selection_kind 限五类，creates_cut 不得为 true。|
 
@@ -50,7 +50,7 @@
 
 ### N2D-P11-TPL-SHOT｜逐镜主模板
 
-每场人读稿依次写场号与剧情标题、导演意图与节拍、资产固定图号与中文名、空间与初始站位及白模结论、光影基准与声线来源、连续编号逐镜、场出口与衔接。图号沿用资产登记，不增编或重排。按 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK` 的 WB01—WB07 复查入口、相位、出口和道具状态，命中须引用匹配的 WHITE-EMPTY/WHITE-BLOCK 固定图号。缺目标调用 `visual-asset-prompt-design`（`visual-asset-prompt-design/SKILL.md#N2D-P10-T04`）补齐验收后回原镜。
+每场人读稿依次写场号与剧情标题、导演意图与节拍、资产固定图号与中文名、空间与初始站位及白模结论、光影基准与声线来源、连续编号逐镜、场出口与衔接。场头注明工作线、获准剧本版本与范围、用户确认的成片画幅与表现形式，指明风格和资产版本、对应正文位置。横版人物板不决定成片构图。图号沿用资产登记，不增编或重排。按 `visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK` 的 WB01—WB07 复查入口、相位、出口和道具状态，命中须引用匹配的 WHITE-EMPTY/WHITE-BLOCK 固定图号。缺目标调用 `visual-asset-prompt-design`（`visual-asset-prompt-design/SKILL.md#N2D-P10-T04`）补齐验收后回原镜。
 
 按场、节拍和剪辑顺序定位每镜。照下列顺序保留全部栏位，适用性只影响栏内内容。把提示换成可见行为、可听结果，不写“同上”、岗位安排或下游指代。
 
@@ -73,6 +73,12 @@
 逐字保留获准台词，沿用说话者固定声线，区分画内外与旁白身份。缺声线按 N2D-P11-T01 补齐并回原场。逐句记发音字数、语速、气口与发声窗。标点不计，也不作动作时间戳。普通中文主对白按 4.5 字/秒初估，仅普通短促且无指定演法的次要对白可按 6 字/秒。换气、停顿、拖音依演法另留时间，重叠动作不重复计时。镜内不足回分镜调预算，段内不足交 `shot-prompt-design` 调整生成段划分，不改台词。未经测量不称实测。
 
 九字普通主对白初估两秒。若另停半秒，发声窗至少留两秒半。同步抬手不另加，听完才转身则为转身另留时间。标明听者反应与后续动作何时发生，缺导演依据先回源。
+
+慢说按指定演法重估，不套快读值。每镜从零排起，按毫秒记左闭右开区间。同步取并集，串行顺延，静默反应、前后留白及中间空隙均占时间。以最后落点含尾留白为下限，不足一毫秒向上取整。例：上例两秒半内同步抬手，随后静默反应 500 毫秒，本镜至少 3000 毫秒。跨镜动作按切点拆出各镜实际占用，下镜从零接续，不重复整段。
+
+在时间预算栏核对同版 ordered_shots 的 shot_id、phase_ids 与 duration_budget_ms。场尾按剪辑顺序逐镜累加一次，不按相位、分格或生成段加总。按 inventory 的 scene_unit_map 归集各场，单单元无映射时归该单元。分集作品在集末汇总，均标“估算，未实测”。缺场、重号或版本不符只报已核范围与缺口。局部变更复核邻镜并重算所属场、集。
+
+交 `shot-prompt-design` 时，按本线同版分镜定位原镜与相位，核 ordered_spans 的 shot_ref、phase_refs、source_domain（shot:<镜号>）及 source_interval 在本镜预算内。长镜跨单次生成上限时保留镜号和剧情预算，由生成段规划按注册能力分段，核相位衔接与源区间覆盖，不用段长反切镜头。
 
 #### 声音意图的按需表达
 
