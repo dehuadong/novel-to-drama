@@ -95,6 +95,8 @@ def visual_release_checks(root, workline, rows, readiness):
                     raise ConfigError("STALE_REFERENCE", loc["path"])
                 sources[loc["path"]] = raw.decode("utf-8")
             registered_prompt(sources[loc["path"]], row, figure)
+            if figure is None:
+                raise ConfigError("IMAGE_FIGURE_MISSING", row["id"])
         except ConfigError as exc:
             check.update(status="FAIL", diagnostic={"code": exc.code, "detail": str(exc),
                          "gate_id": check["id"], "field": "image_target.locator", "actual": loc["locator"],
@@ -353,6 +355,98 @@ def storyboard_acceptance_checks(data, state, workline, rows):
     return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "PASS",
              "decision_id": decision["decision_id"], "selected": True,
              "coverage": {"selections": len(expected), "panel_files": len(panel_artifacts)}}]
+def delivery_check(phase, workline, state, rows):
+    from production_records import require_phase_delivery
+    from production_state import ConfigError
+    owned = [a for a in state["artifacts"] if a["workline"] == workline]
+    inventory = next((r["payload"] for r in rows if r["kind"] == "inventory"
+                      and r["scope"]["workline"] == workline), None)
+    gate = phase + "_DELIVERY_FILES"
+    try:
+        require_phase_delivery(phase, workline, owned, inventory)
+    except ConfigError as exc:
+        return {"id": gate, "status": "UNVERIFIED", "diagnostic": {
+            "code": exc.code, "detail": str(exc), "gate_id": gate, "field": "artifacts.path",
+            "actual": sorted(a["path"] for a in owned if a["phase_anchor"] == "N2D-" + phase),
+            "limit": str(exc), "requirement_source": "production-phase-validation.md",
+            "evidence": workline, "reason": exc.code, "responsible_owner": phase,
+            "required_method": "check --phase " + phase + " --workline " + workline}}
+    return {"id": gate, "status": "PASS"}
+
+
+def delivery_review_checks(data, state, workline, rows):
+    """Bind user disposition to this line's frozen manifest/review pairs."""
+    from production_decisions import decision_for, phase_scope
+    local = [r for r in rows if r["scope"]["workline"] == workline
+             and r["kind"] in ("delivery_manifest", "delivery_review")]
+    manifests = [r for r in local if r["kind"] == "delivery_manifest"]
+    if not manifests:
+        return []  # package_release_checks reports the missing source
+    scope = phase_scope(data, state, "P14", workline)
+    grant = decision_for(state.get("decisions", []), "delivery_acceptance", scope)
+    value = grant.get("value") if grant else None
+    frozen = {r["source_locator"]["artifact_id"]: r["record_sha256"] for r in local}
+    mode = None
+    if (grant and {"project", "phase", "workline"} <= grant["scope"].keys()
+            and isinstance(value, dict) and value.get("records") == frozen
+            and value.get("target") in ("text_only", "media")):
+        mode = value["target"]
+    checks = []
+
+    def unresolved(code, row, field, actual, expected):
+        gate = "P14_SIGNOFF"
+        checks.append({"id": gate, "record_id": row["id"], "status": "UNVERIFIED",
+                       "diagnostic": {"gate_id": gate, "code": code, "detail": row["id"] + "." + field,
+                           "field": field, "actual": actual, "limit": expected, "reason": code,
+                           "evidence": row["source_locator"], "requirement_source": "N2D-ENTRY-P14",
+                           "responsible_owner": "user" if field == "delivery_acceptance" else "ai-production-prompt-development",
+                           "required_method": "prompt-assembly-and-review.md §8"}})
+
+    if not mode:
+        unresolved("USER_DECISION_RECORD_REQUIRED", manifests[0], "delivery_acceptance",
+                   grant and grant["decision_id"], {"scope": scope, "records": frozen, "target": ["text_only", "media"]})
+    reviews = [r for r in local if r["kind"] == "delivery_review"]
+    if len(reviews) != len(manifests):
+        unresolved("P14_REVIEW_LINK", manifests[0], "review_count", len(reviews), len(manifests))
+    for manifest in manifests:
+        loc = manifest["source_locator"]
+        linked = []
+        for review in reviews:
+            ref = review["payload"]["manifest_ref"]
+            if (isinstance(ref, dict) and ref.get("artifact_id") == loc["artifact_id"]
+                    and ref.get("record_id") == manifest["id"]
+                    and ref.get("revision") == manifest["version"]["revision"]
+                    and ref.get("scope") == manifest["scope"]
+                    and review["source_locator"]["path"].rsplit("/", 1)[0] == loc["path"].rsplit("/", 1)[0]):
+                linked.append(review)
+        if len(linked) != 1:
+            unresolved("P14_REVIEW_LINK", manifest, "manifest_ref", len(linked), 1)
+        if manifest["payload"]["unverified_items"]:
+            unresolved("P14_UNVERIFIED_ITEMS", manifest, "unverified_items",
+                       manifest["payload"]["unverified_items"], [])
+    for review in reviews:
+        payload = review["payload"]
+        if payload.get("review_status") != "accepted":
+            unresolved("P14_REVIEW_PENDING", review, "review_status", payload.get("review_status"), "accepted")
+        items = payload["items"]
+        expected = [f"DLV-{n:02d}" for n in range(1, 10)]
+        ids = [item.get("criterion_id") if isinstance(item, dict) else None for item in items]
+        if len(ids) != len(expected) or any(key not in ids for key in expected):
+            unresolved("P14_REVIEW_COVERAGE", review, "items", ids, expected)
+            continue
+        for item in items:
+            key = item["criterion_id"]
+            allowed = ("verified", "text_reviewed")
+            if key == "DLV-09" and mode == "media":
+                allowed = ("verified",)
+            if (item.get("status") not in allowed or not isinstance(item.get("evidence"), str)
+                    or not item["evidence"].strip()):
+                unresolved("P14_ITEM_PENDING", review, key, item.get("status"), list(allowed))
+    return checks or [{"id": "P14_SIGNOFF", "status": "PASS", "decision_id": grant["decision_id"],
+                       "target": mode, "media": "not_assessed" if mode == "text_only" else "review_evidence",
+                       "reviews": len(reviews)}]
+
+
 def validate_configured(config_path, part, phase, workline=None, *, project_manifest=None, paired_artifacts=None,
                         state_override=None):
     from production_state import ConfigError, inside, load_config, read_json, script_path, checked_state
@@ -366,7 +460,7 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
         lines = acceptance_worklines(data, state, phase)
         if len(lines) == 1:
             workline = lines[0]
-        elif lines:
+        else:
             checks.append({"id": "P10_WORKLINE", "status": "UNVERIFIED",
                            "diagnostic": {"code": "ACCEPTANCE_WORKLINE_REQUIRED",
                                           "detail": "select the P10 workline to verify"}})
@@ -404,6 +498,9 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
             from production_project import records as read_records
             _, _, indexed, diagnostics = read_records(config_path, workline, state_override=state,
                                                       check_panels=phase == "P11")
+            checks.append(delivery_check(phase, workline, state, indexed))
+            if phase == "P14":
+                checks.extend(delivery_review_checks(data, state, workline, indexed))
             enabled = {p["phase"]: p for p in state["phases"]}
             for number in range(10, int(phase[1:])):
                 upstream = f"P{number}"

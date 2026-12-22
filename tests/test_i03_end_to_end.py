@@ -145,6 +145,124 @@ class I03WenxiChainTests(unittest.TestCase):
     def run_cli(self, *args):
         return subprocess.run([sys.executable, str(CLI), *map(str, args)], capture_output=True, text=True, encoding="utf-8")
 
+    def test_real_p14_check_and_commit_require_current_text_acceptance(self):
+        from test_p12_deliverable_contract import _mutate_pair
+        from test_production_acceptance_gates_728 import user_decision
+        cfg = json.loads(self.config.read_text())
+        cfg["scope"]["authorization_note"] = "fixture"
+        model = {"model_key": "seedance25", "source": "default_execution_path"}
+        cfg["production_spec"]["video_model"] = dict(model, decision_id="model")
+        self.config.write_text(json.dumps(cfg))
+        scope = {"project": cfg["production_project_id"]}
+        self.state["decisions"] = [
+            user_decision("scope", "scope", "all", scope),
+            user_decision("auth", "authorization", "fixture", scope),
+            user_decision("spec", "production_requirements", cfg["production_spec"], scope),
+            user_decision("model", "video_model", model, scope),
+            user_decision("board", "storyboard_artifact", False, dict(scope, phase="P11", workline=WL))]
+        for phase in self.state["phases"][:-1]:
+            phase.update(lifecycle="accepted", review_status="accepted")
+        for art in self.state["artifacts"]:
+            if art["phase_anchor"] == "N2D-P10":
+                _mutate_pair(self.root, art, lambda obj: [r["locator"].update(block=1)
+                             for r in obj["records"] if r["kind"] == "image_target"])
+        state = self.root / "production-state.json"
+        request = self.root / "candidate.json"
+
+        def attempt(accepted):
+            state.write_text(json.dumps(self.state))
+            before = state.read_bytes()
+            check = json.loads(self.run_cli("check", "--phase", "P14", "--workline", WL,
+                                            "--config", self.config).stdout)
+            self.assertEqual(check["status"], "OK" if accepted else "PARTIAL", check)
+            self.assertEqual(state.read_bytes(), before)
+            candidate = json.loads(before)
+            candidate["phases"][-1].update(lifecycle="accepted", review_status="accepted")
+            request.write_text(json.dumps(candidate))
+            result = json.loads(self.run_cli("update-state", "--config", self.config,
+                                             "--apply", "--input", request).stdout)
+            if accepted:
+                self.assertEqual(result["status"], "OK", result)
+                self.assertEqual(json.loads(state.read_bytes())["phases"][-1]["lifecycle"], "accepted")
+            else:
+                self.assertEqual(result["code"], "ACCEPTANCE_GATE_FAILED", result)
+                self.assertIn("P14_SIGNOFF", result["message"])
+                self.assertEqual(before, state.read_bytes())
+
+        attempt(False)
+
+        def resolve(obj):
+            obj["revision"] = self.review["revision"] = "r2"
+            payload = obj["records"][0]["data"]
+            payload["review_status"] = "accepted"
+            payload["items"][-1].update(status="text_reviewed", evidence="delivery.md §6 仅文本，未生成媒体")
+
+        _mutate_pair(self.root, self.review, resolve)
+        attempt(False)
+        frozen = {a["artifact_id"]: a["record_sha256"] for a in (self.delivery, self.review)}
+        self.state["decisions"].append(user_decision("sign", "delivery_acceptance",
+            {"target": "text_only", "records": frozen}, dict(scope, phase="P14", workline=WL)))
+        attempt(True)
+
+    def test_p14_review_and_user_grant_are_independent_of_package_compilation(self):
+        from production_project import records
+        from production_validation import delivery_review_checks
+        from test_production_acceptance_gates_728 import user_decision
+        data, _, rows, _ = records(self.config, WL)
+        review = next(r for r in rows if r["kind"] == "delivery_review")["payload"]
+        frozen = {a["artifact_id"]: a["record_sha256"] for a in (self.delivery, self.review)}
+        grant = user_decision("sign", "delivery_acceptance", {"target": "text_only", "records": frozen},
+                              {"project": data["production_project_id"], "workline": WL, "phase": "P14"})
+
+        def checks():
+            return delivery_review_checks(data, self.state, WL, rows)
+
+        def codes():
+            return {c["diagnostic"]["code"] for c in checks() if c["status"] != "PASS"}
+
+        self.assertEqual(codes(), {"USER_DECISION_RECORD_REQUIRED", "P14_REVIEW_PENDING", "P14_ITEM_PENDING"})
+        self.state["decisions"].append(grant)
+        self.assertIn("P14_REVIEW_PENDING", codes())
+        review["review_status"] = "accepted"
+        self.assertEqual(codes(), {"P14_ITEM_PENDING"})
+        media = review["items"][-1]
+        media.update(status="text_reviewed", evidence="delivery.md §6 文本核毕，未生成媒体")
+        self.assertEqual(checks()[0]["media"], "not_assessed")
+        grant["value"]["target"] = "media"
+        self.assertEqual(codes(), {"P14_ITEM_PENDING"})
+        media.update(status="verified", evidence="测试样本 r1 已听审，记录 09")
+        self.assertEqual(checks()[0]["media"], "review_evidence")
+        grant["value"]["target"] = "text_only"
+        grant["scope"]["workline"] = "other"
+        self.assertIn("USER_DECISION_RECORD_REQUIRED", codes())
+        grant["scope"]["workline"] = WL
+        grant["value"]["records"] = dict(frozen, **{"p14-review": "old"})
+        self.assertIn("USER_DECISION_RECORD_REQUIRED", codes())
+        grant["value"]["records"] = frozen
+        review["items"][1]["evidence"] = " "
+        self.assertEqual(codes(), {"P14_ITEM_PENDING"})
+        review["items"][1]["criterion_id"] = "DLV-01"
+        self.assertEqual(codes(), {"P14_REVIEW_COVERAGE"})
+        review["manifest_ref"]["revision"] = "old"
+        self.assertIn("P14_REVIEW_LINK", codes())
+
+    def test_missing_figure_fails_release_and_recovers(self):
+        from production_project import records
+        from production_validation import visual_release_checks
+        _, _, rows, _ = records(self.config, WL)
+        figures = next(r for r in rows if r["kind"] == "inventory")["payload"]["image_figures"]
+        target = figures[0]["image_target_ref"]["record_id"]
+        next(r for r in rows if r["id"] == target)["source_locator"]["locator"]["block"] = 1
+
+        def gate():
+            checks = visual_release_checks(self.root, WL, rows, {"confirmed_spec": {}, "unconfirmed_spec": []})
+            return next(c for c in checks if c.get("record_id") == target)
+
+        saved = figures.pop(0)
+        self.assertEqual(gate()["diagnostic"]["code"], "IMAGE_FIGURE_MISSING")
+        figures.insert(0, saved)
+        self.assertEqual(gate()["status"], "PASS")
+
     def test_registered_audio_join_rejects_changed_text_and_resumes_original_event(self):
         from test_p12_deliverable_contract import _mutate_pair
 

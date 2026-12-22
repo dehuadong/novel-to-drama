@@ -79,6 +79,18 @@ class RegistrationSharingTests(unittest.TestCase):
         return proc.returncode, json.loads(proc.stdout)
 
     def test_explicit_pair_and_recovery_without_synchronization(self):
+        from test_multi_episode_layout_717 import inventory_data
+        inventory = inventory_data(["SC000001"], ["SC000001"])
+        inventory["data"]["category_counts"]["scenes"] = 1
+        inventory["data"]["asset_ids"] = ["A"]
+        style = rec("STYLE", "style", {"style_ref": {
+            "id": "01", "version": "1", "branch": "live_action",
+            "confirmation_source": "用户确认真人写实风格"}, "slot_decisions": []})
+        required = [
+            pair(self.root, "P10", "asset_inventory", "inventory", "inventory.md", [inventory], wl="a"),
+            pair(self.root, "P10", "style_baseline", "style", "style.md", [style], wl="a"),
+        ]
+        self.save("production-state.json", dict(self.state, artifacts=self.state["artifacts"] + required))
         self.assertEqual(self.check()[0], 0)
         self.assertFalse((self.root / "00-project").exists())
         opts = ("--project-manifest", "project.json", "--paired-artifact", "assets")
@@ -93,7 +105,7 @@ class RegistrationSharingTests(unittest.TestCase):
             ([self.asset], [delivery], None),
         ]:
             with self.subTest(problem=problem):
-                self.save("production-state.json", dict(self.state, artifacts=rows))
+                self.save("production-state.json", dict(self.state, artifacts=rows + required))
                 self.save("catalog.json", {"artifacts": entries})
                 before = self.snapshot()
                 code, data = self.check(*opts)

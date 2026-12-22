@@ -27,8 +27,9 @@ class ConfiguredValidationTests(unittest.TestCase):
             for check_id in ("SCOPE", "PRODUCTION_REQUIREMENTS", "AUTHORIZATION"):
                 self.assertEqual(by_id[check_id]["status"], "UNVERIFIED")
                 self.assertEqual(by_id[check_id]["diagnostic"]["code"], "USER_DECISION_RECORD_REQUIRED")
+            self.assertEqual(by_id["P10_WORKLINE"]["status"], "UNVERIFIED")
             self.assertTrue(all(c["status"] == "PASS" for c in result["checks"]
-                                if c["id"] not in ("SCOPE", "PRODUCTION_REQUIREMENTS", "AUTHORIZATION")))
+                                if c["id"] not in ("SCOPE", "PRODUCTION_REQUIREMENTS", "AUTHORIZATION", "P10_WORKLINE")))
             from test_production_acceptance_gates_728 import user_decision
             state_file = root / data["state_file"]
             state = json.loads(state_file.read_text())
@@ -97,11 +98,13 @@ class ConfiguredValidationTests(unittest.TestCase):
         user_checks = {"SCOPE", "PRODUCTION_REQUIREMENTS", "AUTHORIZATION"}
         for check_id in user_checks:
             self.assertEqual(by_id[check_id]["status"], "PASS")
+        self.assertEqual(by_id["P14_DELIVERY_FILES"]["status"], "UNVERIFIED")
+        self.assertIn("delivery.md", by_id["P14_DELIVERY_FILES"]["diagnostic"]["detail"])
         self.assertEqual(by_id["P14_DELIVERY_PACKAGE"]["status"], "UNVERIFIED")
         self.assertEqual(by_id["P14_DELIVERY_PACKAGE"]["diagnostic"]["code"], "NO_DELIVERY_MANIFESTS")
         self.assertTrue(all(c["status"]=="PASS" for c in result["checks"]
                             if not c["id"].startswith("INPUT_") and c["id"] not in user_checks
-                            and c["id"] != "P14_DELIVERY_PACKAGE"),result)
+                            and c["id"] not in ("P14_DELIVERY_PACKAGE", "P14_DELIVERY_FILES")),result)
         self.assertFalse((root/"00-project").exists())
         # Same registered machine record supplies selector and version checks.
         board=next(a for a in state["artifacts"] if a["artifact_id"]=="p11-storyboard")

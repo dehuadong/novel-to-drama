@@ -820,7 +820,6 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
             if requested_workline is not None and requested_workline != wl:
                 continue
             owned = [a for a in artifacts if a["workline"] == wl]
-            paths = {a["path"] for a in owned}
             inv_artifact=next((a for a in owned if a["kind"]=="asset_inventory"),None)
             inventory=None
             if inv_artifact:
@@ -856,44 +855,52 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
                         for item in (obj or {}).get("records", []):
                             if item["kind"] == "delivery_manifest" and item["data"]["unit_ids"] != [head]:
                                 fail("P14_UNIT_VIEW_SCOPE", item["id"])
-            if "P10" in active and inventory:
-                prefix=f"{ROOTS['P10']}/{wl}/"
-                for category,count in inventory["category_counts"].items():
-                    filename=("characters/" if category in CATEGORIES[:5] else "")+category+".md"
-                    if (prefix+filename in paths) != bool(count):
-                        fail("ASSET_CATEGORY_COVERAGE",category)
-                if any(c["required"] for c in inventory["white_block_checks"]) and prefix+"white-blocks.md" not in paths:
-                    fail("WHITE_BLOCK_REQUIRED",wl)
-            if inventory and "P11" in active:
-                for scene in inventory["scene_ids"]:
-                    unit_part = (scene_unit_map[scene] + "/") if scene_unit_map is not None else ""
-                    if f"P11-storyboards/{wl}/{unit_part}{scene}.md" not in paths:
-                        fail("INCOMPLETE_PHASE_DELIVERY",scene)
-            if inventory and "P12" in active:
-                for unit in inventory["unit_ids"]:
-                    if any(f"P12-video-prompts/{wl}/{unit}-{suffix}.md" not in paths for suffix in ("video","wiring","previs")):
-                        fail("INCOMPLETE_PHASE_DELIVERY",unit)
-            if inventory and "P13" in active:
-                for unit in inventory["unit_ids"]:
-                    if f"P13-audio-prompts/{wl}/{unit}-audio.md" not in paths:
-                        fail("INCOMPLETE_PHASE_DELIVERY",unit)
-            for phase in active:
-                prefix = f"{ROOTS[phase]}/{wl}/"
-                mandatory = {"P10": ("inventory.md","style.md"), "P14": ("delivery.md","review.md"), "P13": ("voice-profiles.md",)}.get(phase, ())
-                if phase == "P14" and scene_unit_map is not None:
-                    mandatory = ()
-                if any(prefix + name not in paths for name in mandatory):
-                    fail("INCOMPLETE_PHASE_DELIVERY", phase)
-                if phase == "P14" and scene_unit_map is not None:
-                    for unit in inventory["unit_ids"]:
-                        if any(f"{prefix}{unit}/{name}" not in paths for name in ("delivery.md", "review.md")):
-                            fail("INCOMPLETE_PHASE_DELIVERY", unit)
-                if phase == "P12":
-                    units = {a["path"].split("/")[-1].rsplit("-",1)[0] for a in owned if a["phase_anchor"]=="N2D-P12"}
-                    if not units or any(prefix+u+"-"+suffix+".md" not in paths for u in units for suffix in ("video","wiring","previs")):
-                        fail("INCOMPLETE_PHASE_DELIVERY", phase)
-                if phase == "P11" and not any(a["kind"]=="storyboard" for a in owned):
-                    fail("INCOMPLETE_PHASE_DELIVERY", phase)
+            for phase in sorted(active):
+                require_phase_delivery(phase, wl, owned, inventory)
+
+
+def require_phase_delivery(phase, wl, owned, inventory):
+    """One registered-file contract for check, ready_for_review and accepted."""
+    prefix = f"{ROOTS[phase]}/{wl}/"
+    paths = {a["path"] for a in owned if a["phase_anchor"] == "N2D-" + phase}
+    units = set(inventory["unit_ids"]) if inventory else set()
+    mapping = inventory.get("scene_unit_map") if inventory else None
+
+    def require_file(name, code="INCOMPLETE_PHASE_DELIVERY"):
+        if prefix + name not in paths:
+            fail(code, prefix + name)
+
+    if phase == "P10":
+        require_file("inventory.md")
+        require_file("style.md")
+        for category, count in inventory["category_counts"].items():
+            name = ("characters/" if category in CATEGORIES[:5] else "") + category + ".md"
+            if (prefix + name in paths) != bool(count):
+                fail("ASSET_CATEGORY_COVERAGE", prefix + name)
+        if any(c["required"] for c in inventory["white_block_checks"]):
+            require_file("white-blocks.md", "WHITE_BLOCK_REQUIRED")
+    elif phase == "P11":
+        if not any(a["kind"] == "storyboard" for a in owned):
+            fail("INCOMPLETE_PHASE_DELIVERY", prefix + "storyboard")
+        for scene in inventory["scene_ids"] if inventory else ():
+            require_file((mapping[scene] + "/" if mapping is not None else "") + scene + ".md")
+    elif phase == "P12":
+        units.update(path.split("/")[-1].rsplit("-", 1)[0] for path in paths)
+        if not units:
+            fail("INCOMPLETE_PHASE_DELIVERY", prefix + "UNIT")
+        for unit in sorted(units):
+            for suffix in ("video", "wiring", "previs"):
+                require_file(f"{unit}-{suffix}.md")
+    elif phase == "P13":
+        require_file("voice-profiles.md")
+        if not units and not any(path.endswith("-audio.md") for path in paths):
+            fail("INCOMPLETE_PHASE_DELIVERY", prefix + "UNIT-audio.md")
+        for unit in sorted(units):
+            require_file(unit + "-audio.md")
+    elif phase == "P14":
+        for folder in ([u + "/" for u in sorted(units)] if mapping is not None else [""]):
+            require_file(folder + "delivery.md")
+            require_file(folder + "review.md")
 
 
 def white_state_at(board, span):
