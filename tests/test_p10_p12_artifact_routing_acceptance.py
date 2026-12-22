@@ -45,6 +45,164 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
         return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), *map(str, args)],
                               capture_output=True, text=True, encoding="utf-8")
 
+    def impact_fixture(self):
+        import test_p12_deliverable_contract as delivery
+        fixture = delivery.P12DeliverableContractTests()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        return fixture
+
+    def check_impact(self, fixture, change):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "change.json"
+            path.write_text(json.dumps(change), encoding="utf-8")
+            proc = self.cli("project", "affected", "--config", fixture.config,
+                            "--workline", WORKLINE, "--input", path)
+        self.assertEqual(proc.returncode, 2, proc.stdout + proc.stderr)
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["status"], "PARTIAL")
+        diagnostics = payload["diagnostics"]
+        self.assertIn("DEPENDENCY_COVERAGE_UNVERIFIED", [d["code"] for d in diagnostics])
+        return {row["id"] for row in payload["result"]["records"]}, diagnostics
+
+    def test_scene_baseline_from_delivery_method_recovers_original_segment(self):
+        from test_p10_resources import impact_versions
+        f = self.impact_fixture()
+        from production_compile import compile_registered
+        from production_project import query
+        from production_records import locator_text
+        from production_state import ConfigError
+
+        scene = "p10-scenes"
+        target = "SCENE-1-T"
+
+        def snapshot():
+            return {p: digest(p) for p in f.root.rglob("*") if p.is_file()}
+
+        def read_scene():
+            row, = query(f.config, WORKLINE, "image_target", target)["records"]
+            loc = row["source_locator"]
+            self.assertEqual((loc["artifact_id"], loc["locator"]["block"]), (scene, 1))
+            source = f.root / loc["path"]
+            self.assertEqual(digest(source), row["version"]["sha256"])
+            prompt, _ = locator_text(source.read_text(encoding="utf-8"), loc["locator"])
+            return prompt, dict(scope=row["scope"], artifact_id=scene, record_id=target, **row["version"])
+
+        def image():
+            return compile_registered("image", f.config, WORKLINE, scene, target)[0]["prompt"]
+
+        def locate(obj):
+            obj["records"][1]["locator"]["block"] = 1
+
+        f.rewrite(scene, mutate=locate, md_text=f.md_text(scene).replace("木柱、木桌", "湿青砖、木柱、木桌"))
+        prompt, previous = read_scene()
+        self.assertIn("湿青砖", prompt)
+        f.rewrite("p11-board", mutate=lambda obj: obj["records"][0]["uses"].append(previous),
+                  md_text=f.md_text("p11-board").replace("场头：", "场头：湿青砖。"))
+        f.rewrite("p12-video", md_text=f.md_text("p12-video").replace("茶棚木柱", "湿青砖。茶棚木柱"))
+        before = snapshot()
+        self.assertEqual(image(), prompt)
+        original = f.compile_video()["result"]["prompt"]
+        self.assertIn("湿青砖", original)
+        self.assertEqual(read_scene(), (prompt, previous))
+        self.assertEqual(snapshot(), before)
+
+        # Change the source only. Keep every consumer at its last reviewed version.
+        f.rewrite(scene, md_text=f.md_text(scene).replace("湿青砖", "石板"), revision="r2")
+        current_prompt, current = read_scene()
+        self.assertEqual(current_prompt, prompt.replace("湿青砖", "石板"))
+        changed = snapshot()
+        self.assertEqual({p for p in before if before[p] != changed[p]},
+                         {f.root / f.artifact(scene)[k] for k in ("path", "record_path")}
+                         | {f.root / "production-state.json"})
+        self.assertIn("UNVERIFIED_PROJECT_REFERENCES", str(f.compile_video(1)))
+        versions = {"变更前": previous, "当前获准": current}
+        selected = versions[impact_versions()["普通资产"]]
+        records, diagnostics = self.check_impact(f, selected)
+        self.assertEqual(records, {target, "BOARD", "SEG-PLAN", "SEG000001", "SEG000001-PREVIS"})
+        empty, latest = self.check_impact(f, current)
+        self.assertFalse(empty)
+        other = dict(selected, scope=dict(selected["scope"], workline="line-b"))
+        unrelated, checks = self.check_impact(f, other)
+        self.assertFalse(unrelated)
+        self.assertIn("NO_INDEXED_MATCH", [d["code"] for d in checks])
+        for items in (diagnostics, latest):
+            self.assertIn("SELECTOR_SCOPE_DECLARED", [d["code"] for d in items])
+            self.assertIn("INV", {d["id"] for d in items if d["code"] == "STALE_REFERENCE"})
+        self.assertEqual(snapshot(), changed)
+        self.assertIn("湿青砖", f.md_text("p12-video"))
+        self.assertIn("场头：湿青砖", f.md_text("p11-board"))
+
+        # Recheck only the actual scene references, including the self-file entity link.
+        def rebind(obj):
+            if isinstance(obj, list):
+                for item in obj:
+                    rebind(item)
+            elif isinstance(obj, dict):
+                if obj.get("artifact_id") == scene and obj.get("scope") == previous["scope"]:
+                    self.assertEqual(obj["revision"], previous["revision"])
+                    obj.update(revision=current["revision"], sha256=current["sha256"])
+                for value in obj.values():
+                    rebind(value)
+
+        for aid in (scene, "p10-inventory", "p11-board", "p12-wiring"):
+            f.rewrite(aid, mutate=lambda obj: rebind(obj["records"]),
+                      md_text=f.md_text(aid).replace("湿青砖", "石板"))
+        f.rewrite("p12-video", md_text=f.md_text("p12-video").replace("湿青砖", "石板"))
+        self.assertEqual(image(), current_prompt)
+        self.assertEqual(f.compile_video()["result"]["prompt"], original.replace("湿青砖", "石板"))
+        self.assertIn("场头：石板", f.md_text("p11-board"))
+        self.assertIn("| 图1 | 渡口茶棚母版", f.md_text("p12-wiring"))
+        self.assertIn("账簿上方不触碰", f.md_text("p12-previs"))
+        for aid in ("p10-props", "p12-previs"):
+            for key in ("path", "record_path"):
+                path = f.root / f.artifact(aid)[key]
+                self.assertEqual(digest(path), before[path])
+
+        f.rewrite(scene, mutate=lambda obj: obj["records"][1]["locator"].update(block=2))
+        with self.assertRaises(ConfigError) as invalid:
+            image()
+        self.assertEqual(invalid.exception.code, "INVALID_LOCATOR")
+        f.rewrite(scene, mutate=locate)
+
+        # An index entry alone cannot replace the registered source.
+        source = f.root / f.artifact(scene)["path"]
+        content = source.read_bytes()
+        source.unlink()
+        with self.assertRaises(ConfigError) as missing:
+            image()
+        self.assertEqual(missing.exception.code, "SOURCE_MISSING")
+        self.assertIn("SOURCE_MISSING", str(f.compile_video(1)))
+        source.write_bytes(content)
+        self.assertEqual(image(), current_prompt)
+        self.assertEqual(f.compile_video()["result"]["prompt"], original.replace("湿青砖", "石板"))
+
+    def test_script_impact_keeps_consumed_version_but_queries_current_input(self):
+        import test_p12_deliverable_contract as delivery
+        from test_p10_resources import impact_versions
+        from production_project import context
+
+        f = self.impact_fixture()
+        consumed = delivery.script_ref()
+        f.rewrite("p10-scenes", mutate=lambda obj: obj["records"][0]["uses"].append(consumed))
+        record = f.root / f.artifact("p10-scenes")["record_path"]
+        saved = digest(record)
+        config = json.loads(f.config.read_bytes())
+        config["script_input"]["revision"] = "script-r2"
+        f.config.write_text(json.dumps(config), encoding="utf-8")
+        f.state["script_input"]["revision"] = "script-r2"
+        f.save_state()
+        (f.root / "script.md").write_text(delivery.SCRIPT + "雨势变大。", encoding="utf-8")
+        script = context(f.config, WORKLINE)["script"]
+        current = dict(consumed, revision=script["revision"], sha256=script["sha256"])
+        versions = {"变更前": consumed, "当前获准": current}
+        records, checks = self.check_impact(f, versions[impact_versions()["剧本"]])
+        self.assertIn("SCENE-1", records)
+        self.assertNotIn("SCRIPT_SOURCE_VERSION_MISMATCH", [d["code"] for d in checks])
+        _, wrong = self.check_impact(f, consumed)
+        self.assertIn("SCRIPT_SOURCE_VERSION_MISMATCH", [d["code"] for d in wrong])
+        self.assertEqual(digest(record), saved)
+
     def test_registered_p11_long_shot_window_and_phase_recovery(self):
         import test_p12_deliverable_contract as delivery
 
@@ -302,11 +460,14 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             self.assertIn("回退任务：N2D-P10-T04/PROP-LETTER-01", video_path.read_text(encoding="utf-8"))
 
             # Existing project affected reports the P11 and P12 consumers of the repaired asset.
+            from test_p10_resources import impact_versions
+            baseline = {"变更前": ("r1", props_v1_sha), "当前获准": ("r2", props_v2_sha)}
+            revision, source_sha = baseline[impact_versions()["普通资产"]]
             change = root / "change-p10.json"
             change.write_text(json.dumps({
                 "scope": {"project": PROJECT, "workline": WORKLINE},
-                "artifact_id": "p10-props", "revision": "r1",
-                "sha256": props_v1_sha, "record_id": "PROP-LETTER-01",
+                "artifact_id": "p10-props", "revision": revision,
+                "sha256": source_sha, "record_id": "PROP-LETTER-01",
             }), encoding="utf-8")
             affected = self.cli("project", "affected", "--config", config,
                                 "--workline", WORKLINE, "--input", change)

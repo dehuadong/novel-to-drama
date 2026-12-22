@@ -12,7 +12,7 @@ description: 为当前获准使用的剧本设计人物、场景、道具、静�
 
 `visual-asset-prompt-design`只交付提示词文本及必要资产记录、参考职责，不实际生成图像、视频或音频。继承用户已确认风格和模板选型，不默认真人写实。发现剧本问题提交用户裁定，不自行修订剧本。
 
-**自然语言修改入口。** 用户说“女主八格图换发饰”“角色换装”“剑的纹样不对”“场景加俯视视角”“整体风格更偏古装”等结果描述时，先读取当前状态和已登记资产，确认对象、母版或变体、图号、版本及修改层。四格身份母版、八格细节板、人物及群像造型变体按 `visual-asset-prompt-design/SKILL.md#N2D-P10-T03`；场景、道具、静态特效、状态或视角衍生及白模按 `visual-asset-prompt-design/SKILL.md#N2D-P10-T04`；全局风格选型或继承按 `visual-asset-prompt-design/SKILL.md#N2D-P10-T02`。不能凭关键词重做整套资产、改脸或全局风格、重新选型；只诊断不写回，局部修订或只改表达须按任务授权并保留未要求改动，跨到动态分镜、镜头、声音等转责任技能。对象版本不能由记录确定且会影响处理时才问可识别信息，不向用户索要内部编号。
+**自然语言修改入口。** “女主八格图换发饰”“角色换装”“剑的纹样不对”“场景加俯视视角”“整体风格更偏古装”等请求，先查状态和登记，核对象、母版或变体、图号、版本及修改层。四格身份母版、八格细节板、人物及群像造型变体按 `visual-asset-prompt-design/SKILL.md#N2D-P10-T03`；场景、道具、静态特效、状态或视角衍生及白模按 `visual-asset-prompt-design/SKILL.md#N2D-P10-T04`；全局风格选型或继承按 `visual-asset-prompt-design/SKILL.md#N2D-P10-T02`。诊断和独立审查只交证据与建议，不写回。局部修订或只改表达须获授权，保留原图号和未改项，不凭关键词重做整套、改脸或重选风格。动态分镜、镜头、声音转责任技能。仅对象版本不明且影响处理时问可识别信息，不索要内部编号。
 
 ## 执行入口与专业资源读取
 
@@ -70,7 +70,7 @@ P10-T01 必须先完成剧本/资产盘点和视觉需求提取。随后读取�
 先用 `resource n2d-p10-white-check` 读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-WHITE-CHECK，按 WB01—WB07 逐场筛查，再核对目标与模板选择。按实际验收对象传入 scene_design、prop_design、complex_space、state_variant、group_board 等条件，加载相应专业方法，不以固定模板代替对象判断。验收八格细节板须提供 identity_master_state=existing 或 planned；planned 同时加载四格身份母版模板并核对设计是否完整，existing 核对已有母版定义；真实参考素材状态另按 N2D-P10-M07 判断。
 
 
-读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），核对实际风格证据。调用 `references/image-prompt-delivery.md` N2D-P10-M07 对实际成品逐条复制测试，重点检查图像输入侧与投喂正文分离、计划引用状态；当本批成品包含人物换装/年龄/状态造型变化或昼夜、天气、损毁、多视角等母版衍生变化时，必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，并核对差异正文是否已具体编译为可直接投喂的完整文本、是否遗漏变化细节或重复母版事实；读取 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及本条选定模板，按问题回查 `references/visual-style-and-character-assets.md` N2D-P10-M02、N2D-P10-M09、`references/scene-prop-vfx-assets.md` N2D-P10-M04、N2D-P10-M05、N2D-P10-M06、`references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08 或 `references/image-prompt-delivery.md` N2D-P10-M01。修正实际提示词并复测，用户验收后进入`storyboard-development`。
+读 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE）核实际风格证据。按 `references/image-prompt-delivery.md` N2D-P10-M07 逐条复制测试，核图像输入与投喂正文分离、计划引用状态。换装、年龄、状态造型或昼夜、天气、损毁、多视角等衍生必读 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，核差异细节是否编成可直接投喂的完整正文，排除母版事实重复。读取 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及本条选定模板，按问题回查 `references/visual-style-and-character-assets.md` N2D-P10-M02、N2D-P10-M09、`references/scene-prop-vfx-assets.md` N2D-P10-M04、N2D-P10-M05、N2D-P10-M06、`references/asset-sheets-and-isometric-blocking.md` N2D-P10-M08 或 `references/image-prompt-delivery.md` N2D-P10-M01。独审只报告证据与建议，不写回。获授权才修正指定提示词并复测，用户验收后进入`storyboard-development`。
 
 输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果。
 输出：实际正文复核及用户验收记录。
@@ -86,9 +86,9 @@ P10-T01 必须先完成剧本/资产盘点和视觉需求提取。随后读取�
 
 ### 机械检查失败后的返修与恢复
 
-按诊断中的对象、版本、字段和实际差异读取指定方法。已有证据足够时仅修正错误槽或接线；资产目标、母版或调度事实不足时回责任技能补齐并复验。模板结构损坏交模板维护方，不用变量补固定文案。仅保留决定或重开已接受版本需要用户裁定。
+按诊断核对象、版本、字段及实际差异，读指定方法。先查授权与验收状态，重开已验收版本或改变风格须用户确认。无权或授权已撤回只交候选。有权先留存旧基线，仅修错误槽或接线；缺目标、母版或调度事实回责任源补验。模板损坏交维护方，不用变量补固定文案。
 同一对象、版本、输入与错误重复时，先核实根因、证据来源和已尝试路径，不盲重试；确实受阻时保留现场、解除条件和恢复位置，只暂停依赖项。不得关闭触发条件、删除引用、摘要或转译证据来消错。
-按原对象、模式、范围重跑原 task 或 compile image，核对实际装配与输出。EVIDENCE_MISSING 未修复，DECLARED_ONLY 未绑定，EVIDENCE_MATCHED 只证明文字匹配。变更后复核受影响引用、连续性和阶段全套门禁，专业验收合格再回原任务继续。
+按原对象、模式、范围重跑原 task 或 compile image。EVIDENCE_MISSING 未修复，DECLARED_ONLY 未绑定，EVIDENCE_MATCHED 只证文字匹配。按场镜相位复核受影响引用、连续性和阶段全套门禁，不提前套用未生效事件。分镜、接线、视频及预演由各责任方按授权复验，专业验收合格后回原任务的原镜、原段。
 
 ## 产物归档、查找与登记
 
@@ -122,10 +122,10 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config 
 
 ### 已有资产查找顺序
 
-1. 从production状态文件路径读取 `artifacts`，按当前workline过滤；不凭目录名或历史会话猜路径。
-2. 先用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project query --config FILE --workline WORKLINE --kind asset --id ID` 查询资产；别名使用 `--kind alias --id ALIAS`，变体使用 `--kind variant --id ID`。需要正式剧本全文及工作线完整记录时使用 `project context`。
-3. 按返回记录的 `source_locator.path` 读取真实文件正文，核对资产ID、名称、别名、版本、状态及本批适用性。命中且适用则复用，不重复制作。
-4. 返回 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH`、路径错误或登记缺失时，先核对状态文件artifacts、真实文件路径、独立 record_path、摘要与 locator；查询失败不等于资产不存在。确认缺失后才新建，并同步登记。每次已登记`visual-asset-prompt-design`资产文件发生修订并更新revision后，使用该artifact_id、最新revision及文件SHA-256构造CHANGE.json（包含 `artifact_id`、`revision`、`sha256`，并以 `scope: {project, workline}` 指明源工作线；局部记录变更可补充 `record_id`），运行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project affected --config FILE --workline WORKLINE --input CHANGE.json` 核对显式依赖；审阅 `DEPENDENCY_COVERAGE_UNVERIFIED` 等诊断，不把结果当作语义影响自动推断。
+1. 从制作状态的 `artifacts` 按工作线查登记，不猜路径。
+2. 需要分析影响时必读 `references/image-prompt-delivery.md#N2D-P10-M01`。用 `project query --config FILE --workline WORKLINE --kind asset --id ID` 查资产，查别名或变体将 kind 换为 alias 或 variant。需完整剧本与工作线记录用 project context。
+3. 按 `source_locator.path` 和定位块实读正文，核资产 ID、名称、别名、版本、状态及适用范围。命中且适用就复用。
+4. 遇 `UNINDEXED_SOURCE`、`NO_INDEXED_RECORDS`、`NO_INDEXED_MATCH` 或路径、登记异常，回查源稿、record_path、摘要及 locator。确认缺失且获授权才新建并登记。按上述方法第 1.4 节查影响：普通资产升版后传变更前版本与摘要，剧本传当前获准版本与摘要。缺旧值回查，空集不能证明无影响。
 5. 不扫描无关目录，不以搜索文件名替代项目索引，不另建平行index目录。
 
 ### 文件内容与状态登记

@@ -36,7 +36,20 @@
 
 ### 1.4 增量记录与版本
 
-仅输出实际新增、变更、引用及必要关系，不重复旧库。实体、变体、图像目标、实际实例和计划参考分别表达；动态实例状态归 `storyboard-development`。新可查询记录使用独立 records/<WL>/P10/ JSON，记录 id、kind、locator、uses、data；状态登记真实 path、record_path、revision、artifact_id、kind、workline、sha256、record_sha256。禁止 Markdown 内嵌机器 JSON 或重复完整提示词。剧本版本变化仅复核实际受影响的资产及关系。直接消费剧本的记录使用项目级 Ref（scope 仅含 project，artifact_id=script-input，record_id=SCRIPT），revision、sha256 取自实际消费时的 project context；变更查询使用当前剧本 revision、sha256，不覆盖旧消费基线。未登记依赖不得视为无影响。资产源版本变化可使用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project affected --config CONFIG --workline LINE --input CHANGE`，输入包含旧 artifact_id、revision、sha256；记录使用 uses 数组声明实际依赖。新记录采用统一 Ref：scope（project 必填、workline 按实际归属填写）、artifact_id、revision、sha256，以及可选 record_id、selector。revision 与 sha256 对应实际源版本及内容摘要；record_id 缺省表示产物级依赖。selector 仅在有明确稳定定位依据时登记；当前资产查询尚未验证细粒度选择器覆盖，按记录或产物保守处理并报告未验证。查询诊断过期、不可访问及产物身份不匹配的引用；错误身份不参与依赖传播。CHANGE 可选 record_id 限定明确记录，未选范围的变化仍未验证。查询沿已登记依赖传播，源文件摘要变化时保守返回该文件记录；未登记关系的影响仍需人工核查，不自动撤销历史验收。
+只交新增、变更、引用及必要关系。分清实体、变体、图像目标、实际实例与计划参考，动态实例归 `storyboard-development`。独立 records/<WL>/P10/ JSON 记 id、kind、locator、uses、data；状态记 path、record_path、revision、artifact_id、kind、workline、sha256、record_sha256。Markdown 不嵌机器 JSON，不重复完整提示词。
+
+uses 数组按实际消费登记 Ref：scope、artifact_id、revision、sha256，可附 record_id、selector。省略 record_id 表示产物级。直接用剧本时取 project context 实读值，保留旧消费证据，仅实际复核或修订该项后更新。
+
+查影响执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project affected --config CONFIG --workline LINE --input CHANGE`。CHANGE 按源取值：
+
+|来源|scope|artifact_id|revision、sha256|record_id|
+|---|---|---|---|---|
+|普通资产|project、源 workline|原登记 ID|变更前|局部才填|
+|剧本|仅 project|script-input|当前获准|SCRIPT|
+
+普通资产修改前留存原登记与文件摘要，新版正文、配对记录和状态同步登记后再查。缺旧值标未证并回查历史，不得用新值代替。仅有稳定定位才填 selector，未选范围及细粒度覆盖未证，保守核记录或整份产物。
+
+合读 records 与诊断，核过期、不可访问及身份错误。身份不符不传播。摘要变化可牵连同文件多条记录；空集或 PARTIAL 仍须核 DEPENDENCY_COVERAGE_UNVERIFIED 与未登记关系。按原镜、原段查分镜、接线、视频及预演，交责任方复验，不自动撤销历史验收。
 
 
 ## N2D-P10-M07｜2. 独立提示词交付
