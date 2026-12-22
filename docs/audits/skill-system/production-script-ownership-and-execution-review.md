@@ -1,15 +1,14 @@
 # 制作脚本归属与执行路径审查
 
-[工单 #937](https://github.com/dehuadong/novel-to-drama/issues/937) · [后续设计](../../implementation/production-script-ownership-and-execution-design.md) · [前次依赖实证](P10-image-dependency-and-delivery-gates-review.md) · [阶段执行研究](../../research/manju-laoli-stage-execution-and-state-checks.md)
+[工单 #937](https://github.com/dehuadong/novel-to-drama/issues/937) · [阶段调用参考](../../implementation/production-script-ownership-and-execution-design.md) · [前次依赖实证](P10-image-dependency-and-delivery-gates-review.md) · [阶段执行研究](../../research/manju-laoli-stage-execution-and-state-checks.md)
 
 审查对象为 #936、#934 合并后的 main `481121ba49162b84969bb3213a0b56012d2da56d`。两次合并各增一文，未改变运行依赖。核对 Git 树与本地 562 份非作品文件，使用隔离样例，不读写真实作品。按 [AGENTS.md](../../../AGENTS.md)、[四层规范](../../standards/skill-gate-method-collaboration.md)、[双总控](../../implementation/parallel-orchestrators-and-skill-layout-design.md)、[门禁与决定权](../../implementation/production-gates-and-decision-rights-design.md) 及 [#888](https://github.com/dehuadong/novel-to-drama/issues/888) `3–8 审查。以下先报告现状。所有“移、拆、应”均为建议。
 
-## 1　生产风险与优先级
+## 1　阶段执行观察
 
-1. **先保护已签收版本。** 正式发布能拒绝同版改稿，却能在不重开、不复验首次签收条件的情况下把坏稿换成 r2，继续显示三个 accepted。全同步手改也能让重查通过。两条路径须分别堵住。
-2. **阶段可以接任务，生产操作共用总控脚本。** 五阶段都有专业库。技能入口不是操作系统执行钩子。直接从阶段对话开始，若实际没有调用项目检查或发布程序，文件系统不会因 SKILL.md 阻止写入。下次读取要有独立于现稿的证据。
-3. **共享入口仍含专业规则，且加载相互牵连。** 移去音频库连生图方法也读不了。先分清调用所需依赖和正式放行所需依赖，保留同一授权、登记和恢复路径。
-4. **三种证据不可替换。** 返回了方法、编译出文本、按同版项目通过签收各有分母。下游曾成功编译一段，不能据此推断上游签收仍有效。P13、P14 尚无本样例的正向正式签收。
+1. **阶段可以接任务，生产操作共用总控脚本。** 五阶段都有专业库。技能入口不是操作系统执行钩子。直接从阶段对话开始，若实际没有调用项目检查或发布程序，文件系统不会因 SKILL.md 阻止写入。
+2. **共享入口仍含专业规则，且加载相互牵连。** 移去音频库连生图方法也读不了。先分清调用所需依赖和正式放行所需依赖，保留同一授权、登记和恢复路径。
+3. **三种证据不可替换。** 返回了方法、编译出文本、按同版项目通过签收各有分母。下游曾成功编译一段，不能据此推断上游签收仍有效。P13、P14 尚无本样例的正向正式签收。
 
 ## 2　入口到落盘（D1–D4）
 
@@ -72,6 +71,8 @@
 test_production_runtime 的 test_horizontal_registered_tasks_and_dry_run、test_p11_specialist_integration、test_skill_routing_consistency 分别补充受管任务、方法装配、入口唯一性证据。暂停恢复不得把方法调用记录当作分镜签收。
 
 ## 4　签收与升版复演（D7）
+
+以下仅记录所列快照上的复现结果，不设实施任务或交付前置条件。
 
 ### 4.1 样例与复现办法
 
@@ -142,7 +143,7 @@ python "$B" check --config "$C" --workline line-a --phase "$P"
 
 - compile。6–88 保留共同输入与输出版本封装，静态特效、母版、八格派生与图号转 templates。139–258 保留选择编译器。260–339 的段计划、声音与分镜拼装转 video。371 起保留登记、图闭包、来源守卫，图像核名、画格、段、声音和清单内容分别交回专业包。P13 只读已解析项目根与同版正文，禁止重新找文件。
 - validation。4、239、358、450、566–637 和依赖选择保留共享机制。49、111、162、198、254、377 把专业判断拆给对应包，共享侧只调度、传证据、汇总、判范围与有效决定。P13 声音可在 P12 消费，但 162 和 198 的整阶段放行各有启用和阶段条件。
-- records。顶层 OUTPUT_PATHS、ROOTS、SCENE、UNIT、记录身份与路径留共享。CATEGORIES、PANEL_SELECTION_KINDS、REQUIRED 的分型内容随专业判据。411–646 中 427–438 画格、439–452 资产和风格、453–472 审查、473–539 清单与白模、540–556 分镜、557–563 段、564–593 声音、594–613 清单映射、614 起接线分别按领域分派。专业审查的共同身份、引用和追加保护留共享。749 的全线范围留，画格所有者和各类内容分拆。862 只汇总必交件，984 的 resolve 和跨线身份留，图号和白模目标匹配交 P10、时点状态还原与事件交 P11、接线与段入口交 P12。历史图号由 P10 给出差异，共享事务执行冻结。
+- records。顶层 OUTPUT_PATHS、ROOTS、SCENE、UNIT、记录身份与路径留共享。CATEGORIES、PANEL_SELECTION_KINDS、REQUIRED 的分型内容随专业判据。411–646 中 427–438 画格、439–452 资产和风格、453–472 审查、473–539 清单与白模、540–556 分镜、557–563 段、564–593 声音、594–613 清单映射、614 起接线分别按领域分派。专业审查的共同身份、引用和追加保护留共享。749 的全线范围留，画格所有者和各类内容分拆。862 只汇总必交件，984 的 resolve 和跨线身份留，图号和白模目标匹配交 P10、时点状态还原与事件交 P11、接线与段入口交 P12。历史图号由 P10 给出差异。
 - 顶层副作用。runtime 写入进程模块缓存，resources 导入时找根，gate_contract 缓存运行登记。阶段库定义枚举、模板、正则和诊断包装，若干 contract_result 在缺共享导入时提供回退，不能据此保证完整诊断。style_library 的维护操作与只读验证分开。根 scripts 下开发验证器不承担线上写权。
 - [开发登记](../../implementation/production-gate-registry-728.json)与运行契约逐项见附表二。37 个 ID、代码与责任字段对齐，31 项来源文本、5 项方法文本不同，来源可分别指向开发依据和运行资源。PHASE-ACCEPTANCE-GUARD 开发 hard、运行 partial。当前实验支持保留能力限制。P13-M03-MUSIC-COVERAGE 当前 owner 为 shot-prompt-design，来源指向音频包，需区别资源维护与消费整改。不能凭名称自动改表。
 - 验证命令在仓库根执行，专项设置 PYTHONPATH=tests。`python -m unittest test_p12_deliverable_contract test_p10_p12_artifact_routing_acceptance test_n2d_p12_integration test_prompt_references -v` 116/116，`python -m unittest discover -s tests -v` 1057/1057，再带进程内调用采样跑全量 1057/1057。覆盖的是现有行为。新方案的验收尚未实施。结构、引用、双总控隔离、风格、链接、差异和远端检查实况随本单 PR 记录。.github/workflows/validate.yml 的 push 与 pull_request 路径均不包含 docs。

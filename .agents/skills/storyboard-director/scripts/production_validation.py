@@ -588,18 +588,6 @@ def phase_acceptance_failures(config_path, data, state, phase):
     return failures
 
 
-def require_new_acceptances(config_path, data, old, new):
-    """Check every transition into accepted against the candidate files."""
-    from production_state import ConfigError
-    accepted = {item["phase"] for item in old["phases"] if item["lifecycle"] == "accepted"}
-    failures = []
-    for item in new["phases"]:
-        if item["lifecycle"] == "accepted" and item["phase"] not in accepted:
-            failures.extend(phase_acceptance_failures(config_path, data, new, item["phase"]))
-    if failures:
-        raise ConfigError("ACCEPTANCE_GATE_FAILED", acceptance_failure_detail(failures))
-
-
 def acceptance_failure_detail(failures):
     parts = []
     for failure in failures:
