@@ -78,6 +78,14 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
             "references/spatial-layout-and-paths.md": (
                 "n2d-p11-tpl-space", "n2d-p11-tpl-state", "n2d-p11-cam-m02",
                 "n2d-p10-white-check", "n2d-p10-m08", "n2d-p10-tpl-white-block"),
+            "references/power-geometry-and-relationships.md": (
+                "n2d-p11-dir-m01", "n2d-p11-world-state-contract", "n2d-p11-tpl-beat",
+                "n2d-p11-act-m01", "n2d-p11-act-m03", "n2d-p11-act-m04",
+                "n2d-p11-cam-m02", "n2d-p11-cam-m05", "n2d-p11-professional-review-contract"),
+            "references/crowd-behavior-direction.md": (
+                "n2d-p11-world-state-contract", "n2d-p11-tpl-space", "n2d-p11-tpl-shot",
+                "n2d-p11-tpl-state", "n2d-p11-act-m03", "n2d-p11-cam-m02",
+                "n2d-p11-cam-m05", "n2d-p11-professional-review-contract"),
         }
         for filename, required in bindings.items():
             path = folder / filename
