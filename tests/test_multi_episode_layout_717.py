@@ -123,6 +123,36 @@ class MultiEpisodeLayoutTests(unittest.TestCase):
             validate_state_pairs(self.root, art, {"workline": "main", "phases": []})
         self.assertEqual(raised.exception.code, "P11_UNIT_PATH_MISMATCH")
 
+    def test_voice_registration_and_second_unit_release_share_one_checklist(self):
+        from production_validation import delivery_check
+        inv = inventory_data(["EP0001", "EP0002"], ["SC000001", "SC000002"],
+                             {"SC000001": "EP0001", "SC000002": "EP0002"})
+        art = [pair(self.root, "P10", "asset_inventory", "inventory", "inventory.md", [inv], wl="main")]
+        state = {"workline": "main", "artifacts": art, "phases": [
+            {"phase": "P13", "lifecycle": "in_progress", "review_status": "not_started"}]}
+        indexed = [{"kind": "inventory", "scope": {"workline": "main"}, "payload": inv["data"]}]
+        for name, missing in (("voice-profiles", "EP0001"), ("EP0001-audio", "EP0002"), ("EP0002-audio", None)):
+            record = (rec(name, "soundscape", {"style_ref": {}, "palette_locator": {}})
+                      if name == "voice-profiles" else rec(name, "sound_event", {
+                          "owner": "post", "source_ref": "SC000001-SH0001",
+                          "interval": {"domain": "segment", "start_ms": 0, "end_ms": 1000}}))
+            art.append(pair(self.root, "P13", "audio_editing_plan", name, name + ".md",
+                            [record], wl="main"))
+            validate_state_pairs(self.root, art, state)
+            check = delivery_check("P13", "main", state, indexed)
+            for lifecycle in ("ready_for_review", "accepted"):
+                state["phases"][0]["lifecycle"] = lifecycle
+                if missing:
+                    with self.assertRaises(Error) as raised:
+                        validate_state_pairs(self.root, art, state)
+                    self.assertEqual(check["status"], "UNVERIFIED")
+                    self.assertEqual(check["diagnostic"]["detail"], str(raised.exception))
+                    self.assertIn(missing + "-audio.md", str(raised.exception))
+                else:
+                    validate_state_pairs(self.root, art, state)
+                    self.assertEqual(check["status"], "PASS")
+            state["phases"][0]["lifecycle"] = "in_progress"
+
     def test_multi_unit_p14_requires_each_unit_view(self):
         inv = inventory_data(["EP0001", "EP0002"], ["SC000001", "SC000002"],
                              {"SC000001": "EP0001", "SC000002": "EP0002"})
