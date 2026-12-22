@@ -301,11 +301,20 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             return subprocess.run([sys.executable,str(ROOT/".agents/skills/storyboard-director/scripts/production.py"),
                 "compile","package","--config",str(self.config),"--workline","line-a",
                 "--artifact","delivery","--record","MANIFEST"],capture_output=True,text=True)
+        missing = invoke()
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("P14_UNMAPPED_DELIVERY_TARGET", missing.stdout)
+        self.assertIn("PREVIS-SEG000001", missing.stdout)
+        preview = by_id["PREVIS-SEG000001"]
+        refs.append({"scope":preview["scope"], "artifact_id":preview["source_locator"]["artifact_id"],
+                     "record_id":preview["id"], **preview["version"]})
+        targets.append("previs")
+        data["coverage"]["target_map"]["previs"] = [refs[-1]]
         run=invoke()
         self.assertEqual(run.returncode,0,run.stdout+run.stderr)
         result=json.loads(run.stdout)
-        self.assertEqual(result["coverage"]["covered"],7)
-        self.assertEqual(result["coverage"]["referenced"],7)
+        self.assertEqual(result["coverage"]["covered"],8)
+        self.assertEqual(result["coverage"]["referenced"],8)
         self.assertTrue({r["record_id"] for r in result["input_versions"]["resolved"]} >=
             {"SCRIPT","CHAR-001","BOARD-001","REFPLAN-001","SEG000001","SOUND-001","CUE-001"})
         self.assertEqual(result["result"]["acceptance_status"],"NOT_ACCEPTED")

@@ -485,7 +485,10 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
         # registered record through the one package validator. The delivery
         # manifest is a flat ref list; normalize it into validate_package's
         # explicit target/batch/source view without inventing target statuses.
-        from production_package import validate_package
+        from production_package import registered_coverage, registered_text, validate_package
+        audit = registered_coverage(row, rows, data["scope"]["enabled_phases"], closure)
+        result["coverage"]["registered"] = audit
+        figures = image_figures(rows, workline)
         import json as _json
         expected=row["payload"]["coverage"]["expected_target_ids"]
         mapping=row["payload"]["coverage"]["target_map"]
@@ -503,8 +506,10 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
                         target=target_by_ref.get(key)
                         if target is not None:
                             path=inside(root,target["source_locator"]["path"])
-                            slot["text"]=locator_text(path.read_text(encoding="utf-8"),
-                                                      target["source_locator"]["locator"])[0]
+                            number = figures.get((ref["artifact_id"], target["id"])) if (
+                                target["kind"] == "image_target" and target["scope"] == row["scope"]) else None
+                            slot["text"] = registered_text(path.read_text(encoding="utf-8"), target, number,
+                                                           registered_prompt, locator_text)
         catalog=[]
         for key,slot in grouped.items():
             ref=slot["ref"]
@@ -520,12 +525,13 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
                 continue
             catalog.append({"scope":ref["scope"],"artifact_id":ref["artifact_id"],
                             "revision":ref["revision"],"record_id":ref.get("record_id"),
-                            "sha256":ref.get("sha256"),"kind":target["kind"],
+                            "sha256":target["version"]["sha256"],"kind":target["kind"],
                             "payload":target["payload"],"access":target.get("access",{})})
         package_input={"schema_version":1,"scope":row["scope"],"source_catalog":catalog,
                        "expected_targets":[{"id":target_id,"status":"planned"} for target_id in expected],
                        "ordered_batches":[{"id":"registered-delivery","target_ids":expected,
                                            "artifact_refs":[{"covers_target_ids":slot["targets"],"ref":slot["ref"],
+                                                             "shared":slot["ref"].get("shared", False),
                                                              "execution_text":slot["text"]}
                                                             for slot in grouped.values()]}]}
         package_validation=validate_package(package_input)

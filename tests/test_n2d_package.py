@@ -104,6 +104,8 @@ class PackageCoverageTests(unittest.TestCase):
         result = compile_package(data)
         self.assertIn("## batch-01", result["prompt"])
         self.assertLess(result["prompt"].index("batch-01"), result["prompt"].index("batch-02"))
+        self.assertEqual(result["coverage"]["basis"], "declared_targets")
+        self.assertNotIn("registered", result["coverage"])
         self.assertEqual(result["coverage"]["targets"], 2)
         self.assertEqual(result["coverage"]["covered"], 2)
         self.assertEqual(result["semantic_status"], "NEEDS_REVIEW")
@@ -286,6 +288,103 @@ class PackageCoverageTests(unittest.TestCase):
         args=[sys.executable,str(ROOT/".agents/skills/storyboard-director/scripts/production.py"),"compile","package",
             "--config",str(config),"--workline","line-a","--artifact","DELIVERY","--record","MANIFEST"]
         return args,state,asset
+
+    def test_registered_unit_uses_scene_mapping_and_excludes_other_episode(self):
+        from test_production_layout_v2 import pair, rec
+        from test_multi_episode_layout_717 import inventory_data, storyboard_record
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args, state, asset = self.registered_package(root)
+            mapping = {"SC000001": "EP0002", "SC000002": "EP0001"}
+            inv = inventory_data(["EP0001", "EP0002"], list(mapping), mapping)
+            inv["data"]["category_counts"]["scenes"] = 1
+            inv["data"]["asset_ids"] = ["A1"]
+            manifest = json.loads((root / state["artifacts"].pop()["record_path"]).read_bytes())["records"][0]["data"]
+            manifest["unit_ids"] = ["EP0001"]
+            state["artifacts"].append(pair(root, "P10", "asset_inventory", "inv", "inventory.md", [inv]))
+            boards = {}
+            for scene, unit in mapping.items():
+                art = pair(root, "P11", "storyboard", scene, f"{unit}/{scene}.md", [storyboard_record(scene)])
+                state["artifacts"].append(art)
+                boards[scene] = {"scope": {"project": "demo", "workline": "line-a"},
+                                 "artifact_id": scene, "record_id": "BOARD-" + scene,
+                                 "revision": "r1", "sha256": art["sha256"]}
+
+            def invoke():
+                delivery = pair(root, "P14", "delivery_manifest", "DELIVERY", "EP0001/delivery.md",
+                                [rec("MANIFEST", "delivery_manifest", manifest)])
+                (root / "production-state.json").write_text(json.dumps(
+                    dict(state, artifacts=state["artifacts"] + [delivery])))
+                return subprocess.run(args, capture_output=True, text=True)
+
+            missing = invoke()
+            self.assertIn("P14_UNMAPPED_DELIVERY_TARGET", missing.stdout)
+            self.assertIn("BOARD-SC000002", missing.stdout)
+            manifest["coverage"]["expected_target_ids"].append("board")
+            manifest["artifact_refs"].append(boards["SC000001"])
+            manifest["coverage"]["target_map"]["board"] = [boards["SC000001"]]
+            self.assertIn("P14_TARGET_OUTSIDE_SCOPE", invoke().stdout)
+            manifest["artifact_refs"][-1] = boards["SC000002"]
+            manifest["coverage"]["target_map"]["board"] = [boards["SC000002"]]
+            run = invoke()
+            self.assertEqual(run.returncode, 0, run.stdout)
+            audit = json.loads(run.stdout)["coverage"]["registered"]
+            self.assertEqual([r["record_id"] for r in audit["excluded"]], ["BOARD-SC000001"])
+            self.assertEqual(audit["unit"], "EP0001")
+
+    def test_registered_shared_source_requires_grant_and_explicit_ref(self):
+        from test_production_layout_v2 import pair, rec
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args, state, _ = self.registered_package(root)
+            data = json.loads((root / state["artifacts"].pop()["record_path"]).read_bytes())["records"][0]
+            other = pair(root, "P10", "asset_supplement", "other", "props.md", [rec("A1", "asset", {
+                "asset_id": "A1", "category": "props", "template_id": "PROP-1",
+                "reference_roles": [], "source_refs": []})], wl="line-b")
+            state["artifacts"].append(other)
+            ref = {"scope": {"project": "demo", "workline": "line-b"}, "artifact_id": "other",
+                   "record_id": "A1", "revision": "r1", "sha256": other["sha256"], "shared": True}
+            data["data"]["artifact_refs"].append(ref)
+            data["data"]["coverage"]["target_map"]["asset-1"].append(ref)
+
+            def run():
+                manifest = pair(root, "P14", "delivery_manifest", "DELIVERY", "delivery.md", [data])
+                (root / "production-state.json").write_text(json.dumps(
+                    dict(state, artifacts=state["artifacts"] + [manifest])))
+                return subprocess.run(args, capture_output=True, text=True)
+
+            self.assertNotEqual(run().returncode, 0)
+            other["shared_with"] = ["line-a"]
+            valid = run()
+            self.assertEqual(valid.returncode, 0, valid.stdout)
+            audit = json.loads(valid.stdout)["coverage"]["registered"]
+            self.assertEqual({r["workline"] for r in audit["direct"]}, {"line-a", "line-b"})
+            ref.pop("shared")
+            self.assertNotEqual(run().returncode, 0)
+
+    def test_registered_duplicate_ref_and_disabled_phase_do_not_add_coverage(self):
+        from test_production_layout_v2 import pair
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            args, state, _ = self.registered_package(root)
+            record = json.loads((root / state["artifacts"][-1]["record_path"]).read_bytes())["records"][0]
+            data = record["data"]
+            def invoke():
+                state["artifacts"][-1] = pair(root, "P14", "delivery_manifest", "DELIVERY", "delivery.md", [record])
+                (root / "production-state.json").write_text(json.dumps(state))
+                return subprocess.run(args, capture_output=True, text=True)
+            links = data["coverage"]["target_map"]["asset-1"]
+            links.append(links[0])
+            self.assertIn("DUPLICATE_ARTIFACT_REFERENCE", invoke().stdout)
+            links.pop()
+            self.assertEqual(invoke().returncode, 0)
+            cfg = root / "production-project.json"
+            project = json.loads(cfg.read_bytes())
+            project["scope"]["enabled_phases"].remove("P10")
+            cfg.write_text(json.dumps(project))
+            state["phases"].pop(0)
+            state["current_phase"] = "P14"
+            self.assertIn("P14_TARGET_OUTSIDE_SCOPE", invoke().stdout)
 
     def test_cli_resolves_script_and_asset_refs_from_project_index(self):
         from test_production_layout_v2 import pair,rec

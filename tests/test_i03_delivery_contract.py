@@ -74,6 +74,18 @@ class I03DeliveryContractTests(unittest.TestCase):
         for term in ("delivery.md", "review.md", "DLV-01", "DLV-09", "用户验收待确认状态"):
             self.assertIn(term, p14)
 
+    def test_delivery_methods_reach_their_consumers_including_review_evidence(self):
+        for n, terms in ((1, ("先列应交对象", "实际引用", "其他单元")),
+                         (3, ("独立取出", "正文块", "多个用途")),
+                         (5, ("coverage.registered", "review.md", "criterion_id", "DLV-09", "媒体未验"))):
+            task_id = f"N2D-P14-T{n:02d}"
+            key = f"n2d-p14-m{n:02d}"
+            assembled = task(task_id, context=task_context(task_id))["resources"]
+            texts = [r["content"] for r in assembled if r["id"] == key]
+            self.assertEqual(texts, [resource(key)["content"]])
+            for term in terms:
+                self.assertIn(term, texts[0])
+
     def test_mixed_action_review_contains_all_required_professional_layers(self):
         doc = (ROOT / "docs/implementation/i03-mixed-action-review.md").read_text(encoding="utf-8")
         for term in ("REAL-T01", "MARTIAL-T01", "FANTASY-T01", "CAM-T01", "BLOCK-T01",
