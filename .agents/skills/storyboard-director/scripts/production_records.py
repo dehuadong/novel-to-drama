@@ -197,6 +197,57 @@ def validate_style_confirmation(data):
     if not isinstance(confirmation.get("source"), str) or not confirmation["source"].strip():
         fail("STYLE_CONFIRMATION_SOURCE_REQUIRED", "source")
 
+def confirmed_style_medium(data):
+    """Resolve a registered P10 baseline, never a recommendation or a guessed medium."""
+    from production_runtime import load_registered_module
+    ref = data.get("style_ref")
+    if not isinstance(ref, dict) or any(not isinstance(ref.get(k), str) or not ref[k].strip()
+                                        for k in ("id", "version")):
+        fail("INVALID_STYLE_REF", ref)
+    confirmation = data.get("confirmation")
+    if confirmation is not None:
+        validate_style_confirmation(data)
+        if confirmation.get("status") != "confirmed":
+            fail("STYLE_DECISION_REQUIRED", confirmation.get("status"))
+    elif not isinstance(ref.get("confirmation_source"), str) or not ref["confirmation_source"].strip():
+        fail("STYLE_DECISION_REQUIRED", ref["id"])
+    if "status" in ref and ref["status"] != "confirmed":
+        fail("STYLE_DECISION_REQUIRED", ref["id"])
+    branch = ref.get("branch")
+    if branch == "live-action":
+        branch = "live_action"
+    roles = ref.get("hybrid_roles")
+    module = load_registered_module("n2d_style_library")
+    try:
+        rules = module.read(module.LIB / "style-library-fit-rules.json")
+        if ref["id"].isdigit():
+            card = module.query(module.LIB, "get", key=ref["id"])["card"]
+            if card["version"] != ref["version"] or ("sha256" in ref and ref["sha256"] != digest(
+                    json.dumps(card, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8"))):
+                fail("STALE_STYLE_VERSION", ref["id"])
+            if card["medium"] == rules["branch_medium"]:
+                if rules["media"].get(branch) not in card["branches"]:
+                    fail("INVALID_STYLE_SELECTION", branch)
+            else:
+                medium = next(k for k, label in rules["media"].items() if label == card["medium"])
+                if branch is not None and branch != medium:
+                    fail("STYLE_MEDIUM_MISMATCH", branch)
+                branch = medium
+    except Error:
+        raise
+    except (KeyError, TypeError, ValueError, OSError, StopIteration) as exc:
+        fail("INVALID_STYLE_REF", exc)
+    if not isinstance(branch, str) or branch not in rules["media"]:
+        fail("INVALID_STYLE_SELECTION", branch)
+    if branch == "hybrid":
+        if (not isinstance(roles, dict) or set(roles) != {"character", "background"}
+                or any(not isinstance(v, str) or not v.strip() for v in roles.values())):
+            fail("HYBRID_ROLES_REQUIRED", ref["id"])
+    elif roles is not None:
+        fail("INVALID_STYLE_SELECTION", roles)
+    return branch
+
+
 def _panel_ref_list(value, label):
     """Validate local {{kind,id}} references used by P11 panels and coverage."""
     if not isinstance(value, list) or not value:
