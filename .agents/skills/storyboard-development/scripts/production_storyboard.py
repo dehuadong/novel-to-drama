@@ -4,6 +4,8 @@ This module validates explicit references and state transitions only. It does no
 infer story facts, camera geometry, blocking quality, or creative correctness.
 """
 from copy import deepcopy
+from decimal import Decimal
+from math import isfinite
 
 try:
     from production_gate_contract import contract_result
@@ -45,6 +47,55 @@ def _refs(row, field, known, kind, diagnostics):
     for value in values:
         if not isinstance(value, str) or value not in known:
             diagnostics.append(_diag("UNRESOLVED_REFERENCE", kind, {"owner": row.get("id"), "value": value}))
+
+
+def _valid_seconds(value):
+    return (type(value) is int or (isinstance(value, float) and isfinite(value))) and value >= 0
+
+
+def _timing_error(code, detail, ref, field, actual, limit):
+    return {**_diag(code, detail, ref), "field": field, "actual": actual, "limit": limit,
+            "gate_id": "P11-" + code.replace("_", "-"),
+            "requirement_source": "storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07",
+            "required_method": "按 N2D-P11-M07 核独立镜头秒数与相位毫秒窗，回原镜复验"}
+
+
+def _check_phase_window(phase, shots, diagnostics):
+    if "interval" not in phase:
+        return
+    window = phase["interval"]
+    if not isinstance(window, dict):
+        diagnostics.append(_timing_error("INVALID_INTERVAL", "interval must be an object", phase["id"],
+                                         "phases[].interval", type(window).__name__, "object"))
+        return
+    if "start_ms" not in window and "end_ms" not in window:
+        return
+    start, end = window.get("start_ms"), window.get("end_ms")
+    if type(start) is not int or type(end) is not int or not 0 <= start < end:
+        diagnostics.append(_timing_error("INVALID_INTERVAL", "invalid millisecond window", phase["id"],
+                                         "phases[].interval", [start, end], "integer 0 <= start_ms < end_ms"))
+        return
+
+    # Check each endpoint, never sum overlapping phases or copy a shared span into every shot.
+    refs = phase.get("shot_refs")
+    if not isinstance(refs, list):
+        return
+    domain = window.get("domain")
+    if isinstance(domain, str) and domain.startswith("shot:"):
+        owner = domain[5:]
+        if owner not in refs:
+            diagnostics.append(_timing_error("INVALID_INTERVAL", "shot domain outside shot_refs", phase["id"],
+                                             "phases[].interval.domain", owner, refs))
+            return
+    elif domain is None and len(refs) == 1 and isinstance(refs[0], str):
+        owner = refs[0]
+    else:
+        return
+    seconds = shots.get(owner, {}).get("planned_duration")
+    if _valid_seconds(seconds) and seconds > 0 and end > Decimal(str(seconds)) * 1000:
+        diagnostics.append(_timing_error("INVALID_DURATION", "phase end exceeds planned_duration",
+                                         {"shot": owner, "phase": phase["id"]},
+                                         "phases[].interval.end_ms", end, {"planned_seconds": seconds}))
 
 
 @contract_result
@@ -112,8 +163,9 @@ def validate(payload):
             diagnostics.append(_diag("MISSING_CAMERA_PROJECTION", "shot requires an explicit camera projection", shot["id"]))
         if "planned_duration" in shot:
             value = shot["planned_duration"]
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
-                diagnostics.append(_diag("INVALID_DURATION", "planned_duration must be a nonnegative number", shot["id"]))
+            if not _valid_seconds(value):
+                diagnostics.append(_timing_error("INVALID_DURATION", "invalid planned_duration", shot["id"],
+                                                 "shots[].planned_duration", repr(value), "finite seconds >= 0"))
         _refs(shot, "state_event_refs", set(events), "state_event", diagnostics)
         shot_event_refs = shot.get("state_event_refs", [])
         if isinstance(shot_event_refs, list):
@@ -148,9 +200,7 @@ def validate(payload):
                         {"owner": phase["id"], "event": event_id, "event_view": view}))
         if phase.get("action_ref") is not None and phase["action_ref"] not in action_ids:
             diagnostics.append(_diag("UNRESOLVED_ACTION", "phase action_ref", phase["id"]))
-        # Overlapping phase intervals are legal; no exclusivity assumption is made.
-        if "interval" in phase and not isinstance(phase["interval"], dict):
-            diagnostics.append(_diag("INVALID_INTERVAL", "interval must be an object", phase["id"]))
+        _check_phase_window(phase, shots, diagnostics)
 
     for event in events.values():
         if not isinstance(event.get("instance_ref"), str):

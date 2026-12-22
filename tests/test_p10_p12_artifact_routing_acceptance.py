@@ -45,6 +45,35 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
         return subprocess.run([sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py"), *map(str, args)],
                               capture_output=True, text=True, encoding="utf-8")
 
+    def test_registered_p11_long_shot_window_and_phase_recovery(self):
+        import test_p12_deliverable_contract as delivery
+
+        fixture = delivery.P12DeliverableContractTests()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+
+        def compile_window(budget, phases, expected):
+            def edit(obj):
+                first = obj["records"][0]["data"]["ordered_shots"][0]
+                first.update(duration_budget_ms=budget, phase_ids=phases)
+
+            fixture.rewrite("p11-board", mutate=edit)
+            board = fixture.root / fixture.artifact("p11-board")["record_path"]
+            before = board.read_bytes()
+            result = fixture.compile_video(expected)
+            self.assertEqual(board.read_bytes(), before)
+            return result
+
+        # The first source window is [0, 5000) of one long shot, not its entire budget.
+        original = compile_window(60000, ["PH1", "PH2"], 0)
+        self.assertEqual(original["result"]["p12_contract"]["shots"], 2)
+        short = compile_window(4999, ["PH1", "PH2"], 1)
+        self.assertEqual(short["diagnostics"][0]["code"], "P11_SHOT_INTERVAL_MISMATCH")
+        missing = compile_window(60000, ["PH1"], 1)
+        self.assertIn("P11_PHASE_NOT_FOUND", missing["diagnostics"][0]["message"])
+        restored = compile_window(60000, ["PH1", "PH2"], 0)
+        self.assertEqual(restored["result"]["prompt"], original["result"]["prompt"])
+
     def test_archive_lookup_missing_asset_and_original_task_recovery(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)

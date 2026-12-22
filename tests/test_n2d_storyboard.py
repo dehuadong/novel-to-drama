@@ -71,6 +71,26 @@ class StoryboardResourceTests(unittest.TestCase):
             "fantasy_action": False, "style_fit": True})["resources"]}
         self.assertTrue({"n2d-p10-m09", "style-fit", "style-translation"} <= t3_style)
 
+    def test_scene_inputs_and_budget_reach_their_task_slices(self):
+        def assembled(number, **context):
+            return {r["id"]: r["content"] for r in task(f"N2D-P11-T0{number}", context=context)["resources"]}
+
+        for number, terms in [(1, ("production_requirements", "aspect_ratio", "medium", "record_path",
+                                  "document.path", "locator", "style_ref", "image_target", "无权")),
+                              (5, ("只变画幅", "关键相位", "邻镜连续性", "N2D-P11-TPL-SHOT", "交用户决定"))]:
+            key = f"n2d-p11-t0{number}"
+            entry = assembled(number)[key]
+            self.assertEqual(entry, resource(key)["content"])
+            for term in terms:
+                self.assertIn(term, entry)
+        shot = resource("n2d-p11-tpl-shot")["content"]
+        for attachments in (False, True):
+            self.assertEqual(assembled(4, storyboard_artifact=attachments)["n2d-p11-m07"].count(shot), 1)
+        for term in ("横版人物板", "4.5 字/秒", "仅普通短促且无指定演法", "慢说", "同步取并集",
+                     "跨镜动作", "duration_budget_ms", "scene_unit_map", "估算，未实测",
+                     "phase_refs", "source_interval", "保留镜号和剧情预算"):
+            self.assertIn(term, shot)
+
     def test_retained_p11_modules_and_seven_templates_are_extractable(self):
         for number in (1, 7, 8, 9):
             result = resource(f"n2d-p11-m{number:02d}")
@@ -218,6 +238,48 @@ class StoryboardStructureTests(unittest.TestCase):
         self.assertEqual(validate(payload)["status"], "OK")
         shot["planned_duration"] = -1
         self.assertIn("INVALID_DURATION", [d["code"] for d in validate(payload)["diagnostics"]])
+
+    def test_phase_windows_cover_pauses_overlap_and_silent_reaction(self):
+        payload = self.build_payload()
+        shot = payload["shots"][0]
+        speech, gesture = payload["phases"]
+        speech["interval"]["end_ms"] = 2500  # Nine syllables at 4.5/s plus a half-second pause.
+        gesture["interval"].update(start_ms=900, end_ms=2500)
+        self.assertEqual(validate(payload)["status"], "ERROR")
+        shot["planned_duration"] = 2.5
+        self.assertEqual(validate(payload)["status"], "OK")
+        payload["phases"].append({"id": "listen", "shot_refs": ["SH001"],
+                                  "interval": {"start_ms": 2500, "end_ms": 3000}})
+        errors = validate(payload)["diagnostics"]
+        self.assertEqual(errors[0]["code"], "INVALID_DURATION")
+        self.assertEqual(errors[0]["ref"]["phase"], "listen")
+        self.assertEqual(errors[0]["actual"], 3000)
+        self.assertEqual(errors[0]["limit"], {"planned_seconds": 2.5})
+        self.assertIn("N2D-P11-M07", errors[0]["requirement_source"])
+        shot["planned_duration"] = 3
+        self.assertEqual(validate(payload)["status"], "OK")
+
+    def test_window_bounds_and_shared_action_domains(self):
+        payload = self.build_payload()
+        phase = payload["phases"][0]
+        for window in ({"start_ms": 0}, {"end_ms": 10}, *(
+                {"start_ms": a, "end_ms": b} for a, b in
+                [(-1, 20), (1, 1), (5, 4), (False, 2), (0, 2.5)])):
+            phase["interval"] = window
+            self.assertIn("INVALID_INTERVAL", [d["code"] for d in validate(payload)["diagnostics"]])
+        phase["shot_refs"] = ["SH001", "SH002"]
+        phase["interval"] = {"start_ms": 0, "end_ms": 3000}
+        self.assertEqual(validate(payload)["status"], "OK")
+        phase["interval"]["domain"] = "shot:SH002"
+        self.assertEqual(validate(payload)["status"], "ERROR")
+        payload["shots"][1]["planned_duration"] = 3
+        self.assertEqual(validate(payload)["status"], "OK")
+        phase["interval"]["domain"] = "shot:SH003"
+        self.assertEqual(validate(payload)["status"], "ERROR")
+        del phase["interval"]
+        for value in (float("nan"), float("inf")):
+            payload["shots"][1]["planned_duration"] = value
+            self.assertEqual(validate(payload)["status"], "ERROR")
 
     def test_atomic_state_event_preconditions(self):
         initial = {"BOX-1": {"holder": "A", "location": "table", "condition": "intact"}}
