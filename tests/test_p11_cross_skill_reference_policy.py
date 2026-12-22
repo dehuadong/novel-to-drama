@@ -62,6 +62,25 @@ def anchor_count(text, anchor):
 
 
 class P11CrossSkillReferencePolicyTests(unittest.TestCase):
+    def test_block_delivery_binds_the_actual_templates_and_evidence(self):
+        folder = SKILL_ROOT / "scene-blocking-design"
+        registry = json.loads((SKILL_ROOT / "storyboard-director/references/resource-registry.json")
+                              .read_text(encoding="utf-8"))["resources"]
+        targets = {r["id"]: r for r in registry}
+        common = ("n2d-p11-professional-review-evidence", "n2d-p11-professional-review-contract",
+                  "n2d-p11-m09", "n2d-p11-tpl-beat", "n2d-p11-tpl-shot")
+        for path, extra in ((folder / "SKILL.md", ("n2d-p10-white-check", "n2d-p10-tpl-white-block")),
+                            (folder / "references/blocking-templates-and-review.md",
+                             ("n2d-p11-tpl-state", "n2d-p11-tpl-space", "n2d-p11-m07"))):
+            body = path.read_text(encoding="utf-8")
+            for rid in common + extra:
+                target = targets[rid]
+                source = (SKILL_ROOT / target["path"]).read_text(encoding="utf-8")
+                self.assertEqual(anchor_count(source, target["anchor"]), 1)
+                self.assertIn(f"`{target['path']}#{target['anchor']}`", body)
+            self.assertNotRegex(body, r"(?<![A-Za-z0-9_-])(?:DIR|CAM|BLOCK|EDIT|ACT|REAL|MARTIAL|FANTASY|[TM]\d\d)\b")
+            self.assertNotRegex(body, r"(?<!#)N2D-P(?:10|12)-|(?<!#)N2D-P11-(?!BLOCK-)")
+
     def test_camera_specialties_bind_related_methods_and_the_shot_template(self):
         folder = SKILL_ROOT / "cinematography-design/references"
         registry = json.loads((SKILL_ROOT / "storyboard-director/references/resource-registry.json")
