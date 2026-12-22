@@ -266,6 +266,7 @@ def authorize_accepted_changes(old, new):
     exactly names both the previous accepted phase object and the new phase
     object.  Reusing an old decision id is not a new authorization.
     """
+    from production_decisions import decision_for
     old_phases = {x["phase"]: x for x in old.get("phases", [])}
     new_phases = {x["phase"]: x for x in new.get("phases", [])}
     old_ids = {d.get("decision_id") for d in old.get("decisions", []) if isinstance(d, dict)}
@@ -275,21 +276,14 @@ def authorize_accepted_changes(old, new):
         after = new_phases.get(phase)
         if after == before:
             continue
-        allowed = False
-        if isinstance(after, dict):
-            for decision in new.get("decisions", []):
-                if not isinstance(decision, dict) or decision.get("decision_id") in old_ids:
-                    continue
-                scope = decision.get("scope")
-                if (decision.get("key") == "reopen_" + phase
-                        and isinstance(scope, dict)
-                        and scope.get("project") == new.get("production_project_id")
-                        and scope.get("phase") == phase
-                        and decision.get("source") == "user"
-                        and decision.get("value") == {"phase": phase, "from": before, "to": after}):
-                    allowed = True
-                    break
-        if not allowed:
+        target = {"project": old["production_project_id"], "phase": phase,
+                  "workline": old.get("workline"), "revision": before.get("revision")}
+        if old.get("workline") != new.get("workline"):
+            target["workline"] = None  # a local grant cannot move a frozen phase
+        decision = decision_for(new.get("decisions", []), "reopen_" + phase, target)
+        if (not isinstance(after, dict) or not decision or decision["decision_id"] in old_ids
+                or decision["source"] != "user"
+                or decision["value"] != {"phase": phase, "from": before, "to": after}):
             raise Error("ACCEPTED_STATE_CHANGED", "explicit user reopen decision required for " + phase)
     return new
 

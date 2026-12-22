@@ -25,6 +25,66 @@ def shot(kind='shot', id='SC000001-SH0001'):
     return {'kind': kind, 'id': id}
 
 
+class DecisionDomainTests(unittest.TestCase):
+    def test_all_restrictions_must_be_proven(self):
+        from production_decisions import decision_for
+        target = dict(project='demo', workline='line-a', phase='P10', revision='r2')
+        for key in ('scope', 'production_requirements', 'authorization', 'video_model'):
+            for mask in range(8):
+                scope = {'project': 'demo'}
+                for bit, axis in enumerate(('workline', 'phase', 'revision')):
+                    if mask & (1 << bit):
+                        scope[axis] = target[axis]
+                record = user_decision('D', key, 'yes', scope)
+                with self.subTest(key=key, scope=scope):
+                    self.assertIs(decision_for([record], key, target), record)
+                    for axis in scope:
+                        missing = dict(target)
+                        del missing[axis]
+                        self.assertIsNone(decision_for([record], key, missing))
+                        for other in ('other', '', None, 1, [], {}):
+                            altered = dict(record, scope=dict(scope, **{axis: other}))
+                            self.assertIsNone(decision_for([altered], key, target))
+            for scope in ({'workline': 'line-a'}, {'phase': 'P10'}, dict(target, shot='SH1'), dict(target, unknown=True)):
+                self.assertIsNone(decision_for([user_decision('D', key, True, scope)], key, target))
+
+    def test_unrelated_newer_record_withdrawal_conflict_and_reconfirmation(self):
+        from production_decisions import decision_for
+        target = dict(project='demo', workline='line-a', phase='P10', revision='r2')
+        local = user_decision('A', 'authorization', 'yes', target)
+        other = user_decision('B', 'authorization', None, dict(target, workline='line-b'),
+                              '2026-12-20T01:00:00Z')
+        broad = user_decision('C', 'authorization', 'yes', {'project': 'demo'})
+        revoked = dict(other, decision_id='W', scope=target)
+        restored = dict(local, decision_id='R', decided_at='2026-12-20T02:00:00Z')
+        for rows in ([other, local], [local, other]):
+            self.assertEqual(decision_for(rows, 'authorization', target), local)
+        for rows in ([revoked, local], [local, revoked, broad], [broad, revoked],
+                     [local, dict(revoked, decided_at=local['decided_at'])]):
+            result = decision_for(rows, 'authorization', target)
+            self.assertTrue(result is None or result['value'] is None)
+        self.assertEqual(decision_for([restored, revoked, broad, local], 'authorization', target), restored)
+
+    def test_reopen_requires_original_domain_and_live_decision(self):
+        from production_state import authorize_accepted_changes, Error
+        before = dict(phase='P10', lifecycle='accepted', review_status='accepted', revision='r1')
+        after = dict(before, lifecycle='in_progress', review_status='not_started')
+        old = dict(production_project_id='demo', workline='line-a', phases=[before])
+        scope = dict(project='demo', phase='P10', workline='line-a', revision='r1')
+        good = user_decision('R', 'reopen_P10', {'phase': 'P10', 'from': before, 'to': after}, scope)
+        bad = [dict(good, scope=dict(scope, **change)) for change in
+               ({'workline': 'line-b'}, {'revision': 'r0'}, {'shot': 'only-one'})]
+        for rows in [[d] for d in bad] + [[good, dict(good, value=None, decision_id='W',
+                                                    decided_at='2026-12-21T00:00:00Z')]]:
+            with self.assertRaises(Error) as error:
+                authorize_accepted_changes(old, dict(old, phases=[after], decisions=rows))
+            self.assertEqual(error.exception.code, 'ACCEPTED_STATE_CHANGED')
+        new = dict(old, phases=[after], decisions=[good])
+        self.assertEqual(authorize_accepted_changes(old, new), new)
+        with self.assertRaises(Error):
+            authorize_accepted_changes(old, dict(new, workline='line-b'))
+
+
 class StoryboardDecisionScopeTests(unittest.TestCase):
     def setUp(self):
         self.data = {'production_project_id': 'demo'}
@@ -100,6 +160,25 @@ class StoryboardDecisionScopeTests(unittest.TestCase):
                 rows[0]['payload'][field] = value
                 checks = storyboard_acceptance_checks(self.data, self.state, 'main', rows)
                 self.assertIn(code, self.codes(checks), checks)
+
+    def test_task_and_acceptance_ignore_newer_unrelated_board_decisions(self):
+        from production_resources import task
+        from production_state import Error
+        current = self.structured()
+        current['scope'] = dict(self.scope, revision='r2')
+        other = user_decision('D-B', 'storyboard_artifact', False, dict(self.scope, workline='other'),
+                              '2026-12-21T00:00:00Z')
+        self.state['decisions'] = [current, other]
+        options = dict(context={'storyboard_artifact': True}, project_config=self.data,
+                       decision_scope=self.scope, state=self.state, decisions=self.state['decisions'])
+        self.assertTrue(task('N2D-P11-T04', **options)['resources'])
+        self.assertEqual(storyboard_acceptance_checks(self.data, self.state, 'main', self.rows)[0]['status'], 'PASS')
+        current['scope']['revision'] = 'r1'
+        with self.assertRaises(Error) as error:
+            task('N2D-P11-T04', **options)
+        self.assertEqual(error.exception.code, 'NEEDS_DECISION')
+        self.assertIn('STORYBOARD_DECISION_REVISION_STALE',
+                      self.codes(storyboard_acceptance_checks(self.data, self.state, 'main', self.rows)))
 
     def test_scope_revision_or_withdrawal_invalidates_old_confirmation(self):
         decision = self.structured()
@@ -358,6 +437,53 @@ class AcceptanceTransitionTests(unittest.TestCase):
                                      ['DEPENDENCY_COVERAGE_UNVERIFIED'])
                     self.assertEqual([p.read_bytes() for p in protected[1:]], before[1:])
 
+    def test_cross_line_rejection_and_repair_in_both_publish_paths(self):
+        from production_records import publish_pairs
+        from production_state import Error
+        from production_validation import validate_configured
+        for staged in (False, True):
+            fixture = self.fixture()
+            data, state = self.authorized_project(fixture)
+            path = fixture.root / 'production-state.json'
+            state['decisions'][2]['scope'].update(workline='line-b', phase='P10')
+            path.write_text(json.dumps(state), encoding='utf-8')
+            snapshot = path.read_bytes()
+            actual = validate_configured(fixture.config, 'production', 'P10', 'line-a')
+            self.assertEqual(next(c for c in actual['checks'] if c['id']=='AUTHORIZATION')['status'],
+                             'UNVERIFIED')
+            candidate = copy.deepcopy(state)
+            candidate['phases'][0].update(lifecycle='accepted', review_status='accepted')
+            with tempfile.TemporaryDirectory() as staging:
+                if staged:
+                    with self.assertRaises(Error) as error:
+                        publish_pairs(fixture.config, candidate, staging, apply=True)
+                    self.assertEqual(error.exception.code, 'ACCEPTANCE_GATE_FAILED')
+                else:
+                    self.assertEqual(self.run_update(fixture, candidate)[1]['code'], 'ACCEPTANCE_GATE_FAILED')
+                self.assertEqual(path.read_bytes(), snapshot)
+                auth = candidate['decisions'][2]
+                candidate['decisions'].append(dict(auth, decision_id='D-LOCAL',
+                                                    scope=dict(auth['scope'], workline='line-a')))
+                if staged:
+                    publish_pairs(fixture.config, candidate, staging, apply=True)
+                else:
+                    self.assertEqual(self.run_update(fixture, candidate)[0].returncode, 0)
+                self.assertEqual(json.loads(path.read_text())['phases'][0]['lifecycle'], 'accepted')
+
+    def test_script_revision_and_phase_revision_are_distinct(self):
+        from production_validation import validate_configured
+        fixture = self.fixture()
+        data, state = self.authorized_project(fixture)
+        state['phases'][0]['revision'] = 'phase-r2'
+        for valid in (False, True):
+            for d in state['decisions']:
+                expected = data['script_input']['revision'] if d['key']=='scope' else 'phase-r2'
+                d['scope'].update(revision=expected if valid else 'obsolete')
+            checks = validate_configured(fixture.config, 'production', 'P10', 'line-a', state_override=state)
+            verdicts = [c['status'] for c in checks['checks'] if c['id'] in
+                        ('SCOPE', 'PRODUCTION_REQUIREMENTS', 'AUTHORIZATION')]
+            self.assertEqual(verdicts, ['PASS' if valid else 'UNVERIFIED'] * 3)
+
     def test_update_state_accepts_only_after_recomputing_real_gates(self):
         fixture = self.fixture()
         data, state = self.authorized_project(fixture)
@@ -430,6 +556,10 @@ class NoConfigDecisionTests(unittest.TestCase):
             accepted = subprocess.run(command + ['--decisions', str(decisions)],
                                       capture_output=True, text=True)
             self.assertEqual(accepted.returncode, 0, accepted.stdout + accepted.stderr)
+            decisions.write_text(json.dumps([decision, dict(decision, decision_id='D-OTHER',
+                scope=dict(decision['scope'], workline='line-b'))]), encoding='utf-8')
+            ambiguous = subprocess.run(command + ['--decisions', str(decisions)], capture_output=True, text=True)
+            self.assertEqual(json.loads(ambiguous.stdout)['status'], 'NEEDS_DECISION')
             result = json.loads(accepted.stdout)['result']
             self.assertIn('n2d-p11-m08', {item['id'] for item in result['resources']})
 

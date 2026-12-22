@@ -371,6 +371,7 @@ def main(argv=None):
                     source_guards.append(model_config_guard)
                 data, model_selection = resolve_video_payload(
                     data, project_config=project_data,
+                    state=project_state if project_data is not None else None, workline=args.workline,
                     decisions=project_state.get("decisions", []) if project_data is not None else None)
                 validation = validate_segment(data)
                 if validation["status"] == "ERROR":
@@ -556,6 +557,7 @@ def main(argv=None):
                 project_data, project_records, project_diagnostics, guard, project_state = video_project_context(data)
             data, model_selection = resolve_video_payload(
                 data, project_config=project_data,
+                state=project_state if project_data is not None else None, workline=args.workline,
                 decisions=project_state.get("decisions", []) if project_data is not None else None)
             result = validate_video(data)
             if project_data is not None:
@@ -719,7 +721,7 @@ def main(argv=None):
             project_data, project_scope = None, {}
             task_context = read_json(args.context) if args.context else {}
             decisions = []
-            decision_scope = None
+            state_data = None
             if args.workline is not None and not args.config:
                 raise ConfigError("MISSING_FIELD", "task --workline requires --config")
             if args.decisions and args.config:
@@ -734,21 +736,15 @@ def main(argv=None):
                 from production_decisions import validate_decisions
                 validate_decisions(state_data.get("decisions", []), project_data["production_project_id"])
                 decisions = state_data.get("decisions", [])
-                if args.id == "N2D-P11-T04":
-                    decision_scope = {"phase": "P11"}
-                    if args.workline:
-                        decision_scope["workline"] = args.workline
             elif args.decisions:
                 from production_state import read as read_json_any
                 payload = read_json_any(args.decisions)
                 decisions = payload.get("decisions") if isinstance(payload, dict) else payload
                 from production_decisions import validate_decisions
                 validate_decisions(decisions)
-            if args.id == "N2D-P11-T04":
-                decision_scope = decision_scope or {"phase": "P11"}
             envelope["result"] = task(args.id, context=task_context,
                                       project_config=project_data, decisions=decisions,
-                                      decision_scope=decision_scope)
+                                      decision_scope=project_scope, state=state_data)
             result = envelope["result"]
             envelope["scope"] = {"task": args.id, "phase": result["phase"], **project_scope}
             envelope["input_versions"] = {"task": result["definition_version"],
