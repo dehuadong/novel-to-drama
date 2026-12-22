@@ -134,6 +134,46 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                             task(tid, context=dict(off, **{key: invalid}))
                         self.assertEqual(error.exception.code, "INVALID_CONTEXT")
 
+    def test_camera_methods_reach_external_consumers_without_dispatch(self):
+        folder = ROOT / ".agents/skills/cinematography-design/references"
+        core = (folder / "camera-core.md").read_text(encoding="utf-8")
+        geometry = (folder / "camera-geometry-and-axis.md").read_text(encoding="utf-8")
+        cases = [("BLOCK", {}), ("EDIT", {"spatial_reconstruction": True}),
+                 ("ACT", {"camera_focus": True})]
+        for owner in ("REAL", "MARTIAL", "FANTASY"):
+            cases.extend([(owner, {"action_camera": True}), (owner, {"camera_geometry": True})])
+        for owner, context in cases:
+            for number in range(1, 4):
+                with self.subTest(owner=owner, number=number, context=context):
+                    rows = task(f"N2D-P11-{owner}-T{number:02d}", context=context)["resources"]
+                    self.assertEqual([r["content"] for r in rows if r["id"] == "n2d-p11-cam-m01"], [core])
+                    self.assertEqual([r["content"] for r in rows if r["id"] == "n2d-p11-cam-m02"],
+                                     [] if "action_camera" in context else [geometry])
+                    self.assertFalse(any(r["id"].startswith("n2d-p11-cam-t") for r in rows))
+
+    def test_camera_geometry_keeps_directional_safeguards_in_review(self):
+        rows = task("N2D-P11-CAM-T03", context={"camera_geometry": True})["resources"]
+        bodies = {r["id"]: re.sub(r"\s+", "", r["content"]) for r in rows}
+        core = bodies["n2d-p11-cam-m01"]
+        for axis in ("景别轴", "机位轴", "焦段轴", "运镜轴"):
+            self.assertIn(axis, core)
+        self.assertRegex(core, r"固定镜[也仍须需应要]*(?:检查|核对)主体移动")
+        geometry = bodies["n2d-p11-cam-m02"]
+        # These check selected rule directions, not physical feasibility of a shot.
+        for pattern in (
+            r"中途穿墙(?:仍|也)?(?:不可达|不可通行|不能通过)",
+            r"净空未知[，、](?:暂停|暂缓)",
+            r"(?:画外|出框)、(?:被挡|遮挡)或失焦(?:不改变|不影响)在场与持有",
+            r"(?:正对|面向)镜头[，其]*右肩(?:在|位于)画面左侧[，。]背对镜头(?:则)?(?:在|位于)画面右侧",
+            r"完全重叠时[，]?后方目标(?:不可见|看不见)",
+            r"无关细节(?:本身)?(?:不足以|不能)换侧",
+        ):
+            with self.subTest(rule=pattern):
+                self.assertRegex(geometry, pattern)
+        for kind, evidence in (("连续过轴", "可达路径"), ("中立观察", "参照"),
+                               ("人物换位", "证实位移")):
+            self.assertRegex(geometry, rf"\|[^|]*{kind}[^|]*\|[^|]*{evidence}")
+
     def test_camera_slices_match_source_across_direct_and_external_calls(self):
         source = (ROOT / ".agents/skills/cinematography-design/SKILL.md").read_text(encoding="utf-8")
         # Use independent source boundaries, including any nested headings.
