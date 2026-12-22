@@ -281,6 +281,62 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
             self.assertRegex(repair, r"[，。](?:保留|保存)原版")
             self.assertRegex(repair, r"projectaffected.*[，。后](?:重跑|重新执行)原失败检查.*通过后[，才方可]*(?:恢复|续接)原任务")
 
+    def test_block_core_and_layout_through_external_consumers(self):
+        core, layout, delivery = (f"n2d-p11-block-m{n:02d}" for n in (1, 2, 7))
+        folder = ROOT / ".agents/skills/scene-blocking-design/references"
+        bodies = {core: (folder / "core.md").read_text(encoding="utf-8"),
+                  layout: (folder / "spatial-layout-and-paths.md").read_text(encoding="utf-8")}
+        for rid, body in bodies.items():
+            item = resource(rid)
+            self.assertEqual(item["content"], body)
+            deps = {row["id"] for row in item["resolved_dependencies"]}
+            self.assertNotIn(delivery, deps)
+            self.assertEqual(core in deps, rid == layout)
+            self.assertTrue({"n2d-p11-world-state-contract", "n2d-p11-tpl-space",
+                             "n2d-p11-tpl-state"} <= deps)
+        for owner, key, needs_layout in (
+            ("ACT", "crowd_behavior", True), ("CAM", "spatial_layout", True),
+            ("EDIT", "spatial_reconstruction", True), ("EDIT", "prop_interaction", False),
+            ("REAL", "spatial_layout", True), ("MARTIAL", "dynamic_state", False),
+            ("FANTASY", "battlefield", True),
+        ):
+            for n in range(1, 4):
+                tid = f"N2D-P11-{owner}-T0{n}"
+                for context in ({}, {key: False}, {key: True}):
+                    with self.subTest(task=tid, context=context):
+                        rows = task(tid, context=context)["resources"]
+                        self.assertNotIn(delivery, {row["id"] for row in rows})
+                        selected = [(r["id"], r["content"]) for r in rows if r["id"] in bodies]
+                        expected = [core, layout] if needs_layout else [core]
+                        self.assertEqual(selected, [(k, bodies[k]) for k in expected]
+                                         if context.get(key) else [])
+
+    def test_block_spatial_constraints_in_consumed_methods(self):
+        rows = task("N2D-P11-BLOCK-T02", context={"spatial_layout": False})["resources"]
+        methods = {r["id"]: re.sub(r"\s+", "", r["content"]) for r in rows}
+        core = methods["n2d-p11-block-m01"]
+        layout = methods["n2d-p11-block-m02"]
+        for rule in (
+            r"初建[^。]*(?:无需|不要求)旧镜号",
+            r"能听见(?:不等于|不能证明)已经知情",
+            r"正式状态由`storyboard-development`(?:确认|核准)并(?:写回|登记)",
+            r"调度(?:不|不得|禁止)自行落稿",
+        ):
+            self.assertRegex(core, rule)
+        # Check the direction of constraints in this method, not examples in delivery.
+        for rule in (
+            r"单地标(?:只限|仅限)[^。]*临时推演[^。]*正式空间模板[^。]*双地标",
+            r"封墙(?:不可|不得|不能|禁止)穿",
+            r"普通跨层(?:必须|须|需要)有?真实连接和承托",
+            r"后肩退距[^。]*(?:不|不得|禁止)为过肩移人",
+            r"入口实变(?:停用|禁用|不得使用)不匹配的旧图",
+            r"换持者(?:即使原地也|仍|也)?命中WB06",
+            r"逐人(?:核|检查|核对)(?:至少|不少于)两个可见锚点",
+            r"动态路径另记[^。]*图内(?:不|禁止)画路线",
+            r"交事件建议，由`storyboard-development`(?:确认|核准)并(?:登记|写回)",
+        ):
+            self.assertRegex(layout, rule)
+
     def test_block_delivery_permissions_and_handoff_in_assembled_methods(self):
         entry = (ROOT / ".agents/skills/scene-blocking-design/SKILL.md").read_text(encoding="utf-8")
         self.assertRegex(entry, r"任一(?:成立|触发)(?:即读|必读|就读)完整协作契约")
