@@ -69,7 +69,7 @@ class P10Resources(unittest.TestCase):
         review, = [r["content"] for r in task(tid, context=p10_context(tid))["resources"]
                    if r["id"] == tid.lower()]
         self.assertEqual(review, resource(tid.lower())["content"])
-        self.assertRegex(entry, "诊断和独立审查[^。]*不写回")
+        self.assertRegex(entry, "只诊断[^。]*独立审查[^。]*不写回")
         self.assertRegex(review, "独审[^。]*证据[^。]*建议[^。]*不写回")
         self.assertRegex(review, r"(?:获授权才|仅在获授权后)修正指定提示词并复测，用户验收后进入`storyboard-development`")
         recovery = guide.split("### 机械检查失败后的返修与恢复", 1)[1].split("\n#", 1)[0]
