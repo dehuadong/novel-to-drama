@@ -25,13 +25,13 @@ class RegistrationSharingTests(unittest.TestCase):
         self.root = Path(temp.name)
         self.config = self.root / "production-project.json"
         (self.root / "script.txt").write_text("scene", encoding="utf-8")
-        initialize(self.config, {'schema_version': 2, 'production_project_id': 'demo', 'title': 'demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'s1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short'}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}, apply=True)
+        initialize(self.config, {'schema_version': 2, 'production_project_id': 'demo', 'title': 'demo', 'production_root': '.', 'scope': {'enabled_phases': ['P10','P11','P12','P13','P14'], 'authorization_note':'test authorization'}, 'script_input': {'path':'script.txt','revision':'s1','scope':'all','external_read_only':False}, 'production_spec': {'format': 'short', 'aspect_ratio': '9:16', 'medium': 'live_action'}, 'output_paths': {"assets":"P10-assets","storyboards":"P11-storyboards","video_prompts":"P12-video-prompts","audio_prompts":"P13-audio-prompts","delivery":"P14-delivery"}, "records_root": "records", 'state_file': 'production-state.json'}, apply=True)
         self.state = json.loads((self.root / "production-state.json").read_text(encoding="utf-8"))
         self.state["decisions"] = [
             {"decision_id": "D-SCOPE", "key": "scope", "value": "all",
              "scope": {"project": "demo"}, "source": "user", "evidence": "用户授权全部范围",
              "decided_at": "2026-12-20T00:00:00Z", "revision": "1"},
-            {"decision_id": "D-REQ", "key": "production_requirements", "value": {"format": "short"},
+            {"decision_id": "D-REQ", "key": "production_requirements", "value": {"format": "short", "aspect_ratio": "9:16", "medium": "live_action"},
              "scope": {"project": "demo"}, "source": "user", "evidence": "用户确认制作要求",
              "decided_at": "2026-12-20T00:00:00Z", "revision": "1"},
             {"decision_id": "D-AUTH", "key": "authorization", "value": "test authorization",
