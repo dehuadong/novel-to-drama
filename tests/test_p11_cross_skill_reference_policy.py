@@ -62,6 +62,24 @@ def anchor_count(text, anchor):
 
 
 class P11CrossSkillReferencePolicyTests(unittest.TestCase):
+    def test_optics_and_motion_bind_each_other_and_the_shot_template(self):
+        folder = SKILL_ROOT / "cinematography-design/references"
+        registry = json.loads((SKILL_ROOT / "storyboard-director/references/resource-registry.json")
+                              .read_text(encoding="utf-8"))["resources"]
+        targets = {r["id"]: r for r in registry}
+        for number, links in ((3, (1, 2, 4, 5, 6, 7)), (4, (1, 2, 3, 5, 7))):
+            source = targets[f"n2d-p11-cam-m{number:02d}"]
+            body = (SKILL_ROOT / source["path"]).read_text(encoding="utf-8")
+            for key in ["n2d-p11-tpl-shot", *(f"n2d-p11-cam-m{i:02d}" for i in links)]:
+                target = targets[key]
+                path = SKILL_ROOT / target["path"]
+                anchor = target["anchor"]
+                self.assertEqual(anchor_count(path.read_text(encoding="utf-8"), anchor), 1)
+                ref = path.name if path.parent == folder else target["path"]
+                self.assertIn(f"{ref}#{anchor}", body)
+            self.assertNotRegex(body, r"(?<![-\w])(?:CAM|BLOCK|ACT|DIR|EDIT|REAL|MARTIAL|FANTASY)\b")
+            self.assertNotRegex(body, r"(?<!#)N2D-P11-(?!CAM-)")
+
     def test_camera_core_and_geometry_bind_methods_and_formal_records(self):
         folder = SKILL_ROOT / "cinematography-design/references"
         core = (folder / "camera-core.md").read_text(encoding="utf-8")
