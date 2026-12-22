@@ -107,11 +107,40 @@ def standalone_storyboard_scope(decisions):
     return {k: scopes[0].get(k) for k in ("project", "phase", "workline")}
 
 
+# Closed rule identifiers bind identity only. Capacities belong to the registry.
+DEFAULT_VIDEO_PATHS = {"seedance25-v1": "seedance25"}
+
+
+def _default_path_problem(config, reference, decisions, target):
+    if (reference.get("source") != "default_execution_path" or "decision_id" in reference
+            or DEFAULT_VIDEO_PATHS.get(reference.get("policy_ref")) != reference.get("model_key")):
+        return "invalid default execution rule, model or mixed authority"
+    scope = config.get("scope", {})
+    if "P12" not in scope.get("enabled_phases", []):
+        return "the project does not enable P12"
+    note = scope.get("authorization_note")
+    grant = decision_for(decisions, "authorization", target)
+    if (not grant or grant["decision_id"] != reference.get("authorization_id")
+            or not isinstance(note, str) or not note.strip() or note == "withdrawn"
+            or grant["value"] != note):
+        return "authorization_id must match the active project authorization for P12"
+    # Explicit choices, withdrawals and unresolved ties cannot fall back to policy.
+    if any(d["key"] == "video_model" and _covers("video_model", d["scope"], target)
+           for d in decisions):
+        return "resolve the applicable video_model decision before using a default path"
+    return None
+
+
 def video_model_decision_problem(project_config, decisions, *, workline=None, state=None):
-    """Return a reason when project video_model lacks a live user decision record."""
+    """Check either a versioned project path or the original explicit decision binding."""
     reference = (project_config.get("production_spec") or {}).get("video_model")
     if not isinstance(reference, dict):
         return "production_spec.video_model is missing"
+    target = phase_scope(project_config, state or {}, "P12", workline)
+    if "policy_ref" in reference or "authorization_id" in reference:
+        if (state or {}).get("production_project_id") != target["project"]:
+            return "default path requires the current project state"
+        return _default_path_problem(project_config, reference, decisions or [], target)
     decision_id = reference.get("decision_id")
     if not isinstance(decision_id, str) or not decision_id.strip():
         return "production_spec.video_model.decision_id is required"
@@ -136,7 +165,6 @@ def video_model_decision_problem(project_config, decisions, *, workline=None, st
     # withdrawal is represented by a decision value outside the allowed shape
     # (for example null). Continue to require the latest record to be the one
     # explicitly referenced by the project configuration.
-    target = phase_scope(project_config, state or {}, "P12", workline)
     latest = decision_for(decisions, "video_model", target)
     if latest is None or latest.get("decision_id") != decision_id:
         return "the referenced video_model decision, not the latest project decision, is configured"
@@ -144,10 +172,14 @@ def video_model_decision_problem(project_config, decisions, *, workline=None, st
 
 
 def require_video_model_decision(project_config, decisions, *, workline=None, state=None):
-    """Fail closed when the project model is not bound to a live user decision."""
+    """Require a current binding without synthesizing user decisions."""
     problem = video_model_decision_problem(project_config, decisions, workline=workline, state=state)
     if problem is not None:
-        raise Error("NEEDS_DECISION", "video_model: " + problem)
+        raise Error("NEEDS_DECISION", "video_model: " + problem, diagnostic={
+            "field": "production_spec.video_model",
+            "actual": project_config.get("production_spec", {}).get("video_model"),
+            "evidence": phase_scope(project_config, state or {}, "P12", workline),
+            "reason": problem})
     return decisions
 
 

@@ -263,8 +263,7 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *,
     Prompt text stays in the selected Markdown block: no copied sections or JSON prompt.
     """
     from production_project import reference_targets
-    from production_resources import resolve_video_model
-    from production_decisions import require_video_model_decision
+    from production_resources import resolve_execution_model
     from production_video import validate_segment, validate_segment_sources, segment_capacity_match, VideoCapacityError, capacity_failure_code, capacity_gate
     p = row["payload"]
     wiring, error = reference_targets(p["reference_plan_ref"], data["production_project_id"], rows)
@@ -274,9 +273,8 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *,
     if plan["segment_ref"]["record_id"] != row["id"] or plan["segment_ref"]["artifact_id"] != row["source_locator"]["artifact_id"]:
         raise ConfigError("REFERENCE_PLAN_SEGMENT_MISMATCH", row["id"])
     segment = {**p, "reference_plan": plan["reference_plan"], "reference_bindings": plan["reference_bindings"]}
-    selection = resolve_video_model(segment.get("model_key"), explicit_source="segment_explicit", project_config=data)
-    if isinstance((data.get("production_spec") or {}).get("video_model"), dict):
-        require_video_model_decision(data, decisions, workline=row["scope"].get("workline"), state=state)
+    selection = resolve_execution_model(data, decisions, state, row["scope"].get("workline"),
+                                        explicit_key=segment.get("model_key"), explicit_source="segment_explicit")
     if selection["key"] is not None:
         segment["model_key"] = selection["key"]
     elif segment.get("model_key") is None:

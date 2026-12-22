@@ -618,7 +618,9 @@ class ResourceTests(unittest.TestCase):
             actual_expected = ["production-delivery-contract"] + (["video-model-reference"] if i == 2 else []) + expected
             self.assertEqual([r["id"] for r in result["resources"]], actual_expected)
             if i == 2:
-                self.assertIn("进入 P12 前必须已登记的视频模型决策", bodies["video-model-reference"])
+                for token in ("production_spec.video_model", "seedance25-v1", "authorization_id",
+                              "decision_id", "建项不问选模"):
+                    self.assertIn(token, bodies["video-model-reference"])
                 self.assertIn("NEEDS_DECISION", bodies["video-model-reference"])
                 self.assertNotIn("adapter_selection", result)
 
