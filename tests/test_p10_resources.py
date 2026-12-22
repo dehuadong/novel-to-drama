@@ -31,7 +31,52 @@ def p10_context(task_id, context=None):
     return result
 
 
+def impact_versions():
+    """Read the version column from the actual inventory task, not a copied example."""
+    rows = task("N2D-P10-T01", context=p10_context("N2D-P10-T01"))["resources"]
+    method, = [row["content"] for row in rows if row["id"] == "n2d-p10-m01"]
+    fields = [line.strip("|").split("|") for line in method.splitlines()
+              if line.startswith(("|普通资产|", "|剧本|"))]
+    return {source: version for source, scope, artifact, version, record in fields}
+
+
 class P10Resources(unittest.TestCase):
+    def test_impact_source_scope_and_missing_baseline(self):
+        import re
+        import shlex
+
+        entry = resource("p10-entry")["content"]
+        method = resource("n2d-p10-m01")["content"]
+        guide = (ROOT / ".agents/skills/visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
+        lookup = guide.split("### 已有资产查找顺序", 1)[1].split("###", 1)[0]
+        self.assertIn("需要分析影响时必读 `references/image-prompt-delivery.md#N2D-P10-M01`", lookup)
+        self.assertRegex(lookup, r"普通资产[^。]*变更前版本与摘要，剧本传当前获准版本与摘要")
+        self.assertIn("script-input、当前 revision 和 sha256", entry)
+        self.assertEqual(impact_versions(), {"普通资产": "变更前", "剧本": "当前获准"})
+        self.assertIn("|普通资产|project、源 workline|原登记 ID|", method)
+        self.assertIn("|剧本|仅 project|script-input|当前获准|SCRIPT|", method)
+        self.assertRegex(method, "缺旧值[^。]*未证[^。]*回查[^。]*不得用新值")
+        self.assertIn("未选范围及细粒度覆盖未证", method)
+        self.assertIn("DEPENDENCY_COVERAGE_UNVERIFIED", method)
+        command, = re.findall(r'`(python "[^"]+" project affected [^`]+)`', method)
+        self.assertEqual(shlex.split(command)[2:], ["project", "affected", "--config", "CONFIG",
+                                                   "--workline", "LINE", "--input", "CHANGE"])
+
+    def test_review_authority_and_return_to_original_segment(self):
+        guide = (ROOT / ".agents/skills/visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
+        entry = resource("p10-entry")["content"]
+        tid = "N2D-P10-T05"
+        review, = [r["content"] for r in task(tid, context=p10_context(tid))["resources"]
+                   if r["id"] == tid.lower()]
+        self.assertEqual(review, resource(tid.lower())["content"])
+        self.assertRegex(entry, "只诊断[^。]*独立审查[^。]*不写回")
+        self.assertRegex(review, "独审[^。]*证据[^。]*建议[^。]*不写回")
+        self.assertRegex(review, r"(?:获授权才|仅在获授权后)修正指定提示词并复测，用户验收后进入`storyboard-development`")
+        recovery = guide.split("### 机械检查失败后的返修与恢复", 1)[1].split("\n#", 1)[0]
+        for rule in ("重开已验收版本或改变风格须用户确认", "授权已撤回只交候选", "先留存旧基线",
+                     "不提前套用未生效事件", "按授权复验", "回原任务的原镜、原段"):
+            self.assertIn(rule, recovery)
+
     def test_project_image_compile_guidance_reaches_design_and_delivery(self):
         entry = (ROOT / ".agents/skills/visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
         method = resource("n2d-p10-m07")["content"]
