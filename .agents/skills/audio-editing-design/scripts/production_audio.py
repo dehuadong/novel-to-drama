@@ -12,6 +12,7 @@ except ImportError:
 
 
 
+SPEECH_CATEGORIES = ("dialogue", "os", "vo", "voice", "voice_over", "monologue")
 KINDS = ("voice_profile", "soundscape", "utterance", "sound_event", "edit_link", "bgm_cue")
 SECTION_TITLES = ("声音策略与生成/后期归属表", "逐句后期配音提示词",
                   "后期环境、动作与特殊音效提示词",
@@ -225,7 +226,7 @@ def _record_text(row):
         return f"角色引用：{p['character_ref']}\n" + "\n".join(facts)
     if row["kind"] == "utterance":
         return (f"说话者：{p['speaker_ref']}\n原对白：{p['original_text']}\n"
-                f"剧本定位：{p['script_locator']}\n表演要求：{p.get('delivery', '未指定')}\n"
+                f"剧本定位：{p.get('script_locator', p['script_ref'])}\n表演要求：{p.get('delivery', '未指定')}\n"
                 f"声音模式：{p.get('mode', '未指定')}")
     if row["kind"] == "sound_event":
         interval = p["interval"]
@@ -280,7 +281,9 @@ def compile_audio(data):
             for row in by_kind["sound_event"]))
     block(SECTION_TITLES[1], by_kind.get("utterance", []),
           "本范围无此后期任务：无需独立后期配音的逐句记录。")
-    block(SECTION_TITLES[2], by_kind.get("sound_event", []),
+    post_effects = [row for row in by_kind["sound_event"] if row["payload"]["owner"] == "post"
+                    and row["payload"].get("category") not in SPEECH_CATEGORIES]
+    block(SECTION_TITLES[2], post_effects,
           "本范围无此后期任务：无独立后期环境/拟音/特殊音效记录。")
     block(SECTION_TITLES[3], by_kind.get("bgm_cue", []),
           "本范围无此后期任务：无 BGM Cue；如实际无配乐应写明确静默/环境声策略。")
@@ -344,7 +347,7 @@ def validate_audio_bridges(payload, indexed_records):
                 window = endpoint.get("window")
                 if isinstance(window, dict) and window.get("domain") != "segment:" + str(segment_ref.get("record_id")):
                     diagnostics.append(_diag("SOUND_BRIDGE_WINDOW_DOMAIN_MISMATCH", loc + ".window", str(window.get("domain"))))
-                segment_data = segment.get("payload", {}).get("segment", {})
+                segment_data = _segment_data(segment)
                 shot_refs = set()
                 for shot in segment_data.get("shot_map", []) or []:
                     if isinstance(shot, dict) and isinstance(shot.get("shot_ref"), str):
@@ -368,12 +371,84 @@ def validate_audio_bridges(payload, indexed_records):
     return diagnostics
 
 
+def _segment_data(row):
+    """Registered rows expose segment fields directly. Standalone records may wrap them."""
+    data = row.get("payload", {})
+    return data if "sound_refs" in data else data.get("segment", data)
+
+
+def _audio_target(ref, kind, rows, scope):
+    if not isinstance(ref, dict):
+        return None
+    row, _ = _bridge_ref_match(ref, kind, rows)
+    if row is None or (ref.get("sha256") and ref["sha256"] != row["version"].get("sha256")):
+        return None
+    if row["scope"] == scope:
+        return row
+    access = row.get("access", {})
+    if (row["scope"].get("project") == scope["project"] and access.get("shared") is True
+            and access.get("requested_workline") == scope["workline"]):
+        return row
+    return None
+
+
+def _handoff_error(code, location, field, actual, expected):
+    module = "N2D-P13-M03" if code.startswith("P13_CUE_") else "N2D-P13-M02"
+    return {**_diag(code, location, f"{field}: {actual!r} / expected {expected!r}"),
+            "field": field, "actual": actual, "limit": expected, "gate_id": code,
+            "requirement_source": "audio-editing-design/references/voice-sound-music-editing.md#" + module,
+            "responsible_owner": "audio-editing-design", "evidence": {"record": location},
+            "required_method": f"按 {module} 核同版引用与归属，回原事件修复并复验"}
+
+
+def _check_speech(event, rows, scope, diagnostics):
+    """Join a voiced event to its confirmed voice and, for post only, its utterance."""
+    data = event["payload"]
+    label = event["id"]
+    voice = _audio_target(data.get("voice_profile_ref"), "voice_profile", rows, scope)
+    if voice is None:
+        diagnostics.append(_diag("P13_VOICE_UNRESOLVED", label, "voice_profile_ref"))
+    utterances = []
+    for row in rows:
+        if row["kind"] != "utterance" or row["scope"] != scope:
+            continue
+        ref = row["payload"]["sound_event_ref"]
+        if ref.get("record_id") != label:
+            continue
+        if _audio_target(ref, "sound_event", rows, scope) is event:
+            utterances.append(row)
+        elif ref.get("artifact_id") == event["source_locator"]["artifact_id"]:
+            diagnostics.append(_diag("P13_EVENT_REFERENCE_INVALID", row["id"], label))
+    if data["owner"] == "generation":
+        if utterances:
+            diagnostics.append(_diag("P13_DUPLICATE_GENERATED_VOICE", label, str([x["id"] for x in utterances])))
+        return []
+    if len(utterances) != 1:
+        diagnostics.append(_handoff_error("P13_POST_UTTERANCE_COUNT", label, "utterance", len(utterances), 1))
+        return []
+    row = utterances[0]
+    post = row["payload"]
+    if post["original_text"] != data.get("original_text"):
+        diagnostics.append(_handoff_error("P13_UTTERANCE_TEXT_MISMATCH", row["id"], "original_text",
+                                          post["original_text"], data.get("original_text")))
+    if any(post["interval"].get(k) != data["interval"].get(k) for k in ("domain", "start_ms", "end_ms")):
+        diagnostics.append(_handoff_error("P13_UTTERANCE_WINDOW_MISMATCH", row["id"], "interval",
+                                          post["interval"], data["interval"]))
+    if voice is not None:
+        if _audio_target(post["voice_profile_ref"], "voice_profile", rows, scope) is not voice:
+            diagnostics.append(_diag("P13_UTTERANCE_VOICE_MISMATCH", row["id"], label))
+        speaker = post["speaker_ref"]
+        if (_audio_target(speaker, "voice_profile", rows, scope) is not voice
+                and speaker != voice["payload"].get("character_ref")):
+            diagnostics.append(_diag("P13_SPEAKER_MISMATCH", row["id"], label))
+    return utterances
+
+
 @contract_result
 def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
     """Validate P13 audio records against explicit P12 sound_refs in the scoped project index.
 
-    P13 remains the sole source of post-production voice/audio facts. P12 contributes
-    only explicit references to those records; no audio facts are copied back into P12.
+    P12 owns the event assignment. P13 retains post-production evidence separately.
     """
     base = validate_audio(payload)
     diagnostics = list(base["diagnostics"])
@@ -392,9 +467,11 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
                     and row.get("scope", {}).get("project") == scope.get("project")
                     and row.get("scope", {}).get("workline") == scope.get("workline")]
     linked, has_refs, p12_sources = [], False, []
+    post_rows = []
     for segment_row in segment_rows:
-        segment = segment_row.get("payload", {}).get("segment", {})
-        refs = segment.get("sound_refs", []) if isinstance(segment, dict) else []
+        segment = _segment_data(segment_row)
+        seen_events = set()
+        refs = segment.get("sound_refs", []) if isinstance(segment, dict) else None
         if not isinstance(refs, list):
             diagnostics.append(_diag("INVALID_P12_SOUND_REFS", segment_row.get("id", "P12")))
             continue
@@ -405,6 +482,9 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
             label = f"P12.{segment_row.get('id')}.sound_refs[{index}]"
             if not isinstance(ref, dict) or not isinstance(ref.get("scope"), dict):
                 diagnostics.append(_diag("INVALID_P12_SOUND_REFERENCE", label))
+                continue
+            if "sound_refs" in segment_row["payload"] and not ref.get("record_id"):
+                diagnostics.append(_diag("INVALID_P12_SOUND_REFERENCE", label, "record_id required"))
                 continue
             ref_scope = ref["scope"]
             if ref_scope.get("project") != scope.get("project"):
@@ -431,11 +511,43 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
                 if ref.get("sha256") is not None and version.get("sha256") != ref["sha256"]:
                     diagnostics.append(_diag("P12_SOUND_REFERENCE_STALE", label, "sha256 mismatch"))
                     continue
+                if "sound_refs" in segment_row["payload"] and row["kind"] != "sound_event":
+                    diagnostics.append(_diag("P13_SOUND_EVENT_REQUIRED", label, row["id"]))
+                    continue
+                if row["kind"] == "sound_event":
+                    event = row["payload"]
+                    identity = (ref_scope.get("workline"), row["id"])
+                    if identity in seen_events:
+                        diagnostics.append(_diag("P13_DUPLICATE_SOUND_REFERENCE", label, row["id"]))
+                        continue
+                    seen_events.add(identity)
+                    if event["owner"] not in ("generation", "post"):
+                        diagnostics.append(_diag("P13_EVENT_OWNER_INVALID", label, row["id"]))
+                    duration = segment.get("planned_generation_duration_ms")
+                    window = event["interval"]
+                    local = window["domain"] in ("segment", "segment:" + segment_row["id"])
+                    if local and type(duration) is int and window["end_ms"] > duration:
+                        diagnostics.append(_diag("P13_EVENT_OUT_OF_RANGE", label, row["id"]))
+                    if event.get("category") in SPEECH_CATEGORIES:
+                        if not local:
+                            diagnostics.append(_diag("P13_EVENT_TIME_DOMAIN", label, row["id"]))
+                        post_rows.extend(_check_speech(row, audio_rows, scope, diagnostics))
                 if row not in linked:
                     linked.append(row)
     same_workline_audio = [row for row in audio_rows if row.get("scope") == scope]
+    # A registered UNIT also has independent post records (music, edits and voices).
+    registered = any("sound_refs" in r["payload"] for r in segment_rows)
     selected = list(linked) if has_refs else list(same_workline_audio)
-    if has_refs:
+    if registered:
+        segment_files = {r.get("source_locator", {}).get("artifact_id") for r in segment_rows}
+        for row in same_workline_audio:
+            artifact = row.get("source_locator", {}).get("artifact_id")
+            if (row["kind"] == "sound_event" and artifact and artifact in segment_files
+                    and row not in linked):
+                diagnostics.append(_diag("P13_UNLINKED_SEGMENT_EVENT", row["id"], artifact))
+            if has_refs and row not in linked:
+                selected.append(row)
+    elif has_refs:
         selected.extend(row for row in audio_rows if row.get("kind") == "bgm_cue"
                         and row.get("scope") == scope and row not in selected)
     if has_refs and not linked:
@@ -445,7 +557,18 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
     for row in selected:
         if row.get("kind") != "bgm_cue":
             continue
-        for ref in row["payload"].get("p12_audio_refs", []):
+        cue = row["payload"]
+        event = _audio_target(cue["sound_event_ref"], "sound_event", audio_rows, scope)
+        if event is None:
+            diagnostics.append(_diag("P13_CUE_EVENT_UNRESOLVED", row["id"], "sound_event_ref"))
+        else:
+            planned = cue.get("planned_in_out")
+            window = event["payload"]["interval"]
+            if (isinstance(planned, dict) and planned.get("domain") == window["domain"]
+                    and any(k in planned and planned[k] != window[k] for k in ("start_ms", "end_ms"))):
+                diagnostics.append(_handoff_error("P13_CUE_WINDOW_MISMATCH", row["id"], "planned_in_out",
+                                                  planned, window))
+        for ref in cue.get("p12_audio_refs", []):
             matches = [s for s in segment_rows if s.get("scope") == ref["scope"]
                        and s.get("id") == ref["record_id"]
                        and s.get("source_locator", {}).get("artifact_id") == ref["artifact_id"]
@@ -473,4 +596,5 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
             "diagnostics": diagnostics,
             "records": selected, "p12_sources": p12_sources,
             "coverage": {"records": len(selected), "p12_segments": len(segment_rows),
-                         "linked_records": len(linked)}}
+                         "linked_records": len(linked), "linked_ids": [r["id"] for r in linked],
+                         "post_utterances": sorted({r["id"] for r in post_rows})}}

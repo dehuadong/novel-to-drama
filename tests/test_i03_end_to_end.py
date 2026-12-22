@@ -37,23 +37,23 @@ def audio_md():
         + "朗读原文：账册不能给他看。\n"
         + FENCE + "\n\n"
         "## AUD-MUSIC-EVENT｜片尾低弦\n\n"
-        "非剧情后期配乐，仅片尾 0.8 秒收束，留白优先，不盖住雨声。\n\n"
+        "非剧情后期配乐，仅片尾 0.4 秒收束，留白优先，不盖住雨声。\n\n"
         "## CUE-001｜片尾余疑\n\n"
-        "CUE-001｜UNIT SC000001 / SC000001-SH0002 尾部｜00:07.800—00:10.000（估算）｜"
+        "CUE-001｜UNIT SC000001 / SC000001-SH0002 尾部｜00:09.600—00:10.000（估算）｜"
         "收住悬念，不解释剧情｜单支低音弦乐泛音，无鼓无人声｜缓起、短收、尾音留空｜"
         "片尾淡入，不到对白｜避让内心声 7.8—9.6 秒，音量只作空气感｜来源策略：原创提示词。\n\n"
         + FENCE + "text\n"
-        + "约十秒的克制原创悬念配乐尾部提示词：单一低音弦乐泛音从 7.8 秒极轻淡入，无人声无歌词，"
-        "不模仿具体歌曲或影视配乐；9.6 秒后迅速收束，留出雨声和室内余响，不遮盖对白或脚步。\n"
+        + "片尾约 0.4 秒的原创悬念配乐：单一低音弦乐泛音从 9.6 秒极轻淡入，无人声无歌词，"
+        "不模仿具体歌曲或影视配乐；在 10 秒处收束，留出雨声和室内余响，不遮盖对白或脚步。\n"
         + FENCE + "\n\n"
         "检索中文：悬疑留白、低音弦乐、无鼓、无人声。检索英文：tense minimalist low string drone, no drums, instrumental. "
-        "筛选：时长约 2—10 秒、纯音乐、无人声、授权待确认。\n\n"
+        "筛选：尾部可截取 0.4 秒短音、纯音乐、无人声、授权待确认。\n\n"
         "## 声音剪辑、声桥与混音\n\n"
         "雨声底声从镜 1 延续到镜 2，切点不重置；周砚内心声在 7.8—9.6 秒后期加入，不要求 P12 生成；"
-        "CUE-001 在 9.6 秒后淡入至片尾收束，避让对白与内心声。J/L-cut 只作用于声音，不改 P11 画面切点；"
+        "CUE-001 在 9.6 秒淡入至片尾收束，避让对白与内心声。J/L-cut 只作用于声音，不改 P11 画面切点；"
         "未实测响度。\n\n"
         "## AUD-EDIT-1\n\n"
-        "雨声底声跨切点延续；片尾低弦在 9.6 秒后进入，不对白切点改动作。\n\n"
+        "雨声底声跨切点延续；片尾低弦在 9.6 秒进入，不对白切点改动作。\n\n"
         "## 声音验收及未验证事项\n\n"
         "原对白两句逐字保留并由 P12 生成，声线锁与 VOICE-CHAR-2 一致；AUD-OS-1 原文逐字保留且不配口型。"
         "无重复生成对白；CUE-001 有明确入出及原创提示词；版权状态 unknown；未生成音频、未实际听审，"
@@ -144,6 +144,54 @@ class I03WenxiChainTests(unittest.TestCase):
 
     def run_cli(self, *args):
         return subprocess.run([sys.executable, str(CLI), *map(str, args)], capture_output=True, text=True, encoding="utf-8")
+
+    def test_registered_audio_join_rejects_changed_text_and_resumes_original_event(self):
+        from test_p12_deliverable_contract import _mutate_pair
+
+        def compile_post():
+            return self.run_cli("compile", "audio", "--config", self.config, "--workline", WL,
+                                "--artifact", "p13-audio", "--record", "AUD-OS-1")
+
+        def update(text):
+            _mutate_pair(self.root, self.audio, lambda doc: doc["records"][0]["data"].update(original_text=text))
+            (self.root / "production-state.json").write_text(json.dumps(self.state), encoding="utf-8")
+
+        baseline = json.loads(compile_post().stdout)["result"]
+        coverage = baseline["audio_validation"]["coverage"]
+        self.assertEqual(coverage["linked_records"], 3)
+        self.assertEqual(coverage["linked_ids"], ["SE-S01", "SE-S02", "SE-S03"])
+        self.assertEqual(coverage["post_utterances"], ["AUD-OS-1"])
+        update("换掉台词。")
+        snapshot = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        rejected = compile_post()
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertIn("P13_UTTERANCE_TEXT_MISMATCH", rejected.stdout)
+        self.assertEqual(snapshot, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
+        update("账册不能给他看。")
+        self.assertEqual(json.loads(compile_post().stdout)["result"]["prompt"], baseline["prompt"])
+
+    def test_cue_review_compares_sheet_prompt_edit_and_event(self):
+        from production_resources import resource
+        from test_p12_deliverable_contract import _mutate_pair
+
+        fixed = self.root / self.audio["path"]
+        current = fixed.read_text(encoding="utf-8")
+        event = json.loads((self.root / self.audio["record_path"]).read_text(encoding="utf-8"))["records"][1]
+        self.assertEqual(event["data"]["interval"], {"domain": "segment", "start_ms": 9600, "end_ms": 10000})
+        self.assertIn("00:09.600—00:10.000", current)
+        self.assertIn("从 9.6 秒极轻淡入", current)
+        self.assertIn("CUE-001 在 9.6 秒", current)
+        # Historical counterexample: the table and prompt disagree with the edit and event.
+        conflict = current.replace("00:09.600—00:10.000", "00:07.800—00:10.000").replace(
+            "从 9.6 秒极轻淡入", "从 7.8 秒极轻淡入")
+        _mutate_pair(self.root, self.audio, md_text=conflict)
+        self.assertIn("00:07.800—00:10.000", fixed.read_text(encoding="utf-8"))
+        self.assertIn("CUE-001 在 9.6 秒", conflict)
+        method = resource("n2d-p13-m03")["content"]
+        self.assertIn("正文相互矛盾也不能交付", method)
+        self.assertIn("时间域", method)
+        _mutate_pair(self.root, self.audio, md_text=current)
+        self.assertEqual(fixed.read_text(encoding="utf-8"), current)
 
     def test_wenxi_full_chain_has_audio_and_delivery_review(self):
         r = self.run_cli("compile", "audio", "--config", str(self.config), "--workline", WL,

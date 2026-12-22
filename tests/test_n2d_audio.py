@@ -249,6 +249,57 @@ class AudioCLITests(unittest.TestCase):
 
 
 class AudioProjectIntegrationTests(unittest.TestCase):
+    def test_registered_ownership_versions_windows_and_silence(self):
+        from copy import deepcopy
+        from production_audio import KINDS
+        from production_project import records
+        from test_i03_end_to_end import augment
+        from test_p12_deliverable_contract import build, WL
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            augment(root, build(root))
+            _, _, original, _ = records(root / "production-project.json", WL)
+
+        def check(rows):
+            data = {"schema_version": 1, "scope": {"project": "i02-demo", "workline": WL},
+                    "records": [r for r in rows if r["kind"] in KINDS]}
+            return validate_audio_sources(data, rows)
+
+        for ident, field, value, code in (
+                ("SE-S03", "owner", "generation", "P13_DUPLICATE_GENERATED_VOICE"),
+                ("SE-S03", "owner", "unknown", "P13_EVENT_OWNER_INVALID"),
+                ("SE-S03", "interval", dict(domain="segment", start_ms=7800, end_ms=10001), "P13_EVENT_OUT_OF_RANGE"),
+                ("AUD-OS-1", "interval", dict(domain="unit", start_ms=7800, end_ms=9600), "P13_UTTERANCE_WINDOW_MISMATCH"),
+                ("AUD-OS-1", "speaker_ref", {"record_id": "VOICE-CHAR-1"}, "P13_SPEAKER_MISMATCH"),
+                ("CUE-001", "planned_in_out", dict(domain="segment", start_ms=7800, end_ms=10000), "P13_CUE_WINDOW_MISMATCH")):
+            with self.subTest(code=code):
+                rows = deepcopy(original)
+                next(r for r in rows if r["id"] == ident)["payload"][field] = value
+                self.assertIn(code, {d["code"] for d in check(rows)["diagnostics"]})
+
+        def codes(rows):
+            return {d["code"] for d in check(rows)["diagnostics"]}
+
+        self.assertIn("P13_POST_UTTERANCE_COUNT", codes([r for r in original if r["id"] != "AUD-OS-1"]))
+        rows = deepcopy(original)
+        post = next(r for r in rows if r["id"] == "AUD-OS-1")["payload"]
+        post["voice_profile_ref"]["revision"] = "old"
+        self.assertIn("P13_UTTERANCE_VOICE_MISMATCH", codes(rows))
+        rows = deepcopy(original)
+        refs = next(r for r in rows if r["kind"] == "generation_segment")["payload"]["sound_refs"]
+        refs[0]["scope"]["workline"] = "line-b"
+        self.assertIn("P12_SOUND_REFERENCE_NOT_FOUND", codes(rows))
+        refs[0]["scope"]["workline"] = WL
+        refs.append(refs[0])
+        self.assertIn("P13_DUPLICATE_SOUND_REFERENCE", codes(rows))
+        refs.clear()
+        self.assertIn("P13_UNLINKED_SEGMENT_EVENT", codes(rows))
+        silent = [r for r in rows if r["kind"] in ("voice_profile", "generation_segment")]
+        self.assertEqual(check(silent)["status"], "OK")
+        self.assertEqual(check(silent)["coverage"]["linked_records"], 0)
+        self.assertEqual(check(original)["status"], "OK")
+
     def test_compile_audio_resolves_p13_records_and_p12_sound_refs(self):
         from test_n2d_p12_integration import P10P11P12IntegrationTests,ref
         from test_production_layout_v2 import pair,rec,digest
