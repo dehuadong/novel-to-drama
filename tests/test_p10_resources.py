@@ -89,6 +89,32 @@ class P10Resources(unittest.TestCase):
             items = task(tid, context=p10_context(tid))["resources"]
             self.assertEqual([item["content"] for item in items if item["id"] == "n2d-p10-m07"], [method], tid)
 
+    def test_visible_identity_decisions_reach_creation_and_review(self):
+        # Read the decisions, not the example's wording or the order of the rows.
+        def decisions(body):
+            table = {}
+            self.assertIn("|允许相似|共用身份母版|", body.replace(" ", ""))
+            for line in body.splitlines():
+                if line.startswith("|"):
+                    fields = [cell.strip() for cell in line.strip("|").split("|")]
+                    if len(fields) == 4 and fields[1] in ("是", "否"):
+                        self.assertNotIn(fields[0], table)
+                        table[fields[0]] = tuple(fields[1:3])
+            return table
+
+        expected = {"亲缘姐妹": ("是", "否"), "制服同僚": ("是", "否"),
+                    "不同个体扮作替身": ("是", "否"), "同人只换外衣": ("是", "是")}
+        method = resource("n2d-p10-m02")["content"]
+        self.assertEqual(decisions(method), expected)
+        self.assertEqual(decisions(method.replace("平眉杏眼", "眉形相近")), expected)
+        for key in ("N2D-P10-T03", "N2D-P10-T05"):
+            for context in ({"character_board": "char-4"}, {"group_board": True},
+                            {"character_board": "char-8", "identity_master_state": "planned"}):
+                with self.subTest(task=key, context=context):
+                    rows = task(key, context=p10_context(key, context))["resources"]
+                    body, = [r["content"] for r in rows if r["id"] == "n2d-p10-m02"]
+                    self.assertEqual(decisions(body), expected)
+
     def test_group_derivative_method_is_reachable_without_false_appearance_flag(self):
         import re
 

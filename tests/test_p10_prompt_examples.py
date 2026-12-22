@@ -1,5 +1,6 @@
 import json
 import re
+import sys
 import unittest
 from pathlib import Path
 from anchor_utils import anchor_count, has_anchor, heading_anchors
@@ -7,6 +8,11 @@ from anchor_utils import anchor_count, has_anchor, heading_anchors
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/p10_prompt_examples.json"
 TEMPLATES = ROOT / ".agents/skills/visual-asset-prompt-design/references/asset-image-layout-and-purity.md"
+
+
+sys.path.insert(0, str(ROOT / ".agents/skills/storyboard-director/scripts"))
+import production  # Register specialist modules.
+from production_templates import compile_template
 
 
 class P10PromptExamples(unittest.TestCase):
@@ -35,6 +41,24 @@ class P10PromptExamples(unittest.TestCase):
                 if "PROP-" in case["template"]:
                     self.assertIn("纯灰无接缝背景", prompt)
                     self.assertIn("柔和均匀中性照明", prompt)
+
+    def test_unnamed_relatives_share_features_and_uniform_but_have_distinct_boards(self):
+        slots = [s["name"] for s in compile_template("CHAR-4")["slots"]]
+        common = "青布短衣、素色里衫、布鞋白袜"
+        features = [("窄颌", "平肩"), ("圆颌", "溜肩")]
+        portraits = []
+        for jaw, shoulders in features:
+            facts = ["真人写实", "棉纤维清晰", f"成年女子，{shoulders}，七头身",
+                     f"平眉杏眼，{jaw}，直鼻薄唇", "乌发低束", common]
+            body = compile_template("CHAR-4", dict(zip(slots, facts, strict=True)))["prompt"]
+            self.assertNotRegex(body, "姐姐|妹妹|亲缘|替身|疤痕|胎记")
+            self.assertIn(common, body)
+            self.assertIn("平眉杏眼", body)
+            portraits.append(body)
+        for index, (jaw, shoulders) in enumerate(features):
+            for visible in (jaw, shoulders):
+                self.assertIn(visible, portraits[index])
+                self.assertNotIn(visible, portraits[1 - index])
 
     def test_static_vfx_and_same_category_character_examples(self):
         data = json.loads((ROOT / "tests/fixtures/p10_asset_matching_examples.json").read_text(encoding="utf-8"))
