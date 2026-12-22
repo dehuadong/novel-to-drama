@@ -173,7 +173,7 @@
 
 ## N2D-P10-TPL-WHITE-EMPTY｜空场白模
 
-**白模编译规则**：按 `asset-sheets-and-isometric-blocking.md` N2D-P10-WHITE-CHECK 的 WB01—WB07 及空场例外确定交付目标。目标登记、独立提示词与验收归 P10-T04/T05，`scene-blocking-design` 与 `cinematography-design` 只提供调度及入口事实。按 `image-prompt-delivery.md` N2D-P10-M07 登记计划参考。真实或计划参考均明确继承职责，计划引用不冒充实际素材。共用表面与光照取自 N2D-P10-WHITE-FIXED，不受风格卡覆盖。以下为模板源码，只复制编译后的正文。继承场景母版与关键道具的几何事实。无实际或计划参考时完整写出已确认空间和必要道具。剖切只为显示必要空间，不改真实边界，空场无人。
+**白模编译规则**：按 N2D-P10-WHITE-CHECK 确认目标。N2D-P10-T04/T05 出稿与验收必读 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08 及末节「白模参考与状态增补」。按 N2D-P10-M07 登记参考职责及计划或实际状态。N2D-P10-WHITE-FIXED 不受风格卡覆盖。只复制编译正文。空场无人。继承场景母版与关键道具比例，仅为解除遮挡有限剖切，保留真实边界。首次独立建模无实际或计划参考才完整填写几何与必要道具。
 
 ```text
 @layout 1
@@ -188,9 +188,7 @@
 
 ## N2D-P10-TPL-WHITE-BLOCK｜站位白模（WHITE-BLOCK）
 
-**白模编译规则**：按 `asset-sheets-and-isometric-blocking.md` N2D-P10-WHITE-CHECK 的 WB01—WB07 及空场例外确定交付目标。目标登记、独立提示词与验收归 P10-T04/T05，`scene-blocking-design` 与 `cinematography-design` 只提供调度及入口事实。按 `image-prompt-delivery.md` N2D-P10-M07 登记计划参考。真实或计划参考均明确继承职责，计划引用不冒充实际素材。共用表面与光照取自 N2D-P10-WHITE-FIXED，不受风格卡覆盖。以下为模板源码，只复制编译后的正文。沿用场景母版、关键道具及空场白模的真实边界与剖切。无实际或计划参考时完整写明已确认空间与必要道具。只表达指定时刻的实际人数与站位状态，动态路径图外记录。
-
-颜色身份映射及动态路线在图外说明。同几何、同角度、同人偶颜色与初始站位的后续段沿用原图号；入口空间事实实质变化时新增独立目标及新图号。
+**白模编译规则**：按 N2D-P10-WHITE-CHECK 确认目标。N2D-P10-T04/T05 出稿与验收必读 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08 及末节「白模参考与状态增补」。按 N2D-P10-M07 登记参考职责及计划或实际状态。N2D-P10-WHITE-FIXED 不受风格卡覆盖。只复制编译正文。沿用匹配空场的几何、角度、比例及剖切。按段入口核总人数、分区、逐人唯一颜色、双地标、姿态朝向及道具持有或落点。颜色身份映射与动态路径图外记录。相同入口沿号复用，入口实质变化先查匹配，缺时新增目标与图号。
 
 ```text
 @layout 1

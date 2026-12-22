@@ -652,6 +652,45 @@ class P10Resources(unittest.TestCase):
                 verify(new)
             self.assertEqual(error.exception.code, code)
 
+    def test_white_supplement_is_resolvable_outside_the_screening_slice(self):
+        import re
+
+        check = resource("n2d-p10-white-check")
+        method = resource("n2d-p10-m08")
+        self.assertEqual(check["path"], method["path"])
+        source = ROOT / ".agents/skills" / check["path"]
+        link, = re.findall(r"`(references/[^`]+)`[^。]*?「([^」]+)」", check["content"])
+        self.assertEqual(source.parent.parent / link[0], source)
+        heading = "## " + link[1]
+        before, supplement = source.read_text(encoding="utf-8").split(heading)
+        self.assertIn(check["anchor"], before)
+        self.assertIn(method["anchor"], before)
+        for leaf in (check, method):
+            self.assertIn(link[1], leaf["content"])
+            self.assertNotIn(heading, leaf["content"])
+        for fact in ("缺前版", "历史最大已分配号", "沿号升版", "N2D-P10-T05", "预演"):
+            self.assertIn(fact, supplement)
+
+        for key in ("N2D-P10-T04", "N2D-P10-T05"):
+            for empty, block in ((False, False), (True, False), (False, True), (True, True)):
+                with self.subTest(task=key, empty=empty, block=block):
+                    ctx = p10_context(key, dict(empty_white=empty, standing_white=block))
+                    rows = task(key, context=ctx)["resources"]
+                    ids = [r["id"] for r in rows]
+                    self.assertEqual(len(ids), len(set(ids)))
+                    self.assertEqual(ids.count(check["id"]), 1)
+                    self.assertFalse(any(heading in r["content"] for r in rows))
+                    self.assertEqual(method["id"] in ids, empty or block)
+                    for kind, enabled in (("empty", empty), ("block", block)):
+                        rid = "n2d-p10-tpl-white-" + kind
+                        self.assertEqual(rid in ids, enabled)
+                        if enabled:
+                            self.assertLess(ids.index("n2d-p10-white-fixed"), ids.index(rid))
+                            self.assertIn(link[1], rows[ids.index(rid)]["content"])
+                            for part in ("m03", "m07", "m08"):
+                                name = "n2d-p10-" + part
+                                self.assertEqual(rows[ids.index(name)]["content"], resource(name)["content"])
+
     def test_white_check_before_context_and_trigger_boundaries(self):
         # Inspect the standalone payload, not the whole Markdown file.
         check = resource("n2d-p10-white-check")["content"]
