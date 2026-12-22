@@ -2,7 +2,9 @@ import hashlib
 import itertools
 import json
 import re
-from anchor_utils import anchor_count, has_anchor, heading_anchors
+import shutil
+import subprocess
+from anchor_utils import anchor_count, has_anchor, heading_anchors, section_by_anchor
 import sys
 import tempfile
 import unittest
@@ -54,6 +56,99 @@ def task_context(task_id, context=None):
 
 def task_with_context(task_id, context=None):
     return task(task_id, context=task_context(task_id, context))
+
+
+class P0BAssemblyTests(unittest.TestCase):
+    ids = tuple(f"N2D-P0B-T0{i}" for i in range(1, 6))
+    skill = Path(production.__file__).resolve().parents[1]
+    contract = "references/p0-production-contract.md"
+
+    def check_sections(self, tid, rows):
+        expected = [("production-delivery-contract", self.contract, "N2D-PRODUCTION-DELIVERY-CONTRACT")]
+        if tid == self.ids[1]:
+            expected.append(("video-model-reference", self.contract, "N2D-VIDEO-MODEL-REFERENCE"))
+        self.assertEqual(rows[-1]["dependencies"], [rid for rid, _, _ in expected])
+        expected.append((tid.lower(), "SKILL.md", tid))
+        self.assertEqual(len(rows), len(expected))
+        for row, (rid, path, anchor) in zip(rows, expected):
+            self.assertEqual((row["id"], row["path"], row["anchor"]),
+                             (rid, f"storyboard-director/{path}", anchor))
+            source = (self.skill / path).read_text(encoding="utf-8")
+            self.assertEqual(anchor_count(source, anchor), 1)
+            self.assertEqual(row["content"], section_by_anchor(source, anchor))
+            self.assertTrue(row["content"].partition("\n")[2].strip())
+        body = rows[-1]["content"]
+        if tid == self.ids[1]:
+            for rule in ("默认展示真人写实", "两项均须用户明确选择", "未答留待决，不写默认值"):
+                self.assertIn(rule, body)
+        if tid == self.ids[2]:
+            self.assertIn(f"{self.contract}#{rows[0]['anchor']}", body)
+
+    def test_fresh_task_and_resource_from_unrelated_directory(self):
+        with tempfile.TemporaryDirectory() as cwd:
+            def read(command, key):
+                data = subprocess.check_output([sys.executable, production.__file__, command, key], cwd=cwd)
+                return json.loads(data)["result"]
+
+            for tid in self.ids:
+                with self.subTest(task=tid):
+                    result = read("task", tid)
+                    item = read("resource", tid.lower())
+                    self.assertEqual(result, task(tid))
+                    self.assertEqual(item, resource(tid.lower()))
+                    dependencies = item.pop("resolved_dependencies")
+                    self.assertEqual(dependencies + [item], result["resources"])
+                    self.check_sections(tid, result["resources"])
+            self.assertEqual(list(Path(cwd).iterdir()), [])
+
+    def test_ordered_subsets_and_resume_preserve_complete_payloads(self):
+        isolated = {tid: task(tid) for tid in self.ids}
+        for size in range(1, len(self.ids) + 1):
+            for subset in itertools.combinations(self.ids, size):
+                unique = {}
+                for tid in subset:
+                    result = task(tid)
+                    self.assertEqual(result, isolated[tid])
+                    restored = []
+                    for row in result["resources"]:
+                        digest = hashlib.sha256(row["content"].encode()).digest()
+                        key = (row["id"], row["version"], row["path"], row["anchor"], digest)
+                        restored.append(unique.setdefault(key, row))
+                    self.assertEqual(restored, isolated[tid]["resources"])
+                self.assertEqual(len(unique), 1 + size + int(self.ids[1] in subset))
+        for i in (4, 1, 3, 1, 4):
+            self.assertEqual(task(self.ids[i]), isolated[self.ids[i]])
+        downstream = task_with_context("N2D-P10-T01")
+        self.assertEqual(downstream["dependency_order"], list(self.ids))
+        self.assertFalse(set(self.ids).intersection(r["id"].upper() for r in downstream["resources"]))
+
+    def test_relocated_root_rereads_version_and_same_version_content(self):
+        tid = self.ids[1]
+        original = task(tid)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            copy = root / "skills" / self.skill.name
+            registry = "references/resource-registry.json"
+            (copy / "references").mkdir(parents=True)
+            for path in ("SKILL.md", self.contract, registry, "references/task-definitions.json"):
+                shutil.copyfile(self.skill / path, copy / path)
+            self.assertEqual(task(tid, root=root), original)
+            data = json.loads((copy / registry).read_bytes())
+            record = next(r for r in data["resources"] if r["id"] == "production-delivery-contract")
+            record["version"] = str(int(record["version"]) + 1)
+            (copy / registry).write_text(json.dumps(data), encoding="utf-8")
+            changed = task(tid, root=root)["resources"][0]
+            self.assertEqual(changed, dict(original["resources"][0], version=record["version"]))
+            shutil.copyfile(self.skill / registry, copy / registry)
+            source = (copy / self.contract).read_text(encoding="utf-8")
+            before = original["resources"][0]["content"]
+            after = before.replace("禁止路径覆盖", "禁止覆盖路径")
+            self.assertNotEqual(before, after)
+            (copy / self.contract).write_text(source.replace(before, after), encoding="utf-8")
+            self.assertEqual(task(tid, root=root)["resources"][0], dict(original["resources"][0], content=after))
+            self.assertEqual(task(tid), original)
+            shutil.copyfile(self.skill / self.contract, copy / self.contract)
+            self.assertEqual(task(tid, root=root), original)
 
 
 class ResourceTests(unittest.TestCase):
