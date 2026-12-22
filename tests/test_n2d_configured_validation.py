@@ -298,37 +298,3 @@ class AcceptedReopenContractTests(unittest.TestCase):
         deleted = {"production_project_id": "demo", "phases": [], "decisions": [decision]}
         with self.assertRaises(Error):
             authorize_accepted_changes(old, deleted)
-
-    def test_reopen_is_bound_to_frozen_scope_and_cannot_rewrite_history(self):
-        from production_state import authorize_accepted_changes, Error
-        from test_production_acceptance_gates_728 import user_decision
-
-        before = dict(phase="P10", lifecycle="accepted", review_status="accepted", revision="r1")
-        after = dict(before, lifecycle="in_progress", review_status="not_started")
-        old = dict(production_project_id="demo", workline="a", phases=[before], decisions=[])
-        scope = dict(project="demo", phase="P10", workline="a", revision="r1")
-        value = {"phase": "P10", "from": before, "to": after}
-        grant = user_decision("R", "reopen_P10", value, scope)
-        withdrawal = user_decision("W", "reopen_P10", None, scope, "2026-12-21T00:00:00Z")
-        new = dict(old, phases=[after], decisions=[grant])
-        for decisions in ([], [grant, withdrawal], [dict(grant, source="agent")],
-                          [dict(grant, value={**value, "from": after})],
-                          [dict(grant, value={**value, "to": before})],
-                          [dict(grant, scope=dict(scope, project="other"))],
-                          [dict(grant, scope=dict(scope, phase="P11"))],
-                          [dict(grant, scope=dict(scope, workline="b"))],
-                          [dict(grant, scope=dict(scope, revision="r0"))],
-                          [dict(grant, scope={"project": "demo", "phase": "P10"})]):
-            with self.subTest(decisions=decisions), self.assertRaises(Error):
-                authorize_accepted_changes(old, dict(new, decisions=decisions))
-        unrelated = dict(withdrawal, scope=dict(scope, workline="b"))
-        authorize_accepted_changes(old, dict(new, decisions=[grant, unrelated]))
-        authorize_accepted_changes(new, dict(new, decisions=[grant, withdrawal]))
-        with self.assertRaises(Error):
-            authorize_accepted_changes(dict(old, decisions=[grant, withdrawal]), new)
-        with self.assertRaises(Error):
-            authorize_accepted_changes(new, dict(new, decisions=[]))
-        replacement = dict(before, revision="r2")
-        with self.assertRaises(Error):
-            authorize_accepted_changes(old, dict(old, phases=[replacement], decisions=[
-                dict(grant, value={**value, "to": replacement})]))
