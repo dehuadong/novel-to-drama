@@ -72,6 +72,119 @@ class StyleTaskAssemblyTests(unittest.TestCase):
                     self.assertEqual(result["style_translation"]["semantic_status"], "NEEDS_REVIEW")
                     self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
 
+    def test_scene_evidence_cannot_stand_in_for_portrait_evidence(self):
+        from production_compile import compile_prompt
+        from production_state import ConfigError
+        cases = json.loads((ROOT / "tests/fixtures/p10_style_translation_execution.json").read_text(
+            encoding="utf-8"))["cases"]
+        payloads = {case["id"]: case["payload"] for case in cases}
+        portrait, room = payloads["C-01"], payloads["L-01-STUDY"]
+        self.assertEqual(portrait["style_ref"], room["style_ref"])
+        original = compile_prompt("image", portrait)
+        with self.assertRaises(ConfigError) as error:
+            compile_prompt("image", dict(portrait, style_translation=room["style_translation"]))
+        self.assertEqual(error.exception.code, "STYLE_TRANSLATION_NOT_IN_PROMPT")
+        restored = compile_prompt("image", dict(portrait, inherited_style=original["style_baseline"]))
+        self.assertEqual(restored["style_inheritance_status"], "DECLARED_MATCH")
+        self.assertEqual(restored["prompt"], original["prompt"])
+        self.assertEqual(restored["style_translation"]["semantic_status"], "NEEDS_REVIEW")
+
+    def test_registered_style_change_returns_to_the_original_tea_shed_segment(self):
+        from test_p10_p12_artifact_routing_acceptance import P10P12ArtifactRoutingAcceptanceTests, WORKLINE
+        from production_compile import compile_registered
+        from production_project import affected, query
+        from production_records import confirmed_style_medium, locator_text
+
+        sample = P10P12ArtifactRoutingAcceptanceTests()
+        self.addCleanup(sample.doCleanups)
+        f, _ = sample.figure_project()
+        # Synthetic user selection. These are project decisions, not card defaults.
+        visual = [
+            ("成像与形体", "真实成年人物比例"), ("影调", "暗部保留木纹"), ("色彩", "暖木褐"),
+            ("空气介质", "门外细雨"), ("光学与构图", "自然透视"), ("材质", "纸页纹理"),
+            ("特效语言", "真实雨丝"), ("视觉例外", "室内人物与桌面保持清晰"),
+        ]
+        acting = [
+            ("表演幅度与细节", "目光回避"), ("动作动势与物理反馈", "账簿保持静止"),
+            ("节奏与运动表现", "听者反应"), ("摄影与表演配合", "略低视点"),
+        ]
+        decisions = {
+            "imaging": "成像与形体", "form": "成像与形体", "tone": "影调",
+            "color": "舍弃冷蓝主调，改暖木褐", "atmosphere": "舍弃浓雾，保留门外细雨",
+            "optics": "舍弃畸变，保持自然透视", "materials": "只取磨损表现，改用纸页毛边",
+            "performance": "舍弃慢镜快切，保留听者反应", "vfx": "舍弃法术，改为真实雨丝",
+            "reference_roles": "保留面貌和服装，不锁姿态", "negative_constraints": "室内人物与桌面保持清晰",
+        }
+        text = ("## STYLE\n\n### 确认风格来源与适用媒介\n测试决定 A1，2026-12-22，真人卡09 版本1。\n"
+                + "\n".join(f"- {key}：{value}" for key, value in decisions.items())
+                + "\n\n### 视觉执行基准（八项）\n" + "\n".join(f"{k}：{v}" for k, v in visual)
+                + "\n\n### 表演与动作执行基准（四项）\n" + "\n".join(f"{k}：{v}" for k, v in acting) + "\n")
+
+        def select(pair):
+            pair["records"][0]["data"].update(
+                style_ref={"id": "09", "version": "1"},
+                confirmation={"status": "confirmed", "basis": "user_selected_card", "source": "测试决定 A1"},
+                slot_decisions=[dict(slot=k, locator="STYLE", reason=v,
+                                     decision="excluded" if v.startswith("舍弃") else "adopted")
+                                for k, v in decisions.items()])
+
+        f.rewrite("p10-style", md_text=f.md_text("p10-style").split("## STYLE")[0] + text, mutate=select)
+        baseline, = query(f.config, WORKLINE, "style", "STYLE")["records"]
+        self.assertEqual(confirmed_style_medium(baseline["payload"]), "live_action")
+        loc = baseline["source_locator"]
+        style_md = (f.root / loc["path"]).read_text(encoding="utf-8")
+        for slot in baseline["payload"]["slot_decisions"]:
+            self.assertIn(slot["slot"] + "：" + slot["reason"], style_md)
+        result = f.compile_video()["result"]
+        self.assertEqual((result["p12_contract"]["style_slots"], result["p12_contract"]["performance_slots"]), (8, 4))
+        for label, value in visual + acting:
+            self.assertIn(label + "：" + value, style_md)
+            line, = [s for s in result["prompt"].splitlines() if s.startswith(label + "：")]
+            self.assertIn(value, line)
+
+        def image(target):
+            row, = query(f.config, WORKLINE, "image_target", target)["records"]
+            src = row["source_locator"]
+            body, _ = locator_text(f.md_text(src["artifact_id"]), src["locator"])
+            compiled, _ = compile_registered("image", f.config, WORKLINE, src["artifact_id"], target)
+            self.assertEqual(compiled["prompt"], body)
+            return body
+
+        scene, portrait, ledger = map(image, ("SCENE-1-T", "CHAR-1-T", "PROP-1-T"))
+        self.assertIn("北门天光", scene)
+        self.assertIn("湿青砖", scene)
+        self.assertIn("棉纤维", portrait)
+        self.assertIn("纯白", portrait)
+        self.assertIn("油纸封面磨起毛", ledger)
+        for rejected in ("雨帘", "北门天光", "兵器", "术法", "目光回避"):
+            self.assertNotIn(rejected, portrait + ledger)
+
+        self.assertIn("木桌西侧", f.md_text("p11-board"))
+        self.assertIn("雨帘", scene)
+        # Change only the approved exterior rain treatment, keeping the old consumers.
+        old = baseline["version"]
+        f.rewrite("p10-style", revision="r2", md_text=style_md.replace("门外细雨", "门外斜雨")
+                  .replace("测试决定 A1", "测试决定 A2"),
+                  mutate=lambda p: p["records"][0]["data"].update(
+                      confirmation={"status": "confirmed", "basis": "user_selected_card", "source": "测试决定 A2"},
+                      slot_decisions=[dict(d, reason=d["reason"].replace("门外细雨", "门外斜雨"))
+                                      for d in baseline["payload"]["slot_decisions"]]))
+        self.assertIn("UNVERIFIED_PROJECT_REFERENCES", str(f.compile_video(1)))
+        impact = affected(f.config, WORKLINE, "p10-style", old["revision"], old["sha256"], "STYLE")
+        self.assertTrue({"BOARD", "SEG000001", "SEG000001-PREVIS"} <= {r["id"] for r in impact["records"]})
+
+        def rebind(pair):
+            pair["records"][0]["data"]["style_ref"]["revision"] = "r2"
+
+        for aid in ("p11-board", "p12-previs", "p12-video"):
+            md = f.md_text(aid).replace("门外细雨", "门外斜雨").replace("门口雨丝", "门口斜雨")
+            md = md.replace("门外斜雨斜落", "门外斜雨飘落").replace("场头：", "场头：门外斜雨。")
+            f.rewrite(aid, md_text=md, mutate=rebind)
+        self.assertIn("门外斜雨", f.compile_video()["result"]["prompt"])
+        self.assertIn("门口斜雨", f.md_text("p12-previs"))
+        self.assertIn("门外斜雨", f.md_text("p11-board"))
+        self.assertEqual((image("CHAR-1-T"), image("PROP-1-T")), (portrait, ledger))
+
     def test_independent_task_entry_without_style_reselection(self):
         contexts = {
             "N2D-P10-T02": {},

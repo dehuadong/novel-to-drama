@@ -42,6 +42,33 @@ class StyleConfirmationGuardTests(unittest.TestCase):
             confirmed_style_medium(data)
         self.assertEqual(caught.exception.code, "STYLE_DECISION_REQUIRED")
 
+    def test_recommendation_and_scoped_delegation_at_visual_gate(self):
+        import production  # Register the installed style library.
+        from production_validation import visual_release_checks
+
+        data = style_data({"status": "recommended", "basis": "agent_professional_selection",
+                           "source": "本次测试候选"})
+        data["style_ref"]["id"] = "09"
+        row = dict(scope={"workline": "A"}, kind="style", source_locator={"path": "style.md"}, payload=data)
+
+        def gate():
+            readiness = {"confirmed_spec": {"aspect_ratio": "9:16", "medium": "live_action"}}
+            result, = visual_release_checks(ROOT, "A", [row], readiness)
+            self.assertEqual(result["id"], "P10_STYLE_MEDIUM")
+            return result.get("diagnostic", {}).get("code", result["status"])
+
+        self.assertEqual(gate(), "STYLE_DECISION_REQUIRED")
+        data["confirmation"]["status"] = "confirmed"
+        self.assertEqual(gate(), "STYLE_CONFIRMATION_REQUIRES_USER")
+        data["confirmation"].update(basis="user_delegated_agent_selection", source="测试委托 A 线茶棚")
+        self.assertEqual(gate(), "PASS")
+        data["style_ref"]["version"] = "obsolete"
+        self.assertEqual(gate(), "STALE_STYLE_VERSION")
+        data["style_ref"].update(version="1", id="29")
+        self.assertEqual(gate(), "STYLE_MEDIUM_MISMATCH")
+        data["style_ref"]["id"] = "09"
+        self.assertEqual(gate(), "PASS")
+
     def test_agent_recommendation_cannot_be_recorded_as_user_confirmed(self):
         data = style_data({"status": "confirmed", "basis": "agent_professional_selection",
                            "source": "Agent专业判断"})

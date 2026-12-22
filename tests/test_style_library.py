@@ -246,6 +246,30 @@ class StyleLibraryTests(unittest.TestCase):
             for phase in ("P10", "P11", "P12"):
                 self.assertEqual(style.extract(style.LIB, key=key, phase=phase)["parameters"]["reference_roles"], role)
 
+    def test_all_phase_slots_match_the_selected_source_card(self):
+        cards = style.load_cards()
+        roles = {"character": "真人", "background": "绘制背景"}
+        counts = Counter()
+        for key, card in cards.items():
+            for branch in (("live_action", "animation_3d") if key == "47" else (None,)):
+                hybrid = roles if key in ("28", "68") else None
+                for phase in ("P10", "P11", "P12", "P14"):
+                    with self.subTest(key=key, branch=branch, phase=phase):
+                        result = style.extract(style.LIB, key=key, phase=phase, branch=branch,
+                                               hybrid_roles=hybrid, version=card["version"])
+                        self.assertIsNone(result["decision_required"])
+                        self.assertEqual((result["branch"], result["hybrid_roles"]), (branch, hybrid))
+                        for field in ("id", "version", "conditions", "risks", "alternatives", "verification_status"):
+                            self.assertEqual(result[field], card[field])
+                        expected = card["parameters"].copy()
+                        if phase == "P10":
+                            expected.pop("performance")
+                        self.assertEqual(result["parameters"], expected)
+                        self.assertEqual(result["candidate_ranges"], {
+                            k: v for k, v in card.get("candidate_ranges", {}).items() if k in expected})
+                        counts[phase] += 1
+        self.assertEqual(counts, {"P10": 75, "P11": 75, "P12": 75, "P14": 75})
+
     def test_phase_extract(self):
         static = style.extract(style.LIB, key="09", phase="P10", version="1")
         self.assertNotIn("performance", static["parameters"])

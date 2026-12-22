@@ -16,6 +16,33 @@ class P10StyleDecisionAgentHarnessContractTests(unittest.TestCase):
         self.assertIn("没有超自然事件", text)
         self.assertIn("无必须打斗", text)
 
+    def test_selection_and_reuse_in_assembled_instructions(self):
+        # Check the actual task payload, not an Agent execution trace.
+        from test_p10_resources import p10_context, task, resource
+
+        def bodies(number, **kwargs):
+            key = f"N2D-P10-T0{number}"
+            rows = task(key, context=p10_context(key, kwargs))["resources"]
+            return {row["id"]: row["content"] for row in rows}
+
+        selection = bodies(2)
+        entry = selection["n2d-p10-t02"]
+        self.assertLess(entry.index("直接继承"), entry.index("style recommend"))
+        self.assertIn("未确认前不选型", entry)
+        self.assertIn("用户明确复选", entry)
+        self.assertIn("不重复推荐或询问", entry)
+        self.assertIn("未获确认只记 recommended", entry)
+        self.assertIn("不得写 `confirmed`", selection["style-fit"])
+        for obj in (bodies(3, character_board="char-4", appearance_variant=True),
+                    bodies(4, scene_master=True, scene_design=True)):
+            self.assertEqual(obj["n2d-p10-m09"], selection["n2d-p10-m09"])
+            self.assertEqual(obj["style-translation"], selection["style-translation"])
+            self.assertNotIn("style recommend", obj["n2d-p10-m09"])
+        review = bodies(5, prop_single=True)
+        self.assertNotIn("n2d-p10-m09", review)
+        self.assertIn("resource n2d-p10-m09", review["style-translation"])
+        self.assertEqual(resource("n2d-p10-m09")["content"], selection["n2d-p10-m09"])
+
     def test_real_agent_harness_is_explicitly_not_run(self):
         text = RUNBOOK.read_text(encoding="utf-8")
         self.assertIn("NOT_RUN_REAL_HARNESS", text)
