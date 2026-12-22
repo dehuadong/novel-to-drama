@@ -69,11 +69,20 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
         targets = {r["id"]: r for r in registry}
         common = ("n2d-p11-professional-review-evidence", "n2d-p11-professional-review-contract",
                   "n2d-p11-m09", "n2d-p11-tpl-beat", "n2d-p11-tpl-shot")
-        for path, extra in ((folder / "SKILL.md", ("n2d-p10-white-check", "n2d-p10-tpl-white-block")),
-                            (folder / "references/blocking-templates-and-review.md",
-                             ("n2d-p11-tpl-state", "n2d-p11-tpl-space", "n2d-p11-m07"))):
+        bindings = {
+            "SKILL.md": common + ("n2d-p10-white-check", "n2d-p10-tpl-white-block"),
+            "references/blocking-templates-and-review.md": common + (
+                "n2d-p11-tpl-state", "n2d-p11-tpl-space", "n2d-p11-m07"),
+            "references/core.md": ("n2d-p11-world-state-contract", "n2d-p11-m07",
+                                   "n2d-p11-act-m03", "n2d-p11-combat-construction-and-load"),
+            "references/spatial-layout-and-paths.md": (
+                "n2d-p11-tpl-space", "n2d-p11-tpl-state", "n2d-p11-cam-m02",
+                "n2d-p10-white-check", "n2d-p10-m08", "n2d-p10-tpl-white-block"),
+        }
+        for filename, required in bindings.items():
+            path = folder / filename
             body = path.read_text(encoding="utf-8")
-            for rid in common + extra:
+            for rid in required:
                 target = targets[rid]
                 source = (SKILL_ROOT / target["path"]).read_text(encoding="utf-8")
                 self.assertEqual(anchor_count(source, target["anchor"]), 1)
