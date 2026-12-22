@@ -204,11 +204,8 @@ class AcceptanceTransitionTests(unittest.TestCase):
     def run_update(self, fixture, state, *extra):
         target = fixture.root / 'candidate-state.json'
         target.write_text(json.dumps(state, ensure_ascii=False), encoding='utf-8')
-        from test_production_acceptance_snapshot import Publisher
-        if not hasattr(fixture, 'publisher'):
-            fixture.publisher = Publisher(self, fixture.config)
-        proc = fixture.publisher.run('update-state', '--config', fixture.config, '--input', target,
-                                     '--apply', *extra, authorize=True)
+        proc = subprocess.run([sys.executable, str(CLI), 'update-state', '--config', str(fixture.config),
+                               '--input', str(target), '--apply', *extra], capture_output=True, text=True)
         return proc, json.loads(proc.stdout)
 
     def test_state_flags_alone_cannot_accept_pending_phase(self):
@@ -254,9 +251,6 @@ class AcceptanceTransitionTests(unittest.TestCase):
                     {'project': 'demo', 'workline': 'line-a', 'phase': 'P11', 'revision': 'r2'}))
                 state_path = fixture.root / 'production-state.json'
                 state_path.write_text(json.dumps(state), encoding='utf-8')
-                from test_production_acceptance_snapshot import Publisher
-                fixture.publisher = Publisher(self, fixture.config)
-                fixture.publisher.adopt(state)
                 source = next(a for a in state['artifacts'] if a['kind'] == 'storyboard')
                 protected = [state_path, fixture.root / source['path'], fixture.root / source['record_path']]
                 before = [p.read_bytes() for p in protected]
@@ -389,9 +383,6 @@ class AcceptanceTransitionTests(unittest.TestCase):
                     {'project': 'demo', 'workline': 'line-a', 'phase': 'P11', 'revision': 'r2'}))
                 state_path = fixture.root / 'production-state.json'
                 state_path.write_text(json.dumps(state), encoding='utf-8')
-                from test_production_acceptance_snapshot import Publisher
-                fixture.publisher = Publisher(self, fixture.config)
-                fixture.publisher.adopt(state)
                 protected = [state_path, fixture.root / source['path'], fixture.root / source['record_path']]
                 before = [p.read_bytes() for p in protected]
                 declaration = coverage(kind, targets)
@@ -474,11 +465,7 @@ class AcceptanceTransitionTests(unittest.TestCase):
                 candidate['decisions'].append(dict(auth, decision_id='D-LOCAL',
                                                     scope=dict(auth['scope'], workline='line-a')))
                 if staged:
-                    from test_production_acceptance_snapshot import Publisher
-                    publisher = Publisher(self, fixture.config)
-                    with publisher.installed():
-                        publisher.approve(publish_pairs(fixture.config, candidate, staging)["intent"])
-                        publish_pairs(fixture.config, candidate, staging, apply=True)
+                    publish_pairs(fixture.config, candidate, staging, apply=True)
                 else:
                     self.assertEqual(self.run_update(fixture, candidate)[0].returncode, 0)
                 self.assertEqual(json.loads(path.read_text())['phases'][0]['lifecycle'], 'accepted')
@@ -609,8 +596,7 @@ class AcceptanceTransitionTests(unittest.TestCase):
                 raise OSError("failed directory swap")
             return rename(path, target)
 
-        f.publisher.approve(preview["result"]["intent"])
-        with f.publisher.installed(), patch.object(Path, "rename", fail_swap), self.assertRaisesRegex(OSError, "failed directory swap"):
+        with patch.object(Path, "rename", fail_swap), self.assertRaisesRegex(OSError, "failed directory swap"):
             publish_pairs(live / f.config.name, f.state, f.root, apply=True)
         self.assertEqual(snapshot(), before)
         sample.update_project(f, live)
