@@ -107,12 +107,11 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config 
 ```text
 <assets-root>/
   inventory.md
-  characters/
-    protagonists.md
-    recurring-supporting.md
-    episodic-characters.md
-    ensembles.md
-    extras.md
+  characters/protagonists.md
+  characters/recurring-supporting.md
+  characters/episodic-characters.md
+  characters/ensembles.md
+  characters/extras.md
   scenes.md
   props.md
   static-vfx.md
