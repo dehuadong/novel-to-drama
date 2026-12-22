@@ -149,3 +149,71 @@ def require_video_model_decision(project_config, decisions, *, workline=None, st
     if problem is not None:
         raise Error("NEEDS_DECISION", "video_model: " + problem)
     return decisions
+
+
+VISUAL_FIELDS = ("aspect_ratio", "medium")
+# Retain historical values on disk, but exclude them from creative decisions.
+NON_CREATIVE = {"video_model", "platform", "target_platform", "release_platform", "publishing_platform",
+                "duration", "target_duration", "duration_seconds", "target_duration_seconds",
+                "episode_duration", "shot_duration", "segment_duration", "max_duration_seconds",
+                "episode_duration_seconds", "shot_duration_seconds", "segment_duration_seconds",
+                "duration_ms", "target_duration_ms", "episode_duration_ms", "shot_duration_ms",
+                "segment_duration_ms", "shot_duration_budget", "episode_duration_budget",
+                "generation_segment_duration", "distribution_platform", "publish_platform"}
+
+
+def _canonical(field, value):
+    if field == "medium" and value == "live-action":
+        return "live_action"
+    if field == "aspect_ratio" and isinstance(value, str):
+        from fractions import Fraction
+        import re
+        if re.fullmatch(r"[1-9][0-9]*:[1-9][0-9]*", value):
+            ratio = Fraction(value.replace(":", "/"))
+            return f"{ratio.numerator}:{ratio.denominator}"
+    return value
+
+
+def creative_spec(spec):
+    return {key: _canonical(key, value) for key, value in spec.items() if key not in NON_CREATIVE}
+
+
+def confirmed_spec(decisions, target, fields):
+    """Project explicit answers separately. A withdrawal invalidates the entire grant."""
+    result = {}
+    for field in fields:
+        records = []
+        for d in decisions:
+            if d["key"] != "production_requirements":
+                continue
+            value = d["value"]
+            if isinstance(value, dict) and value and field not in value:
+                continue
+            answer = value.get(field) if isinstance(value, dict) else None
+            records.append(dict(d, value=_canonical(field, answer)))
+        record = decision_for(records, "production_requirements", target)
+        if record and record["value"] is not None:
+            result[field] = record["value"]
+    return result
+
+
+def project_readiness(data, state, phase, workline=None):
+    """Compute outstanding P0-B facts from current evidence, never from question text."""
+    target = phase_scope(data, state, phase, workline)
+    decisions = state.get("decisions", [])
+    missing = []
+    for key, expected in (("scope", data["script_input"]["scope"]),
+                          ("authorization", data["scope"].get("authorization_note"))):
+        actual = dict(target, revision=data["script_input"]["revision"]) if key == "scope" else target
+        decision = decision_for(decisions, key, actual)
+        if not expected or expected == "withdrawn" or not decision or decision["value"] != expected:
+            missing.append(key)
+    spec = creative_spec(data["production_spec"])
+    fields = list(dict.fromkeys((*VISUAL_FIELDS, *spec)))
+    confirmed = confirmed_spec(decisions, target, fields)
+    unresolved = [k for k in fields if k not in spec or k not in confirmed or spec[k] != confirmed[k]]
+    return {"status": "NEEDS_DECISION" if missing or unresolved else "READY",
+            "scope": target, "missing": missing, "unconfirmed_spec": unresolved,
+            "resume": {"phase": phase, "task": state.get("current_task"),
+                       "script_revision": data["script_input"]["revision"]},
+            "confirmed_spec": {k: spec[k] for k in fields if k not in unresolved}}

@@ -256,6 +256,7 @@
       }
     },
     "open_questions": {
+      "description": "P0-B:<字段> 标记未确认项。保留其他未决及恢复记录。",
       "type": "array",
       "items": {
         "type": "string",
@@ -263,6 +264,7 @@
       }
     },
     "decisions": {
+      "description": "production_requirements 的 value 记录用户实际确认的画幅、表现形式等创作规格，可分次确认。",
       "type": "array",
       "items": {
         "type": "object",

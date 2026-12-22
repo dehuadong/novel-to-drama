@@ -224,7 +224,7 @@ class AcceptanceTransitionTests(unittest.TestCase):
     def authorized_project(self, fixture):
         data = json.loads(fixture.config.read_text(encoding='utf-8'))
         data['scope']['authorization_note'] = 'test authorization'
-        data['production_spec'] = {'format': 'short'}
+        data['production_spec'] = {'format': 'short', 'aspect_ratio': '9:16', 'medium': 'live_action'}
         fixture.config.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
         state_path = fixture.root / 'production-state.json'
         state = json.loads(state_path.read_text(encoding='utf-8'))
@@ -501,7 +501,7 @@ class AcceptanceTransitionTests(unittest.TestCase):
         fixture = self.fixture()
         data = json.loads(fixture.config.read_text(encoding='utf-8'))
         data['scope']['authorization_note'] = 'test authorization'
-        data['production_spec'] = {'format': 'short'}
+        data['production_spec'] = {'format': 'short', 'aspect_ratio': '9:16', 'medium': 'live_action'}
         fixture.config.write_text(json.dumps(data, ensure_ascii=False), encoding='utf-8')
         state = json.loads((fixture.root / 'production-state.json').read_text(encoding='utf-8'))
         state['artifacts'] = [item for item in state['artifacts'] if item['workline'] == 'line-a']

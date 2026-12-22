@@ -43,6 +43,106 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
         return json.loads(result.stdout)
 
+    def answer(self, key, value, ident=None):
+        from test_production_acceptance_gates_728 import user_decision
+        return user_decision(ident or key, key, value, {"project": "demo"})
+
+    def test_p0b_partial_then_confirm_and_recover(self):
+        self.data["production_spec"] = {"target_platform": "old", "episode_duration": 30}
+        self.input.write_text(json.dumps(self.data))
+        answers = self.root / "answers.json"
+        first = [self.answer("scope", "all"), self.answer("authorization", "approve"),
+                 self.answer("production_requirements", {"aspect_ratio": "9:16"})]
+        answers.write_text(json.dumps(first))
+        args = ["--input", str(self.input), "--decisions", str(answers)]
+        plan = self.run_cli("init", *args)["result"]
+        self.assertFalse(self.project.exists())
+        self.assertEqual(plan["initial_state"]["open_questions"], ["P0-B:medium"])
+        self.assertEqual(plan["configuration"]["production_spec"], {"aspect_ratio": "9:16"})
+        self.assertEqual(self.run_cli("init", *args, "--apply", success=False)["code"], "PREVIEW_REQUIRED")
+        self.run_cli("init", *args, "--preview-id", plan["preview_id"], "--apply")
+        self.assertEqual(json.loads(self.state.read_text())["decisions"], first)
+        args = ["--complete-spec", "--input", str(answers)]
+        def supplement(medium):
+            extra = [self.answer("production_requirements", {"medium": medium}, "second")]
+            answers.write_text(json.dumps(extra))
+            return extra
+        supplement("animation_2d")
+        token = self.run_cli("update-state", *args)["result"]["preview_id"]
+        extra = supplement("live_action")
+        self.assertEqual(self.run_cli("update-state", *args, "--apply", "--preview-id", token,
+                                      success=False)["code"], "PREVIEW_CHANGED")
+        self.assertEqual(self.run_cli("recover")["result"]["readiness"]["unconfirmed_spec"], ["medium"])
+        token = self.run_cli("update-state", *args)["result"]["preview_id"]
+        self.run_cli("update-state", *args, "--apply", "--preview-id", token)
+        before = [p.read_bytes() for p in (self.config, self.state, self.script)]
+        recovered = self.run_cli("recover")["result"]
+        self.assertEqual(recovered["readiness"]["status"], "READY")
+        self.assertEqual(recovered["state"]["decisions"], first + extra)
+        self.assertEqual(recovered["state"]["open_questions"], [])
+        self.assertEqual(before, [p.read_bytes() for p in (self.config, self.state, self.script)])
+
+    def test_p0b_no_inference_and_invalid_spec(self):
+        from test_production_acceptance_gates_728 import production
+        from production_state import Error, initialize
+        for key, invalid in (("aspect_ratio", ["0:1", "-1:2", "1:0", "", 9, [], None]),
+                             ("medium", ["film", 1, {}, None])):
+            for value in invalid:
+                with self.subTest(value=value), self.assertRaises(Error):
+                    initialize(self.config, dict(self.data, production_spec={key: value}))
+        for medium in ("animation_2d", "animation_3d", "hybrid", "live_action"):
+            record = self.answer("production_requirements", {"medium": medium})
+            facts = initialize(self.config, self.data, decisions=[record])["readiness"]
+            self.assertEqual(facts["unconfirmed_spec"], ["aspect_ratio"])
+            self.assertEqual(facts["confirmed_spec"], {"medium": medium})
+        self.assertFalse(self.project.exists())
+
+    def test_p0b_project_evidence_and_withdrawal(self):
+        from test_production_acceptance_gates_728 import production
+        from production_state import initialize
+        from production_decisions import project_readiness
+        spec = {"medium": "live-action", "aspect_ratio": "16:9", "platform": "legacy"}
+        data = dict(self.data, production_spec=spec)
+        records = [self.answer("scope", "all"), self.answer("authorization", "approved")]
+        self.assertEqual(initialize(self.config, data, decisions=records)["readiness"]["unconfirmed_spec"],
+                         ["aspect_ratio", "medium"])
+        records.append(self.answer("production_requirements", dict(spec, aspect_ratio="1920:1080",
+                                                                   video_model={"id": "legacy"})))
+        plan = initialize(self.config, data, decisions=records)
+        self.assertEqual(plan["readiness"]["status"], "READY")
+        state = plan["initial_state"]
+        data["scope"]["authorization_note"] = "approved"
+        self.assertEqual(project_readiness(data, state, "P10")["status"], "READY")
+        revoke = self.answer("production_requirements", {"medium": None}, "withdraw")
+        revoke["scope"]["workline"] = "local"
+        revoke["decided_at"] = "2026-12-21T00:00:00Z"
+        state["decisions"].append(revoke)
+        self.assertEqual(project_readiness(data, state, "P10", "local")["unconfirmed_spec"], ["medium"])
+        self.assertEqual(project_readiness(data, state, "P10", "other")["status"], "READY")
+
+    def test_p0b_changed_script_and_completion_rollback(self):
+        from unittest.mock import patch
+        from test_production_acceptance_gates_728 import production
+        import production_state as runtime
+        del self.data["script_input"]["sha256"]
+        token = runtime.initialize(self.config, self.data)["preview_id"]
+        self.script.write_text("revised")
+        with self.assertRaises(runtime.Error):
+            runtime.initialize(self.config, self.data, True, preview_id=token)
+        self.assertFalse(self.project.exists())
+        runtime.initialize(self.config, self.data, True)
+        before = [p.read_bytes() for p in (self.config, self.state)]
+        records = [self.answer("production_requirements", {"medium": "hybrid"})]
+        plan = runtime.complete_spec(self.config, records, False, None)
+        write = runtime.atomic
+        def fail_config(path, *args, **kwargs):
+            if path == self.config:
+                raise OSError("config write failed")
+            write(path, *args, **kwargs)
+        with patch.object(runtime, "atomic", fail_config), self.assertRaises(OSError):
+            runtime.complete_spec(self.config, records, True, plan["preview_id"])
+        self.assertEqual(before, [p.read_bytes() for p in (self.config, self.state)])
+
     def test_independent_init_and_external_readonly_script(self):
         self.run_cli("init", "--input", str(self.input))
         self.assertFalse(self.project.exists())
@@ -90,7 +190,8 @@ class ProductionRuntimeTests(unittest.TestCase):
         self.assertEqual(state["range"], "all")
         self.assertEqual(state["workline"], "line-a")
         self.assertEqual(state["artifacts"], [])
-        self.assertEqual(state["open_questions"], [])
+        self.assertEqual(state["open_questions"], ["P0-B:scope", "P0-B:authorization",
+                                                   "P0-B:aspect_ratio", "P0-B:medium"])
         inventory = rec("INV", "inventory", {"unit_ids": [], "scene_ids": [],
             "asset_ids": [], "category_counts": dict.fromkeys(CATEGORIES, 0), "image_figures": [], "white_block_checks": []})
         artifact = pair(self.staging, "P10", "asset_inventory", "assets", "inventory.md", [inventory])

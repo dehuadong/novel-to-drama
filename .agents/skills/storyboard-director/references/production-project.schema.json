@@ -96,6 +96,16 @@
       "type": "object",
       "additionalProperties": true,
       "properties": {
+        "aspect_ratio": {
+          "description": "成片宽高比。缺省待确认，不使用资产母版版式代填。",
+          "type": "string",
+          "pattern": "^[1-9][0-9]*:[1-9][0-9]*$"
+        },
+        "medium": {
+          "description": "真人写实仅作候选展示。live-action 为旧记录别名。",
+          "type": "string",
+          "enum": ["live_action", "animation_2d", "animation_3d", "hybrid", "live-action"]
+        },
         "video_model": {
           "type": "object",
           "additionalProperties": false,
