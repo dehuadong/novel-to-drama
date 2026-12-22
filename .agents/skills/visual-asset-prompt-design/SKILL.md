@@ -30,16 +30,16 @@ description: 为当前获准使用的剧本设计人物、场景、道具、静�
 ### N2D-P10-T02 风格与模板选型
 
 
-P10-T01 必须先完成剧本/资产盘点和视觉需求提取。随后读取获准剧本及当前工作线的 P0-B 有效决定。成片画幅和表现形式分别由用户确认，缺项回 P0-B 只补缺项，未确认前不选型。已有风格先核版本、来源和适用分支，冲突时保留原稿，按选型协议处理。不得按题材猜选。
+P10-T01 必须先完成剧本/资产盘点和视觉需求提取。核获准剧本、工作线和 P0-B 用户决定。成片画幅与表现形式分别确认，缺项回 P0-B 只补缺项。真人写实仅作待确认的默认建议，未确认前不选型。
 
-完整读取 `references/style-library-fit-and-selection.md`（N2D-STYLE-FIT）、`references/style-library-translation.md`（N2D-STYLE-TRANSLATE）和 `references/visual-style-and-character-assets.md` N2D-P10-M09。按 N2D-STYLE-FIT 的专业分析顺序建立剧本视觉需求画像，读取 catalog，按确认媒介过滤；从剧本实际视觉目标提炼风格库已登记的 technique_tags / narrative_tasks，调用 `production.py style recommend` 做确定性元数据匹配。recommend 仅提供候选排序证据，不是质量评分或用户决策状态。对少量相关候选逐一读取完整卡片，结合条件、风险、替代方案、来源验证状态及真实资产需求进行专业适配判断。
+必读 `references/style-library-fit-and-selection.md#N2D-STYLE-FIT`、`references/style-library-translation.md#N2D-STYLE-TRANSLATE` 和 `references/visual-style-and-character-assets.md#N2D-P10-M09`。先查同版 style.md 和配对记录。已有有效 confirmed 风格且用户未要求复选时直接继承，不重复推荐或询问。只改服饰等局部目标时回对应资产任务。证据不全先回源，冲突保留原稿，只暂停依赖项。
 
-当工具返回 UNRANKED 时，不得按ID顺序伪装推荐，也不得让用户盲选；按视觉需求画像定向检索并比较少量完整卡片，给出首选推荐及必要备选、适用范围和风险。**推荐完成后必须请用户明确采纳、另选或授权代选**；用户只确认画幅、只授权执行全流程、未回复或没有反对，不等于确认视觉风格。取得确认前仅记 `recommended` / 待确认，不得写 `confirmed`、不得把风格作为已确认基准供下游锁定。`style recommend` 的 `decision_required` 只报告已确认规格冲突，不是用户确认回执。已有有效 confirmed 风格必须校验后直接继承，不重复询问、不被候选覆盖。无兼容候选时说明原因，按既定媒介提出有依据的自定义风格路径，不随机生成候选或擅改媒介。
+首次选型或用户明确复选时，已有明确选择先核适配，无指定方案才推荐。推荐按剧本视觉需求画像、确认媒介和 catalog 登记值调用 `production.py style recommend`。UNRANKED 时定向检索，比较少量完整卡片，说明首选、必要备选、依据、取舍和风险。推荐完成后必须请用户明确采纳、另选或授权代选。用户只确认画幅、只授权执行全流程、未回复或没有反对，不等于确认视觉风格。`decision_required` 不作确认回执。推荐未获确认只记 recommended，不交下游锁定。
 
-调用 N2D-P10-M09 建立或继承三部分 style.md：**确认风格来源与适用媒介 / 视觉执行基准（八项：成像与形体、影调、色彩、空气介质、光学与构图、材质、特效语言、视觉例外）/ 表演与动作执行基准（四项：表演幅度与细节、动作动势与物理反馈、节奏与运动表现、摄影与表演配合）**，并记录已选卡每一候选槽的采用结果及正文定位（不适用须有具体理由与替代技法）。调用 N2D-P10-M03 确定适用模板及固定版式、背景和纯净纪律。在用户确认后，按 N2D-STYLE-TRANSLATE 记录 style_ref、版本、媒介分支、实际采用槽、转译证据及确认来源写入 style.md 并登记 production-state artifacts；未确认的候选/推荐不得伪装成项目基准，不得只写卡名、风格 ID 或“沿用风格”。输出首选推荐及必要备选、剧本依据、匹配/排除原因、适用风险、验证状态、状态分类和可继承基准。
+确认后按 N2D-P10-M09 写三部分 style.md，登记 style_ref、版本、适用分支、逐槽取舍、正文定位和确认来源。按 N2D-P10-M03 核模板固定项。变更获准后留旧引用查影响，复核受影响目标，恢复原任务。
 
 输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线、获准剧本、P10-T01资产/视觉需求提取及既有风格记录。
-输出：剧本视觉需求画像、可解释的风格专业推荐、完整卡片适配证据、必要用户裁定及已确认/待确认的风格基准。
+输出：继承时给出已核基准、适用范围及变更项。选型时交剧本视觉需求画像、完整卡片适配证据、专业建议及待裁定项，确认后交正式基准。
 ### N2D-P10-T03 人物资产提示词
 
 人物出图前按 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER 核对全批登记，缺号先补登。
@@ -134,7 +134,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config 
 
 ## 风格转译调用
 
-`visual-asset-prompt-design/SKILL.md#N2D-P10-T02`、`visual-asset-prompt-design/SKILL.md#N2D-P10-T03`、`visual-asset-prompt-design/SKILL.md#N2D-P10-T04`、`visual-asset-prompt-design/SKILL.md#N2D-P10-T05` 涉及风格选型、转译、局部修订或验收时，必须读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），结合 `visual-asset-prompt-design/references/visual-style-and-character-assets.md#N2D-P10-M09` 及实际对象专业模块执行；已确认基准不重新选型。按该文档记录实际采用候选、转译证据及继承来源，不能只调用风格卡查询而跳过专业转译。局部修订仅处理实际变化及受影响依赖。
+N2D-P10-T02 至 N2D-P10-T05 涉及风格选型、转译、局部修订或验收时必读 `references/style-library-translation.md#N2D-STYLE-TRANSLATE`。按对象方法核实际采用槽、可见正文和继承来源。涉及基准格式或来源冲突时必读 `references/visual-style-and-character-assets.md#N2D-P10-M09`。已确认基准不重新选型。仅查询风格卡不能代替专业转译。
 
 ## 机械装配入口
 
@@ -165,7 +165,7 @@ N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实�
 - 交付前必读 `references/image-prompt-delivery.md#N2D-P10-M07`，逐行核 `### 图N｜中文名称｜模板/造型名称`、独立正文与图外接线。未上传保留图号和计划接线。仅用户明确本次纯文生视频且不引用图像时省去视频挂载，保留原目标与图号。
 
 ### 风格与光影（style.md）
-- style.md 固定三部分：①确认风格来源与适用媒介（已选卡/版本、来源、适用媒介分支）；②视觉执行基准：成像与形体、影调、色彩、空气介质、光学与构图、材质、特效语言、视觉例外 八项；③表演与动作执行基准：表演幅度与细节、动作动势与物理反馈、节奏与运动表现、摄影与表演配合 四项。每项写本作品可执行的画面或动作语言，不以卡名/参数名/“同上”/一句“沿用风格”交付；不适用槽须有具体理由和替代技法，不能全槽排除或图方便排除。记录每已选卡候选槽采用结果与正文定位，选卡不因下游简写失效。
+- 按 `references/visual-style-and-character-assets.md#N2D-P10-M09` 核 style.md 三部分。先查确认风格来源与适用媒介。视觉八项按成像与形体、影调、色彩、空气介质、光学与构图、材质、特效语言、视觉例外核对；表演四项按表演幅度与细节、动作动势与物理反馈、节奏与运动表现、摄影与表演配合核对。核每个候选槽的采用结果和正文定位，舍弃须有具体理由和替代技法。下游简写不改变原选择。
 - 场景母版出图正文需可见空间完整描述：可实现观察位置、近处地面、左右结构、出入口、近中远景、关键物件、纵深、尺度、材质与真实光源/暗部；不虚构不可见空间或额外物件。场景母版/五宫格无人；静态人物板固定纯白#FFFFFF无缝背景与均匀中性棚光，不被剧情光、构图或风格卡覆盖。8 项 STYLE/4 项 PERFORMANCE 由 `storyboard-development`/`shot-prompt-design` 实际逐段继承，`visual-asset-prompt-design` 不改选风格。
 
 ### 白模触发条件的逐场筛查
