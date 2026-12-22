@@ -257,7 +257,7 @@ def publication_decision(record, intent):
         raise Error("ACCEPTANCE_APPROVAL_REQUIRED", "publisher approval missing")
     validate_decisions([record], intent["scope"]["project"])
     if (record["key"] != intent["action"] or record["scope"] != intent["scope"]
-            or record["value"] != intent["transaction_id"]
+            or record.get("value") != intent["transaction_id"]
             or record["revision"] != str(intent["expected_generation"])
             or not isinstance(record.get("subject"), str) or not record["subject"].strip()
             or not isinstance(record.get("review"), str) or not record["review"].strip()):

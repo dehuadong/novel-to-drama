@@ -189,7 +189,7 @@ def _authority(config):
     editor = binding.get("editor_uid")
     if (binding.get("config") != str(config) or not binding.get("project")
             or type(editor) is not int or editor <= 0 or editor == os.geteuid()
-            or binding.get("publisher_uid") != os.geteuid()):
+            or type(binding.get("publisher_uid")) is not int or binding["publisher_uid"] != os.geteuid()):
         _fail("invalid project or publisher separation")
     return home
 
@@ -340,7 +340,7 @@ def verify(config, data, state, *, backfill=False):
     binding = _read(home / "registration.json")
     if binding["project"] != data["production_project_id"] or state["production_project_id"] != binding["project"]:
         _fail("project identity mismatch")
-    if (home / "pending.json").exists():
+    if (home / "pending.json").exists() or (home / "pending.json").is_symlink():
         _fail("unfinished publication: recover --transaction")
     generation = _generation(home)
     if not generation:
@@ -352,6 +352,8 @@ def verify(config, data, state, *, backfill=False):
         _fail("missing or stale generation", "ACCEPTANCE_GENERATION_CONFLICT")
     if event["registration"] != binding:
         _fail("publisher registration changed")
+    if _hash(data) != _hash(event["snapshot"]["configuration"]):
+        _fail("project configuration differs from signed generation " + str(generation))
     if not _matches(Path(config).absolute().parent, event["snapshot"], _ref(event)):
         _fail(f"{binding['project']}/{state.get('workline')}: workspace differs from signed generation {generation}")
     return event
@@ -390,13 +392,13 @@ def recover_transaction(config):
         _fail("no publisher registration")
     root = config.parent
     pending = home / "pending.json"
-    if not pending.exists():
+    if not pending.exists() and not pending.is_symlink():
         data, state = _read(config), _read(root / STATE)
         current = verify(config, data, state)
         return {"generation": current["generation"] if current else 0, "recovered": False}
     event = _read(pending)
     if (event.pop("seal", None) != _hash(event) or event["config"] != str(config)
-            or event["scope"]["project"] != _read(home / "registration.json")["project"]):
+            or event["registration"] != _read(home / "registration.json")):
         _fail("ambiguous transaction journal")
     number = event["generation"]
     backup = Path(event["backup"]) if event["backup"] else None
@@ -553,7 +555,7 @@ def _publish(home, config, intent, before, candidate, new, plan, prior, stage):
         _fail("obtain approval for preview " + token, "ACCEPTANCE_APPROVAL_REQUIRED")
     decision = publication_decision(_read(approval_path), intent)
     for i in range(1, generation + 1):
-        if history(config, i)["approval"]["decision_id"] == decision["decision_id"]:
+        if _event(home, i)["approval"]["decision_id"] == decision["decision_id"]:
             _fail("approval ID already consumed")
     # Keep the original outside the temporary staging directory. A process
     # exit must not let automatic cleanup destroy the only rollback copy.
@@ -590,7 +592,7 @@ def _publish(home, config, intent, before, candidate, new, plan, prior, stage):
         if not _matches(root, candidate, _ref(event)):
             _fail("installed snapshot mismatch")
         _barrier("verified", root)
-        if (stage and not _matches(backup, before, event["previous"], root)):
+        if stage and not _matches(backup, before, event["previous"], root):
             _fail("original changed during directory exchange")
         if (_read(approval_path) != decision or _generation(home) != generation
                 or _authority(config) != home or _read(home / "registration.json") != event["registration"]):
@@ -622,7 +624,7 @@ def restore_latest(config, apply, transaction_id):
     """Restore only the active generation to the registered location, under lock."""
     from production_state import load_config, inside, atomic
     home = _authority(config)
-    if not home or (home / "pending.json").exists():
+    if not home or (home / "pending.json").exists() or (home / "pending.json").is_symlink():
         _fail("registered, settled history required")
     generation = _generation(home)
     prior = history(config, generation)

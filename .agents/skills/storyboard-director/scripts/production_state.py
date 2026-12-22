@@ -285,6 +285,8 @@ def complete_spec(path, additions, apply, preview_id):
         data, root = load_config(path)
         state_path = root / data["state_file"]
         old = checked_state(data, read(state_path), root)
+        from production_acceptance import verify
+        verify(path, data, old)
         if not isinstance(additions, list) or not additions:
             raise Error("DECISIONS_INVALID", "expected new decision records")
         new = dict(old, decisions=old.get("decisions", []) + additions)
@@ -811,17 +813,16 @@ def main(argv=None):
                                        transaction_id=args.transaction_id)
             elif args.operation == "update-state":
                 with lock(path):
-                    from production_acceptance import commit_change, plan_change, replay, _hash
+                    from production_acceptance import commit_change, plan_change, replay, verify, _hash
                     data, root = load_config(path)
                     old = checked_state(data, read(state_path), root)
-                    from production_acceptance import verify
-                    verify(path, data, old, backfill=args.backfill)
                     request = read(args.input)
                     if args.apply:
                         previous = replay(path, data, old, request, args.transaction_id, backfill=args.backfill)
                         if previous:
                             print(json.dumps({"status": "OK", "result": previous}, ensure_ascii=False))
                             return 0
+                    verify(path, data, old, backfill=args.backfill)
                     request_hash = _hash(request)
                     resume_locator = None
                     if args.horizontal_action:

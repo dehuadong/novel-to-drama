@@ -159,7 +159,12 @@ class SnapshotTests(unittest.TestCase):
         self.denied(p.update(f.state, "--apply"))
         self.denied(p.update(f.state, "--backfill", "--apply"), "ACCEPTANCE_APPROVAL_REQUIRED")
         self.assertEqual(before, p.state.read_bytes())
+        original = deepcopy(f.state)
         p.adopt(f.state)
+        token = f.state["acceptance_ref"]["acceptance_id"]
+        retry = self.ok(p.update(original, "--backfill", "--apply", "--transaction-id", token))
+        self.assertTrue(retry["replayed"])
+        self.assertEqual(vault._generation(p.home), 1)
         self.assertEqual(p.entry(1)["action"], "backfill")
         self.denied(p.update(f.state, "--backfill", "--apply"))
 
