@@ -34,7 +34,7 @@ extract 返回候选槽、卡版本、条件、风险、替代技法和适用分
 
 ### 实际转译记录
 
-核基准格式或来源冲突时必读 `visual-style-and-character-assets.md#N2D-P10-M09`，未装配用 `resource n2d-p10-m09` 补读。P10-T02 确认选卡后，在 `style.md` 记录卡标识、版本、适用媒介分支及每个候选槽的取舍。采用项标明正文定位，不适用项写具体理由与替代技法。逐槽评估不要求全部采用。
+核基准格式或来源冲突时必读 `visual-style-and-character-assets.md#N2D-P10-M09`，未装配用 `resource n2d-p10-m09` 补读。N2D-P10-T02 确认选卡后在 `style.md` 记卡标识、版本、适用媒介分支及每个候选槽的取舍。采用项标明正文定位，不适用项写具体理由与替代技法。逐槽评估无须全用。
 
 单次编译图外证据仅记录本次实际采用且落到正文的候选槽。按 `master-reference-derivative-prompt-examples.md#N2D-P10-M10` 只补母版未承载或本次改变的风格表现，稳定成像从参考继承。按 `image-prompt-delivery.md#N2D-P10-M07` 核交付。下游继承已确认基准和有依据的变化，不重新选卡。
 

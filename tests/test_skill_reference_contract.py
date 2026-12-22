@@ -1,5 +1,6 @@
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 import unittest
@@ -13,6 +14,54 @@ SPEC.loader.exec_module(VALIDATOR)
 
 
 class SkillReferenceContractTests(unittest.TestCase):
+    def test_p10_task_and_method_names_in_context(self):
+        package = ROOT / ".agents/skills/visual-asset-prompt-design"
+        short = re.compile(r"(?<![A-Za-z0-9_-])(?:P1[0-4]-)?[TM][0-9]{2}(?![A-Za-z0-9_-])")
+        for bad in ("回T02选型", "由P10-T04出稿", "N2D-P10-T04/T05", "查M01。"):
+            self.assertRegex(bad, short)
+        self.assertNotRegex("回N2D-P10-T02选型，查N2D-P10-M01，<SKILLS_DIR>", short)
+        for path in package.rglob("*.md"):
+            with self.subTest(path=path):
+                self.assertNotRegex(path.read_text(encoding="utf-8"), short)
+
+    def test_p10_entry_resolves_actual_task_owners(self):
+        root = ROOT / ".agents/skills"
+        owner = "visual-asset-prompt-design"
+        entry = (root / owner / "SKILL.md").read_text(encoding="utf-8")
+        target = "storyboard-development"
+        spatial = (root / target / "SKILL.md").read_text(encoding="utf-8")
+        anchor = "N2D-P11-T02"
+        link = f"{target}/SKILL.md#{anchor}"
+        self.assertIn(link, entry)
+        self.assertNotIn(owner + "/SKILL.md#N2D-P10-", entry)
+        for number in range(1, 6):
+            self.assertEqual(VALIDATOR.anchor_count(entry, f"N2D-P10-T0{number}"), 1)
+        for source, body, expected in (
+            (entry.replace(link, anchor), spatial, False),
+            (entry.replace(link, f"{owner}/SKILL.md#{anchor}"), entry, False),
+            (entry, spatial + "\n### " + anchor, False),
+            (entry, spatial, True),
+        ):
+            self.assertEqual(link in source and VALIDATOR.anchor_count(body, anchor) == 1, expected)
+
+    def test_shared_style_resolves_image_delivery_at_owner_only(self):
+        root = ROOT / ".agents/skills"
+        owner = "visual-asset-prompt-design"
+        consumer = "shot-prompt-design"
+        source = (root / owner / "references/style-library-translation.md").read_text(encoding="utf-8")
+        ref = owner + "/references/image-prompt-delivery.md#N2D-P10-M07"
+        self.assertIn(ref, source)
+
+        def read_target(skill, filename):
+            path = root / skill / "references" / filename
+            return path.read_text(encoding="utf-8") if path.is_file() else None
+
+        for skill in (consumer, owner):
+            errors = VALIDATOR.inspect_reference_text(
+                consumer, "style-library-translation.md", ref.replace(owner, skill),
+                {owner, consumer}, read_target)
+            self.assertEqual(bool(errors), skill != owner, errors)
+
     def test_repository_active_references_and_orchestrator_isolation(self):
         errors = VALIDATOR.validate_repository(ROOT)
         self.assertEqual(errors, [], "\n".join(errors))
