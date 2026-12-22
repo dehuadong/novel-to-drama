@@ -44,6 +44,48 @@ class PromptReferences(unittest.TestCase):
                     self.assertEqual(error.exception.code, "INVALID_DERIVATIVE_VALUES")
                     self.assertEqual(error.exception.diagnostic["field"], "values." + key)
 
+    def test_registered_image_is_not_a_recompile_of_a_derivative_request(self):
+        import json
+        import subprocess
+        from test_p10_p12_artifact_routing_acceptance import P10P12ArtifactRoutingAcceptanceTests, WORKLINE
+        from production_compile import compile_prompt
+        from production_project import query
+        from production_state import ConfigError
+
+        sample = P10P12ArtifactRoutingAcceptanceTests()
+        self.addCleanup(sample.doCleanups)
+        fixture, prompts = sample.figure_project()
+        before = fixture.compile_video()["result"]["prompt"]
+        master, = query(fixture.config, WORKLINE, "image_target", "SCENE-1-T")["records"]
+        ref = dict(asset=master["id"], template_id="SCENE-MASTER", asset_id="SCENE-1",
+                   role="沿用茶棚门窗和木桌，不沿用暮色", status="planned")
+        data = dict(schema_version=1, template_id="SCENE-MASTER", creation_mode="derivative",
+                    asset_id="SCENE-1", references=[ref],
+                    values=dict(changes="入夜后北门只透入微弱天光", composition="保留木桌与北门",
+                                camera_position="南墙内侧", view_direction="朝北门平视"))
+        declared = self.image_cli(data)
+        self.assertEqual(declared["master_dependency_status"], "DECLARED_ONLY")
+        matched = compile_prompt("image", data, resolved_records=[(ref, master)])
+        self.assertEqual(matched["master_dependency_status"], "RECORD_MATCHED")
+        self.assertEqual(matched["master_sources"][0]["version"], master["version"])
+        self.assertEqual(matched["prompt"], declared["prompt"])
+        wrong, = query(fixture.config, WORKLINE, "image_target", "PROP-1-T")["records"]
+        with self.assertRaises(ConfigError) as error:
+            compile_prompt("image", data, resolved_records=[(ref, wrong)])
+        self.assertEqual(error.exception.code, "DERIVATIVE_MASTER_MISMATCH")
+
+        args = [sys.executable, production.__file__, "compile", "image", "--config", str(fixture.config),
+                "--workline", WORKLINE, "--artifact", "p10-scenes", "--record", master["id"]]
+        mixed = subprocess.run(args + ["--input", "-"], input=json.dumps(data), capture_output=True, text=True)
+        self.assertNotEqual(mixed.returncode, 0)
+        self.assertEqual(json.loads(mixed.stdout)["diagnostics"][0]["code"], "INVALID_PROJECT_COMPILE")
+        saved = json.loads(subprocess.check_output(args, encoding="utf-8"))["result"]
+        self.assertEqual(saved["prompt"], prompts[master["source_locator"]["locator"]["heading"]])
+        self.assertNotEqual(saved["prompt"], declared["prompt"])
+        self.assertEqual(saved["sources"][0]["sha256"], master["version"]["sha256"])
+        self.assertNotIn("master_dependency_status", saved)
+        self.assertEqual(fixture.compile_video()["result"]["prompt"], before)
+
     def test_char8_repair_preserves_identity_and_fixed_layout(self):
         ref = dict(asset="face", role="identity", status="planned", template_id="CHAR-4", identity_id="A")
         values = dict(changes="领口改为青布包边", composition="全身完整入画")

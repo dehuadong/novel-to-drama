@@ -539,6 +539,33 @@ class P10Resources(unittest.TestCase):
         self.assertIn("多参考图的职责分配", body)
         self.assertIn("planned/available/bound状态、独立复制", body)
 
+    def test_courtyard_example_is_the_actual_five_view_output(self):
+        import production  # Register image compilation modules for standalone runs.
+        from production_compile import compile_prompt
+        from production_state import ConfigError
+
+        method = resource("n2d-p10-m10")["content"]
+        example, inputs = method.split("##### 示例F：", 1)[1].split("#### 3.8 ", 1)
+        shown = example.split("```text\n", 1)[1].split("```", 1)[0].strip()
+        data = json.loads(inputs.split("```json\n", 1)[1].split("```", 1)[0])
+        result = compile_prompt("image", data)
+        self.assertEqual(result["prompt"], shown)
+        self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
+        self.assertNotIn(data["asset_id"], shown)
+        for key in ("high_view", "front_view", "rear_view", "left_view", "right_view", "physical_light"):
+            with self.subTest(key=key):
+                fields = data["values"]
+                self.assertEqual(shown.count(fields[key]), 1)
+                with self.assertRaises(ConfigError) as fault:
+                    compile_prompt("image", dict(data, values={**fields, key: " "}))
+                self.assertEqual(fault.exception.diagnostic["field"], "values." + key)
+        old = data["values"]["front_view"]
+        alternate = old.replace("从北门朝南", "在北门向南望")
+        self.assertNotEqual(old, alternate)
+        variant = dict(data, values=dict(data["values"], front_view=alternate))
+        self.assertEqual(compile_prompt("image", variant)["prompt"], shown.replace(old, alternate))
+        self.assertEqual(compile_prompt("image", data), result)
+
     def test_derivative_tasks_return_complete_resource_once_only_when_selected(self):
         body = resource("n2d-p10-m10")["content"]
         for n, base, flags in [

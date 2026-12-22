@@ -142,19 +142,16 @@ N2D-P10-T02 至 N2D-P10-T05 涉及风格选型、转译、局部修订或验收�
 
 ## 机械装配入口
 
-人物板、群像板、场景图与道具图按所选模板读取，白模模板与共用依赖必须一并读取。以 `@layout` 开头的围栏是装配源码，基础稿与衍生稿均只复制编译结果的 prompt。核对实际正文是否呈现共用要求、所选模式及本次对象事实。缺片段、登记不一致或残留指令时回模板维护方，禁止用变量补写固定项或退回旧稿。变更后按原模式和目标复验摘要与正文，保留版本证据。
+先核已确认的风格、选型和同版资产。N2D-P10-T03、N2D-P10-T04 按 `references/asset-image-layout-and-purity.md#N2D-P10-M03` 选唯一模板及依赖。白模必读共用表面。表达超出版式先查适配性，不能随意加格。每稿一个目标，互斥状态分稿，场景母版及五格无人、不写站位。
 
-制作或验收群像板填 `group_board=true`，按 N2D-P10-M06 核群体与规模。换装等持续造型变化填 `appearance_variant=true`，仅改规模或构图填 false。衍生仍必读 N2D-P10-M10，未返回用 `resource n2d-p10-m10` 补读。
-
-道具固定已确认的中性背景与照明，剔除冲突布景与剧情光。关键背面才替换非必要格，基础稿用模板中文可选槽，衍生稿用顶层 `back_view_slot`，二者不混用，只填“右上”或“左下”，默认省略。保留左上正面、右下特写。核同一实体、同一状态及实际铭文，管理标签留在图外。
-
-N2D-P10-T03、N2D-P10-T04 选定固定模板后，解析实际技能目录，短ID取模板锚点去掉 N2D-P10-TPL- 前缀的部分。执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID>` 查询变量契约，按专业模块填写基础稿变量 JSON，再执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID> --input <变量文件>`。仅取返回的 prompt 作正文候选，无参考时省略可选参考句。模板摘要、变量记录及 N2D-STYLE-TRANSLATE 风格选型、证据与来源留在图外。衍生稿、无固定模板的静态特效及正式项目编译必读 N2D-P10-M07。
-
-N2D-P10-T05 对实际交付正文核对模板版本、固定项及专业事实，执行 N2D-P10-M07 的引用与独立复制检查；机械成功不代表专业验收。WHITE-EMPTY 与 WHITE-BLOCK 均属 P10-T04/T05，`storyboard-development`、`scene-blocking-design` 与 `cinematography-design` 只提供空间调度与入口站位事实，不另写图像提示词。
+- 人物身份母版默认四格。八格仅在本批需要表现发丝、五官、手部、衣料或配饰细节时，作为四格身份母版之外的补充细节板。制作或验收群像填 `group_board=true`，按 N2D-P10-M06 核规模。持续造型变化填 `appearance_variant=true`，只改规模或构图填 false。
+- 基础稿用 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" template <模板短ID>` 查槽，短 ID 去掉 N2D-P10-TPL- 前缀。同入口用 `template <模板短ID> --input <变量文件>` 填基础变量。无参考时省略可选参考句。道具用中性背景与照明，关键背面替换非必要格时用模板中文槽。
+- 有母版的衍生稿必读 `references/master-reference-derivative-prompt-examples.md#N2D-P10-M10` 和 `references/image-prompt-delivery.md#N2D-P10-M07`。未装配先单取 `resource n2d-p10-m10` 和 `resource n2d-p10-m07` 中缺少的项。按前者写完整差异正文，不重述母版已有事实。按后者核独立输入与引用。道具四格衍生只用顶层 `back_view_slot`，两种模式均限右上或左下，不换则省略。
+- 无固定模板的静态特效和正式项目编译必读 N2D-P10-M07。正式交付按登记定位回读，不拿变量稿代替。N2D-P10-T05 对照同版实稿、摘要、固定项及专业事实，核引用并独立复制。缺固定片段退模板维护方，不用变量补写或退回旧稿。修复后按原目标和模式复验，留版本证据。
 
 ## 固定纪律
 
-唯一完整模板库为 `references/asset-image-layout-and-purity.md`。母版引用式衍生提示词的具体编译方法与六类案例统一见 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10；`visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07`定义交付与引用契约，N2D-P10-M10定义如何把专业变化编译成可投喂正文，两者职责互补，不得因`visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07`已有原则性描述而跳过N2D-P10-M10。人物身份母版默认四格；八格仅在本批需要表现发丝、五官局部、手部、衣料或配饰等身份细节时，作为四格身份母版之外的补充细节板，不能替代或与四格身份母版二选一。先继承确认的风格与模板选型，再锁定版式、背景及纯净纪律，填入资产事实和适用风格。模板是内部设计规范，不作为投喂文本；提示词不写模板名称、模板ID、模板骨架或制作流程，只保留图像模型必须执行的视觉要求。基于已有母版/主资产制作变体时，提示词只引用母版并写本次替换、新增或删除的差异，不重述母版已有的人物、空间、结构、材质和风格；明确继承不变项与本次差异。内部ID、剧情解释、流程注释及管理文字外置。每条仅一个图像目标；不混合互斥状态。场景母版及五格无人，不写人物站位。当资产结构超出固定模板可表达范围时，必须先读取N2D-P10-M03判断模板适配性，并依据专业方法确定表达方式；不存在超出情形时，不扩展模板或新增布局。无真实素材仍完成文字设计，明确依赖，不假称图像生成或验收。
+只复制 `prompt`。`@layout` 源码、模板名、ID、流程、剧情解释和 N2D-STYLE-TRANSLATE 证据留在图外。无图仍完成文字设计并注明依赖，不代签收。两类白模由本技能制作验收，`storyboard-development`、`scene-blocking-design` 和 `cinematography-design` 仅提供调度和入口事实。
 
 ## 下游接线
 

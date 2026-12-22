@@ -40,10 +40,10 @@ extract 返回候选槽、卡版本、条件、风险、替代技法和适用分
 
 ## 跨阶段编译与验收接口
 
-- `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 交付编译使用 `style_ref`（id、version，适用时 branch、hybrid_roles，可选 sha256）；`style_translation` 为图外证据列表，每项包含 candidate_slot、candidate、translated_text、reason。转译证据必须具有明确 style_ref，且仅用于视觉编译；候选必须属于实际卡及阶段，转译文字必须出现在正文，理由不进入投喂正文。已指定 `style_ref` 的图像、预演、视频编译中，提交证据须用非空列表。EVIDENCE_MATCHED 仅表示机械匹配，未提交证据为 EVIDENCE_MISSING。两者的 `semantic_status` 均为 NEEDS_REVIEW，须专业复核技法与实际目标是否相符。
-- `visual-asset-prompt-design`、`storyboard-development`、`shot-prompt-design` 编译结果的 `style_baseline` 包含 id、version、sha256、branch、hybrid_roles。后续阶段以 `inherited_style` 声明继承，项目级编译以 `style_source_ref` 引用同工作线实际记录（scope、artifact_id、record_id、revision，可选 sha256）。DECLARED_MATCH 仅核对声明；RECORD_MATCHED 核对实际记录，不证明专业确认。专业执行须先核对来源是否为已确认基准，不得用任意记录替代。
-- `ai-production-prompt-development` 在交付来源引用中以 style_required 标明需要风格基准的视觉记录；默认同一风格范围，确有已确认的独立视觉范围才使用 style_group 和非空 style_group_reason。缺失、冲突、无效基线字段及无理由分组不得通过机械检查。专业验收仍核对实际采用项、变更依据及正文表现；非视觉记录不强制风格基准。
-- 上述记录、版本及证据均不进入投喂正文，不要求实际媒体已生成；两类白模仅允许参考职责（`reference_roles`）与必要禁项（`negative_constraints`）的转译证据，不引入最终视觉风格。
+- 独立图像、预演、视频输入采用风格卡时给 `style_ref`（id、version，适用时 branch、hybrid_roles，可选 sha256）。图外 `style_translation` 提交非空列表，逐项核实际卡及阶段的 candidate_slot、candidate，translated_text 须落在正文，reason 留图外。EVIDENCE_MATCHED 只证据相符，未提交为 EVIDENCE_MISSING，两者均为 NEEDS_REVIEW。
+- 核 `style_baseline` 的 id、version、sha256、branch、hybrid_roles。`inherited_style` 的 DECLARED_MATCH 只核声明。按同工作线 `style_source_ref`（scope、artifact_id、record_id、revision，可选 sha256）或登记分镜、预演、视频的风格引用查来源。RECORD_MATCHED 仍须核来源已确认。登记图像按 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 查正文和来源，不能据此推定独立输入的转译结果或母版匹配。
+- `ai-production-prompt-development` 用 style_required 标识需要风格的视觉来源，默认同范围，已确认的独立范围才填 style_group 及非空 style_group_reason。拒绝缺失、冲突、无效基线或无理由分组。非视觉记录不强制基准。
+- 复核实际技法、变更依据和可见效果。两类白模仅用 reference_roles、negative_constraints，不引入成片风格。记录不入正文，无图可验文字。
 
 ## 可见语言组织
 先写适用目标、媒介与身份，再写实际光源方向、明暗关系、色彩、材质及必要空间关系；动作段补充主体、路径、接触、结果、机位及节奏；仅在剧情需要时写特效机制与反馈。禁项针对本任务的实际风险，不把源示例的固定事件或装饰带入。保留条件及例外；无法确定的参数由专业判断或用户确认，不虚构数值。`ai-production-prompt-development`核对实际采用项、版本及变更范围；机械通过不等于专业验收。
