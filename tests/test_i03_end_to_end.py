@@ -61,7 +61,7 @@ def audio_md():
     )
 
 
-def augment(root, state):
+def augment(root, state, *, first_only=False):
     audio_records = [
         make_record("AUD-OS-1", "utterance", "AUD-OS-1｜周砚内心声", 1, {
             "sound_event_ref": ref("p12-video", "SE-S03"),
@@ -90,14 +90,26 @@ def augment(root, state):
                            "P13-audio-prompts/line-a/SC000001-audio.md", audio_records, audio_md())
     state["artifacts"].append(audio_art)
 
-    # manifest references script plus every existing artifact's primary record.
+    from test_p12_deliverable_contract import _mutate_pair
     refs = [script_ref()]
     for art in state["artifacts"]:
-        obj = json.loads((root / art["record_path"]).read_text(encoding="utf-8"))
-        rid = obj["records"][0]["id"]
-        r = ref(art["artifact_id"], rid)
-        r.update({"revision": art["revision"], "sha256": art["sha256"]})
-        refs.append(r)
+        if not first_only and art["kind"] == "asset_supplement":
+            def locate(obj):
+                for item in obj["records"]:
+                    if item["kind"] == "image_target":
+                        item["locator"]["block"] = 1
+            md = (root / art["path"]).read_text(encoding="utf-8")
+            if art["artifact_id"] == "p10-white":
+                for phrase in ("空间空场白模说明。", "初始站位白模说明。"):
+                    md = md.replace(phrase, FENCE + "text\n" + phrase + "\n" + FENCE)
+            _mutate_pair(root, art, locate, md)
+        items = json.loads((root / art["record_path"]).read_text(encoding="utf-8"))["records"]
+        for item in items[:1] if first_only else items:
+            if not first_only and item["kind"] in ("asset", "sound_event"):
+                continue  # recovered through image, segment, cue and edit references
+            r = ref(art["artifact_id"], item["id"], art["revision"])
+            r["sha256"] = art["sha256"]
+            refs.append(r)
     targets = ["target-%02d" % i for i in range(len(refs))]
     manifest_data = {"unit_ids": ["SC000001"], "artifact_refs": refs,
                      "coverage": {"expected_target_ids": targets,
@@ -311,6 +323,93 @@ class I03WenxiChainTests(unittest.TestCase):
         _mutate_pair(self.root, self.audio, md_text=current)
         self.assertEqual(fixed.read_text(encoding="utf-8"), current)
 
+    def test_first_record_per_file_is_not_full_coverage(self):
+        state = build(self.root)
+        _, manifest, _ = augment(self.root, state, first_only=True)
+        data = json.loads((self.root / manifest["record_path"]).read_bytes())["records"][0]["data"]
+        self.assertEqual(len(data["coverage"]["target_map"]), 12)
+        run = self.run_cli("compile", "package", "--config", self.config, "--workline", WL,
+                           "--artifact", "p14-delivery", "--record", "DELIVERY")
+        self.assertNotEqual(run.returncode, 0)
+        self.assertIn("P14_UNMAPPED_DELIVERY_TARGET", run.stdout)
+        for key in ("CHAR-2-T", "VOICE-CHAR-2", "CUE-001", "AUD-EDIT-1"):
+            self.assertIn(key, run.stdout)
+
+    def test_synchronized_target_deletion_is_blocked_and_same_unit_recovers(self):
+        from test_p12_deliverable_contract import _mutate_pair
+        from copy import deepcopy
+        manifest = self.root / self.delivery["record_path"]
+        original = json.loads(manifest.read_bytes())
+        state = self.root / "production-state.json"
+        output = self.root / "export.json"
+        output.write_text("previous")
+
+        def run():
+            return self.run_cli("compile", "package", "--config", self.config, "--workline", WL,
+                                "--artifact", "p14-delivery", "--record", "DELIVERY", "--output", output)
+
+        for omitted in ("CHAR-2-T", "BOARD", "SEG000001-PREVIS", "VOICE-CHAR-2", "CUE-001", "AUD-EDIT-1"):
+            def remove(obj):
+                obj.update(deepcopy(original))
+                data = obj["records"][0]["data"]
+                links = data["coverage"]["target_map"]
+                target = next(k for k, refs in links.items() if refs[0]["record_id"] == omitted)
+                data["artifact_refs"].remove(links.pop(target)[0])
+                data["coverage"]["expected_target_ids"].remove(target)
+
+            _mutate_pair(self.root, self.delivery, remove)
+            state.write_text(json.dumps(self.state))
+            before = state.read_bytes()
+            failed = run()
+            self.assertIn("P14_UNMAPPED_DELIVERY_TARGET", failed.stdout)
+            self.assertIn(omitted, failed.stdout)
+            self.assertEqual(output.read_text(), "previous")
+            self.assertEqual(state.read_bytes(), before)
+        _mutate_pair(self.root, self.delivery, lambda obj: obj.update(original))
+        state.write_text(json.dumps(self.state))
+        self.assertEqual(run().returncode, 0)
+        self.assertEqual(json.loads(output.read_bytes())["coverage"]["covered"], 16)
+
+    def test_package_reuses_single_image_extraction_gate(self):
+        from test_p12_deliverable_contract import _mutate_pair
+        art = next(a for a in self.state["artifacts"] if a["artifact_id"] == "p10-protagonists")
+        for block, status in ((0, 1), (1, 0)):
+            _mutate_pair(self.root, art, lambda obj: obj["records"][3]["locator"].update(block=block))
+            (self.root / "production-state.json").write_text(json.dumps(self.state))
+            for kind, aid, rid in (("image", "p10-protagonists", "CHAR-2-T"),
+                                   ("package", "p14-delivery", "DELIVERY")):
+                run = self.run_cli("compile", kind, "--config", self.config, "--workline", WL,
+                                   "--artifact", aid, "--record", rid)
+                self.assertEqual(run.returncode, status, run.stdout[:500])
+                if status:
+                    self.assertIn("PROMPT_BLOCK_REQUIRED", run.stdout)
+
+    def test_duplicate_image_block_and_unreadable_voice_evidence(self):
+        from test_p12_deliverable_contract import _mutate_pair
+
+        def compile_package():
+            return self.run_cli("compile", "package", "--config", self.config, "--workline", WL,
+                                "--artifact", "p14-delivery", "--record", "DELIVERY")
+
+        for aid, code in (("p10-protagonists", "P14_DUPLICATE_PROMPT_LOCATOR"),
+                          ("p13-voice", "INVALID_LOCATOR")):
+            art = next(a for a in self.state["artifacts"] if a["artifact_id"] == aid)
+            original = json.loads((self.root / art["record_path"]).read_bytes())
+
+            def misdirect(obj):
+                records = obj["records"]
+                if aid == "p10-protagonists":
+                    records[3]["locator"] = records[1]["locator"]
+                else:
+                    records[1]["data"]["lock_locator"]["heading"] = "不存在的声线锁"
+
+            _mutate_pair(self.root, art, misdirect)
+            (self.root / "production-state.json").write_text(json.dumps(self.state))
+            self.assertIn(code, compile_package().stdout)
+            _mutate_pair(self.root, art, lambda obj: obj.update(original))
+            (self.root / "production-state.json").write_text(json.dumps(self.state))
+            self.assertEqual(compile_package().returncode, 0)
+
     def test_wenxi_full_chain_has_audio_and_delivery_review(self):
         r = self.run_cli("compile", "audio", "--config", str(self.config), "--workline", WL,
                          "--artifact", "p13-audio", "--record", "AUD-OS-1")
@@ -323,7 +422,13 @@ class I03WenxiChainTests(unittest.TestCase):
         p = self.run_cli("compile", "package", "--config", str(self.config), "--workline", WL,
                          "--artifact", "p14-delivery", "--record", "DELIVERY")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assertEqual(json.loads(p.stdout)["coverage"]["covered"], 12)
+        coverage = json.loads(p.stdout)["coverage"]
+        self.assertEqual(coverage["covered"], 16)
+        audit = coverage["registered"]
+        self.assertEqual(len(audit["direct"]), 15)
+        self.assertEqual({r["record_id"] for r in audit["dependencies"]},
+                         {"CHAR-1", "CHAR-2", "SCENE-1", "PROP-1", "SE-S01", "SE-S02", "SE-S03", "AUD-MUSIC-EVENT"})
+        self.assertEqual(sorted(r["figure_number"] for r in audit["direct"] if "figure_number" in r), [1, 2, 3, 4])
         self.assertTrue((self.root / "P14-delivery/line-a/review.md").is_file())
 
 
@@ -340,7 +445,7 @@ class I03WhiteBlockChainTests(unittest.TestCase):
                             "--workline", WL, "--artifact", "p14-delivery", "--record", "DELIVERY"],
                            capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
-        self.assertEqual(json.loads(p.stdout)["coverage"]["covered"], 13)
+        self.assertEqual(json.loads(p.stdout)["coverage"]["covered"], 18)
         self.assertTrue((self.root / self.audio["path"]).is_file())
         self.assertTrue((self.root / self.delivery["path"]).is_file())
         self.assertTrue((self.root / self.review["path"]).is_file())

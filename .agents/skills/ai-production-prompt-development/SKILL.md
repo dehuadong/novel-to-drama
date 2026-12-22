@@ -17,7 +17,7 @@ description: 对P10—P13制作提示词进行全范围覆盖、跨阶段连续�
 
 ### N2D-P14-T01｜全范围内容与目标覆盖
 
-对照正式剧本核对人物、事件、对白、动作、场景、道具、特效和声音覆盖。调用 N2D-P14-M01。
+核覆盖时必读 N2D-P14-M01。从获准剧本、启用阶段和当前单元的实际登记列出应交对象，再反查交付清单。逐项核人物、事件、对白、动作、场景、道具、特效和声音，不能用文件首条或清单总数代替。
 
 ### N2D-P14-T02｜跨阶段连续性审查
 
@@ -37,7 +37,7 @@ description: 对P10—P13制作提示词进行全范围覆盖、跨阶段连续�
 
 ### N2D-P14-T05｜汇编交付与用户验收
 
-按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对交付风格证据，机械匹配不等于专业验收。输出可维护源稿和独立执行稿，完成文本审查后提交用户验收。调用 N2D-P14-M05。
+按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对交付风格证据，机械匹配不等于专业验收。输出可维护源稿和独立执行稿，交付时必读 N2D-P14-M05 的汇编和逐项验收方法。沿用覆盖复核结果，逐目标核对冻结来源、独立提取结果与未决项，完成文本审查后提交用户验收。
 
 ## 模块导航
 

@@ -173,6 +173,117 @@ def validate_continuity_review(review, catalog, scope):
             diagnostics.append(_diagnostic("BOUNDARY_PAIR_DUPLICATE", "continuity_review.pairs", f"{left[2]} → {right[2]}"))
     return diagnostics
 
+def registered_text(source, row, figure, extract, locate):
+    """Use the single-record feed rules, including the nested voice evidence."""
+    text = extract(source, row, figure)
+    fields = {"voice_profile": ("description_locator", "lock_locator"),
+              "utterance": ("performance_locator",), "soundscape": ("palette_locator",)}
+    for field in fields.get(row["kind"], ()):
+        locate(source, row["payload"][field])
+    if row["source_locator"]["locator"]["block"] == 0 and not text.partition("\n")[2].strip():
+        raise ConfigError("P14_EMPTY_SOURCE_SECTION", row["id"])
+    return text
+
+
+def _unit_exclusion(row, unit, mapping, enabled):
+    """Paths here already passed the schema-2 layout and scene mapping checks."""
+    loc, kind = row["source_locator"], row["kind"]
+    phase = loc["record_path"].split("/")[2]
+    if phase not in enabled:
+        return "disabled_phase"
+    if phase == "P10" and kind in ("image_target", "asset", "variant"):
+        if unit not in row["payload"].get("unit_ids", [unit]):
+            return "other_unit"
+    elif phase == "P11" and mapping is not None:
+        if loc["path"].split("/")[2] != unit:
+            return "other_unit"
+    elif phase in ("P12", "P13") and kind not in ("voice_profile", "soundscape"):
+        if not loc["path"].split("/")[-1].startswith(unit + "-"):
+            return "other_unit"
+    return None
+
+
+def registered_coverage(manifest, rows, enabled, closure):
+    """Compare the frozen target map with the independent, authorized project index."""
+    scope = manifest["scope"]
+    line = scope["workline"]
+    payload = manifest["payload"]
+    units = payload["unit_ids"]
+    inventory = next((r["payload"] for r in rows
+                      if r["scope"] == scope and r["kind"] == "inventory"), {})
+    known = inventory.get("unit_ids", [])
+    if (len(units) != 1 or not isinstance(units[0], str) or not units[0]
+            or (known and units[0] not in known)):
+        raise ConfigError("P14_DELIVERY_UNIT_MISMATCH", str(units))
+    unit = units[0]
+    mapping = inventory.get("scene_unit_map")
+    if mapping is not None and manifest["source_locator"]["path"].split("/")[-2] != unit:
+        raise ConfigError("P14_DELIVERY_UNIT_MISMATCH", unit)
+    targets = {}
+    for target, refs in payload["coverage"]["target_map"].items():
+        for ref in refs:
+            key = (ref["scope"].get("workline"), ref["artifact_id"], ref["record_id"])
+            if target in targets.setdefault(key, []):
+                raise ConfigError("DUPLICATE_ARTIFACT_REFERENCE", str(key))
+            targets[key].append(target)
+    missing = []
+    if (None, "script-input", "SCRIPT") not in targets:
+        missing.append("script-input/SCRIPT")
+    feed_blocks = set()
+    report = {"unit": unit, "direct": [], "dependencies": [], "context": [], "excluded": []}
+    figures = {(f["image_target_ref"]["artifact_id"], f["image_target_ref"]["record_id"]): f
+               for f in inventory.get("image_figures", [])
+               if f["image_target_ref"]["scope"].get("workline") == line}
+    for row in rows:
+        loc, kind = row["source_locator"], row["kind"]
+        owner, ident = row["scope"]["workline"], row["id"]
+        key = (owner, loc["artifact_id"], ident)
+        selected = key in targets
+        linked = (owner, ident) in closure
+        if owner != line and not (selected or linked):
+            continue
+        phase = loc["record_path"].split("/")[2]
+        if phase == "P14":
+            if selected:
+                raise ConfigError("P14_SELF_REFERENCE", ident)
+            continue
+        entry = {"artifact_id": key[1], "record_id": ident, "kind": kind,
+                 "workline": owner, "revision": row["version"]["revision"]}
+        reason = _unit_exclusion(row, unit, mapping, enabled) if owner == line else None
+        if not reason and owner == line and kind == "image_target":
+            figure = figures.get(key[1:])
+            if not figure:
+                raise ConfigError("IMAGE_FIGURE_MISSING", ident)
+            if figure["state"] != "active":
+                reason = "retired"
+            entry["figure_number"] = figure["figure_number"]
+        shared_baseline = kind in ("voice_profile", "soundscape") or (
+            kind == "image_target" and "unit_ids" not in row["payload"])
+        if reason:
+            if selected:
+                raise ConfigError("P14_TARGET_OUTSIDE_SCOPE", f"{ident}: {reason}")
+            report["excluded"].append(dict(entry, reason=reason))
+        elif selected:
+            if kind in ("image_target", "generation_segment"):
+                block = (loc["path"], loc["locator"]["heading"], loc["locator"]["block"])
+                if block in feed_blocks:
+                    raise ConfigError("P14_DUPLICATE_PROMPT_LOCATOR", ident)
+                feed_blocks.add(block)
+            report["direct"].append(dict(entry, targets=targets[key], locator=loc["locator"],
+                                         path=loc["path"], sha256=row["version"]["sha256"]))
+        elif (kind in ("inventory", "style", "asset", "variant", "panel_coverage")
+              or (len(known) > 1 and not linked and shared_baseline)):
+            report["dependencies" if linked else "context"].append(entry)
+        elif linked and (kind == "sound_event" or owner != line):
+            report["dependencies"].append(entry)
+        else:
+            missing.append(f"{loc['path']}#{ident}")
+    if missing:
+        raise ConfigError("P14_UNMAPPED_DELIVERY_TARGET", ", ".join(missing))
+    report["basis"] = "registered_records"
+    return report
+
+
 @contract_result
 def validate_package(data):
     diagnostics = []
@@ -402,7 +513,7 @@ def validate_package(data):
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
     return {"status": "ERROR" if errors else "PARTIAL" if warnings else "OK",
             "diagnostics": diagnostics,
-            "coverage": {"targets": len(target_ids), "covered": len(covered),
+            "coverage": {"basis": "declared_targets", "targets": len(target_ids), "covered": len(covered),
                          "missing": len(missing), "unmapped": len(unmapped), "not_applicable": len(not_applicable),
                          "not_provided": len(not_provided), "unindexed_sources": 0, "batches": len(rendered_batches), "references": len(refs_seen)},
             "rendered_batches": rendered_batches}
