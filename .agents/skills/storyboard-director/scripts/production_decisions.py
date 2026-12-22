@@ -249,33 +249,3 @@ def project_readiness(data, state, phase, workline=None):
             "resume": {"phase": phase, "task": state.get("current_task"),
                        "script_revision": data["script_input"]["revision"]},
             "confirmed_spec": {k: spec[k] for k in fields if k not in unresolved}}
-
-
-def publication_decision(record, intent):
-    """Validate an independently supplied publisher receipt, never a workspace decision."""
-    if not isinstance(record, dict):
-        raise Error("ACCEPTANCE_APPROVAL_REQUIRED", "publisher approval missing")
-    validate_decisions([record], intent["scope"]["project"])
-    if (record["key"] != intent["action"] or record["scope"] != intent["scope"]
-            or record.get("value") != intent["transaction_id"]
-            or record["revision"] != str(intent["expected_generation"])
-            or not isinstance(record.get("subject"), str) or not record["subject"].strip()
-            or not isinstance(record.get("review"), str) or not record["review"].strip()):
-        raise Error("ACCEPTANCE_APPROVAL_REQUIRED", "approval does not cover this version and scope")
-    return record
-
-
-def receipt_decisions(data, state, phase, line):
-    """Bind the exact winning decisions for this consumer, excluding other domains."""
-    target = phase_scope(data, state, phase, line)
-    decisions = state.get("decisions", [])
-    keys = {item["key"] for item in decisions if not item["key"].startswith("reopen_")}
-    selected = {}
-    for key in sorted(keys):
-        scope = dict(target, revision=data["script_input"]["revision"]) if key == "scope" else target
-        current = decision_for(decisions, key, scope)
-        if current:
-            selected[key] = current["decision_id"]
-        elif any(d["key"] == key and _covers(key, d["scope"], scope) for d in decisions):
-            selected[key] = None
-    return selected

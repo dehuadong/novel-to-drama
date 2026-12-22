@@ -18,15 +18,6 @@
     "schema_version": {
       "const": 2
     },
-    "acceptance_ref": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["acceptance_id", "generation"],
-      "properties": {
-        "acceptance_id": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
-        "generation": {"type": "integer", "minimum": 1}
-      }
-    },
     "production_project_id": {
       "type": "string",
       "minLength": 1
