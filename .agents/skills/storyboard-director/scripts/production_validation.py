@@ -58,18 +58,17 @@ def video_release_checks(config_path, data, workline, phase, *, state=None):
                        "diagnostic": {"code": "VIDEO_MODEL_CONFIRMATION_REQUIRED",
                                       "detail": "production_spec.video_model must record user confirmation or an explicit default execution path"}})
     else:
-        from production_resources import resolve_video_model
-        from production_decisions import require_video_model_decision
+        from production_resources import resolve_execution_model
         try:
-            selection = resolve_video_model(project_config=data)
-            require_video_model_decision(data, (state or {}).get("decisions", []), workline=workline, state=state)
+            selection = resolve_execution_model(data, (state or {}).get("decisions", []), state, workline)
         except ConfigError as exc:
             checks.append({"id": "VIDEO_MODEL_CONFIRMED", "status": "FAIL",
-                           "diagnostic": {"code": exc.code, "detail": str(exc)}})
+                           "diagnostic": {"code": exc.code, "detail": str(exc), **exc.diagnostic}})
         else:
             checks.append({"id": "VIDEO_MODEL_CONFIRMED",
                            "status": "PASS" if selection["status"] == "registered" else "FAIL",
-                           "model_key": selection["key"], "model_status": selection["status"]})
+                           "model_key": selection["key"], "model_status": selection["status"],
+                           "sources": selection["sources"]})
     from production_project import records as read_records
     from production_compile import compile_registered
     _, _, rows, _ = read_records(config_path, workline, state_override=state)

@@ -836,6 +836,120 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(proc.returncode, code, proc.stdout + proc.stderr)
         return json.loads(proc.stdout)
 
+    def authorized_default(self):
+        from test_production_acceptance_gates_728 import user_decision
+        cfg = json.loads(self.config.read_text())
+        cfg["scope"]["authorization_note"] = "按已授权路径制作"
+        cfg["production_spec"]["video_model"] = {
+            "model_key": "seedance25", "source": "default_execution_path",
+            "policy_ref": "seedance25-v1", "authorization_id": "A"}
+        state = json.loads((self.root / "production-state.json").read_text())
+        state["decisions"] = [user_decision("A", "authorization", cfg["scope"]["authorization_note"],
+                                            {"project": "demo", "workline": "line-a"})]
+        return cfg, state
+
+    def test_default_path_reuses_authorization_without_model_signature(self):
+        from production_validation import video_release_checks
+        cfg, state = self.authorized_default()
+        path = self.root / "production-state.json"
+        path.write_text(json.dumps(state))
+        self.config.write_text(json.dumps(cfg))
+        snapshot = (self.config.read_bytes(), path.read_bytes())
+        args = ("--config", self.config, "--workline", "line-a")
+        proc = self.invoke_cli("task", "N2D-P12-T01", *args)
+        self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+        selected = json.loads(proc.stdout)["result"]["adapter_selection"]
+        self.assertEqual(selected["sources"], [{"source": "project_default_execution_path",
+                         "key": "seedance25", "policy_ref": "seedance25-v1", "authorization_id": "A"}])
+        selected.pop("capabilities")
+        gate = video_release_checks(self.config, cfg, "line-a", "P12", state=state)[0]
+        self.assertEqual((gate["status"], gate["sources"]), ("PASS", selected["sources"]))
+        data = segment_payload()
+        del data["segment"]["model_key"]
+        for op in (("compile", "video"), ("video-check",)):
+            result = self.assert_video_cli(op, data, 0)
+            self.assertEqual(result["result"]["adapter_selection"], selected)
+            conflict = self.assert_video_cli(op, segment_payload(), 1)
+            self.assertEqual(conflict["diagnostics"][0]["code"], "VIDEO_MODEL_CONFLICT")
+        state["decisions"][0]["value"] = None
+        path.write_text(json.dumps(state))
+        for op in (("compile", "video"), ("video-check",)):
+            result = self.registered_video_cli(op, data)
+            self.assertEqual(json.loads(result.stdout)["status"], "NEEDS_DECISION")
+        self.assertEqual(video_release_checks(self.config, cfg, "line-a", "P12", state=state)[0]["status"], "FAIL")
+        path.write_bytes(snapshot[1])
+        self.assert_video_cli(("compile", "video"), data, 0)
+        self.assertEqual(snapshot, (self.config.read_bytes(), path.read_bytes()))
+        del cfg["production_spec"]["video_model"]
+        self.config.write_text(json.dumps(cfg))
+        for op in (("compile", "video"), ("video-check",)):
+            missing = self.registered_video_cli(op, segment_payload())
+            self.assertEqual(json.loads(missing.stdout)["status"], "NEEDS_DECISION")
+
+    def test_default_path_rejects_unbound_scope_switch_and_withdrawal(self):
+        from production_resources import resolve_execution_model
+        from production_state import Error
+        from test_production_acceptance_gates_728 import user_decision
+        for problem in ("missing", "wrong-id", "expired", "mixed", "switch", "cross-line", "wrong-phase",
+                        "stale", "disabled", "changed", "withdrawn", "tie", "explicit", "model-withdrawal"):
+            cfg, state = self.authorized_default()
+            ref = cfg["production_spec"]["video_model"]
+            records = state["decisions"]
+            grant = records[0]
+            if problem == "missing":
+                records.clear()
+            elif problem == "wrong-id":
+                ref["authorization_id"] = "other"
+            elif problem == "expired":
+                ref["policy_ref"] = "seedance25-v0"
+            elif problem == "mixed":
+                ref["decision_id"] = "A"
+            elif problem == "switch":
+                ref["model_key"] = "happywan"
+            elif problem == "cross-line":
+                grant["scope"]["workline"] = "line-b"
+            elif problem == "wrong-phase":
+                grant["scope"]["phase"] = "P10"
+            elif problem == "stale":
+                grant["scope"]["revision"] = "retired"
+            elif problem == "disabled":
+                cfg["scope"]["enabled_phases"].remove("P12")
+            elif problem == "changed":
+                cfg["scope"]["authorization_note"] = "different"
+            elif problem in ("withdrawn", "tie"):
+                records.append(user_decision("B", "authorization", None, grant["scope"],
+                    grant["decided_at"] if problem == "tie" else "2026-12-21T00:00:00Z"))
+            else:
+                value = {"model_key": "happywan", "source": "confirmed"} if problem == "explicit" else None
+                records.append(user_decision("B", "video_model", value, grant["scope"]))
+            with self.subTest(problem=problem), self.assertRaises(Error) as caught:
+                resolve_execution_model(cfg, records, state, "line-a")
+            self.assertEqual(caught.exception.code, "NEEDS_DECISION")
+
+    def test_default_path_capacity_boundaries_and_missing_limit(self):
+        from production_resources import model_capability, task
+        from unittest.mock import patch
+        cfg, state = self.authorized_default()
+        caps = model_capability("seedance25")
+        limit = caps["max_duration_seconds"] * 1000
+
+        def measure(duration):
+            result = task("N2D-P12-T01", context={"video_requirements": {
+                "planned_generation_duration_ms": duration}}, project_config=cfg,
+                decision_scope={"workline": "line-a"}, decisions=state["decisions"], state=state)
+            self.assertEqual(result["adapter_selection"]["key"], "seedance25")
+            return next(r for r in result["capacity_match"]["checks"] if r["field"] == "max_duration_seconds")
+
+        for delta, status in ((-1, "satisfied"), (0, "satisfied"), (1, "exceeded")):
+            row = measure(limit + delta)
+            self.assertEqual((row["status"], row["requirement"], row["limit"]),
+                             (status, limit + delta, caps["max_duration_seconds"]))
+        with patch("production_resources.model_capability", return_value=dict(caps, max_duration_seconds=None)) as read:
+            row = measure(limit)
+            self.assertEqual((row["status"], row["reason"]), ("unknown", "MODEL_DURATION_LIMIT_UNKNOWN"))
+            self.assertEqual([call.args[0] for call in read.call_args_list], ["seedance25"])
+        self.assertEqual(measure(limit)["status"], "satisfied")
+
     def test_video_decision_consumer_scope_and_recovery(self):
         self.configure_video_model("seedance25")
         path = self.root / "production-state.json"

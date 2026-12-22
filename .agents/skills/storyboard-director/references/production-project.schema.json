@@ -124,6 +124,16 @@
                 "default_execution_path"
               ]
             },
+            "policy_ref": {
+              "type": "string",
+              "description": "受控默认路径的版本标识，仅适用于 default_execution_path。",
+              "minLength": 1
+            },
+            "authorization_id": {
+              "type": "string",
+              "description": "使用受控路径时引用的有效项目授权记录。",
+              "minLength": 1
+            },
             "decision_id": {
               "type": "string",
               "minLength": 1

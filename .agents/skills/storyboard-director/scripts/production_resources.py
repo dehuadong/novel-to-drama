@@ -308,13 +308,14 @@ def resolve_video_model(explicit_key=None, *, explicit_source="task_explicit", p
             reference = spec["video_model"]
             if (not isinstance(reference, dict)
                     or not {"model_key", "source"} <= set(reference)
-                    or set(reference) - {"model_key", "source", "decision_id"}
+                    or set(reference) - {"model_key", "source", "decision_id", "policy_ref", "authorization_id"}
                     or not isinstance(reference["model_key"], str) or not reference["model_key"].strip()
                     or reference["source"] not in ("confirmed", "default_execution_path")
-                    or ("decision_id" in reference and (
-                        not isinstance(reference["decision_id"], str) or not reference["decision_id"].strip()))):
+                    or any(not isinstance(reference[k], str) or not reference[k].strip()
+                           for k in ("decision_id", "policy_ref", "authorization_id") if k in reference)):
                 raise ConfigError("INVALID_PROJECT_VIDEO_MODEL", "production_spec.video_model")
-            sources.append({"source": "project_" + reference["source"], "key": reference["model_key"]})
+            sources.append({"source": "project_" + reference["source"], "key": reference["model_key"],
+                            **{k: reference[k] for k in ("policy_ref", "authorization_id") if k in reference}})
     if explicit_key is not None:
         if not isinstance(explicit_key, str) or not explicit_key.strip():
             raise ConfigError("INVALID_CONTEXT" if explicit_source == "task_explicit" else "INVALID_MODEL_KEY",
@@ -497,6 +498,24 @@ def match_video_requirements(requirements, capabilities, *, source="task_context
             "checks": checks, "diagnostics": diagnostics}
 
 
+def resolve_execution_model(project_config, decisions, state, workline, *, explicit_key=None,
+                            explicit_source="task_explicit", root=ROOT):
+    """Bind project execution once for tasks, registered segments and stage checks."""
+    from production_decisions import require_video_model_decision
+    selection = resolve_video_model(explicit_key, explicit_source=explicit_source,
+                                    project_config=project_config, root=root)
+    if project_config is not None:
+        reference = project_config["production_spec"].get("video_model")
+        if reference is not None:
+            require_video_model_decision(project_config, decisions, workline=workline, state=state)
+        # Standalone segment diagnostics predate project authorization. They
+        # cannot override a configured project or bypass a removed reference.
+        elif (explicit_source != "segment_explicit"
+              or any(d.get("key") in ("authorization", "video_model") for d in decisions or [])):
+            raise ConfigError("NEEDS_DECISION", "video_model: restore the authorized project model reference")
+    return selection
+
+
 def resolve_video_payload(payload, *, project_config=None, decisions=None, state=None, workline=None):
     """Inherit a model into an ephemeral segment, never into the caller's source data."""
     segment = payload.get("segment")
@@ -504,11 +523,8 @@ def resolve_video_payload(payload, *, project_config=None, decisions=None, state
         return payload, None  # The video validator owns malformed segment diagnostics.
     if "model_key" in segment and segment["model_key"] is None:
         raise ConfigError("INVALID_MODEL_KEY", "segment.model_key")
-    selection = resolve_video_model(segment.get("model_key"), explicit_source="segment_explicit",
-                                    project_config=project_config)
-    if project_config is not None and isinstance((project_config.get("production_spec") or {}).get("video_model"), dict):
-        from production_decisions import require_video_model_decision
-        require_video_model_decision(project_config, decisions, workline=workline, state=state)
+    selection = resolve_execution_model(project_config, decisions, state, workline,
+                                        explicit_key=segment.get("model_key"), explicit_source="segment_explicit")
     if selection["key"] is not None:
         payload = {**payload, "segment": {**segment, "model_key": selection["key"]}}
     # Compiled/checked delivery metadata needs provenance, not a second stored capability record.
@@ -610,16 +626,11 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     registry = index(root, "resource-registry.json", "resources")
     model_result = {}
     if entry.get("resolve_model_adapter"):
-        selection = resolve_video_model(context.get("model_adapter"), project_config=project_config, root=root)
+        selection = resolve_execution_model(project_config, decisions, state,
+                                            (decision_scope or {}).get("workline"),
+                                            explicit_key=context.get("model_adapter"), root=root)
         if selection["status"] != "registered":
-            raise ConfigError("NEEDS_DECISION", "video_model: confirm and register a video model before this task")
-        if project_config is not None and not isinstance(
-                project_config.get("production_spec", {}).get("video_model"), dict):
-            raise ConfigError("NEEDS_DECISION", "video_model: record the user-confirmed project model in production_spec.video_model")
-        if project_config is not None:
-            from production_decisions import require_video_model_decision
-            require_video_model_decision(project_config, decisions, state=state,
-                                         workline=(decision_scope or {}).get("workline"))
+            raise ConfigError("NEEDS_DECISION", "video_model: verify the authorized model and its registration")
         model_result["adapter_selection"] = selection
         model_result["capacity_match"] = match_video_requirements(
             context.get("video_requirements", {}), selection["capabilities"], model_key=selection["key"])
