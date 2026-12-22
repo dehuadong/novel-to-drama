@@ -17,6 +17,31 @@ def style_data(confirmation=None):
 
 
 class StyleConfirmationGuardTests(unittest.TestCase):
+    def test_registered_media_and_confirmed_branches(self):
+        import production  # Register the installed style library.
+        from production_records import confirmed_style_medium
+        roles = {"character": "二维线稿", "background": "三维环境"}
+        data = style_data({"status": "confirmed", "basis": "user_selected_card", "source": "用户选定"})
+        for key, fields, medium in (("01", {}, "live_action"), ("29", {}, "animation_2d"),
+                                    ("65", {}, "animation_3d"), ("28", {"hybrid_roles": roles}, "hybrid"),
+                                    ("47", {"branch": "live-action"}, "live_action"),
+                                    ("custom", {"branch": "animation_2d"}, "animation_2d")):
+            with self.subTest(key=key):
+                data["style_ref"] = {"id": key, "version": "1", **fields}
+                self.assertEqual(confirmed_style_medium(data), medium)
+        for ref in ({}, {"id": "01", "version": "old"}, {"id": "01", "sha256": "obsolete"},
+                    {"id": "47"}, {"id": "47", "branch": "animation_2d"},
+                    {"id": "28", "hybrid_roles": {"character": "人物"}},
+                    {"id": "29", "branch": "live_action"}, {"id": "custom", "branch": "guess"}):
+            data["style_ref"] = {"version": "1", **ref}
+            with self.subTest(ref=ref), self.assertRaises(Error):
+                confirmed_style_medium(data)
+        data["style_ref"] = {"id": "01", "version": "1", "confirmation_source": "旧来源"}
+        data["confirmation"]["status"] = "recommended"
+        with self.assertRaises(Error) as caught:
+            confirmed_style_medium(data)
+        self.assertEqual(caught.exception.code, "STYLE_DECISION_REQUIRED")
+
     def test_agent_recommendation_cannot_be_recorded_as_user_confirmed(self):
         data = style_data({"status": "confirmed", "basis": "agent_professional_selection",
                            "source": "Agent专业判断"})

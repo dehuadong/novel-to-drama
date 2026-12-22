@@ -19,6 +19,11 @@ class StyleTaskAssemblyTests(unittest.TestCase):
         items = {r["id"]: r["content"] for r in task("N2D-P10-T02", context={})["resources"]}
         protocol = items["style-fit"]
         self.assertEqual(protocol.strip(), path.read_text(encoding="utf-8").strip())
+        for field in ("production_spec.aspect_ratio", "medium", "production_requirements",
+                      "live_action", "animation_2d", "animation_3d", "hybrid_roles", "固定版式"):
+            self.assertIn(field, protocol)
+        for retired in ("目标时长", "画幅、平台", "媒介未明确且确实影响筛选时"):
+            self.assertNotIn(retired, protocol)
         self.assertNotIn("、八维基准、", protocol)
         self.assertNotIn("风格基准只描述静态", protocol)
         self.assertIn("不另交八维表", protocol)

@@ -46,6 +46,66 @@ def paired_registration_checks(root, project, state, phase, workline, manifest_p
 
 
 
+def visual_release_checks(root, workline, rows, readiness):
+    """Check the actual same-line style and each image block without rebuilding the index."""
+    from production_compile import image_figures, registered_prompt
+    from production_records import confirmed_style_medium, digest
+    from production_state import ConfigError, inside
+    local = [r for r in rows if r["scope"]["workline"] == workline]
+    styles = [r for r in local if r["kind"] == "style"]
+    targets = [r for r in local if r["kind"] == "image_target"]
+    checks = []
+    spec = readiness["confirmed_spec"]
+    if styles or targets:
+        check = {"id": "P10_STYLE_MEDIUM", "status": "PASS"}
+        try:
+            if len(styles) != 1:
+                raise ConfigError("STYLE_SOURCE_UNRESOLVED", str(len(styles)))
+            check["source"] = styles[0]["source_locator"]
+            actual = confirmed_style_medium(styles[0]["payload"])
+            check["medium"] = actual
+            if "medium" not in spec or "aspect_ratio" not in spec:
+                check.update(status="UNVERIFIED", diagnostic={"code": "USER_DECISION_RECORD_REQUIRED",
+                            "detail": ", ".join(readiness["unconfirmed_spec"])})
+            elif actual != spec["medium"]:
+                raise ConfigError("STYLE_MEDIUM_MISMATCH", f'{actual} != {spec["medium"]}')
+            elif actual == "hybrid" and "hybrid_roles" in spec:
+                roles = styles[0]["payload"]["style_ref"]["hybrid_roles"]
+                if roles != spec["hybrid_roles"]:
+                    raise ConfigError("STYLE_HYBRID_MISMATCH", "hybrid_roles differ from the confirmed scope")
+        except ConfigError as exc:
+            check.update(status="FAIL", diagnostic={"code": exc.code, "detail": str(exc),
+                         "gate_id": check["id"], "field": "style_ref", "limit": spec.get("medium"),
+                         "actual": check.get("medium"), "evidence": check.get("source"),
+                         "reason": exc.code, "requirement_source": "N2D-STYLE-FIT",
+                         "responsible_owner": "N2D-P10-T02", "required_method": "N2D-STYLE-FIT"})
+        checks.append(check)
+
+    figures = image_figures(local, workline)
+    sources = {}
+    for row in targets:
+        loc = row["source_locator"]
+        figure = figures.get((loc["artifact_id"], row["id"]))
+        check = {"id": "P10_IMAGE_PROMPT", "record_id": row["id"], "figure_number": figure,
+                 "source": loc, "status": "PASS"}
+        try:
+            if loc["path"] not in sources:
+                raw = inside(root, loc["path"]).read_bytes()
+                if digest(raw) != row["version"]["sha256"]:
+                    raise ConfigError("STALE_REFERENCE", loc["path"])
+                sources[loc["path"]] = raw.decode("utf-8")
+            registered_prompt(sources[loc["path"]], row, figure)
+        except ConfigError as exc:
+            check.update(status="FAIL", diagnostic={"code": exc.code, "detail": str(exc),
+                         "gate_id": check["id"], "field": "image_target.locator", "actual": loc["locator"],
+                         "limit": {"figure_number": figure, "min_block": 1},
+                         "reason": exc.code, "requirement_source": "N2D-P10-FIGURE-REGISTER",
+                         "evidence": loc, "responsible_owner": "visual-asset-prompt-design",
+                         "required_method": "N2D-P10-M07"})
+        checks.append(check)
+    return checks
+
+
 def video_release_checks(config_path, data, workline, phase, *, state=None):
     """Recompute the P12 model/capacity gate from actual registered segments."""
     if int(phase[1:]) < 12 or "P12" not in data["scope"]["enabled_phases"]:
@@ -302,6 +362,14 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
     state = checked_state(data, state_override if state_override is not None else
                           read_json(inside(root, data["state_file"])), root, workline)
     checks = [{"id": "STATE_SCOPE", "status": "PASS"}]
+    if phase == "P10" and not workline:
+        lines = acceptance_worklines(data, state, phase)
+        if len(lines) == 1:
+            workline = lines[0]
+        elif lines:
+            checks.append({"id": "P10_WORKLINE", "status": "UNVERIFIED",
+                           "diagnostic": {"code": "ACCEPTANCE_WORKLINE_REQUIRED",
+                                          "detail": "select the P10 workline to verify"}})
     if part == "production":
         script = script_path(root, data)
         checks.append({"id": "SCRIPT_INPUT", "status": "PASS" if script.stat().st_size else "FAIL",
@@ -382,6 +450,8 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                 checks.append({"id": issue["code"],
                                "status": "FAIL" if issue["code"] in blocking else "UNVERIFIED",
                                "diagnostic": issue})
+            if phase == "P10":
+                checks.extend(visual_release_checks(root, workline, indexed, readiness))
             if phase == "P11":
                 checks.extend(storyboard_acceptance_checks(data, state, workline, indexed))
             if phase not in ("P10", "P11"):
@@ -427,6 +497,9 @@ def acceptance_failure_detail(failures):
         codes = []
         for item in failure["checks"]:
             diagnostic = item.get("diagnostic") or {}
+            if item.get("id") == "P10_IMAGE_PROMPT":
+                codes.append(item["record_id"] + ":" + diagnostic["code"])
+                continue
             if diagnostic.get("code", "").startswith("PANEL_STORYBOARD_DEPENDENCY_"):
                 codes.append(diagnostic["id"] + ":" + diagnostic["code"])
                 continue

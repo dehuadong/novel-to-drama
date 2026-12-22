@@ -30,7 +30,7 @@ description: 为当前获准使用的剧本设计人物、场景、道具、静�
 ### N2D-P10-T02 风格与模板选型
 
 
-P0-B 只提供已确认媒介、画幅、平台、时长等制作规格，不执行风格选型，也不把风格列为建项必答项。P10-T01 必须先完成剧本/资产盘点和视觉需求提取；本任务随后读取获准剧本、T01产物、P0-B规格、项目已有风格记录及用户明确表达的偏好。不得只凭书名或题材标签推荐。
+P10-T01 必须先完成剧本/资产盘点和视觉需求提取。随后读取获准剧本及当前工作线的 P0-B 有效决定。成片画幅和表现形式分别由用户确认，缺项回 P0-B 只补缺项，未确认前不选型。已有风格先核版本、来源和适用分支，冲突时保留原稿，按选型协议处理。不得按题材猜选。
 
 完整读取 `references/style-library-fit-and-selection.md`（N2D-STYLE-FIT）、`references/style-library-translation.md`（N2D-STYLE-TRANSLATE）和 `references/visual-style-and-character-assets.md` N2D-P10-M09。按 N2D-STYLE-FIT 的专业分析顺序建立剧本视觉需求画像，读取 catalog，按确认媒介过滤；从剧本实际视觉目标提炼风格库已登记的 technique_tags / narrative_tasks，调用 `production.py style recommend` 做确定性元数据匹配。recommend 仅提供候选排序证据，不是质量评分或用户决策状态。对少量相关候选逐一读取完整卡片，结合条件、风险、替代方案、来源验证状态及真实资产需求进行专业适配判断。
 

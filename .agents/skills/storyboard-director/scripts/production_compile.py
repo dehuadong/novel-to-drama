@@ -337,6 +337,37 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *,
     return {"coverage":validation["coverage"],"cross_stage":{"status":source_check["status"],"coverage":source_check["coverage"]},"capacity_match":capacity,"capacity_gate":capacity_gate(capacity),"adapter_selection":{k:v for k,v in selection.items() if k!="capabilities"},"diagnostics":diagnostics}
 
 
+def image_figures(rows, workline):
+    """Index active figure identities in the requested inventory, not document order."""
+    figures = {}
+    for row in rows:
+        if row["kind"] != "inventory" or row["scope"]["workline"] != workline:
+            continue
+        for item in row["payload"]["image_figures"]:
+            ref = item["image_target_ref"]
+            if item["state"] == "active" and ref["scope"].get("workline") == workline:
+                figures[(ref["artifact_id"], ref["record_id"])] = item["figure_number"]
+    return figures
+
+
+def registered_prompt(source, row, figure=None):
+    """Use identical block and unresolved-slot rules for release and single-target reads."""
+    import re
+    from production_records import locator_text
+    locator = row["source_locator"]["locator"]
+    feed = row["kind"] in ("image_target", "generation_segment")
+    if feed and locator["block"] == 0:
+        raise ConfigError("PROMPT_BLOCK_REQUIRED", row["id"])
+    if figure is not None:
+        heading = re.match(r"图([0-9]+)", locator["heading"])
+        if heading and heading[1] != str(figure):
+            raise ConfigError("IMAGE_FIGURE_MISMATCH", locator["heading"])
+    prompt, _ = locator_text(source, locator)
+    if feed and re.search(r"\[REF:|〔|〕|\{\{.*?\}\}|N2D-RECORD", prompt):
+        raise ConfigError("UNRESOLVED_TEMPLATE_SLOT", row["id"])
+    return prompt
+
+
 def compile_registered(kind, config, workline, artifact, record, *, state_override=None):
     """Read the frozen, registered professional text directly and keep its registered shape."""
     from pathlib import Path
@@ -378,9 +409,8 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
     loc = row["source_locator"]
     path = inside(root, loc["path"])
     machine = inside(root, loc["record_path"])
-    if kind in ("image", "video") and loc["locator"]["block"] == 0:
-        raise ConfigError("PROMPT_BLOCK_REQUIRED", record)
-    prompt, _ = locator_text(path.read_text(encoding="utf-8"), loc["locator"])
+    figure = image_figures(rows, workline).get((artifact, record)) if kind == "image" else None
+    prompt = registered_prompt(path.read_text(encoding="utf-8"), row, figure)
     guards = [{"path": str(path), "sha256": row["version"]["sha256"]},
               {"path": str(machine), "sha256": row["record_sha256"]}]
     # Guard every registered source, not only the selected prompt, against overwrite.
@@ -411,10 +441,6 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
             raise ConfigError("STALE_STYLE_SOURCE",str(r))
         result["style_source"]=style["source_locator"]|style["version"]
         result["style_inheritance_status"]="RECORD_MATCHED"
-    if kind in ("image","video"):
-        import re
-        if re.search(r"\[REF:|〔|〕|\{\{.*?\}\}|N2D-RECORD",prompt):
-            raise ConfigError("UNRESOLVED_TEMPLATE_SLOT",record)
     if kind == "video":
         result.update(registered_video_payload(row,rows,data,prompt, diagnostics,
                                                decisions=state.get("decisions", []), state=state))

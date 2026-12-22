@@ -465,6 +465,97 @@ class P12DeliverableContractTests(unittest.TestCase):
         self.state = build(self.root)
         self.config = self.root / "production-project.json"
 
+    def test_p10_image_release_uses_real_blocks_and_recovers_same_line(self):
+        from production_validation import validate_configured
+        from production_compile import compile_registered
+        from test_production_acceptance_gates_728 import user_decision
+
+        state_path = self.root / "production-state.json"
+        cfg = config_dict()
+        cfg["scope"]["authorization_note"] = "fixture P10"
+        cfg["production_spec"] = {"aspect_ratio": "9:16", "medium": "live_action"}
+        self.config.write_text(json.dumps(cfg))
+        state = self.state
+        state["artifacts"] = [a for a in state["artifacts"] if a["phase_anchor"] == "N2D-P10"]
+        state["decisions"] = [
+            user_decision(k, k, v, {"project": PROJECT}) for k, v in
+            (("authorization", "fixture P10"), ("scope", "all"), ("production_requirements", cfg["production_spec"]))]
+        scene = next(a for a in state["artifacts"] if a["artifact_id"] == "p10-scenes")
+
+        def locate(art, block):
+            def edit(obj):
+                for r in obj["records"]:
+                    if r["kind"] == "image_target":
+                        r["locator"]["block"] = block
+            _mutate_pair(self.root, art, edit)
+
+        def checks():
+            state_path.write_text(json.dumps(state))
+            before = {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+            result = validate_configured(self.config, "production", "P10", WL)
+            self.assertEqual(before, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
+            return result["checks"]
+
+        def accept():
+            candidate = deepcopy(state)
+            candidate["phases"][0].update(lifecycle="accepted", review_status="accepted")
+            path = self.root / "candidate.json"
+            path.write_text(json.dumps(candidate))
+            return run_cli("update-state", "--config", self.config, "--input", path, "--apply")
+
+        for art in state["artifacts"]:
+            if art is not scene:
+                locate(art, 1)
+        bad = [c for c in checks() if c["status"] != "PASS"]
+        self.assertEqual([(c["record_id"], c["diagnostic"]["code"]) for c in bad],
+                         [("SCENE-1-T", "PROMPT_BLOCK_REQUIRED")])
+        self.assertEqual(bad[0]["figure_number"], 1)
+        before = state_path.read_bytes()
+        refusal = json.loads(accept().stdout)
+        self.assertEqual(refusal["code"], "ACCEPTANCE_GATE_FAILED")
+        self.assertIn("SCENE-1-T:PROMPT_BLOCK_REQUIRED", str(refusal))
+        self.assertEqual(before, state_path.read_bytes())
+        locate(scene, 2)
+        with self.assertRaises(ConfigError) as error:
+            checks()
+        self.assertEqual(error.exception.code, "INVALID_LOCATOR")
+        locate(scene, 1)
+        people = next(a for a in state["artifacts"] if a["artifact_id"] == "p10-protagonists")
+        def change_heading(heading):
+            _mutate_pair(self.root, people, lambda obj: obj["records"][1]["locator"].update(heading=heading))
+        change_heading("图3｜周砚｜四格身份母版")
+        wrong = next(c for c in checks() if c.get("record_id") == "CHAR-1-T")
+        self.assertEqual(wrong["diagnostic"]["code"], "IMAGE_FIGURE_MISMATCH")
+        with self.assertRaises(ConfigError) as error:
+            compile_registered("image", self.config, WL, "p10-protagonists", "CHAR-1-T")
+        self.assertEqual(error.exception.code, "IMAGE_FIGURE_MISMATCH")
+        change_heading("图2｜林晚｜四格身份母版")
+        good = checks()
+        self.assertTrue(all(c["status"] == "PASS" for c in good), good)
+        images = [c for c in good if c["id"] == "P10_IMAGE_PROMPT"]
+        self.assertEqual(sorted(c["figure_number"] for c in images), [1, 2, 3, 4])
+        for image in images:
+            result, _ = compile_registered("image", self.config, WL, image["source"]["artifact_id"],
+                                           image["record_id"])
+            self.assertIn("16:9", result["prompt"])
+        proc = accept()
+        self.assertEqual(proc.returncode, 0, proc.stdout)
+        self.assertEqual(json.loads(state_path.read_text())["phases"][0]["lifecycle"], "accepted")
+
+        cfg["production_spec"].update(aspect_ratio="16:9", medium="animation_2d")
+        self.config.write_text(json.dumps(cfg))
+        mismatch = next(c for c in checks() if c["id"] == "P10_STYLE_MEDIUM")
+        self.assertEqual(mismatch["diagnostic"]["code"], "STYLE_MEDIUM_MISMATCH")
+        style = next(a for a in state["artifacts"] if a["artifact_id"] == "p10-style")
+        def switch_style(obj):
+            obj["records"][0]["data"]["style_ref"] = {
+                "id": "29", "version": "1", "confirmation_source": "用户确认二维新版本"}
+        text = (self.root / style["path"]).read_text(encoding="utf-8").replace("真人实景写实", "二维动画")
+        _mutate_pair(self.root, style, switch_style, text)
+        self.assertEqual(next(c for c in checks() if c["id"] == "P10_STYLE_MEDIUM")["status"], "PASS")
+        state["decisions"].pop()
+        self.assertEqual(next(c for c in checks() if c["id"] == "P10_STYLE_MEDIUM")["status"], "UNVERIFIED")
+
     def compile_video(self, expected=0):
         proc = run_cli("compile", "video", "--config", self.config, "--workline", WL,
                        "--artifact", "p12-video", "--record", "SEG000001")

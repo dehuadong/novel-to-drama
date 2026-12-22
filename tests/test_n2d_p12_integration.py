@@ -252,7 +252,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             _write_pair(self.root,"P12","reference_plan","p12-reference-plan","SC000001-wiring.md",[plan_rec],_wiring_markdown(prompt0,refs),revision="plan-r1"),
             _write_pair(self.root,"P12","generation_segments","p12-segments","SC000001-video.md",[rec("SEG000001","generation_segment",seg_data)],"## SEG000001\n\n"+chr(96)*3+"text\n"+prompt0+"\n"+chr(96)*3+"\n",revision="segment-r1"),
             pair(self.root,"P10","asset_supplement","other-line-assets","characters/protagonists.md",[asset("CHAR-001",["other-line"])],revision="other-r1",wl="line-b")]
-        style_rec=rec("STYLE-FIXTURE","style",{"style_ref":{},"slot_decisions":[]})
+        style_rec=rec("STYLE-FIXTURE","style",{"style_ref":{"id":"01","version":"1","branch":"live_action","confirmation_source":"用户确认真人风格测试样例"},"slot_decisions":[]})
         style_art=pair(self.root,"P10","style_baseline","p10-style","style.md",[style_rec])
         previs_art=_previs_artifact(self.root,prompt0,segment["segment"]["style_ref"],segment["segment"]["shot_map"])
         artifacts.extend([style_art,previs_art])
