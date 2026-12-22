@@ -62,7 +62,7 @@ def video_release_checks(config_path, data, workline, phase, *, state=None):
         from production_decisions import require_video_model_decision
         try:
             selection = resolve_video_model(project_config=data)
-            require_video_model_decision(data, (state or {}).get("decisions", []))
+            require_video_model_decision(data, (state or {}).get("decisions", []), workline=workline, state=state)
         except ConfigError as exc:
             checks.append({"id": "VIDEO_MODEL_CONFIRMED", "status": "FAIL",
                            "diagnostic": {"code": exc.code, "detail": str(exc)}})
@@ -192,20 +192,22 @@ def _scope_ref_key(refs):
 
 def storyboard_acceptance_checks(data, state, workline, rows):
     """Check the recorded P11 delivery decision and per-kind panel scope coverage."""
-    from production_decisions import decision_for
-    decision = decision_for(state.get("decisions", []), "storyboard_artifact",
-                            {"project": data["production_project_id"], "phase": "P11", "workline": workline})
+    from production_decisions import decision_for, phase_scope
+    target = phase_scope(data, state, "P11", workline)
+    decisions = state.get("decisions", [])
+    decision = decision_for(decisions, "storyboard_artifact", target)
     if decision is None:
+        identity = {k: target[k] for k in ("project", "workline", "phase")}
+        if any(d["key"] == "storyboard_artifact" and "revision" in d["scope"]
+               and all(d["scope"].get(k) == v for k, v in identity.items())
+               and d["scope"]["revision"] != target["revision"] for d in decisions):
+            return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
+                     "diagnostic": {"code": "STORYBOARD_DECISION_REVISION_STALE",
+                                    "detail": "no applicable confirmation for this P11 revision"}}]
         return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "UNVERIFIED",
                  "diagnostic": {"code": "STORYBOARD_DECISION_REQUIRED",
                                 "detail": "a source=user storyboard_artifact decision for this project/phase/workline is required"}}]
     value = decision.get("value")
-    phase_record = next((item for item in state.get("phases", []) if item.get("phase") == "P11"), {})
-    scoped_revision = (decision.get("scope") or {}).get("revision")
-    if scoped_revision is not None and scoped_revision != phase_record.get("revision"):
-        return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
-                 "diagnostic": {"code": "STORYBOARD_DECISION_REVISION_STALE",
-                                "detail": "the recorded storyboard_artifact decision predates the current phase revision"}}]
     if value is None or value == "withdrawn" or (isinstance(value, dict) and value.get("status") == "withdrawn"):
         return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "UNVERIFIED",
                  "diagnostic": {"code": "STORYBOARD_DECISION_REQUIRED",
@@ -306,19 +308,21 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
         checks.append({"id": "SCRIPT_INPUT", "status": "PASS" if script.stat().st_size else "FAIL",
                        "path": str(script)})
         # Authorization and scope are user decisions, not inferred from truthy config text.
-        from production_decisions import decision_for
+        from production_decisions import decision_for, phase_scope
         decision_values = {"scope": data["script_input"]["scope"],
                            "production_requirements": data["production_spec"],
                            "authorization": data["scope"].get("authorization_note")}
+        target = phase_scope(data, state, phase, workline)
         for key, value in decision_values.items():
-            decision = decision_for(state.get("decisions", []), key,
-                                    {"project": data["production_project_id"]})
+            actual = dict(target, revision=data["script_input"]["revision"]) if key == "scope" else target
+            decision = decision_for(state.get("decisions", []), key, actual)
             if value and decision is not None and decision.get("value") == value:
                 checks.append({"id": key.upper(), "status": "PASS"})
             else:
                 checks.append({"id": key.upper(), "status": "UNVERIFIED",
                                "diagnostic": {"code": "USER_DECISION_RECORD_REQUIRED",
-                                              "detail": key + " requires a matching source=user decision record"}})
+                                              "detail": key + " requires a matching source=user decision record",
+                                              "expected_scope": actual}})
     if project_manifest is not None or paired_artifacts is not None:
         if (part != "production" or not workline or not workline.strip() or workline == "shared"
                 or not project_manifest or not paired_artifacts or any(not key.strip() for key in paired_artifacts)):

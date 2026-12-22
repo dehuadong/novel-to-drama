@@ -836,6 +836,27 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.assertEqual(proc.returncode, code, proc.stdout + proc.stderr)
         return json.loads(proc.stdout)
 
+    def test_video_decision_consumer_scope_and_recovery(self):
+        self.configure_video_model("seedance25")
+        path = self.root / "production-state.json"
+        state = json.loads(path.read_text())
+        next(p for p in state["phases"] if p["phase"] == "P12")["revision"] = "r2"
+        decision = state["decisions"][0]
+        data = segment_payload()
+        del data["segment"]["model_key"]
+        for line, revision, allowed in (("line-b", "r2", False), ("line-a", "r1", False),
+                                        ("line-a", "r2", True)):
+            decision["scope"].update(workline=line, revision=revision)
+            path.write_text(json.dumps(state), encoding="utf-8")
+            snapshot = path.read_bytes()
+            for name in ("N2D-P12-T01", "N2D-P14-T04"):
+                task = self.invoke_cli("task", name, "--config", self.config, "--workline", "line-a")
+                self.assertEqual(json.loads(task.stdout)["status"], "OK" if allowed else "NEEDS_DECISION")
+            for operation in (("compile", "video"), ("video-check",)):
+                proc = self.registered_video_cli(operation, data)
+                self.assertEqual(json.loads(proc.stdout)["status"], "OK" if allowed else "NEEDS_DECISION")
+            self.assertEqual(snapshot, path.read_bytes())
+
     def test_project_model_inheritance_across_all_three_entries(self):
         from production_resources import model_capability
         data = segment_payload()

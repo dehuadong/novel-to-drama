@@ -497,7 +497,7 @@ def match_video_requirements(requirements, capabilities, *, source="task_context
             "checks": checks, "diagnostics": diagnostics}
 
 
-def resolve_video_payload(payload, *, project_config=None, decisions=None):
+def resolve_video_payload(payload, *, project_config=None, decisions=None, state=None, workline=None):
     """Inherit a model into an ephemeral segment, never into the caller's source data."""
     segment = payload.get("segment")
     if not isinstance(segment, dict):
@@ -508,7 +508,7 @@ def resolve_video_payload(payload, *, project_config=None, decisions=None):
                                     project_config=project_config)
     if project_config is not None and isinstance((project_config.get("production_spec") or {}).get("video_model"), dict):
         from production_decisions import require_video_model_decision
-        require_video_model_decision(project_config, decisions)
+        require_video_model_decision(project_config, decisions, workline=workline, state=state)
     if selection["key"] is not None:
         payload = {**payload, "segment": {**segment, "model_key": selection["key"]}}
     # Compiled/checked delivery metadata needs provenance, not a second stored capability record.
@@ -534,7 +534,7 @@ def _capacity_review_resources(match):
     return list(dict.fromkeys(resources))
 
 
-def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=None, decision_scope=None):
+def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=None, decision_scope=None, state=None):
     entries = index(root, "task-definitions.json", "tasks")
     if task_id not in entries:
         if isinstance(task_id, str) and task_id.endswith("#N2D-P10-T01") and "N2D-P10-T01" in entries:
@@ -583,11 +583,11 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     # covers invocations without a project config: a direct boolean in
     # --context is never sufficient user-confirmation evidence.
     if task_id == "N2D-P11-T04" and (project_config is not None or decisions is not None or decision_scope is not None):
-        from production_decisions import decision_for
-        scope_filter = {"phase": "P11"}
+        from production_decisions import decision_for, phase_scope, standalone_storyboard_scope
         if project_config is not None:
-            scope_filter["project"] = project_config.get("production_project_id")
-        scope_filter.update(decision_scope or {})
+            scope_filter = phase_scope(project_config, state or {}, "P11", (decision_scope or {}).get("workline"))
+        else:
+            scope_filter = decision_scope or standalone_storyboard_scope(decisions or [])
         decision = decision_for(decisions or [], "storyboard_artifact", scope_filter)
         value = decision.get("value") if decision is not None else None
         choice = value.get("storyboard_artifact") if isinstance(value, dict) else value
@@ -618,7 +618,8 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
             raise ConfigError("NEEDS_DECISION", "video_model: record the user-confirmed project model in production_spec.video_model")
         if project_config is not None:
             from production_decisions import require_video_model_decision
-            require_video_model_decision(project_config, decisions)
+            require_video_model_decision(project_config, decisions, state=state,
+                                         workline=(decision_scope or {}).get("workline"))
         model_result["adapter_selection"] = selection
         model_result["capacity_match"] = match_video_requirements(
             context.get("video_requirements", {}), selection["capabilities"], model_key=selection["key"])

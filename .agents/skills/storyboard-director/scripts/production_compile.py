@@ -257,7 +257,7 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
     raise ConfigError("UNSUPPORTED_COMPILE_KIND", str(kind))
 
 
-def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *, decisions=None):
+def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *, decisions=None, state=None):
     """Build the existing segment validation input from the single registered wiring record.
 
     Prompt text stays in the selected Markdown block: no copied sections or JSON prompt.
@@ -276,7 +276,7 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *,
     segment = {**p, "reference_plan": plan["reference_plan"], "reference_bindings": plan["reference_bindings"]}
     selection = resolve_video_model(segment.get("model_key"), explicit_source="segment_explicit", project_config=data)
     if isinstance((data.get("production_spec") or {}).get("video_model"), dict):
-        require_video_model_decision(data, decisions)
+        require_video_model_decision(data, decisions, workline=row["scope"].get("workline"), state=state)
     if selection["key"] is not None:
         segment["model_key"] = selection["key"]
     elif segment.get("model_key") is None:
@@ -419,7 +419,7 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
             raise ConfigError("UNRESOLVED_TEMPLATE_SLOT",record)
     if kind == "video":
         result.update(registered_video_payload(row,rows,data,prompt, diagnostics,
-                                               decisions=state.get("decisions", [])))
+                                               decisions=state.get("decisions", []), state=state))
         from production_video import validate_registered_delivery
         result["p12_contract"] = validate_registered_delivery(
             root, data, state, workline, row, prompt, rows, script_record.get("content"))
