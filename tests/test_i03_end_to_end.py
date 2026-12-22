@@ -182,7 +182,11 @@ class I03WenxiChainTests(unittest.TestCase):
         request = self.root / "candidate.json"
 
         def attempt(accepted):
+            from test_production_acceptance_snapshot import Publisher
+            publisher = Publisher(self, self.config)
+            self.state.pop("acceptance_ref", None)
             state.write_text(json.dumps(self.state))
+            publisher.adopt(self.state)
             before = state.read_bytes()
             check = json.loads(self.run_cli("check", "--phase", "P14", "--workline", WL,
                                             "--config", self.config).stdout)
@@ -191,8 +195,8 @@ class I03WenxiChainTests(unittest.TestCase):
             candidate = json.loads(before)
             candidate["phases"][-1].update(lifecycle="accepted", review_status="accepted")
             request.write_text(json.dumps(candidate))
-            result = json.loads(self.run_cli("update-state", "--config", self.config,
-                                             "--apply", "--input", request).stdout)
+            result = json.loads(publisher.run("update-state", "--config", self.config,
+                                             "--apply", "--input", request, authorize=True).stdout)
             if accepted:
                 self.assertEqual(result["status"], "OK", result)
                 self.assertEqual(json.loads(state.read_bytes())["phases"][-1]["lifecycle"], "accepted")
