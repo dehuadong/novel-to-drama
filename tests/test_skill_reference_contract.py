@@ -41,6 +41,109 @@ class SkillReferenceContractTests(unittest.TestCase):
         self.assertEqual(errors, [])
         self.assertEqual(VALIDATOR.validate_resource_registry_paths(ROOT), [])
 
+    def test_same_skill_reference_matrix_reads_registered_target(self):
+        owner = "storyboard-director"
+        filename = "p0-production-contract.md"
+        anchor = "N2D-PRODUCTION-DELIVERY-CONTRACT"
+        source = ROOT / ".agents" / "skills" / owner / "references" / filename
+        for prefix in ("", owner + "/"):
+            for template in ("{}", "先读{}后复核"):
+                for name, key, code in (
+                    (filename, anchor, None),
+                    (filename, anchor[:-1] + "X", "REFERENCE_ANCHOR_COUNT_0"),
+                    ("p0-production-contracx.md", anchor, "MISSING_REFERENCE_TARGET"),
+                ):
+                    ref = f"references/{name}#{key}"
+                    with self.subTest(prefix=prefix, template=template, ref=ref):
+                        calls = []
+
+                        def read_target(skill, file):
+                            calls.append((skill, file))
+                            return source.read_text(encoding="utf-8") if file == filename else None
+
+                        errors = VALIDATOR.inspect_reference_text(
+                            owner, "SKILL.md", "说明\n" + template.format(prefix + ref), {owner}, read_target
+                        )
+                        self.assertEqual(calls, [(owner, name)])
+                        target = f"{owner}/references/{name}" + (f"#{key}" if name == filename else "")
+                        self.assertEqual(errors, [f"SKILL.md:2: {code}: {target}"] if code else [])
+
+    def test_unqualified_paths_stay_local_among_mixed_references(self):
+        calls = []
+
+        def read_target(skill, filename):
+            calls.append((skill, filename))
+            if filename == "missing.md":
+                return None
+            return "# REMOTE" if skill == "other" else "# LOCAL"
+
+        text = (
+            "读`references/a.md`，再读other/references/a.md#REMOTE和references/a.md#REMOTE。"
+            "另见 references/missing.md。\n"
+            "项目 06-production-prompts/characters/references/a.md、references/ 目录、references/a.mdx、"
+            "references/a.md.json、references/a.md/child、short-drama-director/references/a.md"
+        )
+        errors = VALIDATOR.inspect_reference_text("local", "SKILL.md", text, {"local", "other"}, read_target)
+        self.assertEqual(calls, [("local", "a.md"), ("other", "a.md"), ("local", "a.md"), ("local", "missing.md")])
+        self.assertEqual(errors, [
+            "SKILL.md:1: REFERENCE_ANCHOR_COUNT_0: local/references/a.md#REMOTE",
+            "SKILL.md:1: MISSING_REFERENCE_TARGET: local/references/missing.md",
+        ])
+
+    def test_qualified_paths_do_not_fall_back_to_source_skill(self):
+        for path, code in (
+            ("unknown/references/a.md#A", "UNKNOWN_SKILL_ID"),
+            ("other/references/a.md", "CROSS_SKILL_ANCHOR_REQUIRED"),
+            ("../other/references/a.md#A", "CROSS_SKILL_RELATIVE_PATH"),
+            (".agents/skills/other/references/a.md#A", "CROSS_SKILL_PHYSICAL_PATH"),
+        ):
+            with self.subTest(path=path):
+                calls = []
+
+                def read_target(skill, filename):
+                    calls.append((skill, filename))
+                    return "# A"
+
+                errors = VALIDATOR.inspect_reference_text("local", "SKILL.md", path, {"local", "other"}, read_target)
+                self.assertEqual(calls, [("other", "a.md")] if code == "CROSS_SKILL_ANCHOR_REQUIRED" else [])
+                self.assertEqual(len(errors), 1)
+                self.assertIn(f"SKILL.md:1: {code}:", errors[0])
+
+    def test_relocated_repository_and_cli_recheck_after_repair(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as temp:
+            repo = Path(temp) / "repo"
+            skills = repo / "extensions"
+            skill = skills / "local"
+            (skill / "references").mkdir(parents=True)
+            entry = skill / "SKILL.md"
+            target = skill / "references" / "rules.md"
+            header = "---\nname: local\n---\n"
+            command = [sys.executable, str(VALIDATOR_PATH), "--repo", str(repo), "--skills-dir", str(skills)]
+            for source in (entry, skill / "references" / "method.md"):
+                entry.write_text(header, encoding="utf-8")
+                prefix = header if source == entry else ""
+                source.write_text(prefix + "查references/rules.md#RULE再继续", encoding="utf-8")
+                location = f"{source.relative_to(repo).as_posix()}:{len(prefix.splitlines()) + 1}"
+                for body, code in (
+                    ("# RULE", None),
+                    ("# OTHER", "REFERENCE_ANCHOR_COUNT_0"),
+                    (None, "MISSING_REFERENCE_TARGET"),
+                    ("# RULE\n# RULE", "REFERENCE_ANCHOR_COUNT_2"),
+                    ("# RULE", None),
+                ):
+                    with self.subTest(source=source, body=body):
+                        if body is None:
+                            target.unlink()
+                        else:
+                            target.write_text(body, encoding="utf-8")
+                        ref = "local/references/rules.md" + ("#RULE" if body else "")
+                        expected = [f"{location}: {code}: {ref}"] if code else []
+                        self.assertEqual(VALIDATOR.validate_repository(repo, skills), expected)
+                        result = subprocess.run(command, cwd=temp, capture_output=True, text=True)
+                        self.assertEqual(result.returncode, int(bool(code)), result.stdout + result.stderr)
+                        self.assertEqual(result.stdout.splitlines()[:-1], expected)
+
     def test_negative_fixtures_report_each_boundary_with_source_line(self):
         fixtures = json.loads((ROOT / "tests/fixtures/skill_reference_policy_cases.json").read_text(encoding="utf-8"))
         known = set(fixtures["known_skills"])

@@ -8,7 +8,12 @@ from pathlib import Path
 SKILL_NAME = re.compile(r"(?m)^name: ([a-z0-9-]+)$")
 RELATIVE_CROSS_SKILL = re.compile(r"(?<![A-Za-z0-9_.-])(?:\.\./)+(?P<target>[a-z0-9-]+)/(?:references/|SKILL\.md)")
 PHYSICAL_CROSS_SKILL = re.compile(r"\.agents/skills/(?P<target>[a-z0-9-]+)/(?:references/|SKILL\.md)")
-LOGICAL_REFERENCE = re.compile(r"(?<![A-Za-z0-9_./-])(?P<target>[a-z0-9-]+)/references/(?P<file>[A-Za-z0-9._-]+\.md)(?:#(?P<anchor>[A-Za-z0-9_-]+))?")
+# Match the whole path once so a qualified reference cannot also resolve locally.
+LOGICAL_REFERENCE = re.compile(
+    r"(?<![A-Za-z0-9_./-])(?:(?P<target>[a-z0-9-]+)/)?references/"
+    r"(?P<file>[A-Za-z0-9._-]+\.md)(?![A-Za-z0-9_/-]|\.[A-Za-z0-9_])"
+    r"(?:#(?P<anchor>[A-Za-z0-9_-]+))?"
+)
 LEGACY_ORCHESTRATOR_NAME = "ancient-text-to-drama"
 LEGACY_ORCHESTRATOR_PATH = re.compile(r"(?:\.agents/skills/)?ancient-text-to-drama/(?:references/|scripts/|SKILL\.md)")
 HISTORICAL_SOURCE_NAMESPACES = {"short-drama-director", "sd-combat-engine", "sd-real-engine", "sd-xuanhuan-engine"}
@@ -51,7 +56,8 @@ def inspect_reference_text(source_skill, source_path, text, known_skills, read_t
             if match.group("target") != source_skill:
                 errors.append(f"{source_path}:{number}: CROSS_SKILL_PHYSICAL_PATH: {match.group(0)}")
         for match in LOGICAL_REFERENCE.finditer(line):
-            target, filename = match.group("target"), match.group("file")
+            target = match.group("target") or source_skill
+            filename = match.group("file")
             anchor = match.group("anchor") or ""
             if target not in known_skills:
                 if target not in HISTORICAL_SOURCE_NAMESPACES:
