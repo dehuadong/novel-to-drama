@@ -61,7 +61,84 @@ def anchor_count(text, anchor):
     ))
 
 
+# In the reviewed prose, Chinese characters delimit role names. ASCII identifier
+# characters keep registered anchors and machine keys intact.
+ROLE_TOKEN = re.compile(
+    r"(?<![A-Za-z0-9_-])(?:CAM|BLOCK|ACT|DIR|EDIT|REAL|MARTIAL|FANTASY)(?![A-Za-z0-9_-])"
+)
+METHOD_LINK = re.compile(r"(?P<path>[A-Za-z0-9_./-]+\.md)#(?P<anchor>[A-Za-z0-9_-]+)")
+
+
+def reviewed_reference_errors(source, body, targets):
+    """Check each occurrence, including a bad link next to a correct one."""
+    relative = source.relative_to(SKILL_ROOT)
+    owner = relative.parts[0]
+    registered = {row["anchor"]: row["path"] for row in targets.values() if row.get("anchor")}
+    errors = []
+    for number, line in enumerate(body.splitlines(), 1):
+        location = f"{relative.as_posix()}:{number}"
+        for token in ROLE_TOKEN.finditer(line):
+            errors.append(f"{location}: standalone role: {token.group()}")
+        for link in METHOD_LINK.finditer(line):
+            path, anchor = link.group("path", "anchor")
+            target = registered.get(anchor)
+            if not target:
+                # Some entry headings are not registry resources. The existing
+                # cross-skill resolver checks them against the actual SKILL.md.
+                if "/" not in path and path != "SKILL.md":
+                    sibling = source.with_name(path)
+                    if not sibling.is_file() or anchor_count(sibling.read_text(encoding="utf-8"), anchor) != 1:
+                        errors.append(f"{location}: unresolved local anchor: {link.group()}")
+                continue
+            expected = target
+            if target.startswith(owner + "/"):
+                expected = target.removeprefix(owner + "/")
+                if source.parent.name == "references":
+                    expected = expected.removeprefix("references/")
+            if path != expected:
+                errors.append(f"{location}: reference path: {link.group()} expected {expected}#{anchor}")
+    return errors
+
+
 class P11CrossSkillReferencePolicyTests(unittest.TestCase):
+    def test_reviewed_methods_reject_redundant_paths_and_chinese_role_shorthand(self):
+        registry = SKILL_ROOT / "storyboard-director/references/resource-registry.json"
+        targets = {r["id"]: r for r in json.loads(registry.read_bytes())["resources"]}
+        camera = SKILL_ROOT / targets["n2d-p11-cam-m04"]["path"]
+        crowd = SKILL_ROOT / targets["n2d-p11-block-m04"]["path"]
+        optics = targets["n2d-p11-cam-m03"]
+        full = f"{optics['path']}#{optics['anchor']}"
+        local = full.split("/")[-1]
+        for source, text, expected in (
+            (camera, full, ["reference path"]),
+            (camera, "CAM负责摄影投影", ["standalone role"]),
+            (camera, f"{full}，CAM负责摄影投影", ["standalone role", "reference path"]),
+            (crowd, "ACT负责处理", ["standalone role"]),
+            (crowd, "EDIT负责处理", ["standalone role"]),
+            (crowd, "BLOCK负责处理", ["standalone role"]),
+            (camera, f"读 `{local}`，又读 `{full}`", ["reference path"]),
+            (camera, f"references/{local}", ["reference path"]),
+            (camera, f"{local}X", ["unresolved local anchor"]),
+            (crowd, f"acting-performance-design/references/{local}", ["reference path"]),
+            (crowd, "退给ACT处理（EDIT）→CAM/BLOCK", ["standalone role"] * 4),
+        ):
+            with self.subTest(source=source, text=text):
+                issues = reviewed_reference_errors(source, "说明\n" + text, targets)
+                prefix = f"{source.relative_to(SKILL_ROOT).as_posix()}:2: "
+                self.assertEqual(len(issues), len(expected), issues)
+                for issue, category in zip(issues, expected):
+                    self.assertTrue(issue.startswith(f"{prefix}{category}:"), issue)
+
+        for source, text in (
+            (camera, f"焦点变化时读 `{local}`，由摄影负责。"),
+            (camera, "N2D-P11-CAM-M03、n2d-p11-cam-m03、camera_focus、CAM_MODE"),
+            (camera.parent.parent / "SKILL.md", f"读 references/{local}"),
+            (SKILL_ROOT / "acting-performance-design/SKILL.md", full),
+            (crowd, "表演、剪辑与场面调度分别复核，保留 N2D-P11-BLOCK-M04。"),
+        ):
+            with self.subTest(source=source, text=text):
+                self.assertEqual(reviewed_reference_errors(source, text, targets), [])
+
     def test_block_delivery_binds_the_actual_templates_and_evidence(self):
         folder = SKILL_ROOT / "scene-blocking-design"
         registry = json.loads((SKILL_ROOT / "storyboard-director/references/resource-registry.json")
@@ -90,6 +167,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
         for filename, required in bindings.items():
             path = folder / filename
             body = path.read_text(encoding="utf-8")
+            self.assertEqual(reviewed_reference_errors(path, body, targets), [])
             for rid in required:
                 target = targets[rid]
                 source = (SKILL_ROOT / target["path"]).read_text(encoding="utf-8")
@@ -108,6 +186,7 @@ class P11CrossSkillReferencePolicyTests(unittest.TestCase):
         for number, links in links_by_method.items():
             source = targets[f"n2d-p11-cam-m{number:02d}"]
             body = (SKILL_ROOT / source["path"]).read_text(encoding="utf-8")
+            self.assertEqual(reviewed_reference_errors(SKILL_ROOT / source["path"], body, targets), [])
             for key in ["n2d-p11-tpl-shot", *(f"n2d-p11-cam-m{i:02d}" for i in links)]:
                 target = targets[key]
                 path = SKILL_ROOT / target["path"]
