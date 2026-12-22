@@ -260,6 +260,26 @@ class PromptReferences(unittest.TestCase):
         with self.assertRaises(ConfigError):
             compile_prompt("image", data)
 
+    def test_disguise_reuses_wearers_board_not_the_person_impersonated(self):
+        from production_compile import compile_prompt
+        from production_state import ConfigError
+        master = dict(asset="portrait", role="identity", template_id="CHAR-4",
+                      identity_id="wearer", status="planned")
+        values = dict(changes="仅加一件青色雨披。", composition="全身入画，肩部搭扣可见。")
+        for template, code in (("CHAR-4", "DERIVATIVE_MASTER_REQUIRED"), ("CHAR-8", "IDENTITY_MASTER_REQUIRED")):
+            payload = dict(schema_version=1, template_id=template, identity_id="wearer",
+                           creation_mode="derivative", values=values)
+            with self.subTest(template=template):
+                other = dict(master, identity_id="impersonated")
+                with self.assertRaises(ConfigError) as error:
+                    compile_prompt("image", dict(payload, references=[other]))
+                self.assertEqual(error.exception.code, code)
+                result = compile_prompt("image", dict(payload, references=[master]))
+                self.assertIn("青色雨披", result["prompt"])
+                self.assertIn("#FFFFFF", result["prompt"])
+                self.assertNotRegex(result["prompt"], "wearer|impersonated|替身|planned")
+                self.assertEqual(result["references"], [master])
+
     def test_detail_board_identity_master_contract(self):
         from production_compile import compile_prompt
         from production_templates import compile_template

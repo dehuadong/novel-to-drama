@@ -38,6 +38,36 @@ class TemplateTests(unittest.TestCase):
                         self.assertEqual(prompt.count("同源探针"), 1)
                         self.assertNotRegex(prompt, r"@\w|〔|〕")
 
+    def test_group_scale_change_without_costume_change(self):
+        from production_compile import compile_prompt
+        from production_templates import compile_template
+        from production_state import ConfigError
+        slots = [s["name"] for s in compile_template("GROUP-3")["slots"]]
+        source = ["写实", "灰墙背景和柔光", "古代驿卒，青布短衣，束髻布鞋",
+                  "成年男女，脸型和体态各异", "整装待值"]
+        common = dict(schema_version=1, template_id="GROUP-3", asset_id="couriers")
+        for size in ("三人", "十二人"):
+            values = dict(zip(slots, source + [size], strict=True))
+            base = compile_prompt("image", dict(common, values=values))["prompt"]
+            self.assertIn("右格实际规模为" + size, base)
+            self.assertIn("青布短衣", base)
+        master = dict(asset="team", role="structure", status="planned",
+                      template_id="GROUP-3", asset_id="couriers")
+        values = dict(changes="只扩大队伍规模，制式不变。", group_size="右格共二十人。",
+                      composition="右格分两列，远景保留全部成员。")
+        request = dict(common, creation_mode="derivative", values=values, references=[master])
+        result = compile_prompt("image", request)
+        self.assertEqual(result["master_dependency_status"], "DECLARED_ONLY")
+        for body in (base, result["prompt"]):
+            self.assertRegex(body, r"中格：3至5名[^。]*不超过群体总人数")
+            self.assertNotIn("#FFFFFF", body)
+        self.assertIn("右格共二十人", result["prompt"])
+        self.assertNotRegex(result["prompt"], "青布短衣|十二人|改穿")
+        with self.assertRaises(ConfigError) as error:
+            compile_prompt("image", dict(request, values=dict(values, group_size="")))
+        self.assertEqual(error.exception.code, "INVALID_DERIVATIVE_VALUES")
+        self.assertEqual(compile_prompt("image", request), result)
+
     def test_group_layout_scope_and_recovery(self):
         from unittest.mock import patch
         from production_compile import compile_prompt

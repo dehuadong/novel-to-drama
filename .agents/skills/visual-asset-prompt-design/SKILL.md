@@ -42,12 +42,13 @@ P10-T01 必须先完成剧本/资产盘点和视觉需求提取。核获准剧�
 输出：继承时给出已核基准、适用范围及变更项。选型时交剧本视觉需求画像、完整卡片适配证据、专业建议及待裁定项，确认后交正式基准。
 ### N2D-P10-T03 人物资产提示词
 
-人物出图前按 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER 核对全批登记，缺号先补登。
+按 `references/image-prompt-delivery.md#N2D-P10-FIGURE-REGISTER` 核全批登记，缺号先补登。必读 `references/visual-style-and-character-assets.md#N2D-P10-M02` 区分可见个体、造型与群体，遮名比对。按 `references/visual-style-and-character-assets.md#N2D-P10-M09` 和 `references/style-library-translation.md#N2D-STYLE-TRANSLATE` 继承已确认风格。
 
-资源装配选择 character_board=char-8 时须提供 identity_master_state=existing 或 planned；不要求真实图像已生成。planned 表示本次需设计四格身份母版，必须同时装配 `visual-asset-prompt-design/references/asset-image-layout-and-purity.md#N2D-P10-TPL-CHAR-4`；existing 表示已有身份母版定义，不等于真实参考图已提供，实际引用状态按 `visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07` 独立判断。
+按 `references/asset-image-layout-and-purity.md#N2D-P10-M03` 选板。身份母版用 N2D-P10-TPL-CHAR-4（16:9横版四格）。确需眉眼、发丝、手部或衣料等细节才追加 N2D-P10-TPL-CHAR-8（3:2横版八格）。人物板及变体固定纯白无缝背景（#FFFFFF）、均匀中性棚拍照明，八格右侧五个细节位固定。不询问用户，不从参考图或风格卡改色/改光。
 
-
-读取 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE），按人物对象转译。调用 `references/visual-style-and-character-assets.md` N2D-P10-M02、N2D-P10-M09 完成人物分类、辨识、身份母版与造型变体；调用 `references/asset-image-layout-and-purity.md` N2D-P10-M03 确定版式。人物四格身份母版固定为16:9横版四格，八格仅按需追加且固定为3:2横版八格；四格、八格及人物变体一律使用纯白无缝背景（#FFFFFF）和均匀中性棚拍照明。背景、照明及八格右侧五个细节内容位是模板固定项，不是风格或项目选型，不询问用户，不从参考图或风格卡改色/改光。人物换装、年龄/状态变体必须读取 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，按对应案例编译成可直接复制投喂的完整差异正文；图像输入侧接线、引用状态及三层交付按 `references/image-prompt-delivery.md` N2D-P10-M07 执行。人物身份母版默认使用 N2D-P10-TPL-CHAR-4 四格；只有需要表现发丝、五官局部、手部、衣料/配饰等细节时，才额外使用 N2D-P10-TPL-CHAR-8 八格细节板。八格不是身份母版的备选方案，也不得因方便而将所有人物默认制作八格。当本批为三人及以上、需跨镜辨识且统一外观制式的固定群体制作群像板时，必须调用 N2D-P10-TPL-GROUP-3 与 `references/scene-prop-vfx-assets.md` N2D-P10-M06；本批只有独立人物母版或普通人物组合且不制作群像板时，不调用群像模板；最后调用 `references/image-prompt-delivery.md` N2D-P10-M07 交付独立完整提示词。
+选 character_board=char-8 必填 identity_master_state。existing 核同一身份已有四格定义，planned 同时装配并先写四格。缺定义先查登记，获权才补写，未生成图片也可计划引用。
+三人及以上、统一制式且需跨镜辨识的固定群体建板时填 group_board=true，必读 `references/scene-prop-vfx-assets.md#N2D-P10-M06` 与 N2D-P10-TPL-GROUP-3。普通人物组合不套群像板。单镜人数变化不另建板。同群体另出规模或构图变体仍属衍生，不据此填 appearance_variant=true，未装配 N2D-P10-M10 用 `resource n2d-p10-m10` 补读。
+人物换装、年龄或状态变体及群像衍生必读 `references/master-reference-derivative-prompt-examples.md#N2D-P10-M10`，写完整差异正文。按 `references/image-prompt-delivery.md#N2D-P10-M07` 核图外接线、引用状态及三层交付。
 
 输入：storyboard-director 的 P0-B 确认的独立制作配置、当前工作线及获准剧本；继承本任务实际依赖的已完成成果。
 输出：人物及适用群像独立提示词。
@@ -140,7 +141,7 @@ N2D-P10-T02 至 N2D-P10-T05 涉及风格选型、转译、局部修订或验收�
 
 人物板、群像板、场景图与道具图按所选模板读取，白模模板与共用依赖必须一并读取。以 `@layout` 开头的围栏是装配源码，基础稿与衍生稿均只复制编译结果的 prompt。核对实际正文是否呈现共用要求、所选模式及本次对象事实。缺片段、登记不一致或残留指令时回模板维护方，禁止用变量补写固定项或退回旧稿。变更后按原模式和目标复验摘要与正文，保留版本证据。
 
-制作或验收群像板填 `group_board=true`，按 N2D-P10-M06 核实群体身份、目标和衍生依据。本批有换装等造型变体（含群体持续外观变化）填 `appearance_variant=true`，否则填 false。仅规模或构图变化不算造型变体。衍生稿仍须完整读取 N2D-P10-M10。
+制作或验收群像板填 `group_board=true`，按 N2D-P10-M06 核群体与规模。换装等持续造型变化填 `appearance_variant=true`，仅改规模或构图填 false。衍生仍必读 N2D-P10-M10，未返回用 `resource n2d-p10-m10` 补读。
 
 道具按已确认的中性背景与照明核对参考，不继承冲突的布景或剧情光。道具四格仅在背面有关键叙事信息时替换一个非必要视图。基础稿用模板返回的中文可选槽，衍生稿用输入顶层 `back_view_slot`，只填“右上”或“左下”，默认省略。不得混用；保留左上正面与右下特写，核对四格同一实体、同一状态以及实际铭文，管理标签留在图外。
 
