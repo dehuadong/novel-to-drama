@@ -507,6 +507,19 @@ class P10Resources(unittest.TestCase):
                 with self.subTest(task=key, missing=flag), self.assertRaises(ConfigError):
                     task(key, context=ctx)
 
+    def test_inventory_to_image_block_method_is_assembled(self):
+        for key, rid, terms in [
+            ("N2D-P10-T01", "n2d-p10-m01", ("required_assets --at", "两位主角计2", "同人多图只计1")),
+            ("N2D-P10-T05", "n2d-p10-figure-register", ("类别相对路径和完整目标标题",)),
+            ("N2D-P10-T05", "n2d-p10-m07", ("image_target_ref", "source_locator.path", "实体章节可用 block=0",
+                                            "block=1", "逐字比对该块", "拒绝悬空或停用图号")),
+        ]:
+            rows = task(key, context=p10_context(key))["resources"]
+            body, = [r["content"] for r in rows if r["id"] == rid]
+            self.assertEqual(body, resource(rid)["content"])
+            for term in terms:
+                self.assertIn(term, body)
+
     def test_figure_register_is_separate_from_delivery_and_style(self):
         rid = "n2d-p10-figure-register"
         rules = resource(rid)["content"]

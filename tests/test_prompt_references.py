@@ -162,6 +162,21 @@ class PromptReferences(unittest.TestCase):
         self.assertEqual(self.image_cli(data)["style_translation"]["status"], "EVIDENCE_MISSING")
         self.assertEqual(self.image_cli(dict(data, style_translation=items))["style_translation"]["status"], "EVIDENCE_MATCHED")
 
+    def test_external_image_mapping_without_inline_id(self):
+        prompt = "保持参考人物的面貌和发型，外衣换成靛青棉衫。"
+        ref = dict(asset="CHAR-1", role="identity", status="planned")
+
+        def failures(**changes):
+            checks = check_prompt_references(prompt, [dict(ref, **changes)])
+            return {c["id"] for c in checks if c["status"] == "FAIL"}
+
+        self.assertEqual(failures(), set())
+        self.assertEqual(failures(status="available", file="portrait.png"), set())
+        self.assertEqual(failures(status="bound", file="portrait.png", slot="2"), set())
+        self.assertEqual(failures(file="portrait.png"), {"PLANNED_NOT_BOUND"})
+        self.assertEqual(failures(status="bound", slot="2"), {"BOUND_METADATA"})
+        self.assertEqual(failures(role=""), {"REFERENCE_RECORD"})
+
     def test_planned_reference(self):
         ref = {"asset": "room", "role": "geometry", "status": "planned"}
         self.assertTrue(all(c["status"] == "PASS" for c in check_prompt_references("空间布局参考[REF:room]", [ref])))
