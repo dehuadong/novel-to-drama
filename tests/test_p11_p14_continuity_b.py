@@ -47,6 +47,16 @@ class SoundBridgeTests(unittest.TestCase):
         result = validate_audio_sources(data, indexed)
         self.assertEqual(result["status"], "OK", result["diagnostics"])
 
+    def test_bridge_uses_registered_segment_fields_without_wrapper(self):
+        data, indexed = bridge_setup()
+        for row in indexed:
+            if row["kind"] == "generation_segment":
+                row["payload"] = dict(row["payload"]["segment"], sound_refs=[])
+        self.assertEqual(validate_audio_sources(data, indexed)["status"], "OK")
+        indexed[-1]["payload"]["planned_generation_duration_ms"] = 1
+        errors = validate_audio_sources(data, indexed)["diagnostics"]
+        self.assertIn("SOUND_BRIDGE_RANGE_OUT_OF_BOUNDS", {d["code"] for d in errors})
+
     def test_missing_endpoint_and_bad_window_are_rejected(self):
         data, indexed = bridge_setup()
         bridge = data["records"][-1]["payload"]["bridge"]
