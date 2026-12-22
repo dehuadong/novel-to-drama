@@ -308,21 +308,21 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
         checks.append({"id": "SCRIPT_INPUT", "status": "PASS" if script.stat().st_size else "FAIL",
                        "path": str(script)})
         # Authorization and scope are user decisions, not inferred from truthy config text.
-        from production_decisions import decision_for, phase_scope
-        decision_values = {"scope": data["script_input"]["scope"],
-                           "production_requirements": data["production_spec"],
-                           "authorization": data["scope"].get("authorization_note")}
-        target = phase_scope(data, state, phase, workline)
-        for key, value in decision_values.items():
-            actual = dict(target, revision=data["script_input"]["revision"]) if key == "scope" else target
-            decision = decision_for(state.get("decisions", []), key, actual)
-            if value and decision is not None and decision.get("value") == value:
+        from production_decisions import project_readiness
+        readiness = project_readiness(data, state, phase, workline)
+        for key in ("scope", "production_requirements", "authorization"):
+            missing = (readiness["unconfirmed_spec"] if key == "production_requirements"
+                       else [key] if key in readiness["missing"] else [])
+            if not missing:
                 checks.append({"id": key.upper(), "status": "PASS"})
-            else:
-                checks.append({"id": key.upper(), "status": "UNVERIFIED",
-                               "diagnostic": {"code": "USER_DECISION_RECORD_REQUIRED",
-                                              "detail": key + " requires a matching source=user decision record",
-                                              "expected_scope": actual}})
+                continue
+            actual = readiness["scope"]
+            if key == "scope":
+                actual = dict(actual, revision=data["script_input"]["revision"])
+            checks.append({"id": key.upper(), "status": "UNVERIFIED",
+                           "diagnostic": {"code": "USER_DECISION_RECORD_REQUIRED",
+                                          "detail": key + " requires matching user evidence for " + ", ".join(missing),
+                                          "expected_scope": actual, "missing": missing}})
     if project_manifest is not None or paired_artifacts is not None:
         if (part != "production" or not workline or not workline.strip() or workline == "shared"
                 or not project_manifest or not paired_artifacts or any(not key.strip() for key in paired_artifacts)):

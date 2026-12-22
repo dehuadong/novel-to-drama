@@ -11,7 +11,7 @@
 
 ```bash
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" init --config FILE --input INPUT
-python "<SKILLS_DIR>/storyboard-director/scripts/production.py" init --config FILE --input INPUT --apply
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" init --config FILE --input INPUT --preview-id TOKEN --apply
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" config --config FILE
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P0B-T01
 python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task N2D-P11-T01
@@ -81,9 +81,28 @@ Agent 按上述责任方法和已有版本/记录机制形成经专业判断的�
 
 `init/config/state/update-state/recover` 的 JSON 结果使用 status、result 或 code/message；成功 0，失败 1。初始化和状态更新默认 dry-run，显式 --apply 才写入；recover 只读取配置与状态。其他制作命令保留 scope、input_versions、diagnostics 和 coverage 封套；0 成功、1 错误、2 未决或部分完成。
 
+首次建项把已取得的决定按 production-state.schema.json 的 decisions 数组写入临时输入 ANSWERS。每条保留 decision_id、key、value、scope、source=user、evidence、decided_at、revision。scope 中 project 必须匹配，局部授权不能扩大。先预览，展示实际差异，用户确认后将返回的 preview_id 原样替换 TOKEN 并提交。
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" init --config FILE --input INPUT --decisions ANSWERS
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" init --config FILE --input INPUT --decisions ANSWERS --preview-id TOKEN --apply
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" recover --config FILE
+```
+
+ANSWERS 中 production_requirements 的 value 例如 `{"aspect_ratio":"9:16"}`，仅表示画幅已确认。只建档可省略 --decisions，不会生成用户决定。机械操作 OK 后仍须核 result.readiness 中 missing 与 unconfirmed_spec；NEEDS_DECISION 时只补缺项。预览凭据只校验内容，不能代替用户授权。
+
+尚未开始制作且无产物的项目，用下列命令追加新决定。只填配置中缺失且获项目级确认的画幅、表现形式和授权说明，不替换已有值。预览变化重核，旧工程和已开工项目不得静默改写。
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" update-state --config FILE --complete-spec --input ANSWERS
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" update-state --config FILE --complete-spec --input ANSWERS --preview-id TOKEN --apply
+```
+
+readiness.scope 标识项目、阶段、工作线与阶段修订，resume 记录当前任务与剧本修订。按当前范围核决策与待问键，不能用历史 open_questions 替代重核。
+
 状态中的 accepted 阶段是冻结的验收记录，普通 update-state 不能修改。若用户明确授权撤回或重开，提交的新 state.decisions 必须增加一条 source=user、key=reopen_<PHASE>、scope 含 project 与 phase、value 精确为 `{phase,from:原phase对象,to:新phase对象}` 的决策记录（新 decision_id、evidence 写明用户依据）；update-state 与 staged publish 仅在精确授权时允许该阶段变更，否则返回 ACCEPTED_STATE_CHANGED。
 
-任何新写成 accepted 的阶段都先按真实登记记录重算门禁：`update-state` 用候选状态重跑该阶段检查及其已 accepted 上游，staged publish 在临时发布副本中重跑同一入口；任何非 PASS 检查返回 `ACCEPTANCE_GATE_FAILED` 且不写状态。`state.decisions` 每条记录必须有 decision_id、key、value、scope、source=user、evidence、带时区的 decided_at 与 revision；同 key 按 decided_at 取最新（同刻按记录顺序），值变为空/`withdrawn` 即撤回。`video_model`、`scope/production_requirements/authorization` 与 `storyboard_artifact` 都从这些记录取值；证据字段不能由默认、推测或“继续”代填。
+任何新写成 accepted 的阶段都先按真实登记记录重算门禁：`update-state` 用候选状态重跑该阶段检查及其已 accepted 上游，staged publish 在临时发布副本中重跑同一入口；任何非 PASS 检查返回 `ACCEPTANCE_GATE_FAILED` 且不写状态。`state.decisions` 每条记录必须有 decision_id、key、value、scope、source=user、evidence、带时区的 decided_at 与 revision；同作用域同键按 decided_at 取最新（制作规格逐字段，同刻冲突待核），值变为空/`withdrawn` 即撤回。`video_model`、`scope/production_requirements/authorization` 与 `storyboard_artifact` 都从这些记录取值；证据字段不能由默认、推测或“继续”代填。
 
 `storyboard_artifact` 的 `value=false` 只确认文字分镜，登记中不得有 `storyboard_panels`。`value=true` 时 `value` 必须是 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`；每个已登记分类型面板的 `panel_coverage.decision_ref` 必须等于该 decision_id，`basis` 必须等于已确认 basis，`selection_kind` 与 `scope_refs` 必须与该记录 selections 中的一项精确一致；确认了范围却没有对应面板文件即失败。决策 scope 可含 `revision`；它与当前 P11 阶段 revision 不符，或同 key 出现更晚的撤回记录时，旧确认失效。
 

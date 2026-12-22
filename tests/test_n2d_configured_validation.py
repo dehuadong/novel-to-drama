@@ -29,6 +29,17 @@ class ConfiguredValidationTests(unittest.TestCase):
                 self.assertEqual(by_id[check_id]["diagnostic"]["code"], "USER_DECISION_RECORD_REQUIRED")
             self.assertTrue(all(c["status"] == "PASS" for c in result["checks"]
                                 if c["id"] not in ("SCOPE", "PRODUCTION_REQUIREMENTS", "AUTHORIZATION")))
+            from test_production_acceptance_gates_728 import user_decision
+            state_file = root / data["state_file"]
+            state = json.loads(state_file.read_text())
+            state["open_questions"] = []
+            state["decisions"] = [user_decision("spec", "production_requirements",
+                                                data["production_spec"], {"project": "x"})]
+            state_file.write_text(json.dumps(state))
+            result = validate_configured(config, "production", "P10")
+            requirement = next(c for c in result["checks"] if c["id"] == "PRODUCTION_REQUIREMENTS")
+            self.assertEqual(requirement["status"], "UNVERIFIED")
+            self.assertEqual(requirement["diagnostic"]["missing"], ["aspect_ratio", "medium"])
             self.assertFalse((root / "00-project").exists())
             result = validate_configured(config, "production", "P11", "one")
             self.assertIn("FAIL", [c["status"] for c in result["checks"]])
@@ -42,7 +53,7 @@ class ConfiguredValidationTests(unittest.TestCase):
         root,config=fixture.root,fixture.config
         data=json.loads(config.read_text())
         data["scope"].update(authorization_note="test authorization")
-        data["production_spec"]={"format":"short","video_model":{"model_key":"happywan","source":"confirmed",
+        data["production_spec"]={"format":"short","aspect_ratio":"9:16","medium":"live_action","video_model":{"model_key":"happywan","source":"confirmed",
                                                                 "decision_id":"D-VIDEO-MODEL"}}
         config.write_text(json.dumps(data))
         state_path=root/"production-state.json"
@@ -233,7 +244,7 @@ class ConfiguredValidationTests(unittest.TestCase):
         self.addCleanup(fixture.doCleanups)
         config = json.loads(fixture.config.read_text())
         config["scope"]["authorization_note"] = "test authorization"
-        config["production_spec"] = {"format": "short"}
+        config["production_spec"] = {"format": "short", "medium": "animation_2d", "aspect_ratio": "16:9"}
         fixture.config.write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
         sp = fixture.root / "production-state.json"
         state = json.loads(sp.read_text())

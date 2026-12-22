@@ -154,7 +154,55 @@ def atomic(path, data, *, replace=False):
             temp.unlink(missing_ok=True)
 
 
-def initialize(path, data, apply=False):
+def _refresh_questions(data, state):
+    from production_decisions import project_readiness
+    facts = project_readiness(data, state, state["current_phase"])
+    managed = {"P0-B:" + key for key in ("scope", "authorization", "aspect_ratio", "medium",
+                                          *data["production_spec"])}
+    questions = [q for q in state["open_questions"] if q not in managed]
+    state["open_questions"] = questions + ["P0-B:" + key for key in
+                                          facts["missing"] + facts["unconfirmed_spec"]]
+    return facts
+
+
+def _fill_confirmed(data, state):
+    """Only unrestricted project evidence can supply absent configuration values."""
+    from production_decisions import VISUAL_FIELDS, confirmed_spec, decision_for
+    target = {"project": data["production_project_id"]}
+    records = state.get("decisions", [])
+    spec = dict(data["production_spec"])
+    for key, value in confirmed_spec(records, target, VISUAL_FIELDS).items():
+        spec.setdefault(key, value)
+    scope = dict(data["scope"])
+    authorization = decision_for(records, "authorization", target)
+    if authorization and isinstance(authorization["value"], str) and authorization["value"] != "withdrawn":
+        scope.setdefault("authorization_note", authorization["value"])
+    return dict(data, production_spec=spec, scope=scope)
+
+
+def _snapshot(value):
+    raw = json.dumps(value, sort_keys=True, ensure_ascii=False).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+def _preview(plan, expected, required):
+    token = _snapshot(plan)
+    if required and not expected:
+        raise Error("PREVIEW_REQUIRED", "preview the proposed configuration and evidence before apply")
+    if expected is not None and token != expected:
+        raise Error("PREVIEW_CHANGED", "review the updated script, scope and decisions")
+    plan["preview_id"] = token
+    return plan
+
+
+def initialize(path, data, apply=False, *, decisions=None, preview_id=None):
+    from production_decisions import NON_CREATIVE
+    # Do not carry retired planning fields into a new project or change the caller's object.
+    if isinstance(data, dict) and isinstance(data.get("production_spec"), dict):
+        spec = {k: v for k, v in data["production_spec"].items() if k == "video_model" or k not in NON_CREATIVE}
+        if spec.get("medium") == "live-action":
+            spec["medium"] = "live_action"
+        data = dict(data, production_spec=spec)
     path = Path(path).absolute()
     root, state = config(path, data)
     initial = {"schema_version": 2, "production_project_id": data["production_project_id"],
@@ -170,7 +218,12 @@ def initialize(path, data, apply=False):
         initial["workline"] = data["scope"]["workline"]
     source = (root / data["script_input"]["path"]).resolve()
     initial["script_input"]["sha256"] = hashlib.sha256(source.read_bytes()).hexdigest()
-    schema(initial, "state")
+    if decisions is not None:
+        initial["decisions"] = decisions
+    checked_state(data, initial)
+    data = _fill_confirmed(data, initial)
+    config(path, data)
+    facts = _refresh_questions(data, initial)
     def plan():
         for target in (path, state):
             if target.exists() or target.is_symlink():
@@ -178,8 +231,9 @@ def initialize(path, data, apply=False):
         for parent in (root, *root.parents):
             if parent.exists() and not parent.is_dir():
                 raise Error("INVALID_PARENT", str(parent))
-        return {"config": str(path), "state": str(state), "configuration": data,
-                "initial_state": initial, "applied": False}
+        result = {"config": str(path), "state": str(state), "configuration": data,
+                  "initial_state": initial, "readiness": facts, "applied": False}
+        return _preview(result, preview_id, apply and decisions is not None)
     if not apply:
         return plan()
     with lock(path):
@@ -193,6 +247,8 @@ def initialize(path, data, apply=False):
         try:
             for directory in reversed(directories):
                 directory.mkdir()
+            if hashlib.sha256(source.read_bytes()).hexdigest() != initial["script_input"]["sha256"]:
+                raise Error("SCRIPT_CHANGED", str(source))
             atomic(state, initial)
             created.append(state)
             atomic(path, data)
@@ -208,6 +264,41 @@ def initialize(path, data, apply=False):
                         pass
             raise
         result["applied"] = True
+        return result
+
+
+def complete_spec(path, additions, apply, preview_id):
+    """Append genuine answers and fill only absent project fields, preserving historical facts."""
+    with lock(path):
+        data, root = load_config(path)
+        state_path = root / data["state_file"]
+        old = checked_state(data, read(state_path), root)
+        if not isinstance(additions, list) or not additions:
+            raise Error("DECISIONS_INVALID", "expected new decision records")
+        new = dict(old, decisions=old.get("decisions", []) + additions)
+        checked_state(data, new)
+        if any(d["key"] not in ("authorization", "scope", "production_requirements") for d in additions):
+            raise Error("DECISIONS_INVALID", "only initialization answers are accepted")
+        updated = _fill_confirmed(data, new)
+        config(path, updated)
+        facts = _refresh_questions(updated, new)
+        result = _preview({"config": str(path), "configuration": updated, "state": new,
+                           "readiness": facts, "applied": False, "previous": _snapshot([data, old])},
+                          preview_id, apply)
+        if apply:
+            if old["artifacts"] or any(p["lifecycle"] != "pending" for p in old["phases"]):
+                raise Error("PROJECT_ALREADY_ACTIVE", "use authorized project revision")
+            if read(path) != data or read(state_path) != old:
+                raise Error("PREVIEW_CHANGED", "project changed")
+            checked_state(updated, new, root)
+            atomic(state_path, new, replace=True)
+            try:
+                if updated != data:
+                    atomic(path, updated, replace=True)
+            except BaseException:
+                atomic(state_path, old, replace=True)
+                raise
+            result["applied"] = True
         return result
 
 
@@ -661,7 +752,11 @@ def main(argv=None):
         if name in ("init", "update-state"):
             cmd.add_argument("--input", required=True)
             cmd.add_argument("--apply", action="store_true")
+            cmd.add_argument("--preview-id")
+        if name == "init":
+            cmd.add_argument("--decisions")
         if name == "update-state":
+            cmd.add_argument("--complete-spec", action="store_true")
             cmd.add_argument("--staging-dir")
             cmd.add_argument("--horizontal-action", choices=("start", "checkpoint", "pause", "repair", "resume", "complete"))
     resource_command = sub.add_parser("resource")
@@ -679,7 +774,17 @@ def main(argv=None):
             return 0
         path = Path(args.config).absolute()
         if args.operation == "init":
-            result = initialize(path, read(args.input), args.apply)
+            decisions = read(args.decisions) if args.decisions is not None else None
+            if args.decisions is not None and not isinstance(decisions, list):
+                raise Error("DECISIONS_INVALID", "expected a decision array")
+            result = initialize(path, read(args.input), args.apply, decisions=decisions,
+                                preview_id=args.preview_id)
+        elif args.operation == "update-state" and args.complete_spec:
+            if args.staging_dir or args.horizontal_action:
+                raise Error("INVALID_ARGUMENTS", "complete-spec is a separate operation")
+            result = complete_spec(path, read(args.input), args.apply, args.preview_id)
+        elif args.operation == "update-state" and args.preview_id:
+            raise Error("INVALID_ARGUMENTS", "--preview-id requires --complete-spec")
         else:
             data = read(path)
             root, state_path = config(path, data)
@@ -709,6 +814,8 @@ def main(argv=None):
                             raise Error("STAGED_PUBLICATION_REQUIRED", "use --staging-dir for delivery pairs")
                     # Accepted findings stay frozen unless a fresh user reopen
                     # decision names this exact before/after phase state.
+                    if old.get("decisions") != new.get("decisions"):
+                        _refresh_questions(data, new)
                     authorize_accepted_changes(old, new)
                     old_phases = {item["phase"]: item for item in old["phases"]}
                     newly_accepted = [item["phase"] for item in new["phases"]
@@ -730,6 +837,8 @@ def main(argv=None):
                 state = checked_state(data, read(state_path), root)
                 result = state if args.operation == "state" else {"configuration": data, "state": state}
                 if args.operation == "recover":
+                    from production_decisions import project_readiness
+                    result["readiness"] = project_readiness(data, state, state["current_phase"])
                     managed = _managed(state)
                     if HORIZONTAL_KIND in managed:
                         item = managed[HORIZONTAL_KIND][1]
