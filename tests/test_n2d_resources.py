@@ -1765,6 +1765,33 @@ class ResourceTests(unittest.TestCase):
                 task(task_id, context={"white_block": "yes"})
             self.assertEqual(err.exception.code, "INVALID_CONTEXT")
 
+    def test_block_relationship_and_crowd_are_directional_dependencies(self):
+        relation, crowd = "n2d-p11-block-m03", "n2d-p11-block-m04"
+        layout = "n2d-p11-block-m02"
+        for rid in (relation, crowd):
+            deps = [row["id"] for row in resource(rid)["resolved_dependencies"]]
+            self.assertIn(layout, deps)
+            self.assertNotIn(crowd, deps)
+            self.assertEqual(deps.count(relation), int(rid == crowd))
+            self.assertNotIn("n2d-p11-block-m07", deps)
+        keys = ("relationship_geometry", "crowd_behavior", "acting_dialogue")
+        for n in range(1, 4):
+            tid = f"N2D-P11-BLOCK-T0{n}"
+            for values in itertools.product((True, False, None), repeat=3):
+                ctx = {k: v for k, v in zip(keys, values) if v is not None}
+                with self.subTest(task=tid, context=ctx):
+                    result = task(tid, context=ctx)
+                    ids = [row["id"] for row in result["resources"]]
+                    expected = [layout]
+                    if ctx.get("relationship_geometry") or ctx.get("crowd_behavior"):
+                        expected.append(relation)
+                    if ctx.get("crowd_behavior"):
+                        expected.append(crowd)
+                    self.assertEqual([k for k in ids if k in (layout, relation, crowd)], expected)
+                    self.assertEqual("n2d-p11-act-m03" in ids, bool(ctx.get("acting_dialogue")))
+                    unknown = {w["key"] for w in result["warnings"] if w["key"] in keys}
+                    self.assertEqual(unknown, set(keys) - ctx.keys())
+
     def test_block_compound_assembly_and_professional_boundary(self):
         for n in range(1, 4):
             result = task(f"N2D-P11-BLOCK-T{n:02d}", context={

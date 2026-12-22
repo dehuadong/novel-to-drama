@@ -311,6 +311,52 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                         self.assertEqual(selected, [(k, bodies[k]) for k in expected]
                                          if context.get(key) else [])
 
+    def test_block_crowd_payloads_in_external_branches(self):
+        folder = ROOT / ".agents/skills/scene-blocking-design/references"
+        expected = [(f"n2d-p11-block-m0{i}", (folder / name).read_text(encoding="utf-8"))
+                    for i, name in enumerate(("power-geometry-and-relationships.md",
+                                             "crowd-behavior-direction.md"), 3)]
+        selected = {k for k, _ in expected}
+        for owner, key in (("ACT", "crowd_behavior"), ("CAM", "crowd_behavior"),
+                           ("REAL", "crowd_layout"), ("MARTIAL", "multi_person"),
+                           ("FANTASY", "battlefield"), ("FANTASY", "long_take_battle")):
+            for n in range(1, 4):
+                tid = f"N2D-P11-{owner}-T0{n}"
+                for ctx in ({}, {key: False}, {key: True}):
+                    with self.subTest(task=tid, context=ctx):
+                        rows = task(tid, context=ctx)["resources"]
+                        self.assertEqual([(r["id"], r["content"]) for r in rows
+                                          if r["id"] in selected], expected if ctx.get(key) else [])
+                        self.assertNotIn("n2d-p11-block-m07", {r["id"] for r in rows})
+
+    def test_block_information_and_crowd_constraints_in_assembled_methods(self):
+        rows = task("N2D-P11-BLOCK-T03", context={"crowd_behavior": True})["resources"]
+        methods = {row["id"]: re.sub(r"\s+", "", row["content"]) for row in rows}
+        relation = methods["n2d-p11-block-m03"]
+        crowd = methods["n2d-p11-block-m04"]
+        for body in (relation, crowd):
+            self.assertRegex(body, r"诊断与独审(?:均)?(?:只读|不得写回|禁止修改)")
+            self.assertRegex(body, r"(?<!不)(?:回|返回|恢复)原任务")
+        for rule in (
+            r"低位(?:不等于|不代表|并非)失权",
+            r"接近(?:不等于|不代表|并非)同意",
+            r"共同提示[^。；]*?(?<!不)(?:允许|可以|可)同步",
+            r"未获信息者(?:不得|不能|禁止)提前反应",
+            r"(?:不强制|无需|不必)恢复",
+        ):
+            self.assertRegex(relation, rule)
+        for rule in (
+            r"具名[^。]*有台词[^。]*(?<!不)(?:保留|保持)独立(?:角色)?身份",
+            r"(?:不|不得|不能)直接降为C",
+            r"(?<!不)(?:保留|继承)画外在场者",
+            r"(?:只有|仅在|只在)[^。；]*(?:接收|任务|传播)[^。；]*?"
+            r"(?:(?<!没)有差异|不同|不一致)(?:时|才|时才)(?:安排|采用|考虑)错峰",
+            r"净初态[^。]*起始[^。]*时间轴[^。]*变化",
+            r"内部分类[^。]*(?:不得|禁止|不能)投喂",
+        ):
+            self.assertRegex(crowd, rule)
+        self.assertNotRegex(crowd, r"七段式|(?:^|[。；，|])(?:必须|强制)(?:全员)?错峰")
+
     def test_block_spatial_constraints_in_consumed_methods(self):
         rows = task("N2D-P11-BLOCK-T02", context={"spatial_layout": False})["resources"]
         methods = {r["id"]: re.sub(r"\s+", "", r["content"]) for r in rows}
