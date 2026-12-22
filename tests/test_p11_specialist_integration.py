@@ -134,6 +134,44 @@ class P11SpecialistIntegrationTests(unittest.TestCase):
                             task(tid, context=dict(off, **{key: invalid}))
                         self.assertEqual(error.exception.code, "INVALID_CONTEXT")
 
+    def test_focus_and_motion_payloads_through_external_tasks(self):
+        folder = ROOT / ".agents/skills/cinematography-design/references"
+        optics = (folder / "optics-and-focus.md").read_text(encoding="utf-8")
+        movement = (folder / "camera-movement.md").read_text(encoding="utf-8")
+        cases = [("ACT", "camera_focus"), ("EDIT", "spatial_reconstruction"), ("FANTASY", "long_take_battle")]
+        cases.extend((owner, "camera_optics") for owner in ("REAL", "MARTIAL", "FANTASY"))
+        cases.extend((owner, "camera_movement") for owner in ("ACT", "EDIT", "REAL", "MARTIAL", "FANTASY"))
+        for owner, key in cases:
+            for number in range(1, 4):
+                with self.subTest(owner=owner, number=number, key=key):
+                    rows = task(f"N2D-P11-{owner}-T{number:02d}", context={key: True})["resources"]
+                    self.assertEqual([r["content"] for r in rows if r["id"] == "n2d-p11-cam-m03"], [optics])
+                    self.assertEqual([r["content"] for r in rows if r["id"] == "n2d-p11-cam-m04"],
+                                     [] if key in ("camera_focus", "camera_optics") else [movement])
+
+    def test_optics_and_motion_keep_distinct_failure_conditions(self):
+        rows = task("N2D-P11-CAM-T03", context={"camera_movement": True})["resources"]
+        bodies = {r["id"]: re.sub(r"\s+", "", r["content"]) for r in rows}
+        optics = bodies["n2d-p11-cam-m03"]
+        motion = bodies["n2d-p11-cam-m04"]
+        # Guard selected rule directions. Actual shot visibility still requires review.
+        for pattern in (
+            r"同一观察点仅变焦[^。]*?不(?:改变|影响)前后景相对透视",
+            r"靠近主体时缩短焦距，远离时加长焦距",
+            r"同时可读时，(?:不能|不得|不可)用先后移焦替代",
+            r"交点越出有效镜面[^。]*?(?:看不到|无法看到)该点的反射",
+        ):
+            with self.subTest(rule=pattern):
+                self.assertRegex(optics, pattern)
+        for pattern in (
+            r"主体移动(?:可|可以)跟焦",
+            r"中途穿墙仍(?:不可用|不可行|须拒用)",
+            r"变焦(?:不能|无法)使受阻路径成立",
+            r"撤去[^。]*?重查[^。]*?关键手位",
+        ):
+            with self.subTest(rule=pattern):
+                self.assertRegex(motion, pattern)
+
     def test_camera_methods_reach_external_consumers_without_dispatch(self):
         folder = ROOT / ".agents/skills/cinematography-design/references"
         core = (folder / "camera-core.md").read_text(encoding="utf-8")

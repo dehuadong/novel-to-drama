@@ -1408,6 +1408,25 @@ class ResourceTests(unittest.TestCase):
             self.assertTrue(has_anchor(body, f"N2D-P11-CAM-M{number:02d}"))
             self.assertGreater(len(body), 500)
 
+    def test_camera_optics_and_movement_are_directional_dependencies(self):
+        folder = Path(__file__).resolve().parents[1] / ".agents/skills/cinematography-design/references"
+        names = ("camera-geometry-and-axis", "optics-and-focus", "camera-movement")
+        expected = [(f"n2d-p11-cam-m{i:02d}", (folder / (name + ".md")).read_text(encoding="utf-8"))
+                    for i, name in enumerate(names, 2)]
+        keys = dict(expected)
+
+        def check(rows, count):
+            self.assertEqual([(r["id"], r["content"]) for r in rows if r["id"] in keys], expected[:count])
+
+        for count in (2, 3):
+            single = resource(expected[count - 1][0])
+            check(single["resolved_dependencies"] + [single], count)
+        for number, optics, movement in itertools.product(range(1, 4), (False, True), (False, True)):
+            context = {"optics_and_focus": optics, "camera_movement": movement}
+            with self.subTest(task=number, context=context):
+                result = task(f"N2D-P11-CAM-T{number:02d}", context=context)
+                check(result["resources"], 3 if movement else 2 if optics else 0)
+
     def test_camera_geometry_dependency_order_and_payload_through_indirect_routes(self):
         root = Path(__file__).resolve().parents[1] / ".agents/skills/cinematography-design/references"
         core = "n2d-p11-cam-m01"
