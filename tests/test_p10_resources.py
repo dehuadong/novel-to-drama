@@ -349,7 +349,7 @@ class P10Resources(unittest.TestCase):
             "N2D-P10-M09", "N2D-P10-M03", "N2D-P10-M07", "N2D-P10-M08",
             "无适用模板时不强制宫格", "逐场按 N2D-P10-WHITE-CHECK 筛查",
             "只交空场时交 WHITE-EMPTY", "完整场段命中站位条件仍须 WHITE-BLOCK",
-            "空场白模与站位白模均由 P10-T04/T05 负责目标登记、独立提示词与验收",
+            "空场白模与站位白模均由 N2D-P10-T04 登记目标、编写独立提示词，N2D-P10-T05 验收",
             "P11 只提供空间调度与入口站位事实",
             "空间方向与数量", "光源逻辑", "时代依据", "实体唯一性与实际数量",
             "互斥状态", "群像职责", "静态与动态边界", "提示词独立性", "未生成图像只进行文本验证",
@@ -388,7 +388,39 @@ class P10Resources(unittest.TestCase):
                 self.assertTrue(compile_template(name)["slots"])
                 if name.startswith("WHITE"):
                     self.assertIn("N2D-P10-WHITE-CHECK", body)
-                    self.assertIn("P10-T04/T05", body)
+                    self.assertRegex(body, r"N2D-P10-T04\s*出稿、N2D-P10-T05\s*验收必读")
+
+    def test_context_fields_match_production_task_definitions(self):
+        import re
+
+        guide = (ROOT / ".agents/skills/visual-asset-prompt-design/SKILL.md").read_text(encoding="utf-8")
+        section = guide.split("## 任务前资源完整读取阻断", 1)[1].split("\n1.", 1)[0]
+        definitions = index(ROOT, "task-definitions.json", "tasks")
+        fields = {}
+        for number in range(1, 6):
+            tid = f"N2D-P10-T0{number}"
+            line, = [row for row in section.splitlines() if row.startswith("- " + tid)]
+            keys = set(re.findall(r"`([a-z_]+)`", line))
+            for parent in re.findall(r"N2D-P10-T0[1-5]", line)[1:]:
+                keys.update(fields[parent])
+            spec = definitions[tid]
+            required = set(spec.get("context_choices") or {})
+            optional = set(spec.get("optional_context_choices") or {})
+            self.assertEqual(keys, required | optional, tid)
+            self.assertEqual(set(p10_context(tid)), required, tid)
+            fields[tid] = keys
+
+    def test_white_task_references_resolve_to_their_own_slices(self):
+        for tid, role in (("N2D-P10-T04", "出稿"), ("N2D-P10-T05", "验收")):
+            for flag, suffix in (("empty_white", "empty"), ("standing_white", "block")):
+                with self.subTest(task=tid, flag=flag):
+                    rows = task(tid, context=p10_context(tid, {flag: True}))["resources"]
+                    template = "n2d-p10-tpl-white-" + suffix
+                    for rid in (tid.lower(), template, "n2d-p10-m08"):
+                        body, = [row["content"] for row in rows if row["id"] == rid]
+                        self.assertEqual(body, resource(rid)["content"])
+                    self.assertIn(role, resource(tid.lower())["content"])
+                    self.assertRegex(resource(template)["content"], tid + r"\s*" + role)
 
     def test_white_surface_is_loaded_once_and_only_with_white_templates(self):
         key = "n2d-p10-white-fixed"
