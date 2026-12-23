@@ -211,7 +211,7 @@ def audio_release_checks(config_path, data, workline, phase, *, state=None):
         return []
     from production_project import records as read_records
     from production_audio import validate_audio_sources
-    _, _, rows, diagnostics = read_records(config_path, workline, state_override=state)
+    _, root, rows, diagnostics = read_records(config_path, workline, state_override=state)
     kinds = {"soundscape", "voice_profile", "utterance", "sound_event", "edit_link", "bgm_cue"}
     audio_rows = [row for row in rows if row.get("kind") in kinds]
     if not audio_rows:
@@ -221,9 +221,20 @@ def audio_release_checks(config_path, data, workline, phase, *, state=None):
     payload = {"schema_version": 1,
                "scope": {"project": data["production_project_id"], "workline": workline},
                "records": audio_rows}
+    from production_compile import registered_readings
+    from production_state import ConfigError
+    try:
+        readings = registered_readings(root, data, state, rows, payload["scope"])
+    except ConfigError as exc:
+        if exc.code == "AUDIO_SOURCE_INVALID":
+            return [dict(id="P13_AUDIO_SOURCES", status="FAIL", diagnostic=exc.diagnostic)]
+        if exc.code != "P13_UTTERANCE_BODY_INVALID":
+            raise
+        return [dict(id="P13-UTTERANCE-BODY", status="FAIL", diagnostic=exc.diagnostic)]
     result = validate_audio_sources(payload, rows, diagnostics)
     if result["status"] == "OK":
         return [{"id": "P13_AUDIO_SOURCES", "status": "PASS",
+                 "readings": {k:v["evidence"] for k,v in readings.items()},
                  "coverage": result.get("coverage", {})}]
     errors = [item for item in result["diagnostics"]
               if item.get("severity", "error") == "error"]
@@ -754,7 +765,7 @@ def _segment_sources(rows):
             if not event or not _ref_points_to(link, event) or event["id"] in seen:
                 continue
             payload = event["payload"]
-            if payload["category"] not in _DIALOGUE_CATEGORIES:
+            if payload.get("category") not in _DIALOGUE_CATEGORIES:
                 continue
             shot = payload.get("shot_ref") or payload["source_ref"]
             text = payload.get("original_text") or payload.get("text")
@@ -765,7 +776,7 @@ def _segment_sources(rows):
             profile = profiles.get(voice.get("record_id"))
             names = voices.get(profile["id"], set()) if profile and _ref_points_to(voice, profile) else set()
             spoken.setdefault((unit,shot.split("-")[0]), []).append(
-                dict(text=text, names=names, target=event["id"], event=event, shot=shot,
+                dict(text=text.replace("\r\n", "\n"), names=names, target=event["id"], event=event, shot=shot,
                      owner=payload["owner"], channel=payload.get("category")))
     return covered, spoken
 
@@ -916,7 +927,7 @@ def source_checks(root, data, phase, source, rows, *, only_scene=None):
                              r["source_locator"]["path"].endswith("/"+unit+"-audio.md") and
                              _ref_points_to(r["payload"]["sound_event_ref"],part["event"])]
                     if (part["owner"] == "post" and (len(posts) != 1 or
-                            posts[0]["payload"]["original_text"] != part["text"] or
+                            posts[0]["payload"]["original_text"].replace("\r\n", "\n") != part["text"] or
                             not _same_ref_target(posts[0]["payload"].get("voice_profile_ref"),
                                                  part["event"]["payload"].get("voice_profile_ref")))) or (
                             part["owner"] == "generation" and posts):
@@ -1233,3 +1244,48 @@ def dependency_checks(records, workline, ownership):
                     result["reason"] = "UNPINNED_VERSION_RESOLVED_TO_ACCEPTED"
             checks.append(result)
     return checks
+
+
+def speech_origins(root, local, source):
+    """Reuse the source coverage mapping and ordered consumption for actual readings."""
+    covered, spoken = _segment_sources(local)
+    inventory = next((r["payload"] for r in local if r["kind"] == "inventory"), {})
+    notes = _source_notes(root, local)
+    errors, groups, origins = [], {}, {}
+    def report(*args):
+        errors.append(args)
+    scenes = _source_map(source, inventory, set(inventory.get("scene_ids", [])) or
+                         {key[1] for key in covered}, notes, report)
+    if errors or any(x["kind"] in ("scope", "unit") for x in source["unresolved"]):
+        return {}
+    for scene in scenes:
+        ident = scene["scene_id"]
+        unit = scene["unit"] or inventory.get("scene_unit_map", {}).get(ident)
+        keys = [k for k in spoken if k[1] == ident and (not unit or unit == k[0])]
+        if len(keys) != 1:
+            continue
+        expected = groups.setdefault(keys[0], [])
+        for item in source["utterances"]:
+            if not scene["first_line"] <= item["first_line"] <= scene["last_line"]:
+                continue
+            if item["uncertain"]:
+                match = _speech_decision(item, notes)
+                if not match:
+                    return {}
+                if match["action"] == "排除":
+                    continue
+                item = dict(item, speaker=match["target"])
+            expected.append(item)
+    for key, expected in groups.items():
+        errors.clear()
+        pairs = _consume_speech(expected, spoken[key], "P13", report)
+        # A missing later line is an upstream obligation, not a defect in a matched prefix.
+        if any(code != "SOURCE_SPEECH_MISSING" or remaining for _,code,_,remaining in errors):
+            continue
+        for item, part in pairs:
+            fragments = [p["text"] for original,p in pairs if original is item]
+            if "".join(fragments) == item["text"]:
+                origins[part["target"]] = dict(unit=key[0], scene_id=key[1], first_line=item["first_line"],
+                    last_line=item["last_line"], occurrence=item["occurrence"], speaker=item["speaker"],
+                    sha256=source["scope"]["sha256"])
+    return origins

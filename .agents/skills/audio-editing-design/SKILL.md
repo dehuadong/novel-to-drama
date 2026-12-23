@@ -26,7 +26,7 @@ description: 为影视制作设计角色声音基准、逐句配音、环境声�
 
 ## N2D-P13-T02｜逐句后期配音提示词
 
-先按 N2D-P13-M02 逐段追 sound_refs，分清生成内保留和后期逐句回接。关联计数不能替代说话者、原句、声线和时间窗的逐项核对。
+必读 N2D-P13-M02。逐段追 sound_refs，按每次发言核对声源与时窗。utterance 的登记块与 performance_locator 指向同一独立块，演法在前，行首唯一的“朗读原文：”至块末只写原句。登记编译须读同版正文，错配回原事件修复并复核声桥。
 
 T01 已完成且 P12-T05 既定生成段/声音事件归属齐备后执行；逐句读取原文、说话者、段镜时间、voice_profile 版本及 ownership。调用 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M02`。读取已确认 voice-profiles 对应完整描声与锁，并在角色已确认口音、方言或用户明确要求时读取 `audio-editing-design/references/dialect-voice-control-dictionary.md#N2D-P13-DIALECT-VOICE`，逐句继承固定声线锁。
 
@@ -46,7 +46,7 @@ T01 已完成且 P12-T05 既定生成段/声音事件归属齐备后执行；逐
 
 必须明确填写 segment_audio 与 music_cue 两项；需要读取/调整 `shot-prompt-design` 生成段内声音事实或声画同步时 segment_audio=true 并读 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`；需要引用、补充或替代 `shot-prompt-design` 音乐事件及音乐 Cue 时 music_cue=true 并读 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03`。分别复用 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`、`audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03`。
 
-设计声音剪辑节奏、声桥、静默、声画同步和时间预算。**画面镜序、切点与转场以 `editing-and-transition-design` 已批准设计为准**；声音先入/后出/跨切不构成改画面剪辑的授权。`shot-prompt-design` 生成段内对白、声音事件及声画同步事实仍以 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07` 为源，`audio-editing-design` 只设计独立后期配音、声音、音乐及跨段声音处理，不复制改写 `shot-prompt-design` 原对白与生成内声画事实。调用 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04`。T02/T03 即使无实际后期对象也必须在其正文给出明确“本范围无此后期任务”章节，不跳过 T04，也不捏造 Cue/配音。 跨段声桥存在时，按 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04` 在既有 edit_link 的可选 `bridge` 中填 `mode`、`owner="post"`、`from`／`to`（实际 `segment_ref`、`shot_ref`、`sound_event_ref`、`window`）；j_cut 附 `lead_ms`，l_cut 附 `tail_ms`，continuous_bed 附 `soundfield`／`loudness`／`join`。明确 hard_cut 或无需声桥时不要求声桥；结构化声桥缺端、错版、越界、重复绑定或归属冲突不得通过。
+必读 N2D-P13-M02 回查实际朗读块，再按 N2D-P13-M04 设计声音剪辑节奏、声桥、静默、声画同步和时间预算。**画面镜序、切点与转场以 `editing-and-transition-design` 已批准设计为准**；声音先入/后出/跨切不构成改画面剪辑的授权。`shot-prompt-design` 生成段内对白、声音事件及声画同步事实仍以 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07` 为源，`audio-editing-design` 只设计独立后期配音、声音、音乐及跨段声音处理，不复制改写 `shot-prompt-design` 原对白与生成内声画事实。调用 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04`。T02/T03 即使无实际后期对象也必须在其正文给出明确“本范围无此后期任务”章节，不跳过 T04，也不捏造 Cue/配音。 跨段声桥存在时，按 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04` 在既有 edit_link 的可选 `bridge` 中填 `mode`、`owner="post"`、`from`／`to`（实际 `segment_ref`、`shot_ref`、`sound_event_ref`、`window`）；j_cut 附 `lead_ms`，l_cut 附 `tail_ms`，continuous_bed 附 `soundfield`／`loudness`／`join`。明确 hard_cut 或无需声桥时不要求声桥；结构化声桥缺端、错版、越界、重复绑定或归属冲突不得通过。
 
 有配乐时必读 N2D-P13-M03 的入出点复核方法，逐 Cue 对读同版配乐表、音乐提示词、声音事件与剪辑正文。登记检查通过后仍须完成正文复核。漏句、重复配音或时码冲突未解决时保留原稿，暂停相关段交付。
 

@@ -23,6 +23,22 @@ def record(kind, ident, payload):
             "payload": {"id": ident, "kind": kind, **payload}}
 
 
+def add_post_line(root, artifacts, voice):
+    from test_n2d_p12_integration import ref
+    from test_p12_deliverable_contract import _mutate_pair, bind_fixture
+    from test_production_layout_v2 import rec
+    video = next(a for a in artifacts if a["artifact_id"] == "p12-segments")
+    def add(doc):
+        doc["records"][0]["data"]["voice_refs"]=[voice]
+        doc["records"][0]["data"]["sound_refs"].append(ref("p12-segments", "segment-r1", "POST-LINE"))
+        doc["records"].append(rec("POST-LINE", "sound_event", dict(owner="post", category="os",
+            source_ref="SC000001-SH0001", voice_profile_ref=voice, original_text="请坐。",
+            interval=dict(domain="segment", start_ms=0, end_ms=1000))))
+    text = (root/video["path"]).read_text().replace("声音：室内环境声", "声音：00:00.000–00:01.000 甲内心声后期加入，本段不生成；甲声线温和低沉；室内环境声")
+    _mutate_pair(root, video, add, text + "\n## POST-LINE\n\n```text\n后期内心声\n```\n")
+    bind_fixture(root, dict(artifacts=artifacts))
+
+
 def audio_input():
     scope = {"project": "demo", "workline": "line-a"}
     def rf(artifact_id, record_id, revision="r1"):
@@ -309,22 +325,24 @@ class AudioProjectIntegrationTests(unittest.TestCase):
         root,config=fixture.root,fixture.config
         state_path=root/"production-state.json"
         state=json.loads(state_path.read_text())
+        (root/"script.md").write_text("甲内心声：“请坐。”")
         script={"scope":{"project":"demo"},"artifact_id":"script-input","record_id":"SCRIPT",
             "revision":"script-r1","sha256":digest(root/"script.md")}
-        voice=rec("VOICE-A","voice_profile",{"speaker_id":"narrator","speaker_kind":"narrator","character_ref":None,
+        voice=rec("VOICE-A","voice_profile",{"speaker_id":"甲","speaker_kind":"narrator","character_ref":None,
             "script_ref":script,"voice_state":"baseline","description_locator":{"heading":"VOICE-A","block":1},
             "lock_locator":{"heading":"VOICE-A","block":1},"audio_refs":[]})
         vr=ref("p13-voices","r1","VOICE-A")
         sr=ref("p13-audio","r3","SOUND-1")
         sound=rec("SOUND-1","sound_event",{"source_ref":"SC000001-SH0001","owner":"post",
             "interval":{"domain":"segment","start_ms":0,"end_ms":6000,"status":"planned"}})
-        utterance=rec("UTT-1","utterance",{"sound_event_ref":sr,"speaker_ref":vr,"voice_profile_ref":vr,
+        utterance=rec("UTT-1","utterance",{"sound_event_ref":ref("p12-segments","segment-r1","POST-LINE"),"speaker_ref":vr,"voice_profile_ref":vr,
             "script_ref":script,"original_text":"请坐。","interval":{"domain":"segment","start_ms":0,"end_ms":1000},
             "performance_locator":{"heading":"UTT-1","block":1}})
+        utterance["uses"]=[sr]
         edit=rec("EDIT-1","edit_link",{"sound_event_ref":sr,"from_span":"SPAN-1","to_span":"SPAN-2","sound_bridge":"环境声延续"})
-        state["artifacts"] += [pair(root,"P13","audio_editing_plan","p13-voices","voice-profiles.md",[voice]),
+        state["artifacts"] += [pair(root,"P13","audio_editing_plan","p13-voices","voice-profiles.md",[voice],prompt_text={"VOICE-A":"甲声线温和低沉"}),
             pair(root,"P13","audio_editing_plan","p13-audio","SC000001-audio.md",[sound,utterance,edit],
-                 revision="r3",prompt_text={"SOUND-1":"室内底噪","EDIT-1":"环境声延续"})]
+                 revision="r3",prompt_text={"UTT-1":"朗读原文：请坐。","SOUND-1":"室内底噪","EDIT-1":"环境声延续"})]
         video=next(a for a in state["artifacts"] if a["artifact_id"]=="p12-segments")
         entries=json.loads((root/video["record_path"]).read_text())["records"]
         entries[0]["data"]["sound_refs"]=[sr]
@@ -332,6 +350,7 @@ class AudioProjectIntegrationTests(unittest.TestCase):
         video_prompt=_prompt_from_sections(segment_payload())
         video.update(pair(root,"P12","generation_segments","p12-segments","SC000001-video.md",
             entries,revision="segment-r1",prompt_text={"SEG000001":video_prompt}))
+        add_post_line(root,state["artifacts"],vr)
         state_path.write_text(json.dumps(state))
         def run(kind,artifact,ident):
             return subprocess.run([sys.executable,str(ROOT/".agents/skills/storyboard-director/scripts/production.py"),

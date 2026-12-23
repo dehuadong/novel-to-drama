@@ -44,7 +44,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             root = base / "production"
             root.mkdir()
             script = (base if external else root) / "script.md"
-            script.write_text("第一场：甲在茶室放下瓷杯，说：请坐。甲：“请坐（停顿）。”", encoding="utf-8", newline="\n")
+            script.write_text("甲在茶室放下瓷杯。\n甲内心声：“请坐。”", encoding="utf-8", newline="\n")
             config = root / "production-project.json"
             init_input = root / "p0-init.json"
             init_input.write_text(json.dumps({
@@ -98,19 +98,21 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             link=dict(panel_ref=ref("grids","r1","GRID-1"),span_id="SP1",local_shot_number=1,duty="甲放杯松手")
             _mutate_pair(stage,wiring,lambda obj:obj["records"][0]["data"].update(panel_map=[link]),
                 (stage/wiring["path"]).read_text()+"\n逐格承接｜SEG000001｜放杯｜第1格｜镜头1｜甲放杯松手｜无图\n")
+            from test_n2d_audio import add_post_line
+            add_post_line(stage, artifacts, voice_ref)
             artifacts += [sheet,
                 pair(stage,"P13","audio_editing_plan","voices","voice-profiles.md",[rec("VOICE1","voice_profile",{
                     "speaker_id":"甲","speaker_kind":"character","character_ref":ref("p10-assets","asset-r1","CHAR-PARENT"),
                     "script_ref":script_ref,"voice_state":"baseline","audio_refs":[],"description_locator":{"heading":"VOICE1","block":1},
-                    "lock_locator":{"heading":"VOICE1","block":1}})]),
+                    "lock_locator":{"heading":"VOICE1","block":1}})],prompt_text={"VOICE1":"甲声线温和低沉"}),
                 pair(stage,"P13","audio_editing_plan","audio","SC000001-audio.md",[
                     rec("SOUND1","sound_event",{"owner":"post","source_ref":"SC000001-SH0001",
                          "interval":{"domain":"segment","start_ms":0,"end_ms":6000}}),
-                    rec("UTT1","utterance",{"sound_event_ref":sound_ref,"speaker_ref":voice_ref,"voice_profile_ref":voice_ref,
+                    rec("UTT1","utterance",{"sound_event_ref":ref("p12-segments","segment-r1","POST-LINE"),"speaker_ref":voice_ref,"voice_profile_ref":voice_ref,
                          "script_ref":script_ref,"original_text":"请坐。","interval":{"domain":"segment","start_ms":0,"end_ms":1000},
                          "performance_locator":{"heading":"UTT1","block":1}}),
                     rec("EDIT1","edit_link",{"sound_event_ref":sound_ref,"from_span":"S1","to_span":"S2"})],
-                    prompt_text={"UTT1":"温和平静地说：请坐。","SOUND1":"室内环境底噪","EDIT1":"环境声连续"})]
+                    prompt_text={"UTT1":"温和平静地说。\n朗读原文：请坐。","SOUND1":"室内环境底噪","EDIT1":"环境声连续"})]
             chosen=[("p10-assets","CHAR-001","asset"),("p11-storyboard","BOARD-001","board"),
                 ("grids","GRID-1","panel"),("p12-segments","SEG000001","video"),("p12-reference-plan","REFPLAN-001","wiring"),
                 ("p12-previs","PREVIS-SEG000001","previs"),("voices","VOICE1","voice"),("audio","UTT1","dialogue"),

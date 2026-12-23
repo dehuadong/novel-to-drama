@@ -266,6 +266,11 @@ def source_bounds(scope, lines, heads, episodes, roster):
 
 def source_view(data, state, wl, script, phase, unit=None):
     """Derive obligations solely from the authorized input. No artifact lookup here."""
+    return script_projection(data, state, wl, script, unit, phase=phase)
+
+
+def script_projection(data, state, wl, script, unit=None, *, phase=None):
+    """Resolve registered text bounds even for a draft. Release still requires readiness."""
     from production_decisions import project_readiness
     from production_runtime import load_registered_module
     from production_records import workline
@@ -284,7 +289,7 @@ def source_view(data, state, wl, script, phase, unit=None):
         raise ConfigError("PROJECT_SCOPE_MISMATCH", wl)
     if state["script_input"].get("sha256", script["sha256"]) != script["sha256"]:
         return unknown("SCRIPT_CHANGED")
-    if project_readiness(data, state, phase, wl)["missing"]:
+    if phase and project_readiness(data, state, phase, wl)["missing"]:
         return unknown("USER_DECISION_RECORD_REQUIRED")
     roster = {}
     if any(d["key"] == "delivery_units" and d["scope"].get("workline") == wl

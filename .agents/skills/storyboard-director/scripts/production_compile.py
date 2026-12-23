@@ -355,11 +355,77 @@ def image_figures(rows, workline):
     return figures
 
 
-def registered_prompt(source, row, figure=None, *, rows=(), root=None, reviews=None, trail=(), project=None, state=None, current_job=None):
+def registered_readings(root, project, state, rows, scope):
+    """Resolve only registered, scoped Markdown blocks against P12 and the script."""
+    from production_audio import reading_error, verify_reading, SPEECH_CATEGORIES
+    from production_project import is_script_ref, script_projection
+    from production_records import AuditView, digest, locator_text, markdown_index
+    from production_state import inside, read_json, read_script
+    from production_validation import speech_origins
+    local = [r for r in rows if r["scope"] == scope]
+    posts = [r for r in local if r["kind"] == "utterance"]
+    events = [r for r in local if r["kind"] == "sound_event"
+              and r["payload"].get("category") in SPEECH_CATEGORIES and r["payload"]["owner"] == "post"]
+    if not posts and not events:
+        return {}
+    if state is None:
+        state = read_json(root / project["state_file"])
+    script = read_script(root, project)
+    source = script_projection(project, state, scope["workline"], script,
+                               state.unit if isinstance(state, AuditView) else None)
+    origins = speech_origins(root, local, source)
+    used, readings = {}, {}
+
+    def block(row, origin):
+        loc = row["source_locator"]
+        ref = row["payload"]["script_ref"]
+        if (not is_script_ref(ref, scope["project"]) or ref["revision"] != script["revision"]
+                or ref.get("sha256") != script["sha256"]):
+            reading_error(row, "script_ref", ref, script["sha256"])
+        raw = inside(root, loc["path"]).read_bytes()
+        if digest(raw) != row["version"]["sha256"]:
+            reading_error(row, "sha256", digest(raw), row["version"]["sha256"])
+        text = raw.decode("utf-8").replace("\r\n", "\n")
+        target = row["payload"]["performance_locator"]
+        if not loc["path"].endswith("/" + origin["unit"] + "-audio.md"):
+            reading_error(row, "unit", loc["path"], origin["unit"])
+        if (not isinstance(target, dict) or not target.get("block") or
+                target != loc["locator"]):
+            reading_error(row, "performance_locator", target, loc["locator"])
+        try:
+            _, line = locator_text(text, target)
+        except ConfigError as exc:
+            reading_error(row, "performance_locator", str(exc), "独立非空朗读块")
+        key = loc["path"], line
+        if key in used:
+            reading_error(row, "shared_block", used[key], row["id"])
+        used[key] = row["id"]
+        lines, _, fences = markdown_index(text, target["heading"])
+        end = next(b for a,b,_ in fences if a + 2 == line)
+        return "".join(lines[line-1:end]).removesuffix("\n"), line
+
+    for event in events:
+        origin = origins.get(event["id"])
+        if not origin:
+            reading_error(event, "script_occurrence", event["payload"].get("original_text"),
+                          "获准范围内同场、同人、同序的原句及段镜", unresolved=source["unresolved"][:3])
+        ident, reading = verify_reading(event, rows, scope, origin, block)
+        readings[ident] = reading
+    for row in posts:
+        if row["id"] not in readings:
+            reading_error(row, "sound_event_ref", row["payload"]["sound_event_ref"], "P12 后期发言事件")
+    return readings
+
+
+def registered_prompt(source, row, figure=None, *, rows=(), root=None, readings=None, reviews=None, trail=(), project=None, state=None, current_job=None):
     """Use identical block and unresolved-slot rules for release and single-target reads."""
     import re
     from production_records import locator_text
     locator = row["source_locator"]["locator"]
+    if row["kind"] == "utterance":
+        if readings is None:
+            readings = registered_readings(root, project, state, rows, row["scope"])
+        return readings[row["id"]]["text"]
     feed = row["kind"] in ("image_target", "generation_segment")
     if feed and locator["block"] == 0:
         raise ConfigError("PROMPT_BLOCK_REQUIRED", row["id"])
@@ -442,7 +508,8 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
     reviews = {}
     from production_state import read_json, script_path
     state = state_override if state_override is not None else read_json(root / data["state_file"])
-    extract = partial(registered_prompt, rows=rows, root=root, reviews=reviews, project=data, state=state, current_job=current_job)
+    readings = registered_readings(root, data, state, rows, row["scope"]) if kind in ("audio", "package") else {}
+    extract = partial(registered_prompt, readings=readings, rows=rows, root=root, reviews=reviews, project=data, state=state, current_job=current_job)
     prompt = extract(path.read_bytes().decode("utf-8"), row, figure)
     guards = [{"path": str(path), "sha256": row["version"]["sha256"]},
               {"path": str(machine), "sha256": row["record_sha256"]}]
@@ -520,6 +587,8 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
                 "%s@%s: %s" % (d.get("code"), d.get("location", ""), d.get("detail", ""))
                 for d in audio_check["diagnostics"]))
         result["audio_validation"] = audio_check
+        if record in readings:
+            result["reading_evidence"] = readings[record]["evidence"]
     if kind == "package":
         from production_project import reference_targets,is_script_ref
         from production_state import read_script

@@ -1392,7 +1392,7 @@
       "id": "N2D-P13-T02",
       "phase": "P13",
       "entry": "N2D-ENTRY-P13",
-      "definition_version": "2",
+      "definition_version": "3",
       "required_resources": [
         "n2d-p13-t02",
         "n2d-p13-m02"
@@ -1448,9 +1448,10 @@
       "id": "N2D-P13-T04",
       "phase": "P13",
       "entry": "N2D-ENTRY-P13",
-      "definition_version": "3",
+      "definition_version": "4",
       "required_resources": [
         "n2d-p13-t04",
+        "n2d-p13-m02",
         "n2d-p13-m04"
       ],
       "conditional_resources": [

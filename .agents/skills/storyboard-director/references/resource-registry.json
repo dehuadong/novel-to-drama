@@ -573,7 +573,7 @@
       "id": "n2d-p13-t02",
       "path": "audio-editing-design/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P13-T02",
       "dependencies": ["production-delivery-contract"]
     },
@@ -589,7 +589,7 @@
       "id": "n2d-p13-t04",
       "path": "audio-editing-design/SKILL.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P13-T04",
       "dependencies": ["production-delivery-contract"]
     },
@@ -604,7 +604,7 @@
       "id": "n2d-p13-m02",
       "path": "audio-editing-design/references/voice-sound-music-editing.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P13-M02"
     },
     {
@@ -618,7 +618,7 @@
       "id": "n2d-p13-m04",
       "path": "audio-editing-design/references/voice-sound-music-editing.md",
       "kind": "markdown",
-      "version": "5",
+      "version": "6",
       "anchor": "N2D-P13-M04"
     },
     {

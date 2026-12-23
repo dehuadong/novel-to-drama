@@ -165,7 +165,7 @@ def check_record(path, root, wl, state, row, source, *, current_job=None, draft_
         audio = result.get("audio_validation")
         if audio and audio.get("status") not in ("OK", "PASS"):
             raise Error("AUDIO_UNVERIFIED", row["id"])
-        return "production.py compile " + command, {}
+        return "production.py compile " + command, {k:result[k] for k in ("reading_evidence",) if k in result}
     return "production_records.read_pair + locator_text", {}
 
 
