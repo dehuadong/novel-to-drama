@@ -1333,6 +1333,97 @@ class WhiteBlockContractTests(unittest.TestCase):
         self.rewrite("p12-wiring", md_text=wiring.replace("几何、空间、初始站位", "几何、初始站位、移动路线"))
         self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "P12_WHITE_BLOCK_RESPONSIBILITY")
 
+    def test_entry_claim_scope_and_recovery_on_both_paths(self):
+        from production_compile import compile_registered
+        original = self.paired_text("p12-video")
+        baseline = self.compile_video()["result"]
+        claim = "@图片6 白模中对应青色人偶"
+        conflict = "P12_WHITE_BLOCK_RESPONSIBILITY"
+        review = "P12_WHITE_BLOCK_BINDING_UNASSESSED"
+        for suffix, error in (
+            ("，不改变初始站位", None),
+            ("，面朝北门，手中无物", None),
+            ("，机位和移动路线不照此图执行", None),
+            ("，不改变初始站位，运镜按分镜执行", None),
+            ("，机位和移动路线照此图执行", conflict),
+            ("。移动路径按该站位图执行", conflict),
+            ("，不指定运镜，但行走轨迹取自此图", conflict),
+            ("，面朝南门", review),
+            ("，手持账簿", review),
+        ):
+            with self.subTest(suffix=suffix):
+                self.rewrite("p12-video", md_text=original.replace(claim, claim + suffix, 1))
+                if error:
+                    diag = self.compile_video(1)["diagnostics"][0]
+                    self.assertEqual(diag["code"], error)
+                    for item in ("SEG000001", "SP1", "CHAR-1", "@图片6", "核心人物第1行"):
+                        self.assertIn(item, diag["message"])
+                    with self.assertRaises(ConfigError) as caught:
+                        compile_registered("video", self.config, WL, "p12-video", "SEG000001")
+                    self.assertEqual(caught.exception.code, error)
+                else:
+                    result = self.compile_video()["result"]
+                    direct, _ = compile_registered("video", self.config, WL, "p12-video", "SEG000001")
+                    self.assertIn(claim + suffix, result["prompt"])
+                    self.assertEqual(result["prompt"], direct["prompt"])
+                    self.assertIn("周砚由门内侧走到桌边", direct["prompt"])
+                self.rewrite("p12-video", md_text=original)
+                restored, _ = compile_registered("video", self.config, WL, "p12-video", "SEG000001")
+                self.assertEqual(restored["prompt"], baseline["prompt"])
+                self.assertEqual(restored["p12_contract"], baseline["p12_contract"])
+        self.assertEqual(self.compile_video()["result"]["prompt"], baseline["prompt"])
+
+    def test_registered_motion_plan_and_static_entry_are_independent(self):
+        from production_compile import compile_registered
+        # A planned camera sample for this scene, not an uploaded image or a receipt.
+        def register(obj):
+            plan = obj["records"][0]["data"]
+            plan["reference_plan"].append({
+                "logical_id": "CAMERA", "ref": ref("p10-scenes", "SCENE-1"),
+                "representation": "渡口茶棚运镜样片", "media_type": "video", "necessity": "optional",
+                "roles": [{"target": "camera", "controls": ["运镜"], "excludes": ["人物"]}],
+                "excluded_roles": ["人物"], "status": "planned"})
+            plan["reference_bindings"].append({
+                "logical_id": "CAMERA", "segment_id": "SEG000001", "local_token": "@视频1", "order": 0})
+
+        wiring = self.paired_text("p12-wiring") + (
+            "| CAMERA | 渡口茶棚运镜样片 | 视频 | 渡口茶棚 | 运镜 | 人物 | 待制作 | 未挂载 |\n")
+        self.rewrite("p12-wiring", mutate=register, md_text=wiring)
+        claim = "@图片6 白模中对应青色人偶"
+        md = self.paired_text("p12-video").replace(claim, claim + "，运镜参考 @视频1", 1)
+        self.rewrite("p12-video", md_text=md)
+        baseline = self.compile_video()["result"]
+        self.assertIn(claim + "，运镜参考 @视频1", baseline["prompt"])
+        self.assertEqual(baseline["p12_contract"]["figure_numbers"], [1, 2, 3, 4, 6])
+        for wrong in ("运镜参考 @视频10", "机位照此图，运镜参考 @视频1"):
+            self.rewrite("p12-video", md_text=md.replace("运镜参考 @视频1", wrong))
+            self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "P12_WHITE_BLOCK_RESPONSIBILITY")
+        self.rewrite("p12-video", md_text=md)
+
+        def controls(name):
+            def update(obj):
+                role = obj["records"][0]["data"]["reference_plan"][-1]["roles"][0]
+                role.update(target=name, controls=[name])
+            self.rewrite("p12-wiring", mutate=update, md_text=wiring.replace("| 运镜 |", f"| {name} |"))
+
+        controls("服装")
+        self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "P12_WHITE_BLOCK_RESPONSIBILITY")
+        controls("运镜")
+        restored, _ = compile_registered("video", self.config, WL, "p12-video", "SEG000001")
+        self.assertEqual(restored["prompt"], baseline["prompt"])
+
+    def test_separate_motion_source_does_not_change_actor_binding(self):
+        from production_video import _check_marker
+        def check(suffix):
+            line = "林晚 @图片1。@图片6 白模中对应青色人偶" + suffix
+            _check_marker([line], {1}, 6, "青色", "SP1", "林晚", {2}, video_tokens={"@视频1"})
+        check("，运镜参考 @视频1")
+        check("。沿用 @视频1 的运镜")
+        with self.assertRaises(ConfigError):
+            check("，运镜参考 @视频10")
+        with self.assertRaises(ConfigError):
+            check("，机位按此图，运镜参考 @视频1")
+
     def test_static_controls_do_not_absorb_separate_motion_reference(self):
         from production_video import _claims_motion
         entry = "渡口茶棚初始站位白模参考 @图片6，仅控制建筑几何及本段初始站位"
