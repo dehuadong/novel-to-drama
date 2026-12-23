@@ -606,3 +606,20 @@ def apply_project_index_diagnostics(validation, index_diagnostics):
     warnings = [d for d in validation["diagnostics"] if d["severity"] == "warning"]
     validation["status"] = "ERROR" if errors else "PARTIAL" if warnings else "OK"
     return validation
+
+
+def audit_edges(segments, review, edits, scope):
+    """Bind ordered checks to actual registered rows, including a two-unit seam."""
+    def ref(row):
+        return dict(scope=row["scope"], artifact_id=row["source_locator"]["artifact_id"],
+                    record_id=row["id"], **row["version"])
+    catalog = [dict(ref(r), kind=r["kind"], payload=r["payload"]) for r in segments + edits]
+    diagnostics = validate_continuity_review(review, catalog, scope)
+    if diagnostics:
+        return diagnostics
+    order = review["ordered_nodes"]
+    for node in order + [p[k] for p in review["pairs"] for k in ("from_ref", "to_ref")]:
+        actual = _catalog_entry_for(node, catalog)
+        if node.get("sha256", actual["sha256"]) != actual["sha256"]:
+            diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_VERSION_MISMATCH", node["record_id"]))
+    return diagnostics

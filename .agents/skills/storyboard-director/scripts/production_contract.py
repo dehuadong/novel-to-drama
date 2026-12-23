@@ -155,7 +155,7 @@ def check_record(path, root, wl, state, row, source):
                "panel": "preview", "previs_prompt": "preview", "utterance": "audio", "edit_link": "audio",
                "bgm_cue": "audio", "delivery_manifest": "package"}.get(kind)
     if command:
-        result, _ = compile_registered(command, path, wl, artifact, row["id"])
+        result, _ = compile_registered(command, path, wl, artifact, row["id"], state_override=state)
         audio = result.get("audio_validation")
         if audio and audio.get("status") not in ("OK", "PASS"):
             raise Error("AUDIO_UNVERIFIED", row["id"])
@@ -267,6 +267,7 @@ def report(result, parents, old):
                              for k, (_, v) in parents.items()])])
     lines.append(f'### {tid} · {label} · {result["status"]} · {datetime.now(timezone.utc).isoformat()}')
     lines.append(f'工作线 {result["workline"]} · {result["unit"]} · {result["phase"]} · 仅本任务范围')
+    lines.append("复算输入 · " + cell(result["request"]))
     budget = result.get("budget")
     if budget:
         lines.append("预算报账 · {algorithm} · {unit} · 全读 {full_input} · 切片 {slice_input} · "
@@ -302,12 +303,14 @@ def report(result, parents, old):
     return old + "\n\n" + "\n\n".join(lines) + "\n"
 
 
-def registered_duties(root, data, state, phase, wl, rows):
+def registered_duties(root, data, state, phase, wl, rows, audit_unit=None):
     """The ordinary stage gate also sees objects planned before they existed."""
     units, _ = catalog(data, state, wl)
     tasks = [t for t, (stage, _) in definitions([phase]).items() if stage == phase]
     checks = []
     for uid in units:
+        if audit_unit and uid != audit_unit:
+            continue
         text = snapshot(safe(root, f"交付/{wl}/分集登记/{uid}.md"))
         if not text:
             continue
@@ -362,7 +365,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
     if "review" in request and (not isinstance(request["review"], str) or not request["review"].strip()):
         raise Error("INVALID_REVIEW", tid)
     result = {"task": tid, "phase": phase, "workline": wl, "unit": uid, "estimate": planning,
-              "kinds": kinds, "objects": [], "pending": [], "failures": [], "applied": False,
+              "kinds": kinds, "request": request, "objects": [], "pending": [], "failures": [], "applied": False,
               "decisions": [d["decision_id"] for d in basis] + [grant["decision_id"]],
               "source": {k: source[k] for k in ("revision", "sha256", "path")},
               "speakers": request.get("speakers"), "context": request.get("context", {}), "review": request.get("review", ""),

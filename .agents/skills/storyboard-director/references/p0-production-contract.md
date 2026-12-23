@@ -88,6 +88,10 @@ SC 为六位稳定正整数，镜为 SC000001-SH0001，段为 SEG000001，UNIT �
 
 分集登记的开工七节是建档时点的基准。后续按任务在同一集档的“任务契约与核销历史”追加预算、义务、专业依据、实际定位及失败复验。查看对应任务最新回执，同时保留历次未交对象。未展开、未执行、只做局部检查或未作专业判断均不得宣布整集完成。
 
+跨集总审必须先读 ai-production-prompt-development / N2D-P14-M05。用获准顺序取前集最后一段和后集第一段，从各自的实稿核姿态、持物、位置和声音。后集集档受控区外单独一行写 `跨集复核 · ` 后接一个单行 JSON 对象，沿用 continuity_review.pairs 的单对结构。from_ref、to_ref 指两段同版登记。exit、entry 分别摘录两段实际出口、入口原文，text_evidence 解释承接，wiring_evidence 指明两端接线，allowed_changes 列获准差异。按实际切法、声桥和专业判断填写 kinds、sound_bridge、judgment。仅单集授权时标记边界未核，不开邻集。专业人员复核差异有无依据，逐字命中不能代替连续性判断。
+
+补登资产与承接表时，原资产和来源定位均写可回查图号，段镜填实际生成段 ID 或镜号。核原身份和受影响段的接线，仅把确有依据的状态变化带到生效单元。按 references/production-cli.md#N2D-TASK-DELIVERY-AUDIT 重算，保留原失败和修复依据。
+
 ### 多集布局（`scene_unit_map`）
 
 `inventory.unit_ids` 承载工作线内的 UNIT（如 EP0001）。存在多个 UNIT，或已提供 `scene_unit_map` 时，必须提供显式映射：对象键恰为 `inventory.scene_ids`，值为对应 `unit_ids` 之一，且全部 `unit_ids` 均被使用。不得从文件名反推集属，也不得把 workline 当集号或每集另建工作线。

@@ -855,7 +855,11 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
                         for item in (obj or {}).get("records", []):
                             if item["kind"] == "delivery_manifest" and item["data"]["unit_ids"] != [head]:
                                 fail("P14_UNIT_VIEW_SCOPE", item["id"])
+            if isinstance(state, AuditView):
+                inventory = state.inventory_for_unit(inventory)
             for phase in sorted(active):
+                if isinstance(state, AuditView) and phase not in state.due:
+                    continue
                 require_phase_delivery(phase, wl, owned, inventory)
 
 
@@ -1216,3 +1220,41 @@ def publish_pairs(config_path, new, staging, apply=False):
                 raise
             result["applied"] = True
             return result
+
+
+class AuditView(dict):
+    """In-memory read projection. No extra fields in persisted state or acceptance requests."""
+    def __init__(self, state, wl, due, unit, multi):
+        super().__init__(state)
+        self.unit, self.due = unit, due
+        self.delivery_versions = {a["artifact_id"]: a["record_sha256"] for a in state["artifacts"]
+                                  if a["workline"] == wl and a["phase_anchor"] == "N2D-P14"}
+
+        def visible(item):
+            phase = item["phase_anchor"].removeprefix("N2D-")
+            path = item["path"].split("/")
+            if item["workline"] != wl:
+                return False
+            if phase == "P13" and path[-1] == "voice-profiles.md":
+                return any(p >= "P11" for p in due)
+            if phase not in due:
+                return False
+            if not unit or phase == "P10":
+                return True
+            if phase in ("P12", "P13"):
+                return path[-1].startswith(unit + "-")
+            return path[2] == unit or (not multi and not path[2].startswith("EP"))
+
+        self["artifacts"] = [a for a in state["artifacts"] if visible(a)]
+        for phase in self["phases"]:
+            if phase["phase"] not in due and phase["lifecycle"] == "accepted":
+                # Future stages are outside the view. Preserve all actual decisions on disk.
+                self["phases"] = [p for p in self["phases"] if p is not phase] + [dict(
+                    phase, lifecycle="pending", review_status="not_started")]
+
+    def inventory_for_unit(self, inventory):
+        if not inventory or not self.unit:
+            return inventory
+        mapping = inventory.get("scene_unit_map", {})
+        return dict(inventory, unit_ids=[self.unit], scene_ids=[
+            sc for sc in inventory["scene_ids"] if mapping.get(sc, self.unit) == self.unit])

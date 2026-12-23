@@ -298,3 +298,19 @@ def resume(config, workline, recovery_id, *, upstream_complete=False, impact_rev
         "assembled_resources": {recovery["original_task"]: [item["id"] for item in p12["resources"]]},
         "remaining_open_questions": len(state["open_questions"]),
     }
+
+
+def audit_return(state, issues, due, unit):
+    """Return the original checkpoint, never advance state or reopen an acceptance."""
+    task_id = state.get("current_task")
+    contexts = _managed(state)
+    context = next((entry for raw, entry in contexts.values()), {})
+    boundary = context.get("completed_boundary")
+    blocked = bool(state.get("open_questions")) or any(
+        i["status"] == "UNVERIFIED" or i.get("owner") == "user" for i in issues)
+    affected = [p for p in due if any(i["phase"] <= p for i in issues)]
+    return {"unit": unit, "task": task_id, "boundary": boundary, "locator": context.get("locator"),
+            "source_task": context.get("source_task"), "return_condition": context.get("return_condition"),
+            "open_questions": state.get("open_questions", []),
+            "recheck": affected, "then": "HOLD" if blocked else "REPAIR" if issues else
+            "RELOCATE" if not task_id or not boundary else "RETURN_TO_TASK"}
