@@ -33,12 +33,16 @@ class Quality(unittest.TestCase):
         state = json.loads(case.path.read_text())
         art = next(a for a in state["artifacts"] if a["artifact_id"] == "p14-review")
         original = (case.root/art["path"]).read_text().replace("状态：needs_review", "状态：text_reviewed")
-        def check(text):
+        def check(text, edges=()):
             def resolve(obj):
                 obj["records"][0]["data"]["items"][-1]["status"] = "text_reviewed"
             _mutate_pair(case.root, art, resolve, text)
             case.path.write_text(json.dumps(state))
             data, _, rows, _ = records(cfg, wl, include_reviews=True)
+            if edges:
+                manifest = next(r for r in rows if r["kind"] == "delivery_manifest")
+                manifest["payload"]["continuity_review"] = dict(
+                    pairs=[dict(id=k, judgment="passed") for k in edges])
             checks = delivery_review_checks(data, state, wl, rows, root=case.root)
             return quality_view("N2D-P14-T05", rows, checks, {})
         clean = check(original)
@@ -55,6 +59,12 @@ class Quality(unittest.TestCase):
                 self.assertEqual(view["candidate"], "BLOCKED")
                 self.assertIn(field, [c["diagnostic"]["field"] for c in view["evidence"]])
         self.assertEqual(check(original), clean)
+        pair_text = original+"\n相邻段：B1 放杯\n相邻段：B2 抬眼\n"
+        edges = ("B1", "B2")
+        self.assertEqual(check(pair_text, edges)["evidence"], clean["evidence"])
+        wrong = pair_text.replace("B1 ", "B10 ")+"\n```text\n相邻段：B1 放杯\n```\n"
+        self.assertEqual(check(wrong, edges)["evidence"][0]["diagnostic"]["location"], "B1")
+        self.assertEqual(check(pair_text, edges)["evidence"], clean["evidence"])
         self.assertEqual(check(original.replace("处置：无问题", "处置：保留警告｜现场底噪留待听审", 1))
                          ["candidate"], "EVIDENCE_CHECKED")
 
@@ -176,3 +186,14 @@ class Quality(unittest.TestCase):
                         "跳时后首格乙已接稳，入口已更新。"]
         omitted[7] = "硬切不跨接，省略接杯声。"
         self.assertEqual(inspect(omitted), [])
+
+    def test_continuation_and_silent_single(self):
+        from production_package import plan_order_checks
+        segment = dict(record_id="SEG000001", kind="generation_segment", payload={"sound_refs":[]})
+        plan = dict(id=segment["record_id"], order=1)
+        boards = [dict(kind="storyboard", payload=dict(segment_plan=x)) for x in ([plan], [])]
+        self.assertEqual(plan_order_checks(boards, [segment], None), [])
+        boards[0]["payload"]["segment_plan"].clear()
+        self.assertEqual(plan_order_checks(boards, [segment], None)[0]["code"], "BOUNDARY_PLAN_MISMATCH")
+        boards[0]["payload"]["segment_plan"].append(plan)
+        self.assertEqual(plan_order_checks(boards, [segment], None), [])

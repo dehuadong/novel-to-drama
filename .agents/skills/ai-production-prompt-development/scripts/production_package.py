@@ -312,6 +312,35 @@ def registered_coverage(manifest, rows, enabled, closure):
     return report
 
 
+def plan_order_checks(catalog, segments, review):
+    """Check even a mutually consistent reversal against the independent plan."""
+    boards = [e["payload"] for e in catalog if _entry_kind(e) == "storyboard"
+              and isinstance(e.get("payload"), dict) and "segment_plan" in e["payload"]]
+    if not boards or not segments:
+        return []  # Legacy standalone package or a scope without video.
+    # A cross-scene segment belongs to its opening scene. Continuation scenes
+    # may have no entries of their own. Order is global to the authorized unit.
+    plans = []
+    for board in boards:
+        if not isinstance(board["segment_plan"], list):
+            return [_diagnostic("BOUNDARY_PLAN_MISMATCH", "segment_plan")]
+        plans.extend(board["segment_plan"])
+    if not all(isinstance(p, dict) and type(p.get("order")) is int for p in plans):
+        return [_diagnostic("BOUNDARY_PLAN_MISMATCH", "segment_plan.order")]
+    ordered = sorted(plans, key=lambda p: p["order"])
+    planned = [p.get("id") for p in ordered]
+    order = review.get("ordered_nodes") if isinstance(review, dict) else None
+    actual = [e.get("record_id") for e in segments]
+    if isinstance(order, list) and order and all(isinstance(n, dict) for n in order):
+        actual = [n.get("record_id") for n in order]
+    if ([p["order"] for p in ordered] != list(range(1, len(plans)+1))
+            or len(segments) != len(planned)
+            or ((len(segments) == 1 or order) and actual != planned)):
+        return [_diagnostic("BOUNDARY_PLAN_MISMATCH", "continuity_review.ordered_nodes",
+                            "回正式场稿核段序与首尾", actual=actual, limit=planned)]
+    return []
+
+
 @contract_result
 def validate_package(data):
     diagnostics = []
@@ -522,28 +551,7 @@ def validate_package(data):
             if baseline != first:
                 diagnostics.append(_diagnostic("STYLE_INHERITANCE_MISMATCH", location, "Referenced visual style baselines differ"))
     segment_entries = [entry for entry in catalog_entries if _entry_kind(entry) == "generation_segment"]
-    # A self-consistent reversal of both nodes and pairs is still a reversal.
-    # Use the authorized shot plan, never the order of files or catalog rows.
-    boards = [entry["payload"] for entry in catalog_entries if _entry_kind(entry) == "storyboard"
-              and isinstance(entry.get("payload"), dict) and "segment_plan" in entry["payload"]]
-    plans = [part for board in boards if isinstance(board["segment_plan"], list)
-             for part in board["segment_plan"]]
-    if boards and segment_entries:
-        if any(not isinstance(b["segment_plan"], list) or not b["segment_plan"] for b in boards) or not all(
-                isinstance(p, dict) and type(p.get("order")) is int for p in plans):
-            diagnostics.append(_diagnostic("BOUNDARY_PLAN_MISMATCH", "segment_plan.order"))
-        else:
-            planned = [p.get("id") for p in sorted(plans, key=lambda p:p["order"])]
-            actual = [e.get("record_id") for e in segment_entries]
-            review = data.get("continuity_review")
-            order = review.get("ordered_nodes") if isinstance(review, dict) else None
-            if isinstance(order, list) and order and all(isinstance(n, dict) for n in order):
-                actual = [n.get("record_id") for n in order]
-            if (sorted(p["order"] for p in plans) != list(range(1, len(plans)+1))
-                    or (len(actual) == 1 or order) and actual != planned
-                    or len(segment_entries) != len(planned)):
-                diagnostics.append(_diagnostic("BOUNDARY_PLAN_MISMATCH", "continuity_review.ordered_nodes",
-                    "回正式场稿核段序与首尾", actual=actual, limit=planned))
+    diagnostics.extend(plan_order_checks(catalog_entries, segment_entries, data.get("continuity_review")))
     if len(segment_entries) > 1 and "continuity_review" not in data:
         diagnostics.append(_diagnostic("CONTINUITY_REVIEW_REQUIRED", "continuity_review",
                                        "multiple generation segments require an explicit ordered boundary review",
@@ -692,7 +700,7 @@ def review_evidence(text, items, targets, read_block, *, media=False):
         fields = {}
         for raw in sections[key][0][1]:
             name, sep, value = raw.strip().partition("：")
-            if not sep:
+            if not sep or name not in {"状态", "对象", "位置", "摘录", "机械", "专业", "处置", "复验", "范围", "退回"}:
                 continue
             if name in fields:
                 problem(key, name, "重复", "唯一")

@@ -578,11 +578,16 @@ def candidate_checks(root, manifest, review, rows, mode):
     problems = review_evidence(text, review["payload"]["items"], targets, read_block, media=mode=="media")
     boundary = manifest["payload"].get("continuity_review")
     if isinstance(boundary, dict) and isinstance(boundary.get("pairs"), list):
+        from production_records import markdown_index
+        lines, _, fences = markdown_index(text, "review")
+        for start, end, _ in fences:
+            lines[start:end+1] = [""] * (end-start+1)
+        edge_text = "".join(lines)
         for pair in boundary["pairs"]:
             if not isinstance(pair, dict):
                 continue  # The package gate reports malformed pairs.
             if pair.get("judgment") != "passed" or not isinstance(pair.get("id"), str) or not re.search(
-                    r"(?m)^相邻段：" + re.escape(pair["id"]) + r"(?=\s|$)", text):
+                    r"(?m)^相邻段：" + re.escape(pair["id"]) + r"[ \t]+\S", edge_text):
                 problems.append(dict(code="P14_REVIEW_EVIDENCE", field="continuity_review",
                     actual=pair.get("judgment"), limit="同边复核通过且正文可定位",
                     location=pair.get("id"), status="UNVERIFIED"))
