@@ -1,0 +1,361 @@
+"""Two actual paired units, one shared inventory, four prompts and three joins."""
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import shutil
+import tempfile
+import sys
+import unittest
+from unittest.mock import patch
+
+import test_delivery_init as init
+import test_n2d_p12_integration as integration
+from test_production_acceptance_gates_728 import user_decision
+from test_production_layout_v2 import pair, rec
+import audit_contract as audit
+from production_project import records
+from production_state import read, Error
+
+WL = "line-a"
+UNITS = ["EP0001", "EP0002"]
+
+
+def edge(left, right):
+    return dict(id=left["record_id"] + "-cut", from_ref=left, to_ref=right, kinds=["hard_cut"],
+                exit="甲松手，杯落桌。", entry="杯留在桌上，甲右手已松开。", allowed_changes=["抬眼"],
+                text_evidence="前段放杯，后段抬眼，不重放落杯。", wiring_evidence="两段用图1确定甲的面貌。",
+                judgment="passed", sound_bridge={"required": False})
+
+
+def save(path, obj):
+    path.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8", newline="\n")
+
+
+def episode_project(case):
+    fixture = integration.P10P11P12IntegrationTests()
+    fixture.setUp()
+    case.addCleanup(fixture.doCleanups)
+    root, path = fixture.root, fixture.config
+    data, invoke, _ = fixture._delivery_fixture(True)
+    state_path = root / "production-state.json"
+    invoke()
+    fixture.configure_video_model("happywan")
+    state, cfg = read(state_path), read(path)
+    cfg["scope"]["authorization_note"] = "approved"
+    save(path, cfg)
+    script = root/"script.md"
+    script.write_text(script.read_text().strip()+"\n第二场 甲再放杯，抬眼。", encoding="utf-8")
+    data["artifact_refs"][0]["sha256"] = hashlib.sha256(script.read_bytes()).hexdigest()
+    state["decisions"].append(user_decision("boards", "storyboard_artifact", False,
+                              dict(project="demo", workline=WL, phase="P11")))
+    for stage in state["phases"][:-1]:
+        stage.update(lifecycle="accepted",review_status="accepted")
+    state["decisions"].extend(user_decision(k, k, v, {"project": "demo"})
+                              for k, v in [("authorization", "approved"), ("scope", "all")])
+    state["decisions"].append(user_decision("units", "delivery_units", {"scope": "all", "units": [
+        dict(id=u, range="第%d场" % i, lines=[i, i]) for i, u in enumerate(UNITS, 1)]},
+        dict(project="demo", workline=WL, revision="script-r1")))
+    artifacts, state["artifacts"] = state["artifacts"], []
+    for a in artifacts:
+        phase = a["phase_anchor"][4:]
+        if phase == "P14":
+            continue
+        if phase == "P10":
+            if a["kind"] == "asset_inventory":
+                obj = read(root / a["record_path"])
+                inv = obj["records"][0]["data"]
+                inv.update(unit_ids=UNITS, scene_ids=["SC000001", "SC000002"],
+                           scene_unit_map={"SC000001": UNITS[0], "SC000002": UNITS[1]})
+                inv["white_block_checks"].append(dict(inv["white_block_checks"][0], scene_id="SC000002"))
+                save(root / a["record_path"], obj)
+                a["record_sha256"] = hashlib.sha256((root / a["record_path"]).read_bytes()).hexdigest()
+            state["artifacts"].append(a)
+            continue
+        for i, unit in enumerate(UNITS):
+            def adapt(value):
+                if i:
+                    for old, new in [("SC000001","SC000002"), ("SEG000001","SEG000003"),
+                                     ("SEG000002","SEG000004"), ("REFPLAN-00","REFPLAN-10"),
+                                     ("BOARD-001","BOARD-002"), ("SOUND-001","SOUND-002"), ("CUE-001","CUE-002")]:
+                        value = value.replace(old, new)
+                    for item in artifacts:
+                        if item["phase_anchor"] in ("N2D-P11","N2D-P12","N2D-P13"):
+                            value = value.replace(item["artifact_id"], item["artifact_id"] + "-b")
+                return value
+            name = Path(a["path"]).name
+            name = unit + "/" + adapt(name) if phase == "P11" else name.replace("SC000001", unit)
+            obj = read(root / a["record_path"])
+            state["artifacts"].append(integration._write_pair(root, phase, a["kind"], adapt(a["artifact_id"]),
+                name, json.loads(adapt(json.dumps(obj["records"]))), adapt((root/a["path"]).read_text()),
+                revision=a["revision"]))
+    profile = rec("PALETTE", "soundscape", dict(style_ref={},palette_locator=dict(heading="PALETTE",block=1)))
+    state["artifacts"].append(pair(root,"P13","audio_editing_plan","profiles","voice-profiles.md",[profile]))
+    save(state_path, state)
+    _, _, rows, _ = records(path, WL)
+    orders = []
+    for i, uid in enumerate(UNITS):
+        refs = [data["artifact_refs"][0]]
+        for r in rows:
+            loc = r["source_locator"]
+            if uid not in loc["path"] and r["id"] not in ("CHAR-001","PALETTE"):
+                continue
+            refs.append(dict(scope=r["scope"], artifact_id=loc["artifact_id"], record_id=r["id"], **r["version"]))
+        nodes = [r for r in refs if r["record_id"].startswith("SEG")]
+        orders.append(nodes)
+        mapping = {f"T{n}":[r] for n,r in enumerate(refs)}
+        manifest = dict(unit_ids=[uid], artifact_refs=refs, unverified_items=[],
+                        coverage=dict(expected_target_ids=list(mapping), target_map=mapping),
+                        continuity_review=dict(ordered_nodes=nodes, pairs=[edge(*nodes)]))
+        review = dict(manifest_ref=integration.ref("delivery"+uid, "r1", "M"+uid), review_status="accepted",
+                      items=[dict(criterion_id=f"DLV-{j:02d}", status="text_reviewed", evidence="核对原登记文本")
+                             for j in range(1,10)])
+        for name, kind, record in [("delivery","delivery_manifest",rec("M"+uid,"delivery_manifest",manifest)),
+                                   ("review","delivery_review",rec("R"+uid,"delivery_review",review))]:
+            state["artifacts"].append(pair(root,"P14",kind,name+uid,uid+"/"+name+".md",[record]))
+    state["decisions"].append(user_decision("sign", "delivery_acceptance",
+        dict(target="text_only", records={a["artifact_id"]:a["record_sha256"] for a in state["artifacts"]
+                                         if a["phase_anchor"] == "N2D-P14"}),
+        dict(project="demo",workline=WL,phase="P14")))
+    # Start a new workspace with only the authorized script. Install paired files
+    # after the first register has been created, without carrying any fixture ledger.
+    tmp = tempfile.TemporaryDirectory()
+    case.addCleanup(tmp.cleanup)
+    workspace = Path(tmp.name).resolve()
+    project = workspace/"production-project.json"
+    shutil.copyfile(script, workspace/"script.md")
+    decisions = state["decisions"][:-1]
+    preview = init.state.initialize(project, cfg, decisions=decisions)
+    init.state.initialize(project, cfg, True, decisions=decisions, preview_id=preview["preview_id"])
+    args = project, WL, UNITS[0]
+    audit.initialize(*args, True, audit.initialize(*args)["preview_id"])
+    for item in state["artifacts"]:
+        for key in ("path","record_path"):
+            dest = workspace/item[key]
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(root/item[key], dest)
+    state["current_task"] = "N2D-P10-T01"
+    state["script_input"]["sha256"] = data["artifact_refs"][0]["sha256"]
+    save(workspace/"production-state.json", state)
+    return project, orders
+
+
+class AuditTests(unittest.TestCase):
+    def setUp(self):
+        self.path, self.orders = episode_project(self)
+        self.root = self.path.parent
+        self.line = self.root/"交付"/WL
+        self.first, self.second = [self.line/"分集登记"/(u+".md") for u in UNITS]
+
+    def open_unit(self, uid):
+        args = self.path, WL, uid
+        audit.initialize(*args, True, audit.initialize(*args)["preview_id"])
+
+    def complete(self):
+        import production_contract as pc
+        self.open_unit(UNITS[1])
+        self.cross = dict(edge(self.orders[0][-1], self.orders[1][0]),
+                          exit="抬眼，杯留在原处", entry="面向西窗，右手持杯",
+                          allowed_changes=["第二场另起，甲重新持杯"],
+                          text_evidence="前集放下杯后抬眼，第二场开始时重新持杯。",
+                          wiring_evidence="REFPLAN-002 和 REFPLAN-101 以图1保持甲的身份。")
+        definitions = pc.index(pc.ROOT, "task-definitions.json", "tasks")
+        for ledger in (self.first,self.second):
+            with ledger.open("a", encoding="utf-8") as f:
+                for tid, entry in definitions.items():
+                    if (pc.HORIZONTAL_ID.fullmatch(tid) or entry["phase"]=="P0-B" or
+                            tid in ("N2D-P10-T04","N2D-P13-T01","N2D-P13-T02")):
+                        continue
+                    context = {k:v[0] for k,v in entry.get("context_choices",{}).items()}
+                    if "storyboard_artifact" in context:
+                        context["storyboard_artifact"] = False
+                    if entry["phase"]=="P12" or tid=="N2D-P14-T04":
+                        context["video_requirements"] = dict(planned_generation_duration_ms=6000,
+                            reference_counts=dict(image=1,video=0,audio=0),prompt_characters=1500)
+                    job = dict(speakers=[],context=context,budget=dict(limit=500000,reserve=50,output=500))
+                    # No pass values supplied. Only conditions and budget are replayable.
+                    f.write(f"\n### {tid} · 复验 · UNVERIFIED · t\n复算输入 · "+json.dumps(job)+"\n")
+        self.open_unit(UNITS[1])
+
+    def join(self, value):
+        with self.second.open("a", encoding="utf-8") as f:
+            f.write("跨集复核 · "+json.dumps(value)+"\n")
+
+    def cli(self, command, *args):
+        entry = [str(init.S/"production.py"), command] if command else [str(init.S/"audit_contract.py")]
+        run = subprocess.run([sys.executable,*entry,"--config",str(self.path),*args],
+                             capture_output=True,text=True,encoding="utf-8")
+        self.assertTrue(run.stdout,run.stderr)
+        return run.returncode, json.loads(run.stdout)
+
+    def test_register_and_seams(self):
+        with self.first.open("a", encoding="utf-8") as f:
+            f.write("已勾，全片通过。\n")
+        state_path = self.root/"production-state.json"
+        original_state = state_path.read_bytes()
+        state = read(state_path)
+        state["artifacts"] = [a for a in state["artifacts"] if "EP0002" not in a["path"]]
+        for stage in state["phases"]:
+            stage.update(lifecycle="pending",review_status="not_started")
+        save(state_path,state)
+        code, missing = self.cli(None,"--all")
+        self.assertEqual(code,1)
+        self.assertIn("MISSING_UNIT_REGISTER",str(missing["reports"][1]))
+        self.assertFalse(self.second.exists())
+        self.assertIn("MISSING_SEGMENTS",str(missing["reports"][1]))
+        state_path.write_bytes(original_state)
+        self.complete()
+        result = audit.audit(self.path)
+        self.assertIn("BOUNDARY_PAIR_MISSING",str(result["reports"][1]["issues"]))
+        audit.audit(self.path,apply=True,preview_id=result["preview_id"])
+        before = self.first.read_bytes()
+        original = self.second.read_bytes()
+        self.join(dict(self.cross,entry="右手空着，杯已碎"))
+        self.assertIn("BOUNDARY_TEXT_MISMATCH",str(audit.audit(self.path)))
+        self.second.write_bytes(original)
+        self.join(dict(self.cross,from_ref=self.orders[0][0]))
+        self.assertIn("BOUNDARY_PAIR_NOT_ADJACENT",str(audit.audit(self.path)))
+        self.second.write_bytes(original)
+        self.join(self.cross)
+        code, result = self.cli("audit","--all")
+        self.assertEqual(code,0,[r["issues"] for r in result["reports"]])
+        self.assertEqual([len(r["edges"]) for r in result["reports"]],[1,2])
+        self.assertEqual(result["reports"][1]["edges"][-1]["left"]["record_id"],"SEG000002")
+        checkpoint = result["reports"][1]["recovery"]
+        self.assertEqual((checkpoint["then"],checkpoint["task"],checkpoint["locator"]["record_id"]),
+                         ("RETURN_TO_TASK","N2D-P10-T01","INV"))
+        self.assertTrue(all(r["user"][0]["decision_id"]=="sign" for r in result["reports"]))
+        audit.audit(self.path,apply=True,preview_id=result["preview_id"])
+        self.assertEqual(before,self.first.read_bytes())
+        self.assertIn("BOUNDARY_PAIR_MISSING",self.second.read_text(encoding="utf-8"))
+        self.assertIn("全片 机械检查 0", (self.root/"交付/总索引.md").read_text(encoding="utf-8"))
+        self.assertFalse(list((self.line/"对外交付"/UNITS[0]).iterdir()))
+        self.assertEqual(audit.initialize(self.path,WL,UNITS[1])["changes"],[])
+
+    def test_variants_and_recovery(self):
+        self.complete()
+        self.join(self.cross)
+        common = self.line/audit.SHARED
+        baseline = common.read_text(encoding="utf-8")
+        first = self.first.read_bytes()
+        for target, expected in [("SEG000001",1),("SEG000003",0)]:
+            row = f"| 袖口 | 图1 | 袖口卷起 | EP0002 | {target} | 图1 人物右袖 |\n"
+            common.write_text(baseline.replace("\n\n## 跨集入口", "\n"+row+"\n## 跨集入口"), encoding="utf-8")
+            self.open_unit(UNITS[1])
+            result = audit.audit(self.path)
+            self.assertEqual(result["exit"], expected)
+            latter = result["reports"][1]
+            if expected:
+                self.assertIn("VARIANT_WIRING_MISMATCH",str(latter["issues"]))
+                self.assertEqual(latter["recovery"]["recheck"], ["P12","P13","P14"])
+            self.assertEqual(first,self.first.read_bytes())
+
+    def test_single_no_neighbor_reads_and_task_budget(self):
+        self.complete()
+        self.second.unlink()
+        (self.root/f"P12-video-prompts/{WL}/EP0002-video.md").unlink()
+        args = ["--workline",WL,"--unit",UNITS[0]]
+        for entry in (None, "audit","check"):
+            code, result = self.cli(entry,*args)
+            self.assertEqual(code,2)
+            self.assertEqual([i["code"] for i in result["reports"][0]["issues"]],["BOUNDARY_UNVERIFIED"])
+        self.assertEqual(self.cli(None,*args,"--phase","P10")[0],0)
+        self.first.write_text(self.first.read_text(encoding="utf-8").replace('"limit": 500000','"limit": 5'),
+                              encoding="utf-8")
+        code, result = self.cli(None,*args,"--phase","P10")
+        self.assertEqual(code,1)
+        self.assertIn("PART_OVER_LIMIT",str(result))
+        self.assertFalse(self.second.exists())
+
+    def test_export_and_old_package_guard(self):
+        self.complete()
+        selected = ["CHAR-001","SEG000001"]
+        args = self.path, WL, UNITS[0], None, selected
+        with self.assertRaises(Error) as caught:
+            audit.audit(*args)
+        self.assertEqual(caught.exception.code,"NEEDS_DECISION")
+        state_path = self.root/"production-state.json"
+        state = read(state_path)
+        rows = records(self.path,WL)[2]
+        versions = {r["id"]:r["record_sha256"] for r in rows if r["id"] in selected}
+        state["decisions"].append(user_decision("permit","delivery_export",
+             dict(records=selected,versions=versions),dict(project="demo",workline=WL,phase="P14",
+                                                         revision="script-r1",unit=UNITS[0])))
+        save(state_path,state)
+        from production_compile import offline_files
+        with self.assertRaises(Error) as missing_dep:
+            offline_files(self.path,WL,state,rows,["SEG000001"])
+        self.assertEqual(missing_dep.exception.code,"EXPORT_DEPENDENCY_REQUIRED")
+        preview = audit.audit(*args)
+        target = self.line/"对外交付"/UNITS[0]
+        self.assertFalse(list(target.iterdir()))
+        audit.audit(*args, True, preview["preview_id"])
+        before = {p.name:p.read_bytes() for p in target.iterdir()}
+        self.assertEqual(set(before), {"0001.txt","0002.txt","交付索引.md"})
+        self.assertIn("松手，杯落桌",before["0002.txt"].decode())
+        self.assertIn("[CHAR-001](0001.txt)",before["交付索引.md"].decode())
+        self.assertNotIn("预算报账", b"".join(before.values()).decode())
+        from production_compile import verify_offline
+        def broken(stage, files):
+            (stage/"0001.txt").unlink()
+            verify_offline(stage,files)
+        token = audit.audit(*args)["preview_id"]
+        with patch("production_compile.verify_offline",side_effect=broken), self.assertRaises(Error):
+            audit.audit(*args, True, token)
+        video = self.root/f"P12-video-prompts/{WL}/EP0001-video.md"
+        video.write_bytes(video.read_bytes()+b"!")
+        with self.assertRaises(Error):
+            audit.audit(*args, True, token)
+        self.assertEqual(before,{p.name:p.read_bytes() for p in target.iterdir()})
+
+    def test_real_task_replay_missing_file_and_preview(self):
+        import production_contract as contract
+        self.complete()
+        self.join(self.cross)
+        job = dict(context=dict(continuity_review=True),budget=dict(limit=800000,reserve=1000,output=3000), review="核对原稿行与图号")
+        args = self.path,WL,UNITS[1],"N2D-P10-T01","P10",job
+        result = contract.execute(*args)
+        self.assertEqual(result["status"],"OBJECTS_CHECKED",result["failures"])
+        contract.execute(*args,apply=True,preview_id=result["preview_id"])
+        view = audit.audit(self.path,WL,UNITS[1],"P10")
+        task = next(t for t in view["reports"][0]["tasks"] if t["task"]=="N2D-P10-T01")
+        self.assertEqual(task["budget"],result["budget"])
+        self.assertEqual(task["methods"],result["methods"])
+        video = self.root/f"P12-video-prompts/{WL}/EP0002-video.md"
+        saved = video.read_bytes()
+        video.unlink()
+        first = self.first.read_bytes()
+        missing = audit.audit(self.path,WL,UNITS[1])
+        self.assertIn("SOURCE_MISSING",str(missing))
+        self.assertIn("p12-segments-b",str(missing))
+        whole = audit.audit(self.path)["reports"]
+        self.assertNotIn("SOURCE_MISSING",str(whole[0]["issues"]))
+        self.assertIn("SOURCE_MISSING",str(whole[1]["issues"]))
+        self.assertEqual(audit.audit(self.path,WL,UNITS[1],"P10")["exit"],0)
+        video.write_bytes(saved)
+        with self.assertRaises(Error) as caught:
+            audit.audit(self.path,WL,UNITS[1],apply=True,preview_id=missing["preview_id"])
+        self.assertEqual(caught.exception.code,"PREVIEW_CHANGED")
+        self.assertEqual(audit.audit(self.path)["exit"],0)
+        self.assertEqual(first,self.first.read_bytes())
+
+
+    def test_local_pair_owner_and_read_only_failure(self):
+        self.complete()
+        self.join(self.cross)
+        state_path = self.root/"production-state.json"
+        state = read(state_path)
+        item = next(a for a in state["artifacts"] if a["artifact_id"]=="deliveryEP0001")
+        machine = self.root/item["record_path"]
+        obj = read(machine)
+        obj["records"][0]["data"]["continuity_review"]["pairs"] = []
+        save(machine,obj)
+        item["record_sha256"] = hashlib.sha256(machine.read_bytes()).hexdigest()
+        save(state_path,state)
+        before = self.first.read_bytes(),state_path.read_bytes()
+        code, result = self.cli(None,"--all")
+        self.assertEqual(code,1)
+        check = next(i for i in result["reports"][0]["issues"] if i["code"]=="P14_DELIVERY_PACKAGE")
+        self.assertEqual(check["owner"],"ai-production-prompt-development")
+        self.assertIn("BOUNDARY_PAIR_MISSING",str(check["detail"]))
+        self.assertEqual((self.first.read_bytes(),state_path.read_bytes()),before)

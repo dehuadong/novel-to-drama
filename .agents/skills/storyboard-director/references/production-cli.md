@@ -155,6 +155,23 @@ python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --phase P1
 
 本次`storyboard-development`/`shot-prompt-design`完整模块使用该字段；`visual-asset-prompt-design`对象模板仍由独立资源条件控制。
 
+### 独立总审、跨集复验和离线交付
+
+直接进入专业阶段和恢复原任务时，先读 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT，按上节复算预算与对象。阶段收口按启用顺序核到本阶段，单集终审核其全部到期内容，全片终审另按每条工作线的授权集序复核集间承接。以下命令默认只读，production.py audit 与独立入口使用同一参数。带单元且不带任务的 production.py check 也执行独立核查。
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --config FILE --workline WL --unit UNIT --phase P11
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" audit --config FILE --workline WL --unit UNIT
+python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --config FILE --all
+python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --self-test
+```
+
+读 reports 中每个单元的 issues、objects、tasks、edges、user 和 recovery。0 仅表示声明范围机械通过，1 有明确错误，2 缺证、未核完或输入不可读。自测只查预算、邻接和离线读回，不签收项目。获准保存时向原命令追加 `--apply --preview-id TOKEN`，写集档后刷新索引。缺档或索引中断先按分集建档步骤修复。原任务没有复算输入时，用原条件、预算和对象重跑任务核销。
+
+发现失败时按对象和责任方法回源，复查该对象、原阶段及 recheck 所列下游，重跑原范围。授权、预算、阶段门仍有效且有原定位时才继续。横向任务按本文件的实例恢复步骤走，原有专项恢复按其原入口走。待决、缺外部输入、变更已批准事实或需要重开时保留断点。缺定位先重定位，不自动改状态或签收。
+
+仅用户点名导出时，在单集终审命令末尾按交付顺序逐个加 `--export RECORD_ID`。先核同版清单、复核与签收。由原决定数组记录 delivery_export，scope 恰含 project、workline、phase（P14）、revision（剧本修订）、unit，value.records 是有序执行记录 ID 数组，value.versions 将各 ID 映射到对应 record_sha256。沿用原用户证据、时间与版本。未获准的依赖列缺口，不自动扩大选择。仅导出清单内可定位的执行文本块及相对索引。整节、上下文、机检记录和原稿不外发。获准写入后离线打开交付索引和各引用，对照图号、顺序及正文。断链、版本变动或目标含未知文件时停止，保留原包。未要求导出时不检查是否有包。
+
 ## `check` 命令的实际范围
 
 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase PHASE [--workline LINE]` 用于只读复核指定阶段。核对交付前须指定工作线，文件范围见 `production-phase-validation.md`。它读取配置指定的状态文件，检查项目/阶段范围一致性、剧本输入、用户授权与制作范围。对每个已 accepted 的上游阶段（`INPUT_P10`…）不再凭状态自述给 PASS：用实际登记记录递归重算该阶段全部门禁，全部 PASS 才为 PASS，任一 FAIL/UNVERIFIED 传播到下游。当前阶段的工作线检查还包含 P10 记录诊断/依赖、P11 分镜交付决定与面板范围、P12 模型确认与逐段容量、P13 音频源、P14 交付包门禁。缺少证据时返回UNVERIFIED或PARTIAL，不推断内容正确，也不自动推进阶段。

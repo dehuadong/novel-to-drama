@@ -548,3 +548,77 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
         result.update(acceptance_status="NOT_ACCEPTED",semantic_status="NEEDS_REVIEW",media_readiness="NOT_APPLICABLE")
 
     return result, guards
+
+
+def offline_files(path, wl, state, rows, selected):
+    """Build only selected frozen execution blocks, with explicit local dependencies."""
+    import re
+    commands = {"image_target": "image", "generation_segment": "video", "previs_prompt": "preview",
+                "panel": "preview", "utterance": "audio", "bgm_cue": "audio", "storyboard": "storyboard"}
+    by_id = {r["id"]: r for r in rows}
+    if len(set(selected)) != len(selected):
+        raise ConfigError("DUPLICATE_EXPORT", str(selected))
+    figures = image_figures(rows, wl)
+    names = {key: f"{n:04d}.txt" for n, key in enumerate(selected, 1)}
+    files, index = {}, ["# 交付索引", ""]
+    for key in selected:
+        row = by_id.get(key)
+        if (not row or row["kind"] not in commands or not row["source_locator"]["locator"]["block"]
+                or not re.fullmatch(r"[A-Za-z0-9_.-]+", key)):
+            raise ConfigError("EXPORT_BLOCK_REQUIRED", key)
+        artifact = row["source_locator"]["artifact_id"]
+        result, _ = compile_registered(commands[row["kind"]], path, wl, artifact, key, state_override=state)
+        text = result["prompt"]
+        if not text.strip() or re.search(r"\]\(|file://|<!--|N2D-RECORD|机检回执|预算报账|锁台账", text):
+            raise ConfigError("EXPORT_UNSAFE_BLOCK", key)
+        deps = []
+        for source in result["sources"]:
+            other = source["record_id"]
+            if other == key or other not in by_id:
+                continue
+            dep = by_id[other]
+            if dep["kind"] not in ("image_target", "generation_segment", "utterance", "previs_prompt", "panel"):
+                continue
+            if other not in names:
+                raise ConfigError("EXPORT_DEPENDENCY_REQUIRED", key + " → " + other)
+            deps.append(f"[{other}]({names[other]})")
+        label = ("图" + str(figures[artifact, key]) + " ") if (artifact, key) in figures else ""
+        files[names[key]] = text
+        index.append(f"- {label}[{key}]({names[key]})" + (" · 引用 " + "、".join(deps) if deps else ""))
+    return {**files, "交付索引.md": "\n".join(index) + "\n"}
+
+
+def verify_offline(folder, files):
+    import re
+    if set(p.name for p in folder.iterdir()) != set(files):
+        raise ConfigError("EXPORT_CONTENT_MISMATCH", str(folder))
+    for name, text in files.items():
+        item = folder / name
+        if item.is_symlink() or not item.is_file() or item.read_bytes() != text.encode("utf-8"):
+            raise ConfigError("EXPORT_BROKEN_LINK", name)
+    links = re.findall(r"\]\(([^)]+)\)", (folder / "交付索引.md").read_text(encoding="utf-8"))
+    if set(links) != set(files) - {"交付索引.md"}:
+        raise ConfigError("EXPORT_BROKEN_LINK", str(links))
+    for name in links:
+        if (folder / name).read_bytes() != files[name].encode("utf-8"):
+            raise ConfigError("EXPORT_BROKEN_LINK", name)
+
+
+def publish_offline(target, files, recheck):
+    import tempfile
+    from pathlib import Path
+    with tempfile.TemporaryDirectory(dir=target.parent) as temp:
+        staged, old = Path(temp) / "bundle", Path(temp) / "previous"
+        staged.mkdir()
+        for name, text in files.items():
+            (staged / name).write_bytes(text.encode("utf-8"))
+        verify_offline(staged, files)
+        recheck()
+        if target.exists():
+            target.rename(old)
+        try:
+            staged.rename(target)
+        except OSError:
+            if old.exists():
+                old.rename(target)
+            raise

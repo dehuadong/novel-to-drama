@@ -1,4 +1,4 @@
-"""Initialize the shared production brief and per-unit delivery registers."""
+"""Initialize and independently audit the authorized production delivery registers."""
 import argparse
 from datetime import datetime, timezone
 import json
@@ -247,10 +247,22 @@ def variant_links(content, units):
     return impacted
 
 
-def plan(path, wl, uid):
+def index_status(text, gate, pending, destination, action):
+    if "离线包摘要 · " in text:
+        destination = destination.replace("（未导出）", "交付索引.md")
+    latest = text.rsplit("\n### ", 1)[-1]
+    status = re.search(r"^总审索引 · (P0-B|P1[0-4]|单集|全片) · ([012]) · ([0-9]+)$", latest, re.M)
+    if status and latest.startswith("独立总审 · "):
+        gate = status[1] + " 机械检查 " + status[2]
+        pending = status[3]
+        action = "核专业与签收" if status[2] == "0" else "回补后复验"
+    return gate, pending, destination, action
+
+
+def plan(path, wl, uid, *, single=False, audit=False):
     data = read(path)
     root, state_file = config(path, data)
-    state = checked_state(data, read(state_file), root)
+    state = checked_state(data, read(state_file), None if audit else root)
     script = read_script(root, data)
     for key in ("revision", "scope"):
         field(data["script_input"], key)
@@ -277,6 +289,8 @@ def plan(path, wl, uid):
         return original[rel]
 
     for line in sorted(lines):
+        if single and line != wl:
+            continue
         basis, model, limit = evidence(data, state, line)
         units, grant = catalog(data, state, line)
         if line == wl and uid not in units:
@@ -304,6 +318,8 @@ def plan(path, wl, uid):
         keys = list(units)
         for i, (key, item) in enumerate(units.items()):
             rel = f"{line}/分集登记/{key}.md"
+            if single and key != uid:
+                continue
             old = load(rel)
             opened = old is not None or (line, key) == (wl, uid)
             if opened:
@@ -319,11 +335,15 @@ def plan(path, wl, uid):
                     task_id, status = runs[-1]
                     gate = task_id + " " + status
                     action = "回补后复验" if status in ("FAIL", "UNVERIFIED") else "核其余义务"
+            pending = "待展开"
+            destination = f"{line}/对外交付/{key}/（未导出）"
+            if opened:
+                gate, pending, destination, action = index_status(content, gate, pending, destination, action)
             rows.append([line, f"[{key}]({rel})" if opened else key, cell(item.get("title", "待定")),
                          cell(item["range"]), keys[i-1] if i else "—", keys[i+1] if i+1 < len(keys) else "—",
                          f"[承接]({shared})" if previous is not None or line == wl else "未建档",
                          cell("、".join(impacted[key]) or "—"), gate,
-                         "待展开", f"{line}/对外交付/{key}/（未导出）",
+                         pending, destination,
                          "复验变体" if impacted[key] else action])
     files[BRIEF] = managed(BRIEF, load(BRIEF), brief(data, locks, models), "建项依据与机检回执")
     head = ["工作线", "集档", "标题", "范围", "前集", "后集", "跨集", "变体待核", "当前门", "未核数", "交付位置", "下一步"]
@@ -343,7 +363,7 @@ def plan(path, wl, uid):
                 if ident in identifiers:
                     raise Error("INVALID_INDEX_ROW", row)
                 identifiers.add(ident)
-        if identifiers - {(r[0], r[1].split("]")[0].lstrip("[")) for r in rows}:
+        if not single and identifiers - {(r[0], r[1].split("]")[0].lstrip("[")) for r in rows}:
             raise Error("DELIVERY_SCOPE_CHANGED", INDEX)
     files[INDEX] = managed(INDEX, old_index, index)
     export = f"{wl}/对外交付/{uid}"
@@ -393,9 +413,484 @@ class Parser(argparse.ArgumentParser):
         raise Error("INVALID_ARGUMENTS", message)
 
 
+def finding(report, phase, code, detail, status="FAIL", owner=None):
+    from production_gate_contract import enrich_envelope
+    owners = {"P10": "visual-asset-prompt-design", "P11": "storyboard-development",
+              "P12": "shot-prompt-design", "P13": "audio-editing-design",
+              "P14": "ai-production-prompt-development"}
+    responsible = owner or owners.get(phase, "storyboard-director")
+    issue = dict(phase=phase, code=code, detail=detail, status=status, owner=responsible,
+                 responsible_owner=responsible, location=report["ledger"], reason=code,
+                 evidence=dict(unit=report["unit"], workline=report["workline"], phase=phase))
+    enrich_envelope([issue], owner_hint=responsible)
+    report["issues"].append(issue)
+
+
+def replay(report, text, rows, scenes, ctx):
+    """Replay actual requests. A tick, estimate or old command cannot supply a result."""
+    from production_contract import budget_inputs, definitions, previous_objects, RELEASE, routing, outputs_for
+    from slice_context import assemble, estimate
+    data, state, root, source, units = ctx
+    wl, uid = report["workline"], report["unit"]
+    tasks = definitions(report["due"])
+    requests = {}
+    for block in text.split("\n### ")[1:]:
+        tid, _, kind = block.splitlines()[0].partition(" · ")
+        if tid not in tasks or not kind.startswith("复验 · "):
+            continue
+        line = next((s for s in block.splitlines() if s.startswith("复算输入 · ")), None)
+        if line:
+            job = json.loads(line.split(" · ", 1)[1])
+            requests[tid, _snapshot(job.get("context", {}))] = job
+    actual = {(r["id"], r["kind"]) for r in rows}
+    for tid, (phase, kinds) in tasks.items():
+        if phase not in report["due"]:
+            continue
+        expected = previous_objects(text, tid)
+        for ident, (kind, basis) in expected.items():
+            if phase != "P0-B" and (ident, kind) not in actual:
+                finding(report, phase, "PLANNED_OBJECT_MISSING", [tid, ident, basis])
+        jobs = [job for (task_id, _), job in requests.items() if task_id == tid]
+        targets = list(outputs_for(tid, kinds, rows, {}))
+        if not jobs:
+            from production_state import HORIZONTAL_ID
+            required = (expected or tid == f"N2D-{phase}-{RELEASE.get(phase)}" or
+                        (targets and not HORIZONTAL_ID.fullmatch(tid)) or
+                        any(r["kind"] == "professional_review" for r in targets))
+            if required:
+                finding(report, phase, "TASK_REPLAY_REQUIRED", tid, "UNVERIFIED")
+            continue
+        for job in jobs:
+            try:
+                for obj in job.get("objects", []):
+                    if (obj["id"], obj["kind"]) not in actual:
+                        finding(report, phase, "MISSING_OBJECT", [tid, obj])
+                context = job.get("context", {})
+                methods, warnings, capacity = assemble(tid, context, data, state, wl)
+                upstream = budget_inputs(rows, job, tid, phase)
+                locators = [r["source_locator"] for r in outputs_for(tid, kinds, rows, context)]
+                budget = estimate(root, source["content"], units, uid, state["range"], methods, upstream, job)
+                report["tasks"].append(dict(task=tid, methods=methods, budget=budget, targets=locators,
+                                             warnings=warnings, review=job.get("review")))
+                if budget["oversize"]:
+                    finding(report, phase, "PART_OVER_LIMIT", [tid, budget["oversize"]])
+                if capacity and capacity != "satisfied":
+                    finding(report, phase, "MODEL_CAPACITY", tid, "UNVERIFIED")
+                if phase == "P11" and "speakers" not in job:
+                    finding(report, phase, "SPEAKERS_UNVERIFIED", tid, "UNVERIFIED")
+                if phase != "P0-B" and tid != "N2D-P13-T01":
+                    errors, _ = routing(rows, phase, scenes, context, job.get("speakers", []))
+                    for err in errors:
+                        finding(report, phase, err.split(":")[0], [tid, err])
+            except (ValueError, OSError) as exc:
+                finding(report, phase, getattr(exc, "code", "METHOD_UNREADABLE"), [tid, str(exc)], "UNVERIFIED")
+
+
+def variants(report, common, rows):
+    from production_compile import image_figures
+    figures = image_figures(rows, report["workline"])
+    active = {n: ident for (artifact, ident), n in figures.items() if any(
+        r["id"] == ident and r["source_locator"]["artifact_id"] == artifact for r in rows)}
+    for line in common.split(END)[1].split("## 跨集入口、出口及复验依据")[0].strip().splitlines()[2:]:
+        if not line.strip():
+            continue
+        name, original, change, uid, shot, source = (x.strip() for x in line.strip("|").split("|"))
+        if uid != report["unit"]:
+            continue
+        report["variants"].append(line)
+        old, new = [re.search(r"图([1-9]\d*)", x) for x in (original, source)]
+        if not all(m and int(m[1]) in active for m in (old, new)):
+            finding(report, "P10", "VARIANT_FIGURE_MISSING", line)
+        elif "P12" in report["due"]:
+            target = active[int(new[1])]
+            by_id = {r["id"]: r["payload"] for r in rows}
+            base = by_id[active[int(old[1])]]["asset_ref"]["record_id"]
+            variant = by_id[target]["asset_ref"]["record_id"]
+            if base != variant and by_id.get(variant, {}).get("parent_asset_ref", {}).get("record_id") != base:
+                finding(report, "P10", "VARIANT_PARENT_MISMATCH", line)
+            plans = [r["payload"] for r in rows if r["kind"] == "reference_plan"]
+            segments = [r for r in rows if r["kind"] == "generation_segment" and
+                        (r["id"] == shot or any(s["shot_ref"] == shot for s in r["payload"]["ordered_spans"]))]
+            if not any(p["segment_ref"]["record_id"] == seg["id"] and any(
+                    x.get("ref", {}).get("record_id") == target and x.get("figure_number") == int(new[1])
+                    for x in p["reference_plan"]) for p in plans for seg in segments):
+                finding(report, "P12", "VARIANT_WIRING_MISMATCH", line)
+
+
+def edges(report, segments, edits, review, cross=False):
+    from production_package import audit_edges
+    errors = audit_edges(segments, review, edits, segments[0]["scope"])
+    for error in errors:
+        finding(report, "P14", error["code"], error, owner="ai-production-prompt-development")
+    if errors:
+        return []
+    by_id = {r["id"]: r for r in segments}
+    ordered = [by_id[node["record_id"]] for node in review["ordered_nodes"]]
+    for pair in review["pairs"]:
+        left, right = [by_id[pair[k]["record_id"]] for k in ("from_ref", "to_ref")]
+        report["edges"].append(dict(cross=cross, pair=pair, left=left["source_locator"],
+                                    right=right["source_locator"], exit=left["payload"]["exit_state_ref"],
+                                    entry=right["payload"]["entry_state_ref"]))
+        if pair["judgment"] != "passed":
+            finding(report, "P14", "BOUNDARY_REVIEW_PENDING", pair["id"], "UNVERIFIED")
+    return ordered
+
+
+def seam(report, previous, current, text, edits, root):
+    if not previous or not current:
+        finding(report, "P14", "BOUNDARY_UNVERIFIED", "边界未核，缺邻接实物或集内顺序", "UNVERIFIED")
+        return
+    left, right = previous[-1], current[0]
+    nodes = [dict(scope=r["scope"], artifact_id=r["source_locator"]["artifact_id"],
+                  record_id=r["id"], **r["version"]) for r in (left, right)]
+    from production_project import strict_object, reject_constant
+    pairs = [json.loads(line.split(" · ", 1)[1], object_pairs_hook=strict_object, parse_constant=reject_constant) for line in text.splitlines()
+             if line.startswith("跨集复核 · ")]
+    if not edges(report, [left, right], edits, dict(ordered_nodes=nodes, pairs=pairs), True):
+        return
+    from production_records import locator_text
+    for side, row in (("exit", left), ("entry", right)):
+        loc = row["source_locator"]
+        block, _ = locator_text(safe(root, loc["path"]).read_text(encoding="utf-8"), loc["locator"])
+        if pairs[0][side] not in block:
+            finding(report, "P14", "BOUNDARY_TEXT_MISMATCH", dict(side=side, source=loc))
+        report["edges"][-1][side + "_plan"] = row["payload"]["reference_plan_ref"]
+
+
+def check_line(path, data, root, state, source, wl, units, selected, due, docs, single):
+    from production_records import AuditView
+    from production_project import records
+    from production_validation import validate_configured
+    from production_contract import select, check_record
+    view = AuditView(state, wl, due, selected[0] if single else None, len(units) > 1)
+    reports, local, checks = [], {}, []
+    rows = []
+    try:
+        if due != ["P0-B"]:
+            _, _, rows, _ = records(path, wl, include_reviews=True, state_override=view)
+            cache = {}
+            for phase in due:
+                result = validate_configured(path, "production", phase, wl, state_override=view,
+                                             audit_unit=view.unit, _audit_cache=cache)
+                checks.extend((phase, c) for c in result["checks"])
+    except (ValueError, OSError) as exc:
+        # A broken pair must not erase the available evidence for another episode.
+        if not single and len(selected) > 1 and not rows:
+            for key in selected:
+                subset, _, _ = check_line(path, data, root, state, source, wl, units, [key], due, docs, True)
+                reports.extend(subset)
+            if not any(any(i["status"] == "FAIL" for i in r["issues"]) for r in reports):
+                finding(reports[0], due[-1], getattr(exc, "code", "UNREADABLE"), str(exc))
+            return reports, view, local
+        failed = next((a for a in view["artifacts"] if str(exc) in
+                       (a["artifact_id"], a["path"], a["record_path"])), None)
+        stage = failed["phase_anchor"][4:] if failed else due[-1]
+        diagnostic = dict(detail=str(exc), evidence=failed) if failed else str(exc)
+        checks.append((stage, {"id": getattr(exc, "code", "UNREADABLE"), "diagnostic": diagnostic,
+                                 "status": "UNVERIFIED" if isinstance(exc, OSError) else "FAIL"}))
+    previous = []
+    edits = [r for r in rows if r["kind"] == "edit_link"]
+    for i, uid in enumerate(selected):
+        rel = f"{wl}/分集登记/{uid}.md"
+        text = docs.get(rel)
+        report = dict(workline=wl, unit=uid, ledger=rel, due=due, tasks=[], issues=[], objects=[],
+                      variants=[], edges=[], user=[], media="NOT_ASSESSED")
+        reports.append(report)
+        if not text:
+            finding(report, "P0-B", "MISSING_UNIT_REGISTER", rel)
+        if state["current_phase"] in due and state.get("open_questions"):
+            finding(report, state["current_phase"], "OPEN_QUESTIONS", state["open_questions"], "UNVERIFIED")
+        try:
+            scoped, scenes = select(rows, uid, wl, len(units) == 1)
+        except Error as exc:
+            finding(report, "P10", exc.code, str(exc))
+            scoped, scenes = [], set()
+        local[uid] = scoped
+        ids = {r["id"] for r in scoped}
+        if not single and any(r["kind"] == "inventory" and
+                              set(r["payload"]["unit_ids"]) != set(units) for r in scoped):
+            finding(report, "P10", "INVENTORY_SCOPE_MISMATCH", list(units))
+        for phase, c in checks:
+            diag = c.get("diagnostic") or {}
+            if c.get("record_id") and c["record_id"] not in ids:
+                continue
+            if isinstance(diag, dict) and diag.get("unit", uid) != uid:
+                continue
+            if c["id"] == "P14_SIGNOFF":
+                report["user"].append(c)
+            if c["status"] != "PASS":
+                owner = diag.get("responsible_owner") if isinstance(diag, dict) else None
+                status = c["status"]
+                if isinstance(diag, dict) and diag.get("code") in ("NEEDS_DECISION", "USER_DECISION_RECORD_REQUIRED"):
+                    status = "UNVERIFIED"
+                finding(report, phase, c["id"], c, status, owner)
+        for r in scoped:
+            loc = r["source_locator"]
+            stage = loc["path"][:3]
+            obj = dict(loc, **r["version"], record_sha256=r["record_sha256"])
+            report["objects"].append(obj)
+            try:
+                obj["script"], obj["result"] = check_record(path, root, wl, view, r, source)
+                if obj["result"].get("findings"):
+                    finding(report, stage, "REVIEW_FINDINGS", obj, "UNVERIFIED")
+            except (ValueError, OSError) as exc:
+                finding(report, stage, getattr(exc, "code", "UNREADABLE"),
+                        dict(object=loc, detail=str(exc), diagnostic=getattr(exc, "diagnostic", None)))
+        if text:
+            replay(report, text, scoped, scenes, (data, view, root, source, units))
+        if "P10" in due and docs.get(f"{wl}/{SHARED}"):
+            variants(report, docs[f"{wl}/{SHARED}"], scoped)
+        if "P14" not in due:
+            continue
+        manifests = [r for r in scoped if r["kind"] == "delivery_manifest"]
+        segments = [r for r in scoped if r["kind"] == "generation_segment"]
+        current = []
+        if len(manifests) != 1 or manifests[0]["payload"]["unit_ids"] != [uid]:
+            finding(report, "P14", "P14_DELIVERY_UNIT_MISMATCH", uid)
+        if not segments and "P12" in due:
+            finding(report, "P12", "MISSING_SEGMENTS", uid)
+        elif len(segments) > 1 and len(manifests) == 1:
+            current = edges(report, segments, edits, manifests[0]["payload"].get("continuity_review"))
+        elif len(segments) == 1:
+            current = segments
+        if single and len(units) > 1:
+            finding(report, "P14", "BOUNDARY_UNVERIFIED", "边界未核，仅核本集", "UNVERIFIED")
+        elif i:
+            seam(report, previous, current, text or "", edits, root)
+        previous = current
+    return reports, view, local
+
+
+def export_plan(path, root, data, state, view, report, rows, selected):
+    from production_compile import offline_files
+    from production_validation import delivery_review_checks
+    wl, uid = report["workline"], report["unit"]
+    scope = dict(project=data["production_project_id"], revision=data["script_input"]["revision"],
+                 phase="P14", workline=wl, unit=uid)
+    permit = decision_for(state["decisions"], "delivery_export", scope)
+    wanted = {"records": selected, "versions": {r["id"]: r["record_sha256"] for r in rows if r["id"] in selected}}
+    if not permit or permit["scope"] != scope or permit["value"] != wanted:
+        raise Error("NEEDS_DECISION", "delivery_export " + cell(wanted))
+    checks = delivery_review_checks(data, view, wl, rows)
+    if not checks or any(c["status"] != "PASS" for c in checks):
+        raise Error("NEEDS_DECISION", "delivery_acceptance / " + uid)
+    manifest = next(r for r in rows if r["kind"] == "delivery_manifest")
+    included = {ref["record_id"] for ref in manifest["payload"]["artifact_refs"]}
+    if not set(selected) <= included:
+        raise Error("EXPORT_NOT_IN_MANIFEST", str(selected))
+    blocking = [i for i in report["issues"] if i["code"] != "BOUNDARY_UNVERIFIED"]
+    if blocking:
+        raise Error("EXPORT_BLOCKED", str([i["code"] for i in blocking]))
+    files = offline_files(path, wl, view, rows, selected)
+    target = safe(root, f"交付/{wl}/对外交付/{uid}")
+    old = {}
+    if target.exists():
+        for item in target.iterdir():
+            if (item.is_symlink() or not item.is_file() or
+                    not re.fullmatch(r"(?:[0-9]{4}\.txt|交付索引\.md)", item.name)):
+                raise Error("UNMANAGED_EXPORT", item.name)
+            old[item.name] = snapshot(item)
+    ledger = snapshot(safe(root, "交付/" + report["ledger"]))
+    receipts = [s for s in ledger.splitlines() if s.startswith("离线包摘要 · ")]
+    if old and receipts[-1:] != ["离线包摘要 · " + _snapshot(old)]:
+        raise Error("UNMANAGED_EXPORT", str(target))
+    report["export"] = dict(destination=str(target), records=selected, files=list(files),
+                            digest=_snapshot(files), previous=_snapshot(old), grant=permit["decision_id"])
+    return target, files
+
+
+def inspect_project(path, wl, uid, phase, selected):
+    from production_recovery import audit_return
+    data = read(path)
+    root, state_file = config(path, data)
+    state = checked_state(data, read(state_file))
+    source = read_script(root, data)
+    if state["script_input"].get("sha256", source["sha256"]) != source["sha256"]:
+        raise Error("SCRIPT_CHANGED", source["path"])
+    enabled = sorted(data["scope"]["enabled_phases"])
+    if phase and phase not in enabled + ["P0-B"]:
+        raise Error("PHASE_OUTSIDE_PART", phase)
+    due = ["P0-B"] if phase == "P0-B" else [p for p in enabled if not phase or p <= phase]
+    fixed = data["scope"].get("workline") or state.get("workline")
+    lines = {d["scope"].get("workline") for d in state["decisions"] if d["key"] == "delivery_units"
+             and d["scope"].get("revision") == source["revision"]
+             and d["scope"].get("project") == data["production_project_id"]}
+    if fixed:
+        lines &= {fixed}
+    if not lines or None in lines or (wl and wl not in lines):
+        raise Error("NEEDS_DECISION", "delivery_units / workline")
+    rosters = {}
+    for line in sorted([wl] if wl else lines):
+        units, _ = catalog(data, state, line)
+        keys = [uid] if uid else list(units)
+        for key in keys:
+            if key not in units:
+                raise Error("UNIT_NOT_AUTHORIZED", key)
+            check_unit_decisions(data, state, line, key)
+            for stage in due:
+                if stage != "P0-B":
+                    check_unit_decisions(data, dict(state, current_phase=stage), line, key)
+        rosters[line] = units, keys
+    first = next(iter(rosters))
+    base, docs = plan(path, first, rosters[first][1][0], single=bool(uid), audit=True)
+    reports, bundle = [], None
+    for line, (units, keys) in rosters.items():
+        results, view, local = check_line(path, data, root, state, source, line, units, keys, due, docs, bool(uid))
+        reports.extend(results)
+    expected = base["documents"]
+    for rel in (BRIEF, INDEX):
+        actual = docs[rel] or ""
+        mismatch = actual != expected[rel]
+        if uid:
+            mismatch = any(s not in actual.splitlines() for s in expected[rel].split(END)[0].splitlines())
+        if mismatch:
+            finding(reports[0], "P0-B", "REFRESH_INIT", rel)
+    for report in reports:
+        if not docs.get(report["workline"] + "/" + SHARED):
+            finding(report, "P0-B", "MISSING_SHARED_REGISTER", SHARED)
+        issues = report["issues"]
+        report["recovery"] = audit_return(state, issues, due, report["unit"], report["tasks"])
+        report["professional"] = "EVIDENCE_ONLY" if report["tasks"] and all(
+            t["review"] for t in report["tasks"]) else "UNVERIFIED"
+        report["exit"] = 1 if any(i["status"] == "FAIL" for i in issues) else 2 if issues else 0
+    if selected:
+        bundle = export_plan(path, root, data, state, view, reports[0], local[uid], selected)
+    code = min((r["exit"] for r in reports if r["exit"]), default=0)
+    result = dict(scope="unit" if uid else "all", phase=phase, reports=reports, exit=code,
+                  command="audit_contract.py", version=1, inputs=base["inputs"], applied=False,
+                  status={0:"MECHANICAL_PASS", 1:"FAIL", 2:"UNVERIFIED"}[code])
+    return result, docs, bundle, root
+
+
+def audit(path, wl=None, uid=None, phase=None, selected=None, apply=False, preview_id=None):
+    from production_runtime import load_registered_modules
+    load_registered_modules()
+    from production_compile import publish_offline
+    path = Path(path).absolute()
+    if bool(uid) != bool(wl) or (selected and (not uid or phase)):
+        raise Error("INVALID_ARGUMENTS", "export requires final --unit and --workline")
+
+    def preview():
+        result, docs, bundle, root = inspect_project(path, wl, uid, phase, selected)
+        _preview(result, preview_id, apply)
+        return result, docs, bundle, root
+    if not apply:
+        return preview()[0]
+    with lock(path):
+        result, docs, bundle, root = preview()
+        if bundle:
+            publish_offline(*bundle, preview)
+        stamp = datetime.now(timezone.utc).isoformat()
+        index = docs[INDEX]
+        for report in result["reports"]:
+            rel = report["ledger"]
+            if not docs.get(rel):
+                continue
+            target = safe(root, "交付/" + rel)
+            if snapshot(target) != docs[rel]:
+                raise Error("PREVIEW_CHANGED", rel)
+            summary = dict(report, tasks=[dict(task=t["task"], methods=_snapshot(t["methods"]),
+                                               budget=t["budget"]) for t in report["tasks"]])
+            marker = "复核摘要 · " + _snapshot(summary)
+            latest = docs[rel].rsplit("\n### ", 1)[-1]
+            if marker in latest.splitlines():
+                continue
+            command = f'--workline {wl} --unit {uid}' if uid else '--all'
+            if phase:
+                command += " --phase " + phase
+            if selected:
+                command += "".join(" --export " + key for key in selected)
+            note = f'\n### 独立总审 · {stamp} · audit_contract.py {command} · 规则 1 · 退出 {report["exit"]}\n'
+            label = phase or ("单集" if uid else "全片")
+            note += f'总审索引 · {label} · {report["exit"]} · {len(report["issues"])}\n'
+            note += marker + "\n核查 · " + cell(summary) + "\n"
+            if bundle:
+                note += "离线包摘要 · " + report["export"]["digest"] + "\n"
+            updated = docs[rel] + note
+            atomic(target, updated, replace=True, markdown=True)
+            if index:
+                body, tail = index.split(END)
+                for row in body.splitlines():
+                    if row.startswith(f'| {report["workline"]} | [{report["unit"]}]({rel}) |'):
+                        cols = row.split(" | ")
+                        cols[8:11] = index_status(updated, "", "", cols[10], "")[:3]
+                        if cols[7] == "—":
+                            cols[11] = index_status(updated, "", "", "", "")[3] + " |"
+                        body = body.replace(row, " | ".join(cols))
+                index = body + END + tail
+        if index and index != docs[INDEX]:
+            target = safe(root, "交付/" + INDEX)
+            if snapshot(target) != docs[INDEX]:
+                raise Error("PREVIEW_CHANGED", INDEX)
+            atomic(target, index, replace=True, markdown=True)
+        result["applied"] = True
+        return result
+
+
+def self_test():
+    from slice_context import pack
+    from production_runtime import load_registered_modules
+    load_registered_modules()
+    from production_package import validate_continuity_review
+    from production_compile import verify_offline
+    import tempfile
+    budget = pack([dict(id="EP0001", size=6)], 2, dict(limit=9, output=1, reserve=1))
+    if not budget["oversize"] or not validate_continuity_review({}, [], {}):
+        raise Error("SELF_TEST_FAILED", "budget or missing edge")
+    from production_recovery import audit_return
+    checkpoint = audit_return({"current_task": "N2D-P12-T03", "open_questions": ["待决定"]},
+                              [], ["P12"], "EP0002", [])
+    if checkpoint["then"] != "HOLD":
+        raise Error("SELF_TEST_FAILED", "decision stop")
+    with tempfile.TemporaryDirectory() as temp:
+        folder = Path(temp)
+        files = {"交付索引.md": "[执行件](0001.txt)", "0001.txt": "递灯"}
+        for name, content in files.items():
+            (folder / name).write_bytes(content.encode())
+        verify_offline(folder, files)
+        (folder / "0001.txt").unlink()
+        try:
+            verify_offline(folder, files)
+        except Error:
+            return {"status": "SELF_TEST_PASS", "checks": ["budget", "missing_edge", "decision_stop", "offline", "broken_link"]}
+        raise Error("SELF_TEST_FAILED", "broken link")
+
+
+def audit_main(argv):
+    parser = Parser(allow_abbrev=False)
+    for key in ("config", "workline", "unit", "phase", "preview-id"):
+        parser.add_argument("--" + key)
+    parser.add_argument("--export", action="append")
+    for key in ("all", "apply", "self-test"):
+        parser.add_argument("--" + key, action="store_true")
+    try:
+        args = parser.parse_args(argv)
+        if args.self_test:
+            if len(argv) != 1:
+                parser.error("--self-test runs alone")
+            result = self_test()
+        else:
+            if not args.config or args.all == bool(args.unit) or bool(args.workline) != bool(args.unit):
+                parser.error("--config and either --all or --workline --unit required")
+            result = audit(args.config, args.workline, args.unit, args.phase, args.export, args.apply, args.preview_id)
+        print(json.dumps(result, ensure_ascii=False))
+        return result.get("exit", 0)
+    except (ValueError, OSError, KeyError, IndexError, TypeError, AttributeError, ImportError, RuntimeError) as exc:
+        code = getattr(exc, "code", "INVALID_INPUT")
+        blocked = {"status": "BLOCKED", "code": code, "message": str(exc)}
+        if code == "NEEDS_DECISION" and "--all" in argv:
+            blocked["boundary"] = "边界未核，先核授权与决定"
+        print(json.dumps(blocked, ensure_ascii=False))
+        return 2 if code in ("INVALID_ARGUMENTS", "INVALID_INPUT", "NEEDS_DECISION", "PREVIEW_REQUIRED",
+                             "INVALID_JSON", "STATE_UNREADABLE", "SCRIPT_UNREADABLE", "SCRIPT_NOT_FOUND",
+                             "SCHEMA_INVALID", "DUPLICATE_JSON_KEY", "INVALID_JSON_CONSTANT") else 1
+
+
 def main(argv=None):
     import sys
     argv = sys.argv[1:] if argv is None else argv
+    if "--init" not in argv and "--estimate" not in argv and "--task" not in argv:
+        return audit_main(argv)
     if "--phase" in argv or "--estimate" in argv:
         from production_contract import main as task_main
         return task_main(argv)

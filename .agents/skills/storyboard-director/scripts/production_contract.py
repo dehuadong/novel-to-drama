@@ -155,7 +155,7 @@ def check_record(path, root, wl, state, row, source):
                "panel": "preview", "previs_prompt": "preview", "utterance": "audio", "edit_link": "audio",
                "bgm_cue": "audio", "delivery_manifest": "package"}.get(kind)
     if command:
-        result, _ = compile_registered(command, path, wl, artifact, row["id"])
+        result, _ = compile_registered(command, path, wl, artifact, row["id"], state_override=state)
         audio = result.get("audio_validation")
         if audio and audio.get("status") not in ("OK", "PASS"):
             raise Error("AUDIO_UNVERIFIED", row["id"])
@@ -267,6 +267,9 @@ def report(result, parents, old):
                              for k, (_, v) in parents.items()])])
     lines.append(f'### {tid} · {label} · {result["status"]} · {datetime.now(timezone.utc).isoformat()}')
     lines.append(f'工作线 {result["workline"]} · {result["unit"]} · {result["phase"]} · 仅本任务范围')
+    # JSON escapes keep Markdown delimiters and original literal entities distinct.
+    request = json.dumps(result["request"], ensure_ascii=False).replace("|", r"\u007c").replace("<", r"\u003c")
+    lines.append("复算输入 · " + request)
     budget = result.get("budget")
     if budget:
         lines.append("预算报账 · {algorithm} · {unit} · 全读 {full_input} · 切片 {slice_input} · "
@@ -302,12 +305,14 @@ def report(result, parents, old):
     return old + "\n\n" + "\n\n".join(lines) + "\n"
 
 
-def registered_duties(root, data, state, phase, wl, rows):
+def registered_duties(root, data, state, phase, wl, rows, audit_unit=None):
     """The ordinary stage gate also sees objects planned before they existed."""
     units, _ = catalog(data, state, wl)
     tasks = [t for t, (stage, _) in definitions([phase]).items() if stage == phase]
     checks = []
     for uid in units:
+        if audit_unit and uid != audit_unit:
+            continue
         text = snapshot(safe(root, f"交付/{wl}/分集登记/{uid}.md"))
         if not text:
             continue
@@ -323,6 +328,25 @@ def registered_duties(root, data, state, phase, wl, rows):
                                    "diagnostic": {"code": "PLANNED_OBJECT_MISSING", "task": tid,
                                                   "unit": uid, "record_id": key, "detail": basis}})
     return checks
+
+
+def budget_inputs(rows, request, tid, phase):
+    """Use the identical input set for task execution and independent replay."""
+    extra = request.get("inputs", [])
+    if not isinstance(extra, list) or any(not isinstance(k, str) for k in extra):
+        raise Error("INVALID_INPUT_RECORDS", tid)
+    missing = set(extra) - {r["id"] for r in rows}
+    if missing:
+        raise Error("MISSING_INPUT", str(sorted(missing)))
+    def needed(row):
+        stage = row["source_locator"]["path"][:3]
+        if row["id"] in extra:
+            return True
+        if tid == "N2D-P13-T01":
+            return stage == "P10" or row["kind"] == "voice_profile"
+        return phase != "P0-B" and (stage <= phase or
+                (phase in ("P11", "P12") and row["kind"] == "voice_profile"))
+    return [r for r in rows if needed(r)]
 
 
 def evaluate(path, wl, uid, tid, phase, request, planning):
@@ -362,7 +386,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
     if "review" in request and (not isinstance(request["review"], str) or not request["review"].strip()):
         raise Error("INVALID_REVIEW", tid)
     result = {"task": tid, "phase": phase, "workline": wl, "unit": uid, "estimate": planning,
-              "kinds": kinds, "objects": [], "pending": [], "failures": [], "applied": False,
+              "kinds": kinds, "request": request, "objects": [], "pending": [], "failures": [], "applied": False,
               "decisions": [d["decision_id"] for d in basis] + [grant["decision_id"]],
               "source": {k: source[k] for k in ("revision", "sha256", "path")},
               "speakers": request.get("speakers"), "context": request.get("context", {}), "review": request.get("review", ""),
@@ -374,21 +398,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             result["pending"].append("MODEL_CAPACITY:" + capacity)
         _, _, all_rows, diagnostics = records(path, wl, include_reviews=True, state_override=state)
         rows, scenes = select(all_rows, uid, wl, len(units) == 1)
-        extra = request.get("inputs", [])
-        if not isinstance(extra, list) or any(not isinstance(k, str) for k in extra):
-            raise Error("INVALID_INPUT_RECORDS", tid)
-        missing = set(extra) - {r["id"] for r in rows}
-        if missing:
-            raise Error("MISSING_INPUT", str(sorted(missing)))
-        def needed(row):
-            stage = row["source_locator"]["path"][:3]
-            if row["id"] in extra:
-                return True
-            if tid == "N2D-P13-T01":
-                return stage == "P10" or row["kind"] == "voice_profile"
-            return phase != "P0-B" and (stage <= phase or
-                    (phase in ("P11", "P12") and row["kind"] == "voice_profile"))
-        upstream = [r for r in rows if needed(r)]
+        upstream = budget_inputs(rows, request, tid, phase)
         result["inputs"] = [dict(r["source_locator"], **r["version"], record_sha256=r["record_sha256"])
                             for r in upstream]
         result["budget"] = estimate(root, source["content"], units, uid, state["range"], methods, upstream, request)

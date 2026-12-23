@@ -359,11 +359,13 @@ def storyboard_acceptance_checks(data, state, workline, rows):
              "decision_id": decision["decision_id"], "selected": True,
              "coverage": {"selections": len(expected), "panel_files": len(panel_artifacts)}}]
 def delivery_check(phase, workline, state, rows):
-    from production_records import require_phase_delivery
+    from production_records import require_phase_delivery, AuditView
     from production_state import ConfigError
     owned = [a for a in state["artifacts"] if a["workline"] == workline]
     inventory = next((r["payload"] for r in rows if r["kind"] == "inventory"
                       and r["scope"]["workline"] == workline), None)
+    if isinstance(state, AuditView):
+        inventory = state.inventory_for_unit(inventory)
     gate = phase + "_DELIVERY_FILES"
     try:
         require_phase_delivery(phase, workline, owned, inventory)
@@ -389,6 +391,11 @@ def delivery_review_checks(data, state, workline, rows):
     grant = decision_for(state.get("decisions", []), "delivery_acceptance", scope)
     value = grant.get("value") if grant else None
     frozen = {r["source_locator"]["artifact_id"]: r["record_sha256"] for r in local}
+    from production_records import AuditView
+    if isinstance(state, AuditView) and state.unit and isinstance(value, dict):
+        # A line-wide grant is checked against declared hashes. Only local files are opened.
+        if value.get("records") == state.delivery_versions:
+            frozen = state.delivery_versions
     mode = None
     if (grant and {"project", "phase", "workline"} <= grant["scope"].keys()
             and isinstance(value, dict) and value.get("records") == frozen
@@ -451,8 +458,10 @@ def delivery_review_checks(data, state, workline, rows):
 
 
 def validate_configured(config_path, part, phase, workline=None, *, project_manifest=None, paired_artifacts=None,
-                        state_override=None):
+                        state_override=None, audit_unit=None, _audit_cache=None):
     from production_state import ConfigError, inside, load_config, read_json, script_path, checked_state
+    if _audit_cache is not None and phase in _audit_cache:
+        return _audit_cache[phase]
     data, root = load_config(config_path)
     if part != "production" or phase not in data["scope"]["enabled_phases"]:
         raise ConfigError("PHASE_OUTSIDE_PART", phase)
@@ -507,7 +516,7 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                 scoped = indexed
                 if phase == "P11":
                     _, _, scoped, _ = read_records(config_path, workline, state_override=state, include_reviews=True)
-                checks.extend(registered_duties(root, data, state, phase, workline, scoped))
+                checks.extend(registered_duties(root, data, state, phase, workline, scoped, audit_unit))
             checks.append(delivery_check(phase, workline, state, indexed))
             if phase == "P14":
                 checks.extend(delivery_review_checks(data, state, workline, indexed))
@@ -527,7 +536,7 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                     continue
                 # The state flag is not evidence. Recompute the full gate set
                 # for the upstream phase from its actual registered records.
-                sub = validate_configured(config_path, part, upstream, workline, state_override=state)
+                sub = validate_configured(config_path, part, upstream, workline, state_override=state, audit_unit=audit_unit, _audit_cache=_audit_cache)
                 failed = [item for item in sub["checks"] if item["status"] != "PASS"]
                 if not failed:
                     checks.append({"id": "INPUT_" + upstream, "status": "PASS",
@@ -570,7 +579,10 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
     if part == "production" and workline:
         from production_provenance import artifact_header_checks
         checks.extend(artifact_header_checks(root, state, workline, phase))
-    return {"project_id": data["production_project_id"], "part": part, "phase": phase, "checks": checks}
+    result = {"project_id": data["production_project_id"], "part": part, "phase": phase, "checks": checks}
+    if _audit_cache is not None:
+        _audit_cache[phase] = result
+    return result
 
 
 def acceptance_worklines(data, state, phase):

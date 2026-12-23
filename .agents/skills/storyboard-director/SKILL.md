@@ -56,6 +56,8 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 获准开工时必须按 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 核集目，按 references/production-cli.md 的分集建档步骤运行 scripts/audit_contract.py --init。首集也单独建档。回读七节立项包、集档及总索引，未核项保留，回原任务。
 
+恢复、阶段收口、单集或全片验收及指定导出时，必读 references/production-cli.md#N2D-TASK-DELIVERY-AUDIT 的独立总审步骤。按授权集序核同版实物与跨集承接，回补复验后返回原定位。未指定导出时原位交付。
+
 ## P10—P14 阶段路由
 
 | 阶段 | 专业技能/责任方 | 入口 | 主要交付 |

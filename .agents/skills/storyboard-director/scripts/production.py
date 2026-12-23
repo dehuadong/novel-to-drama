@@ -23,7 +23,7 @@ def main(argv=None):
     if argv and argv[0] == "check" and "--task" in argv:
         from production_contract import main as task_main
         return task_main(argv[1:])
-    if argv and argv[0] == "audit":
+    if argv and (argv[0] == "audit" or (argv[0] == "check" and "--unit" in argv)):
         from audit_contract import main as audit_main
         return audit_main(argv[1:])
     if argv and argv[0] in ("init", "config", "state", "update-state", "recover"):
