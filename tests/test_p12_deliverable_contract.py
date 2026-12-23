@@ -1333,6 +1333,16 @@ class WhiteBlockContractTests(unittest.TestCase):
         self.rewrite("p12-wiring", md_text=wiring.replace("几何、空间、初始站位", "几何、初始站位、移动路线"))
         self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "P12_WHITE_BLOCK_RESPONSIBILITY")
 
+    def test_static_controls_do_not_absorb_separate_motion_reference(self):
+        from production_video import _claims_motion
+        entry = "渡口茶棚初始站位白模参考 @图片6，仅控制建筑几何及本段初始站位"
+        tokens = {"@视频1"}
+        self.assertFalse(_claims_motion(entry + "，运镜参考 @视频1", tokens))
+        self.assertFalse(_claims_motion("沿用 @视频1 的运镜，" + entry, tokens))
+        self.assertTrue(_claims_motion(entry + "及运镜，动作参考 @视频1", tokens))
+        self.assertTrue(_claims_motion(entry + "，运镜参考 @视频10", tokens))
+        self.assertTrue(_claims_motion("初始站位、运镜参考 @视频1"))
+
     def test_unregistered_required_entry_cannot_prove_identity(self):
         from test_n2d_p12_integration import segment_payload
         from production_video import compile_video, validate_video
@@ -1357,7 +1367,9 @@ class WhiteBlockContractTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr + result.stdout[:400])
         self.assertEqual(json.loads(result.stdout)["result"]["resources"], direct["resources"])
         methods = {item["anchor"]: item["content"] for item in direct["resources"]}
-        self.assertIn("无需白模视频", methods["N2D-P12-M03"])
+        mapping = methods["N2D-P12-M03"]
+        for fact in ("静态白模站位图", "初始位置", "朝向", "遮挡", "entry_white_ref", "identity_ref"):
+            self.assertIn(fact, mapping)
         self.assertIn("@图片6 西窗旁的青色坐姿人偶", methods["N2D-P12-M05"])
         self.assertIn("按新机位重算", methods["N2D-P12-M06"])
         self.assertIn("图1 不等于图10", methods["N2D-P12-M08"])

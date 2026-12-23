@@ -1873,10 +1873,18 @@ _NEGATIVE = re.compile(r"不|非|禁|排除|未|勿|别用|取消|无须|无需|
 _MOTION = re.compile(r"移动路线|运动路线|运动轨迹|移动轨迹|运动路径|移动路径|运镜|后续动态|机位")
 
 
-def _claims_motion(text):
+def _claims_motion(text, video_tokens=()):
+    """Check the static reference's own controls, not a separately attributed clause."""
     for part in re.split(r"[。；;，,]", text):
-        if _MOTION.search(part) and not _NEGATIVE.search(part):
-            return True
+        if not _MOTION.search(part) or _NEGATIVE.search(part):
+            continue
+        # Only the prose may attribute motion to another registered source.
+        # The wiring table's controls column always belongs to its own row.
+        if video_tokens and not re.search(r"@图片|站位图|静态图", part):
+            source = re.search(r"(?:参考|沿用|跟随|采用|取自|来自|按)\s*(@视频\d+)", part)
+            if source and source.group(1) in video_tokens:
+                continue
+        return True
     return False
 
 
@@ -2073,6 +2081,9 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
         if item.get("state") == "active":
             figure_by_target[(target.get("artifact_id"), target.get("record_id"))] = item.get("figure_number")
             inventory_refs[item.get("figure_number")] = target
+    video_ids = {item["logical_id"] for item in plan_items if item.get("media_type") == "video"}
+    video_tokens = {binding["local_token"] for binding in plan_payload.get("reference_bindings", [])
+                    if binding.get("logical_id") in video_ids and binding.get("segment_id") == segment_id}
     white_figures = set()
     for check in segment.get("white_block_checks", []) or []:
         if not check.get("required"):
@@ -2091,8 +2102,9 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
         wired = wiring_by_figure.get("图%d" % figure)
         if wired is None:
             _p12("P12_WHITE_BLOCK_WIRING_MISSING", "图%d" % figure)
-        if (_claims_motion(wired["只控制什么"]) or any(_claims_motion(hit["content"]) for hit in hits)):
-            _p12("P12_WHITE_BLOCK_RESPONSIBILITY", f"图{figure} 只定入口，机位和运动路径由时间轴分镜指定")
+        if (_claims_motion(wired["只控制什么"]) or
+                any(_claims_motion(hit["content"], video_tokens) for hit in hits)):
+            _p12("P12_WHITE_BLOCK_RESPONSIBILITY", f"图{figure} 只定入口位置、朝向与遮挡，请核对该图的控制范围")
         if not (any(word in wired["只控制什么"] for word in ("几何", "空间", "站位", "拓扑"))
                 and any(word in wired["不控制什么"] for word in ("材质", "外貌", "服装", "光影", "动态"))):
             _p12("P12_WHITE_BLOCK_RESPONSIBILITY", "图%d 接线职责未区分几何/站位与材质/外貌/光影/动态" % figure)
