@@ -20,9 +20,12 @@ class JsonArgumentParser(argparse.ArgumentParser):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "audit":
+        from audit_contract import main as audit_main
+        return audit_main(argv[1:])
     if argv and argv[0] in ("init", "config", "state", "update-state", "recover"):
         return state_main(argv)
-    parser = JsonArgumentParser(allow_abbrev=False, epilog="Independent state commands: init, config, state, update-state, recover. Use COMMAND --help for options.")
+    parser = JsonArgumentParser(allow_abbrev=False, epilog="Delivery initialization: audit --init. Independent state commands: init, config, state, update-state, recover. Use COMMAND --help for options.")
     sub = parser.add_subparsers(dest="operation", required=True)
     for name in ("task", "resource"):
         command = sub.add_parser(name)

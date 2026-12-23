@@ -106,6 +106,23 @@ readiness.scope 标识项目、阶段、工作线与阶段修订，resume 记录
 
 `storyboard_artifact` 的 `value=false` 只确认文字分镜，登记中不得有 `storyboard_panels`。`value=true` 时 `value` 必须是 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`；每个已登记分类型面板的 `panel_coverage.decision_ref` 必须等于该 decision_id，`basis` 必须等于已确认 basis，`selection_kind` 与 `scope_refs` 必须与该记录 selections 中的一项精确一致；确认了范围却没有对应面板文件即失败。决策 scope 可含 `revision`；它与当前 P11 阶段 revision 不符，或同 key 出现更晚的撤回记录时，旧确认失效。
 
+### 分集建档
+
+按 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 从已确认的集目构造决定。例中项目、范围、修订、时间与证据须替换为实际值，只登记已授权单元。首次随 ANSWERS 传入，已有项目按上述状态更新规则核实决定。
+
+```json
+{"decision_id":"units-main-1","key":"delivery_units","source":"user","evidence":"用户指定第一、二集原文位置","decided_at":"2026-01-01T00:00:00Z","revision":"1","scope":{"project":"demo","workline":"main","revision":"v1"},"value":{"scope":"全稿","units":[{"id":"EP0001","title":"递灯","range":"场一至二","duration_ms":90000,"seam":"递灯后接持灯动作"},{"id":"EP0002","title":"接灯","range":"场三至四"}]}}
+```
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --init --config FILE --workline main --unit EP0001
+python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --init --config FILE --workline main --unit EP0001 --preview-id TOKEN --apply
+```
+
+总控等价入口为 scripts/production.py audit，后接相同参数。先核 result.documents、changes 和 export，确认后以本次 result.preview_id 代替 TOKEN。续集更换单元号并重新预览。返回 0 仅说明本次操作成功，1 表示确定错误，2 表示待决或无法核实。未完成预算、核销和专业复核不能报通过。
+
+写入时先核输入及锁，最后刷新索引。仅在标记区外补人工内容。遇预览变化或中断先重读，不覆盖人工记录；重复标识、基准不符、旧稿混放时保留原件并回来源核实。独立运行 scripts/audit_contract.py --init --legacy FILE 只列旧文标题、建议归属及回执疑点，返回 2，不支持写入；逐项核首集混排、跨集变体和原始机检记录后再按授权建档。
+
 ### 任务资源锚点边界
 
 `resource-registry.json` 的资源项默认只读取其锚点所属的独立区段；遇到子锚点即停止。这用于让`visual-asset-prompt-design`等按对象条件装配的模板继续独立控制，避免读取一个模块时顺带装配所有互斥模板。
