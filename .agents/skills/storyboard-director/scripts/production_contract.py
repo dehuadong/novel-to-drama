@@ -419,6 +419,14 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             result["pending"].extend(d["code"] for d in diagnostics if d["code"] != "NO_INDEXED_RECORDS")
         if not result["failures"]:
             expand(result, request, rows, scenes, previous_objects(old, tid, result["context"]), path, root, source, state)
+            if not planning and phase != "P0-B":
+                from production_provenance import artifact_header_checks
+                for check in artifact_header_checks(root, state, wl, phase, data=data, rows=rows,
+                                                    unit=uid, current=result):
+                    result["provenance"] = check
+                    if check["status"] != "PASS":
+                        result["failures" if check["status"] == "FAIL" else "pending"].append(
+                            check["id"] + ": " + check["diagnostic"]["detail"])
             if not planning and phase != "P0-B" and tid != "N2D-P13-T01":
                 checks = validate_configured(path, "production", phase, wl, state_override=state)["checks"]
                 result["checks"] = [[c["id"], c["status"]] for c in checks]

@@ -426,13 +426,8 @@ def finding(report, phase, code, detail, status="FAIL", owner=None):
     report["issues"].append(issue)
 
 
-def replay(report, text, rows, scenes, ctx):
-    """Replay actual requests. A tick, estimate or old command cannot supply a result."""
-    from production_contract import budget_inputs, definitions, previous_objects, RELEASE, routing, outputs_for
-    from slice_context import assemble, estimate
-    data, state, root, source, units = ctx
-    wl, uid = report["workline"], report["unit"]
-    tasks = definitions(report["due"])
+def replay_requests(text, tasks):
+    """Read only recheck inputs, never an estimate or a prior verdict."""
     requests = {}
     for block in text.split("\n### ")[1:]:
         tid, _, kind = block.splitlines()[0].partition(" · ")
@@ -442,6 +437,17 @@ def replay(report, text, rows, scenes, ctx):
         if line:
             job = json.loads(line.split(" · ", 1)[1])
             requests[tid, _snapshot(job.get("context", {}))] = job
+    return requests
+
+
+def replay(report, text, rows, scenes, ctx):
+    """Replay actual requests. A tick, estimate or old command cannot supply a result."""
+    from production_contract import budget_inputs, definitions, previous_objects, RELEASE, routing, outputs_for
+    from slice_context import assemble, estimate
+    data, state, root, source, units = ctx
+    wl, uid = report["workline"], report["unit"]
+    tasks = definitions(report["due"])
+    requests = replay_requests(text, tasks)
     actual = {(r["id"], r["kind"]) for r in rows}
     for tid, (phase, kinds) in tasks.items():
         if phase not in report["due"]:

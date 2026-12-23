@@ -111,10 +111,9 @@ class TypedProvenanceRequirementTests(unittest.TestCase):
             ("delivery_manifest", "", "delivery"),
             ("delivery_review", "", "delivery"),
         ]
-        base = ("> 权威源：shot-prompt-design / N2D-P12-T05 → "
-                "shot-prompt-design/references/video-prompt-template.md 的 N2D-P12-M05\n"
-                "> 输入来源：storyboard-development SC000001 revision r1\n")
+        from test_production_layout_v2 import authority
         for kind, path, category in cases:
+            base = "> 权威源：" + authority(kind, path) + "\n> 输入来源：SC000001 revision r1\n"
             with self.subTest(category=category):
                 typed = " ".join(group[0] for group in _TYPE_REQUIREMENTS[category])
                 text = base + "> 类型信息：" + typed + "\n"
@@ -135,6 +134,141 @@ class TypedProvenanceRequirementTests(unittest.TestCase):
         check = next(c for c in out["result"]["checks"] if c["id"] == "ARTIFACT_PROVENANCE_HEADER")
         self.assertEqual(check["status"], "FAIL")
         self.assertIn("类型信息", check["diagnostic"]["detail"])
+
+
+class AuthorityResolutionTests(unittest.TestCase):
+    video = "shot-prompt-design / N2D-P12-T05 → shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05"
+    space = ("storyboard-development / N2D-P11-T02 → "
+             "visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#N2D-P10-M08")
+    board = ("storyboard-development / N2D-P11-T01 → "
+             "storyboard-development/references/director-decision-and-beats.md#N2D-P11-M01")
+
+    def verify(self, value, kind="video", extra="", **kwargs):
+        info = " ".join(group[0] for group in _TYPE_REQUIREMENTS[kind])
+        text = f"# 场稿\n> 权威源：{value}\n> 输入来源：剧本 r1\n> 类型信息：{info}\n{extra}"
+        return artifact_provenance_issues(text, kind, **kwargs)
+
+    def test_every_entry_must_match_its_own_task_file_and_section(self):
+        unrelated = ("shot-prompt-design / N2D-P12-T02 → "
+                     "shot-prompt-design/references/storyboard-previsualization.md#N2D-P12-M04")
+        wrong = [self.video.replace("video-prompt-template", "invented"),
+                 self.video.replace("M05", "M04"), unrelated,
+                 self.video.replace("T05", "T02"), self.video.replace("shot-prompt", "storyboard", 1),
+                 self.video + " invented.md", "N2D-P12-T05"]
+        evidence = []
+        issues = self.verify("；".join([self.video, *wrong]), evidence=evidence)
+        self.assertEqual(len(issues), len(wrong))
+        self.assertEqual(evidence[0]["role"], "primary")
+        for n, bad in enumerate(wrong, 2):
+            self.assertIn(f"#{n} L2", issues[n-2])
+            self.assertIn(bad, issues[n-2])
+        self.assertTrue(self.verify(unrelated))
+        self.assertTrue(self.verify(self.video, extra="## 镜二\n> 本节权威源：" + wrong[0]))
+        self.assertFalse(self.verify(self.video, extra="```text\n> 权威源：虚构\n```"))
+
+    def test_conditional_cross_package_and_horizontal_binding(self):
+        evidence = []
+        self.assertIn("CONTEXT_REQUIRED", str(self.verify(self.space,"storyboard")))
+        contexts = {"N2D-P11-T02":[{"complex_space":False}]}
+        self.assertIn("CONDITION_NOT_MET", str(self.verify(self.space,"storyboard",contexts=contexts)))
+        contexts["N2D-P11-T02"][0]["complex_space"] = True
+        self.assertFalse(self.verify(self.space,"storyboard",contexts=contexts,evidence=evidence))
+        self.assertEqual(evidence[0]["source"], "conditional")
+        cross = ("storyboard-development / N2D-P11-T01 → "
+                 "visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M01")
+        dep = ("storyboard-development / N2D-P11-T01 → "
+               "storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT")
+        self.assertFalse(self.verify(cross+"；"+dep,"storyboard"))
+        specialist = ("director-narrative-design / N2D-P11-DIR-T01 → "
+                      "director-narrative-design/references/script-interpretation.md#N2D-P11-DIR-M01")
+        self.assertTrue(self.verify(specialist,"storyboard"))
+        self.assertTrue(self.verify(self.board+"；"+specialist,"storyboard"))
+        self.assertFalse(self.verify(self.board+"；"+specialist,"storyboard",
+                                     contexts={"N2D-P11-DIR-T01":[{}]}))
+
+    def test_installed_move_missing_ambiguous_and_repaired_section(self):
+        import shutil
+        with tempfile.TemporaryDirectory() as tmp:
+            installed = Path(tmp)/"original"
+            for name in ("storyboard-director","shot-prompt-design"):
+                shutil.copytree(ROOT/".agents/skills"/name, installed/"skills"/name,
+                                ignore=shutil.ignore_patterns("__pycache__"))
+            def read():
+                evidence = []
+                return self.verify(self.video,installation=installed,evidence=evidence), evidence
+            issues, original = read()
+            self.assertEqual(issues, [])
+            installed = installed.rename(Path(tmp)/"新安装")
+            file = installed/"skills/shot-prompt-design/references/video-prompt-template.md"
+            text = file.read_text(encoding="utf-8")
+            for body,code in ((text.replace("N2D-P12-M05","N2D-REMOVED"),"ANCHOR_MISSING"),
+                              (text+"\n## N2D-P12-M05\n","ANCHOR_AMBIGUOUS"),
+                              ("# N2D-P12-M05\n","EMPTY_METHOD")):
+                file.write_text(body,encoding="utf-8")
+                self.assertIn(code,str(read()[0]))
+            file.unlink()
+            self.assertIn("RESOURCE_PATH_INVALID",str(read()[0]))
+            file.write_text(text,encoding="utf-8")
+            self.assertEqual(read(),([], original))
+
+    def test_registered_video_and_stage_reject_same_second_claim_then_recover(self):
+        case = ProvenanceHeaderGateTests()
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        from production_validation import validate_configured
+        def check():
+            result = validate_configured(case.config, "production", "P12", base.WL)
+            return next(c for c in result["checks"] if c["id"]=="ARTIFACT_PROVENANCE_HEADER")
+        bad = "；"+self.video.replace("video-prompt-template","ghost")
+        case.edit_document("p12-video", lambda s:s.replace("§N2D-P12-M05","§N2D-P12-M05"+bad,1))
+        before = {p:p.read_bytes() for p in case.root.rglob("*") if p.is_file()}
+        result = case.compile_video()
+        self.assertEqual(result.returncode,1)
+        self.assertIn("#2 L",result.stdout)
+        failure = check()
+        self.assertEqual(failure["status"],"FAIL")
+        finding = failure["diagnostic"]["evidence"][0]
+        self.assertEqual(finding["artifact_id"],"p12-video")
+        self.assertEqual(finding["claims"][1]["error"],"METHOD_LOCATION_MISMATCH")
+        self.assertEqual(before,{p:p.read_bytes() for p in case.root.rglob("*") if p.is_file()})
+        case.edit_document("p12-video", lambda s:s.replace(bad,""))
+        self.assertEqual(case.compile_video().returncode,0)
+        self.assertEqual(check()["status"],"PASS")
+
+    def test_actual_task_replay_uses_bound_context_and_records_consumption(self):
+        from test_task_contract import fixture
+        from production_contract import execute
+        from production_validation import validate_configured
+        from test_p12_deliverable_contract import _mutate_pair
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            config,wl,uid = fixture(root)
+            state_path = root/"production-state.json"
+            state = json.loads(state_path.read_text())
+            art = next(a for a in state["artifacts"] if a["kind"]=="storyboard")
+            body = (root/art["path"]).read_text()
+            _mutate_pair(root,art,md_text=body.replace(self.board,self.space))
+            state_path.write_text(json.dumps(state))
+            def check():
+                result = validate_configured(config,"production","P11",wl)
+                return next(c for c in result["checks"] if c["id"]=="ARTIFACT_PROVENANCE_HEADER")
+            self.assertEqual(check()["status"],"UNVERIFIED")
+            job = dict(budget=dict(limit=500000,reserve=100,output=200),speakers=[],
+                       context=dict(complex_space=False),objects=[dict(id="BOARD",kind="storyboard",basis="茶棚站位")])
+            args = (config,wl,uid,"N2D-P11-T02",None,job)
+            before = state_path.read_bytes()
+            self.assertEqual(execute(*args)["provenance"]["status"],"FAIL")
+            self.assertEqual(state_path.read_bytes(),before)
+            job["context"]["complex_space"] = True
+            result = execute(*args)
+            claim = result["provenance"]["evidence"][0]["claims"][0]
+            method = next(m for m in result["methods"] if m["anchor"]=="N2D-P10-M08")
+            self.assertEqual((claim["revision"],claim["source"]),(method["revision"],"conditional"))
+            execute(*args,apply=True,preview_id=result["preview_id"])
+            gate = check()
+            self.assertEqual(gate["status"],"PASS",gate)
+            self.assertEqual(gate["evidence"][0]["targets"][0]["record_id"],"BOARD")
+            self.assertEqual(state_path.read_bytes(),before)
 
 
 if __name__ == "__main__":
