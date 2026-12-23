@@ -20,6 +20,9 @@ class JsonArgumentParser(argparse.ArgumentParser):
 
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
+    if argv and argv[0] == "check" and "--task" in argv:
+        from production_contract import main as task_main
+        return task_main(argv[1:])
     if argv and argv[0] == "audit":
         from audit_contract import main as audit_main
         return audit_main(argv[1:])

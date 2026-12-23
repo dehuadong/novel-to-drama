@@ -498,6 +498,13 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
             from production_project import records as read_records
             _, _, indexed, diagnostics = read_records(config_path, workline, state_override=state,
                                                       check_panels=phase == "P11")
+            if any(d["key"] == "delivery_units" and d["scope"].get("workline") == workline
+                   for d in state.get("decisions", [])):
+                from production_contract import registered_duties
+                scoped = indexed
+                if phase == "P11":
+                    _, _, scoped, _ = read_records(config_path, workline, state_override=state, include_reviews=True)
+                checks.extend(registered_duties(root, data, state, phase, workline, scoped))
             checks.append(delivery_check(phase, workline, state, indexed))
             if phase == "P14":
                 checks.extend(delivery_review_checks(data, state, workline, indexed))

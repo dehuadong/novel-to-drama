@@ -5,6 +5,8 @@ description: 从导演角度解读获准剧本，设计、诊断、获授权修�
 
 # N2D-ENTRY-P11-DIR｜导演叙事
 
+已建档的制作任务开工及交接前必读 `storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实；缺项回补后回原任务复验。
+
 横向独立专业入口。用户指定获准剧本和范围即可启动，无须先完成整场任务或取得剧本开发交接。剧本、资产和其他专业源只读。整场分镜协调、最终镜头取舍和主产物验收交 `storyboard-development`。
 
 **自然语言局部修订入口。** 按 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 从工作线状态与登记产物核对象、版本及修改层，再区分设计、求诊、改稿或独审。只读诊断不写回。对象或授权不足时只问影响分流的问题，不索要内部编号。责任不在本专业时说明依据并转交。比如“情绪不够”先查观众是否理解风险，再查人物反应能否看见，不凭关键词配镜或加戏。

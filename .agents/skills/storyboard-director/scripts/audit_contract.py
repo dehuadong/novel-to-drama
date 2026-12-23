@@ -311,12 +311,20 @@ def plan(path, wl, uid):
                 content = managed(rel, old, body, "## 专业依据、例外与回补\n\n## 机检回执与复验")
                 if (line, key) == (wl, uid):
                     files[rel] = content
+            gate = "已建档" if opened else "未建档"
+            action = "核预算与任务" if opened else "建档"
+            if opened:
+                runs = re.findall(r"^### (N2D-[A-Z0-9-]+) · (?:预算|复验) · ([A-Z_]+) · ", content, re.M)
+                if runs:
+                    task_id, status = runs[-1]
+                    gate = task_id + " " + status
+                    action = "回补后复验" if status in ("FAIL", "UNVERIFIED") else "核其余义务"
             rows.append([line, f"[{key}]({rel})" if opened else key, cell(item.get("title", "待定")),
                          cell(item["range"]), keys[i-1] if i else "—", keys[i+1] if i+1 < len(keys) else "—",
                          f"[承接]({shared})" if previous is not None or line == wl else "未建档",
-                         cell("、".join(impacted[key]) or "—"), "已建档" if opened else "未建档",
+                         cell("、".join(impacted[key]) or "—"), gate,
                          "待展开", f"{line}/对外交付/{key}/（未导出）",
-                         "复验变体" if impacted[key] else "核预算与任务" if opened else "建档"])
+                         "复验变体" if impacted[key] else action])
     files[BRIEF] = managed(BRIEF, load(BRIEF), brief(data, locks, models), "建项依据与机检回执")
     head = ["工作线", "集档", "标题", "范围", "前集", "后集", "跨集", "变体待核", "当前门", "未核数", "交付位置", "下一步"]
     index = "# 总索引\n\n[全片锁与基准](00_立项包.md)\n\n" + table(head, rows)
@@ -386,6 +394,11 @@ class Parser(argparse.ArgumentParser):
 
 
 def main(argv=None):
+    import sys
+    argv = sys.argv[1:] if argv is None else argv
+    if "--phase" in argv or "--estimate" in argv:
+        from production_contract import main as task_main
+        return task_main(argv)
     parser = Parser(allow_abbrev=False)
     parser.add_argument("--init", action="store_true", required=True)
     for key in ("config", "workline", "unit", "legacy", "preview-id"):

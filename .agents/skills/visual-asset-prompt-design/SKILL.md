@@ -5,6 +5,8 @@ description: 为当前获准使用的剧本设计人物、场景、道具、静�
 
 # N2D-ENTRY-P10｜视觉资产与图像生成提示词设计
 
+已建档的制作任务开工及交接前必读 `storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实；缺项回补后回原任务复验。
+
 
 本技能使用 `storyboard-director` 的独立制作 CLI 执行项目查询、任务资源装配及状态核验；不得伪造机械装配、项目查询或核验结果。
 

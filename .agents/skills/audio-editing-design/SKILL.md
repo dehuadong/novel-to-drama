@@ -5,6 +5,8 @@ description: 为影视制作设计角色声音基准、逐句配音、环境声�
 
 # N2D-ENTRY-P13｜声音、配音与剪辑设计
 
+已建档的制作任务开工及交接前必读 `storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实；缺项回补后回原任务复验。
+
 
 `audio-editing-design` 分两类独立交付：**前置角色声音基准**（voice-profiles.md，T01）和**同 UNIT 的完整后期声音**（<UNIT>-audio.md，T02—T04）。T01 在 `storyboard-development` 分镜和 `shot-prompt-design` 视频提示词之前完成，不依赖实际人物图、声音样本或 `shot-prompt-design`；T02—T04 在 P12-T05 完成且生成段/声音事件归属齐备后执行。两者均使用固定路径与唯一登记，不建平行目录、索引或迁移旧路径。
 

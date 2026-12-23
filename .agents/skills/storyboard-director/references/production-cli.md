@@ -123,6 +123,30 @@ python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --init --con
 
 写入时先核输入及锁，最后刷新索引。仅在标记区外补人工内容。遇预览变化或中断先重读，不覆盖人工记录；重复标识、基准不符、旧稿混放时保留原件并回来源核实。独立运行 scripts/audit_contract.py --init --legacy FILE 只列旧文标题、建议归属及回执疑点，返回 2，不支持写入；逐项核首集混排、跨集变体和原始机检记录后再按授权建档。
 
+### N2D-TASK-DELIVERY-AUDIT｜任务开工预算与逐对象核销
+
+交付任务从直接技能或总控进入都执行以下步骤。先按 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 核工作线、授权、剧本修订和集档。保留阶段原有必读方法与专业命令。单纯查询资料不写项目。
+
+1. 开工先从原稿与任务清单列必交对象，不等已有成品反推。把真实 task 上下文、应交的记录 ID 和依据交给预算命令。每轮只处理一个单元、任务及一组一致的条件。按返回 methods 依次完整阅读；标明未提供的可选条件，不能将未知当作已排除。超额回合法分界修复。
+2. 逐项对照专业方法产出正文，按原路径登记成对文件。提交阶段前以同一任务、对象和条件重算并读实物。review 写具体专业依据、遗漏和处置，不能以机检替代判断。缺输入回上游，缺方法回装配，缺对象回责任技能。修后重跑原命令，查看原失败、复验位置及实际块。
+3. 每次先预览，然后在获准范围以本次 preview_id 追加到集档，失败与未核结果同样留存。中断先查看是否已有本次回执，再刷新索引；禁止重放旧令牌。完整阶段仍须执行原 check 和用户决定检查。
+
+TASK 使用完整任务 ID。JOB 是临时 JSON 输入，以下为人物四格示例，额度按实际环境提供，不能照抄。P11 在 JOB 的 speakers 数组列已核实的发声身份 speaker_id，包含已知后续发言者和旁白。确认无发声人时传空数组，缺省保持未核。P13 声线前置任务仅取本阶段基准和上游资产，不等后续场稿。inputs 可额外指定同工作线本单元上游记录，不能省去自动装配的必读内容。
+
+```json
+{"context":{"character_board":"char-4","group_board":false,"appearance_variant":false},"budget":{"limit":80000,"reserve":4000,"output":6000},"inputs":[],"objects":[{"id":"CHAR-1-T","kind":"image_target","basis":"第一场人物一，图2身份母版"}],"review":"核对四个视图与同一人物身份依据"}
+```
+
+```bash
+python "<SKILLS_DIR>/storyboard-director/scripts/slice_context.py" --estimate --config FILE --workline WL --unit UNIT --task TASK --input JOB
+python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --phase P10 --config FILE --workline WL --unit UNIT --task TASK --input JOB
+python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --phase P10 --config FILE --workline WL --unit UNIT --task TASK --input JOB
+```
+
+核销命令二选一，阶段改为实际值，初始化任务用 P0-B。总控 audit --estimate 也可估算。写入时在相同命令后加 `--preview-id TOKEN --apply`。0 仅表明本次预算可装入或本组对象已执行所列检查，1 为错误，2 为未核。分别看 checks、professional、pending、failures、index；OBJECTS_CHECKED 不等于阶段验收。索引更新中断用原分集建档命令预览并恢复。
+
+预算以 Unicode 字符计数，不能直接填模型 token 上限。limit 是每批总额，reserve 是每批保留，output 是每批预计输出。每批重计方法全文、请求上下文和本集适用的上游正文及记录。全读量以整份输入剧本为参照，切片量只计授权行。单元无法放入时，按已核实的场或段边界补齐分界，不截断方法或剧本。
+
 ### 任务资源锚点边界
 
 `resource-registry.json` 的资源项默认只读取其锚点所属的独立区段；遇到子锚点即停止。这用于让`visual-asset-prompt-design`等按对象条件装配的模板继续独立控制，避免读取一个模块时顺带装配所有互斥模板。

@@ -1,0 +1,492 @@
+"""Task-level budget, evidence and recovery in the existing delivery register."""
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+from audit_contract import (Parser, INDEX, catalog, check_unit_decisions, evidence, cell,
+                            managed, plan, safe, snapshot, table, unit_page)
+from production_state import (Error, HORIZONTAL_ID, _refs, atomic, checked_state, load_config, lock, read,
+                              read_script, _preview, _snapshot)
+from production_resources import index, ROOT
+from production_records import CATEGORIES, workline, locator_text
+from slice_context import assemble, estimate
+
+# Record kinds are the link to existing producers; conditions and methods stay in task().
+OUTPUTS = {
+    "P0-B": ("brief",) * 5,
+    "P10": ("inventory", "style", "image_target", "image_target", "inventory style image_target"),
+    "P11": ("storyboard", "storyboard", "storyboard", "storyboard panel panel_coverage", "storyboard"),
+    "P12": ("generation_segment", "reference_plan previs_prompt", "generation_segment sound_event",
+            "generation_segment reference_plan previs_prompt", "generation_segment reference_plan previs_prompt sound_event"),
+    "P13": ("voice_profile", "utterance", "soundscape bgm_cue sound_event", "edit_link"),
+    "P14": ("delivery_manifest", "delivery_review", "delivery_manifest", "delivery_review",
+            "delivery_manifest delivery_review"),
+}
+RELEASE = {"P10": "T05", "P11": "T05", "P12": "T05", "P13": "T04", "P14": "T05"}
+
+
+def definitions(phases):
+    result = {}
+    for tid, entry in index(ROOT, "task-definitions.json", "tasks").items():
+        phase = entry["phase"]
+        if phase != "P0-B" and phase not in phases:
+            continue
+        if HORIZONTAL_ID.fullmatch(tid):
+            outputs = {"T01": "storyboard", "T02": "professional_review storyboard",
+                       "T03": "professional_review"}[tid[-3:]]
+        else:
+            outputs = OUTPUTS[phase][int(tid[-2:])-1]
+        result[tid] = (phase, outputs.split())
+    return result
+
+
+def belongs(row, uid, scenes, single):
+    payload = row["payload"]
+    if "unit_ids" in payload and uid not in payload["unit_ids"]:
+        return False
+    path = Path(row["source_locator"]["path"])
+    phase = path.parts[0].split("-")[0]
+    if phase in ("P10", "P13") and (phase == "P10" or row["kind"] in ("voice_profile", "soundscape")):
+        return True
+    if phase in ("P12", "P13"):
+        return path.name.startswith(uid + "-")
+    if phase == "P11":
+        first = path.parts[2]
+        if first.startswith(("EP", "SC")) and not first.endswith(".md"):
+            return first == uid
+        return path.stem in scenes or path.parent.name in scenes or single
+    return path.parts[2] == uid or (single and len(path.parts) == 3)
+
+
+def select(rows, uid, wl, single):
+    local = [r for r in rows if r["scope"]["workline"] == wl]
+    scenes = set()
+    for row in local:
+        if row["kind"] == "inventory":
+            inv = row["payload"]
+            if uid not in inv["unit_ids"]:
+                raise Error("UNIT_NOT_IN_INVENTORY", uid)
+            scenes.update(sc for sc in inv["scene_ids"] if inv.get("scene_unit_map", {}).get(sc, uid) == uid)
+    return [r for r in local if belongs(r, uid, scenes, single)], scenes
+
+
+def outputs_for(tid, kinds, rows, context):
+    for row in rows:
+        kind, payload = row["kind"], row["payload"]
+        if kind not in kinds:
+            continue
+        if kind == "professional_review" and payload["task_id"] != tid:
+            continue
+        if kind == "image_target" and tid[-3:] in ("T03", "T04"):
+            character = payload["category"] in CATEGORIES[:5]
+            if (tid.endswith("T03")) != character:
+                continue
+            board = context.get("character_board")
+            if character and board in ("char-4", "char-8") and payload["template_id"] != board.upper():
+                continue
+        if kind == "sound_event" and not row["source_locator"]["path"].startswith(tid.split("-")[1] + "-"):
+            continue
+        if kind in ("panel", "panel_coverage") and context.get("storyboard_artifact") is False:
+            continue
+        yield row
+
+
+def routing(rows, phase, scenes, context, speakers=()):
+    """Return independently anchored duties, including missing counterparts."""
+    issues, routes = [], []
+    def of(kind):
+        return [r for r in rows if r["kind"] == kind]
+    if phase == "P11":
+        actual = {r["payload"]["scene_id"] for r in of("storyboard")}
+        issues.extend("MISSING_STORYBOARD:" + s for s in sorted(scenes - actual))
+        if context.get("storyboard_artifact") and not of("panel"):
+            issues.append("MISSING_PANEL")
+    if phase in ("P11", "P12", "P13", "P14"):
+        voices = {r["id"] for r in of("voice_profile")}
+        profiles = {r["payload"]["speaker_id"] for r in of("voice_profile")}
+        issues.extend("VOICE_BEFORE_BOARD:" + speaker for speaker in sorted(set(speakers) - profiles))
+        for row in of("sound_event"):
+            event = row["payload"]
+            if not event.get("original_text"):
+                continue
+            voice = (event.get("voice_profile_ref") or {}).get("record_id")
+            if voice not in voices:
+                issues.append("VOICE_MISSING:" + row["id"])
+            matches = [u["id"] for u in of("utterance")
+                       if u["payload"]["sound_event_ref"]["record_id"] == row["id"]]
+            routes.append([row["id"], event["owner"], matches, voice])
+            if event["owner"] == "generation" and matches:
+                issues.append("DUPLICATE_GENERATED_VOICE:" + row["id"])
+            if phase in ("P13", "P14") and event["owner"] == "post" and not matches:
+                issues.append("MISSING_POST_VOICE:" + row["id"])
+    if phase in ("P12", "P13", "P14"):
+        for segment in of("generation_segment"):
+            for kind in ("reference_plan", "previs_prompt"):
+                linked = [r["id"] for r in of(kind)
+                          if r["payload"]["segment_ref"]["record_id"] == segment["id"]]
+                routes.append([segment["id"], kind, linked])
+                if len(linked) != 1:
+                    issues.append("SEGMENT_PAIR:" + segment["id"] + ":" + kind)
+    for r in of("edit_link"):
+        routes.append([r["id"], r["payload"]["from_span"], r["payload"]["to_span"]])
+    return issues, routes
+
+
+def check_record(path, root, wl, state, row, source):
+    from production_compile import compile_registered
+    loc, payload = row["source_locator"], row["payload"]
+    kind = row["kind"]
+    artifact = loc["artifact_id"]
+    text, _ = locator_text((root / loc["path"]).read_text(encoding="utf-8"), loc["locator"])
+    if not text.strip():
+        raise Error("EMPTY_RECORD_BODY", row["id"])
+    if kind == "voice_profile":
+        body = (root / loc["path"]).read_text(encoding="utf-8")
+        for key in ("description_locator", "lock_locator"):
+            locator_text(body, payload[key])
+        return "production_records.locator_text", {"speaker": payload["speaker_id"]}
+    if kind == "professional_review":
+        if payload["script_revision"] != source["revision"] or payload["script_sha256"] != source["sha256"]:
+            raise Error("STALE_REVIEW", row["id"])
+        _refs(root, dict(state, workline=wl), payload["source_refs"])
+        return "production_records.read_pair", {k: payload[k] for k in
+                ("instance_id", "mode", "target_locator", "conclusion", "findings")}
+    command = {"image_target": "image", "storyboard": "storyboard", "generation_segment": "video",
+               "panel": "preview", "previs_prompt": "preview", "utterance": "audio", "edit_link": "audio",
+               "bgm_cue": "audio", "delivery_manifest": "package"}.get(kind)
+    if command:
+        result, _ = compile_registered(command, path, wl, artifact, row["id"])
+        audio = result.get("audio_validation")
+        if audio and audio.get("status") not in ("OK", "PASS"):
+            raise Error("AUDIO_UNVERIFIED", row["id"])
+        return "production.py compile " + command, {}
+    return "production_records.read_pair + locator_text", {}
+
+
+def expand(result, request, rows, scenes, previous, path, root, source, state):
+    tid, phase, wl = result["task"], result["phase"], result["workline"]
+    context = request.get("context", {})
+    targets = list(outputs_for(tid, result["kinds"], rows, context))
+    expected = dict(previous)
+    objects = request.get("objects", [])
+    if not isinstance(objects, list):
+        raise Error("INVALID_OBJECTS", tid)
+    seen = set()
+    for obj in objects:
+        if not isinstance(obj, dict) or not all(isinstance(obj.get(k), str) and obj[k].strip()
+                                                 for k in ("id", "kind", "basis")):
+            raise Error("INVALID_OBJECT", str(obj))
+        key = obj["id"]
+        if (key in seen or key.strip() != key or obj["kind"] not in result["kinds"]
+                or any(c in key for c in "|\r\n<>")):
+            raise Error("INVALID_OBJECT", key)
+        seen.add(key)
+        if key in expected and expected[key][0] != obj["kind"]:
+            raise Error("OBJECT_KIND_CHANGED", key)
+        expected[key] = (obj["kind"], obj["basis"])
+    if phase == "P0-B":
+        result["objects"] = [{"id": tid, "kind": "brief", "basis": "已核立项与集档",
+                              "actual": "交付/00_立项包.md", "status": "PENDING" if result["estimate"] else "CHECKED", "script": "audit_contract.plan"}]
+        return
+    if tid == "N2D-P10-T05":
+        for row in rows:
+            if row["kind"] == "inventory":
+                for figure in row["payload"]["image_figures"]:
+                    if figure["state"] == "active":
+                        expected.setdefault(figure["image_target_ref"]["record_id"],
+                                            ("image_target", "图" + str(figure["figure_number"])))
+    found = {r["id"]: r for r in targets}
+    if not result["estimate"] and phase == "P12" and tid[-3:] in ("T02", "T04", "T05"):
+        for kind in ("reference_plan", "previs_prompt"):
+            if not any(row["kind"] == kind for row in targets):
+                result["pending"].append("UNEXPANDED:" + kind)
+    for r in targets:
+        expected.setdefault(r["id"], (r["kind"], "已登记对象，源侧覆盖另核"))
+    if HORIZONTAL_ID.fullmatch(tid) and not result["estimate"]:
+        if not any(t["kind"] == "professional_review" for t in targets) and not request.get("review"):
+            result["pending"].append("HORIZONTAL_RETURN_REQUIRED:" + tid)
+    if not expected:
+        result["pending"].append("UNEXPANDED:" + tid)
+    if phase == "P11" and "speakers" not in request:
+        result["pending"].append("SPEAKERS_UNVERIFIED")
+    if tid == "N2D-P13-T01":
+        issues, routes = [], []
+    else:
+        issues, routes = routing(rows, phase, scenes, context, request.get("speakers", []))
+    result["routes"] = routes
+    if not result["estimate"]:
+        result["failures"].extend(issues)
+    for key, (kind, basis) in expected.items():
+        obj = {"id": key, "kind": kind, "basis": basis, "status": "PENDING"}
+        result["objects"].append(obj)
+        row = found.get(key)
+        if not row or row["kind"] != kind:
+            if not result["estimate"]:
+                obj["status"] = "MISSING"
+                result["failures"].append("MISSING_OBJECT:" + key)
+            continue
+        obj.update(actual=row["source_locator"], version=row["version"])
+        if result["estimate"]:
+            continue
+        try:
+            script, detail = check_record(path, root, wl, state, row, source)
+            obj.update(script=script, detail=detail, status="CHECKED")
+            if detail.get("findings"):
+                result["pending"].append("REVIEW_FINDINGS:" + key)
+        except (Error, OSError) as exc:
+            obj.update(status="FAIL", reason=str(exc))
+            result["failures"].append(getattr(exc, "code", "UNREADABLE") + ":" + key)
+
+
+def previous_objects(text, tid, context=None):
+    """Only read obligations. Historical pass/fail values never supply current evidence."""
+    import html
+    result = {}
+    selected = context is None
+    for line in text.splitlines():
+        if line.startswith("### N2D-"):
+            selected = context is None
+        if line.startswith("条件 · ") and context is not None:
+            selected = line == "条件 · " + cell(context)
+        if selected and line.startswith("| " + tid + " | 对象 | "):
+            cols = [html.unescape(s.strip()) for s in line.split("|")[1:-1]]
+            if len(cols) != 8 or not all(cols[:5]):
+                raise Error("INVALID_CONTRACT_ROW", line)
+            result[cols[2]] = (cols[3], cols[4])
+    return result
+
+
+def report(result, parents, old):
+    tid = result["task"]
+    label = "预算" if result["estimate"] else "复验"
+    lines = []
+    if "## 任务契约与核销历史" not in old:
+        lines.extend(["## 任务契约与核销历史", "开工义务按启用阶段列出。横向任务按实际调用展开。以下仅记检查范围，未核不得签收。",
+                      table(["完整任务", "预期记录", "开工状态"],
+                            [[k, "、".join(v), "按调用" if HORIZONTAL_ID.fullmatch(k) else "待展开"]
+                             for k, (_, v) in parents.items()])])
+    lines.append(f'### {tid} · {label} · {result["status"]} · {datetime.now(timezone.utc).isoformat()}')
+    lines.append(f'工作线 {result["workline"]} · {result["unit"]} · {result["phase"]} · 仅本任务范围')
+    budget = result.get("budget")
+    if budget:
+        lines.append("预算报账 · {algorithm} · {unit} · 全读 {full_input} · 切片 {slice_input} · "
+                     "每批上限 {limit} · 预留 {reserve} · 可用输入 {available} · 方法数 {resource_count} · "
+                     "分批累计输入 {total_input} · 预计输出合计 {total_output}".format(**budget))
+        lines.append(table(["分界", "原稿行", "字符"],
+                           [[cell(x["id"]), "—".join(map(str, x["lines"])), str(x["size"])] for x in budget["spans"]]))
+        lines.append(table(["批内单元", "共享", "输入", "预计输出", "余量"],
+                           [[cell("、".join(b["parts"])), str(b["shared"]), str(b["input"]),
+                             str(budget["output"]), str(b["remaining"])] for b in budget["batches"]]))
+        if budget["oversize"]:
+            lines.append("不可切分且超限 · " + cell("、".join(budget["oversize"])))
+    if result.get("methods"):
+        lines.append(table(["实读方法", "定位", "来源", "字符"],
+                           [[cell(m["id"]), cell(m["path"] + "#" + (m["anchor"] or "")), m["source"], str(m["size"])]
+                            for m in result["methods"]]))
+    if result.get("inputs"):
+        lines.append(table(["上游对象", "版本", "正文与行号", "配对记录"],
+                           [[cell(x["record_id"]), cell(x["revision"]), cell(f'{x["path"]}:{x["line"]}'),
+                             cell(x["record_path"])] for x in result["inputs"]]))
+    for key, title in (("source", "原稿"), ("decisions", "决定"), ("context", "条件"), ("speakers", "发声身份"),
+                       ("routes", "接线与承接"),
+                       ("phase_status", "阶段门"), ("checks", "阶段检查"), ("professional", "专业复核状态"), ("warnings", "未明条件"), ("pending", "未核"),
+                       ("failures", "失败"), ("review", "专业依据与回补")):
+        if result.get(key) or key == "context":
+            lines.append(title + " · " + cell(result[key]))
+    rows = [[tid, "对象", cell(o["id"]), o["kind"], cell(o["basis"]),
+             cell(o.get("actual", "待交")), cell(o.get("script", "未执行")),
+             cell([o["status"], o.get("reason", ""), o.get("detail", {})])] for o in result["objects"]]
+    if rows:
+        lines.append(table(["任务", "类型", "对象", "应交", "依据", "实物", "执行", "结果"], rows))
+    lines.append(f"返回 {tid}，按失败对象复验。专业判断与阶段签收另核。")
+    return old + "\n\n" + "\n\n".join(lines) + "\n"
+
+
+def registered_duties(root, data, state, phase, wl, rows):
+    """The ordinary stage gate also sees objects planned before they existed."""
+    units, _ = catalog(data, state, wl)
+    tasks = [t for t, (stage, _) in definitions([phase]).items() if stage == phase]
+    checks = []
+    for uid in units:
+        text = snapshot(safe(root, f"交付/{wl}/分集登记/{uid}.md"))
+        if not text:
+            continue
+        if "## 任务契约与核销历史" not in text:
+            continue
+        scoped, _ = select(rows, uid, wl, len(units) == 1)
+        actual = {(r["id"], r["kind"]) for r in scoped}
+        for tid in tasks:
+            expected = previous_objects(text, tid)
+            for key, (kind, basis) in expected.items():
+                if (key, kind) not in actual:
+                    checks.append({"id": "PLANNED_OBJECT_MISSING", "status": "FAIL",
+                                   "diagnostic": {"code": "PLANNED_OBJECT_MISSING", "task": tid,
+                                                  "unit": uid, "record_id": key, "detail": basis}})
+    return checks
+
+
+def evaluate(path, wl, uid, tid, phase, request, planning):
+    from production_project import records
+    from production_validation import validate_configured
+    data, root = load_config(path)
+    state = checked_state(data, read(root / data["state_file"]))
+    source = read_script(root, data)
+    if state["script_input"].get("sha256", source["sha256"]) != source["sha256"]:
+        raise Error("SCRIPT_CHANGED", source["path"])
+    workline(wl)
+    if (data["scope"].get("workline") or state.get("workline") or wl) != wl:
+        raise Error("STATE_SCOPE_MISMATCH", wl)
+    units, grant = catalog(data, state, wl)
+    if uid not in units:
+        raise Error("UNIT_NOT_AUTHORIZED", uid)
+    basis, _, limit = evidence(data, state, wl)
+    check_unit_decisions(data, state, wl, uid)
+    parents = definitions(data["scope"]["enabled_phases"])
+    if tid not in parents or (phase and phase != parents[tid][0]):
+        raise Error("TASK_OUTSIDE_PHASE", tid)
+    phase, kinds = parents[tid]
+    rel = f"{wl}/分集登记/{uid}.md"
+    dest = safe(root, "交付/" + rel)
+    old = snapshot(dest)
+    if not old:
+        raise Error("INIT_REQUIRED", rel)
+    refs = list(dict.fromkeys(d["decision_id"] for d in basis)) + [f"集目见全片 {wl} 工作线"]
+    managed(rel, old, unit_page(wl, units[uid], refs, limit, data["scope"]["enabled_phases"]))
+    if not isinstance(request, dict) or set(request) - {"context", "objects", "inputs", "budget", "review", "speakers"}:
+        raise Error("INVALID_CONTRACT_INPUT", tid)
+    if not isinstance(request.get("speakers", []), list) or any(
+            not isinstance(k, str) or not k.strip() for k in request.get("speakers", [])):
+        raise Error("INVALID_SPEAKERS", tid)
+    if not isinstance(request.get("context", {}), dict):
+        raise Error("INVALID_CONTEXT", tid)
+    if "review" in request and (not isinstance(request["review"], str) or not request["review"].strip()):
+        raise Error("INVALID_REVIEW", tid)
+    result = {"task": tid, "phase": phase, "workline": wl, "unit": uid, "estimate": planning,
+              "kinds": kinds, "objects": [], "pending": [], "failures": [], "applied": False,
+              "decisions": [d["decision_id"] for d in basis] + [grant["decision_id"]],
+              "source": {k: source[k] for k in ("revision", "sha256", "path")},
+              "speakers": request.get("speakers"), "context": request.get("context", {}), "review": request.get("review", ""),
+              "inputs_version": _snapshot([data, state, request, old])}
+    try:
+        methods, warnings, capacity = assemble(tid, result["context"], data, state, wl)
+        result.update(methods=methods, warnings=warnings)
+        if capacity and capacity != "satisfied":
+            result["pending"].append("MODEL_CAPACITY:" + capacity)
+        _, _, all_rows, diagnostics = records(path, wl, include_reviews=True, state_override=state)
+        rows, scenes = select(all_rows, uid, wl, len(units) == 1)
+        extra = request.get("inputs", [])
+        if not isinstance(extra, list) or any(not isinstance(k, str) for k in extra):
+            raise Error("INVALID_INPUT_RECORDS", tid)
+        missing = set(extra) - {r["id"] for r in rows}
+        if missing:
+            raise Error("MISSING_INPUT", str(sorted(missing)))
+        def needed(row):
+            stage = row["source_locator"]["path"][:3]
+            if row["id"] in extra:
+                return True
+            if tid == "N2D-P13-T01":
+                return stage == "P10" or row["kind"] == "voice_profile"
+            return phase != "P0-B" and (stage <= phase or
+                    (phase in ("P11", "P12") and row["kind"] == "voice_profile"))
+        upstream = [r for r in rows if needed(r)]
+        result["inputs"] = [dict(r["source_locator"], **r["version"], record_sha256=r["record_sha256"])
+                            for r in upstream]
+        result["budget"] = estimate(root, source["content"], units, uid, state["range"], methods, upstream, request)
+        if result["budget"]["oversize"]:
+            result["failures"].append("PART_OVER_LIMIT")
+        if phase != "P0-B" and tid != "N2D-P10-T01":
+            required = set()
+            if "P10" in data["scope"]["enabled_phases"]:
+                required.add("inventory")
+                if tid != "N2D-P10-T02":
+                    required.add("style")
+            if phase == "P12" and "P11" in data["scope"]["enabled_phases"]:
+                required.add("storyboard")
+            if phase == "P13" and tid != "N2D-P13-T01" and "P12" in data["scope"]["enabled_phases"]:
+                required.add("generation_segment")
+            result["pending"].extend("INPUT_REQUIRED:" + k for k in sorted(required - {r["kind"] for r in rows}))
+        if not planning:
+            result["pending"].extend(d["code"] for d in diagnostics if d["code"] != "NO_INDEXED_RECORDS")
+        if not result["failures"]:
+            expand(result, request, rows, scenes, previous_objects(old, tid, result["context"]), path, root, source, state)
+            if not planning and phase != "P0-B" and tid != "N2D-P13-T01":
+                checks = validate_configured(path, "production", phase, wl, state_override=state)["checks"]
+                result["checks"] = [[c["id"], c["status"]] for c in checks]
+                result["phase_status"] = ("BLOCKED" if any(c["status"] != "PASS" for c in checks)
+                                          else "CHECKED")
+                # A local read never claims phase acceptance.
+                if tid == f"N2D-{phase}-{RELEASE[phase]}":
+                    for c in checks:
+                        if c["status"] != "PASS":
+                            result["failures" if c["status"] == "FAIL" else "pending"].append(c["id"])
+            if not planning and phase == "P0-B":
+                opening, _ = plan(path, wl, uid)
+                if opening["changes"]:
+                    result["pending"].append("REFRESH_INIT")
+    except (ValueError, OSError) as exc:
+        code = getattr(exc, "code", "INPUT_UNREADABLE")
+        key = "pending" if code in ("NEEDS_DECISION", "CONTEXT_REQUIRED", "BUDGET_REQUIRED", "LINES_REQUIRED") else "failures"
+        result[key].append(f"{code}: {exc}")
+    if not planning and not request.get("review"):
+        result["professional"] = "UNVERIFIED"
+    else:
+        result["professional"] = "RECORDED" if request.get("review") else "NOT_EVALUATED"
+    result["status"] = ("FAIL" if result["failures"] else "UNVERIFIED" if result["pending"]
+                        else "ESTIMATED" if planning else "OBJECTS_CHECKED")
+    return result, dest, old, parents
+
+
+def execute(path, wl, uid, tid, phase, request, planning=False, apply=False, preview_id=None):
+    from production_runtime import load_registered_modules
+    load_registered_modules()
+    path = Path(path).absolute()
+    def preview():
+        output = evaluate(path, wl, uid, tid, phase, request, planning)
+        _preview(output[0], preview_id, apply)
+        return output
+    if not apply:
+        return preview()[0]
+    with lock(path):
+        result, dest, old, parents = preview()
+        updated = report(result, parents, old)
+        if dest.is_symlink() or snapshot(dest) != old:
+            raise Error("PREVIEW_CHANGED", str(dest))
+        atomic(dest, updated, replace=True, markdown=True)
+        result["applied"] = True
+        # The register is authoritative. A failed refresh is recoverable via --init.
+        try:
+            refresh, original = plan(path, wl, uid)
+            if INDEX in refresh["changes"]:
+                target = safe(path.parent, "交付/" + INDEX)
+                if snapshot(target) != original[INDEX]:
+                    raise Error("PREVIEW_CHANGED", INDEX)
+                atomic(target, refresh["documents"][INDEX], replace=original[INDEX] is not None, markdown=True)
+            result["index"] = "CURRENT"
+        except (ValueError, OSError) as exc:
+            result["index"] = "REFRESH_REQUIRED"
+            result["pending"].append(str(exc))
+            if result["status"] != "FAIL":
+                result["status"] = "UNVERIFIED"
+        return result
+
+
+def main(argv=None, *, estimate_only=False):
+    parser = Parser(allow_abbrev=False)
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--estimate", action="store_true")
+    if not estimate_only:
+        group.add_argument("--phase")
+    for key in ("config", "workline", "unit", "task", "input"):
+        parser.add_argument("--" + key, required=True)
+    parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--preview-id")
+    try:
+        args = parser.parse_args(argv)
+        result = execute(args.config, args.workline, args.unit, args.task, getattr(args, "phase", None),
+                         read(args.input), args.estimate, args.apply, args.preview_id)
+        print(json.dumps(result, ensure_ascii=False))
+        return {"FAIL": 1, "UNVERIFIED": 2}.get(result["status"], 0)
+    except (ValueError, OSError) as exc:
+        code = getattr(exc, "code", "INVALID_INPUT")
+        print(json.dumps({"code": code, "message": str(exc), "applied": False}, ensure_ascii=False))
+        return 2 if code in ("NEEDS_DECISION", "INVALID_ARGUMENTS", "PREVIEW_REQUIRED", "INVALID_INPUT") else 1

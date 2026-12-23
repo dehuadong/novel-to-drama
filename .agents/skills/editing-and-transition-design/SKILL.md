@@ -5,6 +5,8 @@ description: 基于获准导演节拍、镜头源稿和既有状态事实设计�
 
 # N2D-ENTRY-P11-EDIT｜P11 剪辑与转场专业技能
 
+已建档的制作任务开工及交接前必读 `storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实；缺项回补后回原任务复验。
+
 
 本技能是横向独立专业入口，不是新的纵向阶段。用户可直接指定镜头顺序、切点、转场、节奏、连续性、生成段边界或声画剪辑问题进入；不要求先完成`storyboard-development`整场T01—T05。剪辑专业方法可跨`storyboard-development`/`shot-prompt-design`/`audio-editing-design`/`ai-production-prompt-development`提供剪辑判断，但不因此接管这些阶段的交付职责。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
 

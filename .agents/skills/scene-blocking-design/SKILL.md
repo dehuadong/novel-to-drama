@@ -5,6 +5,8 @@ description: 从获准剧本场次或已有分镜设计人物站位、路径、�
 
 # N2D-ENTRY-P11-BLOCK｜P11 场面调度专业技能
 
+已建档的制作任务开工及交接前必读 `storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实；缺项回补后回原任务复验。
+
 横向独立专业入口，无需先完成整场分镜。先读 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`，核工作线、剧本版本与摘要、范围和授权，登记横向实例、原位置与完成边界。执行前通读本入口及条件表。装配不授写权。
 
 **自然语言局部修订入口。** 先按 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING` 从当前状态和登记产物定位对象、版本及修改层。“交接没接稳”先查同一实例的接触与承托，再分清表演时序、画框遮挡或段首重复。只读诊断不写回，改源须明确授权。对象或授权不足时只问能决定分流的问题，不索要内部编号。责任不在本专业时带证据转交。
