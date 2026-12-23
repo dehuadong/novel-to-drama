@@ -93,3 +93,29 @@ finally:
 |B6 S2|单入口测试不能覆盖跨稿、跨集、装配分支与人工判断|A6、A7、A8|
 
 以上为专项范围内的高置信度发现。风险描述不代表已在真实作品中发生。未执行全仓测试、真实媒体生成或平台投喂。
+
+## 5. 方法对照与可执行性补查
+
+[全阶段研究工单 #971](https://github.com/dehuadong/novel-to-drama/issues/971) 单独跟踪其他阶段。下表列明不能用文件齐全证明的专业能力。B7 至 B10 为 S1，依据固定版本正文与装配，可确认设计缺口，不推断本仓各横向包都没有相关知识。
+
+|缺口|参考方法及触发|现有落点、遗漏与拟验收|
+|---|---|---|
+|B7 意图进入镜行|[分镜前五项与段末映射](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-storyboard-engine/SKILL.md#L87-L95)和[投喂继承](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-feed-engine/SKILL.md#L63-L83)要求视角、空间权力、动机、动静与声音、段缝逐条兑现|storyboard-development / N2D-P11-T01 已有导演叙事入口。单有“已调用”及十栏不能证明五项分别到哪一镜。需从投喂效果反查导演理由，验 A9|
+|B8 对话、节奏与画格设计|[镜头经济与听戏](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-storyboard-engine/references/shot-economy-and-acting.md)、[剧情格](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-storyboard-engine/references/plot-deduction-grid.md)、[长对白关系镜](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-storyboard-engine/SKILL.md#L203)及[告警](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/short-drama-director/scripts/validate_prompt.py#L70-L72)|场稿已有表演与镜头栏。缺少在交接时检查重音、听者反应和空间关系的方法实例。告警需专业处置，不以镜型词命中代替判断。验 A9、A10|
+|B9 素材与编译|[触发与质量门](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-feed-engine/references/feed-mode-and-gates.md)、[工程语言清洗](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-feed-engine/references/engineering-language-cleanup.md#L33-L144)|现行 video 编译已有素材、时码、镜头和声音检查。需对无图、计划、实物三种条件分别说明怎样改写，避免将计划接线当成实际输入。验 A11|
+|B10 适配脱节|[模型适配正文](https://github.com/dehuadong/novel-to-drama/blob/b972eaf555c5787ba363eaecd09bb2bed6443e82/.agents/skills/shot-prompt-design/references/model-adapters.md#L52-L65)第 56 行直接把入口操作交给开发目录，第 60 行引用指南章节。其余已有需求匹配、字符上限及声音示例|[注册数据](https://github.com/dehuadong/novel-to-drama/blob/b972eaf555c5787ba363eaecd09bb2bed6443e82/.agents/skills/storyboard-director/references/resource-registry.json#L1951-L2050)持有两模型数字和证据，正文缺完整按模型查用的方法。P12 五任务都能加载该模块，装配成功仍会带入外部依赖。验 A12、A13|
+
+### 数量检查为何不能代替模型方法
+
+[总控解析和需求匹配](https://github.com/dehuadong/novel-to-drama/blob/b972eaf555c5787ba363eaecd09bb2bed6443e82/.agents/skills/storyboard-director/scripts/production_resources.py#L268-L355)接收时长、参考类型、分类数量、总量、文本字符。[阶段脚本](https://github.com/dehuadong/novel-to-drama/blob/b972eaf555c5787ba363eaecd09bb2bed6443e82/.agents/skills/shot-prompt-design/scripts/production_video.py#L137-L159)用实际段计划复用该判定。[接续来源核验](https://github.com/dehuadong/novel-to-drama/blob/b972eaf555c5787ba363eaecd09bb2bed6443e82/.agents/skills/shot-prompt-design/scripts/production_video.py#L843-L861)已有完整源范围与前序段要求，能发现截短的来源。它没有据此证明双向延长、前插或两端补齐的输入和输出语义。不能为支持新任务直接删掉前序校验。
+
+从工作树按登记模型调用 production_resources.model_capability 和 match_video_requirements。reference_counts 按图、视频、音频顺序，时间为毫秒。以下是注册数据的数值匹配，未访问厂商或测量模型输出。
+
+|模型|时长、参考、字符|实测|
+|---|---|---|
+|seedance25|30000，30/10/10，15000|satisfied|
+|seedance25|以上分别单独改为 30001、31 张图、15001 字符|三次均 unmet，31 张图同时超过分类与派生总数|
+|happywan|45000，50/10/10，25000|satisfied，仍为用户提供未独立核验|
+|happywan|45001，50/10/10，25001|unmet，时长和字符两项超限|
+
+[开工契约](https://github.com/dehuadong/novel-to-drama/blob/b972eaf555c5787ba363eaecd09bb2bed6443e82/.agents/skills/storyboard-director/references/p0-production-contract.md#L39-L43)已有授权默认路径。不能因模块概括性“未确认先询问”而重复要求有效默认路径的用户选模型。专业规则说明、执行资格和数值匹配须分开测试。
