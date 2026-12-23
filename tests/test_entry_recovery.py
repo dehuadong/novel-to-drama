@@ -1,0 +1,401 @@
+"""Real paired records and entry-specific P10 recovery across two delivery units."""
+from copy import deepcopy
+import json
+from pathlib import Path
+import tempfile
+import unittest
+
+from test_p12_deliverable_contract import build_white, ref, write_pair, _mutate_pair, WL, run_cli
+from production_compile import compile_registered
+from production_project import records
+from production_recovery import handoff, resume
+from production_records import validate_placement, require_matching_white, match_entries
+from production_state import Error
+from production_storyboard import entry_points
+from production_validation import board_plan
+
+
+class EntryRecovery(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.config = self.root/"production-project.json"
+        self.path = self.root/"production-state.json"
+        self.state = build_white(self.root)
+        self.arts = {a["artifact_id"]:a for a in self.state["artifacts"]}
+        self.data, _, self.rows, _ = records(self.config,WL)
+        self.board = next(r for r in self.rows if r["kind"]=="storyboard")
+        self.target = next(r["payload"] for r in self.rows if r["id"]=="SCENE-1-BLOCK")
+        self.scene = self.board["payload"]
+        self.entry = self.scene["entry_state"]
+
+    def setup_units(self):
+        self.state.update(current_phase="P11",current_task="N2D-P11-T04")
+        def inventory(obj):
+            inv = obj["records"][0]["data"]
+            inv.update(scene_ids=["SC000001","SC000002"], unit_ids=["EP0001","EP0002"],
+                       scene_unit_map={"SC000001":"EP0001","SC000002":"EP0002"})
+            inv["white_block_checks"].append(dict(inv["white_block_checks"][0],scene_id="SC000002"))
+        _mutate_pair(self.root,self.arts["p10-inventory"],inventory)
+        a=self.arts["p11-board"]
+        rows=json.loads((self.root/a["record_path"]).read_text())["records"]
+        md=(self.root/a["path"]).read_text()
+        a.update(write_pair(self.root,"p11-board","P11","storyboard","P11-storyboards/line-a/EP0001/SC000001.md",rows,md))
+        def second(text):
+            return text.replace("SC000001","SC000002").replace("SEG000001","SEG000002").replace("BOARD","SECOND")
+        rows=json.loads(second(json.dumps(rows)))
+        board=rows[0]["data"]
+        for field in ("entry_state","exit_state"):
+            board[field]["prop_positions"][0]["position"]="中央木桌东侧"
+        md=second(md).replace("图6入口站位","入口账簿移至中央木桌东侧，待补站位")
+        b=write_pair(self.root,"p11-next","P11","storyboard","P11-storyboards/line-a/EP0002/SC000002.md",rows,md)
+        self.state["artifacts"].append(b)
+        self.path.write_text(json.dumps(self.state))
+        self.request=dict(upstream_authorized=True,source_task="N2D-P10-T04",original_task="N2D-P11-T04",unit="EP0002",
+                          segment_id="SEG000002",source_record="SC000002-SH0001",occurrence=1,
+                          completed_boundary="第二集首镜调度已确认")
+
+    def supplement(self):
+        state=json.loads(self.path.read_text())
+        arts={a["artifact_id"]:a for a in state["artifacts"]}
+        white=arts["p10-white"]
+        text=(self.root/white["path"]).read_text()
+        block="## 图6"+text.split("## 图6")[-1]
+        new=block.replace("图6","图7").replace("中央木桌桌面","中央木桌东侧")
+        def add_target(obj):
+            target=deepcopy(obj["records"][-1])
+            target.update(id="EAST",locator=dict(heading="图7｜渡口茶棚｜初始站位白模",block=1))
+            w=target["data"]["white_block"]
+            w.update(state_key="east")
+            w["prop_positions"][0]["position"]="中央木桌东侧"
+            target["data"]["source_refs"]=[w["scene_ref"],*w["prop_refs"],ref("p10-white","SCENE-1-BLOCK")]
+            obj["records"].append(target)
+        _mutate_pair(self.root,white,add_target,text+"\n"+new)
+        inv=arts["p10-inventory"]
+        def register(obj):
+            obj["records"][0]["data"]["image_figures"].append(dict(
+                figure_number=7,image_target_ref=ref("p10-white","EAST"),state="active"))
+        _mutate_pair(self.root,inv,register,(self.root/inv["path"]).read_text()+"\n图7｜渡口茶棚｜初始站位白模\n")
+        self.path.write_text(json.dumps(state))
+
+    def bind_second(self, result):
+        state=json.loads(self.path.read_text())
+        art=next(a for a in state["artifacts"] if a["artifact_id"]=="p11-next")
+        def compile_scene():
+            return compile_registered("storyboard",self.config,WL,"p11-next","SECOND")[0]
+        with self.assertRaisesRegex(Error,"登记图7"):
+            compile_scene()
+        text=(self.root/art["path"]).read_text().replace("待补站位","图7入口站位 r1").replace(
+            "调度：林晚", "调度：SEG000002 第1次入口，账簿位于中央木桌东侧，图7 r1。林晚")
+        def bind(obj):
+            obj["records"][0]["data"]["segment_plan"][0]["spans"][0]["entry_ref"]=result["entry"]["ref"]
+        _mutate_pair(self.root,art,bind,text)
+        self.path.write_text(json.dumps(state))
+        actual=compile_scene()
+        self.assertEqual(actual["entries"][0]["figure_number"],7)
+        self.assertIn("图7入口站位",actual["prompt"])
+        self.assertNotIn("待补站位",actual["prompt"])
+
+    def consume_second(self):
+        state=json.loads(self.path.read_text())
+        def adapt(value):
+            for old,new in (("SC000001","SC000002"),("SEG000001","SEG000002"),
+                            ("SEG-PLAN","NEXT-PLAN"),("BOARD","SECOND"),("p11-board","p11-next"),
+                            ("p12-video","p12-next"),("p12-wiring","p12-link"),("p12-previs","p12-board"),
+                            ("SE-S0","SE-B0"),("SCENE-1-BLOCK","EAST"),("图6","图7"),("@图片6","@图片7"),
+                            ("账簿在桌面中央","账簿在中央木桌东侧"),("账册合拢在桌面","账册合拢在桌面东侧")):
+                value=value.replace(old,new)
+            return value
+        for a in self.arts.values():
+            if a["phase_anchor"]!="N2D-P12":
+                continue
+            rows=json.loads(adapt((self.root/a["record_path"]).read_text()))["records"]
+            for row in rows:
+                for slot in row["data"].get("reference_plan",[]):
+                    if slot.get("figure_number")==6:
+                        slot["figure_number"]=7
+            text=adapt((self.root/a["path"]).read_text())
+            state["artifacts"].append(write_pair(self.root,adapt(a["artifact_id"]),"P12",a["kind"],
+                                                 a["path"].replace("SC000001","EP0002"),rows,text))
+        self.path.write_text(json.dumps(state))
+        result=compile_registered("video",self.config,WL,"p12-next","SEG000002")[0]
+        self.assertEqual(result["p12_contract"]["figure_numbers"],[1,2,3,4,7])
+        self.assertIn("@图片7",result["prompt"])
+        self.assertNotIn("@图片6",result["prompt"])
+
+    def test_recovery(self):
+        self.setup_units()
+        def untouched():
+            return [(self.root/a[k]).read_bytes() for a in self.state["artifacts"]
+                    if "EP0001" in a["path"] or a["phase_anchor"]=="N2D-P12" for k in ("path","record_path")]
+        before=untouched()
+        with self.assertRaises(Error) as err:
+            handoff(self.config,WL,dict(self.request,upstream_authorized=False))
+        self.assertEqual(err.exception.code,"UPSTREAM_AUTHORIZATION_REQUIRED")
+        out=handoff(self.config,WL,self.request)
+        self.assertEqual(out["entry"]["action"],"supplement")
+        self.assertIn("n2d-p10-tpl-white-block",out["assembled_resources"]["N2D-P10-T04"])
+        ident=out["recovery"]["recovery_id"]
+        def finish():
+            return resume(self.config,WL,ident,upstream_complete=True,impact_reviewed=True)
+        with self.assertRaises(Error) as caught:
+            finish()
+        self.assertEqual(caught.exception.code,"WHITE_BLOCK_REQUIRED")
+        self.supplement()
+        result=finish()
+        self.assertEqual(result["active_task"]["task"],"N2D-P11-T04")
+        self.assertEqual(result["resume_locator"]["shot_ref"],"SC000002-SH0001")
+        self.assertEqual(result["entry"]["figure_number"],7)
+        self.bind_second(result)
+        self.consume_second()
+        self.assertEqual(before,untouched())
+        self.assertEqual(compile_registered("video",self.config,WL,"p12-video","SEG000001")[0]["p12_contract"]["figure_numbers"],[1,2,3,4,6])
+        with self.assertRaises(Error):
+            finish()
+
+    def test_timed_entries(self):
+        seg=self.scene["segment_plan"][0]
+        first=seg["spans"][0]
+        first.update(end_ms=3700,handoff="接稳后换手")
+        seg["spans"].insert(1,dict(first,start_ms=3700,end_ms=5000,phase_refs=["PH2"]))
+        old=self.entry["occupants"][0]
+        self.scene["state_events"]=[dict(id="stand",instance_ref="CHAR-1",story_order=1,
+             shot_or_phase_ref=dict(kind="shot",id=first["shot_ref"]),at_ms=3700,
+             changes={"pose":{"from":old["pose"],"to":"站姿"}})]
+        def check():
+            return board_plan(self.data,self.state,self.rows,self.board)[1]["entries"]
+        self.assertEqual([(e["occurrence"],e["action"]) for e in check()],[(1,"reuse"),(2,"supplement")])
+        event=self.scene["state_events"][0]
+        event["changes"]={"gaze_target":{"from":"北侧门","to":"木桌"}}
+        self.assertEqual(len(check()),1)
+        event["changes"]={"facing":{"from":"北侧门","to":"西窗"}}
+        self.assertEqual(check()[1]["state"]["occupants"][0]["facing"],"西窗")
+        event.pop("at_ms")
+        with self.assertRaises(Error) as caught:
+            check()
+        self.assertEqual(caught.exception.code,"WHITE_STATE_ENTRY_UNVERIFIED")
+        event["shot_or_phase_ref"]=dict(kind="phase",id="PH1")
+        self.assertEqual(check()[1]["start_ms"],3700)
+
+    def test_geometry_and_identity(self):
+        def action():
+            return board_plan(self.data,self.state,self.rows,self.board)[1]["entries"][0]["action"]
+        self.assertEqual(action(),"reuse")
+        self.entry["geometry_anchors"].append("新隔墙")
+        self.assertEqual(action(),"rebuild_geometry")
+        self.entry["geometry_anchors"].pop()
+        actor=self.entry["occupants"][0]
+        actor["location_anchors"]=["北侧门","西窗"]
+        self.assertEqual(action(),"supplement")
+        actor["location_anchors"]=["中央木桌","西窗"]
+        actor["occlusion"]="被隔扇遮住右臂"
+        self.assertEqual(action(),"supplement")
+        actor.pop("occlusion")
+        actor["gaze_target"]="门外"
+        self.assertEqual(action(),"reuse")
+        self.target["white_block"]["occupants"][0]["marker_carrier"]="色座"
+        self.assertEqual(action(),"reuse")
+        actor["marker_carrier"]="身体"
+        self.assertEqual(action(),"supplement")
+
+    def test_transfer(self):
+        a,b=self.entry["occupants"]
+        prop=self.entry["prop_positions"][0]
+        r=prop["prop_ref"]
+        prop.update(holder_ref=a["identity_ref"],position="手中",hand="右手")
+        a["held_prop_refs"]=[r]
+        seg=self.scene["segment_plan"][0]
+        def points():
+            return list(entry_points([self.board],{seg["id"]:seg},"SC000001"))
+        self.assertEqual(len(points()),1)
+        for i,(who,fields) in enumerate([("CHAR-1",dict(held_prop_refs=([r],[]))),
+                                          ("CHAR-2",dict(held_prop_refs=([],[r]))),
+                                          ("PROP-1-T",dict(holder_ref=(a["identity_ref"],b["identity_ref"]),hand=("右手","左手")))]):
+            self.scene["state_events"].append(dict(instance_ref=who,story_order=i,
+                shot_or_phase_ref=dict(kind="shot",id="SC000001-SH0001"),
+                changes={k:{"from":v[0],"to":v[1]} for k,v in fields.items()}))
+        old,new=points()
+        self.assertEqual(old["state"]["prop_positions"][0]["hand"],"右手")
+        self.assertEqual(new["state"]["prop_positions"][0]["holder_ref"],b["identity_ref"])
+        target=deepcopy(self.target)
+        target["white_block"].update(deepcopy(new["state"]))
+        target["white_block"]["prop_positions"][0]["hand"]="右手"
+        with self.assertRaises(Error):
+            require_matching_white(new["state"],target)
+        target["white_block"]["prop_positions"][0]["hand"]="左手"
+        require_matching_white(new["state"],target)
+        self.scene["state_events"].pop()
+        with self.assertRaises(Error):
+            points()
+
+    def test_group_and_color(self):
+        from production_records import validate_links
+        w=self.target["white_block"]
+        self.rows=[r for r in self.rows if r["kind"]!="generation_segment"]
+        a,b=w["occupants"]
+        a.update(group_count=3,region="西")
+        b.update(region="东",marker_carrier="色座")
+        w.update(region_counts={"西":3,"东":1},total_count=4)
+        validate_placement(w,target=True)
+        with self.assertRaisesRegex(Error,"group_count"):
+            validate_links(self.rows,WL)
+        a["group_count"]=2
+        with self.assertRaisesRegex(Error,"region_counts"):
+            validate_placement(w,target=True)
+        a["group_count"]=3
+        actor=next(r for r in self.rows if r["id"]=="CHAR-1")
+        actor["payload"]["category"]="extras"
+        for r in self.rows:
+            if r["kind"]=="image_target" and r["payload"]["asset_id"]=="CHAR-1":
+                r["payload"]["category"]="extras"
+        validate_links(self.rows,WL)
+        b["marker_carrier"]="未指定"
+        with self.assertRaisesRegex(Error,"marker_carrier"):
+            validate_placement(w,target=True)
+
+    def test_different_scene_color(self):
+        from production_records import validate_links
+        def duplicate(key):
+            record=deepcopy(next(r for r in self.rows if r["id"]==key))
+            record["id"]+="-OTHER"
+            self.rows.append(record)
+            link=ref(record["source_locator"]["artifact_id"],record["id"])
+            inv=next(r["payload"] for r in self.rows if r["kind"]=="inventory")
+            inv["image_figures"].append(dict(figure_number=len(inv["image_figures"])+1,image_target_ref=link,state="active"))
+            return record["payload"].get("white_block"),link
+        _,scene=duplicate("SCENE-1-T")
+        empty,base=duplicate("SCENE-1-EMPTY")
+        empty["scene_ref"]=scene
+        w,_=duplicate("SCENE-1-BLOCK")
+        w.update(scene_ref=scene,base_white_ref=base)
+        w["occupants"][0]["marker_color"]="绿色"
+        with self.assertRaises(Error) as err:
+            validate_links(self.rows,WL)
+        self.assertEqual(err.exception.code,"WHITE_BLOCK_COLOR_CHANGED")
+        w["occupants"][0]["marker_color"]="青色"
+        validate_links(self.rows,WL)
+
+    def test_cli_resume(self):
+        self.setup_units()
+        req=self.root/"request.json"
+        self.state.update(current_phase="P12",current_task="N2D-P12-T01")
+        self.path.write_text(json.dumps(self.state))
+        self.request.update(original_task="N2D-P12-T01")
+        def cli(action,*opts):
+            result=run_cli("project",action,"--workline",WL,"--config",self.config,*opts)
+            self.assertEqual(result.returncode,0,result.stdout+result.stderr)
+            return json.loads(result.stdout)["result"]
+        req.write_text(json.dumps(self.request))
+        out=cli("handoff","--input",req)
+        self.supplement()
+        result=cli("resume","--id",out["recovery"]["recovery_id"],"--upstream-complete","--impact-reviewed")
+        self.assertEqual(result["active_task"]["task"],"N2D-P12-T01")
+        self.bind_second(result)
+        self.consume_second()
+        self.assertEqual(result["resume_locator"]["completed_boundary"],self.request["completed_boundary"])
+
+    def test_fused_and_unit_scope(self):
+        self.scene["white_block_check"]["scene_scheme"]="fused"
+        def select():
+            return board_plan(self.data,self.state,self.rows,self.board)[1]["entries"][0]
+        self.assertNotIn("ref",select())
+        layout=self.target.pop("white_block")
+        self.target.update(template_id="SCENE-FUSED",scene_layout=layout)
+        layout.update(geometry_revision="g1",materials="木柱",lighting="门口天光")
+        self.entry.update(geometry_revision="g1")
+        self.assertEqual(select()["figure_number"],6)
+        self.target["unit_ids"]=["EP0002"]
+        self.assertNotIn("ref",select())
+        self.target.pop("unit_ids")
+        self.entry.update(geometry_revision="g2")
+        self.assertEqual(select()["action"],"rebuild_geometry")
+        self.entry.update(geometry_revision="g1")
+        self.assertEqual(select()["action"],"reuse")
+
+    def test_isolated_resources(self):
+        import shutil
+        from production_resources import task,skills_dir
+        for name in ("storyboard-director","storyboard-development","visual-asset-prompt-design"):
+            shutil.copytree(skills_dir()/name,self.root/"skills"/name)
+        def read():
+            result=task("N2D-P11-T04",root=self.root,context={"storyboard_artifact":False})
+            return next(r["content"] for r in result["resources"] if r["id"]=="n2d-p11-world-state-contract")
+        original=read()
+        self.assertIn("实际入口与回补",original)
+        path=self.root/"skills/storyboard-development/references/world-state-contract.md"
+        source=path.read_bytes()
+        path.unlink()
+        with self.assertRaises(Error):
+            read()
+        path.write_bytes(source)
+        self.assertEqual(read(),original)
+
+    def test_original_and_wrong_scope(self):
+        self.setup_units()
+        start=self.path.read_bytes()
+        for correction in (dict(unit="EP0001"),dict(source_record="SC000001-SH0001"),
+                           dict(occurrence=2),dict(segment_id="SEG000001")):
+            with self.assertRaises(Error):
+                handoff(self.config,WL,dict(self.request,**correction))
+            self.assertEqual(start,self.path.read_bytes())
+        out=handoff(self.config,WL,self.request)
+        self.supplement()
+        state=json.loads(self.path.read_text())
+        art=next(a for a in state["artifacts"] if a["artifact_id"]=="p10-white")
+        original=(self.root/art["path"]).read_text()
+        def update(text):
+            _mutate_pair(self.root,art,md_text=text)
+            self.path.write_text(json.dumps(state))
+        def finish():
+            return resume(self.config,WL,out["recovery"]["recovery_id"],upstream_complete=True,impact_reviewed=True)
+        update(original.replace("青色人偶","紫色人偶",1))
+        with self.assertRaises(Error) as caught:
+            finish()
+        self.assertEqual(caught.exception.code,"RECOVERY_SCOPE_MISMATCH")
+        update(original.replace("中央木桌东侧","中央木桌西侧"))
+        with self.assertRaisesRegex(Error,"position"):
+            finish()
+        update(original.split("## 图7")[0]+"## 图7｜渡口茶棚｜初始站位白模\n\n```text\n待补\n```\n")
+        with self.assertRaises(Error):
+            finish()
+        update(original)
+        self.assertEqual(finish()["entry"]["figure_number"],7)
+
+    def test_adjacent_entries_rechecked(self):
+        self.setup_units()
+        state=json.loads(self.path.read_text())
+        source=next(a for a in state["artifacts"] if a["artifact_id"]=="p11-next")
+        def change(obj):
+            data=obj["records"][0]["data"]
+            data["entry_state"]["prop_positions"][0]["position"]="中央木桌桌面"
+            data["state_events"]=[dict(id="shift",story_order=1,instance_ref="PROP-1-T",
+                shot_or_phase_ref=dict(kind="shot",id="SC000002-SH0001"),
+                changes={"position":{"from":"中央木桌桌面","to":"中央木桌东侧"}})]
+            first=data["segment_plan"][0]
+            next_seg=deepcopy(first)
+            next_seg.update(id="SEG000003",order=2,entry="账簿移至东侧",handoff="停在桌东，位置保持",
+                            spans=[first["spans"].pop()])
+            first["exit"]=next_seg["entry"]
+            for seg,i,excerpts in [(first,0,["认出来人","转向北门","固定保留门口","脚步停下","收步时切近"]),
+                                   (next_seg,1,["回避","停在桌东","观察周砚","衣料轻响","留0.4秒静默"])]:
+                for link,excerpt in zip(seg["intents"].values(),excerpts):
+                    link.update(shot_ref=data["ordered_shots"][i]["shot_id"],excerpt=excerpt,reason="观察"+excerpt)
+            data["segment_plan"].append(next_seg)
+        from test_n2d_p12_integration import with_intents
+        before=json.loads((self.root/source["record_path"]).read_text())
+        change(before)
+        text=(self.root/source["path"]).read_text().replace("入口账簿移至中央木桌东侧，待补站位","图6入口站位")
+        text=text.replace("开口时松手","开口时把账簿推到桌东后松手")
+        text=text.replace("调度：周砚","调度：图7账簿停在中央木桌东侧，周砚")
+        text=text.replace("借雨转移话题","借雨回避追问")
+        _mutate_pair(self.root,source,change,with_intents(text,before["records"][0]["data"]["segment_plan"]))
+        self.path.write_text(json.dumps(state))
+        out=handoff(self.config,WL,dict(self.request,source_record="SC000002-SH0002",segment_id="SEG000003"))
+        self.assertEqual([e["action"] for e in out["checked_entries"]],["reuse","supplement"])
+        self.supplement()
+        returned=resume(self.config,WL,out["recovery"]["recovery_id"],upstream_complete=True,impact_reviewed=True)
+        self.assertEqual([(e["segment_id"],e["figure_number"]) for e in returned["checked_entries"]],
+                         [("SEG000002",6),("SEG000003",7)])
+        compiled=compile_registered("storyboard",self.config,WL,"p11-next","SECOND")[0]
+        self.assertEqual(compiled["entries"],returned["checked_entries"])

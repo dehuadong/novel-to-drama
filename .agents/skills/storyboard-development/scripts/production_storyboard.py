@@ -416,6 +416,7 @@ def storyboard_body(source, row, *, returns=None, bodies=None):
                               if n not in hidden and lines[n].startswith("段意图 ")]
             values["段末"] = [lines[n].strip() for n in range(fields[9][0]+1, len(lines))
                               if n not in hidden and lines[n].startswith("段落镜 ")]
+            values["白模"] = facts["白模"]
             bodies[shot_id] = values
         timing = re.match(r"^(\d+(?:\.\d+)?)\s*(毫秒|ms|秒|s)(?![a-z])", values["时间预算"])
         if not timing or Decimal(timing[1]) * (1 if timing[2] in ("毫秒", "ms") else 1000) != shot["duration_budget_ms"]:
@@ -634,3 +635,58 @@ def verify_plan_text(boards, plan, bodies):
             values = bodies[link["shot_ref"]]
             if link["excerpt"] not in values[link["field"]]:
                 _plan_error(sid, name, link, "实际镜栏原文")
+
+
+def verify_entry_text(entries, bodies):
+    """Reconcile the scene summary and each changed placement with the source shot."""
+    from production_state import Error
+    previous = {}
+    for entry in entries:
+        scene = entry["scene_id"]
+        values = bodies[entry["shot_ref"]]
+        figure = entry["figure_number"]
+        text = values["调度"]
+        if scene not in previous or previous[scene] == figure:
+            text += " " + values["白模"]
+        if ("待补站位" in text or not re.search(rf"图{figure}(?![0-9])", text)):
+            where = {k:entry[k] for k in ("unit","segment_id","occurrence","shot_ref","start_ms")}
+            raise Error("WHITE_BLOCK_ENTRY_STATE_MISMATCH", f"{where} 请回原镜登记图{figure}",
+                        diagnostic=dict(field="调度",actual=text,limit=f"图{figure}",evidence=where))
+        previous[scene] = figure
+
+
+def entry_signature(state):
+    """Physical facts only. Marker continuity is checked separately across the workline."""
+    import json
+    def ordered(items, omit=()):
+        return sorted(json.dumps({k: v for k, v in item.items() if k not in omit},
+                                 ensure_ascii=False, sort_keys=True)
+                      for item in items)
+    return (state["scene_ref"], state["geometry_anchors"], state.get("geometry_revision"),
+            ordered(state["occupants"], ("marker_color", "marker_carrier", "gaze_target")),
+            ordered(state["prop_positions"]))
+
+
+def entry_points(boards, segments, unit):
+    """Project each occurrence on its source clock, including a return to a prior scene."""
+    from production_records import white_state_at, validate_placement
+    scenes = {r["payload"]["scene_id"]: r["payload"] for r in boards}
+    for sid, segment in segments.items():
+        previous = None
+        for index, span in enumerate(segment["spans"], 1):
+            scene = span["shot_ref"].split("-SH")[0]
+            board = scenes[scene]
+            check = board["white_block_check"]
+            if not check["required"]:
+                previous = None
+                continue
+            state = white_state_at(board, dict(span, source_interval=span))
+            validate_placement(state)
+            signature = (scene, entry_signature(state))
+            if signature != previous:
+                yield dict(unit=unit, segment_id=sid, occurrence=index, scene_id=scene,
+                           shot_ref=span["shot_ref"], phase_refs=span["phase_refs"],
+                           start_ms=span["start_ms"], revision=segment["revision"],
+                           state=state, binding=span.get("entry_ref"),
+                           scheme=check.get("scene_scheme"))
+            previous = signature

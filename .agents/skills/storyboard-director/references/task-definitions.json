@@ -996,6 +996,7 @@
       "entry": "N2D-ENTRY-P11",
       "definition_version": "4",
       "required_resources": [
+        "n2d-p11-world-state-contract",
         "n2d-p10-white-check",
         "n2d-p11-t02",
         "n2d-p11-block-t01",
@@ -1038,6 +1039,7 @@
       "entry": "N2D-ENTRY-P11",
       "definition_version": "3",
       "required_resources": [
+        "n2d-p11-world-state-contract",
         "n2d-p11-t03",
         "n2d-p11-cam-t01",
         "style-translation"
@@ -1112,6 +1114,7 @@
       "entry": "N2D-ENTRY-P11",
       "definition_version": "3",
       "required_resources": [
+        "n2d-p11-world-state-contract",
         "n2d-p11-t04",
         "n2d-p11-board-scope",
         "n2d-p11-m07",
@@ -1143,6 +1146,7 @@
       "entry": "N2D-ENTRY-P11",
       "definition_version": "4",
       "required_resources": [
+        "n2d-p11-world-state-contract",
         "n2d-p11-t05",
         "n2d-p11-m07",
         "n2d-p11-m09",

@@ -188,6 +188,8 @@ WHITE-EMPTY 与 WHITE-BLOCK 均由本技能独立出稿，制作登记与验收�
 - 场景母版出图正文需可见空间完整描述：可实现观察位置、近处地面、左右结构、出入口、近中远景、关键物件、纵深、尺度、材质与真实光源/暗部；不虚构不可见空间或额外物件。场景母版/五宫格无人；静态人物板固定纯白#FFFFFF无缝背景与均匀中性棚光，不被剧情光、构图或风格卡覆盖。8 项 STYLE/4 项 PERFORMANCE 由 `storyboard-development`/`shot-prompt-design` 实际逐段继承，`visual-asset-prompt-design` 不改选风格。
 
 ### 白模触发条件的逐场筛查
+
+收到实际入口回补时，先读 N2D-P10-M08 及「白模参考与状态增补」，按入口核已登记的独立站位或融合目标，保留原图号及版本。查明几何改变、状态改变或仅换机位，再按原方案选模板并增补。
 填条件前若未读，执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" resource n2d-p10-white-check`，完整读取 `references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`。逐场对照剧本与场镜，记触发码与依据。新增事实须复查 WB01—WB07，跨段换手、换位或落点变化重点复查 WB06。
 
 - 未命中不建白模。命中先查同版场景、关键道具与匹配空场。融合方案按 N2D-P10-WHITE-CHECK 核等效证据，独立白模按下述条件装配。按本次制作或验收目标填 empty_white、standing_white，已有有效空场只补站位时仅开后者。complex_space 按实际复杂度填，五宫格独立判断。

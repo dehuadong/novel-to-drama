@@ -288,15 +288,25 @@ def read_storyboard_body(root, data, state, rows, board, source, *, current_job=
     bodies = {}
     prompt = storyboard_body(source, board, returns=returned, bodies=bodies)
     from production_state import inside
-    from production_storyboard import verify_plan_text
+    from production_storyboard import verify_plan_text, verify_entry_text
     boards, plan = board_plan(data, state, rows, board)
     for other in boards:
         if other["id"] == board["id"]:
             continue
         text = inside(root, other["source_locator"]["path"]).read_bytes().decode("utf-8")
         storyboard_body(text, other, returns=storyboard_returns(root, data, state, rows, other), bodies=bodies)
+    require_entries(plan)
+    verify_entry_text(plan["entries"], bodies)
     verify_plan_text(boards, plan, bodies)
     return prompt
+
+
+def require_entries(plan):
+    from production_state import ConfigError
+    missing = [e for e in plan["entries"] if e["action"] != "reuse"]
+    if missing:
+        raise ConfigError("WHITE_BLOCK_REQUIRED", str(missing), diagnostic=dict(
+            field="segment_plan.spans", evidence=missing, actual="missing", limit="同版入口图号"))
 
 
 def board_plan(data, state, rows, board):
@@ -308,6 +318,8 @@ def board_plan(data, state, rows, board):
     model = reference.get("model_key") or board["payload"].get("model_key")
     limit = (model_capability(model) or {}).get("max_duration_seconds")
     plan = segment_plan(boards, limit and limit*1000, decisions=state.get("decisions", []), unit=unit)
+    from production_records import match_entries
+    plan["entries"] = match_entries(rows, boards, plan, unit)
     return boards, plan
 
 
@@ -331,11 +343,11 @@ def storyboard_body_checks(root, data, state, wl, rows):
                 duties = {sid: board_duties(data, state, wl, unit, seg, boards)
                           for sid,seg in plan["segments"].items()}
                 checks.append(dict(id="BOARD-PLAN", status="PASS", duties=duties, segments=list(plan["segments"]),
-                                   narrative_ms=plan["narrative_ms"]))
+                                   narrative_ms=plan["narrative_ms"], entries=plan["entries"]))
                 for notice in plan["notices"]:
                     checks.append(dict(id="BOARD-PLAN", status="WARN", diagnostic=notice))
         except ConfigError as exc:
-            status = "UNVERIFIED" if exc.code in ("BOARD_SCOPE_PENDING", "BOARD_PLAN_UNKNOWN") else "FAIL"
+            status = "UNVERIFIED" if exc.code in ("BOARD_SCOPE_PENDING", "BOARD_PLAN_UNKNOWN", "WHITE_STATE_ENTRY_UNVERIFIED") else "FAIL"
             check.update(status=status, diagnostic=error_diagnostic("compile.storyboard", exc, {}))
         checks.append(check)
     return checks
