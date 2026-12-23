@@ -762,6 +762,10 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
                     if failure["artifact_id"] in artifacts or not failure["targets"]:
                         finding(report, phase, c["id"], failure, failure["status"], "storyboard-director")
                 continue
+            if c["id"] == "P14_DELIVERY_PACKAGE" and c.get("navigation", {}).get("unit") == uid:
+                report["navigation"] = c["navigation"]
+            if c["id"] == "P14-REVIEW-EVIDENCE" and c.get("unit_ids") == [uid]:
+                report["reviewed_criteria"] = c["criteria"]
             if c["id"] == "P14_SIGNOFF":
                 report["user"].append(c)
             if c["status"] != "PASS":
@@ -821,7 +825,10 @@ def export_plan(path, root, data, state, view, report, rows, selected):
     if not permit or permit["scope"] != scope or permit["value"] != wanted:
         raise Error("NEEDS_DECISION", "delivery_export " + cell(wanted))
     checks = delivery_review_checks(data, view, wl, rows, root=root)
-    if not checks or any(c["status"] != "PASS" for c in checks):
+    failed = [c for c in checks if c["status"] != "PASS"]
+    if any(c["id"] != "P14_SIGNOFF" for c in failed):
+        raise Error("EXPORT_BLOCKED", cell(failed))
+    if not checks or failed:
         raise Error("NEEDS_DECISION", "delivery_acceptance / " + uid)
     manifest = next(r for r in rows if r["kind"] == "delivery_manifest")
     included = {ref["record_id"] for ref in manifest["payload"]["artifact_refs"]}

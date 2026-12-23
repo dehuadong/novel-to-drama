@@ -115,13 +115,8 @@ def augment(root, state, *, first_only=False):
                      "coverage": {"expected_target_ids": targets,
                                   "target_map": dict(zip(targets, ([r] for r in refs)))},
                      "unverified_items": []}
-    delivery_md = (
-        "# P14 交付索引\n\n## 1. 覆盖范围\nSC000001，工作线 line-a。\n"
-        "## 2. P10 资产与风格\n见 inventory.md、style.md 及 character/scene/prop 标题。\n"
-        "## 3. P11 导演分镜\n见 P11-storyboards/line-a/SC000001.md（BOARD）。\n"
-        "## 4. P12 视频/接线/预演\n见 P12-video-prompts/line-a/SC000001-video.md、wiring.md、previs.md。\n"
-        "## 5. P13 声音\n见 voice-profiles.md 与 SC000001-audio.md。\n"
-        "## 6. 实际缺失/未验证项\n真实图像/视频/音频未生成，未实际听审；不由本索引声明媒体验收通过。\n")
+    from p14_review_fixture import navigation
+    delivery_md = navigation(root, state["artifacts"], manifest_data, "P14 交付索引")
     manifest = make_record("DELIVERY", "delivery_manifest", "P14 交付索引", 0, manifest_data)
     delivery_art = write_pair(root, "p14-delivery", "P14", "delivery_manifest",
                               "P14-delivery/line-a/delivery.md", [manifest], delivery_md)

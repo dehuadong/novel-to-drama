@@ -51,13 +51,26 @@ class Quality(unittest.TestCase):
         for old, bad, field in [
             ("状态：verified", "状态：needs_review", "status"), ("位置：", "位置：old/", "位置"),
             ("摘录：", "摘录：错图", "摘录"), ("处置：无问题", "处置：待处理", "处置"),
-            ("专业：通过", "专业：失败", "专业"), ("专业：通过｜", "专业：通过｜另一个结论", "专业"),
+            ("专业：通过", "专业：失败", "专业"), ("专业：通过｜", "专业：待审｜", "专业"),
             ("对象：", "对象：old", "对象"), ("复验：", "未查：", "复验"),
             ("范围：仅文本", "范围：媒体", "范围"), ("### DLV-01", "### DLV-02", "criterion_id")]:
             with self.subTest(field=field):
                 view = check(original.replace(old, bad, 1))
                 self.assertEqual(view["candidate"], "BLOCKED")
                 self.assertIn(field, [c["diagnostic"]["field"] for c in view["evidence"]])
+        paraphrase = original.replace("inventory/style 双文件登记", "清单和风格文件均已登记")
+        self.assertNotEqual(paraphrase, original)
+        self.assertEqual(check(paraphrase)["candidate"], "EVIDENCE_CHECKED")
+        # A table is an alternative layout, with exactly the same evidence.
+        start = original.index("### DLV-01")
+        stop = original.index("### DLV-02")
+        cells = [s for s in original[start:stop].splitlines()[1:] if s.strip()]
+        table = original[:start]+"| DLV-01 | "+" | ".join(cells)+" |\n"+original[stop:]
+        self.assertEqual(check(table)["candidate"], "EVIDENCE_CHECKED")
+        self.assertEqual(check(table.replace("## 问题与责任源", "## 说明"))["candidate"], "BLOCKED")
+        self.assertEqual(check(original+"\n```text\n未执行任何审查。\n```")["candidate"], "EVIDENCE_CHECKED")
+        self.assertEqual(check(paraphrase)["evidence"], clean["evidence"])
+        self.assertEqual(check(original+"\n未执行任何审查。\n")["candidate"], "BLOCKED")
         self.assertEqual(check(original), clean)
         pair_text = original+"\n相邻段：B1 放杯\n相邻段：B2 抬眼\n"
         edges = ("B1", "B2")

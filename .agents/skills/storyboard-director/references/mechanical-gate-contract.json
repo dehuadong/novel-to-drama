@@ -178,6 +178,16 @@
       "judgement": "hard"
     },
     {
+      "gate_id": "P14-REVIEW-BODY",
+      "codes": [
+        "P14_REVIEW_BODY"
+      ],
+      "requirement_source": "ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M05",
+      "responsible_owner": "ai-production-prompt-development",
+      "required_method": "回原单元完成实际审查，核对九项正文、记录及冻结决定",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P14-REVIEW-EVIDENCE",
       "codes": [
         "P14_REVIEW_EVIDENCE"
@@ -462,6 +472,7 @@
     {
       "gate_id": "P14-DELIVERY-PACKAGE-RELEASE",
       "codes": [
+        "P14_DELIVERY_BODY",
         "NO_DELIVERY_MANIFESTS",
         "PACKAGE_GATE_UNVERIFIED",
         "PACKAGE_STRUCTURE_INVALID"

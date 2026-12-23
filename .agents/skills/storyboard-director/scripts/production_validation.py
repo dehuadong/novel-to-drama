@@ -289,6 +289,7 @@ def package_release_checks(config_path, data, workline, phase, *, state=None):
             checks.append({"id": "P14_DELIVERY_PACKAGE",
                            "status": "PASS" if validation.get("status") == "OK" else "UNVERIFIED",
                            "record_id": row["id"], "coverage": validation.get("coverage", {}),
+                           "navigation": result["coverage"]["navigation"],
                            "registered": result.get("coverage", {}).get("registered", {})})
     return checks
 
@@ -575,7 +576,7 @@ def candidate_checks(root, manifest, review, rows, mode):
                     and ref.get("sha256", row["version"]["sha256"]) == row["version"]["sha256"]):
                 targets[row["id"]+"@"+ref["revision"]] = row
     _, text = read_block(review)
-    problems = review_evidence(text, review["payload"]["items"], targets, read_block, media=mode=="media")
+    problems = review_evidence(text, review["payload"]["items"], targets, read_block, media=mode=="media", registered=True)
     boundary = manifest["payload"].get("continuity_review")
     if isinstance(boundary, dict) and isinstance(boundary.get("pairs"), list):
         from production_records import markdown_index
@@ -593,7 +594,8 @@ def candidate_checks(root, manifest, review, rows, mode):
                     location=pair.get("id"), status="UNVERIFIED"))
     result = []
     for issue in problems:
-        issue.update(gate_id="P14-REVIEW-EVIDENCE", evidence=dict(review["source_locator"],
+        gate = "P14-REVIEW-BODY" if issue["code"] == "P14_REVIEW_BODY" else "P14-REVIEW-EVIDENCE"
+        issue.update(gate_id=gate, unit_ids=manifest["payload"]["unit_ids"], evidence=dict(review["source_locator"],
                      criterion=issue["location"], review_line=issue.get("line")),
                      reason=issue["field"], detail=f'{review["id"]} {issue["location"]} {issue["field"]}',
                      responsible_owner=issue.get("responsible_owner", "ai-production-prompt-development"),
@@ -601,6 +603,8 @@ def candidate_checks(root, manifest, review, rows, mode):
                      required_method="回原审查项核同版证据，修责任源后复验本项、邻段和全范围")
         result.append(dict(id=issue["gate_id"], status=issue["status"], diagnostic=issue, record_id=review["id"]))
     return result or [dict(id="P14-REVIEW-EVIDENCE", status="PASS", record_id=review["id"],
+                           unit_ids=manifest["payload"]["unit_ids"],
+                           criteria=[item["criterion_id"] for item in review["payload"]["items"]],
                            candidate="EVIDENCE_CHECKED", media=mode == "media")]
 
 
@@ -651,6 +655,7 @@ def delivery_review_checks(data, state, workline, rows, *, root=None):
             if (isinstance(ref, dict) and ref.get("artifact_id") == loc["artifact_id"]
                     and ref.get("record_id") == manifest["id"]
                     and ref.get("revision") == manifest["version"]["revision"]
+                    and ref.get("sha256", manifest["version"]["sha256"]) == manifest["version"]["sha256"]
                     and ref.get("scope") == manifest["scope"]
                     and review["source_locator"]["path"].rsplit("/", 1)[0] == loc["path"].rsplit("/", 1)[0]):
                 linked.append(review)
@@ -1065,7 +1070,13 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                 checks.extend(registered_duties(root, data, state, phase, workline, scoped, audit_unit))
             checks.append(delivery_check(phase, workline, state, indexed))
             if phase == "P14":
-                checks.extend(delivery_review_checks(data, state, workline, indexed, root=root))
+                package = package_release_checks(config_path, data, workline, phase, state=state)
+                checks.extend(package)
+                review = delivery_review_checks(data, state, workline, indexed, root=root)
+                # A matching decision cannot release a broken package.
+                if any(c["status"] != "PASS" for c in package):
+                    review = [c for c in review if c["id"] != "P14_SIGNOFF" or c["status"] != "PASS"]
+                checks.extend(review)
             enabled = {p["phase"]: p for p in state["phases"]}
             for number in range(10, int(phase[1:])):
                 upstream = f"P{number}"
@@ -1121,8 +1132,6 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                 checks.extend(video_release_checks(config_path, data, workline, phase, state=state))
             if int(phase[1:]) >= 13:
                 checks.extend(audio_release_checks(config_path, data, workline, phase, state=state))
-            if int(phase[1:]) >= 14:
-                checks.extend(package_release_checks(config_path, data, workline, phase, state=state))
     if part == "production" and workline:
         from production_provenance import artifact_header_checks
         checks.extend(artifact_header_checks(root, state, workline, phase, data=data,
@@ -1177,6 +1186,8 @@ def acceptance_error(failures):
     packages.extend(item["diagnostic"] for failure in failures for item in failure["checks"]
                     if item["id"] == "P10_IMAGE_PROMPT" and
                     (item.get("diagnostic") or {}).get("code") == "IMAGE_BODY_INVALID")
+    packages.extend(item["diagnostic"] for failure in failures for item in failure["checks"]
+                    if item["id"] in ("P14-REVIEW-BODY", "P14-REVIEW-EVIDENCE", "P14_SIGNOFF"))
     return ConfigError("ACCEPTANCE_GATE_FAILED", acceptance_failure_detail(failures),
                        diagnostic={"diagnostics": packages} if packages else {})
 

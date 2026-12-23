@@ -660,7 +660,68 @@ def audit_edges(segments, review, edits, scope):
     return diagnostics
 
 
-def review_evidence(text, items, targets, read_block, *, media=False):
+def delivery_navigation(text, manifest, audit, rows):
+    """Check the six human sections against the independently expanded unit."""
+    from production_records import markdown_index
+    from collections import Counter
+
+    unit = audit["unit"]
+    line = manifest["scope"]["workline"]
+    loc = manifest["source_locator"]
+
+    def reject(field, actual, expected, at=None):
+        raise ConfigError("P14_DELIVERY_BODY", f"{unit} {field}: {actual}", diagnostic=dict(
+            field=field, actual=actual, limit=expected, unit_ids=[unit], reason="P14_DELIVERY_BODY",
+            evidence=dict(loc, line=at), responsible_owner="ai-production-prompt-development",
+            required_method="回交付索引核本单元源块及四类覆盖，复编后重查九项和决定",
+            requirement_source="ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M05"))
+
+    lines, headings, fences = markdown_index(text, "delivery")
+    for start, end, _ in fences:
+        lines[start:end+1] = [""] * (end-start+1)
+    sections = [(i, title) for i, depth, title in headings if depth == 2]
+    titles = ["1. 覆盖范围", "2. P10 资产与风格", "3. P11 导演分镜", "4. P12 视频/接线/预演",
+              "5. P13 声音", "6. 实际缺失/未验证项"]
+    if [title for _, title in sections] != titles:
+        reject("sections", [title for _, title in sections], titles)
+    expected = Counter()
+    by_key = {(r["scope"]["workline"], r["source_locator"]["artifact_id"], r["id"]): r for r in rows}
+    for role, label in (("direct", "交付"), ("dependencies", "依赖"), ("context", "上下文")):
+        for entry in audit[role]:
+            # Shared inventory and style remain navigable even when not export targets.
+            if role != "direct" and entry["kind"] not in ("inventory", "style"):
+                continue
+            source = by_key[entry["workline"], entry["artifact_id"], entry["record_id"]]
+            ref = source["source_locator"]
+            block = ref["locator"]
+            address = f'{ref["path"]}#{block["heading"]}@{block["block"]}'
+            identity = f'{source["id"]}@{entry["revision"]}'
+            section = {"P10": 2, "P11": 3, "P12": 4, "P13": 5}[ref["path"][:3]]
+            expected[(section, f"{label}：{identity}｜{address}")] += 1
+    actual = Counter()
+    scope = f"范围：{line}｜{unit}"
+    scopes = []
+    for n, (start, title) in enumerate(sections, 1):
+        end = sections[n][0] if n < 6 else len(lines)
+        body = [s.strip() for s in lines[start+1:end] if s.strip()]
+        if not body:
+            reject(title, None, "实际内容或不适用依据", start+1)
+        for i in range(start+1, end):
+            value = lines[i].strip()
+            if value.startswith("范围："):
+                scopes.append((n, value))
+            if value.startswith(("交付：", "依赖：", "上下文：")):
+                actual[n, value] += 1
+                if actual[n, value] > expected[n, value]:
+                    reject(title, value, "同节同版唯一源块", i+1)
+    if scopes != [(1, scope)]:
+        reject("scope", scopes, scope)
+    if actual != expected:
+        reject("navigation", "缺项", list(expected-actual))
+    return dict(unit=unit, sections=6, locations=sum(actual.values()))
+
+
+def review_evidence(text, items, targets, read_block, *, media=False, registered=False):
     """Resolve each human verdict against the same unit's registered source blocks.
 
     The caller supplies authorized targets and a read-only block reader. A
@@ -673,6 +734,20 @@ def review_evidence(text, items, targets, read_block, *, media=False):
     for a, b, _ in fences:
         lines[a:b+1] = [""] * (b-a+1)
     seen = set()
+    if registered:
+        required = ["逐项验收结果", "问题与责任源", "用户验收待确认状态"]
+        parts = [(i, name) for i, depth, name in headings if depth == 2]
+        if [name for _, name in parts] != required or any(
+                not "".join(lines[start+1:stop]).strip()
+                for (start, _), (stop, _) in zip(parts, parts[1:]+[(len(lines), "")])):
+            return [dict(code="P14_REVIEW_BODY", field="sections", actual=parts,
+                         limit=required, location="review", line=1, status="FAIL")]
+    for i, line in enumerate(lines):
+        # Only explicit declarations, never a keyword search through quotations.
+        if line.strip().rstrip("。") in {"未执行任何审查", "审查状态：未审", "审查状态：待审"}:
+            problem_line = i + 1
+            return [dict(code="P14_REVIEW_BODY", field="审查状态", actual=line.strip(),
+                         limit="完成实际复核", location="review", line=problem_line, status="FAIL")]
     for i, level, name in headings:
         match = re.match(r"^(DLV-\d+)(?:$|[ ｜])", name)
         if match:
@@ -697,6 +772,8 @@ def review_evidence(text, items, targets, read_block, *, media=False):
         if len(sections[key]) != 1:
             problem(key, "criterion_id", len(sections[key]), 1)
             continue
+        if registered and not parts[0][0] < sections[key][0][0] < parts[1][0]:
+            problem(key, "criterion_id", key, "逐项验收结果内")
         fields = {}
         for raw in sections[key][0][1]:
             name, sep, value = raw.strip().partition("：")
@@ -706,7 +783,7 @@ def review_evidence(text, items, targets, read_block, *, media=False):
                 problem(key, name, "重复", "唯一")
             fields[name] = value.strip()
         for name in ("状态","对象","位置","摘录","机械","专业","处置","复验"):
-            if not fields.get(name):
+            if fields.get(name) in (None, "", "见记录", "待审", "未审"):
                 problem(key, name, fields.get(name), "具体证据")
         if fields.get("状态") != item.get("status"):
             problem(key, "status", fields.get("状态"), item.get("status"))
@@ -714,7 +791,7 @@ def review_evidence(text, items, targets, read_block, *, media=False):
             problem(key, "状态", fields.get("状态"), "完成复核", True)
         for name in ("机械","专业"):
             verdict, _, reason = fields.get(name,"").partition("｜")
-            if verdict != "通过" or not reason.strip():
+            if verdict != "通过" or reason.strip() in {"", "见记录", "待审", "未审", "未执行任何审查"}:
                 details = {}
                 if verdict == "失败":
                     owner, _, task = fields.get("退回", "").partition("｜")
@@ -735,12 +812,10 @@ def review_evidence(text, items, targets, read_block, *, media=False):
         ref = targets.get(identity)
         evidence = item.get("evidence")
         if (not ref or not identity or not isinstance(evidence, str) or not evidence.startswith(identity+"｜")
-                or not evidence.partition("｜")[2].strip() or evidence in seen):
+                or evidence.partition("｜")[2].strip() in {"", "见记录", "待审", "未审"} or evidence in seen):
             problem(key, "对象", identity, "同单元目标及同版 evidence")
             continue
         seen.add(evidence)
-        if fields.get("专业","").partition("｜")[2].strip() != evidence.partition("｜")[2].strip():
-            problem(key, "专业", fields.get("专业"), evidence)
         location, block = read_block(ref)
         if fields.get("位置") != location:
             problem(key, "位置", fields.get("位置"), location)
@@ -780,7 +855,7 @@ def quality_view(task, rows, checks, context):
                            for r in rows if r["source_locator"]["path"][:3] in
                            stages.get(target, ("P10", "P11", "P12", "P13"))]
     if task.endswith("T05"):
-        view["evidence"] = [c for c in receipts if c["id"] == "P14-REVIEW-EVIDENCE"]
+        view["evidence"] = [c for c in receipts if c["id"] in ("P14-REVIEW-BODY", "P14-REVIEW-EVIDENCE")]
         view["signoff"] = [c for c in checks if c["id"] == "P14_SIGNOFF"]
         view["candidate"] = "BLOCKED"
         if view["evidence"] and all(c["status"] == "PASS" or (

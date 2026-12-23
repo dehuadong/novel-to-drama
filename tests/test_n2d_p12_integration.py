@@ -391,6 +391,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             manifest=rec("MANIFEST","delivery_manifest",data)
             artifact=pair(self.root,"P14","delivery_manifest","delivery","delivery.md",[manifest],
                 prompt_text={"MANIFEST":"交付索引：引用已冻结的上游文件，不复制模型正文。"})
+            from p14_review_fixture import bind_navigation
+            bind_navigation(self.root, state["artifacts"], artifact)
             state["artifacts"]=[a for a in state["artifacts"] if a["artifact_id"]!="delivery"]+[artifact]
             state_path.write_text(json.dumps(state))
             return subprocess.run([sys.executable,str(ROOT/".agents/skills/storyboard-director/scripts/production.py"),
@@ -517,7 +519,9 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                     if code:
                         check_issue(response["diagnostics"][0], code)
                     else:
-                        self.assertFalse(response.get("diagnostics"))
+                        self.assertFalse(any(d.get("gate_id") == "P14-DELIVERY-PACKAGE-RELEASE"
+                                             for d in response.get("diagnostics", [])))
+                        self.assertIn("P14_REVIEW_BODY", str(response["diagnostics"]))
                         self.assertIn("USER_DECISION_RECORD_REQUIRED", response["message"])
                     self.assertEqual(state.read_bytes(), frozen)
 

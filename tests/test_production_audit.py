@@ -84,8 +84,18 @@ def episode_project(case, *, partial=False):
             name = Path(a["path"]).name
             name = unit + "/" + adapt(name) if phase == "P11" else name.replace("SC000001", unit)
             obj = read(root / a["record_path"])
+            body = (root/a["path"]).read_text()
+            if phase == "P11":
+                body = body.replace("甲立于桌侧", "甲坐在桌旁")
+                for segment, entry, exit_state in zip(obj["records"][0]["data"]["segment_plan"],
+                        ["甲坐在桌旁，右手持杯", "杯留桌面，右手已松开"],
+                        ["杯留桌面，右手已松开", "杯留桌面，甲抬眼望向西窗"]):
+                    segment.update(entry=entry, exit=exit_state)
+            if phase == "P13":
+                body = body.replace("实际提示词 SOUND-001", "后期首段六秒只核底声平顺，保留落杯同步声，不再叠加杯响。")
+                body = body.replace("实际提示词 CUE-001", "场末收束保持无配乐，抬眼时只留室内环境声。未制作音乐，未听审。")
             state["artifacts"].append(integration._write_pair(root, phase, a["kind"], adapt(a["artifact_id"]),
-                name, json.loads(adapt(json.dumps(obj["records"]))), adapt((root/a["path"]).read_text()),
+                name, json.loads(adapt(json.dumps(obj["records"]))), adapt(body),
                 revision=a["revision"]))
     if partial:
         from test_p12_deliverable_contract import _mutate_pair
@@ -97,7 +107,8 @@ def episode_project(case, *, partial=False):
         text = (root/prev["path"]).read_text()
         _mutate_pair(root, prev, lambda o:o["records"].pop(), text.split("## SEG000004")[0])
     profile = rec("PALETTE", "soundscape", dict(style_ref={},palette_locator=dict(heading="PALETTE",block=1)))
-    state["artifacts"].append(pair(root,"P13","audio_editing_plan","profiles","voice-profiles.md",[profile]))
+    state["artifacts"].append(pair(root,"P13","audio_editing_plan","profiles","voice-profiles.md",[profile],
+        prompt_text={"PALETTE":"两场无对白，不设配音。室内静底连续，落杯轻响只保留一次。"}))
     save(state_path, state)
     _, _, rows, _ = records(path, WL)
     orders = []
@@ -118,8 +129,12 @@ def episode_project(case, *, partial=False):
                       items=[dict(criterion_id=f"DLV-{j:02d}", status="text_reviewed", evidence="核对原登记文本")
                              for j in range(1,10)])
         from p14_review_fixture import review_sections
-        findings = ["放杯与抬眼两拍齐全", "图1只管甲面貌", "室内光向一致", "松手后再抬眼",
-                    "先落杯后抬眼", "图1对应甲", "底声无对白", "配乐不压底声", "仅审文字，媒体未验"]
+        findings = ["放杯与抬眼两拍齐全", "图1四格只定甲的身份与造型", "两段主光均从西窗斜入",
+                    "甲坐姿不变，松手后才转眼向窗", "首段落杯，续段不重放杯响",
+                    "图1未挂载，两页预演分别查杯位与视线", "无发声角色，保留室内静底",
+                    "抬眼时无配乐，留出静底，不叠加杯响", "仅审文字，未验证画面和听感"]
+        if partial and uid == UNITS[1]:
+            findings[5] = "图1未挂载，第三段核杯位，第四段按局部决定只核文字与视线"
         for item, finding in zip(review["items"], findings):
             item["evidence"] = finding
         report = review_sections(root, state["artifacts"], manifest, review["items"], episode=True)
@@ -129,9 +144,12 @@ def episode_project(case, *, partial=False):
             if name == "review":
                 record["locator"]["block"] = 0
             artifact = pair(root,"P14",kind,name+uid,uid+"/"+name+".md",[record])
+            if name == "delivery":
+                from p14_review_fixture import bind_navigation
+                bind_navigation(root, state["artifacts"], artifact)
             if name == "review":
                 from test_p12_deliverable_contract import _mutate_pair
-                header = (root/artifact["path"]).read_text().split("```text")[0]
+                header = (root/artifact["path"]).read_text().split("```text")[0].replace("## R", "# R")
                 _mutate_pair(root, artifact, md_text=header + report)
             state["artifacts"].append(artifact)
     state["decisions"].append(user_decision("sign", "delivery_acceptance",
@@ -325,6 +343,82 @@ class AuditTests(unittest.TestCase):
         self.assertIn("PART_OVER_LIMIT",str(result))
         self.assertFalse(self.second.exists())
 
+    def test_delivery_recheck_and_publish(self):
+        from production_compile import compile_registered
+        from test_p12_deliverable_contract import _mutate_pair
+        self.complete()
+        self.join(self.cross)
+        path = self.root/"production-state.json"
+        state = read(path)
+        request = self.root/"candidate.json"
+        manifest, review = [a for a in state["artifacts"] if a["phase_anchor"] == "N2D-P14"
+                            and UNITS[1] in a["path"]]
+        index = (self.root/manifest["path"]).read_text()
+        body = (self.root/review["path"]).read_text()
+
+        def rebind(art, text, grant=True):
+            _mutate_pair(self.root, art, md_text=text)
+            if grant:
+                state["decisions"][-1]["value"]["records"][art["artifact_id"]] = art["record_sha256"]
+            save(path, state)
+
+        def attempt(expected=None):
+            original = path.read_bytes()
+            claim = read(path)
+            claim["phases"][-1].update(lifecycle="accepted", review_status="accepted")
+            save(request, claim)
+            for staged in (False, True):
+                with tempfile.TemporaryDirectory() as folder:
+                    args = ["--staging-dir", folder] if staged else []
+                    code, result = self.cli("update-state", "--input", str(request), "--apply", *args)
+                if expected:
+                    self.assertNotEqual(code, 0)
+                    self.assertIn(expected, str(result), str(result)[:500])
+                    self.assertEqual(path.read_bytes(), original)
+                else:
+                    self.assertEqual(code, 0, str(result)[:500])
+                    self.assertEqual(read(path)["phases"][-1]["lifecycle"], "accepted")
+                    path.write_bytes(original)
+
+        def compile_unit():
+            return compile_registered("package", self.path, WL, manifest["artifact_id"], "M"+UNITS[1])[0]
+
+        for bad in [index.replace("范围：line-a｜EP0002", "范围：line-a｜EP0001"),
+                    index.replace("## 6.", "### 6."), index.replace("交付：SEG000004", "缺：SEG000004"),
+                    index.replace("EP0002-video.md", "EP0001-video.md")]:
+            rebind(manifest, bad)
+            with self.assertRaises(Error) as caught:
+                compile_unit()
+            self.assertEqual(caught.exception.code, "P14_DELIVERY_BODY")
+        attempt("P14_DELIVERY_BODY")
+        rebind(manifest, index)
+        # Reproduce the editorial rejection of a posture mismatch. The script checks
+        # the recorded rejection, not the meaning of a hand gesture.
+        rejected = body.replace("专业：通过｜甲坐姿不变，松手后才转眼向窗",
+                                "专业：失败｜场稿站姿与视频坐姿间缺少坐下动作。\n退回：storyboard-development｜场头与首段")
+        rebind(review, rejected)
+        issues = audit.audit(self.path)["reports"][1]["issues"]
+        failure = next(i["detail"]["diagnostic"] for i in issues if i["code"] == "P14-REVIEW-EVIDENCE")
+        self.assertEqual((failure["location"], failure["responsible_owner"]), ("DLV-04", "storyboard-development"))
+        rebind(review, body+"\n未执行任何审查。\n")
+        self.assertEqual(compile_unit()["acceptance_status"], "NOT_ACCEPTED")
+        attempt("P14-REVIEW-BODY")
+        full = audit.audit(self.path)
+        self.assertEqual([r["exit"] for r in full["reports"]], [0, 1])
+        self.assertIn("P14-REVIEW-BODY", str(full["reports"][1]["issues"]))
+        rebind(review, body.replace("放杯与抬眼两拍齐全", "先看杯落桌，再核抬眼反应"), grant=False)
+        attempt("P14_SIGNOFF")
+        rebind(review, (self.root/review["path"]).read_text())
+        attempt()
+        full = audit.audit(self.path)
+        self.assertEqual(full["exit"], 0, str(full["reports"][1]["issues"])[:500])
+        self.assertEqual(sum(len(r["edges"]) for r in full["reports"]), 3)
+        for uid, report in zip(UNITS, full["reports"]):
+            self.assertEqual(report["navigation"], dict(unit=uid, sections=6, locations=13))
+            self.assertEqual(report["reviewed_criteria"], [f"DLV-{n:02d}" for n in range(1,10)])
+            self.assertEqual(report["media"], "NOT_ASSESSED")
+            self.assertFalse(list((self.line/"对外交付"/uid).iterdir()))
+
     def test_export_and_old_package_guard(self):
         self.complete()
         selected = ["CHAR-001","SEG000001"]
@@ -365,6 +459,39 @@ class AuditTests(unittest.TestCase):
         with self.assertRaises(Error):
             audit.audit(*args, True, token)
         self.assertEqual(before,{p.name:p.read_bytes() for p in target.iterdir()})
+
+    def test_offline_each_unit_reads_frozen_blocks(self):
+        from production_compile import compile_registered, verify_offline
+        self.complete()
+        self.join(self.cross)
+        path = self.root/"production-state.json"
+        state = read(path)
+        rows = {r["id"]:r for r in records(self.path, WL)[2]}
+        for uid, pair in zip(UNITS, self.orders):
+            selected = ["CHAR-001"]+[r["record_id"] for r in pair]
+            versions = {key:rows[key]["record_sha256"] for key in selected}
+            state["decisions"].append(user_decision("permit"+uid, "delivery_export",
+                dict(records=selected, versions=versions),
+                dict(project="demo", workline=WL, phase="P14", revision="script-r1", unit=uid)))
+            save(path, state)
+            args = self.path, WL, uid, None, selected
+            audit.audit(*args, True, audit.audit(*args)["preview_id"])
+            with tempfile.TemporaryDirectory() as away:
+                copy = shutil.copytree(self.line/"对外交付"/uid, Path(away)/"only")
+                files = {"交付索引.md":(copy/"交付索引.md").read_text()}
+                for n, key in enumerate(selected, 1):
+                    source = rows[key]["source_locator"]
+                    kind = "image" if n == 1 else "video"
+                    files[f"{n:04d}.txt"] = compile_registered(kind, self.path, WL, source["artifact_id"], key)[0]["prompt"]
+                verify_offline(copy, files)
+                self.assertNotRegex("".join(files.values()), "N2D-RECORD|机检回执|预算报账|分集登记|review.md|records/")
+                last = copy/"0003.txt"
+                last.write_text("错段")
+                with self.assertRaises(Error) as changed:
+                    verify_offline(copy, files)
+                self.assertEqual(changed.exception.code, "EXPORT_BROKEN_LINK")
+                last.write_bytes(files[last.name].encode())
+                verify_offline(copy, files)
 
     def test_real_task_replay_missing_file_and_preview(self):
         import production_contract as contract
