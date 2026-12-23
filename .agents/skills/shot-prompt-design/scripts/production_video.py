@@ -577,6 +577,11 @@ def compile_video(payload):
         segment = {}
     validate_timeline_mapping(timeline, segment.get("shot_map"),
                                segment.get("planned_generation_duration_ms"), None)
+    # The unregistered input has no authoritative inventory or WHITE-BLOCK occupants.
+    if any(isinstance(check, dict) and check.get("required")
+           for check in segment.get("white_block_checks") or []):
+        _p12("P12_WHITE_BLOCK_BINDING_UNASSESSED",
+             "核心人物绑定未评：请用该段登记项目编译，核对同版库存、入口站位图和人物图")
     # Dialogue budget and speaker/timing checks need the registered sound-event
     # records; the registered delivery path below performs those checks.
     dialogue_stats = []
@@ -1859,6 +1864,125 @@ def _validate_frame(header, config, state, workline, video, rows):
     return {"aspect_ratio": ratio, "medium": branch}
 
 
+# A figure can occur elsewhere in the prompt for a different purpose. Only
+# the actor's own affirmative marker clause can establish an entry binding.
+_MARKER = re.compile(r"人偶|人形|假人|模型人|小人|底座|色座")
+_BINDING = re.compile(r"对应|替换|取代|绑定|代表|标记为|映射为|代替|指代")
+_UNCERTAIN = re.compile(r"可能|或许|疑似|大概|待定|不确定|也许|任选|或|[?？]|二选一")
+_NEGATIVE = re.compile(r"不|非|禁|排除|未|勿|别用|取消|无须|无需|没有|否认|否定")
+_MOTION = re.compile(r"(?:移动|运动|行走|走位)(?:路线|轨迹|路径)|运镜|镜头运动|后续动态|机位")
+
+
+def _claims_motion(text, video_tokens=(), *, actor=False):
+    """Resolve the source of each control separately. A wiring row owns its controls."""
+    for part in re.split(r"[。；;，,！!]|但|而是", text):
+        if not _MOTION.search(part) or _NEGATIVE.search(part):
+            continue
+        static = re.search(r"@图片|站位图|静态图|此图|该图|这张图|白模图", part)
+        if not static:
+            source = re.search(r"(?:参考|沿用|跟随|采用|取自|来自|按|照)\s*(@视频\d+)", part)
+            if source and source.group(1) in video_tokens:
+                continue
+            if actor and not source and not re.search(r"控制|指定|决定|锁定", part):
+                # Mentioning a camera or movement alone does not assign it to the figure.
+                continue
+        return True
+    return False
+
+
+_FACING_LANDMARK = re.compile(r"([东西南北])侧?(.+)")
+
+
+def _check_entry_prose(text, occupant, where):
+    """Flag explicit opening-state conflicts for review; never infer the next state."""
+    facing = str(occupant.get("facing") or "")
+    anchor = _FACING_LANDMARK.fullmatch(facing)
+    for part in re.split(r"[。；;，,！!]", _compact(text)):
+        target = re.fullmatch(r"(?:初始|开场|起始)?(?:面朝|面向|朝向)(.+)", part)
+        direction = target and _FACING_LANDMARK.fullmatch(target[1])
+        if anchor and direction and direction[2] == anchor[2] and direction[1] != anchor[1]:
+            _p12("P12_WHITE_BLOCK_BINDING_UNASSESSED",
+                 f"{where}未评：{part}与入口朝向{facing}不一致，请核对本行与站位声明")
+        if occupant.get("held_prop_refs") == [] and re.fullmatch(
+                r"(?:初始|开场|起始)?(?:[左右双]?手持(?:有|着)?|[左右双]手拿着).+", part):
+            _p12("P12_WHITE_BLOCK_BINDING_UNASSESSED",
+                 f"{where}未评：{part}，入口未登记持物，请核对道具归属和动作时点")
+
+
+def _marker_claim(phrase, color):
+    """Classify a single entry clause after resolving its aliases."""
+    # Do not let an unrelated qualifier negate a completed mapping. Keep
+    # competing colors/markers and a second predicate in the assessment.
+    parts = re.split(r"[，,]", phrase)
+    for index, part in enumerate(parts):
+        if _BINDING.search(part) and _MARKER.search(part):
+            rest = "，".join(parts[index + 1:])
+            if not (_MARKER.search(rest) or _BINDING.search(rest) or re.search(r"或是|或为|也可能|待定|不确定", rest)):
+                phrase = "，".join(parts[:index + 1])
+            break
+    if _UNCERTAIN.search(phrase):
+        return "未评"
+    if _NEGATIVE.search(phrase):
+        return "否定或排除"
+    if len(_MARKER.findall(phrase)) != 1 or len(_BINDING.findall(phrase)) != 1:
+        return "未评"
+    # Existing WHITE-BLOCK records mark the figure itself. Do not infer a
+    # different carrier, or match 青色 inside 浅青色 or an item of clothing.
+    if "底座" in phrase or "色座" in phrase:
+        return "未评"
+    token = re.escape(color) + r"的?(?:坐姿|站姿|跪姿|蹲姿|站立|坐着)?(?:人偶|人形|假人|模型人|小人)"
+    before, after = _BINDING.split(phrase)
+    if re.search(r"(?:^|的|中|内|为|是|[：:])" + token + r"$", before.rstrip("，,")):
+        return "绑定"
+    if re.match(r"(?:于|为|是)?(?:[^，,、色]*的|白模中|图中)?" + token + r"(?=$|[，,])", after):
+        return "绑定"
+    return "颜色或载体不符"
+
+
+def _check_marker(lines, identity_figures, entry_figure, color, location, name, other_figures,
+                  *, video_tokens=(), occupant=None):
+    """One actor per line. Do not pool claims from neighbouring entries."""
+    candidates = []
+    matches = []
+    for number, line in enumerate(lines, 1):
+        aliases = {int(value) for value in _IMAGE_ALIAS.findall(line)}
+        if not aliases.intersection(identity_figures):
+            continue
+        candidates.append(number)
+        if name and name not in line:
+            continue
+        for clause in re.split(r"[。；;！!]", line):
+            figures = {int(value) for value in _IMAGE_ALIAS.findall(clause)}
+            if entry_figure not in figures or not _MARKER.search(clause):
+                continue
+            phrase = _compact(_IMAGE_ALIAS.sub("", clause))
+            verdict = _marker_claim(phrase, color)
+            if name and re.search(r"(?:人偶|人形)(?:对应|代表|指代).+", phrase) and name not in phrase:
+                verdict = "未评"
+            if (aliases.intersection(other_figures) or figures - identity_figures - {entry_figure}
+                    or verdict == "未评"):
+                _p12("P12_WHITE_BLOCK_BINDING_UNASSESSED",
+                     f"{location} 核心人物第{number}行未评：请分开各入口和角色，明确肯定关系及色标载体")
+            if verdict != "绑定":
+                _p12("P12_WHITE_BLOCK_COLOR_BINDING",
+                     f"{location} 核心人物第{number}行：{verdict}，核对{color}人偶")
+            where = f"{location} 核心人物第{number}行"
+            # Follow the entry reference through the rest of this actor's line,
+            # including a separate sentence referring back to the same picture.
+            start = next(m.start() for m in _IMAGE_ALIAS.finditer(line) if int(m[1]) == entry_figure)
+            if _claims_motion(line[start:], video_tokens, actor=True):
+                _p12("P12_WHITE_BLOCK_RESPONSIBILITY",
+                     f"{where}：核对机位和移动路径的来源，站位图只定入口空间关系")
+            if occupant is not None:
+                _check_entry_prose(line[start:], occupant, where)
+            matches.append(number)
+    if len(matches) != 1:
+        rows = "、".join(map(str, candidates)) or "缺失"
+        _p12("P12_WHITE_BLOCK_BINDING_UNASSESSED" if matches else "P12_WHITE_BLOCK_COLOR_BINDING",
+             f"{location} 核心人物行 {rows}：{'重复绑定未评' if matches else '缺少对应关系'}，"
+             f"核对人物图 {sorted(identity_figures)}、站位图和{color}人偶")
+
+
 def validate_registered_delivery(root, config_data, state, workline, video_row, prompt, rows, script_text=None):
     """Validate the three registered P12 deliverables of one segment/UNIT.
 
@@ -1991,9 +2115,18 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     if inventory is None:
         _p12("P12_INVENTORY_MISSING", workline)
     figure_by_target = {}
+    inventory_refs = {}
     for item in inventory["payload"].get("image_figures", []):
         target = item.get("image_target_ref") or {}
-        figure_by_target[(target.get("artifact_id"), target.get("record_id"))] = item.get("figure_number")
+        if item.get("state") == "active":
+            figure_by_target[(target.get("artifact_id"), target.get("record_id"))] = item.get("figure_number")
+            inventory_refs[item.get("figure_number")] = target
+    video_ids = {item["logical_id"] for item in plan_items
+                 if item.get("media_type") == "video" and any(
+                     _MOTION.search(control) for role in item.get("roles", [])
+                     for control in role.get("controls", []))}
+    video_tokens = {binding["local_token"] for binding in plan_payload.get("reference_bindings", [])
+                    if binding.get("logical_id") in video_ids and binding.get("segment_id") == segment_id}
     white_figures = set()
     for check in segment.get("white_block_checks", []) or []:
         if not check.get("required"):
@@ -2003,7 +2136,7 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
         if figure is None:
             _p12("P12_WHITE_BLOCK_FIGURE_MISSING", str(white_ref))
         white_figures.add(figure)
-        hits = [anchor for anchor in anchors if figure in anchor["figures"]]
+        hits = [anchor for anchor in anchors if anchor["section"] == "场景资产" and figure in anchor["figures"]]
         if not any(any(word in anchor["content"] for word in ("只控", "仅控"))
                    and any(word in anchor["content"] for word in ("几何", "站位", "拓扑", "空间"))
                    for anchor in hits):
@@ -2012,6 +2145,9 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
         wired = wiring_by_figure.get("图%d" % figure)
         if wired is None:
             _p12("P12_WHITE_BLOCK_WIRING_MISSING", "图%d" % figure)
+        if (_claims_motion(wired["只控制什么"]) or
+                any(_claims_motion(hit["content"], video_tokens) for hit in hits)):
+            _p12("P12_WHITE_BLOCK_RESPONSIBILITY", f"图{figure} 只定入口位置、朝向与遮挡，请核对该图的控制范围")
         if not (any(word in wired["只控制什么"] for word in ("几何", "空间", "站位", "拓扑"))
                 and any(word in wired["不控制什么"] for word in ("材质", "外貌", "服装", "光影", "动态"))):
             _p12("P12_WHITE_BLOCK_RESPONSIBILITY", "图%d 接线职责未区分几何/站位与材质/外貌/光影/动态" % figure)
@@ -2027,16 +2163,27 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
                 continue
             item_ref = item.get("ref") or {}
             target_row = by_identity.get((workline, item_ref.get("artifact_id"), item_ref.get("record_id")))
-            if target_row is not None:
-                asset_figures.setdefault(target_row["payload"].get("asset_id"), []).append(item["figure_number"])
-        core_lines = sections["核心人物"].splitlines()
+            if (target_row is None or not _ref_points_to(item_ref, target_row)
+                    or target_row["kind"] != "image_target"
+                    or "identity" not in target_row["payload"].get("reference_roles", [])):
+                continue
+            number = figure_by_target.get((item_ref["artifact_id"], item_ref["record_id"]))
+            if number == item["figure_number"] and _same_ref_target(inventory_refs.get(number), item_ref):
+                asset_figures[number] = target_row["payload"].get("asset_ref")
+        core = sections["核心人物"]
+        core_lines = _mask_spans(core, _protected_spans(core, protected_dialogue)).splitlines()
         for check in segment.get("white_block_checks", []) or []:
             if not check.get("required"):
                 continue
             white_ref = check.get("entry_white_ref") or {}
             white_row = by_identity.get((workline, white_ref.get("artifact_id"), white_ref.get("record_id")))
-            if white_row is None:
-                continue
+            figure = figure_by_target[(white_ref["artifact_id"], white_ref["record_id"])]
+            location = f"{segment_id} / {check.get('entry_span_id')} / @图片{figure}"
+            if (white_row is None or not _ref_points_to(white_ref, white_row)
+                    or not _same_ref_target(inventory_refs[figure], white_ref)
+                    or not any(item.get("figure_number") == figure and _same_ref_target(item.get("ref"), white_ref)
+                               for item in plan_items)):
+                _p12("P12_WHITE_BLOCK_WIRING_MISSING", location)
             white_block = white_row["payload"].get("white_block") or {}
             for occupant in white_block.get("occupants", []) or []:
                 color = str(occupant.get("marker_color") or "")
@@ -2047,15 +2194,13 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
                 ident = occupant.get("identity_ref") or {}
                 ident_row = by_identity.get((ident.get("scope", {}).get("workline"),
                                              ident.get("artifact_id"), ident.get("record_id")))
-                asset_id = (ident_row or {}).get("payload", {}).get("asset_id")
-                candidates = asset_figures.get(asset_id, [])
-                if not any(color and color in line and any(("@图片%d" % figure) in line or ("图%d" % figure) in line
-                                                           for figure in candidates)
-                           for line in core_lines):
-                    _p12("P12_WHITE_BLOCK_COLOR_BINDING",
-                         "核心人物需按白模人偶颜色绑定真实角色：" + str(ident))
+                if ident_row is None or not _ref_points_to(ident, ident_row):
+                    _p12("P12_WHITE_BLOCK_COLOR_BINDING", f"{location} 人物身份失效：{ident}")
+                candidates = {n for n, ref in asset_figures.items() if _same_ref_target(ref, ident)}
+                _check_marker(core_lines, candidates, figure, color,
+                              f"{location} / {ident_row['id']}", ident_row["payload"].get("asset_name"),
+                              asset_figures.keys() - candidates, video_tokens=video_tokens, occupant=occupant)
 
-    if white_figures:
         forbidden = sections["强制禁止项"]
         if not (any(word in forbidden for word in ("白模", "灰白", "人偶", "素模"))
                 and any(word in forbidden for word in ("禁止", "不得", "勿"))):
