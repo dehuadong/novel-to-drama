@@ -1,6 +1,6 @@
 ---
 name: ai-production-prompt-development
-description: 对P10—P13制作提示词进行全范围覆盖、跨阶段连续性、引用展开、冲突审查及最终交付验收（P14）。适用于制作提示词全量审查、跨阶段问题定位、局部或全量回归检查、引用展开、源稿与独立执行稿整理；发现专业源设计错误时退回对应P10/P11/P12/P13技能修正，不替代上游创作决策。
+description: 对P10—P13制作提示词进行全范围覆盖、跨阶段连续性、只读提取、导演与声画质检及交付验收（P14）。适用于制作提示词全量审查、跨阶段问题定位、局部或全量回归检查、核对源稿与独立执行稿。提交候选结论，由用户签收；发现专业源设计错误时退回对应P10/P11/P12/P13技能修正，不替代上游创作决策。
 ---
 
 # N2D-ENTRY-P14｜AI影视制作提示词审查与验收
@@ -8,7 +8,7 @@ description: 对P10—P13制作提示词进行全范围覆盖、跨阶段连续�
 已建档的制作任务开工及交接前必读 `storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实；缺项回补后回原任务复验。
 
 
-`visual-asset-prompt-design`—`audio-editing-design`分别调用视觉资产、故事板导演、镜头生成提示词和声音剪辑技能。`visual-asset-prompt-design`以P0-B确认的可用只读剧本、实际范围、制作规格及授权为输入；后续阶段消费各自实际需要且已验收的上游成果。只生产文字、参考素材规划和必要的提示词展开稿，不实际生成媒体，不擅自修改正式剧本。
+`visual-asset-prompt-design`—`audio-editing-design`分别调用视觉资产、故事板导演、镜头生成提示词和声音剪辑技能。`visual-asset-prompt-design`以P0-B确认的可用只读剧本、实际范围、制作规格及授权为输入；后续阶段消费各自实际需要且已验收的上游成果。只生产文字、参考素材规划和只读提取的执行内容，不实际生成媒体，不擅自修改正式剧本。
 
 ## 制作域跨阶段任务分流
 
@@ -21,33 +21,33 @@ description: 对P10—P13制作提示词进行全范围覆盖、跨阶段连续�
 
 开工和签收前必读 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 与本包 N2D-P14-M01。用 project context 列原稿义务，漏项回补后重跑本阶段 check 及受影响下游。
 
-核覆盖时必读 N2D-P14-M01。从获准剧本、启用阶段和当前单元的实际登记列出应交对象，再反查交付清单。逐项核人物、事件、对白、动作、场景、道具、特效和声音，不能用文件首条或清单总数代替。
+六节导航只链接实物，不重写生产正文。从获准剧本、启用阶段和当前单元的实际登记列出应交对象，再反查交付清单。逐项核人物、事件、对白、动作、场景、道具、特效和声音，不能用文件首条或清单总数代替。
 
 ### N2D-P14-T02｜跨阶段连续性审查
 
-读取 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`（N2D-STYLE-TRANSLATE），核对已确认风格基准与实际变更范围。检查人物视觉身份、造型、场景空间、站位、动作、道具、光线和声音的连续性。调用 `ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M02`。 跨镜、跨场、跨集和跨生成段的成对复核按 `ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M02`：用 `continuity_review.ordered_nodes` 的批准顺序和 `pairs` 的逐对记录，合并同一边界的证据；`judgment` 仅由专业复核给出，文字有歧义时保持 `needs_review` 或 `not_verified`，不以合法性检查冒充内容通过。
+必读 N2D-P14-M02 指定的场稿、段界及声音剪辑方法。读取 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`（N2D-STYLE-TRANSLATE），核对已确认风格基准与实际变更范围。检查人物视觉身份、造型、场景空间、站位、动作、道具、光线和声音的连续性。调用 `ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M02`。 跨镜、跨场、跨集和跨生成段的成对复核按 `ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M02`：用 `continuity_review.ordered_nodes` 的批准顺序和 `pairs` 的逐对记录，合并同一边界的证据；`judgment` 仅由专业复核给出，文字有歧义时保持 `needs_review` 或 `not_verified`，不以合法性检查冒充内容通过。
 
-### N2D-P14-T03｜提示词展开与可复制性
+### N2D-P14-T03｜执行块只读提取与接线核验
 
-将资产ID和引用展开为完整、可独立复制的图像/视频/音频提示词；不得残留“同上”“见前文”、未解析占位符或仅供内部识别的缩写。调用 N2D-P14-M03。 独立执行稿必须复核实际展开后的正文，不得用源稿审核或结构编译通过代替：遮住源稿只读正文，复述首帧、动作、持物、声源和末态，再与记录逐镜对照查漏增；不得残留 P10—P14 阶段编号、任务号、字段名、工作线或“按既定设计”“按P11”等流程转指，合法来源原文中的同形字样原样保留。转译问题回责任源修订，重验受影响段和最终执行稿。
+按实际对象必读 N2D-P14-M03 指定的图像、视频或声音方法，只读提取同版独立块，缺内容退回原作者；不得残留“同上”“见前文”、未解析占位符或仅供内部识别的缩写。调用 N2D-P14-M03。 独立执行稿必须复核实际展开后的正文，不得用源稿审核或结构编译通过代替：遮住源稿只读正文，复述首帧、动作、持物、声源和末态，再与记录逐镜对照查漏增；不得残留 P10—P14 阶段编号、任务号、字段名、工作线或“按既定设计”“按P11”等流程转指，合法来源原文中的同形字样原样保留。转译问题回责任源修订，重验受影响段和最终执行稿。
 
 ### N2D-P14-T04｜冲突与全量质量审查
 
-复用 `shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`；视频提示词审查按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的统一模型引用契约，通过 task --config 继承当前制作项目模型，独立任务可显式提供 context.model_adapter。核对已有生成段的明确引用与项目是否一致，并读取统一能力配置；未指定或未注册时不推断能力。
+必读 N2D-P14-M04 及其中的导演、生产板、预演和声音方法。复用 `shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`；视频提示词审查按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的统一模型引用契约，通过 task --config 继承当前制作项目模型，独立任务可显式提供 context.model_adapter。核对已有生成段的明确引用与项目是否一致，并读取统一能力配置；未指定或未注册时不推断能力。
 
 按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）检查视觉记录的基准缺失、冲突及独立范围依据。检查不同提示词之间是否互相冲突，特别是场景母版是否无人、人物提示词是否混入剧情身份、视频提示词是否引入未经`storyboard-development`设计及`shot-prompt-design`生成段规划确认的切镜或机位变化（合法单镜、多镜及镜内相位拆分均可通过）、光线是否有来源、参考素材职责是否清楚。复用 N2D-P12-M08 的唯一质量审查规则，调用 N2D-P14-M04；不得复制第二套质量控制器。
 
 对白与声画同步须逐拍复核：对照 `storyboard-development` 镜头/台词依据、实际编译的 `shot-prompt-design` 正文和 `audio-editing-design` 声音事件归属，逐拍核对说话人、对象、原文、时段与动作相位、听者反应、停顿、主次及声源；在审查记录中写明实际文件、段镜、时段与判断依据。文本检查通过不代表已验证成片同步。
 
-### N2D-P14-T05｜汇编交付与用户验收
+### N2D-P14-T05｜证据复验与用户签收
 
-按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对交付风格证据，机械匹配不等于专业验收。输出可维护源稿和独立执行稿，交付时必读 N2D-P14-M05 的汇编和逐项验收方法。沿用覆盖复核结果，逐目标核对冻结来源、独立提取结果与未决项，完成文本审查后提交用户验收。
+按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对交付风格证据，机械匹配不等于专业验收。必读 N2D-P14-M05，核可维护源稿和独立执行稿，只交候选结论和可导出范围。未要求导出不合册；用户决定由 storyboard-director 记录。沿用覆盖复核结果，逐目标核对冻结来源、独立提取结果与未决项，完成文本审查后提交用户验收。
 
 ## 模块导航
 
 - N2D-P14-M01：references/prompt-assembly-and-review.md，正式剧本与全范围覆盖。
 - N2D-P14-M02：references/prompt-assembly-and-review.md，人物/空间/状态及跨阶段连续性。
-- N2D-P14-M03：references/prompt-assembly-and-review.md，资产引用展开与独立复制。
+- N2D-P14-M03：references/prompt-assembly-and-review.md，实际投喂块只读提取与独立复制。
 - N2D-P14-M04：references/prompt-assembly-and-review.md，提示词冲突、声画与全量终审；复用 N2D-P12-M08。
 - N2D-P14-M05：references/prompt-assembly-and-review.md，可维护源稿、独立执行稿及交付验收。
 

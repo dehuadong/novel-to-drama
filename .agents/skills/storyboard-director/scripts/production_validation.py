@@ -288,7 +288,8 @@ def package_release_checks(config_path, data, workline, phase, *, state=None):
             validation = result.get("package_validation", {})
             checks.append({"id": "P14_DELIVERY_PACKAGE",
                            "status": "PASS" if validation.get("status") == "OK" else "UNVERIFIED",
-                           "record_id": row["id"], "coverage": validation.get("coverage", {})})
+                           "record_id": row["id"], "coverage": validation.get("coverage", {}),
+                           "registered": result.get("coverage", {}).get("registered", {})})
     return checks
 
 
@@ -551,7 +552,59 @@ def delivery_check(phase, workline, state, rows):
     return {"id": gate, "status": "PASS"}
 
 
-def delivery_review_checks(data, state, workline, rows):
+def candidate_checks(root, manifest, review, rows, mode):
+    """Check professional evidence without requiring a sign-off decision."""
+    from production_package import review_evidence
+    from production_records import digest, locator_text
+    from production_state import ConfigError, inside
+    def read_block(row):
+        loc = row["source_locator"]
+        raw = inside(root, loc["path"]).read_bytes()
+        if digest(raw) != row["version"]["sha256"]:
+            raise ConfigError("STALE_REFERENCE", loc["path"])
+        locator = loc["locator"]
+        text, _ = locator_text(raw.decode("utf-8"), locator)
+        return f'{loc["path"]}#{locator["heading"]}@{locator["block"]}', text
+
+    targets = {}
+    for ref in manifest["payload"]["artifact_refs"]:
+        for row in rows:
+            if (row["scope"] == ref["scope"] and row["id"] == ref["record_id"]
+                    and row["source_locator"]["artifact_id"] == ref["artifact_id"]
+                    and ref["revision"] == row["version"]["revision"]
+                    and ref.get("sha256", row["version"]["sha256"]) == row["version"]["sha256"]):
+                targets[row["id"]+"@"+ref["revision"]] = row
+    _, text = read_block(review)
+    problems = review_evidence(text, review["payload"]["items"], targets, read_block, media=mode=="media")
+    boundary = manifest["payload"].get("continuity_review")
+    if isinstance(boundary, dict) and isinstance(boundary.get("pairs"), list):
+        from production_records import markdown_index
+        lines, _, fences = markdown_index(text, "review")
+        for start, end, _ in fences:
+            lines[start:end+1] = [""] * (end-start+1)
+        edge_text = "".join(lines)
+        for pair in boundary["pairs"]:
+            if not isinstance(pair, dict):
+                continue  # The package gate reports malformed pairs.
+            if pair.get("judgment") != "passed" or not isinstance(pair.get("id"), str) or not re.search(
+                    r"(?m)^相邻段：" + re.escape(pair["id"]) + r"[ \t]+\S", edge_text):
+                problems.append(dict(code="P14_REVIEW_EVIDENCE", field="continuity_review",
+                    actual=pair.get("judgment"), limit="同边复核通过且正文可定位",
+                    location=pair.get("id"), status="UNVERIFIED"))
+    result = []
+    for issue in problems:
+        issue.update(gate_id="P14-REVIEW-EVIDENCE", evidence=dict(review["source_locator"],
+                     criterion=issue["location"], review_line=issue.get("line")),
+                     reason=issue["field"], detail=f'{review["id"]} {issue["location"]} {issue["field"]}',
+                     responsible_owner=issue.get("responsible_owner", "ai-production-prompt-development"),
+                     requirement_source="ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M05",
+                     required_method="回原审查项核同版证据，修责任源后复验本项、邻段和全范围")
+        result.append(dict(id=issue["gate_id"], status=issue["status"], diagnostic=issue, record_id=review["id"]))
+    return result or [dict(id="P14-REVIEW-EVIDENCE", status="PASS", record_id=review["id"],
+                           candidate="EVIDENCE_CHECKED", media=mode == "media")]
+
+
+def delivery_review_checks(data, state, workline, rows, *, root=None):
     """Bind user disposition to this line's frozen manifest/review pairs."""
     from production_decisions import decision_for, phase_scope
     local = [r for r in rows if r["scope"]["workline"] == workline
@@ -603,6 +656,8 @@ def delivery_review_checks(data, state, workline, rows):
                 linked.append(review)
         if len(linked) != 1:
             unresolved("P14_REVIEW_LINK", manifest, "manifest_ref", len(linked), 1)
+        elif root is not None:
+            checks.extend(candidate_checks(root, manifest, linked[0], rows, mode))
         if manifest["payload"]["unverified_items"]:
             unresolved("P14_UNVERIFIED_ITEMS", manifest, "unverified_items",
                        manifest["payload"]["unverified_items"], [])
@@ -624,7 +679,9 @@ def delivery_review_checks(data, state, workline, rows):
             if (item.get("status") not in allowed or not isinstance(item.get("evidence"), str)
                     or not item["evidence"].strip()):
                 unresolved("P14_ITEM_PENDING", review, key, item.get("status"), list(allowed))
-    return checks or [{"id": "P14_SIGNOFF", "status": "PASS", "decision_id": grant["decision_id"],
+    if any(c["status"] != "PASS" for c in checks):
+        return checks
+    return checks + [{"id": "P14_SIGNOFF", "status": "PASS", "decision_id": grant["decision_id"],
                        "target": mode, "media": "not_assessed" if mode == "text_only" else "review_evidence",
                        "reviews": len(reviews)}]
 
@@ -1008,7 +1065,7 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                 checks.extend(registered_duties(root, data, state, phase, workline, scoped, audit_unit))
             checks.append(delivery_check(phase, workline, state, indexed))
             if phase == "P14":
-                checks.extend(delivery_review_checks(data, state, workline, indexed))
+                checks.extend(delivery_review_checks(data, state, workline, indexed, root=root))
             enabled = {p["phase"]: p for p in state["phases"]}
             for number in range(10, int(phase[1:])):
                 upstream = f"P{number}"

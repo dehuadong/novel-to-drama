@@ -58,6 +58,8 @@ def pack(spans, shared, budget):
 
 
 def assemble(tid, context, data, state, wl, unit=None):
+    if tid == "N2D-P14-T03":
+        context = {"review_target": "all", **context}
     result = task(tid, context=context, project_config=data, state=state,
                   decisions=state["decisions"], decision_scope={"workline": wl, "unit": unit})
     required = result["required_resources"]

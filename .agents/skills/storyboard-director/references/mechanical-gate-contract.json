@@ -178,10 +178,21 @@
       "judgement": "hard"
     },
     {
+      "gate_id": "P14-REVIEW-EVIDENCE",
+      "codes": [
+        "P14_REVIEW_EVIDENCE"
+      ],
+      "requirement_source": "ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M05",
+      "responsible_owner": "ai-production-prompt-development",
+      "required_method": "按 N2D-P14-M05 回原项核定位、警告与原始证据，修复后复验邻段与全范围",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P14-CONTINUITY-REVIEW",
       "codes": [
         "CONTINUITY_REVIEW_REQUIRED",
         "BOUNDARY_NODE_COVERAGE",
+        "BOUNDARY_PLAN_MISMATCH",
         "BOUNDARY_SCOPE_MISMATCH",
         "BOUNDARY_ENDPOINT_MISSING",
         "BOUNDARY_ENDPOINT_NOT_SEGMENT",
