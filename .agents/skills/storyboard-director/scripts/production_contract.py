@@ -86,7 +86,8 @@ def outputs_for(tid, kinds, rows, context):
                 continue
         if kind == "sound_event" and not row["source_locator"]["path"].startswith(tid.split("-")[1] + "-"):
             continue
-        if kind in ("panel", "panel_coverage") and context.get("storyboard_artifact") is False:
+        if kind in ("panel", "panel_coverage") and (
+                payload.get("selection_kind") == "manual_previs" or context.get("storyboard_artifact") is False):
             continue
         yield row
 
@@ -99,7 +100,8 @@ def routing(rows, phase, scenes, context, speakers=()):
     if phase == "P11":
         actual = {r["payload"]["scene_id"] for r in of("storyboard")}
         issues.extend("MISSING_STORYBOARD:" + s for s in sorted(scenes - actual))
-        if context.get("storyboard_artifact") and not of("panel"):
+        if context.get("storyboard_artifact") and not of("panel") and not any(
+                r["payload"].get("segment_plan") for r in of("storyboard")):
             issues.append("MISSING_PANEL")
     if phase in ("P11", "P12", "P13", "P14"):
         voices = {r["id"] for r in of("voice_profile")}
@@ -269,6 +271,10 @@ def report(result, parents, old):
     lines.append(f'### {tid} · {label} · {result["status"]} · {datetime.now(timezone.utc).isoformat()}')
     lines.append(f'工作线 {result["workline"]} · {result["unit"]} · {result["phase"]} · 仅本任务范围')
     # JSON escapes keep Markdown delimiters and original literal entities distinct.
+    for manifest in result.get("panel_manifest", []):
+        for key, label in (("production","生产板"), ("story_deduction","剧情格"), ("exemptions","免交依据")):
+            for entry in manifest[key]:
+                lines.append(f"- {label} · {cell(entry)}")
     request = json.dumps(result["request"], ensure_ascii=False).replace("|", r"\u007c").replace("<", r"\u003c")
     lines.append("复算输入 · " + request)
     budget = result.get("budget")
@@ -396,14 +402,18 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
               "speakers": request.get("speakers"), "context": request.get("context", {}), "review": request.get("review", ""),
               "inputs_version": _snapshot([data, state, request, old])}
     try:
+        if tid == "N2D-P11-T05" and boards and boards["status"] == "READY":
+            result["context"] = dict(result["context"], storyboard_artifact=boards["panel_methods"])
+            request = dict(request, context=result["context"])
         if tid in ("N2D-P11-T04","N2D-P12-T01"):
             choice = boards or board_scope(data, state, wl, uid)
             result["boards"] = choice
             if choice["status"] != "READY":
                 raise Error("NEEDS_DECISION", "storyboard_artifact")
             if tid == "N2D-P11-T04" and "storyboard_artifact" not in result["context"]:
-                result["context"] = dict(result["context"], storyboard_artifact=choice["production"])
+                result["context"] = dict(result["context"], storyboard_artifact=choice["panel_methods"])
                 request = dict(request, context=result["context"])
+        result["request"] = request
         methods, warnings, capacity = assemble(tid, result["context"], data, state, wl, uid)
         result.update(methods=methods, warnings=warnings)
         if capacity and capacity != "satisfied":
@@ -441,6 +451,14 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                             check["id"] + ": " + check["diagnostic"]["detail"])
             if not planning and phase != "P0-B" and tid != "N2D-P13-T01":
                 checks = validate_configured(path, "production", phase, wl, state_override=state)["checks"]
+                if phase == "P11" and tid in ("N2D-P11-T04", "N2D-P11-T05"):
+                    result["panel_manifest"] = [c["manifest"] for c in checks
+                                                if c.get("unit") == uid and "manifest" in c]
+                    for c in checks:
+                        diag = c.get("diagnostic") or {}
+                        if c["id"] == "P11-STORYBOARD-BODY" and diag.get("code") == "PANEL_DELIVERY_INVALID":
+                            if c.get("record_id") in {r["id"] for r in rows}:
+                                result["failures"].append(diag["code"] + ": " + str(diag.get("message")))
                 result["checks"] = [[c["id"], c["status"]] for c in checks]
                 result["phase_status"] = ("BLOCKED" if any(c["status"] != "PASS" for c in checks)
                                           else "CHECKED")

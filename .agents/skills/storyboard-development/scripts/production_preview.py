@@ -16,6 +16,9 @@ def compile_preview(data):
     require(data.get("schema_version") == 1, "INVALID_SCHEMA", "preview schema_version")
     board = data.get("storyboard")
     require(isinstance(board, dict), "MISSING_STORYBOARD", "explicit storyboard required")
+    if isinstance(board.get("panels"), list) and any(isinstance(p, dict) and p.get("selection_kind") == "manual_previs"
+           for p in board["panels"]):
+        raise ConfigError("PANEL_HISTORY_ONLY", "通用人工预演仅查历史")
     validation = validate(board)
     require(validation["status"] == "OK", "INVALID_STORYBOARD",
             str(validation["diagnostics"]))
@@ -65,3 +68,231 @@ def compile_preview(data):
             "coverage": {"panels": len(mapping), "page_capacity": header["rows"] * header["columns"]},
             "semantic_status": "NEEDS_REVIEW", "media_readiness": "NOT_APPLICABLE",
             "acceptance_status": "NOT_ACCEPTED"}
+
+
+def _need(ok, where, detail):
+    if not ok:
+        raise ConfigError("PANEL_DELIVERY_INVALID", f"{where} · {detail}",
+                          diagnostic=dict(field="panel_coverage", evidence=where, reason=detail))
+
+
+def _text(value):
+    return isinstance(value, str) and value.strip() not in ("", "待补", "未知", "待定", "无")
+
+
+def _grid(source, cells, layout, where, production):
+    """Bind each mapping to a numbered line inside one actual text block."""
+    import re
+    from production_records import locator_text, markdown_index
+    height, width = layout.get("rows"), layout.get("columns")
+    _need(cells and all(type(n) is int and n > 0 for n in (height, width))
+          and (height-1)*width < len(cells) <= height*width, where, "行列与实际格数")
+    loc = cells[0]["source_locator"]["locator"]
+    _need(loc["block"] == 1 and all(r["source_locator"]["locator"] == loc for r in cells),
+          where, "每板独立标题及一个纯图块")
+    section = locator_text(source, dict(loc, block=0))[0]
+    prompt = locator_text(source, loc)[0]
+    blocks = markdown_index(section, loc["heading"])[2]
+    _need(sum(lang in ("", "text", "plaintext") for _, _, lang in blocks) == 1
+          and not re.search(r"待补|待填|\{\{|〔|N2D-RECORD|\[REF:", prompt), where, "提示词缺失或占位")
+    lines = re.findall(r"(?m)^第([0-9]+)格[：:][ \t]*(.*)$", prompt)
+    images = [line.strip() for _, line in lines]
+    _need([i for i, _ in lines] == list(map(str, range(1, len(cells)+1)))
+          and all(map(_text, images)) and len(set(images)) == len(cells), where, "实际逐格正文缺漏、重复或错序")
+    for i, row in enumerate(cells, 1):
+        p = row["payload"]
+        _need(type(p.get("cell")) is int and p["cell"] == i and p.get("creates_cut", False) is False,
+              where, f"第{i}格定位或越权切镜")
+    _need(re.findall(r"([0-9]+)行([0-9]+)列", prompt) == [(str(height),str(width))], where, "版式不一致")
+    if production:
+        _need(where in loc["heading"] and all(x in prompt for x in (
+            "16:9", "#FFFFFF", "纯黑极细线", "从左到右", "从上到下", "无灰洗", "无色彩",
+            "无排线阴影", "无渐变", "无泛黄纹理", "无对话框", "无文字", "无数字", "无箭头", "无标签", "无水印")),
+            where, "CLEAN_GRID 版式、底色、线条、阅读顺序及禁绘项")
+    return dict(path=cells[0]["source_locator"]["path"], heading=loc["heading"],
+                revision=cells[0]["version"]["revision"], rows=height, columns=width,
+                panels=[r["id"] for r in cells], count=len(cells))
+
+
+def _production(source, cells, layout, segment):
+    sid, spans = segment["id"], segment["spans"]
+    _need(layout.get("revision") == segment["revision"] and layout.get("segment_id") == sid
+          and layout.get("panels") == [r["id"] for r in cells], sid, "段、版次或格序")
+    result = _grid(source, cells, layout, sid, True)
+    cursor = 0
+    for row in cells:
+        p = row["payload"]
+        items = p.get("occurrences")
+        pos = f"{sid}/{row['id']}"
+        _need(p.get("segment_id") == sid and isinstance(items, list) and 1 <= len(items) <= 2,
+              pos, "跨段或无源镜出现项")
+        expected = spans[cursor:cursor+len(items)]
+        _need(all(isinstance(x, dict) and type(x.get("start_ms")) is int and type(x.get("end_ms")) is int
+                  for x in items) and items == [{key: span[key] for key in ("shot_ref", "start_ms", "end_ms", "phase_refs")}
+                        for span in expected], pos, "镜序、时间或相位与当前段不符")
+        shots = [s["shot_ref"] for s in expected]
+        phases = list(dict.fromkeys(x for s in expected for x in s["phase_refs"]))
+        _need(p["shot_ref"] == shots[0] and p["phase_refs"] == phases
+              and p["source_refs"] == [dict(kind="shot", id=x) for x in dict.fromkeys(shots)],
+              pos, "源镜、相位与格引用不符")
+        if len(items) > 1:
+            _need(shots[0].split("-")[0] == shots[1].split("-")[0], pos, "跨场不可合格")
+            _need(_text(p.get("merge_reason")) and p["merge_reason"].strip() not in ("凑格", "版式"),
+                  pos, "连续两拍合格须注明动作与可见性依据")
+        cursor += len(items)
+    _need(cursor == len(spans), sid, f"实际覆盖 {cursor}/{len(spans)} 镜")
+    return dict(result, segment_id=sid, shots=cursor)
+
+
+def _story(source, cells, coverage, scene):
+    stages = {4: ["建立","触发","转折","结果"],
+              6: ["建立","触发","行动","受阻","转折","结果"],
+              9: ["空间","建立","触发","行动","对抗","强化","转折","结果","余波"]}
+    _need(len(cells) in stages and [r["payload"].get("stage") for r in cells] == stages[len(cells)],
+          scene, "剧情格阶段与因果顺序")
+    _need(all(any(x["kind"] == "beat" for x in r["payload"]["source_refs"]) for r in cells),
+          scene, "剧情格缺节拍")
+    return _grid(source, cells, coverage, scene, False)
+
+
+def panel_delivery(root, boards, plan, duties, rows, decisions):
+    """Derive obligations from the unit, never from the files that happen to exist."""
+    from production_state import inside
+    from production_validation import _scope_ref_key
+    from production_records import panel_selection_kind, markdown_index
+    owners = {s["shot_id"]: b["payload"]["scene_id"] for b in boards for s in b["payload"]["ordered_shots"]}
+    scenes = {b["payload"]["scene_id"]: b for b in boards}
+    beats_by_scene = {r["payload"]["scene_id"]: {
+        beat.get("id") if isinstance(beat, dict) else beat for beat in r["payload"].get("beats", [])}
+        for r in rows if r["kind"] == "storyboard" and r["scope"] == boards[0]["scope"]}
+    known_beats = set().union(*beats_by_scene.values())
+    required = {sc: [] for sc in scenes}
+    active, requested = {}, {}
+    summary = dict(production=[], story_deduction=[], exemptions=[], semantic_status="NEEDS_REVIEW")
+    for sid, seg in plan["segments"].items():
+        choice = duties[sid]
+        dec = next(d for d in decisions if d["decision_id"] == choice["decision_id"])
+        value = dec["value"]
+        selections = value.get("selections", []) if isinstance(value, dict) else []
+        _need(isinstance(selections, list) and all(isinstance(s, dict)
+              and s.get("selection_kind") in ("production", "story_deduction", "line_art", "action_previs")
+              and _scope_ref_key(s.get("scope_refs")) for s in selections), sid, "决定范围")
+        for selection in selections:
+            if selection["selection_kind"] != "story_deduction":
+                continue
+            targets = selection["scope_refs"]
+            _need(all(x["kind"] == "beat" for x in targets), sid, "点名剧情格必须引用节拍")
+            named = {x["id"] for x in targets}
+            missing = named - known_beats
+            _need(not missing, sid, f"正式场稿缺点名节拍 {sorted(missing)}")
+            for sc in scenes:
+                if named & beats_by_scene[sc]:
+                    requested[sc] = dec
+        if choice["production"]:
+            required[owners[seg["spans"][0]["shot_ref"]]].append(seg)
+            for sc in dict.fromkeys(owners[s["shot_ref"]] for s in seg["spans"]):
+                active.setdefault(sc, []).append(dec)
+        else:
+            summary["exemptions"].append(dict(segment_id=sid, decision_ref=dec["decision_id"],
+                basis=[x for x in seg.get("exemptions", []) if x["kind"] == "production"] or "用户关闭"))
+    files = {}
+    for row in rows:
+        if row["kind"] not in ("panel", "panel_coverage") or row["scope"] != boards[0]["scope"]:
+            continue
+        path = row["source_locator"]["path"]
+        scene = path.split("/")[-2]
+        kind = panel_selection_kind(path)
+        if scene not in scenes:
+            _need(any(r["kind"] == "storyboard" and r["scope"] == row["scope"]
+                      and r["payload"]["scene_id"] == scene for r in rows), path, "无正式场稿")
+            continue
+        _need(kind and kind == row["payload"].get("selection_kind"), path, "按类型和场号登记")
+        if kind not in ("production", "story_deduction"):
+            continue  # local diagnostics and history cannot discharge a sheet
+        files.setdefault((scene, kind), []).append(row)
+    for scene, board in scenes.items():
+        payload = board["payload"]
+        enabled = active.get(scene, [])
+        if scene in requested:
+            enabled = enabled + [requested[scene]]
+        story = payload.get("story_deduction")
+        needs_story = False
+        if enabled:
+            _need(isinstance(story, dict) and _text(story.get("reason"))
+                  and story.get("trigger") in ("重场","多人互动","点名","纯过渡","空镜","无人转场","非触发"),
+                  scene, "逐场登记剧情格触发或豁免依据")
+            interaction = any(shot.get("relation") in ("过肩反打","双人同框")
+                              and len(set(shot.get("present", []))) >= 2 for shot in payload["ordered_shots"])
+            needs_story = interaction or scene in requested or story["trigger"] in ("重场","多人互动","点名")
+            if not needs_story:
+                summary["exemptions"].append(dict(scene_id=scene, basis=story))
+        for kind, due in (("production", required[scene]), ("story_deduction", needs_story)):
+            group = files.get((scene, kind), [])
+            where = f"{scene}/{kind}"
+            _need(bool(group) == bool(due), where, "缺交或超出范围 " + str([s["id"] for s in required[scene]]))
+            if not group:
+                continue
+            declarations = [r for r in group if r["kind"] == "panel_coverage"]
+            _need(len(declarations) == 1, where, "每文件一份覆盖声明")
+            cover = declarations[0]["payload"]
+            cells = [r for r in group if r["kind"] == "panel"]
+            source = inside(root, declarations[0]["source_locator"]["path"]).read_bytes().decode("utf-8")
+            _need(any(cover["decision_ref"] == d["decision_id"] and cover["basis"] == d["value"].get("basis")
+                      for d in enabled), where, "决定或依据失效")
+            if kind == "story_deduction":
+                named = {x["id"] for d in enabled for s in d["value"]["selections"]
+                         if s["selection_kind"] == kind for x in s["scope_refs"] if x["kind"] == "beat"}
+                declared = {x["id"] for x in cover["scope_refs"] if x["kind"] == "beat"}
+                local = beats_by_scene[scene]
+                _need(named & local <= declared and declared and declared <= local, scene, "点名节拍未覆盖")
+                summary["story_deduction"].append(dict(_story(source, cells, cover, scene), scene_id=scene))
+                continue
+            layouts = cover.get("segments")
+            shots = dict.fromkeys(span["shot_ref"] for seg in due for span in seg["spans"])
+            _need(cover["scope_refs"] == [dict(kind="shot", id=s) for s in shots]
+                  and isinstance(layouts, list) and len(layouts) == len(due), where, "应交段或完整镜序不符")
+            # Check the physical order too. An old sheet left outside the
+            # registered locators is still visible to a human reader.
+            _, titles, blocks = markdown_index(source, where)
+            actual = [next((h for n, _, h in reversed(titles) if n < start), "")
+                      for start, _, lang in blocks if lang in ("", "text", "plaintext")]
+            _need(len(actual) == len(due), where, "正文板数不符或有未登记块")
+            offset, headings = 0, set()
+            for seg, layout, heading in zip(due, layouts, actual):
+                sid = seg["id"]
+                _need(isinstance(layout, dict) and isinstance(layout.get("panels"), list)
+                      and layout.get("decision_ref") == duties[sid]["decision_id"], sid, "段决定与布局")
+                end = offset + len(layout["panels"])
+                entry = _production(source, cells[offset:end], layout, seg)
+                _need(entry["heading"] == heading and heading not in headings, sid, "跨段共板或正文错序")
+                headings.add(entry["heading"])
+                summary["production"].append(entry)
+                offset = end
+            _need(offset == len(cells), where, "额外格")
+    return summary
+
+
+def registered_grid(root, project, state, rows, row):
+    from production_decisions import board_duties
+    from production_records import plan_boards
+    from production_validation import board_plan, require_entries
+    kind = row["payload"].get("selection_kind")
+    if kind == "manual_previs":
+        return dict(status="HISTORY_ONLY")
+    if kind not in ("production", "story_deduction"):
+        return dict(status="DIAGNOSTIC_ONLY")
+    scene = row["source_locator"]["path"].split("/")[-2]
+    unit, boards = plan_boards(rows, row["scope"], scene)
+    wl = row["scope"]["workline"]
+    if not any(d["key"] == "storyboard_artifact" for d in state.get("decisions", [])):
+        if any("segment_id" in r["payload"] or "segments" in r["payload"] for r in rows
+               if r["source_locator"]["path"] == row["source_locator"]["path"]):
+            raise ConfigError("BOARD_SCOPE_PENDING", "正式交付缺当前决定")
+        return dict(status="NEEDS_DECISION")
+    _, plan = board_plan(project, state, rows, boards[0])
+    require_entries(plan)
+    duties = {sid: board_duties(project, state, wl, unit, seg, boards)
+              for sid, seg in plan["segments"].items()}
+    summary = panel_delivery(root, boards, plan, duties, rows, state["decisions"])
+    _need(any(row["id"] in item["panels"] for item in summary[kind]), row["id"], "未列入交付")
+    return summary

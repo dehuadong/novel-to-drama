@@ -2,6 +2,8 @@
 
 ## N2D-P11-M07｜分镜与世界状态
 
+按单元和 SEG 逐次核对同版场稿与段计划，段首镜所在场保存唯一制作板，跨场后续镜仍引原场。启用时每场在 storyboard 的 story_deduction 登记 trigger 与 reason。重场、多人互动、点名逐场交剧情格，纯过渡、空镜、无人转场或非触发写具体依据。先列应交再逐段逐场核实交与豁免，漏段回原段，身份与接触变化回原镜，禁止用局部观察抵扣整段。
+
 ### 从实际镜序定段
 
 每个实际入口按 N2D-P11-WORLD-STATE-CONTRACT 复核。场稿在相应镜调度栏列段号与段内序、起点、地标、人物和道具状态、复用或增补依据、固定图号及版次，未确认写待补和责任。机器按 segment_plan 的 spans 逐次定位，多个同状态目标须用该次 span.entry_ref 明确唯一完整 Ref。复核结果见 compile storyboard 的 entries。
@@ -181,7 +183,7 @@
 | **5. 状态与资产** | 以场入口和生效事件推到出口，核同一实例的手位、持有、接稳、松手、落点、伤损及持续效果。遮挡不等于离场。 | 动态状态回分镜主稿。身份、造型、拓扑、材质与风格版本有误，查原件并调用 `visual-asset-prompt-design`，不将动态事实写回母版。 |
 | **6. 术法与特效** | 对照获准能力、施术者、媒介、触发与对象，核形态、尺度、位置、遮挡、环境反馈、持续与终止及风格兼容。 | 静态法阵回资产，动态作用回超自然专业，空间和投影分别回调度与摄影。新增能力、目标或破坏结果交用户。 |
 | **7. 台词、声音与预算** | 核原词、顺序、对象、画内外、演法、气口、发声窗、声源方位、接触反馈与跨镜延续。预算不可写成实测时间码。 | 听戏回表演，镜内时间回逐镜模板，声桥回剪辑。段内同步查 `shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`。后期调用 `audio-editing-design`，声线查 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M01`，逐句配音查 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M02`，音效音乐查 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M03`，声画剪辑与混音查 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04`。 |
-| **8. 面板与映射** | 读 `storyboard-and-previs.md#N2D-P11-M08` 和 `storyboard-and-previs.md#N2D-P11-TPL-PANEL`。按 N2D-P11-T04 的有效决定逐类查 selection_kind 分文件、每文件一条 panel_coverage、每格一条 panel。每格查标识、顺序、source_refs 指向的真实镜、相位或节拍及适用的 projection_ref。 | 人读声明与 JSON 一致，scope_refs 对齐确认范围，文件内来源并集覆盖该范围，每格按自身来源核对，不得越界，不要求单格覆盖全范围。部分选镜不要求全场，单格不能代替缺失范围。一镜多格不等于多镜。错映射回附件，投影回摄影，源镜回分镜。面板不产生切点，无素材不称已验图。 |
+| **8. 面板与映射** | 读 `storyboard-and-previs.md#N2D-P11-M08` 和 `storyboard-and-previs.md#N2D-P11-TPL-PANEL`。按 N2D-P11-T04 的有效决定逐类查 selection_kind 分文件、每文件一条 panel_coverage、每格一条 panel。每格查标识、顺序、source_refs 指向的真实镜、相位或节拍及适用的 projection_ref。 | 人读声明与 JSON 一致，生产板 scope_refs 对齐实际段计划，专项对齐确认范围，文件内来源并集覆盖该范围，每格按自身来源核对，不得越界，不要求单格覆盖全范围。局部诊断线稿部分选镜不要求全场，单格不能代替缺失范围。一镜多格不等于多镜。错映射回附件，投影回摄影，源镜回分镜。面板不产生切点，无素材不称已验图。 |
 | **9. 视频交接** | 查已批准的镜、相位、状态、素材、风格与资产版本、未决项。生成段已规划时核实际覆盖和时间区间，段界不重置状态或改变切点。 | 调用 `shot-prompt-design`，拆段与段间衔接读 `shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`、`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`，模型契约、提示词质量及声音表达读 `shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08` 和当前模型约束。派生错误留在视频任务，源事实错才回相应责任方。 |
 
 ### 汇总、返修与退出

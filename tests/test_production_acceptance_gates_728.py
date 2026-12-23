@@ -300,6 +300,7 @@ class AcceptanceTransitionTests(unittest.TestCase):
         fixture = self.fixture()
         _, state = self.authorized_project(fixture)
         board = board_record()
+        board['data']['story_deduction'] = dict(trigger='非触发', reason='单人放杯，无关系转折')
         board['id'] = 'BOARD-001'
         source = pair(fixture.root, 'P11', 'storyboard', 'p11-storyboard',
                       'SC000001.md', [board], revision='story-r2')
@@ -310,23 +311,26 @@ class AcceptanceTransitionTests(unittest.TestCase):
             'storyboard_artifact': True, 'basis': 'user_confirmed',
             'selections': [{'selection_kind': 'production', 'scope_refs': [target]}]},
             {'project': 'demo', 'workline': 'line-a', 'phase': 'P11', 'revision': 'r2'}))
-        declaration = coverage('production', [target])
-        declaration['data'].update(basis='user_confirmed', decision_ref='D')
+        spans = board['data']['segment_plan'][0]['spans']
+        declaration = coverage('production', [shot(id=x['shot_ref']) for x in spans])
+        declaration['data'].update(basis='user_confirmed', decision_ref='D', segments=[
+            dict(segment_id='SEG000001', revision='story-r2', decision_ref='D', rows=1, columns=2,
+                 panels=['PANEL-2', 'PANEL-3'])])
         declaration['locator']['block'] = 0
-        template = resource('n2d-p11-tpl-panel')['content']
+        template = resource('n2d-p11-tpl-panel')['content'].replace('### ', '### SEG000001 ', 1)
         locator = {'heading': template.splitlines()[0].lstrip('# '), 'block': 1}
         cells = []
-        for n in (2, 3):
-            phase = shot('phase', f'PHASE-{n}')
-            cell = panel(f'PANEL-{n}', 'production', [target, phase],
-                         shot=target['id'], phases=[phase['id']])
+        for n, span in enumerate(spans, 1):
+            cell = panel(f'PANEL-{n+1}', 'production', [shot(id=span['shot_ref'])],
+                         shot=span['shot_ref'], phases=span['phase_refs'])
+            cell['data'].update(segment_id='SEG000001', cell=n, occurrences=[span])
             cell['locator'] = locator
             cell['uses'] = [ref('p11-storyboard', 'BOARD-001', 'story-r2')]
             cells.append(cell)
         artifact = pair(fixture.root, 'P11', 'storyboard_panels', 'panels',
                         'panels/SC000001/production.md', [declaration, *cells])
         doc, records = (fixture.root / artifact[key] for key in ('path', 'record_path'))
-        doc.write_text('## COVERAGE\n覆盖声明：生产故事板，用户确认第二镜。\n\n' + template, encoding='utf-8')
+        doc.write_text('## COVERAGE\n覆盖声明：生产故事板，两镜全交。\n\n' + template, encoding='utf-8')
         machine = json.loads(records.read_text(encoding='utf-8'))
         machine['document']['sha256'] = artifact['sha256'] = digest(doc)
         dump(records, machine)
@@ -372,6 +376,8 @@ class AcceptanceTransitionTests(unittest.TestCase):
                 state['phases'][0].update(lifecycle='accepted', review_status='accepted')
                 state['phases'][1]['revision'] = 'r2'
                 board = board_record()
+                from test_p11_panel_delivery_files import production_pair
+                board['data']['story_deduction'] = dict(trigger='非触发', reason='单人放杯，无关系转折')
                 board['id'] = 'BOARD-001'
                 source = pair(fixture.root, 'P11', 'storyboard', 'p11-storyboard',
                               'SC000001.md', [board], revision='story-r2')
@@ -383,6 +389,10 @@ class AcceptanceTransitionTests(unittest.TestCase):
                     'storyboard_artifact': True, 'basis': 'user_confirmed',
                     'selections': [{'selection_kind': kind, 'scope_refs': targets}]},
                     {'project': 'demo', 'workline': 'line-a', 'phase': 'P11', 'revision': 'r2'}))
+                state['decisions'][-1]['value']['selections'].append(dict(
+                    selection_kind='production', scope_refs=[shot(id=s['shot_id']) for s in board['data']['ordered_shots']]))
+                state['artifacts'].append(production_pair(fixture.root, board['data']['segment_plan'],
+                    ['甲右手放杯，杯底接触桌面。', '杯停在桌面，甲手指松开缩回。']))
                 state_path = fixture.root / 'production-state.json'
                 state_path.write_text(json.dumps(state), encoding='utf-8')
                 protected = [state_path, fixture.root / source['path'], fixture.root / source['record_path']]

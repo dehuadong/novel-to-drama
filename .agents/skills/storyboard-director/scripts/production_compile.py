@@ -399,7 +399,7 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
     from production_project import records, shared_with, build_graph, _declared_refs, is_script_ref
     from production_records import locator_text, digest
     from production_state import inside
-    data, root, rows, diagnostics = records(config, workline, state_override=state_override)
+    data, root, rows, diagnostics = records(config, workline, state_override=state_override, check_panels=kind == "preview")
     matches = [r for r in rows if r["scope"]["workline"] == workline
                and r["source_locator"]["artifact_id"] == artifact and r["id"] == record]
     if len(matches) != 1:
@@ -479,6 +479,15 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
             raise ConfigError("STALE_STYLE_SOURCE",str(r))
         result["style_source"]=style["source_locator"]|style["version"]
         result["style_inheritance_status"]="RECORD_MATCHED"
+    if row["kind"] == "panel":
+        from production_preview import registered_grid
+        result["panel_delivery"] = registered_grid(root, data, state, rows, row)
+        if "production" in result["panel_delivery"]:
+            selected = {pid for k in ("production", "story_deduction")
+                        for sheet in result["panel_delivery"][k] for pid in sheet["panels"]}
+            for issue in diagnostics:
+                if issue.get("id") in selected and issue["code"].startswith("PANEL_STORYBOARD_DEPENDENCY"):
+                    raise ConfigError(issue["code"], str(issue["id"]), diagnostic=issue)
     if kind == "storyboard":
         from production_validation import board_plan
         result["entries"] = board_plan(data,state,rows,row)[1]["entries"]

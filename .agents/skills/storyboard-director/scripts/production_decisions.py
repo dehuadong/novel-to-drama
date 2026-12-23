@@ -282,6 +282,19 @@ def project_readiness(data, state, phase, workline=None):
             "confirmed_spec": {k: spec[k] for k in fields if k not in unresolved}}
 
 
+def panel_methods(value):
+    """The existing user decision may commission local work with production off."""
+    if not isinstance(value, dict):
+        return value
+    enabled = value.get("storyboard_artifact")
+    selections = value.get("selections")
+    if enabled is False and isinstance(selections, list) and any(
+            isinstance(item, dict) and item.get("selection_kind") in ("line_art","action_previs","story_deduction")
+            for item in selections):
+        return True
+    return enabled
+
+
 def board_scope(data, state, wl, unit=None, segment=None):
     """Resolve one existing user choice. Legacy false only waives the P11 panel."""
     target = phase_scope(data, state, "P11", wl)
@@ -313,7 +326,8 @@ def board_scope(data, state, wl, unit=None, segment=None):
             or (production and (value.get("basis") not in ("user_confirmed","user_delegated")
                                 or not value.get("selections")))):
         return dict(status="NEEDS_DECISION", production=None, final_previs=None, decision_id=None)
-    return dict(status="READY", decision_id=selected["decision_id"], production=production, final_previs=previs)
+    return dict(status="READY", decision_id=selected["decision_id"], production=production, final_previs=previs,
+                panel_methods=panel_methods(value))
 
 
 def board_duties(data, state, wl, unit, segment, scenes):

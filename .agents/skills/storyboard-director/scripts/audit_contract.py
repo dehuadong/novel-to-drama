@@ -590,7 +590,7 @@ def replay(report, text, rows, scenes, ctx):
                     if (obj["id"], obj["kind"]) not in actual:
                         finding(report, phase, "MISSING_OBJECT", [tid, obj])
                 context = job.get("context", {})
-                methods, warnings, capacity = assemble(tid, context, data, state, wl)
+                methods, warnings, capacity = assemble(tid, context, data, state, wl, uid)
                 upstream = budget_inputs(rows, job, tid, phase)
                 locators = [r["source_locator"] for r in outputs_for(tid, kinds, rows, context)]
                 budget = estimate(root, source["content"], units, uid, state["range"], methods, upstream, job)

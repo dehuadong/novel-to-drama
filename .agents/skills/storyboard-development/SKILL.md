@@ -7,7 +7,7 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 已建档的制作任务开工及交接前必读 `storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实；缺项回补后回原任务复验。
 
-以用户指定的获准剧本为唯一剧情依据。核对项目、工作线、场次、授权、已验收的上游登记、实际资产与风格版本。不得擅改对白、关系、事件顺序、行动和结果。主产物是逐镜文字分镜，附件按用户决定。未提供的素材只能列作计划，不要求生成媒体。
+以用户指定的获准剧本为唯一剧情依据。核对项目、工作线、场次、授权、已验收的上游登记、实际资产与风格版本。不得擅改对白、关系、事件顺序、行动和结果。正式文字分镜确定段界，启用生产板即逐段制板，剧情格逐场核销。未提供的素材只能列作计划，不要求生成媒体。
 
 直接读剧本时用 `project context --config FILE --workline WORKLINE` 取实际 revision 和 SHA-256，在该产物独立 records JSON 的 `uses` 登记 Ref（scope 为 {project: 实际项目ID}，artifact_id 为 script-input，record_id 为 SCRIPT，revision、sha256 取实际消费值）。间接消费沿 build_dependency 追踪。剧本变化时以 script-input、当前 revision 和 sha256 构造 CHANGE.json，运行 `project affected`。依赖未核实不得称无影响，只有实际复核或修订后才更新消费基线。
 
@@ -61,15 +61,15 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 **交付范围先确认。** 必读 N2D-P11-BOARD-SCOPE，先复用开工决定，核本段适用性后才填 `storyboard_artifact` 和装配条件资源。用户以自然语言选择，无需提供内部编号。
 
 1. 查同工作线、批次、场次及版本的用户决定，适用则复用，纯诊断不重开交付选择。P0-B 只继承用户明确提出的要求，独立任务沿用相同判据。历史缺件、旧布尔值、沉默或缺参数都不是仅文字的决定。
-2. 无决定时，依剧本、节拍、空间与动作说明推荐范围、用途和风险。即使推荐只交文字也要请用户确认。各类可组合，不预设数量或全场覆盖。
-   - 生产故事板核对逐镜画面或选定关键画面，列所选镜头或相位及依据。
-   - 剧情推演格核对因果，列所选节拍与叙事瞬间。
-   - 人工预演附件核对空间、位置或视线风险，列具体问题及相关场、镜、相位。
+2. 无决定时，依剧本、节拍、空间与动作说明推荐范围、用途和风险。即使推荐只交文字也要请用户确认。启用生产板即按同版实际段全量交付，专项委托单列。
+   - 生产故事板每个应交段一张 CLEAN_GRID，按段内每次镜头出现展开，重算段界必重查受影响板和相邻缝。
+   - 剧情推演格按场核对起因、转折和结果，逐场登记触发或免交依据。
+   - 人工预演附件仅查历史，不再新增。空间、位置或视线风险退相应专业复核。
    - 逐镜线稿卡沟通构图与机位，列所选镜头，一镜一卡或按明确目的组合。
    - 动作专项预演核对接触与结果，列关键相位。机制触发不等于已选附件。
 3. 未答或暂缓时不得传默认值，维持 NEEDS_DECISION。在 `open_questions` 记录对象、推荐、范围和恢复条件，续接同一问题。继续不依赖该决定的准备，不交付本任务。
 4. 用户可选文字、采纳推荐、自定组合或明确授权你代选。只执行确认的类型和范围。“都要”仍须逐类确定范围，代选记录授权边界及理由。新批次、工作线、版本变化、扩围、撤回或冲突只重开受影响部分。
-5. 在任务记录和 `state.decisions` 保存 decision_id、key、source=user、evidence、decided_at、revision、scope（project/phase/workline）、value 及场镜版本依据。解决对应未决项。仅文字时 value=false、storyboard_artifact=false，不得有 storyboard_panels。选附件时由实际决定映射 true，value 为 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`。布尔值或资源可读不能代替确认。
+5. 在任务记录和 `state.decisions` 保存 decision_id、key、source=user、evidence、decided_at、revision、scope（project/phase/workline）、value 及场镜版本依据。解决对应未决项。仅文字时 value=false、storyboard_artifact=false，不得有 storyboard_panels。选附件时由实际决定映射 true，value 为 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`。关闭生产板仍有独立专项委托时，同一对象保留 storyboard_artifact:false、basis 与专项 selections，装配时加载专项方法，不重开生产板。布尔值或资源可读不能代替确认。
 
 先按 N2D-P11-M07 从场稿生成唯一段计划并检查五项导演意图，再决定应交附件。关闭两板也要核计划。按每场的剧情转折把节拍落到镜头。先问谁知道什么、做了什么、谁如何反应，再选机位和切点。镜头逐一绑定同名标题，按 N2D-P11-TPL-SHOT 从场头复读到出口。横向设计或授权修订必须回查该实例的实际落栏。诊断与独审保留原结论。
 
@@ -77,13 +77,15 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 涉及切点、组接、反应镜或转场时调用 `editing-and-transition-design`（`editing-and-transition-design/SKILL.md#N2D-P11-EDIT-T01`），局部诊改调用 `editing-and-transition-design`（`editing-and-transition-design/SKILL.md#N2D-P11-EDIT-T02`）。先核相邻镜视线、方向和状态，镜序由导演确认。纯状态登记回 N2D-P11-M07。纯诊断不写回，获准修订按横向调用契约复验并恢复原任务。
 
-选附件才完整读取 `references/storyboard-and-previs.md#N2D-P11-M08`、所选小节、模板及验收要求，按 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE` 核风格。按制作交付契约归档，启用 scene_unit_map 时归入所属集。每类按 selection_kind 分文件，一对 MD/JSON、一条 panel_coverage，每格一条 panel。decision_ref 对应当前 decision_id，basis、selection_kind、scope_refs 与决定逐类精确一致。每格 source_refs 可回查，文件内并集覆盖已选目标。缺依据或范围不一致回确认，缺文件、越界或遗漏均不得交付。
+选附件才完整读取 `references/storyboard-and-previs.md#N2D-P11-M08`、所选小节、模板及验收要求，按 `visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE` 核风格。按制作交付契约归档，启用 scene_unit_map 时归入所属集。每类按 selection_kind 分文件，一对 MD/JSON、一条 panel_coverage，每格一条 panel。decision_ref 对应当前 decision_id，核对 basis 与 selection_kind。生产板 scope_refs 由实际段计划推导，专项按委托范围。每格 source_refs 可回查，文件内并集覆盖已选目标。缺依据或范围不一致回确认，缺文件、越界或遗漏均不得交付。
 
 ### N2D-P11-T05｜专业审查与交接
 
 按 N2D-P11-WORLD-STATE-CONTRACT 从原段和前后入口反查同版场稿、图号和实际提示词。核对前景遮挡、轴线、头肩朝向、双手占用及道具唯一性，复用结论必须说明哪项空间事实相同，缺证退原入口。
 
 必读 N2D-P11-M07 核完整段序、五项意图和关系镜告警。先按 N2D-P11-T01 复核场头来源。只变画幅也须逐镜看起幅、关键相位和终幅，复查框内站位、视线、运动、遮挡、构图与邻镜连续性。保留合法横版人物板和原图号。标出受影响的镜号、相位与生成段，保留旧稿，复核前不交接。局部只回相关对象与方法。
+生产板、剧情格或专项启用时必读 N2D-P11-M08。按段查每格对应的真实画面说明、可见接触与动作结果，按场查剧情格和依据。集档列段、场、应交与实交格数、版式、版次、引用或免交依据，缺项退原场段，修复后复查相邻入口再交下游。
+
 先按 N2D-P11-TPL-SHOT 用 compile storyboard 回读每个正式场文件，再做 P11 阶段 check。逐镜对照画面、原句和听者反应，核回传建议是否解决原问题，分开验附件。失败按场、镜、栏回原任务，修复后重读该场、复核邻镜和已存在的生成段映射。不得借复验修改独审或替用户改选。
 
 必取 `resource n2d-p11-tpl-shot`（N2D-P11-TPL-SHOT），按同版 ordered_shots 核时间窗、场集小计及交接区间。特殊片长诉求保留用户原意，无法兼顾剧情和演法时列出差额与影响交用户决定，不擅改剧本或倒推初始化时长。
