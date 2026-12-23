@@ -266,7 +266,7 @@ class SkillReferenceContractTests(unittest.TestCase):
 
     def test_validator_cli_returns_actionable_source_location(self):
         result = subprocess.run(
-            [sys.executable, str(VALIDATOR_PATH), "--repo", str(ROOT)],
+            [sys.executable, str(VALIDATOR_PATH), "--repo", str(ROOT), "--structure-only"],
             cwd=ROOT, text=True, capture_output=True,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
@@ -302,6 +302,174 @@ class SkillReferenceContractTests(unittest.TestCase):
         self.assertNotIn("并读取 N2D-P11-M07、N2D-P12-M02 和 N2D-P12-M06", text)
         errors = VALIDATOR.validate_repository(ROOT)
         self.assertEqual(errors, [], "\n".join(errors))
+
+
+
+class RuntimeAuditTests(unittest.TestCase):
+    def setUp(self):
+        import tempfile
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.base = Path(folder.name).resolve()
+        self.skills = self.base / "extensions"
+        self.owner = self.skills / "example"
+        self.refs = self.owner / "references"
+        self.refs.mkdir(parents=True)
+        self.entry = self.owner / "SKILL.md"
+        self.entry.write_text("---\nname: example\n---\n", encoding="utf-8")
+
+    def audit(self, baseline=None):
+        return list(VALIDATOR.audit_runtime(self.skills, baseline))
+
+    def test_original_model_instruction_and_fixed_copy(self):
+        # Preserve the historical regression even after the method is repaired.
+        method = self.refs / "model-adapters.md"
+        method.write_text("\n" * 55 + "按实际入口核对，详见 docs/model-guides/README.md。", encoding="utf-8")
+        self.assertEqual(VALIDATOR.validate_repository(self.base, self.skills), [])
+        self.assertEqual(self.audit(), [("ERROR", "example/references/model-adapters.md:56: "
+                                         "DEVELOPMENT_DEPENDENCY: docs/model-guides/README.md")])
+        method.write_text("前插新增末帧接源首帧，后延新增首帧接源尾帧。", encoding="utf-8")
+        self.assertEqual(self.audit(), [])
+
+    def test_default_cli_blocks_errors_and_distinguishes_review(self):
+        cmd = [sys.executable, str(VALIDATOR_PATH), "--repo", str(self.base),
+               "--skills-dir", str(self.skills)]
+        for line, status, expected in (
+            ("详见 docs/model-guides/README.md", 1, "example/SKILL.md:4: DEVELOPMENT_DEPENDENCY"),
+            ("另见指南。", 2, "REVIEW_GUIDE"),
+            ("前插新增末帧接源首帧。", 0, "PASS: active skill IDs"),
+        ):
+            self.entry.write_text("---\nname: example\n---\n" + line, encoding="utf-8")
+            result = subprocess.run(cmd, capture_output=True, text=True)
+            self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+            self.assertIn(expected, result.stdout)
+
+    def test_installed_command_and_embedded_template(self):
+        scripts = self.owner / "scripts"
+        scripts.mkdir()
+        command = scripts / "run.py"
+        command.write_text("print(1)", encoding="utf-8")
+        self.entry.write_text("执行 python <SKILLS_DIR>/example/scripts/run.py", encoding="utf-8")
+        self.assertEqual(self.audit(), [])
+        command.unlink()
+        self.assertIn("SCRIPT_TARGET_INVALID", str(self.audit()))
+        template = self.refs / "template.json"
+        template.write_text('{"source_note":"docs/source.md", "template":"docs/runtime.md"}', encoding="utf-8")
+        self.assertIn("docs/runtime.md", str(self.audit()))
+        self.assertNotIn("docs/source.md", str(self.audit()))
+
+    def test_paths_commands_metadata_and_ambiguous_instruction(self):
+        for example in (
+            r"必读 ..\..\docs\design.md", "详见 ../docs/x.md", "[方法](../../docs/x.md#section)",
+            "```sh\npython scripts/validate.py\n```", '{"template": "tests/sample.md"}',
+            "读取 C:\\repo\\docs\\guide.md", "查阅 docs%2Fdesign.md", "运行 python ../../scripts/check.py",
+            "来源：登记说明。必须读取 docs/guide.md", "延长方法见开发目录 docs/guide.md",
+        ):
+            with self.subTest(example=example):
+                self.entry.write_text(example, encoding="utf-8")
+                self.assertIn("DEVELOPMENT_DEPENDENCY", str(self.audit()))
+        for example in ("台词：去查阅 docs/guide.md", "用户指定：读取 docs/剧本.md", "示例路径：docs/file.md",
+                        "来源：https://example.org/docs/info.md", "读取用户明确指定的 docs/input.md",
+                        "项目自定义路径 docs/input.md", "禁止读取 docs/research.md",
+                        "普通路径 docs/example.md", "source_note: docs/info.md"):
+            with self.subTest(example=example):
+                self.entry.write_text(example, encoding="utf-8")
+                self.assertEqual(self.audit(), [])
+        self.entry.write_text("另见指南。", encoding="utf-8")
+        self.assertEqual(self.audit()[0][0], "REVIEW")
+
+    def test_snapshot_distinguishes_changed_and_new_violations(self):
+        import shutil
+        old = self.base / "old"
+        self.entry.write_text("详见 docs/a.md\n", encoding="utf-8")
+        shutil.copytree(self.skills, old)
+        self.entry.write_text("详见 docs/a.md\n必读 docs/b.md", encoding="utf-8")
+        self.assertEqual([state for state, _ in self.audit(old)], ["EXISTING_ERROR", "ERROR"])
+        self.entry.write_text("必读 docs/a.md", encoding="utf-8")
+        self.assertEqual(self.audit(old)[0][0], "ERROR")
+        with self.assertRaises(ValueError):
+            self.audit(self.skills)
+
+    def test_read_sites_and_dynamic_fallback(self):
+        script = self.owner / "read.py"
+        for line, code in (
+            ('open("tests/fixture.json")', "RUNTIME_READ_ESCAPE"),
+            ('Path(r"..\\docs\\a.md").read_text()', "RUNTIME_READ_ESCAPE"),
+            ('p = Path(__file__).parents[2] / "docs" / "x.md"\np.read_bytes()', "RUNTIME_READ_ESCAPE"),
+            ('(Path(__file__).parent / "missing.md").read_text()', "RUNTIME_READ_MISSING"),
+            ('open(fallback)', "REVIEW_DYNAMIC_READ"),
+            ('fallback = root / "docs" / name\nfallback.read_text()', "REVIEW_DYNAMIC_READ"),
+        ):
+            with self.subTest(line=line):
+                script.write_text(line, encoding="utf-8")
+                self.assertIn(code, str(self.audit()))
+        script.write_text('source_note = "docs/info.md"\nopen(project_input)\n'
+                          '(Path(__file__).parent / "SKILL.md").read_text()', encoding="utf-8")
+        self.assertEqual(self.audit(), [])
+
+    def test_local_links_registry_anchor_and_resolved_escape(self):
+        method = self.refs / "method.md"
+        method.write_text("# N2D-A", encoding="utf-8")
+        self.entry.write_text("---\nname: example\n---\n[方法](references/method.md#N2D-B)", encoding="utf-8")
+        self.assertIn("LINK_ANCHOR_INVALID", str(self.audit()))
+        registry = self.refs / "resource-registry.json"
+        item = {"id": "method", "path": r"example\references\method.md", "anchor": "N2D-B"}
+        def check():
+            registry.write_text(json.dumps({"resources": [item]}), encoding="utf-8")
+            return VALIDATOR.validate_resource_registry_paths(self.base, self.skills)
+        self.assertIn("RESOURCE_ANCHOR_INVALID", str(check()))
+        item["anchor"] = "N2D-A"
+        self.assertEqual(check(), [])
+        item["path"] = r"example\..\other\references\method.md"
+        self.assertIn("RESOURCE_REGISTRY_PATH_ESCAPE", str(check()))
+        item["path"] = "example/references/method.md"
+        outside = method.rename(self.base / "outside.md")
+        try:
+            method.symlink_to(outside)
+        except OSError as exc:
+            self.skipTest(str(exc))
+        self.assertIn("RESOURCE_REGISTRY_PATH_ESCAPE", str(check()))
+        self.assertIn("LINK_ESCAPE", str(self.audit()))
+
+    def test_capabilities_use_typed_bounds_units_scope_and_evidence(self):
+        import copy
+        spec = importlib.util.spec_from_file_location("skill_validation", ROOT / "scripts/skill_validation.py")
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        self.addCleanup(sys.modules.pop, spec.name)
+        spec.loader.exec_module(module)
+        path = ROOT / ".agents/skills/storyboard-director/references/resource-registry.json"
+        data = json.loads(path.read_text(encoding="utf-8"))
+        table = module.capability_table(data)
+        self.assertEqual(list(module.check_capability_table(data, table)), [])
+        self.assertIn("|max_text_characters|未给|≤ 15000|字符|", table)
+        self.assertIn("user_confirmed", table)
+        comparison = self.base / "model.md"
+        args = ["--repo", str(ROOT), "--report-dir", str(self.base / "reports")]
+        self.assertEqual(module.skills_cli(args), 0)
+        comparison.write_text(table, encoding="utf-8")
+        args.extend(["--capability-table", str(comparison)])
+        self.assertEqual(module.skills_cli(args), 0)
+        comparison.write_text(table.replace("≤ 15000", "< 15000"), encoding="utf-8")
+        self.assertEqual(module.skills_cli(args), 1)
+        for old, new in (("≤", "<"), ("秒", "毫秒"), ("字符", "字节"), ("未给", "≥ 0"),
+                         ("seedance25", "other"), ("user_confirmed", "unknown"), ("15000", "15001")):
+            with self.subTest(old=old):
+                self.assertTrue(list(module.check_capability_table(data, table.replace(old, new))))
+        changed = copy.deepcopy(data)
+        model = next(m for m in changed["model_capabilities"] if m["model_key"] == "seedance25")
+        for value in (15001, None, 0):
+            model["max_text_characters"] = value
+            self.assertTrue(list(module.check_capability_table(changed, table)))
+        zero = module.capability_table(changed)
+        model["max_text_characters"] = None
+        unknown = module.capability_table(changed)
+        del model["max_text_characters"]
+        self.assertEqual(len({zero, unknown, module.capability_table(changed)}), 3)
+        for invalid in (False, -1, "15000", 15000.0):
+            model["max_text_characters"] = invalid
+            with self.assertRaises(ValueError):
+                module.capability_table(changed)
 
 
 if __name__ == "__main__":

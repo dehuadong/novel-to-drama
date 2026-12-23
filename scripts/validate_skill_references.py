@@ -2,6 +2,7 @@
 """Validate active skill-ID resource references and parallel-orchestrator boundaries."""
 from __future__ import annotations
 import argparse
+import json
 import re
 from pathlib import Path
 
@@ -110,8 +111,6 @@ def inspect_orchestrator_script(owner, source_path, text):
     return errors
 
 def validate_resource_registry_paths(root: Path, skill_root: Path | None = None):
-    import json
-
     root = root.resolve()
     errors = []
     skill_root = (skill_root or (root / ".agents" / "skills")).resolve()
@@ -121,33 +120,42 @@ def validate_resource_registry_paths(root: Path, skill_root: Path | None = None)
         except (OSError, json.JSONDecodeError) as exc:
             errors.append(f"{display_path(registry, root)}:1: RESOURCE_REGISTRY_INVALID: {exc}")
             continue
-        for index, item in enumerate(payload.get("resources", [])):
-            raw_path = item.get("path")
-            if not isinstance(raw_path, str) or not raw_path:
+        if not isinstance(payload, dict) or not isinstance(payload.get("resources"), list):
+            errors.append(f"{display_path(registry, root)}:1: RESOURCE_REGISTRY_INVALID")
+            continue
+        for index, item in enumerate(payload["resources"]):
+            raw_path = item.get("path") if isinstance(item, dict) else None
+            if not isinstance(raw_path, str) or not raw_path.strip():
+                errors.append(f"{display_path(registry, root)}:resource[{index}]: RESOURCE_PATH_REQUIRED")
                 continue
             if LEGACY_ORCHESTRATOR_NAME in raw_path:
                 errors.append(
-                    f"{registry.relative_to(root)}:resource[{index}]: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE: {raw_path}"
+                    f"{display_path(registry, root)}:resource[{index}]: LEGACY_ORCHESTRATOR_RUNTIME_REFERENCE: {raw_path}"
                 )
-            parts = Path(raw_path).parts
-            if Path(raw_path).is_absolute() or len(parts) < 2 or any(part in ("", ".", "..") for part in parts):
+            raw_path = raw_path.replace("\\", "/")
+            parts = raw_path.split("/")
+            if (re.match(r"^[A-Za-z]:", raw_path) or Path(raw_path).is_absolute()
+                    or len(parts) < 2 or any(part in ("", ".", "..") for part in parts)):
                 errors.append(
-                    f"{registry.relative_to(root)}:resource[{index}]: RESOURCE_REGISTRY_PATH_ESCAPE: {raw_path}"
+                    f"{display_path(registry, root)}:resource[{index}]: RESOURCE_REGISTRY_PATH_ESCAPE: {raw_path}"
                 )
+                continue
+            if parts[1] in {"docs", "tests", ".github"}:
+                errors.append(f"{display_path(registry, root)}:resource[{index}]: DEVELOPMENT_DEPENDENCY: {raw_path}")
                 continue
             owner = (skill_root / parts[0]).resolve()
             try:
                 owner.relative_to(skill_root)
             except ValueError:
                 errors.append(
-                    f"{registry.relative_to(root)}:resource[{index}]: RESOURCE_REGISTRY_PATH_ESCAPE: {raw_path}"
+                    f"{display_path(registry, root)}:resource[{index}]: RESOURCE_REGISTRY_PATH_ESCAPE: {raw_path}"
                 )
                 continue
             skill_file = owner / "SKILL.md"
             match = SKILL_NAME.search(skill_file.read_text(encoding="utf-8")) if skill_file.is_file() else None
             if not match or match.group(1) != parts[0]:
                 errors.append(
-                    f"{registry.relative_to(root)}:resource[{index}]: RESOURCE_SKILL_ID_INVALID: {parts[0]}"
+                    f"{display_path(registry, root)}:resource[{index}]: RESOURCE_SKILL_ID_INVALID: {parts[0]}"
                 )
                 continue
             resolved = (owner / Path(*parts[1:])).resolve()
@@ -155,13 +163,17 @@ def validate_resource_registry_paths(root: Path, skill_root: Path | None = None)
                 resolved.relative_to(owner)
             except ValueError:
                 errors.append(
-                    f"{registry.relative_to(root)}:resource[{index}]: RESOURCE_REGISTRY_PATH_ESCAPE: {raw_path}"
+                    f"{display_path(registry, root)}:resource[{index}]: RESOURCE_REGISTRY_PATH_ESCAPE: {raw_path}"
                 )
                 continue
             if not resolved.is_file():
                 errors.append(
-                    f"{registry.relative_to(root)}:resource[{index}]: MISSING_RESOURCE_REGISTRY_PATH: {raw_path}"
+                    f"{display_path(registry, root)}:resource[{index}]: MISSING_RESOURCE_REGISTRY_PATH: {raw_path}"
                 )
+            elif "anchor" in item and (not isinstance(item["anchor"], str) or not item["anchor"]
+                                       or anchor_count(resolved.read_text(encoding="utf-8"), item["anchor"]) != 1):
+                errors.append(f"{display_path(registry, root)}:resource[{index}]: "
+                              f"RESOURCE_ANCHOR_INVALID: {raw_path}#{item['anchor']}")
     return errors
 
 
@@ -223,22 +235,244 @@ def validate_repository(root: Path, skills_dir: Path | None = None):
         if scripts.is_dir():
             for source in sorted(scripts.rglob("*.py")):
                 errors.extend(inspect_orchestrator_script(
-                    owner, str(source.relative_to(root)), source.read_text(encoding="utf-8")
+                    owner, display_path(source, root), source.read_text(encoding="utf-8")
                 ))
     return errors
+
+
+# Inspect instructions that affect execution, not arbitrary occurrences of a
+# directory name in dialogue, project data or source attribution.
+DEV_PATH = re.compile(
+    r"(?<![\w.-])(?:[A-Za-z]:)?(?:[./\w-]+/)?"
+    r"(?:docs|tests?|\.github|scripts)/(?u:[\w./-]+)", re.ASCII | re.I)
+DIRECTIVE = re.compile(r"方法见|详见|参见|查阅|参照|必读|读取|回读|打开|依据|调用|执行|运行|加载|参考|见\s*[`\[]|"
+                       r"\b(?:read|see|load|run|python3?|cat|source|bash|pwsh)\b", re.I)
+GUIDE = re.compile(r"(?:另见|方法见|详见|参见|查阅|必读|读取|依据).{0,45}(?:外部指南|开发文档|指南\s*§|指南[。！]|指南$)")
+DATA = re.compile(r"^\s*(?:[-*]\s*)?(?:台词|对白|来源|示例路径|用户指定|项目输入|外部材料|source_note|source_url)\s*[:：]")
+LINK = re.compile(r"\]\(<?([^)>]+)>?\)")
+
+
+def inspect_instructions(text, owner, source):
+    from urllib.parse import unquote
+
+    fenced = False
+    for number, raw in enumerate(text.splitlines(), 1):
+        line = unquote(raw).replace("\\", "/")
+        if line.lstrip().startswith(("```", "~~~")):
+            fenced = not fenced
+            continue
+        for clause in re.split(r"[。；;]|[，,](?=\s*(?:必须|再|然后|另|必读|读取))", line):
+            if DATA.match(clause) or not clause.strip() or re.search(r"禁止|不得|无需|不依赖|用户(?:明确)?指定|项目自定义", clause):
+                continue
+            links = LINK.findall(clause)
+            operational = DIRECTIVE.search(clause) or fenced or re.search(
+                r'["\']?(?:template|method|resource|command|resource_path|instruction|prompt|模板|方法|必读资源)["\']?\s*[:=：]', clause)
+            found = False
+            for match in DEV_PATH.finditer(clause):
+                path = match.group().rstrip(".")
+                if not operational and not any(path in link for link in links):
+                    continue
+                # Installed scripts are legitimate. A repository-root command
+                # or a relative traversal outside the owner is not.
+                if "/scripts/" in "/" + path:
+                    if clause[:match.start()].endswith(("<SKILLS_DIR>", "<技能目录>")):
+                        relative = Path(path.lstrip("/"))
+                        package = owner.parent / relative.parts[0]
+                        script = (owner.parent / relative).resolve()
+                        if (".." not in relative.parts and script.is_relative_to(package)
+                                and (package / "SKILL.md").is_file() and script.is_file()):
+                            continue
+                        yield number, "SCRIPT_TARGET_INVALID", path
+                        continue
+                    path = path.removeprefix(owner.name + "/")
+                    if (owner / path).resolve().is_relative_to(owner) and (owner / path).is_file():
+                        continue
+                if "://" in clause and not operational:
+                    continue
+                found = True
+                yield number, "DEVELOPMENT_DEPENDENCY", path
+            if not found and GUIDE.search(clause):
+                yield number, "REVIEW_GUIDE", clause.strip()[:120]
+            for link in links:
+                if "://" in link or link.startswith("#") or DEV_PATH.search(link):
+                    continue
+                filename, _, anchor = link.partition("#")
+                if not filename.endswith(".md"):
+                    continue
+                base = owner if filename.startswith("references/") else source.parent
+                target = (base / filename).resolve()
+                if not target.is_relative_to(owner):
+                    yield number, "LINK_ESCAPE", link
+                elif not target.is_file():
+                    yield number, "LINK_MISSING", link
+                elif anchor.startswith("N2D-") and anchor_count(target.read_text(encoding="utf-8"), anchor) != 1:
+                    yield number, "LINK_ANCHOR_INVALID", link
+
+
+def inspect_reads(text, owner, source):
+    """Resolve simple constant paths at read sites. Flag uncertain fallbacks."""
+    import ast
+
+    try:
+        tree = ast.parse(text)
+    except SyntaxError as exc:
+        yield exc.lineno, "PYTHON_SYNTAX_ERROR", exc.msg
+        return
+    bindings = {"__file__": source}
+    dynamic = set()
+    suspect = re.compile(r"fallback|repo(?:sitory)?_root|__file__|['\"](?:docs|tests|scripts)(?:/|['\"])", re.I)
+
+    def path_of(expr):
+        if isinstance(expr, ast.Constant) and isinstance(expr.value, str):
+            return Path(expr.value.replace("\\", "/"))
+        if isinstance(expr, ast.Name):
+            return bindings.get(expr.id)
+        if (isinstance(expr, ast.Subscript) and isinstance(expr.value, ast.Attribute)
+                and expr.value.attr == "parents" and isinstance(expr.slice, ast.Constant)
+                and type(expr.slice.value) is int):
+            base = path_of(expr.value.value)
+            if base and 0 <= expr.slice.value < len(base.parents):
+                return base.parents[expr.slice.value]
+        if isinstance(expr, ast.Attribute) and expr.attr == "parent":
+            base = path_of(expr.value)
+            return base.parent if base else None
+        if isinstance(expr, ast.Call):
+            if isinstance(expr.func, ast.Name) and expr.func.id == "Path" and expr.args:
+                return path_of(expr.args[0])
+            if isinstance(expr.func, ast.Attribute) and expr.func.attr == "resolve":
+                return path_of(expr.func.value)
+        if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Div):
+            left, right = path_of(expr.left), path_of(expr.right)
+            return left / right if left and right else None
+        return None
+
+    for node in sorted(ast.walk(tree), key=lambda n: getattr(n, "lineno", 0)):
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    bindings[target.id] = path_of(node.value)
+                    if suspect.search(ast.unparse(node.value)):
+                        dynamic.add(target.id)
+                    else:
+                        dynamic.discard(target.id)
+        if not isinstance(node, ast.Call):
+            continue
+        func = node.func
+        if isinstance(func, ast.Attribute) and func.attr in {"open", "read_text", "read_bytes"}:
+            expr = func.value
+        elif isinstance(func, ast.Name) and func.id in {"open", "read", "read_json"} and node.args:
+            expr = node.args[0]
+        else:
+            continue
+        path = path_of(expr)
+        if path is not None:
+            target = (owner / path).resolve()
+            if not target.is_relative_to(owner) or (DEV_PATH.search(path.as_posix()) and not target.is_file()):
+                yield node.lineno, "RUNTIME_READ_ESCAPE", str(path)
+            elif not target.is_file():
+                yield node.lineno, "RUNTIME_READ_MISSING", str(path)
+        elif suspect.search(ast.unparse(expr)) or any(
+                isinstance(part, ast.Name) and part.id in dynamic for part in ast.walk(expr)):
+            yield node.lineno, "REVIEW_DYNAMIC_READ", ast.unparse(expr)
+
+
+INSTRUCTION_FIELD = re.compile(
+    r'"(?:template|method|command|instruction|prompt|resource_path)"\s*:\s*("(?:[^"\\]|\\.)*")')
+
+
+def manifest_instructions(text):
+    """Extract string values without mistaking adjacent JSON provenance for a command."""
+    for match in INSTRUCTION_FIELD.finditer(text):
+        try:
+            value = json.loads(match.group(1))
+        except ValueError:
+            continue
+        yield text.count("\n", 0, match.start(1)) + 1, value
+
+
+def runtime_findings(skills):
+    """Return collection-relative locations, stable across detached installs."""
+    skills = skills.resolve()
+    for entry in sorted(skills.glob("*/SKILL.md")):
+        owner = entry.parent
+        for source in sorted(owner.rglob("*")):
+            if source.suffix not in {".md", ".py", ".sh", ".ps1", ".json", ".yaml", ".yml", ".toml"} or not source.is_file():
+                continue
+            name = source.relative_to(skills).as_posix()
+            if not source.resolve().is_relative_to(owner):
+                yield f"{name}:1: RESOURCE_ESCAPE"
+                continue
+            inspect = inspect_reads if source.suffix == ".py" else inspect_instructions
+            text = source.read_text(encoding="utf-8")
+            if source.suffix == ".json":
+                for number, value in manifest_instructions(text):
+                    for _, code, evidence in inspect_instructions("instruction: " + value, owner, source):
+                        yield f"{name}:{number}: {code}: {evidence}"
+                continue
+            if source.suffix in {".yaml", ".yml", ".toml"}:
+                # Only instruction-bearing fields, never source or project metadata.
+                text = "\n".join(line if re.search(
+                    r'["\']?(?:template|method|command|instruction|prompt|resource_path)["\']?\s*[:=]', line)
+                    else "" for line in text.splitlines())
+            for line, code, evidence in inspect(text, owner, source):
+                yield f"{name}:{line}: {code}: {evidence}"
+
+
+def audit_runtime(skills, baseline=None):
+    """Compare only against an explicit, separate snapshot. Never exempt a file."""
+    from collections import Counter
+
+    previous = Counter()
+    if baseline is not None:
+        if baseline.resolve() == skills.resolve() or not any(baseline.glob("*/SKILL.md")):
+            raise ValueError("expected a separate populated baseline skill collection")
+        previous.update(runtime_findings(baseline))
+    for finding in runtime_findings(skills):
+        name, number, detail = finding.split(":", 2)
+        state = "REVIEW" if detail.startswith(" REVIEW_") else "ERROR"
+        if previous[finding]:
+            old = (baseline / name).read_bytes().splitlines()
+            new = (skills / name).read_bytes().splitlines()
+            if old[int(number)-1] == new[int(number)-1]:
+                previous[finding] -= 1
+                state = "EXISTING_" + state
+        yield state, finding
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--skills-dir", type=Path, help="技能集合目录；默认 <repo>/.agents/skills")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--structure-only", action="store_true", help="仅验原有引用结构，不判运行时自足性")
+    mode.add_argument("--baseline-skills-dir", type=Path, help="独立基线技能快照，仍逐项报告历史问题")
     args = parser.parse_args()
     skills_dir = args.skills_dir.expanduser().resolve() if args.skills_dir else None
     errors = validate_repository(args.repo, skills_dir)
+    if args.structure_only:
+        if errors:
+            print("\n".join(errors))
+            return 1
+        print("STRUCTURE ONLY: active skill IDs, references and anchors valid. Runtime audit not run.")
+        return 0
+    pending = False
+    try:
+        findings = list(audit_runtime(skills_dir or args.repo / ".agents/skills", args.baseline_skills_dir))
+    except ValueError as exc:
+        parser.error(str(exc))
+    for state, finding in findings:
+        if state == "ERROR":
+            errors.append(finding)
+        else:
+            print(state, finding)
+            pending = True
     if errors:
         print("\n".join(errors))
         print(f"FAILED: {len(errors)} skill reference/isolation violation(s)")
         return 1
+    if pending:
+        print("INCOMPLETE: review outstanding runtime dependencies")
+        return 2
     print("PASS: active skill IDs, logical resource references, anchors, and A/B runtime isolation")
     return 0
 
