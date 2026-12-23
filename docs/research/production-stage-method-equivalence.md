@@ -2,7 +2,11 @@
 
 [工单 #971](https://github.com/dehuadong/novel-to-drama/issues/971) · [本仓基线](https://github.com/dehuadong/novel-to-drama/blob/b972eaf555c5787ba363eaecd09bb2bed6443e82/AGENTS.md) · [参照版本](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/short-drama-director/SKILL.md) · [P11/P12 专项提案](https://github.com/dehuadong/novel-to-drama/pull/970) · 2026-12-23
 
+<a id="method-origin"></a>
+
 ## 1. 结论与读法
+
+本专项对标**老李漫剧**，仓库 [lixiaoxiao9888-create/manju-laoli-skill](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/tree/cbc8e437bf3404b8dad4c0694977e1b954f08127)，固定版本 `cbc8e437bf3404b8dad4c0694977e1b954f08127`。第二节按原契约定位任务，第三节链接原方法和脚本。采纳的是具体任务的专业方法。用户对素材用途、声音授权和切点的要求见[素材设计](../implementation/p10-p12-scene-blocking-reference-design.md#materials)，本仓图号、登记、签收和交付职责按本仓设计裁决。三类依据不得相互冒名。开发对照见[专项审查](../audits/skill-system/production-method-traceability.md)。
 
 本仓已有独立的专业方法、逐任务装配、开工与任务级核销。现有证据不足以认定整条生产能力已经等效。最直接的反例是 P12 可以读出两种模型的数值，却仍要求操作者到安装包以外找视频延长方法。另一个反例是 P11 配对文件可以只声明首镜并通过本层检查。前者漏了如何做，后者漏了应交多少。两者都不能靠增加台账勾选修复。
 

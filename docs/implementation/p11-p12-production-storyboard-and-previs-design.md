@@ -214,3 +214,49 @@ shot-prompt-design / N2D-P12-T01 至 N2D-P12-T04 保持同一九标题。精细�
 A9、A10 归新增批一与二的专业回传和板制作，A11 归新增批三，A12、A13 在批三前单独设模型适配工单，批四联合复验。以上均须同步正文、真实装配、检查与负例。模型功能的运行时范围扩展另行批准。
 
 每批独立工单和 PR，附修复前后、实际命令、装配正文定位、同版配对文件、独审与未评项。审批研究和设计不改变运行时，不构成任何实施批次的执行授权。
+
+## 实施工单与专业验收
+
+[专项审查 #995](https://github.com/dehuadong/novel-to-drama/issues/995) · [老李漫剧固定版本与任务](../research/production-stage-method-equivalence.md#method-origin) · [举证方法](../standards/skill-gate-method-collaboration.md#method-proof)
+
+以下条目与上文范围共同使用。原文链接供查证方法来源，本仓取舍和用户决定限定实施边界。每项均从实际消费处反查，保留原有验收项。
+
+<a id="case-980"></a>
+
+### [#980](https://github.com/dehuadong/novel-to-drama/issues/980) E10 · §5.4/A12/A13
+
+对标 [增强条件](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-feed-engine/references/feed-mode-and-gates.md)、[工程转译](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-feed-engine/references/engineering-language-cleanup.md)、[原句差异](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-feed-engine/scripts/script_feed_diff.py)、[预演检查](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-storyboard-engine/scripts/check_p45.py)。借鉴按输入选模式。数值、方向和输出能力来自本仓登记与用户决定，外部示例不能替代授权。
+
+同源前插和后延分别核接点、输出区间和重复帧风险。用两模型登记边界及超一毫秒或一字符做对照，保留 Seedance 2.5 的 15000 字符。错表回登记源重核，未知能力不放行，未授权扩展单列未评。
+
+<a id="case-982"></a>
+
+### [#982](https://github.com/dehuadong/novel-to-drama/issues/982) E03/E08 · 段界
+
+对标 [节拍六列](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-decision-engine/references/emotion-anchor-table.md)、[表演和对白](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-storyboard-engine/references/shot-economy-and-acting.md)。保留动机、转折和听者反应，段界由 P11 确定，供 P12 只读复核。
+
+用长对白追五项意图到重音、听者反应和关系镜，核例外依据。把段缝移到镜内或制造重叠须定位。重划后旧段状态失效，重算受影响段再交生产板。
+
+<a id="case-984"></a>
+
+### [#984](https://github.com/dehuadong/novel-to-drama/issues/984) E09 · 生产板
+
+对标 [分镜板](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-storyboard-engine/references/storyboard-sheet-template.md)、[剪辑门](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-qc-engine/references/editing-transition-gate.md)。保留板格因果和身份连续。生产板按实际段全覆盖，剧情格与局部诊断各自使用。
+
+按 8、7、11 镜三段展开每格，对照 26 镜及动作接触点，交 P12。只交首格、跨段共板或剧情格抵扣均失败。回缺格所在段补画面说明，合并格须有依据且展开不漏镜。
+
+<a id="case-985"></a>
+
+### [#985](https://github.com/dehuadong/novel-to-drama/issues/985) E07/E10 · 逐格入稿
+
+对标 [增强条件](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-feed-engine/references/feed-mode-and-gates.md)、[工程转译](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-feed-engine/references/engineering-language-cleanup.md)、[原句差异](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-feed-engine/scripts/script_feed_diff.py)、[预演检查](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-storyboard-engine/scripts/check_p45.py)。保留画面增强与工程语转译，区分读取板格和实际挂图。
+
+从同一板格写出首态、发起者、受力者、动作、末态和发声窗。核无图、计划、核实和实挂。交换施受者即使镜数不变也退镜行，修复后从实际投喂块反查板格。
+
+<a id="case-987"></a>
+
+### [#987](https://github.com/dehuadong/novel-to-drama/issues/987) E11 · 终稿预演
+
+对标 [增强条件](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-feed-engine/references/feed-mode-and-gates.md)、[工程转译](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-feed-engine/references/engineering-language-cleanup.md)、[原句差异](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-feed-engine/scripts/script_feed_diff.py)、[预演检查](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-storyboard-engine/scripts/check_p45.py)。保留预演反查，按终稿段集和实际景别核覆盖，不复用过期附件。
+
+从末段投喂块反查预演分页与合镜理由。改景别仍沿用旧格、漏末段均失败。回原段修预演，重核跨稿及总审，只读检查不得改稿。
