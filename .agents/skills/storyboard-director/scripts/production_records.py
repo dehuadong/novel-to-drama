@@ -1181,12 +1181,12 @@ def publish_pairs(config_path, new, staging, apply=False):
                               if item["lifecycle"] == "accepted"
                               and old_phases.get(item["phase"], {}).get("lifecycle") != "accepted"]
             if newly_accepted:
-                from production_validation import phase_acceptance_failures, acceptance_failure_detail
+                from production_validation import phase_acceptance_failures, acceptance_error
                 failures = []
                 for accepted_phase in newly_accepted:
                     failures.extend(phase_acceptance_failures(stage / path.name, data, new, accepted_phase))
                 if failures:
-                    fail("ACCEPTANCE_GATE_FAILED", acceptance_failure_detail(failures))
+                    raise acceptance_error(failures)
             verify_figure_history(root, old["artifacts"], stage, new["artifacts"])
             # Validate every workline using a config located in the staged root.
             # Absolute read-only script refs remain identical; temporarily validate

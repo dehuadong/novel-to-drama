@@ -446,10 +446,9 @@ def main(argv=None):
                             d["code"] for d in integrated["diagnostics"]
                             if d.get("severity", "error") == "error"))
             else:
-                from production_package import apply_project_index_diagnostics, validate_package
+                from production_package import apply_project_index_diagnostics, require_valid_package, validate_package
                 validation = validate_package(data)
-                if validation["status"] == "ERROR":
-                    raise ConfigError("PACKAGE_STRUCTURE_INVALID", ", ".join(d["code"] + "@" + d.get("location", "") for d in validation["diagnostics"] if d["severity"] == "error"))
+                require_valid_package(validation, units=data.get("unit_ids"))
                 if data.get("project_index_diagnostics"):
                     validation = apply_project_index_diagnostics(
                         validation, data.get("project_index_diagnostics"))

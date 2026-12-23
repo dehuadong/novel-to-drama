@@ -266,7 +266,27 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.data, self.project_root, self.rows, self.project_diagnostics = records(self.config, "line-a")
         self.segment = segment
 
-    def test_p14_package_consumes_all_production_source_families(self):
+    def _second_delivery_segment(self, state):
+        # Keep each segment's plan, prompt and preview independently addressable.
+        for art in state["artifacts"]:
+            if art["phase_anchor"] != "N2D-P12":
+                continue
+            raw = (self.root / art["record_path"]).read_text(encoding="utf-8")
+            records = json.loads(raw)["records"]
+            md = (self.root / art["path"]).read_text(encoding="utf-8")
+            def second(text):
+                return text.replace("SEG000001", "SEG000002").replace("REFPLAN-001", "REFPLAN-002")
+            records.append(json.loads(second(json.dumps(records[0]))))
+            continuation = second(md[md.index("## SEG000001"):])
+            continuation = (continuation.replace("右手持杯", "杯留在桌面，右手已松开")
+                            .replace("把杯放向桌面", "抬眼望向西窗")
+                            .replace("松手，杯落桌", "抬眼，杯留在原处")
+                            .replace("室内环境声与杯底轻响同步", "室内环境声持续"))
+            md += "\n" + continuation
+            art.update(_write_pair(self.root, "P12", art["kind"], art["artifact_id"],
+                                   Path(art["path"]).name, records, md, art["revision"]))
+
+    def _delivery_fixture(self, double=False):
         from test_production_layout_v2 import digest
         state_path=self.root/"production-state.json"
         state=json.loads(state_path.read_text())
@@ -279,6 +299,9 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             "rights_status":"unknown","sound_event_ref":ref("p13-audio","audio-r1","SOUND-001")})
         state["artifacts"].append(pair(self.root,"P13","audio_editing_plan","p13-audio",
             "SC000001-audio.md",[sound,cue],revision="audio-r1"))
+        if double:
+            state["artifacts"] = [a for a in state["artifacts"] if a["workline"] == "line-a"]
+            self._second_delivery_segment(state)
         state_path.write_text(json.dumps(state))
         _,_,rows,_=records(self.config,"line-a")
         by_id={r["id"]:r for r in rows}
@@ -301,6 +324,24 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             return subprocess.run([sys.executable,str(ROOT/".agents/skills/storyboard-director/scripts/production.py"),
                 "compile","package","--config",str(self.config),"--workline","line-a",
                 "--artifact","delivery","--record","MANIFEST"],capture_output=True,text=True)
+        if double:
+            review = rec("REVIEW", "delivery_review", {
+                "manifest_ref": ref("delivery", "r1", "MANIFEST"),
+                "review_status": "needs_user_review", "items": []})
+            state["artifacts"].append(pair(self.root, "P14", "delivery_review", "review", "review.md", [review]))
+            for key in ("PREVIS-SEG000001", "REFPLAN-002", "SEG000002", "PREVIS-SEG000002"):
+                row = by_id[key]
+                item = {"scope": row["scope"], "artifact_id": row["source_locator"]["artifact_id"],
+                        "record_id": key, **row["version"]}
+                refs.append(item)
+                targets.append(key)
+                data["coverage"]["target_map"][key] = [item]
+        return data, invoke, by_id
+
+    def test_p14_package_consumes_all_production_source_families(self):
+        data, invoke, by_id = self._delivery_fixture()
+        refs = data["artifact_refs"]
+        targets = data["coverage"]["expected_target_ids"]
         missing = invoke()
         self.assertNotEqual(missing.returncode, 0)
         self.assertIn("P14_UNMAPPED_DELIVERY_TARGET", missing.stdout)
@@ -336,6 +377,105 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         partial=invoke()
         self.assertEqual(partial.returncode,2,partial.stdout)
         self.assertEqual(json.loads(partial.stdout)["result"]["acceptance_status"],"NOT_ACCEPTED")
+
+    def test_delivery_continuity_survives_registration_and_signoff(self):
+        from unittest.mock import patch
+        from production_compile import compile_registered
+        from production_package import validate_package
+        data, invoke, _ = self._delivery_fixture(double=True)
+        nodes = [r for r in data["artifact_refs"] if r["record_id"].startswith("SEG")]
+        left, right = nodes
+        edge = {"id": "B1", "from_ref": left, "to_ref": right, "kinds": ["hard_cut"],
+                "exit": "甲松手，杯落桌。", "entry": "杯留在桌上，甲右手已松开。",
+                "allowed_changes": ["抬眼"], "text_evidence": "前段放杯，后段抬眼，不重放落杯。",
+                "wiring_evidence": "两段都用图1确定甲的面貌。",
+                "judgment": "needs_review", "sound_bridge": {"required": False}}
+        review = {"ordered_nodes": nodes, "pairs": [edge]}
+        data["continuity_review"] = review
+        cli = [sys.executable, str(ROOT / ".agents/skills/storyboard-director/scripts/production.py")]
+
+        def command(*args):
+            run = subprocess.run([*cli, *map(str, args)], capture_output=True, text=True)
+            return json.loads(run.stdout)
+
+        good = invoke()
+        self.assertEqual(good.returncode, 0, good.stdout)
+        with patch("production_package.validate_package", wraps=validate_package) as validate:
+            result, _ = compile_registered("package", self.config, "line-a", "delivery", "MANIFEST")
+        direct = validate.call_args.args[0]
+        self.assertEqual(direct["continuity_review"], review)
+        blocks = {item["ref"]["record_id"]: item["execution_text"]
+                  for item in direct["ordered_batches"][0]["artifact_refs"]}
+        self.assertIn("松手，杯落桌", blocks["SEG000001"])
+        self.assertIn("抬眼，杯留在原处", blocks["SEG000002"])
+        self.assertEqual(result["acceptance_status"], "NOT_ACCEPTED")
+        self.assertEqual(result["package_validation"]["status"], "OK")
+        direct["unit_ids"] = data["unit_ids"]
+        source = self.root / "direct.json"
+
+        def check_issue(diag, code):
+            self.assertEqual(diag["gate_id"], "P14-DELIVERY-PACKAGE-RELEASE")
+            self.assertEqual(diag["responsible_owner"], "ai-production-prompt-development")
+            self.assertEqual(diag["unit_ids"], ["SC000001"])
+            cause = next(item for item in diag["causes"] if item["code"] == code)
+            self.assertTrue(cause["location"].startswith("continuity_review"))
+            if code == "CONTINUITY_REVIEW_REQUIRED":
+                self.assertEqual(set(cause["segment_ids"]), {"SEG000001", "SEG000002"})
+            if code.startswith("BOUNDARY_"):
+                self.assertEqual({cause["left"], cause["right"]}, {"SEG000001", "SEG000002"})
+
+        def check_release(code):
+            phase = command("check", "--config", self.config, "--workline", "line-a", "--phase", "P14")
+            gate = next(c for c in phase["result"]["checks"] if c["id"] == "P14_DELIVERY_PACKAGE")
+            self.assertEqual(gate["status"], "FAIL" if code else "PASS")
+            if code:
+                check_issue(gate["diagnostic"], code)
+            state = self.root / "production-state.json"
+            frozen = state.read_bytes()
+            candidate = json.loads(frozen)
+            candidate["phases"][-1].update(lifecycle="accepted", review_status="accepted")
+            request = self.root / "candidate.json"
+            request.write_text(json.dumps(candidate), encoding="utf-8")
+            with tempfile.TemporaryDirectory() as stage:
+                for extra in ([], ["--staging-dir", stage]):
+                    response = command("update-state", "--config", self.config,
+                                       "--input", request, "--apply", *extra)
+                    # Other approvals are deliberately absent in this synthetic project.
+                    self.assertEqual(response["code"], "ACCEPTANCE_GATE_FAILED", response)
+                    if code:
+                        check_issue(response["diagnostics"][0], code)
+                    else:
+                        self.assertFalse(response.get("diagnostics"))
+                        self.assertIn("USER_DECISION_RECORD_REQUIRED", response["message"])
+                    self.assertEqual(state.read_bytes(), frozen)
+
+        for code, bad in (
+            ("CONTINUITY_REVIEW_REQUIRED", None),
+            ("CONTINUITY_ORDER_REQUIRED", {}),
+            ("INVALID_CONTINUITY_REVIEW", []),
+            ("BOUNDARY_PAIR_MISSING", dict(review, pairs=[])),
+            ("BOUNDARY_PAIR_DUPLICATE", dict(review, pairs=[edge, dict(edge, id="B2")])),
+            ("BOUNDARY_PAIR_NOT_ADJACENT", dict(review, ordered_nodes=[right, left])),
+            ("BOUNDARY_ENDPOINT_VERSION_MISMATCH", dict(review, pairs=[dict(edge, to_ref=dict(right, revision="old"))])),
+            (None, review),
+        ):
+            with self.subTest(code=code):
+                for payload in (direct, data):
+                    if bad is None:
+                        payload.pop("continuity_review", None)
+                    else:
+                        payload["continuity_review"] = bad
+                source.write_text(json.dumps(direct), encoding="utf-8")
+                raw = command("compile", "package", "--input", source)
+                registered = json.loads(invoke().stdout)
+                for output in (raw, registered):
+                    if code:
+                        self.assertEqual(output["status"], "ERROR")
+                        check_issue(output["diagnostics"][0], code)
+                    else:
+                        self.assertEqual(output["status"], "OK", output["diagnostics"])
+                        self.assertEqual(output["result"]["acceptance_status"], "NOT_ACCEPTED")
+                check_release(code)
 
     def test_image_cli_project_reference_and_output_protection(self):
         from production_templates import compile_template

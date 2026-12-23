@@ -215,9 +215,12 @@ def package_release_checks(config_path, data, workline, phase, *, state=None):
                                            row["source_locator"]["artifact_id"], row["id"],
                                            state_override=state)
         except (ValueError, KeyError, TypeError) as exc:
+            from production_gate_contract import enrich_envelope
+            diagnostic = {"code": getattr(exc, "code", "PACKAGE_STRUCTURE_INVALID"),
+                          "detail": str(exc), **getattr(exc, "diagnostic", {})}
+            enrich_envelope([diagnostic])
             checks.append({"id": "P14_DELIVERY_PACKAGE", "status": "FAIL", "record_id": row["id"],
-                           "diagnostic": {"code": getattr(exc, "code", "PACKAGE_STRUCTURE_INVALID"),
-                                          "detail": str(exc)}})
+                           "diagnostic": diagnostic})
             continue
         diagnostics = result.get("diagnostics", [])
         if diagnostics:
@@ -593,6 +596,17 @@ def phase_acceptance_failures(config_path, data, state, phase):
             failures.append({"phase": phase, "workline": workline, "code": "ACCEPTANCE_GATE_FAILED",
                              "checks": failed})
     return failures
+
+
+def acceptance_error(failures):
+    from production_state import ConfigError
+    # The short summary truncates long check lists. Preserve package evidence
+    # even when earlier phase prerequisites already occupy the first 12 slots.
+    packages = [dict(item["diagnostic"], workline=failure["workline"], record_id=item.get("record_id"))
+                for failure in failures for item in failure["checks"]
+                if item["id"] == "P14_DELIVERY_PACKAGE" and item.get("diagnostic")]
+    return ConfigError("ACCEPTANCE_GATE_FAILED", acceptance_failure_detail(failures),
+                       diagnostic={"diagnostics": packages} if packages else {})
 
 
 def acceptance_failure_detail(failures):

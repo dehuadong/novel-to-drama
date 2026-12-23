@@ -72,6 +72,8 @@
 
 按批准的镜序与生成段顺序列出 `continuity_review.ordered_nodes`（canonical segment refs），再为每相邻两项提交一条 `pairs` 记录；不能按文件名或段号排序。一个位置同时跨镜、跨段或跨集时，把重合证据写在同一 `kinds` 数组中，不重复计边界。
 
+登记交付时将同一份复核对象写入 delivery_manifest 的 continuity_review，直接编译时放在输入顶层。单段不补虚构边。多段缺复核时回原单元补核，空对象、错序、缺边、重边或过期引用按具体位置修正。按左右段核对同版出口、入口、正文和接线，声桥有误时反查声音源。保留原稿与历史决定，修正后重跑原单元交付检查和签收。结构通过只证明复核证据可读、可核。
+
 每对必须有 `id`、`from_ref`、`to_ref`、`kinds`、`exit`（出口事实）、`entry`（入口事实及允许变化）、`allowed_changes`、`text_evidence`、`wiring_evidence`、`judgment` 与 `sound_bridge`。`kinds` 使用 same_shot_split、hidden_seam、reaction_cut、scene_change、episode_recap_then_scene、hard_cut；`judgment` 使用 passed、needs_review、not_verified。文字歧义必须待复核，不能由关键词自动通过；机械通过的 `passed` 仍只是提出的复核判断，不等于专业或媒体验收。
 
 `sound_bridge` 是 `{"required": false}` 时明确不用声桥／合法硬切；`{"required": true, "edit_link_ref": <`audio-editing-design` edit_link Ref>}` 时，链接必须解析到两端正是本对的 `audio-editing-design` edit_link，且该记录的 `bridge` 通过 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M04` 的结构校验。缺端给出 BOUNDARY_ENDPOINT_MISSING；无匹配版给出 BOUNDARY_ENDPOINT_VERSION_MISMATCH；顺序不邻接、漏对或重复给 BOUNDARY_PAIR_NOT_ADJACENT／BOUNDARY_PAIR_MISSING／BOUNDARY_PAIR_DUPLICATE；指定声桥解析失败或两端不符给 BOUNDARY_SOUND_BRIDGE_BROKEN。跨 UNIT 两端均须 pin 实际 revision；范围外前件未提供时标依赖，不把边界记为已核。
@@ -139,6 +141,8 @@
 
 
 ### 完整交付包的机械汇编
+
+多段汇编前必读本文件 N2D-P14-M02 的成对边界复核。按单元和左右段定位失败项，包级错误查清单与分段证据，声音源错误回声音设计。
 
 需要跨批次、跨阶段汇编时，调用制作总控的登记编译入口：
 
