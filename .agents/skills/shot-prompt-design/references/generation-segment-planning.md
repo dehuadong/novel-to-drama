@@ -6,6 +6,10 @@
 ## 职责
 必读 storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-M07。只读同版 segment_plan，按单元、段号、段内序将 spans 逐项转到 generation_segment.ordered_spans 与 shot_map，plan_revision 引用源段修订。核每次出现的源镜、相位、区间及出入口。缺段、旧版或无法容纳时先核能否只修正文，必须改段则回 storyboard-development/SKILL.md#N2D-P11-T04，重读新段与相邻缝后从原位置续接；不把每个镜头强制变成独立提示词。生成段可包含单镜、多镜、一个镜头的多个相位，或在必要时拆分单镜内部的可执行区间。段记录必须引用`storyboard-development`入口/出口状态；段本地、全片故事、源分镜及剪辑区间使用不同domain，不得混用。划分依据是叙事节拍、动作/对白容量、空间与状态交接、模型适配能力及后期剪辑意图。
 
+先按工作线、单元、段和当前修订核实开工决定。缺决定、撤回或范围不明退回总控核定，不能凭缺图免板。逐段从 segment_plan 展开 spans，按次序在 ordered_spans 给每次出现唯一 span_id，核源镜号、镜内起止毫秒、相位顺序、入口出口与段缝。跨场读首镜场所存段板，逐镜仍回所属场。镜内拆分、获准重叠与复用保留各自区间和目的，本地时窗另算。再由 shot_map 对照实际镜号、连续时码及景别。不得以镜号集合或镜数相等代替逐次核对。
+
+有生产板时必读 `shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03`，合并格逐镜展开。合法免板沿 ordered_spans 与 shot_map 直接转镜行，接线说明保留生效决定及段例外理由，panel_map 留空。旧文字范围只约束相应生产板。免板不减镜、不改对白或终稿预演职责。源相位缺失退回分镜，段界变化后重读新板、重新接线并复验邻缝。
+
 ## 输入与输出
 输入：`storyboard-development`场/节拍/镜/相位版本、状态入口/出口、`visual-asset-prompt-design`资产及风格版本、有效模型适配、剧本对白定位。
 输出：生成段映射、段内ordered_spans、全片计划时间映射、剪辑边界意图、对白/动作/声音并行预算及风险说明。

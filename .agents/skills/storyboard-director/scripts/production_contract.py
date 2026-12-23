@@ -191,9 +191,14 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
                               "actual": "交付/00_立项包.md", "status": "PENDING" if result["estimate"] else "CHECKED", "script": "audit_contract.plan"}]
         return
     if tid == "N2D-P10-T05":
+        panel_files = {a["artifact_id"] for a in state["artifacts"]
+                       if a["workline"] == wl and a["kind"] == "storyboard_panels"}
         for row in rows:
             if row["kind"] == "inventory":
                 for figure in row["payload"]["image_figures"]:
+                    ref = figure["image_target_ref"]
+                    if ref["scope"]["workline"] == wl and ref["artifact_id"] in panel_files:
+                        continue
                     if figure["state"] == "active":
                         expected.setdefault(figure["image_target_ref"]["record_id"],
                                             ("image_target", "图" + str(figure["figure_number"])))

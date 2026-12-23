@@ -484,8 +484,7 @@ class SourceCoverageTests(unittest.TestCase):
         self.state["decisions"].extend([
             user_decision("scope","scope",scope,dict(project,revision="script-r1")),
             user_decision("permit","authorization","制作批准",project),
-            user_decision("model","video_model",model,project),
-            user_decision("panel","storyboard_artifact",False,dict(project,phase="P11",workline=WL))])
+            user_decision("model","video_model",model,project)])
         self.config.write_text(json.dumps(self.data))
         self.save()
 

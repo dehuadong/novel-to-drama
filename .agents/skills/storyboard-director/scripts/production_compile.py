@@ -257,6 +257,7 @@ def consume_plan(segment, sid, scope, data, state, rows):
                    if c["entry_span_id"] == span["span_id"] and c["scene_id"] == entry["scene_id"]]
         if len(matches) != 1 or matches[0]["entry_white_ref"] != entry["ref"]:
             raise ConfigError("WHITE_BLOCK_ENTRY_STATE_MISMATCH", f"{sid} {span['span_id']}")
+    return sources, authorized
 
 
 def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *, decisions=None, state=None):
@@ -332,12 +333,12 @@ def registered_video_payload(row, rows, data, prompt, index_diagnostics=None, *,
             raise ConfigError("P11_SHOT_INTERVAL_MISMATCH",span["shot_ref"])
         if not set(span.get("phase_refs",[])) <= set(shot["phase_ids"]):
             raise ConfigError("P11_PHASE_MISMATCH",span["shot_ref"])
-    consume_plan(segment, row["id"], row["scope"], data, state, rows)
+    boards, plan = consume_plan(segment, row["id"], row["scope"], data, state, rows)
     diagnostics = validation["diagnostics"] + [d for d in capacity["diagnostics"] if d not in validation["diagnostics"]]
     for item in source_check["diagnostics"]:
         if item not in diagnostics:
             diagnostics.append(item)
-    return {"coverage":validation["coverage"],"cross_stage":{"status":source_check["status"],"coverage":source_check["coverage"]},"capacity_match":capacity,"capacity_gate":capacity_gate(capacity),"adapter_selection":{k:v for k,v in selection.items() if k!="capabilities"},"diagnostics":diagnostics}
+    return {"board_context": (boards, plan), "coverage":validation["coverage"],"cross_stage":{"status":source_check["status"],"coverage":source_check["coverage"]},"capacity_match":capacity,"capacity_gate":capacity_gate(capacity),"adapter_selection":{k:v for k,v in selection.items() if k!="capabilities"},"diagnostics":diagnostics}
 
 
 def image_figures(rows, workline):
@@ -399,7 +400,7 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
     from production_project import records, shared_with, build_graph, _declared_refs, is_script_ref
     from production_records import locator_text, digest
     from production_state import inside
-    data, root, rows, diagnostics = records(config, workline, state_override=state_override, check_panels=kind == "preview")
+    data, root, rows, diagnostics = records(config, workline, state_override=state_override, check_panels=kind in ("preview", "video"))
     matches = [r for r in rows if r["scope"]["workline"] == workline
                and r["source_locator"]["artifact_id"] == artifact and r["id"] == record]
     if len(matches) != 1:
@@ -422,7 +423,8 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
     relevant=[r for r in rows if (r["scope"]["workline"],r["id"]) in closure]
     ids={r["id"] for r in relevant}
     blocking=[d for d in diagnostics if d.get("id") in ids and d["code"] in
-              ("CROSS_WORKLINE_REFERENCE","UNRESOLVED_REFERENCE","STALE_REFERENCE","REFERENCE_ARTIFACT_MISMATCH","AMBIGUOUS_REFERENCE")]
+              ("CROSS_WORKLINE_REFERENCE","UNRESOLVED_REFERENCE","STALE_REFERENCE","REFERENCE_ARTIFACT_MISMATCH","AMBIGUOUS_REFERENCE",
+               "PANEL_STORYBOARD_DEPENDENCY_INVALID","PANEL_STORYBOARD_DEPENDENCY_MISSING")]
     if blocking:
         raise ConfigError("UNVERIFIED_PROJECT_REFERENCES",str(blocking))
     from production_state import read_script
@@ -496,7 +498,8 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
                                                decisions=state.get("decisions", []), state=state))
         from production_video import validate_registered_delivery
         result["p12_contract"] = validate_registered_delivery(
-            root, data, state, workline, row, prompt, rows, script_record.get("content"))
+            root, data, state, workline, row, prompt, rows, script_record.get("content"),
+            board_context=result.pop("board_context"))
     if kind == "audio":
         from production_audio import validate_audio_sources
         p13_rows = [r for r in rows if r.get("kind") in

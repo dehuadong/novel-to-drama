@@ -732,6 +732,17 @@ def validate_data(kind, data, record_id=None):
             fail("DELIVERY_COVERAGE_MISMATCH",data["coverage"])
     elif kind == "reference_plan":
         ref(data["segment_ref"])
+        mapping = data.get("panel_map", [])
+        if not isinstance(mapping, list):
+            fail("P12_PANEL_FEED_INVALID", "panel_map")
+        for link in mapping:
+            exact(link, "panel_ref span_id local_shot_number duty", "panel_map")
+            ref(link["panel_ref"])
+            if any(not isinstance(link[k], str) or not link[k].strip() or link[k] in ("无", "待补", "照板生成")
+                   for k in ("span_id", "duty")):
+                fail("P12_PANEL_FEED_INVALID", link)
+            if type(link["local_shot_number"]) is not int or link["local_shot_number"] < 1:
+                fail("P12_PANEL_FEED_INVALID", link)
         for code, detail in extension_plan_problems(data["reference_plan"]):
             fail(code, detail)
         for item in data["reference_plan"]:
@@ -1327,7 +1338,13 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
         if owner["kind"] == "inventory":
             for item in p["image_figures"]:
                 if item["state"] == "active":
-                    resolve(item["image_target_ref"], owner, {"image_target", "panel"})
+                    target = resolve(item["image_target_ref"], owner, {"image_target", "panel"})
+                    if target["kind"] == "panel":
+                        panel = target["payload"]
+                        if (target["scope"] != owner["scope"] or panel.get("selection_kind") != "production"
+                                or panel.get("cell") != 1 or not panel.get("segment_id")
+                                or target["version"]["revision"] != item["image_target_ref"]["revision"]):
+                            fail("P12_PANEL_FEED_INVALID", item)
         elif owner["kind"] == "reference_plan":
             inv = by_line.get(wl)
             figures = {i["figure_number"]: i for i in inv["payload"]["image_figures"]} if inv else {}

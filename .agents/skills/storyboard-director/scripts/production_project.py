@@ -428,6 +428,7 @@ def build_refs(row):
         refs.extend(item["identity_ref"] for item in white.get("occupants", [])
                     if isinstance(item, dict) and isinstance(item.get("identity_ref"), dict))
     if row["kind"] == "reference_plan":
+        refs.extend(link["panel_ref"] for link in payload.get("panel_map", []))
         refs.extend(item["ref"] for item in payload.get("reference_plan",[]) if isinstance(item,dict) and isinstance(item.get("ref"),dict))
     if row["kind"] == "generation_segment":
         segment = payload.get("segment", payload)

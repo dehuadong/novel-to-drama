@@ -1,0 +1,326 @@
+"""Registered source -> sheet -> wiring -> actual prompt, with no platform calls."""
+import hashlib
+import json
+import unittest
+
+import test_p11_panel_delivery_files as grids
+import test_p12_deliverable_contract as delivery
+from test_p12_deliverable_contract import ref, WL, PROJECT
+from test_production_acceptance_gates_728 import user_decision
+from production_compile import compile_registered
+from production_state import Error
+
+SID = "SEG000001"
+TITLE = SID + "｜夜渡茶棚"
+DUTIES = ["林晚开口，周砚收步", "周砚悬手，林晚停手"]
+
+
+def setup_feed(t):
+    t.setUp()
+    t.state["decisions"][-1] = user_decision("D", "storyboard_artifact", dict(
+        storyboard_artifact=True, basis="user_confirmed", selections=[dict(selection_kind="production",
+        scope_refs=[dict(kind="shot", id="SC000001-SH0001")])]),
+        dict(project=PROJECT, workline=WL, phase="P11"))
+    config = json.loads(t.config.read_text())
+    config["scope"]["authorization_note"] = "approved"
+    config["production_spec"]["video_model"] = dict(model_key="seedance25", source="default_execution_path",
+                                                   policy_ref="seedance25-v1", authorization_id="grant")
+    t.config.write_text(json.dumps(config))
+    t.state["decisions"].insert(0, user_decision("grant","authorization","approved",{"project":PROJECT}))
+    t.rewrite("p11-board", mutate=lambda o:o["records"][0]["data"].update(
+        story_deduction=dict(trigger="非触发", reason="短问答，无调度转折或点名")))
+    plan = json.loads((t.root/t.artifact("p11-board")["record_path"]).read_text())["records"][0]["data"]["segment_plan"]
+    art = grids.production_pair(t.root, plan, [
+        "中景，西侧林晚抬眼松手，北门进来的周砚沿桌东侧走近，听她开口收步",
+        "中近景，周砚垂眼避开她，右手伸向合拢的账簿又停住，前景林晚停手"])
+    t.state["artifacts"].append(art)
+    def locate(o):
+        for cell in o["records"][1:]:
+            cell["uses"] = [ref("p11-board","BOARD")]
+            cell["locator"]["heading"] = TITLE
+    body = (t.root/art["path"]).read_text().replace("放杯","夜渡茶棚").replace(
+        "图2甲与图4茶杯","图2林晚、图3周砚与图4账簿").replace(
+        "人物居左，桌面在右，侧面固定中景，杯与手无遮挡","南侧固定，林晚居左，账簿只有一本，手无遮挡")
+    t.rewrite("grids", md_text=body, mutate=locate)
+    links = [dict(panel_ref=ref("grids",f"GRID-{i}"), span_id=f"SP{i}",
+                  local_shot_number=i, duty=d) for i,d in enumerate(DUTIES,1)]
+    t.rewrite("p12-wiring", md_text=t.md_text("p12-wiring")+"\n"+"".join(
+        f"逐格承接｜{TITLE}｜第{i}格｜镜头{i}｜{d}｜无图\n" for i,d in enumerate(DUTIES,1)),
+        mutate=lambda o:o["records"][0]["data"].update(panel_map=links))
+    t.rewrite("p12-video", md_text=t.md_text("p12-video").replace(
+        "双手轻收","捏住桌沿，开口时松手").replace("克制而急切","低声急问，总算二字稍重").replace(
+        "压下声音，沉稳地","压低声音，雨字略重，平静地").replace("周砚保持闭口","周砚保持闭口，最后0.4秒手悬而不落"))
+
+
+class PanelFeed(unittest.TestCase):
+    def setUp(self):
+        self.t = delivery.P12DeliverableContractTests()
+        self.addCleanup(self.t.doCleanups)
+        setup_feed(self.t)
+
+    def compile(self):
+        return compile_registered("video", self.t.config, WL, "p12-video", SID)[0]
+
+    def test_panel_feed(self):
+        contract = self.compile()["p12_contract"]
+        feed = contract["panel_feed"]
+        self.assertEqual(feed["media"], "无图")
+        self.assertEqual([x["occurrence"]["phase_refs"] for x in feed["trace"]], [["PH1","PH2"],["PH3"]])
+        self.assertEqual(self.t.compile_video()["result"]["p12_contract"], contract)
+
+    def test_dispatch_and_release(self):
+        from production_validation import video_release_checks
+        from test_n2d_resources import task_with_context
+        t = self.t
+        for key in ("T02", "T03", "T04", "T05"):
+            context = dict(reference_mapping=True, segment_boundaries=True, seven_section_body=True,
+                           audio_dialogue_sync=True) if key == "T04" else {}
+            resources = {r["id"]:r["content"] for r in task_with_context("N2D-P12-"+key,context)["resources"]}
+            self.assertIn("panel_map", resources["n2d-p12-m03"])
+            if key == "T02":
+                self.assertIn("n2d-p11-m08", resources)
+                self.assertIn("n2d-p10-figure-register", resources)
+            if key == "T03":
+                self.assertIn("动作因果",resources["n2d-p12-m05"])
+                self.assertIn("同速发声窗",resources["n2d-p12-m07"])
+        original = t.md_text("p12-wiring")
+        for text, want in [(original,"PASS"),(original.replace("第2格","第1格"),"FAIL"),(original,"PASS")]:
+            t.rewrite("p12-wiring", md_text=text)
+            checks = video_release_checks(t.config,json.loads(t.config.read_text()),WL,"P12",state=t.state)
+            result = next(c for c in checks if c["id"] == "P12-PANEL-FEED")
+            self.assertEqual(result["status"],want)
+            proc = delivery.run_cli("video-check","--config",t.config,"--workline",WL,
+                                    "--artifact","p12-video","--record",SID)
+            self.assertEqual(proc.returncode==0,want=="PASS")
+            if want == "FAIL":
+                self.assertIn("P12_PANEL_FEED_INVALID",proc.stdout)
+                self.assertEqual(result["diagnostic"]["gate_id"],"P12-PANEL-FEED")
+            else:
+                self.assertTrue(all(c["status"]=="PASS" for c in checks))
+                self.assertEqual(result["evidence"]["intent_shots"],
+                    {"视角":[1],"轴线":[1],"核心动机":[2],"声画节奏":[2],"段缝":[2]})
+
+    def test_reverse_and_repair(self):
+        t = self.t
+        clean = t.md_text("p12-video")
+        # Equal counts, but the wrong person reaches. A reviewer must compare the real clauses.
+        t.rewrite("p12-video", md_text=clean.replace("右手伸向桌上的油纸账簿", "林晚右手伸向桌上的油纸账簿"))
+        wrong = self.compile()
+        self.assertEqual(wrong["p12_contract"]["panel_feed"]["semantic_status"], "NEEDS_REVIEW")
+        self.assertIn("林晚右手伸向", wrong["prompt"])
+        self.assertIn("周砚垂眼避开她，右手伸向", t.md_text("grids"))
+        t.rewrite("p12-video", md_text=clean.replace("右手伸向", "照板生成，右手伸向"))
+        with self.assertRaises(Error) as e:
+            self.compile()
+        self.assertEqual(e.exception.code, "P12_FEED_PROCESS_LANGUAGE")
+        t.rewrite("p12-video", md_text=clean)
+        repaired = self.compile()
+        self.assertIn("周砚站在木桌东侧，目光避开林晚，右手伸向", repaired["prompt"])
+        self.assertEqual(repaired["p12_contract"]["panel_feed"]["trace"][1]["panel_ref"], ref("grids","GRID-2"))
+
+    def test_map_failures(self):
+        from copy import deepcopy
+        t = self.t
+        for ident, change in [
+            ("p12-wiring",lambda p:p["panel_map"].reverse()),
+            ("p12-wiring",lambda p:p["panel_map"].pop()),
+            ("p12-wiring",lambda p:p["panel_map"][0].update(local_shot_number=2)),
+            ("p12-wiring",lambda p:p["panel_map"][0]["panel_ref"].update(revision="old")),
+            ("p12-video",lambda p:p["shot_map"][0]["phase_refs"].pop()),
+            ("grids",lambda p:p["segments"][0].update(segment_id="SEG000002"))]:
+            saved = json.loads((t.root/t.artifact(ident)["record_path"]).read_text())
+            t.rewrite(ident, mutate=lambda o:change(o["records"][0]["data"]))
+            with self.assertRaises(Error):
+                self.compile()
+            t.rewrite(ident, mutate=lambda o:o.update(deepcopy(saved)))
+            self.assertEqual(len(self.compile()["p12_contract"]["panel_feed"]["trace"]), 2)
+        t.state["decisions"].pop()
+        t.save_state()
+        with self.assertRaises(Error) as e:
+            self.compile()
+        self.assertEqual(e.exception.code, "BOARD_SCOPE_PENDING")
+
+    def test_media(self):
+        t = self.t
+        source = ref("grids","GRID-1")
+        t.rewrite("p10-inventory", mutate=lambda o:o["records"][0]["data"]["image_figures"].append(
+            dict(figure_number=5, image_target_ref=source, state="active")))
+        clean = t.md_text("p12-wiring")
+        t.rewrite("p12-video", md_text=t.md_text("p12-video").replace(
+            "时段光影：","本段生产故事板 @图片5 只参考隔桌构图、先走近后停手的顺序，保持单一连续视野。\n时段光影："))
+        controls = ["构图","人物关系","动作节拍","镜序"]
+        excludes = ["线稿风格","分格线","拼贴","身份","首尾帧"]
+        item = dict(logical_id="BOARD-IMAGE", representation="CLEAN_GRID", media_type="image",
+                    necessity="optional", ref=source, figure_number=5, excluded_roles=excludes,
+                    roles=[dict(target="本段生产故事板", controls=controls, excludes=excludes)])
+        def apply(status):
+            item["status"] = status
+            def wire(o):
+                p = o["records"][0]["data"]
+                p["reference_plan"][4:] = [item]
+                p["reference_bindings"] = [dict(segment_id=SID, logical_id=item["logical_id"],
+                                                order=0, local_token="@图片5")] if status == "mounted" else []
+            label = dict(planned="计划", provided_unverified="待核验", verified="已核验", mounted="已挂载")[status]
+            line = (f"| 图5 | 本段生产故事板 | 图 | {TITLE} | {'、'.join(controls)} | {'、'.join(excludes)} | "
+                    f"{label} | {item.get('actual_slot','未挂载')} |\n")
+            t.rewrite("p12-wiring", mutate=wire, md_text=clean.replace("\n\n逐格", "\n"+line+"\n逐格").replace(
+                "｜无图","｜图5 "+status))
+            return self.compile()["p12_contract"]["panel_feed"]["media"]
+        self.assertEqual(apply("planned"),"图5 planned")
+        # Header stub only, deliberately no rendered image or platform upload.
+        raw = b"\x89PNG\r\n\x1a\n0000IHDRfixtureIDATIEND0000"
+        (t.root/"stub").write_bytes(raw)
+        media = item["media_evidence"] = dict(path="stub", media_type="image", segment_id=SID,
+                                              panel_ref=source, sha256=hashlib.sha256(raw).hexdigest())
+        self.assertEqual(apply("provided_unverified"),"图5 provided_unverified")
+        with self.assertRaises(Error):
+            apply("verified")
+        media["review"] = dict(format="CLEAN_GRID", reviewer="fixture", finding="两格隔桌位置及收手顺序对应")
+        self.assertEqual(apply("verified"),"图5 verified")
+        for field, wrong in [("segment_id","SEG000002"),("media_type","video"),("sha256","wrong")]:
+            old, media[field] = media[field], wrong
+            with self.assertRaises(Error):
+                apply("verified")
+            media[field] = old
+        media["review"]["format"] = "previs_prompt"
+        with self.assertRaises(Error):
+            apply("verified")
+        media["review"]["format"] = "CLEAN_GRID"
+        item.update(actual_slot="@图片1", mount_evidence="receipt.json")
+        with self.assertRaises(Error):
+            apply("mounted")
+        receipt = dict(receipt_id="fixture", segment_id=SID, panel_ref=source, media_type="image",
+                       sha256=media["sha256"], logical_id=item["logical_id"], local_token="@图片5")
+        for slot in ("@图片999", "@图片2", "@视频1"):
+            item["actual_slot"] = slot
+            (t.root/"receipt.json").write_text(json.dumps(dict(receipt, actual_slot="@图片1")))
+            with self.assertRaises(Error):
+                apply("mounted")
+        item["actual_slot"] = "@图片1"
+        self.assertEqual(apply("mounted"),"图5 mounted")
+        from production_resources import model_capability
+        def excess(o):
+            routing = o["records"][0]["data"]["reference_plan"]
+            for i in range(len(routing),model_capability("seedance25")["max_reference_counts"]["image"]+1):
+                routing.append(dict(routing[0],logical_id=f"EXTRA-{i}"))
+        t.rewrite("p12-wiring",mutate=excess)
+        with self.assertRaises(Error) as e:
+            self.compile()
+        self.assertEqual(e.exception.code,"MODEL_REFERENCE_COUNT_EXCEEDED")
+        self.assertEqual(apply("mounted"),"图5 mounted")
+
+
+def three_segments(t):
+    """Build three real registered P12 pairs from the accepted 8/7/11 source."""
+    from copy import deepcopy
+    from test_production_layout_v2 import ref as source_ref
+    t.data["production_spec"]["video_model"] = dict(model_key="seedance25",source="default_execution_path",
+        policy_ref="seedance25-v1",authorization_id="D-AUTH")
+    t.fixture.config.write_text(json.dumps(t.data))
+    arts = {a["kind"]:a for a in t.state["artifacts"] if a["phase_anchor"] == "N2D-P12"}
+    def update_source(obj):
+        board = obj["records"][0]["data"]
+        board.pop("phases")  # the two-shot seed's legacy phase list
+        board["style_ref"] = source_ref("p10-style","STYLE-FIXTURE")
+        for shot in board["ordered_shots"]:
+            shot["camera"]["purpose"] = "观察甲的迟疑"
+    t.change(t.source, update_source)
+    for art in [t.board, t.source]:
+        t.change(art,text=(t.root/art["path"]).read_text().replace("图2甲与图4茶杯","图1甲与手中唯一茶杯")
+                 .replace("图1 茶棚，图2 甲，图4 杯","图1 甲，茶棚与一只杯"))
+    for kind, art in arts.items():
+        src = (t.root/art["path"]).read_text()
+        prefix, section = src.split("## SEG000001",1)
+        seed = json.loads((t.root/art["record_path"]).read_text())["records"][0]
+        records, body, count = [], prefix, 0
+        for order, seg in enumerate(t.segments,1):
+            sid = seg["id"]
+            n = len(seg["spans"])
+            record = deepcopy(seed)
+            p = record["data"]
+            record["id"] = record["id"].replace(SID,sid).replace("REFPLAN-001",f"REFPLAN-{order:03}")
+            record["locator"]["heading"] = record["locator"]["heading"].replace(SID,sid)
+            records.append(record)
+            heading = "## "+record["locator"]["heading"]+"\n"
+            if kind == "generation_segments":
+                p.update(ordered_spans=[],shot_map=[],planned_generation_duration_ms=n*1000, model_key="seedance25")
+                p["reference_plan_ref"]["record_id"] = f"REFPLAN-{order:03}"
+                body += heading+section.split("\n",1)[1].split("00:00-")[0].replace(
+                    "model=happywan","model=seedance25").replace("@甲坐在桌旁，面向西窗，右手持杯",
+                    "甲站在桌左，面向西窗，"+seg["entry"])
+            else:
+                p["segment_ref"]["record_id"] = sid
+                if kind == "reference_plan":
+                    p.update(panel_map=[],reference_bindings=[])
+                    body += heading + section.split("\n",1)[1]+"\n"
+                else:
+                    p.update(panels=[])
+                    layout = {8:"2×4",7:"上4下3",11:"4、4、3"}[n]
+                    body += heading+f"核验重点：手与杯的接触顺序。\n### {sid}｜第01页\n```text\n恰好{n}格，{layout}。\n"
+            for i, span in enumerate(seg["spans"],1):
+                key = span["shot_ref"]
+                image = t.images[count]
+                count += 1
+                if kind == "generation_segments":
+                    local = dict(domain="segment",start_ms=(i-1)*1000,end_ms=i*1000)
+                    shared = dict(shot_ref=key,phase_refs=span["phase_refs"],local_interval=local)
+                    domain = "shot:"+key
+                    p["ordered_spans"].append(dict(**shared,span_id=f"SP{i}",source_domain=domain,
+                        source_interval=dict(domain=domain,start_ms=0,end_ms=1000)))
+                    p["shot_map"].append(dict(**shared,local_shot_number=i,professional_refs=[]))
+                    stamp = f"00:{i-1:02}-00:{i:02}"
+                    body += (f"{stamp} [镜头{i}] 中景 · 50mm等效 · 平视 · 固定（观察甲的迟疑）。"
+                             f"画面主体：甲在桌左，侧窗光照亮杯沿。镜内相位 {stamp}：{image.replace('尚留空隙','尚隔一线')}。声音：室内持续轻微风声。\n")
+                elif kind == "reference_plan":
+                    p["panel_map"].append(dict(panel_ref=source_ref("grids",f"GRID-{count}"),
+                        local_shot_number=i, span_id=f"SP{i}", duty="观察手和杯的相对位置"))
+                    body += f"逐格承接｜{sid}｜放杯｜第{i}格｜镜头{i}｜观察手和杯的相对位置｜无图\n"
+                else:
+                    p["panels"].append(dict(panel_number=i,local_shot_number=i,shot_ref=key,
+                                            shot_size="中景",page_number=1))
+                    body += f"第{i}格：〔镜{i} 中景〕{image}。\n"
+            if kind == "generation_segments":
+                body += "【音效】"+section.split("【音效】")[1]
+            elif kind == "previs_prompt":
+                body += "格内不渲染文字、镜号或水印。\n```\n"
+        t.change(art,lambda obj:obj.update(records=records),body)
+
+
+class ThreeSheets(unittest.TestCase):
+    def test_twenty_six(self):
+        t = grids.PlannedPanels()
+        self.addCleanup(t.doCleanups)
+        t.setUp()
+        three_segments(t)
+        index = 0
+        for seg in t.segments:
+            result = compile_registered("video",t.fixture.config,WL,"p12-segments",seg["id"])[0]
+            trace = result["p12_contract"]["panel_feed"]["trace"]
+            self.assertEqual(len(trace), len(seg["spans"]))
+            for link, span in zip(trace,seg["spans"]):
+                self.assertEqual(link["occurrence"], span)
+                self.assertIn(t.images[index].replace("尚留空隙","尚隔一线"), result["prompt"])
+                index += 1
+        self.assertEqual(index,26)
+        from production_validation import video_release_checks
+        checks = video_release_checks(t.fixture.config,t.data,WL,"P12",state=t.state)
+        self.assertTrue(all(c["status"]=="PASS" for c in checks), checks)
+        # One continuous lower-and-touch cell still requires two complete timeline rows.
+        def combine(o):
+            cells=o["records"]
+            cells[0]["data"]["segments"][0]["panels"].pop()
+            combined=cells[7]["data"]
+            end=cells.pop(8)["data"]
+            for k in ("phase_refs","source_refs","occurrences"):
+                combined[k].extend(end[k])
+            combined["merge_reason"]="杯底连续下落到触桌，手与杯无遮挡"
+        t.change(t.board,combine,(t.root/t.board["path"]).read_text().replace(
+            "8镜8格","8镜7格").replace("尚留空隙\n第8格：","而后"))
+        art=next(a for a in t.state["artifacts"] if a["kind"]=="reference_plan")
+        def remap(o):
+            links=o["records"][0]["data"]["panel_map"]
+            links[7]["panel_ref"]=links[6]["panel_ref"]
+        t.change(art,remap,(t.root/art["path"]).read_text().replace("第8格｜镜头8","第7格｜镜头8",1))
+        contract=compile_registered("video",t.fixture.config,WL,"p12-segments",SID)[0]["p12_contract"]
+        self.assertEqual((contract["shots"],contract["panel_feed"]["sheet"]["count"]),(8,7))
+        self.assertEqual([l["local_shot_number"] for l in contract["panel_feed"]["trace"][-2:]],[7,8])

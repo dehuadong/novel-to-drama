@@ -84,10 +84,21 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 "record_id":"SCRIPT","sha256":digest(script)}
             voice_ref=ref("voices","r1","VOICE1")
             sound_ref=ref("audio","r1","SOUND1")
-            artifacts += [
-                pair(stage,"P11","storyboard_panels","panels","panels/SC000001/production.md",[
-                    rec("PANEL","panel",{"panel_id":"PANEL","shot_ref":"SC000001-SH0001","phase_refs":[],"purpose":"preview","shot_size":"medium","selection_kind":"production","source_refs":[{"kind":"shot","id":"SC000001-SH0001"}]}),
-                    rec("COVERAGE","panel_coverage",{"selection_kind":"production","scope_refs":[{"kind":"shot","id":"SC000001-SH0001"}],"basis":"测试确认范围","decision_ref":"测试用户确认"})]),
+            from test_p11_panel_delivery_files import production_pair
+            from test_p12_deliverable_contract import _mutate_pair
+            board = next(a for a in artifacts if a["kind"] == "storyboard")
+            wiring = next(a for a in artifacts if a["kind"] == "reference_plan")
+            plan = json.loads((stage/board["record_path"]).read_text())["records"][0]["data"]["segment_plan"]
+            _mutate_pair(stage,board,lambda obj:obj["records"][0]["data"].update(
+                story_deduction=dict(trigger="非触发",reason="单人放杯，无关系转折")))
+            plan[0]["spans"][0].pop("handoff")  # handoff stays on the source plan, outside the cell key
+            sheet = production_pair(stage,plan,["甲面向西窗，放下杯子后松手抬眼"])
+            _mutate_pair(stage,sheet,md_text=(stage/sheet["path"]).read_text().replace(
+                "图2甲与图4茶杯","图1甲与唯一瓷杯"))
+            link=dict(panel_ref=ref("grids","r1","GRID-1"),span_id="SP1",local_shot_number=1,duty="甲放杯松手")
+            _mutate_pair(stage,wiring,lambda obj:obj["records"][0]["data"].update(panel_map=[link]),
+                (stage/wiring["path"]).read_text()+"\n逐格承接｜SEG000001｜放杯｜第1格｜镜头1｜甲放杯松手｜无图\n")
+            artifacts += [sheet,
                 pair(stage,"P13","audio_editing_plan","voices","voice-profiles.md",[rec("VOICE1","voice_profile",{
                     "speaker_id":"甲","speaker_kind":"character","character_ref":ref("p10-assets","asset-r1","CHAR-PARENT"),
                     "script_ref":script_ref,"voice_state":"baseline","audio_refs":[],"description_locator":{"heading":"VOICE1","block":1},
@@ -101,7 +112,7 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                     rec("EDIT1","edit_link",{"sound_event_ref":sound_ref,"from_span":"S1","to_span":"S2"})],
                     prompt_text={"UTT1":"温和平静地说：请坐。","SOUND1":"室内环境底噪","EDIT1":"环境声连续"})]
             chosen=[("p10-assets","CHAR-001","asset"),("p11-storyboard","BOARD-001","board"),
-                ("panels","PANEL","panel"),("p12-segments","SEG000001","video"),("p12-reference-plan","REFPLAN-001","wiring"),
+                ("grids","GRID-1","panel"),("p12-segments","SEG000001","video"),("p12-reference-plan","REFPLAN-001","wiring"),
                 ("p12-previs","PREVIS-SEG000001","previs"),("voices","VOICE1","voice"),("audio","UTT1","dialogue"),
                 ("audio","SOUND1","sound"),("audio","EDIT1","edit")]
             refs=[script_ref]; targets=["script"]
@@ -119,6 +130,10 @@ class ProductionPipelineE2ETests(unittest.TestCase):
             state["decisions"] = [user_decision("FRAME", "production_requirements",
                                                 {"aspect_ratio": "9:16", "medium": "live_action"},
                                                 {"project": "demo"})]
+            state["decisions"].append(user_decision("D","storyboard_artifact",
+                dict(storyboard_artifact=True,basis="user_confirmed",selections=[dict(selection_kind="production",
+                     scope_refs=[dict(kind="shot",id="SC000001-SH0001")])]),
+                dict(project="demo",workline="line-a",phase="P11")))
             state.update(current_phase="P14",artifacts=artifacts)
             request=base/"publish.json";request.write_text(json.dumps(state))
             publish=self.run_cli("update-state","--config",config,"--input",request,"--staging-dir",stage,"--apply")
@@ -134,11 +149,12 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 self.assertEqual(run.returncode,0,run.stdout+run.stderr)
                 return json.loads(run.stdout)
             image=compile_request("image","p10-assets","CHAR-001")
-            preview=compile_request("preview","panels","PANEL")
+            preview=compile_request("preview","grids","GRID-1")
             video=compile_request("video","p12-segments","SEG000001")
             audio=compile_request("audio","audio","UTT1")
             package=compile_request("package","delivery","MANIFEST")
             self.assertIn("请坐。",audio["result"]["prompt"])
+            self.assertEqual(video["result"]["p12_contract"]["panel_feed"]["trace"][0]["panel_ref"],link["panel_ref"])
             self.assertEqual(video["result"]["cross_stage"]["status"],"OK")
             self.assertEqual(package["coverage"]["covered"],len(targets))
             for prompt in (image,preview,video,audio):

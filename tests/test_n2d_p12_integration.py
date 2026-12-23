@@ -316,7 +316,9 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         self.artifacts=artifacts
         state = {'artifacts': artifacts, 'schema_version': 2, 'production_project_id': 'demo', 'script_input': {'path':'script.md','revision':'script-r1','read_only':True}, 'phases': [{'phase':phase,'lifecycle':'pending','review_status':'not_started'} for phase in ('P10','P11','P12','P13','P14')], 'range': 'all', 'current_phase': 'P10', 'status': 'pending', 'open_questions': []}
         state["decisions"] = [user_decision("FRAME", "production_requirements",
-                                             config["production_spec"], {"project": "demo"})]
+                                             config["production_spec"], {"project": "demo"}),
+                              user_decision("TEXT", "storyboard_artifact", False,
+                                            {"project":"demo","workline":"line-a","phase":"P11"})]
         (self.root / "production-state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
         self.data, self.project_root, self.rows, self.project_diagnostics = records(self.config, "line-a")
         self.segment = segment

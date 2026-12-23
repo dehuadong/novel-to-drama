@@ -524,7 +524,9 @@ def build(root, *, extra_edit=None):
         "workline": WL, "range": "all", "current_phase": "P12", "status": "in_progress",
         "open_questions": [], "artifacts": artifacts,
         "decisions": [user_decision("FRAME", "production_requirements", config["production_spec"],
-                                    {"project": PROJECT})],
+                                    {"project": PROJECT}),
+                      user_decision("TEXT", "storyboard_artifact", False,
+                                    {"project": PROJECT, "workline": WL, "phase": "P11"})],
     }
     (root / "production-state.json").write_text(
         json.dumps(state, ensure_ascii=False), encoding="utf-8", newline="\n")

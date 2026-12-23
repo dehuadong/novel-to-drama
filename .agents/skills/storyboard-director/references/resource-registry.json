@@ -462,7 +462,7 @@
       "id": "n2d-p12-t02",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P12-T02",
       "dependencies": ["production-delivery-contract"]
     },
@@ -470,7 +470,7 @@
       "id": "n2d-p12-t03",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P12-T03",
       "dependencies": ["production-delivery-contract"]
     },
@@ -478,7 +478,7 @@
       "id": "n2d-p12-t04",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P12-T04",
       "dependencies": ["production-delivery-contract"]
     },
@@ -486,7 +486,7 @@
       "id": "n2d-p12-t05",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P12-T05",
       "dependencies": ["production-delivery-contract"]
     },
@@ -503,7 +503,7 @@
       "id": "n2d-p12-m02",
       "path": "shot-prompt-design/references/generation-segment-planning.md",
       "kind": "markdown",
-      "version": "6",
+      "version": "7",
       "anchor": "N2D-P12-M02",
       "include_nested_anchors": true
     },
@@ -511,7 +511,7 @@
       "id": "n2d-p12-m03",
       "path": "shot-prompt-design/references/reference-asset-mapping.md",
       "kind": "markdown",
-      "version": "5",
+      "version": "6",
       "anchor": "N2D-P12-M03",
       "include_nested_anchors": true
     },
@@ -526,7 +526,7 @@
       "id": "n2d-p12-m05",
       "path": "shot-prompt-design/references/video-prompt-template.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P12-M05",
       "include_nested_anchors": true
     },
@@ -542,7 +542,7 @@
       "id": "n2d-p12-m07",
       "path": "shot-prompt-design/references/audio-and-dialogue-sync.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P12-M07",
       "include_nested_anchors": true
     },

@@ -317,6 +317,16 @@
       "judgement": "hard"
     },
     {
+      "gate_id": "P12-PANEL-FEED",
+      "codes": [
+        "P12_PANEL_FEED_INVALID"
+      ],
+      "requirement_source": "shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "按段核同版格序、出现项与镜行，撤销错接，核图号和实挂回执后复跑",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "BOARD-PLAN-READ",
       "codes": [
         "BOARD_PLAN_MISMATCH"

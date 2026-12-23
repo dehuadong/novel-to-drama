@@ -382,6 +382,19 @@
       "tests": "tests/test_board_plan.py::test_board_plan"
     },
     {
+      "gate_id": "P12-PANEL-FEED",
+      "codes": [
+        "P12_PANEL_FEED_INVALID"
+      ],
+      "requirement_source": "shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "按段核同版格序、出现项与镜行，撤销错接，核图号和实挂回执后复跑",
+      "judgement": "hard",
+      "audit_id": "A4/A5/A9/A11",
+      "implementation": "production_video.validate_panel_feed",
+      "tests": "tests/test_panel_feed.py::test_panel_feed"
+    },
+    {
       "gate_id": "BOARD-PLAN-READ",
       "codes": [
         "BOARD_PLAN_MISMATCH"
