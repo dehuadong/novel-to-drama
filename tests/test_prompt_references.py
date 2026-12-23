@@ -370,13 +370,27 @@ class PromptReferences(unittest.TestCase):
             parent=asset("person-a")
             master=target("master-1","CHAR-4",ref("A1","person-a",wl="A"),[])
             detail=target("detail","CHAR-8",ref("A2","person-b",wl="A"),[ref("A1","master-1",wl="A")])
+            from test_p12_deliverable_contract import image_body, portrait
+            from test_production_layout_v2 import figure_inventory
+            master["locator"]["heading"] = "图1｜林晚｜四格身份母版"
+            detail["locator"]["heading"] = "图2｜林晚｜八格细节板"
             def invoke(master_line="A",shared=False):
-                a=pair(root,"P10","asset_supplement","A1","characters/protagonists.md",[parent,master],wl=master_line)
+                a=pair(root,"P10","asset_supplement","A1","characters/protagonists.md",[parent,master],wl=master_line,
+                       prompt_text={"master-1": portrait("林晚")})
                 if shared:
                     a["shared_with"]=["A"]
                 b=pair(root,"P10","asset_supplement","A2","characters/recurring-supporting.md",
-                    [asset("person-b"),detail],wl="A")
+                    [asset("person-b"),detail],wl="A",prompt_text={"detail": image_body("CHAR-8", "补出木簪与布鞋针脚")})
+                figures = [(2, "A2", "detail")]
                 state["artifacts"]=[a,b]
+                if master_line == "A":
+                    figures.insert(0, (1, "A1", "master-1"))
+                else:
+                    inv = figure_inventory(root, master_line, [(1, "A1", "master-1")], dict(protagonists=1), ["person-1"])
+                    if shared:
+                        inv["shared_with"] = ["A"]
+                    state["artifacts"].append(inv)
+                state["artifacts"].append(figure_inventory(root, "A", figures, dict(protagonists=1), ["person-1"]))
                 (root/"production-state.json").write_text(json.dumps(state))
                 result=subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/".agents/skills/storyboard-director/scripts/production.py"),
                     "compile","image","--config",str(config),"--workline","A","--artifact","A2","--record","detail"],
@@ -529,11 +543,29 @@ class PromptReferences(unittest.TestCase):
             occupant={"identity_ref":person_ref,"marker_color":"red","location_anchors":["南门","北桌"],
                 "facing":"北","head_facing":"北","gaze_target":"北桌","pose":"站立","held_prop_refs":[]}
             standing=target("standing","WHITE-BLOCK",{**base,"base_white_ref":empty_ref,"state_key":"entry-1","occupants":[occupant]})
-            text="东南斜俯视，灰白空间，一名红色简化人偶面北站立在南门与北桌之间。"
+            from test_p12_deliverable_contract import image_body
+            from test_production_layout_v2 import figure_inventory
+            from production_compile import compile_prompt
+            master["locator"]["heading"] = "图1｜厅堂｜场景母版"
+            empty["locator"]["heading"] = "图2｜厅堂｜空场白模"
+            standing["locator"]["heading"] = "图3｜厅堂｜初始站位白模"
+            standing["data"]["creation_mode"] = "derivative"
+            scene = image_body("SCENE-MASTER", "工笔淡彩", "江南木厅", "一层，南门入厅",
+                               "北墙一桌，中间通道", "木墙青砖", "门内", "北桌", "整条过道",
+                               "完整屋顶与木墙", "清晨南门透光", "暖灰")
+            geometry = image_body("WHITE-EMPTY", "南门与北桌之间留出通道", "东南斜俯视，移除屋顶")
+            text = compile_prompt("image", dict(schema_version=1, template_id="WHITE-BLOCK",
+                creation_mode="derivative", asset_id="room", references=[dict(asset="empty",
+                template_id="WHITE-EMPTY", role="geometry", status="planned", asset_id="room")],
+                values=dict(changes="空场中增加红色人偶。", composition="东南斜俯视，灰白空间。",
+                            people_count="一名简化人偶。", blocking="红色人偶面北站立在南门与北桌之间，目视北桌。",
+                            prop_positions="北桌不动，无新增道具。", cutaway="保留门洞，移除屋顶。")))["prompt"]
             def invoke():
-                state["artifacts"]=[pair(root,"P10","asset_supplement","A1","scenes.md",[parent,master],wl="A"),
+                state["artifacts"]=[pair(root,"P10","asset_supplement","A1","scenes.md",[parent,master],wl="A",prompt_text={"room-master":scene}),
                     pair(root,"P10","asset_supplement","CHAR","characters/protagonists.md",[person],wl="A"),
-                    pair(root,"P10","asset_supplement","WHITE","white-blocks.md",[empty,standing],wl="A",prompt_text={"standing":text})]
+                    pair(root,"P10","asset_supplement","WHITE","white-blocks.md",[empty,standing],wl="A",prompt_text={"standing":text,"empty":geometry}),
+                    figure_inventory(root, "A", [(1,"A1","room-master"),(2,"WHITE","empty"),(3,"WHITE","standing")],
+                                     {"scenes":1,"protagonists":1,"white-blocks":2}, ["room","person"])]
                 (root/"production-state.json").write_text(json.dumps(state))
                 result=subprocess.run([sys.executable,str(Path(__file__).resolve().parents[1]/".agents/skills/storyboard-director/scripts/production.py"),
                     "compile","image","--config",str(config),"--workline","A","--artifact","WHITE","--record","standing"],

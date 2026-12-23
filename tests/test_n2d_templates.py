@@ -305,6 +305,32 @@ class TemplateTests(unittest.TestCase):
                 with self.assertRaises(ConfigError):
                     compile_prompt("image", dict(payload, **extra))
 
+    def test_layout_body_round_trip(self):
+        from production_templates import compile_template, check_image_body, derivative_constraints
+        from production_state import ConfigError
+
+        for template in IDS:
+            slots = compile_template(template)["slots"]
+            values = {s["name"]: "青铜旧纹" for s in slots if s["required"]}
+            body = compile_template(template, values)["prompt"]
+            fixed = derivative_constraints(template)
+            with self.subTest(template=template):
+                check_image_body(body.replace("\n", "  "), template, "base")
+                check_image_body(fixed + "\n局部转暗，保留构图。", template, "derivative")
+                for bad, mode in ((body.split("\n", 1)[1], "base"), (fixed, "derivative"),
+                                  (body, "derivative"), (body.replace("青铜旧纹", "", 1), "base")):
+                    with self.assertRaises(ConfigError) as error:
+                        check_image_body(bad, template, mode)
+                    self.assertEqual(error.exception.code, "IMAGE_BODY_INVALID")
+        from test_p12_deliverable_contract import portrait
+        body = portrait("林晚")
+        for i, part in enumerate(("view", "studio", "style", "identity", "face", "exclusions")):
+            lines = body.splitlines()
+            lines.pop(i)
+            with self.assertRaises(ConfigError, msg=part):
+                check_image_body("\n".join(lines), "CHAR-4", "base")
+        check_image_body("铜镜边沿一圈薄雾，只映亮桌面。", None, "base", evidence={"category": "static-vfx"})
+
     def test_all_templates(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "values.json"

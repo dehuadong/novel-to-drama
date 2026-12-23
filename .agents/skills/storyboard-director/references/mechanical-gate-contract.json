@@ -2,6 +2,16 @@
   "schema_version": 1,
   "gates": [
     {
+      "gate_id": "P10-IMAGE-BODY",
+      "codes": [
+        "IMAGE_BODY_INVALID"
+      ],
+      "requirement_source": "visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "按 N2D-P10-M03 及所选模板核对本图正文及继承依据，回原图修复后重验派生图、分镜与接线。",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "PRODUCTION-SOURCE-COVERAGE",
       "codes": [
         "SOURCE_AUDIO_MISMATCH",

@@ -46,6 +46,8 @@ N2D-P10-T01 必须先完成剧本/资产盘点和视觉需求提取。按获准�
 输出：继承时给出已核基准、适用范围及变更项。选型时交剧本视觉需求画像、完整卡片适配证据、专业建议及待裁定项，确认后交正式基准。
 ### N2D-P10-T03 人物资产提示词
 
+先按人物形态选板，核四格身份依据和八格或换装图的继承关系。必读 `references/image-prompt-delivery.md#N2D-P10-M07` 的逐图复核方法。
+
 按 `references/image-prompt-delivery.md#N2D-P10-FIGURE-REGISTER` 核全批登记，缺号先补登。必读 `references/visual-style-and-character-assets.md#N2D-P10-M02` 区分可见个体、造型与群体，遮名比对。按同文件 N2D-P10-M09 和 `references/style-library-translation.md#N2D-STYLE-TRANSLATE` 继承已确认风格。
 
 按 `references/asset-image-layout-and-purity.md#N2D-P10-M03` 选板。身份母版用 N2D-P10-TPL-CHAR-4（16:9横版四格）。确需眉眼、发丝、手部或衣料等细节才追加 N2D-P10-TPL-CHAR-8（3:2横版八格）。人物板及变体固定纯白无缝背景（#FFFFFF）、均匀中性棚拍照明，八格右侧五个细节位固定。不询问用户，不从参考图或风格卡改色/改光。
@@ -57,6 +59,8 @@ N2D-P10-T01 必须先完成剧本/资产盘点和视觉需求提取。按获准�
 输入：storyboard-director 的 P0-B 独立制作配置、当前工作线、获准剧本及本任务依赖的既有成果。
 输出：人物及适用群像独立提示词。
 ### N2D-P10-T04 场景道具及静态特效提示词
+
+逐图核场景、道具的视角和状态。独立静态特效只取单一可见瞬间。必读 `references/image-prompt-delivery.md#N2D-P10-M07` 的逐图复核方法。
 
 确定场景、道具、静态特效或白模目标后按 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER 核对全批登记，缺号先补登。
 
@@ -72,6 +76,8 @@ N2D-P10-T01 必须先完成剧本/资产盘点和视觉需求提取。按获准�
 输出：场景、道具及适用静态特效独立提示词。
 
 ### N2D-P10-T05 提示词验收
+
+从分镜和接线使用的图号反查本图正文、模板及获准来源。必读 `references/image-prompt-delivery.md#N2D-P10-M07` 的逐图复核方法。
 
 验收时按 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER 核对全批登记与参考源。
 

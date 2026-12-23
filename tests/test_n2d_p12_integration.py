@@ -246,10 +246,13 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                  "image_figures":[{"figure_number":1,"image_target_ref":ref("p10-assets","asset-r1","CHAR-001"),"state":"active"}],
                  "white_block_checks":[{"scene_id":"SC000001","trigger_codes":[],"required":False,"evidence_locator":"INV"}]})
         articles=[asset("CHAR-PARENT",["甲"]),target("CHAR-001","CHAR-PARENT"),asset("PROP-001",["杯"])]
+        from test_p12_deliverable_contract import portrait
+        articles[1]["locator"]["heading"] = "图1｜甲｜四格身份母版"
         prompt0=_prompt_from_sections(segment)
         plan_rec=_rec_at("REFPLAN-001","reference_plan","SEG000001｜素材接线",0,plan_data)
         artifacts=[
-            pair(self.root,"P10","asset_supplement","p10-assets","characters/protagonists.md",articles,revision="asset-r1"),
+            pair(self.root,"P10","asset_supplement","p10-assets","characters/protagonists.md",articles,revision="asset-r1",
+                 prompt_text={"CHAR-001": portrait("林晚").replace("林晚", "甲")}),
             pair(self.root,"P10","asset_inventory","p10-inventory","inventory.md",[inv],revision="asset-r1"),
             pair(self.root,"P11","storyboard","p11-storyboard","SC000001.md",[rec("BOARD-001","storyboard",board_data)],revision="story-r2"),
             _write_pair(self.root,"P12","reference_plan","p12-reference-plan","SC000001-wiring.md",[plan_rec],_wiring_markdown(prompt0,refs),revision="plan-r1"),

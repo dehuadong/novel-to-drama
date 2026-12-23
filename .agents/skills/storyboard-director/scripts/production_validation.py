@@ -94,10 +94,15 @@ def visual_release_checks(root, workline, rows, readiness):
                 if digest(raw) != row["version"]["sha256"]:
                     raise ConfigError("STALE_REFERENCE", loc["path"])
                 sources[loc["path"]] = raw.decode("utf-8")
-            registered_prompt(sources[loc["path"]], row, figure)
-            if figure is None:
-                raise ConfigError("IMAGE_FIGURE_MISSING", row["id"])
+            reviews = {}
+            registered_prompt(sources[loc["path"]], row, figure, rows=rows, root=root, reviews=reviews)
+            check["image_body_reviews"] = list(reviews.values())
         except ConfigError as exc:
+            if exc.code == "IMAGE_BODY_INVALID":
+                from production_gate_contract import error_diagnostic
+                check.update(status="FAIL", diagnostic=error_diagnostic("compile.image", exc, {}))
+                checks.append(check)
+                continue
             check.update(status="FAIL", diagnostic={"code": exc.code, "detail": str(exc),
                          "gate_id": check["id"], "field": "image_target.locator", "actual": loc["locator"],
                          "limit": {"figure_number": figure, "min_block": 1},
@@ -927,6 +932,9 @@ def acceptance_error(failures):
                 if item["id"] == "P14_DELIVERY_PACKAGE" and item.get("diagnostic")]
     packages.extend(item["diagnostic"] for failure in failures for item in failure["checks"]
                     if item["id"] == "PRODUCTION-SOURCE-COVERAGE" and item["status"] == "FAIL")
+    packages.extend(item["diagnostic"] for failure in failures for item in failure["checks"]
+                    if item["id"] == "P10_IMAGE_PROMPT" and
+                    (item.get("diagnostic") or {}).get("code") == "IMAGE_BODY_INVALID")
     return ConfigError("ACCEPTANCE_GATE_FAILED", acceptance_failure_detail(failures),
                        diagnostic={"diagnostics": packages} if packages else {})
 

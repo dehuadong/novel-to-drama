@@ -1,6 +1,7 @@
 """Shared text-compilation dispatch for N2D production stages."""
 from production_state import ConfigError
 from production_video import compile_video
+from production_templates import master_contract, DERIVATIVE_FIELDS, check_image_body
 
 
 def compile_prompt(kind, payload, *, resolved_records=None):
@@ -88,22 +89,6 @@ def compile_prompt(kind, payload, *, resolved_records=None):
     return result
 
 
-def master_contract(template_id):
-    allowed = {
-        "CHAR-4": {"CHAR-4"},
-        "CHAR-8": {"CHAR-4"},
-        "SCENE-MASTER": {"SCENE-MASTER", "SCENE-5"},
-        "SCENE-5": {"SCENE-MASTER", "SCENE-5"},
-        "PROP-1": {"PROP-1", "PROP-4"},
-        "PROP-4": {"PROP-1", "PROP-4"},
-        "GROUP-3": {"GROUP-3"},
-        "WHITE-EMPTY": {"SCENE-MASTER", "SCENE-5", "WHITE-EMPTY"},
-        "WHITE-BLOCK": {"SCENE-MASTER", "SCENE-5", "WHITE-EMPTY", "WHITE-BLOCK"},
-    }[template_id]
-    field = "identity_id" if template_id in ("CHAR-4", "CHAR-8") else "asset_id"
-    return field, allowed
-
-
 def master_error(code, payload, references):
     field, allowed = master_contract(payload["template_id"])
     entity = payload.get(field)
@@ -155,6 +140,7 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
             references = payload.get("references", [])
             if not isinstance(prompt, str) or not prompt.strip() or re.search(r"\[REF:|〔|〕|N2D-", prompt):
                 raise ConfigError("INVALID_STATIC_VFX_PROMPT", "independent visual prompt required")
+            check_image_body(prompt, None, "base", evidence={"category": "static-vfx"})
             checks = check_prompt_references(prompt, references)
             if any(c["status"] == "FAIL" for c in checks):
                 raise ConfigError("IMAGE_REFERENCE_INVALID", "static VFX references")
@@ -170,20 +156,9 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         if mode == "derivative":
             from production_templates import compile_derivative
             values = payload["values"]
-            specific = {
-                "CHAR-4": (),
-                "CHAR-8": (),
-                "SCENE-MASTER": ("camera_position", "view_direction"),
-                "SCENE-5": ("high_view", "front_view", "rear_view", "left_view", "right_view", "physical_light"),
-                "PROP-1": ("camera_position", "marking"),
-                "PROP-4": ("detail_target", "marking"),
-                "GROUP-3": ("group_size",),
-                "WHITE-EMPTY": ("cutaway",),
-                "WHITE-BLOCK": ("people_count", "blocking", "prop_positions", "cutaway"),
-            }
-            if payload["template_id"] not in specific:
+            if payload["template_id"] not in DERIVATIVE_FIELDS:
                 raise ConfigError("UNKNOWN_TEMPLATE", payload["template_id"])
-            required = ("changes", "composition") + specific[payload["template_id"]]
+            required = ("changes", "composition") + DERIVATIVE_FIELDS[payload["template_id"]]
             result = compile_derivative(payload["template_id"], required, values, payload.get("back_view_slot"))
         else:
             result = compile_template(payload["template_id"], payload["values"])
@@ -350,7 +325,7 @@ def image_figures(rows, workline):
     return figures
 
 
-def registered_prompt(source, row, figure=None):
+def registered_prompt(source, row, figure=None, *, rows=(), root=None, reviews=None, trail=()):
     """Use identical block and unresolved-slot rules for release and single-target reads."""
     import re
     from production_records import locator_text
@@ -360,11 +335,30 @@ def registered_prompt(source, row, figure=None):
         raise ConfigError("PROMPT_BLOCK_REQUIRED", row["id"])
     if figure is not None:
         heading = re.match(r"图([0-9]+)", locator["heading"])
-        if heading and heading[1] != str(figure):
+        if not heading or heading[1] != str(figure):
             raise ConfigError("IMAGE_FIGURE_MISMATCH", locator["heading"])
     prompt, _ = locator_text(source, locator)
     if feed and re.search(r"\[REF:|〔|〕|\{\{.*?\}\}|N2D-RECORD", prompt):
         raise ConfigError("UNRESOLVED_TEMPLATE_SLOT", row["id"])
+    if row["kind"] == "image_target":
+        from production_templates import check_registered_image, image_body_error
+        from production_state import inside
+        from production_records import digest
+        review, masters = check_registered_image(prompt, row, figure, rows)
+        key = (row["scope"]["workline"], row["source_locator"]["artifact_id"], row["id"])
+        if key in trail:
+            image_body_error(review, "source_cycle")
+        if reviews is not None:
+            reviews[key] = review
+        for master in masters:
+            wl = master["scope"]["workline"]
+            loc = master["source_locator"]
+            number = image_figures(rows, wl).get((loc["artifact_id"], master["id"]))
+            raw = inside(root, loc["path"]).read_bytes()
+            if digest(raw) != master["version"]["sha256"]:
+                raise ConfigError("STALE_REFERENCE", loc["path"])
+            registered_prompt(raw.decode("utf-8"), master, number, rows=rows, root=root,
+                              reviews=reviews, trail=trail + (key,))
     return prompt
 
 
@@ -410,7 +404,10 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
     path = inside(root, loc["path"])
     machine = inside(root, loc["record_path"])
     figure = image_figures(rows, workline).get((artifact, record)) if kind == "image" else None
-    prompt = registered_prompt(path.read_text(encoding="utf-8"), row, figure)
+    from functools import partial
+    reviews = {}
+    extract = partial(registered_prompt, rows=rows, root=root, reviews=reviews)
+    prompt = extract(path.read_text(encoding="utf-8"), row, figure)
     guards = [{"path": str(path), "sha256": row["version"]["sha256"]},
               {"path": str(machine), "sha256": row["record_sha256"]}]
     # Guard every registered source, not only the selected prompt, against overwrite.
@@ -509,7 +506,7 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
                             number = figures.get((ref["artifact_id"], target["id"])) if (
                                 target["kind"] == "image_target" and target["scope"] == row["scope"]) else None
                             slot["text"] = registered_text(path.read_text(encoding="utf-8"), target, number,
-                                                           registered_prompt, locator_text)
+                                                           extract, locator_text)
         catalog=[]
         for key,slot in grouped.items():
             ref=slot["ref"]
@@ -554,6 +551,8 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
             result.setdefault("diagnostics",[]).append({"code":"DELIVERY_ITEMS_UNVERIFIED","severity":"warning","detail":row["payload"]["unverified_items"]})
         result.update(acceptance_status="NOT_ACCEPTED",semantic_status="NEEDS_REVIEW",media_readiness="NOT_APPLICABLE")
 
+    if reviews:
+        result["image_body_reviews"] = list(reviews.values())
     return result, guards
 
 

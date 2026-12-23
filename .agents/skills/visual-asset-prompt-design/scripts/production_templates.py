@@ -196,6 +196,125 @@ def _base(template_id, layout):
     return {"template_id": template_id, "sha256": digest, "slots": fields}, body
 
 
+DERIVATIVE_FIELDS = {
+    "CHAR-4": (),
+    "CHAR-8": (),
+    "SCENE-MASTER": ("camera_position", "view_direction"),
+    "SCENE-5": ("high_view", "front_view", "rear_view", "left_view", "right_view", "physical_light"),
+    "PROP-1": ("camera_position", "marking"),
+    "PROP-4": ("detail_target", "marking"),
+    "GROUP-3": ("group_size",),
+    "WHITE-EMPTY": ("cutaway",),
+    "WHITE-BLOCK": ("people_count", "blocking", "prop_positions", "cutaway"),
+}
+
+
+def master_contract(template_id):
+    allowed = {
+        "CHAR-4": {"CHAR-4"},
+        "CHAR-8": {"CHAR-4"},
+        "SCENE-MASTER": {"SCENE-MASTER", "SCENE-5"},
+        "SCENE-5": {"SCENE-MASTER", "SCENE-5"},
+        "PROP-1": {"PROP-1", "PROP-4"},
+        "PROP-4": {"PROP-1", "PROP-4"},
+        "GROUP-3": {"GROUP-3"},
+        "WHITE-EMPTY": {"SCENE-MASTER", "SCENE-5", "WHITE-EMPTY"},
+        "WHITE-BLOCK": {"SCENE-MASTER", "SCENE-5", "WHITE-EMPTY", "WHITE-BLOCK"},
+    }[template_id]
+    field = "identity_id" if template_id in ("CHAR-4", "CHAR-8") else "asset_id"
+    return field, allowed
+
+
+def _compact(text):
+    return "".join(text.split())
+
+
+def _layout_gap(parts, mode, template_id, text, back):
+    """Match literal boundaries in order. Never guess values by splitting free prose on lines."""
+    tokens = []
+    for key, spec in parts:
+        value = _render([(key, spec)], back)
+        for name in OPTIONAL.get(template_id, ()):
+            # The optional crowd breakdown shares the preceding free field.
+            value = value.replace("〔" + name + "〕。", "").replace("〔" + name + "〕", "")
+        for i, piece in enumerate(SLOT.split(value)):
+            if piece:
+                tokens.append((key, i % 2, _compact(piece)))
+    pos = 0
+    for index, (key, slot, literal) in enumerate(tokens):
+        if not slot:
+            if not text.startswith(literal, pos):
+                return pos, key
+            pos += len(literal)
+            continue
+        # A free value may contain commas or full stops. Anchor its end to
+        # the following literal, including the next heading after punctuation.
+        if index + 1 == len(tokens):
+            return (len(text), None) if text[pos:] else (pos, key + "." + literal)
+        _, _, boundary = tokens[index + 1]
+        if index + 2 == len(tokens):
+            end = len(text) - len(boundary)
+        else:
+            if boundary in ("。", "，") and not tokens[index + 2][1]:
+                boundary += tokens[index + 2][2]
+            end = text.find(boundary, pos)
+        if end < 0:
+            missing = tokens[index + 2][0] if index + 2 < len(tokens) and not tokens[index + 2][1] else key
+            return pos, missing
+        if end <= pos or not text[pos:end].strip("。，、；："):
+            return pos, key + "." + literal
+        pos = end
+    if mode == "derivative":
+        if not text[pos:].strip("。，、；："):
+            return pos, "changes"
+    elif pos != len(text):
+        return pos, "trailing"
+    return pos, None
+
+
+def check_image_body(prompt, template_id, mode, *, evidence=None, layout=None, back=None):
+    """One selected layout, one actual block. Only template literals are compared."""
+    details = dict(evidence or {}, template_id=template_id, creation_mode=mode)
+
+    def reject(part):
+        image_body_error(details, part)
+
+    text = _compact(prompt)
+    if not text or CONTROL.search(prompt) or re.search(r"〔|〕|N2D-|\{\{.*?\}\}", text):
+        reject("body")
+    if mode not in ("base", "derivative"):
+        reject("creation_mode")
+    if template_id is None and details.get("category") == "static-vfx" and mode == "base":
+        return ["静态特效的单一可见瞬间、依附位置与排除项"]
+    if not isinstance(template_id, str) or template_id not in IDS:
+        reject("template_id")
+    if back is not None and (template_id != "PROP-4" or back not in BACK_POSITIONS):
+        reject("back_view_slot")
+    parts = (layout or _layout(template_id))[mode]
+    choices = (None, *BACK_POSITIONS) if template_id == "PROP-4" and back is None else (back,)
+    gaps = []
+    for choice in choices:
+        gap = _layout_gap(parts, mode, template_id, text, choice)
+        if gap[1] is None:
+            if mode == "derivative":
+                return ["changes", "composition", *DERIVATIVE_FIELDS[template_id]]
+            return [name for _, value in parts if isinstance(value, str)
+                    for name in SLOT.findall(value) if name != BACK_CONTROL]
+        gaps.append(gap)
+    reject(max(gaps, key=lambda gap: gap[0])[1])
+
+
+def image_body_error(details, part):
+    number = details.get("figure_number")
+    subject = f"图{number}" if number is not None else "候选图"
+    raise ConfigError("IMAGE_BODY_INVALID",
+                      f"{subject} {details.get('template_id')} {details.get('creation_mode')} "
+                      f"block={details.get('block')} {part}",
+                      diagnostic={"field": "image_target." + part, "actual": details,
+                                  "limit": "本图所选模式的完整模板及同版继承依据",
+                                  "evidence": dict(details, part=part), "reason": part})
+
+
 def _checked_prompt(template_id, prompt):
     if CONTROL.search(prompt) or "〔" in prompt or "〕" in prompt:
         raise ConfigError("TEMPLATE_CONTRACT_DRIFT", template_id + ": unresolved control")
@@ -225,6 +344,7 @@ def compile_template(template_id, values=None):
             return ""
         return v.strip().rstrip("。") + match[2] if match[2] else v.strip()
     result["prompt"] = _checked_prompt(template_id, pattern.sub(replace, body).strip())
+    check_image_body(result["prompt"], template_id, "base", layout=layout, back=values.get(control_slot))
     result["semantic_status"] = "NEEDS_REVIEW"
     return result
 
@@ -248,5 +368,85 @@ def compile_derivative(template_id, required, values, back_view_slot):
     fixed = _render(layout["derivative"], target)
     digest = _layout_digest(template_id, "derivative", layout["derivative"], slots)
     prompt = "\n".join((fixed, *(values[key].strip() for key in required)))
+    check_image_body(prompt, template_id, "derivative", layout=layout, back=target)
     return {"template_id": template_id, "base_template_sha256": base["sha256"], "sha256": digest,
             "slots": slots, "prompt": _checked_prompt(template_id, prompt), "semantic_status": "NEEDS_REVIEW"}
+
+
+def check_registered_image(prompt, row, figure, rows):
+    """Resolve registered basis from canonical records, never from the length of the text."""
+    from production_project import reference_targets
+    data = row["payload"]
+    loc = row["source_locator"]
+    template = data["template_id"]
+    mode = data.get("creation_mode", "base")
+    category = data["category"]
+    evidence = dict(figure_number=figure, template_id=template, creation_mode=mode,
+                    category=category, record_id=row["id"], path=loc["path"], **loc["locator"])
+
+    def reject(part):
+        image_body_error(evidence, part)
+
+    def resolve(ref):
+        targets, error = reference_targets(ref, row["scope"]["project"], rows)
+        if error or len(targets) != 1 or targets[0]["version"]["revision"] != ref["revision"]:
+            reject("source_refs")
+        target = targets[0]
+        if ref.get("sha256") and ref["sha256"] != target["version"]["sha256"]:
+            reject("source_refs")
+        return target
+
+    if figure is None:
+        raise ConfigError("IMAGE_FIGURE_MISSING", row["id"])
+    asset = resolve(data["asset_ref"])
+    if asset["kind"] not in ("asset", "variant") or asset["payload"]["asset_id"] != data["asset_id"]:
+        reject("asset_ref")
+    if (asset["payload"]["category"] != category
+            and not (category == "white-blocks" and asset["payload"]["category"] == "scenes")):
+        reject("category")
+    allowed = {"scenes": ("SCENE-MASTER", "SCENE-5", "WHITE-EMPTY", "WHITE-BLOCK"),
+               "white-blocks": ("WHITE-EMPTY", "WHITE-BLOCK"), "props": ("PROP-1", "PROP-4"),
+               "static-vfx": (None,)}
+    if template not in allowed.get(category, ("CHAR-4", "CHAR-8", "GROUP-3")):
+        reject("template_id")
+    white = data.get("white_block") or {}
+    if template in ("WHITE-EMPTY", "WHITE-BLOCK") and not white:
+        reject("white_block")
+    if mode not in ("base", "derivative") or (template is None and mode != "base"):
+        reject("creation_mode")
+    if loc["locator"]["block"] != 1:
+        reject("block")
+    masters = []
+    if mode == "derivative" or template == "CHAR-8":
+        _, compatible = master_contract(template)
+        refs = list(data["source_refs"])
+        if white:
+            refs.append(white.get("base_white_ref") or white["scene_ref"])
+        basis = {data["asset_id"]}
+        if asset["kind"] == "variant" and template != "CHAR-8":
+            basis.add(resolve(asset["payload"]["parent_asset_ref"])["payload"]["asset_id"])
+        for ref in refs:
+            source = resolve(ref)
+            if (source["kind"] == "image_target" and source["payload"]["template_id"] in compatible
+                    and source["payload"]["asset_id"] in basis and source not in masters):
+                masters.append(source)
+        if not masters or (template == "CHAR-8" and len(masters) != 1):
+            reject("source_refs")
+    layout = _layout(template) if template is not None else None
+    pending = check_image_body(prompt, template, mode, evidence=evidence, layout=layout,
+                               back=data.get("back_view_slot"))
+    if template == "CHAR-4" and mode == "base":
+        # Names are optional. Flag only an explicit conflict with another registered subject.
+        identity = dict(layout[mode])["identity"]
+        prefix, _, separator = (SLOT.split(identity) + ["", ""])[:3]
+        own = asset["payload"].get("asset_name")
+        if isinstance(own, str) and own and own not in prompt:
+            for other in rows:
+                if other["kind"] != "asset" or other["scope"] != row["scope"]:
+                    continue
+                candidate = other["payload"]
+                name = candidate.get("asset_name")
+                if (candidate.get("template_id") == template and candidate["asset_id"] != data["asset_id"]
+                        and isinstance(name, str) and name and _compact(prefix + name + separator) in _compact(prompt)):
+                    reject("identity")
+    return dict(evidence, review_fields=pending, semantic_status="NEEDS_REVIEW"), masters

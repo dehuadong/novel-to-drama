@@ -85,6 +85,17 @@ def ref(artifact, record, revision="r1", wl="line-a"):
     return {"scope":{"project":"demo","workline":wl},"artifact_id":artifact,"record_id":record,"revision":revision}
 
 
+def figure_inventory(root, wl, figures, counts, asset_ids):
+    data = dict(unit_ids=["SC000001"], scene_ids=["SC000001"], asset_ids=asset_ids,
+                category_counts={name: counts.get(name, 0) for name in CATEGORIES},
+                image_figures=[dict(figure_number=n, image_target_ref=ref(aid, key, wl=wl), state="active")
+                               for n, aid, key in figures],
+                white_block_checks=[dict(scene_id="SC000001", trigger_codes=[], required=False,
+                                         evidence_locator="INV")])
+    return pair(root, "P10", "asset_inventory", "inventory-" + wl, "inventory.md",
+                [rec("INV-" + wl, "inventory", data)], wl=wl)
+
+
 def event_board():
     from test_p11_panel_delivery_files import board_record
     board = board_record()
@@ -136,13 +147,16 @@ class LayoutTests(unittest.TestCase):
                                 "reference_roles":["geometry"],"source_refs":[]})
         target = rec("TARGET","image_target",{"asset_id":"ASSET","category":"scenes","template_id":"SCENE-MASTER",
                                  "reference_roles":["geometry"],"source_refs":[],"asset_ref":ref("scenes","ASSET")})
+        from test_p12_deliverable_contract import scene_body
+        target["locator"]["heading"] = "图1｜渡口茶棚｜场景母版"
         target["uses"] = [ref("scenes","ASSET")]
         inv = rec("INV","inventory",{"unit_ids":["SC000001"],"scene_ids":["SC000001"],
                  "category_counts":{x:int(x=="scenes") for x in CATEGORIES},"asset_ids":["ASSET"],
                  "image_figures":[{"figure_number":1,"image_target_ref":ref("scenes","TARGET"),"state":"active"}],
                  "white_block_checks":[{"scene_id":"SC000001","trigger_codes":[],"required":False,"evidence_locator":"INV"}]})
         return [pair(self.staging,"P10","asset_inventory","inventory","inventory.md",[inv]),
-                pair(self.staging,"P10","asset_supplement","scenes","scenes.md",[asset,target])]
+                pair(self.staging,"P10","asset_supplement","scenes","scenes.md",[asset,target],
+                     prompt_text={"TARGET": scene_body()})]
     def publish(self,artifacts,apply=True,expected=0):
         state=json.loads(self.state.read_text());state["artifacts"]=artifacts;dump(self.input,state)
         args=["update-state","--config",self.config,"--input",self.input,"--staging-dir",self.staging]
@@ -155,7 +169,8 @@ class LayoutTests(unittest.TestCase):
         q=self.run_cli("project","query","--config",self.config,"--workline","line-a","--kind","image_target")
         self.assertEqual(q["result"]["records"][0]["source_locator"]["record_path"],fixtures[1]["record_path"])
         c=self.run_cli("compile","image","--config",self.config,"--workline","line-a","--artifact","scenes","--record","TARGET")
-        self.assertEqual(c["result"]["prompt"],"实际提示词 TARGET")
+        from test_p12_deliverable_contract import scene_body
+        self.assertEqual(c["result"]["prompt"], scene_body())
         self.run_cli("recover","--config",self.config)
         f=self.root/fixtures[1]["record_path"]
         f.write_text("{}")

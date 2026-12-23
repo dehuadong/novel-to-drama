@@ -255,11 +255,21 @@ class ProjectAssetTests(unittest.TestCase):
             people=[self.asset(i,"protagonists",aliases=[n]) for i,n in (("C-01","阿青"),("C-02","真僧"),("C-03","管事"))]
             scenes=[self.asset("L-01","scenes",aliases=["东宅"])]
             props=[self.asset(i,aliases=n) for i,n in (("P-01",["玉佩"]),("P-02",["木杖"]),("P-03",["经书","法册"]))]
+            from test_p12_deliverable_contract import image_body
+            from test_production_layout_v2 import figure_inventory
+            prompts = {}
             def build():
-                state["artifacts"]=[pair(root,"P10","asset_supplement","people","characters/protagonists.md",people,wl="A"),
+                state["artifacts"]=[pair(root,"P10","asset_supplement","people","characters/protagonists.md",people,wl="A",
+                                         prompt_text=prompts),
                     pair(root,"P10","asset_supplement","scenes","scenes.md",scenes,wl="A"),
                     pair(root,"P10","asset_supplement","props","props.md",props,wl="A"),
-                    pair(root,"P10","asset_supplement","other","props.md",[self.asset("P-99",aliases=["玉佩"])],wl="B")];save()
+                    pair(root,"P10","asset_supplement","other","props.md",[self.asset("P-99",aliases=["玉佩"])],wl="B")]
+                if prompts:
+                    state["artifacts"].append(figure_inventory(root, "A",
+                        [(1, "people", "C-04-MASTER"), (2, "people", "C-04-DETAIL")],
+                        dict(protagonists=4, scenes=4, props=5),
+                        [r["id"] for r in people + scenes + props if r["kind"] == "asset"]))
+                save()
             build()
             self.assertEqual(call("context")[1]["result"]["script"]["content"],script)
             self.assertEqual(len(call("context")[1]["result"]["records"]),7)
@@ -272,6 +282,12 @@ class ProjectAssetTests(unittest.TestCase):
                     "reference_roles":["identity"],"source_refs":[],"asset_ref":ref("people","C-04",wl="A")}),
                 rec("C-04-DETAIL","image_target",{"asset_id":"C-04","category":"protagonists","template_id":"CHAR-8",
                     "reference_roles":["identity"],"source_refs":[ref("people","C-04-MASTER",wl="A")],"asset_ref":ref("people","C-04",wl="A")})]
+            people[-2]["locator"]["heading"] = "图1｜幼女｜四格身份母版"
+            people[-1]["locator"]["heading"] = "图2｜幼女｜八格细节板"
+            prompts.update({"C-04-MASTER": image_body("CHAR-4", "工笔淡彩", "细线表现棉布纹理",
+                "幼女，六岁，身形小巧，五头身", "圆脸短眉，杏眼小鼻，唇角有梨涡", "乌发双髻",
+                "浅绿棉袄，深青长裤，白袜布鞋，发髻扎青带"),
+                "C-04-DETAIL": image_body("CHAR-8", "补出双髻青带、棉袄盘扣和布鞋针脚")})
             scenes.extend([self.asset("L-01-YARD","scenes",parent_asset="L-01"),
                 self.asset("L-01-STUDY","scenes",parent_asset="L-01"),
                 self.asset("L-02","scenes",aliases=["西宅"]),
