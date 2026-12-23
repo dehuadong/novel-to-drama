@@ -672,6 +672,8 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
         package_validation=validate_package(package_input)
         result["package_validation"]=package_validation
         require_valid_package(package_validation, units=row["payload"]["unit_ids"])
+        from production_package import delivery_navigation
+        result["coverage"]["navigation"] = delivery_navigation(prompt, row, audit, rows)
         # Package expansion previews one view. Acceptance independently checks all enabled units.
         from production_project import source_view
         from production_validation import source_checks

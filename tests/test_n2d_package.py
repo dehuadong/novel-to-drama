@@ -263,6 +263,7 @@ class PackageCoverageTests(unittest.TestCase):
         self.assertTrue(result.stdout.startswith("## batch-01"))
 
     def registered_package(self, root):
+        from p14_review_fixture import bind_navigation
         from test_production_layout_v2 import pair,rec,digest,OUTPUTS
         (root/"script.md").write_text("第一场：甲进入茶室。",encoding="utf-8")
         config=root/"production-project.json"
@@ -279,6 +280,7 @@ class PackageCoverageTests(unittest.TestCase):
         manifest=pair(root,"P14","delivery_manifest","DELIVERY","delivery.md",[rec("MANIFEST","delivery_manifest",
             {"unit_ids":["SC000001"],"artifact_refs":refs,"coverage":{"expected_target_ids":["scene-1","asset-1"],
              "target_map":{"scene-1":[refs[0]],"asset-1":[refs[1]]}},"unverified_items":[]})])
+        bind_navigation(root, [asset], manifest)
         state={"schema_version":2,"current_phase":"P10","status":"pending","open_questions":[],
             "artifacts":[asset,manifest],"production_project_id":"demo",
             "script_input":{"path":"script.md","revision":"script-v1","read_only":True},
@@ -313,6 +315,8 @@ class PackageCoverageTests(unittest.TestCase):
             def invoke():
                 delivery = pair(root, "P14", "delivery_manifest", "DELIVERY", "EP0001/delivery.md",
                                 [rec("MANIFEST", "delivery_manifest", manifest)])
+                from p14_review_fixture import bind_navigation
+                bind_navigation(root, state["artifacts"], delivery)
                 (root / "production-state.json").write_text(json.dumps(
                     dict(state, artifacts=state["artifacts"] + [delivery])))
                 return subprocess.run(args, capture_output=True, text=True)
@@ -349,6 +353,8 @@ class PackageCoverageTests(unittest.TestCase):
 
             def run():
                 manifest = pair(root, "P14", "delivery_manifest", "DELIVERY", "delivery.md", [data])
+                from p14_review_fixture import bind_navigation
+                bind_navigation(root, state["artifacts"], manifest)
                 (root / "production-state.json").write_text(json.dumps(
                     dict(state, artifacts=state["artifacts"] + [manifest])))
                 return subprocess.run(args, capture_output=True, text=True)
@@ -371,6 +377,8 @@ class PackageCoverageTests(unittest.TestCase):
             data = record["data"]
             def invoke():
                 state["artifacts"][-1] = pair(root, "P14", "delivery_manifest", "DELIVERY", "delivery.md", [record])
+                from p14_review_fixture import bind_navigation
+                bind_navigation(root, state["artifacts"], state["artifacts"][-1])
                 (root / "production-state.json").write_text(json.dumps(state))
                 return subprocess.run(args, capture_output=True, text=True)
             links = data["coverage"]["target_map"]["asset-1"]

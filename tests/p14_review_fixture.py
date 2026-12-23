@@ -36,4 +36,38 @@ def review_sections(root, artifacts, manifest, items, *, episode=False):
 处置：无问题
 复验：复读 {record['id']} 与该段上下游，原位置一致。
 """)
-    return "\n".join(sections)+"范围：仅文本｜未看片、未听审，时长未实测。\n"
+    return ("## 逐项验收结果\n"+"\n".join(sections)+"范围：仅文本｜未看片、未听审，时长未实测。\n"
+            "## 问题与责任源\n逐项处置见上，媒体留待实测。\n"
+            "## 用户验收待确认状态\n以本工作线同版用户决定为准。\n")
+
+
+def navigation(root, artifacts, manifest, title):
+    unit = manifest["unit_ids"][0]
+    sections = {"P10": ["资产与风格"], "P11": ["导演分镜"], "P12": ["视频/接线/预演"], "P13": ["声音"]}
+    direct = {(r["artifact_id"], r["record_id"]) for r in manifest["artifact_refs"]}
+    for art in artifacts:
+        if art["phase_anchor"] == "N2D-P14":
+            continue
+        for record in json.loads((root/art["record_path"]).read_text())["records"]:
+            key = art["artifact_id"], record["id"]
+            if key in direct:
+                role = "交付"
+            elif record["kind"] in ("inventory", "style"):
+                role = "上下文" if record["kind"] == "inventory" else "依赖"
+            else:
+                continue
+            loc = record["locator"]
+            sections[art["path"][:3]].append(
+                f'{role}：{key[1]}@{art["revision"]}｜{art["path"]}#{loc["heading"]}@{loc["block"]}')
+    lines = [f"# {title}", "## 1. 覆盖范围", f"范围：line-a｜{unit}", "按场稿镜号和段稿顺序取用，共享基准不另作执行件。"]
+    for n, (phase, (label, *entries)) in enumerate(sections.items(), 2):
+        lines.extend([f"## {n}. {phase} {label}", *(entries or ["仅核已授权局部候选，本节无执行目标。"])])
+    return "\n".join(lines+["## 6. 实际缺失/未验证项", "仅核文本，未生成媒体、未听审。", ""])
+
+
+def bind_navigation(root, artifacts, art):
+    from test_p12_deliverable_contract import _mutate_pair
+    record = json.loads((root/art["record_path"]).read_text())["records"][0]
+    header = (root/art["path"]).read_text().split("## ")[0]
+    text = navigation(root, artifacts, record["data"], record["locator"]["heading"])
+    _mutate_pair(root, art, lambda obj: obj["records"][0]["locator"].update(block=0), header+text)

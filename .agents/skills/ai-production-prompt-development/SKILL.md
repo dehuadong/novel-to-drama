@@ -41,7 +41,7 @@ description: 对P10—P13制作提示词进行全范围覆盖、跨阶段连续�
 
 ### N2D-P14-T05｜证据复验与用户签收
 
-按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对交付风格证据，机械匹配不等于专业验收。必读 N2D-P14-M05，核可维护源稿和独立执行稿，只交候选结论和可导出范围。未要求导出不合册；用户决定由 storyboard-director 记录。沿用覆盖复核结果，逐目标核对冻结来源、独立提取结果与未决项，完成文本审查后提交用户验收。
+按 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对交付风格证据，机械匹配不等于专业验收。必读 N2D-P14-M05 第8节，按六节导航逐块回读，在九项中分别核记录、摘录与事实。专业依据允许同义表述，事实冲突须退回责任源，补证后回本项复查关联边及用户决定。核可维护源稿和独立执行稿，只交候选结论和可导出范围。未要求导出不合册；用户决定由 storyboard-director 记录。沿用覆盖复核结果，逐目标核对冻结来源、独立提取结果与未决项，完成文本审查后提交用户验收。
 
 ## 模块导航
 

@@ -136,6 +136,8 @@ class ProductionPipelineE2ETests(unittest.TestCase):
                 dict(storyboard_artifact=True,basis="user_confirmed",selections=[dict(selection_kind="production",
                      scope_refs=[dict(kind="shot",id="SC000001-SH0001")])]),
                 dict(project="demo",workline="line-a",phase="P11")))
+            from p14_review_fixture import bind_navigation
+            bind_navigation(stage, artifacts, artifacts[-1])
             state.update(current_phase="P14",artifacts=artifacts)
             request=base/"publish.json";request.write_text(json.dumps(state))
             publish=self.run_cli("update-state","--config",config,"--input",request,"--staging-dir",stage,"--apply")
