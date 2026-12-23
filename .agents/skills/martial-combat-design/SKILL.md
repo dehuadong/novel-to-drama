@@ -5,6 +5,8 @@ description: 为获准剧本中的武侠身法、兵器表现、招式风格、�
 
 # N2D-ENTRY-P11-MARTIAL｜P11 武侠动作专业技能
 
+已建档的制作任务开工及交接前必读 `storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实；缺项回补后回原任务复验。
+
 
 本技能是横向独立专业入口，不是新的纵向阶段。用户可直接指定武侠打戏、身法、兵器、招式、动作风格、群战或武侠动作镜头进入；不要求先完成`storyboard-development`整场T01—T05。题材名称本身不决定调用：只要场面机制属于物理武侠动作即可使用，超自然机制另由FANTASY处理。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
 

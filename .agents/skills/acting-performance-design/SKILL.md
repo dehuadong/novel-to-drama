@@ -5,6 +5,8 @@ description: 依据获准剧本设计角色可见行为、身体事务、对白�
 
 # N2D-ENTRY-P11-ACT｜人物表演
 
+已建档的制作任务开工及交接前必读 `storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实；缺项回补后回原任务复验。
+
 横向独立专业入口。可从剧本、场次、角色、节拍、镜头或局部问题进入。执行前必读 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`，通读本入口任务和条件，登记横向实例。装配不授写权。
 
 **自然语言局部修订入口。** 先读 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING`，据工作线、状态与已登记产物核对象、版本及修改层。“没演出来”先找首个偏差：观众张力或叙事意图交 `director-narrative-design`，人物行为归本技能，画面看不清交 `cinematography-design`，仅转译漏写交 `shot-prompt-design`，配音执行交 `audio-editing-design`。责任不在本专业时带证据转交。只读诊断不写回，修改责任源须明确授权。对象或授权不足时只问影响分流的事项，不索取内部编号。

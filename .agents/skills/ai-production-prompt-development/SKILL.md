@@ -5,6 +5,8 @@ description: 对P10—P13制作提示词进行全范围覆盖、跨阶段连续�
 
 # N2D-ENTRY-P14｜AI影视制作提示词审查与验收
 
+已建档的制作任务开工及交接前必读 `storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实；缺项回补后回原任务复验。
+
 
 `visual-asset-prompt-design`—`audio-editing-design`分别调用视觉资产、故事板导演、镜头生成提示词和声音剪辑技能。`visual-asset-prompt-design`以P0-B确认的可用只读剧本、实际范围、制作规格及授权为输入；后续阶段消费各自实际需要且已验收的上游成果。只生产文字、参考素材规划和必要的提示词展开稿，不实际生成媒体，不擅自修改正式剧本。
 

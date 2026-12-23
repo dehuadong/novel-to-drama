@@ -5,6 +5,8 @@ description: 为获准剧本中的法术、异能、法宝、术法能量、超�
 
 # N2D-ENTRY-P11-FANTASY｜P11 玄幻与超自然表现专业技能
 
+已建档的制作任务开工及交接前必读 `storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实；缺项回补后回原任务复验。
+
 
 本技能是横向独立专业入口，不是新的纵向阶段。用户可直接指定剧本、场次、术法、异能、法宝、超自然效果或相关镜头进入；不要求先完成`storyboard-development`整场T01—T05。适用依据是动作/事件机制，而不是画风：真人写实仙侠也可调用；非战斗术法同样属于本技能。任何T01/T02/T03执行前必须完整读取 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT` 并登记横向任务实例；资源装配不等于任务执行。
 

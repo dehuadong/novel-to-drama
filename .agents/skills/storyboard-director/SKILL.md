@@ -5,6 +5,8 @@ description: 统筹用户已授权剧本的 P10—P14 AI影视制作提示词开
 
 # N2D-ENTRY-STORYBOARD-DIRECTOR｜导演分镜提示词总控（storyboard-director）
 
+已建档的制作任务开工及交接前必读 `references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实；缺项回补后回原任务复验。
+
 
 ## 唯一职责边界
 

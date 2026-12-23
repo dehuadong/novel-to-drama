@@ -5,6 +5,8 @@ description: 从获准剧本场次或已有镜头进入，设计机位、轴线�
 
 # N2D-ENTRY-P11-CAM｜摄影与镜头语言
 
+已建档的制作任务开工及交接前必读 `storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实；缺项回补后回原任务复验。
+
 横向独立专业入口。先读 `storyboard-director/references/production-workflow-anchors.md#N2D-P11-HORIZONTAL-CALL-CONTRACT`，通读本文件任务与条件，登记实例和返回位置。装配不授写权。
 
 **自然语言局部修订入口。** 先读 `storyboard-director/references/p11-horizontal-routing.md#N2D-P11-HORIZONTAL-ROUTING`，据工作线、当前状态和已登记产物定位对象、版本及修改层。“镜头太平”先对照观众要看见什么、源稿怎样表现、下游实际写了什么。叙事意图交 `director-narrative-design`，反应设计交 `acting-performance-design`，取景、焦点或明暗使反应不可辨时查摄影，仅漏译交 `shot-prompt-design`。责任不在本专业时带证据转交。只读诊断不写回，改源须明确授权。对象或授权不足时只问影响分流的问题，不索取内部编号。
