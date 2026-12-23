@@ -137,9 +137,11 @@ def augment(root, state, *, first_only=False):
         {"criterion_id": "DLV-08", "status": "text_reviewed", "evidence": "UNIT-audio 六节与 CUE-001"},
         {"criterion_id": "DLV-09", "status": "needs_review", "evidence": "真实媒体验收未验证"}],
         "review_status": "needs_user_review"}
+    from p14_review_fixture import review_sections
+    report = "覆盖不完整，待补核。" if first_only else review_sections(root, state["artifacts"], manifest_data, review_data["items"])
     review = make_record("REVIEW", "delivery_review", "P14 验收复核", 0, review_data)
     review_art = write_pair(root, "p14-review", "P14", "delivery_review",
-                            "P14-delivery/line-a/review.md", [review], "# P14 验收复核\n\n见 REVIEW。\n")
+                            "P14-delivery/line-a/review.md", [review], "# P14 验收复核\n\n"+report)
     state["artifacts"].append(review_art)
     state["current_phase"] = "P14"
     (root / "production-state.json").write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8", newline="\n")
@@ -207,9 +209,10 @@ class I03WenxiChainTests(unittest.TestCase):
             obj["revision"] = self.review["revision"] = "r2"
             payload = obj["records"][0]["data"]
             payload["review_status"] = "accepted"
-            payload["items"][-1].update(status="text_reviewed", evidence="delivery.md §6 仅文本，未生成媒体")
+            payload["items"][-1].update(status="text_reviewed", evidence="SEG000001@r1｜delivery.md §6 仅文本，未生成媒体")
 
-        _mutate_pair(self.root, self.review, resolve)
+        _mutate_pair(self.root, self.review, resolve, (self.root/self.review["path"]).read_text().replace(
+            "状态：needs_review", "状态：text_reviewed").replace("真实媒体验收未验证", "delivery.md §6 仅文本，未生成媒体"))
         attempt(False)
         frozen = {a["artifact_id"]: a["record_sha256"] for a in (self.delivery, self.review)}
         self.state["decisions"].append(user_decision("sign", "delivery_acceptance",
@@ -738,9 +741,10 @@ class SourceCoverageTests(unittest.TestCase):
         def resolve(obj):
             review = obj["records"][0]["data"]
             review.update(review_status="accepted")
-            review["items"][-1].update(status="text_reviewed",evidence="第六节仅文本，真实媒体未验")
+            review["items"][-1].update(status="text_reviewed",evidence="SEG000001@r1｜第六节仅文本，真实媒体未验")
         review = next(a for a in self.state["artifacts"] if a["kind"]=="delivery_review")
-        _mutate_pair(self.root,review,resolve)
+        _mutate_pair(self.root, review, resolve, (self.root/review["path"]).read_text().replace(
+            "状态：needs_review", "状态：text_reviewed").replace("真实媒体验收未验证", "第六节仅文本，真实媒体未验"))
         frozen = {a["artifact_id"]:a["record_sha256"] for a in self.state["artifacts"] if a["phase_anchor"]=="N2D-P14"}
         self.state["decisions"].append(user_decision("sign","delivery_acceptance",
             dict(target="text_only",records=frozen),dict(project=self.data["production_project_id"],phase="P14",workline=WL)))

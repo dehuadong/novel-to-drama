@@ -632,7 +632,7 @@
       "id": "n2d-p14-t01",
       "path": "ai-production-prompt-development/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P14-T01",
       "dependencies": ["production-delivery-contract"]
     },
@@ -640,7 +640,7 @@
       "id": "n2d-p14-t02",
       "path": "ai-production-prompt-development/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P14-T02",
       "dependencies": ["production-delivery-contract"]
     },
@@ -648,7 +648,7 @@
       "id": "n2d-p14-t03",
       "path": "ai-production-prompt-development/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P14-T03",
       "dependencies": ["production-delivery-contract"]
     },
@@ -656,7 +656,7 @@
       "id": "n2d-p14-t04",
       "path": "ai-production-prompt-development/SKILL.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P14-T04",
       "dependencies": ["production-delivery-contract"]
     },
@@ -664,7 +664,7 @@
       "id": "n2d-p14-t05",
       "path": "ai-production-prompt-development/SKILL.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P14-T05",
       "dependencies": ["production-delivery-contract"]
     },
@@ -672,35 +672,35 @@
       "id": "n2d-p14-m01",
       "path": "ai-production-prompt-development/references/prompt-assembly-and-review.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P14-M01"
     },
     {
       "id": "n2d-p14-m02",
       "path": "ai-production-prompt-development/references/prompt-assembly-and-review.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P14-M02"
     },
     {
       "id": "n2d-p14-m03",
       "path": "ai-production-prompt-development/references/prompt-assembly-and-review.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P14-M03"
     },
     {
       "id": "n2d-p14-m04",
       "path": "ai-production-prompt-development/references/prompt-assembly-and-review.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P14-M04"
     },
     {
       "id": "n2d-p14-m05",
       "path": "ai-production-prompt-development/references/prompt-assembly-and-review.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P14-M05"
     },
     {

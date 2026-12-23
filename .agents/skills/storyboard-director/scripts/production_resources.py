@@ -594,6 +594,8 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     context = {} if context is None else context
     if not isinstance(context, dict):
         raise ConfigError("INVALID_CONTEXT", "expected object")
+    if task_id == "N2D-P14-T03":
+        context = {"review_target": "all", **context}
     def rule_keys(rule):
         if isinstance(rule, dict) and rule.get("op") == "all":
             return {key for child in rule.get("rules", []) for key in rule_keys(child)}
@@ -672,7 +674,10 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     order = dependency_order([task_id], entries, "TASK_DEPENDENCY_MISSING", "TASK_DEPENDENCY_CYCLE")
     registry = index(root, "resource-registry.json", "resources")
     model_result = {}
-    if entry.get("resolve_model_adapter"):
+    video_review = (task_id == "N2D-P14-T03" and context["review_target"] in ("video", "all")
+                    and (project_config is not None and "P12" in project_config["scope"]["enabled_phases"]
+                         or "model_adapter" in context or context["review_target"] == "video"))
+    if entry.get("resolve_model_adapter") or video_review:
         selection = resolve_execution_model(project_config, decisions, state,
                                             (decision_scope or {}).get("workline"),
                                             explicit_key=context.get("model_adapter"), root=root)
@@ -686,11 +691,17 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
             # to execute another task or change the supplied plan/context.
             selected.extend(_capacity_review_resources(model_result["capacity_match"]))
     resources = dependency_order(selected, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
+    try:
+        loaded = [_read_resource(r, root, registry) for r in resources]
+    except ConfigError as exc:
+        if entry["phase"] != "P14":
+            raise
+        raise ConfigError(exc.code, f"{task_id} / {exc}") from exc
     return {**entry, **model_result,
             "dependency_order": order[:-1],
             "context_evaluations": context_evaluations,
             "warnings": context_warnings,
-            "resources": [_read_resource(r, root, registry) for r in resources]}
+            "resources": loaded}
 
 
 def authority_method(tasks, registry, owner, tid, path, anchor, *, root, contexts=(),

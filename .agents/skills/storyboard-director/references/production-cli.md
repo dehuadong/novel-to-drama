@@ -180,7 +180,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --self-test
 
 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase PHASE [--workline LINE]` 用于只读复核指定阶段。核对交付前须指定工作线，文件范围见 `production-phase-validation.md`。它读取配置指定的状态文件，检查项目/阶段范围一致性、剧本输入、用户授权与制作范围。对每个已 accepted 的上游阶段（`INPUT_P10`…）不再凭状态自述给 PASS：用实际登记记录递归重算该阶段全部门禁，全部 PASS 才为 PASS，任一 FAIL/UNVERIFIED 传播到下游。当前阶段的工作线检查还包含 P10 记录诊断/依赖、P11 分镜交付决定与面板范围、P12 模型确认与逐段容量、P13 音频源、P14 交付包门禁。缺少证据时返回UNVERIFIED或PARTIAL，不推断内容正确，也不自动推进阶段。
 
-P14 按 `ai-production-prompt-development` 的终审正本完成专业复核。每份复核以 `manifest_ref` 关联同目录同版清单，`items` 逐项登记 `criterion_id`、`status` 与非空 `evidence`。未决保持待复核。仅文本验收在 DLV-09 记录 `text_reviewed` 并说明媒体未验；要求实测媒体时须有 `verified` 和相应证据。脚本只核登记，专业人员核证据是否真实充分。
+P14 按 `ai-production-prompt-development` 的终审正本完成专业复核。每份复核以 `manifest_ref` 关联同目录同版清单，`items` 逐项登记 `criterion_id`、`status` 与非空 `evidence`。未决保持待复核。仅文本验收在 DLV-09 记录 `text_reviewed` 并说明媒体未验；要求实测媒体时须有 `verified` 和相应证据。脚本按 ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M05 逐条回读 review.md 和同版被审块，专业人员核证据是否真实充分。T03 的 review_target 取 image、video、audio 或 all（默认），涉及视频时提供 video_requirements 对照项目模型，局部复核不能替代全范围。
 
 取得用户明确签收后才将复核的 `review_status` 登为 `accepted`。在现有 `decisions` 中登记 `key=delivery_acceptance`，`scope` 明确项目、P14 和工作线，`value.target` 按用户签收范围填 `text_only` 或 `media`，`value.records` 将该线所有清单和复核的 artifact_id 映射到本版 record_sha256。保留用户原文、时间与版本。先前的制作授权不能充当签收。范围不符、撤回、摘要变化或仍有未决项时，先核对失败对象并恢复同版证据，再复查并提交，禁止自动改签。
 

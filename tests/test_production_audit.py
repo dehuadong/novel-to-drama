@@ -117,9 +117,23 @@ def episode_project(case, *, partial=False):
         review = dict(manifest_ref=integration.ref("delivery"+uid, "r1", "M"+uid), review_status="accepted",
                       items=[dict(criterion_id=f"DLV-{j:02d}", status="text_reviewed", evidence="核对原登记文本")
                              for j in range(1,10)])
+        from p14_review_fixture import review_sections
+        findings = ["放杯与抬眼两拍齐全", "图1只管甲面貌", "室内光向一致", "松手后再抬眼",
+                    "先落杯后抬眼", "图1对应甲", "底声无对白", "配乐不压底声", "仅审文字，媒体未验"]
+        for item, finding in zip(review["items"], findings):
+            item["evidence"] = finding
+        report = review_sections(root, state["artifacts"], manifest, review["items"], episode=True)
+        report += "相邻段：" + manifest["continuity_review"]["pairs"][0]["id"] + " 放杯后抬眼，硬切。\n"
         for name, kind, record in [("delivery","delivery_manifest",rec("M"+uid,"delivery_manifest",manifest)),
                                    ("review","delivery_review",rec("R"+uid,"delivery_review",review))]:
-            state["artifacts"].append(pair(root,"P14",kind,name+uid,uid+"/"+name+".md",[record]))
+            if name == "review":
+                record["locator"]["block"] = 0
+            artifact = pair(root,"P14",kind,name+uid,uid+"/"+name+".md",[record])
+            if name == "review":
+                from test_p12_deliverable_contract import _mutate_pair
+                header = (root/artifact["path"]).read_text().split("```text")[0]
+                _mutate_pair(root, artifact, md_text=header + report)
+            state["artifacts"].append(artifact)
     state["decisions"].append(user_decision("sign", "delivery_acceptance",
         dict(target="text_only", records={a["artifact_id"]:a["record_sha256"] for a in state["artifacts"]
                                          if a["phase_anchor"] == "N2D-P14"}),
@@ -176,7 +190,7 @@ class AuditTests(unittest.TestCase):
                     context = {k:v[0] for k,v in entry.get("context_choices",{}).items()}
                     if "storyboard_artifact" in context:
                         context["storyboard_artifact"] = False
-                    if entry["phase"]=="P12" or tid=="N2D-P14-T04":
+                    if entry["phase"]=="P12" or tid in ("N2D-P14-T03","N2D-P14-T04"):
                         context["video_requirements"] = dict(planned_generation_duration_ms=6000,
                             reference_counts=dict(image=1,video=0,audio=0),prompt_characters=1500)
                     job = dict(speakers=[],context=context,budget=dict(limit=500000,reserve=50,output=500))

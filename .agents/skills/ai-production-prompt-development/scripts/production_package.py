@@ -119,6 +119,8 @@ def validate_continuity_review(review, catalog, scope):
             older = _catalog_entry_for(node, catalog, exact=False)
             code = "BOUNDARY_ENDPOINT_VERSION_MISMATCH" if older else "BOUNDARY_ENDPOINT_MISSING"
             diagnostics.append(_diagnostic(code, name, "from approved generation-segment order", **neighbors(index)))
+        elif node.get("sha256", entry.get("sha256")) != entry.get("sha256"):
+            diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_VERSION_MISMATCH", name, **neighbors(index)))
         elif _entry_kind(entry) != "generation_segment":
             diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_NOT_SEGMENT", name, str(_entry_kind(entry)), **neighbors(index)))
     valid_keys = [key for key in node_keys if key is not None]
@@ -155,7 +157,10 @@ def validate_continuity_review(review, catalog, scope):
             continue
         key = (_ref_piece(from_ref), _ref_piece(to_ref))
         for field, endpoint in (("from_ref", from_ref), ("to_ref", to_ref)):
-            if (_catalog_entry_for(endpoint, catalog) is None
+            bound = _catalog_entry_for(endpoint, catalog)
+            if bound and endpoint.get("sha256", bound.get("sha256")) != bound.get("sha256"):
+                diagnostics.append(pair_error("BOUNDARY_ENDPOINT_VERSION_MISMATCH", f"{loc}.{field}"))
+            if (bound is None
                     and _catalog_entry_for(endpoint, catalog, exact=False) is not None):
                 diagnostics.append(pair_error("BOUNDARY_ENDPOINT_VERSION_MISMATCH",
                                                f"{loc}.{field}", endpoint["record_id"]))
@@ -517,6 +522,28 @@ def validate_package(data):
             if baseline != first:
                 diagnostics.append(_diagnostic("STYLE_INHERITANCE_MISMATCH", location, "Referenced visual style baselines differ"))
     segment_entries = [entry for entry in catalog_entries if _entry_kind(entry) == "generation_segment"]
+    # A self-consistent reversal of both nodes and pairs is still a reversal.
+    # Use the authorized shot plan, never the order of files or catalog rows.
+    boards = [entry["payload"] for entry in catalog_entries if _entry_kind(entry) == "storyboard"
+              and isinstance(entry.get("payload"), dict) and "segment_plan" in entry["payload"]]
+    plans = [part for board in boards if isinstance(board["segment_plan"], list)
+             for part in board["segment_plan"]]
+    if boards and segment_entries:
+        if any(not isinstance(b["segment_plan"], list) or not b["segment_plan"] for b in boards) or not all(
+                isinstance(p, dict) and type(p.get("order")) is int for p in plans):
+            diagnostics.append(_diagnostic("BOUNDARY_PLAN_MISMATCH", "segment_plan.order"))
+        else:
+            planned = [p.get("id") for p in sorted(plans, key=lambda p:p["order"])]
+            actual = [e.get("record_id") for e in segment_entries]
+            review = data.get("continuity_review")
+            order = review.get("ordered_nodes") if isinstance(review, dict) else None
+            if isinstance(order, list) and order and all(isinstance(n, dict) for n in order):
+                actual = [n.get("record_id") for n in order]
+            if (sorted(p["order"] for p in plans) != list(range(1, len(plans)+1))
+                    or (len(actual) == 1 or order) and actual != planned
+                    or len(segment_entries) != len(planned)):
+                diagnostics.append(_diagnostic("BOUNDARY_PLAN_MISMATCH", "continuity_review.ordered_nodes",
+                    "回正式场稿核段序与首尾", actual=actual, limit=planned))
     if len(segment_entries) > 1 and "continuity_review" not in data:
         diagnostics.append(_diagnostic("CONTINUITY_REVIEW_REQUIRED", "continuity_review",
                                        "multiple generation segments require an explicit ordered boundary review",
@@ -623,3 +650,133 @@ def audit_edges(segments, review, edits, scope):
         if node.get("sha256", actual["sha256"]) != actual["sha256"]:
             diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_VERSION_MISMATCH", node["record_id"]))
     return diagnostics
+
+
+def review_evidence(text, items, targets, read_block, *, media=False):
+    """Resolve each human verdict against the same unit's registered source blocks.
+
+    The caller supplies authorized targets and a read-only block reader. A
+    matching excerpt proves location only. Artistic judgement remains explicit.
+    """
+    import re
+    from production_records import markdown_index
+    lines, headings, fences = markdown_index(text, "review")
+    sections = {}
+    for a, b, _ in fences:
+        lines[a:b+1] = [""] * (b-a+1)
+    seen = set()
+    for i, level, name in headings:
+        match = re.match(r"^(DLV-\d+)(?:$|[ ｜])", name)
+        if match:
+            stop = next((n for n, depth, _ in headings if n > i and depth <= level), len(lines))
+            sections.setdefault(match[1], []).append((i, lines[i+1:stop]))
+    for i, line in enumerate(lines):
+        cells = [x.strip() for x in line.strip().strip("|").split("|")]
+        if len(cells) > 1 and re.fullmatch(r"DLV-\d+", cells[0]):
+            sections.setdefault(cells[0], []).append((i, cells[1:]))
+    issues = []
+    expected = {f"DLV-{n:02d}" for n in range(1,10)}
+    by_id = {x.get("criterion_id"):x for x in items if isinstance(x, dict)
+             and isinstance(x.get("criterion_id"), str)}
+    def problem(key, field, actual, limit, pending=False, **details):
+        issues.append(dict(code="P14_REVIEW_EVIDENCE", field=field, actual=actual, limit=limit,
+                           location=key, status="UNVERIFIED" if pending else "FAIL",
+                           line=sections[key][0][0]+1 if key in sections else None, **details))
+    if set(sections) != expected or set(by_id) != expected or len(items) != 9:
+        problem("review", "criterion_id", [list(sections), list(by_id)], sorted(expected))
+    for key in sorted(expected & sections.keys() & by_id.keys()):
+        item = by_id[key]
+        if len(sections[key]) != 1:
+            problem(key, "criterion_id", len(sections[key]), 1)
+            continue
+        fields = {}
+        for raw in sections[key][0][1]:
+            name, sep, value = raw.strip().partition("：")
+            if not sep:
+                continue
+            if name in fields:
+                problem(key, name, "重复", "唯一")
+            fields[name] = value.strip()
+        for name in ("状态","对象","位置","摘录","机械","专业","处置","复验"):
+            if not fields.get(name):
+                problem(key, name, fields.get(name), "具体证据")
+        if fields.get("状态") != item.get("status"):
+            problem(key, "status", fields.get("状态"), item.get("status"))
+        if fields.get("状态") not in ("verified","text_reviewed"):
+            problem(key, "状态", fields.get("状态"), "完成复核", True)
+        for name in ("机械","专业"):
+            verdict, _, reason = fields.get(name,"").partition("｜")
+            if verdict != "通过" or not reason.strip():
+                details = {}
+                if verdict == "失败":
+                    owner, _, task = fields.get("退回", "").partition("｜")
+                    if owner in {"visual-asset-prompt-design", "storyboard-development",
+                                 "shot-prompt-design", "audio-editing-design"} and task.strip():
+                        details = dict(responsible_owner=owner, return_to=task, target=fields.get("对象"))
+                    else:
+                        problem(key, "退回", fields.get("退回"), "责任技能｜原任务及受影响对象")
+                problem(key, name, fields.get(name), "通过｜具体依据", verdict != "失败", **details)
+        action = fields.get("处置","")
+        if action != "无问题" and not re.fullmatch(r"(?:已修复|保留警告)｜\S.*", action):
+            problem(key, "处置", action, "已修复及复验，或列保留警告理由", True)
+        if key == "DLV-09":
+            scope = fields.get("范围","")
+            if not re.fullmatch(("媒体" if media else "仅文本")+"｜\\S.+", scope):
+                problem(key, "范围", scope, "媒体｜实测证据" if media else "仅文本｜未评范围", True)
+        identity = fields.get("对象","")
+        ref = targets.get(identity)
+        evidence = item.get("evidence")
+        if (not ref or not identity or not isinstance(evidence, str) or not evidence.startswith(identity+"｜")
+                or not evidence.partition("｜")[2].strip() or evidence in seen):
+            problem(key, "对象", identity, "同单元目标及同版 evidence")
+            continue
+        seen.add(evidence)
+        if fields.get("专业","").partition("｜")[2].strip() != evidence.partition("｜")[2].strip():
+            problem(key, "专业", fields.get("专业"), evidence)
+        location, block = read_block(ref)
+        if fields.get("位置") != location:
+            problem(key, "位置", fields.get("位置"), location)
+        quote = fields.get("摘录","")
+        if not quote or quote not in block:
+            problem(key, "摘录", quote, location)
+    return issues
+
+
+def review_targets(rows):
+    """Derive applicable execution families from this unit's actual records."""
+    families = {"image_target": "image", "generation_segment": "video",
+                "voice_profile": "audio", "soundscape": "audio", "utterance": "audio",
+                "bgm_cue": "audio", "edit_link": "audio", "sound_event": "audio"}
+    return {families[r["kind"]] for r in rows if r["kind"] in families}
+
+
+def quality_view(task, rows, checks, context):
+    """Project already checked objects, never create a second delivery record."""
+    local = {r["id"] for r in rows}
+    receipts = [c for c in checks if not c.get("record_id") or c["record_id"] in local]
+    view = {"task": task, "scope": "unit", "professional_judgment_required": True}
+    if task.endswith("T01"):
+        view["coverage"] = [c["registered"] for c in receipts if "registered" in c]
+    if task.endswith(("T02", "T04")):
+        view["plans"] = [dict(board=r["id"], version=r["version"],
+                              segments=r["payload"].get("segment_plan", []))
+                         for r in rows if r["kind"] == "storyboard"]
+        view["boundaries"] = [r["payload"].get("continuity_review") for r in rows
+                              if r["kind"] == "delivery_manifest"]
+    if task.endswith(("T03", "T04")):
+        target = context.get("review_target", "all")
+        stages = {"image": ("P10",), "video": ("P11", "P12"), "audio": ("P13",)}
+        view["target"] = target
+        view["applicable"] = sorted(review_targets(rows))
+        view["sources"] = [dict(id=r["id"], kind=r["kind"], version=r["version"], source=r["source_locator"])
+                           for r in rows if r["source_locator"]["path"][:3] in
+                           stages.get(target, ("P10", "P11", "P12", "P13"))]
+    if task.endswith("T05"):
+        view["evidence"] = [c for c in receipts if c["id"] == "P14-REVIEW-EVIDENCE"]
+        view["signoff"] = [c for c in checks if c["id"] == "P14_SIGNOFF"]
+        view["candidate"] = "BLOCKED"
+        if view["evidence"] and all(c["status"] == "PASS" or (
+                c["id"] == "P14_SIGNOFF" and c["diagnostic"]["code"] in
+                ("USER_DECISION_RECORD_REQUIRED", "P14_REVIEW_PENDING")) for c in checks):
+            view["candidate"] = "EVIDENCE_CHECKED"
+    return view

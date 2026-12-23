@@ -584,6 +584,12 @@ def replay(report, text, rows, scenes, ctx):
             if required:
                 finding(report, phase, "TASK_REPLAY_REQUIRED", tid, "UNVERIFIED")
             continue
+        if tid == "N2D-P14-T03":
+            from production_package import review_targets
+            covered = {job.get("context", {}).get("review_target", "all") for job in jobs}
+            missing = review_targets(rows) - covered
+            if "all" not in covered and missing:
+                finding(report, phase, "TASK_REPLAY_REQUIRED", [tid, sorted(missing)], "UNVERIFIED")
         for job in jobs:
             try:
                 for obj in job.get("objects", []):
@@ -814,7 +820,7 @@ def export_plan(path, root, data, state, view, report, rows, selected):
     wanted = {"records": selected, "versions": {r["id"]: r["record_sha256"] for r in rows if r["id"] in selected}}
     if not permit or permit["scope"] != scope or permit["value"] != wanted:
         raise Error("NEEDS_DECISION", "delivery_export " + cell(wanted))
-    checks = delivery_review_checks(data, view, wl, rows)
+    checks = delivery_review_checks(data, view, wl, rows, root=root)
     if not checks or any(c["status"] != "PASS" for c in checks):
         raise Error("NEEDS_DECISION", "delivery_acceptance / " + uid)
     manifest = next(r for r in rows if r["kind"] == "delivery_manifest")

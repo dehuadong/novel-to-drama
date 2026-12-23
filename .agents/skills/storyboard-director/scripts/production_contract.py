@@ -494,6 +494,14 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                         if c["id"] == "P11-STORYBOARD-BODY" and diag.get("code") == "PANEL_DELIVERY_INVALID":
                             if c.get("record_id") in {r["id"] for r in rows}:
                                 result["failures"].append(diag["code"] + ": " + str(diag.get("message")))
+                if phase == "P14":
+                    from production_package import quality_view
+                    view = quality_view(tid, rows, checks, result["context"])
+                    result["quality"] = view
+                    if tid.endswith("T03") and view["target"] != "all" and view["target"] not in view["applicable"]:
+                        result["pending"].append("MISSING_OBJECT:" + view["target"])
+                    if tid.endswith("T05") and (result["pending"] or result["failures"]):
+                        view["candidate"] = "BLOCKED"
                 result["checks"] = [[c["id"], c["status"]] for c in checks]
                 result["phase_status"] = ("BLOCKED" if any(c["status"] != "PASS" for c in checks)
                                           else "CHECKED")
