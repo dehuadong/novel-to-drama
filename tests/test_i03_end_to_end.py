@@ -453,3 +453,286 @@ class I03WhiteBlockChainTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class SourceCoverageTests(unittest.TestCase):
+    """Start with the approved script, then check real pairs, not expected IDs from the manifest."""
+    def project(self, text=None, scope="all", external=False):
+        from unittest.mock import patch
+        import test_p12_deliverable_contract as fixture
+        from test_production_acceptance_gates_728 import user_decision
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)/"project"
+        with patch.object(fixture,"SCRIPT",text if text is not None else fixture.SCRIPT):
+            self.state = build(self.root)
+            self.audio,self.manifest,self.review = augment(self.root,self.state)
+        self.config = self.root/"production-project.json"
+        self.path = self.root/"production-state.json"
+        self.script = self.root/"script.md"
+        self.data = json.loads(self.config.read_text())
+        if external:
+            self.script = self.script.rename(self.root.parent/"获准原稿.md")
+            self.data["script_input"].update(path=str(self.script),external_read_only=True)
+            self.state["script_input"]["path"] = str(self.script)
+        self.data["scope"]["authorization_note"] = "制作批准"
+        self.data["script_input"]["scope"] = scope
+        self.state["range"] = scope
+        self.state["current_phase"] = "P10"
+        model = dict(model_key="seedance25",source="confirmed")
+        self.data["production_spec"]["video_model"] = dict(model,decision_id="model")
+        project = dict(project=self.data["production_project_id"])
+        self.state["decisions"].extend([
+            user_decision("scope","scope",scope,dict(project,revision="script-r1")),
+            user_decision("permit","authorization","制作批准",project),
+            user_decision("model","video_model",model,project),
+            user_decision("panel","storyboard_artifact",False,dict(project,phase="P11",workline=WL))])
+        self.config.write_text(json.dumps(self.data))
+        self.save()
+
+    def save(self):
+        self.path.write_text(json.dumps(self.state))
+
+    def checks(self, phase):
+        from production_validation import validate_configured
+        return [c for c in validate_configured(self.config,"production",phase,WL)["checks"]
+                if c["id"]=="PRODUCTION-SOURCE-COVERAGE"]
+
+    def cli(self,*args):
+        run = subprocess.run([sys.executable,str(CLI),*map(str,args),"--config",str(self.config)],
+                              text=True,capture_output=True,encoding="utf-8")
+        self.assertTrue(run.stdout,run.stderr)
+        return run.returncode,json.loads(run.stdout)
+
+    def candidate(self, number, staged=False, apply=False):
+        candidate = json.loads(self.path.read_text())
+        candidate["phases"][number-10].update(lifecycle="accepted",review_status="accepted")
+        request = self.root/"request.json"
+        request.write_text(json.dumps(candidate))
+        with tempfile.TemporaryDirectory() as staging:
+            return self.cli("update-state","--input",request,*(["--staging-dir",staging] if staged else []),
+                            *(["--apply"] if apply else []))
+
+    def test_source_first_missing_scene_and_scope(self):
+        from production_project import context
+        from test_p12_deliverable_contract import SCRIPT
+        first = "第一场 SC000001："+SCRIPT
+        text = first+"第二场 SC000002：天亮，码头。船夫接过林晚的铜钥匙。\n船夫：“明早开船。”"
+        self.project(text)
+        artifacts, self.state["artifacts"] = self.state["artifacts"], []
+        self.save()
+        code,result = self.cli("project","context","--workline",WL)
+        self.assertEqual(code,2)
+        source = result["coverage"]["source"]
+        self.assertEqual([s["scene_id"] for s in source["scenes"]],["SC000001","SC000002"])
+        self.assertEqual(source["utterances"][-1]["speaker"],"船夫")
+        self.assertEqual(source["utterances"][-1]["text"],"明早开船。")
+        self.assertEqual(result["result"]["records"],[])
+        self.state["artifacts"] = artifacts
+        self.save()
+        before = self.path.read_bytes()
+        for phase in ("P10","P14"):
+            gap = self.checks(phase)[0]["diagnostic"]
+            self.assertEqual((gap["earliest_phase"],gap["location"]["scene_id"]),("P10","SC000002"))
+            self.assertNotIn("record_id",gap)
+            self.assertEqual(gap["affected"],["P10","P11","P12","P13","P14"])
+        for staged in (False,True):
+            code,answer = self.candidate(10,staged,True)
+            self.assertEqual(code,1)
+            self.assertIn("SOURCE_SCENE_MISSING",str(answer))
+            self.assertEqual(self.path.read_bytes(),before)
+        self.project(text,"SC000001",True)
+        view = context(self.config,WL)
+        self.assertNotIn("船夫",view["script"]["content"])
+        self.assertEqual(self.checks("P10")[0]["status"],"PASS")
+        file = self.root/self.state["artifacts"][0]["record_path"]
+        file.write_bytes(b"{}")
+        code, broken = self.cli("project","context","--workline",WL)
+        self.assertEqual(code,1)
+        self.assertEqual(broken["coverage"]["source"]["scenes"][0]["scene_id"],"SC000001")
+        self.assertTrue(broken["diagnostics"])
+
+    def test_source_speech_multiplicity_and_repair(self):
+        from test_p12_deliverable_contract import SCRIPT, _mutate_pair
+        from production_compile import compile_registered
+        for delta in ("林晚：“快把船票交给我。”", "林晚：“你总算来了。”", "周砚：“你总算来了。”"):
+            self.project(SCRIPT+delta)
+            self.assertEqual(self.checks("P10")[0]["status"],"PASS")
+            for phase in ("P11","P12","P14"):
+                diag = self.checks(phase)[0]["diagnostic"]
+                self.assertEqual(diag["earliest_phase"],"P11")
+                self.assertEqual(diag["location"]["first_line"],5)
+            preview,_ = compile_registered("package",self.config,WL,"p14-delivery","DELIVERY")
+            self.assertEqual(preview["acceptance_status"],"NOT_ACCEPTED")
+            self.assertEqual(preview["coverage"]["source_checks"][0]["status"],"FAIL")
+        self.project()
+        board = next(a for a in self.state["artifacts"] if a["kind"]=="storyboard")
+        content = (self.root/board["path"]).read_text()
+        _mutate_pair(self.root,board,md_text=content.replace("周砚：“船家说今晚有雨。”","林晚：“船家说今晚有雨。”"))
+        self.save()
+        self.assertEqual(self.checks("P11")[0]["status"],"FAIL")
+        _mutate_pair(self.root,board,md_text=content)
+        self.save()
+        self.assertEqual(self.checks("P14")[0]["status"],"PASS")
+
+    def test_phase_transition_repair_without_inventing_source_edges(self):
+        from test_p12_deliverable_contract import _mutate_pair
+        from test_production_acceptance_gates_728 import user_decision
+        self.project()
+        self.assertTrue(all(p["lifecycle"]=="pending" and p["review_status"]=="not_started"
+                            for p in self.state["phases"]))
+        self.assertEqual(self.candidate(10,apply=True)[0],0)
+        self.state = json.loads(self.path.read_text())
+        board = next(a for a in self.state["artifacts"] if a["kind"]=="storyboard")
+        content = (self.root/board["path"]).read_text()
+        _mutate_pair(self.root,board,md_text=content.replace("林晚：“你总算来了。”","林晚望向门口。"))
+        self.save()
+        before = self.path.read_bytes()
+        for staged in (False,True):
+            code, blocked = self.candidate(11,staged,True)
+            self.assertEqual(code,1)
+            self.assertIn("PRODUCTION-SOURCE-COVERAGE",str(blocked))
+            self.assertEqual(self.path.read_bytes(),before)
+        _mutate_pair(self.root,board,md_text=content)
+        self.save()
+        for phase in (11,12,13):
+            code, answer = self.candidate(phase,staged=phase==11,apply=True)
+            self.assertEqual(code,0,str(answer)[:650])
+        self.state = json.loads(self.path.read_text())
+        def resolve(obj):
+            review = obj["records"][0]["data"]
+            review.update(review_status="accepted")
+            review["items"][-1].update(status="text_reviewed",evidence="第六节仅文本，真实媒体未验")
+        review = next(a for a in self.state["artifacts"] if a["kind"]=="delivery_review")
+        _mutate_pair(self.root,review,resolve)
+        frozen = {a["artifact_id"]:a["record_sha256"] for a in self.state["artifacts"] if a["phase_anchor"]=="N2D-P14"}
+        self.state["decisions"].append(user_decision("sign","delivery_acceptance",
+            dict(target="text_only",records=frozen),dict(project=self.data["production_project_id"],phase="P14",workline=WL)))
+        self.save()
+        code, answer = self.candidate(14,apply=True)
+        self.assertEqual(code,0,str(answer)[:650])
+        self.assertTrue(all(p["lifecycle"]=="accepted" for p in json.loads(self.path.read_text())["phases"]))
+
+    def test_positions_scope_and_ambiguous_evidence(self):
+        from production_project import context
+        from test_p12_deliverable_contract import _mutate_pair
+        from production_records import validate_data
+        self.project("\ufeff片前文字\r\n\r\n灯熄。\r\n旁白：明早开船。",external=True)
+        source = context(self.config,WL)["coverage"]["source"]
+        self.assertEqual([r["first_line"] for r in source["scenes"]],[1,3])
+        self.assertEqual(source["utterances"][0]["speaker"],"旁白")
+        self.assertEqual(self.checks("P10")[0]["status"],"UNVERIFIED")
+        inventory = next(a for a in self.state["artifacts"] if a["kind"]=="asset_inventory")
+        original = (self.root/inventory["path"]).read_text()
+        def spans(a,b):
+            return dict(first_line=a,last_line=b,scene_id="SC000001")
+        def bind(items):
+            _mutate_pair(self.root,inventory,lambda o:o["records"][0]["data"].update(source_spans=items),
+                         original+"\n原稿 L1｜排除｜片前说明不入画｜片前文字\n原稿 L3-4｜归入｜同一渡口，旁白仅声音｜SC000001\n")
+            self.save()
+        bind([spans(3,4)])
+        self.assertEqual(self.checks("P10")[0]["status"],"PASS")
+        data=json.loads((self.root/inventory["record_path"]).read_text())["records"][0]["data"]
+        for invalid in ([spans(0,1)],[spans(True,1)],[spans(1,2),spans(2,4)],
+                        [dict(spans(1,2),scene_id="SC000009")]):
+            with self.assertRaises(ValueError):
+                validate_data("inventory",dict(data,source_spans=invalid),"INV")
+        bind([spans(3,5)])
+        self.assertEqual(self.checks("P10")[0]["status"],"FAIL")
+        self.project("SC000001 内景。\nSC000002 外景。")
+        inventory = next(a for a in self.state["artifacts"] if a["kind"]=="asset_inventory")
+        bind([spans(2,2)])
+        self.assertIn("SOURCE_SPAN_CONFLICT",str(self.checks("P10")))
+
+    def test_quoted_headings_split_events_and_workline_scope(self):
+        from production_project import context
+        from production_validation import source_checks
+        from production_project import records
+        from production_video import speech_candidates
+        from copy import deepcopy
+        text = "目录：第二场 SC000004\n示例：第三场\n第一场 SC000001 甲：“第二场。”甲：“第二场。”\n画外音：走吧。"
+        self.project(text)
+        source = context(self.config,WL)["coverage"]["source"]
+        self.assertEqual(len(source["scenes"]),1)
+        self.assertEqual([x["occurrence"] for x in source["utterances"]],[1,2,1])
+        with self.assertRaises(ValueError):
+            context(self.config,"line-b")
+        self.assertEqual(speech_candidates("船夫接过钥匙，说：“明早开船。”")[0]["text"],"明早开船。")
+        self.project()
+        source = context(self.config,WL)["coverage"]["source"]
+        data,root,rows,_=records(self.config,WL)
+        data["scope"]["enabled_phases"]=["P11","P12","P13"]
+        rows=[r for r in rows if r["kind"]!="inventory"]
+        def check():
+            return source_checks(root,data,"P13",source,rows)
+        self.assertEqual(check()[0]["status"],"PASS")
+        segment=next(r for r in rows if r["kind"]=="generation_segment")
+        event=next(r for r in rows if r["id"]=="SE-S01")
+        event["payload"]["shot_ref"]="SC000001-SH0002"
+        self.assertEqual(check()[0]["diagnostic"]["earliest_phase"],"P12")
+        event["payload"]["shot_ref"]="SC000001-SH0001"
+        tail=deepcopy(event)
+        tail["id"]="PART-B"
+        tail["payload"]["original_text"]="来了。"
+        event["payload"]["original_text"]="你总算"
+        refs=segment["payload"]["sound_refs"]
+        refs.insert(1,dict(refs[0],record_id="PART-B"))
+        rows.append(tail)
+        self.assertEqual(check()[0]["status"],"PASS")
+        refs.append(refs[0])
+        self.assertEqual(check()[0]["status"],"PASS")
+        refs.pop(1)
+        self.assertEqual(check()[0]["diagnostic"]["earliest_phase"],"P12")
+        refs.insert(1,dict(refs[0],record_id="PART-B"))
+        rows.remove(next(r for r in rows if r["kind"]=="utterance"))
+        self.assertEqual(check()[0]["diagnostic"]["earliest_phase"],"P13")
+
+    def test_scope_withdrawal_directory_and_silent_action(self):
+        from production_project import context
+        self.project("合成场景：甲在桌旁放下杯。甲：“请坐（停顿）。”")
+        gap = self.checks("P11")[0]["diagnostic"]
+        self.assertEqual((gap["earliest_phase"],gap["limit"]),("P11","请坐（停顿）。"))
+        self.project("目录\n第一场 SC000001\n第二场 SC000002\n\n正文\n第一集\nSC000001 甲放杯。\n第二集\nSC000002 甲抬眼。","第一集")
+        view = context(self.config,WL)
+        self.assertEqual([r["first_line"] for r in view["coverage"]["source"]["scenes"]],[7])
+        self.assertNotIn("抬眼",view["script"]["content"])
+        self.state["decisions"] = [d for d in self.state["decisions"] if d["key"]!="authorization"]
+        self.save()
+        view = context(self.config,WL)
+        self.assertEqual(view["script"]["content"],"")
+        self.assertEqual(view["coverage"]["source"]["scenes"],[])
+        self.assertEqual(self.checks("P10")[0]["status"],"UNVERIFIED")
+        self.project("甲放杯。")
+        self.state["decisions"] = []
+        self.save()
+        preview = context(self.config,WL)
+        self.assertEqual(preview["script"]["content"],"甲放杯。")
+        self.assertEqual(preview["coverage"]["source"]["status"],"UNVERIFIED")
+        self.assertEqual(preview["coverage"]["source"]["scenes"],[])
+        self.assertEqual(self.checks("P10")[0]["status"],"UNVERIFIED")
+        self.project("甲放杯。","未定位的场次")
+        self.assertEqual(self.checks("P10")[0]["status"],"UNVERIFIED")
+
+    def test_merged_fragments_and_wrong_unit(self):
+        from test_p12_deliverable_contract import SCRIPT, _mutate_pair
+        from production_project import context, records
+        from production_validation import source_checks
+        self.project(SCRIPT.replace("周砚走到","\n周砚走到"))
+        inventory = next(a for a in self.state["artifacts"] if a["kind"]=="asset_inventory")
+        text = (self.root/inventory["path"]).read_text()
+        def locate(obj):
+            obj["records"][0]["data"]["source_spans"] = [
+                dict(first_line=a,last_line=b,scene_id="SC000001") for a,b in ((1,2),(4,5))]
+        _mutate_pair(self.root,inventory,locate,text+"\n原稿 L1-2｜归入｜茶棚内等候｜SC000001\n原稿 L4-5｜归入｜同场应答与内心声｜SC000001\n")
+        self.save()
+        source = context(self.config,WL)["coverage"]["source"]
+        self.assertEqual(source["unresolved"],[])
+        data,root,rows,_ = records(self.config,WL)
+        self.assertEqual(source_checks(root,data,"P14",source,rows)[0]["status"],"PASS")
+        board = next(r for r in rows if r["kind"]=="storyboard")
+        body = (root/board["source_locator"]["path"]).read_bytes()
+        board["source_locator"]["path"] = "P11-storyboards/line-a/EP0002/SC000001.md"
+        target = root/board["source_locator"]["path"]
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes(body)
+        gap = source_checks(root,data,"P11",source,rows)[0]["diagnostic"]
+        self.assertEqual(gap["earliest_phase"],"P11")

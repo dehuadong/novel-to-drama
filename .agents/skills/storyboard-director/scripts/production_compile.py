@@ -541,6 +541,13 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
         package_validation=validate_package(package_input)
         result["package_validation"]=package_validation
         require_valid_package(package_validation, units=row["payload"]["unit_ids"])
+        # Package expansion previews one view. Acceptance independently checks all enabled units.
+        from production_project import source_view
+        from production_validation import source_checks
+        from production_records import AuditView
+        unit = state.unit if isinstance(state, AuditView) else None
+        source = source_view(data, state, workline, script, "P14", unit)
+        result["coverage"]["source_checks"] = source_checks(root, data, "P14", source, rows)
         if package_validation["diagnostics"]:
             result["diagnostics"]=list(package_validation["diagnostics"])
         if row["payload"]["unverified_items"]:

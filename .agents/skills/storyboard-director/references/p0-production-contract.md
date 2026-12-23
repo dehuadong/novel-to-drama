@@ -52,6 +52,10 @@ P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格
 
 ## N2D-PRODUCTION-DELIVERY-CONTRACT｜Schema 2 正式文件与记录契约
 
+**从获准原稿核覆盖。** 直接进入阶段或经总控开工、回补、签收时，必读 references/production-cli.md#N2D-TASK-DELIVERY-AUDIT。先查 coverage.source 的工作线、版本、授权范围、场次、逐次发言和未决项，再读对应原文。保留原行号和同行次序。逐段核人物、空间、动作转折和道具状态，写明复用、合并、仅声音或排除理由与实际去向。机械通过不能代替专业核读。
+
+场号唯一可解时沿用原登记。无法唯一归场时，仅在 inventory 的 data.source_spans 提供如 `[{"first_line":3,"last_line":4,"scene_id":"SC000001"}]` 的授权内闭区间，对应现有场号及单元。不得覆盖明确编号、重叠或缩小授权。在同版盘点说明写一行「原稿 L3-4｜归入｜同一渡口，旁白仅声音｜SC000001」。未启用资产盘点时在场稿或范围审查处定位。待判发言可写「原稿 L5#2｜发言｜画外回话者由前镜确定｜船夫」。确属说明的片段可写「原稿 L1｜排除｜片前说明不入画｜片前文字」。无法判断时保留未决，仅授权或改编边界改变才请用户决定。
+
 配置必须声明 schema_version=2，output_paths 固定恰为 assets=P10-assets、storyboards=P11-storyboards、video_prompts=P12-video-prompts、audio_prompts=P13-audio-prompts、delivery=P14-delivery；records_root=records。状态 schema_version=2。禁止路径覆盖、旧配置回落和目录扫描。工作线为 [A-Za-z0-9][A-Za-z0-9_-]*，禁止 shared。以下路径均相对制作根，WL 替换为真实工作线：
 
 | 人读目录 | 固定文件 |

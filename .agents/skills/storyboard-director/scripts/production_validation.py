@@ -457,6 +457,300 @@ def delivery_review_checks(data, state, workline, rows):
                        "reviews": len(reviews)}]
 
 
+def _source_notes(root, rows):
+    """Only anchored, same-version prose may resolve an ambiguous excerpt."""
+    from production_records import locator_text
+    notes = []
+    for row in rows:
+        if row["kind"] not in ("inventory", "storyboard", "delivery_review"):
+            continue
+        loc = row["source_locator"]
+        body, _ = locator_text((root / loc["path"]).read_text(encoding="utf-8"), loc["locator"])
+        for line in body.splitlines():
+            match = re.fullmatch(r"原稿 L(\d+)(?:-L?(\d+))?(?:#(\d+))?｜(归入|排除|发言)｜([^｜]+)｜([^｜]+)", line.strip())
+            if match and match[5].strip() and match[6].strip():
+                notes.append(dict(first_line=int(match[1]), last_line=int(match[2] or match[1]),
+                                  occurrence=int(match[3] or 1), action=match[4], reason=match[5],
+                                  target=match[6].strip(), locator=loc))
+    return notes
+
+
+def _speech_decision(line, notes):
+    matches = [n for n in notes if n["action"] in ("排除", "发言") and
+               all(n[k] == line[k] for k in ("first_line", "last_line", "occurrence"))]
+    return matches[0] if len(matches) == 1 else None
+
+
+def _source_map(source, inv, known, notes, report):
+    """Bind only after extraction. No ordinal-to-scene numbering."""
+    scenes = source["scenes"]
+    spans = inv.get("source_spans", [])
+    if source["scope"]["unit"]:
+        unit = source["scope"]["unit"]
+        spans = [s for s in spans if inv.get("scene_unit_map", {}).get(s["scene_id"],unit) == unit]
+    taken = {}
+    for span in spans:
+        a, b, ident = span["first_line"], span["last_line"], span["scene_id"]
+        scene = next((s for s in scenes if s["first_line"] <= a <= b <= s["last_line"]), None)
+        if (not scene or scene["scene_id"] or ident not in known or
+                any(a <= u["first_line"] <= b < u["last_line"] for u in source["utterances"]) or
+                (scene["unit"] and inv.get("scene_unit_map", {}).get(ident, scene["unit"]) != scene["unit"]) or
+                any(a <= n <= b for n in taken)):
+            report("P10", "SOURCE_SPAN_CONFLICT", span, ident)
+            continue
+        for n in range(a, b+1):
+            taken[n] = ident
+    mapped = []
+    for scene in scenes:
+        a, b = scene["first_line"], scene["last_line"]
+        ident = scene["scene_id"]
+        if ident:
+            mapped.append(scene)
+            continue
+        candidates = {key for key in known if not scene["unit"] or
+                      inv.get("scene_unit_map", {}).get(key, scene["unit"]) == scene["unit"]}
+        if (not any(n in taken for n in range(a,b+1)) and len(candidates) == 1 and
+                sum(s["unit"] == scene["unit"] for s in scenes) == 1):
+            mapped.append(dict(scene, scene_id=next(iter(candidates))))
+            continue
+        matched = [n for n in notes if n["first_line"] == a and n["last_line"] == b and n["action"] != "发言"]
+        if not any(n in taken for n in range(a, b+1)) and len(matched) == 1:
+            note = matched[0]
+            if note["action"] == "排除" and scene["kind"] == "fragment" and not any(
+                    a <= u["first_line"] <= b and not u["uncertain"] for u in source["utterances"]):
+                continue
+            if note["action"] == "归入" and note["target"] in known and not inv:
+                mapped.append(dict(scene, scene_id=note["target"]))
+                continue
+        start = a
+        while start <= b:
+            ident = taken.get(start)
+            end = start
+            while end < b and taken.get(end+1) == ident:
+                end += 1
+            part = dict(scene, first_line=start, last_line=end, scene_id=ident)
+            if not ident:
+                report(None, "SOURCE_MAPPING_UNVERIFIED", part, sorted(known), "UNVERIFIED")
+            else:
+                mapped.append(part)
+                if not any(n["action"] == "归入" and n["first_line"] == start and n["last_line"] == end
+                           and n["target"] == ident for n in notes):
+                    report(None, "SOURCE_MAPPING_EVIDENCE", part, ident, "UNVERIFIED")
+            start = end+1
+    if not mapped and scenes and not spans:
+        report(None, "SOURCE_MAPPING_UNVERIFIED", scenes[0], sorted(known), "UNVERIFIED")
+    return mapped
+
+
+def _board_speech(root, board, speakers):
+    from production_records import locator_text
+    from production_video import speech_candidates
+    path = root / board["source_locator"]["path"]
+    body = path.read_text(encoding="utf-8")
+    used = set()
+    for shot in board["payload"]["ordered_shots"]:
+        text, first = locator_text(body, shot["locator"])
+        for line in speech_candidates(text, first):
+            original = text.splitlines()[line["first_line"]-first]
+            token = re.search(r"SC[0-9]{6}-SH[0-9]{4}", original)
+            if token and token[0] != shot["shot_id"]:
+                continue
+            if not (line["speaker"] in speakers or line["quoted"] or token or line["channel"] != "dialogue"):
+                continue
+            key = line["first_line"], line["occurrence"]
+            if key not in used and not line["uncertain"]:
+                used.add(key)
+                yield dict(line, target=shot["shot_id"])
+
+
+def _segment_sources(rows):
+    """Only consume referenced sound events, once, in the segment's own unit and shot."""
+    from production_video import _speaker_identities, _ref_points_to, _DIALOGUE_CATEGORIES
+    voices = _speaker_identities(rows)
+    profiles = {r["id"]: r for r in rows if r["kind"] == "voice_profile"}
+    events = {r["id"]:r for r in rows if r["kind"] == "sound_event"}
+    covered, spoken, seen = {}, {}, set()
+    for segment in rows:
+        if segment["kind"] != "generation_segment":
+            continue
+        data = segment["payload"]
+        unit = segment["source_locator"]["path"].split("/")[-1].split("-")[0]
+        shots = [s["shot_ref"] for s in data["ordered_spans"]]
+        for shot in shots:
+            covered.setdefault((unit, shot.split("-")[0]), set()).add(shot)
+        for link in data["sound_refs"]:
+            event = events.get(link.get("record_id"))
+            if not event or not _ref_points_to(link, event) or event["id"] in seen:
+                continue
+            payload = event["payload"]
+            if payload["category"] not in _DIALOGUE_CATEGORIES:
+                continue
+            shot = payload.get("shot_ref") or payload["source_ref"]
+            text = payload.get("original_text") or payload.get("text")
+            if not text or shot not in shots or not event["source_locator"]["path"].endswith("/"+unit+"-video.md"):
+                continue
+            seen.add(event["id"])
+            voice = payload.get("voice_profile_ref") or {}
+            profile = profiles.get(voice.get("record_id"))
+            names = voices.get(profile["id"], set()) if profile and _ref_points_to(voice, profile) else set()
+            spoken.setdefault((unit,shot.split("-")[0]), []).append(
+                dict(text=text, names=names, target=event["id"], event=event, shot=shot,
+                     owner=payload["owner"], channel=payload.get("category")))
+    return covered, spoken
+
+
+def _consume_speech(expected, actual, phase, report):
+    """Consume exact, consecutive fragments. Never search a set of lines for a substring."""
+    def channel(value):
+        value = value.lower()
+        if value in ("os","内心声","内心独白","独白","monologue"):
+            return "os"
+        if value in ("vo","voice_over","旁白","画外声","画外音"):
+            return "vo"
+        return "dialogue"
+    cursor = 0
+    consumed = []
+    for item in expected:
+        wanted = item["text"].replace("\n", "")
+        combined = ""
+        for i in range(cursor, len(actual)):
+            part = actual[i]
+            names = part.get("names", {part.get("speaker")})
+            if (item["speaker"] not in names or channel(item["channel"]) != channel(part["channel"]) or
+                    (item.get("shots") and part.get("shot") not in item["shots"]) or
+                    (i > cursor and not item.get("shots") and part.get("shot") != actual[cursor].get("shot"))):
+                break
+            combined += part["text"].replace("\n", "")
+            if combined == wanted:
+                consumed.extend((item, p) for p in actual[cursor:i+1])
+                cursor = i+1
+                break
+            if not wanted.startswith(combined):
+                break
+        else:
+            report(phase, "SOURCE_SPEECH_MISSING", item, [p["target"] for p in actual[cursor:]])
+            continue
+        if combined != wanted:
+            report(phase, "SOURCE_SPEECH_MISMATCH", item, [p["target"] for p in actual[cursor:]])
+    if expected and cursor < len(actual):
+        report(phase, "SOURCE_SPEECH_EXTRA", expected[-1], [p["target"] for p in actual[cursor:]])
+    return consumed
+
+
+def source_checks(root, data, phase, source, rows):
+    """Return the earliest due obligation and its downstream impact for each source location."""
+    from production_gate_contract import enrich_envelope
+    from production_video import _ref_points_to, _same_ref_target
+    scope = source["scope"]
+    wl = scope["workline"]
+    due = sorted(p for p in data["scope"]["enabled_phases"] if "P10" <= p <= phase)
+    checks, seen = [], set()
+    def report(stage, code, item, actual, status="FAIL"):
+        stage = stage or due[0]
+        position = {k:item[k] for k in ("first_line","last_line","occurrence","kind","scene_id","unit","speaker")
+                    if item.get(k) is not None}
+        identity = (tuple(sorted(position.items())), status)
+        if identity in seen:
+            return
+        seen.add(identity)
+        detail = dict(code=code, field="coverage.source", location=position, workline=wl,
+                      earliest_phase=stage, actual=actual, limit=item.get("text") or item.get("scene_id") or code,
+                      reason=item.get("reason", code), evidence=dict(scope=scope, **position),
+                      affected=[p for p in sorted(data["scope"]["enabled_phases"]) if p >= stage],
+                      detail=f"{wl} {stage} {position}")
+        if item.get("unit"):
+            detail["unit"] = item["unit"]
+        enrich_envelope([detail])
+        detail["status"] = status
+        checks.append(dict(id="PRODUCTION-SOURCE-COVERAGE", status=status, diagnostic=detail))
+    if not due:
+        return []
+    for issue in source["unresolved"]:
+        if issue["kind"] in ("scope", "unit"):
+            report(None, "SOURCE_SCOPE_UNVERIFIED", issue, scope["requested"], "UNVERIFIED")
+    if not source["scenes"]:
+        return checks
+    local = [r for r in rows if r["scope"]["workline"] == wl]
+    inventories = [r["payload"] for r in local if r["kind"] == "inventory" and "P10" in due]
+    inv = inventories[0] if inventories else {}
+    boards = {r["payload"]["scene_id"]: r for r in local if r["kind"] == "storyboard" and "P11" in due}
+    covered, spoken = _segment_sources(local) if "P12" in due else ({}, {})
+    delivered = {uid for r in local if r["kind"] == "delivery_manifest" for uid in r["payload"]["unit_ids"]}
+    known = set(inv["scene_ids"]) if inv else set(boards) or {key[1] for key in covered}
+    notes = _source_notes(root, [r for r in local if r["source_locator"]["path"][:3] in due])
+    assigned = _source_map(source, inv, known, notes, report)
+    mapping = inv.get("scene_unit_map", {})
+    if "P10" in due:
+        assets = {r["payload"]["asset_id"] for r in local if r["kind"] in ("asset","variant")}
+        if len(inventories) != 1 or set(inv.get("asset_ids", [])) - assets:
+            report("P10", "SOURCE_INVENTORY_MISSING", dict(kind="inventory"), sorted(assets))
+    groups = {}
+    for scene in assigned:
+        ident = scene["scene_id"]
+        unit = scene["unit"] or mapping.get(ident)
+        if not unit and len(inv.get("unit_ids", [])) == 1:
+            unit = inv["unit_ids"][0]
+        if not unit:
+            units = {key[0] for key in covered if key[1] == ident}
+            unit = next(iter(units)) if len(units) == 1 else ident
+        if "P10" in due and (ident not in known or unit not in inv.get("unit_ids", []) or
+                             mapping.get(ident, unit) != unit):
+            report("P10", "SOURCE_SCENE_MISSING", scene, sorted(known))
+            continue
+        board = boards.get(ident)
+        board_unit = board["source_locator"]["path"].split("/")[2] if board else None
+        if "P11" in due and (not board or not board["payload"]["ordered_shots"] or
+                             (board_unit.startswith("EP") and board_unit != unit)):
+            report("P11", "SOURCE_BOARD_MISSING", scene, sorted(boards))
+            continue
+        _, expected = groups.setdefault((unit, ident), (scene, []))
+        for line in source["utterances"]:
+            if not scene["first_line"] <= line["first_line"] <= scene["last_line"]:
+                continue
+            if line["uncertain"]:
+                match = _speech_decision(line, notes)
+                if not match:
+                    report(None, "SOURCE_SPEECH_UNVERIFIED", line, None, "UNVERIFIED")
+                    continue
+                if match["action"] == "排除":
+                    continue
+                line = dict(line, speaker=match["target"])
+            expected.append(dict(line, scene_id=ident, unit=unit))
+    for (unit, ident), (scene, expected) in groups.items():
+        board = boards.get(ident)
+        if "P11" in due:
+            speakers = {x["speaker"] for x in expected}
+            matched = _consume_speech(expected, list(_board_speech(root, board, speakers)), "P11", report)
+            for line, part in matched:
+                line.setdefault("shots", []).append(part["target"])
+        key = unit, ident
+        if "P12" not in due and "P13" in due:
+            for line in expected:
+                report("P13", "SOURCE_SPEECH_UNVERIFIED", line, "缺少声音事件关联", "UNVERIFIED")
+        if "P12" in due:
+            missing = {s["shot_id"] for s in board["payload"]["ordered_shots"]} - covered.get(key,set()) if board else set()
+            if not covered.get(key) or missing:
+                report("P12", "SOURCE_SEGMENT_MISSING", scene, sorted(missing))
+            consumed = _consume_speech(expected, spoken.get(key, []), "P12", report)
+            if "P13" in due:
+                for line, part in consumed:
+                    posts = [r for r in local if r["kind"] == "utterance" and
+                             r["source_locator"]["path"].endswith("/"+unit+"-audio.md") and
+                             _ref_points_to(r["payload"]["sound_event_ref"],part["event"])]
+                    if (part["owner"] == "post" and (len(posts) != 1 or
+                            posts[0]["payload"]["original_text"] != part["text"] or
+                            not _same_ref_target(posts[0]["payload"].get("voice_profile_ref"),
+                                                 part["event"]["payload"].get("voice_profile_ref")))) or (
+                            part["owner"] == "generation" and posts):
+                        report("P13", "SOURCE_AUDIO_MISMATCH", line, [p["id"] for p in posts])
+        # An absent package already has a dedicated NO_DELIVERY_MANIFESTS gate.
+        if "P14" in due and delivered and unit not in delivered:
+            report("P14", "SOURCE_SCENE_MISSING", scene, sorted(delivered))
+    return checks or [dict(id="PRODUCTION-SOURCE-COVERAGE", status="PASS",
+                           coverage=dict(scope=scope, scenes=len(assigned), utterances=len(source["utterances"]),
+                                         phases=due, professional_evidence=notes))]
+
+
 def validate_configured(config_path, part, phase, workline=None, *, project_manifest=None, paired_artifacts=None,
                         state_override=None, audit_unit=None, _audit_cache=None):
     from production_state import ConfigError, inside, load_config, read_json, script_path, checked_state
@@ -466,7 +760,7 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
     if part != "production" or phase not in data["scope"]["enabled_phases"]:
         raise ConfigError("PHASE_OUTSIDE_PART", phase)
     state = checked_state(data, state_override if state_override is not None else
-                          read_json(inside(root, data["state_file"])), root, workline)
+                          read_json(inside(root, data["state_file"])))
     checks = [{"id": "STATE_SCOPE", "status": "PASS"}]
     if phase == "P10" and not workline:
         lines = acceptance_worklines(data, state, phase)
@@ -476,6 +770,10 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
             checks.append({"id": "P10_WORKLINE", "status": "UNVERIFIED",
                            "diagnostic": {"code": "ACCEPTANCE_WORKLINE_REQUIRED",
                                           "detail": "select the P10 workline to verify"}})
+    from production_project import source_view
+    from production_state import read_script
+    source = source_view(data, state, workline, read_script(root, data), phase, audit_unit) if workline else None
+    checked_state(data, state, root, workline)
     if part == "production":
         script = script_path(root, data)
         checks.append({"id": "SCRIPT_INPUT", "status": "PASS" if script.stat().st_size else "FAIL",
@@ -510,6 +808,7 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
             from production_project import records as read_records
             _, _, indexed, diagnostics = read_records(config_path, workline, state_override=state,
                                                       check_panels=phase == "P11")
+            checks.extend(source_checks(root, data, phase, source, indexed))
             if any(d["key"] == "delivery_units" and d["scope"].get("workline") == workline
                    for d in state.get("decisions", [])):
                 from production_contract import registered_duties
@@ -590,8 +889,15 @@ def acceptance_worklines(data, state, phase):
     configured = data.get("scope", {}).get("workline") or state.get("workline")
     if configured:
         return [configured]
-    return sorted({item["workline"] for item in state.get("artifacts", [])
-                   if item.get("phase_anchor") == "N2D-" + phase and item.get("workline")})
+    lines = {item["workline"] for item in state.get("artifacts", [])
+             if item.get("phase_anchor") == "N2D-" + phase and item.get("workline")}
+    for decision in state.get("decisions", []):
+        scope = decision["scope"]
+        if (decision["key"] == "delivery_units" and scope.get("workline") and
+                scope.get("project") == data["production_project_id"] and
+                scope.get("revision") == data["script_input"]["revision"]):
+            lines.add(scope["workline"])
+    return sorted(lines)
 
 
 def phase_acceptance_failures(config_path, data, state, phase):
@@ -617,6 +923,8 @@ def acceptance_error(failures):
     packages = [dict(item["diagnostic"], workline=failure["workline"], record_id=item.get("record_id"))
                 for failure in failures for item in failure["checks"]
                 if item["id"] == "P14_DELIVERY_PACKAGE" and item.get("diagnostic")]
+    packages.extend(item["diagnostic"] for failure in failures for item in failure["checks"]
+                    if item["id"] == "PRODUCTION-SOURCE-COVERAGE" and item["status"] == "FAIL")
     return ConfigError("ACCEPTANCE_GATE_FAILED", acceptance_failure_detail(failures),
                        diagnostic={"diagnostics": packages} if packages else {})
 

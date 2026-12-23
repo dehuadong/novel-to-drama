@@ -19,6 +19,8 @@ description: 对P10—P13制作提示词进行全范围覆盖、跨阶段连续�
 
 ### N2D-P14-T01｜全范围内容与目标覆盖
 
+开工和签收前必读 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 与本包 N2D-P14-M01。用 project context 列原稿义务，漏项回补后重跑本阶段 check 及受影响下游。
+
 核覆盖时必读 N2D-P14-M01。从获准剧本、启用阶段和当前单元的实际登记列出应交对象，再反查交付清单。逐项核人物、事件、对白、动作、场景、道具、特效和声音，不能用文件首条或清单总数代替。
 
 ### N2D-P14-T02｜跨阶段连续性审查

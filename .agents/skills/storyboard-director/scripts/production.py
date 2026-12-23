@@ -637,6 +637,9 @@ def main(argv=None):
                 envelope["input_versions"]["script"] = {k: result["script"][k] for k in ("revision", "sha256")}
             if result["diagnostics"]:
                 envelope["status"], code = "PARTIAL", 2
+            if args.action == "context" and any(d.get("severity") == "error" for d in result["diagnostics"]):
+                envelope["status"], code = "ERROR", 1
+                envelope["code"] = result["diagnostics"][0]["code"]
         elif args.operation == "storyboard":
             from production_storyboard import validate, apply_events
             data = read_json(args.input)

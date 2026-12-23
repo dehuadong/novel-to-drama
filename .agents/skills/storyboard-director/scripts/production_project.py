@@ -179,11 +179,226 @@ def query(config, workline, kind, key=None, at=None):
             "records": selected, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows), "matched": len(selected)}}
 
 
+_SCENE_HEAD = re.compile(
+    r"^(?:(?:第[零〇一二三四五六七八九十百千两0-9]+场|场次?\s*\d+)\s*[·、:：-]?\s*)?"
+    r"(?P<id>SC(?!000000)\d{6})(?![\d-])|"
+    r"^(?:第[零〇一二三四五六七八九十百千两0-9]+场|场次?\s*\d+|"
+    r"(?:INT|EXT|INT/EXT)\.\s+|(?:内景|外景|内|外)[ .·/，：:-]+|\d+[-－]\d+\s+)")
+_EPISODE_HEAD = re.compile(r"^(?:EP\d{4}|第[零〇一二三四五六七八九十百千两0-9]+集)")
+_ALL = ("all", "全稿", "全片", "全文", "全剧")
+
+
+def script_lines(content):
+    """Strip markup only for recognition. Preserve original line numbers and literal dialogue."""
+    from production_video import _script_quote_spans
+    raw = content.removeprefix("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+    lines = raw.split("\n")
+    quoted = set()
+    for start, end in _script_quote_spans(raw):
+        quoted.update(range(raw.count("\n", 0, start)+2, raw.count("\n", 0, end)+2))
+    heads, episodes, omitted = {}, {}, set()
+    example = comment = directory = False
+    for n, line in enumerate(lines, 1):
+        if n in quoted:
+            continue
+        title = line.strip().lstrip("#").strip().strip("*")
+        if directory and (not title or title == "正文" or line.startswith("#")):
+            directory = False
+        if title.rstrip("：:") in ("目录", "示例", "样例"):
+            directory = True
+        if directory or title == "正文":
+            omitted.add(n)
+            continue
+        if title.startswith("<!--"):
+            comment = True
+        if comment:
+            omitted.add(n)
+            comment = "-->" not in title
+            continue
+        if title.startswith("```"):
+            example = not example
+            omitted.add(n)
+            continue
+        if example or re.match(r"^(?:目录|示例|例子|注释|注|样例)(?:[：:\s]|$)|^>|^[-*] \[|\.{3,}\s*\d+$", title):
+            omitted.add(n)
+            continue
+        ep = _EPISODE_HEAD.match(title)
+        if ep:
+            episodes[n] = ep[0]
+            title = title[ep.end():].lstrip(" ：:·")
+            if not title:
+                omitted.add(n)
+        match = _SCENE_HEAD.match(title)
+        if match:
+            heads[n] = (match["id"], match[0], title[match.end():].lstrip(" ：:·"))
+    return lines, heads, episodes, omitted
+
+
+def source_bounds(scope, lines, heads, episodes, roster):
+    if scope in _ALL:
+        return 1, len(lines)
+    numbers = re.fullmatch(r"(?:第|L)?(\d+)(?:行)?(?:[-—至:]+L?(\d+))?行?", scope)
+    if numbers and (scope.startswith("L") or "行" in scope):
+        return int(numbers[1]), int(numbers[2] or numbers[1])
+    if len(roster) > 1 and re.split(r"[,，、\s]+", scope.strip()) == list(roster):
+        ranges = [v.get("lines") for v in roster.values()]
+        if (all(isinstance(x, list) and len(x) == 2 and all(type(i) is int for i in x) for x in ranges)
+                and all(a[1]+1 == b[0] for a,b in zip(ranges, ranges[1:]))):
+            return ranges[0][0], ranges[-1][1]
+    if scope in roster and roster[scope].get("lines"):
+        return roster[scope]["lines"]
+    for markers in (episodes, heads):
+        hits = [n for n, h in markers.items() if scope == h or (markers is heads and
+                (scope == h[0] or scope == h[1] or h[1].startswith(scope+" ")))]
+        if len(hits) == 1:
+            n = hits[0]
+            stops = set(markers) | set(episodes)
+            return n, min((i for i in stops if i > n), default=len(lines)+1)-1
+    if "至" in scope:
+        left, right = scope.split("至", 1)
+        first = [n for n, line in enumerate(lines, 1) if line.strip() == left.strip()]
+        last = [n for n, line in enumerate(lines, 1) if line.strip() == right.strip()]
+        if len(first) == len(last) == 1:
+            return first[0], last[0]
+    return None
+
+
+def source_view(data, state, wl, script, phase, unit=None):
+    """Derive obligations solely from the authorized input. No artifact lookup here."""
+    from production_decisions import project_readiness
+    from production_runtime import load_registered_module
+    from production_records import workline
+    workline(wl)
+    load_registered_module("production_video")
+    from production_video import speech_candidates
+    request = data["script_input"]["scope"]
+    scope = dict(project=data["production_project_id"], workline=wl, revision=script["revision"],
+                 sha256=script["sha256"], requested=request, unit=unit)
+    result = dict(scope=scope, scenes=[], utterances=[], unresolved=[])
+    def unknown(reason):
+        result["unresolved"].append(dict(kind="scope", reason=reason))
+        return result
+    fixed = data["scope"].get("workline") or state.get("workline")
+    if fixed and fixed != wl:
+        raise ConfigError("PROJECT_SCOPE_MISMATCH", wl)
+    if state["script_input"].get("sha256", script["sha256"]) != script["sha256"]:
+        return unknown("SCRIPT_CHANGED")
+    if project_readiness(data, state, phase, wl)["missing"]:
+        return unknown("USER_DECISION_RECORD_REQUIRED")
+    roster = {}
+    if any(d["key"] == "delivery_units" and d["scope"].get("workline") == wl
+           and d["scope"].get("revision") == script["revision"] for d in state.get("decisions", [])):
+        from audit_contract import catalog
+        roster, _ = catalog(data, state, wl)
+    lines, heads, episodes, omitted = script_lines(script["content"])
+    bounds = source_bounds(request, lines, heads, episodes, roster)
+    def valid(pair):
+        return (isinstance(pair, (list, tuple)) and len(pair) == 2 and all(type(x) is int for x in pair)
+                and 1 <= pair[0] <= pair[1] <= len(lines))
+    if not valid(bounds):
+        return unknown("SCOPE_NOT_LOCATED")
+    lo, hi = bounds
+    assignment, ranges = {}, {}
+    for key, item in roster.items():
+        span = item.get("lines")
+        if span is None:
+            span = source_bounds(item["range"], lines, heads, episodes, {})
+            if not span and len(roster) == 1:
+                span = bounds
+        if not valid(span) or span[0] < lo or span[1] > hi:
+            return unknown("UNIT_SPAN_REQUIRED")
+        ranges[key] = span
+        for n in range(span[0], span[1]+1):
+            if n in assignment:
+                return unknown("UNIT_SPAN_CONFLICT")
+            assignment[n] = key
+    if unit:
+        if unit not in roster:
+            return unknown("UNIT_NOT_AUTHORIZED")
+        lo, hi = ranges[unit]
+    scope.update(first_line=lo, last_line=hi)
+    current = None
+    episode = next((v for n, v in reversed(episodes.items()) if n <= lo), None)
+    for n in range(lo, hi+1):
+        episode = episodes.get(n, episode)
+        if n in omitted or not lines[n-1].strip():
+            if current and (not current["heading"] or n in episodes):
+                current = None
+            continue
+        uid = assignment.get(n)
+        if not roster and episode and episode.startswith("EP"):
+            uid = episode
+        if roster and not uid:
+            result["unresolved"].append(dict(kind="unit", first_line=n, last_line=n, reason="UNASSIGNED_LINE"))
+        if n in heads or not current or current["unit"] != uid:
+            ident, label, _ = heads.get(n, (None, None, None))
+            current = dict(kind="scene" if label else "fragment", first_line=n, last_line=n,
+                           occurrence=1, scene_id=ident, heading=label, unit=uid, episode=episode)
+            result["scenes"].append(current)
+        current["last_line"] = n
+    for scene in result["scenes"]:
+        start, end = scene["first_line"], scene["last_line"]
+        body = "\n".join("" if n in omitted else heads[n][2] if n in heads else lines[n-1]
+                         for n in range(start, end+1))
+        for speech in speech_candidates(body, start):
+            row = dict(speech, scene_id=scene["scene_id"], unit=scene["unit"])
+            result["utterances"].append(row)
+            if row["uncertain"]:
+                result["unresolved"].append(dict(row, reason="SPEECH_UNCERTAIN"))
+        if not scene["scene_id"]:
+            result["unresolved"].append(dict(scene, reason="SCENE_MAPPING_REQUIRED"))
+    if not result["scenes"]:
+        return unknown("NO_AUTHORIZED_CONTENT")
+    return result
+
+
 def context(config, workline):
-    data, root, rows, diagnostics = records(config, workline)
+    data, root = load_config(config)
+    state = checked_state(data, read_json(root / data["state_file"]))
+    script = read_script(root, data)
+    source = source_view(data, state, workline, script, state["current_phase"])
+    bounds = source["scope"]
+    lines = script["content"].removeprefix("\ufeff").replace("\r\n","\n").replace("\r","\n").split("\n")
+    # A pre-decision query can inspect its configured input, but conveys no production grant.
+    inspection = (bounds["requested"] == "all" and not any(
+        d["key"] in ("scope", "authorization") for d in state.get("decisions", []))
+        and any(x["reason"] == "USER_DECISION_RECORD_REQUIRED" for x in source["unresolved"]))
+    if "first_line" not in bounds and not inspection:
+        script["content"] = ""
+    elif bounds["requested"] not in _ALL:
+        script["content"] = "\n".join(lines[bounds["first_line"]-1:bounds["last_line"]])
+    try:
+        _, _, rows, diagnostics = records(config, workline, state_override=state)
+    except (ValueError, OSError) as exc:
+        rows = []
+        diagnostics = [dict(code=getattr(exc, "code", "UNREADABLE"), detail=str(exc), severity="error")]
+    local = [r for r in rows if r["scope"]["workline"] == workline]
+    if local and source["unresolved"] and not any(d.get("severity") == "error" for d in diagnostics):
+        from production_validation import _source_map, _source_notes
+        inv = next((r["payload"] for r in local if r["kind"] == "inventory"), {})
+        known = set(inv.get("scene_ids", [])) or {r["payload"]["scene_id"] for r in local if r["kind"] == "storyboard"}
+        failures = []
+        def unresolved(stage, code, item, actual, status="FAIL"):
+            failures.append(dict(item, reason=code))
+        notes = _source_notes(root, local)
+        mapped = _source_map(source, inv, known, notes, unresolved)
+        source["bindings"] = mapped
+        for item in source["unresolved"]:
+            if item["reason"] == "SCENE_MAPPING_REQUIRED":
+                continue
+            if item["reason"] == "SPEECH_UNCERTAIN":
+                from production_validation import _speech_decision
+                if _speech_decision(item, notes):
+                    continue
+            failures.append(item)
+        source["unresolved"] = failures
+    if inspection:
+        source["status"] = "UNVERIFIED"
+    else:
+        diagnostics.extend(dict(code=x["reason"], evidence=x) for x in source["unresolved"])
     return {"scope": {"project": data["production_project_id"], "workline": workline},
-            "script": read_script(root, data),
-            "records": rows, "diagnostics": diagnostics, "coverage": {"indexed_records": len(rows)}}
+            "script": script, "records": rows, "diagnostics": diagnostics,
+            "coverage": {"indexed_records": len(rows), "source": source}}
 
 
 def build_refs(row):
