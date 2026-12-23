@@ -262,14 +262,14 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         seg_data=deepcopy(segment["segment"])
         seg_data.pop("id")
         refs=seg_data.pop("reference_plan")
-        bindings=seg_data.pop("reference_bindings")
+        seg_data.pop("reference_bindings")
         # Planned image references use fixed figure mapping; mounting is not claimed.
         refs[0].update(figure_number=1,excluded_roles=["pose"])
         seg_data["ordered_spans"][0]["span_id"]="SP1"
         seg_data.update(style_ref=ref("p10-style","r1","STYLE-FIXTURE"),voice_refs=[],
                         white_block_checks=[{"scene_id":"SC000001","entry_span_id":"SP1",
                        "trigger_codes":[],"required":False,"entry_white_ref":None}])
-        plan_data={"segment_ref":ref("p12-segments","segment-r1","SEG000001"),"reference_plan":refs,"reference_bindings":bindings}
+        plan_data={"segment_ref":ref("p12-segments","segment-r1","SEG000001"),"reference_plan":refs,"reference_bindings":[]}
         inv=rec("INV","inventory",{"unit_ids":["SC000001"],"scene_ids":["SC000001"],
                  "category_counts":{x:int(x=="protagonists") for x in CATEGORIES},"asset_ids":["CHAR-PARENT"],
                  "image_figures":[{"figure_number":1,"image_target_ref":ref("p10-assets","asset-r1","CHAR-001"),"state":"active"}],
@@ -692,7 +692,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         second_refs=deepcopy(second["segment"]["reference_plan"])
         second_refs[0].update(figure_number=2,excluded_roles=["pose"])
         plan_records.append(rec("REFPLAN-002","reference_plan",{"segment_ref":ref("p12-segments","segment-r1","SEG000002"),
-            "reference_plan":second_refs,"reference_bindings":second["segment"]["reference_bindings"]}))
+            "reference_plan":second_refs,"reference_bindings":[]}))
         plan_art.update(pair(self.root,"P12","reference_plan","p12-reference-plan","SC000001-wiring.md",plan_records,revision="plan-r1"))
         state_path.write_text(json.dumps(state),encoding="utf-8")
         _, _, rows, diagnostics = records(self.config, "line-a")

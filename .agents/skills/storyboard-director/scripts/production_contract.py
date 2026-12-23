@@ -158,6 +158,8 @@ def check_record(path, root, wl, state, row, source, *, current_job=None):
                "bgm_cue": "audio", "delivery_manifest": "package"}.get(kind)
     if command:
         result, _ = compile_registered(command, path, wl, artifact, row["id"], state_override=state, current_job=current_job)
+        if command == "video":
+            return "production.py compile video", {"reference_usage": result["p12_contract"]["reference_usage"]}
         audio = result.get("audio_validation")
         if audio and audio.get("status") not in ("OK", "PASS"):
             raise Error("AUDIO_UNVERIFIED", row["id"])

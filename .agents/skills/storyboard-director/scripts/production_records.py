@@ -169,17 +169,18 @@ def ref(value):
 
 def white_check(value, segment=False, scene=False):
     require(value, "trigger_codes required" + (" scene_id" if scene else "") +
-            (" entry_span_id entry_white_ref" if segment else " evidence_locator"), "white_block_check")
+            (" entry_span_id" if segment else " evidence_locator"), "white_block_check")
     codes = value["trigger_codes"]
     if not isinstance(codes, list) or any(c not in {f"WB{i:02d}" for i in range(1,8)} for c in codes) or len(set(codes)) != len(codes):
         fail("INVALID_WHITE_BLOCK_CHECK", codes)
     if type(value["required"]) is not bool or value["required"] != bool(codes):
         fail("INVALID_WHITE_BLOCK_CHECK", value)
     if segment:
-        if value["required"]:
-            ref(value["entry_white_ref"])
-        elif value["entry_white_ref"] is not None:
+        links = [value[k] for k in ("entry_white_ref", "entry_layout_ref") if value.get(k) is not None]
+        if len(links) != int(value["required"]) or not ({"entry_white_ref","entry_layout_ref"} & value.keys()):
             fail("INVALID_WHITE_BLOCK_CHECK", value)
+        for link in links:
+            ref(link)
 
 
 def interval(value):
@@ -1450,13 +1451,16 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                 if not set(board["white_block_check"]["trigger_codes"]) <= set(c["trigger_codes"]):
                     fail("WHITE_BLOCK_TRIGGER_LOST",c)
                 if c["required"]:
-                    target = resolve(c["entry_white_ref"], owner, {"image_target"})
-                    if target["payload"].get("template_id") not in ("WHITE-EMPTY", "WHITE-BLOCK"):
-                        fail("INVALID_WHITE_BLOCK_SOURCE", c["entry_white_ref"])
+                    fused = c.get("entry_layout_ref") is not None
+                    link = c["entry_layout_ref" if fused else "entry_white_ref"]
+                    target = resolve(link, owner, {"image_target"})
+                    allowed = ("SCENE-FUSED",) if fused else ("WHITE-EMPTY", "WHITE-BLOCK")
+                    if target["payload"].get("template_id") not in allowed:
+                        fail("INVALID_WHITE_BLOCK_SOURCE", link)
                     span = next(s for s in spans if s["span_id"] == c["entry_span_id"])
                     state = white_state_at(board,span)
                     require_matching_white(state,target["payload"])
-                    if not any(item["ref"]==c["entry_white_ref"] for item in plan["payload"]["reference_plan"]):
+                    if not any(item.get("ref") == link for item in plan["payload"]["reference_plan"]):
                         fail("WHITE_BLOCK_WIRING_MISSING",c)
 
 

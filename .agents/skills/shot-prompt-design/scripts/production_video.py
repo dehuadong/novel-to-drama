@@ -141,7 +141,10 @@ def segment_model_requirements(segment, *, prompt_characters=None):
     counts = None
     if isinstance(references, list) and all(isinstance(item, dict) and
             item.get("media_type") in ("image", "video", "audio", "text") for item in references):
-        counts = {kind: sum(item["media_type"] == kind for item in references)
+        # The optional production sheet is consumed as text unless actually mounted.
+        counts = {kind: sum(item["media_type"] == kind and
+                            (item.get("representation") != "CLEAN_GRID" or item.get("status") == "mounted")
+                            for item in references)
                   for kind in ("image", "video", "audio")}
     return {"planned_generation_duration_ms": duration if type(duration) is int and duration > 0 else None,
             "reference_counts": counts, "prompt_characters": prompt_characters}
@@ -581,7 +584,7 @@ def compile_video(payload):
     validate_timeline_mapping(timeline, segment.get("shot_map"),
                                segment.get("planned_generation_duration_ms"), None)
     # The unregistered input has no authoritative inventory or WHITE-BLOCK occupants.
-    if any(isinstance(check, dict) and check.get("required")
+    if any(isinstance(check, dict) and (check.get("required") or check.get("entry_layout_ref"))
            for check in segment.get("white_block_checks") or []):
         _p12("P12_WHITE_BLOCK_BINDING_UNASSESSED",
              "核心人物绑定未评：请用该段登记项目编译，核对同版库存、入口站位图和人物图")
@@ -1433,13 +1436,17 @@ def _kind_cell_ok(media_type, cell):
 
 def _status_cell_ok(status, cell):
     value = _compact(cell).lower()
+    if status != "mounted" and ("已挂载" in value or value == "mounted"):
+        return False
     if status == "planned":
         return any(word in value for word in ("待制作", "待生成", "计划", "未制作", "planned"))
     if status == "provided_unverified":
         return any(word in value for word in ("未核验", "待核验", "未验证", "provided"))
     if status == "verified":
+        if "未核验" in value or "未验证" in value or "unverified" in value:
+            return False
         return any(word in value for word in ("已核验", "可核验", "已验证", "verified"))
-    return any(word in value for word in ("已挂载", "mounted", "挂载"))
+    return value in ("已挂载", "mounted", "挂载")
 
 
 def validate_wiring_rows(table_rows, plan_items, anchor_figures):
@@ -1497,10 +1504,10 @@ def validate_wiring_rows(table_rows, plan_items, anchor_figures):
             if "未挂载" in binding:
                 _p12("P12_WIRING_BINDING_MISMATCH", key)
             slot = item.get("actual_slot")
-            if not isinstance(slot, str) or not slot.strip() or slot not in binding:
+            if not isinstance(slot, str) or not slot.strip() or slot != binding:
                 _p12("P12_WIRING_BINDING_MISMATCH", key + ": actual_slot missing from wiring cell")
         else:
-            if not binding.startswith("未挂载") or "已挂载" in binding or "@图" in binding:
+            if not binding.startswith("未挂载") or "已挂载" in binding or re.search("@图|@视频|@音频", binding):
                 _p12("P12_UNVERIFIED_MOUNT_CLAIM", key + ": " + binding)
         if media == "image" and "source" not in item:
             figure = item["figure_number"]
@@ -1954,7 +1961,7 @@ def _check_entry_prose(text, occupant, where):
                  f"{where}未评：{part}，入口未登记持物，请核对道具归属和动作时点")
 
 
-def _marker_claim(phrase, color):
+def _marker_claim(phrase, color, carrier="身体"):
     """Classify a single entry clause after resolving its aliases."""
     # Do not let an unrelated qualifier negate a completed mapping. Keep
     # competing colors/markers and a second predicate in the assessment.
@@ -1969,13 +1976,17 @@ def _marker_claim(phrase, color):
         return "未评"
     if _NEGATIVE.search(phrase):
         return "否定或排除"
+    if carrier == "色座":
+        phrase, count = re.subn(re.escape(color) + r"(?:底座|色座)(?:上的?)?", color, phrase)
+        if count != 1:
+            return "未评"
     if len(_MARKER.findall(phrase)) != 1 or len(_BINDING.findall(phrase)) != 1:
         return "未评"
-    # Existing WHITE-BLOCK records mark the figure itself. Do not infer a
-    # different carrier, or match 青色 inside 浅青色 or an item of clothing.
+    # After normalizing explicit pedestal markings, reject any unresolved
+    # carrier. Do not match 青色 inside 浅青色 or an item of clothing.
     if "底座" in phrase or "色座" in phrase:
         return "未评"
-    token = re.escape(color) + r"的?(?:坐姿|站姿|跪姿|蹲姿|站立|坐着)?(?:人偶|人形|假人|模型人|小人)"
+    token = re.escape(color) + r"的?(?:身体)?(?:坐姿|站姿|跪姿|蹲姿|站立|坐着)?(?:人偶|人形|假人|模型人|小人)"
     before, after = _BINDING.split(phrase)
     if re.search(r"(?:^|的|中|内|为|是|[：:])" + token + r"$", before.rstrip("，,")):
         return "绑定"
@@ -1985,7 +1996,7 @@ def _marker_claim(phrase, color):
 
 
 def _check_marker(lines, identity_figures, entry_figure, color, location, name, other_figures,
-                  *, video_tokens=(), occupant=None):
+                  *, video_tokens=(), occupant=None, fused=False):
     """One actor per line. Do not pool claims from neighbouring entries."""
     candidates = []
     matches = []
@@ -2001,13 +2012,18 @@ def _check_marker(lines, identity_figures, entry_figure, color, location, name, 
             if entry_figure not in figures or not _MARKER.search(clause):
                 continue
             phrase = _compact(_IMAGE_ALIAS.sub("", clause))
-            verdict = _marker_claim(phrase, color)
+            verdict = _marker_claim(phrase, color, (occupant or {}).get("marker_carrier", "身体"))
+            if fused and verdict == "绑定":
+                if not (re.search("原位替换|原地替换|原位取代|原地取代", phrase)
+                        and all(a in phrase for a in occupant["location_anchors"])
+                        and occupant["pose"] in phrase):
+                    verdict = "未评"
             if name and re.search(r"(?:人偶|人形)(?:对应|代表|指代).+", phrase) and name not in phrase:
                 verdict = "未评"
             if (aliases.intersection(other_figures) or figures - identity_figures - {entry_figure}
                     or verdict == "未评"):
                 _p12("P12_WHITE_BLOCK_BINDING_UNASSESSED",
-                     f"{location} 核心人物第{number}行未评：请分开各入口和角色，明确肯定关系及色标载体")
+                     f"{location} 核心人物第{number}行未评：请分开各入口和角色，明确肯定关系及色标载体，融合图核双地标、姿态与原位替换")
             if verdict != "绑定":
                 _p12("P12_WHITE_BLOCK_COLOR_BINDING",
                      f"{location} 核心人物第{number}行：{verdict}，核对{color}人偶")
@@ -2034,60 +2050,188 @@ def _panel_check(ok, sid, field, actual, expected):
                           diagnostic=dict(field=field, evidence=sid, actual=actual, limit=expected))
 
 
-def _board_media(root, sid, ref, item, bindings, model):
+def _reference_check(ok, sid, field, actual, expected):
+    if not ok:
+        raise ConfigError("P12_REFERENCE_INVALID", f"{sid} {field}：{actual}，应为 {expected}",
+                          diagnostic=dict(field=field, evidence=sid, actual=actual, limit=expected,
+                                          responsible_owner="shot-prompt-design",
+                                          required_method="核同版入口、素材接线、正文及挂载回执后重编本段"))
+
+
+def _reference_usage(root, sid, segment, wiring, table, rows, workline):
+    """Report physical slots only after proving bindings. Demand stays in capacity_match."""
+    items = wiring["reference_plan"]
+    mounted = dict(image=0, video=0, audio=0)
+    slots = {}
+    entries = segment["white_block_checks"]
+    assignments = [c.get("entry_layout_ref") or c.get("entry_white_ref") for c in entries]
+    targets = {(r["source_locator"]["artifact_id"], r["id"]): r["payload"] for r in rows
+               if r["kind"] == "image_target" and r["scope"].get("workline") == workline}
+
+    inventory = next(r["payload"] for r in rows if r["kind"] == "inventory"
+                     and r["scope"].get("workline") == workline)
+    for choice in inventory["white_block_checks"]:
+        if choice.get("scene_scheme") == "fused":
+            for entry in entries:
+                if entry["scene_id"] == choice["scene_id"]:
+                    _reference_check(entry.get("entry_layout_ref"), sid, "entry_layout_ref",
+                                     entry, "按已选融合方案核入口，缺目标退回资产")
+        if (choice.get("scene_scheme") in ("single", "separate")
+                and any(c["scene_id"] == choice["scene_id"] for c in entries)):
+            _reference_check(any(_same_ref_target(i.get("ref"), choice["scene_ref"])
+                                 for i in items if i["media_type"] == "image"),
+                             sid, "scene_ref", choice["scene_id"], choice["scene_ref"])
+    for item in items:
+        kind, key = item["media_type"], item["logical_id"]
+        ref = item.get("ref") or item["source"]["ref"]
+        number = item.get("figure_number")
+        name = f"图{number}" if number else key
+        human = next((r for r in table if r["稳定参考号"] == name), {})
+        controls = "、".join(t for role in item["roles"] for t in role["controls"])
+        duties = controls + "、" + human.get("只控制什么", "")
+        if "source" in item and kind == "image":
+            _reference_check(not re.search(r"入口|初始站位|新站位|开场位置|起始位置|首镜站位|entry_state|initial_position", duties),
+                             sid, key, duties, "上一段实际结束状态，入口以本段分镜为准")
+        if kind == "text":
+            _reference_check(item["status"] != "mounted", sid, key, item["status"], "文字不占槽")
+            continue
+        if item["representation"] != "CLEAN_GRID":
+            _media(root, sid, ref, item, wiring["reference_bindings"], segment["model_key"])
+        target = targets.get((ref["artifact_id"], ref["record_id"]), {})
+        if number and target.get("template_id") in ("SCENE-FUSED", "WHITE-BLOCK", "WHITE-EMPTY"):
+            _reference_check(ref in assignments, sid, name, ref, "本段实际入口")
+        if item["status"] == "mounted":
+            digest = item["media_evidence"]["sha256"]
+            _reference_check(digest not in slots.values(), sid, name, digest, "同一实物只挂一次")
+            slots[item["actual_slot"]] = digest
+            mounted[kind] += 1
+    return dict(mounted=mounted, slots=slots, entries=entries, semantic_status="NEEDS_REVIEW")
+
+
+def _fused_surface(layout, figure, check, segment, items, table, anchors, timeline,
+                   sections, location, index, workline, dialogue):
+    item = next(i for i in items if i.get("figure_number") == figure)
+    row = next(r for r in table if r["稳定参考号"] == f"图{figure}")
+    controls = "、".join(t for role in item["roles"] for t in role["controls"])
+    contexts = [a["content"] for a in anchors if a["section"] == "场景资产" and figure in a["figures"]]
+    facts = [layout["materials"], *layout["geometry_anchors"]]
+    indoor = layout["environment"] == "indoor"
+    facts.extend([layout["ceiling"], layout["walls"]] if indoor else [layout["terrain"], layout["sky"]])
+    for duty in (controls, row["只控制什么"]):
+        _reference_check(re.search("空间|几何|布局", duty) and re.search("材质|表面", duty)
+                         and re.search("站位|坐标", duty) and not _claims_motion(duty)
+                         and not re.search("外貌|身份|动作|镜序|轨迹|走位", duty),
+                         location, "融合图职责", duty, "空间、材质与初始站位")
+    positive = [part for text in contexts for part in re.split("[，,]", text)
+                if not re.search("不要|不用|并非|禁止|取消|不保留|不出现|不得|移除|没有|去掉", part)]
+    _reference_check(all(any(f in part for part in positive) for f in facts)
+                     and not any(_claims_motion(text) for text in contexts),
+                     location, "场景资产", contexts, facts)
+    for other in items:
+        ref = other.get("ref")
+        if not ref or other is item or "figure_number" not in other:
+            continue
+        source = index.get((workline, ref["artifact_id"], ref["record_id"]))
+        if not source or source["kind"] != "image_target":
+            continue
+        data = source["payload"]
+        if any(_same_ref_target(ref, c.get("entry_white_ref")) for c in segment["white_block_checks"]):
+            continue
+        if not (_same_ref_target(ref, layout["scene_ref"]) or
+                _same_ref_target(data.get("white_block", {}).get("scene_ref"), layout["scene_ref"])
+                or any(_same_ref_target(r, layout["scene_ref"]) for r in data.get("source_refs", []))):
+            continue
+        purpose = "、".join(c for role in other["roles"] for c in role["controls"])
+        if data["template_id"] != "SCENE-FUSED":
+            human = next(r for r in table if r["稳定参考号"] == "图" + str(other["figure_number"]))
+            _reference_check(all(re.search("补角|反打|盲区|背面", d) and not re.search("站位|入口", d)
+                                 for d in (purpose, human["只控制什么"])),
+                             location, "重复场景", purpose, "删除同用途图，补角须明确独立视角")
+    guard = sections["强制禁止项"]
+    guard = "。".join(part for part in re.split("[。；;]", guard) if re.search("禁止|不得|严禁|勿", part))
+    _reference_check(all(re.search(term, guard) for term in ("人偶|彩偶", "沙盘|轴测|剖面", "串位|错位")),
+                     location, "强制禁止项", guard, "禁止人偶、剖面和串位泄漏")
+    if indoor:
+        _reference_check(re.search("缺顶|露天|无顶|矮墙", guard), location, "强制禁止项", guard, "禁止室内缺顶或矮墙")
+        spans = segment["ordered_spans"]
+        start = next(i for i, s in enumerate(spans) if s["span_id"] == check["entry_span_id"])
+        boundaries = {c["entry_span_id"] for c in segment["white_block_checks"]}
+        for i in range(start, len(spans)):
+            if i > start and spans[i]["span_id"] in boundaries:
+                break
+            shot = next(m for m in segment["shot_map"] if m["shot_ref"] == spans[i]["shot_ref"])
+            number = shot["local_shot_number"]
+            line = timeline[number-1]
+            if re.search("仰拍|仰视|向上仰", line["angle"] + line["movement"]):
+                subject = line["subject"]
+                visible = _mask_spans(subject, _protected_spans(subject, dialogue))
+                _reference_check(any(layout["ceiling"] in part and not _NEGATIVE.search(part)
+                                     for part in re.split("[。；;，,]", visible)),
+                                 location, f"镜头{number}", subject, layout["ceiling"])
+
+
+def _media(root, sid, ref, item, bindings, model, *, panel=False):
     """Evidence consistency only. A file signature cannot establish picture content."""
     from production_state import inside, read
     from production_resources import model_capability
 
     status = item["status"]
-    alias = "@图片" + str(item["figure_number"])
+    kind = item["media_type"]
+    prefix = {"image": "@图片", "video": "@视频", "audio": "@音频"}[kind]
+    ref_key = "panel_ref" if panel else "ref"
+    check = _panel_check if panel else _reference_check
     links = [b for b in bindings if b["logical_id"] == item["logical_id"]]
+    alias = prefix + str(item["figure_number"]) if "figure_number" in item else (
+        links[0]["local_token"] if links else "")
     if status == "mounted":
-        _panel_check(len(links) == 1 and links[0]["local_token"] == alias
-                     and links[0]["segment_id"] == sid, sid, "reference_bindings", links, alias)
-    else:
-        _panel_check(not links, sid, "reference_bindings", links, "未挂载")
+        check(re.fullmatch(prefix + "[1-9][0-9]*", alias), sid, "local_token", alias, prefix)
+        check(len(links) == 1 and links[0]["local_token"] == alias
+              and links[0]["segment_id"] == sid, sid, "reference_bindings", links, alias)
+    elif "figure_number" in item:
+        check(not links, sid, "reference_bindings", links, "未挂载")
     media = item.get("media_evidence")
     if status == "planned":
-        _panel_check("media_evidence" not in item, sid, "media_evidence", media, "计划不声称实物")
+        check("media_evidence" not in item, sid, "media_evidence", media, "计划不声称实物")
         return
-    _panel_check(isinstance(media, dict) and media.get("segment_id") == sid
-                 and media.get("panel_ref") == ref and media.get("media_type") == "image",
-                 sid, "media_evidence", media, ref)
-    path = inside(root, media.get("path"))
+    check(isinstance(media, dict) and media.get("segment_id") == sid
+          and media.get(ref_key) == ref and media.get("media_type") == kind,
+          sid, "media_evidence", media, ref)
+    check(isinstance(media.get("path"), str), sid, "path", media.get("path"), "项目内素材路径")
+    path = inside(root, media["path"])
     try:
         raw = path.read_bytes()
     except OSError:
-        _p12("P12_PANEL_FEED_INVALID", f"{sid} 图片不可读：{media['path']}")
+        check(False, sid, "path", media["path"], "可读素材")
     image = ((raw.startswith(b"\x89PNG\r\n\x1a\n") and raw[12:16] == b"IHDR"
               and b"IDAT" in raw and raw[-8:-4] == b"IEND")
              or (raw.startswith(b"\xff\xd8\xff") and b"\xff\xda" in raw and raw.endswith(b"\xff\xd9"))
              or (raw.startswith(b"RIFF") and raw[8:12] == b"WEBP"
                  and int.from_bytes(raw[4:8], "little") == len(raw)-8 and b"VP8" in raw[12:]))
     digest = hashlib.sha256(raw).hexdigest()
-    _panel_check(image and digest == media.get("sha256"), sid, "media_evidence.sha256",
-                 media.get("sha256"), "图片类型和实物摘要一致")
+    check((image if kind == "image" else bool(raw)) and digest == media.get("sha256"), sid, "media_evidence.sha256",
+          media.get("sha256"), "可读实物摘要一致，图像须核文件特征")
     if status == "provided_unverified":
-        _panel_check("review" not in media, sid, "review", media.get("review"), "待核图面")
+        check("review" not in media, sid, "review", media.get("review"), "待核图面")
         return
     review = media.get("review")
-    _panel_check(isinstance(review, dict) and review.get("format") == "CLEAN_GRID"
+    check(isinstance(review, dict) and (not panel or review.get("format") == "CLEAN_GRID")
                  and all(isinstance(review.get(k), str) and review[k].strip() for k in ("reviewer", "finding")),
-                 sid, "review", review, "纯图核图人及逐格比对依据")
+                 sid, "review", review, "核验人和实际比对依据")
     if status == "mounted":
         slot = item["actual_slot"]
-        limit = ((model_capability(model) or {}).get("max_reference_counts") or {}).get("image")
-        match = re.fullmatch(r"@图片([1-9][0-9]*)", str(slot))
-        _panel_check(match and type(limit) is int and int(match[1]) <= limit,
-                     sid, "actual_slot", slot, f"平台图片槽 1..{limit}")
+        limit = ((model_capability(model) or {}).get("max_reference_counts") or {}).get(kind)
+        match = re.fullmatch(prefix + r"([1-9][0-9]*)", str(slot))
+        check(match and type(limit) is int and int(match[1]) <= limit,
+                     sid, "actual_slot", slot, f"平台{prefix}槽 1..{limit}")
+        check(isinstance(item["mount_evidence"], str), sid, "mount_evidence", item["mount_evidence"], "回执路径")
         receipt = inside(root, item["mount_evidence"])
         try:
             proof = read(receipt)
         except (ValueError, OSError):
             proof = None
-        expected = dict(segment_id=sid, panel_ref=ref, media_type="image", sha256=digest,
-                        logical_id=item["logical_id"], local_token=alias, actual_slot=slot)
-        _panel_check(isinstance(proof, dict) and isinstance(proof.get("receipt_id"), str)
+        expected = dict(segment_id=sid, media_type=kind, sha256=digest,
+                        logical_id=item["logical_id"], local_token=alias, actual_slot=slot, **{ref_key: ref})
+        check(isinstance(proof, dict) and isinstance(proof.get("receipt_id"), str)
                      and proof["receipt_id"].strip() and all(proof.get(k) == v for k,v in expected.items()),
                      sid, "mount_evidence", item["mount_evidence"], expected)
 
@@ -2141,7 +2285,7 @@ def validate_panel_feed(root, config, state, rows, boards, plan, video, wiring, 
                      and human["素材中文名称"] == "本段生产故事板" and human["实际来源/目标标题"] == sheet["heading"]
                      and human["实际平台绑定"] == item.get("actual_slot", "未挂载"),
                      sid, "清图接线", human, sheet["heading"])
-        _board_media(root, sid, ref, item, wiring["reference_bindings"], segment["model_key"])
+        _media(root, sid, ref, item, wiring["reference_bindings"], segment["model_key"], panel=True)
         status = f"图{number} " + item["status"]
 
     if not items:
@@ -2329,6 +2473,8 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     for check in segment.get("white_block_checks", []) or []:
         if not check.get("required"):
             continue
+        if check.get("entry_layout_ref"):
+            continue
         white_ref = check.get("entry_white_ref") or {}
         figure = figure_by_target.get((white_ref.get("artifact_id"), white_ref.get("record_id")))
         if figure is None:
@@ -2350,7 +2496,8 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
                 and any(word in wired["不控制什么"] for word in ("材质", "外貌", "服装", "光影", "动态"))):
             _p12("P12_WHITE_BLOCK_RESPONSIBILITY", "图%d 接线职责未区分几何/站位与材质/外貌/光影/动态" % figure)
 
-    if white_figures:
+    layouts = any(c.get("entry_layout_ref") for c in segment["white_block_checks"])
+    if white_figures or layouts:
         by_identity = {}
         for row in rows:
             key = (row["scope"].get("workline"), row["source_locator"]["artifact_id"], row["id"])
@@ -2373,20 +2520,29 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
         for check in segment.get("white_block_checks", []) or []:
             if not check.get("required"):
                 continue
-            white_ref = check.get("entry_white_ref") or {}
+            fused = bool(check.get("entry_layout_ref"))
+            white_ref = check["entry_layout_ref" if fused else "entry_white_ref"]
             white_row = by_identity.get((workline, white_ref.get("artifact_id"), white_ref.get("record_id")))
-            figure = figure_by_target[(white_ref["artifact_id"], white_ref["record_id"])]
+            figure = figure_by_target.get((white_ref["artifact_id"], white_ref["record_id"]))
+            if figure is None:
+                _p12("P12_WHITE_BLOCK_FIGURE_MISSING", str(white_ref))
             location = f"{segment_id} / {check.get('entry_span_id')} / @图片{figure}"
             if (white_row is None or not _ref_points_to(white_ref, white_row)
                     or not _same_ref_target(inventory_refs[figure], white_ref)
                     or not any(item.get("figure_number") == figure and _same_ref_target(item.get("ref"), white_ref)
                                for item in plan_items)):
                 _p12("P12_WHITE_BLOCK_WIRING_MISSING", location)
-            white_block = white_row["payload"].get("white_block") or {}
+            white_block = white_row["payload"]["scene_layout" if fused else "white_block"]
+            if fused:
+                _fused_surface(white_block, figure, check, segment, plan_items, table_rows,
+                               anchors, timeline, sections, location, by_identity, workline, protected_dialogue)
             for occupant in white_block.get("occupants", []) or []:
                 color = str(occupant.get("marker_color") or "")
                 if "group_count" in occupant:
-                    if not any(color and color in line for line in core_lines):
+                    if not any(color and color in line and figure in map(int, _IMAGE_ALIAS.findall(line))
+                               and not _NEGATIVE.search(line) and occupant.get("region", "") in line
+                               and re.search(r"(?<![0-9])" + str(occupant["group_count"]) + "人", line)
+                               for line in core_lines):
                         _p12("P12_WHITE_BLOCK_COLOR_BINDING", "群像颜色绑定缺失：" + color)
                     continue
                 ident = occupant.get("identity_ref") or {}
@@ -2397,10 +2553,10 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
                 candidates = {n for n, ref in asset_figures.items() if _same_ref_target(ref, ident)}
                 _check_marker(core_lines, candidates, figure, color,
                               f"{location} / {ident_row['id']}", ident_row["payload"].get("asset_name"),
-                              asset_figures.keys() - candidates, video_tokens=video_tokens, occupant=occupant)
+                              asset_figures.keys() - candidates, video_tokens=video_tokens, occupant=occupant, fused=fused)
 
         forbidden = sections["强制禁止项"]
-        if not (any(word in forbidden for word in ("白模", "灰白", "人偶", "素模"))
+        if not (any(word in forbidden for word in ("白模", "灰白", "人偶", "素模", "彩偶"))
                 and any(word in forbidden for word in ("禁止", "不得", "勿"))):
             _p12("P12_WHITE_BLOCK_LEAKAGE_GUARD", "白模段的强制禁止项需禁止灰白素模/人偶视觉泄漏")
 
@@ -2410,7 +2566,15 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
 
     feed = validate_panel_feed(root, config_data, state, rows, *board_context, video_row, plan_payload,
                                wiring_section, timeline, table_rows)
-    return {"status": "OK", "panel_feed": feed, "frame": frame, "sections": len(sections), "style_slots": len(STYLE_SLOTS),
+    usage = _reference_usage(root, segment_id, segment, plan_payload, table_rows, rows, workline)
+    for title in ("场景资产", "站位声明", "核心人物", "时间轴分镜"):
+        prose = _mask_spans(sections[title], _protected_spans(sections[title], protected_dialogue))
+        for clause in re.split("[。；;！!\\n]", prose):
+            conflict = re.search(r"(?:上段|前段|上一段|前一段).{0,8}(?:截图|尾帧).{0,12}(?:覆盖|重定|决定|控制)(?:本段|新)?(?:入口|站位|初态)", clause)
+            if conflict and not _NEGATIVE.search(conflict.group()) and not _NEGATIVE.search(
+                    re.split("[，,]", clause[:conflict.start()])[-1]):
+                _reference_check(False, segment_id, title, clause, "截图仅核前段末态，复查当前入口")
+    return {"status": "OK", "reference_usage": usage, "panel_feed": feed, "frame": frame, "sections": len(sections), "style_slots": len(STYLE_SLOTS),
             "performance_slots": len(PERFORMANCE_SLOTS), "lighting_baselines": len(lighting),
             "shots": len(timeline), "anchors": len(anchors), "figure_numbers": anchor_figures,
             "voice_locks": lock_count, "wiring_rows": len(table_rows),

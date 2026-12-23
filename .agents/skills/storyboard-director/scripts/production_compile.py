@@ -250,12 +250,13 @@ def consume_plan(segment, sid, scope, data, state, rows):
     compare_plan(segment, sid, authorized)
     require_entries(authorized)
     for entry in authorized["entries"]:
-        if entry["segment_id"] != sid or entry["scheme"] == "fused":
+        if entry["segment_id"] != sid:
             continue
         span = spans[entry["occurrence"]-1]
         matches = [c for c in segment.get("white_block_checks",[])
                    if c["entry_span_id"] == span["span_id"] and c["scene_id"] == entry["scene_id"]]
-        if len(matches) != 1 or matches[0]["entry_white_ref"] != entry["ref"]:
+        key = "entry_layout_ref" if entry["scheme"] == "fused" else "entry_white_ref"
+        if len(matches) != 1 or matches[0].get(key) != entry["ref"]:
             raise ConfigError("WHITE_BLOCK_ENTRY_STATE_MISMATCH", f"{sid} {span['span_id']}")
     return sources, authorized
 

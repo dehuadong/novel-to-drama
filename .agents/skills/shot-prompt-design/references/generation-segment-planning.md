@@ -44,7 +44,7 @@ generation_segment（外层 id 即段 ID，不再复制）必须含 model_key、
 - shot_map 逐项含 local_shot_number（段内从 1 连续）、shot_ref、local_interval（domain=segment 的毫秒区间）、phase_refs、professional_refs；与 UNIT-video.md 的时间轴镜行逐镜同数、同序、同区间。
 - 段本地时轴从 00:00 起连续覆盖至 planned_generation_duration_ms。镜行格式为 `00:00-00:04 [镜头1] 景别 · 等效焦段 · 机位角度 · 运镜（用途）。画面主体：… 声音：…`，镜头头部之后只保留这两个字段各一次。发声拍用段内时码内联在画面主体（见 N2D-P12-M05、N2D-P12-M07），不设独立台词栏；发声窗须与 sound_event 的 segment 区间一致。分钟、秒各两位；非整秒写三位小数（如 00:01.500），整数不补 .000；镜号从 1 连续。
 - 镜内相位在同一镜行的正文里用具体局部时码展开，不另起镜号，也不暗示切点；真实剪切必须新镜行。镜行头五项景别、等效焦段、机位角度、运镜、用途均来自 `storyboard-development` 摄影决定，不得缺项或改成模板值。
-- white_block_checks 按实际进入的场/入口登记 scene_id、entry_span_id、trigger_codes、required、entry_white_ref；命中时 entry_white_ref 指向匹配入口状态的 WHITE-BLOCK／空场 WHITE-EMPTY；无触发为 null。触发规则及入口状态事实源按 N2D-P12-M06；不得用旧站位图代替新入口。
+- white_block_checks 按实际进入的场/入口登记 scene_id、entry_span_id、trigger_codes、required。分离方案的 entry_white_ref 指向匹配入口状态的 WHITE-BLOCK／空场 WHITE-EMPTY，融合方案只填 entry_layout_ref 指向 SCENE-FUSED，两项不能同时有值。无触发时 entry_white_ref 为 null。入口从本 span 起至下一入口或段末。触发规则及入口状态事实源按 N2D-P12-M06；不得用旧站位图代替新入口。
 - style_ref、voice_refs 指向已登记的有效版本；voice_refs 覆盖本段全部有声线的角色/叙述者及其固定声线档案（声线锁正文只在 `audio-editing-design` voice-profiles.md）；sound_refs 记录本段声音事件的归属；不得把完整专业正文复制到 JSON。
 - 视觉参考计划用 reference_plan 的 figure_number 精确指向 inventory.image_figures 的固定图号；每项 roles 与 excluded_roles 写清实际职责、不承担职责；reference_bindings 只在真实挂载后记录实际平台槽与证据。
 - 上述字段与 `storyboard-development` 镜/相位覆盖必须一致；任何缺口在 compile/video-check 前补原专业源，不由脚本猜测或补造。其他 `storyboard-development` 事实、顺序与合法性按原 schema；状态连续性统一按 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06` 执行。

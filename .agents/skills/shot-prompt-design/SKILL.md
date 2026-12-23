@@ -49,7 +49,7 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 
 先按 `storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08` 实读本段生产板，再按 N2D-P12-M03 从板格接到每个源镜出现项。无图仍逐格转写。仅有效免板段按 N2D-P12-M02 直接接镜。生产板、可选纯图参考和终稿人工预演分别核对。
 
-按 N2D-P12-M03 的表头生成 `UNIT-wiring.md`：`稳定参考号｜素材中文名称｜种类｜实际来源/目标标题｜只控制什么｜不控制什么｜状态｜实际平台绑定`。每素材逐段一行、每项写明具体职责和不承担职责、与正文图号双向核对；静态图号精确承接 inventory 的 image_target，生产板图号按 N2D-P12-M03 核首格引用；未挂载写“未挂载”。空间白模按 N2D-P12-M06 核对入口状态及固定图号；引用的白模行只控制几何与初始站位，不控制材质、人物外貌、服装、光影或后续动态；不将预演故事板自动作为首尾帧或视频输入。
+每次接线必读 N2D-P12-M03 的三种场景接线和 N2D-P12-M06 的入口核对。逐入口选择已获准的普通实景、实景配独立白模或融合图，复核入口引用、固定图号、实际槽及回执。按 N2D-P12-M03 的表头生成 `UNIT-wiring.md`：`稳定参考号｜素材中文名称｜种类｜实际来源/目标标题｜只控制什么｜不控制什么｜状态｜实际平台绑定`。每素材逐段一行、每项写明具体职责和不承担职责、与正文图号双向核对；静态图号精确承接 inventory 的 image_target，生产板图号按 N2D-P12-M03 核首格引用；未挂载写“未挂载”。空间白模按 N2D-P12-M06 核对入口状态及固定图号；引用的白模行只控制几何与初始站位，不控制材质、人物外貌、服装、光影或后续动态；不将预演故事板自动作为首尾帧或视频输入。
 
 按 N2D-P12-M04 为每真实镜编写人工预演：每段 N 镜恰 N 格，一镜一格；跨页与格号、镜号按段连续，分页与行列版式按 N2D-P12-M04 固定；每页标题下有恰一个预演纯文本代码块。预演从 `storyboard-development` 已批准镜头/相位直接编写，不新增导演决定；空镜也要一格。
 
@@ -63,7 +63,7 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 
 每段先按 N2D-P12-M05 核成片画幅和表现形式，再对照接线与人工预演复查实际构图。每次起草九栏正文，先按 N2D-P12-M05「从已确认事实转译正文」：从已确认源稿写清首帧站位、动作变化、光影与声画，不把专业说明原文或栏目名直接当模型指令。正文不得出现阶段代号、任务 ID、字段名、工作线、流程安排，不得以“按P11”“按既定设计”“见前文”等代指本应写出的视听事实，也不得把“身份与当前造型职责”“站位身份”等空泛标签当用途。正式对白原文按来源保留。完稿遮住源稿独立复读，确认能复述首帧、动作、持物、声源与末态，再逐镜对照源稿查漏增；遗漏或无依据新增回源核实后重写，不靠增删无关字词通过机械检查。
 
-空间白模已命中时，场景资产写 「场景中文名 + 初始站位白模参考 @图片N，仅控制建筑几何及初始段初始站位」；核心人物将角色图与白模人偶颜色/身份一对一绑定；站位声明写空间锚、朝向与位移；强制禁止项禁止灰白素模、人偶色块、沙盘剖面、分屏、串位等视觉泄漏。入口状态匹配按 N2D-P12-M06；旧状态图、错色、漏挂、错误引用不得通过；缺导演事实回 `storyboard-development`、缺目标回 `visual-asset-prompt-design`，复验后返回原任务。
+融合图按 N2D-P12-M05 还原表面并逐人原位替换。独立空间白模已命中时，场景资产写 「场景中文名 + 初始站位白模参考 @图片N，仅控制建筑几何及本段初始站位」；核心人物将角色图与白模人偶颜色/身份一对一绑定；站位声明写空间锚、朝向与位移；强制禁止项禁止灰白素模、人偶色块、沙盘剖面、分屏、串位等视觉泄漏。入口状态匹配按 N2D-P12-M06；旧状态图、错色、漏挂、错误引用不得通过；缺导演事实回 `storyboard-development`、缺目标回 `visual-asset-prompt-design`，复验后返回原任务。
 
 对白与动作/声音可并行预算，同时完成的内容按时间覆盖核算；按有效模型的实际 max_text_characters（如 Seedance 2.5 已确认的 15000）核对整段正文字符数，超出时，先收敛无关重复，再按 N2D-P12-M01 调整与 N2D-P12-M02 评估分段，不截断、不删原文、不伪造能力或时长。
 
@@ -71,7 +71,7 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 
 读取 N2D-STYLE-TRANSLATE（`visual-asset-prompt-design/references/style-library-translation.md#N2D-STYLE-TRANSLATE`）核对实际继承及局部变化。调用 `shot-prompt-design/references/prompt-quality-review.md#N2D-P12-M08`，执行六步检查、Q0/Q1/Q2分级、十二类反馈诊改及三步复验。开始诊改前，必须逐项明确填写 model_capacity、segment_boundaries、reference_mapping、seven_section_body、cross_segment_continuity、audio_dialogue_sync 六项专业对象判断；storyboard_previsualization 不再作为可跳过开关，`shot-prompt-design/references/storyboard-previsualization.md#N2D-P12-M04` 固定必读并视为本次人工预演诊断对象。对应诊断对象/工作存在时填写 true 并必须完整读取对应模块：模型能力/容量→`shot-prompt-design/references/model-adapters.md#N2D-P12-M01`；生成段边界/时间域→`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`；素材职责/引用接线→`shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03`；七段式正文结构→`shot-prompt-design/references/video-prompt-template.md#N2D-P12-M05`；跨段状态/剪辑→`shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06`；对白/声音同步→`shot-prompt-design/references/audio-and-dialogue-sync.md#N2D-P12-M07`。该类问题不存在时填写 false，不装配对应模块；若本次 capacity_match 新发现已知不足，必须补读 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 指向的对应方法及质量审查资源，即使先前判断未识别该问题；unknown 必须补读能力证据契约。资源装配不等于自动执行修订。区分结构检查、专业审查、用户验收和真实媒体效果；计划素材未生成不构成文本交付缺陷。问题回到对应责任源：`visual-asset-prompt-design`静态资产、`storyboard-development`动态设计、`shot-prompt-design`转译/接线或剧本事实。未经授权不修改上游。
 
-复核实际段时必须启用 reference_mapping、segment_boundaries、seven_section_body 和 audio_dialogue_sync，先反查源板与镜行，再做专业对读。
+涉及融合图、入口变化或上一段截图，必须同时启用 cross_segment_continuity。复核实际段时必须启用 reference_mapping、segment_boundaries、seven_section_body 和 audio_dialogue_sync，先反查源板与镜行，再做专业对读。
 
 复核必须同时读取 MD 与 JSON：确认九标题顺序、八项 STYLE、四项 PERFORMANCE、五要素光影、逐镜时码/镜号/五项镜头头、显式 `画面主体：` 与 `声音：`、发声拍的段内时码与说话人、`storyboard-development` 摄影一致性、对白原文与按发声窗计的 4.5/6 字/秒预算、固定图号、@图片N 与中文名同接线表双向对应、正文无阶段代号与空转指且最终执行稿可独立阅读、白模入口与颜色身份、每镜一格预演与页序、画外/后期声音归属、声线锁。旧七栏、缺扩展块、空栏、空泛风格、错景别/跳号、错图号、旧 @中文名（图N）锚点、阶段代号、空转指、缺预演、错白模入口、虚假绑定、删对白、独立 `台词：` 栏、空占位或新旧混写均失败。合法只改 MD 专业文本时，同步更新 document.sha256、revision 与登记摘要，重新执行专业生成并复验正文；不得只改 JSON 字段或无证据重写。
 

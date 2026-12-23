@@ -382,6 +382,19 @@
       "tests": "tests/test_board_plan.py::test_board_plan"
     },
     {
+      "gate_id": "P12-REFERENCE",
+      "codes": [
+        "P12_REFERENCE_INVALID"
+      ],
+      "requirement_source": "shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "核入口、固定图号、实际槽位与回执，修复接线后复查本段及相邻段",
+      "judgement": "hard",
+      "audit_id": "A3/A4/A6/A9",
+      "implementation": "production_video.validate_registered_delivery",
+      "tests": "tests/test_fused_slots.py::test_indoor_and_errors; tests/test_fused_slots.py::test_board_and_scene_share_capacity"
+    },
+    {
       "gate_id": "P12-PANEL-FEED",
       "codes": [
         "P12_PANEL_FEED_INVALID"
@@ -618,7 +631,7 @@
       ],
       "requirement_source": "shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06",
       "responsible_owner": "shot-prompt-design",
-      "required_method": "按 N2D-P12-M06 核对该段 entry_span_id 和 entry_white_ref，已登记匹配目标时修正本段引用及接线。缺目标回 N2D-P10-T04，缺导演事实回 N2D-P11-T02，复验后重编原段。",
+      "required_method": "按 N2D-P12-M06 核对该段 entry_span_id 和 entry_white_ref 或 entry_layout_ref，已登记匹配目标时修正本段引用及接线。缺目标回 N2D-P10-T04，缺导演事实回 N2D-P11-T02，复验后重编原段。",
       "judgement": "hard",
       "audit_id": "P10-774",
       "implementation": "production_records.require_matching_white",

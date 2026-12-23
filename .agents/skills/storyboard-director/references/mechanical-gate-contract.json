@@ -317,6 +317,16 @@
       "judgement": "hard"
     },
     {
+      "gate_id": "P12-REFERENCE",
+      "codes": [
+        "P12_REFERENCE_INVALID"
+      ],
+      "requirement_source": "shot-prompt-design/references/reference-asset-mapping.md#N2D-P12-M03",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "核入口、固定图号、实际槽位与回执，修复接线后复查本段及相邻段",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P12-PANEL-FEED",
       "codes": [
         "P12_PANEL_FEED_INVALID"
@@ -509,7 +519,7 @@
       ],
       "requirement_source": "shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06",
       "responsible_owner": "shot-prompt-design",
-      "required_method": "按 N2D-P12-M06 核对该段 entry_span_id 和 entry_white_ref，已登记匹配目标时修正本段引用及接线。缺目标回 N2D-P10-T04，缺导演事实回 N2D-P11-T02，复验后重编原段。",
+      "required_method": "按 N2D-P12-M06 核对该段 entry_span_id 和 entry_white_ref 或 entry_layout_ref，已登记匹配目标时修正本段引用及接线。缺目标回 N2D-P10-T04，缺导演事实回 N2D-P11-T02，复验后重编原段。",
       "judgement": "hard"
     },
     {
