@@ -85,6 +85,17 @@ def ref(artifact, record, revision="r1", wl="line-a"):
     return {"scope":{"project":"demo","workline":wl},"artifact_id":artifact,"record_id":record,"revision":revision}
 
 
+def figure_inventory(root, wl, figures, counts, asset_ids):
+    data = dict(unit_ids=["SC000001"], scene_ids=["SC000001"], asset_ids=asset_ids,
+                category_counts={name: counts.get(name, 0) for name in CATEGORIES},
+                image_figures=[dict(figure_number=n, image_target_ref=ref(aid, key, wl=wl), state="active")
+                               for n, aid, key in figures],
+                white_block_checks=[dict(scene_id="SC000001", trigger_codes=[], required=False,
+                                         evidence_locator="INV")])
+    return pair(root, "P10", "asset_inventory", "inventory-" + wl, "inventory.md",
+                [rec("INV-" + wl, "inventory", data)], wl=wl)
+
+
 def event_board():
     from test_p11_panel_delivery_files import board_record
     board = board_record()
