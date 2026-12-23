@@ -84,8 +84,18 @@ def episode_project(case, *, partial=False):
             name = Path(a["path"]).name
             name = unit + "/" + adapt(name) if phase == "P11" else name.replace("SC000001", unit)
             obj = read(root / a["record_path"])
+            body = (root/a["path"]).read_text()
+            if phase == "P11":
+                body = body.replace("甲立于桌侧", "甲坐在桌旁")
+                for segment, entry, exit_state in zip(obj["records"][0]["data"]["segment_plan"],
+                        ["甲坐在桌旁，右手持杯", "杯留桌面，右手已松开"],
+                        ["杯留桌面，右手已松开", "杯留桌面，甲抬眼望向西窗"]):
+                    segment.update(entry=entry, exit=exit_state)
+            if phase == "P13":
+                body = body.replace("实际提示词 SOUND-001", "后期首段六秒只核底声平顺，保留落杯同步声，不再叠加杯响。")
+                body = body.replace("实际提示词 CUE-001", "场末收束保持无配乐，抬眼时只留室内环境声。未制作音乐，未听审。")
             state["artifacts"].append(integration._write_pair(root, phase, a["kind"], adapt(a["artifact_id"]),
-                name, json.loads(adapt(json.dumps(obj["records"]))), adapt((root/a["path"]).read_text()),
+                name, json.loads(adapt(json.dumps(obj["records"]))), adapt(body),
                 revision=a["revision"]))
     if partial:
         from test_p12_deliverable_contract import _mutate_pair
@@ -97,7 +107,8 @@ def episode_project(case, *, partial=False):
         text = (root/prev["path"]).read_text()
         _mutate_pair(root, prev, lambda o:o["records"].pop(), text.split("## SEG000004")[0])
     profile = rec("PALETTE", "soundscape", dict(style_ref={},palette_locator=dict(heading="PALETTE",block=1)))
-    state["artifacts"].append(pair(root,"P13","audio_editing_plan","profiles","voice-profiles.md",[profile]))
+    state["artifacts"].append(pair(root,"P13","audio_editing_plan","profiles","voice-profiles.md",[profile],
+        prompt_text={"PALETTE":"两场无对白，不设配音。室内静底连续，落杯轻响只保留一次。"}))
     save(state_path, state)
     _, _, rows, _ = records(path, WL)
     orders = []
@@ -118,8 +129,12 @@ def episode_project(case, *, partial=False):
                       items=[dict(criterion_id=f"DLV-{j:02d}", status="text_reviewed", evidence="核对原登记文本")
                              for j in range(1,10)])
         from p14_review_fixture import review_sections
-        findings = ["放杯与抬眼两拍齐全", "图1只管甲面貌", "室内光向一致", "松手后再抬眼",
-                    "先落杯后抬眼", "图1对应甲", "底声无对白", "配乐不压底声", "仅审文字，媒体未验"]
+        findings = ["放杯与抬眼两拍齐全", "图1四格只定甲的身份与造型", "两段主光均从西窗斜入",
+                    "甲坐姿不变，松手后才转眼向窗", "首段落杯，续段不重放杯响",
+                    "图1未挂载，两页预演分别查杯位与视线", "无发声角色，保留室内静底",
+                    "抬眼时无配乐，留出静底，不叠加杯响", "仅审文字，未验证画面和听感"]
+        if partial and uid == UNITS[1]:
+            findings[5] = "图1未挂载，第三段核杯位，第四段按局部决定只核文字与视线"
         for item, finding in zip(review["items"], findings):
             item["evidence"] = finding
         report = review_sections(root, state["artifacts"], manifest, review["items"], episode=True)
@@ -377,6 +392,14 @@ class AuditTests(unittest.TestCase):
             self.assertEqual(caught.exception.code, "P14_DELIVERY_BODY")
         attempt("P14_DELIVERY_BODY")
         rebind(manifest, index)
+        # Reproduce the editorial rejection of a posture mismatch. The script checks
+        # the recorded rejection, not the meaning of a hand gesture.
+        rejected = body.replace("专业：通过｜甲坐姿不变，松手后才转眼向窗",
+                                "专业：失败｜场稿站姿与视频坐姿间缺少坐下动作。\n退回：storyboard-development｜场头与首段")
+        rebind(review, rejected)
+        issues = audit.audit(self.path)["reports"][1]["issues"]
+        failure = next(i["detail"]["diagnostic"] for i in issues if i["code"] == "P14-REVIEW-EVIDENCE")
+        self.assertEqual((failure["location"], failure["responsible_owner"]), ("DLV-04", "storyboard-development"))
         rebind(review, body+"\n未执行任何审查。\n")
         self.assertEqual(compile_unit()["acceptance_status"], "NOT_ACCEPTED")
         attempt("P14-REVIEW-BODY")

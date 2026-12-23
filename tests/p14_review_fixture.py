@@ -23,6 +23,11 @@ def review_sections(root, artifacts, manifest, items, *, episode=False):
         block = locator_text((root/art["path"]).read_text(), loc)[0]
         excerpt = next((s for s in block.splitlines() if s.strip() and not s.startswith(("#",">","```"))),
                        block.splitlines()[0])
+        if episode:
+            excerpt = ["节拍：甲放杯后抬眼。", "面部特写", "主光从西窗斜入", "甲坐在桌旁，右手持杯",
+                       "松手，杯落桌", "身份与造型 | 剧情光影与动作 | 待制作 | 未挂载",
+                       "两场无对白，不设配音。", "场末收束保持无配乐，抬眼时只留室内环境声。",
+                       "抬眼，杯留在原处"][n]
         identity = record["id"]+"@"+art["revision"]
         result = criterion["evidence"]
         criterion["evidence"] = identity+"｜"+result

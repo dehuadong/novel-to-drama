@@ -61,6 +61,14 @@ class Quality(unittest.TestCase):
         paraphrase = original.replace("inventory/style 双文件登记", "清单和风格文件均已登记")
         self.assertNotEqual(paraphrase, original)
         self.assertEqual(check(paraphrase)["candidate"], "EVIDENCE_CHECKED")
+        # A table is an alternative layout, with exactly the same evidence.
+        start = original.index("### DLV-01")
+        stop = original.index("### DLV-02")
+        cells = [s for s in original[start:stop].splitlines()[1:] if s.strip()]
+        table = original[:start]+"| DLV-01 | "+" | ".join(cells)+" |\n"+original[stop:]
+        self.assertEqual(check(table)["candidate"], "EVIDENCE_CHECKED")
+        self.assertEqual(check(table.replace("## 问题与责任源", "## 说明"))["candidate"], "BLOCKED")
+        self.assertEqual(check(original+"\n```text\n未执行任何审查。\n```")["candidate"], "EVIDENCE_CHECKED")
         self.assertEqual(check(paraphrase)["evidence"], clean["evidence"])
         self.assertEqual(check(original+"\n未执行任何审查。\n")["candidate"], "BLOCKED")
         self.assertEqual(check(original), clean)
