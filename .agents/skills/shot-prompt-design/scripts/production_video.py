@@ -1610,20 +1610,26 @@ def validate_previs_document(text, previs_payload, segment_id, timeline, shot_ma
     if len(headings) != page_count:
         _p12("P12_PREVIS_PAGE_HEADING", "按页唯一子标题数量须为 %d" % page_count)
     intro = text[:headings[0].start()]
+    if re.search(r"(?:^|[。；：，])\s*(?:已看图|已核对图面|图面一致|预演图已验收|已核验图面)", text, re.M):
+        _p12("P12_PREVIS_INVALID", "提示词不证明已验图，图面结论须另据实物复核")
+    from production_records import markdown_index
+    lines, _, fences = markdown_index(text, segment_id)
+    if (len(fences) != page_count or any(lang != "text" for _, _, lang in fences)
+            or not any(line.startswith("看图先查三点：") for line in lines[fences[-1][1]+1:])):
+        _p12("P12_PREVIS_BLOCK_COUNT", "每页一个 text 块，三点在末页块外")
     parts = re.findall(r"^(本段要验什么|风险提示|预演提示词|看图先查三点)：(.*)$", text, re.M)
     if ([k for k, _ in parts] != ["本段要验什么", "风险提示", "预演提示词", "看图先查三点"]
             or "预演提示词：" not in intro or not parts[0][1].strip()
-            or "看图先查三点：" not in text[text.rfind("```")+3:]
-            or len(_code_blocks(text)) != page_count):
+            or parts[2][1].strip()):
         _p12("P12_PREVIS_FOCUS_MISSING", "逐段依序写核验问题、风险、预演提示词和看图三点")
     checks = parts[3][1].split("；")
     if len(checks) != 3 or any(not re.search(r"镜[1-9]\d*.+", item)
                                or any(int(n) > cursor for n in re.findall(r"镜(\d+)", item))
                                for item in [parts[1][1], *checks]):
         _p12("P12_PREVIS_FOCUS_MISSING", "风险与三点均须定位实际镜号")
-    for label, panel in zip(labels, panels):
-        if "+" in label and f"合镜{label}：{panel['merge_reason']}" not in intro.splitlines():
-            _p12("P12_PREVIS_MERGE", label)
+    merges = [f"合镜{label}：{panel['merge_reason']}" for label, panel in zip(labels, panels) if "+" in label]
+    if [line for line in intro.splitlines() if line.startswith("合镜")] != merges:
+        _p12("P12_PREVIS_MERGE", merges)
     for page_index, found in enumerate(headings):
         page = page_index + 1
         if found.group("sid") != segment_id or int(found.group("page")) != page:
@@ -1650,7 +1656,10 @@ def validate_previs_document(text, previs_payload, segment_id, timeline, shot_ma
             if (not re.fullmatch(r"主体位置：[^；]+；朝向：[^；]+；视线：[^；]+；动作：[^；]+；机位：[^；]+；光源：[^；]+", _compact(body))
                     or re.search("同上|待补|TBD|CLEAN_GRID|SHOT_TEXT|action_phase", body)):
                 _p12("P12_PREVIS_SIX", shot_number)
-        if not _layout_ok(len(expected), block.split("第", 1)[0]):
+        layout = re.split(r"第\s*\d+\s*格", block, 1)[0]
+        declarations = re.findall(r"恰好\s*(\d+|一|两|二|三)\s*格", layout)
+        names = {"一":"1", "两":"2", "二":"2", "三":"3"}
+        if not _layout_ok(len(expected), layout) or any(names.get(v,v) != str(len(expected)) for v in declarations):
             _p12("P12_PREVIS_LAYOUT", "第%d页版式需符合 %d 格的固定行列" % (page, len(expected)))
     return {"pages": page_count, "cells": len(panels)}
 
@@ -2376,6 +2385,9 @@ def check_final_previs(root, rows, path, previs_path, duties, segment_id, prompt
     for video in videos:
         sid = video["id"]
         locator = video["source_locator"]["locator"]
+        section, _ = locator_text(source, dict(locator, block=0))
+        if len(_code_blocks(section)) != 1:
+            _p12("P12_PREVIS_BLOCK_COUNT", f"{sid} 终稿须唯一投喂块")
         block, _ = locator_text(source, locator)
         if not locator["block"] or locator["heading"].split("｜")[0] != sid or (sid == segment_id and block != prompt):
             _p12("P12_PREVIS_STALE", sid)
@@ -2394,7 +2406,10 @@ def check_final_previs(root, rows, path, previs_path, duties, segment_id, prompt
         if (not _ref_points_to(payload["segment_ref"], video)
                 or payload["segment_ref"].get("sha256", video["version"]["sha256"]) != video["version"]["sha256"]):
             _p12("P12_PREVIS_STALE", sid)
-        section, _ = locator_text(preview, item["source_locator"]["locator"])
+        target = item["source_locator"]["locator"]
+        if target["block"] != 0 or target["heading"].split("｜")[0] != sid:
+            _p12("P12_PREVIS_HEADING", sid)
+        section, _ = locator_text(preview, target)
         lines = parse_timeline_section(parse_prompt_sections(block)["时间轴分镜"],
                                        _dialogue_original_texts(video["payload"], rows))
         try:

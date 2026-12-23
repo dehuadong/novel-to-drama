@@ -346,6 +346,10 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             continuation = second(md[md.index("## SEG000001"):])
             continuation = (continuation.replace("右手持杯", "杯留在桌面，右手已松开")
                             .replace("把杯放向桌面", "抬眼望向西窗")
+                            .replace("视线：看向杯沿", "视线：从杯沿移到西窗")
+                            .replace("杯与手的关系。", "松手后是否转看西窗？")
+                            .replace("镜1杯沿可能被挡。", "镜1杯可能随手离桌。")
+                            .replace("镜1手在杯旁，穿杯即错", "镜1抬眼望向窗，低头即错")
                             .replace("松手，杯落桌", "抬眼，杯留在原处")
                             .replace("室内环境声与杯底轻响同步", "室内环境声持续"))
             md += "\n" + continuation

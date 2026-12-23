@@ -61,6 +61,18 @@ class FinalPrevis(unittest.TestCase):
         state["artifacts"].remove(prev)
         state["artifacts"] = [a for a in state["artifacts"] if a["phase_anchor"] != "N2D-P14"]
         save()
+        # Before writing, a registered planning block can carry the map without a final prompt.
+        import test_p12_deliverable_contract as delivery
+        video = next(a for a in state["artifacts"] if a["kind"] == "generation_segments")
+        original = (t.root/video["path"]).read_text()
+        delivery._mutate_pair(t.root, video, md_text=original.replace(delivery.video_body(), "只登记段界，正文未写"))
+        save()
+        for n in (1, 2):
+            result = run(n)
+            self.assertEqual(result["status"], "OBJECTS_CHECKED", (result["pending"], result["failures"]))
+        self.assertEqual(run(3)["status"], "FAIL")
+        delivery._mutate_pair(t.root, video, md_text=original)
+        save()
         for n in (1,2,3):
             result = run(n)
             self.assertEqual(result["status"], "OBJECTS_CHECKED", (result["pending"], result["failures"]))
@@ -106,6 +118,10 @@ class FinalPrevis(unittest.TestCase):
                       "第02页", "第13格", "13+14 中景"):
             with self.subTest(token=token), self.assertRaises(Error):
                 check(body.replace(token, ""))
+        for bad in (body.replace("恰好12格", "恰好10格"), body.replace("```text", "```json"),
+                    body+"\n已看图，图面一致。", body.replace("镜1甲在桌左", "镜16甲在桌左")):
+            with self.assertRaises(Error):
+                check(bad)
         lines[-1]["size"] = "近景"
         with self.assertRaises(Error) as err:
             check()
