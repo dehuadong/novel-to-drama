@@ -115,6 +115,8 @@ def error_diagnostic(operation, exc, data):
     owner = "visual-asset-prompt-design"
     refs = owner + "/references/"
     facts = getattr(exc, "diagnostic", {})
+    if code == "PACKAGE_STRUCTURE_INVALID":
+        return {**diag, **facts}
     if operation == "task" and facts.get("evidence", {}).get("task_id") == "N2D-P10-T01":
         reason = {"TASK_NOT_FOUND": "文档路径和锚点不能作为任务 ID。",
                   "CONTEXT_REQUIRED": "缺少 continuity_review，无法确定是否装配连续性方法。",

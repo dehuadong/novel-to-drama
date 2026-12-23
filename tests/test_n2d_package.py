@@ -442,6 +442,21 @@ class PackageCoverageTests(unittest.TestCase):
 
 
 
+    def test_single_segment_needs_no_edge_and_explicit_invalid_review_is_preserved(self):
+        from production_gate_contract import metadata_for_code
+        from production_state import ConfigError
+        data = package_input()
+        data["source_catalog"][1]["kind"] = "generation_segment"
+        self.assertEqual(compile_package(data)["acceptance_status"], "NOT_ACCEPTED")
+        self.assertNotIn("continuity_review", data)
+        data["continuity_review"] = None
+        with self.assertRaises(ConfigError) as raised:
+            compile_package(data)
+        self.assertEqual(raised.exception.code, "PACKAGE_STRUCTURE_INVALID")
+        self.assertEqual(raised.exception.diagnostic["causes"][0]["code"], "INVALID_CONTINUITY_REVIEW")
+        self.assertEqual(metadata_for_code(raised.exception.code)["gate_id"], "P14-DELIVERY-PACKAGE-RELEASE")
+        self.assertEqual(metadata_for_code("AUDIO_SOURCE_INVALID")["gate_id"], "P13-AUDIO-SCHEMA")
+
     def test_registered_package_path_calls_validate_package_and_rejects_its_error(self):
         from unittest.mock import patch
         from production_state import ConfigError

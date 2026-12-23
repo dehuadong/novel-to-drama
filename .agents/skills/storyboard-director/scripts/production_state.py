@@ -826,12 +826,12 @@ def main(argv=None):
                                       if item["lifecycle"] == "accepted"
                                       and old_phases.get(item["phase"], {}).get("lifecycle") != "accepted"]
                     if newly_accepted:
-                        from production_validation import phase_acceptance_failures, acceptance_failure_detail
+                        from production_validation import phase_acceptance_failures, acceptance_error
                         failures = []
                         for accepted_phase in newly_accepted:
                             failures.extend(phase_acceptance_failures(path, data, new, accepted_phase))
                         if failures:
-                            raise Error("ACCEPTANCE_GATE_FAILED", acceptance_failure_detail(failures))
+                            raise acceptance_error(failures)
                     if args.apply:
                         atomic(state_path, new, replace=True)
                     result = {"state": new, "applied": args.apply}
@@ -862,7 +862,9 @@ def main(argv=None):
         return 0
     except (Error, OSError, ValueError) as exc:
         print(json.dumps({"status": "ERROR", "code": getattr(exc, "code", "INVALID_INPUT"),
-                          "message": str(exc)}, ensure_ascii=False))
+                          "message": str(exc), **(exc.diagnostic if isinstance(exc, Error)
+                                                   and exc.code == "ACCEPTANCE_GATE_FAILED" else {})},
+                         ensure_ascii=False))
         return 1
 
 

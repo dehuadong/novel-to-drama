@@ -19,8 +19,13 @@ STATUSES = ("planned", "reviewed", "accepted", "not_provided", "not_applicable")
 REQUIRED_REF = ("scope", "artifact_id", "revision")
 
 
-def _diagnostic(code, location, detail="", severity="error"):
-    return {"code": code, "location": location, "detail": detail, "severity": severity}
+def _diagnostic(code, location, detail="", severity="error", **context):
+    return {"code": code, "location": location, "detail": detail, "severity": severity, **context}
+
+
+def _endpoints(left, right):
+    return {side: node["record_id"] for side, node in (("left", left), ("right", right))
+            if isinstance(node, dict) and isinstance(node.get("record_id"), str)}
 
 
 def _valid_style_baseline(value):
@@ -96,81 +101,99 @@ def validate_continuity_review(review, catalog, scope):
     if not isinstance(pairs, list):
         diagnostics.append(_diagnostic("INVALID_CONTINUITY_PAIRS", "continuity_review.pairs"))
         pairs = []
+
+    def neighbors(index):
+        start = max(0, index - 1)
+        return _endpoints(order[start], order[start + 1])
+
     node_keys = []
     for index, node in enumerate(order):
         name = f"continuity_review.ordered_nodes[{index}]"
         if not _boundary_ref_ok(node):
-            diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_MISSING", name, "canonical ref with record_id and revision required"))
+            diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_MISSING", name, "canonical ref with record_id and revision required", **neighbors(index)))
             node_keys.append(None)
             continue
         node_keys.append(_ref_piece(node))
         entry = _catalog_entry_for(node, catalog)
         if entry is None:
             older = _catalog_entry_for(node, catalog, exact=False)
-            diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_VERSION_MISMATCH" if older else "BOUNDARY_ENDPOINT_MISSING", name, "from approved generation-segment order"))
+            code = "BOUNDARY_ENDPOINT_VERSION_MISMATCH" if older else "BOUNDARY_ENDPOINT_MISSING"
+            diagnostics.append(_diagnostic(code, name, "from approved generation-segment order", **neighbors(index)))
         elif _entry_kind(entry) != "generation_segment":
-            diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_NOT_SEGMENT", name, str(_entry_kind(entry))))
+            diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_NOT_SEGMENT", name, str(_entry_kind(entry)), **neighbors(index)))
     valid_keys = [key for key in node_keys if key is not None]
     for index, node in enumerate(order):
         if _boundary_ref_ok(node) and node.get("scope") != scope:
-            diagnostics.append(_diagnostic("BOUNDARY_SCOPE_MISMATCH", f"continuity_review.ordered_nodes[{index}]"))
+            diagnostics.append(_diagnostic("BOUNDARY_SCOPE_MISMATCH", f"continuity_review.ordered_nodes[{index}]", **neighbors(index)))
     segment_keys = {_ref_piece(entry) for entry in catalog if _entry_kind(entry) == "generation_segment"}
     if segment_keys and set(valid_keys) != segment_keys:
         diagnostics.append(_diagnostic("BOUNDARY_NODE_COVERAGE", "continuity_review.ordered_nodes",
                                        "ordered_nodes must cover every generation segment in the package source catalog"))
     if len(set(valid_keys)) != len(valid_keys):
         diagnostics.append(_diagnostic("BOUNDARY_ORDER_DUPLICATE", "continuity_review.ordered_nodes"))
-    expected = {(node_keys[i], node_keys[i + 1]) for i in range(len(node_keys) - 1)}
+    # A malformed node is already an error. Never invent an edge across it.
+    expected = dict.fromkeys((left, right) for left, right in zip(node_keys, node_keys[1:])
+                             if left is not None and right is not None)
     seen, ids = {}, set()
     for index, pair in enumerate(pairs):
         loc = f"continuity_review.pairs[{index}]"
         if not isinstance(pair, dict):
             diagnostics.append(_diagnostic("INVALID_BOUNDARY_PAIR", loc))
             continue
+        from_ref, to_ref = pair.get("from_ref"), pair.get("to_ref")
+
+        def pair_error(code, location, detail=""):
+            return _diagnostic(code, location, detail, **_endpoints(from_ref, to_ref))
+
         pair_id = pair.get("id")
         if not isinstance(pair_id, str) or not pair_id.strip() or pair_id in ids:
-            diagnostics.append(_diagnostic("INVALID_BOUNDARY_PAIR", loc, "unique nonempty id required"))
+            diagnostics.append(pair_error("INVALID_BOUNDARY_PAIR", loc, "unique nonempty id required"))
         else:
             ids.add(pair_id)
-        from_ref, to_ref = pair.get("from_ref"), pair.get("to_ref")
         if not _boundary_ref_ok(from_ref) or not _boundary_ref_ok(to_ref):
-            diagnostics.append(_diagnostic("BOUNDARY_ENDPOINT_MISSING", loc))
+            diagnostics.append(pair_error("BOUNDARY_ENDPOINT_MISSING", loc))
             continue
         key = (_ref_piece(from_ref), _ref_piece(to_ref))
+        for field, endpoint in (("from_ref", from_ref), ("to_ref", to_ref)):
+            if (_catalog_entry_for(endpoint, catalog) is None
+                    and _catalog_entry_for(endpoint, catalog, exact=False) is not None):
+                diagnostics.append(pair_error("BOUNDARY_ENDPOINT_VERSION_MISMATCH",
+                                               f"{loc}.{field}", endpoint["record_id"]))
         seen[key] = seen.get(key, 0) + 1
         if key not in expected:
-            diagnostics.append(_diagnostic("BOUNDARY_PAIR_NOT_ADJACENT", loc, f"{pair_id}: endpoints are not adjacent in approved order"))
+            diagnostics.append(pair_error("BOUNDARY_PAIR_NOT_ADJACENT", loc, f"{pair_id}: endpoints are not adjacent in approved order"))
         for field in ("exit", "entry", "text_evidence", "wiring_evidence"):
             if not isinstance(pair.get(field), str) or not pair[field].strip():
-                diagnostics.append(_diagnostic("BOUNDARY_REVIEW_FIELD_MISSING", f"{loc}.{field}", str(pair_id)))
+                diagnostics.append(pair_error("BOUNDARY_REVIEW_FIELD_MISSING", f"{loc}.{field}", str(pair_id)))
         allowed = pair.get("allowed_changes")
         if not isinstance(allowed, list) or any(not isinstance(x, str) or not x.strip() for x in allowed):
-            diagnostics.append(_diagnostic("BOUNDARY_REVIEW_FIELD_MISSING", f"{loc}.allowed_changes", str(pair_id)))
+            diagnostics.append(pair_error("BOUNDARY_REVIEW_FIELD_MISSING", f"{loc}.allowed_changes", str(pair_id)))
         if pair.get("judgment") not in BOUNDARY_JUDGMENTS:
-            diagnostics.append(_diagnostic("INVALID_BOUNDARY_JUDGMENT", f"{loc}.judgment", str(pair_id)))
+            diagnostics.append(pair_error("INVALID_BOUNDARY_JUDGMENT", f"{loc}.judgment", str(pair_id)))
         kinds = pair.get("kinds")
         if not isinstance(kinds, list) or not kinds or any(kind not in BOUNDARY_KINDS for kind in kinds) or len(set(kinds)) != len(kinds):
-            diagnostics.append(_diagnostic("INVALID_BOUNDARY_KINDS", f"{loc}.kinds", str(pair_id)))
+            diagnostics.append(pair_error("INVALID_BOUNDARY_KINDS", f"{loc}.kinds", str(pair_id)))
         bridge = pair.get("sound_bridge")
         if not isinstance(bridge, dict) or type(bridge.get("required")) is not bool:
-            diagnostics.append(_diagnostic("BOUNDARY_SOUND_BRIDGE_STATE_INVALID", f"{loc}.sound_bridge", str(pair_id)))
+            diagnostics.append(pair_error("BOUNDARY_SOUND_BRIDGE_STATE_INVALID", f"{loc}.sound_bridge", str(pair_id)))
         elif bridge["required"]:
             edit_ref = bridge.get("edit_link_ref")
             entry = _catalog_entry_for(edit_ref, catalog) if _boundary_ref_ok(edit_ref) else None
             if entry is None or _entry_kind(entry) != "edit_link":
-                diagnostics.append(_diagnostic("BOUNDARY_SOUND_BRIDGE_BROKEN", f"{loc}.sound_bridge.edit_link_ref", str(pair_id)))
+                diagnostics.append(pair_error("BOUNDARY_SOUND_BRIDGE_BROKEN", f"{loc}.sound_bridge.edit_link_ref", str(pair_id)))
             else:
                 payload = entry.get("payload") if isinstance(entry.get("payload"), dict) else {}
                 if payload.get("from_span") != from_ref.get("record_id") or payload.get("to_span") != to_ref.get("record_id"):
-                    diagnostics.append(_diagnostic("BOUNDARY_SOUND_BRIDGE_BROKEN", f"{loc}.sound_bridge.edit_link_ref", "edit_link endpoints differ from pair"))
+                    diagnostics.append(pair_error("BOUNDARY_SOUND_BRIDGE_BROKEN", f"{loc}.sound_bridge.edit_link_ref", "edit_link endpoints differ from pair"))
                 from production_audio import bridge_structure_errors
                 if bridge_structure_errors(payload):
-                    diagnostics.append(_diagnostic("BOUNDARY_SOUND_BRIDGE_BROKEN", f"{loc}.sound_bridge.edit_link_ref", str(pair_id)))
+                    diagnostics.append(pair_error("BOUNDARY_SOUND_BRIDGE_BROKEN", f"{loc}.sound_bridge.edit_link_ref", str(pair_id)))
     for left, right in expected:
-        if seen.get((left, right), 0) == 0:
-            diagnostics.append(_diagnostic("BOUNDARY_PAIR_MISSING", "continuity_review.pairs", f"{left[2]} → {right[2]}"))
-        elif seen[(left, right)] > 1:
-            diagnostics.append(_diagnostic("BOUNDARY_PAIR_DUPLICATE", "continuity_review.pairs", f"{left[2]} → {right[2]}"))
+        count = seen.get((left, right), 0)
+        if count != 1:
+            code = "BOUNDARY_PAIR_MISSING" if not count else "BOUNDARY_PAIR_DUPLICATE"
+            diagnostics.append(_diagnostic(code, "continuity_review.pairs", f"{left[2]} → {right[2]}",
+                                           left=left[2], right=right[2]))
     return diagnostics
 
 def registered_text(source, row, figure, extract, locate):
@@ -496,7 +519,9 @@ def validate_package(data):
     segment_entries = [entry for entry in catalog_entries if _entry_kind(entry) == "generation_segment"]
     if len(segment_entries) > 1 and "continuity_review" not in data:
         diagnostics.append(_diagnostic("CONTINUITY_REVIEW_REQUIRED", "continuity_review",
-                                       "multiple generation segments require an explicit ordered boundary review"))
+                                       "multiple generation segments require an explicit ordered boundary review",
+                                       segment_ids=[row["record_id"] for row in segment_entries
+                                                    if isinstance(row.get("record_id"), str)]))
     if "continuity_review" in data:
         diagnostics.extend(validate_continuity_review(data.get("continuity_review"), catalog_entries, scope))
         from production_audio import validate_audio_bridges
@@ -508,6 +533,8 @@ def validate_package(data):
                         for entry in catalog_entries]
         for bridge_diag in validate_audio_bridges({"records": bridge_index}, bridge_index):
             bridge_diag.setdefault("severity", "error")
+            # Preserve the shared bridge criterion but route a faulty source to its producer.
+            bridge_diag["responsible_owner"] = "audio-editing-design"
             diagnostics.append(bridge_diag)
     errors = [d for d in diagnostics if d["severity"] == "error"]
     warnings = [d for d in diagnostics if d["severity"] == "warning"]
@@ -519,11 +546,25 @@ def validate_package(data):
             "rendered_batches": rendered_batches}
 
 
+def require_valid_package(validation, *, units=None):
+    """Preserve the public error code and the individual checks on every entry path."""
+    if validation["status"] != "ERROR":
+        return
+    errors = [item for item in validation["diagnostics"] if item["severity"] == "error"]
+    facts = {"causes": errors}
+    if isinstance(units, list) and all(isinstance(unit, str) for unit in units):
+        facts["unit_ids"] = units
+    if errors and all(item["code"].startswith("SOUND_BRIDGE_") for item in errors):
+        facts["responsible_owner"] = "audio-editing-design"
+    if errors:
+        facts["location"] = errors[0].get("location", "package")
+    detail = ", ".join(item["code"] + "@" + item.get("location", "") for item in errors)
+    raise ConfigError("PACKAGE_STRUCTURE_INVALID", detail, diagnostic=facts)
+
+
 def compile_package(data):
     validation = validate_package(data)
-    if validation["status"] == "ERROR":
-        raise ConfigError("PACKAGE_STRUCTURE_INVALID",
-                          ", ".join(d["code"] for d in validation["diagnostics"] if d["severity"] == "error"))
+    require_valid_package(validation, units=data.get("unit_ids") if isinstance(data, dict) else None)
     lines = []
     for batch in validation["rendered_batches"]:
         lines.append(f"## {batch['id']}")

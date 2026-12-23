@@ -485,7 +485,7 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
         # registered record through the one package validator. The delivery
         # manifest is a flat ref list; normalize it into validate_package's
         # explicit target/batch/source view without inventing target statuses.
-        from production_package import registered_coverage, registered_text, validate_package
+        from production_package import registered_coverage, registered_text, require_valid_package, validate_package
         audit = registered_coverage(row, rows, data["scope"]["enabled_phases"], closure)
         result["coverage"]["registered"] = audit
         figures = image_figures(rows, workline)
@@ -534,11 +534,13 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
                                                              "shared":slot["ref"].get("shared", False),
                                                              "execution_text":slot["text"]}
                                                             for slot in grouped.values()]}]}
+        # Preserve absent vs explicitly malformed evidence. Only the package
+        # validator can resolve ordered endpoints against this source catalog.
+        if "continuity_review" in row["payload"]:
+            package_input["continuity_review"] = row["payload"]["continuity_review"]
         package_validation=validate_package(package_input)
         result["package_validation"]=package_validation
-        if package_validation["status"]=="ERROR":
-            raise ConfigError("PACKAGE_STRUCTURE_INVALID", ", ".join(
-                d["code"] for d in package_validation["diagnostics"] if d["severity"]=="error"))
+        require_valid_package(package_validation, units=row["payload"]["unit_ids"])
         if package_validation["diagnostics"]:
             result["diagnostics"]=list(package_validation["diagnostics"])
         if row["payload"]["unverified_items"]:

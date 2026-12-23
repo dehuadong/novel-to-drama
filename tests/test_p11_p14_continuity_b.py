@@ -190,6 +190,21 @@ class BoundaryReviewTests(unittest.TestCase):
         data = boundary_setup(); data["continuity_review"]["ordered_nodes"][0]["revision"]="boundary-old"
         self.assertIn("BOUNDARY_ENDPOINT_VERSION_MISMATCH", {d["code"] for d in validate_package(data)["diagnostics"]})
 
+    def test_stale_pair_and_malformed_node_keep_locations_and_recover(self):
+        data = boundary_setup()
+        original = copy.deepcopy(data["continuity_review"])
+        first = data["continuity_review"]["pairs"][0]
+        first["to_ref"] = dict(first["to_ref"], revision="old")
+        issue = next(d for d in validate_package(data)["diagnostics"]
+                     if d["code"] == "BOUNDARY_ENDPOINT_VERSION_MISMATCH")
+        self.assertEqual(issue["location"], "continuity_review.pairs[0].to_ref")
+        self.assertEqual((issue["left"], issue["right"]), ("SEG000101", "SEG000102"))
+        data["continuity_review"]["ordered_nodes"][1] = None
+        errors = validate_package(data)["diagnostics"]
+        self.assertIn("BOUNDARY_ENDPOINT_MISSING", {item["code"] for item in errors})
+        data["continuity_review"] = original
+        self.assertEqual(validate_package(data)["status"], "OK")
+
     def test_required_sound_bridge_must_resolve_to_matching_edit_link(self):
         data = boundary_setup(); data["continuity_review"]["pairs"][0]["sound_bridge"]["edit_link_ref"]["record_id"]="EDIT-NOT-FOUND"
         self.assertIn("BOUNDARY_SOUND_BRIDGE_BROKEN", {d["code"] for d in validate_package(data)["diagnostics"]})
@@ -211,6 +226,13 @@ class PackageBridgeResolutionTests(unittest.TestCase):
         edit["payload"]["bridge"]["from"]["window"]["end_ms"] = 6500
         codes = {d["code"] for d in validate_package(data)["diagnostics"]}
         self.assertIn("SOUND_BRIDGE_RANGE_OUT_OF_BOUNDS", codes)
+        source = next(d for d in validate_package(data)["diagnostics"]
+                      if d["code"] == "SOUND_BRIDGE_RANGE_OUT_OF_BOUNDS")
+        self.assertEqual(source["responsible_owner"], "audio-editing-design")
+        self.assertEqual(source["gate_id"], "SOUND-BRIDGE-ENDPOINTS")
+        self.assertIn(".bridge.from.window", source["location"])
+        edit["payload"]["bridge"]["from"]["window"]["end_ms"] = 6000
+        self.assertEqual(validate_package(data)["status"], "OK")
 
 if __name__ == "__main__":
     unittest.main()

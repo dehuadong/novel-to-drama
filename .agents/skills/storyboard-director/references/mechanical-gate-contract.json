@@ -113,7 +113,6 @@
       "gate_id": "P13-AUDIO-SCHEMA",
       "codes": [
         "AUDIO_SOURCE_INVALID",
-        "PACKAGE_STRUCTURE_INVALID",
         "AUDIO_SOURCE_UNVERIFIED",
         "NO_AUDIO_RECORDS"
       ],
@@ -141,7 +140,23 @@
       "codes": [
         "CONTINUITY_REVIEW_REQUIRED",
         "BOUNDARY_NODE_COVERAGE",
-        "BOUNDARY_SCOPE_MISMATCH"
+        "BOUNDARY_SCOPE_MISMATCH",
+        "BOUNDARY_ENDPOINT_MISSING",
+        "BOUNDARY_ENDPOINT_NOT_SEGMENT",
+        "BOUNDARY_ENDPOINT_VERSION_MISMATCH",
+        "BOUNDARY_ORDER_DUPLICATE",
+        "BOUNDARY_PAIR_DUPLICATE",
+        "BOUNDARY_PAIR_MISSING",
+        "BOUNDARY_PAIR_NOT_ADJACENT",
+        "BOUNDARY_REVIEW_FIELD_MISSING",
+        "BOUNDARY_SOUND_BRIDGE_BROKEN",
+        "BOUNDARY_SOUND_BRIDGE_STATE_INVALID",
+        "CONTINUITY_ORDER_REQUIRED",
+        "INVALID_BOUNDARY_JUDGMENT",
+        "INVALID_BOUNDARY_KINDS",
+        "INVALID_BOUNDARY_PAIR",
+        "INVALID_CONTINUITY_PAIRS",
+        "INVALID_CONTINUITY_REVIEW"
       ],
       "requirement_source": "ai-production-prompt-development/references/prompt-assembly-and-review.md#N2D-P14-M02",
       "responsible_owner": "ai-production-prompt-development",
@@ -293,7 +308,8 @@
       "gate_id": "P14-DELIVERY-PACKAGE-RELEASE",
       "codes": [
         "NO_DELIVERY_MANIFESTS",
-        "PACKAGE_GATE_UNVERIFIED"
+        "PACKAGE_GATE_UNVERIFIED",
+        "PACKAGE_STRUCTURE_INVALID"
       ],
       "requirement_source": "ai-production-prompt-development/SKILL.md#N2D-P14-T05",
       "responsible_owner": "ai-production-prompt-development",
