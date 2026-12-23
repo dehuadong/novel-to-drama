@@ -809,12 +809,13 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
             _, _, indexed, diagnostics = read_records(config_path, workline, state_override=state,
                                                       check_panels=phase == "P11")
             checks.extend(source_checks(root, data, phase, source, indexed))
+            scoped = indexed
+            if phase == "P11" and any(a["kind"] == "professional_review" and a["workline"] == workline
+                                      for a in state["artifacts"]):
+                _, _, scoped, _ = read_records(config_path, workline, state_override=state, include_reviews=True)
             if any(d["key"] == "delivery_units" and d["scope"].get("workline") == workline
                    for d in state.get("decisions", [])):
                 from production_contract import registered_duties
-                scoped = indexed
-                if phase == "P11":
-                    _, _, scoped, _ = read_records(config_path, workline, state_override=state, include_reviews=True)
                 checks.extend(registered_duties(root, data, state, phase, workline, scoped, audit_unit))
             checks.append(delivery_check(phase, workline, state, indexed))
             if phase == "P14":
@@ -877,7 +878,8 @@ def validate_configured(config_path, part, phase, workline=None, *, project_mani
                 checks.extend(package_release_checks(config_path, data, workline, phase, state=state))
     if part == "production" and workline:
         from production_provenance import artifact_header_checks
-        checks.extend(artifact_header_checks(root, state, workline, phase))
+        checks.extend(artifact_header_checks(root, state, workline, phase, data=data,
+                                             rows=scoped, unit=audit_unit))
     result = {"project_id": data["production_project_id"], "part": part, "phase": phase, "checks": checks}
     if _audit_cache is not None:
         _audit_cache[phase] = result

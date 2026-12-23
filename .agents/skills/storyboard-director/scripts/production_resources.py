@@ -644,3 +644,52 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
             "context_evaluations": context_evaluations,
             "warnings": context_warnings,
             "resources": [_read_resource(r, root, registry) for r in resources]}
+
+
+def authority_method(tasks, registry, owner, tid, path, anchor, *, root, contexts=(),
+                     project=None, state=None, workline=None):
+    """Resolve one claim against the installed task, never a global union of anchors."""
+    if tid not in tasks:
+        raise ConfigError("TASK_NOT_FOUND", "unknown task " + tid)
+    entry = tasks[tid]
+    required = entry["required_resources"]
+    origins = [key for key in required if registry[key].get("anchor") == tid]
+    if len(origins) != 1 or registry[origins[0]]["path"] != owner + "/SKILL.md":
+        raise ConfigError("TASK_OWNER_MISMATCH", entry["entry"] + " / " + owner)
+    dependency_order([tid], tasks, "TASK_DEPENDENCY_MISSING", "TASK_DEPENDENCY_CYCLE")
+    origin = registry[origins[0]]
+    _read_resource(origins[0], root, registry)
+    _read_resource("entry", root, {"entry": dict(origin, anchor=entry["entry"])})
+    keys = [key for key, item in registry.items()
+            if item["path"] == path and item.get("anchor") == anchor and item["kind"] == "markdown"]
+    if len(keys) != 1:
+        raise ConfigError("METHOD_LOCATION_MISMATCH", path + "#" + anchor)
+    key = keys[0]
+    baseline = dependency_order(required, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
+    context = None
+    if key in baseline:
+        source = "required" if key in required else "dependency"
+        method = _read_resource(key, root, registry)
+    else:
+        possible = required + [r["resource_id"] for r in entry.get("conditional_resources", [])]
+        reachable = dependency_order(possible, registry, "RESOURCE_NOT_FOUND", "RESOURCE_DEPENDENCY_CYCLE")
+        if key not in reachable and not entry.get("resolve_model_adapter"):
+            raise ConfigError("TASK_RESOURCE_MISMATCH", tid + " / " + key)
+        if not contexts:
+            raise ConfigError("CONTEXT_REQUIRED" if key in reachable else "TASK_RESOURCE_MISMATCH", tid + " / " + key)
+        for context in contexts:
+            assembled = task(tid, root=root, context=context, project_config=project, state=state,
+                             decisions=(state or {}).get("decisions", []), decision_scope={"workline": workline})
+            method = next((r for r in assembled["resources"] if r["id"] == key), None)
+            if method:
+                source = "conditional" if any(r["resource_id"] == key for r in entry["conditional_resources"]) else "dependency"
+                break
+        else:
+            raise ConfigError("CONDITION_NOT_MET" if key in reachable else "TASK_RESOURCE_MISMATCH", tid + " / " + key)
+    # A heading with no method body cannot serve as evidence.
+    body = re.sub(r"<!--.*?-->", "", method["content"], flags=re.S)
+    if not any(line.strip() and not line.lstrip().startswith("#") for line in body.splitlines()):
+        raise ConfigError("EMPTY_METHOD", path + "#" + anchor)
+    from production_state import _snapshot
+    return dict(resource=key, source=source, context=context, revision=_snapshot(method["content"]),
+                size=len(method["content"]), definition_version=entry["definition_version"])

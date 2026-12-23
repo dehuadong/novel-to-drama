@@ -426,13 +426,8 @@ def finding(report, phase, code, detail, status="FAIL", owner=None):
     report["issues"].append(issue)
 
 
-def replay(report, text, rows, scenes, ctx):
-    """Replay actual requests. A tick, estimate or old command cannot supply a result."""
-    from production_contract import budget_inputs, definitions, previous_objects, RELEASE, routing, outputs_for
-    from slice_context import assemble, estimate
-    data, state, root, source, units = ctx
-    wl, uid = report["workline"], report["unit"]
-    tasks = definitions(report["due"])
+def replay_requests(text, tasks):
+    """Read only recheck inputs, never an estimate or a prior verdict."""
     requests = {}
     for block in text.split("\n### ")[1:]:
         tid, _, kind = block.splitlines()[0].partition(" · ")
@@ -441,7 +436,22 @@ def replay(report, text, rows, scenes, ctx):
         line = next((s for s in block.splitlines() if s.startswith("复算输入 · ")), None)
         if line:
             job = json.loads(line.split(" · ", 1)[1])
-            requests[tid, _snapshot(job.get("context", {}))] = job
+            if not isinstance(job, dict) or not isinstance(job.get("context", {}), dict):
+                raise Error("INVALID_TASK_CONTEXT", tid)
+            key = tid, _snapshot(job.get("context", {}))
+            requests.pop(key, None)
+            requests[key] = job
+    return requests
+
+
+def replay(report, text, rows, scenes, ctx):
+    """Replay actual requests. A tick, estimate or old command cannot supply a result."""
+    from production_contract import budget_inputs, definitions, previous_objects, RELEASE, routing, outputs_for
+    from slice_context import assemble, estimate
+    data, state, root, source, units = ctx
+    wl, uid = report["workline"], report["unit"]
+    tasks = definitions(report["due"])
+    requests = replay_requests(text, tasks)
     actual = {(r["id"], r["kind"]) for r in rows}
     for tid, (phase, kinds) in tasks.items():
         if phase not in report["due"]:
@@ -615,6 +625,16 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
             if c.get("record_id") and c["record_id"] not in ids:
                 continue
             if isinstance(diag, dict) and diag.get("unit", uid) != uid:
+                continue
+            if c["id"] == "ARTIFACT_PROVENANCE_HEADER":
+                # A document failure belongs only to its actual consuming units.
+                artifacts = {r["source_locator"]["artifact_id"] for r in scoped}
+                for record in c.get("evidence", []):
+                    if record["artifact_id"] in artifacts:
+                        report.setdefault("provenance", []).append(record)
+                for failure in diag.get("evidence", []):
+                    if failure["artifact_id"] in artifacts or not failure["targets"]:
+                        finding(report, phase, c["id"], failure, failure["status"], "storyboard-director")
                 continue
             if c["id"] == "P14_SIGNOFF":
                 report["user"].append(c)
