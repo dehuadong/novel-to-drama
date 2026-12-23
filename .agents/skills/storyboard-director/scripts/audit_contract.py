@@ -1,4 +1,4 @@
-"""Initialize the shared production brief and per-unit delivery registers."""
+"""Initialize and independently audit the authorized production delivery registers."""
 import argparse
 from datetime import datetime, timezone
 import json
@@ -428,7 +428,7 @@ def finding(report, phase, code, detail, status="FAIL", owner=None):
 
 def replay(report, text, rows, scenes, ctx):
     """Replay actual requests. A tick, estimate or old command cannot supply a result."""
-    from production_contract import definitions, previous_objects, RELEASE, routing, outputs_for
+    from production_contract import budget_inputs, definitions, previous_objects, RELEASE, routing, outputs_for
     from slice_context import assemble, estimate
     data, state, root, source, units = ctx
     wl, uid = report["workline"], report["unit"]
@@ -440,7 +440,7 @@ def replay(report, text, rows, scenes, ctx):
             continue
         line = next((s for s in block.splitlines() if s.startswith("复算输入 · ")), None)
         if line:
-            job = json.loads(line.split(" · ", 1)[1].replace("&#124;", "|").replace("&lt;", "<"))
+            job = json.loads(line.split(" · ", 1)[1])
             requests[tid, _snapshot(job.get("context", {}))] = job
     actual = {(r["id"], r["kind"]) for r in rows}
     for tid, (phase, kinds) in tasks.items():
@@ -467,14 +467,10 @@ def replay(report, text, rows, scenes, ctx):
                         finding(report, phase, "MISSING_OBJECT", [tid, obj])
                 context = job.get("context", {})
                 methods, warnings, capacity = assemble(tid, context, data, state, wl)
-                extra = set(job.get("inputs", []))
-                if extra - {r["id"] for r in rows}:
-                    raise Error("MISSING_INPUT", tid)
-                upstream = [r for r in rows if r["id"] in extra or (
-                    r["source_locator"]["path"][:3] <= ("P10" if tid == "N2D-P13-T01" else phase)
-                    or (phase in ("P11", "P12", "P13") and r["kind"] == "voice_profile"))]
+                upstream = budget_inputs(rows, job, tid, phase)
+                locators = [r["source_locator"] for r in outputs_for(tid, kinds, rows, context)]
                 budget = estimate(root, source["content"], units, uid, state["range"], methods, upstream, job)
-                report["tasks"].append(dict(task=tid, methods=methods, budget=budget,
+                report["tasks"].append(dict(task=tid, methods=methods, budget=budget, targets=locators,
                                              warnings=warnings, review=job.get("review")))
                 if budget["oversize"]:
                     finding(report, phase, "PART_OVER_LIMIT", [tid, budget["oversize"]])
@@ -507,6 +503,11 @@ def variants(report, common, rows):
             finding(report, "P10", "VARIANT_FIGURE_MISSING", line)
         elif "P12" in report["due"]:
             target = active[int(new[1])]
+            by_id = {r["id"]: r["payload"] for r in rows}
+            base = by_id[active[int(old[1])]]["asset_ref"]["record_id"]
+            variant = by_id[target]["asset_ref"]["record_id"]
+            if base != variant and by_id.get(variant, {}).get("parent_asset_ref", {}).get("record_id") != base:
+                finding(report, "P10", "VARIANT_PARENT_MISMATCH", line)
             plans = [r["payload"] for r in rows if r["kind"] == "reference_plan"]
             segments = [r for r in rows if r["kind"] == "generation_segment" and
                         (r["id"] == shot or any(s["shot_ref"] == shot for s in r["payload"]["ordered_spans"]))]
@@ -542,7 +543,8 @@ def seam(report, previous, current, text, edits, root):
     left, right = previous[-1], current[0]
     nodes = [dict(scope=r["scope"], artifact_id=r["source_locator"]["artifact_id"],
                   record_id=r["id"], **r["version"]) for r in (left, right)]
-    pairs = [json.loads(line.split(" · ", 1)[1]) for line in text.splitlines()
+    from production_project import strict_object, reject_constant
+    pairs = [json.loads(line.split(" · ", 1)[1], object_pairs_hook=strict_object, parse_constant=reject_constant) for line in text.splitlines()
              if line.startswith("跨集复核 · ")]
     if not edges(report, [left, right], edits, dict(ordered_nodes=nodes, pairs=pairs), True):
         return
@@ -572,7 +574,19 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
                                              audit_unit=view.unit, _audit_cache=cache)
                 checks.extend((phase, c) for c in result["checks"])
     except (ValueError, OSError) as exc:
-        checks.append((due[-1], {"id": getattr(exc, "code", "UNREADABLE"), "diagnostic": str(exc),
+        # A broken pair must not erase the available evidence for another episode.
+        if not single and len(selected) > 1 and not rows:
+            for key in selected:
+                subset, _, _ = check_line(path, data, root, state, source, wl, units, [key], due, docs, True)
+                reports.extend(subset)
+            if not any(any(i["status"] == "FAIL" for i in r["issues"]) for r in reports):
+                finding(reports[0], due[-1], getattr(exc, "code", "UNREADABLE"), str(exc))
+            return reports, view, local
+        failed = next((a for a in view["artifacts"] if str(exc) in
+                       (a["artifact_id"], a["path"], a["record_path"])), None)
+        stage = failed["phase_anchor"][4:] if failed else due[-1]
+        diagnostic = dict(detail=str(exc), evidence=failed) if failed else str(exc)
+        checks.append((stage, {"id": getattr(exc, "code", "UNREADABLE"), "diagnostic": diagnostic,
                                  "status": "UNVERIFIED" if isinstance(exc, OSError) else "FAIL"}))
     previous = []
     edits = [r for r in rows if r["kind"] == "edit_link"]
@@ -584,6 +598,8 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
         reports.append(report)
         if not text:
             finding(report, "P0-B", "MISSING_UNIT_REGISTER", rel)
+        if state["current_phase"] in due and state.get("open_questions"):
+            finding(report, state["current_phase"], "OPEN_QUESTIONS", state["open_questions"], "UNVERIFIED")
         try:
             scoped, scenes = select(rows, uid, wl, len(units) == 1)
         except Error as exc:
@@ -591,6 +607,9 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
             scoped, scenes = [], set()
         local[uid] = scoped
         ids = {r["id"] for r in scoped}
+        if not single and any(r["kind"] == "inventory" and
+                              set(r["payload"]["unit_ids"]) != set(units) for r in scoped):
+            finding(report, "P10", "INVENTORY_SCOPE_MISMATCH", list(units))
         for phase, c in checks:
             diag = c.get("diagnostic") or {}
             if c.get("record_id") and c["record_id"] not in ids:
@@ -628,11 +647,11 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
         current = []
         if len(manifests) != 1 or manifests[0]["payload"]["unit_ids"] != [uid]:
             finding(report, "P14", "P14_DELIVERY_UNIT_MISMATCH", uid)
-        elif not segments and "P12" in due:
+        if not segments and "P12" in due:
             finding(report, "P12", "MISSING_SEGMENTS", uid)
-        elif len(segments) > 1:
+        elif len(segments) > 1 and len(manifests) == 1:
             current = edges(report, segments, edits, manifests[0]["payload"].get("continuity_review"))
-        else:
+        elif len(segments) == 1:
             current = segments
         if single and len(units) > 1:
             finding(report, "P14", "BOUNDARY_UNVERIFIED", "边界未核，仅核本集", "UNVERIFIED")
@@ -672,7 +691,8 @@ def export_plan(path, root, data, state, view, report, rows, selected):
                 raise Error("UNMANAGED_EXPORT", item.name)
             old[item.name] = snapshot(item)
     ledger = snapshot(safe(root, "交付/" + report["ledger"]))
-    if old and ("离线包摘要 · " + _snapshot(old)) not in ledger.splitlines():
+    receipts = [s for s in ledger.splitlines() if s.startswith("离线包摘要 · ")]
+    if old and receipts[-1:] != ["离线包摘要 · " + _snapshot(old)]:
         raise Error("UNMANAGED_EXPORT", str(target))
     report["export"] = dict(destination=str(target), records=selected, files=list(files),
                             digest=_snapshot(files), previous=_snapshot(old), grant=permit["decision_id"])
@@ -729,8 +749,9 @@ def inspect_project(path, wl, uid, phase, selected):
         if not docs.get(report["workline"] + "/" + SHARED):
             finding(report, "P0-B", "MISSING_SHARED_REGISTER", SHARED)
         issues = report["issues"]
-        report["recovery"] = audit_return(state, issues, due, report["unit"])
-        report["professional"] = "REVIEW_REQUIRED" if issues else "EVIDENCE_ONLY"
+        report["recovery"] = audit_return(state, issues, due, report["unit"], report["tasks"])
+        report["professional"] = "EVIDENCE_ONLY" if report["tasks"] and all(
+            t["review"] for t in report["tasks"]) else "UNVERIFIED"
         report["exit"] = 1 if any(i["status"] == "FAIL" for i in issues) else 2 if issues else 0
     if selected:
         bundle = export_plan(path, root, data, state, view, reports[0], local[uid], selected)
@@ -771,11 +792,14 @@ def audit(path, wl=None, uid=None, phase=None, selected=None, apply=False, previ
             summary = dict(report, tasks=[dict(task=t["task"], methods=_snapshot(t["methods"]),
                                                budget=t["budget"]) for t in report["tasks"]])
             marker = "复核摘要 · " + _snapshot(summary)
-            if [s for s in docs[rel].splitlines() if s.startswith("复核摘要 · ")][-1:] == [marker]:
+            latest = docs[rel].rsplit("\n### ", 1)[-1]
+            if marker in latest.splitlines():
                 continue
             command = f'--workline {wl} --unit {uid}' if uid else '--all'
             if phase:
                 command += " --phase " + phase
+            if selected:
+                command += "".join(" --export " + key for key in selected)
             note = f'\n### 独立总审 · {stamp} · audit_contract.py {command} · 规则 1 · 退出 {report["exit"]}\n'
             label = phase or ("单集" if uid else "全片")
             note += f'总审索引 · {label} · {report["exit"]} · {len(report["issues"])}\n'
@@ -813,6 +837,11 @@ def self_test():
     budget = pack([dict(id="EP0001", size=6)], 2, dict(limit=9, output=1, reserve=1))
     if not budget["oversize"] or not validate_continuity_review({}, [], {}):
         raise Error("SELF_TEST_FAILED", "budget or missing edge")
+    from production_recovery import audit_return
+    checkpoint = audit_return({"current_task": "N2D-P12-T03", "open_questions": ["待决定"]},
+                              [], ["P12"], "EP0002", [])
+    if checkpoint["then"] != "HOLD":
+        raise Error("SELF_TEST_FAILED", "decision stop")
     with tempfile.TemporaryDirectory() as temp:
         folder = Path(temp)
         files = {"交付索引.md": "[执行件](0001.txt)", "0001.txt": "递灯"}
@@ -823,7 +852,7 @@ def self_test():
         try:
             verify_offline(folder, files)
         except Error:
-            return {"status": "SELF_TEST_PASS", "checks": ["budget", "missing_edge", "offline", "broken_link"]}
+            return {"status": "SELF_TEST_PASS", "checks": ["budget", "missing_edge", "decision_stop", "offline", "broken_link"]}
         raise Error("SELF_TEST_FAILED", "broken link")
 
 
@@ -846,11 +875,15 @@ def audit_main(argv):
             result = audit(args.config, args.workline, args.unit, args.phase, args.export, args.apply, args.preview_id)
         print(json.dumps(result, ensure_ascii=False))
         return result.get("exit", 0)
-    except (ValueError, OSError, KeyError, IndexError, TypeError, ImportError, RuntimeError) as exc:
+    except (ValueError, OSError, KeyError, IndexError, TypeError, AttributeError, ImportError, RuntimeError) as exc:
         code = getattr(exc, "code", "INVALID_INPUT")
-        print(json.dumps({"status": "BLOCKED", "code": code, "message": str(exc)}, ensure_ascii=False))
+        blocked = {"status": "BLOCKED", "code": code, "message": str(exc)}
+        if code == "NEEDS_DECISION" and "--all" in argv:
+            blocked["boundary"] = "边界未核，先核授权与决定"
+        print(json.dumps(blocked, ensure_ascii=False))
         return 2 if code in ("INVALID_ARGUMENTS", "INVALID_INPUT", "NEEDS_DECISION", "PREVIEW_REQUIRED",
-                             "INVALID_JSON", "STATE_UNREADABLE") else 1
+                             "INVALID_JSON", "STATE_UNREADABLE", "SCRIPT_UNREADABLE", "SCRIPT_NOT_FOUND",
+                             "SCHEMA_INVALID", "DUPLICATE_JSON_KEY", "INVALID_JSON_CONSTANT") else 1
 
 
 def main(argv=None):

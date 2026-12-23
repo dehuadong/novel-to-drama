@@ -267,7 +267,9 @@ def report(result, parents, old):
                              for k, (_, v) in parents.items()])])
     lines.append(f'### {tid} · {label} · {result["status"]} · {datetime.now(timezone.utc).isoformat()}')
     lines.append(f'工作线 {result["workline"]} · {result["unit"]} · {result["phase"]} · 仅本任务范围')
-    lines.append("复算输入 · " + cell(result["request"]))
+    # JSON escapes keep Markdown delimiters and original literal entities distinct.
+    request = json.dumps(result["request"], ensure_ascii=False).replace("|", r"\u007c").replace("<", r"\u003c")
+    lines.append("复算输入 · " + request)
     budget = result.get("budget")
     if budget:
         lines.append("预算报账 · {algorithm} · {unit} · 全读 {full_input} · 切片 {slice_input} · "
@@ -328,6 +330,25 @@ def registered_duties(root, data, state, phase, wl, rows, audit_unit=None):
     return checks
 
 
+def budget_inputs(rows, request, tid, phase):
+    """Use the identical input set for task execution and independent replay."""
+    extra = request.get("inputs", [])
+    if not isinstance(extra, list) or any(not isinstance(k, str) for k in extra):
+        raise Error("INVALID_INPUT_RECORDS", tid)
+    missing = set(extra) - {r["id"] for r in rows}
+    if missing:
+        raise Error("MISSING_INPUT", str(sorted(missing)))
+    def needed(row):
+        stage = row["source_locator"]["path"][:3]
+        if row["id"] in extra:
+            return True
+        if tid == "N2D-P13-T01":
+            return stage == "P10" or row["kind"] == "voice_profile"
+        return phase != "P0-B" and (stage <= phase or
+                (phase in ("P11", "P12") and row["kind"] == "voice_profile"))
+    return [r for r in rows if needed(r)]
+
+
 def evaluate(path, wl, uid, tid, phase, request, planning):
     from production_project import records
     from production_validation import validate_configured
@@ -377,21 +398,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             result["pending"].append("MODEL_CAPACITY:" + capacity)
         _, _, all_rows, diagnostics = records(path, wl, include_reviews=True, state_override=state)
         rows, scenes = select(all_rows, uid, wl, len(units) == 1)
-        extra = request.get("inputs", [])
-        if not isinstance(extra, list) or any(not isinstance(k, str) for k in extra):
-            raise Error("INVALID_INPUT_RECORDS", tid)
-        missing = set(extra) - {r["id"] for r in rows}
-        if missing:
-            raise Error("MISSING_INPUT", str(sorted(missing)))
-        def needed(row):
-            stage = row["source_locator"]["path"][:3]
-            if row["id"] in extra:
-                return True
-            if tid == "N2D-P13-T01":
-                return stage == "P10" or row["kind"] == "voice_profile"
-            return phase != "P0-B" and (stage <= phase or
-                    (phase in ("P11", "P12") and row["kind"] == "voice_profile"))
-        upstream = [r for r in rows if needed(r)]
+        upstream = budget_inputs(rows, request, tid, phase)
         result["inputs"] = [dict(r["source_locator"], **r["version"], record_sha256=r["record_sha256"])
                             for r in upstream]
         result["budget"] = estimate(root, source["content"], units, uid, state["range"], methods, upstream, request)

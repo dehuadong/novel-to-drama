@@ -3,6 +3,8 @@ import hashlib
 import json
 from pathlib import Path
 import subprocess
+import shutil
+import tempfile
 import sys
 import unittest
 from unittest.mock import patch
@@ -115,8 +117,27 @@ def episode_project(case):
         dict(target="text_only", records={a["artifact_id"]:a["record_sha256"] for a in state["artifacts"]
                                          if a["phase_anchor"] == "N2D-P14"}),
         dict(project="demo",workline=WL,phase="P14")))
-    save(state_path, state)
-    return path, orders
+    # Start a new workspace with only the authorized script. Install paired files
+    # after the first register has been created, without carrying any fixture ledger.
+    tmp = tempfile.TemporaryDirectory()
+    case.addCleanup(tmp.cleanup)
+    workspace = Path(tmp.name).resolve()
+    project = workspace/"production-project.json"
+    shutil.copyfile(script, workspace/"script.md")
+    decisions = state["decisions"][:-1]
+    preview = init.state.initialize(project, cfg, decisions=decisions)
+    init.state.initialize(project, cfg, True, decisions=decisions, preview_id=preview["preview_id"])
+    args = project, WL, UNITS[0]
+    audit.initialize(*args, True, audit.initialize(*args)["preview_id"])
+    for item in state["artifacts"]:
+        for key in ("path","record_path"):
+            dest = workspace/item[key]
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(root/item[key], dest)
+    state["current_task"] = "N2D-P10-T01"
+    state["script_input"]["sha256"] = data["artifact_refs"][0]["sha256"]
+    save(workspace/"production-state.json", state)
+    return project, orders
 
 
 class AuditTests(unittest.TestCase):
@@ -125,7 +146,6 @@ class AuditTests(unittest.TestCase):
         self.root = self.path.parent
         self.line = self.root/"交付"/WL
         self.first, self.second = [self.line/"分集登记"/(u+".md") for u in UNITS]
-        self.open_unit(UNITS[0])
 
     def open_unit(self, uid):
         args = self.path, WL, uid
@@ -171,10 +191,19 @@ class AuditTests(unittest.TestCase):
     def test_register_and_seams(self):
         with self.first.open("a", encoding="utf-8") as f:
             f.write("已勾，全片通过。\n")
+        state_path = self.root/"production-state.json"
+        original_state = state_path.read_bytes()
+        state = read(state_path)
+        state["artifacts"] = [a for a in state["artifacts"] if "EP0002" not in a["path"]]
+        for stage in state["phases"]:
+            stage.update(lifecycle="pending",review_status="not_started")
+        save(state_path,state)
         code, missing = self.cli(None,"--all")
         self.assertEqual(code,1)
         self.assertIn("MISSING_UNIT_REGISTER",str(missing["reports"][1]))
         self.assertFalse(self.second.exists())
+        self.assertIn("MISSING_SEGMENTS",str(missing["reports"][1]))
+        state_path.write_bytes(original_state)
         self.complete()
         result = audit.audit(self.path)
         self.assertIn("BOUNDARY_PAIR_MISSING",str(result["reports"][1]["issues"]))
@@ -192,6 +221,9 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(code,0,[r["issues"] for r in result["reports"]])
         self.assertEqual([len(r["edges"]) for r in result["reports"]],[1,2])
         self.assertEqual(result["reports"][1]["edges"][-1]["left"]["record_id"],"SEG000002")
+        checkpoint = result["reports"][1]["recovery"]
+        self.assertEqual((checkpoint["then"],checkpoint["task"],checkpoint["locator"]["record_id"]),
+                         ("RETURN_TO_TASK","N2D-P10-T01","INV"))
         self.assertTrue(all(r["user"][0]["decision_id"]=="sign" for r in result["reports"]))
         audit.audit(self.path,apply=True,preview_id=result["preview_id"])
         self.assertEqual(before,self.first.read_bytes())
@@ -250,6 +282,10 @@ class AuditTests(unittest.TestCase):
              dict(records=selected,versions=versions),dict(project="demo",workline=WL,phase="P14",
                                                          revision="script-r1",unit=UNITS[0])))
         save(state_path,state)
+        from production_compile import offline_files
+        with self.assertRaises(Error) as missing_dep:
+            offline_files(self.path,WL,state,rows,["SEG000001"])
+        self.assertEqual(missing_dep.exception.code,"EXPORT_DEPENDENCY_REQUIRED")
         preview = audit.audit(*args)
         target = self.line/"对外交付"/UNITS[0]
         self.assertFalse(list(target.iterdir()))
@@ -271,6 +307,38 @@ class AuditTests(unittest.TestCase):
         with self.assertRaises(Error):
             audit.audit(*args, True, token)
         self.assertEqual(before,{p.name:p.read_bytes() for p in target.iterdir()})
+
+    def test_real_task_replay_missing_file_and_preview(self):
+        import production_contract as contract
+        self.complete()
+        self.join(self.cross)
+        job = dict(context=dict(continuity_review=True),budget=dict(limit=800000,reserve=1000,output=3000), review="核对原稿行与图号")
+        args = self.path,WL,UNITS[1],"N2D-P10-T01","P10",job
+        result = contract.execute(*args)
+        self.assertEqual(result["status"],"OBJECTS_CHECKED",result["failures"])
+        contract.execute(*args,apply=True,preview_id=result["preview_id"])
+        view = audit.audit(self.path,WL,UNITS[1],"P10")
+        task = next(t for t in view["reports"][0]["tasks"] if t["task"]=="N2D-P10-T01")
+        self.assertEqual(task["budget"],result["budget"])
+        self.assertEqual(task["methods"],result["methods"])
+        video = self.root/f"P12-video-prompts/{WL}/EP0002-video.md"
+        saved = video.read_bytes()
+        video.unlink()
+        first = self.first.read_bytes()
+        missing = audit.audit(self.path,WL,UNITS[1])
+        self.assertIn("SOURCE_MISSING",str(missing))
+        self.assertIn("p12-segments-b",str(missing))
+        whole = audit.audit(self.path)["reports"]
+        self.assertNotIn("SOURCE_MISSING",str(whole[0]["issues"]))
+        self.assertIn("SOURCE_MISSING",str(whole[1]["issues"]))
+        self.assertEqual(audit.audit(self.path,WL,UNITS[1],"P10")["exit"],0)
+        video.write_bytes(saved)
+        with self.assertRaises(Error) as caught:
+            audit.audit(self.path,WL,UNITS[1],apply=True,preview_id=missing["preview_id"])
+        self.assertEqual(caught.exception.code,"PREVIEW_CHANGED")
+        self.assertEqual(audit.audit(self.path)["exit"],0)
+        self.assertEqual(first,self.first.read_bytes())
+
 
     def test_local_pair_owner_and_read_only_failure(self):
         self.complete()

@@ -300,17 +300,25 @@ def resume(config, workline, recovery_id, *, upstream_complete=False, impact_rev
     }
 
 
-def audit_return(state, issues, due, unit):
+def audit_return(state, issues, due, unit, tasks):
     """Return the original checkpoint, never advance state or reopen an acceptance."""
     task_id = state.get("current_task")
     contexts = _managed(state)
     context = next((entry for raw, entry in contexts.values()), {})
     boundary = context.get("completed_boundary")
+    replayed = [t for t in tasks if t["task"] == task_id]
+    locator = context.get("locator")
+    if context.get("kind") == RECOVERY_KIND:
+        locator = {key: context.get(key) for key in ("path", "segment_id", "source_record")}
+    if not context and len(replayed) == 1 and len(replayed[0]["targets"]) == 1:
+        # A re-located target is not proof of how far its author had progressed.
+        locator = replayed[0]["targets"][0]
     blocked = bool(state.get("open_questions")) or any(
         i["status"] == "UNVERIFIED" or i.get("owner") == "user" for i in issues)
     affected = [p for p in due if any(i["phase"] <= p for i in issues)]
-    return {"unit": unit, "task": task_id, "boundary": boundary, "locator": context.get("locator"),
+    return {"unit": unit, "task": task_id, "boundary": boundary,
+            "locator": locator, "original_task": context.get("original_task", task_id),
             "source_task": context.get("source_task"), "return_condition": context.get("return_condition"),
             "open_questions": state.get("open_questions", []),
             "recheck": affected, "then": "HOLD" if blocked else "REPAIR" if issues else
-            "RELOCATE" if not task_id or not boundary else "RETURN_TO_TASK"}
+            "RELOCATE" if not task_id or not locator else "RETURN_TO_TASK"}
