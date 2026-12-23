@@ -271,7 +271,7 @@ class ProjectAssetTests(unittest.TestCase):
             state["decisions"] = [dict(key="scene_scheme", value="fused", source="user", scope=dict(project="demo"),
                                        decision_id="local", revision="r1", evidence="融合", decided_at="2026-12-23T08:00:00Z")]
 
-            def read(prompt=correct, data=fused, source=master):
+            def read(prompt=correct, data=fused, source=master, props=()):
                 images = [rec("master", "image_target", target), rec("entry", "image_target", data)]
                 for n, item in enumerate(images, 1):
                     item["locator"]["heading"] = f"图{n}｜厅堂｜{item['id']}"
@@ -282,6 +282,7 @@ class ProjectAssetTests(unittest.TestCase):
                          [self.asset("visitor", "protagonists")], wl="A"),
                     pair(root, "P10", "asset_supplement", "room", "scenes.md",
                          [self.asset("hall", "scenes"), *images], wl="A", prompt_text={"master": source, "entry": prompt})]
+                state["artifacts"].extend(props)
                 save()
                 return compile_registered("image", config, "A", "room", "entry")[0]
 
@@ -291,13 +292,44 @@ class ProjectAssetTests(unittest.TestCase):
             for prompt, data in [(correct.replace("木顶", "露天"), fused),
                                  (correct.replace("四壁通顶", "开敞"), fused),
                                  (correct.replace("朝北", "朝南"), fused),
-                                 (correct, dict(fused, scene_layout=dict(layout, prop_refs=[reference("master")]))), (correct.replace("朱红", "浅黄"), fused),
+                                 (correct, dict(fused, scene_layout=dict(layout, prop_refs=[reference("master")]))),
+                                 (correct.replace("朱红", "浅黄"), fused),
                                  (correct.replace("木梁", "灰白模型"), fused), (correct, dict(fused, source_refs=[])),
                                  (correct, dict(fused, scene_layout=dict(layout, geometry_revision="g2"))),
                                  (correct, dict(fused, scene_layout=dict(layout, occupants=[occupant, occupant])))]:
                 with self.assertRaises(ConfigError):
                     read(prompt, data)
                 self.assertEqual(read()["prompt"], correct)
+            cup = reference("cup-view", "props")
+            prop = rec("cup-view", "image_target", dict(asset_id="cup", category="props", template_id="PROP-1",
+                       asset_ref=reference("cup", "props"), source_refs=[], reference_roles=[]))
+            prop["locator"]["heading"] = "图3｜茶杯｜单幅"
+            cup_text = body("PROP-1", ["写实", "白瓷茶杯", "一掌宽", "圆口直壁", "白釉", "完好", "纯灰", "平拍", "无字"])
+            props = [pair(root, "P10", "asset_supplement", "props", "props.md",
+                          [self.asset("cup", template_id="PROP-1"), prop], wl="A", prompt_text={"cup-view": cup_text})]
+            inventory["image_figures"].append(dict(figure_number=3, image_target_ref=cup, state="active"))
+            inventory["category_counts"]["props"] = 1
+            inventory["asset_ids"].append("cup")
+            held = dict(prop_ref=cup, holder_ref=occupant["identity_ref"], hand="右手", position="胸前")
+            carrying = dict(layout, occupants=[dict(occupant, held_prop_refs=[cup])], prop_refs=[cup], prop_positions=[held])
+            data = dict(fused, scene_layout=carrying, source_refs=[reference("master"), cup])
+            prompt = correct.replace("实物位置：无", "实物位置：来客右手在胸前持一只白瓷茶杯")
+            self.assertEqual(read(prompt, data, props=props)["prompt"], prompt)
+            held["hand"] = "左手"
+            with self.assertRaises(ConfigError):
+                read(prompt, data, props=props)
+            held["hand"] = "右手"
+            self.assertEqual(read(prompt, data, props=props)["prompt"], prompt)
+            inventory["image_figures"].pop()
+            inventory["category_counts"]["props"] = 0
+            inventory["asset_ids"].pop()
+            decision = state["decisions"][0]
+            decision["value"] = "single"
+            with self.assertRaises(ConfigError) as err:
+                read()
+            self.assertEqual(err.exception.code, "NEEDS_DECISION")
+            decision["value"] = "fused"
+            self.assertEqual(read()["prompt"], correct)
             exterior = dict(layout, environment="outdoor", sky="晴空", terrain="石阶")
             del exterior["ceiling"], exterior["walls"]
             outside = correct.replace("木顶，四壁通顶", "晴空，石阶")

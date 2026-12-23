@@ -451,10 +451,13 @@ def _validate_layout(data, w):
     if (data["category"] != "scenes" or data.get("white_block") is not None
             or not all(isinstance(a, str) and a.strip() for a in anchors) or len(set(anchors)) < 2
             or not (w["occupants"] or w["prop_positions"])
+            or len({(r["artifact_id"], r["record_id"]) for r in w["prop_refs"]}) != len(w["prop_refs"])
             or any(r not in data["source_refs"] for r in [w["scene_ref"], *w["prop_refs"]])):
         fail("INVALID_SCENE_LAYOUT", "geometry or sources")
     for o in w["occupants"]:
         _text_fields(o, "marker_carrier spacing occlusion facing head_facing gaze_target pose", "occupant")
+        if ("group_count" in o and (type(o["group_count"]) is not int or o["group_count"] < 1)):
+            fail("INVALID_SCENE_LAYOUT", "group_count")
         if (o["marker_carrier"] not in ("身体", "色座") or not isinstance(o["held_prop_refs"], list)
                 or any(a not in anchors for a in o["location_anchors"])):
             fail("INVALID_SCENE_LAYOUT", "occupant")
@@ -469,7 +472,7 @@ def _validate_layout(data, w):
             fail("INVALID_SCENE_LAYOUT", "prop_ref")
         holders = [o["identity_ref"] for o in w["occupants"] if r in o["held_prop_refs"]]
         if holders:
-            if holders != [pos.get("holder_ref")]:
+            if holders != [pos.get("holder_ref")] or not isinstance(pos.get("hand"), str) or not pos["hand"].strip():
                 fail("INVALID_SCENE_LAYOUT", "holder_ref")
         elif (pos.get("holder_ref") or not isinstance(pos.get("location_anchors"), list)
               or not all(isinstance(a, str) for a in pos["location_anchors"])
@@ -592,7 +595,7 @@ def validate_data(kind, data, record_id=None):
                 _text_fields(item, "pending_entry", "white_block_checks")
                 if any(item.get(k) for k in ("scene_scheme", "entry_layout_ref", "entry_white_ref")):
                     fail("INVALID_SCENE_LAYOUT", item["scene_id"])
-            if "scene_scheme" in item or "entry_layout_ref" in item:
+            if any(k in item for k in ("scene_scheme", "entry_layout_ref", "decision_id", "selection_basis")):
                 _text_fields(item, "scene_scheme decision_id geometry_revision selection_basis", "scene_scheme")
                 ref(item.get("scene_ref"))
                 if item["scene_scheme"] == "fused":
@@ -1128,10 +1131,12 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
 
     from production_decisions import require_scene_scheme
     inventory = by_line.get(wl, {}).get("payload", {})
-    active = [item["image_target_ref"] for item in inventory.get("image_figures", []) if item["state"] == "active"]
+    active = {identity(item["image_target_ref"]): item["image_target_ref"]["revision"]
+              for item in inventory.get("image_figures", []) if item["state"] == "active"}
+
     def current(r, owner):
         target = resolve(r, owner, {"image_target"})
-        if (not any(identity(a) == identity(r) and a["revision"] == r["revision"] for a in active)
+        if (active.get(identity(r)) != r["revision"]
                 or target["version"]["revision"] != r["revision"]
                 or (r.get("sha256") and target["version"]["sha256"] != r["sha256"])):
             fail("INVALID_SCENE_SOURCE", r)
@@ -1161,11 +1166,14 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
             if not any(m["template_id"] == "SCENE-MASTER" and m["asset_id"] == domain[0]
                        and m.get("geometry_revision") == domain[1] for m in masters):
                 fail("INVALID_SCENE_SOURCE", check["scene_id"])
+            if check["required"] and not check.get("entry_white_ref"):
+                fail("WHITE_BLOCK_REQUIRED", check["scene_id"])
             if check.get("entry_white_ref"):
                 white = current(check["entry_white_ref"], owner)
                 if white["template_id"] not in ("WHITE-EMPTY", "WHITE-BLOCK") or white["asset_id"] != domain[0]:
                     fail("INVALID_WHITE_BLOCK_SOURCE", check["scene_id"])
-                if current(white["white_block"]["scene_ref"], owner) not in masters:
+                if (white["white_block"]["scene_ref"] not in target["source_refs"]
+                        or current(white["white_block"]["scene_ref"], owner).get("geometry_revision") != domain[1]):
                     fail("INVALID_WHITE_BLOCK_SOURCE", check["scene_id"])
         selected.add(identity(check["scene_ref"]))
 
@@ -1212,7 +1220,7 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
             w = p["scene_layout" if fused else "white_block"]
             if fused:
                 key = (wl, owner["source_locator"]["artifact_id"], owner["id"])
-                if not any(identity(r) == key for r in active):
+                if key not in active:
                     continue
                 if key not in selected:
                     fail("NEEDS_DECISION", owner["id"])
@@ -1241,7 +1249,8 @@ def validate_links(rows, wl, grants=None, diagnostics=None, *, decisions=(), asp
                 scene_id = identity(w["scene_ref"])
                 for occupant in w["occupants"]:
                     actor = resolve(occupant["identity_ref"], owner, {"asset", "variant"})
-                    if fused and actor["payload"]["category"] not in CATEGORIES[:5]:
+                    if fused and (actor["payload"]["category"] not in CATEGORIES[:5]
+                                  or actor["version"]["revision"] != occupant["identity_ref"]["revision"]):
                         fail("INVALID_SCENE_SOURCE", occupant["identity_ref"])
                     ident = identity(occupant["identity_ref"])
                     color = occupant["marker_color"]

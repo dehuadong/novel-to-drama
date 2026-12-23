@@ -461,7 +461,7 @@ def check_registered_image(prompt, row, figure, rows):
         if not masters or (template == "CHAR-8" and len(masters) != 1):
             reject("source_refs")
     layout = scene_layout_for(template, data)[0] if template is not None else None
-    if template == "SCENE-MASTER" and "geometry_anchors" in data:
+    if template == "SCENE-MASTER" and "geometry_anchors" in data and mode == "base":
         anchors = data["geometry_anchors"]
         if (not isinstance(anchors, list) or any(not isinstance(a, str) or _compact(a) not in _compact(prompt)
                                                  for a in anchors)):
@@ -478,6 +478,7 @@ def check_registered_image(prompt, row, figure, rows):
                           person["pose"], person["facing"], person["head_facing"], person["gaze_target"],
                           person["spacing"], person["occlusion"]])
         facts.extend(pos["position"] for pos in scene["prop_positions"])
+        facts.extend(pos["hand"] for pos in scene["prop_positions"] if pos.get("holder_ref"))
         if any(_compact(value) not in _compact(prompt) for value in facts):
             reject("scene_layout")
         if scene["environment"] == "outdoor" and re.search(r"通顶高墙|封闭室内|恢复屋顶", _compact(prompt)):
