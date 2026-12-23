@@ -134,10 +134,62 @@ def validate_skills(root, skills_dir=None):
         r.add("SKILLS.TASK_ANCHOR.UNIQUE", "failed" if dup else "passed", f"重复任务锚点：{', '.join(dup)}" if dup else "任务锚点无重复", subject=rel)
     return r
 
+def capability_table(registry):
+    """Render a development comparison view. Never infer an undocumented minimum."""
+    units = {"max_duration_seconds": "秒", "max_text_characters": "字符",
+             "max_total_references": "份", "max_reference_counts": "份"}
+    rows = ["|模型键|适用模型|能力|下界|上界|单位|能力证据|",
+            "|---|---|---|---|---|---|---|"]
+    seen = set()
+    for model in registry["model_capabilities"]:
+        key = model["model_key"]
+        if key in seen:
+            raise ValueError(f"duplicate model: {key}")
+        seen.add(key)
+        for field, unit in units.items():
+            evidence = model.get("capability_evidence", {}).get(field)
+            proof = json.dumps(evidence, ensure_ascii=False, sort_keys=True).replace("|", "&#124;")
+            counts = field == "max_reference_counts"
+            values = model.get(field) if counts else model
+            for kind in ("image", "audio", "video") if counts else (field,):
+                label = f"{field}.{kind}" if counts else field
+                value = values.get(kind) if values is not None else None
+                if field not in model or (values is not None and kind not in values):
+                    bound = "未给"
+                elif value is None:
+                    bound = "未知"
+                elif type(value) is int and value >= 0:
+                    bound = f"≤ {value}"
+                else:
+                    raise ValueError(f"{key}.{label}: invalid limit {value!r}")
+                rows.append(f"|{key}|{model['model']}|{label}|未给|{bound}|{unit}|{proof}|")
+    return "\n".join(rows) + "\n"
+
+
+def check_capability_table(registry, markdown):
+    from itertools import zip_longest
+
+    expected = capability_table(registry).splitlines()
+    for line, (want, got) in enumerate(zip_longest(expected, markdown.splitlines()), 1):
+        if want != got:
+            yield f"CAPABILITY_DRIFT:{line}: expected {want!r}, got {got!r}"
+
+
 def skills_cli(argv=None):
     ap = argparse.ArgumentParser(description="N2D 技能开发侧核验")
     ap.add_argument("--repo", default="."); ap.add_argument("--skills-dir"); ap.add_argument("--report-dir")
+    ap.add_argument("--capability-table", type=Path, help="按当前注册源比对开发验收用人读表")
     a = ap.parse_args(argv); root = Path(a.repo).expanduser().resolve(); r = validate_skills(root, a.skills_dir)
+    if a.capability_table:
+        base = Path(a.skills_dir).expanduser() if a.skills_dir else root / ".agents/skills"
+        registry = base / "storyboard-director/references/resource-registry.json"
+        try:
+            data = json.loads(registry.read_text(encoding="utf-8"))
+            errors = list(check_capability_table(data, a.capability_table.read_text(encoding="utf-8")))
+        except (OSError, KeyError, ValueError, TypeError) as exc:
+            errors = [str(exc)]
+        r.add("SKILLS.CAPABILITIES", "failed" if errors else "passed",
+              "\n".join(errors) or "能力表与注册源一致", subject=str(a.capability_table))
     out = Path(a.report_dir).expanduser().resolve() if a.report_dir else root / ".n2d-skill-reports"
     try: jp, mp = save_report(r, out)
     except OSError as e: print(e, file=sys.stderr); return 2
