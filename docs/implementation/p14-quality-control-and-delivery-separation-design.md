@@ -49,7 +49,29 @@
 |#961 修订|独立总审、跨集边调度、恢复和按需导出，先用现有生产产物|两集三边漏一条不得全片通过。未请求导出不写包，已请求导出测断链、内部泄漏、修复后离线可读。单集只读不修改邻集|
 |#956、#962、#980、#963、#981、#964、#982、#983、#984|沿用各自范围，提供原稿、方法、能力、图号、段界和生产板来源|回读真实资源、逐图逐镜定位。错误或缺来源保留未核。#956 原授权不扩展|
 |#985、#986、#987、#965|分别给出独立视频正文、接线、从终稿派生的预演和后期声稿|每段可独立取用。替换图6为图1、否定正确颜色、未上传板占槽、旧预演、错人朗读均退回责任源|
-|#965 后、#966 前新增一单|P14 五任务及包内方法、实际装配、跨阶段专业复核与回补。保留原包名及接口|重跑第三节合成样例和合法反打、获准省略、无白模视频、单段无声、硬切及声桥。方法缺失、警告无依据不放行。对照隔离安装及直接与总控入口|
+|#965 后、#966 前新增一单|P14 五任务及包内方法、实际装配、跨阶段专业复核与回补。保留原包名及接口|重跑第三节合成样例和合法反打、获准省略、静态图逐人对应、单段无声、硬切及声桥。方法缺失、警告无依据不放行。对照隔离安装及直接与总控入口|
 |#966 修订|汇总 F5、#958 A1—A10 及 #970、#974、#976 与 E01—E13，核六节九项和两集独立交付|缺实物、正文称未审、错误决定、跨集漂移、导出与原稿不符均定位并复验。test_production_acceptance_gates_728、test_i03_end_to_end、test_multi_episode_layout_717 覆盖普通与暂存路径。保留多人对白反打和混合动作群像两组真实自然语言端到端，未运行列未评|
 
 合并设计不会自动修复已复现问题。研究夹具只证明接口行为，不能替代上述联验。
+
+## 实施工单与专业验收
+
+[专项审查 #995](https://github.com/dehuadong/novel-to-drama/issues/995) · [老李漫剧固定版本与任务](../research/production-stage-method-equivalence.md#method-origin) · [举证方法](../standards/skill-gate-method-collaboration.md#method-proof)
+
+以下条目与上文范围共同使用。原文链接供查证方法来源，本仓取舍和用户决定限定实施边界。每项均从实际消费处反查，保留原有验收项。
+
+<a id="case-990"></a>
+
+### [#990](https://github.com/dehuadong/novel-to-drama/issues/990) E13 · 连续性
+
+对标 [连续性模板](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-qc-engine/references/continuity-ledger.md#L60)、[质检入口](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-qc-engine/SKILL.md#L62-L87)。保留逐边核查。登记丢字段是本仓缺陷，由原编译入口传递原证据。
+
+同一双段直传和登记均读到同一条有效边，交签收检查。缺字段、空对象、过期端点分开定位到连续性证据，不能误报声音源。补回原边再跑两路及普通、暂存签收，单段不造边。
+
+<a id="case-991"></a>
+
+### [#991](https://github.com/dehuadong/novel-to-drama/issues/991) E12/E13 · 五项质检
+
+对标 [剪辑转场模板](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-qc-engine/references/editing-transition-gate.md#L101)、[声音模板](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-qc-engine/references/sound-design-template.md#L47)。保留剪辑与声音联合审看。前序独立交付，质检定位责任并返回原任务。
+
+交杯前后逐项核手、杯、视线、切点及音效。合法反打保留，提前换手、错图、漏交接和错声分别退源。局部修复后查邻段与全量，交候选结论，签收由用户决定。

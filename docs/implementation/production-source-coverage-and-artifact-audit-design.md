@@ -365,3 +365,65 @@ python "$B" check --config "$C" --workline "$W" --phase "$PHASE"
 - **文件边界。** 共享调整包括第 2.1 节的脚本、控制文件与索引，以及第 5 节所列总控脚本、现有命令说明、正式契约、任务资源和门禁登记。专业调整限表中对应模块、技能入口和第 4 节方法页。文档、装配和运行时判据同批校准。新增位置字段只用于 F1 歧义定位；其余优先复用已有数据。新增交付目录及第 2.1 节命令，无新增外部服务或运行时安装要求。
 - **测试落点。** A8—A10 增加独立契约、预算和跨集恢复测试，并纳入总审自测。A1、A5、A7 以 test_i03_end_to_end.py、test_multi_episode_layout_717.py、test_n2d_package.py 及 test_production_acceptance_gates_728.py 为主。A2 复用 test_n2d_templates.py、test_p12_deliverable_contract.py。A3 复用 test_n2d_audio.py 和全链测试。A4 复用 test_artifact_header_gate_740.py。A6 复用 test_production_layout_v2.py 与全链场稿。登记变动由 test_production_gate_registry_728.py 及对应资源引用测试覆盖。
 - **完成条件。** 每项均提供失败前后同一输入范围、实际文件定位、诊断、真实输出与原任务恢复证据。用同一组正反例比对直接与总控调用，要求同责任、同对象、同失败原因；允许返回范围不同，不允许把未查项计为通过。全量测试与仓库结构、锚点、安装隔离验证通过。检查实际专业正例及未评范围，不用单测数量或 CI 代替专业判断。设计确认与实施授权分开。
+
+## 实施工单与专业验收
+
+[专项审查 #995](https://github.com/dehuadong/novel-to-drama/issues/995) · [老李漫剧固定版本与任务](../research/production-stage-method-equivalence.md#method-origin) · [举证方法](../standards/skill-gate-method-collaboration.md#method-proof)
+
+以下条目与上文范围共同使用。原文链接供查证方法来源，本仓取舍和用户决定限定实施边界。每项均从实际消费处反查，保留原有验收项。
+
+<a id="case-961"></a>
+
+### [#961](https://github.com/dehuadong/novel-to-drama/issues/961) E01/E02/E13 · A7–A10
+
+对标 [交付复盘](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/short-drama-director/references/delivery-pitfalls.md#L11-L27)、[同源导出](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/short-drama-director/scripts/project_bundle.py)。保留从交付件反查，按本仓授权集目核应交，导出受用户请求控制。
+
+两集授权只交首集时，总审应点出缺集，不能从目录反推完成。补集再核跨集变体及入口，复跑不改首集。未要求导出可收口，显式导出时从离线包打开引用，断链保护旧包。
+
+<a id="case-956"></a>
+
+### [#956](https://github.com/dehuadong/novel-to-drama/issues/956) E01/E02 · F1
+
+对标 [开工锁](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/short-drama-director/scripts/check_locks.py)、[预算切片](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/short-drama-director/scripts/slice_context.py)。保留开工范围锁，以获准原稿反查，不从已登记项推算分母。仅定位已有验收。
+
+从授权场次和原句反查各阶段实际落点。删除整场及其全部引用，阶段首次到期仍须发现，局部预览不能抵全量。补场补句后复查原对象和下游，回到中断的签收。
+
+<a id="case-962"></a>
+
+### [#962](https://github.com/dehuadong/novel-to-drama/issues/962) E01–E13 · F4
+
+对标 [契约条目](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/short-drama-director/scripts/audit_contract.py#L62-L112)。参考契约逐项核销。本仓另核安装包实际章节、触发与消费。
+
+从条件命中的任务追到实读章节及成果使用处。混入同包真实但无关的任务也要指出具体条目。回装配修复后换安装目录重读，合法跨包调用仍可用。
+
+<a id="case-963"></a>
+
+### [#963](https://github.com/dehuadong/novel-to-drama/issues/963) E04–E07 · F2
+
+对标 [三清单](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-asset-engine/references/three-list-extraction.md)、[按形态选板](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-asset-engine/SKILL.md#L42-L102)、[结构判据](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/short-drama-director/scripts/check_asset_blocks.py)。保留按形态选板，以图号对应的实际出图块核内容，允许等义排版。
+
+取四格身份母版与派生图，逐视图核可辨特征及继承依据，供分镜认人。只写姓名或借别图补视图均失败。回该图补齐后复核派生引用，合法换行仍通过。
+
+<a id="case-964"></a>
+
+### [#964](https://github.com/dehuadong/novel-to-drama/issues/964) E03/E08 · F6
+
+对标 [节拍六列](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-decision-engine/references/emotion-anchor-table.md)、[表演和对白](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-storyboard-engine/references/shot-economy-and-acting.md)。保留逐拍意图和反应，以本仓十栏场稿和横向回传落实。
+
+按实际场次从首镜读到末镜，核台词、可见反应及横向建议的落点，交段计划。删末镜或仅留标题应失败，固定空镜无对白仍合法。补回原镜重读，不扩大附件豁免。
+
+<a id="case-965"></a>
+
+### [#965](https://github.com/dehuadong/novel-to-drama/issues/965) E12 · F3
+
+对标 [声音模板](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-qc-engine/references/sound-design-template.md)、[连续性和质检](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-qc-engine/SKILL.md#L62-L87)。保留声源与表演时窗，朗读按每次发言对原句，演法文字不充当朗读。
+
+同一句由两人先后说，按事件逐条对发声人、原句和实际朗读块，交声音复核。只在演法中保留原句须失败。回正确事件补正文再核声桥，纯生成对白不强造后期块。
+
+<a id="case-966"></a>
+
+### [#966](https://github.com/dehuadong/novel-to-drama/issues/966) E13 · F5
+
+对标 [操作卡](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-qc-engine/references/machine-check-manual.md#L293)、[投喂检查器](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/short-drama-director/scripts/validate_prompt.py)、[验收表](https://github.com/lixiaoxiao9888-create/manju-laoli-skill/blob/cbc8e437bf3404b8dad4c0694977e1b954f08127/sd-qc-engine/references/stage-acceptance-table.md#L34-L42)。保留从交付实物反查，按本仓两集、九项审查及有效用户决定收口。
+
+从两集六节导航打开实际源块，核三条边及同版决定。记录已审而正文未审、错集、过期决定均退源。补证复核普通与暂存路径，分别验证未请求导出和获准离线包，真实自然语言两组未跑须列未评。
