@@ -303,6 +303,8 @@ def board_scope(data, state, wl, unit=None, segment=None):
                     and datetime.fromisoformat(first["decided_at"].replace("Z","+00:00")) <
                         datetime.fromisoformat(last["decided_at"].replace("Z","+00:00"))):
                 selected = last
+    if selected and selected["evidence"].strip().rstrip("。！.!") in ("继续", "可以", "确认", "同意"):
+        selected = None
     raw = selected.get("value") if selected else None
     value = raw if isinstance(raw, dict) else {"storyboard_artifact": raw}
     production = value.get("storyboard_artifact")

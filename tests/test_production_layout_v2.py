@@ -108,6 +108,9 @@ def pair(root, phase, kind, artifact, filename, records, revision="r1", wl="line
                          "核心动机":link("摄影","固定"),"声画节奏":link("声音","室内底噪"),
                          "段缝":link("剪辑","切出")})])
         body += "场出口与衔接：杯留桌上。\n"
+        if board["data"].get("segment_plan"):
+            from test_n2d_p12_integration import with_intents
+            body = with_intents(body, board["data"]["segment_plan"])
     if "权威源" not in body:
         body = (f"> 权威源：{authority(kind, md, records)}\n"
                 "> 输入来源：storyboard-development SC000001 revision r1；P10 已确认风格与资产\n"

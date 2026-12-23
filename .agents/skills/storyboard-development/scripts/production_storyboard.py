@@ -409,8 +409,13 @@ def storyboard_body(source, row, *, returns=None, bodies=None):
         values = {k: v for _, k, v in fields}
         line = fields[0][0]+1
         if bodies is not None:
-            values["台词"] += "".join(lines[fields[8][0]+1:fields[9][0]]).strip()
-            values["重音"] = "".join(line for line in values["台词"].splitlines() if "主重音" in line)
+            values["台词"] = "\n".join([values["台词"]] + [
+                lines[n].strip() for n in range(fields[8][0]+1, fields[9][0])
+                if n not in hidden and lines[n].strip()])
+            values["段头"] = [lines[n].strip() for n in range(start, begin)
+                              if n not in hidden and lines[n].startswith("段意图 ")]
+            values["段末"] = [lines[n].strip() for n in range(fields[9][0]+1, len(lines))
+                              if n not in hidden and lines[n].startswith("段落镜 ")]
             bodies[shot_id] = values
         timing = re.match(r"^(\d+(?:\.\d+)?)\s*(毫秒|ms|秒|s)(?![a-z])", values["时间预算"])
         if not timing or Decimal(timing[1]) * (1 if timing[2] in ("毫秒", "ms") else 1000) != shot["duration_budget_ms"]:
@@ -482,7 +487,7 @@ def segment_plan(boards, limit_ms, *, decisions=(), unit=None):
         sid = seg.get("id")
         where = f"{unit}/{owner['payload']['scene_id']}/{sid}"
         if (not isinstance(sid, str) or not re.fullmatch(r"SEG[0-9]{6}", sid)
-                or sid in result or seg.get("order") != seq or type(seg["order"]) is not int):
+                or sid == "SEG000000" or sid in result or seg.get("order") != seq or type(seg["order"]) is not int):
             _plan_error(where, "id/order", sid, seq)
         for name in ("strategy", "cut", "entry", "exit", "revision"):
             if not _present(seg.get(name)):
@@ -512,6 +517,8 @@ def segment_plan(boards, limit_ms, *, decisions=(), unit=None):
                     _plan_error(pos, "board_ref", span.get("board_ref"), ref)
             a, b = span.get("start_ms"), span.get("end_ms")
             duration = shot.get("duration_budget_ms")
+            if duration is None:
+                raise Error("BOARD_PLAN_UNKNOWN", f"{pos} 未核镜头时长")
             if (any(type(n) is not int for n in (a,b,duration)) or not 0 <= a < b <= duration
                     or a > end or b <= end):
                 _plan_error(pos, key, [a,b], [end,duration])
@@ -525,7 +532,8 @@ def segment_plan(boards, limit_ms, *, decisions=(), unit=None):
             if (a or b != duration) and not _present(span.get("handoff")):
                 _plan_error(pos, "handoff", key, "镜内断点的动作及声音交接")
             ids = span.get("phase_refs")
-            if not isinstance(ids, list) or any(p not in shot["phase_ids"] for p in ids):
+            if (not isinstance(ids, list) or any(p not in shot["phase_ids"] for p in ids)
+                    or len(ids) != len(set(ids))):
                 _plan_error(pos, "phase_refs", ids, shot["phase_ids"])
             for p in ids:
                 if not phases or phases[-1] != p:
@@ -591,18 +599,36 @@ def verify_plan_text(boards, plan, bodies):
             events = shot["speech"]
             if (lines == "无") != (not events):
                 _plan_error(key, "speech", lines, "逐句发声窗，空镜无台词")
-            offset = 0
-            for event in events:
+            relation = shot.get("relation")
+            if relation and relation not in values["调度"] + values["构图"] + values["摄影"]:
+                _plan_error(key, "relation", relation, "实写关系镜")
+            spoken = lines.splitlines() if lines != "无" else []
+            if len(spoken) != len(events):
+                _plan_error(key, "speech", len(events), "逐句对应发声窗")
+            for line, event in zip(spoken, events):
                 quote, stress = event.get("quote"), event.get("stress")
-                if _present(quote) and lines.find(quote, offset) < 0:
+                if _present(quote) and quote not in line:
                     from production_state import Error
                     raise Error("SOURCE_SPEECH_MISSING", f"{key} 原句缺失 {quote}")
                 if (not _present(quote) or not _present(stress) or stress not in quote
-                        or lines.find(quote, offset) < 0 or "主重音"+stress not in values["重音"]
+                        or line.count("主重音") != 1 or "主重音"+stress not in line
                         or not _present(event.get("reaction")) or event["reaction"] not in values["表演与动作"]):
                     _plan_error(key, "stress/reaction", event, "原句主重音及反应摘句")
-                offset = lines.index(quote, offset) + len(quote)
     for sid, segment in plan["segments"].items():
+        links = segment["intents"]
+        head = "段意图 " + sid + "".join(f"｜{k}：{links[k]['reason']}" for k in INTENT_FIELDS)
+        tail = "段落镜 " + sid + "".join(
+            f"｜{k}：{links[k]['shot_ref']}·{links[k]['field']}" for k in INTENT_FIELDS)
+        for tag, index, expected in (("段头", 0, head), ("段末", -1, tail)):
+            lines = bodies[segment["spans"][index]["shot_ref"]][tag]
+            if [line for line in lines if line.startswith(expected[:13])] != [expected]:
+                _plan_error(sid, tag, lines, expected)
+        if "exception" in segment:
+            basis = segment.get("basis")
+            if not _present(basis) or not any(
+                    basis in bodies[span["shot_ref"]][field] for span in segment["spans"]
+                    for field in ("调度", "叙事任务", "表演与动作")):
+                _plan_error(sid, "basis", basis, "例外情境的实际镜行摘句")
         for name, link in segment["intents"].items():
             values = bodies[link["shot_ref"]]
             if link["excerpt"] not in values[link["field"]]:

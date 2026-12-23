@@ -35,7 +35,7 @@
 若选择前段接续媒体，按 N2D-P12-M02 在 reference_plan 用 source 和 continuity_mode 登记首帧／普通参考／延长，引用同工作线较早生成段并核对 revision 与时间范围；它不冒充 `visual-asset-prompt-design` 的图号。没有实际媒体时仍可完成文字初态和计划参考，正文照常使用该引用在 reference_bindings 已登记的别名（如 `@视频1`）并说明用途；别名不是已上传证据，不得伪写 actual_slot 或 mount_evidence。
 
 ## 镜头策略与剪辑接口
-继承 `editing-and-transition-design` 已确认的镜头策略：真长镜、隐藏缝长镜、常规剪辑或混合策略，并引用其镜序、画面切点/禁切范围及转场意图。`shot-prompt-design`将这些已批准事实映射到生成段规划、段缝承接、提示词表达和实现约束；不得按叙事信息、动作结果、反应或空间可读性重新决定画面切点。若生成段拆分与已批准切点/策略不兼容，记录冲突、影响范围及实现风险，回 `editing-and-transition-design` 原任务确认，不自行移动切点、替换转场或改变镜序。允许的动作匹配切、反应前切、声音跨切及有意省略均以 `editing-and-transition-design` 已批准的剪辑设计为准。长台词按自然语义分句，保持原字序、说话者及语气连续；无法安全拆分时回 `editing-and-transition-design`/上游调整，不擅改台词。
+继承 `editing-and-transition-design` 已确认的镜头策略：真长镜、隐藏缝长镜、常规剪辑或混合策略，并引用其镜序、画面切点/禁切范围及转场意图。`shot-prompt-design`将这些已批准事实映射到生成段规划、段缝承接、提示词表达和实现约束；不得按叙事信息、动作结果、反应或空间可读性重新决定画面切点。若生成段拆分与已批准切点/策略不兼容，记录冲突、影响范围及实现风险，回 `storyboard-development/SKILL.md#N2D-P11-T04` 重核段界，须改切点才回 `editing-and-transition-design` 原任务确认，不自行移动切点、替换转场或改变镜序。允许的动作匹配切、反应前切、声音跨切及有意省略均以 `editing-and-transition-design` 已批准的剪辑设计为准。长台词按自然语义分句，保持原字序、说话者及语气连续；无法安全拆分时回 `editing-and-transition-design`/上游调整，不擅改台词。
 
 ## 声音与剪辑接口
 引用`storyboard-development`已批准的画面切点/禁切范围、叙事意图与前后镜状态，记录生成段内声音同步要求及必要后期接口。跨独立生成段的精确动作匹配或声音桥优先标为后期处理计划，不假装已经同步。`shot-prompt-design`负责生成段内对白、动作声、环境声基准及其声画同步；`audio-editing-design`负责独立配音、音乐提示词、声音桥、跨段声音剪辑与混音，不负责画面镜序、画面切点或画面转场决策。后期余量按已批准转场及实际素材需要规划；硬切可以无余量。

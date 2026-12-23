@@ -607,7 +607,9 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
         raise ConfigError("INVALID_TASK_CONTEXT", ", ".join(unknown_context))
     if task_id == "N2D-P11-T04" and "storyboard_artifact" not in context and project_config:
         from production_decisions import board_scope
-        choice = board_scope(project_config, state or {}, (decision_scope or {}).get("workline"))
+        scope = decision_scope or {}
+        choice = board_scope(project_config, dict(state or {}, decisions=decisions or []),
+                             scope.get("workline"), scope.get("unit"), scope.get("segment"))
         if choice["status"] == "READY":
             context = dict(context, storyboard_artifact=choice["production"])
     for key, choices in entry.get("context_choices", {}).items():
@@ -642,6 +644,11 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
         else:
             scope_filter = decision_scope or standalone_storyboard_scope(decisions or [])
         decision = decision_for(decisions or [], "storyboard_artifact", scope_filter)
+        if project_config and (decision_scope or {}).get("unit"):
+            from production_decisions import board_scope
+            resolved = board_scope(project_config, dict(state or {}, decisions=decisions or []),
+                                   decision_scope.get("workline"), decision_scope["unit"], decision_scope.get("segment"))
+            decision = next((d for d in decisions or [] if d["decision_id"] == resolved["decision_id"]), None)
         value = decision.get("value") if decision is not None else None
         choice = value.get("storyboard_artifact") if isinstance(value, dict) else value
         if decision is None or choice is not context.get("storyboard_artifact"):

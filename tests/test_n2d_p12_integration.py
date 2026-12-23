@@ -37,6 +37,17 @@ _OUTPUT_FOLDERS = {"P10": "P10-assets", "P11": "P11-storyboards", "P12": "P12-vi
                    "P13": "P13-audio-prompts", "P14": "P14-delivery"}
 
 
+def with_intents(text, segments):
+    lines = [line for line in text.splitlines(True) if not line.startswith(("段意图 ", "段落镜 "))]
+    for seg in segments:
+        items = seg["intents"].items()
+        title = "段意图 " + seg["id"] + "".join(f"｜{k}：{v['reason']}" for k,v in items)
+        footer = "段落镜 " + seg["id"] + "".join(f"｜{k}：{v['shot_ref']}·{v['field']}" for k,v in items)
+        lines.insert(next(i for i,t in enumerate(lines) if t.startswith("## SC") and "-SH" in t), title+"\n")
+        lines.insert(next(i for i,t in enumerate(lines) if t.startswith("场出口与衔接")), footer+"\n")
+    return "".join(lines)
+
+
 def _write_pair(root, phase, kind, artifact, filename, records, md_text, revision="r1", wl="line-a"):
     """Write a paired I02 MD/JSON artifact at the fixed layout (LF bytes on Windows).
     """
@@ -46,6 +57,8 @@ def _write_pair(root, phase, kind, artifact, filename, records, md_text, revisio
     md_path, json_path = root / md, root / record_path
     md_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.parent.mkdir(parents=True, exist_ok=True)
+    if kind == "storyboard" and records[0]["data"].get("segment_plan"):
+        md_text = with_intents(md_text, records[0]["data"]["segment_plan"])
     if "权威源" not in md_text:
         from test_production_layout_v2 import authority
         md_text = "> 权威源：" + authority(kind, str(md_path), records) + "\n" + _P12_TEST_HEADER.split("\n", 1)[1] + md_text

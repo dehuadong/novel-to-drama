@@ -46,6 +46,8 @@ class BoardPlanTests(unittest.TestCase):
         self.assertEqual(read()["status"],"NEEDS_DECISION")
         decision["scope"]["revision"] = "r1"
         self.assertEqual(read()["status"],"READY")
+        decision["evidence"] = "继续"
+        self.assertEqual(read()["status"],"NEEDS_DECISION")
         decision["source"] = "agent"
         with self.assertRaises(Error):
             read()
@@ -63,6 +65,9 @@ class BoardPlanTests(unittest.TestCase):
         local["value"]["overrides"]="text"
         self.assertFalse(board_scope(self.data,self.state,WL,self.unit)["production"])
         self.assertTrue(board_scope(self.data,self.state,WL,"EP0002")["production"])
+        out = task("N2D-P11-T04", project_config=self.data, state=self.state,
+                   decisions=self.state["decisions"], decision_scope=dict(workline=WL, unit=self.unit))
+        self.assertNotIn("n2d-p11-m08", [r["id"] for r in out["resources"]])
         self.state["decisions"].pop()
         seg = cup_plan([0,6000])[0]
         seg.update(scene_type="纯过渡",max_in_frame=1,exemptions=[dict(kind="production",owner="导演",
@@ -195,7 +200,7 @@ class BoardPlanTests(unittest.TestCase):
             _mutate_pair(self.root,board,md_text=text)
             (self.root/"production-state.json").write_text(json.dumps(self.state))
         text=(self.root/board["path"]).read_text()
-        for old,new in (("观察周砚","看着桌面"),("主重音总算","主重音来了"),("林晚停住手","林晚转身")):
+        for old,new in (("保留疑问","无"),("·声音","·调度"),("观察周砚","看着桌面"),("主重音总算","主重音来了"),("林晚停住手","林晚转身")):
             change(text.replace(old,new))
             with self.assertRaises(Error):
                 compile_scene()
@@ -213,3 +218,73 @@ class BoardPlanTests(unittest.TestCase):
             self.assertIn("segment_plan",resources["n2d-p11-m07"])
             self.assertIn("final_previs",resources["n2d-p11-board-scope"])
             self.assertEqual("n2d-p11-m08" in resources,enabled)
+
+    def test_six_shot_dialogue_in_scene(self):
+        from production_storyboard import storyboard_body, verify_plan_text
+        data = self.board["payload"]
+        seg = data["segment_plan"][0]
+        text, footer = board_md().split("段落镜 ")
+        beats = [
+            ("追问","林晚","账册呢。","账册","周砚按住封皮","林晚向右伸手"),
+            ("掩饰","周砚","淋湿了。","湿","林晚缩回手","周砚把账册移向右侧"),
+            ("逼问","林晚","那是什么。","那","周砚屏息","林晚指向封皮下的红印"),
+            ("松口","周砚","是欠条。","欠条","林晚垂下手","周砚翻开封皮")]
+        for i,(beat,who,quote,stress,reaction,blocking) in enumerate(beats,3):
+            key = f"SC000001-SH{i:04}"
+            title = key+"｜"+beat
+            shot = dict(data["ordered_shots"][1], shot_id=key, locator=dict(heading=title,block=0),
+                        phase_ids=[f"PH{i+1}"],speech=[dict(quote=quote,stress=stress,reaction=reaction,
+                                                            start_ms=500,end_ms=2100)])
+            data["ordered_shots"].append(shot)
+            seg["spans"].append(dict(seg["spans"][1], shot_ref=key, phase_refs=shot["phase_ids"]))
+            text += f"""## {title}
+时间预算：5秒，估算，相位PH{i+1}
+叙事任务：{who}{beat}。
+摄影：中景，50毫米，桌南平视，固定观察双手。
+构图：林晚在左，周砚在右，封皮居中。
+调度：{blocking}。
+表演与动作：{who}换气后开口，{reaction}。
+光影：门光映在纸上。
+声音：雨声转弱。
+台词：{who}：“{quote}”（主重音{stress}）
+剪辑：{reaction}后停一拍。
+"""
+        seg.update(exit="封皮打开，林晚垂手",cut="听清欠条后停一拍")
+        seg["intents"]["段缝"].update(shot_ref=key,excerpt="垂下手后停一拍",reason="欠条揭晓后留白")
+        text = (text+"段落镜 "+footer).replace("保留疑问","欠条揭晓后留白").replace(
+            "段缝：SC000001-SH0002","段缝：SC000001-SH0006").replace("账册仍在周砚手下","封皮翻开")
+        def review(source):
+            bodies = {}
+            storyboard_body(source, self.board, bodies=bodies)
+            plan = segment_plan([self.board],30000)
+            verify_plan_text([self.board],plan,bodies)
+            return plan["notices"]
+        self.assertEqual(review(text)[0]["code"],"BOARD_RELATION_MISSING")
+        seg.update(exception="远程通话",basis="相隔两地")
+        with self.assertRaisesRegex(Error,"basis"):
+            review(text)
+        del seg["exception"],seg["basis"]
+        data["ordered_shots"][2]["relation"]="双人同框"
+        with self.assertRaisesRegex(Error,"relation"):
+            review(text)
+        resolved=text.replace("构图：林晚在左","构图：双人同框，林晚在左",1)
+        self.assertEqual(review(resolved),[])
+        with self.assertRaisesRegex(Error,"stress/reaction"):
+            review(resolved.replace("主重音雨","主重音不能").replace("主重音不能）\n剪辑","主重音雨）\n剪辑"))
+        self.assertFalse(review(resolved))
+
+    def test_isolated_assembly(self):
+        import shutil
+        from production_resources import skills_dir
+        for name in ("storyboard-director","storyboard-development","visual-asset-prompt-design"):
+            shutil.copytree(skills_dir()/name, self.root/"skills"/name)
+        def assemble():
+            return task("N2D-P11-T04",root=self.root,context={"storyboard_artifact":False})
+        target=self.root/"skills/storyboard-development/references/storyboard-and-state-templates.md"
+        expected=assemble()["resources"]
+        content=target.read_bytes()
+        target.unlink()
+        with self.assertRaises(Error):
+            assemble()
+        target.write_bytes(content)
+        self.assertEqual(assemble()["resources"],expected)

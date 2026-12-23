@@ -150,8 +150,13 @@ def brief(data, locks, models):
         "仅在授权范围、预算可用且当前门满足时续跑。遇缺项回补，遇待决保留断点。"])
 
 
-def unit_page(wl, item, refs, limit, phases):
-    rows = [[p, "待展开", "待核"] for p in phases]
+def unit_page(wl, item, refs, limit, phases, boards=None):
+    obligations = {}
+    if boards:
+        for phase, key, name in (("P11", "production", "生产板"), ("P12", "final_previs", "终稿预演板")):
+            status = {None: "待用户决定", True: "逐段核应交与例外", False: "已明确关闭"}[boards[key]]
+            obligations[phase] = name + " · " + status + " · " + (boards["decision_id"] or "NEEDS_DECISION")
+    rows = [[p, obligations.get(p, "待展开"), "待核"] for p in phases]
     return document(f'{wl} / {item["id"]} · {cell(item.get("title", ""))}', [
         "[全片正本](../../00_立项包.md) · 适用决定 " + "、".join(map(cell, refs)),
         cell(item["range"]) + " · [跨集共用](../跨集共用/资产与承接.md) · [总索引](../../总索引.md)",
@@ -334,7 +339,8 @@ def plan(path, wl, uid, *, single=False, audit=False):
                 if choice["decision_id"]:
                     locks[choice["decision_id"]] = next(d for d in state["decisions"] if d["decision_id"] == choice["decision_id"])
             if opened:
-                body = unit_page(line, item, list(dict.fromkeys(refs)), limit, data["scope"]["enabled_phases"])
+                body = unit_page(line, item, list(dict.fromkeys(refs)), limit, data["scope"]["enabled_phases"],
+                                 boards.get(f"{line}/{key}"))
                 content = managed(rel, old, body, "## 专业依据、例外与回补\n\n## 机检回执与复验")
                 if (line, key) == (wl, uid):
                     files[rel] = content
