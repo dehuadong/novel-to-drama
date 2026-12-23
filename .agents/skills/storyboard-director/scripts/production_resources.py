@@ -265,8 +265,8 @@ def _validate_capability_evidence(item):
                 raise ConfigError("MODEL_DERIVATION_VALUE_MISMATCH", key + ".max_total_references")
 
 
-def model_capability(key, root=ROOT):
-    """Read one model's capacity and validate field-level evidence without loading professional documents."""
+def _video_models(root):
+    """Validate the same registry for runtime lookup and publication."""
     data = read_json(_registry_path(root, "resource-registry.json"))
     models = {}
     for item in data.get("model_capabilities", []):
@@ -296,7 +296,39 @@ def model_capability(key, root=ROOT):
             if value is not None and (type(value) is not int or value <= 0):
                 raise ConfigError("INVALID_MODEL_CAPABILITIES", model_key + "." + field)
         models[model_key] = item
-    return models.get(key)
+    return models
+
+
+def model_capability(key, root=ROOT):
+    return _video_models(root).get(key)
+
+
+def model_capacity_table(root=ROOT):
+    """Publish from structured evidence. Runtime lookup never parses Markdown."""
+    rows = ["|模型键与名称|参考类型|分类上限（份）|综合（份）|单段（秒 / 毫秒）|完整正文（字符）|",
+            "|---|---|---|---|---|---|"]
+    for key, caps in _video_models(root).items():
+        evidence = caps["capability_evidence"]
+
+        def cell(field, display):
+            source = evidence[field]
+            tag = source["status"]
+            if "recorded_on" in source:
+                tag += " " + source["recorded_on"]
+            if tag == "derived":
+                tag += " " + source["method"]
+            return ("未知" if caps.get(field) is None else str(display)) + " · " + tag
+
+        types = caps.get("reference_types") or []
+        counts = caps.get("max_reference_counts") or {}
+        seconds = caps.get("max_duration_seconds")
+        fields = [f"{key} · {caps['model']}", cell("reference_types", "、".join(types)),
+                  cell("max_reference_counts", "、".join(f"{k} {counts[k] if counts.get(k) is not None else '未知'}" for k in types)),
+                  cell("max_total_references", caps.get("max_total_references")),
+                  cell("max_duration_seconds", f"{seconds} / {seconds * 1000}" if seconds is not None else None),
+                  cell("max_text_characters", caps.get("max_text_characters"))]
+        rows.append("|" + "|".join(fields) + "|")
+    return "\n".join(rows)
 
 def resolve_video_model(explicit_key=None, *, explicit_source="task_explicit", project_config=None,
                         root=ROOT):

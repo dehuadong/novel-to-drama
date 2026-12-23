@@ -46,6 +46,8 @@ generation_segment（外层 id 即段 ID，不再复制）必须含 model_key、
 - 上述字段与 `storyboard-development` 镜/相位覆盖必须一致；任何缺口在 compile/video-check 前补原专业源，不由脚本猜测或补造。其他 `storyboard-development` 事实、顺序与合法性按原 schema；状态连续性统一按 `shot-prompt-design/references/segment-continuity-and-editing.md#N2D-P12-M06` 执行。
 ## 接续媒体来源（同一参考计划）
 
+决定接续方式前必读 N2D-P12-M01。把源片取用范围、新增时长与合成后位置分开核算。接点按动作结果和声画落点确定，不能用源片时长代替新增预算。先后关系不成立时退回核实来源，不倒置段号。
+
 同一段的 `reference_plan` 一项只能用 `visual-asset-prompt-design` 资产的 `ref` 或前段接续媒体的 `source`，不能同时写。`source.ref` 引用较早的同工作线 `generation_segment`；不伪造 `visual-asset-prompt-design` image_target，也不填 `figure_number`。
 
 - 计划态只须写 `source.ref` 和 `continuity_mode: "first_frame" | "reference" | "extension"`，`media_id` 与起止时间可待实际媒体提供后填写。正文照常用 reference_bindings 已登记的别名与中文用途，例如「前段视频的末尾动作仅作向后延长参考 @视频1，素材待提供」；别名不是已上传或挂载证据，也不按本段图数重编号。`reference_bindings.local_token` 可绑定该逻辑引用。
