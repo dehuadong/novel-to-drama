@@ -45,7 +45,7 @@
 | 交付/总索引.md | 总控按授权范围和已知单元生成，每次核销后定向刷新 | 工作线、集号、集名、范围、集档链接、前后集、跨集依据、当前门、未核数、交付链接、下一步。空缺项必须显示 |
 | 交付/WL/分集登记/UNIT.md | 每集开工前单独生成，完成对象、受阻、恢复、阶段收口时更新该集 | 本集永久核销台账。首集与续集同规格，单集项目也有独立记录 |
 | 交付/WL/跨集共用/资产与承接.md | P10 资产责任方在新增、复用或变体生效时维护，P11 及后续任务引用 | 以已登记资产为准，列身份、图号、适用集段镜、继承、变体或状态、道具叠加、实际源定位与受影响集。不得藏在某集结尾 |
-| 交付/WL/对外交付/UNIT/ | P14 经核实后按指定交付范围导出 | 放可用的交付索引和用户选定执行件。内部锁、预算、机检和修正历史不得随包交付。离线导出必须验证相对引用，无权导出的依赖列缺口 |
+| 交付/WL/对外交付/UNIT/ | P14 核实范围，制作总控按用户要求导出 | 放可用的交付索引和用户选定执行件。内部锁、预算、机检和修正历史不得随包交付。离线导出必须验证相对引用，无权导出的依赖列缺口 |
 
 现有 P10—P14 正式工作目录和 records 配对保持原位。新目录不改变其登记路径。授权决定仍以 production-state.json 的有效 decisions 为唯一机器依据。全片立项包是唯一人读锁台账，引用决定 ID、证据位置及适用域，只由同一有效决定渲染。集档保存全片锁引用及本集适用结果，不抄值、不创造第二套决定。全片常量、工作线限定、集级单独决定分开解析；有冲突先待决，禁止用续集惯例冒充用户确认。
 
@@ -162,9 +162,9 @@ S 指总控 scripts 目录。每次先调 production_decisions.py 的 project_re
 | --- | --- | --- | --- | --- |
 | ai-production-prompt-development / [N2D-P14-T01](https://github.com/dehuadong/novel-to-drama/blob/2bda5fa4ae3a7b07de8274091f32527fcb52f84b/.agents/skills/storyboard-director/references/task-definitions.json#L1384-L1397) 全范围内容与目标覆盖 | 获准原稿、各集台账和实物 | N2D-P14-M01 | package.registered_coverage 与 audit 双向核对 | delivery.md 范围、应交缺口和实际目标 |
 | ai-production-prompt-development / [N2D-P14-T02](https://github.com/dehuadong/novel-to-drama/blob/2bda5fa4ae3a7b07de8274091f32527fcb52f84b/.agents/skills/storyboard-director/references/task-definitions.json#L1398-L1412) 跨阶段连续性审查 | 上一集出口、本集入口、跨段关系 | N2D-P14-M02、visual-asset-prompt-design / N2D-STYLE-TRANSLATE | package.validate_continuity_review 对边界 | review.md 连续性证据和冲突位置 |
-| ai-production-prompt-development / [N2D-P14-T03](https://github.com/dehuadong/novel-to-drama/blob/2bda5fa4ae3a7b07de8274091f32527fcb52f84b/.agents/skills/storyboard-director/references/task-definitions.json#L1413-L1426) 提示词展开与可复制性 | 应展开目标、授权源稿及真实附件 | N2D-P14-M03 | package.registered_text 解析每一处实际块 | 交付映射与可独立执行内容，断链退回 |
+| ai-production-prompt-development / [N2D-P14-T03](https://github.com/dehuadong/novel-to-drama/blob/2bda5fa4ae3a7b07de8274091f32527fcb52f84b/.agents/skills/storyboard-director/references/task-definitions.json#L1413-L1426) 投喂与参考素材接线质检 | 应展开目标、授权源稿、接线及真实附件 | N2D-P14-M03 与适用阶段判据 | package.registered_text 解析每一处实际块 | 交付映射与可独立执行内容，断链退回 |
 | ai-production-prompt-development / [N2D-P14-T04](https://github.com/dehuadong/novel-to-drama/blob/2bda5fa4ae3a7b07de8274091f32527fcb52f84b/.agents/skills/storyboard-director/references/task-definitions.json#L1427-L1445) 冲突与全量质量审查 | 实读结果、专业复核、未解决项 | N2D-P14-M04、shot-prompt-design / N2D-P12-M08、shot-prompt-design / N2D-P12-M05、shot-prompt-design / N2D-P12-M01、visual-asset-prompt-design / N2D-STYLE-TRANSLATE | package 与专业检查回查冲突，audit 汇总 | review.md 逐项证据、责任和处理结果 |
-| ai-production-prompt-development / [N2D-P14-T05](https://github.com/dehuadong/novel-to-drama/blob/2bda5fa4ae3a7b07de8274091f32527fcb52f84b/.agents/skills/storyboard-director/references/task-definitions.json#L1446-L1460) 汇编交付与用户验收 | 六节、九项、用户决定与交付边界 | N2D-P14-M05、visual-asset-prompt-design / N2D-STYLE-TRANSLATE | validation.delivery_review_checks 及 audit 单集和全片终审 | 交付和审查配对、导出清单、总索引及未验范围 |
+| ai-production-prompt-development / [N2D-P14-T05](https://github.com/dehuadong/novel-to-drama/blob/2bda5fa4ae3a7b07de8274091f32527fcb52f84b/.agents/skills/storyboard-director/references/task-definitions.json#L1446-L1460) 复验与放行 | 六节、九项、用户决定与交付边界 | N2D-P14-M05、visual-asset-prompt-design / N2D-STYLE-TRANSLATE | validation.delivery_review_checks 及 audit 单集和全片终审 | 交付和审查配对、可导出范围、总索引及未验范围 |
 
 ### P11 横向专业任务
 
@@ -260,6 +260,8 @@ S 指总控 scripts 目录。每次先调 production_decisions.py 的 project_re
 
 ### F5 · P14 同时核交付索引、实际审查和决定
 
+按 [P14 专项设计](p14-quality-control-and-delivery-separation-design.md) 区分只读展开、专业质检、用户签收与总控导出。P10—P13 各自交付完整执行内容。展开指解析并核实源块，不要求再次创作或默认合册。单集核段间，完整范围加核跨集边。未要求导出时不得以没有导出件为由阻断验收。
+
 由 ai-production-prompt-development 的 production_package.py 核文档，制作总控继续核[用户决定和登记关联](https://github.com/dehuadong/novel-to-drama/blob/1a59bba9f50a6347f7ce8d17d88bf1d485ec6d3f/.agents/skills/storyboard-director/scripts/production_validation.py#L377-L448)。直接编译交付包与最终签收分开，允许在终审前准备候选包。
 
 - delivery.md 按[现行六节](https://github.com/dehuadong/novel-to-drama/blob/1a59bba9f50a6347f7ce8d17d88bf1d485ec6d3f/.agents/skills/ai-production-prompt-development/references/prompt-assembly-and-review.md#L155-L169)核适用单元、引用与实际源稿位置。按本单元实际展开目标逐个回读。必须区分直接交付、依赖、上下文和有据排除。只引用既有正文，不另抄一份执行稿。
@@ -354,7 +356,7 @@ python "$B" check --config "$C" --workline "$W" --phase "$PHASE"
 | A7 / 共用路径 | 缺授权、删除已登记文件、错工作线、声明局部预览为全量、旧样例假通过、无效恢复定位 | 同一对象比较直接技能路径、总控单对象、阶段 check、普通和暂存签收、P14 实际展开。核责任、证据、返回点及失败无越权写入 |
 | A8 / 建项与预算 | 首集混入全片、锁被覆写、授权冲突、段上限缺失、心算或切批漏计必读方法 | 七节齐备，同锁跨集复用，真实估算可重算，边界改变及时重核，未知项留明示缺口 |
 | A9 / 集档与索引 | 缺集、重复集、跨线误引、变体后补仍沿用旧结果、断写、覆盖手工依据 | 首集和续集分存，按生效范围复查，未受影响集不动，重建索引不丢历史，旧稿只读导入预览 |
-| A10 / 独立总审 | 已勾但缺实物、必读未装配、未执行误判成功、局部冒全片、导出断链或含内部表 | 复跑初始化无重复，直接、总控和独立检查同判。检查只读与获准写入、三种退出码、跨集对差、失败修复回原任务及离线导出 |
+| A10 / 独立总审 | 已勾但缺实物、必读未装配、未执行误判成功、局部冒全片、导出断链或含内部表 | 无导出请求不写包，按需导出须离线复核。复跑初始化无重复，直接、总控和独立检查同判。检查只读与获准写入、三种退出码、跨集对差、失败修复回原任务及离线导出 |
 
 ### 7.2 依赖与变更范围
 
