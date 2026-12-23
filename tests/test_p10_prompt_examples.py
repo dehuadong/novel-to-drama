@@ -34,10 +34,10 @@ class P10PromptExamples(unittest.TestCase):
         self.assertEqual(mirrored.count(facts[3]), 2)
         self.assertEqual(compile_template("SCENE-5", values)["prompt"], body)
 
-    def test_all_nine_templates_have_independent_examples(self):
+    def test_all_ten_templates_have_independent_examples(self):
         cases = json.loads(FIXTURE.read_text(encoding="utf-8"))["cases"]
         anchors = {x for x in heading_anchors(TEMPLATES.read_text(encoding="utf-8")) if x.startswith("N2D-P10-TPL-")}
-        self.assertEqual(len(cases), 9)
+        self.assertEqual(len(cases), 10)
         self.assertEqual({c["template"] for c in cases}, anchors)
         for case in cases:
             with self.subTest(template=case["template"]):
@@ -49,6 +49,10 @@ class P10PromptExamples(unittest.TestCase):
                 for ref in case["references"]:
                     self.assertEqual(ref["status"], "planned")
                     self.assertTrue(ref["role"])
+                if case["template"].endswith("SCENE-FUSED"):
+                    for phrase in ("实景", "通顶", "木梁", "蓝色", "红色", "东窗"):
+                        self.assertIn(phrase, prompt)
+                    self.assertNotIn("无纹理", prompt)
                 if "WHITE-" in case["template"]:
                     for phrase in ("正交轴测", "平行投影", "浅灰白", "无纹理"):
                         self.assertIn(phrase, prompt)
