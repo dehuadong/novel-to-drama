@@ -49,11 +49,11 @@
 |技能与任务|实际装配要点|反向检查|
 |---|---|---|
 |storyboard-director / N2D-P0B-T02|video-model-reference|已有授权默认路径，不能再按模块概括性提示重问模型|
-|visual-asset-prompt-design / N2D-P10-T01 至 N2D-P10-T05|提取装配 M01、M06，选型取 M09、M03 及风格方法，人物取四格和群像模板，场景取母版、五宫格、道具和白模，验收取图号及实际模板|按触发上下文重测八格、变体、多人差异与未给图情形|
-|storyboard-development / N2D-P11-T04|主稿 M07，开启面板时增加 M08|开启与关闭必须都能取得判型和豁免依据，局部线稿正例不能替代全量板反例|
-|shot-prompt-design / N2D-P12-T01 至 N2D-P12-T05|全五任务均装配 M01 和模型引用、命令。T02 包含 M03、M04，T03 包含 M05、M06、M07，T04 取 M01 至 M08|M01 在每次装配中可读却指向开发目录。必须验证离开仓库后能独立完成专业判断|
-|audio-editing-design / N2D-P13-T01 至 N2D-P13-T04|依次取 M01 至 M04，声桥还取 shot-prompt-design / N2D-P12-M07|同一句反复出现时按事件与版本逐次核，避免句子集合去重|
-|ai-production-prompt-development / N2D-P14-T04|取本阶段 M04 和 shot-prompt-design / N2D-P12-M08、N2D-P12-M05、N2D-P12-M01 及模型资源|P12 模型方法缺口影响终审。复用方法的入口也要装配和复测|
+|visual-asset-prompt-design / N2D-P10-T01 至 N2D-P10-T05|提取装配 N2D-P10-M01、N2D-P10-M06，选型取 N2D-P10-M09、N2D-P10-M03 及风格方法，人物取四格和群像模板，场景取母版、五宫格、道具和白模，验收取图号及实际模板|按触发上下文重测八格、变体、多人差异与未给图情形|
+|storyboard-development / N2D-P11-T04|主稿 N2D-P11-M07，开启面板时增加 N2D-P11-M08|开启与关闭必须都能取得判型和豁免依据，局部线稿正例不能替代全量板反例|
+|shot-prompt-design / N2D-P12-T01 至 N2D-P12-T05|全五任务均装配 N2D-P12-M01 和模型引用、命令。N2D-P12-T02 包含 N2D-P12-M03、N2D-P12-M04，N2D-P12-T03 包含 N2D-P12-M05、N2D-P12-M06、N2D-P12-M07，N2D-P12-T04 取 N2D-P12-M01 至 N2D-P12-M08|N2D-P12-M01 在每次装配中可读却指向开发目录。必须验证离开仓库后能独立完成专业判断|
+|audio-editing-design / N2D-P13-T01 至 N2D-P13-T04|依次取 N2D-P13-M01 至 N2D-P13-M04，声桥还取 shot-prompt-design / N2D-P12-M07|同一句反复出现时按事件与版本逐次核，避免句子集合去重|
+|ai-production-prompt-development / N2D-P14-T04|取本阶段 N2D-P14-M04 和 shot-prompt-design / N2D-P12-M08、N2D-P12-M05、N2D-P12-M01 及模型资源|P12 模型方法缺口影响终审。复用方法的入口也要装配和复测|
 
 ### 模型适配实例
 
