@@ -439,6 +439,45 @@ def audit_runtime(skills, baseline=None):
         yield state, finding
 
 
+def ci_base(root):
+    """Only the actual checkout has an event base. Fixture repositories stay independent."""
+    import os
+
+    workspace = os.environ.get("GITHUB_WORKSPACE")
+    if not workspace or Path(workspace).resolve() != root or os.environ.get("GITHUB_ACTIONS") != "true":
+        return None
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text(encoding="utf-8"))
+    base = event.get("pull_request", {}).get("base", {}).get("sha") or event.get("before")
+    if not base or base == "0" * 40:
+        return None
+    if not re.fullmatch("[a-f0-9]{40}", base):
+        raise ValueError("invalid event base SHA")
+    return base
+
+
+def compare_checkout(root, base):
+    """Read the event's exact parent tree without checking out or running its code."""
+    import subprocess
+    import tarfile
+    import tempfile
+
+    def git(*args, **kwargs):
+        return subprocess.run(["git", *args], cwd=root, check=True, timeout=90, **kwargs)
+
+    try:
+        git("cat-file", "-e", base + "^{commit}", stderr=subprocess.DEVNULL)
+    except subprocess.CalledProcessError:
+        # actions/checkout normally provides only one commit. No branch or remote ref updates.
+        git("fetch", "--no-tags", "--no-write-fetch-head", "--no-recurse-submodules",
+            "--depth=1", "origin", base)
+    with tempfile.TemporaryDirectory() as folder:
+        archive = Path(folder) / "base.tar"
+        git("archive", "--format=tar", "--output=" + str(archive), base, ".agents/skills")
+        with tarfile.open(archive) as stream:
+            stream.extractall(folder, filter="data")
+        return list(audit_runtime(root / ".agents/skills", Path(folder) / ".agents/skills"))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path.cwd())
@@ -457,7 +496,12 @@ def main():
         return 0
     pending = False
     try:
-        findings = list(audit_runtime(skills_dir or args.repo / ".agents/skills", args.baseline_skills_dir))
+        base = None if skills_dir or args.baseline_skills_dir else ci_base(args.repo.resolve())
+        if base:
+            print(f"Runtime change audit against {base}")
+            findings = compare_checkout(args.repo.resolve(), base)
+        else:
+            findings = list(audit_runtime(skills_dir or args.repo / ".agents/skills", args.baseline_skills_dir))
     except ValueError as exc:
         parser.error(str(exc))
     for state, finding in findings:
@@ -465,7 +509,8 @@ def main():
             errors.append(finding)
         else:
             print(state, finding)
-            pending = True
+            if not state.startswith("EXISTING_"):
+                pending = True
     if errors:
         print("\n".join(errors))
         print(f"FAILED: {len(errors)} skill reference/isolation violation(s)")
@@ -473,6 +518,9 @@ def main():
     if pending:
         print("INCOMPLETE: review outstanding runtime dependencies")
         return 2
+    if findings:
+        print("No new violations. Existing findings above remain open; full runtime audit incomplete.")
+        return 0
     print("PASS: active skill IDs, logical resource references, anchors, and A/B runtime isolation")
     return 0
 

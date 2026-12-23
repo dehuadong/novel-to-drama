@@ -390,6 +390,37 @@ class RuntimeAuditTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.audit(self.skills)
 
+    def test_change_gate_uses_real_parent_and_fails_new_violations(self):
+        import os
+        import shutil
+        repo = self.base / "repo"
+        repo.mkdir()
+        entry = repo / ".agents/skills/example/SKILL.md"
+        shutil.copytree(self.skills, entry.parents[1])
+        entry.write_text("---\nname: example\n---\n详见 docs/a.md\n", encoding="utf-8")
+
+        def git(*args):
+            return subprocess.check_output(["git", *args], cwd=repo, text=True).strip()
+
+        git("init", "-q")
+        git("add", ".agents/skills")
+        git("-c", "user.name=Fixture", "-c", "user.email=test@example.invalid", "commit", "-qm", "base")
+        sha = git("rev-parse", "HEAD")
+        event = self.base / "event.json"
+        env = dict(os.environ, GITHUB_ACTIONS="true", GITHUB_WORKSPACE=str(repo), GITHUB_EVENT_PATH=str(event))
+        for data, extra, status, expected in (
+            ({"before": sha}, "", 0, "EXISTING_ERROR"),
+            ({"pull_request": {"base": {"sha": sha}}}, "读取 docs/new.md", 1, "docs/new.md"),
+            ({"before": sha}, "另见指南。", 2, "REVIEW_GUIDE"),
+            ({"before": "0" * 40}, "", 1, "DEVELOPMENT_DEPENDENCY"),
+        ):
+            event.write_text(json.dumps(data), encoding="utf-8")
+            entry.write_text(git("show", "HEAD:.agents/skills/example/SKILL.md") + "\n" + extra, encoding="utf-8")
+            result = subprocess.run([sys.executable, str(VALIDATOR_PATH)], env=env, cwd=repo,
+                                    text=True, capture_output=True)
+            self.assertEqual(result.returncode, status, result.stdout + result.stderr)
+            self.assertIn(expected, result.stdout)
+
     def test_read_sites_and_dynamic_fallback(self):
         script = self.owner / "read.py"
         for line, code in (
