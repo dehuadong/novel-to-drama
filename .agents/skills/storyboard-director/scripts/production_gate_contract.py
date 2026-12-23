@@ -109,7 +109,7 @@ _VISUAL_CONTEXT_METHODS = {
 
 
 def error_diagnostic(operation, exc, data):
-    """Add repair guidance only to the originating task or image operation."""
+    """Preserve evidence and repair guidance from the responsible operation."""
     code = getattr(exc, "code", "EXECUTION_ERROR")
     diag = {"code": code, "message": str(exc)}
     owner = "visual-asset-prompt-design"

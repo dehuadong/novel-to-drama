@@ -552,16 +552,18 @@ class SourceCoverageTests(unittest.TestCase):
         self.assertTrue(broken["diagnostics"])
 
     def test_storyboard_instance_return(self):
-        from test_production_acceptance_gates_728 import user_decision
+        from test_task_contract import fixture
         from test_p12_deliverable_contract import _mutate_pair
         from production_compile import compile_registered
         from production_resources import task
+        from production_contract import execute
         from production_state import ConfigError
-        self.project()
-        uid = "SC000001"
-        self.state["decisions"].append(user_decision("units", "delivery_units",
-            dict(scope="all", units=[dict(id=uid, range="第一场", lines=[1, 4])]),
-            dict(project=self.data["production_project_id"], workline=WL, revision="script-r1")))
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name) / "project"
+        self.config, _, uid = fixture(self.root)
+        self.path = self.root / "production-state.json"
+        self.state = json.loads(self.path.read_text())
         board = next(a for a in self.state["artifacts"] if a["kind"] == "storyboard")
         tid = "N2D-P11-BLOCK-T01"
         ctx = {"spatial_layout": True}
@@ -571,12 +573,14 @@ class SourceCoverageTests(unittest.TestCase):
                    revision="r1", definition_version=version, returns=[link])
         job = dict(context=ctx, objects=[obj], review="保留到桌的动线，让视线回避可见。")
         ledger = self.root / "交付" / WL / "分集登记" / (uid+".md")
-        ledger.parent.mkdir(parents=True, exist_ok=True)
-        def entry():
-            return f"\n### {tid} · 复验 · 已登记\n复算输入 · " + json.dumps(job) + "\n"
-        def compile_scene(current=None):
-            return compile_registered("storyboard", self.config, WL, "p11-board", "BOARD",
-                                      current_job=current)[0]["prompt"]
+        job.update(budget=dict(limit=500000, reserve=100, output=100),
+                   speakers=["VOICE-CHAR-1", "VOICE-CHAR-2"])
+        def register():
+            args = (self.config, WL, uid, tid, "P11", job)
+            result = execute(*args)
+            return execute(*args, apply=True, preview_id=result["preview_id"])
+        def compile_scene():
+            return compile_registered("storyboard", self.config, WL, "p11-board", "BOARD")[0]["prompt"]
         def add_ref(record):
             shot = record["records"][0]["data"]["ordered_shots"][1]
             shot["professional_refs"].append(dict(task_id=tid, instance_id=obj["instance_id"],
@@ -585,27 +589,30 @@ class SourceCoverageTests(unittest.TestCase):
         self.save()
         with self.assertRaises(ConfigError):
             compile_scene()
-        expected = compile_scene((uid, tid, job))
-        original = entry()
-        ledger.write_text(original)
-        self.assertEqual(compile_scene(), expected)
+        first = register()
+        self.assertEqual(first["status"], "OBJECTS_CHECKED", first["failures"] + first["pending"])
+        expected = compile_scene()
         obj["instance_id"] = "walk-2"
-        ledger.write_text(original + entry())
+        self.assertEqual(register()["status"], "FAIL")
         with self.assertRaises(ConfigError) as caught:
             compile_scene()
         self.assertEqual(caught.exception.diagnostic["evidence"]["task"], tid)
         _mutate_pair(self.root, board, add_ref)
         self.save()
+        self.assertEqual(register()["status"], "OBJECTS_CHECKED")
         self.assertEqual(compile_scene(), expected)
         obj["revision"] = "r0"
-        ledger.write_text(original + entry())
+        self.assertEqual(register()["status"], "FAIL")
         with self.assertRaises(ConfigError) as caught:
             compile_scene()
         self.assertEqual(caught.exception.code, "STORYBOARD_RETURN_PENDING")
+        self.assertEqual(caught.exception.diagnostic["field"], "调度")
+        self.assertEqual(caught.exception.diagnostic["evidence"]["shot"], link["shot_id"])
         obj["revision"] = "r1"
-        ledger.write_text(original + entry())
+        self.assertEqual(register()["status"], "OBJECTS_CHECKED")
+        before = ledger.read_bytes()
         self.assertEqual(compile_scene(), expected)
-        self.assertEqual(ledger.read_text(), original + entry())
+        self.assertEqual(ledger.read_bytes(), before)
 
     def test_storyboard_last_shot_repair(self):
         from test_p12_deliverable_contract import _mutate_pair

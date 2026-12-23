@@ -343,7 +343,9 @@ def storyboard_body(source, row, *, returns=None):
                                     required_method=f"按 N2D-P11-TPL-SHOT 修复并复验，返回 {task}"))
 
     def substantive(name, value):
-        if not value or (_EMPTY.fullmatch(value) and not (name in ("声音", "台词") and value == "无")):
+        if not value or re.search(r"<!--|\[REF:|〔|〕|\{\{|N2D-RECORD", value):
+            reject(name, value, "本场本镜的实际内容")
+        if (_EMPTY.fullmatch(value) and not (name in ("声音", "台词") and value == "无")):
             reject(name, value, "本场本镜的实际内容")
 
     lines, headings, fences = markdown_index(source, scene)
@@ -358,7 +360,11 @@ def storyboard_body(source, row, *, returns=None):
     marks = [(n, h, h[:15]) for n, _, h in headings if re.match(r"SC\d{6}-SH\d{4}(?!\d)", h)]
     expected = [shot["shot_id"] for shot in shots]
     actual = [mark[2] for mark in marks]
-    if not expected or actual != expected or expected != sorted(set(expected)):
+    sequence = [f"{scene}-SH{i+1:04d}" for i in range(len(expected))]
+    if not expected or actual != expected or expected != sequence:
+        if expected != sequence:
+            shot_id = next(a for a, b in zip(expected, sequence) if a != b)
+            reject("镜序", expected, sequence)
         i = next((i for i, pair in enumerate(zip(expected, actual)) if pair[0] != pair[1]),
                  min(len(expected), len(actual)))
         shot_id = expected[i] if i < len(expected) else actual[i] if i < len(actual) else None
@@ -406,7 +412,8 @@ def storyboard_body(source, row, *, returns=None):
         if not timing or Decimal(timing[1]) * (1 if timing[2] in ("毫秒", "ms") else 1000) != shot["duration_budget_ms"]:
             reject("时间预算", values["时间预算"], shot["duration_budget_ms"], "N2D-P11-T03")
         phases = shot["phase_ids"]
-        if phases and values["时间预算"].split("相位", 1)[-1].strip().split("、") != phases:
+        declared = values["时间预算"].partition("相位")
+        if (declared[2].strip().split("、") if declared[1] else []) != phases:
             reject("相位", values["时间预算"], phases, "N2D-P11-T03")
         for ref in shot["professional_refs"]:
             if not isinstance(ref, dict) or not all(isinstance(ref.get(k), str) and ref[k].strip()
