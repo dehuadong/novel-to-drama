@@ -18,7 +18,7 @@
 - **方法完整**。写明何时使用、需要什么事实、如何判断与取舍、按什么顺序操作、用什么模板交付、由谁核对、失败怎样修复与返回。关键条件必须在作出选择前可读。入口按需指向唯一权威正文，实际调用须获得正确章节。仅有能力名称、字段表、模板空栏或脚本命令不足以构成专业方法。
 - **人机同源**。执行者需要理解的数值、单位、证据状态、适用边界及例外必须在技能内可查可用。机器读取权威配置，文档通过同源生成或逐项一致性测试保持准确。共享规则允许必要重复，不得维护相互竞争的阈值。专业判断保留依据、限制及回源方法。
 - **交付与消费**。按适用范围明确每项任务的正式产物、定位、版本、下游如何实际使用，以及缺失、冲突、过期和豁免时的处理。以获准输入推导应交对象，不得用已交文件或自行声明的子集证明完整。区分计划、实际执行、机械通过、专业结论与用户签收。
-- **迁移与验收**。吸收成熟方案须沿真实任务对照方法、触发、模板、机械判据、成果去向及恢复，说明保留、等效替代和未采用部分的依据。验收同时包括隔离安装、实际装配、专业内容与下游消费的正反例。未验证的能力不得宣称等效或完整。
+- **迁移与验收**。遵循 [AGENTS.md](../../AGENTS.md) 的迁移条款与[四层验收](../standards/skill-gate-method-collaboration.md#method-proof)。制作侧原始方法按[固定版本与任务](../research/production-stage-method-equivalence.md#method-origin)定位，区分用户补充和本仓决策。
 
 ## 3. 条文如何落地
 
@@ -67,7 +67,7 @@
 
 **制作侧的模型适配。** [shot-prompt-design 的模型方法](https://github.com/dehuadong/novel-to-drama/blob/b972eaf555c5787ba363eaecd09bb2bed6443e82/.agents/skills/shot-prompt-design/references/model-adapters.md#L52-L65) 将延长细节指向开发指南。修订应保留技能内逐模型能力、证据和方向方法。用相同源视频分别请求向前、向后延长，前者新增末帧接源首帧，后者新增首帧接源尾帧。数字合规但方向错误仍须退回。无实物只做计划。数值单一来源、能力证据及操作边界由业务专项维护，本规范不规定模型限值。
 
-**制作侧的静态站位图。** 上游 [站位方法](https://github.com/dehuadong/novel-to-drama/blob/b972eaf555c5787ba363eaecd09bb2bed6443e82/.agents/skills/visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#L37-L51) 给出颜色、姿态、双地标、遮挡和人数，下游 [空间接续](https://github.com/dehuadong/novel-to-drama/blob/b972eaf555c5787ba363eaecd09bb2bed6443e82/.agents/skills/shot-prompt-design/references/segment-continuity-and-editing.md#L46-L52) 与 [提示词模板](https://github.com/dehuadong/novel-to-drama/blob/b972eaf555c5787ba363eaecd09bb2bed6443e82/.agents/skills/shot-prompt-design/references/video-prompt-template.md#L65) 须落实角色图与占位人偶的对应。以一张静态图、两名角色为例，不提供白模视频。按下列方法验证实际消费。
+**制作侧的静态站位图。** 上游 [站位方法](https://github.com/dehuadong/novel-to-drama/blob/b972eaf555c5787ba363eaecd09bb2bed6443e82/.agents/skills/visual-asset-prompt-design/references/asset-sheets-and-isometric-blocking.md#L37-L51) 给出颜色、姿态、双地标、遮挡和人数，下游 [空间接续](https://github.com/dehuadong/novel-to-drama/blob/b972eaf555c5787ba363eaecd09bb2bed6443e82/.agents/skills/shot-prompt-design/references/segment-continuity-and-editing.md#L46-L52) 与 [提示词模板](https://github.com/dehuadong/novel-to-drama/blob/b972eaf555c5787ba363eaecd09bb2bed6443e82/.agents/skills/shot-prompt-design/references/video-prompt-template.md#L65) 须落实角色图与占位人偶的对应。以一张静态图内两名角色各自的站位及遮挡为例。按下列方法验证实际消费。
 
 |步骤|可核事实|专业判断|
 |---|---|---|
