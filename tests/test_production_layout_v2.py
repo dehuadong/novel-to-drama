@@ -65,10 +65,13 @@ def pair(root, phase, kind, artifact, filename, records, revision="r1", wl="line
     doc = root / md
     doc.parent.mkdir(parents=True, exist_ok=True)
     body = "".join(f"## {record['locator']['heading']}\n\n```text\n{(prompt_text or {}).get(record['id'], '实际提示词 '+record['id'])}\n```\n\n" for record in records)
-    if kind == "storyboard" and records[0]["id"] == "BOARD-001":
+    if kind == "storyboard" and records and (records[0]["id"] == "BOARD-001" or
+                                             records[0]["id"].startswith("BOARD-SC")):
         board = records[0]
-        board["locator"] = {"heading": "SC000001｜放杯", "block": 0}
-        body = """## SC000001｜放杯
+        title = board["data"]["scene_id"] + "｜放杯"
+        board["locator"] = {"heading": title, "block": 0}
+        board["data"]["white_block_check"]["evidence_locator"] = board["locator"]
+        body = f"""## {title}
 导演意图：交代甲放下杯子后的迟疑。
 节拍：放杯，收手。
 资产：图1 茶棚，图2 甲，图4 杯。
