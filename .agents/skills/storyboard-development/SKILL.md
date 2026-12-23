@@ -7,7 +7,7 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 已建档的制作任务开工及交接前必读 `storyboard-director/references/production-cli.md#N2D-TASK-DELIVERY-AUDIT`。先按实际条件估算与列应交对象，登记后逐项核实；缺项回补后回原任务复验。
 
-以用户指定的获准剧本为唯一剧情依据。核对项目、工作线、场次、授权、已验收的上游登记、实际资产与风格版本。不得擅改对白、关系、事件顺序、行动和结果。主产物是逐镜文字分镜，附件按用户决定。未提供的素材只能列作计划，不要求生成媒体。
+以用户指定的获准剧本为唯一剧情依据。核对项目、工作线、场次、授权、已验收的上游登记、实际资产与风格版本。不得擅改对白、关系、事件顺序、行动和结果。正式文字分镜确定段界，启用生产板即逐段制板，剧情格逐场核销。未提供的素材只能列作计划，不要求生成媒体。
 
 直接读剧本时用 `project context --config FILE --workline WORKLINE` 取实际 revision 和 SHA-256，在该产物独立 records JSON 的 `uses` 登记 Ref（scope 为 {project: 实际项目ID}，artifact_id 为 script-input，record_id 为 SCRIPT，revision、sha256 取实际消费值）。间接消费沿 build_dependency 追踪。剧本变化时以 script-input、当前 revision 和 sha256 构造 CHANGE.json，运行 `project affected`。依赖未核实不得称无影响，只有实际复核或修订后才更新消费基线。
 
@@ -69,7 +69,7 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
    - 动作专项预演核对接触与结果，列关键相位。机制触发不等于已选附件。
 3. 未答或暂缓时不得传默认值，维持 NEEDS_DECISION。在 `open_questions` 记录对象、推荐、范围和恢复条件，续接同一问题。继续不依赖该决定的准备，不交付本任务。
 4. 用户可选文字、采纳推荐、自定组合或明确授权你代选。只执行确认的类型和范围。“都要”仍须逐类确定范围，代选记录授权边界及理由。新批次、工作线、版本变化、扩围、撤回或冲突只重开受影响部分。
-5. 在任务记录和 `state.decisions` 保存 decision_id、key、source=user、evidence、decided_at、revision、scope（project/phase/workline）、value 及场镜版本依据。解决对应未决项。仅文字时 value=false、storyboard_artifact=false，不得有 storyboard_panels。选附件时由实际决定映射 true，value 为 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`。布尔值或资源可读不能代替确认。
+5. 在任务记录和 `state.decisions` 保存 decision_id、key、source=user、evidence、decided_at、revision、scope（project/phase/workline）、value 及场镜版本依据。解决对应未决项。仅文字时 value=false、storyboard_artifact=false，不得有 storyboard_panels。选附件时由实际决定映射 true，value 为 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`。关闭生产板仍有独立专项委托时，同一对象保留 storyboard_artifact:false、basis 与专项 selections，装配时加载专项方法，不重开生产板。布尔值或资源可读不能代替确认。
 
 先按 N2D-P11-M07 从场稿生成唯一段计划并检查五项导演意图，再决定应交附件。关闭两板也要核计划。按每场的剧情转折把节拍落到镜头。先问谁知道什么、做了什么、谁如何反应，再选机位和切点。镜头逐一绑定同名标题，按 N2D-P11-TPL-SHOT 从场头复读到出口。横向设计或授权修订必须回查该实例的实际落栏。诊断与独审保留原结论。
 

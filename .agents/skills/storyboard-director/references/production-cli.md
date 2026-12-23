@@ -104,7 +104,7 @@ readiness.scope 标识项目、阶段、工作线与阶段修订，resume 记录
 
 任何新写成 accepted 的阶段都先按真实登记记录重算门禁：`update-state` 用候选状态重跑该阶段检查及其已 accepted 上游，staged publish 在临时发布副本中重跑同一入口；任何非 PASS 检查返回 `ACCEPTANCE_GATE_FAILED` 且不写状态。`state.decisions` 每条记录必须有 decision_id、key、value、scope、source=user、evidence、带时区的 decided_at 与 revision；同作用域同键按 decided_at 取最新（制作规格逐字段，同刻冲突待核），值变为空/`withdrawn` 即撤回。`video_model`、`scope/production_requirements/authorization` 与 `storyboard_artifact` 都从这些记录取值；证据字段不能由默认、推测或“继续”代填。
 
-`storyboard_artifact` 的 `value=false` 只确认文字分镜，登记中不得有 `storyboard_panels`。`value=true` 时 `value` 必须是 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`；每个已登记分类型面板的 `panel_coverage.decision_ref` 必须等于该 decision_id，`basis` 必须等于已确认 basis，`selection_kind` 与 `scope_refs` 必须与该记录 selections 中的一项精确一致；确认了范围却没有对应面板文件即失败。决策 scope 可含 `revision`；它与当前 P11 阶段 revision 不符，或同 key 出现更晚的撤回记录时，旧确认失效。
+`storyboard_artifact` 的 `value=false` 只确认文字分镜，不增加附件。另行委托的专项保留在同一决定对象的 selections 中。`value=true` 时 `value` 必须是 `{storyboard_artifact:true, basis:"user_confirmed"|"user_delegated", selections:[{selection_kind, scope_refs:[{kind,id}]}]}`；每个已登记分类型面板的 `panel_coverage.decision_ref` 必须等于该 decision_id，`basis` 必须等于已确认 basis，专项范围须逐项匹配。生产板从实际段计划推导应交镜序，逐格复验正文，剧情格逐场核销，不能只交所选子集。决策 scope 可含 `revision`；它与当前 P11 阶段 revision 不符，或同 key 出现更晚的撤回记录时，旧确认失效。
 
 ### 分集建档
 

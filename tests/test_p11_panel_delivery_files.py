@@ -274,7 +274,6 @@ class PlannedPanels(unittest.TestCase):
         "手指蜷入掌心", "右手退至身侧，杯留在原位", "甲转头望门，双手离杯，杯稳立桌面"]
 
     def setUp(self):
-        import json
         from copy import deepcopy
         from test_production_acceptance_gates_728 import AcceptanceTransitionTests, user_decision
         from test_n2d_p12_integration import with_intents
@@ -438,7 +437,6 @@ class PlannedPanels(unittest.TestCase):
         self.assertTrue(all(d["final_previs"] for d in plan["duties"].values()))
 
     def test_merge_requires_two_ordered_beats(self):
-        from copy import deepcopy
         import json
         rows = json.loads((self.root/self.board["record_path"]).read_text(encoding="utf-8"))["records"]
         text = (self.root/self.board["path"]).read_text(encoding="utf-8")
@@ -556,3 +554,123 @@ class PlannedPanels(unittest.TestCase):
                 read(tid,True)
             doc.write_bytes(original)
             self.assertEqual(read(tid,True)["n2d-p11-m08"],body)
+
+    def test_specialist_when_production_closed(self):
+        from production_resources import task
+        from test_production_layout_v2 import ref
+        self.state["artifacts"].remove(self.board)
+        self.state["decisions"][-1]["scope"]["unit"] = "SC000001"
+        for kind, target in [("line_art",dict(kind="shot",id="SC000001-SH0001")),
+                             ("action_previs",dict(kind="phase",id="PHASE-1"))]:
+            value = self.state["decisions"][-1]["value"]
+            value.update(storyboard_artifact=False, selections=[dict(selection_kind=kind,scope_refs=[target])])
+            declaration = coverage(kind,[target])
+            declaration["data"].update(decision_ref="D", basis="user_confirmed")
+            c = panel("DIAG",kind,[target],phases=["PHASE-1"])
+            c["uses"] = [ref("p11-storyboard","BOARD-001","story-r2")]
+            art = pair(self.root, "P11", "storyboard_panels", "local", "panels/SC000001/"+kind+".md",
+                       [declaration,c],prompt_text={"DIAG":"甲在桌左，右手握杯，桌前无挡。"})
+            self.state["artifacts"].append(art)
+            self.save()
+            for tid in ("N2D-P11-T04","N2D-P11-T05"):
+                result = task(tid, project_config=self.data, state=self.state, decisions=self.state["decisions"],
+                              decision_scope=dict(workline="line-a",unit="SC000001"))
+                self.assertIn("n2d-p11-m08",[r["id"] for r in result["resources"]])
+            self.assertFalse([c for c in self.checks() if c["status"] != "PASS"])
+            self.state["artifacts"].remove(art)
+            self.save()
+            self.assertIn("PANEL_COVERAGE_FILE_MISSING",[c.get("diagnostic",{}).get("code") for c in self.checks()])
+
+    def test_manual_history_is_read_only(self):
+        from copy import deepcopy
+        from production_records import publish_pairs
+        old = deepcopy(self.state)
+        with tempfile.TemporaryDirectory() as tmp:
+            kind = "manual_previs"
+            target = [dict(kind="shot",id="SC000001-SH0001")]
+            art = pair(Path(tmp), "P11", "storyboard_panels", "legacy",
+                       "panels/SC000001/manual_previs.md",
+                       [coverage(kind,target),panel("OLD",kind,target)])
+            old["artifacts"].append(art)
+            with self.assertRaises(ConfigError) as caught:
+                publish_pairs(self.fixture.config,old,tmp)
+            self.assertEqual(caught.exception.code,"PANEL_HISTORY_ONLY")
+            self.assertFalse((self.root/art["path"]).exists())
+
+    def test_scoped_exception_and_wrong_segment(self):
+        from production_decisions import board_duties
+        from production_preview import panel_delivery
+        from production_project import records
+        from production_validation import board_plan
+        data, _, rows, _ = records(self.fixture.config,"line-a")
+        source = next(r for r in rows if r["kind"]=="storyboard")
+        boards, plan = board_plan(data,self.state,rows,source)
+        sid = "SEG000002"
+        seg = plan["segments"][sid]
+        seg.update(scene_type="纯过渡",exemptions=[dict(kind="production",segment=sid,
+            unit="SC000001",revision="story-r2",reason="静默空桌",owner="导演",basis="单镜过场")])
+        def due():
+            return {i:board_duties(data,self.state,"line-a","SC000001",s,boards) for i,s in plan["segments"].items()}
+        with self.assertRaises(ConfigError):
+            due()
+        seg["spans"] = seg["spans"][:1]
+        self.assertFalse(due()[sid]["production"])
+        self.assertTrue(due()[sid]["final_previs"])
+        with self.assertRaisesRegex(ConfigError,"应交段"):
+            panel_delivery(self.root,boards,plan,due(),rows,self.state["decisions"])
+        group = [r for r in rows if r["kind"]=="panel_coverage"][0]["payload"]
+        group["segments"].pop(1)
+        del group["scope_refs"][8:15]
+        rows = [r for r in rows if r["id"] not in {f"GRID-{i}" for i in range(9,16)}]
+        with self.assertRaisesRegex(ConfigError,"正文板数"):
+            panel_delivery(self.root,boards,plan,due(),rows,self.state["decisions"])
+        path = self.root/self.board["path"]
+        doc = path.read_text(encoding="utf-8")
+        self.change(self.board,text=doc[:doc.index("## SEG000002")]+doc[doc.index("## SEG000003"):])
+        result = panel_delivery(self.root,boards,plan,due(),rows,self.state["decisions"])
+        self.assertEqual([s["count"] for s in result["production"]],[8,11])
+        self.assertEqual(result["exemptions"][0]["segment_id"],sid)
+        self.state["decisions"][-1]["value"]["required_segments"] = [sid]
+        with self.assertRaises(ConfigError):
+            due()
+
+    def test_cross_scene_single_owner(self):
+        from copy import deepcopy
+        from production_project import records
+        from production_storyboard import segment_plan
+        from production_preview import panel_delivery
+        from production_decisions import board_duties
+        from test_production_layout_v2 import ref
+        data, _, rows, _ = records(self.fixture.config,"line-a")
+        first = next(r for r in rows if r["kind"]=="storyboard")
+        following = deepcopy(first)
+        following.update(id="NEXT")
+        following["source_locator"].update(artifact_id="next-board",path="P11-storyboards/line-a/SC000002.md")
+        last = first["payload"]["ordered_shots"].pop()
+        old = last["shot_id"]
+        key = last["shot_id"] = "SC000002-SH0001"
+        following["payload"].update(scene_id="SC000002",ordered_shots=[last],segment_plan=[])
+        boards = [first,following]
+        seg = first["payload"]["segment_plan"][-1]
+        span = seg["spans"][-1]
+        span.update(shot_ref=key,board_ref=ref("next-board","NEXT","story-r2"))
+        for link in seg["intents"].values():
+            link["shot_ref"] = key
+        rows.append(following)
+        for row in rows:
+            if row["kind"] in ("panel","panel_coverage"):
+                import json
+                row["payload"] = json.loads(json.dumps(row["payload"]).replace(old,key))
+        plan = segment_plan(boards,30000)
+        def read():
+            duties = {i:board_duties(data,self.state,"line-a","SC000001",s,boards)
+                      for i,s in plan["segments"].items()}
+            return panel_delivery(self.root,boards,plan,duties,rows,self.state["decisions"])
+        self.assertEqual(read()["production"][-1]["path"],self.board["path"])
+        duplicate = deepcopy(next(r for r in rows if r["kind"]=="panel_coverage"))
+        duplicate["source_locator"]["path"] = self.board["path"].replace("SC000001","SC000002")
+        rows.append(duplicate)
+        with self.assertRaisesRegex(ConfigError,"超出范围"):
+            read()
+        rows.pop()
+        self.assertEqual(len(read()["production"]),3)

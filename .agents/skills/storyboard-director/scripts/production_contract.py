@@ -403,7 +403,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
               "inputs_version": _snapshot([data, state, request, old])}
     try:
         if tid == "N2D-P11-T05" and boards and boards["status"] == "READY":
-            result["context"] = dict(result["context"], storyboard_artifact=boards["production"])
+            result["context"] = dict(result["context"], storyboard_artifact=boards["panel_methods"])
             request = dict(request, context=result["context"])
         if tid in ("N2D-P11-T04","N2D-P12-T01"):
             choice = boards or board_scope(data, state, wl, uid)
@@ -411,7 +411,7 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             if choice["status"] != "READY":
                 raise Error("NEEDS_DECISION", "storyboard_artifact")
             if tid == "N2D-P11-T04" and "storyboard_artifact" not in result["context"]:
-                result["context"] = dict(result["context"], storyboard_artifact=choice["production"])
+                result["context"] = dict(result["context"], storyboard_artifact=choice["panel_methods"])
                 request = dict(request, context=result["context"])
         result["request"] = request
         methods, warnings, capacity = assemble(tid, result["context"], data, state, wl, uid)

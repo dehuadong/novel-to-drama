@@ -359,12 +359,39 @@ def storyboard_body_checks(root, data, state, wl, rows):
 def storyboard_acceptance_checks(data, state, workline, rows):
     """Check the recorded P11 delivery decision and per-kind panel scope coverage."""
     from production_decisions import decision_for, phase_scope
-    # Unit/segment obligations are evaluated in the body pass, including absent files.
-    planned = any(r.get("kind") == "storyboard" and "segment_plan" in r["payload"]
-                  and r["scope"]["workline"] == workline for r in rows)
+    from production_decisions import board_scope
     target = phase_scope(data, state, "P11", workline)
     decisions = state.get("decisions", [])
     decision = decision_for(decisions, "storyboard_artifact", target)
+    planned = [r for r in rows if r.get("kind") == "storyboard" and "segment_plan" in r["payload"]
+               and r["scope"]["workline"] == workline]
+    artifacts = [a for a in state.get("artifacts", []) if a.get("workline") == workline
+                 and a.get("kind") == "storyboard_panels"]
+    if not planned:
+        return _panel_decision_checks(rows, decisions, target, decision, artifacts, False)
+    # The body pass checks production and story obligations by actual segment.
+    # Match local diagnostics against their live unit grants, grouping units
+    # sharing a project-wide decision so a specialist file is counted once.
+    from production_records import panel_selection_kind
+    inventory = next((r["payload"] for r in rows if r["kind"] == "inventory"
+                      and r["scope"]["workline"] == workline), {})
+    grants = {}
+    for row in planned:
+        scene = row["payload"]["scene_id"]
+        units = inventory.get("unit_ids", [])
+        unit = inventory.get("scene_unit_map", {}).get(scene, units[0] if len(units) == 1 else scene)
+        selected = board_scope(data, state, workline, unit)
+        grants.setdefault(selected["decision_id"], set()).add(scene)
+    checks = []
+    for ident, scenes in grants.items():
+        current = next((d for d in decisions if d["decision_id"] == ident), None)
+        local = [a for a in artifacts if a["path"].split("/")[-2] in scenes
+                 and panel_selection_kind(a["path"]) not in ("production","story_deduction","manual_previs")]
+        checks.extend(_panel_decision_checks(rows, decisions, target, current, local, True))
+    return checks
+
+
+def _panel_decision_checks(rows, decisions, target, decision, panel_artifacts, planned):
     if decision is None:
         identity = {k: target[k] for k in ("project", "workline", "phase")}
         if any(d["key"] == "storyboard_artifact" and "revision" in d["scope"]
@@ -386,13 +413,8 @@ def storyboard_acceptance_checks(data, state, workline, rows):
         return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
                  "diagnostic": {"code": "STORYBOARD_DECISION_INVALID",
                                 "detail": "storyboard_artifact decision value must be a boolean or boolean-bearing object"}}]
-    panel_artifacts = [artifact for artifact in state.get("artifacts", [])
-                       if artifact.get("workline") == workline and artifact.get("kind") == "storyboard_panels"]
-    if planned:
-        automatic = {"production", "story_deduction", "manual_previs"}
-        from production_records import panel_selection_kind
-        panel_artifacts = [a for a in panel_artifacts if panel_selection_kind(a["path"]) not in automatic]
-    if choice is False:
+    from production_decisions import panel_methods
+    if choice is False and not (planned and panel_methods(value)):
         if panel_artifacts:
             return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
                      "diagnostic": {"code": "STORYBOARD_ARTIFACT_UNCONFIRMED",
@@ -416,7 +438,7 @@ def storyboard_acceptance_checks(data, state, workline, rows):
             return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
                      "diagnostic": {"code": "STORYBOARD_DECISION_INVALID",
                                     "detail": "selections[%d] has an invalid selection kind or scope_refs" % index}}]
-        if planned and kind in automatic:
+        if planned and kind in ("production", "story_deduction", "manual_previs"):
             if kind == "manual_previs":
                 return [dict(id="PANEL_COVERAGE_SCOPE", status="FAIL",
                              diagnostic=dict(code="PANEL_HISTORY_ONLY", detail="人工预演附件仅供历史查阅"))]

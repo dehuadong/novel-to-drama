@@ -611,7 +611,7 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
         choice = board_scope(project_config, dict(state or {}, decisions=decisions or []),
                              scope.get("workline"), scope.get("unit"), scope.get("segment"))
         if choice["status"] == "READY":
-            context = dict(context, storyboard_artifact=choice["production"])
+            context = dict(context, storyboard_artifact=choice["panel_methods"])
     for key, choices in entry.get("context_choices", {}).items():
         if key in context and any(type(context[key]) is type(choice) and context[key] == choice for choice in choices):
             continue
@@ -638,7 +638,7 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     # covers invocations without a project config: a direct boolean in
     # --context is never sufficient user-confirmation evidence.
     if task_id == "N2D-P11-T04" and (project_config is not None or decisions is not None or decision_scope is not None):
-        from production_decisions import decision_for, phase_scope, standalone_storyboard_scope
+        from production_decisions import decision_for, panel_methods, phase_scope, standalone_storyboard_scope
         if project_config is not None:
             scope_filter = phase_scope(project_config, state or {}, "P11", (decision_scope or {}).get("workline"))
         else:
@@ -650,7 +650,7 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
                                    decision_scope.get("workline"), decision_scope["unit"], decision_scope.get("segment"))
             decision = next((d for d in decisions or [] if d["decision_id"] == resolved["decision_id"]), None)
         value = decision.get("value") if decision is not None else None
-        choice = value.get("storyboard_artifact") if isinstance(value, dict) else value
+        choice = panel_methods(value)
         if decision is None or choice is not context.get("storyboard_artifact"):
             raise ConfigError("NEEDS_DECISION", "storyboard_artifact: recorded source=user decision required")
     if task_id in {"N2D-P10-T03", "N2D-P10-T05"} and context.get("character_board") == "char-8":
