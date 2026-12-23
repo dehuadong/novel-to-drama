@@ -682,3 +682,46 @@ class SourceCoverageTests(unittest.TestCase):
         refs.insert(1,dict(refs[0],record_id="PART-B"))
         rows.remove(next(r for r in rows if r["kind"]=="utterance"))
         self.assertEqual(check()[0]["diagnostic"]["earliest_phase"],"P13")
+
+    def test_scope_withdrawal_directory_and_silent_action(self):
+        from production_project import context
+        self.project("合成场景：甲在桌旁放下杯。甲：“请坐（停顿）。”")
+        gap = self.checks("P11")[0]["diagnostic"]
+        self.assertEqual((gap["earliest_phase"],gap["limit"]),("P11","请坐（停顿）。"))
+        self.project("目录\n第一场 SC000001\n第二场 SC000002\n\n正文\n第一集\nSC000001 甲放杯。\n第二集\nSC000002 甲抬眼。","第一集")
+        view = context(self.config,WL)
+        self.assertEqual([r["first_line"] for r in view["coverage"]["source"]["scenes"]],[7])
+        self.assertNotIn("抬眼",view["script"]["content"])
+        self.state["decisions"] = [d for d in self.state["decisions"] if d["key"]!="authorization"]
+        self.save()
+        view = context(self.config,WL)
+        self.assertEqual(view["script"]["content"],"")
+        self.assertEqual(view["coverage"]["source"]["scenes"],[])
+        self.assertEqual(self.checks("P10")[0]["status"],"UNVERIFIED")
+        self.project("甲放杯。","未定位的场次")
+        self.assertEqual(self.checks("P10")[0]["status"],"UNVERIFIED")
+
+    def test_merged_fragments_and_wrong_unit(self):
+        from test_p12_deliverable_contract import SCRIPT, _mutate_pair
+        from production_project import context, records
+        from production_validation import source_checks
+        self.project(SCRIPT.replace("周砚走到","\n周砚走到"))
+        inventory = next(a for a in self.state["artifacts"] if a["kind"]=="asset_inventory")
+        text = (self.root/inventory["path"]).read_text()
+        def locate(obj):
+            obj["records"][0]["data"]["source_spans"] = [
+                dict(first_line=a,last_line=b,scene_id="SC000001") for a,b in ((1,2),(4,5))]
+        _mutate_pair(self.root,inventory,locate,text+"\n原稿 L1-2｜归入｜茶棚内等候｜SC000001\n原稿 L4-5｜归入｜同场应答与内心声｜SC000001\n")
+        self.save()
+        source = context(self.config,WL)["coverage"]["source"]
+        self.assertEqual(source["unresolved"],[])
+        data,root,rows,_ = records(self.config,WL)
+        self.assertEqual(source_checks(root,data,"P14",source,rows)[0]["status"],"PASS")
+        board = next(r for r in rows if r["kind"]=="storyboard")
+        body = (root/board["source_locator"]["path"]).read_bytes()
+        board["source_locator"]["path"] = "P11-storyboards/line-a/EP0002/SC000001.md"
+        target = root/board["source_locator"]["path"]
+        target.parent.mkdir(exist_ok=True)
+        target.write_bytes(body)
+        gap = source_checks(root,data,"P11",source,rows)[0]["diagnostic"]
+        self.assertEqual(gap["earliest_phase"],"P11")

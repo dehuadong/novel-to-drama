@@ -475,6 +475,12 @@ def _source_notes(root, rows):
     return notes
 
 
+def _speech_decision(line, notes):
+    matches = [n for n in notes if n["action"] in ("排除", "发言") and
+               all(n[k] == line[k] for k in ("first_line", "last_line", "occurrence"))]
+    return matches[0] if len(matches) == 1 else None
+
+
 def _source_map(source, inv, known, notes, report):
     """Bind only after extraction. No ordinal-to-scene numbering."""
     scenes = source["scenes"]
@@ -487,6 +493,7 @@ def _source_map(source, inv, known, notes, report):
         a, b, ident = span["first_line"], span["last_line"], span["scene_id"]
         scene = next((s for s in scenes if s["first_line"] <= a <= b <= s["last_line"]), None)
         if (not scene or scene["scene_id"] or ident not in known or
+                any(a <= u["first_line"] <= b < u["last_line"] for u in source["utterances"]) or
                 (scene["unit"] and inv.get("scene_unit_map", {}).get(ident, scene["unit"]) != scene["unit"]) or
                 any(a <= n <= b for n in taken)):
             report("P10", "SOURCE_SPAN_CONFLICT", span, ident)
@@ -500,10 +507,13 @@ def _source_map(source, inv, known, notes, report):
         if ident:
             mapped.append(scene)
             continue
-        if not spans and len(scenes) == len(known) == 1:
-            mapped.append(dict(scene, scene_id=next(iter(known))))
+        candidates = {key for key in known if not scene["unit"] or
+                      inv.get("scene_unit_map", {}).get(key, scene["unit"]) == scene["unit"]}
+        if (not any(n in taken for n in range(a,b+1)) and len(candidates) == 1 and
+                sum(s["unit"] == scene["unit"] for s in scenes) == 1):
+            mapped.append(dict(scene, scene_id=next(iter(candidates))))
             continue
-        matched = [n for n in notes if n["first_line"] == a and n["last_line"] == b]
+        matched = [n for n in notes if n["first_line"] == a and n["last_line"] == b and n["action"] != "发言"]
         if not any(n in taken for n in range(a, b+1)) and len(matched) == 1:
             note = matched[0]
             if note["action"] == "排除" and scene["kind"] == "fragment" and not any(
@@ -527,6 +537,8 @@ def _source_map(source, inv, known, notes, report):
                            and n["target"] == ident for n in notes):
                     report(None, "SOURCE_MAPPING_EVIDENCE", part, ident, "UNVERIFIED")
             start = end+1
+    if not mapped and scenes and not spans:
+        report(None, "SOURCE_MAPPING_UNVERIFIED", scenes[0], sorted(known), "UNVERIFIED")
     return mapped
 
 
@@ -553,7 +565,7 @@ def _board_speech(root, board, speakers):
 
 def _segment_sources(rows):
     """Only consume referenced sound events, once, in the segment's own unit and shot."""
-    from production_video import _speaker_identities, _ref_points_to
+    from production_video import _speaker_identities, _ref_points_to, _DIALOGUE_CATEGORIES
     voices = _speaker_identities(rows)
     profiles = {r["id"]: r for r in rows if r["kind"] == "voice_profile"}
     events = {r["id"]:r for r in rows if r["kind"] == "sound_event"}
@@ -571,6 +583,8 @@ def _segment_sources(rows):
             if not event or not _ref_points_to(link, event) or event["id"] in seen:
                 continue
             payload = event["payload"]
+            if payload["category"] not in _DIALOGUE_CATEGORIES:
+                continue
             shot = payload.get("shot_ref") or payload["source_ref"]
             text = payload.get("original_text") or payload.get("text")
             if not text or shot not in shots or not event["source_locator"]["path"].endswith("/"+unit+"-video.md"):
@@ -587,6 +601,13 @@ def _segment_sources(rows):
 
 def _consume_speech(expected, actual, phase, report):
     """Consume exact, consecutive fragments. Never search a set of lines for a substring."""
+    def channel(value):
+        value = value.lower()
+        if value in ("os","内心声","内心独白","独白","monologue"):
+            return "os"
+        if value in ("vo","voice_over","旁白","画外声","画外音"):
+            return "vo"
+        return "dialogue"
     cursor = 0
     consumed = []
     for item in expected:
@@ -595,7 +616,8 @@ def _consume_speech(expected, actual, phase, report):
         for i in range(cursor, len(actual)):
             part = actual[i]
             names = part.get("names", {part.get("speaker")})
-            if item["speaker"] not in names:
+            if (item["speaker"] not in names or channel(item["channel"]) != channel(part["channel"]) or
+                    (i > cursor and part.get("shot") != actual[cursor].get("shot"))):
                 break
             combined += part["text"].replace("\n", "")
             if combined == wanted:
@@ -620,7 +642,7 @@ def source_checks(root, data, phase, source, rows):
     from production_video import _ref_points_to
     scope = source["scope"]
     wl = scope["workline"]
-    due = sorted(p for p in data["scope"]["enabled_phases"] if p <= phase)
+    due = sorted(p for p in data["scope"]["enabled_phases"] if "P10" <= p <= phase)
     checks, seen = [], set()
     def report(stage, code, item, actual, status="FAIL"):
         stage = stage or due[0]
@@ -635,6 +657,8 @@ def source_checks(root, data, phase, source, rows):
                       reason=item.get("reason", code), evidence=dict(scope=scope, **position),
                       affected=[p for p in sorted(data["scope"]["enabled_phases"]) if p >= stage],
                       detail=f"{wl} {stage} {position}")
+        if item.get("unit"):
+            detail["unit"] = item["unit"]
         enrich_envelope([detail])
         detail["status"] = status
         checks.append(dict(id="PRODUCTION-SOURCE-COVERAGE", status=status, diagnostic=detail))
@@ -646,10 +670,11 @@ def source_checks(root, data, phase, source, rows):
     if not source["scenes"]:
         return checks
     local = [r for r in rows if r["scope"]["workline"] == wl]
-    inventories = [r["payload"] for r in local if r["kind"] == "inventory"]
+    inventories = [r["payload"] for r in local if r["kind"] == "inventory" and "P10" in due]
     inv = inventories[0] if inventories else {}
-    boards = {r["payload"]["scene_id"]: r for r in local if r["kind"] == "storyboard"}
+    boards = {r["payload"]["scene_id"]: r for r in local if r["kind"] == "storyboard" and "P11" in due}
     covered, spoken = _segment_sources(local) if "P12" in due else ({}, {})
+    delivered = {uid for r in local if r["kind"] == "delivery_manifest" for uid in r["payload"]["unit_ids"]}
     known = set(inv["scene_ids"]) if inv else set(boards) or {key[1] for key in covered}
     notes = _source_notes(root, [r for r in local if r["source_locator"]["path"][:3] in due])
     assigned = _source_map(source, inv, known, notes, report)
@@ -672,7 +697,9 @@ def source_checks(root, data, phase, source, rows):
             report("P10", "SOURCE_SCENE_MISSING", scene, sorted(known))
             continue
         board = boards.get(ident)
-        if "P11" in due and (not board or not board["payload"]["ordered_shots"]):
+        board_unit = board["source_locator"]["path"].split("/")[2] if board else None
+        if "P11" in due and (not board or not board["payload"]["ordered_shots"] or
+                             (board_unit.startswith("EP") and board_unit != unit)):
             report("P11", "SOURCE_BOARD_MISSING", scene, sorted(boards))
             continue
         _, expected = groups.setdefault((unit, ident), (scene, []))
@@ -680,14 +707,13 @@ def source_checks(root, data, phase, source, rows):
             if not scene["first_line"] <= line["first_line"] <= scene["last_line"]:
                 continue
             if line["uncertain"]:
-                matches = [n for n in notes if n["first_line"] == line["first_line"] and
-                           n["last_line"] == line["last_line"] and n["occurrence"] == line["occurrence"]]
-                if len(matches) != 1 or matches[0]["action"] not in ("排除","发言"):
+                match = _speech_decision(line, notes)
+                if not match:
                     report(None, "SOURCE_SPEECH_UNVERIFIED", line, None, "UNVERIFIED")
                     continue
-                if matches[0]["action"] == "排除":
+                if match["action"] == "排除":
                     continue
-                line = dict(line, speaker=matches[0]["target"])
+                line = dict(line, speaker=match["target"])
             expected.append(dict(line, scene_id=ident, unit=unit))
     for (unit, ident), (scene, expected) in groups.items():
         board = boards.get(ident)
@@ -695,6 +721,9 @@ def source_checks(root, data, phase, source, rows):
             speakers = {x["speaker"] for x in expected}
             _consume_speech(expected, list(_board_speech(root, board, speakers)), "P11", report)
         key = unit, ident
+        if "P12" not in due and "P13" in due:
+            for line in expected:
+                report("P13", "SOURCE_SPEECH_UNVERIFIED", line, "缺少声音事件关联", "UNVERIFIED")
         if "P12" in due:
             missing = {s["shot_id"] for s in board["payload"]["ordered_shots"]} - covered.get(key,set()) if board else set()
             if not covered.get(key) or missing:
@@ -709,6 +738,8 @@ def source_checks(root, data, phase, source, rows):
                             posts[0]["payload"]["original_text"] != part["text"])) or (
                             part["owner"] == "generation" and posts):
                         report("P13", "SOURCE_AUDIO_MISMATCH", line, [p["id"] for p in posts])
+        if "P14" in due and unit not in delivered:
+            report("P14", "SOURCE_SCENE_MISSING", scene, sorted(delivered))
     return checks or [dict(id="PRODUCTION-SOURCE-COVERAGE", status="PASS",
                            coverage=dict(scope=scope, scenes=len(assigned), utterances=len(source["utterances"]),
                                          phases=due, professional_evidence=notes))]

@@ -204,7 +204,7 @@ def script_lines(content):
         title = line.strip().lstrip("#").strip().strip("*")
         if directory and (not title or title == "正文" or line.startswith("#")):
             directory = False
-        if title in ("目录", "示例", "样例"):
+        if title.rstrip("：:") in ("目录", "示例", "样例"):
             directory = True
         if directory or title == "正文":
             omitted.add(n)
@@ -240,6 +240,11 @@ def source_bounds(scope, lines, heads, episodes, roster):
     numbers = re.fullmatch(r"(?:第|L)?(\d+)(?:行)?(?:[-—至:]+L?(\d+))?行?", scope)
     if numbers and (scope.startswith("L") or "行" in scope):
         return int(numbers[1]), int(numbers[2] or numbers[1])
+    if len(roster) > 1 and re.split(r"[,，、\s]+", scope.strip()) == list(roster):
+        ranges = [v.get("lines") for v in roster.values()]
+        if (all(isinstance(x, list) and len(x) == 2 and all(type(i) is int for i in x) for x in ranges)
+                and all(a[1]+1 == b[0] for a,b in zip(ranges, ranges[1:]))):
+            return ranges[0][0], ranges[-1][1]
     if scope in roster and roster[scope].get("lines"):
         return roster[scope]["lines"]
     for markers in (episodes, heads):
@@ -293,13 +298,16 @@ def source_view(data, state, wl, script, phase, unit=None):
     if not valid(bounds):
         return unknown("SCOPE_NOT_LOCATED")
     lo, hi = bounds
-    assignment = {}
+    assignment, ranges = {}, {}
     for key, item in roster.items():
         span = item.get("lines")
-        if span is None and len(roster) == 1:
-            span = bounds
+        if span is None:
+            span = source_bounds(item["range"], lines, heads, episodes, {})
+            if not span and len(roster) == 1:
+                span = bounds
         if not valid(span) or span[0] < lo or span[1] > hi:
             return unknown("UNIT_SPAN_REQUIRED")
+        ranges[key] = span
         for n in range(span[0], span[1]+1):
             if n in assignment:
                 return unknown("UNIT_SPAN_CONFLICT")
@@ -307,7 +315,7 @@ def source_view(data, state, wl, script, phase, unit=None):
     if unit:
         if unit not in roster:
             return unknown("UNIT_NOT_AUTHORIZED")
-        lo, hi = roster[unit].get("lines", bounds)
+        lo, hi = ranges[unit]
     scope.update(first_line=lo, last_line=hi)
     current = None
     episode = next((v for n, v in reversed(episodes.items()) if n <= lo), None)
@@ -360,17 +368,26 @@ def context(config, workline):
     except (ValueError, OSError) as exc:
         rows = []
         diagnostics = [dict(code=getattr(exc, "code", "UNREADABLE"), detail=str(exc), severity="error")]
-    if rows and source["unresolved"] and not diagnostics:
+    local = [r for r in rows if r["scope"]["workline"] == workline]
+    if local and source["unresolved"] and not any(d.get("severity") == "error" for d in diagnostics):
         from production_validation import _source_map, _source_notes
-        inv = next((r["payload"] for r in rows if r["kind"] == "inventory"), {})
-        known = set(inv.get("scene_ids", [])) or {r["payload"]["scene_id"] for r in rows if r["kind"] == "storyboard"}
+        inv = next((r["payload"] for r in local if r["kind"] == "inventory"), {})
+        known = set(inv.get("scene_ids", [])) or {r["payload"]["scene_id"] for r in local if r["kind"] == "storyboard"}
         failures = []
         def unresolved(stage, code, item, actual, status="FAIL"):
             failures.append(dict(item, reason=code))
-        notes = _source_notes(root, rows)
+        notes = _source_notes(root, local)
         mapped = _source_map(source, inv, known, notes, unresolved)
         source["bindings"] = mapped
-        source["unresolved"] = [x for x in source["unresolved"] if x["reason"] != "SCENE_MAPPING_REQUIRED"] + failures
+        for item in source["unresolved"]:
+            if item["reason"] == "SCENE_MAPPING_REQUIRED":
+                continue
+            if item["reason"] == "SPEECH_UNCERTAIN":
+                from production_validation import _speech_decision
+                if _speech_decision(item, notes):
+                    continue
+            failures.append(item)
+        source["unresolved"] = failures
     diagnostics.extend(dict(code=x["reason"], evidence=x) for x in source["unresolved"])
     return {"scope": {"project": data["production_project_id"], "workline": workline},
             "script": script, "records": rows, "diagnostics": diagnostics,
