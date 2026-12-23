@@ -210,7 +210,7 @@ def creative_spec(spec):
     return {key: _canonical(key, value) for key, value in spec.items() if key not in NON_CREATIVE}
 
 
-def confirmed_spec(decisions, target, fields):
+def spec_evidence(decisions, target, fields):
     """Project explicit answers separately. A withdrawal invalidates the entire grant."""
     result = {}
     for field in fields:
@@ -225,8 +225,12 @@ def confirmed_spec(decisions, target, fields):
             records.append(dict(d, value=_canonical(field, answer)))
         record = decision_for(records, "production_requirements", target)
         if record and record["value"] is not None:
-            result[field] = record["value"]
+            result[field] = record
     return result
+
+
+def confirmed_spec(decisions, target, fields):
+    return {field: item["value"] for field, item in spec_evidence(decisions, target, fields).items()}
 
 
 def project_readiness(data, state, phase, workline=None):

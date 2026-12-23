@@ -136,13 +136,17 @@ def lock(path):
         file.unlink()
 
 
-def atomic(path, data, *, replace=False):
+def atomic(path, data, *, replace=False, markdown=False):
     temp = None
     try:
-        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as f:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False,
+                                         newline="" if markdown else None) as f:
             temp = Path(f.name)
-            json.dump(data, f, ensure_ascii=False, indent=2)
-            f.write("\n")
+            if markdown:
+                f.write(data)
+            else:
+                json.dump(data, f, ensure_ascii=False, indent=2)
+                f.write("\n")
             f.flush()
             os.fsync(f.fileno())
         if replace:
@@ -277,7 +281,7 @@ def complete_spec(path, additions, apply, preview_id):
             raise Error("DECISIONS_INVALID", "expected new decision records")
         new = dict(old, decisions=old.get("decisions", []) + additions)
         checked_state(data, new)
-        if any(d["key"] not in ("authorization", "scope", "production_requirements") for d in additions):
+        if any(d["key"] not in ("authorization", "scope", "production_requirements", "delivery_units") for d in additions):
             raise Error("DECISIONS_INVALID", "only initialization answers are accepted")
         updated = _fill_confirmed(data, new)
         config(path, updated)

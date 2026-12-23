@@ -34,7 +34,7 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 ### N2D-P0B-T01：确认制作项目身份与剧本输入
 
-按用户指定的项目、剧本路径、修订和范围登记只读输入，实读后核摘要。外部剧本标明只读，不推断版本。
+按用户指定的项目、剧本路径、修订和范围登记只读输入，实读后核摘要。外部剧本标明只读，不推断版本。已有明确集目时从授权原文逐集核对范围与稳定单元号。
 
 ### N2D-P0B-T02：确认制作范围、规格与授权
 
@@ -42,15 +42,17 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 ### N2D-P0B-T03：规划制作目录与初始文件
 
-按 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 规划目录与配对文件。只在确认的制作根预览 production-project.json、production-state.json，展示已有决定、待决与授权边界。
+按 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 规划目录与配对文件。在确认的制作根预览 production-project.json、production-state.json，按获准集目规划交付目录与独立集档，展示已有决定、待决与授权边界。
 
 ### N2D-P0B-T04：核对剧本输入与制作成果
 
-核剧本版本、只读权限、已有成果及决定适用域。不扫描项目目录猜测替代剧本。发生变化时重做预览。
+核剧本版本、只读权限、已有成果及决定适用域。不扫描项目目录猜测替代剧本。发生变化时重做预览。复核同号跨线及跨集变体的生效位置。
 
 ### N2D-P0B-T05：独立初始化交付
 
 按 references/production-cli.md 的初始化命令核预览，用户确认后才 apply。交付配置、状态、输入、目录和下一入口。仅授权建档可保留待决。恢复按 readiness 补缺后返回原任务，不重问有效决定。
+
+获准开工时必须按 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 核集目，按 references/production-cli.md 的分集建档步骤运行 scripts/audit_contract.py --init。首集也单独建档。回读七节立项包、集档及总索引，未核项保留，回原任务。
 
 ## P10—P14 阶段路由
 
