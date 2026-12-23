@@ -359,7 +359,11 @@ def context(config, workline):
     source = source_view(data, state, workline, script, state["current_phase"])
     bounds = source["scope"]
     lines = script["content"].removeprefix("\ufeff").replace("\r\n","\n").replace("\r","\n").split("\n")
-    if "first_line" not in bounds:
+    # A pre-decision query can inspect its configured input, but conveys no production grant.
+    inspection = (bounds["requested"] == "all" and not any(
+        d["key"] in ("scope", "authorization") for d in state.get("decisions", []))
+        and any(x["reason"] == "USER_DECISION_RECORD_REQUIRED" for x in source["unresolved"]))
+    if "first_line" not in bounds and not inspection:
         script["content"] = ""
     elif bounds["requested"] not in _ALL:
         script["content"] = "\n".join(lines[bounds["first_line"]-1:bounds["last_line"]])
@@ -388,7 +392,10 @@ def context(config, workline):
                     continue
             failures.append(item)
         source["unresolved"] = failures
-    diagnostics.extend(dict(code=x["reason"], evidence=x) for x in source["unresolved"])
+    if inspection:
+        source["status"] = "UNVERIFIED"
+    else:
+        diagnostics.extend(dict(code=x["reason"], evidence=x) for x in source["unresolved"])
     return {"scope": {"project": data["production_project_id"], "workline": workline},
             "script": script, "records": rows, "diagnostics": diagnostics,
             "coverage": {"indexed_records": len(rows), "source": source}}

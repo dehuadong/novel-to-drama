@@ -617,7 +617,8 @@ def _consume_speech(expected, actual, phase, report):
             part = actual[i]
             names = part.get("names", {part.get("speaker")})
             if (item["speaker"] not in names or channel(item["channel"]) != channel(part["channel"]) or
-                    (i > cursor and part.get("shot") != actual[cursor].get("shot"))):
+                    (item.get("shots") and part.get("shot") not in item["shots"]) or
+                    (i > cursor and not item.get("shots") and part.get("shot") != actual[cursor].get("shot"))):
                 break
             combined += part["text"].replace("\n", "")
             if combined == wanted:
@@ -639,7 +640,7 @@ def _consume_speech(expected, actual, phase, report):
 def source_checks(root, data, phase, source, rows):
     """Return the earliest due obligation and its downstream impact for each source location."""
     from production_gate_contract import enrich_envelope
-    from production_video import _ref_points_to
+    from production_video import _ref_points_to, _same_ref_target
     scope = source["scope"]
     wl = scope["workline"]
     due = sorted(p for p in data["scope"]["enabled_phases"] if "P10" <= p <= phase)
@@ -719,7 +720,9 @@ def source_checks(root, data, phase, source, rows):
         board = boards.get(ident)
         if "P11" in due:
             speakers = {x["speaker"] for x in expected}
-            _consume_speech(expected, list(_board_speech(root, board, speakers)), "P11", report)
+            matched = _consume_speech(expected, list(_board_speech(root, board, speakers)), "P11", report)
+            for line, part in matched:
+                line.setdefault("shots", []).append(part["target"])
         key = unit, ident
         if "P12" not in due and "P13" in due:
             for line in expected:
@@ -735,10 +738,13 @@ def source_checks(root, data, phase, source, rows):
                              r["source_locator"]["path"].endswith("/"+unit+"-audio.md") and
                              _ref_points_to(r["payload"]["sound_event_ref"],part["event"])]
                     if (part["owner"] == "post" and (len(posts) != 1 or
-                            posts[0]["payload"]["original_text"] != part["text"])) or (
+                            posts[0]["payload"]["original_text"] != part["text"] or
+                            not _same_ref_target(posts[0]["payload"].get("voice_profile_ref"),
+                                                 part["event"]["payload"].get("voice_profile_ref")))) or (
                             part["owner"] == "generation" and posts):
                         report("P13", "SOURCE_AUDIO_MISMATCH", line, [p["id"] for p in posts])
-        if "P14" in due and unit not in delivered:
+        # An absent package already has a dedicated NO_DELIVERY_MANIFESTS gate.
+        if "P14" in due and delivered and unit not in delivered:
             report("P14", "SOURCE_SCENE_MISSING", scene, sorted(delivered))
     return checks or [dict(id="PRODUCTION-SOURCE-COVERAGE", status="PASS",
                            coverage=dict(scope=scope, scenes=len(assigned), utterances=len(source["utterances"]),

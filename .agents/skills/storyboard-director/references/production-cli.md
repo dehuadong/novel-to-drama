@@ -125,7 +125,7 @@ python "<SKILLS_DIR>/storyboard-director/scripts/audit_contract.py" --init --con
 
 ### N2D-TASK-DELIVERY-AUDIT｜任务开工预算与逐对象核销
 
-先运行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context --config FILE --workline WL`，无登记也从 coverage.source 列出授权内场次和每次发言。登记损坏另修原错误。阶段复验运行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase PHASE --workline WL`。按 PRODUCTION-SOURCE-COVERAGE 的原行、次序、最早责任阶段核实际去向。缺失或错指须修复，未决须补证。没有引用边也须从该段重列下游义务，复查原失败项、同工作线和受影响的后续阶段，回到原任务断点。单条预览不能代替整阶段签收。
+先运行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" project context --config FILE --workline WL`，无登记也从 coverage.source 列出授权内场次和每次发言。尚未登记范围与授权时，配置全稿的只读查询仍可核对输入，coverage.source 保持 UNVERIFIED，不得据此开工或签收。登记损坏另修原错误。阶段复验运行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" check --config FILE --phase PHASE --workline WL`。按 PRODUCTION-SOURCE-COVERAGE 的原行、次序、最早责任阶段核实际去向。缺失或错指须修复，未决须补证。没有引用边也须从该段重列下游义务，复查原失败项、同工作线和受影响的后续阶段，回到原任务断点。单条预览不能代替整阶段签收。
 
 交付任务从直接技能或总控进入都执行以下步骤。先按 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 核工作线、授权、剧本修订和集档。保留阶段原有必读方法与专业命令。单纯查询资料不写项目。
 

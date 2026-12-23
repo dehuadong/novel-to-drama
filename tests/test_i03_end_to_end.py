@@ -667,6 +667,9 @@ class SourceCoverageTests(unittest.TestCase):
         self.assertEqual(check()[0]["status"],"PASS")
         segment=next(r for r in rows if r["kind"]=="generation_segment")
         event=next(r for r in rows if r["id"]=="SE-S01")
+        event["payload"]["shot_ref"]="SC000001-SH0002"
+        self.assertEqual(check()[0]["diagnostic"]["earliest_phase"],"P12")
+        event["payload"]["shot_ref"]="SC000001-SH0001"
         tail=deepcopy(event)
         tail["id"]="PART-B"
         tail["payload"]["original_text"]="来了。"
@@ -697,6 +700,14 @@ class SourceCoverageTests(unittest.TestCase):
         view = context(self.config,WL)
         self.assertEqual(view["script"]["content"],"")
         self.assertEqual(view["coverage"]["source"]["scenes"],[])
+        self.assertEqual(self.checks("P10")[0]["status"],"UNVERIFIED")
+        self.project("甲放杯。")
+        self.state["decisions"] = []
+        self.save()
+        preview = context(self.config,WL)
+        self.assertEqual(preview["script"]["content"],"甲放杯。")
+        self.assertEqual(preview["coverage"]["source"]["status"],"UNVERIFIED")
+        self.assertEqual(preview["coverage"]["source"]["scenes"],[])
         self.assertEqual(self.checks("P10")[0]["status"],"UNVERIFIED")
         self.project("甲放杯。","未定位的场次")
         self.assertEqual(self.checks("P10")[0]["status"],"UNVERIFIED")
