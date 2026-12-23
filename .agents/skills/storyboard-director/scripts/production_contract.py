@@ -132,7 +132,7 @@ def routing(rows, phase, scenes, context, speakers=()):
     return issues, routes
 
 
-def check_record(path, root, wl, state, row, source):
+def check_record(path, root, wl, state, row, source, *, current_job=None):
     from production_compile import compile_registered
     loc, payload = row["source_locator"], row["payload"]
     kind = row["kind"]
@@ -155,7 +155,7 @@ def check_record(path, root, wl, state, row, source):
                "panel": "preview", "previs_prompt": "preview", "utterance": "audio", "edit_link": "audio",
                "bgm_cue": "audio", "delivery_manifest": "package"}.get(kind)
     if command:
-        result, _ = compile_registered(command, path, wl, artifact, row["id"], state_override=state)
+        result, _ = compile_registered(command, path, wl, artifact, row["id"], state_override=state, current_job=current_job)
         audio = result.get("audio_validation")
         if audio and audio.get("status") not in ("OK", "PASS"):
             raise Error("AUDIO_UNVERIFIED", row["id"])
@@ -229,7 +229,8 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
         if result["estimate"]:
             continue
         try:
-            script, detail = check_record(path, root, wl, state, row, source)
+            current = (result["unit"], tid, request) if HORIZONTAL_ID.fullmatch(tid) else None
+            script, detail = check_record(path, root, wl, state, row, source, current_job=current)
             obj.update(script=script, detail=detail, status="CHECKED")
             if detail.get("findings"):
                 result["pending"].append("REVIEW_FINDINGS:" + key)

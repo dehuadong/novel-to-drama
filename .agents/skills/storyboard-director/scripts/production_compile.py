@@ -325,7 +325,7 @@ def image_figures(rows, workline):
     return figures
 
 
-def registered_prompt(source, row, figure=None, *, rows=(), root=None, reviews=None, trail=()):
+def registered_prompt(source, row, figure=None, *, rows=(), root=None, reviews=None, trail=(), project=None, state=None, current_job=None):
     """Use identical block and unresolved-slot rules for release and single-target reads."""
     import re
     from production_records import locator_text
@@ -337,6 +337,9 @@ def registered_prompt(source, row, figure=None, *, rows=(), root=None, reviews=N
         heading = re.match(r"图([0-9]+)", locator["heading"])
         if not heading or heading[1] != str(figure):
             raise ConfigError("IMAGE_FIGURE_MISMATCH", locator["heading"])
+    if row["kind"] == "storyboard":
+        from production_validation import read_storyboard_body
+        return read_storyboard_body(root, project, state, rows, row, source, current_job=current_job)
     prompt, _ = locator_text(source, locator)
     if feed and re.search(r"\[REF:|〔|〕|\{\{.*?\}\}|N2D-RECORD", prompt):
         raise ConfigError("UNRESOLVED_TEMPLATE_SLOT", row["id"])
@@ -362,7 +365,7 @@ def registered_prompt(source, row, figure=None, *, rows=(), root=None, reviews=N
     return prompt
 
 
-def compile_registered(kind, config, workline, artifact, record, *, state_override=None):
+def compile_registered(kind, config, workline, artifact, record, *, state_override=None, current_job=None):
     """Read the frozen, registered professional text directly and keep its registered shape."""
     from pathlib import Path
     from production_project import records, shared_with, build_graph, _declared_refs, is_script_ref
@@ -406,13 +409,23 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
     figure = image_figures(rows, workline).get((artifact, record)) if kind == "image" else None
     from functools import partial
     reviews = {}
-    extract = partial(registered_prompt, rows=rows, root=root, reviews=reviews)
-    prompt = extract(path.read_text(encoding="utf-8"), row, figure)
-    guards = [{"path": str(path), "sha256": row["version"]["sha256"]},
-              {"path": str(machine), "sha256": row["record_sha256"]}]
-    # Guard every registered source, not only the selected prompt, against overwrite.
     from production_state import read_json, script_path
     state = state_override if state_override is not None else read_json(root / data["state_file"])
+    extract = partial(registered_prompt, rows=rows, root=root, reviews=reviews, project=data, state=state, current_job=current_job)
+    prompt = extract(path.read_bytes().decode("utf-8"), row, figure)
+    guards = [{"path": str(path), "sha256": row["version"]["sha256"]},
+              {"path": str(machine), "sha256": row["record_sha256"]}]
+    if kind == "storyboard":
+        from production_project import source_view
+        from production_validation import source_checks
+        from production_records import AuditView
+        unit = state.unit if isinstance(state, AuditView) else None
+        scope = source_view(data, state, workline, script_record, "P11", unit)
+        for check in source_checks(root, data, "P11", scope, rows, only_scene=row["payload"]["scene_id"]):
+            diag = check.get("diagnostic", {})
+            if diag.get("earliest_phase") == "P11" and check["status"] != "PASS":
+                raise ConfigError(diag["code"], diag["detail"], diagnostic=diag)
+    # Guard every registered source, not only the selected prompt, against overwrite.
     for a in state["artifacts"]:
         if a["workline"] != workline and workline not in shared_with(a):
             continue
@@ -505,7 +518,7 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
                             path=inside(root,target["source_locator"]["path"])
                             number = figures.get((ref["artifact_id"], target["id"])) if (
                                 target["kind"] == "image_target" and target["scope"] == row["scope"]) else None
-                            slot["text"] = registered_text(path.read_text(encoding="utf-8"), target, number,
+                            slot["text"] = registered_text(path.read_bytes().decode("utf-8"), target, number,
                                                            extract, locator_text)
         catalog=[]
         for key,slot in grouped.items():

@@ -437,9 +437,12 @@ def image_finding(report, detail, diagnostic):
         issue[key] = diagnostic[key]
 
 
-def replay_requests(text, tasks):
+def replay_requests(text, tasks, current=None):
     """Read only recheck inputs, never an estimate or a prior verdict."""
     requests = {}
+    if current:
+        tid, job = current
+        text += f"\n### {tid} · 复验 · 当前\n复算输入 · " + json.dumps(job)
     for block in text.split("\n### ")[1:]:
         tid, _, kind = block.splitlines()[0].partition(" · ")
         if tid not in tasks or not kind.startswith("复验 · "):
@@ -449,10 +452,68 @@ def replay_requests(text, tasks):
             job = json.loads(line.split(" · ", 1)[1])
             if not isinstance(job, dict) or not isinstance(job.get("context", {}), dict):
                 raise Error("INVALID_TASK_CONTEXT", tid)
-            key = tid, _snapshot(job.get("context", {}))
+            from production_state import HORIZONTAL_ID
+            context = job.get("context", {})
+            if HORIZONTAL_ID.fullmatch(tid):
+                instances = [obj.get("instance_id") for obj in job.get("objects", []) if isinstance(obj, dict)]
+                if any(instances):
+                    context = instances
+            key = tid, _snapshot(context)
             requests.pop(key, None)
             requests[key] = job
     return requests
+
+
+def storyboard_returns(root, data, state, rows, board, *, current_job=None):
+    """Read only this unit's actual design/revision requests. Reviews stay independent."""
+    from production_contract import definitions, select
+    from production_state import HORIZONTAL_ID, HORIZONTAL_KIND, _managed
+    wl = board["scope"]["workline"]
+    loc = board["source_locator"]
+    actual = set()
+    live = _managed(state).get(HORIZONTAL_KIND)
+    if live and live[1]["workline"] == wl and any(
+            ref["artifact_id"] == loc["artifact_id"] for ref in live[1]["source_refs"]):
+        raise Error("STORYBOARD_RETURN_PENDING", live[1]["instance_id"])
+    if not any(d["key"] == "delivery_units" and d["scope"].get("workline") == wl
+               for d in state.get("decisions", [])):
+        return actual
+    units, _ = catalog(data, state, wl)
+    tasks = definitions(["P11"])
+    for uid in units:
+        scoped, _ = select(rows, uid, wl, len(units) == 1)
+        if board not in scoped:
+            continue
+        text = snapshot(safe(root, f"交付/{wl}/分集登记/{uid}.md")) or ""
+        current = current_job[1:] if current_job and current_job[0] == uid else None
+        for (tid, _), job in replay_requests(text, tasks, current).items():
+            if not HORIZONTAL_ID.fullmatch(tid) or tid.endswith("-T03"):
+                continue
+            objects = job.get("objects", [])
+            if not isinstance(objects, list) or not objects or not all(isinstance(o, dict) for o in objects):
+                raise Error("STORYBOARD_RETURN_PENDING", f"{uid} {tid} 缺实际对象")
+            if tid.endswith("-T01") and not any(o.get("kind") == "storyboard" and
+                    any(r["kind"] == "storyboard" and r["id"] == o.get("id") for r in scoped) for o in objects):
+                raise Error("STORYBOARD_RETURN_PENDING", f"{uid} {tid} 场稿未定位")
+            for obj in objects:
+                if obj.get("kind") != "storyboard" or obj.get("id") != board["id"]:
+                    continue
+                from production_resources import task
+                definition = task(tid, context=job.get("context", {}))
+                links = obj.get("returns")
+                instance = obj.get("instance_id")
+                if (not isinstance(instance, str) or not instance.strip()
+                        or obj.get("revision") != board["version"]["revision"]
+                        or obj.get("definition_version") != definition["definition_version"]
+                        or not isinstance(job.get("review"), str) or not job["review"].strip()
+                        or not isinstance(links, list) or not links):
+                    raise Error("STORYBOARD_RETURN_PENDING", f"{tid} {board['id']} {instance}")
+                for link in links:
+                    if not isinstance(link, dict) or not all(isinstance(link.get(k), str) and link[k].strip()
+                                                             for k in ("shot_id", "field", "excerpt")):
+                        raise Error("STORYBOARD_RETURN_PENDING", f"{tid} {instance}")
+                    actual.add((tid, instance, link["shot_id"], link["field"], link["excerpt"]))
+    return actual
 
 
 def replay(report, text, rows, scenes, ctx):
@@ -639,6 +700,9 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
                 continue
             if isinstance(diag, dict) and diag.get("code") == "IMAGE_BODY_INVALID":
                 image_finding(report, diag.get("message", diag.get("detail")), diag)
+                continue
+            if c["id"] == "P11-STORYBOARD-BODY" and c["status"] != "PASS":
+                finding(report, "P11", diag.get("code", c["id"]), diag, c["status"], "storyboard-development")
                 continue
             if c["id"] == "ARTIFACT_PROVENANCE_HEADER":
                 # A document failure belongs only to its actual consuming units.

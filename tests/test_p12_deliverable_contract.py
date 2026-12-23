@@ -241,13 +241,39 @@ def props_md():
 
 
 def board_md():
-    return (
-        "## SC000001｜夜渡茶棚\n\n"
-        "场头：本场空间与初始站位沿用已确认设计。\n"
-        "SC000001-SH0001 林晚：“你总算来了。”\n"
-        "SC000001-SH0002 周砚：“船家说今晚有雨。”\n"
-        "SC000001-SH0002 周砚内心声：“账册不能给他看。”\n"
-    )
+    return """## SC000001｜夜渡茶棚
+导演意图：让等待变成试探，周砚以天气回避账册。
+节拍：林晚等到来人，周砚藏起真实顾虑。
+资产：图1渡口茶棚，图2林晚，图3周砚，图4油纸账簿。
+空间与初始站位：林晚坐木桌西侧，周砚从北门入。
+白模：同轴对话未触发。
+光影基准：北门雨光映在湿砖上。
+声线来源：林晚与周砚的同版声线档案。
+## SC000001-SH0001｜等候
+时间预算：5秒，估算，相位PH1、PH2
+叙事任务：林晚抬眼，观众随她认出来人。
+摄影：中景，35毫米，南侧略低平视，固定保留门口。
+构图：桌沿压低前景，门口人影由虚转实。
+调度：林晚原位转向北门，周砚跨过门槛。
+表演与动作：林晚捏住桌沿，开口时松手，周砚收步。
+光影：北门冷光照亮周砚肩头。
+声音：雨声里脚步停下。
+台词：林晚：“你总算来了。”（对周砚，低声，1至3秒）
+剪辑：周砚收步时切近。
+## SC000001-SH0002｜回避
+时间预算：5秒，估算，相位PH3
+叙事任务：周砚借雨转移话题，留下账册疑问。
+摄影：中近景，50毫米，南侧轴内略低视点，固定观察周砚。
+构图：周砚占右侧，林晚肩部虚在左下。
+调度：周砚走到桌前，避开林晚的视线。
+表演与动作：周砚垂眼，指节压紧油纸，林晚停住手。
+光影：门光沿指节滑过。
+声音：雨声压低，纸面轻响。
+台词：周砚：“船家说今晚有雨。”（对林晚，平声，0至2秒）
+周砚内心声：“账册不能给他看。”（压低，2至4秒）
+剪辑：停在收紧的手上，留一秒静默。
+场出口与衔接：二人隔桌，账册仍在周砚手下。
+"""
 
 
 def config_dict():
@@ -336,13 +362,13 @@ def build(root, *, extra_edit=None):
         "scene_id": "SC000001",
         "ordered_shots": [
             {"shot_id": "SC000001-SH0001", "duration_budget_ms": 5000, "phase_ids": ["PH1", "PH2"],
-             "locator": {"heading": "SC000001｜夜渡茶棚", "block": 0}, "professional_refs": [],
+             "locator": {"heading": "SC000001-SH0001｜等候", "block": 0}, "professional_refs": [],
              "sound_refs": [],
              "camera": {"shot_size": "中景", "equivalent_focal_mm": 35,
                         "angle": "南侧略低平视", "movement": "固定",
                         "purpose": "同时保留门口与林晚的等待"}},
             {"shot_id": "SC000001-SH0002", "duration_budget_ms": 5000, "phase_ids": ["PH3"],
-             "locator": {"heading": "SC000001｜夜渡茶棚", "block": 0}, "professional_refs": [],
+             "locator": {"heading": "SC000001-SH0002｜回避", "block": 0}, "professional_refs": [],
              "sound_refs": [],
              "camera": {"shot_size": "中近景", "equivalent_focal_mm": 50,
                         "angle": "南侧轴内略低视点", "movement": "固定",
@@ -1161,7 +1187,9 @@ def build_white(root):
         data["exit_state"] = entry
         data["white_block_check"] = {"trigger_codes": ["WB07"], "required": True,
                                       "evidence_locator": "BOARD"}
-    _mutate_pair(root, arts["p11-board"], mutate=update_board)
+    _mutate_pair(root, arts["p11-board"], mutate=update_board,
+                 md_text=(root / arts["p11-board"]["path"]).read_text(encoding="utf-8").replace(
+                     "同轴对话未触发", "按用户指定，图5空场与图6入口站位"))
 
     def update_plan(obj):
         obj["records"][0]["data"]["reference_plan"].append({

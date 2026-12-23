@@ -551,6 +551,137 @@ class SourceCoverageTests(unittest.TestCase):
         self.assertEqual(broken["coverage"]["source"]["scenes"][0]["scene_id"],"SC000001")
         self.assertTrue(broken["diagnostics"])
 
+    def test_storyboard_instance_return(self):
+        from test_production_acceptance_gates_728 import user_decision
+        from test_p12_deliverable_contract import _mutate_pair
+        from production_compile import compile_registered
+        from production_resources import task
+        from production_state import ConfigError
+        self.project()
+        uid = "SC000001"
+        self.state["decisions"].append(user_decision("units", "delivery_units",
+            dict(scope="all", units=[dict(id=uid, range="第一场", lines=[1, 4])]),
+            dict(project=self.data["production_project_id"], workline=WL, revision="script-r1")))
+        board = next(a for a in self.state["artifacts"] if a["kind"] == "storyboard")
+        tid = "N2D-P11-BLOCK-T01"
+        ctx = {"spatial_layout": True}
+        version = task(tid, context=ctx)["definition_version"]
+        link = dict(shot_id=uid+"-SH0002", field="调度", excerpt="周砚走到桌前")
+        obj = dict(id="BOARD", kind="storyboard", basis="门至桌", instance_id="walk-1",
+                   revision="r1", definition_version=version, returns=[link])
+        job = dict(context=ctx, objects=[obj], review="保留到桌的动线，让视线回避可见。")
+        ledger = self.root / "交付" / WL / "分集登记" / (uid+".md")
+        ledger.parent.mkdir(parents=True, exist_ok=True)
+        def entry():
+            return f"\n### {tid} · 复验 · 已登记\n复算输入 · " + json.dumps(job) + "\n"
+        def compile_scene(current=None):
+            return compile_registered("storyboard", self.config, WL, "p11-board", "BOARD",
+                                      current_job=current)[0]["prompt"]
+        def add_ref(record):
+            shot = record["records"][0]["data"]["ordered_shots"][1]
+            shot["professional_refs"].append(dict(task_id=tid, instance_id=obj["instance_id"],
+                                                  field=link["field"], excerpt=link["excerpt"]))
+        _mutate_pair(self.root, board, add_ref)
+        self.save()
+        with self.assertRaises(ConfigError):
+            compile_scene()
+        expected = compile_scene((uid, tid, job))
+        original = entry()
+        ledger.write_text(original)
+        self.assertEqual(compile_scene(), expected)
+        obj["instance_id"] = "walk-2"
+        ledger.write_text(original + entry())
+        with self.assertRaises(ConfigError) as caught:
+            compile_scene()
+        self.assertEqual(caught.exception.diagnostic["evidence"]["task"], tid)
+        _mutate_pair(self.root, board, add_ref)
+        self.save()
+        self.assertEqual(compile_scene(), expected)
+        obj["revision"] = "r0"
+        ledger.write_text(original + entry())
+        with self.assertRaises(ConfigError) as caught:
+            compile_scene()
+        self.assertEqual(caught.exception.code, "STORYBOARD_RETURN_PENDING")
+        obj["revision"] = "r1"
+        ledger.write_text(original + entry())
+        self.assertEqual(compile_scene(), expected)
+        self.assertEqual(ledger.read_text(), original + entry())
+
+    def test_storyboard_last_shot_repair(self):
+        from test_p12_deliverable_contract import _mutate_pair
+        from production_compile import compile_registered
+        from production_validation import validate_configured
+        from production_state import ConfigError
+        self.project()
+        self.assertEqual(self.candidate(10, apply=True)[0], 0)
+        self.state = json.loads(self.path.read_text())
+        board = next(a for a in self.state["artifacts"] if a["kind"] == "storyboard")
+        text = (self.root / board["path"]).read_text(encoding="utf-8")
+        def stage():
+            checks = validate_configured(self.config, "production", "P11", WL)["checks"]
+            return next(c for c in checks if c["id"] == "P11-STORYBOARD-BODY")
+        def compile_scene():
+            return compile_registered("storyboard", self.config, WL, "p11-board", "BOARD")[0]["prompt"]
+        import os
+        import shutil
+        install = self.root.parent / "installed"
+        shutil.copytree(ROOT / ".agents/skills", install, ignore=shutil.ignore_patterns("__pycache__"))
+        def isolated():
+            return subprocess.run([sys.executable, str(install / "storyboard-director/scripts/production.py"),
+                "compile", "storyboard", "--config", str(self.config), "--workline", WL,
+                "--artifact", "p11-board", "--record", "BOARD"], cwd=install.parent,
+                env=dict(os.environ, PYTHONPATH="", N2D_REPOSITORY_ROOT=str(install.parent)),
+                capture_output=True, text=True, encoding="utf-8")
+        self.assertIn("场出口与衔接", compile_scene())
+        result = isolated()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["result"]["prompt"], compile_scene())
+        self.assertEqual(stage()["status"], "PASS")
+        _mutate_pair(self.root, board, md_text=text.split("## SC000001-SH0002")[0])
+        self.save()
+        before = self.path.read_bytes()
+        with self.assertRaises(ConfigError) as caught:
+            compile_scene()
+        self.assertEqual(caught.exception.code, "STORYBOARD_BODY_INVALID")
+        invalid = isolated()
+        self.assertNotEqual(invalid.returncode, 0)
+        self.assertIn("STORYBOARD_BODY_INVALID", invalid.stdout + invalid.stderr)
+        failure = stage()["diagnostic"]
+        self.assertEqual(failure["evidence"]["shot"], "SC000001-SH0002")
+        self.assertEqual(failure["field"], "镜序")
+        for staged in (False, True):
+            code, result = self.candidate(11, staged, True)
+            self.assertEqual(code, 1)
+            self.assertIn("P11-STORYBOARD-BODY", str(result))
+            self.assertEqual(self.path.read_bytes(), before)
+        self.manifest = next(a for a in self.state["artifacts"] if a["kind"] == "delivery_manifest")
+        def refresh_manifest(obj):
+            manifest = obj["records"][0]["data"]
+            for refs in [manifest["artifact_refs"], *manifest["coverage"]["target_map"].values()]:
+                for r in refs:
+                    if r["artifact_id"] == "p11-board":
+                        r["sha256"] = board["sha256"]
+        with self.assertRaises(ConfigError) as stale:
+            compile_registered("package", self.config, WL, "p14-delivery", "DELIVERY")
+        self.assertEqual(stale.exception.code, "UNVERIFIED_PROJECT_REFERENCES")
+        _mutate_pair(self.root, self.manifest, refresh_manifest)
+        self.save()
+        with self.assertRaises(ConfigError) as caught:
+            compile_registered("package", self.config, WL, "p14-delivery", "DELIVERY")
+        self.assertEqual(caught.exception.code, "STORYBOARD_BODY_INVALID")
+        _mutate_pair(self.root, board, md_text=text.replace("周砚：“船家说今晚有雨。”", "周砚沉默。"))
+        self.save()
+        with self.assertRaises(ConfigError) as caught:
+            compile_scene()
+        self.assertTrue(caught.exception.code.startswith("SOURCE_SPEECH"))
+        _mutate_pair(self.root, board, md_text=text)
+        _mutate_pair(self.root, self.manifest, refresh_manifest)
+        self.save()
+        self.assertEqual(stage()["status"], "PASS")
+        self.assertIn("账册不能给他看", compile_scene())
+        self.assertEqual(self.checks("P12")[0]["status"], "PASS")
+        self.assertEqual(self.candidate(11, staged=True, apply=True)[0], 0)
+
     def test_source_speech_multiplicity_and_repair(self):
         from test_p12_deliverable_contract import SCRIPT, _mutate_pair
         from production_compile import compile_registered

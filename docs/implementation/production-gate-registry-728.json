@@ -353,6 +353,20 @@
       "required_method": "recheck historical dependency or record authorized exception"
     },
     {
+      "gate_id": "P11-STORYBOARD-BODY",
+      "codes": [
+        "STORYBOARD_BODY_INVALID",
+        "STORYBOARD_RETURN_PENDING"
+      ],
+      "requirement_source": "storyboard-development/references/storyboard-and-state-templates.md#N2D-P11-TPL-SHOT",
+      "responsible_owner": "storyboard-development",
+      "required_method": "逐场比对场头、全部镜号与十栏原文、相位及横向回传，修复后重验原镜与段镜映射",
+      "judgement": "hard",
+      "audit_id": "F6",
+      "implementation": "storyboard-development/scripts/production_storyboard.py::storyboard_body",
+      "tests": "tests/test_production_layout_v2.py::test_complete_scene_body"
+    },
+    {
       "gate_id": "P11-STORYBOARD-DECISION",
       "audit_id": "G-06",
       "codes": [
