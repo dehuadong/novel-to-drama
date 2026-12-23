@@ -2,6 +2,28 @@
   "schema_version": 1,
   "gates": [
     {
+      "gate_id": "PRODUCTION-SOURCE-COVERAGE",
+      "codes": [
+        "SOURCE_AUDIO_MISMATCH",
+        "SOURCE_BOARD_MISSING",
+        "SOURCE_INVENTORY_MISSING",
+        "SOURCE_MAPPING_EVIDENCE",
+        "SOURCE_MAPPING_UNVERIFIED",
+        "SOURCE_SCENE_MISSING",
+        "SOURCE_SCOPE_UNVERIFIED",
+        "SOURCE_SEGMENT_MISSING",
+        "SOURCE_SPAN_CONFLICT",
+        "SOURCE_SPEECH_EXTRA",
+        "SOURCE_SPEECH_MISMATCH",
+        "SOURCE_SPEECH_MISSING",
+        "SOURCE_SPEECH_UNVERIFIED"
+      ],
+      "requirement_source": "storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT",
+      "responsible_owner": "storyboard-director",
+      "required_method": "按获准原稿位置核查最早到期阶段、逐次发言与受影响下游",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P13-M03-MUSIC-COVERAGE",
       "codes": [
         "ANCHOR_COVERAGE"

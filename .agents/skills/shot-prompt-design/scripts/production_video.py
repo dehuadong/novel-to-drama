@@ -1742,31 +1742,51 @@ def _script_quote_spans(text):
     return spans
 
 
-def _script_dialogue_sources(script_text, identities):
-    """Return quoted/unquoted script utterances paired with their local speaker.
+def speech_candidates(text, first_line=1):
+    """Enumerate before resolving names. Keep occurrences, including ambiguous ones."""
+    found, occupied = [], set()
+    def add(prefix, body, start, end, quoted):
+        line = first_line + text.count("\n", 0, start)
+        prefix = re.split(r"[。！？；!;]", prefix)[-1].strip().rstrip("：:").strip()
+        prefix = re.sub(r"^(?:SC\d{6}-SH\d{4}|镜头?\d+)\s*[｜|·：:]?\s*", "", prefix)
+        voice = re.search(r"旁白|画外(?:声|音)|内心(?:声|独白)|独白|\b(?:VO|OS)\b", prefix, re.I)
+        name = re.split(r"[（(，,：: ]|旁白|画外声|画外音|内心声|内心独白|独白|(?:朝|向|对|冲|跟).+说|"
+                        r"走到|低声|抬手|递给|转身|接过|喊道|说道|问道|答道|说$|喊$|问$|答$", prefix)[0]
+        name = name.strip("@【】") or (voice[0] if voice else "")
+        uncertain = (not name or not body.strip() or name in ("场头", "说明", "备注", "注", "场景", "字幕", "动作", "时间", "地点")
+                     or (not quoted and not voice and not re.fullmatch(r"[\w·]{1,10}", name)))
+        found.append((start, dict(first_line=line, last_line=line+body.count("\n"), kind="utterance",
+                                  prefix=prefix, speaker=name, text=body, uncertain=uncertain, quoted=quoted,
+                                  channel=voice[0] if voice else "dialogue")))
+        occupied.update(range(line, line+body.count("\n")+1))
 
-    A raw substring or a name anywhere in the prompt is not source evidence.
-    The speaker comes from the local narration immediately before the quote;
-    an unattributed or wrong-speaker occurrence cannot authenticate dialogue.
-    """
-    if not isinstance(script_text, str) or not script_text.strip():
+    previous = 0
+    for start, end in sorted(_script_quote_spans(text)):
+        prefix = text[max(previous, text.rfind("\n", 0, start)+1):start]
+        add(prefix, text[start+1:end], start, end, True)
+        previous = end+1
+    offset = 0
+    for number, line in enumerate(text.split("\n"), first_line):
+        if number not in occupied:
+            plain = re.match(r"^\s*([^：:]{1,80})[：:]\s*(.+)$", line)
+            if plain:
+                add(plain[1], plain[2], offset, offset+len(line), False)
+        offset += len(line)+1
+    counts = {}
+    result = []
+    for _, item in sorted(found, key=lambda entry: entry[0]):
+        line = item["first_line"]
+        counts[line] = counts.get(line, 0)+1
+        result.append(dict(item, occurrence=counts[line]))
+    return result
+
+
+def _script_dialogue_sources(script_text, identities):
+    """The reverse check still requires an attributable local speaker."""
+    if not isinstance(script_text, str):
         return []
-    found = []
-    for start, end in sorted(_script_quote_spans(script_text)):
-        body = script_text[start + 1:end]
-        line_start = script_text.rfind("\n", 0, start) + 1
-        prefix = script_text[line_start:start]
-        if not re.search(r"[：:]\s*$", prefix):
-            continue
-        found.append((_speaker_at(prefix, identities), body))
-    for line in script_text.splitlines():
-        plain = re.match(r"^\s*(?P<prefix>[^：:]{1,80})[：:]\s*(?P<body>.+?)\s*$", line)
-        if plain is None or re.match(r"^[\"“「『]", plain.group("body")):
-            continue
-        speaker = _speaker_at(plain.group("prefix"), identities)
-        if speaker is not None:
-            found.append((speaker, plain.group("body")))
-    return found
+    return [(_speaker_at(item["prefix"], identities), item["text"])
+            for item in speech_candidates(script_text) if not item["uncertain"]]
 
 
 def _validate_dialogue_source(dialogue_sources, original, speaker_id, event_label):

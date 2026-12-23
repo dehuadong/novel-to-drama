@@ -23,6 +23,8 @@ description: 为当前获准使用的剧本设计人物、场景、道具、静�
 
 ### N2D-P10-T01 资产提取与匹配
 
+开工和签收前必读 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 与本包 N2D-P10-M01。用 project context 列原稿义务，漏项回补后重跑本阶段 check 及受影响下游。
+
 
 输入：storyboard-director 的 P0-B 独立制作配置、当前工作线、获准剧本、本批范围、已有资产及本任务依赖的成果。
 

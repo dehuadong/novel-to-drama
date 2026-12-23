@@ -35,6 +35,8 @@ description: 将已验收的P11导演设计与分镜编译为视频生成提示�
 
 ### N2D-P12-T01｜输入与模型契约、生成段规划
 
+开工和签收前必读 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 与本包 N2D-P12-M02。用 project context 列原稿义务，漏项回补后重跑本阶段 check 及受影响下游。
+
 通过 task --config 读取项目视频模型引用；独立任务可显式传入 context.model_adapter（模型注册标识）。项目接受已登记的显式选择或获授权的 default_execution_path。缺有效路径时处理 NEEDS_DECISION，不得规划生成段。按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 读取统一能力配置、核对来源及冲突；已有实际分镜和明确生成需求时，传入 context.video_requirements，逐项读取 capacity_match 的需求、登记上限、证据及结论后再规划生成段。缺少需求时不虚构值、不将未评估视作满足。已知不足按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的既定模型内调整与复核执行，读取匹配后补装配的责任方法。
 
 调用 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01`、`shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`。先按双格式读取契约读取 `visual-asset-prompt-design` 已确认风格、`storyboard-development` 场头与逐镜导演事实、`audio-editing-design` 前置声线版本和固定锁，再登记并规划生成段。对照 production-project.json 与 production-state.json，按本线 P12 有效范围和版本逐项核 production_requirements 与 production_spec 的 aspect_ratio、medium。默认真人写实也须用户确认，缺失或冲突只回查对应项。按已登记路径读取模型能力，生成段 model_key 必须等于有效确认的已注册模型。显式 segment.model_key 与项目引用不一致时报告 VIDEO_MODEL_CONFLICT，不静默覆盖；未显式指定时继承同一项目配置。编译与审查使用同一有效引用。

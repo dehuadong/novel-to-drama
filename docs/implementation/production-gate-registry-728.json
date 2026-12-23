@@ -4,6 +4,31 @@
   "note": "Current traceability registry for all audit findings addressed under #728; each entry names a runtime gate and real regression tests. Unregistered low-level codes still receive RUNTIME-DIAG-<code> fallback fields through the diagnostic contract.",
   "gates": [
     {
+      "gate_id": "PRODUCTION-SOURCE-COVERAGE",
+      "codes": [
+        "SOURCE_AUDIO_MISMATCH",
+        "SOURCE_BOARD_MISSING",
+        "SOURCE_INVENTORY_MISSING",
+        "SOURCE_MAPPING_EVIDENCE",
+        "SOURCE_MAPPING_UNVERIFIED",
+        "SOURCE_SCENE_MISSING",
+        "SOURCE_SCOPE_UNVERIFIED",
+        "SOURCE_SEGMENT_MISSING",
+        "SOURCE_SPAN_CONFLICT",
+        "SOURCE_SPEECH_EXTRA",
+        "SOURCE_SPEECH_MISMATCH",
+        "SOURCE_SPEECH_MISSING",
+        "SOURCE_SPEECH_UNVERIFIED"
+      ],
+      "requirement_source": "storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT",
+      "responsible_owner": "storyboard-director",
+      "required_method": "按获准原稿位置核查最早到期阶段、逐次发言与受影响下游",
+      "judgement": "hard",
+      "audit_id": "F1",
+      "implementation": "storyboard-director/scripts/production_validation.py::source_checks",
+      "tests": "tests/test_i03_end_to_end.py::test_source_first_missing_scene_and_scope; tests/test_i03_end_to_end.py::test_source_speech_multiplicity_and_repair"
+    },
+    {
       "gate_id": "P13-M03-MUSIC-COVERAGE",
       "audit_id": "G-01",
       "codes": [

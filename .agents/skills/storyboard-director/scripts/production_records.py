@@ -481,6 +481,20 @@ def validate_data(kind, data, record_id=None):
         if (not isinstance(scenes, list) or any(not isinstance(s, str) or not re.fullmatch(SCENE, s) for s in scenes)
                 or len(scenes) != len(set(scenes))):
             fail("INVALID_SCENE_IDS", scenes)
+        spans = data.get("source_spans", [])
+        if not isinstance(spans, list):
+            fail("INVALID_SOURCE_SPAN", spans)
+        end = 0
+        for span in spans:
+            exact(span, "first_line last_line scene_id", "source_spans")
+            first, last = span["first_line"], span["last_line"]
+            if (type(first) is not int or type(last) is not int or not 0 < first <= last
+                    or span["scene_id"] not in scenes):
+                fail("INVALID_SOURCE_SPAN", span)
+        for span in sorted(spans, key=lambda s:s["first_line"]):
+            if span["first_line"] <= end:
+                fail("SOURCE_SPAN_CONFLICT", span)
+            end = span["last_line"]
         scene_unit_map = data.get("scene_unit_map")
         if scene_unit_map is not None:
             if (not isinstance(scene_unit_map, dict) or set(scene_unit_map) != set(scenes)

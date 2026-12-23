@@ -14,6 +14,8 @@ description: 为影视制作设计角色声音基准、逐句配音、环境声�
 
 ## N2D-P13-T01｜角色声音基准与声音对象整理（前置）
 
+开工和签收前必读 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 与本包 N2D-P13-M01。用 project context 列原稿义务，漏项回补后重跑本阶段 check 及受影响下游。
+
 输入是正式剧本与该工作线 P10-T01 已知人物身份/范围、P10-T02 确认风格、P10-T03 人物目标（无人时 inventory 明确零人物）。**不得等待 `storyboard-development` 或 `shot-prompt-design`，不得要求实际人物图或声音样本**。完整读取 `audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M01` 与已确认风格，读取本工作线有效 inventory/style/人物目标，按真实声音对象建立 voice-profiles.md/.json。若 `storyboard-development`/`shot-prompt-design` 已登记本工作线有效基准则继承其版本，不重复问；缺漏先补 T01；`storyboard-development` 新增已确认叙述身份或发现遗漏说话者时回 T01 补该身份，不跳过原台词，不把独立旁白冒充画内人物。
 
 - 基准覆盖工作线内每名实际说话角色（含单句龙套、具名群体中的独立发言人）、已知将说话但当前段暂时静默的角色及独立旁白身份。群体齐声/群众声按统一声音对象与构成登记，不把所有群众捏造为独立说话者。完全无台词的人物无需虚构音色，明确无人声任务；后续剧情首次说话时先补基准。独立旁白不虚构图像资产。声线与外观造型分离，换装不换声；年龄/生理状态导致实质变化时建有依据的声线变体并保持继承。情绪、怒吼、耳语、气喘是逐句状态，不是换声纹。

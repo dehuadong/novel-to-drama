@@ -52,6 +52,7 @@ class ConfiguredValidationTests(unittest.TestCase):
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
         root,config=fixture.root,fixture.config
+        (root/"script.md").write_text("SC000001 甲把手中的杯放到桌上。", encoding="utf-8")
         data=json.loads(config.read_text())
         data["scope"].update(authorization_note="test authorization")
         data["production_spec"]={"format":"short","aspect_ratio":"9:16","medium":"live_action","video_model":{"model_key":"happywan","source":"confirmed",

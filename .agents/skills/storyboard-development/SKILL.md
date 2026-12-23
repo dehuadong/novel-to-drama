@@ -25,6 +25,8 @@ description: 依据获准剧本及P10视觉资产设计导演节拍、空间调�
 
 ### N2D-P11-T01｜场次与节拍
 
+开工和签收前必读 storyboard-director/references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 与本包 N2D-P11-M01。用 project context 列原稿义务，漏项回补后重跑本阶段 check 及受影响下游。
+
 先对照 production-project.json 与 production-state.json，核本工作线获准的只读剧本路径、版本、场次范围和授权。逐项比对 production_spec 的 aspect_ratio、medium 与有效 production_requirements 决定及用户确认依据。真人写实默认值也须用户确认。缺失或冲突时保留已确认项，只请用户裁定受影响项，禁止从剧本、风格或母版推断。
 分镜前核对实际剧本版本、声景与全部说话者的固定声线锁版本（voice-profiles.md 与配对 JSON）。缺失、遗漏或新增已确认叙述身份时调用 `audio-editing-design`（`audio-editing-design/SKILL.md#N2D-P13-T01`），补齐复验后回原场。空镜核声景，不造说话人。
 整场新建必须调用 `director-narrative-design`（`director-narrative-design/SKILL.md#N2D-P11-DIR-T01`），逐项判断八项专业条件，装配完整适用方法。将导演读本、视角与聚焦、信息与悬念、行动节拍、张力、时空、修辞、类型媒介和 VO/OS 的适用结论按 N2D-P11-M01 转成整场目标。局部叙事问题直接交导演叙事专业，不强制整场重做。

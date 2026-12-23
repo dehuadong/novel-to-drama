@@ -45,7 +45,7 @@ def episode_project(case):
     cfg["scope"]["authorization_note"] = "approved"
     save(path, cfg)
     script = root/"script.md"
-    script.write_text(script.read_text().strip()+"\n第二场 甲再放杯，抬眼。", encoding="utf-8")
+    script.write_text("第一场 SC000001：甲放杯后抬眼。\n第二场 SC000002：甲再放杯，抬眼。", encoding="utf-8")
     data["artifact_refs"][0]["sha256"] = hashlib.sha256(script.read_bytes()).hexdigest()
     state["decisions"].append(user_decision("boards", "storyboard_artifact", False,
                               dict(project="demo", workline=WL, phase="P11")))
@@ -359,3 +359,46 @@ class AuditTests(unittest.TestCase):
         self.assertEqual(check["owner"],"ai-production-prompt-development")
         self.assertIn("BOUNDARY_PAIR_MISSING",str(check["detail"]))
         self.assertEqual((self.first.read_bytes(),state_path.read_bytes()),before)
+
+    def test_source_restores_deleted_episode_without_downstream_edges(self):
+        from production_validation import validate_configured, phase_acceptance_failures
+        self.complete()
+        self.join(self.cross)
+        state_path = self.root/"production-state.json"
+        state = read(state_path)
+        inventory = next(a for a in state["artifacts"] if a["kind"] == "asset_inventory")
+        file = self.root/inventory["record_path"]
+        original = {p:p.read_bytes() for p in (state_path, file, self.second)}
+        self.second.unlink()
+        for item in state["artifacts"]:
+            if "EP0002" in item["path"]:
+                for key in ("path", "record_path"):
+                    target = self.root/item[key]
+                    original[target] = target.read_bytes()
+                    target.unlink()
+        state["artifacts"] = [a for a in state["artifacts"] if "EP0002" not in a["path"]]
+        obj = read(file)
+        inv = obj["records"][0]["data"]
+        inv["scene_unit_map"].pop("SC000002")
+        for field in ("unit_ids","scene_ids","white_block_checks"):
+            inv[field].pop()
+        save(file,obj)
+        inventory["record_sha256"] = hashlib.sha256(file.read_bytes()).hexdigest()
+        for phase in state["phases"]:
+            phase.update(lifecycle="pending",review_status="not_started")
+        save(state_path,state)
+        for phase in ("P10","P14"):
+            checks = validate_configured(self.path,"production",phase,WL)["checks"]
+            gap = next(c["diagnostic"] for c in checks if c["id"]=="PRODUCTION-SOURCE-COVERAGE")
+            self.assertEqual(gap["code"],"SOURCE_SCENE_MISSING")
+            self.assertEqual(gap["location"]["unit"],"EP0002")
+            self.assertEqual(gap["earliest_phase"],"P10")
+            self.assertIn("P14",gap["affected"])
+        self.assertIn("SOURCE_SCENE_MISSING",str(phase_acceptance_failures(self.path,read(self.path),state,"P10")))
+        self.assertIn("SOURCE_SCENE_MISSING",str(audit.audit(self.path)))
+        for path, content in original.items():
+            path.write_bytes(content)
+        for phase in ("P10","P11","P12","P13","P14"):
+            checks = validate_configured(self.path,"production",phase,WL)["checks"]
+            self.assertEqual([c["status"] for c in checks if c["id"]=="PRODUCTION-SOURCE-COVERAGE"],["PASS"])
+        self.assertEqual(audit.audit(self.path)["exit"],0)

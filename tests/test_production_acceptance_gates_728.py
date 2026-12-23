@@ -222,6 +222,8 @@ class AcceptanceTransitionTests(unittest.TestCase):
         self.assertEqual(json.loads(state_path.read_text(encoding='utf-8'))['phases'][0]['lifecycle'], 'pending')
 
     def authorized_project(self, fixture):
+        # These acceptance tests publish a silent cup action and its panel/state changes.
+        (fixture.root / "script.md").write_text("SC000001 甲把手中的杯放到桌上。", encoding="utf-8")
         data = json.loads(fixture.config.read_text(encoding='utf-8'))
         data['scope']['authorization_note'] = 'test authorization'
         data['production_spec'] = {'format': 'short', 'aspect_ratio': '9:16', 'medium': 'live_action'}
