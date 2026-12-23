@@ -342,7 +342,10 @@ def storyboard_body_checks(root, data, state, wl, rows):
                 unit, _ = plan_boards(rows, row["scope"], row["payload"]["scene_id"])
                 duties = {sid: board_duties(data, state, wl, unit, seg, boards)
                           for sid,seg in plan["segments"].items()}
+                from production_preview import panel_delivery
+                manifest = panel_delivery(root, boards, plan, duties, rows, state.get("decisions", []))
                 checks.append(dict(id="BOARD-PLAN", status="PASS", duties=duties, segments=list(plan["segments"]),
+                                   unit=unit, manifest=manifest,
                                    narrative_ms=plan["narrative_ms"], entries=plan["entries"]))
                 for notice in plan["notices"]:
                     checks.append(dict(id="BOARD-PLAN", status="WARN", diagnostic=notice))
@@ -356,6 +359,9 @@ def storyboard_body_checks(root, data, state, wl, rows):
 def storyboard_acceptance_checks(data, state, workline, rows):
     """Check the recorded P11 delivery decision and per-kind panel scope coverage."""
     from production_decisions import decision_for, phase_scope
+    # Unit/segment obligations are evaluated in the body pass, including absent files.
+    planned = any(r.get("kind") == "storyboard" and "segment_plan" in r["payload"]
+                  and r["scope"]["workline"] == workline for r in rows)
     target = phase_scope(data, state, "P11", workline)
     decisions = state.get("decisions", [])
     decision = decision_for(decisions, "storyboard_artifact", target)
@@ -382,6 +388,10 @@ def storyboard_acceptance_checks(data, state, workline, rows):
                                 "detail": "storyboard_artifact decision value must be a boolean or boolean-bearing object"}}]
     panel_artifacts = [artifact for artifact in state.get("artifacts", [])
                        if artifact.get("workline") == workline and artifact.get("kind") == "storyboard_panels"]
+    if planned:
+        automatic = {"production", "story_deduction", "manual_previs"}
+        from production_records import panel_selection_kind
+        panel_artifacts = [a for a in panel_artifacts if panel_selection_kind(a["path"]) not in automatic]
     if choice is False:
         if panel_artifacts:
             return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
@@ -406,6 +416,11 @@ def storyboard_acceptance_checks(data, state, workline, rows):
             return [{"id": "STORYBOARD_DELIVERY_DECISION", "status": "FAIL",
                      "diagnostic": {"code": "STORYBOARD_DECISION_INVALID",
                                     "detail": "selections[%d] has an invalid selection kind or scope_refs" % index}}]
+        if planned and kind in automatic:
+            if kind == "manual_previs":
+                return [dict(id="PANEL_COVERAGE_SCOPE", status="FAIL",
+                             diagnostic=dict(code="PANEL_HISTORY_ONLY", detail="人工预演附件仅供历史查阅"))]
+            continue
         expected[(kind, refs)] = expected.get((kind, refs), 0) + 1
     checks = []
     rows_by_artifact = {}

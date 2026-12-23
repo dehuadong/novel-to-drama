@@ -221,3 +221,338 @@ class TypedPanelFileTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+def production_pair(root, segments, images):
+    from test_production_layout_v2 import ref
+    from test_p12_deliverable_contract import _mutate_pair
+    cells, layouts, sections, refs = [], [], [], []
+    for seg in segments:
+        sid = seg["id"]
+        heading = sid + "｜放杯"
+        ids = []
+        count = len(seg["spans"])
+        columns = min(count, 4)
+        height = (count + columns - 1) // columns
+        sections.append(f"## {heading}\n{count}镜{count}格，图2甲与图4茶杯，{seg['revision']}。"
+                        f"{seg['entry']}至{seg['exit']}。\n```text\n"
+                        f"16:9 横版纯白 #FFFFFF，纯黑极细线，{height}行{columns}列，从左到右、从上到下。"
+                        "人物居左，桌面在右，侧面固定中景，杯与手无遮挡，单格竖幅。")
+        for i, span in enumerate(seg["spans"], 1):
+            key = span["shot_ref"]
+            ident = f"GRID-{len(cells)+1}"
+            ids.append(ident)
+            refs.append(dict(kind="shot", id=key))
+            cell = panel(ident, "production", refs[-1:], shot=key, phases=span["phase_refs"])
+            cell["data"].update(cell=i, segment_id=sid, occurrences=[span])
+            cell["locator"] = dict(heading=heading, block=1)
+            cell["uses"] = [ref("p11-storyboard", "BOARD-001", seg["revision"])]
+            sections.append(f"第{i}格：{images[len(cells)]}")
+            cells.append(cell)
+        sections.append("无灰洗、无色彩、无排线阴影、无渐变、无泛黄纹理、无对话框、无文字、无数字、无箭头、无标签、无水印。\n```\n")
+        layouts.append(dict(segment_id=sid, revision=seg["revision"], decision_ref="D",
+                            rows=height, columns=columns, panels=ids))
+    declaration = coverage("production", refs)
+    declaration["id"] = "GRID-COVERAGE"
+    declaration["locator"] = dict(heading="覆盖", block=0)
+    declaration["data"].update(basis="user_confirmed", decision_ref="D", segments=layouts)
+    art = pair(root, "P11", "storyboard_panels", "grids", "panels/SC000001/production.md",
+               [declaration, *cells])
+    header = (root/art["path"]).read_text(encoding="utf-8").split("## 覆盖")[0]
+    _mutate_pair(root, art, md_text=header+"## 覆盖\n逐段全镜。\n"+"\n".join(sections))
+    return art
+
+
+class PlannedPanels(unittest.TestCase):
+    images = [
+        "甲在桌左，右手持杯停在胸前", "甲看向门外，腕部停住", "指节收紧，杯口向内倾",
+        "甲收回目光落到桌沿", "右肘离开身侧", "手腕带杯越过桌沿", "杯底贴近桌面尚留空隙",
+        "杯底触桌，拇指仍压杯沿",
+        "杯立稳，食指弯在杯壁", "甲拇指稍抬", "甲食指向外松开", "杯身向右微倾",
+        "甲伸指抵住杯沿", "杯底重新贴稳桌面", "食指离杯，掌心仍悬在杯旁",
+        "甲低头凝视杯中水纹", "水纹映出门框", "水面平静，甲手指微缩", "掌心转向自己",
+        "甲视线从杯口挪向窗边", "甲手背擦过桌沿", "手收回半途停在桌角", "甲再看一眼杯子",
+        "手指蜷入掌心", "右手退至身侧，杯留在原位", "甲转头望门，双手离杯，杯稳立桌面"]
+
+    def setUp(self):
+        import json
+        from copy import deepcopy
+        from test_production_acceptance_gates_728 import AcceptanceTransitionTests, user_decision
+        from test_n2d_p12_integration import with_intents
+        from test_p12_deliverable_contract import _mutate_pair
+        case = AcceptanceTransitionTests()
+        self.addCleanup(case.doCleanups)
+        fixture = self.fixture = case.fixture()
+        self.data, self.state = case.authorized_project(fixture)
+        self.root = fixture.root
+        self.state["phases"][0].update(lifecycle="accepted", review_status="accepted")
+        self.state["phases"][1]["revision"] = "r2"
+        b = board_record()
+        b["id"] = "BOARD-001"
+        source = self.source = pair(self.root, "P11", "storyboard", "p11-storyboard",
+                                    "SC000001.md", [b], revision="story-r2")
+        self.state["artifacts"] = [a for a in self.state["artifacts"] if a["kind"] != "storyboard"] + [source]
+        data = b["data"]
+        data["story_deduction"] = dict(trigger="非触发", reason="单人静默放杯，无关系转折")
+        original = data["ordered_shots"][0]
+        seed = data["segment_plan"][0]
+        data.update(ordered_shots=[], segment_plan=[])
+        text = (self.root/source["path"]).read_text(encoding="utf-8").split("段意图 ")[0]
+        for i, count in enumerate((8, 7, 11), 1):
+            seg = deepcopy(seed)
+            seg.update(id=f"SEG{i:06}", order=i, spans=[], handoff="保持杯和桌的相对位置",
+                       entry=["手持杯","杯底触桌未松手","食指已离杯"][i-1],
+                       exit=["杯底触桌未松手","食指已离杯","杯留桌面"][i-1])
+            for _ in range(count):
+                n = len(data["ordered_shots"])+1
+                key = f"SC000001-SH{n:04}"
+                shot = dict(original, shot_id=key, locator=dict(heading=key, block=0),
+                            duration_budget_ms=1000, phase_ids=[f"PHASE-{n}"])
+                data["ordered_shots"].append(shot)
+                seg["spans"].append(dict(shot_ref=key, start_ms=0, end_ms=1000, phase_refs=shot["phase_ids"]))
+                text += f"""## {key}
+时间预算：1秒，估算，相位PHASE-{n}
+叙事任务：{self.images[n-1]}，显出犹豫。
+摄影：固定平视中景，50mm。
+构图：杯居右下，手指无遮挡。
+调度：甲在桌左。
+表演与动作：{self.images[n-1]}。
+光影：侧窗光照亮杯沿。
+声音：室内底噪。
+台词：无
+剪辑：动作结束切出。
+"""
+            for link in seg["intents"].values():
+                link["shot_ref"] = key
+            data["segment_plan"].append(seg)
+        self.segments = data["segment_plan"]
+        text = with_intents(text+"场出口与衔接：杯留桌上。\n", self.segments)
+        _mutate_pair(self.root, source, lambda o: o.update(records=[b]), text)
+        self.board = production_pair(self.root, self.segments, self.images)
+        self.state["artifacts"].append(self.board)
+        # A user selection of only the first shot cannot shrink the planned scope.
+        self.state["decisions"].append(user_decision("D","storyboard_artifact", dict(
+            storyboard_artifact=True, basis="user_confirmed", selections=[dict(selection_kind="production",
+            scope_refs=[dict(kind="shot", id="SC000001-SH0001")])]),
+            dict(project="demo", workline="line-a", phase="P11", revision="r2")))
+        self.save()
+
+    def save(self):
+        import json
+        (self.root/"production-state.json").write_text(json.dumps(self.state), encoding="utf-8")
+
+    def compile(self, ident="GRID-1"):
+        from production_compile import compile_registered
+        return compile_registered("preview", self.fixture.config, "line-a", "grids", ident)[0]
+
+    def checks(self):
+        from production_validation import validate_configured
+        return validate_configured(self.fixture.config, "production", "P11", "line-a")["checks"]
+
+    def test_three_sheets(self):
+        from production_compile import consume_plan
+        from production_project import records
+        from test_production_layout_v2 import ref
+        checks = self.checks()
+        self.assertFalse([c for c in checks if c["status"] != "PASS"])
+        manifest = next(c["manifest"] for c in checks if c["id"] == "BOARD-PLAN")
+        self.assertEqual([s["count"] for s in manifest["production"]], [8,7,11])
+        data, _, rows, _ = records(self.fixture.config, "line-a")
+        source = ref("p11-storyboard", "BOARD-001", "story-r2")
+        for sheet in manifest["production"]:
+            result = self.compile(sheet["panels"][0])
+            self.assertEqual(result["panel_delivery"], manifest)
+            actual = [next(r["payload"] for r in rows if r["id"] == pid) for pid in sheet["panels"]]
+            spans = [dict(shot_ref=s["shot_ref"], phase_refs=s["phase_refs"],
+                          source_interval=dict(start_ms=s["start_ms"], end_ms=s["end_ms"]))
+                     for p in actual for s in p["occurrences"]]
+            video = dict(entry_state_ref=source, exit_state_ref=source, plan_revision="story-r2", ordered_spans=spans)
+            consume_plan(video, sheet["segment_id"], source["scope"], data, self.state, rows)
+            spans.reverse()
+            with self.assertRaises(ConfigError):
+                consume_plan(video, sheet["segment_id"], source["scope"], data, self.state, rows)
+        self.assertIn("杯底触桌，拇指仍压杯沿", self.compile()["prompt"])
+        self.assertNotIn("食指离杯", self.compile()["prompt"])
+
+    def change(self, artifact, mutate=None, text=None):
+        from test_p12_deliverable_contract import _mutate_pair
+        _mutate_pair(self.root, artifact, mutate, text)
+        self.save()
+
+    def test_loss_reorder_and_restore(self):
+        import json
+        from copy import deepcopy
+        original = json.loads((self.root/self.board["record_path"]).read_text(encoding="utf-8"))["records"]
+        doc = (self.root/self.board["path"]).read_text(encoding="utf-8")
+        def submit(records, text=doc):
+            self.change(self.board, lambda obj: obj.update(records=records), text)
+        for case in ("first_only","omit_sheet","reorder","stale_interval","shared","wrong_kind","stale_revision",
+                     "dropped_line","placeholder","wrong_style","duplicate","cut"):
+            with self.subTest(case=case):
+                rows, text = deepcopy(original), doc
+                layouts = rows[0]["data"]["segments"]
+                if case == "first_only":
+                    del rows[2:9]
+                    layouts[0]["panels"] = ["GRID-1"]
+                    rows[0]["data"]["scope_refs"][1:8] = []
+                elif case == "omit_sheet":
+                    del rows[9:16]
+                    del layouts[1]
+                    del rows[0]["data"]["scope_refs"][8:15]
+                elif case == "reorder":
+                    rows[1], rows[2] = rows[2], rows[1]
+                elif case == "stale_interval":
+                    rows[1]["data"]["occurrences"][0]["end_ms"] = 950
+                elif case == "shared":
+                    for row in rows[9:16]:
+                        row["locator"] = rows[1]["locator"]
+                elif case == "wrong_kind":
+                    rows[1]["data"]["selection_kind"] = "story_deduction"
+                elif case == "stale_revision":
+                    layouts[1]["revision"] = "story-r1"
+                elif case == "dropped_line":
+                    text = text.replace("第8格：", "备注：")
+                elif case == "placeholder":
+                    text = text.replace(self.images[7], "待补")
+                elif case == "wrong_style":
+                    text = text.replace("纯黑极细线", "彩色厚涂")
+                elif case == "duplicate":
+                    text = text.replace(self.images[7], self.images[6])
+                else:
+                    rows[1]["data"]["creates_cut"] = True
+                submit(rows, text)
+                with self.assertRaises(ConfigError):
+                    self.compile()
+                submit(original)
+                self.assertEqual(len(self.compile()["panel_delivery"]["production"]), 3)
+
+    def test_no_sheets_and_disabled(self):
+        self.state["artifacts"].remove(self.board)
+        self.save()
+        self.assertIn("PANEL_DELIVERY_INVALID", [c.get("diagnostic", {}).get("code") for c in self.checks()])
+        self.state["decisions"][-1]["value"] = False
+        self.save()
+        checks = self.checks()
+        self.assertFalse([c for c in checks if c["status"] != "PASS"])
+        plan = next(c for c in checks if c["id"] == "BOARD-PLAN")
+        self.assertEqual(len(plan["manifest"]["exemptions"]), 3)
+        self.assertTrue(all(d["final_previs"] for d in plan["duties"].values()))
+
+    def test_merge_requires_two_ordered_beats(self):
+        from copy import deepcopy
+        import json
+        rows = json.loads((self.root/self.board["record_path"]).read_text(encoding="utf-8"))["records"]
+        text = (self.root/self.board["path"]).read_text(encoding="utf-8")
+        first = rows[0]["data"]["segments"][0]
+        first["panels"].pop()
+        combined = rows[7]["data"]
+        other = rows.pop(8)["data"]
+        for k in ("phase_refs", "source_refs", "occurrences"):
+            combined[k].extend(other[k])
+        text = text.replace("8镜8格", "8镜7格").replace("尚留空隙\n第8格：", "而后")
+        def submit():
+            self.change(self.board, lambda obj: obj.update(records=rows), text)
+        submit()
+        with self.assertRaisesRegex(ConfigError, "合格"):
+            self.compile()
+        combined["merge_reason"] = "同侧固定中景，连续落杯，以杯底接触桌面、拇指未放为判断点"
+        submit()
+        sheet = self.compile()["panel_delivery"]["production"][0]
+        self.assertEqual((sheet["shots"],sheet["count"]), (8,7))
+        combined["occurrences"].pop()
+        submit()
+        with self.assertRaises(ConfigError):
+            self.compile()
+
+    def test_story_grid(self):
+        from test_production_layout_v2 import ref
+        def trigger(obj):
+            obj["records"][0]["data"]["story_deduction"] = dict(trigger="重场",reason="放杯后迟疑，决定离开")
+        self.change(self.source, trigger)
+        with self.assertRaisesRegex(ConfigError, "story_deduction"):
+            self.compile()
+        for stages, width, picks in [
+            ("建立 触发 转折 结果",2,[0,3,7,25]),
+            ("建立 触发 行动 受阻 转折 结果",3,[0,3,7,11,14,25]),
+            ("空间 建立 触发 行动 对抗 强化 转折 结果 余波",3,[0,1,3,6,11,12,14,24,25])]:
+            beats = [dict(kind="beat", id=f"BEAT-{n}") for n in (1,2)]
+            declaration = coverage("story_deduction", beats)
+            declaration["id"] = "STORY-COVER"
+            declaration["data"].update(rows=len(picks)//width, columns=width, basis="user_confirmed",decision_ref="D")
+            lines = [f"## 剧情\n```text\n{len(picks)//width}行{width}列，甲在桌左，左侧窗光，始终只有一只杯。"]
+            cells = []
+            for i,(stage,n) in enumerate(zip(stages.split(),picks),1):
+                c = panel(f"BEAT-CELL-{i}", "story_deduction", [beats[int(n>=7)]], shot=f"SC000001-SH{n+1:04}")
+                c["locator"] = dict(heading="剧情",block=1)
+                c["data"].update(cell=i, stage=stage)
+                c["uses"] = [ref("p11-storyboard", "BOARD-001","story-r2")]
+                cells.append(c)
+                lines.append(f"第{i}格："+self.images[n])
+            art = pair(self.root,"P11","storyboard_panels","story","panels/SC000001/story_deduction.md",
+                       [declaration,*cells])
+            self.state["artifacts"].append(art)
+            text = (self.root/art["path"]).read_text(encoding="utf-8").split("## 剧情")[0]
+            self.change(art, text=text+"\n".join(lines+["```\n"]))
+            self.assertEqual(self.compile()["panel_delivery"]["story_deduction"][0]["count"],len(picks))
+            self.change(art,lambda o:o["records"][2]["data"].update(stage="结果"))
+            with self.assertRaisesRegex(ConfigError, "因果"):
+                self.compile()
+            self.state["artifacts"].remove(art)
+
+    def test_replay_and_repair(self):
+        import json
+        from audit_contract import initialize, audit
+        from production_contract import execute
+        from test_production_acceptance_gates_728 import user_decision
+        unit, wl = "SC000001", "line-a"
+        args = self.fixture.config, wl, unit
+        model = dict(model_key="seedance25", source="confirmed")
+        self.data["production_spec"]["video_model"] = dict(model,decision_id="video_model")
+        self.fixture.config.write_text(json.dumps(self.data),encoding="utf-8")
+        self.state["decisions"].extend([
+            user_decision("video_model","video_model",model,dict(project="demo")),
+            user_decision("units","delivery_units",dict(scope="all",units=[dict(id=unit,range="all")]),
+                          dict(project="demo",workline=wl,revision="script-r1"))])
+        self.save()
+        initialize(*args, True, initialize(*args)["preview_id"])
+        for tid in ("N2D-P11-T04","N2D-P11-T05"):
+            req = (*args,tid,"P11",dict(speakers=[],budget=dict(limit=500000,reserve=100,output=100)),False)
+            job = execute(*req)
+            self.assertFalse(job["failures"] or job["pending"], job.get("failures"))
+            self.assertEqual(len(job["panel_manifest"][0]["production"]),3)
+            execute(*req,True,job["preview_id"])
+        ledger = self.root/"交付/line-a/分集登记/SC000001.md"
+        before = ledger.read_bytes()
+        self.assertIn("SEG000003",before.decode())
+        def replay():
+            report = audit(*args,"P11")["reports"][0]
+            self.assertEqual(ledger.read_bytes(),before)
+            self.assertEqual([t["task"] for t in report["tasks"] if any(
+                m["id"]=="n2d-p11-m08" for m in t["methods"])],["N2D-P11-T04","N2D-P11-T05"])
+            return [i["code"] for i in report["issues"] if i["code"]!="TASK_REPLAY_REQUIRED"]
+        self.assertEqual(replay(),[])
+        original = (self.root/self.board["path"]).read_text(encoding="utf-8")
+        self.change(self.board,text=original.replace(self.images[7],"待补"))
+        self.assertIn("PANEL_DELIVERY_INVALID",replay())
+        self.change(self.board,text=original)
+        self.assertEqual(replay(),[])
+
+    def test_installed_methods(self):
+        import shutil
+        from production_resources import task, skills_dir
+        for name in ("storyboard-director","storyboard-development","visual-asset-prompt-design"):
+            shutil.copytree(skills_dir()/name, self.root/"skills"/name)
+        def read(tid, enabled):
+            return {r["id"]:r["content"] for r in task(tid, root=self.root,
+                    context=dict(storyboard_artifact=enabled))["resources"]}
+        for tid in ("N2D-P11-T04","N2D-P11-T05"):
+            self.assertNotIn("n2d-p11-m08",read(tid, False))
+            body = read(tid,True)["n2d-p11-m08"]
+            for label in ("CLEAN_GRID","逐镜线稿卡","动作专项预演","历史只读","第1格"):
+                self.assertIn(label,body)
+            doc = self.root/"skills/storyboard-development/references/storyboard-and-previs.md"
+            original = doc.read_bytes()
+            doc.unlink()
+            with self.assertRaises(ConfigError):
+                read(tid,True)
+            doc.write_bytes(original)
+            self.assertEqual(read(tid,True)["n2d-p11-m08"],body)

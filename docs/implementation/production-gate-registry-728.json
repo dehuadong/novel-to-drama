@@ -409,6 +409,20 @@
       "tests": "tests/test_production_layout_v2.py::test_complete_scene_body"
     },
     {
+      "gate_id": "P11-PANEL-DELIVERY",
+      "codes": [
+        "PANEL_DELIVERY_INVALID",
+        "PANEL_HISTORY_ONLY"
+      ],
+      "requirement_source": "storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08",
+      "responsible_owner": "storyboard-development",
+      "required_method": "按段计划核对逐格画面、相位与入口，按场复验剧情格。回原段补齐正文和映射，复查邻缝再交接。",
+      "judgement": "hard",
+      "audit_id": "E09",
+      "implementation": "storyboard-development/scripts/production_preview.py::panel_delivery",
+      "tests": "tests/test_p11_panel_delivery_files.py::test_three_sheets"
+    },
+    {
       "gate_id": "P11-STORYBOARD-DECISION",
       "audit_id": "G-06",
       "codes": [

@@ -896,9 +896,18 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
         board = boards.get((artifact["workline"], scene))
         if board is None:
             fail("PANEL_STORYBOARD_MISSING", artifact["path"])
-        shots = {shot["shot_id"] for shot in board["ordered_shots"]}
+        # A cross-scene sheet lives only under the first scene. Extend its
+        # lookup solely through explicit spans of plans owned by that scene.
+        local_shots = list(board["ordered_shots"])
+        if panel_selection_kind(artifact["path"]) == "production":
+            foreign = {span.get("shot_ref") for seg in board.get("segment_plan", []) if isinstance(seg, dict)
+                       for span in seg.get("spans", []) if isinstance(span, dict) and span.get("board_ref")}
+            for (wl, sc), other in boards.items():
+                if wl == artifact["workline"] and sc != scene:
+                    local_shots.extend(sh for sh in other["ordered_shots"] if sh["shot_id"] in foreign)
+        shots = {shot["shot_id"] for shot in local_shots}
         phase_owners = {}
-        for shot in board["ordered_shots"]:
+        for shot in local_shots:
             for phase_id in shot["phase_ids"]:
                 if isinstance(phase_id, str):
                     phase_owners.setdefault(phase_id, set()).add(shot["shot_id"])
@@ -1474,6 +1483,11 @@ def publish_pairs(config_path, new, staging, apply=False):
         authorize_accepted_changes(old, new)
         old_by = {(a["workline"], a["artifact_id"]): a for a in old["artifacts"]}
         new_by = {(a["workline"], a["artifact_id"]): a for a in new["artifacts"]}
+        for key in old_by.keys() | new_by.keys():
+            if (old_by.get(key) != new_by.get(key) and any(
+                    panel_selection_kind(items[key]["path"]) == "manual_previs"
+                    for items in (old_by, new_by) if key in items)):
+                fail("PANEL_HISTORY_ONLY", key)
         if set(old_by) - set(new_by):
             fail("ARTIFACT_REMOVAL_UNAUTHORIZED", "retain identities")
         changed = [a for k, a in new_by.items() if a != old_by.get(k)]

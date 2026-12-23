@@ -61,12 +61,12 @@ P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格
 | 人读目录 | 固定文件 |
 |---|---|
 | P10-assets/WL | inventory.md、style.md、characters/protagonists.md、characters/recurring-supporting.md、characters/episodic-characters.md、characters/ensembles.md、characters/extras.md、scenes.md、props.md、static-vfx.md、white-blocks.md |
-| P11-storyboards/WL | SC000001.md；面板按 selection_kind 分为 panels/<SC>/production.md、panels/<SC>/story_deduction.md、panels/<SC>/manual_previs.md、panels/<SC>/line_art.md、panels/<SC>/action_previs.md（只建所选类型）；审查 reviews/SC000001.md |
+| P11-storyboards/WL | SC000001.md；面板按 selection_kind 分为 panels/<SC>/production.md、panels/<SC>/story_deduction.md、panels/<SC>/manual_previs.md、panels/<SC>/line_art.md、panels/<SC>/action_previs.md（manual_previs 仅查历史）；审查 reviews/SC000001.md |
 | P12-video-prompts/WL | UNIT-video.md、UNIT-wiring.md、UNIT-previs.md |
 | P13-audio-prompts/WL | voice-profiles.md、UNIT-audio.md |
 | P14-delivery/WL | delivery.md、review.md |
 
-`storyboard-development` 面板五类按 `selection_kind` 各成独立 MD/JSON 对：`P11-storyboards/<WL>/panels/<SC>/<selection_kind>.md` 与 `records/<WL>/P11/panels/<SC>/<selection_kind>.json`，`<selection_kind>` 仅取 `production`、`story_deduction`、`manual_previs`、`line_art`、`action_previs`；只建已确认类型。旧 `panels/<SC>.md` 不再作为正式或兼容输入，不自动迁移；需继续生产时按类型布局重建。每格一条 panel 记录；每文件恰一条 `panel_coverage`（同 artifact 的 JSON records，非新文件），`selection_kind` 与文件一致，`scope_refs` 为已确认必须覆盖的精确目标，同文件 `panel.source_refs` 并集须覆盖全部 `scope_refs`。`scope_refs` 按类型自身单位（镜头、节拍或相位），不设固定全镜或全场节拍数量。
+`storyboard-development` 面板五类按 `selection_kind` 各成独立 MD/JSON 对：`P11-storyboards/<WL>/panels/<SC>/<selection_kind>.md` 与 `records/<WL>/P11/panels/<SC>/<selection_kind>.json`，`<selection_kind>` 仅取 `production`、`story_deduction`、`manual_previs`、`line_art`、`action_previs`；人工预演附件仅查历史，其他按有效选择和应交范围建立。旧 `panels/<SC>.md` 不再作为正式或兼容输入，不自动迁移；需继续生产时按类型布局重建。每格一条 panel 记录；每文件恰一条 `panel_coverage`（同 artifact 的 JSON records，非新文件），`selection_kind` 与文件一致，`scope_refs` 为已确认必须覆盖的精确目标，同文件 `panel.source_refs` 并集须覆盖全部 `scope_refs`。`scope_refs` 按类型自身单位（镜头、节拍或相位），生产板覆盖实际段全部镜头，剧情格逐场核销，专项可按确认范围局部交付。
 
 `panel_coverage.decision_ref` 必须指向当前 P11 的 `storyboard_artifact` 用户决策 `decision_id`；`basis` 必须等于确认记录中的 `user_confirmed` 或 `user_delegated`；`selection_kind`/`scope_refs` 必须与确认记录 `value.selections` 的对应条目精确一致（`value` 同时带 `basis`、`storyboard_artifact:true`）。复用同版同范围的 storyboard_artifact 决定，旧 false 只免 P11。两板关闭须明确 storyboard_artifact 与 final_previs 均为 false。缺证或决定冲突须补问，逐段例外在定段后按 `storyboard-development/SKILL.md#N2D-P11-T04` 核对，不扩至全线。只写文字时 `value=false` 且不得存在已确认范围之外的面板文件；`true` 却缺已确认范围文件、引用假 decision_id、范围不一致或 revision 已失效均不通过。
 

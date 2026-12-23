@@ -605,7 +605,7 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     unknown_context = sorted(set(context) - known_context)
     if unknown_context:
         raise ConfigError("INVALID_TASK_CONTEXT", ", ".join(unknown_context))
-    if task_id == "N2D-P11-T04" and "storyboard_artifact" not in context and project_config:
+    if task_id in ("N2D-P11-T04", "N2D-P11-T05") and "storyboard_artifact" not in context and project_config:
         from production_decisions import board_scope
         scope = decision_scope or {}
         choice = board_scope(project_config, dict(state or {}, decisions=decisions or []),

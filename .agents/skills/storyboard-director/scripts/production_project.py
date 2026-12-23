@@ -471,7 +471,10 @@ def _panel_dependencies(rows, workline, current, invalid, diagnostics):
         if row["kind"] != "panel" or row["scope"]["workline"] != workline:
             continue
         panel = row["payload"]
-        candidates = boards.get(panel["shot_ref"], [])
+        required = {panel["shot_ref"]}
+        if panel.get("selection_kind") == "production":
+            required.update(ref["id"] for ref in panel.get("source_refs", []) if ref["kind"] == "shot")
+        candidates = [b for shot in sorted(required) for b in boards.get(shot, [])]
         pending = [(workline, row["id"])]
         seen = set()
         while pending:
@@ -480,9 +483,10 @@ def _panel_dependencies(rows, workline, current, invalid, diagnostics):
                 seen.add(node)
                 pending.extend(current[node] - seen)
         reachable.update(seen)
-        if len(candidates) == 1 and (workline, candidates[0]["id"]) in seen:
+        unique = all(len(boards.get(shot, [])) == 1 for shot in required)
+        if unique and all((workline, b["id"]) in seen for b in candidates):
             continue
-        bad = bool(seen & invalid) or len(candidates) != 1
+        bad = bool(seen & invalid) or not unique
         code = "PANEL_STORYBOARD_DEPENDENCY_INVALID" if bad else "PANEL_STORYBOARD_DEPENDENCY_MISSING"
         diagnostics.append({
             "code": code, "gate_id": code, "status": "FAIL", "id": row["id"],

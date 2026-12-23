@@ -338,6 +338,17 @@
       "judgement": "hard"
     },
     {
+      "gate_id": "P11-PANEL-DELIVERY",
+      "codes": [
+        "PANEL_DELIVERY_INVALID",
+        "PANEL_HISTORY_ONLY"
+      ],
+      "requirement_source": "storyboard-development/references/storyboard-and-previs.md#N2D-P11-M08",
+      "responsible_owner": "storyboard-development",
+      "required_method": "按段计划核对逐格画面、相位与入口，按场复验剧情格。回原段补齐正文和映射，复查邻缝再交接。",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P11-STORYBOARD-DECISION",
       "codes": [
         "NEEDS_DECISION",
@@ -355,7 +366,7 @@
       ],
       "requirement_source": "storyboard-development/SKILL.md#N2D-P11-T04",
       "responsible_owner": "storyboard-director",
-      "required_method": "read N2D-P11-T04 delivery-scope confirmation; match each panel_coverage decision_ref/basis/scope_refs to the live source=user decision",
+      "required_method": "按 N2D-P11-T04 核有效用户决定、授权依据和专项范围，生产板镜序从同版段计划展开",
       "judgement": "hard"
     },
     {

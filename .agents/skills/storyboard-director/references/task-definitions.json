@@ -1154,6 +1154,15 @@
       ],
       "conditional_resources": [
         {
+          "resource_id": "n2d-p11-m08",
+          "condition": {
+            "op": "eq",
+            "key": "storyboard_artifact",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
           "resource_id": "n2d-p11-dir-t03",
           "condition": {
             "op": "eq",
