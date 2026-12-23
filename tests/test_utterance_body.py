@@ -101,6 +101,25 @@ class ReadingTests(unittest.TestCase):
                 self.single()
             self.change(self.label, **json.loads(self.original)["records"][0]["data"])
 
+    def test_declared_voice_and_stale_script(self):
+        clean = self.text
+        self.text = clean.replace("固定声线锁（VOICE-CHAR-2）：", "固定声线锁（VOICE-CHAR-1）：")
+        self.change(self.label)
+        with self.assertRaises(ConfigError) as caught:
+            self.single()
+        self.assertEqual(caught.exception.diagnostic["field"], "voice_lock")
+        self.text = clean
+        self.change("表演：听见林晚的声音后收住话头。\n"+self.label)
+        self.assertEqual(self.single()["reading_evidence"]["event"], "SE-S03")
+        script = self.root/"script.md"
+        original = script.read_bytes()
+        script.write_bytes(original.replace("账册".encode(), "书信".encode()))
+        with self.assertRaises(ConfigError) as caught:
+            self.single()
+        self.assertEqual(caught.exception.code, "STALE_REFERENCE")
+        script.write_bytes(original)
+        self.assertIn(self.label, self.single()["prompt"])
+
     def test_installed_cli(self):
         skills = Path(__file__).resolve().parents[1]/".agents/skills"
         target = self.root/"isolated"

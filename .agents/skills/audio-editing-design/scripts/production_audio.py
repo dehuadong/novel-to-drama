@@ -614,6 +614,7 @@ def reading_error(row, field, actual, expected, **facts):
 
 def verify_reading(event, rows, scope, occurrence, block):
     """Compare one occurrence, never search instructions or neighbouring utterances."""
+    import re
     problems = []
     matches = _check_speech(event, rows, scope, problems)
     if problems:
@@ -633,6 +634,12 @@ def verify_reading(event, rows, scope, occurrence, block):
     expected = data["original_text"].replace("\r\n", "\n")
     if len(markers) == 1:
         index = markers[0]
+        # A declared lock is a binding. Other names in performance directions are not.
+        for offset, instruction in enumerate(lines[:index]):
+            lock = re.match(r"^[^：:]*固定声线锁[（(]([A-Za-z0-9_.-]+)[）)][:：]", instruction)
+            if lock and lock[1] != data["voice_profile_ref"]["record_id"]:
+                reading_error(row, "voice_lock", lock[1], data["voice_profile_ref"]["record_id"],
+                              line=line+offset, source=occurrence)
         body = "\n".join(lines[index:])[len(label):]
         line += index
         if body.startswith("\n"):
