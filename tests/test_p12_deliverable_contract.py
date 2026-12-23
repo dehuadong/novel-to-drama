@@ -186,14 +186,41 @@ def voice_md():
     )
 
 
+def image_body(template, *facts):
+    from production_templates import compile_template
+    slots = [slot["name"] for slot in compile_template(template)["slots"] if slot["required"]]
+    return compile_template(template, dict(zip(slots, facts, strict=True)))["prompt"]
+
+
+def portrait(name):
+    facts = {
+        "林晚": ("林晚，二十六岁女子，窄肩直背，七头身", "椭圆脸，细长眉，杏眼，左眉尾小痣，直鼻薄唇",
+               "乌黑直发低束", "靛青棉布衫配米白内领，深蓝长裙，白袜黑布鞋，木簪"),
+        "周砚": ("周砚，三十岁男子，宽肩长腿，七头半身", "方脸，浓眉深眼，高鼻阔口，右颊浅疤",
+               "黑色粗发束顶", "灰褐麻布短褂配白色里衣，黑长裤，灰袜黑靴，布腰带"),
+    }
+    return image_body("CHAR-4", "真人实景写实", "布纹和皮肤毛孔自然可辨", *facts[name])
+
+
+def scene_body():
+    return image_body("SCENE-MASTER", "真人实景写实", "古代江南渡口茶棚，木构", "单层六米见方，北门西窗",
+                      "中央一桌两凳，北门到桌前留两米通道", "灰瓦旧木梁，潮湿木地板", "南墙内侧",
+                      "北门", "木桌到北门的通道", "保留墙顶与西窗", "傍晚北门冷光投向桌面，雨雾轻薄", "暖灰调")
+
+
+def prop_body():
+    return image_body("PROP-1", "真人写实", "渡口油纸账簿", "长八寸宽五寸", "长方形纸页线装",
+                      "黄褐油纸封面，边角微卷", "合拢无破损", "纯白", "轻微俯视", "图内无标注")
+
+
 def protagonist_md():
     return (
         "# 人物资产\n\n## 林晚\n\n身份与使用范围：成年女子，靛青布衫，渡口茶棚场。\n\n"
         "## 图2｜林晚｜四格身份母版\n\n独立母版，无参考图。\n\n" + FENCE + "text\n"
-        "16:9横版四格人物身份母版，林晚，成年女子，乌发低束，靛青布衫。\n" + FENCE + "\n\n"
+        + portrait("林晚") + "\n" + FENCE + "\n\n"
         "## 周砚\n\n身份与使用范围：成年男子，灰褐短褂，渡口茶棚场。\n\n"
         "## 图3｜周砚｜四格身份母版\n\n独立母版，无参考图。\n\n" + FENCE + "text\n"
-        "16:9横版四格人物身份母版，周砚，成年男子，灰褐短褂。\n" + FENCE + "\n"
+        + portrait("周砚") + "\n" + FENCE + "\n"
     )
 
 
@@ -201,7 +228,7 @@ def scenes_md():
     return (
         "# 场景资产\n\n## 渡口茶棚\n\n身份与使用范围：渡口茶棚，傍晚雨天，SC000001。\n\n"
         "## 图1｜渡口茶棚｜场景母版\n\n独立母版，无参考图。\n\n" + FENCE + "text\n"
-        "16:9横版单幅无人场景母版。木柱、木桌、长凳与北侧门，傍晚门口天光。\n" + FENCE + "\n"
+        + scene_body() + "\n" + FENCE + "\n"
     )
 
 
@@ -209,7 +236,7 @@ def props_md():
     return (
         "# 道具资产\n\n## 油纸账簿\n\n身份与使用范围：闭口账簿，SC000001。\n\n"
         "## 图4｜油纸账簿｜单幅道具\n\n独立母版，无参考图。\n\n" + FENCE + "text\n"
-        "16:9横版单幅单体道具设定图，一只合拢的油纸账簿，纸页微黄。\n" + FENCE + "\n"
+        + prop_body() + "\n" + FENCE + "\n"
     )
 
 
@@ -474,6 +501,136 @@ class P12DeliverableContractTests(unittest.TestCase):
         self.state = build(self.root)
         self.config = self.root / "production-project.json"
 
+    def test_eight_views_and_static_effect_use_their_own_contracts(self):
+        from test_i03_end_to_end import augment
+        from production_compile import compile_registered
+        aid = "p10-protagonists"
+        detail = image_body("CHAR-8", "保留林晚眉尾痣与低发束，补出木簪雕纹和布鞋缝线")
+        title = "图5｜林晚｜八格造型板"
+        record = make_record("DETAIL", "image_target", title, 1, dict(
+            asset_id="CHAR-1", category="protagonists", template_id="CHAR-8", reference_roles=["identity"],
+            asset_ref=ref(aid, "CHAR-1"), source_refs=[ref(aid, "CHAR-1-T")]))
+        self.rewrite(aid, md_text=self.md_text(aid) + f"\n## {title}\n\n{FENCE}text\n{detail}\n{FENCE}\n",
+                     mutate=lambda obj: obj["records"].append(record))
+        static = "账簿边缘凝着一圈青色微光，暖灰纸面映出窄窄的冷光。"
+        title = "图6｜微光｜静态特效"
+        fields = dict(asset_id="GLOW", category="static-vfx", template_id=None,
+                      reference_roles=["light"], source_refs=[])
+        self.state["artifacts"].append(write_pair(self.root, "p10-glow", "P10", "asset_supplement",
+            "P10-assets/line-a/static-vfx.md", [
+                make_record("GLOW", "asset", "微光", 0, fields),
+                make_record("GLOW-T", "image_target", title, 1, dict(fields, asset_ref=ref("p10-glow", "GLOW")))],
+            f"## 微光\n\n纸面反射。\n\n## {title}\n\n{FENCE}text\n{static}\n{FENCE}\n"))
+
+        def extend(obj):
+            inv = obj["records"][0]["data"]
+            inv["asset_ids"].append("GLOW")
+            inv["category_counts"]["static-vfx"] = 1
+            for n, target in enumerate((ref(aid, "DETAIL"), ref("p10-glow", "GLOW-T")), 5):
+                inv["image_figures"].append(dict(figure_number=n, image_target_ref=target, state="active"))
+
+        self.rewrite("p10-inventory", mutate=extend)
+        augment(self.root, self.state)
+        for source, key, expected, figures in ((aid, "DETAIL", detail, [5, 2]), ("p10-glow", "GLOW-T", static, [6])):
+            result, _ = compile_registered("image", self.config, WL, source, key)
+            self.assertEqual(result["prompt"], expected)
+            self.assertEqual([r["figure_number"] for r in result["image_body_reviews"]], figures)
+        self.rewrite(aid, mutate=lambda obj: obj["records"][-1]["data"].update(source_refs=[ref(aid, "CHAR-2-T")]))
+        with self.assertRaises(ConfigError) as error:
+            compile_registered("image", self.config, WL, aid, "DETAIL")
+        self.assertEqual(error.exception.code, "IDENTITY_MASTER_MISMATCH")
+
+    def test_image_body_release_and_repair(self):
+        from test_i03_end_to_end import augment
+        from production_validation import visual_release_checks
+        from production_project import records
+        from production_templates import check_image_body
+
+        original = portrait("林晚")
+        other = portrait("周砚")
+        readiness = {"confirmed_spec": {"aspect_ratio": "9:16", "medium": "live_action"}}
+        for body, part in (("林晚。", "view"), (original.replace("③严格90度侧面全身、", ""), "view"),
+                           (scene_body(), "view"), (other, "identity"),
+                           (original.replace("四格横向", "四格\n  横向"), None), (original, None)):
+            with self.subTest(part=part), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                state = build(root)
+                people = next(a for a in state["artifacts"] if a["artifact_id"] == "p10-protagonists")
+                md = (root / people["path"]).read_text(encoding="utf-8")
+                # The original still exists outside the selected block and must not fill it.
+                _mutate_pair(root, people, md_text=md.replace(original, body) + "\n## 说明\n" + original)
+                augment(root, state)
+                cfg = root / "production-project.json"
+                frozen = {p: p.read_bytes() for p in root.rglob("*") if p.is_file()}
+                _, _, rows, _ = records(cfg, WL)
+                checks = visual_release_checks(root, WL, rows, readiness)
+                bad = [c for c in checks if c["status"] == "FAIL"]
+                self.assertEqual([c["figure_number"] for c in bad], [2] if part else [])
+                if part:
+                    self.assertEqual(bad[0]["diagnostic"]["evidence"]["part"], part)
+                else:
+                    check_image_body(body, "CHAR-4", "base")
+                for kind, aid, key in (("image", "p10-protagonists", "CHAR-1-T"),
+                                       ("package", "p14-delivery", "DELIVERY")):
+                    proc = run_cli("compile", kind, "--config", cfg, "--workline", WL,
+                                   "--artifact", aid, "--record", key)
+                    self.assertEqual(proc.returncode, int(bool(part)), proc.stdout[:500])
+                    out = json.loads(proc.stdout)
+                    if part:
+                        self.assertIsNone(out["result"])
+                        diag = out["diagnostics"][0]
+                        self.assertEqual(diag["gate_id"], "P10-IMAGE-BODY")
+                        self.assertEqual(diag["evidence"], bad[0]["diagnostic"]["evidence"])
+                    else:
+                        review = next(r for r in out["result"]["image_body_reviews"] if r["figure_number"] == 2)
+                        self.assertEqual(review["semantic_status"], "NEEDS_REVIEW")
+                        self.assertIn("完整面部结构及识别点", review["review_fields"])
+                        if kind == "image":
+                            self.assertEqual(out["result"]["prompt"], body)
+                self.assertEqual(frozen, {p: p.read_bytes() for p in root.rglob("*") if p.is_file()})
+
+    def test_derived_image_rechecks_the_actual_master(self):
+        from production_compile import compile_registered, compile_prompt
+        from test_i03_end_to_end import augment
+        people = "p10-protagonists"
+        base = ref(people, "CHAR-1-T")
+        master = dict(asset="CHAR-1-T", template_id="CHAR-4", identity_id="CHAR-1",
+                      role="保留面貌及发束", status="planned")
+        candidate = dict(schema_version=1, template_id="CHAR-4", creation_mode="derivative",
+                         identity_id="CHAR-1", references=[master],
+                         values=dict(changes="靛青外衫改成灰色夹袄，保留眉尾痣。",
+                                     composition="仍按原四格构图，全身格露出鞋底。"))
+        prompt = compile_prompt("image", candidate)["prompt"]
+        target = "CHAR-1-COAT"
+        title = "图5｜林晚｜换装"
+        item = make_record(target, "image_target", title, 1, dict(
+            asset_id="CHAR-1", category="protagonists", template_id="CHAR-4", creation_mode="derivative",
+            reference_roles=["identity"], asset_ref=ref(people, "CHAR-1"), source_refs=[base]))
+        self.rewrite("p10-inventory", mutate=lambda obj: obj["records"][0]["data"]["image_figures"].append(
+            dict(figure_number=5, image_target_ref=ref(people, target), state="active")))
+        md = self.md_text(people) + f"\n## {title}\n\n{FENCE}text\n{prompt}\n{FENCE}\n"
+        self.rewrite(people, md_text=md, mutate=lambda obj: obj["records"].append(item))
+        augment(self.root, self.state)
+
+        def read():
+            return compile_registered("image", self.config, WL, people, target)[0]
+
+        self.assertEqual(read()["prompt"], prompt)
+        for refs, code in (([], "IMAGE_BODY_INVALID"), ([ref(people, "CHAR-2-T")], "IMAGE_BODY_INVALID"),
+                           ([ref(people, target)], "BUILD_DEPENDENCY_CYCLE")):
+            self.rewrite(people, mutate=lambda obj: obj["records"][-1]["data"].update(source_refs=refs))
+            with self.assertRaises(ConfigError) as error:
+                read()
+            self.assertEqual(error.exception.code, code)
+        self.rewrite(people, md_text=md.replace(portrait("林晚"), "林晚。"),
+                     mutate=lambda obj: obj["records"][-1]["data"].update(source_refs=[base]))
+        with self.assertRaises(ConfigError) as error:
+            read()
+        self.assertEqual(error.exception.diagnostic["evidence"]["figure_number"], 2)
+        self.rewrite(people, md_text=md)
+        self.assertEqual([r["figure_number"] for r in read()["image_body_reviews"]], [5, 2])
+        self.assertEqual(self.compile_video()["result"]["p12_contract"]["figure_numbers"], [1, 2, 3, 4])
+
     def test_p10_image_release_uses_real_blocks_and_recovers_same_line(self):
         from production_validation import validate_configured
         from production_compile import compile_registered
@@ -505,12 +662,12 @@ class P12DeliverableContractTests(unittest.TestCase):
             self.assertEqual(before, {p: p.read_bytes() for p in self.root.rglob("*") if p.is_file()})
             return result["checks"]
 
-        def accept():
+        def accept(*args):
             candidate = deepcopy(state)
             candidate["phases"][0].update(lifecycle="accepted", review_status="accepted")
             path = self.root / "candidate.json"
             path.write_text(json.dumps(candidate))
-            return run_cli("update-state", "--config", self.config, "--input", path, "--apply")
+            return run_cli("update-state", "--config", self.config, "--input", path, "--apply", *args)
 
         for art in state["artifacts"]:
             if art is not scene:
@@ -539,6 +696,18 @@ class P12DeliverableContractTests(unittest.TestCase):
             compile_registered("image", self.config, WL, "p10-protagonists", "CHAR-1-T")
         self.assertEqual(error.exception.code, "IMAGE_FIGURE_MISMATCH")
         change_heading("图2｜林晚｜四格身份母版")
+        original = self.md_text("p10-protagonists")
+        _mutate_pair(self.root, people, md_text=original.replace(portrait("林晚"), "林晚。"))
+        error, = [c for c in checks() if c["status"] == "FAIL"]
+        self.assertEqual(error["diagnostic"]["gate_id"], "P10-IMAGE-BODY")
+        before = state_path.read_bytes()
+        with tempfile.TemporaryDirectory() as stage:
+            for args in ((), ("--staging-dir", stage)):
+                refusal = json.loads(accept(*args).stdout)
+                self.assertEqual(refusal["code"], "ACCEPTANCE_GATE_FAILED")
+                self.assertIn("P10-IMAGE-BODY", str(refusal))
+                self.assertEqual(before, state_path.read_bytes())
+        _mutate_pair(self.root, people, md_text=original)
         good = checks()
         self.assertTrue(all(c["status"] == "PASS" for c in good), good)
         images = [c for c in good if c["id"] == "P10_IMAGE_PROMPT"]
@@ -960,9 +1129,15 @@ def build_white(root):
             "reference_roles": ["geometry", "blocking"], "source_refs": [],
             "asset_ref": ref("p10-scenes", "SCENE-1"), "white_block": standing_block}),
     ]
+    geometry = "北门西窗，中央木桌两凳，北门到桌前留两米通道"
+    cut = "由南向北俯视，移除屋顶和南侧近墙，保留北门洞"
+    empty = image_body("WHITE-EMPTY", geometry, cut)
+    standing = image_body("WHITE-BLOCK", geometry, cut, "二",
+                          "青色人偶坐在西窗与木桌之间，身体和头朝北门看灰褐色人偶；灰褐色人偶立于北门和木桌之间，面向木桌转头看青色人偶，相距两米无遮挡",
+                          "一册合拢的账簿在中央木桌桌面")
     white_md = (
-        "## 图5｜渡口茶棚｜空间空场白模\n\n空间空场白模说明。\n\n"
-        "## 图6｜渡口茶棚｜初始站位白模\n\n初始站位白模说明。\n")
+        f"## 图5｜渡口茶棚｜空间空场白模\n\n{FENCE}text\n{empty}\n{FENCE}\n\n"
+        f"## 图6｜渡口茶棚｜初始站位白模\n\n{FENCE}text\n{standing}\n{FENCE}\n")
     white_art = write_pair(root, "p10-white", "P10", "asset_supplement",
                            "P10-assets/line-a/white-blocks.md", white_records, white_md)
     state["artifacts"].append(white_art)

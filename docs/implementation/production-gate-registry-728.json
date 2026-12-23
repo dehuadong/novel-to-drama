@@ -4,6 +4,19 @@
   "note": "Current traceability registry for all audit findings addressed under #728; each entry names a runtime gate and real regression tests. Unregistered low-level codes still receive RUNTIME-DIAG-<code> fallback fields through the diagnostic contract.",
   "gates": [
     {
+      "gate_id": "P10-IMAGE-BODY",
+      "codes": [
+        "IMAGE_BODY_INVALID"
+      ],
+      "requirement_source": "visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07",
+      "responsible_owner": "visual-asset-prompt-design",
+      "required_method": "按 N2D-P10-M03 及所选模板核对本图正文及继承依据，回原图修复后重验派生图、分镜与接线。",
+      "judgement": "hard",
+      "audit_id": "P10-963",
+      "implementation": "production_templates.check_image_body",
+      "tests": "tests/test_n2d_templates.py::test_layout_body_round_trip; tests/test_p12_deliverable_contract.py::test_image_body_release_and_repair"
+    },
+    {
       "gate_id": "PRODUCTION-SOURCE-COVERAGE",
       "codes": [
         "SOURCE_AUDIO_MISMATCH",

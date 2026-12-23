@@ -426,6 +426,17 @@ def finding(report, phase, code, detail, status="FAIL", owner=None):
     report["issues"].append(issue)
 
 
+def image_finding(report, detail, diagnostic):
+    """One upstream failure even when a dependent figure and the package also detect it."""
+    evidence = diagnostic["evidence"]
+    if any(i["code"] == "IMAGE_BODY_INVALID" and i["evidence"] == evidence for i in report["issues"]):
+        return
+    finding(report, "P10", "IMAGE_BODY_INVALID", detail)
+    issue = report["issues"][-1]
+    for key in ("field", "actual", "limit", "evidence", "reason"):
+        issue[key] = diagnostic[key]
+
+
 def replay_requests(text, tasks):
     """Read only recheck inputs, never an estimate or a prior verdict."""
     requests = {}
@@ -626,6 +637,9 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
                 continue
             if isinstance(diag, dict) and diag.get("unit", uid) != uid:
                 continue
+            if isinstance(diag, dict) and diag.get("code") == "IMAGE_BODY_INVALID":
+                image_finding(report, diag.get("message", diag.get("detail")), diag)
+                continue
             if c["id"] == "ARTIFACT_PROVENANCE_HEADER":
                 # A document failure belongs only to its actual consuming units.
                 artifacts = {r["source_locator"]["artifact_id"] for r in scoped}
@@ -654,6 +668,9 @@ def check_line(path, data, root, state, source, wl, units, selected, due, docs, 
                 if obj["result"].get("findings"):
                     finding(report, stage, "REVIEW_FINDINGS", obj, "UNVERIFIED")
             except (ValueError, OSError) as exc:
+                if getattr(exc, "code", None) == "IMAGE_BODY_INVALID":
+                    image_finding(report, str(exc), exc.diagnostic)
+                    continue
                 finding(report, stage, getattr(exc, "code", "UNREADABLE"),
                         dict(object=loc, detail=str(exc), diagnostic=getattr(exc, "diagnostic", None)))
         if text:

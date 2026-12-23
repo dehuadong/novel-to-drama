@@ -115,6 +115,10 @@ def error_diagnostic(operation, exc, data):
     owner = "visual-asset-prompt-design"
     refs = owner + "/references/"
     facts = getattr(exc, "diagnostic", {})
+    if code == "IMAGE_BODY_INVALID":
+        result = {**diag, **facts}
+        _decorate(result)
+        return result
     if code == "PACKAGE_STRUCTURE_INVALID":
         return {**diag, **facts}
     if operation == "task" and facts.get("evidence", {}).get("task_id") == "N2D-P10-T01":

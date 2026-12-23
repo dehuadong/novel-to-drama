@@ -80,6 +80,13 @@ uses 数组按实际消费登记 Ref：scope、artifact_id、revision、sha256�
 
 执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" compile image --config FILE --workline WL --artifact ARTIFACT_ID --record TARGET_ID`，逐字比对该块。缺件、错版、错块先停交，获权修复后重跑原命令和阶段门禁，复查连续性，专业验收后恢复原任务。
 
+### 逐图复核与返回
+
+1. 由图号追到本版 image_target 和 asset_ref，核类别与 template_id，按 N2D-P10-M03 读取所选模板。creation_mode 缺省按 base 核完整事实。依据母版只写差异时明确填 derivative，source_refs 指到获准的同一实体母图，变体核 parent_asset_ref，白模另核场景和空场来源。不能凭正文长短切换模式。无固定模板的独立静态特效登记在 static-vfx，template_id 置空值 null。
+2. 候选先核 values，再逐图对照实际 text 块。按所选版式核固定句、视图顺序、棚拍或空间条件、排除项与可分辨的非空内容。换行和排版空白可变。道具四格只允许用背面替换一个获准位置。四格按 N2D-P10-TPL-CHAR-4 逐视图核身份，八格追到唯一同人的四格。只有姓名、借其他图补格、拿图外说明补空槽都要退回。
+3. 查看 image_body_reviews 中的 review_fields。对照原始事实逐项辨认自由描述，特别核差异、保持项与构图能否同时成立。白模查真实地标、人数与朝向，特效查附着位置和反光。无法区分的内容留待专业复核。检查信息只留在正文外。
+4. IMAGE_BODY_INVALID 按图号、标题、块序号和缺失部分回本图。选型或依据错误先回 N2D-P10-T03 或 N2D-P10-T04。获权修复同版正文及记录后重跑单图与阶段检查，再查派生图、分镜认人、生成段接线和交付展开，回原任务。不得借其他图通过或自行改用户决定。
+
 ### 衍生目标的编译输入与母版依赖
 
 独立输入用 `compile image` 的 `--input` 参数传文件，填 schema_version=1、creation_mode=derivative 和 template_id。values.changes 写可见增删替换，composition 定构图，按表补齐非空视觉描述。不得混用基础槽。正式登记按上节四参数读取 prompt 与 sources，不带独立输入，不重算变量。
