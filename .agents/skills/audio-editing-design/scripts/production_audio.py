@@ -428,7 +428,7 @@ def _check_speech(event, rows, scope, diagnostics):
         return []
     row = utterances[0]
     post = row["payload"]
-    if post["original_text"] != data.get("original_text"):
+    if post["original_text"].replace("\r\n", "\n") != (data.get("original_text") or "").replace("\r\n", "\n"):
         diagnostics.append(_handoff_error("P13_UTTERANCE_TEXT_MISMATCH", row["id"], "original_text",
                                           post["original_text"], data.get("original_text")))
     if any(post["interval"].get(k) != data["interval"].get(k) for k in ("domain", "start_ms", "end_ms")):
@@ -598,3 +598,55 @@ def validate_audio_sources(payload, indexed_records, index_diagnostics=None):
             "coverage": {"records": len(selected), "p12_segments": len(segment_rows),
                          "linked_records": len(linked), "linked_ids": [r["id"] for r in linked],
                          "post_utterances": sorted({r["id"] for r in post_rows})}}
+
+
+def reading_error(row, field, actual, expected, **facts):
+    """Keep the event and the physical location even for a failed extraction."""
+    loc = row["source_locator"]
+    diag = _handoff_error("P13_UTTERANCE_BODY_INVALID", row["id"], field, actual, expected)
+    diag.update(gate_id="P13-UTTERANCE-BODY", reason=field,
+                required_method="回原事件核对获准原句、声源和时窗，修正独立朗读块，再核声桥并复跑原任务")
+    diag["evidence"].update(path=loc["path"], locator=row["payload"].get("performance_locator"),
+                            event=row["payload"].get("sound_event_ref", {}).get("record_id", row["id"]),
+                            **facts)
+    raise ConfigError(diag["code"], row["id"] + " " + diag["detail"], diagnostic=diag)
+
+
+def verify_reading(event, rows, scope, occurrence, block):
+    """Compare one occurrence, never search instructions or neighbouring utterances."""
+    problems = []
+    matches = _check_speech(event, rows, scope, problems)
+    if problems:
+        first = problems[0]
+        target = matches[0] if matches else event
+        detail = first["code"] + "@" + target["id"] + " " + first["detail"]
+        raise ConfigError("AUDIO_SOURCE_INVALID", detail, diagnostic=dict(
+            code="AUDIO_SOURCE_INVALID", detail=detail, errors=problems,
+            evidence=dict(record=target["id"], event=event["id"], source=occurrence)))
+    if not matches:
+        return None
+    row, data = matches[0], event["payload"]
+    text, line = block(row, occurrence)
+    label = "朗读原文："
+    lines = text.split("\n")
+    markers = [i for i, value in enumerate(lines) if value.startswith(label)]
+    expected = data["original_text"].replace("\r\n", "\n")
+    if len(markers) == 1:
+        index = markers[0]
+        body = "\n".join(lines[index:])[len(label):]
+        line += index
+        if body.startswith("\n"):
+            line += 1
+            body = body[1:]
+    elif not markers and text == expected:
+        body = text  # Legacy block containing only the complete original.
+    else:
+        reading_error(row, "duplicate_label" if markers else "missing_label", len(markers), 1, line=line)
+    evidence = dict(event=event["id"], shot=data.get("shot_ref") or data["source_ref"],
+                    owner=data["owner"], voice=data["voice_profile_ref"], interval=data["interval"],
+                    source=occurrence, line=line, path=row["source_locator"]["path"],
+                    locator=row["payload"]["performance_locator"], version=row["version"])
+    if not body.strip() or body != expected:
+        reading_error(row, "reading_body" if body.strip() else "empty_reading", body, expected,
+                      line=line, source=occurrence)
+    return row["id"], dict(text=text, evidence=evidence)

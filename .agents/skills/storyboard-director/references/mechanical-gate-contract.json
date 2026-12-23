@@ -142,6 +142,16 @@
       "judgement": "hard"
     },
     {
+      "gate_id": "P13-UTTERANCE-BODY",
+      "codes": [
+        "P13_UTTERANCE_BODY_INVALID"
+      ],
+      "requirement_source": "audio-editing-design/references/voice-sound-music-editing.md#N2D-P13-M02",
+      "responsible_owner": "audio-editing-design",
+      "required_method": "按 N2D-P13-M02 回原事件核声源、时窗与朗读原文，修复后复核声桥",
+      "judgement": "hard"
+    },
+    {
       "gate_id": "P13-AUDIO-SCHEMA",
       "codes": [
         "AUDIO_SOURCE_INVALID",
