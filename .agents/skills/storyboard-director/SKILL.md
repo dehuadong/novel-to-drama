@@ -42,6 +42,10 @@ P0-B 的契约、JSON Schema 和状态 Schema 分别位于：
 
 确认启用阶段、工作线及授权。分别确认成片画幅（9:16、16:9 或自定）和视觉表现形式（默认展示真人写实，另有二维、三维、混合）。两项均须用户明确选择；已有有效决定直接继承。只答画幅、沉默、题材或授权全流程都不能代选。未答留待决，不写默认值。建项不问发布平台、时长或模型。继承既定执行路径。不把风格设为建项必答项；已有确认风格登记来源，否则交 P10-T02 推荐并由用户确认。
 
+场景方案单独确认。先读 visual-asset-prompt-design/references/scene-prop-vfx-assets.md#N2D-P10-M04，对照剧本说明普通单景、五视图与站位分离、实景轴测融合分别解决什么。沿用有明确含义的有效选择，保留用户原话。选择序号、已有图片、询问可行性或“继续”不足以改选。全片决定写回立项规格，局部决定只覆盖获准的工作线、场景与几何版本。未决只暂停相关选图，先做不受影响的资产。
+
+在现有 decisions 记 key=scene_scheme，value 为 single、separate、fused 或明确委托的 delegated。scope 从 project 到 workline，再到 scene_id 与 geometry_revision，局部两项成对填写。换版重核。明确要求纯白模时选 separate。委托时按空间事实记录取舍，未获授权或同范围决定冲突时只问影响生产的差异。场景方案不改变成片画幅或故事板决定。
+
 ### N2D-P0B-T03：规划制作目录与初始文件
 
 按 references/p0-production-contract.md#N2D-PRODUCTION-DELIVERY-CONTRACT 规划目录与配对文件。在确认的制作根预览 production-project.json、production-state.json，按获准集目规划交付目录与独立集档，展示已有决定、待决与授权边界。

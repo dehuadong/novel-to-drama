@@ -82,6 +82,16 @@ uses 数组按实际消费登记 Ref：scope、artifact_id、revision、sha256�
 
 ### 逐图复核与返回
 
+场景验收先读 N2D-P10-M04。inventory 的 white_block_checks 按场记 scene_scheme、decision_id、geometry_revision、selection_basis 和实际选用的 scene_ref。
+
+母版和五视图的 image_target 同填 geometry_revision。普通指母版，分离指带母版来源的五视图，命中触发时另用 entry_white_ref 指匹配独立图，融合指 scenes.md 中有效图号的 SCENE-FUSED，另填 entry_layout_ref 指同图。未定入口只记 pending_entry 及所缺导演事实，保留触发码，不填选图字段。其他静态稿可先编，补齐后回到该场重查再签收。保留依赖和历史图，独立白模仍归 white-blocks.md。
+
+融合图 source_refs 列同场母版、适用五视图、关键道具和适用的前版融合图。scene_layout 记 scene_ref（母版）、geometry_revision、geometry_anchors、state_key、prop_refs、prop_positions、occupants。
+
+母版同记 environment 和按同序列出的 geometry_anchors。每人填 identity_ref、marker_color、location_anchors、pose、facing、head_facing、gaze_target、held_prop_refs，另填 marker_carrier（身体或色座）、spacing、occlusion。记录 materials、lighting，environment 为 indoor 时填 ceiling、walls，outdoor 时填 sky、terrain。
+
+道具逐件填 prop_ref、position、holder_ref 和 hand，未持有时改填 location_anchors。每个关键道具只出现一次。交接未完成仍记原持者，另一方的接触写进 position。用正文原词登记地标、材质光向、恢复依据、逐人站位及道具位置。逐图从实际正文核上述事实与色标，交入口匹配时按同版图号复核。误用纯白模表面退该图，来源失效退登记，补齐后重编再验。
+
 1. 由图号追到本版 image_target 和 asset_ref，核类别与 template_id，按 N2D-P10-M03 读取所选模板。creation_mode 缺省按 base 核完整事实。依据母版只写差异时明确填 derivative，source_refs 指到获准的同一实体母图，变体核 parent_asset_ref，白模另核场景和空场来源。不能凭正文长短切换模式。无固定模板的独立静态特效登记在 static-vfx，template_id 置空值 null。
 2. 候选先核 values，再逐图对照实际 text 块。按所选版式核固定句、视图顺序、棚拍或空间条件、排除项与可分辨的非空内容。换行和排版空白可变。道具四格只允许用背面替换一个获准位置。四格按 N2D-P10-TPL-CHAR-4 逐视图核身份，八格追到唯一同人的四格。只有姓名、借其他图补格、拿图外说明补空槽都要退回。
 3. 查看 image_body_reviews 中的 review_fields。对照原始事实逐项辨认自由描述，特别核差异、保持项与构图能否同时成立。白模查真实地标、人数与朝向，特效查附着位置和反光。无法区分的内容留待专业复核。检查信息只留在正文外。
@@ -96,6 +106,7 @@ uses 数组按实际消费登记 Ref：scope、artifact_id、revision、sha256�
 | N2D-P10-TPL-CHAR-4 | 无 | N2D-P10-TPL-CHAR-4 |
 | N2D-P10-TPL-CHAR-8 | 无 | N2D-P10-TPL-CHAR-4 |
 | N2D-P10-TPL-SCENE-MASTER | camera_position、view_direction | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5 |
+| N2D-P10-TPL-SCENE-FUSED | boundary、materials、restoration、people_count、regions、blocking、prop_positions | N2D-P10-TPL-SCENE-MASTER |
 | N2D-P10-TPL-SCENE-5 | high_view、front_view、rear_view、left_view、right_view、physical_light | N2D-P10-TPL-SCENE-MASTER、N2D-P10-TPL-SCENE-5 |
 | N2D-P10-TPL-PROP-1 | camera_position、marking | N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4 |
 | N2D-P10-TPL-PROP-4 | detail_target、marking | N2D-P10-TPL-PROP-1、N2D-P10-TPL-PROP-4 |
@@ -105,7 +116,7 @@ uses 数组按实际消费登记 Ref：scope、artifact_id、revision、sha256�
 
 template_id 去掉 N2D-P10-TPL- 前缀。PROP-4 换背面只填顶层 back_view_slot（右上或左下），保留关键面。无剖切、无新增道具写实际画面要求。
 
-references 逐项填 asset、template_id、role、status 和实体键。人物核 identity_id，其他核 asset_id，白模核空间。除 CHAR-8 外，衍生稿查 master_dependency_status。独立输入的 DECLARED_ONLY 仅核声明。只有解析实际 image_target、模板和实体相符才可据 RECORD_MATCHED 追查 master_sources 的范围、定位与版本。登记回读核 sources 中的目标、来源和版本，不返回此依赖状态。按 N2D-P10-M10 复核差异。
+references 逐项填 asset、template_id、role、status 和实体键。人物核 identity_id，其他核 asset_id，白模核空间。融合图基础稿与衍生稿均须引用同一 asset_id 的实际或计划场景母版。除 CHAR-8 外，衍生稿查 master_dependency_status。独立输入的 DECLARED_ONLY 仅核声明。只有解析实际 image_target、模板和实体相符才可据 RECORD_MATCHED 追查 master_sources 的范围、定位与版本。登记回读核 sources 中的目标、来源和版本，不返回此依赖状态。按 N2D-P10-M10 复核差异。
 
 ### 无固定模板的静态特效
 

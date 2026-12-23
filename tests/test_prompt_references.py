@@ -265,6 +265,9 @@ class PromptReferences(unittest.TestCase):
                 slots = compile_template(template)["slots"]
                 values = {slot["name"]: "已确认专业描述" for slot in slots if slot["required"]}
                 request = {"schema_version": 1, "template_id": template, "values": values}
+                if template == "SCENE-FUSED":
+                    request.update(asset_id="room", references=[{"asset": "room-master", "role": "geometry",
+                                   "status": "planned", "template_id": "SCENE-MASTER", "asset_id": "room"}])
                 if template == "CHAR-8":
                     request.update(identity_id="person-1", references=[{"asset": "master-1", "role": "identity", "status": "planned", "template_id": "CHAR-4", "identity_id": "person-1"}])
                 run = subprocess.run([sys.executable, str(root / ".agents/skills/storyboard-director/scripts/production.py"),

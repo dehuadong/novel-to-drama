@@ -104,7 +104,7 @@ SC 为六位稳定正整数，镜为 SC000001-SH0001，段为 SEG000001，UNIT �
 
 P10 仍以 `P10-assets/<WL>/...` 为工作线共享层，不按集复制身份母版或风格。`asset`、`variant`、`image_target` 可选 `unit_ids`（非空、唯一，且必须属于 `inventory.unit_ids`）标注集内归属或本集新增；省略表示工作线共享。后续集复用同一资产或变体时必须引用原稳定 asset_id、图号及版本，不新建同形目标或重排图号。首次出场或入口事实沿用既有 `source_refs`、场镜及 state／white_block 入口状态引用记录，不新增平行台账。
 
-每个 artifact 登记 phase_anchor、kind、workline、artifact_id、revision、path、record_path、sha256、record_sha256，原 shared_with、depends_on、交付状态继续保持。JSON 顶层恰为 schema_version、artifact_id、workline、phase、kind、revision、document（path、sha256）、records。每记录恰为 id、kind、locator（heading、block）、uses、data；heading 是唯一真实标题文字，block=0 为章节，正整数为该节纯文本代码块序号。data 保存专业结构化事实，禁止复制完整长提示词或机器记录到 Markdown。稳定图号从 inventory.image_figures 查询对应 image_target_ref；不得更改旧号或停用后复用。白模目标使用明确的 white_block 结构及入口状态引用；专业触发与正文由对应阶段执行。
+每个 artifact 登记 phase_anchor、kind、workline、artifact_id、revision、path、record_path、sha256、record_sha256，原 shared_with、depends_on、交付状态继续保持。JSON 顶层恰为 schema_version、artifact_id、workline、phase、kind、revision、document（path、sha256）、records。每记录恰为 id、kind、locator（heading、block）、uses、data；heading 是唯一真实标题文字，block=0 为章节，正整数为该节纯文本代码块序号。data 保存专业结构化事实，禁止复制完整长提示词或机器记录到 Markdown。稳定图号从 inventory.image_figures 查询对应 image_target_ref；不得更改旧号或停用后复用。场景方案按 N2D-P0B-T02 复核。库存按场关联决定与有效图号。融合目标归 scenes.md，按 visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M07 核 scene_layout 及母版来源。白模目标使用明确的 white_block 结构及入口状态引用；专业触发与正文由对应阶段执行。
 
 发布前在项目根之外的临时目录按正式相对路径准备候选 MD/JSON 及新状态（两份文件摘要和 revision 一致）。使用现有 update-state --config FILE --input STATE --staging-dir STAGE 默认预检；用户授权写入后加 --apply。失败不替换现有正式对和状态。正常查询读取唯一已登记 record_path，检查摘要、locator 和引用。
 

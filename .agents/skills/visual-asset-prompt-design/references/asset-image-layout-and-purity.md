@@ -60,6 +60,8 @@
 
 ## N2D-P10-TPL-SCENE-MASTER｜场景母版
 
+超宽版仅按 N2D-P10-M04 判定。编译 values 和图记录同填 scene_frame 对象，含成片 aspect_ratio、environment=indoor、size=medium 或 large、lateral_route=true、supports_wide=true 和非空 capability_evidence。通过后仅把首句固定比例改为 21:9。常规版省略该对象。
+
 **场景模板编译规则**：按 `scene-prop-vfx-assets.md` N2D-P10-M04 定单幅空间和可实现机位，按 `image-prompt-delivery.md` N2D-P10-M07 核参考、计划和差异稿。普通单空间仅做母版且未触发白模时，不调用 N2D-P10-M08。制作五宫格、涉及复杂空间或触发白模时，必须按 `asset-sheets-and-isometric-blocking.md` N2D-P10-M08 核对轴线与机位。
 
 ```text
@@ -98,6 +100,22 @@
 @fixed exclusions 纯无人场景，不出现人物、人影、动物、额外格子、重复视角、镜像翻转、任意增删移位、剖面沙盘、水印或UI。
 @order base view style space high front rear left right light geometry lighting exclusions marking
 @order derivative view inherit geometry lighting exclusions
+```
+
+## N2D-P10-TPL-SCENE-FUSED｜实景轴测站位图
+
+**场景模板编译规则**。按 N2D-P10-M04 和 N2D-P10-M08 核真实表面与可替换色标。来源在图外按固定图号列职责。室内写顶墙恢复，室外写天空与地形。每人写载体、颜色、双地标、姿态、身向、头向、视线、间距、遮挡和持物。
+
+```text
+@layout 1
+@fixed view 生成一张16:9横版单幅实景等轴测站位图，约45度斜俯视，正交平行投影。
+@fixed geometry 保留同一空间真实建筑、家具和道具的材质、比例与光向，仅用无五官、无服饰细节且正背可辨的彩色人偶标记初始站位。
+@base space 空间依据与边界：〔固定地标与可见范围〕。真实材质与光照：〔材质、时段与光向〕。空间恢复：〔顶材与墙高或天空与地形〕。
+@base people 总人数：〔人数〕。区域分布：〔各区人数〕。人物对应与站位：〔逐人可替换色标及完整初态〕。实物位置：〔道具归属或落点〕。
+@derive inherit 沿用所附实景空间与未变陈设，按下述边界、材质光照及唯一时刻重绘。
+@fixed exclusions 不绘文字、箭头、轨迹、残影、重复人偶或多余道具。
+@order base view geometry space people exclusions
+@order derivative view geometry inherit exclusions
 ```
 
 ## N2D-P10-TPL-PROP-1｜单体道具

@@ -644,6 +644,9 @@ def task(task_id, root=ROOT, context=None, *, project_config=None, decisions=Non
     if task_id in {"N2D-P10-T03", "N2D-P10-T05"} and context.get("character_board") == "char-8":
         if context.get("identity_master_state") not in ("existing", "planned"):
             raise ConfigError("NEEDS_DECISION", "identity_master_state")
+    if (task_id in {"N2D-P10-T04", "N2D-P10-T05"} and context.get("scene_fused")
+            and (context.get("empty_white") or context.get("standing_white"))):
+        raise ConfigError("INVALID_CONTEXT", "scene_fused: 请分开装配实景与独立白模")
     optional_unknown = sorted(key for key in entry.get("optional_context_choices", {}) if key not in context)
     context_evaluations = [{"key": key, "status": "provided" if key in context else "unknown",
                             "value": context.get(key)} for key in entry.get("optional_context_choices", {})]

@@ -165,6 +165,182 @@ class ProjectAssetTests(unittest.TestCase):
         return rec(ident,"asset",{"asset_id":ident,"category":category,"template_id":"PROP-4" if category=="props" else
             ("SCENE-MASTER" if category=="scenes" else "CHAR-4"),"reference_roles":[],"source_refs":[],**extra})
 
+    def test_scene_scope_and_authority(self):
+        from production_decisions import require_scene_scheme
+        broad = dict(key="scene_scheme", value="single", source="user", scope=dict(project="demo"),
+                     decision_id="all", revision="r1", evidence="普通单景", decided_at="2026-12-23T08:00:00Z")
+        scope = dict(project="demo", workline="A")
+        local = dict(broad, decision_id="local", value="fused", evidence="此厅改用融合",
+                     scope=dict(scope, scene_id="SC000001", geometry_revision="g1"))
+        check = dict(scene_id="SC000001", geometry_revision="g1", scene_scheme="fused",
+                     decision_id="local", required=True, trigger_codes=["WB04"])
+        require_scene_scheme([local, broad], scope, check)
+        for decision, target in ((dict(local, evidence="②"), scope), (dict(local, value=2), scope),
+                                 (local, dict(scope, workline="B")), (dict(local, value="single"), scope)):
+            with self.assertRaises(ConfigError):
+                require_scene_scheme([broad, decision], target, check)
+        with self.assertRaises(ConfigError):
+            require_scene_scheme([local], scope, dict(check, geometry_revision="g2"))
+        single = dict(check, scene_scheme="single", decision_id="all")
+        with self.assertRaises(ConfigError):
+            require_scene_scheme([broad], scope, single)
+        require_scene_scheme([broad], scope, dict(single, required=False, trigger_codes=[]))
+        require_scene_scheme([dict(broad, value="delegated", evidence="委托按需选择")],
+                             scope, dict(single, scene_scheme="separate"))
+
+    def test_scene_frame_and_reverse(self):
+        from production_templates import compile_derivative
+        fields = ("changes", "composition", "camera_position", "view_direction")
+        values = dict(zip(fields, ("同厅回望，东窗光照西墙", "同焦段，西柱在右，门洞仅一处",
+                                   "北案前", "从朝北转约180度朝南门")))
+        def render(**extra):
+            return compile_derivative("SCENE-MASTER", fields, dict(values, **extra), None)["prompt"]
+        self.assertIn("16:9", render())
+        frame = dict(aspect_ratio="16:9", environment="indoor", size="large", lateral_route=True,
+                     supports_wide=True, capability_evidence="该入口可选21:9")
+        self.assertIn("21:9", render(scene_frame=frame))
+        for key, wrong in dict(aspect_ratio="9:16", environment="outdoor", size="small",
+                               lateral_route=False, supports_wide=False, capability_evidence="").items():
+            with self.assertRaises(ConfigError):
+                render(scene_frame=dict(frame, **{key: wrong}))
+        self.assertIn("16:9", render())
+        self.assertEqual(frame["aspect_ratio"], "16:9")
+
+    def test_same_room_five_view_and_pending_entry(self):
+        from production_templates import compile_derivative, DERIVATIVE_FIELDS
+        from production_records import require_phase_delivery
+        fields = ("changes", "composition", *DERIVATIVE_FIELDS["SCENE-5"])
+        views = ("只改变观察位置", "五格同厅", "西南上方俯看南门、北案及西柱",
+                 "南门朝北，西柱在左遮案角", "北案朝南，西柱在右，只有原南门",
+                 "西柱朝东看窗", "东窗朝西看柱", "东窗光照西墙")
+        values = dict(zip(fields, views))
+        prompt = compile_derivative("SCENE-5", fields, values, None)["prompt"]
+        self.assertIn("北案朝南，西柱在右", prompt)
+        self.assertIn("16:9", prompt)
+        for bad in ("", "改为21:9"):
+            with self.assertRaises(ConfigError):
+                compile_derivative("SCENE-5", fields, dict(values, rear_view=bad), None)
+        self.assertEqual(compile_derivative("SCENE-5", fields, values, None)["prompt"], prompt)
+        pending = dict(scene_id="SC000001", pending_entry="缺换轴后的入口", required=True)
+        files = [dict(phase_anchor="N2D-P10", path="P10-assets/A/" + name) for name in ("inventory.md", "style.md")]
+        with self.assertRaises(ConfigError) as error:
+            require_phase_delivery("P10", "A", files, dict(unit_ids=[], category_counts={}, white_block_checks=[pending]))
+        self.assertEqual(error.exception.code, "SCENE_ENTRY_PENDING")
+
+    def test_scene_fused_registered_repair(self):
+        from test_production_layout_v2 import CATEGORIES, pair, rec, ref
+        from production_compile import compile_registered
+        from production_records import require_phase_delivery
+
+        def reference(key, artifact="room"):
+            return ref(artifact, key, wl="A")
+
+        def body(template, facts):
+            slots = compile_template(template)["slots"]
+            self.assertEqual(len(slots), len(facts))
+            return compile_template(template, dict(zip([s["name"] for s in slots], facts)))["prompt"]
+
+        master = body("SCENE-MASTER", ["写实", "木构厅堂", "南门北案", "一根西柱，柱东留通道",
+                      "深色木梁", "南门内", "北案", "柱后有过道", "保留顶墙", "东窗侧光", "暖色"])
+        occupant = dict(identity_ref=reference("visitor", "cast"), marker_color="朱红", marker_carrier="身体",
+                        spacing="距柱一步", occlusion="无遮挡", location_anchors=["南门", "西柱"],
+                        facing="朝北", head_facing="朝东", gaze_target="东窗", pose="站立", held_prop_refs=[])
+        layout = dict(scene_ref=reference("master"), geometry_revision="g1", geometry_anchors=["南门", "西柱"],
+                      state_key="进门", occupants=[occupant], prop_positions=[], prop_refs=[], materials="深色木梁",
+                      lighting="东窗侧光", environment="indoor", ceiling="木顶", walls="四壁通顶")
+        target = dict(asset_id="hall", asset_ref=reference("hall"), category="scenes", reference_roles=[],
+                      template_id="SCENE-MASTER", source_refs=[], geometry_revision="g1",
+                      environment="indoor", geometry_anchors=["南门", "西柱"])
+        fused = dict(target, template_id="SCENE-FUSED", scene_layout=layout, source_refs=[reference("master")])
+        for key in ("environment", "geometry_anchors", "geometry_revision"):
+            del fused[key]
+        facts = ["南门西柱", "深色木梁，东窗侧光", "木顶，四壁通顶", "一人", "门区一人",
+                 "来客朱红身体人偶站立在南门与西柱间，距柱一步，朝北转头朝东看东窗，无遮挡", "无"]
+        correct = body("SCENE-FUSED", facts)
+        check = dict(scene_id="SC000001", required=True, trigger_codes=["WB04"], evidence_locator="换轴",
+                     decision_id="local", selection_basis="需材质和同一入口坐标", scene_scheme="fused",
+                     geometry_revision="g1", scene_ref=reference("entry"), entry_layout_ref=reference("entry"))
+        inventory = dict(unit_ids=["SC000001"], scene_ids=["SC000001"], asset_ids=["hall", "visitor"],
+                         category_counts={k: int(k in ("scenes", "protagonists")) for k in CATEGORIES},
+                         white_block_checks=[check], image_figures=[
+                             dict(figure_number=n, image_target_ref=reference(key), state="active")
+                             for n, key in enumerate(("master", "entry"), 1)])
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config, state, save, call = self.fixture(root, "来客进厅，回头看窗。")
+            state["decisions"] = [dict(key="scene_scheme", value="fused", source="user", scope=dict(project="demo"),
+                                       decision_id="local", revision="r1", evidence="融合", decided_at="2026-12-23T08:00:00Z")]
+
+            def read(prompt=correct, data=fused, source=master, props=()):
+                images = [rec("master", "image_target", target), rec("entry", "image_target", data)]
+                for n, item in enumerate(images, 1):
+                    item["locator"]["heading"] = f"图{n}｜厅堂｜{item['id']}"
+                state["artifacts"] = [
+                    pair(root, "P10", "asset_inventory", "inv", "inventory.md",
+                         [rec("inv", "inventory", inventory)], wl="A"),
+                    pair(root, "P10", "asset_supplement", "cast", "characters/protagonists.md",
+                         [self.asset("visitor", "protagonists")], wl="A"),
+                    pair(root, "P10", "asset_supplement", "room", "scenes.md",
+                         [self.asset("hall", "scenes"), *images], wl="A", prompt_text={"master": source, "entry": prompt})]
+                state["artifacts"].extend(props)
+                save()
+                return compile_registered("image", config, "A", "room", "entry")[0]
+
+            self.assertEqual(read()["prompt"], correct)
+            require_phase_delivery("P10", "A", state["artifacts"] + [
+                dict(phase_anchor="N2D-P10", path="P10-assets/A/style.md")], inventory)
+            for prompt, data in [(correct.replace("木顶", "露天"), fused),
+                                 (correct.replace("四壁通顶", "开敞"), fused),
+                                 (correct.replace("朝北", "朝南"), fused),
+                                 (correct, dict(fused, scene_layout=dict(layout, prop_refs=[reference("master")]))),
+                                 (correct.replace("朱红", "浅黄"), fused),
+                                 (correct.replace("木梁", "灰白模型"), fused), (correct, dict(fused, source_refs=[])),
+                                 (correct, dict(fused, scene_layout=dict(layout, geometry_revision="g2"))),
+                                 (correct, dict(fused, scene_layout=dict(layout, occupants=[occupant, occupant])))]:
+                with self.assertRaises(ConfigError):
+                    read(prompt, data)
+                self.assertEqual(read()["prompt"], correct)
+            cup = reference("cup-view", "props")
+            prop = rec("cup-view", "image_target", dict(asset_id="cup", category="props", template_id="PROP-1",
+                       asset_ref=reference("cup", "props"), source_refs=[], reference_roles=[]))
+            prop["locator"]["heading"] = "图3｜茶杯｜单幅"
+            cup_text = body("PROP-1", ["写实", "白瓷茶杯", "一掌宽", "圆口直壁", "白釉", "完好", "纯灰", "平拍", "无字"])
+            props = [pair(root, "P10", "asset_supplement", "props", "props.md",
+                          [self.asset("cup", template_id="PROP-1"), prop], wl="A", prompt_text={"cup-view": cup_text})]
+            inventory["image_figures"].append(dict(figure_number=3, image_target_ref=cup, state="active"))
+            inventory["category_counts"]["props"] = 1
+            inventory["asset_ids"].append("cup")
+            held = dict(prop_ref=cup, holder_ref=occupant["identity_ref"], hand="右手", position="胸前")
+            carrying = dict(layout, occupants=[dict(occupant, held_prop_refs=[cup])], prop_refs=[cup], prop_positions=[held])
+            data = dict(fused, scene_layout=carrying, source_refs=[reference("master"), cup])
+            prompt = correct.replace("实物位置：无", "实物位置：来客右手在胸前持一只白瓷茶杯")
+            self.assertEqual(read(prompt, data, props=props)["prompt"], prompt)
+            held["hand"] = "左手"
+            with self.assertRaises(ConfigError):
+                read(prompt, data, props=props)
+            held["hand"] = "右手"
+            self.assertEqual(read(prompt, data, props=props)["prompt"], prompt)
+            inventory["image_figures"].pop()
+            inventory["category_counts"]["props"] = 0
+            inventory["asset_ids"].pop()
+            decision = state["decisions"][0]
+            decision["value"] = "single"
+            with self.assertRaises(ConfigError) as err:
+                read()
+            self.assertEqual(err.exception.code, "NEEDS_DECISION")
+            decision["value"] = "fused"
+            self.assertEqual(read()["prompt"], correct)
+            exterior = dict(layout, environment="outdoor", sky="晴空", terrain="石阶")
+            del exterior["ceiling"], exterior["walls"]
+            outside = correct.replace("木顶，四壁通顶", "晴空，石阶")
+            with self.assertRaises(ConfigError):
+                read(outside, dict(fused, scene_layout=exterior))
+            target["environment"] = "outdoor"
+            yard = master.replace("厅堂", "庭院").replace("保留顶墙", "晴空下石阶").replace("东窗侧光", "东侧日光")
+            exterior["lighting"] = "东侧日光"
+            outside = outside.replace("东窗侧光", "东侧日光")
+            self.assertEqual(read(outside, dict(fused, scene_layout=exterior), yard)["prompt"], outside)
+
     def test_scoped_queries(self):
         from test_production_layout_v2 import pair,rec,ref,digest
         with tempfile.TemporaryDirectory() as directory:
