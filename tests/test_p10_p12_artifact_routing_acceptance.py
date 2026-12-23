@@ -429,13 +429,24 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                 part = dict(deepcopy(last), id=f"SEG{number+1:06}", order=number,
                             spans=[dict(first,start_ms=a,end_ms=b,phase_refs=["PH1"])],
                             entry="林晚等待",exit="林晚等待", handoff="同轴等待")
-                for link in part["intents"].values():
+                part.update(strategy="同机位连续",cut="雨声中维持等待，不切画面")
+                for k,link in part["intents"].items():
                     link["shot_ref"] = first["shot_ref"]
+                    link.update(dict(zip(("excerpt","reason"),{
+                        "视角":("等待","跟随林晚等待"),"轴线":("转向北门","面向门口"),
+                        "核心动机":("固定保留门口","让观众搜索门外动静"),
+                        "声画节奏":("雨声","用雨声延长等待"),"段缝":("保持机位","连续观察不切画面")}[k])))
                 prefix.append(part)
             last.update(order=3,entry="林晚等待",handoff="同轴接续")
             board["segment_plan"] = prefix+[last]
-            board["ordered_shots"][0]["speech"][0].update(start_ms=56000,end_ms=58000)
+            board["ordered_shots"][0]["speech"][0].update(start_ms=56800,end_ms=58600)
         fixture.rewrite("p11-board", mutate=plan_windows)
+        from test_n2d_p12_integration import with_intents
+        source = fixture.md_text("p11-board").replace("时间预算：5秒","时间预算：60秒",1).replace(
+            "1.8至3.6秒","56.8至58.6秒").replace("林晚抬眼，观众","林晚等待，抬眼，观众").replace(
+            "剪辑：周砚收步","剪辑：前55秒保持机位，林晚侧耳等脚步，周砚收步")
+        raw = json.loads((fixture.root/fixture.artifact("p11-board")["record_path"]).read_text())
+        fixture.rewrite("p11-board", md_text=with_intents(source, raw["records"][0]["data"]["segment_plan"]))
         def compile_window(budget, phases, expected):
             def edit(obj):
                 first = obj["records"][0]["data"]["ordered_shots"][0]
@@ -444,6 +455,10 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             fixture.rewrite("p11-board", mutate=edit)
             board = fixture.root / fixture.artifact("p11-board")["record_path"]
             before = board.read_bytes()
+            if expected == 0:
+                compiled = delivery.run_cli("compile","storyboard","--config",fixture.config,"--workline",delivery.WL,
+                                            "--artifact","p11-board","--record","BOARD")
+                self.assertEqual(compiled.returncode,0,compiled.stdout)
             result = fixture.compile_video(expected)
             self.assertEqual(board.read_bytes(), before)
             return result

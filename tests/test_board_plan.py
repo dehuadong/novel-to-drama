@@ -252,7 +252,7 @@ class BoardPlanTests(unittest.TestCase):
         seg.update(exit="封皮打开，林晚垂手",cut="听清欠条后停一拍")
         seg["intents"]["段缝"].update(shot_ref=key,excerpt="垂下手后停一拍",reason="欠条揭晓后留白")
         text = (text+"段落镜 "+footer).replace("保留疑问","欠条揭晓后留白").replace(
-            "段缝：SC000001-SH0002","段缝：SC000001-SH0006").replace("账册仍在周砚手下","封皮翻开")
+            "段缝：SC000001-SH0002","段缝：SC000001-SH0006").replace("账册合拢未触碰","封皮翻开")
         def review(source):
             bodies = {}
             storyboard_body(source, self.board, bodies=bodies)
@@ -288,3 +288,50 @@ class BoardPlanTests(unittest.TestCase):
             assemble()
         target.write_bytes(content)
         self.assertEqual(assemble()["resources"],expected)
+
+    def test_replan_at_new_cut_requires_fresh_video(self):
+        data = self.board["payload"]
+        data["ordered_shots"] = [dict(data["ordered_shots"][0], duration_budget_ms=12000,
+                                      phase_ids=["PHASE-001"], speech=[])]
+        def rebuild(cut, version):
+            self.board["version"]["revision"] = version
+            data["segment_plan"] = cup_plan([0, cut, 12000])
+            for seg in data["segment_plan"]:
+                seg["revision"] = version
+            return segment_plan([self.board], 7000, unit=self.unit)["segments"]
+        def mapping(seg):
+            span = seg["spans"][0]
+            return dict(plan_revision=seg["revision"],ordered_spans=[dict(
+                shot_ref=span["shot_ref"],phase_refs=span["phase_refs"],
+                source_interval=dict(start_ms=span["start_ms"],end_ms=span["end_ms"]))])
+        old = rebuild(6000,"r1")
+        fresh = rebuild(5400,"r2")
+        self.assertEqual(fresh["SEG000001"]["exit"],fresh["SEG000002"]["entry"])
+        self.assertNotEqual(old["SEG000002"]["entry"],fresh["SEG000002"]["entry"])
+        for sid in old:
+            stale = mapping(old[sid])
+            with self.assertRaisesRegex(Error,"ordered_spans"):
+                compare_plan(stale,sid,dict(segments=fresh))
+            compare_plan(mapping(fresh[sid]),sid,dict(segments=fresh))
+
+    def test_paired_source_and_video(self):
+        from test_p12_deliverable_contract import P12DeliverableContractTests
+        fixture = P12DeliverableContractTests()
+        self.addCleanup(fixture.doCleanups)
+        fixture.setUp()
+        def video():
+            return fixture.compile_video()["result"]["prompt"]
+        prompt = video()
+        self.assertIn("右手悬停在账簿上方",prompt)
+        self.assertIn("林晚停住手",prompt)
+        self.assertNotIn("段意图",prompt)
+        shots = self.board["payload"]["ordered_shots"]
+        events = [r["payload"] for r in records(self.path, WL)[2] if r["kind"] == "sound_event"]
+        self.assertEqual([(event["interval"]["start_ms"],event["interval"]["end_ms"]) for event in events],
+                         [(i*5000+e["start_ms"],i*5000+e["end_ms"]) for i,s in enumerate(shots) for e in s["speech"]])
+        def revise(revision):
+            fixture.rewrite("p12-video",mutate=lambda obj:obj["records"][0]["data"].update(plan_revision=revision))
+        revise("r0")
+        self.assertEqual(fixture.compile_video(1)["diagnostics"][0]["code"],"BOARD_PLAN_MISMATCH")
+        revise("r1")
+        self.assertEqual(video(),prompt)

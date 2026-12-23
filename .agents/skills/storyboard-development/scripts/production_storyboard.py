@@ -600,7 +600,8 @@ def verify_plan_text(boards, plan, bodies):
             if (lines == "无") != (not events):
                 _plan_error(key, "speech", lines, "逐句发声窗，空镜无台词")
             relation = shot.get("relation")
-            if relation and relation not in values["调度"] + values["构图"] + values["摄影"]:
+            if relation and (relation not in ("过肩反打", "双人同框") or not any(
+                    relation in values[field] for field in ("调度", "构图", "摄影"))):
                 _plan_error(key, "relation", relation, "实写关系镜")
             spoken = lines.splitlines() if lines != "无" else []
             if len(spoken) != len(events):
@@ -625,7 +626,7 @@ def verify_plan_text(boards, plan, bodies):
                 _plan_error(sid, tag, lines, expected)
         if "exception" in segment:
             basis = segment.get("basis")
-            if not _present(basis) or not any(
+            if segment["exception"] not in ("对镜独白", "远程通话", "对方离场") or not _present(basis) or not any(
                     basis in bodies[span["shot_ref"]][field] for span in segment["spans"]
                     for field in ("调度", "叙事任务", "表演与动作")):
                 _plan_error(sid, "basis", basis, "例外情境的实际镜行摘句")

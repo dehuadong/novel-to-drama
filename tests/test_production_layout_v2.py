@@ -221,10 +221,10 @@ class LayoutTests(unittest.TestCase):
         tail = "## SC000001-SH0002"
         for damage in (text.split("导演意图")[0], text.split("## SC000001-SH")[0],
                        text.split(tail)[0], text.replace(tail, "## SC000002-SH0002"),
-                       text.replace("纸面轻响。", "<!--待补-->"),
+                       text.replace("衣料轻响。", "<!--待补-->"),
                        text.replace("5秒", "6秒"), text.replace("PH1、PH2", "PH2、PH1"),
                        text.replace("桌沿压低前景，门口人影由虚转实。", ""),
-                       text.replace("周砚垂眼，指节压紧油纸，林晚停住手。", "同上"),
+                       text.replace("周砚垂眼，右手悬停在账簿上方，林晚停住手。", "同上"),
                        text.replace("剪辑：", "声音："), text + tail + "｜重复",
                        text.replace(tail, "~~~text\n" + tail) + "~~~\n"):
             with self.assertRaises(ConfigError) as caught:
