@@ -408,6 +408,30 @@ def _check_event_transitions(entry, events, reject):
         prior.update(pending)
 
 
+def extension_plan_problems(plan):
+    """The existing plan can identify one prior video, never authorize an operation."""
+    target = None
+    for index, item in enumerate(plan):
+        if not isinstance(item, dict) or "source" not in item:
+            continue
+        source = item["source"]
+        if not isinstance(source, dict):
+            continue
+        label = f"reference_plan[{index}]"
+        for obj in (item, source):
+            claims = {"operation", "direction", "output_range", "output_scope",
+                      "new_windows", "left_boundary", "right_boundary"} & obj.keys()
+            if claims:
+                yield "UNSUPPORTED_EXTENSION_OPERATION", label + ": " + ", ".join(sorted(claims))
+        if item.get("continuity_mode") != "extension":
+            continue
+        if target is not None:
+            yield "AMBIGUOUS_EXTENSION_TARGET", f"{target}, {label}"
+        target = label
+        if source.get("end_ms") == 0:
+            yield "EXTENSION_RANGE_MUST_COVER_SOURCE", label
+
+
 def validate_data(kind, data, record_id=None):
     require(data, REQUIRED[kind], kind)
     if set(data) & {"id", "kind", "uses", "locator", "prompt", "markdown"}:
@@ -627,6 +651,8 @@ def validate_data(kind, data, record_id=None):
             fail("DELIVERY_COVERAGE_MISMATCH",data["coverage"])
     elif kind == "reference_plan":
         ref(data["segment_ref"])
+        for code, detail in extension_plan_problems(data["reference_plan"]):
+            fail(code, detail)
         for item in data["reference_plan"]:
             basic = "logical_id representation media_type necessity roles excluded_roles status"
             if "source" in item and "ref" not in item:

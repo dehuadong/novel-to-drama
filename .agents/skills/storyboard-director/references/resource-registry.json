@@ -479,7 +479,7 @@
       "id": "n2d-p12-m01",
       "path": "shot-prompt-design/references/model-adapters.md",
       "kind": "markdown",
-      "version": "7",
+      "version": "8",
       "anchor": "N2D-P12-M01",
       "include_nested_anchors": true,
       "dependencies": ["video-model-reference", "video-model-cli"]
@@ -488,7 +488,7 @@
       "id": "n2d-p12-m02",
       "path": "shot-prompt-design/references/generation-segment-planning.md",
       "kind": "markdown",
-      "version": "5",
+      "version": "6",
       "anchor": "N2D-P12-M02",
       "include_nested_anchors": true
     },
@@ -496,7 +496,7 @@
       "id": "n2d-p12-m03",
       "path": "shot-prompt-design/references/reference-asset-mapping.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P12-M03",
       "include_nested_anchors": true
     },
@@ -1950,6 +1950,21 @@
     {
       "model_key": "seedance25",
       "model": "Seedance 2.5",
+      "extension_review": {
+        "entry": "reference_plan.extension",
+        "scope": "review_only",
+        "evidence": "user_provided_unverified",
+        "single_source": "authorized_full_video",
+        "outputs": {
+          "prepend": "unknown",
+          "append": "unknown"
+        },
+        "verify_at_entry": [
+          "ratio=adaptive",
+          "content.role",
+          "output_range"
+        ]
+      },
       "reference_types": [
         "image",
         "video",
@@ -2005,6 +2020,24 @@
     {
       "model_key": "happywan",
       "model": "HappyWan",
+      "extension_review": {
+        "entry": "reference_plan.extension",
+        "scope": "review_only",
+        "evidence": "user_provided_unverified",
+        "single_source": "authorized_full_video",
+        "outputs": {
+          "prepend": "new_only",
+          "append": "new_only",
+          "both": "full",
+          "fill": "full"
+        },
+        "fill_sources": {
+          "min": 2,
+          "max": 10,
+          "order": "authorized_chronological",
+          "evidence": "user_provided_unverified"
+        }
+      },
       "reference_types": [
         "image",
         "video",

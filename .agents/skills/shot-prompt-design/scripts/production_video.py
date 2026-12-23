@@ -404,6 +404,8 @@ def validate_segment(payload):
             diagnostics.append(_diag("UNVERIFIED_MOUNT_CLAIM", label, ref=logical_id))
         if status == "mounted" and (not item.get("actual_slot") or not item.get("mount_evidence")):
             diagnostics.append(_diag("MOUNT_EVIDENCE_REQUIRED", label, ref=logical_id))
+    from production_records import extension_plan_problems
+    diagnostics.extend(_diag(code, detail) for code, detail in extension_plan_problems(references))
     _validate_span_shot_map(segment, spans, diagnostics)
     seen_slots = {}
     for index, item in enumerate(references):

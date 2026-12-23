@@ -34,6 +34,7 @@
 - 逐段表中正文引用与逻辑槽双向核对；本段需要时再映射实际槽位。
 - 素材状态沿用`visual-asset-prompt-design`：待生成、外部已生成未核验、已取得可核验等；另记计划引用和实际挂载状态。仅status=mounted时填写actual_slot及挂载证据；planned/provided_unverified/verified均不得伪填平台实际槽位。无媒体时可完成计划，不声称已挂载或已验图。
 - 纯文字提示词可照常用 `@图片N` 等别名引用计划素材；别名不代表已上传。不得虚构 actual_slot、文件、素材可读性或挂载证据；未核实素材另记状态，不声称已见素材内容。
+- 出现延长或补齐意图时必读 N2D-P12-M01。在同版接线表的职责栏点明操作对象、接哪一端与预期输出范围，其他视频只列各自参考职责。缺实片保留计划，入口不明标未评。核对正文别名和时间轴，错绑回原接线修正后复核相邻段。
 - 接续媒体（取自带时点的前段实际视频／尾帧、延长或尾段参考）放在同一 reference_plan，写 source、continuity_mode 和逻辑引用别名（如 `@视频1`），不写 ref 或 figure_number；它不占 `visual-asset-prompt-design` 图号也不替代固定资产。计划态无需真实 media_id 或时间，提供后再填写并在核对后绑定；接线表稳定参考号写 logical_id，按实际角色列职责；跨工作线不得自动取用。字段与先后、范围、版本校验按 N2D-P12-M02。
 - 依据模型能力配置 reference_types、max_reference_counts 和 max_total_references 核对本段实际参考类型、各类型数量及综合数量；未确认的限制记录待核项；类型不支持或容量超限时按 `shot-prompt-design/references/model-adapters.md#N2D-P12-M01` 的调整与复核执行：逐项核对必需职责，只有同一职责确能由已有支持参考承担时才替换、合并或移除冗余槽；不得把必要媒体仅改成文字或改标类型以绕过容量。调整后重新核对本段逻辑槽、职责、实际上传计数、正文引用与源Ref；需要重组生成段时必读 `shot-prompt-design/references/generation-segment-planning.md#N2D-P12-M02`。空间简单时只引用必要素材；当复杂反打的空间方向、遮挡或可见关系无法由现有参考确认时，必须补充能确认该关系的对应角度；现有参考已足以确认时不新增角度。母版与五宫格不要求每段双挂；白模与故事板职责重叠时选最直接的参考，不机械叠加。
 - 四格/八格严格继承项目已选模板，不在`shot-prompt-design`重新选型或改造`visual-asset-prompt-design`版式。
