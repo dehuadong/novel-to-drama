@@ -395,6 +395,36 @@
       "tests": "tests/test_fused_slots.py::test_indoor_and_errors; tests/test_fused_slots.py::test_board_and_scene_share_capacity"
     },
     {
+      "gate_id": "PREVIS-FEED",
+      "codes": [
+        "P12_PREVIS_BLOCK_COUNT",
+        "P12_PREVIS_CELL_COUNT",
+        "P12_PREVIS_FENCE_UNCLOSED",
+        "P12_PREVIS_FOCUS_MISSING",
+        "P12_PREVIS_HEADING",
+        "P12_PREVIS_INVALID",
+        "P12_PREVIS_LAYOUT",
+        "P12_PREVIS_MERGE",
+        "P12_PREVIS_PAGE_HEADING",
+        "P12_PREVIS_PAGE_NUMBER",
+        "P12_PREVIS_PANELS_MISSING",
+        "P12_PREVIS_REQUIRED",
+        "P12_PREVIS_SHOT_COVERAGE",
+        "P12_PREVIS_SHOT_MISMATCH",
+        "P12_PREVIS_SHOT_SIZE_MISMATCH",
+        "P12_PREVIS_SIX",
+        "P12_PREVIS_STALE",
+        "P12_PREVIS_STYLE_MISMATCH"
+      ],
+      "requirement_source": "shot-prompt-design/references/storyboard-previsualization.md#N2D-P12-M04",
+      "responsible_owner": "shot-prompt-design",
+      "required_method": "从终稿逐段还原镜序与景别，修复对应预演后重跑跨稿和只读独审",
+      "judgement": "hard",
+      "audit_id": "A6/A7/A8",
+      "implementation": "production_video.check_final_previs",
+      "tests": "tests/test_final_previs.py::test_last_segment"
+    },
+    {
       "gate_id": "P12-PANEL-FEED",
       "codes": [
         "P12_PANEL_FEED_INVALID"

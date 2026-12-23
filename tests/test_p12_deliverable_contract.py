@@ -147,20 +147,38 @@ def wiring_md():
     )
 
 
+def bind_fixture(root, state):
+    """Freeze intentionally paired test data. Stale-input tests edit the files separately."""
+    from production_records import locator_text
+    arts = {a["artifact_id"]: a for a in state["artifacts"]}
+    for art in arts.values():
+        if art["kind"] != "previs_prompt":
+            continue
+        def bind(obj):
+            for r in obj["records"]:
+                ref = r["data"]["segment_ref"]
+                video = arts[ref["artifact_id"]]
+                rows = json.loads((root/video["record_path"]).read_text())["records"]
+                locator = next(v["locator"] for v in rows if v["id"] == ref["record_id"])
+                text = locator_text((root/video["path"]).read_text(), locator)[0]
+                r["data"]["feed_sha256"] = digest_text(text)
+        _mutate_pair(root, art, bind)
+
+
 def previs_md():
     return (
         "# P12 人工预演\n\n"
         + PROVENANCE_HEADER
         + "## SEG000001｜夜渡茶棚\n\n"
-        "核验重点：桌、门、账簿与两人相对位置；周砚手停在账簿上方不触碰，门口雨丝和室内暗部连续。\n\n"
+        "本段要验什么：桌、门、账簿与两人相对位置；周砚手停在账簿上方不触碰，门口雨丝和室内暗部连续。\n风险提示：镜2手可能碰到账册。\n预演提示词：\n"
         "### SEG000001｜第01页\n\n"
         + FENCE + "text\n"
         "生成一张两格横向排列的人工预演故事板，恰好两格。真实傍晚摄影，林晚与周砚的衣着身份固定，"
         "北侧门口天光与木墙反射保持同一世界光源。\n"
-        "第1格：〔镜1 中景〕南侧略低固定机位，林晚坐在木桌西侧抬眼，周砚由北门走到桌前，账册合拢在桌面；门外细雨，暖灰天光从门口透入。\n"
-        "第2格：〔镜2 中近景〕南侧轴内略低固定视点，周砚站在桌东侧，目光避开林晚，右手伸向账册上方不触碰，林晚肩部在左前虚化。\n"
+        "第1格：〔镜1 中景〕主体位置：林晚坐在木桌西侧，周砚在北门；朝向：两人相对；视线：林晚看向周砚；动作：林晚抬眼，周砚走到桌前，账册合拢在桌面；机位：南侧略低固定机位；光源：暖灰天光从门口透入。\n"
+        "第2格：〔镜2 中近景〕主体位置：周砚站在桌东侧，林晚肩部在左前虚化；朝向：面向桌西；视线：目光避开林晚；动作：右手伸向账册上方不触碰；机位：南侧轴内略低固定视点；光源：北门天光。\n"
         "格内不渲染文字、镜号、台词、管理标识或水印；只有两格，无新增故事动作。\n"
-        + FENCE + "\n"
+        + FENCE + "\n看图先查三点：镜1门在北侧，反向即错；镜2手悬空，触册即错；镜2肩在左前，换边即错。\n"
     )
 
 
@@ -528,6 +546,7 @@ def build(root, *, extra_edit=None):
                       user_decision("TEXT", "storyboard_artifact", False,
                                     {"project": PROJECT, "workline": WL, "phase": "P11"})],
     }
+    bind_fixture(root, state)
     (root / "production-state.json").write_text(
         json.dumps(state, ensure_ascii=False), encoding="utf-8", newline="\n")
     if extra_edit is not None:
@@ -930,6 +949,8 @@ class P12DeliverableContractTests(unittest.TestCase):
                              encoding="utf-8", newline="\n")
         art["sha256"] = digest_text(md_path.read_text(encoding="utf-8"))
         art["record_sha256"] = digest_text(json_path.read_text(encoding="utf-8"))
+        if aid == "p12-video" and md_text is not None:
+            bind_fixture(self.root, self.state)
         self.save_state()
 
     def edit_prompt(self, old, new):
@@ -1273,6 +1294,7 @@ def build_white(root):
                     "trigger_codes": ["WB07"], "required": True,
                     "entry_white_ref": ref("p10-white", "SCENE-1-BLOCK")}]
     _mutate_pair(root, arts["p12-video"], mutate=update_video, md_text=video_md)
+    bind_fixture(root, state)
 
     (root / "production-state.json").write_text(
         json.dumps(state, ensure_ascii=False), encoding="utf-8", newline="\n")
@@ -1306,6 +1328,8 @@ class WhiteBlockContractTests(unittest.TestCase):
     def rewrite(self, aid, *, md_text=None, mutate=None):
         art = self.artifact(aid)
         _mutate_pair(self.root, art, mutate=mutate, md_text=md_text)
+        if aid == "p12-video" and md_text is not None:
+            bind_fixture(self.root, self.state)
         (self.root / "production-state.json").write_text(
             json.dumps(self.state, ensure_ascii=False), encoding="utf-8", newline="\n")
 

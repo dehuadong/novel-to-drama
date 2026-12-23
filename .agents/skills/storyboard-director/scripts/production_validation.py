@@ -169,6 +169,11 @@ def video_release_checks(config_path, data, workline, phase, *, state=None):
                                             row["source_locator"]["artifact_id"], row["id"],
                                             state_override=state)
         except (ConfigError, ValueError, KeyError, TypeError) as exc:
+            if getattr(exc, "code", "").startswith("P12_PREVIS_"):
+                from production_gate_contract import error_diagnostic
+                checks.append(dict(id="PREVIS-FEED", record_id=row["id"], status="FAIL",
+                                   diagnostic=error_diagnostic("video-check", exc, data)))
+                continue
             if getattr(exc, "code", "").startswith(("P12_REFERENCE_", "P12_WIRING_", "P12_WHITE_BLOCK_", "P12_UNVERIFIED_MOUNT")):
                 from production_gate_contract import error_diagnostic
                 checks.append(dict(id="P12-REFERENCE", record_id=row["id"],
@@ -187,6 +192,8 @@ def video_release_checks(config_path, data, workline, phase, *, state=None):
                            **({"capacity_match": exc.capacity_match}
                               if getattr(exc, "capacity_match", None) is not None else {})})
         else:
+            checks.append(dict(id="PREVIS-FEED", record_id=row["id"], status="PASS",
+                               evidence=result["p12_contract"]["previs_evidence"][row["id"]]))
             checks.append(dict(id="P12-PANEL-FEED", record_id=row["id"], status="PASS",
                                evidence=result["p12_contract"]["panel_feed"]))
             checks.append(dict(id="P12-REFERENCE", record_id=row["id"], status="PASS",
@@ -520,7 +527,9 @@ def delivery_check(phase, workline, state, rows):
         inventory = state.inventory_for_unit(inventory)
     gate = phase + "_DELIVERY_FILES"
     try:
-        require_phase_delivery(phase, workline, owned, inventory)
+        boards = {(r["scope"]["workline"], r["payload"]["scene_id"]): r["payload"]
+                  for r in rows if r["kind"] == "storyboard"}
+        require_phase_delivery(phase, workline, owned, inventory, state=state, boards=boards)
     except ConfigError as exc:
         return {"id": gate, "status": "UNVERIFIED", "diagnostic": {
             "code": exc.code, "detail": str(exc), "gate_id": gate, "field": "artifacts.path",

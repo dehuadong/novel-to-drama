@@ -42,7 +42,7 @@ def authority(kind, path="", records=()):
         "storyboard_panels": (board, "P11-T04", "storyboard-and-state-templates", "P11-M07"),
         "generation_segments": (video, "P12-T05", "video-prompt-template", "P12-M05"),
         "reference_plan": (video, "P12-T02", "storyboard-previsualization", "P12-M04"),
-        "previs_prompt": (video, "P12-T02", "storyboard-previsualization", "P12-M04"),
+        "previs_prompt": (video, "P12-T04", "storyboard-previsualization", "P12-M04"),
         "audio_editing_plan": ((audio, "P13-T01", "voice-sound-music-editing", "P13-M01")
                                if "voice-profiles" in path else
                                (audio, "P13-T03", "voice-sound-music-editing", "P13-M03")),
@@ -418,14 +418,16 @@ class LayoutTests(unittest.TestCase):
                         "shot_size":"中景","page_number":1}],
              "style_ref":ref("style","STYLE")})
         fence=chr(96)*3
-        previs_md=("## SEG000001｜预演\n\n核验重点：单镜一格的构图与灯光。\n\n"
+        previs_md=("## SEG000001｜预演\n\n本段要验什么：杯与手的关系。\n风险提示：镜1杯沿可能被挡。\n预演提示词：\n"
                    "### SEG000001｜第01页\n\n"+fence+"text\n"
                    "生成一张单格人工预演故事板，恰好一格。\n"
-                   "第1格：〔镜1 中景〕甲坐在桌旁，杯在桌面。\n"
-                   "格内不渲染文字、镜号或水印。\n"+fence+"\n")
+                   "第1格：〔镜1 中景〕主体位置：甲在木桌旁；朝向：侧身朝桌；视线：看向杯沿；动作：松手放杯；机位：平视固定；光源：侧窗柔光。\n"
+                   "格内不渲染文字、镜号或水印。\n"+fence+"\n看图先查三点：镜1杯在桌上，悬空即错；镜1手在杯旁，穿杯即错；镜1光从侧面来，逆转即错。\n")
+        previs_rec["data"]["feed_sha256"]=hashlib.sha256(prompt.encode()).hexdigest()
         video_md="## SEG000001\n\n"+fence+"text\n"+prompt+"\n"+fence+"\n"
         from test_n2d_p12_integration import cup_plan
-        planned = cup_plan([0,6000,16000])
+        board["data"]["ordered_shots"][0]["duration_budget_ms"] = 6000
+        planned = cup_plan([0,6000])
         for entry in planned:
             entry["revision"] = "r1"
             entry["spans"][0]["phase_refs"] = ["PH1"]

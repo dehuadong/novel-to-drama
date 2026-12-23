@@ -32,7 +32,7 @@ def save(path, obj):
     path.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8", newline="\n")
 
 
-def episode_project(case):
+def episode_project(case, *, partial=False):
     fixture = integration.P10P11P12IntegrationTests()
     fixture.setUp()
     case.addCleanup(fixture.doCleanups)
@@ -87,6 +87,15 @@ def episode_project(case):
             state["artifacts"].append(integration._write_pair(root, phase, a["kind"], adapt(a["artifact_id"]),
                 name, json.loads(adapt(json.dumps(obj["records"]))), adapt((root/a["path"]).read_text()),
                 revision=a["revision"]))
+    if partial:
+        from test_p12_deliverable_contract import _mutate_pair
+        state["decisions"].append(user_decision("local", "storyboard_artifact",
+            dict(storyboard_artifact=False, final_previs=False, overrides="TEXT"),
+            dict(project="demo", workline=WL, phase="P11", unit=UNITS[1], segment="SEG000004"),
+            "2026-12-21T00:00:00Z"))
+        prev = next(a for a in state["artifacts"] if a["artifact_id"] == "p12-previs-b")
+        text = (root/prev["path"]).read_text()
+        _mutate_pair(root, prev, lambda o:o["records"].pop(), text.split("## SEG000004")[0])
     profile = rec("PALETTE", "soundscape", dict(style_ref={},palette_locator=dict(heading="PALETTE",block=1)))
     state["artifacts"].append(pair(root,"P13","audio_editing_plan","profiles","voice-profiles.md",[profile]))
     save(state_path, state)
@@ -185,6 +194,43 @@ class AuditTests(unittest.TestCase):
                              capture_output=True,text=True,encoding="utf-8")
         self.assertTrue(run.stdout,run.stderr)
         return run.returncode, json.loads(run.stdout)
+
+    def test_previs_partial_and_unit_repair(self):
+        from production_compile import compile_registered
+        from test_p12_deliverable_contract import _mutate_pair
+        self.path, self.orders = episode_project(self, partial=True)
+        self.root = self.path.parent
+        self.line = self.root/"交付"/WL
+        self.first, self.second = [self.line/"分集登记"/(u+".md") for u in UNITS]
+        self.complete()
+        self.join(self.cross)
+        def check():
+            return compile_registered("video", self.path, WL, "p12-segments-b", "SEG000003")[0]["p12_contract"]
+        proof = check()["previs_evidence"]
+        self.assertEqual(proof["SEG000003"]["status"], "CHECKED")
+        self.assertEqual(proof["SEG000004"]["basis"], "local")
+        state_path = self.root/"production-state.json"
+        state = read(state_path)
+        art = next(a for a in state["artifacts"] if a["artifact_id"] == "p12-previs")
+        src = (self.root/art["path"]).read_text()
+        prefix, tail = src.split("## SEG000002", 1)
+        def update(body):
+            _mutate_pair(self.root, art, md_text=body)
+            save(state_path, state)
+        update(prefix+"## SEG000002"+tail.replace("镜1 中景", "镜1 远景"))
+        def snapshot():
+            return {p:p.read_bytes() for p in self.root.rglob("*") if p.is_file()}
+        before = snapshot()
+        bad = audit.audit(self.path, WL, UNITS[0], "P12")
+        self.assertIn("P12_PREVIS_SHOT_SIZE_MISMATCH", str(bad))
+        self.assertEqual(before, snapshot())
+        update(src)
+        self.assertEqual(check()["previs_evidence"], proof)
+        after = snapshot()
+        result = audit.audit(self.path)
+        self.assertEqual(result["exit"], 0, [r["issues"] for r in result["reports"]])
+        self.assertEqual(after, snapshot())
+        self.assertEqual(before[self.second], after[self.second])
 
     def test_register_and_seams(self):
         with self.first.open("a", encoding="utf-8") as f:

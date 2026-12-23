@@ -603,7 +603,7 @@ def replay(report, text, rows, scenes, ctx):
                 if phase == "P11" and "speakers" not in job:
                     finding(report, phase, "SPEAKERS_UNVERIFIED", tid, "UNVERIFIED")
                 if phase != "P0-B" and tid != "N2D-P13-T01":
-                    errors, _ = routing(rows, phase, scenes, context, job.get("speakers", []))
+                    errors, _ = routing(rows, phase, scenes, context, job.get("speakers", []), compiled_pairs=True)
                     for err in errors:
                         finding(report, phase, err.split(":")[0], [tid, err])
             except (ValueError, OSError) as exc:

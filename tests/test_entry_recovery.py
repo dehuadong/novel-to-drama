@@ -123,6 +123,8 @@ class EntryRecovery(unittest.TestCase):
             text=adapt((self.root/a["path"]).read_text())
             state["artifacts"].append(write_pair(self.root,adapt(a["artifact_id"]),"P12",a["kind"],
                                                  a["path"].replace("EP0001","EP0002"),rows,text))
+        from test_p12_deliverable_contract import bind_fixture
+        bind_fixture(self.root,state)
         self.path.write_text(json.dumps(state))
         result=compile_registered("video",self.config,WL,"p12-next","SEG000002")[0]
         self.assertEqual(result["p12_contract"]["figure_numbers"],[1,2,3,4,7])

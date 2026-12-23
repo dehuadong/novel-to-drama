@@ -16,7 +16,7 @@ OUTPUTS = {
     "P0-B": ("brief",) * 5,
     "P10": ("inventory", "style", "image_target", "image_target", "inventory style image_target"),
     "P11": ("storyboard", "storyboard", "storyboard", "storyboard panel panel_coverage", "storyboard"),
-    "P12": ("generation_segment", "reference_plan previs_prompt", "generation_segment sound_event",
+    "P12": ("generation_segment", "reference_plan", "generation_segment sound_event",
             "generation_segment reference_plan previs_prompt", "generation_segment reference_plan previs_prompt sound_event"),
     "P13": ("voice_profile", "utterance", "soundscape bgm_cue sound_event", "edit_link"),
     "P14": ("delivery_manifest", "delivery_review", "delivery_manifest", "delivery_review",
@@ -92,7 +92,7 @@ def outputs_for(tid, kinds, rows, context):
         yield row
 
 
-def routing(rows, phase, scenes, context, speakers=()):
+def routing(rows, phase, scenes, context, speakers=(), *, compiled_pairs=False):
     """Return independently anchored duties, including missing counterparts."""
     issues, routes = [], []
     def of(kind):
@@ -127,14 +127,15 @@ def routing(rows, phase, scenes, context, speakers=()):
                 linked = [r["id"] for r in of(kind)
                           if r["payload"]["segment_ref"]["record_id"] == segment["id"]]
                 routes.append([segment["id"], kind, linked])
-                if len(linked) != 1:
+                # The registered video validator resolves per-segment exemptions.
+                if len(linked) != 1 and not (compiled_pairs and kind == "previs_prompt"):
                     issues.append("SEGMENT_PAIR:" + segment["id"] + ":" + kind)
     for r in of("edit_link"):
         routes.append([r["id"], r["payload"]["from_span"], r["payload"]["to_span"]])
     return issues, routes
 
 
-def check_record(path, root, wl, state, row, source, *, current_job=None):
+def check_record(path, root, wl, state, row, source, *, current_job=None, draft_video=False):
     from production_compile import compile_registered
     loc, payload = row["source_locator"], row["payload"]
     kind = row["kind"]
@@ -157,9 +158,10 @@ def check_record(path, root, wl, state, row, source, *, current_job=None):
                "panel": "preview", "previs_prompt": "preview", "utterance": "audio", "edit_link": "audio",
                "bgm_cue": "audio", "delivery_manifest": "package"}.get(kind)
     if command:
-        result, _ = compile_registered(command, path, wl, artifact, row["id"], state_override=state, current_job=current_job)
+        result, _ = compile_registered(command, path, wl, artifact, row["id"], state_override=state, current_job=current_job,
+                                       draft_video=draft_video)
         if command == "video":
-            return "production.py compile video", {"reference_usage": result["p12_contract"]["reference_usage"]}
+            return "production.py compile video", {k: result["p12_contract"][k] for k in ("reference_usage", "previs_evidence")}
         audio = result.get("audio_validation")
         if audio and audio.get("status") not in ("OK", "PASS"):
             raise Error("AUDIO_UNVERIFIED", row["id"])
@@ -206,8 +208,8 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
                                             ("image_target", "图" + str(figure["figure_number"])))
     found = {r["id"]: r for r in targets}
     if not result["estimate"] and phase == "P12" and tid[-3:] in ("T02", "T04", "T05"):
-        for kind in ("reference_plan", "previs_prompt"):
-            if not any(row["kind"] == kind for row in targets):
+        for kind in result["kinds"]:
+            if kind in ("reference_plan", "generation_segment") and not any(row["kind"] == kind for row in targets):
                 result["pending"].append("UNEXPANDED:" + kind)
     for r in targets:
         expected.setdefault(r["id"], (r["kind"], "已登记对象，源侧覆盖另核"))
@@ -218,10 +220,10 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
         result["pending"].append("UNEXPANDED:" + tid)
     if phase == "P11" and "speakers" not in request:
         result["pending"].append("SPEAKERS_UNVERIFIED")
-    if tid == "N2D-P13-T01":
+    if tid in ("N2D-P13-T01", "N2D-P12-T01", "N2D-P12-T02"):
         issues, routes = [], []
     else:
-        issues, routes = routing(rows, phase, scenes, context, request.get("speakers", []))
+        issues, routes = routing(rows, phase, scenes, context, request.get("speakers", []), compiled_pairs=True)
     result["routes"] = routes
     if not result["estimate"]:
         result["failures"].extend(issues)
@@ -239,7 +241,14 @@ def expand(result, request, rows, scenes, previous, path, root, source, state):
             continue
         try:
             current = (result["unit"], tid, request) if HORIZONTAL_ID.fullmatch(tid) else None
-            script, detail = check_record(path, root, wl, state, row, source, current_job=current)
+            if tid == "N2D-P12-T01":
+                from production_compile import consume_plan
+                config, _ = load_config(path)
+                consume_plan(row["payload"], key, row["scope"], config, state, rows)
+                script, detail = "production_compile.consume_plan", {"shot_map": row["payload"]["shot_map"]}
+            else:
+                script, detail = check_record(path, root, wl, state, row, source, current_job=current,
+                                              draft_video=tid == "N2D-P12-T03")
             obj.update(script=script, detail=detail, status="CHECKED")
             if detail.get("findings"):
                 result["pending"].append("REVIEW_FINDINGS:" + key)
@@ -356,6 +365,10 @@ def budget_inputs(rows, request, tid, phase):
         stage = row["source_locator"]["path"][:3]
         if row["id"] in extra:
             return True
+        if phase == "P12" and tid.endswith(("T01", "T02", "T03")):
+            return (stage < "P12" or row["kind"] == "voice_profile" or
+                    (stage == "P12" and row["kind"] != "previs_prompt" and
+                     (not tid.endswith("T01") or row["kind"] == "generation_segment")))
         if tid == "N2D-P13-T01":
             return stage == "P10" or row["kind"] == "voice_profile"
         return phase != "P0-B" and (stage <= phase or
@@ -427,6 +440,19 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
             result["pending"].append("MODEL_CAPACITY:" + capacity)
         _, _, all_rows, diagnostics = records(path, wl, include_reviews=True, state_override=state)
         rows, scenes = select(all_rows, uid, wl, len(units) == 1)
+        if phase == "P12" and not planning:
+            from production_validation import board_plan
+            board = next((r for r in rows if r["kind"] == "storyboard"), None)
+            if board:
+                plan = board_plan(data, state, all_rows, board)[1]
+                result["segments"] = list(plan["segments"])
+                for kind in ("reference_plan", "generation_segment"):
+                    if kind not in kinds:
+                        continue
+                    actual = [r["id"] if kind == "generation_segment" else r["payload"]["segment_ref"]["record_id"]
+                              for r in rows if r["kind"] == kind]
+                    if actual != result["segments"]:
+                        result["failures"].append("BOARD_PLAN_MISMATCH:" + kind)
         upstream = budget_inputs(rows, request, tid, phase)
         result["inputs"] = [dict(r["source_locator"], **r["version"], record_sha256=r["record_sha256"])
                             for r in upstream]
@@ -456,7 +482,9 @@ def evaluate(path, wl, uid, tid, phase, request, planning):
                     if check["status"] != "PASS":
                         result["failures" if check["status"] == "FAIL" else "pending"].append(
                             check["id"] + ": " + check["diagnostic"]["detail"])
-            if not planning and phase != "P0-B" and tid != "N2D-P13-T01":
+            if not planning and phase == "P12" and tid.endswith(("T01", "T02", "T03")):
+                result["phase_status"] = "NOT_DUE"
+            elif not planning and phase != "P0-B" and tid != "N2D-P13-T01":
                 checks = validate_configured(path, "production", phase, wl, state_override=state)["checks"]
                 if phase == "P11" and tid in ("N2D-P11-T04", "N2D-P11-T05"):
                     result["panel_manifest"] = [c["manifest"] for c in checks

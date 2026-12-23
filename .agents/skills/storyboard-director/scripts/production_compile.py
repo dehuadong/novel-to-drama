@@ -395,7 +395,7 @@ def registered_prompt(source, row, figure=None, *, rows=(), root=None, reviews=N
     return prompt
 
 
-def compile_registered(kind, config, workline, artifact, record, *, state_override=None, current_job=None):
+def compile_registered(kind, config, workline, artifact, record, *, state_override=None, current_job=None, draft_video=False):
     """Read the frozen, registered professional text directly and keep its registered shape."""
     from pathlib import Path
     from production_project import records, shared_with, build_graph, _declared_refs, is_script_ref
@@ -482,6 +482,14 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
             raise ConfigError("STALE_STYLE_SOURCE",str(r))
         result["style_source"]=style["source_locator"]|style["version"]
         result["style_inheritance_status"]="RECORD_MATCHED"
+    if row["kind"] == "previs_prompt":
+        ref = row["payload"]["segment_ref"]
+        video, _ = compile_registered("video", config, workline, ref["artifact_id"], ref["record_id"],
+                                      state_override=state)
+        proof = video["p12_contract"]["previs_evidence"]
+        if proof[ref["record_id"]].get("record") != row["id"]:
+            raise ConfigError("P12_PREVIS_REQUIRED", record)
+        result["previs_evidence"] = proof
     if row["kind"] == "panel":
         from production_preview import registered_grid
         result["panel_delivery"] = registered_grid(root, data, state, rows, row)
@@ -500,7 +508,7 @@ def compile_registered(kind, config, workline, artifact, record, *, state_overri
         from production_video import validate_registered_delivery
         result["p12_contract"] = validate_registered_delivery(
             root, data, state, workline, row, prompt, rows, script_record.get("content"),
-            board_context=result.pop("board_context"))
+            board_context=result.pop("board_context"), final=not draft_video)
     if kind == "audio":
         from production_audio import validate_audio_sources
         p13_rows = [r for r in rows if r.get("kind") in

@@ -62,7 +62,7 @@ P0-B 只登记制作项目身份、只读剧本、制作范围及已确认规格
 |---|---|
 | P10-assets/WL | inventory.md、style.md、characters/protagonists.md、characters/recurring-supporting.md、characters/episodic-characters.md、characters/ensembles.md、characters/extras.md、scenes.md、props.md、static-vfx.md、white-blocks.md |
 | P11-storyboards/WL | SC000001.md；面板按 selection_kind 分为 panels/<SC>/production.md、panels/<SC>/story_deduction.md、panels/<SC>/manual_previs.md、panels/<SC>/line_art.md、panels/<SC>/action_previs.md（manual_previs 仅查历史）；审查 reviews/SC000001.md |
-| P12-video-prompts/WL | UNIT-video.md、UNIT-wiring.md、UNIT-previs.md |
+| P12-video-prompts/WL | UNIT-video.md、UNIT-wiring.md、UNIT-previs.md（终稿后仅应交段，全免在集档列依据） |
 | P13-audio-prompts/WL | voice-profiles.md、UNIT-audio.md |
 | P14-delivery/WL | delivery.md、review.md |
 

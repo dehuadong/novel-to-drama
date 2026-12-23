@@ -454,7 +454,7 @@
       "id": "n2d-p12-t01",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "7",
+      "version": "8",
       "anchor": "N2D-P12-T01",
       "dependencies": ["production-delivery-contract"]
     },
@@ -462,7 +462,7 @@
       "id": "n2d-p12-t02",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "3",
+      "version": "4",
       "anchor": "N2D-P12-T02",
       "dependencies": ["production-delivery-contract"]
     },
@@ -470,7 +470,7 @@
       "id": "n2d-p12-t03",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "5",
+      "version": "6",
       "anchor": "N2D-P12-T03",
       "dependencies": ["production-delivery-contract"]
     },
@@ -478,7 +478,7 @@
       "id": "n2d-p12-t04",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "5",
+      "version": "6",
       "anchor": "N2D-P12-T04",
       "dependencies": ["production-delivery-contract"]
     },
@@ -486,7 +486,7 @@
       "id": "n2d-p12-t05",
       "path": "shot-prompt-design/SKILL.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P12-T05",
       "dependencies": ["production-delivery-contract"]
     },
@@ -519,7 +519,7 @@
       "id": "n2d-p12-m04",
       "path": "shot-prompt-design/references/storyboard-previsualization.md",
       "kind": "markdown",
-      "version": "2",
+      "version": "3",
       "anchor": "N2D-P12-M04"
     },
     {
@@ -550,7 +550,7 @@
       "id": "n2d-p12-m08",
       "path": "shot-prompt-design/references/prompt-quality-review.md",
       "kind": "markdown",
-      "version": "4",
+      "version": "5",
       "anchor": "N2D-P12-M08",
       "include_nested_anchors": true
     },
