@@ -17,7 +17,12 @@ DUTIES = ["林晚开口，周砚收步", "周砚悬手，林晚停手"]
 
 def setup_feed(t):
     t.setUp()
-    t.state["decisions"][-1] = user_decision("D", "storyboard_artifact", dict(
+    attach_feed(t)
+
+
+def attach_feed(t):
+    decision = next(i for i,d in enumerate(t.state["decisions"]) if d["key"] == "storyboard_artifact")
+    t.state["decisions"][decision] = user_decision("D", "storyboard_artifact", dict(
         storyboard_artifact=True, basis="user_confirmed", selections=[dict(selection_kind="production",
         scope_refs=[dict(kind="shot", id="SC000001-SH0001")])]),
         dict(project=PROJECT, workline=WL, phase="P11"))
@@ -26,6 +31,7 @@ def setup_feed(t):
     config["production_spec"]["video_model"] = dict(model_key="seedance25", source="default_execution_path",
                                                    policy_ref="seedance25-v1", authorization_id="grant")
     t.config.write_text(json.dumps(config))
+    t.state["decisions"] = [d for d in t.state["decisions"] if d["key"] not in ("video_model", "authorization")]
     t.state["decisions"].insert(0, user_decision("grant","authorization","approved",{"project":PROJECT}))
     t.rewrite("p11-board", mutate=lambda o:o["records"][0]["data"].update(
         story_deduction=dict(trigger="非触发", reason="短问答，无调度转折或点名")))

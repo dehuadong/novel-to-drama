@@ -1141,6 +1141,24 @@ def _mutate_pair(root, art, mutate=None, md_text=None):
     art["record_sha256"] = digest_text(json_path.read_text(encoding="utf-8"))
 
 
+def register_image(root, wiring, number, slot):
+    """Synthetic header and receipt for the registered path, no actual media."""
+    item = next(i for i in wiring["reference_plan"] if i.get("figure_number") == number)
+    name = f"stub-{number}"
+    raw = b"\x89PNG\r\n\x1a\n0000IHDRfixtureIDAT" + name.encode() + b"IEND0000"
+    (root / name).write_bytes(raw)
+    key = "panel_ref" if item["representation"] == "CLEAN_GRID" else "ref"
+    proof = dict(segment_id=wiring["segment_ref"]["record_id"], media_type="image",
+                 sha256=hashlib.sha256(raw).hexdigest(), **{key:item["ref"]})
+    links = wiring["reference_bindings"]
+    link = dict(segment_id=proof["segment_id"], logical_id=item["logical_id"], local_token=f"@图片{number}")
+    links.append(dict(link, order=len(links)))
+    item.update(status="mounted", actual_slot=slot, mount_evidence=name+".json",
+                media_evidence=dict(proof, path=name, review=dict(reviewer="fixture", finding="核对入口标记")))
+    proof.update(link, receipt_id=name, actual_slot=slot)
+    (root / item["mount_evidence"]).write_text(json.dumps(proof))
+
+
 def build_white(root):
     """WB07 fixture request: deliver both the empty tea shed and its two-person entry."""
     state = build(root)
@@ -1312,8 +1330,10 @@ class WhiteBlockContractTests(unittest.TestCase):
         text = self.paired_text("p12-wiring").replace("动态 | 待制作 | 未挂载 |", "动态 | 已挂载 | slot-3 |")
         self.rewrite("p12-wiring", md_text=text)
         self.assertEqual(self.compile_video(1)["diagnostics"][0]["code"], "P12_WIRING_BINDING_MISMATCH")
-        text = text.replace("slot-3", "slot-2")
-        self.rewrite("p12-wiring", md_text=text)
+        text = text.replace("slot-3", "@图片2")
+        def bind(obj):
+            register_image(self.root, obj["records"][0]["data"], 6, "@图片2")
+        self.rewrite("p12-wiring", md_text=text, mutate=bind)
         self.assertEqual(self.compile_video()["result"]["prompt"], planned)
 
     def test_white_binding_faults_recover_the_same_segment_and_figures(self):

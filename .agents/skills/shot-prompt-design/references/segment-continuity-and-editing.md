@@ -45,11 +45,12 @@
 
 ## 白模入口状态、固定图号与回归
 
-- 空间白模的触发判定以 `storyboard-development` 场/镜/状态事实为源：WB01—WB07 命中即 required=true；不得以文字足够、已有五宫格、没有现成图片或槽位未知取消。`storyboard-development` 的 white_block_check 与 generation_segment.white_block_checks 的 trigger_codes 必须覆盖实际触发；required 时 entry_white_ref 必须指向与入口状态匹配的 `visual-asset-prompt-design` image_target。
-- 入口状态以该场 entry_state、前置状态事件以及当前 span 的相位/时间区间为事实；通过已登记的 white_state_at 逻辑求当前状态（几何锚、occupants 的身份/位置锚/朝向/姿态/关键道具持有、prop_positions）。匹配比较忽略 marker_color，但颜色身份必须与 `visual-asset-prompt-design` WHITE-BLOCK 一致并跨场一致。
-- 不同入口状态不得复用旧 WHITE-BLOCK 图：实质变化（位置、持有者、姿态/锚点改变等）必须由 P10-T04 新出独立 WHITE-BLOCK 目标并分配大于当前最大图号的新号；同一状态跨段继续引用同一图；旧目标仍用于它匹配的旧段。只改镜头观看方向或眼睛/表情微差不算入口状态变化。
-- `shot-prompt-design` 正文写「场景中文名 + 初始站位白模参考 @图片N，仅控制建筑几何及本段初始站位」；核心人物把角色图与白模人偶 marker_color/身份一对一绑定，站位声明与时间轴沿用 `storyboard-development` 的具体入口位置/朝向（写成可见事实，不写“按P11入口站位”）。
+- 空间白模的触发判定以 `storyboard-development` 场/镜/状态事实为源：WB01—WB07 命中即 required=true；不得以文字足够、已有五宫格、没有现成图片或槽位未知取消。`storyboard-development` 的 white_block_check 与 generation_segment.white_block_checks 的 trigger_codes 必须覆盖实际触发；required 时分离方案用 entry_white_ref，融合方案用 entry_layout_ref，分别指向与入口状态匹配的 `visual-asset-prompt-design` image_target。
+- 入口状态以该场 entry_state、前置状态事件以及当前 span 的相位/时间区间为事实；按事件生效时点还原当前状态（几何锚、occupants 的身份/位置锚/朝向/姿态/关键道具持有、prop_positions）。匹配比较忽略 marker_color，但颜色身份必须与 `visual-asset-prompt-design` WHITE-BLOCK 或 SCENE-FUSED 同版目标一致并跨场复核。
+- 不同入口状态不得复用旧站位图：实质变化（位置、持有者、姿态/锚点改变等）必须回 visual-asset-prompt-design 增补对应方案的站位目标并分配大于当前最大图号的新号；同一状态跨段继续引用同一图；旧目标仍用于它匹配的旧段。只改镜头观看方向或眼睛/表情微差不算入口状态变化。
+- 上一段实际截图只证明已拍末态。先对照本段入口的双地标、方向、持物手和遮挡，跨场、换位或易手后禁止用截图覆盖新状态。截图不符即撤销冲突职责，核上段出口和本段第一镜，修复后复查相邻缝。生产板安排镜序，不改入口。终稿预演不得接作参考。
+- 独立白模的 `shot-prompt-design` 正文写「场景中文名 + 初始站位白模参考 @图片N，仅控制建筑几何及本段初始站位」；核心人物把角色图与白模人偶 marker_color/身份一对一绑定，站位声明与时间轴沿用 `storyboard-development` 的具体入口位置/朝向（写成可见事实，不写“按P11入口站位”）。
 - 从每位角色的入口表述反查当时的朝向、双手和道具归属。区分开场已持有与镜内才接过。正文写错就改该行并复核站位声明、时间轴和预演。入口事实冲突回分镜核实，图与确认状态不符回资产补图，再回原段。
 - 换机位时用同一组地标还原人物相对位置，按新机位重算画面左右和遮挡。若人物随后从北门走到木桌，站位图只定北门起点。把起步、途经位置、停步及时间写入时间轴分镜，对照前段出口决定下一入口，禁止用静态图指定行走轨迹或让人物重走一遍。
 - 跨场生成段按每个实际进入的场分别核验几何/入口状态与对应固定图号；空场只用 WHITE-EMPTY；站位版已承载空间几何时默认不再重复挂同场空场白模。不得用旧段末状态的白模重走前段动作，不得漏挂、串色或伪造挂载。
-- 入口不符/缺目标时：缺导演事实回 `storyboard-development`（补/修场镜状态事实）；缺 `visual-asset-prompt-design` 目标回 P10-T04 增补并登记；复验后用原段/原任务继续，不新建平行状态或台账。
+- 入口不符/缺目标时：缺导演事实回 `storyboard-development`（补/修场镜状态事实）；缺 `visual-asset-prompt-design` 目标回该技能增补并登记；复验后用原段/原任务继续，不新建平行状态或台账。
