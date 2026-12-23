@@ -98,6 +98,33 @@ def decision_for(decisions, key, scope):
     return most_specific[0] if len(most_specific) == 1 else None
 
 
+def require_scene_scheme(decisions, scope, check):
+    """A narrower explicit decision controls only its own geometry."""
+    import re
+    scene = check["scene_id"]
+    target = dict(scope, scene_id=scene, geometry_revision=check.get("geometry_revision"))
+    applicable = [d for d in decisions if d.get("key") == "scene_scheme"
+                  and _covers("scene_scheme", d["scope"], target)]
+    domains = ({"project", "workline", "scene_id", "geometry_revision"},
+               {"project", "workline"}, {"project"})
+    for axes in domains:
+        group = [d for d in applicable if d["scope"].keys() == axes]
+        if group:
+            decision = decision_for(group, "scene_scheme", target)
+            break
+    else:
+        decision = None
+    scheme = check.get("scene_scheme")
+    if (not decision or decision["decision_id"] != check.get("decision_id")
+            or scheme not in ("single", "separate", "fused")
+            or decision.get("value") not in (scheme, "delegated")
+            or re.fullmatch(r"\s*(?:(?:选择?|方案|第)*[一二三123①②③]号?|继续|可以|确认|同意)[。.]?\s*",
+                            decision["evidence"])
+            or (scheme == "single" and check["required"])
+            or ("WB07" in check["trigger_codes"] and scheme != "separate")):
+        raise Error("NEEDS_DECISION", f"{scene}: scene_scheme")
+
+
 def standalone_storyboard_scope(decisions):
     """A no-config, read-only resource request can name one unambiguous domain."""
     scopes = [d["scope"] for d in decisions if d["key"] == "storyboard_artifact"

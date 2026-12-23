@@ -21,7 +21,9 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P0B-T01",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p0b-t02",
@@ -29,7 +31,10 @@
       "kind": "markdown",
       "version": "3",
       "anchor": "N2D-P0B-T02",
-      "dependencies": ["production-delivery-contract", "video-model-reference"]
+      "dependencies": [
+        "production-delivery-contract",
+        "video-model-reference"
+      ]
     },
     {
       "id": "production-delivery-contract",
@@ -58,7 +63,9 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P0B-T03",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p0b-t04",
@@ -66,7 +73,9 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P0B-T04",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p0b-t05",
@@ -74,7 +83,9 @@
       "kind": "markdown",
       "version": "1",
       "anchor": "N2D-P0B-T05",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "production-workflow-anchors",
@@ -213,6 +224,14 @@
       "anchor": "N2D-P10-TPL-SCENE-5"
     },
     {
+      "id": "n2d-p10-tpl-scene-fused",
+      "path": "visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
+      "kind": "markdown",
+      "version": "2",
+      "layout": 1,
+      "anchor": "N2D-P10-TPL-SCENE-FUSED"
+    },
+    {
       "id": "n2d-p10-tpl-prop-1",
       "path": "visual-asset-prompt-design/references/asset-image-layout-and-purity.md",
       "kind": "markdown",
@@ -241,7 +260,9 @@
       "kind": "markdown",
       "version": "3",
       "layout": 1,
-      "dependencies": ["n2d-p10-white-fixed"],
+      "dependencies": [
+        "n2d-p10-white-fixed"
+      ],
       "anchor": "N2D-P10-TPL-WHITE-EMPTY"
     },
     {
@@ -250,7 +271,9 @@
       "kind": "markdown",
       "version": "3",
       "layout": 1,
-      "dependencies": ["n2d-p10-white-fixed"],
+      "dependencies": [
+        "n2d-p10-white-fixed"
+      ],
       "anchor": "N2D-P10-TPL-WHITE-BLOCK"
     },
     {
@@ -273,7 +296,9 @@
       "kind": "markdown",
       "version": "2",
       "anchor": "N2D-P10-T01",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p10-t02",
@@ -281,7 +306,9 @@
       "kind": "markdown",
       "version": "3",
       "anchor": "N2D-P10-T02",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p10-t03",
@@ -289,7 +316,9 @@
       "kind": "markdown",
       "version": "3",
       "anchor": "N2D-P10-T03",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p10-t04",
@@ -297,7 +326,9 @@
       "kind": "markdown",
       "version": "3",
       "anchor": "N2D-P10-T04",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p10-t05",
@@ -305,7 +336,9 @@
       "kind": "markdown",
       "version": "3",
       "anchor": "N2D-P10-T05",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-t01",
@@ -313,7 +346,9 @@
       "kind": "markdown",
       "version": "3",
       "anchor": "N2D-P11-T01",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-t02",
@@ -321,7 +356,9 @@
       "kind": "markdown",
       "version": "2",
       "anchor": "N2D-P11-T02",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-t03",
@@ -329,7 +366,9 @@
       "kind": "markdown",
       "version": "2",
       "anchor": "N2D-P11-T03",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-t04",
@@ -337,7 +376,9 @@
       "kind": "markdown",
       "version": "5",
       "anchor": "N2D-P11-T04",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-t05",
@@ -345,7 +386,9 @@
       "kind": "markdown",
       "version": "6",
       "anchor": "N2D-P11-T05",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-m01",
@@ -441,7 +484,9 @@
       "kind": "markdown",
       "version": "7",
       "anchor": "N2D-P12-T01",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p12-t02",
@@ -449,7 +494,9 @@
       "kind": "markdown",
       "version": "2",
       "anchor": "N2D-P12-T02",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p12-t03",
@@ -457,7 +504,9 @@
       "kind": "markdown",
       "version": "4",
       "anchor": "N2D-P12-T03",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p12-t04",
@@ -465,7 +514,9 @@
       "kind": "markdown",
       "version": "4",
       "anchor": "N2D-P12-T04",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p12-t05",
@@ -473,7 +524,9 @@
       "kind": "markdown",
       "version": "3",
       "anchor": "N2D-P12-T05",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p12-m01",
@@ -482,7 +535,10 @@
       "version": "8",
       "anchor": "N2D-P12-M01",
       "include_nested_anchors": true,
-      "dependencies": ["video-model-reference", "video-model-cli"]
+      "dependencies": [
+        "video-model-reference",
+        "video-model-cli"
+      ]
     },
     {
       "id": "n2d-p12-m02",
@@ -552,7 +608,9 @@
       "kind": "markdown",
       "version": "3",
       "anchor": "N2D-P13-T01",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p13-t02",
@@ -560,7 +618,9 @@
       "kind": "markdown",
       "version": "3",
       "anchor": "N2D-P13-T02",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p13-t03",
@@ -568,7 +628,9 @@
       "kind": "markdown",
       "version": "2",
       "anchor": "N2D-P13-T03",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p13-t04",
@@ -576,7 +638,9 @@
       "kind": "markdown",
       "version": "4",
       "anchor": "N2D-P13-T04",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p13-m01",
@@ -619,7 +683,9 @@
       "kind": "markdown",
       "version": "2",
       "anchor": "N2D-P14-T01",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p14-t02",
@@ -627,7 +693,9 @@
       "kind": "markdown",
       "version": "3",
       "anchor": "N2D-P14-T02",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p14-t03",
@@ -635,7 +703,9 @@
       "kind": "markdown",
       "version": "2",
       "anchor": "N2D-P14-T03",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p14-t04",
@@ -643,7 +713,9 @@
       "kind": "markdown",
       "version": "4",
       "anchor": "N2D-P14-T04",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p14-t05",
@@ -651,7 +723,9 @@
       "kind": "markdown",
       "version": "2",
       "anchor": "N2D-P14-T05",
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p14-m01",
@@ -710,7 +784,9 @@
       "version": "1",
       "anchor": "N2D-P11-ACT-T01",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-act-t02",
@@ -719,7 +795,9 @@
       "version": "1",
       "anchor": "N2D-P11-ACT-T02",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-act-t03",
@@ -728,7 +806,9 @@
       "version": "1",
       "anchor": "N2D-P11-ACT-T03",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-act-m01",
@@ -940,7 +1020,9 @@
       "version": "1",
       "anchor": "N2D-P11-CAM-T01",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-cam-t02",
@@ -949,7 +1031,9 @@
       "version": "1",
       "anchor": "N2D-P11-CAM-T02",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-cam-t03",
@@ -958,7 +1042,9 @@
       "version": "1",
       "anchor": "N2D-P11-CAM-T03",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-cam-m06",
@@ -990,7 +1076,9 @@
       "version": "1",
       "anchor": "N2D-P11-BLOCK-T01",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-block-t02",
@@ -999,7 +1087,9 @@
       "version": "1",
       "anchor": "N2D-P11-BLOCK-T02",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-block-t03",
@@ -1008,7 +1098,9 @@
       "version": "1",
       "anchor": "N2D-P11-BLOCK-T03",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-block-m05",
@@ -1061,7 +1153,9 @@
       "version": "1",
       "anchor": "N2D-P11-EDIT-T01",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-edit-t02",
@@ -1070,7 +1164,9 @@
       "version": "1",
       "anchor": "N2D-P11-EDIT-T02",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-edit-t03",
@@ -1079,7 +1175,9 @@
       "version": "1",
       "anchor": "N2D-P11-EDIT-T03",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-edit-m01",
@@ -1213,7 +1311,9 @@
       "version": "1",
       "anchor": "N2D-P11-REAL-T01",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-real-t02",
@@ -1222,7 +1322,9 @@
       "version": "1",
       "anchor": "N2D-P11-REAL-T02",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-real-t03",
@@ -1231,7 +1333,9 @@
       "version": "1",
       "anchor": "N2D-P11-REAL-T03",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-real-m01",
@@ -1315,7 +1419,9 @@
       "version": "1",
       "anchor": "N2D-P11-MARTIAL-T01",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-martial-t02",
@@ -1324,7 +1430,9 @@
       "version": "1",
       "anchor": "N2D-P11-MARTIAL-T02",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-martial-t03",
@@ -1333,7 +1441,9 @@
       "version": "1",
       "anchor": "N2D-P11-MARTIAL-T03",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-martial-m01",
@@ -1745,7 +1855,9 @@
       "version": "1",
       "anchor": "N2D-P11-FANTASY-T01",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-fantasy-t02",
@@ -1754,7 +1866,9 @@
       "version": "1",
       "anchor": "N2D-P11-FANTASY-T02",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-fantasy-t03",
@@ -1763,7 +1877,9 @@
       "version": "1",
       "anchor": "N2D-P11-FANTASY-T03",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-act-au-dictionary",
@@ -1814,7 +1930,9 @@
       "version": "1",
       "anchor": "N2D-P11-DIR-T01",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-dir-t02",
@@ -1823,7 +1941,9 @@
       "version": "1",
       "anchor": "N2D-P11-DIR-T02",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-dir-t03",
@@ -1832,7 +1952,9 @@
       "version": "1",
       "anchor": "N2D-P11-DIR-T03",
       "include_nested_anchors": true,
-      "dependencies": ["production-delivery-contract"]
+      "dependencies": [
+        "production-delivery-contract"
+      ]
     },
     {
       "id": "n2d-p11-dir-m01",

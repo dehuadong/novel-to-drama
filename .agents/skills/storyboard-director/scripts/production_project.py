@@ -147,7 +147,8 @@ def records(config, workline, *, grants=None, include_reviews=False, state_overr
                     invalid.add(key)
             if "selector" in ref:
                 diagnostics.append({"code": "SELECTOR_COVERAGE_UNVERIFIED", "id": row["id"], "ref": ref})
-    validate_links(result, workline, grants, diagnostics)
+    validate_links(result, workline, grants, diagnostics, decisions=state.get("decisions", []),
+                   aspect_ratio=data.get("production_spec", {}).get("aspect_ratio"))
     if current is not None:
         _panel_dependencies(result, workline, current, invalid, diagnostics)
     if not result:

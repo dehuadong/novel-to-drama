@@ -426,6 +426,42 @@
             "key": "standing_white",
             "value": true
           }
+        },
+        {
+          "resource_id": "n2d-p10-m04",
+          "condition": {
+            "op": "eq",
+            "key": "scene_fused",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m08",
+          "condition": {
+            "op": "eq",
+            "key": "scene_fused",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m03",
+          "condition": {
+            "op": "eq",
+            "key": "scene_fused",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-tpl-scene-fused",
+          "condition": {
+            "op": "eq",
+            "key": "scene_fused",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [
@@ -485,7 +521,12 @@
           false
         ]
       },
-      "optional_context_choices": {}
+      "optional_context_choices": {
+        "scene_fused": [
+          true,
+          false
+        ]
+      }
     },
     {
       "id": "N2D-P10-T05",
@@ -810,6 +851,42 @@
             "key": "standing_white",
             "value": true
           }
+        },
+        {
+          "resource_id": "n2d-p10-m04",
+          "condition": {
+            "op": "eq",
+            "key": "scene_fused",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m08",
+          "condition": {
+            "op": "eq",
+            "key": "scene_fused",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-m03",
+          "condition": {
+            "op": "eq",
+            "key": "scene_fused",
+            "value": true,
+            "optional": true
+          }
+        },
+        {
+          "resource_id": "n2d-p10-tpl-scene-fused",
+          "condition": {
+            "op": "eq",
+            "key": "scene_fused",
+            "value": true,
+            "optional": true
+          }
         }
       ],
       "dependencies": [
@@ -819,6 +896,10 @@
         "identity_master_state": [
           "existing",
           "planned"
+        ],
+        "scene_fused": [
+          true,
+          false
         ]
       },
       "context_choices": {

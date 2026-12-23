@@ -60,6 +60,8 @@ N2D-P10-T01 必须先完成剧本/资产盘点和视觉需求提取。按获准�
 输出：人物及适用群像独立提示词。
 ### N2D-P10-T04 场景道具及静态特效提示词
 
+场景选图先读 references/scene-prop-vfx-assets.md#N2D-P10-M04 和 N2D-P10-WHITE-CHECK，核授权与空间证据。融合出稿与验收均填 scene_fused=true，必读 N2D-P10-M08 和 N2D-P10-TPL-SCENE-FUSED。按场景分开装配，同一入口不混装独立白模。导演入口待补时保留所缺事实，补齐后回原图复核。
+
 逐图核场景、道具的视角和状态。独立静态特效只取单一可见瞬间。必读 `references/image-prompt-delivery.md#N2D-P10-M07` 的逐图复核方法。
 
 确定场景、道具、静态特效或白模目标后按 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER 核对全批登记，缺号先补登。
@@ -81,7 +83,7 @@ N2D-P10-T01 必须先完成剧本/资产盘点和视觉需求提取。按获准�
 
 验收时按 `references/image-prompt-delivery.md` N2D-P10-FIGURE-REGISTER 核对全批登记与参考源。
 
-先用 `resource n2d-p10-white-check` 读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-WHITE-CHECK，按 WB01—WB07 逐场筛查，再核对目标与模板选择。按实际验收对象传入 scene_design、prop_design、complex_space、state_variant、group_board 等条件，加载相应专业方法，不以固定模板代替对象判断。验收八格细节板须提供 identity_master_state=existing 或 planned；planned 同时加载四格身份母版模板并核对设计是否完整，existing 核对已有母版定义；真实参考素材状态另按 N2D-P10-M07 判断。
+先用 `resource n2d-p10-white-check` 读取 `references/asset-sheets-and-isometric-blocking.md` N2D-P10-WHITE-CHECK，按 WB01—WB07 逐场筛查，再核对目标与模板选择。融合图填 scene_fused=true，核 N2D-P10-TPL-SCENE-FUSED、实景表面、入口色标和建筑恢复依据。按实际验收对象传入 scene_design、prop_design、complex_space、state_variant、group_board 等条件，加载相应专业方法，不以固定模板代替对象判断。验收八格细节板须提供 identity_master_state=existing 或 planned；planned 同时加载四格身份母版模板并核对设计是否完整，existing 核对已有母版定义；真实参考素材状态另按 N2D-P10-M07 判断。
 
 
 读 `references/style-library-translation.md`（N2D-STYLE-TRANSLATE）核实际风格证据。按 `references/image-prompt-delivery.md` N2D-P10-M07 逐条复制测试，核图像输入与投喂正文分离、计划引用状态。换装、年龄、状态造型或昼夜、天气、损毁、多视角等衍生必读 `references/master-reference-derivative-prompt-examples.md` N2D-P10-M10，核差异细节是否编成可直接投喂的完整正文，排除母版事实重复。读取 `references/asset-image-layout-and-purity.md` N2D-P10-M03 及本条选定模板，盘点问题回查 N2D-P10-M01，人物与风格查 N2D-P10-M02、N2D-P10-M09，场景、道具、特效与连续性查 N2D-P10-M04、N2D-P10-M05、N2D-P10-M06，空间与白模查 N2D-P10-M08。群像仅规模或构图衍生也须核 N2D-P10-M10，未装配用 `resource n2d-p10-m10` 补读。独审只报告证据与建议，不写回。获授权才修正指定提示词并复测，用户验收后进入`storyboard-development`。
@@ -96,7 +98,7 @@ N2D-P10-T01 必须先完成剧本/资产盘点和视觉需求提取。按获准�
 - N2D-P10-T01 填 `continuity_review`，核场景实体、数量、状态或跨场连续性时为 true。
 - N2D-P10-T02 无条件字段，仍须核选型前提与用户决定。
 - N2D-P10-T03 填 `character_board`、`group_board`、`appearance_variant`（换装、年龄或状态造型变化）。八格另填 `identity_master_state`。
-- N2D-P10-T04 填 `scene_master`、`scene_five`、`prop_single`、`prop_four`、`empty_white`、`standing_white`、`scene_design`、`prop_design`、`static_vfx`、`continuity_review`、`complex_space`、`state_variant`（普通状态或连续性变化）、`derivative_variants`（昼夜、光照、天气、损毁、多视角等母版衍生）。
+- N2D-P10-T04 填 `scene_fused`（仅制作或核验融合图时为 true，旧输入缺省不装配）、`scene_master`、`scene_five`、`prop_single`、`prop_four`、`empty_white`、`standing_white`、`scene_design`、`prop_design`、`static_vfx`、`continuity_review`、`complex_space`、`state_variant`（普通状态或连续性变化）、`derivative_variants`（昼夜、光照、天气、损毁、多视角等母版衍生）。
 - N2D-P10-T05 合填 N2D-P10-T03 与 N2D-P10-T04 的全部字段，八格同样须填身份母版状态。
 
 1. 执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" task <完整任务ID> --context CONTEXT.json` 装配资源。
@@ -188,7 +190,7 @@ WHITE-EMPTY 与 WHITE-BLOCK 均由本技能独立出稿，制作登记与验收�
 ### 白模触发条件的逐场筛查
 填条件前若未读，执行 `python "<SKILLS_DIR>/storyboard-director/scripts/production.py" resource n2d-p10-white-check`，完整读取 `references/asset-sheets-and-isometric-blocking.md#N2D-P10-WHITE-CHECK`。逐场对照剧本与场镜，记触发码与依据。新增事实须复查 WB01—WB07，跨段换手、换位或落点变化重点复查 WB06。
 
-- 未命中不建白模。命中先查同版场景、关键道具与匹配空场。按本次制作或验收目标填 empty_white、standing_white，已有有效空场只补站位时仅开后者。complex_space 按实际复杂度填，五宫格独立判断。
+- 未命中不建白模。命中先查同版场景、关键道具与匹配空场。融合方案按 N2D-P10-WHITE-CHECK 核等效证据，独立白模按下述条件装配。按本次制作或验收目标填 empty_white、standing_white，已有有效空场只补站位时仅开后者。complex_space 按实际复杂度填，五宫格独立判断。
 - 制作、补齐或核验任一白模，必读同文件 N2D-P10-M08 并直读末节「白模参考与状态增补」，再核 N2D-P10-M03、所选模板、共用表面和 N2D-P10-M07。仅筛查不读增补。切片未带出末节时按上述路径直读，缺正文只暂停受影响的目标。
 - `storyboard-development` 场分镜是唯一导演空间事实。`shot-prompt-design` 按对应镜相位取段入口。N2D-P10-T04 制作登记，N2D-P10-T05 验收。缺事实退回场分镜，缺目标局部补齐，复验后重接原镜原段并返回原任务。
 - canonical uses 只列实际依赖的视觉源（母版、道具、空场、前版站位），场镜相位只作证据，不建下游循环 Ref。计划引用不冒充已挂载。无媒体只验提示词与接线，空间正确性须专业复核。

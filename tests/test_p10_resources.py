@@ -41,6 +41,34 @@ def impact_versions():
 
 
 class P10Resources(unittest.TestCase):
+    def test_fused_scene_isolated_assembly(self):
+        import shutil
+        import os
+        import tempfile
+        opening = next(r["content"] for r in task("N2D-P0B-T02")["resources"] if r["id"] == "n2d-p0b-t02")
+        self.assertIn("scene_scheme", opening)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            skills = root / "installed"
+            shutil.copytree(ROOT / ".agents/skills", skills, ignore=shutil.ignore_patterns("__pycache__"))
+            cli = skills / "storyboard-director/scripts/production.py"
+            for tid in ("N2D-P10-T04", "N2D-P10-T05"):
+                context = p10_context(tid, dict(scene_fused=True))
+                expected = task(tid, context=context)["resources"]
+                ids = [r["id"] for r in expected]
+                for method in ("m03", "m04", "m07", "m08", "white-check", "tpl-scene-fused"):
+                    self.assertIn("n2d-p10-" + method, ids)
+                self.assertLess(ids.index("n2d-p10-m04"), ids.index("n2d-p10-tpl-scene-fused"))
+                self.assertNotIn("n2d-p10-white-fixed", ids)
+                path = root / "context.json"
+                path.write_text(json.dumps(context), encoding="utf-8")
+                result = subprocess.run([sys.executable, str(cli), "task", tid, "--context", str(path)],
+                                        cwd=root, env=dict(os.environ, N2D_REPOSITORY_ROOT=str(root), PYTHONPATH=""), capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stdout[:500] + result.stderr[-800:])
+                self.assertEqual(json.loads(result.stdout)["result"]["resources"], expected)
+                with self.assertRaises(ConfigError):
+                    task(tid, context=dict(context, standing_white=True))
+
     def test_scene_selection_precedes_layout_and_cup_transfer_tracks_instances(self):
         def decisions(body, columns):
             rows = {}
@@ -363,6 +391,7 @@ class P10Resources(unittest.TestCase):
         import production  # Register specialist modules for standalone test discovery.
         from production_templates import IDS, compile_template
         rules = {
+            "SCENE-FUSED": "场景模板编译规则",
             "CHAR-4": "四格单脸规则", "CHAR-8": "八格右侧五格",
             "GROUP-3": "不复制同一张脸",
             "SCENE-MASTER": "场景模板编译规则", "SCENE-5": "场景模板编译规则",
@@ -371,6 +400,7 @@ class P10Resources(unittest.TestCase):
         }
         details = {
             "CHAR-4": "不刻画清晰五官", "CHAR-8": "⑦双手与指节",
+            "SCENE-FUSED": "可替换色标",
             "GROUP-3": "群像三格", "SCENE-MASTER": "单幅空间",
             "SCENE-5": "可见范围及遮挡", "PROP-1": "按结构和信息面选单幅",
             "PROP-4": "关键背面替换一个格位", "WHITE-EMPTY": "空场无人",

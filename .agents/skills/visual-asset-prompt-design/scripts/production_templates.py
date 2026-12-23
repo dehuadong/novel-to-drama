@@ -10,7 +10,7 @@ OPTIONAL = {
     "WHITE-BLOCK": {"必要群体分区人数"},
     "PROP-4": {"若关键叙事信息在背面，将一个非必要格明确替换为背面完整视图；最终只保留确定四格，不增加格数"},
 }
-IDS = {"CHAR-8", "CHAR-4", "SCENE-MASTER", "SCENE-5", "PROP-1", "PROP-4", "GROUP-3", "WHITE-EMPTY", "WHITE-BLOCK"}
+IDS = {"CHAR-8", "CHAR-4", "SCENE-MASTER", "SCENE-5", "SCENE-FUSED", "PROP-1", "PROP-4", "GROUP-3", "WHITE-EMPTY", "WHITE-BLOCK"}
 
 
 BACK_POSITIONS = ("右上", "左下")
@@ -130,6 +130,7 @@ def _layout(template_id):
         "GROUP-3": ("view", "left", "middle", "right", "exclusions"),
         "CHAR-4": ("studio",),
         "CHAR-8": ("studio",),
+        "SCENE-FUSED": ("view", "geometry", "exclusions"),
         "SCENE-MASTER": ("view", "geometry", "exclusions"),
         "SCENE-5": ("view", "geometry", "lighting", "exclusions"),
     }
@@ -199,6 +200,7 @@ def _base(template_id, layout):
 DERIVATIVE_FIELDS = {
     "CHAR-4": (),
     "CHAR-8": (),
+    "SCENE-FUSED": ("boundary", "materials", "restoration", "people_count", "regions", "blocking", "prop_positions"),
     "SCENE-MASTER": ("camera_position", "view_direction"),
     "SCENE-5": ("high_view", "front_view", "rear_view", "left_view", "right_view", "physical_light"),
     "PROP-1": ("camera_position", "marking"),
@@ -213,6 +215,7 @@ def master_contract(template_id):
     allowed = {
         "CHAR-4": {"CHAR-4"},
         "CHAR-8": {"CHAR-4"},
+        "SCENE-FUSED": {"SCENE-MASTER"},
         "SCENE-MASTER": {"SCENE-MASTER", "SCENE-5"},
         "SCENE-5": {"SCENE-MASTER", "SCENE-5"},
         "PROP-1": {"PROP-1", "PROP-4"},
@@ -290,6 +293,14 @@ def check_image_body(prompt, template_id, mode, *, evidence=None, layout=None, b
         reject("template_id")
     if back is not None and (template_id != "PROP-4" or back not in BACK_POSITIONS):
         reject("back_view_slot")
+    if template_id in ("SCENE-MASTER", "SCENE-5", "SCENE-FUSED"):
+        view = dict((layout or _layout(template_id))[mode])["view"]
+        if ("21:9" in text and "21:9" not in view) or ("16:9" in text and "16:9" not in view):
+            reject("view")
+    if template_id in ("WHITE-EMPTY", "WHITE-BLOCK") and re.search(r"实景等轴测站位图|保留真实材质|真实材质与光照", text):
+        reject("surface")
+    if template_id == "SCENE-FUSED" and re.search(r"无纹理哑光|纯白无缝背景|灰白模型|白模材质|均匀中性光", text):
+        reject("surface")
     parts = (layout or _layout(template_id))[mode]
     choices = (None, *BACK_POSITIONS) if template_id == "PROP-4" and back is None else (back,)
     gaps = []
@@ -321,10 +332,27 @@ def _checked_prompt(template_id, prompt):
     return prompt
 
 
+def scene_layout_for(template_id, values):
+    layout = _layout(template_id)
+    if template_id != "SCENE-MASTER" or not isinstance(values, dict) or "scene_frame" not in values:
+        return layout, values
+    values = values.copy()
+    frame = values.pop("scene_frame")
+    ratio = frame.get("aspect_ratio") if isinstance(frame, dict) else None
+    if (not isinstance(ratio, str) or not re.fullmatch(r"[1-9][0-9]{0,4}:[1-9][0-9]{0,4}", ratio)
+            or int(ratio.split(":")[0]) <= int(ratio.split(":")[1])
+            or frame.get("environment") != "indoor" or frame.get("size") not in ("medium", "large")
+            or frame.get("lateral_route") is not True or frame.get("supports_wide") is not True
+            or not isinstance(frame.get("capability_evidence"), str) or not frame["capability_evidence"].strip()):
+        raise ConfigError("INVALID_SCENE_FRAME", "scene_frame: 21:9 条件缺失，回到默认 16:9")
+    return {mode: [(key, value.replace("16:9", "21:9") if key == "view" else value)
+                   for key, value in parts] for mode, parts in layout.items()}, values
+
+
 def compile_template(template_id, values=None):
     if template_id not in IDS:
         raise ConfigError("UNKNOWN_TEMPLATE", template_id)
-    layout = _layout(template_id)
+    layout, values = scene_layout_for(template_id, values)
     result, body = _base(template_id, layout)
     slots = [field["name"] for field in result["slots"]]
     optional = OPTIONAL.get(template_id, set())
@@ -358,7 +386,7 @@ def derivative_constraints(template_id, back_view_slot=None):
 
 
 def compile_derivative(template_id, required, values, back_view_slot):
-    layout = _layout(template_id)
+    layout, values = scene_layout_for(template_id, values)
     base, _ = _base(template_id, layout)
     if BACK_CONTROL in values:
         raise invalid_back_view("values." + BACK_CONTROL, values[BACK_CONTROL])
@@ -404,7 +432,7 @@ def check_registered_image(prompt, row, figure, rows):
     if (asset["payload"]["category"] != category
             and not (category == "white-blocks" and asset["payload"]["category"] == "scenes")):
         reject("category")
-    allowed = {"scenes": ("SCENE-MASTER", "SCENE-5", "WHITE-EMPTY", "WHITE-BLOCK"),
+    allowed = {"scenes": ("SCENE-FUSED", "SCENE-MASTER", "SCENE-5", "WHITE-EMPTY", "WHITE-BLOCK"),
                "white-blocks": ("WHITE-EMPTY", "WHITE-BLOCK"), "props": ("PROP-1", "PROP-4"),
                "static-vfx": (None,)}
     if template not in allowed.get(category, ("CHAR-4", "CHAR-8", "GROUP-3")):
@@ -417,7 +445,7 @@ def check_registered_image(prompt, row, figure, rows):
     if loc["locator"]["block"] != 1:
         reject("block")
     masters = []
-    if mode == "derivative" or template == "CHAR-8":
+    if mode == "derivative" or template in ("CHAR-8", "SCENE-FUSED"):
         _, compatible = master_contract(template)
         refs = list(data["source_refs"])
         if white:
@@ -432,7 +460,32 @@ def check_registered_image(prompt, row, figure, rows):
                 masters.append(source)
         if not masters or (template == "CHAR-8" and len(masters) != 1):
             reject("source_refs")
-    layout = _layout(template) if template is not None else None
+    layout = scene_layout_for(template, data)[0] if template is not None else None
+    if template == "SCENE-MASTER" and "geometry_anchors" in data:
+        anchors = data["geometry_anchors"]
+        if (not isinstance(anchors, list) or any(not isinstance(a, str) or _compact(a) not in _compact(prompt)
+                                                 for a in anchors)):
+            reject("geometry_anchors")
+    if template == "SCENE-FUSED":
+        scene = data.get("scene_layout")
+        if not scene or not data["source_refs"]:
+            reject("scene_layout")
+        fields = ["materials", "lighting", *(
+            ("ceiling", "walls") if scene["environment"] == "indoor" else ("sky", "terrain"))]
+        facts = [scene[key] for key in fields] + scene["geometry_anchors"]
+        for person in scene["occupants"]:
+            facts.extend([person["marker_color"], person["marker_carrier"], *person["location_anchors"],
+                          person["pose"], person["facing"], person["head_facing"], person["gaze_target"],
+                          person["spacing"], person["occlusion"]])
+        facts.extend(pos["position"] for pos in scene["prop_positions"])
+        if any(_compact(value) not in _compact(prompt) for value in facts):
+            reject("scene_layout")
+        if scene["environment"] == "outdoor" and re.search(r"通顶高墙|封闭室内|恢复屋顶", _compact(prompt)):
+            reject("environment")
+        for r in data["source_refs"]:
+            source = resolve(r)
+            if source not in masters:
+                masters.append(source)
     pending = check_image_body(prompt, template, mode, evidence=evidence, layout=layout,
                                back=data.get("back_view_slot"))
     if template == "CHAR-4" and mode == "base":

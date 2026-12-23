@@ -179,7 +179,7 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         failed = [c["id"] for c in checks if c["status"] == "FAIL"]
         if failed:
             raise ConfigError("IMAGE_REFERENCE_INVALID", ", ".join(failed))
-        if mode == "derivative" and payload["template_id"] != "CHAR-8":
+        if (mode == "derivative" and payload["template_id"] != "CHAR-8") or payload["template_id"] == "SCENE-FUSED":
             field, allowed = master_contract(payload["template_id"])
             entity = payload.get(field)
             masters = [ref for ref in references if ref.get("template_id") in allowed
@@ -220,7 +220,7 @@ def _compile_prompt(kind, payload, *, resolved_records=None):
         result["references"] = references
         result["reference_checks"] = checks
         result["coverage"] = {"slots": len(result["slots"]),
-                              "provided_slots": len([v for v in payload["values"].values() if v is not None])}
+                              "provided_slots": sum(v is not None for k, v in payload["values"].items() if k != "scene_frame")}
         result["media_readiness"] = "NOT_APPLICABLE"
         result["acceptance_status"] = "NOT_ACCEPTED"
         return result
