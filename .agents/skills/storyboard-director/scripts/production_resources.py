@@ -657,7 +657,9 @@ def authority_method(tasks, registry, owner, tid, path, anchor, *, root, context
     if len(origins) != 1 or registry[origins[0]]["path"] != owner + "/SKILL.md":
         raise ConfigError("TASK_OWNER_MISMATCH", entry["entry"] + " / " + owner)
     dependency_order([tid], tasks, "TASK_DEPENDENCY_MISSING", "TASK_DEPENDENCY_CYCLE")
+    origin = registry[origins[0]]
     _read_resource(origins[0], root, registry)
+    _read_resource("entry", root, {"entry": dict(origin, anchor=entry["entry"])})
     keys = [key for key, item in registry.items()
             if item["path"] == path and item.get("anchor") == anchor and item["kind"] == "markdown"]
     if len(keys) != 1:

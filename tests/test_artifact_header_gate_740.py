@@ -271,5 +271,74 @@ class AuthorityResolutionTests(unittest.TestCase):
             self.assertEqual(state_path.read_bytes(),before)
 
 
+    def test_wrong_unit_cannot_supply_context_or_horizontal_call(self):
+        from test_production_audit import AuditTests, audit, save, read
+        from test_p12_deliverable_contract import _mutate_pair
+        case = AuditTests()
+        case.setUp()
+        self.addCleanup(case.doCleanups)
+        case.complete()
+        case.join(case.cross)
+        path = case.root/"production-state.json"
+        state = read(path)
+        board = next(a for a in state["artifacts"] if a["kind"]=="storyboard" and "EP0002/" in a["path"])
+        body = (case.root/board["path"]).read_text()
+        # Only the first episode selected complex space. The other episode must fail independently.
+        case.first.write_text(case.first.read_text().replace('"complex_space": false','"complex_space": true'))
+        case.second.write_text(case.second.read_text().replace('"complex_space": true','"complex_space": false'))
+        _mutate_pair(case.root,board,md_text=body.replace(self.board,self.space))
+        save(path,state)
+        def review():
+            return audit.audit(case.path,phase="P11")["reports"]
+        first,second = review()
+        self.assertNotIn("ARTIFACT_PROVENANCE_HEADER",str(first["issues"]))
+        self.assertIn("CONDITION_NOT_MET",str(second["issues"]))
+        case.second.write_text(case.second.read_text().replace('"complex_space": false','"complex_space": true'))
+        first,second = review()
+        self.assertNotIn("ARTIFACT_PROVENANCE_HEADER",str(second["issues"]))
+        found = next(a for a in second["provenance"] if a["artifact_id"]==board["artifact_id"])
+        self.assertEqual(found["claims"][0]["anchor"],"N2D-P10-M08")
+        self.assertEqual(found["sha256"],board["sha256"])
+        specialist = ("director-narrative-design / N2D-P11-DIR-T01 → "
+                      "director-narrative-design/references/script-interpretation.md#N2D-P11-DIR-M01")
+        _mutate_pair(case.root,board,md_text=body.replace(self.board,self.board+"；"+specialist))
+        save(path,state)
+        keys = ("perspective", "audience_information", "dramatic_beats", "audience_tension",
+                "narrative_time_space", "visual_rhetoric", "genre_medium", "vo_os")
+        job = dict(context=dict.fromkeys(keys,False),speakers=[],budget=dict(limit=500000,reserve=100,output=100),
+                   objects=[dict(id=found["targets"][0]["record_id"],kind="storyboard",basis="视角落点")])
+        receipt = "\n### N2D-P11-DIR-T01 · 复验 · UNVERIFIED · t\n复算输入 · "+json.dumps(job)+"\n"
+        original = case.first.read_text()
+        case.first.write_text(original+receipt)
+        self.assertIn("horizontal call not bound",str(review()[1]["issues"]))
+        case.first.write_text(original)
+        case.second.write_text(case.second.read_text()+receipt)
+        second = review()[1]
+        self.assertNotIn("ARTIFACT_PROVENANCE_HEADER",str(second["issues"]))
+        matched = next(a for a in second["provenance"] if a["artifact_id"]==board["artifact_id"])
+        self.assertEqual(matched["claims"][1]["role"],"collaboration")
+
+    def test_ordinary_and_staged_acceptance_recheck_the_original_document(self):
+        from test_i03_end_to_end import SourceCoverageTests
+        from test_p12_deliverable_contract import _mutate_pair
+        case = SourceCoverageTests()
+        self.addCleanup(case.doCleanups)
+        case.project()
+        art = next(a for a in case.state["artifacts"] if a["kind"]=="style_baseline")
+        body = (case.root/art["path"]).read_text()
+        wrong = "visual-asset-prompt-design / N2D-P10-T01 → visual-asset-prompt-design/references/image-prompt-delivery.md#N2D-P10-M01"
+        _mutate_pair(case.root,art,md_text=body.replace("N2D-P10-M09","N2D-P10-M09；"+wrong,1))
+        case.save()
+        before = case.path.read_bytes()
+        for staged in (False,True):
+            code,result = case.candidate(10,staged,apply=True)
+            self.assertEqual(code,1)
+            self.assertIn("ARTIFACT_PROVENANCE_HEADER",str(result))
+            self.assertEqual(case.path.read_bytes(),before)
+        _mutate_pair(case.root,art,md_text=body)
+        case.save()
+        self.assertEqual(case.candidate(10,True,apply=True)[0],0)
+
+
 if __name__ == "__main__":
     unittest.main()

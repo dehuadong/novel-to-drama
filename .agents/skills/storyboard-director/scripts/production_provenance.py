@@ -103,11 +103,14 @@ def _claims(text):
 
 def _producer(tid, category, kind, path, rows):
     """Reuse the task output contract, narrowing shared record kinds by document role."""
-    from production_contract import OUTPUTS, HORIZONTAL_ID
+    from production_contract import OUTPUTS
+    from production_state import HORIZONTAL_ID
     if not category:
         return not HORIZONTAL_ID.fullmatch(tid)
     if category == "review":
-        return (not rows and HORIZONTAL_ID.fullmatch(tid) and tid.endswith(("T02", "T03"))) or any(r["kind"] == "professional_review" and r["payload"]["task_id"] == tid for r in rows)
+        if not rows:
+            return bool(HORIZONTAL_ID.fullmatch(tid) and tid.endswith(("T02", "T03")))
+        return any(r["kind"] == "professional_review" and r["payload"]["task_id"] == tid for r in rows)
     if HORIZONTAL_ID.fullmatch(tid):
         return False
     phase = tid.split("-")[1]
@@ -144,9 +147,10 @@ def _authority(text, kind, path, *, contexts, installation, project, state, work
         if match:
             claim.update(match.groupdict())
             tid = claim["task"]
-            if tid in tasks and _producer(tid, category, kind, path, rows) and not claim["local"]:
+            claim["producer"] = tid in tasks and _producer(tid, category, kind, path, rows)
+            if claim["producer"] and not claim["local"]:
                 primary.add(tid)
-    dependencies = set(dependency_order(primary, tasks, "TASK_DEPENDENCY_MISSING", "TASK_DEPENDENCY_CYCLE"))
+    dependencies = set(dependency_order(sorted(primary), tasks, "TASK_DEPENDENCY_MISSING", "TASK_DEPENDENCY_CYCLE"))
     issues = []
     for claim in claims:
         tid = claim.get("task")
@@ -158,17 +162,20 @@ def _authority(text, kind, path, *, contexts, installation, project, state, work
                                       state=state, workline=workline)
             if claim["local"] and not claim["heading"]:
                 raise ValueError("missing consuming heading")
-            if tid not in primary:
+            if not claim["producer"]:
                 if HORIZONTAL_ID.fullmatch(tid):
                     if category not in ("storyboard", "review") or not contexts.get(tid):
                         raise ValueError("horizontal call not bound to this artifact")
                 elif not (tid in dependencies and all(tasks[p]["phase"] != tasks[tid]["phase"] for p in primary)):
                     raise ValueError("task does not produce or support this artifact")
+            if not primary:
+                raise ValueError("missing main producer")
             claim.update(method, role="primary" if tid in primary else "collaboration")
         except (ValueError, OSError, LookupError, TypeError) as exc:
             reason = getattr(exc, "code", "INVALID_AUTHORITY")
             claim.update(error=reason, reason=str(exc))
             issues.append(f'权威源 #{claim["number"]} L{claim["line"]} {claim["actual"]}: {reason} {exc}')
+        claim.pop("producer", None)
         evidence.append(claim)
     if not primary:
         issues.append("权威源 missing responsible task for " + str(kind or "document"))
@@ -249,6 +256,9 @@ def artifact_contexts(root, data, state, wl, rows, path, *, unit=None, current=N
                 if (explicit or HORIZONTAL_ID.fullmatch(tid)) and not ids.intersection(explicit):
                     continue
                 if any(r["id"] in ids for r in outputs_for(tid, tasks[tid][1], scoped, context)):
+                    if HORIZONTAL_ID.fullmatch(tid):
+                        from production_resources import task
+                        task(tid, context=context)
                     add(tid, context)
     if path.startswith("P11-"):
         live = _managed(state).get(HORIZONTAL_KIND)
@@ -268,7 +278,9 @@ def artifact_contexts(root, data, state, wl, rows, path, *, unit=None, current=N
                     _refs(root, state, p["source_refs"])
                     add(p["task_id"], {})
     if current:
-        contexts[current["task"]] = [current["context"]]
+        tid = current["task"]
+        if not HORIZONTAL_ID.fullmatch(tid) or ids.intersection(o["id"] for o in current["request"].get("objects", [])):
+            contexts[tid] = [current["context"]]
     return contexts
 
 
@@ -302,18 +314,19 @@ def artifact_header_checks(root, state, workline, phase, *, data=None, rows=(), 
                       targets=[r["source_locator"] for r in local])
         evidence.append(record)
         if problems:
-            failures.append(dict(record, problems=problems))
+            pending = (claims and sum("error" in c for c in claims) == len(problems) and
+                       all(c.get("error") in (None, "CONTEXT_REQUIRED", "NEEDS_DECISION") for c in claims))
+            failures.append(dict(record, problems=problems, status="UNVERIFIED" if pending else "FAIL"))
     gate = "ARTIFACT_PROVENANCE_HEADER"
     if not failures:
         return [dict(id=gate, status="PASS", artifacts=len(artifacts), evidence=evidence)]
-    pending = all(f["claims"] and sum("error" in c for c in f["claims"]) == len(f["problems"]) and
-                  all(c.get("error") in (None, "CONTEXT_REQUIRED", "NEEDS_DECISION") for c in f["claims"])
-                  for f in failures)
-    status = "UNVERIFIED" if pending else "FAIL"
+    status = "FAIL" if any(f["status"] == "FAIL" for f in failures) else "UNVERIFIED"
     detail = "; ".join(f["path"] + ": " + "; ".join(f["problems"]) for f in failures)
     diagnostic = dict(code="ARTIFACT_PROVENANCE_HEADER_INVALID", detail=detail, status=status,
                       field="权威源", actual=[f["problems"] for f in failures], workline=workline,
                       limit="按产物责任和实读条件逐条匹配安装章节", evidence=failures,
                       reason="回原任务核对条件与方法装配，修正对应条目及使用处后重验")
-    return [dict(id=gate, status=status, diagnostic=diagnostic,
+    from production_gate_contract import enrich_envelope
+    enrich_envelope([diagnostic])
+    return [dict(id=gate, status=status, diagnostic=diagnostic, evidence=evidence,
                  artifacts=[item["artifact_id"] for item in failures])]
