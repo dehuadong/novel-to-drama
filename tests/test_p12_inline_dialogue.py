@@ -79,6 +79,8 @@ class InlineDialogueContractTests(unittest.TestCase):
                              encoding="utf-8", newline="\n")
         art["sha256"] = base.digest_text(md_path.read_text(encoding="utf-8"))
         art["record_sha256"] = base.digest_text(json_path.read_text(encoding="utf-8"))
+        if aid == "p12-video" and md_text is not None:
+            base.bind_fixture(self.root, self.state)
         self.save_state()
 
     def edit_prompt(self, old, new):

@@ -306,6 +306,7 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
                   md_text=f.md_text("p11-board").replace("场头：", "场头：湿青砖。"))
         f.rewrite("p12-video", md_text=f.md_text("p12-video").replace("茶棚木柱", "湿青砖。茶棚木柱"))
         before = snapshot()
+        frozen = json.loads((f.root/f.artifact("p12-previs")["record_path"]).read_text())
         self.assertEqual(image(), prompt)
         original = f.compile_video()["result"]["prompt"]
         self.assertIn("湿青砖", original)
@@ -362,7 +363,13 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
         for aid in ("p10-props", "p12-previs"):
             for key in ("path", "record_path"):
                 path = f.root / f.artifact(aid)[key]
-                self.assertEqual(digest(path), before[path])
+                if (aid, key) == ("p12-previs", "record_path"):
+                    # The reviewed picture remains identical. Only its binding changes.
+                    updated = original.replace("湿青砖", "石板")
+                    frozen["records"][0]["data"]["feed_sha256"] = hashlib.sha256(updated.encode()).hexdigest()
+                    self.assertEqual(json.loads(path.read_text()), frozen)
+                else:
+                    self.assertEqual(digest(path), before[path])
 
         f.rewrite(scene, mutate=lambda obj: obj["records"][1]["locator"].update(block=2))
         with self.assertRaises(ConfigError) as invalid:
@@ -447,6 +454,46 @@ class P10P12ArtifactRoutingAcceptanceTests(unittest.TestCase):
             "剪辑：周砚收步","剪辑：前55秒保持机位，林晚侧耳等脚步，周砚收步")
         raw = json.loads((fixture.root/fixture.artifact("p11-board")["record_path"]).read_text())
         fixture.rewrite("p11-board", md_text=with_intents(source, raw["records"][0]["data"]["segment_plan"]))
+        # Complete the two earlier waiting windows for whole-unit reverse lookup.
+        for aid in ("p12-video", "p12-wiring", "p12-previs"):
+            art = fixture.artifact(aid)
+            records = json.loads((fixture.root/art["record_path"]).read_text())["records"]
+            head, original = fixture.md_text(aid).split("## SEG000001", 1)
+            extra = []
+            for i, (a,b) in enumerate(((0,30000),(30000,55000)), 2):
+                sid = f"SEG{i:06}"
+                def adapt(text):
+                    return text.replace("SEG000001",sid).replace("SEG-PLAN",f"PLAN-{i}")
+                item = json.loads(adapt(json.dumps(records[0])))
+                data = item["data"]
+                body = adapt("## SEG000001"+original)
+                if aid == "p12-video":
+                    data.update(sound_refs=[], planned_generation_duration_ms=b-a)
+                    data["ordered_spans"] = data["ordered_spans"][:1]
+                    data["shot_map"] = data["shot_map"][:1]
+                    span = data["ordered_spans"][0]
+                    span["source_interval"].update(start_ms=a,end_ms=b)
+                    for obj in (span, data["shot_map"][0]):
+                        obj["local_interval"]["end_ms"] = b-a
+                        obj["phase_refs"] = ["PH1"]
+                    duration = str((b-a)//1000)
+                    item["locator"]["heading"] = item["locator"]["heading"].replace("10秒",duration+"秒")
+                    body = (body.split("00:00-00:05")[0].replace("10秒",duration+"秒")+
+                            f"00:00-00:{duration} [镜头1] 中景 · 35mm等效 · 南侧略低平视 · 固定（保留门口）。"
+                            "画面主体：林晚望向北门等待。声音：雨声。\n【音效】\n雨声。\n【强制禁止项】\n不增加人物。\n```\n")
+                elif aid == "p12-previs":
+                    data["panels"] = data["panels"][:1]
+                    body = body.split("本段要验什么")[0]+(
+                        "本段要验什么：门口是否可见？\n风险提示：镜1木柱遮门。\n预演提示词：\n"
+                        f"### {sid}｜第01页\n```text\n单格，恰好1格。\n"
+                        "第1格：〔镜1 中景〕主体位置：林晚在桌西；朝向：北门；视线：望向门口；动作：静候；机位：南侧略低平视；光源：门口天光。\n"
+                        "```\n看图先查三点：镜1门可见，遮挡即错；镜1人朝北，反向即错；镜1桌在东，换边即错。\n")
+                head += body+"\n"
+                extra.append(item)
+            delivery._mutate_pair(fixture.root, art, lambda o:o.update(records=extra+records),
+                                  head+"## SEG000001"+original)
+        delivery.bind_fixture(fixture.root,fixture.state)
+        fixture.save_state()
         def compile_window(budget, phases, expected):
             def edit(obj):
                 first = obj["records"][0]["data"]["ordered_shots"][0]

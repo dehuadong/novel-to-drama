@@ -1002,10 +1002,23 @@ def validate_state_pairs(root, artifacts, state=None, requested_workline=None):
             for phase in sorted(active):
                 if isinstance(state, AuditView) and phase not in state.due:
                     continue
-                require_phase_delivery(phase, wl, owned, inventory)
+                require_phase_delivery(phase, wl, owned, inventory, state=state, boards=boards)
 
 
-def require_phase_delivery(phase, wl, owned, inventory):
+def _previs_due(wl, unit, inventory, state, boards):
+    """Missing evidence cannot remove a file obligation."""
+    from production_decisions import board_duties
+    if not state or not boards or not inventory:
+        return True
+    mapping = inventory.get("scene_unit_map") or {}
+    scenes = [sc for sc in inventory["scene_ids"] if mapping.get(sc, unit) == unit]
+    segments = [s for sc in scenes for s in boards.get((wl, sc), {}).get("segment_plan", [])]
+    if not segments:
+        return True
+    return any(board_duties(state, state, wl, unit, seg, scenes)["final_previs"] for seg in segments)
+
+
+def require_phase_delivery(phase, wl, owned, inventory, *, state=None, boards=None):
     """One registered-file contract for check, ready_for_review and accepted."""
     prefix = f"{ROOTS[phase]}/{wl}/"
     paths = {a["path"] for a in owned if a["phase_anchor"] == "N2D-" + phase}
@@ -1038,8 +1051,10 @@ def require_phase_delivery(phase, wl, owned, inventory):
         if not units:
             fail("INCOMPLETE_PHASE_DELIVERY", prefix + "UNIT")
         for unit in sorted(units):
-            for suffix in ("video", "wiring", "previs"):
-                require_file(f"{unit}-{suffix}.md")
+            require_file(f"{unit}-video.md")
+            require_file(f"{unit}-wiring.md")
+            if prefix + unit + "-previs.md" not in paths and _previs_due(wl, unit, inventory, state, boards):
+                require_file(f"{unit}-previs.md")
     elif phase == "P13":
         require_file("voice-profiles.md")
         if not units and not any(path.endswith("-audio.md") for path in paths):

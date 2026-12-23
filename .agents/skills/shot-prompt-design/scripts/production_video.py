@@ -1570,35 +1570,60 @@ def validate_previs_document(text, previs_payload, segment_id, timeline, shot_ma
     panels = previs_payload.get("panels")
     if not isinstance(panels, list) or not panels:
         _p12("P12_PREVIS_PANELS_MISSING", "previs_prompt.panels 必须逐镜登记")
-    count = len(timeline)
-    if len(panels) != count:
-        _p12("P12_PREVIS_SHOT_COVERAGE", "人工预演必须每镜一格：%d vs %d" % (len(panels), count))
-    page_count = (count + 11) // 12 if count > 12 else 1
+    count = len(panels)
+    page_count = (count + 11) // 12
+    labels, cursor = [], 0
     for index, panel in enumerate(panels):
-        if not isinstance(panel, dict):
-            _p12("P12_PREVIS_INVALID", "panel must be an object")
-        missing = {"panel_number", "local_shot_number", "shot_ref", "shot_size", "page_number"} - set(panel)
-        if missing:
-            _p12("P12_PREVIS_INVALID", "panel missing fields: " + ", ".join(sorted(missing)))
-        if panel["panel_number"] != index + 1 or panel["local_shot_number"] != index + 1:
-            _p12("P12_PREVIS_SHOT_COVERAGE", "panel_number/local_shot_number 需按镜序连续")
-        if panel["page_number"] != index // 12 + 1:
-            _p12("P12_PREVIS_PAGE_NUMBER", "跨12格需按连续镜序分页")
-        if panel["shot_ref"] != shot_map[index]["shot_ref"]:
-            _p12("P12_PREVIS_SHOT_MISMATCH", str(panel["shot_ref"]))
-        if _compact(str(panel["shot_size"])) != _compact(timeline[index]["size"]):
-            _p12("P12_PREVIS_SHOT_SIZE_MISMATCH", str(index + 1))
-    if page_count != (panels[-1]["page_number"] if panels else 0):
-        _p12("P12_PREVIS_PAGE_NUMBER", "page_count mismatch")
+        if not isinstance(panel, dict) or type(panel.get("panel_number")) is not int or panel["panel_number"] != index + 1:
+            _p12("P12_PREVIS_SHOT_COVERAGE", "格号按段连续")
+        if type(panel.get("page_number")) is not int or panel["page_number"] != index // 12 + 1:
+            _p12("P12_PREVIS_PAGE_NUMBER", "每12格分页")
+        merged = any(k in panel for k in ("local_shot_numbers", "shot_refs", "merge_reason"))
+        if merged:
+            numbers, refs = panel.get("local_shot_numbers"), panel.get("shot_refs")
+            reason = panel.get("merge_reason")
+            if (not isinstance(numbers, list) or len(numbers) < 2 or not isinstance(reason, str)
+                    or not reason.strip() or re.search("排版|凑格|同上|待补", reason)
+                    or "shot_ref" in panel or "local_shot_number" in panel):
+                _p12("P12_PREVIS_MERGE", "连续合镜须列全部镜号、源镜与实际动作依据")
+        else:
+            numbers, refs = [panel.get("local_shot_number")], [panel.get("shot_ref")]
+        end = cursor + len(numbers)
+        if (end > len(timeline) or any(type(i) is not int for i in numbers)
+                or numbers != list(range(cursor+1, end+1))):
+            _p12("P12_PREVIS_SHOT_COVERAGE", numbers)
+        if refs != [m["shot_ref"] for m in shot_map[cursor:end]]:
+            _p12("P12_PREVIS_SHOT_MISMATCH", refs)
+        if any(_compact(str(panel.get("shot_size"))) != _compact(line["size"]) for line in timeline[cursor:end]):
+            _p12("P12_PREVIS_SHOT_SIZE_MISMATCH", numbers)
+        if merged and len({line["angle"] for line in timeline[cursor:end]}) != 1:
+            _p12("P12_PREVIS_MERGE", "不能跨视点合镜")
+        labels.append("+".join(map(str, numbers)))
+        cursor = end
+    if cursor != len(timeline) or len(shot_map) != cursor:
+        _p12("P12_PREVIS_SHOT_COVERAGE", "展开镜序不齐")
     lines = text.splitlines()
     heading = lines[0] if lines else ""
-    if not heading.startswith("#") or segment_id not in heading:
+    if not heading.startswith("## " + segment_id + "｜"):
         _p12("P12_PREVIS_HEADING", "预演段标题需含 " + segment_id)
     headings = list(re.finditer(r"^###\s+(?P<sid>[^\s｜]+)\s*｜\s*第\s*(?P<page>[0-9]{1,2})\s*页\s*$", text, re.M))
     if len(headings) != page_count:
         _p12("P12_PREVIS_PAGE_HEADING", "按页唯一子标题数量须为 %d" % page_count)
-    if "核验重点" not in text[:headings[0].start()]:
-        _p12("P12_PREVIS_FOCUS_MISSING", "预演段需写核验重点")
+    intro = text[:headings[0].start()]
+    parts = re.findall(r"^(本段要验什么|风险提示|预演提示词|看图先查三点)：(.*)$", text, re.M)
+    if ([k for k, _ in parts] != ["本段要验什么", "风险提示", "预演提示词", "看图先查三点"]
+            or "预演提示词：" not in intro or not parts[0][1].strip()
+            or "看图先查三点：" not in text[text.rfind("```")+3:]
+            or len(_code_blocks(text)) != page_count):
+        _p12("P12_PREVIS_FOCUS_MISSING", "逐段依序写核验问题、风险、预演提示词和看图三点")
+    checks = parts[3][1].split("；")
+    if len(checks) != 3 or any(not re.search(r"镜[1-9]\d*.+", item)
+                               or any(int(n) > cursor for n in re.findall(r"镜(\d+)", item))
+                               for item in [parts[1][1], *checks]):
+        _p12("P12_PREVIS_FOCUS_MISSING", "风险与三点均须定位实际镜号")
+    for label, panel in zip(labels, panels):
+        if "+" in label and f"合镜{label}：{panel['merge_reason']}" not in intro.splitlines():
+            _p12("P12_PREVIS_MERGE", label)
     for page_index, found in enumerate(headings):
         page = page_index + 1
         if found.group("sid") != segment_id or int(found.group("page")) != page:
@@ -1611,18 +1636,21 @@ def validate_previs_document(text, previs_payload, segment_id, timeline, shot_ma
             _p12("P12_PREVIS_BLOCK_COUNT", "每页标题下恰一个预演纯文本块")
         block = blocks[0]
         expected = panels[(page - 1) * 12: page * 12]
-        cells = re.findall(r"第\s*([0-9]+)\s*格\s*[：:]\s*〔\s*镜\s*([0-9]+)\s+([^〕]+?)\s*〕", block)
+        cells = re.findall(r"第\s*([0-9]+)\s*格\s*[：:]\s*〔\s*镜\s*([0-9]+(?:\+[0-9]+)*)\s+([^〕]+?)\s*〕([^\n]*)", block)
         if len(cells) != len(expected):
             _p12("P12_PREVIS_CELL_COUNT", "第%d页格数须为 %d" % (page, len(expected)))
         if len(re.findall(r"第\s*[0-9]+\s*格\s*[：:]", block)) != len(expected):
             _p12("P12_PREVIS_CELL_COUNT", "页内存在无法识别的格标题")
-        for offset, (cell_number, shot_number, shot_size) in enumerate(cells):
+        for offset, (cell_number, shot_number, shot_size, body) in enumerate(cells):
             target = expected[offset]
-            if int(cell_number) != target["panel_number"] or int(shot_number) != target["local_shot_number"]:
+            if int(cell_number) != target["panel_number"] or shot_number != labels[(page-1)*12+offset]:
                 _p12("P12_PREVIS_SHOT_MISMATCH", "格号/镜号需按生成段连续编号")
             if _compact(shot_size) != _compact(str(target["shot_size"])):
                 _p12("P12_PREVIS_SHOT_SIZE_MISMATCH", shot_number)
-        if not _layout_ok(len(expected), block):
+            if (not re.fullmatch(r"主体位置：[^；]+；朝向：[^；]+；视线：[^；]+；动作：[^；]+；机位：[^；]+；光源：[^；]+", _compact(body))
+                    or re.search("同上|待补|TBD|CLEAN_GRID|SHOT_TEXT|action_phase", body)):
+                _p12("P12_PREVIS_SIX", shot_number)
+        if not _layout_ok(len(expected), block.split("第", 1)[0]):
             _p12("P12_PREVIS_LAYOUT", "第%d页版式需符合 %d 格的固定行列" % (page, len(expected)))
     return {"pages": page_count, "cells": len(panels)}
 
@@ -2321,8 +2349,72 @@ def validate_panel_feed(root, config, state, rows, boards, plan, video, wiring, 
                 semantic_status="NEEDS_REVIEW")
 
 
+def check_final_previs(root, rows, path, previs_path, duties, segment_id, prompt):
+    """Read the entire planned unit, even when invoked on its first attachment."""
+    from production_records import locator_text, markdown_index
+
+    videos = [r for r in rows if r["kind"] == "generation_segment" and r["source_locator"]["path"] == path]
+    expected = [sid for sid in duties if duties[sid]["final_previs"]]
+    attachments = [r for r in rows if r["kind"] == "previs_prompt" and r["source_locator"]["path"] == previs_path]
+    def mismatch(field, actual, expected_ids):
+        raise ConfigError("P12_PREVIS_REQUIRED", f"{path} {field} {actual} 应为 {expected_ids}",
+                          diagnostic=dict(field=field, actual=actual, limit=expected_ids,
+                                          evidence=dict(video=path, previs=previs_path, segment=segment_id)))
+    if not duties or segment_id not in duties or [v["id"] for v in videos] != list(duties):
+        mismatch("generation_segment", [v["id"] for v in videos], list(duties))
+    if [r["payload"]["segment_ref"]["record_id"] for r in attachments] != expected:
+        mismatch("previs_prompt", [r["payload"]["segment_ref"]["record_id"] for r in attachments], expected)
+    source = (root / path).read_text(encoding="utf-8")
+    preview = (root / previs_path).read_text(encoding="utf-8") if expected else ""
+    for body, ids in ((source, list(duties)), (preview, expected)):
+        headings = [h.split("｜")[0] for _, level, h in markdown_index(body, path)[1]
+                    if level == 2 and h.startswith("SEG")]
+        if headings != ids:
+            mismatch("headings", headings, ids)
+    by_segment = dict(zip(expected, attachments))
+    evidence = {}
+    for video in videos:
+        sid = video["id"]
+        locator = video["source_locator"]["locator"]
+        block, _ = locator_text(source, locator)
+        if not locator["block"] or locator["heading"].split("｜")[0] != sid or (sid == segment_id and block != prompt):
+            _p12("P12_PREVIS_STALE", sid)
+        digest = hashlib.sha256(block.encode()).hexdigest()
+        proof = dict(feed_sha256=digest, revision=video["version"]["revision"], decision=duties[sid]["decision_id"],
+                     video=path, segment=sid, status="EXEMPT", image="UNASSESSED")
+        evidence[sid] = proof
+        proof["locator"] = locator
+        if sid not in by_segment:
+            proof["basis"] = duties[sid].get("basis") or duties[sid]["decision_id"]
+            continue
+        item = by_segment[sid]
+        payload = item["payload"]
+        if not _same_ref_target(payload.get("style_ref"), video["payload"].get("style_ref")):
+            _p12("P12_PREVIS_STYLE_MISMATCH", sid)
+        if (not _ref_points_to(payload["segment_ref"], video)
+                or payload["segment_ref"].get("sha256", video["version"]["sha256"]) != video["version"]["sha256"]):
+            _p12("P12_PREVIS_STALE", sid)
+        section, _ = locator_text(preview, item["source_locator"]["locator"])
+        lines = parse_timeline_section(parse_prompt_sections(block)["时间轴分镜"],
+                                       _dialogue_original_texts(video["payload"], rows))
+        try:
+            summary = validate_previs_document(section, payload, sid, lines, video["payload"]["shot_map"])
+        except ConfigError as exc:
+            raise ConfigError(exc.code, f"{sid} {exc}", diagnostic=dict(
+                field="panels", actual=str(exc), limit=[line["size"] for line in lines],
+                evidence=dict(video=path, previs=previs_path, segment=sid, locator=locator,
+                              panels=payload["panels"], record=item["id"]))) from exc
+        if payload.get("feed_sha256") != digest:
+            raise ConfigError("P12_PREVIS_STALE", f"{sid} 回终稿重做并复核预演",
+                              diagnostic=dict(field="feed_sha256", actual=payload.get("feed_sha256"), limit=digest,
+                                              evidence=dict(video=path, previs=previs_path, segment=sid, locator=locator)))
+        proof.update(summary, status="CHECKED", path=previs_path, record=item["id"],
+                     previs_revision=item["version"]["revision"])
+    return evidence
+
+
 def validate_registered_delivery(root, config_data, state, workline, video_row, prompt, rows,
-                                 script_text=None, *, board_context):
+                                 script_text=None, *, board_context, final=True):
     """Validate the three registered P12 deliverables of one segment/UNIT.
 
     The Markdown body is the single source of professional text; the JSON
@@ -2345,7 +2437,21 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     wiring_path = "%s/%s/%s-wiring.md" % (folder, workline, unit)
     previs_path = "%s/%s/%s-previs.md" % (folder, workline, unit)
     artifacts = [a for a in state.get("artifacts", []) if a.get("workline") == workline]
-    for expected_kind, expected_path in (("reference_plan", wiring_path), ("previs_prompt", previs_path)):
+    from production_decisions import board_duties
+    boards, plan = board_context
+    duties = {sid: board_duties(config_data, state, workline, unit, seg, boards)
+              for sid, seg in plan["segments"].items()}
+    for sid, duty in duties.items():
+        duty["basis"] = [item for item in plan["segments"][sid].get("exemptions", [])
+                         if item["kind"] == "final_previs"]
+    due = [sid for sid, duty in duties.items() if duty["final_previs"]]
+    files = [("reference_plan", wiring_path)]
+    if final and due:
+        if not any(a["path"] == previs_path for a in artifacts):
+            raise ConfigError("P12_PREVIS_REQUIRED", f"{previs_path} 应交 {due}",
+                              diagnostic=dict(field="previs_prompt", actual=[], limit=due, evidence=path))
+        files.append(("previs_prompt", previs_path))
+    for expected_kind, expected_path in files:
         found = [a for a in artifacts if a.get("path") == expected_path and a.get("kind") == expected_kind]
         if len(found) != 1:
             _p12("P12_UNIT_DELIVERY_INCOMPLETE", expected_path)
@@ -2361,15 +2467,11 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     plan_payload = plan_row["payload"]
     if not _ref_points_to(plan_payload.get("segment_ref"), video_row):
         _p12("P12_WIRING_SEGMENT_MISMATCH", plan_payload.get("segment_ref"))
-    previs_rows = [r for r in rows if r["kind"] == "previs_prompt"
-                   and r["source_locator"]["path"] == previs_path
-                   and _ref_points_to(r["payload"].get("segment_ref"), video_row)]
-    if len(previs_rows) != 1:
-        _p12("P12_PREVIS_REQUIRED", "本段缺少唯一 previs_prompt 记录")
-    previs_row = previs_rows[0]
-
     from production_provenance import artifact_provenance_issues, artifact_contexts
-    for label, relative in (("video", path), ("wiring", wiring_path), ("previs", previs_path)):
+    headers = [("video", path), ("wiring", wiring_path)]
+    if final and due:
+        headers.append(("previs", previs_path))
+    for label, relative in headers:
         header_path = root / relative
         if not header_path.is_file():
             _p12("P12_UNIT_DELIVERY_INCOMPLETE", relative)
@@ -2415,8 +2517,6 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
     style_ref = segment.get("style_ref")
     if not isinstance(style_ref, dict) or not style_ref.get("artifact_id"):
         _p12("P12_STYLE_REF_MISSING", "generation_segment.style_ref 必填")
-    if not _same_ref_target(previs_row["payload"].get("style_ref"), style_ref):
-        _p12("P12_PREVIS_STYLE_MISMATCH", "previs_prompt.style_ref 须与正文段同一风格基准")
 
     frame = _validate_frame(sections["画幅风格"], config_data, state, workline, video_row, rows)
     voice_refs = segment.get("voice_refs", [])
@@ -2560,10 +2660,10 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
                 and any(word in forbidden for word in ("禁止", "不得", "勿"))):
             _p12("P12_WHITE_BLOCK_LEAKAGE_GUARD", "白模段的强制禁止项需禁止灰白素模/人偶视觉泄漏")
 
-    previs_source = (root / previs_path).read_text(encoding="utf-8")
-    previs_section, _ = locator_text(previs_source, previs_row["source_locator"]["locator"])
-    previs_summary = validate_previs_document(previs_section, previs_row["payload"], segment_id, timeline, shot_map)
-
+    previs_summary = {"status": "NOT_DUE"}
+    if final:
+        proof = check_final_previs(root, rows, path, previs_path, duties, segment_id, prompt)
+        previs_summary = {k: proof[segment_id].get(k, 0) for k in ("pages", "cells")}
     feed = validate_panel_feed(root, config_data, state, rows, *board_context, video_row, plan_payload,
                                wiring_section, timeline, table_rows)
     usage = _reference_usage(root, segment_id, segment, plan_payload, table_rows, rows, workline)
@@ -2578,7 +2678,7 @@ def validate_registered_delivery(root, config_data, state, workline, video_row, 
             "performance_slots": len(PERFORMANCE_SLOTS), "lighting_baselines": len(lighting),
             "shots": len(timeline), "anchors": len(anchors), "figure_numbers": anchor_figures,
             "voice_locks": lock_count, "wiring_rows": len(table_rows),
-            "previs": previs_summary, "dialogue": dialogue_stats, "sound": sound_summary}
+            "previs": previs_summary, "previs_evidence": proof if final else {}, "dialogue": dialogue_stats, "sound": sound_summary}
 
 
 def _validate_sound_events(segment, rows, timeline, shot_map, script_text=None,

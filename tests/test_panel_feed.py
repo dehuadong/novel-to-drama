@@ -262,7 +262,7 @@ def three_segments(t):
                 else:
                     p.update(panels=[])
                     layout = {8:"2×4",7:"上4下3",11:"4、4、3"}[n]
-                    body += heading+f"核验重点：手与杯的接触顺序。\n### {sid}｜第01页\n```text\n恰好{n}格，{layout}。\n"
+                    body += heading+f"本段要验什么：杯与手的关系。\n风险提示：镜1杯沿可能被挡。\n预演提示词：\n### {sid}｜第01页\n```text\n恰好{n}格，{layout}。\n"
             for i, span in enumerate(seg["spans"],1):
                 key = span["shot_ref"]
                 image = t.images[count]
@@ -284,12 +284,15 @@ def three_segments(t):
                 else:
                     p["panels"].append(dict(panel_number=i,local_shot_number=i,shot_ref=key,
                                             shot_size="中景",page_number=1))
-                    body += f"第{i}格：〔镜{i} 中景〕{image}。\n"
+                    body += f"第{i}格：〔镜{i} 中景〕主体位置：甲在木桌旁；朝向：侧身朝桌；视线：看向杯沿；动作：{image}；机位：平视固定；光源：侧窗柔光。\n"
             if kind == "generation_segments":
                 body += "【音效】"+section.split("【音效】")[1]
             elif kind == "previs_prompt":
-                body += "格内不渲染文字、镜号或水印。\n```\n"
+                body += "格内不渲染文字、镜号或水印。\n```\n看图先查三点：镜1杯在桌上，悬空即错；镜1手在杯旁，穿杯即错；镜1光从侧面来，逆转即错。\n"
         t.change(art,lambda obj:obj.update(records=records),body)
+    from test_p12_deliverable_contract import bind_fixture
+    bind_fixture(t.root,t.state)
+    t.save()
 
 
 class ThreeSheets(unittest.TestCase):

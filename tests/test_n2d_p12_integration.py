@@ -114,14 +114,15 @@ def _previs_artifact(root, prompt, style_ref, shot_map, revision="segment-r1"):
         panels.append({"panel_number": index + 1, "local_shot_number": index + 1,
                        "shot_ref": shot_map[index]["shot_ref"], "shot_size": line["size"],
                        "page_number": index // 12 + 1})
-        cells.append("第%d格：〔镜%d %s〕测试预演画面。" % (index + 1, index + 1, line["size"]))
+        cells.append("第%d格：〔镜%d %s〕主体位置：甲在木桌旁；朝向：侧身朝桌；视线：看向杯沿；动作：把杯放向桌面；机位：平视固定；光源：侧窗柔光。" % (index + 1, index + 1, line["size"]))
     fence = chr(96) * 3
     block = "生成一张%s格人工预演故事板，恰好%d格。\n%s\n格内不渲染文字、镜号或水印。\n" % (
         "一" if len(panels) == 1 else "多", len(panels), "\n".join(cells))
-    md = ("## SEG000001｜预演\n\n核验重点：逐镜对应，保持真实空间与光影。\n\n"
-          "### SEG000001｜第01页\n\n" + fence + "text\n" + block + fence + "\n")
+    md = ("## SEG000001｜预演\n\n本段要验什么：杯与手的关系。\n风险提示：镜1杯沿可能被挡。\n预演提示词：\n"
+          "### SEG000001｜第01页\n\n" + fence + "text\n" + block + fence + "\n看图先查三点：镜1杯在桌上，悬空即错；镜1手在杯旁，穿杯即错；镜1光从侧面来，逆转即错。\n")
     record = _rec_at("PREVIS-SEG000001", "previs_prompt", "SEG000001｜预演", 0,
                      {"segment_ref": ref("p12-segments", revision, "SEG000001"),
+                      "feed_sha256": hashlib.sha256(prompt.strip().encode()).hexdigest(),
                       "panels": panels, "style_ref": style_ref})
     return _write_pair(root, "P12", "previs_prompt", "p12-previs", "SC000001-previs.md",
                        [record], md, revision="previs-r1")
@@ -367,6 +368,8 @@ class P10P11P12IntegrationTests(unittest.TestCase):
         if double:
             state["artifacts"] = [a for a in state["artifacts"] if a["workline"] == "line-a"]
             self._second_delivery_segment(state)
+            from test_p12_deliverable_contract import bind_fixture
+            bind_fixture(self.root,state)
         state_path.write_text(json.dumps(state))
         _,_,rows,_=records(self.config,"line-a")
         by_id={r["id"]:r for r in rows}
@@ -1042,6 +1045,31 @@ class P10P11P12IntegrationTests(unittest.TestCase):
                 [rec("SEG000001","generation_segment",segment)],video_md,revision="segment-r1")
             previs_index=next(i for i,a in enumerate(state["artifacts"]) if a["artifact_id"]=="p12-previs")
             state["artifacts"][previs_index]=_previs_artifact(root,prompt,style_ref,segment["shot_map"])
+            if hasattr(self, "clock_plan"):
+                # Supply all companion windows even when exercising just the selected clock.
+                for art in (state["artifacts"][i] for i in (3, 4, previs_index)):
+                    doc = json.loads((root/art["record_path"]).read_text())
+                    seed = json.dumps(doc["records"][0])
+                    text = (root/art["path"]).read_text()
+                    header, body = text.split("## SEG000001", 1)
+                    items = []
+                    for window in self.clock_plan:
+                        sid = window["id"]
+                        def adapt(value):
+                            return value.replace("SEG000001", sid).replace("REFPLAN-001", "REFPLAN-"+sid[-3:])
+                        item = json.loads(adapt(seed))
+                        if item["kind"] == "generation_segment" and sid != "SEG000001":
+                            span = window["spans"][0]
+                            duration = span["end_ms"] - span["start_ms"]
+                            value = item["data"]
+                            value["planned_generation_duration_ms"] = duration
+                            part = value["ordered_spans"][0]
+                            part["source_interval"].update(start_ms=span["start_ms"], end_ms=span["end_ms"])
+                            part["local_interval"]["end_ms"] = value["shot_map"][0]["local_interval"]["end_ms"] = duration
+                        items.append(item)
+                        header += adapt("## SEG000001" + body) + "\n"
+                    art.update(_write_pair(root, "P12", art["kind"], art["artifact_id"],
+                                           Path(art["path"]).name, items, header, art["revision"]))
             state_path.write_text(json.dumps(state))
             options=tuple(config if str(x)==str(self.config) else x for x in extra)
             snapshot={p:p.read_bytes() for p in root.rglob("*") if p.is_file()}
@@ -1301,6 +1329,7 @@ class P10P11P12IntegrationTests(unittest.TestCase):
             plans = cup_plan([0, 27000, 33000, 39000, 45000])
             target = next(s for s in plans if s["spans"][0]["start_ms"] == start)
             target["id"], plans[0]["id"] = plans[0]["id"], target["id"]
+            self.clock_plan = plans
             rows[0]["data"]["segment_plan"] = plans
             text = (self.root/art["path"]).read_text().replace("时间预算：6秒","时间预算：45秒")
             art.update(_write_pair(self.root,"P11",art["kind"],art["artifact_id"],"SC000001.md",rows,text,art["revision"]))
